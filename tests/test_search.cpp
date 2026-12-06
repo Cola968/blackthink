@@ -69,6 +69,42 @@ int main() {
     check(c.key() == d.key(), "unusable ep square does not change key");
   }
 
+  // --- transposition table ---
+  {
+    TranspositionTable tt(1);
+    check(tt.entries() == 65536, "1 MB table has 65536 16-byte entries (" + std::to_string(tt.entries()) + ")");
+    Move m(12, 28, DOUBLE_PUSH);
+    tt.store(0x1234567890ABCDEFULL, m, 42, 7, BOUND_EXACT);
+    TTEntry e;
+    check(tt.probe(0x1234567890ABCDEFULL, e) && e.tt_move() == m && e.score == 42 && e.depth == 7 && e.bound == BOUND_EXACT,
+          "TT store/probe round trip");
+    check(!tt.probe(0x1234567890ABCDEFULL ^ (1ULL << 40), e), "TT rejects a different key in the same slot");
+    tt.store(0x1234567890ABCDEFULL, Move(), 10, 2, BOUND_UPPER);  // shallow, non-exact: keeps deeper entry
+    check(tt.probe(0x1234567890ABCDEFULL, e) && e.depth == 7 && e.tt_move() == m, "TT keeps deeper entry of same search");
+    tt.new_search();
+    tt.store(0x1234567890ABCDEFULL, Move(), 10, 2, BOUND_UPPER);  // older generation: replaced, move kept
+    check(tt.probe(0x1234567890ABCDEFULL, e) && e.depth == 2 && e.tt_move() == m, "TT replaces old-generation entry, keeps move");
+    tt.clear();
+    check(!tt.probe(0x1234567890ABCDEFULL, e), "TT clear");
+    int mate_in_3_at_ply_4 = VALUE_MATE - 9;  // mate delivered at ply 9 from the root
+    check(score_from_tt(score_to_tt(mate_in_3_at_ply_4, 4), 4) == mate_in_3_at_ply_4 &&
+              score_to_tt(mate_in_3_at_ply_4, 4) == VALUE_MATE - 5 &&
+              score_from_tt(score_to_tt(-mate_in_3_at_ply_4, 4), 6) == -(VALUE_MATE - 11),
+          "TT mate scores are stored relative to the node");
+    TranspositionTable big(64);
+    check(big.entries() == 64 * 65536, "64 MB table size");
+  }
+  {
+    // Fine #70 (Lasker-Reichhelm): only solvable in practice with transpositions; Kb1 wins.
+    Position p;
+    p.set_fen("8/k7/3p4/p2P1p2/P2P1P2/8/8/K7 w - - 0 1");
+    Search s;
+    Limits lim;
+    lim.nodes = 4000000;
+    auto r = s.run(p, {}, lim);
+    check(r.best.str() == "a1b1", "Fine #70 solved within 4M nodes: " + r.best.str() + " depth " + std::to_string(r.depth));
+  }
+
   // --- evaluation ---
   {
     Position p;

@@ -15,6 +15,7 @@ std::string format_score(int s) {
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
   for (auto& k : killers_) k[0] = k[1] = Move();
+  tt.clear();
 }
 
 static std::int64_t now_ms() {
@@ -99,6 +100,17 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (all.n == 0) return in_check ? -VALUE_MATE + ply : 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
+  TTEntry e;
+  Move tt_move;
+  if (tt.probe(pos_.key(), e)) {
+    int ts = score_from_tt(e.score, ply);
+    if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
+      return ts;
+    tt_move = e.tt_move();
+  }
+  const int orig_alpha = alpha;
+  Move best_move;
+
   int best = -VALUE_INF;
   if (!in_check) {
     best = evaluate(pos_);  // stand pat
@@ -110,7 +122,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   for (Move m : all)
     if (in_check || m.is_capture() || m.is_promo()) l.add(m);
   int scores[256];
-  score_moves(l, scores, ply, Move());
+  score_moves(l, scores, ply, tt_move);
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Undo u;
@@ -124,10 +136,13 @@ int Search::qsearch(int alpha, int beta, int ply) {
       best = s;
       if (s > alpha) {
         alpha = s;
+        best_move = l.m[i];
         if (s >= beta) break;
       }
     }
   }
+  Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
+  tt.store(pos_.key(), best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
 
@@ -160,9 +175,22 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   }
   if (pos_.halfmove >= 100) return 0;                     // 50-move rule (mate takes precedence)
 
-  Move pv_move = ply == 0 ? root_pv_move_ : Move();  // previous iteration's best move first
+  TTEntry e;
+  Move tt_move;
+  if (tt.probe(pos_.key(), e)) {
+    tt_move = e.tt_move();
+    int ts = score_from_tt(e.score, ply);
+    if (ply > 0 && e.depth >= depth &&
+        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
+      return ts;
+  }
+  const int orig_alpha = alpha;
+  Move best_move;
+
+  // Ordering: hash move, else (at the root) the previous iteration's best move.
+  Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
-  score_moves(l, scores, ply, pv_move);
+  score_moves(l, scores, ply, first);
 
   int best = -VALUE_INF;
   for (int i = 0; i < l.n; ++i) {
@@ -179,6 +207,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       best = s;
       if (s > alpha) {
         alpha = s;
+        best_move = m;
         pv_[ply][ply] = m;
         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
         pv_len_[ply] = pv_len_[ply + 1];
@@ -193,6 +222,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       }
     }
   }
+  Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
+  tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -208,6 +239,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   nodes_ = 0;
   pondering = limits.ponder;
   for (auto& k : killers_) k[0] = k[1] = Move();
+  tt.new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).
   soft_ms_ = hard_ms_ = -1;
@@ -257,7 +289,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (info) {
       std::string line = "info depth " + std::to_string(depth) + " seldepth " + std::to_string(seldepth_) +
                          " score " + format_score(res.score) + " nodes " + std::to_string(nodes_) +
-                         " nps " + std::to_string(nps()) +
+                         " nps " + std::to_string(nps()) + " hashfull " + std::to_string(tt.hashfull()) +
                          " time " + std::to_string(ms) + " pv";
       for (int i = 0; i < completed_len; ++i) line += " " + completed_pv[i].str();
       info(line);

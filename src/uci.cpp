@@ -37,6 +37,9 @@ bool Uci::command(const std::string& line) {
   if (tok == "uci") {
     send(std::string("id name ") + ENGINE_NAME);
     send("id author Blackthink contributors");
+    send("option name Hash type spin default " + std::to_string(TranspositionTable::DEFAULT_MB) + " min 1 max " +
+         std::to_string(TranspositionTable::MAX_MB));
+    send("option name Clear Hash type button");
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
     send("uciok");
@@ -48,6 +51,7 @@ bool Uci::command(const std::string& line) {
     pos_ = Position();
     history_.clear();
   } else if (tok == "setoption") {
+    stop_search();  // options (e.g. Hash) must not change under a running search
     cmd_setoption(is);
   } else if (tok == "position") {
     stop_search();
@@ -97,6 +101,15 @@ void Uci::cmd_setoption(std::istringstream& is) {
   }
   if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
+  } else if (name == "Hash") {
+    try {
+      search_.tt.resize(std::size_t(std::clamp(std::stoll(value), 1LL, (long long)TranspositionTable::MAX_MB)));
+    } catch (const std::bad_alloc&) {
+      search_.tt.resize(TranspositionTable::DEFAULT_MB);
+      send("info string Hash allocation failed, using default size");
+    } catch (...) {}
+  } else if (name == "Clear Hash") {
+    search_.tt.clear();
   }
   // "Ponder" only tells us the GUI may send "go ponder"; nothing to store.
 }

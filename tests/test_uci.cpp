@@ -61,6 +61,9 @@ int main() {
   check(has(out, "id name Blackthink") && has(out, "id author") && lines(out).back() == "uciok", "uci handshake");
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
+  check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
+  uci.command("setoption name Hash value 32");
+  uci.command("setoption name Clear Hash");
   uci.command("setoption name Move Overhead value 50");
   uci.command("setoption name Ponder value true");
   uci.command("ucinewgame");
@@ -82,7 +85,7 @@ int main() {
   for (auto& l : lines(out))
     if (l.rfind("info depth 4 ", 0) == 0 && has(l, " seldepth ") && has(l, " score cp ") && has(l, " nodes ") &&
         has(l, " nps ") && has(l, " time ") && has(l, " pv ")) info_ok = true;
-  check(info_ok, "info line has depth/seldepth/score/nodes/nps/time/pv");
+  check(info_ok && has(out, " hashfull "), "info line has depth/seldepth/score/nodes/nps/hashfull/time/pv");
   check(has(out, "bestmove " + bm + " ponder "), "bestmove carries a ponder move");
 
   // fen + mate score reporting

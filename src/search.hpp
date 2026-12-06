@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include "movegen.hpp"
+#include "tt.hpp"
 
 namespace bt {
 constexpr int MAX_PLY = 128;
@@ -48,8 +49,9 @@ class Search {
   std::atomic<bool> pondering{false};  // while true, the clock is not enforced
   void ponderhit();                    // switch from pondering to normal timed search
 
-  // Resets heuristics between games (ucinewgame).
+  // Resets heuristics and the transposition table between games (ucinewgame).
   void clear();
+  TranspositionTable tt;
 
  private:
   int negamax(int depth, int alpha, int beta, int ply);

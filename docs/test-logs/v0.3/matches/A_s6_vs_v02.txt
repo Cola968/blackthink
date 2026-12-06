@@ -1,0 +1,10 @@
+candidate /home/user/bt-bins/blackthink-s6 
+baseline  /home/user/bt-bins/blackthink-v02 
+tc 3+0.03, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 100, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05
+pairs   20 games   42  W/D/L 25/14/3  penta [0, 0, 7, 5, 8]  Elo +202.6 [+121.3, +311.4]  LLR +3.05 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   81  W/D/L 50/22/9  penta [2, 0, 10, 11, 17]  Elo +196.7 [+126.3, +286.0]  LLR +3.96 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 73/32/15  penta [2, 2, 17, 14, 25]  Elo +183.2 [+126.5, +250.7]  LLR +5.54 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  162  W/D/L 101/43/18  penta [2, 2, 21, 22, 33]  Elo +196.7 [+148.4, +253.0]  LLR +8.91 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 126/53/21  penta [2, 3, 26, 26, 43]  Elo +202.6 [+158.8, +253.2]  LLR +11.56 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  100 games  200  W/D/L 126/53/21  penta [2, 3, 26, 26, 43]  Elo +202.6 [+158.8, +253.2]  LLR +11.56 (-2.94, 2.94)  forfeits c/b 0/0
+verdict: H1 accepted (PASS)   wall time 528 s

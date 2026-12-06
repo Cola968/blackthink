@@ -15,15 +15,15 @@ mkdir -p "$OUT"
 } > "$OUT/environment.txt"
 
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release > /dev/null
-cmake --build build -j"$(nproc)" > "$OUT/build_release.txt" 2>&1
+cmake --build build -j"${JOBS:-$(nproc)}" > "$OUT/build_release.txt" 2>&1
 (cd build && ctest --output-on-failure -V) > "$OUT/ctest_release.txt" 2>&1
 
 cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" > /dev/null
-cmake --build build-asan -j"$(nproc)" > /dev/null 2>&1
+cmake --build build-asan -j"${JOBS:-$(nproc)}" > /dev/null 2>&1
 (cd build-asan && ctest --output-on-failure) > "$OUT/ctest_asan_ubsan.txt" 2>&1
 
 cmake -S . -B build-tsan -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS="-fsanitize=thread" > /dev/null
-cmake --build build-tsan -j"$(nproc)" > /dev/null 2>&1
+cmake --build build-tsan -j"${JOBS:-$(nproc)}" > /dev/null 2>&1
 TSAN_OPTIONS=halt_on_error=1 ./build-tsan/test_uci > "$OUT/test_uci_tsan.txt" 2>&1
 
 ./build/blackthink bench 5 > "$OUT/bench_depth5.txt"

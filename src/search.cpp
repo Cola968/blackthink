@@ -175,12 +175,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   }
   if (pos_.halfmove >= 100) return 0;                     // 50-move rule (mate takes precedence)
 
+  // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
+  const bool pv_node = beta - alpha > 1;
   TTEntry e;
   Move tt_move;
   if (tt.probe(pos_.key(), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if (ply > 0 && e.depth >= depth &&
+    if (!pv_node && e.depth >= depth &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
@@ -199,7 +201,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     Undo u;
     pos_.make(m, u);
     keys_.push_back(pos_.key());
-    int s = -negamax(depth - 1, -beta, -alpha, ply + 1);
+    // Principal variation search: the first move gets the full window; later moves are
+    // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
+    int s;
+    if (i == 0) {
+      s = -negamax(depth - 1, -beta, -alpha, ply + 1);
+    } else {
+      s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1);
+      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1);
+    }
     keys_.pop_back();
     pos_.unmake(m, u);
     if (stop) return 0;

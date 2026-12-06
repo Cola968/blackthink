@@ -201,6 +201,19 @@ int main() {
     l5.searchmoves = {parse_uci_move(p, "a2a3")};
     r = s5.run(p, {}, l5);
     check(r.best.str() == "a2a3", "searchmoves restricts root moves");
+    // PV nodes take no hash cutoffs, so the reported PV reaches the nominal depth
+    Search s6;
+    Limits l6;
+    l6.depth = 7;
+    r = s6.run(p, {}, l6);
+    bool legal_pv = true;
+    Position q = p;
+    for (Move m : r.pv) {
+      if (parse_uci_move(q, m.str()) == Move()) { legal_pv = false; break; }
+      Undo u;
+      q.make(m, u);
+    }
+    check(int(r.pv.size()) >= 7 && legal_pv, "PV is legal and full length at depth 7 (" + std::to_string(r.pv.size()) + " moves)");
     // determinism: same fixed-depth search twice gives identical node counts
     Search a, b;
     Limits ld;

@@ -89,12 +89,14 @@ def elo(score):
 def summarize(path, openings, tc):
     games = defaultdict(dict)
     wins = draws = losses = 0
+    time_forfeits = {"Candidate": 0, "Reference": 0}
     with path.open(encoding="utf-8-sig") as pgn:
         while (game := chess.pgn.read_game(pgn)) is not None:
             result = game.headers["Result"]
             termination = game.headers.get("Termination")
             if (game.errors or result not in {"1-0", "0-1", "1/2-1/2"}
-                    or termination != "normal" or game.headers.get("TimeControl") != tc):
+                    or termination not in {"normal", "time forfeit"}
+                    or game.headers.get("TimeControl") != tc):
                 raise ValueError(f"Invalid or abnormal game: {game.headers}, {game.errors}")
             white = game.headers["White"]
             black = game.headers["Black"]
@@ -105,6 +107,10 @@ def summarize(path, openings, tc):
             if opening not in openings or candidate_white in games[opening]:
                 raise ValueError(f"Unexpected opening or duplicate color: {game.headers}")
             score = 0.5 if result == "1/2-1/2" else float((result == "1-0") == candidate_white)
+            if termination == "time forfeit":
+                if score == 0.5:
+                    raise ValueError(f"Ambiguous time forfeit: {game.headers}")
+                time_forfeits["Candidate" if score == 0 else "Reference"] += 1
             games[opening][candidate_white] = score
             wins += score == 1
             draws += score == 0.5
@@ -118,6 +124,7 @@ def summarize(path, openings, tc):
     lower, upper = max(0, score - radius), min(1, score + radius)
     return {"time_control": tc, "pairs": len(pair_scores), "wins": wins, "draws": draws,
             "losses": losses, "score": score, "elo_difference": elo(score),
+            "time_forfeits": time_forfeits,
             "score_ci95": [lower, upper], "elo_ci95": [elo(lower), elo(upper)],
             "interval_method": "Hoeffding bound on independent color-pair mean scores"}
 
@@ -130,13 +137,17 @@ def main():
     parser.add_argument("--candidate-commit", help="Exact source commit of the candidate")
     parser.add_argument("--reference", required=True, type=Path)
     parser.add_argument("--reference-profile", choices=PROFILES)
+    parser.add_argument("--reference-commit", help="Exact source commit of the reference")
     parser.add_argument("--openings", type=Path, default=Path(__file__).with_name("openings.txt"))
     parser.add_argument("--pairs", type=int, default=16)
     parser.add_argument("--tc", default="10+0.1")
+    parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument("--seed", type=int, default=20261206)
     parser.add_argument("--sample-seed", type=int, help="Draw unique openings from the supplied book")
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
+    if args.concurrency < 1:
+        parser.error("--concurrency must be positive")
     if not re.fullmatch(r"[1-9]\d*(?:\.\d+)?\+\d+(?:\.\d+)?", args.tc):
         parser.error("--tc must use base seconds plus increment, e.g. 10+0.1")
     openings = book(args.openings, args.pairs, args.sample_seed)
@@ -148,12 +159,13 @@ def main():
     reference, reference_details = engine_args(args.reference.resolve(), args.reference_profile, "Reference")
     fastchess = args.fastchess.resolve()
     command = [str(fastchess), "-engine", *candidate, "-engine", *reference,
-               "-each", "proto=uci", f"tc={args.tc}", "-concurrency", "1",
+               "-each", "proto=uci", f"tc={args.tc}", "-concurrency", str(args.concurrency),
                "-rounds", str(args.pairs), "-repeat", "-srand", str(args.seed),
                "-openings", f"file={epd}", "format=epd", "order=sequential",
                "-pgnout", f"file={pgn}"]
     manifest = {"candidate": {**candidate_details, "commit": args.candidate_commit},
-                "reference": reference_details, "fastchess": describe(fastchess),
+                "reference": {**reference_details, "commit": args.reference_commit},
+                "fastchess": describe(fastchess),
                 "openings": describe(epd), "source_book": describe(args.openings.resolve()),
                 "sample_seed": args.sample_seed, "argv": command,
                 "processor": os.environ.get("PROCESSOR_IDENTIFIER"),

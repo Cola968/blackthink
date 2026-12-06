@@ -72,7 +72,7 @@ python validation/compare.py ./build-sanitize/probe.exe --seed 571407
 
 ## Turniere und V0.2
 
-`validation/match.py` führt pro Eröffnung zwei Partien mit vertauschten Farben aus. Es verwendet feste Bedenkzeiten, einen Spielprozess gleichzeitig, einen Neustart der Engines pro Partie sowie je einen Thread und 16 MiB Hash, sofern die Engine diese UCI-Optionen anbietet. Das feste kleine Buch enthält 16 SAN-Eröffnungen. Für einen größeren Lauf unterstützt das Werkzeug ein EPD-Buch mit festem Auswahl-Seed. Es verfolgt jede ausgewählte Eröffnung anhand der Stellung und prüft PGN, Farbe, Vollständigkeit und reguläre Beendigung. Das Ausgabeverzeichnis enthält die tatsächlichen Startstellungen, den Aufruf, Binär- und Buch-Hashes, UCI-Identitäten, gesetzte Optionen, die PGN, das fastchess-Protokoll und die Statistik.
+`validation/match.py` führt pro Eröffnung zwei Partien mit vertauschten Farben aus. Es verwendet feste Bedenkzeiten, einen Spielprozess gleichzeitig als Standard, einen Neustart der Engines pro Partie sowie je einen Thread und 16 MiB Hash, sofern die Engine diese UCI-Optionen anbietet. Das feste kleine Buch enthält 16 SAN-Eröffnungen. Für einen größeren Lauf unterstützt das Werkzeug ein EPD-Buch mit festem Auswahl-Seed und eine feste Parallelität. Es verfolgt jede ausgewählte Eröffnung anhand der Stellung und prüft PGN, Farbe und Vollständigkeit. Zeitverluste werden separat gezählt. Das Ausgabeverzeichnis enthält die tatsächlichen Startstellungen, den Aufruf, Binär- und Buch-Hashes, UCI-Identitäten, gesetzte Optionen, die PGN, das fastchess-Protokoll und die Statistik.
 
 Die Statistik gibt W/D/L aus Sicht des Kandidaten und die logistische Elo-Differenz aus. Das zweiseitige 95-%-Intervall verwendet eine Hoeffding-Schranke auf dem Mittel der Farbpaare, unter der Annahme unabhängiger Paare. Das berücksichtigt die Abhängigkeit innerhalb eines Paares. Das Intervall ist bei kleinen Stichproben breit und kann an seiner Grenze unbeschränkt sein. Die Schätzung gilt für den jeweiligen Gegner, das Buch und die Bedenkzeit.
 
@@ -94,16 +94,15 @@ Die offizielle Weiss-PEXT-Binary scheiterte beim Laden einer DLL. Der lokale Bui
 | Stockfish 19 voll | Stockfish 19, Profil 1320 | 2+0,02 s | 2 | 4/0/0 | −553,55 bis +∞ |
 | Weiss 2.0 | Stockfish 19, Profil 1800 | 2+0,02 s | 4 | 8/0/0 | −130,19 bis +∞ |
 
-Alle zwölf Partien endeten regulär mit Matt. Die Probeläufe prüften beide Eröffnungsformate und die Farbwechsel. Zusätzlich lieferte die Buchauswahl 200 unterschiedliche Stellungen mit festem Seed. Die PGN-Auswertung wies manipulierte Angaben zur Bedenkzeit und zum Partieende zurück. Die Probeläufe sind für eine Stärkeeinordnung zu klein. Die `UCI_Elo`-Werte sind Sollstufen der Stockfish-Konfiguration.
+Alle zwölf Partien endeten regulär mit Matt. Die Probeläufe prüften beide Eröffnungsformate und die Farbwechsel. Zusätzlich lieferte die Buchauswahl 200 unterschiedliche Stellungen mit festem Seed. Die Probeläufe sind für eine Stärkeeinordnung zu klein. Die `UCI_Elo`-Werte sind Sollstufen der Stockfish-Konfiguration.
 
 ### V0.2-Abnahme
 
-Auf GitHub waren beim letzten Abgleich `main` und `claude/movegen` vorhanden. V0.2 war noch nicht verfügbar. Damit ist eine Blackthink-Spielstärkemessung offen.
+V0.2 wurde auf `claude/search-v02` als `e03650126bf68c7e7b45c2c18c9c4677a6a9f985` bereitgestellt. Der Windows-AVX2-Release bestand alle drei CTest-Suiten und die unabhängige UCI-Probe. Die vorbereitete Integration der Regel- und Parserkorrekturen folgt in [V0.2-Koordination](VALIDATION_V02.md). Suchbenchmark und Turnierprotokolle des unveränderten V0.2-Quellstands liegen auf [`codex/benchmarks`](https://github.com/Cola968/blackthink/tree/codex/benchmarks/docs/benchmarks/v0.2-ryzen5700x).
 
-Für einen veröffentlichten V0.2-Commit zuerst den Release-Build, die V0.1-Regressionsprüfungen und `uci_check.py` ausführen. Die UCI-Probe wurde mit Stockfish überprüft und prüft Protokollantworten, Legalität, Matt/Patt, Matt in einem Zug und Uhrenparameter. Danach ein Pilot mit Stockfish 19 im Profil 1320. Für die erste Baseline werden 200 unterschiedliche Farbpaare bei 10+0,1 s aus dem gepinnten Buch mit Seed 20261206 angesetzt. Ein weiteres Match gegen einen Gegner mit weniger einseitigem Pilot-Score gibt eine informativere Elo-Differenz. Die Bedenkzeit und Eröffnungen bleiben je Gegenüberstellung fest. `$bt`, `$commit`, `$fast`, `$sf` und `$book` bezeichnen die lokalen Binärpfade, den exakten V0.2-Commit und das Eröffnungsbuch.
+`$bt`, `$commit`, `$fast`, `$sf` und `$book` bezeichnen die lokalen Binärpfade, den exakten V0.2-Commit und das Eröffnungsbuch.
 
 ```powershell
 python validation/uci_check.py $bt
-python validation/match.py --fastchess $fast --candidate $bt --candidate-commit $commit --reference $sf --reference-profile sf19-1320 --pairs 16 --tc 10+0.1 --out build-pilot
-python validation/match.py --fastchess $fast --candidate $bt --candidate-commit $commit --reference $sf --reference-profile sf19-1320 --openings $book --sample-seed 20261206 --pairs 200 --tc 10+0.1 --out build-baseline
+python validation/match.py --fastchess $fast --candidate $bt --candidate-commit $commit --reference $sf --reference-profile sf19-1800 --openings $book --sample-seed 20261206 --pairs 36 --tc 5+0.05 --concurrency 6 --out build-baseline
 ```

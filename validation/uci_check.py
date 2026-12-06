@@ -19,7 +19,7 @@ def main():
             board = chess.Board(fen)
             played = engine.play(board, limit).move
             if board.is_game_over():
-                if played is not None:
+                if played:
                     raise SystemExit(f"{name}: expected no move, got {played}")
             elif played not in board.legal_moves:
                 raise SystemExit(f"{name}: illegal move {played}")

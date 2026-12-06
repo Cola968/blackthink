@@ -134,6 +134,12 @@ int main() {
     check(r.best == Move() , "checkmated root: no move");
     r = search_fen("rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", 4);
     check(r.best.str() == "f3h4" && r.score > 500, "wins hanging queen: " + r.best.str() + " " + format_score(r.score));
+    // Deeper search of the same position exercises aspiration re-searches (score far
+    // outside the initial window after the material win becomes visible).
+    r = search_fen("rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", 8);
+    check(r.best.str() == "f3h4" && r.score > 500 && r.depth == 8, "depth-8 search (aspiration) keeps f3h4: " + format_score(r.score));
+    r = search_fen("r5rk/5p1p/5R2/4B3/8/8/7P/7K w - - 0 1", 9);
+    check(r.best.str() == "f6a6" && format_score(r.score) == "mate 3", "mate in 3 stable at depth 9: " + format_score(r.score));
     r = search_fen("7k/8/6K1/8/8/8/8/5Q2 w - - 0 1", 3);
     check(r.best.str() == "f1f8", "prefers mate over stalemate: " + r.best.str());
     r = search_fen("6k1/8/6K1/8/8/8/8/8 w - - 0 1", 2);

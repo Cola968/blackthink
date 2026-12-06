@@ -280,7 +280,29 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
 
   for (int depth = 1; depth <= max_depth; ++depth) {
     seldepth_ = 0;
-    int score = negamax(depth, -VALUE_INF, VALUE_INF, 0);
+    // Aspiration windows: from depth 5 search a narrow window around the previous score and
+    // widen it (doubling) on a fail-low/high; mate scores always use the full window.
+    int score;
+    int delta = 25;
+    int alpha = -VALUE_INF, beta = VALUE_INF;
+    if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
+      alpha = std::max(res.score - delta, -VALUE_INF);
+      beta = std::min(res.score + delta, VALUE_INF);
+    }
+    while (true) {
+      score = negamax(depth, alpha, beta, 0);
+      if (stop) break;
+      if (score <= alpha) {
+        beta = (alpha + beta) / 2;
+        alpha = std::max(score - delta, -VALUE_INF);
+      } else if (score >= beta) {
+        beta = std::min(score + delta, VALUE_INF);
+      } else {
+        break;
+      }
+      delta *= 2;
+      if (delta > 500) alpha = -VALUE_INF, beta = VALUE_INF;
+    }
     if (stop) {
       // Incomplete iteration: keep the last completed result. If even depth 1 was cut short,
       // a move that already raised alpha there is still better than the unordered fallback.

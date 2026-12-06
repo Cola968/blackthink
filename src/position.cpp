@@ -1,0 +1,188 @@
+#include "position.hpp"
+#include <sstream>
+#include <cctype>
+#include <cstring>
+
+namespace bt {
+namespace {
+const int KN[8][2] = {{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1}};
+const int KG[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+const int DIAG[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+const int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
+const char* PCH = "PNBRQKpnbrqk";
+// castling rights mask removed when a piece moves from/to a square
+int castle_mask(int sq) {
+  switch (sq) {
+    case 0: return WQ;
+    case 4: return WK | WQ;
+    case 7: return WK;
+    case 56: return BQ;
+    case 60: return BK | BQ;
+    case 63: return BK;
+    default: return 0;
+  }
+}
+}  // namespace
+
+std::string sq_name(int sq) { return std::string{char('a' + sq % 8), char('1' + sq / 8)}; }
+
+std::string Move::str() const {
+  std::string s = sq_name(from()) + sq_name(to());
+  if (is_promo()) s += "nbrq"[flags() & 3];
+  return s;
+}
+
+void Position::put(int p, int sq) {
+  board[sq] = p;
+  bb[p] |= 1ULL << sq;
+  occ[color_of(p)] |= 1ULL << sq;
+}
+void Position::remove(int sq) {
+  int p = board[sq];
+  bb[p] &= ~(1ULL << sq);
+  occ[color_of(p)] &= ~(1ULL << sq);
+  board[sq] = NO_PIECE;
+}
+
+bool Position::set_fen(const std::string& fen) {
+  Position np{Empty{}};
+  std::istringstream is(fen);
+  std::string pl, stm, cr, eps;
+  if (!(is >> pl >> stm >> cr >> eps)) return false;
+  int f = 0, r = 7;
+  for (char c : pl) {
+    if (c == '/') {
+      if (f != 8) return false;
+      f = 0;
+      if (--r < 0) return false;
+    } else if (std::isdigit((unsigned char)c)) {
+      f += c - '0';
+      if (f > 8) return false;
+    } else {
+      const char* p = std::strchr(PCH, c);
+      if (!p || f > 7) return false;
+      np.put(int(p - PCH), r * 8 + f);
+      ++f;
+    }
+  }
+  if (r != 0 || f != 8) return false;
+  if (stm == "w") np.side = WHITE; else if (stm == "b") np.side = BLACK; else return false;
+  np.castling = 0;
+  if (cr != "-")
+    for (char c : cr) {
+      if (c == 'K') np.castling |= WK; else if (c == 'Q') np.castling |= WQ;
+      else if (c == 'k') np.castling |= BK; else if (c == 'q') np.castling |= BQ; else return false;
+    }
+  np.ep = NO_SQ;
+  if (eps != "-") {
+    if (eps.size() != 2 || eps[0] < 'a' || eps[0] > 'h' || eps[1] < '1' || eps[1] > '8') return false;
+    np.ep = (eps[1] - '1') * 8 + (eps[0] - 'a');
+  }
+  if (!(is >> np.halfmove)) np.halfmove = 0;
+  if (!(is >> np.fullmove)) np.fullmove = 1;
+  if (__builtin_popcountll(np.bb[make_piece(WHITE, KING)]) != 1 ||
+      __builtin_popcountll(np.bb[make_piece(BLACK, KING)]) != 1)
+    return false;
+  *this = np;
+  return true;
+}
+
+std::string Position::fen() const {
+  std::string s;
+  for (int r = 7; r >= 0; --r) {
+    int e = 0;
+    for (int f = 0; f < 8; ++f) {
+      int p = board[r * 8 + f];
+      if (p == NO_PIECE) { ++e; continue; }
+      if (e) { s += char('0' + e); e = 0; }
+      s += PCH[p];
+    }
+    if (e) s += char('0' + e);
+    if (r) s += '/';
+  }
+  s += side == WHITE ? " w " : " b ";
+  if (!castling) s += '-';
+  else {
+    if (castling & WK) s += 'K';
+    if (castling & WQ) s += 'Q';
+    if (castling & BK) s += 'k';
+    if (castling & BQ) s += 'q';
+  }
+  s += ' ' + (ep == NO_SQ ? std::string("-") : sq_name(ep));
+  s += ' ' + std::to_string(halfmove) + ' ' + std::to_string(fullmove);
+  return s;
+}
+
+int Position::king_sq(Color c) const { return __builtin_ctzll(bb[make_piece(c, KING)]); }
+
+bool Position::attacked(int sq, Color by) const {
+  int f = sq % 8, r = sq / 8;
+  // pawns: a pawn of color `by` attacks sq if it stands one rank behind (from its view)
+  int pr = by == WHITE ? r - 1 : r + 1;
+  for (int df : {-1, 1})
+    if (ok(f + df, pr) && board[pr * 8 + f + df] == make_piece(by, PAWN)) return true;
+  for (auto& d : KN)
+    if (ok(f + d[0], r + d[1]) && board[(r + d[1]) * 8 + f + d[0]] == make_piece(by, KNIGHT)) return true;
+  for (auto& d : KG)
+    if (ok(f + d[0], r + d[1]) && board[(r + d[1]) * 8 + f + d[0]] == make_piece(by, KING)) return true;
+  auto ray = [&](const int (*dirs)[2], PieceType a, PieceType b) {
+    for (int i = 0; i < 4; ++i) {
+      int x = f + dirs[i][0], y = r + dirs[i][1];
+      while (ok(x, y)) {
+        int p = board[y * 8 + x];
+        if (p != NO_PIECE) {
+          if (color_of(p) == by && (type_of(p) == a || type_of(p) == b)) return true;
+          break;
+        }
+        x += dirs[i][0];
+        y += dirs[i][1];
+      }
+    }
+    return false;
+  };
+  return ray(DIAG, BISHOP, QUEEN) || ray(ORTH, ROOK, QUEEN);
+}
+
+void Position::make(Move m, Undo& u) {
+  int from = m.from(), to = m.to(), fl = m.flags();
+  u = {NO_PIECE, castling, ep, halfmove};
+  int p = board[from];
+  Color us = side;
+  halfmove++;
+  if (type_of(p) == PAWN) halfmove = 0;
+  if (fl == EP_CAPTURE) {
+    int cs = to + (us == WHITE ? -8 : 8);
+    u.captured = board[cs];
+    remove(cs);
+    halfmove = 0;
+  } else if (m.is_capture()) {
+    u.captured = board[to];
+    remove(to);
+    halfmove = 0;
+  }
+  remove(from);
+  put(m.is_promo() ? make_piece(us, m.promo_type()) : p, to);
+  if (fl == KING_CASTLE) { int rf = to + 1, rt = to - 1; int rk = board[rf]; remove(rf); put(rk, rt); }
+  if (fl == QUEEN_CASTLE) { int rf = to - 2, rt = to + 1; int rk = board[rf]; remove(rf); put(rk, rt); }
+  castling &= ~(castle_mask(from) | castle_mask(to));
+  ep = fl == DOUBLE_PUSH ? (from + to) / 2 : NO_SQ;
+  if (us == BLACK) fullmove++;
+  side = ~us;
+}
+
+void Position::unmake(Move m, const Undo& u) {
+  side = ~side;
+  Color us = side;
+  int from = m.from(), to = m.to(), fl = m.flags();
+  if (us == BLACK) fullmove--;
+  castling = u.castling; ep = u.ep; halfmove = u.halfmove;
+  if (fl == KING_CASTLE) { int rk = board[to - 1]; remove(to - 1); put(rk, to + 1); }
+  if (fl == QUEEN_CASTLE) { int rk = board[to + 1]; remove(to + 1); put(rk, to - 2); }
+  int moved = m.is_promo() ? make_piece(us, PAWN) : board[to];
+  remove(to);
+  put(moved, from);
+  if (fl == EP_CAPTURE) put(u.captured, to + (us == WHITE ? -8 : 8));
+  else if (m.is_capture()) put(u.captured, to);
+}
+}  // namespace bt

@@ -1,0 +1,49 @@
+#pragma once
+#include <string>
+#include "types.hpp"
+
+namespace bt {
+struct Undo {
+  int captured = NO_PIECE;
+  int castling = 0;
+  int ep = NO_SQ;
+  int halfmove = 0;
+};
+
+class Position {
+ public:
+  static constexpr const char* START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  Position() { set_fen(START_FEN); }
+  struct Empty {};
+  explicit Position(Empty) { for (auto& b : board) b = NO_PIECE; }
+  bool set_fen(const std::string& fen);  // false on invalid input
+  std::string fen() const;
+
+  void make(Move m, Undo& u);
+  void unmake(Move m, const Undo& u);
+
+  bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
+  bool in_check() const { return attacked(king_sq(side), ~side); }
+  int king_sq(Color c) const;
+
+  U64 pieces(Color c, PieceType t) const { return bb[make_piece(c, t)]; }
+  U64 occupied() const { return occ[0] | occ[1]; }
+  U64 occupied(Color c) const { return occ[c]; }
+  int piece_on(int sq) const { return board[sq]; }
+
+  Color side = WHITE;
+  int castling = 0;
+  int ep = NO_SQ;
+  int halfmove = 0;
+  int fullmove = 1;
+
+ private:
+  void put(int p, int sq);
+  void remove(int sq);
+  U64 bb[12]{};
+  U64 occ[2]{};
+  int board[64]{};
+};
+
+std::string sq_name(int sq);
+}  // namespace bt

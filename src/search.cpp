@@ -201,6 +201,17 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const int orig_alpha = alpha;
   Move best_move;
 
+  // Static evaluation, computed once per node (not meaningful in check).
+  const int static_eval = in_check ? -VALUE_INF : evaluate(pos_);
+
+  // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
+  // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
+  // Never in check, never near mate scores (a pruned node must not hide a forced mate).
+  constexpr int RFP_MAX_DEPTH = 6, RFP_MARGIN = 80;
+  if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+      static_eval - RFP_MARGIN * depth >= beta)
+    return static_eval - RFP_MARGIN * depth;
+
   // Null-move pruning: if passing still leaves us >= beta, a real move almost surely does
   // too. Zugzwang protection: never with only king and pawns or with very few legal moves
   // (blocked positions where every move hurts), never twice in a row, and from depth 10 a
@@ -208,7 +219,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   constexpr int NMP_MIN_MOVES = 4;
   if (!pv_node && !in_check && ply > 0 && depth >= 3 && !after_null_[ply] && ply >= nmp_min_ply_ &&
       std::abs(beta) < VALUE_MATE_BOUND && l.n >= NMP_MIN_MOVES && pos_.has_non_pawn_material(pos_.side) &&
-      evaluate(pos_) >= beta) {
+      static_eval >= beta) {
     int R = 3 + depth / 6;
     Undo u;
     pos_.make_null(u);

@@ -241,7 +241,7 @@ bool Position::attacked(int sq, Color by) const { return square_attacked(board, 
 
 void Position::make(Move m, Undo& u) {
   int from = m.from(), to = m.to(), fl = m.flags();
-  u = {NO_PIECE, castling, ep, halfmove, fullmove, key_};
+  u = {.captured = NO_PIECE, .castling = castling, .ep = ep, .halfmove = halfmove, .fullmove = fullmove, .key = key_};
   toggle_ep_key();
   key_ ^= Z.castle[castling];
   int p = board[from];
@@ -271,7 +271,7 @@ void Position::make(Move m, Undo& u) {
 }
 
 void Position::make_null(Undo& u) {
-  u = {NO_PIECE, castling, ep, halfmove, key_};
+  u = {.captured = NO_PIECE, .castling = castling, .ep = ep, .halfmove = halfmove, .fullmove = fullmove, .key = key_};
   toggle_ep_key();
   ep = NO_SQ;
   halfmove = 0;

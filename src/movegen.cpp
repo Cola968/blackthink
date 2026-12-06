@@ -93,10 +93,12 @@ void generate_legal(Position& pos, MoveList& out) {
   MoveList ps;
   pseudo(pos, ps);
   Color us = pos.side;
+  if (ps.n == 0) return;
+  const int king = pos.king_sq(us);
   for (Move m : ps) {
     Undo u;
     pos.make(m, u);
-    if (!pos.attacked(pos.king_sq(us), ~us)) out.add(m);
+    if (!pos.attacked(m.from() == king ? m.to() : king, ~us)) out.add(m);
     pos.unmake(m, u);
   }
 }

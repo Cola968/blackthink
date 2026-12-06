@@ -1,0 +1,4 @@
+[
+  {"id": "stockfish-16", "command": ["/usr/games/stockfish"], "options": {"Threads": 1, "Hash": 16},
+   "licence": "GPL-3.0 (Debian package stockfish 16-1build1)", "note": "installed; CCRL rating NOT yet verified"}
+]

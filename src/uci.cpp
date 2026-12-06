@@ -4,6 +4,7 @@
 #include <iostream>
 #include <sstream>
 #include "eval.hpp"
+#include "see.hpp"
 
 namespace bt {
 
@@ -72,6 +73,12 @@ bool Uci::command(const std::string& line) {
     send("info string fen " + pos_.fen());
   } else if (tok == "eval") {
     send("info string eval " + std::to_string(evaluate(pos_)) + " (side to move)");
+  } else if (tok == "see") {  // diagnostic: exact static exchange value of a legal move
+    std::string mv;
+    is >> mv;
+    Position p = pos_;
+    Move m = parse_uci_move(p, mv);
+    send(m == Move() ? "info string see illegal move" : "info string see " + std::to_string(see_value(p, m)));
   } else if (tok == "perft") {
     int d = 1;
     is >> d;

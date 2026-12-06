@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 #include "eval.hpp"
+#include "see.hpp"
 
 namespace bt {
 
@@ -131,8 +132,11 @@ int Search::qsearch(int alpha, int beta, int ply) {
   }
   // In check every evasion is searched; otherwise only captures and promotions.
   MoveList l;
-  for (Move m : all)
-    if (in_check || m.is_capture() || m.is_promo()) l.add(m);
+  for (Move m : all) {
+    if (in_check || m.is_promo()) { l.add(m); continue; }
+    // Captures that lose material by static exchange are not worth searching at the horizon.
+    if (m.is_capture() && see_ge(pos_, m, 0)) l.add(m);
+  }
   int scores[256];
   score_moves(l, scores, ply, tt_move);
   for (int i = 0; i < l.n; ++i) {

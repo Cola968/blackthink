@@ -1,0 +1,10 @@
+castles: a1a8
+castle through check: a1a8
+en passant: e1e2
+pinned en passant: e1d2
+horizontal en passant pin: g5g6
+promotion: a7b8q
+double check: e1e2
+mate: 0000
+stalemate: 0000
+PASS: UCI handshake, legal moves, terminal positions, mate in one and clocks

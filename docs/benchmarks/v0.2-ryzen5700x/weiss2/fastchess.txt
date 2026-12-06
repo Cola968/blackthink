@@ -1,0 +1,175 @@
+Started game 3 of 72 (Candidate vs Reference)
+Started game 6 of 72 (Reference vs Candidate)
+Started game 2 of 72 (Reference vs Candidate)
+Started game 1 of 72 (Candidate vs Reference)
+Started game 4 of 72 (Reference vs Candidate)
+Started game 5 of 72 (Candidate vs Reference)
+Finished game 4 (Reference vs Candidate): 1-0 {White mates}
+Started game 7 of 72 (Candidate vs Reference)
+Finished game 2 (Reference vs Candidate): 1-0 {White mates}
+Started game 8 of 72 (Reference vs Candidate)
+Finished game 6 (Reference vs Candidate): 1-0 {White mates}
+Started game 9 of 72 (Candidate vs Reference)
+Finished game 1 (Candidate vs Reference): 0-1 {Black mates}
+Finished game 5 (Candidate vs Reference): 0-1 {Black mates}
+Started game 10 of 72 (Reference vs Candidate)
+Started game 11 of 72 (Candidate vs Reference)
+Finished game 3 (Candidate vs Reference): 0-1 {Black mates}
+Started game 12 of 72 (Reference vs Candidate)
+Finished game 9 (Candidate vs Reference): 0-1 {Black mates}
+Started game 13 of 72 (Candidate vs Reference)
+Finished game 7 (Candidate vs Reference): 0-1 {Black mates}
+Started game 14 of 72 (Reference vs Candidate)
+Finished game 8 (Reference vs Candidate): 1-0 {White mates}
+Started game 15 of 72 (Candidate vs Reference)
+Finished game 11 (Candidate vs Reference): 0-1 {Black mates}
+Started game 16 of 72 (Reference vs Candidate)
+Finished game 12 (Reference vs Candidate): 1-0 {White mates}
+Started game 17 of 72 (Candidate vs Reference)
+Finished game 10 (Reference vs Candidate): 1-0 {White mates}
+Started game 18 of 72 (Reference vs Candidate)
+Finished game 13 (Candidate vs Reference): 0-1 {Black mates}
+Started game 19 of 72 (Candidate vs Reference)
+Finished game 14 (Reference vs Candidate): 1-0 {White mates}
+Started game 20 of 72 (Reference vs Candidate)
+Finished game 15 (Candidate vs Reference): 0-1 {Black mates}
+Started game 21 of 72 (Candidate vs Reference)
+Finished game 17 (Candidate vs Reference): 0-1 {Black mates}
+Started game 22 of 72 (Reference vs Candidate)
+Finished game 16 (Reference vs Candidate): 1-0 {White mates}
+Started game 23 of 72 (Candidate vs Reference)
+Finished game 18 (Reference vs Candidate): 1-0 {White mates}
+Started game 24 of 72 (Reference vs Candidate)
+Finished game 20 (Reference vs Candidate): 1-0 {White mates}
+Finished game 22 (Reference vs Candidate): 1-0 {White mates}
+Started game 25 of 72 (Candidate vs Reference)
+Started game 26 of 72 (Reference vs Candidate)
+Finished game 19 (Candidate vs Reference): 0-1 {Black mates}
+--------------------------------------------------
+Results of Candidate vs Reference (5+0.05, NULL - 1t, NULL - 16MB, openings.epd):
+Elo: -inf +/- -nan, nElo: -inf +/- -nan
+LOS: 0.00 %, DrawRatio: 0.00 %, PairsRatio: 0.00
+Games: 20, Wins: 0, Losses: 20, Draws: 0, Points: 0.0 (0.00 %)
+Ptnml(0-2): [10, 0, 0, 0, 0], WL/DD Ratio: -nan
+--------------------------------------------------
+Started game 27 of 72 (Candidate vs Reference)
+Finished game 21 (Candidate vs Reference): 0-1 {Black mates}
+Started game 28 of 72 (Reference vs Candidate)
+Finished game 23 (Candidate vs Reference): 0-1 {Black mates}
+Started game 29 of 72 (Candidate vs Reference)
+Finished game 24 (Reference vs Candidate): 1-0 {White mates}
+Started game 30 of 72 (Reference vs Candidate)
+Finished game 27 (Candidate vs Reference): 0-1 {Black mates}
+Started game 31 of 72 (Candidate vs Reference)
+Finished game 28 (Reference vs Candidate): 1-0 {White mates}
+Started game 32 of 72 (Reference vs Candidate)
+Finished game 25 (Candidate vs Reference): 0-1 {Black mates}
+Started game 33 of 72 (Candidate vs Reference)
+Finished game 29 (Candidate vs Reference): 0-1 {Black mates}
+Started game 34 of 72 (Reference vs Candidate)
+Finished game 26 (Reference vs Candidate): 1-0 {White mates}
+Started game 35 of 72 (Candidate vs Reference)
+Finished game 31 (Candidate vs Reference): 0-1 {Black mates}
+Started game 36 of 72 (Reference vs Candidate)
+Finished game 30 (Reference vs Candidate): 1-0 {White mates}
+Started game 37 of 72 (Candidate vs Reference)
+Finished game 33 (Candidate vs Reference): 0-1 {Black mates}
+Started game 38 of 72 (Reference vs Candidate)
+Finished game 32 (Reference vs Candidate): 1-0 {White mates}
+Started game 39 of 72 (Candidate vs Reference)
+Finished game 34 (Reference vs Candidate): 1-0 {White mates}
+Started game 40 of 72 (Reference vs Candidate)
+Finished game 35 (Candidate vs Reference): 0-1 {Black mates}
+Started game 41 of 72 (Candidate vs Reference)
+Finished game 38 (Reference vs Candidate): 1-0 {White mates}
+Started game 42 of 72 (Reference vs Candidate)
+Finished game 39 (Candidate vs Reference): 0-1 {Black mates}
+Started game 43 of 72 (Candidate vs Reference)
+Finished game 36 (Reference vs Candidate): 1-0 {White mates}
+Started game 44 of 72 (Reference vs Candidate)
+Finished game 37 (Candidate vs Reference): 0-1 {Black mates}
+Finished game 41 (Candidate vs Reference): 0-1 {Black mates}
+Started game 45 of 72 (Candidate vs Reference)
+Started game 46 of 72 (Reference vs Candidate)
+Finished game 40 (Reference vs Candidate): 1-0 {White mates}
+--------------------------------------------------
+Results of Candidate vs Reference (5+0.05, NULL - 1t, NULL - 16MB, openings.epd):
+Elo: -inf +/- -nan, nElo: -inf +/- -nan
+LOS: 0.00 %, DrawRatio: 0.00 %, PairsRatio: 0.00
+Games: 40, Wins: 0, Losses: 40, Draws: 0, Points: 0.0 (0.00 %)
+Ptnml(0-2): [20, 0, 0, 0, 0], WL/DD Ratio: -nan
+--------------------------------------------------
+Started game 47 of 72 (Candidate vs Reference)
+Finished game 46 (Reference vs Candidate): 1-0 {White mates}
+Started game 48 of 72 (Reference vs Candidate)
+Finished game 42 (Reference vs Candidate): 1-0 {White mates}
+Started game 49 of 72 (Candidate vs Reference)
+Finished game 45 (Candidate vs Reference): 0-1 {Black mates}
+Finished game 43 (Candidate vs Reference): 0-1 {Black mates}
+Started game 50 of 72 (Reference vs Candidate)
+Started game 51 of 72 (Candidate vs Reference)
+Finished game 44 (Reference vs Candidate): 1-0 {White mates}
+Started game 52 of 72 (Reference vs Candidate)
+Finished game 47 (Candidate vs Reference): 0-1 {Black mates}
+Started game 53 of 72 (Candidate vs Reference)
+Finished game 51 (Candidate vs Reference): 0-1 {Black mates}
+Started game 54 of 72 (Reference vs Candidate)
+Finished game 48 (Reference vs Candidate): 1-0 {White mates}
+Started game 55 of 72 (Candidate vs Reference)
+Finished game 52 (Reference vs Candidate): 1-0 {White mates}
+Finished game 50 (Reference vs Candidate): 1-0 {White mates}
+Started game 56 of 72 (Reference vs Candidate)
+Started game 57 of 72 (Candidate vs Reference)
+Finished game 49 (Candidate vs Reference): 0-1 {Black mates}
+Started game 58 of 72 (Reference vs Candidate)
+Finished game 54 (Reference vs Candidate): 1-0 {White mates}
+Started game 59 of 72 (Candidate vs Reference)
+Finished game 53 (Candidate vs Reference): 0-1 {Black mates}
+Started game 60 of 72 (Reference vs Candidate)
+Finished game 55 (Candidate vs Reference): 0-1 {Black mates}
+Started game 61 of 72 (Candidate vs Reference)
+Finished game 58 (Reference vs Candidate): 1-0 {White mates}
+Started game 62 of 72 (Reference vs Candidate)
+Finished game 59 (Candidate vs Reference): 0-1 {Black mates}
+Started game 63 of 72 (Candidate vs Reference)
+Finished game 57 (Candidate vs Reference): 0-1 {Black mates}
+Started game 64 of 72 (Reference vs Candidate)
+Finished game 56 (Reference vs Candidate): 1-0 {White mates}
+Started game 65 of 72 (Candidate vs Reference)
+Finished game 60 (Reference vs Candidate): 1-0 {White mates}
+--------------------------------------------------
+Results of Candidate vs Reference (5+0.05, NULL - 1t, NULL - 16MB, openings.epd):
+Elo: -inf +/- -nan, nElo: -inf +/- -nan
+LOS: 0.00 %, DrawRatio: 0.00 %, PairsRatio: 0.00
+Games: 60, Wins: 0, Losses: 60, Draws: 0, Points: 0.0 (0.00 %)
+Ptnml(0-2): [30, 0, 0, 0, 0], WL/DD Ratio: -nan
+--------------------------------------------------
+Started game 66 of 72 (Reference vs Candidate)
+Finished game 61 (Candidate vs Reference): 0-1 {Black mates}
+Started game 67 of 72 (Candidate vs Reference)
+Finished game 63 (Candidate vs Reference): 0-1 {Black mates}
+Started game 68 of 72 (Reference vs Candidate)
+Finished game 64 (Reference vs Candidate): 1-0 {White mates}
+Started game 69 of 72 (Candidate vs Reference)
+Finished game 66 (Reference vs Candidate): 1-0 {White mates}
+Finished game 62 (Reference vs Candidate): 1-0 {White mates}
+Started game 70 of 72 (Reference vs Candidate)
+Started game 71 of 72 (Candidate vs Reference)
+Finished game 67 (Candidate vs Reference): 0-1 {Black mates}
+Started game 72 of 72 (Reference vs Candidate)
+Finished game 65 (Candidate vs Reference): 0-1 {Black mates}
+Finished game 68 (Reference vs Candidate): 1-0 {White mates}
+Finished game 71 (Candidate vs Reference): 0-1 {Black mates}
+Finished game 69 (Candidate vs Reference): 0-1 {Black mates}
+Finished game 70 (Reference vs Candidate): 1-0 {White mates}
+Finished game 72 (Reference vs Candidate): 1-0 {White mates}
+--------------------------------------------------
+Results of Candidate vs Reference (5+0.05, NULL - 1t, NULL - 16MB, openings.epd):
+Elo: -inf +/- -nan, nElo: -inf +/- -nan
+LOS: 0.00 %, DrawRatio: 0.00 %, PairsRatio: 0.00
+Games: 72, Wins: 0, Losses: 72, Draws: 0, Points: 0.0 (0.00 %)
+Ptnml(0-2): [36, 0, 0, 0, 0], WL/DD Ratio: -nan
+--------------------------------------------------
+Finished match
+Total Time: 00:02:07 (hours:minutes:seconds)
+

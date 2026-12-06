@@ -1,5 +1,9 @@
 # Blackthink-Spielstärkebenchmark
 
+Die [Windows-AVX2-Baseline von V0.2](../docs/benchmarks/v0.2-ryzen5700x/README.md)
+enthält die Suchmessung und fastchess-Partien auf dem Ryzen 7 5700X. Die
+[V0.3-A/B-Vorbereitung](windows/V03_AB.md) verwendet denselben Windows-Runner.
+
 Der Runner startet mit einer UCI-Prüfung aller Teilnehmer. Danach spielt Blackthink
 20 Pilotpartien und bei vollständigem Pilotlauf automatisch 100 weitere Partien.
 Je Gegner sind das 10 Pilot- und 50 Hauptpartien. Jede der 30 fest eingecheckten

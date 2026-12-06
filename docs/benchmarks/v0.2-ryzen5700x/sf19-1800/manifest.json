@@ -1,0 +1,78 @@
+{
+  "candidate": {
+    "path": "<workspace>\\outputs\\blackthink-v0.2-e036501-avx2.exe",
+    "sha256": "fc1986fc4f3c3f5b5b3a9b0891c31be907041745336e459a914f73cf749ef426",
+    "uci": {
+      "name": "Blackthink 0.2",
+      "author": "Blackthink contributors"
+    },
+    "options": {},
+    "profile": null,
+    "commit": "e03650126bf68c7e7b45c2c18c9c4677a6a9f985"
+  },
+  "reference": {
+    "path": "<workspace>\\work\\stockfish\\stockfish\\stockfish-windows-x86-64-universal.exe",
+    "sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+    "uci": {
+      "name": "Stockfish 19",
+      "author": "the Stockfish developers (see AUTHORS file)"
+    },
+    "options": {
+      "Threads": 1,
+      "Hash": 16,
+      "Move Overhead": 10,
+      "UCI_LimitStrength": true,
+      "UCI_Elo": 1800
+    },
+    "profile": "sf19-1800"
+  },
+  "fastchess": {
+    "path": "<workspace>\\work\\fastchess\\fastchess-windows-x86-64\\fastchess.exe",
+    "sha256": "a7aa6762058e1f699809e9f3d1a35b609e90dbb2c3dde32d99099d641780eb9b"
+  },
+  "openings": {
+    "path": "<workspace>\\work\\blackthink-v02\\docs\\benchmarks\\v0.2-ryzen5700x\\sf19-1800\\openings.epd",
+    "sha256": "dc8820afc06eb5dbc0b88c7c8c04eb375876b924e6bedd521dc9f18e30335ce8"
+  },
+  "source_book": {
+    "path": "<workspace>\\work\\books\\UHO_Lichess_4852_v1.epd",
+    "sha256": "7a7f6470615a69c6cf23d565417701d38732876f480af90d67b42abade35644a"
+  },
+  "sample_seed": 20261206,
+  "argv": [
+    "<workspace>\\work\\fastchess\\fastchess-windows-x86-64\\fastchess.exe",
+    "-engine",
+    "name=Candidate",
+    "cmd=<workspace>\\outputs\\blackthink-v0.2-e036501-avx2.exe",
+    "dir=<workspace>\\outputs",
+    "restart=on",
+    "-engine",
+    "name=Reference",
+    "cmd=<workspace>\\work\\stockfish\\stockfish\\stockfish-windows-x86-64-universal.exe",
+    "dir=<workspace>\\work\\stockfish\\stockfish",
+    "restart=on",
+    "option.Threads=1",
+    "option.Hash=16",
+    "option.Move Overhead=10",
+    "option.UCI_LimitStrength=true",
+    "option.UCI_Elo=1800",
+    "-each",
+    "proto=uci",
+    "tc=5+0.05",
+    "-concurrency",
+    "6",
+    "-rounds",
+    "36",
+    "-repeat",
+    "-srand",
+    "20261206",
+    "-openings",
+    "file=<workspace>\\work\\blackthink-v02\\docs\\benchmarks\\v0.2-ryzen5700x\\sf19-1800\\openings.epd",
+    "format=epd",
+    "order=sequential",
+    "-pgnout",
+    "file=<workspace>\\work\\blackthink-v02\\docs\\benchmarks\\v0.2-ryzen5700x\\sf19-1800\\games.pgn"
+  ],
+  "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+  "started_utc": "2026-12-06T20:43:16.161416+00:00"
+}

@@ -1,0 +1,17 @@
+clang version 23.1.7 (https://github.com/llvm/llvm-project.git 6532c21545b74e8dbc62183785d397da73e2442e)
+Target: x86_64-w64-windows-gnu
+Thread model: posix
+InstalledDir: <workspace>/work/llvm-mingw-20261202-ucrt-x86_64/bin
+Configuration file: <workspace>/work/llvm-mingw-20261202-ucrt-x86_64/bin/x86_64-w64-windows-gnu.cfg
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: <workspace>/work/v02-release
+Change Dir: '<workspace>/work/v02-release'
+
+Run Build Command(s): <workspace>/work/qa-venv/Scripts/ninja.exe -v
+[1/5] C:\WINDOWS\system32\cmd.exe /C "cd . && <workspace>\work\llvm-mingw-20261202-ucrt-x86_64\bin\clang++.exe -O3 -DNDEBUG -march=znver3 -mavx2 -static CMakeFiles/perft.dir/src/perft_main.cpp.obj -o perft.exe -Wl,--out-implib,libperft.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libbt_core.a  -lpthread  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+[2/5] C:\WINDOWS\system32\cmd.exe /C "cd . && <workspace>\work\llvm-mingw-20261202-ucrt-x86_64\bin\clang++.exe -O3 -DNDEBUG -march=znver3 -mavx2 -static CMakeFiles/blackthink.dir/src/main.cpp.obj -o blackthink.exe -Wl,--out-implib,libblackthink.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libbt_core.a  -lpthread  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+[3/5] C:\WINDOWS\system32\cmd.exe /C "cd . && <workspace>\work\llvm-mingw-20261202-ucrt-x86_64\bin\clang++.exe -O3 -DNDEBUG -march=znver3 -mavx2 -static CMakeFiles/test_perft.dir/tests/test_perft.cpp.obj -o test_perft.exe -Wl,--out-implib,libtest_perft.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libbt_core.a  -lpthread  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+[4/5] C:\WINDOWS\system32\cmd.exe /C "cd . && <workspace>\work\llvm-mingw-20261202-ucrt-x86_64\bin\clang++.exe -O3 -DNDEBUG -march=znver3 -mavx2 -static CMakeFiles/test_search.dir/tests/test_search.cpp.obj -o test_search.exe -Wl,--out-implib,libtest_search.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libbt_core.a  -lpthread  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+[5/5] C:\WINDOWS\system32\cmd.exe /C "cd . && <workspace>\work\llvm-mingw-20261202-ucrt-x86_64\bin\clang++.exe -O3 -DNDEBUG -march=znver3 -mavx2 -static CMakeFiles/test_uci.dir/tests/test_uci.cpp.obj -o test_uci.exe -Wl,--out-implib,libtest_uci.dll.a -Wl,--major-image-version,0,--minor-image-version,0  libbt_core.a  -lpthread  -lkernel32 -luser32 -lgdi32 -lwinspool -lshell32 -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32 && cd ."
+

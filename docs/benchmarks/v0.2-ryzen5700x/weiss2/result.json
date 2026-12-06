@@ -1,0 +1,22 @@
+{
+  "time_control": "5+0.05",
+  "pairs": 36,
+  "wins": 0,
+  "draws": 0,
+  "losses": 72,
+  "score": 0.0,
+  "elo_difference": "-inf",
+  "time_forfeits": {
+    "Candidate": 0,
+    "Reference": 0
+  },
+  "score_ci95": [
+    0,
+    0.22635025262343658
+  ],
+  "elo_ci95": [
+    "-inf",
+    -213.51
+  ],
+  "interval_method": "Hoeffding bound on independent color-pair mean scores"
+}

@@ -36,7 +36,11 @@ int main() {
     if (p.fen() != f) { std::printf("FAIL FEN round-trip: %s\n", f); ++fails; }
   }
   Position bad;
-  if (bad.set_fen("garbage") || bad.set_fen("8/8/8/8/8/8/8/8 w - - 0 1")) { std::printf("FAIL: invalid FEN accepted\n"); ++fails; }
+  if (bad.set_fen("garbage") || bad.set_fen("8/8/8/8/8/8/8/8 w - - 0 1") ||
+      bad.set_fen("7k/8/8/8/8/8/8/K6Q w - - 0 1")) {  // last: Black in check with White to move
+    std::printf("FAIL: invalid FEN accepted\n");
+    ++fails;
+  }
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

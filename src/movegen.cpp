@@ -115,4 +115,11 @@ std::uint64_t perft(Position& pos, int depth) {
   }
   return n;
 }
+Move parse_uci_move(Position& pos, const std::string& s) {
+  MoveList l;
+  generate_legal(pos, l);
+  for (Move m : l)
+    if (m.str() == s) return m;
+  return Move();
+}
 }  // namespace bt

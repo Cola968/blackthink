@@ -23,6 +23,25 @@ int castle_mask(int sq) {
     default: return 0;
   }
 }
+
+// Zobrist keys from a fixed-seed splitmix64 so hashes are reproducible across builds.
+struct Zobrist {
+  U64 psq[12][64], side, castle[16], ep_file[8];
+  Zobrist() {
+    U64 s = 0x426C61636B7468ULL;  // "Blackth"
+    auto next = [&] {
+      U64 z = (s += 0x9E3779B97F4A7C15ULL);
+      z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+      z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+      return z ^ (z >> 31);
+    };
+    for (auto& p : psq) for (auto& k : p) k = next();
+    side = next();
+    for (auto& k : castle) k = next();
+    for (auto& k : ep_file) k = next();
+  }
+};
+const Zobrist Z;
 }  // namespace
 
 std::string sq_name(int sq) { return std::string{char('a' + sq % 8), char('1' + sq / 8)}; }
@@ -35,11 +54,13 @@ std::string Move::str() const {
 
 void Position::put(int p, int sq) {
   board[sq] = p;
+  key_ ^= Z.psq[p][sq];
   bb[p] |= 1ULL << sq;
   occ[color_of(p)] |= 1ULL << sq;
 }
 void Position::remove(int sq) {
   int p = board[sq];
+  key_ ^= Z.psq[p][sq];
   bb[p] &= ~(1ULL << sq);
   occ[color_of(p)] &= ~(1ULL << sq);
   board[sq] = NO_PIECE;
@@ -84,6 +105,8 @@ bool Position::set_fen(const std::string& fen) {
   if (__builtin_popcountll(np.bb[make_piece(WHITE, KING)]) != 1 ||
       __builtin_popcountll(np.bb[make_piece(BLACK, KING)]) != 1)
     return false;
+  if (np.attacked(np.king_sq(~np.side), np.side)) return false;  // side not to move is in check
+  np.key_ = np.compute_key();
   *this = np;
   return true;
 }
@@ -112,6 +135,38 @@ std::string Position::fen() const {
   s += ' ' + (ep == NO_SQ ? std::string("-") : sq_name(ep));
   s += ' ' + std::to_string(halfmove) + ' ' + std::to_string(fullmove);
   return s;
+}
+
+// The en-passant square only enters the hash if a side-to-move pawn could capture there,
+// so positions that differ only by an unusable ep square hash equally (repetition rules).
+static bool ep_relevant(const int* board, int ep, Color stm) {
+  if (ep == NO_SQ) return false;
+  int f = ep % 8, r = stm == WHITE ? ep / 8 - 1 : ep / 8 + 1;
+  for (int df : {-1, 1})
+    if (f + df >= 0 && f + df < 8 && board[r * 8 + f + df] == make_piece(stm, PAWN)) return true;
+  return false;
+}
+
+void Position::toggle_ep_key() {
+  if (ep_relevant(board, ep, side)) key_ ^= Z.ep_file[ep % 8];
+}
+
+U64 Position::compute_key() const {
+  U64 k = 0;
+  for (int sq = 0; sq < 64; ++sq)
+    if (board[sq] != NO_PIECE) k ^= Z.psq[board[sq]][sq];
+  if (side == BLACK) k ^= Z.side;
+  k ^= Z.castle[castling];
+  if (ep_relevant(board, ep, side)) k ^= Z.ep_file[ep % 8];
+  return k;
+}
+
+bool Position::insufficient_material() const {
+  for (Color c : {WHITE, BLACK})
+    if (bb[make_piece(c, PAWN)] | bb[make_piece(c, ROOK)] | bb[make_piece(c, QUEEN)]) return false;
+  int minors = __builtin_popcountll(bb[make_piece(WHITE, KNIGHT)] | bb[make_piece(WHITE, BISHOP)] |
+                                    bb[make_piece(BLACK, KNIGHT)] | bb[make_piece(BLACK, BISHOP)]);
+  return minors <= 1;
 }
 
 int Position::king_sq(Color c) const { return __builtin_ctzll(bb[make_piece(c, KING)]); }
@@ -146,7 +201,9 @@ bool Position::attacked(int sq, Color by) const {
 
 void Position::make(Move m, Undo& u) {
   int from = m.from(), to = m.to(), fl = m.flags();
-  u = {NO_PIECE, castling, ep, halfmove};
+  u = {NO_PIECE, castling, ep, halfmove, key_};
+  toggle_ep_key();
+  key_ ^= Z.castle[castling];
   int p = board[from];
   Color us = side;
   halfmove++;
@@ -169,6 +226,8 @@ void Position::make(Move m, Undo& u) {
   ep = fl == DOUBLE_PUSH ? (from + to) / 2 : NO_SQ;
   if (us == BLACK) fullmove++;
   side = ~us;
+  key_ ^= Z.side ^ Z.castle[castling];
+  toggle_ep_key();
 }
 
 void Position::unmake(Move m, const Undo& u) {
@@ -184,5 +243,6 @@ void Position::unmake(Move m, const Undo& u) {
   put(moved, from);
   if (fl == EP_CAPTURE) put(u.captured, to + (us == WHITE ? -8 : 8));
   else if (m.is_capture()) put(u.captured, to);
+  key_ = u.key;
 }
 }  // namespace bt

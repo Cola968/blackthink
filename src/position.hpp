@@ -8,6 +8,7 @@ struct Undo {
   int castling = 0;
   int ep = NO_SQ;
   int halfmove = 0;
+  U64 key = 0;
 };
 
 class Position {
@@ -25,6 +26,9 @@ class Position {
   bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
   bool in_check() const { return attacked(king_sq(side), ~side); }
   int king_sq(Color c) const;
+  U64 key() const { return key_; }
+  U64 compute_key() const;           // full recomputation (for verification)
+  bool insufficient_material() const;  // K vs K, K+minor vs K
 
   U64 pieces(Color c, PieceType t) const { return bb[make_piece(c, t)]; }
   U64 occupied() const { return occ[0] | occ[1]; }
@@ -43,6 +47,8 @@ class Position {
   U64 bb[12]{};
   U64 occ[2]{};
   int board[64]{};
+  U64 key_ = 0;
+  void toggle_ep_key();
 };
 
 std::string sq_name(int sq);

@@ -1,0 +1,172 @@
+// Search, evaluation and draw-rule tests. Expected results for the tactical positions were
+// cross-checked with Stockfish 16 (depth 20) via python-chess; see docs/test-logs/v0.2.
+#include <chrono>
+#include <cstdio>
+#include <string>
+#include <thread>
+#include <vector>
+#include "eval.hpp"
+#include "search.hpp"
+using namespace bt;
+
+static int fails = 0;
+static void check(bool ok, const std::string& what) {
+  std::printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str());
+  if (!ok) ++fails;
+}
+
+static SearchResult search_fen(const std::string& fen, int depth, std::vector<std::string> moves = {}) {
+  Position p;
+  if (!p.set_fen(fen)) { check(false, "bad test FEN " + fen); return {}; }
+  std::vector<U64> hist;
+  for (auto& s : moves) {
+    Move m = parse_uci_move(p, s);
+    if (m == Move()) { check(false, "bad test move " + s); return {}; }
+    hist.push_back(p.key());
+    Undo u;
+    p.make(m, u);
+  }
+  Search search;
+  Limits lim;
+  lim.depth = depth;
+  return search.run(p, hist, lim);
+}
+
+// Walks the tree and checks the incremental Zobrist key against a full recomputation.
+static bool keys_consistent(Position& p, int depth) {
+  if (p.key() != p.compute_key()) return false;
+  if (depth == 0) return true;
+  MoveList l;
+  generate_legal(p, l);
+  for (Move m : l) {
+    Undo u;
+    p.make(m, u);
+    bool ok = keys_consistent(p, depth - 1);
+    p.unmake(m, u);
+    if (!ok || p.key() != p.compute_key()) return false;
+  }
+  return true;
+}
+
+int main() {
+  // --- hashing ---
+  for (const char* f : {Position::START_FEN, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+                        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+                        "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1"}) {
+    Position p;
+    p.set_fen(f);
+    check(keys_consistent(p, 3), std::string("incremental zobrist == recomputed, depth 3: ") + f);
+  }
+  {
+    Position a, b;
+    Undo u;
+    for (const char* s : {"g1f3", "g8f6", "b1c3"}) { Move m = parse_uci_move(a, s); a.make(m, u); }
+    for (const char* s : {"b1c3", "g8f6", "g1f3"}) { Move m = parse_uci_move(b, s); b.make(m, u); }
+    check(a.key() == b.key(), "transposition gives identical key");
+    Position c, d;
+    c.set_fen("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2");  // ep square unusable
+    d.set_fen("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2");
+    check(c.key() == d.key(), "unusable ep square does not change key");
+  }
+
+  // --- evaluation ---
+  {
+    Position p;
+    check(evaluate(p) >= 0 && evaluate(p) <= 50, "start position eval is small: " + std::to_string(evaluate(p)));
+    Position m1, m2;  // same placement, different side to move
+    m1.set_fen("4k3/8/8/8/8/8/8/3QK3 w - - 0 1");
+    m2.set_fen("4k3/8/8/8/8/8/8/3QK3 b - - 0 1");
+    check(evaluate(m1) > 0 && evaluate(m1) == -evaluate(m2), "eval is from the side to move's view");
+    Position w, b;
+    w.set_fen("4k3/8/8/8/8/8/8/3QK3 w - - 0 1");
+    b.set_fen("3qk3/8/8/8/8/8/8/4K3 b - - 0 1");  // colour-mirrored, Black to move
+    check(evaluate(w) == evaluate(b), "eval is colour-symmetric (" + std::to_string(evaluate(w)) + " vs " + std::to_string(evaluate(b)) + ")");
+    check(evaluate(w) > 800, "extra queen is worth > 800 cp");
+  }
+
+  // --- tactics and mates ---
+  {
+    auto r = search_fen("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", 3);
+    check(r.best.str() == "d1d8" && format_score(r.score) == "mate 1", "mate in 1: " + r.best.str() + " " + format_score(r.score));
+    r = search_fen("r2qkb1r/pp2nppp/3p4/2pNN1B1/2BnP3/3P4/PPP2PPP/R2bK2R w KQkq - 1 1", 4);
+    check(r.best.str() == "d5f6" && format_score(r.score) == "mate 2", "mate in 2: " + r.best.str() + " " + format_score(r.score));
+    r = search_fen("r5rk/5p1p/5R2/4B3/8/8/7P/7K w - - 0 1", 6);
+    check(r.best.str() == "f6a6" && format_score(r.score) == "mate 3", "mate in 3: " + r.best.str() + " " + format_score(r.score));
+    r = search_fen("6k1/5ppp/8/8/8/8/3r1PPP/6K1 b - - 0 1", 3);
+    check(r.best.str() == "d2d1" && format_score(r.score) == "mate 1", "black mates in 1: " + r.best.str());
+    r = search_fen("6k1/5ppp/8/8/8/8/5PPP/3r2K1 w - - 0 1", 3);
+    check(r.best == Move() , "checkmated root: no move");
+    r = search_fen("rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", 4);
+    check(r.best.str() == "f3h4" && r.score > 500, "wins hanging queen: " + r.best.str() + " " + format_score(r.score));
+    r = search_fen("7k/8/6K1/8/8/8/8/5Q2 w - - 0 1", 3);
+    check(r.best.str() == "f1f8", "prefers mate over stalemate: " + r.best.str());
+    r = search_fen("6k1/8/6K1/8/8/8/8/8 w - - 0 1", 2);
+    check(r.score == 0, "insufficient material (K vs K) scores 0");
+    r = search_fen("6k1/8/6K1/8/8/8/8/1N6 w - - 0 1", 4);
+    check(r.score == 0, "K+N vs K scores 0");
+  }
+
+  // --- stalemate, 50-move rule, repetition ---
+  {
+    auto r = search_fen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", 3);
+    check(r.best == Move() && r.score == 0, "stalemated root: no move, score 0");
+    r = search_fen("7k/8/8/8/8/8/8/K5Q1 w - - 99 80", 4);
+    check(r.score == 0, "50-move rule: quiet moves at halfmove 99 draw (score " + format_score(r.score) + ")");
+    r = search_fen("7k/8/8/8/8/8/8/K5Q1 w - - 0 80", 4);
+    check(r.score > 800, "same position without 50-move pressure is winning (" + format_score(r.score) + ")");
+    // White (a queen down) escapes by threefold repetition: S0 occurred twice before.
+    const char* S0 = "6k1/8/8/7q/8/8/8/1K6 b - - 6 50";
+    r = search_fen(S0, 5, {"g8h8", "b1a1", "h8g8", "a1b1", "g8h8", "b1a1", "h8g8"});
+    check(r.best.str() == "a1b1" && r.score == 0, "claims threefold repetition: " + r.best.str() + " " + format_score(r.score));
+    // With only one earlier occurrence, returning is just a twofold repetition: no draw.
+    r = search_fen(S0, 5, {"g8h8", "b1a1", "h8g8"});
+    check(r.score < -500, "twofold repetition with game history is not a draw (" + format_score(r.score) + ")");
+  }
+
+  // --- limits and control ---
+  {
+    Position p;
+    Search s;
+    Limits lim;
+    lim.nodes = 5000;
+    auto r = s.run(p, {}, lim);
+    check(r.nodes <= 5000 + 1 && !(r.best == Move()), "node limit respected (" + std::to_string(r.nodes) + ")");
+    Search s2;
+    Limits l2;
+    l2.movetime = 200;
+    auto t0 = std::chrono::steady_clock::now();
+    r = s2.run(p, {}, l2);
+    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    check(ms >= 160 && ms <= 250 && !(r.best == Move()), "movetime 200 (minus 30 ms overhead) used and respected (" + std::to_string(ms) + " ms)");
+    Search s3;
+    Limits l3;
+    l3.infinite = true;
+    std::thread stopper([&] { std::this_thread::sleep_for(std::chrono::milliseconds(150)); s3.stop = true; });
+    t0 = std::chrono::steady_clock::now();
+    r = s3.run(p, {}, l3);
+    stopper.join();
+    ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    check(ms >= 140 && ms <= 300 && !(r.best == Move()), "external stop ends infinite search (" + std::to_string(ms) + " ms)");
+    Search s4;
+    Limits l4;
+    l4.time[WHITE] = 2000; l4.time[BLACK] = 2000;
+    t0 = std::chrono::steady_clock::now();
+    r = s4.run(p, {}, l4);
+    ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+    check(ms < 700, "clock 2s: uses a fraction of remaining time (" + std::to_string(ms) + " ms)");
+    Search s5;
+    Limits l5;
+    l5.depth = 4;
+    l5.searchmoves = {parse_uci_move(p, "a2a3")};
+    r = s5.run(p, {}, l5);
+    check(r.best.str() == "a2a3", "searchmoves restricts root moves");
+    // determinism: same fixed-depth search twice gives identical node counts
+    Search a, b;
+    Limits ld;
+    ld.depth = 5;
+    check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
+  }
+
+  std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
+  return fails ? 1 : 0;
+}

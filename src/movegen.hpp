@@ -1,5 +1,5 @@
 #pragma once
-#include <vector>
+#include <string>
 #include "position.hpp"
 
 namespace bt {
@@ -14,4 +14,6 @@ struct MoveList {
 };
 void generate_legal(Position& pos, MoveList& out);
 std::uint64_t perft(Position& pos, int depth);
+// Parses a UCI move string (e.g. e2e4, e7e8q) against the legal moves; returns Move() if illegal.
+Move parse_uci_move(Position& pos, const std::string& s);
 }  // namespace bt

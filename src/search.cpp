@@ -88,13 +88,16 @@ int Search::qsearch(int alpha, int beta, int ply) {
   check_limits();
   if (stop) return 0;
   seldepth_ = std::max(seldepth_, ply);
-  if (pos_.insufficient_material()) return 0;
+  // Same draw rules as the main search: repetitions can arise through check evasions, and
+  // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
+  if (is_repetition() || pos_.insufficient_material()) return 0;
   bool in_check = pos_.in_check();
   if (ply >= MAX_PLY) return in_check ? 0 : evaluate(pos_);
 
   MoveList all;
   generate_legal(pos_, all);
   if (all.n == 0) return in_check ? -VALUE_MATE + ply : 0;
+  if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   int best = -VALUE_INF;
   if (!in_check) {

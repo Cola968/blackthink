@@ -114,6 +114,11 @@ int main() {
     check(r.score == 0, "50-move rule: quiet moves at halfmove 99 draw (score " + format_score(r.score) + ")");
     r = search_fen("7k/8/8/8/8/8/8/K5Q1 w - - 0 80", 4);
     check(r.score > 800, "same position without 50-move pressure is winning (" + format_score(r.score) + ")");
+    // Draw rules must also hold at the search horizon (quiescence search).
+    r = search_fen("7k/8/8/8/8/8/8/K5Q1 w - - 99 80", 1);
+    check(r.score == 0, "50-move rule at the horizon (depth 1): score " + format_score(r.score));
+    r = search_fen("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 99 80", 1);
+    check(r.best.str() == "d1d8" && format_score(r.score) == "mate 1", "mate beats 50-move rule at the horizon: " + format_score(r.score));
     // White (a queen down) escapes by threefold repetition: S0 occurred twice before.
     const char* S0 = "6k1/8/8/7q/8/8/8/1K6 b - - 6 50";
     r = search_fen(S0, 5, {"g8h8", "b1a1", "h8g8", "a1b1", "g8h8", "b1a1", "h8g8"});

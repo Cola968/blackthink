@@ -49,6 +49,7 @@ class Position {
   U64 occ[2]{};
   int board[64]{};
   U64 key_ = 0;
+  bool ep_relevant() const;
   void toggle_ep_key();
 };
 

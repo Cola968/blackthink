@@ -11,6 +11,7 @@ const int KG[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}
 const int DIAG[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 const int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
+bool square_attacked(const int* board, int sq, Color by);
 const char* PCH = "PNBRQKpnbrqk";
 bool parse_counter(const std::string& field, int minimum, int& value) {
   const auto* end = field.data() + field.size();
@@ -165,18 +166,25 @@ std::string Position::fen() const {
   return s;
 }
 
-// The en-passant square only enters the hash if a side-to-move pawn could capture there,
-// so positions that differ only by an unusable ep square hash equally (repetition rules).
-static bool ep_relevant(const int* board, int ep, Color stm) {
+// Repetition distinguishes an en-passant target only when the capture is legal.
+bool Position::ep_relevant() const {
   if (ep == NO_SQ) return false;
-  int f = ep % 8, r = stm == WHITE ? ep / 8 - 1 : ep / 8 + 1;
-  for (int df : {-1, 1})
-    if (f + df >= 0 && f + df < 8 && board[r * 8 + f + df] == make_piece(stm, PAWN)) return true;
+  const int file = ep % 8;
+  const int captured = ep + (side == WHITE ? -8 : 8);
+  const int pawn = make_piece(side, PAWN);
+  for (int offset : {-1, 1}) {
+    if (file + offset < 0 || file + offset >= 8 || board[captured + offset] != pawn) continue;
+    int after[64];
+    std::memcpy(after, board, sizeof(board));
+    after[captured] = after[captured + offset] = NO_PIECE;
+    after[ep] = pawn;
+    if (!square_attacked(after, king_sq(side), ~side)) return true;
+  }
   return false;
 }
 
 void Position::toggle_ep_key() {
-  if (ep_relevant(board, ep, side)) key_ ^= Z.ep_file[ep % 8];
+  if (ep_relevant()) key_ ^= Z.ep_file[ep % 8];
 }
 
 U64 Position::compute_key() const {
@@ -185,7 +193,7 @@ U64 Position::compute_key() const {
     if (board[sq] != NO_PIECE) k ^= Z.psq[board[sq]][sq];
   if (side == BLACK) k ^= Z.side;
   k ^= Z.castle[castling];
-  if (ep_relevant(board, ep, side)) k ^= Z.ep_file[ep % 8];
+  if (ep_relevant()) k ^= Z.ep_file[ep % 8];
   return k;
 }
 
@@ -199,7 +207,8 @@ bool Position::insufficient_material() const {
 
 int Position::king_sq(Color c) const { return __builtin_ctzll(bb[make_piece(c, KING)]); }
 
-bool Position::attacked(int sq, Color by) const {
+namespace {
+bool square_attacked(const int* board, int sq, Color by) {
   int f = sq % 8, r = sq / 8;
   // pawns: a pawn of color `by` attacks sq if it stands one rank behind (from its view)
   int pr = by == WHITE ? r - 1 : r + 1;
@@ -226,6 +235,9 @@ bool Position::attacked(int sq, Color by) const {
   };
   return ray(DIAG, BISHOP, QUEEN) || ray(ORTH, ROOK, QUEEN);
 }
+}  // namespace
+
+bool Position::attacked(int sq, Color by) const { return square_attacked(board, sq, by); }
 
 void Position::make(Move m, Undo& u) {
   int from = m.from(), to = m.to(), fl = m.flags();

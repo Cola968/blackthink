@@ -68,6 +68,23 @@ int main() {
     d.set_fen("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2");
     check(c.key() == d.key(), "unusable ep square does not change key");
   }
+  {
+    Position pinned, expired, capturable;
+    check(pinned.set_fen("k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 2") &&
+          expired.set_fen("k3r3/8/8/3pP3/8/8/8/4K3 w - - 0 2") &&
+          pinned.key() == expired.key(), "pinned en passant does not change repetition key");
+    check(pinned.set_fen("k7/8/8/r4pPK/8/8/8/8 w - f6 0 2") &&
+          expired.set_fen("k7/8/8/r4pPK/8/8/8/8 w - - 0 2") &&
+          pinned.key() == expired.key(), "en passant exposing a horizontal check does not change key");
+    check(capturable.set_fen("k3r3/8/8/2PpP3/8/8/8/4K3 w - d6 0 2") &&
+          expired.set_fen("k3r3/8/8/2PpP3/8/8/8/4K3 w - - 0 2") &&
+          capturable.key() != expired.key() && keys_consistent(capturable, 2),
+          "one legal en passant capture changes the repetition key and preserves incremental keys");
+    check(capturable.set_fen("4k3/8/8/8/2pPp3/8/8/K3R3 b - d3 0 2") &&
+          expired.set_fen("4k3/8/8/8/2pPp3/8/8/K3R3 b - - 0 2") &&
+          capturable.key() != expired.key() && keys_consistent(capturable, 2),
+          "Black's legal en passant capture changes the repetition key");
+  }
 
   // --- evaluation ---
   {

@@ -1,0 +1,9 @@
+Blackthink 0.2 (1) vs Blackthink 0.2 (2), 4 games, tc 5+0.05, ponder=True
+game   1: Blackthink 0.2 (1) - Blackthink 0.2 (2)  1/2-1/2 threefold_repetition   plies 138  [e2e4 e7e5 g1f3 b8c6]
+game   2: Blackthink 0.2 (2) - Blackthink 0.2 (1)  0-1     checkmate              plies 122  [e2e4 e7e5 g1f3 b8c6]
+game   3: Blackthink 0.2 (1) - Blackthink 0.2 (2)  0-1     checkmate              plies 74  [d2d4 d7d5 c2c4 e7e6]
+game   4: Blackthink 0.2 (2) - Blackthink 0.2 (1)  0-1     checkmate              plies 138  [d2d4 d7d5 c2c4 e7e6]
+
+Blackthink 0.2 (1): +2 =1 -1  (W/D/L from engine1's view)
+terminations: checkmate=3, threefold_repetition=1
+note: functional test only; game count too small for a strength estimate

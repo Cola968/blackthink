@@ -1,6 +1,7 @@
 #include "search.hpp"
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include "eval.hpp"
 
@@ -74,6 +75,17 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     scores[i] = s;
   }
 }
+
+// LMR reduction in plies by depth and move number: 0.75 + ln(depth) * ln(moveNumber) / 2.25
+static const struct LmrTable {
+  int t[64][64];
+  LmrTable() {
+    for (int d = 0; d < 64; ++d)
+      for (int m = 0; m < 64; ++m)
+        t[d][m] = (d == 0 || m == 0) ? 0 : int(0.75 + std::log(double(d)) * std::log(double(m)) / 2.25);
+  }
+  const int* operator[](int d) const { return t[d]; }
+} LMR;
 
 // Selection sort step: moves the best remaining move to index i.
 static void pick(MoveList& l, int* scores, int i) {
@@ -228,16 +240,27 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Move m = l.m[i];
+    bool quiet = !m.is_capture() && !m.is_promo();
+    bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     Undo u;
     pos_.make(m, u);
     keys_.push_back(pos_.key());
+    bool gives_check = pos_.in_check();
+    // Late move reductions: late quiet moves (well ordered after hash move, captures and
+    // killers) are first searched at reduced depth; tactical moves are never reduced.
+    int r = 0;
+    if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
+      r = LMR[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+      r = std::clamp(r, 0, depth - 2);
+    }
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     int s;
     if (i == 0) {
       s = -negamax(depth - 1, -beta, -alpha, ply + 1);
     } else {
-      s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1);
+      s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1);
+      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1);
       if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1);
     }
     keys_.pop_back();

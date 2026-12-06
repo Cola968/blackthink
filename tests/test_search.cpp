@@ -138,6 +138,23 @@ int main() {
     r = s3.run(p, {}, lim);
     check(r.best.str() == "a1b1", "pawn ending with null-move pruning active elsewhere: Kb1");
   }
+  {
+    Position pinned, expired, capturable;
+    check(pinned.set_fen("k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 2") &&
+          expired.set_fen("k3r3/8/8/3pP3/8/8/8/4K3 w - - 0 2") &&
+          pinned.key() == expired.key(), "pinned en passant does not change repetition key");
+    check(pinned.set_fen("k7/8/8/r4pPK/8/8/8/8 w - f6 0 2") &&
+          expired.set_fen("k7/8/8/r4pPK/8/8/8/8 w - - 0 2") &&
+          pinned.key() == expired.key(), "en passant exposing a horizontal check does not change key");
+    check(capturable.set_fen("k3r3/8/8/2PpP3/8/8/8/4K3 w - d6 0 2") &&
+          expired.set_fen("k3r3/8/8/2PpP3/8/8/8/4K3 w - - 0 2") &&
+          capturable.key() != expired.key() && keys_consistent(capturable, 2),
+          "one legal en passant capture changes the repetition key and preserves incremental keys");
+    check(capturable.set_fen("4k3/8/8/8/2pPp3/8/8/K3R3 b - d3 0 2") &&
+          expired.set_fen("4k3/8/8/8/2pPp3/8/8/K3R3 b - - 0 2") &&
+          capturable.key() != expired.key() && keys_consistent(capturable, 2),
+          "Black's legal en passant capture changes the repetition key");
+  }
 
   // --- evaluation ---
   {

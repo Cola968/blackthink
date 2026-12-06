@@ -189,6 +189,36 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const int orig_alpha = alpha;
   Move best_move;
 
+  // Null-move pruning: if passing still leaves us >= beta, a real move almost surely does
+  // too. Zugzwang protection: never with only king and pawns or with very few legal moves
+  // (blocked positions where every move hurts), never twice in a row, and from depth 10 a
+  // cutoff must be confirmed by a reduced search without null moves.
+  constexpr int NMP_MIN_MOVES = 4;
+  if (!pv_node && !in_check && ply > 0 && depth >= 3 && !after_null_[ply] && ply >= nmp_min_ply_ &&
+      std::abs(beta) < VALUE_MATE_BOUND && l.n >= NMP_MIN_MOVES && pos_.has_non_pawn_material(pos_.side) &&
+      evaluate(pos_) >= beta) {
+    int R = 3 + depth / 6;
+    Undo u;
+    pos_.make_null(u);
+    keys_.push_back(pos_.key());
+    after_null_[ply + 1] = true;
+    int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
+    after_null_[ply + 1] = false;
+    keys_.pop_back();
+    pos_.unmake_null(u);
+    if (stop) return 0;
+    if (s >= beta) {
+      if (s >= VALUE_MATE_BOUND) s = beta;  // a mate found after passing is not proven
+      if (depth < 10) return s;
+      int saved = nmp_min_ply_;
+      nmp_min_ply_ = ply + 3 * (depth - R) / 4;
+      int v = negamax(depth - R, beta - 1, beta, ply);
+      nmp_min_ply_ = saved;
+      if (stop) return 0;
+      if (v >= beta) return s;
+    }
+  }
+
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];

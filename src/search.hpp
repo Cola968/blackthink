@@ -76,6 +76,8 @@ class Search {
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
   Move root_pv_move_;
+  bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
+  int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)
 };
 
 std::string format_score(int score);  // "cp 23" or "mate -3"

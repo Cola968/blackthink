@@ -67,6 +67,15 @@ int main() {
     c.set_fen("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2");  // ep square unusable
     d.set_fen("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2");
     check(c.key() == d.key(), "unusable ep square does not change key");
+    Position n;
+    n.set_fen("rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3");  // usable ep square
+    std::string before = n.fen();
+    U64 k0 = n.key();
+    Undo nu;
+    n.make_null(nu);
+    bool ok = n.key() == n.compute_key() && n.side == BLACK && n.ep == NO_SQ && n.key() != k0;
+    n.unmake_null(nu);
+    check(ok && n.fen() == before && n.key() == k0, "null move: key consistent, ep cleared, exact undo");
   }
 
   // --- transposition table ---
@@ -103,6 +112,31 @@ int main() {
     lim.nodes = 4000000;
     auto r = s.run(p, {}, lim);
     check(r.best.str() == "a1b1", "Fine #70 solved within 4M nodes: " + r.best.str() + " depth " + std::to_string(r.depth));
+  }
+
+  // --- null-move zugzwang protection ---
+  {
+    // Black is in zugzwang (only Qa2-a1-a2 is legal) but still has pieces; a plain null move
+    // "passes" and hides the mate. Stockfish 16 confirms mate in 16 (60 s search).
+    Position p;
+    p.set_fen("8/8/8/2p5/1pp5/brpp4/qpprpK1P/1nkbn3 w - - 0 1");
+    Search s;
+    Limits lim;
+    lim.nodes = 3000000;
+    auto r = s.run(p, {}, lim);
+    check(r.best.str() == "f2e1" && format_score(r.score) == "mate 16",
+          "zugzwang: mate in 16 found despite null-move pruning: " + r.best.str() + " " + format_score(r.score));
+    // Classic null-move test position (Rf1! wins by zugzwang); Stockfish 16: e1f1, +1.6
+    p.set_fen("8/8/p1p5/1p5p/1P5p/8/PPP2K1p/4R1rk w - - 0 1");
+    Search s2;
+    r = s2.run(p, {}, lim);
+    check(r.best.str() == "e1f1", "zugzwang: Rf1 found: " + r.best.str());
+    // Pawn ending: null moves are disabled entirely (king + pawns only)
+    p.set_fen("8/k7/3p4/p2P1p2/P2P1P2/8/8/K7 w - - 0 1");
+    Search s3;
+    lim.nodes = 4000000;
+    r = s3.run(p, {}, lim);
+    check(r.best.str() == "a1b1", "pawn ending with null-move pruning active elsewhere: Kb1");
   }
 
   // --- evaluation ---

@@ -22,6 +22,13 @@ class Position {
 
   void make(Move m, Undo& u);
   void unmake(Move m, const Undo& u);
+  // "Pass" for null-move pruning: switches the side to move and clears en passant. The
+  // reversible-move counter restarts at 0 so repetition scans never cross a null move.
+  void make_null(Undo& u);
+  void unmake_null(const Undo& u);
+  bool has_non_pawn_material(Color c) const {
+    return (bb[make_piece(c, KNIGHT)] | bb[make_piece(c, BISHOP)] | bb[make_piece(c, ROOK)] | bb[make_piece(c, QUEEN)]) != 0;
+  }
 
   bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
   bool in_check() const { return attacked(king_sq(side), ~side); }

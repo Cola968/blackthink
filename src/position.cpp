@@ -230,6 +230,22 @@ void Position::make(Move m, Undo& u) {
   toggle_ep_key();
 }
 
+void Position::make_null(Undo& u) {
+  u = {NO_PIECE, castling, ep, halfmove, key_};
+  toggle_ep_key();
+  ep = NO_SQ;
+  halfmove = 0;
+  side = ~side;
+  key_ ^= Z.side;
+}
+
+void Position::unmake_null(const Undo& u) {
+  side = ~side;
+  ep = u.ep;
+  halfmove = u.halfmove;
+  key_ = u.key;
+}
+
 void Position::unmake(Move m, const Undo& u) {
   side = ~side;
   Color us = side;

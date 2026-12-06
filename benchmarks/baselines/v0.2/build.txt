@@ -1,0 +1,6 @@
+Source: e03650126bf68c7e7b45c2c18c9c4677a6a9f985 (git archive)
+Compiler: Clang 23.1.7, llvm-project 6532c21545b74e8dbc62183785d397da73e2442e
+Target: x86_64-w64-windows-gnu, LLVM-MinGW UCRT 20261202
+CMake 4.2.0, Ninja 1.13.0, CMAKE_BUILD_TYPE=Release
+Compile: -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra; linked with pthreads
+Blackthink: CPU-only, one search thread, no transposition table

@@ -1,0 +1,1377 @@
+{
+  "status": "abgeschlossen",
+  "started_utc": "2026-12-06T20:38:27.111368+00:00",
+  "validation": false,
+  "candidate": "Blackthink",
+  "commit": "e03650126bf68c7e7b45c2c18c9c4677a6a9f985",
+  "build": "Source: e03650126bf68c7e7b45c2c18c9c4677a6a9f985 (git archive)\nCompiler: Clang 23.1.7, llvm-project 6532c21545b74e8dbc62183785d397da73e2442e\nTarget: x86_64-w64-windows-gnu, LLVM-MinGW UCRT 20261202\nCMake 4.2.0, Ninja 1.13.0, CMAKE_BUILD_TYPE=Release\nCompile: -O3 -DNDEBUG -std=gnu++20 -Wall -Wextra; linked with pthreads\nBlackthink: CPU-only, one search thread, no transposition table\n",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD Ryzen 7 5700X",
+  "logical_cpus": 16,
+  "gpu": "CPU-only profile",
+  "python": "3.12.14",
+  "chess": "1.11.2",
+  "opening_sha256": "ec95ac642ac92db9f485928786d54f14e11a9509966b977575aedf6cd8ef7962",
+  "runner_sha256": "ed2f5ac945c0a7ab96bfd9287444bc83d5d2acb9b71e563c095cf4d399b2feb4",
+  "move_ms": 50,
+  "grace_ms": 250,
+  "max_plies": 600,
+  "parallel_games": 1,
+  "move_overhead_ms": 0,
+  "stop_on_sweep": true,
+  "engines": {
+    "Blackthink": {
+      "binary": "blackthink.exe",
+      "sha256": "6c2ca211a0aebc9e89c05962e53fc3e1c353a6d76c5d418b28bd7c398d805bdb",
+      "id": {
+        "name": "Blackthink 0.2",
+        "author": "Blackthink contributors"
+      },
+      "options": {
+        "Move Overhead": 0
+      },
+      "advertised_defaults": {
+        "Move Overhead": 30,
+        "Ponder": false
+      },
+      "uci": [
+        {
+          "case": "uci / isready",
+          "status": "ok"
+        },
+        {
+          "case": "startpos / go depth 1",
+          "bestmove": "b1c3",
+          "wall_ms": 1.298
+        },
+        {
+          "case": "startpos moves / go movetime",
+          "bestmove": "b8c6",
+          "wall_ms": 51.288
+        },
+        {
+          "case": "FEN / Matt",
+          "bestmove": null,
+          "wall_ms": 0.739
+        },
+        {
+          "case": "FEN / Patt",
+          "bestmove": null,
+          "wall_ms": 0.543
+        }
+      ]
+    },
+    "Devi 1.1": {
+      "binary": "devi-v1.1-win64.exe",
+      "sha256": "b445631fd5f02359e0255fb1f046452635688a7fc2179ca6d8d495949c4e5d3e",
+      "id": {
+        "name": "Devi 1.1",
+        "author": "Rudr"
+      },
+      "options": {
+        "Hash": 16,
+        "Move Overhead": 0
+      },
+      "advertised_defaults": {
+        "Hash": 64,
+        "Move Overhead": 30
+      },
+      "uci": [
+        {
+          "case": "uci / isready",
+          "status": "ok"
+        },
+        {
+          "case": "startpos / go depth 1",
+          "bestmove": "b1c3",
+          "wall_ms": 2.24
+        },
+        {
+          "case": "startpos moves / go movetime",
+          "bestmove": "g8f6",
+          "wall_ms": 51.762
+        },
+        {
+          "case": "FEN / Matt",
+          "bestmove": null,
+          "wall_ms": 1.611
+        },
+        {
+          "case": "FEN / Patt",
+          "bestmove": null,
+          "wall_ms": 1.518
+        }
+      ]
+    },
+    "Stockfish 17.1 (UCI Elo 1850)": {
+      "binary": "stockfish-windows-x86-64-avx2.exe",
+      "sha256": "5f95eaea0d4eb697381989187ce6eb4d6ad59283c34421765ecc73cdb09ba766",
+      "id": {
+        "name": "Stockfish 17.1",
+        "author": "the Stockfish developers (see AUTHORS file)"
+      },
+      "options": {
+        "Threads": 1,
+        "Hash": 16,
+        "Move Overhead": 0,
+        "UCI_LimitStrength": true,
+        "UCI_Elo": 1850
+      },
+      "advertised_defaults": {
+        "Debug Log File": "<empty>",
+        "NumaPolicy": "auto",
+        "Threads": 1,
+        "Hash": 16,
+        "Clear Hash": null,
+        "Ponder": false,
+        "MultiPV": 1,
+        "Skill Level": 20,
+        "Move Overhead": 10,
+        "nodestime": 0,
+        "UCI_Chess960": false,
+        "UCI_LimitStrength": false,
+        "UCI_Elo": 1320,
+        "UCI_ShowWDL": false,
+        "SyzygyPath": "<empty>",
+        "SyzygyProbeDepth": 1,
+        "Syzygy50MoveRule": true,
+        "SyzygyProbeLimit": 7,
+        "EvalFile": "nn-1c0000000000.nnue",
+        "EvalFileSmall": "nn-37f18f62d772.nnue"
+      },
+      "uci": [
+        {
+          "case": "uci / isready",
+          "status": "ok"
+        },
+        {
+          "case": "startpos / go depth 1",
+          "bestmove": "d2d4",
+          "wall_ms": 2.791
+        },
+        {
+          "case": "startpos moves / go movetime",
+          "bestmove": "g8f6",
+          "wall_ms": 52.593
+        },
+        {
+          "case": "FEN / Matt",
+          "bestmove": null,
+          "wall_ms": 2.482
+        },
+        {
+          "case": "FEN / Patt",
+          "bestmove": null,
+          "wall_ms": 2.32
+        }
+      ]
+    }
+  },
+  "finished_utc": "2026-12-06T20:47:33.086473+00:00",
+  "completed_phases": [
+    "Pilot",
+    "Hauptlauf"
+  ],
+  "games": [
+    {
+      "phase": "Pilot",
+      "game": 1,
+      "opponent": "Devi 1.1",
+      "opening": 1,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 130
+    },
+    {
+      "phase": "Pilot",
+      "game": 2,
+      "opponent": "Devi 1.1",
+      "opening": 1,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 93
+    },
+    {
+      "phase": "Pilot",
+      "game": 3,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 1,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 45
+    },
+    {
+      "phase": "Pilot",
+      "game": 4,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 1,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 51
+    },
+    {
+      "phase": "Pilot",
+      "game": 5,
+      "opponent": "Devi 1.1",
+      "opening": 2,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 84
+    },
+    {
+      "phase": "Pilot",
+      "game": 6,
+      "opponent": "Devi 1.1",
+      "opening": 2,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 35
+    },
+    {
+      "phase": "Pilot",
+      "game": 7,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 2,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 87
+    },
+    {
+      "phase": "Pilot",
+      "game": 8,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 2,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 77
+    },
+    {
+      "phase": "Pilot",
+      "game": 9,
+      "opponent": "Devi 1.1",
+      "opening": 3,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 102
+    },
+    {
+      "phase": "Pilot",
+      "game": 10,
+      "opponent": "Devi 1.1",
+      "opening": 3,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 111
+    },
+    {
+      "phase": "Pilot",
+      "game": 11,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 3,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 113
+    },
+    {
+      "phase": "Pilot",
+      "game": 12,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 3,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 165
+    },
+    {
+      "phase": "Pilot",
+      "game": 13,
+      "opponent": "Devi 1.1",
+      "opening": 4,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 111
+    },
+    {
+      "phase": "Pilot",
+      "game": 14,
+      "opponent": "Devi 1.1",
+      "opening": 4,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 41
+    },
+    {
+      "phase": "Pilot",
+      "game": 15,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 4,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 135
+    },
+    {
+      "phase": "Pilot",
+      "game": 16,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 4,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 81
+    },
+    {
+      "phase": "Pilot",
+      "game": 17,
+      "opponent": "Devi 1.1",
+      "opening": 5,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 68
+    },
+    {
+      "phase": "Pilot",
+      "game": 18,
+      "opponent": "Devi 1.1",
+      "opening": 5,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 133
+    },
+    {
+      "phase": "Pilot",
+      "game": 19,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 5,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 58
+    },
+    {
+      "phase": "Pilot",
+      "game": 20,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 5,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 107
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 21,
+      "opponent": "Devi 1.1",
+      "opening": 6,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 96
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 22,
+      "opponent": "Devi 1.1",
+      "opening": 6,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 51
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 23,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 6,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 122
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 24,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 6,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 69
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 25,
+      "opponent": "Devi 1.1",
+      "opening": 7,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 144
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 26,
+      "opponent": "Devi 1.1",
+      "opening": 7,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 105
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 27,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 7,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 77
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 28,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 7,
+      "candidate_color": "black",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 52
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 29,
+      "opponent": "Devi 1.1",
+      "opening": 8,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 82
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 30,
+      "opponent": "Devi 1.1",
+      "opening": 8,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 61
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 31,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 8,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 98
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 32,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 8,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 120
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 33,
+      "opponent": "Devi 1.1",
+      "opening": 9,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 88
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 34,
+      "opponent": "Devi 1.1",
+      "opening": 9,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 71
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 35,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 9,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 100
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 36,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 9,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 61
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 37,
+      "opponent": "Devi 1.1",
+      "opening": 10,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 80
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 38,
+      "opponent": "Devi 1.1",
+      "opening": 10,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 97
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 39,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 10,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 76
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 40,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 10,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 98
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 41,
+      "opponent": "Devi 1.1",
+      "opening": 11,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 90
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 42,
+      "opponent": "Devi 1.1",
+      "opening": 11,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 67
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 43,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 11,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "FIFTY_MOVES",
+      "moves": 267
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 44,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 11,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 147
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 45,
+      "opponent": "Devi 1.1",
+      "opening": 12,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 175
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 46,
+      "opponent": "Devi 1.1",
+      "opening": 12,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 127
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 47,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 12,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 71
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 48,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 12,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 69
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 49,
+      "opponent": "Devi 1.1",
+      "opening": 13,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 110
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 50,
+      "opponent": "Devi 1.1",
+      "opening": 13,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 107
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 51,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 13,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 67
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 52,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 13,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 153
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 53,
+      "opponent": "Devi 1.1",
+      "opening": 14,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 130
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 54,
+      "opponent": "Devi 1.1",
+      "opening": 14,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 163
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 55,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 14,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 103
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 56,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 14,
+      "candidate_color": "black",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 126
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 57,
+      "opponent": "Devi 1.1",
+      "opening": 15,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 106
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 58,
+      "opponent": "Devi 1.1",
+      "opening": 15,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 151
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 59,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 15,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 66
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 60,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 15,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 49
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 61,
+      "opponent": "Devi 1.1",
+      "opening": 16,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 100
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 62,
+      "opponent": "Devi 1.1",
+      "opening": 16,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 63
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 63,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 16,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 45
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 64,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 16,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 41
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 65,
+      "opponent": "Devi 1.1",
+      "opening": 17,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 76
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 66,
+      "opponent": "Devi 1.1",
+      "opening": 17,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 53
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 67,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 17,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 57
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 68,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 17,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 136
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 69,
+      "opponent": "Devi 1.1",
+      "opening": 18,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 92
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 70,
+      "opponent": "Devi 1.1",
+      "opening": 18,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 89
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 71,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 18,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 158
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 72,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 18,
+      "candidate_color": "black",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 82
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 73,
+      "opponent": "Devi 1.1",
+      "opening": 19,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 102
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 74,
+      "opponent": "Devi 1.1",
+      "opening": 19,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 129
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 75,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 19,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 149
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 76,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 19,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 71
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 77,
+      "opponent": "Devi 1.1",
+      "opening": 20,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 72
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 78,
+      "opponent": "Devi 1.1",
+      "opening": 20,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 106
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 79,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 20,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 73
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 80,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 20,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 37
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 81,
+      "opponent": "Devi 1.1",
+      "opening": 21,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 74
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 82,
+      "opponent": "Devi 1.1",
+      "opening": 21,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 91
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 83,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 21,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 175
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 84,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 21,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 69
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 85,
+      "opponent": "Devi 1.1",
+      "opening": 22,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 46
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 86,
+      "opponent": "Devi 1.1",
+      "opening": 22,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 22
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 87,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 22,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 73
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 88,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 22,
+      "candidate_color": "black",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 48
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 89,
+      "opponent": "Devi 1.1",
+      "opening": 23,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 122
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 90,
+      "opponent": "Devi 1.1",
+      "opening": 23,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 113
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 91,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 23,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 81
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 92,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 23,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 59
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 93,
+      "opponent": "Devi 1.1",
+      "opening": 24,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 144
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 94,
+      "opponent": "Devi 1.1",
+      "opening": 24,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 101
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 95,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 24,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 138
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 96,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 24,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 33
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 97,
+      "opponent": "Devi 1.1",
+      "opening": 25,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 90
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 98,
+      "opponent": "Devi 1.1",
+      "opening": 25,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 86
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 99,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 25,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 61
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 100,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 25,
+      "candidate_color": "black",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 82
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 101,
+      "opponent": "Devi 1.1",
+      "opening": 26,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 82
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 102,
+      "opponent": "Devi 1.1",
+      "opening": 26,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 73
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 103,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 26,
+      "candidate_color": "white",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 157
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 104,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 26,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 53
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 105,
+      "opponent": "Devi 1.1",
+      "opening": 27,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 102
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 106,
+      "opponent": "Devi 1.1",
+      "opening": 27,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 89
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 107,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 27,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 124
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 108,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 27,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 55
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 109,
+      "opponent": "Devi 1.1",
+      "opening": 28,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 42
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 110,
+      "opponent": "Devi 1.1",
+      "opening": 28,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 169
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 111,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 28,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 146
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 112,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 28,
+      "candidate_color": "black",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 48
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 113,
+      "opponent": "Devi 1.1",
+      "opening": 29,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 86
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 114,
+      "opponent": "Devi 1.1",
+      "opening": 29,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 49
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 115,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 29,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 67
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 116,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 29,
+      "candidate_color": "black",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 83
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 117,
+      "opponent": "Devi 1.1",
+      "opening": 30,
+      "candidate_color": "white",
+      "score": 0.0,
+      "termination": "CHECKMATE",
+      "moves": 64
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 118,
+      "opponent": "Devi 1.1",
+      "opening": 30,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 124
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 119,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 30,
+      "candidate_color": "white",
+      "score": 1.0,
+      "termination": "CHECKMATE",
+      "moves": 83
+    },
+    {
+      "phase": "Hauptlauf",
+      "game": 120,
+      "opponent": "Stockfish 17.1 (UCI Elo 1850)",
+      "opening": 30,
+      "candidate_color": "black",
+      "score": 0.5,
+      "termination": "THREEFOLD_REPETITION",
+      "moves": 52
+    }
+  ]
+}

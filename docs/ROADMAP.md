@@ -1,4 +1,4 @@
-# Blackfin development roadmap
+# Blackthink development roadmap
 
 | Stage | Deliverable | Acceptance gate |
 |---|---|---|

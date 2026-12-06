@@ -52,12 +52,14 @@ def opening_positions(path):
 
 
 @contextmanager
-def engine(path, settings, timeout):
+def engine(path, settings, timeout, move_overhead_ms=None):
     process = chess.engine.SimpleEngine.popen_uci(
         str(path), cwd=str(path.parent), timeout=timeout)
     try:
         options = {name: value for name, value in {"Threads": 1, "Hash": 16}.items()
                    if name in process.options}
+        if move_overhead_ms is not None and "Move Overhead" in process.options:
+            options["Move Overhead"] = move_overhead_ms
         options.update(settings)
         process.configure(options)
         process.ping()
@@ -222,10 +224,11 @@ def write_report(output, meta, games, completed_phases):
 
 def run(args):
     openings = opening_positions(ROOT / "openings.txt")
+    stockfish_label = f"Stockfish 17.1 (UCI Elo {args.stockfish_elo})"
     specs = {
         args.candidate_name: (args.candidate, {}),
         "Devi 1.1": (args.devi, {}),
-        "Stockfish 17.1 (UCI Elo 1320)": (args.stockfish, {"UCI_LimitStrength": True, "UCI_Elo": 1320}),
+        stockfish_label: (args.stockfish, {"UCI_LimitStrength": True, "UCI_Elo": args.stockfish_elo}),
     }
     meta = {
         "status": "läuft", "started_utc": datetime.now(timezone.utc).isoformat(),
@@ -236,7 +239,8 @@ def run(args):
         "chess": chess.__version__, "opening_sha256": digest(ROOT / "openings.txt"),
         "runner_sha256": digest(Path(__file__)), "move_ms": args.move_ms, "grace_ms": args.grace_ms,
         "max_plies": args.max_plies, "parallel_games": 1,
-        "engines": {name: {"path": str(path), "sha256": digest(path)}
+        "move_overhead_ms": args.move_overhead_ms, "stop_on_sweep": args.stop_on_sweep,
+        "engines": {name: {"binary": path.name, "sha256": digest(path)}
                     for name, (path, _) in specs.items()},
     }
     args.out.mkdir(parents=True, exist_ok=False)
@@ -258,7 +262,8 @@ def run(args):
                 processes = {}
                 for name, (path, options) in specs.items():
                     try:
-                        process, description = stack.enter_context(engine(path, options, 3))
+                        process, description = stack.enter_context(
+                            engine(path, options, 3, args.move_overhead_ms))
                         processes[name] = process
                         meta["engines"][name].update(description)
                         meta["engines"][name]["uci"] = smoke(process, args.move_ms)
@@ -279,8 +284,16 @@ def run(args):
                                 print(f"{phase} {game['game']}/120 {opponent}: "
                                       f"{game['score']} · {game['termination']}", flush=True)
                     completed_phases.append(phase)
+                    if phase == "Pilot" and args.stop_on_sweep and all(
+                            game["score"] == games[0]["score"] for game in games
+                    ) and games[0]["score"] in (0, 1):
+                        meta["status"] = "Kalibrierung erforderlich"
+                        direction = "alle gewonnen" if games[0]["score"] else "alle verloren"
+                        meta["error"] = f"Pilotpartien {direction}. Gegnerstärke anpassen."
+                        break
                     save()
-            meta["status"] = "abgeschlossen"
+            if meta["status"] == "läuft":
+                meta["status"] = "abgeschlossen"
         except (TimeoutError, chess.engine.EngineError, OSError, ValueError, KeyboardInterrupt) as error:
             meta["status"] = "abgebrochen"
             meta["error"] = f"{type(error).__name__} {error}"
@@ -288,7 +301,7 @@ def run(args):
         finally:
             meta["finished_utc"] = datetime.now(timezone.utc).isoformat()
             save()
-    return 0 if meta["status"] == "abgeschlossen" else 1
+    return {"abgeschlossen": 0, "Kalibrierung erforderlich": 3}.get(meta["status"], 1)
 
 
 def main():
@@ -302,6 +315,10 @@ def main():
     parser.add_argument("--cpu", help="CPU-Modell für den Bericht")
     parser.add_argument("--validation", action="store_true", help="Referenzengine als Kandidat")
     parser.add_argument("--move-ms", type=int, default=50)
+    parser.add_argument("--move-overhead-ms", type=int, help="UCI Move Overhead, wenn angeboten")
+    parser.add_argument("--stockfish-elo", type=int, default=1320, help="Stockfish-UCI-Zielwert")
+    parser.add_argument("--stop-on-sweep", action="store_true",
+                        help="Hauptlauf bei 20 Siegen oder Niederlagen im Pilotlauf aussetzen")
     parser.add_argument("--grace-ms", type=int, default=250)
     parser.add_argument("--max-plies", type=int, default=600)
     args = parser.parse_args()
@@ -310,6 +327,8 @@ def main():
         parser.error("Ein Blackthink-Lauf benötigt --commit und --build-info.")
     if min(args.move_ms, args.grace_ms, args.max_plies) <= 0 or args.grace_ms > 3000:
         parser.error("Zeit- und Halbzuggrenzen müssen positiv sein, Kulanz höchstens 3000 ms.")
+    if args.move_overhead_ms is not None and args.move_overhead_ms < 0:
+        parser.error("--move-overhead-ms muss mindestens 0 sein.")
     args.candidate_name = "Referenzkandidat" if args.validation else "Blackthink"
     try:
         return run(args)

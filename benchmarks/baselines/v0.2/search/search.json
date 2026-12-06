@@ -1,0 +1,31 @@
+{
+  "commit": "e03650126bf68c7e7b45c2c18c9c4677a6a9f985",
+  "binary": "blackthink.exe",
+  "binary_sha256": "6c2ca211a0aebc9e89c05962e53fc3e1c353a6d76c5d418b28bd7c398d805bdb",
+  "positions_sha256": "5223a4b481f9eae32d9314b6ae22271792c7745952debb5ec55421bbc92e2c4c",
+  "runner_sha256": "10b3ada6a155493c8381e3c595e26bbcac98602d613095570d58d2d30e2198d3",
+  "uci_helper_sha256": "ed2f5ac945c0a7ab96bfd9287444bc83d5d2acb9b71e563c095cf4d399b2feb4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD Ryzen 7 5700X",
+  "logical_cpus": 16,
+  "python": "3.12.14",
+  "chess": "1.11.2",
+  "depth": 5,
+  "move_ms": 100,
+  "repetitions": 3,
+  "started_utc": "2026-12-06T20:38:16.502979+00:00",
+  "engine": {
+    "id": {
+      "name": "Blackthink 0.2",
+      "author": "Blackthink contributors"
+    },
+    "options": {
+      "Move Overhead": 0
+    },
+    "advertised_defaults": {
+      "Move Overhead": 30,
+      "Ponder": false
+    }
+  },
+  "finished_utc": "2026-12-06T20:38:26.752352+00:00"
+}

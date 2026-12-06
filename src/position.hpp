@@ -8,6 +8,7 @@ struct Undo {
   int castling = 0;
   int ep = NO_SQ;
   int halfmove = 0;
+  int fullmove = 1;
 };
 
 class Position {

@@ -1,0 +1,111 @@
+UpdateCTestConfiguration  from :/home/user/blackthink/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/user/blackthink/build/DartConfiguration.tcl
+Test project /home/user/blackthink/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: perft
+
+1: Test command: /home/user/blackthink/build/test_perft
+1: Working Directory: /home/user/blackthink/build
+1: Test timeout computed to be: 10000000
+1: ok   startpos                   depth 1: 20 (expected 20)
+1: ok   startpos                   depth 2: 400 (expected 400)
+1: ok   startpos                   depth 3: 8902 (expected 8902)
+1: ok   startpos                   depth 4: 197281 (expected 197281)
+1: ok   startpos                   depth 5: 4865609 (expected 4865609)
+1: ok   kiwipete                   depth 1: 48 (expected 48)
+1: ok   kiwipete                   depth 2: 2039 (expected 2039)
+1: ok   kiwipete                   depth 3: 97862 (expected 97862)
+1: ok   kiwipete                   depth 4: 4085603 (expected 4085603)
+1: ok   pos3 (en passant, pins)    depth 5: 674624 (expected 674624)
+1: ok   pos4 (promotions)          depth 4: 422333 (expected 422333)
+1: ok   pos4 mirrored              depth 4: 422333 (expected 422333)
+1: ok   pos5                       depth 4: 2103487 (expected 2103487)
+1: ok   pos6                       depth 4: 3894594 (expected 3894594)
+1: all passed
+1/3 Test #1: perft ............................   Passed    0.82 sec
+test 2
+    Start 2: search
+
+2: Test command: /home/user/blackthink/build/test_search
+2: Working Directory: /home/user/blackthink/build
+2: Test timeout computed to be: 10000000
+2: ok   incremental zobrist == recomputed, depth 3: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+2: ok   incremental zobrist == recomputed, depth 3: r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1
+2: ok   incremental zobrist == recomputed, depth 3: 8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1
+2: ok   incremental zobrist == recomputed, depth 3: r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1
+2: ok   transposition gives identical key
+2: ok   unusable ep square does not change key
+2: ok   start position eval is small: 0
+2: ok   eval is from the side to move's view
+2: ok   eval is colour-symmetric (973 vs 973)
+2: ok   extra queen is worth > 800 cp
+2: ok   mate in 1: d1d8 mate 1
+2: ok   mate in 2: d5f6 mate 2
+2: ok   mate in 3: f6a6 mate 3
+2: ok   black mates in 1: d2d1
+2: ok   checkmated root: no move
+2: ok   wins hanging queen: f3h4 cp 937
+2: ok   prefers mate over stalemate: f1f8
+2: ok   insufficient material (K vs K) scores 0
+2: ok   K+N vs K scores 0
+2: ok   stalemated root: no move, score 0
+2: ok   50-move rule: quiet moves at halfmove 99 draw (score cp 0)
+2: ok   same position without 50-move pressure is winning (cp 989)
+2: ok   50-move rule at the horizon (depth 1): score cp 0
+2: ok   mate beats 50-move rule at the horizon: mate 1
+2: ok   claims threefold repetition: a1b1 cp 0
+2: ok   twofold repetition with game history is not a draw (cp -984)
+2: ok   node limit respected (5000)
+2: ok   movetime 200 (minus 30 ms overhead) used and respected (169 ms)
+2: ok   external stop ends infinite search (153 ms)
+2: ok   clock 2s: uses a fraction of remaining time (156 ms)
+2: ok   searchmoves restricts root moves
+2: ok   fixed-depth search is deterministic
+2: all passed
+2/3 Test #2: search ...........................   Passed    0.60 sec
+test 3
+    Start 3: uci
+
+3: Test command: /home/user/blackthink/build/test_uci
+3: Working Directory: /home/user/blackthink/build
+3: Test timeout computed to be: 10000000
+3: ok   uci handshake
+3: ok   isready -> readyok
+3: ok   setoption / ucinewgame are silent
+3: ok   bestmove after position/moves is legal for Black: b8c6
+3: ok   info line has depth/seldepth/score/nodes/nps/time/pv
+3: ok   bestmove carries a ponder move
+3: ok   mate in 1 reported as 'score mate 1'
+3: ok   being mated reported as 'score mate -1'
+3: ok   stalemate: bestmove 0000
+3: ok   threefold repetition found via move history
+3: ok   searchmoves respected: a2a3
+3: ok   go movetime 300 took 249 ms
+3: ok   go wtime 3000 returns in 153 ms
+3: ok   go movestogo 2 stays within ~1/3 of the clock (1183 ms)
+3: ok   go nodes
+3: ok   go infinite: readyok during search, no bestmove before stop
+3: ok   stop produces bestmove
+3: ok   go ponder: no bestmove before ponderhit
+3: ok   ponderhit releases bestmove
+3: ok   stop during ponder produces bestmove
+3: ok   go during search: one bestmove per go (2)
+3: ok   invalid fen reported
+3: ok   illegal move in list reported
+3: ok   illegal move: legal prefix kept
+3: ok   unknown command reported
+3: ok   empty line ignored
+3: ok   quit ends loop
+3: ok   loop: quit during search
+3: all passed
+3/3 Test #3: uci ..............................   Passed    2.23 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   3.66 sec

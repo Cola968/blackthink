@@ -1,6 +1,7 @@
 #include "position.hpp"
+#include <charconv>
+#include <climits>
 #include <sstream>
-#include <cctype>
 #include <cstring>
 
 namespace bt {
@@ -11,6 +12,11 @@ const int DIAG[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 const int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
 const char* PCH = "PNBRQKpnbrqk";
+bool parse_counter(const std::string& field, int minimum, int& value) {
+  const auto* end = field.data() + field.size();
+  const auto result = std::from_chars(field.data(), end, value);
+  return result.ec == std::errc{} && result.ptr == end && value >= minimum;
+}
 // castling rights mask removed when a piece moves from/to a square
 int castle_mask(int sq) {
   switch (sq) {
@@ -72,19 +78,24 @@ bool Position::set_fen(const std::string& fen) {
   std::string pl, stm, cr, eps;
   if (!(is >> pl >> stm >> cr >> eps)) return false;
   int f = 0, r = 7;
+  bool previous_digit = false;
   for (char c : pl) {
     if (c == '/') {
       if (f != 8) return false;
       f = 0;
       if (--r < 0) return false;
-    } else if (std::isdigit((unsigned char)c)) {
+      previous_digit = false;
+    } else if (c >= '1' && c <= '8') {
+      if (previous_digit) return false;
       f += c - '0';
       if (f > 8) return false;
+      previous_digit = true;
     } else {
       const char* p = std::strchr(PCH, c);
-      if (!p || f > 7) return false;
+      if (!p || c == '\0' || f > 7) return false;
       np.put(int(p - PCH), r * 8 + f);
       ++f;
+      previous_digit = false;
     }
   }
   if (r != 0 || f != 8) return false;
@@ -92,16 +103,33 @@ bool Position::set_fen(const std::string& fen) {
   np.castling = 0;
   if (cr != "-")
     for (char c : cr) {
-      if (c == 'K') np.castling |= WK; else if (c == 'Q') np.castling |= WQ;
-      else if (c == 'k') np.castling |= BK; else if (c == 'q') np.castling |= BQ; else return false;
+      int right;
+      switch (c) {
+        case 'K': right = WK; break;
+        case 'Q': right = WQ; break;
+        case 'k': right = BK; break;
+        case 'q': right = BQ; break;
+        default: return false;
+      }
+      if (np.castling & right) return false;
+      np.castling |= right;
     }
   np.ep = NO_SQ;
   if (eps != "-") {
-    if (eps.size() != 2 || eps[0] < 'a' || eps[0] > 'h' || eps[1] < '1' || eps[1] > '8') return false;
+    if (eps.size() != 2 || eps[0] < 'a' || eps[0] > 'h' || eps[1] != (np.side == WHITE ? '6' : '3'))
+      return false;
     np.ep = (eps[1] - '1') * 8 + (eps[0] - 'a');
+    const int push = np.side == WHITE ? -8 : 8;
+    if (np.board[np.ep] != NO_PIECE || np.board[np.ep - push] != NO_PIECE ||
+        np.board[np.ep + push] != make_piece(~np.side, PAWN))
+      return false;
   }
-  if (!(is >> np.halfmove)) np.halfmove = 0;
-  if (!(is >> np.fullmove)) np.fullmove = 1;
+  std::string halfmove, fullmove, extra;
+  if (is >> halfmove) {
+    if (!(is >> fullmove) || !parse_counter(halfmove, 0, np.halfmove) ||
+        !parse_counter(fullmove, 1, np.fullmove) || (is >> extra))
+      return false;
+  }
   if (__builtin_popcountll(np.bb[make_piece(WHITE, KING)]) != 1 ||
       __builtin_popcountll(np.bb[make_piece(BLACK, KING)]) != 1)
     return false;
@@ -201,12 +229,12 @@ bool Position::attacked(int sq, Color by) const {
 
 void Position::make(Move m, Undo& u) {
   int from = m.from(), to = m.to(), fl = m.flags();
-  u = {NO_PIECE, castling, ep, halfmove, key_};
+  u = {NO_PIECE, castling, ep, halfmove, fullmove, key_};
   toggle_ep_key();
   key_ ^= Z.castle[castling];
   int p = board[from];
   Color us = side;
-  halfmove++;
+  if (halfmove < INT_MAX) ++halfmove;
   if (type_of(p) == PAWN) halfmove = 0;
   if (fl == EP_CAPTURE) {
     int cs = to + (us == WHITE ? -8 : 8);
@@ -224,7 +252,7 @@ void Position::make(Move m, Undo& u) {
   if (fl == QUEEN_CASTLE) { int rf = to - 2, rt = to + 1; int rk = board[rf]; remove(rf); put(rk, rt); }
   castling &= ~(castle_mask(from) | castle_mask(to));
   ep = fl == DOUBLE_PUSH ? (from + to) / 2 : NO_SQ;
-  if (us == BLACK) fullmove++;
+  if (us == BLACK && fullmove < INT_MAX) ++fullmove;
   side = ~us;
   key_ ^= Z.side ^ Z.castle[castling];
   toggle_ep_key();
@@ -234,8 +262,7 @@ void Position::unmake(Move m, const Undo& u) {
   side = ~side;
   Color us = side;
   int from = m.from(), to = m.to(), fl = m.flags();
-  if (us == BLACK) fullmove--;
-  castling = u.castling; ep = u.ep; halfmove = u.halfmove;
+  castling = u.castling; ep = u.ep; halfmove = u.halfmove; fullmove = u.fullmove;
   if (fl == KING_CASTLE) { int rk = board[to - 1]; remove(to - 1); put(rk, to + 1); }
   if (fl == QUEEN_CASTLE) { int rk = board[to + 1]; remove(to + 1); put(rk, to - 2); }
   int moved = m.is_promo() ? make_piece(us, PAWN) : board[to];

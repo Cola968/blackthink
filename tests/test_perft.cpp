@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <climits>
 #include <string>
 #include "movegen.hpp"
 using namespace bt;
@@ -36,9 +37,32 @@ int main() {
     if (p.fen() != f) { std::printf("FAIL FEN round-trip: %s\n", f); ++fails; }
   }
   Position bad;
-  if (bad.set_fen("garbage") || bad.set_fen("8/8/8/8/8/8/8/8 w - - 0 1") ||
-      bad.set_fen("7k/8/8/8/8/8/8/K6Q w - - 0 1")) {  // last: Black in check with White to move
-    std::printf("FAIL: invalid FEN accepted\n");
+  const char* invalid[] = {
+      "garbage",
+      "8/8/8/8/8/8/8/8 w - - 0 1",
+      "7k/8/8/8/8/8/8/K6Q w - - 0 1",
+      "4k3/8/8/4P3/8/8/8/4K3 w - d6 0 1",
+      "4k3/8/8/3pP3/8/8/8/4K3 w - d3 0 1",
+      "4k3/8/3N4/3pP3/8/8/8/4K3 w - d6 0 1",
+      "4k3/3n4/8/3pP3/8/8/8/4K3 w - d6 0 1",
+      "4k3/4Q3/8/8/8/8/8/4K3 w - - 0 1",
+      "8/8/8/8/8/8/4k3/4K3 w - - 0 1",
+      "4k3/8/8/8/8/8/8/4K3 w - - -1 1",
+      "4k3/8/8/8/8/8/8/4K3 w - - 0 0",
+      "4k3/8/8/8/8/8/8/4K3 w - - 0 nonsense",
+  };
+  for (const char* fen : invalid) {
+    if (bad.set_fen(fen) || bad.fen() != Position::START_FEN) {
+      std::printf("FAIL: invalid FEN accepted or modified position: %s\n", fen);
+      ++fails;
+    }
+  }
+  Position limit;
+  const std::string counters = std::to_string(INT_MAX);
+  const std::string limit_fen = "4k3/8/8/8/8/8/8/4K3 b - - " + counters + " " + counters;
+  if (!limit.set_fen(limit_fen) || perft(limit, 0) != 1 || perft(limit, 2) != 25 ||
+      limit.fen() != limit_fen || limit.key() != limit.compute_key()) {
+    std::printf("FAIL: upper counter limit or perft at depth 0\n");
     ++fails;
   }
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);

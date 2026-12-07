@@ -1,0 +1,8 @@
+v04-seeq: 1908.4 Elo, 95% paired bootstrap CI [1802.0, 1994.7], 100 games
+  badchess: 20 games, 32.5%, reference 1927
+  zugblitz: 20 games, 32.5%, reference 2182
+  robocide: 20 games, 15.0%, reference 2180
+  spacedog: 20 games, 12.5%, reference 2180
+  cinnamon: 20 games, 15.0%, reference 2324
+  time forfeits: candidate 0, reference 0
+Self-measured CCRL-Blitz-anchored experimental estimate; not an official rating; time/hardware mismatch not in CI.

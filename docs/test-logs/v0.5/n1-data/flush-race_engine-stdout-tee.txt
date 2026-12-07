@@ -1,0 +1,565 @@
+id name Blackthink 0.4
+id author Blackthink contributors
+option name Hash type spin default 16 min 1 max 4096
+option name Clear Hash type button
+option name Move Overhead type spin default 30 min 0 max 5000
+option name Ponder type check default false
+option name EvalFile type string default <empty>
+uciok
+readyok
+info depth 1 seldepth 1 score cp 209 nodes 36 nps 266666 hashfull 0 time 1 pv c3d5
+info depth 2 seldepth 4 score cp 205 nodes 184 nps 329749 hashfull 0 time 1 pv c3d5 c7d6
+info depth 3 seldepth 6 score cp 220 nodes 880 nps 369747 hashfull 0 time 3 pv c3d5 c7a5 c1d2 a5b5
+bestmove c3d5 ponder c7a5
+info depth 1 seldepth 2 score cp -209 nodes 44 nps 295302 hashfull 0 time 0 pv c7d8
+info depth 2 seldepth 3 score cp -222 nodes 199 nps 341337 hashfull 0 time 0 pv c7d6 c1f4
+info depth 3 seldepth 7 score cp -192 nodes 858 nps 348638 hashfull 1 time 2 pv c7d8 c1e3 b8d7
+bestmove c7d8 ponder c1e3
+info depth 1 seldepth 1 score cp 200 nodes 39 nps 268965 hashfull 0 time 0 pv c1e3
+info depth 2 seldepth 2 score cp 200 nodes 107 nps 98708 hashfull 0 time 1 pv c1e3 e7e6
+info depth 3 seldepth 5 score cp 200 nodes 400 nps 94741 hashfull 0 time 4 pv c1e3 e7e6 d5f4
+bestmove c1e3 ponder e7e6
+info depth 1 seldepth 1 score cp -166 nodes 30 nps 300000 hashfull 0 time 1 pv e7e6
+info depth 2 seldepth 2 score cp -166 nodes 102 nps 238317 hashfull 0 time 1 pv e7e6 d5f4
+info depth 3 seldepth 4 score cp -166 nodes 235 nps 221489 hashfull 0 time 2 pv e7e6 d5f4 b8c6
+info depth 4 seldepth 11 score cp -179 nodes 1902 nps 234265 hashfull 1 time 9 pv e7e6 d5f4 b8c6 f1e2
+bestmove e7e6 ponder d5f4
+info depth 1 seldepth 1 score cp 179 nodes 43 nps 394495 hashfull 0 time 1 pv d5f4
+info depth 2 seldepth 2 score cp 179 nodes 117 nps 178625 hashfull 0 time 1 pv d5f4 b8c6
+info depth 3 seldepth 7 score cp 172 nodes 276 nps 256505 hashfull 0 time 1 pv d5f4 b8c6 a2a4
+bestmove d5f4 ponder b8c6
+info depth 1 seldepth 1 score cp -152 nodes 32 nps 316831 hashfull 0 time 0 pv g7g5
+info depth 2 seldepth 2 score cp -152 nodes 102 nps 340000 hashfull 0 time 0 pv g7g5 f4e2
+info depth 3 seldepth 3 score cp -152 nodes 204 nps 362989 hashfull 0 time 1 pv g7g5 f4e2 b8d7
+bestmove g7g5 ponder f4e2
+info depth 1 seldepth 1 score cp 160 nodes 39 nps 288888 hashfull 0 time 0 pv f4e2
+info depth 2 seldepth 2 score cp 160 nodes 110 nps 355987 hashfull 0 time 0 pv f4e2 b8d7
+info depth 3 seldepth 8 score cp 160 nodes 337 nps 382954 hashfull 0 time 1 pv f4e2 b8d7 d3d4
+bestmove f4e2 ponder b8d7
+info depth 1 seldepth 1 score cp -145 nodes 33 nps 336734 hashfull 0 time 0 pv b8d7
+info depth 2 seldepth 2 score cp -145 nodes 103 nps 370503 hashfull 0 time 0 pv b8d7 h2h4
+info depth 3 seldepth 6 score cp -145 nodes 278 nps 350567 hashfull 0 time 1 pv b8d7 h2h4 f8e7
+bestmove b8d7 ponder h2h4
+info depth 1 seldepth 1 score cp 153 nodes 38 nps 426966 hashfull 0 time 0 pv h2h4
+info depth 2 seldepth 2 score cp 153 nodes 103 nps 434599 hashfull 0 time 0 pv h2h4 f8e7
+info depth 3 seldepth 4 score cp 153 nodes 242 nps 425307 hashfull 0 time 0 pv h2h4 f8e7 d3d4
+bestmove h2h4 ponder f8e7
+info depth 1 seldepth 1 score cp -121 nodes 28 nps 333333 hashfull 0 time 0 pv g5g4
+info depth 2 seldepth 2 score cp -121 nodes 94 nps 383673 hashfull 0 time 0 pv g5g4 f3d2
+info depth 3 seldepth 6 score cp -121 nodes 252 nps 393750 hashfull 0 time 1 pv g5g4 f3d2 g8e7
+info depth 4 seldepth 8 score cp -129 nodes 1760 nps 229017 hashfull 0 time 8 pv g5g4 f3d2 g8e7 d3d4
+bestmove g5g4 ponder f3d2
+info depth 1 seldepth 1 score cp 129 nodes 39 nps 414893 hashfull 0 time 0 pv f3d2
+info depth 2 seldepth 2 score cp 129 nodes 104 nps 427983 hashfull 0 time 0 pv f3d2 g8e7
+info depth 3 seldepth 4 score cp 126 nodes 204 nps 334975 hashfull 0 time 1 pv f3d2 g8e7 d3d4
+info depth 4 seldepth 7 score cp 126 nodes 1936 nps 227550 hashfull 1 time 9 pv f3d2 g8e7 d3d4 b7b6
+bestmove f3d2 ponder g8e7
+info depth 1 seldepth 1 score cp -126 nodes 27 nps 163636 hashfull 0 time 0 pv g8e7
+info depth 2 seldepth 2 score cp -126 nodes 88 nps 203233 hashfull 0 time 0 pv g8e7 d3d4
+info depth 3 seldepth 6 score cp -129 nodes 312 nps 186826 hashfull 0 time 1 pv g8e7 d3d4 d8b6
+bestmove g8e7 ponder d3d4
+info depth 1 seldepth 1 score cp 137 nodes 35 nps 514705 hashfull 0 time 0 pv d2c4
+info depth 2 seldepth 2 score cp 137 nodes 95 nps 505319 hashfull 0 time 0 pv d2c4 e7c6
+info depth 3 seldepth 5 score cp 137 nodes 265 nps 469858 hashfull 0 time 0 pv d2c4 e7c6 e2f4
+bestmove d2c4 ponder e7c6
+info depth 1 seldepth 1 score cp -126 nodes 26 nps 371428 hashfull 0 time 0 pv e7c6
+info depth 2 seldepth 2 score cp -126 nodes 91 nps 343396 hashfull 0 time 0 pv e7c6 f2f3
+info depth 3 seldepth 3 score cp -126 nodes 188 nps 399150 hashfull 0 time 0 pv e7c6 f2f3 b7b5
+bestmove e7c6 ponder f2f3
+info depth 1 seldepth 1 score cp 134 nodes 40 nps 281690 hashfull 0 time 0 pv e2f4
+info depth 2 seldepth 2 score cp 134 nodes 110 nps 257009 hashfull 0 time 0 pv e2f4 d7e5
+info depth 3 seldepth 6 score cp 134 nodes 262 nps 264379 hashfull 0 time 1 pv e2f4 d7e5 f1e2
+bestmove e2f4 ponder d7e5
+info depth 1 seldepth 1 score cp -118 nodes 31 nps 356321 hashfull 0 time 0 pv d7e5
+info depth 2 seldepth 2 score cp -118 nodes 101 nps 297935 hashfull 0 time 0 pv d7e5 f1e2
+info depth 3 seldepth 4 score cp -118 nodes 235 nps 342066 hashfull 0 time 0 pv d7e5 f1e2 c6d4
+bestmove d7e5 ponder f1e2
+info depth 1 seldepth 2 score cp 127 nodes 43 nps 267080 hashfull 0 time 0 pv a2a4
+info depth 2 seldepth 7 score cp 118 nodes 244 nps 310828 hashfull 0 time 1 pv f2f3 b7b5
+info depth 3 seldepth 13 score cp 111 nodes 922 nps 309499 hashfull 0 time 3 pv f1e2 c6d4 c4e5
+bestmove f1e2 ponder c6d4
+info depth 1 seldepth 1 score cp -111 nodes 39 nps 225433 hashfull 0 time 0 pv c6d4
+info depth 2 seldepth 2 score cp -111 nodes 115 nps 234215 hashfull 0 time 0 pv c6d4 c4e5
+info depth 3 seldepth 3 score cp -111 nodes 223 nps 248053 hashfull 0 time 0 pv c6d4 c4e5 f6e5
+bestmove c6d4 ponder c4e5
+info depth 1 seldepth 1 score cp 109 nodes 38 nps 285714 hashfull 0 time 0 pv e2g4
+info depth 2 seldepth 3 score cp 109 nodes 119 nps 277389 hashfull 0 time 1 pv e2g4 d4c2 d1c2
+info depth 3 seldepth 4 score cp 109 nodes 234 nps 300385 hashfull 0 time 1 pv e2g4 d4c2 d1c2 e5g4
+bestmove e2g4 ponder d4c2
+info depth 1 seldepth 2 score cp -115 nodes 44 nps 349206 hashfull 0 time 0 pv d4c2 d1c2
+info depth 2 seldepth 3 score cp -115 nodes 122 nps 313624 hashfull 0 time 0 pv d4c2 d1c2 e5g4
+info depth 3 seldepth 4 score cp -115 nodes 246 nps 199513 hashfull 0 time 1 pv d4c2 d1c2 e5g4 e1c1
+bestmove d4c2 ponder d1c2
+info depth 1 seldepth 2 score cp 115 nodes 39 nps 246835 hashfull 0 time 0 pv d1c2 e5g4
+info depth 2 seldepth 3 score cp 115 nodes 124 nps 287037 hashfull 0 time 1 pv d1c2 e5g4 e1c1
+info depth 3 seldepth 4 score cp 115 nodes 241 nps 299007 hashfull 0 time 1 pv d1c2 e5g4 e1c1 g4e3
+bestmove d1c2 ponder e5g4
+info depth 1 seldepth 1 score cp -115 nodes 35 nps 286885 hashfull 0 time 0 pv e5g4
+info depth 2 seldepth 4 score cp -110 nodes 123 nps 307500 hashfull 0 time 0 pv e5g4 e1g1
+info depth 3 seldepth 5 score cp -110 nodes 288 nps 267906 hashfull 0 time 1 pv e5g4 e1g1 g4e3
+bestmove e5g4 ponder e1g1
+info depth 1 seldepth 2 score cp 102 nodes 49 nps 429824 hashfull 0 time 0 pv e1c1
+info depth 2 seldepth 5 score cp 102 nodes 183 nps 439903 hashfull 0 time 0 pv e1c1 b7b5
+info depth 3 seldepth 5 score cp 102 nodes 398 nps 440753 hashfull 0 time 1 pv e1c1 b7b5 f2f3
+bestmove e1c1 ponder b7b5
+info depth 1 seldepth 1 score cp -102 nodes 33 nps 412500 hashfull 0 time 0 pv b7b5
+info depth 2 seldepth 2 score cp -102 nodes 107 nps 387681 hashfull 0 time 0 pv b7b5 f2f3
+info depth 3 seldepth 5 score cp -102 nodes 246 nps 409317 hashfull 0 time 0 pv b7b5 f2f3 g4e3
+bestmove b7b5 ponder f2f3
+info depth 1 seldepth 1 score cp 102 nodes 42 nps 32457 hashfull 0 time 2 pv f2f3
+info depth 2 seldepth 2 score cp 102 nodes 118 nps 72127 hashfull 0 time 2 pv f2f3 g4e3
+info depth 3 seldepth 3 score cp 102 nodes 270 nps 45030 hashfull 0 time 6 pv f2f3 g4e3 c4e3
+bestmove f2f3 ponder g4e3
+info depth 1 seldepth 1 score cp -87 nodes 35 nps 253623 hashfull 0 time 0 pv g4e3
+info depth 2 seldepth 2 score cp -87 nodes 110 nps 265700 hashfull 0 time 0 pv g4e3 c4e3
+info depth 3 seldepth 3 score cp -87 nodes 214 nps 307030 hashfull 0 time 1 pv g4e3 c4e3 f8d6
+info depth 4 seldepth 12 score cp -91 nodes 1682 nps 169130 hashfull 0 time 10 pv g4e3 c4e3 f8d6 g2g3
+bestmove g4e3 ponder c4e3
+info depth 1 seldepth 1 score cp 91 nodes 41 nps 239766 hashfull 0 time 0 pv c4e3
+info depth 2 seldepth 2 score cp 74 nodes 111 nps 287564 hashfull 0 time 0 pv c4e3 f8d6
+info depth 3 seldepth 3 score cp 74 nodes 221 nps 337404 hashfull 0 time 0 pv c4e3 f8d6 g2g3
+info depth 4 seldepth 6 score cp 74 nodes 595 nps 388127 hashfull 0 time 1 pv c4e3 f8d6 g2g3 e8g8
+bestmove c4e3 ponder f8d6
+info depth 1 seldepth 1 score cp -83 nodes 30 nps 384615 hashfull 0 time 0 pv f8d6
+info depth 2 seldepth 3 score cp -83 nodes 103 nps 396153 hashfull 0 time 0 pv f8d6 g2g3
+info depth 3 seldepth 6 score cp -83 nodes 333 nps 433593 hashfull 0 time 1 pv f8d6 g2g3 e8g8
+info depth 4 seldepth 8 score cp -83 nodes 892 nps 373534 hashfull 0 time 2 pv f8d6 g2g3 e8g8 a2a4
+bestmove f8d6 ponder g2g3
+info depth 1 seldepth 1 score cp 79 nodes 42 nps 494117 hashfull 0 time 0 pv f4e2
+info depth 2 seldepth 3 score cp 73 nodes 150 nps 408719 hashfull 0 time 0 pv g2g3 e6e5
+info depth 3 seldepth 4 score cp 73 nodes 340 nps 140321 hashfull 0 time 2 pv g2g3 e6e5 f4d5
+info depth 4 seldepth 8 score cp 73 nodes 1546 nps 223766 hashfull 0 time 7 pv g2g3 e6e5 f4d5 e8g8
+bestmove g2g3 ponder e6e5
+info depth 1 seldepth 1 score cp -73 nodes 31 nps 402597 hashfull 0 time 0 pv e6e5
+info depth 2 seldepth 6 score cp -74 nodes 174 nps 428571 hashfull 0 time 0 pv e8g8 a2a4
+info depth 3 seldepth 9 score cp -74 nodes 442 nps 434184 hashfull 0 time 1 pv e8g8 a2a4 e6e5
+bestmove e8g8 ponder a2a4
+info depth 1 seldepth 1 score cp 82 nodes 44 nps 295302 hashfull 0 time 0 pv a2a4
+info depth 2 seldepth 2 score cp 82 nodes 117 nps 281250 hashfull 0 time 1 pv a2a4 e6e5
+info depth 3 seldepth 3 score cp 82 nodes 231 nps 274346 hashfull 0 time 1 pv a2a4 e6e5 f4d5
+bestmove a2a4 ponder e6e5
+info depth 1 seldepth 1 score cp -70 nodes 30 nps 309278 hashfull 0 time 0 pv e6e5
+info depth 2 seldepth 2 score cp -70 nodes 101 nps 325806 hashfull 0 time 0 pv e6e5 f4d5
+info depth 3 seldepth 3 score cp -70 nodes 202 nps 334991 hashfull 0 time 1 pv e6e5 f4d5 c8d7
+bestmove e6e5 ponder f4d5
+info depth 1 seldepth 1 score cp 74 nodes 42 nps 368421 hashfull 0 time 0 pv f4d5
+info depth 2 seldepth 2 score cp 74 nodes 114 nps 256179 hashfull 0 time 1 pv f4d5 c8d7
+info depth 3 seldepth 7 score cp 74 nodes 274 nps 287815 hashfull 0 time 1 pv f4d5 c8d7 b2b3
+bestmove f4d5 ponder c8d7
+info depth 1 seldepth 1 score cp -66 nodes 31 nps 310000 hashfull 0 time 0 pv b5a4
+info depth 2 seldepth 2 score cp -66 nodes 102 nps 132467 hashfull 0 time 1 pv b5a4 c2a4
+info depth 3 seldepth 3 score cp -66 nodes 201 nps 190883 hashfull 0 time 1 pv b5a4 c2a4 c8e6
+info depth 4 seldepth 9 score cp -71 nodes 1929 nps 182739 hashfull 0 time 11 pv b5a4 c2a4 c8e6 a4c4
+bestmove b5a4 ponder c2a4
+info depth 1 seldepth 1 score cp 71 nodes 41 nps 150183 hashfull 0 time 1 pv c2a4
+info depth 2 seldepth 2 score cp 71 nodes 110 nps 252873 hashfull 0 time 1 pv c2a4 c8e6
+info depth 3 seldepth 5 score cp 70 nodes 270 nps 257387 hashfull 0 time 1 pv c2a4 c8e6 b2b3
+bestmove c2a4 ponder c8e6
+info depth 1 seldepth 1 score cp -62 nodes 29 nps 210144 hashfull 0 time 0 pv a7a5
+info depth 2 seldepth 2 score cp -62 nodes 102 nps 268421 hashfull 0 time 0 pv a7a5 a4c4
+info depth 3 seldepth 3 score cp -62 nodes 256 nps 272051 hashfull 0 time 1 pv a7a5 a4c4 c8e6
+info depth 4 seldepth 7 score cp -66 nodes 1962 nps 142992 hashfull 2 time 14 pv a7a5 a4c4 c8e6 b2b3
+bestmove a7a5 ponder a4c4
+info depth 1 seldepth 1 score cp 66 nodes 45 nps 548780 hashfull 0 time 0 pv a4c4
+info depth 2 seldepth 2 score cp 66 nodes 117 nps 473684 hashfull 0 time 0 pv a4c4 c8e6
+info depth 3 seldepth 3 score cp 66 nodes 229 nps 513452 hashfull 0 time 0 pv a4c4 c8e6 b2b3
+bestmove a4c4 ponder c8e6
+info depth 1 seldepth 1 score cp -77 nodes 28 nps 405797 hashfull 0 time 0 pv f8f7
+info depth 2 seldepth 2 score cp -77 nodes 96 nps 200000 hashfull 0 time 1 pv f8f7 e3f5
+info depth 3 seldepth 3 score cp -77 nodes 203 nps 285915 hashfull 0 time 1 pv f8f7 e3f5 c8a6
+bestmove f8f7 ponder e3f5
+info depth 1 seldepth 1 score cp 97 nodes 41 nps 356521 hashfull 0 time 0 pv e3f5
+info depth 2 seldepth 2 score cp 97 nodes 112 nps 223107 hashfull 0 time 1 pv e3f5 d6f8
+info depth 3 seldepth 3 score cp 97 nodes 225 nps 73746 hashfull 0 time 3 pv e3f5 d6f8 b2b3
+bestmove e3f5 ponder d6f8
+info depth 1 seldepth 1 score cp -97 nodes 31 nps 333333 hashfull 0 time 0 pv c8f5
+info depth 2 seldepth 2 score cp -97 nodes 99 nps 231308 hashfull 0 time 0 pv c8f5 e4f5
+info depth 3 seldepth 3 score cp -97 nodes 232 nps 31916 hashfull 0 time 7 pv c8f5 e4f5 h7h5
+info depth 4 seldepth 7 score cp -103 nodes 1305 nps 125989 hashfull 0 time 10 pv c8f5 e4f5 h7h5 b2b3
+bestmove c8f5 ponder e4f5
+info depth 1 seldepth 1 score cp 100 nodes 38 nps 246753 hashfull 0 time 0 pv e4f5
+info depth 2 seldepth 2 score cp 100 nodes 106 nps 303724 hashfull 0 time 0 pv e4f5 h7h5
+info depth 3 seldepth 3 score cp 100 nodes 212 nps 352159 hashfull 0 time 0 pv e4f5 h7h5 g3g4
+info depth 4 seldepth 4 score cp 100 nodes 372 nps 367226 hashfull 0 time 1 pv e4f5 h7h5 g3g4 d8d7
+bestmove e4f5 ponder h7h5
+info depth 1 seldepth 1 score cp -103 nodes 32 nps 201257 hashfull 0 time 0 pv h7h6
+info depth 2 seldepth 2 score cp -108 nodes 103 nps 271767 hashfull 0 time 0 pv h7h6 b2b3
+info depth 3 seldepth 6 score cp -103 nodes 337 nps 291018 hashfull 0 time 1 pv h7h6 b2b3 h6h5
+bestmove h7h6 ponder b2b3
+info depth 1 seldepth 1 score cp 108 nodes 40 nps 327868 hashfull 0 time 0 pv b2b3
+info depth 2 seldepth 2 score cp 108 nodes 111 nps 332335 hashfull 0 time 1 pv b2b3 h6h5
+info depth 3 seldepth 7 score cp 108 nodes 326 nps 328629 hashfull 0 time 1 pv b2b3 h6h5 f3f4
+bestmove b2b3 ponder h6h5
+info depth 1 seldepth 1 score cp -105 nodes 32 nps 307692 hashfull 0 time 0 pv h6h5
+info depth 2 seldepth 2 score cp -105 nodes 100 nps 304878 hashfull 0 time 0 pv h6h5 g3g4
+info depth 3 seldepth 3 score cp -105 nodes 222 nps 304109 hashfull 0 time 1 pv h6h5 g3g4 d8d7
+bestmove h6h5 ponder g3g4
+info depth 1 seldepth 1 score cp 113 nodes 37 nps 389473 hashfull 0 time 0 pv g3g4
+info depth 2 seldepth 2 score cp 113 nodes 105 nps 390334 hashfull 0 time 0 pv g3g4 h5g4
+info depth 3 seldepth 3 score cp 113 nodes 210 nps 426829 hashfull 0 time 0 pv g3g4 h5g4 f3g4
+bestmove g3g4 ponder h5g4
+info depth 1 seldepth 1 score cp -110 nodes 32 nps 363636 hashfull 0 time 0 pv h5g4
+info depth 2 seldepth 3 score cp -110 nodes 105 nps 342019 hashfull 0 time 0 pv h5g4 c4g4 f7g7
+info depth 3 seldepth 4 score cp -110 nodes 221 nps 379725 hashfull 0 time 0 pv h5g4 c4g4 f7g7 g4e4
+bestmove h5g4 ponder c4g4
+info depth 1 seldepth 1 score cp 118 nodes 38 nps 380000 hashfull 0 time 1 pv f3g4
+info depth 2 seldepth 2 score cp 118 nodes 106 nps 32505 hashfull 0 time 4 pv f3g4 a8b8
+info depth 3 seldepth 5 score cp 118 nodes 253 nps 70024 hashfull 0 time 4 pv f3g4 a8b8 h4h5
+bestmove f3g4 ponder a8b8
+info depth 1 seldepth 1 score cp -115 nodes 31 nps 329787 hashfull 0 time 0 pv a8b8
+info depth 2 seldepth 2 score cp -115 nodes 97 nps 175724 hashfull 0 time 0 pv a8b8 h4h5
+info depth 3 seldepth 3 score cp -115 nodes 194 nps 218961 hashfull 0 time 1 pv a8b8 h4h5 f7d7
+bestmove a8b8 ponder h4h5
+info depth 1 seldepth 1 score cp 124 nodes 36 nps 480000 hashfull 0 time 0 pv h4h5
+info depth 2 seldepth 2 score cp 124 nodes 103 nps 483568 hashfull 0 time 0 pv h4h5 b8c8
+info depth 3 seldepth 3 score cp 124 nodes 206 nps 509900 hashfull 0 time 0 pv h4h5 b8c8 h5h6
+info depth 4 seldepth 8 score cp 120 nodes 1926 nps 525081 hashfull 0 time 3 pv h4h5 b8c8 h5h6 f7d7
+bestmove h4h5 ponder b8c8
+info depth 1 seldepth 1 score cp -120 nodes 32 nps 217687 hashfull 0 time 0 pv b8c8
+info depth 2 seldepth 2 score cp -120 nodes 100 nps 194174 hashfull 0 time 0 pv b8c8 h5h6
+info depth 3 seldepth 3 score cp -120 nodes 195 nps 283842 hashfull 0 time 1 pv b8c8 h5h6 f7d7
+bestmove b8c8 ponder h5h6
+info depth 1 seldepth 1 score cp 127 nodes 37 nps 521126 hashfull 0 time 0 pv h5h6
+info depth 2 seldepth 2 score cp 127 nodes 101 nps 471962 hashfull 0 time 0 pv h5h6 c8b8
+info depth 3 seldepth 3 score cp 127 nodes 202 nps 506265 hashfull 0 time 0 pv h5h6 c8b8 h1e1
+bestmove h5h6 ponder c8b8
+info depth 1 seldepth 1 score cp -124 nodes 28 nps 424242 hashfull 0 time 0 pv c8b8
+info depth 2 seldepth 2 score cp -124 nodes 93 nps 486910 hashfull 0 time 0 pv c8b8 h1e1
+info depth 3 seldepth 3 score cp -124 nodes 188 nps 496042 hashfull 0 time 0 pv c8b8 h1e1 f7d7
+bestmove c8b8 ponder h1e1
+info depth 1 seldepth 1 score cp 127 nodes 38 nps 387755 hashfull 0 time 0 pv h1e1
+info depth 2 seldepth 2 score cp 127 nodes 106 nps 361774 hashfull 0 time 1 pv h1e1 b8b7
+info depth 3 seldepth 6 score cp 127 nodes 250 nps 388802 hashfull 0 time 1 pv h1e1 b8b7 d1d2
+bestmove h1e1 ponder b8b7
+info depth 1 seldepth 1 score cp -124 nodes 31 nps 292452 hashfull 0 time 0 pv b8b7
+info depth 2 seldepth 2 score cp -124 nodes 96 nps 248062 hashfull 0 time 1 pv b8b7 d1d2
+info depth 3 seldepth 3 score cp -124 nodes 194 nps 263586 hashfull 0 time 1 pv b8b7 d1d2 f7d7
+bestmove b8b7 ponder d1d2
+info depth 1 seldepth 1 score cp 126 nodes 35 nps 443037 hashfull 0 time 0 pv d1d2
+info depth 2 seldepth 2 score cp 126 nodes 103 nps 423868 hashfull 0 time 0 pv d1d2 b7d7
+info depth 3 seldepth 3 score cp 126 nodes 213 nps 200376 hashfull 0 time 1 pv d1d2 b7d7 c4e4
+bestmove d1d2 ponder b7d7
+info depth 1 seldepth 1 score cp -124 nodes 34 nps 343434 hashfull 0 time 0 pv b7b8
+info depth 2 seldepth 2 score cp -124 nodes 110 nps 365448 hashfull 0 time 1 pv b7b8 d2e2
+info depth 3 seldepth 4 score cp -124 nodes 252 nps 376119 hashfull 0 time 1 pv b7b8 d2e2 f7d7
+bestmove b7b8 ponder d2e2
+info depth 1 seldepth 1 score cp 127 nodes 43 nps 425742 hashfull 0 time 0 pv d2e2
+info depth 2 seldepth 2 score cp 127 nodes 116 nps 138922 hashfull 0 time 0 pv d2e2 b8b7
+info depth 3 seldepth 3 score cp 127 nodes 230 nps 153435 hashfull 0 time 1 pv d2e2 b8b7 e2e3
+bestmove d2e2 ponder b8b7
+info depth 1 seldepth 1 score cp -124 nodes 31 nps 352272 hashfull 0 time 0 pv b8b7
+info depth 2 seldepth 2 score cp -124 nodes 103 nps 345637 hashfull 0 time 0 pv b8b7 e2e3
+info depth 3 seldepth 3 score cp -124 nodes 208 nps 388059 hashfull 0 time 0 pv b8b7 e2e3 f7d7
+bestmove b8b7 ponder e2e3
+info depth 1 seldepth 1 score cp 126 nodes 42 nps 411764 hashfull 0 time 0 pv e2e3
+info depth 2 seldepth 2 score cp 126 nodes 117 nps 390000 hashfull 0 time 0 pv e2e3 b7d7
+info depth 3 seldepth 3 score cp 126 nodes 229 nps 439539 hashfull 0 time 0 pv e2e3 b7d7 c4e4
+bestmove e2e3 ponder b7d7
+info depth 1 seldepth 1 score cp -124 nodes 34 nps 263565 hashfull 0 time 0 pv b7b8
+info depth 2 seldepth 2 score cp -124 nodes 105 nps 205882 hashfull 0 time 0 pv b7b8 e1d1
+info depth 3 seldepth 3 score cp -124 nodes 206 nps 67852 hashfull 0 time 3 pv b7b8 e1d1 f7d7
+bestmove b7b8 ponder e1d1
+info depth 1 seldepth 1 score cp 127 nodes 38 nps 426966 hashfull 0 time 0 pv e1d1
+info depth 2 seldepth 2 score cp 127 nodes 106 nps 417322 hashfull 0 time 0 pv e1d1 b8b7
+info depth 3 seldepth 6 score cp 127 nodes 300 nps 437956 hashfull 0 time 1 pv e1d1 b8b7 d1d2
+bestmove e1d1 ponder b8b7
+info depth 1 seldepth 1 score cp -124 nodes 31 nps 413333 hashfull 0 time 0 pv b8b7
+info depth 2 seldepth 2 score cp -124 nodes 99 nps 267567 hashfull 0 time 1 pv b8b7 d1d2
+info depth 3 seldepth 3 score cp -124 nodes 200 nps 176056 hashfull 0 time 1 pv b8b7 d1d2 f7d7
+bestmove b8b7 ponder d1d2
+info depth 1 seldepth 1 score cp 126 nodes 38 nps 463414 hashfull 0 time 0 pv d1d2
+info depth 2 seldepth 2 score cp 126 nodes 109 nps 482300 hashfull 0 time 0 pv d1d2 b7d7
+info depth 3 seldepth 3 score cp 126 nodes 263 nps 511673 hashfull 0 time 1 pv d1d2 b7d7 c4e4
+bestmove d1d2 ponder b7d7
+info depth 1 seldepth 1 score cp -124 nodes 34 nps 419753 hashfull 0 time 0 pv d6f8
+info depth 2 seldepth 2 score cp -124 nodes 108 nps 302521 hashfull 0 time 0 pv d6f8 e3h3
+info depth 3 seldepth 3 score cp -124 nodes 217 nps 351701 hashfull 0 time 1 pv d6f8 e3h3 f8d6
+info depth 4 seldepth 9 score cp -124 nodes 1790 nps 439803 hashfull 1 time 4 pv d6f8 e3h3 f8d6 d2d1
+bestmove d6f8 ponder e3h3
+info depth 1 seldepth 1 score cp 124 nodes 41 nps 248484 hashfull 0 time 0 pv e3h3
+info depth 2 seldepth 2 score cp 124 nodes 114 nps 259090 hashfull 0 time 0 pv e3h3 f8d6
+info depth 3 seldepth 7 score cp 124 nodes 380 nps 106026 hashfull 1 time 3 pv e3h3 f8d6 h3e3
+bestmove e3h3 ponder f8d6
+info depth 1 seldepth 1 score cp -112 nodes 33 nps 261904 hashfull 0 time 0 pv b7d7
+info depth 2 seldepth 2 score cp -112 nodes 107 nps 272959 hashfull 0 time 0 pv b7d7 d5e3
+info depth 3 seldepth 3 score cp -112 nodes 204 nps 304932 hashfull 0 time 0 pv b7d7 d5e3 f8d6
+bestmove b7d7 ponder d5e3
+info depth 1 seldepth 1 score cp 120 nodes 42 nps 518518 hashfull 0 time 0 pv d5e3
+info depth 2 seldepth 2 score cp 120 nodes 107 nps 34683 hashfull 0 time 3 pv d5e3 f8d6
+info depth 3 seldepth 6 score cp 120 nodes 259 nps 75225 hashfull 0 time 3 pv d5e3 f8d6 h6h7 g8h8
+bestmove d5e3 ponder f8d6
+info depth 1 seldepth 1 score cp -112 nodes 24 nps 282352 hashfull 0 time 0 pv f8d6
+info depth 2 seldepth 2 score cp -112 nodes 88 nps 249291 hashfull 0 time 0 pv f8d6 c4d5
+info depth 3 seldepth 3 score cp -112 nodes 205 nps 317337 hashfull 0 time 1 pv f8d6 c4d5 d8e7
+bestmove f8d6 ponder c4d5
+info depth 1 seldepth 1 score cp 120 nodes 41 nps 602941 hashfull 0 time 0 pv e3d5
+info depth 2 seldepth 2 score cp 120 nodes 107 nps 334375 hashfull 0 time 0 pv e3d5 d6f8
+info depth 3 seldepth 5 score cp 120 nodes 256 nps 412903 hashfull 0 time 0 pv e3d5 d6f8 d5c3
+bestmove e3d5 ponder d6f8
+info depth 1 seldepth 1 score cp -105 nodes 26 nps 265306 hashfull 0 time 0 pv d6f8
+info depth 2 seldepth 2 score cp -105 nodes 93 nps 354961 hashfull 0 time 0 pv d6f8 d5c3
+info depth 3 seldepth 3 score cp -105 nodes 189 nps 394572 hashfull 0 time 0 pv d6f8 d5c3 f8d6
+info depth 4 seldepth 6 score cp -120 nodes 546 nps 356396 hashfull 0 time 1 pv d6f8 d5c3 f8d6 c3e4
+bestmove d6f8 ponder d5c3
+info depth 1 seldepth 1 score cp 130 nodes 42 nps 254545 hashfull 0 time 0 pv d5c3
+info depth 2 seldepth 2 score cp 130 nodes 107 nps 117324 hashfull 0 time 1 pv d5c3 f8d6
+info depth 3 seldepth 3 score cp 130 nodes 214 nps 152748 hashfull 0 time 1 pv d5c3 f8d6 c3e4
+info depth 4 seldepth 6 score cp 130 nodes 498 nps 214562 hashfull 0 time 2 pv d5c3 f8d6 c3e4 d8b6
+bestmove d5c3 ponder f8d6
+info depth 1 seldepth 1 score cp -122 nodes 25 nps 304878 hashfull 0 time 0 pv g8h8
+info depth 2 seldepth 3 score cp -135 nodes 205 nps 515075 hashfull 0 time 0 pv d8e8 c3e4
+info depth 3 seldepth 11 score cp -132 nodes 629 nps 265737 hashfull 0 time 2 pv d8e8 c3e4 e8e7
+bestmove d8e8 ponder c3e4
+info depth 1 seldepth 1 score cp 140 nodes 43 nps 483146 hashfull 0 time 0 pv c3e4
+info depth 2 seldepth 2 score cp 140 nodes 108 nps 420233 hashfull 0 time 0 pv c3e4 e8e7
+info depth 3 seldepth 4 score cp 140 nodes 216 nps 458598 hashfull 0 time 0 pv c3e4 e8e7 h6h7 g8h8
+bestmove c3e4 ponder e8e7
+info depth 1 seldepth 1 score cp -136 nodes 23 nps 333333 hashfull 0 time 0 pv e8e7
+info depth 2 seldepth 3 score cp -136 nodes 89 nps 370833 hashfull 0 time 0 pv e8e7 h6h7 g8h8
+info depth 3 seldepth 4 score cp -136 nodes 204 nps 433121 hashfull 0 time 0 pv e8e7 h6h7 g8h8 d2h2
+info depth 4 seldepth 17 score cp -139 nodes 1762 nps 381550 hashfull 0 time 4 pv e8e7 d2c2 d7d4 c4c5
+bestmove e8e7 ponder d2c2
+info depth 1 seldepth 1 score cp 139 nodes 42 nps 392523 hashfull 0 time 0 pv d2c2
+info depth 2 seldepth 2 score cp 139 nodes 101 nps 323717 hashfull 0 time 0 pv d2c2 d7d4
+info depth 3 seldepth 3 score cp 139 nodes 200 nps 256410 hashfull 0 time 0 pv d2c2 d7d4 c4c5
+bestmove d2c2 ponder d7d4
+info depth 1 seldepth 1 score cp -139 nodes 18 nps 409090 hashfull 0 time 0 pv d7d4
+info depth 2 seldepth 2 score cp -139 nodes 76 nps 490322 hashfull 0 time 0 pv d7d4 c4c5
+info depth 3 seldepth 3 score cp -139 nodes 159 nps 516233 hashfull 0 time 0 pv d7d4 c4c5 e7c5
+info depth 4 seldepth 11 score cp -139 nodes 1423 nps 518397 hashfull 0 time 3 pv d7d4 c4c5 e7c5 e4c5
+bestmove d7d4 ponder c4c5
+info depth 1 seldepth 1 score cp 139 nodes 41 nps 512500 hashfull 0 time 0 pv c4c5
+info depth 2 seldepth 2 score cp 139 nodes 107 nps 467248 hashfull 0 time 0 pv c4c5 e7c5
+info depth 3 seldepth 3 score cp 139 nodes 198 nps 441964 hashfull 0 time 0 pv c4c5 e7c5 e4c5
+bestmove c4c5 ponder e7c5
+info depth 1 seldepth 1 score cp -139 nodes 26 nps 337662 hashfull 0 time 0 pv e7c5
+info depth 2 seldepth 2 score cp -139 nodes 77 nps 370192 hashfull 0 time 0 pv e7c5 e4c5
+info depth 3 seldepth 3 score cp -139 nodes 155 nps 429362 hashfull 0 time 0 pv e7c5 e4c5 d4g4
+info depth 4 seldepth 11 score cp -146 nodes 1298 nps 229571 hashfull 0 time 6 pv e7c5 e4c5 d4g4 c5e4
+bestmove e7c5 ponder e4c5
+info depth 1 seldepth 1 score cp 146 nodes 26 nps 195488 hashfull 0 time 0 pv e4c5
+info depth 2 seldepth 3 score cp 137 nodes 108 nps 82822 hashfull 0 time 1 pv e4c5 d4g4
+info depth 3 seldepth 8 score cp 137 nodes 250 nps 130276 hashfull 0 time 2 pv e4c5 d4g4 c5e4
+info depth 4 seldepth 13 score cp 133 nodes 1257 nps 121273 hashfull 0 time 10 pv e4c5 f7h7 c5e6 f8h6 h3h6
+bestmove e4c5 ponder f7h7
+info depth 1 seldepth 1 score cp -133 nodes 28 nps 261682 hashfull 0 time 0 pv f7h7
+info depth 2 seldepth 2 score cp -133 nodes 84 nps 244186 hashfull 0 time 1 pv f7h7 c5e6
+info depth 3 seldepth 4 score cp -133 nodes 180 nps 230769 hashfull 0 time 1 pv f7h7 c5e6 f8h6 h3h6
+info depth 4 seldepth 6 score cp -133 nodes 539 nps 240625 hashfull 0 time 2 pv f7h7 c5e6 f8h6 h3h6 h7h6
+bestmove f7h7 ponder c5e6
+info depth 1 seldepth 1 score cp 133 nodes 29 nps 245762 hashfull 0 time 0 pv c5e6
+info depth 2 seldepth 3 score cp 133 nodes 98 nps 277620 hashfull 0 time 0 pv c5e6 f8h6 h3h6
+info depth 3 seldepth 4 score cp 133 nodes 191 nps 290715 hashfull 0 time 0 pv c5e6 f8h6 h3h6 h7h6
+info depth 4 seldepth 9 score cp 133 nodes 853 nps 341336 hashfull 0 time 2 pv c5e6 f8h6 h3h6 h7h6 e6d4
+bestmove c5e6 ponder f8h6
+info depth 1 seldepth 4 score cp -135 nodes 60 nps 213523 hashfull 0 time 0 pv f8a3 c1d1
+info depth 2 seldepth 4 score cp -135 nodes 136 nps 168108 hashfull 0 time 0 pv f8a3 c1d1 d4g4
+info depth 3 seldepth 8 score cp -137 nodes 431 nps 205335 hashfull 0 time 2 pv f8h6 h3h6 h7h6 c2c8 g8f7
+info depth 4 seldepth 10 score cp -137 nodes 1087 nps 84796 hashfull 0 time 12 pv f8h6 h3h6 h7h6 c2c8 g8f7 c8c7 f7e8
+bestmove f8h6 ponder h3h6
+info depth 1 seldepth 2 score cp 142 nodes 34 nps 441558 hashfull 0 time 0 pv h3h6 h7h6
+info depth 2 seldepth 3 score cp 142 nodes 95 nps 502645 hashfull 0 time 0 pv h3h6 h7h6 e6d4
+info depth 3 seldepth 5 score cp 142 nodes 178 nps 487671 hashfull 0 time 1 pv h3h6 h7h6 e6d4 h6h1 c1d2
+bestmove h3h6 ponder h7h6
+info depth 1 seldepth 1 score cp -142 nodes 25 nps 221238 hashfull 0 time 0 pv h7h6
+info depth 2 seldepth 2 score cp -142 nodes 77 nps 220630 hashfull 0 time 0 pv h7h6 e6d4
+info depth 3 seldepth 4 score cp -142 nodes 147 nps 247474 hashfull 0 time 1 pv h7h6 e6d4 h6h1 c1d2
+info depth 4 seldepth 5 score cp -142 nodes 239 nps 258938 hashfull 0 time 1 pv h7h6 e6d4 h6h1 c1d2 e5d4
+info depth 5 seldepth 11 score cp -142 nodes 1185 nps 181943 hashfull 0 time 6 pv h7h6 e6d4 e5d4 c2c4 h6h1 c1d2
+bestmove h7h6 ponder e6d4
+info depth 1 seldepth 1 score cp 145 nodes 28 nps 405797 hashfull 0 time 0 pv e6d4
+info depth 2 seldepth 2 score cp 145 nodes 72 nps 208092 hashfull 0 time 1 pv e6d4 e5d4
+info depth 3 seldepth 4 score cp 145 nodes 138 nps 169741 hashfull 0 time 1 pv e6d4 e5d4 c2c8 g8f7
+info depth 4 seldepth 6 score cp 145 nodes 309 nps 189338 hashfull 0 time 2 pv e6d4 e5d4 c2c8 g8f7 c8c7 f7e8
+info depth 5 seldepth 11 score cp 145 nodes 1093 nps 282355 hashfull 0 time 4 pv e6d4 e5d4 c2c8 g8f7 c8c7 f7e8 c1d2
+bestmove e6d4 ponder e5d4
+info depth 1 seldepth 1 score cp -137 nodes 17 nps 278688 hashfull 0 time 0 pv e5d4
+info depth 2 seldepth 3 score cp -137 nodes 56 nps 155555 hashfull 0 time 1 pv e5d4 c2c8 g8f7
+info depth 3 seldepth 5 score cp -137 nodes 119 nps 173722 hashfull 0 time 1 pv e5d4 c2c8 g8f7 c8c7 f7e8
+info depth 4 seldepth 6 score cp -137 nodes 218 nps 85996 hashfull 0 time 3 pv e5d4 c2c8 g8f7 c8c7 f7e8 c7a7
+info depth 5 seldepth 10 score cp -137 nodes 564 nps 147915 hashfull 0 time 4 pv e5d4 c2c8 g8f7 c8c7 f7e8 c7a7 h6h4
+bestmove e5d4 ponder c2c8
+info depth 1 seldepth 2 score cp 149 nodes 25 nps 357142 hashfull 0 time 0 pv c2c7
+info depth 2 seldepth 3 score cp 133 nodes 90 nps 347490 hashfull 0 time 0 pv c2c7 h6h2
+info depth 3 seldepth 5 score cp 134 nodes 317 nps 369033 hashfull 0 time 1 pv c2c8 g8f7 c8d8 h6h1 c1d2
+info depth 4 seldepth 7 score cp 134 nodes 522 nps 377167 hashfull 0 time 1 pv c2c8 g8f7 c8d8 h6h1 c1d2 h1h2 d2e1
+info depth 5 seldepth 9 score cp 241 nodes 981 nps 141927 hashfull 0 time 7 pv c2c8 g8f7 c8d8 h6h1 c1b2 h1h2 b2a3 f7e7
+bestmove c2c8 ponder g8f7
+info depth 1 seldepth 2 score cp -241 nodes 24 nps 400000 hashfull 0 time 0 pv g8f7 c8d8
+info depth 2 seldepth 4 score cp -241 nodes 62 nps 418918 hashfull 0 time 0 pv g8f7 c8d8 h6h1 c1b2
+info depth 3 seldepth 6 score cp -241 nodes 121 nps 410169 hashfull 0 time 0 pv g8f7 c8d8 h6h1 c1b2 h1h2 b2a3
+info depth 4 seldepth 7 score cp -241 nodes 199 nps 419831 hashfull 0 time 0 pv g8f7 c8d8 h6h1 c1b2 h1h2 b2a3 f7e7
+info depth 5 seldepth 8 score cp -241 nodes 396 nps 447963 hashfull 0 time 0 pv g8f7 c8d8 h6h1 c1b2 h1h2 b2a3 f7e7 d8d4
+bestmove g8f7 ponder c8d8
+info depth 1 seldepth 1 score cp 240 nodes 21 nps 583333 hashfull 0 time 0 pv c8d8
+info depth 2 seldepth 3 score cp 240 nodes 56 nps 230452 hashfull 0 time 0 pv c8d8 h6h1 c1b2
+info depth 3 seldepth 5 score cp 240 nodes 112 nps 282828 hashfull 0 time 1 pv c8d8 h6h1 c1b2 h1h2 b2a3
+info depth 4 seldepth 6 score cp 240 nodes 187 nps 54392 hashfull 0 time 4 pv c8d8 h6h1 c1b2 h1h2 b2a3 f7e7
+info depth 5 seldepth 7 score cp 240 nodes 285 nps 79342 hashfull 0 time 4 pv c8d8 h6h1 c1b2 h1h2 b2a3 f7e7 d8d4
+info depth 6 seldepth 9 score cp 240 nodes 574 nps 141205 hashfull 0 time 4 pv c8d8 h6h1 c1b2 h1h2 b2a3 f7e7 d8d4 h2d2
+bestmove c8d8 ponder h6h1
+info depth 1 seldepth 2 score cp -250 nodes 17 nps 414634 hashfull 0 time 0 pv h6h1 c1b2
+info depth 2 seldepth 4 score cp -250 nodes 56 nps 474576 hashfull 0 time 0 pv h6h1 c1b2 h1h2 b2a3
+info depth 3 seldepth 5 score cp -250 nodes 159 nps 524752 hashfull 0 time 0 pv h6h1 c1b2 h1h2 b2a3 f7e7
+info depth 4 seldepth 6 score cp -250 nodes 304 nps 572504 hashfull 0 time 0 pv h6h1 c1b2 h1h2 b2a3 f7e7 d8d4
+info depth 5 seldepth 8 score cp -250 nodes 551 nps 606160 hashfull 0 time 0 pv h6h1 c1b2 h1h2 b2a3 f7e7 d8d4 h2d2
+info depth 6 seldepth 11 score cp -250 nodes 1548 nps 608251 hashfull 1 time 2 pv h6h1 c1b2 h1h2 b2a3 f7e7 d8d4 h2d2 b3b4
+bestmove h6h1 ponder c1b2
+info depth 1 seldepth 3 score cp 250 nodes 25 nps 312500 hashfull 0 time 0 pv c1b2 h1h2 b2a3
+info depth 2 seldepth 4 score cp 250 nodes 67 nps 183060 hashfull 0 time 0 pv c1b2 h1h2 b2a3 f7e7
+info depth 3 seldepth 5 score cp 250 nodes 123 nps 176470 hashfull 0 time 1 pv c1b2 h1h2 b2a3 f7e7 d8d4
+info depth 4 seldepth 7 score cp 249 nodes 213 nps 192934 hashfull 0 time 1 pv c1b2 h1h2 b2a3 f7e7 d8d4 e7f7
+info depth 5 seldepth 8 score cp 251 nodes 468 nps 217573 hashfull 0 time 2 pv c1b2 h1h2 b2a3 f7e7 d8d4 h2g2 b3b4
+bestmove c1b2 ponder h1h2
+info depth 1 seldepth 2 score cp -251 nodes 22 nps 440000 hashfull 0 time 0 pv h1h2 b2a3
+info depth 2 seldepth 4 score cp -249 nodes 65 nps 507812 hashfull 0 time 0 pv h1h2 b2a3 h2f2
+info depth 3 seldepth 4 score cp -249 nodes 122 nps 562211 hashfull 0 time 0 pv h1h2 b2a3 h2f2 d8d4
+info depth 4 seldepth 6 score cp -245 nodes 217 nps 611267 hashfull 0 time 1 pv h1h2 b2a3 h2f2 d8d4 f7e8
+info depth 5 seldepth 8 score cp -255 nodes 637 nps 608986 hashfull 0 time 1 pv h1h2 b2a3 h2f2 d8d4 f7e8 b3b4
+bestmove h1h2 ponder b2a3
+info depth 1 seldepth 2 score cp 263 nodes 22 nps 478260 hashfull 0 time 0 pv b2a3 f7e7
+info depth 2 seldepth 3 score cp 263 nodes 58 nps 483333 hashfull 0 time 0 pv b2a3 f7e7 d8d4
+info depth 3 seldepth 4 score cp 263 nodes 112 nps 546341 hashfull 0 time 0 pv b2a3 f7e7 d8d4 h2d2
+info depth 4 seldepth 5 score cp 263 nodes 180 nps 347490 hashfull 0 time 1 pv b2a3 f7e7 d8d4 h2d2 b3b4
+info depth 5 seldepth 7 score cp 263 nodes 272 nps 377253 hashfull 0 time 1 pv b2a3 f7e7 d8d4 h2d2 b3b4 a5b4 a3b4
+info depth 6 seldepth 10 score cp 263 nodes 1569 nps 537328 hashfull 0 time 3 pv b2a3 f7e7 d8d4 h2d2 b3b4 a5b4 a3b4 d2e2
+bestmove b2a3 ponder f7e7
+info depth 1 seldepth 1 score cp -263 nodes 18 nps 529411 hashfull 0 time 0 pv f7e7
+info depth 2 seldepth 2 score cp -263 nodes 50 nps 176678 hashfull 0 time 0 pv f7e7 d8d4
+info depth 3 seldepth 3 score cp -263 nodes 100 nps 218340 hashfull 0 time 0 pv f7e7 d8d4 h2d2
+info depth 4 seldepth 4 score cp -263 nodes 162 nps 261712 hashfull 0 time 0 pv f7e7 d8d4 h2d2 b3b4
+info depth 5 seldepth 6 score cp -264 nodes 309 nps 348365 hashfull 0 time 1 pv f7e7 d8d4 h2d2 b3b4 a5b4 a3b4
+info depth 6 seldepth 7 score cp -264 nodes 495 nps 300364 hashfull 0 time 1 pv f7e7 d8d4 h2d2 b3b4 a5b4 a3b4 d2c2
+bestmove f7e7 ponder d8d4
+info depth 1 seldepth 1 score cp 264 nodes 15 nps 394736 hashfull 0 time 0 pv d8d4
+info depth 2 seldepth 2 score cp 241 nodes 49 nps 189189 hashfull 0 time 0 pv d8d4 h2f2
+info depth 3 seldepth 5 score cp 251 nodes 97 nps 233734 hashfull 0 time 0 pv d8d4 h2f2 b3b4
+info depth 4 seldepth 5 score cp 264 nodes 184 nps 296774 hashfull 0 time 1 pv d8d4 h2f2 b3b4 a5b4 a3b4
+info depth 5 seldepth 9 score cp 266 nodes 662 nps 458448 hashfull 0 time 1 pv d8d4 h2f2 a3a4 f2a2 a4b5 e7e8
+info depth 6 seldepth 10 score cp 266 nodes 1227 nps 214810 hashfull 0 time 6 pv d8d4 h2f2 a3a4 f2a2 a4b5 e7e8 b5c4
+bestmove d8d4 ponder h2f2
+info depth 1 seldepth 1 score cp -266 nodes 19 nps 275362 hashfull 0 time 0 pv h2f2
+info depth 2 seldepth 2 score cp -264 nodes 76 nps 261168 hashfull 0 time 0 pv h2g2 b3b4
+info depth 3 seldepth 4 score cp -267 nodes 170 nps 305755 hashfull 0 time 1 pv h2g2 a3a4 g2a2 a4b5
+info depth 4 seldepth 5 score cp -267 nodes 307 nps 291547 hashfull 0 time 1 pv h2g2 a3a4 g2a2 a4b5 a2b2
+info depth 5 seldepth 10 score cp -267 nodes 705 nps 293017 hashfull 0 time 2 pv h2g2 a3a4 g2a2 a4b5 a2b2 b5a5
+bestmove h2g2 ponder a3a4
+info depth 1 seldepth 1 score cp 267 nodes 14 nps 451612 hashfull 0 time 0 pv a3a4
+info depth 2 seldepth 3 score cp 272 nodes 61 nps 386075 hashfull 0 time 0 pv b3b4 a5b4 a3b4
+info depth 3 seldepth 5 score cp 272 nodes 114 nps 251655 hashfull 0 time 0 pv b3b4 a5b4 a3b4 g2b2 b4c3
+info depth 4 seldepth 6 score cp 272 nodes 189 nps 296238 hashfull 0 time 0 pv b3b4 a5b4 a3b4 g2b2 b4c3 b2a2
+info depth 5 seldepth 12 score cp 272 nodes 581 nps 253711 hashfull 0 time 2 pv b3b4 a5b4 a3b4 g2b2 b4c3 b2a2 c3c4
+bestmove b3b4 ponder a5b4
+info depth 1 seldepth 2 score cp -272 nodes 20 nps 270270 hashfull 0 time 0 pv a5b4 a3b4
+info depth 2 seldepth 4 score cp -264 nodes 61 nps 273542 hashfull 0 time 0 pv a5b4 a3b4 g2a2
+info depth 3 seldepth 5 score cp -271 nodes 132 nps 285714 hashfull 0 time 0 pv a5b4 a3b4 g2a2 b4c4
+info depth 4 seldepth 9 score cp -274 nodes 380 nps 279823 hashfull 0 time 1 pv a5b4 a3b4 g2a2 d4e4 e7d7 d3d4
+info depth 5 seldepth 10 score cp -274 nodes 1640 nps 156862 hashfull 0 time 10 pv a5b4 a3b4 g2c2 d4e4 e7d7 d3d4 c2d2
+bestmove a5b4 ponder a3b4
+info depth 1 seldepth 2 score cp 274 nodes 18 nps 276923 hashfull 0 time 1 pv a3b4 g2c2
+info depth 2 seldepth 4 score cp 274 nodes 54 nps 402985 hashfull 0 time 1 pv a3b4 g2c2 d4e4 e7d7
+info depth 3 seldepth 5 score cp 274 nodes 110 nps 484581 hashfull 0 time 1 pv a3b4 g2c2 d4e4 e7d7 d3d4
+info depth 4 seldepth 6 score cp 274 nodes 186 nps 505434 hashfull 0 time 1 pv a3b4 g2c2 d4e4 e7d7 d3d4 d7d6
+bestmove a3b4 ponder g2c2
+info depth 1 seldepth 1 score cp -264 nodes 15 nps 230769 hashfull 0 time 0 pv g2h2
+info depth 2 seldepth 3 score cp -272 nodes 54 nps 104854 hashfull 0 time 0 pv g2h2 b4c4
+info depth 3 seldepth 5 score cp -275 nodes 172 nps 156791 hashfull 0 time 1 pv g2h2 d4e4 e7d7 d3d4
+info depth 4 seldepth 6 score cp -274 nodes 549 nps 260683 hashfull 0 time 2 pv g2h2 d4e4 e7d7 d3d4 d7d6
+info depth 5 seldepth 10 score cp -275 nodes 1622 nps 260186 hashfull 2 time 6 pv g2c2 d4c4 c2g2 c4c7 e7f8 c7c4
+bestmove g2c2 ponder d4c4
+info depth 1 seldepth 1 score cp 275 nodes 14 nps 388888 hashfull 0 time 0 pv d4c4
+info depth 2 seldepth 2 score cp 275 nodes 44 nps 440000 hashfull 0 time 0 pv d4c4 c2g2
+info depth 3 seldepth 4 score cp 275 nodes 100 nps 497512 hashfull 0 time 0 pv d4c4 c2g2 c4d4
+info depth 4 seldepth 7 score cp 274 nodes 268 nps 553719 hashfull 0 time 1 pv d4c4 c2g2 c4e4 e7d6 d3d4
+bestmove d4c4 ponder c2g2
+info depth 1 seldepth 1 score cp -271 nodes 17 nps 435897 hashfull 0 time 0 pv c2g2
+info depth 2 seldepth 2 score cp -271 nodes 53 nps 211155 hashfull 0 time 0 pv c2g2 b4c5
+info depth 3 seldepth 3 score cp -271 nodes 104 nps 257425 hashfull 0 time 1 pv c2g2 b4c5 e7d7
+info depth 4 seldepth 5 score cp -271 nodes 193 nps 53477 hashfull 0 time 4 pv c2g2 b4c5 e7d7 c5d5
+bestmove c2g2 ponder b4c5
+info depth 1 seldepth 2 score cp 275 nodes 25 nps 500000 hashfull 0 time 0 pv c4e4 e7d6
+info depth 2 seldepth 3 score cp 275 nodes 69 nps 492857 hashfull 0 time 0 pv c4e4 e7d6 b4c4
+info depth 3 seldepth 5 score cp 275 nodes 130 nps 456140 hashfull 0 time 0 pv c4e4 e7d6 b4c4 g2c2 c4d4
+info depth 4 seldepth 6 score cp 275 nodes 212 nps 305916 hashfull 0 time 0 pv c4e4 e7d6 b4c4 g2c2 c4d4 c2g2
+info depth 5 seldepth 11 score cp 276 nodes 1519 nps 226108 hashfull 1 time 6 pv c4e4 e7d6 b4c4 g2c2 c4d4 d6d7 e4e6
+bestmove c4e4 ponder e7d6
+info depth 1 seldepth 2 score cp -276 nodes 25 nps 446428 hashfull 0 time 0 pv e7d6 b4c4
+info depth 2 seldepth 4 score cp -276 nodes 68 nps 475524 hashfull 0 time 0 pv e7d6 b4c4 d6c7
+info depth 3 seldepth 6 score cp -277 nodes 158 nps 463343 hashfull 0 time 0 pv e7d6 b4c4 g2c2 c4d4 d6d7
+info depth 4 seldepth 8 score cp -277 nodes 346 nps 497841 hashfull 0 time 0 pv e7d6 b4c4 g2c2 c4d4 d6d7 e4e6
+bestmove e7d6 ponder b4c4
+info depth 1 seldepth 1 score cp 277 nodes 20 nps 454545 hashfull 0 time 0 pv b4c4
+info depth 2 seldepth 3 score cp 277 nodes 57 nps 475000 hashfull 0 time 0 pv b4c4 g2c2 c4d4
+info depth 3 seldepth 4 score cp 277 nodes 111 nps 536231 hashfull 0 time 0 pv b4c4 g2c2 c4d4 d6d7
+info depth 4 seldepth 5 score cp 277 nodes 180 nps 557275 hashfull 0 time 0 pv b4c4 g2c2 c4d4 d6d7 e4e6
+info depth 5 seldepth 6 score cp 277 nodes 276 nps 556451 hashfull 0 time 0 pv b4c4 g2c2 c4d4 d6d7 e4e6 c2g2
+bestmove b4c4 ponder g2c2
+info depth 1 seldepth 2 score cp -277 nodes 18 nps 346153 hashfull 0 time 0 pv g2c2 c4d4
+info depth 2 seldepth 3 score cp -277 nodes 53 nps 335443 hashfull 0 time 0 pv g2c2 c4d4 c2g2
+info depth 3 seldepth 5 score cp -277 nodes 101 nps 407258 hashfull 0 time 0 pv g2c2 c4d4 c2g2 e4e6 d6d7
+info depth 4 seldepth 6 score cp -277 nodes 170 nps 318949 hashfull 0 time 0 pv g2c2 c4d4 c2g2 e4e6 d6d7 e6f6
+info depth 5 seldepth 8 score cp -277 nodes 339 nps 339679 hashfull 0 time 1 pv g2c2 c4d4 c2g2 e4e6 d6d7 e6f6 g2g4 d4d5
+bestmove g2c2 ponder c4d4
+info depth 1 seldepth 2 score cp 274 nodes 23 nps 575000 hashfull 0 time 0 pv c4d4 c2g2
+info depth 2 seldepth 5 score cp 277 nodes 82 nps 554054 hashfull 0 time 1 pv c4d4 c2g2 d4c4
+info depth 3 seldepth 6 score cp 274 nodes 219 nps 600000 hashfull 0 time 1 pv c4d4 c2g2 e4f4 g2a2
+info depth 4 seldepth 9 score cp 274 nodes 426 nps 614718 hashfull 0 time 1 pv c4d4 c2g2 e4f4 g2a2 d4e4
+info depth 5 seldepth 11 score cp 275 nodes 1819 nps 477302 hashfull 1 time 4 pv c4b3 c2g2 e4e6 d6d5 e6f6 g2g4 f6f7
+bestmove c4b3 ponder c2g2
+info depth 1 seldepth 1 score cp -275 nodes 20 nps 392156 hashfull 0 time 0 pv c2g2
+info depth 2 seldepth 3 score cp -275 nodes 63 nps 386503 hashfull 0 time 0 pv c2g2 e4e6 d6d5
+info depth 3 seldepth 4 score cp -275 nodes 124 nps 446043 hashfull 0 time 0 pv c2g2 e4e6 d6d5 e6f6
+info depth 4 seldepth 7 score cp -265 nodes 514 nps 516064 hashfull 0 time 1 pv c2g2 d3d4 d6d5 e4f4
+info depth 5 seldepth 10 score cp -264 nodes 1052 nps 537557 hashfull 0 time 2 pv c2g2 d3d4 d6d5 e4f4 g2d2
+bestmove c2g2 ponder d3d4
+info depth 1 seldepth 1 score cp 273 nodes 20 nps 416666 hashfull 0 time 0 pv d3d4
+info depth 2 seldepth 2 score cp 273 nodes 54 nps 222222 hashfull 0 time 1 pv d3d4 d6d5
+info depth 3 seldepth 3 score cp 273 nodes 102 nps 212943 hashfull 0 time 1 pv d3d4 d6d5 e4f4
+info depth 4 seldepth 4 score cp 273 nodes 179 nps 143200 hashfull 0 time 2 pv d3d4 d6d5 e4f4 g2d2
+info depth 5 seldepth 5 score cp 273 nodes 260 nps 161390 hashfull 0 time 2 pv d3d4 d6d5 e4f4 g2d2 b3c3
+info depth 6 seldepth 10 score cp 273 nodes 1683 nps 338836 hashfull 0 time 5 pv d3d4 d6d5 e4f4 g2d2 b3c3 d2g2
+bestmove d3d4 ponder d6d5
+info depth 1 seldepth 1 score cp -273 nodes 15 nps 428571 hashfull 0 time 0 pv d6d5
+info depth 2 seldepth 2 score cp -265 nodes 43 nps 401869 hashfull 0 time 0 pv d6d5 e4f4
+info depth 3 seldepth 3 score cp -264 nodes 83 nps 439153 hashfull 0 time 0 pv d6d5 e4f4 g2d2
+info depth 4 seldepth 4 score cp -273 nodes 133 nps 446308 hashfull 0 time 0 pv d6d5 e4f4 g2d2 b3c3
+info depth 5 seldepth 9 score cp -273 nodes 641 nps 535505 hashfull 0 time 1 pv d6d5 e4f4 g2d2 b3c3 d2e2
+bestmove d6d5 ponder e4f4
+info depth 1 seldepth 1 score cp 149 nodes 14 nps 291666 hashfull 0 time 0 pv e4f4
+info depth 2 seldepth 2 score cp 149 nodes 40 nps 330578 hashfull 0 time 0 pv e4f4 g2d2
+info depth 3 seldepth 3 score cp 149 nodes 75 nps 371287 hashfull 0 time 0 pv e4f4 g2d2 b3c3
+info depth 4 seldepth 4 score cp 149 nodes 122 nps 394822 hashfull 0 time 0 pv e4f4 g2d2 b3c3 d2d1
+info depth 5 seldepth 5 score cp 149 nodes 182 nps 411764 hashfull 0 time 0 pv e4f4 g2d2 b3c3 d2d1 f4f3
+info depth 6 seldepth 11 score cp 149 nodes 1775 nps 259882 hashfull 0 time 7 pv e4f4 g2d2 b3c3 d2d1 f4f3 d1d4
+bestmove e4f4 ponder g2d2
+info depth 1 seldepth 1 score cp -149 nodes 13 nps 342105 hashfull 0 time 0 pv g2d2
+info depth 2 seldepth 2 score cp -150 nodes 35 nps 155555 hashfull 0 time 0 pv g2d2 b3c3
+info depth 3 seldepth 3 score cp -150 nodes 69 nps 184491 hashfull 0 time 1 pv g2d2 b3c3 d2d1
+info depth 4 seldepth 4 score cp -150 nodes 115 nps 54945 hashfull 0 time 2 pv g2d2 b3c3 d2d1 f4f3
+info depth 5 seldepth 5 score cp -150 nodes 178 nps 72891 hashfull 0 time 3 pv g2d2 b3c3 d2d1 f4f3 d1d4
+info depth 6 seldepth 12 score cp -150 nodes 723 nps 187645 hashfull 0 time 4 pv g2d2 b3c3 d2d1 f4f3 d1d4 f3d3
+bestmove g2d2 ponder b3c3
+info depth 1 seldepth 1 score cp 150 nodes 10 nps 400000 hashfull 0 time 0 pv b3c3
+info depth 2 seldepth 2 score cp 150 nodes 32 nps 77669 hashfull 0 time 0 pv b3c3 d2d1
+info depth 3 seldepth 3 score cp 150 nodes 63 nps 127530 hashfull 0 time 0 pv b3c3 d2d1 f4f3
+info depth 4 seldepth 4 score cp 150 nodes 107 nps 189380 hashfull 0 time 0 pv b3c3 d2d1 f4f3 d1d4
+info depth 5 seldepth 5 score cp 150 nodes 166 nps 252663 hashfull 0 time 1 pv b3c3 d2d1 f4f3 d1d4 f3d3
+info depth 6 seldepth 6 score cp 150 nodes 234 nps 308707 hashfull 0 time 1 pv b3c3 d2d1 f4f3 d1d4 f3d3 d5e5
+info depth 7 seldepth 12 score cp 150 nodes 1404 nps 496113 hashfull 0 time 3 pv b3c3 d2d1 f4f3 d1d4 f3d3 d5e5 d3e3 d4e4
+bestmove b3c3 ponder d2d1
+info depth 1 seldepth 1 score cp -150 nodes 13 nps 464285 hashfull 0 time 0 pv d2d1
+info depth 2 seldepth 2 score cp -150 nodes 35 nps 522388 hashfull 0 time 0 pv d2d1 f4f3
+info depth 3 seldepth 5 score cp -149 nodes 81 nps 586956 hashfull 0 time 0 pv d2d1 f4f3 d1d4
+info depth 4 seldepth 6 score cp -149 nodes 158 nps 589552 hashfull 0 time 0 pv d2d1 f4f3 d1d4 f3d3
+info depth 5 seldepth 6 score cp -149 nodes 238 nps 613402 hashfull 0 time 0 pv d2d1 f4f3 d1d4 f3d3 d5e5
+info depth 6 seldepth 9 score cp -149 nodes 457 nps 607712 hashfull 0 time 0 pv d2d1 f4f3 d1d4 f3d3 d5e5 d3e3 e5d5
+info depth 7 seldepth 11 score cp -149 nodes 1207 nps 586206 hashfull 0 time 2 pv d2d1 f4f3 d1d4 f3d3 d5e5 d3e3 e5d5 e3g3
+bestmove d2d1 ponder f4f3
+info depth 1 seldepth 1 score cp 149 nodes 10 nps 555555 hashfull 0 time 0 pv f4f3
+info depth 2 seldepth 2 score cp 149 nodes 33 nps 622641 hashfull 0 time 0 pv f4f3 d1d4
+info depth 3 seldepth 3 score cp 149 nodes 67 nps 705263 hashfull 0 time 0 pv f4f3 d1d4 f3d3
+info depth 4 seldepth 4 score cp 149 nodes 107 nps 758865 hashfull 0 time 0 pv f4f3 d1d4 f3d3 d5e5
+info depth 5 seldepth 6 score cp 149 nodes 179 nps 742738 hashfull 0 time 0 pv f4f3 d1d4 f3d3 d5e5 d3e3 e5d5
+info depth 6 seldepth 7 score cp 149 nodes 260 nps 764705 hashfull 0 time 1 pv f4f3 d1d4 f3d3 d5e5 d3e3 e5d5 e3g3
+bestmove f4f3 ponder d1d4
+bestmove f4f3 ponder d1d4

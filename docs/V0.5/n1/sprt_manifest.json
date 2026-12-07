@@ -1,0 +1,8 @@
+{
+  "_comment": "N1 vs the accepted V0.4 seeq build (916d339, binary sha256 8e54ebef...). Candidate binary = build of claude/nnue-v05 commit a6c0445 (sha256 4a95fb8a...), EvalFile = nets/blackthink-n1.bnn (sha256 08606ae2...). Pre-registered in docs/V0.5/N1-PLAN.md and SPRT-PLAN.md.",
+  "common": ["--tc", "3+0.03", "--concurrency", "3", "--min-pairs", "30", "--openings", "tools/openings/balanced_8ply.txt"],
+  "runs": [
+    {"name": "N1_n1_vs_seeq", "candidate": "nnue", "baseline": "seeq",
+     "args": ["--cand-opt", "EvalFile=/home/user/bt-nnue/nets/blackthink-n1.bnn", "--max-pairs", "400", "--elo0", "0", "--elo1", "10"]}
+  ]
+}

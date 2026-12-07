@@ -1,0 +1,32 @@
+[
+ {
+  "epochs": 25,
+  "lambda": 0.0,
+  "lr": 0.001,
+  "run": "curve_shards2",
+  "step": 600,
+  "train_shard_limit": 2,
+  "val_result_mse": 0.12642990052700043,
+  "val_score_mse": 0.009228674694895744
+ },
+ {
+  "epochs": 25,
+  "lambda": 0.0,
+  "lr": 0.001,
+  "run": "curve_shards4",
+  "step": 1200,
+  "train_shard_limit": 4,
+  "val_result_mse": 0.11255128681659698,
+  "val_score_mse": 0.0029101211111992598
+ },
+ {
+  "epochs": 25,
+  "lambda": 0.0,
+  "lr": 0.001,
+  "run": "lr0.001_lam0.0_ep25",
+  "step": 2400,
+  "train_shard_limit": 0,
+  "val_result_mse": 0.11061334609985352,
+  "val_score_mse": 0.002274977508932352
+ }
+]

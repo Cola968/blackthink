@@ -1,0 +1,23 @@
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "0.2+0.01"]
+
+1. d4 d5 2. Bf4 Nf6 3. Nd2 Nc6 4. Ngf3 e6 5. e3 Bd6 6. Ne5 O-O 7. Bd3 Nxe5 8. dxe5 g5 9. Bg3 Be7 10. exf6 Bxf6 11. Qh5 Re8 12. Qxh7+ Kf8 13. O-O-O e5 14. f4 gxf4 15. exf4 e4 16. Be2 Bd7 17. b4 b5 18. h4 c6 19. Rhe1 e3 20. Nf3 a5 21. bxa5 Rxa5 22. Kb1 Qe7 23. Ne5 Qb4+ 24. Kc1 Qa3+ 25. Kb1 Qxa2+ 26. Kc1 Qa1# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "0.2+0.01"]
+
+1. d4 d5 2. Bf4 Nf6 3. Nd2 Nc6 4. Ngf3 e6 5. e3 Bd6 6. Ne5 O-O 7. Bd3 Nxe5 8. dxe5 g5 9. Bg3 Be7 10. exf6 Bxf6 11. Qh5 Re8 12. Qxh7+ Kf8 13. O-O-O e5 14. f4 gxf4 15. exf4 e4 16. Be2 Bd7 17. b4 b5 18. h4 c6 19. Rhe1 e3 20. Nf3 a5 21. bxa5 Rxa5 22. Kb1 Qe7 23. Ne5 Qb4+ 24. Kc1 Qa3+ 25. Kb1 Qxa2+ 26. Kc1 Qa1# 0-1

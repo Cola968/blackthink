@@ -1,0 +1,10 @@
+NO ELO REPORTED - prerequisites not met:
+  - stockfish-19-local-smoke: missing 'rating'
+  - stockfish-19-local-smoke: missing 'error'
+  - stockfish-19-local-smoke: missing 'list_date'
+  - stockfish-19-local-smoke: missing 'source_url'
+  - stockfish-19-local-smoke: not marked verified
+  - only 1 opponents with games, at least 5 required
+  - v0.2: only 2 games (< 100)
+  - v0.3: only 2 games (< 100)
+  - v0.4: only 2 games (< 100)

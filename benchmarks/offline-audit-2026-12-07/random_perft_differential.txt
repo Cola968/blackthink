@@ -1,0 +1,3 @@
+PASS C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-offline-2026-12-07\Blackthink-Offline\build-v0.2\perft.exe: 35 positions, exact legal moves and depth-2 divide
+PASS C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-offline-2026-12-07\Blackthink-Offline\build-v0.3\perft.exe: 35 positions, exact legal moves and depth-2 divide
+PASS C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-offline-2026-12-07\Blackthink-Offline\build-v0.4\perft.exe: 35 positions, exact legal moves and depth-2 divide

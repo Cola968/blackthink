@@ -1,0 +1,21 @@
+{
+  "candidates": [
+    {
+      "kind": "search",
+      "hypothesis": "runner plumbing only",
+      "id": "smoke",
+      "binary": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-offline-2026-12-07\\Blackthink-Offline\\build-v0.3\\blackthink.exe"
+    }
+  ],
+  "screen": {
+    "openings": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-offline-2026-12-07\\qa-work\\screen-openings.txt",
+    "pairs": 1,
+    "tc": "0.2+0.01"
+  },
+  "confirm": {
+    "openings": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-offline-2026-12-07\\qa-work\\confirm-openings.txt",
+    "pairs": 1,
+    "tc": "0.2+0.01"
+  },
+  "baseline": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-offline-2026-12-07\\Blackthink-Offline\\build-v0.3\\blackthink.exe"
+}

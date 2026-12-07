@@ -1,0 +1,1 @@
+PASS: 6 legal PGNs; 2 color-swapped games per version, shared opening, zero forfeits

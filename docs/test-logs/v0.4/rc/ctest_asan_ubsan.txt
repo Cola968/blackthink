@@ -1,0 +1,15 @@
+Test project /home/user/bt-v04-release/build-asan
+    Start 1: perft
+1/5 Test #1: perft ............................   Passed   23.69 sec
+    Start 2: search
+2/5 Test #2: search ...........................   Passed  295.45 sec
+    Start 3: uci
+3/5 Test #3: uci ..............................   Passed    2.84 sec
+    Start 4: see
+4/5 Test #4: see ..............................   Passed    1.04 sec
+    Start 5: sprt
+5/5 Test #5: sprt .............................   Passed    0.58 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) = 323.61 sec

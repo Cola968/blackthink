@@ -89,10 +89,11 @@ def decode(rec):
 
 # ------------------------------------------------------------------ model
 class BTNet(torch.nn.Module):
-    def __init__(self, hidden, seed):
+    def __init__(self, hidden, seed, qat=False):
         super().__init__()
         g = torch.Generator().manual_seed(seed)
         self.hidden = hidden
+        self.qat = qat
         w0 = torch.randn(NUM_FEATURES + 1, hidden, generator=g) * 0.08
         w0[PAD] = 0
         self.ft = torch.nn.EmbeddingBag(NUM_FEATURES + 1, hidden, mode="sum", padding_idx=PAD, _weight=w0)
@@ -101,6 +102,22 @@ class BTNet(torch.nn.Module):
         self.b1 = torch.nn.Parameter(torch.zeros(BUCKETS))
 
     def forward(self, f_stm, f_nstm, bucket):
+        if self.qat:
+            # Straight-through fake quantisation mirrors nnue_export.quantise and the
+            # integer evaluator's QA/QB grids while retaining float gradients.
+            def fake_quant(x, scale):
+                rounded = torch.round(x * scale) / scale
+                return x + (rounded - x).detach()
+
+            w0 = fake_quant(self.ft.weight, QA)
+            bias0 = fake_quant(self.b0, QA)
+            w1 = fake_quant(self.w1, QB)
+            bias1 = fake_quant(self.b1, QA * QA * QB)
+            a0 = torch.nn.functional.embedding_bag(f_stm, w0, None, mode="sum", padding_idx=PAD)
+            b0 = torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=PAD)
+            a = torch.clamp(a0 + bias0, 0, 1) ** 2
+            b = torch.clamp(b0 + bias0, 0, 1) ** 2
+            return (torch.cat([a, b], dim=1) * w1[bucket]).sum(1) + bias1[bucket]
         a = torch.clamp(self.ft(f_stm) + self.b0, 0, 1) ** 2
         b = torch.clamp(self.ft(f_nstm) + self.b0, 0, 1) ** 2
         h = torch.cat([a, b], dim=1)
@@ -161,15 +178,20 @@ def train(args):
     if args.device.startswith("cuda") and not args.owner_approved_gpu:
         raise SystemExit("refusing to use the GPU: GPU training needs the owner's explicit go-ahead (AGENTS.md). "
                          "Pass --owner-approved-gpu only after that approval.")
-    if args.device == "cpu":
-        torch.set_num_threads(args.threads)
-        torch.use_deterministic_algorithms(True)
     device = torch.device(args.device)
+    if device.type == "cuda":
+        # Set before the first CUDA context / cuBLAS handle is created.
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.backends.cuda.matmul.allow_tf32 = False
+    if device.type == "cpu":
+        torch.set_num_threads(args.threads)
+    torch.use_deterministic_algorithms(True)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     pack_manifest = sha256_file(Path(args.pack) / "manifest.json")
     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
+           "qat": args.qat,
            "pack_manifest_sha256": pack_manifest, "arch": "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
     if cfg_path.exists():
@@ -188,7 +210,7 @@ def train(args):
     total_steps = steps_per_epoch * args.epochs
 
     torch.manual_seed(args.seed)
-    net = BTNet(args.hidden, args.seed).to(device)
+    net = BTNet(args.hidden, args.seed, qat=args.qat).to(device)
     opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
     step = 0
     ck = out / "checkpoint.pt"
@@ -250,6 +272,7 @@ def main():
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--lr-final-ratio", type=float, default=0.01)
     p.add_argument("--weight-decay", type=float, default=0.0)
+    p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--device", default="cpu")
@@ -263,3 +286,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

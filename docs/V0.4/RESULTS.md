@@ -6,7 +6,7 @@ from `tools/openings/balanced_8ply.txt` in file order, both colours, 3 games in 
 the SPRT decision is the sequential one (pairs in opening order, first crossing latched). Early-stopped runs overstate the
 effect size; a positive result is only *kept* after independent confirmation (fresh openings, longer TC).
 
-Finished runs: 4 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
+Finished runs: 5 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
 
 | Run | Candidate (commit, bench 5 nodes) | Baseline | Games | W/D/L | Elo [95 % CI] | SPRT bounds | Decision | Forfeits | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -14,3 +14,4 @@ Finished runs: 4 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,st
 | M2_seeq_vs_rfp | `seeq` 8b3ed66 (bench 55472) | `rfp` 8f73be7 (bench 105281) | 520 | 202/185/133 | +46.4 [+23.4, +69.8] | H0 0 / H1 10 | H1 accepted (PASS) at pair 259 (LLR +2.99) | 0 | positive, needs independent confirmation |
 | M3_seeo_vs_seeq | `seeo` 20f25e2 (bench 53911) | `seeq` 8b3ed66 (bench 55472) | 800 | 226/340/234 | -3.5 [-21.5, +14.5] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |
 | M4_hist_vs_seeo | `hist` e1021b1 (bench 54725) | `seeo` 20f25e2 (bench 53911) | 800 | 260/323/217 | +18.7 [+0.3, +37.2] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |
+| M5_cont_vs_hist | `cont` fae06a8 (bench 54476) | `hist` e1021b1 (bench 54725) | 772 | 277/289/206 | +32.0 [+13.2, +51.0] | H0 0 / H1 10 | H1 accepted (PASS) at pair 384 (LLR +2.94) | 0 | positive, needs independent confirmation |

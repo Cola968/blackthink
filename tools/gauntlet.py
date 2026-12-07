@@ -1,101 +1,144 @@
 #!/usr/bin/env python3
-"""Gauntlet runner for Elo calibration: Blackthink versions vs. reference engines.
-
-Plays paired openings (both colours) of each Blackthink version against each opponent in
-an opponents file under identical conditions, and appends one JSON line per game to
-<out>/games.jsonl (raw data) plus the PGN to <out>/games.pgn. Re-running resumes: pairs that
-are already in games.jsonl are skipped. Reuses the validated game loop of tools/sprt.py
-(python-chess validates every move; independent clocks; time forfeits are recorded).
-
-Opponents file (JSON list): {"id", "command": [...], "options": {...}}.
-"""
+"""Fixed-sample paired engine tournament; one durable atomic file per completed pair."""
 import argparse
 import concurrent.futures as cf
+import hashlib
 import json
 import os
+from pathlib import Path
+import platform
 import sys
-import threading
 
 import chess
 import chess.engine
 import chess.pgn
+from sprt import play
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sprt import play  # noqa: E402
+
+def sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def atomic(path, value):
+    path = Path(path)
+    temp = path.with_suffix(path.suffix + ".tmp")
+    with temp.open("w", encoding="utf-8") as f:
+        f.write(value)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(temp, path)
+
+
+def configure(e, options, hash_mb):
+    # python-chess manages Ponder and Chess960 itself.
+    defaults = {"Hash": hash_mb, "Threads": 1, "Book": False,
+                "OwnBook": False, "UCI_LimitStrength": False}
+    for key, value in defaults.items():
+        if key in e.options:
+            e.configure({key: value})
+    for key, value in options.items():
+        if key not in e.options:
+            raise ValueError(f"unsupported option: {key}")
+        if key.lower() in ("uci_elo", "skill level", "uci_limitstrength") and value is not False:
+            raise ValueError("strength-limited references are not allowed")
+        if key.lower() == "threads" and value != 1:
+            raise ValueError("reference must use one search thread")
+        e.configure({key: value})
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--blackthink", action="append", required=True, metavar="NAME=PATH",
-                    help="Blackthink build to test, e.g. v02=/path/blackthink-v02 (repeatable)")
+    ap.add_argument("--blackthink", action="append", required=True, metavar="NAME=PATH")
     ap.add_argument("--opponents", required=True)
     ap.add_argument("--openings", default="tools/openings/balanced_8ply.txt")
     ap.add_argument("--tc", default="10+0.1")
-    ap.add_argument("--pairs", type=int, default=50, help="opening pairs per (version, opponent)")
+    ap.add_argument("--pairs", type=int, default=50)
     ap.add_argument("--concurrency", type=int, default=2)
-    ap.add_argument("--hash", type=int, default=16, help="Hash (MB) for engines that have the option")
+    ap.add_argument("--hash", type=int, default=16)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-
     base, inc = (float(x) for x in a.tc.split("+"))
-    openings = [l.strip() for l in open(a.openings) if l.strip() and not l.startswith("#")]
-    opponents = json.load(open(a.opponents))
+    openings = [x.strip() for x in Path(a.openings).read_text().splitlines()
+                if x.strip() and not x.startswith("#")]
+    if not 0 < a.pairs <= len(set(openings)) or a.concurrency < 1 or base <= 0 or inc < 0:
+        ap.error("invalid count or time control")
+    if len(openings) != len(set(openings)):
+        ap.error("duplicate openings")
+    for op in openings:
+        b = chess.Board()
+        for move in op.split():
+            b.push_uci(move)
     versions = dict(x.split("=", 1) for x in a.blackthink)
-    os.makedirs(a.out, exist_ok=True)
-    jl_path, pgn_path = os.path.join(a.out, "games.jsonl"), os.path.join(a.out, "games.pgn")
-    done = set()
-    if os.path.exists(jl_path):
-        for line in open(jl_path):
-            r = json.loads(line)
-            done.add((r["version"], r["opponent"], r["pair"]))
-    lock = threading.Lock()
-
-    def configure(eng, opts):
-        for k, v in opts.items():
-            if k in eng.options:
-                eng.configure({k: v})
-            else:
-                raise RuntimeError(f"option {k!r} not supported")
+    opponents = json.loads(Path(a.opponents).read_text())
+    if len({o["id"] for o in opponents}) != len(opponents):
+        ap.error("duplicate opponents")
+    if any(not x.replace("-", "").replace("_","").isalnum() for x in list(versions) + [o["id"] for o in opponents]):
+        ap.error("unsafe id")
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    pairs = out / "pairs"
+    pairs.mkdir(exist_ok=True)
+    manifest = {"tc": a.tc, "hash": a.hash, "pairs": a.pairs, "concurrency": a.concurrency,
+                "opening_sha256": sha(a.openings), "python_chess": chess.__version__,
+                "platform": platform.platform(), "processor": platform.processor(),
+                "runner_sha256": sha(__file__), "game_loop_sha256": sha(Path(__file__).with_name("sprt.py")),
+                "versions": {v: {"path": p, "sha256": sha(p)} for v, p in versions.items()},
+                "opponents": [dict(o, sha256=sha(o["command"][0])) for o in opponents]}
+    m = out / "manifest.json"
+    if m.exists() and json.loads(m.read_text()) != manifest:
+        raise ValueError("resume manifest differs (use a fresh output directory)")
+    if not m.exists():
+        if any(pairs.iterdir()) or (out / "games.jsonl").exists():
+            raise ValueError("refusing to mix unmanifested results")
+        atomic(m, json.dumps(manifest, indent=2) + "\n")
 
     def run_pair(ver, opp, idx):
-        if (ver, opp["id"], idx) in done:
-            return
-        cand = chess.engine.SimpleEngine.popen_uci(versions[ver])
-        other = chess.engine.SimpleEngine.popen_uci(opp["command"])
-        try:
-            if "Hash" in cand.options:
-                cand.configure({"Hash": a.hash})
-            if "Hash" in other.options:
-                other.configure({"Hash": a.hash})
-            configure(other, opp.get("options", {}))
-            opening = openings[idx % len(openings)]
-            for cand_white in (True, False):
-                board, result, reason, forfeiter = play({"candidate": cand, "baseline": other}, cand_white,
-                                                        opening, base, inc)
-                score = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}[result]
-                cand_pts = score if cand_white else 1.0 - score
-                g = chess.pgn.Game.from_board(board)
-                w, b = (ver, opp["id"]) if cand_white else (opp["id"], ver)
-                g.headers.update({"Event": "Blackthink calibration gauntlet", "Round": f"{idx + 1}.{1 if cand_white else 2}",
-                                  "White": w, "Black": b, "Result": result, "Termination": reason, "TimeControl": a.tc})
-                rec = {"version": ver, "opponent": opp["id"], "pair": idx, "opening": opening,
-                       "blackthink_white": cand_white, "result": result, "blackthink_points": cand_pts,
-                       "termination": reason, "forfeit": forfeiter, "plies": board.ply(), "tc": a.tc}
-                with lock:
-                    with open(jl_path, "a") as f:
-                        f.write(json.dumps(rec) + "\n")
-                    with open(pgn_path, "a") as f:
-                        print(g, file=f, end="\n\n")
-        finally:
-            cand.quit()
-            other.quit()
+        target = pairs / f"{ver}__{opp['id']}__{idx:05d}.json"
+        if target.exists():
+            r = json.loads(target.read_text())
+            if len(r["games"]) != 2 or {g["blackthink_white"] for g in r["games"]} != {True, False}:
+                raise ValueError(f"invalid pair file {target}")
+            return False
+        recs, pgn = [], []
+        for white in (True, False):
+            with chess.engine.SimpleEngine.popen_uci(versions[ver], timeout=15) as cand:
+                with chess.engine.SimpleEngine.popen_uci(opp["command"], timeout=15) as other:
+                    configure(cand, {}, a.hash)
+                    configure(other, opp.get("options", {}), a.hash)
+                    board, result, reason, forfeiter = play({"candidate": cand, "baseline": other}, white,
+                                                           openings[idx], base, inc)
+            s = {"1-0": 1., "0-1": 0., "1/2-1/2": .5}[result]
+            pts = s if white else 1-s
+            game = chess.pgn.Game.from_board(board)
+            w, b = (ver, opp["id"]) if white else (opp["id"], ver)
+            game.headers.update({"Event":"Blackthink calibration", "Round":f"{idx+1}.{1 if white else 2}",
+                                 "White":w, "Black":b, "Result":result, "Termination":reason, "TimeControl":a.tc})
+            recs.append({"version":ver,"opponent":opp["id"],"pair":idx,"opening":openings[idx],
+                         "blackthink_white":white,"result":result,"blackthink_points":pts,
+                         "termination":reason,"forfeit":forfeiter,"plies":board.ply(),"tc":a.tc})
+            pgn.append(str(game))
+        atomic(target, json.dumps({"games":recs,"pgn":pgn}) + "\n")
+        return True
 
-    jobs = [(v, o, i) for i in range(a.pairs) for o in opponents for v in versions]
-    print(f"{len(jobs)} pairs planned, {len(done)} games already recorded", flush=True)
+    def export():
+        games, pgn = [], []
+        for f in sorted(pairs.glob("*.json")):
+            r = json.loads(f.read_text())
+            games.extend(r["games"])
+            pgn.extend(r["pgn"])
+        atomic(out/"games.jsonl", "".join(json.dumps(g)+"\n" for g in games))
+        atomic(out/"games.pgn", "\n\n".join(pgn)+"\n")
+        return len(games)
+
+    jobs = [(v,o,i) for i in range(a.pairs) for o in opponents for v in versions]
+    print(f"{len(jobs)} pairs planned; {export()} games recorded",flush=True)
     with cf.ThreadPoolExecutor(a.concurrency) as ex:
-        for f in cf.as_completed([ex.submit(run_pair, *j) for j in jobs]):
+        futures = [ex.submit(run_pair,*job) for job in jobs]
+        for f in cf.as_completed(futures):
             f.result()
-    print("gauntlet complete")
+            if len(list(pairs.glob("*.json"))) % 5 == 0:
+                print(f"{export()}/{2*len(jobs)} games recorded",flush=True)
+    print(f"complete: {export()} games",flush=True)
 
 
 if __name__ == "__main__":

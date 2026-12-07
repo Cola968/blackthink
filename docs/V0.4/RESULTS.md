@@ -6,7 +6,7 @@ from `tools/openings/balanced_8ply.txt` in file order, both colours, 3 games in 
 the SPRT decision is the sequential one (pairs in opening order, first crossing latched). Early-stopped runs overstate the
 effect size; a positive result is only *kept* after independent confirmation (fresh openings, longer TC).
 
-Finished runs: 12 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
+Finished runs: 13 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
 
 | Run | Candidate (commit, bench 5 nodes) | Baseline | Games | W/D/L | Elo [95 % CI] | SPRT bounds | Decision | Forfeits | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -22,3 +22,4 @@ Finished runs: 12 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,s
 | C3_seeo_vs_ref | `seeo` 20f25e2 (bench 53911) | `ref` 98bab26 (bench 182023) | 140 | 63/47/30 | +83.5 [+38.7, +131.1] | H0 0 / H1 20 | H1 accepted (PASS) at pair 68 (LLR +2.95) | 0 | positive, needs independent confirmation |
 | C4_hist_vs_ref | `hist` e1021b1 (bench 54725) | `ref` 98bab26 (bench 182023) | 96 | 42/42/12 | +112.3 [+60.4, +169.6] | H0 0 / H1 20 | H1 accepted (PASS) at pair 46 (LLR +2.98) | 0 | positive, needs independent confirmation |
 | C5_cont_vs_ref | `cont` fae06a8 (bench 54476) | `ref` 98bab26 (bench 182023) | 82 | 46/27/9 | +168.9 [+102.3, +249.7] | H0 0 / H1 20 | H1 accepted (PASS) at pair 39 (LLR +3.09) | 0 | positive, needs independent confirmation |
+| C6_lmrh_vs_ref | `lmrh` 345689e (bench 54476) | `ref` 98bab26 (bench 182023) | 144 | 65/52/27 | +93.9 [+46.1, +145.5] | H0 0 / H1 20 | H1 accepted (PASS) at pair 70 (LLR +2.99) | 0 | positive, needs independent confirmation |

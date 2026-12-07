@@ -13,7 +13,9 @@ A run that hits --max-pairs without crossing a bound is reported as INCONCLUSIVE
 """
 import argparse
 import concurrent.futures as cf
+import json
 import math
+import os
 import sys
 import threading
 import time
@@ -132,13 +134,26 @@ def main():
     ap.add_argument("--beta", type=float, default=0.05)
     ap.add_argument("--no-sprt-stop", action="store_true", help="play all pairs even after a bound is crossed")
     ap.add_argument("--pgn")
+    ap.add_argument("--state", help="JSONL file with one line per finished pair; a restarted run resumes from it "
+                                    "(game play and statistics are unchanged)")
     a = ap.parse_args()
 
     base, inc = (float(x) for x in a.tc.split("+"))
     openings = [l.strip() for l in open(a.openings) if l.strip() and not l.startswith("#")]
     stats = Stats(a.elo0, a.elo1, a.alpha, a.beta)
     pgn_lock = threading.Lock()
-    pgn_out = open(a.pgn, "w") if a.pgn else None
+    done_idx = set()
+    if a.state and os.path.exists(a.state):
+        for line in open(a.state):
+            r = json.loads(line)
+            done_idx.add(r["idx"])
+            stats.penta[r["penta"]] += 1
+            for p in r["game_points"]:
+                stats.wdl[0 if p == 1 else 1 if p == 0.5 else 2] += 1
+            for who in r["forfeits"]:
+                stats.forfeits[who] += 1
+        print(f"resumed {len(done_idx)} finished pairs from {a.state}", flush=True)
+    pgn_out = open(a.pgn, "a" if done_idx else "w") if a.pgn else None
     stop = threading.Event()
     local = threading.local()
     all_engines = []
@@ -155,16 +170,20 @@ def main():
         return local.eng
 
     def run_pair(idx):
-        if stop.is_set():
+        if stop.is_set() or idx in done_idx:
             return
         opening = openings[idx % len(openings)]
         eng = engines_for_thread()
         pts = 0.0
+        game_points, forfeits = [], []
         for cand_white in (True, False):
             board, result, reason, forfeiter = play(eng, cand_white, opening, base, inc)
             score = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}[result]
             cand_pts = score if cand_white else 1.0 - score
             pts += cand_pts
+            game_points.append(cand_pts)
+            if forfeiter:
+                forfeits.append(forfeiter)
             with stats.lock:
                 stats.wdl[0 if cand_pts == 1 else 1 if cand_pts == 0.5 else 2] += 1
                 if forfeiter:
@@ -179,6 +198,10 @@ def main():
                     print(g, file=pgn_out, end="\n\n")
         with stats.lock:
             stats.penta[int(round(pts * 2))] += 1
+            if a.state:
+                with open(a.state, "a") as f:
+                    f.write(json.dumps({"idx": idx, "penta": int(round(pts * 2)), "game_points": game_points,
+                                        "forfeits": forfeits}) + "\n")
             n = stats.pairs()
             if n % 20 == 0:
                 print(stats.line(), flush=True)
@@ -189,6 +212,8 @@ def main():
     print(f"candidate {a.candidate} {a.cand_opt or ''}\nbaseline  {a.baseline} {a.base_opt or ''}")
     print(f"tc {a.tc}, concurrency {a.concurrency}, openings {a.openings} ({len(openings)}), max pairs {a.max_pairs}, "
           f"SPRT elo0={a.elo0} elo1={a.elo1} alpha={a.alpha} beta={a.beta}", flush=True)
+    if done_idx and not a.no_sprt_stop and stats.pairs() >= 10 and not (stats.lower < stats.llr() < stats.upper):
+        stop.set()  # the resumed state already crossed a bound
     t0 = time.time()
     try:
         with cf.ThreadPoolExecutor(a.concurrency) as ex:

@@ -1,0 +1,38 @@
+# N1 — first own network: plan and pre-registered criteria (written BEFORE any N1 data exists)
+
+Owner decisions of 2026-12-07 (this session): **seeq (`916d339`) is accepted as the V0.4 base**; N1 = about 100,000 filtered positions, H = 128; the owner approves local GPU training on their
+RTX 4070 (one GPU process at a time, no cloud GPUs, no cloud cost); afterwards N1 is tested against V0.4 seeq; scale to 1 M positions only if the quality is sufficient; negative results are documented in full.
+
+## What runs where
+- **Data generation and N1 training in this cloud VM (CPU).** The cloud session has no GPU and no attached computer (`list_computer_folders` is empty), so Claude cannot start a job on the RTX 4070. At 100 k positions
+  a CPU epoch takes seconds (71.7 k positions/s measured at H=128), so N1 does not need the GPU; this is not a way around the approval, it is simply the cheaper route. The GPU is for the 1 M step and beyond:
+  the ready-to-run procedure for the owner's PC (one GPU process at a time, explicit `--owner-approved-gpu`) is `docs/V0.5/GPU-RUN.md`.
+- Engine for data and for the V0.4 baseline: the frozen accepted `seeq` build, source commit `916d339144f12a8317fc1aa330f6355280ac1936`, binary SHA-256 `8e54ebefa9a13ef5dfa053354aae10ff516c73c79cda9b958c14e70688f9dff7` (bench 5 = 55472).
+- Candidate engine: `claude/nnue-v05` (search identical, bench 5 with `EvalFile` empty = 55472) with `EvalFile=<N1>`.
+
+## Data (frozen before training)
+Generator `tools/nnue_datagen.py` (parallel driver around Codex's `nnue_data.py`), seed 4242001, 2000 nodes, 8 random opening plies, sample every 4 plies, hash 16 MB, 1 thread per game;
+export with the Codex exporter (10 % validation by game, 8 shards, |score| <= 1000 cp, no check, no tactical best move, mate dropped, de-duplicated); pack with `tools/nnue_pack.py` (own labels, no teacher).
+Games are added (resumable) until the filtered row count is >= 100,000; the exact number is reported (no trimming). The validation split is never used for anything but model selection reporting.
+
+## Data-quality gate (`tools/nnue_dataqc.py`, report committed)
+Pass requires: (D1) pack verifies (checksums, no game and no position in both splits); (D2) no train position equals any position of the opening sets used for strength tests; (D3) labels are sane:
+mean game result rises monotonically with the score bin (Spearman >= 0.9 over the bins) and there is no unknown-result row; (D4) piece-count/bucket coverage reported; a bucket with < 500 training rows is flagged as
+"weak" (reported, does not fail the gate, because 8 output buckets on 100 k rows cannot all be dense); (D5) duplicates inside train = 0.
+
+## Training protocol (fixed before looking at results)
+H = 128, batch 1024, AdamW, cosine learning rate to 1 % of the start, 60 epochs, seed 1, `--wdl-lambda` and `--lr` swept over lr in {1e-3, 3e-3, 1e-2} x lambda in {0.0, 0.25} (6 runs); the run with the lowest
+**validation loss** is N1 (all six are reported, including the bad ones). Learning-curve runs with the same recipe on 25 % / 50 % / 100 % of the training rows (hash-sampled shards) decide scaling.
+
+## Export/quantisation gate
+(Q1) `nnue_export.py` writes a BTNN file that the engine loads; (Q2) engine == Python integer reference on the 6 check positions (0 mismatches); (Q3) float-vs-quantised error on the validation split:
+mean |error| <= 5 cp and max |error| <= 60 cp (values above are reported and fail the gate; they would send us to a smaller clip/regularisation, not to a looser threshold).
+
+## Strength test
+N1 vs seeq with `tools/sprt.py`, 3+0.03, `--min-pairs 30`, H0 0 / H1 +10 Elo, <= 400 pairs, `balanced_8ply.txt` (run N1), then replication on `balanced_8ply_confirm.txt` (run N2) if N1 is not a clear loss.
+Result is reported as measured (relative Elo, one decimal, 95 % CI), also if N1 is much weaker; a 100 k-position net is expected to be far from the tuned classical evaluation, and no claim of improvement is made without a pass.
+
+## Scaling rule to 1 M positions
+Scale (generate 1 M filtered positions, train on the GPU) if all of D1-D5, Q1-Q3 hold **and** the learning curve is still improving: validation loss at 100 k is at least 5 % lower than at 50 k.
+The strength result of N1 is reported but is **not** the scaling gate (a net trained on 100 k positions is not expected to win; the question for scaling is whether the pipeline is sound and data-limited).
+If a gate fails, the failure is analysed and documented first; no scaling.

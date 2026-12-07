@@ -17,7 +17,7 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 | 5 | data pack + parallel datagen, reproducible shards | **done** | `9f28662` | `nnue_pack.py`, `nnue_datagen.py`; leakage/corruption tests; resumable datagen test; throughput measured (smoke scale) |
 | 6 | PyTorch trainer, checkpoints/resume, exporter, float-vs-quantised report | **done** (CPU-verified; CUDA path untested) | `9f28662` | 10 tests; resume bit-identical; Python reference == engine; GPU refusal without approval |
 | 7 | net #1 (needs owner's go-ahead for GPU; CPU smoke only before) | blocked: owner go-ahead + accepted V0.4 | | |
-| 8 | SPRT preparation vs accepted V0.4 | **prepared** (nothing run) | WP8COMMIT | `SPRT-PLAN.md`, `sprt_manifest.template.json` (dry run ok), harness smoke with a random net |
+| 8 | SPRT preparation vs accepted V0.4 | **prepared** (nothing run) | `ecba092` | `SPRT-PLAN.md`, `sprt_manifest.template.json` (dry run ok), harness smoke with a random net |
 
 ## Log (newest last)
 ### 2026-12-07 — Phase 1

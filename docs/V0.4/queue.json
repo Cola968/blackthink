@@ -111,32 +111,6 @@
    ]
   },
   {
-   "name": "M9_capt_vs_corr",
-   "candidate": "capt",
-   "baseline": "corr",
-   "args": [
-    "--max-pairs",
-    "400",
-    "--elo0",
-    "0",
-    "--elo1",
-    "10"
-   ]
-  },
-  {
-   "name": "M10_cnt_vs_capt",
-   "candidate": "cnt",
-   "baseline": "capt",
-   "args": [
-    "--max-pairs",
-    "400",
-    "--elo0",
-    "0",
-    "--elo1",
-    "10"
-   ]
-  },
-  {
    "name": "C1_rfp_vs_ref",
    "candidate": "rfp",
    "baseline": "ref",
@@ -228,8 +202,8 @@
    ]
   },
   {
-   "name": "C8_corr_vs_ref",
-   "candidate": "corr",
+   "name": "R1_base5_vs_ref",
+   "candidate": "base5",
    "baseline": "ref",
    "args": [
     "--max-pairs",
@@ -241,21 +215,34 @@
    ]
   },
   {
-   "name": "C9_capt_vs_ref",
-   "candidate": "capt",
-   "baseline": "ref",
+   "name": "R3_capt5_vs_base5",
+   "candidate": "capt5",
+   "baseline": "base5",
    "args": [
     "--max-pairs",
     "400",
     "--elo0",
     "0",
     "--elo1",
-    "20"
+    "10"
    ]
   },
   {
-   "name": "C10_cnt_vs_ref",
-   "candidate": "cnt",
+   "name": "R4_cnt5_vs_capt5",
+   "candidate": "cnt5",
+   "baseline": "capt5",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
+   "name": "K1_rfp_vs_ref_fresh",
+   "candidate": "rfp",
    "baseline": "ref",
    "args": [
     "--max-pairs",
@@ -263,7 +250,86 @@
     "--elo0",
     "0",
     "--elo1",
-    "20"
+    "10",
+    "--openings",
+    "/home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt"
+   ]
+  },
+  {
+   "name": "K2_seeq_vs_rfp_fresh",
+   "candidate": "seeq",
+   "baseline": "rfp",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10",
+    "--openings",
+    "/home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt"
+   ]
+  },
+  {
+   "name": "K4_hist_vs_seeo_fresh",
+   "candidate": "hist",
+   "baseline": "seeo",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10",
+    "--openings",
+    "/home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt"
+   ]
+  },
+  {
+   "name": "K5_cont_vs_hist_fresh",
+   "candidate": "cont",
+   "baseline": "hist",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10",
+    "--openings",
+    "/home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt"
+   ]
+  },
+  {
+   "name": "K6_lmrh_vs_cont_fresh",
+   "candidate": "lmrh",
+   "baseline": "cont",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10",
+    "--openings",
+    "/home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt"
+   ]
+  },
+  {
+   "name": "S1_sing_vs_lmrh_10s_fresh",
+   "candidate": "sing",
+   "baseline": "lmrh",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10",
+    "--openings",
+    "/home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt",
+    "--tc",
+    "10+0.1"
    ]
   }
  ],
@@ -278,7 +344,10 @@
   "sing": "087eae2",
   "corr": "63d29b5",
   "capt": "70f1d28",
-  "cnt": "f8f0542"
+  "cnt": "f8f0542",
+  "base5": "3ee96f7",
+  "capt5": "32efa57",
+  "cnt5": "4e314ef"
  },
  "bench5_nodes": {
   "ref": 182023,
@@ -291,6 +360,10 @@
   "sing": 54476,
   "corr": 54496,
   "capt": 54328,
-  "cnt": 54345
- }
+  "cnt": 54345,
+  "base5": 53337,
+  "capt5": 52725,
+  "cnt5": 52717
+ },
+ "note": "M9/M10/C8-C10 (capt/cnt on top of the rejected correction history) were never run; replaced by R3/R4 on the chain 'rc' = lmrh without SEE ordering (branch claude/search-v04-rc). K* = replication on fresh openings."
 }

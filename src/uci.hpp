@@ -7,7 +7,7 @@
 #include "search.hpp"
 
 namespace bt {
-constexpr const char* ENGINE_NAME = "Blackthink 0.2";
+constexpr const char* ENGINE_NAME = "Blackthink 0.3-dev";
 
 class Uci {
  public:

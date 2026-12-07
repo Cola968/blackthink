@@ -17,6 +17,7 @@ std::string format_score(int s) {
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
+  for (auto& row : counter_) for (auto& m : row) m = Move();
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
 }
@@ -104,6 +105,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, 
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
+    else if (use_cont && ply >= 1 && stack_piece_[ply] != NO_PIECE && m == counter_[stack_piece_[ply]][stack_to_[ply]]) s = (1 << 22) - 2;
     else {
       s = history_[pos_.side][m.from()][m.to()];
       if (use_cont) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
@@ -343,6 +345,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
             int bonus = history_bonus(depth);
             update_history(history_[pos_.side][m.from()][m.to()], bonus);
             update_cont(ply, moved, m.to(), bonus);
+            if (ply >= 1 && stack_piece_[ply] != NO_PIECE) counter_[stack_piece_[ply]][stack_to_[ply]] = m;
             for (int q = 0; q < n_tried; ++q) {
               Move t = tried_quiets[q];
               update_history(history_[pos_.side][t.from()][t.to()], -bonus);

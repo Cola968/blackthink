@@ -18,9 +18,11 @@ lines): 51, 102, 152, 202, 253, 303 — i.e. **50–51 pairs per restart interva
 1. **Restart-safe runs** (`tools/sprt.py --state`, hardened): one atomic, fsynced record per finished pair (result + both
    games as PGN); a truncated last line is dropped, duplicate pair indices are ignored, the PGN is regenerated from the state.
    Pairs in flight at a kill are replayed from scratch, so nothing is lost or counted twice.
-   Found and fixed while auditing: the PGN stream was buffered and lost games at a kill (B4 PGN: 691 of 730 games when
-   checked mid-run; the state file, which holds the results, was complete). Old-format B4 records keep their partial PGN
-   as `B_s4_vs_s3.pgn.legacy-partial`; the **state file is the authoritative record** for B4.
+   Found and fixed while auditing: the PGN stream was buffered and lost games at every kill. **`B_s4_vs_s3.pgn` is
+   incomplete (762 of 800 games; 6 pairs have only one game stored)** because B4 ran with the old code. The result of B4 is
+   not affected: it is computed from `B_s4_vs_s3.state.jsonl` (400 complete pairs, no duplicates, penta/WDL recomputed and
+   equal to the log). `tools/sprt_replay.py` reports the PGN gap as a PROBLEM on purpose. Runs started with the hardened
+   `sprt.py` (B5 onwards) store the games inside the state record, so state and PGN cannot diverge.
 2. **Keep the session active** while runs are executing (continuous work / waiting inside a turn instead of idling
    between hourly wake-ups). This is the actual speed-up: it removes the ~12x idle penalty.
 3. `tools/run_campaign.py` (cross-platform, same resume logic) and `CODEX-WINDOWS.md` are the fallback if the cloud

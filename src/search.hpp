@@ -61,6 +61,7 @@ class Search {
   bool is_repetition() const;
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool use_cont = false) const;
   int cont_score(int ply, int piece, int to) const;
+  int capture_victim(Move m) const;
   int correction(int ply) const;
   void update_correction(int ply, int diff, int depth);
   void update_cont(int ply, int piece, int to, int bonus);
@@ -89,6 +90,7 @@ class Search {
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]
   std::int16_t corr_cont_[12][64] = {};
+  std::int16_t cap_hist_[12][64][6] = {};  // capture history: [piece][to][captured type]
   Move excluded_[MAX_PLY + 2];         // move skipped at this ply by a singular-extension search
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};

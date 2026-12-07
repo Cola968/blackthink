@@ -20,6 +20,7 @@ void Search::clear() {
   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
   std::memset(corr_cont_, 0, sizeof(corr_cont_));
+  std::memset(cap_hist_, 0, sizeof(cap_hist_));
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
 }
@@ -136,6 +137,10 @@ void Search::update_correction(int ply, int diff, int depth) {
   if (ply >= 1 && stack_piece_[ply] != NO_PIECE) upd(corr_cont_[stack_piece_[ply]][stack_to_[ply]]);
 }
 
+int Search::capture_victim(Move m) const {
+  return m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
+}
+
 void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool use_cont) const {
   for (int i = 0; i < l.n; ++i) {
     Move m = l.m[i];
@@ -146,6 +151,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, 
       int attacker = type_of(pos_.piece_on(m.from()));
       s = PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
       // Good and equal captures first (MVV-LVA); losing captures after all quiet moves.
+      s += cap_hist_[pos_.piece_on(m.from())][m.to()][victim] / 2;
       s += see_ge(pos_, m, 0) ? (1 << 24) : -(1 << 24);
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
@@ -350,6 +356,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   int best = -VALUE_INF;
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
   int n_tried = 0;
+  Move tried_caps[32];  // captures searched at this node (capture-history malus on a cutoff)
+  int n_caps = 0;
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Move m = l.m[i];
@@ -423,11 +431,23 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
               update_cont(ply, pos_.piece_on(t.from()), t.to(), -bonus);
             }
           }
+          if (m.is_capture()) {
+            int bonus = history_bonus(depth);
+            auto upd = [&](Move c, int b) {
+              std::int16_t& h = cap_hist_[pos_.piece_on(c.from())][c.to()][capture_victim(c)];
+              int v = h;
+              v += b - v * std::abs(b) / HISTORY_MAX;
+              h = std::int16_t(v);
+            };
+            upd(m, bonus);
+            for (int q = 0; q < n_caps; ++q) upd(tried_caps[q], -bonus);
+          }
           break;
         }
       }
     }
     if (quiet && n_tried < 64) tried_quiets[n_tried++] = m;
+    else if (m.is_capture() && n_caps < 32) tried_caps[n_caps++] = m;
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   if (!excluding) {

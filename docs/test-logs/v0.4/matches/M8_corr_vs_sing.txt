@@ -13,3 +13,16 @@ pairs  160 games  320  W/D/L 89/126/105  penta [14, 51, 44, 39, 12]  Elo -17.4 [
 pairs  180 games  360  W/D/L 97/143/120  penta [18, 57, 48, 44, 13]  Elo -22.2 [-50.7, +6.0]  LLR -1.31 (-2.94, 2.94)  forfeits c/b 0/0
 pairs  200 games  400  W/D/L 106/159/135  penta [20, 64, 54, 49, 13]  Elo -25.2 [-52.0, +1.2]  LLR -1.66 (-2.94, 2.94)  forfeits c/b 0/0
 pairs  220 games  440  W/D/L 117/174/149  penta [21, 73, 59, 51, 16]  Elo -25.3 [-50.9, +0.0]  LLR -1.82 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  240 games  480  W/D/L 127/190/163  penta [23, 79, 66, 55, 17]  Elo -26.1 [-50.5, -2.0]  LLR -2.05 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  260 games  520  W/D/L 138/207/175  penta [26, 81, 76, 58, 19]  Elo -24.8 [-48.2, -1.5]  LLR -2.12 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  280 games  560  W/D/L 150/226/184  penta [27, 85, 83, 65, 20]  Elo -21.1 [-43.5, +1.1]  LLR -2.03 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  300 games  600  W/D/L 164/244/192  penta [28, 88, 88, 76, 20]  Elo -16.2 [-37.7, +5.1]  LLR -1.79 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  320 games  640  W/D/L 178/260/202  penta [28, 95, 92, 83, 22]  Elo -13.0 [-33.8, +7.6]  LLR -1.63 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  340 games  680  W/D/L 189/274/217  penta [31, 99, 100, 87, 23]  Elo -14.3 [-34.4, +5.7]  LLR -1.85 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  360 games  720  W/D/L 201/290/229  penta [32, 108, 101, 94, 25]  Elo -13.5 [-33.2, +6.1]  LLR -1.86 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  380 games  760  W/D/L 218/301/241  penta [32, 113, 110, 96, 29]  Elo -10.5 [-29.6, +8.5]  LLR -1.64 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  400 games  800  W/D/L 228/316/256  penta [33, 121, 117, 99, 30]  Elo -12.2 [-30.7, +6.3]  LLR -1.93 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  400 games  800  W/D/L 228/316/256  penta [33, 121, 117, 99, 30]  Elo -12.2 [-30.7, +6.3]  LLR -1.93 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: INCONCLUSIVE; contiguous pairs 400, finished pairs 400
+classic-verdict: INCONCLUSIVE (LLR of all finished pairs; informational, not the decision)
+verdict: INCONCLUSIVE   wall time 2178 s

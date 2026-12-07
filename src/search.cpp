@@ -114,6 +114,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, 
   }
 }
 
+static constexpr int SE_MIN_DEPTH = 8;
 static constexpr int LMR_HISTORY_DIVISOR = 8192;
 
 // LMR reduction in plies by depth and move number: 0.75 + ln(depth) * ln(moveNumber) / 2.25
@@ -211,7 +212,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     if (alpha >= beta) return alpha;
   }
   bool in_check = pos_.in_check();
-  if (in_check && ply < MAX_PLY / 2) ++depth;  // check extension (bounded)
+  const bool excluding = !(excluded_[ply] == Move());
+  if (in_check && ply < MAX_PLY / 2 && !excluding) ++depth;  // check extension (bounded)
   if (depth <= 0) return qsearch(alpha, beta, ply);
   ++nodes_;
   check_limits();
@@ -234,10 +236,17 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const bool pv_node = beta - alpha > 1;
   TTEntry e;
   Move tt_move;
+  bool tt_found = false;
+  int tt_score = 0, tt_depth = 0;
+  Bound tt_bound = BOUND_UPPER;
   if (tt.probe(pos_.key(), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if (!pv_node && e.depth >= depth &&
+    tt_found = true;
+    tt_score = ts;
+    tt_depth = e.depth;
+    tt_bound = Bound(e.bound);
+    if (!pv_node && !excluding && e.depth >= depth &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
@@ -260,7 +269,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // (blocked positions where every move hurts), never twice in a row, and from depth 10 a
   // cutoff must be confirmed by a reduced search without null moves.
   constexpr int NMP_MIN_MOVES = 4;
-  if (!pv_node && !in_check && ply > 0 && depth >= 3 && !after_null_[ply] && ply >= nmp_min_ply_ &&
+  if (!pv_node && !in_check && ply > 0 && depth >= 3 && !excluding && !after_null_[ply] && ply >= nmp_min_ply_ &&
       std::abs(beta) < VALUE_MATE_BOUND && l.n >= NMP_MIN_MOVES && pos_.has_non_pawn_material(pos_.side) &&
       static_eval >= beta) {
     int R = 3 + depth / 6;
@@ -297,12 +306,28 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Move m = l.m[i];
+    if (m == excluded_[ply]) continue;
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const int moved = pos_.piece_on(m.from());
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + cont_score(ply, moved, m.to()) : 0;
     stack_piece_[ply + 1] = moved;
     stack_to_[ply + 1] = m.to();
+    // Singular extension: if every alternative to the hash move fails well below the hash score at
+    // reduced depth, the hash move is forced and is searched one ply deeper. If even the
+    // alternatives reach beta (multi-cut), the node is assumed to fail high.
+    int ext = 0;
+    if (depth >= SE_MIN_DEPTH && ply > 0 && ply < MAX_PLY / 2 && !excluding && m == tt_move && tt_found &&
+        tt_depth >= depth - 3 && (tt_bound == BOUND_LOWER || tt_bound == BOUND_EXACT) &&
+        std::abs(tt_score) < VALUE_MATE_BOUND) {
+      const int sing_beta = tt_score - 2 * depth;
+      excluded_[ply] = m;
+      int v = negamax((depth - 1) / 2, sing_beta - 1, sing_beta, ply);
+      excluded_[ply] = Move();
+      if (stop) return 0;
+      if (v < sing_beta) ext = 1;
+      else if (sing_beta >= beta) return sing_beta;
+    }
     Undo u;
     pos_.make(m, u);
     keys_.push_back(pos_.key());
@@ -321,7 +346,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     int s;
     if (i == 0) {
-      s = -negamax(depth - 1, -beta, -alpha, ply + 1);
+      s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1);
     } else {
       s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1);
       if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1);
@@ -358,7 +383,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     if (quiet && n_tried < 64) tried_quiets[n_tried++] = m;
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  if (!excluding) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -374,6 +399,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   nodes_ = 0;
   pondering = limits.ponder;
   for (auto& k : killers_) k[0] = k[1] = Move();
+  for (auto& x : excluded_) x = Move();
   tt.new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).

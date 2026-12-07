@@ -142,7 +142,9 @@ def atomic_save(obj, path):
     os.close(fd)
     try:
         torch.save(obj, tmp)
-        with open(tmp, "rb") as f:
+        # Windows does not allow _commit/fsync on a read-only file handle.
+        # Keep the temporary checkpoint writable until the durability barrier.
+        with open(tmp, "r+b") as f:
             os.fsync(f.fileno())
         os.replace(tmp, path)
     finally:

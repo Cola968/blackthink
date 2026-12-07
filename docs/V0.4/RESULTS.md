@@ -6,7 +6,7 @@ from `tools/openings/balanced_8ply.txt` in file order, both colours, 3 games in 
 the SPRT decision is the sequential one (pairs in opening order, first crossing latched). Early-stopped runs overstate the
 effect size; a positive result is only *kept* after independent confirmation (fresh openings, longer TC).
 
-Finished runs: 17 of 24. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
+Finished runs: 18 of 24. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
 
 | Run | Candidate (commit, bench 5 nodes) | Baseline | Games | W/D/L | Elo [95 % CI] | SPRT bounds | Decision | Forfeits | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -27,3 +27,4 @@ Finished runs: 17 of 24. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,s
 | C7_sing_vs_ref | `sing` 087eae2 (bench 54476) | `ref` 98bab26 (bench 182023) | 24 | 16/7/1 | +254.7 [+155.9, +411.9] | H0 0 / H1 20 | H1 accepted (PASS) at pair 10 (LLR +3.51) [decided on only 10 pairs: fragile] | 0 | positive, needs independent confirmation |
 | R1_base5_vs_ref | `base5` 3ee96f7 (bench 53337) | `ref` 98bab26 (bench 182023) | 200 | 79/82/39 | +70.4 [+31.7, +111.0] | H0 0 / H1 20 | H1 accepted (PASS) at pair 98 (LLR +3.05) | 0 | positive, needs independent confirmation |
 | R3_capt5_vs_base5 | `capt5` 32efa57 (bench 52725) | `base5` 3ee96f7 (bench 53337) | 800 | 234/325/241 | -3.0 [-19.9, +13.8] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |
+| R4b_cnt6_vs_base5 | `cnt6` 95dc629 (bench 53329) | `base5` 3ee96f7 (bench 53337) | 800 | 220/319/261 | -17.8 [-36.2, +0.5] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |

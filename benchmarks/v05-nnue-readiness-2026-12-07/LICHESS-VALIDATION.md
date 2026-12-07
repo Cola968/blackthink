@@ -25,3 +25,7 @@ The active client completed a real casual Blitz game and stayed connected afterw
 ## Post-cooldown reconnect observation
 
 After the rate-limit cooldown, the foreground client session remained open for a further 90 seconds without another 429/reconnect warning. This is consistent with a healthy resumed eventstream, although no explicit HTTP 200 status was captured; treat reconnection as operationally observed, not protocol-level independently proven. The client was not restarted.
+
+## Engine identity
+
+The Lichess config points to the frozen V0.4 SEEQ `blackthink.exe`. Its source commit is `8b3ed66a83bcc50960bb40589b2a62865c8a02c1`; independently recomputed SHA-256 is `30bccc09ac45ccdd0620719dcb10754ad57aa75afdb523afc99adc0156dc6149`. This identifies the configured executable; no engine source or NNUE weights were changed for this integration work.

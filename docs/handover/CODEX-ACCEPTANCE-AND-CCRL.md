@@ -11,25 +11,22 @@ aspiration windows showed no measurable gain (B4: +2.6 [-15.4, +20.6] over 400 p
 harness artefact (fixed in `625d23b`, see below); the B4 PGN is incomplete (state file authoritative).
 Reproduce: `python3 tools/sprt_replay.py docs/test-logs/v0.3/matches` (audit from raw data).
 
-## B. V0.4 candidates (branch `claude/search-v04`, dossier `docs/V0.4/CANDIDATES.md`)
-- Eleven commits, one per technique, cumulative; frozen reference `98bab26` (= V0.3 search). Each has a bench-5 node
-  signature in `docs/V0.4/queue.json` (`bench5_nodes`): rebuild every commit and compare before trusting any binary.
-- Measurements: queue `docs/V0.4/queue.json` (marginal M1.. vs predecessor, cumulative C1.. vs `ref`), results
-  `docs/V0.4/RESULTS.md` (regenerated from raw state files by `tools/summarize_v04.py`; raw data under
-  `docs/test-logs/v0.4/matches/`). Raw logs of M1 and earlier runs carry the *old* end-of-run verdict line; the
-  sequential decision in RESULTS.md is the valid one.
-- **Nothing is adopted by the author alone.** Decision rule: marginal SPRT pass AND independent confirmation (below)
-  AND no test failing; a regression (interval below 0) is rejected; undecided/neutral is not a release.
-- Independent confirmation run (please do not reuse my openings): generate openings with another seed
-  `python3 tools/gen_openings.py --seed <yours> --count 400 --plies 8 --out <file>` (needs Stockfish), then
-  `python3 tools/sprt.py --candidate <cand> --baseline <pred> --openings <file> --tc 10+0.1 --max-pairs 400 --elo0 0 --elo1 10 --state <s> --pgn <p>`
-  (resumable; re-run the same command after an interruption). Record hardware, compiler, flags, W/D/L, Elo with CI.
-- Review hot spots: RFP guards; SEE (`src/see.cpp`, differential test `tests/test_see.py`); history/continuation/capture
-  history bounds (int16 + gravity); LMR history clamp; singular extension (re-entrant `negamax` at the same ply: no TT
-  cutoff/store/null move while `excluded_`, `excluded_` reset before the `stop` check); correction history (guard: off
-  in pawn endings; first version failed `Fine #70` and the pawn-ending test); counter-move table.
-- Tests to run: `ctest` (perft, search, uci, see, sprt), `tools/run_tests.sh` (ASan/UBSan/TSan), and
+## B. V0.4 release candidate (branch `claude/blackthink-v0.4-rc`, report `docs/V0.4/FINAL-REPORT.md`)
+- **Candidate `f1`** = RFP + SEE pruning in the qsearch + history with gravity/malus; commit `fdd393d` (UCI id "Blackthink 0.4").
+  `src/` equals commit `b1a857b` except the version string; bench 5 = **54080** nodes. Reference: V0.3 search `98bab26` (bench 182023).
+  Experiments, all candidate commits and raw data: branch `claude/search-v04` (`docs/V0.4/RESULTS.md`, `docs/test-logs/v0.4/matches/`).
+- Measured (relative Elo, 95 % CI): f1 vs V0.3 at 3+0.03 **+104.9 [+56.1, +158.2]** (116 games, SPRT pass), at 10+0.1 on fresh openings
+  **+108.3 [+57.6, +164.0]** (96 games, SPRT pass). Both runs stopped early, so the point estimates are inflated.
+- **What I ask you to confirm first (open evidence gap):** the history commit (`e1021b1`, "hist") has two independent runs with intervals above 0
+  (+18.7 [+0.3, +37.2], +22.2 [+4.5, +39.9]) but an undecided SPRT in both. Please run `f1` vs `seeq` (binary of commit `8b3ed66`, bench 55472)
+  on **a third opening set** (`tools/gen_openings.py --seed <yours>`), 3+0.03, H0 0 / H1 +10, up to 400 pairs, then one run at 10+0.1.
+  If it does not confirm, the secured fallback is `seeq` (RFP + SEE qsearch pruning; rfp and seeq each have an SPRT pass and a confirming replication).
+- Not part of the candidate (measured, not confirmed or probably negative): SEE ordering, continuation history (passed one SPRT, failed its replication),
+  history-LMR, singular extensions (only tested at 3+0.03), correction history, capture history, counter move. Their commits stay on `claude/search-v04`.
+- Binary identity: rebuild each commit of `docs/V0.4/queue.json` (`commits`, `bench5_nodes`) and compare the bench node count before trusting any binary.
+- Tests to run: `ctest` (perft, search, uci, see, sprt), `tools/run_tests.sh` (ASan/UBSan/TSan; logs of my run: `docs/test-logs/v0.4/rc/`), and
   `BT_ENGINE=<binary> python3 tests/test_sprt.py` (kill/resume integration test).
+- Review hot spots: RFP guards; SEE (`src/see.cpp`, `tests/test_see.py`); history bounds (gravity update, no overflow); qsearch pruning never applied in check.
 
 ## C. SPRT harness fix (please review)
 Symptom: ordered replay said PASS, the run's final verdict said INCONCLUSIVE (V0.3 B3, V0.4 M1). Cause: stop check on the

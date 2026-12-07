@@ -1,5 +1,10 @@
 # V0.4 candidates — preparation for independent acceptance (Codex)
 
+> **Final status (2026-12-07): campaign closed.** Selected candidate `f1` (rfp + seeq + hist), release-candidate branch
+> `claude/blackthink-v0.4-rc`. All other candidates below were measured and are not part of it. Full results and the
+> decision logic: `docs/V0.4/FINAL-REPORT.md`, `docs/V0.4/RESULTS.md`. The tables below are the original plan and
+> evidence at the time of writing.
+
 Branch `claude/search-v04` (base: V0.3 head `98bab26`, search identical to the V0.3 final `a9df59a`).
 Nothing here is accepted, nothing is merged into `main`. Strength columns stay empty until a
 measurement exists; there are **no strength claims** in this document.

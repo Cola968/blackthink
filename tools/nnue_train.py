@@ -38,16 +38,15 @@ def sha256_file(path):
 
 
 # ------------------------------------------------------------------ data
-def load_split(pack_dir, split):
-    """All records of one split as a uint8 array (N, 32); shard order from the manifest (reproducible)."""
+def load_split(pack_dir, split, max_shards=0):
+    """All records of one split as a uint8 array (N, 32); shard order from the manifest (reproducible).
+    max_shards > 0 keeps only the first K shard files of the split (a hash-defined subset of positions, used for learning curves)."""
     pack_dir = Path(pack_dir)
     manifest = json.loads((pack_dir / "manifest.json").read_text())
     if manifest.get("format") != "BTDATA1" or manifest.get("record_bytes") != 32:
         raise ValueError("not a BTDATA1 pack")
     parts = []
-    for f in manifest["files"]:
-        if f["split"] != split:
-            continue
+    for f in [f for f in manifest["files"] if f["split"] == split][:max_shards or None]:
         p = pack_dir / f["file"]
         if sha256_file(p) != f["sha256"]:
             raise ValueError(f"shard checksum mismatch: {f['file']}")
@@ -168,14 +167,14 @@ def train(args):
     pack_manifest = sha256_file(Path(args.pack) / "manifest.json")
     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
-           "pack_manifest_sha256": pack_manifest, "arch": "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
+           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
     if cfg_path.exists():
         if json.loads(cfg_path.read_text()) != cfg:
             raise SystemExit("resume rejected: configuration, pack or torch version differs from this run directory")
     else:
         cfg_path.write_text(json.dumps(cfg, sort_keys=True, indent=1))
-    train_data = torch.from_numpy(load_split(args.pack, "train"))
+    train_data = torch.from_numpy(load_split(args.pack, "train", args.train_shard_limit))
     val_data = torch.from_numpy(load_split(args.pack, "validation"))
     if device.type != "cpu":
         train_data, val_data = train_data.to(device), val_data.to(device)
@@ -255,6 +254,7 @@ def main():
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--checkpoint-every", type=int, default=0, help="steps between mid-epoch checkpoints (0 = per epoch only)")
+    p.add_argument("--train-shard-limit", type=int, default=0, help="use only the first K training shards (learning-curve runs); 0 = all")
     p.add_argument("--stop-after-steps", type=int, default=0, help="testing: stop (with checkpoint) after this global step")
     train(p.parse_args())
 

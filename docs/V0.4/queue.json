@@ -316,6 +316,47 @@
    ]
   },
   {
+   "name": "P1_base5_vs_f1",
+   "candidate": "base5",
+   "baseline": "f1",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
+   "name": "P2_base5_vs_f1_fresh",
+   "candidate": "base5",
+   "baseline": "f1",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10",
+    "--openings",
+    "/home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt"
+   ]
+  },
+  {
+   "name": "P3_f1_vs_ref",
+   "candidate": "f1",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20"
+   ]
+  },
+  {
    "name": "S1_sing_vs_lmrh_10s_fresh",
    "candidate": "sing",
    "baseline": "lmrh",
@@ -348,7 +389,8 @@
   "base5": "3ee96f7",
   "capt5": "32efa57",
   "cnt5": "4e314ef",
-  "cnt6": "95dc629"
+  "cnt6": "95dc629",
+  "f1": "b1a857b"
  },
  "bench5_nodes": {
   "ref": 182023,
@@ -365,7 +407,8 @@
   "base5": 53337,
   "capt5": 52725,
   "cnt5": 52717,
-  "cnt6": 53329
+  "cnt6": 53329,
+  "f1": 54080
  },
- "note": "M9/M10/C8-C10 (capt/cnt on top of the rejected correction history) were never run; replaced by R3/R4 on the chain 'rc' = lmrh without SEE ordering (branch claude/search-v04-rc). K* = replication on fresh openings. R4 (cnt5 vs capt5) was replaced by R4b (counter move directly on base5) because capture history (R3) was not adopted."
+ "note": "M9/M10/C8-C10 (capt/cnt on top of the rejected correction history) were never run; replaced by R3/R4 on the chain 'rc' = lmrh without SEE ordering (branch claude/search-v04-rc). K* = replication on fresh openings. R4 (cnt5 vs capt5) was replaced by R4b (counter move directly on base5) because capture history (R3) was not adopted. f1 = rfp + SEE qsearch pruning + history (no SEE ordering, no continuation history, no history-LMR). P* test the history package (cont + lmrh, i.e. base5) against f1."
 }

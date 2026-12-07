@@ -19,3 +19,10 @@ pairs  280 games  560  W/D/L 156/227/177  penta [21, 68, 115, 63, 13]  Elo -13.0
 pairs  300 games  600  W/D/L 170/243/187  penta [21, 73, 122, 70, 14]  Elo -9.8 [-29.0, +9.2]  LLR -1.57 (-2.94, 2.94)  forfeits c/b 0/0
 pairs  320 games  640  W/D/L 185/253/202  penta [24, 78, 126, 75, 17]  Elo -9.2 [-28.2, +9.7]  LLR -1.53 (-2.94, 2.94)  forfeits c/b 0/0
 pairs  340 games  680  W/D/L 194/271/215  penta [25, 84, 136, 77, 18]  Elo -10.7 [-29.0, +7.5]  LLR -1.82 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  360 games  720  W/D/L 207/289/224  penta [25, 88, 145, 83, 19]  Elo -8.2 [-25.8, +9.4]  LLR -1.64 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  380 games  760  W/D/L 215/310/235  penta [26, 94, 153, 88, 19]  Elo -9.1 [-26.2, +7.9]  LLR -1.87 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  400 games  800  W/D/L 234/325/241  penta [26, 98, 156, 97, 23]  Elo -3.0 [-19.9, +13.8]  LLR -1.09 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  400 games  800  W/D/L 234/325/241  penta [26, 98, 156, 97, 23]  Elo -3.0 [-19.9, +13.8]  LLR -1.09 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: INCONCLUSIVE; contiguous pairs 400, finished pairs 400
+classic-verdict: INCONCLUSIVE (LLR of all finished pairs; informational, not the decision)
+verdict: INCONCLUSIVE   wall time 2152 s

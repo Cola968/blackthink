@@ -1,5 +1,8 @@
 # Elo calibration — prerequisites and status
 
+**Update 2026-12-07 (Codex independent calibration):** six exact public reference releases built, CCRL Blitz anchor rows obtained, and the 24-game pilot completed. See [RUNBOOK.md](RUNBOOK.md), [reference_pool.json](reference_pool.json), and [PILOT-20261207.md](PILOT-20261207.md). A 100-game fixed-sample initial measurement was started against five opponents; no calibrated result is claimed until it finishes and passes the audit. The previous 2026-12-06 description below is historical, not current status.
+
+
 **Status (2026-12-06): NOT RUN. No calibrated Elo exists for any Blackthink version.**
 Every number in this repository labelled "Elo" comes from paired matches between Blackthink
 builds (relative, same pool). None is CCRL-calibrated.

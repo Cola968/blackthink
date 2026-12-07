@@ -66,6 +66,28 @@ def leakage_id(board):
     return digest(" ".join(board.fen().split()[:4]).encode())
 
 
+def opening_positions(path):
+    """Return every canonical position traversed by a UCI opening suite."""
+    path = Path(path)
+    raw = path.read_bytes()
+    positions = set()
+    for line_no, line in enumerate(raw.decode("utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        board = chess.Board()
+        positions.add(leakage_id(board))
+        try:
+            for token in line.split():
+                board.push(board.parse_uci(token))
+                positions.add(leakage_id(board))
+        except (ValueError, chess.IllegalMoveError, chess.InvalidMoveError) as exc:
+            raise ValueError(f"invalid UCI opening at {path}:{line_no}: {exc}") from exc
+    if not positions:
+        raise ValueError(f"opening suite is empty: {path}")
+    return raw, positions
+
+
 def game_seed(seed, index):
     return int(digest(f"{seed}:game:{index}".encode())[:16], 16)
 
@@ -120,11 +142,10 @@ def simulate(engine_path, config, index):
                     raise ValueError(f"game {index}, ply {ply}: engine returned illegal move")
                 if (ply - config["random_plies"]) % config["sample_every"] == 0:
                     score = reply.info.get("score")
-                    if score is None:
-                        raise ValueError(f"game {index}, ply {ply}: engine omitted search score")
-                    pov = score.pov(board.turn)
+                    pov = score.pov(board.turn) if score is not None else None
                     samples.append({"ply": ply, "fen": board.fen(), "position_id": position_id(board),
-                                    "score_cp": pov.score(), "mate": pov.mate(), "bestmove": move.uci()})
+                                    "score_cp": pov.score() if pov is not None else None,
+                                    "mate": pov.mate() if pov is not None else None, "bestmove": move.uci()})
             moves.append(move.uci())
             board.push(move)
     outcome = board.outcome(claim_draw=True)
@@ -163,8 +184,9 @@ def validate_game(record, config):
             if (s["fen"], s["position_id"], s["bestmove"]) != (board.fen(), position_id(board), uci):
                 raise ValueError("sample does not match game replay")
             cp, mate = s["score_cp"], s["mate"]
-            if (cp is None) == (mate is None) or not isinstance(cp if cp is not None else mate, int):
-                raise ValueError("expected exactly one integer cp/mate score")
+            if not ((cp is None and mate is None) or
+                    ((cp is None) != (mate is None) and isinstance(cp if cp is not None else mate, int))):
+                raise ValueError("expected no score or exactly one integer cp/mate score")
         board.push(move)
     outcome = board.outcome(claim_draw=True)
     if not outcome and len(moves) != config["max_plies"]:
@@ -204,13 +226,14 @@ def generate(args):
 
 
 def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_cp=1000,
-                   include_unfinished=False):
+                   include_unfinished=False, exclude_openings=None):
     source, out = Path(source), Path(out)
     if out.exists():
         raise ValueError("export directory must not exist; never overwrite a dataset")
     if not 0 < validation_percent < 100 or not 1 <= shards <= 256 or max_cp <= 0:
         raise ValueError("invalid export settings")
     config = read_json(source / "config.json")
+    opening_raw, excluded_ids = opening_positions(exclude_openings) if exclude_openings else (b"", set())
     paths = sorted((source / "games").glob("*.json"))
     if not paths:
         raise ValueError("no games in source")
@@ -244,8 +267,14 @@ def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_
                         drop("check"); continue
                     if board.is_capture(move) or move.promotion:
                         drop("tactical_bestmove"); continue
-                    if s["score_cp"] is None or abs(s["score_cp"]) > max_cp:
-                        drop("mate_or_large_score"); continue
+                    if s["mate"] is not None:
+                        drop("mate"); continue
+                    if s["score_cp"] is None:
+                        drop("missing_score"); continue
+                    if abs(s["score_cp"]) > max_cp:
+                        drop("large_score"); continue
+                    if leakage_id(board) in excluded_ids:
+                        drop("opening_overlap"); continue
                     key = s["position_id"]
                     if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (leakage_id(board),)).rowcount == 0:
                         drop("duplicate"); continue
@@ -267,6 +296,8 @@ def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_
                     "games": games,
                     "export": {"seed": seed, "validation_percent": validation_percent, "shards": shards,
                                "max_cp": max_cp, "include_unfinished": include_unfinished,
+                               "opening_exclusion_sha256": digest(opening_raw) if exclude_openings else None,
+                               "opening_exclusion_positions": sorted(excluded_ids),
                                "exporter_sha256": file_digest(__file__)},
                     "filters": filters, "phase_counts": phases, "files": files}
         atomic_text(temp / "manifest.json", canonical(manifest))
@@ -283,6 +314,9 @@ def verify_dataset(out):
     shards = opts["shards"]
     if not 1 <= shards <= 256 or not 0 < opts["validation_percent"] < 100 or opts["max_cp"] <= 0:
         raise ValueError("invalid manifest settings")
+    excluded_ids = opts.get("opening_exclusion_positions", [])
+    if excluded_ids != sorted(set(excluded_ids)) or any(not re.fullmatch(r"[0-9a-f]{64}", x) for x in excluded_ids):
+        raise ValueError("invalid opening exclusion manifest")
     expected_names = {f"{split}-{j:03d}.jsonl" for split in ("train", "validation") for j in range(shards)}
     if set(f["file"] for f in m["files"]) != expected_names or len(m["files"]) != len(expected_names):
         raise ValueError("missing/duplicate shard manifest entries")
@@ -316,6 +350,8 @@ def verify_dataset(out):
                         if (position_id(board) != row["position_id"] or phase(board) != row["phase"]
                                 or int(row["position_id"][:16], 16) % shards != int(number)):
                             raise ValueError("position identity/phase/shard mismatch")
+                        if leakage_id(board) in excluded_ids:
+                            raise ValueError("evaluation opening leakage")
                         if (not board.is_valid() or board.is_check() or board.is_capture(move) or move.promotion
                                 or row["mate"] is not None or not isinstance(row["score_cp"], int)
                                 or abs(row["score_cp"]) > opts["max_cp"]):
@@ -359,6 +395,7 @@ def main():
     e.add_argument("--validation-percent", type=int, default=10)
     e.add_argument("--shards", type=int, default=8)
     e.add_argument("--max-cp", type=int, default=1000)
+    e.add_argument("--exclude-openings", type=Path, help="exclude every position in these UCI opening lines")
     e.add_argument("--include-unfinished", action="store_true", help="export eval-only samples with null result_stm")
     v = sub.add_parser("verify")
     v.add_argument("--dataset", required=True, type=Path)
@@ -369,10 +406,12 @@ def main():
         print(canonical(verify_dataset(a.dataset)), end="")
     else:
         m = export_dataset(a.source, a.out, seed=a.seed, validation_percent=a.validation_percent,
-                           shards=a.shards, max_cp=a.max_cp, include_unfinished=a.include_unfinished)
+                           shards=a.shards, max_cp=a.max_cp, include_unfinished=a.include_unfinished,
+                           exclude_openings=a.exclude_openings)
         print(canonical({"games": len(m["games"]), "positions": sum(f["rows"] for f in m["files"]),
                          "filters": m["filters"], "phase_counts": m["phase_counts"]}), end="")
 
 
 if __name__ == "__main__":
     main()
+

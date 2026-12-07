@@ -1,6 +1,6 @@
 # Elo calibration — prerequisites and status
 
-**Update 2026-12-07 (Codex independent calibration):** six exact public reference releases built, CCRL Blitz anchor rows obtained, and the 24-game pilot completed. See [RUNBOOK.md](RUNBOOK.md), [reference_pool.json](reference_pool.json), and [PILOT-20261207.md](PILOT-20261207.md). A 100-game fixed-sample initial measurement was started against five opponents; no calibrated result is claimed until it finishes and passes the audit. The previous 2026-12-06 description below is historical, not current status.
+**Update 2026-12-07 (Codex independent calibration):** six exact public reference releases built, CCRL Blitz anchor rows obtained, and the 24-game pilot completed. See [RUNBOOK.md](RUNBOOK.md), [reference_pool.json](reference_pool.json), and [PILOT-20261207.md](PILOT-20261207.md). The fixed-sample 100-game initial measurement finished and passed the independent PGN audit: V0.4-seeq `8b3ed66` **1908.4 Elo [1802.0, 1994.7]** at 5+0.05, self-measured experimental CCRL-Blitz-anchored estimate (not official CCRL). Full record: [report](../test-logs/calibration/v04-seeq-20261207/REPORT.md). The previous 2026-12-06 description below is historical, not current status.
 
 
 **Status (2026-12-06): NOT RUN. No calibrated Elo exists for any Blackthink version.**

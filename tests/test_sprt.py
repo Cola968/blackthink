@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Tests for tools/sprt.py: sequential decision, restart safety, no double counting.
+
+  python3 tests/test_sprt.py            # unit tests
+  BT_ENGINE=/path/to/blackthink python3 tests/test_sprt.py   # + kill/resume integration test
+"""
+import json
+import os
+import random
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import sprt  # noqa: E402
+
+M1 = json.load(open(os.path.join(ROOT, "tests", "data", "m1_penta_by_idx.json")))  # real run, 161 pairs
+
+
+def classic_llr(penta_list, elo0, elo1):
+    st = sprt.Stats(elo0, elo1, 0.05, 0.05)
+    for p in penta_list:
+        st.penta[p] += 1
+    return st.llr(), st
+
+
+def reference_decision(penta_list, elo0, elo1, min_pairs=10):
+    """Brute force: LLR of every prefix from scratch, first crossing wins."""
+    for n in range(min_pairs, len(penta_list) + 1):
+        l, st = classic_llr(penta_list[:n], elo0, elo1)
+        if l >= st.upper:
+            return "H1 accepted (PASS)", n
+        if l <= st.lower:
+            return "H0 accepted (FAIL)", n
+    return "INCONCLUSIVE", None
+
+
+class SequentialDecision(unittest.TestCase):
+    def test_m1_regression_in_flight_pairs_cannot_undo_the_decision(self):
+        # M1 (RFP vs V0.3): the bound was crossed at pair 159 (LLR +2.96) but two pairs were still in
+        # flight; the old end-of-run verdict used all 161 pairs (LLR +2.90 < 2.94) and said INCONCLUSIVE.
+        l_all, st = classic_llr(M1, 0, 10)
+        self.assertLess(l_all, st.upper)  # the old, wrong verdict input
+        t = sprt.SeqTest(0, 10)
+        for i, p in enumerate(M1):
+            t.add(i, p)
+        self.assertEqual(t.verdict(), "H1 accepted (PASS)")
+        self.assertEqual(t.pairs_used, 159)
+        self.assertAlmostEqual(t.llr_at, 2.96, places=2)
+        self.assertEqual(t.next, 161)  # all pairs were consumed; decision stayed latched
+        self.assertEqual(sprt.ordered_decision(dict(enumerate(M1)), 0, 10)[:2], ("H1 accepted (PASS)", 159))
+
+    def test_incremental_equals_bruteforce_on_random_data(self):
+        rng = random.Random(7)
+        for trial in range(300):
+            n = rng.randint(1, 120)
+            w = [rng.random() for _ in range(5)]
+            data = rng.choices(range(5), weights=w, k=n)
+            for elo0, elo1 in ((0, 20), (-15, 5), (0, 10)):
+                t = sprt.SeqTest(elo0, elo1)
+                for i, p in enumerate(data):
+                    t.add(i, p)
+                self.assertEqual((t.verdict(), t.pairs_used), reference_decision(data, elo0, elo1), (trial, elo0, elo1))
+
+    def test_decision_independent_of_completion_order(self):
+        rng = random.Random(11)
+        for _ in range(100):
+            data = rng.choices(range(5), weights=[1, 3, 5, 3, 2], k=80)
+            order = list(range(80))
+            ref = reference_decision(data, 0, 20)
+            for _ in range(5):
+                # concurrent games finish nearly in order, with local shuffling
+                shuffled = sorted(order, key=lambda i: i + rng.uniform(0, 6))
+                t = sprt.SeqTest(0, 20)
+                for i in shuffled:
+                    t.add(i, data[i])
+                self.assertEqual((t.verdict(), t.pairs_used), ref)
+
+    def test_latched_decision_never_changes(self):
+        data = [4, 3, 4, 2, 3, 4, 3, 4, 4, 3, 4, 3, 4, 4, 3] + [0] * 300
+        t = sprt.SeqTest(0, 20)
+        for i, p in enumerate(data):
+            t.add(i, p)
+        self.assertEqual(t.verdict(), "H1 accepted (PASS)")
+        self.assertLess(t.pairs_used, 30)
+
+    def test_gap_blocks_decision(self):
+        data = {i: p for i, p in enumerate(M1)}
+        del data[5]  # pair 5 never finished: only the prefix 0..4 counts
+        self.assertEqual(sprt.ordered_decision(data, 0, 10), ("INCONCLUSIVE", None, None, 5))
+
+    def test_pair_fed_twice_is_rejected(self):
+        t = sprt.SeqTest(0, 20)
+        t.add(0, 2)
+        with self.assertRaises(ValueError):
+            t.add(0, 2)
+
+    def test_llr_sign(self):
+        better = sprt.Stats(0, 20, 0.05, 0.05)
+        better.penta = [2, 10, 30, 40, 18]
+        worse = sprt.Stats(0, 20, 0.05, 0.05)
+        worse.penta = [18, 40, 30, 10, 2]
+        self.assertGreater(better.llr(), 0)
+        self.assertLess(worse.llr(), 0)
+
+
+class StateFile(unittest.TestCase):
+    def rec(self, i, p=2):
+        return {"idx": i, "penta": p, "game_points": [1.0, 0.0], "forfeits": [], "pgn": ["g1", "g2"]}
+
+    def test_truncated_last_line_and_duplicates_are_dropped(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "s.jsonl")
+            with open(path, "w") as f:
+                f.write(json.dumps(self.rec(0, 2)) + "\n" + json.dumps(self.rec(1, 3)) + "\n")
+                f.write(json.dumps(self.rec(1, 0)) + "\n")            # duplicate index: first one wins
+                f.write(json.dumps(self.rec(2, 4))[:-7])              # killed mid-write
+            recs, dropped = sprt.load_state(path)
+            self.assertEqual(sorted(recs), [0, 1])
+            self.assertEqual(recs[1]["penta"], 3)
+            self.assertEqual(dropped, 2)
+            with open(path) as f:
+                self.assertEqual(f.read().count("\n"), 2)        # file repaired
+            sprt.append_record(path, self.rec(2, 1))                  # appending after repair is safe
+            recs, dropped = sprt.load_state(path)
+            self.assertEqual((sorted(recs), dropped), ([0, 1, 2], 0))
+
+    def test_invalid_records_are_dropped(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "s.jsonl")
+            bad = [{"idx": 0, "penta": 9, "game_points": [1, 0]}, {"idx": "x", "penta": 1, "game_points": [1, 0]},
+                   {"idx": 1, "penta": 1, "game_points": [1]}]
+            with open(path, "w") as f:
+                for b in bad:
+                    f.write(json.dumps(b) + "\n")
+                f.write(json.dumps(self.rec(3)) + "\n")
+            recs, dropped = sprt.load_state(path)
+            self.assertEqual((sorted(recs), dropped), ([3], 3))
+
+    def test_missing_file(self):
+        self.assertEqual(sprt.load_state("/nonexistent/x.jsonl"), ({}, 0))
+
+
+ENGINE = os.environ.get("BT_ENGINE")
+
+
+@unittest.skipUnless(ENGINE, "set BT_ENGINE to a blackthink binary for the kill/resume integration test")
+class KillResume(unittest.TestCase):
+    def test_kill_and_resume_loses_nothing_and_counts_nothing_twice(self):
+        with tempfile.TemporaryDirectory() as d:
+            st, pgn = os.path.join(d, "r.state.jsonl"), os.path.join(d, "r.pgn")
+            cmd = [sys.executable, os.path.join(ROOT, "tools", "sprt.py"), "--candidate", ENGINE, "--baseline", ENGINE,
+                   "--openings", os.path.join(ROOT, "tools", "openings", "balanced_8ply.txt"), "--tc", "0.3+0.01",
+                   "--concurrency", "1", "--max-pairs", "10", "--no-sprt-stop", "--state", st, "--pgn", pgn]
+            p = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=ROOT)
+            deadline = time.time() + 120
+            while time.time() < deadline and (not os.path.exists(st) or sum(1 for _ in open(st)) < 3):
+                time.sleep(0.2)
+            os.kill(p.pid, signal.SIGKILL)
+            p.wait()
+            before, _ = sprt.load_state(st)
+            self.assertGreaterEqual(len(before), 3)
+            out = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=300).stdout
+            self.assertIn(f"resumed {len(before)} finished pairs", out)
+            after, dropped = sprt.load_state(st)
+            self.assertEqual(sorted(after), list(range(10)))
+            for i in before:
+                self.assertEqual(after[i], before[i])  # kept pairs untouched
+            with open(pgn) as f:
+                text = f.read()
+            rounds = re.findall(r'\[Round "(\d+\.\d)"\]', text)
+            self.assertEqual(len(rounds), 20)
+            self.assertEqual(len(set(rounds)), 20)  # no game twice, none missing
+            m = re.search(r"final: pairs\s+(\d+) games\s+(\d+)", out)
+            self.assertEqual((m.group(1), m.group(2)), ("10", "20"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

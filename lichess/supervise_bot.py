@@ -184,10 +184,12 @@ def run_child(command, cwd, stop, log):
                 break
             log(line)
             if RATE_LIMIT.search(line):
+                # Record the server cooldown for a later unexpected client exit,
+                # but never kill the client here: a game stream may still be live.
                 reason = "rate_limit"
                 match = WAIT_SECONDS.search(line)
-                suggested_wait = float(match.group(1)) if match else 0
-                break
+                suggested_wait = max(suggested_wait, float(match.group(1))) if match else suggested_wait
+                continue
             if AUTH_ERROR.search(line):
                 reason = "auth"
                 break

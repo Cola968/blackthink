@@ -1,0 +1,9 @@
+--- (re)start 2026-12-07T12:31:46Z
+candidate /home/user/bt-bins-v04/blackthink-sing 
+baseline  /home/user/bt-bins-v04/blackthink-ref 
+tc 3+0.03, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05
+final: pairs   12 games   24  W/D/L 16/7/1  penta [0, 0, 2, 5, 5]  Elo +254.7 [+155.9, +411.9]  LLR +3.16 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs   10 games   20  penta [0, 0, 1, 4, 5]  Elo +301.3 [+188.3, +522.0]  LLR +3.51 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 10 (LLR +3.51); contiguous pairs 12, finished pairs 12
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 68 s

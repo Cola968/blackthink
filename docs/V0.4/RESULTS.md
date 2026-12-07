@@ -6,9 +6,10 @@ from `tools/openings/balanced_8ply.txt` in file order, both colours, 3 games in 
 the SPRT decision is the sequential one (pairs in opening order, first crossing latched). Early-stopped runs overstate the
 effect size; a positive result is only *kept* after independent confirmation (fresh openings, longer TC).
 
-Finished runs: 2 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
+Finished runs: 3 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
 
 | Run | Candidate (commit, bench 5 nodes) | Baseline | Games | W/D/L | Elo [95 % CI] | SPRT bounds | Decision | Forfeits | Status |
 |---|---|---|---|---|---|---|---|---|---|
 | M1_rfp_vs_ref | `rfp` 8f73be7 (bench 105281) | `ref` 98bab26 (bench 182023) | 322 | 129/118/75 | +58.8 [+31.8, +86.6] | H0 0 / H1 10 | H1 accepted (PASS) at pair 159 (LLR +2.96) | 0 | positive, needs independent confirmation |
 | M2_seeq_vs_rfp | `seeq` 8b3ed66 (bench 55472) | `rfp` 8f73be7 (bench 105281) | 520 | 202/185/133 | +46.4 [+23.4, +69.8] | H0 0 / H1 10 | H1 accepted (PASS) at pair 259 (LLR +2.99) | 0 | positive, needs independent confirmation |
+| M3_seeo_vs_seeq | `seeo` 20f25e2 (bench 53911) | `seeq` 8b3ed66 (bench 55472) | 800 | 226/340/234 | -3.5 [-21.5, +14.5] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |

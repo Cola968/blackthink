@@ -17,8 +17,9 @@ re-frozen on the corrected V0.3 and every candidate is re-measured.
 | 4 | `e1021b1` | `hist` | History with gravity and malus |
 | 5 | `fae06a8` | `cont` | Continuation history (1/2 ply) |
 | 6 | `345689e` | `lmrh` | History-dependent LMR |
+| 7 | `087eae2` | `sing` | Singular extensions with multi-cut (depth >= 8) |
 
-Not implemented yet: singular extensions, multi-table correction history, capture history, counter moves.
+Not implemented yet: multi-table correction history, capture history, counter moves.
 
 ## Evidence that exists now (correctness only)
 | Binary id | bench 5 nodes | ctest (perft, search, uci, see) | Sanitizers |
@@ -30,6 +31,7 @@ Not implemented yet: singular extensions, multi-table correction history, captur
 | hist | 54725 | pass | pending |
 | cont | 54476 | pass | pending |
 | lmrh | 54476 | pass | pending |
+| sing | 54476 (bench 10: 3385005 vs 2161843 for lmrh) | pass | pending |
 
 SEE was verified differentially against an independent python-chess implementation (`tests/test_see.py`).
 Known risk found during development (negative result, documented): history-LMR with divisor 5000
@@ -37,8 +39,8 @@ failed the regression tests "Fine #70 within 4M nodes" and "pawn ending with nul
 (over-reduction of king moves); the committed divisor 8192 passes all tests.
 
 ## Measurement plan (`docs/V0.4/queue.json`, run with `tools/run_campaign.py`)
-- **M1–M6 marginal:** each candidate vs its predecessor, SPRT H0 0 / H1 +10 Elo, up to 400 pairs, 3+0.03.
-- **C1–C6 cumulative:** each candidate vs `ref`, SPRT H0 0 / H1 +20 Elo, up to 400 pairs, 3+0.03.
+- **M1–M7 marginal:** each candidate vs its predecessor, SPRT H0 0 / H1 +10 Elo, up to 400 pairs, 3+0.03.
+- **C1–C7 cumulative:** each candidate vs `ref`, SPRT H0 0 / H1 +20 Elo, up to 400 pairs, 3+0.03.
 - Conditions identical to the V0.3 campaign (opening file in order, concurrency 3, default Hash, 1 thread).
 - Decision rule: **adopt** only if the marginal run passes (H1) and the cumulative result is not worse than
   its predecessor; **reject** if the interval lies entirely below 0 (regression) or a test fails;
@@ -53,5 +55,7 @@ failed the regression tests "Fine #70 within 4M nodes" and "pawn ending with nul
 2. Review points: RFP guards (not in check / PV / near mate scores), SEE correctness (`src/see.cpp`, incl. en
    passant, promotions, pins are ignored by design), qsearch pruning never applied when in check, history and
    continuation-history bounds (int16 table, gravity update), stale `stack_piece_` entries (set before every
-   descent incl. null move), LMR clamp `[0, depth-2]`.
+   descent incl. null move), LMR clamp `[0, depth-2]`, singular extension (exclusion search re-enters
+   `negamax` at the same ply: no TT cutoff / store / null move while excluding, `excluded_` reset before the `stop`
+   check, no second check extension, bounded by `ply < MAX_PLY/2`).
 3. Reproduce at least one marginal run with your own openings and report hardware, compiler, TC, W/D/L, Elo with CI.

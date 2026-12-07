@@ -85,6 +85,19 @@
    ]
   },
   {
+   "name": "M7_sing_vs_lmrh",
+   "candidate": "sing",
+   "baseline": "lmrh",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
    "name": "C1_rfp_vs_ref",
    "candidate": "rfp",
    "baseline": "ref",
@@ -152,6 +165,19 @@
   {
    "name": "C6_lmrh_vs_ref",
    "candidate": "lmrh",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20"
+   ]
+  },
+  {
+   "name": "C7_sing_vs_ref",
+   "candidate": "sing",
    "baseline": "ref",
    "args": [
     "--max-pairs",

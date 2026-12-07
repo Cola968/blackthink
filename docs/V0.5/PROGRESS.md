@@ -14,8 +14,8 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 | 2 | accumulator stack + feature indexing (scalar), incremental == refresh | **done** | `7180a66` | 927,972 perft-tree nodes x 4 configs + 46,704 random-playout plies: 0 mismatches |
 | 3 | BTNN loader + validation + fuzz | **done** | `7180a66` | all truncations, every header bit, 3000 payload bits, 200 random files, 19 semantic rejections |
 | 4 | AVX2 inference == scalar, speed | **done** | `7180a66` | identical on 3200 random accumulator pairs incl. max-magnitude nets; speed in `test-logs/v0.5/wp1-4/speed.txt` |
-| 5 | data pack + parallel datagen, reproducible shards | **done** | WP56COMMIT | `nnue_pack.py`, `nnue_datagen.py`; leakage/corruption tests; resumable datagen test; throughput measured (smoke scale) |
-| 6 | PyTorch trainer, checkpoints/resume, exporter, float-vs-quantised report | **done** (CPU-verified; CUDA path untested) | WP56COMMIT | 10 tests; resume bit-identical; Python reference == engine; GPU refusal without approval |
+| 5 | data pack + parallel datagen, reproducible shards | **done** | `9f28662` | `nnue_pack.py`, `nnue_datagen.py`; leakage/corruption tests; resumable datagen test; throughput measured (smoke scale) |
+| 6 | PyTorch trainer, checkpoints/resume, exporter, float-vs-quantised report | **done** (CPU-verified; CUDA path untested) | `9f28662` | 10 tests; resume bit-identical; Python reference == engine; GPU refusal without approval |
 | 7 | net #1 (needs owner's go-ahead for GPU; CPU smoke only before) | blocked: owner go-ahead + accepted V0.4 | | |
 | 8 | SPRT preparation vs accepted V0.4 | open | | |
 

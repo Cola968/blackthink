@@ -21,3 +21,7 @@ Updated PR head: `8cfe2d45fac7d4b3b54757794c50c9f7e1ee42f8`. This is a draft PR 
 ## Acceptance limits and next checks
 
 The active client completed a real casual Blitz game and stayed connected afterward. A rated game, Rapid game, prolonged reconnect soak, and recovery from a network interruption during an active game have not been independently demonstrated. The profile loading issue needs another browser check if it recurs. Keep the bot on one supervised instance, use cooldown without killing live clients, and inspect Lichess eventstream state before any manual stop.
+
+## Post-cooldown reconnect observation
+
+After the rate-limit cooldown, the foreground client session remained open for a further 90 seconds without another 429/reconnect warning. This is consistent with a healthy resumed eventstream, although no explicit HTTP 200 status was captured; treat reconnection as operationally observed, not protocol-level independently proven. The client was not restarted.

@@ -1,0 +1,6 @@
+[ 44%] Built target bt_core
+[ 55%] Built target test_perft
+[ 66%] Built target test_search
+[ 77%] Built target blackthink
+[ 88%] Built target perft
+[100%] Built target test_uci

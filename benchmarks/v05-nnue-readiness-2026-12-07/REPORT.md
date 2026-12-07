@@ -88,3 +88,5 @@ The first connected run exposed a Windows multiprocessing Named Pipe limitation 
 ## Lichess integration addendum
 
 A real casual Blitz challenge was accepted and ended by checkmate; the existing bot session remained running after the game. The profile rendered normally in the browser, so the prior endless-loading symptom was not reproduced and its frontend cause is unconfirmed. Multiple competing bot processes and HTTP 429s were confirmed earlier as eventstream instability sources. PR #7 received an independently tested Windows follow-up (9/9 supervisor tests); it remains a draft and was not merged. See `LICHESS-VALIDATION.md` for evidence, scope, and remaining checks. No token data was recorded.
+
+Live follow-up: after the server-directed 60-second eventstream cooldown, the same foreground client remained open for another 90 seconds without a new 429 or reconnect warning. This supports a stable reconnect; no HTTP status code was captured. The client was not restarted.

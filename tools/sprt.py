@@ -136,10 +136,11 @@ class Stats:
         se = math.sqrt(var / n)
         return elo_from_score(mu), elo_from_score(mu - 1.96 * se), elo_from_score(mu + 1.96 * se)
 
-    def line(self):
+    def line(self, with_wdl=True):
         e, lo, hi = self.elo_ci()
         w, d, l = self.wdl
-        return (f"pairs {self.pairs():4d} games {w + d + l:4d}  W/D/L {w}/{d}/{l}  penta {self.penta}  "
+        games = f"games {w + d + l:4d}  W/D/L {w}/{d}/{l}  " if with_wdl else f"games {2 * self.pairs():4d}  "
+        return (f"pairs {self.pairs():4d} {games}penta {self.penta}  "
                 f"Elo {e:+.1f} [{lo:+.1f}, {hi:+.1f}]  LLR {self.llr():+.2f} ({self.lower:.2f}, {self.upper:.2f})  "
                 f"forfeits c/b {self.forfeits['candidate']}/{self.forfeits['baseline']}")
 
@@ -180,7 +181,7 @@ class SeqTest:
         return self.decision
 
     def _latch(self, decision, llr):
-        self.decision, self.pairs_used, self.llr_at, self.snapshot = decision, self.next, llr, self.stats.line()
+        self.decision, self.pairs_used, self.llr_at, self.snapshot = decision, self.next, llr, self.stats.line(with_wdl=False)
 
     def verdict(self):
         return self.decision or "INCONCLUSIVE"

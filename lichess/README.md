@@ -61,3 +61,12 @@ duplicate-instance protection and stop during cooldown. No real Lichess
 requests are made by these tests. The Windows Job Object and PowerShell
 launcher must still be exercised on the actual Windows host; the live
 connection and match continuation have not been verified here.
+
+
+## Independent Windows reconnect verification (2026-12-07)
+
+- The supervisor records HTTP 429 and the server retry delay, but does not terminate a client that may still be serving an active game. Backoff applies if the client later exits unexpectedly; no extra API probes are made during cooldown.
+- The Windows start script refuses to launch if it cannot inspect processes or finds a legacy direct `lichess-bot.py` process. The supervisor's exclusive lock prevents a second supervised instance.
+- Validation on Windows: supervisor suite 9/9 passed; PowerShell parser accepted the start script. A casual Blitz challenge was accepted and the game ended by checkmate; the client remained running afterward. No rated game was started.
+- The profile rendered normally in the browser during this check. Earlier endless loading was not reproduced, so its specific frontend cause remains unconfirmed. Repeated HTTP 429s were observed while multiple client processes had existed; duplicate clients and rate limiting are confirmed instability sources, but not proven as the sole cause of the profile symptom.
+- This is a draft PR branch update, not a merge. The live client was not restarted.

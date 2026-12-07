@@ -9,6 +9,7 @@ Elo values are RELATIVE differences between Blackthink builds, never absolute or
 """
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -42,12 +43,15 @@ for run in Q["runs"]:
     if not (os.path.exists(txt) and os.path.exists(st)):
         continue
     with open(txt, encoding="utf-8") as f:
-        if not any(l.startswith("verdict:") for l in f):
-            continue
+        text = f.read()
+    if not re.search(r"^verdict:", text, re.M):
+        continue
+    mp = re.findall(r"min_pairs=(\d+)", text)
+    min_pairs = int(mp[0]) if mp else 10  # runs started before 2026-12-07 had no such option (value 10)
     recs, _ = load_state(st)
     elo0, elo1 = arg(run, "--elo0", 0.0), arg(run, "--elo1", 20.0)
     stats = Stats(elo0, elo1, 0.05, 0.05)
-    seq = SeqTest(elo0, elo1)
+    seq = SeqTest(elo0, elo1, min_pairs=min_pairs)
     wdl, forf = [0, 0, 0], 0
     for i in sorted(recs):
         r = recs[i]
@@ -58,6 +62,8 @@ for run in Q["runs"]:
         forf += len(r["forfeits"])
     e, lo, hi = stats.elo_ci()
     dec = seq.verdict() + (f" at pair {seq.pairs_used} (LLR {seq.llr_at:+.2f})" if seq.pairs_used else "")
+    if seq.pairs_used and seq.pairs_used < 30:
+        dec += f" [decided on only {seq.pairs_used} pairs: fragile]"
     c, b = run["candidate"], run["baseline"]
     cm, bm = Q["commits"], Q["bench5_nodes"]
     rows.append(f"| {name} | `{c}` {cm[c]} (bench {bm[c]}) | `{b}` {cm[b]} (bench {bm[b]}) | {2 * len(recs)} | "

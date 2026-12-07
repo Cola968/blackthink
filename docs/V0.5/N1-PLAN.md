@@ -52,3 +52,12 @@ D1 PASS, D2 PASS (0 of 3,178 opening positions in train), D3 PASS (Spearman 1.0 
 - New finding (not a gate): **every row is white-to-move** (`black to move 0.000`). Cause: 8 random opening plies + `--sample-every 4` samples only even plies. The network is colour-symmetric (side-to-move
   perspective), so a mirrored position is the same input; the training distribution is therefore not biased by this, but it halves the position variety per game and would hide a colour-dependent bug.
   Remedy for the 1 M run: odd `--sample-every` (3 or 5) so both colours appear; N1 keeps the data as generated.
+
+## Amendment 3 (2026-12-07, written AFTER the stage-1 sweep, BEFORE any stage-2 run or any engine/strength measurement)
+Stage 1 (the six pre-registered runs, 60 epochs, data = `n1-pack3`) is finished and was looked at. Two defects of the pre-registered protocol showed up; both are corrected here and the correction is stated openly:
+1. **The trainer's `val_loss` is not comparable across lambda** (it uses the run's own target, `lambda` mixes in the game result), so "lowest validation loss" is ill-posed across the 2 lambda values. Selection metric from now on:
+   **`val_score_mse` = validation MSE of sigmoid(output) against sigmoid(score/400)** (lambda 0 target) at the **final** epoch of the run (the exported checkpoint is always the final one), computed for every run by
+   `tools/nnue_evalval.py` (which also prints `val_result_mse` against the game result, for information). The six stage-1 runs are re-scored with it (table in `N1-RESULTS.md`).
+2. **All runs overfit**: the trainer's validation loss is lowest after 2-12 epochs and rises afterwards although the learning rate is still decaying (100 k rows vs ~100 k parameters). Stage 2 adds shorter cosine
+   schedules for the best stage-1 recipe: **epochs in {8, 15, 25}** at the lr/lambda of the stage-1 winner, seed 1, batch 1024. N1 = the run with the lowest final-epoch `val_score_mse` among all nine runs.
+   No other hyper-parameter (width, weight decay, batch size, seeds) is searched; the search is closed after stage 2. The winner is exported once; the net is never re-selected on strength results.

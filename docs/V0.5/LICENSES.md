@@ -34,3 +34,8 @@ together with Blackthink until the owner has decided.
 ## Network weights
 Only weights trained by this project from the data above. Every BTNN file carries the pack-manifest hash; nets are not committed to `main`; any net committed to a
 `claude/*` branch must be listed here with its training run (config, seed, manifest hash).
+
+### Committed nets
+| File | SHA-256 | Training run |
+|---|---|---|
+| `nets/blackthink-n1.bnn` (N1, BT-A1 H=128, 201,120 bytes) | `08606ae2a3f8d11075d1ad64b372cf549abd37a4b64d4baa3a6bac51a6753913` | `tools/nnue_train.py`, pack manifest `c6f13684e34f3840fbce356c33721820ccc2a4d0baad368c129543890c5c3037` (own labels: 6,500 self-play games of the seeq engine `916d339` + node-limit/UCI-flush fixes, seed 4242001, 2000 nodes; 109,782 filtered positions), `--hidden 128 --epochs 25 --batch 1024 --lr 0.001 --wdl-lambda 0 --seed 1`, CPU, torch 2.15.0, no third-party weights. All 9 runs: `docs/V0.5/N1-RESULTS.md`. |

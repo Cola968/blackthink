@@ -1,0 +1,36 @@
+{
+ "btnn": "nets/blackthink-n1.bnn",
+ "checksum": "6215fb679e49f21dcaa9c318c3a8e02669d2f5614e8f00fd9102bf31cff1bc77",
+ "engine_cross_check": {
+  "mismatches": 0,
+  "positions": 6
+ },
+ "file_sha256": "08606ae2a3f8d11075d1ad64b372cf549abd37a4b64d4baa3a6bac51a6753913",
+ "float_vs_quantised_validation": {
+  "max_abs_cp": 37.355260014534,
+  "mean_abs_cp": 8.235922237519977,
+  "p99_abs_cp": 26.251804413795472,
+  "positions": 10759
+ },
+ "hidden": 128,
+ "pack_manifest_sha256": "c6f13684e34f3840fbce356c33721820ccc2a4d0baad368c129543890c5c3037",
+ "trained_steps": 2400,
+ "weight_ranges_q": {
+  "l0b": [
+   -3,
+   83
+  ],
+  "l0w": [
+   -123,
+   118
+  ],
+  "l1b": [
+   2441,
+   62039
+  ],
+  "l1w": [
+   -20,
+   18
+  ]
+ }
+}

@@ -1,0 +1,104 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+import supervise_bot as s
+
+
+class SupervisorTests(unittest.TestCase):
+    def test_rate_limit_patterns(self):
+        for line in ["429 Client Error: Too Many Requests", "HTTP 429",
+                     "Please don't poll this endpoint", "Endpoint /api/stream/event is rate limited",
+                     "/api/stream/event is rate-limited. Will retry in 65 seconds."]:
+            self.assertIsNotNone(s.RATE_LIMIT.search(line))
+        self.assertIsNone(s.RATE_LIMIT.search("Game clock 429 milliseconds"))
+        self.assertIsNone(s.RATE_LIMIT.search("rate limiting delay configured"))
+
+    def test_backoff_at_least_minute_and_increases(self):
+        state = {"failures": 0, "not_before": 0}
+        for attempt, delay in enumerate([65, 130, 260, 520, 900], 1):
+            state = s.next_state(state, "rate_limit", 10, 1000 * attempt)
+            self.assertEqual(state["failures"], attempt)
+            self.assertEqual(state["not_before"], 1000 * attempt + delay)
+        self.assertEqual(state["failures"], s.MAX_FAILURES)
+
+    def test_suggested_wait_and_persistence(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "state.json"
+            state = s.next_state(s.load_state(path), "rate_limit", 1, 100, 1200)
+            s.save_state(path, state)
+            self.assertEqual(s.load_state(path)["not_before"], 1300)
+            self.assertEqual(s.next_state(state, "exit", 1, 101)["not_before"], 1300)
+
+    def test_healthy_run_resets_failure_streak(self):
+        state = s.next_state({"failures": 4, "not_before": 0}, "exit", 601, 100)
+        self.assertEqual(state, {"failures": 1, "not_before": 115})
+
+    def test_single_instance_lock(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "lock"
+            with s.exclusive_lock(path):
+                cmd = [sys.executable, "-c",
+                       "import sys; from pathlib import Path; from supervise_bot import exclusive_lock; "
+                       "with_lock=exclusive_lock(Path(sys.argv[1])); with_lock.__enter__()", str(path)]
+                result = subprocess.run(cmd, cwd=Path(__file__).parent, capture_output=True, timeout=5)
+                self.assertNotEqual(result.returncode, 0)
+            with s.exclusive_lock(path):
+                pass
+
+    def test_stop_interrupts_cooldown(self):
+        with tempfile.TemporaryDirectory() as root:
+            stop = Path(root) / "stop"
+            stop.touch()
+            self.assertFalse(s.wait_until(time.time() + 600, stop))
+
+    def test_child_rate_limit_is_stopped(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            script = root / "fake_client.py"
+            script.write_text("import time\nprint('Endpoint /api/stream/event is rate limited. Waiting 150 seconds',flush=True)\ntime.sleep(60)\n")
+            logs = []
+            reason, duration, delay = s.run_child([sys.executable, "-u", str(script)], root, root/"stop", logs.append)
+            self.assertEqual((reason, delay), ("rate_limit", 150))
+            self.assertLess(duration, 5)
+
+    def test_child_pipe_error_exits(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            script = root/"fake_client.py"
+            script.write_text("raise BrokenPipeError('simulated Windows client failure')\n")
+            logs = []
+            reason, duration, _ = s.run_child([sys.executable, "-u", str(script)], root, root/"stop", logs.append)
+            self.assertEqual(reason, "exit")
+            self.assertTrue(any("BrokenPipeError" in line for line in logs))
+
+    def test_no_api_requests_during_persisted_cooldown(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            script = root / "lichess-bot.py"
+            script.write_text("from pathlib import Path\nPath('launched').touch()\n")
+            logs = root / "logs"; logs.mkdir()
+            s.save_state(logs/"supervisor-state.json", {"failures": 1, "not_before": time.time()+65})
+            command = [sys.executable, str(Path(s.__file__).resolve()), "--bot-root", str(root), "--log-dir", str(logs)]
+            proc = subprocess.Popen(command, env={**os.environ, "LICHESS_BOT_TOKEN": "dummy-secret"})
+            try:
+                deadline = time.time()+5
+                while not (logs/"supervisor.log").exists() and time.time()<deadline:
+                    time.sleep(.05)
+                self.assertTrue((logs/"supervisor.log").exists())
+                self.assertFalse((root/"launched").exists())
+                (logs/"supervisor.stop").touch()
+                self.assertEqual(proc.wait(timeout=5), 0)
+                self.assertNotIn("dummy-secret", (logs/"supervisor.log").read_text())
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait()
+
+
+if __name__ == "__main__":
+    unittest.main()

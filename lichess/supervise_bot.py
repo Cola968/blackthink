@@ -1,0 +1,259 @@
+"""Supervise the official lichess-bot client without polling the Lichess API."""
+import argparse
+import contextlib
+import ctypes
+import json
+import os
+from pathlib import Path
+import queue
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+RATE_LIMIT = re.compile(
+    r"\b429\s+(?:Client Error|Too Many Requests)|"
+    r"\bHTTP\s*(?:Error\s*)?429\b|"
+    r"please don.t poll this endpoint|"
+    r"Endpoint /\S+ is rate limited|/api/\S+ is rate-limited",
+    re.I,
+)
+WAIT_SECONDS = re.compile(r"(?:waiting|retry in|retry.after[:=]?)\s+(\d+(?:\.\d+)?)\s*(?:seconds|s\b)?", re.I)
+AUTH_ERROR = re.compile(r"\b(?:401|403)\s+(?:Client Error|Unauthorized|Forbidden)", re.I)
+HEALTHY_SECONDS = 600
+MAX_FAILURES = 5
+
+
+@contextlib.contextmanager
+def exclusive_lock(path):
+    """Lock one stable file; the OS releases the lock even after a crash."""
+    with path.open("a+b") as file:
+        if file.tell() == 0:
+            file.write(b"0")
+            file.flush()
+        file.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                file.seek(0)
+                msvcrt.locking(file.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(file, fcntl.LOCK_UN)
+
+
+class ChildTree:
+    """Contain our own client subprocess tree, not unrelated Python processes."""
+    def __init__(self, command, cwd):
+        self.job = None
+        kwargs = {"start_new_session": True} if os.name != "nt" else {}
+        if os.name == "nt":
+            from ctypes import wintypes as w
+            class Basic(ctypes.Structure):
+                _fields_ = [("per_process", ctypes.c_int64), ("per_job", ctypes.c_int64),
+                            ("flags", w.DWORD), ("min_ws", ctypes.c_size_t), ("max_ws", ctypes.c_size_t),
+                            ("active", w.DWORD), ("affinity", ctypes.c_size_t),
+                            ("priority", w.DWORD), ("scheduling", w.DWORD)]
+            class IO(ctypes.Structure):
+                _fields_ = [(name, ctypes.c_uint64) for name in
+                            ("read", "write", "other", "read_bytes", "write_bytes", "other_bytes")]
+            class Extended(ctypes.Structure):
+                _fields_ = [("basic", Basic), ("io", IO)] + [
+                    (name, ctypes.c_size_t) for name in ("process_mem", "job_mem", "peak_process", "peak_job")]
+            k = ctypes.WinDLL("kernel32", use_last_error=True)
+            k.CreateJobObjectW.argtypes = [ctypes.c_void_p, w.LPCWSTR]
+            k.CreateJobObjectW.restype = w.HANDLE
+            k.SetInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD]
+            k.AssignProcessToJobObject.argtypes = [w.HANDLE, w.HANDLE]
+            k.CloseHandle.argtypes = [w.HANDLE]
+            self.k = k
+            self.job = k.CreateJobObjectW(None, None)
+            if not self.job:
+                raise ctypes.WinError(ctypes.get_last_error())
+            info = Extended()
+            info.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+            if not k.SetInformationJobObject(self.job, 9, ctypes.byref(info), ctypes.sizeof(info)):
+                k.CloseHandle(self.job)
+                raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            # A startup pipe keeps the client from launching any descendants
+            # before it has been assigned to its Windows job.
+            if os.name == "nt":
+                command = [sys.executable, "-u", "-c",
+                           "import os,sys,runpy; assert sys.stdin.buffer.read(1)==b'1'; "
+                           "sys.argv=sys.argv[1:]; sys.path.insert(0,os.getcwd()); runpy.run_path(sys.argv[0],run_name='__main__')",
+                           *command[2:]]
+            self.proc = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE,
+                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                         text=True, encoding="utf-8", errors="replace", **kwargs)
+            if self.job and not self.k.AssignProcessToJobObject(self.job, int(self.proc._handle)):
+                self.proc.kill()
+                self.proc.wait()
+                raise ctypes.WinError(ctypes.get_last_error())
+            if self.job:
+                self.proc.stdin.write("1")
+                self.proc.stdin.flush()
+            self.proc.stdin.close()
+        except BaseException:
+            if self.job:
+                self.k.CloseHandle(self.job)
+            raise
+
+    def close(self):
+        if self.job:
+            self.k.CloseHandle(self.job)
+            self.job = None
+        elif os.name != "nt":
+            try:
+                os.killpg(self.proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        if self.proc.poll() is None:
+            self.proc.kill()
+        self.proc.wait(timeout=10)
+
+
+def load_state(path):
+    if not path.exists():
+        return {"failures": 0, "not_before": 0}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data["failures"], int) or data["failures"] < 0:
+        raise ValueError("Invalid supervisor state")
+    if not isinstance(data["not_before"], (int, float)) or not 0 <= data["not_before"] < 1e12:
+        raise ValueError("Invalid supervisor cooldown")
+    return data
+
+
+def save_state(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def next_state(old, reason, uptime, now, suggested_wait=0):
+    failures = (0 if uptime >= HEALTHY_SECONDS else old["failures"]) + 1
+    delay = min(900, 65 * 2 ** min(failures - 1, 4)) if reason == "rate_limit" else min(300, 15 * 2 ** min(failures - 1, 4))
+    # Never shorten a previously recorded cooldown or a reported wait.
+    return {"failures": failures, "not_before": max(old["not_before"], now + max(delay, suggested_wait))}
+
+
+def wait_until(deadline, stop):
+    while not stop.exists():
+        remaining = deadline - time.time()
+        if remaining <= 0:
+            return True
+        time.sleep(min(.25, remaining))
+    return False
+
+
+def run_child(command, cwd, stop, log):
+    lines = queue.Queue()
+    child = ChildTree(command, cwd)
+    started = time.monotonic()
+
+    def read():
+        try:
+            for line in child.proc.stdout:
+                lines.put(line.rstrip())
+        finally:
+            lines.put(None)
+
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    reason, suggested_wait = "exit", 0
+    try:
+        while True:
+            if stop.exists():
+                reason = "stop"
+                break
+            try:
+                line = lines.get(timeout=.2)
+            except queue.Empty:
+                if child.proc.poll() is not None:
+                    break
+                continue
+            if line is None:
+                break
+            log(line)
+            if RATE_LIMIT.search(line):
+                reason = "rate_limit"
+                match = WAIT_SECONDS.search(line)
+                suggested_wait = float(match.group(1)) if match else 0
+                break
+            if AUTH_ERROR.search(line):
+                reason = "auth"
+                break
+    finally:
+        child.close()
+        reader.join(timeout=5)
+        child.proc.stdout.close()
+    return reason, time.monotonic() - started, suggested_wait
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bot-root", type=Path, required=True)
+    parser.add_argument("--log-dir", type=Path, required=True)
+    parser.add_argument("--reset-failures", action="store_true",
+                        help="Reset failure budget after manual diagnosis; preserves cooldown.")
+    args = parser.parse_args()
+    args.log_dir.mkdir(parents=True, exist_ok=True)
+    stop = args.log_dir / "supervisor.stop"
+    state_path = args.log_dir / "supervisor-state.json"
+    token = os.environ.get("LICHESS_BOT_TOKEN")
+    if not token:
+        parser.error("LICHESS_BOT_TOKEN is missing")
+    entry = args.bot_root / "lichess-bot.py"
+    if not entry.is_file():
+        parser.error("Official lichess-bot.py not found")
+    try:
+        with exclusive_lock(args.log_dir / "supervisor.lock"):
+            stop.unlink(missing_ok=True)
+            state = load_state(state_path)
+            # The first supervised launch may follow a legacy client 429.
+            if not state_path.exists():
+                state["not_before"] = time.time() + 65
+                save_state(state_path, state)
+            if args.reset_failures:
+                state["failures"] = 0
+                save_state(state_path, state)
+            with (args.log_dir / "supervisor.log").open("a", encoding="utf-8", buffering=1) as logfile:
+                def log(line):
+                    logfile.write(time.strftime("%Y-%m-%d %H:%M:%S ") + line.replace(token, "[REDACTED]") + "\n")
+                log("Supervisor started. No separate API probes.")
+                while not stop.exists():
+                    if state["failures"] >= MAX_FAILURES:
+                        log("Failure budget exhausted. Diagnose before manual reset.")
+                        return 2
+                    if not wait_until(state["not_before"], stop):
+                        break
+                    log("Starting official client.")
+                    reason, uptime, suggested = run_child(
+                        [sys.executable, "-u", str(entry.resolve())], args.bot_root, stop, log)
+                    if reason == "stop":
+                        break
+                    if reason == "auth":
+                        log("Authentication error: no automatic reconnect.")
+                        return 3
+                    state = next_state(state, reason, uptime, time.time(), suggested)
+                    save_state(state_path, state)
+                    log(f"Client {reason}; failures={state['failures']}; "
+                        f"next attempt no earlier than {time.ctime(state['not_before'])}.")
+                log("Supervisor stopped.")
+                return 0
+    except OSError as error:
+        # Do not write arbitrary process/environment contents on startup failure.
+        print(f"Supervisor refused or failed to start: {type(error).__name__}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

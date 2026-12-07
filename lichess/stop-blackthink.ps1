@@ -1,7 +1,6 @@
 $ErrorActionPreference = 'Stop'
-$PidFile = Join-Path $PSScriptRoot 'logs\lichess-bot.pid'
-if (-not (Test-Path -LiteralPath $PidFile)) { Write-Output 'No PID file. Bot may not be running.'; exit 0 }
-$BotPid = [int](Get-Content -LiteralPath $PidFile -Raw).Trim()
-$Bot = Get-Process -Id $BotPid -ErrorAction SilentlyContinue
-if ($Bot) { Stop-Process -Id $BotPid; Write-Output 'lichess-bot stopped.' } else { Write-Output 'lichess-bot is not running.' }
-Remove-Item -LiteralPath $PidFile -Force -ErrorAction SilentlyContinue
+$LogDir = Join-Path $PSScriptRoot 'logs'
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+# The supervisor stops its own child process tree. No arbitrary PID termination.
+New-Item -ItemType File -Force -Path (Join-Path $LogDir 'supervisor.stop') | Out-Null
+Write-Output 'Stop requested. Check supervisor.log for confirmation. This does not stop a legacy unsupervised process.'

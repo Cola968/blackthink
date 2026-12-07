@@ -28,6 +28,23 @@ Executed (worktree on `618fed7`, engine = release candidate `45567be`, bench 5 =
     move (`c1a3`), so `nnue_data.simulate` raises "engine omitted search score" for that game index, deterministically, and the run can never pass that index. Not observed in 60 games at
     2000 nodes (default) but not excluded; the test pipeline uses 2000 nodes. Not changed here (the rc search is frozen for acceptance); **proposed fix after acceptance:** never apply the node/time limit before
     the depth-1 iteration has completed (robustness, no heuristic). Until then datagen must use >= 2000 nodes and a failed index must be reported, not skipped (the exporter requires contiguous indices).
+    **Update 2026-12-07 (N1 run):** the first N1 generation (seed 4242001, 2000 nodes, frozen seeq binary) stopped after 6494 of 6500 games with `ValueError: game 131, ply 36: engine omitted search score`
+    (1 failing index in the 6,494+ games that were played, i.e. the failure also happens at 2000 nodes, about 1 per 6,500 games). Game 131 can never pass with the seeq binary, so that run cannot be exported (gap).
+    Decision (owner accepted seeq; this is a node-limit-only robustness change, no search/eval behaviour with time or depth limits changes): `src/search.cpp` now applies a node limit only after the depth-1
+    iteration has completed (`first_iteration_done_`), regression test `test_node_limit_robustness` in `tests/test_nnue.cpp` (the position above at `go nodes 300`, and `go nodes 1`). `bench 5` is unchanged (55472, depth-limited).
+    Evidence that the change does not alter the data: games 0-199 (excluding 131) regenerated with the patched binary have byte-identical `moves`, `samples`, `result`, `termination` to the seeq binary
+    (199/199; only `config_sha256` differs because it covers the engine hash). The N1 data were then **regenerated completely with the patched binary** (`n1-run2`) so that one directory has one engine hash;
+    the first directory (`n1-run`, 6494 games) is kept only as evidence and is not used for training. The change exists only on `claude/nnue-v05`, not on `claude/blackthink-v0.4-seeq-rc`.
+
+11. **Engine finding: unlocked flush of `cout` by the reader thread duplicates/drops UCI output lines (pre-existing in V0.4 seeq; not a Codex bug).** The regeneration run `n1-run2` stopped at game 4343 with
+    `illegal uci: 'a7b8'` (a replay of the previous bestmove), and stress replays of random indices (6 parallel workers) reproduced it: 4 failures in about 10,300 replayed games (indices 4343, 5611, 3584, 421; about 1 per
+    2,600 games, about 1 per 3e5 searches). Replaying the same index alone never failed (not deterministic). Diagnosis: with the instrumented engine the stderr log showed ONE `bestmove` send for the failing search, while the
+    engine's captured stdout (`| tee`) contained the same `bestmove` line TWICE and the GUI-side log showed a missing `info depth 4` line in another trace. Cause: `main.cpp` calls `std::ios::sync_with_stdio(false)`, and
+    `std::cin` is tied to `std::cout` by default, so every `getline` on the UCI thread flushes `cout` **without** `out_mtx_` while the search thread writes `info`/`bestmove`; with `sync_with_stdio(false)` the
+    stream buffer is not thread-safe, so output can be written twice or lost. A duplicated `bestmove` is read as the answer to the next `go` (illegal/stale move, i.e. a forfeit in a game; a lost line would be an `info`
+    line missing). Fix (output behaviour only, no search/eval change): `Uci::loop` does `in.tie(nullptr)`; test `test_input_not_tied_to_output`. Evidence the fix works is statistical (a race): see `PROGRESS.md`.
+    The same defect exists on `claude/blackthink-v0.4-seeq-rc` (916d339) and `main`'s lineage; it has **not** been changed there (the accepted base stays untouched) — **recommendation to the owner:** carry the one-line fix
+    into the V0.4 line before any release.
 
 ## Bullet vs. PyTorch (decision for phase 3)
 - **Own PyTorch trainer (`tools/nnue_train.py`) = primary.** Reasons: it can be verified end to end in this CPU-only cloud (checkpoint/resume bit-identity, export, float-vs-quantised error), it exports `BTNN` directly (no converter that could silently diverge), licences are permissive (`LICENSES.md`), and the same code runs unchanged on the RTX 4070 after the owner's go-ahead (`--device cuda`).

@@ -80,6 +80,7 @@ class Search {
   int history_[2][64][64] = {};
   Move root_pv_move_;
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
+  bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed
   int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)
 };
 

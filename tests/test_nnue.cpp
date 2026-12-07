@@ -321,6 +321,26 @@ static void test_uci(const std::string& dir) {
   check(nodes(x) == nodes(y) && x.find("bestmove") != std::string::npos, "NNUE search is deterministic at fixed depth");
 }
 
+static void test_node_limit_robustness() {
+  // Before the fix a node limit could cut the depth-1 iteration: no info line, unsearched fallback move (PIPELINE-REVIEW.md item 10).
+  std::string o = run_uci({"position fen r2q2kr/pppbn1b1/2n2p2/3pp1pp/PP1PP3/2PB1N2/2QN1P1P/R1B1R1K1 w - - 2 15", "go nodes 300"});
+  check(o.find("info depth 1 ") != std::string::npos && o.find("score ") != std::string::npos && o.find("bestmove") != std::string::npos,
+        "go nodes 300 on a tactical position still reports a completed depth-1 score");
+  o = run_uci({"position startpos", "go nodes 1"});
+  check(o.find("info depth 1 ") != std::string::npos && o.find("bestmove") != std::string::npos, "go nodes 1 reports depth 1");
+}
+
+static void test_input_not_tied_to_output() {
+  // PIPELINE-REVIEW.md item 11: a tied input stream flushes the output stream from the reader thread without the output mutex.
+  std::ostringstream tied_to;
+  std::istringstream in("quit\n");
+  in.tie(&tied_to);
+  std::ostringstream out;
+  Uci u(out);
+  u.loop(in);
+  check(in.tie() == nullptr, "Uci::loop unties the input stream from the output (no unlocked flush racing the search thread)");
+}
+
 int main(int argc, char** argv) {
   std::string dir = argc > 1 ? argv[1] : ".";
   test_sha();
@@ -329,6 +349,8 @@ int main(int argc, char** argv) {
   test_incremental();
   test_kernels();
   test_uci(dir);
+  test_node_limit_robustness();
+  test_input_not_tied_to_output();
   std::printf(fails ? "\n%d FAILED\n" : "\nall NNUE tests passed\n", fails);
   return fails ? 1 : 0;
 }

@@ -36,3 +36,19 @@ Result is reported as measured (relative Elo, one decimal, 95 % CI), also if N1 
 Scale (generate 1 M filtered positions, train on the GPU) if all of D1-D5, Q1-Q3 hold **and** the learning curve is still improving: validation loss at 100 k is at least 5 % lower than at 50 k.
 The strength result of N1 is reported but is **not** the scaling gate (a net trained on 100 k positions is not expected to win; the question for scaling is whether the pipeline is sound and data-limited).
 If a gate fails, the failure is analysed and documented first; no scaling.
+
+## Amendment 1 (2026-12-07, before any N1 data was exported or looked at)
+The first generation run (`n1-run`) failed at game index 131 (engine omitted search score at 2000 nodes, `PIPELINE-REVIEW.md` item 10). No row of that run was exported or inspected. Change: the data engine is
+**seeq + node-limit fix** (`claude/nnue-v05` search, built to `blackthink-seeq-916d339-nodefix`, SHA-256 `3b1c6c9fa8b6471d5e4a903023466c7a0a129359690ee284266c4be6d00fce34`), seed/nodes/filters unchanged, the whole
+run is regenerated (`n1-run2`). Equivalence on games 0-199 (minus 131): byte-identical game content. The baseline for the strength test stays the frozen seeq binary (`8e54ebef...`); the fix cannot influence timed games.
+
+## Amendment 2 (2026-12-07, after export/pack/QC, before any training; nothing here changes the training protocol)
+Data set built from `n1-run2` (6,500 games, all played by the patched binary): 109,782 filtered positions (train 99,023 / validation 10,759; 5,785 / 640 games; 8 shards), pack manifest
+`71e5701657b80cc5a82572f50f63f11b37b19b01aeb280e8361d74c9e1722e6b`. Full report: `docs/V0.5/n1/dataqc.md` / `.json`. Gate result as pre-registered:
+D1 PASS, D2 PASS (0 of 3,178 opening positions in train), D3 PASS (Spearman 1.0 over 10 score bins; no unknown results), D4 PASS (no weak bucket, smallest 5,386 rows), **D5 FAIL: 4 duplicate keys inside train**.
+- D5 analysis: the 4 pairs are positions of one game each (games 832, 326, 3244, 3331) with identical piece placement and side to move that differ only in castling rights (Codex's de-duplication key includes
+  castling/ep, the BTDATA record and the network do not store them). 4 of 99,023 rows = 0.004 %; no train/validation leak (overlap 0). Effect on N1: none measurable; but the gate is **not passed** and it is
+  **not loosened**: because the gates D1-D5 are the scaling condition, no scaling decision can be taken on this pack. Remedy before any larger run (to be pre-registered then): de-duplicate in `nnue_pack.py` on the stored key.
+- New finding (not a gate): **every row is white-to-move** (`black to move 0.000`). Cause: 8 random opening plies + `--sample-every 4` samples only even plies. The network is colour-symmetric (side-to-move
+  perspective), so a mirrored position is the same input; the training distribution is therefore not biased by this, but it halves the position variety per game and would hide a colour-dependent bug.
+  Remedy for the 1 M run: odd `--sample-every` (3 or 5) so both colours appear; N1 keeps the data as generated.

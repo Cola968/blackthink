@@ -38,8 +38,8 @@ from pathlib import Path
 import random
 s=list(dict.fromkeys(x.strip() for x in Path("tools/openings/balanced_8ply.txt").read_text().splitlines() if x.strip() and not x.startswith("#")))
 random.Random(20261207).shuffle(s)
-Path("pilot-openings.txt").write_text("\\n".join(s[:10])+"\\n")
-Path("main-openings.txt").write_text("\\n".join(s[10:])+"\\n")
+Path("pilot-openings.txt").write_text("\n".join(s[:10])+"\n")
+Path("main-openings.txt").write_text("\n".join(s[10:])+"\n")
 PY
 ```
 Run a pilot first to verify protocol, timing and opponent strength; use 10+0.1 or longer. Do not use pilot data for the main estimate.

@@ -5,6 +5,10 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sprt import load_state, ordered_decision  # noqa: E402
+from sprt_replay import pairs_from_pgn  # noqa: E402
+
 D = Path(__file__).resolve().parent.parent / "docs/test-logs/v0.3"
 STEPS = {"s1": "Quiescence draw detection", "s2": "Transposition table", "s3": "Principal variation search",
          "s4": "Aspiration windows", "s5": "Null-move pruning", "s6": "Late move reductions"}
@@ -22,6 +26,17 @@ def parse(path):
     g = m.groups()
     return dict(pairs=g[0], games=g[1], w=g[2], d=g[3], l=g[4], elo=g[5], lo=g[6], hi=g[7], llr=g[8],
                 forfeits=int(g[11]) + int(g[12]), verdict=v.group(1), secs=v.group(2))
+
+
+def ordered(path, elo0, elo1):
+    """Sequential decision with the pairs replayed in opening order (from the state file, else the PGN)."""
+    st = path.with_suffix(".state.jsonl")
+    if st.exists():
+        pb = {i: r["penta"] for i, r in load_state(str(st))[0].items()}
+    else:
+        pb = {i: int(round(v * 2)) for i, v in pairs_from_pgn(str(path.with_suffix(".pgn")))[0].items()}
+    dec, used, llr, _ = ordered_decision(pb, elo0, elo1)
+    return dec + (f" at pair {used} (LLR {llr:+.2f})" if used else "")
 
 
 def row(name, desc, r):
@@ -42,10 +57,22 @@ for s, d in STEPS.items():
     out.append(row(f"A_{s}", f"{s}: {d} (cumulative)", parse(D / "matches" / f"A_{s}_vs_v02.txt")))
 out += ["", "## B — marginal: each build vs. its predecessor, SPRT (alpha = beta = 0.05), up to 400 pairs", "",
         "H0/H1: Elo <= elo0 / >= elo1 (s1 vs V0.2: -15/+5 non-regression; others 0/+20).", "",
-        "| Run | Candidate vs. baseline | Games | W/D/L | Elo diff [95 % CI] | Verdict |", "|---|---|---|---|---|---|"]
+        "Verdict (log) = LLR of all finished pairs at the end of the run. Sequential decision = SPRT replayed in",
+        "opening order, first crossing of a bound decides (independent of which concurrent game finished first).",
+        "",
+        "| Run | Candidate vs. baseline | Games | W/D/L | Elo diff [95 % CI] | Verdict (log) | Sequential decision |",
+        "|---|---|---|---|---|---|---|"]
 prev = {"s1": "v02", "s2": "s1", "s3": "s2", "s4": "s3", "s5": "s4", "s6": "s5"}
 for s, d in STEPS.items():
-    out.append(row(f"B_{s}", f"{s} ({d}) vs {prev[s]}", parse(D / "matches" / f"B_{s}_vs_{prev[s]}.txt")))
+    pth = D / "matches" / f"B_{s}_vs_{prev[s]}.txt"
+    r = parse(pth)
+    line = row(f"B_{s}", f"{s} ({d}) vs {prev[s]}", r)
+    if r is not None:
+        e0, e1 = (-15.0, 5.0) if s == "s1" else (0.0, 20.0)
+        line += f" {ordered(pth, e0, e1)} |"
+    else:
+        line += " — |"
+    out.append(line)
 out += ["", "Harness null test (V0.2 vs V0.2, 200 pairs): see `null_test_v02_vs_v02.txt`.",
         "A verdict of INCONCLUSIVE means neither bound was reached; it is not evidence of 'no effect'.",
         "Negative or inconclusive results are listed as they came out.", ""]

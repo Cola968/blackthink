@@ -187,10 +187,10 @@ class SeqTest:
         return self.decision or "INCONCLUSIVE"
 
 
-def ordered_decision(penta_by_idx, elo0, elo1, alpha=0.05, beta=0.05):
+def ordered_decision(penta_by_idx, elo0, elo1, alpha=0.05, beta=0.05, min_pairs=10):
     """Replay finished pairs in opening order (contiguous prefix only).
     Returns (decision, pairs_used, llr_at_decision, contiguous_pairs)."""
-    t = SeqTest(elo0, elo1, alpha, beta)
+    t = SeqTest(elo0, elo1, alpha, beta, min_pairs=min_pairs)
     for idx in sorted(penta_by_idx):
         t.add(idx, penta_by_idx[idx])  # pairs after a gap stay pending: only the contiguous prefix counts
     return t.verdict(), t.pairs_used, t.llr_at, t.next
@@ -238,6 +238,9 @@ def main():
     ap.add_argument("--elo1", type=float, default=20.0)
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--beta", type=float, default=0.05)
+    ap.add_argument("--min-pairs", type=int, default=30,
+                    help="no SPRT decision before this many pairs (the normal approximation is unreliable for tiny "
+                         "samples; runs made before 2026-12-07 used 10)")
     ap.add_argument("--no-sprt-stop", action="store_true", help="play all pairs even after a bound is crossed")
     ap.add_argument("--pgn")
     ap.add_argument("--state", help="JSONL file with one line per finished pair; a restarted run resumes from it "
@@ -266,7 +269,7 @@ def main():
         legacy_pgn = any("pgn" not in r for r in records.values())
         if legacy_pgn and a.pgn and os.path.exists(a.pgn) and not os.path.exists(a.pgn + ".legacy-partial"):
             os.replace(a.pgn, a.pgn + ".legacy-partial")  # games of old-format records: kept, but incomplete
-    seq = SeqTest(a.elo0, a.elo1, a.alpha, a.beta)
+    seq = SeqTest(a.elo0, a.elo1, a.alpha, a.beta, min_pairs=a.min_pairs)
     for idx in sorted(records):
         seq.add(idx, records[idx]["penta"])
     pgn_out = open(a.pgn, "a" if (done_idx and not a.state) else "w") if a.pgn and not a.state else None
@@ -343,7 +346,7 @@ def main():
 
     print(f"candidate {a.candidate} {a.cand_opt or ''}\nbaseline  {a.baseline} {a.base_opt or ''}")
     print(f"tc {a.tc}, concurrency {a.concurrency}, openings {a.openings} ({len(openings)}), max pairs {a.max_pairs}, "
-          f"SPRT elo0={a.elo0} elo1={a.elo1} alpha={a.alpha} beta={a.beta}", flush=True)
+          f"SPRT elo0={a.elo0} elo1={a.elo1} alpha={a.alpha} beta={a.beta} min_pairs={a.min_pairs}", flush=True)
     if seq.decision and not a.no_sprt_stop:
         stop.set()  # the resumed state already decided the test
     t0 = time.time()

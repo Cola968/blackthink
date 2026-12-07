@@ -94,6 +94,16 @@ class SequentialDecision(unittest.TestCase):
         del data[5]  # pair 5 never finished: only the prefix 0..4 counts
         self.assertEqual(sprt.ordered_decision(data, 0, 10), ("INCONCLUSIVE", None, None, 5))
 
+    def test_min_pairs_blocks_decisions_on_tiny_samples(self):
+        data = [4, 3, 4, 4, 3, 4, 3, 4, 4, 3, 4, 4]  # 12 pairs, overwhelming for the normal approximation
+        t10 = sprt.SeqTest(0, 20, min_pairs=10)
+        t30 = sprt.SeqTest(0, 20, min_pairs=30)
+        for i, p in enumerate(data):
+            t10.add(i, p)
+            t30.add(i, p)
+        self.assertEqual(t10.verdict(), "H1 accepted (PASS)")   # how runs before 2026-12-07 decided (e.g. V0.4 C7)
+        self.assertEqual(t30.verdict(), "INCONCLUSIVE")
+
     def test_pair_fed_twice_is_rejected(self):
         t = sprt.SeqTest(0, 20)
         t.add(0, 2)

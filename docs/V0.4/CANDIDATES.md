@@ -38,6 +38,9 @@ Known risk found during development (negative result, documented): history-LMR w
 failed the regression tests "Fine #70 within 4M nodes" and "pawn ending with null-move pruning"
 (over-reduction of king moves); the committed divisor 8192 passes all tests.
 
+Sanitizers: the branch head (`22f803e`, all candidates incl. `sing`) passed ASan/UBSan (ctest 4/4) and TSan (`test_uci`); logs in
+`docs/test-logs/v0.4/sing/`. Intermediate commits were only run in Release (`pending` above = not run separately).
+
 ## Measurement plan (`docs/V0.4/queue.json`, run with `tools/run_campaign.py`)
 - **M1–M7 marginal:** each candidate vs its predecessor, SPRT H0 0 / H1 +10 Elo, up to 400 pairs, 3+0.03.
 - **C1–C7 cumulative:** each candidate vs `ref`, SPRT H0 0 / H1 +20 Elo, up to 400 pairs, 3+0.03.

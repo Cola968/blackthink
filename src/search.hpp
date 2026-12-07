@@ -13,8 +13,6 @@ constexpr int VALUE_INF = 32001;
 constexpr int VALUE_MATE = 32000;
 constexpr int VALUE_MATE_BOUND = VALUE_MATE - MAX_PLY;  // |score| >= this means forced mate
 
-constexpr int CORR_SIZE = 16384;  // entries per correction-history table
-
 struct Limits {
   int depth = MAX_PLY - 1;
   std::uint64_t nodes = 0;  // 0 = unlimited
@@ -59,12 +57,7 @@ class Search {
   int negamax(int depth, int alpha, int beta, int ply);
   int qsearch(int alpha, int beta, int ply);
   bool is_repetition() const;
-  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool use_cont = false) const;
-  int cont_score(int ply, int piece, int to) const;
-  int capture_victim(Move m) const;
-  int correction(int ply) const;
-  void update_correction(int ply, int diff, int depth);
-  void update_cont(int ply, int piece, int to, int bonus);
+  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   void check_limits();
   std::int64_t elapsed_ms() const;
   std::uint64_t nps() const;
@@ -82,19 +75,6 @@ class Search {
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
-  // Continuation history: how well a (piece, to) quiet move has worked as the reply to the move
-  // made 1 ply (index 0) and 2 plies (index 1) earlier. [prev piece][prev to][piece][to]
-  std::vector<std::int16_t> cont_ = std::vector<std::int16_t>(2 * 12 * 64 * 12 * 64, 0);
-  // Correction history: learned corrections of the static evaluation, indexed by pawn structure,
-  // by each side's non-pawn piece placement and by the previous move. Entries are in 1/256 cp.
-  std::int16_t corr_pawn_[2][CORR_SIZE] = {};
-  std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]
-  std::int16_t corr_cont_[12][64] = {};
-  std::int16_t cap_hist_[12][64][6] = {};  // capture history: [piece][to][captured type]
-  Move counter_[12][64];                   // counter moves: reply that refuted the previous move [piece][to]
-  Move excluded_[MAX_PLY + 2];         // move skipped at this ply by a singular-extension search
-  int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
-  int stack_to_[MAX_PLY + 2] = {};
   Move root_pv_move_;
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
   int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)

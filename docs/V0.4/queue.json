@@ -1,0 +1,166 @@
+{
+ "common": [
+  "--tc",
+  "3+0.03",
+  "--concurrency",
+  "3"
+ ],
+ "runs": [
+  {
+   "name": "M1_rfp_vs_ref",
+   "candidate": "rfp",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
+   "name": "M2_seeq_vs_rfp",
+   "candidate": "seeq",
+   "baseline": "rfp",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
+   "name": "M3_seeo_vs_seeq",
+   "candidate": "seeo",
+   "baseline": "seeq",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
+   "name": "M4_hist_vs_seeo",
+   "candidate": "hist",
+   "baseline": "seeo",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
+   "name": "M5_cont_vs_hist",
+   "candidate": "cont",
+   "baseline": "hist",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
+   "name": "M6_lmrh_vs_cont",
+   "candidate": "lmrh",
+   "baseline": "cont",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "10"
+   ]
+  },
+  {
+   "name": "C1_rfp_vs_ref",
+   "candidate": "rfp",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20"
+   ]
+  },
+  {
+   "name": "C2_seeq_vs_ref",
+   "candidate": "seeq",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20"
+   ]
+  },
+  {
+   "name": "C3_seeo_vs_ref",
+   "candidate": "seeo",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20"
+   ]
+  },
+  {
+   "name": "C4_hist_vs_ref",
+   "candidate": "hist",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20"
+   ]
+  },
+  {
+   "name": "C5_cont_vs_ref",
+   "candidate": "cont",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20"
+   ]
+  },
+  {
+   "name": "C6_lmrh_vs_ref",
+   "candidate": "lmrh",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "400",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20"
+   ]
+  }
+ ]
+}

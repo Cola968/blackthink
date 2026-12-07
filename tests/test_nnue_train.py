@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import nnue_export as ne  # noqa: E402
 import nnue_pack as npk  # noqa: E402
 import nnue_train as nt  # noqa: E402
-from nnue_data import atomic_text, canonical, file_digest  # noqa: E402
+from nnue_data import atomic_text, canonical, file_digest, verify_dataset  # noqa: E402
 from nnue_features import encode_fen  # noqa: E402
 
 ENGINE = os.environ.get("BT_ENGINE")
@@ -199,6 +199,17 @@ class TrainerTests(unittest.TestCase):
         if ENGINE:
             self.assertEqual(report["engine_cross_check"]["mismatches"], 0)
 
+    def test_qat_forward_matches_export_quantisation(self):
+        net = nt.BTNet(128, 17, qat=True)
+        state = net.state_dict()
+        q = ne.quantise({"ft.weight": state["ft.weight"], "b0": state["b0"],
+                         "w1": state["w1"], "b1": state["b1"]})
+        positions = random_positions(128, 19)
+        records = [npk.pack_board(b, 0, 1, i) for i, b in enumerate(positions)]
+        data = np.frombuffer(b"".join(records), dtype=np.uint8).reshape(-1, 32).copy()
+        err = ne.float_vs_quantised(net, q, data, batch=32)
+        self.assertLess(err["max_abs_cp"], 1.1, err)  # integer centipawn truncation contributes < 1 cp
+
     def test_bounds_are_enforced_by_the_exporter(self):
         z = lambda *s: np.zeros(s, dtype=np.int64)  # noqa: E731
         ok = ne.QNet(z(768, 16), z(16), z(8, 32), z(8))
@@ -238,8 +249,12 @@ class RealPipeline(unittest.TestCase):
             r = sh(ROOT / "tools/nnue_datagen.py", "--engine", ENGINE, "--source-commit", commit, "--out", t / "run", "--games", 24,
                    "--workers", 2, "--nodes", 2000)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            r = sh(ROOT / "tools/nnue_data.py", "export", "--source", t / "run", "--out", t / "data", "--shards", 2, "--validation-percent", 25)
+            r = sh(ROOT / "tools/nnue_data.py", "export", "--source", t / "run", "--out", t / "data", "--shards", 2,
+                   "--validation-percent", 25, "--exclude-openings", ROOT / "tools/openings/balanced_8ply.txt")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertGreater(verify_dataset(t / "data")["positions"], 0)
+            manifest = json.loads((t / "data/manifest.json").read_text())
+            self.assertTrue(manifest["export"]["opening_exclusion_positions"])
             self.assertEqual(sh(ROOT / "tools/nnue_pack.py", "pack", "--dataset", t / "data", "--out", t / "pack").returncode, 0)
             self.assertEqual(sh(ROOT / "tools/nnue_pack.py", "verify", "--pack", t / "pack").returncode, 0)
             # the generator is resumable and byte-compatible: a second call with more games only plays the new ones
@@ -254,3 +269,4 @@ class RealPipeline(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+

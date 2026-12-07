@@ -17,6 +17,9 @@ std::string format_score(int s) {
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
+  std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
+  std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
+  std::memset(corr_cont_, 0, sizeof(corr_cont_));
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
 }
@@ -90,6 +93,47 @@ void Search::update_cont(int ply, int piece, int to, int bonus) {
     v += bonus - v * std::abs(bonus) / HISTORY_MAX;
     h = std::int16_t(v);
   }
+}
+
+// --- Correction history -------------------------------------------------------------------------
+static constexpr int CORR_GRAIN = 256;
+static constexpr int CORR_LIMIT = 64 * CORR_GRAIN;  // an entry never corrects by more than 64 cp
+
+static U64 splitmix(U64 z) {
+  z += 0x9E3779B97F4A7C15ULL;
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+  return z ^ (z >> 31);
+}
+static int pawn_index(const Position& p) {
+  U64 k = splitmix(p.pieces(WHITE, PAWN)) ^ ((splitmix(p.pieces(BLACK, PAWN) ^ 0xC0FFEEULL) << 17) | 1);
+  return int(k >> 40) & (CORR_SIZE - 1);
+}
+static int nonpawn_index(const Position& p, Color c) {
+  U64 k = 0;
+  for (int t = KNIGHT; t <= KING; ++t) k ^= splitmix(p.pieces(c, PieceType(t)) + U64(t) * 0x1234567ULL);
+  return int(splitmix(k) >> 40) & (CORR_SIZE - 1);
+}
+
+int Search::correction(int ply) const {
+  int sum = corr_pawn_[pos_.side][pawn_index(pos_)] + corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)] +
+            corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)];
+  int n = 3;
+  if (ply >= 1 && stack_piece_[ply] != NO_PIECE) { sum += corr_cont_[stack_piece_[ply]][stack_to_[ply]]; ++n; }
+  return sum / (n * CORR_GRAIN);
+}
+
+void Search::update_correction(int ply, int diff, int depth) {
+  const int target = std::clamp(diff, -64, 64) * CORR_GRAIN;
+  const int w = std::min(depth + 1, 16);
+  auto upd = [&](std::int16_t& e) {
+    int v = e + (target - e) * w / 256;
+    e = std::int16_t(std::clamp(v, -CORR_LIMIT, CORR_LIMIT));
+  };
+  upd(corr_pawn_[pos_.side][pawn_index(pos_)]);
+  upd(corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)]);
+  upd(corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)]);
+  if (ply >= 1 && stack_piece_[ply] != NO_PIECE) upd(corr_cont_[stack_piece_[ply]][stack_to_[ply]]);
 }
 
 void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool use_cont) const {
@@ -254,7 +298,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   Move best_move;
 
   // Static evaluation, computed once per node (not meaningful in check).
-  const int static_eval = in_check ? -VALUE_INF : evaluate(pos_);
+  // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
+  const bool corr_ok = pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
+  const int raw_eval = in_check ? -VALUE_INF : evaluate(pos_);
+  const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
 
   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
@@ -383,7 +430,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     if (quiet && n_tried < 64) tried_quiets[n_tried++] = m;
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  if (!excluding) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  if (!excluding) {
+    // Learn from the search: how far did the result lie from the raw static evaluation? Only
+    // quiet best moves and bounds that are informative about the evaluation are used.
+    if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
+        !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
+      update_correction(ply, best - raw_eval, depth);
+    tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  }
   return best;
 }
 

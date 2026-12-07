@@ -1,0 +1,6 @@
+OK v0.2 e03650126bf68c7e7b45c2c18c9c4677a6a9f985 36 files
+OK v0.3 de7ba5d6d255bc6fd4e5a16688c2a710a2e8af0a 129 files
+OK v0.4 0d8990ebce33da0d18f8e853cdc20ed7c5e7982c 124 files
+OK evolution 9c4abdcfb102c4e6857f1decad9d441c6d7a7d41 113 files
+OK studio a874003c2dcc8c9ce0399ea4c3f6cb0717b001cc 106 files
+All recorded files and Git tree hashes verified.

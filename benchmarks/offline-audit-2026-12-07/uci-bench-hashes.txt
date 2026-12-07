@@ -1,0 +1,107 @@
+--- v0.2 UCI
+id name Blackthink 0.2
+id author Blackthink contributors
+option name Move Overhead type spin default 30 min 0 max 5000
+option name Ponder type check default false
+uciok
+readyok
+--- v0.2 bench 5
+rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 -> bestmove b1c3 score cp 26 nodes 17966
+r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1 -> bestmove e2a6 score cp 41 nodes 438824
+8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1 -> bestmove b4f4 score cp 38 nodes 27512
+r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1 -> bestmove c4c5 score cp -526 nodes 234905
+rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8 -> bestmove d7c8q score cp 524 nodes 103576
+r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10 -> bestmove b2b4 score cp 12 nodes 643854
+r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3 -> bestmove b1c3 score cp 25 nodes 82215
+6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1 -> bestmove d1d8 score mate 1 nodes 21
+Nodes searched: 1548873
+Time (ms): 2636
+NPS: 587584
+--- v0.3 UCI
+id name Blackthink 0.2
+id author Blackthink contributors
+option name Hash type spin default 16 min 1 max 4096
+option name Clear Hash type button
+option name Move Overhead type spin default 30 min 0 max 5000
+option name Ponder type check default false
+uciok
+readyok
+--- v0.3 bench 5
+rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 -> bestmove b1c3 score cp 26 nodes 3438
+r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1 -> bestmove e2a6 score cp 41 nodes 34647
+8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1 -> bestmove b4f4 score cp 38 nodes 7506
+r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1 -> bestmove c4c5 score cp -526 nodes 72985
+rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8 -> bestmove d7c8q score cp 524 nodes 11764
+r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10 -> bestmove c3d5 score cp 7 nodes 41251
+r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3 -> bestmove b1c3 score cp 25 nodes 10409
+6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1 -> bestmove d1d8 score mate 1 nodes 23
+Nodes searched: 182023
+Time (ms): 374
+NPS: 486692
+--- v0.4 UCI
+id name Blackthink 0.2
+id author Blackthink contributors
+option name Hash type spin default 16 min 1 max 4096
+option name Clear Hash type button
+option name Move Overhead type spin default 30 min 0 max 5000
+option name Ponder type check default false
+uciok
+readyok
+--- v0.4 bench 5
+rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 -> bestmove b1c3 score cp 26 nodes 2940
+r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1 -> bestmove e2a6 score cp 41 nodes 14874
+8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1 -> bestmove b4f4 score cp 55 nodes 4641
+r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1 -> bestmove c4c5 score cp -508 nodes 13548
+rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8 -> bestmove d7c8q score cp 526 nodes 1970
+r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10 -> bestmove c3d5 score cp 13 nodes 8920
+r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3 -> bestmove d2d4 score cp 25 nodes 7560
+6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1 -> bestmove d1d8 score mate 1 nodes 23
+Nodes searched: 54476
+Time (ms): 132
+NPS: 412696
+--- SHA256
+
+Algorithm : SHA256
+Hash      : 9287DB8D1949621E3742DE0D28AB50CD9D2F195F76C395711FE87A8B7F4FF76D
+Path      : C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-offline-2026-12-07\Blackthink-Offline\build-v0.2\blackthink.exe
+
+Algorithm : SHA256
+Hash      : 107BFFD7779DFE024185E52A255EA56DA5391BB2CA75C82EA05748E88F069428
+Path      : C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-offline-2026-12-07\Blackthink-Offline\build-v0.3\blackthink.exe
+
+Algorithm : SHA256
+Hash      : F3E45B1B3E7FDD8C18F557AC0DB11E8704988AF7C1C0AEFAE631474F99DF0409
+Path      : C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-offline-2026-12-07\Blackthink-Offline\build-v0.4\blackthink.exe
+
+--- Local Stockfish
+Stockfish 19 by the Stockfish developers (see AUTHORS file)
+id name Stockfish 19
+id author the Stockfish developers (see AUTHORS file)
+
+option name Debug Log File type string default <empty>
+option name NumaPolicy type string default auto
+option name Threads type spin default 1 min 1 max 1024
+option name Hash type spin default 16 min 1 max 33554432
+option name Clear Hash type button
+option name Ponder type check default false
+option name MultiPV type spin default 1 min 1 max 256
+option name Skill Level type spin default 20 min 0 max 20
+option name Move Overhead type spin default 10 min 0 max 5000
+option name nodestime type spin default 0 min 0 max 10000
+option name UCI_Chess960 type check default false
+option name UCI_LimitStrength type check default false
+option name UCI_Elo type spin default 1320 min 1320 max 3190
+option name UCI_ShowWDL type check default false
+option name SyzygyPath type string default <empty>
+option name SyzygyProbeDepth type spin default 1 min 1 max 100
+option name Syzygy50MoveRule type check default true
+option name SyzygyProbeLimit type spin default 7 min 0 max 7
+option name EvalFile type string default nn-1a298aa575a0.nnue
+uciok
+
+Algorithm : SHA256
+Hash      : 45BC8E4969147DB9C2EB533810637994619BFF0EACC81CCFD9854394901BCBD0
+Path      : C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\stockfish\stockfish\stockfish-windows-x86-64-universal.exe
+
+--- fastchess
+fastchess alpha 1.8.3 compiled for windows-latest 20261107-d7b47e8 (CI)

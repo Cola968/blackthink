@@ -1,0 +1,11 @@
+Test project C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/blackthink-offline-2026-12-07/Blackthink-Offline/build-v0.4
+    Start 1: perft
+1/3 Test #1: perft ............................   Passed    0.82 sec
+    Start 2: search
+2/3 Test #2: search ...........................   Passed   11.33 sec
+    Start 3: uci
+3/3 Test #3: uci ..............................   Passed    1.78 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =  13.96 sec

@@ -1,0 +1,53 @@
+[
+  {
+    "id": "smoke",
+    "kind": "search",
+    "hypothesis": "runner plumbing only",
+    "provenance": null,
+    "baseline_sha256": "107bffd7779dfe024185e52a255ea56da5391bb2ca75c82ea05748e88f069428",
+    "candidate_sha256": "107bffd7779dfe024185e52a255ea56da5391bb2ca75c82ea05748e88f069428",
+    "screen": {
+      "pairs": 1,
+      "games": 2,
+      "wdl": [
+        1,
+        1,
+        0
+      ],
+      "elo": null,
+      "lower": null,
+      "upper": null,
+      "llr": 0.0,
+      "llr_lower": -2.94,
+      "llr_upper": 2.94,
+      "forfeits": [
+        0,
+        0
+      ],
+      "verdict": "INCONCLUSIVE",
+      "measurement": "smoke_not_rating"
+    },
+    "confirm": {
+      "pairs": 1,
+      "games": 2,
+      "wdl": [
+        1,
+        0,
+        1
+      ],
+      "elo": null,
+      "lower": null,
+      "upper": null,
+      "llr": 0.0,
+      "llr_lower": -2.94,
+      "llr_upper": 2.94,
+      "forfeits": [
+        0,
+        0
+      ],
+      "verdict": "INCONCLUSIVE",
+      "measurement": "smoke_not_rating"
+    },
+    "status": "smoke_only"
+  }
+]

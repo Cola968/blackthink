@@ -1,5 +1,7 @@
 # NNUE interface (design, nothing trained yet)
 
+> **Superseded in part (2026-12-07):** the file format and the first architecture are now defined by `docs/V0.5/CONTRACT.md` (768 features, H = 128, SCReLU, BTNN v1 with SHA-256). This document keeps the Evaluator interface and the test plan.
+
 Scope: prepare the engine so that a first network can be trained and plugged in later. This phase
 contains **no neural network, no training, no weights**. Roadmap V0.4 per `docs/ROADMAP.md`: scalar
 and SIMD paths must agree exactly.

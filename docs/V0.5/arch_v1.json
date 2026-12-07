@@ -1,0 +1,26 @@
+{
+  "arch_id": 1,
+  "name": "BT-A1: (768 -> H)x2 -> 1, SCReLU, 8 output buckets",
+  "feature_set": {
+    "id": 1,
+    "num_features": 768,
+    "index": "rel_color * 384 + piece_type * 64 + oriented_square",
+    "piece_type_order": ["pawn", "knight", "bishop", "rook", "queen", "king"],
+    "rel_color": "0 = piece belongs to the perspective's side, 1 = opponent piece",
+    "oriented_square": "square (a1 = 0, h8 = 63) for the white perspective, square ^ 56 (vertical mirror) for the black perspective",
+    "max_active_features": 32
+  },
+  "hidden": {"initial": 128, "multiple_of": 16, "max": 512},
+  "activation": {"id": 1, "name": "SCReLU", "float": "clamp(x, 0, 1)^2", "quantised": "clamp(x_q, 0, QA)^2"},
+  "output_buckets": {"count": 8, "selector": "(popcount(all pieces) - 2) / 4", "range_of_piece_count": [2, 32]},
+  "quantisation": {"QA": 255, "QB": 64, "SCALE": 400,
+                   "l0_weights": "int16 = round(w * QA), |q| <= 505 enforced",
+                   "l0_bias": "int16 = round(b * QA)",
+                   "l1_weights": "int16 = round(w * QB), |q| <= 128 enforced",
+                   "l1_bias": "int32 = round(b * QA * QA * QB)",
+                   "output": "cp = trunc_toward_zero(((S + l1_bias) * SCALE) / (QA * QA * QB)), S exact in int64",
+                   "eval_limit_cp": 20000},
+  "training": {"loss": "mean((sigmoid(out) - (lambda * wdl + (1 - lambda) * sigmoid(score_cp / SCALE)))^2)",
+               "out_to_cp": "cp = out * SCALE", "weight_clip": 1.98},
+  "file": {"magic": "BTNN", "version": 1, "endianness": "little", "header_bytes": 128, "checksum": "SHA-256 of the payload"}
+}

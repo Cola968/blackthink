@@ -91,6 +91,7 @@ class Search {
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]
   std::int16_t corr_cont_[12][64] = {};
   std::int16_t cap_hist_[12][64][6] = {};  // capture history: [piece][to][captured type]
+  Move counter_[12][64];                   // counter moves: reply that refuted the previous move [piece][to]
   Move excluded_[MAX_PLY + 2];         // move skipped at this ply by a singular-extension search
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};

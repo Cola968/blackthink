@@ -1,4 +1,0 @@
---- (re)start 2026-12-07T16:44:18Z
-candidate /home/user/bt-bins-v04/blackthink-lmrh 
-baseline  /home/user/bt-bins-v04/blackthink-cont 
-tc 3+0.03, concurrency 3, openings /home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30

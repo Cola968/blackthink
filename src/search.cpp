@@ -114,6 +114,8 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, 
   }
 }
 
+static constexpr int LMR_HISTORY_DIVISOR = 8192;
+
 // LMR reduction in plies by depth and move number: 0.75 + ln(depth) * ln(moveNumber) / 2.25
 static const struct LmrTable {
   int t[64][64];
@@ -298,6 +300,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const int moved = pos_.piece_on(m.from());
+    const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + cont_score(ply, moved, m.to()) : 0;
     stack_piece_[ply + 1] = moved;
     stack_to_[ply + 1] = m.to();
     Undo u;
@@ -309,6 +312,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     int r = 0;
     if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
       r = LMR[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+      // History-dependent: moves that have recently caused cutoffs are reduced less, moves that
+      // have repeatedly failed are reduced more (at most two plies either way).
+      r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
       r = std::clamp(r, 0, depth - 2);
     }
     // Principal variation search: the first move gets the full window; later moves are

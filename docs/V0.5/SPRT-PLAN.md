@@ -4,7 +4,7 @@ No net exists yet; this plan fixes the procedure in advance so that the result c
 differences between Blackthink builds, one decimal, 95 % CI (`tools/sprt.py`). Binding rules: `docs/handover/V0.5-START.md` section 6.
 
 ## Preconditions (all must hold before the first game)
-1. Codex has independently accepted V0.4 (`codex/review-v04`, or the fallback `seeq` decision); `claude/nnue-v05` is rebased onto exactly that source and **all gates are rerun**
+1. The V0.4 source is released (current state: preselected fallback `seeq` after `codex/review-v04`, `claude/blackthink-v0.4-seeq-rc` @ `916d339`, see `PROGRESS.md`); `claude/nnue-v05` contains exactly that source plus the NNUE additions and **all gates are rerun** on the final commit
    (`ctest` 7/7, ASan/UBSan, TSan, `test_nnue`, bench 5 of the NNUE build with `EvalFile` empty == bench 5 of the accepted build).
 2. The net was trained from a manifest-hashed pack (`nnue_pack verify`), exported with the report of `tools/nnue_export.py` (float-vs-quantised error published, engine cross-check 0 mismatches),
    and its hash is recorded in `docs/V0.5/PROGRESS.md`. The owner has approved any GPU use.

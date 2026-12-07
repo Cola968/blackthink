@@ -1,0 +1,15 @@
+test_pack_verify_detects_leakage_and_corruption (__main__.DataTests.test_pack_verify_detects_leakage_and_corruption) ... ok
+test_record_roundtrip_and_features_match_codex_oracle (__main__.DataTests.test_record_roundtrip_and_features_match_codex_oracle) ... ok
+test_python_reference_equals_engine_on_random_nets (__main__.EngineCrossCheck.test_python_reference_equals_engine_on_random_nets) ... ok
+test_datagen_export_pack_train_export_engine (__main__.RealPipeline.test_datagen_export_pack_train_export_engine) ... ok
+test_bounds_are_enforced_by_the_exporter (__main__.TrainerTests.test_bounds_are_enforced_by_the_exporter) ... ok
+test_changed_configuration_cannot_resume (__main__.TrainerTests.test_changed_configuration_cannot_resume) ... ok
+test_export_quantisation_report_and_loader (__main__.TrainerTests.test_export_quantisation_report_and_loader) ... ok
+test_gpu_needs_owner_approval (__main__.TrainerTests.test_gpu_needs_owner_approval) ... ok
+test_loss_decreases_and_weights_stay_inside_the_clip (__main__.TrainerTests.test_loss_decreases_and_weights_stay_inside_the_clip) ... ok
+test_resume_is_bit_identical (__main__.TrainerTests.test_resume_is_bit_identical) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 72.205s
+
+OK

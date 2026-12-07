@@ -16,6 +16,7 @@ std::string format_score(int s) {
 
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
+  std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
 }
@@ -66,7 +67,32 @@ static constexpr int HISTORY_MAX = 16384;
 static int history_bonus(int depth) { return std::min(170 * depth - 80, 1700); }
 static void update_history(int& h, int bonus) { h += bonus - h * std::abs(bonus) / HISTORY_MAX; }
 
-void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
+static std::size_t cont_index(int table, int pp, int pt, int piece, int to) {
+  return ((((std::size_t(table) * 12 + pp) * 64 + pt) * 12 + piece) * 64) + to;
+}
+
+int Search::cont_score(int ply, int piece, int to) const {
+  int sum = 0;
+  for (int t = 0; t < 2; ++t) {
+    int back = ply - t;  // stack index of the earlier move: ply (1 ply back), ply-1 (2 plies back)
+    if (back >= 1 && stack_piece_[back] != NO_PIECE)
+      sum += cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
+  }
+  return sum;
+}
+
+void Search::update_cont(int ply, int piece, int to, int bonus) {
+  for (int t = 0; t < 2; ++t) {
+    int back = ply - t;
+    if (back < 1 || stack_piece_[back] == NO_PIECE) continue;
+    std::int16_t& h = cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
+    int v = h;
+    v += bonus - v * std::abs(bonus) / HISTORY_MAX;
+    h = std::int16_t(v);
+  }
+}
+
+void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool use_cont) const {
   for (int i = 0; i < l.n; ++i) {
     Move m = l.m[i];
     int s;
@@ -80,7 +106,10 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
-    else s = history_[pos_.side][m.from()][m.to()];
+    else {
+      s = history_[pos_.side][m.from()][m.to()];
+      if (use_cont) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
+    }
     scores[i] = s;
   }
 }
@@ -236,6 +265,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     Undo u;
     pos_.make_null(u);
     keys_.push_back(pos_.key());
+    stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
     after_null_[ply + 1] = false;
@@ -257,7 +287,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
-  score_moves(l, scores, ply, first);
+  score_moves(l, scores, ply, first, true);
 
   int best = -VALUE_INF;
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
@@ -267,6 +297,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     Move m = l.m[i];
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
+    const int moved = pos_.piece_on(m.from());
+    stack_piece_[ply + 1] = moved;
+    stack_to_[ply + 1] = m.to();
     Undo u;
     pos_.make(m, u);
     keys_.push_back(pos_.key());
@@ -305,8 +338,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
             // The cutoff move is rewarded, every quiet move searched before it is penalised.
             int bonus = history_bonus(depth);
             update_history(history_[pos_.side][m.from()][m.to()], bonus);
-            for (int q = 0; q < n_tried; ++q)
-              update_history(history_[pos_.side][tried_quiets[q].from()][tried_quiets[q].to()], -bonus);
+            update_cont(ply, moved, m.to(), bonus);
+            for (int q = 0; q < n_tried; ++q) {
+              Move t = tried_quiets[q];
+              update_history(history_[pos_.side][t.from()][t.to()], -bonus);
+              update_cont(ply, pos_.piece_on(t.from()), t.to(), -bonus);
+            }
           }
           break;
         }

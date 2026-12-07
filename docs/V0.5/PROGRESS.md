@@ -17,7 +17,7 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 | 5 | data pack + parallel datagen, reproducible shards | **done** | `9f28662` | `nnue_pack.py`, `nnue_datagen.py`; leakage/corruption tests; resumable datagen test; throughput measured (smoke scale) |
 | 6 | PyTorch trainer, checkpoints/resume, exporter, float-vs-quantised report | **done** (CPU-verified; CUDA path untested) | `9f28662` | 10 tests; resume bit-identical; Python reference == engine; GPU refusal without approval |
 | 7 | net #1 (needs owner's go-ahead for GPU; CPU smoke only before) | blocked: owner go-ahead + accepted V0.4 | | |
-| 8 | SPRT preparation vs accepted V0.4 | open | | |
+| 8 | SPRT preparation vs accepted V0.4 | **prepared** (nothing run) | WP8COMMIT | `SPRT-PLAN.md`, `sprt_manifest.template.json` (dry run ok), harness smoke with a random net |
 
 ## Log (newest last)
 ### 2026-12-07 — Phase 1
@@ -46,3 +46,7 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 - Mutation checks (by hand): resume without optimizer state, floor instead of truncation in the reference, unmirrored black perspective in the decoder: each makes its test fail.
 - **Finding (engine, not fixed):** tiny node limits can abort depth 1 -> no `info` line -> datagen cannot pass that game index (details and proposed post-acceptance fix in `PIPELINE-REVIEW.md` item 10). Datagen uses >= 2000 nodes.
 - Measured: datagen ~1.0 M kept positions/hour with 4 workers at 2000 nodes (`--sample-every 1`, 60-game smoke run only); CPU training 71.7 k positions/s (H=128, batch 16384). No real net trained; no strength claim.
+
+### 2026-12-07 — Phase 4, SPRT preparation (WP8)
+- `docs/V0.5/SPRT-PLAN.md` + `docs/V0.5/sprt_manifest.template.json` (N1/N2/N3 vs the accepted V0.4 build, `--min-pairs 30`, H0 0 / H1 +10, fresh-opening replication, long TC). `run_campaign.py --dry-run` parses it. Functional smoke: 6 pairs random-net vs classical at 1+0.01: 0/0/12, no forfeit/crash (shows the net is used; not a strength test).
+- Status of the user's Phase 4 list: classical unchanged (bench 54080, 5 old ctests); incremental == refresh and AVX2 == scalar (gates 2/3); corrupt files / overflows (loader bounds, max-magnitude tests) / memory errors (ASan+UBSan+TSan logs) done; inference speed measured; SPRT prepared.

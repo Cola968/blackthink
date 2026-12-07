@@ -10,10 +10,10 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 | WP | Content | Status | Commit | Evidence |
 |---|---|---|---|---|
 | P1 | Phase 1: review of Codex pipeline, licences, contract | **done** | `e095236` | `PIPELINE-REVIEW.md`, `LICENSES.md`, `CONTRACT.md`, `arch_v1.json` |
-| 1 | `Evaluator` refactor, classical unchanged | **done** (provisional base `45567be`) | WPCOMMIT | bench 5 = 54080 identical, ctest 5/5 old tests, ASan/UBSan |
-| 2 | accumulator stack + feature indexing (scalar), incremental == refresh | **done** | WPCOMMIT | 927,972 perft-tree nodes x 4 configs + 46,704 random-playout plies: 0 mismatches |
-| 3 | BTNN loader + validation + fuzz | **done** | WPCOMMIT | all truncations, every header bit, 3000 payload bits, 200 random files, 19 semantic rejections |
-| 4 | AVX2 inference == scalar, speed | **done** | WPCOMMIT | identical on 3200 random accumulator pairs incl. max-magnitude nets; speed in `test-logs/v0.5/wp1-4/speed.txt` |
+| 1 | `Evaluator` refactor, classical unchanged | **done** (provisional base `45567be`) | `7180a66` | bench 5 = 54080 identical, ctest 5/5 old tests, ASan/UBSan |
+| 2 | accumulator stack + feature indexing (scalar), incremental == refresh | **done** | `7180a66` | 927,972 perft-tree nodes x 4 configs + 46,704 random-playout plies: 0 mismatches |
+| 3 | BTNN loader + validation + fuzz | **done** | `7180a66` | all truncations, every header bit, 3000 payload bits, 200 random files, 19 semantic rejections |
+| 4 | AVX2 inference == scalar, speed | **done** | `7180a66` | identical on 3200 random accumulator pairs incl. max-magnitude nets; speed in `test-logs/v0.5/wp1-4/speed.txt` |
 | 5 | data pack + parallel datagen, reproducible shards | open | | |
 | 6 | PyTorch trainer, checkpoints/resume, exporter, float-vs-quantised report | open | | |
 | 7 | net #1 (needs owner's go-ahead for GPU; CPU smoke only before) | blocked: owner go-ahead + accepted V0.4 | | |

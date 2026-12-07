@@ -357,6 +357,23 @@
    ]
   },
   {
+   "name": "F1L_f1_vs_ref_10s_fresh",
+   "candidate": "f1",
+   "baseline": "ref",
+   "args": [
+    "--max-pairs",
+    "200",
+    "--elo0",
+    "0",
+    "--elo1",
+    "20",
+    "--openings",
+    "/home/user/bt-v04/tools/openings/balanced_8ply_confirm.txt",
+    "--tc",
+    "10+0.1"
+   ]
+  },
+  {
    "name": "S1_sing_vs_lmrh_10s_fresh",
    "candidate": "sing",
    "baseline": "lmrh",

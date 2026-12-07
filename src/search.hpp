@@ -59,6 +59,7 @@ class Search {
   bool is_repetition() const;
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool use_cont = false) const;
   int cont_score(int ply, int piece, int to) const;
+  int capture_victim(Move m) const;
   void update_cont(int ply, int piece, int to, int bonus);
   void check_limits();
   std::int64_t elapsed_ms() const;
@@ -80,6 +81,7 @@ class Search {
   // Continuation history: how well a (piece, to) quiet move has worked as the reply to the move
   // made 1 ply (index 0) and 2 plies (index 1) earlier. [prev piece][prev to][piece][to]
   std::vector<std::int16_t> cont_ = std::vector<std::int16_t>(2 * 12 * 64 * 12 * 64, 0);
+  std::int16_t cap_hist_[12][64][6] = {};  // capture history: [piece][to][captured type]
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};
   Move root_pv_move_;

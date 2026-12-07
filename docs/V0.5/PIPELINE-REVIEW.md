@@ -23,6 +23,11 @@ Executed (worktree on `618fed7`, engine = release candidate `45567be`, bench 5 =
 7. Replay validation in Python (`board.is_game_over(claim_draw=True)` per ply, `board.outcome(claim_draw=True)`) probably costs more than linear time per game because repetition checks scan the move stack; this is a suspicion from reading the code, **not measured**. Throughput of generate + validate must be measured before data volume is planned.
 8. The generator accepts only executables whose UCI name starts with "blackthink" and records `source_commit` as an operator-supplied string; the binary hash is what is verifiable. Datagen runs must record both and use a frozen, accepted engine (V0.4 acceptance first).
 9. Sharding is `position_id % shards` and the split is by game: shard files are therefore not shuffled across games; the trainer shuffles in memory per epoch (seeded), the packer keeps shard order for reproducibility.
+10. **Engine finding that breaks resumable generation (not a Codex bug).** With a tiny node limit the V0.4 search can be stopped before depth 1 completes
+    (reproduced: `go nodes 300`, game 5 ply 28 of the default seed, FEN `r2q2kr/pppbn1b1/2n2p2/3pp1pp/PP1PP3/2PB1N2/2QN1P1P/R1B1R1K1 w - - 2 15`): the engine then prints **no `info` line** and plays the fallback
+    move (`c1a3`), so `nnue_data.simulate` raises "engine omitted search score" for that game index, deterministically, and the run can never pass that index. Not observed in 60 games at
+    2000 nodes (default) but not excluded; the test pipeline uses 2000 nodes. Not changed here (the rc search is frozen for acceptance); **proposed fix after acceptance:** never apply the node/time limit before
+    the depth-1 iteration has completed (robustness, no heuristic). Until then datagen must use >= 2000 nodes and a failed index must be reported, not skipped (the exporter requires contiguous indices).
 
 ## Bullet vs. PyTorch (decision for phase 3)
 - **Own PyTorch trainer (`tools/nnue_train.py`) = primary.** Reasons: it can be verified end to end in this CPU-only cloud (checkpoint/resume bit-identity, export, float-vs-quantised error), it exports `BTNN` directly (no converter that could silently diverge), licences are permissive (`LICENSES.md`), and the same code runs unchanged on the RTX 4070 after the owner's go-ahead (`--device cuda`).

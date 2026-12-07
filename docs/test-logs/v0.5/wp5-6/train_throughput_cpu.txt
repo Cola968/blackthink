@@ -1,0 +1,5 @@
+# CPU training throughput of tools/nnue_train.py (cloud VM, no GPU; torch 2.15.0+cu132)
+model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
+H=128 batch=16384: 229 ms/step, 71,681 positions/s (decode share 26 ms) on CPU, 4 threads
+H=256 batch=16384: 317 ms/step, 51,764 positions/s (decode share 25 ms) on CPU, 4 threads
+H=128 batch=4096: 50 ms/step, 82,227 positions/s (decode share 5 ms) on CPU, 4 threads

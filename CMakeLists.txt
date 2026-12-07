@@ -35,3 +35,7 @@ add_executable(gen_testnet tests/gen_testnet.cpp)
 target_link_libraries(gen_testnet bt_core)
 add_executable(bench_nnue tests/bench_nnue.cpp)
 target_link_libraries(bench_nnue bt_core)
+# Data pack / trainer / exporter tests need torch + python-chess + numpy: configure with -DBT_PYTHON=<that interpreter>
+set(BT_PYTHON python3 CACHE STRING "Python interpreter with torch, numpy and python-chess for the NNUE trainer tests")
+add_test(NAME nnue_train COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_GENNET=$<TARGET_FILE:gen_testnet>
+         ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_train.py)

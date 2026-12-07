@@ -14,8 +14,8 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 | 2 | accumulator stack + feature indexing (scalar), incremental == refresh | **done** | `7180a66` | 927,972 perft-tree nodes x 4 configs + 46,704 random-playout plies: 0 mismatches |
 | 3 | BTNN loader + validation + fuzz | **done** | `7180a66` | all truncations, every header bit, 3000 payload bits, 200 random files, 19 semantic rejections |
 | 4 | AVX2 inference == scalar, speed | **done** | `7180a66` | identical on 3200 random accumulator pairs incl. max-magnitude nets; speed in `test-logs/v0.5/wp1-4/speed.txt` |
-| 5 | data pack + parallel datagen, reproducible shards | open | | |
-| 6 | PyTorch trainer, checkpoints/resume, exporter, float-vs-quantised report | open | | |
+| 5 | data pack + parallel datagen, reproducible shards | **done** | WP56COMMIT | `nnue_pack.py`, `nnue_datagen.py`; leakage/corruption tests; resumable datagen test; throughput measured (smoke scale) |
+| 6 | PyTorch trainer, checkpoints/resume, exporter, float-vs-quantised report | **done** (CPU-verified; CUDA path untested) | WP56COMMIT | 10 tests; resume bit-identical; Python reference == engine; GPU refusal without approval |
 | 7 | net #1 (needs owner's go-ahead for GPU; CPU smoke only before) | blocked: owner go-ahead + accepted V0.4 | | |
 | 8 | SPRT preparation vs accepted V0.4 | open | | |
 
@@ -38,3 +38,11 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 - Sanitizers: `tools/run_tests.sh docs/test-logs/v0.5/wp1-4` -> ctest Release 6/6, ASan+UBSan 6/6, TSan `test_uci` pass. Logs: `docs/test-logs/v0.5/wp1-4/`.
 - **Speed (gate 6, this VM, random untrained nets):** evaluate H=128: scalar 120.9 ns, AVX2 15.3 ns (x7.9); incremental update (2 sub + 1 add, both perspectives): scalar 384 ns, AVX2 25 ns (x15.4); H=512 evaluate x8.7-9.1. `bench 5` NPS with a random H=128 net vs classical is within run-to-run noise on this shared VM (246.8k / 255.3k (scalar) vs 251.5k classical); that comparison is **not conclusive**, the node counts differ (different eval = different tree) and must be repeated on a quiet machine with a trained net before any NPS statement.
 - Open: this code sits on the *unaccepted* rc; before any SPRT or merge it must be rebased onto the independently accepted V0.4 source and all gates rerun.
+
+### 2026-12-07 — Phase 3, work packages 5-6 (data pack, trainer, exporter)
+- New tools (no duplicate of Codex code): `tools/nnue_pack.py` (verified Codex dataset -> BTDATA1, optional teacher labels, leakage check), `tools/nnue_datagen.py` (parallel driver around `nnue_data.simulate`, byte-compatible and resumable), `tools/nnue_train.py` (PyTorch trainer, deterministic, checkpoints/resume, validation on the frozen split, GPU refused without `--owner-approved-gpu`), `tools/nnue_export.py` (quantise -> BTNN, float-vs-quantised report, independent Python integer reference + loader, engine cross-check). Runbook: `docs/V0.5/TRAINING.md`.
+- Environment: venv `/home/user/venv-nnue` (torch 2.15.0 from PyPI incl. its NVIDIA wheel dependencies; `download.pytorch.org` is not reachable and was not circumvented). Licences updated.
+- `tests/test_nnue_train.py` 10/10 (log `docs/test-logs/v0.5/wp5-6/test_nnue_train.txt`), ctest 7/7 with `-DBT_PYTHON=/home/user/venv-nnue/bin/python`. Highlights: BTDATA decode == Codex feature oracle on 300 random positions; Python reference == C++ engine on random nets H=16/128/64(max)/512(max), 62 positions each; real pipeline (datagen 24 games -> export -> pack -> train -> export -> engine cross-check) passes; kill/resume bit-identical; the same run twice identical.
+- Mutation checks (by hand): resume without optimizer state, floor instead of truncation in the reference, unmirrored black perspective in the decoder: each makes its test fail.
+- **Finding (engine, not fixed):** tiny node limits can abort depth 1 -> no `info` line -> datagen cannot pass that game index (details and proposed post-acceptance fix in `PIPELINE-REVIEW.md` item 10). Datagen uses >= 2000 nodes.
+- Measured: datagen ~1.0 M kept positions/hour with 4 workers at 2000 nodes (`--sample-every 1`, 60-game smoke run only); CPU training 71.7 k positions/s (H=128, batch 16384). No real net trained; no strength claim.

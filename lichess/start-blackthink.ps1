@@ -20,6 +20,17 @@ if (Test-Path -LiteralPath $LegacyPidFile) {
     }
     Remove-Item -LiteralPath $LegacyPidFile -Force
 }
+# Also catch direct/legacy clients that predate the PID file and supervisors.
+try {
+    $LegacyClients = @(Get-CimInstance -ClassName Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" |
+        Where-Object { $_.CommandLine -and $_.CommandLine -match '(?i)lichess-bot\.py' })
+} catch {
+    throw 'Cannot verify that no legacy Lichess client is running; refusing to start a second bot.'
+}
+if ($LegacyClients.Count -gt 0) {
+    $Pids = ($LegacyClients | ForEach-Object { $_.ProcessId }) -join ', '
+    throw "Legacy lichess-bot process(es) detected (PID $Pids). Verify active games before stopping them."
+}
 foreach ($Required in @($Python, $Supervisor, (Join-Path $BotRoot 'lichess-bot.py'))) {
     if (-not (Test-Path -LiteralPath $Required -PathType Leaf)) { throw "Missing required file: $Required" }
 }

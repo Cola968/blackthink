@@ -76,5 +76,26 @@ for s, d in STEPS.items():
 out += ["", "Harness null test (V0.2 vs V0.2, 200 pairs): see `null_test_v02_vs_v02.txt`.",
         "A verdict of INCONCLUSIVE means neither bound was reached; it is not evidence of 'no effect'.",
         "Negative or inconclusive results are listed as they came out.", ""]
+out.append("""## Interpretation (written by the author, not generated from the data)
+
+- **Cumulative (A, fixed 100 pairs, unbiased):** TT, PVS, aspiration windows, null move and LMR together are
+  clearly stronger than V0.2 (s6 vs V0.2: see table). s1 (draw detection in qsearch) shows no measurable change.
+- **Marginal (B):** TT (s2), PVS (s3), null-move pruning (s5) and LMR (s6) each pass the SPRT. **Aspiration windows
+  (s4): no gain demonstrated** (400 pairs, interval contains 0 on both sides: neither a benefit nor a regression is
+  shown; the step stays in V0.3 because it is neutral and part of the V0.3 candidate under review, a retest at longer time control
+  is listed as open). **s1:** correctness fix, non-regression not decided after 400 pairs (interval about +-15 Elo).
+- **Point estimates of stopped runs are biased upward** (a run stops when the data look good), so the B Elo values of
+  runs that ended early (e.g. s6 after 41 pairs) overstate the effect and their intervals are too optimistic. Use the
+  fixed-sample A table for effect sizes; the B table answers "is the step better than nothing".
+- **B3:** the classic end-of-run verdict said INCONCLUSIVE because pairs still in flight when the bound was crossed
+  moved the final LLR back inside the bounds (+2.97 at pair 209, +2.83 at the end). The sequential decision (first
+  crossing in opening order) is H1. Both are shown. This is a flaw of the old harness verdict, not a result change.
+- **Harness check:** V0.2 vs V0.2 (200 pairs) gave +12.2 [-10.0, +34.4] Elo, i.e. consistent with 0.
+- **Data notes:** B4 was interrupted 7 times by cloud restarts and resumed from its state file (400 complete pairs, no
+  duplicates); its PGN is incomplete (762 of 800 games), the state file is authoritative. B5/B6 were run with the
+  hardened harness. `tools/sprt_replay.py` recomputes everything from the raw data (see `docs/handover/CLOUD-RESTARTS.md`).
+- No run had a time forfeit, illegal move or crash.
+""")
+
 (D / "RESULTS.md").write_text("\n".join(out))
 print("\n".join(out))

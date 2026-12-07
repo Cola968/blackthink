@@ -56,15 +56,22 @@ class SupervisorTests(unittest.TestCase):
             stop.touch()
             self.assertFalse(s.wait_until(time.time() + 600, stop))
 
-    def test_child_rate_limit_is_stopped(self):
+    def test_rate_limit_does_not_interrupt_running_client(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)
+            marker = root / "game_stream_survived"
             script = root / "fake_client.py"
-            script.write_text("import time\nprint('Endpoint /api/stream/event is rate limited. Waiting 150 seconds',flush=True)\ntime.sleep(60)\n")
+            script.write_text(
+                "import pathlib,time\n"
+                "print('Endpoint /api/stream/event is rate limited. Waiting 150 seconds',flush=True)\n"
+                "time.sleep(.25)\n"
+                f"pathlib.Path({str(marker)!r}).touch()\n"
+            )
             logs = []
             reason, duration, delay = s.run_child([sys.executable, "-u", str(script)], root, root/"stop", logs.append)
             self.assertEqual((reason, delay), ("rate_limit", 150))
-            self.assertLess(duration, 5)
+            self.assertGreaterEqual(duration, .2)
+            self.assertTrue(marker.exists(), "supervisor killed client after a rate-limit log")
 
     def test_child_pipe_error_exits(self):
         with tempfile.TemporaryDirectory() as root:

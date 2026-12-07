@@ -266,5 +266,31 @@
     "20"
    ]
   }
- ]
+ ],
+ "commits": {
+  "ref": "98bab26",
+  "rfp": "8f73be7",
+  "seeq": "8b3ed66",
+  "seeo": "20f25e2",
+  "hist": "e1021b1",
+  "cont": "fae06a8",
+  "lmrh": "345689e",
+  "sing": "087eae2",
+  "corr": "63d29b5",
+  "capt": "70f1d28",
+  "cnt": "f8f0542"
+ },
+ "bench5_nodes": {
+  "ref": 182023,
+  "rfp": 105281,
+  "seeq": 55472,
+  "seeo": 53911,
+  "hist": 54725,
+  "cont": 54476,
+  "lmrh": 54476,
+  "sing": 54476,
+  "corr": 54496,
+  "capt": 54328,
+  "cnt": 54345
+ }
 }

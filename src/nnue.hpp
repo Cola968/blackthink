@@ -6,6 +6,9 @@
 #include <bit>
 #include <cstddef>
 #include <cstdlib>
+#if defined(_WIN32)
+#include <malloc.h>
+#endif
 #include <vector>
 #include <cstdint>
 #include <memory>
@@ -30,7 +33,15 @@ constexpr std::uint32_t FILE_VERSION = 1, ARCH_ID = 1, FEATURE_SET = 1, ACTIVATI
 constexpr std::size_t payload_bytes(int hidden) { return std::size_t(1570) * hidden + 32; }
 constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN);
 
-struct FreeDeleter { void operator()(void* p) const { std::free(p); } };
+struct FreeDeleter {
+  void operator()(void* p) const {
+#if defined(_WIN32)
+    _aligned_free(p);
+#else
+    std::free(p);
+#endif
+  }
+};
 template <class T> using AlignedPtr = std::unique_ptr<T[], FreeDeleter>;
 template <class T> AlignedPtr<T> aligned_array(std::size_t n);  // 64-byte aligned, zero-initialised
 

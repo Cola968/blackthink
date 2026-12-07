@@ -228,9 +228,9 @@
    ]
   },
   {
-   "name": "R4_cnt5_vs_capt5",
-   "candidate": "cnt5",
-   "baseline": "capt5",
+   "name": "R4b_cnt6_vs_base5",
+   "candidate": "cnt6",
+   "baseline": "base5",
    "args": [
     "--max-pairs",
     "400",
@@ -347,7 +347,8 @@
   "cnt": "f8f0542",
   "base5": "3ee96f7",
   "capt5": "32efa57",
-  "cnt5": "4e314ef"
+  "cnt5": "4e314ef",
+  "cnt6": "95dc629"
  },
  "bench5_nodes": {
   "ref": 182023,
@@ -363,7 +364,8 @@
   "cnt": 54345,
   "base5": 53337,
   "capt5": 52725,
-  "cnt5": 52717
+  "cnt5": 52717,
+  "cnt6": 53329
  },
- "note": "M9/M10/C8-C10 (capt/cnt on top of the rejected correction history) were never run; replaced by R3/R4 on the chain 'rc' = lmrh without SEE ordering (branch claude/search-v04-rc). K* = replication on fresh openings."
+ "note": "M9/M10/C8-C10 (capt/cnt on top of the rejected correction history) were never run; replaced by R3/R4 on the chain 'rc' = lmrh without SEE ordering (branch claude/search-v04-rc). K* = replication on fresh openings. R4 (cnt5 vs capt5) was replaced by R4b (counter move directly on base5) because capture history (R3) was not adopted."
 }

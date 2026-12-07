@@ -1,0 +1,7 @@
+{
+  "common": ["--tc", "3+0.03", "--concurrency", "3"],
+  "runs": [
+    {"name": "B_s5_vs_s4", "candidate": "s5", "baseline": "s4", "args": ["--max-pairs", "400", "--elo0", "0", "--elo1", "20"]},
+    {"name": "B_s6_vs_s5", "candidate": "s6", "baseline": "s5", "args": ["--max-pairs", "400", "--elo0", "0", "--elo1", "20"]}
+  ]
+}

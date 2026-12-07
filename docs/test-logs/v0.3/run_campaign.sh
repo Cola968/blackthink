@@ -11,8 +11,11 @@ mkdir -p "$OUT"
 run() {  # name candidate baseline extra-args...
   local name=$1 c=$2 b=$3; shift 3
   [ -s "$OUT/$name.txt" ] && grep -q '^verdict' "$OUT/$name.txt" && return  # resume
+  # --state makes a run resumable after an environment restart (finished pairs are kept);
+  # the text log is appended to, so a restart leaves a visible trace.
+  echo "--- (re)start $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$OUT/$name.txt"
   python3 tools/sprt.py --candidate "$BINS/blackthink-$c" --baseline "$BINS/blackthink-$b" "$@" \
-    --pgn "$OUT/$name.pgn" > "$OUT/$name.txt" 2>&1
+    --state "$OUT/$name.state.jsonl" --pgn "$OUT/$name.pgn" >> "$OUT/$name.txt" 2>&1
 }
 # A: cumulative, each stage vs the frozen V0.2 baseline (fixed 100 pairs, no early stop)
 for s in s1 s2 s3 s4 s5 s6; do

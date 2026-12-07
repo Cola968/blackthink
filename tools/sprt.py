@@ -10,10 +10,24 @@ Statistics (normal approximation on pair scores, as used by common engine-testin
   * GSPRT log-likelihood ratio for H0: elo = elo0 vs H1: elo = elo1 (logistic Elo),
     alpha = beta = 0.05 by default -> stops when LLR leaves [-2.94, 2.94]
 A run that hits --max-pairs without crossing a bound is reported as INCONCLUSIVE.
+
+Restart safety (--state): every finished pair is appended as ONE json line (pair result and both
+games as PGN text) with fsync. A truncated last line (kill during write) is dropped on resume,
+duplicate pair indices are ignored, and the PGN file is regenerated from the state records, so a
+restart can neither lose nor double-count games. Pairs that were in flight are replayed from scratch.
+
+Decision rule (SeqTest): pairs are fed to the SPRT in opening order 0,1,2,... (a pair only after all lower
+indices) and the FIRST crossing of a bound decides and is latched. Pairs that were still in flight when the
+bound was crossed are recorded (the 'final:' line includes them) but cannot change the decision. Older versions
+took the verdict from the LLR of *all* finished pairs at the end, so in-flight pairs could move it back inside
+the bounds (INCONCLUSIVE although a bound had been crossed) and the stop check depended on completion order.
+The old value is still printed as 'classic-verdict:' for information.
 """
 import argparse
 import concurrent.futures as cf
+import json
 import math
+import os
 import sys
 import threading
 import time
@@ -41,6 +55,48 @@ def expected_score(elo):
 def elo_from_score(s):
     s = min(max(s, 1e-6), 1 - 1e-6)
     return -400.0 * math.log10(1.0 / s - 1.0)
+
+
+def load_state(path):
+    """Read the JSONL state. Returns (records_by_idx, dropped_lines). A truncated or invalid line is
+    dropped, duplicate pair indices keep the first record. The file is rewritten if lines were dropped."""
+    recs, dropped, keep = {}, 0, []
+    if path and os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            lines = fh.readlines()
+        for line in lines:
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+                assert isinstance(r["idx"], int) and r["penta"] in range(5) and len(r["game_points"]) == 2
+            except Exception:
+                dropped += 1
+                continue
+            if r["idx"] in recs:
+                dropped += 1
+                continue
+            recs[r["idx"]] = r
+            keep.append(line if line.endswith("\n") else line + "\n")
+        if dropped:
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.writelines(keep)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, path)
+    return recs, dropped
+
+
+def append_record(path, rec):
+    """Append one record as a single write + fsync."""
+    data = (json.dumps(rec) + "\n").encode("utf-8")
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    try:
+        os.write(fd, data)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
 
 
 class Stats:
@@ -88,6 +144,57 @@ class Stats:
                 f"forfeits c/b {self.forfeits['candidate']}/{self.forfeits['baseline']}")
 
 
+class SeqTest:
+    """The sequential decision of the SPRT, evaluated on pairs in opening order 0,1,2,...
+
+    Pairs may finish in any order (concurrent games); a pair is fed to the test only when all lower
+    indices have been fed. The first time the LLR leaves (lower, upper) after at least `min_pairs` pairs the
+    decision is *latched*: later pairs (in flight when the bound was crossed) never change it. The decision
+    therefore depends only on the pair results themselves, not on game durations or on restarts.
+    """
+
+    def __init__(self, elo0, elo1, alpha=0.05, beta=0.05, min_pairs=10):
+        self.stats = Stats(elo0, elo1, alpha, beta)
+        self.min_pairs = min_pairs
+        self.pending = {}
+        self.next = 0
+        self.decision = None   # "H1 accepted (PASS)" / "H0 accepted (FAIL)" once latched
+        self.pairs_used = None
+        self.llr_at = None
+        self.snapshot = None   # stats.line() at the moment of the decision
+
+    def add(self, idx, penta):
+        """Feed one finished pair; returns the latched decision or None."""
+        if idx < self.next or idx in self.pending:
+            raise ValueError(f"pair {idx} fed twice")
+        self.pending[idx] = penta
+        while self.next in self.pending:
+            self.stats.penta[self.pending.pop(self.next)] += 1
+            self.next += 1
+            if self.decision is None and self.next >= self.min_pairs:
+                l = self.stats.llr()
+                if l >= self.stats.upper:
+                    self._latch("H1 accepted (PASS)", l)
+                elif l <= self.stats.lower:
+                    self._latch("H0 accepted (FAIL)", l)
+        return self.decision
+
+    def _latch(self, decision, llr):
+        self.decision, self.pairs_used, self.llr_at, self.snapshot = decision, self.next, llr, self.stats.line()
+
+    def verdict(self):
+        return self.decision or "INCONCLUSIVE"
+
+
+def ordered_decision(penta_by_idx, elo0, elo1, alpha=0.05, beta=0.05):
+    """Replay finished pairs in opening order (contiguous prefix only).
+    Returns (decision, pairs_used, llr_at_decision, contiguous_pairs)."""
+    t = SeqTest(elo0, elo1, alpha, beta)
+    for idx in sorted(penta_by_idx):
+        t.add(idx, penta_by_idx[idx])  # pairs after a gap stay pending: only the contiguous prefix counts
+    return t.verdict(), t.pairs_used, t.llr_at, t.next
+
+
 def play(engines, cand_white, opening, base, inc):
     """engines: dict 'candidate'/'baseline' -> SimpleEngine. Returns (board, result, reason)."""
     board = chess.Board()
@@ -132,13 +239,50 @@ def main():
     ap.add_argument("--beta", type=float, default=0.05)
     ap.add_argument("--no-sprt-stop", action="store_true", help="play all pairs even after a bound is crossed")
     ap.add_argument("--pgn")
+    ap.add_argument("--state", help="JSONL file with one line per finished pair; a restarted run resumes from it "
+                                    "(game play and statistics are unchanged)")
     a = ap.parse_args()
 
     base, inc = (float(x) for x in a.tc.split("+"))
     openings = [l.strip() for l in open(a.openings) if l.strip() and not l.startswith("#")]
     stats = Stats(a.elo0, a.elo1, a.alpha, a.beta)
     pgn_lock = threading.Lock()
-    pgn_out = open(a.pgn, "w") if a.pgn else None
+    done_idx = set()
+    records = {}
+    legacy_pgn = False
+    if a.state:
+        records, dropped = load_state(a.state)
+        for idx, r in sorted(records.items()):
+            done_idx.add(idx)
+            stats.penta[r["penta"]] += 1
+            for p in r["game_points"]:
+                stats.wdl[0 if p == 1 else 1 if p == 0.5 else 2] += 1
+            for who in r["forfeits"]:
+                stats.forfeits[who] += 1
+        if done_idx:
+            print(f"resumed {len(done_idx)} finished pairs from {a.state}"
+                  + (f" (dropped {dropped} truncated/duplicate state lines)" if dropped else ""), flush=True)
+        legacy_pgn = any("pgn" not in r for r in records.values())
+        if legacy_pgn and a.pgn and os.path.exists(a.pgn) and not os.path.exists(a.pgn + ".legacy-partial"):
+            os.replace(a.pgn, a.pgn + ".legacy-partial")  # games of old-format records: kept, but incomplete
+    seq = SeqTest(a.elo0, a.elo1, a.alpha, a.beta)
+    for idx in sorted(records):
+        seq.add(idx, records[idx]["penta"])
+    pgn_out = open(a.pgn, "a" if (done_idx and not a.state) else "w") if a.pgn and not a.state else None
+
+    def write_pgn_from_state():
+        if not (a.state and a.pgn):
+            return
+        tmp = a.pgn + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            for idx in sorted(records):
+                for g in records[idx].get("pgn", []):
+                    f.write(g + "\n\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, a.pgn)
+
+    write_pgn_from_state()
     stop = threading.Event()
     local = threading.local()
     all_engines = []
@@ -155,40 +299,52 @@ def main():
         return local.eng
 
     def run_pair(idx):
-        if stop.is_set():
+        if stop.is_set() or idx in done_idx:
             return
         opening = openings[idx % len(openings)]
         eng = engines_for_thread()
         pts = 0.0
+        game_points, forfeits, pgns = [], [], []
         for cand_white in (True, False):
             board, result, reason, forfeiter = play(eng, cand_white, opening, base, inc)
             score = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}[result]
             cand_pts = score if cand_white else 1.0 - score
             pts += cand_pts
-            with stats.lock:
-                stats.wdl[0 if cand_pts == 1 else 1 if cand_pts == 0.5 else 2] += 1
-                if forfeiter:
-                    stats.forfeits[forfeiter] += 1
-            if pgn_out:
-                g = chess.pgn.Game.from_board(board)
-                g.headers.update({"Event": "Blackthink SPRT", "Round": f"{idx + 1}.{1 if cand_white else 2}",
-                                  "White": "candidate" if cand_white else "baseline",
-                                  "Black": "baseline" if cand_white else "candidate",
-                                  "Result": result, "Termination": reason, "TimeControl": a.tc})
-                with pgn_lock:
+            game_points.append(cand_pts)
+            if forfeiter:
+                forfeits.append(forfeiter)
+            g = chess.pgn.Game.from_board(board)
+            g.headers.update({"Event": "Blackthink SPRT", "Round": f"{idx + 1}.{1 if cand_white else 2}",
+                              "White": "candidate" if cand_white else "baseline",
+                              "Black": "baseline" if cand_white else "candidate",
+                              "Result": result, "Termination": reason, "TimeControl": a.tc})
+            pgns.append(str(g))
+        rec = {"idx": idx, "penta": int(round(pts * 2)), "game_points": game_points, "forfeits": forfeits,
+               "pgn": pgns}
+        with stats.lock:  # one atomic update per finished pair
+            for cp in game_points:
+                stats.wdl[0 if cp == 1 else 1 if cp == 0.5 else 2] += 1
+            for who in forfeits:
+                stats.forfeits[who] += 1
+            stats.penta[rec["penta"]] += 1
+            records[idx] = rec
+            if a.state:
+                append_record(a.state, rec)
+            elif pgn_out:
+                for g in pgns:
                     print(g, file=pgn_out, end="\n\n")
-        with stats.lock:
-            stats.penta[int(round(pts * 2))] += 1
+                pgn_out.flush()
             n = stats.pairs()
             if n % 20 == 0:
                 print(stats.line(), flush=True)
-            llr = stats.llr()
-            if not a.no_sprt_stop and n >= 10 and (llr <= stats.lower or llr >= stats.upper):
-                stop.set()
+            if seq.add(idx, rec["penta"]) and not a.no_sprt_stop:
+                stop.set()  # no new pairs; pairs already in flight finish but cannot change the decision
 
     print(f"candidate {a.candidate} {a.cand_opt or ''}\nbaseline  {a.baseline} {a.base_opt or ''}")
     print(f"tc {a.tc}, concurrency {a.concurrency}, openings {a.openings} ({len(openings)}), max pairs {a.max_pairs}, "
           f"SPRT elo0={a.elo0} elo1={a.elo1} alpha={a.alpha} beta={a.beta}", flush=True)
+    if seq.decision and not a.no_sprt_stop:
+        stop.set()  # the resumed state already decided the test
     t0 = time.time()
     try:
         with cf.ThreadPoolExecutor(a.concurrency) as ex:
@@ -203,10 +359,16 @@ def main():
                 pass
         if pgn_out:
             pgn_out.close()
+        write_pgn_from_state()
     llr = stats.llr()
-    verdict = "H1 accepted (PASS)" if llr >= stats.upper else "H0 accepted (FAIL)" if llr <= stats.lower else "INCONCLUSIVE"
+    classic = "H1 accepted (PASS)" if llr >= stats.upper else "H0 accepted (FAIL)" if llr <= stats.lower else "INCONCLUSIVE"
     print("final: " + stats.line())
-    print(f"verdict: {verdict}   wall time {time.time() - t0:.0f} s")
+    if seq.snapshot:
+        print("decision-point: " + seq.snapshot)
+    print(f"ordered-replay: {seq.verdict()}" + (f" at pair {seq.pairs_used} (LLR {seq.llr_at:+.2f})" if seq.pairs_used else "")
+          + f"; contiguous pairs {seq.next}, finished pairs {len(records)}")
+    print(f"classic-verdict: {classic} (LLR of all finished pairs; informational, not the decision)")
+    print(f"verdict: {seq.verdict()}   wall time {time.time() - t0:.0f} s")
     return 0
 
 

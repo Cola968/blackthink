@@ -60,12 +60,6 @@ bool Search::is_repetition() const {
   return false;
 }
 
-// History with gravity: the update shrinks as an entry approaches the bound, so values stay
-// within [-HISTORY_MAX, HISTORY_MAX] and old information decays.
-static constexpr int HISTORY_MAX = 16384;
-static int history_bonus(int depth) { return std::min(170 * depth - 80, 1700); }
-static void update_history(int& h, int bonus) { h += bonus - h * std::abs(bonus) / HISTORY_MAX; }
-
 void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
   for (int i = 0; i < l.n; ++i) {
     Move m = l.m[i];
@@ -258,8 +252,6 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   score_moves(l, scores, ply, first);
 
   int best = -VALUE_INF;
-  Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
-  int n_tried = 0;
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Move m = l.m[i];
@@ -298,19 +290,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
         pv_len_[ply] = pv_len_[ply + 1];
         if (s >= beta) {
-          if (quiet) {
+          if (!m.is_capture() && !m.is_promo()) {
             if (!(killers_[ply][0] == m)) { killers_[ply][1] = killers_[ply][0]; killers_[ply][0] = m; }
-            // The cutoff move is rewarded, every quiet move searched before it is penalised.
-            int bonus = history_bonus(depth);
-            update_history(history_[pos_.side][m.from()][m.to()], bonus);
-            for (int q = 0; q < n_tried; ++q)
-              update_history(history_[pos_.side][tried_quiets[q].from()][tried_quiets[q].to()], -bonus);
+            int& h = history_[pos_.side][m.from()][m.to()];
+            h = std::min(h + depth * depth, 1 << 20);
           }
           break;
         }
       }
     }
-    if (quiet && n_tried < 64) tried_quiets[n_tried++] = m;
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);

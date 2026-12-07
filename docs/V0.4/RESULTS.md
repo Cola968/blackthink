@@ -6,7 +6,7 @@ from `tools/openings/balanced_8ply.txt` in file order, both colours, 3 games in 
 the SPRT decision is the sequential one (pairs in opening order, first crossing latched). Early-stopped runs overstate the
 effect size; a positive result is only *kept* after independent confirmation (fresh openings, longer TC).
 
-Finished runs: 7 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
+Finished runs: 8 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
 
 | Run | Candidate (commit, bench 5 nodes) | Baseline | Games | W/D/L | Elo [95 % CI] | SPRT bounds | Decision | Forfeits | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -17,3 +17,4 @@ Finished runs: 7 of 20. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,st
 | M5_cont_vs_hist | `cont` fae06a8 (bench 54476) | `hist` e1021b1 (bench 54725) | 772 | 277/289/206 | +32.0 [+13.2, +51.0] | H0 0 / H1 10 | H1 accepted (PASS) at pair 384 (LLR +2.94) | 0 | positive, needs independent confirmation |
 | M6_lmrh_vs_cont | `lmrh` 345689e (bench 54476) | `cont` fae06a8 (bench 54476) | 800 | 247/348/205 | +18.3 [+0.3, +36.3] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |
 | M7_sing_vs_lmrh | `sing` 087eae2 (bench 54476) | `lmrh` 345689e (bench 54476) | 800 | 221/359/220 | +0.4 [-17.1, +18.0] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |
+| C1_rfp_vs_ref | `rfp` 8f73be7 (bench 105281) | `ref` 98bab26 (bench 182023) | 318 | 126/110/82 | +48.4 [+18.1, +79.4] | H0 0 / H1 20 | H1 accepted (PASS) at pair 157 (LLR +3.00) | 0 | positive, needs independent confirmation |

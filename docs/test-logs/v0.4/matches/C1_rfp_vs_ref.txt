@@ -1,0 +1,16 @@
+--- (re)start 2026-12-07T11:51:58Z
+candidate /home/user/bt-bins-v04/blackthink-rfp 
+baseline  /home/user/bt-bins-v04/blackthink-ref 
+tc 3+0.03, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05
+pairs   20 games   40  W/D/L 12/14/14  penta [3, 4, 7, 4, 2]  Elo -17.4 [-110.7, +73.5]  LLR -0.26 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 27/29/24  penta [6, 4, 15, 11, 4]  Elo +13.0 [-50.3, +77.3]  LLR +0.06 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 41/46/33  penta [6, 9, 24, 13, 8]  Elo +23.2 [-26.7, +74.0]  LLR +0.41 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 60/57/43  penta [7, 11, 31, 20, 11]  Elo +37.1 [-5.5, +80.8]  LLR +1.15 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 75/72/53  penta [8, 17, 35, 25, 15]  Elo +38.4 [-0.5, +78.2]  LLR +1.45 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  120 games  240  W/D/L 89/88/63  penta [10, 19, 43, 31, 17]  Elo +37.8 [+2.6, +73.8]  LLR +1.73 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  140 games  280  W/D/L 104/104/72  penta [10, 22, 54, 34, 20]  Elo +39.9 [+8.1, +72.3]  LLR +2.29 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  159 games  318  W/D/L 126/110/82  penta [11, 23, 62, 37, 26]  Elo +48.4 [+18.1, +79.4]  LLR +3.25 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs  157 games  314  penta [11, 23, 62, 36, 25]  Elo +45.6 [+15.3, +76.7]  LLR +3.00 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 157 (LLR +3.00); contiguous pairs 159, finished pairs 159
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 838 s

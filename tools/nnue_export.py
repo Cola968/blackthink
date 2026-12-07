@@ -165,7 +165,7 @@ def export(args):
     cfg = json.loads((run / "config.json").read_text())
     state = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
     sd = state["model"]
-    net = nt.BTNet(cfg["hidden"], cfg["seed"])
+    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False))
     net.load_state_dict(sd)
     q = quantise({"ft.weight": sd["ft.weight"], "b0": sd["b0"], "w1": sd["w1"], "b1": sd["b1"]})
     q.provenance = bytes.fromhex(cfg["pack_manifest_sha256"])
@@ -208,3 +208,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

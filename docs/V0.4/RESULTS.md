@@ -6,7 +6,7 @@ from `tools/openings/balanced_8ply.txt` in file order, both colours, 3 games in 
 the SPRT decision is the sequential one (pairs in opening order, first crossing latched). Early-stopped runs overstate the
 effect size; a positive result is only *kept* after independent confirmation (fresh openings, longer TC).
 
-Finished runs: 23 of 27. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
+Finished runs: 24 of 27. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,state.jsonl}`.
 
 | Run | Candidate (commit, bench 5 nodes) | Baseline | Games | W/D/L | Elo [95 % CI] | SPRT bounds | Decision | Forfeits | Status |
 |---|---|---|---|---|---|---|---|---|---|
@@ -33,3 +33,4 @@ Finished runs: 23 of 27. Raw data: `docs/test-logs/v0.4/matches/<run>.{txt,pgn,s
 | K4_hist_vs_seeo_fresh | `hist` e1021b1 (bench 54725) | `seeo` 20f25e2 (bench 53911) | 800 | 252/347/201 | +22.2 [+4.5, +39.9] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |
 | K5_cont_vs_hist_fresh | `cont` fae06a8 (bench 54476) | `hist` e1021b1 (bench 54725) | 800 | 233/334/233 | -0.0 [-18.7, +18.7] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |
 | K6_lmrh_vs_cont_fresh | `lmrh` 345689e (bench 54476) | `cont` fae06a8 (bench 54476) | 800 | 240/331/229 | +4.8 [-13.2, +22.8] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |
+| P1_base5_vs_f1 | `base5` 3ee96f7 (bench 53337) | `f1` b1a857b (bench 54080) | 800 | 232/353/215 | +7.4 [-9.8, +24.6] | H0 0 / H1 10 | INCONCLUSIVE | 0 | undecided: not adopted |

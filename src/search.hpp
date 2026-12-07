@@ -4,6 +4,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include "evaluator.hpp"
 #include "movegen.hpp"
 #include "tt.hpp"
 
@@ -52,6 +53,8 @@ class Search {
   // Resets heuristics and the transposition table between games (ucinewgame).
   void clear();
   TranspositionTable tt;
+  // Evaluation: classical by default; a loaded network switches to NNUE. Only between searches.
+  Evaluator ev_;
 
  private:
   int negamax(int depth, int alpha, int beta, int ply);

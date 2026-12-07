@@ -43,6 +43,7 @@ bool Uci::command(const std::string& line) {
     send("option name Clear Hash type button");
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
+    send("option name EvalFile type string default <empty>");
     send("uciok");
   } else if (tok == "isready") {
     send("readyok");
@@ -72,7 +73,11 @@ bool Uci::command(const std::string& line) {
   } else if (tok == "d") {  // non-standard helpers below
     send("info string fen " + pos_.fen());
   } else if (tok == "eval") {
-    send("info string eval " + std::to_string(evaluate(pos_)) + " (side to move)");
+    Evaluator e;
+    e.set_network(net_);
+    e.reset(pos_);
+    send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? "NNUE" : "classical") + ")");
+    if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
   } else if (tok == "see") {  // diagnostic: exact static exchange value of a legal move
     std::string mv;
     is >> mv;
@@ -117,6 +122,17 @@ void Uci::cmd_setoption(std::istringstream& is) {
     } catch (...) {}
   } else if (name == "Clear Hash") {
     search_.tt.clear();
+  } else if (name == "EvalFile") {
+    // Empty (or "<empty>") selects the classical evaluation. A file that fails validation is rejected and the
+    // engine stays on the classical evaluation: never a crash, never a half-loaded network.
+    net_.reset();
+    if (!value.empty() && value != "<empty>") {
+      std::string err;
+      net_ = nnue::load_file(value, err);
+      if (!net_) send("info string EvalFile rejected, using classical evaluation: " + err);
+      else send("info string EvalFile loaded: hidden " + std::to_string(net_->hidden));
+    }
+    search_.ev_.set_network(net_);
   }
   // "Ponder" only tells us the GUI may send "go ponder"; nothing to store.
 }
@@ -191,7 +207,7 @@ void Uci::cmd_go(std::istringstream& is) {
   });
 }
 
-std::uint64_t bench(std::ostream& out, int depth) {
+std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net) {
   static const char* FENS[] = {
       Position::START_FEN,
       "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
@@ -208,6 +224,7 @@ std::uint64_t bench(std::ostream& out, int depth) {
     Position p;
     p.set_fen(f);
     Search s;
+    s.ev_.set_network(net);
     Limits lim;
     lim.depth = depth;
     SearchResult r = s.run(p, {}, lim);

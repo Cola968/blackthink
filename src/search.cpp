@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 #include "eval.hpp"
+#include "evaluator.hpp"
 #include "see.hpp"
 
 namespace bt {
@@ -112,7 +113,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
   if (is_repetition() || pos_.insufficient_material()) return 0;
   bool in_check = pos_.in_check();
-  if (ply >= MAX_PLY) return in_check ? 0 : evaluate(pos_);
+  if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
 
   MoveList all;
   generate_legal(pos_, all);
@@ -132,7 +133,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
 
   int best = -VALUE_INF;
   if (!in_check) {
-    best = evaluate(pos_);  // stand pat
+    best = ev_.evaluate(pos_);  // stand pat
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
   }
@@ -148,11 +149,13 @@ int Search::qsearch(int alpha, int beta, int ply) {
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Undo u;
+    ev_.push(pos_, l.m[i]);
     pos_.make(l.m[i], u);
     keys_.push_back(pos_.key());
     int s = -qsearch(-beta, -alpha, ply + 1);
     keys_.pop_back();
     pos_.unmake(l.m[i], u);
+    ev_.pop();
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -184,7 +187,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   check_limits();
   if (stop) return 0;
   seldepth_ = std::max(seldepth_, ply);
-  if (ply >= MAX_PLY) return evaluate(pos_);
+  if (ply >= MAX_PLY) return ev_.evaluate(pos_);
 
   MoveList l;
   generate_legal(pos_, l);
@@ -212,7 +215,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   Move best_move;
 
   // Static evaluation, computed once per node (not meaningful in check).
-  const int static_eval = in_check ? -VALUE_INF : evaluate(pos_);
+  const int static_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
 
   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
@@ -232,6 +235,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       static_eval >= beta) {
     int R = 3 + depth / 6;
     Undo u;
+    ev_.push_null();
     pos_.make_null(u);
     keys_.push_back(pos_.key());
     after_null_[ply + 1] = true;
@@ -239,6 +243,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     after_null_[ply + 1] = false;
     keys_.pop_back();
     pos_.unmake_null(u);
+    ev_.pop();
     if (stop) return 0;
     if (s >= beta) {
       if (s >= VALUE_MATE_BOUND) s = beta;  // a mate found after passing is not proven
@@ -266,6 +271,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     Undo u;
+    ev_.push(pos_, m);
     pos_.make(m, u);
     keys_.push_back(pos_.key());
     bool gives_check = pos_.in_check();
@@ -288,6 +294,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     }
     keys_.pop_back();
     pos_.unmake(m, u);
+    ev_.pop();
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -322,6 +329,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   start_ms_ = now_ms();
   start_tp_ = std::chrono::steady_clock::now();  // NPS counts from search start, ponder time included
   pos_ = pos;
+  ev_.reset(pos_);
   limits_ = limits;
   keys_ = history;
   root_index_ = int(keys_.size());

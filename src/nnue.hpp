@@ -1,0 +1,81 @@
+#pragma once
+// NNUE network, BTNN file loader and inference kernels. The specification is docs/V0.5/CONTRACT.md
+// (arch BT-A1: (768 -> H)x2 -> 1, SCReLU, 8 output buckets). The scalar functions are the reference;
+// the AVX2 functions must return identical integers (tests/test_nnue.cpp).
+#include <array>
+#include <bit>
+#include <cstddef>
+#include <cstdlib>
+#include <vector>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include "types.hpp"
+
+namespace bt {
+class Position;
+namespace nnue {
+static_assert(std::endian::native == std::endian::little, "BTNN files are little endian; big-endian hosts are not supported");
+
+constexpr int NUM_FEATURES = 768;
+constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 512, HIDDEN_STEP = 16;
+constexpr int BUCKETS = 8;
+constexpr int QA = 255, QB = 64, SCALE = 400;
+constexpr int EVAL_LIMIT = 20000;
+constexpr int MAX_ACTIVE = 32;          // pieces on the board
+constexpr int ACC_BOUND_TERMS = 40;     // see CONTRACT.md section 2
+constexpr int L1_MAX_ABS = 128;
+constexpr std::size_t HEADER_BYTES = 128;
+constexpr std::uint32_t FILE_VERSION = 1, ARCH_ID = 1, FEATURE_SET = 1, ACTIVATION_SCRELU = 1;
+constexpr std::size_t payload_bytes(int hidden) { return std::size_t(1570) * hidden + 32; }
+constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN);
+
+struct FreeDeleter { void operator()(void* p) const { std::free(p); } };
+template <class T> using AlignedPtr = std::unique_ptr<T[], FreeDeleter>;
+template <class T> AlignedPtr<T> aligned_array(std::size_t n);  // 64-byte aligned, zero-initialised
+
+struct Network {
+  int hidden = 0;
+  AlignedPtr<std::int16_t> l0w;  // [768][hidden], feature-major
+  AlignedPtr<std::int16_t> l0b;  // [hidden]
+  AlignedPtr<std::int16_t> l1w;  // [8][2*hidden], side-to-move half first
+  AlignedPtr<std::int32_t> l1b;  // [8]
+  std::array<std::uint8_t, 32> provenance{};  // SHA-256 of the training-data manifest (zero = unknown)
+  std::array<std::uint8_t, 32> checksum{};    // checksum stored in (and verified against) the file
+};
+
+// Validates and loads a BTNN image. On any problem returns nullptr and sets `error` (one line); never throws for bad
+// input, never reads outside [data, data+size).
+std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error);
+std::shared_ptr<const Network> load_file(const std::string& path, std::string& error);
+
+// ---- features ----
+int feature_index(int perspective, int piece, int sq);  // CONTRACT.md section 1
+int output_bucket(const Position& pos);
+// Active feature indices of `pos` for `perspective` (ascending piece order of the board scan); returns the count.
+int active_features(const Position& pos, int perspective, int* out);
+
+struct FeatureDelta {
+  int n_sub = 0, n_add = 0;
+  int sub[2] = {0, 0}, add[2] = {0, 0};  // feature indices, one set per perspective
+};
+
+// ---- kernels (scalar = reference, avx2 = must be identical) ----
+void refresh_scalar(const Network&, std::int16_t* acc, const int* features, int n);
+void refresh_avx2(const Network&, std::int16_t* acc, const int* features, int n);
+void update_scalar(const Network&, std::int16_t* child, const std::int16_t* parent, const FeatureDelta&);
+void update_avx2(const Network&, std::int16_t* child, const std::int16_t* parent, const FeatureDelta&);
+int evaluate_scalar(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket);
+int evaluate_avx2(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket);
+
+bool avx2_supported();            // CPU + build support
+void set_simd_enabled(bool on);   // tests/benchmarks; default: enabled when supported
+bool simd_enabled();
+void refresh(const Network&, std::int16_t* acc, const int* features, int n);
+void update(const Network&, std::int16_t* child, const std::int16_t* parent, const FeatureDelta&);
+int evaluate(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket);
+
+// Serialises a network (used by tests and by the C++ side of the format cross-check).
+std::vector<std::uint8_t> serialise(const Network&);
+}  // namespace nnue
+}  // namespace bt

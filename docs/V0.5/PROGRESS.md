@@ -9,11 +9,11 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 ## Status table
 | WP | Content | Status | Commit | Evidence |
 |---|---|---|---|---|
-| P1 | Phase 1: review of Codex pipeline, licences, contract | **done** | see log | `PIPELINE-REVIEW.md`, `LICENSES.md`, `CONTRACT.md`, `arch_v1.json` |
-| 1 | `Evaluator` refactor, classical unchanged | open | | |
-| 2 | accumulator stack + feature indexing (scalar), incremental == refresh | open | | |
-| 3 | BTNN loader + validation + fuzz | open | | |
-| 4 | AVX2 inference == scalar, speed | open | | |
+| P1 | Phase 1: review of Codex pipeline, licences, contract | **done** | `e095236` | `PIPELINE-REVIEW.md`, `LICENSES.md`, `CONTRACT.md`, `arch_v1.json` |
+| 1 | `Evaluator` refactor, classical unchanged | **done** (provisional base `45567be`) | WPCOMMIT | bench 5 = 54080 identical, ctest 5/5 old tests, ASan/UBSan |
+| 2 | accumulator stack + feature indexing (scalar), incremental == refresh | **done** | WPCOMMIT | 927,972 perft-tree nodes x 4 configs + 46,704 random-playout plies: 0 mismatches |
+| 3 | BTNN loader + validation + fuzz | **done** | WPCOMMIT | all truncations, every header bit, 3000 payload bits, 200 random files, 19 semantic rejections |
+| 4 | AVX2 inference == scalar, speed | **done** | WPCOMMIT | identical on 3200 random accumulator pairs incl. max-magnitude nets; speed in `test-logs/v0.5/wp1-4/speed.txt` |
 | 5 | data pack + parallel datagen, reproducible shards | open | | |
 | 6 | PyTorch trainer, checkpoints/resume, exporter, float-vs-quantised report | open | | |
 | 7 | net #1 (needs owner's go-ahead for GPU; CPU smoke only before) | blocked: owner go-ahead + accepted V0.4 | | |
@@ -26,3 +26,15 @@ No GPU training without the owner's go-ahead; no paid cloud; no third-party weig
 - Contract fixed: BT-A1 768→H×2→1, H=128 first, SCReLU, 8 piece-count buckets, QA 255 / QB 64 / SCALE 400, BTNN v1 (128-byte header, SHA-256), overflow bounds enforced by the loader, BTDATA v1 32-byte records.
 - Trainer decision: own PyTorch trainer primary (verifiable on CPU in the cloud), Bullet optional on the owner's GPU later.
 - Open: V0.4 acceptance by Codex (blocks final integration, not the preparation); owner's GPU go-ahead (blocks net #1).
+
+### 2026-12-07 — Phase 2, work packages 1-4 (code on the provisional V0.4 rc base)
+- New: `src/sha256.*`, `src/nnue.*` (Network, BTNN loader with the contract's bounds, scalar + AVX2 kernels, runtime dispatch), `src/evaluator.*` (Evaluator abstraction: no-op/classical without a net), search hooks (`ev_.push/push_null/pop/reset`, 4 call sites + 4 evaluate calls), UCI option `EvalFile`, `bench <depth> [net] [scalar]`.
+- Tests: `tests/test_nnue.cpp` (ctest `nnue`), helpers `tests/nnue_testutil.hpp`, `tests/gen_testnet.cpp` (random UNTRAINED nets), `tests/bench_nnue.cpp`.
+- **Gate 1 (classical unchanged):** `bench 5` = 54080 nodes (identical to rc), ctest perft/search/uci/see/sprt pass. Search code differs from the rc only by the Evaluator hooks.
+- **Gate 2 (incremental == refresh):** perft trees of 8 positions (incl. castling, en passant, capture promotions, null moves), H = 16 and 128, SIMD on and off: 927,972 nodes each, 0 mismatches; 300 random playouts (46,704 plies): 0 mismatches.
+- **Gate 3 (scalar == AVX2):** 0 differences on every tree node, on 3200 random accumulator pairs (H up to 512, maximum-magnitude nets, saturated worst case = 20000 cp), and on update/refresh kernels incl. int16 wrap-around.
+- **Gate 4 (corrupt files):** every truncation, trailing byte, all 1024 header bit flips, 3000 payload bit flips, 200 random byte strings and 19 targeted semantic violations are rejected without crash (also under ASan/UBSan).
+- **Mutation check of the gates** (done by hand, not committed): breaking the en-passant square, the queen-side castling rook square, the AVX2 clamp constant, or the null-move copy makes the tests fail (12,731 / 42,055 / 891,723 / 4,184 mismatches), so the gates detect real defects.
+- Sanitizers: `tools/run_tests.sh docs/test-logs/v0.5/wp1-4` -> ctest Release 6/6, ASan+UBSan 6/6, TSan `test_uci` pass. Logs: `docs/test-logs/v0.5/wp1-4/`.
+- **Speed (gate 6, this VM, random untrained nets):** evaluate H=128: scalar 120.9 ns, AVX2 15.3 ns (x7.9); incremental update (2 sub + 1 add, both perspectives): scalar 384 ns, AVX2 25 ns (x15.4); H=512 evaluate x8.7-9.1. `bench 5` NPS with a random H=128 net vs classical is within run-to-run noise on this shared VM (246.8k / 255.3k (scalar) vs 251.5k classical); that comparison is **not conclusive**, the node counts differ (different eval = different tree) and must be repeated on a quiet machine with a trained net before any NPS statement.
+- Open: this code sits on the *unaccepted* rc; before any SPRT or merge it must be rebased onto the independently accepted V0.4 source and all gates rerun.

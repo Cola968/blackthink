@@ -74,9 +74,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     else if (m.is_capture()) {
       int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
       int attacker = type_of(pos_.piece_on(m.from()));
-      s = PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
-      // Good and equal captures first (MVV-LVA); losing captures after all quiet moves.
-      s += see_ge(pos_, m, 0) ? (1 << 24) : -(1 << 24);
+      s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;

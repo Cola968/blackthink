@@ -25,6 +25,9 @@ void Uci::stop_search() {
 }
 
 void Uci::loop(std::istream& in) {
+  // Reads must not flush the output stream outside send()'s mutex while
+  // the search thread writes info/bestmove. send() already flushes each line.
+  in.tie(nullptr);
   std::string line;
   while (std::getline(in, line))
     if (!command(line)) return;

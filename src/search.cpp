@@ -39,7 +39,8 @@ std::uint64_t Search::nps() const {
 }
 
 void Search::check_limits() {
-  if (limits_.nodes && nodes_ >= limits_.nodes) stop = true;
+  // Complete depth 1 even with a tiny node budget; time limits and stop remain enforced.
+  if (limits_.nodes && nodes_ >= limits_.nodes && first_iteration_done_) stop = true;
   if ((nodes_ & 1023) == 0 && hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_) stop = true;
 }
 
@@ -343,6 +344,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   int max_depth = std::max(1, std::min(limits.depth, MAX_PLY - 1));
   if (limits.mate > 0) max_depth = std::min(max_depth, 2 * limits.mate + 1);
   root_pv_move_ = Move();
+  first_iteration_done_ = false;
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
 
@@ -371,6 +373,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       delta *= 2;
       if (delta > 500) alpha = -VALUE_INF, beta = VALUE_INF;
     }
+    first_iteration_done_ = first_iteration_done_ || !stop;
     if (stop) {
       // Incomplete iteration: keep the last completed result. If even depth 1 was cut short,
       // a move that already raised alpha there is still better than the unordered fallback.

@@ -1,0 +1,24 @@
+{
+  "candidate": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-pr16-execution\\output-v3\\wdl000\\final.bnn",
+  "baseline": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-v05-build-snapshot\\outputs\\n2-2026-12-08\\n2-v0.5-h128-qat.bnn",
+  "pairs": 20,
+  "games": 40,
+  "nodes_per_move": 20000,
+  "tc": "fixed nodes",
+  "wdl": [
+    13,
+    13,
+    14
+  ],
+  "score": 0.4875,
+  "relative_elo": -8.687699877294557,
+  "ci95_score": [
+    0.3306234561828952,
+    0.6443765438171047
+  ],
+  "ci95_elo": [
+    -122.53473133133154,
+    103.25972988879857
+  ],
+  "forfeits": 0
+}

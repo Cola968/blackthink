@@ -1,0 +1,13 @@
+# 12 balanced positions after eight deterministic opening plies; source openings file is included.
+r1bqkb1r/ppp1pp1p/n2p1np1/8/2P5/4PN1P/PP1P1PP1/RNBQKB1R w KQkq - 1 5
+rnbqkb1r/pp2pp1p/2pp1np1/8/2PP1B2/5N2/PP2PPPP/RN1QKB1R w KQkq - 0 5
+r1bqkb1r/pppnpp1p/5np1/3p4/8/P3PN2/1PPPBPPP/RNBQK2R w KQkq - 2 5
+rnbqkb1r/pp1ppp2/5np1/2p4p/4P2P/5N2/PPPPBPP1/RNBQK2R w KQkq - 2 5
+rnbqk2r/ppp1bppp/4pn2/3p4/2P5/4PN2/PPQP1PPP/RNB1KB1R w KQkq - 0 5
+r1bqk1nr/ppp1bppp/2n5/3pp3/2PP4/4P3/PP3PPP/RNBQKBNR w KQkq - 0 5
+rnbqk1nr/1pppbpp1/p3p2p/8/4P2P/5N2/PPPPQPP1/RNB1KB1R w KQkq - 1 5
+rnbqk1nr/ppp2pbp/3p2p1/4p3/4P3/P1N5/1PPPNPPP/R1BQKB1R w KQkq - 2 5
+rnbqkb1r/ppp2ppp/4p3/3pPn2/3P4/2P5/PP3PPP/RNBQKBNR w KQkq - 1 5
+rn1qkbnr/1p2pppp/2p5/p2p1bB1/3P4/P1N5/1PP1PPPP/R2QKBNR w KQkq - 2 5
+rnbqkbnr/1p2pppp/2p5/3p4/p7/2NP1N1P/PPP1PPP1/R1BQKB1R w KQkq - 0 5
+rnbqkb1r/pp1p1pp1/4pn1p/2p5/2P5/1P3NP1/P2PPP1P/RNBQKB1R w KQkq - 0 5

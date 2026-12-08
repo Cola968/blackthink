@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "pr16_head": "e3186c889ae3d8236f02d43372bcd470f30b179a",
+  "sweep_sha256": "12348b7ae5567bc33d0aa73cb0565cb06eb54de36a988f46afebed8df2ceb326",
+  "trainer_sha256": "a2fc59ad465b8befc3d9fefa1ac1a654e563cf074a4702f9ad3328bae9db6afd",
+  "exporter_sha256": "e2b099cad86e4608775cd4ad87bc3031678730e6d8c72eb8e5c39c083ceebd13",
+  "pack_manifest_sha256": "4107bfeb04c68d3f6405f7e6f2bce398b5a86c6bb143510b871f8b1ba958866a",
+  "initial_checkpoint_sha256": "4262b9589b59b803dca08504c37f905b822f8d097b4e62b15f9139514bf21c3a",
+  "rows": {
+    "train": 913178,
+    "validation": 102869
+  },
+  "architecture": "BT-A1 H128 QAT",
+  "batch": 16384,
+  "epochs": 40,
+  "steps": 2200,
+  "seed": 2,
+  "lr": 0.0001,
+  "lr_final_ratio": 0.01,
+  "weight_decay": 0.1,
+  "torch": "2.15.0+cu132",
+  "device": "CUDA RTX 4070",
+  "arms": [
+    {
+      "wdl_lambda": 0.0,
+      "checkpoint_sha256": "a64b6186ed00225feb3fecf5b8a626c352e1b23037daad78e29397a36b4badf1",
+      "network_sha256": "3a12258d229a95302c3e8ec1b51fbaa5cc4f828c613521c462784a95d7d50398"
+    },
+    {
+      "wdl_lambda": 0.1,
+      "checkpoint_sha256": "a40c50adb9d654e9544b28cee0676d06a85710cfd6954c1bbc3fb31398df3a76",
+      "network_sha256": "623e36afea445fb9a793598ab9ab28457c2c2689b4c8d23d144f3b4e6ca38552"
+    },
+    {
+      "wdl_lambda": 0.25,
+      "checkpoint_sha256": "7c61779f3eb858710b460f552222f34f81db484cad08ba2daa035ea36643fe69",
+      "network_sha256": "506179a09af2c719a40e44cfbb063a6e4870743e744e1e4f8f89e9001b9bc8f6"
+    }
+  ]
+}

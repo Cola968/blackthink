@@ -84,6 +84,20 @@ Order: (0) finish PCR and H1 as pre-registered (phase 1/2 drivers); (1) D; (2) S
 
 **Iterative self-improvement (teacher = stronger net).** Precondition (pre-registered): a net that beats seeq with a confirmed result (CI above 0 on two opening sets) **and**, for Codex' N2, an independent confirmation, which does not exist in the repository (net, binary and PGN are local to Codex). Until then no net is used as teacher and no Elo is attributed to N2. Prepared meanwhile: generator support for a net-driven teacher (`--eval-file`, `--eval-mode` in both generators; config hash includes the net's SHA-256), so the loop can start the moment the precondition holds.
 
+### Amendment 5 (2026-12-08, written before any N2 game of mine was played): independent N2 replication and use of N2 as base
+
+Owner instruction: load the N2 net from `codex/n2-data-2026-12-08` (6eca1f1), verify, replicate strength vs SEEQ on fresh openings, and only if confirmed use N2 as base for the five S2 heuristics and as teacher.
+
+Done before this amendment (no games): archive zip SHA-256 vs UPLOAD-MANIFEST all OK; `n2-v0.5-h128-qat.bnn` SHA-256 `9fe615fa…982b22` equals N2-RESULTS.md; internal BTNN checksum accepted by `nnue_export.read_btnn`; engine load "hidden 128"; Python integer reference vs C++ `eval` on 3,000 sampled positions: 0 mismatches in both the dev build and the PCR/c0bc11a binary (`docs/test-logs/v0.5/n2-replication/compat_*.json`, `tools/n2_compat.py`).
+
+Definitions. **Strength reproduction** = same net, independently built engine/SEEQ and match harness, different openings; this is what is measured here. **Training reproduction** (re-deriving N2 from raw data) is NOT performed: the archive holds the N2 pack/dataset, the N2 training checkpoints and logs, but the N1 warm-start checkpoint, engine sources and the raw self-play games are only referenced by hash (raw games and N1 not published). A partial check of the training step (retrain from the archived pack and compare validation loss) is optional and later; no claim about full reproduction is made.
+
+Protocol (frozen): candidate = c0bc11a build (V0.4 search, default options) with `EvalFile=N2.bnn`; baseline = my SEEQ binary (sha 8e54ebef…, V0.4 search, classical eval); Hash default for both; `tools/sprt.py`, H0 0 / H1 +10 Elo, α=β=0.05, ≥30 pairs, ≤400 pairs, concurrency 3, openings `balanced_8ply.txt` (400 lines; verified 0 overlap with the 100 openings Codex played, all of which are in `balanced_8ply_confirm.txt`); TCs 3+0.03, 10+0.1, 1+0.01 (Codex' three modes). Different openings, SPRT stopping and engine builds mean my numbers are not expected to equal Codex' (+52.5/+100.0/+74.1) exactly; confirmation criterion: the SPRT accepts H1 (or the 95 % CI lower bound > 0 at ≥ 100 pairs) at 3+0.03 and 10+0.1, no forfeits. Anything else is reported as not confirmed / inconclusive and the downstream steps below stay blocked.
+
+Scheduling: the PCR pipeline is not touched; the N2 run is queued between PCR phase 1 and phase 2 (the waiter of phase 2 was re-created to wait for it) because timing-based matches need the machine. Delay to PCR phase 2: the N2 matches' wall time, recorded.
+
+If confirmed: (1) S2/S on N2 (same N2 on both sides, candidate = one flag/parameter vs unchanged N2 search, SPRT 0/+10 on `balanced_8ply.txt`, replication on `balanced_8ply_confirm.txt` and 10+0.1 before adoption; protocol of Amendment 4); (2) N2 as teacher: re-label the 100k positions with N2-driven search (needs generator `--eval-file` support, added after PCR generation ends) and compare against classical-labelled nets with the identical recipe; (3) iterative self-improvement only with the Amendment-4 precondition.
+
 ## 5. Defects fixed by the audit (each with a regression test)
 See `docs/V0.5/STRENGTH-AUDIT.md` (filled in as items are verified).
 

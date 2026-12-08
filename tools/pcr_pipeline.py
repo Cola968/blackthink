@@ -230,6 +230,25 @@ def evaluate(arm):
         sprt(f"{arm}_vs_B0_3p0.03", [f"EvalFile={net}"], BIN, [f"EvalFile={ROOT / 'nets' / 'B0.bnn'}"], "3+0.03")
 
 
+N2_SRC = Path(os.environ.get("N2_NET", "/home/user/n2-artifacts/x/outputs/n2-2026-12-08/n2-v0.5-h128-qat.bnn"))
+N2_SHA = "9fe615fa94f1223695732da05c576895a416fb277692ac3a7d6e3cd286982b22"
+
+
+def n2rep():
+    """Independent playing-strength replication of the external N2 net vs SEEQ on openings disjoint from the
+    ones used by the net's author (balanced_8ply.txt vs the confirm set). Same protocol as the PCR arms."""
+    import hashlib, shutil
+    dst = ROOT / "nets" / "N2.bnn"
+    if not dst.exists():
+        if hashlib.sha256(N2_SRC.read_bytes()).hexdigest() != N2_SHA:
+            raise SystemExit("N2 net hash mismatch")
+        shutil.copy(N2_SRC, dst)
+    if hashlib.sha256(dst.read_bytes()).hexdigest() != N2_SHA:
+        raise SystemExit("N2 net in nets/ has wrong hash")
+    for tc in ("3+0.03", "10+0.1", "1+0.01"):
+        sprt(f"N2_vs_seeq_{tc.replace('+', 'p')}", [f"EvalFile={dst}"], SEEQ, [], tc)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stages", nargs="+")
@@ -241,6 +260,8 @@ def main():
         kind, _, arm = s.partition(":")
         if kind == "vref":
             stage("vref", vref)
+        elif kind == "n2rep":
+            stage("n2rep", n2rep)
         elif kind in ("dbuild", "deval") and arm in ("2000", "8000", "32000"):
             stage(s, lambda k=kind, ar=arm: {"dbuild": dbuild, "deval": deval}[k](ar))
         elif kind in ("gen", "build", "eval", "hbuild", "heval") and arm in ARMS:

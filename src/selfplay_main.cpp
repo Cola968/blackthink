@@ -126,16 +126,24 @@ std::string json_str(const std::string& s) { return "\"" + s + "\""; }
 
 int main(int argc, char** argv) {
   std::uint64_t nodes = 2000, fast_nodes = 0;
+  std::string eval_file;
   int hash_mb = 16, random_plies = 8, max_plies = 300, sample_every = 3;
   for (int i = 1; i < argc; ++i) {
     auto next = [&] { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", argv[i]); std::exit(2); } return argv[++i]; };
     if (!std::strcmp(argv[i], "--nodes")) nodes = std::strtoull(next(), nullptr, 10);
     else if (!std::strcmp(argv[i], "--fast-nodes")) fast_nodes = std::strtoull(next(), nullptr, 10);
+    else if (!std::strcmp(argv[i], "--eval-file")) eval_file = next();
     else if (!std::strcmp(argv[i], "--hash")) hash_mb = std::atoi(next());
     else if (!std::strcmp(argv[i], "--random-plies")) random_plies = std::atoi(next());
     else if (!std::strcmp(argv[i], "--max-plies")) max_plies = std::atoi(next());
     else if (!std::strcmp(argv[i], "--sample-every")) sample_every = std::atoi(next());
     else { std::fprintf(stderr, "unknown argument %s\n", argv[i]); return 2; }
+  }
+  std::shared_ptr<const nnue::Network> net;
+  if (!eval_file.empty()) {
+    std::string err;
+    net = nnue::load_file(eval_file, err);
+    if (!net) { std::fprintf(stderr, "teacher network rejected: %s\n", err.c_str()); return 2; }
   }
   std::string line;
   while (std::getline(std::cin, line)) {
@@ -154,6 +162,7 @@ int main(int argc, char** argv) {
       }
     }
     Search search;  // a fresh search object per game (fresh TT, history, killers), like a fresh engine process
+    if (net) search.ev_.set_network(net);
     search.tt.resize(std::size_t(hash_mb));
     search.clear();
     std::string samples;
@@ -199,3 +208,4 @@ int main(int argc, char** argv) {
   }
   return 0;
 }
+

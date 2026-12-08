@@ -13,6 +13,7 @@ import re
 import tempfile
 import time
 import sqlite3
+import subprocess
 from contextlib import ExitStack
 
 import chess
@@ -121,12 +122,40 @@ def make_config(args):
               "max_plies": args.max_plies, "sample_every": args.sample_every}
     if fast is not None:  # playout-cap randomisation (docs/V0.5/PCR-PLAN.md); absent key = every ply searched with `nodes`
         config["fast_nodes"] = fast
+    eval_file = getattr(args, "eval_file", None)
+    if eval_file is not None:
+        config["eval_file_sha256"] = file_digest(eval_file)
     return config
 
 
-def simulate(engine_path, config, index, stats=None):
+def verify_teacher_file(config, eval_file):
+    expected = config.get("eval_file_sha256")
+    if (expected is None) != (eval_file is None):
+        raise ValueError("teacher file/config mismatch")
+    if expected is not None and file_digest(eval_file) != expected:
+        raise ValueError("teacher network hash mismatch")
+
+
+def preflight_teacher(engine_path, config, eval_file):
+    verify_teacher_file(config, eval_file)
+    if eval_file is None:
+        return
+    path = str(Path(eval_file).resolve())
+    if "\n" in path or "\r" in path:
+        raise ValueError("teacher path contains newline")
+    proc = subprocess.run([str(Path(engine_path).resolve())], input=
+                          f"uci\nsetoption name EvalFile value {path}\nisready\nquit\n",
+                          capture_output=True, text=True, timeout=30)
+    lines = proc.stdout.splitlines()
+    if proc.returncode or "readyok" not in lines or not any(
+            line.startswith("info string EvalFile loaded: hidden ") for line in lines):
+        raise ValueError("UCI teacher network failed to load (no classical fallback allowed)")
+
+
+def simulate(engine_path, config, index, stats=None, eval_file=None):
     # `stats` (optional dict) receives measured cost: real search nodes and wall time of sampled / fast plies (docs/V0.5/STRENGTH-PLAN.md).
     # It is a side channel; the returned record (and therefore every hash and validator) is unchanged.
+    preflight_teacher(engine_path, config, eval_file)
     rng = random.Random(game_seed(config["seed"], index))
     board, moves, samples = chess.Board(), [], []
     # A fresh process per game prevents hash/history leakage across games or resumes.
@@ -136,6 +165,8 @@ def simulate(engine_path, config, index, stats=None):
         options = {"Hash": config["hash_mb"]}
         if "Threads" in engine.options:
             options["Threads"] = 1
+        if eval_file is not None:
+            options["EvalFile"] = str(Path(eval_file).resolve())
         engine.configure(options)
         identity = engine.id.get("name", "")
         game = object()
@@ -221,6 +252,8 @@ def game_path(out, index):
 
 def generate(args):
     config = make_config(args)
+    eval_file = getattr(args, "eval_file", None)
+    preflight_teacher(args.engine, config, eval_file)
     out = Path(args.out)
     manifest = out / "config.json"
     if manifest.exists():
@@ -237,7 +270,7 @@ def generate(args):
             if record["index"] != index:
                 raise ValueError("record index differs from filename")
             continue
-        record = validate_game(simulate(args.engine, config, index), config)
+        record = validate_game(simulate(args.engine, config, index, eval_file=eval_file), config)
         atomic_text(path, canonical(record))
         print(f"game {index}: {record['result']} ({len(record['moves'])} plies, {len(record['samples'])} samples)", flush=True)
 
@@ -396,6 +429,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate")
     g.add_argument("--engine", required=True, type=Path)
+    g.add_argument("--eval-file", type=Path, help="own verified NNUE teacher; hash bound to run")
     g.add_argument("--source-commit", required=True)
     g.add_argument("--out", required=True, type=Path)
     g.add_argument("--games", required=True, type=int)
@@ -433,4 +467,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

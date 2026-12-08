@@ -5,7 +5,7 @@ The searches run in-process in `bt_selfplay` (src/selfplay_main.cpp): no UCI tex
 stays Codex' code: the configuration (nnue_data.make_config, same hash), the random opening (same RNG), the FEN/position_id/result/termination
 of every record (python-chess replay) and the acceptance test (nnue_data.validate_game). A game that the validator rejects, or whose
 opening/termination the native tool did not reproduce, is played again by the Python generator (nnue_data.simulate), so the output
-directory is byte-compatible with `nnue_datagen.py` / `nnue_data.py generate` and either tool can resume the other's run.
+directory is byte-compatible with `nnue_data.py generate` (including --eval-file). Classical runs also remain compatible with nnue_datagen.py.
 
   nnue_datagen_native.py --engine UCI_BINARY --native bt_selfplay --source-commit SHA --out DIR --games N [same options as nnue_datagen.py]
 `--engine` is the UCI executable that the configuration hashes (it must be built from the same source as --native); both hashes are
@@ -57,9 +57,12 @@ def assemble(config, index, native):
 
 
 def _chunk(job):
-    engine, native, config, indices, out = job
+    engine, native, config, indices, out, eval_file = job
+    nd.verify_teacher_file(config, eval_file)
     cmd = [str(native), "--nodes", str(config["nodes"]), "--fast-nodes", str(config.get("fast_nodes", 0)), "--hash", str(config["hash_mb"]),
            "--random-plies", str(config["random_plies"]), "--max-plies", str(config["max_plies"]), "--sample-every", str(config["sample_every"])]
+    if eval_file is not None:
+        cmd.extend(["--eval-file", str(Path(eval_file).resolve())])
     jobs, fallback = [], []
     for i in indices:
         op = opening(config, i)
@@ -87,7 +90,7 @@ def _chunk(job):
         if record is None:
             stats = {}
             t0 = time.perf_counter()
-            record = nd.validate_game(nd.simulate(engine, config, i, stats), config)
+            record = nd.validate_game(nd.simulate(engine, config, i, stats, eval_file=eval_file), config)
             stats.update(generator="python", game_seconds=time.perf_counter() - t0)
         stats.update(index=i, plies=len(record["moves"]), samples=len(record["samples"]), how=how)
         path = nd.game_path(out, i)
@@ -101,22 +104,42 @@ def _chunk(job):
 
 def run(args):
     config = nd.make_config(args)
+    eval_file = getattr(args, "eval_file", None)
+    nd.preflight_teacher(args.engine, config, eval_file)
+    if eval_file is not None:
+        check = subprocess.run([str(args.native.resolve()), "--eval-file", str(eval_file.resolve())],
+                               input="", capture_output=True, text=True, timeout=30)
+        if check.returncode:
+            raise ValueError("native teacher network failed to load: " + check.stderr.strip())
+    provenance = {"native_sha256": nd.file_digest(args.native), "uci_engine_sha256": nd.file_digest(args.engine)}
+    if eval_file is not None:
+        provenance["eval_file_sha256"] = config["eval_file_sha256"]
     out = Path(args.out)
     cfg_path = out / "config.json"
     if cfg_path.exists():
         if nd.read_json(cfg_path) != config:
             raise ValueError("resume rejected: configuration or binary/generator hash differs")
+        if (out / "native.json").exists() and nd.read_json(out / "native.json") != provenance:
+            raise ValueError("resume rejected: native binary or teacher changed")
     else:
         if out.exists() and any(out.iterdir()):
             raise ValueError("new run requires empty output directory")
         nd.atomic_text(cfg_path, nd.canonical(config))
-        nd.atomic_text(out / "native.json", nd.canonical({"native_sha256": nd.file_digest(args.native), "uci_engine_sha256": nd.file_digest(args.engine)}))
-    todo = [i for i in range(args.games) if not nd.game_path(out, i).exists()]
+        nd.atomic_text(out / "native.json", nd.canonical(provenance))
+    todo = []
+    for i in range(args.games):
+        path = nd.game_path(out, i)
+        if not path.exists():
+            todo.append(i)
+        elif nd.validate_game(nd.read_json(path), config)["index"] != i:
+            raise ValueError("record index differs from filename")
+    if not (out / "native.json").exists():
+        nd.atomic_text(out / "native.json", nd.canonical(provenance))
     print(f"{args.games - len(todo)} games already complete, {len(todo)} to play with {args.workers} workers (native)", flush=True)
     chunks = [todo[k:k + args.chunk] for k in range(0, len(todo), args.chunk)]
     t0, done, fallbacks = time.time(), 0, 0
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for fut in as_completed([pool.submit(_chunk, (str(args.engine), str(args.native), config, c, str(out))) for c in chunks]):
+        for fut in as_completed([pool.submit(_chunk, (str(args.engine), str(args.native), config, c, str(out), str(eval_file.resolve()) if eval_file is not None else None)) for c in chunks]):
             for index, result, plies, samples, how in fut.result():
                 done += 1
                 fallbacks += how != "native"
@@ -130,6 +153,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--engine", required=True, type=Path)
     ap.add_argument("--native", required=True, type=Path)
+    ap.add_argument("--eval-file", type=Path, help="own verified NNUE teacher; hash bound to run")
     ap.add_argument("--source-commit", required=True)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--games", required=True, type=int)
@@ -151,3 +175,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

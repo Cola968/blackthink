@@ -1,0 +1,54 @@
+{
+ "btnn": "/home/user/nnue-data/pcr/nets/B0.bnn",
+ "checksum": "93377d587c492fd7fa89460f6929ce1d068cbf573bc9306f73ef02cb5d143d07",
+ "engine_cross_check": {
+  "mismatches": 0,
+  "positions": 6
+ },
+ "fidelity_export_grid": {
+  "forward": "grid",
+  "max_abs_cp": 1.0000839233398438,
+  "mean_abs_cp": 0.5008259461035957,
+  "p99_abs_cp": 0.9911408185958862,
+  "positions": 14835
+ },
+ "file_sha256": "64e38b671d4d04d347c4c5a807c7fd20298c80d49316427ad846d9eb98fd75a6",
+ "float_reference_mse": 0.002133,
+ "float_vs_quantised_validation": {
+  "forward": "plain",
+  "max_abs_cp": 49.04166793823242,
+  "mean_abs_cp": 9.234340881940101,
+  "p99_abs_cp": 32.12941648483277,
+  "positions": 14835
+ },
+ "hidden": 128,
+ "integer_val_score_mse": 0.0021184876867513906,
+ "pack_manifest_sha256": "c62efacc7232fda6bf690262b304cc364e5da2ca629ffb8ec0d23a3107f0d2c8",
+ "plain_float_val_score_mse": 0.0021268021012547534,
+ "q3_gates": {
+  "Q3_DMG_integer_mse_le_1.05_x_float_reference": true,
+  "Q3_FID_max_abs_cp_le_1.1": true,
+  "Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)": false
+ },
+ "qat_run": true,
+ "residual_run": false,
+ "trained_steps": 1170,
+ "weight_ranges_q": {
+  "l0b": [
+   -5,
+   80
+  ],
+  "l0w": [
+   -120,
+   100
+  ],
+  "l1b": [
+   -20865,
+   25923
+  ],
+  "l1w": [
+   -18,
+   17
+  ]
+ }
+}

@@ -58,7 +58,7 @@ int main() {
 
   uci.command("uci");
   std::string out = buf.take();
-  check(has(out, "id name Blackthink") && has(out, "id author") && lines(out).back() == "uciok", "uci handshake");
+  check(has(out, "id name Blackthink 0.3-dev\n") && has(out, "id author") && lines(out).back() == "uciok", "uci version and handshake");
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");

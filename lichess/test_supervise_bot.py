@@ -10,6 +10,13 @@ import supervise_bot as s
 
 
 class SupervisorTests(unittest.TestCase):
+    def test_official_timedelta_cooldowns(self):
+        self.assertEqual(s.retry_seconds("Endpoint /api/stream/event is rate limited. Waiting 0:01:00 seconds until next request."), 60)
+        self.assertEqual(s.retry_seconds("HTTP 429; Waiting 0:05:30.5 seconds"), 330.5)
+        self.assertEqual(s.retry_seconds("HTTP 429; Retry in 150 seconds"), 150)
+        self.assertIsNone(s.retry_seconds("Waiting 0:99:00 seconds"))
+        self.assertIsNone(s.retry_seconds("Waiting for challenges"))
+
     def test_rate_limit_patterns(self):
         for line in ["429 Client Error: Too Many Requests", "HTTP 429",
                      "Please don't poll this endpoint", "Endpoint /api/stream/event is rate limited",
@@ -79,7 +86,7 @@ class SupervisorTests(unittest.TestCase):
             script = root / "lichess-bot.py"
             script.write_text(
                 "import time\n"
-                "print('HTTP 429; retry in 150 seconds', flush=True)\n"
+                "print('Endpoint /api/stream/event is rate limited. Waiting 0:02:30 seconds until next request.', flush=True)\n"
                 "time.sleep(60)\n"
             )
             logs = root / "logs"; logs.mkdir()

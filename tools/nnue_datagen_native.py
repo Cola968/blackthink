@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Native-engine variant of tools/nnue_datagen.py (docs/V0.5/STRENGTH-PLAN.md amendment 2).
+
+The searches run in-process in `bt_selfplay` (src/selfplay_main.cpp): no UCI text, no process per game. Everything that defines the dataset
+stays Codex' code: the configuration (nnue_data.make_config, same hash), the random opening (same RNG), the FEN/position_id/result/termination
+of every record (python-chess replay) and the acceptance test (nnue_data.validate_game). A game that the validator rejects, or whose
+opening/termination the native tool did not reproduce, is played again by the Python generator (nnue_data.simulate), so the output
+directory is byte-compatible with `nnue_datagen.py` / `nnue_data.py generate` and either tool can resume the other's run.
+
+  nnue_datagen_native.py --engine UCI_BINARY --native bt_selfplay --source-commit SHA --out DIR --games N [same options as nnue_datagen.py]
+`--engine` is the UCI executable that the configuration hashes (it must be built from the same source as --native); both hashes are
+recorded in <out>/native.json. `--verify-python K` additionally replays K games with the Python generator and reports whether the native
+records are identical (the acceptance test of this tool; see tests/test_nnue_datagen_native.py).
+"""
+import argparse
+import json
+import random
+import subprocess
+import sys
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import chess  # noqa: E402
+import nnue_data as nd  # noqa: E402
+
+
+def opening(config, index):
+    """The random opening plies, exactly as nnue_data.simulate chooses them. Returns (moves, board) or None if the game ended inside it."""
+    rng = random.Random(nd.game_seed(config["seed"], index))
+    board, moves = chess.Board(), []
+    while len(moves) < config["random_plies"]:
+        if len(moves) >= config["max_plies"] or board.is_game_over(claim_draw=True):
+            return None
+        move = rng.choice(sorted(board.legal_moves, key=lambda m: m.uci()))
+        moves.append(move.uci())
+        board.push(move)
+    return moves
+
+
+def assemble(config, index, native):
+    """Codex' record from the native tool's moves and samples (FEN, ids, result come from python-chess)."""
+    by_ply = {s["ply"]: s for s in native["samples"]}
+    board = chess.Board()
+    samples = []
+    for ply, uci in enumerate(native["moves"]):
+        if ply in by_ply:
+            s = by_ply[ply]
+            samples.append({"ply": ply, "fen": board.fen(), "position_id": nd.position_id(board), "score_cp": s["cp"], "mate": s["mate"],
+                            "bestmove": s["bestmove"]})
+        board.push(board.parse_uci(uci))
+    outcome = board.outcome(claim_draw=True)
+    return {"schema": nd.SCHEMA, "index": index, "engine_name": native["engine"], "config_sha256": nd.digest(nd.canonical(config).encode()),
+            "moves": native["moves"], "samples": samples, "result": outcome.result() if outcome else "*",
+            "termination": outcome.termination.name if outcome else "PLY_LIMIT"}
+
+
+def _chunk(job):
+    engine, native, config, indices, out = job
+    cmd = [str(native), "--nodes", str(config["nodes"]), "--fast-nodes", str(config.get("fast_nodes", 0)), "--hash", str(config["hash_mb"]),
+           "--random-plies", str(config["random_plies"]), "--max-plies", str(config["max_plies"]), "--sample-every", str(config["sample_every"])]
+    jobs, fallback = [], []
+    for i in indices:
+        op = opening(config, i)
+        (jobs if op is not None else fallback).append((i, op))
+    results = {}
+    if jobs:
+        proc = subprocess.run(cmd, input="".join(f"{i} {' '.join(op) if op else '-'}\n" for i, op in jobs), capture_output=True, text=True)
+        if proc.returncode:
+            fallback += jobs  # the whole chunk is replayed by the Python generator
+        else:
+            for line in proc.stdout.splitlines():
+                g = json.loads(line)
+                results[g["index"]] = g
+    done = []
+    for i, _ in jobs + fallback:
+        record, stats, how = None, {}, "native"
+        if i in results:
+            try:
+                record = nd.validate_game(assemble(config, i, results[i]), config)
+                stats = dict(results[i]["stats"], generator="native", native_over=results[i]["over"])
+            except ValueError as exc:
+                how = f"python-fallback ({exc})"
+        else:
+            how = "python-fallback (native tool did not return the game)"
+        if record is None:
+            stats = {}
+            t0 = time.perf_counter()
+            record = nd.validate_game(nd.simulate(engine, config, i, stats), config)
+            stats.update(generator="python", game_seconds=time.perf_counter() - t0)
+        stats.update(index=i, plies=len(record["moves"]), samples=len(record["samples"]), how=how)
+        path = nd.game_path(out, i)
+        nd.atomic_text(path, nd.canonical(record))
+        sdir = Path(out) / "stats"
+        sdir.mkdir(exist_ok=True)
+        nd.atomic_text(sdir / path.name, nd.canonical(stats))
+        done.append((i, record["result"], len(record["moves"]), len(record["samples"]), how))
+    return done
+
+
+def run(args):
+    config = nd.make_config(args)
+    out = Path(args.out)
+    cfg_path = out / "config.json"
+    if cfg_path.exists():
+        if nd.read_json(cfg_path) != config:
+            raise ValueError("resume rejected: configuration or binary/generator hash differs")
+    else:
+        if out.exists() and any(out.iterdir()):
+            raise ValueError("new run requires empty output directory")
+        nd.atomic_text(cfg_path, nd.canonical(config))
+        nd.atomic_text(out / "native.json", nd.canonical({"native_sha256": nd.file_digest(args.native), "uci_engine_sha256": nd.file_digest(args.engine)}))
+    todo = [i for i in range(args.games) if not nd.game_path(out, i).exists()]
+    print(f"{args.games - len(todo)} games already complete, {len(todo)} to play with {args.workers} workers (native)", flush=True)
+    chunks = [todo[k:k + args.chunk] for k in range(0, len(todo), args.chunk)]
+    t0, done, fallbacks = time.time(), 0, 0
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        for fut in as_completed([pool.submit(_chunk, (str(args.engine), str(args.native), config, c, str(out))) for c in chunks]):
+            for index, result, plies, samples, how in fut.result():
+                done += 1
+                fallbacks += how != "native"
+                if how != "native":
+                    print(f"game {index}: {how}", flush=True)
+            print(f"[{done}/{len(todo)}, {done / max(1e-9, time.time() - t0) * 60:.1f} games/min, {fallbacks} python fallbacks]", flush=True)
+    print(f"finished {done} games in {time.time() - t0:.1f} s, {fallbacks} replayed by the Python generator", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--engine", required=True, type=Path)
+    ap.add_argument("--native", required=True, type=Path)
+    ap.add_argument("--source-commit", required=True)
+    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--games", required=True, type=int)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--chunk", type=int, default=20, help="games per native process call (restart granularity)")
+    ap.add_argument("--seed", type=int, default=4242001)
+    ap.add_argument("--nodes", type=int, default=2000)
+    ap.add_argument("--fast-nodes", type=int, default=None)
+    ap.add_argument("--hash-mb", type=int, default=16)
+    ap.add_argument("--random-plies", type=int, default=8)
+    ap.add_argument("--max-plies", type=int, default=300)
+    ap.add_argument("--sample-every", type=int, default=3)
+    ap.add_argument("--allow-single-colour", action="store_true")
+    args = ap.parse_args()
+    if args.sample_every % 2 == 0 and not args.allow_single_colour:
+        raise SystemExit("--sample-every must be odd so that both colours are sampled (or pass --allow-single-colour)")
+    run(args)
+
+
+if __name__ == "__main__":
+    main()

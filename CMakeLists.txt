@@ -15,6 +15,8 @@ target_include_directories(bt_core PUBLIC src)
 target_compile_options(bt_core PUBLIC -Wall -Wextra)
 add_executable(blackthink src/main.cpp)
 target_link_libraries(blackthink bt_core)
+add_executable(bt_selfplay src/selfplay_main.cpp)
+target_link_libraries(bt_selfplay bt_core)
 add_executable(perft src/perft_main.cpp)
 target_link_libraries(perft bt_core)
 enable_testing()
@@ -43,10 +45,13 @@ target_link_libraries(bench_nnue bt_core)
 add_test(NAME nnue_train COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_GENNET=$<TARGET_FILE:gen_testnet>
          ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_train.py)
 
+add_test(NAME nnue_datagen_native COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_SELFPLAY=$<TARGET_FILE:bt_selfplay>
+         ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_datagen_native.py)
+
 # llvm-mingw executables need their runtime DLLs (libstdc++, libgcc, pthread)
 # when launched by CTest or by Python subprocesses on Windows.
 if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   get_filename_component(BT_CXX_RUNTIME_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
   set(BT_TEST_PATH "PATH=${BT_CXX_RUNTIME_DIR}\\;$ENV{PATH}")
-  set_tests_properties(perft search uci see sprt nnue nnue_train PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
+  set_tests_properties(perft search uci see sprt nnue nnue_train nnue_datagen_native PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
 endif()

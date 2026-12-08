@@ -38,7 +38,7 @@ def measured(run):
     tot = {}
     for f in files:
         for k, v in json.loads(f.read_text()).items():
-            if k != "index":
+            if k != "index" and isinstance(v, (int, float)) and not isinstance(v, bool):
                 tot[k] = tot.get(k, 0) + v
     tot["games_with_stats"] = len(files)
     tot["nodes_total"] = tot.get("nodes_sampled", 0) + tot.get("nodes_fast", 0)

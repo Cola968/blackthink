@@ -62,7 +62,7 @@ wait_gen() {
   local tries=0
   while true; do
     if tail -n 5 "$S/gen_N3.log" | grep -q '^EXIT=0'; then return 0; fi
-    if tail -n 5 "$S/gen_N3.log" | grep -qE '^EXIT=[1-9]' || ! pgrep -f chainN3.sh >/dev/null; then
+    if ! pgrep -f '[c]hainN3\.sh' >/dev/null; then
       tries=$((tries + 1))
       if [ $tries -gt 4 ]; then log "generator failed repeatedly"; return 1; fi
       log "generator not running without EXIT=0 -> restart ($tries)"
@@ -80,7 +80,7 @@ do_export() {
 do_pack() { rm -rf "$S/pack"; cd "$T3" && "$PY" tools/nnue_pack.py pack --dataset "$S/set" --out "$S/pack"; }
 do_qc() { cd "$T3" && "$PY" tools/nnue_dataqc.py --pack "$S/pack" --out "$S/dataqc" --repo "$T3"; }
 do_sanity() { cd "$TO" && "$PY" tools/n3_sanity.py --pack "$S/pack" --out "$S/sanity_pack.json"; }
-qc_gate() { grep -q 'all gates pass: \*\*True\*\*' "$S/dataqc.md"; }
+qc_gate() { grep -Fxq '**all gates pass: True**' "${1:-$S/dataqc.md}"; }
 do_mix() {
   rm -rf "$S/mix"
   cd "$T3" || return 1
@@ -103,25 +103,53 @@ do_sanity_mix() { cd "$TO" && "$PY" tools/n3_sanity.py --pack "$S/mix" --out "$S
 # ---- 1b. hash-checked, transferable GPU kit of the final mix (Codex / owner's RTX 4070) ----------------------------------
 do_kit() {
   local K=$S/gpukit KW=/home/user/bt-n3-kit
-  rm -rf "$K"; mkdir -p "$K"
+  rm -rf "$K"; mkdir -p "$K" || return 1
   cd "$T3" || return 1
   "$PY" tools/n3_pack_split.py split --pack "$S/mix" --out "$K/parts" --part-mb 90 || return 1
   "$PY" tools/n3_make_recipes.py --pack "$S/mix" --init-checkpoint "$CKPT" --engine "$BIN" --engine-sha256 skip --out "$K/recipes" --prefix N3full --shell ps1 || return 1
-  mkdir -p "$K/init"; cp -f "$CKPT" "$K/init/n2_best_checkpoint.pt"
-  cp -f "$S/dataqc.md" "$S/dataqc_mix.md" "$S/sanity_pack.json" "$S/sanity_mix.json" "$S/mix/manifest.json" "$K/" 2>/dev/null
-  cat > "$K/README.md" <<EOT
+  mkdir -p "$K/init" || return 1; cp -f "$CKPT" "$K/init/n2_best_checkpoint.pt" || return 1
+  cp -f "$S/dataqc.md" "$S/dataqc_mix.md" "$S/sanity_pack.json" "$S/sanity_mix.json" "$S/mix/manifest.json" "$K/" 2>/dev/null || return 1
+  cat > "$K/README.md" <<EOT || return 1
 # N3 full GPU kit (mix: 20 % N2 data / 80 % new N2-teacher self-play)
 Join: python tools/n3_pack_split.py join --parts parts --out PACK   (verifies part hashes)
 Train: see docs/V0.5/N3-GPU-RUN.md (recipes/N3full-*.json are frozen; one GPU process at a time; needs the owner's go-ahead, --owner-approved-gpu).
 Init checkpoint: init/n2_best_checkpoint.pt (SHA-256 bound in each recipe). Engine hash is not bound (--engine-sha256 skip).
 QC: dataqc.md (new pack), dataqc_mix.md (mix), sanity_*.json. Built by tools/n3_overnight.sh.
 EOT
-  # publish on its own branch (small steps; failures here must not stop training)
-  if [ ! -d "$KW" ]; then git -C "$T3" worktree add -B claude/n3-data-final "$KW" claude/n3-integration >> "$LOG" 2>&1 || return 0; fi
-  rm -rf "$KW/data/n3-final"; mkdir -p "$KW/data"; cp -r "$K" "$KW/data/n3-final"
-  git -C "$KW" add data/n3-final >> "$LOG" 2>&1
-  git -C "$KW" commit -q -m "N3 full GPU kit: hash-checked mix parts, recipes, QC" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" >> "$LOG" 2>&1
-  git -C "$KW" push -u origin claude/n3-data-final >> "$LOG" 2>&1 || log "kit push failed (kit stays in $K)"
+  return 0
+}
+
+# The locally built kit and successful remote publication are separate facts.
+publish_kit() {
+  local K=$S/gpukit KW=/home/user/bt-n3-kit
+  [ -f "$K/README.md" ] || return 1
+  if [ ! -d "$KW" ]; then
+    if git -C "$T3" show-ref --verify --quiet refs/heads/claude/n3-data-final; then
+      git -C "$T3" worktree add "$KW" claude/n3-data-final >> "$LOG" 2>&1 || return 1
+    else
+      git -C "$T3" worktree add -b claude/n3-data-final "$KW" claude/n3-integration >> "$LOG" 2>&1 || return 1
+    fi
+  fi
+  [ "$(git -C "$KW" branch --show-current)" = "claude/n3-data-final" ] || return 1
+  mkdir -p "$KW/data/n3-final" || return 1
+  cp -r "$K/." "$KW/data/n3-final/" || return 1
+  git -C "$KW" add data/n3-final >> "$LOG" 2>&1 || return 1
+  git -C "$KW" diff --cached --quiet
+  local diff_rc=$?
+  if [ "$diff_rc" = 1 ]; then
+    git -C "$KW" commit -q -m "N3 full GPU kit: hash-checked mix parts, recipes, QC" >> "$LOG" 2>&1 || return 1
+  elif [ "$diff_rc" != 0 ]; then
+    return 1
+  fi
+  git -C "$KW" push -u origin claude/n3-data-final >> "$LOG" 2>&1
+}
+publish_kit_if_needed() {
+  [ -f "$ST/kit_publish.done" ] && return 0
+  if publish_kit; then
+    touch "$ST/kit_publish.done" && log "GPU kit published"
+  else
+    log "GPU kit publication failed; local kit retained; retry on resume"
+  fi
   return 0
 }
 
@@ -171,21 +199,21 @@ sprt() {  # sprt NAME OPENINGS MODE(TC|nodes) VALUE MAXPAIRS CAND_NET BASE_BIN [
         --$mode "$val" --concurrency 3 --min-pairs 30 --openings "tools/openings/$open" --max-pairs "$maxp" --elo0 0 --elo1 10 >> "$R/$name.txt" 2>&1
   local rc=$?
   [ $rc -ne 0 ] && log "sprt $name returned $rc"
-  return 0
+  return "$rc"
 }
 verdict_h1() { grep -q '^verdict: H1 accepted' "$R/$1.txt" 2>/dev/null; }
 do_games() {
   [ "$(cat "$ST/epochs.txt")" = "0" ] && return 0
   local N3=$S/N3-base.bnn
   [ "$(sha256sum "$N2" | cut -d' ' -f1)" = "$N2SHA" ] || { log "N2 net hash mismatch"; return 1; }
-  sprt N3_vs_N2_nodes5000 balanced_8ply.txt nodes 5000 400 "$N3" "$BIN" "$N2"
-  sprt N3_vs_N2_3p0.03 balanced_8ply.txt tc 3+0.03 400 "$N3" "$BIN" "$N2"
-  sprt N3_vs_N2_10p0.1 balanced_8ply.txt tc 10+0.1 150 "$N3" "$BIN" "$N2"
-  sprt N3_vs_N2_nodes2000 balanced_8ply.txt nodes 2000 400 "$N3" "$BIN" "$N2"
+  sprt N3_vs_N2_nodes5000 balanced_8ply.txt nodes 5000 400 "$N3" "$BIN" "$N2" || return $?
+  sprt N3_vs_N2_3p0.03 balanced_8ply.txt tc 3+0.03 400 "$N3" "$BIN" "$N2" || return $?
+  sprt N3_vs_N2_10p0.1 balanced_8ply.txt tc 10+0.1 150 "$N3" "$BIN" "$N2" || return $?
+  sprt N3_vs_N2_nodes2000 balanced_8ply.txt nodes 2000 400 "$N3" "$BIN" "$N2" || return $?
   if verdict_h1 N3_vs_N2_3p0.03; then
-    sprt N3_vs_N2_3p0.03_confirmset balanced_8ply_confirm.txt tc 3+0.03 400 "$N3" "$BIN" "$N2"
+    sprt N3_vs_N2_3p0.03_confirmset balanced_8ply_confirm.txt tc 3+0.03 400 "$N3" "$BIN" "$N2" || return $?
   fi
-  sprt N3_vs_seeq_3p0.03 balanced_8ply.txt tc 3+0.03 400 "$N3" "$SEEQ"
+  sprt N3_vs_seeq_3p0.03 balanced_8ply.txt tc 3+0.03 400 "$N3" "$SEEQ" || return $?
 }
 
 log "=== overnight_n3 start (pid $$) ==="
@@ -198,10 +226,14 @@ step qc_gate qc_gate
 step sanity do_sanity
 step mix do_mix
 step qc_mix do_qc_mix
+step qc_mix_gate qc_gate "$S/dataqc_mix.md"
 step sanity_mix do_sanity_mix
 step kit do_kit
+publish_kit_if_needed
+qc_gate "$S/dataqc_mix.md" || { log "mixed pack QC failed"; exit 1; }
 step probe do_probe
 step train do_train
 step export_net do_export_net
 step games do_games
+publish_kit_if_needed
 log "=== pipeline complete ==="

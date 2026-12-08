@@ -4,7 +4,9 @@ import argparse, os, tempfile, pathlib, shutil, sys
 import yaml
 
 
-def configure(config, rated):
+def configure(config, rated, idle_minutes=10):
+    if not isinstance(idle_minutes, int) or not 2 <= idle_minutes <= 60:
+        raise ValueError('Idle interval must be between 2 and 60 minutes')
     if not isinstance(config, dict) or not isinstance(config.get('engine'), dict):
         raise ValueError('Not a lichess-bot configuration')
     for key in ('challenge', 'matchmaking'):
@@ -21,9 +23,12 @@ def configure(config, rated):
         c['preference'] = 'human'
     # Keep block lists, allow lists, rating restrictions and other safety settings.
     m.update(allow_matchmaking=rated, allow_during_games=False,
-             challenge_variant='standard', challenge_timeout=10,
+             challenge_variant='standard', challenge_timeout=idle_minutes,
              challenge_initial_time=[180], challenge_increment=[2],
              challenge_mode='rated' if rated else 'casual', rating_preference='none')
+    # Do not keep sending similar challenges to bots that decline.
+    if rated and m.get('challenge_filter', 'none') == 'none':
+        m['challenge_filter'] = 'coarse'
     # Existing overrides could generate different clocks or variants. Refuse rather than overwrite.
     if m.get('overrides') or m.get('challenge_days'):
         raise ValueError('Review matchmaking overrides/correspondence before applying')
@@ -34,6 +39,7 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('config', type=pathlib.Path)
     ap.add_argument('--rated', action='store_true', help='Enable rated play after successful casual smoke game')
+    ap.add_argument('--idle-minutes', type=int, default=10, choices=range(2, 61), help='Minutes idle before challenging another bot (2–60)')
     ap.add_argument('--backup-dir', type=pathlib.Path, help='Private backup directory outside the repository; required for --apply')
     ap.add_argument('--apply', action='store_true', help='Write only while the bot is stopped and no active games remain')
     a=ap.parse_args()
@@ -41,7 +47,7 @@ def main():
         p=a.config.resolve(strict=True)
         with p.open(encoding='utf-8-sig') as f:
             cfg=yaml.safe_load(f)
-        configure(cfg,a.rated)
+        configure(cfg,a.rated,a.idle_minutes)
         if not a.apply:
             print('Dry run OK. No configuration written. Mode:', 'rated+casual' if a.rated else 'casual only')
             return 0

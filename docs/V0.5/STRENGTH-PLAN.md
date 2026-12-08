@@ -102,6 +102,11 @@ If confirmed: (1) S2/S on N2 (same N2 on both sides, candidate = one flag/parame
 
 Reason is wall-clock only: the B0 net vs seeq at 10+0.1 is expected to stay close to the bounds for hundreds of pairs (3+0.03 needed 245 pairs, 22 min; 10+0.1 games cost ≈ 3–4× more, i.e. up to ≈ 2.5 h per test and ≈ 10 h for all arms), and the owner has put the N3 programme next. Decision rules are unchanged (SPRT 0/+10, ≥ 30 pairs, same openings, same stopping rule); only `--max-pairs` for **10+0.1 tests of the PCR arms, H1 and D nets** is 120 instead of 400; a test that reaches the cap without crossing a bound is reported as INCONCLUSIVE with its CI and is not used as evidence for or against H1. The decisive comparisons of PCR/D remain V_ref MSE, vs-B0 at 3+0.03 and vs-seeq at 3+0.03 (400-pair cap). N2 tests were not capped. Known at the time of writing: B0 3+0.03: −46.0 [−72.5, −20.0] H0 accepted (pair 243); B0 10+0.1 after 40 pairs −21.7 [−93.2, +47.9], LLR −0.21 (state kept; the test resumes with the new cap).
 
+### Amendment 7 (2026-12-08 15:35Z; written after B0 and P3 vs seeq at 3+0.03 and B0 at 10+0.1 were known, before P3 10+0.1, P3 vs B0, any D, H1, P1 or P2 result): order of the remaining PCR work
+
+Owner priority is N3 (5 M positions, N2 teacher). The label depth of the N3 data is decided by experiment D and the node/PCR setting by the P3 results, so D runs **next**; P1, P2 and H1 are only sensitivity/side studies and are **deferred behind the N3 data generation** (they run, unchanged, later on the machine that is idle while the owner's GPU trains N3). Nothing is dropped or reinterpreted: stage content, recipe, thresholds and caps (Amendment 6) are unchanged. Consequence for the written results: `PCR-RESULTS.md` is delivered in two parts (part 1: B0, P3, D; part 2: P1, P2, H1). Order of timing-sensitive jobs: P3 (10+0.1, vs B0) → D builds (node-limited, CPU) → D SPRTs → N3 generation → H1/P1/P2.
+Known at the time of writing: B0 vs seeq 3+0.03 −46.0 [−72.5,−20.0] (H0); B0 10+0.1 INCONCLUSIVE at the cap (final −14.5 [−52.6,+23.3], 120 pairs); P3 vs seeq 3+0.03 INCONCLUSIVE at 400 pairs (final ≈ −21 [−43,+1]); V_ref MSE classical 0.006516, B0 0.006247, P3 0.006221, N2 0.006112.
+
 ## 5. Defects fixed by the audit (each with a regression test)
 See `docs/V0.5/STRENGTH-AUDIT.md` (filled in as items are verified).
 

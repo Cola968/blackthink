@@ -62,6 +62,27 @@ requests are made by these tests. The Windows Job Object and PowerShell
 launcher must still be exercised on the actual Windows host; the live
 connection and match continuation have not been verified here.
 
+## Follow-up: cooldown parsing (2026-12-08)
+
+The upstream client logs waits such as `Waiting 0:01:00 seconds until next
+request.` (see https://github.com/lichess-bot-devs/lichess-bot/issues/943).
+The earlier parser read only the leading zero; the minimum 65-second guard
+covered a one-minute wait but not longer explicit waits. The supervisor now
+parses hours/minutes/seconds (including fractions) as well as numeric seconds.
+Regression tests check a 150-second formatted deadline persists before the
+client exits and survives supervisor restart without API probes. Eleven
+simulated Linux tests pass. The patch does not establish why the profile
+sometimes fails to load or why an individual challenge stays unanswered.
+
+Local activation remains a Windows task, after a verified idle game slot:
+use the complete supervisor/start/stop set from this branch, preserve local
+configuration and cooldown state, verify that only one client is running,
+then check whether the client really receives and accepts a single unrated
+Standard Blitz challenge (3+2) and finishes it. Collect redacted client logs
+if it does not. Verify `challenge.modes` admits the intended rated/unrated
+mode, time/increment limits include 3+2, and speed/variant filters are correct.
+Do not repeatedly probe or send challenges during an HTTP 429 cooldown.
+
 
 ## Independent Windows reconnect verification (2026-12-07)
 

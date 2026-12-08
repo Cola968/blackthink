@@ -20,10 +20,26 @@ RATE_LIMIT = re.compile(
     r"Endpoint /\S+ is rate limited|/api/\S+ is rate-limited",
     re.I,
 )
-WAIT_SECONDS = re.compile(r"(?:waiting|retry in|retry.after[:=]?)\s+(\d+(?:\.\d+)?)\s*(?:seconds|s\b)?", re.I)
+WAIT_SECONDS = re.compile(
+    r"(?:waiting|retry in|retry.after[:=]?)\s+"
+    r"(?:(\d+):(\d{2}):(\d{2}(?:\.\d+)?)|(\d+(?:\.\d+)?))"
+    r"(?![\d:.])\s*(?:seconds|s\b)?", re.I)
 AUTH_ERROR = re.compile(r"\b(?:401|403)\s+(?:Client Error|Unauthorized|Forbidden)", re.I)
 HEALTHY_SECONDS = 600
 MAX_FAILURES = 5
+
+
+def retry_seconds(line):
+    """Official client logs timedelta strings as well as numeric seconds."""
+    match = WAIT_SECONDS.search(line)
+    if not match:
+        return None
+    hours, minutes, seconds, numeric = match.groups()
+    if numeric is not None:
+        return float(numeric)
+    if int(minutes) >= 60 or float(seconds) >= 60:
+        return None
+    return int(hours) * 3600 + int(minutes) * 60 + float(seconds)
 
 
 @contextlib.contextmanager
@@ -187,8 +203,9 @@ def run_child(command, cwd, stop, log, on_rate_limit=None):
                 # Record the server cooldown for a later unexpected client exit,
                 # but never kill the client here: a game stream may still be live.
                 reason = "rate_limit"
-                match = WAIT_SECONDS.search(line)
-                suggested_wait = max(suggested_wait, float(match.group(1))) if match else suggested_wait
+                delay = retry_seconds(line)
+                if delay is not None:
+                    suggested_wait = max(suggested_wait, delay)
                 if on_rate_limit is not None:
                     on_rate_limit(suggested_wait)
                 continue

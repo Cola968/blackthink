@@ -31,7 +31,7 @@ if ($LegacyClients.Count -gt 0) {
     $Pids = ($LegacyClients | ForEach-Object { $_.ProcessId }) -join ', '
     throw "Legacy lichess-bot process(es) detected (PID $Pids). Verify active games before stopping them."
 }
-foreach ($Required in @($Python, $Supervisor, (Join-Path $BotRoot 'lichess-bot.py'))) {
+foreach ($Required in @($Python, $Supervisor, (Join-Path $PSScriptRoot 'challenge_clock.py'), (Join-Path $BotRoot 'lichess-bot.py'))) {
     if (-not (Test-Path -LiteralPath $Required -PathType Leaf)) { throw "Missing required file: $Required" }
 }
 $Token = (Get-Content -LiteralPath $TokenPath -Raw).Trim()
@@ -41,7 +41,7 @@ $PreviousPath = $env:PATH
 try {
     $env:LICHESS_BOT_TOKEN = $Token
     $env:PATH = (Join-Path $ProjectRoot 'work\llvm-mingw-20261202-ucrt-x86_64\bin') + ';' + $env:PATH
-    $Arguments = '-u "{0}" --bot-root "{1}" --log-dir "{2}"' -f $Supervisor, $BotRoot, $LogDir
+    $Arguments = '-u "{0}" --bot-root "{1}" --log-dir "{2}" --ensure-rapid-clock' -f $Supervisor, $BotRoot, $LogDir
     if ($ResetFailures) { $Arguments += ' --reset-failures' }
     $Proc = Start-Process -FilePath $Python -ArgumentList $Arguments -WorkingDirectory $BotRoot -PassThru -WindowStyle Hidden
     Start-Sleep -Milliseconds 750
@@ -53,3 +53,4 @@ try {
     $env:PATH = $PreviousPath
     $Token = $null
 }
+

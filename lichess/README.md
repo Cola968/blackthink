@@ -83,6 +83,31 @@ if it does not. Verify `challenge.modes` admits the intended rated/unrated
 mode, time/increment limits include 3+2, and speed/variant filters are correct.
 Do not repeatedly probe or send challenges during an HTTP 429 cooldown.
 
+## Incoming Rapid 1+13 challenge (2026-12-08)
+
+The screenshot reports a time-control refusal, not a disconnected bot.
+The client's filters use seconds (`min_base`, `max_base`, `min_increment`,
+`max_increment`), independently of the speed category. A 1+13 Rapid game
+needs base 60 and increment 13. The actual ignored Windows config is not
+available in this sandbox; either clock bound could be responsible.
+
+The updated Windows launcher passes `--ensure-rapid-clock`. Under the
+supervisor's exclusive lock, before starting the client, the local config is
+updated atomically only if needed to admit this clock, Rapid and casual mode.
+Existing broader clocks and other modes are preserved, as are engine settings,
+variant filters, block lists, matchmaking and one-game concurrency. YAML
+formatting/comments may be normalized; values are preserved. No API request
+or token logging is involved. Launch refuses an invalid or inaccessible config
+instead of guessing. See upstream configuration documentation:
+https://github.com/lichess-bot-devs/lichess-bot/wiki/Configure-lichess-bot
+
+Deploy the complete files on Windows only after verifying no active game.
+Run `python -m unittest -v test_supervise_bot test_challenge_clock` using the
+existing client venv. Then start the supervisor normally and check for the
+configuration confirmation in its log. Test exactly one 1+13 casual Standard
+challenge after the cooldown, and preserve the game/clock and client logs.
+Passing the offline tests does not establish that the live client is updated.
+
 
 ## Independent Windows reconnect verification (2026-12-07)
 

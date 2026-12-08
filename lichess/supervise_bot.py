@@ -154,7 +154,7 @@ def wait_until(deadline, stop):
     return False
 
 
-def run_child(command, cwd, stop, log):
+def run_child(command, cwd, stop, log, on_rate_limit=None):
     lines = queue.Queue()
     child = ChildTree(command, cwd)
     started = time.monotonic()
@@ -189,6 +189,8 @@ def run_child(command, cwd, stop, log):
                 reason = "rate_limit"
                 match = WAIT_SECONDS.search(line)
                 suggested_wait = max(suggested_wait, float(match.group(1))) if match else suggested_wait
+                if on_rate_limit is not None:
+                    on_rate_limit(suggested_wait)
                 continue
             if AUTH_ERROR.search(line):
                 reason = "auth"
@@ -238,8 +240,16 @@ def main():
                     if not wait_until(state["not_before"], stop):
                         break
                     log("Starting official client.")
+                    def persist_rate_limit(suggested_wait):
+                        # Record immediately, even if a live game keeps the client
+                        # running or the supervisor is stopped before client exit.
+                        deadline = time.time() + max(65, suggested_wait)
+                        if deadline > state["not_before"]:
+                            state["not_before"] = deadline
+                            save_state(state_path, state)
+
                     reason, uptime, suggested = run_child(
-                        [sys.executable, "-u", str(entry.resolve())], args.bot_root, stop, log)
+                        [sys.executable, "-u", str(entry.resolve())], args.bot_root, stop, log, persist_rate_limit)
                     if reason == "stop":
                         break
                     if reason == "auth":

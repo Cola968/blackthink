@@ -189,9 +189,11 @@ def train(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     pack_manifest = sha256_file(Path(args.pack) / "manifest.json")
+    init_checkpoint_sha256 = sha256_file(args.init_checkpoint) if args.init_checkpoint else None
     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
+           "init_checkpoint_sha256": init_checkpoint_sha256,
            "pack_manifest_sha256": pack_manifest, "arch": "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
     if cfg_path.exists():
@@ -214,12 +216,31 @@ def train(args):
     opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
     step = 0
     ck = out / "checkpoint.pt"
+    best_ck = out / "best_checkpoint.pt"
+    best_val_loss = float("inf")
     if ck.exists():
         state = torch.load(ck, map_location=device, weights_only=True)
+        if state.get("config") != cfg:
+            raise SystemExit("resume rejected: checkpoint configuration differs from this run")
         net.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         step = state["step"]
+        best_val_loss = state.get("best_val_loss", float("inf"))
+        if best_ck.exists():
+            best_state = torch.load(best_ck, map_location="cpu", weights_only=True)
+            best_val_loss = min(best_val_loss, best_state.get("best_val_loss", float("inf")))
         print(f"resumed at step {step}/{total_steps}", flush=True)
+    elif args.init_checkpoint:
+        init_state = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
+        init_cfg = init_state.get("config", {})
+        if (init_cfg.get("arch") != "BT-A1" or init_cfg.get("hidden") != args.hidden
+                or init_cfg.get("qat") != args.qat):
+            raise SystemExit("initial checkpoint rejected: arch, hidden size or QAT mode differs")
+        if "model" not in init_state or "ft.weight" not in init_state["model"]:
+            raise SystemExit("initial checkpoint rejected: missing model weights")
+        net.load_state_dict(init_state["model"], strict=True)
+        # Deliberately keep the new run's optimizer fresh; only the network weights are transferred.
+        print(f"initialized model from checkpoint sha256={init_checkpoint_sha256}", flush=True)
     metrics = out / "metrics.jsonl"
 
     def log(rec):
@@ -227,7 +248,8 @@ def train(args):
             f.write(json.dumps(rec, sort_keys=True) + "\n")
 
     def save():
-        atomic_save({"model": net.state_dict(), "optimizer": opt.state_dict(), "step": step, "config": cfg}, ck)
+        atomic_save({"model": net.state_dict(), "optimizer": opt.state_dict(), "step": step,
+                     "best_val_loss": best_val_loss, "config": cfg}, ck)
 
     t0 = time.time()
     while step < total_steps:
@@ -251,6 +273,10 @@ def train(args):
             vl = evaluate_split(net, val_data, args.wdl_lambda, device)
             log({"step": step, "epoch": epoch + 1, "val_loss": vl})
             print(f"epoch {epoch + 1}/{args.epochs}: val_loss {vl:.6f} (step {step}, {time.time() - t0:.0f} s)", flush=True)
+            if vl < best_val_loss:
+                best_val_loss = vl
+                atomic_save({"model": net.state_dict(), "optimizer": opt.state_dict(), "step": step,
+                             "best_val_loss": best_val_loss, "config": cfg}, best_ck)
             save()
         elif args.checkpoint_every and step % args.checkpoint_every == 0:
             save()
@@ -273,6 +299,7 @@ def main():
     p.add_argument("--lr-final-ratio", type=float, default=0.01)
     p.add_argument("--weight-decay", type=float, default=0.0)
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
+    p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint; optimizer starts fresh")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--device", default="cpu")

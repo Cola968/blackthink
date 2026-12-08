@@ -185,19 +185,33 @@ def run_child(command, cwd, stop, log, on_rate_limit=None):
     reader = threading.Thread(target=read, daemon=True)
     reader.start()
     reason, suggested_wait = "exit", 0
+    output_closed = False
+    exited_at = None
+    auth_seen = False
+    rate_deadline = 0
     try:
         while True:
             if stop.exists():
                 reason = "stop"
                 break
+            # A closed output pipe is not evidence that the client has exited.
+            # A Windows game worker may also keep the pipe open after parent exit.
+            if child.proc.poll() is not None:
+                if exited_at is None:
+                    exited_at = time.monotonic()
+                if output_closed or time.monotonic() - exited_at >= 1:
+                    break
+            if output_closed:
+                time.sleep(.1)
+                continue
             try:
                 line = lines.get(timeout=.2)
             except queue.Empty:
-                if child.proc.poll() is not None:
-                    break
                 continue
             if line is None:
-                break
+                output_closed = True
+                log("Client output closed; checking process status without terminating it.")
+                continue
             log(line)
             if RATE_LIMIT.search(line):
                 # Record the server cooldown for a later unexpected client exit,
@@ -206,12 +220,25 @@ def run_child(command, cwd, stop, log, on_rate_limit=None):
                 delay = retry_seconds(line)
                 if delay is not None:
                     suggested_wait = max(suggested_wait, delay)
+                rate_deadline = max(rate_deadline, time.monotonic() + max(65, suggested_wait))
                 if on_rate_limit is not None:
                     on_rate_limit(suggested_wait)
                 continue
             if AUTH_ERROR.search(line):
+                # A worker/chat/other endpoint may report 403 while a live game
+                # is still running. Never terminate the process for a log line.
+                if re.search(r"\b401\s", line) or "/api/account" in line:
+                    auth_seen = True
+                log("Authorization error observed; leaving running client untouched.")
+        if reason != "stop":
+            log(f"Client exited with code {child.proc.returncode}.")
+            if reason == "rate_limit":
+                remaining = rate_deadline - time.monotonic()
+                if remaining <= 0:
+                    reason, suggested_wait = "exit", 0
+            # A generic worker 403 is not proof of an invalid account token.
+            if auth_seen and reason != "rate_limit" and time.monotonic() - started < 10:
                 reason = "auth"
-                break
     finally:
         child.close()
         reader.join(timeout=5)
@@ -227,7 +254,13 @@ def main():
                         help="Reset failure budget after manual diagnosis; preserves cooldown.")
     parser.add_argument("--ensure-all-clocks", "--ensure-rapid-clock", action="store_true",
                         help="Widen local incoming challenge filters for all supported real-time clocks.")
+    parser.add_argument("--engine-preflight", action="store_true",
+                        help="Check the configured UCI engine offline before the client starts.")
     args = parser.parse_args()
+    if os.name == "nt":
+        # Inherited by children: missing DLL/crash dialogs must not block a
+        # headless bot process waiting for someone to click OK.
+        ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)
     args.log_dir.mkdir(parents=True, exist_ok=True)
     stop = args.log_dir / "supervisor.stop"
     state_path = args.log_dir / "supervisor-state.json"
@@ -238,7 +271,8 @@ def main():
     if not entry.is_file():
         parser.error("Official lichess-bot.py not found")
     try:
-        with exclusive_lock(args.log_dir / "supervisor.lock"):
+        with exclusive_lock(args.bot_root / ".blackthink-supervisor.lock"), \
+             exclusive_lock(args.log_dir / "supervisor.lock"):
             stop.unlink(missing_ok=True)
             state = load_state(state_path)
             # The first supervised launch may follow a legacy client 429.
@@ -262,6 +296,14 @@ def main():
                         return 4
                     log("All real-time challenge clocks configured; updated keys: " +
                         (", ".join(changes) if changes else "none"))
+                if args.engine_preflight:
+                    try:
+                        from engine_preflight import check_engine
+                        check_engine(args.bot_root)
+                    except Exception as error:
+                        log(f"Offline UCI preflight failed: {type(error).__name__}; no online client started.")
+                        return 5
+                    log("Offline UCI preflight passed (white and black legal moves).")
                 while not stop.exists():
                     if state["failures"] >= MAX_FAILURES:
                         log("Failure budget exhausted. Diagnose before manual reset.")

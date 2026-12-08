@@ -5,7 +5,7 @@ The searches run in-process in `bt_selfplay` (src/selfplay_main.cpp): no UCI tex
 stays Codex' code: the configuration (nnue_data.make_config, same hash), the random opening (same RNG), the FEN/position_id/result/termination
 of every record (python-chess replay) and the acceptance test (nnue_data.validate_game). A game that the validator rejects, or whose
 opening/termination the native tool did not reproduce, is played again by the Python generator (nnue_data.simulate), so the output
-directory is byte-compatible with `nnue_datagen.py` / `nnue_data.py generate` and either tool can resume the other's run.
+directory is byte-compatible with `nnue_data.py generate` (including --eval-file). Classical runs also remain compatible with nnue_datagen.py.
 
   nnue_datagen_native.py --engine UCI_BINARY --native bt_selfplay --source-commit SHA --out DIR --games N [same options as nnue_datagen.py]
 `--engine` is the UCI executable that the configuration hashes (it must be built from the same source as --native); both hashes are
@@ -119,7 +119,7 @@ def run(args):
     if cfg_path.exists():
         if nd.read_json(cfg_path) != config:
             raise ValueError("resume rejected: configuration or binary/generator hash differs")
-        if nd.read_json(out / "native.json") != provenance:
+        if (out / "native.json").exists() and nd.read_json(out / "native.json") != provenance:
             raise ValueError("resume rejected: native binary or teacher changed")
     else:
         if out.exists() and any(out.iterdir()):
@@ -133,6 +133,8 @@ def run(args):
             todo.append(i)
         elif nd.validate_game(nd.read_json(path), config)["index"] != i:
             raise ValueError("record index differs from filename")
+    if not (out / "native.json").exists():
+        nd.atomic_text(out / "native.json", nd.canonical(provenance))
     print(f"{args.games - len(todo)} games already complete, {len(todo)} to play with {args.workers} workers (native)", flush=True)
     chunks = [todo[k:k + args.chunk] for k in range(0, len(todo), args.chunk)]
     t0, done, fallbacks = time.time(), 0, 0

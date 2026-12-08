@@ -1,0 +1,77 @@
+{
+  "source": "Blackthink V0.5 N2 output, 2026-12-08",
+  "source_artifact_manifest_sha256": "c75015326c88ba286c656bfee615a4c185e4d91f817a9384f541c1c553f749e4",
+  "source_artifact_count": 45068,
+  "checksum_manifest_entries": 45078,
+  "reproduction_inputs": 0,
+  "unchecksummed_report_sha256": "f8a73a2b5bc0f4fc0b7be6097328ed6dfe68be8243ed26a8f5fa2232619161fb",
+  "archives": [
+    {
+      "file": "01-selfplay-part-1.zip",
+      "sha256": "82239f0019fc65a8f11d59dd2c2cb1b228a619b326552f8e3ae78b601537f334",
+      "files": 15001,
+      "source_bytes": 130051637,
+      "archive_bytes": 56494195,
+      "member_prefix": "outputs/n2-2026-12-08/"
+    },
+    {
+      "file": "02-selfplay-part-2.zip",
+      "sha256": "eb892e1ac7b256cacedb85a8b62c3936095f9eea58b0d2d395ca5e23a3027877",
+      "files": 15001,
+      "source_bytes": 124899347,
+      "archive_bytes": 54306160,
+      "member_prefix": "outputs/n2-2026-12-08/"
+    },
+    {
+      "file": "03-selfplay-part-3.zip",
+      "sha256": "7a16fdc47b9b4d45b0ff73fb89918a109787bd0365ea271e1491ad4f651da276",
+      "files": 15000,
+      "source_bytes": 124902383,
+      "archive_bytes": 54299256,
+      "member_prefix": "outputs/n2-2026-12-08/"
+    },
+    {
+      "file": "04-dataset-train-000-003.zip",
+      "sha256": "371e8133d8862a6c426fb63a8c860955d2fbe7b0a34a55c2bd7ed9c66aee4805",
+      "files": 4,
+      "source_bytes": 116949270,
+      "archive_bytes": 41645335,
+      "member_prefix": "outputs/n2-2026-12-08/"
+    },
+    {
+      "file": "05-dataset-train-004-007.zip",
+      "sha256": "2162d9d0e66d16d1fb4dc2a7d95752e2bd7a486ee2378286cfec071214b548fa",
+      "files": 4,
+      "source_bytes": 116943140,
+      "archive_bytes": 41637518,
+      "member_prefix": "outputs/n2-2026-12-08/"
+    },
+    {
+      "file": "06-validation-packed-and-audits.zip",
+      "sha256": "04eb45de7e93c831010da459ee87f81036acea9ac747c464803d5913dbddcf62",
+      "files": 29,
+      "source_bytes": 63232883,
+      "archive_bytes": 31958719,
+      "member_prefix": "outputs/n2-2026-12-08/"
+    },
+    {
+      "file": "07-training-and-matches.zip",
+      "sha256": "0835026e109520ea397c30c6d832fd7e90ae438c6258674a38b05be08f605f02",
+      "files": 17,
+      "source_bytes": 5374355,
+      "archive_bytes": 3959959,
+      "member_prefix": "outputs/n2-2026-12-08/"
+    },
+    {
+      "file": "08-reports-and-provenance.zip",
+      "sha256": "c0dbb27a3a55961ec3306fb5ffd5d8db17d80a620affbcb729f64c4a74fa3e3a",
+      "files": 12,
+      "source_bytes": 8280343,
+      "archive_bytes": 2527933,
+      "member_prefix": "outputs/n2-2026-12-08/"
+    }
+  ],
+  "excluded_reproduction_input_files": 13,
+  "input_sha256_references_file": "INPUT-HASH-REFERENCES.txt",
+  "warning": "The eight archives contain all N2 output artifacts. Input binaries, weights and source files are not included; their 13 SHA-256 references are included separately."
+}

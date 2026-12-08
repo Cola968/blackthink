@@ -1,0 +1,19 @@
+--- (re)start 2026-12-08T14:14:08Z
+candidate /home/user/nnue-data/bins/blackthink-datagen-c0bc11a ['EvalFile=/home/user/nnue-data/pcr/nets/B0.bnn']
+baseline  /home/user/nnue-data/bins/blackthink-seeq 
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 11/18/11  penta [2, 4, 9, 2, 3]  Elo -0.0 [-88.7, +88.7]  LLR -0.03 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 23/29/28  penta [7, 9, 12, 6, 6]  Elo -21.7 [-93.2, +47.9]  LLR -0.21 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-08T14:27:20Z
+resumed 40 finished pairs from /home/user/bt-nnue/docs/test-logs/v0.5/pcr/B0_vs_seeq_10p0.1.state.jsonl
+candidate /home/user/nnue-data/bins/blackthink-datagen-c0bc11a ['EvalFile=/home/user/nnue-data/pcr/nets/B0.bnn']
+baseline  /home/user/nnue-data/bins/blackthink-seeq 
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 120, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   60 games  120  W/D/L 38/40/42  penta [10, 11, 20, 11, 8]  Elo -11.6 [-67.4, +43.6]  LLR -0.21 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 52/50/58  penta [13, 17, 24, 15, 11]  Elo -13.0 [-61.7, +35.2]  LLR -0.30 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 64/64/72  penta [16, 20, 32, 20, 12]  Elo -13.9 [-56.3, +28.1]  LLR -0.41 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  120 games  240  W/D/L 77/76/87  penta [19, 23, 41, 23, 14]  Elo -14.5 [-52.6, +23.3]  LLR -0.52 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  120 games  240  W/D/L 77/76/87  penta [19, 23, 41, 23, 14]  Elo -14.5 [-52.6, +23.3]  LLR -0.52 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: INCONCLUSIVE; contiguous pairs 120, finished pairs 120
+classic-verdict: INCONCLUSIVE (LLR of all finished pairs; informational, not the decision)
+verdict: INCONCLUSIVE   wall time 1507 s

@@ -25,7 +25,10 @@ client, interrupt a game, reset the cooldown or change main/N2/NNUE data.
    helper with `--rated --apply --backup-dir PRIVATE_DIRECTORY`. Restart with
    the existing supervisor, keeping cooldown. Accept voluntary human and bot
    challenges in standard blitz/rapid, rated or casual; outgoing matching only
-   challenges bots in rated 3+2 after 10 idle minutes. One game concurrently.
+   challenges bots in rated 3+2 after 10 idle minutes by default. For a sustained rated run, the optional
+   `--idle-minutes 2` reduces that interval, avoids similar challenges to
+   declining bots, and keeps one concurrent game. Respect the supervisor's
+   existing cooldown and never retry during HTTP 429. One game concurrently.
    Existing allow/block lists and rating restrictions remain in effect; review
    those if they prevent desired human challenges.
 6. Verify one completed rated game and record its public game ID, result,

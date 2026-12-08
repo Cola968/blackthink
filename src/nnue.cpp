@@ -4,6 +4,9 @@
 #include <cstring>
 #include <fstream>
 #include <new>
+#if defined(_WIN32)
+#include <malloc.h>
+#endif
 #include "position.hpp"
 #include "sha256.hpp"
 
@@ -18,7 +21,11 @@ namespace bt::nnue {
 template <class T> AlignedPtr<T> aligned_array(std::size_t n) {
   std::size_t bytes = (n * sizeof(T) + 63) / 64 * 64;
   if (bytes == 0) bytes = 64;
+#if defined(_WIN32)
+  void* p = _aligned_malloc(bytes, 64);
+#else
   void* p = std::aligned_alloc(64, bytes);
+#endif
   if (!p) throw std::bad_alloc();
   std::memset(p, 0, bytes);
   return AlignedPtr<T>(static_cast<T*>(p));

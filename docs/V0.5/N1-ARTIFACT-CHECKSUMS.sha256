@@ -1,0 +1,17 @@
+8d4bf738d1f8bdb8d64c548755b98fb14cd3837672e98d9b600f39316a9236fc  build-n1-release/blackthink.exe
+6d6aadb3f891471f73dcc307e6b461f17f1e87a4812b03ca2d669c30c0767633  build-seeq-regenerated/blackthink.exe
+2d5215ebe78a3ca6b854d9719282a34d8eb0c292f0b391a26133e65ffe6af309  outputs/n1-2026-12-07/N1-REPORT.md
+5ff906d65d610a81e4cc643c652a574ea010d68e3ec7abb53ca6e3cf47d355dd  outputs/n1-2026-12-07/n1-v0.5-h128-qat.bnn
+cc5426193cda091a5018d5a3b425f6061453ac55eb84807cba72b8cc49343ae1  outputs/n1-2026-12-07/n1-export-report-qat.json
+4262b9589b59b803dca08504c37f905b822f8d097b4e62b15f9139514bf21c3a  outputs/n1-2026-12-07/selected-qat-best/checkpoint.pt
+b43a07cc89f4abc6e732c7bd0779ad6c9018c3342067ae4cd79910759009f022  outputs/n1-2026-12-07/runs/qat-lr1e-3-lambda0-wd0.1/checkpoint.pt
+90e80a7a8605c3305193845973d8cf94d35a408faf4aa4b4875f592a2062a745  outputs/n1-2026-12-07/runs/qat-lr1e-3-lambda0-wd0.1/metrics.jsonl
+c83244d32d3fa048dcbafd3a266d9c1392ffb46af14750d1f5548221a39a3fa3  outputs/n1-2026-12-07/selfplay-seed4242001-v2/raw-manifest.json
+07d994949fa15603403e92fa5564e8d6ddcb99c833eea3a7ded1d56e14a2d6f7  outputs/n1-2026-12-07/dataset-100k/manifest.json
+69f501dbb3f6ac14d039f077982f986907f76546304d79ff7f6a25e83c9c1965  outputs/n1-2026-12-07/pack-169k/manifest.json
+40b3ce64b2423c41e87a3c370b366e9679e378b6ab3ffa59de3c19a51519502b  outputs/n1-2026-12-07/dataqc-report-final.json
+37b368ea373b0dda22d5aeffe6c394da837921163b01821268be1a0e05ada773  outputs/n1-2026-12-07/sweep-summary.json
+ec6818452d7383537e4674ebfaf8e9d36f71fa0c317e727de56f9aa37ef7fa48  outputs/n1-2026-12-07/sprt-qat-vs-seeq.pgn
+805012b723ed3196a96e581eac9ae9660f418d924539e2bd511e1d935d3abee2  outputs/n1-2026-12-07/sprt-qat-vs-seeq.state.jsonl
+87d4d51a692c88d431998c66218684bbd8238c546d02cc88b24cca23302af64b  outputs/n1-2026-12-07/sprt-pgn-validation.json
+

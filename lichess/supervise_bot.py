@@ -225,6 +225,8 @@ def main():
     parser.add_argument("--log-dir", type=Path, required=True)
     parser.add_argument("--reset-failures", action="store_true",
                         help="Reset failure budget after manual diagnosis; preserves cooldown.")
+    parser.add_argument("--ensure-rapid-clock", action="store_true",
+                        help="Widen only local incoming challenge filters for 1+13 Rapid.")
     args = parser.parse_args()
     args.log_dir.mkdir(parents=True, exist_ok=True)
     stop = args.log_dir / "supervisor.stop"
@@ -250,6 +252,16 @@ def main():
                 def log(line):
                     logfile.write(time.strftime("%Y-%m-%d %H:%M:%S ") + line.replace(token, "[REDACTED]") + "\n")
                 log("Supervisor started. No separate API probes.")
+                if args.ensure_rapid_clock:
+                    try:
+                        from challenge_clock import update_config
+                        changes = update_config(args.bot_root / "config.yml")
+                    except Exception as error:
+                        # Never echo YAML errors: they may contain private config values.
+                        log(f"Challenge clock configuration failed: {type(error).__name__}")
+                        return 4
+                    log("1+13 Rapid challenge clock configured; updated keys: " +
+                        (", ".join(changes) if changes else "none"))
                 while not stop.exists():
                     if state["failures"] >= MAX_FAILURES:
                         log("Failure budget exhausted. Diagnose before manual reset.")

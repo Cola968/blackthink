@@ -46,3 +46,6 @@ tracks clocks. It is a functional test, not a rating tool. Logs for each version
 `docs/test-logs/`.
 
 See [roadmap](docs/ROADMAP.md) and [contribution instructions](AGENTS.md).
+
+## Blackthink Studio (optional)
+Watch independent engine exhibition games, UCI search metrics, completed A-series Elo logs and future NNUE training logs in a local browser. See [Studio setup](docs/STUDIO.md).

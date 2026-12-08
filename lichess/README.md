@@ -152,3 +152,50 @@ response and queue status. Do not spam challenges or bypass Retry-After.
 If no event arrives, diagnose the existing official stream connection;
 do not launch a parallel poller or restart a playing client.
 No engine/NNUE change, no live test or deployment claim.
+
+## Game-start reliability (2026-12-08)
+
+Screenshot of a 3+0 casual game: both clocks remain at 3:00, no moves
+and Blackthink is reported to have left. The screenshot does not distinguish
+an official client's inactivity abort (upstream default 30 seconds), an
+engine startup failure, an exited worker, or a dropped game stream.
+Source for the configurable inactivity timer:
+https://github.com/lichess-bot-devs/lichess-bot/blob/master/config.yml.default
+
+This patch fixes reproduced supervisor faults, not an asserted root cause
+of that specific live game:
+
+- A worker's 403 log line no longer kills a still-running client.
+  A startup 401/account authorization error is classified only after
+  actual process exit. Generic 403 does not stop automatic recovery.
+- EOF of the log pipe no longer kills a running client. The process exit
+  code is logged; old expired rate-limit notices no longer classify a later
+  unrelated exit as a new rate-limit failure.
+- A second supervisor using the same bot checkout and different log
+  directories is rejected by an additional checkout-scoped OS lock.
+- Windows launcher enables an offline UCI preflight under those locks:
+  exact configured executable, cwd and UCI options, ping, legal opening
+  moves as white and black, clean exit. It fails closed before connecting
+  if binary, dependencies, options or search are broken. Windows headless
+  error dialogs are suppressed in the supervisor and inherited by children.
+  Preflight makes no API calls; it removes the bot token from the engine env.
+
+24/24 Linux tests passed, including an actual compiled Blackthink UCI
+binary, invalid option/missing executable, log EOF and worker 403
+regressions. Windows process behavior still needs a local check.
+
+For Windows acceptance, verify the current deployment/commit, actual
+client and config version and no ongoing games before replacing the
+wrapper set. Keep one client and preserve the existing local state.
+Set BT_ENGINE to the exact live binary and run all three test modules
+in the existing venv (test_supervise_bot, test_challenge_clock,
+test_engine_preflight). Use the launcher and inspect the offline
+preflight result before challenging. Do not start a second poller.
+After cooldown, test one casual 3+0 challenge, make the first move
+promptly if Blackthink is black, log gameStart, first gameFull, UCI
+handshake, first move POST response and gameFinish, separately test
+White and Black. On a failure retain the full redacted traceback,
+game ID, stream status, engine exit code and whether the official
+client actually called abort or resign. Compare the configured
+engine.abort_time with the elapsed time; do not claim the timer caused
+the exit without evidence. No rated games until casual matches work.

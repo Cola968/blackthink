@@ -118,6 +118,42 @@ class SupervisorTests(unittest.TestCase):
                 (logs/"supervisor.stop").touch()
                 proc.wait(timeout=10)
 
+    def test_worker_auth_error_does_not_kill_live_client(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            script = root / "client.py"
+            script.write_text("import time,pathlib\nprint('403 Client Error: Forbidden', flush=True)\n"
+                              "time.sleep(.25)\npathlib.Path('game-finished').touch()\n")
+            messages = []
+            reason, _, _ = s.run_child([sys.executable, "-u", str(script)], root,
+                                       root/"stop", messages.append)
+            self.assertTrue((root/"game-finished").exists())
+            self.assertEqual(reason, "exit")
+            self.assertTrue(any("Client exited with code 0" in line for line in messages))
+
+    def test_output_eof_is_not_client_exit(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            script = root / "client.py"
+            script.write_text("import os,time,pathlib\nos.close(1); os.close(2)\n"
+                              "time.sleep(.35)\npathlib.Path('game-finished').touch()\n")
+            messages = []
+            s.run_child([sys.executable, "-u", str(script)], root, root/"stop", messages.append)
+            self.assertTrue((root/"game-finished").exists())
+            self.assertTrue(any("output closed" in line for line in messages))
+
+    def test_same_bot_root_rejects_second_supervisor_with_other_logs(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root/"lichess-bot.py").write_text("raise AssertionError('must not start')\n")
+            with s.exclusive_lock(root/".blackthink-supervisor.lock"):
+                result = subprocess.run([sys.executable, str(Path(s.__file__).resolve()),
+                                         "--bot-root", str(root), "--log-dir", str(root/"otherlogs")],
+                                        env={**os.environ, "LICHESS_BOT_TOKEN":"dummy"},
+                                        capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 1)
+            self.assertFalse((root/"otherlogs"/"supervisor-state.json").exists())
+
     def test_child_pipe_error_exits(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)

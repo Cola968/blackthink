@@ -39,11 +39,19 @@ struct SearchResult {
 
 // Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies. The defaults are the V0.4 values: with defaults the search is
 // bit-identical to before (bench 5 = 55472).
+constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+
 struct SearchParams {
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
   int asp_delta = 25;                      // aspiration window half width
+  // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
+  int hist_gravity = 0;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+  int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
+  int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
+  int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+  int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
 };
 
 class Search {
@@ -73,6 +81,10 @@ class Search {
   int qsearch(int alpha, int beta, int ply);
   bool is_repetition() const;
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
+  int cont_score(int ply, int piece, int to) const;
+  int correction(int ply) const;
+  void update_correction(int ply, int diff, int depth);
+  void update_cont(int ply, int piece, int to, int bonus);
   void check_limits();
   std::int64_t elapsed_ms() const;
   std::uint64_t nps() const;
@@ -90,6 +102,13 @@ class Search {
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
+  std::vector<std::int16_t> cont_ = std::vector<std::int16_t>(2 * 12 * 64 * 12 * 64, 0);  // [table][prev piece][prev to][piece][to]
+  std::int16_t corr_pawn_[2][CORR_SIZE] = {};
+  std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]
+  std::int16_t corr_cont_[12][64] = {};
+  int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
+  int stack_to_[MAX_PLY + 2] = {};
+  int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
   bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed

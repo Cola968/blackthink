@@ -17,6 +17,10 @@ std::string format_score(int s) {
 
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
+  std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
+  std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
+  std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
+  std::memset(corr_cont_, 0, sizeof(corr_cont_));
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
 }
@@ -63,6 +67,73 @@ bool Search::is_repetition() const {
   return false;
 }
 
+// --- V0.4 techniques re-tested under NNUE (ported from claude/search-v04: e1021b1 hist, fae06a8 cont, 345689e lmrh, 63d29b5 corr) ---
+static constexpr int HISTORY_MAX = 16384;
+static int history_bonus(int depth) { return std::min(170 * depth - 80, 1700); }
+static void update_history(int& h, int bonus) { h += bonus - h * std::abs(bonus) / HISTORY_MAX; }
+static constexpr int LMR_HISTORY_DIVISOR = 8192;
+
+static std::size_t cont_index(int table, int pp, int pt, int piece, int to) {
+  return ((((std::size_t(table) * 12 + pp) * 64 + pt) * 12 + piece) * 64) + to;
+}
+
+int Search::cont_score(int ply, int piece, int to) const {
+  int sum = 0;
+  for (int t = 0; t < 2; ++t) {
+    int back = ply - t;  // stack index of the earlier move: ply (1 ply back), ply-1 (2 plies back)
+    if (back >= 1 && stack_piece_[back] != NO_PIECE) sum += cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
+  }
+  return sum;
+}
+
+void Search::update_cont(int ply, int piece, int to, int bonus) {
+  for (int t = 0; t < 2; ++t) {
+    int back = ply - t;
+    if (back < 1 || stack_piece_[back] == NO_PIECE) continue;
+    std::int16_t& h = cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
+    int v = h;
+    v += bonus - v * std::abs(bonus) / HISTORY_MAX;
+    h = std::int16_t(v);
+  }
+}
+
+static constexpr int CORR_GRAIN = 256;
+static constexpr int CORR_LIMIT = 64 * CORR_GRAIN;  // an entry never corrects by more than 64 cp
+static U64 splitmix(U64 z) {
+  z += 0x9E3779B97F4A7C15ULL;
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+  return z ^ (z >> 31);
+}
+static int pawn_index(const Position& p) {
+  U64 k = splitmix(p.pieces(WHITE, PAWN)) ^ ((splitmix(p.pieces(BLACK, PAWN) ^ 0xC0FFEEULL) << 17) | 1);
+  return int(k >> 40) & (CORR_SIZE - 1);
+}
+static int nonpawn_index(const Position& p, Color c) {
+  U64 k = 0;
+  for (int t = KNIGHT; t <= KING; ++t) k ^= splitmix(p.pieces(c, PieceType(t)) + U64(t) * 0x1234567ULL);
+  return int(splitmix(k) >> 40) & (CORR_SIZE - 1);
+}
+int Search::correction(int ply) const {
+  int sum = corr_pawn_[pos_.side][pawn_index(pos_)] + corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)] +
+            corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)];
+  int n = 3;
+  if (ply >= 1 && stack_piece_[ply] != NO_PIECE) { sum += corr_cont_[stack_piece_[ply]][stack_to_[ply]]; ++n; }
+  return sum / (n * CORR_GRAIN);
+}
+void Search::update_correction(int ply, int diff, int depth) {
+  const int target = std::clamp(diff, -64, 64) * CORR_GRAIN;
+  const int w = std::min(depth + 1, 16);
+  auto upd = [&](std::int16_t& e) {
+    int v = e + (target - e) * w / 256;
+    e = std::int16_t(std::clamp(v, -CORR_LIMIT, CORR_LIMIT));
+  };
+  upd(corr_pawn_[pos_.side][pawn_index(pos_)]);
+  upd(corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)]);
+  upd(corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)]);
+  if (ply >= 1 && stack_piece_[ply] != NO_PIECE) upd(corr_cont_[stack_piece_[ply]][stack_to_[ply]]);
+}
+
 void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
   for (int i = 0; i < l.n; ++i) {
     Move m = l.m[i];
@@ -75,7 +146,10 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
-    else s = history_[pos_.side][m.from()][m.to()];
+    else {
+      s = history_[pos_.side][m.from()][m.to()];
+      if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
+    }
     scores[i] = s;
   }
 }
@@ -208,7 +282,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   Move best_move;
 
   // Static evaluation, computed once per node (not meaningful in check).
-  const int static_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
+  // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
+  const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
+  const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
+  const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+  stack_eval_[ply] = static_eval;
+  const bool improving = !in_check && ply >= 2 && stack_eval_[ply - 2] > -VALUE_INF && static_eval > stack_eval_[ply - 2];
 
   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
@@ -231,6 +310,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     ev_.push_null();
     pos_.make_null(u);
     keys_.push_back(pos_.key());
+    stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
     after_null_[ply + 1] = false;
@@ -256,11 +336,17 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   score_moves(l, scores, ply, first);
 
   int best = -VALUE_INF;
+  Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
+  int n_tried = 0;
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Move m = l.m[i];
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
+    const int moved = pos_.piece_on(m.from());
+    const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
+    stack_piece_[ply + 1] = moved;
+    stack_to_[ply + 1] = m.to();
     Undo u;
     ev_.push(pos_, m);
     pos_.make(m, u);
@@ -271,6 +357,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     int r = 0;
     if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
       r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+      if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+      if (params.lmr_adapt) r += improving ? -1 : 1;
       r = std::clamp(r, 0, depth - 2);
     }
     // Principal variation search: the first move gets the full window; later moves are
@@ -296,17 +384,34 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
         pv_len_[ply] = pv_len_[ply + 1];
         if (s >= beta) {
-          if (!m.is_capture() && !m.is_promo()) {
+          if (quiet) {
             if (!(killers_[ply][0] == m)) { killers_[ply][1] = killers_[ply][0]; killers_[ply][0] = m; }
-            int& h = history_[pos_.side][m.from()][m.to()];
-            h = std::min(h + depth * depth, 1 << 20);
+            if (params.hist_gravity) {
+              // The cutoff move is rewarded, every quiet move searched before it is penalised.
+              const int bonus = history_bonus(depth);
+              update_history(history_[pos_.side][m.from()][m.to()], bonus);
+              if (params.cont_hist) update_cont(ply, moved, m.to(), bonus);
+              for (int q = 0; q < n_tried; ++q) {
+                Move t = tried_quiets[q];
+                update_history(history_[pos_.side][t.from()][t.to()], -bonus);
+                if (params.cont_hist) update_cont(ply, pos_.piece_on(t.from()), t.to(), -bonus);
+              }
+            } else {
+              int& h = history_[pos_.side][m.from()][m.to()];
+              h = std::min(h + depth * depth, 1 << 20);
+            }
           }
           break;
         }
       }
     }
+    if (quiet && n_tried < 64) tried_quiets[n_tried++] = m;
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
+  // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
+  if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
+      !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
+    update_correction(ply, best - raw_eval, depth);
   tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }

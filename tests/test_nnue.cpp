@@ -360,13 +360,17 @@ static void test_search_accumulators() {
   for (int mode = 0; mode < 2; ++mode) {
     auto net = std::make_shared<nnue::Network>(make_network(64, 31 + mode, mode));
     for (const char* f : FENS) {
-      for (int variant = 0; variant < 2; ++variant) {  // full depth, then aborted by a node limit
+      for (int variant = 0; variant < 3; ++variant) {  // full depth, aborted by a node limit, all S2 techniques on
         Position p; p.set_fen(f);
         Search s;
         s.ev_.set_network(net);
         Evaluator::set_verify(true);
         Limits lim;
-        if (variant == 0) lim.depth = 7; else lim.nodes = 3000;
+        if (variant == 2) {
+          s.params.hist_gravity = s.params.cont_hist = s.params.lmr_hist = s.params.corr_hist = s.params.lmr_adapt = 1;
+          s.apply_params();
+        }
+        if (variant != 1) lim.depth = 7; else lim.nodes = 3000;
         s.run(p, {}, lim);
         mism += Evaluator::verify_mismatches();
         Evaluator::set_verify(false);

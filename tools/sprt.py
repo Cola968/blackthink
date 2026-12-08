@@ -196,7 +196,7 @@ def ordered_decision(penta_by_idx, elo0, elo1, alpha=0.05, beta=0.05, min_pairs=
     return t.verdict(), t.pairs_used, t.llr_at, t.next
 
 
-def play(engines, cand_white, opening, base, inc):
+def play(engines, cand_white, opening, base, inc, nodes=None):
     """engines: dict 'candidate'/'baseline' -> SimpleEngine. Returns (board, result, reason)."""
     board = chess.Board()
     for mv in opening.split():
@@ -211,14 +211,16 @@ def play(engines, cand_white, opening, base, inc):
             return board, outcome.result(), outcome.termination.name.lower(), None
         side = board.turn
         who = by_colour[side]
-        limit = chess.engine.Limit(white_clock=clock[chess.WHITE], black_clock=clock[chess.BLACK],
-                                   white_inc=inc, black_inc=inc)
+        limit = (chess.engine.Limit(nodes=nodes) if nodes is not None else
+                 chess.engine.Limit(white_clock=clock[chess.WHITE], black_clock=clock[chess.BLACK],
+                                    white_inc=inc, black_inc=inc))
         t0 = time.monotonic()
         res = engines[who].play(board, limit, game=game_id)
-        clock[side] -= time.monotonic() - t0
-        if clock[side] < 0:
-            return board, ("0-1" if side == chess.WHITE else "1-0"), "time_forfeit", who
-        clock[side] += inc
+        if nodes is None:
+            clock[side] -= time.monotonic() - t0
+            if clock[side] < 0:
+                return board, ("0-1" if side == chess.WHITE else "1-0"), "time_forfeit", who
+            clock[side] += inc
         if res.move is None or res.move not in board.legal_moves:
             raise RuntimeError(f"{who} played illegal/missing move {res.move} in {board.fen()}")
         board.push(res.move)
@@ -231,7 +233,9 @@ def main():
     ap.add_argument("--cand-opt", action="append")
     ap.add_argument("--base-opt", action="append")
     ap.add_argument("--openings", default="tools/openings/balanced_8ply.txt")
-    ap.add_argument("--tc", default="3+0.03")
+    budget = ap.add_mutually_exclusive_group()
+    budget.add_argument("--tc", default=None)
+    budget.add_argument("--nodes", type=int, help="fixed search-node limit per move for both engines; no chess clocks")
     ap.add_argument("--concurrency", type=int, default=3)
     ap.add_argument("--max-pairs", type=int, default=400)
     ap.add_argument("--elo0", type=float, default=0.0)
@@ -247,6 +251,9 @@ def main():
                                     "(game play and statistics are unchanged)")
     a = ap.parse_args()
 
+    if a.nodes is not None and a.nodes <= 0:
+        ap.error("--nodes must be positive")
+    a.tc = a.tc or "3+0.03"
     base, inc = (float(x) for x in a.tc.split("+"))
     openings = [l.strip() for l in open(a.openings) if l.strip() and not l.startswith("#")]
     stats = Stats(a.elo0, a.elo1, a.alpha, a.beta)
@@ -256,6 +263,8 @@ def main():
     legacy_pgn = False
     if a.state:
         records, dropped = load_state(a.state)
+        if any(r.get("nodes") != a.nodes for r in records.values()):
+            ap.error("state belongs to a different node/time mode; use a separate --state file")
         for idx, r in sorted(records.items()):
             done_idx.add(idx)
             stats.penta[r["penta"]] += 1
@@ -310,7 +319,7 @@ def main():
         pts = 0.0
         game_points, forfeits, pgns = [], [], []
         for cand_white in (True, False):
-            board, result, reason, forfeiter = play(eng, cand_white, opening, base, inc)
+            board, result, reason, forfeiter = play(eng, cand_white, opening, base, inc, nodes=a.nodes)
             score = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}[result]
             cand_pts = score if cand_white else 1.0 - score
             pts += cand_pts
@@ -321,10 +330,14 @@ def main():
             g.headers.update({"Event": "Blackthink SPRT", "Round": f"{idx + 1}.{1 if cand_white else 2}",
                               "White": "candidate" if cand_white else "baseline",
                               "Black": "baseline" if cand_white else "candidate",
-                              "Result": result, "Termination": reason, "TimeControl": a.tc})
+                              "Result": result, "Termination": reason, "TimeControl": "-" if a.nodes is not None else a.tc})
+            if a.nodes is not None:
+                g.headers["NodeLimit"] = str(a.nodes)
             pgns.append(str(g))
         rec = {"idx": idx, "penta": int(round(pts * 2)), "game_points": game_points, "forfeits": forfeits,
                "pgn": pgns}
+        if a.nodes is not None:
+            rec["nodes"] = a.nodes
         with stats.lock:  # one atomic update per finished pair
             for cp in game_points:
                 stats.wdl[0 if cp == 1 else 1 if cp == 0.5 else 2] += 1
@@ -345,7 +358,8 @@ def main():
                 stop.set()  # no new pairs; pairs already in flight finish but cannot change the decision
 
     print(f"candidate {a.candidate} {a.cand_opt or ''}\nbaseline  {a.baseline} {a.base_opt or ''}")
-    print(f"tc {a.tc}, concurrency {a.concurrency}, openings {a.openings} ({len(openings)}), max pairs {a.max_pairs}, "
+    mode = f"nodes {a.nodes} per move (no chess clocks)" if a.nodes is not None else f"tc {a.tc}"
+    print(f"{mode}, concurrency {a.concurrency}, openings {a.openings} ({len(openings)}), max pairs {a.max_pairs}, "
           f"SPRT elo0={a.elo0} elo1={a.elo1} alpha={a.alpha} beta={a.beta} min_pairs={a.min_pairs}", flush=True)
     if seq.decision and not a.no_sprt_stop:
         stop.set()  # the resumed state already decided the test
@@ -378,3 +392,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

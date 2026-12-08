@@ -1,0 +1,1 @@
+{"positions": 36409, "kept": 31545, "dropped_mate": 1460, "dropped_abs_cp_gt_1000": 3404, "dropped_no_score": 0, "seconds": 271.7, "label_nodes": 8000}

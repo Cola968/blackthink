@@ -1,0 +1,13 @@
+{
+ "batch": 16384,
+ "epochs": 80,
+ "hidden": 256,
+ "lr": 0.001,
+ "lr_final_ratio": 0.01,
+ "name": "N3pilot-scratch_h256",
+ "pack_manifest_sha256": "0163b33d5f264838a63758e1be41e6712f3186616ce4ce7d54f6fa6633cb2eff",
+ "qat": true,
+ "seed": 2,
+ "wdl_lambda": 0.0,
+ "weight_decay": 0.1
+}

@@ -1,0 +1,12 @@
+{
+ "archive_sha256": "0d7ad39d9e73a7aafea165ebc026848954be9eaca33db90fc9f83c35f87aebd8",
+ "archive_bytes": 20006134,
+ "parts": [
+  {
+   "file": "part-000.bin",
+   "bytes": 20006134,
+   "sha256": "0d7ad39d9e73a7aafea165ebc026848954be9eaca33db90fc9f83c35f87aebd8"
+  }
+ ],
+ "pack_manifest_sha256": "0163b33d5f264838a63758e1be41e6712f3186616ce4ce7d54f6fa6633cb2eff"
+}

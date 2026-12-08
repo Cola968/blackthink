@@ -43,3 +43,9 @@ Für jeden Zeitmodus separat 100 Eröffnungspaare (200 Partien), dieselben erste
 
 Alle Rohdaten, Packs, Checksums, QAT- und Trainings-Checkpoints, Exportreport, PGNs, Zustandsdateien, Testprotokolle und Konfigurationen bleiben unter `outputs/n2-2026-12-08`; nur Code und kompakte Berichte/Checksummen gehen auf den Codex-Auditbranch.
 
+## Vorlaufamendment vor dem Hauptlauf
+
+Der erste Aufruf übergab 45.000 Aufgaben in einem Batch und zeigte nach 2 Minuten keine abgeschlossene Partie. Es wurde ohne beendete Spiele abgebrochen. Der Worker-Driver begrenzt jetzt die eingereihten Jobs auf höchstens zwei je Worker; ein resumierbarer 8-Partien-Lauf mit 8 Workern schloss alle Partien in 1,0 s ab. Der vollständige Windows-CTest-Lauf nach dem Driver-Fix bestand 7/7 in 128,60 s.
+
+Der erste Worker-Pilot scheiterte außerdem am fehlenden LLVM-MinGW-Runtime-Verzeichnis in der Prozess-`PATH` (Engine-Exitcode `0xC0000135`, DLL-Ladevorgang fehlgeschlagen). Der Pilot wurde mit `work/llvm-mingw-20261202-ucrt-x86_64/bin` an `PATH` wiederholt und bestand. Für den Hauptlauf wird dieser Runtime-Pfad explizit gesetzt und im N2-Laufprotokoll notiert. Das N2-Datenmanifest bleibt gleich; die ersten acht deterministischen Spiele aus Seed 4242002 werden bei der Fortsetzung übersprungen.
+

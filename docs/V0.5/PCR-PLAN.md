@@ -36,7 +36,7 @@ binary must contain the node-limit fix (depth 1 always completes; otherwise a 20
 2. **Learning curve** per arm at 25 / 50 / 100 % of its training rows (`--train-shard-limit`), and the same curve against nominal nodes.
 3. **Strength:** each PCR arm's final net vs the B0 net, `tools/sprt.py`, 3+0.03, `--min-pairs 30`, H0 0 / H1 +10, ≤ 400 pairs, `balanced_8ply.txt` (and a fresh-opening replication
    `balanced_8ply_confirm.txt` if the first run is not a clear loss). All arms also vs seeq in the same way (context only).
-4. Training recipe: identical for every arm, chosen **before** generation from the replication (`QAT-REVIEW.md` section 4): the best-playing net there was QAT, wd 0.1, 60 epochs (−53.9 vs seeq; plain float −121.7, but that run also differed in wd/epochs, so QAT alone is not proven; the clean ablation `qat_wd0_ep25` vs `float_ref` is run first, see section 7). Default recipe: QAT, H = 128, batch 1024, AdamW lr 1e-3, λ = 0, wd 0.1, 60 epochs,
+4. Training recipe: identical for every arm, chosen **before** generation from the replication (`QAT-REVIEW.md` section 4): the best-playing net there was QAT, wd 0.1, 60 epochs (−53.9 vs seeq; plain float −121.7, but that run also differed in wd/epochs, clean ablation R3 (same recipe as R1 + QAT): −81.8, i.e. QAT ≈ +40 Elo in the point estimate, CIs overlap). Default recipe: QAT, H = 128, batch 1024, AdamW lr 1e-3, λ = 0, wd 0.1, 60 epochs,
    `--save-best`, seed 1, and the same recipe again with seeds 2 and 3 for B0 and the best PCR arm (seed noise is not measured anywhere yet; one seed per arm would not support a claim).
 5. Q3 contract v2 (`Q3-CONTRACT.md`) for every exported net; D1-D6 (`tools/nnue_dataqc.py`) for every pack (network-key de-duplicated, both colours).
 
@@ -70,5 +70,5 @@ at the same time on the same machine (timing). Wall-clock estimate on this VM: g
 
 ## 7. Status before the first arm
 - Prepared and tested: `fast_nodes` mechanism, `nnue_datagen.py --fast-nodes`, `tools/pcr_budget.py`, unit test `test_playout_cap_randomisation_caps` (passes with the real engine).
-- Open precondition (cheap): play the clean QAT-vs-PTQ ablation (`qat_wd0_ep25` vs seeq, same protocol as R1/R2) so that the recipe above is justified; the recipe is then frozen. Not started: pilot games, V_ref generation, any arm.
+- Recipe above is frozen as of this document (R1-R3 played). Not started: pilot games, V_ref generation, any arm.
 - Needs the owner's go (generation ≈ 25 min per arm of CPU on this VM; no GPU, no cost).

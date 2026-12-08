@@ -103,4 +103,4 @@ None of these is verified by an ablation here; the next step would test them one
 - Independent re-measurement of N1 by Codex on their machine would be a useful cross-check but is not needed to see a −100 Elo gap.
 
 ## Update 2026-12-08
-Independent N1 report of Codex (`7fa4b14`) reviewed, corrections integrated and N1 data replicated with QAT: see `QAT-REVIEW.md`. Short: Q3 of the original QAT run was not a quantisation-quality measurement, D5 was tautological, sampling parity fixed; replication nets are −54 … −122 Elo vs seeq (Codex' −9.1 not reproduced). The decision above (no scaling) stands.
+Independent N1 report of Codex (`7fa4b14`) reviewed, corrections integrated and N1 data replicated with QAT: see `QAT-REVIEW.md`. Short: Q3 of the original QAT run was not a quantisation-quality measurement, D5 was tautological, sampling parity fixed; replication nets are −54 … −122 (QAT ≈ +40 in the point estimate, not significant) Elo vs seeq (Codex' −9.1 not reproduced). The decision above (no scaling) stands.

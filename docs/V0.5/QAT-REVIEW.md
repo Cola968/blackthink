@@ -37,20 +37,21 @@ The two nets differ in **more than QAT** (this is a confound, stated up front):
 | Run | Net | Training | Result vs seeq |
 |---|---|---|---|
 | R1 | `ptq-best.bnn` = `float_ref_best` | plain float, wd 0, 25 epochs, best checkpoint, then PTQ | **−121.7** [−168.4, −78.8], H0 accepted at pair 104 |
+| R3 | `qat-wd0-ep25-best.bnn` = `qat_wd0_ep25_best` | QAT, wd 0, 25 epochs (= R1 recipe + `--qat`), best checkpoint | **−83.1** [−119.4, −48.5], H0 accepted at pair 130 (final 132 pairs −81.8 [−117.5, −47.7]) |
 | R2 | `qat-best.bnn` = `qat_wd0.1_best` | QAT, **wd 0.1, 60 epochs**, best checkpoint | **−53.9** [−82.4, −26.1], H0 accepted at pair 208 (final 210 pairs −52.5 [−80.8, −24.9]) |
-Both with 0 forfeits (`docs/test-logs/v0.5/replication/`, manifest `docs/V0.5/n1/sprt_manifest_replication.json`). The clean ablation net (`qat_wd0_ep25`: QAT, wd 0, 25 epochs, same schedule as R1; integer val MSE 0.002293) was exported but **not played**.
+All three with 0 forfeits (`docs/test-logs/v0.5/replication/`, manifests `docs/V0.5/n1/sprt_manifest_replication.json` and `..._r3.json`). R3 (added afterwards, same protocol, played after R1/R2 because the confound was noticed) is the clean ablation: same recipe as R1 except `--qat`. Order of play: R1, R2, R3; no run was repeated or discarded.
 
 Q3 (contract v2, validation split 10,758 positions, plain-float reference MSE 0.002273):
 | Net | Q3-FID mean / max cp | Q3-PTQ mean / max cp (reported) | integer val_score_mse | Q3-DMG ratio |
 |---|---|---|---|---|
 | float_ref_best (R1) | 0.497 / 1.000 | 7.69 / 40.06 | 0.002299 | 1.011 |
 | qat_wd0.1_best (R2) | 0.502 / 1.000 | 7.43 / 40.35 | 0.002252 | 0.991 |
-| qat_wd0_ep25_best (not played) | 0.500 / 1.001 | 9.45 / 44.44 | 0.002293 | 1.009 |
+| qat_wd0_ep25_best (R3) | 0.500 / 1.001 | 9.45 / 44.44 | 0.002293 | 1.009 |
 (Q3-FID max 1.0001 cp is ≤ the 1.1 cp threshold; PTQ gate 5/60 cp: the plain-float nets fail the *mean* 5 cp gate, as already in N1: that is why the gate only binds non-QAT nets and why Q3-DMG exists.)
 
 Findings (what the data supports, and what it does not):
 - Quantisation damage in validation MSE is small (+1.1 % for PTQ), yet R2 is ≈ 68 Elo better than R1 (−53.9 vs −121.7; the CIs overlap only in their tails). **Validation MSE does not predict strength at this resolution** (0.002299 vs 0.002252 is a 2 % difference).
-- Because R1 and R2 also differ in weight decay and epoch count, the 68 Elo cannot be attributed to QAT alone. The `qat_wd0_ep25` vs `float_ref` comparison would isolate QAT; it has not been played. **"QAT is needed" is therefore a hypothesis, not a result.**
+- Clean ablation R3 vs R1 (only `--qat` differs): −81.8 vs −121.7, i.e. ≈ +40 Elo for QAT, but the two 95 % CIs overlap broadly (R1 [−168.4, −78.8], R3 [−117.5, −47.7]; no paired test between the two runs was made, each is vs seeq): **QAT helps in the point estimate, the effect is not established as significant at these sample sizes.** The further ≈ +28 of R2 over R3 (wd 0.1 / 60 epochs) is likewise within the CIs. "QAT is needed" stays a well-motivated hypothesis (integer net = what is played; PTQ error 7-9 cp mean), not a measured certainty.
 - Even the better net is clearly *below* seeq (−52 … −54), far from Codex' −9.1. **Codex' number is not reproduced.** Possible reasons, none verified: 152k vs 99k positions, different SEEQ binary, Hash 128 vs 16, GPU vs CPU training, different checkpoint selection. Codex' own run was inconclusive at 400 pairs (no decision), so it supports neither "N1 is on par" nor a release.
 - Consequence: N1-class nets stay not adopted; nothing is integrated into V0.4. No scaling to 1 M positions: the pre-registered rule needs a quality that neither run reaches.
 

@@ -116,6 +116,16 @@ def build(arm):
          "--report", LOGS / f"export_{arm}.json", "--engine", BIN, "--float-reference-mse", f"{ref:.6f}"])
 
 
+def ci_upper(logfile):
+    """Upper 95 % bound of the final 'Elo x [lo, hi]' line of an sprt.py log (None if there is none)."""
+    import re
+    for line in reversed(open(logfile).read().splitlines()):
+        m = re.search(r"Elo\s+(-?[\d.]+)\s+\[(-?[\d.]+),\s*(-?[\d.]+)\]", line)
+        if line.startswith("final:") and m:
+            return float(m.group(3))
+    return None
+
+
 def hbuild(arm):
     """Experiment H1 (docs/V0.5/STRENGTH-PLAN.md section 4): residual net on the data of `arm`; same recipe, one flag more."""
     pack, p = ROOT / "data" / f"{arm}-pack", ROOT / "runs"
@@ -135,7 +145,12 @@ def heval(arm):
     run([PY, "tools/pcr_vref.py", "eval", "--vref", ROOT / "vref.jsonl", "--engine", BIN, "--net", f"{net}@hybrid", "--out", LOGS / f"vref_{arm}-H1.json"])
     sprt(f"{arm}-H1_vs_seeq_3p0.03", [f"EvalFile={net}", "EvalMode=hybrid"], SEEQ, [], "3+0.03")
     sprt(f"{arm}-H1_vs_{arm}_3p0.03", [f"EvalFile={net}", "EvalMode=hybrid"], BIN, [f"EvalFile={ROOT / 'nets' / (arm + '.bnn')}"], "3+0.03")
-    sprt(f"{arm}-H1_vs_seeq_10p0.1", [f"EvalFile={net}", "EvalMode=hybrid"], SEEQ, [], "10+0.1")
+    # the slow time control only for a net that is not clearly worse at 3+0.03 (upper 95 % bound above -15 Elo vs seeq); rule fixed beforehand
+    upper = ci_upper(LOGS / f"{arm}-H1_vs_seeq_3p0.03.txt")
+    if upper is not None and upper > -15:
+        sprt(f"{arm}-H1_vs_seeq_10p0.1", [f"EvalFile={net}", "EvalMode=hybrid"], SEEQ, [], "10+0.1")
+    else:
+        log(f"{arm}-H1: 10+0.1 skipped (3+0.03 upper bound {upper})")
 
 
 def vref():

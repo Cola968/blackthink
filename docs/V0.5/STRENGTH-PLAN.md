@@ -52,6 +52,13 @@ machine to themselves (time control!). Everything long runs through restart-safe
 - **Net capacity / regularisation (G)** only after the data volume is ≥ 300 k positions: H ∈ {64,128,256}, wd ∈ {0.03,0.1,0.3}, early stopping by V_ref rather than by the arm's own validation split.
 - Everything above is CPU-only and uses the same SPRT protocol; nothing is called an improvement without a CI above 0.
 
+### Amendment 1 (2026-12-08, before any residual net was trained): H1 definition
+- Data: the B0 pack (same positions, same split as the B0 net). Recipe: identical to B0 (QAT, H=128, batch 1024, lr 1e-3, λ=0, wd 0.1, 60 epochs, seed 1, `--save-best`) plus `--residual`; plain-float residual reference run (25 epochs) for Q3-DMG. Engine option `EvalMode=hybrid`.
+- Comparisons (all measured, nothing tuned afterwards): (a) V_ref MSE of H1 (hybrid) vs B0 net vs classical static; (b) H1 vs seeq at 3+0.03; (c) H1 vs the B0 net at 3+0.03; (d) H1 vs seeq at 10+0.1 only if the 3+0.03 upper 95 % bound vs seeq is above −15 Elo (rule fixed now to save compute).
+- H1 is called **better than the pure net** only if (c) is a PASS or its CI lies above 0. It is called **an improvement over seeq** only if (b) is a PASS or its CI lies above 0 *and* a fresh-opening replication (`balanced_8ply_confirm.txt`) agrees. Otherwise it is documented as a negative or inconclusive result and not adopted.
+- The mechanism check (not a strength claim) is V_ref: the residual net must reduce the MSE of the classical static evaluation, otherwise it has learnt nothing the classical evaluation lacks.
+- Compute notes: H1 training runs at `nice -n 19` with one thread during the generation of other arms (its wall time is not a reported cost); small builds/tests at nice 19 on the same VM during generation can lengthen generation wall time slightly — periods are noted in the stage log, node counts are unaffected.
+
 ## 5. Defects fixed by the audit (each with a regression test)
 See `docs/V0.5/STRENGTH-AUDIT.md` (filled in as items are verified).
 

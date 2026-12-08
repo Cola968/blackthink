@@ -80,16 +80,13 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
   }
 }
 
-// LMR reduction in plies by depth and move number: 0.75 + ln(depth) * ln(moveNumber) / 2.25
-static const struct LmrTable {
-  int t[64][64];
-  LmrTable() {
-    for (int d = 0; d < 64; ++d)
-      for (int m = 0; m < 64; ++m)
-        t[d][m] = (d == 0 || m == 0) ? 0 : int(0.75 + std::log(double(d)) * std::log(double(m)) / 2.25);
-  }
-  const int* operator[](int d) const { return t[d]; }
-} LMR;
+// LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
+void Search::apply_params() {
+  const double base = params.lmr_base / 100.0, div = params.lmr_div / 100.0;
+  for (int d = 0; d < 64; ++d)
+    for (int m = 0; m < 64; ++m)
+      lmr_[d][m] = (d == 0 || m == 0) ? 0 : int(base + std::log(double(d)) * std::log(double(m)) / div);
+}
 
 // Selection sort step: moves the best remaining move to index i.
 static void pick(MoveList& l, int* scores, int i) {
@@ -216,7 +213,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
-  constexpr int RFP_MAX_DEPTH = 6, RFP_MARGIN = 80;
+  const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       static_eval - RFP_MARGIN * depth >= beta)
     return static_eval - RFP_MARGIN * depth;
@@ -226,10 +223,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // (blocked positions where every move hurts), never twice in a row, and from depth 10 a
   // cutoff must be confirmed by a reduced search without null moves.
   constexpr int NMP_MIN_MOVES = 4;
-  if (!pv_node && !in_check && ply > 0 && depth >= 3 && !after_null_[ply] && ply >= nmp_min_ply_ &&
+  if (!pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
       std::abs(beta) < VALUE_MATE_BOUND && l.n >= NMP_MIN_MOVES && pos_.has_non_pawn_material(pos_.side) &&
       static_eval >= beta) {
-    int R = 3 + depth / 6;
+    int R = params.nmp_base + depth / params.nmp_div;
     Undo u;
     ev_.push_null();
     pos_.make_null(u);
@@ -273,7 +270,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     // killers) are first searched at reduced depth; tactical moves are never reduced.
     int r = 0;
     if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
-      r = LMR[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+      r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
       r = std::clamp(r, 0, depth - 2);
     }
     // Principal variation search: the first move gets the full window; later moves are
@@ -362,7 +359,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     // Aspiration windows: from depth 5 search a narrow window around the previous score and
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.
     int score;
-    int delta = 25;
+    int delta = params.asp_delta;
     int alpha = -VALUE_INF, beta = VALUE_INF;
     if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
       alpha = std::max(res.score - delta, -VALUE_INF);

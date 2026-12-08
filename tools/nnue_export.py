@@ -182,7 +182,8 @@ def export(args):
     cfg = json.loads((run / "config.json").read_text())
     state = torch.load(run / args.checkpoint, map_location="cpu", weights_only=True)
     sd = state["model"]
-    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False))
+    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False))
+    resid = (lambda d: d["classical"].double()) if cfg.get("residual", False) else (lambda d: 0.0)  # hybrid: engine adds classical (EvalMode)
     net.load_state_dict(sd)
     q = quantise({"ft.weight": sd["ft.weight"], "b0": sd["b0"], "w1": sd["w1"], "b1": sd["b1"]})
     q.provenance = bytes.fromhex(cfg["pack_manifest_sha256"])
@@ -199,9 +200,10 @@ def export(args):
     # Q3 measurement contract v2 (docs/V0.5/Q3-CONTRACT.md): fidelity of the export, post-training-quantisation error, accuracy damage
     report["fidelity_export_grid"] = float_vs_quantised(net, q, val, forward="grid")
     report["float_vs_quantised_validation"] = float_vs_quantised(net, q, val, forward="plain")
-    report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d))
-    report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE)
+    report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d).double() + resid(d))
+    report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE + resid(d))
     report["qat_run"] = bool(cfg.get("qat", False))
+    report["residual_run"] = bool(cfg.get("residual", False))  # the *_val_score_mse values above then include the classical evaluation
     gates = {"Q3_FID_max_abs_cp_le_1.1": report["fidelity_export_grid"]["max_abs_cp"] <= 1.1}
     ptq = report["float_vs_quantised_validation"]
     gates["Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)"] = ptq["mean_abs_cp"] <= 5 and ptq["max_abs_cp"] <= 60

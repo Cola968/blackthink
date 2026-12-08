@@ -28,7 +28,7 @@ def main():
     for run in a.runs:
         cfg = json.loads((run / "config.json").read_text())
         state = torch.load(run / a.checkpoint, map_location="cpu", weights_only=True)
-        net = nt.BTNet(cfg["hidden"], cfg["seed"])
+        net = nt.BTNet(cfg["hidden"], cfg["seed"], residual=cfg.get("residual", False))
         net.load_state_dict(state["model"])
         net.eval()
         row = {"run": run.name, "lr": cfg["lr"], "lambda": cfg["lambda"], "epochs": cfg["epochs"], "step": state["step"], "checkpoint": a.checkpoint, "qat": cfg.get("qat", False),

@@ -17,6 +17,14 @@ class Evaluator {
   bool uses_network() const { return net_ != nullptr; }
   const nnue::Network* network() const { return net_.get(); }
 
+  // Hybrid mode (experiment H, docs/V0.5/STRENGTH-PLAN.md): evaluate() returns classical + network, for a network trained on the residual
+  // label - classical. Off by default; without a network it has no effect.
+  void set_hybrid(bool on) { hybrid_ = on; }
+  bool hybrid() const { return hybrid_; }
+  // Test support: when on, every evaluate() compares the incremental accumulators with a full recomputation and counts mismatches.
+  static void set_verify(bool on);
+  static long verify_mismatches();
+
   void reset(const Position& root);          // full refresh; clears the stack
   void push(const Position& before, Move m); // call BEFORE Position::make(m)
   void push_null();                          // call with Position::make_null (features do not change)
@@ -36,6 +44,7 @@ class Evaluator {
   nnue::AlignedPtr<std::int16_t> stack_;
   int hidden_ = 0;
   int top_ = 0;
+  bool hybrid_ = false;
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
 };
 }  // namespace bt

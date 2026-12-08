@@ -382,6 +382,54 @@ class RealPipeline(unittest.TestCase):
             chess.engine.SimpleEngine.play = real
 
 
+def engine_lines(engine, cmds):
+    out = subprocess.run([str(engine)], input="\n".join(cmds + ["quit"]) + "\n", capture_output=True, text=True, timeout=120).stdout
+    return out.splitlines()
+
+
+@unittest.skipUnless(ENGINE, "set BT_ENGINE for the classical-port / hybrid tests")
+class HybridTests(unittest.TestCase):
+    def test_classical_port_equals_engine(self):
+        boards = random_positions(400, 21)
+        fens = [b.fen() for b in boards] + ["r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+                                            "4k3/8/8/8/8/8/PPPPPPPP/3QK3 b - - 0 1", "4kb2/8/8/8/8/8/8/2B1KB2 w - - 0 1"]
+        cmds = []
+        for f in fens:
+            cmds += [f"position fen {f}", "eval"]
+        got = [int(l.split()[3]) for l in engine_lines(ENGINE, cmds) if l.startswith("info string eval ") and "classical" in l]
+        recs = [npk.pack_board(chess.Board(f), 0, 1, 0) for f in fens]
+        d = nt.decode(torch.from_numpy(np.frombuffer(b"".join(recs), dtype=np.uint8).reshape(-1, 32).copy()))
+        mine = [int(x) for x in d["classical"].tolist()]
+        self.assertEqual(len(got), len(fens))
+        bad = [(f, a, b) for f, a, b in zip(fens, got, mine) if a != b]
+        self.assertEqual(bad, [], "Python port of the classical evaluation differs from the engine")
+
+    def test_residual_training_export_and_engine_hybrid(self):
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            pack = make_pack(t / "pack", random_positions(2400, 31), 31, val_games=2, games=8)
+            r = run_train(pack, t / "run", epochs=3, qat=True, residual=True, save_best=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-800:])
+            self.assertTrue(json.loads((t / "run" / "config.json").read_text()).get("residual"))
+            rep = t / "rep.json"
+            e = subprocess.run([sys.executable, str(ROOT / "tools" / "nnue_export.py"), "--run", str(t / "run"), "--checkpoint", "best.pt", "--pack",
+                                str(pack), "--out", str(t / "n.bnn"), "--report", str(rep), "--engine", str(ENGINE)], capture_output=True, text=True, timeout=600)
+            self.assertEqual(e.returncode, 0, e.stderr[-800:])
+            self.assertTrue(json.loads(rep.read_text())["residual_run"])
+            q = ne.read_btnn(t / "n.bnn")
+            fens = [b.fen() for b in random_positions(80, 41)]
+            cmds = [f"setoption name EvalFile value {t / 'n.bnn'}", "setoption name EvalMode value hybrid"]
+            for f in fens:
+                cmds += [f"position fen {f}", "eval"]
+            lines = [l for l in engine_lines(ENGINE, cmds) if l.startswith("info string eval ") and "NNUE" in l]
+            self.assertEqual(len(lines), len(fens))
+            recs = [npk.pack_board(chess.Board(f), 0, 1, 0) for f in fens]
+            d = nt.decode(torch.from_numpy(np.frombuffer(b"".join(recs), dtype=np.uint8).reshape(-1, 32).copy()))
+            bad = [(f, int(l.split()[3]), ne.ref_cp_fen(q, f) + int(c)) for f, l, c in zip(fens, lines, d["classical"].tolist())]
+            bad = [x for x in bad if x[1] != x[2]]
+            self.assertEqual(bad, [], "engine hybrid evaluation != Python integer reference + classical")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

@@ -7,6 +7,23 @@
 #include "see.hpp"
 
 namespace bt {
+namespace {
+struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+const std::vector<Tunable>& tunables() {
+  static const std::vector<Tunable> t = {
+      {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+      {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+      {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+      {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200}};
+  return t;
+}
+const Tunable* find_tunable(const std::string& n) {
+  for (const auto& t : tunables())
+    if (n == t.name) return &t;
+  return nullptr;
+}
+}  // namespace
+
 
 Uci::~Uci() { stop_search(); }
 
@@ -49,6 +66,11 @@ bool Uci::command(const std::string& line) {
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
     send("option name EvalFile type string default <empty>");
+    // Experiment options (docs/V0.5/STRENGTH-PLAN.md); the defaults are the V0.4 behaviour.
+    send("option name EvalMode type combo default nnue var nnue var hybrid");
+    for (const auto& o : tunables())
+      send(std::string("option name ") + o.name + " type spin default " + std::to_string(o.def) + " min " + std::to_string(o.lo) + " max " +
+           std::to_string(o.hi));
     send("uciok");
   } else if (tok == "isready") {
     send("readyok");
@@ -80,8 +102,9 @@ bool Uci::command(const std::string& line) {
   } else if (tok == "eval") {
     Evaluator e;
     e.set_network(net_);
+    e.set_hybrid(search_.ev_.hybrid());
     e.reset(pos_);
-    send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? "NNUE" : "classical") + ")");
+    send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.hybrid() ? "NNUE+classical" : "NNUE") : "classical") + ")");
     if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
   } else if (tok == "see") {  // diagnostic: exact static exchange value of a legal move
     std::string mv;
@@ -127,6 +150,14 @@ void Uci::cmd_setoption(std::istringstream& is) {
     } catch (...) {}
   } else if (name == "Clear Hash") {
     search_.tt.clear();
+  } else if (name == "EvalMode") {
+    if (value == "nnue" || value == "hybrid") search_.ev_.set_hybrid(value == "hybrid");
+    else send("info string EvalMode: unknown value " + value);
+  } else if (const Tunable* t = find_tunable(name)) {
+    try {
+      search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
+      search_.apply_params();
+    } catch (...) {}
   } else if (name == "EvalFile") {
     // Empty (or "<empty>") selects the classical evaluation. A file that fails validation is rejected and the
     // engine stays on the classical evaluation: never a crash, never a half-loaded network.

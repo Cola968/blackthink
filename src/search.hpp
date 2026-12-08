@@ -37,8 +37,20 @@ struct SearchResult {
   std::vector<Move> pv;
 };
 
+// Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies. The defaults are the V0.4 values: with defaults the search is
+// bit-identical to before (bench 5 = 55472).
+struct SearchParams {
+  int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+  int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+  int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
+  int asp_delta = 25;                      // aspiration window half width
+};
+
 class Search {
  public:
+  Search() { apply_params(); }
+  SearchParams params;
+  void apply_params();  // rebuilds the LMR table; call after changing `params` (between searches only)
   using InfoFn = std::function<void(const std::string&)>;
 
   // history: Zobrist keys of all game positions *before* `pos` (oldest first); used for
@@ -81,6 +93,7 @@ class Search {
   Move root_pv_move_;
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
   bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed
+  int lmr_[64][64] = {};
   int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)
 };
 

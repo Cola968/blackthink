@@ -28,6 +28,63 @@ QA, QB, SCALE = 255, 64, 400
 CLIP = 1.98          # weights are kept in [-CLIP, CLIP]: |W0q|,|b0q| <= 505 and |W1q| <= 127 (CONTRACT.md section 1 / 2)
 WDL_UNKNOWN = 255
 
+# ---- the engine's classical evaluation (src/eval.cpp), integer-exact, for the residual / hybrid experiment H ----
+# (docs/V0.5/STRENGTH-PLAN.md section 4). tests/test_nnue_train.py compares this port with the engine's `eval` output.
+_MG = [100, 310, 330, 480, 950, 0]
+_EG = [120, 290, 320, 520, 980, 0]
+_PH = [0, 1, 1, 2, 4, 0]
+
+
+def _classical_tables():
+    mg = [[0] * 64 for _ in range(6)]
+    eg = [[0] * 64 for _ in range(6)]
+    for sq in range(64):
+        f, r = sq % 8, sq // 8
+        cf, cr = max(3 - f, f - 4), max(3 - r, r - 4)
+        centre, rim = cf + cr, max(cf, cr)
+        if r in (0, 7):
+            mg[0][sq] = 0
+        elif f in (3, 4):
+            mg[0][sq] = -10 if r == 1 else (r - 1) * 8
+        else:
+            mg[0][sq] = (r - 1) * 3
+        eg[0][sq] = 0 if r in (0, 7) else (r - 1) * 12
+        mg[1][sq] = 20 - 8 * centre - (10 if rim == 3 else 0)
+        eg[1][sq] = 15 - 6 * centre
+        mg[2][sq] = 10 - 4 * centre - (5 if rim == 3 else 0)
+        eg[2][sq] = 8 - 3 * centre
+        mg[3][sq] = (20 if r == 6 else 0) + (5 if f in (3, 4) else 0)
+        eg[3][sq] = 15 if r == 6 else 0
+        mg[4][sq] = 5 - 2 * centre
+        eg[4][sq] = 10 - 4 * centre
+        mg[5][sq] = -25 * r + (15 if f <= 2 or f >= 6 else -10) - (20 if r >= 2 else 0)
+        eg[5][sq] = 20 - 10 * centre
+    return mg, eg
+
+
+def classical_cp(color, typ, valid, sq, stm):
+    """Side-to-move classical evaluation in cp (torch int64 -> float), identical to bt::evaluate (tapered material + PST, bishop pair).
+    color/typ/valid/sq: (B, 64); stm: (B,)."""
+    mg, eg = _classical_tables()
+    dev = color.device
+    mgv = torch.tensor([[_MG[t] + mg[t][s] for s in range(64)] for t in range(6)], device=dev)  # [type][square seen from white]
+    egv = torch.tensor([[_EG[t] + eg[t][s] for s in range(64)] for t in range(6)], device=dev)
+    ph = torch.tensor(_PH, device=dev)
+    s = torch.where(color == 0, sq, sq ^ 56)  # mirror for Black
+    v = valid.long()
+    sign = (1 - 2 * color) * v  # +1 white, -1 black piece
+    mgs = (sign * mgv[typ, s]).sum(1)
+    egs = (sign * egv[typ, s]).sum(1)
+    phase = torch.clamp((ph[typ] * v).sum(1), max=24)
+    for c in (0, 1):  # bishop pair: +30 mg / +40 eg
+        pair = (((color == c) & (typ == 2)).long() * v).sum(1) >= 2
+        sg = 1 if c == 0 else -1
+        mgs = mgs + sg * 30 * pair.long()
+        egs = egs + sg * 40 * pair.long()
+    num = mgs * phase + egs * (24 - phase)
+    score = torch.div(num, 24, rounding_mode="trunc")  # C++ integer division truncates toward zero
+    return torch.where(stm == 0, score, -score).float()
+
 
 def sha256_file(path):
     h = hashlib.sha256()
@@ -83,16 +140,18 @@ def decode(rec):
         return torch.where(valid, rel * 384 + typ * 64 + osq, torch.full_like(code, PAD))
 
     return {"f_stm": feats(stm), "f_nstm": feats(1 - stm), "bucket": ((bits.sum(1) - 2) // 4).clamp(0, BUCKETS - 1),
-            "score": score.float(), "wdl": r[:, 26], "pieces": bits.sum(1)}
+            "score": score.float(), "wdl": r[:, 26], "pieces": bits.sum(1),
+            "classical": classical_cp(color, typ, valid, sq.expand(B, 64), stm)}
 
 
 # ------------------------------------------------------------------ model
 class BTNet(torch.nn.Module):
-    def __init__(self, hidden, seed, qat=False):
+    def __init__(self, hidden, seed, qat=False, residual=False):
         super().__init__()
         g = torch.Generator().manual_seed(seed)
         self.hidden = hidden
         self.qat = qat
+        self.residual = residual  # prediction = classical evaluation + net (experiment H); the exported net is only the residual
         w0 = torch.randn(NUM_FEATURES + 1, hidden, generator=g) * 0.08
         w0[PAD] = 0
         self.ft = torch.nn.EmbeddingBag(NUM_FEATURES + 1, hidden, mode="sum", padding_idx=PAD, _weight=w0)
@@ -141,8 +200,14 @@ def targets(d, lam):
     return torch.where(known, lam * wdl + (1 - lam) * soft, soft)
 
 
+def predict(net, d):
+    """Network output in 'out' units (cp = out * SCALE); for a residual net the classical evaluation is added."""
+    out = net(d["f_stm"], d["f_nstm"], d["bucket"])
+    return out + d["classical"] / SCALE if getattr(net, "residual", False) else out
+
+
 def loss_of(net, d, lam):
-    return ((torch.sigmoid(net(d["f_stm"], d["f_nstm"], d["bucket"])) - targets(d, lam)) ** 2).mean()
+    return ((torch.sigmoid(predict(net, d)) - targets(d, lam)) ** 2).mean()
 
 
 @torch.no_grad()
@@ -195,6 +260,7 @@ def train(args):
     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
+           **({"residual": True} if args.residual else {}),
            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
     if cfg_path.exists():
@@ -213,7 +279,7 @@ def train(args):
     total_steps = steps_per_epoch * args.epochs
 
     torch.manual_seed(args.seed)
-    net = BTNet(args.hidden, args.seed, qat=args.qat).to(device)
+    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual).to(device)
     opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
     step = 0
     ck = out / "checkpoint.pt"
@@ -282,6 +348,8 @@ def main():
     p.add_argument("--lr-final-ratio", type=float, default=0.01)
     p.add_argument("--weight-decay", type=float, default=0.0)
     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
+    p.add_argument("--residual", action="store_true",
+                   help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
     p.add_argument("--seed", type=int, default=1)

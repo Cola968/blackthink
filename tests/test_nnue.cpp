@@ -7,7 +7,9 @@
 #include <string>
 #include <vector>
 #include "evaluator.hpp"
+#include "eval.hpp"
 #include "movegen.hpp"
+#include "search.hpp"
 #include "nnue_testutil.hpp"
 #include "sha256.hpp"
 #include "uci.hpp"
@@ -341,6 +343,70 @@ static void test_input_not_tied_to_output() {
   check(in.tie() == nullptr, "Uci::loop unties the input stream from the output (no unlocked flush racing the search thread)");
 }
 
+// ---- the accumulators inside the REAL search (qsearch, null moves + verification, aspiration re-searches, aborted searches) ----
+static void test_search_accumulators() {
+  static const char* FENS[] = {
+      Position::START_FEN,
+      "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+      "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+      "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+      "r3k2r/8/8/8/3pP3/8/8/R3K2R b KQkq e3 0 1",
+      "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10",
+      "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+      "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"};
+  std::uint64_t evals_checked = 0;
+  long mism = 0;
+  bool balanced = true;
+  for (int mode = 0; mode < 2; ++mode) {
+    auto net = std::make_shared<nnue::Network>(make_network(64, 31 + mode, mode));
+    for (const char* f : FENS) {
+      for (int variant = 0; variant < 2; ++variant) {  // full depth, then aborted by a node limit
+        Position p; p.set_fen(f);
+        Search s;
+        s.ev_.set_network(net);
+        Evaluator::set_verify(true);
+        Limits lim;
+        if (variant == 0) lim.depth = 7; else lim.nodes = 3000;
+        s.run(p, {}, lim);
+        mism += Evaluator::verify_mismatches();
+        Evaluator::set_verify(false);
+        balanced = balanced && s.ev_.depth() == 0;
+        ++evals_checked;
+      }
+    }
+  }
+  check(mism == 0, "search with a network: incremental == refresh at every evaluation (" + std::to_string(evals_checked) + " searches, " + std::to_string(mism) + " mismatches)");
+  check(balanced, "accumulator stack is balanced after complete and after node-limited searches");
+}
+
+static void test_hybrid_mode() {
+  auto net = std::make_shared<nnue::Network>(make_network(64, 5, 0));
+  Position p; p.set_fen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+  Evaluator e;
+  check(e.evaluate(p) == bt::evaluate(p), "no network: evaluation is the classical one");
+  e.set_hybrid(true);
+  check(e.evaluate(p) == bt::evaluate(p), "no network: hybrid mode has no effect");
+  e.set_network(net); e.reset(p);
+  e.set_hybrid(false);
+  const int pure = e.evaluate(p);
+  e.set_hybrid(true);
+  check(e.evaluate(p) == pure + bt::evaluate(p), "hybrid evaluation = network + classical (side to move)");
+  Position q; q.set_fen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R b KQkq - 0 1");
+  e.reset(q);
+  check(e.evaluate(q) == nnue::evaluate(*net, e.top_acc(1), e.top_acc(0), nnue::output_bucket(q)) + bt::evaluate(q),
+        "hybrid evaluation is relative to the side to move (black to move)");
+  check(std::abs(pure) <= nnue::EVAL_LIMIT && nnue::EVAL_LIMIT + 5000 < VALUE_MATE_BOUND, "evaluation range cannot reach the mate bound");
+}
+
+static void test_search_defaults_unchanged() {
+  // Experiment S options default to the V0.4 constants: the node count of the bench positions must not move (bench 5 = 55472).
+  std::ostringstream o;
+  std::uint64_t nodes = bench(o, 5);
+  check(nodes == 55472, "bench 5 node count unchanged with default search parameters (" + std::to_string(nodes) + ")");
+  std::string out = run_uci({"setoption name RFPMargin value 9999", "setoption name EvalMode value bogus", "position startpos", "go depth 3"});
+  check(out.find("bestmove") != std::string::npos, "out-of-range tunable / bad EvalMode are tolerated");
+}
+
 int main(int argc, char** argv) {
   std::string dir = argc > 1 ? argv[1] : ".";
   test_sha();
@@ -351,6 +417,9 @@ int main(int argc, char** argv) {
   test_uci(dir);
   test_node_limit_robustness();
   test_input_not_tied_to_output();
+  test_search_accumulators();
+  test_hybrid_mode();
+  test_search_defaults_unchanged();
   std::printf(fails ? "\n%d FAILED\n" : "\nall NNUE tests passed\n", fails);
   return fails ? 1 : 0;
 }

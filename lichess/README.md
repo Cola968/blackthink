@@ -116,3 +116,39 @@ Passing the offline tests does not establish that the live client is updated.
 - Validation on Windows: supervisor suite 9/9 passed; PowerShell parser accepted the start script. A casual Blitz challenge was accepted and the game ended by checkmate; the client remained running afterward. No rated game was started.
 - The profile rendered normally in the browser during this check. Earlier endless loading was not reproduced, so its specific frontend cause remains unconfirmed. Repeated HTTP 429s were observed while multiple client processes had existed; duplicate clients and rate limiting are confirmed instability sources, but not proven as the sole cause of the profile symptom.
 - This is a draft PR branch update, not a merge. The live client was not restarted.
+
+## All supported real-time clocks (2026-12-08)
+
+The 2+1 screenshot shows a pending challenge, not a confirmed decline.
+An unreachable event stream, a busy game slot, a server cooldown, or a
+challenge filter may contribute; a green account dot does not prove that
+the event stream is healthy. The Windows launcher now uses
+`--ensure-all-clocks` (the previous argument is a compatible alias).
+Before starting the official client, the supervisor expands the local
+clock range to 0–10800 seconds base / 0–180 seconds increment, admits
+Bullet, Blitz, Rapid and Classical and both game modes. A configured
+bot-only bullet increment requirement is disabled. Other filters,
+including block/allow lists, variants, concurrency and matchmaking,
+are unchanged. No automatic correspondence enablement: a long-lived
+game must not unexpectedly occupy the sole game slot. UltraBullet is
+not supported by the Lichess Bot API. Official bounds:
+https://github.com/lichess-bot-devs/lichess-bot/blob/master/config.yml.default
+
+18/18 offline Linux tests pass, including the previous cooldown and
+single-instance tests; no actual API requests or Windows changes made.
+The supervisor also logs an outstanding cooldown before waiting.
+
+Windows rollout: first check the current client and active games; preserve
+the local token, PGNs and stored cooldown. Deploy this complete branch
+only with a verified idle game slot. Keep a single client. Check the
+redacted logs for the actual event stream connection and challenge events.
+After cooldown, send one casual 2+1 challenge; record challenge receipt,
+accept call and gameStart timestamps, and complete the game before testing
+3+2, 1+13, 10+5 and a Classical clock individually. Target <2 s from event
+receipt to accept request with a free slot and healthy connection (not a
+guarantee of server acknowledgement). If a challenge still waits, check
+whether the event was received; if received, inspect decision/accept
+response and queue status. Do not spam challenges or bypass Retry-After.
+If no event arrives, diagnose the existing official stream connection;
+do not launch a parallel poller or restart a playing client.
+No engine/NNUE change, no live test or deployment claim.

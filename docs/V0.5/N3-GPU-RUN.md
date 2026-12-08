@@ -1,6 +1,6 @@
 # N3 — training on the owner's RTX 4070 (preparation; nothing here is started without the owner's go-ahead)
 
-Status 2026-12-08: preparation. No N3 pack exists yet (generation running, see `docs/handover/V0.5-STRENGTH-HANDOVER.md`). No GPU process was started by Claude; the
+Status 2026-12-08: preparation. A 0.77 M-row pilot kit exists on branch `claude/n3-data-pilot` (`data/n3-pilot/`, optional early ablation); the final 5 M pack does not exist yet (generation running, see `docs/handover/V0.5-STRENGTH-HANDOVER.md`). No GPU process was started by Claude; the
 cloud VM has no GPU. All tools are plain Python + PyTorch (as used for N2); `tools/n3_train.py` refuses the GPU without `--owner-approved-gpu`.
 
 ## What is prepared

@@ -60,6 +60,9 @@ Subset: 1.0 M mixed rows (0.8 M new + 0.2 M old, same split rule), fixed validat
 equal-time test (3+0.03) shows a gain after the NPS cost (a larger net must win in time, not only in nodes); otherwise H=128.
 Metrics: integer `val_score_mse` (Q3 v2 exporter path, `tools/nnue_export.py`) on (a) the new-teacher validation split, (b) N2's frozen old validation split; Q3-FID/DMG per Q3 contract v2. Selection by (a); (b) must not degrade by more than 5 %.
 Seeds: ≥ 2 seeds for the top 2 arms; arms within seed noise are treated as equal and the cheaper/default recipe wins. Finalists (≤ 2) go to games (§6).
+Caution measured on 2026-12-08 (V_ref, 31,545 positions labelled by the classical engine at 8,000 nodes): classical static eval MSE 0.006516, B0 net (148k rows) 0.006247 (−4.1 %),
+**N2 (1.0 M rows) 0.006112 (−6.2 %)** — N2 is 2.2 % lower in MSE than B0 but ≈ 140 Elo stronger in play (B0 −46.0 [−72.5,−20.0] vs seeq at 3+0.03, SPRT H0; N2 +96.0 [+60.8,+133.2], different match sets, not pooled).
+MSE differences of a few percent therefore say little about strength: val-MSE is used only to discard clearly worse arms; every recipe decision between arms within ±3 % MSE needs games (≥ 3 arms to fixed-node 5000 SPRTs, which are cheap and clock-free).
 The winning recipe is frozen in a dated amendment and then run on the full 4.5 M rows on the GPU (§7) — CPU ablation numbers are not strength claims.
 
 ## 6. Strength tests of N3 vs N2 (sequential, one timing-sensitive job at a time)

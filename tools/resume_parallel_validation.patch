@@ -1,0 +1,37 @@
+diff --git a/tools/nnue_datagen_native.py b/tools/nnue_datagen_native.py
+index 100a12b..d372931 100644
+--- a/tools/nnue_datagen_native.py
++++ b/tools/nnue_datagen_native.py
+@@ -102,6 +102,11 @@ def _chunk(job):
+     return done
+ 
+ 
++def _check(job):
++    path, config = job
++    return nd.validate_game(nd.read_json(Path(path)), config)["index"]
++
++
+ def run(args):
+     config = nd.make_config(args)
+     eval_file = getattr(args, "eval_file", None)
+@@ -126,13 +131,15 @@ def run(args):
+             raise ValueError("new run requires empty output directory")
+         nd.atomic_text(cfg_path, nd.canonical(config))
+         nd.atomic_text(out / "native.json", nd.canonical(provenance))
+-    todo = []
++    todo, existing = [], []
+     for i in range(args.games):
+         path = nd.game_path(out, i)
+-        if not path.exists():
+-            todo.append(i)
+-        elif nd.validate_game(nd.read_json(path), config)["index"] != i:
+-            raise ValueError("record index differs from filename")
++        (existing if path.exists() else todo).append(i)
++    # resume check of all finished games (same validation as before, only spread over the workers)
++    with ProcessPoolExecutor(max_workers=args.workers) as vpool:
++        for i, got in zip(existing, vpool.map(_check, [(str(nd.game_path(out, i)), config) for i in existing], chunksize=500)):
++            if got != i:
++                raise ValueError("record index differs from filename")
+     if not (out / "native.json").exists():
+         nd.atomic_text(out / "native.json", nd.canonical(provenance))
+     print(f"{args.games - len(todo)} games already complete, {len(todo)} to play with {args.workers} workers (native)", flush=True)

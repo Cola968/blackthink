@@ -39,7 +39,7 @@ publish() {
     [ -f "$f" ] && cp -f "$f" "results/$(echo "$f" | sed "s#^$S/##; s#/#_#g")"
   done
   tail -n 40 "$S/gen_N3.log" > results/gen_N3.tail.txt 2>/dev/null
-  cp -f /home/user/nnue-data/overnight_n3.sh results/overnight_n3.sh 2>/dev/null
+  cp -f /home/user/nnue-data/overnight_n3.sh results/overnight_n3.sh 2>/dev/null; cp -f "$S"/gen_N3.log results/gen_N3.full.log 2>/dev/null; true
   cp -f "$S/mix/manifest.json" results/mix-manifest.json 2>/dev/null
   git add N3_MORNING_REPORT.md results tools/n3_overnight.sh tools/n3_sanity.py tools/n3_morning_report.py >> "$LOG" 2>&1
   git commit -q -m "N3 overnight run: report, logs and configs (no large data)" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" >> "$LOG" 2>&1
@@ -99,6 +99,31 @@ EOF
 }
 do_qc_mix() { cd "$T3" && "$PY" tools/nnue_dataqc.py --pack "$S/mix" --out "$S/dataqc_mix" --repo "$T3"; }
 do_sanity_mix() { cd "$TO" && "$PY" tools/n3_sanity.py --pack "$S/mix" --out "$S/sanity_mix.json" --sample 100000; }
+
+# ---- 1b. hash-checked, transferable GPU kit of the final mix (Codex / owner's RTX 4070) ----------------------------------
+do_kit() {
+  local K=$S/gpukit KW=/home/user/bt-n3-kit
+  rm -rf "$K"; mkdir -p "$K"
+  cd "$T3" || return 1
+  "$PY" tools/n3_pack_split.py split --pack "$S/mix" --out "$K/parts" --part-mb 90 || return 1
+  "$PY" tools/n3_make_recipes.py --pack "$S/mix" --init-checkpoint "$CKPT" --engine "$BIN" --engine-sha256 skip --out "$K/recipes" --prefix N3full --shell ps1 || return 1
+  mkdir -p "$K/init"; cp -f "$CKPT" "$K/init/n2_best_checkpoint.pt"
+  cp -f "$S/dataqc.md" "$S/dataqc_mix.md" "$S/sanity_pack.json" "$S/sanity_mix.json" "$S/mix/manifest.json" "$K/" 2>/dev/null
+  cat > "$K/README.md" <<EOT
+# N3 full GPU kit (mix: 20 % N2 data / 80 % new N2-teacher self-play)
+Join: python tools/n3_pack_split.py join --parts parts --out PACK   (verifies part hashes)
+Train: see docs/V0.5/N3-GPU-RUN.md (recipes/N3full-*.json are frozen; one GPU process at a time; needs the owner's go-ahead, --owner-approved-gpu).
+Init checkpoint: init/n2_best_checkpoint.pt (SHA-256 bound in each recipe). Engine hash is not bound (--engine-sha256 skip).
+QC: dataqc.md (new pack), dataqc_mix.md (mix), sanity_*.json. Built by tools/n3_overnight.sh.
+EOT
+  # publish on its own branch (small steps; failures here must not stop training)
+  if [ ! -d "$KW" ]; then git -C "$T3" worktree add -B claude/n3-data-final "$KW" claude/n3-integration >> "$LOG" 2>&1 || return 0; fi
+  rm -rf "$KW/data/n3-final"; mkdir -p "$KW/data"; cp -r "$K" "$KW/data/n3-final"
+  git -C "$KW" add data/n3-final >> "$LOG" 2>&1
+  git -C "$KW" commit -q -m "N3 full GPU kit: hash-checked mix parts, recipes, QC" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>" >> "$LOG" 2>&1
+  git -C "$KW" push -u origin claude/n3-data-final >> "$LOG" 2>&1 || log "kit push failed (kit stays in $K)"
+  return 0
+}
 
 # ---- 2. training ---------------------------------------------------------------------------------------------------------
 BASE_ARGS="--hidden 128 --batch 16384 --lr 1e-4 --lr-final-ratio 0.01 --weight-decay 0.1 --wdl-lambda 0 --seed 2 --threads 4 --qat --init-checkpoint $CKPT"
@@ -174,6 +199,7 @@ step sanity do_sanity
 step mix do_mix
 step qc_mix do_qc_mix
 step sanity_mix do_sanity_mix
+step kit do_kit
 step probe do_probe
 step train do_train
 step export_net do_export_net

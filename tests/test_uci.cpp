@@ -147,6 +147,20 @@ int main() {
   uci.wait();
   check(!bestmove(buf.take()).empty(), "go nodes");
 
+  // The smallest node limits still need a scored, completed depth-one search.
+  uci.command("position startpos");
+  for (int budget : {1, 2000, 1}) {
+    uci.command("go nodes " + std::to_string(budget));
+    uci.wait();
+    out = buf.take();
+    Position p;
+    int count = 0;
+    for (const auto& l : lines(out)) count += l.rfind("bestmove ", 0) == 0;
+    check(count == 1 && !(parse_uci_move(p, bestmove(out)) == Move()) &&
+          has(out, "info depth 1 ") && has(out, " score "),
+          "node limit " + std::to_string(budget) + ": scored legal move, exactly one bestmove");
+  }
+
   // infinite: no bestmove before stop; isready answered during search
   uci.command("go infinite");
   std::this_thread::sleep_for(milliseconds(200));
@@ -197,7 +211,9 @@ int main() {
     std::ostream o2(&b2);
     Uci u2(o2);
     std::istringstream in("uci\nisready\nposition startpos\ngo infinite\nquit\n");
+    in.tie(&o2);  // reproduce main() default cin/cout tie
     u2.loop(in);
+    check(in.tie() == nullptr, "input cannot flush output outside UCI write lock");
     out = b2.take();
     check(has(out, "uciok") && has(out, "readyok") && has(out, "bestmove"), "loop: quit during search");
   }

@@ -25,6 +25,11 @@ void Uci::stop_search() {
 }
 
 void Uci::loop(std::istream& in) {
+  // std::cin is tied to std::cout by default: every read would flush cout from this thread WITHOUT out_mtx_ while the
+  // search thread writes info/bestmove lines. With sync_with_stdio(false) the stream buffer is not thread-safe, so that
+  // race can duplicate or drop output lines (observed: a duplicated "bestmove" line, about 1 in 3e5 searches, which a GUI
+  // reads as the answer to the next "go"). send() flushes under the mutex, so the tie is not needed.
+  in.tie(nullptr);
   std::string line;
   while (std::getline(in, line))
     if (!command(line)) return;

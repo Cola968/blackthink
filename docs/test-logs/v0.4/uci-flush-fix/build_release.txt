@@ -1,0 +1,24 @@
+[  5%] Building CXX object CMakeFiles/bt_core.dir/src/movegen.cpp.o
+[ 11%] Building CXX object CMakeFiles/bt_core.dir/src/search.cpp.o
+[ 16%] Building CXX object CMakeFiles/bt_core.dir/src/eval.cpp.o
+[ 22%] Building CXX object CMakeFiles/bt_core.dir/src/position.cpp.o
+[ 27%] Building CXX object CMakeFiles/bt_core.dir/src/see.cpp.o
+[ 33%] Building CXX object CMakeFiles/bt_core.dir/src/tt.cpp.o
+[ 38%] Building CXX object CMakeFiles/bt_core.dir/src/uci.cpp.o
+[ 44%] Linking CXX static library libbt_core.a
+[ 44%] Built target bt_core
+[ 50%] Building CXX object CMakeFiles/blackthink.dir/src/main.cpp.o
+[ 55%] Building CXX object CMakeFiles/test_perft.dir/tests/test_perft.cpp.o
+[ 61%] Building CXX object CMakeFiles/perft.dir/src/perft_main.cpp.o
+[ 66%] Building CXX object CMakeFiles/test_search.dir/tests/test_search.cpp.o
+[ 72%] Linking CXX executable test_perft
+[ 77%] Linking CXX executable perft
+[ 77%] Built target test_perft
+[ 83%] Building CXX object CMakeFiles/test_uci.dir/tests/test_uci.cpp.o
+[ 83%] Built target perft
+[ 88%] Linking CXX executable blackthink
+[ 88%] Built target blackthink
+[ 94%] Linking CXX executable test_search
+[ 94%] Built target test_search
+[100%] Linking CXX executable test_uci
+[100%] Built target test_uci

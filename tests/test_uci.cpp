@@ -190,6 +190,15 @@ int main() {
   uci.command("");
   check(buf.take().empty(), "empty line ignored");
   check(!uci.command("quit"), "quit ends loop");
+  {  // the reader must not be tied to the output stream: a tied read flushes the output without the output mutex
+    std::ostringstream tied_to;
+    std::istringstream in("quit\n");
+    in.tie(&tied_to);
+    std::ostringstream o3;
+    Uci u3(o3);
+    u3.loop(in);
+    check(in.tie() == nullptr, "loop unties the input stream from the output stream (no unlocked flush racing the search thread)");
+  }
 
   // loop(): quit while searching still outputs bestmove and returns
   {

@@ -9,6 +9,18 @@ class TestConfig(unittest.TestCase):
     def test_rated(self):
         c=configure(copy.deepcopy(self.base),True)
         self.assertEqual(c['challenge']['modes'],['casual','rated']); self.assertFalse(c['challenge']['only_bot']); self.assertTrue(c['challenge']['accept_bot']); self.assertEqual(c['challenge']['concurrency'],1); self.assertEqual(c['matchmaking']['challenge_mode'],'rated'); self.assertEqual(c['challenge']['block_list'],['a']); self.assertEqual(c['challenge']['allow_list'],['b'])
+    def test_fast_matchmaking(self):
+        c=configure(copy.deepcopy(self.base),True,2)
+        self.assertEqual(c['matchmaking']['challenge_timeout'],2)
+        self.assertEqual(c['matchmaking']['challenge_filter'],'coarse')
+        self.assertEqual(c['challenge']['concurrency'],1)
+        self.assertEqual(c['matchmaking']['challenge_initial_time'],[180])
+        self.assertEqual(c['matchmaking']['challenge_increment'],[2])
+        for invalid in (0,1,61):
+            with self.assertRaises(ValueError): configure(copy.deepcopy(self.base),True,invalid)
+    def test_casual_no_outgoing(self):
+        c=configure(copy.deepcopy(self.base),False,2)
+        self.assertFalse(c['matchmaking']['allow_matchmaking'])
     def test_overrides(self):
         self.base['matchmaking']['overrides']={'other':{'challenge_mode':'casual'}}
         with self.assertRaises(ValueError): configure(self.base,True)

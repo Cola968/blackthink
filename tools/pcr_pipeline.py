@@ -116,6 +116,28 @@ def build(arm):
          "--report", LOGS / f"export_{arm}.json", "--engine", BIN, "--float-reference-mse", f"{ref:.6f}"])
 
 
+def hbuild(arm):
+    """Experiment H1 (docs/V0.5/STRENGTH-PLAN.md section 4): residual net on the data of `arm`; same recipe, one flag more."""
+    pack, p = ROOT / "data" / f"{arm}-pack", ROOT / "runs"
+    run([PY, "tools/nnue_train.py", "--pack", pack, "--out", p / f"{arm}-hfloat"] + TRAIN + ["--epochs", 25, "--save-best", "--residual", "--threads", 1],
+        out=LOGS / f"train_{arm}-hfloat.log")
+    run([PY, "tools/nnue_export.py", "--run", p / f"{arm}-hfloat", "--checkpoint", "best.pt", "--pack", pack, "--out", ROOT / "nets" / f"{arm}-hfloat.bnn",
+         "--report", LOGS / f"export_{arm}-hfloat.json", "--engine", BIN])
+    ref = json.loads((LOGS / f"export_{arm}-hfloat.json").read_text())["plain_float_val_score_mse"]
+    run([PY, "tools/nnue_train.py", "--pack", pack, "--out", p / f"{arm}-hqat"] + TRAIN + ["--epochs", 60, "--weight-decay", 0.1, "--qat", "--save-best",
+         "--residual", "--threads", 1], out=LOGS / f"train_{arm}-hqat.log")
+    run([PY, "tools/nnue_export.py", "--run", p / f"{arm}-hqat", "--checkpoint", "best.pt", "--pack", pack, "--out", ROOT / "nets" / f"{arm}-H1.bnn",
+         "--report", LOGS / f"export_{arm}-H1.json", "--engine", BIN, "--float-reference-mse", f"{ref:.6f}"])
+
+
+def heval(arm):
+    net = ROOT / "nets" / f"{arm}-H1.bnn"
+    run([PY, "tools/pcr_vref.py", "eval", "--vref", ROOT / "vref.jsonl", "--engine", BIN, "--net", f"{net}@hybrid", "--out", LOGS / f"vref_{arm}-H1.json"])
+    sprt(f"{arm}-H1_vs_seeq_3p0.03", [f"EvalFile={net}", "EvalMode=hybrid"], SEEQ, [], "3+0.03")
+    sprt(f"{arm}-H1_vs_{arm}_3p0.03", [f"EvalFile={net}", "EvalMode=hybrid"], BIN, [f"EvalFile={ROOT / 'nets' / (arm + '.bnn')}"], "3+0.03")
+    sprt(f"{arm}-H1_vs_seeq_10p0.1", [f"EvalFile={net}", "EvalMode=hybrid"], SEEQ, [], "10+0.1")
+
+
 def vref():
     d = ROOT / "data" / "VREF"
     datagen(d, ARMS["B0"], VREF_GAMES, VREF_SEED)
@@ -165,8 +187,8 @@ def main():
         kind, _, arm = s.partition(":")
         if kind == "vref":
             stage("vref", vref)
-        elif kind in ("gen", "build", "eval") and arm in ARMS:
-            stage(s, lambda k=kind, ar=arm: {"gen": gen, "build": build, "eval": evaluate}[k](ar))
+        elif kind in ("gen", "build", "eval", "hbuild", "heval") and arm in ARMS:
+            stage(s, lambda k=kind, ar=arm: {"gen": gen, "build": build, "eval": evaluate, "hbuild": hbuild, "heval": heval}[k](ar))
         else:
             raise SystemExit(f"unknown stage {s}")
     log("pipeline finished")

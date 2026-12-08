@@ -62,14 +62,19 @@ def _classical_tables():
     return mg, eg
 
 
+_CLASSICAL_CACHE = {}
+
+
 def classical_cp(color, typ, valid, sq, stm):
     """Side-to-move classical evaluation in cp (torch int64 -> float), identical to bt::evaluate (tapered material + PST, bishop pair).
     color/typ/valid/sq: (B, 64); stm: (B,)."""
-    mg, eg = _classical_tables()
     dev = color.device
-    mgv = torch.tensor([[_MG[t] + mg[t][s] for s in range(64)] for t in range(6)], device=dev)  # [type][square seen from white]
-    egv = torch.tensor([[_EG[t] + eg[t][s] for s in range(64)] for t in range(6)], device=dev)
-    ph = torch.tensor(_PH, device=dev)
+    if dev not in _CLASSICAL_CACHE:
+        mg, eg = _classical_tables()
+        _CLASSICAL_CACHE[dev] = (
+            torch.tensor([[_MG[t] + mg[t][s] for s in range(64)] for t in range(6)], device=dev),  # [type][square seen from white]
+            torch.tensor([[_EG[t] + eg[t][s] for s in range(64)] for t in range(6)], device=dev), torch.tensor(_PH, device=dev))
+    mgv, egv, ph = _CLASSICAL_CACHE[dev]
     s = torch.where(color == 0, sq, sq ^ 56)  # mirror for Black
     v = valid.long()
     sign = (1 - 2 * color) * v  # +1 white, -1 black piece

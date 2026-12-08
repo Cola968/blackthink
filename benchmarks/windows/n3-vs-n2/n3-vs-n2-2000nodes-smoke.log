@@ -1,0 +1,47 @@
+candidate C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\train-n3-wdl0-2026-12-08\\n3-best-verified.bnn', 'Hash=128', 'Ponder=false']
+baseline  C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-v05-build-snapshot\\outputs\\n2-2026-12-08\\n2-v0.5-h128-qat.bnn', 'Hash=128', 'Ponder=false']
+nodes 2000 per move (no chess clocks), concurrency 1, openings C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\tools\openings\balanced_8ply_confirm.txt (400), max pairs 1, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+Traceback (most recent call last):
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\fixednodes-runner\tools\sprt.py", line 394, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\fixednodes-runner\tools\sprt.py", line 371, in main
+    f.result()  # re-raise errors (illegal move, crash)
+    ^^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12-windows-x86_64-none\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\fixednodes-runner\tools\sprt.py", line 318, in run_pair
+    eng = engines_for_thread()
+          ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\fixednodes-runner\tools\sprt.py", line 307, in engines_for_thread
+    c.configure(parse_opts(a.cand_opt))
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\qa-venv\Lib\site-packages\chess\engine.py", line 2958, in configure
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\tasks.py", line 520, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\qa-venv\Lib\site-packages\chess\engine.py", line 1493, in configure
+    return await self.communicate(UciConfigureCommand)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\qa-venv\Lib\site-packages\chess\engine.py", line 1021, in communicate
+    return await command.result
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\qa-venv\Lib\site-packages\chess\engine.py", line 1287, in _start
+    self.start()
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\qa-venv\Lib\site-packages\chess\engine.py", line 1488, in start
+    self.engine._configure(options)
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\qa-venv\Lib\site-packages\chess\engine.py", line 1478, in _configure
+    raise EngineError("cannot set {} which is automatically managed".format(name))
+chess.engine.EngineError: cannot set Ponder which is automatically managed

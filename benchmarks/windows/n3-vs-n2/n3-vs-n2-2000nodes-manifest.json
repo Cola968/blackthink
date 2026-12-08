@@ -1,0 +1,36 @@
+{
+  "campaign": "N3 vs N2 fixed-node comparison",
+  "started_local": "2026-12-08T23:52:29.9500273+01:00",
+  "mode": "fixed nodes per move",
+  "nodes": 2000,
+  "opening_pairs_target": 100,
+  "opening_suite": "balanced_8ply_confirm.txt",
+  "opening_suite_sha256": "46852851E0163DF457179B3A63B39D7CF4F391F18E1237525A90E80D2F341F7B",
+  "engine_exe": "work/blackthink-n3-source/build-release-avx2/blackthink.exe",
+  "engine_exe_sha256": "A3655012E875F553E51E3ED30C1F12CC19E801DA92E12354202D59991A439D53",
+  "candidate_network": "work/blackthink-n3-production-2026-12-08/train-n3-wdl0-2026-12-08/n3-best-verified.bnn",
+  "candidate_network_sha256": "AE2D213B2D46D3B0F65D48F6EFAB96B28331AA8779D62C928195678DA00B995E",
+  "baseline_network": "work/blackthink-v05-build-snapshot/outputs/n2-2026-12-08/n2-v0.5-h128-qat.bnn",
+  "baseline_network_sha256": "9FE615FA94F1223695732DA05C576895A416FB277692AC3A7D6E3CD286982B22",
+  "uci_options": [
+    "Hash=128"
+  ],
+  "threads": "Engine exposes no Threads option; implementation default; one engine search at a time",
+  "pondering": "Disabled: runner uses python-chess play without ponder",
+  "concurrency": 1,
+  "runner": "work/fixednodes-runner/tools/sprt.py",
+  "runner_python": "work/qa-venv/Scripts/python.exe",
+  "state": "n3-vs-n2-2000nodes.jsonl",
+  "pgn": "n3-vs-n2-2000nodes.pgn",
+  "verdict": "H1 accepted (PASS)",
+  "finished_local": "2026-12-08T23:54:07+01:00",
+  "wdl": "131/35/34",
+  "paired_elo": 184.0,
+  "elo95ci": [
+    139.3,
+    235.0
+  ],
+  "llr_at_decision": 3.0,
+  "decision_pair": 71,
+  "wall_seconds": 122
+}

@@ -1,0 +1,26 @@
+{
+  "campaign": "N3 vs N2 fixed-time exploratory run",
+  "started_local": "2026-12-09 00:00:53 (approximate, inferred from initial PGN creation)",
+  "stopped_local": "2026-12-09 00:18:18",
+  "mode": "3+0.03 seconds",
+  "completed_pairs": 63,
+  "games": 126,
+  "wdl": "77/38/11",
+  "paired_elo": 202.1,
+  "elo95ci": [
+    153.5,
+    259.1
+  ],
+  "sprt": "H1 PASS at pair 32; LLR +2.99 (H0=0,H1=10,alpha=beta=.05)",
+  "forfeits": 0,
+  "stop_reason": "Stopped after a report of concurrent Lichess engine search on shared CPU; retained as exploratory only",
+  "hardware_isolation": "not confirmed; do not use as release evidence",
+  "engine_sha256": "A3655012E875F553E51E3ED30C1F12CC19E801DA92E12354202D59991A439D53",
+  "n3_network_sha256": "AE2D213B2D46D3B0F65D48F6EFAB96B28331AA8779D62C928195678DA00B995E",
+  "n2_network_sha256": "9FE615FA94F1223695732DA05C576895A416FB277692AC3A7D6E3CD286982B22",
+  "opening_suite_sha256": "46852851E0163DF457179B3A63B39D7CF4F391F18E1237525A90D2F341F7B",
+  "opening_range": "first 63 lines of balanced_8ply_confirm.txt",
+  "state_sha256": "94CC2F8D4B49EA0795C151E6106DCE9D9B9DF936F9C289FF66A09ACB5839019F",
+  "pgn_sha256": "573F4C22FCE984F27033C8848F76B3ECDB5B8332C22220483E09898F34AC6E12",
+  "resume_finalize_log_sha256": "9DA004B27569B7762576BA3FA400CECA09F33C50A7B2424A4C2873C3778FCC00"
+}

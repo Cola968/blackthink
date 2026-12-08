@@ -1,0 +1,6 @@
+candidate C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\train-n3-wdl0-2026-12-08\\n3-best-verified.bnn', 'Hash=128']
+baseline  C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-v05-build-snapshot\\outputs\\n2-2026-12-08\\n2-v0.5-h128-qat.bnn', 'Hash=128']
+tc 3+0.03, concurrency 1, openings C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\tools\openings\balanced_8ply_confirm.txt (400), max pairs 100, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 26/10/4  penta [0, 0, 5, 8, 7]  Elo +214.8 [+139.7, +314.1]  LLR +2.09 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 53/20/7  penta [0, 1, 8, 15, 16]  Elo +227.6 [+167.3, +303.1]  LLR +3.81 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 72/37/11  penta [0, 4, 11, 25, 20]  Elo +194.7 [+145.7, +252.1]  LLR +4.36 (-2.94, 2.94)  forfeits c/b 0/0

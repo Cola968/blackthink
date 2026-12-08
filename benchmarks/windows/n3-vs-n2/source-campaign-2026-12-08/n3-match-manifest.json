@@ -1,0 +1,31 @@
+{
+  "source_file": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\tools\\openings\\balanced_8ply_confirm.txt",
+  "engine_sha256": "A3655012E875F553E51E3ED30C1F12CC19E801DA92E12354202D59991A439D53",
+  "line_indexing": "0-based among non-comment lines",
+  "campaign": "N3 vs N2 fixed-opening",
+  "suites": [
+    {
+      "name": "openings-n3-nodes2k-100.txt",
+      "count": 100,
+      "start": 20
+    },
+    {
+      "name": "openings-n3-nodes5k-100.txt",
+      "count": 100,
+      "start": 120
+    },
+    {
+      "name": "openings-n3-tc3m003-50.txt",
+      "count": 50,
+      "start": 220
+    },
+    {
+      "name": "openings-n3-tc10m01-50.txt",
+      "count": 50,
+      "start": 270
+    }
+  ],
+  "baseline_net_sha256": "9FE615FA94F1223695732DA05C576895A416FB277692AC3A7D6E3CD286982B22",
+  "source_sha256": "46852851E0163DF457179B3A63B39D7CF4F391F18E1237525A90E80D2F341F7B",
+  "candidate_net_sha256": "AE2D213B2D46D3B0F65D48F6EFAB96B28331AA8779D62C928195678DA00B995E"
+}

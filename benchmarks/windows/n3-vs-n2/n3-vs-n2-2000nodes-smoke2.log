@@ -1,0 +1,7 @@
+candidate C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\train-n3-wdl0-2026-12-08\\n3-best-verified.bnn', 'Hash=128']
+baseline  C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-v05-build-snapshot\\outputs\\n2-2026-12-08\\n2-v0.5-h128-qat.bnn', 'Hash=128']
+nodes 2000 per move (no chess clocks), concurrency 1, openings C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\tools\openings\balanced_8ply_confirm.txt (400), max pairs 1, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+final: pairs    1 games    2  W/D/L 2/0/0  penta [0, 0, 0, 0, 1]  Elo +2400.0 [+nan, +nan]  LLR +0.00 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: INCONCLUSIVE; contiguous pairs 1, finished pairs 1
+classic-verdict: INCONCLUSIVE (LLR of all finished pairs; informational, not the decision)
+verdict: INCONCLUSIVE   wall time 1 s

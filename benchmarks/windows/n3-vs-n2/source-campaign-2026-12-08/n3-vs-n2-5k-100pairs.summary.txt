@@ -1,0 +1,9 @@
+resumed 100 finished pairs from C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-production-2026-12-08\n3-vs-n2-5k-100pairs.jsonl
+candidate C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\n3-wdl0-best.bnn']
+baseline  C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-v05-build-snapshot\\outputs\\n2-2026-12-08\\n2-v0.5-h128-qat.bnn']
+nodes 5000 per move (no chess clocks), concurrency 1, openings C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-production-2026-12-08\openings-n3-nodes5k-100.txt (100), max pairs 100, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05 min_pairs=20
+final: pairs  100 games  200  W/D/L 120/55/25  penta [0, 10, 25, 25, 40]  Elo +179.5 [+136.8, +227.7]  LLR +9.80 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs   37 games   74  penta [0, 4, 12, 10, 11]  Elo +138.3 [+76.9, +209.5]  LLR +2.99 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 37 (LLR +2.99); contiguous pairs 100, finished pairs 100
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 0 s

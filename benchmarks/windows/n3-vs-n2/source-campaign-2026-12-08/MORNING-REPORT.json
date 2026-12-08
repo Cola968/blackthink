@@ -1,0 +1,319 @@
+{
+  "dataset_gates": {
+    "D1_pack_verified_no_split_overlap": true,
+    "D2_no_opening_position_in_train": true,
+    "D3_labels_sane": true,
+    "D4_weak_buckets_reported_not_failed": true,
+    "D5_no_duplicates": true,
+    "D6_side_to_move_balance": true
+  },
+  "engine_sha256": "a3655012e875f553e51e3ed30c1f12cc19e801da92e12354202d59991a439d53",
+  "generated_at": "2026-12-09T00:08:56+01:00",
+  "lichess": {
+    "action": "left-running; no second instance or configuration change",
+    "client_install_present": true,
+    "configured_challenge_modes": "unreadable",
+    "last_search_timestamp": "2026-12-09 00:08:18",
+    "recent_engine_search_seen": true
+  },
+  "matches": [
+    {
+      "games": 40,
+      "id": "pilot-2k-20",
+      "name": "Pilot 2.000 Knoten",
+      "pairs": 20,
+      "pgn_sha256": "e6b41c1d5de7c11ac01d9d97d674f089efb48aeeb06ab867cee1b34a055e2702",
+      "state_sha256": "6b8b8954239f0ec6171f211529f8088ec0b66074f66dc0d339b870afb0a3d61f",
+      "summary": "resumed 20 finished pairs from C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\n3-vs-n2-2k-20pairs.jsonl\ncandidate C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-n3-production-2026-12-08\\\\n3-wdl0-best.bnn']\nbaseline  C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-v05-build-snapshot\\\\outputs\\\\n2-2026-12-08\\\\n2-v0.5-h128-qat.bnn']\nnodes 2000 per move (no chess clocks), concurrency 1, openings C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\..\\blackthink-n3-source\\tools\\openings\\balanced_8ply_confirm.txt (400), max pairs 20, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05 min_pairs=20\nfinal: pairs   20 games   40  W/D/L 30/7/3  penta [0, 0, 3, 7, 10]  Elo +284.9 [+198.3, +417.5]  LLR +5.64 (-2.94, 2.94)  forfeits c/b 0/0\ndecision-point: pairs   20 games   40  penta [0, 0, 3, 7, 10]  Elo +284.9 [+198.3, +417.5]  LLR +5.64 (-2.94, 2.94)  forfeits c/b 0/0\nordered-replay: H1 accepted (PASS) at pair 20 (LLR +5.64); contiguous pairs 20, finished pairs 20\nclassic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)\nverdict: H1 accepted (PASS)   wall time 0 s\n"
+    },
+    {
+      "games": 200,
+      "id": "2k-100",
+      "name": "2.000 Knoten",
+      "pairs": 100,
+      "pgn_sha256": "00300200ba95e8dfea5b22393049baa691087ee3ab0c17b8bfd1d8286b8456db",
+      "state_sha256": "91752f396969b58d4ebc51d59a1b7ec773cdd952dfc65c4907cc9ad8459fd818",
+      "summary": "resumed 100 finished pairs from C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\n3-vs-n2-2k-100pairs.jsonl\ncandidate C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-n3-production-2026-12-08\\\\n3-wdl0-best.bnn']\nbaseline  C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-v05-build-snapshot\\\\outputs\\\\n2-2026-12-08\\\\n2-v0.5-h128-qat.bnn']\nnodes 2000 per move (no chess clocks), concurrency 1, openings C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\openings-n3-nodes2k-100.txt (100), max pairs 100, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05 min_pairs=20\nfinal: pairs  100 games  200  W/D/L 125/39/36  penta [1, 11, 25, 24, 39]  Elo +166.2 [+122.8, +215.1]  LLR +8.27 (-2.94, 2.94)  forfeits c/b 0/0\ndecision-point: pairs   52 games  104  penta [1, 7, 16, 9, 19]  Elo +133.1 [+74.0, +200.7]  LLR +3.07 (-2.94, 2.94)  forfeits c/b 0/0\nordered-replay: H1 accepted (PASS) at pair 52 (LLR +3.07); contiguous pairs 100, finished pairs 100\nclassic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)\nverdict: H1 accepted (PASS)   wall time 0 s\n"
+    },
+    {
+      "games": 200,
+      "id": "5k-100",
+      "name": "5.000 Knoten",
+      "pairs": 100,
+      "pgn_sha256": "a7f28cf8124d7b37335ab4eb5a04ba399cf77fe5dafa936273510e8c6544898a",
+      "state_sha256": "200a14f5d7c93e58fc64533957cc9bcb95dcbc24d1743536e4e7e88e0bff6b49",
+      "summary": "resumed 100 finished pairs from C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\n3-vs-n2-5k-100pairs.jsonl\ncandidate C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-n3-production-2026-12-08\\\\n3-wdl0-best.bnn']\nbaseline  C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-v05-build-snapshot\\\\outputs\\\\n2-2026-12-08\\\\n2-v0.5-h128-qat.bnn']\nnodes 5000 per move (no chess clocks), concurrency 1, openings C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\openings-n3-nodes5k-100.txt (100), max pairs 100, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05 min_pairs=20\nfinal: pairs  100 games  200  W/D/L 120/55/25  penta [0, 10, 25, 25, 40]  Elo +179.5 [+136.8, +227.7]  LLR +9.80 (-2.94, 2.94)  forfeits c/b 0/0\ndecision-point: pairs   37 games   74  penta [0, 4, 12, 10, 11]  Elo +138.3 [+76.9, +209.5]  LLR +2.99 (-2.94, 2.94)  forfeits c/b 0/0\nordered-replay: H1 accepted (PASS) at pair 37 (LLR +2.99); contiguous pairs 100, finished pairs 100\nclassic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)\nverdict: H1 accepted (PASS)   wall time 0 s\n"
+    },
+    {
+      "games": 100,
+      "id": "tc-3m003-50",
+      "name": "3+0,03",
+      "pairs": 50,
+      "pgn_sha256": "24566681a26a2f6b67560648b3ab133367216b6b7be3c26f6b1f8ab33ce5eed1",
+      "state_sha256": "35b751ae17e34ea831f2c6e793620e991bced6fd1eeffb17b0bd1e977351dd1a",
+      "summary": "resumed 50 finished pairs from C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\n3-vs-n2-tc3m003-50pairs.jsonl\ncandidate C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-n3-production-2026-12-08\\\\n3-wdl0-best.bnn']\nbaseline  C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-v05-build-snapshot\\\\outputs\\\\n2-2026-12-08\\\\n2-v0.5-h128-qat.bnn']\ntc 3+0.03, concurrency 1, openings C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\openings-n3-tc3m003-50.txt (50), max pairs 50, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05 min_pairs=20\nfinal: pairs   50 games  100  W/D/L 60/35/5  penta [1, 0, 9, 23, 17]  Elo +214.8 [+161.9, +278.6]  LLR +8.69 (-2.94, 2.94)  forfeits c/b 0/0\ndecision-point: pairs   21 games   42  penta [1, 0, 2, 15, 3]  Elo +169.4 [+99.6, +255.2]  LLR +3.11 (-2.94, 2.94)  forfeits c/b 0/0\nordered-replay: H1 accepted (PASS) at pair 21 (LLR +3.11); contiguous pairs 50, finished pairs 50\nclassic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)\nverdict: H1 accepted (PASS)   wall time 0 s\n"
+    },
+    {
+      "games": 100,
+      "id": "tc-10m01-50",
+      "name": "10+0,1",
+      "pairs": 50,
+      "pgn_sha256": "fe652dd61f2f11f9d3487e2e99211a0a7db076017caa41fa259fd7be99ecf4c7",
+      "state_sha256": "4bf507f0303aed97c0a1dfe0de1502d988aa9ac749bcead6f7ef7e2cf29fb1d7",
+      "summary": "resumed 50 finished pairs from C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\n3-vs-n2-tc10m01-50pairs.jsonl\ncandidate C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-n3-production-2026-12-08\\\\n3-wdl0-best.bnn']\nbaseline  C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-source\\build-release-avx2\\blackthink.exe ['EvalFile=C:\\\\Users\\\\astad\\\\Documents\\\\Codex\\\\2026-12-06\\\\du-bist-f-r-unabh-ngige\\\\work\\\\blackthink-v05-build-snapshot\\\\outputs\\\\n2-2026-12-08\\\\n2-v0.5-h128-qat.bnn']\ntc 10+0.1, concurrency 1, openings C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\openings-n3-tc10m01-50.txt (50), max pairs 50, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05 min_pairs=20\nfinal: pairs   50 games  100  W/D/L 60/34/6  penta [0, 1, 9, 25, 15]  Elo +209.9 [+162.7, +265.3]  LLR +10.62 (-2.94, 2.94)  forfeits c/b 0/0\ndecision-point: pairs   20 games   40  penta [0, 0, 5, 13, 2]  Elo +157.7 [+107.4, +215.0]  LLR +5.57 (-2.94, 2.94)  forfeits c/b 0/0\nordered-replay: H1 accepted (PASS) at pair 20 (LLR +5.57); contiguous pairs 50, finished pairs 50\nclassic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)\nverdict: H1 accepted (PASS)   wall time 0 s\n"
+    }
+  ],
+  "n2_network_sha256": "9fe615fa94f1223695732da05c576895a416fb277692ac3a7d6e3cd286982b22",
+  "n3_export": {
+    "btnn": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\n3-wdl0-best.bnn",
+    "checksum": "e581b2bf638f29b3fcf4c59bac80dd305d449dd6493a3ff2dacd9a8c711de231",
+    "engine_cross_check": {
+      "mismatches": 0,
+      "positions": 6
+    },
+    "fidelity_export_grid": {
+      "forward": "grid",
+      "max_abs_cp": 1.0001423358917236,
+      "mean_abs_cp": 0.4992030600139499,
+      "p99_abs_cp": 0.9902553969621658,
+      "positions": 100000
+    },
+    "file_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "float_vs_quantised_validation": {
+      "forward": "plain",
+      "max_abs_cp": 40.75951385498047,
+      "mean_abs_cp": 8.386344037628584,
+      "p99_abs_cp": 24.299923038482657,
+      "positions": 100000
+    },
+    "hidden": 128,
+    "integer_val_score_mse": 0.0015664537516738655,
+    "pack_manifest_sha256": "0a0c2270e5d781216080cdd3679085aa3540f3e526afeeef186debf7b5ffb4d7",
+    "plain_float_val_score_mse": 0.001588387572336893,
+    "q3_gates": {
+      "Q3_FID_max_abs_cp_le_1.1": true,
+      "Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)": false
+    },
+    "qat_run": true,
+    "residual_run": false,
+    "trained_steps": 9316,
+    "training_final_step": 10960,
+    "training_final_val_loss": 0.0015921816848988224,
+    "weight_ranges_q": {
+      "l0b": [
+        -3,
+        104
+      ],
+      "l0w": [
+        -115,
+        140
+      ],
+      "l1b": [
+        -35847,
+        60834
+      ],
+      "l1w": [
+        -19,
+        21
+      ]
+    }
+  },
+  "qc": {
+    "all_gates_pass": true,
+    "gates": {
+      "D1_pack_verified_no_split_overlap": true,
+      "D2_no_opening_position_in_train": true,
+      "D3_labels_sane": true,
+      "D4_weak_buckets_reported_not_failed": true,
+      "D5_no_duplicates": true,
+      "D6_side_to_move_balance": true
+    },
+    "label_source": "own_mixed_generations",
+    "opening_positions": 3178,
+    "opening_sets_checked": [
+      "balanced_8ply.txt",
+      "balanced_8ply_confirm.txt",
+      "n2-evaluation-400.txt"
+    ],
+    "pack_manifest_sha256": "0a0c2270e5d781216080cdd3679085aa3540f3e526afeeef186debf7b5ffb4d7",
+    "train": {
+      "bucket_rows": [
+        236966,
+        527011,
+        534757,
+        511704,
+        517939,
+        612850,
+        796968,
+        761805
+      ],
+      "games": 189270,
+      "label_curve": {
+        "mean_result_stm": [
+          0.0660639236237223,
+          0.0711945010590257,
+          0.1229278941264752,
+          0.22518432207646102,
+          0.41059375338448595,
+          0.5699911531625824,
+          0.7679994297386822,
+          0.8694596986999039,
+          0.9188706404113364,
+          0.9248883105257487
+        ],
+        "rows": [
+          115638,
+          150138,
+          234544,
+          447993,
+          1200330,
+          1389197,
+          448917,
+          238367,
+          154229,
+          120647
+        ],
+        "score_bin_centre": [
+          -900.0,
+          -700.0,
+          -500.0,
+          -300.0,
+          -100.0,
+          100.0,
+          300.0,
+          500.0,
+          700.0,
+          900.0
+        ]
+      },
+      "label_spearman": 0.9999999999999999,
+      "piece_count_p05_p50_p95": [
+        5,
+        21,
+        32
+      ],
+      "result_counts_stm_loss_draw_win": [
+        1517269,
+        1489383,
+        1493348
+      ],
+      "rows": 4500000,
+      "rows_per_game_mean": 23.775558725630052,
+      "rows_per_game_p50_p90_max": [
+        22,
+        38,
+        95
+      ],
+      "score_cp": {
+        "abs_gt_500_fraction": 0.16513977777777777,
+        "abs_p50": 150.0,
+        "abs_p90": 649.0,
+        "mean": 3.061221122741699,
+        "std": 351.12939453125
+      },
+      "stm_black_fraction": 0.49605533333333335,
+      "unknown_results": 0
+    },
+    "train_duplicates": 0,
+    "train_rows_equal_to_opening_position": 0,
+    "train_validation_position_overlap": 0,
+    "validation": {
+      "bucket_rows": [
+        26969,
+        59504,
+        59463,
+        58184,
+        58536,
+        69787,
+        89894,
+        85239
+      ],
+      "games": 21186,
+      "label_curve": {
+        "mean_result_stm": [
+          0.07035597225398277,
+          0.07493091892527486,
+          0.1265097079957193,
+          0.22816453225050756,
+          0.4143717918461266,
+          0.567546185973813,
+          0.7681952081696779,
+          0.8662167229096362,
+          0.9143267298306058,
+          0.9218270310745039
+        ],
+        "rows": [
+          13119,
+          17009,
+          26164,
+          51224,
+          135592,
+          156108,
+          50920,
+          26670,
+          17415,
+          13355
+        ],
+        "score_bin_centre": [
+          -900.0,
+          -700.0,
+          -500.0,
+          -300.0,
+          -100.0,
+          100.0,
+          300.0,
+          500.0,
+          700.0,
+          900.0
+        ]
+      },
+      "label_spearman": 0.9999999999999999,
+      "piece_count_p05_p50_p95": [
+        5,
+        21,
+        32
+      ],
+      "result_counts_stm_loss_draw_win": [
+        169437,
+        171415,
+        166724
+      ],
+      "rows": 507576,
+      "rows_per_game_mean": 23.958085528178987,
+      "rows_per_game_p50_p90_max": [
+        22,
+        39,
+        94
+      ],
+      "score_cp": {
+        "abs_gt_500_fraction": 0.16478714517628887,
+        "abs_p50": 149.0,
+        "abs_p90": 648.0,
+        "mean": 2.3060882091522217,
+        "std": 350.68560791015625
+      },
+      "stm_black_fraction": 0.49680638958500795,
+      "unknown_results": 0
+    },
+    "validation_duplicates": 0,
+    "validation_rows_equal_to_opening_position": 0,
+    "weak_buckets_lt_500_rows": []
+  },
+  "training_config": {
+    "arch": "BT-A1",
+    "batch": 16384,
+    "device_type": "cuda",
+    "epochs": 40,
+    "hidden": 128,
+    "init_checkpoint_sha256": "7d01900a1006fa772528d4e3db160a233dc79b1f8791ea72d822fd27f4881caf",
+    "lambda": 0.0,
+    "lr": 0.0001,
+    "lr_final_ratio": 0.01,
+    "pack_manifest_sha256": "0a0c2270e5d781216080cdd3679085aa3540f3e526afeeef186debf7b5ffb4d7",
+    "qat": true,
+    "seed": 2,
+    "torch": "2.15.0+cu132",
+    "train_shard_limit": 0,
+    "weight_decay": 0.1
+  }
+}

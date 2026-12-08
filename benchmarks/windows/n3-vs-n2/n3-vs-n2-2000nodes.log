@@ -1,0 +1,13 @@
+candidate C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n3-production-2026-12-08\\train-n3-wdl0-2026-12-08\\n3-best-verified.bnn', 'Hash=128']
+baseline  C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\build-release-avx2\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-v05-build-snapshot\\outputs\\n2-2026-12-08\\n2-v0.5-h128-qat.bnn', 'Hash=128']
+nodes 2000 per move (no chess clocks), concurrency 1, openings C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-n3-source\tools\openings\balanced_8ply_confirm.txt (400), max pairs 100, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 29/8/3  penta [0, 0, 3, 8, 9]  Elo +269.4 [+187.9, +388.1]  LLR +2.87 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 53/16/11  penta [0, 3, 9, 11, 17]  Elo +202.6 [+136.6, +285.4]  LLR +2.48 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 73/23/24  penta [2, 5, 16, 16, 21]  Elo +150.7 [+95.7, +213.8]  LLR +2.24 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 102/29/29  penta [2, 5, 21, 22, 30]  Elo +171.1 [+123.4, +225.7]  LLR +3.68 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 131/35/34  penta [2, 7, 25, 24, 42]  Elo +184.0 [+139.3, +235.0]  LLR +4.80 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  100 games  200  W/D/L 131/35/34  penta [2, 7, 25, 24, 42]  Elo +184.0 [+139.3, +235.0]  LLR +4.80 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs   71 games  142  penta [2, 5, 19, 18, 27]  Elo +165.7 [+114.4, +224.7]  LLR +3.00 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 71 (LLR +3.00); contiguous pairs 100, finished pairs 100
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 122 s

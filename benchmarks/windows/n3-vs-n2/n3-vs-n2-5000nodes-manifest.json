@@ -1,0 +1,35 @@
+{
+  "campaign": "N3 vs N2 fixed-node comparison",
+  "started_local": "2026-12-08T23:54:07+01:00",
+  "finished_local": "2026-12-08T23:59:41.4341672+01:00",
+  "mode": "fixed nodes per move",
+  "nodes": 5000,
+  "opening_pairs_target": 100,
+  "completed_pairs": 100,
+  "games": 200,
+  "wdl": "126/51/23",
+  "paired_elo": 197.9,
+  "elo95ci": [
+    155.8,
+    246.0
+  ],
+  "llr_at_decision": 3.02,
+  "decision_pair": 43,
+  "wall_seconds": 277,
+  "verdict": "H1 accepted (PASS)",
+  "opening_suite": "balanced_8ply_confirm.txt",
+  "opening_suite_sha256": "46852851E0163DF457179B3A63B39D7CF4F391F18E1237525A90E80D2F341F7B",
+  "engine_exe_sha256": "A3655012E875F553E51E3ED30C1F12CC19E801DA92E12354202D59991A439D53",
+  "candidate_network_sha256": "AE2D213B2D46D3B0F65D48F6EFAB96B28331AA8779D62C928195678DA00B995E",
+  "baseline_network_sha256": "9FE615FA94F1223695732DA05C576895A416FB277692AC3A7D6E3CD286982B22",
+  "uci_options": [
+    "Hash=128"
+  ],
+  "threads": "Engine exposes no Threads option; implementation default; one engine search at a time",
+  "pondering": "Disabled: runner uses python-chess play without ponder",
+  "concurrency": 1,
+  "runner": "work/fixednodes-runner/tools/sprt.py",
+  "runner_python": "work/qa-venv/Scripts/python.exe",
+  "state": "n3-vs-n2-5000nodes.jsonl",
+  "pgn": "n3-vs-n2-5000nodes.pgn"
+}

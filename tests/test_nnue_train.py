@@ -82,7 +82,12 @@ def run_train(pack, out, **kw):
     cmd = [sys.executable, str(ROOT / "tools" / "nnue_train.py"), "--pack", str(pack), "--out", str(out), "--hidden", "16",
            "--batch", "64", "--log-every", "5", "--seed", "3", "--lr", "3e-3", "--threads", "1"]
     for k, v in kw.items():
-        cmd += [f"--{k.replace('_', '-')}", str(v)]
+        flag = f"--{k.replace('_', '-')}"
+        if isinstance(v, bool):
+            if v:
+                cmd.append(flag)
+        else:
+            cmd += [flag, str(v)]
     return subprocess.run(cmd, capture_output=True, text=True, timeout=600)
 
 
@@ -165,6 +170,28 @@ class TrainerTests(unittest.TestCase):
         self.assertEqual(run_train(self.pack, c, epochs=3).returncode, 0)
         sc = torch.load(c / "checkpoint.pt", weights_only=True)
         self.assertTrue(all(torch.equal(sa["model"][k], sc["model"][k]) for k in sa["model"]))
+
+    def test_best_checkpoint_tracks_lowest_validation_loss(self):
+        out = Path(self.tmp.name) / "run_best"
+        r = run_train(self.pack, out, epochs=5, qat=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        vals = [json.loads(l)["val_loss"] for l in (out / "metrics.jsonl").read_text().splitlines() if "val_loss" in l]
+        best = torch.load(out / "best_checkpoint.pt", weights_only=True)
+        self.assertAlmostEqual(best["best_val_loss"], min(vals), places=8)
+        self.assertEqual(best["step"], (vals.index(min(vals)) + 1) * (6000 * 6 // 8 // 64))
+
+    def test_compatible_qat_checkpoint_warmstarts_with_fresh_run(self):
+        source = Path(self.tmp.name) / "run_source_qat"
+        target = Path(self.tmp.name) / "run_warmstart"
+        r = run_train(self.pack, source, epochs=2, qat=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        init = source / "best_checkpoint.pt"
+        r = run_train(self.pack, target, epochs=1, qat=True, init_checkpoint=init, stop_after_steps=1)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("initialized model from checkpoint sha256=", r.stdout)
+        state = torch.load(target / "checkpoint.pt", weights_only=True)
+        self.assertEqual(state["step"], 1)
+        self.assertEqual(state["config"]["init_checkpoint_sha256"], nt.sha256_file(init))
 
     def test_changed_configuration_cannot_resume(self):
         out = Path(self.tmp.name) / "run_cfg"

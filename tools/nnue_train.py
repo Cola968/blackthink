@@ -262,10 +262,12 @@ def train(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     pack_manifest = sha256_file(Path(args.pack) / "manifest.json")
+    init_sha = sha256_file(args.init_checkpoint) if args.init_checkpoint else None
     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
            **({"residual": True} if args.residual else {}),
+           **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
     if cfg_path.exists():
@@ -294,6 +296,17 @@ def train(args):
         opt.load_state_dict(state["optimizer"])
         step = state["step"]
         print(f"resumed at step {step}/{total_steps}", flush=True)
+    elif args.init_checkpoint:
+        # Warm start (N3 from N2): weights only, fresh optimizer and schedule. Same checks as Codex' implementation.
+        init_state = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
+        init_cfg = init_state.get("config", {})
+        if (init_cfg.get("arch") != "BT-A1" or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
+                or bool(init_cfg.get("residual")) != bool(args.residual)):
+            raise SystemExit("initial checkpoint rejected: arch, hidden size, QAT or residual mode differs")
+        if "model" not in init_state or "ft.weight" not in init_state["model"]:
+            raise SystemExit("initial checkpoint rejected: missing model weights")
+        net.load_state_dict(init_state["model"], strict=True)
+        print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
     metrics = out / "metrics.jsonl"
 
     def log(rec):
@@ -355,6 +368,7 @@ def main():
     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
     p.add_argument("--residual", action="store_true",
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
+    p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
     p.add_argument("--seed", type=int, default=1)

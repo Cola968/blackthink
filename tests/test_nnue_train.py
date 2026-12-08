@@ -166,6 +166,20 @@ class TrainerTests(unittest.TestCase):
         sc = torch.load(c / "checkpoint.pt", weights_only=True)
         self.assertTrue(all(torch.equal(sa["model"][k], sc["model"][k]) for k in sa["model"]))
 
+    def test_warm_start_transfers_weights_only(self):
+        a, b, c = (Path(self.tmp.name) / n for n in ("ws_src", "ws_dst", "ws_bad"))
+        self.assertEqual(run_train(self.pack, a, epochs=2, qat=True).returncode, 0)
+        src = a / "checkpoint.pt"
+        # lr 0: the warm-started run must end with exactly the source weights (and have a fresh step counter)
+        r = run_train(self.pack, b, epochs=1, qat=True, lr=0, init_checkpoint=src)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("initialized model from checkpoint", r.stdout)
+        sa, sb = torch.load(src, weights_only=True), torch.load(b / "checkpoint.pt", weights_only=True)
+        self.assertTrue(all(torch.equal(sa["model"][k], sb["model"][k]) for k in sa["model"]))
+        self.assertTrue(json.loads((b / "config.json").read_text())["init_checkpoint_sha256"])
+        # QAT mode / size mismatch is refused
+        self.assertNotEqual(run_train(self.pack, c, epochs=1, init_checkpoint=src).returncode, 0)
+
     def test_changed_configuration_cannot_resume(self):
         out = Path(self.tmp.name) / "run_cfg"
         self.assertEqual(run_train(self.pack, out, epochs=1).returncode, 0)

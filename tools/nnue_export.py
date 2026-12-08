@@ -139,15 +139,32 @@ def quantised_cp_batch(q, d):
 
 
 @torch.no_grad()
-def float_vs_quantised(net, q, val, limit=100000, batch=20000):
+def float_vs_quantised(net, q, val, limit=100000, batch=20000, forward="net"):
+    """|integer reference - float forward| in cp on validation records. forward: "net" = the net's own mode (QAT nets run on the
+    export grids), "plain" = plain float weights (post-training-quantisation error), "grid" = export grids (fidelity of the export)."""
+    qat = {"net": None, "plain": False, "grid": True}[forward]
     errs = []
     for s in range(0, min(val.shape[0], limit), batch):
         d = nt.decode(torch.from_numpy(val[s:s + batch]))
-        fcp = (net(d["f_stm"], d["f_nstm"], d["bucket"]).double() * SCALE).clamp(-EVAL_LIMIT, EVAL_LIMIT)
+        fcp = (net(d["f_stm"], d["f_nstm"], d["bucket"], qat=qat).double() * SCALE).clamp(-EVAL_LIMIT, EVAL_LIMIT)
         errs.append((quantised_cp_batch(q, d).double() - fcp).abs())
     e = torch.cat(errs)
     return {"positions": int(e.numel()), "max_abs_cp": float(e.max()), "mean_abs_cp": float(e.mean()),
-            "p99_abs_cp": float(torch.quantile(e, 0.99))}
+            "p99_abs_cp": float(torch.quantile(e, 0.99)), "forward": forward}
+
+
+@torch.no_grad()
+def score_mse(val, cp_fn, limit=1000000, batch=20000):
+    """Validation MSE of sigmoid(cp / SCALE) against sigmoid(score / SCALE) (the selection metric of docs/V0.5/N1-PLAN.md amendment 3);
+    cp_fn maps a decoded batch to centipawns."""
+    tot, n = 0.0, 0
+    for s in range(0, min(val.shape[0], limit), batch):
+        d = nt.decode(torch.from_numpy(val[s:s + batch]))
+        p = torch.sigmoid(cp_fn(d).double() / SCALE)
+        t = torch.sigmoid(d["score"].double() / SCALE)
+        tot += float(((p - t) ** 2).sum())
+        n += p.numel()
+    return tot / n
 
 
 def engine_eval(engine, net_path, fen):
@@ -163,7 +180,7 @@ def engine_eval(engine, net_path, fen):
 def export(args):
     run = Path(args.run)
     cfg = json.loads((run / "config.json").read_text())
-    state = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
+    state = torch.load(run / args.checkpoint, map_location="cpu", weights_only=True)
     sd = state["model"]
     net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False))
     net.load_state_dict(sd)
@@ -179,7 +196,19 @@ def export(args):
     val = nt.load_split(args.pack, "validation")
     if nt.sha256_file(Path(args.pack) / "manifest.json") != cfg["pack_manifest_sha256"]:
         raise SystemExit("the pack differs from the one the run was trained on")
-    report["float_vs_quantised_validation"] = float_vs_quantised(net, q, val)
+    # Q3 measurement contract v2 (docs/V0.5/Q3-CONTRACT.md): fidelity of the export, post-training-quantisation error, accuracy damage
+    report["fidelity_export_grid"] = float_vs_quantised(net, q, val, forward="grid")
+    report["float_vs_quantised_validation"] = float_vs_quantised(net, q, val, forward="plain")
+    report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d))
+    report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE)
+    report["qat_run"] = bool(cfg.get("qat", False))
+    gates = {"Q3_FID_max_abs_cp_le_1.1": report["fidelity_export_grid"]["max_abs_cp"] <= 1.1}
+    ptq = report["float_vs_quantised_validation"]
+    gates["Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)"] = ptq["mean_abs_cp"] <= 5 and ptq["max_abs_cp"] <= 60
+    if args.float_reference_mse is not None:
+        report["float_reference_mse"] = args.float_reference_mse
+        gates["Q3_DMG_integer_mse_le_1.05_x_float_reference"] = report["integer_val_score_mse"] <= 1.05 * args.float_reference_mse
+    report["q3_gates"] = gates
     if args.engine:
         fens = [l.strip() for l in open(args.check_fens)] if args.check_fens else [
             "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -203,6 +232,9 @@ def main():
     p.add_argument("--report", required=True, type=Path)
     p.add_argument("--engine", type=Path, help="Blackthink binary for the bit-exact cross-check")
     p.add_argument("--check-fens", type=Path)
+    p.add_argument("--checkpoint", default="checkpoint.pt", help="file in the run directory (checkpoint.pt = final, best.pt = lowest validation loss)")
+    p.add_argument("--float-reference-mse", type=float,
+                   help="validation score MSE of the best plain-float (non-QAT) run on the same pack: enables the Q3-DMG gate")
     export(p.parse_args())
 
 

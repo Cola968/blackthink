@@ -67,8 +67,14 @@ def main():
     p.add_argument("--hash-mb", type=int, default=16)
     p.add_argument("--random-plies", type=int, default=8)
     p.add_argument("--max-plies", type=int, default=300)
-    p.add_argument("--sample-every", type=int, default=4)
-    run(p.parse_args())
+    p.add_argument("--sample-every", type=int, default=3, help="odd, so that both colours are sampled (default 3)")
+    p.add_argument("--allow-single-colour", action="store_true",
+                   help="permit an even --sample-every (every sampled position then has the same side to move; see docs/V0.5/N1-RESULTS.md)")
+    a = p.parse_args()
+    if a.sample_every % 2 == 0 and not a.allow_single_colour:
+        p.error("--sample-every is even: every sampled position would have the same side to move (white, for an even --random-plies). "
+                "Use an odd step (default 3) or pass --allow-single-colour")
+    run(a)
 
 
 if __name__ == "__main__":

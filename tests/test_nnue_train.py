@@ -82,7 +82,7 @@ def run_train(pack, out, **kw):
     cmd = [sys.executable, str(ROOT / "tools" / "nnue_train.py"), "--pack", str(pack), "--out", str(out), "--hidden", "16",
            "--batch", "64", "--log-every", "5", "--seed", "3", "--lr", "3e-3", "--threads", "1"]
     for k, v in kw.items():
-        cmd += [f"--{k.replace('_', '-')}", str(v)]
+        cmd += [f"--{k.replace('_', '-')}"] + ([] if v is True else [str(v)])
     return subprocess.run(cmd, capture_output=True, text=True, timeout=600)
 
 
@@ -207,8 +207,86 @@ class TrainerTests(unittest.TestCase):
         positions = random_positions(128, 19)
         records = [npk.pack_board(b, 0, 1, i) for i, b in enumerate(positions)]
         data = np.frombuffer(b"".join(records), dtype=np.uint8).reshape(-1, 32).copy()
-        err = ne.float_vs_quantised(net, q, data, batch=32)
+        err = ne.float_vs_quantised(net, q, data, batch=32, forward="grid")
         self.assertLess(err["max_abs_cp"], 1.1, err)  # integer centipawn truncation contributes < 1 cp
+
+    def test_qat_fidelity_saturated_net(self):
+        # Q3-FID on a net whose hidden units sit at both clamp ends (large weights): the grid forward must still equal the integer reference
+        # (< 1.1 cp) while the plain float forward of the same weights must NOT (otherwise the test could not tell the two apart).
+        net = nt.BTNet(64, 5, qat=True)
+        g = torch.Generator().manual_seed(11)
+        with torch.no_grad():
+            net.ft.weight.copy_(torch.randn(nt.NUM_FEATURES + 1, 64, generator=g) * 0.45)
+            net.ft.weight[nt.PAD] = 0
+            net.b0.copy_(torch.randn(64, generator=g) * 0.4)
+            net.w1.copy_(torch.randn(nt.BUCKETS, 128, generator=g) * 0.5)
+            net.b1.copy_(torch.randn(nt.BUCKETS, generator=g) * 0.8)
+        sd = net.state_dict()
+        q = ne.quantise({"ft.weight": sd["ft.weight"], "b0": sd["b0"], "w1": sd["w1"], "b1": sd["b1"]})
+        # the training grid IS the export grid: integers recovered from the fake-quantised tensors equal the exported integers exactly
+        with torch.no_grad():
+            g0, gb0, g1, gb1 = [t.double() for t in net.grid_params()]
+        self.assertTrue(np.array_equal(np.rint(g0[:nt.NUM_FEATURES].numpy() * nt.QA).astype(np.int64), q.w0[:nt.NUM_FEATURES]))
+        self.assertTrue(np.array_equal(np.rint(gb0.numpy() * nt.QA).astype(np.int64), q.b0))
+        self.assertTrue(np.array_equal(np.rint(g1.numpy() * nt.QB).astype(np.int64), q.w1))
+        self.assertTrue(np.array_equal(np.rint(gb1.numpy() * nt.QA * nt.QA * nt.QB).astype(np.int64), q.b1))
+        positions = random_positions(300, 23)
+        data = np.frombuffer(b"".join(npk.pack_board(b, 0, 1, i) for i, b in enumerate(positions)), dtype=np.uint8).reshape(-1, 32).copy()
+        d = nt.decode(torch.from_numpy(data))
+        acc = (net.b0 + net.ft(d["f_stm"])).detach()
+        self.assertGreater(float((acc < 0).float().mean()), 0.1)
+        self.assertGreater(float((acc > 1).float().mean()), 0.1)
+        grid = ne.float_vs_quantised(net, q, data, batch=64, forward="grid")
+        plain = ne.float_vs_quantised(net, q, data, batch=64, forward="plain")
+        self.assertLess(grid["max_abs_cp"], 1.1, grid)
+        self.assertGreater(plain["mean_abs_cp"], 3 * grid["mean_abs_cp"], (plain, grid))
+
+    def test_network_key_and_pack_dedup_flag(self):
+        b1 = chess.Board("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
+        b2 = chess.Board("r3k2r/8/8/8/8/8/8/R3K2R w - - 5 9")  # same placement and side to move, other castling rights/clocks
+        b3 = chess.Board("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1")
+        k = lambda b: npk.network_key(npk.pack_board(b, 10, 1, 0))  # noqa: E731
+        self.assertEqual(k(b1), k(b2))
+        self.assertNotEqual(k(b1), k(b3))
+        with tempfile.TemporaryDirectory() as t:
+            pack = make_pack(Path(t) / "p", random_positions(60, 4), 4)
+            m = json.loads((pack / "manifest.json").read_text())
+            self.assertEqual(npk.verify_pack(pack)["label_source"], "own")  # old manifests without a dedup field still verify
+            # claim network de-duplication but plant a duplicate row in the train shard: verify must refuse
+            shard = pack / "train-000.btd"
+            data = shard.read_bytes()
+            shard.write_bytes(data + data[:32])
+            m["dedup"] = "network"
+            for f in m["files"]:
+                if f["file"] == "train-000.btd":
+                    f["rows"] += 1
+                    f["sha256"] = file_digest(shard)
+            m["rows"]["train"] += 1
+            (pack / "manifest.json").write_text(canonical(m))
+            with self.assertRaisesRegex(ValueError, "network key"):
+                npk.verify_pack(pack)
+
+    def test_datagen_refuses_single_colour_sampling(self):
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "nnue_datagen.py"), "--engine", "none", "--source-commit", "x", "--out", "none",
+                            "--games", "1", "--sample-every", "4"], capture_output=True, text=True, timeout=60)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("same side to move", r.stderr)
+
+    def test_save_best_and_export_from_best(self):
+        out = Path(self.tmp.name) / "run_best"
+        r = run_train(self.pack, out, epochs=4, save_best=True, qat=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        best = torch.load(out / "best.pt", map_location="cpu", weights_only=True)
+        vals = [json.loads(l)["val_loss"] for l in (out / "metrics.jsonl").read_text().splitlines() if '"val_loss"' in l]
+        self.assertAlmostEqual(best["val_loss"], min(vals), places=9)
+        rep = Path(self.tmp.name) / "rep_best.json"
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "nnue_export.py"), "--run", str(out), "--pack", str(self.pack), "--out",
+                            str(Path(self.tmp.name) / "best.bnn"), "--report", str(rep), "--checkpoint", "best.pt"], capture_output=True, text=True, timeout=300)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        report = json.loads(rep.read_text())
+        self.assertTrue(report["qat_run"])
+        self.assertLessEqual(report["fidelity_export_grid"]["max_abs_cp"], 1.1)
+        self.assertEqual(report["trained_steps"], best["step"])
 
     def test_bounds_are_enforced_by_the_exporter(self):
         z = lambda *s: np.zeros(s, dtype=np.int64)  # noqa: E731
@@ -256,6 +334,10 @@ class RealPipeline(unittest.TestCase):
             manifest = json.loads((t / "data/manifest.json").read_text())
             self.assertTrue(manifest["export"]["opening_exclusion_positions"])
             self.assertEqual(sh(ROOT / "tools/nnue_pack.py", "pack", "--dataset", t / "data", "--out", t / "pack").returncode, 0)
+            pm = json.loads((t / "pack/manifest.json").read_text())
+            self.assertEqual(pm["dedup"], "network")
+            self.assertGreater(pm["stm_black_fraction"], 0.3)  # default sample step 3 samples both colours
+            self.assertLess(pm["stm_black_fraction"], 0.7)
             self.assertEqual(sh(ROOT / "tools/nnue_pack.py", "verify", "--pack", t / "pack").returncode, 0)
             # the generator is resumable and byte-compatible: a second call with more games only plays the new ones
             r = sh(ROOT / "tools/nnue_datagen.py", "--engine", ENGINE, "--source-commit", commit, "--out", t / "run", "--games", 26,

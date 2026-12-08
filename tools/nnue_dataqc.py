@@ -3,7 +3,9 @@
 
 D1 pack verifies (checksums, no game in both splits) and no position in both splits; D2 no training position equals a position of the opening
 sets used for strength tests; D3 labels are sane (game result rises monotonically with the score bin, Spearman >= 0.9, no unknown results);
-D4 coverage of the 8 output buckets (a bucket with < 500 training rows is flagged weak, not failed); D5 no duplicate positions inside train.
+D4 coverage of the 8 output buckets (a bucket with < 500 training rows is flagged weak, not failed); D5 no duplicate positions (network key: occupancy,
+pieces, side to move) inside train or inside validation; D6 (added 2026-12-08 after the N1 finding) side-to-move balance: black-to-move fraction of the
+train split in [0.40, 0.60].
 """
 import argparse
 import json
@@ -91,6 +93,7 @@ def main():
     st, sv = split_stats(train), split_stats(val)
     ktr, kva = keys_of(train), keys_of(val)
     dup_train = len(ktr) - len(set(ktr))
+    dup_val = len(kva) - len(set(kva))
     overlap_tv = len(set(ktr) & set(kva))
     okeys, ofiles = opening_keys(a.repo)
     overlap_open = len(set(ktr) & okeys)
@@ -99,9 +102,10 @@ def main():
     gates = {"D1_pack_verified_no_split_overlap": overlap_tv == 0,
              "D2_no_opening_position_in_train": overlap_open == 0,
              "D3_labels_sane": (st["label_spearman"] or 0) >= 0.9 and st["unknown_results"] == 0,
-             "D4_weak_buckets_reported_not_failed": True, "D5_no_duplicates_in_train": dup_train == 0}
+             "D4_weak_buckets_reported_not_failed": True, "D5_no_duplicates": dup_train == 0 and dup_val == 0,
+             "D6_side_to_move_balance": 0.40 <= st["stm_black_fraction"] <= 0.60}
     rep = {"pack_manifest_sha256": verified["manifest_sha256"], "label_source": verified["label_source"], "train": st, "validation": sv,
-           "train_duplicates": dup_train, "train_validation_position_overlap": overlap_tv,
+           "train_duplicates": dup_train, "validation_duplicates": dup_val, "train_validation_position_overlap": overlap_tv,
            "opening_sets_checked": ofiles, "opening_positions": len(okeys), "train_rows_equal_to_opening_position": overlap_open,
            "validation_rows_equal_to_opening_position": overlap_open_val, "weak_buckets_lt_500_rows": weak, "gates": gates,
            "all_gates_pass": all(gates.values())}
@@ -116,7 +120,7 @@ def main():
           f"| pieces p5 / p50 / p95 | {st['piece_count_p05_p50_p95']} | {sv['piece_count_p05_p50_p95']} |",
           f"| rows per output bucket 0..7 | {st['bucket_rows']} | {sv['bucket_rows']} |", "",
           f"label sanity (train): Spearman(score bin, mean result) = {st['label_spearman']}; bins {st['label_curve']['score_bin_centre']} -> {[round(x, 3) for x in st['label_curve']['mean_result_stm']]}", "",
-          f"train duplicates: {dup_train}; train∩validation positions: {overlap_tv}; opening sets {ofiles} ({len(okeys)} positions): train rows equal to an opening position {overlap_open}, validation {overlap_open_val}",
+          f"duplicates train {dup_train}, validation {dup_val}; train∩validation positions: {overlap_tv}; opening sets {ofiles} ({len(okeys)} positions): train rows equal to an opening position {overlap_open}, validation {overlap_open_val}",
           f"weak buckets (< {WEAK_BUCKET_ROWS} training rows): {weak}", "", "gates: " + ", ".join(f"{k} = {'PASS' if v else 'FAIL'}" for k, v in gates.items()),
           f"**all gates pass: {rep['all_gates_pass']}**"]
     a.out.with_suffix(".md").write_text("\n".join(md) + "\n")

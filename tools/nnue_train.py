@@ -100,18 +100,22 @@ class BTNet(torch.nn.Module):
         self.w1 = torch.nn.Parameter(torch.randn(BUCKETS, 2 * hidden, generator=g) * (0.5 / math.sqrt(hidden)))
         self.b1 = torch.nn.Parameter(torch.zeros(BUCKETS))
 
-    def forward(self, f_stm, f_nstm, bucket):
-        if self.qat:
-            # Straight-through fake quantisation mirrors nnue_export.quantise and the
-            # integer evaluator's QA/QB grids while retaining float gradients.
-            def fake_quant(x, scale):
-                rounded = torch.round(x * scale) / scale
-                return x + (rounded - x).detach()
+    def grid_params(self):
+        """(ft.weight, b0, w1, b1) on the export grids with straight-through gradients. The rounding decision is taken in float64
+        exactly like nnue_export.quantise (numpy rint on float64(weight) * scale, ties to even), so the grid used in training is the
+        grid that is exported."""
+        def fake_quant(x, scale):
+            k = torch.round(x.detach().double() * scale)
+            return x + (k.to(x.dtype) / scale - x).detach()
 
-            w0 = fake_quant(self.ft.weight, QA)
-            bias0 = fake_quant(self.b0, QA)
-            w1 = fake_quant(self.w1, QB)
-            bias1 = fake_quant(self.b1, QA * QA * QB)
+        return (fake_quant(self.ft.weight, QA), fake_quant(self.b0, QA), fake_quant(self.w1, QB),
+                fake_quant(self.b1, QA * QA * QB))
+
+    def forward(self, f_stm, f_nstm, bucket, qat=None):
+        """qat=None: the net's own mode; True: weights on the export grids (what the integer engine computes, up to the final
+        truncation); False: plain float weights."""
+        if self.qat if qat is None else qat:
+            w0, bias0, w1, bias1 = self.grid_params()
             a0 = torch.nn.functional.embedding_bag(f_stm, w0, None, mode="sum", padding_idx=PAD)
             b0 = torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=PAD)
             a = torch.clamp(a0 + bias0, 0, 1) ** 2
@@ -228,6 +232,9 @@ def train(args):
     def save():
         atomic_save({"model": net.state_dict(), "optimizer": opt.state_dict(), "step": step, "config": cfg}, ck)
 
+    best_val = math.inf
+    if args.save_best and (out / "best.pt").exists():
+        best_val = torch.load(out / "best.pt", map_location="cpu", weights_only=True)["val_loss"]
     t0 = time.time()
     while step < total_steps:
         epoch, k = divmod(step, steps_per_epoch)
@@ -251,6 +258,9 @@ def train(args):
             log({"step": step, "epoch": epoch + 1, "val_loss": vl})
             print(f"epoch {epoch + 1}/{args.epochs}: val_loss {vl:.6f} (step {step}, {time.time() - t0:.0f} s)", flush=True)
             save()
+            if args.save_best and vl < best_val:
+                best_val = vl
+                atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg}, out / "best.pt")
         elif args.checkpoint_every and step % args.checkpoint_every == 0:
             save()
         if args.stop_after_steps and step >= args.stop_after_steps:
@@ -271,6 +281,7 @@ def main():
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--lr-final-ratio", type=float, default=0.01)
     p.add_argument("--weight-decay", type=float, default=0.0)
+    p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
     p.add_argument("--seed", type=int, default=1)

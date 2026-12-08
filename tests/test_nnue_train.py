@@ -348,6 +348,39 @@ class RealPipeline(unittest.TestCase):
             r = sh(ROOT / "tools/nnue_export.py", "--run", t / "tr", "--pack", t / "pack", "--out", t / "n.bnn", "--report", t / "r.json", "--engine", ENGINE)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_playout_cap_randomisation_caps(self):
+        import argparse
+        import chess.engine
+        import nnue_data as nd
+        commit = "0123456789abcdef0123456789abcdef01234567"
+        mk = lambda **kw: argparse.Namespace(engine=ENGINE, source_commit=commit, seed=7, nodes=1000, hash_mb=16, random_plies=8,  # noqa: E731
+                                              max_plies=60, sample_every=3, games=1, **kw)
+        base = nd.make_config(mk())
+        self.assertNotIn("fast_nodes", base)  # absent key = behaviour and config unchanged
+        with self.assertRaises(ValueError):
+            nd.make_config(mk(fast_nodes=1000))
+        cfg = nd.make_config(mk(fast_nodes=100))
+        self.assertEqual(cfg["fast_nodes"], 100)
+        caps = []
+        real = chess.engine.SimpleEngine.play
+
+        def spy(self_, board, limit, **kw):
+            caps.append((len(board.move_stack), limit.nodes))
+            return real(self_, board, limit, **kw)
+
+        chess.engine.SimpleEngine.play = spy
+        try:
+            rec = nd.validate_game(nd.simulate(ENGINE, cfg, 0), cfg)
+            self.assertEqual(caps[0][0], 8)  # random plies are not searched
+            for ply, cap in caps:
+                self.assertEqual(cap, 1000 if (ply - 8) % 3 == 0 else 100, (ply, cap))
+            self.assertEqual([s_["ply"] for s_ in rec["samples"]], list(range(8, len(rec["moves"]), 3)))
+            caps.clear()
+            nd.simulate(ENGINE, base, 0)
+            self.assertTrue(all(cap == 1000 for _, cap in caps))
+        finally:
+            chess.engine.SimpleEngine.play = real
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

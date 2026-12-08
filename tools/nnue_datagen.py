@@ -64,6 +64,8 @@ def main():
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--seed", type=int, default=20261207)
     p.add_argument("--nodes", type=int, default=2000)
+    p.add_argument("--fast-nodes", type=int, default=None,
+                   help="playout-cap randomisation: node cap of the plies that are NOT sampled (sampled plies keep --nodes); docs/V0.5/PCR-PLAN.md")
     p.add_argument("--hash-mb", type=int, default=16)
     p.add_argument("--random-plies", type=int, default=8)
     p.add_argument("--max-plies", type=int, default=300)

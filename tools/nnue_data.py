@@ -110,11 +110,17 @@ def make_config(args):
     if not (args.nodes > 0 and args.hash_mb > 0 and args.max_plies > args.random_plies >= 0
             and args.sample_every > 0 and args.games > 0):
         raise ValueError("invalid generation limits")
-    return {"schema": SCHEMA, "engine_sha256": file_digest(args.engine),
-            "source_commit": args.source_commit, "generator_sha256": file_digest(__file__),
-            "python_chess": chess.__version__, "python": platform.python_version(), "seed": args.seed, "nodes": args.nodes,
-            "hash_mb": args.hash_mb, "random_plies": args.random_plies,
-            "max_plies": args.max_plies, "sample_every": args.sample_every}
+    fast = getattr(args, "fast_nodes", None)
+    if fast is not None and not 0 < fast < args.nodes:
+        raise ValueError("fast_nodes must be positive and smaller than nodes")
+    config = {"schema": SCHEMA, "engine_sha256": file_digest(args.engine),
+              "source_commit": args.source_commit, "generator_sha256": file_digest(__file__),
+              "python_chess": chess.__version__, "python": platform.python_version(), "seed": args.seed, "nodes": args.nodes,
+              "hash_mb": args.hash_mb, "random_plies": args.random_plies,
+              "max_plies": args.max_plies, "sample_every": args.sample_every}
+    if fast is not None:  # playout-cap randomisation (docs/V0.5/PCR-PLAN.md); absent key = every ply searched with `nodes`
+        config["fast_nodes"] = fast
+    return config
 
 
 def simulate(engine_path, config, index):
@@ -135,7 +141,9 @@ def simulate(engine_path, config, index):
             if ply < config["random_plies"]:
                 move = rng.choice(sorted(board.legal_moves, key=lambda m: m.uci()))
             else:
-                reply = engine.play(board, chess.engine.Limit(nodes=config["nodes"]),
+                sampled = (ply - config["random_plies"]) % config["sample_every"] == 0
+                cap = config["nodes"] if sampled or "fast_nodes" not in config else config["fast_nodes"]
+                reply = engine.play(board, chess.engine.Limit(nodes=cap),
                                     game=game, info=chess.engine.INFO_SCORE)
                 move = reply.move
                 if move is None or not board.is_legal(move):
@@ -384,6 +392,8 @@ def main():
     g.add_argument("--games", required=True, type=int)
     g.add_argument("--seed", type=int, default=20261207)
     g.add_argument("--nodes", type=int, default=2000)
+    g.add_argument("--fast-nodes", type=int, default=None,
+                   help="playout-cap randomisation: node cap of the plies that are NOT sampled (sampled plies keep --nodes)")
     g.add_argument("--hash-mb", type=int, default=16)
     g.add_argument("--random-plies", type=int, default=8)
     g.add_argument("--max-plies", type=int, default=300)

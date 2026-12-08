@@ -1,0 +1,19 @@
+Test project /home/user/bt-nnue/build-asan
+    Start 1: perft
+1/7 Test #1: perft ............................   Passed   23.08 sec
+    Start 2: search
+2/7 Test #2: search ...........................   Passed  282.11 sec
+    Start 3: uci
+3/7 Test #3: uci ..............................   Passed    2.43 sec
+    Start 4: see
+4/7 Test #4: see ..............................   Passed    0.94 sec
+    Start 5: sprt
+5/7 Test #5: sprt .............................   Passed    0.71 sec
+    Start 6: nnue
+6/7 Test #6: nnue .............................   Passed  185.24 sec
+    Start 7: nnue_train
+7/7 Test #7: nnue_train .......................   Passed    0.21 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) = 494.72 sec

@@ -1,0 +1,10 @@
+{
+  "_comment": "Independent replication of the QAT effect on this branch's data (docs/V0.5/QAT-REVIEW.md). Candidates: PTQ net (plain float training, post-training quantisation) and QAT net, both trained on n1-pack4 (network-key de-duplicated pack of the N1 games), best-validation checkpoints. Baseline: accepted seeq binary 8e54ebef....",
+  "common": ["--tc", "3+0.03", "--concurrency", "3", "--min-pairs", "30", "--openings", "tools/openings/balanced_8ply.txt"],
+  "runs": [
+    {"name": "R1_ptq_best_vs_seeq", "candidate": "nnueqat", "baseline": "seeq",
+     "args": ["--cand-opt", "EvalFile=/home/user/bt-nnue/nets/n1-replication/ptq-best.bnn", "--max-pairs", "400", "--elo0", "0", "--elo1", "10"]},
+    {"name": "R2_qat_best_vs_seeq", "candidate": "nnueqat", "baseline": "seeq",
+     "args": ["--cand-opt", "EvalFile=/home/user/bt-nnue/nets/n1-replication/qat-best.bnn", "--max-pairs", "400", "--elo0", "0", "--elo1", "10"]}
+  ]
+}

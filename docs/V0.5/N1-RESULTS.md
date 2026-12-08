@@ -101,3 +101,6 @@ None of these is verified by an ablation here; the next step would test them one
   `GPU-RUN.md` (one GPU process at a time, only after the owner re-confirms with a concrete run; the earlier general approval is recorded, no GPU process has been started).
 - Carry the UCI-flush fix (and, if wanted, the node-limit fix) into the V0.4 line; ask Codex to compare `nnue_datagen.py` with their `work/nnue-parallel-workers.patch` and to review WP1-6 and this result (`CODEX-COORDINATION.md`).
 - Independent re-measurement of N1 by Codex on their machine would be a useful cross-check but is not needed to see a −100 Elo gap.
+
+## Update 2026-12-08
+Independent N1 report of Codex (`7fa4b14`) reviewed, corrections integrated and N1 data replicated with QAT: see `QAT-REVIEW.md`. Short: Q3 of the original QAT run was not a quantisation-quality measurement, D5 was tautological, sampling parity fixed; replication nets are −54 … −122 Elo vs seeq (Codex' −9.1 not reproduced). The decision above (no scaling) stands.

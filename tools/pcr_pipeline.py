@@ -199,7 +199,12 @@ def vref():
         out=LOGS / "vref_label.txt")
 
 
+TC10_CAP = 120  # Amendment 6 (STRENGTH-PLAN): 10+0.1 tests of PCR/H1/D arms are capped at 120 pairs (wall-clock budget); N2 tests are not capped
+
+
 def sprt(name, cand_opts, base, base_opts, tc, max_pairs=400):
+    if tc == "10+0.1" and not name.startswith("N2"):
+        max_pairs = min(max_pairs, TC10_CAP)
     if SMOKE:
         tc, max_pairs = "1+0.01", 2
     out = ROOT / "sprt"

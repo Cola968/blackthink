@@ -1,0 +1,27 @@
+{
+ "fast_nodes": 400,
+ "games": 8078,
+ "measured": {
+  "game_seconds": 7647.544780690994,
+  "games_with_stats": 8078,
+  "nodes_fast": 123774718,
+  "nodes_per_sample": 2782.9166192518796,
+  "nodes_sampled": 693036356,
+  "nodes_total": 816811074,
+  "plies": 937441,
+  "samples": 293509,
+  "search_seconds_per_game": 0.8493917235573281,
+  "searches_fast": 579316,
+  "searches_sampled": 293509,
+  "seconds_fast": 1993.8513240450357,
+  "seconds_sampled": 4867.53501885106
+ },
+ "nodes_cap": 4000,
+ "nodes_per_game": 174023.57019064124,
+ "nodes_per_sample": 4789.5035586643,
+ "nominal_nodes": 1405762400,
+ "run": "/home/user/nnue-data/pcr/data/P3",
+ "sample_every": 3,
+ "samples": 293509,
+ "searched_plies": 872825
+}

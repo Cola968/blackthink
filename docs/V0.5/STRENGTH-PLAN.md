@@ -98,6 +98,10 @@ Scheduling: the PCR pipeline is not touched; the N2 run is queued between PCR ph
 
 If confirmed: (1) S2/S on N2 (same N2 on both sides, candidate = one flag/parameter vs unchanged N2 search, SPRT 0/+10 on `balanced_8ply.txt`, replication on `balanced_8ply_confirm.txt` and 10+0.1 before adoption; protocol of Amendment 4); (2) N2 as teacher: re-label the 100k positions with N2-driven search (needs generator `--eval-file` support, added after PCR generation ends) and compare against classical-labelled nets with the identical recipe; (3) iterative self-improvement only with the Amendment-4 precondition.
 
+### Amendment 6 (2026-12-08 14:25Z; written after the B0 net's 3+0.03 test and 40 pairs of its 10+0.1 test, before any other arm's 10+0.1 result): cap on 10+0.1 tests of PCR/H1/D arms
+
+Reason is wall-clock only: the B0 net vs seeq at 10+0.1 is expected to stay close to the bounds for hundreds of pairs (3+0.03 needed 245 pairs, 22 min; 10+0.1 games cost ≈ 3–4× more, i.e. up to ≈ 2.5 h per test and ≈ 10 h for all arms), and the owner has put the N3 programme next. Decision rules are unchanged (SPRT 0/+10, ≥ 30 pairs, same openings, same stopping rule); only `--max-pairs` for **10+0.1 tests of the PCR arms, H1 and D nets** is 120 instead of 400; a test that reaches the cap without crossing a bound is reported as INCONCLUSIVE with its CI and is not used as evidence for or against H1. The decisive comparisons of PCR/D remain V_ref MSE, vs-B0 at 3+0.03 and vs-seeq at 3+0.03 (400-pair cap). N2 tests were not capped. Known at the time of writing: B0 3+0.03: −46.0 [−72.5, −20.0] H0 accepted (pair 243); B0 10+0.1 after 40 pairs −21.7 [−93.2, +47.9], LLR −0.21 (state kept; the test resumes with the new cap).
+
 ## 5. Defects fixed by the audit (each with a regression test)
 See `docs/V0.5/STRENGTH-AUDIT.md` (filled in as items are verified).
 

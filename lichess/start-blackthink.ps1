@@ -41,7 +41,7 @@ $PreviousPath = $env:PATH
 try {
     $env:LICHESS_BOT_TOKEN = $Token
     $env:PATH = (Join-Path $ProjectRoot 'work\llvm-mingw-20261202-ucrt-x86_64\bin') + ';' + $env:PATH
-    $Arguments = '-u "{0}" --bot-root "{1}" --log-dir "{2}" --ensure-rapid-clock' -f $Supervisor, $BotRoot, $LogDir
+    $Arguments = '-u "{0}" --bot-root "{1}" --log-dir "{2}" --ensure-all-clocks' -f $Supervisor, $BotRoot, $LogDir
     if ($ResetFailures) { $Arguments += ' --reset-failures' }
     $Proc = Start-Process -FilePath $Python -ArgumentList $Arguments -WorkingDirectory $BotRoot -PassThru -WindowStyle Hidden
     Start-Sleep -Milliseconds 750

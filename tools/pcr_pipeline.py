@@ -153,6 +153,45 @@ def heval(arm):
         log(f"{arm}-H1: 10+0.1 skipped (3+0.03 upper bound {upper})")
 
 
+def train_arm(name, pack, residual=False):
+    """Frozen recipe (STRENGTH-PLAN.md): plain-float reference run, then the QAT run; Q3 v2 export of both. residual = experiment H variant."""
+    p, extra = ROOT / "runs", (["--residual"] if residual else [])
+    tag = "-H1" if residual else ""
+    run([PY, "tools/nnue_train.py", "--pack", pack, "--out", p / f"{name}{tag}-float"] + TRAIN + ["--epochs", 25, "--save-best", "--threads", 4] + extra,
+        out=LOGS / f"train_{name}{tag}-float.log")
+    run([PY, "tools/nnue_export.py", "--run", p / f"{name}{tag}-float", "--checkpoint", "best.pt", "--pack", pack, "--out", ROOT / "nets" / f"{name}{tag}-float.bnn",
+         "--report", LOGS / f"export_{name}{tag}-float.json", "--engine", BIN])
+    ref = json.loads((LOGS / f"export_{name}{tag}-float.json").read_text())["plain_float_val_score_mse"]
+    run([PY, "tools/nnue_train.py", "--pack", pack, "--out", p / f"{name}{tag}-qat"] + TRAIN + ["--epochs", 60, "--weight-decay", 0.1, "--qat", "--save-best",
+         "--threads", 4] + extra, out=LOGS / f"train_{name}{tag}-qat.log")
+    run([PY, "tools/nnue_export.py", "--run", p / f"{name}{tag}-qat", "--checkpoint", "best.pt", "--pack", pack, "--out", ROOT / "nets" / f"{name}{tag}.bnn",
+         "--report", LOGS / f"export_{name}{tag}.json", "--engine", BIN, "--float-reference-mse", f"{ref:.6f}"])
+
+
+def dbuild(label):
+    """Experiment D: the same ≈112 k rows (first 4,900 B0 games) with own 2,000-node labels or teacher labels of `label` nodes."""
+    d = ROOT / "D"
+    pack = ROOT / "data" / f"D{label}-pack"
+    if label == "2000":
+        run([PY, "tools/nnue_pack.py", "pack", "--dataset", d / "set", "--out", pack])
+    else:
+        run([PY, "tools/nnue_rescore_par.py", "--source", d / "set", "--out", d / f"rescored-{label}", "--teacher", BIN, "--teacher-source",
+             "blackthink-datagen-c0bc11a (source c0bc11a)", "--teacher-license", "own engine (Blackthink), same project", "--nodes", label, "--workers", 4],
+            out=LOGS / f"rescore_D{label}.log")
+        run([PY, "tools/nnue_pack.py", "pack", "--dataset", d / "set", "--teacher", d / f"rescored-{label}", "--out", pack])
+    run([PY, "tools/nnue_dataqc.py", "--pack", pack, "--out", LOGS / f"dataqc_D{label}", "--repo", "."])
+    train_arm(f"D{label}", pack)
+
+
+def deval(label):
+    name = f"D{label}"
+    net = ROOT / "nets" / f"{name}.bnn"
+    run([PY, "tools/pcr_vref.py", "eval", "--vref", ROOT / "vref.jsonl", "--engine", BIN, "--net", net, "--out", LOGS / f"vref_{name}.json"])
+    sprt(f"{name}_vs_seeq_3p0.03", [f"EvalFile={net}"], SEEQ, [], "3+0.03")
+    if label != "2000":
+        sprt(f"{name}_vs_D2000_3p0.03", [f"EvalFile={net}"], BIN, [f"EvalFile={ROOT / 'nets' / 'D2000.bnn'}"], "3+0.03")
+
+
 def vref():
     d = ROOT / "data" / "VREF"
     datagen(d, ARMS["B0"], VREF_GAMES, VREF_SEED)
@@ -202,6 +241,8 @@ def main():
         kind, _, arm = s.partition(":")
         if kind == "vref":
             stage("vref", vref)
+        elif kind in ("dbuild", "deval") and arm in ("2000", "8000", "32000"):
+            stage(s, lambda k=kind, ar=arm: {"dbuild": dbuild, "deval": deval}[k](ar))
         elif kind in ("gen", "build", "eval", "hbuild", "heval") and arm in ARMS:
             stage(s, lambda k=kind, ar=arm: {"gen": gen, "build": build, "eval": evaluate, "hbuild": hbuild, "heval": heval}[k](ar))
         else:

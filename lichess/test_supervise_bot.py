@@ -73,6 +73,44 @@ class SupervisorTests(unittest.TestCase):
             self.assertGreaterEqual(duration, .2)
             self.assertTrue(marker.exists(), "supervisor killed client after a rate-limit log")
 
+    def test_rate_limit_persists_before_client_exit_and_survives_stop(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            script = root / "lichess-bot.py"
+            script.write_text(
+                "import time\n"
+                "print('HTTP 429; retry in 150 seconds', flush=True)\n"
+                "time.sleep(60)\n"
+            )
+            logs = root / "logs"; logs.mkdir()
+            state_path = logs / "supervisor-state.json"
+            s.save_state(state_path, {"failures": 0, "not_before": 0})
+            command = [sys.executable, str(Path(s.__file__).resolve()),
+                       "--bot-root", str(root), "--log-dir", str(logs)]
+            proc = subprocess.Popen(command, env={**os.environ, "LICHESS_BOT_TOKEN": "dummy-secret"})
+            started = time.time()
+            try:
+                deadline = time.time() + 3
+                while s.load_state(state_path)["not_before"] < started + 145 and time.time() < deadline:
+                    time.sleep(.05)
+                self.assertIsNone(proc.poll(), "supervisor must not interrupt the client")
+                self.assertGreaterEqual(s.load_state(state_path)["not_before"], started + 145)
+            finally:
+                (logs/"supervisor.stop").touch()
+                proc.wait(timeout=10)
+            self.assertGreaterEqual(s.load_state(state_path)["not_before"], started + 145)
+            # A fresh supervisor must not launch another client before this deadline.
+            (logs/"supervisor.stop").unlink(missing_ok=True)
+            script.write_text("from pathlib import Path\nPath('relaunched').touch()\n")
+            proc = subprocess.Popen(command, env={**os.environ, "LICHESS_BOT_TOKEN": "dummy-secret"})
+            try:
+                time.sleep(.5)
+                self.assertFalse((root/"relaunched").exists())
+                self.assertIsNone(proc.poll())
+            finally:
+                (logs/"supervisor.stop").touch()
+                proc.wait(timeout=10)
+
     def test_child_pipe_error_exits(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)

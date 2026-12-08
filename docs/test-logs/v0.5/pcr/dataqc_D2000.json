@@ -1,0 +1,181 @@
+{
+ "all_gates_pass": true,
+ "gates": {
+  "D1_pack_verified_no_split_overlap": true,
+  "D2_no_opening_position_in_train": true,
+  "D3_labels_sane": true,
+  "D4_weak_buckets_reported_not_failed": true,
+  "D5_no_duplicates": true,
+  "D6_side_to_move_balance": true
+ },
+ "label_source": "own",
+ "opening_positions": 3178,
+ "opening_sets_checked": [
+  "balanced_8ply.txt",
+  "balanced_8ply_confirm.txt",
+  "codex-openings-20261208.epd"
+ ],
+ "pack_manifest_sha256": "a11287f3e0d1b5c28a109db25e4262818550c341713aafc8f07c9977bfb926fa",
+ "train": {
+  "bucket_rows": [
+   5568,
+   11682,
+   11922,
+   11652,
+   12237,
+   13520,
+   15245,
+   18581
+  ],
+  "games": 4354,
+  "label_curve": {
+   "mean_result_stm": [
+    0.04055118110236221,
+    0.055994729907773384,
+    0.10880730454631919,
+    0.22948652770716826,
+    0.4194702034361297,
+    0.5662829736211031,
+    0.7632393930009291,
+    0.8882670783481281,
+    0.9451747354921449,
+    0.9534664657121327
+   ],
+   "rows": [
+    2540,
+    3036,
+    5257,
+    9835,
+    27822,
+    31275,
+    9687,
+    5182,
+    3119,
+    2654
+   ],
+   "score_bin_centre": [
+    -900.0,
+    -700.0,
+    -500.0,
+    -300.0,
+    -100.0,
+    100.0,
+    300.0,
+    500.0,
+    700.0,
+    900.0
+   ]
+  },
+  "label_spearman": 0.9999999999999999,
+  "piece_count_p05_p50_p95": [
+   5,
+   21,
+   32
+  ],
+  "result_counts_stm_loss_draw_win": [
+   33738,
+   33422,
+   33247
+  ],
+  "rows": 100407,
+  "rows_per_game_mean": 23.06086357372531,
+  "rows_per_game_p50_p90_max": [
+   22,
+   37,
+   78
+  ],
+  "score_cp": {
+   "abs_gt_500_fraction": 0.15845508779268377,
+   "abs_p50": 144.0,
+   "abs_p90": 632.0,
+   "mean": 1.449620008468628,
+   "std": 345.81982421875
+  },
+  "stm_black_fraction": 0.4954435447727748,
+  "unknown_results": 0
+ },
+ "train_duplicates": 0,
+ "train_rows_equal_to_opening_position": 0,
+ "train_validation_position_overlap": 0,
+ "validation": {
+  "bucket_rows": [
+   631,
+   1463,
+   1281,
+   1455,
+   1391,
+   1411,
+   1713,
+   2020
+  ],
+  "games": 491,
+  "label_curve": {
+   "mean_result_stm": [
+    0.03231292517006803,
+    0.07816711590296496,
+    0.11807817589576547,
+    0.20847039473684212,
+    0.4197878687437852,
+    0.5689450222882615,
+    0.7748091603053435,
+    0.900974025974026,
+    0.9274809160305344,
+    0.9533333333333334
+   ],
+   "rows": [
+    294,
+    371,
+    614,
+    1216,
+    3017,
+    3365,
+    1179,
+    616,
+    393,
+    300
+   ],
+   "score_bin_centre": [
+    -900.0,
+    -700.0,
+    -500.0,
+    -300.0,
+    -100.0,
+    100.0,
+    300.0,
+    500.0,
+    700.0,
+    900.0
+   ]
+  },
+  "label_spearman": 0.9999999999999999,
+  "piece_count_p05_p50_p95": [
+   5,
+   20,
+   32
+  ],
+  "result_counts_stm_loss_draw_win": [
+   3801,
+   3799,
+   3765
+  ],
+  "rows": 11365,
+  "rows_per_game_mean": 23.14663951120163,
+  "rows_per_game_p50_p90_max": [
+   22,
+   36,
+   69
+  ],
+  "score_cp": {
+   "abs_gt_500_fraction": 0.16630004399472062,
+   "abs_p50": 150.0,
+   "abs_p90": 642.0,
+   "mean": 0.9693796634674072,
+   "std": 354.1477966308594
+  },
+  "stm_black_fraction": 0.4974043114826221,
+  "unknown_results": 0
+ },
+ "validation_duplicates": 0,
+ "validation_rows_equal_to_opening_position": 0,
+ "weak_buckets_lt_500_rows": []
+}

@@ -1,0 +1,12 @@
+{
+ "classical_static_mse": 0.0065158453855140045,
+ "engine": "/home/user/nnue-data/bins/blackthink-datagen-c0bc11a",
+ "nets": {
+  "/home/user/nnue-data/pcr/nets/D8000.bnn": {
+   "mse": 0.006374636350644746,
+   "ratio_to_classical": 0.978328363164787
+  }
+ },
+ "positions": 31545,
+ "vref": "/home/user/nnue-data/pcr/vref.jsonl"
+}

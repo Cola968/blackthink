@@ -18,8 +18,15 @@ import nnue_data as nd  # noqa: E402
 
 def _play(job):
     engine, config, index, path = job
-    record = nd.validate_game(nd.simulate(engine, config, index), config)
+    stats = {}
+    t0 = time.perf_counter()
+    record = nd.validate_game(nd.simulate(engine, config, index, stats), config)
+    stats.update(index=index, game_seconds=time.perf_counter() - t0, plies=len(record["moves"]), samples=len(record["samples"]))
     nd.atomic_text(path, nd.canonical(record))
+    # measured cost sidecar (never read by export/verify): <out>/stats/<game file name>
+    sdir = Path(path).parent.parent / "stats"
+    sdir.mkdir(exist_ok=True)
+    nd.atomic_text(sdir / Path(path).name, nd.canonical(stats))
     return index, record["result"], len(record["moves"]), len(record["samples"])
 
 

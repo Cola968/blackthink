@@ -11,6 +11,7 @@ import random
 import platform
 import re
 import tempfile
+import time
 import sqlite3
 from contextlib import ExitStack
 
@@ -123,7 +124,9 @@ def make_config(args):
     return config
 
 
-def simulate(engine_path, config, index):
+def simulate(engine_path, config, index, stats=None):
+    # `stats` (optional dict) receives measured cost: real search nodes and wall time of sampled / fast plies (docs/V0.5/STRENGTH-PLAN.md).
+    # It is a side channel; the returned record (and therefore every hash and validator) is unchanged.
     rng = random.Random(game_seed(config["seed"], index))
     board, moves, samples = chess.Board(), [], []
     # A fresh process per game prevents hash/history leakage across games or resumes.
@@ -143,8 +146,14 @@ def simulate(engine_path, config, index):
             else:
                 sampled = (ply - config["random_plies"]) % config["sample_every"] == 0
                 cap = config["nodes"] if sampled or "fast_nodes" not in config else config["fast_nodes"]
+                t_search = time.perf_counter()
                 reply = engine.play(board, chess.engine.Limit(nodes=cap),
-                                    game=game, info=chess.engine.INFO_SCORE)
+                                    game=game, info=chess.engine.INFO_SCORE | chess.engine.INFO_BASIC)
+                if stats is not None:
+                    kind = "sampled" if sampled else "fast"
+                    stats[f"searches_{kind}"] = stats.get(f"searches_{kind}", 0) + 1
+                    stats[f"nodes_{kind}"] = stats.get(f"nodes_{kind}", 0) + int(reply.info.get("nodes", 0))
+                    stats[f"seconds_{kind}"] = stats.get(f"seconds_{kind}", 0.0) + (time.perf_counter() - t_search)
                 move = reply.move
                 if move is None or not board.is_legal(move):
                     raise ValueError(f"game {index}, ply {ply}: engine returned illegal move")

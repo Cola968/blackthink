@@ -1,0 +1,10 @@
+info string EvalFile loaded: hidden 128
+N 1500 mate-labelled 0
+label score_cp: sign convention check -- corr(label, classical)=0.933 corr(label,net)=0.940
+slope label~net 1.092  label~classical 1.086  net~classical 0.995
+colour-flip |net-net'| mean 0.0 max 0 ; classical 0.0 max 0
+sign agree net/label 0.942 classical/label 0.918
+mean net-label: white-to-move -42.1 black-to-move nan
+std eval: net 481 classical 481 label 554 ; max|net| 2614
+MSE vs label sigmoid: net 0.00591
+MSE vs label sigmoid: classical 0.00741

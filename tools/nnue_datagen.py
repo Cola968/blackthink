@@ -9,7 +9,7 @@ the games in flight. Use a frozen, accepted engine binary only (docs/V0.5/CONTRA
 import argparse
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -45,12 +45,25 @@ def run(args):
     t0, done, positions = time.time(), 0, 0
     print(f"{args.games - len(todo)} games already complete, {len(todo)} to play with {args.workers} workers", flush=True)
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for fut in as_completed([pool.submit(_play, j) for j in todo]):
-            index, result, plies, samples = fut.result()
-            done += 1
-            positions += samples
-            rate = done / max(1e-9, time.time() - t0) * 60
-            print(f"game {index}: {result} ({plies} plies, {samples} samples) [{done}/{len(todo)}, {rate:.1f} games/min]", flush=True)
+        jobs = iter(todo)
+        # Keep the Windows process-pool queue bounded. Submitting tens of thousands of
+        # Future objects at once delays visible progress and needlessly retains pickled jobs.
+        pending = set()
+        queue_limit = max(args.workers, args.workers * 2)
+        for _ in range(min(queue_limit, len(todo))):
+            pending.add(pool.submit(_play, next(jobs)))
+        while pending:
+            finished, pending = wait(pending, return_when=FIRST_COMPLETED)
+            for fut in finished:
+                index, result, plies, samples = fut.result()
+                done += 1
+                positions += samples
+                rate = done / max(1e-9, time.time() - t0) * 60
+                print(f"game {index}: {result} ({plies} plies, {samples} samples) [{done}/{len(todo)}, {rate:.1f} games/min]", flush=True)
+                try:
+                    pending.add(pool.submit(_play, next(jobs)))
+                except StopIteration:
+                    pass
     dt = time.time() - t0
     print(f"finished {done} games, {positions} sampled positions in {dt:.1f} s", flush=True)
 
@@ -73,3 +86,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

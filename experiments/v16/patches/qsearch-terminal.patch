@@ -1,0 +1,37 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -187,7 +187,7 @@
+   if (in_check) {
+     generate_legal(pos_, all, in_check);
+     if (all.n == 0) return -VALUE_MATE + ply;
+-  } else if (!has_legal_move(pos_, in_check)) return 0;
++  }
+   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
+ 
+   TTEntry e;
+@@ -195,7 +195,7 @@
+   if (table().probe(pos_.key(), e)) {
+     int ts = score_from_tt(e.score, ply);
+     if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
+-      return ts;
++      return (in_check || has_legal_move(pos_, in_check)) ? ts : 0;
+     tt_move = e.tt_move();
+   }
+   const int orig_alpha = alpha;
+@@ -204,11 +204,14 @@
+   int best = -VALUE_INF;
+   if (!in_check) {
+     best = ev_.evaluate(pos_);  // stand pat
+-    if (best >= beta) return best;
++    if (best >= beta) return has_legal_move(pos_, in_check) ? best : 0;
+     alpha = std::max(alpha, best);
+   }
+   // Do not generate tactical moves before the TT or stand-pat cutoffs.
+-  if (!in_check) generate_legal_tactical(pos_, all, in_check);
++  if (!in_check) {
++    generate_legal_tactical(pos_, all, in_check);
++    if (!all.n && !has_legal_move(pos_, in_check)) return 0;
++  }
+   // In check every evasion is searched; otherwise only captures and promotions.
+   MoveList l;
+   for (Move m : all) {

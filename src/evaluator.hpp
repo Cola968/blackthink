@@ -48,3 +48,4 @@ class Evaluator {
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
 };
 }  // namespace bt
+

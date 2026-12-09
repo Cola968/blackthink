@@ -1,0 +1,140 @@
+[
+  {
+    "path": "src/eval.cpp",
+    "production": "fc5d3aa0369041b42136df1d6da038c40bb2237e",
+    "baseline": "fc5d3aa0369041b42136df1d6da038c40bb2237e",
+    "equal": true
+  },
+  {
+    "path": "src/eval.hpp",
+    "production": "8392af7e52d6a35ffacbcf2b2073379f136b03da",
+    "baseline": "8392af7e52d6a35ffacbcf2b2073379f136b03da",
+    "equal": true
+  },
+  {
+    "path": "src/evaluator.cpp",
+    "production": "ad22768208e76ea6a98e7e9103c5c6315e4b38cf",
+    "baseline": "ad22768208e76ea6a98e7e9103c5c6315e4b38cf",
+    "equal": true
+  },
+  {
+    "path": "src/evaluator.hpp",
+    "production": "36eab06abc3ebc3e690c866806fcf6efaa33bb62",
+    "baseline": "36eab06abc3ebc3e690c866806fcf6efaa33bb62",
+    "equal": true
+  },
+  {
+    "path": "src/main.cpp",
+    "production": "c8b5a3d49d911fbd67b82a14b651a943942f035a",
+    "baseline": "c8b5a3d49d911fbd67b82a14b651a943942f035a",
+    "equal": true
+  },
+  {
+    "path": "src/movegen.cpp",
+    "production": "07e61decfd29f1cf9e08f3df77f9ce0d1dd05e55",
+    "baseline": "07e61decfd29f1cf9e08f3df77f9ce0d1dd05e55",
+    "equal": true
+  },
+  {
+    "path": "src/movegen.hpp",
+    "production": "ce02b775fa950600d9834bf9421a21b16c2516f6",
+    "baseline": "ce02b775fa950600d9834bf9421a21b16c2516f6",
+    "equal": true
+  },
+  {
+    "path": "src/nnue.cpp",
+    "production": "91e15b30df40293296ecec25344822d2da5eae27",
+    "baseline": "91e15b30df40293296ecec25344822d2da5eae27",
+    "equal": true
+  },
+  {
+    "path": "src/nnue.hpp",
+    "production": "646fb1ed1244b305fa983ff92277b6e23e1acbf1",
+    "baseline": "646fb1ed1244b305fa983ff92277b6e23e1acbf1",
+    "equal": true
+  },
+  {
+    "path": "src/position.cpp",
+    "production": "3f063ea5363c6b8e43fd73dcf27f1b8d9ba8d765",
+    "baseline": "3f063ea5363c6b8e43fd73dcf27f1b8d9ba8d765",
+    "equal": true
+  },
+  {
+    "path": "src/position.hpp",
+    "production": "eec1f4c1745e3c17d9d685126483aace210f4a98",
+    "baseline": "eec1f4c1745e3c17d9d685126483aace210f4a98",
+    "equal": true
+  },
+  {
+    "path": "src/search.cpp",
+    "production": "c7e566cfcd28ee7c9e34ceac91d27c9e7102f04a",
+    "baseline": "c7e566cfcd28ee7c9e34ceac91d27c9e7102f04a",
+    "equal": true
+  },
+  {
+    "path": "src/search.hpp",
+    "production": "d487a4923ae13d1fda140d2d74d6e8228ffff9d9",
+    "baseline": "d487a4923ae13d1fda140d2d74d6e8228ffff9d9",
+    "equal": true
+  },
+  {
+    "path": "src/see.cpp",
+    "production": "653e443075107f3fc2c791a53da10e41d6158712",
+    "baseline": "653e443075107f3fc2c791a53da10e41d6158712",
+    "equal": true
+  },
+  {
+    "path": "src/see.hpp",
+    "production": "d3489acb517825f93ce175caba1c6ffb293b888d",
+    "baseline": "d3489acb517825f93ce175caba1c6ffb293b888d",
+    "equal": true
+  },
+  {
+    "path": "src/selfplay_main.cpp",
+    "production": "8e4146f07ab420544ac736cbb054fbd92b97ee90",
+    "baseline": "8e4146f07ab420544ac736cbb054fbd92b97ee90",
+    "equal": true
+  },
+  {
+    "path": "src/sha256.cpp",
+    "production": "4afda58c16df07f9dca77107cb3c37e965989c5b",
+    "baseline": "4afda58c16df07f9dca77107cb3c37e965989c5b",
+    "equal": true
+  },
+  {
+    "path": "src/sha256.hpp",
+    "production": "f7b3e9acb3edc2f23c31f7d3653840700d4cd86b",
+    "baseline": "f7b3e9acb3edc2f23c31f7d3653840700d4cd86b",
+    "equal": true
+  },
+  {
+    "path": "src/tt.cpp",
+    "production": "32929f8a1f11a5c3334f964fe62fe6af35ab815b",
+    "baseline": "32929f8a1f11a5c3334f964fe62fe6af35ab815b",
+    "equal": true
+  },
+  {
+    "path": "src/tt.hpp",
+    "production": "5034b33b1960ac28d7a52e5a0ee66c0b6889d858",
+    "baseline": "5034b33b1960ac28d7a52e5a0ee66c0b6889d858",
+    "equal": true
+  },
+  {
+    "path": "src/types.hpp",
+    "production": "0fad9a4c2723bc25c797067afbbb008ad88c7fd6",
+    "baseline": "0fad9a4c2723bc25c797067afbbb008ad88c7fd6",
+    "equal": true
+  },
+  {
+    "path": "src/uci.cpp",
+    "production": "a12b651d62dd16bf2f032f960aa04be9c050d7f0",
+    "baseline": "a12b651d62dd16bf2f032f960aa04be9c050d7f0",
+    "equal": true
+  },
+  {
+    "path": "src/uci.hpp",
+    "production": "71658d45d26609e0ab3aa479a4634f75fd597caa",
+    "baseline": "71658d45d26609e0ab3aa479a4634f75fd597caa",
+    "equal": true
+  }
+]

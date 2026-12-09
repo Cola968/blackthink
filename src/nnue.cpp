@@ -294,3 +294,4 @@ int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
 }  // namespace bt::nnue
+

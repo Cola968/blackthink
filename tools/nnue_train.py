@@ -110,21 +110,38 @@ def load_split(pack_dir, split, max_shards=0):
     manifest = json.loads((pack_dir / "manifest.json").read_text())
     if manifest.get("format") != "BTDATA1" or manifest.get("record_bytes") != 32:
         raise ValueError("not a BTDATA1 pack")
-    parts = []
-    for f in [f for f in manifest["files"] if f["split"] == split][:max_shards or None]:
-        p = pack_dir / f["file"]
-        if sha256_file(p) != f["sha256"]:
-            raise ValueError(f"shard checksum mismatch: {f['file']}")
-        a = np.fromfile(p, dtype=np.uint8)
-        if a.size != 32 * f["rows"]:
-            raise ValueError(f"shard size mismatch: {f['file']}")
-        parts.append(a.reshape(-1, 32))
-    if not parts:
+    files = [f for f in manifest["files"] if f["split"] == split][:max_shards or None]
+    if not files:
         raise ValueError(f"pack has no '{split}' shards")
-    return np.concatenate(parts, axis=0)
+    # Validate advertised lengths before allocating, then read each shard into
+    # its final slice. Hash the exact bytes that are actually used for training.
+    total = 0
+    for f in files:
+        size = 32 * f["rows"]
+        if size < 0 or (pack_dir / f["file"]).stat().st_size != size:
+            raise ValueError(f"shard size mismatch: {f['file']}")
+        total += size
+    data = np.empty(total, dtype=np.uint8)
+    offset = 0
+    for f in files:
+        size = 32 * f["rows"]
+        view = memoryview(data[offset:offset + size])
+        with (pack_dir / f["file"]).open("rb") as stream:
+            filled = 0
+            while filled < size:
+                got = stream.readinto(view[filled:])
+                if not got:
+                    raise ValueError(f"shard size mismatch: {f['file']}")
+                filled += got
+            if stream.read(1):
+                raise ValueError(f"shard size mismatch: {f['file']}")
+        if hashlib.sha256(view).hexdigest() != f["sha256"]:
+            raise ValueError(f"shard checksum mismatch: {f['file']}")
+        offset += size
+    return data.reshape(-1, 32)
 
 
-def decode(rec, arch=1, scheme=0):
+def decode(rec, arch=1, scheme=0, *, include_classical=True):
     """rec: uint8 tensor (B, 32) -> dict of tensors. Pure torch, runs on any device.
     Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2): king-bucketed features
     (pad = 6144) and, with scheme 1, output buckets by non-pawn material (src/nnue.cpp is the reference)."""
@@ -160,9 +177,11 @@ def decode(rec, arch=1, scheme=0):
         out_bucket = (npm // 8).clamp(0, BUCKETS - 1)
     else:
         out_bucket = ((bits.sum(1) - 2) // 4).clamp(0, BUCKETS - 1)
-    return {"f_stm": feats(stm), "f_nstm": feats(1 - stm), "bucket": out_bucket,
-            "score": score.float(), "wdl": r[:, 26], "pieces": bits.sum(1),
-            "classical": classical_cp(color, typ, valid, sq.expand(B, 64), stm)}
+    decoded = {"f_stm": feats(stm), "f_nstm": feats(1 - stm), "bucket": out_bucket,
+               "score": score.float(), "wdl": r[:, 26], "pieces": bits.sum(1)}
+    if include_classical:
+        decoded["classical"] = classical_cp(color, typ, valid, sq.expand(B, 64), stm)
+    return decoded
 
 
 # ------------------------------------------------------------------ model
@@ -290,7 +309,8 @@ def loss_of(net, d, lam):
 def evaluate_split(net, data, lam, device, batch=65536):
     total, n = 0.0, 0
     for s in range(0, data.shape[0], batch):
-        d = decode(data[s:s + batch].to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0))
+        d = decode(data[s:s + batch].to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0),
+                   include_classical=getattr(net, "residual", False))
         total += loss_of(net, d, lam).item() * d["bucket"].shape[0]
         n += d["bucket"].shape[0]
     return total / max(n, 1)
@@ -407,12 +427,19 @@ def train(args):
     if args.save_best and (out / "best.pt").exists():
         best_val = torch.load(out / "best.pt", map_location="cpu", weights_only=True)["val_loss"]
     t0 = time.time()
+    # The epoch permutation depends only on seed and epoch, not the batch.
+    # Recreate it once on resume (including a mid-epoch resume), then reuse it.
+    order_epoch = -1
+    perm = None
     while step < total_steps:
         epoch, k = divmod(step, steps_per_epoch)
-        g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
-        perm = torch.randperm(n, generator=g)
+        if epoch != order_epoch:
+            g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
+            perm = torch.randperm(n, generator=g)
+            order_epoch = epoch
         batch_idx = perm[k * args.batch:(k + 1) * args.batch]
-        d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme)
+        d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme,
+                   include_classical=args.residual)
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
         opt.zero_grad(set_to_none=True)
@@ -475,4 +502,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

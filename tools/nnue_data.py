@@ -454,9 +454,47 @@ def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_
     return manifest
 
 
-def verify_dataset(out):
+def _audit_shard(job):
+    """Independent full legality/label audit; return compact binary digests."""
+    out,f,opts,ngames,excluded=job
+    path=Path(out)/f["file"]
+    split,number=path.stem.split("-")
+    if file_digest(path)!=f["sha256"]:raise ValueError("shard checksum mismatch: "+path.name)
+    ph={};keys=bytearray();h=hashlib.sha256();count=0
+    with path.open("rb") as stream:
+        for line in stream:
+            h.update(line)
+            row=json.loads(line)
+            board=chess.Board(row["fen"])
+            move=board.parse_uci(row["bestmove"])
+            gi=row["game_index"]
+            if not isinstance(gi,int) or not 0<=gi<ngames:
+                raise ValueError("wrong game split/index")
+            wanted="validation" if int(digest(f"{opts['seed']}:split:{gi}".encode())[:16],16)%100<opts["validation_percent"] else "train"
+            if split!=wanted:raise ValueError("wrong game split/index")
+            fields=board.fen().split()
+            lid=digest(" ".join(fields[:4]).encode())
+            if (digest(" ".join(fields[:5]).encode())!=row["position_id"] or phase(board)!=row["phase"]
+                    or int(row["position_id"][:16],16)%opts["shards"]!=int(number)):
+                raise ValueError("position identity/phase/shard mismatch")
+            if lid in excluded:raise ValueError("evaluation opening leakage")
+            if (not board.is_valid() or board.is_check() or board.is_capture(move) or move.promotion
+                    or row["mate"] is not None or not isinstance(row["score_cp"],int) or abs(row["score_cp"])>opts["max_cp"]):
+                raise ValueError("filtered position present")
+            result=row["result_stm"]
+            if result not in (0.0,0.5,1.0) and not (result is None and opts["include_unfinished"]):
+                raise ValueError("invalid WDL label")
+            keys.extend(bytes.fromhex(lid))
+            key=f"{split}:{row['phase']}";ph[key]=ph.get(key,0)+1
+            count+=1
+    if h.hexdigest()!=f["sha256"]:raise ValueError("shard checksum mismatch: "+path.name)
+    if count!=f["rows"]:raise ValueError("shard row count mismatch")
+    return bytes(keys),ph
+
+def verify_dataset(out, workers=1):
     out = Path(out)
-    m = read_json(out / "manifest.json")
+    raw_manifest=(out/"manifest.json").read_bytes()
+    m=json.loads(raw_manifest)
     if m["schema"] != SCHEMA or m["source_config_sha256"] != digest(canonical(m["source_config"]).encode()):
         raise ValueError("manifest schema/config hash mismatch")
     opts = m["export"]
@@ -474,60 +512,39 @@ def verify_dataset(out):
     indices = [g["index"] for g in m["games"]]
     if indices != list(range(len(indices))):
         raise ValueError("invalid source game index sequence")
-    phases = {}
-    total = 0
-    with tempfile.TemporaryDirectory() as tmp:
-        with ExitStack() as stack:
-            db = sqlite3.connect(Path(tmp) / "audit.sqlite")
-            stack.callback(db.close)
-            # Disposable index: no durability requirement; final shards are fsynced
-            # and atomically published only on successful export.
-            db.execute("PRAGMA journal_mode=MEMORY")
-            db.execute("PRAGMA synchronous=OFF")
-            db.execute("PRAGMA cache_size=-65536")
-            db.execute("CREATE TABLE seen (key TEXT PRIMARY KEY) WITHOUT ROWID")
-            for f in m["files"]:
-                path = out / f["file"]
-                if file_digest(path) != f["sha256"]:
-                    raise ValueError(f"shard checksum mismatch: {path.name}")
-                split, number = path.stem.split("-")
-                count = 0
-                with path.open(encoding="utf-8") as stream:
-                    for line in stream:
-                        row = json.loads(line)
-                        board = chess.Board(row["fen"])
-                        move = board.parse_uci(row["bestmove"])
-                        game_index = row["game_index"]
-                        wanted = "validation" if int(digest(f"{opts['seed']}:split:{game_index}".encode())[:16], 16) % 100 < opts["validation_percent"] else "train"
-                        if not isinstance(game_index, int) or not 0 <= game_index < len(indices) or split != wanted:
-                            raise ValueError("wrong game split/index")
-                        fields = board.fen().split()
-                        lid = digest(" ".join(fields[:4]).encode())
-                        if (digest(" ".join(fields[:5]).encode()) != row["position_id"] or phase(board) != row["phase"]
-                                or int(row["position_id"][:16], 16) % shards != int(number)):
-                            raise ValueError("position identity/phase/shard mismatch")
-                        if lid in excluded_ids:
-                            raise ValueError("evaluation opening leakage")
-                        if (not board.is_valid() or board.is_check() or board.is_capture(move) or move.promotion
-                                or row["mate"] is not None or not isinstance(row["score_cp"], int)
-                                or abs(row["score_cp"]) > opts["max_cp"]):
-                            raise ValueError("filtered position present")
-                        result = row["result_stm"]
-                        if result not in (0.0, 0.5, 1.0) and not (result is None and opts["include_unfinished"]):
-                            raise ValueError("invalid WDL label")
-                        if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (lid,)).rowcount == 0:
-                            raise ValueError("duplicate position / possible train-validation leakage")
-                        ph = f"{split}:{row['phase']}"
-                        phases[ph] = phases.get(ph, 0) + 1
-                        count += 1
-                if count != f["rows"]:
-                    raise ValueError("shard row count mismatch")
-                total += count
-                db.commit()
-    if phases != m["phase_counts"]:
-        raise ValueError("phase count mismatch")
-    return {"games": len(indices), "positions": total, "phase_counts": phases}
-
+    import numpy as np
+    if workers<1:raise ValueError("positive audit workers required")
+    if any(not isinstance(f["rows"],int) or f["rows"]<0 for f in m["files"]):
+        raise ValueError("invalid shard row count")
+    total=sum(f["rows"] for f in m["files"])
+    # The entire exact digest index is 32 bytes per row; sort in place.
+    # No Bloom filter or probabilistic shortcut. Same SHA256 ID as legacy SQLite.
+    keys=np.empty((total,32),dtype=np.uint8)
+    phases={};offset=0
+    excluded=frozenset(excluded_ids)
+    jobs=((str(out),f,opts,len(indices),excluded) for f in m["files"])
+    with ExitStack() as stack:
+        if workers>1:
+            pool=stack.enter_context(ProcessPoolExecutor(max_workers=workers))
+            # Batch windows bound the memory occupied by completed shard results.
+            import itertools
+            def batches():
+                while batch:=list(itertools.islice(jobs,max(1,workers*2))):
+                    yield from pool.map(_audit_shard,batch,chunksize=1)
+            results=batches()
+        else:results=map(_audit_shard,jobs)
+        for raw,ph in results:
+            block=np.frombuffer(raw,dtype=np.uint8).reshape(-1,32)
+            end=offset+len(block);keys[offset:end]=block;offset=end
+            for key,n in ph.items():phases[key]=phases.get(key,0)+n
+    if offset!=total or phases!=m["phase_counts"]:raise ValueError("phase/row count mismatch")
+    ks=keys.view("V32").ravel();ks.sort()
+    for start in range(1,len(ks),250000):
+        stop=min(len(ks),start+250000)
+        if np.any(ks[start:stop]==ks[start-1:stop-1]):
+            raise ValueError("duplicate position / possible train-validation leakage")
+    if (out/"manifest.json").read_bytes()!=raw_manifest:raise ValueError("manifest changed during audit")
+    return {"games":len(indices),"positions":total,"phase_counts":phases}
 
 
 def main():
@@ -559,11 +576,12 @@ def main():
     e.add_argument("--include-unfinished", action="store_true", help="export eval-only samples with null result_stm")
     v = sub.add_parser("verify")
     v.add_argument("--dataset", required=True, type=Path)
+    v.add_argument("--workers",type=int,default=1,help="parallel independent shard audits")
     a = p.parse_args()
     if a.cmd == "generate":
         generate(a)
     elif a.cmd == "verify":
-        print(canonical(verify_dataset(a.dataset)), end="")
+        print(canonical(verify_dataset(a.dataset,workers=a.workers)), end="")
     else:
         m = export_dataset(a.source, a.out, seed=a.seed, validation_percent=a.validation_percent,
                            shards=a.shards, max_cp=a.max_cp, include_unfinished=a.include_unfinished,
@@ -574,6 +592,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 

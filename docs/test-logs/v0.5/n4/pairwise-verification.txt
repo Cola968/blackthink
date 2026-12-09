@@ -1,0 +1,40 @@
+[100%] Built target test_nnue_kb
+[ 84%] Built target bt_core
+[ 92%] Linking CXX executable blackthink
+[100%] Built target blackthink
+[ 84%] Built target bt_core
+[ 92%] Linking CXX executable bt_selfplay
+[100%] Built target bt_selfplay
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/gen_testnet.dir/tests/gen_testnet.cpp.o
+[100%] Linking CXX executable gen_testnet
+[100%] Built target gen_testnet
+build EXIT=0
+H=32 scheme=0 act=1: 9264 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=256 scheme=0 act=1: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=32 scheme=0 act=2: 9264 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=256 scheme=0 act=2: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=32 scheme=1 act=1: 9264 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=256 scheme=1 act=1: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=32 scheme=1 act=2: 9264 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=256 scheme=1 act=2: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+Finny: 8 refreshes, 4 cache hits
+OK
+test_nnue_kb EXIT=0
+.E.....
+======================================================================
+ERROR: test_python_reference_equals_engine_a2 (__main__.A2Tests.test_python_reference_equals_engine_a2)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/bt-n4/tests/test_nnue_kb_train.py", line 64, in test_python_reference_equals_engine_a2
+    net = random_state(2, H, 7 + H + scheme + act, act)
+  File "/home/user/bt-n4/tests/test_nnue_kb_train.py", line 36, in random_state
+    net.w1.copy_(torch.randn(nt.BUCKETS, 2 * H, generator=g) * 0.3)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: The size of tensor a (32) must match the size of tensor b (64) at non-singleton dimension 1
+
+----------------------------------------------------------------------
+Ran 7 tests in 42.761s
+
+FAILED (errors=1)
+test_nnue_kb_train EXIT=1

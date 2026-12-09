@@ -4,6 +4,8 @@ import chess
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"tools"))
 import nnue_pack as p
 import nnue_dataqc as q
+import nnue_data as nd
+from test_nnue_data import fixture
 
 def make_pack(root,arrays,dedup="network"):
     files=[];rows={}
@@ -59,4 +61,21 @@ class FastPack(unittest.TestCase):
     self.assertEqual(s["unknown_results"],sum(x["wdl"]==255 for x in parsed))
     self.assertAlmostEqual(s["score_cp"]["mean"],float(scores.mean()))
     self.assertEqual(s["rows_per_game_p50_p90_max"],[5,5,5])
+ def test_parallel_source_and_pack_audit(self):
+    with tempfile.TemporaryDirectory() as d:
+      root=pathlib.Path(d);source=root/"source";c,g=fixture()
+      nd.atomic_text(source/"config.json",nd.canonical(c))
+      nd.atomic_text(nd.game_path(source,0),nd.canonical(g))
+      nd.export_dataset(source,root/"export",shards=2,validation_percent=50)
+      self.assertEqual(nd.verify_dataset(root/"export",workers=1),nd.verify_dataset(root/"export",workers=2))
+      p.pack(root/"export",root/"pack",workers=2)
+      self.assertEqual(sum(p.verify_pack(root/"pack")["rows"].values()),4)
+ def test_bucket_label_diagnostics(self):
+    r=q.bucket_label_diagnostics(np.array([0,0,0,0,0,7]),np.array([500,400,-600,300,800,400]),np.array([1,0,2,255,2,2]))
+    self.assertEqual(r[0]["score_ge_300_known"],3)
+    self.assertEqual(r[0]["score_ge_300_draw"],1)
+    self.assertEqual(r[0]["score_ge_300_loss"],1)
+    self.assertEqual(r[0]["score_le_minus300_win"],1)
+    self.assertEqual(r[0]["unknown"],1)
+    self.assertEqual(r[7]["rows"],1)
 if __name__=="__main__":unittest.main()

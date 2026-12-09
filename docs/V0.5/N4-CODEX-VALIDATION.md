@@ -74,7 +74,8 @@ Workern 7,0 s lang: 172 Partien/min, null Python-Fallbacks. Die Stichprobe ist
 zu klein für eine belastbare Durchsatzprognose. `native.json` bindet Engine,
 Generator und Lehrer exakt an die oben aufgeführten Hashes.
 
-Die Produktivkampagne wurde anschließend gestartet:
+Die Produktivkampagne wurde anschließend gestartet und lief bei der letzten
+Statusprüfung weiter:
 
 - Prozess: PID 16424, kontrolliert durch den exklusiven Kampagnenlock.
 - Kampagnenverzeichnis: lokal `work/blackthink-n4-production-2026-12-09`.
@@ -90,9 +91,14 @@ Die Produktivkampagne wurde anschließend gestartet:
   gespeichert; Wiederaufnahme überspringt valide vorhandene Partien. Der
   Controller hat einen Betriebssystem-Lock und erweitert den deterministischen
   Spielbereich, bis der Pack mindestens 25 Mio. Zeilen enthält.
-- Erste Produktionsbeobachtung: 4,900 / 1,150,000 Spiele, 0 Python-Fallbacks,
-  etwa 890 Spiele/min bei acht Workern. Das ist ein früher Durchsatzwert, noch
-  keine stabile Langzeitprognose; die Kampagne läuft weiter.
+- Letzte Produktionsbeobachtung (13:39 Lokalzeit): 10,320 / 1,150,000 Spiele,
+  etwa 797 Spiele/min bei acht Workern, drei Python-Fallbacks. Die beiden
+  zusätzlich beobachteten Fallbacks wurden als gültige Fallbackpartien
+  protokolliert; es gibt keinen Datenverlust. Das ist ein früher Durchsatzwert,
+  noch keine stabile Langzeitprognose. Gepackte Positionszahlen gibt es noch
+  nicht, da Export und Pack erst nach Abschluss des aktuellen Spielbereichs
+  beginnen. Der neustartsichere Controller ergänzt anschließend deterministische
+  Spiele, bis mindestens 25 Mio. eindeutige gepackte Zeilen vorliegen.
 
 Der Controller besteht aus `tools/n4_campaign.py`; die ergänzten
 `tests/test_n4_campaign.py` bestanden 3/3 (atomare Speicherung, eindeutige
@@ -114,6 +120,23 @@ vollständige eingefrorene Validierungssplit. Es läuft stets nur ein
 GPU-Trainingsprozess; jeder Export wird auf Q3-Fidelity und Enginegleichheit
 geprüft. Dies sind frühe Lernkurven, kein Ersatz für Training auf 25 Mio.
 Positionen und keine Spielstärkeaussage.
+
+Der serielle Pilot ist mit allen sechs Armen abgeschlossen. Validation Loss
+nach zwei Epochen: A1-H128 0,020974; A2-H128 King-Buckets 0,024449;
+A2-H128 Material-Buckets 0,024239; A2-H128 N3-Warmstart 0,001591;
+A2-H256 0,022169; A2-H512 0,019540. Die warm gestartete Variante ist wegen
+ihres N3-Starts nicht direkt mit den Scratch-Lernkurven gleichzusetzen. H512
+liegt in diesem sehr kleinen Lauf unter den H128-/H256-Scratch-Losses; die
+Bucket-Scratch-Arme liegen darüber. Diese Resultate priorisieren nur weitere
+vollständige Trainings- und Spielstärketests. Es wurde kein Kandidat übernommen.
+Der Pilotabschluss ist in `architecture-pilot/pilot-complete.json` festgehalten;
+Gewichte und Checkpoints samt Hashes bleiben lokal archiviert.
+
+Der vorab durchgeführte Ein-Thread-AVX2-Mikrobenchmark (oben) testete Finny
+Tables ein- und ausgeschaltet. Über die drei H-Größen zeigte sich kein stabiler
+Finny-Durchsatzvorteil; bei H256 war A2 mit Finny gegenüber A1 deutlich langsamer.
+Das ist ein Performance-Signal für weitere Profilierung, kein Grund, die
+korrekte Finny-Funktionalität zu entfernen.
 
 Die erste Preflight-Implementierung behandelte unter Windows WDDM alle
 Desktop-Rendering-Kontexte als GPU-Compute und verweigerte den Start. Das wurde

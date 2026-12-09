@@ -1,0 +1,764 @@
+--- a/src/position.cpp
++++ b/src/position.cpp
+@@ -287,6 +287,34 @@
+   return false;
+ }
+ 
++bool Position::legal_after(Move m) const {
++  const Color us = side, by = ~us;
++  const int from=m.from(), to=m.to(), fl=m.flags();
++  const int king=king_sq(us), sq=(from==king ? to : king);
++  U64 occ=occupied();
++  const U64 frombit=U64(1)<<from, tobit=U64(1)<<to;
++  U64 captured=0;
++  if (fl==EP_CAPTURE) captured=U64(1)<<(to+(us==WHITE?-8:8));
++  else if (m.is_capture()) captured=tobit;
++  occ=(occ & ~(frombit|captured)) | tobit;
++  if(fl==KING_CASTLE) occ=(occ & ~(U64(1)<<(to+1))) | (U64(1)<<(to-1));
++  if(fl==QUEEN_CASTLE) occ=(occ & ~(U64(1)<<(to-2))) | (U64(1)<<(to+1));
++  if ((ATTACK_MASKS.pawn[by][sq] & pieces(by, PAWN) & ~captured) ||
++      (ATTACK_MASKS.knight[sq] & pieces(by, KNIGHT) & ~captured) ||
++      (ATTACK_MASKS.king[sq] & pieces(by, KING) & ~captured)) return false;
++  const U64 diag=(pieces(by,BISHOP)|pieces(by,QUEEN))&~captured;
++  const U64 orth=(pieces(by,ROOK)|pieces(by,QUEEN))&~captured;
++  for(int d=0;d<8;++d) {
++    const U64 ray=ATTACK_MASKS.ray[d][sq], sliders=d<4?diag:orth;
++    if(!(ray&sliders)) continue;
++    const U64 blockers=ray&occ;
++    const bool ascending=d==0||d==1||d==4||d==6;
++    int first=ascending?__builtin_ctzll(blockers):63-__builtin_clzll(blockers);
++    if((U64(1)<<first)&sliders) return false;
++  }
++  return true;
++}
++
+ U64 Position::absolute_pins(Color c) const {
+   const Color by = ~c;
+   const int king = king_sq(c);
+--- a/src/position.hpp
++++ b/src/position.hpp
+@@ -31,6 +31,7 @@
+     return (bb[make_piece(c, KNIGHT)] | bb[make_piece(c, BISHOP)] | bb[make_piece(c, ROOK)] | bb[make_piece(c, QUEEN)]) != 0;
+   }
+ 
++  bool legal_after(Move m) const;  // test own king safety without modifying board
+   bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
+   U64 absolute_pins(Color c) const;  // own blockers protecting the king from enemy sliders
+   bool in_check() const { return attacked(king_sq(side), ~side); }
+--- a/src/movegen.cpp
++++ b/src/movegen.cpp
+@@ -8,6 +8,27 @@
+ const int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+ inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
+ 
++// Precompute ordered leaper destinations and directional masks. Direction
++// ordering remains identical to the mailbox generator (including tie breaks).
++struct MoveGeometry {
++  int knight[64][8]{}, king[64][8]{};
++  U64 ray[64][8]{}, line[64]{};
++  constexpr MoveGeometry() {
++    constexpr int kn[8][2]={{1,2},{2,1},{-1,2},{-2,1},{1,-2},{2,-1},{-1,-2},{-2,-1}};
++    constexpr int kg[8][2]={{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}};
++    constexpr int dirs[8][2]={{1,1},{1,-1},{-1,1},{-1,-1},{1,0},{-1,0},{0,1},{0,-1}};
++    for(int q=0;q<64;++q) {
++      for(int i=0;i<8;++i) {
++        const int x=q%8, y=q/8;
++        auto target=[&](const int* d) { int f=x+d[0],r=y+d[1]; return f>=0&&f<8&&r>=0&&r<8 ? r*8+f : -1; };
++        knight[q][i]=target(kn[i]); king[q][i]=target(kg[i]);
++        int f=x+dirs[i][0],r=y+dirs[i][1];
++        while(f>=0&&f<8&&r>=0&&r<8) {ray[q][i]|=U64(1)<<(r*8+f);line[q]|=U64(1)<<(r*8+f);f+=dirs[i][0];r+=dirs[i][1];}
++      }
++    }
++  }
++};
++constexpr MoveGeometry GEO{};
+ // A visitor returns true to stop generation; false continues in the original order.
+ template <class Add>
+ bool add_pawn(Add& add, int from, int to, bool cap) {
+@@ -23,7 +44,7 @@
+ template <bool Tactical, class Add>
+ bool pseudo(const Position& pos, Add&& add) {
+   const Color us = pos.side, them = ~us;
+-  const U64 enemy = pos.occupied(them);
++  const U64 enemy = pos.occupied(them), occupied = pos.occupied();
+   for (U64 own = pos.occupied(us); own; own &= own - 1) {
+     const int sq = __builtin_ctzll(own);
+     const int p = pos.piece_on(sq);
+@@ -49,14 +70,16 @@
+       }
+       case KNIGHT:
+       case KING: {
+-        const bool kn = type_of(p) == KNIGHT;
++        const int* targets = type_of(p) == KNIGHT ? GEO.knight[sq] : GEO.king[sq];
+         for (int i = 0; i < 8; ++i) {
+-          const int* d = kn ? KN[i] : KG[i];
+-          if (!ok(f + d[0], r + d[1])) continue;
+-          const int t = (r + d[1]) * 8 + f + d[0], tp = pos.piece_on(t);
+-          if (tp == NO_PIECE) {
+-            if (!Tactical && add(Move(sq, t, QUIET))) return true;
+-          } else if ((enemy & (U64(1) << t)) && add(Move(sq, t, CAPTURE))) return true;
++          const int t = targets[i];
++          if (t < 0) continue;
++          const U64 bit = U64(1) << t;
++          if (enemy & bit) {
++            if (add(Move(sq, t, CAPTURE))) return true;
++          } else if constexpr (!Tactical) {
++            if (!(occupied & bit) && add(Move(sq, t, QUIET))) return true;
++          }
+         }
+         break;
+       }
+@@ -66,18 +89,26 @@
+           const bool diag = k < 4;
+           if (diag && t == ROOK) continue;
+           if (!diag && t == BISHOP) continue;
+-          const int* d = diag ? DIAG[k] : ORTH[k - 4];
+-          int x = f + d[0], y = r + d[1];
+-          while (ok(x, y)) {
+-            const int to = y * 8 + x, tp = pos.piece_on(to);
+-            if (tp == NO_PIECE) {
+-              if (!Tactical && add(Move(sq, to, QUIET))) return true;
+-            } else {
+-              if ((enemy & (U64(1) << to)) && add(Move(sq, to, CAPTURE))) return true;
+-              break;
++          const U64 ray = GEO.ray[sq][k];
++          if constexpr (Tactical) {
++            if (!(ray & enemy)) continue;
++          }
++          const U64 blockers = ray & occupied;
++          const bool ascending = k == 0 || k == 2 || k == 4 || k == 6;
++          int first = blockers ? (ascending ? __builtin_ctzll(blockers) : 63 - __builtin_clzll(blockers)) : -1;
++          if constexpr (!Tactical) {
++            U64 quiet = ray;
++            if (first >= 0) {
++              U64 bit = U64(1) << first;
++              quiet &= ascending ? bit - 1 : ~(bit | (bit - 1));
++            }
++            while (quiet) {
++              int to = ascending ? __builtin_ctzll(quiet) : 63 - __builtin_clzll(quiet);
++              if (add(Move(sq, to, QUIET))) return true;
++              quiet ^= U64(1) << to;
+             }
+-            x += d[0]; y += d[1];
+           }
++          if (first >= 0 && (enemy & (U64(1) << first)) && add(Move(sq, first, CAPTURE))) return true;
+         }
+       }
+     }
+@@ -105,31 +136,38 @@
+   const int king;
+   const bool in_check;
+   const U64 pinned;
+-  explicit LegalFilter(Position& p, int check_hint)
+-      : pos(p), us(p.side), king(p.king_sq(us)), in_check(check_hint < 0 ? p.attacked(king, ~us) : bool(check_hint)),
++  explicit LegalFilter(Position& p, int known_check = -1)
++      : pos(p), us(p.side), king(p.king_sq(us)), in_check(known_check < 0 ? p.attacked(king, ~us) : known_check != 0),
+         pinned(in_check ? 0 : p.absolute_pins(us)) {}
+   bool operator()(Move m) {
+     if (!in_check && m.from() != king && m.flags() != EP_CAPTURE &&
+         !(pinned & (U64(1) << m.from()))) return true;
+-    Undo u;
+-    pos.make(m, u);
+-    const bool legal = !pos.attacked(m.from() == king ? m.to() : king, ~us);
+-    pos.unmake(m, u);
+-    return legal;
++    return pos.legal_after(m);
+   }
+ };
+ }  // namespace
+ 
+-void generate_legal(Position& pos, MoveList& out, int check_hint) {
+-  LegalFilter legal(pos, check_hint);
++void generate_legal(Position& pos, MoveList& out, int known_check) {
++  LegalFilter legal(pos, known_check);
+   pseudo<false>(pos, [&](Move m) { if (legal(m)) out.add(m); return false; });
+ }
+-void generate_legal_tactical(Position& pos, MoveList& out, int check_hint) {
+-  LegalFilter legal(pos, check_hint);
++void generate_legal_tactical(Position& pos, MoveList& out, int known_check) {
++  LegalFilter legal(pos, known_check);
+   pseudo<true>(pos, [&](Move m) { if (legal(m)) out.add(m); return false; });
+ }
+-bool has_legal_move(Position& pos, int check_hint) {
+-  LegalFilter legal(pos, check_hint);
++bool has_legal_move(Position& pos, int known_check) {
++  const Color us = pos.side;
++  const int king = pos.king_sq(us);
++  const bool check = known_check < 0 ? pos.attacked(king, ~us) : known_check != 0;
++  // A pawn off every ray through its king cannot expose a slider check by
++  // advancing. A single empty destination proves non-stalemate without pins.
++  // Exclude the last rank (invalid for a pawn, but keep the test explicit).
++  if (!check) {
++    const U64 pawns = pos.pieces(us, PAWN) & ~GEO.line[king];
++    const U64 pushes = us == WHITE ? pawns << 8 : pawns >> 8;
++    if (pushes & ~pos.occupied()) return true;
++  }
++  LegalFilter legal(pos, check);
+   return pseudo<false>(pos, [&](Move m) { return legal(m); });
+ }
+ 
+--- a/src/movegen.hpp
++++ b/src/movegen.hpp
+@@ -12,9 +12,9 @@
+   const Move* begin() const { return m; }
+   const Move* end() const { return m + n; }
+ };
+-void generate_legal(Position& pos, MoveList& out, int check_hint = -1);
+-void generate_legal_tactical(Position& pos, MoveList& out, int check_hint = -1);  // captures and promotions only
+-bool has_legal_move(Position& pos, int check_hint = -1);
++void generate_legal(Position& pos, MoveList& out, int known_check = -1);
++void generate_legal_tactical(Position& pos, MoveList& out, int known_check = -1);  // captures and promotions only
++bool has_legal_move(Position& pos, int known_check = -1);
+ std::uint64_t perft(Position& pos, int depth);
+ // Parses a UCI move string (e.g. e2e4, e7e8q) against the legal moves; returns Move() if illegal.
+ Move parse_uci_move(Position& pos, const std::string& s);
+--- a/src/nnue.cpp
++++ b/src/nnue.cpp
+@@ -40,16 +40,43 @@
+   return rel * 384 + type_of(piece) * 64 + oriented;
+ }
+ 
+-int output_bucket(const Position& pos) {
++KingState king_state(int perspective, int ksq) {
++  int o = perspective == WHITE ? ksq : (ksq ^ 56);  // own side at the bottom
++  KingState ks;                                       // no mirroring: a BT-A1 net widens exactly (docs/V0.5/N4-ARCH.md)
++  ks.mirror = false;
++  ks.bucket = ((o >> 3) >> 1) * 2 + ((o & 7) >> 2);   // 4 rank pairs x 2 board halves (files a-d / e-h)
++  return ks;
++}
++
++int feature_index_kb(int perspective, int piece, int sq, KingState ks) {
++  const int rel = color_of(piece) == perspective ? 0 : 1;
++  int oriented = perspective == WHITE ? sq : (sq ^ 56);
++  if (ks.mirror) oriented ^= 7;
++  return ks.bucket * NUM_FEATURES + rel * 384 + type_of(piece) * 64 + oriented;
++}
++
++int output_bucket(const Position& pos, std::uint32_t scheme) {
++  if (scheme == BUCKETS_NON_PAWN_MATERIAL) {
++    // knight/bishop 3, rook 5, queen 9, both sides (0..62) -> 8 buckets of width 8 (pawns do not count)
++    const int npm = 3 * __builtin_popcountll(pos.pieces(WHITE, KNIGHT) | pos.pieces(WHITE, BISHOP)) +
++                    3 * __builtin_popcountll(pos.pieces(BLACK, KNIGHT) | pos.pieces(BLACK, BISHOP)) +
++                    5 * (__builtin_popcountll(pos.pieces(WHITE, ROOK)) + __builtin_popcountll(pos.pieces(BLACK, ROOK))) +
++                    9 * (__builtin_popcountll(pos.pieces(WHITE, QUEEN)) + __builtin_popcountll(pos.pieces(BLACK, QUEEN)));
++    return std::clamp(npm / 8, 0, BUCKETS - 1);
++  }
+   int n = __builtin_popcountll(pos.occupied());
+   return std::clamp((n - 2) / 4, 0, BUCKETS - 1);
+ }
+ 
+-int active_features(const Position& pos, int perspective, int* out) {
++int active_features(const Position& pos, int perspective, int* out, bool king_buckets) {
+   int n = 0;
+-  for (int sq = 0; sq < 64; ++sq) {
+-    int p = pos.piece_on(sq);
+-    if (p != NO_PIECE) out[n++] = feature_index(perspective, p, sq);
++  const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective))) : KingState{};
++  U64 occupied = pos.occupied();
++  while (occupied) {
++    const int sq = __builtin_ctzll(occupied);
++    occupied &= occupied - 1;
++    const int p = pos.piece_on(sq);
++    out[n++] = king_buckets ? feature_index_kb(perspective, p, sq, ks) : feature_index(perspective, p, sq);
+   }
+   return n;
+ }
+@@ -79,20 +106,24 @@
+   };
+   if (!data || size < HEADER_BYTES) return fail("BTNN: file shorter than the 128-byte header");
+   if (std::memcmp(data, "BTNN", 4) != 0) return fail("BTNN: wrong magic");
+-  if (rd<std::uint32_t>(data + 4) != FILE_VERSION) return fail("BTNN: unsupported version");
+-  if (rd<std::uint32_t>(data + 8) != ARCH_ID) return fail("BTNN: unsupported architecture id");
+-  if (rd<std::uint32_t>(data + 12) != FEATURE_SET) return fail("BTNN: unsupported feature set");
+-  if (rd<std::uint32_t>(data + 16) != NUM_FEATURES) return fail("BTNN: wrong feature count");
++  const std::uint32_t version = rd<std::uint32_t>(data + 4);
++  if (version != FILE_VERSION && version != FILE_VERSION_2) return fail("BTNN: unsupported version");
++  const bool kb = version == FILE_VERSION_2;
++  if (rd<std::uint32_t>(data + 8) != (kb ? ARCH_ID_2 : ARCH_ID)) return fail("BTNN: unsupported architecture id");
++  if (rd<std::uint32_t>(data + 12) != (kb ? FEATURE_SET_2 : FEATURE_SET)) return fail("BTNN: unsupported feature set");
++  const int NF = kb ? NUM_FEATURES_KB : NUM_FEATURES;
++  if (rd<std::uint32_t>(data + 16) != std::uint32_t(NF)) return fail("BTNN: wrong feature count");
+   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
+   if (hidden < MIN_HIDDEN || hidden > MAX_HIDDEN || hidden % HIDDEN_STEP != 0) return fail("BTNN: invalid hidden size");
+   if (rd<std::uint32_t>(data + 24) != BUCKETS) return fail("BTNN: wrong output bucket count");
+   if (rd<std::uint32_t>(data + 28) != ACTIVATION_SCRELU) return fail("BTNN: unsupported activation");
+   if (rd<std::int32_t>(data + 32) != QA || rd<std::int32_t>(data + 36) != QB || rd<std::int32_t>(data + 40) != SCALE)
+     return fail("BTNN: quantisation constants differ from the engine's");
+-  if (rd<std::uint32_t>(data + 44) != 0) return fail("BTNN: unknown flags");
++  const std::uint32_t flags = rd<std::uint32_t>(data + 44);  // v1: must be 0; v2: output-bucket scheme
++  if (kb ? flags > BUCKETS_NON_PAWN_MATERIAL : flags != 0) return fail("BTNN: unknown flags");
+   for (int i = 120; i < 128; ++i)
+     if (data[i] != 0) return fail("BTNN: reserved header bytes are not zero");
+-  const std::size_t payload = payload_bytes(int(hidden));
++  const std::size_t payload = payload_bytes(int(hidden), NF);
+   if (rd<std::uint64_t>(data + 48) != payload) return fail("BTNN: payload size field does not match the hidden size");
+   if (size != HEADER_BYTES + payload) return fail("BTNN: file size does not match the header");
+   const auto sum = file_checksum(data, size);
+@@ -101,13 +132,16 @@
+   auto net = std::make_shared<Network>();
+   const int H = int(hidden);
+   net->hidden = H;
+-  net->l0w = aligned_array<std::int16_t>(std::size_t(NUM_FEATURES) * H);
++  net->arch = kb ? 2 : 1;
++  net->num_features = NF;
++  net->bucket_scheme = kb ? flags : BUCKETS_PIECE_COUNT;
++  net->l0w = aligned_array<std::int16_t>(std::size_t(NF) * H);
+   net->l0b = aligned_array<std::int16_t>(H);
+   net->l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * H);
+   net->l1b = aligned_array<std::int32_t>(BUCKETS);
+   const std::uint8_t* p = data + HEADER_BYTES;
+-  std::memcpy(net->l0w.get(), p, std::size_t(NUM_FEATURES) * H * 2); p += std::size_t(NUM_FEATURES) * H * 2;
+-  std::memcpy(net->l0b.get(), p, std::size_t(H) * 2);                 p += std::size_t(H) * 2;
++  std::memcpy(net->l0w.get(), p, std::size_t(NF) * H * 2); p += std::size_t(NF) * H * 2;
++  std::memcpy(net->l0b.get(), p, std::size_t(H) * 2);      p += std::size_t(H) * 2;
+   std::memcpy(net->l1w.get(), p, std::size_t(BUCKETS) * 2 * H * 2);   p += std::size_t(BUCKETS) * 2 * H * 2;
+   std::memcpy(net->l1b.get(), p, std::size_t(BUCKETS) * 4);
+   std::memcpy(net->provenance.data(), data + 88, 32);
+@@ -115,7 +149,7 @@
+ 
+   // Overflow bounds (CONTRACT.md section 2): these make int16 accumulators and int32 SIMD lanes safe by construction.
+   std::vector<int> max_abs(H, 0);
+-  for (int f = 0; f < NUM_FEATURES; ++f)
++  for (int f = 0; f < NF; ++f)
+     for (int i = 0; i < H; ++i) max_abs[i] = std::max(max_abs[i], std::abs(int(net->l0w[std::size_t(f) * H + i])));
+   for (int i = 0; i < H; ++i)
+     if (std::abs(int(net->l0b[i])) + ACC_BOUND_TERMS * max_abs[i] > 32767)
+@@ -138,23 +172,25 @@
+ }
+ 
+ std::vector<std::uint8_t> serialise(const Network& net) {
+-  const int H = net.hidden;
+-  std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H), 0);
++  const int H = net.hidden, NF = net.num_features;
++  const bool kb = net.king_buckets();
++  std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H, NF), 0);
+   std::memcpy(out.data(), "BTNN", 4);
+-  wr<std::uint32_t>(&out[4], FILE_VERSION);
+-  wr<std::uint32_t>(&out[8], ARCH_ID);
+-  wr<std::uint32_t>(&out[12], FEATURE_SET);
+-  wr<std::uint32_t>(&out[16], NUM_FEATURES);
++  wr<std::uint32_t>(&out[4], kb ? FILE_VERSION_2 : FILE_VERSION);
++  wr<std::uint32_t>(&out[8], kb ? ARCH_ID_2 : ARCH_ID);
++  wr<std::uint32_t>(&out[12], kb ? FEATURE_SET_2 : FEATURE_SET);
++  wr<std::uint32_t>(&out[16], std::uint32_t(NF));
++  if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme);
+   wr<std::uint32_t>(&out[20], std::uint32_t(H));
+   wr<std::uint32_t>(&out[24], BUCKETS);
+   wr<std::uint32_t>(&out[28], ACTIVATION_SCRELU);
+   wr<std::int32_t>(&out[32], QA);
+   wr<std::int32_t>(&out[36], QB);
+   wr<std::int32_t>(&out[40], SCALE);
+-  wr<std::uint64_t>(&out[48], payload_bytes(H));
++  wr<std::uint64_t>(&out[48], payload_bytes(H, NF));
+   std::memcpy(&out[88], net.provenance.data(), 32);
+   std::uint8_t* p = out.data() + HEADER_BYTES;
+-  std::memcpy(p, net.l0w.get(), std::size_t(NUM_FEATURES) * H * 2); p += std::size_t(NUM_FEATURES) * H * 2;
++  std::memcpy(p, net.l0w.get(), std::size_t(NF) * H * 2); p += std::size_t(NF) * H * 2;
+   std::memcpy(p, net.l0b.get(), std::size_t(H) * 2);                p += std::size_t(H) * 2;
+   std::memcpy(p, net.l1w.get(), std::size_t(BUCKETS) * 2 * H * 2);  p += std::size_t(BUCKETS) * 2 * H * 2;
+   std::memcpy(p, net.l1b.get(), std::size_t(BUCKETS) * 4);
+@@ -227,19 +263,44 @@
+   }
+ }
+ 
+-BT_TARGET_AVX2 void update_avx2(const Network& net, std::int16_t* child, const std::int16_t* parent, const FeatureDelta& d) {
++// Specialize the common quiet/capture/castling deltas once, not for every
++// 16-lane vector. All operations remain wrapping int16 as in the reference.
++template<int NS, int NA>
++BT_TARGET_AVX2 static void update_fixed(const Network& net, std::int16_t* child,
++                                        const std::int16_t* parent, const FeatureDelta& d) {
+   const int H = net.hidden;
+-  const std::int16_t* sub[2] = {net.l0w.get() + std::size_t(d.sub[0]) * H, net.l0w.get() + std::size_t(d.sub[1]) * H};
+-  const std::int16_t* add[2] = {net.l0w.get() + std::size_t(d.add[0]) * H, net.l0w.get() + std::size_t(d.add[1]) * H};
++  const std::int16_t* sub[2] = {}, *add[2] = {};
++  for (int k = 0; k < NS; ++k) sub[k] = net.l0w.get() + std::size_t(d.sub[k]) * H;
++  for (int k = 0; k < NA; ++k) add[k] = net.l0w.get() + std::size_t(d.add[k]) * H;
+   for (int i = 0; i < H; i += 16) {
+     __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(parent + i));
+-    for (int k = 0; k < d.n_sub; ++k)
++    for (int k = 0; k < NS; ++k)
+       v = _mm256_sub_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(sub[k] + i)));
+-    for (int k = 0; k < d.n_add; ++k)
++    for (int k = 0; k < NA; ++k)
+       v = _mm256_add_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(add[k] + i)));
+     _mm256_storeu_si256(reinterpret_cast<__m256i*>(child + i), v);
+   }
+ }
++BT_TARGET_AVX2 void update_avx2(const Network& net, std::int16_t* child, const std::int16_t* parent, const FeatureDelta& d) {
++  if (d.n_sub == 1 && d.n_add == 1) return update_fixed<1,1>(net,child,parent,d);
++  if (d.n_sub == 2 && d.n_add == 1) return update_fixed<2,1>(net,child,parent,d);
++  if (d.n_sub == 2 && d.n_add == 2) return update_fixed<2,2>(net,child,parent,d);
++  // Scalar fallback for unusual feature delta combinations (kernel API).
++  update_scalar(net,child,parent,d);
++}
++
++BT_TARGET_AVX2 static void add_rows_avx2(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
++  const int H = net.hidden;
++  for (int k = 0; k < n; ++k) {
++    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
++    for (int i = 0; i < H; i += 16) {
++      __m256i a = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
++      const __m256i r = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i));
++      a = subtract ? _mm256_sub_epi16(a, r) : _mm256_add_epi16(a, r);
++      _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i), a);
++    }
++  }
++}
+ 
+ namespace {
+ BT_TARGET_AVX2 std::int64_t dense_half_avx2(const std::int16_t* acc, const std::int16_t* w, int H) {
+@@ -271,6 +332,7 @@
+   return ok;
+ }
+ #else
++static void add_rows_avx2(const Network&, std::int16_t*, const int*, int, bool) {}
+ void refresh_avx2(const Network& n, std::int16_t* a, const int* f, int c) { refresh_scalar(n, a, f, c); }
+ void update_avx2(const Network& n, std::int16_t* c, const std::int16_t* p, const FeatureDelta& d) { update_scalar(n, c, p, d); }
+ int evaluate_avx2(const Network& n, const std::int16_t* s, const std::int16_t* o, int b) { return evaluate_scalar(n, s, o, b); }
+@@ -284,6 +346,15 @@
+ void set_simd_enabled(bool on) { g_simd = on; }
+ bool simd_enabled() { return g_simd && avx2_supported(); }
+ 
++void add_rows(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
++  if (simd_enabled()) { add_rows_avx2(net, acc, features, n, subtract); return; }
++  const int H = net.hidden;
++  for (int k = 0; k < n; ++k) {
++    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
++    for (int i = 0; i < H; ++i) acc[i] = wrap16(int(acc[i]) + (subtract ? -int(w[i]) : int(w[i])));
++  }
++}
++
+ void refresh(const Network& n, std::int16_t* a, const int* f, int c) {
+   if (simd_enabled()) refresh_avx2(n, a, f, c); else refresh_scalar(n, a, f, c);
+ }
+--- a/src/nnue.hpp
++++ b/src/nnue.hpp
+@@ -20,7 +20,9 @@
+ namespace nnue {
+ static_assert(std::endian::native == std::endian::little, "BTNN files are little endian; big-endian hosts are not supported");
+ 
+-constexpr int NUM_FEATURES = 768;
++constexpr int NUM_FEATURES = 768;            // BT-A1 (arch 1)
++constexpr int KING_BUCKETS = 8;              // BT-A2 (arch 2): 8 king buckets x 768 (4 rank pairs x 2 board halves, own side at the bottom)
++constexpr int NUM_FEATURES_KB = NUM_FEATURES * KING_BUCKETS;
+ constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 512, HIDDEN_STEP = 16;
+ constexpr int BUCKETS = 8;
+ constexpr int QA = 255, QB = 64, SCALE = 400;
+@@ -30,8 +32,10 @@
+ constexpr int L1_MAX_ABS = 128;
+ constexpr std::size_t HEADER_BYTES = 128;
+ constexpr std::uint32_t FILE_VERSION = 1, ARCH_ID = 1, FEATURE_SET = 1, ACTIVATION_SCRELU = 1;
+-constexpr std::size_t payload_bytes(int hidden) { return std::size_t(1570) * hidden + 32; }
+-constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN);
++constexpr std::uint32_t FILE_VERSION_2 = 2, ARCH_ID_2 = 2, FEATURE_SET_2 = 2;  // BT-A2: king buckets; header flags = output-bucket scheme
++enum BucketScheme : std::uint32_t { BUCKETS_PIECE_COUNT = 0, BUCKETS_NON_PAWN_MATERIAL = 1 };
++constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES) { return (std::size_t(2) * features + 34) * hidden + 32; }
++constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB);
+ 
+ struct FreeDeleter {
+   void operator()(void* p) const {
+@@ -47,7 +51,11 @@
+ 
+ struct Network {
+   int hidden = 0;
+-  AlignedPtr<std::int16_t> l0w;  // [768][hidden], feature-major
++  int arch = 1;                  // 1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768)
++  int num_features = NUM_FEATURES;
++  std::uint32_t bucket_scheme = BUCKETS_PIECE_COUNT;
++  bool king_buckets() const { return arch == 2; }
++  AlignedPtr<std::int16_t> l0w;  // [num_features][hidden], feature-major
+   AlignedPtr<std::int16_t> l0b;  // [hidden]
+   AlignedPtr<std::int16_t> l1w;  // [8][2*hidden], side-to-move half first
+   AlignedPtr<std::int32_t> l1b;  // [8]
+@@ -62,9 +70,15 @@
+ 
+ // ---- features ----
+ int feature_index(int perspective, int piece, int sq);  // CONTRACT.md section 1
+-int output_bucket(const Position& pos);
++// BT-A2 (docs/V0.5/N4-ARCH.md): king bucket and file mirroring come from the perspective's own king square `ksq`.
++struct KingState { int bucket = 0; bool mirror = false; int slot() const { return bucket * 2 + (mirror ? 1 : 0); } };
++KingState king_state(int perspective, int ksq);
++int feature_index_kb(int perspective, int piece, int sq, KingState ks);
++int output_bucket(const Position& pos, std::uint32_t scheme = BUCKETS_PIECE_COUNT);
+ // Active feature indices of `pos` for `perspective` (ascending piece order of the board scan); returns the count.
+-int active_features(const Position& pos, int perspective, int* out);
++int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false);
++// Adds (sign > 0) or subtracts the feature rows of `features` to/from `acc` (wrapping int16, order independent).
++void add_rows(const Network&, std::int16_t* acc, const int* features, int n, bool subtract);
+ 
+ struct FeatureDelta {
+   int n_sub = 0, n_add = 0;
+--- a/src/evaluator.cpp
++++ b/src/evaluator.cpp
+@@ -7,7 +7,9 @@
+ namespace {
+ std::atomic<bool> g_verify{false};
+ std::atomic<long> g_mismatches{0};
++std::atomic<bool> g_finny{true};
+ }  // namespace
++void Evaluator::set_finny(bool on) { g_finny = on; }
+ void Evaluator::set_verify(bool on) { g_verify = on; if (on) g_mismatches = 0; }
+ long Evaluator::verify_mismatches() { return g_mismatches; }
+ 
+@@ -17,15 +19,51 @@
+   if (net_) {
+     hidden_ = net_->hidden;
+     stack_ = nnue::aligned_array<std::int16_t>(std::size_t(STACK_SIZE) * 2 * hidden_);
++    finny_acc_ = nnue::aligned_array<std::int16_t>(std::size_t(2) * FINNY_SLOTS * hidden_);
++    std::memset(finny_valid_, 0, sizeof(finny_valid_));
++    refreshes_ = finny_hits_ = 0;
+   } else {
+     hidden_ = 0;
+     stack_.reset();
+   }
+ }
+ 
++void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst) {
++  const nnue::KingState ks = nnue::king_state(persp, ksq);
++  const int slot = ks.slot();
++  std::int16_t* acc = finny_acc_.get() + (std::size_t(persp) * FINNY_SLOTS + slot) * hidden_;
++  U64* cached = finny_bb_[persp][slot];
++  ++refreshes_;
++  if (!g_finny.load(std::memory_order_relaxed)) finny_valid_[persp][slot] = false;
++  if (!finny_valid_[persp][slot]) {
++    std::memcpy(acc, net_->l0b.get(), std::size_t(hidden_) * sizeof(std::int16_t));
++    std::memset(cached, 0, 12 * sizeof(U64));
++    finny_valid_[persp][slot] = true;
++  } else {
++    ++finny_hits_;
++  }
++  int add[64], sub[64], na = 0, ns = 0;
++  for (int pc = 0; pc < 12; ++pc) {
++    U64 a = bb[pc] & ~cached[pc], r = cached[pc] & ~bb[pc];
++    while (a) { add[na++] = nnue::feature_index_kb(persp, pc, __builtin_ctzll(a), ks); a &= a - 1; }
++    while (r) { sub[ns++] = nnue::feature_index_kb(persp, pc, __builtin_ctzll(r), ks); r &= r - 1; }
++    cached[pc] = bb[pc];
++  }
++  nnue::add_rows(*net_, acc, add, na, false);
++  nnue::add_rows(*net_, acc, sub, ns, true);
++  std::memcpy(dst, acc, std::size_t(hidden_) * sizeof(std::int16_t));
++}
++
+ void Evaluator::reset(const Position& root) {
+   top_ = 0;
+   if (!net_) return;
++  if (net_->king_buckets()) {
++    U64 bb[12];
++    for (int c = 0; c < 2; ++c)
++      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = root.pieces(Color(c), PieceType(t));
++    for (int persp = 0; persp < 2; ++persp) finny_refresh(persp, bb, root.king_sq(Color(persp)), acc_ptr(0, persp));
++    return;
++  }
+   int f[64];
+   for (int persp = 0; persp < 2; ++persp) {
+     int n = nnue::active_features(root, persp, f);
+@@ -54,6 +92,30 @@
+     sub_p[ns] = make_piece(us, ROOK); sub_s[ns++] = to - 2;
+     add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
+   }
++  if (net_->king_buckets()) {
++    U64 bb[12];
++    for (int c = 0; c < 2; ++c)
++      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
++    for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
++    for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
++    for (int persp = 0; persp < 2; ++persp) {
++      const int kb = before.king_sq(Color(persp));
++      const bool king_moved = p == make_piece(Color(persp), KING);
++      const int ka = king_moved ? to : kb;
++      const nnue::KingState ks_old = nnue::king_state(persp, kb), ks_new = nnue::king_state(persp, ka);
++      if (king_moved && ks_old.slot() != ks_new.slot()) {
++        finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
++        continue;
++      }
++      nnue::FeatureDelta d;
++      d.n_sub = ns; d.n_add = na;
++      for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
++      for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
++      nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
++    }
++    ++top_;
++    return;
++  }
+   for (int persp = 0; persp < 2; ++persp) {
+     nnue::FeatureDelta d;
+     d.n_sub = ns; d.n_add = na;
+@@ -79,7 +141,7 @@
+   if (!net_) return bt::evaluate(pos);
+   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
+   const int stm = pos.side;
+-  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos));
++  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
+   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
+   return hybrid_ ? v + bt::evaluate(pos) : v;
+ }
+@@ -89,7 +151,7 @@
+   std::vector<std::int16_t> ref(hidden_);
+   int f[64];
+   for (int persp = 0; persp < 2; ++persp) {
+-    int n = nnue::active_features(pos, persp, f);
++    int n = nnue::active_features(pos, persp, f, net_->king_buckets());
+     nnue::refresh_scalar(*net_, ref.data(), f, n);  // independent scalar reference
+     if (std::memcmp(ref.data(), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t)) != 0) return false;
+   }
+--- a/src/evaluator.hpp
++++ b/src/evaluator.hpp
+@@ -23,6 +23,8 @@
+   bool hybrid() const { return hybrid_; }
+   // Test support: when on, every evaluate() compares the incremental accumulators with a full recomputation and counts mismatches.
+   static void set_verify(bool on);
++  // Benchmark switch: off = every king-bucket change recomputes from the bias (no Finny reuse). Process-wide, default on; results are identical either way.
++  static void set_finny(bool on);
+   static long verify_mismatches();
+ 
+   void reset(const Position& root);          // full refresh; clears the stack
+@@ -34,12 +36,23 @@
+   // Test support: recompute the top accumulators from `pos` and compare bit for bit.
+   bool top_matches_refresh(const Position& pos) const;
+   int depth() const { return top_; }
++  // BT-A2 statistics (tests/benchmarks): king moves that needed a refresh, and how many of them were answered by a Finny-table update.
++  long refreshes() const { return refreshes_; }
++  long finny_hits() const { return finny_hits_; }
+   const std::int16_t* top_acc(int perspective) const { return acc_ptr(top_, perspective); }
+ 
+  private:
+   std::int16_t* acc_ptr(int idx, int persp) const {
+     return const_cast<std::int16_t*>(stack_.get()) + (std::size_t(idx) * 2 + persp) * hidden_;
+   }
++  // Finny tables (BT-A2): per perspective and (king bucket, mirror) slot the accumulator of the last refresh and the piece bitboards it
++  // was computed for; a king-bucket change updates that entry by the piece difference instead of summing up to 32 rows from scratch.
++  void finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst);
++  static constexpr int FINNY_SLOTS = 16;
++  nnue::AlignedPtr<std::int16_t> finny_acc_;   // [2][FINNY_SLOTS][hidden]
++  U64 finny_bb_[2][FINNY_SLOTS][12]{};
++  bool finny_valid_[2][FINNY_SLOTS]{};
++  long refreshes_ = 0, finny_hits_ = 0;
+   std::shared_ptr<const nnue::Network> net_;
+   nnue::AlignedPtr<std::int16_t> stack_;
+   int hidden_ = 0;
+--- a/src/see.cpp
++++ b/src/see.cpp
+@@ -4,58 +4,69 @@
+ namespace bt {
+ namespace {
+ constexpr int KING_VALUE = 20000;
+-inline bool on_board(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
+ inline int value_of(int piece) { return type_of(piece) == KING ? KING_VALUE : PIECE_VALUE[type_of(piece)]; }
+ 
+-// SEE only needs occupied first blockers, not empty squares on a ray.
+-struct SeeMasks {
+-  U64 ray[8][64]{}, knight[64]{}, king[64]{}, pawns[2][64]{};
+-  SeeMasks() {
+-    constexpr int df[] = {1,-1,1,-1,1,-1,0,0};
+-    constexpr int dr[] = {1,1,-1,-1,0,0,1,-1};
+-    constexpr int nf[] = {1,2,-1,-2,1,2,-1,-2};
+-    constexpr int nr[] = {2,1,2,1,-2,-1,-2,-1};
+-    for (int sq=0;sq<64;++sq) {
+-      int f=sq%8,r=sq/8;
++// Directional rays: first four diagonal, last four orthogonal.
++// Removing a single attacker can uncover only its own ray.
++struct SeeRays {
++  U64 ray[8][64]{};
++  int direction[64][64]{};
++  constexpr SeeRays() {
++    constexpr int df[8] = {1,1,-1,-1,1,-1,0,0};
++    constexpr int dr[8] = {1,-1,1,-1,0,0,1,-1};
++    for (int sq=0; sq<64; ++sq) {
++      for (int t=0;t<64;++t) direction[sq][t]=-1;
+       for (int d=0;d<8;++d) {
+-        for (int x=f+df[d],y=r+dr[d];on_board(x,y);x+=df[d],y+=dr[d])
+-          ray[d][sq] |= 1ULL<<(8*y+x);
+-        if(on_board(f+df[d],r+dr[d])) king[sq] |= 1ULL<<(8*(r+dr[d])+f+df[d]);
+-        if(on_board(f+nf[d],r+nr[d])) knight[sq] |= 1ULL<<(8*(r+nr[d])+f+nf[d]);
+-      }
+-      for(int c=0;c<2;++c) for(int x:{f-1,f+1}) {
+-        int y=r+(c==WHITE?-1:1);
+-        if(on_board(x,y)) pawns[c][sq] |= 1ULL<<(8*y+x);
++        for (int f=sq%8+df[d],r=sq/8+dr[d];f>=0&&f<8&&r>=0&&r<8;f+=df[d],r+=dr[d]) {
++          const int t=r*8+f;
++          ray[d][sq] |= 1ULL<<t;
++          direction[sq][t]=d;
++        }
+       }
+     }
+   }
+ };
+-const SeeMasks masks;
+-inline U64 slider_attackers(int sq,U64 occ,U64 bq,U64 rq) {
+-  U64 out=0;
+-  for(int d=0;d<8;++d) {
+-    U64 ray=masks.ray[d][sq], sliders=d<4?bq:rq;
+-    if(!(ray & sliders & occ)) continue;
+-    U64 blockers=ray&occ;
+-    // NE,NW,E,N increase square index; SE,SW,W,S decrease it.
+-    U64 first=(d==0||d==1||d==4||d==6)
+-      ? blockers & (0ULL-blockers) : 1ULL<<(63-__builtin_clzll(blockers));
+-    out |= first & sliders;
+-  }
+-  return out;
++constexpr SeeRays rays{};
++inline U64 ray_attack(int sq, U64 occ, int d) {
++  const U64 ray=rays.ray[d][sq];
++  const U64 blockers=ray&occ;
++  if (!blockers) return ray;
++  // Positive square directions: NE, NW, E, N.
++  const bool positive = d==0 || d==2 || d==4 || d==6;
++  const int first = positive ? __builtin_ctzll(blockers) : 63-__builtin_clzll(blockers);
++  return ray & ~rays.ray[d][first];
+ }
+-
++struct SeeLeapers {
++  U64 knights[64]{}, kings[64]{}, pawns[2][64]{};
++  constexpr SeeLeapers() {
++    for (int sq=0; sq<64; ++sq)
++      for (int f=0; f<8; ++f)
++        for (int r=0; r<8; ++r) {
++          const int df=f-sq%8, dr=r-sq/8;
++          const int af=df<0?-df:df, ar=dr<0?-dr:dr;
++          const U64 b=1ULL<<(8*r+f);
++          if (af*ar==2) knights[sq]|=b;
++          if (af<=1 && ar<=1 && (af||ar)) kings[sq]|=b;
++          if (af==1 && dr==-1) pawns[WHITE][sq]|=b;
++          if (af==1 && dr==1) pawns[BLACK][sq]|=b;
++        }
++  }
++};
++constexpr SeeLeapers leapers{};
+ U64 pieces_of_type(const Position& p, PieceType t) { return p.pieces(WHITE, t) | p.pieces(BLACK, t); }
+ 
+-// All pieces (of both colours) that attack `sq` given occupancy `occ`.
+ U64 attackers_to(const Position& p, int sq, U64 occ) {
+-  U64 bq = pieces_of_type(p, BISHOP) | pieces_of_type(p, QUEEN);
+-  U64 rq = pieces_of_type(p, ROOK) | pieces_of_type(p, QUEEN);
+-  U64 pawns = (masks.pawns[WHITE][sq] & p.pieces(WHITE, PAWN)) |
+-              (masks.pawns[BLACK][sq] & p.pieces(BLACK, PAWN));
+-  return (pawns | (masks.knight[sq] & pieces_of_type(p,KNIGHT)) |
+-          (masks.king[sq] & pieces_of_type(p,KING)) |
+-          slider_attackers(sq,occ,bq,rq)) & occ;
++  const U64 bq=(pieces_of_type(p,BISHOP)|pieces_of_type(p,QUEEN))&occ;
++  const U64 rq=(pieces_of_type(p,ROOK)|pieces_of_type(p,QUEEN))&occ;
++  U64 a=(leapers.pawns[WHITE][sq]&p.pieces(WHITE,PAWN))|
++        (leapers.pawns[BLACK][sq]&p.pieces(BLACK,PAWN))|
++        (leapers.knights[sq]&pieces_of_type(p,KNIGHT))|
++        (leapers.kings[sq]&pieces_of_type(p,KING));
++  for (int d=0;d<8;++d) {
++    const U64 sliders=d<4?bq:rq;
++    if (rays.ray[d][sq]&sliders) a|=ray_attack(sq,occ,d)&sliders;
++  }
++  return a&occ;
+ }
+ }  // namespace
+ 
+@@ -111,8 +122,10 @@
+     balance = value_of(make_piece(stm, pt)) - balance;
+     if (balance < result) break;
+     occ ^= 1ULL << sq;  // remove the capturing piece; this can uncover sliders behind it
+-    attackers |= slider_attackers(to,occ,pieces_of_type(pos,BISHOP)|pieces_of_type(pos,QUEEN),
+-                                 pieces_of_type(pos,ROOK)|pieces_of_type(pos,QUEEN));
++    const int d = rays.direction[to][sq];
++    if (d >= 0)
++      attackers |= ray_attack(to, occ, d) &
++                   (pieces_of_type(pos, d < 4 ? BISHOP : ROOK) | pieces_of_type(pos, QUEEN));
+     stm = ~stm;
+   }
+   return bool(result);

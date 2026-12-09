@@ -161,10 +161,8 @@ int main(int argc, char** argv) {
         g.play(m);
       }
     }
-    Search search;  // a fresh search object per game (fresh TT, history, killers), like a fresh engine process
+    Search search{std::size_t(hash_mb)};  // fresh, zero-initialized TT and heuristics, once per game
     if (net) search.ev_.set_network(net);
-    search.tt.resize(std::size_t(hash_mb));
-    search.clear();
     std::string samples;
     std::uint64_t nodes_sampled = 0, nodes_fast = 0, n_sampled = 0, n_fast = 0;
     double sec_sampled = 0, sec_fast = 0;
@@ -208,4 +206,5 @@ int main(int argc, char** argv) {
   }
   return 0;
 }
+
 

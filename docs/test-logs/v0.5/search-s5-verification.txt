@@ -1,0 +1,30 @@
+ok   mate beats 50-move rule at the horizon: mate 1
+ok   claims threefold repetition: a1b1 cp 0
+ok   twofold repetition with game history is not a draw (cp -984)
+ok   clock 2s: uses a fraction of remaining time (96 ms)
+ok   transposition gives identical key
+ok   null move: key consistent, ep cleared, exact undo
+ok   TT replaces old-generation entry, keeps move
+ok   pinned en passant does not change repetition key
+ok   en passant exposing a horizontal check does not change key
+ok   one legal en passant capture changes the repetition key and preserves incremental keys
+ok   Black's legal en passant capture changes the repetition key
+ok   start position eval is small: 0
+ok   depth-8 search (aspiration) keeps f3h4: cp 948
+ok   same position without 50-move pressure is winning (cp 989)
+ok   50-move rule at the horizon (depth 1): score cp 0
+ok   mate beats 50-move rule at the horizon: mate 1
+ok   claims threefold repetition: a1b1 cp 0
+ok   twofold repetition with game history is not a draw (cp -984)
+ok   clock 2s: uses a fraction of remaining time (35 ms)
+test_search EXIT=0
+ok   Hash options advertised
+ok   setoption / ucinewgame are silent
+ok   bestmove after position/moves is legal for Black: b8c6
+ok   bestmove carries a ponder move
+ok   threefold repetition found via move history
+ok   go ponder: no bestmove before ponderhit
+ok   ponderhit releases bestmove
+ok   stop during ponder produces bestmove
+ok   go during search: one bestmove per go (2)
+test_uci EXIT=0

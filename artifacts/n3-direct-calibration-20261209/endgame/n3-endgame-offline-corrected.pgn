@@ -1,0 +1,11 @@
+[Event "Offline Syzygy regression prototype"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "DTZ policy"]
+[Black "DTZ policy"]
+[Result "1-0"]
+[FEN "5Q2/4k1K1/8/8/3n4/8/8/8 b - - 0 70"]
+[SetUp "1"]
+
+70... Ke6 71. Kg6 Ke5 72. Qe7+ Kd5 73. Kf6 Kc4 74. Qd6 Nb3 75. Ke5 Kc3 76. Kd5 Nd2 77. Qg6 Nb3 78. Qg3+ Kc2 79. Qc7+ Kd2 80. Ke4 Nc1 81. Qc4 Ne2 82. Qd5+ Ke1 83. Ke3 Ng3 84. Qd2+ Kf1 85. Qf2# 1-0

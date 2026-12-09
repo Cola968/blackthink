@@ -36,3 +36,16 @@ The speed result is a time-control effect of a tree-identical change (bench 5 = 
 10+0.1 is queued (`SPEED3`); a shorter-than-3+0.03 advantage is expected at longer control. Before adoption the NPS must also be measured on an idle machine.
 Bench note: `bench` ignored UCI options until commit "bench honours UCI search options"; node-count differences with options on now show the option is active (depth 5: IIR 51,926, LMP 25,164, Futility 40,363, SEEPrune 43,029, Razor 43,432, LmrFrac 46,560, CaptHist 55,363, LmrCut 55,111; depth 8: Singular 548,565, ProbCut 481,959 vs 483,675; Hindsight never triggered with the classical evaluator).
 Profile (callgrind, N3, bench 5): `generate_legal` (every pseudo-legal move is made and unmade to test legality, 64-square scan, full list in quiescence) = 86 % of inclusive instructions before the movegen change.
+
+## Speed build `claude/movegen-speed` (staged move generation), SPRT results
+Same N3 net, same search, tree-identical (bench 5 = 55,472, bench 8 = 483,675, bench 6 with N3 = 109,384); only faster. H0 0 / H1 +10, alpha = beta = 0.05.
+| Test | Set / TC | Pairs | Elo [95 % CI] | Verdict |
+|---|---|---|---|---|
+| SPEED | balanced_8ply, 3+0.03 | 43 | +161.2 [+109.1,+221.2] | H1, **pre-test only**: baseline was an instrumented binary |
+| SPEED2 | confirm set, 3+0.03, clean baseline | 59 | +136.1 [+89.4,+188.1] | H1 |
+| SPEED3 | balanced_8ply, 10+0.1 | 100 | +88.7 [+52.0,+127.5] | H1 accepted (LLR +2.53 at last print; final verdict PASS) |
+Caveats, stated plainly:
+- A callgrind job was started by hand while SPEED3 was running (about the first 40 pairs, `nice 19`, 4 vCPUs). The lower CI bound (+52) is far above the H1 value, and SPEED/SPEED2 agree in sign, so the verdict does not depend on those pairs, but they were not undisturbed. The chain now runs callgrind only after the SPRT stages.
+- NPS: indicative +68..+87 % under background load (classical 407k to 767k, N3 about 390k to 680k). An idle-machine NPS number is still to be measured after the SPRT chain is quiet.
+- The Elo values are a time-to-strength effect of a faster build (same search), not a search improvement. They are differences between Blackthink builds only.
+Recommendation (owner decides, `main` untouched): the speed build is an integration candidate.

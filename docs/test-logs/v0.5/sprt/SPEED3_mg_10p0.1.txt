@@ -13,3 +13,13 @@ baseline  /home/user/bt-n3-s5/build/blackthink ['EvalFile=/home/user/n3net/n3-be
 tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
 pairs   60 games  120  W/D/L 47/57/16  penta [1, 9, 16, 26, 8]  Elo +91.8 [+48.0, +138.8]  LLR +1.84 (-2.94, 2.94)  forfeits c/b 0/0
 pairs   80 games  160  W/D/L 63/75/22  penta [2, 12, 21, 33, 12]  Elo +91.1 [+51.3, +133.3]  LLR +2.23 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 80/90/30  penta [3, 16, 25, 40, 16]  Elo +88.7 [+52.0, +127.5]  LLR +2.53 (-2.94, 2.94)  forfeits c/b 0/0
+resumed 105 finished pairs from /home/user/nnue-data/search-n3/SPEED3_mg_10p0.1.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+baseline  /home/user/bt-n3-s5/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+final: pairs  116 games  232  W/D/L 93/105/34  penta [3, 17, 32, 46, 18]  Elo +90.3 [+57.1, +125.3]  LLR +3.18 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs  114 games  228  penta [3, 17, 32, 46, 16]  Elo +85.5 [+52.5, +120.0]  LLR +3.02 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 114 (LLR +3.02); contiguous pairs 116, finished pairs 116
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 233 s

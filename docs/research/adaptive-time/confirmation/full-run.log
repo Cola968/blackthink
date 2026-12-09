@@ -1,0 +1,25 @@
+candidate /workspace/scratch/0ad8644853cc/calibration/time-exp/adaptive ['AdaptiveTime=1', 'EvalFile=/workspace/scratch/0ad8644853cc/calibration/v11/artifacts/n3-verified/n3-best-verified.bnn']
+baseline  /workspace/scratch/0ad8644853cc/calibration/time-exp/adaptive ['AdaptiveTime=0', 'EvalFile=/workspace/scratch/0ad8644853cc/calibration/v11/artifacts/n3-verified/n3-best-verified.bnn']
+tc 5+0.05, concurrency 7, openings time-exp/full/openings.txt (360), max pairs 360, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=40
+pairs   20 games   40  W/D/L 11/19/10  penta [1, 4, 9, 5, 1]  Elo +8.7 [-62.1, +80.2]  LLR +0.03 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 24/35/21  penta [1, 10, 16, 11, 2]  Elo +13.0 [-35.8, +62.4]  LLR +0.13 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 33/54/33  penta [4, 13, 25, 15, 3]  Elo -0.0 [-42.7, +42.7]  LLR -0.11 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 41/75/44  penta [6, 17, 34, 20, 3]  Elo -6.5 [-43.1, +29.9]  LLR -0.33 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 50/95/55  penta [9, 22, 39, 25, 5]  Elo -8.7 [-43.4, +25.9]  LLR -0.44 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  120 games  240  W/D/L 69/109/62  penta [9, 26, 45, 29, 11]  Elo +10.1 [-22.8, +43.3]  LLR +0.18 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  140 games  280  W/D/L 77/126/77  penta [12, 30, 55, 32, 11]  Elo -0.0 [-30.3, +30.3]  LLR -0.21 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  160 games  320  W/D/L 94/141/85  penta [12, 33, 64, 36, 15]  Elo +9.8 [-18.5, +38.2]  LLR +0.23 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  180 games  360  W/D/L 102/160/98  penta [15, 39, 70, 39, 17]  Elo +3.9 [-23.3, +31.1]  LLR -0.06 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  200 games  400  W/D/L 115/181/104  penta [16, 42, 77, 45, 20]  Elo +9.6 [-16.3, +35.5]  LLR +0.26 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  220 games  440  W/D/L 125/205/110  penta [17, 45, 85, 52, 21]  Elo +11.8 [-12.5, +36.3]  LLR +0.44 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  240 games  480  W/D/L 135/227/118  penta [19, 46, 96, 57, 22]  Elo +12.3 [-10.8, +35.6]  LLR +0.52 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  260 games  520  W/D/L 148/242/130  penta [21, 51, 102, 61, 25]  Elo +12.0 [-10.5, +34.6]  LLR +0.53 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  280 games  560  W/D/L 158/264/138  penta [22, 55, 110, 67, 26]  Elo +12.4 [-9.1, +34.0]  LLR +0.62 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  300 games  600  W/D/L 166/289/145  penta [22, 60, 119, 73, 26]  Elo +12.2 [-8.3, +32.7]  LLR +0.66 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  320 games  640  W/D/L 178/311/151  penta [22, 64, 127, 79, 28]  Elo +14.7 [-5.0, +34.4]  LLR +0.96 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  340 games  680  W/D/L 187/331/162  penta [24, 69, 133, 86, 28]  Elo +12.8 [-6.3, +31.9]  LLR +0.82 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  360 games  720  W/D/L 199/349/172  penta [24, 76, 139, 91, 30]  Elo +13.0 [-5.4, +31.6]  LLR +0.90 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  360 games  720  W/D/L 199/349/172  penta [24, 76, 139, 91, 30]  Elo +13.0 [-5.4, +31.6]  LLR +0.90 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: INCONCLUSIVE; contiguous pairs 360, finished pairs 360
+classic-verdict: INCONCLUSIVE (LLR of all finished pairs; informational, not the decision)
+verdict: INCONCLUSIVE   wall time 1521 s

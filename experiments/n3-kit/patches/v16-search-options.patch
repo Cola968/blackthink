@@ -1,0 +1,69 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,8 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int tt_cut_hist=0; // learn quiet move from a verified TT fail-high
++  int bad_cap_lmr=0; // one-ply reduction for late SEE-negative captures
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -277,8 +277,24 @@
+     tt_move = e.tt_move();
+     int ts = score_from_tt(e.score, ply);
+     if (!pv_node && e.depth >= depth &&
+-        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
+-      return terminal_or(ts);
++        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))) {
++      if (!params.tt_cut_hist) return terminal_or(ts);
++      // A matched TT move from an exact/lower-bound fail-high is useful ordering evidence.
++      // Reward only non-promotion quiets with an occupied same-color origin; no score changes.
++      if (!has_legal_move(pos_, in_check)) return in_check ? -VALUE_MATE + ply : 0;
++      if (!in_check && ts >= beta && e.bound != BOUND_UPPER &&
++          !(tt_move == Move()) && !tt_move.is_capture() && !tt_move.is_promo()) {
++        const int moved=pos_.piece_on(tt_move.from());
++        if (moved != NO_PIECE && color_of(moved)==pos_.side && pos_.piece_on(tt_move.to())==NO_PIECE) {
++          int& h=history_[pos_.side][tt_move.from()][tt_move.to()];
++          if (params.hist_gravity) {
++            update_history(h, history_bonus(depth)/2);
++            if (params.cont_hist) update_cont(ply,moved,tt_move.to(),history_bonus(depth)/2);
++          } else h=std::min(h+depth*depth/2,1<<20);
++        }
++      }
++      return ts;
++    }
+   }
+   const int orig_alpha = alpha;
+   Move best_move;
+@@ -359,6 +375,8 @@
+     Move m = l.m[i];
+     bool quiet = !m.is_capture() && !m.is_promo();
+     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
++    const bool late_bad_capture = params.bad_cap_lmr && !pv_node && depth>=4 && i>=3 &&
++        !in_check && m.is_capture() && !m.is_promo() && !see_ge(pos_,m,0);
+     const int moved = pos_.piece_on(m.from());
+     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
+     stack_piece_[ply + 1] = moved;
+@@ -377,7 +395,7 @@
+       if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+       if (params.lmr_adapt) r += improving ? -1 : 1;
+       r = std::clamp(r, 0, depth - 2);
+-    }
++    } else if (late_bad_capture && !gives_check) r=1;
+     // Principal variation search: the first move gets the full window; later moves are
+     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
+     int s;
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -12,6 +12,8 @@
+ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
++      {"TTCutHist", &SearchParams::tt_cut_hist, 0, 0, 1},
++      {"BadCapLMR", &SearchParams::bad_cap_lmr, 0, 0, 1},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},

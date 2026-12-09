@@ -1,0 +1,54 @@
+pytest A2: Ran 5 tests in 23.138s OK 
+[ 35%] Built target bt_core
+[ 38%] Building CXX object CMakeFiles/perft.dir/src/perft_main.cpp.o
+[ 45%] Built target blackthink
+[ 48%] Building CXX object CMakeFiles/test_perft.dir/tests/test_perft.cpp.o
+[ 54%] Built target bt_selfplay
+[ 58%] Building CXX object CMakeFiles/test_search.dir/tests/test_search.cpp.o
+[ 61%] Building CXX object CMakeFiles/test_uci.dir/tests/test_uci.cpp.o
+[ 64%] Linking CXX executable test_perft
+[ 67%] Linking CXX executable perft
+[ 67%] Built target test_perft
+[ 70%] Building CXX object CMakeFiles/test_nnue.dir/tests/test_nnue.cpp.o
+[ 70%] Built target perft
+[ 77%] Built target test_nnue_kb
+[ 80%] Building CXX object CMakeFiles/gen_testnet.dir/tests/gen_testnet.cpp.o
+[ 83%] Linking CXX executable gen_testnet
+[ 83%] Built target gen_testnet
+[ 87%] Building CXX object CMakeFiles/bench_nnue.dir/tests/bench_nnue.cpp.o
+[ 90%] Linking CXX executable test_uci
+[ 90%] Built target test_uci
+[ 93%] Linking CXX executable bench_nnue
+[ 96%] Linking CXX executable test_search
+[ 96%] Built target bench_nnue
+[ 96%] Built target test_search
+[100%] Linking CXX executable test_nnue
+[100%] Built target test_nnue
+build EXIT=0
+Test project /home/user/bt-n4/build
+    Start 1: perft
+1/9 Test #1: perft ............................   Passed    0.88 sec
+    Start 2: search
+2/9 Test #2: search ...........................   Passed   11.13 sec
+    Start 3: uci
+3/9 Test #3: uci ..............................   Passed    1.78 sec
+    Start 4: see
+4/9 Test #4: see ..............................   Passed    0.63 sec
+    Start 5: sprt
+5/9 Test #5: sprt .............................   Passed    0.51 sec
+    Start 6: nnue
+6/9 Test #6: nnue .............................   Passed  373.52 sec
+    Start 7: nnue_kb
+7/9 Test #7: nnue_kb ..........................   Passed    0.54 sec
+    Start 8: nnue_train
+8/9 Test #8: nnue_train .......................   Passed    0.13 sec
+    Start 9: nnue_datagen_native
+9/9 Test #9: nnue_datagen_native ..............   Passed    5.13 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) = 394.26 sec
+export 1500 games: serial 33.862417418 s, 4 workers 8.522006407 s
+export outputs byte-identical (serial vs 4 workers)
+{"filters":{"check":7076,"duplicate":72,"large_score":4741,"mate":1220,"tactical_bestmove":10882,"unfinished":294},"games":1500,"phase_counts":{"train:endgame":9239,"train:middlegame":11756,"train:opening":10002,"validation:endgame":919,"validation:middlegame":1272,"validation:opening":1064},"positi
+chain done

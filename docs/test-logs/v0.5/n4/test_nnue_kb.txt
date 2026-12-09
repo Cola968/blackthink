@@ -1,0 +1,7 @@
+H=32 scheme=0: 9264 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=256 scheme=0: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=32 scheme=1: 9264 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+H=256 scheme=1: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+Finny: 8 refreshes, 4 cache hits
+OK
+EXIT=0

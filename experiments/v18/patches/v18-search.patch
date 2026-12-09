@@ -1,0 +1,99 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -22,6 +22,7 @@
+   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
+   std::memset(corr_cont_, 0, sizeof(corr_cont_));
+   for (auto& k : killers_) k[0] = k[1] = Move();
++  for (auto& row : counters_) std::fill(std::begin(row), std::end(row), Move());
+   tt.clear();
+ }
+ 
+@@ -135,7 +136,9 @@
+   if (ply >= 1 && stack_piece_[ply] != NO_PIECE) upd(corr_cont_[stack_piece_[ply]][stack_to_[ply]]);
+ }
+ 
+-void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
++void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool use_counter) const {
++  const Move counter = params.counter_move && use_counter && ply >= 1 && stack_piece_[ply] != NO_PIECE
++                       ? counters_[stack_piece_[ply]][stack_to_[ply]] : Move();
+   for (int i = 0; i < l.n; ++i) {
+     Move m = l.m[i];
+     int s;
+@@ -147,6 +150,7 @@
+     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
+     else if (m == killers_[ply][0]) s = (1 << 22);
+     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
++    else if (m == counter) s = (1 << 22) - 2;
+     else {
+       s = history_[pos_.side][m.from()][m.to()];
+       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
+@@ -214,10 +218,19 @@
+   for (Move m : all) {
+     if (in_check || m.is_promo()) { l.add(m); continue; }
+     // Captures that lose material by static exchange are not worth searching at the horizon.
+-    if (m.is_capture() && see_ge(pos_, m, 0)) l.add(m);
++    if (m.is_capture() && see_ge(pos_, m, 0)) { l.add(m); continue; }
++    // A material-losing capture can still be forcing if it gives check.
++    // Probe the legal move without changing the evaluator or repetition stack.
++    if (params.q_check_capture && m.is_capture()) {
++      Undo probe;
++      pos_.make(m, probe);
++      const bool gives_check = pos_.in_check();
++      pos_.unmake(m, probe);
++      if (gives_check) l.add(m);
++    }
+   }
+   int scores[256];
+-  score_moves(l, scores, ply, tt_move);
++  score_moves(l, scores, ply, tt_move, false);
+   for (int i = 0; i < l.n; ++i) {
+     pick(l, scores, i);
+     Undo u;
+@@ -420,6 +433,8 @@
+         pv_len_[ply] = pv_len_[ply + 1];
+         if (s >= beta) {
+           if (quiet) {
++            if (params.counter_move && ply >= 1 && stack_piece_[ply] != NO_PIECE)
++              counters_[stack_piece_[ply]][stack_to_[ply]] = m;
+             if (!(killers_[ply][0] == m)) { killers_[ply][1] = killers_[ply][0]; killers_[ply][0] = m; }
+             if (params.hist_gravity) {
+               // The cutoff move is rewarded, every quiet move searched before it is penalised.
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,8 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int counter_move=0; // previous-move-conditioned quiet reply ordering
++  int q_check_capture=0; // keep SEE-negative checking captures in qsearch
+   int soft_use=50; // percentage of existing soft allocation before next iteration
+   int time_moves=30; // assumed moves left with no movestogo
+   int tt_cut_hist=0; // learn quiet move from a verified TT fail-high
+@@ -94,7 +96,7 @@
+   int negamax(int depth, int alpha, int beta, int ply, int check_hint = -1);
+   int qsearch(int alpha, int beta, int ply, int check_hint = -1);
+   bool is_repetition() const;
+-  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
++  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool use_counter = true) const;
+   int cont_score(int ply, int piece, int to) const;
+   int correction(int ply) const;
+   void update_correction(int ply, int diff, int depth);
+@@ -115,6 +117,7 @@
+   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
+   int pv_len_[MAX_PLY + 1] = {};
+   Move killers_[MAX_PLY + 1][2];
++  Move counters_[12][64] = {};
+   int history_[2][64][64] = {};
+   std::vector<std::int16_t> cont_ = std::vector<std::int16_t>(2 * 12 * 64 * 12 * 64, 0);  // [table][prev piece][prev to][piece][to]
+   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -12,6 +12,8 @@
+ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
++      {"CounterMove", &SearchParams::counter_move, 0, 0, 1},
++      {"QCheckCapture", &SearchParams::q_check_capture, 0, 0, 1},
+       {"SoftUse", &SearchParams::soft_use, 50, 25, 100},
+       {"TimeMoves", &SearchParams::time_moves, 30, 15, 50},
+       {"TTCutHist", &SearchParams::tt_cut_hist, 0, 0, 1},

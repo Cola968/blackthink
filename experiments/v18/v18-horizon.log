@@ -1,0 +1,2 @@
+classical [(-680, ('cp', '-845'), 'info depth 1 seldepth 5 score cp -845 nodes 14 nps 291666 hashfull 0 time 0 pv e6e7'), (-680, ('mate', '-1'), 'info depth 1 seldepth 7 score mate -1 nodes 23 nps 365079 hashfull 0 time 0 pv e6e7')]
+N3 [(-680, ('cp', '-854'), 'info depth 1 seldepth 5 score cp -854 nodes 14 nps 250000 hashfull 0 time 0 pv e6e7'), (-680, ('mate', '-1'), 'info depth 1 seldepth 7 score mate -1 nodes 24 nps 244897 hashfull 0 time 0 pv e6e7')]

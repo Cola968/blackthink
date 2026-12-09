@@ -188,8 +188,8 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
 
   MoveList all;
-  generate_legal(pos_, all);
-  if (all.n == 0) return in_check ? -VALUE_MATE + ply : 0;
+  generate_moves(pos_, all, !in_check);
+  if (all.n == 0 && (in_check || !has_legal_move(pos_))) return in_check ? -VALUE_MATE + ply : 0;  // checkmate / stalemate (the noisy-only list is empty in most quiet positions)
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   TTEntry e;

@@ -1,0 +1,9 @@
+V11-N3: 2487.4 Elo, 95% paired bootstrap CI [2432.2, 2552.0], 120 games
+  badchess: 20 games, 95.0%, reference 1927
+  zugblitz: 20 games, 80.0%, reference 2182
+  robocide: 20 games, 72.5%, reference 2180
+  cinnamon: 20 games, 52.5%, reference 2324
+  loki: 20 games, 77.5%, reference 2426
+  supernova: 20 games, 45.0%, reference 2679
+  time forfeits: candidate 0, reference 1
+Self-measured CCRL-Blitz-anchored experimental estimate; not an official rating; time/hardware mismatch not in CI.

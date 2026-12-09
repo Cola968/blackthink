@@ -66,3 +66,4 @@ int evaluate(const Position& pos) {
   return pos.side == WHITE ? score : -score;
 }
 }  // namespace bt
+

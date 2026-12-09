@@ -8,6 +8,27 @@ const int DIAG[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 const int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
 
+// Precompute ordered leaper destinations and directional masks. Direction
+// ordering remains identical to the mailbox generator (including tie breaks).
+struct MoveGeometry {
+  int knight[64][8]{}, king[64][8]{};
+  U64 ray[64][8]{};
+  constexpr MoveGeometry() {
+    constexpr int kn[8][2]={{1,2},{2,1},{-1,2},{-2,1},{1,-2},{2,-1},{-1,-2},{-2,-1}};
+    constexpr int kg[8][2]={{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}};
+    constexpr int dirs[8][2]={{1,1},{1,-1},{-1,1},{-1,-1},{1,0},{-1,0},{0,1},{0,-1}};
+    for(int q=0;q<64;++q) {
+      for(int i=0;i<8;++i) {
+        const int x=q%8, y=q/8;
+        auto target=[&](const int* d) { int f=x+d[0],r=y+d[1]; return f>=0&&f<8&&r>=0&&r<8 ? r*8+f : -1; };
+        knight[q][i]=target(kn[i]); king[q][i]=target(kg[i]);
+        int f=x+dirs[i][0],r=y+dirs[i][1];
+        while(f>=0&&f<8&&r>=0&&r<8) {ray[q][i]|=U64(1)<<(r*8+f);f+=dirs[i][0];r+=dirs[i][1];}
+      }
+    }
+  }
+};
+constexpr MoveGeometry GEO{};
 // A visitor returns true to stop generation; false continues in the original order.
 template <class Add>
 bool add_pawn(Add& add, int from, int to, bool cap) {
@@ -23,7 +44,7 @@ bool add_pawn(Add& add, int from, int to, bool cap) {
 template <bool Tactical, class Add>
 bool pseudo(const Position& pos, Add&& add) {
   const Color us = pos.side, them = ~us;
-  const U64 enemy = pos.occupied(them);
+  const U64 enemy = pos.occupied(them), occupied = pos.occupied();
   for (U64 own = pos.occupied(us); own; own &= own - 1) {
     const int sq = __builtin_ctzll(own);
     const int p = pos.piece_on(sq);
@@ -49,14 +70,16 @@ bool pseudo(const Position& pos, Add&& add) {
       }
       case KNIGHT:
       case KING: {
-        const bool kn = type_of(p) == KNIGHT;
+        const int* targets = type_of(p) == KNIGHT ? GEO.knight[sq] : GEO.king[sq];
         for (int i = 0; i < 8; ++i) {
-          const int* d = kn ? KN[i] : KG[i];
-          if (!ok(f + d[0], r + d[1])) continue;
-          const int t = (r + d[1]) * 8 + f + d[0], tp = pos.piece_on(t);
-          if (tp == NO_PIECE) {
-            if (!Tactical && add(Move(sq, t, QUIET))) return true;
-          } else if ((enemy & (U64(1) << t)) && add(Move(sq, t, CAPTURE))) return true;
+          const int t = targets[i];
+          if (t < 0) continue;
+          const U64 bit = U64(1) << t;
+          if (enemy & bit) {
+            if (add(Move(sq, t, CAPTURE))) return true;
+          } else if constexpr (!Tactical) {
+            if (!(occupied & bit) && add(Move(sq, t, QUIET))) return true;
+          }
         }
         break;
       }
@@ -66,18 +89,26 @@ bool pseudo(const Position& pos, Add&& add) {
           const bool diag = k < 4;
           if (diag && t == ROOK) continue;
           if (!diag && t == BISHOP) continue;
-          const int* d = diag ? DIAG[k] : ORTH[k - 4];
-          int x = f + d[0], y = r + d[1];
-          while (ok(x, y)) {
-            const int to = y * 8 + x, tp = pos.piece_on(to);
-            if (tp == NO_PIECE) {
-              if (!Tactical && add(Move(sq, to, QUIET))) return true;
-            } else {
-              if ((enemy & (U64(1) << to)) && add(Move(sq, to, CAPTURE))) return true;
-              break;
-            }
-            x += d[0]; y += d[1];
+          const U64 ray = GEO.ray[sq][k];
+          if constexpr (Tactical) {
+            if (!(ray & enemy)) continue;
           }
+          const U64 blockers = ray & occupied;
+          const bool ascending = k == 0 || k == 2 || k == 4 || k == 6;
+          int first = blockers ? (ascending ? __builtin_ctzll(blockers) : 63 - __builtin_clzll(blockers)) : -1;
+          if constexpr (!Tactical) {
+            U64 quiet = ray;
+            if (first >= 0) {
+              U64 bit = U64(1) << first;
+              quiet &= ascending ? bit - 1 : ~(bit | (bit - 1));
+            }
+            while (quiet) {
+              int to = ascending ? __builtin_ctzll(quiet) : 63 - __builtin_clzll(quiet);
+              if (add(Move(sq, to, QUIET))) return true;
+              quiet ^= U64(1) << to;
+            }
+          }
+          if (first >= 0 && (enemy & (U64(1) << first)) && add(Move(sq, first, CAPTURE))) return true;
         }
       }
     }
@@ -111,11 +142,7 @@ struct LegalFilter {
   bool operator()(Move m) {
     if (!in_check && m.from() != king && m.flags() != EP_CAPTURE &&
         !(pinned & (U64(1) << m.from()))) return true;
-    Undo u;
-    pos.make(m, u);
-    const bool legal = !pos.attacked(m.from() == king ? m.to() : king, ~us);
-    pos.unmake(m, u);
-    return legal;
+    return pos.legal_after(m);
   }
 };
 }  // namespace
@@ -155,3 +182,4 @@ Move parse_uci_move(Position& pos, const std::string& s) {
   return Move();
 }
 }  // namespace bt
+

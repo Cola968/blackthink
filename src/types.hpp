@@ -36,3 +36,4 @@ struct Move {
   std::string str() const;
 };
 }  // namespace bt
+

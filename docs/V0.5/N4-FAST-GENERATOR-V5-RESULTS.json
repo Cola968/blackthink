@@ -1,0 +1,91 @@
+{
+  "checkreuse-vs-v4.json": {
+    "games_per_run": 8,
+    "plies": 918,
+    "samples": 288,
+    "exact_non_timing_parity": true,
+    "times_s": {
+      "base": [
+        0.42250566799975786,
+        0.46464181000010285,
+        0.392901060999975
+      ],
+      "candidate": [
+        0.38540608899984363,
+        0.3703264699997817,
+        0.3693817889998172
+      ]
+    },
+    "speedup": 1.1409005356814135
+  },
+  "allocation-vs-checkreuse.json": {
+    "games_per_run": 8,
+    "plies": 918,
+    "samples": 288,
+    "exact_non_timing_parity": true,
+    "times_s": {
+      "base": [
+        0.43836590200044157,
+        0.3685845150002933,
+        0.37082850400020106
+      ],
+      "candidate": [
+        0.4851756509997358,
+        0.3487745900001755,
+        0.34958320099940465
+      ]
+    },
+    "speedup": 1.0607732377873402
+  },
+  "pgo-vs-v4.json": {
+    "games_per_run": 8,
+    "plies": 918,
+    "samples": 288,
+    "exact_non_timing_parity": true,
+    "times_s": {
+      "base": [
+        0.3664929070000653,
+        0.36793410000063886,
+        0.3631100399998104
+      ],
+      "candidate": [
+        0.35125255699949776,
+        0.31949130699922534,
+        0.33486128999993525
+      ]
+    },
+    "speedup": 1.0944618501593188
+  },
+  "pgo-vs-original.json": {
+    "games_per_run": 8,
+    "plies": 918,
+    "samples": 288,
+    "exact_non_timing_parity": true,
+    "times_s": {
+      "base": [
+        2.662427297999784,
+        2.9306372040000497,
+        2.809683646999474
+      ],
+      "candidate": [
+        0.31885932400018646,
+        0.33066796099956264,
+        0.7246873619997132
+      ]
+    },
+    "speedup": 8.496993898369217
+  },
+  "parity64": {
+    "games": 64,
+    "plies": 7984,
+    "samples": 2513,
+    "exact_non_timing_parity": true
+  },
+  "tactical": {
+    "positions": 125184,
+    "legal": 3669315,
+    "tactical": 466582,
+    "digest": "462090131095bdf1"
+  },
+  "test_search": "all passed"
+}

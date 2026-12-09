@@ -16,9 +16,14 @@ The default game count targets 25 M unique rows with ~10 % margin (25e6 / 23.8 =
 (about 22 h for 1.15 M games); the 4-vCPU cloud VM manages ~450 games/min (about 43 h).
 """
 import argparse
+import contextlib
+import hashlib
 import json
+import math
+import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -29,8 +34,76 @@ PY = sys.executable
 def log(root, msg):
     line = time.strftime("%Y-%m-%dT%H:%M:%SZ ", time.gmtime()) + msg
     print(line, flush=True)
-    with open(root / "campaign.log", "a") as f:
+    with open(root / "campaign.log", "a", encoding="utf-8") as f:
         f.write(line + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+@contextlib.contextmanager
+def campaign_lock(root):
+    """OS-owned lock: after a crash Windows releases it, so the same campaign can resume safely."""
+    path = root / ".n4-campaign.lock"
+    try:
+        handle = path.open("a+b")
+    except PermissionError as exc:
+        raise SystemExit("N4 campaign already has an owner; refusing a duplicate process") from exc
+    with handle as f:
+        if os.name == "nt":
+            import msvcrt
+            f.seek(0)
+            try:
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError as exc:
+                raise SystemExit("N4 campaign already has an owner; refusing a duplicate process") from exc
+        else:
+            import fcntl
+            try:
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as exc:
+                raise SystemExit("N4 campaign already has an owner; refusing a duplicate process") from exc
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                f.seek(0)
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+
+
+def atomic_text(path, text):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".n4-tmp-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def extended_game_count(target_positions, packed_positions, games):
+    """Conservative deterministic extension based on the observed packed-row yield."""
+    if packed_positions >= target_positions:
+        return games
+    if packed_positions <= 0:
+        return games + 1000
+    per_game = packed_positions / max(1, games)
+    extra = max(1000, math.ceil((target_positions - packed_positions) / max(per_game, 1e-9) * 1.10))
+    return games + extra
 
 
 def run(root, cmd, name):
@@ -51,6 +124,8 @@ def main():
     ap.add_argument("--source-commit", default="unknown", help="git commit of the generator sources (bound into the data config)")
     ap.add_argument("--exclude-openings", type=Path)
     ap.add_argument("--games", type=int, default=1150000)
+    ap.add_argument("--target-positions", type=int, default=25000000,
+                    help="minimum total packed train + validation positions; add deterministic games until reached")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--nodes", type=int, default=4000)
     ap.add_argument("--fast-nodes", type=int, default=400)
@@ -69,11 +144,60 @@ def main():
     st.mkdir(parents=True, exist_ok=True)
     if a.status:
         done = sorted(p.stem for p in st.glob("*.done"))
-        print(json.dumps({"done": done, "games": len(list((root / "data" / "games").glob("*.json"))) if (root / "data" / "games").exists() else 0}))
+        games = len(list((root / "data" / "games").glob("*.json"))) if (root / "data" / "games").exists() else 0
+        rows = None
+        manifest = root / "pack" / "manifest.json"
+        if manifest.is_file():
+            counts = json.loads(manifest.read_text(encoding="utf-8"))["rows"]
+            rows = int(counts["train"]) + int(counts["validation"])
+        print(json.dumps({"done": done, "games": games, "packed_positions": rows}))
         return
     for need in ("teacher", "engine", "native", "exclude_openings"):
         if getattr(a, need) is None:
             ap.error(f"--{need.replace('_', '-')} is required")
+
+    if not (a.target_positions > 0 and a.games > 0 and a.workers > 0):
+        ap.error("target positions, games, and workers must be positive")
+    if len(a.source_commit) != 40 or any(c not in "0123456789abcdef" for c in a.source_commit):
+        ap.error("--source-commit must be the full lowercase 40-character source SHA")
+    campaign_cfg = {
+        "campaign": "blackthink-n4-production",
+        "source_commit": a.source_commit,
+        "engine_sha256": sha256(a.engine),
+        "native_sha256": sha256(a.native),
+        "teacher_sha256": sha256(a.teacher),
+        "excluded_openings_sha256": sha256(a.exclude_openings),
+        "initial_games": a.games,
+        "target_positions": a.target_positions,
+        "workers": a.workers,
+        "seed": a.seed,
+        "nodes": a.nodes,
+        "fast_nodes": a.fast_nodes,
+        "hash_mb": a.hash_mb,
+        "random_plies": a.random_plies,
+        "sample_every": a.sample_every,
+        "training_labels": "Blackthink N3 only",
+    }
+    campaign_path = root / "campaign-config.json"
+    canonical_cfg = json.dumps(campaign_cfg, sort_keys=True, indent=2) + "\n"
+    try:
+        fd = os.open(campaign_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        if campaign_path.read_text(encoding="utf-8") != canonical_cfg:
+            raise SystemExit("campaign configuration differs from the frozen run; use the original command and inputs")
+    else:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write(canonical_cfg)
+            f.flush()
+            os.fsync(f.fileno())
+    range_path = st / "current-games.json"
+    if range_path.exists():
+        saved_games = int(json.loads(range_path.read_text(encoding="utf-8"))["games"])
+        if saved_games < a.games:
+            raise SystemExit("saved deterministic game range is smaller than the frozen initial range")
+        a.games = saved_games
+    else:
+        atomic_text(range_path, json.dumps({"games": a.games}, sort_keys=True) + "\n")
 
     def stage(name, fn):
         if (st / f"{name}.done").exists():
@@ -118,9 +242,35 @@ def main():
         src = root / ("mix" if (root / "mix").exists() else "pack")
         run(root, [PY, TOOLS / "n3_pack_split.py", "split", "--pack", src, "--out", root / "kit" / "parts", "--part-mb", 90], "kit")
 
-    for name, fn in (("gen", gen), ("export", export), ("pack", pack), ("qc", qc), ("mix", mix), ("kit", kit)):
-        stage(name, fn)
-    log(root, "campaign complete")
+    with campaign_lock(root):
+        # Generate, export and pack until the requested number of unique rows exists.
+        # The generator resumes by deterministic game index; derived artifacts are rebuilt
+        # only when new games have been added. No data are silently thrown away.
+        while True:
+            stage("gen", gen)
+            stage("export", export)
+            stage("pack", pack)
+            counts = json.loads((root / "pack" / "manifest.json").read_text(encoding="utf-8"))["rows"]
+            rows = int(counts["train"]) + int(counts["validation"])
+            log(root, f"PACKED positions={rows} target={a.target_positions} games={a.games}")
+            if rows >= a.target_positions:
+                break
+            old_games = a.games
+            a.games = extended_game_count(a.target_positions, rows, a.games)
+            atomic_text(range_path, json.dumps({"games": a.games}, sort_keys=True) + "\n")
+            log(root, f"target shortfall; extending deterministic game range {old_games}..{a.games - 1}")
+            for name in ("gen", "export", "pack"):
+                (st / f"{name}.done").unlink(missing_ok=True)
+
+        for name, fn in (("qc", qc), ("mix", mix), ("kit", kit)):
+            stage(name, fn)
+        atomic_text(root / "campaign-complete.json", json.dumps({
+            "campaign_config_sha256": sha256(campaign_path),
+            "packed_positions": rows,
+            "games": a.games,
+            "completed_utc": time.strftime("%FT%TZ", time.gmtime()),
+        }, sort_keys=True, indent=2) + "\n")
+        log(root, "campaign complete")
 
 
 if __name__ == "__main__":

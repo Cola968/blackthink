@@ -23,6 +23,9 @@ import numpy as np
 import torch
 
 NUM_FEATURES, PAD = 768, 768
+KING_BUCKETS = 8                                  # BT-A2 (docs/V0.5/N4-ARCH.md): 8 king buckets x 768 features
+NUM_FEATURES_KB, PAD_KB = NUM_FEATURES * KING_BUCKETS, NUM_FEATURES * KING_BUCKETS
+_NPM = [0, 3, 3, 5, 9, 0]                        # non-pawn material values for output-bucket scheme 1
 BUCKETS = 8
 QA, QB, SCALE = 255, 64, 400
 CLIP = 1.98          # weights are kept in [-CLIP, CLIP]: |W0q|,|b0q| <= 505 and |W1q| <= 127 (CONTRACT.md section 1 / 2)
@@ -121,9 +124,10 @@ def load_split(pack_dir, split, max_shards=0):
     return np.concatenate(parts, axis=0)
 
 
-def decode(rec):
+def decode(rec, arch=1, scheme=0):
     """rec: uint8 tensor (B, 32) -> dict of tensors. Pure torch, runs on any device.
-    Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row)."""
+    Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2): king-bucketed features
+    (pad = 6144) and, with scheme 1, output buckets by non-pawn material (src/nnue.cpp is the reference)."""
     B = rec.shape[0]
     dev = rec.device
     r = rec.long()
@@ -142,24 +146,39 @@ def decode(rec):
     def feats(persp):  # persp: (B,) 0 white / 1 black
         rel = (color != persp.unsqueeze(1)).long()
         osq = sq ^ (56 * persp.unsqueeze(1))
-        return torch.where(valid, rel * 384 + typ * 64 + osq, torch.full_like(code, PAD))
+        if arch == 1:
+            return torch.where(valid, rel * 384 + typ * 64 + osq, torch.full_like(code, PAD))
+        own_king = valid & (typ == 5) & (color == persp.unsqueeze(1))
+        ksq = (own_king.long() * sq).sum(1)                       # exactly one own king in every legal position
+        ko = ksq ^ (56 * persp)
+        bucket = ((ko >> 3) >> 1) * 2 + ((ko & 7) >> 2)           # 4 rank pairs x 2 board halves; no mirroring (exact A1 widening)
+        f = bucket.unsqueeze(1) * 768 + rel * 384 + typ * 64 + osq
+        return torch.where(valid, f, torch.full_like(code, PAD_KB))
 
-    return {"f_stm": feats(stm), "f_nstm": feats(1 - stm), "bucket": ((bits.sum(1) - 2) // 4).clamp(0, BUCKETS - 1),
+    if scheme == 1:
+        npm = (torch.tensor(_NPM, device=dev)[typ] * valid.long()).sum(1)
+        out_bucket = (npm // 8).clamp(0, BUCKETS - 1)
+    else:
+        out_bucket = ((bits.sum(1) - 2) // 4).clamp(0, BUCKETS - 1)
+    return {"f_stm": feats(stm), "f_nstm": feats(1 - stm), "bucket": out_bucket,
             "score": score.float(), "wdl": r[:, 26], "pieces": bits.sum(1),
             "classical": classical_cp(color, typ, valid, sq.expand(B, 64), stm)}
 
 
 # ------------------------------------------------------------------ model
 class BTNet(torch.nn.Module):
-    def __init__(self, hidden, seed, qat=False, residual=False):
+    def __init__(self, hidden, seed, qat=False, residual=False, arch=1, scheme=0):
         super().__init__()
         g = torch.Generator().manual_seed(seed)
         self.hidden = hidden
+        self.arch, self.scheme = arch, scheme
+        nf = NUM_FEATURES_KB if arch == 2 else NUM_FEATURES
+        self.nf = self.pad = nf
         self.qat = qat
         self.residual = residual  # prediction = classical evaluation + net (experiment H); the exported net is only the residual
-        w0 = torch.randn(NUM_FEATURES + 1, hidden, generator=g) * 0.08
-        w0[PAD] = 0
-        self.ft = torch.nn.EmbeddingBag(NUM_FEATURES + 1, hidden, mode="sum", padding_idx=PAD, _weight=w0)
+        w0 = torch.randn(nf + 1, hidden, generator=g) * 0.08
+        w0[nf] = 0
+        self.ft = torch.nn.EmbeddingBag(nf + 1, hidden, mode="sum", padding_idx=nf, _weight=w0)
         self.b0 = torch.nn.Parameter(torch.zeros(hidden))
         self.w1 = torch.nn.Parameter(torch.randn(BUCKETS, 2 * hidden, generator=g) * (0.5 / math.sqrt(hidden)))
         self.b1 = torch.nn.Parameter(torch.zeros(BUCKETS))
@@ -180,8 +199,8 @@ class BTNet(torch.nn.Module):
         truncation); False: plain float weights."""
         if self.qat if qat is None else qat:
             w0, bias0, w1, bias1 = self.grid_params()
-            a0 = torch.nn.functional.embedding_bag(f_stm, w0, None, mode="sum", padding_idx=PAD)
-            b0 = torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=PAD)
+            a0 = torch.nn.functional.embedding_bag(f_stm, w0, None, mode="sum", padding_idx=self.pad)
+            b0 = torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=self.pad)
             a = torch.clamp(a0 + bias0, 0, 1) ** 2
             b = torch.clamp(b0 + bias0, 0, 1) ** 2
             return (torch.cat([a, b], dim=1) * w1[bucket]).sum(1) + bias1[bucket]
@@ -193,9 +212,18 @@ class BTNet(torch.nn.Module):
     @torch.no_grad()
     def clip_(self):
         self.ft.weight.clamp_(-CLIP, CLIP)
-        self.ft.weight[PAD].zero_()
+        self.ft.weight[self.pad].zero_()
         self.b0.clamp_(-CLIP, CLIP)
         self.w1.clamp_(-CLIP, CLIP)
+
+
+def widen_to_kb(state):
+    """BT-A1 weights -> BT-A2 weights computing exactly the same function: every king bucket starts as a copy of the 768 A1 rows
+    (the pad row stays zero). Output weights and biases are unchanged (output-bucket scheme 0 is the same piece-count rule)."""
+    w = state["ft.weight"]
+    out = dict(state)
+    out["ft.weight"] = torch.cat([w[:NUM_FEATURES].repeat(KING_BUCKETS, 1), w[NUM_FEATURES:]], dim=0)
+    return out
 
 
 def targets(d, lam):
@@ -219,7 +247,7 @@ def loss_of(net, d, lam):
 def evaluate_split(net, data, lam, device, batch=65536):
     total, n = 0.0, 0
     for s in range(0, data.shape[0], batch):
-        d = decode(data[s:s + batch].to(device))
+        d = decode(data[s:s + batch].to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0))
         total += loss_of(net, d, lam).item() * d["bucket"].shape[0]
         n += d["bucket"].shape[0]
     return total / max(n, 1)
@@ -267,8 +295,9 @@ def train(args):
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
            **({"residual": True} if args.residual else {}),
+           **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
-           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
+           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
     if cfg_path.exists():
         if json.loads(cfg_path.read_text()) != cfg:
@@ -286,7 +315,9 @@ def train(args):
     total_steps = steps_per_epoch * args.epochs
 
     torch.manual_seed(args.seed)
-    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual).to(device)
+    if args.arch == 1 and args.bucket_scheme != 0:
+        raise SystemExit("bucket scheme 1 needs --arch 2")
+    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme).to(device)
     opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
     step = 0
     ck = out / "checkpoint.pt"
@@ -300,12 +331,18 @@ def train(args):
         # Warm start (N3 from N2): weights only, fresh optimizer and schedule. Same checks as Codex' implementation.
         init_state = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
         init_cfg = init_state.get("config", {})
-        if (init_cfg.get("arch") != "BT-A1" or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
+        want = "BT-A2" if args.arch == 2 else "BT-A1"
+        # an A1 checkpoint may seed an A2 net (function-preserving, see widen_to_kb); everything else must match exactly
+        ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0)
+        if (not ok_arch or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
                 or bool(init_cfg.get("residual")) != bool(args.residual)):
             raise SystemExit("initial checkpoint rejected: arch, hidden size, QAT or residual mode differs")
         if "model" not in init_state or "ft.weight" not in init_state["model"]:
             raise SystemExit("initial checkpoint rejected: missing model weights")
-        net.load_state_dict(init_state["model"], strict=True)
+        model_state = init_state["model"]
+        if want == "BT-A2" and init_cfg.get("arch") == "BT-A1":
+            model_state = widen_to_kb(model_state)
+        net.load_state_dict(model_state, strict=True)
         print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
     metrics = out / "metrics.jsonl"
 
@@ -325,7 +362,7 @@ def train(args):
         g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
         perm = torch.randperm(n, generator=g)
         batch_idx = perm[k * args.batch:(k + 1) * args.batch]
-        d = decode(train_data[batch_idx.to(train_data.device)].to(device))
+        d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme)
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
         opt.zero_grad(set_to_none=True)
@@ -368,6 +405,8 @@ def main():
     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
     p.add_argument("--residual", action="store_true",
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
+    p.add_argument("--arch", type=int, choices=(1, 2), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4)")
+    p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2)")
     p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")

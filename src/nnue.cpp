@@ -40,16 +40,40 @@ int feature_index(int perspective, int piece, int sq) {
   return rel * 384 + type_of(piece) * 64 + oriented;
 }
 
-int output_bucket(const Position& pos) {
+KingState king_state(int perspective, int ksq) {
+  int o = perspective == WHITE ? ksq : (ksq ^ 56);  // own side at the bottom
+  KingState ks;                                       // no mirroring: a BT-A1 net widens exactly (docs/V0.5/N4-ARCH.md)
+  ks.mirror = false;
+  ks.bucket = ((o >> 3) >> 1) * 2 + ((o & 7) >> 2);   // 4 rank pairs x 2 board halves (files a-d / e-h)
+  return ks;
+}
+
+int feature_index_kb(int perspective, int piece, int sq, KingState ks) {
+  const int rel = color_of(piece) == perspective ? 0 : 1;
+  int oriented = perspective == WHITE ? sq : (sq ^ 56);
+  if (ks.mirror) oriented ^= 7;
+  return ks.bucket * NUM_FEATURES + rel * 384 + type_of(piece) * 64 + oriented;
+}
+
+int output_bucket(const Position& pos, std::uint32_t scheme) {
+  if (scheme == BUCKETS_NON_PAWN_MATERIAL) {
+    // knight/bishop 3, rook 5, queen 9, both sides (0..62) -> 8 buckets of width 8 (pawns do not count)
+    const int npm = 3 * __builtin_popcountll(pos.pieces(WHITE, KNIGHT) | pos.pieces(WHITE, BISHOP)) +
+                    3 * __builtin_popcountll(pos.pieces(BLACK, KNIGHT) | pos.pieces(BLACK, BISHOP)) +
+                    5 * (__builtin_popcountll(pos.pieces(WHITE, ROOK)) + __builtin_popcountll(pos.pieces(BLACK, ROOK))) +
+                    9 * (__builtin_popcountll(pos.pieces(WHITE, QUEEN)) + __builtin_popcountll(pos.pieces(BLACK, QUEEN)));
+    return std::clamp(npm / 8, 0, BUCKETS - 1);
+  }
   int n = __builtin_popcountll(pos.occupied());
   return std::clamp((n - 2) / 4, 0, BUCKETS - 1);
 }
 
-int active_features(const Position& pos, int perspective, int* out) {
+int active_features(const Position& pos, int perspective, int* out, bool king_buckets) {
   int n = 0;
+  const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective))) : KingState{};
   for (int sq = 0; sq < 64; ++sq) {
     int p = pos.piece_on(sq);
-    if (p != NO_PIECE) out[n++] = feature_index(perspective, p, sq);
+    if (p != NO_PIECE) out[n++] = king_buckets ? feature_index_kb(perspective, p, sq, ks) : feature_index(perspective, p, sq);
   }
   return n;
 }
@@ -79,20 +103,24 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   };
   if (!data || size < HEADER_BYTES) return fail("BTNN: file shorter than the 128-byte header");
   if (std::memcmp(data, "BTNN", 4) != 0) return fail("BTNN: wrong magic");
-  if (rd<std::uint32_t>(data + 4) != FILE_VERSION) return fail("BTNN: unsupported version");
-  if (rd<std::uint32_t>(data + 8) != ARCH_ID) return fail("BTNN: unsupported architecture id");
-  if (rd<std::uint32_t>(data + 12) != FEATURE_SET) return fail("BTNN: unsupported feature set");
-  if (rd<std::uint32_t>(data + 16) != NUM_FEATURES) return fail("BTNN: wrong feature count");
+  const std::uint32_t version = rd<std::uint32_t>(data + 4);
+  if (version != FILE_VERSION && version != FILE_VERSION_2) return fail("BTNN: unsupported version");
+  const bool kb = version == FILE_VERSION_2;
+  if (rd<std::uint32_t>(data + 8) != (kb ? ARCH_ID_2 : ARCH_ID)) return fail("BTNN: unsupported architecture id");
+  if (rd<std::uint32_t>(data + 12) != (kb ? FEATURE_SET_2 : FEATURE_SET)) return fail("BTNN: unsupported feature set");
+  const int NF = kb ? NUM_FEATURES_KB : NUM_FEATURES;
+  if (rd<std::uint32_t>(data + 16) != std::uint32_t(NF)) return fail("BTNN: wrong feature count");
   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
   if (hidden < MIN_HIDDEN || hidden > MAX_HIDDEN || hidden % HIDDEN_STEP != 0) return fail("BTNN: invalid hidden size");
   if (rd<std::uint32_t>(data + 24) != BUCKETS) return fail("BTNN: wrong output bucket count");
   if (rd<std::uint32_t>(data + 28) != ACTIVATION_SCRELU) return fail("BTNN: unsupported activation");
   if (rd<std::int32_t>(data + 32) != QA || rd<std::int32_t>(data + 36) != QB || rd<std::int32_t>(data + 40) != SCALE)
     return fail("BTNN: quantisation constants differ from the engine's");
-  if (rd<std::uint32_t>(data + 44) != 0) return fail("BTNN: unknown flags");
+  const std::uint32_t flags = rd<std::uint32_t>(data + 44);  // v1: must be 0; v2: output-bucket scheme
+  if (kb ? flags > BUCKETS_NON_PAWN_MATERIAL : flags != 0) return fail("BTNN: unknown flags");
   for (int i = 120; i < 128; ++i)
     if (data[i] != 0) return fail("BTNN: reserved header bytes are not zero");
-  const std::size_t payload = payload_bytes(int(hidden));
+  const std::size_t payload = payload_bytes(int(hidden), NF);
   if (rd<std::uint64_t>(data + 48) != payload) return fail("BTNN: payload size field does not match the hidden size");
   if (size != HEADER_BYTES + payload) return fail("BTNN: file size does not match the header");
   const auto sum = file_checksum(data, size);
@@ -101,13 +129,16 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   auto net = std::make_shared<Network>();
   const int H = int(hidden);
   net->hidden = H;
-  net->l0w = aligned_array<std::int16_t>(std::size_t(NUM_FEATURES) * H);
+  net->arch = kb ? 2 : 1;
+  net->num_features = NF;
+  net->bucket_scheme = kb ? flags : BUCKETS_PIECE_COUNT;
+  net->l0w = aligned_array<std::int16_t>(std::size_t(NF) * H);
   net->l0b = aligned_array<std::int16_t>(H);
   net->l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * H);
   net->l1b = aligned_array<std::int32_t>(BUCKETS);
   const std::uint8_t* p = data + HEADER_BYTES;
-  std::memcpy(net->l0w.get(), p, std::size_t(NUM_FEATURES) * H * 2); p += std::size_t(NUM_FEATURES) * H * 2;
-  std::memcpy(net->l0b.get(), p, std::size_t(H) * 2);                 p += std::size_t(H) * 2;
+  std::memcpy(net->l0w.get(), p, std::size_t(NF) * H * 2); p += std::size_t(NF) * H * 2;
+  std::memcpy(net->l0b.get(), p, std::size_t(H) * 2);      p += std::size_t(H) * 2;
   std::memcpy(net->l1w.get(), p, std::size_t(BUCKETS) * 2 * H * 2);   p += std::size_t(BUCKETS) * 2 * H * 2;
   std::memcpy(net->l1b.get(), p, std::size_t(BUCKETS) * 4);
   std::memcpy(net->provenance.data(), data + 88, 32);
@@ -115,7 +146,7 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
 
   // Overflow bounds (CONTRACT.md section 2): these make int16 accumulators and int32 SIMD lanes safe by construction.
   std::vector<int> max_abs(H, 0);
-  for (int f = 0; f < NUM_FEATURES; ++f)
+  for (int f = 0; f < NF; ++f)
     for (int i = 0; i < H; ++i) max_abs[i] = std::max(max_abs[i], std::abs(int(net->l0w[std::size_t(f) * H + i])));
   for (int i = 0; i < H; ++i)
     if (std::abs(int(net->l0b[i])) + ACC_BOUND_TERMS * max_abs[i] > 32767)
@@ -138,23 +169,25 @@ std::shared_ptr<const Network> load_file(const std::string& path, std::string& e
 }
 
 std::vector<std::uint8_t> serialise(const Network& net) {
-  const int H = net.hidden;
-  std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H), 0);
+  const int H = net.hidden, NF = net.num_features;
+  const bool kb = net.king_buckets();
+  std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H, NF), 0);
   std::memcpy(out.data(), "BTNN", 4);
-  wr<std::uint32_t>(&out[4], FILE_VERSION);
-  wr<std::uint32_t>(&out[8], ARCH_ID);
-  wr<std::uint32_t>(&out[12], FEATURE_SET);
-  wr<std::uint32_t>(&out[16], NUM_FEATURES);
+  wr<std::uint32_t>(&out[4], kb ? FILE_VERSION_2 : FILE_VERSION);
+  wr<std::uint32_t>(&out[8], kb ? ARCH_ID_2 : ARCH_ID);
+  wr<std::uint32_t>(&out[12], kb ? FEATURE_SET_2 : FEATURE_SET);
+  wr<std::uint32_t>(&out[16], std::uint32_t(NF));
+  if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme);
   wr<std::uint32_t>(&out[20], std::uint32_t(H));
   wr<std::uint32_t>(&out[24], BUCKETS);
   wr<std::uint32_t>(&out[28], ACTIVATION_SCRELU);
   wr<std::int32_t>(&out[32], QA);
   wr<std::int32_t>(&out[36], QB);
   wr<std::int32_t>(&out[40], SCALE);
-  wr<std::uint64_t>(&out[48], payload_bytes(H));
+  wr<std::uint64_t>(&out[48], payload_bytes(H, NF));
   std::memcpy(&out[88], net.provenance.data(), 32);
   std::uint8_t* p = out.data() + HEADER_BYTES;
-  std::memcpy(p, net.l0w.get(), std::size_t(NUM_FEATURES) * H * 2); p += std::size_t(NUM_FEATURES) * H * 2;
+  std::memcpy(p, net.l0w.get(), std::size_t(NF) * H * 2); p += std::size_t(NF) * H * 2;
   std::memcpy(p, net.l0b.get(), std::size_t(H) * 2);                p += std::size_t(H) * 2;
   std::memcpy(p, net.l1w.get(), std::size_t(BUCKETS) * 2 * H * 2);  p += std::size_t(BUCKETS) * 2 * H * 2;
   std::memcpy(p, net.l1b.get(), std::size_t(BUCKETS) * 4);
@@ -241,6 +274,19 @@ BT_TARGET_AVX2 void update_avx2(const Network& net, std::int16_t* child, const s
   }
 }
 
+BT_TARGET_AVX2 static void add_rows_avx2(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
+  const int H = net.hidden;
+  for (int k = 0; k < n; ++k) {
+    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
+    for (int i = 0; i < H; i += 16) {
+      __m256i a = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
+      const __m256i r = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i));
+      a = subtract ? _mm256_sub_epi16(a, r) : _mm256_add_epi16(a, r);
+      _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i), a);
+    }
+  }
+}
+
 namespace {
 BT_TARGET_AVX2 std::int64_t dense_half_avx2(const std::int16_t* acc, const std::int16_t* w, int H) {
   const __m256i zero = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
@@ -271,6 +317,7 @@ bool avx2_supported() {
   return ok;
 }
 #else
+static void add_rows_avx2(const Network&, std::int16_t*, const int*, int, bool) {}
 void refresh_avx2(const Network& n, std::int16_t* a, const int* f, int c) { refresh_scalar(n, a, f, c); }
 void update_avx2(const Network& n, std::int16_t* c, const std::int16_t* p, const FeatureDelta& d) { update_scalar(n, c, p, d); }
 int evaluate_avx2(const Network& n, const std::int16_t* s, const std::int16_t* o, int b) { return evaluate_scalar(n, s, o, b); }
@@ -283,6 +330,15 @@ bool g_simd = true;
 }
 void set_simd_enabled(bool on) { g_simd = on; }
 bool simd_enabled() { return g_simd && avx2_supported(); }
+
+void add_rows(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
+  if (simd_enabled()) { add_rows_avx2(net, acc, features, n, subtract); return; }
+  const int H = net.hidden;
+  for (int k = 0; k < n; ++k) {
+    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
+    for (int i = 0; i < H; ++i) acc[i] = wrap16(int(acc[i]) + (subtract ? -int(w[i]) : int(w[i])));
+  }
+}
 
 void refresh(const Network& n, std::int16_t* a, const int* f, int c) {
   if (simd_enabled()) refresh_avx2(n, a, f, c); else refresh_scalar(n, a, f, c);

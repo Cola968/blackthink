@@ -14,6 +14,7 @@ import tempfile
 import time
 import sqlite3
 import subprocess
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack
 
 import chess
@@ -275,8 +276,46 @@ def generate(args):
         print(f"game {index}: {record['result']} ({len(record['moves'])} plies, {len(record['samples'])} samples)", flush=True)
 
 
+_PREP = {}
+
+
+def _prep_init(config, settings, excluded_ids):
+    _PREP.update(config=config, settings=settings, excluded=excluded_ids)
+
+
+def _prep_job(job):
+    """One game -> (index, file sha256, split, events); events are ("drop", reason) or ("row", leakage id, phase, row bytes, shard) in sample order."""
+    path_s, _expected = job
+    path = Path(path_s)
+    config, (seed, validation_percent, max_cp, include_unfinished, shards), excluded_ids = _PREP["config"], _PREP["settings"], _PREP["excluded"]
+    r = validate_game(read_json(path), config)
+    split = "validation" if int(digest(f"{seed}:split:{r['index']}".encode())[:16], 16) % 100 < validation_percent else "train"
+    events = []
+    for s in r["samples"]:
+        board = chess.Board(s["fen"])
+        move = board.parse_uci(s["bestmove"])
+        if r["result"] == "*" and not include_unfinished:
+            events.append(("drop", "unfinished")); continue
+        if board.is_check():
+            events.append(("drop", "check")); continue
+        if board.is_capture(move) or move.promotion:
+            events.append(("drop", "tactical_bestmove")); continue
+        if s["mate"] is not None:
+            events.append(("drop", "mate")); continue
+        if s["score_cp"] is None:
+            events.append(("drop", "missing_score")); continue
+        if abs(s["score_cp"]) > max_cp:
+            events.append(("drop", "large_score")); continue
+        if leakage_id(board) in excluded_ids:
+            events.append(("drop", "opening_overlap")); continue
+        ph = phase(board)
+        row = {**s, "game_index": r["index"], "result_stm": result_stm(r["result"], board.turn), "phase": ph}
+        events.append(("row", leakage_id(board), ph, canonical(row).encode(), int(s["position_id"][:16], 16) % shards))
+    return r["index"], file_digest(path), split, events
+
+
 def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_cp=1000,
-                   include_unfinished=False, exclude_openings=None):
+                   include_unfinished=False, exclude_openings=None, workers=1):
     source, out = Path(source), Path(out)
     if out.exists():
         raise ValueError("export directory must not exist; never overwrite a dataset")
@@ -302,37 +341,32 @@ def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_
             stack.callback(db.close)
             db.execute("CREATE TABLE seen (key TEXT PRIMARY KEY) WITHOUT ROWID")
             streams = {k: stack.enter_context(open(temp / f"{k[0]}-{k[1]:03d}.jsonl", "wb")) for k in counts}
-            for expected_index, path in enumerate(paths):
-                r = validate_game(read_json(path), config)
-                if r["index"] != expected_index or path != game_path(source, r["index"]):
+            # Per-game work (replay validation, filters, row construction) is independent of the other games and runs in a process pool
+            # (--workers); the order-dependent part (first occurrence wins in game order, counters, streams) stays sequential, so the output
+            # is byte-identical for every worker count (tests/test_nnue_data.py).
+            settings = (seed, validation_percent, max_cp, include_unfinished, shards)
+            jobs = [(str(path), expected_index) for expected_index, path in enumerate(paths)]
+            pool = None
+            if workers > 1:
+                pool = stack.enter_context(ProcessPoolExecutor(max_workers=workers, initializer=_prep_init, initargs=(config, settings, excluded_ids)))
+                results = pool.map(_prep_job, jobs, chunksize=32)
+            else:
+                _prep_init(config, settings, excluded_ids)
+                results = map(_prep_job, jobs)
+            for (path_s, expected_index), (index, game_sha, split, events) in zip(jobs, results):
+                path = Path(path_s)
+                if index != expected_index or path != game_path(source, index):
                     raise ValueError("missing, duplicate or misnamed game index")
-                games.append({"index": r["index"], "sha256": file_digest(path)})
-                split = "validation" if int(digest(f"{seed}:split:{r['index']}".encode())[:16], 16) % 100 < validation_percent else "train"
-                for s in r["samples"]:
-                    board = chess.Board(s["fen"])
-                    move = board.parse_uci(s["bestmove"])
-                    if r["result"] == "*" and not include_unfinished:
-                        drop("unfinished"); continue
-                    if board.is_check():
-                        drop("check"); continue
-                    if board.is_capture(move) or move.promotion:
-                        drop("tactical_bestmove"); continue
-                    if s["mate"] is not None:
-                        drop("mate"); continue
-                    if s["score_cp"] is None:
-                        drop("missing_score"); continue
-                    if abs(s["score_cp"]) > max_cp:
-                        drop("large_score"); continue
-                    if leakage_id(board) in excluded_ids:
-                        drop("opening_overlap"); continue
-                    key = s["position_id"]
-                    if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (leakage_id(board),)).rowcount == 0:
+                games.append({"index": index, "sha256": game_sha})
+                for ev in events:
+                    if ev[0] == "drop":
+                        drop(ev[1]); continue
+                    _, lid, ph, rowbytes, shard = ev
+                    if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (lid,)).rowcount == 0:
                         drop("duplicate"); continue
-                    ph = phase(board)
                     phases[f"{split}:{ph}"] = phases.get(f"{split}:{ph}", 0) + 1
-                    row = {**s, "game_index": r["index"], "result_stm": result_stm(r["result"], board.turn), "phase": ph}
-                    bucket = (split, int(key[:16], 16) % shards)
-                    streams[bucket].write(canonical(row).encode())
+                    bucket = (split, shard)
+                    streams[bucket].write(rowbytes)
                     counts[bucket] += 1
                 db.commit()
             for stream in streams.values():
@@ -447,6 +481,7 @@ def main():
     e.add_argument("--seed", type=int, default=0)
     e.add_argument("--validation-percent", type=int, default=10)
     e.add_argument("--shards", type=int, default=8)
+    e.add_argument("--workers", type=int, default=1, help="processes for the per-game work (replay, filters); the output is identical for every value")
     e.add_argument("--max-cp", type=int, default=1000)
     e.add_argument("--exclude-openings", type=Path, help="exclude every position in these UCI opening lines")
     e.add_argument("--include-unfinished", action="store_true", help="export eval-only samples with null result_stm")
@@ -460,7 +495,7 @@ def main():
     else:
         m = export_dataset(a.source, a.out, seed=a.seed, validation_percent=a.validation_percent,
                            shards=a.shards, max_cp=a.max_cp, include_unfinished=a.include_unfinished,
-                           exclude_openings=a.exclude_openings)
+                           exclude_openings=a.exclude_openings, workers=a.workers)
         print(canonical({"games": len(m["games"]), "positions": sum(f["rows"] for f in m["files"]),
                          "filters": m["filters"], "phase_counts": m["phase_counts"]}), end="")
 

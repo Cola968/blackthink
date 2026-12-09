@@ -1,0 +1,119 @@
+[
+  {
+    "index": 1,
+    "fen": "8/1Q6/8/1K6/8/4k3/8/5n2 w - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 33,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 2,
+    "fen": "8/1Q6/8/8/2k5/8/K1n5/8 b - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 50,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 3,
+    "fen": "8/1k6/8/n7/8/8/5Q2/7K w - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 33,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 4,
+    "fen": "6Q1/8/4K3/k3n3/8/8/8/8 b - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 18,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 5,
+    "fen": "8/8/1n1Q4/k7/8/8/8/K7 w - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 29,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 6,
+    "fen": "8/8/1K6/6Qn/4k3/8/8/8 b - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 60,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 7,
+    "fen": "8/3n4/8/2k5/8/8/3K4/4Q3 w - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 29,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 8,
+    "fen": "3K4/8/8/8/8/7n/8/5k1Q b - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 36,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 9,
+    "fen": "8/8/3K4/6Q1/4k3/4n3/8/8 w - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 31,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 10,
+    "fen": "1Qn5/8/4k3/8/8/8/2K5/8 b - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 82,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 11,
+    "fen": "4Q3/5K2/8/8/8/2n5/8/2k5 w - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 45,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 12,
+    "fen": "1k6/8/8/8/5K2/1n6/5Q2/8 b - - 0 1",
+    "mode": "geometry",
+    "nodes": 20000,
+    "plies": 16,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  },
+  {
+    "index": 13,
+    "fen": "5Q2/4k1K1/8/8/3n4/8/8/8 b - - 0 70",
+    "mode": "geometry",
+    "nodes": 100000,
+    "plies": 36,
+    "result": "1-0",
+    "termination": "CHECKMATE"
+  }
+]

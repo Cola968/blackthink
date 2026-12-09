@@ -71,9 +71,12 @@ int output_bucket(const Position& pos, std::uint32_t scheme) {
 int active_features(const Position& pos, int perspective, int* out, bool king_buckets) {
   int n = 0;
   const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective))) : KingState{};
-  for (int sq = 0; sq < 64; ++sq) {
-    int p = pos.piece_on(sq);
-    if (p != NO_PIECE) out[n++] = king_buckets ? feature_index_kb(perspective, p, sq, ks) : feature_index(perspective, p, sq);
+  U64 occupied = pos.occupied();
+  while (occupied) {
+    const int sq = __builtin_ctzll(occupied);
+    occupied &= occupied - 1;
+    const int p = pos.piece_on(sq);
+    out[n++] = king_buckets ? feature_index_kb(perspective, p, sq, ks) : feature_index(perspective, p, sq);
   }
   return n;
 }
@@ -260,18 +263,30 @@ BT_TARGET_AVX2 void refresh_avx2(const Network& net, std::int16_t* acc, const in
   }
 }
 
-BT_TARGET_AVX2 void update_avx2(const Network& net, std::int16_t* child, const std::int16_t* parent, const FeatureDelta& d) {
+// Specialize the common quiet/capture/castling deltas once, not for every
+// 16-lane vector. All operations remain wrapping int16 as in the reference.
+template<int NS, int NA>
+BT_TARGET_AVX2 static void update_fixed(const Network& net, std::int16_t* child,
+                                        const std::int16_t* parent, const FeatureDelta& d) {
   const int H = net.hidden;
-  const std::int16_t* sub[2] = {net.l0w.get() + std::size_t(d.sub[0]) * H, net.l0w.get() + std::size_t(d.sub[1]) * H};
-  const std::int16_t* add[2] = {net.l0w.get() + std::size_t(d.add[0]) * H, net.l0w.get() + std::size_t(d.add[1]) * H};
+  const std::int16_t* sub[2] = {}, *add[2] = {};
+  for (int k = 0; k < NS; ++k) sub[k] = net.l0w.get() + std::size_t(d.sub[k]) * H;
+  for (int k = 0; k < NA; ++k) add[k] = net.l0w.get() + std::size_t(d.add[k]) * H;
   for (int i = 0; i < H; i += 16) {
     __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(parent + i));
-    for (int k = 0; k < d.n_sub; ++k)
+    for (int k = 0; k < NS; ++k)
       v = _mm256_sub_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(sub[k] + i)));
-    for (int k = 0; k < d.n_add; ++k)
+    for (int k = 0; k < NA; ++k)
       v = _mm256_add_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(add[k] + i)));
     _mm256_storeu_si256(reinterpret_cast<__m256i*>(child + i), v);
   }
+}
+BT_TARGET_AVX2 void update_avx2(const Network& net, std::int16_t* child, const std::int16_t* parent, const FeatureDelta& d) {
+  if (d.n_sub == 1 && d.n_add == 1) return update_fixed<1,1>(net,child,parent,d);
+  if (d.n_sub == 2 && d.n_add == 1) return update_fixed<2,1>(net,child,parent,d);
+  if (d.n_sub == 2 && d.n_add == 2) return update_fixed<2,2>(net,child,parent,d);
+  // Scalar fallback for unusual feature delta combinations (kernel API).
+  update_scalar(net,child,parent,d);
 }
 
 BT_TARGET_AVX2 static void add_rows_avx2(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
@@ -350,3 +365,4 @@ int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
 }  // namespace bt::nnue
+

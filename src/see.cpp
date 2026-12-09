@@ -120,3 +120,4 @@ int see_value(const Position& pos, Move m) {
   return lo;
 }
 }  // namespace bt
+

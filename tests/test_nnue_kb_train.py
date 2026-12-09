@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(HERE))
 import nnue_export as ne  # noqa: E402
 import nnue_train as nt  # noqa: E402
+import nnue_pack  # noqa: E402
 from test_nnue_train import make_pack, random_positions, run_train  # noqa: E402
 
 ENGINE = os.environ.get("BT_ENGINE")
@@ -31,7 +32,7 @@ def random_state(arch, H, seed, activation=1):
     net = nt.BTNet(H, seed, arch=arch, activation=activation)
     g = torch.Generator().manual_seed(seed + 100)
     with torch.no_grad():
-        net.ft.weight.copy_(torch.randn(net.nf + 1, H, generator=g) * 0.3)
+        net.ft.weight.copy_(torch.randn(net.nf + 1, H, generator=g) * (0.18 if arch == 3 else 0.3))  # A3: 88-term accumulator bound
         net.b0.copy_(torch.randn(H, generator=g) * 0.2)
         net.w1.copy_(torch.randn(*net.w1.shape, generator=g) * 0.3)
         net.b1.copy_(torch.randn(nt.BUCKETS, generator=g) * 0.1)
@@ -155,6 +156,45 @@ class A2Tests(unittest.TestCase):
         fac(f, f.flip(0), bucket, qat=False).sum().backward()
         self.assertGreater(float(fac.factor.grad.abs().sum()), 0.0)
         self.assertEqual(float(nt.fold_factor(fac.state_dict())["ft.weight"][nt.PAD_KB].abs().max()), 0.0)
+
+    def test_widen_a2_to_a3_is_function_preserving_in_python(self):
+        a2 = random_state(2, 32, 4)
+        a3 = nt.BTNet(32, 4, arch=3)
+        a3.load_state_dict(nt.widen_to_pf(a2.state_dict()))
+        fens = [b.fen() for b in random_positions(60, 5)]
+        rec = np.stack([np.frombuffer(nnue_pack.pack_board(chess.Board(f), 0, nnue_pack.WDL_UNKNOWN, 0), dtype=np.uint8) for f in fens])
+        r = torch.from_numpy(rec.copy())
+        d2, d3 = nt.decode(r, 2, 0), nt.decode(r, 3, 0)
+        self.assertEqual(d3["f_stm"].shape[1], 64 + nt.PAWN_SLOTS)
+        self.assertTrue(torch.equal(a2(d2["f_stm"], d2["f_nstm"], d2["bucket"], qat=False), a3(d3["f_stm"], d3["f_nstm"], d3["bucket"], qat=False)))
+
+    @unittest.skipUnless(ENGINE, "set BT_ENGINE")
+    def test_python_reference_equals_engine_a3(self):
+        fens = [b.fen() for b in random_positions(120, 41)] + [
+            "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 b - - 0 1",
+            "4k3/pp3ppp/2p5/3pP3/3P4/2P5/PP3PPP/4K3 w - d6 0 1", "4k3/8/8/3P4/8/8/8/4K3 w - - 0 1", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"]
+        with tempfile.TemporaryDirectory() as t:
+            for scheme, act in ((0, 1), (1, 2)):
+                for H in (32, 64):
+                    net = random_state(3, H, 17 + H + scheme + act, act)
+                    q = ne.quantise({"ft.weight": net.ft.weight, "b0": net.b0, "w1": net.w1, "b1": net.b1}, scheme=scheme)
+                    self.assertEqual(q.arch, 3)
+                    p = Path(t) / f"a3_{scheme}_{act}_{H}.bnn"
+                    ne.write_btnn(q, p)
+                    again = ne.read_btnn(p)
+                    self.assertEqual((again.arch, again.scheme, again.activation), (3, scheme, act))
+                    bad = [(f, ne.ref_cp_fen(q, f), ne.engine_eval(ENGINE, p, f)) for f in fens]
+                    bad = [x for x in bad if x[1] != x[2]]
+                    self.assertEqual(bad, [], f"A3 scheme {scheme} act {act} H {H}: Python reference and engine disagree")
+
+    def test_warm_start_a2_to_a3_trains(self):
+        with tempfile.TemporaryDirectory() as t:
+            pack = make_pack(Path(t) / "pack", random_positions(900, 8), 8)
+            r1 = run_train(pack, Path(t) / "a2", epochs=1, qat=True, arch=2, save_best=True)
+            self.assertEqual(r1.returncode, 0, r1.stdout[-300:] + r1.stderr[-300:])
+            r2 = run_train(pack, Path(t) / "a3", epochs=1, qat=True, arch=3, init_checkpoint=Path(t) / "a2" / "best.pt")
+            self.assertEqual(r2.returncode, 0, r2.stdout[-300:] + r2.stderr[-300:])
+            self.assertIn("initialized model from checkpoint", r2.stdout)
 
 
 if __name__ == "__main__":

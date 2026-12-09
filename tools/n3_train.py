@@ -62,8 +62,8 @@ def main():
     train = [py, str(TOOLS / "nnue_train.py"), "--pack", str(a.pack), "--out", str(a.out), "--hidden", str(r["hidden"]), "--batch", str(r["batch"]),
              "--epochs", str(r["epochs"]), "--lr", str(r["lr"]), "--lr-final-ratio", str(r["lr_final_ratio"]), "--weight-decay", str(r["weight_decay"]),
              "--wdl-lambda", str(r["wdl_lambda"]), "--seed", str(r["seed"]), "--device", a.device, "--threads", str(a.threads), "--save-best"]
-    if int(r.get("arch", 1)) == 2:  # BT-A2 (N4): king buckets, optional material output buckets
-        train += ["--arch", "2", "--bucket-scheme", str(int(r.get("bucket_scheme", 0))), "--activation", "pairwise" if int(r.get("activation", 1)) == 2 else "screlu"]
+    if int(r.get("arch", 1)) >= 2:  # BT-A2 (N4): king buckets, optional material output buckets; BT-A3 (N5): + pawn-structure features
+        train += ["--arch", str(int(r["arch"])), "--bucket-scheme", str(int(r.get("bucket_scheme", 0))), "--activation", "pairwise" if int(r.get("activation", 1)) == 2 else "screlu"]
         if r.get("factorize"):
             train += ["--factorize"]
     if r["qat"]:

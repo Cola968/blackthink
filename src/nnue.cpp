@@ -71,12 +71,40 @@ int output_bucket(const Position& pos, std::uint32_t scheme) {
   return std::clamp((n - 2) / 4, 0, BUCKETS - 1);
 }
 
-int active_features(const Position& pos, int perspective, int* out, bool king_buckets) {
+std::array<std::uint64_t, 5> pawn_feature_set(int perspective, std::uint64_t wp, std::uint64_t bp) {
+  constexpr U64 FA = 0x0101010101010101ULL, FH = FA << 7, MID = 0x00FFFFFFFFFFFF00ULL;  // ranks 2..7 (indices 1..6)
+  U64 own = perspective == WHITE ? wp : __builtin_bswap64(bp), opp = perspective == WHITE ? bp : __builtin_bswap64(wp);
+  std::array<std::uint64_t, 5> set{};
+  auto put = [&](int bit) { set[bit >> 6] |= 1ULL << (bit & 63); };
+  const U64 own_att = ((own & ~FA) << 7) | ((own & ~FH) << 9);   // own pawns move north
+  const U64 opp_att = ((opp & ~FA) >> 9) | ((opp & ~FH) >> 7);   // opponent pawns move south
+  for (U64 b = own & own_att & MID; b; b &= b - 1) { int s = __builtin_ctzll(b); put(((s >> 3) - 1) * 8 + (s & 7)); }
+  for (U64 b = opp & opp_att & MID; b; b &= b - 1) { int s = __builtin_ctzll(b); put(48 + ((s >> 3) - 1) * 8 + (s & 7)); }
+  for (U64 b = own & (own >> 1) & ~FH & MID; b; b &= b - 1) { int s = __builtin_ctzll(b); put(96 + ((s >> 3) - 1) * 7 + (s & 7)); }
+  for (U64 b = opp & (opp >> 1) & ~FH & MID; b; b &= b - 1) { int s = __builtin_ctzll(b); put(138 + ((s >> 3) - 1) * 7 + (s & 7)); }
+  auto files = [&](int f) { return (FA << f) | (f > 0 ? FA << (f - 1) : 0) | (f < 7 ? FA << (f + 1) : 0); };
+  for (U64 b = own & MID; b; b &= b - 1) {
+    const int s = __builtin_ctzll(b), r = s >> 3, f = s & 7;
+    if (!(opp & files(f) & (~0ULL << (8 * (r + 1))))) put(180 + (r - 1) * 8 + f);
+  }
+  for (U64 b = opp & MID; b; b &= b - 1) {
+    const int s = __builtin_ctzll(b), r = s >> 3, f = s & 7;
+    if (!(own & files(f) & ((1ULL << (8 * r)) - 1))) put(228 + (r - 1) * 8 + f);
+  }
+  return set;
+}
+
+int active_features(const Position& pos, int perspective, int* out, bool king_buckets, bool pawns) {
   int n = 0;
   const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective))) : KingState{};
   for (int sq = 0; sq < 64; ++sq) {
     int p = pos.piece_on(sq);
     if (p != NO_PIECE) out[n++] = king_buckets ? feature_index_kb(perspective, p, sq, ks) : feature_index(perspective, p, sq);
+  }
+  if (pawns) {
+    const auto set = pawn_feature_set(perspective, pos.pieces(WHITE, PAWN), pos.pieces(BLACK, PAWN));
+    for (int w = 0; w < 5; ++w)
+      for (U64 b = set[w]; b; b &= b - 1) out[n++] = NUM_FEATURES_KB + w * 64 + __builtin_ctzll(b);
   }
   return n;
 }
@@ -109,9 +137,11 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   const std::uint32_t version = rd<std::uint32_t>(data + 4);
   if (version != FILE_VERSION && version != FILE_VERSION_2) return fail("BTNN: unsupported version");
   const bool kb = version == FILE_VERSION_2;
-  if (rd<std::uint32_t>(data + 8) != (kb ? ARCH_ID_2 : ARCH_ID)) return fail("BTNN: unsupported architecture id");
-  if (rd<std::uint32_t>(data + 12) != (kb ? FEATURE_SET_2 : FEATURE_SET)) return fail("BTNN: unsupported feature set");
-  const int NF = kb ? NUM_FEATURES_KB : NUM_FEATURES;
+  const std::uint32_t arch_id = rd<std::uint32_t>(data + 8);
+  const bool a3 = kb && arch_id == ARCH_ID_3;
+  if (arch_id != (kb ? (a3 ? ARCH_ID_3 : ARCH_ID_2) : ARCH_ID)) return fail("BTNN: unsupported architecture id");
+  if (rd<std::uint32_t>(data + 12) != (a3 ? FEATURE_SET_3 : kb ? FEATURE_SET_2 : FEATURE_SET)) return fail("BTNN: unsupported feature set");
+  const int NF = a3 ? NUM_FEATURES_PF : kb ? NUM_FEATURES_KB : NUM_FEATURES;
   if (rd<std::uint32_t>(data + 16) != std::uint32_t(NF)) return fail("BTNN: wrong feature count");
   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
   if (hidden < MIN_HIDDEN || hidden > MAX_HIDDEN || hidden % HIDDEN_STEP != 0) return fail("BTNN: invalid hidden size");
@@ -134,7 +164,7 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   auto net = std::make_shared<Network>();
   const int H = int(hidden);
   net->hidden = H;
-  net->arch = kb ? 2 : 1;
+  net->arch = a3 ? 3 : kb ? 2 : 1;
   net->num_features = NF;
   net->bucket_scheme = kb ? flags : BUCKETS_PIECE_COUNT;
   net->activation = activation;
@@ -156,7 +186,7 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   for (int f = 0; f < NF; ++f)
     for (int i = 0; i < H; ++i) max_abs[i] = std::max(max_abs[i], std::abs(int(net->l0w[std::size_t(f) * H + i])));
   for (int i = 0; i < H; ++i)
-    if (std::abs(int(net->l0b[i])) + ACC_BOUND_TERMS * max_abs[i] > 32767)
+    if (std::abs(int(net->l0b[i])) + (a3 ? ACC_BOUND_TERMS_A3 : ACC_BOUND_TERMS) * max_abs[i] > 32767)
       return fail("BTNN: accumulator overflow bound violated (hidden unit " + std::to_string(i) + ")");
   for (std::size_t i = 0; i < L1; ++i)
     if (std::abs(int(net->l1w[i])) > L1_MAX_ABS) return fail("BTNN: output weight magnitude above 128");
@@ -181,8 +211,8 @@ std::vector<std::uint8_t> serialise(const Network& net) {
   std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H, NF, net.activation), 0);
   std::memcpy(out.data(), "BTNN", 4);
   wr<std::uint32_t>(&out[4], kb ? FILE_VERSION_2 : FILE_VERSION);
-  wr<std::uint32_t>(&out[8], kb ? ARCH_ID_2 : ARCH_ID);
-  wr<std::uint32_t>(&out[12], kb ? FEATURE_SET_2 : FEATURE_SET);
+  wr<std::uint32_t>(&out[8], net.arch == 3 ? ARCH_ID_3 : kb ? ARCH_ID_2 : ARCH_ID);
+  wr<std::uint32_t>(&out[12], net.arch == 3 ? FEATURE_SET_3 : kb ? FEATURE_SET_2 : FEATURE_SET);
   wr<std::uint32_t>(&out[16], std::uint32_t(NF));
   if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme);
   wr<std::uint32_t>(&out[20], std::uint32_t(H));

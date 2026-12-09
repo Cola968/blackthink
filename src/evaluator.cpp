@@ -54,6 +54,14 @@ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* d
   std::memcpy(dst, acc, std::size_t(hidden_) * sizeof(std::int16_t));
 }
 
+// BT-A3: rows of the pawn-structure features (all of them, or the difference between two pawn configurations) added to / subtracted from an accumulator.
+static void add_pawn_set(const nnue::Network& net, std::int16_t* acc, const std::array<std::uint64_t, 5>& s, bool subtract) {
+  int f[64], n = 0;
+  for (int w = 0; w < 5; ++w)
+    for (U64 b = s[w]; b; b &= b - 1) f[n++] = nnue::NUM_FEATURES_KB + w * 64 + __builtin_ctzll(b);
+  nnue::add_rows(net, acc, f, n, subtract);
+}
+
 void Evaluator::reset(const Position& root) {
   top_ = 0;
   if (!net_) return;
@@ -61,7 +69,10 @@ void Evaluator::reset(const Position& root) {
     U64 bb[12];
     for (int c = 0; c < 2; ++c)
       for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = root.pieces(Color(c), PieceType(t));
-    for (int persp = 0; persp < 2; ++persp) finny_refresh(persp, bb, root.king_sq(Color(persp)), acc_ptr(0, persp));
+    for (int persp = 0; persp < 2; ++persp) {
+      finny_refresh(persp, bb, root.king_sq(Color(persp)), acc_ptr(0, persp));
+      if (net_->pawn_features()) add_pawn_set(*net_, acc_ptr(0, persp), nnue::pawn_feature_set(persp, bb[make_piece(WHITE, PAWN)], bb[make_piece(BLACK, PAWN)]), false);
+    }
     return;
   }
   int f[64];
@@ -96,6 +107,7 @@ void Evaluator::push(const Position& before, Move m) {
     U64 bb[12];
     for (int c = 0; c < 2; ++c)
       for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
+    const U64 wp_before = bb[make_piece(WHITE, PAWN)], bp_before = bb[make_piece(BLACK, PAWN)];
     for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
     for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
     for (int persp = 0; persp < 2; ++persp) {
@@ -105,6 +117,7 @@ void Evaluator::push(const Position& before, Move m) {
       const nnue::KingState ks_old = nnue::king_state(persp, kb), ks_new = nnue::king_state(persp, ka);
       if (king_moved && ks_old.slot() != ks_new.slot()) {
         finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
+        if (net_->pawn_features()) add_pawn_set(*net_, acc_ptr(top_ + 1, persp), nnue::pawn_feature_set(persp, bb[make_piece(WHITE, PAWN)], bb[make_piece(BLACK, PAWN)]), false);
         continue;
       }
       nnue::FeatureDelta d;
@@ -112,6 +125,13 @@ void Evaluator::push(const Position& before, Move m) {
       for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
       for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
       nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
+      if (net_->pawn_features() && (wp_before != bb[make_piece(WHITE, PAWN)] || bp_before != bb[make_piece(BLACK, PAWN)])) {
+        const auto old_set = nnue::pawn_feature_set(persp, wp_before, bp_before), new_set = nnue::pawn_feature_set(persp, bb[make_piece(WHITE, PAWN)], bb[make_piece(BLACK, PAWN)]);
+        std::array<std::uint64_t, 5> rem{}, add{};
+        for (int w = 0; w < 5; ++w) { rem[w] = old_set[w] & ~new_set[w]; add[w] = new_set[w] & ~old_set[w]; }
+        add_pawn_set(*net_, acc_ptr(top_ + 1, persp), rem, true);
+        add_pawn_set(*net_, acc_ptr(top_ + 1, persp), add, false);
+      }
     }
     ++top_;
     return;
@@ -149,9 +169,9 @@ int Evaluator::evaluate(const Position& pos) const {
 bool Evaluator::top_matches_refresh(const Position& pos) const {
   if (!net_) return true;
   std::vector<std::int16_t> ref(hidden_);
-  int f[64];
+  int f[128];
   for (int persp = 0; persp < 2; ++persp) {
-    int n = nnue::active_features(pos, persp, f, net_->king_buckets());
+    int n = nnue::active_features(pos, persp, f, net_->king_buckets(), net_->pawn_features());
     nnue::refresh_scalar(*net_, ref.data(), f, n);  // independent scalar reference
     if (std::memcmp(ref.data(), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t)) != 0) return false;
   }

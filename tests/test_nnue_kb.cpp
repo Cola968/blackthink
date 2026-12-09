@@ -16,16 +16,17 @@ static void check(bool ok, const std::string& what) {
   if (!ok) { ++g_fail; std::printf("FAIL: %s\n", what.c_str()); }
 }
 
-static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme, std::uint32_t act = 1) {
+static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme, std::uint32_t act = 1, int arch = 2) {
   using namespace nnue;
+  const int NFT = arch == 3 ? NUM_FEATURES_PF : NUM_FEATURES_KB;
   testutil::Rng r(seed);
   Network n;
-  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme; n.activation = act;
-  n.l0w = aligned_array<std::int16_t>(std::size_t(NUM_FEATURES_KB) * hidden);
+  n.hidden = hidden; n.arch = arch; n.num_features = NFT; n.bucket_scheme = scheme; n.activation = act;
+  n.l0w = aligned_array<std::int16_t>(std::size_t(NFT) * hidden);
   n.l0b = aligned_array<std::int16_t>(hidden);
   n.l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * n.l1_inputs());
   n.l1b = aligned_array<std::int32_t>(BUCKETS);
-  for (std::size_t i = 0; i < std::size_t(NUM_FEATURES_KB) * hidden; ++i) n.l0w[i] = std::int16_t(r.range(-120, 120));
+  for (std::size_t i = 0; i < std::size_t(NFT) * hidden; ++i) n.l0w[i] = std::int16_t(r.range(-120, 120));
   for (int i = 0; i < hidden; ++i) n.l0b[i] = std::int16_t(r.range(-120, 120));
   for (std::size_t i = 0; i < std::size_t(BUCKETS) * n.l1_inputs(); ++i) n.l1w[i] = std::int16_t(r.range(-90, 90));
   for (int k = 0; k < BUCKETS; ++k) n.l1b[k] = r.range(-3000000, 3000000);
@@ -162,7 +163,48 @@ static void test_extreme() {  // saturated accumulators and contract-maximum out
   }
 }
 
+static int popcnt(const std::array<std::uint64_t, 5>& s, int lo, int hi) {
+  int n = 0;
+  for (int b = lo; b < hi; ++b) n += int((s[b >> 6] >> (b & 63)) & 1);
+  return n;
+}
+
+static void test_pawn_features() {
+  Position p;
+  p.set_fen(Position::START_FEN);
+  for (int persp : {0, 1}) {
+    auto s = nnue::pawn_feature_set(persp, p.pieces(WHITE, PAWN), p.pieces(BLACK, PAWN));
+    check(popcnt(s, 0, 96) == 0, "startpos: no defended pawns");
+    check(popcnt(s, 96, 138) == 7 && popcnt(s, 138, 180) == 7, "startpos: 7 phalanx pairs each side");
+    check(popcnt(s, 180, 276) == 0, "startpos: no passed pawns");
+  }
+  p.set_fen("4k3/8/8/3P4/8/8/8/4K3 w - - 0 1");  // white d5 is passed
+  auto w = nnue::pawn_feature_set(0, p.pieces(WHITE, PAWN), p.pieces(BLACK, PAWN));
+  auto b = nnue::pawn_feature_set(1, p.pieces(WHITE, PAWN), p.pieces(BLACK, PAWN));
+  check(popcnt(w, 0, 180) == 0 && popcnt(w, 180, 276) == 1 && ((w[207 >> 6] >> (207 & 63)) & 1), "white sees its passed d5 pawn as own (bit 207)");
+  check(popcnt(b, 0, 180) == 0 && popcnt(b, 180, 276) == 1 && ((b[247 >> 6] >> (247 & 63)) & 1), "black sees it as the opponent's passed pawn on oriented d4 (bit 247)");
+  p.set_fen("4k3/8/8/2p5/3P4/8/8/4K3 w - - 0 1");   // d4 and c5: not passed (adjacent file blocker), no defence
+  w = nnue::pawn_feature_set(0, p.pieces(WHITE, PAWN), p.pieces(BLACK, PAWN));
+  check(popcnt(w, 180, 276) == 0, "mutually blocking pawns are not passed");
+  p.set_fen("4k3/8/8/8/3P4/2P5/8/4K3 w - - 0 1");   // c3 defends d4
+  w = nnue::pawn_feature_set(0, p.pieces(WHITE, PAWN), p.pieces(BLACK, PAWN));
+  check(popcnt(w, 0, 48) == 1 && ((w[0] >> ((3 - 1) * 8 + 3)) & 1), "d4 defended by c3 (bit 19)");
+}
+
 int main() {
+  test_pawn_features();
+  for (std::uint32_t scheme : {0u, 1u})
+    for (std::uint32_t act : {1u, 2u}) {
+      auto img = nnue::serialise(make_kb(32, 77 + scheme + act, scheme, act, 3));
+      std::string err;
+      auto net = nnue::load_memory(img.data(), img.size(), err);
+      check(net && net->arch == 3 && net->num_features == nnue::NUM_FEATURES_PF, "A3 round-trip " + err);
+      if (!net) continue;
+      long nodes = 0, mism = 0, sd = 0;
+      playout(net, 4321 + scheme, 60, nodes, mism, sd);
+      std::printf("A3 H=32 scheme=%u act=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", scheme, act, nodes, mism, sd);
+      check(mism == 0 && sd == 0, "A3 incremental == refresh, scalar == AVX2");
+    }
   test_extreme();
   test_mapping();
   test_format();

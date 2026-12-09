@@ -22,7 +22,7 @@ import nnue_train as nt  # noqa: E402
 HEADER = 128
 QA, QB, SCALE, EVAL_LIMIT = nt.QA, nt.QB, nt.SCALE, 20000
 D = QA * QA * QB
-ACC_TERMS, L1_MAX = 40, 128
+ACC_TERMS, ACC_TERMS_A3, L1_MAX = 40, 88, 128   # A3: 32 pieces + 48 pawn-structure features + margin 8
 
 
 class QNet:
@@ -30,9 +30,9 @@ class QNet:
 
     def __init__(self, w0, b0, w1, b1, provenance=b"\0" * 32, scheme=0, activation=1):
         self.nf = w0.shape[0]                                   # 768 (BT-A1) or 6144 (BT-A2, king buckets)
-        if self.nf not in (nt.NUM_FEATURES, nt.NUM_FEATURES_KB):
+        if self.nf not in (nt.NUM_FEATURES, nt.NUM_FEATURES_KB, nt.NUM_FEATURES_PF):
             raise ValueError("unsupported feature count")
-        self.arch = 2 if self.nf == nt.NUM_FEATURES_KB else 1
+        self.arch = {nt.NUM_FEATURES: 1, nt.NUM_FEATURES_KB: 2, nt.NUM_FEATURES_PF: 3}[self.nf]
         self.activation = 2 if w1.shape[1] == w0.shape[1] else 1   # pairwise nets have H (not 2H) inputs per output bucket
         self.scheme = scheme                                    # output-bucket scheme (A2 only; stored in the header flags)
         self.w0 = np.zeros((self.nf + 1, w0.shape[1]), dtype=np.int64)
@@ -51,7 +51,7 @@ class QNet:
                 raise ValueError(f"{name} does not fit int16")
         if np.abs(self.b1).max() > 2**31 - 1:
             raise ValueError("l1b does not fit int32")
-        worst = np.abs(self.b0) + ACC_TERMS * np.abs(self.w0[:self.nf]).max(axis=0)
+        worst = np.abs(self.b0) + (ACC_TERMS_A3 if self.arch == 3 else ACC_TERMS) * np.abs(self.w0[:self.nf]).max(axis=0)
         if worst.max() > 32767:
             raise ValueError("accumulator overflow bound violated (hidden unit %d)" % int(worst.argmax()))
         if np.abs(self.w1).max() > L1_MAX:
@@ -78,8 +78,8 @@ def write_btnn(q, path):
     payload = payload_of(q)
     assert len(payload) == (2 * q.nf + 2 + (16 if q.activation == 2 else 32)) * q.hidden + 32
     h = bytearray(HEADER)
-    a2 = q.arch == 2   # BT-A2: file version 2, arch 2, feature set 2, header flags = output-bucket scheme
-    struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", 2 if a2 else 1, 2 if a2 else 1, 2 if a2 else 1, q.nf, q.hidden, nt.BUCKETS, q.activation, QA, QB, SCALE,
+    a2 = q.arch >= 2   # BT-A2/A3: file version 2, arch 2 or 3, feature set = arch, header flags = output-bucket scheme
+    struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", 2 if a2 else 1, q.arch, q.arch, q.nf, q.hidden, nt.BUCKETS, q.activation, QA, QB, SCALE,
                      q.scheme if a2 else 0, len(payload))
     h[88:120] = q.provenance
     digest = hashlib.sha256(bytes(h[0:56]) + bytes(h[88:120]) + payload).digest()
@@ -95,7 +95,8 @@ def read_btnn(path):
         raise ValueError("bad magic/size")
     (_, ver, arch, fset, nfeat, H, nb, act, qa, qb, scale, flags, plen) = struct.unpack_from("<4sIIIIIIIiiiIQ", data, 0)
     ok1 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale, flags) == (1, 1, 1, 768, 8, 1, QA, QB, SCALE, 0)
-    ok2 = (ver, arch, fset, nfeat, nb, qa, qb, scale) == (2, 2, 2, nt.NUM_FEATURES_KB, 8, QA, QB, SCALE) and flags in (0, 1) and act in (1, 2)
+    ok2 = ((ver, arch, fset, nfeat, nb, qa, qb, scale) == (2, 2, 2, nt.NUM_FEATURES_KB, 8, QA, QB, SCALE) or
+           (ver, arch, fset, nfeat, nb, qa, qb, scale) == (2, 3, 3, nt.NUM_FEATURES_PF, 8, QA, QB, SCALE)) and flags in (0, 1) and act in (1, 2)
     if ok1 and act != 1:
         ok1 = False
     if not (ok1 or ok2):
@@ -131,11 +132,11 @@ def ref_cp(q, f_stm, f_nstm, bucket):
 def ref_cp_fen(q, fen):
     """Reference evaluation of a FEN using Codex's independent feature oracle (tools/nnue_features.py)."""
     import chess
-    if q.arch == 2:  # BT-A2: reference through the trainer's own decoder on a one-record pack (independent of the C++ engine)
+    if q.arch >= 2:  # BT-A2/A3: reference through the trainer's own decoder on a one-record pack (independent of the C++ engine)
         import nnue_pack
         board = chess.Board(fen)
         rec = nnue_pack.pack_board(board, 0, nnue_pack.WDL_UNKNOWN, 0)
-        d = nt.decode(torch.from_numpy(np.frombuffer(rec, dtype=np.uint8).copy().reshape(1, 32)), 2, q.scheme)
+        d = nt.decode(torch.from_numpy(np.frombuffer(rec, dtype=np.uint8).copy().reshape(1, 32)), q.arch, q.scheme)
         return int(quantised_cp_batch(q, d)[0])
     from nnue_features import encode_fen
     f_stm, f_nstm = encode_fen(fen)
@@ -206,9 +207,10 @@ def export(args):
     cfg = json.loads((run / "config.json").read_text())
     state = torch.load(run / args.checkpoint, map_location="cpu", weights_only=True)
     sd = state["model"]
-    a2 = cfg.get("arch") == "BT-A2"
+    arch_n = {"BT-A1": 1, "BT-A2": 2, "BT-A3": 3}[cfg.get("arch", "BT-A1")]
+    a2 = arch_n >= 2
     scheme = cfg.get("bucket_scheme", 0) if a2 else 0
-    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=2 if a2 else 1, scheme=scheme,
+    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=arch_n, scheme=scheme,
                     activation=2 if cfg.get("activation") == "pairwise" else 1, factorize=bool(cfg.get("factorize")))
     resid = (lambda d: d["classical"].double()) if cfg.get("residual", False) else (lambda d: 0.0)  # hybrid: engine adds classical (EvalMode)
     net.load_state_dict(sd)
@@ -220,7 +222,7 @@ def export(args):
     assert np.array_equal(again.w0, q.w0) and np.array_equal(again.w1, q.w1)
     report = {"btnn": str(args.out), "file_sha256": hashlib.sha256(Path(args.out).read_bytes()).hexdigest(), "checksum": digest,
               "hidden": q.hidden, "trained_steps": state["step"], "pack_manifest_sha256": cfg["pack_manifest_sha256"],
-              "arch": "BT-A2" if a2 else "BT-A1", "bucket_scheme": scheme, "activation": "pairwise" if q.activation == 2 else "screlu",
+              "arch": cfg.get("arch", "BT-A1"), "bucket_scheme": scheme, "activation": "pairwise" if q.activation == 2 else "screlu",
               "weight_ranges_q": {"l0w": [int(q.w0[:q.nf].min()), int(q.w0[:q.nf].max())], "l0b": [int(q.b0.min()), int(q.b0.max())],
                                   "l1w": [int(q.w1.min()), int(q.w1.max())], "l1b": [int(q.b1.min()), int(q.b1.max())]}}
     val = nt.load_split(args.pack, "validation")

@@ -34,6 +34,9 @@ ARMS = {
     "A2-pairwise": dict(activation=2),
     "A2-h256-pairwise": dict(hidden=256, activation=2),
     "A2-h512-pairwise": dict(hidden=512, activation=2),
+    # N5 (docs/V0.5/N5-DESIGN.md): A3 = A2 + 276 pawn-structure features; one factor against the A2 arm of the same scheme
+    "A3-scratch": dict(arch=3),
+    "A3-mat-scratch": dict(arch=3, bucket_scheme=1),
     "A2-factor": dict(factorize=True),
     "A2-mat-factor": dict(bucket_scheme=1, factorize=True),
     "A2-mat-h256-scratch": dict(hidden=256, bucket_scheme=1),

@@ -1,0 +1,4 @@
+--- (re)start 2026-12-09T23:11:41Z
+candidate /home/user/bt-n3-s4/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-n3-s4/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 3+0.03, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30

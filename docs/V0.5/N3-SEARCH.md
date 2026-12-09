@@ -49,3 +49,23 @@ Caveats, stated plainly:
 - NPS: indicative +68..+87 % under background load (classical 407k to 767k, N3 about 390k to 680k). An idle-machine NPS number is still to be measured after the SPRT chain is quiet.
 - The Elo values are a time-to-strength effect of a faster build (same search), not a search improvement. They are differences between Blackthink builds only.
 Recommendation (owner decides, `main` untouched): the speed build is an integration candidate.
+
+## LMP (S3) verdict
+`N3_LMP_3p0.03`: **H0 accepted** at 340 pairs, Elo -22.0 [-41.9,-2.3], LLR -2.66. The CI excludes 0: LMP in this form is measurably weaker.
+It stays off and is not to be re-activated without a changed formulation and a new SPRT.
+
+## Label noise (N3 net, 60 self-play games, deep reference of 3000 nodes)
+Measured by `tools/label_noise.py` (win-probability MSE of the label against the deep reference; raw data `docs/test-logs/v0.5/label-noise-n3.json`).
+| Arm | Labels | Search nodes spent | MSE (win prob) +- SE | mean abs cp error |
+|---|---|---|---|---|
+| fixed | 1979 | 4.26 M | 0.001805 +- 0.000248 | 101.6 |
+| adaptive (x4, 120 cp) | 2167 | 6.19 M | 0.001231 +- 0.000110 | 92.4 |
+| fixed, equal cost | 2239 | 6.96 M | 0.001402 +- 0.000144 | 89.5 |
+Reading, without over-claiming:
+- Adaptive vs plain fixed: lower MSE (about 2 sigma if the two were independent; they are paired, so the true test is tighter), but it costs +45 % nodes.
+- Adaptive vs fixed with the same node budget (the fairer comparison): the difference (0.00017) is smaller than its standard error (about 0.00018). **No demonstrated advantage over simply searching every sampled ply deeper.** In mean absolute error the equal-cost fixed arm is even slightly better.
+- Sample is small (about 2000 labels per arm) and the reference is only 3000 nodes. Conclusion: adaptive node counts stay an off-by-default option; they are not shown to be worth it. Whether lower label noise gives a stronger net is untested (needs GPU training, Codex).
+
+## Threat-input update cost (60 games, 6589 positions, N3 self-play)
+Active threat features per position: mean 23.7, p90 44, max 62. Changed threat features per move: all 5.2 (p90 10, max 21), quiet 5.3, capture 8.1, pawn 4.3, king 3.0.
+This replaces the earlier 3-game estimate of about 7. Piece-square inputs change 2-3 rows per move, so threat inputs would roughly triple the accumulator rows touched per move (about 2x to 3x update work), with a large share needing both adds and subtracts. No net, no NPS and no Elo measurement exists; cost/benefit remains a hypothesis.

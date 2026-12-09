@@ -7,3 +7,5 @@ Base claude/n4-dev at bfd513abba2ebd7c7ed955cda91624b825c908fa. This candidate d
 * Python format validation: malformed H16 pairwise and A1 pairwise networks were accepted by QNet.check_bounds despite differing from the C++ contract. The new test reproduces it. Enforce A2 and H divisible by 32 on quantization and loading; both invalid cases are now rejected. No valid-format or network inference behavior changes.
 
 Local Python torch 2.15.0+cpu, C++ Release -march=x86-64-v3. Focused factor/format tests 2/2; previous A2 suite 7/7, C++ KB tests passed. CMake registers the new tests and existing A2 suite. No playing-strength gain or GPU speedup is asserted.
+
+**Final verification:** after the Python format change and CMake registration, CTest -R 'nnue_kb$|nnue_kb_train|nnue_factor_bounds' passed all 3/3 targets (52.43 s), including all seven A2 Python tests and both new factor/format regressions.

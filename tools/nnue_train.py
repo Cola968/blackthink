@@ -357,10 +357,16 @@ def train(args):
     if args.save_best and (out / "best.pt").exists():
         best_val = torch.load(out / "best.pt", map_location="cpu", weights_only=True)["val_loss"]
     t0 = time.time()
+    # The epoch permutation depends only on seed and epoch, not the batch.
+    # Recreate it once on resume (including a mid-epoch resume), then reuse it.
+    order_epoch = -1
+    perm = None
     while step < total_steps:
         epoch, k = divmod(step, steps_per_epoch)
-        g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
-        perm = torch.randperm(n, generator=g)
+        if epoch != order_epoch:
+            g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
+            perm = torch.randperm(n, generator=g)
+            order_epoch = epoch
         batch_idx = perm[k * args.batch:(k + 1) * args.batch]
         d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme)
         for grp in opt.param_groups:
@@ -423,4 +429,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

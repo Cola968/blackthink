@@ -50,6 +50,8 @@ target_link_libraries(bench_nnue bt_core)
 add_test(NAME nnue_train COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_GENNET=$<TARGET_FILE:gen_testnet>
          ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_train.py)
 
+add_test(NAME nnue_train_efficiency COMMAND ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_train_efficiency.py)
+
 add_test(NAME nnue_datagen_native COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_SELFPLAY=$<TARGET_FILE:bt_selfplay>
          ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_datagen_native.py)
 

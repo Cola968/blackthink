@@ -24,3 +24,15 @@ Singular extensions and ProbCut (need an excluded-move mechanism / a capture re-
 (Codex PGNs) contain no time forfeits and N3 lost 23/200 (5,000 nodes) and 11/126 (3+0.03) games; that is too little to say anything about tactics. A useful analysis needs N3's losses replayed at higher depth to find the
 first move where the 5,000-node score and the deep score disagree by > 150 cp; planned as a script on top of `tools/pcr_vref.py`.
 SPSA: `tools/spsa.py` (restart-safe, paired self-play, state file) with a synthetic-objective self-test (passes: error 25/48 option units after 800 noisy iterations on a toy objective). SPSA proposes values only; adoption needs the SPRT protocol.
+
+## Results (2026-12-09, N3 `ae2d213b…995e`, 3+0.03, `balanced_8ply.txt`, H0 0 / H1 +10, alpha = beta = 0.05, concurrency 3, 4 vCPU cloud VM)
+| test | pairs | result | verdict |
+|---|---|---|---|
+| IIR | 400 | LLR +0.35 at 300 pairs, final INCONCLUSIVE (log `N3_IIR_3p0.03.txt`) | not adopted |
+| LMP | 80 (running) | -23.9 [-64.0, +15.5], LLR -0.72 | open |
+| movegen speed build vs previous build (`claude/movegen-speed`, identical tree) | 45 | +161.2 [+109.1, +221.2] | H1 (pre-test: the baseline binary carried a debug counter; discarded as evidence) |
+| movegen speed build, clean baseline, `balanced_8ply_confirm.txt` | 59 | +136.1 [+89.4, +188.1], LLR +2.70 (decision +3.01 at pair 56) | H1 accepted |
+The speed result is a time-control effect of a tree-identical change (bench 5 = 55,472 nodes, bench 8 = 483,675, bench 6 with N3 = 109,384 nodes, perft/search/uci tests pass): +68..+87 % NPS measured under background load.
+10+0.1 is queued (`SPEED3`); a shorter-than-3+0.03 advantage is expected at longer control. Before adoption the NPS must also be measured on an idle machine.
+Bench note: `bench` ignored UCI options until commit "bench honours UCI search options"; node-count differences with options on now show the option is active (depth 5: IIR 51,926, LMP 25,164, Futility 40,363, SEEPrune 43,029, Razor 43,432, LmrFrac 46,560, CaptHist 55,363, LmrCut 55,111; depth 8: Singular 548,565, ProbCut 481,959 vs 483,675; Hindsight never triggered with the classical evaluator).
+Profile (callgrind, N3, bench 5): `generate_legal` (every pseudo-legal move is made and unmade to test legality, 64-square scan, full list in quiescence) = 86 % of inclusive instructions before the movegen change.

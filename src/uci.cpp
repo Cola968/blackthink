@@ -26,7 +26,8 @@ const std::vector<Tunable>& tunables() {
       {"Singular", &SearchParams::singular, 0, 0, 1},   {"SEDepth", &SearchParams::se_depth, 8, 4, 16},
       {"SEMargin", &SearchParams::se_margin, 2, 1, 8},  {"ProbCut", &SearchParams::probcut, 0, 0, 1},
       {"PCMargin", &SearchParams::pc_margin, 200, 50, 500},
-      {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},  {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1}};
+      {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},  {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
+      {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},    {"Hindsight", &SearchParams::hindsight, 0, 0, 1}, {"HindMargin", &SearchParams::hind_margin, 180, 50, 400}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {

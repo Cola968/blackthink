@@ -162,6 +162,9 @@ void Search::apply_params() {
   for (int d = 0; d < 64; ++d)
     for (int m = 0; m < 64; ++m)
       lmr_[d][m] = (d == 0 || m == 0) ? 0 : int(base + std::log(double(d)) * std::log(double(m)) / div);
+  for (int d = 0; d < 64; ++d)
+    for (int m = 0; m < 64; ++m)
+      lmr16_[d][m] = (d == 0 || m == 0) ? 0 : int(16.0 * (base + std::log(double(d)) * std::log(double(m)) / div));
 }
 
 // Selection sort step: moves the best remaining move to index i.
@@ -295,6 +298,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
   stack_eval_[ply] = static_eval;
+  if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
+      static_eval + stack_eval_[ply - 1] > params.hind_margin)
+    --depth;  // hindsight: both sides' evaluations are high, the reduction that led here was probably too deep
   const bool improving = !in_check && ply >= 2 && stack_eval_[ply - 2] > -VALUE_INF && static_eval > stack_eval_[ply - 2];
 
   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
@@ -419,11 +425,19 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     // killers) are first searched at reduced depth; tactical moves are never reduced.
     int r = 0;
     if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
-      r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
-      if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
-      if (params.lmr_adapt) r += improving ? -1 : 1;
-      if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
-      r = std::clamp(r, 0, depth - 2);
+      if (params.lmr_frac) {
+        int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 : 0);
+        if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
+        if (params.lmr_adapt) r16 += improving ? -16 : 16;
+        if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
+        r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
+      } else {
+        r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+        if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+        if (params.lmr_adapt) r += improving ? -1 : 1;
+        if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
+        r = std::clamp(r, 0, depth - 2);
+      }
     }
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
@@ -432,7 +446,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     if (i == 0) {
       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1);
     } else {
+      prior_red_[ply + 1] = r;
       s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1);
+      prior_red_[ply + 1] = 0;
       if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1 + ext, -alpha - 1, -alpha, ply + 1);
       if (s > alpha && s < beta && !stop) s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1);
     }

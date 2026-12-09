@@ -69,6 +69,9 @@ struct SearchParams {
   int pc_margin = 200;
   // Experiment S5: capture history in capture ordering/malus, and cut-node aware LMR.
   int capt_hist = 0;     // history[piece][to][victim] added to the MVV-LVA capture score; bonus for a cutting capture, malus for captures tried before it
+  int lmr_frac = 0;      // fractional LMR: reductions kept in 1/16 ply (table not truncated, adjustments continuous), rounded once at the end
+  int hindsight = 0;     // hindsight depth adjustment: a node reached by a reduction >= 2 whose evaluation and the parent's agree the position is good for the side that was reduced against gets one ply back
+  int hind_margin = 180;
   int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
 };
 
@@ -134,6 +137,8 @@ class Search {
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
   bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed
   int lmr_[64][64] = {};
+  int lmr16_[64][64] = {};            // fractional table, 1/16 ply
+  int prior_red_[MAX_PLY + 2] = {};  // reduction (plies) the parent applied to the move leading to this ply
   int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)
 };
 

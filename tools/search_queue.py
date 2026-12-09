@@ -34,7 +34,8 @@ S3 = ["IIR", "LMP", "Futility", "SEEPrune", "Razor", "S3all"]
 CANDIDATES.update({"Singular": ["Singular=1"], "ProbCut": ["ProbCut=1"], "S4all": ["Singular=1", "ProbCut=1"]})
 S4 = ["Singular", "ProbCut", "S4all"]
 CANDIDATES.update({"CaptHist": ["CaptHist=1"], "LmrCut": ["LmrCut=1"], "S5all": ["CaptHist=1", "LmrCut=1"]})
-S5 = ["CaptHist", "LmrCut", "S5all"]
+CANDIDATES.update({"LmrFrac": ["LmrFrac=1"], "Hindsight": ["Hindsight=1"]})
+S5 = ["CaptHist", "LmrCut", "S5all", "LmrFrac", "Hindsight"]
 GROUPS = {"S2": S2, "S3": S3, "S4": S4, "S5": S5, "S": [k for k in CANDIDATES if k not in S2 and k not in S3 and k not in S4 and k not in S5]}
 
 

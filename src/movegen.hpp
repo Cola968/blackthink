@@ -13,6 +13,8 @@ struct MoveList {
   const Move* end() const { return m + n; }
 };
 void generate_legal(Position& pos, MoveList& out);
+void generate_legal_tactical(Position& pos, MoveList& out);  // captures and promotions only
+bool has_legal_move(Position& pos);
 std::uint64_t perft(Position& pos, int depth);
 // Parses a UCI move string (e.g. e2e4, e7e8q) against the legal moves; returns Move() if illegal.
 Move parse_uci_move(Position& pos, const std::string& s);

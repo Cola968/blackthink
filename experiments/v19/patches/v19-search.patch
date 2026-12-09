@@ -1,0 +1,65 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -245,6 +245,7 @@
+     if (stop) return 0;
+     if (s > best) {
+       best = s;
++      if (params.fail_low_move) best_move = l.m[i];
+       if (s > alpha) {
+         alpha = s;
+         best_move = l.m[i];
+@@ -309,6 +310,9 @@
+       return ts;
+     }
+   }
++  if (params.iir_depth && ply > 0 && !in_check && depth >= std::max(3,params.iir_depth)
++      && tt_move == Move() && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND
++      && limits_.mate == 0) --depth;
+   const int orig_alpha = alpha;
+   Move best_move;
+ 
+@@ -400,6 +404,12 @@
+     if (params.tt_prefetch) table().prefetch(pos_.key());
+     keys_.push_back(pos_.key());
+     bool gives_check = pos_.in_check();
++    if (params.late_quiet_prune && !pv_node && ply > 0 && depth <= 3 && !in_check
++        && limits_.mate == 0 && quiet && !killer && !(m == first) && !gives_check
++        && i >= 5 + 2*depth && best > -VALUE_MATE_BOUND && std::abs(alpha) < VALUE_MATE_BOUND
++        && static_eval + 100*depth <= alpha && hist_score <= 0) {
++      keys_.pop_back(); pos_.unmake(m,u); ev_.pop(); continue;
++    }
+     // Late move reductions: late quiet moves (well ordered after hash move, captures and
+     // killers) are first searched at reduced depth; tactical moves are never reduced.
+     int r = 0;
+@@ -425,6 +435,7 @@
+     if (stop) return 0;
+     if (s > best) {
+       best = s;
++      if (params.fail_low_move) best_move = m;
+       if (s > alpha) {
+         alpha = s;
+         best_move = m;
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,9 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int iir_depth=0; // internal iterative reduction when a deep non-root node has no TT move
++  int fail_low_move=0; // retain best move even on fail-low
++  int late_quiet_prune=0; // conservative shallow non-PV quiet pruning
+   int counter_move=0; // previous-move-conditioned quiet reply ordering
+   int q_check_capture=0; // keep SEE-negative checking captures in qsearch
+   int soft_use=50; // percentage of existing soft allocation before next iteration
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -12,6 +12,9 @@
+ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
++      {"IIRDepth", &SearchParams::iir_depth, 0, 0, 12},
++      {"FailLowMove", &SearchParams::fail_low_move, 0, 0, 1},
++      {"LateQuietPrune", &SearchParams::late_quiet_prune, 0, 0, 1},
+       {"CounterMove", &SearchParams::counter_move, 0, 0, 1},
+       {"QCheckCapture", &SearchParams::q_check_capture, 0, 0, 1},
+       {"SoftUse", &SearchParams::soft_use, 50, 25, 100},

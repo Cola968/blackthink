@@ -1,0 +1,129 @@
+{
+  "identical_results": true,
+  "summary": {
+    "base": 1952963.5,
+    "move": 1987927.0
+  },
+  "rows": [
+    {
+      "repeat": 0,
+      "variant": "base",
+      "nps": 1821871,
+      "nodes": 763364
+    },
+    {
+      "repeat": 0,
+      "variant": "move",
+      "nps": 1987927,
+      "nodes": 763364
+    },
+    {
+      "repeat": 1,
+      "variant": "move",
+      "nps": 2046552,
+      "nodes": 763364
+    },
+    {
+      "repeat": 1,
+      "variant": "base",
+      "nps": 1918000,
+      "nodes": 763364
+    },
+    {
+      "repeat": 2,
+      "variant": "base",
+      "nps": 2024838,
+      "nodes": 763364
+    },
+    {
+      "repeat": 2,
+      "variant": "move",
+      "nps": 1977626,
+      "nodes": 763364
+    },
+    {
+      "repeat": 3,
+      "variant": "move",
+      "nps": 1870990,
+      "nodes": 763364
+    },
+    {
+      "repeat": 3,
+      "variant": "base",
+      "nps": 1998335,
+      "nodes": 763364
+    },
+    {
+      "repeat": 4,
+      "variant": "base",
+      "nps": 1894203,
+      "nodes": 763364
+    },
+    {
+      "repeat": 4,
+      "variant": "move",
+      "nps": 1987927,
+      "nodes": 763364
+    },
+    {
+      "repeat": 5,
+      "variant": "move",
+      "nps": 1839431,
+      "nodes": 763364
+    },
+    {
+      "repeat": 5,
+      "variant": "base",
+      "nps": 1663102,
+      "nodes": 763364
+    },
+    {
+      "repeat": 6,
+      "variant": "move",
+      "nps": 2019481,
+      "nodes": 763364
+    },
+    {
+      "repeat": 6,
+      "variant": "base",
+      "nps": 1987927,
+      "nodes": 763364
+    },
+    {
+      "repeat": 7,
+      "variant": "base",
+      "nps": 2035637,
+      "nodes": 763364
+    },
+    {
+      "repeat": 7,
+      "variant": "move",
+      "nps": 2024838,
+      "nodes": 763364
+    },
+    {
+      "repeat": 8,
+      "variant": "base",
+      "nps": 1866415,
+      "nodes": 763364
+    },
+    {
+      "repeat": 8,
+      "variant": "move",
+      "nps": 2068737,
+      "nodes": 763364
+    },
+    {
+      "repeat": 9,
+      "variant": "move",
+      "nps": 1987927,
+      "nodes": 763364
+    },
+    {
+      "repeat": 9,
+      "variant": "base",
+      "nps": 2057584,
+      "nodes": 763364
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+--- a/src/movegen.cpp
++++ b/src/movegen.cpp
+@@ -1,4 +1,5 @@
+ #include "movegen.hpp"
++#include <array>
+ 
+ namespace bt {
+ namespace {
+@@ -6,7 +7,23 @@
+ const int KG[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+ const int DIAG[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+ const int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+-inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
++constexpr bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
++
++struct LeaperTargets { std::array<int,8> squares{}; int n=0; };
++template <bool Knight>
++constexpr std::array<LeaperTargets,64> leaper_targets() {
++  std::array<LeaperTargets,64> table{};
++  for (int sq=0;sq<64;++sq) {
++    for (int i=0;i<8;++i) {
++      const auto& d=Knight ? KN[i] : KG[i];
++      const int f=sq%8+d[0],r=sq/8+d[1];
++      if (ok(f,r)) table[sq].squares[table[sq].n++]=r*8+f;
++    }
++  }
++  return table;
++}
++constexpr auto knight_targets=leaper_targets<true>();
++constexpr auto king_targets=leaper_targets<false>();
+ 
+ // A visitor returns true to stop generation; false continues in the original order.
+ template <class Add>
+@@ -50,10 +67,9 @@
+       case KNIGHT:
+       case KING: {
+         const bool kn = type_of(p) == KNIGHT;
+-        for (int i = 0; i < 8; ++i) {
+-          const int* d = kn ? KN[i] : KG[i];
+-          if (!ok(f + d[0], r + d[1])) continue;
+-          const int t = (r + d[1]) * 8 + f + d[0], tp = pos.piece_on(t);
++        const auto& targets=kn ? knight_targets[sq] : king_targets[sq];
++        for (int i=0;i<targets.n;++i) {
++          const int t=targets.squares[i], tp=pos.piece_on(t);
+           if (tp == NO_PIECE) {
+             if (!Tactical && add(Move(sq, t, QUIET))) return true;
+           } else if ((enemy & (U64(1) << t)) && add(Move(sq, t, CAPTURE))) return true;

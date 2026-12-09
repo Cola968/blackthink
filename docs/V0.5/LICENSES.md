@@ -39,3 +39,12 @@ Only weights trained by this project from the data above. Every BTNN file carrie
 | File | SHA-256 | Training run |
 |---|---|---|
 | `nets/blackthink-n1.bnn` (N1, BT-A1 H=128, 201,120 bytes) | `08606ae2a3f8d11075d1ad64b372cf549abd37a4b64d4baa3a6bac51a6753913` | `tools/nnue_train.py`, pack manifest `c6f13684e34f3840fbce356c33721820ccc2a4d0baad368c129543890c5c3037` (own labels: 6,500 self-play games of the seeq engine `916d339` + node-limit/UCI-flush fixes, seed 4242001, 2000 nodes; 109,782 filtered positions), `--hidden 128 --epochs 25 --batch 1024 --lr 0.001 --wdl-lambda 0 --seed 1`, CPU, torch 2.15.0, no third-party weights. All 9 runs: `docs/V0.5/N1-RESULTS.md`. |
+
+## Addendum 2026-12-09: third-party code in the engine binary (OpenBench/CCRL preparation)
+Checked by `grep` over `src/` and `CMakeLists.txt`/`Makefile`:
+- The engine (`src/*.cpp`) includes only the C++ standard library, `<immintrin.h>` (compiler intrinsics) and POSIX threads. No third-party source, no vendored code, no `FetchContent`.
+- `src/sha256.cpp` is an own implementation of the public SHA-256 algorithm; no external code was copied.
+- No Syzygy/Fathom, no network or book is embedded. Nets are loaded from files at run time (see "Committed nets").
+- Python tools (torch, numpy, python-chess, which is GPL-3.0-or-later) are development tools only and are not linked into or shipped with the binary.
+- Ideas from Stockfish, PlentyChess, Reckless, Berserk and Ethereal are re-implemented from public descriptions. No code was copied; their licences were not checked individually and must be checked before any code is taken.
+- The project licence is unchanged (undecided). OpenBench and CCRL need one eventually; that is the owner's decision.

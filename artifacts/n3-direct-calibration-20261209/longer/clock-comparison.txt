@@ -1,0 +1,2 @@
+Clock change 5+0.05 -> 10+0.1: +22.2 Elo (matched 95% CI [-72.3, +115.8])
+Same engine/network, reference source builds, opening blocks and concurrency. The difference is not a new engine strength gain.

@@ -29,12 +29,13 @@ checkpoint and BNN, a Release AVX2 engine built from this worktree.
 Before any production-size GPU run, run the focused tests below on the actual
 Windows Python/Torch environment; also run the existing scalar/AVX2, QAT,
 Pairwise and factorization export tests and a tiny CUDA train/export smoke.
-The added six CPU fixture tests passed in this cloud environment;
+Nine CPU fixture tests and four adjudication regression tests passed in this cloud environment;
 the six ported PR17 PyTorch tests could not run here (Torch unavailable).
 GPU throughput and strength of this port have not been measured.
 Fix any failed parity/smoke test before proceeding.
 
     python -m unittest discover -s tests -p test_n4_boost_plan.py -v
+    python -m unittest discover -s tests -p test_n4_adjudication.py -v
     python -m unittest discover -s tests -p test_nnue_train_efficiency.py -v
 
 Freeze the core plan (PowerShell example; variables are actual local absolute
@@ -42,7 +43,7 @@ paths, not placeholders to pass literally). Screen and confirmation require
 separate opening lists with >= max-pairs distinct positions each, no overlap.
 Do not recycle openings previously used for tuning in the confirmation set.
 
-    python tools/n4_boost_plan.py --pack "$pack" --quality-report "$quality" --engine "$engine" --n3-net "$n3net" --n3-checkpoint "$n3checkpoint" --screen-openings "$screen" --confirm-openings "$confirm" --out "$boost" --stage core
+    python tools/n4_boost_plan.py --pack "$pack" --quality-report "$quality" --engine "$engine" --v11-engine "$v11engine" --n3-net "$n3net" --n3-checkpoint "$n3checkpoint" --screen-openings "$screen" --confirm-openings "$confirm" --out "$boost" --stage core
 
 Run one arm at a time in a genuinely exclusive resource window (bot paused,
 no other GPU trainer, no competing timing-sensitive CPU jobs). First train
@@ -70,6 +71,58 @@ Record the known fraction. Lambda 0 remains the control; .10/.25 are experiments
 | wdl | same H256 material control, lambda 0 vs .10 vs .25 |
 | seeds | same H256 material recipe, seeds 2/3/5 |
 | width | H256 vs H512, same non-material output scheme |
+
+## 5M pilot before the final pack
+
+The current target is not changed. The 5M pilot requires a real passing 5M
+quality-gate.json, hashes of dataqc.json and sanity.json, own labels and verified
+shards. It writes under a separate pilot-5m root and cannot pass the final
+25M gate. Default training budget: 3 epochs at 5M, 40 at 25M. Run the existing
+small CUDA smoke/export parity tests before the pilot. Do not start it during
+another GPU job or CPU timing-sensitive workload.
+
+    python tools/n4_boost_plan.py --pack "$pilotpack" --quality-report "$pilotquality" --engine "$engine" --v11-engine "$v11engine" --n3-net "$n3net" --n3-checkpoint "$n3checkpoint" --screen-openings "$screen" --confirm-openings "$confirm" --out "$boost" --stage pilot
+    python tools/n4_boost_execute.py --plan "$boost/pilot-5m/pilot/plan.json" --arm A2-mat-h256-scratch --phase train --exclusive-resources
+    python tools/n4_boost_execute.py --plan "$boost/pilot-5m/pilot/plan.json" --arm A2-mat-h256-scratch --phase screen --exclusive-resources
+
+Pilot arms are H256 material SCReLU, H256 material Pairwise, H256 material
+Factorization, WDL .10 and .25 (same H256 material SCReLU control). The WDL
+arms are excluded automatically if either split lacks real known outcomes.
+Score-only training (lambda 0) is not evidence that outcome labels are absent.
+The separate D1-D6 gates remain mandatory. Three epochs are a pilot budget,
+not proof of the best final architecture. If results are inconclusive, expand
+the match or training budget in a fresh root; do not mistake a point estimate
+for a confirmed winner. Combining factorization, Pairwise and WDL still
+requires a direct controlled test; individual effects are not additive.
+
+The fixed-node screen automatically runs a serial NPS benchmark against N3
+and the available paired control first. The NPS-only phase is also available
+as --phase nps. Each side is run in a fresh UCI process at identical node
+budget and hash, with alternating order. Raw paired positions, nodes, UCI
+time, wall time, depth, hashes and median speed ratio are recorded in matches.
+Evaluation of NPS is separate from fixed-node game strength and actual
+real-clock game strength. The local same-binary/same-N3 null smoke ran with
+four positions, two repeats and a 1M node budget (16 samples); median NPS
+1.709M versus 1.738M, median paired ratio 0.9505. This demonstrates that it
+runs, not that it can resolve tiny speed differences on a loaded cloud CPU.
+
+### Baseline bridge
+
+The N4 branch search.cpp differs from codex/v11-frozen-source (deferred legal
+generation, TT plumbing and SMP lifecycle). Do not assign the branch-N3
+baseline the calibrated V11 2487 Elo without testing. All NNUE comparisons
+use the same N4 binary and change only EvalFile, with equal hash/thread
+settings. The bridge is a *separate* N3-on-both-binaries NPS and real-clock
+match; use the exact calibrated V11 binary and N3 net.
+
+    python tools/n4_boost_execute.py --plan "$boost/pilot-5m/pilot/plan.json" --arm N3-bridge --phase bridge --exclusive-resources
+
+After pilot review, the final 25M pack can be planned for just one measured
+pilot configuration, by replacing --stage core with --stage selected
+--winner-arm NAME (one of the five pilot arms). This is an explicit operator
+selection, not automatic promotion. It rechecks final WDL labels and trains
+again on the verified 25M pack, then tests against N3; use fresh independent
+confirmation openings for this final campaign. No combining untested arms.
 
 Every arm exports through n3_train.py and is compared to N3 and its available
 paired control. Fixed-node screen is not a promotion criterion. After an

@@ -1,0 +1,45 @@
+==2374== 
+==2374== Events    : Ir
+==2374== Collected : 32296236
+==2374== 
+==2374== I   refs:      32,296,236
+--------------------------------------------------------------------------------
+Profile data file '/home/user/cg_search.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 5463786
+Trigger: Program termination
+Profiled target:  ./build-prof/blackthink (PID 2374, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                  
+--------------------------------------------------------------------------------
+32,296,236 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   file:function
+--------------------------------------------------------------------------------
+32,197,772 (99.70%)  ???:0x000000000001f530 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+30,143,585 (93.33%)  ???:(below main) [/home/user/bt-n3-s5/build-prof/blackthink]
+30,143,573 (93.33%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+30,125,437 (93.28%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+30,115,819 (93.25%)  /home/user/bt-n3-s5/src/main.cpp:main
+15,255,329 (47.24%)  src/uci.hpp:main
+15,255,324 (47.24%)  /home/user/bt-n3-s5/src/search.hpp:bt::Search::Search()
+14,845,152 (45.97%)  src/main.cpp:main [/home/user/bt-n3-s5/build-prof/blackthink]
+14,827,607 (45.91%)  /home/user/bt-n3-s5/src/uci.cpp:bt::Uci::loop(std::istream&)
+14,819,898 (45.89%)  src/uci.cpp:bt::Uci::loop(std::istream&) [/home/user/bt-n3-s5/build-prof/blackthink]
+14,819,825 (45.89%)  src/uci.cpp:bt::Uci::command(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [/home/user/bt-n3-s5/b
+14,775,779 (45.75%)  src/uci.cpp:bt::Uci::cmd_setoption(std::__cxx11::basic_istringstream<char, std::char_traits<char>, std::allocator<char> >&) [/home/user/bt-
+14,633,770 (45.31%)  /home/user/bt-n3-s5/src/nnue.cpp:bt::nnue::load_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&
+14,425,446 (44.67%)  src/nnue.cpp:bt::nnue::load_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basi
+14,420,635 (44.65%)  src/nnue.cpp:bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::alloc

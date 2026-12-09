@@ -56,7 +56,7 @@ struct SearchParams {
 
 class Search {
  public:
-  Search() { apply_params(); }
+  explicit Search(std::size_t hash_mb = TranspositionTable::DEFAULT_MB) : tt(hash_mb) { apply_params(); }
   SearchParams params;
   void apply_params();  // rebuilds the LMR table; call after changing `params` (between searches only)
   using InfoFn = std::function<void(const std::string&)>;
@@ -77,8 +77,8 @@ class Search {
   Evaluator ev_;
 
  private:
-  int negamax(int depth, int alpha, int beta, int ply);
-  int qsearch(int alpha, int beta, int ply);
+  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
+  int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
@@ -102,7 +102,7 @@ class Search {
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
-  std::vector<std::int16_t> cont_ = std::vector<std::int16_t>(2 * 12 * 64 * 12 * 64, 0);  // [table][prev piece][prev to][piece][to]
+  std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]
   std::int16_t corr_cont_[12][64] = {};
@@ -118,3 +118,4 @@ class Search {
 
 std::string format_score(int score);  // "cp 23" or "mate -3"
 }  // namespace bt
+

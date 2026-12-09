@@ -1,6 +1,6 @@
 # N3 morning report
 
-Written 2026-12-08 22:59:57Z by `tools/n3_overnight.sh` (step markers in `/home/user/nnue-data/n3/overnight.state`).
+Written 2026-12-09 08:47:47Z by `tools/n3_overnight.sh` (step markers in `/home/user/nnue-data/n3/overnight.state`).
 
 ## Status
 - finished steps: none

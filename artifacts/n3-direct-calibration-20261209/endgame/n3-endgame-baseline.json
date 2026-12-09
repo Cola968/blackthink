@@ -1,0 +1,23 @@
+[
+  {
+    "nodes": 4000,
+    "plies": 65,
+    "result": "1/2-1/2",
+    "termination": "THREEFOLD_REPETITION",
+    "final_fen": "8/8/8/6K1/3k4/4n3/8/7Q w - - 65 103"
+  },
+  {
+    "nodes": 20000,
+    "plies": 99,
+    "result": "1/2-1/2",
+    "termination": "FIFTY_MOVES",
+    "final_fen": "8/8/2Q3K1/8/5k2/2n5/8/8 w - - 99 120"
+  },
+  {
+    "nodes": 100000,
+    "plies": 15,
+    "result": "1/2-1/2",
+    "termination": "THREEFOLD_REPETITION",
+    "final_fen": "8/2Q5/5K2/8/3nk3/8/8/8 w - - 15 78"
+  }
+]

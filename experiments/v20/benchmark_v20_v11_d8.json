@@ -1,0 +1,81 @@
+{
+  "identical_results": true,
+  "summary": {
+    "base": 2184039.0,
+    "fast": 3030911.0
+  },
+  "rows": [
+    {
+      "repeat": 0,
+      "variant": "base",
+      "nps": 2025200,
+      "nodes": 445544
+    },
+    {
+      "repeat": 0,
+      "variant": "fast",
+      "nps": 3030911,
+      "nodes": 445544
+    },
+    {
+      "repeat": 1,
+      "variant": "fast",
+      "nps": 3094055,
+      "nodes": 445544
+    },
+    {
+      "repeat": 1,
+      "variant": "base",
+      "nps": 2205663,
+      "nodes": 445544
+    },
+    {
+      "repeat": 2,
+      "variant": "base",
+      "nps": 2184039,
+      "nodes": 445544
+    },
+    {
+      "repeat": 2,
+      "variant": "fast",
+      "nps": 3072717,
+      "nodes": 445544
+    },
+    {
+      "repeat": 3,
+      "variant": "fast",
+      "nps": 3030911,
+      "nodes": 445544
+    },
+    {
+      "repeat": 3,
+      "variant": "base",
+      "nps": 2184039,
+      "nodes": 445544
+    },
+    {
+      "repeat": 4,
+      "variant": "base",
+      "nps": 2194798,
+      "nodes": 445544
+    },
+    {
+      "repeat": 4,
+      "variant": "fast",
+      "nps": 3030911,
+      "nodes": 445544
+    },
+    {
+      "repeat": 5,
+      "variant": "fast",
+      "nps": 2545965,
+      "nodes": 445544
+    },
+    {
+      "repeat": 5,
+      "variant": "base",
+      "nps": 2121638,
+      "nodes": 445544
+    }
+  ]
+}

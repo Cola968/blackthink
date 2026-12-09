@@ -1,4 +1,6 @@
 import hashlib,json,pathlib,random,sys,tempfile,unittest
+from unittest.mock import patch
+import contextlib, io
 import numpy as np
 import chess
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"tools"))
@@ -70,6 +72,14 @@ class FastPack(unittest.TestCase):
       self.assertEqual(nd.verify_dataset(root/"export",workers=1),nd.verify_dataset(root/"export",workers=2))
       p.pack(root/"export",root/"pack",workers=2)
       self.assertEqual(sum(p.verify_pack(root/"pack")["rows"].values()),4)
+ def test_missing_opening_set_fails_d2(self):
+    with tempfile.TemporaryDirectory() as d:
+      root=pathlib.Path(d);b=chess.Board();a=p.pack_board(b,100,2,1);b.push_uci("e2e4");z=p.pack_board(b,-100,0,2)
+      make_pack(root,{"train":[a],"validation":[z]})
+      args=["nnue_dataqc.py","--pack",str(root),"--out",str(root/"qc"),"--repo",str(root)]
+      with patch.object(sys,"argv",args), patch.object(q,"opening_keys",return_value=(set(),[])), contextlib.redirect_stdout(io.StringIO()):
+        q.main()
+      self.assertFalse(json.loads((root/"qc.json").read_text())["gates"]["D2_no_opening_position_in_train"])
  def test_bucket_label_diagnostics(self):
     r=q.bucket_label_diagnostics(np.array([0,0,0,0,0,7]),np.array([500,400,-600,300,800,400]),np.array([1,0,2,255,2,2]))
     self.assertEqual(r[0]["score_ge_300_known"],3)

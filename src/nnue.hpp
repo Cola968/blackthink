@@ -90,3 +90,4 @@ int evaluate(const Network&, const std::int16_t* stm_acc, const std::int16_t* ns
 std::vector<std::uint8_t> serialise(const Network&);
 }  // namespace nnue
 }  // namespace bt
+

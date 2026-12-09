@@ -259,16 +259,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   seldepth_ = std::max(seldepth_, ply);
   if (ply >= MAX_PLY) return ev_.evaluate(pos_);
 
-  MoveList l;
-  generate_legal(pos_, l);
-  if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
-  if (ply == 0 && !limits_.searchmoves.empty()) {
-    MoveList f;
-    for (Move m : l)
-      if (std::find(limits_.searchmoves.begin(), limits_.searchmoves.end(), m) != limits_.searchmoves.end()) f.add(m);
-    if (f.n) l = f;
-  }
-  if (pos_.halfmove >= 100) return 0;                     // 50-move rule (mate takes precedence)
+  // The full move list is not needed for a hash or reverse-futility cutoff.
+  // Keep terminal precedence explicit: a hash entry or static score may not
+  // override mate or stalemate, and mate comes before the 50-move draw.
+  if (pos_.halfmove >= 100)
+    return in_check && !has_legal_move(pos_) ? -VALUE_MATE + ply : 0;
 
   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
   const bool pv_node = beta - alpha > 1;
@@ -279,7 +274,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     int ts = score_from_tt(e.score, ply);
     if (!pv_node && e.depth >= depth &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
-      return ts;
+      return has_legal_move(pos_) ? ts : in_check ? -VALUE_MATE + ply : 0;
   }
   const int orig_alpha = alpha;
   Move best_move;
@@ -298,7 +293,18 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       static_eval - RFP_MARGIN * depth >= beta)
-    return static_eval - RFP_MARGIN * depth;
+    return has_legal_move(pos_) ? static_eval - RFP_MARGIN * depth : 0;
+
+  MoveList l;
+  generate_legal(pos_, l);
+  if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
+  if (ply == 0 && !limits_.searchmoves.empty()) {
+    MoveList f;
+    for (Move m : l)
+      if (std::find(limits_.searchmoves.begin(), limits_.searchmoves.end(), m) != limits_.searchmoves.end()) f.add(m);
+    if (f.n) l = f;
+  }
+
 
   // Null-move pruning: if passing still leaves us >= beta, a real move almost surely does
   // too. Zugzwang protection: never with only king and pawns or with very few legal moves

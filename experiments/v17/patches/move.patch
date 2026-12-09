@@ -1,0 +1,62 @@
+--- a/src/position.cpp
++++ b/src/position.cpp
+@@ -73,6 +73,18 @@
+   board[sq] = NO_PIECE;
+ }
+ 
++// Caller has removed any captured piece; destination is empty. Source and
++// destination belong to the same piece type. Promotions use remove/put.
++template <bool Hash>
++void Position::relocate(int from, int to, int p) {
++  const U64 mask=(U64(1)<<from)|(U64(1)<<to);
++  bb[p]^=mask;
++  occ[color_of(p)]^=mask;
++  board[from]=NO_PIECE;
++  board[to]=p;
++  if constexpr (Hash) key_^=Z.psq[p][from]^Z.psq[p][to];
++}
++
+ bool Position::set_fen(const std::string& fen) {
+   Position np{Empty{}};
+   std::istringstream is(fen);
+@@ -330,10 +342,10 @@
+     remove(to);
+     halfmove = 0;
+   }
+-  remove(from);
+-  put(m.is_promo() ? make_piece(us, m.promo_type()) : p, to);
+-  if (fl == KING_CASTLE) { int rf = to + 1, rt = to - 1; int rk = board[rf]; remove(rf); put(rk, rt); }
+-  if (fl == QUEEN_CASTLE) { int rf = to - 2, rt = to + 1; int rk = board[rf]; remove(rf); put(rk, rt); }
++  if (m.is_promo()) { remove(from); put(make_piece(us,m.promo_type()),to); }
++  else relocate<true>(from,to,p);
++  if (fl == KING_CASTLE) { int rf = to + 1, rt = to - 1; int rk = board[rf]; relocate<true>(rf,rt,rk); }
++  if (fl == QUEEN_CASTLE) { int rf = to - 2, rt = to + 1; int rk = board[rf]; relocate<true>(rf,rt,rk); }
+   castling &= ~(castle_mask(from) | castle_mask(to));
+   ep = fl == DOUBLE_PUSH ? (from + to) / 2 : NO_SQ;
+   if (us == BLACK && fullmove < INT_MAX) ++fullmove;
+@@ -363,11 +375,11 @@
+   Color us = side;
+   int from = m.from(), to = m.to(), fl = m.flags();
+   castling = u.castling; ep = u.ep; halfmove = u.halfmove; fullmove = u.fullmove;
+-  if (fl == KING_CASTLE) { int rk = board[to - 1]; remove(to - 1); put(rk, to + 1); }
+-  if (fl == QUEEN_CASTLE) { int rk = board[to + 1]; remove(to + 1); put(rk, to - 2); }
++  if (fl == KING_CASTLE) { int rk = board[to - 1]; relocate<false>(to-1,to+1,rk); }
++  if (fl == QUEEN_CASTLE) { int rk = board[to + 1]; relocate<false>(to+1,to-2,rk); }
+   int moved = m.is_promo() ? make_piece(us, PAWN) : board[to];
+-  remove(to);
+-  put(moved, from);
++  if (m.is_promo()) { remove(to); put(moved,from); }
++  else relocate<false>(to,from,moved);
+   if (fl == EP_CAPTURE) put(u.captured, to + (us == WHITE ? -8 : 8));
+   else if (m.is_capture()) put(u.captured, to);
+   key_ = u.key;
+--- a/src/position.hpp
++++ b/src/position.hpp
+@@ -53,6 +53,7 @@
+  private:
+   void put(int p, int sq);
+   void remove(int sq);
++  template <bool Hash> void relocate(int from, int to, int p);
+   U64 bb[12]{};
+   U64 occ[2]{};
+   int board[64]{};

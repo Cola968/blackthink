@@ -1,0 +1,42 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -473,7 +473,7 @@
+     soft_ms_ = hard_ms_ = std::max(1, limits.movetime - overhead);
+   } else if (!limits.infinite && limits.time[pos.side] >= 0) {
+     std::int64_t t = limits.time[pos.side], inc = limits.inc[pos.side];
+-    std::int64_t mtg = limits.movestogo > 0 ? std::min(limits.movestogo, 40) : 30;
++    std::int64_t mtg = limits.movestogo > 0 ? std::min(limits.movestogo, 40) : params.time_moves;
+     std::int64_t avail = std::max<std::int64_t>(1, t - overhead);
+     std::int64_t base = t / mtg + inc * 3 / 4;
+     hard_ms_ = std::max<std::int64_t>(1, std::min(avail, std::min(base * 3, t / 3 + inc)));
+@@ -556,7 +556,7 @@
+     if (timed && !pondering && (root.n == 1 || std::abs(res.score) >= VALUE_MATE_BOUND)) break;
+     // With a game clock, don't start an iteration that would likely overrun the soft limit;
+     // with a fixed movetime the hard limit simply cuts the last iteration.
+-    if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ / 2) break;
++    if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ * params.soft_use / 100) break;
+   }
+   res.nodes = nodes_;
+   res.pv.assign(completed_pv, completed_pv + completed_len);
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,8 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int soft_use=50; // percentage of existing soft allocation before next iteration
++  int time_moves=30; // assumed moves left with no movestogo
+   int tt_cut_hist=0; // learn quiet move from a verified TT fail-high
+   int bad_cap_lmr=0; // one-ply reduction for late SEE-negative captures
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -12,6 +12,8 @@
+ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
++      {"SoftUse", &SearchParams::soft_use, 50, 25, 100},
++      {"TimeMoves", &SearchParams::time_moves, 30, 15, 50},
+       {"TTCutHist", &SearchParams::tt_cut_hist, 0, 0, 1},
+       {"BadCapLMR", &SearchParams::bad_cap_lmr, 0, 0, 1},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},

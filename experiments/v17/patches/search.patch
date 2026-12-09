@@ -1,0 +1,42 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -395,7 +395,7 @@
+       if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+       if (params.lmr_adapt) r += improving ? -1 : 1;
+       r = std::clamp(r, 0, depth - 2);
+-    } else if (late_bad_capture && !gives_check) r=1;
++    } else if (late_bad_capture && !gives_check) r=1+(params.bad_cap_lmr>=2 && depth>=6 && i>=5);
+     // Principal variation search: the first move gets the full window; later moves are
+     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
+     int s;
+@@ -403,7 +403,7 @@
+       s = -negamax(depth - 1, -beta, -alpha, ply + 1, gives_check);
+     } else {
+       s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1, gives_check);
+-      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1, gives_check);
++      if (r > 0 && !stop && (s > alpha || (late_bad_capture && !gives_check && params.bad_cap_margin && s >= alpha - params.bad_cap_margin))) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1, gives_check);
+       if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1, gives_check);
+     }
+     keys_.pop_back();
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -43,6 +43,7 @@
+ 
+ struct SearchParams {
+   int tt_cut_hist=0; // learn quiet move from a verified TT fail-high
++  int bad_cap_margin=0; // retry reduced losing captures nearer the alpha boundary
+   int bad_cap_lmr=0; // one-ply reduction for late SEE-negative captures
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -13,7 +13,8 @@
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
+       {"TTCutHist", &SearchParams::tt_cut_hist, 0, 0, 1},
+-      {"BadCapLMR", &SearchParams::bad_cap_lmr, 0, 0, 1},
++      {"BadCapLMR", &SearchParams::bad_cap_lmr, 0, 0, 2},
++      {"BadCapMargin", &SearchParams::bad_cap_margin, 0, 0, 40},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},

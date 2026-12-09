@@ -196,6 +196,25 @@ def ordered_decision(penta_by_idx, elo0, elo1, alpha=0.05, beta=0.05, min_pairs=
     return t.verdict(), t.pairs_used, t.llr_at, t.next
 
 
+ADJUDICATION_VERSION = "actual-threefold-100-halfmoves-v1"
+
+
+def adjudicate_position(board):
+    """Tournament convention: actual third occurrence/100 halfmoves; mate first."""
+    outcome = board.outcome(claim_draw=False)
+    if outcome:
+        return outcome
+    if board.is_repetition(3):
+        return chess.Outcome(chess.Termination.THREEFOLD_REPETITION, None)
+    if board.is_fifty_moves():
+        return chess.Outcome(chess.Termination.FIFTY_MOVES, None)
+    return None
+
+
+def valid_adjudication_state(records):
+    return all(r.get("adjudication") == ADJUDICATION_VERSION for r in records.values())
+
+
 def play(engines, cand_white, opening, base, inc, nodes=None):
     """engines: dict 'candidate'/'baseline' -> SimpleEngine. Returns (board, result, reason)."""
     board = chess.Board()
@@ -206,7 +225,7 @@ def play(engines, cand_white, opening, base, inc, nodes=None):
     clock = {chess.WHITE: base, chess.BLACK: base}
     game_id = object()  # new object -> python-chess sends ucinewgame
     while True:
-        outcome = board.outcome(claim_draw=True)
+        outcome = adjudicate_position(board)
         if outcome:
             return board, outcome.result(), outcome.termination.name.lower(), None
         side = board.turn
@@ -263,6 +282,8 @@ def main():
     legacy_pgn = False
     if a.state:
         records, dropped = load_state(a.state)
+        if not valid_adjudication_state(records):
+            ap.error("state uses legacy/unknown adjudication; preserve it and use a fresh --state path")
         if any(r.get("nodes") != a.nodes for r in records.values()):
             ap.error("state belongs to a different node/time mode; use a separate --state file")
         for idx, r in sorted(records.items()):
@@ -335,7 +356,7 @@ def main():
                 g.headers["NodeLimit"] = str(a.nodes)
             pgns.append(str(g))
         rec = {"idx": idx, "penta": int(round(pts * 2)), "game_points": game_points, "forfeits": forfeits,
-               "pgn": pgns}
+               "pgn": pgns, "adjudication": ADJUDICATION_VERSION}
         if a.nodes is not None:
             rec["nodes"] = a.nodes
         with stats.lock:  # one atomic update per finished pair
@@ -392,4 +413,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
 

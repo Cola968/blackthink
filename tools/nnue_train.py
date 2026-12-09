@@ -110,18 +110,35 @@ def load_split(pack_dir, split, max_shards=0):
     manifest = json.loads((pack_dir / "manifest.json").read_text())
     if manifest.get("format") != "BTDATA1" or manifest.get("record_bytes") != 32:
         raise ValueError("not a BTDATA1 pack")
-    parts = []
-    for f in [f for f in manifest["files"] if f["split"] == split][:max_shards or None]:
-        p = pack_dir / f["file"]
-        if sha256_file(p) != f["sha256"]:
-            raise ValueError(f"shard checksum mismatch: {f['file']}")
-        a = np.fromfile(p, dtype=np.uint8)
-        if a.size != 32 * f["rows"]:
-            raise ValueError(f"shard size mismatch: {f['file']}")
-        parts.append(a.reshape(-1, 32))
-    if not parts:
+    files = [f for f in manifest["files"] if f["split"] == split][:max_shards or None]
+    if not files:
         raise ValueError(f"pack has no '{split}' shards")
-    return np.concatenate(parts, axis=0)
+    # Validate advertised lengths before allocating, then read each shard into
+    # its final slice. Hash the exact bytes that are actually used for training.
+    total = 0
+    for f in files:
+        size = 32 * f["rows"]
+        if size < 0 or (pack_dir / f["file"]).stat().st_size != size:
+            raise ValueError(f"shard size mismatch: {f['file']}")
+        total += size
+    data = np.empty(total, dtype=np.uint8)
+    offset = 0
+    for f in files:
+        size = 32 * f["rows"]
+        view = memoryview(data[offset:offset + size])
+        with (pack_dir / f["file"]).open("rb") as stream:
+            filled = 0
+            while filled < size:
+                got = stream.readinto(view[filled:])
+                if not got:
+                    raise ValueError(f"shard size mismatch: {f['file']}")
+                filled += got
+            if stream.read(1):
+                raise ValueError(f"shard size mismatch: {f['file']}")
+        if hashlib.sha256(view).hexdigest() != f["sha256"]:
+            raise ValueError(f"shard checksum mismatch: {f['file']}")
+        offset += size
+    return data.reshape(-1, 32)
 
 
 def decode(rec, arch=1, scheme=0, *, include_classical=True):

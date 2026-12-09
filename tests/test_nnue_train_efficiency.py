@@ -104,6 +104,24 @@ class EfficiencyTests(unittest.TestCase):
                 for key in pure:
                     self.assertTrue(torch.equal(full[key], pure[key]), key)
 
+    def test_split_load_is_single_pass_and_byte_identical(self):
+        with tempfile.TemporaryDirectory() as td:
+            pack = make_pack(Path(td) / "pack")
+            data = (pack / "train.btd").read_bytes()
+            # A second shard in manifest order must follow the first.
+            m = json.loads((pack / "manifest.json").read_text())
+            rev = b"".join(reversed([data[i:i + 32] for i in range(0, len(data), 32)]))
+            (pack / "second.btd").write_bytes(rev)
+            m["files"].append(dict(file="second.btd", split="train", rows=17,
+                                   sha256=hashlib.sha256(rev).hexdigest()))
+            (pack / "manifest.json").write_text(json.dumps(m))
+            with patch.object(nt, "sha256_file", side_effect=AssertionError("re-reads shard")):
+                self.assertEqual(nt.load_split(pack, "train", 1).tobytes(), data)
+                self.assertEqual(nt.load_split(pack, "train").tobytes(), data + rev)
+            for broken in (rev[:-1], rev + b"X", b"X" + rev[1:]):
+                (pack / "second.btd").write_bytes(broken)
+                with self.assertRaises(ValueError):
+                    nt.load_split(pack, "train")
 
     def test_mid_epoch_resume_preserves_parameters_and_best(self):
         with tempfile.TemporaryDirectory() as td:

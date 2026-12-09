@@ -1,0 +1,101 @@
+--- a/src/see.cpp
++++ b/src/see.cpp
+@@ -7,35 +7,43 @@
+ inline bool on_board(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
+ inline int value_of(int piece) { return type_of(piece) == KING ? KING_VALUE : PIECE_VALUE[type_of(piece)]; }
+ 
+-U64 slide_attacks(int sq, U64 occ, bool diagonal) {
+-  static const int D[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+-  static const int O[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+-  U64 a = 0;
+-  for (int i = 0; i < 4; ++i) {
+-    const int* d = diagonal ? D[i] : O[i];
+-    int f = sq % 8 + d[0], r = sq / 8 + d[1];
+-    while (on_board(f, r)) {
+-      int t = r * 8 + f;
+-      a |= 1ULL << t;
+-      if (occ >> t & 1) break;
+-      f += d[0];
+-      r += d[1];
++// SEE only needs occupied first blockers, not empty squares on a ray.
++struct SeeMasks {
++  U64 ray[8][64]{}, knight[64]{}, king[64]{}, pawns[2][64]{};
++  SeeMasks() {
++    constexpr int df[] = {1,-1,1,-1,1,-1,0,0};
++    constexpr int dr[] = {1,1,-1,-1,0,0,1,-1};
++    constexpr int nf[] = {1,2,-1,-2,1,2,-1,-2};
++    constexpr int nr[] = {2,1,2,1,-2,-1,-2,-1};
++    for (int sq=0;sq<64;++sq) {
++      int f=sq%8,r=sq/8;
++      for (int d=0;d<8;++d) {
++        for (int x=f+df[d],y=r+dr[d];on_board(x,y);x+=df[d],y+=dr[d])
++          ray[d][sq] |= 1ULL<<(8*y+x);
++        if(on_board(f+df[d],r+dr[d])) king[sq] |= 1ULL<<(8*(r+dr[d])+f+df[d]);
++        if(on_board(f+nf[d],r+nr[d])) knight[sq] |= 1ULL<<(8*(r+nr[d])+f+nf[d]);
++      }
++      for(int c=0;c<2;++c) for(int x:{f-1,f+1}) {
++        int y=r+(c==WHITE?-1:1);
++        if(on_board(x,y)) pawns[c][sq] |= 1ULL<<(8*y+x);
++      }
+     }
+   }
+-  return a;
++};
++const SeeMasks masks;
++inline U64 slider_attackers(int sq,U64 occ,U64 bq,U64 rq) {
++  U64 out=0;
++  for(int d=0;d<8;++d) {
++    U64 ray=masks.ray[d][sq], sliders=d<4?bq:rq;
++    if(!(ray & sliders & occ)) continue;
++    U64 blockers=ray&occ;
++    // NE,NW,E,N increase square index; SE,SW,W,S decrease it.
++    U64 first=(d==0||d==1||d==4||d==6)
++      ? blockers & (0ULL-blockers) : 1ULL<<(63-__builtin_clzll(blockers));
++    out |= first & sliders;
++  }
++  return out;
+ }
+-
+-U64 step_attacks(int sq, const int (*d)[2], int n) {
+-  U64 a = 0;
+-  for (int i = 0; i < n; ++i) {
+-    int f = sq % 8 + d[i][0], r = sq / 8 + d[i][1];
+-    if (on_board(f, r)) a |= 1ULL << (r * 8 + f);
+-  }
+-  return a;
+-}
+-
+-const int KNIGHT_D[8][2] = {{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1}};
+-const int KING_D[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+ 
+ U64 pieces_of_type(const Position& p, PieceType t) { return p.pieces(WHITE, t) | p.pieces(BLACK, t); }
+ 
+@@ -43,12 +51,11 @@
+ U64 attackers_to(const Position& p, int sq, U64 occ) {
+   U64 bq = pieces_of_type(p, BISHOP) | pieces_of_type(p, QUEEN);
+   U64 rq = pieces_of_type(p, ROOK) | pieces_of_type(p, QUEEN);
+-  // A white pawn attacks sq from the squares a black pawn on sq would attack, and vice versa.
+-  static const int BP[2][2] = {{1, -1}, {-1, -1}}, WP[2][2] = {{1, 1}, {-1, 1}};
+-  U64 pawns = (step_attacks(sq, BP, 2) & p.pieces(WHITE, PAWN)) | (step_attacks(sq, WP, 2) & p.pieces(BLACK, PAWN));
+-  return (pawns | (step_attacks(sq, KNIGHT_D, 8) & pieces_of_type(p, KNIGHT)) |
+-          (step_attacks(sq, KING_D, 8) & pieces_of_type(p, KING)) | (slide_attacks(sq, occ, true) & bq) |
+-          (slide_attacks(sq, occ, false) & rq)) & occ;
++  U64 pawns = (masks.pawns[WHITE][sq] & p.pieces(WHITE, PAWN)) |
++              (masks.pawns[BLACK][sq] & p.pieces(BLACK, PAWN));
++  return (pawns | (masks.knight[sq] & pieces_of_type(p,KNIGHT)) |
++          (masks.king[sq] & pieces_of_type(p,KING)) |
++          slider_attackers(sq,occ,bq,rq)) & occ;
+ }
+ }  // namespace
+ 
+@@ -104,8 +111,8 @@
+     balance = value_of(make_piece(stm, pt)) - balance;
+     if (balance < result) break;
+     occ ^= 1ULL << sq;  // remove the capturing piece; this can uncover sliders behind it
+-    attackers |= (slide_attacks(to, occ, true) & (pieces_of_type(pos, BISHOP) | pieces_of_type(pos, QUEEN))) |
+-                 (slide_attacks(to, occ, false) & (pieces_of_type(pos, ROOK) | pieces_of_type(pos, QUEEN)));
++    attackers |= slider_attackers(to,occ,pieces_of_type(pos,BISHOP)|pieces_of_type(pos,QUEEN),
++                                 pieces_of_type(pos,ROOK)|pieces_of_type(pos,QUEEN));
+     stm = ~stm;
+   }
+   return bool(result);

@@ -1,0 +1,45 @@
+{
+  "assessment": "Bounded sample measurements under concurrent production load; not a full-scale forecast. No direct-native exporter candidate exists in checked branch, so no quality-equivalence claim is made for an unimplemented path.",
+  "campaign_config_sha256": "fcf628fe58c129fd442635ecbf331932b2116b7babc30a320dec32ea1dab2d75",
+  "campaign_source_commit": "f2ac4c071718cf65f2e0eecb531b11c3fb6c11de",
+  "export_manifest_sha256": "8e5b93a08dbd7e64ea50ad7b9b98d28aec3ec8b7d4e78d221c6a411d30bda92b",
+  "export_rows": 22720,
+  "export_wall_seconds": 32.6343696,
+  "export_workers": 2,
+  "filters": {
+    "check": 4251,
+    "duplicate": 41,
+    "large_score": 3118,
+    "mate": 761,
+    "tactical_bestmove": 7230,
+    "unfinished": 98
+  },
+  "label_source": "Blackthink N3 only",
+  "native_provenance_sha256": "1e35de37435b9354394eeb44a7ae4b3173c9535c2958d8ab6c719387c4d7b9fa",
+  "pack_dropped": {
+    "network_duplicate": 0,
+    "teacher_mate": 0
+  },
+  "pack_manifest_sha256": "772da45faee9ad98522f40462e6b1b224105f0e7291b1525e6b7c6a6f9048f7e",
+  "pack_record_bytes": 32,
+  "pack_rows": {
+    "train": 20512,
+    "validation": 2208
+  },
+  "pack_verify_passed": true,
+  "pack_wall_seconds_including_source_verification": 10.7200074,
+  "phase_counts": {
+    "train:endgame": 6314,
+    "train:middlegame": 7335,
+    "train:opening": 6863,
+    "validation:endgame": 646,
+    "validation:middlegame": 776,
+    "validation:opening": 786
+  },
+  "snapshot_game_count": 1000,
+  "snapshot_game_indices": [
+    0,
+    1000
+  ],
+  "snapshot_indexed_content_sha256": "0407e402d1609106dfb294ba96b35ca6663680de4cd6a3f8c141b02cfd18307e"
+}

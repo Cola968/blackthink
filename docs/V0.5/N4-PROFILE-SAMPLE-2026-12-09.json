@@ -1,0 +1,46 @@
+{
+  "range": [
+    0,
+    10000
+  ],
+  "sample_requested": 1000,
+  "native_games": 999,
+  "excluded": {
+    "missing": 0,
+    "fallback": 1,
+    "invalid": 0
+  },
+  "seed": 4,
+  "policy": {
+    "nodes": 4000,
+    "fast_nodes": 400,
+    "sample_every": 3,
+    "random_plies": 8,
+    "max_plies": 300
+  },
+  "native_seconds": 526.3282,
+  "native_search_seconds": 515.785,
+  "native_nonsearch_seconds": 10.54320000000007,
+  "native_search_share": 0.9799683923453084,
+  "sampled_search_share": 0.8381628003916362,
+  "search_nodes_per_second": 350378.23123976076,
+  "mean_native_game_seconds": 0.5268550550550551,
+  "median_native_game_seconds": 0.5067,
+  "mean_raw_samples_per_game": 38.132132132132135,
+  "mean_plies": 121.48548548548548,
+  "nodes_per_raw_sample": 4744.04987662099,
+  "note": "Search/native timings exclude Python opening generation, JSON replay, validation, writes and scheduling. Raw samples are not filtered/deduplicated rows.",
+  "capacity_model": {
+    "workers": 8,
+    "games_per_min": 815.0,
+    "worker_seconds_per_completed_game": 0.588957055214724,
+    "native_seconds_divided_by_worker_capacity": 0.8945559788955623,
+    "unaccounted_worker_seconds_estimate": 0.062102000159668824,
+    "note": "Only a rough capacity estimate if the reported throughput covers this sample and workers stayed busy; includes idle, host overhead and sampling differences. Not measured Python/I/O time."
+  },
+  "campaign_config_sha256": "fcf628fe58c129fd442635ecbf331932b2116b7babc30a320dec32ea1dab2d75",
+  "campaign_native_manifest_sha256": "1e35de37435b9354394eeb44a7ae4b3173c9535c2958d8ab6c719387c4d7b9fa",
+  "tool_commit": "76b27c61b512cfdd47f838c3288dcdba9059de8b",
+  "tool_blob_sha": "481d19be1f0333696fcc61eb530f596c6ec3cfcd",
+  "observed_utc": "2026-12-09T12:42:43Z"
+}

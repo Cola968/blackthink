@@ -57,7 +57,29 @@ def spearman(x, y):
     return float(np.corrcoef(rx, ry)[0, 1])
 
 
-def split_stats(rec):
+def bucket_label_diagnostics(bucket, score, wdl):
+    """Report label reliability without relabelling or changing D1-D6."""
+    result = []
+    for k in range(8):
+        mask = bucket == k
+        x, y = score[mask], wdl[mask]
+        known = y != 255
+        win_score = known & (x >= 300)
+        loss_score = known & (x <= -300)
+        result.append({
+            "bucket": k, "rows": int(len(x)), "unknown": int((~known).sum()),
+            "wdl_loss_draw_win": [int((y == i).sum()) for i in (0, 1, 2)],
+            "score_ge_300_known": int(win_score.sum()),
+            "score_ge_300_draw": int((win_score & (y == 1)).sum()),
+            "score_ge_300_loss": int((win_score & (y == 0)).sum()),
+            "score_le_minus300_known": int(loss_score.sum()),
+            "score_le_minus300_draw": int((loss_score & (y == 1)).sum()),
+            "score_le_minus300_win": int((loss_score & (y == 2)).sum()),
+        })
+    return result
+
+
+def split_stats(rec, *, diagnostics=False):
     # BTDATA stores every statistic needed by these gates explicitly.
     # No NNUE features, PST computation, or Torch tensor is needed.
     if not len(rec):raise ValueError("empty train or validation split")
@@ -76,7 +98,7 @@ def split_stats(rec):
         m = known & (score >= lo) & ((score < hi) if hi < 1000 else (score <= hi))
         if m.sum() >= 20:
             centre.append((lo + hi) / 2); mean_wdl.append(float(wdl[m].mean() / 2)); count.append(int(m.sum()))
-    return {"rows": int(len(rec)), "games": int(len(per_game)), "rows_per_game_mean": float(per_game.mean()),
+    report = {"rows": int(len(rec)), "games": int(len(per_game)), "rows_per_game_mean": float(per_game.mean()),
             "rows_per_game_p50_p90_max": [int(np.percentile(per_game, 50)), int(np.percentile(per_game, 90)), int(per_game.max())],
             "unknown_results": int((~known).sum()), "result_counts_stm_loss_draw_win": [int((wdl == k).sum()) for k in (0, 1, 2)],
             "score_cp": {"mean": float(score.mean()), "std": float(score.std()), "abs_p50": float(np.percentile(np.abs(score), 50)),
@@ -88,14 +110,20 @@ def split_stats(rec):
             "label_spearman": spearman(centre, mean_wdl) if len(centre) >= 4 else None}
 
 
+    if diagnostics:
+        report["bucket_label_diagnostics"] = bucket_label_diagnostics(bucket, score, wdl)
+    return report
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--pack", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path, help="prefix; writes <out>.json and <out>.md")
     ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent)
+    ap.add_argument("--bucket-diagnostics", action="store_true", help="optional WDL vs score statistics per material bucket")
     a = ap.parse_args()
     verified,records,keys,dups,overlap_tv=npk.audit_pack(a.pack,keep_records=True)
-    st=split_stats(records.pop("train"));sv=split_stats(records.pop("validation"))
+    st=split_stats(records.pop("train"),diagnostics=a.bucket_diagnostics);sv=split_stats(records.pop("validation"),diagnostics=a.bucket_diagnostics)
     dup_train,dup_val=dups["train"],dups["validation"]
     okeys,ofiles=opening_keys(a.repo)
     opening=np.array(sorted(okeys),dtype="V25")
@@ -126,6 +154,13 @@ def main():
           f"duplicates train {dup_train}, validation {dup_val}; train∩validation positions: {overlap_tv}; opening sets {ofiles} ({len(okeys)} positions): train rows equal to an opening position {overlap_open}, validation {overlap_open_val}",
           f"weak buckets (< {WEAK_BUCKET_ROWS} training rows): {weak}", "", "gates: " + ", ".join(f"{k} = {'PASS' if v else 'FAIL'}" for k, v in gates.items()),
           f"**all gates pass: {rep['all_gates_pass']}**"]
+    if a.bucket_diagnostics:
+        md += ["", "## High-confidence score vs eventual result (diagnostic, not a gate)", "",
+               "| split | bucket | rows | score >= +300: known/draw/loss | score <= -300: known/draw/win |",
+               "|---|---:|---:|---:|---:|"]
+        for split, stats in (("train", st), ("validation", sv)):
+            for b in stats["bucket_label_diagnostics"]:
+                md.append(f"| {split} | {b['bucket']} | {b['rows']} | {b['score_ge_300_known']}/{b['score_ge_300_draw']}/{b['score_ge_300_loss']} | {b['score_le_minus300_known']}/{b['score_le_minus300_draw']}/{b['score_le_minus300_win']} |")
     a.out.with_suffix(".md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
 

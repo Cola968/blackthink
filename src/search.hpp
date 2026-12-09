@@ -67,6 +67,9 @@ struct SearchParams {
   int se_margin = 2;     // singular beta = hash score - se_margin * depth
   int probcut = 0;       // ProbCut: in non-PV nodes a capture that wins by pc_margin in qsearch and in a reduced search is assumed to cut
   int pc_margin = 200;
+  // Experiment S5: capture history in capture ordering/malus, and cut-node aware LMR.
+  int capt_hist = 0;     // history[piece][to][victim] added to the MVV-LVA capture score; bonus for a cutting capture, malus for captures tried before it
+  int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
 };
 
 class Search {
@@ -123,6 +126,8 @@ class Search {
   std::int16_t corr_cont_[12][64] = {};
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};
+  bool cutnode_[MAX_PLY + 2] = {};     // expected cut node (parity of the null-window chain; false at the root and in PV nodes)
+  int capt_hist_[12][64][6] = {};      // [moving piece][to][victim type]
   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;

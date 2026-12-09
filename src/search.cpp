@@ -21,6 +21,7 @@ void Search::clear() {
   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
   std::memset(corr_cont_, 0, sizeof(corr_cont_));
+  std::memset(capt_hist_, 0, sizeof(capt_hist_));
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
 }
@@ -143,6 +144,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
       int attacker = type_of(pos_.piece_on(m.from()));
       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
+      if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8;
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
@@ -374,6 +376,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   score_moves(l, scores, ply, first);
 
   int best = -VALUE_INF;
+  Move tried_caps[32];
+  int n_caps = 0;
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
   int n_tried = 0;
   for (int i = 0; i < l.n; ++i) {
@@ -418,10 +422,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
       if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
       if (params.lmr_adapt) r += improving ? -1 : 1;
+      if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
       r = std::clamp(r, 0, depth - 2);
     }
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
+    cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
     int s;
     if (i == 0) {
       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1);
@@ -443,6 +449,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
         pv_len_[ply] = pv_len_[ply + 1];
         if (s >= beta) {
+          if (params.capt_hist && m.is_capture() && !m.is_promo()) {
+            const int bonus = history_bonus(depth);
+            auto cap_idx = [&](Move c) -> int& {
+              const int vic = c.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(c.to()));
+              return capt_hist_[pos_.piece_on(c.from())][c.to()][vic];
+            };
+            update_history(cap_idx(m), bonus);
+            for (int q = 0; q < n_caps; ++q) update_history(cap_idx(tried_caps[q]), -bonus);
+          }
           if (quiet) {
             if (!(killers_[ply][0] == m)) { killers_[ply][1] = killers_[ply][0]; killers_[ply][0] = m; }
             if (params.hist_gravity) {
@@ -465,6 +480,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       }
     }
     if (quiet && n_tried < 64) tried_quiets[n_tried++] = m;
+    if (m.is_capture() && !m.is_promo() && n_caps < 32) tried_caps[n_caps++] = m;
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.

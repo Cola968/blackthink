@@ -11,6 +11,8 @@ Arms (one factor against the named reference; lambda 0 and own Blackthink labels
   A2-widen-lr3e-4   same, lr 3e-4                                                  (needs --init-checkpoint)
   A2-h256-scratch   BT-A2 H256 scratch                         factor: width (vs A2-scratch); adopted only if it wins at equal time (N3-PLAN section 5 rule)
   A2-h512-scratch   BT-A2 H512 scratch                         factor: width
+  A2-pairwise / A2-h256-pairwise / A2-h512-pairwise   pairwise multiplication instead of SCReLU (vs the scratch arm of the same width)
+  A2-mat-h256-scratch / A2-mat-h256-pairwise           material buckets at H256, SCReLU vs pairwise
 Learning rates for H256/H512 are NOT tuned (taken from the H128 scratch arm); a poor result there is a recipe result, not an architecture verdict.
 """
 import argparse
@@ -18,7 +20,7 @@ import hashlib
 import json
 from pathlib import Path
 
-BASE = dict(hidden=128, batch=16384, epochs=40, lr=1e-3, lr_final_ratio=0.01, weight_decay=0.1, seed=2, qat=True, arch=2, bucket_scheme=0, init=False)
+BASE = dict(hidden=128, batch=16384, epochs=40, lr=1e-3, lr_final_ratio=0.01, weight_decay=0.1, seed=2, qat=True, arch=2, bucket_scheme=0, activation=1, init=False)
 ARMS = {
     "A1-scratch": dict(arch=1),
     "A2-scratch": {},
@@ -27,6 +29,12 @@ ARMS = {
     "A2-widen-lr3e-4": dict(lr=3e-4, init=True),
     "A2-h256-scratch": dict(hidden=256),
     "A2-h512-scratch": dict(hidden=512),
+    # Activation variants (one factor each against the SCReLU arm of the same width/scheme; pairwise needs hidden % 32 == 0 and halves the L1 input count)
+    "A2-pairwise": dict(activation=2),
+    "A2-h256-pairwise": dict(hidden=256, activation=2),
+    "A2-h512-pairwise": dict(hidden=512, activation=2),
+    "A2-mat-h256-scratch": dict(hidden=256, bucket_scheme=1),
+    "A2-mat-h256-pairwise": dict(hidden=256, bucket_scheme=1, activation=2),
 }
 
 
@@ -57,7 +65,7 @@ def main():
             skipped.append(name)
             continue
         rec = {"name": f"{a.prefix}-{name}", "hidden": r["hidden"], "batch": r["batch"], "epochs": r["epochs"], "lr": r["lr"], "lr_final_ratio": r["lr_final_ratio"],
-               "weight_decay": r["weight_decay"], "seed": r["seed"], "qat": r["qat"], "wdl_lambda": 0.0, "arch": r["arch"], "bucket_scheme": r["bucket_scheme"],
+               "weight_decay": r["weight_decay"], "seed": r["seed"], "qat": r["qat"], "wdl_lambda": 0.0, "arch": r["arch"], "bucket_scheme": r["bucket_scheme"], "activation": r["activation"],
                "pack_manifest_sha256": sha256(a.pack / "manifest.json")}
         if a.engine_sha256 != "skip":
             rec["engine_sha256"] = a.engine_sha256 or sha256(a.engine)

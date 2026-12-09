@@ -63,7 +63,7 @@ def main():
              "--epochs", str(r["epochs"]), "--lr", str(r["lr"]), "--lr-final-ratio", str(r["lr_final_ratio"]), "--weight-decay", str(r["weight_decay"]),
              "--wdl-lambda", str(r["wdl_lambda"]), "--seed", str(r["seed"]), "--device", a.device, "--threads", str(a.threads), "--save-best"]
     if int(r.get("arch", 1)) == 2:  # BT-A2 (N4): king buckets, optional material output buckets
-        train += ["--arch", "2", "--bucket-scheme", str(int(r.get("bucket_scheme", 0)))]
+        train += ["--arch", "2", "--bucket-scheme", str(int(r.get("bucket_scheme", 0))), "--activation", str(int(r.get("activation", 1)))]
     if r["qat"]:
         train.append("--qat")
     if a.init_checkpoint:

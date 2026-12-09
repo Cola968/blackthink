@@ -1,0 +1,124 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,7 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int attack_pressure = 0; // experimental, 0 retains unmodified evaluation
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
+@@ -87,6 +88,7 @@
+   int worker_id_ = 0;
+   const std::atomic<bool>* cancel_ = nullptr;
+   TranspositionTable& table() { return shared_tt_ ? *shared_tt_ : tt; }
++  int evaluate_position() const;
+   int negamax(int depth, int alpha, int beta, int ply);
+   int qsearch(int alpha, int beta, int ply);
+   bool is_repetition() const;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -1,5 +1,6 @@
+ #include "search.hpp"
+ #include <algorithm>
++#include <array>
+ #include <chrono>
+ #include <cmath>
+ #include <cstring>
+@@ -9,6 +10,42 @@
+ 
+ namespace bt {
+ 
++// Experimental symmetric pressure on the enemy king. No bonus for material loss.
++static constexpr auto king_zone(int radius) {
++  std::array<U64,64> masks{};
++  for (int k=0;k<64;++k)
++    for (int sq=0;sq<64;++sq) {
++      int df = (sq%8)-(k%8), dr=(sq/8)-(k/8);
++      if (df>=-radius && df<=radius && dr>=-radius && dr<=radius)
++        masks[k] |= U64(1)<<sq;
++    }
++  return masks;
++}
++static constexpr auto zone2 = king_zone(2);
++static constexpr auto zone3 = king_zone(3);
++static int pressure_for(const Position& p, Color c) {
++  int k=p.king_sq(~c);
++  if (k<0 || k>=64) return 0;
++  U64 inner=zone2[k], outer=zone3[k];
++  U64 minors=p.pieces(c,KNIGHT)|p.pieces(c,BISHOP);
++  U64 heavy=p.pieces(c,ROOK)|p.pieces(c,QUEEN);
++  return 3*__builtin_popcountll(minors&inner)+2*__builtin_popcountll(minors&outer)
++       +3*__builtin_popcountll(heavy&inner)+__builtin_popcountll(heavy&outer)
++       +__builtin_popcountll(p.pieces(c,PAWN)&inner);
++}
++int Search::evaluate_position() const {
++  int value=ev_.evaluate(pos_);
++  if (!params.attack_pressure) return value;
++  // Taper to zero in sparse endings. Favor well-supported attacks, symmetrically.
++  const int count=__builtin_popcountll(pos_.occupied() &
++      ~(pos_.pieces(WHITE,PAWN)|pos_.pieces(BLACK,PAWN)|
++        pos_.pieces(WHITE,KING)|pos_.pieces(BLACK,KING)));
++  const int phase=std::clamp(count-4,0,8);
++  if (!phase) return value;
++  const int pressure=pressure_for(pos_,pos_.side)-pressure_for(pos_,~pos_.side);
++  return value+std::clamp(pressure*params.attack_pressure*phase/8,-24,24);
++}
++
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+   if (s <= -VALUE_MATE_BOUND) return "mate -" + std::to_string((VALUE_MATE + s) / 2);
+@@ -181,7 +218,7 @@
+   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
+   if (is_repetition() || pos_.insufficient_material()) return 0;
+   bool in_check = pos_.in_check();
+-  if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
++  if (ply >= MAX_PLY) return in_check ? 0 : evaluate_position();
+ 
+   MoveList all;
+   if (in_check) {
+@@ -203,7 +240,7 @@
+ 
+   int best = -VALUE_INF;
+   if (!in_check) {
+-    best = ev_.evaluate(pos_);  // stand pat
++    best = evaluate_position();  // stand pat
+     if (best >= beta) return best;
+     alpha = std::max(alpha, best);
+   }
+@@ -260,7 +297,7 @@
+   check_limits();
+   if (stop) return 0;
+   seldepth_ = std::max(seldepth_, ply);
+-  if (ply >= MAX_PLY) return ev_.evaluate(pos_);
++  if (ply >= MAX_PLY) return evaluate_position();
+ 
+   // Check legality on early-return paths; otherwise the full generated list
+   // already proves whether the node is terminal. Avoid a second generation.
+@@ -286,7 +323,7 @@
+   // Static evaluation, computed once per node (not meaningful in check).
+   // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
+   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
+-  const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
++  const int raw_eval = in_check ? -VALUE_INF : evaluate_position();
+   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+   stack_eval_[ply] = static_eval;
+   const bool improving = !in_check && ply >= 2 && stack_eval_[ply - 2] > -VALUE_INF && static_eval > stack_eval_[ply - 2];
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -12,6 +12,7 @@
+ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
++      {"AttackPressure", &SearchParams::attack_pressure, 0, 0, 4},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+@@ -180,6 +181,7 @@
+     try {
+       search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
+       search_.apply_params();
++      if (name == "AttackPressure") { search_.clear(); for (auto& h : helpers_) h->clear(); }
+     } catch (...) {}
+   } else if (name == "EvalFile") {
+     // Empty (or "<empty>") selects the classical evaluation. A file that fails validation is rejected and the

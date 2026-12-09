@@ -1,0 +1,11 @@
+[Event "Blackthink endgame regression 100000 nodes"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "V11+N3"]
+[Black "DTZ policy"]
+[Result "1/2-1/2"]
+[FEN "5Q2/4k1K1/8/8/3n4/8/8/8 b - - 0 70"]
+[SetUp "1"]
+
+70... Ke6 71. Qe8+ Kd6 72. Kf6 Kd5 73. Qd7+ Ke4 74. Qb7+ Kf4 75. Qb8+ Ke4 76. Qb7+ Kf4 77. Qc7+ Ke4 1/2-1/2

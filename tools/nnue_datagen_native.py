@@ -18,7 +18,7 @@ import random
 import subprocess
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, wait, FIRST_COMPLETED
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,7 +47,8 @@ def assemble(config, index, native):
     for ply, uci in enumerate(native["moves"]):
         if ply in by_ply:
             s = by_ply[ply]
-            samples.append({"ply": ply, "fen": board.fen(), "position_id": nd.position_id(board), "score_cp": s["cp"], "mate": s["mate"],
+            fen=board.fen()
+            samples.append({"ply": ply, "fen": fen, "position_id": nd.digest(" ".join(fen.split()[:5]).encode()), "score_cp": s["cp"], "mate": s["mate"],
                             "bestmove": s["bestmove"]})
         board.push(board.parse_uci(uci))
     outcome = board.outcome(claim_draw=True)
@@ -63,27 +64,34 @@ def _chunk(job):
            "--random-plies", str(config["random_plies"]), "--max-plies", str(config["max_plies"]), "--sample-every", str(config["sample_every"])]
     if eval_file is not None:
         cmd.extend(["--eval-file", str(Path(eval_file).resolve())])
-    jobs, fallback = [], []
+    jobs = []
     for i in indices:
         op = opening(config, i)
-        (jobs if op is not None else fallback).append((i, op))
+        if op is not None:jobs.append((i,op))
     results = {}
     if jobs:
         proc = subprocess.run(cmd, input="".join(f"{i} {' '.join(op) if op else '-'}\n" for i, op in jobs), capture_output=True, text=True)
-        if proc.returncode:
-            fallback += jobs  # the whole chunk is replayed by the Python generator
-        else:
-            for line in proc.stdout.splitlines():
-                g = json.loads(line)
-                results[g["index"]] = g
+        if not proc.returncode:
+            expected={i for i,_ in jobs}
+            try:
+                for line in proc.stdout.splitlines():
+                    g=json.loads(line);idx=g["index"]
+                    if idx not in expected or idx in results:
+                        raise ValueError("unexpected/duplicate native game index")
+                    results[idx]=g
+            except (ValueError,TypeError,KeyError):
+                results.clear()  # malformed output: replay every requested index once
     done = []
-    for i, _ in jobs + fallback:
+    # Iterate the requested indices exactly once, including opening failures.
+    # Previous code appended failed native jobs to fallback, then replayed
+    # jobs + fallback, writing the same game and stats twice.
+    for i in indices:
         record, stats, how = None, {}, "native"
         if i in results:
             try:
                 record = nd.validate_game(assemble(config, i, results[i]), config)
                 stats = dict(results[i]["stats"], generator="native", native_over=results[i]["over"])
-            except ValueError as exc:
+            except (ValueError,KeyError,TypeError) as exc:
                 how = f"python-fallback ({exc})"
         else:
             how = "python-fallback (native tool did not return the game)"
@@ -100,6 +108,21 @@ def _chunk(job):
         nd.atomic_text(sdir / path.name, nd.canonical(stats))
         done.append((i, record["result"], len(record["moves"]), len(record["samples"]), how))
     return done
+
+
+def bounded_completed(pool, jobs, max_pending):
+    """Keep only a small bounded window of submitted chunks on large runs."""
+    it=iter(jobs);pending=set()
+    def fill():
+        while len(pending)<max_pending:
+            try:job=next(it)
+            except StopIteration:break
+            pending.add(pool.submit(_chunk,job))
+    fill()
+    while pending:
+        done,pending=wait(pending,return_when=FIRST_COMPLETED)
+        for fut in done:yield fut
+        fill()
 
 
 def run(args):
@@ -136,10 +159,12 @@ def run(args):
     if not (out / "native.json").exists():
         nd.atomic_text(out / "native.json", nd.canonical(provenance))
     print(f"{args.games - len(todo)} games already complete, {len(todo)} to play with {args.workers} workers (native)", flush=True)
-    chunks = [todo[k:k + args.chunk] for k in range(0, len(todo), args.chunk)]
+    if args.chunk<1 or args.workers<1:raise ValueError("positive chunk/workers required")
+    chunks = (todo[k:k + args.chunk] for k in range(0, len(todo), args.chunk))
     t0, done, fallbacks = time.time(), 0, 0
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for fut in as_completed([pool.submit(_chunk, (str(args.engine), str(args.native), config, c, str(out), str(eval_file.resolve()) if eval_file is not None else None)) for c in chunks]):
+        jobs=((str(args.engine),str(args.native),config,c,str(out),str(eval_file.resolve()) if eval_file is not None else None) for c in chunks)
+        for fut in bounded_completed(pool,jobs,max_pending=max(1,args.workers*4)):
             for index, result, plies, samples, how in fut.result():
                 done += 1
                 fallbacks += how != "native"
@@ -175,4 +200,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

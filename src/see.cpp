@@ -4,51 +4,69 @@
 namespace bt {
 namespace {
 constexpr int KING_VALUE = 20000;
-inline bool on_board(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
 inline int value_of(int piece) { return type_of(piece) == KING ? KING_VALUE : PIECE_VALUE[type_of(piece)]; }
 
-U64 slide_attacks(int sq, U64 occ, bool diagonal) {
-  static const int D[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
-  static const int O[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-  U64 a = 0;
-  for (int i = 0; i < 4; ++i) {
-    const int* d = diagonal ? D[i] : O[i];
-    int f = sq % 8 + d[0], r = sq / 8 + d[1];
-    while (on_board(f, r)) {
-      int t = r * 8 + f;
-      a |= 1ULL << t;
-      if (occ >> t & 1) break;
-      f += d[0];
-      r += d[1];
+// Directional rays: first four diagonal, last four orthogonal.
+// Removing a single attacker can uncover only its own ray.
+struct SeeRays {
+  U64 ray[8][64]{};
+  int direction[64][64]{};
+  constexpr SeeRays() {
+    constexpr int df[8] = {1,1,-1,-1,1,-1,0,0};
+    constexpr int dr[8] = {1,-1,1,-1,0,0,1,-1};
+    for (int sq=0; sq<64; ++sq) {
+      for (int t=0;t<64;++t) direction[sq][t]=-1;
+      for (int d=0;d<8;++d) {
+        for (int f=sq%8+df[d],r=sq/8+dr[d];f>=0&&f<8&&r>=0&&r<8;f+=df[d],r+=dr[d]) {
+          const int t=r*8+f;
+          ray[d][sq] |= 1ULL<<t;
+          direction[sq][t]=d;
+        }
+      }
     }
   }
-  return a;
+};
+constexpr SeeRays rays{};
+inline U64 ray_attack(int sq, U64 occ, int d) {
+  const U64 ray=rays.ray[d][sq];
+  const U64 blockers=ray&occ;
+  if (!blockers) return ray;
+  // Positive square directions: NE, NW, E, N.
+  const bool positive = d==0 || d==2 || d==4 || d==6;
+  const int first = positive ? __builtin_ctzll(blockers) : 63-__builtin_clzll(blockers);
+  return ray & ~rays.ray[d][first];
 }
-
-U64 step_attacks(int sq, const int (*d)[2], int n) {
-  U64 a = 0;
-  for (int i = 0; i < n; ++i) {
-    int f = sq % 8 + d[i][0], r = sq / 8 + d[i][1];
-    if (on_board(f, r)) a |= 1ULL << (r * 8 + f);
+struct SeeLeapers {
+  U64 knights[64]{}, kings[64]{}, pawns[2][64]{};
+  constexpr SeeLeapers() {
+    for (int sq=0; sq<64; ++sq)
+      for (int f=0; f<8; ++f)
+        for (int r=0; r<8; ++r) {
+          const int df=f-sq%8, dr=r-sq/8;
+          const int af=df<0?-df:df, ar=dr<0?-dr:dr;
+          const U64 b=1ULL<<(8*r+f);
+          if (af*ar==2) knights[sq]|=b;
+          if (af<=1 && ar<=1 && (af||ar)) kings[sq]|=b;
+          if (af==1 && dr==-1) pawns[WHITE][sq]|=b;
+          if (af==1 && dr==1) pawns[BLACK][sq]|=b;
+        }
   }
-  return a;
-}
-
-const int KNIGHT_D[8][2] = {{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1}};
-const int KING_D[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
-
+};
+constexpr SeeLeapers leapers{};
 U64 pieces_of_type(const Position& p, PieceType t) { return p.pieces(WHITE, t) | p.pieces(BLACK, t); }
 
-// All pieces (of both colours) that attack `sq` given occupancy `occ`.
 U64 attackers_to(const Position& p, int sq, U64 occ) {
-  U64 bq = pieces_of_type(p, BISHOP) | pieces_of_type(p, QUEEN);
-  U64 rq = pieces_of_type(p, ROOK) | pieces_of_type(p, QUEEN);
-  // A white pawn attacks sq from the squares a black pawn on sq would attack, and vice versa.
-  static const int BP[2][2] = {{1, -1}, {-1, -1}}, WP[2][2] = {{1, 1}, {-1, 1}};
-  U64 pawns = (step_attacks(sq, BP, 2) & p.pieces(WHITE, PAWN)) | (step_attacks(sq, WP, 2) & p.pieces(BLACK, PAWN));
-  return (pawns | (step_attacks(sq, KNIGHT_D, 8) & pieces_of_type(p, KNIGHT)) |
-          (step_attacks(sq, KING_D, 8) & pieces_of_type(p, KING)) | (slide_attacks(sq, occ, true) & bq) |
-          (slide_attacks(sq, occ, false) & rq)) & occ;
+  const U64 bq=(pieces_of_type(p,BISHOP)|pieces_of_type(p,QUEEN))&occ;
+  const U64 rq=(pieces_of_type(p,ROOK)|pieces_of_type(p,QUEEN))&occ;
+  U64 a=(leapers.pawns[WHITE][sq]&p.pieces(WHITE,PAWN))|
+        (leapers.pawns[BLACK][sq]&p.pieces(BLACK,PAWN))|
+        (leapers.knights[sq]&pieces_of_type(p,KNIGHT))|
+        (leapers.kings[sq]&pieces_of_type(p,KING));
+  for (int d=0;d<8;++d) {
+    const U64 sliders=d<4?bq:rq;
+    if (rays.ray[d][sq]&sliders) a|=ray_attack(sq,occ,d)&sliders;
+  }
+  return a&occ;
 }
 }  // namespace
 
@@ -104,8 +122,10 @@ bool see_ge(const Position& pos, Move m, int threshold) {
     balance = value_of(make_piece(stm, pt)) - balance;
     if (balance < result) break;
     occ ^= 1ULL << sq;  // remove the capturing piece; this can uncover sliders behind it
-    attackers |= (slide_attacks(to, occ, true) & (pieces_of_type(pos, BISHOP) | pieces_of_type(pos, QUEEN))) |
-                 (slide_attacks(to, occ, false) & (pieces_of_type(pos, ROOK) | pieces_of_type(pos, QUEEN)));
+    const int d = rays.direction[to][sq];
+    if (d >= 0)
+      attackers |= ray_attack(to, occ, d) &
+                   (pieces_of_type(pos, d < 4 ? BISHOP : ROOK) | pieces_of_type(pos, QUEEN));
     stm = ~stm;
   }
   return bool(result);
@@ -120,3 +140,4 @@ int see_value(const Position& pos, Move m) {
   return lo;
 }
 }  // namespace bt
+

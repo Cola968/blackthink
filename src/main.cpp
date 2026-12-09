@@ -19,3 +19,4 @@ int main(int argc, char** argv) {
   uci.loop(std::cin);
   return 0;
 }
+

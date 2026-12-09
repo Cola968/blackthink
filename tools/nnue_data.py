@@ -224,6 +224,27 @@ class _ReplayClaims:
             return chess.Outcome(chess.Termination.FIFTY_MOVES, None)
         return outcome
 
+    def before_legal_move(self, board, move):
+        # parse_uci already proved legality for a non-null move. For standard
+        # chess this rules out checkmate and stalemate. With no repeated key
+        # and a clock below 99, no repetition or fifty/75-move draw can apply.
+        if (self.enabled and not self.repeated and move
+                and board.halfmove_clock < 99):
+            return (chess.Outcome(chess.Termination.INSUFFICIENT_MATERIAL, None)
+                    if board.is_insufficient_material() else None)
+        return self.outcome(board)
+
+    def push(self, board, move):
+        # Only if the slow path is active, detect a history barrier exactly
+        # as python-chess does when replaying claimable repetitions.
+        barrier = self.enabled and self.repeated and board.is_irreversible(move)
+        board.push(move)
+        if barrier:
+            self.keys = {board._transposition_key()}
+            self.repeated = False
+        else:
+            self.pushed(board)
+
     def pushed(self, board):
         if self.enabled and not self.repeated:
             key = board._transposition_key()
@@ -252,9 +273,9 @@ def validate_game(record, config, *, on_sample=None):
     rng = random.Random(game_seed(config["seed"], index))
     claims = _ReplayClaims(board)
     for ply, uci in enumerate(moves):
-        if claims.outcome(board) is not None:
-            raise ValueError("moves after terminal position")
         move = board.parse_uci(uci)
+        if claims.before_legal_move(board, move) is not None:
+            raise ValueError("moves after terminal position")
         if ply < config["random_plies"]:
             if move != rng.choice(sorted(board.legal_moves, key=lambda m: m.uci())):
                 raise ValueError("random opening/seed mismatch")
@@ -270,8 +291,7 @@ def validate_game(record, config, *, on_sample=None):
                 raise ValueError("expected no score or exactly one integer cp/mate score")
             if on_sample is not None:
                 on_sample(s, board, move, fields)
-        board.push(move)
-        claims.pushed(board)
+        claims.push(board, move)
     outcome = claims.outcome(board)
     if not outcome and len(moves) != config["max_plies"]:
         raise ValueError("unfinished game before ply limit")

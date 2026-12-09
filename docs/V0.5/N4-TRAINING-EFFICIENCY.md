@@ -31,3 +31,5 @@ python tests/test_nnue_train_efficiency.py
 ## Owner-PC adoption
 
 Use a separate worktree and the exact fixed pack and recipe. Do not edit the running trainer in-place or start a competing GPU trainer. At the next safe training boundary, compare the pre/post code on a short fixed recipe with identical input, device, seeds and GPU budget. Compare exact parameter tensors, validation loss, Q3, examples/sec, GPU utilization and CPU shuffle stalls. The changes do not modify training hyperparameters, search, data labels, architecture or checkpoint format. Claude's newer factorization/pairwise trainer has the same original overheads; apply the small independent hunks and repeat tests on that branch instead of replacing its source with an older trainer. Do not treat isolated microbenchmarks as full GPU throughput or Elo evidence.
+
+**Final verification:** Release CTest passed all 10/10 tests (473.30 s). The final loader version's affected trainer tests were repeated: 2/2 CTest targets (105.07 s), including the six targeted regressions. C++ source was unchanged.

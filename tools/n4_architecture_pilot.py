@@ -21,7 +21,8 @@ ARMS = {
     "A1-H128-scratch": dict(hidden=128, arch=1, scheme=0, lr=1e-3),
     "A2-H128-king-scratch": dict(hidden=128, arch=2, scheme=0, lr=1e-3),
     "A2-H128-material-scratch": dict(hidden=128, arch=2, scheme=1, lr=1e-3),
-    "A2-H128-N3-widen": dict(hidden=128, arch=2, scheme=0, lr=1e-4, warm=True),
+    "A2-H128-teacher-widen": dict(hidden=128, arch=2, scheme=0, lr=1e-4, warm=True),
+    "A2-H128-teacher-widen-lr3e-4": dict(hidden=128, arch=2, scheme=0, lr=3e-4, warm=True),
     "A2-H256-scratch": dict(hidden=256, arch=2, scheme=0, lr=1e-3),
     "A2-H512-scratch": dict(hidden=512, arch=2, scheme=0, lr=1e-3),
 }
@@ -91,6 +92,8 @@ def main():
     p.add_argument("--epochs", type=int, default=2)
     p.add_argument("--train-shard-limit", type=int, default=1)
     p.add_argument("--batch", type=int, default=16384)
+    p.add_argument("--arms", nargs="*", choices=tuple(ARMS),
+                   help="subset of architecture arms; the exact selection is frozen in pilot-config.json")
     p.add_argument("--owner-approved-gpu", action="store_true")
     a = p.parse_args()
     if not a.owner_approved_gpu:
@@ -101,12 +104,13 @@ def main():
     if not a.runtime_dir.is_dir():
         raise SystemExit(f"engine runtime directory missing: {a.runtime_dir}")
     a.out.mkdir(parents=True, exist_ok=True)
+    selected_arms = {name: ARMS[name] for name in (a.arms or ARMS.keys())}
     cfg = {"kind": "exploratory-learning-curve-only", "pack_manifest_sha256": sha(a.pack / "manifest.json"),
            "engine_sha256": sha(a.engine), "n3_init_checkpoint_sha256": sha(a.init_checkpoint),
            "epochs": a.epochs, "train_shard_limit": a.train_shard_limit, "batch": a.batch,
            "qat": True, "wdl_lambda": 0.0, "seed": 2, "weight_decay": 0.1,
            "validation": "complete frozen N3 validation split", "gpu_processes": 1,
-           "arms": ARMS}
+           "arms": selected_arms}
     cfg_path = a.out / "pilot-config.json"
     serialized = json.dumps(cfg, sort_keys=True, indent=2) + "\n"
     if cfg_path.exists() and cfg_path.read_text(encoding="utf-8") != serialized:
@@ -121,7 +125,7 @@ def main():
     env["PYTHONUTF8"] = "1"
     env["PATH"] = str(a.runtime_dir.resolve()) + os.pathsep + env.get("PATH", "")
     with campaign_lock(lockroot):
-        for name, recipe in ARMS.items():
+        for name, recipe in selected_arms.items():
             arm = a.out / name
             manifest = arm / "pilot-result.json"
             net = arm / f"{name}.bnn"

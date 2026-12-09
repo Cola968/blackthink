@@ -1,0 +1,166 @@
+--- a/src/movegen.hpp
++++ b/src/movegen.hpp
+@@ -12,9 +12,9 @@
+   const Move* begin() const { return m; }
+   const Move* end() const { return m + n; }
+ };
+-void generate_legal(Position& pos, MoveList& out);
+-void generate_legal_tactical(Position& pos, MoveList& out);  // captures and promotions only
+-bool has_legal_move(Position& pos);
++void generate_legal(Position& pos, MoveList& out, int check_hint = -1);
++void generate_legal_tactical(Position& pos, MoveList& out, int check_hint = -1);  // captures and promotions only
++bool has_legal_move(Position& pos, int check_hint = -1);
+ std::uint64_t perft(Position& pos, int depth);
+ // Parses a UCI move string (e.g. e2e4, e7e8q) against the legal moves; returns Move() if illegal.
+ Move parse_uci_move(Position& pos, const std::string& s);
+--- a/src/movegen.cpp
++++ b/src/movegen.cpp
+@@ -105,8 +105,8 @@
+   const int king;
+   const bool in_check;
+   const U64 pinned;
+-  explicit LegalFilter(Position& p)
+-      : pos(p), us(p.side), king(p.king_sq(us)), in_check(p.attacked(king, ~us)),
++  explicit LegalFilter(Position& p, int check_hint)
++      : pos(p), us(p.side), king(p.king_sq(us)), in_check(check_hint < 0 ? p.attacked(king, ~us) : bool(check_hint)),
+         pinned(in_check ? 0 : p.absolute_pins(us)) {}
+   bool operator()(Move m) {
+     if (!in_check && m.from() != king && m.flags() != EP_CAPTURE &&
+@@ -120,16 +120,16 @@
+ };
+ }  // namespace
+ 
+-void generate_legal(Position& pos, MoveList& out) {
+-  LegalFilter legal(pos);
++void generate_legal(Position& pos, MoveList& out, int check_hint) {
++  LegalFilter legal(pos, check_hint);
+   pseudo<false>(pos, [&](Move m) { if (legal(m)) out.add(m); return false; });
+ }
+-void generate_legal_tactical(Position& pos, MoveList& out) {
+-  LegalFilter legal(pos);
++void generate_legal_tactical(Position& pos, MoveList& out, int check_hint) {
++  LegalFilter legal(pos, check_hint);
+   pseudo<true>(pos, [&](Move m) { if (legal(m)) out.add(m); return false; });
+ }
+-bool has_legal_move(Position& pos) {
+-  LegalFilter legal(pos);
++bool has_legal_move(Position& pos, int check_hint) {
++  LegalFilter legal(pos, check_hint);
+   return pseudo<false>(pos, [&](Move m) { return legal(m); });
+ }
+ 
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -87,8 +87,8 @@
+   int worker_id_ = 0;
+   const std::atomic<bool>* cancel_ = nullptr;
+   TranspositionTable& table() { return shared_tt_ ? *shared_tt_ : tt; }
+-  int negamax(int depth, int alpha, int beta, int ply);
+-  int qsearch(int alpha, int beta, int ply);
++  int negamax(int depth, int alpha, int beta, int ply, int check_hint = -1);
++  int qsearch(int alpha, int beta, int ply, int check_hint = -1);
+   bool is_repetition() const;
+   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
+   int cont_score(int ply, int piece, int to) const;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -172,7 +172,7 @@
+   std::swap(scores[i], scores[best]);
+ }
+ 
+-int Search::qsearch(int alpha, int beta, int ply) {
++int Search::qsearch(int alpha, int beta, int ply, int check_hint) {
+   ++nodes_;
+   check_limits();
+   if (stop) return 0;
+@@ -180,14 +180,14 @@
+   // Same draw rules as the main search: repetitions can arise through check evasions, and
+   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
+   if (is_repetition() || pos_.insufficient_material()) return 0;
+-  bool in_check = pos_.in_check();
++  bool in_check = check_hint < 0 ? pos_.in_check() : bool(check_hint);
+   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
+ 
+   MoveList all;
+   if (in_check) {
+-    generate_legal(pos_, all);
++    generate_legal(pos_, all, in_check);
+     if (all.n == 0) return -VALUE_MATE + ply;
+-  } else if (!has_legal_move(pos_)) return 0;
++  } else if (!has_legal_move(pos_, in_check)) return 0;
+   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
+ 
+   TTEntry e;
+@@ -208,7 +208,7 @@
+     alpha = std::max(alpha, best);
+   }
+   // Do not generate tactical moves before the TT or stand-pat cutoffs.
+-  if (!in_check) generate_legal_tactical(pos_, all);
++  if (!in_check) generate_legal_tactical(pos_, all, in_check);
+   // In check every evasion is searched; otherwise only captures and promotions.
+   MoveList l;
+   for (Move m : all) {
+@@ -244,7 +244,7 @@
+   return best;
+ }
+ 
+-int Search::negamax(int depth, int alpha, int beta, int ply) {
++int Search::negamax(int depth, int alpha, int beta, int ply, int check_hint) {
+   pv_len_[ply] = ply;
+   if (ply > 0) {
+     if (is_repetition() || pos_.insufficient_material()) return 0;
+@@ -253,9 +253,9 @@
+     beta = std::min(beta, VALUE_MATE - ply - 1);
+     if (alpha >= beta) return alpha;
+   }
+-  bool in_check = pos_.in_check();
++  bool in_check = check_hint < 0 ? pos_.in_check() : bool(check_hint);
+   if (in_check && ply < MAX_PLY / 2) ++depth;  // check extension (bounded)
+-  if (depth <= 0) return qsearch(alpha, beta, ply);
++  if (depth <= 0) return qsearch(alpha, beta, ply, in_check);
+   ++nodes_;
+   check_limits();
+   if (stop) return 0;
+@@ -265,7 +265,7 @@
+   // Check legality on early-return paths; otherwise the full generated list
+   // already proves whether the node is terminal. Avoid a second generation.
+   const auto terminal_or = [&](int score) {
+-    return has_legal_move(pos_) ? score : (in_check ? -VALUE_MATE + ply : 0);
++    return has_legal_move(pos_, in_check) ? score : (in_check ? -VALUE_MATE + ply : 0);
+   };
+   if (pos_.halfmove >= 100) return terminal_or(0);
+   
+@@ -300,7 +300,7 @@
+     return terminal_or(static_eval - RFP_MARGIN * depth);
+ 
+   MoveList l;
+-  generate_legal(pos_, l);
++  generate_legal(pos_, l, in_check);
+   if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;
+   if (ply == 0 && !limits_.searchmoves.empty()) {
+     MoveList f;
+@@ -336,7 +336,7 @@
+       if (depth < 10) return s;
+       int saved = nmp_min_ply_;
+       nmp_min_ply_ = ply + 3 * (depth - R) / 4;
+-      int v = negamax(depth - R, beta - 1, beta, ply);
++      int v = negamax(depth - R, beta - 1, beta, ply, in_check);
+       nmp_min_ply_ = saved;
+       if (stop) return 0;
+       if (v >= beta) return s;
+@@ -382,11 +382,11 @@
+     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
+     int s;
+     if (i == 0) {
+-      s = -negamax(depth - 1, -beta, -alpha, ply + 1);
++      s = -negamax(depth - 1, -beta, -alpha, ply + 1, gives_check);
+     } else {
+-      s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1);
+-      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1);
+-      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1);
++      s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1, gives_check);
++      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1, gives_check);
++      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1, gives_check);
+     }
+     keys_.pop_back();
+     pos_.unmake(m, u);

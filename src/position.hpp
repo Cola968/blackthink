@@ -32,6 +32,7 @@ class Position {
   }
 
   bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
+  U64 absolute_pins(Color c) const;  // own blockers protecting the king from enemy sliders
   bool in_check() const { return attacked(king_sq(side), ~side); }
   int king_sq(Color c) const;
   U64 key() const { return key_; }
@@ -62,3 +63,4 @@ class Position {
 
 std::string sq_name(int sq);
 }  // namespace bt
+

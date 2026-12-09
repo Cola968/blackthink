@@ -1,0 +1,52 @@
+{
+  "attempted": 48,
+  "scheduled": 48,
+  "WDL": [
+    21,
+    10,
+    16
+  ],
+  "unfinished": 1,
+  "complete_pairs": 23,
+  "elo": 30.288285575247297,
+  "ci95_bootstrap": [
+    -53.284505029715945,
+    109.20050882549506
+  ],
+  "all_game_score_bounds": [
+    0.5416666666666666,
+    0.5625
+  ],
+  "manifest": {
+    "protocol": "v18-pairs-v1",
+    "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+    "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+    "runner_sha256": "a5ad4ac7151d1648192a3e19aec4a542ef458629160f7d5ac14348876ea536db",
+    "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+    "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+    "mode": "clock",
+    "budget": 3000,
+    "increment_ms": 30,
+    "start": 1250,
+    "pairs": 24,
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cores": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "hash_mb": 16,
+    "ply_cap": 260,
+    "baseline_params": {},
+    "baseline_binary_sha256": "3c1600164c27f63e35e85472223c1a24e9d3c767a465f9e7042f724a157ee72e",
+    "params": {},
+    "candidate_binary_sha256": "cf42e6ea7bb5041b71fe655d873330e751a0ca7dd2b819e5864fe775b3d729ba"
+  },
+  "independently_verified": true
+}

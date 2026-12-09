@@ -204,6 +204,35 @@ def simulate(engine_path, config, index, stats=None, eval_file=None):
             "termination": outcome.termination.name if outcome else "PLY_LIMIT"}
 
 
+class _ReplayClaims:
+    """Skip expensive claim replay only while no exact position has occurred twice.
+
+    Keep the canonical python-chess outcome for any history with a duplicate.
+    A next-move threefold claim is impossible before the first duplicate.
+    Unknown python-chess versions always use the original implementation.
+    """
+    def __init__(self, board):
+        self.enabled = chess.__version__ == "1.11.2"
+        self.keys = {board._transposition_key()} if self.enabled else set()
+        self.repeated = False
+
+    def outcome(self, board):
+        if not self.enabled or self.repeated:
+            return board.outcome(claim_draw=True)
+        outcome = board.outcome(claim_draw=False)
+        if outcome is None and board.can_claim_fifty_moves():
+            return chess.Outcome(chess.Termination.FIFTY_MOVES, None)
+        return outcome
+
+    def pushed(self, board):
+        if self.enabled and not self.repeated:
+            key = board._transposition_key()
+            if key in self.keys:
+                self.repeated = True
+            else:
+                self.keys.add(key)
+
+
 def validate_game(record, config):
     if record.get("schema") != SCHEMA or record.get("config_sha256") != digest(canonical(config).encode()):
         raise ValueError("game config/schema mismatch")
@@ -221,8 +250,9 @@ def validate_game(record, config):
     by_ply = {s["ply"]: s for s in samples}
     board = chess.Board()
     rng = random.Random(game_seed(config["seed"], index))
+    claims = _ReplayClaims(board)
     for ply, uci in enumerate(moves):
-        if board.is_game_over(claim_draw=True):
+        if claims.outcome(board) is not None:
             raise ValueError("moves after terminal position")
         move = board.parse_uci(uci)
         if ply < config["random_plies"]:
@@ -237,7 +267,8 @@ def validate_game(record, config):
                     ((cp is None) != (mate is None) and isinstance(cp if cp is not None else mate, int))):
                 raise ValueError("expected no score or exactly one integer cp/mate score")
         board.push(move)
-    outcome = board.outcome(claim_draw=True)
+        claims.pushed(board)
+    outcome = claims.outcome(board)
     if not outcome and len(moves) != config["max_plies"]:
         raise ValueError("unfinished game before ply limit")
     if record["result"] != (outcome.result() if outcome else "*"):
@@ -288,7 +319,8 @@ def _prep_job(job):
     path_s, _expected = job
     path = Path(path_s)
     config, (seed, validation_percent, max_cp, include_unfinished, shards), excluded_ids = _PREP["config"], _PREP["settings"], _PREP["excluded"]
-    r = validate_game(read_json(path), config)
+    raw = path.read_bytes()
+    r = validate_game(json.loads(raw.decode("utf-8")), config)
     split = "validation" if int(digest(f"{seed}:split:{r['index']}".encode())[:16], 16) % 100 < validation_percent else "train"
     events = []
     for s in r["samples"]:
@@ -311,7 +343,7 @@ def _prep_job(job):
         ph = phase(board)
         row = {**s, "game_index": r["index"], "result_stm": result_stm(r["result"], board.turn), "phase": ph}
         events.append(("row", leakage_id(board), ph, canonical(row).encode(), int(s["position_id"][:16], 16) % shards))
-    return r["index"], file_digest(path), split, events
+    return r["index"], digest(raw), split, events
 
 
 def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_cp=1000,
@@ -339,6 +371,11 @@ def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_
         with ExitStack() as stack:
             db = sqlite3.connect(Path(tmp) / "seen.sqlite")
             stack.callback(db.close)
+            # Disposable index: no durability requirement; final shards are fsynced
+            # and atomically published only on successful export.
+            db.execute("PRAGMA journal_mode=MEMORY")
+            db.execute("PRAGMA synchronous=OFF")
+            db.execute("PRAGMA cache_size=-65536")
             db.execute("CREATE TABLE seen (key TEXT PRIMARY KEY) WITHOUT ROWID")
             streams = {k: stack.enter_context(open(temp / f"{k[0]}-{k[1]:03d}.jsonl", "wb")) for k in counts}
             # Per-game work (replay validation, filters, row construction) is independent of the other games and runs in a process pool
@@ -368,7 +405,9 @@ def export_dataset(source, out, *, seed=0, validation_percent=10, shards=8, max_
                     bucket = (split, shard)
                     streams[bucket].write(rowbytes)
                     counts[bucket] += 1
-                db.commit()
+                if (index + 1) % 4096 == 0:
+                    db.commit()
+            db.commit()
             for stream in streams.values():
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -415,6 +454,11 @@ def verify_dataset(out):
         with ExitStack() as stack:
             db = sqlite3.connect(Path(tmp) / "audit.sqlite")
             stack.callback(db.close)
+            # Disposable index: no durability requirement; final shards are fsynced
+            # and atomically published only on successful export.
+            db.execute("PRAGMA journal_mode=MEMORY")
+            db.execute("PRAGMA synchronous=OFF")
+            db.execute("PRAGMA cache_size=-65536")
             db.execute("CREATE TABLE seen (key TEXT PRIMARY KEY) WITHOUT ROWID")
             for f in m["files"]:
                 path = out / f["file"]
@@ -502,5 +546,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 

@@ -6,6 +6,7 @@
 #include <array>
 #include "eval.hpp"
 #include "see.hpp"
+#include "syzygy.hpp"
 
 namespace bt {
 namespace {
@@ -75,6 +76,7 @@ bool Uci::command(const std::string& line) {
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
     send("option name EvalFile type string default <empty>");
+    send("option name SyzygyPath type string default <empty>");
     // Experiment options (docs/V0.5/STRENGTH-PLAN.md); the defaults are the V0.4 behaviour.
     send("option name EvalMode type combo default nnue var nnue var hybrid");
     for (const auto& o : tunables())
@@ -149,7 +151,13 @@ void Uci::cmd_setoption(std::istringstream& is) {
     std::string& dst = in_value ? value : name;
     dst += (dst.empty() ? "" : " ") + tok;
   }
-  if (name == "Move Overhead") {
+  if (name == "SyzygyPath") {
+    syzygy_path_.clear();
+    if (!value.empty() && value != "<empty>") {
+      if (syzygy_configure(value)) { syzygy_path_ = value; send("info string SyzygyPath loaded"); }
+      else send("info string SyzygyPath unavailable; using normal search");
+    }
+  } else if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
   } else if (name == "TTAtomic") {
     try { search_.tt.set_atomic_mode(std::stoi(value) != 0); }
@@ -255,7 +263,14 @@ void Uci::cmd_go(std::istringstream& is) {
   Position pos = pos_;
   std::vector<U64> hist = history_;
   thread_ = std::thread([this, pos, hist, lim] {
-    SearchResult r = parallel_run(pos, hist, lim);
+    SearchResult r;
+    if (!syzygy_path_.empty() && !lim.mate && !lim.infinite && !lim.ponder && lim.searchmoves.empty()) {
+      r.best = syzygy_root(pos, hist, syzygy_path_, r.score);
+      if (r.best != Move()) {
+        send("info depth 1 score cp " + std::to_string(r.score) + " nodes 0 time 0 tbhits 1 pv " + r.best.str());
+      }
+    }
+    if (r.best == Move()) r = parallel_run(pos, hist, lim);
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));

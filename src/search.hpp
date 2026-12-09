@@ -51,12 +51,14 @@ struct SearchParams {
   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+  int tt_prefetch = 0;  // optional shared-table prefetch
+  int smp_diversity = 0; // variation of helper aspiration windows only
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
 };
 
 class Search {
  public:
-  Search() { apply_params(); }
+  explicit Search(std::size_t hash_mb = TranspositionTable::DEFAULT_MB) : tt(hash_mb) { apply_params(); }
   SearchParams params;
   void apply_params();  // rebuilds the LMR table; call after changing `params` (between searches only)
   using InfoFn = std::function<void(const std::string&)>;
@@ -73,10 +75,18 @@ class Search {
   // Resets heuristics and the transposition table between games (ucinewgame).
   void clear();
   TranspositionTable tt;
+  // Shared table and stop signal are configured only between searches.
+  void configure_parallel(TranspositionTable* table, int worker, const std::atomic<bool>* cancel = nullptr) {
+    shared_tt_ = table; worker_id_ = worker; cancel_ = cancel;
+  }
   // Evaluation: classical by default; a loaded network switches to NNUE. Only between searches.
   Evaluator ev_;
 
  private:
+  TranspositionTable* shared_tt_ = nullptr;
+  int worker_id_ = 0;
+  const std::atomic<bool>* cancel_ = nullptr;
+  TranspositionTable& table() { return shared_tt_ ? *shared_tt_ : tt; }
   int negamax(int depth, int alpha, int beta, int ply);
   int qsearch(int alpha, int beta, int ply);
   bool is_repetition() const;
@@ -118,3 +128,4 @@ class Search {
 
 std::string format_score(int score);  // "cp 23" or "mate -3"
 }  // namespace bt
+

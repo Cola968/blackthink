@@ -50,6 +50,10 @@ target_link_libraries(bench_nnue bt_core)
 add_test(NAME nnue_train COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_GENNET=$<TARGET_FILE:gen_testnet>
          ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_train.py)
 
+add_test(NAME nnue_factor_bounds COMMAND ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_factor_bounds.py)
+add_test(NAME nnue_kb_train COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink>
+         ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_kb_train.py)
+
 add_test(NAME nnue_datagen_native COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_SELFPLAY=$<TARGET_FILE:bt_selfplay>
          ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_datagen_native.py)
 
@@ -58,5 +62,6 @@ add_test(NAME nnue_datagen_native COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TA
 if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   get_filename_component(BT_CXX_RUNTIME_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
   set(BT_TEST_PATH "PATH=${BT_CXX_RUNTIME_DIR}\\;$ENV{PATH}")
-  set_tests_properties(perft search uci see sprt nnue nnue_train nnue_datagen_native PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
+  set_tests_properties(perft search uci see sprt nnue nnue_train nnue_kb_train nnue_factor_bounds nnue_datagen_native PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
 endif()
+

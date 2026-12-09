@@ -9,3 +9,18 @@ Local isolated Linux test, one export worker, 128 distinct deterministic Blackth
 ## Handoff
 
 Do not restart the currently active snapshot export or production generator based on this pilot. Use only a separate checkout and an immutable completed-game snapshot for a paired Windows export benchmark; ensure equivalent shard hashes and manifest apart from exporter hash, verify_dataset, pack verification and D1–D6. The generator's config/implementation hash must remain unchanged; do not use this changed nnue_data.py to resume existing generation. After proving speed under isolated conditions, use the exporter for future exports at a safe stage boundary with a new hash-bound manifest. Keep existing raw games, splits, N3 teacher, and current supervisor intact. Treat temporary SQLite files as disposable. Never run two writers targeting the same output. Do not start a parallel GPU trainer. Main unchanged.
+
+## V2: fused export and pack pipeline
+
+During verified replay, compute the canonical FEN once and filter the sample directly from the validated board and legal move. Events remain local until the whole game, including terminal result, passes validation. The separate dataset verifier hashes the same canonical FEN fields once. The BTDATA packer writes occupied-square nibbles directly and the pack verifier checks the same piece codes and WDL without building unused chess.Piece dictionaries.
+
+Median of three alternating isolated runs on the same 128-game/2800-position corpus (seconds):
+
+| Stage | Original | Fast V1 | Fast V2 |
+|---|---:|---:|---:|
+| Export | 3.865418 | 1.350748 | 0.914042 |
+| Verify JSON dataset | 0.437867 | 0.436935 | 0.300066 |
+| Pack including source audit | 0.696541 | — | 0.516591 |
+| Verify BTDATA | 0.031402 | — | 0.005996 |
+
+All export shard SHA-256 values and manifests matched except exporter identity. Pack manifests and every binary shard SHA-256 matched apart from packer identity (common source). An additional 4959 legal positions were packed against the original implementation byte-for-byte; all 11 regression/integration tests passed, including corruption with recomputed file checksum. D1–D6 unchanged and still mandatory. No production or Windows throughput claim. Do not mix generator implementation hashes in an existing run. Future production export requires separately verified, hash-bound exporter/packer identities and all existing gates.

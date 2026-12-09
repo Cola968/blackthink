@@ -83,7 +83,26 @@ class EfficiencyTests(unittest.TestCase):
             for actual, want in zip(seen, expected):
                 self.assertTrue(torch.equal(actual, want))
 
+    def test_pure_network_does_not_compute_classical_eval(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            pack = make_pack(root / "pack")
+            with patch.object(nt, "classical_cp", wraps=nt.classical_cp) as evaluate:
+                run_train(pack, root / "pure")
+                self.assertEqual(evaluate.call_count, 0)
+                run_train(pack, root / "hybrid", residual=True)
+                self.assertGreater(evaluate.call_count, 0)
 
+    def test_decode_without_classical_preserves_other_tensors(self):
+        with tempfile.TemporaryDirectory() as td:
+            pack = make_pack(Path(td) / "pack")
+            recs = torch.from_numpy(nt.load_split(pack, "train"))
+            for arch, scheme in ((1, 0), (2, 0), (2, 1)):
+                full = nt.decode(recs, arch, scheme)
+                pure = nt.decode(recs, arch, scheme, include_classical=False)
+                self.assertEqual(set(pure), set(full) - {"classical"})
+                for key in pure:
+                    self.assertTrue(torch.equal(full[key], pure[key]), key)
 
 
     def test_mid_epoch_resume_preserves_parameters_and_best(self):

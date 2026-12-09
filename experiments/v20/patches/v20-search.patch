@@ -1,0 +1,102 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,10 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int see_order=0; // order losing captures after quiet moves in main search
++  int recapture_ext=0; // bounded PV recapture extension at the horizon
++  int unstable_tm=0; // allow extra soft time after root instability
++
+   int iir_depth=0; // internal iterative reduction when a deep non-root node has no TT move
+   int fail_low_move=0; // retain best move even on fail-low
+   int late_quiet_prune=0; // conservative shallow non-PV quiet pruning
+@@ -128,6 +132,7 @@
+   std::int16_t corr_cont_[12][64] = {};
+   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
+   int stack_to_[MAX_PLY + 2] = {};
++  bool stack_capture_[MAX_PLY + 2] = {};
+   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
+   Move root_pv_move_;
+   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -147,6 +147,10 @@
+       int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
+       int attacker = type_of(pos_.piece_on(m.from()));
+       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
++      // Keep forcing/promoting captures in the ordinary tactical stage.
++      // SEE-negative captures are not pruned: only their position in the main move list changes.
++      if (params.see_order && use_counter && !m.is_promo() && !see_ge(pos_, m, 0))
++        s -= (1 << 25);
+     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
+     else if (m == killers_[ply][0]) s = (1 << 22);
+     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
+@@ -357,6 +361,7 @@
+     if (params.tt_prefetch) table().prefetch(pos_.key());
+     keys_.push_back(pos_.key());
+     stack_piece_[ply + 1] = NO_PIECE;
++    stack_capture_[ply + 1] = false;
+     after_null_[ply + 1] = true;
+     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
+     after_null_[ply + 1] = false;
+@@ -398,6 +403,12 @@
+     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
+     stack_piece_[ply + 1] = moved;
+     stack_to_[ply + 1] = m.to();
++    stack_capture_[ply + 1] = m.is_capture();
++    // Only at depth one in a PV, extend a capture back onto the previous capture square.
++    // The absolute ply cap prevents a chain of extensions; no change to explicit mate searches.
++    const int ext = params.recapture_ext && pv_node && depth == 1 && ply > 0 && ply < 12
++        && limits_.mate == 0 && !in_check && stack_capture_[ply] && m.is_capture()
++        && m.to()==stack_to_[ply] && see_ge(pos_,m,0) ? 1 : 0;
+     Undo u;
+     ev_.push(pos_, m);
+     pos_.make(m, u);
+@@ -423,11 +434,11 @@
+     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
+     int s;
+     if (i == 0) {
+-      s = -negamax(depth - 1, -beta, -alpha, ply + 1, gives_check);
++      s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check);
+     } else {
+-      s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1, gives_check);
+-      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1, gives_check);
+-      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1, gives_check);
++      s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
++      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1 + ext, -alpha - 1, -alpha, ply + 1, gives_check);
++      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check);
+     }
+     keys_.pop_back();
+     pos_.unmake(m, u);
+@@ -558,6 +569,9 @@
+       if (depth == 1 && pv_len_[0] > 0) res.best = pv_[0][0];
+       break;
+     }
++    const bool unstable = depth >= 3 && pv_len_[0] > 0 &&
++        (pv_[0][0] != res.best || (std::abs(score) < VALUE_MATE_BOUND &&
++          std::abs(res.score) < VALUE_MATE_BOUND && score < res.score - 60));
+     if (pv_len_[0] > 0) {
+       completed_len = pv_len_[0];
+       std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
+@@ -582,7 +596,7 @@
+     if (timed && !pondering && (root.n == 1 || std::abs(res.score) >= VALUE_MATE_BOUND)) break;
+     // With a game clock, don't start an iteration that would likely overrun the soft limit;
+     // with a fixed movetime the hard limit simply cuts the last iteration.
+-    if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ * params.soft_use / 100) break;
++    if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ * (params.unstable_tm && unstable ? std::max(params.soft_use,85) : params.soft_use) / 100) break;
+   }
+   res.nodes = nodes_;
+   res.pv.assign(completed_pv, completed_pv + completed_len);
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -12,6 +12,9 @@
+ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
++      {"SEEOrder", &SearchParams::see_order, 0, 0, 1},
++      {"RecaptureExt", &SearchParams::recapture_ext, 0, 0, 1},
++      {"UnstableTM", &SearchParams::unstable_tm, 0, 0, 1},
+       {"IIRDepth", &SearchParams::iir_depth, 0, 0, 12},
+       {"FailLowMove", &SearchParams::fail_low_move, 0, 0, 1},
+       {"LateQuietPrune", &SearchParams::late_quiet_prune, 0, 0, 1},

@@ -141,3 +141,13 @@ opening-diverse self-play are the next data generation experiment, with frozen
 high-node label audit and independent holdout. Do not mix with this 25M pack.
 Do not apply blind board mirroring: BTDATA1 omits castling/EP/history, so
 equivalence must first be established in the encoder/export contract.
+
+## Direct overnight 25M training (priority)
+
+If the verified final pack is ready, do not wait for pilot SPRT, opening lists or V11 bridge. The single-arm launcher `tools/n4_night_train.py` uses H256, BT-A2 king/material buckets, SCReLU, QAT and lambda 0, not an already proven winner. It freezes hashes, audits WDL, runs the existing regression suite and real disposable CUDA QAT smoke training, verifies pack and sanity, and trains/exports with n3_train.py. No automatic promotion. On the local machine coordinate the existing watcher and GPU before launching; never interrupt a valid ongoing job or overlap trainers. If the watcher is already training the desired final arm, let it finish and do not duplicate. If a valid 25M report is missing, let the existing production pipeline complete it; this launcher never fabricates gates or generates data. Use actual absolute paths and a separate output directory.
+
+```powershell
+python tools/n4_night_train.py --pack "$pack" --quality-report "$quality" --engine "$engine" --n3-net "$n3net" --out "$overnight" --execute --exclusive-resources
+```
+
+Without `--execute` it only freezes the plan; rerun identical arguments for checkpoint resume. The default 40 epochs is a budget, not an ETA. The new two launcher fixture tests and existing thirteen tests pass in the Linux environment; real CUDA smoke and six PyTorch tests must execute on the owner machine. Do not count this commit as a started training run.

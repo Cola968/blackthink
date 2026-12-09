@@ -46,6 +46,8 @@ class QNet:
         H = self.hidden
         if H % 16 or not 16 <= H <= 512:
             raise ValueError("hidden size must be a multiple of 16 in 16..512")
+        if self.activation == 2 and (self.arch != 2 or H % 32):
+            raise ValueError("pairwise activation requires BT-A2 and a hidden size divisible by 32")
         for name, a, lim in (("l0w", self.w0[:self.nf], 32767), ("l0b", self.b0, 32767), ("l1w", self.w1, 32767)):
             if np.abs(a).max() > lim:
                 raise ValueError(f"{name} does not fit int16")

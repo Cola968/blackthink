@@ -33,7 +33,9 @@ def random_state(arch, H, seed, activation=1):
     with torch.no_grad():
         net.ft.weight.copy_(torch.randn(net.nf + 1, H, generator=g) * 0.3)
         net.b0.copy_(torch.randn(H, generator=g) * 0.2)
-        net.w1.copy_(torch.randn(nt.BUCKETS, 2 * H, generator=g) * 0.3)
+        expected_inputs = H if activation == 2 else 2 * H
+        assert net.w1.shape == (nt.BUCKETS, expected_inputs)
+        net.w1.copy_(torch.randn(nt.BUCKETS, expected_inputs, generator=g) * 0.3)
         net.b1.copy_(torch.randn(nt.BUCKETS, generator=g) * 0.1)
         net.clip_()
     return net

@@ -245,6 +245,11 @@ class BTNet(torch.nn.Module):
         self.ft.weight[self.pad].zero_()
         if self.factorize:
             self.factor.clamp_(-CLIP, CLIP)
+            # The engine stores the sum, not the two training tables. Apply
+            # the contract's clip to that effective weight as well, preserving
+            # the common factor and all already-in-range bucket rows.
+            rows = self.ft.weight[:self.nf].view(KING_BUCKETS, NUM_FEATURES, self.hidden)
+            rows.clamp_(min=-CLIP - self.factor, max=CLIP - self.factor)
         self.b0.clamp_(-CLIP, CLIP)
         self.w1.clamp_(-CLIP, CLIP)
 
@@ -475,4 +480,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

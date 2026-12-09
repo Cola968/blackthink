@@ -1,0 +1,31 @@
+{
+  "status": "running / no promotion unless ordered H1 accepted",
+  "finished_pairs": 122,
+  "stats": "pairs  122 games  244  W/D/L 70/110/64  penta [10, 26, 45, 30, 11]  Elo +8.5 [-24.5, +41.7]  LLR +0.13 (-2.94, 2.94)  forfeits c/b 0/0",
+  "decision": [
+    "INCONCLUSIVE",
+    null,
+    null,
+    122
+  ],
+  "tc": "5+0.05",
+  "elo0": 0,
+  "elo1": 10,
+  "alpha": 0.05,
+  "beta": 0.05,
+  "min_pairs": 40,
+  "max_pairs": 360,
+  "threads": 1,
+  "hash_mb": 16,
+  "concurrency": 7,
+  "cpu": "Intel Xeon Platinum 8573C (isolated cloud environment, not Ryzen 5700X)",
+  "candidate": "AdaptiveTime=1",
+  "baseline": "AdaptiveTime=0",
+  "state_sha256": "b323c269f5bbff96f510f848042d880c3dcc0329553f519e384d729f533c6e7e",
+  "files": {
+    "time-exp/adaptive": "ca8e1f650735300ec58391b2f825bcd31a8e1db0f0d7cda27357e28a94b54c81",
+    "n4-runner/sprt.py": "5c7f1a933211f083cfdeff10912a08b21443647e8b8402bd4573e955480bdf63",
+    "time-exp/full/openings.txt": "d80907b0a1d3f16031fae17e42e5c6c6ecab65d9ea355c2ee54450a5f92ade3c",
+    "v11/artifacts/n3-verified/n3-best-verified.bnn": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e"
+  }
+}

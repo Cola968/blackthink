@@ -1,3 +1,5 @@
+**Superseded protocol:** Original fixed-node runs used prospective draw claims. After correcting both adjudication and offline defense policy, fixed-node results are still draws: 4k after 101 plies (insufficient material), 20k and 100k after 100 plies (50-move rule); the corrected tablebase policy mates in 30 plies. See `CORRECTED-RESULT.md` for precise evidence.
+
 # Endgame reproduction with local Syzygy files
 
 The exact original promotion FEN is `5Q2/4k1K1/8/8/3n4/8/8/8 b - - 0 70`. The baseline frozen V11 binary and N3 network are unchanged from the calibration manifest. White is Blackthink, Black is an offline DTZ-aware defense policy (`tb_prototype.py`, python-chess 1.11.2); all three runs are fixed node limits, same 16 MB Hash and one thread. The policy is a narrow regression prototype, NOT a general UCI implementation or proof of optimal DTM defense. No online lookup during play.

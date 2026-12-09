@@ -1,0 +1,42 @@
+{
+  "fast": {
+    "attempted": 96,
+    "WDL": [
+      41,
+      23,
+      30
+    ],
+    "unfinished": 2,
+    "complete_pairs": 46,
+    "elo": 41.740882330609026,
+    "ci95_bootstrap": [
+      -7.554137664149524,
+      88.73949984654254
+    ],
+    "all_game_score_bounds": [
+      0.546875,
+      0.5677083333333334
+    ],
+    "note": "Exploratory pooled same-control estimate; selected first screen, not confirmatory SPRT."
+  },
+  "unstable": {
+    "attempted": 96,
+    "WDL": [
+      33,
+      35,
+      25
+    ],
+    "unfinished": 3,
+    "complete_pairs": 45,
+    "elo": 30.964889323511223,
+    "ci95_bootstrap": [
+      -19.321871829822012,
+      86.68364398557813
+    ],
+    "all_game_score_bounds": [
+      0.5260416666666666,
+      0.5572916666666666
+    ],
+    "note": "Exploratory pooled same-control estimate; selected first screen, not confirmatory SPRT."
+  }
+}

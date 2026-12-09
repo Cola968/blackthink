@@ -11,7 +11,7 @@ def arg(cmd,flag):
 def verified_inputs(plan):
     for k,path in plan["input_paths"].items():
         if sha(path)!=plan["inputs"][k]:raise ValueError(f"input changed: {k}")
-    gate(Path(plan["input_paths"]["pack_manifest"]).parent,Path(plan["input_paths"]["quality_report"]))
+    gate(Path(plan["input_paths"]["pack_manifest"]).parent,Path(plan["input_paths"]["quality_report"]),plan["target_positions"],purpose=plan["purpose"])
 def trusted_command(cmd,name):
     if Path(cmd[1]).resolve()!=TOOLS/name:raise ValueError("unexpected tool path")
     return [sys.executable,*cmd[1:]]
@@ -38,7 +38,7 @@ def bind_match(cmd):
     identity=state.with_suffix(".input.json")
     nets=[x.split("=",1)[1] for x in cmd if x.startswith("EvalFile=")]
     record={"argv":cmd,"candidate_net_sha256":sha(nets[0]),"baseline_net_sha256":sha(nets[1]),
-            "engine_sha256":sha(arg(cmd,"--candidate")),"opening_sha256":sha(arg(cmd,"--openings")),
+            "engine_sha256":sha(arg(cmd,"--candidate")),"baseline_engine_sha256":sha(arg(cmd,"--baseline")),"opening_sha256":sha(arg(cmd,"--openings")),
             "sprt_sha256":sha(cmd[1])}
     if state.exists() and not identity.exists():raise ValueError("unbound existing match state")
     write_frozen(identity,record)
@@ -67,13 +67,17 @@ def result(cmd):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--plan",required=True,type=Path);p.add_argument("--arm",required=True)
-    p.add_argument("--phase",required=True,choices=("train","screen","confirm"))
+    p.add_argument("--phase",required=True,choices=("train","nps","screen","confirm","bridge"))
     p.add_argument("--exclusive-resources",action="store_true",help="operator has stopped other GPU/CPU timing jobs and bot, including production watcher before this separate experiment")
     a=p.parse_args()
     if not a.exclusive_resources:p.error("exclusive local resource window required")
     with stage_lock(a.plan.resolve().parent.parent):execute(a)
 def execute(a):
     plan=json.loads(a.plan.read_text());verified_inputs(plan)
+    if a.phase=="bridge":
+        if a.arm!="N3-bridge":raise ValueError("bridge is N3-bridge only")
+        run(plan["bridge"]["nps"],"n4_nps.py")
+        c=plan["bridge"]["match"];bind_match(c);run(c,"sprt.py");print(json.dumps(result(c)));return
     step=next(x for x in plan["gpu_steps"] if x["arm"]==a.arm)
     cmd=step["argv"]
     if sha(arg(cmd,"--recipe"))!=step["recipe_sha256"]:raise ValueError("recipe changed")
@@ -85,6 +89,14 @@ def execute(a):
         if not complete(cmd):raise RuntimeError("training output missing")
         return
     if not complete(cmd):raise RuntimeError("train/export arm first")
+    if a.phase in ("nps","screen"):
+        for n in plan["nps_steps"]:
+            if n["candidate"]!=a.arm:continue
+            if n["reference"]!="N3":
+                peer=next(x for x in plan["gpu_steps"] if x["arm"]==n["reference"])
+                if not complete(peer["argv"]):raise RuntimeError("reference arm not trained/exported")
+            run(n["argv"],"n4_nps.py")
+        if a.phase=="nps":return
     mode="nodes" if a.phase=="screen" else "tc"
     match=[x for x in plan["strength_steps"] if x["candidate"]==a.arm and x["mode"]==mode]
     for m in match:

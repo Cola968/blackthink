@@ -22,7 +22,10 @@ const std::vector<Tunable>& tunables() {
       {"Futility", &SearchParams::futility, 0, 0, 1},            {"FutMargin", &SearchParams::fut_margin, 110, 20, 400},
       {"SEEPrune", &SearchParams::see_prune, 0, 0, 1},           {"SEEQuiet", &SearchParams::see_q, 60, 10, 200},
       {"SEECapture", &SearchParams::see_c, 100, 10, 300},        {"Razor", &SearchParams::razor, 0, 0, 1},
-      {"RazorMargin", &SearchParams::razor_margin, 250, 50, 600}};
+      {"RazorMargin", &SearchParams::razor_margin, 250, 50, 600},
+      {"Singular", &SearchParams::singular, 0, 0, 1},   {"SEDepth", &SearchParams::se_depth, 8, 4, 16},
+      {"SEMargin", &SearchParams::se_margin, 2, 1, 8},  {"ProbCut", &SearchParams::probcut, 0, 0, 1},
+      {"PCMargin", &SearchParams::pc_margin, 200, 50, 500}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {

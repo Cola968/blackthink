@@ -117,6 +117,7 @@ class Search {
   std::int16_t corr_cont_[12][64] = {};
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};
+  Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move

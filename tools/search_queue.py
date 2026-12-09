@@ -31,7 +31,9 @@ CANDIDATES.update({"IIR": ["IIR=1"], "LMP": ["LMP=1"], "Futility": ["Futility=1"
                    "S3all": ["IIR=1", "LMP=1", "Futility=1", "SEEPrune=1", "Razor=1"]})
 S2 = ["HistGravity", "Cont", "LmrHist", "ContLmrHist", "CorrHist", "LmrAdapt"]
 S3 = ["IIR", "LMP", "Futility", "SEEPrune", "Razor", "S3all"]
-GROUPS = {"S2": S2, "S3": S3, "S": [k for k in CANDIDATES if k not in S2 and k not in S3]}
+CANDIDATES.update({"Singular": ["Singular=1"], "ProbCut": ["ProbCut=1"], "S4all": ["Singular=1", "ProbCut=1"]})
+S4 = ["Singular", "ProbCut", "S4all"]
+GROUPS = {"S2": S2, "S3": S3, "S4": S4, "S": [k for k in CANDIDATES if k not in S2 and k not in S3 and k not in S4]}
 
 
 def expand(names):

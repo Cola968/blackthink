@@ -105,11 +105,11 @@ def network_key(record32):
     return bytes(record32[:24]) + bytes(record32[27:28])
 
 
-def pack(source, out, teacher=None, dedup="network"):
+def pack(source, out, teacher=None, dedup="network", workers=1):
     source, out = Path(source), Path(out)
     if out.exists():
         raise ValueError("pack directory must not exist; never overwrite a dataset")
-    verify_dataset(source)  # full audit of the source (checksums, split, leakage) before anything is converted
+    verify_dataset(source,workers=workers)  # full audit of the source (checksums, split, leakage) before anything is converted
     src_manifest = read_json(source / "manifest.json")
     tmanifest = None
     if teacher is not None:
@@ -264,13 +264,14 @@ def main():
     a.add_argument("--dataset", required=True, type=Path, help="verified exporter output (nnue_data.py export)")
     a.add_argument("--teacher", type=Path, help="rescored directory (nnue_rescore.py); labels come from the teacher")
     a.add_argument("--out", required=True, type=Path)
+    a.add_argument("--workers",type=int,default=1,help="parallel source shard audits")
     a.add_argument("--dedup", choices=("network", "none"), default="network",
                    help="network (default): drop rows whose stored position (occupancy, pieces, side to move) already occurred; none: keep the exporter's rows")
     v = sub.add_parser("verify")
     v.add_argument("--pack", required=True, type=Path)
     args = p.parse_args()
     if args.cmd == "pack":
-        m = pack(args.dataset, args.out, args.teacher, args.dedup)
+        m = pack(args.dataset, args.out, args.teacher, args.dedup,workers=args.workers)
         print(canonical({"rows": m["rows"], "dropped": m["dropped"], "label_source": m["label_source"]}), end="")
     else:
         print(canonical(verify_pack(args.pack)), end="")

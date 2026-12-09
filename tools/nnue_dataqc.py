@@ -131,7 +131,7 @@ def main():
     overlap_open_val=npk._intersection_count(keys["validation"],opening)
     weak = [k for k, n in enumerate(st["bucket_rows"]) if n < WEAK_BUCKET_ROWS]
     gates = {"D1_pack_verified_no_split_overlap": overlap_tv == 0,
-             "D2_no_opening_position_in_train": overlap_open == 0,
+             "D2_no_opening_position_in_train": bool(okeys) and overlap_open == 0,
              "D3_labels_sane": (st["label_spearman"] or 0) >= 0.9 and st["unknown_results"] == 0,
              "D4_weak_buckets_reported_not_failed": True, "D5_no_duplicates": dup_train == 0 and dup_val == 0,
              "D6_side_to_move_balance": 0.40 <= st["stm_black_fraction"] <= 0.60}

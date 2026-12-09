@@ -278,6 +278,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
+  if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
   const int orig_alpha = alpha;
   Move best_move;
 
@@ -296,6 +297,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       static_eval - RFP_MARGIN * depth >= beta)
     return static_eval - RFP_MARGIN * depth;
+
+  // Razoring: hopeless at the horizon -> confirm with quiescence search.
+  if (params.razor && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
+      static_eval + params.razor_margin * depth <= alpha) {
+    const int q = qsearch(alpha, alpha + 1, ply);
+    if (stop) return 0;
+    if (q <= alpha) return q;
+  }
 
   // Null-move pruning: if passing still leaves us >= beta, a real move almost surely does
   // too. Zugzwang protection: never with only king and pawns or with very few legal moves
@@ -344,6 +353,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const int moved = pos_.piece_on(m.from());
+    // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
+    if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
+      if (quiet && !killer) {
+        if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
+        if (params.futility && static_eval + params.fut_margin * depth <= alpha) { continue; }
+      }
+      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth)) continue;
+    }
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
     stack_piece_[ply + 1] = moved;
     stack_to_[ply + 1] = m.to();

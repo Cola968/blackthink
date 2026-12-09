@@ -52,6 +52,15 @@ struct SearchParams {
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
+  // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
+  int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
+  int lmp = 0;           // late move pruning: skip late quiet moves at shallow depth in non-PV nodes (count 3 + depth^2, halved when not improving)
+  int futility = 0;      // futility pruning: skip quiet moves when static eval + fut_margin * depth <= alpha (depth <= 6, non-PV, not in check)
+  int fut_margin = 110;
+  int see_prune = 0;     // skip moves with a clearly losing static exchange at shallow depth (quiets -see_q*depth, captures -see_c*depth)
+  int see_q = 60, see_c = 100;
+  int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
+  int razor_margin = 250;
 };
 
 class Search {

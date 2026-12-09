@@ -20,7 +20,8 @@ const std::vector<Tunable>& tunables() {
       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},             {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
       {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},
       {"TTPrefetch", &SearchParams::tt_prefetch, 0, 0, 1},
-      {"SMPDiversity", &SearchParams::smp_diversity, 0, 0, 1}};
+      {"SMPDiversity", &SearchParams::smp_diversity, 0, 0, 1},
+      {"AdaptiveTime", &SearchParams::adaptive_time, 0, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {

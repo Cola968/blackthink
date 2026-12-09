@@ -75,7 +75,7 @@ Move syzygy_root(Position pos, const std::vector<U64>& history,
       auto n=std::min(history.size(),std::size_t(child.halfmove-1));
       for(std::size_t j=0;j<n;++j) repeats += history[history.size()-1-j]==child.key();
     }
-    if (repeats>=2 && w>TB_DRAW) w=TB_DRAW;
+    if (repeats>=2) w=TB_DRAW;
     int progress=w>TB_DRAW ? -dtz : w<TB_DRAW ? dtz : 0;
     auto rank=std::tuple{w, -repeats, progress};
     if (rank>bestRank) { bestRank=rank; best=m; }

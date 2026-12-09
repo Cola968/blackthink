@@ -12,7 +12,7 @@ inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
 // ordering remains identical to the mailbox generator (including tie breaks).
 struct MoveGeometry {
   int knight[64][8]{}, king[64][8]{};
-  U64 ray[64][8]{};
+  U64 ray[64][8]{}, line[64]{};
   constexpr MoveGeometry() {
     constexpr int kn[8][2]={{1,2},{2,1},{-1,2},{-2,1},{1,-2},{2,-1},{-1,-2},{-2,-1}};
     constexpr int kg[8][2]={{1,0},{-1,0},{0,1},{0,-1},{1,1},{1,-1},{-1,1},{-1,-1}};
@@ -23,7 +23,7 @@ struct MoveGeometry {
         auto target=[&](const int* d) { int f=x+d[0],r=y+d[1]; return f>=0&&f<8&&r>=0&&r<8 ? r*8+f : -1; };
         knight[q][i]=target(kn[i]); king[q][i]=target(kg[i]);
         int f=x+dirs[i][0],r=y+dirs[i][1];
-        while(f>=0&&f<8&&r>=0&&r<8) {ray[q][i]|=U64(1)<<(r*8+f);f+=dirs[i][0];r+=dirs[i][1];}
+        while(f>=0&&f<8&&r>=0&&r<8) {ray[q][i]|=U64(1)<<(r*8+f);line[q]|=U64(1)<<(r*8+f);f+=dirs[i][0];r+=dirs[i][1];}
       }
     }
   }
@@ -136,8 +136,8 @@ struct LegalFilter {
   const int king;
   const bool in_check;
   const U64 pinned;
-  explicit LegalFilter(Position& p)
-      : pos(p), us(p.side), king(p.king_sq(us)), in_check(p.attacked(king, ~us)),
+  explicit LegalFilter(Position& p, int known_check = -1)
+      : pos(p), us(p.side), king(p.king_sq(us)), in_check(known_check < 0 ? p.attacked(king, ~us) : known_check != 0),
         pinned(in_check ? 0 : p.absolute_pins(us)) {}
   bool operator()(Move m) {
     if (!in_check && m.from() != king && m.flags() != EP_CAPTURE &&
@@ -147,16 +147,27 @@ struct LegalFilter {
 };
 }  // namespace
 
-void generate_legal(Position& pos, MoveList& out) {
-  LegalFilter legal(pos);
+void generate_legal(Position& pos, MoveList& out, int known_check) {
+  LegalFilter legal(pos, known_check);
   pseudo<false>(pos, [&](Move m) { if (legal(m)) out.add(m); return false; });
 }
-void generate_legal_tactical(Position& pos, MoveList& out) {
-  LegalFilter legal(pos);
+void generate_legal_tactical(Position& pos, MoveList& out, int known_check) {
+  LegalFilter legal(pos, known_check);
   pseudo<true>(pos, [&](Move m) { if (legal(m)) out.add(m); return false; });
 }
-bool has_legal_move(Position& pos) {
-  LegalFilter legal(pos);
+bool has_legal_move(Position& pos, int known_check) {
+  const Color us = pos.side;
+  const int king = pos.king_sq(us);
+  const bool check = known_check < 0 ? pos.attacked(king, ~us) : known_check != 0;
+  // A pawn off every ray through its king cannot expose a slider check by
+  // advancing. A single empty destination proves non-stalemate without pins.
+  // Exclude the last rank (invalid for a pawn, but keep the test explicit).
+  if (!check) {
+    const U64 pawns = pos.pieces(us, PAWN) & ~GEO.line[king];
+    const U64 pushes = us == WHITE ? pawns << 8 : pawns >> 8;
+    if (pushes & ~pos.occupied()) return true;
+  }
+  LegalFilter legal(pos, check);
   return pseudo<false>(pos, [&](Move m) { return legal(m); });
 }
 

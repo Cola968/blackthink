@@ -1,3 +1,5 @@
+**Current accepted corrected quick calibration: 2487.4 Elo [2432.2, 2552.0], 120 fresh games. See [corrected report](corrected/README.md).** The historical result below is superseded.
+
 **Protocol correction (2026-12-09):** This original run used `board.outcome(claim_draw=True)`, which proactively claimed a draw whenever a hypothetical legal next move could produce a third repetition or 100 halfmoves. All 25 repetition and 4 fifty-move draws ended before the actual repetition/100th halfmove. This may change results in either direction. The estimate below is historical and provisional, not a fully validated standard match calibration. See the corrected runner and separate repeat results when available. Raw data is unchanged.
 
 # Blackthink V11 + N3 — direct experimental calibration, 2026-12-09

@@ -1,0 +1,42 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -262,10 +262,13 @@
+   seldepth_ = std::max(seldepth_, ply);
+   if (ply >= MAX_PLY) return ev_.evaluate(pos_);
+ 
+-  // Preserve mate/stalemate precedence but defer full move generation until needed.
+-  if (!has_legal_move(pos_)) return in_check ? -VALUE_MATE + ply : 0;
+-  if (pos_.halfmove >= 100) return 0;                     // 50-move rule (mate takes precedence)
+-
++  // Check legality on early-return paths; otherwise the full generated list
++  // already proves whether the node is terminal. Avoid a second generation.
++  const auto terminal_or = [&](int score) {
++    return has_legal_move(pos_) ? score : (in_check ? -VALUE_MATE + ply : 0);
++  };
++  if (pos_.halfmove >= 100) return terminal_or(0);
++  
+   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
+   const bool pv_node = beta - alpha > 1;
+   TTEntry e;
+@@ -275,7 +278,7 @@
+     int ts = score_from_tt(e.score, ply);
+     if (!pv_node && e.depth >= depth &&
+         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
+-      return ts;
++      return terminal_or(ts);
+   }
+   const int orig_alpha = alpha;
+   Move best_move;
+@@ -294,10 +297,11 @@
+   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+   if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+       static_eval - RFP_MARGIN * depth >= beta)
+-    return static_eval - RFP_MARGIN * depth;
++    return terminal_or(static_eval - RFP_MARGIN * depth);
+ 
+   MoveList l;
+   generate_legal(pos_, l);
++  if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;
+   if (ply == 0 && !limits_.searchmoves.empty()) {
+     MoveList f;
+     for (Move m : l)

@@ -20,3 +20,4 @@ class Sha256 {
   std::uint64_t total_ = 0;
 };
 }  // namespace bt
+

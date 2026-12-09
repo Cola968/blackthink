@@ -287,6 +287,34 @@ bool Position::attacked(int sq, Color by) const {
   return false;
 }
 
+bool Position::legal_after(Move m) const {
+  const Color us = side, by = ~us;
+  const int from=m.from(), to=m.to(), fl=m.flags();
+  const int king=king_sq(us), sq=(from==king ? to : king);
+  U64 occ=occupied();
+  const U64 frombit=U64(1)<<from, tobit=U64(1)<<to;
+  U64 captured=0;
+  if (fl==EP_CAPTURE) captured=U64(1)<<(to+(us==WHITE?-8:8));
+  else if (m.is_capture()) captured=tobit;
+  occ=(occ & ~(frombit|captured)) | tobit;
+  if(fl==KING_CASTLE) occ=(occ & ~(U64(1)<<(to+1))) | (U64(1)<<(to-1));
+  if(fl==QUEEN_CASTLE) occ=(occ & ~(U64(1)<<(to-2))) | (U64(1)<<(to+1));
+  if ((ATTACK_MASKS.pawn[by][sq] & pieces(by, PAWN) & ~captured) ||
+      (ATTACK_MASKS.knight[sq] & pieces(by, KNIGHT) & ~captured) ||
+      (ATTACK_MASKS.king[sq] & pieces(by, KING) & ~captured)) return false;
+  const U64 diag=(pieces(by,BISHOP)|pieces(by,QUEEN))&~captured;
+  const U64 orth=(pieces(by,ROOK)|pieces(by,QUEEN))&~captured;
+  for(int d=0;d<8;++d) {
+    const U64 ray=ATTACK_MASKS.ray[d][sq], sliders=d<4?diag:orth;
+    if(!(ray&sliders)) continue;
+    const U64 blockers=ray&occ;
+    const bool ascending=d==0||d==1||d==4||d==6;
+    int first=ascending?__builtin_ctzll(blockers):63-__builtin_clzll(blockers);
+    if((U64(1)<<first)&sliders) return false;
+  }
+  return true;
+}
+
 U64 Position::absolute_pins(Color c) const {
   const Color by = ~c;
   const int king = king_sq(c);
@@ -373,3 +401,4 @@ void Position::unmake(Move m, const Undo& u) {
   key_ = u.key;
 }
 }  // namespace bt
+

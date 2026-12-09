@@ -1,0 +1,127 @@
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/bt-n4/build
+[  7%] Building CXX object CMakeFiles/bt_core.dir/src/uci.cpp.o
+[ 15%] Building CXX object CMakeFiles/bt_core.dir/src/tt.cpp.o
+[ 23%] Building CXX object CMakeFiles/bt_core.dir/src/search.cpp.o
+[ 30%] Building CXX object CMakeFiles/bt_core.dir/src/evaluator.cpp.o
+[ 38%] Linking CXX static library libbt_core.a
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/bench_nnue_a2.dir/tests/bench_nnue_a2.cpp.o
+[100%] Linking CXX executable bench_nnue_a2
+[100%] Built target bench_nnue_a2
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_nnue_kb.dir/tests/test_nnue_kb.cpp.o
+[100%] Linking CXX executable test_nnue_kb
+[100%] Built target test_nnue_kb
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/blackthink.dir/src/main.cpp.o
+[100%] Linking CXX executable blackthink
+[100%] Built target blackthink
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/bt_selfplay.dir/src/selfplay_main.cpp.o
+[100%] Linking CXX executable bt_selfplay
+[100%] Built target bt_selfplay
+build EXIT=0
+H=256 scheme=1: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+Finny: 8 refreshes, 4 cache hits
+OK
+== bench_nnue_a2 depth 7 ==
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/bt-n4/build
+[ 84%] Built target bt_core
+[100%] Built target bench_nnue_a2
+[ 84%] Built target bt_core
+[100%] Built target test_nnue_kb
+[ 84%] Built target bt_core
+[100%] Built target blackthink
+[ 84%] Built target bt_core
+[100%] Built target bt_selfplay
+build EXIT=0
+H=256 scheme=1: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+Finny: 8 refreshes, 4 cache hits
+OK
+== bench_nnue_a2 depth 7 ==
+AVX2: yes, search depth 7, 6 positions, 1 thread; A2 nets are exact widenings of the A1 nets (same tree)
+H     net                             nodes        ms      kNPS refresh/knode  finny-hit
+128   A1 (768)                      1613816      4222     382.3         0.00         0%
+128   A2 + Finny                    1613816      4599     350.9        72.44       100%
+128   A2 without Finny              1613816      4726     341.5        72.44         0%
+256   A1 (768)                     16367032     50990     321.0         0.00         0%
+256   A2 + Finny                   16367032     55369     295.6        68.68       100%
+256   A2 without Finny             16367032     53365     306.7        68.68         0%
+512   A1 (768)                       721503      2490     289.7         0.00         0%
+512   A2 + Finny                     721503      2144     336.5        37.23       100%
+512   A2 without Finny               721503      2162     333.8        37.23         0%
+== campaign smoke (300 games, N3 teacher) ==
+2026-12-09T13:40:25Z BEGIN gen
+2026-12-09T13:40:25Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_datagen_native.py --engine /home/user/bt-n4/build/blackthink --native /home/user/bt-n4/build/bt_selfplay --eval-file /home/user/n3net/n3-best-verified.bnn --source-commit f2ac4c071718cf65f2e0eecb531b11c3fb6c11de --out /home/user/nnue-data/n4smoke/data --games 300 --workers 4 --seed 4242004 --nodes 4000 --fast-nodes 400 --hash-mb 16 --random-plies 8 --max-plies 300 --sample-every 3
+2026-12-09T13:41:05Z END gen
+2026-12-09T13:41:05Z BEGIN export
+2026-12-09T13:41:05Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_data.py export --source /home/user/nnue-data/n4smoke/data --out /home/user/nnue-data/n4smoke/set --validation-percent 10 --shards 32 --exclude-openings /home/user/nnue-data/n3/openings_exclude.txt --workers 4
+2026-12-09T13:41:08Z END export
+2026-12-09T13:41:08Z BEGIN pack
+2026-12-09T13:41:08Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_pack.py pack --dataset /home/user/nnue-data/n4smoke/set --out /home/user/nnue-data/n4smoke/pack
+2026-12-09T13:41:10Z END pack
+2026-12-09T13:41:10Z BEGIN qc
+2026-12-09T13:41:10Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_dataqc.py --pack /home/user/nnue-data/n4smoke/pack --out /home/user/nnue-data/n4smoke/dataqc --repo /home/user/bt-n4
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/bt-n4/build
+[  7%] Building CXX object CMakeFiles/bt_core.dir/src/search.cpp.o
+[ 15%] Building CXX object CMakeFiles/bt_core.dir/src/tt.cpp.o
+[ 30%] Building CXX object CMakeFiles/bt_core.dir/src/uci.cpp.o
+[ 30%] Building CXX object CMakeFiles/bt_core.dir/src/nnue.cpp.o
+[ 38%] Building CXX object CMakeFiles/bt_core.dir/src/evaluator.cpp.o
+[ 46%] Linking CXX static library libbt_core.a
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/bench_nnue_a2.dir/tests/bench_nnue_a2.cpp.o
+[100%] Linking CXX executable bench_nnue_a2
+[100%] Built target bench_nnue_a2
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_nnue_kb.dir/tests/test_nnue_kb.cpp.o
+[100%] Linking CXX executable test_nnue_kb
+[100%] Built target test_nnue_kb
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/blackthink.dir/src/main.cpp.o
+[100%] Linking CXX executable blackthink
+[100%] Built target blackthink
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/bt_selfplay.dir/src/selfplay_main.cpp.o
+[100%] Linking CXX executable bt_selfplay
+[100%] Built target bt_selfplay
+build EXIT=0
+H=256 scheme=1 act=2: 3980 nodes, 0 incremental/refresh mismatches, 0 scalar/avx2 differences
+Finny: 8 refreshes, 4 cache hits
+OK
+== bench_nnue_a2 depth 7 ==
+== campaign smoke (300 games, N3 teacher) ==
+2026-12-09T14:44:42Z BEGIN gen
+2026-12-09T14:44:42Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_datagen_native.py --engine /home/user/bt-n4/build/blackthink --native /home/user/bt-n4/build/bt_selfplay --eval-file /home/user/n3net/n3-best-verified.bnn --source-commit f2ac4c071718cf65f2e0eecb531b11c3fb6c11de --out /home/user/nnue-data/n4smoke/data --games 300 --workers 4 --seed 4242004 --nodes 4000 --fast-nodes 400 --hash-mb 16 --random-plies 8 --max-plies 300 --sample-every 3
+2026-12-09T14:45:18Z END gen
+2026-12-09T14:45:18Z BEGIN export
+2026-12-09T14:45:18Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_data.py export --source /home/user/nnue-data/n4smoke/data --out /home/user/nnue-data/n4smoke/set --validation-percent 10 --shards 32 --exclude-openings /home/user/nnue-data/n3/openings_exclude.txt --workers 4
+2026-12-09T14:45:20Z END export
+2026-12-09T14:45:20Z BEGIN pack
+2026-12-09T14:45:20Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_pack.py pack --dataset /home/user/nnue-data/n4smoke/set --out /home/user/nnue-data/n4smoke/pack
+2026-12-09T14:45:22Z END pack
+2026-12-09T14:45:22Z BEGIN qc
+2026-12-09T14:45:22Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_dataqc.py --pack /home/user/nnue-data/n4smoke/pack --out /home/user/nnue-data/n4smoke/dataqc --repo /home/user/bt-n4
+D1-D6 gates failed; see dataqc.md
+campaign smoke rc=1 in 73 s; rerun (must skip everything):
+2026-12-09T14:45:55Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_dataqc.py --pack /home/user/nnue-data/n4smoke/pack --out /home/user/nnue-data/n4smoke/dataqc --repo /home/user/bt-n4
+D1-D6 gates failed; see dataqc.md
+{"done": ["export", "gen", "pack"], "games": 300}
+2026-12-09T14:45:22Z BEGIN qc
+2026-12-09T14:45:22Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_dataqc.py --pack /home/user/nnue-data/n4smoke/pack --out /home/user/nnue-data/n4smoke/dataqc --repo /home/user/bt-n4
+2026-12-09T14:45:55Z BEGIN qc
+2026-12-09T14:45:55Z $ /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_dataqc.py --pack /home/user/nnue-data/n4smoke/pack --out /home/user/nnue-data/n4smoke/dataqc --repo /home/user/bt-n4
+{"filters":{"check":1287,"duplicate":11,"large_score":938,"mate":229,"tactical_bestmove":2103,"unfinished":98},"games":300,"phase_counts":{"train:endgame":2002,"train:middlegame":2223,"train:opening":2051,"validation:endgame":235,"validation:middlegame":275,"validation:opening":293},"positions":7079}
+
+== recipes ==
+5 recipes + /home/user/nnue-data/n4smoke/recipes/run_all.sh; skipped (need --init-checkpoint): ['A2-widen', 'A2-widen-lr3e-4']
+[verify pack] /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_pack.py verify --pack /home/user/nnue-data/n4smoke/pack
+[train] /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_train.py --pack /home/user/nnue-data/n4smoke/pack --out /home/user/nnue-data/n4smoke/plan --hidden 128 --batch 16384 --epochs 40 --lr 0.001 --lr-final-ratio 0.01 --weight-decay 0.1 --wdl-lambda 0.0 --seed 2 --device cpu --threads 4 
+[export + Q1-Q3] /home/user/venv-nnue/bin/python /home/user/bt-n4/tools/nnue_export.py --run /home/user/nnue-data/n4smoke/plan --pack /home/user/nnue-data/n4smoke/pack --out /home/user/nnue-data/n4smoke/plan/N4-A2-mat-scratch.bnn --report /home/user/nnue-data/n4smoke/plan/N4-A2-mat-scratch-export.js
+PLAN ONLY (add --execute to run)

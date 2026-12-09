@@ -1,0 +1,70 @@
+{
+  "tc": "5+0.05",
+  "hash": 16,
+  "pairs": 10,
+  "concurrency": 7,
+  "opening_sha256": "b8615e556f710fe0948e84fedea0df223547a316f076c7c0a8dc739fe7466304",
+  "python_chess": "1.11.2",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "processor": "",
+  "runner_sha256": "876ed34cdd0b53d146abade2ad3241a44c2e8cc623a23fea52f4046b27e605ec",
+  "game_loop_sha256": "a8d07acf4215f78b6ab6fd81d9a4b3c4357e4ec76541242efc1bc27031394fd3",
+  "versions": {
+    "V11-N3": {
+      "path": "/workspace/scratch/0ad8644853cc/calibration/v11/blackthink",
+      "sha256": "657667e6ebc8b4ccd6db2a97acdb38dbc534f82eddead681808175a019432002",
+      "eval_file": "/workspace/scratch/0ad8644853cc/calibration/v11/artifacts/n3-verified/n3-best-verified.bnn",
+      "eval_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e"
+    }
+  },
+  "opponents": [
+    {
+      "id": "badchess",
+      "command": [
+        "/workspace/scratch/0ad8644853cc/calibration/refs/badchess/badchess"
+      ],
+      "options": {},
+      "sha256": "553b7f63deeb84939c187ab9a944f4cdc04b005e715051de90b4ad879b0b87eb"
+    },
+    {
+      "id": "zugblitz",
+      "command": [
+        "/workspace/scratch/0ad8644853cc/calibration/refs/zugblitz/zugblitz"
+      ],
+      "options": {},
+      "sha256": "9ee9713cc2481425a6c4ccdb48f6bc3082127f8bc1b64a9bab36738c711ca34f"
+    },
+    {
+      "id": "robocide",
+      "command": [
+        "/workspace/scratch/0ad8644853cc/calibration/refs/robocide/src/robocide"
+      ],
+      "options": {},
+      "sha256": "c3a17a3bc237ec7b03a16b772e1fd1491c3016e4ad0d4ea3fb9dc9bbd359baa7"
+    },
+    {
+      "id": "cinnamon",
+      "command": [
+        "/workspace/scratch/0ad8644853cc/calibration/refs/cinnamon/src/cinnamon"
+      ],
+      "options": {},
+      "sha256": "b640d78a3f086a5b9534bb19b26f17939e91f1a4ccc4a64bfe57d366493de090"
+    },
+    {
+      "id": "loki",
+      "command": [
+        "/workspace/scratch/0ad8644853cc/calibration/refs/loki/Loki3"
+      ],
+      "options": {},
+      "sha256": "0f37b432674a70804a9933f701ae4368a6d3977567a9fa8347901ba041b4457a"
+    },
+    {
+      "id": "supernova",
+      "command": [
+        "/workspace/scratch/0ad8644853cc/calibration/refs/supernova/supernova"
+      ],
+      "options": {},
+      "sha256": "88ffd1dd333fb1b401f73b74855f8e84b410b46d04c0de76f3ac9c88b791e0e3"
+    }
+  ]
+}

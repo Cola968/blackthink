@@ -91,10 +91,10 @@ Statusprüfung weiter:
   gespeichert; Wiederaufnahme überspringt valide vorhandene Partien. Der
   Controller hat einen Betriebssystem-Lock und erweitert den deterministischen
   Spielbereich, bis der Pack mindestens 25 Mio. Zeilen enthält.
-- Letzte Produktionsbeobachtung (13:39 Lokalzeit): 10,320 / 1,150,000 Spiele,
-  etwa 797 Spiele/min bei acht Workern, drei Python-Fallbacks. Die beiden
-  zusätzlich beobachteten Fallbacks wurden als gültige Fallbackpartien
-  protokolliert; es gibt keinen Datenverlust. Das ist ein früher Durchsatzwert,
+- Letzte Produktionsbeobachtung (13:42 Lokalzeit): 11,474 / 1,150,000 Spiele,
+  etwa 809 Spiele/min bei acht Workern, drei Python-Fallbacks. Die Fallbacks
+  werden vom vorgesehenen Python-Pfad verarbeitet und protokolliert. Das ist
+  ein früher Durchsatzwert,
   noch keine stabile Langzeitprognose. Gepackte Positionszahlen gibt es noch
   nicht, da Export und Pack erst nach Abschluss des aktuellen Spielbereichs
   beginnen. Der neustartsichere Controller ergänzt anschließend deterministische
@@ -131,6 +131,15 @@ Bucket-Scratch-Arme liegen darüber. Diese Resultate priorisieren nur weitere
 vollständige Trainings- und Spielstärketests. Es wurde kein Kandidat übernommen.
 Der Pilotabschluss ist in `architecture-pilot/pilot-complete.json` festgehalten;
 Gewichte und Checkpoints samt Hashes bleiben lokal archiviert.
+
+| Arm | Val-Loss | `best.pt` SHA-256 | Netz SHA-256 | Exportbericht SHA-256 |
+|---|---:|---|---|---|
+| A1-H128 scratch | 0,020974 | `1ae3d9270bd7cf2eddf4fab89fd694810c85e9ee46891bda7ef2df44abb639f7` | `1b9a3cd89b41524ac5859015c771063f184d531735e8813b47d761a32ed96a25` | `9ffa0a02d3e59622cd114e0be6b06b6a3be1cb1628eb0ad0d73c6204f230014d` |
+| A2-H128 King | 0,024449 | `087d40f958011a059ab416ba8498751c26e7ec878ec7cf7ec4024b828c98e760` | `c418a1b67d24d75a26b39e7ff440071ee7e5d8765ff6a46c87f8c6dab854d943` | `c71a1e22908c7979243f4c59912e72915b1af99cd131336a32730b5e1c48f3b4` |
+| A2-H128 Material | 0,024239 | `f7f9e08a5c295165feefb46003111d7f20d78259aa47a95f6af9305f562bfeb4` | `13bb80612fd4ce9eca3b14e63aa1c3ca5d6f83f6d447dc2eb272adb9205b2348` | `a28d55fdbc2e2307fb4a800a00fecfbe079832f971b08ab54b66248a280b49bb` |
+| A2-H128 N3 widen | 0,001591 | `1ade1e28cc3da5f37b85ed1fa7e513f4c0befb31fac3cf1e969bd2e18fc8206c` | `1886f15531fcc4890bd106e5f2338e50101980d6162aed5f95564dc2258720d1` | `9babf0c0deafe5c9da19921c360bc3ad14ac3c35aa9ee75cf821903f57e0276f` |
+| A2-H256 scratch | 0,022169 | `d2e7a473cbdd6c55aea013cd85e983cd79353524d2eb2b7d40c27d82f37bf57f` | `f73979d0e74c8994395ffff2b887cfef71ce09fa10691283cd3b398e68298255` | `b12dde7a459e94259f5df5822cb1a9b4abe5e2c89272c6209f5282add734b7de` |
+| A2-H512 scratch | 0,019540 | `691501b0fd2a5b16ce85323e8f23b20cd0115157f16daa81a583fa9a5b3b3eaa` | `3e79ad2c5e7b0175ea07a1e035c87d4399b20ba56a39d02ebb2719813cb66a2f` | `40c28fbee8975f44b6b8657b999f4f2768d36eb87b16ccabd22e3383c30f8f24` |
 
 Der vorab durchgeführte Ein-Thread-AVX2-Mikrobenchmark (oben) testete Finny
 Tables ein- und ausgeschaltet. Über die drei H-Größen zeigte sich kein stabiler

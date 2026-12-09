@@ -128,6 +128,10 @@ int main(int argc, char** argv) {
   std::uint64_t nodes = 2000, fast_nodes = 0;
   std::string eval_file;
   int hash_mb = 16, random_plies = 8, max_plies = 300, sample_every = 3;
+  // Adaptive node budget (docs/V0.5/STRATEGY-3600.md): a sampled ply whose score jumps by more than `adaptive_cp` against the previous ply's score
+  // (seen from the same side) is unstable (tactics, horizon effects); it is searched again with `adaptive_mult` x nodes in the same search object and the deeper
+  // result becomes the label. 0 = off (output identical to the fixed-node generator).
+  int adaptive_mult = 0, adaptive_cp = 120;
   for (int i = 1; i < argc; ++i) {
     auto next = [&] { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", argv[i]); std::exit(2); } return argv[++i]; };
     if (!std::strcmp(argv[i], "--nodes")) nodes = std::strtoull(next(), nullptr, 10);
@@ -137,6 +141,8 @@ int main(int argc, char** argv) {
     else if (!std::strcmp(argv[i], "--random-plies")) random_plies = std::atoi(next());
     else if (!std::strcmp(argv[i], "--max-plies")) max_plies = std::atoi(next());
     else if (!std::strcmp(argv[i], "--sample-every")) sample_every = std::atoi(next());
+    else if (!std::strcmp(argv[i], "--adaptive-mult")) adaptive_mult = std::atoi(next());
+    else if (!std::strcmp(argv[i], "--adaptive-cp")) adaptive_cp = std::atoi(next());
     else { std::fprintf(stderr, "unknown argument %s\n", argv[i]); return 2; }
   }
   std::shared_ptr<const nnue::Network> net;
@@ -168,6 +174,9 @@ int main(int argc, char** argv) {
     std::string samples;
     std::uint64_t nodes_sampled = 0, nodes_fast = 0, n_sampled = 0, n_fast = 0;
     double sec_sampled = 0, sec_fast = 0;
+    std::uint64_t n_adaptive = 0, nodes_adaptive = 0;
+    int prev_score = 0;
+    bool have_prev = false;
     while (int(g.moves.size()) < max_plies && !g.over()) {
       const int ply = int(g.moves.size());
       if (ply < random_plies) { std::fprintf(stderr, "game %lld: opening shorter than random_plies\n", index); return 3; }
@@ -178,6 +187,15 @@ int main(int argc, char** argv) {
       search.stop = false;  // like Uci::cmd_go: a node-limited search leaves `stop` set
       search.pondering = false;
       SearchResult r = search.run(g.pos, g.hist, lim);
+      std::uint64_t extra_nodes = 0;
+      if (sampled && adaptive_mult > 1 && have_prev && r.depth > 0 && std::abs(r.score) < VALUE_MATE_BOUND && std::abs(r.score + prev_score) > adaptive_cp) {
+        Limits lim2;
+        lim2.nodes = lim.nodes * std::uint64_t(adaptive_mult);
+        search.stop = false;
+        SearchResult r2 = search.run(g.pos, g.hist, lim2);
+        if (r2.best != Move()) { extra_nodes = r2.nodes; r2.nodes += r.nodes; r = r2; ++n_adaptive; nodes_adaptive += extra_nodes; }  // r.nodes = both searches (the cost of the label)
+      }
+      if (r.depth > 0) { prev_score = r.score; have_prev = true; } else have_prev = false;
       double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - s0).count();
       if (r.best == Move()) { std::fprintf(stderr, "game %lld ply %d: no move\n", index, ply); return 3; }
       if (sampled) { nodes_sampled += r.nodes; sec_sampled += sec; ++n_sampled; } else { nodes_fast += r.nodes; sec_fast += sec; ++n_fast; }
@@ -199,9 +217,9 @@ int main(int argc, char** argv) {
     char buf[512];
     std::snprintf(buf, sizeof buf,
                   "{\"nodes_sampled\":%llu,\"nodes_fast\":%llu,\"searches_sampled\":%llu,\"searches_fast\":%llu,\"seconds_sampled\":%.4f,\"seconds_fast\":%.4f,"
-                  "\"game_seconds\":%.4f,\"nodes_are_real\":true}",
+                  "\"game_seconds\":%.4f,\"searches_adaptive\":%llu,\"nodes_adaptive\":%llu,\"nodes_are_real\":true}",
                   (unsigned long long)nodes_sampled, (unsigned long long)nodes_fast, (unsigned long long)n_sampled, (unsigned long long)n_fast,
-                  sec_sampled, sec_fast, wall);
+                  sec_sampled, sec_fast, wall, (unsigned long long)n_adaptive, (unsigned long long)nodes_adaptive);
     std::printf("{\"index\":%lld,\"engine\":%s,\"moves\":[%s],\"samples\":[%s],\"over\":%s,\"stats\":%s}\n", index, json_str(ENGINE_NAME).c_str(),
                 mv.c_str(), samples.c_str(), json_str(g.over() ? g.reason : "ply-limit").c_str(), buf);
     std::fflush(stdout);

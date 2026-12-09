@@ -233,7 +233,7 @@ class _ReplayClaims:
                 self.keys.add(key)
 
 
-def validate_game(record, config):
+def validate_game(record, config, *, on_sample=None):
     if record.get("schema") != SCHEMA or record.get("config_sha256") != digest(canonical(config).encode()):
         raise ValueError("game config/schema mismatch")
     index = record["index"]
@@ -260,12 +260,16 @@ def validate_game(record, config):
                 raise ValueError("random opening/seed mismatch")
         if ply in by_ply:
             s = by_ply[ply]
-            if (s["fen"], s["position_id"], s["bestmove"]) != (board.fen(), position_id(board), uci):
+            fen = board.fen()
+            fields = fen.split()
+            if (s["fen"], s["position_id"], s["bestmove"]) != (fen, digest(" ".join(fields[:5]).encode()), uci):
                 raise ValueError("sample does not match game replay")
             cp, mate = s["score_cp"], s["mate"]
             if not ((cp is None and mate is None) or
                     ((cp is None) != (mate is None) and isinstance(cp if cp is not None else mate, int))):
                 raise ValueError("expected no score or exactly one integer cp/mate score")
+            if on_sample is not None:
+                on_sample(s, board, move, fields)
         board.push(move)
         claims.pushed(board)
     outcome = claims.outcome(board)
@@ -320,29 +324,31 @@ def _prep_job(job):
     path = Path(path_s)
     config, (seed, validation_percent, max_cp, include_unfinished, shards), excluded_ids = _PREP["config"], _PREP["settings"], _PREP["excluded"]
     raw = path.read_bytes()
-    r = validate_game(json.loads(raw.decode("utf-8")), config)
-    split = "validation" if int(digest(f"{seed}:split:{r['index']}".encode())[:16], 16) % 100 < validation_percent else "train"
+    r = json.loads(raw.decode("utf-8"))
     events = []
-    for s in r["samples"]:
-        board = chess.Board(s["fen"])
-        move = board.parse_uci(s["bestmove"])
+    def on_sample(s, board, move, fields):
         if r["result"] == "*" and not include_unfinished:
-            events.append(("drop", "unfinished")); continue
+            events.append(("drop", "unfinished")); return
         if board.is_check():
-            events.append(("drop", "check")); continue
+            events.append(("drop", "check")); return
         if board.is_capture(move) or move.promotion:
-            events.append(("drop", "tactical_bestmove")); continue
+            events.append(("drop", "tactical_bestmove")); return
         if s["mate"] is not None:
-            events.append(("drop", "mate")); continue
+            events.append(("drop", "mate")); return
         if s["score_cp"] is None:
-            events.append(("drop", "missing_score")); continue
+            events.append(("drop", "missing_score")); return
         if abs(s["score_cp"]) > max_cp:
-            events.append(("drop", "large_score")); continue
-        if leakage_id(board) in excluded_ids:
-            events.append(("drop", "opening_overlap")); continue
+            events.append(("drop", "large_score")); return
+        lid = digest(" ".join(fields[:4]).encode())
+        if lid in excluded_ids:
+            events.append(("drop", "opening_overlap")); return
         ph = phase(board)
         row = {**s, "game_index": r["index"], "result_stm": result_stm(r["result"], board.turn), "phase": ph}
-        events.append(("row", leakage_id(board), ph, canonical(row).encode(), int(s["position_id"][:16], 16) % shards))
+        events.append(("row", lid, ph, canonical(row).encode(), int(s["position_id"][:16], 16) % shards))
+    # Events are local only; nothing is returned until the entire game has
+    # passed replay, including the verified outcome and termination.
+    validate_game(r, config, on_sample=on_sample)
+    split = "validation" if int(digest(f"{seed}:split:{r['index']}".encode())[:16], 16) % 100 < validation_percent else "train"
     return r["index"], digest(raw), split, events
 
 
@@ -475,10 +481,12 @@ def verify_dataset(out):
                         wanted = "validation" if int(digest(f"{opts['seed']}:split:{game_index}".encode())[:16], 16) % 100 < opts["validation_percent"] else "train"
                         if not isinstance(game_index, int) or not 0 <= game_index < len(indices) or split != wanted:
                             raise ValueError("wrong game split/index")
-                        if (position_id(board) != row["position_id"] or phase(board) != row["phase"]
+                        fields = board.fen().split()
+                        lid = digest(" ".join(fields[:4]).encode())
+                        if (digest(" ".join(fields[:5]).encode()) != row["position_id"] or phase(board) != row["phase"]
                                 or int(row["position_id"][:16], 16) % shards != int(number)):
                             raise ValueError("position identity/phase/shard mismatch")
-                        if leakage_id(board) in excluded_ids:
+                        if lid in excluded_ids:
                             raise ValueError("evaluation opening leakage")
                         if (not board.is_valid() or board.is_check() or board.is_capture(move) or move.promotion
                                 or row["mate"] is not None or not isinstance(row["score_cp"], int)
@@ -487,7 +495,7 @@ def verify_dataset(out):
                         result = row["result_stm"]
                         if result not in (0.0, 0.5, 1.0) and not (result is None and opts["include_unfinished"]):
                             raise ValueError("invalid WDL label")
-                        if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (leakage_id(board),)).rowcount == 0:
+                        if db.execute("INSERT OR IGNORE INTO seen VALUES (?)", (lid,)).rowcount == 0:
                             raise ValueError("duplicate position / possible train-validation leakage")
                         ph = f"{split}:{row['phase']}"
                         phases[ph] = phases.get(ph, 0) + 1

@@ -390,7 +390,7 @@ def run_training_arm(cfg, milestone, arm, n3_init):
 def run_sprt(cfg, milestone, candidate, candidate_net, baseline_net, mode, value):
     repo = Path(cfg["repo"])
     teacher_tag = sha256(baseline_net)[:12]
-    stem = f"{candidate}-vs-teacher-{teacher_tag}-{mode}-{value}"
+    stem = f"{candidate}-vs-teacher-{teacher_tag}-{mode}-{value}-adj-v1"
     state = milestone / "strength" / f"{stem}.state.jsonl"
     pgn = milestone / "strength" / f"{stem}.pgn"
     log = milestone / "strength" / f"{stem}.log"

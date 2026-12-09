@@ -183,8 +183,10 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
 
   MoveList all;
-  generate_legal(pos_, all);
-  if (all.n == 0) return in_check ? -VALUE_MATE + ply : 0;
+  if (in_check) {
+    generate_legal(pos_, all);
+    if (all.n == 0) return -VALUE_MATE + ply;
+  } else if (!has_legal_move(pos_)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   TTEntry e;
@@ -204,6 +206,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
   }
+  if (!in_check) generate_legal_tactical(pos_, all);
   // In check every evasion is searched; otherwise only captures and promotions.
   MoveList l;
   for (Move m : all) {

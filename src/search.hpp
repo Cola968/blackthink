@@ -53,6 +53,7 @@ struct SearchParams {
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   int tt_prefetch = 0;  // optional shared-table prefetch
   int smp_diversity = 0; // variation of helper aspiration windows only
+  int adaptive_time = 0; // experimental score-drop / best-move stability clock allocation
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
 };
 

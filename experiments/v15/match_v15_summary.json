@@ -1,0 +1,176 @@
+{
+  "V15-order-vs-V15-base-order-screen": {
+    "games": 48,
+    "WDL": [
+      19,
+      5,
+      21
+    ],
+    "unfinished": 3,
+    "complete_pairs": 21,
+    "elo": -41.558453547489,
+    "ci95_bootstrap": [
+      -120.4119982655925,
+      33.189694025905595
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 19,
+      "wins_le40": 1,
+      "mean_moves": 65.42105263157895,
+      "sustained_deficit_wins": 5,
+      "mean_checks": 10.421052631578947
+    },
+    "base_style_proxy": {
+      "board_wins": 21,
+      "wins_le40": 3,
+      "mean_moves": 68.19047619047619,
+      "sustained_deficit_wins": 5,
+      "mean_checks": 11.714285714285714
+    }
+  },
+  "V15-order-vs-V15-base-order-timed": {
+    "games": 40,
+    "WDL": [
+      13,
+      13,
+      12
+    ],
+    "unfinished": 2,
+    "complete_pairs": 19,
+    "elo": 9.145153183801702,
+    "ci95_bootstrap": [
+      -93.63328241334717,
+      113.59866254608038
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 13,
+      "wins_le40": 3,
+      "mean_moves": 61.61538461538461,
+      "sustained_deficit_wins": 3,
+      "mean_checks": 9.615384615384615
+    },
+    "base_style_proxy": {
+      "board_wins": 12,
+      "wins_le40": 1,
+      "mean_moves": 65.58333333333333,
+      "sustained_deficit_wins": 1,
+      "mean_checks": 9.583333333333334
+    }
+  },
+  "V15-style2-vs-V15-base-screen": {
+    "games": 48,
+    "WDL": [
+      11,
+      14,
+      20
+    ],
+    "unfinished": 3,
+    "complete_pairs": 21,
+    "elo": -66.99643491750547,
+    "ci95_bootstrap": [
+      -149.16480118804262,
+      8.273839543940383
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 11,
+      "wins_le40": 0,
+      "mean_moves": 60.45454545454545,
+      "sustained_deficit_wins": 2,
+      "mean_checks": 9.272727272727273
+    },
+    "base_style_proxy": {
+      "board_wins": 20,
+      "wins_le40": 3,
+      "mean_moves": 59.55,
+      "sustained_deficit_wins": 6,
+      "mean_checks": 10.95
+    }
+  },
+  "V15-style2-vs-V15-base-timed": {
+    "games": 40,
+    "WDL": [
+      10,
+      12,
+      13
+    ],
+    "unfinished": 5,
+    "complete_pairs": 15,
+    "elo": -23.196778791074703,
+    "ci95_bootstrap": [
+      -133.61210230676264,
+      70.43650362227247
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 10,
+      "wins_le40": 2,
+      "mean_moves": 64,
+      "sustained_deficit_wins": 2,
+      "mean_checks": 10.5
+    },
+    "base_style_proxy": {
+      "board_wins": 13,
+      "wins_le40": 3,
+      "mean_moves": 63.61538461538461,
+      "sustained_deficit_wins": 2,
+      "mean_checks": 7.461538461538462
+    }
+  },
+  "V15-style4-vs-V15-base-screen": {
+    "games": 48,
+    "WDL": [
+      14,
+      15,
+      17
+    ],
+    "unfinished": 2,
+    "complete_pairs": 22,
+    "elo": -31.672498419049926,
+    "ci95_bootstrap": [
+      -123.38160549727523,
+      63.88033714700478
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 14,
+      "wins_le40": 3,
+      "mean_moves": 61.92857142857143,
+      "sustained_deficit_wins": 3,
+      "mean_checks": 8.714285714285714
+    },
+    "base_style_proxy": {
+      "board_wins": 17,
+      "wins_le40": 2,
+      "mean_moves": 58.470588235294116,
+      "sustained_deficit_wins": 9,
+      "mean_checks": 8.647058823529411
+    }
+  },
+  "V15-style4-vs-V15-base-timed": {
+    "games": 40,
+    "WDL": [
+      9,
+      16,
+      13
+    ],
+    "unfinished": 2,
+    "complete_pairs": 18,
+    "elo": -29.020266859444714,
+    "ci95_bootstrap": [
+      -109.66313970547195,
+      48.56886515418511
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 9,
+      "wins_le40": 2,
+      "mean_moves": 56.888888888888886,
+      "sustained_deficit_wins": 1,
+      "mean_checks": 9.444444444444445
+    },
+    "base_style_proxy": {
+      "board_wins": 13,
+      "wins_le40": 1,
+      "mean_moves": 69.76923076923077,
+      "sustained_deficit_wins": 1,
+      "mean_checks": 11.23076923076923
+    }
+  }
+}

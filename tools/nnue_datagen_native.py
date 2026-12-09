@@ -56,11 +56,16 @@ def assemble(config, index, native):
             "termination": outcome.termination.name if outcome else "PLY_LIMIT"}
 
 
+ADAPTIVE = (0, 120)  # (node multiplier, cp threshold) of the native adaptive re-search; (0, _) = off. Set by run(); part of the provenance, not of Codex' config hash
+
+
 def _chunk(job):
     engine, native, config, indices, out, eval_file = job
     nd.verify_teacher_file(config, eval_file)
     cmd = [str(native), "--nodes", str(config["nodes"]), "--fast-nodes", str(config.get("fast_nodes", 0)), "--hash", str(config["hash_mb"]),
            "--random-plies", str(config["random_plies"]), "--max-plies", str(config["max_plies"]), "--sample-every", str(config["sample_every"])]
+    if ADAPTIVE[0] > 1:
+        cmd.extend(["--adaptive-mult", str(ADAPTIVE[0]), "--adaptive-cp", str(ADAPTIVE[1])])
     if eval_file is not None:
         cmd.extend(["--eval-file", str(Path(eval_file).resolve())])
     jobs, fallback = [], []
@@ -112,6 +117,10 @@ def run(args):
         if check.returncode:
             raise ValueError("native teacher network failed to load: " + check.stderr.strip())
     provenance = {"native_sha256": nd.file_digest(args.native), "uci_engine_sha256": nd.file_digest(args.engine)}
+    global ADAPTIVE
+    ADAPTIVE = (args.adaptive_mult, args.adaptive_cp)
+    if args.adaptive_mult > 1:
+        provenance["adaptive"] = {"mult": args.adaptive_mult, "cp": args.adaptive_cp}  # games replayed by the Python fallback are fixed-node
     if eval_file is not None:
         provenance["eval_file_sha256"] = config["eval_file_sha256"]
     out = Path(args.out)
@@ -166,6 +175,8 @@ def main():
     ap.add_argument("--random-plies", type=int, default=8)
     ap.add_argument("--max-plies", type=int, default=300)
     ap.add_argument("--sample-every", type=int, default=3)
+    ap.add_argument("--adaptive-mult", type=int, default=0, help="re-search unstable sampled plies with this multiple of --nodes (0/1 = off)")
+    ap.add_argument("--adaptive-cp", type=int, default=120, help="instability threshold: |score + previous ply's score| above this many cp")
     ap.add_argument("--allow-single-colour", action="store_true")
     args = ap.parse_args()
     if args.sample_every % 2 == 0 and not args.allow_single_colour:

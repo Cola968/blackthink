@@ -27,8 +27,8 @@ from test_nnue_train import make_pack, random_positions, run_train  # noqa: E402
 ENGINE = os.environ.get("BT_ENGINE")
 
 
-def random_state(arch, H, seed):
-    net = nt.BTNet(H, seed, arch=arch)
+def random_state(arch, H, seed, activation=1):
+    net = nt.BTNet(H, seed, arch=arch, activation=activation)
     g = torch.Generator().manual_seed(seed + 100)
     with torch.no_grad():
         net.ft.weight.copy_(torch.randn(net.nf + 1, H, generator=g) * 0.3)
@@ -59,17 +59,18 @@ class A2Tests(unittest.TestCase):
             "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 b - - 0 1",
             "4k3/8/8/8/8/8/8/4K2R w K - 0 1", "7k/8/8/8/8/8/8/K7 w - - 0 1"]
         with tempfile.TemporaryDirectory() as t:
-            for scheme in (0, 1):
+            for scheme, act in ((0, 1), (1, 1), (0, 2), (1, 2)):
                 for H in (32, 256):
-                    net = random_state(2, H, 7 + H + scheme)
+                    net = random_state(2, H, 7 + H + scheme + act, act)
                     q = ne.quantise({"ft.weight": net.ft.weight, "b0": net.b0, "w1": net.w1, "b1": net.b1}, scheme=scheme)
-                    p = Path(t) / f"a2_{scheme}_{H}.bnn"
+                    self.assertEqual(q.activation, act)
+                    p = Path(t) / f"a2_{scheme}_{act}_{H}.bnn"
                     ne.write_btnn(q, p)
                     again = ne.read_btnn(p)
-                    self.assertEqual((again.arch, again.scheme), (2, scheme))
+                    self.assertEqual((again.arch, again.scheme, again.activation), (2, scheme, act))
                     bad = [(f, ne.ref_cp_fen(q, f), ne.engine_eval(ENGINE, p, f)) for f in fens]
                     bad = [x for x in bad if x[1] != x[2]]
-                    self.assertEqual(bad, [], f"scheme {scheme} H {H}: Python reference and engine disagree")
+                    self.assertEqual(bad, [], f"scheme {scheme} act {act} H {H}: Python reference and engine disagree")
 
     @unittest.skipUnless(ENGINE, "set BT_ENGINE")
     def test_widened_net_equals_a1_net_in_engine(self):
@@ -107,6 +108,25 @@ class A2Tests(unittest.TestCase):
                 self.assertEqual(j["arch"], "BT-A2")
 
     @unittest.skipUnless(ENGINE, "set BT_ENGINE")
+    def test_train_export_smoke_pairwise(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            pack = make_pack(Path(t) / "pack", random_positions(900, 8), 8)
+            out = Path(t) / "run"
+            r = run_train(pack, out, epochs=2, arch=2, hidden=32, activation="pairwise", qat=True, save_best=True)
+            self.assertEqual(r.returncode, 0, r.stdout[-400:] + r.stderr[-400:])
+            rep = Path(t) / "rep.json"
+            e = subprocess.run([sys.executable, str(ROOT / "tools" / "nnue_export.py"), "--run", str(out), "--pack", str(pack), "--out", str(Path(t) / "n.bnn"),
+                                "--report", str(rep), "--engine", ENGINE, "--checkpoint", "best.pt"], capture_output=True, text=True, timeout=600)
+            self.assertEqual(e.returncode, 0, e.stdout[-600:] + e.stderr[-600:])
+            j = json.loads(rep.read_text())
+            self.assertEqual((j["activation"], j["engine_cross_check"]["mismatches"]), ("pairwise", 0))
+            self.assertLessEqual(j["fidelity_export_grid"]["max_abs_cp"], 1.1)
+            # a pairwise net cannot seed a SCReLU run (different L1 shape)
+            r2 = run_train(pack, Path(t) / "bad", epochs=1, arch=2, hidden=32, qat=True, init_checkpoint=out / "best.pt")
+            self.assertNotEqual(r2.returncode, 0)
+
+    @unittest.skipUnless(ENGINE, "set BT_ENGINE")
     def test_warm_start_a1_to_a2_trains(self):
         with tempfile.TemporaryDirectory() as t:
             pack = make_pack(Path(t) / "pack", random_positions(900, 6), 6)
@@ -115,6 +135,26 @@ class A2Tests(unittest.TestCase):
             r2 = run_train(pack, Path(t) / "a2", epochs=1, qat=True, arch=2, init_checkpoint=Path(t) / "a1" / "best.pt")
             self.assertEqual(r2.returncode, 0, r2.stdout[-300:] + r2.stderr[-300:])
             self.assertIn("initialized model from checkpoint", r2.stdout)
+
+    def test_factorization_folds_exactly_and_trains_the_factor(self):
+        H = 32
+        plain = random_state(2, H, 3)
+        fac = nt.BTNet(H, 3, arch=2, factorize=True)
+        sd = dict(plain.state_dict())
+        g = torch.Generator().manual_seed(9)
+        sd["factor"] = torch.randn(nt.NUM_FEATURES, H, generator=g) * 0.05
+        fac.load_state_dict(sd)
+        folded = nt.BTNet(H, 3, arch=2)
+        folded.load_state_dict(nt.fold_factor(fac.state_dict()))
+        n = 16
+        f = torch.randint(0, nt.NUM_FEATURES_KB, (n, 12), generator=g)
+        f[:, 8:] = nt.PAD_KB
+        bucket = torch.randint(0, nt.BUCKETS, (n,), generator=g)
+        for qat in (False, True):
+            self.assertTrue(torch.equal(fac(f, f.flip(0), bucket, qat=qat), folded(f, f.flip(0), bucket, qat=qat)), f"qat={qat}")
+        fac(f, f.flip(0), bucket, qat=False).sum().backward()
+        self.assertGreater(float(fac.factor.grad.abs().sum()), 0.0)
+        self.assertEqual(float(nt.fold_factor(fac.state_dict())["ft.weight"][nt.PAD_KB].abs().max()), 0.0)
 
 
 if __name__ == "__main__":

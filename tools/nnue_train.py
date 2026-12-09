@@ -167,11 +167,15 @@ def decode(rec, arch=1, scheme=0):
 
 # ------------------------------------------------------------------ model
 class BTNet(torch.nn.Module):
-    def __init__(self, hidden, seed, qat=False, residual=False, arch=1, scheme=0):
+    def __init__(self, hidden, seed, qat=False, residual=False, arch=1, scheme=0, activation=1, factorize=False):
         super().__init__()
         g = torch.Generator().manual_seed(seed)
         self.hidden = hidden
         self.arch, self.scheme = arch, scheme
+        self.activation = activation                       # 1 = SCReLU (c^2), 2 = pairwise (first half x second half; BT-A2 only)
+        if activation == 2 and (arch != 2 or hidden % 32):
+            raise ValueError("pairwise activation needs --arch 2 and a hidden size divisible by 32")
+        l1_in = hidden if activation == 2 else 2 * hidden
         nf = NUM_FEATURES_KB if arch == 2 else NUM_FEATURES
         self.nf = self.pad = nf
         self.qat = qat
@@ -179,9 +183,23 @@ class BTNet(torch.nn.Module):
         w0 = torch.randn(nf + 1, hidden, generator=g) * 0.08
         w0[nf] = 0
         self.ft = torch.nn.EmbeddingBag(nf + 1, hidden, mode="sum", padding_idx=nf, _weight=w0)
+        self.factorize = bool(factorize)
+        if self.factorize:
+            if arch != 2:
+                raise ValueError("feature factorization needs --arch 2 (king buckets)")
+            # Virtual feature: one un-bucketed 768 x hidden table shared by all king buckets (trained with every position, whatever the king bucket).
+            # Effective weight of bucket row (b, f) = ft.weight[b*768+f] + factor[f]; export folds it into ft.weight, so the engine and the Q3 contract are unchanged.
+            self.factor = torch.nn.Parameter(torch.zeros(NUM_FEATURES, hidden))
         self.b0 = torch.nn.Parameter(torch.zeros(hidden))
-        self.w1 = torch.nn.Parameter(torch.randn(BUCKETS, 2 * hidden, generator=g) * (0.5 / math.sqrt(hidden)))
+        self.w1 = torch.nn.Parameter(torch.randn(BUCKETS, l1_in, generator=g) * (0.5 / math.sqrt(hidden)))
         self.b1 = torch.nn.Parameter(torch.zeros(BUCKETS))
+
+    def eff_w(self):
+        """Feature-transformer weight as the engine sees it (factor folded in); the pad row stays zero."""
+        if not self.factorize:
+            return self.ft.weight
+        w = self.ft.weight
+        return torch.cat([w[:self.nf] + self.factor.repeat(KING_BUCKETS, 1), w[self.nf:]], dim=0)
 
     def grid_params(self):
         """(ft.weight, b0, w1, b1) on the export grids with straight-through gradients. The rounding decision is taken in float64
@@ -191,8 +209,15 @@ class BTNet(torch.nn.Module):
             k = torch.round(x.detach().double() * scale)
             return x + (k.to(x.dtype) / scale - x).detach()
 
-        return (fake_quant(self.ft.weight, QA), fake_quant(self.b0, QA), fake_quant(self.w1, QB),
+        return (fake_quant(self.eff_w(), QA), fake_quant(self.b0, QA), fake_quant(self.w1, QB),
                 fake_quant(self.b1, QA * QA * QB))
+
+    def act(self, pre):
+        c = torch.clamp(pre, 0, 1)
+        if self.activation == 2:
+            h = c.shape[1] // 2
+            return c[:, :h] * c[:, h:]
+        return c ** 2
 
     def forward(self, f_stm, f_nstm, bucket, qat=None):
         """qat=None: the net's own mode; True: weights on the export grids (what the integer engine computes, up to the final
@@ -201,11 +226,16 @@ class BTNet(torch.nn.Module):
             w0, bias0, w1, bias1 = self.grid_params()
             a0 = torch.nn.functional.embedding_bag(f_stm, w0, None, mode="sum", padding_idx=self.pad)
             b0 = torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=self.pad)
-            a = torch.clamp(a0 + bias0, 0, 1) ** 2
-            b = torch.clamp(b0 + bias0, 0, 1) ** 2
+            a = self.act(a0 + bias0)
+            b = self.act(b0 + bias0)
             return (torch.cat([a, b], dim=1) * w1[bucket]).sum(1) + bias1[bucket]
-        a = torch.clamp(self.ft(f_stm) + self.b0, 0, 1) ** 2
-        b = torch.clamp(self.ft(f_nstm) + self.b0, 0, 1) ** 2
+        if self.factorize:
+            w0 = self.eff_w()
+            a = self.act(torch.nn.functional.embedding_bag(f_stm, w0, None, mode="sum", padding_idx=self.pad) + self.b0)
+            b = self.act(torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=self.pad) + self.b0)
+        else:
+            a = self.act(self.ft(f_stm) + self.b0)
+            b = self.act(self.ft(f_nstm) + self.b0)
         h = torch.cat([a, b], dim=1)
         return (h * self.w1[bucket]).sum(1) + self.b1[bucket]  # "out"; centipawns = out * SCALE
 
@@ -213,6 +243,8 @@ class BTNet(torch.nn.Module):
     def clip_(self):
         self.ft.weight.clamp_(-CLIP, CLIP)
         self.ft.weight[self.pad].zero_()
+        if self.factorize:
+            self.factor.clamp_(-CLIP, CLIP)
         self.b0.clamp_(-CLIP, CLIP)
         self.w1.clamp_(-CLIP, CLIP)
 
@@ -223,6 +255,17 @@ def widen_to_kb(state):
     w = state["ft.weight"]
     out = dict(state)
     out["ft.weight"] = torch.cat([w[:NUM_FEATURES].repeat(KING_BUCKETS, 1), w[NUM_FEATURES:]], dim=0)
+    return out
+
+
+def fold_factor(state):
+    """State dict of a factorized net -> state dict with the factor folded into ft.weight (what the exporter quantises). No-op without a factor."""
+    if "factor" not in state:
+        return state
+    out = {k: v for k, v in state.items() if k != "factor"}
+    w = state["ft.weight"]
+    nf = w.shape[0] - 1
+    out["ft.weight"] = torch.cat([w[:nf] + state["factor"].repeat(nf // state["factor"].shape[0], 1), w[nf:]], dim=0)
     return out
 
 
@@ -296,6 +339,8 @@ def train(args):
            "qat": args.qat,
            **({"residual": True} if args.residual else {}),
            **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
+           **({"activation": "pairwise"} if args.activation == "pairwise" else {}),
+           **({"factorize": True} if args.factorize else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
@@ -315,10 +360,13 @@ def train(args):
     total_steps = steps_per_epoch * args.epochs
 
     torch.manual_seed(args.seed)
+    if args.activation == "pairwise" and (args.arch != 2 or args.hidden % 32):
+        raise SystemExit("pairwise activation needs --arch 2 and a hidden size divisible by 32")
     if args.arch == 1 and args.bucket_scheme != 0:
         raise SystemExit("bucket scheme 1 needs --arch 2")
-    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme).to(device)
-    opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
+    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme,
+                activation=2 if args.activation == "pairwise" else 1, factorize=args.factorize).to(device)
+    opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1] + ([net.factor] if args.factorize else []), lr=args.lr, weight_decay=args.weight_decay)
     step = 0
     ck = out / "checkpoint.pt"
     if ck.exists():
@@ -334,7 +382,7 @@ def train(args):
         want = "BT-A2" if args.arch == 2 else "BT-A1"
         # an A1 checkpoint may seed an A2 net (function-preserving, see widen_to_kb); everything else must match exactly
         ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0)
-        if (not ok_arch or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
+        if (init_cfg.get("activation", "screlu") != args.activation) or (not ok_arch or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
                 or bool(init_cfg.get("residual")) != bool(args.residual)):
             raise SystemExit("initial checkpoint rejected: arch, hidden size, QAT or residual mode differs")
         if "model" not in init_state or "ft.weight" not in init_state["model"]:
@@ -342,6 +390,8 @@ def train(args):
         model_state = init_state["model"]
         if want == "BT-A2" and init_cfg.get("arch") == "BT-A1":
             model_state = widen_to_kb(model_state)
+        if args.factorize and "factor" not in model_state:
+            model_state = {**model_state, "factor": torch.zeros(NUM_FEATURES, args.hidden)}
         net.load_state_dict(model_state, strict=True)
         print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
     metrics = out / "metrics.jsonl"
@@ -407,6 +457,8 @@ def main():
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
     p.add_argument("--arch", type=int, choices=(1, 2), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4)")
     p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2)")
+    p.add_argument("--factorize", action="store_true", help="feature factorization: shared un-bucketed PSQ table added to every king bucket (needs --arch 2); folded at export")
+    p.add_argument("--activation", choices=("screlu", "pairwise"), default="screlu", help="pairwise needs --arch 2 and hidden divisible by 32")
     p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")

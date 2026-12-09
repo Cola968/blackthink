@@ -28,11 +28,12 @@ ACC_TERMS, L1_MAX = 40, 128
 class QNet:
     """Quantised network as integer numpy arrays: w0 (768+1 pad row, H) int16, b0 (H), w1 (8, 2H), b1 (8) int32."""
 
-    def __init__(self, w0, b0, w1, b1, provenance=b"\0" * 32, scheme=0):
+    def __init__(self, w0, b0, w1, b1, provenance=b"\0" * 32, scheme=0, activation=1):
         self.nf = w0.shape[0]                                   # 768 (BT-A1) or 6144 (BT-A2, king buckets)
         if self.nf not in (nt.NUM_FEATURES, nt.NUM_FEATURES_KB):
             raise ValueError("unsupported feature count")
         self.arch = 2 if self.nf == nt.NUM_FEATURES_KB else 1
+        self.activation = 2 if w1.shape[1] == w0.shape[1] else 1   # pairwise nets have H (not 2H) inputs per output bucket
         self.scheme = scheme                                    # output-bucket scheme (A2 only; stored in the header flags)
         self.w0 = np.zeros((self.nf + 1, w0.shape[1]), dtype=np.int64)
         self.w0[:self.nf] = w0
@@ -75,10 +76,10 @@ def payload_of(q):
 
 def write_btnn(q, path):
     payload = payload_of(q)
-    assert len(payload) == (2 * q.nf + 34) * q.hidden + 32
+    assert len(payload) == (2 * q.nf + 2 + (16 if q.activation == 2 else 32)) * q.hidden + 32
     h = bytearray(HEADER)
     a2 = q.arch == 2   # BT-A2: file version 2, arch 2, feature set 2, header flags = output-bucket scheme
-    struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", 2 if a2 else 1, 2 if a2 else 1, 2 if a2 else 1, q.nf, q.hidden, nt.BUCKETS, 1, QA, QB, SCALE,
+    struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", 2 if a2 else 1, 2 if a2 else 1, 2 if a2 else 1, q.nf, q.hidden, nt.BUCKETS, q.activation, QA, QB, SCALE,
                      q.scheme if a2 else 0, len(payload))
     h[88:120] = q.provenance
     digest = hashlib.sha256(bytes(h[0:56]) + bytes(h[88:120]) + payload).digest()
@@ -94,10 +95,12 @@ def read_btnn(path):
         raise ValueError("bad magic/size")
     (_, ver, arch, fset, nfeat, H, nb, act, qa, qb, scale, flags, plen) = struct.unpack_from("<4sIIIIIIIiiiIQ", data, 0)
     ok1 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale, flags) == (1, 1, 1, 768, 8, 1, QA, QB, SCALE, 0)
-    ok2 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale) == (2, 2, 2, nt.NUM_FEATURES_KB, 8, 1, QA, QB, SCALE) and flags in (0, 1)
+    ok2 = (ver, arch, fset, nfeat, nb, qa, qb, scale) == (2, 2, 2, nt.NUM_FEATURES_KB, 8, QA, QB, SCALE) and flags in (0, 1) and act in (1, 2)
+    if ok1 and act != 1:
+        ok1 = False
     if not (ok1 or ok2):
         raise ValueError("unsupported header")
-    if H % 16 or not 16 <= H <= 512 or plen != (2 * nfeat + 34) * H + 32 or len(data) != HEADER + plen or any(data[120:128]):
+    if H % 16 or not 16 <= H <= 512 or plen != (2 * nfeat + 2 + (16 if act == 2 else 32)) * H + 32 or len(data) != HEADER + plen or any(data[120:128]):
         raise ValueError("bad sizes")
     payload = data[HEADER:]
     if hashlib.sha256(data[0:56] + data[88:120] + payload).digest() != data[56:88]:
@@ -105,7 +108,8 @@ def read_btnn(path):
     o = 0
     w0 = np.frombuffer(payload, "<i2", nfeat * H, o).reshape(nfeat, H); o += nfeat * H * 2
     b0 = np.frombuffer(payload, "<i2", H, o); o += H * 2
-    w1 = np.frombuffer(payload, "<i2", nb * 2 * H, o).reshape(nb, 2 * H); o += nb * 2 * H * 2
+    l1 = H if act == 2 else 2 * H
+    w1 = np.frombuffer(payload, "<i2", nb * l1, o).reshape(nb, l1); o += nb * l1 * 2
     b1 = np.frombuffer(payload, "<i4", nb, o)
     q = QNet(w0, b0, w1, b1, bytes(data[88:120]), scheme=flags if ver == 2 else 0)
     q.check_bounds()
@@ -148,7 +152,11 @@ def quantised_cp_batch(q, d):
     a = torch.clamp(b0 + w0[d["f_stm"]].sum(1), 0, QA)
     b = torch.clamp(b0 + w0[d["f_nstm"]].sum(1), 0, QA)
     W = w1[d["bucket"]]
-    S = (a * a * W[:, :H]).sum(1) + (b * b * W[:, H:]).sum(1)
+    if q.activation == 2:  # pairwise: first half of the accumulator times the second half, one weight per product
+        h = H // 2
+        S = (a[:, :h] * a[:, h:] * W[:, :h]).sum(1) + (b[:, :h] * b[:, h:] * W[:, h:]).sum(1)
+    else:
+        S = (a * a * W[:, :H]).sum(1) + (b * b * W[:, H:]).sum(1)
     T = (S + b1[d["bucket"]]) * SCALE
     cp = torch.div(T.abs(), D, rounding_mode="floor") * torch.sign(T)
     return cp.clamp(-EVAL_LIMIT, EVAL_LIMIT)
@@ -200,9 +208,11 @@ def export(args):
     sd = state["model"]
     a2 = cfg.get("arch") == "BT-A2"
     scheme = cfg.get("bucket_scheme", 0) if a2 else 0
-    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=2 if a2 else 1, scheme=scheme)
+    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=2 if a2 else 1, scheme=scheme,
+                    activation=2 if cfg.get("activation") == "pairwise" else 1, factorize=bool(cfg.get("factorize")))
     resid = (lambda d: d["classical"].double()) if cfg.get("residual", False) else (lambda d: 0.0)  # hybrid: engine adds classical (EvalMode)
     net.load_state_dict(sd)
+    sd = nt.fold_factor(sd)
     q = quantise({"ft.weight": sd["ft.weight"], "b0": sd["b0"], "w1": sd["w1"], "b1": sd["b1"]}, scheme=scheme)
     q.provenance = bytes.fromhex(cfg["pack_manifest_sha256"])
     digest = write_btnn(q, args.out)
@@ -210,7 +220,7 @@ def export(args):
     assert np.array_equal(again.w0, q.w0) and np.array_equal(again.w1, q.w1)
     report = {"btnn": str(args.out), "file_sha256": hashlib.sha256(Path(args.out).read_bytes()).hexdigest(), "checksum": digest,
               "hidden": q.hidden, "trained_steps": state["step"], "pack_manifest_sha256": cfg["pack_manifest_sha256"],
-              "arch": "BT-A2" if a2 else "BT-A1", "bucket_scheme": scheme,
+              "arch": "BT-A2" if a2 else "BT-A1", "bucket_scheme": scheme, "activation": "pairwise" if q.activation == 2 else "screlu",
               "weight_ranges_q": {"l0w": [int(q.w0[:q.nf].min()), int(q.w0[:q.nf].max())], "l0b": [int(q.b0.min()), int(q.b0.max())],
                                   "l1w": [int(q.w1.min()), int(q.w1.max())], "l1b": [int(q.b1.min()), int(q.b1.max())]}}
     val = nt.load_split(args.pack, "validation")

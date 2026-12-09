@@ -6,3 +6,21 @@ N3 network SHA256 ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b99
 Results against independent DTZ defense: 12/12 original KQKN wins, 1/1 historical Supernova position, 24/24 independent KQKN wins, 8/8 KQK wins and 12/12 theoretical draws preserved. 57 games total, no illegal moves. Raw results.json and games.pgn.
 Disabled parity: fixed-depth-5 score, nodes, PV and depth equal for 13/13 FENs independently in each state (empty, nonexistent path, enabled then disabled), 39/39 total. Classical bench 55472; N3 bench 56914 with identical per-position nodes, best move and score.
 Only an endgame functional gate; no full-game Elo estimate or Windows deployment. Keep Syzygy disabled for N3/N4 relative benchmarks.
+
+Additional tests: missing five-piece table and castling-right position both match baseline score/nodes/PV/depth; restricted UCI searchmoves is obeyed. Reproduce using `python tools/test_syzygy_root.py --engine <candidate> --baseline <v11> --net <N3.bnn> --tables <table-dir> --fixtures docs/research/syzygy/results.json`.
+
+Input SHA256:
+```
+9d3518b12df3d2006441df758bce31e961346e70a11920aaad75c647003bb6e7  tb/KNvK.rtbw
+0e49a0f2810a131c32fc14872e83044aa9810ce2c86df071851512077291fc25  tb/KNvK.rtbz
+517667dff787162dbb1ed9d5d6484d30ee854e686ee0675c08d99ecf045d2d50  tb/KQvK.rtbw
+71ea9444fa5bd42897d781a0c356975ea6f23e0f65a4254e470897031c161c8c  tb/KQvK.rtbz
+ba07bd47c6eaa20904b595f43e171c6fc70fcc056cb33696fe12ed254c546100  tb/KQvKN.rtbw
+0e99385bbd903975f8511751379079aa3b6663dd093f43b9ac951a97bd938371  tb/KQvKN.rtbz
+e65f2f605763ecbec6463606e7493f914e016e4423a5d53634b21eabf973a88e  refs/supernova/src/Fathom/LICENSE
+a65cf56db5b6262c7710c5ca6a247417436e2752ae43d48b4cd23218eb921c82  refs/supernova/src/Fathom/stdendian.h
+119f19fa8714686798ca7be011e5b234f99c93aec751e9492f2664757d6c029d  refs/supernova/src/Fathom/tbchess.c
+295efa020ccb07805c5c5913cf100437cc06b7b53a92cd756d349cc6aa43780c  refs/supernova/src/Fathom/tbconfig.h
+a9831b9b40332384a346ccbb5c94f943fd69aa44493e5ae5e805a77383ffdc45  refs/supernova/src/Fathom/tbprobe.c
+2ae7d1cc4378ae5236961ba9e22d23871bf886e3a9d5077462b8dacb21c8503c  refs/supernova/src/Fathom/tbprobe.h
+```

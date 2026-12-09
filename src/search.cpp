@@ -300,7 +300,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   stack_eval_[ply] = static_eval;
   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
       static_eval + stack_eval_[ply - 1] > params.hind_margin)
-    --depth;  // hindsight: both sides' evaluations are high, the reduction that led here was probably too deep
+    --depth;  // hindsight: the reduced move left its mover clearly worse off by static evaluation (sum of both sides' evaluations above the margin): the reduction was justified, reduce one ply more
   const bool improving = !in_check && ply >= 2 && stack_eval_[ply - 2] > -VALUE_INF && static_eval > stack_eval_[ply - 2];
 
   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static

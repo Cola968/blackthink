@@ -134,7 +134,7 @@ bool Uci::command(const std::string& line) {
     int d = 5;
     is >> d;
     std::ostringstream o;
-    bench(o, d);
+    bench(o, d, net_, &search_.params);
     std::lock_guard<std::mutex> lk(out_mtx_);
     out_ << o.str() << std::flush;
   } else {
@@ -256,7 +256,7 @@ void Uci::cmd_go(std::istringstream& is) {
   });
 }
 
-std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net) {
+std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net, const SearchParams* params) {
   static const char* FENS[] = {
       Position::START_FEN,
       "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
@@ -273,6 +273,7 @@ std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Ne
     Position p;
     p.set_fen(f);
     Search s;
+    if (params) { s.params = *params; s.apply_params(); }
     s.ev_.set_network(net);
     Limits lim;
     lim.depth = depth;

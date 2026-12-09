@@ -1,8 +1,9 @@
 import ast,hashlib,json,pathlib,sys,tempfile,unittest
 import numpy as np
+from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
-from n4_boost_plan import gate,recipes,write_frozen,opening_keys
+from n4_boost_plan import gate,recipes,write_frozen,opening_keys,main
 class PlanTests(unittest.TestCase):
  def fixture(self,root):
     p=root/"pack";p.mkdir()
@@ -24,6 +25,41 @@ class PlanTests(unittest.TestCase):
       self.assertEqual(gate(p,q,4)["splits"]["train"]["known_fraction"],1)
       obj=json.loads(q.read_text());obj["qc_passed"]=False;q.write_text(json.dumps(obj))
       with self.assertRaises(ValueError):gate(p,q,4)
+ def test_pilot_separation(self):
+    with tempfile.TemporaryDirectory() as d:
+      root=pathlib.Path(d);p,q=self.fixture(root)
+      gates={f"D{i}_fixture":True for i in range(1,7)}
+      qc=root/"dataqc.json";qc.write_text(json.dumps(dict(gates=gates,all_gates_pass=True)))
+      sanity=root/"sanity.json";sanity.write_text("{}")
+      obj=json.loads(q.read_text());obj.update(d1_d6=gates,dataqc_sha256=hashlib.sha256(qc.read_bytes()).hexdigest(),sanity_sha256=hashlib.sha256(sanity.read_bytes()).hexdigest())
+      q.write_text(json.dumps(obj))
+      with patch("n4_boost_plan.PILOT",4):
+        self.assertEqual(gate(p,q,4,purpose="pilot")["splits"]["train"]["rows"],2)
+        with self.assertRaises(ValueError):gate(p,q,4)
+        sanity.write_text("changed")
+        with self.assertRaises(ValueError):gate(p,q,4,purpose="pilot")
+ def test_planner_node_and_clock_same_engine(self):
+    with tempfile.TemporaryDirectory() as d:
+      root=pathlib.Path(d);p,q=self.fixture(root)
+      names=("engine","v11-engine","n3-net","n3-checkpoint","screen-openings","confirm-openings")
+      args=["plan","--pack",str(p),"--quality-report",str(q),"--out",str(root/"out"),"--max-pairs","40"]
+      for name in names:
+        f=root/name;f.write_text(name);args+=["--"+name,str(f)]
+      with patch("n4_boost_plan.TARGET",4),patch("n4_boost_plan.opening_keys",side_effect=[set(range(40)),set(range(40,80))]),patch("n4_boost_plan.engine_preflight",return_value=True),patch.object(sys,"argv",args):
+        main()
+      plan=json.loads((root/"out/core/plan.json").read_text())
+      for match in plan["strength_steps"]:
+        c=match["argv"];self.assertEqual(c[c.index("--candidate")+1],c[c.index("--baseline")+1])
+      self.assertEqual(len(plan["strength_steps"]),2*len(plan["nps_steps"]))
+      c=plan["bridge"]["match"];self.assertNotEqual(c[c.index("--candidate")+1],c[c.index("--baseline")+1])
+ def test_pilot_wdl_fallback(self):
+    self.assertEqual(len(recipes("pilot",3,16384,known=False)),3)
+    self.assertEqual(len(recipes("pilot",3,16384,known=True)),5)
+    self.assertEqual(recipes("pilot",3,16384)["A2-h256-mat-wdl25"]["wdl_lambda"],.25)
+    chosen=recipes("selected",40,16384,winner="A2-h256-mat-wdl25")
+    self.assertEqual(list(chosen),["A2-h256-mat-wdl25"])
+    self.assertEqual(chosen["A2-h256-mat-wdl25"]["epochs"],40)
+    with self.assertRaises(ValueError):recipes("selected",40,16384,known=False,winner="A2-h256-mat-wdl25")
  def test_tampered_shard(self):
     with tempfile.TemporaryDirectory() as d:
       p,q=self.fixture(pathlib.Path(d));f=p/"train.btd";f.write_bytes(bytes(64))

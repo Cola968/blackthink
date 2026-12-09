@@ -1,0 +1,77 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -144,6 +144,8 @@
+       int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
+       int attacker = type_of(pos_.piece_on(m.from()));
+       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
++      if (params.bad_capture_order && !m.is_promo() && !see_ge(pos_, m, 0))
++        s -= 1 << 25;  // quiets before objectively losing captures (no pruning)
+     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
+     else if (m == killers_[ply][0]) s = (1 << 22);
+     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
+@@ -202,8 +204,10 @@
+   Move best_move;
+ 
+   int best = -VALUE_INF;
++  int stand_pat = -VALUE_INF;
+   if (!in_check) {
+     best = ev_.evaluate(pos_);  // stand pat
++    stand_pat = best;
+     if (best >= beta) return best;
+     alpha = std::max(alpha, best);
+   }
+@@ -220,6 +224,20 @@
+   score_moves(l, scores, ply, tt_move);
+   for (int i = 0; i < l.n; ++i) {
+     pick(l, scores, i);
++    Move m = l.m[i];
++    // Delta pruning never skips promotions, TT moves, checks, king/pawn endings or mate windows.
++    if (params.qs_delta && !in_check && m.is_capture() && !m.is_promo() && m != tt_move &&
++        std::abs(alpha) < VALUE_MATE_BOUND && pos_.has_non_pawn_material(WHITE) &&
++        pos_.has_non_pawn_material(BLACK)) {
++      int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
++      if (stand_pat + PIECE_VALUE[victim] + params.qs_delta < alpha) {
++        Undo test;
++        pos_.make(m, test);
++        bool check = pos_.in_check();
++        pos_.unmake(m, test);
++        if (!check) continue;
++      }
++    }
+     Undo u;
+     ev_.push(pos_, l.m[i]);
+     pos_.make(l.m[i], u);
+@@ -314,6 +332,7 @@
+       std::abs(beta) < VALUE_MATE_BOUND && l.n >= NMP_MIN_MOVES && pos_.has_non_pawn_material(pos_.side) &&
+       static_eval >= beta) {
+     int R = params.nmp_base + depth / params.nmp_div;
++    if (params.null_eval) R += std::min(2, std::max(0, (static_eval-beta)/180));
+     Undo u;
+     ev_.push_null();
+     pos_.make_null(u);
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -20,7 +20,10 @@
+       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},             {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
+       {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},
+       {"TTPrefetch", &SearchParams::tt_prefetch, 0, 0, 1},
+-      {"SMPDiversity", &SearchParams::smp_diversity, 0, 0, 1}};
++      {"SMPDiversity", &SearchParams::smp_diversity, 0, 0, 1},
++      {"BadCaptureOrder", &SearchParams::bad_capture_order, 0, 0, 1},
++      {"QSDelta", &SearchParams::qs_delta, 0, 0, 500},
++      {"NullEval", &SearchParams::null_eval, 0, 0, 1}};
+   return t;
+ }
+ const Tunable* find_tunable(const std::string& n) {
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -53,6 +53,9 @@
+   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+   int tt_prefetch = 0;  // optional shared-table prefetch
+   int smp_diversity = 0; // variation of helper aspiration windows only
++  int bad_capture_order = 0; // SEE demotion only, never prune
++  int qs_delta = 0; // optional qsearch delta margin in cp
++  int null_eval = 0; // adaptive null-move depth
+   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
+ };
+ 

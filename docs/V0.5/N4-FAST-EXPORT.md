@@ -24,3 +24,14 @@ Median of three alternating isolated runs on the same 128-game/2800-position cor
 | Verify BTDATA | 0.031402 | — | 0.005996 |
 
 All export shard SHA-256 values and manifests matched except exporter identity. Pack manifests and every binary shard SHA-256 matched apart from packer identity (common source). An additional 4959 legal positions were packed against the original implementation byte-for-byte; all 11 regression/integration tests passed, including corruption with recomputed file checksum. D1–D6 unchanged and still mandatory. No production or Windows throughput claim. Do not mix generator implementation hashes in an existing run. Future production export requires separately verified, hash-bound exporter/packer identities and all existing gates.
+
+## V3: verified legal-move terminal fast path
+
+For standard chess with the pinned python-chess version, the validated non-null legal move rules out checkmate and stalemate. When no repetition key has duplicated and the halfmove clock is below 99, the only applicable remaining terminal rule is insufficient material. All uncertain cases use the original outcome path; after an irreversible move the slow repetition state may be reset, consistent with python-chess claim history. The final game outcome still uses the full outcome path as appropriate. Null moves retain the old outcome logic. Unknown python-chess versions fall back to the original outcome.
+
+Three alternating runs on the same 128 real N3 games / 2800 accepted positions:
+- Original export median 3.846212 s; V2 0.885189 s; V3 0.663368 s (5.80x vs original; 1.33x vs V2).
+- Dataset verification original 0.423067 s; V3 0.284393 s.
+- Identical SHA-256 for all export shards and all manifest fields except exporter identity.
+- Existing five exporter tests and five regression tests passed, including explicit insufficient material, 50-move, history reset and randomized legal-move outcome parity. V2 packer unchanged, two pack checks passed on V2 source.
+- No D1–D6 bypass; no change to main, generator production data, or live Lichess. Windows isolated benchmarks and quality gates still required before adoption.

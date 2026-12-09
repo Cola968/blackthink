@@ -1,0 +1,83 @@
+{
+  "depth": 8,
+  "exact_result_parity": true,
+  "median_nps": {
+    "base": 1750994.5,
+    "candidate": 1848730.0
+  },
+  "gain_pct": 5.58171370612528,
+  "rows": [
+    {
+      "repeat": 0,
+      "variant": "candidate",
+      "nps": 1768031,
+      "nodes": 445544
+    },
+    {
+      "repeat": 0,
+      "variant": "base",
+      "nps": 1726914,
+      "nodes": 445544
+    },
+    {
+      "repeat": 1,
+      "variant": "candidate",
+      "nps": 1768031,
+      "nodes": 445544
+    },
+    {
+      "repeat": 1,
+      "variant": "base",
+      "nps": 1775075,
+      "nodes": 445544
+    },
+    {
+      "repeat": 2,
+      "variant": "base",
+      "nps": 1650162,
+      "nodes": 445544
+    },
+    {
+      "repeat": 2,
+      "variant": "candidate",
+      "nps": 1848730,
+      "nodes": 445544
+    },
+    {
+      "repeat": 3,
+      "variant": "base",
+      "nps": 1446571,
+      "nodes": 445544
+    },
+    {
+      "repeat": 3,
+      "variant": "candidate",
+      "nps": 1904034,
+      "nodes": 445544
+    },
+    {
+      "repeat": 4,
+      "variant": "base",
+      "nps": 1864200,
+      "nodes": 445544
+    },
+    {
+      "repeat": 4,
+      "variant": "candidate",
+      "nps": 1848730,
+      "nodes": 445544
+    },
+    {
+      "repeat": 5,
+      "variant": "candidate",
+      "nps": 1864200,
+      "nodes": 445544
+    },
+    {
+      "repeat": 5,
+      "variant": "base",
+      "nps": 1928761,
+      "nodes": 445544
+    }
+  ]
+}

@@ -39,6 +39,7 @@ class Uci {
   SearchResult parallel_run(const Position& pos, const std::vector<U64>& hist, const Limits& lim);
   std::thread thread_;
   int move_overhead_ = 30;
+  std::string syzygy_path_;
   std::shared_ptr<const nnue::Network> net_;  // null = classical evaluation
 };
 

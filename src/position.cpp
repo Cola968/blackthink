@@ -237,7 +237,79 @@ bool square_attacked(const int* board, int sq, Color by) {
 }
 }  // namespace
 
-bool Position::attacked(int sq, Color by) const { return square_attacked(board, sq, by); }
+namespace {
+// Reverse attacks for leapers and one mask per sliding ray. A ray's first
+// occupied square is selected by bit scan, not by walking the mailbox.
+struct AttackMasks {
+  U64 pawn[2][64]{}, knight[64]{}, king[64]{}, ray[8][64]{};
+  constexpr AttackMasks() {
+    constexpr int dirs[8][2] = {{1,1},{-1,1},{1,-1},{-1,-1},{1,0},{-1,0},{0,1},{0,-1}};
+    for (int sq = 0; sq < 64; ++sq) {
+      const int f = sq % 8, r = sq / 8;
+      for (int t = 0; t < 64; ++t) {
+        const int df = t % 8 - f, dr = t / 8 - r;
+        const int af = df < 0 ? -df : df, ar = dr < 0 ? -dr : dr;
+        const U64 bit = U64(1) << t;
+        if (af == 1 && dr == -1) pawn[WHITE][sq] |= bit;
+        if (af == 1 && dr == 1) pawn[BLACK][sq] |= bit;
+        if ((af == 1 && ar == 2) || (af == 2 && ar == 1)) knight[sq] |= bit;
+        if (t != sq && af <= 1 && ar <= 1) king[sq] |= bit;
+      }
+      for (int d = 0; d < 8; ++d) {
+        int x = f + dirs[d][0], y = r + dirs[d][1];
+        while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+          ray[d][sq] |= U64(1) << (y * 8 + x);
+          x += dirs[d][0]; y += dirs[d][1];
+        }
+      }
+    }
+  }
+};
+constexpr AttackMasks ATTACK_MASKS{};
+}  // namespace
+
+bool Position::attacked(int sq, Color by) const {
+  if ((ATTACK_MASKS.pawn[by][sq] & pieces(by, PAWN)) ||
+      (ATTACK_MASKS.knight[sq] & pieces(by, KNIGHT)) ||
+      (ATTACK_MASKS.king[sq] & pieces(by, KING))) return true;
+  const U64 occ = occupied();
+  const U64 diag = pieces(by, BISHOP) | pieces(by, QUEEN);
+  const U64 orth = pieces(by, ROOK) | pieces(by, QUEEN);
+  for (int d = 0; d < 8; ++d) {
+    const U64 ray = ATTACK_MASKS.ray[d][sq];
+    const U64 sliders = d < 4 ? diag : orth;
+    if (!(ray & sliders)) continue;
+    const U64 blockers = ray & occ;  // nonzero: at least one attacker on ray
+    const bool ascending = d == 0 || d == 1 || d == 4 || d == 6;
+    const int first = ascending ? __builtin_ctzll(blockers) : 63 - __builtin_clzll(blockers);
+    if ((U64(1) << first) & sliders) return true;
+  }
+  return false;
+}
+
+U64 Position::absolute_pins(Color c) const {
+  const Color by = ~c;
+  const int king = king_sq(c);
+  const U64 occ = occupied(), own = occupied(c);
+  const U64 diag = pieces(by, BISHOP) | pieces(by, QUEEN);
+  const U64 orth = pieces(by, ROOK) | pieces(by, QUEEN);
+  U64 pinned = 0;
+  for (int d = 0; d < 8; ++d) {
+    const U64 ray = ATTACK_MASKS.ray[d][king];
+    const U64 sliders = d < 4 ? diag : orth;
+    if (!(ray & sliders)) continue;
+    U64 blockers = ray & occ;
+    const bool ascending = d == 0 || d == 1 || d == 4 || d == 6;
+    auto first = [ascending](U64 b) {
+      return U64(1) << (ascending ? __builtin_ctzll(b) : 63 - __builtin_clzll(b));
+    };
+    const U64 near = first(blockers);
+    if (!(near & own)) continue;
+    blockers ^= near;
+    if (blockers && (first(blockers) & sliders)) pinned |= near;
+  }
+  return pinned;
+}
 
 void Position::make(Move m, Undo& u) {
   int from = m.from(), to = m.to(), fl = m.flags();
@@ -301,3 +373,4 @@ void Position::unmake(Move m, const Undo& u) {
   key_ = u.key;
 }
 }  // namespace bt
+

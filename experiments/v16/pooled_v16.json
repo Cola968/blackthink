@@ -1,0 +1,21 @@
+{
+  "games": 160,
+  "WDL": [
+    63,
+    49,
+    39
+  ],
+  "unfinished": 9,
+  "complete_pairs": 71,
+  "pair_score": 0.5774647887323944,
+  "elo": 54.26504080002922,
+  "ci95_bootstrap": [
+    7.341280792351916,
+    103.2518863791148
+  ],
+  "all_game_score_bounds": [
+    0.546875,
+    0.603125
+  ],
+  "note": "Exploratory pooled stratified bootstrap; extra run decided after first screen. Fixed-node results excluded; no formal acceptance."
+}

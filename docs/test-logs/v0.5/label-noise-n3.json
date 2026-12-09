@@ -1,0 +1,29 @@
+{
+ "fixed": {
+  "cost_nodes": 4264479,
+  "labels": 1979,
+  "mean_abs_cp_err": 101.55,
+  "se_abs": 4.72,
+  "rmse_winprob": 0.04248,
+  "mse_winprob": 0.001805,
+  "se_mse": 0.000248
+ },
+ "adaptive": {
+  "cost_nodes": 6192294,
+  "labels": 2167,
+  "mean_abs_cp_err": 92.38,
+  "se_abs": 3.83,
+  "rmse_winprob": 0.03508,
+  "mse_winprob": 0.001231,
+  "se_mse": 0.00011
+ },
+ "fixed_equal_cost": {
+  "cost_nodes": 6958227,
+  "labels": 2239,
+  "mean_abs_cp_err": 89.47,
+  "se_abs": 3.83,
+  "rmse_winprob": 0.03744,
+  "mse_winprob": 0.001402,
+  "se_mse": 0.000144
+ }
+}

@@ -18,7 +18,6 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nnue_pack as npk  # noqa: E402
-import nnue_train as nt  # noqa: E402
 
 WEAK_BUCKET_ROWS = 500
 
@@ -59,8 +58,15 @@ def spearman(x, y):
 
 
 def split_stats(rec):
-    d = nt.decode(__import__("torch").from_numpy(rec))
-    score, wdl, pieces, bucket = d["score"].numpy(), d["wdl"].numpy(), d["pieces"].numpy(), d["bucket"].numpy()
+    # BTDATA stores every statistic needed by these gates explicitly.
+    # No NNUE features, PST computation, or Torch tensor is needed.
+    if not len(rec):raise ValueError("empty train or validation split")
+    score=rec[:,24:26].copy().view("<i2").ravel().astype(np.float32)
+    wdl=rec[:,26]
+    pieces=np.empty(len(rec),dtype=np.int64)
+    for start in range(0,len(rec),npk._CHUNK):
+        pieces[start:start+npk._CHUNK]=npk.record_piece_counts(rec[start:start+npk._CHUNK])
+    bucket=np.clip((pieces-2)//4,0,7)
     games = rec[:, 28:32].copy().view("<u4").ravel()
     per_game = np.bincount(np.unique(games, return_inverse=True)[1])
     bins = np.arange(-1000, 1001, 200)
@@ -88,16 +94,13 @@ def main():
     ap.add_argument("--out", required=True, type=Path, help="prefix; writes <out>.json and <out>.md")
     ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent)
     a = ap.parse_args()
-    verified = npk.verify_pack(a.pack)
-    train, val = nt.load_split(a.pack, "train"), nt.load_split(a.pack, "validation")
-    st, sv = split_stats(train), split_stats(val)
-    ktr, kva = keys_of(train), keys_of(val)
-    dup_train = len(ktr) - len(set(ktr))
-    dup_val = len(kva) - len(set(kva))
-    overlap_tv = len(set(ktr) & set(kva))
-    okeys, ofiles = opening_keys(a.repo)
-    overlap_open = len(set(ktr) & okeys)
-    overlap_open_val = len(set(kva) & okeys)
+    verified,records,keys,dups,overlap_tv=npk.audit_pack(a.pack,keep_records=True)
+    st=split_stats(records.pop("train"));sv=split_stats(records.pop("validation"))
+    dup_train,dup_val=dups["train"],dups["validation"]
+    okeys,ofiles=opening_keys(a.repo)
+    opening=np.array(sorted(okeys),dtype="V25")
+    overlap_open=npk._intersection_count(keys["train"],opening)
+    overlap_open_val=npk._intersection_count(keys["validation"],opening)
     weak = [k for k, n in enumerate(st["bucket_rows"]) if n < WEAK_BUCKET_ROWS]
     gates = {"D1_pack_verified_no_split_overlap": overlap_tv == 0,
              "D2_no_opening_position_in_train": overlap_open == 0,
@@ -129,3 +132,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

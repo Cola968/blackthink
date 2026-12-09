@@ -1,0 +1,8 @@
+True False False ('cp', '-854') ('mate', '-1')
+True False True ('cp', '-854') ('mate', '-1')
+True True False ('cp', '-847') ('mate', '-1')
+True True True ('cp', '-847') ('mate', '-1')
+False False False ('cp', '-1017') ('cp', '-1017')
+False False True ('cp', '-1017') ('cp', '-1017')
+False True False ('cp', '-998') ('cp', '-1019')
+False True True ('cp', '-998') ('cp', '-1019')

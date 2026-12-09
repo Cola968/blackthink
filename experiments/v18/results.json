@@ -1,0 +1,359 @@
+{
+  "V18-corr-vs-V18-base-n3-screen": {
+    "games": 48,
+    "WDL": [
+      18,
+      13,
+      17
+    ],
+    "unfinished": 0,
+    "complete_pairs": 24,
+    "elo": 7.239288837118453,
+    "ci95_bootstrap": [
+      -43.65778777002721,
+      58.45121427129523
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 18,
+      "wins_le40": 2,
+      "mean_moves": 65.5,
+      "sustained_deficit_wins": 6,
+      "mean_checks": 9.555555555555555
+    },
+    "base_style_proxy": {
+      "board_wins": 17,
+      "wins_le40": 2,
+      "mean_moves": 65.47058823529412,
+      "sustained_deficit_wins": 4,
+      "mean_checks": 9.235294117647058
+    },
+    "all_game_score_bounds": [
+      0.5104166666666666,
+      0.5104166666666666
+    ],
+    "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "params": {
+      "CorrHist": 1
+    },
+    "baseline_params": {
+      "BadCapLMR": 0
+    },
+    "mode": "nodes",
+    "budget": 12000,
+    "increment_ms": null,
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "nodes",
+      "budget": 12000,
+      "increment_ms": null,
+      "start": 500,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "30527ca76a7f8f8b48063a930f649526fd0c1b9de27a22df03a20d70bafe59a8",
+      "params": {
+        "CorrHist": 1
+      },
+      "candidate_binary_sha256": "30527ca76a7f8f8b48063a930f649526fd0c1b9de27a22df03a20d70bafe59a8"
+    },
+    "raw_game_sha256": "fe7a2da882b291d1ebb420be7117bec0f735066b48efab2340f6064b523fdff4"
+  },
+  "V18-counter-vs-V18-base-n3-counter-time": {
+    "games": 80,
+    "WDL": [
+      26,
+      27,
+      22
+    ],
+    "unfinished": 5,
+    "complete_pairs": 35,
+    "elo": 19.875113675643025,
+    "ci95_bootstrap": [
+      -24.85916269953778,
+      65.28129468143301
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 26,
+      "wins_le40": 0,
+      "mean_moves": 72.73076923076923,
+      "sustained_deficit_wins": 6,
+      "mean_checks": 11.461538461538462
+    },
+    "base_style_proxy": {
+      "board_wins": 22,
+      "wins_le40": 2,
+      "mean_moves": 73.31818181818181,
+      "sustained_deficit_wins": 5,
+      "mean_checks": 11.045454545454545
+    },
+    "all_game_score_bounds": [
+      0.49375,
+      0.55625
+    ],
+    "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "params": {
+      "CounterMove": 1
+    },
+    "baseline_params": {
+      "BadCapLMR": 0
+    },
+    "mode": "clock",
+    "budget": 3000,
+    "increment_ms": 30,
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "clock",
+      "budget": 3000,
+      "increment_ms": 30,
+      "start": 560,
+      "pairs": 40,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "30527ca76a7f8f8b48063a930f649526fd0c1b9de27a22df03a20d70bafe59a8",
+      "params": {
+        "CounterMove": 1
+      },
+      "candidate_binary_sha256": "30527ca76a7f8f8b48063a930f649526fd0c1b9de27a22df03a20d70bafe59a8"
+    },
+    "raw_game_sha256": "755d5d144ee91bd560d8ab0f6d94ad9defb924193fb6d0479df0581ebb4902ae"
+  },
+  "V18-counter-vs-V18-base-n3-screen": {
+    "games": 48,
+    "WDL": [
+      18,
+      14,
+      13
+    ],
+    "unfinished": 3,
+    "complete_pairs": 21,
+    "elo": 33.189694025905595,
+    "ci95_bootstrap": [
+      -33.18969402590559,
+      102.10900204132246
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 18,
+      "wins_le40": 4,
+      "mean_moves": 64.16666666666667,
+      "sustained_deficit_wins": 2,
+      "mean_checks": 8.222222222222221
+    },
+    "base_style_proxy": {
+      "board_wins": 13,
+      "wins_le40": 1,
+      "mean_moves": 63.38461538461539,
+      "sustained_deficit_wins": 3,
+      "mean_checks": 10.23076923076923
+    },
+    "all_game_score_bounds": [
+      0.5208333333333334,
+      0.5833333333333334
+    ],
+    "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "params": {
+      "CounterMove": 1
+    },
+    "baseline_params": {
+      "BadCapLMR": 0
+    },
+    "mode": "nodes",
+    "budget": 12000,
+    "increment_ms": null,
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "nodes",
+      "budget": 12000,
+      "increment_ms": null,
+      "start": 500,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "30527ca76a7f8f8b48063a930f649526fd0c1b9de27a22df03a20d70bafe59a8",
+      "params": {
+        "CounterMove": 1
+      },
+      "candidate_binary_sha256": "30527ca76a7f8f8b48063a930f649526fd0c1b9de27a22df03a20d70bafe59a8"
+    },
+    "raw_game_sha256": "56b217596d2ee015d89d84c9e81ccd4120ab2b4aacead178aa99c322cc48cef0"
+  },
+  "V18-qcheck-vs-V18-base-n3-screen": {
+    "games": 48,
+    "WDL": [
+      17,
+      14,
+      17
+    ],
+    "unfinished": 0,
+    "complete_pairs": 24,
+    "elo": 0,
+    "ci95_bootstrap": [
+      -58.45121427129517,
+      58.45121427129523
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 17,
+      "wins_le40": 1,
+      "mean_moves": 67.52941176470588,
+      "sustained_deficit_wins": 5,
+      "mean_checks": 9.882352941176471
+    },
+    "base_style_proxy": {
+      "board_wins": 17,
+      "wins_le40": 3,
+      "mean_moves": 61.470588235294116,
+      "sustained_deficit_wins": 1,
+      "mean_checks": 9.352941176470589
+    },
+    "all_game_score_bounds": [
+      0.5,
+      0.5
+    ],
+    "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "params": {
+      "QCheckCapture": 1
+    },
+    "baseline_params": {
+      "BadCapLMR": 0
+    },
+    "mode": "nodes",
+    "budget": 12000,
+    "increment_ms": null,
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "nodes",
+      "budget": 12000,
+      "increment_ms": null,
+      "start": 500,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "30527ca76a7f8f8b48063a930f649526fd0c1b9de27a22df03a20d70bafe59a8",
+      "params": {
+        "QCheckCapture": 1
+      },
+      "candidate_binary_sha256": "30527ca76a7f8f8b48063a930f649526fd0c1b9de27a22df03a20d70bafe59a8"
+    },
+    "raw_game_sha256": "b2c3a1b74ede79b5321c2dd8fc8492ed26a33b9b0081ad773596cefd08f4c732"
+  },
+  "V17-moves24-vs-V17-base-n3-time-confirm": {
+    "games": 80,
+    "WDL": [
+      28,
+      25,
+      23
+    ],
+    "unfinished": 4,
+    "complete_pairs": 36,
+    "elo": 24.166368988662175,
+    "ci95_bootstrap": [
+      -43.65778777002721,
+      93.90620908812181
+    ],
+    "candidate_style_proxy": {
+      "board_wins": 28,
+      "wins_le40": 1,
+      "mean_moves": 72.07142857142857,
+      "sustained_deficit_wins": 10,
+      "mean_checks": 10.75
+    },
+    "base_style_proxy": {
+      "board_wins": 23,
+      "wins_le40": 1,
+      "mean_moves": 69.1304347826087,
+      "sustained_deficit_wins": 2,
+      "mean_checks": 9.608695652173912
+    },
+    "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "params": {
+      "BadCapLMR": 0,
+      "TimeMoves": 24
+    },
+    "baseline_params": {
+      "BadCapLMR": 0
+    },
+    "mode": "clock",
+    "budget": 10000,
+    "increment_ms": 100,
+    "raw_game_sha256": "f57cb838da2f598ef14eb66753b43c0047725bfab03c70bbbd8159ce6f874b1b"
+  }
+}

@@ -1,0 +1,11 @@
+PGN audit: 120 games, all moves legal, records and outcomes consistent.
+badchess 18/2/0 95.0% forfeits 0
+cinnamon 9/3/8 52.5% forfeits 0
+loki 14/3/3 77.5% forfeits 0
+robocide 13/3/4 72.5% forfeits 0
+supernova 7/4/9 45.0% forfeits 1
+zugblitz 14/4/2 80.0% forfeits 0
+TOTAL Counter({1.0: 75, 0.0: 26, 0.5: 19, 'forfeits': 1})
+games.jsonl fa0051251a70afbce7b6b3c3d5c8e5da7e3bbbaaeb95bb6d53a2cb8603e11e7a
+games.pgn 9a068c2e49640f64c37d4728067555c3079c2a4ef7ef17b15695094f0465d9d2
+manifest.json b7010151586c8863fbdac76a4ac789ab66aa0442095f71ff6683a66ec3de0641

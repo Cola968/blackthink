@@ -77,3 +77,4 @@ std::array<std::uint8_t, 32> Sha256::hash(const void* data, std::size_t n) {
   return s.finish();
 }
 }  // namespace bt
+

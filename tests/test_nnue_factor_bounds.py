@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The folded feature transformer must stay inside the BTNN export bounds."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,18 @@ import nnue_export as ne
 
 
 class FactorBoundsTests(unittest.TestCase):
+    def test_python_loader_rejects_pairwise_width_and_arch_that_cpp_rejects(self):
+        for nf, h in ((nt.NUM_FEATURES_KB, 16), (nt.NUM_FEATURES, 32)):
+            q = ne.QNet(np.zeros((nf, h), dtype=np.int64), np.zeros(h, dtype=np.int64),
+                        np.zeros((nt.BUCKETS, h), dtype=np.int64), np.zeros(nt.BUCKETS, dtype=np.int64))
+            with self.assertRaises(ValueError):
+                q.check_bounds()
+            with tempfile.TemporaryDirectory() as td:
+                path = Path(td) / "malformed.bnn"
+                ne.write_btnn(q, path)
+                with self.assertRaises(ValueError):
+                    ne.read_btnn(path)
+
     def test_folded_weights_stay_exportable_at_clip_extremes(self):
         for activation in (1, 2):
             net = nt.BTNet(32, 7, qat=True, arch=2, activation=activation, factorize=True)

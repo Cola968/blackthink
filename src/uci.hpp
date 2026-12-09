@@ -33,6 +33,10 @@ class Uci {
   Position pos_;
   std::vector<U64> history_;  // keys of positions before pos_
   Search search_;
+  int threads_ = 1;
+  bool root_vote_ = false;
+  std::vector<std::unique_ptr<Search>> helpers_;
+  SearchResult parallel_run(const Position& pos, const std::vector<U64>& hist, const Limits& lim);
   std::thread thread_;
   int move_overhead_ = 30;
   std::shared_ptr<const nnue::Network> net_;  // null = classical evaluation
@@ -41,3 +45,4 @@ class Uci {
 // Fixed-depth search over a built-in position set; prints node totals (deterministic).
 std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net = nullptr);
 }  // namespace bt
+

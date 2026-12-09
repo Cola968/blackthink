@@ -1,0 +1,8 @@
+# Regression positions: EPD with bm (best move(s), SAN) and/or am (avoid move(s), SAN), id, and optional c0 comment (source / date / game URL).
+# Add every position from a Lichess game in which Blackthink blundered (the move played goes into `am`, the correct move into `bm` once verified at depth).
+# Run: tools/regress.py --engine build/blackthink [--net N3.bnn] [--nodes 50000]
+6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1; bm Rd8#; id "backrank-mate-1"; c0 "synthetic: back-rank mate in 1";
+r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4; bm Qxf7#; id "scholars-mate"; c0 "synthetic: mate in 1";
+4k3/8/8/3q4/8/8/8/3RK3 w - - 0 1; bm Rxd5; id "free-queen"; c0 "synthetic: win the queen for nothing";
+1k6/8/1K6/8/8/8/8/7R w - - 0 1; bm Rh8#; id "rook-mate"; c0 "synthetic: mate in 1";
+7k/5Q2/6K1/8/8/8/8/8 w - - 0 1; bm Qg7# Qe8# Qf8#; id "mate-in-1-queen"; c0 "synthetic: every mating move is listed";

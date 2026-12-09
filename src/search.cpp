@@ -46,6 +46,7 @@ std::uint64_t Search::nps() const {
 void Search::check_limits() {
   // A node limit never cuts the depth-1 iteration: without it a tiny limit yields no 'info' line and an unsearched move
   // (found by the NNUE data generator, docs/V0.5/PIPELINE-REVIEW.md item 10). Time limits are unchanged.
+  if (cancel_ && cancel_->load(std::memory_order_relaxed)) stop = true;
   if (limits_.nodes && nodes_ >= limits_.nodes && first_iteration_done_) stop = true;
   if ((nodes_ & 1023) == 0 && hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_) stop = true;
 }
@@ -183,13 +184,15 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
 
   MoveList all;
-  generate_legal(pos_, all);
-  if (all.n == 0) return in_check ? -VALUE_MATE + ply : 0;
+  if (in_check) {
+    generate_legal(pos_, all);
+    if (all.n == 0) return -VALUE_MATE + ply;
+  } else if (!has_legal_move(pos_)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   TTEntry e;
   Move tt_move;
-  if (tt.probe(pos_.key(), e)) {
+  if (table().probe(pos_.key(), e)) {
     int ts = score_from_tt(e.score, ply);
     if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
       return ts;
@@ -204,6 +207,8 @@ int Search::qsearch(int alpha, int beta, int ply) {
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
   }
+  // Do not generate tactical moves before the TT or stand-pat cutoffs.
+  if (!in_check) generate_legal_tactical(pos_, all);
   // In check every evasion is searched; otherwise only captures and promotions.
   MoveList l;
   for (Move m : all) {
@@ -218,6 +223,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     Undo u;
     ev_.push(pos_, l.m[i]);
     pos_.make(l.m[i], u);
+    if (params.tt_prefetch) table().prefetch(pos_.key());
     keys_.push_back(pos_.key());
     int s = -qsearch(-beta, -alpha, ply + 1);
     keys_.pop_back();
@@ -234,7 +240,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     }
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), best_move, score_to_tt(best, ply), 0, b);
+  table().store(pos_.key(), best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
 
@@ -256,22 +262,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   seldepth_ = std::max(seldepth_, ply);
   if (ply >= MAX_PLY) return ev_.evaluate(pos_);
 
-  MoveList l;
-  generate_legal(pos_, l);
-  if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
-  if (ply == 0 && !limits_.searchmoves.empty()) {
-    MoveList f;
-    for (Move m : l)
-      if (std::find(limits_.searchmoves.begin(), limits_.searchmoves.end(), m) != limits_.searchmoves.end()) f.add(m);
-    if (f.n) l = f;
-  }
+  // Preserve mate/stalemate precedence but defer full move generation until needed.
+  if (!has_legal_move(pos_)) return in_check ? -VALUE_MATE + ply : 0;
   if (pos_.halfmove >= 100) return 0;                     // 50-move rule (mate takes precedence)
 
   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
   const bool pv_node = beta - alpha > 1;
   TTEntry e;
   Move tt_move;
-  if (tt.probe(pos_.key(), e)) {
+  if (table().probe(pos_.key(), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
     if (!pv_node && e.depth >= depth &&
@@ -297,6 +296,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       static_eval - RFP_MARGIN * depth >= beta)
     return static_eval - RFP_MARGIN * depth;
 
+  MoveList l;
+  generate_legal(pos_, l);
+  if (ply == 0 && !limits_.searchmoves.empty()) {
+    MoveList f;
+    for (Move m : l)
+      if (std::find(limits_.searchmoves.begin(), limits_.searchmoves.end(), m) != limits_.searchmoves.end()) f.add(m);
+    if (f.n) l = f;
+  }
+
   // Null-move pruning: if passing still leaves us >= beta, a real move almost surely does
   // too. Zugzwang protection: never with only king and pawns or with very few legal moves
   // (blocked positions where every move hurts), never twice in a row, and from depth 10 a
@@ -309,6 +317,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     Undo u;
     ev_.push_null();
     pos_.make_null(u);
+    if (params.tt_prefetch) table().prefetch(pos_.key());
     keys_.push_back(pos_.key());
     stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
@@ -333,6 +342,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
+  // Different root tie ordering and staggered iterations give helpers nonidentical work.
+  if (ply == 0 && worker_id_ && l.n > 1)
+    std::rotate(l.m, l.m + worker_id_ % l.n, l.m + l.n);
   score_moves(l, scores, ply, first);
 
   int best = -VALUE_INF;
@@ -350,6 +362,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     Undo u;
     ev_.push(pos_, m);
     pos_.make(m, u);
+    if (params.tt_prefetch) table().prefetch(pos_.key());
     keys_.push_back(pos_.key());
     bool gives_check = pos_.in_check();
     // Late move reductions: late quiet moves (well ordered after hash move, captures and
@@ -412,7 +425,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
-  tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  table().store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -429,7 +442,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   nodes_ = 0;
   pondering = limits.ponder;
   for (auto& k : killers_) k[0] = k[1] = Move();
-  tt.new_search();
+  if (!shared_tt_) tt.new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).
   soft_ms_ = hard_ms_ = -1;
@@ -460,11 +473,17 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   Move completed_pv[MAX_PLY + 1];
 
   for (int depth = 1; depth <= max_depth; ++depth) {
+    if (worker_id_ && depth > 3 && (depth + worker_id_) % 5 == 0) continue;
     seldepth_ = 0;
     // Aspiration windows: from depth 5 search a narrow window around the previous score and
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.
     int score;
     int delta = params.asp_delta;
+    if (worker_id_ && params.smp_diversity) {
+      // Preserve the main search; give helpers different initial null-window widths.
+      const int variation[4] = {75, 110, 150, 200};
+      delta = std::clamp(delta * variation[(worker_id_ - 1) % 4] / 100, 5, 400);
+    }
     int alpha = -VALUE_INF, beta = VALUE_INF;
     if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
       alpha = std::max(res.score - delta, -VALUE_INF);
@@ -503,7 +522,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (info) {
       std::string line = "info depth " + std::to_string(depth) + " seldepth " + std::to_string(seldepth_) +
                          " score " + format_score(res.score) + " nodes " + std::to_string(nodes_) +
-                         " nps " + std::to_string(nps()) + " hashfull " + std::to_string(tt.hashfull()) +
+                         " nps " + std::to_string(nps()) + " hashfull " + std::to_string(table().hashfull()) +
                          " time " + std::to_string(ms) + " pv";
       for (int i = 0; i < completed_len; ++i) line += " " + completed_pv[i].str();
       info(line);
@@ -523,3 +542,4 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   return res;
 }
 }  // namespace bt
+

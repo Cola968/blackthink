@@ -156,6 +156,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
 void Search::apply_params() {
+  if (params.cont_hist && cont_.empty()) cont_.resize(2 * 12 * 64 * 12 * 64, 0);
   const double base = params.lmr_base / 100.0, div = params.lmr_div / 100.0;
   for (int d = 0; d < 64; ++d)
     for (int m = 0; m < 64; ++m)
@@ -171,7 +172,7 @@ static void pick(MoveList& l, int* scores, int i) {
   std::swap(scores[i], scores[best]);
 }
 
-int Search::qsearch(int alpha, int beta, int ply) {
+int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   ++nodes_;
   check_limits();
   if (stop) return 0;
@@ -179,14 +180,14 @@ int Search::qsearch(int alpha, int beta, int ply) {
   // Same draw rules as the main search: repetitions can arise through check evasions, and
   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
   if (is_repetition() || pos_.insufficient_material()) return 0;
-  bool in_check = pos_.in_check();
+  bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
 
   MoveList all;
   if (in_check) {
-    generate_legal(pos_, all);
+    generate_legal(pos_, all, in_check);
     if (all.n == 0) return -VALUE_MATE + ply;
-  } else if (!has_legal_move(pos_)) return 0;
+  } else if (!has_legal_move(pos_, in_check)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   TTEntry e;
@@ -206,7 +207,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
   }
-  if (!in_check) generate_legal_tactical(pos_, all);
+  if (!in_check) generate_legal_tactical(pos_, all, in_check);
   // In check every evasion is searched; otherwise only captures and promotions.
   MoveList l;
   for (Move m : all) {
@@ -241,7 +242,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   return best;
 }
 
-int Search::negamax(int depth, int alpha, int beta, int ply) {
+int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   pv_len_[ply] = ply;
   if (ply > 0) {
     if (is_repetition() || pos_.insufficient_material()) return 0;
@@ -250,9 +251,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     beta = std::min(beta, VALUE_MATE - ply - 1);
     if (alpha >= beta) return alpha;
   }
-  bool in_check = pos_.in_check();
+  bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
   if (in_check && ply < MAX_PLY / 2) ++depth;  // check extension (bounded)
-  if (depth <= 0) return qsearch(alpha, beta, ply);
+  if (depth <= 0) return qsearch(alpha, beta, ply, in_check);
   ++nodes_;
   check_limits();
   if (stop) return 0;
@@ -263,7 +264,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // Keep terminal precedence explicit: a hash entry or static score may not
   // override mate or stalemate, and mate comes before the 50-move draw.
   if (pos_.halfmove >= 100)
-    return in_check && !has_legal_move(pos_) ? -VALUE_MATE + ply : 0;
+    return in_check && !has_legal_move(pos_, in_check) ? -VALUE_MATE + ply : 0;
 
   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
   const bool pv_node = beta - alpha > 1;
@@ -274,7 +275,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     int ts = score_from_tt(e.score, ply);
     if (!pv_node && e.depth >= depth &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
-      return has_legal_move(pos_) ? ts : in_check ? -VALUE_MATE + ply : 0;
+      return has_legal_move(pos_, in_check) ? ts : in_check ? -VALUE_MATE + ply : 0;
   }
   const int orig_alpha = alpha;
   Move best_move;
@@ -293,10 +294,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       static_eval - RFP_MARGIN * depth >= beta)
-    return has_legal_move(pos_) ? static_eval - RFP_MARGIN * depth : 0;
+    return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;
-  generate_legal(pos_, l);
+  generate_legal(pos_, l, in_check);
   if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
   if (ply == 0 && !limits_.searchmoves.empty()) {
     MoveList f;
@@ -374,11 +375,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     int s;
     if (i == 0) {
-      s = -negamax(depth - 1, -beta, -alpha, ply + 1);
+      s = -negamax(depth - 1, -beta, -alpha, ply + 1, gives_check);
     } else {
-      s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1);
-      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1);
-      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1);
+      s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1, gives_check);
+      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1, gives_check);
+      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1, gives_check);
     }
     keys_.pop_back();
     pos_.unmake(m, u);
@@ -532,3 +533,4 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   return res;
 }
 }  // namespace bt
+

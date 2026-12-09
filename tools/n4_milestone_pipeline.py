@@ -358,7 +358,7 @@ def materialize_milestone(cfg, frozen, games, threshold, attempt):
     return milestone, report
 
 
-def run_training_arm(cfg, milestone, arm, n3_init):
+def run_training_arm(cfg, milestone, arm, n3_init, pack):
     repo = Path(cfg["repo"])
     run_dir = milestone / "training" / arm
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -368,7 +368,7 @@ def run_training_arm(cfg, milestone, arm, n3_init):
     env.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     env["PATH"] = cfg["runtime_dir"] + os.pathsep + env.get("PATH", "")
     cmd = [cfg["python"], str(repo / "tools" / "n4_architecture_pilot.py"),
-           "--pack", str(milestone / "pack"), "--engine", cfg["engine"],
+           "--pack", str(pack), "--engine", cfg["engine"],
            "--init-checkpoint", n3_init, "--runtime-dir", cfg["runtime_dir"], "--out", str(out),
            "--epochs", str(cfg["training_epochs"]), "--train-shard-limit", str(cfg["training_shard_limit"]),
            "--batch", str(cfg["training_batch"]), "--arms", arm, "--owner-approved-gpu"]
@@ -422,7 +422,7 @@ def run_sprt(cfg, milestone, candidate, candidate_net, baseline_net, mode, value
             "state_sha256": sha256(state), "pgn_sha256": sha256(pgn)}
 
 
-def train_and_compare(cfg, milestone, frozen, teacher_net, teacher_checkpoint):
+def train_and_compare(cfg, milestone, frozen, teacher_net, teacher_checkpoint, pack):
     arms = list(ARMS)
     summary = {"candidates": [], "teacher_network": str(teacher_net),
                "teacher_network_sha256": sha256(teacher_net),
@@ -431,7 +431,7 @@ def train_and_compare(cfg, milestone, frozen, teacher_net, teacher_checkpoint):
                "opening_set_sha256": sha256(cfg["openings"]),
                "rule": "The prior teacher remains unless both fixed-node and time SPRTs accept H1"}
     for arm in arms:
-        net, checkpoint, result = run_training_arm(cfg, milestone, arm, teacher_checkpoint)
+        net, checkpoint, result = run_training_arm(cfg, milestone, arm, teacher_checkpoint, pack)
         tests = {
             "nodes_2000": run_sprt(cfg, milestone, arm, net, teacher_net, "nodes", 2000),
             "tc_3+0.03": run_sprt(cfg, milestone, arm, net, teacher_net, "tc", "3+0.03"),
@@ -548,6 +548,7 @@ def milestone_worker(cfg, frozen, prefix_state, stop):
                 continue
         if threshold != cfg["target_positions"]:
             milestone = Path(cfg["campaign_root"]) / "milestones" / f"{threshold // 1_000_000:02d}m" / f"attempt-{state['attempt']:02d}"
+            pack = milestone / "pack"
         teacher = state.get("teacher") or {"network": cfg["teacher"], "checkpoint": cfg["n3_checkpoint"]}
         for key in ("network", "checkpoint"):
             if not Path(teacher[key]).is_file():
@@ -556,7 +557,12 @@ def milestone_worker(cfg, frozen, prefix_state, stop):
             raise RuntimeError("promoted teacher network hash mismatch")
         if teacher.get("checkpoint_sha256") and sha256(teacher["checkpoint"]) != teacher["checkpoint_sha256"]:
             raise RuntimeError("promoted teacher checkpoint hash mismatch")
-        strength = train_and_compare(cfg, milestone, frozen, Path(teacher["network"]), Path(teacher["checkpoint"]))
+        # The final milestone reuses root/pack. Never read or duplicate a nonexistent
+        # milestones/25m-final/pack. Bind the actual training path to the passed gate.
+        _, actual_pack_sha = verify_dataset_count(pack)
+        if actual_pack_sha != report["pack_manifest_sha256"]:
+            raise RuntimeError("training pack manifest changed after quality gate")
+        strength = train_and_compare(cfg, milestone, frozen, Path(teacher["network"]), Path(teacher["checkpoint"]), pack)
         state["completed"].append({"threshold_positions": threshold,
                                    "quality_report": sha256(milestone / "quality-gate.json"),
                                    "strength_report": sha256(milestone / "candidate-strength.json")})

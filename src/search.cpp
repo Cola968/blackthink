@@ -51,6 +51,24 @@ void Search::check_limits() {
   if ((nodes_ & 1023) == 0 && hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_) stop = true;
 }
 
+// Diagnostic only: a hand-written progress gradient restricted to KQK/KQKN.
+// This is neither a tablebase nor a claim that every such position is won.
+static int geometry_eval(const Position& pos, int base) {
+  const int count = __builtin_popcountll(pos.occupied());
+  if (count != 3 && count != 4) return base;
+  for (Color c : {WHITE, BLACK}) {
+    if (__builtin_popcountll(pos.occupied(c)) != 2 || !pos.pieces(c, QUEEN)) continue;
+    if (count == 4 && !pos.pieces(~c, KNIGHT)) continue;
+    const int k = pos.king_sq(~c), own = pos.king_sq(c);
+    const int f = k % 8, r = k / 8;
+    const int edge = std::min({f, 7-f, r, 7-r});
+    const int distance = std::max(std::abs(f-own%8), std::abs(r-own/8));
+    const int progress = 100 * (3-edge) + 40 * (7-distance);
+    return base + (pos.side == c ? progress : -progress);
+  }
+  return base;
+}
+
 bool Search::is_repetition() const {
   // A repetition of a position on the current search path (root included) is scored as a
   // draw, because the side that repeated could keep repeating. A position that only occurred
@@ -181,7 +199,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
   if (is_repetition() || pos_.insufficient_material()) return 0;
   bool in_check = pos_.in_check();
-  if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
+  if (ply >= MAX_PLY) return in_check ? 0 : (params.endgame_geometry ? geometry_eval(pos_, ev_.evaluate(pos_)) : ev_.evaluate(pos_));
 
   MoveList all;
   if (in_check) {
@@ -203,7 +221,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
 
   int best = -VALUE_INF;
   if (!in_check) {
-    best = ev_.evaluate(pos_);  // stand pat
+    best = (params.endgame_geometry ? geometry_eval(pos_, ev_.evaluate(pos_)) : ev_.evaluate(pos_));  // stand pat
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
   }
@@ -260,7 +278,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   check_limits();
   if (stop) return 0;
   seldepth_ = std::max(seldepth_, ply);
-  if (ply >= MAX_PLY) return ev_.evaluate(pos_);
+  if (ply >= MAX_PLY) return (params.endgame_geometry ? geometry_eval(pos_, ev_.evaluate(pos_)) : ev_.evaluate(pos_));
 
   // Preserve mate/stalemate precedence but defer full move generation until needed.
   if (!has_legal_move(pos_)) return in_check ? -VALUE_MATE + ply : 0;
@@ -283,7 +301,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // Static evaluation, computed once per node (not meaningful in check).
   // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
-  const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
+  const int raw_eval = in_check ? -VALUE_INF : (params.endgame_geometry ? geometry_eval(pos_, ev_.evaluate(pos_)) : ev_.evaluate(pos_));
   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
   stack_eval_[ply] = static_eval;
   const bool improving = !in_check && ply >= 2 && stack_eval_[ply - 2] > -VALUE_INF && static_eval > stack_eval_[ply - 2];

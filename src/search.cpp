@@ -471,6 +471,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   first_iteration_done_ = false;
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
+  int stable_iterations = 0;
+  int instability_left = 0;
 
   for (int depth = 1; depth <= max_depth; ++depth) {
     if (worker_id_ && depth > 3 && (depth + worker_id_) % 5 == 0) continue;
@@ -510,6 +512,9 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       if (depth == 1 && pv_len_[0] > 0) res.best = pv_[0][0];
       break;
     }
+    const Move previous_best = res.best;
+    const int previous_score = res.score;
+    const int previous_depth = res.depth;
     if (pv_len_[0] > 0) {
       completed_len = pv_len_[0];
       std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
@@ -534,7 +539,21 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (timed && !pondering && (root.n == 1 || std::abs(res.score) >= VALUE_MATE_BOUND)) break;
     // With a game clock, don't start an iteration that would likely overrun the soft limit;
     // with a fixed movetime the hard limit simply cuts the last iteration.
-    if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ / 2) break;
+    if (timed && !pondering && limits.movetime < 0) {
+      std::int64_t effective_soft = soft_ms_;
+      if (params.adaptive_time && previous_depth >= 4 && res.depth > previous_depth) {
+        const bool changed = !(res.best == previous_best);
+        const bool falling = previous_score - res.score >= 40;
+        if (changed || falling) { instability_left = 2; stable_iterations = 0; }
+        else { instability_left = std::max(0, instability_left - 1); ++stable_iterations; }
+        if (instability_left > 0) effective_soft = std::min(hard_ms_, 2 * soft_ms_);
+        else if (stable_iterations >= 3) effective_soft = std::max<std::int64_t>(1, 3 * soft_ms_ / 4);
+        if (info) info("info string AdaptiveTime soft " + std::to_string(effective_soft) +
+                       " hard " + std::to_string(hard_ms_) + " changed " + std::to_string(changed) +
+                       " falling " + std::to_string(falling));
+      }
+      if (ms >= effective_soft / 2) break;
+    }
   }
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);

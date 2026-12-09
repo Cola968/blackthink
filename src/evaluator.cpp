@@ -96,3 +96,4 @@ bool Evaluator::top_matches_refresh(const Position& pos) const {
   return true;
 }
 }  // namespace bt
+

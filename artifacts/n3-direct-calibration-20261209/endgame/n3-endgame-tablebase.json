@@ -1,0 +1,205 @@
+[
+  {
+    "ply": 139,
+    "fen": "5Q2/4k1K1/8/8/3n4/8/8/8 b - - 0 70",
+    "category": "loss",
+    "dtz": -30,
+    "dtm": -34,
+    "top_moves": [
+      {
+        "uci": "e7e6",
+        "san": "Ke6",
+        "category": "win",
+        "dtz": 29,
+        "dtm": 33
+      },
+      {
+        "uci": "e7d7",
+        "san": "Kd7",
+        "category": "win",
+        "dtz": 19,
+        "dtm": 23
+      }
+    ]
+  },
+  {
+    "ply": 140,
+    "fen": "5Q2/6K1/4k3/8/3n4/8/8/8 w - - 1 71",
+    "category": "win",
+    "dtz": 29,
+    "dtm": 33,
+    "top_moves": [
+      {
+        "uci": "f8f7",
+        "san": "Qf7+",
+        "category": "loss",
+        "dtz": -28,
+        "dtm": -32
+      },
+      {
+        "uci": "f8e8",
+        "san": "Qe8+",
+        "category": "loss",
+        "dtz": -28,
+        "dtm": -32
+      },
+      {
+        "uci": "g7g6",
+        "san": "Kg6",
+        "category": "loss",
+        "dtz": -28,
+        "dtm": -32
+      }
+    ]
+  },
+  {
+    "ply": 159,
+    "fen": "8/Q7/5K2/8/3n4/4k3/8/8 b - - 20 80",
+    "category": "loss",
+    "dtz": -26,
+    "dtm": -30,
+    "top_moves": [
+      {
+        "uci": "e3d3",
+        "san": "Kd3",
+        "category": "win",
+        "dtz": 25,
+        "dtm": 29
+      },
+      {
+        "uci": "e3e4",
+        "san": "Ke4",
+        "category": "win",
+        "dtz": 25,
+        "dtm": 29
+      },
+      {
+        "uci": "e3d2",
+        "san": "Kd2",
+        "category": "win",
+        "dtz": 1,
+        "dtm": 13
+      }
+    ]
+  },
+  {
+    "ply": 179,
+    "fen": "8/Q7/8/5K2/8/5n2/4k3/8 b - - 40 90",
+    "category": "loss",
+    "dtz": -18,
+    "dtm": -22,
+    "top_moves": [
+      {
+        "uci": "e2d3",
+        "san": "Kd3",
+        "category": "win",
+        "dtz": 17,
+        "dtm": 21
+      },
+      {
+        "uci": "f3d2",
+        "san": "Nd2",
+        "category": "win",
+        "dtz": 15,
+        "dtm": 21
+      },
+      {
+        "uci": "f3e1",
+        "san": "Ne1",
+        "category": "win",
+        "dtz": 15,
+        "dtm": 17
+      }
+    ]
+  },
+  {
+    "ply": 199,
+    "fen": "8/Q7/8/6K1/2n5/3k4/8/8 b - - 60 100",
+    "category": "loss",
+    "dtz": -30,
+    "dtm": -34,
+    "top_moves": [
+      {
+        "uci": "d3e4",
+        "san": "Ke4",
+        "category": "win",
+        "dtz": 29,
+        "dtm": 33
+      },
+      {
+        "uci": "c4d2",
+        "san": "Nd2",
+        "category": "win",
+        "dtz": 25,
+        "dtm": 29
+      },
+      {
+        "uci": "c4e3",
+        "san": "Ne3",
+        "category": "win",
+        "dtz": 25,
+        "dtm": 29
+      }
+    ]
+  },
+  {
+    "ply": 219,
+    "fen": "8/8/8/6K1/4k3/4n3/8/1Q6 b - - 80 110",
+    "category": "blessed-loss",
+    "dtz": -30,
+    "dtm": -34,
+    "top_moves": [
+      {
+        "uci": "e4d4",
+        "san": "Kd4",
+        "category": "cursed-win",
+        "dtz": 29,
+        "dtm": 33
+      },
+      {
+        "uci": "e4e5",
+        "san": "Ke5",
+        "category": "cursed-win",
+        "dtz": 29,
+        "dtm": 33
+      },
+      {
+        "uci": "e4f3",
+        "san": "Kf3",
+        "category": "win",
+        "dtz": 15,
+        "dtm": 21
+      }
+    ]
+  },
+  {
+    "ply": 238,
+    "fen": "8/6K1/8/4k3/1Q3n2/8/8/8 w - - 99 120",
+    "category": "cursed-win",
+    "dtz": 31,
+    "dtm": 35,
+    "top_moves": [
+      {
+        "uci": "b4e1",
+        "san": "Qe1+",
+        "category": "blessed-loss",
+        "dtz": -30,
+        "dtm": -34
+      },
+      {
+        "uci": "b4c3",
+        "san": "Qc3+",
+        "category": "blessed-loss",
+        "dtz": -30,
+        "dtm": -34
+      },
+      {
+        "uci": "b4c4",
+        "san": "Qc4",
+        "category": "blessed-loss",
+        "dtz": -30,
+        "dtm": -34
+      }
+    ]
+  }
+]

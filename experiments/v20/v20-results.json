@@ -1,0 +1,446 @@
+{
+  "V18-combo-vs-V18-base-n3-v20-replication": {
+    "attempted": 48,
+    "scheduled": 48,
+    "WDL": [
+      21,
+      11,
+      13
+    ],
+    "unfinished": 3,
+    "complete_pairs": 21,
+    "elo": 58.45121427129523,
+    "ci95_bootstrap": [
+      -8.273839543940408,
+      129.8044366054017
+    ],
+    "all_game_score_bounds": [
+      0.5520833333333334,
+      0.6145833333333334
+    ],
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "clock",
+      "budget": 3000,
+      "increment_ms": 30,
+      "start": 1000,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992",
+      "params": {
+        "UnstableTM": 1
+      },
+      "candidate_binary_sha256": "7c2944df3ad070ff5e692d9ea924866a4e0c7071bf4d8523b688fa450609b013"
+    },
+    "independently_verified": true
+  },
+  "V18-fast-vs-V18-base-n3-v20-clock": {
+    "attempted": 48,
+    "scheduled": 48,
+    "WDL": [
+      24,
+      9,
+      14
+    ],
+    "unfinished": 1,
+    "complete_pairs": 23,
+    "elo": 76.75421049556529,
+    "ci95_bootstrap": [
+      7.554137664149561,
+      161.82823502842024
+    ],
+    "all_game_score_bounds": [
+      0.59375,
+      0.6145833333333334
+    ],
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "clock",
+      "budget": 3000,
+      "increment_ms": 30,
+      "start": 900,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992",
+      "params": {},
+      "candidate_binary_sha256": "7c2944df3ad070ff5e692d9ea924866a4e0c7071bf4d8523b688fa450609b013"
+    },
+    "independently_verified": true
+  },
+  "V18-fast-vs-V18-base-n3-v20-replication": {
+    "attempted": 48,
+    "scheduled": 48,
+    "WDL": [
+      17,
+      14,
+      16
+    ],
+    "unfinished": 1,
+    "complete_pairs": 23,
+    "elo": 7.554137664149561,
+    "ci95_bootstrap": [
+      -53.284505029715945,
+      68.86438617089952
+    ],
+    "all_game_score_bounds": [
+      0.5,
+      0.5208333333333334
+    ],
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "clock",
+      "budget": 3000,
+      "increment_ms": 30,
+      "start": 1000,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992",
+      "params": {},
+      "candidate_binary_sha256": "7c2944df3ad070ff5e692d9ea924866a4e0c7071bf4d8523b688fa450609b013"
+    },
+    "independently_verified": true
+  },
+  "V18-recap-vs-V18-base-n3-v20-nodes": {
+    "attempted": 40,
+    "scheduled": 40,
+    "WDL": [
+      14,
+      10,
+      16
+    ],
+    "unfinished": 0,
+    "complete_pairs": 20,
+    "elo": -17.386277512436145,
+    "ci95_bootstrap": [
+      -107.53812491703198,
+      70.43650362227247
+    ],
+    "all_game_score_bounds": [
+      0.475,
+      0.475
+    ],
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "nodes",
+      "budget": 8000,
+      "increment_ms": null,
+      "start": 850,
+      "pairs": 20,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992",
+      "params": {
+        "RecaptureExt": 1
+      },
+      "candidate_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992"
+    },
+    "independently_verified": true
+  },
+  "V18-seeorder-vs-V18-base-n3-v20-clock": {
+    "attempted": 48,
+    "scheduled": 48,
+    "WDL": [
+      15,
+      13,
+      16
+    ],
+    "unfinished": 4,
+    "complete_pairs": 20,
+    "elo": -26.106692605036592,
+    "ci95_bootstrap": [
+      -107.53812491703198,
+      52.51156585572756
+    ],
+    "all_game_score_bounds": [
+      0.4479166666666667,
+      0.53125
+    ],
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "clock",
+      "budget": 3000,
+      "increment_ms": 30,
+      "start": 900,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992",
+      "params": {
+        "SEEOrder": 1
+      },
+      "candidate_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992"
+    },
+    "independently_verified": true
+  },
+  "V18-seeorder-vs-V18-base-n3-v20-nodes": {
+    "attempted": 40,
+    "scheduled": 40,
+    "WDL": [
+      17,
+      10,
+      13
+    ],
+    "unfinished": 0,
+    "complete_pairs": 20,
+    "elo": 34.860070287560106,
+    "ci95_bootstrap": [
+      -26.106692605036592,
+      107.53812491703201
+    ],
+    "all_game_score_bounds": [
+      0.55,
+      0.55
+    ],
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "nodes",
+      "budget": 8000,
+      "increment_ms": null,
+      "start": 850,
+      "pairs": 20,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992",
+      "params": {
+        "SEEOrder": 1
+      },
+      "candidate_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992"
+    },
+    "independently_verified": true
+  },
+  "V18-unstable-vs-V18-base-n3-v20-clock": {
+    "attempted": 48,
+    "scheduled": 48,
+    "WDL": [
+      19,
+      19,
+      9
+    ],
+    "unfinished": 1,
+    "complete_pairs": 23,
+    "elo": 68.86438617089952,
+    "ci95_bootstrap": [
+      -7.554137664149524,
+      152.61983699354732
+    ],
+    "all_game_score_bounds": [
+      0.59375,
+      0.6145833333333334
+    ],
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "clock",
+      "budget": 3000,
+      "increment_ms": 30,
+      "start": 900,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992",
+      "params": {
+        "UnstableTM": 1
+      },
+      "candidate_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992"
+    },
+    "independently_verified": true
+  },
+  "V18-unstable-vs-V18-base-n3-v20-replication": {
+    "attempted": 48,
+    "scheduled": 48,
+    "WDL": [
+      14,
+      16,
+      16
+    ],
+    "unfinished": 2,
+    "complete_pairs": 22,
+    "elo": -7.897623278302852,
+    "ci95_bootstrap": [
+      -88.73949984654254,
+      72.08313010020538
+    ],
+    "all_game_score_bounds": [
+      0.4583333333333333,
+      0.5
+    ],
+    "manifest": {
+      "protocol": "v18-pairs-v1",
+      "net_sha256": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+      "opening_sha256": "1963c561683b9d6562d0791d652b912d8f5640943544aa8cf4dbbec5cc99770c",
+      "referee_sha256": "8d739df718e5486c400c3c155566406f8d068f2540953eb19f665a1db87e69aa",
+      "runner_sha256": "bff9d86772a68c8da50a61a0630cb902f30cf21fcd73d571582d98967271d93c",
+      "fixed_runner_sha256": "bfe10603c0bc54012b5efe2d0a066131648cdf61c5982f5c30b24c09772c15a9",
+      "clock_runner_sha256": "9a75d7b91261423dcb24565e6b5df10b5b2e267c7cf5277106f751c6bf0c7fa8",
+      "mode": "clock",
+      "budget": 3000,
+      "increment_ms": 30,
+      "start": 1000,
+      "pairs": 24,
+      "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "cores": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "hash_mb": 16,
+      "ply_cap": 260,
+      "baseline_params": {
+        "BadCapLMR": 0
+      },
+      "baseline_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992",
+      "params": {
+        "UnstableTM": 1
+      },
+      "candidate_binary_sha256": "63c2ce2ea884f71f6e614840e26054e8f37929c233d357e260a47b41b98ae992"
+    },
+    "independently_verified": true
+  }
+}

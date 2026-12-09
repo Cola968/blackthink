@@ -29,12 +29,15 @@ WDL_UNKNOWN = 255
 
 
 def pack_board(board, score_cp, wdl, game_index):
-    pieces = sorted(board.piece_map().items())
-    if not 2 <= len(pieces) <= 32:
+    occupied = int(board.occupied)
+    if not 2 <= occupied.bit_count() <= 32:
         raise ValueError("a position needs 2..32 pieces")
+    # Piece order equals sorted(piece_map): ascending occupied square.
+    # Directly emit the nibbles, without allocating chess.Piece objects.
     nib = bytearray(16)
-    for k, (_sq, p) in enumerate(pieces):
-        code = (0 if p.color == chess.WHITE else 6) + (p.piece_type - 1)
+    white = board.occupied_co[chess.WHITE]
+    for k, sq in enumerate(chess.scan_forward(occupied)):
+        code = (0 if white & (1 << sq) else 6) + (board.piece_type_at(sq) - 1)
         nib[k // 2] |= code << (4 * (k % 2))
     if not -32768 <= score_cp <= 32767:
         raise ValueError("score outside int16")
@@ -158,11 +161,20 @@ def verify_pack(path):
         if not f["file"].startswith(f["split"] + "-"):
             raise ValueError("shard name does not match its split")
         for off in range(0, len(data), 32):
-            r = unpack_record(data[off:off + 32])
-            if r["wdl"] not in (0, 1, 2, WDL_UNKNOWN):
+            rec = data[off:off + 32]
+            occ, nib, _score, wdl, _stm, game = RECORD.unpack(rec)
+            # Same occupied-nibble checks as unpack_record, without building
+            # an unused per-square dictionary and chess.Piece objects.
+            count = occ.bit_count()
+            if count > 32:
+                raise ValueError("invalid occupancy")
+            for k in range(count):
+                if (nib[k // 2] >> (4 * (k % 2)) & 15) > 11:
+                    raise ValueError("invalid piece code")
+            if wdl not in (0, 1, 2, WDL_UNKNOWN):
                 raise ValueError("invalid wdl")
-            games[f["split"]].add(r["game_index"])
-            key = network_key(data[off:off + 32])
+            games[f["split"]].add(game)
+            key = network_key(rec)
             dups += key in seen_keys
             seen_keys.add(key)
         total[f["split"]] += f["rows"]
@@ -196,3 +208,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

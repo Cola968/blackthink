@@ -1,0 +1,46 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,7 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int attack_order = 0; // root move-ordering only
+   int attack_pressure = 0; // experimental, 0 retains unmodified evaluation
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -187,6 +187,14 @@
+     else {
+       s = history_[pos_.side][m.from()][m.to()];
+       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
++      if (ply == 0 && params.attack_order && __builtin_popcountll(pos_.occupied()) >= 18) {
++        const int k = pos_.king_sq(~pos_.side);
++        const auto type=type_of(pos_.piece_on(m.from()));
++        if (k>=0 && k<64 && type!=KING && type!=PAWN) {
++          const auto weight=[&](int sq) { return 2*int((zone2[k]>>sq)&1)+int((zone3[k]>>sq)&1); };
++          s += 32*(weight(m.to())-weight(m.from()));
++        }
++      }
+     }
+     scores[i] = s;
+   }
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -12,6 +12,7 @@
+ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
++      {"AttackOrder", &SearchParams::attack_order, 0, 0, 1},
+       {"AttackPressure", &SearchParams::attack_pressure, 0, 0, 4},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+@@ -181,7 +182,7 @@
+     try {
+       search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
+       search_.apply_params();
+-      if (name == "AttackPressure") { search_.clear(); for (auto& h : helpers_) h->clear(); }
++      if (name == "AttackPressure" || name == "AttackOrder") { search_.clear(); for (auto& h : helpers_) h->clear(); }
+     } catch (...) {}
+   } else if (name == "EvalFile") {
+     // Empty (or "<empty>") selects the classical evaluation. A file that fails validation is rejected and the

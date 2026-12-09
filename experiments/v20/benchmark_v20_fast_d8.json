@@ -1,0 +1,118 @@
+{
+  "identical_results": true,
+  "summary": {
+    "base": 2434738.5,
+    "control": 2428194.0,
+    "fast": 2912052.0
+  },
+  "rows": [
+    {
+      "repeat": 0,
+      "variant": "fast",
+      "nps": 2733398,
+      "nodes": 445544
+    },
+    {
+      "repeat": 0,
+      "variant": "base",
+      "nps": 2461569,
+      "nodes": 445544
+    },
+    {
+      "repeat": 0,
+      "variant": "control",
+      "nps": 2448043,
+      "nodes": 445544
+    },
+    {
+      "repeat": 1,
+      "variant": "fast",
+      "nps": 2970293,
+      "nodes": 445544
+    },
+    {
+      "repeat": 1,
+      "variant": "base",
+      "nps": 2395397,
+      "nodes": 445544
+    },
+    {
+      "repeat": 1,
+      "variant": "control",
+      "nps": 1687666,
+      "nodes": 445544
+    },
+    {
+      "repeat": 2,
+      "variant": "fast",
+      "nps": 2503056,
+      "nodes": 445544
+    },
+    {
+      "repeat": 2,
+      "variant": "base",
+      "nps": 2448043,
+      "nodes": 445544
+    },
+    {
+      "repeat": 2,
+      "variant": "control",
+      "nps": 2357375,
+      "nodes": 445544
+    },
+    {
+      "repeat": 3,
+      "variant": "fast",
+      "nps": 2990228,
+      "nodes": 445544
+    },
+    {
+      "repeat": 3,
+      "variant": "control",
+      "nps": 2448043,
+      "nodes": 445544
+    },
+    {
+      "repeat": 3,
+      "variant": "base",
+      "nps": 2421434,
+      "nodes": 445544
+    },
+    {
+      "repeat": 4,
+      "variant": "fast",
+      "nps": 2912052,
+      "nodes": 445544
+    },
+    {
+      "repeat": 4,
+      "variant": "base",
+      "nps": 2448043,
+      "nodes": 445544
+    },
+    {
+      "repeat": 4,
+      "variant": "control",
+      "nps": 2408345,
+      "nodes": 445544
+    },
+    {
+      "repeat": 5,
+      "variant": "fast",
+      "nps": 2912052,
+      "nodes": 445544
+    },
+    {
+      "repeat": 5,
+      "variant": "control",
+      "nps": 2461569,
+      "nodes": 445544
+    },
+    {
+      "repeat": 5,
+      "variant": "base",
+      "nps": 1864200,
+      "nodes": 445544
+    }
+  ]
+}

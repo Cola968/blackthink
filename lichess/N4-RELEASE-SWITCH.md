@@ -107,3 +107,38 @@ duplicate it or use its host for Lichess games. Record completion, opponent
 time forfeits, rating estimate and uncertainty only from completed raw
 results and the analysis report. Publish the absolute Elo result separately
 from the technical N4 release decision.
+
+
+## Production compatibility blocker found 2026-12-10
+
+Do not apply the switch yet, even though the N4-vs-N3 network comparisons
+passed. The evidence and production runtime are not the same release:
+
+- The accepted production binary is V11+N3, SHA-256
+  b6358abbd2387fe832c382483fe7c78ee7a002353ae08bb6d93e2c31a9d37422,
+  built from the frozen V11 source snapshot.
+- The N4 network header is BTNN v2, feature count 6144, hidden size 256,
+  output-bucket flag 1. The frozen V11 loader expects feature count 768 and
+  rejects any nonzero flag. Its evaluator also uses the older piece-count
+  bucket. The N4 network therefore cannot be safely loaded by the current
+  production binary.
+- The binary used for the N4-vs-N3 comparisons is SHA-256
+  355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3.
+  Its source worktree is dirty at base commit c3faecf; the local diff includes
+  move generation, NNUE/evaluator, SEE, position and search changes. The
+  search diff changes quiescence and negamax/pruning. The network comparisons
+  held that candidate binary fixed, so they confirm the network only in that
+  search environment; they do not approve those search changes for V11.
+- The N4 and N3 paired logs bind the candidate binary hash above. They do not
+  bind the frozen V11 production binary.
+
+The independent external Elo run is not the blocker. Before activation, a
+production-safe engine must support BTNN v2/A2 and the material-bucket
+semantics while retaining the approved production search, then pass the
+hash-bound UCI/network-load, time-control, process and release checks. Do not
+substitute the dirty candidate binary, relabel its evidence, or disable this
+gate.
+
+The Oracle install bundle is still N3-only and the browser has no authenticated
+OCI session or configured SSH target at this time. The Windows branch
+supervisor also cannot provide service while the PC is powered off.

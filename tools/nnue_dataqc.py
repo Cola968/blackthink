@@ -54,7 +54,28 @@ def opening_keys(root):
 
 
 def spearman(x, y):
-    rx, ry = np.argsort(np.argsort(x)), np.argsort(np.argsort(y))
+    """Spearman correlation with average ranks for tied values."""
+    x, y = np.asarray(x), np.asarray(y)
+    if x.ndim != 1 or y.ndim != 1 or len(x) != len(y):
+        raise ValueError("Spearman inputs must be one-dimensional and have equal length")
+    if len(x) < 2:
+        return 0.0
+
+    def average_ranks(values):
+        order = np.argsort(values, kind="mergesort")
+        ranks = np.empty(len(values), dtype=np.float64)
+        i = 0
+        while i < len(order):
+            j = i + 1
+            while j < len(order) and values[order[j]] == values[order[i]]:
+                j += 1
+            ranks[order[i:j]] = (i + 1 + j) / 2.0
+            i = j
+        return ranks
+
+    rx, ry = average_ranks(x), average_ranks(y)
+    if np.ptp(rx) == 0 or np.ptp(ry) == 0:
+        return 0.0
     return float(np.corrcoef(rx, ry)[0, 1])
 
 
@@ -120,7 +141,7 @@ def main():
           f"| pieces p5 / p50 / p95 | {st['piece_count_p05_p50_p95']} | {sv['piece_count_p05_p50_p95']} |",
           f"| rows per output bucket 0..7 | {st['bucket_rows']} | {sv['bucket_rows']} |", "",
           f"label sanity (train): Spearman(score bin, mean result) = {st['label_spearman']}; bins {st['label_curve']['score_bin_centre']} -> {[round(x, 3) for x in st['label_curve']['mean_result_stm']]}", "",
-          f"duplicates train {dup_train}, validation {dup_val}; train∩validation positions: {overlap_tv}; opening sets {ofiles} ({len(okeys)} positions): train rows equal to an opening position {overlap_open}, validation {overlap_open_val}",
+          f"duplicates train {dup_train}, validation {dup_val}; train)validation positions: {overlap_tv}; opening sets {ofiles} ({len(okeys)} positions): train rows equal to an opening position {overlap_open}, validation {overlap_open_val}",
           f"weak buckets (< {WEAK_BUCKET_ROWS} training rows): {weak}", "", "gates: " + ", ".join(f"{k} = {'PASS' if v else 'FAIL'}" for k, v in gates.items()),
           f"**all gates pass: {rep['all_gates_pass']}**"]
     a.out.with_suffix(".md").write_text("\n".join(md) + "\n")
@@ -129,3 +150,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -222,6 +222,28 @@ int main() {
     check(r.score < -500, "twofold repetition with game history is not a draw (" + format_score(r.score) + ")");
   }
 
+  // Restricted root searches are not full-position evaluations: neither a bad move
+  // nor a forced draw may poison the unrestricted transposition-table entry.
+  for (int lazy : {0, 1}) {
+    Position p;
+    p.set_fen("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1");
+    const Move quiet = parse_uci_move(p, "d1a1");
+    Limits restricted; restricted.depth = 1; restricted.searchmoves = {quiet};
+    Search s; s.params.lazy_legal = lazy;
+    TTEntry e;
+    auto bad = s.run(p, {}, restricted);
+    check(bad.best == quiet && bad.score < VALUE_MATE_BOUND, "restricted root returns requested non-mating move");
+    check(!s.tt.probe(p.key(), e), "restricted root does not publish an unrestricted TT score");
+    Limits full; full.depth = 1;
+    auto good = s.run(p, {}, full);
+    check(good.best.str() == "d1d8" && good.score == VALUE_MATE - 1, "unrestricted root finds mate in one");
+    check(s.tt.probe(p.key(), e) && e.bound == BOUND_EXACT && e.score == VALUE_MATE - 1,
+          "unrestricted root publishes exact mate score");
+    s.run(p, {}, restricted);
+    check(s.tt.probe(p.key(), e) && e.bound == BOUND_EXACT && e.score == VALUE_MATE - 1 && e.tt_move() == good.best,
+          "restricted root preserves previous unrestricted TT entry");
+  }
+
   // --- limits and control ---
   {
     Position p;

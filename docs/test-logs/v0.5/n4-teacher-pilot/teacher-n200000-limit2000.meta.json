@@ -1,0 +1,12 @@
+{
+  "cpu_s_per_position": 0.1133,
+  "engine_sha256": "355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3",
+  "labels": 2000,
+  "labels_sha256": "4b48d74e37f4381828fb3345cdd2c979db95fa57701493570966af7d8e983317",
+  "net_sha256": "f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1",
+  "nodes_limit": 200000,
+  "pilot_sha256": "62c11a5ad0c2edc51505e5c4edd59e81f4fc9aeb3929d62ef1c275f0040c4e6f",
+  "positions_per_s": 70.6,
+  "wall_s": 28.3,
+  "workers": 8
+}

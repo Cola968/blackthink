@@ -1,0 +1,21 @@
+{
+  "games": 6321,
+  "phases": {
+    "endgame": 5386,
+    "middlegame": 7176,
+    "opening": 6764
+  },
+  "pilot_sha256": "62c11a5ad0c2edc51505e5c4edd59e81f4fc9aeb3929d62ef1c275f0040c4e6f",
+  "rate_ppm": 7000,
+  "rows": 19326,
+  "schema": 1,
+  "seed": 20261210,
+  "shards": [
+    "train-000.jsonl",
+    "train-001.jsonl",
+    "train-002.jsonl",
+    "train-003.jsonl"
+  ],
+  "source": "blackthink-n4-fast-v5-2026-12-09\\set",
+  "source_manifest_sha256": "15db78acecc076e7aaddec7eaedb717774e9ba060df03cfdb20a903d96beae5a"
+}

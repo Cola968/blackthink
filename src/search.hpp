@@ -58,6 +58,7 @@ struct SearchParams {
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
   int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
   int cont4 = 0;         // continuation history also on the move four plies back
+  int qmate_guard = 0;  // experimental: retain direct mating captures rejected by SEE/delta
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
@@ -110,9 +111,12 @@ class Search {
   Evaluator ev_;
 
  private:
+  friend struct SearchRegressionAccess; // narrow test seam for singular-exclusion verification
   int negamax(int depth, int alpha, int beta, int ply);
   int qsearch(int alpha, int beta, int ply);
   bool is_repetition() const;
+  U64 tt_key() const;
+  std::uint64_t eval_revision_ = 0;
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;

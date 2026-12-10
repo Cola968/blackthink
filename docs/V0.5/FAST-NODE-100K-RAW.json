@@ -1,0 +1,24 @@
+{
+  "input_sha256": {
+    "/workspace/scratch/0ad8644853cc/calibration/v11/blackthink": "657667e6ebc8b4ccd6db2a97acdb38dbc534f82eddead681808175a019432002",
+    "/workspace/scratch/0ad8644853cc/calibration/v11/artifacts/n3-verified/n3-best-verified.bnn": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "calibration/calibration-openings.txt": "b8615e556f710fe0948e84fedea0df223547a316f076c7c0a8dc739fe7466304"
+  },
+  "runs": [
+    {
+      "nodes": 100000,
+      "trial": 0,
+      "arm": "standard",
+      "seconds": 17.05178679400001
+    },
+    {
+      "nodes": 100000,
+      "trial": 0,
+      "arm": "fast",
+      "seconds": 17.234572953999987
+    }
+  ],
+  "median_ratios": {
+    "100000": 0.9893942158887346
+  }
+}

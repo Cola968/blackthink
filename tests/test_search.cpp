@@ -200,6 +200,30 @@ int main() {
     check(r.score == 0, "K+N vs K scores 0");
   }
 
+  // Dead positions: bishops confined to the same square colour cannot mate,
+  // including extra bishops from promotions. Opposite colours or any knight can
+  // permit a cooperative mating position and must not be declared dead.
+  {
+    const struct { const char* fen; bool dead; } bishop_cases[] = {
+      {"7k/8/8/8/8/8/2b5/K1B5 w - - 0 1", false}, // c1/c2 opposite
+      {"7k/8/8/8/8/1b6/8/K1B5 w - - 0 1", false}, // c1/b3 opposite
+      {"7k/8/8/8/8/2b5/8/K1B5 w - - 0 1", true},  // c1/c3 same
+      {"7k/8/8/8/5B2/2b5/8/K1B5 w - - 0 1", true}, // promoted bishop on f4, same colour
+      {"7k/8/8/8/4B3/8/8/K1B5 w - - 0 1", false},
+      {"7k/8/8/8/8/2n5/8/K1B5 w - - 0 1", false},
+      {"7k/8/8/8/8/2b5/P7/K1B5 w - - 0 1", false},
+    };
+    for (auto c : bishop_cases) {
+      Position p;
+      bool valid = p.set_fen(c.fen);
+      check(valid && p.insufficient_material() == c.dead, std::string("dead material classification: ") + c.fen);
+      if (valid && c.dead) {
+        Search s; Limits l; l.depth = 2;
+        check(s.run(p, {}, l).score == 0, "dead bishop ending scores draw");
+      }
+    }
+  }
+
   // --- stalemate, 50-move rule, repetition ---
   {
     auto r = search_fen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", 3);

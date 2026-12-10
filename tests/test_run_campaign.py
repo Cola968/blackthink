@@ -1,14 +1,19 @@
 import json
+import importlib.util
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "tools" / "run_campaign.py"
+SPEC = importlib.util.spec_from_file_location("run_campaign", SCRIPT)
+RUN_CAMPAIGN = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(RUN_CAMPAIGN)
 
 
 class RunCampaignPreflightTests(unittest.TestCase):
@@ -64,22 +69,11 @@ class RunCampaignPreflightTests(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
     def test_normal_run_creates_output_and_invokes_sprt(self):
-        marker = self.root / "invoked"
-        fake = REPO / "tools" / "sprt.py"
-        original = fake.read_bytes() if fake.exists() else None
-        try:
-            fake.write_text("import os\nfrom pathlib import Path\nPath(os.environ['CAMPAIGN_TEST_MARKER']).write_text('yes')\n", encoding="utf-8")
-            env = os.environ.copy()
-            env["CAMPAIGN_TEST_MARKER"] = str(marker)
-            result = self.run_cli(env=env)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertTrue(marker.exists())
-            self.assertTrue((self.out / "trial.txt").exists())
-        finally:
-            if original is None:
-                fake.unlink(missing_ok=True)
-            else:
-                fake.write_bytes(original)
+        argv = [str(SCRIPT), str(self.manifest), "--bins", str(self.bins), "--out", str(self.out)]
+        with patch("sys.argv", argv), patch.object(RUN_CAMPAIGN.subprocess, "call", return_value=0) as call:
+            self.assertEqual(RUN_CAMPAIGN.main(), 0)
+        self.assertEqual(call.call_count, 1)
+        self.assertTrue((self.out / "trial.txt").exists())
 
     def test_pcr_pipeline_rejects_bad_stage_before_creating_state(self):
         root = self.root / "pcr-root"

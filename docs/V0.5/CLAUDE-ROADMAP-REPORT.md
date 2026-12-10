@@ -7,7 +7,7 @@ Order: Futility, SEEPrune (independent openings `balanced_8ply_confirm`), CorrHi
 Results: see table below (filled in as tests finish).
 | Candidate | Pairs | Elo [95 % CI] | SPRT | Regression | Commit of the log |
 |---|---|---|---|---|---|
-| (running: Futility) | | | | | |
+| Futility (N3, speed build, confirm openings, 10+0.1, claim_draw off) | 140 | +83.5 [+50.1,+118.4] | **H1 accepted** (LLR +2.85) | 5/5 | `2c09d4b` (`sprt-claimdraw-off/`) |
 Older data (3+0.03, `claim_draw=True`): `docs/test-logs/v0.5/sprt-claimdraw-on/` (kept separate). Speed build: H1 (+88.7 [+52.0,+127.5] at 10+0.1, tree-identical, quiet-machine NPS x1.49 classical / x2.19 N3).
 
 ## Phase 2: correction history (branch `claude/search-p2`, 5da288a)

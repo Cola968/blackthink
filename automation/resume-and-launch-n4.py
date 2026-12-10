@@ -7,6 +7,7 @@ overlap with the existing generator.
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 import re
@@ -17,28 +18,82 @@ import time
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
-WORKSPACE = ROOT.parent
-REPO = Path(os.environ.get("BLACKTHINK_REPO_ROOT", WORKSPACE / "n4-25m-boost-sync")).resolve()
-for _tools in (REPO / "tools", WORKSPACE / "blackthink-n4-rapid-iteration" / "tools", WORKSPACE / "blackthink-build-relay-20261210" / "Blackthink-N4-Build-Relay" / "sources" / "34-runner" / "tools"):
-    if _tools.is_dir() and str(_tools) not in sys.path:
-        sys.path.insert(0, str(_tools))
+# Path resolution. The script may live either inside the campaign directory
+# (<workspace>/<campaign>/automation/) or inside a repository checkout
+# (<workspace>/<repo>/automation/); in both layouts parents[2] is the shared
+# workspace. Supported overrides:
+#   BLACKTHINK_WORKSPACE          shared workspace holding engine/runtime/venv
+#   BLACKTHINK_N4_CAMPAIGN_ROOT   campaign directory (pack, gates, locks, logs)
+#   BLACKTHINK_REPO_ROOT          checkout whose tools/ the frozen night plan binds
+#   BLACKTHINK_PINNED_TOOLS       pinned exporter/sanity tools for D2-clean recovery
+SCRIPT = Path(__file__).resolve()
+DEFAULT_CAMPAIGN = "blackthink-n4-fast-v5-2026-12-09"
+
+
+def _env_path(name: str, default: Path | str) -> Path:
+    value = os.environ.get(name, "").strip()
+    return (Path(value).expanduser() if value else Path(default)).resolve()
+
+
+def _default_campaign_root(workspace: Path) -> Path:
+    here = SCRIPT.parents[1]
+    if (here / "campaign-config.json").is_file() and (here / "v5-launch.json").is_file():
+        return here
+    return workspace / DEFAULT_CAMPAIGN
+
+
+WORKSPACE = _env_path("BLACKTHINK_WORKSPACE", SCRIPT.parents[2])
+ROOT = _env_path("BLACKTHINK_N4_CAMPAIGN_ROOT", _default_campaign_root(WORKSPACE))
+REPO = _env_path("BLACKTHINK_REPO_ROOT", WORKSPACE / "n4-25m-boost-sync")
+TOOLS = REPO / "tools"
+# The pinned tools directory must take precedence over any same-named module
+# elsewhere on sys.path; establish this before any project import happens.
+while str(TOOLS) in sys.path:
+    sys.path.remove(str(TOOLS))
+sys.path.insert(0, str(TOOLS))
 AUTO = ROOT / "automation"
 
-PINNED_TOOLS = Path(r"C:\Users\astad\.codex\worktrees\blackthink-fast-export\blackthink\tools")
+PINNED_TOOLS = _env_path("BLACKTHINK_PINNED_TOOLS", r"C:\Users\astad\.codex\worktrees\blackthink-fast-export\blackthink\tools")
 FINAL_ROOT = ROOT / "d2clean-v1"
 FINAL_PACK = FINAL_ROOT / "pack"
-PYTHON = Path(__file__).resolve().parents[2] / "pytorch-v05-cu132" / "Scripts" / "python.exe"
-ENGINE = Path(__file__).resolve().parents[2] / "n4-fastgen-ryzen-2026-12-09" / "branch-builds" / "candidate-v5" / "blackthink.exe"
-N3_NET = Path(__file__).resolve().parents[2] / "blackthink-n4-production-2026-12-09" / "inputs" / "N3-best-verified.bnn"
-RUNTIME = Path(__file__).resolve().parents[2] / "llvm-mingw-20261202-ucrt-x86_64" / "bin"
+PYTHON = WORKSPACE / "pytorch-v05-cu132" / "Scripts" / "python.exe"
+ENGINE = WORKSPACE / "n4-fastgen-ryzen-2026-12-09" / "branch-builds" / "candidate-v5" / "blackthink.exe"
+N3_NET = WORKSPACE / "blackthink-n4-production-2026-12-09" / "inputs" / "N3-best-verified.bnn"
+RUNTIME = WORKSPACE / "llvm-mingw-20261202-ucrt-x86_64" / "bin"
 LAUNCH_INFO = ROOT / "v5-launch.json"
 MARKER = FINAL_ROOT / "campaign-complete.json"
 LOCK = ROOT / ".n4-campaign.lock"
 SUPERVISOR_LOCK = AUTO / "n4-python-supervisor.lock"
 LOG = AUTO / "n4-python-supervisor.log"
-BOT_STATE = Path(__file__).resolve().parents[2] / "blackthink-publish" / "lichess" / "campaign-state.json"
-BOT_STOP = Path(__file__).resolve().parents[2] / "blackthink-publish" / "lichess" / "logs" / "supervisor.stop"
+BOT_STATE = WORKSPACE / "blackthink-publish" / "lichess" / "campaign-state.json"
+BOT_STOP = WORKSPACE / "blackthink-publish" / "lichess" / "logs" / "supervisor.stop"
+RUNNER = TOOLS / "n4_night_train.py"
+# Keep the earlier failed preflight plan immutable; this output identity
+# binds the corrected, hash-verified gate/runner code.
+NIGHT_OUTPUT = ROOT / "milestones" / "25m-final" / "n4-night-run-2026-12-10-runtime-fix"
+NIGHT_NET_NAME = "A2-mat-h256-scratch"
+RUNTIME_DLLS = ("libc++.dll", "libunwind.dll")
+STRENGTH_MODES = (
+    ("fixed-100k-nodes", ["--nodes", "100000"]),
+    ("3plus003", ["--tc", "3+0.03"]),
+)
+EXPECTED_GATES = frozenset({
+    "D1_pack_verified_no_split_overlap",
+    "D2_no_opening_position_in_train",
+    "D3_labels_sane",
+    "D4_weak_buckets_reported_not_failed",
+    "D5_no_duplicates",
+    "D6_side_to_move_balance",
+})
+
+
+def import_tool(name: str):
+    """Import a project module and fail closed unless it came from the pinned TOOLS dir."""
+    module = importlib.import_module(name)
+    origin = Path(getattr(module, "__file__", "") or "").resolve()
+    if origin.parent != TOOLS:
+        raise ImportError(f"{name} resolved outside the pinned tools directory: {origin} (expected {TOOLS})")
+    return module
 
 
 def log(message: str) -> None:
@@ -69,7 +124,7 @@ def deploy_engine_runtime() -> None:
     """
     engine_dir = ENGINE.parent
     deployed = []
-    for name in ("libc++.dll", "libunwind.dll"):
+    for name in RUNTIME_DLLS:
         source = RUNTIME / name
         target = engine_dir / name
         if not source.is_file():
@@ -249,7 +304,8 @@ def build_verified_d2clean(env: dict[str, str]) -> None:
     log(f"D2_CLEAN_GATES_PASS rows={rows}; source pack preserved; final marker verified")
 
 
-def write_quality_gate() -> Path:
+def verify_quality_gate() -> dict:
+    """Run every D1-D6 / N3-sanity / provenance check and return the gate record. Read-only."""
     qc_json = FINAL_ROOT / "dataqc.json"
     qc_md = FINAL_ROOT / "dataqc.md"
     manifest_path = FINAL_PACK / "manifest.json"
@@ -258,16 +314,8 @@ def write_quality_gate() -> Path:
         if not path.is_file():
             raise RuntimeError(f"Missing final gate artifact: {path}")
     qc = json.loads(qc_json.read_text(encoding="utf-8"))
-    expected = {
-        "D1_pack_verified_no_split_overlap",
-        "D2_no_opening_position_in_train",
-        "D3_labels_sane",
-        "D4_weak_buckets_reported_not_failed",
-        "D5_no_duplicates",
-        "D6_side_to_move_balance",
-    }
     gates = qc.get("gates", {})
-    if qc.get("all_gates_pass") is not True or set(gates) != expected or not all(gates.values()):
+    if qc.get("all_gates_pass") is not True or set(gates) != EXPECTED_GATES or not all(gates.values()):
         raise RuntimeError("Full production D1-D6 gates did not pass")
     if qc.get("label_source") != "own" or not re.search(
         r"all gates pass:\s*\**True\**", qc_md.read_text(encoding="utf-8"), re.IGNORECASE
@@ -283,9 +331,7 @@ def write_quality_gate() -> Path:
     marker = json.loads(MARKER.read_text(encoding="utf-8"))
     if rows < 25_000_000 or int(marker.get("packed_positions", 0)) != rows:
         raise RuntimeError(f"Final pack count mismatch or shortfall: {rows}")
-    gate_path = FINAL_ROOT / "quality-gate.json"
-    gate_path.parent.mkdir(parents=True, exist_ok=True)
-    gate = {
+    return {
         "threshold_positions": 25_000_000,
         "actual_packed_positions": rows,
         "pack_manifest_sha256": sha(manifest_path),
@@ -296,6 +342,13 @@ def write_quality_gate() -> Path:
         "campaign_complete_sha256": sha(MARKER),
         "completed_utc": marker["completed_utc"],
     }
+
+
+def write_quality_gate() -> Path:
+    gate = verify_quality_gate()
+    rows = gate["actual_packed_positions"]
+    gate_path = FINAL_ROOT / "quality-gate.json"
+    gate_path.parent.mkdir(parents=True, exist_ok=True)
     serialized = json.dumps(gate, indent=2) + "\n"
     if gate_path.exists():
         if gate_path.read_text(encoding="utf-8") != serialized:
@@ -410,12 +463,10 @@ def wait_for_bot_games_to_finish() -> None:
 
 
 def run_training(env: dict[str, str], gate_path: Path) -> None:
-    runner = REPO / "tools" / "n4_night_train.py"
+    runner = RUNNER
     if not runner.is_file() or not PYTHON.is_file() or not ENGINE.is_file() or not N3_NET.is_file():
         raise RuntimeError("N4 runner or pinned training input is missing")
-    # Keep the earlier failed preflight plan immutable; this output identity
-    # binds the corrected, hash-verified gate/runner code.
-    output = ROOT / "milestones" / "25m-final" / "n4-night-run-2026-12-10-runtime-fix"
+    output = NIGHT_OUTPUT
     output.mkdir(parents=True, exist_ok=True)
     cmd = [
         str(PYTHON), str(runner),
@@ -437,7 +488,7 @@ def run_training(env: dict[str, str], gate_path: Path) -> None:
             raise RuntimeError(f"N4 training runner exited {result.returncode}; see {output / 'supervisor-training.log'}")
         time.sleep(120)
     run_report = output / "training" / "n3-run-report.json"
-    net = output / "training" / "A2-mat-h256-scratch.bnn"
+    net = output / "training" / f"{NIGHT_NET_NAME}.bnn"
     if not run_report.is_file() or not net.is_file():
         raise RuntimeError("N4 runner returned success without its exported network and run report")
     report = json.loads(run_report.read_text(encoding="utf-8"))
@@ -455,8 +506,7 @@ def run_strength_tests(env: dict[str, str], candidate_net: Path, output: Path) -
     openings = REPO / "tools" / "openings" / "balanced_8ply_confirm.txt"
     strength_dir = output / "strength-vs-n3"
     strength_dir.mkdir(parents=True, exist_ok=True)
-    sys.path.insert(0, str(REPO / "tools"))
-    from n4_boost_plan import engine_preflight
+    engine_preflight = import_tool("n4_boost_plan").engine_preflight
 
     threaded = engine_preflight(ENGINE, N3_NET)
     base_opts = ["--base-opt", "EvalFile=" + str(N3_NET), "--base-opt", "Hash=128"]
@@ -467,11 +517,7 @@ def run_strength_tests(env: dict[str, str], candidate_net: Path, output: Path) -
     common = ["--candidate", str(ENGINE), "--baseline", str(ENGINE), *candidate_opts, *base_opts,
               "--openings", str(openings), "--concurrency", "1", "--max-pairs", "200",
               "--elo0", "0", "--elo1", "10", "--alpha", ".05", "--beta", ".05", "--min-pairs", "40"]
-    modes = [
-        ("fixed-100k-nodes", ["--nodes", "100000"]),
-        ("3plus003", ["--tc", "3+0.03"]),
-    ]
-    for name, budget in modes:
+    for name, budget in STRENGTH_MODES:
         prefix = strength_dir / name
         command = [str(PYTHON), str(sprt), *common, *budget,
                    "--state", str(prefix.with_suffix(".jsonl")), "--pgn", str(prefix.with_suffix(".pgn"))]
@@ -488,31 +534,148 @@ def run_strength_tests(env: dict[str, str], candidate_net: Path, output: Path) -
             time.sleep(60)
 
 
-def check_only() -> list[str]:
-    """Validate imports and configuration without acquiring locks or launching jobs."""
+# --- Read-only safety modes -------------------------------------------------
+# Neither mode may acquire a lock, write to the campaign/log, or start a
+# subprocess. They only read files and import side-effect-free project modules.
+
+def _runtime_status() -> list[str]:
+    """Problems with the engine-side runtime DLLs, read-only."""
     problems = []
-    for path in (REPO / "tools", WORKSPACE / "blackthink-n4-rapid-iteration" / "tools"):
-        if path.is_dir() and str(path) not in sys.path:
-            sys.path.insert(0, str(path))
-    for module in ("n4_boost_plan", "audit_wdl_pack", "n4_make_recipes"):
-        try:
-            __import__(module)
-        except Exception as exc:
-            problems.append(f"import {module}: {type(exc).__name__}: {exc}")
-    for label, path in (("campaign root", ROOT), ("repo tools", REPO / "tools"), ("Python", PYTHON)):
-        if not path.exists():
-            problems.append(f"missing {label}: {path}")
+    for name in RUNTIME_DLLS:
+        source, target = RUNTIME / name, ENGINE.parent / name
+        if not source.is_file():
+            problems.append(f"pinned compiler runtime missing: {source}")
+        elif target.exists() and sha(target) != sha(source):
+            problems.append(f"runtime DLL beside engine differs from pinned toolchain: {target}")
     return problems
 
 
-def dry_run_plan() -> list[str]:
-    """Describe the normal gate sequence; never execute subprocesses."""
-    return ["runtime preflight", "D2-clean pack derivation if required", "D1-D6 and N3-sanity gates",
-            "quality-gate verification", "GPU-idle check", "training only after explicit normal mode"]
+def _training_complete() -> bool:
+    """True when the night run's exported net matches its run report. Read-only."""
+    report = NIGHT_OUTPUT / "training" / "n3-run-report.json"
+    net = NIGHT_OUTPUT / "training" / f"{NIGHT_NET_NAME}.bnn"
+    if not report.is_file() or not net.is_file():
+        return False
+    return json.loads(report.read_text(encoding="utf-8")).get("net_sha256") == sha(net)
 
-def main() -> int:
+
+def _frozen_plan_problems() -> list[str]:
+    """Verify the night plan's frozen input hashes, as the runner will. Read-only."""
+    plan_path = NIGHT_OUTPUT / "night-plan.json"
+    if not plan_path.is_file():
+        return []
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    problems = []
+    for key, value in plan.get("files", {}).items():
+        path = Path(value)
+        if not path.is_file():
+            problems.append(f"frozen night-plan input missing: {key} -> {path}")
+        elif sha(path) != plan.get("sha256", {}).get(key):
+            problems.append(f"frozen night-plan input changed: {key} -> {path}")
+    runner = plan.get("files", {}).get("n4_night_train.py")
+    if runner and Path(runner).resolve() != RUNNER.resolve():
+        problems.append(f"night plan binds runner {runner}, but this supervisor would use {RUNNER}")
+    return problems
+
+
+def check_only() -> tuple[list[str], list[str]]:
+    """Validate paths, imports and every gate without locks, writes or subprocesses.
+
+    Returns (problems, notes). Any problem means normal mode must not start.
+    """
+    problems: list[str] = []
+    notes = [f"campaign={ROOT}", f"repo={REPO}", f"tools={TOOLS}", f"workspace={WORKSPACE}"]
+    for label, path in (("campaign root", ROOT), ("repo tools", TOOLS), ("N4 runner", RUNNER),
+                        ("training Python", PYTHON), ("engine", ENGINE), ("N3 net", N3_NET),
+                        ("compiler runtime", RUNTIME)):
+        if not path.exists():
+            problems.append(f"missing {label}: {path}")
+    for module in ("n4_boost_plan", "n4_boost_execute", "audit_wdl_pack", "n4_make_recipes", "sprt"):
+        try:
+            import_tool(module)
+        except Exception as exc:
+            problems.append(f"import {module}: {type(exc).__name__}: {exc}")
+    problems += _runtime_status()
+    if MARKER.is_file():
+        try:
+            gate = verify_quality_gate()
+        except Exception as exc:
+            problems.append(f"D1-D6/N3-sanity gate: {type(exc).__name__}: {exc}")
+        else:
+            notes.append(f"gates D1-D6 + N3-sanity pass rows={gate['actual_packed_positions']}")
+            gate_path = FINAL_ROOT / "quality-gate.json"
+            if gate_path.exists() and gate_path.read_text(encoding="utf-8") != json.dumps(gate, indent=2) + "\n":
+                problems.append(f"existing quality gate differs from verified evidence: {gate_path}")
+    else:
+        notes.append("D2-clean marker absent; normal mode would derive and gate a new pack first")
+    try:
+        problems += _frozen_plan_problems()
+        notes.append("N4 training: " + ("verified complete; runner will skip retraining" if _training_complete()
+                                         else "not complete; normal mode would train"))
+    except Exception as exc:
+        problems.append(f"night-run state unreadable: {type(exc).__name__}: {exc}")
+    return problems, notes
+
+
+def dry_run_plan() -> list[str]:
+    """Describe what normal mode would do, step by step. Never executes anything."""
+    steps = [f"acquire supervisor lock {SUPERVISOR_LOCK}"]
+    steps.append(f"deploy runtime DLLs {', '.join(RUNTIME_DLLS)} beside {ENGINE.parent}"
+                 + (" (refuses: mismatch)" if _runtime_status() else " (idempotent)"))
+    if MARKER.is_file():
+        steps.append("D2-clean marker present: skip pack derivation")
+    else:
+        steps.append(f"derive D2-clean pack {FINAL_PACK}; run pack verify, D1-D6 QC and N3-sanity")
+    steps.append(f"verify D1-D6 + N3-sanity gate evidence; write/compare {FINAL_ROOT / 'quality-gate.json'}")
+    steps.append("wait for 3 consecutive idle GPU samples (no competing trainer)")
+    if _training_complete():
+        steps.append(f"run {RUNNER.name} --execute: verified completed run detected, no retraining")
+    else:
+        steps.append(f"run {RUNNER.name} --execute into {NIGHT_OUTPUT} (N4 H256 QAT, up to 2 attempts)")
+    steps.append("verify exported net checksum against run report")
+    steps.append(f"wait for Lichess bot to be quiet and gracefully paused ({BOT_STOP.name})")
+    steps.append("recheck pilot export (skips if already verified)")
+    for name, _ in STRENGTH_MODES:
+        state = NIGHT_OUTPUT / "strength-vs-n3" / f"{name}.jsonl"
+        steps.append(f"SPRT vs N3 mode={name} (resumable" + (", state present)" if state.is_file() else ")"))
+    return steps
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check-only", action="store_true",
+                      help="validate paths, imports and all gates; no locks, writes or subprocesses")
+    mode.add_argument("--dry-run", action="store_true",
+                      help="print the steps normal mode would take; no locks, writes or subprocesses")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    if args.check_only or args.dry_run:
+        # Read-only modes: handled before any lock, log write or subprocess.
+        sys.dont_write_bytecode = True
+        if args.dry_run:
+            try:
+                for number, step in enumerate(dry_run_plan(), 1):
+                    print(f"DRY_RUN {number:02d} {step}", flush=True)
+            except Exception as exc:
+                print(f"DRY_RUN_ERROR {type(exc).__name__}: {exc}", flush=True)
+                return 1
+            print("DRY_RUN_COMPLETE; nothing was executed", flush=True)
+            return 0
+        problems, notes = check_only()
+        for note in notes:
+            print(f"CHECK_ONLY_NOTE {note}", flush=True)
+        for problem in problems:
+            print(f"CHECK_ONLY_PROBLEM {problem}", flush=True)
+        print("CHECK_ONLY_PASSED" if not problems else f"CHECK_ONLY_FAILED problems={len(problems)}", flush=True)
+        return 0 if not problems else 1
+
     lock = acquire_lock(SUPERVISOR_LOCK)
     if lock is None:
+        print("SUPERVISOR_ALREADY_RUNNING; lock held, exiting", flush=True)
         return 0
     try:
         env = os.environ.copy()

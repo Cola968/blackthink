@@ -33,7 +33,10 @@ The helper continues to fail closed unless all of these conditions hold:
   H1 accepted (PASS), zero forfeits, and evidence bound to those exact hashes.
 - The accepted export/quality report is present and its SHA-256 matches.
 - The UCI preflight explicitly confirms EvalFile loaded, rejects no network,
-  answers uci/isready, and produces legal moves from both sides.
+  answers uci/isready, and produces legal moves from both sides. It rejects
+  unknown configured UCI options. The tested N4 binary is single-threaded and
+  has no Threads option, so only a stale legacy Threads=1 entry is removed;
+  any other unsupported option blocks activation.
 - The existing client/supervisor lock is acquired; no duplicate legacy client
   exists; the operator confirms the bot is idle and the calibration resource
   lease is released before switching.

@@ -123,12 +123,33 @@ def check_opening_overlap(pack, opening_paths):
                     raise ValueError("benchmark opening overlaps pack: "+f["file"])
 
 
+def replay_gate(pack,parent_recipe,parent_purpose):
+    """Require a hash-bound replay blend for subsequent teacher generations.
+    Pilot -> full initial dataset remains a separate experiment.
+    """
+    if parent_purpose not in ("final","rapid"):
+        return
+    m=read(pack/"manifest.json")
+    if m.get("source_manifest_file")!="replay-source.json":
+        raise ValueError("next teacher round requires an audited replay blend")
+    r=read(pack/"replay-source.json")
+    if (r!=m.get("replay") or r.get("old_manifest_sha256")!=parent_recipe["pack_manifest_sha256"] or
+        r.get("old_train_rows",0)<=0 or r.get("new_train_rows",0)<=0):
+        raise ValueError("replay source must be the accepted parent's exact training pack")
+    total=r["old_train_rows"]+r["new_train_rows"]
+    fraction=r["old_train_rows"]/total
+    if (not .2<=fraction<=.3 or fraction!=r.get("actual_old_fraction") or
+        total!=m["rows"]["train"] or r.get("fresh_validation_rows")!=m["rows"]["validation"]):
+        raise ValueError("replay counts or fraction mismatch")
+
+
 def prepare(a):
     parent=read(a.parent_plan)
     parent_recipe,parent_net,checkpoint,evidence=admitted(parent,a.parent_arm)
     if sha(a.engine)!=parent_recipe.get("engine_sha256"):
         raise ValueError("use the accepted parent engine; approve speed/search changes separately")
     coverage=pack_gate(a.pack,a.qc,a.min_rows)
+    replay_gate(a.pack,parent_recipe,parent["purpose"])
     if parent_recipe.get("wdl_lambda",0)>0 and any(s["known_fraction"]!=1 for s in coverage["splits"].values()):
         raise ValueError("WDL recipe needs known results")
     if sha(a.pack/"manifest.json")==parent_recipe["pack_manifest_sha256"]:

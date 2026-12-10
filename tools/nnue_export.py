@@ -225,6 +225,8 @@ def export(args):
               "arch": cfg.get("arch", "BT-A1"), "bucket_scheme": scheme, "activation": "pairwise" if q.activation == 2 else "screlu",
               "weight_ranges_q": {"l0w": [int(q.w0[:q.nf].min()), int(q.w0[:q.nf].max())], "l0b": [int(q.b0.min()), int(q.b0.max())],
                                   "l1w": [int(q.w1.min()), int(q.w1.max())], "l1b": [int(q.b1.min()), int(q.b1.max())]}}
+    from n5_network_manifest import inspect as inspect_header
+    report["network_identity"] = inspect_header(args.out)
     val = nt.load_split(args.pack, "validation")
     if nt.sha256_file(Path(args.pack) / "manifest.json") != cfg["pack_manifest_sha256"]:
         raise SystemExit("the pack differs from the one the run was trained on")

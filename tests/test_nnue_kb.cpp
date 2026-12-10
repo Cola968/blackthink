@@ -191,19 +191,54 @@ static void test_pawn_features() {
   check(popcnt(w, 0, 48) == 1 && ((w[0] >> ((3 - 1) * 8 + 3)) & 1), "d4 defended by c3 (bit 19)");
 }
 
+static void test_deferred_chain() {
+  for (int H : {256, 512}) {
+    auto bytes = nnue::serialise(make_kb(H, 42, 1, 2, 3));
+    std::string err;
+    auto net = nnue::load_memory(bytes.data(), bytes.size(), err);
+    check(bool(net), "A3 deferred net");
+    if (!net) continue;
+    auto bad = bytes; bad[12] = 2;
+    check(!nnue::load_memory(bad.data(), bad.size(), err), "A3 rejects wrong feature id");
+    for (bool simd : {false, true}) {
+      nnue::set_simd_enabled(simd);
+      Position pos; Evaluator ev; ev.set_network(net);
+      pos.set_fen(Position::START_FEN); ev.reset(pos);
+      std::vector<Move> moves; Undo u[32];
+      for (const char* s : {"e2e4","a7a6","e4e5","d7d5","e5d6","c7d6","g1f3","g8f6","f1e2","e7e6","e1g1","f8e7"}) {
+        Move m = parse_uci_move(pos,s); check(m.v != 0,"deferred special move");
+        if (!m.v) break;
+        ev.push(pos,m); pos.make(m,u[moves.size()]); moves.push_back(m);
+      }
+      check(ev.top_matches_refresh(pos),"deferred EP/capture/castle chain");
+      Undo nu; ev.push_null(); pos.make_null(nu);
+      check(ev.top_matches_refresh(pos),"deferred null");
+      ev.pop(); pos.unmake_null(nu);
+      while (!moves.empty()) { ev.pop(); pos.unmake(moves.back(),u[moves.size()-1]); moves.pop_back(); check(ev.top_matches_refresh(pos),"deferred unwind"); }
+      pos.set_fen("4k3/P7/8/8/8/8/7p/4K3 w - - 0 1"); ev.reset(pos);
+      Move m = parse_uci_move(pos,"a7a8n"); check(m.v != 0,"underpromotion");
+      if (m.v) { ev.push(pos,m); pos.make(m,u[0]); check(ev.top_matches_refresh(pos),"deferred promotion"); }
+    }
+  }
+  nnue::set_simd_enabled(true);
+}
+
 int main() {
   test_pawn_features();
+  test_deferred_chain();
   for (std::uint32_t scheme : {0u, 1u})
     for (std::uint32_t act : {1u, 2u}) {
-      auto img = nnue::serialise(make_kb(32, 77 + scheme + act, scheme, act, 3));
+      for (int H : {32, 256, 512}) {
+      auto img = nnue::serialise(make_kb(H, 77 + scheme + act, scheme, act, 3));
       std::string err;
       auto net = nnue::load_memory(img.data(), img.size(), err);
       check(net && net->arch == 3 && net->num_features == nnue::NUM_FEATURES_PF, "A3 round-trip " + err);
       if (!net) continue;
       long nodes = 0, mism = 0, sd = 0;
-      playout(net, 4321 + scheme, 60, nodes, mism, sd);
-      std::printf("A3 H=32 scheme=%u act=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", scheme, act, nodes, mism, sd);
+      playout(net, 4321 + scheme, H == 32 ? 60 : 25, nodes, mism, sd);
+      std::printf("A3 H=%d scheme=%u act=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", H, scheme, act, nodes, mism, sd);
       check(mism == 0 && sd == 0, "A3 incremental == refresh, scalar == AVX2");
+      }
     }
   test_extreme();
   test_mapping();

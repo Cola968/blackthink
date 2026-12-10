@@ -16,6 +16,7 @@ long Evaluator::verify_mismatches() { return g_mismatches; }
 void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
   net_ = std::move(net);
   top_ = 0;
+  dirty_[0] = {};
   if (net_) {
     hidden_ = net_->hidden;
     stack_ = nnue::aligned_array<std::int16_t>(std::size_t(STACK_SIZE) * 2 * hidden_);
@@ -65,13 +66,17 @@ static void add_pawn_set(const nnue::Network& net, std::int16_t* acc, const std:
 void Evaluator::reset(const Position& root) {
   top_ = 0;
   if (!net_) return;
+  dirty_[0] = {};
+  dirty_[0].valid = 3;
+  for (int c = 0; c < 2; ++c) dirty_[0].pawns[c] = root.pieces(Color(c), PAWN);
+  for (int p = 0; p < 2; ++p) dirty_[0].king[p] = root.king_sq(Color(p));
   if (net_->king_buckets()) {
     U64 bb[12];
     for (int c = 0; c < 2; ++c)
       for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = root.pieces(Color(c), PieceType(t));
     for (int persp = 0; persp < 2; ++persp) {
       finny_refresh(persp, bb, root.king_sq(Color(persp)), acc_ptr(0, persp));
-      if (net_->pawn_features()) add_pawn_set(*net_, acc_ptr(0, persp), nnue::pawn_feature_set(persp, bb[make_piece(WHITE, PAWN)], bb[make_piece(BLACK, PAWN)]), false);
+      if (net_->pawn_features()) add_pawn_set(*net_, acc_ptr(0, persp), nnue::pawn_feature_set(persp, dirty_[0].pawns[0], dirty_[0].pawns[1]), false);
     }
     return;
   }
@@ -103,62 +108,109 @@ void Evaluator::push(const Position& before, Move m) {
     sub_p[ns] = make_piece(us, ROOK); sub_s[ns++] = to - 2;
     add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
   }
-  if (net_->king_buckets()) {
-    U64 bb[12];
-    for (int c = 0; c < 2; ++c)
-      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
-    const U64 wp_before = bb[make_piece(WHITE, PAWN)], bp_before = bb[make_piece(BLACK, PAWN)];
-    for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
-    for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
-    for (int persp = 0; persp < 2; ++persp) {
-      const int kb = before.king_sq(Color(persp));
-      const bool king_moved = p == make_piece(Color(persp), KING);
-      const int ka = king_moved ? to : kb;
-      const nnue::KingState ks_old = nnue::king_state(persp, kb), ks_new = nnue::king_state(persp, ka);
-      if (king_moved && ks_old.slot() != ks_new.slot()) {
-        finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
-        if (net_->pawn_features()) add_pawn_set(*net_, acc_ptr(top_ + 1, persp), nnue::pawn_feature_set(persp, bb[make_piece(WHITE, PAWN)], bb[make_piece(BLACK, PAWN)]), false);
-        continue;
-      }
-      nnue::FeatureDelta d;
-      d.n_sub = ns; d.n_add = na;
-      for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
-      for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
-      nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
-      if (net_->pawn_features() && (wp_before != bb[make_piece(WHITE, PAWN)] || bp_before != bb[make_piece(BLACK, PAWN)])) {
-        const auto old_set = nnue::pawn_feature_set(persp, wp_before, bp_before), new_set = nnue::pawn_feature_set(persp, bb[make_piece(WHITE, PAWN)], bb[make_piece(BLACK, PAWN)]);
-        std::array<std::uint64_t, 5> rem{}, add{};
-        for (int w = 0; w < 5; ++w) { rem[w] = old_set[w] & ~new_set[w]; add[w] = new_set[w] & ~old_set[w]; }
-        add_pawn_set(*net_, acc_ptr(top_ + 1, persp), rem, true);
-        add_pawn_set(*net_, acc_ptr(top_ + 1, persp), add, false);
-      }
-    }
-    ++top_;
-    return;
+  assert(top_ + 1 < STACK_SIZE);
+  auto& next = dirty_[++top_];
+  next = {}; // never keep validity from a previously searched sibling
+  next.ns = ns;
+  next.na = na;
+  if (net_->pawn_features()) {
+    for (int c = 0; c < 2; ++c) next.pawns[c] = before.pieces(Color(c), PAWN);
+    for (int k = 0; k < ns; ++k)
+      if (sub_p[k] == make_piece(color_of(sub_p[k]), PAWN)) next.pawns[color_of(sub_p[k])] &= ~(1ULL << sub_s[k]);
+    for (int k = 0; k < na; ++k)
+      if (add_p[k] == make_piece(color_of(add_p[k]), PAWN)) next.pawns[color_of(add_p[k])] |= 1ULL << add_s[k];
   }
-  for (int persp = 0; persp < 2; ++persp) {
-    nnue::FeatureDelta d;
-    d.n_sub = ns; d.n_add = na;
-    for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index(persp, sub_p[k], sub_s[k]);
-    for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index(persp, add_p[k], add_s[k]);
-    nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
+  for (int k = 0; k < ns; ++k) {
+    next.sub_p[k] = sub_p[k];
+    next.sub_s[k] = sub_s[k];
   }
-  ++top_;
+  for (int k = 0; k < na; ++k) {
+    next.add_p[k] = add_p[k];
+    next.add_s[k] = add_s[k];
+  }
+  for (int persp = 0; persp < 2; ++persp)
+    next.king[persp] = p == make_piece(Color(persp), KING)
+                        ? to : before.king_sq(Color(persp));
 }
 
 void Evaluator::push_null() {
   if (!net_) return;
-  for (int persp = 0; persp < 2; ++persp)
-    std::memcpy(acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t));
+  assert(top_ + 1 < STACK_SIZE);
+  auto& next = dirty_[top_ + 1];
+  next = {};
+  for (int p = 0; p < 2; ++p) { next.king[p] = dirty_[top_].king[p]; next.pawns[p] = dirty_[top_].pawns[p]; }
   ++top_;
+}
+
+void Evaluator::replay_delta(int i, int persp) {
+  auto& frame = dirty_[i];
+  const unsigned bit = 1u << persp;
+  assert(dirty_[i - 1].valid & bit);
+  if (!frame.ns && !frame.na) {
+    std::memcpy(acc_ptr(i, persp), acc_ptr(i - 1, persp),
+                std::size_t(hidden_) * sizeof(std::int16_t));
+  } else {
+    nnue::FeatureDelta d;
+    d.n_sub = frame.ns;
+    d.n_add = frame.na;
+    const auto ks = nnue::king_state(persp, frame.king[persp]);
+    auto feature = [&](int pc, int sq) {
+      return net_->king_buckets()
+        ? nnue::feature_index_kb(persp, pc, sq, ks)
+        : nnue::feature_index(persp, pc, sq);
+    };
+    for (int k = 0; k < frame.ns; ++k) d.sub[k] = feature(frame.sub_p[k], frame.sub_s[k]);
+    for (int k = 0; k < frame.na; ++k) d.add[k] = feature(frame.add_p[k], frame.add_s[k]);
+    nnue::update(*net_, acc_ptr(i, persp), acc_ptr(i - 1, persp), d);
+  }
+  if (net_->pawn_features()) {
+    const auto& prev = dirty_[i - 1];
+    if (frame.pawns[0] != prev.pawns[0] || frame.pawns[1] != prev.pawns[1]) {
+      const auto old_set = nnue::pawn_feature_set(persp, prev.pawns[0], prev.pawns[1]);
+      const auto new_set = nnue::pawn_feature_set(persp, frame.pawns[0], frame.pawns[1]);
+      std::array<std::uint64_t, 5> rem{}, add{};
+      for (int w = 0; w < 5; ++w) { rem[w] = old_set[w] & ~new_set[w]; add[w] = new_set[w] & ~old_set[w]; }
+      add_pawn_set(*net_, acc_ptr(i, persp), rem, true);
+      add_pawn_set(*net_, acc_ptr(i, persp), add, false);
+    }
+  }
+  frame.valid |= bit;
+}
+
+void Evaluator::ensure_accumulator(int persp, const Position& pos) {
+  const unsigned bit = 1u << persp;
+  if (dirty_[top_].valid & bit) return;
+  int i = top_;
+  while (i > 0 && !(dirty_[i].valid & bit)) {
+    if (net_->king_buckets() &&
+        nnue::king_state(persp, dirty_[i].king[persp]).slot() !=
+        nnue::king_state(persp, dirty_[i - 1].king[persp]).slot()) {
+      // No board snapshots needed: refresh the actual current position.
+      // Intermediate frames remain invalid and can be rebuilt after pop.
+      U64 bb[12];
+      for (int c = 0; c < 2; ++c)
+        for (int t = 0; t < 6; ++t)
+          bb[make_piece(Color(c), PieceType(t))] = pos.pieces(Color(c), PieceType(t));
+      finny_refresh(persp, bb, pos.king_sq(Color(persp)), acc_ptr(top_, persp));
+      if (net_->pawn_features()) add_pawn_set(*net_, acc_ptr(top_, persp),
+          nnue::pawn_feature_set(persp, pos.pieces(WHITE, PAWN), pos.pieces(BLACK, PAWN)), false);
+      dirty_[top_].valid |= bit;
+      return;
+    }
+    --i;
+  }
+  assert(dirty_[i].valid & bit);
+  while (i < top_) replay_delta(++i, persp);
 }
 
 void Evaluator::pop() {
   if (net_) --top_;
 }
 
-int Evaluator::evaluate(const Position& pos) const {
+int Evaluator::evaluate(const Position& pos) {
   if (!net_) return bt::evaluate(pos);
+  ensure_accumulator(0, pos);
+  ensure_accumulator(1, pos);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
@@ -166,8 +218,10 @@ int Evaluator::evaluate(const Position& pos) const {
   return hybrid_ ? v + bt::evaluate(pos) : v;
 }
 
-bool Evaluator::top_matches_refresh(const Position& pos) const {
+bool Evaluator::top_matches_refresh(const Position& pos) {
   if (!net_) return true;
+  ensure_accumulator(0, pos);
+  ensure_accumulator(1, pos);
   std::vector<std::int16_t> ref(hidden_);
   int f[128];
   for (int persp = 0; persp < 2; ++persp) {
@@ -178,3 +232,4 @@ bool Evaluator::top_matches_refresh(const Position& pos) const {
   return true;
 }
 }  // namespace bt
+

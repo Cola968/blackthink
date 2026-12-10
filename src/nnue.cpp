@@ -276,7 +276,32 @@ BT_TARGET_AVX2 void refresh_avx2(const Network& net, std::int16_t* acc, const in
   }
 }
 
+// Specialise the three actual chess-move shapes. Dispatch once per
+// accumulator, not once per 16-lane block. Keep generic fallback below.
+template<int NS, int NA>
+BT_TARGET_AVX2 static void update_shape(const Network& net, std::int16_t* child,
+    const std::int16_t* parent, const FeatureDelta& d) {
+  const int H = net.hidden;
+  const auto* sub0 = net.l0w.get() + std::size_t(d.sub[0]) * H;
+  const auto* sub1 = net.l0w.get() + std::size_t(d.sub[1]) * H;
+  const auto* add0 = net.l0w.get() + std::size_t(d.add[0]) * H;
+  const auto* add1 = net.l0w.get() + std::size_t(d.add[1]) * H;
+  for (int i = 0; i < H; i += 16) {
+    auto v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(parent + i));
+    v = _mm256_sub_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(sub0 + i)));
+    if constexpr (NS == 2)
+      v = _mm256_sub_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(sub1 + i)));
+    v = _mm256_add_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(add0 + i)));
+    if constexpr (NA == 2)
+      v = _mm256_add_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(add1 + i)));
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(child + i), v);
+  }
+}
+
 BT_TARGET_AVX2 void update_avx2(const Network& net, std::int16_t* child, const std::int16_t* parent, const FeatureDelta& d) {
+  if (d.n_sub == 1 && d.n_add == 1) return update_shape<1,1>(net, child, parent, d);
+  if (d.n_sub == 2 && d.n_add == 1) return update_shape<2,1>(net, child, parent, d);
+  if (d.n_sub == 2 && d.n_add == 2) return update_shape<2,2>(net, child, parent, d);
   const int H = net.hidden;
   const std::int16_t* sub[2] = {net.l0w.get() + std::size_t(d.sub[0]) * H, net.l0w.get() + std::size_t(d.sub[1]) * H};
   const std::int16_t* add[2] = {net.l0w.get() + std::size_t(d.add[0]) * H, net.l0w.get() + std::size_t(d.add[1]) * H};
@@ -454,3 +479,4 @@ int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
 }  // namespace bt::nnue
+

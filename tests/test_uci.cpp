@@ -169,6 +169,25 @@ int main() {
   uci.command("stop");
   check(!bestmove(buf.take()).empty(), "stop during ponder produces bestmove");
 
+  // An immediate hit must not be overwritten by the worker's initialization.
+  // Stop on timeout so even a broken engine cannot hang the test suite.
+  int immediate_hits = 0;
+  for (int i = 0; i < 10; ++i) {
+    uci.command("go ponder depth 1");
+    uci.command("ponderhit");
+    std::string observed;
+    const auto deadline = steady_clock::now() + milliseconds(250);
+    do {
+      observed += buf.take();
+      if (!bestmove(observed).empty()) break;
+      std::this_thread::sleep_for(milliseconds(1));
+    } while (steady_clock::now() < deadline);
+    if (!bestmove(observed).empty()) ++immediate_hits;
+    uci.command("stop");
+    buf.take();
+  }
+  check(immediate_hits == 10, "immediate ponderhit releases bestmove (" + std::to_string(immediate_hits) + "/10)");
+
   // new go while searching: previous search is stopped and still answers
   uci.command("go infinite");
   std::this_thread::sleep_for(milliseconds(50));

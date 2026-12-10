@@ -192,6 +192,49 @@ def score_mse(val, cp_fn, limit=1000000, batch=512, arch=1, scheme=0, include_cl
     return tot / n
 
 
+@torch.no_grad()
+def fused_q3(net, q, val, *, error_limit=100000, mse_limit=1000000, batch=512):
+    """Same rows, original batch boundaries, integer and float expressions.
+    Share the common decoded batches and predictions without reducing coverage.
+    The partial diagnostic boundary is decoded separately (original tensor shape).
+    """
+    if not (0 < error_limit <= mse_limit and batch>0 and len(val)>0):
+        raise ValueError("invalid Q3 sample limits")
+    error_n=min(len(val),error_limit)
+    mse_n=min(len(val),mse_limit)
+    residual=bool(net.residual)
+    errors={"grid":[],"plain":[]}
+    int_total=float_total=0.0
+    for start in range(0,mse_n,batch):
+        stop=min(start+batch,mse_n)
+        d=nt.decode(torch.from_numpy(val[start:stop]),net.arch,net.scheme,include_classical=residual)
+        integer=quantised_cp_batch(q,d).double()
+        plain=net(d["f_stm"],d["f_nstm"],d["bucket"],qat=False).double()*SCALE
+        resid=d["classical"].double() if residual else 0.0
+        target=torch.sigmoid(d["score"].double()/SCALE)
+        int_total+=float(((torch.sigmoid((integer+resid)/SCALE)-target)**2).sum())
+        float_total+=float(((torch.sigmoid((plain+resid)/SCALE)-target)**2).sum())
+        if start>=error_n:continue
+        end=min(stop,error_n)
+        if end!=stop:
+            # Original float_vs_quantised() also uses a short final batch.
+            d=nt.decode(torch.from_numpy(val[start:end]),net.arch,net.scheme,include_classical=False)
+            integer=quantised_cp_batch(q,d).double()
+            plain=net(d["f_stm"],d["f_nstm"],d["bucket"],qat=False).double()*SCALE
+        grid=net(d["f_stm"],d["f_nstm"],d["bucket"],qat=True).double()*SCALE
+        errors["grid"].append((integer-grid.clamp(-EVAL_LIMIT,EVAL_LIMIT)).abs())
+        errors["plain"].append((integer-plain.clamp(-EVAL_LIMIT,EVAL_LIMIT)).abs())
+    result={}
+    for forward,key in (("grid","fidelity_export_grid"),("plain","float_vs_quantised_validation")):
+        e=torch.cat(errors[forward])
+        if e.numel()!=error_n:raise ValueError("Q3 diagnostic sample count mismatch")
+        result[key]={"positions":int(e.numel()),"max_abs_cp":float(e.max()),
+            "mean_abs_cp":float(e.mean()),"p99_abs_cp":float(torch.quantile(e,0.99)),"forward":forward}
+    result["integer_val_score_mse"]=int_total/mse_n
+    result["plain_float_val_score_mse"]=float_total/mse_n
+    return result
+
+
 def engine_eval(engine, net_path, fen):
     return engine_evals(engine, net_path, [fen])[0]
 
@@ -266,10 +309,13 @@ def export(args):
     if nt.sha256_file(Path(args.pack) / "manifest.json") != cfg["pack_manifest_sha256"]:
         raise SystemExit("the pack differs from the one the run was trained on")
     # Q3 measurement contract v2 (docs/V0.5/Q3-CONTRACT.md): fidelity of the export, post-training-quantisation error, accuracy damage
-    report["fidelity_export_grid"] = float_vs_quantised(net, q, val, forward="grid")
-    report["float_vs_quantised_validation"] = float_vs_quantised(net, q, val, forward="plain")
-    report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d).double() + resid(d), arch=net.arch, scheme=net.scheme, include_classical=bool(cfg.get("residual")))
-    report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE + resid(d), arch=net.arch, scheme=net.scheme, include_classical=bool(cfg.get("residual")))
+    if getattr(args,"fused_q3",False):
+        report.update(fused_q3(net,q,val))
+    else:
+        report["fidelity_export_grid"] = float_vs_quantised(net, q, val, forward="grid")
+        report["float_vs_quantised_validation"] = float_vs_quantised(net, q, val, forward="plain")
+        report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d).double() + resid(d), arch=net.arch, scheme=net.scheme, include_classical=bool(cfg.get("residual")))
+        report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE + resid(d), arch=net.arch, scheme=net.scheme, include_classical=bool(cfg.get("residual")))
     report["qat_run"] = bool(cfg.get("qat", False))
     report["residual_run"] = bool(cfg.get("residual", False))  # the *_val_score_mse values above then include the classical evaluation
     gates = {"Q3_FID_max_abs_cp_le_1.1": report["fidelity_export_grid"]["max_abs_cp"] <= 1.1}
@@ -311,6 +357,7 @@ def main():
     p.add_argument("--engine", type=Path, help="Blackthink binary for the bit-exact cross-check")
     p.add_argument("--check-fens", type=Path)
     p.add_argument("--engine-samples", type=int, default=1000)
+    p.add_argument("--fused-q3", action="store_true", help="experimental shared Q3 metric pass; identical sample limits")
     p.add_argument("--checkpoint", default="checkpoint.pt", help="file in the run directory (checkpoint.pt = final, best.pt = lowest validation loss)")
     p.add_argument("--float-reference-mse", type=float,
                    help="validation score MSE of the best plain-float (non-QAT) run on the same pack: enables the Q3-DMG gate")

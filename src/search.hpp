@@ -51,6 +51,7 @@ struct SearchParams {
   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+  int tt_clock = 0;      // 1 exact clock always; 2 exact from 80 halfmoves; 0 legacy
   int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
@@ -102,6 +103,7 @@ class Search {
   int negamax(int depth, int alpha, int beta, int ply);
   int qsearch(int alpha, int beta, int ply);
   bool is_repetition() const;
+  U64 tt_key() const;
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
@@ -113,6 +115,7 @@ class Search {
 
   Position pos_;
   std::vector<U64> keys_;  // game history + search path, including the current position
+  int tt_clock_last_ = 0;  // clear old namespace on policy change, including non-UCI callers
   int root_index_ = 0;     // index of the root position in keys_
   Limits limits_;
   std::atomic<std::int64_t> start_ms_{0};  // steady-clock ms; reset on ponderhit
@@ -145,3 +148,4 @@ class Search {
 
 std::string format_score(int score);  // "cp 23" or "mate -3"
 }  // namespace bt
+

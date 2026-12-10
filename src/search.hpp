@@ -60,6 +60,8 @@ struct SearchParams {
   int cont4 = 0;         // continuation history also on the move four plies back
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
+  int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
+  int hist_prune_margin = 2500;
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move

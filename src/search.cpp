@@ -440,6 +440,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       if (quiet && !killer) {
         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
         if (params.futility && static_eval + params.fut_margin * depth <= alpha) { continue; }
+        if (params.hist_prune && depth <= 4 &&
+            history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
       if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth)) continue;
     }

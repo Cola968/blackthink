@@ -76,6 +76,7 @@ bool Uci::command(const std::string& line) {
     send("id author Blackthink contributors");
     send("option name Hash type spin default " + std::to_string(TranspositionTable::DEFAULT_MB) + " min 1 max " +
          std::to_string(TranspositionTable::MAX_MB));
+    send("option name Threads type spin default 1 min 1 max 64");
     send("option name SyzygyPath type string default <empty>");
     send("option name SyzygyProbeDepth type spin default 1 min 1 max 127");
     send("option name Syzygy50MoveRule type check default true");
@@ -158,6 +159,8 @@ void Uci::cmd_setoption(std::istringstream& is) {
   }
   if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
+  } else if (name == "Threads") {
+    try { search_.threads=std::clamp(std::stoi(value),1,64); } catch (...) {}
   } else if (name == "SyzygyPath") {
     syzygy_path_.clear();
     if (!value.empty() && value != "<empty>") {

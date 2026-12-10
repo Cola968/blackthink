@@ -1,8 +1,9 @@
 #pragma once
 // Evaluator abstraction (docs/NNUE_INTERFACE.md, docs/V0.5/CONTRACT.md section 4).
 // Without a network every call is a no-op or the classical evaluation, so the search behaves exactly as before.
-// With a network it keeps one accumulator pair per ply and updates it incrementally.
+// With a network it keeps one accumulator pair per ply and materializes it on demand.
 #include <cstdint>
+#include <cassert>
 #include <memory>
 #include <vector>
 #include "eval.hpp"
@@ -15,6 +16,7 @@ class Evaluator {
   // nullptr = classical evaluation. Not to be called during a search.
   void set_network(std::shared_ptr<const nnue::Network> net);
   bool uses_network() const { return net_ != nullptr; }
+  std::shared_ptr<const nnue::Network> network_shared() const { return net_; }
   const nnue::Network* network() const { return net_.get(); }
 
   // Hybrid mode (experiment H, docs/V0.5/STRENGTH-PLAN.md): evaluate() returns classical + network, for a network trained on the residual
@@ -31,15 +33,18 @@ class Evaluator {
   void push(const Position& before, Move m); // call BEFORE Position::make(m)
   void push_null();                          // call with Position::make_null (features do not change)
   void pop();                                // call with unmake / unmake_null
-  int evaluate(const Position& pos) const;   // side to move's point of view, centipawns
+  int evaluate(const Position& pos);   // side to move's point of view, centipawns
 
   // Test support: recompute the top accumulators from `pos` and compare bit for bit.
-  bool top_matches_refresh(const Position& pos) const;
+  bool top_matches_refresh(const Position& pos);
   int depth() const { return top_; }
   // BT-A2 statistics (tests/benchmarks): king moves that needed a refresh, and how many of them were answered by a Finny-table update.
   long refreshes() const { return refreshes_; }
   long finny_hits() const { return finny_hits_; }
-  const std::int16_t* top_acc(int perspective) const { return acc_ptr(top_, perspective); }
+  const std::int16_t* top_acc(int perspective) const {
+    assert(dirty_[top_].valid & (1u << perspective));
+    return acc_ptr(top_, perspective);
+  }
 
  private:
   std::int16_t* acc_ptr(int idx, int persp) const {
@@ -59,5 +64,13 @@ class Evaluator {
   int top_ = 0;
   bool hybrid_ = false;
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
+  struct DirtyFrame {
+    std::uint8_t sub_p[2]{}, sub_s[2]{}, add_p[2]{}, add_s[2]{};
+    std::uint8_t ns = 0, na = 0, king[2]{}, valid = 0;
+  };
+  DirtyFrame dirty_[STACK_SIZE]{};
+  void ensure_accumulator(int persp, const Position& pos);
+  void replay_delta(int i, int persp);
 };
 }  // namespace bt
+

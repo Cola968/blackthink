@@ -316,6 +316,37 @@ static void test_uci(const std::string& dir) {
   std::string b = run_uci({"setoption name EvalFile value " + path, "setoption name EvalFile value <empty>", "position startpos moves e2e4 e7e5", "eval"});
   auto last = [](const std::string& s) { auto p = s.rfind("info string eval"); return s.substr(p, s.find('\n', p) - p); };
   check(last(a) == last(b), "EvalFile <empty> restores the classical evaluation exactly");
+  // Old TT scores and learned correction history must not cross evaluator changes.
+  auto waited = [](const std::vector<std::string>& cmds) {
+    std::ostringstream stream;
+    Uci u(stream);
+    for (const auto& cmd : cmds) {
+      u.command(cmd);
+      if (cmd.rfind("go ", 0) == 0) u.wait();
+    }
+    return stream.str();
+  };
+  auto signature = [](const std::string& output) {
+    auto sc = output.rfind(" score "), bm = output.rfind("bestmove ");
+    if (sc == std::string::npos || bm == std::string::npos) return std::string{};
+    return output.substr(sc, output.find(" nodes ", sc) - sc) + " " +
+           output.substr(bm, output.find('\n', bm) - bm);
+  };
+  const std::string load_net = "setoption name EvalFile value " + path;
+  const std::string unload_net = "setoption name EvalFile value <empty>";
+  const std::string hybrid = "setoption name EvalMode value hybrid";
+  auto fresh_nnue = signature(waited({load_net, "position startpos", "go depth 1"}));
+  auto fresh_classical = signature(waited({"position startpos", "go depth 1"}));
+  auto fresh_hybrid = signature(waited({load_net, hybrid, "position startpos", "go depth 1"}));
+  check(!fresh_nnue.empty() && fresh_nnue == signature(waited(
+      {"position startpos", "go depth 5", load_net, "go depth 1"})),
+      "EvalFile load invalidates old classical search scores");
+  check(!fresh_classical.empty() && fresh_classical == signature(waited(
+      {load_net, "position startpos", "go depth 5", unload_net, "go depth 1"})),
+      "EvalFile unload invalidates old NNUE search scores");
+  check(!fresh_hybrid.empty() && fresh_hybrid == signature(waited(
+      {load_net, "position startpos", "go depth 5", hybrid, "go depth 1"})),
+      "EvalMode change invalidates old evaluator search scores");
   // searches at fixed depth with a net are deterministic (same nodes twice) and legal
   std::string x = run_uci({"setoption name EvalFile value " + path, "position startpos", "go depth 7"});
   std::string y = run_uci({"setoption name EvalFile value " + path, "position startpos", "go depth 7"});

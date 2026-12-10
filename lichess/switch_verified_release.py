@@ -22,15 +22,35 @@ def validate_manifest(m,engine,net):
             raise ValueError("both corrected relative match gates and zero forfeits required")
     if m.get("export_gates_pass") is not True:
         raise ValueError("missing accepted export gate")
-    c=m.get("external_calibration",{})
-    if c.get("complete") is not True or c.get("engine_sha256")!=sha(engine) or c.get("net_sha256")!=sha(net):
-        raise ValueError("external calibration incomplete or different tested release")
     for mode in ("fixed_nodes","time_control"):
         row=m["relative_acceptance"][mode]
         if row.get("engine_sha256")!=m["engine_sha256"] or row.get("net_sha256")!=m["net_sha256"]:
             raise ValueError("relative evidence does not bind this release")
-    # Bind the original local reports, not a copied headline in the manifest.
-    for row in [m["relative_acceptance"]["fixed_nodes"],m["relative_acceptance"]["time_control"],c,m.get("export_report",{})]:
+
+    # Absolute Elo calibration is reported separately and never gates a
+    # technically accepted Lichess release. An incomplete calibration may
+    # not smuggle an Elo claim into the release manifest.
+    reports=[m["relative_acceptance"]["fixed_nodes"],
+             m["relative_acceptance"]["time_control"],m.get("export_report",{})]
+    c=m.get("external_calibration")
+    if c is not None:
+        if not isinstance(c,dict) or c.get("complete") not in (True,False):
+            raise ValueError("invalid external calibration status")
+        for key,actual in (("engine_sha256",sha(engine)),("net_sha256",sha(net))):
+            if key in c and c[key]!=actual:
+                raise ValueError("external calibration identity differs from this release")
+        if c.get("complete") is True:
+            if c.get("engine_sha256")!=sha(engine) or c.get("net_sha256")!=sha(net):
+                raise ValueError("completed external calibration must bind this release")
+            reports.append(c)
+        else:
+            if any(k in c for k in ("elo","rating","rating_elo")):
+                raise ValueError("incomplete external calibration cannot carry an Elo claim")
+            if c.get("report_file") is not None or c.get("report_sha256") is not None:
+                reports.append(c)
+
+    # Bind original local reports, not copied headlines in the manifest.
+    for row in reports:
         if not isinstance(row.get("report_file"),str) or not Path(row["report_file"]).is_absolute():
             raise ValueError("absolute local evidence file required")
         if sha(row["report_file"])!=row.get("report_sha256"):

@@ -44,3 +44,30 @@ CPU-to-GPU streaming pipeline. Profile decoding, embedding, optimizer and
 validation on the RTX 4070; compare fixed-batch identical seed/order/resume.
 Preserve existing QAT/export semantics. Micro-TC SPSA must be confirmed at
 longer clocks; do not tune time management exclusively at micro-TC.
+
+## Additional end-to-end parity
+
+Six real engine games (three opening pairs, own N3 network, 100 nodes per
+move, one concurrent pair) with existing vs optimized Python runner:
+byte-identical state JSONL, including PGNs, pair scores and termination.
+No forfeits. Diagnostic only, not a strength match.
+
+## Coordination with active workers
+
+All below are isolated candidate branches, with no main/production changes.
+
+- `research/n4-deferred-accumulator` at 5256861: ready for actual N4 build,
+  full A1/A2 correctness, 5700X NPS/strength acceptance.
+- `research/native-packed-spool` at 1e32288: raw native spool encoder,
+  byte parity passed; integrate only after global D1–D6 and real throughput.
+- `research/n4-gpu-iteration` at b9f754e: CUDA permutation and fused optimizer
+  separate opt-in arms; no torch/CUDA here, owner smoke and quantization required.
+- `research/tt-cluster-prefetch` at 2820bc2: single-thread TT cluster and
+  optional prefetch; collision/unit and prefetch parity passed. Prefetch stays off.
+
+Do not combine all branches. Freeze accepted N4 first. Owner Codex tests the
+new runner against the same matched book and inputs, then Lazy NNUE; subsequent
+hardware/GPU/data candidates one at a time. Claude retains responsibility for
+Quiescence pruning, CorrHist and MovePicker on his active chain. No overlapping
+SPRTs, generator or bot on the owner CPU. Existing PGO and SPSA infrastructure
+should be re-used and measured rather than duplicated. No automatic promotion.

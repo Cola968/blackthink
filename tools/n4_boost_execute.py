@@ -64,13 +64,16 @@ def result(cmd):
     decision=ordered_decision({i:r["penta"] for i,r in records.items()},0,10,.05,.05,40)
     forfeits=sum(len(r["forfeits"]) for r in records.values())
     return {"decision":decision[0],"pairs":len(records),"forfeits":forfeits,"state_sha256":sha(state) if state.exists() else None}
+def resource_window(phase, exclusive_resources, exclusive_gpu):
+    return exclusive_resources or (phase == "train" and exclusive_gpu)
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--plan",required=True,type=Path);p.add_argument("--arm",required=True)
     p.add_argument("--phase",required=True,choices=("train","nps","screen","confirm","bridge"))
     p.add_argument("--exclusive-resources",action="store_true",help="operator has stopped other GPU/CPU timing jobs and bot, including production watcher before this separate experiment")
+    p.add_argument("--exclusive-gpu",action="store_true",help="train phase only: operator reserves GPU against all other jobs and watchers; CPU datagen may continue")
     a=p.parse_args()
-    if not a.exclusive_resources:p.error("exclusive local resource window required")
+    if not resource_window(a.phase,a.exclusive_resources,a.exclusive_gpu):p.error("exclusive local resource window required (GPU-only permitted for train)")
     with stage_lock(a.plan.resolve().parent.parent):execute(a)
 def execute(a):
     plan=json.loads(a.plan.read_text());verified_inputs(plan)

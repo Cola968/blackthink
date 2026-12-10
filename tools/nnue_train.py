@@ -403,7 +403,9 @@ def train(args):
         # an A1 checkpoint may seed an A2 net (function-preserving, see widen_to_kb); everything else must match exactly
         ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0)
         if (init_cfg.get("activation", "screlu") != args.activation) or (not ok_arch or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
-                or bool(init_cfg.get("residual")) != bool(args.residual)):
+                or bool(init_cfg.get("residual")) != bool(args.residual)
+                or int(init_cfg.get("bucket_scheme", 0)) != args.bucket_scheme
+                or (bool(init_cfg.get("factorize")) and not args.factorize)):
             raise SystemExit("initial checkpoint rejected: arch, hidden size, QAT or residual mode differs")
         if "model" not in init_state or "ft.weight" not in init_state["model"]:
             raise SystemExit("initial checkpoint rejected: missing model weights")

@@ -13,7 +13,7 @@ Base: integration/n4-evening-safety at 342069080bb62b065af3cc2195d9da33d5a66c74.
 - Search: 76 assertions passed. UCI: 31 passed. Perft: 14 passed. NNUE king-bucket suite passed (incremental/refresh and scalar/AVX2 mismatch counts zero).
 - Exact N4 artifact SHA-256 f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1 independently retrieved and checked; all 6 existing N4 safety checks passed.
 - N4 bench 5 identical all eight move/score/node traces, 50,226 nodes before/after. Classical bench 5 remains 55,472 nodes. No Elo or speed gain asserted.
-- Targeted NNUE UCI tests: 9/9 passed; full NNUE test suite not certified in this report. Full CTest/Python gates not run here (CMake and python-chess unavailable). No production promotion until final Windows build, full gates and actual Lichess smoke game.
+- Targeted NNUE UCI tests: 9/9 passed; full NNUE test suite exceeded the 180-second local timeout (exit 124) after the UCI and node-limit checks; 69 output lines, no reported assertion failure before timeout. The remaining exhaustive random-network search/accumulator checks are not certified. Full CTest/Python gates not run here (CMake and python-chess unavailable). No production promotion until final Windows build, full gates and actual Lichess smoke game.
 
 ## Follow-up release quality gates
 

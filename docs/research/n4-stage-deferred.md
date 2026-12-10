@@ -1,0 +1,3 @@
+# N4 deferred accumulator staging arm (not strength accepted)
+
+Depends on `integration/n4-stage-avx2`. Exact evaluator source and dedicated NNUE-KB tests from `5256861f`; no unrelated branch history. Linux GCC release build: real H256 safety 6/6, NNUE-KB test passes (including deferred chain, null, bucket, sibling, scalar/SIMD), actual N4 bench 8 identical 363,165 nodes / scores / moves with SIMD and scalar. Full A1/NNUE suite, owner Windows/runtime, Ryzen alternating timing and clock SPRT still required. Test independently against AVX2 stage (not original N4) only after AVX2 passes. No timing/Elo claim.

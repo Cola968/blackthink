@@ -41,5 +41,9 @@ class Switch(unittest.TestCase):
             e=Path(os.environ["BT_TEST_ENGINE"]).resolve();n=Path(os.environ["BT_TEST_NET"]).resolve()
             cfg={"engine":{"dir":str(e.parent),"name":e.name,"uci_options":{"EvalFile":str(n),"EvalMode":"nnue","Threads":1}}}
             preflight(root,cfg,e,n)
+            self.assertNotIn("Threads",cfg["engine"]["uci_options"])
+            bad={"engine":{"dir":str(e.parent),"name":e.name,"uci_options":{**cfg["engine"]["uci_options"],"UnknownOption":1}}}
+            with self.assertRaisesRegex(ValueError,"does not support configured UCI option"):
+                preflight(root,bad,e,n)
             with self.assertRaises(ValueError):preflight(root,cfg,e,root/"not-found.bnn")
 if __name__=="__main__":unittest.main()

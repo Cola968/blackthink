@@ -193,7 +193,49 @@ static void test_lazy_refresh_special_moves() {
   Evaluator::set_finny(true);
 }
 
+// Delay all materialization while crossing a king bucket, then unmake to
+// invalid ancestors and visit a different sibling after partially unwinding.
+static void test_deferred_chain() {
+  for (bool finny : {false,true}) for (bool simd : {false,true}) {
+    Evaluator::set_finny(finny);
+    nnue::set_simd_enabled(simd);
+    auto net=std::make_shared<nnue::Network>(make_kb(256,123,1,2));
+    Evaluator ev;
+    ev.set_network(net);
+    Position p;
+    p.set_fen("4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1");
+    ev.reset(p);
+    const auto initial=ev.refreshes();
+    const char* path[]={"e1d1","e8d8","d1c1","d8c8","c1d1","c8d8"};
+    Move moves[6]; Undo undo[6];
+    for (int i=0;i<6;++i) {
+      moves[i]=parse_uci_move(p,path[i]);
+      check(moves[i]!=Move(),"deferred move legal");
+      ev.push(p,moves[i]);p.make(moves[i],undo[i]);
+    }
+    check(ev.refreshes()==initial,"push does not refresh buckets");
+    Undo nu;
+    ev.push_null();p.make_null(nu);
+    check(ev.top_matches_refresh(p),"deferred bucket changes and null");
+    p.unmake_null(nu);ev.pop();
+    for (int i=5;i>=0;--i) {
+      p.unmake(moves[i],undo[i]);ev.pop();
+      check(ev.top_matches_refresh(p),"deferred ancestor after pop");
+      MoveList l;generate_legal(p,l);
+      if (l.n) {
+        auto m=l.m[l.n-1]; Undo u;
+        ev.push(p,m);p.make(m,u);
+        check(ev.top_matches_refresh(p),"deferred sibling after pop");
+        p.unmake(m,u);ev.pop();
+      }
+    }
+  }
+  Evaluator::set_finny(true);
+  nnue::set_simd_enabled(true);
+}
+
 int main() {
+  test_deferred_chain();
   test_lazy_refresh_special_moves();
   test_extreme();
   test_mapping();

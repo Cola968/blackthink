@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <chrono>
 #include <iostream>
+#include <future>
 #include <sstream>
 #include "eval.hpp"
 #include "see.hpp"
@@ -164,8 +165,13 @@ void Uci::cmd_setoption(std::istringstream& is) {
   } else if (name == "Clear Hash") {
     search_.tt.clear();
   } else if (name == "EvalMode") {
-    if (value == "nnue" || value == "hybrid") search_.ev_.set_hybrid(value == "hybrid");
-    else send("info string EvalMode: unknown value " + value);
+    if (value == "nnue" || value == "hybrid") {
+      const bool hybrid = value == "hybrid";
+      if (search_.ev_.hybrid() != hybrid) {
+        search_.ev_.set_hybrid(hybrid);
+        search_.clear();  // cached search scores and learned corrections belong to the old evaluator
+      }
+    } else send("info string EvalMode: unknown value " + value);
   } else if (const Tunable* t = find_tunable(name)) {
     try {
       search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
@@ -182,6 +188,9 @@ void Uci::cmd_setoption(std::istringstream& is) {
       else send("info string EvalFile loaded: hidden " + std::to_string(net_->hidden));
     }
     search_.ev_.set_network(net_);
+    // Even reloading the same path can change the weights; rejected files also
+    // change the evaluator to classical. No old TT bounds may survive.
+    search_.clear();
   }
   // "Ponder" only tells us the GUI may send "go ponder"; nothing to store.
 }
@@ -244,8 +253,13 @@ void Uci::cmd_go(std::istringstream& is) {
   search_.pondering = lim.ponder;
   Position pos = pos_;
   std::vector<U64> hist = history_;
-  thread_ = std::thread([this, pos, hist, lim] {
-    SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); });
+  // Do not accept the next UCI command until Search::run has initialized its
+  // clock and ponder state, otherwise an immediate ponderhit can be lost.
+  std::promise<void> started;
+  auto ready = started.get_future();
+  thread_ = std::thread([this, pos, hist, lim, started = std::move(started)]() mutable {
+    SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); },
+                                 [&started] { started.set_value(); });
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -254,6 +268,7 @@ void Uci::cmd_go(std::istringstream& is) {
     if (!(r.ponder == Move())) s += " ponder " + r.ponder.str();
     send(s);
   });
+  ready.wait();
 }
 
 std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net, const SearchParams* params) {

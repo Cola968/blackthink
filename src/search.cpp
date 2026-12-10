@@ -168,6 +168,8 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       int attacker = type_of(pos_.piece_on(m.from()));
       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
       if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8;
+      // staged ordering: captures that lose material by SEE are tried after the quiet moves (still before nothing else is lost: they stay in the list)
+      if (params.see_order && !m.is_promo() && PIECE_VALUE[victim] < PIECE_VALUE[attacker] && !see_ge(pos_, m, 0)) s -= (1 << 24) + (1 << 21);
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;

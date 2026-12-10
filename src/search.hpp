@@ -60,6 +60,7 @@ struct SearchParams {
   int cont4 = 0;         // continuation history also on the move four plies back
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
+  int see_order = 0;     // order SEE-losing captures after the quiet moves (bad-capture stage)
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is

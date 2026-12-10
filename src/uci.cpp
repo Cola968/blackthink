@@ -20,7 +20,7 @@ const std::vector<Tunable>& tunables() {
       {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},   {"LazyLegal", &SearchParams::lazy_legal, 0, 0, 1},
       {"NodeTM", &SearchParams::node_tm, 0, 0, 1},       {"QDelta", &SearchParams::qdelta, 0, 0, 1},
       {"QDeltaMargin", &SearchParams::qdelta_margin, 200, 50, 600},
-      {"HistPrune", &SearchParams::hist_prune, 0, 0, 1}, {"HistPruneMargin", &SearchParams::hist_prune_margin, 2500, 200, 20000},
+      {"HistPrune", &SearchParams::hist_prune, 0, 0, 1}, {"SeeOrder", &SearchParams::see_order, 0, 0, 1}, {"HistPruneMargin", &SearchParams::hist_prune_margin, 2500, 200, 20000},
       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},   {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},
       {"CorrMajor", &SearchParams::corr_major, 0, 0, 1}, {"CorrCont2", &SearchParams::corr_cont2, 0, 0, 1},
       {"Cont4", &SearchParams::cont4, 0, 0, 1},

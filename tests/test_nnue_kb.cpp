@@ -162,7 +162,39 @@ static void test_extreme() {  // saturated accumulators and contract-maximum out
   }
 }
 
+static void test_lazy_refresh_special_moves() {
+  const struct { const char* fen; const char* move; } cases[] = {
+    {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1g1"},
+    {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1c1"},
+    {"r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "e8g8"},
+    {"r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "e8c8"},
+    {"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "e5d6"},
+    {"4k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7a8n"},
+    {"1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7b8q"},
+    {"4k3/8/8/8/8/8/8/4K3 w - - 0 1", "e1f1"},
+    {"4k3/8/8/8/8/8/8/4K3 w - - 0 1", "e1d1"},
+    {"4k3/8/8/8/8/8/3r4/4K3 w - - 0 1", "e1d2"}
+  };
+  for (bool finny : {false,true}) for (unsigned act : {1u,2u}) {
+    Evaluator::set_finny(finny);
+    auto net=std::make_shared<nnue::Network>(make_kb(256,137,1,act));
+    Evaluator ev;ev.set_network(net);
+    for(auto c:cases) {
+      Position p;p.set_fen(c.fen);ev.reset(p);
+      const auto m=parse_uci_move(p,c.move);
+      check(m.v!=0,std::string("valid special move: ")+c.move);
+      if(!m.v)continue;
+      int before=ev.evaluate(p);Undo u;ev.push(p,m);p.make(m,u);
+      check(ev.top_matches_refresh(p),std::string("special move refresh: ")+c.move);
+      p.unmake(m,u);ev.pop();
+      check(ev.top_matches_refresh(p)&&ev.evaluate(p)==before,std::string("special move pop: ")+c.move);
+    }
+  }
+  Evaluator::set_finny(true);
+}
+
 int main() {
+  test_lazy_refresh_special_moves();
   test_extreme();
   test_mapping();
   test_format();
@@ -211,3 +243,4 @@ int main() {
   std::printf(g_fail ? "FAILED (%d)\n" : "OK\n", g_fail);
   return g_fail ? 1 : 0;
 }
+

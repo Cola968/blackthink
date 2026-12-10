@@ -1,0 +1,16 @@
+idle NPS 2026-12-10T08:15:53Z cpu:  Intel(R) Xeon(R) Processor @ 2.10GHz
+run 1 A classical: Nodes searched: 483675 NPS: 319046  | N3: Nodes searched: 109384 NPS: 255570 
+run 1 B classical: Nodes searched: 483675 NPS: 598607  | N3: Nodes searched: 109384 NPS: 546920 
+run 2 A classical: Nodes searched: 483675 NPS: 295283  | N3: Nodes searched: 109384 NPS: 214478 
+run 2 B classical: Nodes searched: 483675 NPS: 501217  | N3: Nodes searched: 109384 NPS: 538837 
+run 3 A classical: Nodes searched: 483675 NPS: 291195  | N3: Nodes searched: 109384 NPS: 222778 
+run 3 B classical: Nodes searched: 483675 NPS: 599349  | N3: Nodes searched: 109384 NPS: 408149 
+run 4 A classical: Nodes searched: 483675 NPS: 310048  | N3: Nodes searched: 109384 NPS: 236250 
+run 4 B classical: Nodes searched: 483675 NPS: 434959  | N3: Nodes searched: 109384 NPS: 373324 
+run 5 A classical: Nodes searched: 483675 NPS: 221869  | N3: Nodes searched: 109384 NPS: 288612 
+run 5 B classical: Nodes searched: 483675 NPS: 422792  | N3: Nodes searched: 109384 NPS: 488321 
+run 6 A classical: Nodes searched: 483675 NPS: 224443  | N3: Nodes searched: 109384 NPS: 212396 
+run 6 B classical: Nodes searched: 483675 NPS: 425021  | N3: Nodes searched: 109384 NPS: 465463 
+run 7 A classical: Nodes searched: 483675 NPS: 228041  | N3: Nodes searched: 109384 NPS: 208350 
+run 7 B classical: Nodes searched: 483675 NPS: 423904  | N3: Nodes searched: 109384 NPS: 549668 
+done

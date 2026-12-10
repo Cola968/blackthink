@@ -78,3 +78,15 @@ This replaces the earlier 3-game estimate of about 7. Piece-square inputs change
 | Futility (margin default) | 140 | +75.6 [+44.7,+107.8] | **H1 at first stage only**; replication (confirm set) and 10+0.1 are queued by `tools/chain/confirm.sh`. Not adopted yet. |
 | SEEPrune | 60 | +76.5 [+33.4,+122.0] | running |
 Futility and SEEPrune are large effects against the V0.4 search; these are differences between Blackthink builds, not absolute Elo. The chain scripts used are archived in `tools/chain/` (they live in `/home/user` on the VM; paths inside are VM paths).
+
+## Speed build: NPS on a quiet machine (7 alternating runs, `nps_idle.sh`, raw: `docs/test-logs/v0.5/NPS_idle_speed.txt`)
+Machine: shared cloud VM (Intel Xeon 2.1 GHz, 4 vCPU); no SPRT or profiler was running (the chain stage runs before the SPRT groups). Single thread.
+| Test | Build | NPS median | min..max | nodes (all runs) |
+|---|---|---|---|---|
+| bench 8, classical | previous (S5) | 291,195 | 221,869..319,046 | 483,675 |
+| bench 8, classical | speed build | 434,959 | 422,792..599,349 | 483,675 |
+| bench 6, N3 net | previous (S5) | 222,778 | 208,350..288,612 | 109,384 |
+| bench 6, N3 net | speed build | 488,321 | 373,324..549,668 | 109,384 |
+Ratio of medians: classical x1.49, N3 x2.19. Every run of the speed build is faster than every run of the old build (ranges do not overlap). The node counts are identical in all 28 runs (exact functional parity).
+Caveats: the spread inside a build is large (shared VM, noisy neighbours), so the ratio is only indicative (+49 % and +119 % here versus +68..87 % measured earlier under load). The Elo result at equal time stays the decisive evidence (SPEED3: +88.7 [+52.0,+127.5]).
+Status of the speed build: SPRT H1 at 3 + 0.03 (two opening sets) and 10 + 0.1, tree-identical, quiet-machine NPS measured: **acceptance criteria met**; integration into `main` is the owner's decision.

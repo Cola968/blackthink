@@ -1,5 +1,6 @@
 #include "search.hpp"
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cstring>
@@ -100,11 +101,23 @@ void Search::update_cont(int ply, int piece, int to, int bonus) {
 
 static constexpr int CORR_GRAIN = 256;
 static constexpr int CORR_LIMIT = 64 * CORR_GRAIN;  // an entry never corrects by more than 64 cp
-static U64 splitmix(U64 z) {
+static constexpr U64 splitmix(U64 z) {
   z += 0x9E3779B97F4A7C15ULL;
   z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
   z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
   return z ^ (z >> 31);
+}
+// Only the TT's identity includes the clock: repetition deliberately ignores it.
+// Salt every clock, including zero, and clamp terminal clocks defensively.
+U64 Search::tt_key() const {
+  if (!params.tt_clock || (params.tt_clock == 2 && pos_.halfmove < 80)) return pos_.key();
+  static constexpr auto salts = [] {
+    std::array<U64, 101> a{};
+    for (unsigned i = 0; i < a.size(); ++i)
+      a[i] = splitmix(0xB179F2CB75D096E3ULL + i);
+    return a;
+  }();
+  return pos_.key() ^ salts[std::clamp(pos_.halfmove, 0, 100)];
 }
 static int pawn_index(const Position& p) {
   U64 k = splitmix(p.pieces(WHITE, PAWN)) ^ ((splitmix(p.pieces(BLACK, PAWN) ^ 0xC0FFEEULL) << 17) | 1);
@@ -194,7 +207,8 @@ int Search::qsearch(int alpha, int beta, int ply) {
 
   TTEntry e;
   Move tt_move;
-  if (tt.probe(pos_.key(), e)) {
+  const U64 hash_key = tt_key();
+  if (tt.probe(hash_key, e)) {
     int ts = score_from_tt(e.score, ply);
     if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
       return ts;
@@ -239,7 +253,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     }
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), best_move, score_to_tt(best, ply), 0, b);
+  tt.store(hash_key, best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
 
@@ -285,7 +299,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const bool has_excl = !(excluded_[ply] == Move());
   bool tt_hit = false;
   int tt_score = 0;
-  if (tt.probe(pos_.key(), e)) {
+  const U64 hash_key = tt_key();
+  if (tt.probe(hash_key, e)) {
     tt_hit = true;
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
@@ -513,7 +528,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
-  if (!has_excl) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  if (!has_excl) tt.store(hash_key, best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -531,6 +546,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   pondering = limits.ponder;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
+  if (tt_clock_last_ != params.tt_clock) {
+    tt.clear();
+    tt_clock_last_ = params.tt_clock;
+  }
   tt.new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).
@@ -625,3 +644,4 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   return res;
 }
 }  // namespace bt
+

@@ -59,6 +59,10 @@ def admitted(plan, arm):
         ex.get("engine_cross_check",{}).get("positions",0)<1 or
         ex.get("file_sha256")!=report["net_sha256"]):
         raise ValueError("parent export gates failed")
+    if plan.get("purpose")=="rapid":
+        held=ex.get("heldout_engine_audit",{})
+        if held.get("integer_mismatches")!=0 or held.get("positions",0)<1000:
+            raise ValueError("rapid-round 1000-position engine audit missing")
     ref="N3" if plan.get("purpose") in ("pilot","final") else "parent"
     matches={m["mode"]:m["argv"] for m in plan["strength_steps"]
              if m["candidate"]==arm and m["reference"]==ref}
@@ -89,9 +93,41 @@ def pack_gate(pack,qc,minimum):
     return a
 
 
+def check_opening_overlap(pack, opening_paths):
+    """Exact network-key test of every traversed benchmark position vs both splits."""
+    import chess
+    import numpy as np
+    import nnue_pack as npk
+    keys=set()
+    for path in opening_paths:
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):continue
+            board=chess.Board()
+            keys.add(npk.network_key(npk.pack_board(board,0,1,0)))
+            for move in line.split():
+                board.push_uci(move)
+                keys.add(npk.network_key(npk.pack_board(board,0,1,0)))
+    if not keys:raise ValueError("no independent opening positions")
+    opening=np.array(sorted(keys),dtype="V25")
+    for f in read(pack/"manifest.json")["files"]:
+        with (pack/f["file"]).open("rb") as stream:
+            while block:=stream.read(32*65536):
+                if len(block)%32:raise ValueError("truncated pack")
+                rec=np.frombuffer(block,dtype=np.uint8).reshape(-1,32)
+                raw=np.empty((len(rec),25),dtype=np.uint8)
+                raw[:,:24]=rec[:,:24];raw[:,24]=rec[:,27]
+                values=raw.view("V25").ravel()
+                idx=np.searchsorted(opening,values)
+                ok=idx<len(opening)
+                if np.any(opening[idx[ok]]==values[ok]):
+                    raise ValueError("benchmark opening overlaps pack: "+f["file"])
+
+
 def prepare(a):
     parent=read(a.parent_plan)
     parent_recipe,parent_net,checkpoint,evidence=admitted(parent,a.parent_arm)
+    if sha(a.engine)!=parent_recipe.get("engine_sha256"):
+        raise ValueError("use the accepted parent engine; approve speed/search changes separately")
     coverage=pack_gate(a.pack,a.qc,a.min_rows)
     if parent_recipe.get("wdl_lambda",0)>0 and any(s["known_fraction"]!=1 for s in coverage["splits"].values()):
         raise ValueError("WDL recipe needs known results")
@@ -99,7 +135,14 @@ def prepare(a):
         raise ValueError("warm-start round needs a new, frozen pack")
     screen,confirm=opening_keys(a.screen_openings),opening_keys(a.confirm_openings)
     if screen&confirm or min(len(screen),len(confirm))<a.max_pairs:raise ValueError("disjoint opening sets required")
-    if not (a.epochs>=1 and a.epochs<=12 and 0<a.lr<=parent_recipe["lr"] and a.max_pairs>=40 and a.concurrency>=1):
+    # Match the exact previously tested openings neither in screening nor confirmation.
+    old=set()
+    for m in parent["strength_steps"]:
+        if m["candidate"]==a.parent_arm:
+            old.update(opening_keys(Path(arg(m["argv"],"--openings"))))
+    if (screen|confirm)&old:raise ValueError("reserve fresh openings for the next round")
+    check_opening_overlap(a.pack,[a.screen_openings,a.confirm_openings])
+    if not (a.epochs>=1 and a.epochs<=12 and 0<a.lr<=parent_recipe["lr"] and a.max_pairs>=40 and a.concurrency>=1 and a.nodes>=1000 and a.min_rows>=1):
         raise ValueError("invalid short-round settings")
     a.out.mkdir(parents=True,exist_ok=True)
     name=a.name
@@ -144,6 +187,7 @@ def execute(a):
         if admitted(parent,plan["parent_arm"])[3]!=plan["parent_evidence"]:raise ValueError("changed parent evidence")
         pack=Path(plan["input_paths"]["pack_manifest"]).parent
         pack_gate(pack,Path(plan["input_paths"]["qc"]),plan["min_rows"])
+        check_opening_overlap(pack,[plan["input_paths"]["screen_openings"],plan["input_paths"]["confirm_openings"]])
         step=plan["gpu_steps"][0];cmd=step["argv"]
         if sha(arg(cmd,"--recipe"))!=step["recipe_sha256"]:raise ValueError("changed recipe")
         if not complete(cmd):
@@ -174,7 +218,8 @@ def next_generation(a):
         _,net,checkpoint,evidence=admitted(plan,plan["name"])
         if (teacher["plan_sha256"]!=sha(a.plan) or teacher["evidence"]!=evidence or
             teacher["teacher_sha256"]!=sha(net) or teacher["checkpoint_sha256"]!=sha(checkpoint) or
-            teacher["engine_sha256"]!=sha(teacher["engine"])):
+            teacher["engine_sha256"]!=sha(teacher["engine"]) or
+            teacher["engine"]!=plan["input_paths"]["engine"] or teacher["teacher_net"]!=str(net)):
             raise ValueError("teacher admission no longer matches evidence")
         previous=[read(p) for p in a.previous_config]
         if a.seed in {x["seed"] for x in previous}:

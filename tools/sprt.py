@@ -211,6 +211,41 @@ def adjudicate_position(board):
     return None
 
 
+class PositionAdjudicator:
+    """Incremental repetition tracking for a standard-chess game.
+
+    The slow reference is still authoritative for terminal positions.
+    With fewer than three occurrences and fewer than 100 halfmoves,
+    the only possible outcomes are mate, stalemate or insufficient material.
+    No prospective draw claims, score adjudication or rule changes.
+    """
+    def __init__(self, board):
+        if type(board) is not chess.Board or board.move_stack:
+            raise ValueError("tracker requires a fresh standard chess board")
+        self.counts = {}
+        self.record(board)
+
+    @staticmethod
+    def key(board):
+        return (board.pawns, board.knights, board.bishops, board.rooks,
+                board.queens, board.kings, board.occupied_co[chess.WHITE],
+                board.occupied_co[chess.BLACK], board.turn,
+                board.clean_castling_rights(),
+                board.ep_square if board.has_legal_en_passant() else None)
+
+    def record(self, board):
+        key = self.key(board)
+        self.count = self.counts.get(key, 0) + 1
+        self.counts[key] = self.count
+
+    def outcome(self, board):
+        if (self.count >= 3 or board.halfmove_clock >= 100
+            or board.is_insufficient_material()
+            or not any(board.generate_legal_moves())):
+            return adjudicate_position(board)
+        return None
+
+
 def valid_adjudication_state(records):
     return all(r.get("adjudication") == ADJUDICATION_VERSION for r in records.values())
 
@@ -218,14 +253,16 @@ def valid_adjudication_state(records):
 def play(engines, cand_white, opening, base, inc, nodes=None):
     """engines: dict 'candidate'/'baseline' -> SimpleEngine. Returns (board, result, reason)."""
     board = chess.Board()
+    adjudicator = PositionAdjudicator(board)
     for mv in opening.split():
         board.push_uci(mv)
+        adjudicator.record(board)
     by_colour = {chess.WHITE: "candidate" if cand_white else "baseline",
                  chess.BLACK: "baseline" if cand_white else "candidate"}
     clock = {chess.WHITE: base, chess.BLACK: base}
     game_id = object()  # new object -> python-chess sends ucinewgame
     while True:
-        outcome = adjudicate_position(board)
+        outcome = adjudicator.outcome(board)
         if outcome:
             return board, outcome.result(), outcome.termination.name.lower(), None
         side = board.turn
@@ -243,6 +280,7 @@ def play(engines, cand_white, opening, base, inc, nodes=None):
         if res.move is None or res.move not in board.legal_moves:
             raise RuntimeError(f"{who} played illegal/missing move {res.move} in {board.fen()}")
         board.push(res.move)
+        adjudicator.record(board)
 
 
 def main():

@@ -13,6 +13,10 @@ set(BT_PYTHON "${Python3_EXECUTABLE}" CACHE FILEPATH
 target_link_libraries(bt_core PUBLIC Threads::Threads)
 target_include_directories(bt_core PUBLIC src)
 target_compile_options(bt_core PUBLIC -Wall -Wextra)
+option(BT_TT_PREFETCH "Experimental TT prefetch" OFF)
+if(BT_TT_PREFETCH)
+  target_compile_definitions(bt_core PUBLIC BT_TT_PREFETCH)
+endif()
 add_executable(blackthink src/main.cpp)
 target_link_libraries(blackthink bt_core)
 add_executable(bt_selfplay src/selfplay_main.cpp)
@@ -20,6 +24,9 @@ target_link_libraries(bt_selfplay bt_core)
 add_executable(perft src/perft_main.cpp)
 target_link_libraries(perft bt_core)
 enable_testing()
+add_executable(test_tt_cluster tests/test_tt_cluster.cpp)
+target_link_libraries(test_tt_cluster bt_core)
+add_test(NAME tt_cluster COMMAND test_tt_cluster)
 add_executable(test_perft tests/test_perft.cpp)
 target_link_libraries(test_perft bt_core)
 add_test(NAME perft COMMAND test_perft)
@@ -58,14 +65,14 @@ add_test(NAME nnue_datagen_native COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TA
 if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   get_filename_component(BT_CXX_RUNTIME_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
   set(BT_TEST_PATH "PATH=${BT_CXX_RUNTIME_DIR}\\;$ENV{PATH}")
-  set_tests_properties(perft search uci see sprt nnue nnue_train nnue_datagen_native PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
+  set_tests_properties(tt_cluster perft search uci see sprt nnue nnue_train nnue_datagen_native PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
 endif()
 
 # Provide app-local compiler DLLs for engine launches outside CTest (Python,
 # Explorer, Lichess). Resolve transitive imports including libunwind.dll.
 option(BT_STAGE_WINDOWS_RUNTIME "Stage Windows compiler runtime DLLs" ON)
 if(WIN32 AND BT_STAGE_WINDOWS_RUNTIME AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-  foreach(t blackthink bt_selfplay perft test_perft test_search test_uci test_nnue test_nnue_kb bench_nnue_a2 gen_testnet bench_nnue)
+  foreach(t test_tt_cluster blackthink bt_selfplay perft test_perft test_search test_uci test_nnue test_nnue_kb bench_nnue_a2 gen_testnet bench_nnue)
     add_custom_command(TARGET ${t} POST_BUILD
       COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/windows_runtime.py"
         --exe "$<TARGET_FILE:${t}>" --compiler "${CMAKE_CXX_COMPILER}"

@@ -131,10 +131,23 @@ class Stats:
     def elo_ci(self):
         n = self.pairs()
         mu, var = self.mean_var()
+        # Reporting only: never change the ordered SPRT decision or LLR.
+        # At a score boundary the logistic Elo MLE has no finite value.
+        def unbounded_elo(s):
+            if s <= 0:
+                return -math.inf
+            if s >= 1:
+                return math.inf
+            return -400.0 * math.log10(1.0 / s - 1.0)
+
         if n < 2:
-            return elo_from_score(mu), float("nan"), float("nan")
-        se = math.sqrt(var / n)
-        return elo_from_score(mu), elo_from_score(mu - 1.96 * se), elo_from_score(mu + 1.96 * se)
+            return unbounded_elo(mu), float("nan"), float("nan")
+        # A zero empirical variance does not prove equal strength.
+        # Use a conservative fixed-horizon bound for degenerate/small samples.
+        # Neither interval is a sequential confidence sequence.
+        radius = (math.sqrt(math.log(40) / (2 * n)) if var <= 0 or n < 40
+                  else 1.96 * math.sqrt(var / (n - 1)))
+        return unbounded_elo(mu), unbounded_elo(mu - radius), unbounded_elo(mu + radius)
 
     def line(self, with_wdl=True):
         e, lo, hi = self.elo_ci()
@@ -142,7 +155,8 @@ class Stats:
         games = f"games {w + d + l:4d}  W/D/L {w}/{d}/{l}  " if with_wdl else f"games {2 * self.pairs():4d}  "
         return (f"pairs {self.pairs():4d} {games}penta {self.penta}  "
                 f"Elo {e:+.1f} [{lo:+.1f}, {hi:+.1f}]  LLR {self.llr():+.2f} ({self.lower:.2f}, {self.upper:.2f})  "
-                f"forfeits c/b {self.forfeits['candidate']}/{self.forfeits['baseline']}")
+                f"forfeits c/b {self.forfeits['candidate']}/{self.forfeits['baseline']}"
+                f"  interval={'fixed-horizon-bound' if self.pairs() < 40 or self.mean_var()[1] <= 0 else 'fixed-horizon-normal-approx'}")
 
 
 class SeqTest:

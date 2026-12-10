@@ -21,6 +21,9 @@ void Search::clear() {
   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
   std::memset(corr_cont_, 0, sizeof(corr_cont_));
+  std::memset(corr_minor_, 0, sizeof(corr_minor_));
+  std::memset(corr_major_, 0, sizeof(corr_major_));
+  std::fill(corr_cont2_.begin(), corr_cont2_.end(), std::int16_t(0));
   std::memset(capt_hist_, 0, sizeof(capt_hist_));
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
@@ -80,16 +83,16 @@ static std::size_t cont_index(int table, int pp, int pt, int piece, int to) {
 
 int Search::cont_score(int ply, int piece, int to) const {
   int sum = 0;
-  for (int t = 0; t < 2; ++t) {
-    int back = ply - t;  // stack index of the earlier move: ply (1 ply back), ply-1 (2 plies back)
+  for (int t = 0; t < (params.cont4 ? 3 : 2); ++t) {
+    int back = ply - (t == 2 ? 3 : t);  // stack index of the earlier move: ply (1 ply back), ply-1 (2 plies back), table 2: ply-3 (4 plies back)
     if (back >= 1 && stack_piece_[back] != NO_PIECE) sum += cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
   }
   return sum;
 }
 
 void Search::update_cont(int ply, int piece, int to, int bonus) {
-  for (int t = 0; t < 2; ++t) {
-    int back = ply - t;
+  for (int t = 0; t < (params.cont4 ? 3 : 2); ++t) {
+    int back = ply - (t == 2 ? 3 : t);
     if (back < 1 || stack_piece_[back] == NO_PIECE) continue;
     std::int16_t& h = cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
     int v = h;
@@ -115,11 +118,26 @@ static int nonpawn_index(const Position& p, Color c) {
   for (int t = KNIGHT; t <= KING; ++t) k ^= splitmix(p.pieces(c, PieceType(t)) + U64(t) * 0x1234567ULL);
   return int(splitmix(k) >> 40) & (CORR_SIZE - 1);
 }
+static int minor_index(const Position& p) {
+  U64 k = splitmix(p.pieces(WHITE, KNIGHT) | (p.pieces(WHITE, BISHOP) << 1)) ^ splitmix(p.pieces(BLACK, KNIGHT) + 0x77ULL) ^ splitmix(p.pieces(BLACK, BISHOP) + 0x99ULL);
+  return int(splitmix(k) >> 40) & (CORR_SIZE - 1);
+}
+static int major_index(const Position& p) {
+  U64 k = 0;
+  for (int t = ROOK; t <= KING; ++t) k ^= splitmix(p.pieces(WHITE, PieceType(t)) + U64(t) * 0x7654321ULL) + splitmix(p.pieces(BLACK, PieceType(t)) + U64(t) * 0x1357911ULL);
+  return int(splitmix(k) >> 40) & (CORR_SIZE - 1);
+}
 int Search::correction(int ply) const {
   int sum = corr_pawn_[pos_.side][pawn_index(pos_)] + corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)] +
             corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)];
   int n = 3;
   if (ply >= 1 && stack_piece_[ply] != NO_PIECE) { sum += corr_cont_[stack_piece_[ply]][stack_to_[ply]]; ++n; }
+  if (params.corr_minor) { sum += corr_minor_[pos_.side][minor_index(pos_)]; ++n; }
+  if (params.corr_major) { sum += corr_major_[pos_.side][major_index(pos_)]; ++n; }
+  if (params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE) {
+    sum += corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])];
+    ++n;
+  }
   return sum / (n * CORR_GRAIN);
 }
 void Search::update_correction(int ply, int diff, int depth) {
@@ -133,6 +151,10 @@ void Search::update_correction(int ply, int diff, int depth) {
   upd(corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)]);
   upd(corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)]);
   if (ply >= 1 && stack_piece_[ply] != NO_PIECE) upd(corr_cont_[stack_piece_[ply]][stack_to_[ply]]);
+  if (params.corr_minor) upd(corr_minor_[pos_.side][minor_index(pos_)]);
+  if (params.corr_major) upd(corr_major_[pos_.side][major_index(pos_)]);
+  if (params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE)
+    upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 
 void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
@@ -512,7 +534,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
-  if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
+  if (corr_ok && !(params.corr_excl && has_excl) && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
   if (!has_excl) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);

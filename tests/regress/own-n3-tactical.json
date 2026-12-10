@@ -1,0 +1,17 @@
+[
+  {
+    "id": "own-9a068c2e-80-147-missed-mate2",
+    "kind": "missed-mate2",
+    "fen": "8/6q1/8/5K2/2b5/5k2/8/8 b - - 11 74",
+    "bm": [
+      "Qh6"
+    ],
+    "am": [],
+    "played": "Qf7+",
+    "source_sha256": "9a068c2e49640f64c37d4728067555c3079c2a4ef7ef17b15695094f0465d9d2",
+    "game": 80,
+    "ply": 147,
+    "opponent": "robocide",
+    "result": "0-1"
+  }
+]

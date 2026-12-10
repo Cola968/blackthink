@@ -34,6 +34,9 @@ class Uci {
   std::vector<U64> history_;  // keys of positions before pos_
   Search search_;
   std::thread thread_;
+  std::string syzygy_path_;
+  int syzygy_probe_depth_=1;
+  bool syzygy50_=true;
   int move_overhead_ = 30;
   std::shared_ptr<const nnue::Network> net_;  // null = classical evaluation
 };

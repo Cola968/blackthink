@@ -1,4 +1,5 @@
 #include "uci.hpp"
+#include "syzygy.hpp"
 #include <algorithm>
 #include <chrono>
 #include <iostream>
@@ -75,6 +76,9 @@ bool Uci::command(const std::string& line) {
     send("id author Blackthink contributors");
     send("option name Hash type spin default " + std::to_string(TranspositionTable::DEFAULT_MB) + " min 1 max " +
          std::to_string(TranspositionTable::MAX_MB));
+    send("option name SyzygyPath type string default <empty>");
+    send("option name SyzygyProbeDepth type spin default 1 min 1 max 127");
+    send("option name Syzygy50MoveRule type check default true");
     send("option name Clear Hash type button");
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
@@ -154,6 +158,18 @@ void Uci::cmd_setoption(std::istringstream& is) {
   }
   if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
+  } else if (name == "SyzygyPath") {
+    syzygy_path_.clear();
+    if (!value.empty() && value != "<empty>") {
+      std::string why;
+      if (!syzygy_files_ok(value,why)) send("info string SyzygyPath rejected: "+why);
+      else if (syzygy_configure(value)) { syzygy_path_=value; send("info string SyzygyPath loaded"); }
+      else send("info string SyzygyPath unavailable; using normal search");
+    }
+  } else if (name == "SyzygyProbeDepth") {
+    try { syzygy_probe_depth_=std::clamp(std::stoi(value),1,127); } catch (...) {}
+  } else if (name == "Syzygy50MoveRule") {
+    if (value=="true" || value=="false") syzygy50_=value=="true";
   } else if (name == "Hash") {
     try {
       search_.tt.resize(std::size_t(std::clamp(std::stoll(value), 1LL, (long long)TranspositionTable::MAX_MB)));
@@ -245,7 +261,15 @@ void Uci::cmd_go(std::istringstream& is) {
   Position pos = pos_;
   std::vector<U64> hist = history_;
   thread_ = std::thread([this, pos, hist, lim] {
-    SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); });
+    SearchResult r;
+    // Do not touch the TT or override root restrictions; no tablebase path for
+    // mate, infinite, ponder or fixed-node experiments.
+    if (!syzygy_path_.empty() && lim.depth >= syzygy_probe_depth_ && !lim.mate &&
+        !lim.infinite && !lim.ponder && !lim.nodes && lim.searchmoves.empty()) {
+      r.best=syzygy_root(pos,hist,syzygy_path_,r.score,syzygy50_);
+      if (r.best!=Move()) send("info string Syzygy root hit");
+    }
+    if (r.best==Move()) r=search_.run(pos,hist,lim,[this](const std::string& s) { send(s); });
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));

@@ -1,0 +1,9 @@
+# Merge uci_options locally only after successful real probe tests.
+# Default remains disabled; production value is an absolute verified directory.
+engine:
+  uci_options:
+    SyzygyPath: ""
+    SyzygyProbeDepth: 1
+    Syzygy50MoveRule: true
+# Activation: set SyzygyPath to the complete engines/syzygy directory.
+# Do not point to fastchess's incomplete five-piece files.

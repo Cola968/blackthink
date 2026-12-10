@@ -51,6 +51,11 @@ struct SearchParams {
   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+  int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
+  int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
+  int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
+  int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
+  int cont4 = 0;         // continuation history also on the move four plies back
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
@@ -123,10 +128,13 @@ class Search {
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
-  std::vector<std::int16_t> cont_ = std::vector<std::int16_t>(2 * 12 * 64 * 12 * 64, 0);  // [table][prev piece][prev to][piece][to]
+  std::vector<std::int16_t> cont_ = std::vector<std::int16_t>(3 * 12 * 64 * 12 * 64, 0);  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]
   std::int16_t corr_cont_[12][64] = {};
+  std::int16_t corr_minor_[2][CORR_SIZE] = {};
+  std::int16_t corr_major_[2][CORR_SIZE] = {};
+  std::vector<std::int16_t> corr_cont2_ = std::vector<std::int16_t>(12 * 64 * 12 * 64, 0);
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};
   bool cutnode_[MAX_PLY + 2] = {};     // expected cut node (parity of the null-window chain; false at the root and in PV nodes)

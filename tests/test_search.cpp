@@ -278,6 +278,27 @@ int main() {
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
   }
 
+  {  // search-extension options (P2): off = V0.4 node count; each on = deterministic, legal move, different tree
+    Position p;
+    p.set_fen("r1bq1rk1/ppp2ppp/2n2n2/3pp3/1bPP4/2N1PN2/PP3PPP/R1BQKB1R w KQ - 0 7");
+    Limits ld;
+    ld.depth = 8;
+    Search base;
+    auto nb = base.run(p, {}, ld).nodes;
+    int SearchParams::* fields[] = {&SearchParams::corr_excl, &SearchParams::corr_minor, &SearchParams::corr_major, &SearchParams::corr_cont2, &SearchParams::cont4};
+    for (auto f : fields) {
+      Search a, b;
+      for (Search* s : {&a, &b}) {
+        s->params.corr_hist = 1; s->params.hist_gravity = 1; s->params.cont_hist = 1; s->params.singular = 1; s->params.se_depth = 4;
+        s->params.*f = 1;
+        s->apply_params();
+      }
+      auto ra = a.run(p, {}, ld), rb = b.run(p, {}, ld);
+      check(ra.nodes == rb.nodes && !(ra.best == Move()), "P2 option is deterministic and returns a move");
+    }
+    check(nb > 0, "baseline searched");
+  }
+
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

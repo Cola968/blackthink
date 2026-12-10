@@ -14,6 +14,7 @@ void Evaluator::set_verify(bool on) { g_verify = on; if (on) g_mismatches = 0; }
 long Evaluator::verify_mismatches() { return g_mismatches; }
 
 void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
+  if (net_ != net) ++revision_;
   net_ = std::move(net);
   top_ = 0;
   if (net_) {

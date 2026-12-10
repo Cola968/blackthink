@@ -26,8 +26,17 @@ CANDIDATES = {  # one factor at a time (values frozen in STRENGTH-PLAN Amendment
     "NMPBase2": ["NMPBase=2"], "NMPBase4": ["NMPBase=4"], "NMPDiv4": ["NMPDiv=4"], "NMPDiv8": ["NMPDiv=8"],
     "LMRBase50": ["LMRBase=50"], "LMRBase100": ["LMRBase=100"], "LMRDiv175": ["LMRDiv=175"], "LMRDiv275": ["LMRDiv=275"],
 }
+# S3 (docs/V0.5/N3-SEARCH.md): techniques the V0.4 search lacks; one factor each, then the cumulative bundle
+CANDIDATES.update({"IIR": ["IIR=1"], "LMP": ["LMP=1"], "Futility": ["Futility=1"], "SEEPrune": ["SEEPrune=1"], "Razor": ["Razor=1"],
+                   "S3all": ["IIR=1", "LMP=1", "Futility=1", "SEEPrune=1", "Razor=1"]})
 S2 = ["HistGravity", "Cont", "LmrHist", "ContLmrHist", "CorrHist", "LmrAdapt"]
-GROUPS = {"S2": S2, "S": [k for k in CANDIDATES if k not in S2]}
+S3 = ["IIR", "LMP", "Futility", "SEEPrune", "Razor", "S3all"]
+CANDIDATES.update({"Singular": ["Singular=1"], "ProbCut": ["ProbCut=1"], "S4all": ["Singular=1", "ProbCut=1"]})
+S4 = ["Singular", "ProbCut", "S4all"]
+CANDIDATES.update({"CaptHist": ["CaptHist=1"], "LmrCut": ["LmrCut=1"], "S5all": ["CaptHist=1", "LmrCut=1"]})
+CANDIDATES.update({"LmrFrac": ["LmrFrac=1"], "Hindsight": ["Hindsight=1"]})
+S5 = ["CaptHist", "LmrCut", "S5all", "LmrFrac", "Hindsight"]
+GROUPS = {"S2": S2, "S3": S3, "S4": S4, "S5": S5, "S": [k for k in CANDIDATES if k not in S2 and k not in S3 and k not in S4 and k not in S5]}
 
 
 def expand(names):

@@ -8,19 +8,22 @@ const int DIAG[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 const int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
 
-void add_pawn(MoveList& l, int from, int to, bool cap) {
+void add_pawn(MoveList& l, int from, int to, bool cap, bool noisy) {
   int r = to / 8;
   if (r == 0 || r == 7)
     for (int i = 3; i >= 0; --i) l.add(Move(from, to, (cap ? PROMO_CAP_N : PROMO_N) + i));
-  else
+  else if (cap || !noisy)
     l.add(Move(from, to, cap ? CAPTURE : QUIET));
 }
 
-void pseudo(const Position& pos, MoveList& l) {
+// noisy = true: only captures and promotions (same relative order as the full list).
+void pseudo(const Position& pos, MoveList& l, bool noisy = false) {
   Color us = pos.side, them = ~us;
-  for (int sq = 0; sq < 64; ++sq) {
+  U64 own = pos.occupied(us);
+  while (own) {
+    const int sq = __builtin_ctzll(own);
+    own &= own - 1;
     int p = pos.piece_on(sq);
-    if (p == NO_PIECE || color_of(p) != us) continue;
     int f = sq % 8, r = sq / 8;
     switch (type_of(p)) {
       case PAWN: {
@@ -28,14 +31,14 @@ void pseudo(const Position& pos, MoveList& l) {
         int nr = r + dir;
         if (!ok(f, nr)) break;
         if (pos.piece_on(nr * 8 + f) == NO_PIECE) {
-          add_pawn(l, sq, nr * 8 + f, false);
-          if (r == start && pos.piece_on((r + 2 * dir) * 8 + f) == NO_PIECE)
+          add_pawn(l, sq, nr * 8 + f, false, noisy);
+          if (!noisy && r == start && pos.piece_on((r + 2 * dir) * 8 + f) == NO_PIECE)
             l.add(Move(sq, (r + 2 * dir) * 8 + f, DOUBLE_PUSH));
         }
         for (int df : {-1, 1}) {
           if (!ok(f + df, nr)) continue;
           int t = nr * 8 + f + df, tp = pos.piece_on(t);
-          if (tp != NO_PIECE && color_of(tp) == them) add_pawn(l, sq, t, true);
+          if (tp != NO_PIECE && color_of(tp) == them) add_pawn(l, sq, t, true, noisy);
           else if (t == pos.ep && tp == NO_PIECE) l.add(Move(sq, t, EP_CAPTURE));
         }
         break;
@@ -47,7 +50,7 @@ void pseudo(const Position& pos, MoveList& l) {
           const int* d = kn ? KN[i] : KG[i];
           if (!ok(f + d[0], r + d[1])) continue;
           int t = (r + d[1]) * 8 + f + d[0], tp = pos.piece_on(t);
-          if (tp == NO_PIECE) l.add(Move(sq, t, QUIET));
+          if (tp == NO_PIECE) { if (!noisy) l.add(Move(sq, t, QUIET)); }
           else if (color_of(tp) == them) l.add(Move(sq, t, CAPTURE));
         }
         break;
@@ -62,7 +65,7 @@ void pseudo(const Position& pos, MoveList& l) {
           int x = f + d[0], y = r + d[1];
           while (ok(x, y)) {
             int to = y * 8 + x, tp = pos.piece_on(to);
-            if (tp == NO_PIECE) l.add(Move(sq, to, QUIET));
+            if (tp == NO_PIECE) { if (!noisy) l.add(Move(sq, to, QUIET)); }
             else {
               if (color_of(tp) == them) l.add(Move(sq, to, CAPTURE));
               break;
@@ -73,6 +76,7 @@ void pseudo(const Position& pos, MoveList& l) {
       }
     }
   }
+  if (noisy) return;
   // castling (king must not be in check, pass through or land on attacked squares)
   int base = us == WHITE ? 0 : 56;
   int ks = us == WHITE ? WK : BK, qs = us == WHITE ? WQ : BQ;
@@ -89,9 +93,12 @@ void pseudo(const Position& pos, MoveList& l) {
 }
 }  // namespace
 
-void generate_legal(Position& pos, MoveList& out) {
+void generate_legal(Position& pos, MoveList& out) { generate_moves(pos, out, false); }
+
+// Legal moves; noisy_only = captures and promotions only (quiescence search outside check). Same moves in the same order as the matching subset of generate_legal.
+void generate_moves(Position& pos, MoveList& out, bool noisy_only) {
   MoveList ps;
-  pseudo(pos, ps);
+  pseudo(pos, ps, noisy_only);
   Color us = pos.side;
   if (ps.n == 0) return;
   const int king = pos.king_sq(us);
@@ -101,6 +108,21 @@ void generate_legal(Position& pos, MoveList& out) {
     if (!pos.attacked(m.from() == king ? m.to() : king, ~us)) out.add(m);
     pos.unmake(m, u);
   }
+}
+
+bool has_legal_move(Position& pos) {
+  MoveList ps;
+  pseudo(pos, ps);
+  const Color us = pos.side;
+  const int king = pos.king_sq(us);
+  for (Move m : ps) {
+    Undo u;
+    pos.make(m, u);
+    const bool legal = !pos.attacked(m.from() == king ? m.to() : king, ~us);
+    pos.unmake(m, u);
+    if (legal) return true;
+  }
+  return false;
 }
 
 std::uint64_t perft(Position& pos, int depth) {

@@ -1,0 +1,65 @@
+==9428== 
+==9428== Events    : Ir
+==9428== Collected : 2699068573
+==9428== 
+==9428== I   refs:      2,699,068,573
+--------------------------------------------------------------------------------
+Profile data file '/home/user/cg_search.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 435131154
+Trigger: Program termination
+Profiled target:  ./build-prof/blackthink (PID 9428, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+2,699,068,573 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+10,533,780,495 (390.3%)  src/search.cpp:bt::Search::negamax(int, int, int, int)'2 [/home/user/bt-n3-s5/build-prof/blackthink]
+ 2,699,068,573 (100.0%)  ???:0x000000000001f530 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+ 2,697,014,386 (99.92%)  ???:(below main) [/home/user/bt-n3-s5/build-prof/blackthink]
+ 2,697,014,374 (99.92%)  ./csu/../csu/libc-start.c:__libc_start_main@@GLIBC_2.34 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 2,696,996,238 (99.92%)  ./csu/../sysdeps/nptl/libc_start_call_main.h:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 2,696,986,703 (99.92%)  /home/user/bt-n3-s5/src/main.cpp:main
+ 2,681,716,036 (99.36%)  src/main.cpp:main [/home/user/bt-n3-s5/build-prof/blackthink]
+ 2,681,698,638 (99.36%)  /home/user/bt-n3-s5/src/uci.cpp:bt::Uci::loop(std::istream&)
+ 2,681,691,991 (99.36%)  src/uci.cpp:bt::Uci::loop(std::istream&) [/home/user/bt-n3-s5/build-prof/blackthink]
+ 2,681,691,942 (99.36%)  src/uci.cpp:bt::Uci::command(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [/home/user/bt-n3-
+ 2,666,907,989 (98.81%)  src/uci.cpp:bt::bench(std::ostream&, int, std::shared_ptr<bt::nnue::Network const>, bt::SearchParams const*) [/home/user/bt-n3-s5/build
+ 2,535,354,358 (93.93%)  /home/user/bt-n3-s5/src/search.cpp:bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > cons
+ 2,535,348,225 (93.93%)  src/search.cpp:bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bt::Limits const
+ 2,535,032,757 (93.92%)  src/search.cpp:bt::Search::negamax(int, int, int, int) [/home/user/bt-n3-s5/build-prof/blackthink]
+ 2,317,575,823 (85.87%)  /home/user/bt-n3-s5/src/movegen.cpp:bt::generate_legal(bt::Position&, bt::MoveList&)
+ 2,244,076,298 (83.14%)  src/movegen.cpp:bt::generate_legal(bt::Position&, bt::MoveList&) [/home/user/bt-n3-s5/build-prof/blackthink]
+ 1,991,913,489 (73.80%)  src/search.cpp:bt::Search::qsearch(int, int, int)'2 [/home/user/bt-n3-s5/build-prof/blackthink]
+ 1,793,349,956 (66.44%)  src/search.cpp:bt::Search::qsearch(int, int, int) [/home/user/bt-n3-s5/build-prof/blackthink]
+ 1,329,108,469 (49.24%)  src/position.cpp:bt::(anonymous namespace)::square_attacked(int const*, int, bt::Color) [/home/user/bt-n3-s5/build-prof/blackthink]
+ 1,318,879,246 (48.86%)  /home/user/bt-n3-s5/src/position.cpp:bt::Position::attacked(int, bt::Color) const
+ 1,318,879,246 (48.86%)  src/position.cpp:bt::Position::attacked(int, bt::Color) const [/home/user/bt-n3-s5/build-prof/blackthink]
+   584,456,878 (21.65%)  /home/user/bt-n3-s5/src/position.cpp:bt::Position::make(bt::Move, bt::Undo&)
+   540,225,532 (20.02%)  src/position.cpp:bt::Position::make(bt::Move, bt::Undo&) [/home/user/bt-n3-s5/build-prof/blackthink]
+   240,067,774 ( 8.89%)  /home/user/bt-n3-s5/src/position.cpp:bt::Position::unmake(bt::Move, bt::Undo const&)
+   208,607,952 ( 7.73%)  src/position.cpp:bt::Position::unmake(bt::Move, bt::Undo const&) [/home/user/bt-n3-s5/build-prof/blackthink]
+   151,029,879 ( 5.60%)  src/position.cpp:bt::Position::ep_relevant() const [/home/user/bt-n3-s5/build-prof/blackthink]
+   137,297,382 ( 5.09%)  /home/user/bt-n3-s5/src/search.hpp:bt::Search::Search()
+   120,100,776 ( 4.45%)  src/position.cpp:bt::Position::remove(int) [/home/user/bt-n3-s5/build-prof/blackthink]
+   103,813,303 ( 3.85%)  src/tt.hpp:bt::Search::Search()
+   103,813,258 ( 3.85%)  /home/user/bt-n3-s5/src/tt.cpp:bt::TranspositionTable::resize(unsigned long)
+    75,497,472 ( 2.80%)  /usr/include/c++/13/bits/stl_construct.h:bt::TranspositionTable::resize(unsigned long)
+    74,425,942 ( 2.76%)  src/types.hpp:bt::(anonymous namespace)::square_attacked(int const*, int, bt::Color)
+    49,518,872 ( 1.83%)  src/types.hpp:bt::generate_legal(bt::Position&, bt::MoveList&)
+    45,660,283 ( 1.69%)  src/position.hpp:bt::Search::negamax(int, int, int, int)'2
+    44,231,346 ( 1.64%)  src/types.hpp:bt::Position::make(bt::Move, bt::Undo&)

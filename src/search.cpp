@@ -21,6 +21,7 @@ void Search::clear() {
   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
   std::memset(corr_cont_, 0, sizeof(corr_cont_));
+  std::memset(capt_hist_, 0, sizeof(capt_hist_));
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
 }
@@ -143,6 +144,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
       int attacker = type_of(pos_.piece_on(m.from()));
       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
+      if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8;
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
@@ -160,6 +162,9 @@ void Search::apply_params() {
   for (int d = 0; d < 64; ++d)
     for (int m = 0; m < 64; ++m)
       lmr_[d][m] = (d == 0 || m == 0) ? 0 : int(base + std::log(double(d)) * std::log(double(m)) / div);
+  for (int d = 0; d < 64; ++d)
+    for (int m = 0; m < 64; ++m)
+      lmr16_[d][m] = (d == 0 || m == 0) ? 0 : int(16.0 * (base + std::log(double(d)) * std::log(double(m)) / div));
 }
 
 // Selection sort step: moves the best remaining move to index i.
@@ -183,8 +188,8 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
 
   MoveList all;
-  generate_legal(pos_, all);
-  if (all.n == 0) return in_check ? -VALUE_MATE + ply : 0;
+  generate_moves(pos_, all, !in_check);
+  if (all.n == 0 && (in_check || !has_legal_move(pos_))) return in_check ? -VALUE_MATE + ply : 0;  // checkmate / stalemate (the noisy-only list is empty in most quiet positions)
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   TTEntry e;
@@ -271,13 +276,19 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const bool pv_node = beta - alpha > 1;
   TTEntry e;
   Move tt_move;
+  const bool has_excl = !(excluded_[ply] == Move());
+  bool tt_hit = false;
+  int tt_score = 0;
   if (tt.probe(pos_.key(), e)) {
+    tt_hit = true;
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if (!pv_node && e.depth >= depth &&
+    tt_score = ts;
+    if (!has_excl && !pv_node && e.depth >= depth &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
+  if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
   const int orig_alpha = alpha;
   Move best_move;
 
@@ -287,6 +298,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
   stack_eval_[ply] = static_eval;
+  if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
+      static_eval + stack_eval_[ply - 1] > params.hind_margin)
+    --depth;  // hindsight: the reduced move left its mover clearly worse off by static evaluation (sum of both sides' evaluations above the margin): the reduction was justified, reduce one ply more
   const bool improving = !in_check && ply >= 2 && stack_eval_[ply - 2] > -VALUE_INF && static_eval > stack_eval_[ply - 2];
 
   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
@@ -297,12 +311,20 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       static_eval - RFP_MARGIN * depth >= beta)
     return static_eval - RFP_MARGIN * depth;
 
+  // Razoring: hopeless at the horizon -> confirm with quiescence search.
+  if (params.razor && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
+      static_eval + params.razor_margin * depth <= alpha) {
+    const int q = qsearch(alpha, alpha + 1, ply);
+    if (stop) return 0;
+    if (q <= alpha) return q;
+  }
+
   // Null-move pruning: if passing still leaves us >= beta, a real move almost surely does
   // too. Zugzwang protection: never with only king and pawns or with very few legal moves
   // (blocked positions where every move hurts), never twice in a row, and from depth 10 a
   // cutoff must be confirmed by a reduced search without null moves.
   constexpr int NMP_MIN_MOVES = 4;
-  if (!pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
+  if (!has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
       std::abs(beta) < VALUE_MATE_BOUND && l.n >= NMP_MIN_MOVES && pos_.has_non_pawn_material(pos_.side) &&
       static_eval >= beta) {
     int R = params.nmp_base + depth / params.nmp_div;
@@ -330,21 +352,68 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     }
   }
 
+  // ProbCut: a capture that survives a qsearch and a reduced search above beta + margin is assumed to refute the node.
+  if (params.probcut && !has_excl && !pv_node && !in_check && ply > 0 && depth >= 5 && std::abs(beta) < VALUE_MATE_BOUND) {
+    const int pcbeta = beta + params.pc_margin;
+    if (!(tt_hit && e.depth >= depth - 3 && e.bound != BOUND_UPPER && tt_score < pcbeta)) {
+      for (int i = 0; i < l.n; ++i) {
+        const Move m = l.m[i];
+        if (!m.is_capture() || m.is_promo() || !see_ge(pos_, m, pcbeta - static_eval)) continue;
+        stack_piece_[ply + 1] = pos_.piece_on(m.from());
+        stack_to_[ply + 1] = m.to();
+        Undo u;
+        ev_.push(pos_, m);
+        pos_.make(m, u);
+        keys_.push_back(pos_.key());
+        int v = -qsearch(-pcbeta, -pcbeta + 1, ply + 1);
+        if (v >= pcbeta && !stop) v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1);
+        keys_.pop_back();
+        pos_.unmake(m, u);
+        ev_.pop();
+        if (stop) return 0;
+        if (v >= pcbeta) return v;
+      }
+    }
+  }
+
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
   score_moves(l, scores, ply, first);
 
   int best = -VALUE_INF;
+  Move tried_caps[32];
+  int n_caps = 0;
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
   int n_tried = 0;
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Move m = l.m[i];
+    if (has_excl && m == excluded_[ply]) continue;
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const int moved = pos_.piece_on(m.from());
+    // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
+    if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
+      if (quiet && !killer) {
+        if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
+        if (params.futility && static_eval + params.fut_margin * depth <= alpha) { continue; }
+      }
+      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth)) continue;
+    }
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
+    // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.
+    int ext = 0;
+    if (params.singular && ply > 0 && !has_excl && depth >= params.se_depth && tt_hit && m == tt_move && e.depth >= depth - 3 &&
+        e.bound != BOUND_UPPER && std::abs(tt_score) < VALUE_MATE_BOUND) {
+      const int sbeta = tt_score - params.se_margin * depth;
+      excluded_[ply] = m;
+      const int v = negamax((depth - 1) / 2, sbeta - 1, sbeta, ply);
+      excluded_[ply] = Move();
+      if (stop) return 0;
+      if (v < sbeta) ext = 1;
+      else if (sbeta >= beta) return sbeta;  // multi-cut: even without the hash move the node fails high
+    }
     stack_piece_[ply + 1] = moved;
     stack_to_[ply + 1] = m.to();
     Undo u;
@@ -356,20 +425,32 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     // killers) are first searched at reduced depth; tactical moves are never reduced.
     int r = 0;
     if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
-      r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
-      if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
-      if (params.lmr_adapt) r += improving ? -1 : 1;
-      r = std::clamp(r, 0, depth - 2);
+      if (params.lmr_frac) {
+        int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 : 0);
+        if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
+        if (params.lmr_adapt) r16 += improving ? -16 : 16;
+        if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
+        r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
+      } else {
+        r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+        if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+        if (params.lmr_adapt) r += improving ? -1 : 1;
+        if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
+        r = std::clamp(r, 0, depth - 2);
+      }
     }
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
+    cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
     int s;
     if (i == 0) {
-      s = -negamax(depth - 1, -beta, -alpha, ply + 1);
+      s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1);
     } else {
-      s = -negamax(depth - 1 - r, -alpha - 1, -alpha, ply + 1);
-      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1, -alpha - 1, -alpha, ply + 1);
-      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1, -beta, -alpha, ply + 1);
+      prior_red_[ply + 1] = r;
+      s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1);
+      prior_red_[ply + 1] = 0;
+      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1 + ext, -alpha - 1, -alpha, ply + 1);
+      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1);
     }
     keys_.pop_back();
     pos_.unmake(m, u);
@@ -384,6 +465,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
         pv_len_[ply] = pv_len_[ply + 1];
         if (s >= beta) {
+          if (params.capt_hist && m.is_capture() && !m.is_promo()) {
+            const int bonus = history_bonus(depth);
+            auto cap_idx = [&](Move c) -> int& {
+              const int vic = c.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(c.to()));
+              return capt_hist_[pos_.piece_on(c.from())][c.to()][vic];
+            };
+            update_history(cap_idx(m), bonus);
+            for (int q = 0; q < n_caps; ++q) update_history(cap_idx(tried_caps[q]), -bonus);
+          }
           if (quiet) {
             if (!(killers_[ply][0] == m)) { killers_[ply][1] = killers_[ply][0]; killers_[ply][0] = m; }
             if (params.hist_gravity) {
@@ -406,13 +496,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       }
     }
     if (quiet && n_tried < 64) tried_quiets[n_tried++] = m;
+    if (m.is_capture() && !m.is_promo() && n_caps < 32) tried_caps[n_caps++] = m;
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
   if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
-  tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  if (!has_excl) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -429,6 +520,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   nodes_ = 0;
   pondering = limits.ponder;
   for (auto& k : killers_) k[0] = k[1] = Move();
+  for (auto& x : excluded_) x = Move();
   tt.new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).

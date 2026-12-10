@@ -1,0 +1,44 @@
+--- (re)start 2026-12-10T15:20:11Z
+candidate /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'LazyLegal=1']
+baseline  /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+--- (re)start 2026-12-10T15:53:32Z
+resumed 9 finished pairs from /home/user/nnue-data/search-n4-cd0/N4_LazyLegal1_10p0.1.state.jsonl
+candidate /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'LazyLegal=1']
+baseline  /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 19/12/9  penta [2, 3, 5, 3, 7]  Elo +88.7 [-16.7, +213.9]  LLR +0.29 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T16:39:35Z
+resumed 21 finished pairs from /home/user/nnue-data/search-n4-cd0/N4_LazyLegal1_10p0.1.state.jsonl
+candidate /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'LazyLegal=1']
+baseline  /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+--- (re)start 2026-12-10T17:05:04Z
+resumed 34 finished pairs from /home/user/nnue-data/search-n4-cd0/N4_LazyLegal1_10p0.1.state.jsonl
+candidate /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'LazyLegal=1']
+baseline  /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   40 games   80  W/D/L 36/29/15  penta [2, 5, 12, 12, 9]  Elo +93.4 [+31.1, +162.2]  LLR +0.91 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T17:25:27Z
+resumed 47 finished pairs from /home/user/nnue-data/search-n4-cd0/N4_LazyLegal1_10p0.1.state.jsonl
+candidate /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'LazyLegal=1']
+baseline  /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+--- (re)start 2026-12-10T18:01:05Z
+resumed 59 finished pairs from /home/user/nnue-data/search-n4-cd0/N4_LazyLegal1_10p0.1.state.jsonl
+candidate /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'LazyLegal=1']
+baseline  /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   60 games  120  W/D/L 50/47/23  penta [2, 8, 22, 17, 11]  Elo +79.5 [+32.6, +129.6]  LLR +1.35 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T18:11:27Z
+resumed 71 finished pairs from /home/user/nnue-data/search-n4-cd0/N4_LazyLegal1_10p0.1.state.jsonl
+candidate /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'LazyLegal=1']
+baseline  /home/user/bt-ll/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   80 games  160  W/D/L 66/64/30  penta [2, 11, 29, 25, 13]  Elo +79.5 [+40.3, +120.8]  LLR +1.94 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 86/81/33  penta [2, 13, 33, 34, 18]  Elo +94.3 [+58.8, +131.9]  LLR +2.92 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  101 games  202  W/D/L 88/81/33  penta [2, 13, 33, 34, 19]  Elo +97.0 [+61.3, +134.9]  LLR +3.00 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs   99 games  198  penta [2, 12, 33, 34, 18]  Elo +97.2 [+61.6, +134.9]  LLR +3.02 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 99 (LLR +3.02); contiguous pairs 101, finished pairs 101
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 604 s

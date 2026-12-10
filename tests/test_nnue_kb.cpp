@@ -16,18 +16,18 @@ static void check(bool ok, const std::string& what) {
   if (!ok) { ++g_fail; std::printf("FAIL: %s\n", what.c_str()); }
 }
 
-static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme) {
+static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme, std::uint32_t act = 1) {
   using namespace nnue;
   testutil::Rng r(seed);
   Network n;
-  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme;
+  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme; n.activation = act;
   n.l0w = aligned_array<std::int16_t>(std::size_t(NUM_FEATURES_KB) * hidden);
   n.l0b = aligned_array<std::int16_t>(hidden);
-  n.l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * hidden);
+  n.l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * n.l1_inputs());
   n.l1b = aligned_array<std::int32_t>(BUCKETS);
   for (std::size_t i = 0; i < std::size_t(NUM_FEATURES_KB) * hidden; ++i) n.l0w[i] = std::int16_t(r.range(-120, 120));
   for (int i = 0; i < hidden; ++i) n.l0b[i] = std::int16_t(r.range(-120, 120));
-  for (std::size_t i = 0; i < std::size_t(BUCKETS) * 2 * hidden; ++i) n.l1w[i] = std::int16_t(r.range(-90, 90));
+  for (std::size_t i = 0; i < std::size_t(BUCKETS) * n.l1_inputs(); ++i) n.l1w[i] = std::int16_t(r.range(-90, 90));
   for (int k = 0; k < BUCKETS; ++k) n.l1b[k] = r.range(-3000000, 3000000);
   for (auto& b : n.provenance) b = std::uint8_t(r.next());
   return n;
@@ -73,6 +73,25 @@ static void test_format() {
       bad[200] ^= 1;
       check(nnue::load_memory(bad.data(), bad.size(), err) == nullptr, "corrupt payload rejected");
     }
+  }
+  // pairwise activation (BT-A2 only)
+  for (int H : {32, 128, 256, 512}) {
+    auto n = make_kb(H, 70 + H, 0, 2);
+    auto img = nnue::serialise(n);
+    check(img.size() == nnue::HEADER_BYTES + nnue::payload_bytes(H, nnue::NUM_FEATURES_KB, 2), "pairwise file size H=" + std::to_string(H));
+    std::string err;
+    auto back = nnue::load_memory(img.data(), img.size(), err);
+    check(back && back->activation == 2 && back->l1_inputs() == H && nnue::serialise(*back) == img, "pairwise round trip H=" + std::to_string(H) + " " + err);
+  }
+  {
+    auto n = make_kb(48, 5, 0, 2);  // 48 is not a multiple of 32
+    auto img = nnue::serialise(n);
+    std::string err;
+    check(nnue::load_memory(img.data(), img.size(), err) == nullptr, "pairwise with H not divisible by 32 rejected");
+    auto v1 = testutil::make_network(32, 5);
+    auto b1 = nnue::serialise(v1);
+    b1[28] = 2;  // activation 2 in a v1 file
+    check(nnue::load_memory(b1.data(), b1.size(), err) == nullptr, "pairwise in a v1 file rejected");
   }
   // v1 networks are unchanged
   auto v1 = testutil::make_network(32, 5);
@@ -125,22 +144,75 @@ static void playout(const std::shared_ptr<const nnue::Network>& net, std::uint64
   }
 }
 
+static void test_extreme() {  // saturated accumulators and contract-maximum output weights: scalar == AVX2 (no int16/int32 overflow in the kernels)
+  for (std::uint32_t act : {1u, 2u}) {
+    for (int H : {32, 512}) {
+      auto n = make_kb(H, 3, 0, act);
+      for (int i = 0; i < nnue::BUCKETS * n.l1_inputs(); ++i) n.l1w[i] = (i & 1) ? 128 : -128;
+      for (int i = 0; i < nnue::BUCKETS * n.l1_inputs(); ++i) n.l1w[i] = 128;
+      std::vector<std::int16_t> a(H, 255), b(H), c(H);
+      for (int i = 0; i < H; ++i) { b[i] = std::int16_t(i % 3 == 0 ? 32767 : (i % 3 == 1 ? -32768 : 200)); c[i] = std::int16_t(300 - i); }
+      for (int bk = 0; bk < nnue::BUCKETS; ++bk) {
+        for (auto* x : {&a, &b, &c})
+          for (auto* y : {&a, &b, &c})
+            check(nnue::evaluate_scalar(n, x->data(), y->data(), bk) == nnue::evaluate_avx2(n, x->data(), y->data(), bk),
+                  "extreme scalar == avx2 act " + std::to_string(act) + " H " + std::to_string(H));
+      }
+    }
+  }
+}
+
+static void test_lazy_refresh_special_moves() {
+  const struct { const char* fen; const char* move; } cases[] = {
+    {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1g1"},
+    {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1c1"},
+    {"r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "e8g8"},
+    {"r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "e8c8"},
+    {"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "e5d6"},
+    {"4k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7a8n"},
+    {"1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7b8q"},
+    {"4k3/8/8/8/8/8/8/4K3 w - - 0 1", "e1f1"},
+    {"4k3/8/8/8/8/8/8/4K3 w - - 0 1", "e1d1"},
+    {"4k3/8/8/8/8/8/3r4/4K3 w - - 0 1", "e1d2"}
+  };
+  for (bool finny : {false,true}) for (unsigned act : {1u,2u}) {
+    Evaluator::set_finny(finny);
+    auto net=std::make_shared<nnue::Network>(make_kb(256,137,1,act));
+    Evaluator ev;ev.set_network(net);
+    for(auto c:cases) {
+      Position p;p.set_fen(c.fen);ev.reset(p);
+      const auto m=parse_uci_move(p,c.move);
+      check(m.v!=0,std::string("valid special move: ")+c.move);
+      if(!m.v)continue;
+      int before=ev.evaluate(p);Undo u;ev.push(p,m);p.make(m,u);
+      check(ev.top_matches_refresh(p),std::string("special move refresh: ")+c.move);
+      p.unmake(m,u);ev.pop();
+      check(ev.top_matches_refresh(p)&&ev.evaluate(p)==before,std::string("special move pop: ")+c.move);
+    }
+  }
+  Evaluator::set_finny(true);
+}
+
 int main() {
+  test_lazy_refresh_special_moves();
+  test_extreme();
   test_mapping();
   test_format();
   for (std::uint32_t scheme : {0u, 1u}) {
+   for (std::uint32_t act : {1u, 2u}) {
     for (int H : {32, 256}) {
-      auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme));
+      auto img = nnue::serialise(make_kb(H, 99 + H + scheme + act, scheme, act));
       std::string err;
       std::shared_ptr<const nnue::Network> net = nnue::load_memory(img.data(), img.size(), err);
       check(net != nullptr, "load " + err);
       if (!net) continue;
       long nodes = 0, mism = 0, simd_diff = 0;
       playout(net, 1234 + H, H == 32 ? 60 : 25, nodes, mism, simd_diff);
-      std::printf("H=%d scheme=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", H, scheme, nodes, mism, simd_diff);
+      std::printf("H=%d scheme=%u act=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", H, scheme, act, nodes, mism, simd_diff);
       check(mism == 0, "incremental accumulators equal full refresh");
       check(simd_diff == 0, "scalar == AVX2");
     }
+   }
   }
   // Finny statistics: king walks must hit the cache
   {
@@ -171,3 +243,4 @@ int main() {
   std::printf(g_fail ? "FAILED (%d)\n" : "OK\n", g_fail);
   return g_fail ? 1 : 0;
 }
+

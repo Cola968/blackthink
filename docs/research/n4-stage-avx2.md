@@ -1,0 +1,3 @@
+# N4 AVX2 update kernel staging arm (not strength accepted)
+
+Base: `integration/n4-evening-safety`. Exact source and test files from `066b91ea` for NNUE kernels only; no unrelated diverged branch history. Linux GCC release build: H256 real-network safety 6/6, NNUE-KB test passes, bench 8 363,165 nodes and identical scores/moves/node counts for all eight positions with SIMD on and scalar. Retain the source kernel benchmark fixtures (`tests/bench_nnue_update_shapes.cpp`, `tests/bench_n4_fixed_trace.cpp`) for independent compilation, not production training labels. Ryzen AB/BA bench, full A1/A2 regression, owner Windows runtime and equal-clock SPRT pending. No timing/Elo claim.

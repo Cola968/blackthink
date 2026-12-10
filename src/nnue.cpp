@@ -14,6 +14,9 @@
 #define BT_AVX2_KERNELS 1
 #include <immintrin.h>
 #define BT_TARGET_AVX2 __attribute__((target("avx2")))
+#elif defined(__GNUC__) && defined(__aarch64__)
+#define BT_NEON_KERNELS 1  // ARM64: NEON (baseline on every aarch64 CPU) fills the "simd" slot; function names keep the *_avx2 suffix
+#include <arm_neon.h>
 #endif
 
 namespace bt::nnue {
@@ -113,14 +116,16 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
   if (hidden < MIN_HIDDEN || hidden > MAX_HIDDEN || hidden % HIDDEN_STEP != 0) return fail("BTNN: invalid hidden size");
   if (rd<std::uint32_t>(data + 24) != BUCKETS) return fail("BTNN: wrong output bucket count");
-  if (rd<std::uint32_t>(data + 28) != ACTIVATION_SCRELU) return fail("BTNN: unsupported activation");
+  const std::uint32_t activation = rd<std::uint32_t>(data + 28);
+  if (activation != ACTIVATION_SCRELU && !(kb && activation == ACTIVATION_PAIRWISE)) return fail("BTNN: unsupported activation");
+  if (activation == ACTIVATION_PAIRWISE && hidden % 32 != 0) return fail("BTNN: pairwise activation needs a hidden size divisible by 32");
   if (rd<std::int32_t>(data + 32) != QA || rd<std::int32_t>(data + 36) != QB || rd<std::int32_t>(data + 40) != SCALE)
     return fail("BTNN: quantisation constants differ from the engine's");
   const std::uint32_t flags = rd<std::uint32_t>(data + 44);  // v1: must be 0; v2: output-bucket scheme
   if (kb ? flags > BUCKETS_NON_PAWN_MATERIAL : flags != 0) return fail("BTNN: unknown flags");
   for (int i = 120; i < 128; ++i)
     if (data[i] != 0) return fail("BTNN: reserved header bytes are not zero");
-  const std::size_t payload = payload_bytes(int(hidden), NF);
+  const std::size_t payload = payload_bytes(int(hidden), NF, activation);
   if (rd<std::uint64_t>(data + 48) != payload) return fail("BTNN: payload size field does not match the hidden size");
   if (size != HEADER_BYTES + payload) return fail("BTNN: file size does not match the header");
   const auto sum = file_checksum(data, size);
@@ -132,14 +137,16 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   net->arch = kb ? 2 : 1;
   net->num_features = NF;
   net->bucket_scheme = kb ? flags : BUCKETS_PIECE_COUNT;
+  net->activation = activation;
   net->l0w = aligned_array<std::int16_t>(std::size_t(NF) * H);
   net->l0b = aligned_array<std::int16_t>(H);
-  net->l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * H);
+  net->l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * net->l1_inputs());
   net->l1b = aligned_array<std::int32_t>(BUCKETS);
   const std::uint8_t* p = data + HEADER_BYTES;
   std::memcpy(net->l0w.get(), p, std::size_t(NF) * H * 2); p += std::size_t(NF) * H * 2;
   std::memcpy(net->l0b.get(), p, std::size_t(H) * 2);      p += std::size_t(H) * 2;
-  std::memcpy(net->l1w.get(), p, std::size_t(BUCKETS) * 2 * H * 2);   p += std::size_t(BUCKETS) * 2 * H * 2;
+  const std::size_t L1 = std::size_t(BUCKETS) * net->l1_inputs();
+  std::memcpy(net->l1w.get(), p, L1 * 2);   p += L1 * 2;
   std::memcpy(net->l1b.get(), p, std::size_t(BUCKETS) * 4);
   std::memcpy(net->provenance.data(), data + 88, 32);
   std::memcpy(net->checksum.data(), data + 56, 32);
@@ -151,7 +158,7 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   for (int i = 0; i < H; ++i)
     if (std::abs(int(net->l0b[i])) + ACC_BOUND_TERMS * max_abs[i] > 32767)
       return fail("BTNN: accumulator overflow bound violated (hidden unit " + std::to_string(i) + ")");
-  for (std::size_t i = 0; i < std::size_t(BUCKETS) * 2 * H; ++i)
+  for (std::size_t i = 0; i < L1; ++i)
     if (std::abs(int(net->l1w[i])) > L1_MAX_ABS) return fail("BTNN: output weight magnitude above 128");
   return net;
 }
@@ -171,7 +178,7 @@ std::shared_ptr<const Network> load_file(const std::string& path, std::string& e
 std::vector<std::uint8_t> serialise(const Network& net) {
   const int H = net.hidden, NF = net.num_features;
   const bool kb = net.king_buckets();
-  std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H, NF), 0);
+  std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H, NF, net.activation), 0);
   std::memcpy(out.data(), "BTNN", 4);
   wr<std::uint32_t>(&out[4], kb ? FILE_VERSION_2 : FILE_VERSION);
   wr<std::uint32_t>(&out[8], kb ? ARCH_ID_2 : ARCH_ID);
@@ -180,16 +187,17 @@ std::vector<std::uint8_t> serialise(const Network& net) {
   if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme);
   wr<std::uint32_t>(&out[20], std::uint32_t(H));
   wr<std::uint32_t>(&out[24], BUCKETS);
-  wr<std::uint32_t>(&out[28], ACTIVATION_SCRELU);
+  wr<std::uint32_t>(&out[28], net.activation);
   wr<std::int32_t>(&out[32], QA);
   wr<std::int32_t>(&out[36], QB);
   wr<std::int32_t>(&out[40], SCALE);
-  wr<std::uint64_t>(&out[48], payload_bytes(H, NF));
+  wr<std::uint64_t>(&out[48], payload_bytes(H, NF, net.activation));
   std::memcpy(&out[88], net.provenance.data(), 32);
   std::uint8_t* p = out.data() + HEADER_BYTES;
   std::memcpy(p, net.l0w.get(), std::size_t(NF) * H * 2); p += std::size_t(NF) * H * 2;
   std::memcpy(p, net.l0b.get(), std::size_t(H) * 2);                p += std::size_t(H) * 2;
-  std::memcpy(p, net.l1w.get(), std::size_t(BUCKETS) * 2 * H * 2);  p += std::size_t(BUCKETS) * 2 * H * 2;
+  const std::size_t L1s = std::size_t(BUCKETS) * net.l1_inputs();
+  std::memcpy(p, net.l1w.get(), L1s * 2);  p += L1s * 2;
   std::memcpy(p, net.l1b.get(), std::size_t(BUCKETS) * 4);
   const auto sum = file_checksum(out.data(), out.size());
   std::memcpy(&out[56], sum.data(), 32);
@@ -230,8 +238,16 @@ std::int64_t finalize(const Network& net, std::int64_t S, int bucket) {
 
 int evaluate_scalar(const Network& net, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket) {
   const int H = net.hidden;
-  const std::int16_t* w = net.l1w.get() + std::size_t(bucket) * 2 * H;
+  const std::int16_t* w = net.l1w.get() + std::size_t(bucket) * net.l1_inputs();
   std::int64_t S = 0;
+  if (net.activation == ACTIVATION_PAIRWISE) {  // pairwise multiplication: first half of the accumulator times the second half
+    const int h = H / 2;
+    for (int i = 0; i < h; ++i)
+      S += std::int64_t(std::clamp<int>(stm_acc[i], 0, QA) * std::clamp<int>(stm_acc[i + h], 0, QA)) * w[i];
+    for (int i = 0; i < h; ++i)
+      S += std::int64_t(std::clamp<int>(nstm_acc[i], 0, QA) * std::clamp<int>(nstm_acc[i + h], 0, QA)) * w[h + i];
+    return int(finalize(net, S, bucket));
+  }
   for (int i = 0; i < H; ++i) {
     const int c = std::clamp<int>(stm_acc[i], 0, QA);
     S += std::int64_t(c * c) * w[i];
@@ -260,7 +276,32 @@ BT_TARGET_AVX2 void refresh_avx2(const Network& net, std::int16_t* acc, const in
   }
 }
 
+// Specialise the three actual chess-move shapes. Dispatch once per
+// accumulator, not once per 16-lane block. Keep generic fallback below.
+template<int NS, int NA>
+BT_TARGET_AVX2 static void update_shape(const Network& net, std::int16_t* child,
+    const std::int16_t* parent, const FeatureDelta& d) {
+  const int H = net.hidden;
+  const auto* sub0 = net.l0w.get() + std::size_t(d.sub[0]) * H;
+  const auto* sub1 = net.l0w.get() + std::size_t(d.sub[1]) * H;
+  const auto* add0 = net.l0w.get() + std::size_t(d.add[0]) * H;
+  const auto* add1 = net.l0w.get() + std::size_t(d.add[1]) * H;
+  for (int i = 0; i < H; i += 16) {
+    auto v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(parent + i));
+    v = _mm256_sub_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(sub0 + i)));
+    if constexpr (NS == 2)
+      v = _mm256_sub_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(sub1 + i)));
+    v = _mm256_add_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(add0 + i)));
+    if constexpr (NA == 2)
+      v = _mm256_add_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(add1 + i)));
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(child + i), v);
+  }
+}
+
 BT_TARGET_AVX2 void update_avx2(const Network& net, std::int16_t* child, const std::int16_t* parent, const FeatureDelta& d) {
+  if (d.n_sub == 1 && d.n_add == 1) return update_shape<1,1>(net, child, parent, d);
+  if (d.n_sub == 2 && d.n_add == 1) return update_shape<2,1>(net, child, parent, d);
+  if (d.n_sub == 2 && d.n_add == 2) return update_shape<2,2>(net, child, parent, d);
   const int H = net.hidden;
   const std::int16_t* sub[2] = {net.l0w.get() + std::size_t(d.sub[0]) * H, net.l0w.get() + std::size_t(d.sub[1]) * H};
   const std::int16_t* add[2] = {net.l0w.get() + std::size_t(d.add[0]) * H, net.l0w.get() + std::size_t(d.add[1]) * H};
@@ -305,9 +346,32 @@ BT_TARGET_AVX2 std::int64_t dense_half_avx2(const std::int16_t* acc, const std::
 }
 }  // namespace
 
+namespace {
+// pairwise half: sum_i clamp(a[i]) * clamp(a[i + h]) * w[i], h = H/2 (a multiple of 16). c1*w fits int16 (<= 255*128), madd with c2 gives int32 pair sums.
+BT_TARGET_AVX2 std::int64_t pairwise_half_avx2(const std::int16_t* acc, const std::int16_t* w, int h) {
+  const __m256i zero = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
+  __m256i sum = zero;
+  for (int i = 0; i < h; i += 16) {
+    __m256i c1 = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i)), zero), qa);
+    __m256i c2 = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + h + i)), zero), qa);
+    const __m256i t = _mm256_mullo_epi16(c1, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i)));
+    sum = _mm256_add_epi32(sum, _mm256_madd_epi16(t, c2));
+  }
+  alignas(32) std::int32_t lanes[8];
+  _mm256_store_si256(reinterpret_cast<__m256i*>(lanes), sum);
+  std::int64_t s = 0;
+  for (int k = 0; k < 8; ++k) s += lanes[k];
+  return s;
+}
+}  // namespace
+
 BT_TARGET_AVX2 int evaluate_avx2(const Network& net, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket) {
   const int H = net.hidden;
-  const std::int16_t* w = net.l1w.get() + std::size_t(bucket) * 2 * H;
+  const std::int16_t* w = net.l1w.get() + std::size_t(bucket) * net.l1_inputs();
+  if (net.activation == ACTIVATION_PAIRWISE) {
+    const int h = H / 2;
+    return int(finalize(net, pairwise_half_avx2(stm_acc, w, h) + pairwise_half_avx2(nstm_acc, w + h, h), bucket));
+  }
   const std::int64_t S = dense_half_avx2(stm_acc, w, H) + dense_half_avx2(nstm_acc, w + H, H);
   return int(finalize(net, S, bucket));
 }
@@ -316,6 +380,71 @@ bool avx2_supported() {
   static const bool ok = __builtin_cpu_supports("avx2");
   return ok;
 }
+#elif defined(BT_NEON_KERNELS)
+// ------------------------------------------------------------------ NEON kernels (aarch64). Integer arithmetic, bit-identical to the scalar reference.
+void refresh_avx2(const Network& net, std::int16_t* acc, const int* features, int n) {
+  const int H = net.hidden;
+  for (int i = 0; i < H; i += 8) vst1q_s16(acc + i, vld1q_s16(net.l0b.get() + i));
+  for (int k = 0; k < n; ++k) {
+    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
+    for (int i = 0; i < H; i += 8) vst1q_s16(acc + i, vaddq_s16(vld1q_s16(acc + i), vld1q_s16(w + i)));
+  }
+}
+void update_avx2(const Network& net, std::int16_t* child, const std::int16_t* parent, const FeatureDelta& d) {
+  const int H = net.hidden;
+  const std::int16_t* sub[2] = {net.l0w.get() + std::size_t(d.sub[0]) * H, net.l0w.get() + std::size_t(d.sub[1]) * H};
+  const std::int16_t* add[2] = {net.l0w.get() + std::size_t(d.add[0]) * H, net.l0w.get() + std::size_t(d.add[1]) * H};
+  for (int i = 0; i < H; i += 8) {
+    int16x8_t v = vld1q_s16(parent + i);
+    for (int k = 0; k < d.n_sub; ++k) v = vsubq_s16(v, vld1q_s16(sub[k] + i));
+    for (int k = 0; k < d.n_add; ++k) v = vaddq_s16(v, vld1q_s16(add[k] + i));
+    vst1q_s16(child + i, v);
+  }
+}
+static void add_rows_avx2(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
+  const int H = net.hidden;
+  for (int k = 0; k < n; ++k) {
+    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
+    for (int i = 0; i < H; i += 8) {
+      const int16x8_t a = vld1q_s16(acc + i), r = vld1q_s16(w + i);
+      vst1q_s16(acc + i, subtract ? vsubq_s16(a, r) : vaddq_s16(a, r));
+    }
+  }
+}
+namespace {
+inline int16x8_t clamp_qa(int16x8_t v) { return vminq_s16(vmaxq_s16(v, vdupq_n_s16(0)), vdupq_n_s16(QA)); }
+inline std::int64_t hsum(int32x4_t s) { return std::int64_t(vgetq_lane_s32(s, 0)) + vgetq_lane_s32(s, 1) + vgetq_lane_s32(s, 2) + vgetq_lane_s32(s, 3); }
+std::int64_t dense_half_neon(const std::int16_t* acc, const std::int16_t* w, int H) {
+  int32x4_t sum = vdupq_n_s32(0);
+  for (int i = 0; i < H; i += 8) {
+    const int16x8_t v = clamp_qa(vld1q_s16(acc + i));
+    const int16x8_t t = vmulq_s16(v, vld1q_s16(w + i));  // c*w fits int16 (|.| <= 32640), as in the AVX2 path
+    sum = vmlal_s16(sum, vget_low_s16(t), vget_low_s16(v));
+    sum = vmlal_high_s16(sum, t, v);
+  }
+  return hsum(sum);
+}
+std::int64_t pairwise_half_neon(const std::int16_t* acc, const std::int16_t* w, int h) {
+  int32x4_t sum = vdupq_n_s32(0);
+  for (int i = 0; i < h; i += 8) {
+    const int16x8_t c1 = clamp_qa(vld1q_s16(acc + i)), c2 = clamp_qa(vld1q_s16(acc + h + i));
+    const int16x8_t t = vmulq_s16(c1, vld1q_s16(w + i));
+    sum = vmlal_s16(sum, vget_low_s16(t), vget_low_s16(c2));
+    sum = vmlal_high_s16(sum, t, c2);
+  }
+  return hsum(sum);
+}
+}  // namespace
+int evaluate_avx2(const Network& net, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket) {
+  const int H = net.hidden;
+  const std::int16_t* w = net.l1w.get() + std::size_t(bucket) * net.l1_inputs();
+  if (net.activation == ACTIVATION_PAIRWISE) {
+    const int h = H / 2;
+    return int(finalize(net, pairwise_half_neon(stm_acc, w, h) + pairwise_half_neon(nstm_acc, w + h, h), bucket));
+  }
+  return int(finalize(net, dense_half_neon(stm_acc, w, H) + dense_half_neon(nstm_acc, w + H, H), bucket));
+}
+bool avx2_supported() { return true; }  // NEON is mandatory on aarch64
 #else
 static void add_rows_avx2(const Network&, std::int16_t*, const int*, int, bool) {}
 void refresh_avx2(const Network& n, std::int16_t* a, const int* f, int c) { refresh_scalar(n, a, f, c); }
@@ -350,3 +479,4 @@ int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
 }  // namespace bt::nnue
+

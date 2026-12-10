@@ -15,5 +15,5 @@ run() { n=$1
 }
 run "LazyLegal=1"
 ENG=/home/user/bt-tb/build/blackthink
-for n in CorrHist "HistGravity=1" Cont Futility "QDelta=1" SEEPrune Singular ProbCut "PostLMR=1" "PostLMR=2" "NodeTM=1"; do run "$n"; done
+for n in Futility CorrHist "HistGravity=1" Cont "QDelta=1" SEEPrune Singular ProbCut "PostLMR=1" "PostLMR=2" "NodeTM=1"; do run "$n"; done
 echo "$(date -u +%T) n4 chain done (round 1; combination of winners and CorrExcl/CorrMinor/Cont4/double singular follow manually)" >> $L

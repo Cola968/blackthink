@@ -359,6 +359,8 @@ def train(args):
     device_permutation = getattr(args, "device_permutation", False)
     fused_adamw = getattr(args, "fused_adamw", False)
     cache_mode = getattr(args, "decoded_cache", "none")
+    compact_cache = cache_mode.startswith("compact-")
+    cache_all = cache_mode in ("all", "compact-all")
     if cache_mode != "none" and (device.type != "cuda" or args.residual):
         raise SystemExit("decoded cache experiment requires pure NNUE and CUDA")
     if (device_permutation or fused_adamw) and device.type != "cuda":
@@ -367,6 +369,8 @@ def train(args):
         # Set before the first CUDA context / cuBLAS handle is created.
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
         torch.backends.cuda.matmul.allow_tf32 = False
+        if getattr(args, "profile_memory", False):
+            torch.cuda.reset_peak_memory_stats(device)
     if device.type == "cpu":
         torch.set_num_threads(args.threads)
     torch.use_deterministic_algorithms(True)
@@ -398,13 +402,13 @@ def train(args):
         train_data, val_data = train_data.to(device), val_data.to(device)
     if cache_mode != "none":
         from nnue_feature_cache import gate, build_cache
-        rows=len(val_data)+(len(train_data) if cache_mode=="all" else 0)
+        rows=len(val_data)+(len(train_data) if cache_all else 0)
         free,_=torch.cuda.mem_get_info(device)
-        required=gate(rows,free)
+        required=gate(rows,free,compact=compact_cache)
         cache_start=time.perf_counter()
-        if cache_mode=="all":
-            train_data=build_cache(train_data,decode,args.arch,args.bucket_scheme)
-        val_data=build_cache(val_data,decode,args.arch,args.bucket_scheme)
+        if cache_all:
+            train_data=build_cache(train_data,decode,args.arch,args.bucket_scheme,compact=compact_cache)
+        val_data=build_cache(val_data,decode,args.arch,args.bucket_scheme,compact=compact_cache)
         torch.cuda.synchronize(device)
         print(f"decoded cache: {rows} rows, {required/(1<<30):.2f} GiB, {time.perf_counter()-cache_start:.2f}s",flush=True)
     n = train_data.shape[0]
@@ -475,7 +479,7 @@ def train(args):
             order_epoch = epoch
         batch_idx = perm[k * args.batch:(k + 1) * args.batch]
         batch_rows=train_data[batch_idx.to(train_data.device)].to(device)
-        if cache_mode=="all":
+        if cache_all:
             from nnue_feature_cache import unpack_decoded
             d=unpack_decoded(batch_rows)
         else:
@@ -507,6 +511,9 @@ def train(args):
             print(f"stopped at step {step} on request (resume with the same command)", flush=True)
             return
     save()
+    if getattr(args, "profile_memory", False) and device.type == "cuda":
+        log({"peak_cuda_allocated_bytes": torch.cuda.max_memory_allocated(device),
+             "peak_cuda_reserved_bytes": torch.cuda.max_memory_reserved(device)})
     print("training finished", flush=True)
 
 
@@ -537,8 +544,9 @@ def main():
                    help="experimental: exact CPU permutation uploaded once per epoch (8*N extra device bytes)")
     p.add_argument("--fused-adamw", action="store_true",
                    help="experimental: PyTorch native fused AdamW; separate fresh run, deterministic/export gates")
-    p.add_argument("--decoded-cache", choices=("none","validation","all"), default="none",
-                   help="experimental lossless int16 decoded GPU cache, 264 bytes/row, fixed VRAM reserve")
+    p.add_argument("--decoded-cache", choices=("none","validation","all","compact-validation","compact-all"), default="none",
+                   help="experimental decoded GPU cache: 264 bytes/row, compact modes 136 bytes/row; compact modes require exact gradient/checkpoint parity")
+    p.add_argument("--profile-memory", action="store_true", help="report CUDA peak memory in completed-run metrics")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--checkpoint-every", type=int, default=0, help="steps between mid-epoch checkpoints (0 = per epoch only)")

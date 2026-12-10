@@ -1,0 +1,16 @@
+idle NPS N4 2026-12-10T14:16:27Z net sha f2a1afaa4a646ea7
+run 1 A: Nodes searched: 363165 NPS: 300136  | scalar: Nodes searched: 363165 NPS: 221712 
+run 1 B: Nodes searched: 363165 NPS: 535641  | scalar: Nodes searched: 363165 NPS: 389244 
+run 2 A: Nodes searched: 363165 NPS: 293111  | scalar: Nodes searched: 363165 NPS: 249769 
+run 2 B: Nodes searched: 363165 NPS: 571913  | scalar: Nodes searched: 363165 NPS: 328062 
+run 3 A: Nodes searched: 363165 NPS: 281741  | scalar: Nodes searched: 363165 NPS: 242433 
+run 3 B: Nodes searched: 363165 NPS: 557001  | scalar: Nodes searched: 363165 NPS: 400402 
+run 4 A: Nodes searched: 363165 NPS: 330450  | scalar: Nodes searched: 363165 NPS: 226836 
+run 4 B: Nodes searched: 363165 NPS: 547760  | scalar: Nodes searched: 363165 NPS: 383895 
+run 5 A: Nodes searched: 363165 NPS: 295256  | scalar: Nodes searched: 363165 NPS: 233847 
+run 5 B: Nodes searched: 363165 NPS: 543660  | scalar: Nodes searched: 363165 NPS: 361718 
+run 6 A: Nodes searched: 363165 NPS: 324254  | scalar: Nodes searched: 363165 NPS: 237207 
+run 6 B: Nodes searched: 363165 NPS: 571014  | scalar: Nodes searched: 363165 NPS: 281741 
+run 7 A: Nodes searched: 363165 NPS: 257016  | scalar: Nodes searched: 363165 NPS: 249426 
+run 7 B: Nodes searched: 363165 NPS: 574628  | scalar: Nodes searched: 363165 NPS: 350545 
+done

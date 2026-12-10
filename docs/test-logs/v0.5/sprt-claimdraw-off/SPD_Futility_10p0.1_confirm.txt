@@ -1,0 +1,61 @@
+--- (re)start 2026-12-10T09:57:14Z
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+--- (re)start 2026-12-10T10:12:31Z
+resumed 15 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 18/13/9  penta [0, 7, 2, 6, 5]  Elo +79.5 [-13.4, +185.6]  LLR +0.33 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T10:31:32Z
+resumed 36 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   40 games   80  W/D/L 39/23/18  penta [1, 10, 8, 9, 12]  Elo +93.4 [+25.3, +169.4]  LLR +0.76 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T11:17:50Z
+resumed 50 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   60 games  120  W/D/L 54/38/28  penta [3, 13, 15, 13, 16]  Elo +76.5 [+21.2, +135.9]  LLR +0.92 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T12:03:52Z
+resumed 62 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+--- (re)start 2026-12-10T12:49:37Z
+resumed 74 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   80 games  160  W/D/L 71/51/38  penta [5, 15, 21, 20, 19]  Elo +72.7 [+25.6, +122.6]  LLR +1.20 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T13:35:23Z
+resumed 87 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs  100 games  200  W/D/L 90/69/41  penta [5, 15, 29, 28, 23]  Elo +86.9 [+46.4, +129.8]  LLR +2.03 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T14:16:59Z
+resumed 100 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs  120 games  240  W/D/L 105/86/49  penta [5, 19, 38, 31, 27]  Elo +82.6 [+46.4, +120.7]  LLR +2.39 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T15:07:35Z
+resumed 128 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs  140 games  280  W/D/L 122/102/56  penta [6, 21, 45, 37, 31]  Elo +83.5 [+50.1, +118.4]  LLR +2.85 (-2.94, 2.94)  forfeits c/b 0/0
+--- (re)start 2026-12-10T15:18:50Z
+resumed 141 finished pairs from /home/user/nnue-data/search-n3-cd0/SPD_Futility_10p0.1_confirm.state.jsonl
+candidate /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn', 'Futility=1']
+baseline  /home/user/bt-mg/build/blackthink ['EvalFile=/home/user/n3net/n3-best-verified.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply_confirm.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+final: pairs  144 games  288  W/D/L 125/106/57  penta [6, 22, 45, 40, 31]  Elo +83.6 [+50.9, +117.9]  LLR +2.97 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs  142 games  284  penta [6, 21, 45, 39, 31]  Elo +84.8 [+51.8, +119.4]  LLR +2.98 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 142 (LLR +2.98); contiguous pairs 144, finished pairs 144
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 79 s

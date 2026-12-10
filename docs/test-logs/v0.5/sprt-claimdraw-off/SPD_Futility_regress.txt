@@ -1,0 +1,6 @@
+ok   backrank-mate-1                  played Rd8#     bm ['Rd8#'] am []  PovScore(Mate(+1), WHITE)
+ok   scholars-mate                    played Qxf7#    bm ['Qxf7#'] am []  PovScore(Mate(+1), WHITE)
+ok   free-queen                       played Rxd5     bm ['Rxd5'] am []  PovScore(Cp(+567), WHITE)
+ok   rook-mate                        played Rh8#     bm ['Rh8#'] am []  PovScore(Mate(+1), WHITE)
+ok   mate-in-1-queen                  played Qe8#     bm ['Qg7#', 'Qe8#', 'Qf8#'] am []  PovScore(Mate(+1), WHITE)
+5/5 passed

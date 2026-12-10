@@ -32,6 +32,17 @@ class RapidCycle(unittest.TestCase):
             with self.assertRaises(ValueError):c.frozen_match(cmd)
             write([1,1]);(root/"cand").write_text("different")
             with self.assertRaises(ValueError):c.frozen_match(cmd)
+    def test_opening_leakage_detected(self):
+        import chess
+        import nnue_pack as npk
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);b=chess.Board();b.push_uci("e2e4")
+            (root/"train-000.btd").write_bytes(npk.pack_board(b,0,1,0))
+            (root/"manifest.json").write_text(json.dumps({"files":[{"file":"train-000.btd"}]}))
+            opening=root/"opening.txt";opening.write_text("e2e4 e7e5\n")
+            with self.assertRaises(ValueError):c.check_opening_overlap(root,[opening])
+            opening.write_text("d2d4 d7d5\n")
+            c.check_opening_overlap(root,[opening])
     def test_missing_d1_d6_rejected_before_audit(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d);(p/"manifest.json").write_text(json.dumps({"label_source":"own"}))

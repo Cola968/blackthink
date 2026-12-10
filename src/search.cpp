@@ -1,3 +1,4 @@
+#include <bit>
 #include "search.hpp"
 #include <algorithm>
 #include <chrono>
@@ -450,8 +451,31 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       prior_red_[ply + 1] = r;
       s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1);
       prior_red_[ply + 1] = 0;
-      if (s > alpha && r > 0 && !stop) s = -negamax(depth - 1 + ext, -alpha - 1, -alpha, ply + 1);
-      if (s > alpha && s < beta && !stop) s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1);
+      int confirm_depth = depth - 1 + ext;
+      if (s > alpha && r > 0 && !stop) {
+        // Only ordinary late quiet moves with a meaningful initial reduction.
+        // Never change root, checks, singular extensions, low-material or near-mate searches.
+        if (params.post_lmr && ply > 0 && !has_excl && !pv_node && depth >= 5 && r >= 2 &&
+            ext == 0 && quiet && !in_check && !gives_check && std::abs(s) < VALUE_MATE_BOUND &&
+            std::abs(alpha) < VALUE_MATE_BOUND && std::abs(best) < VALUE_MATE_BOUND) {
+          const U64 nonpawns = pos_.occupied() & ~(pos_.pieces(WHITE, PAWN) | pos_.pieces(BLACK, PAWN) |
+                                                    pos_.pieces(WHITE, KING) | pos_.pieces(BLACK, KING));
+          if (std::popcount(nonpawns) >= 5 && pos_.has_non_pawn_material(WHITE) &&
+              pos_.has_non_pawn_material(BLACK)) {
+            if (params.post_lmr == 1 && s >= alpha + 120 + 8 * depth && ply + depth < MAX_PLY - 2)
+              ++confirm_depth;
+            else if (params.post_lmr == 2 && s <= alpha + 15)
+              --confirm_depth;
+          }
+        }
+        s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1);
+        // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
+        if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
+          confirm_depth = depth - 1 + ext;
+          s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1);
+        }
+      }
+      if (s > alpha && s < beta && !stop) s = -negamax(confirm_depth, -beta, -alpha, ply + 1);
     }
     keys_.pop_back();
     pos_.unmake(m, u);

@@ -22,3 +22,9 @@ Evidence (Linux, not owner Ryzen):
 Next: replay full tests on the owner build and measure AB/BA median NPS on the
 accepted N4. Merge only after bit parity and positive time-control SPRT. Never
 begin on the owner system while current N4 acceptance or active games compete.
+
+Additional informational Linux timing: five alternating depth-6 runs, 11 positions,
+N3 verified net. Base NPS [375665,351493,362122,365004,351255], lazy
+[428789,415866,422539,408596,402151]. Median 362122 -> 415866 (+14.84%).
+All fixed-depth traces identical. Existing base executable vs fresh candidate;
+compiler flags not independently reverified. Not a Ryzen/N4 or Elo result.

@@ -277,12 +277,19 @@ def main():
         cfg = {"candidate_sha256": sha(a.candidate), "baseline_sha256": sha(a.baseline), "cand_opt": str(a.cand_opt),
                "base_opt": str(a.base_opt), "tc": a.tc, "nodes": a.nodes, "openings_sha256": sha(a.openings),
                "elo0": a.elo0, "elo1": a.elo1}
+        for role, opts in (("cand", a.cand_opt), ("base", a.base_opt)):  # nets are part of the configuration
+            for o in ([opts] if isinstance(opts, str) else (opts or [])):
+                if o.startswith("EvalFile=") and os.path.exists(o[9:]):
+                    cfg[role + "_net_sha256"] = sha(o[9:])
         cfg_path = a.state + ".cfg.json"
         if os.path.exists(cfg_path):
             old = json.load(open(cfg_path))
-            diff = [k for k in cfg if old.get(k) != cfg[k]]
+            diff = [k for k in cfg if k in old and old[k] != cfg[k]]
             if diff:
                 ap.error(f"state was started with a different configuration ({', '.join(diff)}); use a new --state file")
+            if any(k not in old for k in cfg):  # older sidecar without e.g. the net hash: extend, never overwrite values
+                with open(cfg_path, "w") as f:
+                    json.dump({**cfg, **old}, f)
         else:
             with open(cfg_path, "w") as f:
                 json.dump(cfg, f)

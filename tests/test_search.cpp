@@ -212,6 +212,12 @@ int main() {
       {"7k/8/8/8/4B3/8/8/K1B5 w - - 0 1", false},
       {"7k/8/8/8/8/2n5/8/K1B5 w - - 0 1", false},
       {"7k/8/8/8/8/2b5/P7/K1B5 w - - 0 1", false},
+      {"7k/8/8/8/8/1b6/8/KB6 w - - 0 1", true},  // other square colour
+      {"7k/8/8/8/8/4B3/8/K1B5 w - - 0 1", true}, // same side, same colour
+      {"7k/8/8/8/8/8/2N5/KN6 w - - 0 1", false}, // KNN vs K: mate possible
+      {"7k/P4K2/6B1/8/8/2b5/8/8 w - - 0 1", false}, // opposite colours, promotion mate
+      {"7k/8/8/8/8/2b5/R7/K1B5 w - - 0 1", false}, // rook can mate
+      {"7k/8/8/8/8/2b5/Q7/K1B5 w - - 0 1", false}, // queen can mate
     };
     for (auto c : bishop_cases) {
       Position p;
@@ -221,6 +227,16 @@ int main() {
         Search s; Limits l; l.depth = 2;
         check(s.run(p, {}, l).score == 0, "dead bishop ending scores draw");
       }
+    }
+    Position promotion;
+    check(promotion.set_fen("7k/P4K2/6B1/8/8/2b5/8/8 w - - 0 1"), "opposite-bishop promotion position is legal");
+    const Move queen = parse_uci_move(promotion, "a7a8q");
+    for (int lazy : {0, 1}) {
+      Search s; s.params.lazy_legal = lazy;
+      Limits l; l.depth = 1; l.searchmoves = {queen};
+      auto r = s.run(promotion, {}, l);
+      check(queen != Move() && r.best == queen && r.score == VALUE_MATE - 1,
+            "opposite-bishop pawn ending retains promotion mate (lazy=" + std::to_string(lazy) + ")");
     }
   }
 

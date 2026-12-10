@@ -107,6 +107,28 @@ def phase(board):
     return "endgame" if count <= 12 else "middlegame" if count <= 24 else "opening"
 
 
+def random_opening_move(board,rng,config):
+    moves=sorted(board.legal_moves,key=lambda m:m.uci())
+    if not config.get("diverse_openings"):
+        return rng.choice(moves)
+    # Own simple material/central-development heuristic, no external labels.
+    values={chess.PAWN:1,chess.KNIGHT:3,chess.BISHOP:3,chess.ROOK:5,chess.QUEEN:9,chess.KING:0}
+    candidates=[];weights=[]
+    for move in moves:
+        piece=board.piece_type_at(move.from_square)
+        capture=board.is_capture(move)
+        board.push(move)
+        material=sum(v*(len(board.pieces(t,chess.WHITE))-len(board.pieces(t,chess.BLACK))) for t,v in values.items())
+        terminal=board.is_game_over(claim_draw=False)
+        board.pop()
+        if abs(material)>1 or terminal:continue
+        central=chess.square_file(move.to_square) in (2,3,4,5) and chess.square_rank(move.to_square) in (2,3,4,5)
+        weight=2+2*int(central)+2*int(piece in (chess.KNIGHT,chess.BISHOP))+int(piece==chess.PAWN)
+        if capture:weight=max(1,weight//2)
+        candidates.append(move);weights.append(weight)
+    # Deterministic fallback preserves legal replay if all choices fail heuristic.
+    return rng.choices(candidates,weights=weights,k=1)[0] if candidates else rng.choice(moves)
+
 def make_config(args):
     if not re.fullmatch(r"[0-9a-f]{40}", args.source_commit):
         raise ValueError("source commit must be an exact 40-character Git SHA")
@@ -123,6 +145,9 @@ def make_config(args):
               "max_plies": args.max_plies, "sample_every": args.sample_every}
     if fast is not None:  # playout-cap randomisation (docs/V0.5/PCR-PLAN.md); absent key = every ply searched with `nodes`
         config["fast_nodes"] = fast
+    if getattr(args,"diverse_openings",False):
+        if not 8<=args.random_plies<=10:raise ValueError("diverse openings require 8–10 random plies")
+        config["diverse_openings"]=True
     eval_file = getattr(args, "eval_file", None)
     if eval_file is not None:
         config["eval_file_sha256"] = file_digest(eval_file)
@@ -174,7 +199,7 @@ def simulate(engine_path, config, index, stats=None, eval_file=None):
         while len(moves) < config["max_plies"] and not board.is_game_over(claim_draw=True):
             ply = len(moves)
             if ply < config["random_plies"]:
-                move = rng.choice(sorted(board.legal_moves, key=lambda m: m.uci()))
+                move = random_opening_move(board,rng,config)
             else:
                 sampled = (ply - config["random_plies"]) % config["sample_every"] == 0
                 cap = config["nodes"] if sampled or "fast_nodes" not in config else config["fast_nodes"]
@@ -277,7 +302,7 @@ def validate_game(record, config, *, on_sample=None):
         if claims.before_legal_move(board, move) is not None:
             raise ValueError("moves after terminal position")
         if ply < config["random_plies"]:
-            if move != rng.choice(sorted(board.legal_moves, key=lambda m: m.uci())):
+            if move != random_opening_move(board,rng,config):
                 raise ValueError("random opening/seed mismatch")
         if ply in by_ply:
             s = by_ply[ply]
@@ -351,6 +376,10 @@ def _prep_job(job):
             events.append(("drop", "unfinished")); return
         if board.is_check():
             events.append(("drop", "check")); return
+        if config.get("diverse_openings") and board.move_stack:
+            prev=board.copy(stack=1);last=prev.pop()
+            if prev.is_capture(last):
+                events.append(("drop","after_capture"));return
         if board.is_capture(move) or move.promotion:
             events.append(("drop", "tactical_bestmove")); return
         if s["mate"] is not None:
@@ -562,6 +591,7 @@ def main():
                    help="playout-cap randomisation: node cap of the plies that are NOT sampled (sampled plies keep --nodes)")
     g.add_argument("--hash-mb", type=int, default=16)
     g.add_argument("--random-plies", type=int, default=8)
+    g.add_argument("--diverse-openings",action="store_true")
     g.add_argument("--max-plies", type=int, default=300)
     g.add_argument("--sample-every", type=int, default=4)
     e = sub.add_parser("export")

@@ -33,7 +33,7 @@ def opening(config, index):
     while len(moves) < config["random_plies"]:
         if len(moves) >= config["max_plies"] or board.is_game_over(claim_draw=True):
             return None
-        move = rng.choice(sorted(board.legal_moves, key=lambda m: m.uci()))
+        move = nd.random_opening_move(board,rng,config)
         moves.append(move.uci())
         board.push(move)
     return moves
@@ -189,6 +189,7 @@ def main():
     ap.add_argument("--fast-nodes", type=int, default=None)
     ap.add_argument("--hash-mb", type=int, default=16)
     ap.add_argument("--random-plies", type=int, default=8)
+    ap.add_argument("--diverse-openings",action="store_true")
     ap.add_argument("--max-plies", type=int, default=300)
     ap.add_argument("--sample-every", type=int, default=3)
     ap.add_argument("--allow-single-colour", action="store_true")

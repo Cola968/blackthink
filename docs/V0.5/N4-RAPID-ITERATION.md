@@ -38,3 +38,27 @@ python tools/nnue_dataqc.py --pack $newPack --out $qcPrefix --bucket-diagnostics
 Only test the direct pack on immutable snapshots. Run full V5/V6/direct parity and representative isolated 8/12/16-worker throughput tests on the Ryzen before promotion. Source sidecar and hashes must pass; no changing the existing data formation contract.
 
 SPSA: use Claude's existing tuner and already measured search candidates, not a second concurrent CPU test chain. First accept speed-build on unchanged N3, establish a compatible N4 reference, then jointly tune the existing search parameter family (LMR/RFP/futility/history etc.) on fresh training openings. Validate tuned values against defaults at equal nodes and on disjoint 10+0.1 games. Adaptive-node generation and WDL experiments remain measured ablations, not defaults. No Elo or production rate assumed.
+
+## Replay for the next accepted teacher generation
+
+For subsequent final/rapid parent rounds, blend 20–30% of the accepted parent's
+training pack with new teacher data; the first pilot-to-full-data experiment is
+exempt. Start with 25% replay and 75% fresh **training rows**. This is a hypothesis
+to test, not a measured Elo gain. Both source packs must pass independently;
+new teacher labels take precedence for overlapping positions. The mixer preserves
+label bytes, remaps old campaign game IDs, discards from validation every position
+previously in the parent's train split, and retains exact source and sample metadata.
+It does not read or write the live campaign, run the GPU, or change main.
+
+```powershell
+python tools/nnue_replay_mix.py --old $parentPack --old-qc $parentQC --new $newPack --new-qc $newQC --out $mixedPack --fraction 0.25 --seed 2
+python tools/nnue_dataqc.py --pack $mixedPack --out $mixedQC --bucket-diagnostics
+```
+
+Include the independent opening exclusions/QC arguments for the owner's actual
+test suites. A fresh complete D1–D6 report and N3-sanity are still mandatory:
+the mixer never fabricates a QC pass. Use the resulting mix for rapid prepare.
+The initial 6-epoch LR remains 1e-4; optionally compare 2.5e-4 against this
+control if the parent scratch LR was 1e-3. Choose by equal-time strength,
+not just validation loss or NPS. The mixing operation needs RAM for both packs;
+test throughput/RAM on the 5700X before use. No new GPU/NPS/Elo results claimed.

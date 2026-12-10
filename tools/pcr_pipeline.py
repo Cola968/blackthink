@@ -12,6 +12,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -169,7 +170,7 @@ def train_arm(name, pack, residual=False):
 
 
 def dbuild(label):
-    """Experiment D: the same ≈112 k rows (first 4,900 B0 games) with own 2,000-node labels or teacher labels of `label` nodes."""
+    """Experiment D: the same"H112 k rows (first 4,900 B0 games) with own 2,000-node labels or teacher labels of `label` nodes."""
     d = ROOT / "D"
     pack = ROOT / "data" / f"D{label}-pack"
     if label == "2000":
@@ -254,10 +255,82 @@ def n2rep():
         sprt(f"N2_vs_seeq_{tc.replace('+', 'p')}", [f"EvalFile={dst}"], SEEQ, [], tc)
 
 
+def validate_stages(stages):
+    """Validate requested stages without touching the result or repository directories."""
+    valid = []
+    errors = []
+    for stage_name in stages:
+        kind, sep, arm = stage_name.partition(":")
+        if kind in ("vref", "n2rep") and not sep:
+            valid.append((stage_name, kind, ""))
+        elif kind in ("dbuild", "deval") and sep and arm in ("2000", "8000", "32000"):
+            valid.append((stage_name, kind, arm))
+        elif kind in ("gen", "build", "eval", "hbuild", "heval") and sep and arm in ARMS:
+            valid.append((stage_name, kind, arm))
+        else:
+            errors.append(f"unknown stage {stage_name!r}")
+    if errors:
+        raise ValueError("; ".join(errors))
+
+    py = shutil.which(PY) if not Path(PY).is_file() else PY
+    if not py:
+        errors.append(f"Python executable not found: {PY}")
+    needs_engine = any(k in ("gen", "build", "eval", "hbuild", "heval", "dbuild", "deval", "vref", "n2rep") for _, k, _ in valid)
+    needs_seeq = any(k in ("eval", "heval", "deval", "n2rep") for _, k, _ in valid)
+    if needs_engine and not BIN.is_file():
+        errors.append(f"engine binary not found: {BIN}")
+    if needs_seeq and not SEEQ.is_file():
+        errors.append(f"baseline binary not found: {SEEQ}")
+    if any(k == "n2rep" for _, k, _ in valid) and not N2_SRC.is_file():
+        errors.append(f"N2 network not found: {N2_SRC}")
+
+    tool_sets = {
+        "gen": ("nnue_datagen.py", "pcr_budget.py"),
+        "build": ("nnue_data.py", "nnue_pack.py", "nnue_dataqc.py", "nnue_train.py", "nnue_export.py"),
+        "eval": ("pcr_vref.py", "sprt.py"),
+        "hbuild": ("nnue_train.py", "nnue_export.py"),
+        "heval": ("pcr_vref.py", "sprt.py"),
+        "dbuild": ("nnue_pack.py", "nnue_rescore_par.py", "nnue_dataqc.py", "nnue_train.py", "nnue_export.py"),
+        "deval": ("pcr_vref.py", "sprt.py"),
+        "vref": ("nnue_datagen.py", "pcr_vref.py"),
+        "n2rep": ("sprt.py",),
+    }
+    required_tools = {name for _, kind, _ in valid for name in tool_sets[kind]}
+    for name in sorted(required_tools):
+        if not (REPO / "tools" / name).is_file():
+            errors.append(f"required tool missing: {REPO / 'tools' / name}")
+    needs_openings = any(k in ("build", "eval", "heval", "deval", "n2rep", "vref") for _, k, _ in valid)
+    if needs_openings and not (REPO / "tools/openings/balanced_8ply.txt").is_file():
+        errors.append(f"opening file missing: {REPO / 'tools/openings/balanced_8ply.txt'}")
+    if any(k == "build" for _, k, _ in valid):
+        if not (REPO / "tools/openings/balanced_8ply_confirm.txt").is_file():
+            errors.append(f"opening file missing: {REPO / 'tools/openings/balanced_8ply_confirm.txt'}")
+    if ROOT.exists() and not ROOT.is_dir():
+        errors.append(f"PCR_ROOT exists and is not a directory: {ROOT}")
+    if LOGS.exists() and not LOGS.is_dir():
+        errors.append(f"PCR log path exists and is not a directory: {LOGS}")
+    if errors:
+        raise ValueError("preflight failed:\n- " + "\n- ".join(errors))
+    return valid
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stages", nargs="+")
+    ap.add_argument("--check-only", action="store_true", help="validate stages and required inputs without creating files")
+    ap.add_argument("--dry-run", action="store_true", help="show the validated stage plan without running it or creating files")
     a = ap.parse_args()
+    try:
+        plan = validate_stages(a.stages)
+    except ValueError as exc:
+        raise SystemExit(str(exc))
+    if a.check_only or a.dry_run:
+        for stage_name, kind, arm in plan:
+            marker = ROOT / "state" / f"{stage_name.replace(':', '_')}.done"
+            state = "already complete" if marker.is_file() else "pending"
+            log(f"plan: {stage_name} ({state})")
+        log(f"preflight passed for {len(plan)} stage(s); no files created")
+        return
     for sub in ("state", "log", "data", "runs", "nets"):
         (ROOT / sub).mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
@@ -278,3 +351,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

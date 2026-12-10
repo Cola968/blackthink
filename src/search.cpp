@@ -264,7 +264,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   MoveList l;
   generate_legal(pos_, l);
   if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
-  if (ply == 0 && !limits_.searchmoves.empty()) {
+  const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
+  if (root_restricted) {
     MoveList f;
     for (Move m : l)
       if (std::find(limits_.searchmoves.begin(), limits_.searchmoves.end(), m) != limits_.searchmoves.end()) f.add(m);
@@ -500,10 +501,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
-  if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
+  if (!root_restricted && corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
-  if (!has_excl) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  // A restricted root is a different move set, not a bound for the full position.
+  if (!has_excl && !root_restricted) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 

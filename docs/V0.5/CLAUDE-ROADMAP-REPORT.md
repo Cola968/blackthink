@@ -31,3 +31,13 @@ Speed release candidate `claude/n4-speed-rc` (0a294d9) = Codex' `c3faecf` line +
 Parity with the N4 net (node counts, 1 thread): `bench 6` 93,213 and `bench 8` 363,165 are identical for `c3faecf` and the release candidate; scalar and AVX2 give the same nodes (93,213 for `bench 6`).
 NPS under background load (indicative only; quiet-machine run `nps_idle_n4.sh` is queued first in the chain): `bench 8` 310,662 (c3faecf) vs 563,920 (release candidate).
 All further search tests run on N4 (`tools/chain/n4_chain.sh`, 10+0.1, claim_draw off, logs in `docs/test-logs/v0.5/sprt-n4/`): Futility, SEEPrune, CorrHist, Cont, Singular, ProbCut, NodeTM, then HistGravity, LmrFrac, Hindsight. N3 results remain as preliminary evidence only.
+
+### N4 speed release candidate: quiet-machine NPS and parity (7 alternating runs, `docs/test-logs/v0.5/NPS_idle_n4.txt`)
+`bench 8` with the verified N4 net, single thread, shared 4-vCPU cloud VM, no SPRT running.
+| Build | AVX2 NPS median (min..max) | Scalar NPS median | Nodes |
+|---|---|---|---|
+| Codex `c3faecf` | 295,256 (257,016..330,450) | 237,207 | 363,165 in all 28 runs |
+| `claude/n4-speed-rc` (0a294d9) | 557,001 (535,641..574,628) | 361,718 | 363,165 in all 28 runs |
+Ratio of medians: AVX2 x1.89, scalar x1.52. Node counts identical in every run and between scalar and AVX2 (functional parity). The ranges of the two builds do not overlap. The VM is noisy (the old build varies by 28 %), so the ratios are indicative; the Elo at equal time decides.
+Parallel N3 evidence for the same speed-up: SPEED3 +88.7 [+52.0,+127.5] (10+0.1, `claim_draw=True`). A `claim_draw=False` N4 strength confirmation of the speed build is not queued separately because its tree is identical; it follows implicitly in every N4 SPRT against the same binary.
+N3 Futility confirmation (confirm openings, 10+0.1, `claim_draw=False`), still running at 100 pairs: +86.9 [+46.4,+129.8], LLR +2.03 (bound 2.94).

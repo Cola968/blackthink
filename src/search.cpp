@@ -336,6 +336,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
   const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+  // Keep the learning and improving signals on the original evaluation.
+  // A TT score can be path dependent; do not extend its use to excluded moves,
+  // PV/root searches, late rule-50 positions, or pawn-only sides.
+  int prune_eval = static_eval;
+  if (params.tt_eval && tt_hit && !has_excl && !pv_node && !in_check && ply > 0 &&
+      pos_.halfmove < 80 && std::abs(alpha) < VALUE_MATE_BOUND &&
+      std::abs(beta) < VALUE_MATE_BOUND && pos_.has_non_pawn_material(WHITE) &&
+      pos_.has_non_pawn_material(BLACK))
+    prune_eval = tt_pruning_eval(static_eval, tt_score, e.bound, e.depth, depth);
   stack_eval_[ply] = static_eval;
   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
       static_eval + stack_eval_[ply - 1] > params.hind_margin)
@@ -347,8 +356,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
-      static_eval - RFP_MARGIN * depth >= beta)
-    return static_eval - RFP_MARGIN * depth;
+      prune_eval - RFP_MARGIN * depth >= beta)
+    return prune_eval - RFP_MARGIN * depth;
 
   // Razoring: hopeless at the horizon -> confirm with quiescence search.
   if (params.razor && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
@@ -365,7 +374,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   constexpr int NMP_MIN_MOVES = 4;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
-      static_eval >= beta) {
+      prune_eval >= beta) {
     int R = params.nmp_base + depth / params.nmp_div;
     Undo u;
     ev_.push_null();

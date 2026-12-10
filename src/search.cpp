@@ -430,6 +430,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     ev_.push(pos_, m);
     pos_.make(m, u);
     keys_.push_back(pos_.key());
+    const std::uint64_t nodes_before_move = nodes_;
     bool gives_check = pos_.in_check();
     // Late move reductions: late quiet moves (well ordered after hash move, captures and
     // killers) are first searched at reduced depth; tactical moves are never reduced.
@@ -465,6 +466,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     keys_.pop_back();
     pos_.unmake(m, u);
     ev_.pop();
+    if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -557,12 +559,15 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   int max_depth = std::max(1, std::min(limits.depth, MAX_PLY - 1));
   if (limits.mate > 0) max_depth = std::min(max_depth, 2 * limits.mate + 1);
   root_pv_move_ = Move();
+  stable_iters_ = 0;
+  prev_best_ = Move();
   first_iteration_done_ = false;
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
 
   for (int depth = 1; depth <= max_depth; ++depth) {
     seldepth_ = 0;
+    std::fill(std::begin(root_move_nodes_), std::end(root_move_nodes_), std::uint64_t(0));
     // Aspiration windows: from depth 5 search a narrow window around the previous score and
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.
     int score;
@@ -617,7 +622,20 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (timed && !pondering && (root.n == 1 || std::abs(res.score) >= VALUE_MATE_BOUND)) break;
     // With a game clock, don't start an iteration that would likely overrun the soft limit;
     // with a fixed movetime the hard limit simply cuts the last iteration.
-    if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ / 2) break;
+    double tm_scale = 1.0;
+    if (params.node_tm && completed_len > 0) {
+      // Node-based time management: a best move that took most of the root nodes and stays the same is "easy" (stop earlier);
+      // a best move with a small node share or one that keeps changing needs more time.
+      std::uint64_t total = 0;
+      for (auto n : root_move_nodes_) total += n;
+      const std::uint64_t best_nodes = root_move_nodes_[completed_pv[0].from() * 64 + completed_pv[0].to()];
+      const double frac = total ? double(best_nodes) / double(total) : 0.5;
+      stable_iters_ = (completed_pv[0] == prev_best_) ? stable_iters_ + 1 : 0;
+      prev_best_ = completed_pv[0];
+      tm_scale = (1.6 - 0.8 * frac) * (1.25 - 0.05 * std::min(stable_iters_, 8));
+      tm_scale = std::clamp(tm_scale, 0.5, 1.5);
+    }
+    if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) / 2.0 * tm_scale) break;
   }
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);

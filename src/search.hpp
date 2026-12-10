@@ -52,6 +52,7 @@ struct SearchParams {
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
+  int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
@@ -135,6 +136,9 @@ class Search {
   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;
+  std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
+  Move prev_best_;
+  int stable_iters_ = 0;
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
   bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed
   int lmr_[64][64] = {};

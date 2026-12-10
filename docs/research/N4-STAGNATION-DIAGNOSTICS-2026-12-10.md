@@ -52,3 +52,8 @@ invalidate the approximation. Do not recruit this holdout again for tuning.
 Existing quality and TT-eval work is separate; no claim that any speculative
 candidate is promoted. The current patch prevents misleading reporting; it does
 not itself increase Elo. No test schedules or user PC runs are changed.
+
+### Additional teacher report protection
+The N4 teacher pilot report now verifies the selection and label SHA-256 against both existing manifests, the expected ordered full set or explicit limited prefix, node budget, counts and unique IDs. Unknown, duplicated, reordered, incomplete or hash-mismatched labels fail rather than distort the metrics. The score domain audit counts original, teacher and shared exclusions by phase; large sign flips (>50 cp either way) are reported, as are mate rows. All-mate comparisons yield null rather than a divide-by-zero. This is report-only: no filters, source data or training recipes are changed. Manifests are required for new reports; this does not attest teacher strength or independent truth.
+
+Verification: 21 unit tests collected, 20 passed, 1 optional engine kill/resume integration test skipped. Two real match journals passed read-only checks. Teacher report fixtures exercise duplicate/missing/reordered labels, tampering, domain bias and all-mate cases; production Windows datasets were not accessible.

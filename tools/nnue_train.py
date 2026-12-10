@@ -338,11 +338,23 @@ def lr_at(step, total, base, final_ratio):
     return base * (final_ratio + (1 - final_ratio) * c)
 
 
+def epoch_order(n, seed, epoch, device=None):
+    """Same CPU generator/permutation as the legacy trainer; optional one
+    device copy per epoch instead of a synchronous index transfer per batch."""
+    g = torch.Generator().manual_seed(seed * 1000003 + epoch)
+    order = torch.randperm(n, generator=g)
+    return order if device is None else order.to(device)
+
+
 def train(args):
     if args.device.startswith("cuda") and not args.owner_approved_gpu:
         raise SystemExit("refusing to use the GPU: GPU training needs the owner's explicit go-ahead (AGENTS.md). "
                          "Pass --owner-approved-gpu only after that approval.")
     device = torch.device(args.device)
+    device_permutation = getattr(args, "device_permutation", False)
+    fused_adamw = getattr(args, "fused_adamw", False)
+    if (device_permutation or fused_adamw) and device.type != "cuda":
+        raise SystemExit("experimental device permutation and fused AdamW require CUDA")
     if device.type == "cuda":
         # Set before the first CUDA context / cuBLAS handle is created.
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -357,6 +369,8 @@ def train(args):
     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
+           **({"device_permutation": True} if device_permutation else {}),
+           **({"fused_adamw": True} if fused_adamw else {}),
            **({"residual": True} if args.residual else {}),
            **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
            **({"activation": "pairwise"} if args.activation == "pairwise" else {}),
@@ -386,7 +400,7 @@ def train(args):
         raise SystemExit("bucket scheme 1 needs --arch 2")
     net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme,
                 activation=2 if args.activation == "pairwise" else 1, factorize=args.factorize).to(device)
-    opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1] + ([net.factor] if args.factorize else []), lr=args.lr, weight_decay=args.weight_decay)
+    opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1] + ([net.factor] if args.factorize else []), lr=args.lr, weight_decay=args.weight_decay, **({"fused": True} if fused_adamw else {}))
     step = 0
     ck = out / "checkpoint.pt"
     if ck.exists():
@@ -436,8 +450,8 @@ def train(args):
     while step < total_steps:
         epoch, k = divmod(step, steps_per_epoch)
         if epoch != order_epoch:
-            g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
-            perm = torch.randperm(n, generator=g)
+            perm = epoch_order(n, args.seed, epoch,
+                               train_data.device if device_permutation else None)
             order_epoch = epoch
         batch_idx = perm[k * args.batch:(k + 1) * args.batch]
         d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme,
@@ -494,6 +508,10 @@ def main():
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--device", default="cpu")
     p.add_argument("--owner-approved-gpu", action="store_true", help="only after the owner's explicit go-ahead")
+    p.add_argument("--device-permutation", action="store_true",
+                   help="experimental: exact CPU permutation uploaded once per epoch (8*N extra device bytes)")
+    p.add_argument("--fused-adamw", action="store_true",
+                   help="experimental: PyTorch native fused AdamW; separate fresh run, deterministic/export gates")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--checkpoint-every", type=int, default=0, help="steps between mid-epoch checkpoints (0 = per epoch only)")

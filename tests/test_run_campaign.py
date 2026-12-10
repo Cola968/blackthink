@@ -81,6 +81,16 @@ class RunCampaignPreflightTests(unittest.TestCase):
             else:
                 fake.write_bytes(original)
 
+    def test_pcr_pipeline_rejects_bad_stage_before_creating_state(self):
+        root = self.root / "pcr-root"
+        env = os.environ.copy()
+        env["PCR_ROOT"] = str(root)
+        result = subprocess.run([sys.executable, str(REPO / "tools" / "pcr_pipeline.py"),
+                                 "invalid", "--check-only"], text=True, capture_output=True, env=env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unknown stage", result.stderr)
+        self.assertFalse(root.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

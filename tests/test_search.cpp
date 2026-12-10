@@ -50,6 +50,20 @@ static bool keys_consistent(Position& p, int depth) {
 }
 
 int main() {
+  check(SearchParams{}.tt_eval == 0, "TT pruning hint is opt-in");
+  check(tt_pruning_eval(30, 80, BOUND_LOWER, 5, 6) == 80 &&
+        tt_pruning_eval(30, 10, BOUND_LOWER, 5, 6) == 30, "TT lower bound only raises pruning hint");
+  check(tt_pruning_eval(30, 10, BOUND_UPPER, 5, 6) == 10 &&
+        tt_pruning_eval(30, 80, BOUND_UPPER, 5, 6) == 30, "TT upper bound only lowers pruning hint");
+  check(tt_pruning_eval(30, 10, BOUND_EXACT, 5, 6) == 10 &&
+        tt_pruning_eval(30, 80, BOUND_EXACT, 5, 6) == 80, "TT exact bound can refine both ways");
+  check(tt_pruning_eval(30, 80, BOUND_NONE, 5, 6) == 30 &&
+        tt_pruning_eval(30, 80, BOUND_EXACT, 0, 2) == 30 &&
+        tt_pruning_eval(30, 80, BOUND_EXACT, 2, 6) == 30 &&
+        tt_pruning_eval(30, VALUE_MATE - 1, BOUND_EXACT, 5, 6) == 30 &&
+        tt_pruning_eval(30, -VALUE_MATE + 1, BOUND_EXACT, 5, 6) == 30 &&
+        tt_pruning_eval(VALUE_MATE - 1, 80, BOUND_EXACT, 5, 6) == VALUE_MATE - 1,
+        "TT hint ignores absent, shallow and mate values");
   // --- hashing ---
   for (const char* f : {Position::START_FEN, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
                         "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",

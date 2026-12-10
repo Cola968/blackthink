@@ -28,6 +28,7 @@ class TranspositionTable {
   void clear();
   void new_search() { ++generation_; }
   bool probe(U64 key, TTEntry& out) const;
+  void prefetch(U64 key) const { __builtin_prefetch(&table_[key & mask_]); }  // tree-identical speed option
   void store(U64 key, Move m, int score, int depth, Bound bound);
   int hashfull() const;  // permille of sampled slots used in the current search
   std::size_t entries() const { return table_.size(); }

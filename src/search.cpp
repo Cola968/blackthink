@@ -466,6 +466,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     ev_.push(pos_, m);
     pos_.make(m, u);
     keys_.push_back(pos_.key());
+    if (params.tt_prefetch) tt.prefetch(pos_.key());
     const std::uint64_t nodes_before_move = nodes_;
     bool gives_check = pos_.in_check();
     // Late move reductions: late quiet moves (well ordered after hash move, captures and

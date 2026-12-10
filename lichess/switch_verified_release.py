@@ -89,7 +89,18 @@ def preflight(root,cfg,engine,net):
         raise ValueError("explicit accepted-network load not confirmed")
     with chess.engine.SimpleEngine.popen_uci([str(engine)],cwd=cwd,env=env,timeout=15,stderr=subprocess.DEVNULL) as e:
         if not e.id.get("name","").startswith("Blackthink"):raise ValueError("not Blackthink")
-        opts={k:v for k,v in cfg["engine"]["uci_options"].items() if k!="go_commands" and
+        configured=cfg["engine"]["uci_options"]
+        supported={name.lower() for name in e.options}
+        for key in list(configured):
+            if key.lower()=="go_commands" or key.lower() in supported:
+                continue
+            # This accepted N4 binary is single-threaded and exposes no
+            # Threads option. Drop only the legacy no-op Threads=1 setting.
+            if key.lower()=="threads" and configured[key]==1:
+                del configured[key]
+                continue
+            raise ValueError(f"engine does not support configured UCI option: {key}")
+        opts={k:v for k,v in configured.items() if k!="go_commands" and
             not chess.engine.Option(k,"",None,None,None,None).is_managed()}
         e.configure(opts)
         e.ping()

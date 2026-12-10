@@ -1,0 +1,18 @@
+# Target overlay only — NOT a live config or a complete Lichess-bot config.
+# Merge locally into the existing ignored config only after release preflight.
+engine:
+  dir: "<verified-release-directory>"
+  name: "N4-Fast.exe"
+  protocol: uci
+  ponder: true
+  uci_options:
+    EvalFile: "<absolute-verified-N4-network>"
+    EvalMode: nnue
+    Hash: 512
+    Threads: 4
+    Move Overhead: 200
+    SyzygyPath: "<absolute-complete-3-5-tablebase-directory>"
+# Use the existing verified neutral opening book and client-specific book
+# config; preserve existing challenge settings and credentials.
+# Four UCI threads * multiple concurrent games exceeds 8 physical cores:
+# provision per-game threads or restrict active games to 1 with ponder.

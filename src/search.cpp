@@ -218,6 +218,9 @@ int Search::qsearch(int alpha, int beta, int ply) {
     Undo u;
     ev_.push(pos_, l.m[i]);
     pos_.make(l.m[i], u);
+#ifdef BT_TT_PREFETCH
+    tt.prefetch(pos_.key());
+#endif
     keys_.push_back(pos_.key());
     int s = -qsearch(-beta, -alpha, ply + 1);
     keys_.pop_back();
@@ -309,6 +312,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     Undo u;
     ev_.push_null();
     pos_.make_null(u);
+#ifdef BT_TT_PREFETCH
+    tt.prefetch(pos_.key());
+#endif
     keys_.push_back(pos_.key());
     stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
@@ -350,6 +356,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     Undo u;
     ev_.push(pos_, m);
     pos_.make(m, u);
+#ifdef BT_TT_PREFETCH
+    tt.prefetch(pos_.key());
+#endif
     keys_.push_back(pos_.key());
     bool gives_check = pos_.in_check();
     // Late move reductions: late quiet moves (well ordered after hash move, captures and
@@ -523,3 +532,4 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   return res;
 }
 }  // namespace bt
+

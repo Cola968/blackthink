@@ -13,6 +13,5 @@ run() { n=$1; shift
   /home/user/publish_results.sh "$n"
 }
 run Futility --openings tools/openings/balanced_8ply_confirm.txt --open-tag confirm
-run SEEPrune --openings tools/openings/balanced_8ply_confirm.txt --open-tag confirm
-for n in CorrHist HistGravity Cont Singular ProbCut LmrFrac Hindsight; do run $n; done
-echo "$(date -u +%T) p1 chain done" >> $L
+# N3 series stops here (owner 2026-12-10): all further tests run on the verified N4 net (n4_chain.sh)
+echo "$(date -u +%T) p1 chain done (N3 part)" >> $L

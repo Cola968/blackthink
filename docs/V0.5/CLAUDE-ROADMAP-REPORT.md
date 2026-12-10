@@ -24,3 +24,10 @@ Not implemented yet. Current state: `generate_moves(noisy_only)` and `has_legal_
 - Double singular extension option exists (`SEDouble`); triple/negative extensions, LMR re-search variants, adaptive NMP verification: not started.
 - Regression set has only 5 synthetic positions; real Blackthink blunders must come from the owner's Lichess games.
 - Found and fixed: regress.py of `faa6f79` imports `sprt`; the runner copy lives in `/home/user/regress_faa6f79/`.
+
+## N4 reference (2026-12-10)
+Net `A2-mat-h256-scratch.bnn` from `codex/n4-verified-net-2026-12-10` (f78d62c): SHA-256 `f2a1afaa...3d1` verified (matches the hand-over). BT-A2, H256, king + material buckets, SCReLU.
+Speed release candidate `claude/n4-speed-rc` (0a294d9) = Codex' `c3faecf` line + `claude/movegen-speed`.
+Parity with the N4 net (node counts, 1 thread): `bench 6` 93,213 and `bench 8` 363,165 are identical for `c3faecf` and the release candidate; scalar and AVX2 give the same nodes (93,213 for `bench 6`).
+NPS under background load (indicative only; quiet-machine run `nps_idle_n4.sh` is queued first in the chain): `bench 8` 310,662 (c3faecf) vs 563,920 (release candidate).
+All further search tests run on N4 (`tools/chain/n4_chain.sh`, 10+0.1, claim_draw off, logs in `docs/test-logs/v0.5/sprt-n4/`): Futility, SEEPrune, CorrHist, Cont, Singular, ProbCut, NodeTM, then HistGravity, LmrFrac, Hindsight. N3 results remain as preliminary evidence only.

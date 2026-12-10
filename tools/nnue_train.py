@@ -301,8 +301,13 @@ def predict(net, d):
     return out + d["classical"] / SCALE if getattr(net, "residual", False) else out
 
 
-def loss_of(net, d, lam):
-    return ((torch.sigmoid(predict(net, d)) - targets(d, lam)) ** 2).mean()
+def loss_of(net, d, lam, objective="sigmoid-mse", huber_delta=0.1):
+    prediction = torch.sigmoid(predict(net, d))
+    target = targets(d, lam)
+    if objective == "huber":
+        # Normalized to match MSE close to zero; common MSE validation for A/B.
+        return 2.0 * torch.nn.functional.huber_loss(prediction, target, delta=huber_delta)
+    return ((prediction - target) ** 2).mean()
 
 
 @torch.no_grad()
@@ -347,6 +352,10 @@ def epoch_order(n, seed, epoch, device=None):
 
 
 def train(args):
+    args.objective = getattr(args, "objective", "sigmoid-mse")
+    args.huber_delta = getattr(args, "huber_delta", 0.1)
+    if not 0 < args.huber_delta <= 1:
+        raise ValueError("Huber delta must be in (0, 1]")
     if args.device.startswith("cuda") and not args.owner_approved_gpu:
         raise SystemExit("refusing to use the GPU: GPU training needs the owner's explicit go-ahead (AGENTS.md). "
                          "Pass --owner-approved-gpu only after that approval.")
@@ -369,6 +378,7 @@ def train(args):
     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
+           **({"objective": args.objective, "huber_delta": args.huber_delta} if args.objective != "sigmoid-mse" else {}),
            **({"device_permutation": True} if device_permutation else {}),
            **({"fused_adamw": True} if fused_adamw else {}),
            **({"residual": True} if args.residual else {}),
@@ -459,7 +469,7 @@ def train(args):
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
         opt.zero_grad(set_to_none=True)
-        loss = loss_of(net, d, args.wdl_lambda)
+        loss = loss_of(net, d, args.wdl_lambda, args.objective, args.huber_delta)
         loss.backward()
         opt.step()
         net.clip_()
@@ -505,6 +515,8 @@ def main():
     p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
+    p.add_argument("--objective", choices=("sigmoid-mse", "huber"), default="sigmoid-mse")
+    p.add_argument("--huber-delta", type=float, default=0.1, help="Huber delta in probability units")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--device", default="cpu")
     p.add_argument("--owner-approved-gpu", action="store_true", help="only after the owner's explicit go-ahead")

@@ -6,7 +6,7 @@ Reads a JSON manifest (list of runs), skips runs whose log already contains a 'v
 it stopped (finished pairs are kept, pairs in flight are replayed; nothing is counted twice).
 
   python tools/run_campaign.py docs/handover/campaign_manifest.json --bins C:\\bt-bins --out results\\v0.3
-  python tools/run_campaign.py MANIFEST --bins BINDIR --out OUTDIR [--only B_s5_vs_s4] [--dry-run]
+  python tools/run_campaign.py MANIFEST --bins BINDIR --out OUTDIR [--only B_s5_vs_s4] [--dry-run | --check-only]
 
 Binary names: BINDIR/blackthink-<id>[.exe]. Manifest entry:
   {"name": "B_s5_vs_s4", "candidate": "s5", "baseline": "s4", "args": ["--max-pairs", "400", "--elo0", "0", "--elo1", "20"]}
@@ -40,8 +40,9 @@ def load_manifest(path):
         if name in names:
             raise ValueError(f"duplicate run name: {name}")
         names.add(name)
-        if not isinstance(candidate, str) or not candidate or not isinstance(baseline, str) or not baseline:
-            raise ValueError(f"run {name}: candidate and baseline must be non-empty strings")
+        for label, binary_id in (("candidate", candidate), ("baseline", baseline)):
+            if not isinstance(binary_id, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", binary_id) or binary_id in (".", ".."):
+                raise ValueError(f"run {name}: {label} must be a safe binary filename component")
         if not isinstance(args, list) or not all(isinstance(x, str) for x in args):
             raise ValueError(f"run {name}: args must be a list of strings")
     return man

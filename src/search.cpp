@@ -262,8 +262,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   if (ply >= MAX_PLY) return ev_.evaluate(pos_);
 
   MoveList l;
-  generate_legal(pos_, l);
-  if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
+  const bool lazy = params.lazy_legal != 0;  // legality is checked only when a move is about to be searched
+  if (lazy) {
+    generate_pseudo(pos_, l);
+    if (count_legal_up_to(pos_, l, 1) == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
+  } else {
+    generate_legal(pos_, l);
+    if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
+  }
   const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
   if (root_restricted) {
     MoveList f;
@@ -326,7 +332,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // cutoff must be confirmed by a reduced search without null moves.
   constexpr int NMP_MIN_MOVES = 4;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
-      std::abs(beta) < VALUE_MATE_BOUND && l.n >= NMP_MIN_MOVES && pos_.has_non_pawn_material(pos_.side) &&
+      std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
       static_eval >= beta) {
     int R = params.nmp_base + depth / params.nmp_div;
     Undo u;
@@ -362,6 +368,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
         if (!m.is_capture() || m.is_promo() || !see_ge(pos_, m, pcbeta - static_eval)) continue;
         stack_piece_[ply + 1] = pos_.piece_on(m.from());
         stack_to_[ply + 1] = m.to();
+        if (lazy && !move_is_legal(pos_, m)) continue;
         Undo u;
         ev_.push(pos_, m);
         pos_.make(m, u);
@@ -387,9 +394,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   int n_caps = 0;
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
   int n_tried = 0;
-  for (int i = 0; i < l.n; ++i) {
-    pick(l, scores, i);
-    Move m = l.m[i];
+  int legal_seen = 0;
+  for (int j = 0; j < l.n; ++j) {
+    pick(l, scores, j);
+    Move m = l.m[j];
+    if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
+    const int i = lazy ? legal_seen++ : j;  // index among the legal moves (as in the eager path)
     if (has_excl && m == excluded_[ply]) continue;
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];

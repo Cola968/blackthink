@@ -1,0 +1,3 @@
+# N4 LazyLegal staging arm (not strength accepted)
+
+Base: `integration/n4-evening-safety`, ported source from `c2ce73f5` without other history. Default OFF. Preserve safety and add bounded 1/4-legal-move parity checks for mate/stalemate and null-move minimum-mobility guard, plus actual H256 safety in both UCI modes. Linux GCC release build: all search assertions and NNUE-KB pass; real H256 safety 6/6 in each mode. N4 bench 8: OFF 363,165 nodes (identical full traces); ON 361,401 nodes (same scores and best moves across eight positions, tree changes). No timing or Elo claim. Local Ryzen alternating benchmark and paired-clock SPRT mandatory before adoption. Rerun complete suites and check candidate with all confirmed search features individually.

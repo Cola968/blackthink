@@ -37,3 +37,7 @@ Only adopt after Windows N4 full-state parity and repeated wall-time
 improvement. Time-control SPRT and external calibration keep the current
 validated clock runner; never claim speed at unchanged Elo from this
 transport pilot alone.
+
+## Additional 100k-node pilot
+
+Two pairs, one AB trial: 17.052 s standard vs 17.235 s fast (0.989x), exact full state/PGN parity. No speed gain at this budget; do not adopt for long fixed-node matches based on this measurement. Raw file: FAST-NODE-100K-RAW.json.

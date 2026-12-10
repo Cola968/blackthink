@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "rating_list": "CCRL Blitz",
+  "list_date": "2026-12-05",
+  "rating_source": "https://computerchess.org.uk/ccrl/404/",
+  "reference_snapshot_sha256": "651281ef3ed131cc9d08620a1dc6a20e653ab11a5ed9ce444b7d3b419ca16953",
+  "time_control": "120+1",
+  "pairs_per_anchor": 40,
+  "threads": 1,
+  "hash_mb": 128,
+  "concurrency": 7,
+  "seed": 4242,
+  "anchors": [
+    {"name":"Supernova 2.4 64-bit","elo":2679,"error95":10,"games":3586},
+    {"name":"CT800 1.46 64-bit","elo":2708,"error95":13,"games":1846},
+    {"name":"MadChess 3.3 64-bit","elo":2791,"error95":15,"games":1361},
+    {"name":"Zurichess Neuchatel 64-bit","elo":2921,"error95":9,"games":3998},
+    {"name":"DiscoCheck 5.2.1 64-bit","elo":2930,"error95":9,"games":4259}
+  ]
+}

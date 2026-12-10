@@ -24,7 +24,7 @@ const std::vector<Tunable>& tunables() {
       {"SEECapture", &SearchParams::see_c, 100, 10, 300},        {"Razor", &SearchParams::razor, 0, 0, 1},
       {"RazorMargin", &SearchParams::razor_margin, 250, 50, 600},
       {"Singular", &SearchParams::singular, 0, 0, 1},   {"SEDepth", &SearchParams::se_depth, 8, 4, 16},
-      {"SEMargin", &SearchParams::se_margin, 2, 1, 8},  {"ProbCut", &SearchParams::probcut, 0, 0, 1},
+      {"SEMargin", &SearchParams::se_margin, 2, 1, 8},  {"SEDouble", &SearchParams::se_double, 0, 0, 200},  {"ProbCut", &SearchParams::probcut, 0, 0, 1},
       {"PCMargin", &SearchParams::pc_margin, 200, 50, 500},
       {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},  {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},    {"Hindsight", &SearchParams::hindsight, 0, 0, 1}, {"HindMargin", &SearchParams::hind_margin, 180, 50, 400}};
@@ -77,6 +77,7 @@ bool Uci::command(const std::string& line) {
          std::to_string(TranspositionTable::MAX_MB));
     send("option name Clear Hash type button");
     send("option name Move Overhead type spin default 30 min 0 max 5000");
+    send("option name Threads type spin default 1 min 1 max 64");
     send("option name Ponder type check default false");
     send("option name EvalFile type string default <empty>");
     // Experiment options (docs/V0.5/STRENGTH-PLAN.md); the defaults are the V0.4 behaviour.
@@ -154,6 +155,8 @@ void Uci::cmd_setoption(std::istringstream& is) {
   }
   if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
+  } else if (name == "Threads") {
+    try { search_.threads = std::clamp(std::stoi(value), 1, 64); } catch (...) {}
   } else if (name == "Hash") {
     try {
       search_.tt.resize(std::size_t(std::clamp(std::stoll(value), 1LL, (long long)TranspositionTable::MAX_MB)));

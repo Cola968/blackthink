@@ -16,6 +16,7 @@ class Evaluator {
   void set_network(std::shared_ptr<const nnue::Network> net);
   bool uses_network() const { return net_ != nullptr; }
   const nnue::Network* network() const { return net_.get(); }
+  std::shared_ptr<const nnue::Network> network_shared() const { return net_; }
 
   // Hybrid mode (experiment H, docs/V0.5/STRENGTH-PLAN.md): evaluate() returns classical + network, for a network trained on the residual
   // label - classical. Off by default; without a network it has no effect.

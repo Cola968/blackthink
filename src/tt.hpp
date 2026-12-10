@@ -1,6 +1,8 @@
 #pragma once
 #include <cstddef>
+#include <atomic>
 #include <cstdint>
+#include <memory>
 #include <vector>
 #include "types.hpp"
 
@@ -30,10 +32,18 @@ class TranspositionTable {
   bool probe(U64 key, TTEntry& out) const;
   void store(U64 key, Move m, int score, int depth, Bound bound);
   int hashfull() const;  // permille of sampled slots used in the current search
-  std::size_t entries() const { return table_.size(); }
+  std::size_t entries() const { return size_; }
 
  private:
-  std::vector<TTEntry> table_;
+  // Lockless slot for Lazy SMP: `kx` = key ^ data, so a torn read (key and data written by different
+  // threads) fails the key check and is treated as a miss. Single-threaded behaviour is unchanged.
+  struct Slot {
+    std::atomic<std::uint64_t> kx{0}, data{0};
+  };
+  static std::uint64_t pack(const TTEntry& e);
+  static TTEntry unpack(std::uint64_t key, std::uint64_t d);
+  std::unique_ptr<Slot[]> table_;
+  std::size_t size_ = 0;
   std::size_t mask_ = 0;
   std::uint8_t generation_ = 0;
 };

@@ -3,6 +3,8 @@
 #include <chrono>
 #include <cmath>
 #include <cstring>
+#include <memory>
+#include <thread>
 #include "eval.hpp"
 #include "evaluator.hpp"
 #include "see.hpp"
@@ -47,6 +49,7 @@ std::uint64_t Search::nps() const {
 void Search::check_limits() {
   // A node limit never cuts the depth-1 iteration: without it a tiny limit yields no 'info' line and an unsearched move
   // (found by the NNUE data generator, docs/V0.5/PIPELINE-REVIEW.md item 10). Time limits are unchanged.
+  if (master_stop_ && master_stop_->load(std::memory_order_relaxed)) stop = true;
   if (limits_.nodes && nodes_ >= limits_.nodes && first_iteration_done_) stop = true;
   if ((nodes_ & 1023) == 0 && hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_) stop = true;
 }
@@ -194,7 +197,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
 
   TTEntry e;
   Move tt_move;
-  if (tt.probe(pos_.key(), e)) {
+  if (ttp_->probe(pos_.key(), e)) {
     int ts = score_from_tt(e.score, ply);
     if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
       return ts;
@@ -239,7 +242,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     }
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), best_move, score_to_tt(best, ply), 0, b);
+  ttp_->store(pos_.key(), best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
 
@@ -279,7 +282,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const bool has_excl = !(excluded_[ply] == Move());
   bool tt_hit = false;
   int tt_score = 0;
-  if (tt.probe(pos_.key(), e)) {
+  if (ttp_->probe(pos_.key(), e)) {
     tt_hit = true;
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
@@ -411,9 +414,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       const int v = negamax((depth - 1) / 2, sbeta - 1, sbeta, ply);
       excluded_[ply] = Move();
       if (stop) return 0;
-      if (v < sbeta) ext = 1;
+      if (v < sbeta) {
+        ext = 1;
+        // Double extension: the alternatives fail by a wide margin. Only in non-PV nodes and at most DEXT_MAX times on a path.
+        if (params.se_double > 0 && !pv_node && v < sbeta - params.se_double && dext_[ply] < DEXT_MAX) ext = 2;
+      }
       else if (sbeta >= beta) return sbeta;  // multi-cut: even without the hash move the node fails high
     }
+    dext_[ply + 1] = dext_[ply] + (ext == 2 ? 1 : 0);
     stack_piece_[ply + 1] = moved;
     stack_to_[ply + 1] = m.to();
     Undo u;
@@ -503,7 +511,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
-  if (!has_excl) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  if (!has_excl) ttp_->store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -521,7 +529,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   pondering = limits.ponder;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
-  tt.new_search();
+  for (auto& x : dext_) x = 0;
+  if (smp_id_ == 0) ttp_->new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).
   soft_ms_ = hard_ms_ = -1;
@@ -551,7 +560,31 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
 
+  // Lazy SMP: helper threads run their own search of the same root (own history, shared TT) and only
+  // contribute through the transposition table; the main thread alone decides the move.
+  std::vector<std::unique_ptr<Search>> helpers;
+  std::vector<std::thread> helper_threads;
+  release_helpers_ = false;
+  if (smp_id_ == 0 && threads > 1) {
+    Limits hl;
+    hl.infinite = true;
+    hl.depth = MAX_PLY - 1;
+    for (int i = 1; i < std::min(threads, 64); ++i) {
+      helpers.push_back(std::make_unique<Search>());
+      Search& h = *helpers.back();
+      h.params = params;
+      h.apply_params();
+      h.ttp_ = ttp_;
+      h.smp_id_ = i;
+      h.master_stop_ = &release_helpers_;
+      h.ev_.set_network(ev_.network_shared());
+      h.ev_.set_hybrid(ev_.hybrid());
+      helper_threads.emplace_back([&h, &pos, &history, hl] { h.run(pos, history, hl); });
+    }
+  }
+
   for (int depth = 1; depth <= max_depth; ++depth) {
+    if (smp_id_ > 0 && depth >= 4 && ((depth + smp_id_) & 1)) continue;  // Lazy SMP: helpers search alternating depths
     seldepth_ = 0;
     // Aspiration windows: from depth 5 search a narrow window around the previous score and
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.
@@ -595,7 +628,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (info) {
       std::string line = "info depth " + std::to_string(depth) + " seldepth " + std::to_string(seldepth_) +
                          " score " + format_score(res.score) + " nodes " + std::to_string(nodes_) +
-                         " nps " + std::to_string(nps()) + " hashfull " + std::to_string(tt.hashfull()) +
+                         " nps " + std::to_string(nps()) + " hashfull " + std::to_string(ttp_->hashfull()) +
                          " time " + std::to_string(ms) + " pv";
       for (int i = 0; i < completed_len; ++i) line += " " + completed_pv[i].str();
       info(line);
@@ -608,6 +641,11 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     // With a game clock, don't start an iteration that would likely overrun the soft limit;
     // with a fixed movetime the hard limit simply cuts the last iteration.
     if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ / 2) break;
+  }
+  if (!helpers.empty()) {
+    release_helpers_ = true;  // the main search is finished: release the helpers (own flag; `stop` is the GUI's)
+    for (auto& t : helper_threads) t.join();
+    for (auto& h : helpers) nodes_ += h->nodes_;
   }
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);

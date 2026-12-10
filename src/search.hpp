@@ -64,6 +64,7 @@ struct SearchParams {
   // Experiment S4 (docs/V0.5/N3-SEARCH.md): singular extensions and ProbCut. Both off = V0.4 search.
   int singular = 0;      // singular extension: hash move much better than all alternatives (verified with an excluded-move search at reduced depth) -> +1 ply; multi-cut if the alternatives already beat beta
   int se_depth = 8;      // minimum depth
+  int se_double = 0;     // double extension when the singular search fails low by more than this margin (cp); 0 = off
   int se_margin = 2;     // singular beta = hash score - se_margin * depth
   int probcut = 0;       // ProbCut: in non-PV nodes a capture that wins by pc_margin in qsearch and in a reduced search is assumed to cut
   int pc_margin = 200;
@@ -94,10 +95,15 @@ class Search {
   // Resets heuristics and the transposition table between games (ucinewgame).
   void clear();
   TranspositionTable tt;
+  int threads = 1;  // Lazy SMP: total search threads (1 = the single-threaded V0.4 search, bit-identical)
   // Evaluation: classical by default; a loaded network switches to NNUE. Only between searches.
   Evaluator ev_;
 
  private:
+  TranspositionTable* ttp_ = &tt;  // helpers share the main search's table
+  int smp_id_ = 0;                 // 0 = main thread
+  const std::atomic<bool>* master_stop_ = nullptr;
+  std::atomic<bool> release_helpers_{false};
   int negamax(int depth, int alpha, int beta, int ply);
   int qsearch(int alpha, int beta, int ply);
   bool is_repetition() const;
@@ -131,6 +137,8 @@ class Search {
   int stack_to_[MAX_PLY + 2] = {};
   bool cutnode_[MAX_PLY + 2] = {};     // expected cut node (parity of the null-window chain; false at the root and in PV nodes)
   int capt_hist_[12][64][6] = {};      // [moving piece][to][victim type]
+  int dext_[MAX_PLY + 2] = {};         // double extensions on the current path
+  static constexpr int DEXT_MAX = 6;
   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;

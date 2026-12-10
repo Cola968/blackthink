@@ -36,7 +36,7 @@ class Position {
   int king_sq(Color c) const;
   U64 key() const { return key_; }
   U64 compute_key() const;           // full recomputation (for verification)
-  bool insufficient_material() const;  // K vs K, K+minor vs K
+  bool insufficient_material() const;  // bare kings, single minor, or same-colour bishops only
 
   U64 pieces(Color c, PieceType t) const { return bb[make_piece(c, t)]; }
   U64 occupied() const { return occ[0] | occ[1]; }

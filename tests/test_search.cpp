@@ -49,7 +49,74 @@ static bool keys_consistent(Position& p, int depth) {
   return true;
 }
 
+// Exercise the exact excluded-move node, not merely a full-search smoke.
+namespace bt {
+struct SearchRegressionAccess {
+  static int qscore(const char* fen, bool guard = false) {
+    Search s;
+    if (!s.pos_.set_fen(fen)) return VALUE_INF;
+    s.params.qmate_guard = guard;
+    s.ev_.reset(s.pos_);
+    s.keys_.push_back(s.pos_.key());
+    return s.qsearch(-VALUE_INF, VALUE_INF, 1);
+  }
+  static int excluded_only_move(bool razor, bool lazy) {
+    Search s;
+    s.pos_.set_fen("k7/3Q4/2K5/8/8/8/8/8 b - - 0 1");
+    s.ev_.reset(s.pos_);
+    s.keys_.push_back(s.pos_.key());
+    MoveList moves; generate_legal(s.pos_, moves);
+    if (moves.n != 1 || s.pos_.in_check()) return VALUE_INF;
+    s.excluded_[1] = moves.m[0];
+    s.params.razor = razor;
+    s.params.lazy_legal = lazy;
+    return razor ? s.negamax(2, 1000, 1001, 1)
+                 : s.negamax(2, -2001, -2000, 1);
+  }
+};
+}
 int main() {
+  // Qxg7# is incorrectly material-negative in SEE: the g8 rook is pinned.
+  // This is a fixed tactical counterexample, not a trained label.
+  const char* pinned_mate = "R5rk/6p1/6Q1/8/8/2B5/8/K7 w - - 0 1";
+  const int no_guard = SearchRegressionAccess::qscore(pinned_mate, false);
+  check(no_guard < VALUE_MATE - 2,
+        "QMateGuard control misses the immediate mate: score " + std::to_string(no_guard));
+  check(SearchRegressionAccess::qscore(pinned_mate, true) == VALUE_MATE - 2,
+        "QMateGuard preserves the mating capture despite negative SEE");
+  check(SearchRegressionAccess::qscore("k7/3Q4/2K5/8/8/8/8/8 w - - 99 1") == VALUE_MATE - 2,
+        "rule-50 horizon: a quiet mate on halfmove 100 remains a mate");
+  check(SearchRegressionAccess::qscore("7k/8/8/8/8/8/P7/K5Q1 w - - 99 1") > 0,
+        "rule-50 horizon: quiet pawn advance can reset clock and retain the win");
+  for (bool lazy : {false, true}) {
+    check(SearchRegressionAccess::excluded_only_move(false, lazy) == -VALUE_INF,
+          "singular exclusion: reverse futility must not certify the forbidden move");
+    check(SearchRegressionAccess::excluded_only_move(true, lazy) == -VALUE_INF,
+          "singular exclusion: razoring must not reintroduce the forbidden move");
+  }
+  {
+    Position low, high, child;
+    low.set_fen("k7/3Q4/2K5/8/8/8/8/8 b - - 0 1");
+    high.set_fen("k7/4Q3/2K5/8/8/8/8/8 w - - 98 1");
+    Move forced = parse_uci_move(high, "e7d7");
+    child = high; Undo u; child.make(forced, u);
+    check(child.key() == low.key() && child.halfmove == 99,
+          "rule-50 regression: same board, different halfmove clock");
+    for (bool lazy : {false, true}) {
+      Search warm, cold;
+      warm.params.lazy_legal = cold.params.lazy_legal = lazy;
+      Limits l; l.depth = 4;
+      auto m = warm.run(low, {}, l);
+      check(m.score <= -VALUE_MATE_BOUND, "rule-50 regression: warm a low-clock forced mate");
+      l.depth = 1; l.searchmoves = {forced};
+      auto a = warm.run(high, {}, l), b = cold.run(high, {}, l);
+      check(a.score == b.score && b.score == 0,
+            "rule-50 regression: no stale TT mate, warm " + format_score(a.score) + ", cold " + format_score(b.score));
+      l.depth = 2;
+      check(warm.run(high, {}, l).score == 0 && cold.run(high, {}, l).score == 0,
+            "rule-50 regression: forced reply reaches the actual draw at depth two");
+    }
+  }
   // --- hashing ---
   for (const char* f : {Position::START_FEN, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
                         "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
@@ -183,7 +250,7 @@ int main() {
     r = search_fen("6k1/5ppp/8/8/8/8/3r1PPP/6K1 b - - 0 1", 3);
     check(r.best.str() == "d2d1" && format_score(r.score) == "mate 1", "black mates in 1: " + r.best.str());
     r = search_fen("6k1/5ppp/8/8/8/8/5PPP/3r2K1 w - - 0 1", 3);
-    check(r.best == Move() , "checkmated root: no move");
+    check(r.best == Move() && r.score == -VALUE_MATE, "checkmated root: no move and mate score");
     r = search_fen("rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3", 4);
     check(r.best.str() == "f3h4" && r.score > 500, "wins hanging queen: " + r.best.str() + " " + format_score(r.score));
     // Deeper search of the same position exercises aspiration re-searches (score far

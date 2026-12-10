@@ -12,6 +12,10 @@
 // The game-over rules mirror python-chess 2.0 `Board.is_game_over(claim_draw=True)` (checkmate, stalemate, insufficient material,
 // 50-move and threefold-repetition claims); differences only cost a Python replay of that game.
 #include <chrono>
+#include <array>
+#include <filesystem>
+#include <fstream>
+#include <limits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -121,18 +125,45 @@ struct Game {
   }
 };
 
+// Experimental BTDATA1 pre-filtered spool. Raw game JSON remains the audit
+// authority; global dedup, splits, manifests and D1-D6 are separate gates.
+using PackedRow = std::array<std::uint8_t, 32>;
+PackedRow pack_row(const Position& p, int cp, std::uint32_t game) {
+  PackedRow r{};
+  U64 occ = p.occupied();
+  for (int i=0;i<8;++i) r[i] = std::uint8_t(occ >> (8*i));
+  int k=0;
+  while (occ) {
+    int sq=__builtin_ctzll(occ);
+    occ &= occ-1;
+    const auto code=std::uint8_t(p.piece_on(sq));
+    r[8+k/2] |= std::uint8_t(code << (4*(k%2)));
+    ++k;
+  }
+  const auto score=std::uint16_t(std::int16_t(cp));
+  r[24]=std::uint8_t(score); r[25]=std::uint8_t(score>>8);
+  r[26]=255; r[27]=std::uint8_t(p.side);
+  for(int i=0;i<4;++i) r[28+i]=std::uint8_t(game>>(8*i));
+  return r;
+}
+
 std::string json_str(const std::string& s) { return "\"" + s + "\""; }
 }  // namespace
 
 int main(int argc, char** argv) {
   std::uint64_t nodes = 2000, fast_nodes = 0;
-  std::string eval_file;
+  std::string eval_file, packed_spool;
+  int pack_max_cp = 1000;
+  bool pack_include_unfinished = false;
   int hash_mb = 16, random_plies = 8, max_plies = 300, sample_every = 3;
   for (int i = 1; i < argc; ++i) {
     auto next = [&] { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", argv[i]); std::exit(2); } return argv[++i]; };
     if (!std::strcmp(argv[i], "--nodes")) nodes = std::strtoull(next(), nullptr, 10);
     else if (!std::strcmp(argv[i], "--fast-nodes")) fast_nodes = std::strtoull(next(), nullptr, 10);
     else if (!std::strcmp(argv[i], "--eval-file")) eval_file = next();
+    else if (!std::strcmp(argv[i], "--packed-spool")) packed_spool = next();
+    else if (!std::strcmp(argv[i], "--pack-max-cp")) pack_max_cp = std::atoi(next());
+    else if (!std::strcmp(argv[i], "--pack-include-unfinished")) pack_include_unfinished = true;
     else if (!std::strcmp(argv[i], "--hash")) hash_mb = std::atoi(next());
     else if (!std::strcmp(argv[i], "--random-plies")) random_plies = std::atoi(next());
     else if (!std::strcmp(argv[i], "--max-plies")) max_plies = std::atoi(next());
@@ -145,11 +176,21 @@ int main(int argc, char** argv) {
     net = nnue::load_file(eval_file, err);
     if (!net) { std::fprintf(stderr, "teacher network rejected: %s\n", err.c_str()); return 2; }
   }
+  std::ofstream spool;
+  if (!packed_spool.empty()) {
+    if (pack_max_cp<1 || pack_max_cp>32767 || std::filesystem::exists(packed_spool)) {
+      std::fprintf(stderr,"packed spool needs a fresh path and valid score limit\n");
+      return 2;
+    }
+    spool.open(packed_spool, std::ios::binary | std::ios::out);
+    if (!spool) return 2;
+  }
   std::string line;
   while (std::getline(std::cin, line)) {
     std::istringstream is(line);
     long long index;
     if (!(is >> index)) continue;
+    if (spool.is_open() && (index<0 || index>std::numeric_limits<std::uint32_t>::max())) return 2;
     auto t0 = std::chrono::steady_clock::now();
     Game g;
     {
@@ -166,6 +207,7 @@ int main(int argc, char** argv) {
     search.tt.resize(std::size_t(hash_mb));
     search.clear();
     std::string samples;
+    std::vector<PackedRow> packed_rows;
     std::uint64_t nodes_sampled = 0, nodes_fast = 0, n_sampled = 0, n_fast = 0;
     double sec_sampled = 0, sec_fast = 0;
     while (int(g.moves.size()) < max_plies && !g.over()) {
@@ -188,10 +230,27 @@ int main(int argc, char** argv) {
           else if (r.score <= -VALUE_MATE_BOUND) mate = "-" + std::to_string((VALUE_MATE + r.score) / 2);
           else cp = std::to_string(r.score);
         }
+        if (spool.is_open() && r.depth>0 && std::abs(r.score)<=pack_max_cp &&
+            std::abs(r.score)<VALUE_MATE_BOUND && !g.pos.in_check() &&
+            !r.best.is_capture() && !r.best.is_promo())
+          packed_rows.push_back(pack_row(g.pos,r.score,std::uint32_t(index)));
         if (!samples.empty()) samples += ",";
         samples += "{\"ply\":" + std::to_string(ply) + ",\"cp\":" + cp + ",\"mate\":" + mate + ",\"bestmove\":" + json_str(r.best.str()) + "}";
       }
       g.play(r.best);
+    }
+    // Finalize WDL only after the actual game outcome is known. Unknown
+    // results stay 255 and are omitted by default, just like direct_pack.
+    const bool finished=g.over();
+    if (spool.is_open() && (finished || pack_include_unfinished)) {
+      for (auto& row : packed_rows) {
+        if (finished) {
+          row[26] = g.reason=="checkmate"
+            ? std::uint8_t(row[27]==std::uint8_t(g.pos.side) ? 0 : 2) : 1;
+        }
+        spool.write(reinterpret_cast<const char*>(row.data()),row.size());
+      }
+      if (!spool) return 4;
     }
     std::string mv;
     for (Move m : g.moves) mv += (mv.empty() ? "" : ",") + json_str(m.str());
@@ -203,9 +262,10 @@ int main(int argc, char** argv) {
                   (unsigned long long)nodes_sampled, (unsigned long long)nodes_fast, (unsigned long long)n_sampled, (unsigned long long)n_fast,
                   sec_sampled, sec_fast, wall);
     std::printf("{\"index\":%lld,\"engine\":%s,\"moves\":[%s],\"samples\":[%s],\"over\":%s,\"stats\":%s}\n", index, json_str(ENGINE_NAME).c_str(),
-                mv.c_str(), samples.c_str(), json_str(g.over() ? g.reason : "ply-limit").c_str(), buf);
+                mv.c_str(), samples.c_str(), json_str(finished ? g.reason : "ply-limit").c_str(), buf);
     std::fflush(stdout);
   }
+  if (spool.is_open()) { spool.flush(); if (!spool) return 4; }
   return 0;
 }
 

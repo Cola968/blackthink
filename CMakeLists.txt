@@ -60,3 +60,15 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   set(BT_TEST_PATH "PATH=${BT_CXX_RUNTIME_DIR}\\;$ENV{PATH}")
   set_tests_properties(perft search uci see sprt nnue nnue_train nnue_datagen_native PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
 endif()
+
+# Provide app-local compiler DLLs for engine launches outside CTest (Python,
+# Explorer, Lichess). Resolve transitive imports including libunwind.dll.
+option(BT_STAGE_WINDOWS_RUNTIME "Stage Windows compiler runtime DLLs" ON)
+if(WIN32 AND BT_STAGE_WINDOWS_RUNTIME AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  foreach(t blackthink bt_selfplay perft test_perft test_search test_uci test_nnue test_nnue_kb bench_nnue_a2 gen_testnet bench_nnue)
+    add_custom_command(TARGET ${t} POST_BUILD
+      COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/windows_runtime.py"
+        --exe "$<TARGET_FILE:${t}>" --compiler "${CMAKE_CXX_COMPILER}"
+      VERBATIM)
+  endforeach()
+endif()

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "time_control": "2+0.04",
+  "iterations": 200,
+  "pairs_per_iteration": 16,
+  "seed": 4242,
+  "groups": {
+    "core": [
+      {"name":"RFPMargin","start":80,"min":40,"max":140,"c_end":6,"r_end":0.08},
+      {"name":"RFPDepth","start":6,"min":3,"max":9,"c_end":1,"r_end":0.04},
+      {"name":"NMPBase","start":3,"min":2,"max":5,"c_end":1,"r_end":0.04},
+      {"name":"NMPDiv","start":6,"min":3,"max":12,"c_end":1,"r_end":0.05},
+      {"name":"NMPMinDepth","start":3,"min":2,"max":6,"c_end":1,"r_end":0.04},
+      {"name":"LMRBase","start":75,"min":35,"max":115,"c_end":6,"r_end":0.08},
+      {"name":"LMRDiv","start":225,"min":140,"max":340,"c_end":15,"r_end":0.08},
+      {"name":"AspDelta","start":25,"min":12,"max":55,"c_end":3,"r_end":0.06}
+    ],
+    "pruning": [
+      {"name":"FutMargin","start":110,"min":60,"max":180,"c_end":10,"r_end":0.06,"requires":"Futility"},
+      {"name":"SEEQuiet","start":60,"min":30,"max":100,"c_end":5,"r_end":0.06,"requires":"SEEPrune"},
+      {"name":"SEECapture","start":100,"min":50,"max":160,"c_end":8,"r_end":0.06,"requires":"SEEPrune"},
+      {"name":"RazorMargin","start":250,"min":150,"max":400,"c_end":20,"r_end":0.06,"requires":"Razor"},
+      {"name":"SEDepth","start":8,"min":6,"max":12,"c_end":1,"r_end":0.04,"requires":"Singular"},
+      {"name":"SEMargin","start":2,"min":1,"max":5,"c_end":1,"r_end":0.04,"requires":"Singular"},
+      {"name":"PCMargin","start":200,"min":120,"max":320,"c_end":15,"r_end":0.06,"requires":"ProbCut"},
+      {"name":"HindMargin","start":180,"min":100,"max":300,"c_end":10,"r_end":0.06,"requires":"Hindsight"}
+    ]
+  }
+}

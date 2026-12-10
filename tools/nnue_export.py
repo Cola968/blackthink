@@ -18,6 +18,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nnue_train as nt  # noqa: E402
+from nnue_engine_batch import engine_evals, record_fen
 
 HEADER = 128
 QA, QB, SCALE, EVAL_LIMIT = nt.QA, nt.QB, nt.SCALE, 20000
@@ -163,13 +164,13 @@ def quantised_cp_batch(q, d):
 
 
 @torch.no_grad()
-def float_vs_quantised(net, q, val, limit=100000, batch=20000, forward="net"):
+def float_vs_quantised(net, q, val, limit=100000, batch=512, forward="net"):
     """|integer reference - float forward| in cp on validation records. forward: "net" = the net's own mode (QAT nets run on the
     export grids), "plain" = plain float weights (post-training-quantisation error), "grid" = export grids (fidelity of the export)."""
     qat = {"net": None, "plain": False, "grid": True}[forward]
     errs = []
     for s in range(0, min(val.shape[0], limit), batch):
-        d = nt.decode(torch.from_numpy(val[s:s + batch]), net.arch, net.scheme)
+        d = nt.decode(torch.from_numpy(val[s:min(s + batch, limit)]), net.arch, net.scheme)
         fcp = (net(d["f_stm"], d["f_nstm"], d["bucket"], qat=qat).double() * SCALE).clamp(-EVAL_LIMIT, EVAL_LIMIT)
         errs.append((quantised_cp_batch(q, d).double() - fcp).abs())
     e = torch.cat(errs)
@@ -178,12 +179,12 @@ def float_vs_quantised(net, q, val, limit=100000, batch=20000, forward="net"):
 
 
 @torch.no_grad()
-def score_mse(val, cp_fn, limit=1000000, batch=20000, arch=1, scheme=0):
+def score_mse(val, cp_fn, limit=1000000, batch=512, arch=1, scheme=0):
     """Validation MSE of sigmoid(cp / SCALE) against sigmoid(score / SCALE) (the selection metric of docs/V0.5/N1-PLAN.md amendment 3);
     cp_fn maps a decoded batch to centipawns."""
     tot, n = 0.0, 0
     for s in range(0, min(val.shape[0], limit), batch):
-        d = nt.decode(torch.from_numpy(val[s:s + batch]), arch, scheme)
+        d = nt.decode(torch.from_numpy(val[s:min(s + batch, limit)]), arch, scheme)
         p = torch.sigmoid(cp_fn(d).double() / SCALE)
         t = torch.sigmoid(d["score"].double() / SCALE)
         tot += float(((p - t) ** 2).sum())
@@ -192,13 +193,51 @@ def score_mse(val, cp_fn, limit=1000000, batch=20000, arch=1, scheme=0):
 
 
 def engine_eval(engine, net_path, fen):
-    """cp reported by the C++ engine (`eval` with EvalFile set), side to move's point of view."""
-    cmds = f"setoption name EvalFile value {net_path}\nposition fen {fen}\neval\nquit\n"
-    out = subprocess.run([str(engine)], input=cmds, capture_output=True, text=True, timeout=60).stdout
-    for line in out.splitlines():
-        if line.startswith("info string eval ") and "NNUE" in line:
-            return int(line.split()[3])
-    raise RuntimeError("engine did not report an NNUE eval:\n" + out)
+    return engine_evals(engine, net_path, [fen])[0]
+
+
+@torch.no_grad()
+def engine_validation_sample(net, q, val, engine, path, count=1000):
+    """Deterministic spread over held-out rows; exact integer parity + diagnostics."""
+    if count < 1 or len(val) < 1:
+        raise ValueError("nonempty engine audit required")
+    indices = np.linspace(0, len(val)-1, min(count, len(val)), dtype=np.int64)
+    rows = val[indices]
+    fens = [record_fen(row) for row in rows]
+    actual = np.asarray(engine_evals(engine, path, fens), dtype=np.int64)
+    expected, floats = [], []
+    clipped = low = high = activations = 0
+    for start in range(0, len(rows), 256):
+        d = nt.decode(torch.from_numpy(rows[start:start+256]), net.arch, net.scheme,
+                      include_classical=False)
+        f = (net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE)
+        floats.extend(f.numpy().tolist())
+        expected.extend(quantised_cp_batch(q, d).numpy().tolist())
+        for key in ("f_stm", "f_nstm"):
+            acc = q.b0 + q.w0[d[key].numpy()].sum(axis=1)
+            low += int((acc < 0).sum()); high += int((acc > QA).sum())
+            activations += acc.size
+    expected = np.asarray(expected, dtype=np.int64)
+    floats = np.asarray(floats, dtype=np.float64)
+    if not np.isfinite(floats).all():
+        raise ValueError("nonfinite float evaluation")
+    clipped = int((np.abs(floats) > EVAL_LIMIT).sum())
+    floats = np.clip(floats, -EVAL_LIMIT, EVAL_LIMIT)
+    delta = actual - floats
+    mismatch = int((actual != expected).sum())
+    report = {"positions": len(rows), "integer_mismatches": mismatch,
+              "float_vs_cpp_rmse_cp": float(np.sqrt(np.mean(delta**2))),
+              "float_vs_cpp_mae_cp": float(np.mean(np.abs(delta))),
+              "float_vs_cpp_p99_cp": float(np.percentile(np.abs(delta), 99)),
+              "float_vs_cpp_max_cp": float(np.max(np.abs(delta))),
+              "float_vs_cpp_correlation": float(np.corrcoef(floats, actual)[0,1])
+                  if np.std(floats)>0 and np.std(actual)>0 else None,
+              "float_eval_clipped_fraction": clipped/len(rows),
+              "accumulator_below_zero_fraction": low/activations,
+              "accumulator_above_QA_fraction": high/activations}
+    if mismatch:
+        raise RuntimeError(f"held-out engine integer mismatch: {mismatch}/{len(rows)}")
+    return report
 
 
 def export(args):
@@ -246,13 +285,21 @@ def export(args):
             "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
             "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
             "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8", "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1"]
-        bad = [(f, ref_cp_fen(q, f), engine_eval(args.engine, args.out, f)) for f in fens]
+        bad = [(f, ref_cp_fen(q, f), cp) for f, cp in zip(fens, engine_evals(args.engine, args.out, fens))]
         bad = [b for b in bad if b[1] != b[2]]
         report["engine_cross_check"] = {"positions": len(fens), "mismatches": len(bad)}
         if bad:
             raise SystemExit("engine and Python reference disagree: " + json.dumps(bad[:3]))
+        report["heldout_engine_audit"] = engine_validation_sample(net, q, val, args.engine, args.out, getattr(args, "engine_samples", 1000))
     Path(args.report).write_text(json.dumps(report, indent=1, sort_keys=True))
     print(json.dumps(report, indent=1, sort_keys=True))
+    mandatory = [gates["Q3_FID_max_abs_cp_le_1.1"]]
+    if not report["qat_run"]:
+        mandatory.append(gates["Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)"])
+    if args.float_reference_mse is not None:
+        mandatory.append(gates["Q3_DMG_integer_mse_le_1.05_x_float_reference"])
+    if not all(mandatory):
+        raise SystemExit("mandatory Q3 gate failed; do not promote")
 
 
 def main():
@@ -263,6 +310,7 @@ def main():
     p.add_argument("--report", required=True, type=Path)
     p.add_argument("--engine", type=Path, help="Blackthink binary for the bit-exact cross-check")
     p.add_argument("--check-fens", type=Path)
+    p.add_argument("--engine-samples", type=int, default=1000)
     p.add_argument("--checkpoint", default="checkpoint.pt", help="file in the run directory (checkpoint.pt = final, best.pt = lowest validation loss)")
     p.add_argument("--float-reference-mse", type=float,
                    help="validation score MSE of the best plain-float (non-QAT) run on the same pack: enables the Q3-DMG gate")

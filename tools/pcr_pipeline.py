@@ -19,10 +19,10 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-ROOT = Path(os.environ.get("PCR_ROOT", "/home/user/nnue-data/pcr"))
+ROOT = Path(os.environ.get("PCR_ROOT", "/home/user/nnue-data/pcr")).expanduser().resolve()
 PY = os.environ.get("PCR_PY", "/home/user/venv-nnue/bin/python")
-BIN = Path(os.environ.get("PCR_BIN", "/home/user/nnue-data/bins/blackthink-datagen-c0bc11a"))
-SEEQ = Path(os.environ.get("PCR_SEEQ", "/home/user/nnue-data/bins/blackthink-seeq"))
+BIN = Path(os.environ.get("PCR_BIN", "/home/user/nnue-data/bins/blackthink-datagen-c0bc11a")).expanduser().resolve()
+SEEQ = Path(os.environ.get("PCR_SEEQ", "/home/user/nnue-data/bins/blackthink-seeq")).expanduser().resolve()
 LOGS = REPO / "docs/test-logs/v0.5/pcr"
 SMOKE = bool(os.environ.get("PCR_SMOKE"))  # tiny parameters to test the plumbing; never used for results
 BUDGET_NODES = 2.0e7 if SMOKE else 1.40e9
@@ -236,7 +236,7 @@ def evaluate(arm):
         sprt(f"{arm}_vs_B0_3p0.03", [f"EvalFile={net}"], BIN, [f"EvalFile={ROOT / 'nets' / 'B0.bnn'}"], "3+0.03")
 
 
-N2_SRC = Path(os.environ.get("N2_NET", "/home/user/n2-artifacts/x/outputs/n2-2026-12-08/n2-v0.5-h128-qat.bnn"))
+N2_SRC = Path(os.environ.get("N2_NET", "/home/user/n2-artifacts/x/outputs/n2-2026-12-08/n2-v0.5-h128-qat.bnn")).expanduser().resolve()
 N2_SHA = "9fe615fa94f1223695732da05c576895a416fb277692ac3a7d6e3cd286982b22"
 
 
@@ -257,6 +257,7 @@ def n2rep():
 
 def validate_stages(stages):
     """Validate requested stages without touching the result or repository directories."""
+    global PY
     valid = []
     errors = []
     for stage_name in stages:
@@ -272,9 +273,11 @@ def validate_stages(stages):
     if errors:
         raise ValueError("; ".join(errors))
 
-    py = shutil.which(PY) if not Path(PY).is_file() else PY
+    py = shutil.which(PY)
     if not py:
         errors.append(f"Python executable not found: {PY}")
+    else:
+        PY = py
     needs_engine = any(k in ("gen", "build", "eval", "hbuild", "heval", "dbuild", "deval", "vref", "n2rep") for _, k, _ in valid)
     needs_seeq = any(k in ("eval", "heval", "deval", "n2rep") for _, k, _ in valid)
     if needs_engine and not BIN.is_file():

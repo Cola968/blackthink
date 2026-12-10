@@ -25,9 +25,12 @@ The old value is still printed as 'classic-verdict:' for information.
 """
 import argparse
 import concurrent.futures as cf
+import fcntl
+import hashlib
 import json
 import math
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -249,6 +252,9 @@ def main():
     ap.add_argument("--pgn")
     ap.add_argument("--state", help="JSONL file with one line per finished pair; a restarted run resumes from it "
                                     "(game play and statistics are unchanged)")
+    ap.add_argument("--checkpoint-every", type=int, default=0,
+                    help="every N finished pairs write <state>.ckpt.json (compact, atomic) and start --checkpoint-cmd")
+    ap.add_argument("--checkpoint-cmd", help="executable called as CMD <ckpt.json> <state.jsonl> (detached, one at a time)")
     a = ap.parse_args()
 
     if a.nodes is not None and a.nodes <= 0:
@@ -257,6 +263,31 @@ def main():
     base, inc = (float(x) for x in a.tc.split("+"))
     openings = [l.strip() for l in open(a.openings) if l.strip() and not l.startswith("#")]
     stats = Stats(a.elo0, a.elo1, a.alpha, a.beta)
+    cfg = {}
+    if a.state:
+        # one runner per state file: the kernel drops the lock when the process dies, so a recycled VM never blocks a restart
+        lock_fd = os.open(a.state + ".lock", os.O_WRONLY | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            ap.error(f"another runner already holds {a.state}.lock; refusing to start a second one")
+        os.ftruncate(lock_fd, 0)
+        os.write(lock_fd, f"{os.getpid()}\n".encode())
+        sha = lambda f: hashlib.sha256(open(f, "rb").read()).hexdigest()
+        cfg = {"candidate_sha256": sha(a.candidate), "baseline_sha256": sha(a.baseline), "cand_opt": str(a.cand_opt),
+               "base_opt": str(a.base_opt), "tc": a.tc, "nodes": a.nodes, "openings_sha256": sha(a.openings),
+               "elo0": a.elo0, "elo1": a.elo1}
+        cfg_path = a.state + ".cfg.json"
+        if os.path.exists(cfg_path):
+            old = json.load(open(cfg_path))
+            diff = [k for k in cfg if old.get(k) != cfg[k]]
+            if diff:
+                ap.error(f"state was started with a different configuration ({', '.join(diff)}); use a new --state file")
+        else:
+            with open(cfg_path, "w") as f:
+                json.dump(cfg, f)
+                f.flush()
+                os.fsync(f.fileno())
     pgn_lock = threading.Lock()
     done_idx = set()
     records = {}
@@ -311,6 +342,24 @@ def main():
                 all_engines.extend([c, b])
         return local.eng
 
+    hook = {"proc": None}
+
+    def write_checkpoint():
+        """Compact atomic checkpoint of the last complete pair state; then sync it off the VM (non-blocking)."""
+        ck = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pairs": stats.pairs(), "wdl": stats.wdl,
+              "penta": stats.penta, "llr": round(stats.llr(), 4), "bounds": [stats.lower, stats.upper],
+              "contiguous_pairs": seq.next, "next_opening_idx": seq.next % len(openings),
+              "state_lines": len(records), "config": cfg}
+        path = a.state + ".ckpt.json"
+        with open(path + ".tmp", "w") as f:
+            json.dump(ck, f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(path + ".tmp", path)
+        if a.checkpoint_cmd and (hook["proc"] is None or hook["proc"].poll() is not None):
+            hook["proc"] = subprocess.Popen([a.checkpoint_cmd, path, a.state], start_new_session=True,
+                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
     def run_pair(idx):
         if stop.is_set() or idx in done_idx:
             return
@@ -352,6 +401,8 @@ def main():
                     print(g, file=pgn_out, end="\n\n")
                 pgn_out.flush()
             n = stats.pairs()
+            if a.state and a.checkpoint_every and n % a.checkpoint_every == 0:
+                write_checkpoint()
             if n % 20 == 0:
                 print(stats.line(), flush=True)
             if seq.add(idx, rec["penta"]) and not a.no_sprt_stop:

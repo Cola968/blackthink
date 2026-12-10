@@ -82,7 +82,8 @@ def main():
             continue
         cmd = [PY, "tools/sprt.py", "--candidate", a.engine, "--baseline", a.engine, "--state", a.logdir / f"{stem}.state.jsonl",
                "--pgn", a.logdir / f"{stem}.pgn", "--concurrency", a.concurrency, "--min-pairs", 30, "--openings", a.openings,
-               "--max-pairs", a.max_pairs, "--elo0", 0, "--elo1", a.elo1, "--cand-opt", f"EvalFile={a.net}", "--base-opt", f"EvalFile={a.net}"]
+               "--max-pairs", a.max_pairs, "--elo0", 0, "--elo1", a.elo1, "--cand-opt", f"EvalFile={a.net}", "--base-opt", f"EvalFile={a.net}",
+               "--checkpoint-every", 5, "--checkpoint-cmd", REPO / "tools/chain/state_sync.sh"]
         cmd += ["--nodes", a.nodes] if a.nodes else ["--tc", a.tc or "3+0.03"]
         for o in opts_of(name):
             cmd += ["--cand-opt", o]

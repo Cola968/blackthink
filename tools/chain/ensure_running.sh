@@ -1,6 +1,9 @@
 #!/bin/bash
-# Idempotent: (re)starts the experiment chain if it is not running and not finished.
-if ps -eo stat,args | grep -E "verify_all.sh|master.sh|speed_sprt.sh|strength[23].sh" | grep -v grep | grep -qv '^Z'; then echo running; exit 0; fi
+# Auto-resume entry point (idempotent; run detached: (setsid nohup ./ensure_running.sh >> ensure.log 2>&1 &)).
+# 1) restore state from the state branch if the local disk is behind, 2) refuse if a chain is alive (flock held AND pgrep sees it),
+# 3) start the chain under the kernel lock /home/user/chain.lock, which is released automatically when the chain dies.
+cd /home/user
+if pgrep -f "verify_all.sh|master.sh|n4_chain.sh" > /dev/null && ! flock -n /home/user/chain.lock true; then echo "running"; exit 0; fi
 grep -q "profile done" /home/user/n4profile.log 2>/dev/null && { echo finished; exit 0; }
-cd /home/user && setsid nohup ./verify_all.sh >> master.log 2>&1 &
-echo restarted
+/home/user/bt-n3-s5/tools/chain/state_restore.sh
+exec setsid nohup flock -n /home/user/chain.lock ./verify_all.sh >> master.log 2>&1

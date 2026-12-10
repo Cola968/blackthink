@@ -510,8 +510,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
 }
 
 SearchResult Search::run(const Position& pos, const std::vector<U64>& history, const Limits& limits,
-                         InfoFn info) {
+                         InfoFn info, std::function<void()> started) {
   start_ms_ = now_ms();
+  pondering = limits.ponder;
+  if (started) started();
   start_tp_ = std::chrono::steady_clock::now();  // NPS counts from search start, ponder time included
   pos_ = pos;
   ev_.reset(pos_);
@@ -520,7 +522,6 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
   nodes_ = 0;
-  pondering = limits.ponder;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   tt.new_search();

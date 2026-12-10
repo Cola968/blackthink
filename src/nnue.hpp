@@ -32,9 +32,12 @@ constexpr int ACC_BOUND_TERMS = 40;     // see CONTRACT.md section 2
 constexpr int L1_MAX_ABS = 128;
 constexpr std::size_t HEADER_BYTES = 128;
 constexpr std::uint32_t FILE_VERSION = 1, ARCH_ID = 1, FEATURE_SET = 1, ACTIVATION_SCRELU = 1;
+constexpr std::uint32_t ACTIVATION_PAIRWISE = 2;  // BT-A2 files only: out = sum_i clamp(acc[i]) * clamp(acc[i + H/2]) * w[i] per side (L1 has H inputs instead of 2H)
 constexpr std::uint32_t FILE_VERSION_2 = 2, ARCH_ID_2 = 2, FEATURE_SET_2 = 2;  // BT-A2: king buckets; header flags = output-bucket scheme
 enum BucketScheme : std::uint32_t { BUCKETS_PIECE_COUNT = 0, BUCKETS_NON_PAWN_MATERIAL = 1 };
-constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES) { return (std::size_t(2) * features + 34) * hidden + 32; }
+constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES, std::uint32_t activation = ACTIVATION_SCRELU) {
+  return (std::size_t(2) * features + 2 + (activation == ACTIVATION_PAIRWISE ? 16 : 32)) * hidden + 32;
+}
 constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB);
 
 struct FreeDeleter {
@@ -54,6 +57,8 @@ struct Network {
   int arch = 1;                  // 1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768)
   int num_features = NUM_FEATURES;
   std::uint32_t bucket_scheme = BUCKETS_PIECE_COUNT;
+  std::uint32_t activation = ACTIVATION_SCRELU;   // SCReLU (A1/A2) or pairwise multiplication (A2 only)
+  int l1_inputs() const { return activation == ACTIVATION_PAIRWISE ? hidden : 2 * hidden; }  // inputs of one output bucket
   bool king_buckets() const { return arch == 2; }
   AlignedPtr<std::int16_t> l0w;  // [num_features][hidden], feature-major
   AlignedPtr<std::int16_t> l0b;  // [hidden]

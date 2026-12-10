@@ -77,7 +77,7 @@ struct SearchParams {
 
 class Search {
  public:
-  Search() { apply_params(); }
+  explicit Search(bool helper=false) : tt(helper ? 1 : TranspositionTable::DEFAULT_MB) { apply_params(); }
   SearchParams params;
   void apply_params();  // rebuilds the LMR table; call after changing `params` (between searches only)
   using InfoFn = std::function<void(const std::string&)>;
@@ -94,10 +94,14 @@ class Search {
   // Resets heuristics and the transposition table between games (ucinewgame).
   void clear();
   TranspositionTable tt;
+  int threads=1;
   // Evaluation: classical by default; a loaded network switches to NNUE. Only between searches.
   Evaluator ev_;
 
  private:
+  TranspositionTable* ttp_=&tt;
+  int smp_id_=0;
+  const std::atomic<bool>* master_stop_=nullptr;
   int negamax(int depth, int alpha, int beta, int ply);
   int qsearch(int alpha, int beta, int ply);
   bool is_repetition() const;

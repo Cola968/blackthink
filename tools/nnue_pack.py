@@ -14,6 +14,9 @@ results become wdl=255).  Record, 32 bytes little endian:
 import argparse
 import json
 import struct
+import hashlib
+from functools import lru_cache
+import numpy as np
 import sys
 from pathlib import Path
 
@@ -29,16 +32,53 @@ WDL_UNKNOWN = 255
 
 
 def pack_board(board, score_cp, wdl, game_index):
-    pieces = sorted(board.piece_map().items())
-    if not 2 <= len(pieces) <= 32:
+    occupied = int(board.occupied)
+    if not 2 <= occupied.bit_count() <= 32:
         raise ValueError("a position needs 2..32 pieces")
+    # Piece order equals sorted(piece_map): ascending occupied square.
+    # Directly emit the nibbles, without allocating chess.Piece objects.
     nib = bytearray(16)
-    for k, (_sq, p) in enumerate(pieces):
-        code = (0 if p.color == chess.WHITE else 6) + (p.piece_type - 1)
+    white = board.occupied_co[chess.WHITE]
+    for k, sq in enumerate(chess.scan_forward(occupied)):
+        code = (0 if white & (1 << sq) else 6) + (board.piece_type_at(sq) - 1)
         nib[k // 2] |= code << (4 * (k % 2))
     if not -32768 <= score_cp <= 32767:
         raise ValueError("score outside int16")
     return RECORD.pack(int(board.occupied), bytes(nib), score_cp, wdl, 0 if board.turn == chess.WHITE else 1, game_index)
+
+
+# Direct FEN conversion after the source's full chess/rules audit.
+# Cache decoded rank patterns, not positions, to keep memory bounded.
+_CODES = {c: i for i,c in enumerate("PNBRQKpnbrqk")}
+
+@lru_cache(maxsize=65536)
+def _rank_fields(rank):
+    sq=n=packed=occ=0
+    for ch in rank:
+        if ch in "12345678":
+            sq+=int(ch)
+        elif ch in _CODES:
+            if sq>=8:raise ValueError("invalid FEN rank")
+            occ |= 1<<sq
+            packed |= _CODES[ch]<<(4*n)
+            n+=1;sq+=1
+        else:raise ValueError("invalid FEN piece")
+    if sq!=8:raise ValueError("invalid FEN rank width")
+    return occ,packed,n
+
+def pack_fen(fen,score,wdl,game):
+    placement,turn,_=fen.split(maxsplit=2)
+    ranks=placement.split("/")
+    if len(ranks)!=8 or turn not in ("w","b"):raise ValueError("invalid FEN")
+    occ=packed=n=0
+    for i,rank in enumerate(reversed(ranks)):
+        mask,codes,count=_rank_fields(rank)
+        occ |= mask<<(8*i)
+        packed |= codes<<(4*n)
+        n+=count
+    if not 2<=n<=32 or not -32768<=score<=32767:
+        raise ValueError("piece count or score outside BTDATA contract")
+    return RECORD.pack(occ,packed.to_bytes(16,"little"),score,wdl,int(turn=="b"),game)
 
 
 def unpack_record(data):
@@ -65,11 +105,11 @@ def network_key(record32):
     return bytes(record32[:24]) + bytes(record32[27:28])
 
 
-def pack(source, out, teacher=None, dedup="network"):
+def pack(source, out, teacher=None, dedup="network", workers=1):
     source, out = Path(source), Path(out)
     if out.exists():
         raise ValueError("pack directory must not exist; never overwrite a dataset")
-    verify_dataset(source)  # full audit of the source (checksums, split, leakage) before anything is converted
+    verify_dataset(source,workers=workers)  # full audit of the source (checksums, split, leakage) before anything is converted
     src_manifest = read_json(source / "manifest.json")
     tmanifest = None
     if teacher is not None:
@@ -105,8 +145,7 @@ def pack(source, out, teacher=None, dedup="network"):
                         dropped["teacher_mate"] += 1
                         continue
                     score = t["score_cp"]
-                board = chess.Board(row["fen"])
-                rec = pack_board(board, score, wdl_of(row["result_stm"]), row["game_index"])
+                rec = pack_fen(row["fen"], score, wdl_of(row["result_stm"]), row["game_index"])
                 if dedup == "network":
                     key = network_key(rec)
                     if key in seen_keys:
@@ -137,42 +176,85 @@ def pack(source, out, teacher=None, dedup="network"):
     return manifest
 
 
-def verify_pack(path):
-    path = Path(path)
-    m = read_json(path / "manifest.json")
-    if m["schema"] != SCHEMA or m["format"] != "BTDATA1" or m["record_bytes"] != 32:
+# Vectorized full checks, using the same exact 25-byte network identity.
+# No hash collisions, probabilistic filters, or skipped rows.
+_POPCOUNT=np.array([i.bit_count() for i in range(256)],dtype=np.uint8)
+_CHUNK=250_000
+
+def record_piece_counts(rec):
+    return _POPCOUNT[rec[:,:8]].sum(axis=1,dtype=np.int64)
+
+def _validate_records(rec):
+    for start in range(0,len(rec),_CHUNK):
+        r=rec[start:start+_CHUNK]
+        count=record_piece_counts(r)
+        if np.any((count<2)|(count>32)):raise ValueError("invalid occupancy")
+        nib=r[:,8:24]
+        slots=np.arange(16,dtype=np.int64)*2
+        if np.any(((nib&12)==12)&(slots<count[:,None])) or np.any(((nib&192)==192)&(slots+1<count[:,None])):
+            raise ValueError("invalid piece code")
+        if np.any((r[:,26]>2)&(r[:,26]!=WDL_UNKNOWN)):raise ValueError("invalid wdl")
+        if np.any(r[:,27]>1):raise ValueError("invalid side to move")
+
+def _intersection_count(a,b):
+    # Both arrays are sorted unique. Chunk the smaller side to bound temporary memory.
+    if len(a)>len(b):a,b=b,a
+    if not len(a):return 0
+    n=0
+    for start in range(0,len(a),_CHUNK):
+        small=a[start:start+_CHUNK]
+        ix=np.searchsorted(b,small)
+        good=ix<len(b)
+        n+=int(np.count_nonzero(b[ix[good]]==small[good]))
+    return n
+
+def audit_pack(path,*,keep_records=False):
+    path=Path(path);manifest_bytes=(path/"manifest.json").read_bytes()
+    m=json.loads(manifest_bytes)
+    if m["schema"]!=SCHEMA or m["format"]!="BTDATA1" or m["record_bytes"]!=32:
         raise ValueError("unsupported pack manifest")
-    names = {f["file"] for f in m["files"]}
-    if {p.name for p in path.glob("*.btd")} != names or len(names) != len(m["files"]):
+    names={f["file"] for f in m["files"]}
+    if {p.name for p in path.glob("*.btd")}!=names or len(names)!=len(m["files"]):
         raise ValueError("missing/extra shard files")
-    games = {"train": set(), "validation": set()}
-    total = {"train": 0, "validation": 0}
-    seen_keys, dups = set(), 0
+    splits=("train","validation")
+    total={s:0 for s in splits}
     for f in m["files"]:
-        p = path / f["file"]
-        if file_digest(p) != f["sha256"]:
-            raise ValueError(f"checksum mismatch: {f['file']}")
-        data = p.read_bytes()
-        if len(data) != 32 * f["rows"]:
-            raise ValueError(f"size mismatch: {f['file']}")
-        if not f["file"].startswith(f["split"] + "-"):
-            raise ValueError("shard name does not match its split")
-        for off in range(0, len(data), 32):
-            r = unpack_record(data[off:off + 32])
-            if r["wdl"] not in (0, 1, 2, WDL_UNKNOWN):
-                raise ValueError("invalid wdl")
-            games[f["split"]].add(r["game_index"])
-            key = network_key(data[off:off + 32])
-            dups += key in seen_keys
-            seen_keys.add(key)
-        total[f["split"]] += f["rows"]
-    if games["train"] & games["validation"]:
-        raise ValueError("train/validation share a game: leakage")
-    if total != m["rows"]:
-        raise ValueError("row totals differ from the manifest")
-    if m.get("dedup") == "network" and dups:
-        raise ValueError(f"{dups} rows share a network key although the pack claims network de-duplication")
-    return {"rows": total, "label_source": m["label_source"], "manifest_sha256": file_digest(path / "manifest.json")}
+        if f["split"] not in total or not isinstance(f["rows"],int) or f["rows"]<0 or Path(f["file"]).name!=f["file"] or not f["file"].startswith(f["split"]+"-"):
+            raise ValueError("invalid shard manifest")
+        if (path/f["file"]).stat().st_size!=32*f["rows"]:
+            raise ValueError("size mismatch")
+        total[f["split"]]+=f["rows"]
+    if total!=m["rows"]:raise ValueError("row totals differ from the manifest")
+    keys={s:np.empty((total[s],25),dtype=np.uint8) for s in splits}
+    records={s:np.empty((total[s],32),dtype=np.uint8) for s in splits} if keep_records else {}
+    offsets={s:0 for s in splits};games={s:set() for s in splits}
+    for f in m["files"]:
+        data=(path/f["file"]).read_bytes()
+        if len(data)!=32*f["rows"] or hashlib.sha256(data).hexdigest()!=f["sha256"]:
+            raise ValueError("checksum or size mismatch: "+f["file"])
+        rec=np.frombuffer(data,dtype=np.uint8).reshape(-1,32)
+        _validate_records(rec)
+        s=f["split"];start=offsets[s];end=start+len(rec)
+        keys[s][start:end,:24]=rec[:,:24];keys[s][start:end,24]=rec[:,27]
+        if keep_records:records[s][start:end]=rec
+        ids=rec[:,28:32].copy().view("<u4").ravel()
+        games[s].update(np.unique(ids).tolist())
+        offsets[s]=end
+    if games["train"]&games["validation"]:raise ValueError("train/validation share a game: leakage")
+    unique={};dups={}
+    for s in splits:
+        unique[s]=np.unique(keys.pop(s).view("V25").ravel())
+        dups[s]=total[s]-len(unique[s])
+    overlap=_intersection_count(unique["train"],unique["validation"])
+    if m.get("dedup")=="network" and (sum(dups.values())+overlap):
+        raise ValueError("duplicate or overlapping network keys")
+    if (path/"manifest.json").read_bytes()!=manifest_bytes:raise ValueError("manifest changed during audit")
+    verified={"rows":total,"label_source":m["label_source"],"manifest_sha256":hashlib.sha256(manifest_bytes).hexdigest()}
+    return verified,records,unique,dups,overlap
+
+def verify_pack(path):
+    return audit_pack(path)[0]
+
 
 
 def main():
@@ -182,13 +264,14 @@ def main():
     a.add_argument("--dataset", required=True, type=Path, help="verified exporter output (nnue_data.py export)")
     a.add_argument("--teacher", type=Path, help="rescored directory (nnue_rescore.py); labels come from the teacher")
     a.add_argument("--out", required=True, type=Path)
+    a.add_argument("--workers",type=int,default=1,help="parallel source shard audits")
     a.add_argument("--dedup", choices=("network", "none"), default="network",
                    help="network (default): drop rows whose stored position (occupancy, pieces, side to move) already occurred; none: keep the exporter's rows")
     v = sub.add_parser("verify")
     v.add_argument("--pack", required=True, type=Path)
     args = p.parse_args()
     if args.cmd == "pack":
-        m = pack(args.dataset, args.out, args.teacher, args.dedup)
+        m = pack(args.dataset, args.out, args.teacher, args.dedup,workers=args.workers)
         print(canonical({"rows": m["rows"], "dropped": m["dropped"], "label_source": m["label_source"]}), end="")
     else:
         print(canonical(verify_pack(args.pack)), end="")
@@ -196,3 +279,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+

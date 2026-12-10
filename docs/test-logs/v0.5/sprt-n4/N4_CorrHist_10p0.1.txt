@@ -2,3 +2,9 @@
 candidate /home/user/bt-tb/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'CorrHist=1']
 baseline  /home/user/bt-tb/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
 tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+--- (re)start 2026-12-10T21:02:34Z
+resumed 11 finished pairs from /home/user/nnue-data/search-n4-cd0/N4_CorrHist_10p0.1.state.jsonl
+candidate /home/user/bt-tb/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn', 'CorrHist=1']
+baseline  /home/user/bt-tb/build/blackthink ['EvalFile=/home/user/n4net/A2-mat-h256-scratch.bnn']
+tc 10+0.1, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 9/18/13  penta [1, 9, 5, 3, 2]  Elo -34.9 [-121.5, +47.6]  LLR -0.23 (-2.94, 2.94)  forfeits c/b 0/0

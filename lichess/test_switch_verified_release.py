@@ -13,8 +13,13 @@ class Switch(unittest.TestCase):
                 relative_acceptance={"fixed_nodes":row,"time_control":dict(row)},
                 export_gates_pass=True,external_calibration={**evidence,"complete":True},export_report=evidence)
             validate_manifest(m,e,n)
+            # Technical N4 admission is independent of the still-running
+            # external Elo campaign; an incomplete record cannot claim Elo.
             m["external_calibration"]["complete"]=False
+            validate_manifest(m,e,n)
+            m["external_calibration"]["rating_elo"]=1800
             with self.assertRaises(ValueError):validate_manifest(m,e,n)
+            del m["external_calibration"]["rating_elo"]
             m["external_calibration"]["complete"]=True
             r.write_text("changed")
             with self.assertRaises(ValueError):validate_manifest(m,e,n)

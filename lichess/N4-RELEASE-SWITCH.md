@@ -1,52 +1,92 @@
-# N4 release switch — owner-PC handoff 2026-12-10
+# N4 technical release switch — 2026-12-10
 
-The local RTX 4070 N4 artifact and external calibration are not available in
-the Linux research workspace. This tool is an offline, fail-closed config
-switch, not an actual Lichess deployment. Main and current local games/tests
-were not touched. User reported H1 at 100k nodes (+269.4) and 3+0.03
-(+328.3), 80 games each; the real logs and hashes must be read locally.
+This branch separates the **technical Lichess release decision** from the
+independent **external absolute-Elo calibration**. External Elo is not a
+technical safety prerequisite and must not be reported until its full
+calibration finishes. The calibration continues in its own resource-bounded
+campaign; do not run it on the Lichess host or let it contend with bot games.
 
-The existing client config, credentials, clocks, matchmaking and engine
-options are preserved except for engine path/name and EvalFile/EvalMode.
-Only the exact release calibrated and accepted against N3 is installed.
-Do not include unaccepted search options or speed patches. If the calibration
-binary differs from the accepted binary, reconcile identity through real
-parity and new acceptance evidence; do not forge hashes.
+## Current N4 evidence
 
-Owner-local procedure:
-- Finish the already running external calibration. No overlapping second run.
-  Use the 400-game planned reference pool, corrected adjudication, record
-  opponent time forfeits; report ratings and uncertainty with exact conditions.
-- Derive a local JSON manifest *from verified actual logs*, not from claims.
-  Required structure (placeholder values intentionally omitted):
-  schema=1, generation=N4, engine_sha256, net_sha256, export_gates_pass.
-  export_report: {report_file, report_sha256}.
-  relative_acceptance.fixed_nodes and relative_acceptance.time_control:
-  each {verdict, forfeits, engine_sha256, net_sha256, report_file, report_sha256}.
-  external_calibration: {complete, engine_sha256, net_sha256, report_file,
-  report_sha256}. Paths must be absolute. No credential in this manifest.
-  The helper checks identity and evidence-file hashes, not the semantic
-  contents of arbitrary local reports: the local operator must verify the
-  actual original SPRT/export/calibration logs and manifest beforehand.
-- Ensure no active Lichess game and no calibration/resource lock, leave the
-  correct supervisor stopped. Preserve the existing config securely for
-  rollback (never commit config.yml, tokens or local report paths).
-- Run a plan/preflight and then apply using the existing client venv:
+The internally accepted N4 candidate is the A2 material-bucket H256 network
+A2-mat-h256-scratch.bnn (SHA-256
+f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1)
+with candidate engine SHA-256
+355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3.
+Internal paired tests against N3 passed:
 
-    python lichess/switch_verified_release.py --bot-root <actual checkout> --engine <accepted exe> --net <accepted bnn> --manifest <local verified manifest>
-    python lichess/switch_verified_release.py --bot-root <actual checkout> --engine <accepted exe> --net <accepted bnn> --manifest <local verified manifest> --verified-idle --apply
+- Fixed 100k nodes: 80 games, W/D/L 56/20/4; estimated +269.4 Elo,
+  95% interval +202.2 to +359.6.
+- 3+0.03: 80 games, W/D/L 59/21/0; estimated +328.3 Elo,
+  95% interval +263.2 to +418.9.
 
-  Both commands acquire the same existing supervisor checkout lock,
-  verify no legacy client, require original evidence hashes and explicit
-  EvalFile-load acknowledgment. Apply is Windows only, requires explicit
-  idle confirmation and atomically switches config. It does NOT start a bot.
-- Launch the existing supervisor once using the live installation's launcher.
-  It performs its ordinary engine preflight, and preserves cooldown and
-  duplicate-instance protections. Verify actual event stream, accepted
-  human casual challenge, complete game, current UCI executable and net hash.
-  If failure occurs, restore the original engine config only after no games;
-  do not disable safeguards or reset cooldowns to force another launch.
+These are relative N4-vs-N3 estimates, not absolute Elo. The separate
+external calibration uses a 400-game pool and remains incomplete. No
+absolute rating is currently established.
 
-Offline: 2/2 tests passed, including real V11+N3 UCI preflight and failure
-on missing net. The latter is a test fixture, NOT N4 admission. No local
-Windows config, bot token, API, N4 network or external Elo result was used.
+## Technical release gates
+
+The helper continues to fail closed unless all of these conditions hold:
+
+- Exact N4 engine and network SHA-256 values match the local files.
+- Corrected fixed-node and time-control internal comparisons both report
+  H1 accepted (PASS), zero forfeits, and evidence bound to those exact hashes.
+- The accepted export/quality report is present and its SHA-256 matches.
+- The UCI preflight explicitly confirms EvalFile loaded, rejects no network,
+  answers uci/isready, and produces legal moves from both sides.
+- The existing client/supervisor lock is acquired; no duplicate legacy client
+  exists; the operator confirms the bot is idle and the calibration resource
+  lease is released before switching.
+- Existing clock, challenge and matchmaking settings are preserved. Do not
+  add unaccepted search options or speed patches.
+
+The external_calibration field may be absent or have complete=false; it cannot
+contain elo, rating, or rating_elo claims while incomplete. If marked
+complete, its report must be hash-bound to the same engine and N4 network.
+This field is informational for activation; it does not weaken any technical
+gate above.
+
+The helper verifies report file hashes, not the semantic correctness of
+arbitrary local report text. The operator must inspect the original SPRT and
+export reports before creating the local manifest. Do not put credentials in
+that manifest.
+
+## Local Windows activation
+
+This branch's switch helper is an **owner-PC Windows config switch**, not a
+cloud deployment tool. It preserves the existing client config except the
+engine path/name and EvalFile/EvalMode, then leaves the bot stopped.
+
+1. Prepare a manifest from the actual accepted SPRT, export, and local UCI
+   preflight evidence. Include an external_calibration record with
+   complete=false while the 400-game run remains incomplete; include no
+   Elo estimate.
+2. Confirm no active Lichess game and release of the calibration resource
+   lease. Do not start a local Lichess client while it could contend with
+   the external calibration.
+3. Run plan/preflight and then apply using the existing client venv:
+
+   python lichess/switch_verified_release.py --bot-root <actual checkout> --engine <accepted exe> --net <accepted bnn> --manifest <local verified manifest>
+
+   python lichess/switch_verified_release.py --bot-root <actual checkout> --engine <accepted exe> --net <accepted bnn> --manifest <local verified manifest> --verified-idle --apply
+
+4. Start only the existing supervisor after resource contention is clear.
+   Verify the event stream and human challenge slot; then confirm an actual
+   Lichess game start and inspect the redacted supervisor log. A config change
+   or process ID alone is not proof of playability.
+
+The local reconnect supervisor and duplicate-instance safeguards do not make
+this Windows bot available while the PC is off. A cloud rollout requires a
+separate ARM64 build from the exact accepted engine source, cloud-side network
+hash verification, idle-game handoff, protected token provisioning and
+systemd verification. The existing offline Oracle package is still pinned to
+N3; do not install it as an N4 release or claim cloud readiness until that
+package and the target host are independently verified.
+
+## External calibration
+
+Continue the already-running 400-game campaign without duplicating it or
+using its host for Lichess games. Record completion, opponent time forfeits,
+rating estimate and uncertainty only from the completed raw results and
+analysis report. Publish the absolute Elo result separately from the
+technical N4 release decision.

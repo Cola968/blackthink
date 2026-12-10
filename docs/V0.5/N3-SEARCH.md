@@ -69,3 +69,12 @@ Reading, without over-claiming:
 ## Threat-input update cost (60 games, 6589 positions, N3 self-play)
 Active threat features per position: mean 23.7, p90 44, max 62. Changed threat features per move: all 5.2 (p90 10, max 21), quiet 5.3, capture 8.1, pawn 4.3, king 3.0.
 This replaces the earlier 3-game estimate of about 7. Piece-square inputs change 2-3 rows per move, so threat inputs would roughly triple the accumulator rows touched per move (about 2x to 3x update work), with a large share needing both adds and subtracts. No net, no NPS and no Elo measurement exists; cost/benefit remains a hypothesis.
+
+## S3 group progress (3+0.03, `balanced_8ply`, N3, H0 0 / H1 +10)
+| Candidate | Pairs | Elo [95 % CI] | Verdict |
+|---|---|---|---|
+| IIR | 400 | +7.8 [-9.8,+25.5] | inconclusive, not adopted |
+| LMP | 340 | -22.0 [-41.9,-2.3] | H0, rejected |
+| Futility (margin default) | 140 | +75.6 [+44.7,+107.8] | **H1 at first stage only**; replication (confirm set) and 10+0.1 are queued by `tools/chain/confirm.sh`. Not adopted yet. |
+| SEEPrune | 60 | +76.5 [+33.4,+122.0] | running |
+Futility and SEEPrune are large effects against the V0.4 search; these are differences between Blackthink builds, not absolute Elo. The chain scripts used are archived in `tools/chain/` (they live in `/home/user` on the VM; paths inside are VM paths).

@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "time_control": "2+0.04",
+  "iterations": 200,
+  "pairs_per_iteration": 16,
+  "seed": 4242,
+  "groups": {
+    "time": [
+      {
+        "name": "TMDefaultMoves",
+        "start": 30,
+        "min": 18,
+        "max": 45,
+        "c_end": 2,
+        "r_end": 0.05
+      },
+      {
+        "name": "TMMaxMoves",
+        "start": 40,
+        "min": 25,
+        "max": 60,
+        "c_end": 3,
+        "r_end": 0.04
+      },
+      {
+        "name": "TMIncPercent",
+        "start": 75,
+        "min": 40,
+        "max": 100,
+        "c_end": 5,
+        "r_end": 0.05
+      },
+      {
+        "name": "TMHardPercent",
+        "start": 300,
+        "min": 200,
+        "max": 450,
+        "c_end": 15,
+        "r_end": 0.04
+      },
+      {
+        "name": "TMHardClockDiv",
+        "start": 3,
+        "min": 2,
+        "max": 6,
+        "c_end": 1,
+        "r_end": 0.04
+      },
+      {
+        "name": "TMSoftPercent",
+        "start": 100,
+        "min": 70,
+        "max": 130,
+        "c_end": 5,
+        "r_end": 0.04
+      },
+      {
+        "name": "TMStopDiv",
+        "start": 2,
+        "min": 1,
+        "max": 4,
+        "c_end": 1,
+        "r_end": 0.04
+      }
+    ],
+    "history": [
+      {
+        "name": "HistorySlope",
+        "start": 170,
+        "min": 100,
+        "max": 240,
+        "c_end": 10,
+        "r_end": 0.05,
+        "requires": "HistGravity"
+      },
+      {
+        "name": "HistoryOffset",
+        "start": 80,
+        "min": 20,
+        "max": 140,
+        "c_end": 8,
+        "r_end": 0.04,
+        "requires": "HistGravity"
+      },
+      {
+        "name": "HistoryCap",
+        "start": 1700,
+        "min": 1000,
+        "max": 2500,
+        "c_end": 100,
+        "r_end": 0.04,
+        "requires": "HistGravity"
+      },
+      {
+        "name": "HistoryMalusPct",
+        "start": 100,
+        "min": 60,
+        "max": 140,
+        "c_end": 5,
+        "r_end": 0.05,
+        "requires": "HistGravity"
+      },
+      {
+        "name": "CaptureHistoryDiv",
+        "start": 8,
+        "min": 4,
+        "max": 16,
+        "c_end": 1,
+        "r_end": 0.04,
+        "requires": "CaptHist"
+      }
+    ],
+    "lmr": [
+      {
+        "name": "LmrHistDiv",
+        "start": 8192,
+        "min": 4096,
+        "max": 16384,
+        "c_end": 500,
+        "r_end": 0.04,
+        "requires": "LmrHist"
+      },
+      {
+        "name": "LmrHistCap",
+        "start": 2,
+        "min": 1,
+        "max": 3,
+        "c_end": 1,
+        "r_end": 0.04,
+        "requires": "LmrHist"
+      },
+      {
+        "name": "LmrPvOffset",
+        "start": 1,
+        "min": 0,
+        "max": 2,
+        "c_end": 1,
+        "r_end": 0.04
+      },
+      {
+        "name": "LmrImprovingOffset",
+        "start": 1,
+        "min": 0,
+        "max": 2,
+        "c_end": 1,
+        "r_end": 0.04,
+        "requires": "LmrAdapt"
+      },
+      {
+        "name": "LmrCutOffset",
+        "start": 1,
+        "min": 0,
+        "max": 2,
+        "c_end": 1,
+        "r_end": 0.04,
+        "requires": "LmrCut"
+      },
+      {
+        "name": "LmrMinDepth",
+        "start": 3,
+        "min": 2,
+        "max": 5,
+        "c_end": 1,
+        "r_end": 0.04
+      },
+      {
+        "name": "LmrFirstPv",
+        "start": 3,
+        "min": 2,
+        "max": 5,
+        "c_end": 1,
+        "r_end": 0.04
+      },
+      {
+        "name": "LmrFirstNonPv",
+        "start": 2,
+        "min": 1,
+        "max": 4,
+        "c_end": 1,
+        "r_end": 0.04
+      },
+      {
+        "name": "AspGrowthPct",
+        "start": 200,
+        "min": 150,
+        "max": 300,
+        "c_end": 10,
+        "r_end": 0.04
+      },
+      {
+        "name": "AspMaxDelta",
+        "start": 500,
+        "min": 300,
+        "max": 900,
+        "c_end": 50,
+        "r_end": 0.04
+      },
+      {
+        "name": "AspStartDepth",
+        "start": 5,
+        "min": 3,
+        "max": 8,
+        "c_end": 1,
+        "r_end": 0.04
+      }
+    ]
+  }
+}

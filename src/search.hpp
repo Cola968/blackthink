@@ -42,6 +42,29 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
+  int tm_default_moves = 30;
+  int tm_max_moves = 40;
+  int tm_inc_percent = 75;
+  int tm_hard_percent = 300;
+  int tm_hard_clock_div = 3;
+  int tm_soft_percent = 100;
+  int tm_stop_div = 2;
+  int hist_slope = 170;
+  int hist_offset = 80;
+  int hist_cap = 1700;
+  int hist_malus_pct = 100;
+  int cap_hist_div = 8;
+  int lmr_hist_div = 8192;
+  int lmr_hist_cap = 2;
+  int lmr_pv_offset = 1;
+  int lmr_improving_offset = 1;
+  int lmr_cut_offset = 1;
+  int lmr_min_depth = 3;
+  int lmr_first_pv = 3;
+  int lmr_first_nonpv = 2;
+  int asp_growth_pct = 200;
+  int asp_max_delta = 500;
+  int asp_start_depth = 5;
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)

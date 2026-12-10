@@ -110,6 +110,25 @@ void generate_moves(Position& pos, MoveList& out, bool noisy_only) {
   }
 }
 
+void generate_pseudo(const Position& pos, MoveList& out) { pseudo(pos, out, false); }
+
+bool move_is_legal(Position& pos, Move m) {  // pseudo-legal move: does it leave the own king safe? (make/unmake test)
+  const Color us = pos.side;
+  const int king = pos.king_sq(us);
+  Undo u;
+  pos.make(m, u);
+  const bool legal = !pos.attacked(m.from() == king ? m.to() : king, ~us);
+  pos.unmake(m, u);
+  return legal;
+}
+
+int count_legal_up_to(Position& pos, const MoveList& pseudo_moves, int limit) {  // stops as soon as `limit` legal moves are found
+  int n = 0;
+  for (Move m : pseudo_moves)
+    if (move_is_legal(pos, m) && ++n >= limit) break;
+  return n;
+}
+
 bool has_legal_move(Position& pos) {
   MoveList ps;
   pseudo(pos, ps);

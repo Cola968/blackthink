@@ -24,7 +24,7 @@ def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def frozen_match(cmd):
+def frozen_match(cmd, strict=False):
     """Check existing match identity without writing or repairing old evidence."""
     state=Path(arg(cmd,"--state")); identity=state.with_suffix(".input.json")
     nets=[x.split("=",1)[1] for x in cmd if x.startswith("EvalFile=")]
@@ -34,10 +34,22 @@ def frozen_match(cmd):
     if read(identity)!=record:
         raise ValueError("match provenance mismatch")
     records={}
+    if strict:
+        from audit_match_evidence import opening_list, audit_pair
+        for option in (x for x in cmd if "=" in x):
+            name,value=option.split("=",1)
+            if (name.lower()=="syzygypath" and value) or (name.lower()=="ownbook" and value.lower() not in ("false","0")):
+                raise ValueError("tablebase/book forbidden in teacher comparison")
+        openings=opening_list(arg(cmd,"--openings"))
+        nodes=int(arg(cmd,"--nodes")) if "--nodes" in cmd else None
+        tc=arg(cmd,"--tc") if "--tc" in cmd else None
+        if (nodes is None)==(tc is None):raise ValueError("exactly one match budget required")
+        if len(openings)<int(arg(cmd,"--max-pairs")):raise ValueError("opening pool cannot be recycled")
     for line in state.read_text(encoding="utf-8").splitlines():
         r=json.loads(line);i=r["idx"];points=r["game_points"]
         if type(i) is not int or not 0<=i<int(arg(cmd,"--max-pairs")) or i in records or len(points)!=2 or any(p not in (0,.5,1) for p in points) or r["penta"]!=int(2*sum(points)) or r["forfeits"]:
             raise ValueError("invalid or forfeited match pair")
+        if strict:audit_pair(r,openings[i],nodes,tc)
         records[i]=r
     if not valid_adjudication_state(records):
         raise ValueError("obsolete draw adjudication")
@@ -72,7 +84,7 @@ def admitted(plan, arm):
         if [x.split("=",1)[1] for x in c if x.startswith("EvalFile=")][0]!=str(net):
             raise ValueError("match does not test parent network")
         if mode=="tc" and arg(c,"--tc")!="10+0.1":raise ValueError("wrong time control")
-    fixed=frozen_match(matches["nodes"]);timed=frozen_match(matches["tc"])
+    fixed=frozen_match(matches["nodes"],strict=True);timed=frozen_match(matches["tc"],strict=True)
     if fixed["decision"]==FAIL or (fixed["decision"]!=PASS and fixed["contiguous_pairs"]<int(arg(matches["nodes"],"--max-pairs"))) or timed["decision"]!=PASS:
         raise ValueError("parent has not passed independent time SPRT")
     return report["recipe"],net,root/"best.pt",{"fixed":fixed,"time":timed}
@@ -191,7 +203,7 @@ def prepare(a):
            "parent_checkpoint":str(checkpoint),"parent_net":str(parent_net),"parent_plan":str(a.parent_plan),
            "screen_openings":str(a.screen_openings),"confirm_openings":str(a.confirm_openings),
            "trainer":str(TOOLS/"nnue_train.py"),"exporter":str(TOOLS/"nnue_export.py"),"batch_eval":str(TOOLS/"nnue_engine_batch.py"),
-           "runner":str(TOOLS/"sprt.py"),"wrapper":str(TOOLS/"n3_train.py")}
+           "runner":str(TOOLS/"sprt.py"),"match_audit":str(TOOLS/"audit_match_evidence.py"),"wrapper":str(TOOLS/"n3_train.py")}
     plan=dict(purpose="rapid",name=name,min_rows=a.min_rows,parent_arm=a.parent_arm,parent_evidence=evidence,
               inputs={k:sha(v) for k,v in paths.items()},input_paths=paths,
               gpu_steps=[{"arm":name,"argv":cmd,"recipe_sha256":sha(rp)}],strength_steps=matches)
@@ -218,7 +230,7 @@ def execute(a):
         if not complete(cmd):raise ValueError("missing training result")
         for m in plan["strength_steps"]:
             c=m["argv"];bind_match(c);run(c,"sprt.py")
-            check=frozen_match(c)
+            check=frozen_match(c,strict=True)
             if check["decision"]==FAIL or (m["mode"]=="tc" and check["decision"]!=PASS):
                 print("NO PROMOTION",check);return
         recipe,net,checkpoint,evidence=admitted(plan,plan["name"])

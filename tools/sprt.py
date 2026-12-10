@@ -293,6 +293,7 @@ def main():
     budget = ap.add_mutually_exclusive_group()
     budget.add_argument("--tc", default=None)
     budget.add_argument("--nodes", type=int, help="fixed search-node limit per move for both engines; no chess clocks")
+    ap.add_argument("--fast-node-uci", action="store_true", help="experimental Blackthink-only transport for fixed-node matches")
     ap.add_argument("--concurrency", type=int, default=3)
     ap.add_argument("--max-pairs", type=int, default=400)
     ap.add_argument("--elo0", type=float, default=0.0)
@@ -308,6 +309,8 @@ def main():
                                     "(game play and statistics are unchanged)")
     a = ap.parse_args()
 
+    if a.fast_node_uci and a.nodes is None:
+        ap.error("--fast-node-uci requires --nodes; never use for time-control matches")
     if a.nodes is not None and a.nodes <= 0:
         ap.error("--nodes must be positive")
     a.tc = a.tc or "3+0.03"
@@ -322,6 +325,8 @@ def main():
         records, dropped = load_state(a.state)
         if not valid_adjudication_state(records):
             ap.error("state uses legacy/unknown adjudication; preserve it and use a fresh --state path")
+        if any(r.get("fast_node_uci", False) != a.fast_node_uci for r in records.values()):
+            ap.error("state belongs to a different transport; use a separate --state file")
         if any(r.get("nodes") != a.nodes for r in records.values()):
             ap.error("state belongs to a different node/time mode; use a separate --state file")
         for idx, r in sorted(records.items()):
@@ -361,10 +366,23 @@ def main():
 
     def engines_for_thread():
         if not hasattr(local, "eng"):
-            c = chess.engine.SimpleEngine.popen_uci(a.candidate)
-            b = chess.engine.SimpleEngine.popen_uci(a.baseline)
-            c.configure(parse_opts(a.cand_opt))
-            b.configure(parse_opts(a.base_opt))
+            if a.fast_node_uci:
+                from fast_node_uci import FastNodeEngine
+                create=FastNodeEngine
+            else:
+                create=chess.engine.SimpleEngine.popen_uci
+            c=create(a.candidate)
+            try:
+                b=create(a.baseline)
+            except BaseException:
+                c.quit()
+                raise
+            try:
+                c.configure(parse_opts(a.cand_opt))
+                b.configure(parse_opts(a.base_opt))
+            except BaseException:
+                c.quit();b.quit()
+                raise
             local.eng = {"candidate": c, "baseline": b}
             with pgn_lock:
                 all_engines.extend([c, b])
@@ -397,6 +415,8 @@ def main():
                "pgn": pgns, "adjudication": ADJUDICATION_VERSION}
         if a.nodes is not None:
             rec["nodes"] = a.nodes
+        if a.fast_node_uci:
+            rec["fast_node_uci"] = True
         with stats.lock:  # one atomic update per finished pair
             for cp in game_points:
                 stats.wdl[0 if cp == 1 else 1 if cp == 0.5 else 2] += 1

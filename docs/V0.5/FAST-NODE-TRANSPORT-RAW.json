@@ -1,0 +1,85 @@
+{
+  "input_sha256": {
+    "/workspace/scratch/0ad8644853cc/calibration/v11/blackthink": "657667e6ebc8b4ccd6db2a97acdb38dbc534f82eddead681808175a019432002",
+    "/workspace/scratch/0ad8644853cc/calibration/v11/artifacts/n3-verified/n3-best-verified.bnn": "ae2d213b2d46d3b0f65d48f6efab96b28331aa8779d62c928195678da00b995e",
+    "calibration/calibration-openings.txt": "b8615e556f710fe0948e84fedea0df223547a316f076c7c0a8dc739fe7466304"
+  },
+  "runs": [
+    {
+      "nodes": 1000,
+      "trial": 0,
+      "arm": "standard",
+      "seconds": 1.801571618999958
+    },
+    {
+      "nodes": 1000,
+      "trial": 0,
+      "arm": "fast",
+      "seconds": 1.263680077999993
+    },
+    {
+      "nodes": 1000,
+      "trial": 1,
+      "arm": "fast",
+      "seconds": 1.154036356000006
+    },
+    {
+      "nodes": 1000,
+      "trial": 1,
+      "arm": "standard",
+      "seconds": 1.6422491939999873
+    },
+    {
+      "nodes": 1000,
+      "trial": 2,
+      "arm": "standard",
+      "seconds": 1.8506207620000055
+    },
+    {
+      "nodes": 1000,
+      "trial": 2,
+      "arm": "fast",
+      "seconds": 1.2939581129999738
+    },
+    {
+      "nodes": 4000,
+      "trial": 0,
+      "arm": "standard",
+      "seconds": 2.967346137999982
+    },
+    {
+      "nodes": 4000,
+      "trial": 0,
+      "arm": "fast",
+      "seconds": 2.4701661319999744
+    },
+    {
+      "nodes": 4000,
+      "trial": 1,
+      "arm": "fast",
+      "seconds": 2.3879515200000014
+    },
+    {
+      "nodes": 4000,
+      "trial": 1,
+      "arm": "standard",
+      "seconds": 2.829301251000004
+    },
+    {
+      "nodes": 4000,
+      "trial": 2,
+      "arm": "standard",
+      "seconds": 2.73481138599999
+    },
+    {
+      "nodes": 4000,
+      "trial": 2,
+      "arm": "fast",
+      "seconds": 2.278459263000002
+    }
+  ],
+  "median_ratios": {
+    "1000": 1.4256548396737232,
+    "4000": 1.184823572548911
+  }
+}

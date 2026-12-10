@@ -53,9 +53,15 @@ def select(a):
                 r = json.loads(line)
                 if game_selected(r["game_index"], a.seed, a.rate_ppm):
                     rows.append(r)
-    # stable order, hard cap; ordering by position hash keeps the cap game-agnostic
-    rows.sort(key=lambda r: r["position_id"])
-    rows = rows[: a.max_rows]
+    # Cap by whole games (never cut a game): take games in hash order until the cap is reached.
+    by_game = {}
+    for r in rows:
+        by_game.setdefault(r["game_index"], []).append(r)
+    kept = []
+    for g in sorted(by_game, key=lambda g: hashlib.sha256(f"order:{a.seed}:{g}".encode()).hexdigest()):
+        if len(kept) + len(by_game[g]) <= a.max_rows:
+            kept += by_game[g]
+    rows = sorted(kept, key=lambda r: r["position_id"])
     if len(rows) < a.max_rows // 2:
         sys.exit(f"selection too small ({len(rows)}); raise --rate-ppm")
     text = "".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n" for r in rows)

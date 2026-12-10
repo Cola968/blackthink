@@ -70,9 +70,9 @@ bool Search::is_repetition() const {
 
 // --- V0.4 techniques re-tested under NNUE (ported from claude/search-v04: e1021b1 hist, fae06a8 cont, 345689e lmrh, 63d29b5 corr) ---
 static constexpr int HISTORY_MAX = 16384;
-static int history_bonus(int depth) { return std::min(170 * depth - 80, 1700); }
+static int history_bonus(const SearchParams& p,int depth) { return std::clamp(p.hist_slope * depth - p.hist_offset,0,p.hist_cap); }
 static void update_history(int& h, int bonus) { h += bonus - h * std::abs(bonus) / HISTORY_MAX; }
-static constexpr int LMR_HISTORY_DIVISOR = 8192;
+
 
 static std::size_t cont_index(int table, int pp, int pt, int piece, int to) {
   return ((((std::size_t(table) * 12 + pp) * 64 + pt) * 12 + piece) * 64) + to;
@@ -144,7 +144,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
       int attacker = type_of(pos_.piece_on(m.from()));
       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
-      if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8;
+      if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / params.cap_hist_div;
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
@@ -425,18 +425,18 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
     // Late move reductions: late quiet moves (well ordered after hash move, captures and
     // killers) are first searched at reduced depth; tactical moves are never reduced.
     int r = 0;
-    if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
+    if (depth >= params.lmr_min_depth && i >= (pv_node ? params.lmr_first_pv : params.lmr_first_nonpv) && quiet && !killer && !in_check && !gives_check) {
       if (params.lmr_frac) {
-        int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 : 0);
-        if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
-        if (params.lmr_adapt) r16 += improving ? -16 : 16;
-        if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
+        int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 * params.lmr_pv_offset : 0);
+        if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / params.lmr_hist_div, -16 * params.lmr_hist_cap, 16 * params.lmr_hist_cap);
+        if (params.lmr_adapt) r16 += improving ? -16 * params.lmr_improving_offset : 16 * params.lmr_improving_offset;
+        if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16 * params.lmr_cut_offset;
         r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
       } else {
-        r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
-        if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
-        if (params.lmr_adapt) r += improving ? -1 : 1;
-        if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
+        r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? params.lmr_pv_offset : 0);
+        if (params.lmr_hist) r -= std::clamp(hist_score / params.lmr_hist_div, -params.lmr_hist_cap, params.lmr_hist_cap);
+        if (params.lmr_adapt) r += improving ? -params.lmr_improving_offset : params.lmr_improving_offset;
+        if (params.lmr_cut && !pv_node && cutnode_[ply]) r += params.lmr_cut_offset;
         r = std::clamp(r, 0, depth - 2);
       }
     }
@@ -467,25 +467,25 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
         pv_len_[ply] = pv_len_[ply + 1];
         if (s >= beta) {
           if (params.capt_hist && m.is_capture() && !m.is_promo()) {
-            const int bonus = history_bonus(depth);
+            const int bonus = history_bonus(params,depth);
             auto cap_idx = [&](Move c) -> int& {
               const int vic = c.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(c.to()));
               return capt_hist_[pos_.piece_on(c.from())][c.to()][vic];
             };
             update_history(cap_idx(m), bonus);
-            for (int q = 0; q < n_caps; ++q) update_history(cap_idx(tried_caps[q]), -bonus);
+            for (int q = 0; q < n_caps; ++q) update_history(cap_idx(tried_caps[q]), -bonus * params.hist_malus_pct / 100);
           }
           if (quiet) {
             if (!(killers_[ply][0] == m)) { killers_[ply][1] = killers_[ply][0]; killers_[ply][0] = m; }
             if (params.hist_gravity) {
               // The cutoff move is rewarded, every quiet move searched before it is penalised.
-              const int bonus = history_bonus(depth);
+              const int bonus = history_bonus(params,depth);
               update_history(history_[pos_.side][m.from()][m.to()], bonus);
               if (params.cont_hist) update_cont(ply, moved, m.to(), bonus);
               for (int q = 0; q < n_tried; ++q) {
                 Move t = tried_quiets[q];
-                update_history(history_[pos_.side][t.from()][t.to()], -bonus);
-                if (params.cont_hist) update_cont(ply, pos_.piece_on(t.from()), t.to(), -bonus);
+                update_history(history_[pos_.side][t.from()][t.to()], -bonus * params.hist_malus_pct / 100);
+                if (params.cont_hist) update_cont(ply, pos_.piece_on(t.from()), t.to(), -bonus * params.hist_malus_pct / 100);
               }
             } else {
               int& h = history_[pos_.side][m.from()][m.to()];
@@ -532,11 +532,11 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     soft_ms_ = hard_ms_ = std::max(1, limits.movetime - overhead);
   } else if (!limits.infinite && limits.time[pos.side] >= 0) {
     std::int64_t t = limits.time[pos.side], inc = limits.inc[pos.side];
-    std::int64_t mtg = limits.movestogo > 0 ? std::min(limits.movestogo, 40) : 30;
+    std::int64_t mtg = limits.movestogo > 0 ? std::min(limits.movestogo, params.tm_max_moves) : params.tm_default_moves;
     std::int64_t avail = std::max<std::int64_t>(1, t - overhead);
-    std::int64_t base = t / mtg + inc * 3 / 4;
-    hard_ms_ = std::max<std::int64_t>(1, std::min(avail, std::min(base * 3, t / 3 + inc)));
-    soft_ms_ = std::max<std::int64_t>(1, std::min(base, hard_ms_));
+    std::int64_t base = t / mtg + inc * params.tm_inc_percent / 100;
+    hard_ms_ = std::max<std::int64_t>(1, std::min(avail, std::min(base * params.tm_hard_percent / 100, t / params.tm_hard_clock_div + inc)));
+    soft_ms_ = std::max<std::int64_t>(1, std::min(base * params.tm_soft_percent / 100, hard_ms_));
   }
 
   SearchResult res;
@@ -560,7 +560,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     int score;
     int delta = params.asp_delta;
     int alpha = -VALUE_INF, beta = VALUE_INF;
-    if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
+    if (depth >= params.asp_start_depth && std::abs(res.score) < VALUE_MATE_BOUND) {
       alpha = std::max(res.score - delta, -VALUE_INF);
       beta = std::min(res.score + delta, VALUE_INF);
     }
@@ -575,8 +575,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       } else {
         break;
       }
-      delta *= 2;
-      if (delta > 500) alpha = -VALUE_INF, beta = VALUE_INF;
+      delta = delta * params.asp_growth_pct / 100;
+      if (delta > params.asp_max_delta) alpha = -VALUE_INF, beta = VALUE_INF;
     }
     first_iteration_done_ = first_iteration_done_ || !stop;
     if (stop) {
@@ -609,7 +609,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (timed && !pondering && (root.n == 1 || std::abs(res.score) >= VALUE_MATE_BOUND)) break;
     // With a game clock, don't start an iteration that would likely overrun the soft limit;
     // with a fixed movetime the hard limit simply cuts the last iteration.
-    if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ / 2) break;
+    if (timed && !pondering && limits.movetime < 0 && ms >= soft_ms_ / params.tm_stop_div) break;
   }
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);

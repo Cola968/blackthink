@@ -1,0 +1,25 @@
+{
+  "created_local": "2026-12-10T14:53:48.8067921+01:00",
+  "source_commit": "c3faecf19740557668f902b92b8e998c373313f8",
+  "binary_sha256": "355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3",
+  "network_sha256": "f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1",
+  "expected_binary_sha256": "355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3",
+  "expected_network_sha256": "f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1",
+  "architecture": "BT-A2; hidden=256; king-buckets; material-output-buckets; SCReLU; QAT=true; WDL-loss=0; batch=16384; epochs=40; seed=2; scratch",
+  "dataset_positions": 25008047,
+  "dataset_manifest_sha256": "479e428cec044c1806ecf80a2baf74d80b6806af720ac8f1bfb78559738a0f2b",
+  "validation_loss": 0.0015136348834892685,
+  "checkpoint_sha256": "c379d859e01fe4782001836bc4639e2f7c61889e3a5d498773fa4ea5fd6991d8",
+  "best_checkpoint_sha256": "643740b2b9d1c419909b89fc00ba20a81a042a654173721398051d97f0d8b956",
+  "artifacts_sha256": {
+    "checkpoint.pt": "c379d859e01fe4782001836bc4639e2f7c61889e3a5d498773fa4ea5fd6991d8",
+    "config.json": "613078cb95cc5aef3c1f223f3ec4c1820c0fd58a548fada5b451ce65e61457a2",
+    "best.pt": "643740b2b9d1c419909b89fc00ba20a81a042a654173721398051d97f0d8b956",
+    "blackthink-n4.exe": "355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3",
+    "export-report.json": "048c285675eb81852b9a093cc500c429a96fbacd5df54e29b98208eeb80d35a8",
+    "N4-ACCEPTANCE-2026-12-10.md": "5ef0f2dc9b49fb4a180f7ad6782469346aac230616016715543901edc1b541ef",
+    "metrics.jsonl": "4c935838070e7fa9a9d01f1933e34956962a1bc1f0751926811caec66848ea47",
+    "A2-mat-h256-scratch.bnn": "f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1"
+  },
+  "acceptance_report_sha256": "5ef0f2dc9b49fb4a180f7ad6782469346aac230616016715543901edc1b541ef"
+}

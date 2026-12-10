@@ -1,0 +1,17 @@
+{
+ "arch": "BT-A2",
+ "batch": 16384,
+ "bucket_scheme": 1,
+ "device_type": "cuda",
+ "epochs": 40,
+ "hidden": 256,
+ "lambda": 0.0,
+ "lr": 0.001,
+ "lr_final_ratio": 0.01,
+ "pack_manifest_sha256": "479e428cec044c1806ecf80a2baf74d80b6806af720ac8f1bfb78559738a0f2b",
+ "qat": true,
+ "seed": 2,
+ "torch": "2.15.0+cu132",
+ "train_shard_limit": 0,
+ "weight_decay": 0.1
+}

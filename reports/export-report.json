@@ -1,0 +1,55 @@
+{
+ "activation": "screlu",
+ "arch": "BT-A2",
+ "btnn": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-n4-fast-v5-2026-12-09\\milestones\\25m-final\\n4-night-run-2026-12-10-runtime-fix\\training\\A2-mat-h256-scratch.bnn",
+ "bucket_scheme": 1,
+ "checksum": "033cf4ee74dd7feffa4a713d60bfdf35a5c31847db4205461087ada0d6722091",
+ "engine_cross_check": {
+  "mismatches": 0,
+  "positions": 6
+ },
+ "fidelity_export_grid": {
+  "forward": "grid",
+  "max_abs_cp": 1.0001391172409058,
+  "mean_abs_cp": 0.49996088272072375,
+  "p99_abs_cp": 0.9898778247833251,
+  "positions": 100000
+ },
+ "file_sha256": "f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1",
+ "float_vs_quantised_validation": {
+  "forward": "plain",
+  "max_abs_cp": 32.115318298339844,
+  "mean_abs_cp": 5.104347278312519,
+  "p99_abs_cp": 16.790960912704463,
+  "positions": 100000
+ },
+ "hidden": 256,
+ "integer_val_score_mse": 0.0015147602046098015,
+ "pack_manifest_sha256": "479e428cec044c1806ecf80a2baf74d80b6806af720ac8f1bfb78559738a0f2b",
+ "plain_float_val_score_mse": 0.001520373403636964,
+ "q3_gates": {
+  "Q3_FID_max_abs_cp_le_1.1": true,
+  "Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)": false
+ },
+ "qat_run": true,
+ "residual_run": false,
+ "trained_steps": 54920,
+ "weight_ranges_q": {
+  "l0b": [
+   -8,
+   92
+  ],
+  "l0w": [
+   -228,
+   174
+  ],
+  "l1b": [
+   -139588,
+   20316
+  ],
+  "l1w": [
+   -127,
+   125
+  ]
+ }
+}

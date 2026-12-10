@@ -57,6 +57,7 @@ def main():
     p.add_argument("--source", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--teacher", required=True, type=Path)
+    rs.add_teacher_net_args(p)
     p.add_argument("--teacher-source", required=True)
     p.add_argument("--teacher-license", required=True)
     p.add_argument("--nodes", type=int, default=10000)

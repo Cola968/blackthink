@@ -19,7 +19,7 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--exclusive-resources",action="store_true")
     p.add_argument("--owner-approved-gpu",action="store_true")
-    p.add_argument("--cache-mode",choices=("validation","all"),required=True)
+    p.add_argument("--cache-mode",choices=("validation","all","compact-validation","compact-all"),required=True)
     p.add_argument("trainer_args",nargs=argparse.REMAINDER)
     a=p.parse_args()
     if not(a.exclusive_resources and a.owner_approved_gpu):
@@ -27,7 +27,7 @@ def main():
     args=a.trainer_args
     if args and args[0]=="--":args=args[1:]
     forbidden={"--pack","--out","--device","--decoded-cache","--owner-approved-gpu",
-        "--stop-after-steps","--fused-adamw","--device-permutation"}
+        "--stop-after-steps","--fused-adamw","--device-permutation","--profile-memory"}
     if any(x.split("=")[0] in forbidden for x in args):p.error("conflicting trainer options")
     if "--epochs" not in args or "--batch" not in args:p.error("explicit short epochs and batch required")
     if not 1<=int(args[args.index("--epochs")+1])<=3:p.error("pilot must be 1–3 epochs")
@@ -40,16 +40,19 @@ def main():
     for mode in ("none",a.cache_mode):
         out=a.out/mode
         cmd=[sys.executable,str(trainer),"--pack",str(a.pack.resolve()),"--out",str(out.resolve()),
-             "--device","cuda","--owner-approved-gpu","--decoded-cache",mode,*args]
+             "--device","cuda","--owner-approved-gpu","--decoded-cache",mode,"--profile-memory",*args]
         start=time.perf_counter()
         with (a.out/(mode+".log")).open("w") as log:
             result=subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,text=True)
         if result.returncode:raise RuntimeError(f"{mode} failed; see {mode}.log")
         elapsed=time.perf_counter()-start
         state=torch.load(out/"checkpoint.pt",map_location="cpu",weights_only=True)
-        val=[json.loads(line)["val_loss"] for line in (out/"metrics.jsonl").read_text().splitlines() if "val_loss" in json.loads(line)]
+        metrics=[json.loads(line) for line in (out/"metrics.jsonl").read_text().splitlines()]
+        val=[row["val_loss"] for row in metrics if "val_loss" in row]
+        memory=[row for row in metrics if "peak_cuda_allocated_bytes" in row]
+        if len(memory)!=1:raise RuntimeError("missing completed-run CUDA memory report")
         states[mode]=state
-        results[mode]={"wall_s":elapsed,"steps":state["step"],"validation":val}
+        results[mode]={"wall_s":elapsed,"steps":state["step"],"validation":val,**memory[0]}
     a0=states["none"];a1=states[a.cache_mode]
     c0=dict(a0["config"]);c1=dict(a1["config"]);c1.pop("decoded_cache",None)
     parity=(c0==c1 and a0["step"]==a1["step"] and

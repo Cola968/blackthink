@@ -28,6 +28,7 @@ void Search::clear() {
   std::memset(capt_hist_, 0, sizeof(capt_hist_));
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.clear();
+  eval_revision_ = ev_.revision();
 }
 
 static std::int64_t now_ms() {
@@ -110,6 +111,13 @@ static U64 splitmix(U64 z) {
   z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
   return z ^ (z >> 31);
 }
+// Repetition must ignore the halfmove counter, but near the rule-50
+// boundary cached scores from the same board at a different clock are unsafe.
+U64 Search::tt_key() const {
+  if (pos_.halfmove < 80) return pos_.key();
+  return pos_.key() ^ splitmix(0xB179F2CB75D096E3ULL + U64(std::min(pos_.halfmove, 100)));
+}
+
 static int pawn_index(const Position& p) {
   U64 k = splitmix(p.pieces(WHITE, PAWN)) ^ ((splitmix(p.pieces(BLACK, PAWN) ^ 0xC0FFEEULL) << 17) | 1);
   return int(k >> 40) & (CORR_SIZE - 1);
@@ -210,14 +218,17 @@ int Search::qsearch(int alpha, int beta, int ply) {
   bool in_check = pos_.in_check();
   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
 
+  // The next reversible move reaches the rule-50 boundary. Stand pat
+  // is not a legal option here: a quiet mate or a quiet pawn reset matters.
+  const bool clock_boundary = pos_.halfmove == 99;
   MoveList all;
-  generate_moves(pos_, all, !in_check);
+  generate_moves(pos_, all, !in_check && !clock_boundary);
   if (all.n == 0 && (in_check || !has_legal_move(pos_))) return in_check ? -VALUE_MATE + ply : 0;  // checkmate / stalemate (the noisy-only list is empty in most quiet positions)
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   TTEntry e;
   Move tt_move;
-  if (tt.probe(pos_.key(), e)) {
+  if (tt.probe(tt_key(), e)) {
     int ts = score_from_tt(e.score, ply);
     if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
       return ts;
@@ -227,7 +238,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   Move best_move;
 
   int best = -VALUE_INF;
-  if (!in_check) {
+  if (!in_check && !clock_boundary) {
     best = ev_.evaluate(pos_);  // stand pat
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
@@ -235,18 +246,27 @@ int Search::qsearch(int alpha, int beta, int ply) {
   // In check every evasion is searched; otherwise only captures and promotions.
   MoveList l;
   for (Move m : all) {
-    if (in_check || m.is_promo()) { l.add(m); continue; }
-    // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && see_ge(pos_, m, 0)) {
-      // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
-      // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
-      if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
-        const int p = pos_.piece_on(m.to());
-        const int victim = p == NO_PIECE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(p)];  // en passant: empty target square
-        if (best + victim + params.qdelta_margin <= alpha) continue;
-      }
-      l.add(m);
+    if (in_check || clock_boundary || m.is_promo()) { l.add(m); continue; }
+    if (!m.is_capture()) continue;
+    // SEE sees material exchanges, not the legality of all recaptures or mating
+    // consequences. A directly mating capture must not disappear behind a filter.
+    bool keep = see_ge(pos_, m, 0);
+    if (keep && params.qdelta && pos_.has_non_pawn_material(WHITE) &&
+        pos_.has_non_pawn_material(BLACK)) {
+      const int p = pos_.piece_on(m.to());
+      const int victim = p == NO_PIECE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(p)];
+      keep = best + victim + params.qdelta_margin > alpha;
     }
+    if (!keep && params.qmate_guard) {
+      // The list is already legal. Probe without touching the evaluator or
+      // repetition stack; always restore before continuing or returning.
+      Undo u;
+      pos_.make(m, u);
+      const bool mate = pos_.in_check() && !has_legal_move(pos_);
+      pos_.unmake(m, u);
+      keep = mate;
+    }
+    if (keep) l.add(m);
   }
   int scores[256];
   score_moves(l, scores, ply, tt_move);
@@ -271,7 +291,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     }
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), best_move, score_to_tt(best, ply), 0, b);
+  tt.store(tt_key(), best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
 
@@ -318,7 +338,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   const bool has_excl = !(excluded_[ply] == Move());
   bool tt_hit = false;
   int tt_score = 0;
-  if (tt.probe(pos_.key(), e)) {
+  if (tt.probe(tt_key(), e)) {
     tt_hit = true;
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
@@ -346,12 +366,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
-  if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+  if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       static_eval - RFP_MARGIN * depth >= beta)
     return static_eval - RFP_MARGIN * depth;
 
   // Razoring: hopeless at the horizon -> confirm with quiescence search.
-  if (params.razor && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
+  if (params.razor && !has_excl && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
       static_eval + params.razor_margin * depth <= alpha) {
     const int q = qsearch(alpha, alpha + 1, ply);
     if (stop) return 0;
@@ -574,7 +594,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply) {
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
   // A restricted root is a different move set, not a bound for the full position.
-  if (!has_excl && !root_restricted) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  if (!has_excl && !root_restricted) tt.store(tt_key(), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -582,6 +602,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
                          InfoFn info) {
   start_ms_ = now_ms();
   start_tp_ = std::chrono::steady_clock::now();  // NPS counts from search start, ponder time included
+  if (eval_revision_ != ev_.revision()) clear();
   pos_ = pos;
   ev_.reset(pos_);
   limits_ = limits;
@@ -611,7 +632,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   SearchResult res;
   MoveList root;
   generate_legal(pos_, root);
-  if (root.n == 0) return res;  // mate or stalemate: no move
+  if (root.n == 0) { // terminal root: no move, but mate and stalemate have different values
+    res.score = pos_.in_check() ? -VALUE_MATE : 0;
+    return res;
+  }
   res.best = root.m[0];
   for (Move m : root)  // a searchmoves restriction also applies to the fallback move
     if (std::find(limits.searchmoves.begin(), limits.searchmoves.end(), m) != limits.searchmoves.end()) { res.best = m; break; }

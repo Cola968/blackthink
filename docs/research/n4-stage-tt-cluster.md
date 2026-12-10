@@ -1,0 +1,3 @@
+# N4 TT cluster staging arm (not strength accepted)
+
+Base: `integration/n4-evening-safety`, exact four-way 64-byte TT implementation and dedicated tests from `2820bc26`. No prefetch calls or compile-time prefetch enabled; single search thread only. Linux GCC release build: TT cluster collision/aging/full-key/mate tests, search, perft, UCI, NNUE-KB and exact H256 safety 6/6 pass. N4 bench 8 363,171 nodes vs 363,165 (expected tree change), same scores/best moves across all eight positions. Owner Windows, full NNUE suite, AB/BA Ryzen and paired-clock SPRT still pending. Test this independent arm and then against any accepted combined baseline; do not combine this single-thread TT with Lazy SMP until a separately verified concurrent design. No timing/Elo claim.

@@ -284,6 +284,8 @@ def play(engines, cand_white, opening, base, inc, nodes=None):
 
 
 def main():
+    from windows_error_mode import suppress_modal_error_dialogs
+    suppress_modal_error_dialogs()
     ap = argparse.ArgumentParser()
     ap.add_argument("--candidate", required=True)
     ap.add_argument("--baseline", required=True)

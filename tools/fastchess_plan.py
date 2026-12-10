@@ -159,6 +159,8 @@ def audit(path, book_path, elo0, elo1):
 
 
 def main():
+    from windows_error_mode import suppress_modal_error_dialogs
+    suppress_modal_error_dialogs()
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="action",required=True)
     p=sub.add_parser("prepare")

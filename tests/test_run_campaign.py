@@ -56,6 +56,12 @@ class RunCampaignPreflightTests(unittest.TestCase):
         result = self.run_cli("--dry-run")
         self.assertEqual(result.returncode, 2)
         self.assertFalse(self.out.exists())
+        self.manifest.write_text(json.dumps({"runs": [
+            {"name": "trial", "candidate": "../binary", "baseline": "b", "args": []}
+        ]}), encoding="utf-8")
+        result = self.run_cli("--check-only")
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(self.out.exists())
 
     def test_normal_run_creates_output_and_invokes_sprt(self):
         marker = self.root / "invoked"

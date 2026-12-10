@@ -19,7 +19,8 @@ class Evaluator {
 
   // Hybrid mode (experiment H, docs/V0.5/STRENGTH-PLAN.md): evaluate() returns classical + network, for a network trained on the residual
   // label - classical. Off by default; without a network it has no effect.
-  void set_hybrid(bool on) { hybrid_ = on; }
+  void set_hybrid(bool on) { if (hybrid_ != on) { hybrid_ = on; ++revision_; } }
+  std::uint64_t revision() const { return revision_; }
   bool hybrid() const { return hybrid_; }
   // Test support: when on, every evaluate() compares the incremental accumulators with a full recomputation and counts mismatches.
   static void set_verify(bool on);
@@ -58,6 +59,7 @@ class Evaluator {
   int hidden_ = 0;
   int top_ = 0;
   bool hybrid_ = false;
+  std::uint64_t revision_ = 0;
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
 };
 }  // namespace bt

@@ -17,6 +17,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import statistics
 import sys
 import time
@@ -136,41 +137,83 @@ def pct(xs, p):
     return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else None
 
 
+def validated_report_inputs(out, labels):
+    """Only compare the exact, hash-bound pilot and its complete labelled prefix."""
+    pilot = out / "pilot.jsonl"
+    manifest = json.loads((out / "pilot-manifest.json").read_text(encoding="utf-8"))
+    match = re.fullmatch(r"teacher-n([1-9]\d*)(?:-limit([1-9]\d*))?", labels.stem)
+    if not match:
+        raise ValueError("expected a teacher-nN[-limitN].jsonl label file")
+    meta = json.loads(labels.with_suffix(".meta.json").read_text(encoding="utf-8"))
+    pilot_hash = sha_file(pilot)
+    if pilot_hash != manifest["pilot_sha256"] or pilot_hash != meta["pilot_sha256"]:
+        raise ValueError("pilot hash mismatch")
+    if sha_file(labels) != meta["labels_sha256"]:
+        raise ValueError("label hash mismatch")
+    if meta["nodes_limit"] != int(match.group(1)):
+        raise ValueError("node budget mismatch")
+    rows = [json.loads(x) for x in pilot.read_text(encoding="utf-8").splitlines()]
+    lab = [json.loads(x) for x in labels.read_text(encoding="utf-8").splitlines()]
+    ids = [r["position_id"] for r in rows]
+    if len(set(ids)) != len(ids) or manifest["rows"] != len(ids):
+        raise ValueError("pilot has duplicate IDs or wrong count")
+    expected = ids[:int(match.group(2))] if match.group(2) else ids
+    if not expected or [r["position_id"] for r in lab] != expected or meta["labels"] != len(lab):
+        raise ValueError("labels are incomplete, duplicated, reordered or from another pilot")
+    for t in lab:
+        if t["mate"] is None and (type(t["score_cp"]) not in (int, float) or not math.isfinite(t["score_cp"])):
+            raise ValueError("invalid teacher centipawn score")
+    return dict(zip(ids, rows)), lab
+
+
 def report(a):
-    out = Path(a.out)
-    orig = {}
-    for x in (out / "pilot.jsonl").read_text(encoding="utf-8").splitlines():
-        r = json.loads(x)
-        orig[r["position_id"]] = r
-    lab = [json.loads(x) for x in Path(a.labels).read_text(encoding="utf-8").splitlines()]
-    res = {"rows": len(lab), "mate_rows": 0, "by_phase": {}}
+    out, labels = Path(a.out), Path(a.labels)
+    orig, lab = validated_report_inputs(out, labels)
+    res = {"rows": len(lab), "mate_rows": 0, "by_phase": {},
+           "domain_audit": {"score_limit_cp": 1000, "by_phase": {}}}
     deltas, agree = [], 0
     by = {}
     for t in lab:
         o = orig[t["position_id"]]
-        if t["mate"] is not None or o.get("mate") is not None:
+        old_mate, new_mate = o.get("mate") is not None, t["mate"] is not None
+        if not old_mate and (type(o.get("score_cp")) not in (int, float) or not math.isfinite(o["score_cp"])):
+            raise ValueError("invalid original centipawn score")
+        domain = res["domain_audit"]["by_phase"].setdefault(o["phase"],
+                    {"rows": 0, "original_over_limit": 0, "teacher_over_limit": 0,
+                     "either_over_limit": 0, "either_mate": 0})
+        old_over = not old_mate and abs(o["score_cp"]) > 1000
+        new_over = not new_mate and abs(t["score_cp"]) > 1000
+        domain["rows"] += 1
+        domain["original_over_limit"] += int(old_over)
+        domain["teacher_over_limit"] += int(new_over)
+        domain["either_over_limit"] += int(old_over or new_over)
+        domain["either_mate"] += int(old_mate or new_mate)
+        if old_mate or new_mate:
             res["mate_rows"] += 1
             continue
         d = t["score_cp"] - o["score_cp"]
         deltas.append(d)
         ag = t["bestmove"] == o["bestmove"]
         agree += ag
-        b = by.setdefault(o["phase"], {"d": [], "a": 0, "n": 0, "ta": []})
+        b = by.setdefault(o["phase"], {"d": [], "a": 0, "n": 0, "ta": [], "sign_flips": 0})
         b["d"].append(d); b["a"] += ag; b["n"] += 1; b["ta"].append(abs(d))
+        b["sign_flips"] += int((o["score_cp"] > 50 and t["score_cp"] < -50) or
+                               (o["score_cp"] < -50 and t["score_cp"] > 50))
     n = len(deltas)
     res["compared"] = n
     res["score_delta_cp"] = {"mean": round(statistics.fmean(deltas), 2), "median": statistics.median(deltas),
                              "stdev": round(statistics.pstdev(deltas), 2),
                              "abs_p50": pct([abs(d) for d in deltas], .5), "abs_p90": pct([abs(d) for d in deltas], .9),
-                             "abs_p99": pct([abs(d) for d in deltas], .99)}
-    res["bestmove_agreement"] = round(agree / n, 4)
+                             "abs_p99": pct([abs(d) for d in deltas], .99)} if n else None
+    res["bestmove_agreement"] = round(agree / n, 4) if n else None
     res["teacher_depth_mean"] = round(statistics.fmean(t["depth"] for t in lab), 2)
     res["teacher_nodes_mean"] = round(statistics.fmean(t["nodes"] for t in lab), 1)
     for ph, b in sorted(by.items()):
         res["by_phase"][ph] = {"n": b["n"], "mean_delta": round(statistics.fmean(b["d"]), 2),
-                               "abs_p90": pct(b["ta"], .9), "agreement": round(b["a"] / b["n"], 4)}
-    res["labels_sha256"] = sha_file(a.labels)
-    write_atomic(Path(a.labels).with_suffix(".report.json"), json.dumps(res, indent=2, sort_keys=True) + "\n")
+                               "abs_p90": pct(b["ta"], .9), "agreement": round(b["a"] / b["n"], 4),
+                               "strong_sign_flips": b["sign_flips"]}
+    res["labels_sha256"] = sha_file(labels)
+    write_atomic(labels.with_suffix(".report.json"), json.dumps(res, indent=2, sort_keys=True) + "\n")
     print(json.dumps(res, indent=2, sort_keys=True))
 
 
@@ -201,3 +244,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

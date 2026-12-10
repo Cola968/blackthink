@@ -200,6 +200,46 @@ int main() {
     check(r.score == 0, "K+N vs K scores 0");
   }
 
+  // Dead positions: bishops confined to the same square colour cannot mate,
+  // including extra bishops from promotions. Opposite colours or any knight can
+  // permit a cooperative mating position and must not be declared dead.
+  {
+    const struct { const char* fen; bool dead; } bishop_cases[] = {
+      {"7k/8/8/8/8/8/2b5/K1B5 w - - 0 1", false}, // c1/c2 opposite
+      {"7k/8/8/8/8/1b6/8/K1B5 w - - 0 1", false}, // c1/b3 opposite
+      {"7k/8/8/8/8/2b5/8/K1B5 w - - 0 1", true},  // c1/c3 same
+      {"7k/8/8/8/5B2/2b5/8/K1B5 w - - 0 1", true}, // promoted bishop on f4, same colour
+      {"7k/8/8/8/4B3/8/8/K1B5 w - - 0 1", false},
+      {"7k/8/8/8/8/2n5/8/K1B5 w - - 0 1", false},
+      {"7k/8/8/8/8/2b5/P7/K1B5 w - - 0 1", false},
+      {"7k/8/8/8/8/1b6/8/KB6 w - - 0 1", true},  // other square colour
+      {"7k/8/8/8/8/4B3/8/K1B5 w - - 0 1", true}, // same side, same colour
+      {"7k/8/8/8/8/8/2N5/KN6 w - - 0 1", false}, // KNN vs K: mate possible
+      {"7k/P4K2/6B1/8/8/2b5/8/8 w - - 0 1", false}, // opposite colours, promotion mate
+      {"7k/8/8/8/8/2b5/R7/K1B5 w - - 0 1", false}, // rook can mate
+      {"7k/8/8/8/8/2b5/Q7/K1B5 w - - 0 1", false}, // queen can mate
+    };
+    for (auto c : bishop_cases) {
+      Position p;
+      bool valid = p.set_fen(c.fen);
+      check(valid && p.insufficient_material() == c.dead, std::string("dead material classification: ") + c.fen);
+      if (valid && c.dead) {
+        Search s; Limits l; l.depth = 2;
+        check(s.run(p, {}, l).score == 0, "dead bishop ending scores draw");
+      }
+    }
+    Position promotion;
+    check(promotion.set_fen("7k/P4K2/6B1/8/8/2b5/8/8 w - - 0 1"), "opposite-bishop promotion position is legal");
+    const Move queen = parse_uci_move(promotion, "a7a8q");
+    {
+      Search s;
+      Limits l; l.depth = 1; l.searchmoves = {queen};
+      auto r = s.run(promotion, {}, l);
+      check(queen != Move() && r.best == queen && r.score == VALUE_MATE - 1,
+            "opposite-bishop pawn ending retains promotion mate");
+    }
+  }
+
   // --- stalemate, 50-move rule, repetition ---
   {
     auto r = search_fen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", 3);
@@ -220,6 +260,28 @@ int main() {
     // With only one earlier occurrence, returning is just a twofold repetition: no draw.
     r = search_fen(S0, 5, {"g8h8", "b1a1", "h8g8"});
     check(r.score < -500, "twofold repetition with game history is not a draw (" + format_score(r.score) + ")");
+  }
+
+  // Restricted root searches are not full-position evaluations: neither a bad move
+  // nor a forced draw may poison the unrestricted transposition-table entry.
+  {
+    Position p;
+    p.set_fen("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1");
+    const Move quiet = parse_uci_move(p, "d1a1");
+    Limits restricted; restricted.depth = 1; restricted.searchmoves = {quiet};
+    Search s;
+    TTEntry e;
+    auto bad = s.run(p, {}, restricted);
+    check(bad.best == quiet && bad.score < VALUE_MATE_BOUND, "restricted root returns requested non-mating move");
+    check(!s.tt.probe(p.key(), e), "restricted root does not publish an unrestricted TT score");
+    Limits full; full.depth = 1;
+    auto good = s.run(p, {}, full);
+    check(good.best.str() == "d1d8" && good.score == VALUE_MATE - 1, "unrestricted root finds mate in one");
+    check(s.tt.probe(p.key(), e) && e.bound == BOUND_EXACT && e.score == VALUE_MATE - 1,
+          "unrestricted root publishes exact mate score");
+    s.run(p, {}, restricted);
+    check(s.tt.probe(p.key(), e) && e.bound == BOUND_EXACT && e.score == VALUE_MATE - 1 && e.tt_move() == good.best,
+          "restricted root preserves previous unrestricted TT entry");
   }
 
   // --- limits and control ---

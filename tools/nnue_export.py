@@ -170,7 +170,7 @@ def float_vs_quantised(net, q, val, limit=100000, batch=512, forward="net"):
     qat = {"net": None, "plain": False, "grid": True}[forward]
     errs = []
     for s in range(0, min(val.shape[0], limit), batch):
-        d = nt.decode(torch.from_numpy(val[s:min(s + batch, limit)]), net.arch, net.scheme)
+        d = nt.decode(torch.from_numpy(val[s:min(s + batch, limit)]), net.arch, net.scheme, include_classical=False)
         fcp = (net(d["f_stm"], d["f_nstm"], d["bucket"], qat=qat).double() * SCALE).clamp(-EVAL_LIMIT, EVAL_LIMIT)
         errs.append((quantised_cp_batch(q, d).double() - fcp).abs())
     e = torch.cat(errs)
@@ -179,12 +179,12 @@ def float_vs_quantised(net, q, val, limit=100000, batch=512, forward="net"):
 
 
 @torch.no_grad()
-def score_mse(val, cp_fn, limit=1000000, batch=512, arch=1, scheme=0):
+def score_mse(val, cp_fn, limit=1000000, batch=512, arch=1, scheme=0, include_classical=True):
     """Validation MSE of sigmoid(cp / SCALE) against sigmoid(score / SCALE) (the selection metric of docs/V0.5/N1-PLAN.md amendment 3);
     cp_fn maps a decoded batch to centipawns."""
     tot, n = 0.0, 0
     for s in range(0, min(val.shape[0], limit), batch):
-        d = nt.decode(torch.from_numpy(val[s:min(s + batch, limit)]), arch, scheme)
+        d = nt.decode(torch.from_numpy(val[s:min(s + batch, limit)]), arch, scheme, include_classical=include_classical)
         p = torch.sigmoid(cp_fn(d).double() / SCALE)
         t = torch.sigmoid(d["score"].double() / SCALE)
         tot += float(((p - t) ** 2).sum())
@@ -268,8 +268,8 @@ def export(args):
     # Q3 measurement contract v2 (docs/V0.5/Q3-CONTRACT.md): fidelity of the export, post-training-quantisation error, accuracy damage
     report["fidelity_export_grid"] = float_vs_quantised(net, q, val, forward="grid")
     report["float_vs_quantised_validation"] = float_vs_quantised(net, q, val, forward="plain")
-    report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d).double() + resid(d), arch=net.arch, scheme=net.scheme)
-    report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE + resid(d), arch=net.arch, scheme=net.scheme)
+    report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d).double() + resid(d), arch=net.arch, scheme=net.scheme, include_classical=bool(cfg.get("residual")))
+    report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE + resid(d), arch=net.arch, scheme=net.scheme, include_classical=bool(cfg.get("residual")))
     report["qat_run"] = bool(cfg.get("qat", False))
     report["residual_run"] = bool(cfg.get("residual", False))  # the *_val_score_mse values above then include the classical evaluation
     gates = {"Q3_FID_max_abs_cp_le_1.1": report["fidelity_export_grid"]["max_abs_cp"] <= 1.1}

@@ -46,6 +46,7 @@ def main():
     g.add_argument("--depth", type=int)
     g.add_argument("--movetime", type=int)
     ap.add_argument("--hash", type=int, default=16)
+    ap.add_argument("--option", action="append", default=[], help="UCI option NAME=VALUE (repeatable), e.g. Singular=1")
     ap.add_argument("--json")
     a = ap.parse_args()
     try:
@@ -56,6 +57,9 @@ def main():
     cfg = {"Hash": a.hash}
     if a.net:
         cfg["EvalFile"] = a.net
+    for o in a.option:
+        k, v = o.split("=", 1)
+        cfg[k] = int(v) if v.lstrip("-").isdigit() else v
     eng.configure({k: v for k, v in cfg.items() if k in eng.options})
     limit = chess.engine.Limit(depth=a.depth) if a.depth else chess.engine.Limit(time=a.movetime / 1000) if a.movetime else chess.engine.Limit(nodes=a.nodes)
     results, fails = [], 0

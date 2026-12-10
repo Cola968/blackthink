@@ -16,6 +16,7 @@ long Evaluator::verify_mismatches() { return g_mismatches; }
 void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
   net_ = std::move(net);
   top_ = 0;
+  dirty_[0] = {};
   if (net_) {
     hidden_ = net_->hidden;
     stack_ = nnue::aligned_array<std::int16_t>(std::size_t(STACK_SIZE) * 2 * hidden_);
@@ -57,6 +58,9 @@ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* d
 void Evaluator::reset(const Position& root) {
   top_ = 0;
   if (!net_) return;
+  dirty_[0] = {};
+  dirty_[0].valid = 3;
+  for (int p = 0; p < 2; ++p) dirty_[0].king[p] = root.king_sq(Color(p));
   if (net_->king_buckets()) {
     U64 bb[12];
     for (int c = 0; c < 2; ++c)
@@ -92,53 +96,89 @@ void Evaluator::push(const Position& before, Move m) {
     sub_p[ns] = make_piece(us, ROOK); sub_s[ns++] = to - 2;
     add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
   }
-  if (net_->king_buckets()) {
-    U64 bb[12];
-    for (int c = 0; c < 2; ++c)
-      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
-    for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
-    for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
-    for (int persp = 0; persp < 2; ++persp) {
-      const int kb = before.king_sq(Color(persp));
-      const bool king_moved = p == make_piece(Color(persp), KING);
-      const int ka = king_moved ? to : kb;
-      const nnue::KingState ks_old = nnue::king_state(persp, kb), ks_new = nnue::king_state(persp, ka);
-      if (king_moved && ks_old.slot() != ks_new.slot()) {
-        finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
-        continue;
-      }
-      nnue::FeatureDelta d;
-      d.n_sub = ns; d.n_add = na;
-      for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
-      for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
-      nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
-    }
-    ++top_;
-    return;
+  assert(top_ + 1 < STACK_SIZE);
+  auto& next = dirty_[++top_];
+  next = {}; // never keep validity from a previously searched sibling
+  next.ns = ns;
+  next.na = na;
+  for (int k = 0; k < ns; ++k) {
+    next.sub_p[k] = sub_p[k];
+    next.sub_s[k] = sub_s[k];
   }
-  for (int persp = 0; persp < 2; ++persp) {
-    nnue::FeatureDelta d;
-    d.n_sub = ns; d.n_add = na;
-    for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index(persp, sub_p[k], sub_s[k]);
-    for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index(persp, add_p[k], add_s[k]);
-    nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
+  for (int k = 0; k < na; ++k) {
+    next.add_p[k] = add_p[k];
+    next.add_s[k] = add_s[k];
   }
-  ++top_;
+  for (int persp = 0; persp < 2; ++persp)
+    next.king[persp] = p == make_piece(Color(persp), KING)
+                        ? to : before.king_sq(Color(persp));
 }
 
 void Evaluator::push_null() {
   if (!net_) return;
-  for (int persp = 0; persp < 2; ++persp)
-    std::memcpy(acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t));
+  assert(top_ + 1 < STACK_SIZE);
+  auto& next = dirty_[top_ + 1];
+  next = {};
+  for (int p = 0; p < 2; ++p) next.king[p] = dirty_[top_].king[p];
   ++top_;
+}
+
+void Evaluator::replay_delta(int i, int persp) {
+  auto& frame = dirty_[i];
+  const unsigned bit = 1u << persp;
+  assert(dirty_[i - 1].valid & bit);
+  if (!frame.ns && !frame.na) {
+    std::memcpy(acc_ptr(i, persp), acc_ptr(i - 1, persp),
+                std::size_t(hidden_) * sizeof(std::int16_t));
+  } else {
+    nnue::FeatureDelta d;
+    d.n_sub = frame.ns;
+    d.n_add = frame.na;
+    const auto ks = nnue::king_state(persp, frame.king[persp]);
+    auto feature = [&](int pc, int sq) {
+      return net_->king_buckets()
+        ? nnue::feature_index_kb(persp, pc, sq, ks)
+        : nnue::feature_index(persp, pc, sq);
+    };
+    for (int k = 0; k < frame.ns; ++k) d.sub[k] = feature(frame.sub_p[k], frame.sub_s[k]);
+    for (int k = 0; k < frame.na; ++k) d.add[k] = feature(frame.add_p[k], frame.add_s[k]);
+    nnue::update(*net_, acc_ptr(i, persp), acc_ptr(i - 1, persp), d);
+  }
+  frame.valid |= bit;
+}
+
+void Evaluator::ensure_accumulator(int persp, const Position& pos) {
+  const unsigned bit = 1u << persp;
+  if (dirty_[top_].valid & bit) return;
+  int i = top_;
+  while (i > 0 && !(dirty_[i].valid & bit)) {
+    if (net_->king_buckets() &&
+        nnue::king_state(persp, dirty_[i].king[persp]).slot() !=
+        nnue::king_state(persp, dirty_[i - 1].king[persp]).slot()) {
+      // No board snapshots needed: refresh the actual current position.
+      // Intermediate frames remain invalid and can be rebuilt after pop.
+      U64 bb[12];
+      for (int c = 0; c < 2; ++c)
+        for (int t = 0; t < 6; ++t)
+          bb[make_piece(Color(c), PieceType(t))] = pos.pieces(Color(c), PieceType(t));
+      finny_refresh(persp, bb, pos.king_sq(Color(persp)), acc_ptr(top_, persp));
+      dirty_[top_].valid |= bit;
+      return;
+    }
+    --i;
+  }
+  assert(dirty_[i].valid & bit);
+  while (i < top_) replay_delta(++i, persp);
 }
 
 void Evaluator::pop() {
   if (net_) --top_;
 }
 
-int Evaluator::evaluate(const Position& pos) const {
+int Evaluator::evaluate(const Position& pos) {
   if (!net_) return bt::evaluate(pos);
+  ensure_accumulator(0, pos);
+  ensure_accumulator(1, pos);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
@@ -146,8 +186,10 @@ int Evaluator::evaluate(const Position& pos) const {
   return hybrid_ ? v + bt::evaluate(pos) : v;
 }
 
-bool Evaluator::top_matches_refresh(const Position& pos) const {
+bool Evaluator::top_matches_refresh(const Position& pos) {
   if (!net_) return true;
+  ensure_accumulator(0, pos);
+  ensure_accumulator(1, pos);
   std::vector<std::int16_t> ref(hidden_);
   int f[64];
   for (int persp = 0; persp < 2; ++persp) {
@@ -158,3 +200,4 @@ bool Evaluator::top_matches_refresh(const Position& pos) const {
   return true;
 }
 }  // namespace bt
+

@@ -18,6 +18,7 @@ const std::vector<Tunable>& tunables() {
       {"HistGravity", &SearchParams::hist_gravity, 0, 0, 1},     {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},             {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
       {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},   {"LazyLegal", &SearchParams::lazy_legal, 0, 0, 1},
+      {"TTClock", &SearchParams::tt_clock, 0, 0, 2},
       {"IIR", &SearchParams::iir, 0, 0, 1},                      {"LMP", &SearchParams::lmp, 0, 0, 1},
       {"Futility", &SearchParams::futility, 0, 0, 1},            {"FutMargin", &SearchParams::fut_margin, 110, 20, 400},
       {"SEEPrune", &SearchParams::see_prune, 0, 0, 1},           {"SEEQuiet", &SearchParams::see_q, 60, 10, 200},
@@ -286,3 +287,4 @@ std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Ne
   return total;
 }
 }  // namespace bt
+

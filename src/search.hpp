@@ -41,10 +41,24 @@ struct SearchResult {
 // bit-identical to before (bench 5 = 55472).
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
+// Only use a searched bound in the direction it actually supports. This is a
+// pruning hint, not a replacement for raw NNUE or a proof of a cutoff.
+constexpr int tt_pruning_eval(int eval, int score, int bound, int stored_depth, int depth) {
+  if (stored_depth < 1 || stored_depth + 3 < depth ||
+      score <= -VALUE_MATE_BOUND || score >= VALUE_MATE_BOUND ||
+      eval <= -VALUE_MATE_BOUND || eval >= VALUE_MATE_BOUND)
+    return eval;
+  if (bound == BOUND_EXACT || (bound == BOUND_LOWER && score > eval) ||
+      (bound == BOUND_UPPER && score < eval))
+    return score;
+  return eval;
+}
+
 struct SearchParams {
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
+  int tt_eval = 0;                       // experimental TT-backed pruning hint
   int asp_delta = 25;                      // aspiration window half width
   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
   int hist_gravity = 0;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)

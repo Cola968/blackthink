@@ -200,9 +200,14 @@ U64 Position::compute_key() const {
 bool Position::insufficient_material() const {
   for (Color c : {WHITE, BLACK})
     if (bb[make_piece(c, PAWN)] | bb[make_piece(c, ROOK)] | bb[make_piece(c, QUEEN)]) return false;
-  int minors = __builtin_popcountll(bb[make_piece(WHITE, KNIGHT)] | bb[make_piece(WHITE, BISHOP)] |
-                                    bb[make_piece(BLACK, KNIGHT)] | bb[make_piece(BLACK, BISHOP)]);
-  return minors <= 1;
+  const U64 knights = pieces(WHITE, KNIGHT) | pieces(BLACK, KNIGHT);
+  const U64 bishops = pieces(WHITE, BISHOP) | pieces(BLACK, BISHOP);
+  if (__builtin_popcountll(knights | bishops) <= 1) return true;
+  // With bishops only, all bishops on the same square colour cannot mate,
+  // even with cooperation or extra promoted bishops. Do not infer this draw
+  // with knights or bishops of both square colours.
+  constexpr U64 dark = 0xAA55AA55AA55AA55ULL;
+  return !knights && (!(bishops & dark) || !(bishops & ~dark));
 }
 
 int Position::king_sq(Color c) const { return __builtin_ctzll(bb[make_piece(c, KING)]); }

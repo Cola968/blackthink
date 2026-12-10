@@ -206,7 +206,7 @@ def play(engines, cand_white, opening, base, inc, nodes=None):
     clock = {chess.WHITE: base, chess.BLACK: base}
     game_id = object()  # new object -> python-chess sends ucinewgame
     while True:
-        outcome = board.outcome(claim_draw=True)
+        outcome = board.outcome(claim_draw=False)  # no draw claims: games end by rule only (5-fold, 75-move, mate, material)
         if outcome:
             return board, outcome.result(), outcome.termination.name.lower(), None
         side = board.turn

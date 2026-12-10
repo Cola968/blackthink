@@ -1,5 +1,6 @@
 // Search, evaluation and draw-rule tests. Expected results for the tactical positions were
 // cross-checked with Stockfish 16 (depth 20) via python-chess; see docs/test-logs/v0.2.
+#include <functional>
 #include <chrono>
 #include <cstdio>
 #include <string>
@@ -276,6 +277,39 @@ int main() {
     Limits ld;
     ld.depth = 5;
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
+  }
+
+  {  // lazy legality: pseudo-legal moves filtered by move_is_legal == generate_legal (same set, same order), incl. special moves
+    const char* fens[] = {
+        Position::START_FEN,
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+        "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+        "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10",
+        "7k/8/8/3pP3/8/8/8/4K3 w - d6 0 1",          // en passant
+        "4k3/8/8/8/1b6/8/3P4/4K3 w - - 0 1",          // pinned pawn
+        "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1",             // stalemate
+        "6k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1"};     // in check
+    int mism = 0;
+    for (const char* f : fens) {
+      Position p;
+      p.set_fen(f);
+      std::function<void(int)> walk = [&](int d) {
+        MoveList a, ps, b;
+        generate_legal(p, a);
+        generate_pseudo(p, ps);
+        for (Move m : ps) if (move_is_legal(p, m)) b.add(m);
+        bool same = a.n == b.n;
+        for (int k = 0; same && k < a.n; ++k) same = a.m[k] == b.m[k];
+        if (!same) ++mism;
+        check(count_legal_up_to(p, ps, 1000) == a.n, "count_legal_up_to equals the legal move count");
+        if (d == 0) return;
+        for (Move m : a) { Undo u; p.make(m, u); walk(d - 1); p.unmake(m, u); }
+      };
+      walk(2);
+    }
+    check(mism == 0, "pseudo-legal + move_is_legal equals generate_legal on all test positions (depth 2)");
   }
 
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);

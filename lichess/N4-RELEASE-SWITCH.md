@@ -86,10 +86,24 @@ systemd verification. The existing offline Oracle package is still pinned to
 N3; do not install it as an N4 release or claim cloud readiness until that
 package and the target host are independently verified.
 
+## Validation completed 2026-12-10
+
+The release-switch tests passed 2/2 on Windows using the actual candidate
+engine and N4 network. The UCI smoke test explicitly observed the N4
+EvalFile-loaded acknowledgement and legal moves from both sides. It also
+caught the stale Threads=1 option; the preflight now drops only that
+unsupported one-thread no-op and refuses any other unsupported UCI option.
+A missing network and an incomplete external-calibration manifest carrying
+an Elo claim both fail closed.
+
+This verifies the local Windows executable and manifest logic. It does not
+verify an ARM64 build, a cloud service, a live event stream, or a completed
+Lichess game.
+
 ## External calibration
 
-Continue the already-running 400-game campaign without duplicating it or
-using its host for Lichess games. Record completion, opponent time forfeits,
-rating estimate and uncertainty only from the completed raw results and
-analysis report. Publish the absolute Elo result separately from the
-technical N4 release decision.
+The already-running 400-game campaign continues independently; do not
+duplicate it or use its host for Lichess games. Record completion, opponent
+time forfeits, rating estimate and uncertainty only from completed raw
+results and the analysis report. Publish the absolute Elo result separately
+from the technical N4 release decision.

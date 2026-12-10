@@ -1,10 +1,44 @@
 #include <cstdio>
 #include <climits>
+#include <cstdlib>
 #include <string>
 #include "movegen.hpp"
 using namespace bt;
 static int fails = 0;
 struct Case { const char* name; const char* fen; int depth; std::uint64_t nodes; };
+// Independent, piece-centric attack oracle (no precomputed rays or bit scans).
+static bool reference_attack(const Position& p, int target, Color by) {
+  for (int from = 0; from < 64; ++from) {
+    const int piece = p.piece_on(from);
+    if (piece == NO_PIECE || color_of(piece) != by || from == target) continue;
+    int dx = target % 8 - from % 8, dy = target / 8 - from / 8;
+    int ax = std::abs(dx), ay = std::abs(dy);
+    switch (type_of(piece)) {
+      case PAWN: if (ax == 1 && dy == (by == WHITE ? 1 : -1)) return true; continue;
+      case KNIGHT: if (ax * ay == 2) return true; continue;
+      case KING: if (ax <= 1 && ay <= 1) return true; continue;
+      case BISHOP: if (ax != ay) continue; break;
+      case ROOK: if (dx != 0 && dy != 0) continue; break;
+      case QUEEN: if (dx != 0 && dy != 0 && ax != ay) continue; break;
+      default: continue;
+    }
+    const int step = (dx > 0) - (dx < 0) + 8 * ((dy > 0) - (dy < 0));
+    int sq = from + step;
+    while (sq != target && p.piece_on(sq) == NO_PIECE) sq += step;
+    if (sq == target) return true;
+  }
+  return false;
+}
+static bool compare_attacks(const Position& p, std::uint64_t& comparisons) {
+  for (Color c : {WHITE, BLACK}) for (int sq = 0; sq < 64; ++sq) {
+    ++comparisons;
+    if (p.attacked(sq, c) != reference_attack(p, sq, c)) {
+      std::printf("FAIL attack square %d colour %d FEN %s\n", sq, c, p.fen().c_str());
+      return false;
+    }
+  }
+  return true;
+}
 int main() {
   const Case cases[] = {
       {"startpos", Position::START_FEN, 1, 20}, {"startpos", Position::START_FEN, 2, 400},
@@ -30,6 +64,31 @@ int main() {
                 (unsigned long long)n, (unsigned long long)c.nodes);
     if (!ok) ++fails;
   }
+  std::uint64_t comparisons = 0;
+  std::uint64_t rng = 0x4c3b2a1ULL;
+  for (const auto& c : cases) {
+    Position p;
+    if (!p.set_fen(c.fen)) { ++fails; continue; }
+    if (!compare_attacks(p, comparisons)) ++fails;
+    MoveList moves; generate_legal(p, moves);
+    for (Move m : moves) {
+      Undo u; p.make(m, u);
+      if (!compare_attacks(p, comparisons)) ++fails;
+      p.unmake(m, u);
+      if (!compare_attacks(p, comparisons)) ++fails;
+    }
+  }
+  for (int game = 0; game < 32; ++game) {
+    Position p;
+    for (int ply = 0; ply < 120; ++ply) {
+      if (!compare_attacks(p, comparisons)) { ++fails; break; }
+      MoveList moves; generate_legal(p, moves);
+      if (!moves.n) break;
+      rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17;
+      Undo u; p.make(moves.m[rng % moves.n], u);
+    }
+  }
+  std::printf("Attack oracle: %llu square/colour comparisons\n", (unsigned long long)comparisons);
   // FEN round trip
   for (const char* f : {Position::START_FEN, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
                         "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 b - - 3 17"}) {

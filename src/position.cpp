@@ -1,4 +1,6 @@
 #include "position.hpp"
+#include <array>
+#include <bit>
 #include <charconv>
 #include <climits>
 #include <sstream>
@@ -6,11 +8,11 @@
 
 namespace bt {
 namespace {
-const int KN[8][2] = {{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1}};
-const int KG[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
-const int DIAG[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
-const int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-inline bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
+constexpr int KN[8][2] = {{1, 2}, {2, 1}, {-1, 2}, {-2, 1}, {1, -2}, {2, -1}, {-1, -2}, {-2, -1}};
+constexpr int KG[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+constexpr int DIAG[4][2] = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+constexpr int ORTH[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+constexpr bool ok(int f, int r) { return f >= 0 && f < 8 && r >= 0 && r < 8; }
 bool square_attacked(const int* board, int sq, Color by);
 const char* PCH = "PNBRQKpnbrqk";
 bool parse_counter(const std::string& field, int minimum, int& value) {
@@ -237,7 +239,54 @@ bool square_attacked(const int* board, int sq, Color by) {
 }
 }  // namespace
 
-bool Position::attacked(int sq, Color by) const { return square_attacked(board, sq, by); }
+namespace {
+// Rays are indexed by the attacked square, so the first occupied square on
+// each ray is the only possible slider. No board walk or move-order changes.
+struct AttackMasks {
+  std::array<U64, 64> knight{}, king{};
+  std::array<std::array<U64, 64>, 2> pawn{};
+  std::array<std::array<U64, 8>, 64> ray{};
+  constexpr AttackMasks() {
+    for (int sq = 0; sq < 64; ++sq) {
+      const int f = sq % 8, r = sq / 8;
+      for (auto& d : KN) if (ok(f + d[0], r + d[1]))
+        knight[sq] |= U64(1) << ((r + d[1]) * 8 + f + d[0]);
+      for (auto& d : KG) if (ok(f + d[0], r + d[1]))
+        king[sq] |= U64(1) << ((r + d[1]) * 8 + f + d[0]);
+      for (int c = 0; c < 2; ++c)
+        for (int df : {-1, 1}) {
+          const int pr = r + (c == WHITE ? -1 : 1);
+          if (ok(f + df, pr)) pawn[c][sq] |= U64(1) << (pr * 8 + f + df);
+        }
+      for (int d = 0; d < 8; ++d) {
+        const int* step = d < 4 ? DIAG[d] : ORTH[d - 4];
+        for (int x = f + step[0], y = r + step[1]; ok(x, y); x += step[0], y += step[1])
+          ray[sq][d] |= U64(1) << (y * 8 + x);
+      }
+    }
+  }
+};
+constexpr AttackMasks attacks;
+// Increasing square indices in NE, NW, E and N; other rays decrease.
+constexpr bool increasing[8] = {true, false, true, false, true, false, true, false};
+}  // namespace
+
+bool Position::attacked(int sq, Color by) const {
+  if ((attacks.pawn[by][sq] & pieces(by, PAWN)) ||
+      (attacks.knight[sq] & pieces(by, KNIGHT)) ||
+      (attacks.king[sq] & pieces(by, KING))) return true;
+  const U64 occ = occupied(), queens = pieces(by, QUEEN);
+  const U64 diagonals = pieces(by, BISHOP) | queens, orthogonals = pieces(by, ROOK) | queens;
+  for (int d = 0; d < 8; ++d) {
+    const U64 sliders = d < 4 ? diagonals : orthogonals;
+    if (!(attacks.ray[sq][d] & sliders)) continue;
+    const U64 blockers = attacks.ray[sq][d] & occ;
+    // The test above ensures at least one occupied square.
+    const int first = increasing[d] ? std::countr_zero(blockers) : 63 - std::countl_zero(blockers);
+    if (sliders & (U64(1) << first)) return true;
+  }
+  return false;
+}
 
 void Position::make(Move m, Undo& u) {
   int from = m.from(), to = m.to(), fl = m.flags();

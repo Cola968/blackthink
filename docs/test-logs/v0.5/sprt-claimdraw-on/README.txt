@@ -1,0 +1,1 @@
+All logs in this directory were produced with the SPRT runner at claim_draw=True (draw claims allowed) and are kept separate from the corrected runs in ../sprt-claimdraw-off/. They are valid as relative comparisons of builds but not under the owner's later rule claim_draw=False.

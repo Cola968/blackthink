@@ -1,0 +1,289 @@
+{
+  "schema": 1,
+  "candidate_sources": {
+    "avx2": "7e9916de7a98dc777827cea0ffd3ba054d51a9c0",
+    "avx2_evidence": "066b91ea65f4c5e27de0b147f6e58e25cdc042d4",
+    "movegen": "635ce1ea96e6221aaff21ad3257f0151660b55e7",
+    "search_carrier": "12455204d3817e9873b992e67a1b6996f9164a6d",
+    "smp": "1f42cea6a4db2a66f92f55970a7674250f491b9e",
+    "pawn_pairs": "e50179cf56ff23ac85c63c304ccfca289eb70925"
+  },
+  "tc": "10+0.1",
+  "min_pairs": 40,
+  "max_pairs": 400,
+  "elo0": 0,
+  "elo1": 10,
+  "alpha": 0.05,
+  "beta": 0.05,
+  "steps": [
+    {
+      "id": "avx2",
+      "phase": 1,
+      "kind": "speed"
+    },
+    {
+      "id": "movegen",
+      "phase": 1,
+      "kind": "speed"
+    },
+    {
+      "id": "search_carrier",
+      "phase": 2,
+      "kind": "carrier"
+    },
+    {
+      "id": "correction",
+      "phase": 2,
+      "kind": "feature",
+      "option": "CorrHist"
+    },
+    {
+      "id": "history_gravity",
+      "phase": 2,
+      "kind": "feature",
+      "option": "HistGravity"
+    },
+    {
+      "id": "continuation",
+      "phase": 2,
+      "kind": "feature",
+      "option": "ContHist",
+      "requires": "history_gravity"
+    },
+    {
+      "id": "see",
+      "phase": 2,
+      "kind": "feature",
+      "option": "SEEPrune"
+    },
+    {
+      "id": "futility",
+      "phase": 2,
+      "kind": "feature",
+      "option": "Futility"
+    },
+    {
+      "id": "singular",
+      "phase": 2,
+      "kind": "feature",
+      "option": "Singular"
+    },
+    {
+      "id": "probcut",
+      "phase": 2,
+      "kind": "feature",
+      "option": "ProbCut"
+    },
+    {
+      "id": "staged",
+      "phase": 3,
+      "kind": "future"
+    },
+    {
+      "id": "continuation4",
+      "phase": 3,
+      "kind": "future"
+    },
+    {
+      "id": "capture_history",
+      "phase": 3,
+      "kind": "feature",
+      "option": "CaptHist"
+    },
+    {
+      "id": "compact_tt",
+      "phase": 3,
+      "kind": "future"
+    },
+    {
+      "id": "node_time",
+      "phase": 3,
+      "kind": "future"
+    },
+    {
+      "id": "spsa",
+      "phase": 4,
+      "kind": "future"
+    },
+    {
+      "id": "n4b",
+      "phase": 5,
+      "kind": "future"
+    },
+    {
+      "id": "n5",
+      "phase": 5,
+      "kind": "future"
+    }
+  ],
+  "phase3_specs": {
+    "staged": {
+      "dependencies": [
+        "movegen"
+      ],
+      "stages": [
+        "legal TT move",
+        "good captures/promotions",
+        "legal killers/countermove",
+        "ordered quiets",
+        "losing captures"
+      ],
+      "tests": [
+        "perft",
+        "all legal moves exactly once",
+        "check evasions",
+        "stalemate/mate precedence",
+        "en passant",
+        "underpromotion",
+        "SEE differential",
+        "10+0.1 SPRT"
+      ],
+      "note": "No exact node parity expected because move order changes; option off must reproduce incumbent."
+    },
+    "continuation4": {
+      "tests": [
+        "1/2-ply off parity",
+        "4-ply context, null-move handling, bounded tables",
+        "regress",
+        "SPRT"
+      ],
+      "note": "4-ply only after accepted 1/2-ply; do not activate capture history simultaneously."
+    },
+    "compact_tt": {
+      "tests": [
+        "size/alignment static assertions",
+        "entry roundtrip/mate score",
+        "collision/replacement/age/wrap",
+        "memory budget",
+        "thread races if SMP",
+        "SPRT"
+      ],
+      "note": "12-byte entries in aligned 64B cluster; capacity & replacement compared at same MiB. Never trade away correctness for partial key."
+    },
+    "node_time": {
+      "tests": [
+        "clock/forced moves/mate",
+        "hard limit",
+        "fixed nodes/movetime unchanged",
+        "stable bestmove plus root node fraction",
+        "zero forfeits",
+        "SPRT"
+      ],
+      "note": "Instrument counts first; tune soft allocation, preserve hard cap."
+    }
+  },
+  "phase4": {
+    "status": "blocked until sequential gates complete",
+    "selection": "Only numeric margins of accepted, enabled heuristics; do not activate rejected features via tuning.",
+    "tuning_and_verification_openings": "disjoint final FEN keys; no train/validation overlap, independent from previous match suites",
+    "parameters": [
+      {
+        "name": "RFPMargin",
+        "min": 0,
+        "max": 400,
+        "start": 80
+      },
+      {
+        "name": "RFPDepth",
+        "min": 0,
+        "max": 12,
+        "start": 6
+      },
+      {
+        "name": "NMPBase",
+        "min": 1,
+        "max": 8,
+        "start": 3
+      },
+      {
+        "name": "NMPDiv",
+        "min": 1,
+        "max": 32,
+        "start": 6
+      },
+      {
+        "name": "NMPMinDepth",
+        "min": 2,
+        "max": 12,
+        "start": 3
+      },
+      {
+        "name": "LMRBase",
+        "min": 0,
+        "max": 300,
+        "start": 75
+      },
+      {
+        "name": "LMRDiv",
+        "min": 50,
+        "max": 600,
+        "start": 225
+      },
+      {
+        "name": "AspDelta",
+        "min": 5,
+        "max": 200,
+        "start": 25
+      },
+      {
+        "name": "FutMargin",
+        "min": 20,
+        "max": 400,
+        "start": 110,
+        "requires": "Futility"
+      },
+      {
+        "name": "SEEQuiet",
+        "min": 10,
+        "max": 200,
+        "start": 60,
+        "requires": "SEEPrune"
+      },
+      {
+        "name": "SEECapture",
+        "min": 10,
+        "max": 300,
+        "start": 100,
+        "requires": "SEEPrune"
+      },
+      {
+        "name": "SEDepth",
+        "min": 4,
+        "max": 16,
+        "start": 8,
+        "requires": "Singular"
+      },
+      {
+        "name": "SEMargin",
+        "min": 1,
+        "max": 8,
+        "start": 2,
+        "requires": "Singular"
+      },
+      {
+        "name": "PCMargin",
+        "min": 50,
+        "max": 500,
+        "start": 200,
+        "requires": "ProbCut"
+      }
+    ],
+    "future_parameters": "History bonuses and time factors need accepted UCI tunables first; never invent 50\u201380 tunables."
+  },
+  "phase5": {
+    "new_positions": [
+      10000000,
+      15000000
+    ],
+    "replay_fraction": 0.25,
+    "epochs": 6,
+    "format": "BTDATA1 32 bytes, exact quiet filters + D1\u2013D6 and held-out audit",
+    "architecture_sequence": [
+      "same N4 architecture, warm-start",
+      "H512 as separate width candidate",
+      "BT-A3 pawn-pair features as one separate candidate",
+      "Threat-Inputs as separate feature candidate"
+    ],
+    "teacher_gate": "only accepted actual-time H1, no forfeits, quantization audit, own labels, separate seed/directory"
+  }
+}

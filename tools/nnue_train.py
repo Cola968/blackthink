@@ -306,11 +306,16 @@ def loss_of(net, d, lam):
 
 
 @torch.no_grad()
-def evaluate_split(net, data, lam, device, batch=65536):
+def evaluate_split(net, data, lam, device, batch=65536, *, cached=False):
     total, n = 0.0, 0
     for s in range(0, data.shape[0], batch):
-        d = decode(data[s:s + batch].to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0),
-                   include_classical=getattr(net, "residual", False))
+        rows=data[s:s + batch].to(device)
+        if cached:
+            from nnue_feature_cache import unpack_decoded
+            d=unpack_decoded(rows)
+        else:
+            d = decode(rows, getattr(net, "arch", 1), getattr(net, "scheme", 0),
+                       include_classical=getattr(net, "residual", False))
         total += loss_of(net, d, lam).item() * d["bucket"].shape[0]
         n += d["bucket"].shape[0]
     return total / max(n, 1)
@@ -353,6 +358,9 @@ def train(args):
     device = torch.device(args.device)
     device_permutation = getattr(args, "device_permutation", False)
     fused_adamw = getattr(args, "fused_adamw", False)
+    cache_mode = getattr(args, "decoded_cache", "none")
+    if cache_mode != "none" and (device.type != "cuda" or args.residual):
+        raise SystemExit("decoded cache experiment requires pure NNUE and CUDA")
     if (device_permutation or fused_adamw) and device.type != "cuda":
         raise SystemExit("experimental device permutation and fused AdamW require CUDA")
     if device.type == "cuda":
@@ -371,6 +379,7 @@ def train(args):
            "qat": args.qat,
            **({"device_permutation": True} if device_permutation else {}),
            **({"fused_adamw": True} if fused_adamw else {}),
+           **({"decoded_cache": cache_mode} if cache_mode != "none" else {}),
            **({"residual": True} if args.residual else {}),
            **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
            **({"activation": "pairwise"} if args.activation == "pairwise" else {}),
@@ -387,6 +396,17 @@ def train(args):
     val_data = torch.from_numpy(load_split(args.pack, "validation"))
     if device.type != "cpu":
         train_data, val_data = train_data.to(device), val_data.to(device)
+    if cache_mode != "none":
+        from nnue_feature_cache import gate, build_cache
+        rows=len(val_data)+(len(train_data) if cache_mode=="all" else 0)
+        free,_=torch.cuda.mem_get_info(device)
+        required=gate(rows,free)
+        cache_start=time.perf_counter()
+        if cache_mode=="all":
+            train_data=build_cache(train_data,decode,args.arch,args.bucket_scheme)
+        val_data=build_cache(val_data,decode,args.arch,args.bucket_scheme)
+        torch.cuda.synchronize(device)
+        print(f"decoded cache: {rows} rows, {required/(1<<30):.2f} GiB, {time.perf_counter()-cache_start:.2f}s",flush=True)
     n = train_data.shape[0]
     steps_per_epoch = n // args.batch
     if steps_per_epoch < 1:
@@ -454,8 +474,13 @@ def train(args):
                                train_data.device if device_permutation else None)
             order_epoch = epoch
         batch_idx = perm[k * args.batch:(k + 1) * args.batch]
-        d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme,
-                   include_classical=args.residual)
+        batch_rows=train_data[batch_idx.to(train_data.device)].to(device)
+        if cache_mode=="all":
+            from nnue_feature_cache import unpack_decoded
+            d=unpack_decoded(batch_rows)
+        else:
+            d = decode(batch_rows, args.arch, args.bucket_scheme,
+                       include_classical=args.residual)
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
         opt.zero_grad(set_to_none=True)
@@ -468,7 +493,7 @@ def train(args):
             log({"step": step, "epoch": epoch, "train_loss": loss.item(), "lr": opt.param_groups[0]["lr"],
                  "elapsed_s": round(time.time() - t0, 1)})
         if step % steps_per_epoch == 0:
-            vl = evaluate_split(net, val_data, args.wdl_lambda, device)
+            vl = evaluate_split(net, val_data, args.wdl_lambda, device, cached=cache_mode!="none")
             log({"step": step, "epoch": epoch + 1, "val_loss": vl})
             print(f"epoch {epoch + 1}/{args.epochs}: val_loss {vl:.6f} (step {step}, {time.time() - t0:.0f} s)", flush=True)
             save()
@@ -512,6 +537,8 @@ def main():
                    help="experimental: exact CPU permutation uploaded once per epoch (8*N extra device bytes)")
     p.add_argument("--fused-adamw", action="store_true",
                    help="experimental: PyTorch native fused AdamW; separate fresh run, deterministic/export gates")
+    p.add_argument("--decoded-cache", choices=("none","validation","all"), default="none",
+                   help="experimental lossless int16 decoded GPU cache, 264 bytes/row, fixed VRAM reserve")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--checkpoint-every", type=int, default=0, help="steps between mid-epoch checkpoints (0 = per epoch only)")

@@ -237,7 +237,16 @@ int Search::qsearch(int alpha, int beta, int ply) {
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && see_ge(pos_, m, 0)) l.add(m);
+    if (m.is_capture() && see_ge(pos_, m, 0)) {
+      // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
+      // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
+      if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
+        const int p = pos_.piece_on(m.to());
+        const int victim = p == NO_PIECE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(p)];  // en passant: empty target square
+        if (best + victim + params.qdelta_margin <= alpha) continue;
+      }
+      l.add(m);
+    }
   }
   int scores[256];
   score_moves(l, scores, ply, tt_move);

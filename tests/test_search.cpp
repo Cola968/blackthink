@@ -310,6 +310,8 @@ int main() {
       walk(2);
     }
     check(mism == 0, "pseudo-legal + move_is_legal equals generate_legal on all test positions (depth 2)");
+  }
+
   {  // search-extension options (P2): off = V0.4 node count; each on = deterministic, legal move, different tree
     Position p;
     p.set_fen("r1bq1rk1/ppp2ppp/2n2n2/3pp3/1bPP4/2N1PN2/PP3PPP/R1BQKB1R w KQ - 0 7");

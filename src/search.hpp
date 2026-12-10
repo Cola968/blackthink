@@ -58,6 +58,8 @@ struct SearchParams {
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
   int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
   int cont4 = 0;         // continuation history also on the move four plies back
+  int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
+  int qdelta_margin = 200;
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move

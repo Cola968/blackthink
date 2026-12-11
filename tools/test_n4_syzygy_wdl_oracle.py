@@ -23,6 +23,8 @@ def move_value(tb, board, move):
     child.push(move)
     if child.is_checkmate():
         return 2, 1
+    if child.is_insufficient_material() or child.is_stalemate():
+        return 0, 0
     wdl = -tb.probe_wdl(child)
     if not wdl:
         return 0, 0
@@ -106,7 +108,7 @@ def check_promotion_at_clock(tb, engine):
 
 def check_rule50_score(engine):
     """Same winning material, different clock/rule: UCI must expose the result."""
-    seed = chess.Board("8/8/8/8/8/2K5/2Q5/k7 w - - 0 1")
+    seed = chess.Board("7K/5Q2/8/8/8/8/8/k7 w - - 0 1")
     count = 0
     try:
         for original in (seed, seed.mirror()):
@@ -129,6 +131,26 @@ def check_rule50_score(engine):
     finally:
         engine.configure({"Syzygy50MoveRule": True})
     return count
+
+
+def check_repetition(tb, engine):
+    board = chess.Board("6K1/5Q2/8/8/8/8/8/k7 b - - 0 1")
+    for uci in ("a1b1", "g8h8", "b1a1", "h8g8", "a1b1", "g8h8", "b1a1"):
+        move = chess.Move.from_uci(uci)
+        require(move in board.legal_moves, ("fixture history", board.fen(), uci))
+        board.push(move)
+    repeating = chess.Move.from_uci("h8g8")
+    child = board.copy()
+    child.push(repeating)
+    require(child.is_repetition(3) and not board.is_repetition(3),
+            ("fixture repetition", board.fen()))
+    require(tb.probe_wdl(board) == 2, ("fixture must be winning", board.fen()))
+    chosen = play(engine, board)
+    child = board.copy()
+    child.push(chosen)
+    require(not child.is_repetition(3) and -tb.probe_wdl(child) == 2,
+            ("winning side chose repetition/lost win", board.fen(), chosen))
+    return 1
 
 
 def main():
@@ -163,7 +185,7 @@ def main():
                 engine.configure({"Threads": 1})
             for board in cases.values():
                 check_zero_clock(tb, engine, board)
-            count = len(cases) + check_mate_at_clock(engine) + check_rule50_score(engine)
+            count = len(cases) + check_mate_at_clock(engine) + check_rule50_score(engine) + check_repetition(tb, engine)
             if args.extended:
                 count += check_promotion_at_clock(tb, engine)
     print(f"Independent WDL/DTZ/50-move gate passed: {count} positions")

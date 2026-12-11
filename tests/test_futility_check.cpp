@@ -35,7 +35,7 @@ static int node_score(int futility) {
     for (Move m : l) if (m.str() == "d1c1") ttm = m;
   }
   check(!(ttm == Move()), "TT move d1c1 is legal");
-  s.tt.store(p.key(), ttm, -50, 0, BOUND_LOWER);
+  s.tt.store(p.key(), std::uint8_t(p.halfmove), ttm, -50, 0, BOUND_LOWER);
   return s.negamax(1, 0, 1, 1);
 }
 

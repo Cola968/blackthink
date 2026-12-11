@@ -17,6 +17,7 @@ TTEntry TranspositionTable::unpack(U64 key, U64 d) {
   e.depth = std::int8_t((d >> 32) & 0xFF);
   e.bound = std::uint8_t((d >> 40) & 0xFF);
   e.generation = std::uint8_t((d >> 48) & 0xFF);
+  e.halfmove = std::uint8_t(d >> 56);
   return e;
 }
 
@@ -34,28 +35,35 @@ void TranspositionTable::clear() {
   s_->generation.store(0, std::memory_order_relaxed);
 }
 
-bool TranspositionTable::probe(U64 key, TTEntry& out) const {
+// Rule-50 context only matters when a 50-move draw can be reached inside the search horizon: below the threshold every position shares one
+// bucket (full transposition sharing, no search-efficiency loss), from the threshold on the exact halfmove clock separates entries. The bucket is
+// part of the 64-bit data word that the XOR key protects, so a reader can never combine a score with another thread's clock context.
+static inline std::uint8_t hm_bucket(std::uint8_t h) { return h < 64 ? std::uint8_t(0) : h; }
+
+bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) const {
+  halfmove = hm_bucket(halfmove);
   const Slot& s = s_->slots[key & mask_];
   const U64 d = s.data.load(std::memory_order_relaxed), kx = s.kx.load(std::memory_order_relaxed);
-  if ((kx ^ d) != key) return false;  // other position, or a torn pair written by two threads
+  if ((kx ^ d) != key || std::uint8_t(d >> 56) != halfmove) return false;  // other position or clock context, or a torn pair written by two threads
   TTEntry e = unpack(key, d);
   if (e.bound == BOUND_NONE) return false;
   out = e;
   return true;
 }
 
-void TranspositionTable::store(U64 key, Move m, int score, int depth, Bound bound) {
+void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound) {
+  halfmove = hm_bucket(halfmove);
   Slot& s = s_->slots[key & mask_];
   const std::uint8_t gen = s_->generation.load(std::memory_order_relaxed);
   const U64 od = s.data.load(std::memory_order_relaxed), okx = s.kx.load(std::memory_order_relaxed);
-  const bool same = (okx ^ od) == key;
+  const bool same = (okx ^ od) == key && std::uint8_t(od >> 56) == halfmove;
   const TTEntry old = unpack(key, od);
-  // Replace entries from older searches, other positions, shallower results or with an
+  // Replace entries from older searches, other positions or clock contexts, shallower results or with an
   // exact bound; otherwise keep the deeper information already stored.
   if (same && old.generation == gen && bound != BOUND_EXACT && depth < old.depth - 2) return;
   Move keep;
   keep.v = (!same || !(m == Move())) ? m.v : old.move;  // keep a known best move if none is given
-  const U64 nd = pack(keep, score, depth, bound, gen);
+  const U64 nd = pack(keep, score, depth, bound, gen) | (U64(halfmove) << 56);
   s.data.store(nd, std::memory_order_relaxed);
   s.kx.store(key ^ nd, std::memory_order_relaxed);
 }

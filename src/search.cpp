@@ -228,11 +228,11 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
 
   TTEntry e;
   Move tt_move;
-  if (tt.probe(pos_.key(), e)) {
+  if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
+    tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
     if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
       return ts;
-    tt_move = e.tt_move();
   }
   const int orig_alpha = alpha;
   Move best_move;
@@ -283,7 +283,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), best_move, score_to_tt(best, ply), 0, b);
+  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
 
@@ -331,7 +331,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   const bool has_excl = !(excluded_[ply] == Move());
   bool tt_hit = false;
   int tt_score = 0;
-  if (tt.probe(pos_.key(), e)) {
+  if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_hit = true;
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
@@ -600,7 +600,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
   // A restricted root is a different move set, not a bound for the full position.
-  if (!has_excl && !root_restricted) tt.store(pos_.key(), best_move, score_to_tt(best, ply), depth, b);
+  if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -649,7 +649,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   // to arbitrary generation order. A stale/illegal/restricted hash move cannot escape the root list.
   if (hard_ms_ >= 0) {
     TTEntry fallback;
-    if (tt.probe(pos_.key(), fallback))
+    if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), fallback))
       for (Move m : root) if (m == fallback.tt_move() && allowed(m)) { res.best = m; break; }
   }
   int max_depth = std::max(1, std::min(limits.depth, MAX_PLY - 1));

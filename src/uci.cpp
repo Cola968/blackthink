@@ -178,8 +178,13 @@ void Uci::cmd_setoption(std::istringstream& is) {
   } else if (name == "Clear Hash") {
     search_.tt.clear();
   } else if (name == "EvalMode") {
-    if (value == "nnue" || value == "hybrid") search_.ev_.set_hybrid(value == "hybrid");
-    else send("info string EvalMode: unknown value " + value);
+    if (value == "nnue" || value == "hybrid") {
+      const bool hybrid = value == "hybrid";
+      if (search_.ev_.hybrid() != hybrid) {
+        search_.ev_.set_hybrid(hybrid);
+        search_.clear();  // old evaluator TT bounds and learned history are invalid
+      }
+    } else send("info string EvalMode: unknown value " + value);
   } else if (const Tunable* t = find_tunable(name)) {
     try {
       search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
@@ -196,6 +201,8 @@ void Uci::cmd_setoption(std::istringstream& is) {
       else send("info string EvalFile loaded: hidden " + std::to_string(net_->hidden));
     }
     search_.ev_.set_network(net_);
+    // Reloading the same path or falling back to classical changes score identity.
+    search_.clear();
   }
   // "Ponder" only tells us the GUI may send "go ponder"; nothing to store.
 }
@@ -283,6 +290,7 @@ void Uci::cmd_go(std::istringstream& is) {
       for (int i = 0; i < threads_ - 1; ++i)
         workers.emplace_back([this, i, pos, hist, hl] { helpers_[std::size_t(i)]->run(pos, hist, hl, {}, false); });
     }
+    if (smp) send("info string smp workers " + std::to_string(workers.size() + 1));  // actual number of search threads of this search (main + helpers)
     SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); }, true);
     for (auto& h : helpers_) h->stop = true;  // main finished (time, depth, stop): every helper aborts at its next check
     for (auto& w : workers) w.join();

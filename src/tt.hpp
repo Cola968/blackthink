@@ -16,6 +16,7 @@ struct TTEntry {
   std::int8_t depth = 0;
   std::uint8_t bound = BOUND_NONE;
   std::uint8_t generation = 0;
+  std::uint8_t halfmove = 0;  // rule-50 context; position Zobrist key intentionally omits this counter
   Move tt_move() const { Move m; m.v = move; return m; }
 };
 static_assert(sizeof(TTEntry) == 16, "TTEntry should stay 16 bytes");
@@ -32,8 +33,8 @@ class TranspositionTable {
   void resize(std::size_t mb);  // rounds down to a power-of-two entry count; clears the table (detaches from any sharing copy)
   void clear();
   void new_search() { s_->generation.fetch_add(1, std::memory_order_relaxed); }
-  bool probe(U64 key, TTEntry& out) const;
-  void store(U64 key, Move m, int score, int depth, Bound bound);
+  bool probe(U64 key, std::uint8_t halfmove, TTEntry& out) const;
+  void store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound);
   int hashfull() const;  // permille of sampled slots used in the current search
   std::size_t entries() const { return s_->slots.size(); }
   // Lazy SMP helper threads search through a copy that shares this table's storage (and generation counter).
@@ -45,6 +46,7 @@ class TranspositionTable {
     std::vector<Slot> slots;
     std::atomic<std::uint8_t> generation{0};
   };
+  static_assert(sizeof(Slot) == 16, "a TT slot (key XOR data + data) must stay 16 bytes");
   std::shared_ptr<Storage> s_;
   std::size_t mask_ = 0;
   static U64 pack(Move m, int score, int depth, Bound b, std::uint8_t gen);

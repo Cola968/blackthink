@@ -17,7 +17,7 @@ if __name__ == "__main__":
     c.G.mkdir(exist_ok=True)
     gate5 = c.OUT / "gate5/chain.log"
     while not (gate5.exists() and "end H512 eval" in gate5.read_text(encoding="utf-8", errors="replace")): time.sleep(30)
-    cal = c.WORK / "calibration-v12-strong/run1/DONE"  # external calibration runs first, on the least loaded CPU
+    cal = c.WORK / "calibration-v12-strong/run1/DONE2"  # external calibration runs first, on the least loaded CPU
     while not cal.exists(): time.sleep(30)
     sel = set(sys.argv[1:]); base = [("EvalFile", c.B1), ("Hash", 128)]
     c.log("start search option SPRTs (STC 3+0.03, same binary, one option on)")

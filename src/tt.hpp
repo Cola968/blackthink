@@ -14,6 +14,7 @@ struct TTEntry {
   std::int8_t depth = 0;
   std::uint8_t bound = BOUND_NONE;
   std::uint8_t generation = 0;
+  std::uint8_t halfmove = 0;  // rule-50 context; position Zobrist key intentionally omits this counter
   Move tt_move() const { Move m; m.v = move; return m; }
 };
 static_assert(sizeof(TTEntry) == 16, "TTEntry should stay 16 bytes");
@@ -27,8 +28,8 @@ class TranspositionTable {
   void resize(std::size_t mb);  // rounds down to a power-of-two entry count; clears the table
   void clear();
   void new_search() { ++generation_; }
-  bool probe(U64 key, TTEntry& out) const;
-  void store(U64 key, Move m, int score, int depth, Bound bound);
+  bool probe(U64 key, std::uint8_t halfmove, TTEntry& out) const;
+  void store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound);
   int hashfull() const;  // permille of sampled slots used in the current search
   std::size_t entries() const { return table_.size(); }
 

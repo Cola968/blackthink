@@ -19,21 +19,22 @@ void TranspositionTable::clear() {
   generation_ = 0;
 }
 
-bool TranspositionTable::probe(U64 key, TTEntry& out) const {
+bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) const {
   const TTEntry& e = table_[key & mask_];
-  if (e.bound == BOUND_NONE || e.key != key) return false;
+  if (e.bound == BOUND_NONE || e.key != key || e.halfmove != halfmove) return false;
   out = e;
   return true;
 }
 
-void TranspositionTable::store(U64 key, Move m, int score, int depth, Bound bound) {
+void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound) {
   TTEntry& e = table_[key & mask_];
   // Replace entries from older searches, other positions, shallower results or with an
   // exact bound; otherwise keep the deeper information already stored.
-  bool same = e.key == key;
+  bool same = e.key == key && e.halfmove == halfmove;
   if (same && e.generation == generation_ && bound != BOUND_EXACT && depth < e.depth - 2) return;
   if (!same || !(m == Move())) e.move = m.v;  // keep a known best move if none is given
   e.key = key;
+  e.halfmove = halfmove;
   e.score = std::int16_t(score);
   e.depth = std::int8_t(std::clamp(depth, -1, 127));
   e.bound = bound;

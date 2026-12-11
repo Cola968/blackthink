@@ -83,18 +83,23 @@ int main() {
     TranspositionTable tt(1);
     check(tt.entries() == 65536, "1 MB table has 65536 16-byte entries (" + std::to_string(tt.entries()) + ")");
     Move m(12, 28, DOUBLE_PUSH);
-    tt.store(0x1234567890ABCDEFULL, m, 42, 7, BOUND_EXACT);
+    constexpr U64 key = 0x1234567890ABCDEFULL;
+    tt.store(key, 17, m, 42, 7, BOUND_EXACT);
     TTEntry e;
-    check(tt.probe(0x1234567890ABCDEFULL, e) && e.tt_move() == m && e.score == 42 && e.depth == 7 && e.bound == BOUND_EXACT,
+    check(tt.probe(key, 17, e) && e.tt_move() == m && e.score == 42 && e.depth == 7 && e.bound == BOUND_EXACT,
           "TT store/probe round trip");
-    check(!tt.probe(0x1234567890ABCDEFULL ^ (1ULL << 40), e), "TT rejects a different key in the same slot");
-    tt.store(0x1234567890ABCDEFULL, Move(), 10, 2, BOUND_UPPER);  // shallow, non-exact: keeps deeper entry
-    check(tt.probe(0x1234567890ABCDEFULL, e) && e.depth == 7 && e.tt_move() == m, "TT keeps deeper entry of same search");
+    check(!tt.probe(key, 18, e), "TT rejects a different halfmove context");
+    check(!tt.probe(key ^ (1ULL << 40), 17, e), "TT rejects a different key in the same slot");
+    tt.store(key, 17, Move(), 10, 2, BOUND_UPPER);  // shallow, non-exact: keeps deeper entry
+    check(tt.probe(key, 17, e) && e.depth == 7 && e.tt_move() == m, "TT keeps deeper entry of same search");
     tt.new_search();
-    tt.store(0x1234567890ABCDEFULL, Move(), 10, 2, BOUND_UPPER);  // older generation: replaced, move kept
-    check(tt.probe(0x1234567890ABCDEFULL, e) && e.depth == 2 && e.tt_move() == m, "TT replaces old-generation entry, keeps move");
+    tt.store(key, 17, Move(), 10, 2, BOUND_UPPER);  // older generation: replaced, move kept
+    check(tt.probe(key, 17, e) && e.depth == 2 && e.tt_move() == m, "TT replaces old-generation entry, keeps move");
+    tt.store(key, 99, Move(1, 2, QUIET), 22, 8, BOUND_EXACT);
+    check(tt.probe(key, 99, e) && e.score == 22 && !tt.probe(key, 17, e),
+          "same Zobrist key with another rule-50 clock replaces the mismatched context");
     tt.clear();
-    check(!tt.probe(0x1234567890ABCDEFULL, e), "TT clear");
+    check(!tt.probe(key, 99, e), "TT clear");
     int mate_in_3_at_ply_4 = VALUE_MATE - 9;  // mate delivered at ply 9 from the root
     check(score_from_tt(score_to_tt(mate_in_3_at_ply_4, 4), 4) == mate_in_3_at_ply_4 &&
               score_to_tt(mate_in_3_at_ply_4, 4) == VALUE_MATE - 5 &&
@@ -221,37 +226,56 @@ int main() {
     check(r.score < -500, "twofold repetition with game history is not a draw (" + format_score(r.score) + ")");
   }
   {
-    // The TT hash intentionally omits the halfmove clock. A stale exact score for
-    // this same placement at clock 0 must not override a position at clock 99.
-    Position root, child;
-    check(root.set_fen("7k/8/8/8/8/8/P7/K5Q1 w - - 98 80"), "rule50 TT test root FEN");
-    Move quiet = parse_uci_move(root, "g1g2");
-    child = root;
+    // Same piece placement is not the same search state when the rule-50 clock
+    // differs. Exercise all requested boundaries, bounds, and both search paths.
+    const int clocks[] = {0, 90, 95, 96, 97, 99, 100};
+    const Bound bounds[] = {BOUND_EXACT, BOUND_LOWER, BOUND_UPPER};
+    const char* bound_names[] = {"EXACT", "LOWER", "UPPER"};
+    for (int clock : clocks) {
+      Position root;
+      const int root_clock = clock == 0 ? 0 : clock - 1;
+      const std::string fen = "7k/6p1/8/8/8/8/PP6/K7 w - - " + std::to_string(root_clock) + " 1";
+      bool valid = root.set_fen(fen);
+      Move safe = parse_uci_move(root, "a2a3");
+      Move target = parse_uci_move(root, clock == 0 ? "b2b3" : "a1b1");
+      Position child = root;
+      Undo u;
+      child.make(target, u);
+      check(valid && child.halfmove == clock, "rule-50 test reaches halfmove " + std::to_string(clock));
+
+      for (bool main_search : {false, true}) for (int bi = 0; bi < 3; ++bi) {
+        Limits lim;
+        lim.depth = main_search ? 3 : 1;
+        lim.searchmoves = {safe, target};
+        Search clean(64);
+        clean.tt.store(root.key(), std::uint8_t(root_clock), safe, 0, 0, BOUND_UPPER);
+        auto expected = clean.run(root, {}, lim);
+
+        Search tagged(64);
+        tagged.tt.store(root.key(), std::uint8_t(root_clock), safe, 0, 0, BOUND_UPPER);
+        const std::uint8_t wrong_clock = std::uint8_t(clock == 0 ? 1 : 0);
+        const int score = bounds[bi] == BOUND_LOWER ? 5000 : -5000;
+        tagged.tt.store(child.key(), wrong_clock, Move(), score, 10, bounds[bi]);
+        auto actual = tagged.run(root, {}, lim);
+        check(actual.best == expected.best && actual.score == expected.score && actual.nodes == expected.nodes,
+              std::string(main_search ? "main" : "qsearch") + " rejects wrong-clock " + bound_names[bi] +
+                  " at halfmove " + std::to_string(clock));
+      }
+    }
+
+    // Irreversible moves reset the clock, so their resulting TT context is again zero.
+    Position p;
+    check(p.set_fen("7k/6p1/8/8/8/8/PP6/K7 w - - 99 1"), "rule-50 reset FEN");
     Undo u;
-    child.make(quiet, u);
-    Position low_clock;
-    low_clock.set_fen("7k/8/8/8/8/8/P7/K5Q1 w - - 0 80");
-    low_clock.make(quiet, u);
-    check(child.halfmove == 99 && child.key() == low_clock.key(),
-          "same board hash omits halfmove count (99 vs 1)");
-
-    Limits lim;
-    lim.depth = 1;
-    lim.searchmoves = {quiet};
-    Search clean;
-    auto expected = clean.run(root, {}, lim);
-    Search stale;
-    stale.tt.store(child.key(), Move(), -5000, 100, BOUND_EXACT);
-    auto actual = stale.run(root, {}, lim);
-    check(actual.score == expected.score,
-          "qsearch ignores stale exact TT score near 50-move limit (" + format_score(actual.score) +
-              " vs clean " + format_score(expected.score) + ")");
-
-    Search no_store;
-    auto r = no_store.run(root, {}, lim);
-    TTEntry e;
-    check(!no_store.tt.probe(root.key(), e) && !no_store.tt.probe(child.key(), e),
-          "near-50-move nodes are not stored in clock-agnostic TT (" + std::to_string(r.nodes) + " nodes)");
+    p.make(parse_uci_move(p, "a2a3"), u);
+    check(p.halfmove == 0, "pawn move resets halfmove clock");
+    Position capture;
+    check(capture.set_fen("7k/7p/8/8/8/8/8/K6R w - - 99 1"), "capture reset FEN");
+    Move take = parse_uci_move(capture, "h1h7");
+    if (!(take == Move())) {
+      capture.make(take, u);
+      check(capture.halfmove == 0, "capture resets halfmove clock");
+    } else check(false, "capture reset move is legal");
   }
 
   // --- limits and control ---
@@ -286,7 +310,7 @@ int main() {
     auto emergency = std::make_unique<Search>();
     Limits tiny; tiny.movetime = 1; tiny.move_overhead = 0;
     Move known = parse_uci_move(p, "e2e4");
-    emergency->tt.store(p.key(), known, 0, 3, BOUND_EXACT);
+    emergency->tt.store(p.key(), std::uint8_t(p.halfmove), known, 0, 3, BOUND_EXACT);
     emergency->stop = true;
     auto er = emergency->run(p, {}, tiny);
     check(er.depth == 0 && er.best == known, "deadline fallback uses legal cached move");
@@ -294,7 +318,7 @@ int main() {
     er = emergency->run(p, {}, tiny);
     check(er.best.str() == "h2h3", "deadline fallback respects restricted root");
     tiny.searchmoves.clear();
-    emergency->tt.store(p.key(), Move(0, 63, QUIET), 0, 3, BOUND_EXACT);
+    emergency->tt.store(p.key(), std::uint8_t(p.halfmove), Move(0, 63, QUIET), 0, 3, BOUND_EXACT);
     er = emergency->run(p, {}, tiny);
     check(!(parse_uci_move(p, er.best.str()) == Move()), "deadline fallback ignores illegal cached move");
     Search s3;

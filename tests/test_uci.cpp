@@ -120,6 +120,18 @@ int main() {
   uci.wait();
   bm = bestmove(buf.take());
   check(bm == "h2h3" || bm == "a2a3", "searchmoves respected: " + bm);
+  uci.command("position startpos");
+  uci.command("go searchmoves e2e4 depth 2");
+  uci.wait();
+  check(bestmove(buf.take()) == "e2e4", "searchmoves before another go keyword");
+  for (const char* command : {"go depth 2 searchmoves", "go depth 2 searchmoves e2e5",
+                              "go searchmoves e2e4 e2e5 depth 2"}) {
+    uci.command(command);
+    uci.wait();
+    out = buf.take();
+    check(bestmove(out) == "0000" && has(out, "invalid searchmoves"),
+          std::string("malformed restriction fails closed: ") + command);
+  }
 
   // movetime
   auto t0 = steady_clock::now();

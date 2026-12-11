@@ -19,7 +19,12 @@ void TranspositionTable::clear() {
   generation_ = 0;
 }
 
+// Rule-50 context only matters when a 50-move draw can be reached inside the search horizon: below the threshold every position shares one
+// bucket (full transposition sharing, no search-efficiency loss), from the threshold on the exact halfmove clock separates entries.
+static inline std::uint8_t hm_bucket(std::uint8_t h) { return h < 64 ? std::uint8_t(0) : h; }
+
 bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) const {
+  halfmove = hm_bucket(halfmove);
   const TTEntry& e = table_[key & mask_];
   if (e.bound == BOUND_NONE || e.key != key || e.halfmove != halfmove) return false;
   out = e;
@@ -27,6 +32,7 @@ bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) con
 }
 
 void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound) {
+  halfmove = hm_bucket(halfmove);
   TTEntry& e = table_[key & mask_];
   // Replace entries from older searches, other positions, shallower results or with an
   // exact bound; otherwise keep the deeper information already stored.

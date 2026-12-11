@@ -84,19 +84,19 @@ int main() {
     check(tt.entries() == 65536, "1 MB table has 65536 16-byte entries (" + std::to_string(tt.entries()) + ")");
     Move m(12, 28, DOUBLE_PUSH);
     constexpr U64 key = 0x1234567890ABCDEFULL;
-    tt.store(key, 17, m, 42, 7, BOUND_EXACT);
+    tt.store(key, 70, m, 42, 7, BOUND_EXACT);
     TTEntry e;
-    check(tt.probe(key, 17, e) && e.tt_move() == m && e.score == 42 && e.depth == 7 && e.bound == BOUND_EXACT,
+    check(tt.probe(key, 70, e) && e.tt_move() == m && e.score == 42 && e.depth == 7 && e.bound == BOUND_EXACT,
           "TT store/probe round trip");
-    check(!tt.probe(key, 18, e), "TT rejects a different halfmove context");
+    check(!tt.probe(key, 71, e) && tt.probe(key, 3, e) == false && tt.probe(key, 70, e), "TT rejects a different halfmove context (clock buckets: below 64 shared, from 64 exact)");
     check(!tt.probe(key ^ (1ULL << 40), 17, e), "TT rejects a different key in the same slot");
-    tt.store(key, 17, Move(), 10, 2, BOUND_UPPER);  // shallow, non-exact: keeps deeper entry
-    check(tt.probe(key, 17, e) && e.depth == 7 && e.tt_move() == m, "TT keeps deeper entry of same search");
+    tt.store(key, 70, Move(), 10, 2, BOUND_UPPER);  // shallow, non-exact: keeps deeper entry
+    check(tt.probe(key, 70, e) && e.depth == 7 && e.tt_move() == m, "TT keeps deeper entry of same search");
     tt.new_search();
-    tt.store(key, 17, Move(), 10, 2, BOUND_UPPER);  // older generation: replaced, move kept
-    check(tt.probe(key, 17, e) && e.depth == 2 && e.tt_move() == m, "TT replaces old-generation entry, keeps move");
+    tt.store(key, 70, Move(), 10, 2, BOUND_UPPER);  // older generation: replaced, move kept
+    check(tt.probe(key, 70, e) && e.depth == 2 && e.tt_move() == m, "TT replaces old-generation entry, keeps move");
     tt.store(key, 99, Move(1, 2, QUIET), 22, 8, BOUND_EXACT);
-    check(tt.probe(key, 99, e) && e.score == 22 && !tt.probe(key, 17, e),
+    check(tt.probe(key, 99, e) && e.score == 22 && !tt.probe(key, 70, e),
           "same Zobrist key with another rule-50 clock replaces the mismatched context");
     tt.clear();
     check(!tt.probe(key, 99, e), "TT clear");
@@ -253,7 +253,7 @@ int main() {
 
         Search tagged(64);
         tagged.tt.store(root.key(), std::uint8_t(root_clock), safe, 0, 0, BOUND_UPPER);
-        const std::uint8_t wrong_clock = std::uint8_t(clock == 0 ? 1 : 0);
+        const std::uint8_t wrong_clock = std::uint8_t(clock == 0 ? 70 : 0);
         const int score = bounds[bi] == BOUND_LOWER ? 5000 : -5000;
         tagged.tt.store(child.key(), wrong_clock, Move(), score, 10, bounds[bi]);
         auto actual = tagged.run(root, {}, lim);

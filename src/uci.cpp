@@ -267,7 +267,11 @@ void Uci::cmd_go(std::istringstream& is) {
     if (!syzygy_path_.empty() && lim.depth >= syzygy_probe_depth_ && !lim.mate &&
         !lim.infinite && !lim.ponder && !lim.nodes && lim.searchmoves.empty()) {
       r.best=syzygy_root(pos,hist,syzygy_path_,r.score,syzygy50_);
-      if (r.best!=Move()) send("info string Syzygy root hit");
+      if (r.best!=Move()) {
+        send("info string Syzygy root hit");
+        // Root-only probe: report a TB score, not a fictional search depth or mate distance.
+        send("info depth 0 score " + format_score(r.score) + " tbhits 1 pv " + r.best.str());
+      }
     }
     if (r.best==Move()) r=search_.run(pos,hist,lim,[this](const std::string& s) { send(s); });
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).

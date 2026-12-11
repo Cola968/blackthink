@@ -328,7 +328,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
     tt_score = ts;
-    if (!has_excl && !pv_node && e.depth >= depth &&
+    if (!params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return has_legal_move(pos_, in_check) ? ts : in_check ? -VALUE_MATE + ply : 0;
   }
@@ -379,7 +379,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // (blocked positions where every move hurts), never twice in a row, and from depth 10 a
   // cutoff must be confirmed by a reduced search without null moves.
   constexpr int NMP_MIN_MOVES = 4;
-  if (!has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
+  if (!params.diag_no_nmp && !has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
       static_eval >= beta) {
     int R = params.nmp_base + depth / params.nmp_div;
@@ -499,6 +499,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
         r = std::clamp(r, 0, depth - 2);
+        if (params.diag_no_lmr) r = 0;
       }
     }
     // Principal variation search: the first move gets the full window; later moves are

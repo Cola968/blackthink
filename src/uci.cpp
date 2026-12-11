@@ -17,7 +17,7 @@ const std::vector<Tunable>& tunables() {
       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
       {"HistGravity", &SearchParams::hist_gravity, 0, 0, 1},     {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},             {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
-      {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},   
+      {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},   {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1}, {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1}, {"DiagNoTTCut", &SearchParams::diag_no_ttcut, 0, 0, 1},   
       {"NodeTM", &SearchParams::node_tm, 0, 0, 1},       {"QDelta", &SearchParams::qdelta, 0, 0, 1},
       {"QDeltaMargin", &SearchParams::qdelta_margin, 200, 50, 600},
       {"HistPrune", &SearchParams::hist_prune, 0, 0, 1}, {"HistPruneMargin", &SearchParams::hist_prune_margin, 2500, 200, 20000},
@@ -125,6 +125,8 @@ bool Uci::command(const std::string& line) {
     e.reset(pos_);
     send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.hybrid() ? "NNUE+classical" : "NNUE") : "classical") + ")");
     if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
+  } else if (tok == "accmismatch") {  // diagnostic: incremental-vs-refresh accumulator mismatches counted since DiagVerifyAcc was enabled
+    send("info string accmismatch " + std::to_string(Evaluator::verify_mismatches()));
   } else if (tok == "see") {  // diagnostic: exact static exchange value of a legal move
     std::string mv;
     is >> mv;
@@ -167,6 +169,8 @@ void Uci::cmd_setoption(std::istringstream& is) {
       search_.tt.resize(TranspositionTable::DEFAULT_MB);
       send("info string Hash allocation failed, using default size");
     } catch (...) {}
+  } else if (name == "DiagVerifyAcc") {
+    Evaluator::set_verify(value == "true" || value == "1");
   } else if (name == "Clear Hash") {
     search_.tt.clear();
   } else if (name == "EvalMode") {

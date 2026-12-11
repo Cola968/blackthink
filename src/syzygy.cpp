@@ -80,6 +80,7 @@ Move syzygy_root(Position pos, const std::vector<U64>& history,
   if (!s.load(path) || std::popcount(pos.occupied()) > int(TB_LARGEST)) return {};
   auto bb = [&](PieceType t) { return pos.pieces(WHITE,t) | pos.pieces(BLACK,t); };
   unsigned results[TB_MAX_MOVES];
+  std::fill_n(results, TB_MAX_MOVES, TB_RESULT_FAILED);
   unsigned root = tb_probe_root(pos.occupied(WHITE), pos.occupied(BLACK),
       bb(KING), bb(QUEEN), bb(ROOK), bb(BISHOP), bb(KNIGHT), bb(PAWN),
       rule50 ? unsigned(pos.halfmove) : 0u, unsigned(pos.castling),
@@ -88,15 +89,20 @@ Move syzygy_root(Position pos, const std::vector<U64>& history,
   Move best;
   std::tuple<int,int,int> bestRank{-1,-9999,-9999};
   int count=0;
+  std::array<bool, 256> seen{};
+  if (legal.n > int(seen.size())) return {};
   for (int i=0; i<TB_MAX_MOVES && results[i]!=TB_RESULT_FAILED; ++i) {
     unsigned r=results[i];
     int promo=TB_GET_PROMOTES(r);
-    Move m;
-    for (Move x:legal) {
+    int index=-1;
+    for (int j=0; j<legal.n; ++j) {
+      Move x=legal.m[j];
       int p=x.is_promo() ? QUEEN-x.promo_type()+1 : 0;
-      if (x.from()==int(TB_GET_FROM(r)) && x.to()==int(TB_GET_TO(r)) && p==promo) { m=x; break; }
+      if (x.from()==int(TB_GET_FROM(r)) && x.to()==int(TB_GET_TO(r)) && p==promo) { index=j; break; }
     }
-    if (m==Move()) return {}; // reject any encoding mismatch
+    if (index<0 || seen[index]) return {}; // require one result per distinct legal move
+    seen[index]=true;
+    Move m=legal.m[index];
     ++count;
     int w=TB_GET_WDL(r);
     int dtz=TB_GET_DTZ(r);

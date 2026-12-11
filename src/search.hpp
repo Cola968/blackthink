@@ -107,8 +107,11 @@ class Search {
   void prepare_clock(bool ponder);  // set before starting an asynchronous UCI search
   void ponderhit();                    // switch from pondering to normal timed search
 
-  // Resets heuristics and the transposition table between games (ucinewgame).
+  // Resets heuristics and the transposition table between games (ucinewgame). A Lazy SMP helper keeps the shared table untouched.
   void clear();
+  // Lazy SMP helper (id >= 1): searches through a table shared with the main search, prints nothing, never advances the table generation and
+  // skips iterations in the staggered pattern of the standard Lazy SMP scheme; id 0 = main search.
+  void set_helper(int id) { helper_id_ = id; }
   TranspositionTable tt;
   // Evaluation: classical by default; a loaded network switches to NNUE. Only between searches.
   Evaluator ev_;
@@ -163,6 +166,7 @@ class Search {
   int lmr16_[64][64] = {};            // fractional table, 1/16 ply
   int prior_red_[MAX_PLY + 2] = {};  // reduction (plies) the parent applied to the move leading to this ply
   int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)
+  int helper_id_ = 0;                  // 0 = main search thread
 };
 
 std::string format_score(int score);  // "cp 23" or "mate -3"

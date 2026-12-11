@@ -27,7 +27,7 @@ void Search::clear() {
   std::fill(corr_cont2_.begin(), corr_cont2_.end(), std::int16_t(0));
   std::memset(capt_hist_, 0, sizeof(capt_hist_));
   for (auto& k : killers_) k[0] = k[1] = Move();
-  tt.clear();
+  if (!helper_id_) tt.clear();
 }
 
 static std::int64_t now_ms() {
@@ -609,7 +609,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   nodes_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
-  tt.new_search();
+  if (!helper_id_) tt.new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).
   soft_ms_ = hard_ms_ = -1;
@@ -653,7 +653,15 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
 
+  // Standard Lazy SMP iteration skipping: helper k skips iteration `depth` in blocks (size/phase tables of the usual scheme) so the threads spread over
+  // neighbouring depths instead of repeating the main search.
+  static constexpr int SKIP_SIZE[] = {1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
+  static constexpr int SKIP_PHASE[] = {0, 1, 0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 6, 7};
   for (int depth = 1; depth <= max_depth; ++depth) {
+    if (helper_id_) {
+      const int k = (helper_id_ - 1) % 20;
+      if (depth > 1 && ((depth + SKIP_PHASE[k]) / SKIP_SIZE[k]) % 2) continue;
+    }
     // Root setup and synchronous info output can consume the rest of the clock.
     // Do not begin another iteration after the hard deadline.
     if (stop || (hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_)) break;

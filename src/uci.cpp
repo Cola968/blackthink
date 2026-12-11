@@ -81,6 +81,7 @@ bool Uci::command(const std::string& line) {
     send("id author Blackthink contributors");
     send("option name Hash type spin default " + std::to_string(TranspositionTable::DEFAULT_MB) + " min 1 max " +
          std::to_string(TranspositionTable::MAX_MB));
+    send("option name Threads type spin default 1 min 1 max 64");
     send("option name Clear Hash type button");
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
@@ -96,6 +97,7 @@ bool Uci::command(const std::string& line) {
   } else if (tok == "ucinewgame") {
     stop_search();
     search_.clear();
+    for (auto& h : helpers_) h->clear();
     pos_ = Position();
     history_.clear();
   } else if (tok == "setoption") {
@@ -171,6 +173,8 @@ void Uci::cmd_setoption(std::istringstream& is) {
     } catch (...) {}
   } else if (name == "DiagVerifyAcc") {
     Evaluator::set_verify(value == "true" || value == "1");
+  } else if (name == "Threads") {
+    try { threads_ = int(std::clamp(std::stoi(value), 1, 64)); } catch (...) {}
   } else if (name == "Clear Hash") {
     search_.tt.clear();
   } else if (name == "EvalMode") {
@@ -254,8 +258,34 @@ void Uci::cmd_go(std::istringstream& is) {
   search_.prepare_clock(lim.ponder);
   Position pos = pos_;
   std::vector<U64> hist = history_;
-  thread_ = std::thread([this, pos, hist, lim] {
+  // Lazy SMP: helpers search the same position through the shared table and are stopped when the main search is done. Fixed-node, mate and
+  // restricted-root searches stay single-threaded so their node budget and searchmoves semantics are preserved.
+  const bool smp = threads_ > 1 && !lim.nodes && lim.mate <= 0 && lim.searchmoves.empty();
+  if (smp) {
+    while (int(helpers_.size()) < threads_ - 1) helpers_.push_back(std::make_unique<Search>(1));
+    for (int i = 0; i < threads_ - 1; ++i) {
+      Search& h = *helpers_[std::size_t(i)];
+      h.set_helper(i + 1);
+      h.params = search_.params;
+      h.apply_params();
+      h.ev_.set_network(net_);
+      h.ev_.set_hybrid(search_.ev_.hybrid());
+      h.tt = search_.tt.share();
+      h.stop = false;
+    }
+  }
+  thread_ = std::thread([this, pos, hist, lim, smp] {
+    std::vector<std::thread> workers;
+    if (smp) {
+      Limits hl;
+      hl.infinite = true;
+      hl.depth = lim.depth;
+      for (int i = 0; i < threads_ - 1; ++i)
+        workers.emplace_back([this, i, pos, hist, hl] { helpers_[std::size_t(i)]->run(pos, hist, hl, {}, false); });
+    }
     SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); }, true);
+    for (auto& h : helpers_) h->stop = true;  // main finished (time, depth, stop): every helper aborts at its next check
+    for (auto& w : workers) w.join();
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));

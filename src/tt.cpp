@@ -4,45 +4,69 @@
 
 namespace bt {
 
+U64 TranspositionTable::pack(Move m, int score, int depth, Bound b, std::uint8_t gen) {
+  return U64(m.v) | (U64(std::uint16_t(std::int16_t(score))) << 16) | (U64(std::uint8_t(std::int8_t(std::clamp(depth, -1, 127)))) << 32) |
+         (U64(std::uint8_t(b)) << 40) | (U64(gen) << 48);
+}
+
+TTEntry TranspositionTable::unpack(U64 key, U64 d) {
+  TTEntry e;
+  e.key = key;
+  e.move = std::uint16_t(d & 0xFFFF);
+  e.score = std::int16_t((d >> 16) & 0xFFFF);
+  e.depth = std::int8_t((d >> 32) & 0xFF);
+  e.bound = std::uint8_t((d >> 40) & 0xFF);
+  e.generation = std::uint8_t((d >> 48) & 0xFF);
+  return e;
+}
+
 void TranspositionTable::resize(std::size_t mb) {
   mb = std::clamp<std::size_t>(mb, 1, MAX_MB);
   std::size_t n = mb * 1024 * 1024 / sizeof(TTEntry), pow2 = 1;
   while (pow2 * 2 <= n) pow2 *= 2;
-  table_.assign(pow2, TTEntry{});
-  table_.shrink_to_fit();
+  s_ = std::make_shared<Storage>();
+  s_->slots = std::vector<Slot>(pow2);
   mask_ = pow2 - 1;
-  generation_ = 0;
 }
 
 void TranspositionTable::clear() {
-  std::fill(table_.begin(), table_.end(), TTEntry{});
-  generation_ = 0;
+  for (auto& s : s_->slots) { s.kx.store(0, std::memory_order_relaxed); s.data.store(0, std::memory_order_relaxed); }
+  s_->generation.store(0, std::memory_order_relaxed);
 }
 
 bool TranspositionTable::probe(U64 key, TTEntry& out) const {
-  const TTEntry& e = table_[key & mask_];
-  if (e.bound == BOUND_NONE || e.key != key) return false;
+  const Slot& s = s_->slots[key & mask_];
+  const U64 d = s.data.load(std::memory_order_relaxed), kx = s.kx.load(std::memory_order_relaxed);
+  if ((kx ^ d) != key) return false;  // other position, or a torn pair written by two threads
+  TTEntry e = unpack(key, d);
+  if (e.bound == BOUND_NONE) return false;
   out = e;
   return true;
 }
 
 void TranspositionTable::store(U64 key, Move m, int score, int depth, Bound bound) {
-  TTEntry& e = table_[key & mask_];
+  Slot& s = s_->slots[key & mask_];
+  const std::uint8_t gen = s_->generation.load(std::memory_order_relaxed);
+  const U64 od = s.data.load(std::memory_order_relaxed), okx = s.kx.load(std::memory_order_relaxed);
+  const bool same = (okx ^ od) == key;
+  const TTEntry old = unpack(key, od);
   // Replace entries from older searches, other positions, shallower results or with an
   // exact bound; otherwise keep the deeper information already stored.
-  bool same = e.key == key;
-  if (same && e.generation == generation_ && bound != BOUND_EXACT && depth < e.depth - 2) return;
-  if (!same || !(m == Move())) e.move = m.v;  // keep a known best move if none is given
-  e.key = key;
-  e.score = std::int16_t(score);
-  e.depth = std::int8_t(std::clamp(depth, -1, 127));
-  e.bound = bound;
-  e.generation = generation_;
+  if (same && old.generation == gen && bound != BOUND_EXACT && depth < old.depth - 2) return;
+  Move keep;
+  keep.v = (!same || !(m == Move())) ? m.v : old.move;  // keep a known best move if none is given
+  const U64 nd = pack(keep, score, depth, bound, gen);
+  s.data.store(nd, std::memory_order_relaxed);
+  s.kx.store(key ^ nd, std::memory_order_relaxed);
 }
 
 int TranspositionTable::hashfull() const {
-  int used = 0, n = int(std::min<std::size_t>(1000, table_.size()));
-  for (int i = 0; i < n; ++i) used += table_[i].bound != BOUND_NONE && table_[i].generation == generation_;
+  int used = 0, n = int(std::min<std::size_t>(1000, s_->slots.size()));
+  const std::uint8_t gen = s_->generation.load(std::memory_order_relaxed);
+  for (int i = 0; i < n; ++i) {
+    const U64 d = s_->slots[i].data.load(std::memory_order_relaxed);
+    used += ((d >> 40) & 0xFF) != BOUND_NONE && std::uint8_t((d >> 48) & 0xFF) == gen;
+  }
   return n ? used * 1000 / n : 0;
 }
 

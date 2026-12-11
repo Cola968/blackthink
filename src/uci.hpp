@@ -33,6 +33,8 @@ class Uci {
   Position pos_;
   std::vector<U64> history_;  // keys of positions before pos_
   Search search_;
+  std::vector<std::unique_ptr<Search>> helpers_;  // Lazy SMP helper searches (Threads - 1), each with its own heuristics and evaluator state
+  int threads_ = 1;
   std::thread thread_;
   int move_overhead_ = 30;
   std::shared_ptr<const nnue::Network> net_;  // null = classical evaluation

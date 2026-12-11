@@ -16,6 +16,7 @@ usage: n5_blunder_isolate.py STAGE1.json OUT.json ENGINE NET_N4 NET_B1 [NET_A3] 
 import json, sys, time
 from pathlib import Path
 import chess, chess.engine
+from n5_isolation_resume import parse_args, fingerprint, load_resume, save_checkpoint
 
 BUDGETS = (100_000, 1_000_000, 5_000_000)
 
@@ -90,17 +91,18 @@ def classify(c, gap):
 
 
 def main():
-    a = [x for x in sys.argv[1:] if not x.startswith("--")]
-    gap = int(sys.argv[sys.argv.index("--gap") + 1]) if "--gap" in sys.argv else 150
-    limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else 10 ** 9
-    games = set(sys.argv[sys.argv.index("--games") + 1].split(",")) if "--games" in sys.argv else None
-    deep = "--deep" in sys.argv
-    stage1 = json.loads(Path(a[0]).read_text()); outp = Path(a[1]); exe = a[2]
-    nets = {"N4": a[3], "B1": a[4]}
-    if len(a) > 5: nets["A3"] = a[5]
-    done = {}
-    if outp.exists(): done = {(c["game"], c["ply"]): c for c in json.loads(outp.read_text())["candidates"]}
-    cands = candidates(stage1, games)[:limit]
+    args = parse_args(sys.argv[1:])
+    gap, deep = args.gap, args.deep
+    source = args.stage1.read_bytes()
+    stage1 = json.loads(source)
+    outp = args.output
+    nets = {"N4": args.net_n4, "B1": args.net_b1}
+    if args.net_a3 is not None: nets["A3"] = args.net_a3
+    cands = candidates(stage1, args.games)[:args.limit]
+    identity = fingerprint(args.engine, nets, source, cands, BUDGETS, gap, deep, __file__)
+    done = load_resume(outp, identity, cands)
+    exe = identity["engine"]["path"]
+    nets = {n: v["path"] for n, v in identity["nets"].items()}
     engines = {n: open_engine(exe, p) for n, p in nets.items()}
     sw_eng = {"no_nmp": open_engine(exe, nets["B1"], {"DiagNoNMP": 1}), "no_lmr": open_engine(exe, nets["B1"], {"DiagNoLMR": 1}),
               "no_ttcut": open_engine(exe, nets["B1"], {"DiagNoTTCut": 1}), "classical": open_engine(exe, None),
@@ -123,9 +125,9 @@ def main():
             if deep: c["deep20M"] = score_pair(engines["B1"], b, mv, 20_000_000)
         c["class"] = classify(c, gap); results.append(c)
         if (i + 1) % 5 == 0:
-            outp.write_text(json.dumps({"gap": gap, "budgets": BUDGETS, "nets": nets, "candidates": results}, indent=1))
+            save_checkpoint(outp, identity, results)
             print(f"{i + 1}/{len(cands)} {time.time() - t0:.0f}s", flush=True)
-    outp.write_text(json.dumps({"gap": gap, "budgets": BUDGETS, "nets": nets, "candidates": results}, indent=1))
+    save_checkpoint(outp, identity, results)
     from collections import Counter
     print(Counter(c["class"].split(":")[0] for c in results))
     for e in list(engines.values()) + list(sw_eng.values()): e.quit()

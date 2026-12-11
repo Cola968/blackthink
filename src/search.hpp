@@ -52,6 +52,7 @@ struct SearchParams {
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
+  int qsee_checks = 0;   // experiment: keep checking captures rejected by material SEE in qsearch
 };
 
 class Search {

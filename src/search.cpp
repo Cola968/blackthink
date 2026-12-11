@@ -219,8 +219,17 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   MoveList l;
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
-    // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && see_ge(pos_, m, 0)) l.add(m);
+    if (!m.is_capture()) continue;
+    if (see_ge(pos_, m, 0)) { l.add(m); continue; }
+    // Material-only SEE can reject a checking sacrifice, including a mate.
+    // Isolate this arm: do not expand quiet checks or change main search.
+    if (params.qsee_checks) {
+      Undo u;
+      pos_.make(m, u);
+      const bool gives_check = pos_.in_check();
+      pos_.unmake(m, u);
+      if (gives_check) l.add(m);
+    }
   }
   int scores[256];
   score_moves(l, scores, ply, tt_move);

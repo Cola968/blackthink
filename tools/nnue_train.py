@@ -25,6 +25,10 @@ import torch
 NUM_FEATURES, PAD = 768, 768
 KING_BUCKETS = 8                                  # BT-A2 (docs/V0.5/N4-ARCH.md): 8 king buckets x 768 features
 NUM_FEATURES_KB, PAD_KB = NUM_FEATURES * KING_BUCKETS, NUM_FEATURES * KING_BUCKETS
+PAWN_FEATURES = 276                               # BT-A3 (docs/V0.5/N5-DESIGN.md): A2 + pawn-structure features; src/nnue.cpp pawn_feature_set is the reference
+NUM_FEATURES_PF = NUM_FEATURES_KB + PAWN_FEATURES
+PAD_PF = NUM_FEATURES_PF
+PAWN_SLOTS = 48                                   # at most 8 pawns per group and 6 groups
 _NPM = [0, 3, 3, 5, 9, 0]                        # non-pawn material values for output-bucket scheme 1
 BUCKETS = 8
 QA, QB, SCALE = 255, 64, 400
@@ -141,6 +145,42 @@ def load_split(pack_dir, split, max_shards=0):
     return data.reshape(-1, 32)
 
 
+def _shift(g, dr, df):
+    """out[b, r, f] = g[b, r + dr, f + df], zero outside the board. g: (B, 8, 8) bool."""
+    out = torch.zeros_like(g)
+    r0, r1 = max(0, -dr), 8 - max(0, dr)
+    f0, f1 = max(0, -df), 8 - max(0, df)
+    out[:, r0:r1, f0:f1] = g[:, r0 + dr:r1 + dr, f0 + df:f1 + df]
+    return out
+
+
+def pawn_feature_indices(own_g, opp_g):
+    """BT-A3 pawn-structure features from oriented pawn grids (B, 8, 8) [rank, file], own side moving north. Returns (B, PAWN_SLOTS) indices
+    (ascending, PAD_PF padding). Definitions are those of nnue::pawn_feature_set in src/nnue.cpp."""
+    B = own_g.shape[0]
+    dev = own_g.device
+    mid = torch.zeros(8, 8, dtype=torch.bool, device=dev)
+    mid[1:7] = True
+    pos = torch.arange(64, device=dev).view(8, 8)
+    rank = torch.arange(8, device=dev).view(8, 1).expand(8, 8)
+    file = torch.arange(8, device=dev).view(1, 8).expand(8, 8)
+    def_own = own_g & (_shift(own_g, -1, -1) | _shift(own_g, -1, 1)) & mid
+    def_opp = opp_g & (_shift(opp_g, 1, -1) | _shift(opp_g, 1, 1)) & mid
+    ph_own = own_g & _shift(own_g, 0, 1) & mid
+    ph_opp = opp_g & _shift(opp_g, 0, 1) & mid
+    d_opp = (opp_g | _shift(opp_g, 0, 1) | _shift(opp_g, 0, -1)).long()
+    ahead = torch.flip(torch.cumsum(torch.flip(d_opp, [1]), 1), [1]) - d_opp          # opponent pawns on ranks > r in files f-1..f+1
+    pass_own = own_g & (ahead == 0) & mid
+    d_own = (own_g | _shift(own_g, 0, 1) | _shift(own_g, 0, -1)).long()
+    below = torch.cumsum(d_own, 1) - d_own                                            # own pawns on ranks < r in files f-1..f+1
+    pass_opp = opp_g & (below == 0) & mid
+    i48 = pos - 8                                                                     # (rank - 1) * 8 + file
+    i42 = (rank - 1) * 7 + file
+    groups = [(def_own, 0, i48), (def_opp, 48, i48), (ph_own, 96, i42), (ph_opp, 138, i42), (pass_own, 180, i48), (pass_opp, 228, i48)]
+    cols = [torch.where(m, NUM_FEATURES_KB + base + idx.unsqueeze(0), torch.full((B, 8, 8), PAD_PF, device=dev)).reshape(B, 64) for m, base, idx in groups]
+    return torch.sort(torch.cat(cols, dim=1), dim=1)[0][:, :PAWN_SLOTS]
+
+
 def decode(rec, arch=1, scheme=0, *, include_classical=True):
     """rec: uint8 tensor (B, 32) -> dict of tensors. Pure torch, runs on any device.
     Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2): king-bucketed features
@@ -170,7 +210,14 @@ def decode(rec, arch=1, scheme=0, *, include_classical=True):
         ko = ksq ^ (56 * persp)
         bucket = ((ko >> 3) >> 1) * 2 + ((ko & 7) >> 2)           # 4 rank pairs x 2 board halves; no mirroring (exact A1 widening)
         f = bucket.unsqueeze(1) * 768 + rel * 384 + typ * 64 + osq
-        return torch.where(valid, f, torch.full_like(code, PAD_KB))
+        if arch == 2:
+            return torch.where(valid, f, torch.full_like(code, PAD_KB))
+        pawn = valid & (typ == 0)
+        pe = persp.unsqueeze(1)
+        def grid(m):
+            return torch.zeros(B, 64, dtype=torch.bool, device=dev).scatter(1, osq, m).view(B, 8, 8)
+        pf = pawn_feature_indices(grid(pawn & (color == pe)), grid(pawn & (color != pe)))
+        return torch.cat([torch.where(valid, f, torch.full_like(code, PAD_PF)), pf], dim=1)
 
     if scheme == 1:
         npm = (torch.tensor(_NPM, device=dev)[typ] * valid.long()).sum(1)
@@ -192,10 +239,10 @@ class BTNet(torch.nn.Module):
         self.hidden = hidden
         self.arch, self.scheme = arch, scheme
         self.activation = activation                       # 1 = SCReLU (c^2), 2 = pairwise (first half x second half; BT-A2 only)
-        if activation == 2 and (arch != 2 or hidden % 32):
+        if activation == 2 and (arch < 2 or hidden % 32):
             raise ValueError("pairwise activation needs --arch 2 and a hidden size divisible by 32")
         l1_in = hidden if activation == 2 else 2 * hidden
-        nf = NUM_FEATURES_KB if arch == 2 else NUM_FEATURES
+        nf = {1: NUM_FEATURES, 2: NUM_FEATURES_KB, 3: NUM_FEATURES_PF}[arch]
         self.nf = self.pad = nf
         self.qat = qat
         self.residual = residual  # prediction = classical evaluation + net (experiment H); the exported net is only the residual
@@ -288,6 +335,14 @@ def fold_factor(state):
     return out
 
 
+def widen_to_pf(state):
+    """BT-A2 weights -> BT-A3 weights computing exactly the same function: the 276 pawn-feature rows start at zero (the pad row moves behind them)."""
+    w = state["ft.weight"]
+    out = dict(state)
+    out["ft.weight"] = torch.cat([w[:NUM_FEATURES_KB], torch.zeros(PAWN_FEATURES, w.shape[1], dtype=w.dtype), w[NUM_FEATURES_KB:]], dim=0)
+    return out
+
+
 def targets(d, lam):
     soft = torch.sigmoid(d["score"] / SCALE)
     known = d["wdl"] != WDL_UNKNOWN
@@ -358,11 +413,11 @@ def train(args):
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
            **({"residual": True} if args.residual else {}),
-           **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
+           **({"bucket_scheme": args.bucket_scheme} if args.arch >= 2 else {}),
            **({"activation": "pairwise"} if args.activation == "pairwise" else {}),
            **({"factorize": True} if args.factorize else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
-           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
+           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch], "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
     if cfg_path.exists():
         if json.loads(cfg_path.read_text()) != cfg:
@@ -380,7 +435,7 @@ def train(args):
     total_steps = steps_per_epoch * args.epochs
 
     torch.manual_seed(args.seed)
-    if args.activation == "pairwise" and (args.arch != 2 or args.hidden % 32):
+    if args.activation == "pairwise" and (args.arch < 2 or args.hidden % 32):
         raise SystemExit("pairwise activation needs --arch 2 and a hidden size divisible by 32")
     if args.arch == 1 and args.bucket_scheme != 0:
         raise SystemExit("bucket scheme 1 needs --arch 2")
@@ -399,9 +454,10 @@ def train(args):
         # Warm start (N3 from N2): weights only, fresh optimizer and schedule. Same checks as Codex' implementation.
         init_state = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
         init_cfg = init_state.get("config", {})
-        want = "BT-A2" if args.arch == 2 else "BT-A1"
+        want = {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch]
         # an A1 checkpoint may seed an A2 net (function-preserving, see widen_to_kb); everything else must match exactly
-        ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0)
+        ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0) or (
+            want == "BT-A3" and init_cfg.get("arch") in ("BT-A1", "BT-A2") and args.bucket_scheme == 0)
         if (init_cfg.get("activation", "screlu") != args.activation) or (not ok_arch or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
                 or bool(init_cfg.get("residual")) != bool(args.residual)
                 or int(init_cfg.get("bucket_scheme", 0)) != args.bucket_scheme
@@ -410,8 +466,10 @@ def train(args):
         if "model" not in init_state or "ft.weight" not in init_state["model"]:
             raise SystemExit("initial checkpoint rejected: missing model weights")
         model_state = init_state["model"]
-        if want == "BT-A2" and init_cfg.get("arch") == "BT-A1":
+        if want in ("BT-A2", "BT-A3") and init_cfg.get("arch") == "BT-A1":
             model_state = widen_to_kb(model_state)
+        if want == "BT-A3" and init_cfg.get("arch") in ("BT-A1", "BT-A2"):
+            model_state = widen_to_pf(model_state)
         if args.factorize and "factor" not in model_state:
             model_state = {**model_state, "factor": torch.zeros(NUM_FEATURES, args.hidden)}
         net.load_state_dict(model_state, strict=True)
@@ -484,7 +542,7 @@ def main():
     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
     p.add_argument("--residual", action="store_true",
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
-    p.add_argument("--arch", type=int, choices=(1, 2), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4)")
+    p.add_argument("--arch", type=int, choices=(1, 2, 3), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4), 3 = BT-A3 (A2 + 276 pawn-structure features; N5)")
     p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2)")
     p.add_argument("--factorize", action="store_true", help="feature factorization: shared un-bucketed PSQ table added to every king bucket (needs --arch 2); folded at export")
     p.add_argument("--activation", choices=("screlu", "pairwise"), default="screlu", help="pairwise needs --arch 2 and hidden divisible by 32")

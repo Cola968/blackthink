@@ -1,6 +1,6 @@
 # N5 progress, part 2 (2026-12-11 afternoon) — measured results only
 
-Live bot: `ec6316c` (v5 + clock/ponder fixes, static Windows build, binary sha256 `3140311f…bf6e` ... see manifest) + N4b-B1 (`0f7ad3ea…`), activated 11:33 at a safe moment (2 active games, both with >= 120 s on both clocks; ~15 s restart, games resumed from the Lichess stream). `main` unchanged.
+Live bot: `ec6316c` (v5 + clock/ponder fixes, static Windows build, binary sha256 `3140311fe04f69dc06d307ea93eaf0735984a55d3817d84a36e63a15a3c6bf73`) + N4b-B1 (`0f7ad3ea…`), activated 11:33 at a safe moment (2 active games, both with >= 120 s on both clocks; ~15 s restart, games resumed from the Lichess stream). `main` unchanged.
 
 ## Acceptance of ec6316c (Windows)
 test_perft, test_search, test_uci, test_nnue, test_nnue_kb: all pass. `bench 8` with N4b-B1 = 483,675 nodes, identical to plain v5. Imports: KERNEL32 + UCRT api-sets only. Offline preflight (white+black legal move) passed.
@@ -15,7 +15,7 @@ test_perft, test_search, test_uci, test_nnue, test_nnue_kb: all pass. `bench 8` 
 Existing plaintext token file was converted to a DPAPI-encrypted file (`%LOCALAPPDATA%\Blackthink\lichess-token.dpapi`, current Windows user only); `start-blackthink.ps1` prefers it. The plaintext file in the OneDrive Desktop folder still exists; deleting it is left to the owner.
 
 ## Losses/draws audit (98 games, all builds; `tools/n5_loss_audit.py`)
-No loss on time (0 flag losses; 16 games were won by the opponent's flag). 37 turning points (own eval -> own next eval falls >= 150 cp from a not-lost position) in 35 games: 32 middlegame, 5 endgame, 0 opening, 1 in time trouble. Replaying them with the active engine (N4b-B1) at 0.3M / 1.5M / 5M / 20M nodes: 8 positions in which the current engine consistently (>= 150 cp, different move at all budgets 1.5M and 20M) disagrees with the historical move; these are earlier builds (N4 frozen net or older), i.e. already corrected by the current net — not open defects. Stored as permanent regression `tests/data/n5_lichess_regression.json` (`tools/n5_blunder_regress.py`, engine must not repeat the move at 1.5M nodes). No reproducible *current-engine* search or safety bug was found in this set; the remaining losses are strength gaps against 2700–3000 opponents.
+No loss on time (0 flag losses; 16 games were won by the opponent's flag). 37 turning points (own eval -> own next eval falls >= 150 cp from a not-lost position) in 35 games: 32 middlegame, 5 endgame, 0 opening, 1 in time trouble. Replaying them with the active engine (N4b-B1) at 0.3M / 1.5M / 5M / 20M nodes: 8 positions in which the current engine consistently (>= 150 cp, different move at all budgets 1.5M and 20M) disagrees with the historical move; these are earlier builds (N4 frozen net or older), i.e. already corrected by the current net — not open defects. Stored as permanent regression `tests/data/n5_lichess_regression.json` (`tools/n5_blunder_regress.py`, engine must not repeat the move at 1.5M nodes; verified 8/8 PASS with ec6316c + N4b-B1). No reproducible *current-engine* search or safety bug was found in this set; the remaining losses are strength gaps against 2700–3000 opponents.
 
 ## N5-H512 (scratch, exact N4 recipe, same 25M pack as N4, 40 epochs, seed 2)
 val_loss 0.001533 (N4 H256: 0.001514), i.e. no loss gain from width.

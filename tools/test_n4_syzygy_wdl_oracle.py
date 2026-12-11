@@ -31,13 +31,17 @@ def move_value(tb, board, move):
     return wdl, abs(tb.probe_dtz(child)) + 1
 
 
-def play(engine, board):
+def play_result(engine, board):
     result = engine.play(board, chess.engine.Limit(depth=5),
                          game=object(), info=chess.engine.INFO_ALL)
     require(result.move in board.legal_moves, (board.fen(), result))
     require(result.info.get("string") == "Syzygy root hit",
             (board.fen(), result))
-    return result.move
+    return result
+
+
+def play(engine, board):
+    return play_result(engine, board).move
 
 
 def check_zero_clock(tb, engine, board):
@@ -100,6 +104,33 @@ def check_promotion_at_clock(tb, engine):
     return count
 
 
+def check_rule50_score(engine):
+    """Same winning material, different clock/rule: UCI must expose the result."""
+    seed = chess.Board("8/8/8/8/8/2K5/2Q5/k7 w - - 0 1")
+    count = 0
+    try:
+        for original in (seed, seed.mirror()):
+            board = original.copy(stack=False)
+            board.halfmove_clock = 99
+            for move in board.legal_moves:
+                child = board.copy(stack=False)
+                child.push(move)
+                require(not child.is_checkmate() and child.halfmove_clock == 100,
+                        ("fixture must have no immediate win/reset", board.fen(), move))
+            for enabled in (True, False):
+                engine.configure({"Syzygy50MoveRule": enabled})
+                result = play_result(engine, board)
+                require("score" in result.info and result.info.get("tbhits", 0) >= 1,
+                        ("missing UCI score/tbhits", board.fen(), result))
+                score = result.info["score"].pov(board.turn).score()
+                require(score is not None and (score == 0 if enabled else score > 0),
+                        ("rule50 score", board.fen(), enabled, score))
+                count += 1
+    finally:
+        engine.configure({"Syzygy50MoveRule": True})
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("engine", "net", "tables"):
@@ -132,7 +163,7 @@ def main():
                 engine.configure({"Threads": 1})
             for board in cases.values():
                 check_zero_clock(tb, engine, board)
-            count = len(cases) + check_mate_at_clock(engine)
+            count = len(cases) + check_mate_at_clock(engine) + check_rule50_score(engine)
             if args.extended:
                 count += check_promotion_at_clock(tb, engine)
     print(f"Independent WDL/DTZ/50-move gate passed: {count} positions")

@@ -15,6 +15,8 @@ ENG = c.WORK / "bt-v5-s/out/bt-v5s-static.exe"
 TESTS = [("Futility", [("Futility", 1)]),
          ("BadCapt1", [("BadCaptOrder", 1)]), ("HistCont", [("HistGravity", 1), ("ContHist", 1)]), ("CaptHist", [("CaptHist", 1)]),
          ("LmrAdapt", [("LmrAdapt", 1)]), ("LmrHist", [("HistGravity", 1), ("LmrHist", 1)]), ("LmrCut", [("LmrCut", 1)]),
+         ("QSeeChecks", [("QSeeChecks", 1)], c.WORK / "bt-v5-qsee/out/bt-qsee-static.exe"),  # PR #44 d62fe41, own binary, same binary on both sides
+         ("SMP2", [("Threads", 2)], c.WORK / "bt-v5-smp/out/bt-smp-static.exe"),  # Lazy SMP (own implementation on the v5 line; PR #36 is a stack on the N4 line): 2 threads vs 1 at equal time
          ("BadCapt2", [("BadCaptOrder", 2)]), ("HistGravity", [("HistGravity", 1)]), ("IIR", [("IIR", 1)]), ("SEEPrune", [("SEEPrune", 1)]),
          ("Razor", [("Razor", 1)]), ("Singular", [("Singular", 1)]), ("ProbCut", [("ProbCut", 1)]), ("QDelta", [("QDelta", 1)]),
          ("NodeTM", [("NodeTM", 1)]), ("LMP", [("LMP", 1)]), ("CorrHist", [("CorrHist", 1)])]
@@ -30,8 +32,9 @@ if __name__ == "__main__":
     while not (g8.exists() and "end Q43 SPRTs" in g8.read_text(encoding="utf-8", errors="replace")): time.sleep(30)
     sel = set(sys.argv[1:]); base = [("EvalFile", c.B1), ("Hash", 128)]
     c.log("start search option SPRTs (STC 3+0.03, same binary, one option on)")
-    for name, opts in TESTS:
+    for tst in TESTS:
+        name, opts = tst[0], tst[1]; eng = tst[2] if len(tst) > 2 else ENG
         if sel and name not in sel: continue
         while (c.WORK / "n5-experiments/PAUSE_SEARCH").exists(): time.sleep(30)  # CPU window handed to another own job (e.g. relabelling); no test is interrupted
-        c.sprt(f"opt-{name}-stc", ENG, base + opts, ENG, base, ["--tc", "3+0.03"], 3, 600, 0, 6)
+        c.sprt(f"opt-{name}-stc", eng, base + opts, eng, base, ["--tc", "3+0.03"], 3, 600, 0, 6)
     c.log("end search option SPRTs")

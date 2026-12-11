@@ -180,6 +180,25 @@ class TrainerTests(unittest.TestCase):
         # QAT mode / size mismatch is refused
         self.assertNotEqual(run_train(self.pack, c, epochs=1, init_checkpoint=src).returncode, 0)
 
+    def test_warm_start_compatibility_matrix(self):
+        # T04a/HYP03: bucket scheme must match exactly; A1/A2 -> A2/A3 only by widening at scheme 0; every other mismatch is named
+        from types import SimpleNamespace as NS
+        args = lambda **k: NS(**({"bucket_scheme": 0, "activation": "screlu", "hidden": 256, "qat": True, "residual": False, "factorize": False} | k))
+        cfg = lambda **k: {"arch": "BT-A2", "bucket_scheme": 0, "activation": "screlu", "hidden": 256, "qat": True} | k
+        w = nt.warm_start_rejection
+        self.assertIsNone(w(cfg(), "BT-A2", args()))
+        self.assertIsNone(w(cfg(arch="BT-A1"), "BT-A2", args()))            # A1 -> A2 widening
+        self.assertIsNone(w(cfg(arch="BT-A1"), "BT-A3", args()))            # A1 -> A3
+        self.assertIsNone(w(cfg(), "BT-A3", args()))                        # A2 -> A3
+        self.assertIsNone(w(cfg(bucket_scheme=1), "BT-A2", args(bucket_scheme=1)))   # N4 line itself
+        self.assertIn("bucket_scheme", w(cfg(bucket_scheme=1), "BT-A2", args(bucket_scheme=0)))
+        self.assertIn("bucket_scheme", w(cfg(bucket_scheme=0), "BT-A2", args(bucket_scheme=1)))
+        self.assertIn("bucket_scheme", w({k: v for k, v in cfg().items() if k != "bucket_scheme"}, "BT-A2", args(bucket_scheme=1)))  # missing key = scheme 0
+        self.assertIn("widening", w(cfg(arch="BT-A2", bucket_scheme=1), "BT-A3", args(bucket_scheme=1)))  # scheme-1 A2 cannot seed A3 (no widening defined)
+        self.assertIn("widening", w(cfg(arch="BT-A3"), "BT-A2", args()))    # no narrowing
+        self.assertIn("hidden", w(cfg(hidden=512), "BT-A2", args()))
+        self.assertIn("QAT", w(cfg(qat=False), "BT-A2", args()))
+
     def test_changed_configuration_cannot_resume(self):
         out = Path(self.tmp.name) / "run_cfg"
         self.assertEqual(run_train(self.pack, out, epochs=1).returncode, 0)
@@ -301,6 +320,23 @@ class TrainerTests(unittest.TestCase):
         self.assertTrue(report["qat_run"])
         self.assertLessEqual(report["fidelity_export_grid"]["max_abs_cp"], 1.1)
         self.assertEqual(report["trained_steps"], best["step"])
+
+    def test_export_enforces_q3_gate_and_quarantines_the_file(self):
+        out = Path(self.tmp.name) / "run_q3"
+        r = run_train(self.pack, out, epochs=2, save_best=True, qat=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        base = [sys.executable, str(ROOT / "tools" / "nnue_export.py"), "--run", str(out), "--pack", str(self.pack), "--checkpoint", "best.pt"]
+        good = subprocess.run(base + ["--out", str(Path(self.tmp.name) / "q3ok.bnn"), "--report", str(Path(self.tmp.name) / "q3ok.json")], capture_output=True, text=True, timeout=300)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        self.assertTrue(json.loads((Path(self.tmp.name) / "q3ok.json").read_text())["q3_passed"])
+        bad_out = Path(self.tmp.name) / "q3bad.bnn"
+        bad = subprocess.run(base + ["--out", str(bad_out), "--report", str(Path(self.tmp.name) / "q3bad.json"), "--float-reference-mse", "1e-12"], capture_output=True, text=True, timeout=300)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("mandatory Q3 gate failed", bad.stdout + bad.stderr)
+        self.assertFalse(bad_out.exists())
+        self.assertTrue(Path(str(bad_out) + ".REJECTED-Q3").exists())
+        rep = json.loads((Path(self.tmp.name) / "q3bad.json").read_text())
+        self.assertFalse(rep["q3_passed"])
 
     def test_bounds_are_enforced_by_the_exporter(self):
         z = lambda *s: np.zeros(s, dtype=np.int64)  # noqa: E731

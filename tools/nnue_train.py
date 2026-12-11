@@ -315,6 +315,25 @@ class BTNet(torch.nn.Module):
         self.w1.clamp_(-CLIP, CLIP)
 
 
+def warm_start_rejection(init_cfg, want, args):
+    """Why a warm-start checkpoint may NOT seed this run (None = compatible). T04a/HYP03: the king-bucket scheme must be identical (a scheme change moves
+    every feature row, so copied weights would silently be garbage); an A1/A2 checkpoint may seed A2/A3 only by the function-preserving widening, which exists
+    for bucket scheme 0 only; everything else must match exactly."""
+    have = init_cfg.get("arch", "BT-A1")
+    ok_arch = have == want or (want == "BT-A2" and have == "BT-A1" and args.bucket_scheme == 0) or (
+        want == "BT-A3" and have in ("BT-A1", "BT-A2") and args.bucket_scheme == 0)
+    if int(init_cfg.get("bucket_scheme", 0)) != args.bucket_scheme:
+        return f"bucket_scheme {int(init_cfg.get('bucket_scheme', 0))} (checkpoint) != {args.bucket_scheme} (run)"
+    if not ok_arch:
+        return f"{have} cannot seed {want} with bucket_scheme {args.bucket_scheme} (A1/A2 -> A2/A3 widening is defined for bucket_scheme 0 only)"
+    if init_cfg.get("activation", "screlu") != args.activation: return "activation differs"
+    if init_cfg.get("hidden") != args.hidden: return f"hidden {init_cfg.get('hidden')} != {args.hidden}"
+    if init_cfg.get("qat") != args.qat: return "QAT mode differs"
+    if bool(init_cfg.get("residual")) != bool(args.residual): return "residual mode differs"
+    if bool(init_cfg.get("factorize")) and not args.factorize: return "a factorised checkpoint cannot seed an unfactorised run"
+    return None
+
+
 def widen_to_kb(state):
     """BT-A1 weights -> BT-A2 weights computing exactly the same function: every king bucket starts as a copy of the 768 A1 rows
     (the pad row stays zero). Output weights and biases are unchanged (output-bucket scheme 0 is the same piece-count rule)."""
@@ -455,14 +474,8 @@ def train(args):
         init_state = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
         init_cfg = init_state.get("config", {})
         want = {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch]
-        # an A1 checkpoint may seed an A2 net (function-preserving, see widen_to_kb); everything else must match exactly
-        ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0) or (
-            want == "BT-A3" and init_cfg.get("arch") in ("BT-A1", "BT-A2") and args.bucket_scheme == 0)
-        if (init_cfg.get("activation", "screlu") != args.activation) or (not ok_arch or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
-                or bool(init_cfg.get("residual")) != bool(args.residual)
-                or int(init_cfg.get("bucket_scheme", 0)) != args.bucket_scheme
-                or (bool(init_cfg.get("factorize")) and not args.factorize)):
-            raise SystemExit("initial checkpoint rejected: arch, hidden size, QAT or residual mode differs")
+        why = warm_start_rejection(init_cfg, want, args)
+        if why: raise SystemExit("initial checkpoint rejected: " + why)
         if "model" not in init_state or "ft.weight" not in init_state["model"]:
             raise SystemExit("initial checkpoint rejected: missing model weights")
         model_state = init_state["model"]

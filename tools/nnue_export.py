@@ -7,6 +7,7 @@ cross-checks file layout, feature mapping (via Codex's tools/nnue_features.py or
 """
 import argparse
 import hashlib
+import os
 import json
 import struct
 import subprocess
@@ -293,15 +294,20 @@ def export(args):
         if bad:
             raise SystemExit("engine and Python reference disagree: " + json.dumps(bad[:3]))
         report["heldout_engine_audit"] = engine_validation_sample(net, q, val, args.engine, args.out, getattr(args, "engine_samples", 1000))
+    # T04b: the Q3 gate is enforced here, not left to the caller. Mandatory: FID always; PTQ only without QAT; DMG when a float reference is given.
+    mandatory = {"Q3_FID_max_abs_cp_le_1.1": gates["Q3_FID_max_abs_cp_le_1.1"]}
+    if not report["qat_run"]:
+        mandatory["Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)"] = gates["Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)"]
+    if args.float_reference_mse is not None:
+        mandatory["Q3_DMG_integer_mse_le_1.05_x_float_reference"] = gates["Q3_DMG_integer_mse_le_1.05_x_float_reference"]
+    failed = [k for k, v in mandatory.items() if not v]
+    report["q3_mandatory"] = mandatory; report["q3_passed"] = not failed
+    if failed:  # a failed export must not sit next to the good ones under its normal name
+        rej = Path(str(args.out) + ".REJECTED-Q3"); os.replace(args.out, rej); report["btnn"] = str(rej)
     Path(args.report).write_text(json.dumps(report, indent=1, sort_keys=True))
     print(json.dumps(report, indent=1, sort_keys=True))
-    mandatory = [gates["Q3_FID_max_abs_cp_le_1.1"]]
-    if not report["qat_run"]:
-        mandatory.append(gates["Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)"])
-    if args.float_reference_mse is not None:
-        mandatory.append(gates["Q3_DMG_integer_mse_le_1.05_x_float_reference"])
-    if not all(mandatory):
-        raise SystemExit("mandatory Q3 gate failed; do not promote")
+    if failed:
+        raise SystemExit("mandatory Q3 gate failed (" + ", ".join(failed) + "); export quarantined as " + str(rej) + "; do not promote")
 
 
 def main():

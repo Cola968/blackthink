@@ -25,6 +25,17 @@ VAL = {chess.PAWN: 100, chess.KNIGHT: 320, chess.BISHOP: 330, chess.ROOK: 500, c
 MATE = 30000
 
 
+def tb_exempt():
+    """(fen_before, uci) of own moves that independent tablebase evidence proves objectively WDL-preserving (never classified as blunders).
+    Source: tests/fixtures/*tablebase*.json (e.g. research/vidbot-tablebase-evidence, commit 5e7f6fe). Used as audit validation only, not as labels."""
+    ex = set()
+    for f in sorted((Path(__file__).resolve().parents[1] / "tests/fixtures").glob("*tablebase*.json")):
+        for c in json.loads(f.read_text(encoding="utf-8")).get("cases", []):
+            if c.get("root_category") == c.get("child_category") and c["played"] in c.get("wdl_preserving_moves", []):
+                ex.add((c["fen"], c["played"]))
+    return ex
+
+
 def see_gain(board, move):
     """Exchange value (cp) the mover wins with `move` (swap-list SEE, ignores pins/x-rays beyond simple removal)."""
     to = move.to_square
@@ -166,6 +177,14 @@ def audit_game(g):
     if score == 0.5 and ev:
         last = ev[-1]; pk = max((r["e"] for r in ev[-8:]), default=0)
         if pk >= 200: add("draw_throw", last, peak_recent=pk, how=nodes[-1].board().is_stalemate() and "stalemate" or ("repetition/rule" if True else ""))
+    ex = tb_exempt()
+    kept = []
+    for e in out["events"]:
+        if (e.get("fen_before") and (" ".join(e["fen_before"].split()[:4]) in {" ".join(f.split()[:4]) for f, _ in ex})
+                and any(e["uci"] == u and " ".join(e["fen_before"].split()[:4]) == " ".join(f.split()[:4]) for f, u in ex)):
+            out.setdefault("tb_exempt", []).append({"ply": e["ply"], "move": e["move"], "kind": e["kind"]}); continue
+        kept.append(e)
+    out["events"] = kept
     out["last_own_eval"] = None if not ev else ev[-1]["e"]
     return out
 

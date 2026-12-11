@@ -45,9 +45,10 @@ std::uint64_t Search::nps() const {
 
 void Search::check_limits() {
   // A node limit never cuts the depth-1 iteration: without it a tiny limit yields no 'info' line and an unsearched move
-  // (found by the NNUE data generator, docs/V0.5/PIPELINE-REVIEW.md item 10). Time limits are unchanged.
+  // (found by the NNUE data generator, docs/V0.5/PIPELINE-REVIEW.md item 10). Time limits remain independent of the node-limit exception.
   if (limits_.nodes && nodes_ >= limits_.nodes && first_iteration_done_) stop = true;
-  if ((nodes_ & 1023) == 0 && hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_) stop = true;
+  if (hard_ms_ >= 0 && (nodes_ == 1 || (nodes_ & clock_check_mask_) == 0) &&
+      !pondering && elapsed_ms() >= hard_ms_) stop = true;
 }
 
 bool Search::is_repetition() const {
@@ -455,6 +456,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     soft_ms_ = std::max<std::int64_t>(1, std::min(base, hard_ms_));
   }
 
+  // Check much more often on short clocks (e.g. the bot sent only 1 ms).
+  // Long clocks retain the old 1024-node cadence; untimed node searches do not read the clock.
+  clock_check_mask_ = hard_ms_ <= 50 ? 63 : hard_ms_ <= 250 ? 255 : 1023;
+
   SearchResult res;
   MoveList root;
   generate_legal(pos_, root);
@@ -470,6 +475,9 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   Move completed_pv[MAX_PLY + 1];
 
   for (int depth = 1; depth <= max_depth; ++depth) {
+    // Root setup and synchronous info output can consume the rest of the clock.
+    // Do not begin another iteration after the hard deadline.
+    if (stop || (hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_)) break;
     seldepth_ = 0;
     // Aspiration windows: from depth 5 search a narrow window around the previous score and
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.

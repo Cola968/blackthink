@@ -236,6 +236,18 @@ int main() {
     r = s2.run(p, {}, l2);
     auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     check(ms >= 160 && ms <= 250 && !(r.best == Move()), "movetime 200 (minus 30 ms overhead) used and respected (" + std::to_string(ms) + " ms)");
+    // Deliberately slow synchronous info consumer: once the deadline is past,
+    // a second iteration must not be started even if fewer than 1024 nodes ran.
+    Search clock_s;
+    Limits clock_l;
+    clock_l.movetime = 100;
+    clock_l.move_overhead = 0;
+    int reports = 0;
+    auto clock_r = clock_s.run(p, {}, clock_l, [&](const std::string&) {
+      if (++reports == 1) std::this_thread::sleep_for(std::chrono::milliseconds(120));
+    });
+    check(reports == 1 && clock_r.depth == 1 && !(clock_r.best == Move()),
+          "expired clock after info: keep completed depth-1 move");
     Search s3;
     Limits l3;
     l3.infinite = true;

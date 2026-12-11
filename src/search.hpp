@@ -96,6 +96,7 @@ class Search {
   std::atomic<std::int64_t> start_ms_{0};  // steady-clock ms; reset on ponderhit
   std::chrono::steady_clock::time_point start_tp_;
   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
+  unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];

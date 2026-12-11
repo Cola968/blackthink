@@ -7,6 +7,7 @@
 #include <vector>
 #include "eval.hpp"
 #include "search.hpp"
+#include "see.hpp"
 using namespace bt;
 
 static int fails = 0;
@@ -202,6 +203,39 @@ int main() {
     check(r.score == 0, "insufficient material (K vs K) scores 0");
     r = search_fen("6k1/8/6K1/8/8/8/8/1N6 w - - 0 1", 4);
     check(r.score == 0, "K+N vs K scores 0");
+  }
+
+  // A checking sacrifice may mate even when material-only SEE rejects it.
+  {
+    Position p;
+    check(p.set_fen("R4r1k/6p1/4NQ2/4K3/8/8/8/8 b - - 0 1"), "qsearch checking sacrifice fixture");
+    Move forced = parse_uci_move(p, "f8g8");
+    check(!(forced == Move()), "qsearch fixture forced root move legal");
+    if (!(forced == Move())) {
+      Position child = p;
+      Undo u;
+      child.make(forced, u);
+      Move mate = parse_uci_move(child, "f6g7");
+      check(!(mate == Move()), "Qxg7 is legal");
+      if (!(mate == Move())) {
+        check(!see_ge(child, mate, 0), "material SEE rejects Qxg7 due to pinned rook");
+        child.make(mate, u);
+        MoveList replies;
+        generate_legal(child, replies);
+        check(child.in_check() && replies.n == 0, "Qxg7 is actually checkmate");
+      }
+      Limits lim;
+      lim.depth = 1;
+      lim.searchmoves = {forced};
+      Search baseline;
+      auto before = baseline.run(p, {}, lim);
+      Search candidate;
+      candidate.params.qsee_checks = 1;
+      auto after = candidate.run(p, {}, lim);
+      check(before.score > -VALUE_MATE_BOUND, "baseline misses SEE-rejected horizon mate");
+      check(after.best == forced && format_score(after.score) == "mate -1",
+            "QSeeChecks detects horizon mate: " + format_score(after.score));
+    }
   }
 
   // --- stalemate, 50-move rule, repetition ---

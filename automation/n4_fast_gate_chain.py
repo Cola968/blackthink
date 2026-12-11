@@ -43,8 +43,27 @@ def nps(exe, net, opts=(), reps=5):
     return {"nodes": nodes, "nps_median": int(statistics.median(vals)), "nps_all": vals}
 
 
+def atomic_json(path, data):
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
 def sprt(key, cand, cand_opts, base, base_opts, budget, conc, pairs, elo0, elo1):
-    if (G / f"{key}.done.json").exists(): return
+    completion = G / f"{key}.done.json"
+    if completion.exists():
+        prior = json.loads(completion.read_text(encoding="utf-8"))
+        if prior.get("verdict") and not prior.get("preliminary") and not prior.get("timed_out") and prior.get("returncode") == 0:
+            return
+        # Older markers did not record exit status. Re-run the wrapper using
+        # the existing pair journal, rather than silently trusting the marker.
+        if not (G / f"{key}.jsonl").is_file():
+            raise RuntimeError(f"{key}: legacy completion marker without pair journal; review manually")
+        os.replace(completion, completion.with_name(completion.name + f".legacy-{time.time_ns()}"))
+        log(f"resume/verify {key}: incomplete or legacy completion marker")
     left = (CUTOFF - dt.datetime.now()).total_seconds()
     if left < 300: log(f"skip {key}: out of time"); return
     cmd = [str(PY), str(REPO / "tools/sprt.py"), "--candidate", str(cand), "--baseline", str(base),
@@ -55,16 +74,25 @@ def sprt(key, cand, cand_opts, base, base_opts, budget, conc, pairs, elo0, elo1)
     for k, v in base_opts: cmd += ["--base-opt", f"{k}={v}"]
     log(f"start {key}")
     done = True
-    with (G / f"{key}.log").open("a", encoding="utf-8") as f:
+    log_path = G / f"{key}.log"
+    # Preserve prior output, but only accept verdicts from this invocation.
+    with log_path.open("ab") as f:
+        offset = f.tell()
         p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT)
         try: p.wait(timeout=left)
         except subprocess.TimeoutExpired:
             done = False; subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True); p.wait()
-    t = (G / f"{key}.log").read_text(encoding="utf-8", errors="replace").splitlines()
+    with log_path.open("rb") as f:
+        f.seek(offset)
+        t = f.read().decode("utf-8", errors="replace").splitlines()
     verdict = next((l for l in reversed(t) if l.startswith("verdict:")), None)
     last = next((l for l in reversed(t) if l.startswith("pairs ")), None)
-    (G / f"{key}.done.json").write_text(json.dumps({"verdict": verdict, "last": last, "preliminary": verdict is None, "timed_out": not done}, indent=2), encoding="utf-8")
-    log(f"{key}: {verdict or 'PRELIMINARY'} | {last}")
+    qualified = done and p.returncode == 0 and verdict is not None
+    status = {"verdict": verdict if qualified else None, "last": last,
+              "preliminary": not qualified, "timed_out": not done,
+              "returncode": p.returncode}
+    atomic_json(completion if qualified else G / f"{key}.attempt.json", status)
+    log(f"{key}: {verdict if qualified else 'PRELIMINARY'} | {last}")
 
 
 def main():
@@ -91,3 +119,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

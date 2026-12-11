@@ -228,12 +228,30 @@ void Uci::cmd_go(std::istringstream& is) {
     else if (tok == "infinite") lim.infinite = true;
     else if (tok == "ponder") lim.ponder = true;
     else if (tok == "searchmoves") {
-      // move tokens continue until the next keyword
+      // Only a known go keyword terminates the list. An illegal/empty list
+      // must not silently turn a restricted diagnostic into a normal search.
+      auto keyword = [](const std::string& s) {
+        return s == "wtime" || s == "btime" || s == "winc" || s == "binc" ||
+               s == "movestogo" || s == "depth" || s == "nodes" ||
+               s == "movetime" || s == "mate" || s == "infinite" ||
+               s == "ponder" || s == "searchmoves";
+      };
+      const auto prior = lim.searchmoves.size();
       std::streampos p;
       while (p = is.tellg(), is >> tok) {
+        if (keyword(tok)) { is.clear(); is.seekg(p); break; }
         Move m = parse_uci_move(pos_, tok);
-        if (m == Move()) { is.clear(); is.seekg(p); break; }
+        if (m == Move()) {
+          send("info string invalid searchmoves: " + tok);
+          send("bestmove 0000");
+          return;
+        }
         lim.searchmoves.push_back(m);
+      }
+      if (lim.searchmoves.size() == prior) {
+        send("info string invalid searchmoves: empty list");
+        send("bestmove 0000");
+        return;
       }
     }
   }

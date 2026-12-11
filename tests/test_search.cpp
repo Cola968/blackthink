@@ -278,6 +278,35 @@ int main() {
     } else check(false, "capture reset move is legal");
   }
 
+  // --- restricted roots must not poison unrestricted position state ---
+  {
+    Position p;
+    check(p.set_fen("6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"), "restricted TT fixture");
+    Search s;
+    Limits restricted;
+    restricted.depth = 1;
+    restricted.searchmoves = {parse_uci_move(p, "d1c1")};
+    auto r = s.run(p, {}, restricted);
+    check(r.best.str() == "d1c1", "restricted root searches only requested move");
+    TTEntry entry;
+    check(!s.tt.probe(p.key(), std::uint8_t(p.halfmove), entry),
+          "restricted root must not publish a full-position TT bound");
+    Limits all;
+    all.depth = 2;
+    r = s.run(p, {}, all);
+    check(r.best.str() == "d1d8" && format_score(r.score) == "mate 1",
+          "unrestricted search still finds mate after restricted search");
+    Search invalid;
+    restricted.searchmoves = {Move(0, 63, QUIET)};
+    r = invalid.run(p, {}, restricted);
+    check(r.best == Move() && r.pv.empty(),
+          "empty legal intersection cannot silently become unrestricted search");
+    restricted.movetime = 1;
+    invalid.stop = true;
+    r = invalid.run(p, {}, restricted);
+    check(r.best == Move(), "emergency fallback also obeys empty legal intersection");
+  }
+
   // --- limits and control ---
   {
     Position p;

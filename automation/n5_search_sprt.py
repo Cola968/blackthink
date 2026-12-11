@@ -3,7 +3,7 @@
 Candidate and baseline are the SAME binary (options off = bench-tree-identical to v5 + clock fixes); only one option (group) differs.
 3+0.03, paired balanced openings, claim_draw=False, no Syzygy, no pondering, H0 0 / H1 +6 Elo, alpha=beta=0.05. Restartable (per-test done.json).
 Waits for the H512 evaluation chain (gate5) to finish. usage: n5_search_sprt.py [name ...]"""
-import importlib.util, datetime as dt, sys, time
+import subprocess, importlib.util, datetime as dt, sys, time
 from pathlib import Path
 here = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("chain", here / "n4_fast_gate_chain.py"); c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
@@ -16,10 +16,11 @@ TESTS = [("Futility", [("Futility", 1)]),
          ("BadCapt1", [("BadCaptOrder", 1)]), ("HistCont", [("HistGravity", 1), ("ContHist", 1)]), ("CaptHist", [("CaptHist", 1)]),
          ("LmrAdapt", [("LmrAdapt", 1)]), ("LmrHist", [("HistGravity", 1), ("LmrHist", 1)]), ("LmrCut", [("LmrCut", 1)]),
          ("QSeeChecks", [("QSeeChecks", 1)], c.WORK / "bt-v5-qsee/out/bt-qsee-static.exe"),  # PR #44 d62fe41, own binary, same binary on both sides
-         ("SMP2", [("Threads", 2)], c.WORK / "bt-v5-smp/out/bt-smp-static.exe"),  # Lazy SMP (own implementation on the v5 line; PR #36 is a stack on the N4 line): 2 threads vs 1 at equal time
+         ("SMP2", [("Threads", 2)], c.WORK / "bt-v5-smp/out/bt-smpq-static.exe"),  # Lazy SMP (own implementation on the v5 line; PR #36 is a stack on the N4 line): 2 threads vs 1 at equal time
          ("BadCapt2", [("BadCaptOrder", 2)]), ("HistGravity", [("HistGravity", 1)]), ("IIR", [("IIR", 1)]), ("SEEPrune", [("SEEPrune", 1)]),
-         ("Razor", [("Razor", 1)]), ("Singular", [("Singular", 1)]), ("ProbCut", [("ProbCut", 1)]), ("QDelta", [("QDelta", 1)]),
-         ("NodeTM", [("NodeTM", 1)]), ("LMP", [("LMP", 1)]), ("CorrHist", [("CorrHist", 1)])]
+         ("Razor", [("Razor", 1)]), ("ProbCut", [("ProbCut", 1)]), ("QDelta", [("QDelta", 1)]),
+         ("NodeTM", [("NodeTM", 1)]), ("LMP", [("LMP", 1)]), ("CorrHist", [("CorrHist", 1)]),
+         ("Singular", [("Singular", 1)])]  # last: B03 (RFP/razor in exclusion nodes) is fixed, but the option stays default-off until the rest of the queue is done
 if __name__ == "__main__":
     c.G.mkdir(exist_ok=True)
     gate5 = c.OUT / "gate5/chain.log"
@@ -36,5 +37,11 @@ if __name__ == "__main__":
         name, opts = tst[0], tst[1]; eng = tst[2] if len(tst) > 2 else ENG
         if sel and name not in sel: continue
         while (c.WORK / "n5-experiments/PAUSE_SEARCH").exists(): time.sleep(30)  # CPU window handed to another own job (e.g. relabelling); no test is interrupted
+        thr = dict(opts).get("Threads")
+        if thr:  # SMP preflight (real worker count, legal bestmoves, ponderhit, stop); SMP tests are always time based
+            pf = c.G / f"smp-preflight-{name}.json"
+            rc = subprocess.run([str(c.PY), str(c.REPO / "tools/n5_smp_preflight.py"), str(eng), str(c.B1), str(thr), str(pf)], capture_output=True, text=True).returncode
+            c.log(f"smp preflight {name} threads={thr} rc={rc}")
+            if rc: continue
         c.sprt(f"opt-{name}-stc", eng, base + opts, eng, base, ["--tc", "3+0.03"], 3, 600, 0, 6)
     c.log("end search option SPRTs")

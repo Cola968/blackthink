@@ -248,6 +248,22 @@ int main() {
     });
     check(reports == 1 && clock_r.depth == 1 && !(clock_r.best == Move()),
           "expired clock after info: keep completed depth-1 move");
+    // A pre-aborted timed search models a deadline consumed before depth one.
+    // A legal cached move is preferable to the arbitrary first generated move.
+    auto emergency = std::make_unique<Search>();
+    Limits tiny; tiny.movetime = 1; tiny.move_overhead = 0;
+    Move known = parse_uci_move(p, "e2e4");
+    emergency->tt.store(p.key(), known, 0, 3, BOUND_EXACT);
+    emergency->stop = true;
+    auto er = emergency->run(p, {}, tiny);
+    check(er.depth == 0 && er.best == known, "deadline fallback uses legal cached move");
+    tiny.searchmoves = {parse_uci_move(p, "h2h3")};
+    er = emergency->run(p, {}, tiny);
+    check(er.best.str() == "h2h3", "deadline fallback respects restricted root");
+    tiny.searchmoves.clear();
+    emergency->tt.store(p.key(), Move(0, 63, QUIET), 0, 3, BOUND_EXACT);
+    er = emergency->run(p, {}, tiny);
+    check(!(parse_uci_move(p, er.best.str()) == Move()), "deadline fallback ignores illegal cached move");
     Search s3;
     Limits l3;
     l3.infinite = true;

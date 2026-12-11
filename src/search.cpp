@@ -30,7 +30,13 @@ static std::int64_t now_ms() {
              std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+void Search::prepare_clock(bool ponder) {
+  start_ms_ = now_ms();
+  pondering = ponder;
+}
+
 void Search::ponderhit() {
+  if (!pondering) return;
   // The clock for our move starts when the opponent actually plays the predicted move.
   start_ms_ = now_ms();
   pondering = false;
@@ -428,8 +434,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
 }
 
 SearchResult Search::run(const Position& pos, const std::vector<U64>& history, const Limits& limits,
-                         InfoFn info) {
-  start_ms_ = now_ms();
+                         InfoFn info, bool clock_prepared) {
+  if (!clock_prepared) prepare_clock(limits.ponder);
   start_tp_ = std::chrono::steady_clock::now();  // NPS counts from search start, ponder time included
   pos_ = pos;
   ev_.reset(pos_);
@@ -438,7 +444,6 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
   nodes_ = 0;
-  pondering = limits.ponder;
   for (auto& k : killers_) k[0] = k[1] = Move();
   tt.new_search();
 
@@ -465,8 +470,16 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   generate_legal(pos_, root);
   if (root.n == 0) return res;  // mate or stalemate: no move
   res.best = root.m[0];
-  for (Move m : root)  // a searchmoves restriction also applies to the fallback move
-    if (std::find(limits.searchmoves.begin(), limits.searchmoves.end(), m) != limits.searchmoves.end()) { res.best = m; break; }
+  auto allowed = [&](Move m) { return limits.searchmoves.empty() ||
+      std::find(limits.searchmoves.begin(), limits.searchmoves.end(), m) != limits.searchmoves.end(); };
+  for (Move m : root) if (allowed(m)) { res.best = m; break; }
+  // When the clock expires before depth one, prefer a known legal hash move
+  // to arbitrary generation order. A stale/illegal/restricted hash move cannot escape the root list.
+  if (hard_ms_ >= 0) {
+    TTEntry fallback;
+    if (tt.probe(pos_.key(), fallback))
+      for (Move m : root) if (m == fallback.tt_move() && allowed(m)) { res.best = m; break; }
+  }
   int max_depth = std::max(1, std::min(limits.depth, MAX_PLY - 1));
   if (limits.mate > 0) max_depth = std::min(max_depth, 2 * limits.mate + 1);
   root_pv_move_ = Move();

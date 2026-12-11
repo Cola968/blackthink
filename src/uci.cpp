@@ -231,11 +231,11 @@ void Uci::cmd_go(std::istringstream& is) {
     }
   }
   search_.stop = false;
-  search_.pondering = lim.ponder;
+  search_.prepare_clock(lim.ponder);
   Position pos = pos_;
   std::vector<U64> hist = history_;
   thread_ = std::thread([this, pos, hist, lim] {
-    SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); });
+    SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); }, true);
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));

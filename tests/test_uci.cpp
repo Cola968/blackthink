@@ -169,6 +169,18 @@ int main() {
   uci.command("stop");
   check(!bestmove(buf.take()).empty(), "stop during ponder produces bestmove");
 
+  // ponderhit may arrive before the search worker is scheduled. It must not be overwritten.
+  int immediate_hits = 0;
+  for (int i = 0; i < 10; ++i) {
+    uci.command("go ponder depth 1 wtime 1000 btime 1000");
+    uci.command("ponderhit");
+    std::this_thread::sleep_for(milliseconds(50));
+    if (!bestmove(buf.take()).empty()) ++immediate_hits;
+    uci.command("stop");
+    buf.take();
+  }
+  check(immediate_hits == 10, "immediate ponderhit: " + std::to_string(immediate_hits) + "/10 results before stop");
+
   // new go while searching: previous search is stopped and still answers
   uci.command("go infinite");
   std::this_thread::sleep_for(milliseconds(50));

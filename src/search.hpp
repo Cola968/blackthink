@@ -64,10 +64,11 @@ class Search {
   // history: Zobrist keys of all game positions *before* `pos` (oldest first); used for
   // repetition detection. `info` receives UCI "info ..." lines; may be empty.
   SearchResult run(const Position& pos, const std::vector<U64>& history, const Limits& limits,
-                   InfoFn info = {});
+                   InfoFn info = {}, bool clock_prepared = false);
 
   std::atomic<bool> stop{false};     // set to abort as soon as possible
   std::atomic<bool> pondering{false};  // while true, the clock is not enforced
+  void prepare_clock(bool ponder);  // set before starting an asynchronous UCI search
   void ponderhit();                    // switch from pondering to normal timed search
 
   // Resets heuristics and the transposition table between games (ucinewgame).

@@ -1,4 +1,5 @@
 #include "syzygy.hpp"
+#include "syzygy_coverage.hpp"
 #include "movegen.hpp"
 #include <algorithm>
 #include <bit>
@@ -88,9 +89,7 @@ Move syzygy_root(Position pos, const std::vector<U64>& history,
   if (root == TB_RESULT_FAILED || root == TB_RESULT_CHECKMATE || root == TB_RESULT_STALEMATE) return {};
   Move best;
   std::tuple<int,int,int> bestRank{-1,-9999,-9999};
-  int count=0;
-  std::array<bool, 256> seen{};
-  if (legal.n > int(seen.size())) return {};
+  SyzygyRootCoverage coverage(legal.n);
   for (int i=0; i<TB_MAX_MOVES && results[i]!=TB_RESULT_FAILED; ++i) {
     unsigned r=results[i];
     int promo=TB_GET_PROMOTES(r);
@@ -100,10 +99,8 @@ Move syzygy_root(Position pos, const std::vector<U64>& history,
       int p=x.is_promo() ? QUEEN-x.promo_type()+1 : 0;
       if (x.from()==int(TB_GET_FROM(r)) && x.to()==int(TB_GET_TO(r)) && p==promo) { index=j; break; }
     }
-    if (index<0 || seen[index]) return {}; // require one result per distinct legal move
-    seen[index]=true;
+    if (!coverage.record(index)) return {}; // require one result per distinct legal move
     Move m=legal.m[index];
-    ++count;
     int w=TB_GET_WDL(r);
     int dtz=TB_GET_DTZ(r);
     Position child=pos;
@@ -119,7 +116,7 @@ Move syzygy_root(Position pos, const std::vector<U64>& history,
     auto rank=std::tuple{w, -repeats, progress};
     if (rank>bestRank) { bestRank=rank; best=m; }
   }
-  if (count!=legal.n || best==Move()) return {};
+  if (!coverage.complete() || best==Move()) return {};
   int w=std::get<0>(bestRank);
   score=(w==TB_WIN || (!rule50 && w>TB_DRAW))?10000:(w==TB_LOSS || (!rule50 && w<TB_DRAW))?-10000:0;
   return best;

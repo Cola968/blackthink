@@ -84,24 +84,59 @@ def audit_anchor(path, book, name):
         else:
             p={"1-0":1,"0-1":0,"1/2-1/2":.5}[g.headers["Result"]]
             row.append((w,p if w=="Blackthink" else 1-p,g))
-    pairs=[]
-    for n,row in rounds.items():
+    pairs=[]; pair_rounds=[]
+    for n,row in sorted(rounds.items()):
         if len(row)!=2 or any(x is None for x in row) or {x[0] for x in row}!={"Blackthink",name}:continue
         pairs.append(sum(x[1] for x in row))
+        pair_rounds.append(n)
         valid_games.extend(x[2] for x in row)
-    return {"games":games,"pairs":pairs,"rejected_games":bad,"candidate_technical_losses":candidate_technical,"excluded_pair_games":games-2*len(pairs)},valid_games
+    return {"games":games,"pairs":pairs,"pair_rounds":pair_rounds,"rejected_games":bad,"candidate_technical_losses":candidate_technical,"excluded_pair_games":games-2*len(pairs)},valid_games
 
 def estimate(rows, overrides=None):
     total=sum(sum(r["pairs"]) for r in rows); count=sum(2*len(r["pairs"]) for r in rows)
     if not 0<total<count: return None
     ratings=overrides or [r["elo"] for r in rows]
-    lo,hi=0.,5000.
+    offset=400*math.log10(total/(count-total))
+    lo,hi=min(ratings)+offset-1,max(ratings)+offset+1
     for _ in range(60):
         x=(lo+hi)/2
         expected=sum(2*len(r["pairs"])/(1+10**((elo-x)/400)) for r,elo in zip(rows,ratings))
         if expected<total:lo=x
         else:hi=x
     return (lo+hi)/2
+
+def clustered_ci(rows, book_size, seed, replicates=2000):
+    """Resample the same opening indices across anchors, preserving color pairs.
+
+    All-win/all-loss samples are legitimate unbounded endpoints, not discarded.
+    Missing technical pairs stay missing. Empty draws are reported separately.
+    """
+    if book_size < 1 or replicates < 1: raise ValueError("invalid bootstrap size")
+    maps=[]
+    for r in rows:
+        ids=r["pair_rounds"]
+        if len(ids)!=len(r["pairs"]) or len(set(ids))!=len(ids) or any(not 0<=i<book_size for i in ids):
+            raise ValueError("invalid pair indices")
+        maps.append(dict(zip(ids,r["pairs"])))
+    rng=random.Random(seed); samples=[]; empty=0
+    for _ in range(replicates):
+        chosen=rng.choices(range(book_size),k=book_size)
+        boot=[{**r,"pairs":[m[i] for i in chosen if i in m]} for r,m in zip(rows,maps)]
+        count=sum(2*len(r["pairs"]) for r in boot)
+        if not count: empty+=1; continue
+        total=sum(sum(r["pairs"]) for r in boot)
+        ratings=[rng.gauss(r["elo"],r["error95"]/1.96) for r in rows]
+        x=float("-inf") if total==0 else float("inf") if total==count else estimate(boot,ratings)
+        samples.append(x)
+    samples.sort()
+    if not samples: raise ValueError("all bootstrap samples empty")
+    limits=[samples[int(.025*len(samples))],samples[min(len(samples)-1,int(.975*len(samples)))]]
+    return {"ci95":[v if math.isfinite(v) else None for v in limits],
+            "ci95_finite":all(math.isfinite(v) for v in limits),
+            "bootstrap_unbounded_low":samples.count(float("-inf")),
+            "bootstrap_unbounded_high":samples.count(float("inf")),
+            "bootstrap_empty":empty,"bootstrap_samples":len(samples),
+            "bootstrap_method":"opening-cluster across anchors, paired colors; independent anchor-rating uncertainty"}
 
 def analyze(plan_path, ordo=None):
     p=Path(plan_path);plan=json.loads(p.read_text());cfg=plan["config"]
@@ -116,13 +151,8 @@ def analyze(plan_path, ordo=None):
     ready=all(len(r["pairs"])>=20 for r in rows) and raw>0 and invalid/raw<=.02 and not candidate and score is not None and .08<=score<=.92
     result={"anchors":rows,"valid_pairs":total,"score":score,"raw_games":raw,"eligible":ready,"estimate_type":"local paired logistic calibration, not official CCRL"}
     if ready:
-        rng=random.Random(cfg["seed"]);samples=[]
-        for _ in range(2000):
-            boot=[{**r,"pairs":rng.choices(r["pairs"],k=len(r["pairs"]))} for r in rows]
-            x=estimate(boot,[rng.gauss(r["elo"],r["error95"]/1.96) for r in rows])
-            if x is not None:samples.append(x)
-        samples.sort()
-        result["elo"]=estimate(rows);result["ci95"]=[samples[int(.025*len(samples))],samples[min(len(samples)-1,int(.975*len(samples)))]] if samples else None
+        result["elo"]=estimate(rows)
+        result.update(clustered_ci(rows,len(book),cfg["seed"]))
         # Immutable source PGNs; Ordo sees only eligible complete paired games.
         valid_path=p.parent/"valid-pairs.pgn"
         with valid_path.open("w",encoding="utf-8") as f:

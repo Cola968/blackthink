@@ -18,9 +18,14 @@ on this CPU, not officially normalized CCRL time. Rule terminal only
 by score. Incomplete/invalid/technical pairs excluded in full. Any candidate
 technical loss blocks estimate; >2% excluded games or <20 valid pairs at
 any anchor likewise blocks it. Score outside 8–92% calls for new anchors.
-Report local maximum likelihood Elo with within-anchor paired bootstrap
+Report local maximum likelihood Elo with opening-cluster paired bootstrap (same sampled opening indices across all anchors)
 and reference rating uncertainty (not a formal CCRL estimate; unknown
 cross-anchor correlation and time/hardware effects not captured).
 Optional Ordo single-anchor diagnostic only on clean PGN. Verify actual
 fastchess pairing, clock, and crash behavior on each local binary before
 full campaign; external matches not qualification SPRTs.
+
+The 95% sensitivity interval retains all-win and all-loss bootstrap samples.
+A null endpoint in ci95 means an unbounded interval, not a narrow estimate;
+ci95_finite must be true before interpreting both limits as finite.
+This remains a local calibration, not an official CCRL result.

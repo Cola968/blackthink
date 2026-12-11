@@ -347,6 +347,13 @@ static void test_uci(const std::string& dir) {
   check(!fresh_hybrid.empty() && fresh_hybrid == signature(waited(
       {load_net, "position startpos", "go depth 5", hybrid, "go depth 1"})),
       "EvalMode change invalidates old evaluator search scores");
+  for (const auto& rejected : {bad, dir + "/does-not-exist.bnn"}) {
+    const auto output = waited({load_net, "position startpos", "go depth 5",
+                                "setoption name EvalFile value " + rejected, "go depth 1"});
+    check(output.find("EvalFile rejected") != std::string::npos &&
+          !fresh_classical.empty() && fresh_classical == signature(output),
+          "rejected EvalFile invalidates prior NNUE search scores: " + rejected);
+  }
   // searches at fixed depth with a net are deterministic (same nodes twice) and legal
   std::string x = run_uci({"setoption name EvalFile value " + path, "position startpos", "go depth 7"});
   std::string y = run_uci({"setoption name EvalFile value " + path, "position startpos", "go depth 7"});

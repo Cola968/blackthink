@@ -44,10 +44,39 @@ These observations support no claim about the root cause of individual losses, m
 
 ## Remaining blockers and next safe steps
 
-1. The frozen N4 network with expected SHA-256 `f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1` is absent from the inspected local production/network directories. N4-vs-N4b fixed-node comparisons at 50k/100k and the separate mate-in-16 comparison cannot be run until that exact artifact is available.
+1. The frozen N4 network was subsequently located at the user-supplied path and hash-verified; the curated 50k/100k comparison is recorded below. A broad, replay-based quality audit remains unavailable because the sampled v5a export had no completed v5a game at capture time.
 2. No per-game v5a completions exist yet in the sampled export. Replay analysis needs completed games with exact engine/network/time-control identity and contemporaneous PV/eval logs.
 3. There is no safe live supervisor drain verified while games are active. Keep current live values until a game boundary; then remove duplicate 30 ms UCI reserve only after observing the effective client behavior.
 4. The local direct build differs from the deployed image despite matching intended compiler family/options. Reproduce the original object/build procedure before claiming binary parity or using it for deployment.
 5. External calibration PR #40 is still a draft at updated commit `7269c4ad8a815b0eba0d80fcacac0118b1090a42`. It is not started: active Lichess and datagen workloads mean resources are not free. No external engines were downloaded or run.
 
 No evaluation/search parameter was changed based on unverified loss anecdotes. No paid resources, foreign labels, or foreign weights were used.
+
+## Follow-up: exact N4 artifact and fixed-node-cap comparison
+
+The supplied path was checked in place (the source/training directory was not modified). Its SHA-256 is `f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1`, exactly matching the frozen N4 hash cited above. This unblocks a paired Windows snapshot.
+
+Reusable runner: `tools/n4_fixednodes_compare.py`. It ran serially, one thread, on one pinned logical CPU at `BelowNormal`, using the same local build (SHA `734708f...`) and fresh process per net. Both `EvalFile loaded` and NNUE eval output were required. N4b was the verified deployment network SHA listed above. The identical UCI `go nodes` caps were 50,000 and 100,000 across seven positions. The engine's standard `info` output gives node count at the last completed iteration; it does not expose final `SearchResult.nodes` through UCI. Therefore the counts below are labeled completed-iteration counts; they are not claims of exact total nodes consumed. The equal node caps, position, hash size (64 MB), and thread count were held constant.
+
+| Position | Cap | N4 best / score (completed-iteration nodes) | N4b-B1 best / score (completed-iteration nodes) |
+|---|---:|---|---|
+| Start | 50k | e2e4 / +6 (25,469) | d2d4 / +7 (32,562) |
+| Start | 100k | e2e4 / +10 (90,673) | d2d4 / +10 (50,511) |
+| Kiwipete | 50k | e2a6 / -17 (23,059) | e2a6 / -25 (25,608) |
+| Kiwipete | 100k | e2a6 / -47 (54,549) | e2a6 / -55 (61,306) |
+| Fine #70 | 50k | a1b1 / +157 (42,969) | a1b2 / +221 (21,397) |
+| Fine #70 | 100k | a1b1 / +170 (54,277) | a1b1 / +452 (66,372) |
+| Mate-in-16 zugzwang | 50k | f2e1 / 0 (45,707) | f2e1 / 0 (43,667) |
+| Mate-in-16 zugzwang | 100k | f2e1 / 0 (98,527) | f2e1 / 0 (87,070) |
+| Null-move zugzwang | 50k | e1e5 / -592 (17,470) | e1e5 / -716 (39,927) |
+| Null-move zugzwang | 100k | e1e3 / -640 (91,192) | e1e5 / -722 (71,341) |
+| Tactical queen threat | 50k | f3h4 / +928 (26,537) | f3h4 / +917 (21,482) |
+| Tactical queen threat | 100k | f3h4 / +923 (52,921) | f3h4 / +932 (92,246) |
+| Rook mate-in-1 | 50k | d1d8 / mate 1 (270) | d1d8 / mate 1 (268) |
+| Rook mate-in-1 | 100k | d1d8 / mate 1 (270) | d1d8 / mate 1 (268) |
+
+The forced mate-in-16 first move agrees at both caps; both report score 0, so neither proves the mate at these budgets. The null-move zugzwang selects different moves at 100k; Fine #70 changes its N4b move between caps and shows a 282 cp score gap at 100k. These are concrete candidates for deeper tactical/tablebase review, not confirmed engine or NNUE bugs. The local binary differs from the deployed image, and these are only 7 curated positions; do not generalize them into a strength or deployment conclusion. Full PVs and run metadata are in ignored `build/w39-quality/fixednodes-n4-vs-n4b.json`; rerun command and hashes are reproducible from the script and report.
+
+## Resource recheck after comparison
+
+At 12:21 UTC, a two-second process CPU-time estimate was 32.1% over 16 logical processors. GPU samples were 77–78%, 103–107 W of 200 W, and 72–73 °C. `nvidia-smi` listed Windows UI/desktop processes and no CUDA compute application; no unknown process was stopped, and GPU power/fan controls were not changed. The high graphics utilization is not attributable to Blackthink or the completed CPU-only comparison from the available process evidence. Audible noise cannot be measured from these telemetry tools. The comparison ended before this GPU sample.

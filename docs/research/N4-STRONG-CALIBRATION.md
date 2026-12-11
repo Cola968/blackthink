@@ -29,3 +29,35 @@ The 95% sensitivity interval retains all-win and all-loss bootstrap samples.
 A null endpoint in ci95 means an unbounded interval, not a narrow estimate;
 ci95_finite must be true before interpreting both limits as finite.
 This remains a local calibration, not an official CCRL result.
+
+## Windows reference acquisition (2026-12-11)
+
+No compiler is needed for MadChess 3.3: the author's download page lists the
+self-contained Windows release (x64 selected for the anchor).
+- https://www.madchess.net/downloads/
+- https://www.madchess.net/wp-content/uploads/softwarereleases/MadChess-3-3.zip
+  (author link, archive bytes not retrieved here).
+
+DiscoCheck: original lucasart/chess repository is no longer available.
+Lucas Chess identifies its bundled engine as DiscoCheck 5.2.1:
+- https://lucaschess.pythonanywhere.com/thanks
+- https://github.com/lukasmonk/lucaschessR6/tree/373425c6c2b71125b9138e8b752505356db8d0a1/bin/OS/win32/Engines/discocheck
+- Windows EXE Git blob da9b16e7f6884ef31921809eac953d5eceb9f330, 717312 bytes
+  (GitHub metadata observed; PE architecture and UCI version not locally verified).
+  Acquire the pinned distribution, preserve licence/source information, and
+  verify PE x64 AMD64 and exact UCI identification before use. Directory name
+  win32 is not proof of executable architecture. If not x64/5.2.1, reject.
+
+Zurichess Neuchatel:
+- https://bitbucket.org/zurichess/zurichess/downloads/
+- https://oge.nnadi.org/1/families/zurichess.html
+- https://rwbc-chess.de/download (historical Windows archive index).
+  Exact Windows release file and hash not confirmed here. Do not circumvent
+  security warnings or use an unverified binary. Exact source/tag plus a
+  verified Go toolchain remains a fallback.
+
+These links are acquisition leads, not a local qualification or Elo result.
+For every acquired reference, preserve source/version and license, compute
+archive/executable SHA-256, inspect architecture, UCI ID and options, then
+run a short legal-move and paired-clock smoke test. Reject a version or
+architecture mismatch; never reuse an anchor rating for a substituted engine.

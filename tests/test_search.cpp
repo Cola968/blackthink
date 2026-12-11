@@ -306,6 +306,43 @@ int main() {
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
   }
 
+  // Diagnostic flags must disable the advertised mechanism on every path.
+  {
+    Position p;
+    Limits lim; lim.depth = 1;
+    auto seed = [&](Search& s) {
+      MoveList l; generate_legal(p, l);
+      for (Move m : l) {
+        Undo u; p.make(m, u);
+        s.tt.store(p.key(), Move(), 1200, 0, BOUND_EXACT);
+        p.unmake(m, u);
+      }
+    };
+    auto normal = std::make_unique<Search>(16);
+    auto poisoned = std::make_unique<Search>(16);
+    auto disabled = std::make_unique<Search>(16);
+    seed(*poisoned); seed(*disabled);
+    disabled->params.diag_no_ttcut = 1;
+    auto a = normal->run(p, {}, lim);
+    auto b = poisoned->run(p, {}, lim);
+    auto c = disabled->run(p, {}, lim);
+    check(b.score != a.score, "fixture: cached qsearch scores affect ordinary search");
+    check(c.score == a.score, "DiagNoTTCut disables qsearch score cutoffs");
+  }
+  {
+    Position p;
+    Limits lim; lim.depth = 6;
+    auto a = std::make_unique<Search>(16);
+    auto b = std::make_unique<Search>(16);
+    a->params.diag_no_lmr = b->params.diag_no_lmr = 1;
+    a->params.lmr_frac = 0;
+    b->params.lmr_frac = 1;
+    a->apply_params(); b->apply_params();
+    auto x = a->run(p, {}, lim), y = b->run(p, {}, lim);
+    check(x.nodes == y.nodes && x.score == y.score && x.best == y.best,
+          "DiagNoLMR makes integer and fractional LMR paths equivalent");
+  }
+
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

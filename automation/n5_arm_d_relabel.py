@@ -76,10 +76,12 @@ class Raw:
 
 def preflight():
     f = D / "teacher-preflight.json"
-    if f.exists(): return json.loads(f.read_text())
     if sha(la.B1_NET) != B1_SHA: raise SystemExit("teacher net is not the frozen B1 (sha256 mismatch)")
     if sha(la.N4_NET) != N4_SHA: raise SystemExit("reference net is not the frozen N4 (sha256 mismatch)")
     if sha(m.ENGINE) != ENGINE_SHA: raise SystemExit("labelling engine differs from the engine that produced the arm-B labels")
+    if f.exists():  # the hash checks above run on every start; the probe/parity part is not repeated
+        cached = json.loads(f.read_text())
+        if cached["teacher_network_sha256"] == B1_SHA and cached["teacher_engine_sha256"] == ENGINE_SHA and cached["nodes"] == NODES: return cached
     rep = {"teacher_network": str(la.B1_NET), "teacher_network_sha256": B1_SHA, "teacher_engine": str(m.ENGINE), "teacher_engine_sha256": ENGINE_SHA,
            "nodes": NODES, "hash_mb": HASH_MB, "eval_mode": "nnue", "node_limit_check": "last info nodes <= limit+2000 and 10x limit searches >= 2x more"}
     b1 = Raw(m.ENGINE, la.B1_NET); n4 = Raw(m.ENGINE, la.N4_NET)

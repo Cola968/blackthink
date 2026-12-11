@@ -275,12 +275,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
 
   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
   const bool pv_node = beta - alpha > 1;
+  const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
   TTEntry e;
   Move tt_move;
   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if (!pv_node && e.depth >= depth &&
+    if (!root_restricted && !pv_node && e.depth >= depth &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return has_legal_move(pos_, in_check) ? ts : in_check ? -VALUE_MATE + ply : 0;
   }
@@ -306,11 +307,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   MoveList l;
   generate_legal(pos_, l, in_check);
   if (l.n == 0) return in_check ? -VALUE_MATE + ply : 0;  // checkmate or stalemate
-  if (ply == 0 && !limits_.searchmoves.empty()) {
+  if (root_restricted) {
     MoveList f;
     for (Move m : l)
       if (std::find(limits_.searchmoves.begin(), limits_.searchmoves.end(), m) != limits_.searchmoves.end()) f.add(m);
-    if (f.n) l = f;
+    if (!f.n) return 0;
+    l = f;
   }
 
 
@@ -426,10 +428,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
-  if (corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
+  if (!root_restricted && corr_ok && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
-  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
+  // A restricted root value is not a bound for the full position.
+  if (!root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -469,10 +472,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   MoveList root;
   generate_legal(pos_, root);
   if (root.n == 0) return res;  // mate or stalemate: no move
-  res.best = root.m[0];
   auto allowed = [&](Move m) { return limits.searchmoves.empty() ||
       std::find(limits.searchmoves.begin(), limits.searchmoves.end(), m) != limits.searchmoves.end(); };
   for (Move m : root) if (allowed(m)) { res.best = m; break; }
+  if (res.best == Move()) return res;  // no allowed legal move, not an unrestricted fallback
   // When the clock expires before depth one, prefer a known legal hash move
   // to arbitrary generation order. A stale/illegal/restricted hash move cannot escape the root list.
   if (hard_ms_ >= 0) {

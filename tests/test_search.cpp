@@ -220,6 +220,39 @@ int main() {
     r = search_fen(S0, 5, {"g8h8", "b1a1", "h8g8"});
     check(r.score < -500, "twofold repetition with game history is not a draw (" + format_score(r.score) + ")");
   }
+  {
+    // The TT hash intentionally omits the halfmove clock. A stale exact score for
+    // this same placement at clock 0 must not override a position at clock 99.
+    Position root, child;
+    check(root.set_fen("7k/8/8/8/8/8/P7/K5Q1 w - - 98 80"), "rule50 TT test root FEN");
+    Move quiet = parse_uci_move(root, "g1g2");
+    child = root;
+    Undo u;
+    child.make(quiet, u);
+    Position low_clock;
+    low_clock.set_fen("7k/8/8/8/8/8/P7/K5Q1 w - - 0 80");
+    low_clock.make(quiet, u);
+    check(child.halfmove == 99 && child.key() == low_clock.key(),
+          "same board hash omits halfmove count (99 vs 1)");
+
+    Limits lim;
+    lim.depth = 1;
+    lim.searchmoves = {quiet};
+    Search clean;
+    auto expected = clean.run(root, {}, lim);
+    Search stale;
+    stale.tt.store(child.key(), Move(), -5000, 100, BOUND_EXACT);
+    auto actual = stale.run(root, {}, lim);
+    check(actual.score == expected.score,
+          "qsearch ignores stale exact TT score near 50-move limit (" + format_score(actual.score) +
+              " vs clean " + format_score(expected.score) + ")");
+
+    Search no_store;
+    auto r = no_store.run(root, {}, lim);
+    TTEntry e;
+    check(!no_store.tt.probe(root.key(), e) && !no_store.tt.probe(child.key(), e),
+          "near-50-move nodes are not stored in clock-agnostic TT (" + std::to_string(r.nodes) + " nodes)");
+  }
 
   // --- limits and control ---
   {

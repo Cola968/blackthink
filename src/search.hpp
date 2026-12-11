@@ -81,6 +81,7 @@ struct SearchParams {
   int probcut = 0;       // ProbCut: in non-PV nodes a capture that wins by pc_margin in qsearch and in a reduced search is assumed to cut
   int pc_margin = 200;
   // Experiment S5: capture history in capture ordering/malus, and cut-node aware LMR.
+  int bad_capt_order = 0;  // 1: captures with negative SEE are tried after the killer moves (before quiets); 2: after the quiet moves
   int capt_hist = 0;     // history[piece][to][victim] added to the MVV-LVA capture score; bonus for a cutting capture, malus for captures tried before it
   int lmr_frac = 0;      // fractional LMR: reductions kept in 1/16 ply (table not truncated, adjustments continuous), rounded once at the end
   int hindsight = 0;     // hindsight depth adjustment: a node reached by a reduction >= 2 whose static evaluation plus the parent's exceeds hind_margin (the move lost ground for its mover) is searched one ply shallower

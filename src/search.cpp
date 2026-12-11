@@ -292,6 +292,13 @@ static constexpr bool lazy = false;
 static int count_legal_up_to(const Position&, const MoveList& l, int) { return l.n; }
 static bool move_is_legal(const Position&, Move) { return true; }
 
+bool Search::gives_check(Move m) const {
+  Position c = pos_;
+  Undo u;
+  c.make(m, u);
+  return c.in_check();
+}
+
 int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   pv_len_[ply] = ply;
   if (ply > 0) {
@@ -352,7 +359,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
-  if (!pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+  if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       static_eval - RFP_MARGIN * depth >= beta)
     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
 
@@ -368,7 +375,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
 
 
   // Razoring: hopeless at the horizon -> confirm with quiescence search.
-  if (params.razor && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
+  if (params.razor && !has_excl && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
       static_eval + params.razor_margin * depth <= alpha) {
     const int q = qsearch(alpha, alpha + 1, ply);
     if (stop) return 0;
@@ -457,7 +464,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
       if (quiet && !killer) {
         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
-        if (params.futility && static_eval + params.fut_margin * depth <= alpha) { continue; }
+        // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
+        if (params.futility && static_eval + params.fut_margin * depth <= alpha && !gives_check(m)) { continue; }
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }

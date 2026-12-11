@@ -1,10 +1,20 @@
 #include "syzygy.hpp"
+#include "syzygy_coverage.hpp"
 #include <cassert>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 using namespace bt;
 namespace fs=std::filesystem;
+constexpr bool coverage_regression() {
+  SyzygyRootCoverage coverage(3);
+  if (!coverage.record(2) || !coverage.record(0)) return false;
+  if (coverage.complete() || coverage.record(2) || coverage.record(-1) || coverage.record(3)) return false;
+  if (!coverage.record(1) || !coverage.complete() || coverage.record(1)) return false;
+  SyzygyRootCoverage empty(0), oversized(257);
+  return !empty.complete() && !empty.record(0) && !oversized.complete() && !oversized.record(0);
+}
+static_assert(coverage_regression(), "root results must cover each legal move exactly once");
 int main(int argc,char** argv){
   if(argc!=2) return 2;
   fs::path d=argv[1];

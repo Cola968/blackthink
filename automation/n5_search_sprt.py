@@ -9,19 +9,23 @@ here = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("chain", here / "n4_fast_gate_chain.py"); c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
 c.G = c.OUT / "gate6"; c.LOG = c.G / "chain.log"; c.CUTOFF = dt.datetime.now() + dt.timedelta(hours=20)
 ENG = c.WORK / "bt-v5-s/out/bt-v5s-static.exe"
-TESTS = [("IIR", [("IIR", 1)]), ("Futility", [("Futility", 1)]), ("LMP", [("LMP", 1)]), ("SEEPrune", [("SEEPrune", 1)]),
-         ("HistGravity", [("HistGravity", 1)]), ("HistCont", [("HistGravity", 1), ("ContHist", 1)]), ("CorrHist", [("CorrHist", 1)]),
+TESTS = [("CorrHist", [("CorrHist", 1)]), ("HistCont", [("HistGravity", 1), ("ContHist", 1)]), ("Futility", [("Futility", 1)]),
+         ("LmrCut", [("LmrCut", 1)]), ("LmrAdapt", [("LmrAdapt", 1)]), ("LmrHist", [("HistGravity", 1), ("LmrHist", 1)]),
+         ("HistGravity", [("HistGravity", 1)]), ("IIR", [("IIR", 1)]), ("LMP", [("LMP", 1)]), ("SEEPrune", [("SEEPrune", 1)]),
          ("Razor", [("Razor", 1)]), ("Singular", [("Singular", 1)]), ("ProbCut", [("ProbCut", 1)]), ("CaptHist", [("CaptHist", 1)]),
-         ("LmrCut", [("LmrCut", 1)]), ("QDelta", [("QDelta", 1)]), ("NodeTM", [("NodeTM", 1)]), ("LmrAdapt", [("LmrAdapt", 1)])]
+         ("QDelta", [("QDelta", 1)]), ("NodeTM", [("NodeTM", 1)])]  # user priority first: CorrHist, ContHist, Futility, LMR family
 if __name__ == "__main__":
     c.G.mkdir(exist_ok=True)
     gate5 = c.OUT / "gate5/chain.log"
     while not (gate5.exists() and "end H512 eval" in gate5.read_text(encoding="utf-8", errors="replace")): time.sleep(30)
     cal = c.WORK / "calibration-v12-strong/run1/DONE2"  # external calibration runs first, on the least loaded CPU
     while not cal.exists(): time.sleep(30)
+    g7 = c.OUT / "gate7/chain.log"  # A3/WDL fixed-node tests (user priority 1+2) run before the time-based option tests
+    while not (g7.exists() and "end chain2" in g7.read_text(encoding="utf-8", errors="replace")): time.sleep(30)
     sel = set(sys.argv[1:]); base = [("EvalFile", c.B1), ("Hash", 128)]
     c.log("start search option SPRTs (STC 3+0.03, same binary, one option on)")
     for name, opts in TESTS:
         if sel and name not in sel: continue
+        while (c.WORK / "n5-experiments/PAUSE_SEARCH").exists(): time.sleep(30)  # CPU window handed to another own job (e.g. relabelling); no test is interrupted
         c.sprt(f"opt-{name}-stc", ENG, base + opts, ENG, base, ["--tc", "3+0.03"], 3, 600, 0, 6)
     c.log("end search option SPRTs")

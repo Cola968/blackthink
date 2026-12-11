@@ -1,0 +1,2059 @@
+{
+  "100k_1m": {
+    "identity": {
+      "engine_sha256": "9f26574f2846356244063017da7bce6202722a838ded8de712341438107f635f",
+      "net_sha256": "f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1"
+    },
+    "options": {},
+    "cases": [
+      {
+        "name": "hyperdalix-1-black",
+        "history": [
+          "e2e4"
+        ],
+        "played": "c7c5"
+      },
+      {
+        "name": "hyperdalix-2-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3"
+        ],
+        "played": "b8c6"
+      },
+      {
+        "name": "hyperdalix-3-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5"
+        ],
+        "played": "g8f6"
+      },
+      {
+        "name": "hyperdalix-4-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3"
+        ],
+        "played": "a7a6"
+      },
+      {
+        "name": "hyperdalix-5-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6"
+        ],
+        "played": "d7c6"
+      },
+      {
+        "name": "hyperdalix-6-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1"
+        ],
+        "played": "g7g6"
+      },
+      {
+        "name": "hyperdalix-7-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5"
+        ],
+        "played": "f6d7"
+      },
+      {
+        "name": "hyperdalix-8-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1"
+        ],
+        "played": "f8g7"
+      },
+      {
+        "name": "hyperdalix-9-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6"
+        ],
+        "played": "f7e6"
+      },
+      {
+        "name": "hyperdalix-10-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2"
+        ],
+        "played": "d7f8"
+      },
+      {
+        "name": "hyperdalix-11-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2",
+          "d7f8",
+          "e2c4"
+        ],
+        "played": "b7b6"
+      },
+      {
+        "name": "hyperdalix-12-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2",
+          "d7f8",
+          "e2c4",
+          "b7b6",
+          "d2d3"
+        ],
+        "played": "a6a5"
+      },
+      {
+        "name": "hyperdalix-13-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2",
+          "d7f8",
+          "e2c4",
+          "b7b6",
+          "d2d3",
+          "a6a5",
+          "c4e4"
+        ],
+        "played": "c8b7"
+      },
+      {
+        "name": "hyperdalix-14-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2",
+          "d7f8",
+          "e2c4",
+          "b7b6",
+          "d2d3",
+          "a6a5",
+          "c4e4",
+          "c8b7",
+          "c1f4"
+        ],
+        "played": "g7f6"
+      }
+    ],
+    "results": [
+      {
+        "case": "hyperdalix-1-black",
+        "played": "c7c5",
+        "budget": 100000,
+        "best": {
+          "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+          "bestmove": "e7e5",
+          "score_type": "cp",
+          "score": -10,
+          "depth": 8,
+          "completed_iteration_nodes": 41664,
+          "pv": [
+            "e7e5",
+            "g1f3",
+            "b8c6",
+            "b1c3",
+            "g8f6",
+            "f1b5",
+            "d8e7",
+            "d2d3"
+          ]
+        },
+        "played_search": {
+          "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+          "bestmove": "c7c5",
+          "score_type": "cp",
+          "score": -6,
+          "depth": 9,
+          "completed_iteration_nodes": 69048,
+          "pv": [
+            "c7c5",
+            "g1f3",
+            "b8c6",
+            "d2d4",
+            "c5d4",
+            "f3d4",
+            "e7e5",
+            "d4c6",
+            "b7c6"
+          ]
+        },
+        "screening_gap_cp": -4
+      },
+      {
+        "case": "hyperdalix-1-black",
+        "played": "c7c5",
+        "budget": 1000000,
+        "best": {
+          "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+          "bestmove": "c7c5",
+          "score_type": "cp",
+          "score": -6,
+          "depth": 12,
+          "completed_iteration_nodes": 664477,
+          "pv": [
+            "c7c5",
+            "g1f3",
+            "d7d6",
+            "d2d3",
+            "e7e5",
+            "c2c4",
+            "b8c6",
+            "b1c3",
+            "g8f6",
+            "c3d5",
+            "c6d4",
+            "f3d4"
+          ]
+        },
+        "played_search": {
+          "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+          "bestmove": "c7c5",
+          "score_type": "cp",
+          "score": -6,
+          "depth": 13,
+          "completed_iteration_nodes": 862918,
+          "pv": [
+            "c7c5",
+            "g1f3",
+            "d7d6",
+            "d2d3",
+            "b8c6",
+            "c2c4",
+            "g8f6",
+            "b1c3",
+            "e7e5",
+            "c3d5",
+            "c6d4",
+            "f3d4",
+            "c5d4"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-2-black",
+        "played": "b8c6",
+        "budget": 100000,
+        "best": {
+          "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+          "bestmove": "d7d6",
+          "score_type": "cp",
+          "score": -8,
+          "depth": 8,
+          "completed_iteration_nodes": 92050,
+          "pv": [
+            "d7d6",
+            "c2c4",
+            "b8c6",
+            "b1c3",
+            "g8f6",
+            "d2d3",
+            "e7e5",
+            "f1e2"
+          ]
+        },
+        "played_search": {
+          "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+          "bestmove": "b8c6",
+          "score_type": "cp",
+          "score": -7,
+          "depth": 9,
+          "completed_iteration_nodes": 91431,
+          "pv": [
+            "b8c6",
+            "b1c3",
+            "e7e5",
+            "d2d3",
+            "g8f6",
+            "c3d5",
+            "d7d6",
+            "c2c4",
+            "h7h6"
+          ]
+        },
+        "screening_gap_cp": -1
+      },
+      {
+        "case": "hyperdalix-2-black",
+        "played": "b8c6",
+        "budget": 1000000,
+        "best": {
+          "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+          "bestmove": "d7d6",
+          "score_type": "cp",
+          "score": -4,
+          "depth": 12,
+          "completed_iteration_nodes": 959008,
+          "pv": [
+            "d7d6",
+            "b1c3",
+            "g8f6",
+            "f1c4",
+            "b8c6",
+            "d2d4",
+            "c5d4",
+            "f3d4",
+            "e7e5",
+            "d4c6",
+            "b7c6",
+            "e1g1"
+          ]
+        },
+        "played_search": {
+          "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+          "bestmove": "b8c6",
+          "score_type": "cp",
+          "score": -6,
+          "depth": 13,
+          "completed_iteration_nodes": 622110,
+          "pv": [
+            "b8c6",
+            "b1c3",
+            "e7e5",
+            "d2d3",
+            "g8f6",
+            "c3d5",
+            "d7d6",
+            "c2c4",
+            "c8d7",
+            "c1d2",
+            "c6d4",
+            "h2h3",
+            "h7h6"
+          ]
+        },
+        "screening_gap_cp": 2
+      },
+      {
+        "case": "hyperdalix-3-black",
+        "played": "g8f6",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkbnr/pp1ppppp/2n5/1Bp5/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "bestmove": "g8f6",
+          "score_type": "cp",
+          "score": 7,
+          "depth": 8,
+          "completed_iteration_nodes": 74146,
+          "pv": [
+            "g8f6",
+            "b1c3",
+            "a7a6",
+            "b5e2",
+            "d7d6",
+            "d2d4",
+            "c5d4",
+            "f3d4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkbnr/pp1ppppp/2n5/1Bp5/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "bestmove": "g8f6",
+          "score_type": "cp",
+          "score": 10,
+          "depth": 9,
+          "completed_iteration_nodes": 52612,
+          "pv": [
+            "g8f6",
+            "b1c3",
+            "a7a6",
+            "b5e2",
+            "b7b5",
+            "d2d3",
+            "d7d6",
+            "c3d5",
+            "e7e6"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-3-black",
+        "played": "g8f6",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkbnr/pp1ppppp/2n5/1Bp5/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "bestmove": "g8f6",
+          "score_type": "cp",
+          "score": 16,
+          "depth": 12,
+          "completed_iteration_nodes": 703135,
+          "pv": [
+            "g8f6",
+            "e4e5",
+            "f6g4",
+            "b5c6",
+            "d7c6",
+            "h2h3",
+            "g4h6",
+            "b1c3",
+            "f7f6",
+            "d1e2",
+            "c8f5",
+            "e5f6"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkbnr/pp1ppppp/2n5/1Bp5/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+          "bestmove": "g8f6",
+          "score_type": "cp",
+          "score": 13,
+          "depth": 14,
+          "completed_iteration_nodes": 919321,
+          "pv": [
+            "g8f6",
+            "e4e5",
+            "f6g4",
+            "b5c6",
+            "d7c6",
+            "h2h3",
+            "g4h6",
+            "d2d3",
+            "f7f6",
+            "d1e2",
+            "h6f7",
+            "b1d2",
+            "d8d7",
+            "a2a3"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-4-black",
+        "played": "a7a6",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkb1r/pp1ppppp/2n2n2/1Bp5/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4",
+          "bestmove": "a7a6",
+          "score_type": "cp",
+          "score": 6,
+          "depth": 8,
+          "completed_iteration_nodes": 47801,
+          "pv": [
+            "a7a6",
+            "b5e2",
+            "e7e5",
+            "d2d3",
+            "d7d6",
+            "c3d5",
+            "f6d5",
+            "e4d5"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/pp1ppppp/2n2n2/1Bp5/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4",
+          "bestmove": "a7a6",
+          "score_type": "cp",
+          "score": 22,
+          "depth": 10,
+          "completed_iteration_nodes": 97745,
+          "pv": [
+            "a7a6",
+            "b5e2",
+            "e7e5",
+            "d2d3",
+            "d7d6",
+            "e1g1",
+            "c6d4",
+            "f3d4",
+            "c5d4",
+            "c3d5"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-4-black",
+        "played": "a7a6",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkb1r/pp1ppppp/2n2n2/1Bp5/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4",
+          "bestmove": "a7a6",
+          "score_type": "cp",
+          "score": 21,
+          "depth": 13,
+          "completed_iteration_nodes": 856244,
+          "pv": [
+            "a7a6",
+            "b5e2",
+            "b7b5",
+            "d2d3",
+            "e7e6",
+            "e1g1",
+            "d7d5",
+            "e4d5",
+            "e6d5",
+            "a2a3",
+            "f8e7",
+            "d3d4",
+            "e8g8"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/pp1ppppp/2n2n2/1Bp5/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4",
+          "bestmove": "a7a6",
+          "score_type": "cp",
+          "score": 21,
+          "depth": 14,
+          "completed_iteration_nodes": 757944,
+          "pv": [
+            "a7a6",
+            "b5e2",
+            "b7b5",
+            "d2d3",
+            "e7e6",
+            "e1g1",
+            "d7d5",
+            "e4d5",
+            "e6d5",
+            "a2a3",
+            "f8e7",
+            "d3d4",
+            "e8g8",
+            "d4c5"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-5-black",
+        "played": "d7c6",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkb1r/1p1ppppp/p1B2n2/2p5/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+          "bestmove": "d7c6",
+          "score_type": "cp",
+          "score": 23,
+          "depth": 8,
+          "completed_iteration_nodes": 49258,
+          "pv": [
+            "d7c6",
+            "e1g1",
+            "b7b5",
+            "e4e5",
+            "f6d5",
+            "a2a4",
+            "b5a4",
+            "c3a4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/1p1ppppp/p1B2n2/2p5/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+          "bestmove": "d7c6",
+          "score_type": "cp",
+          "score": 26,
+          "depth": 9,
+          "completed_iteration_nodes": 77849,
+          "pv": [
+            "d7c6",
+            "e1g1",
+            "d8c7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "c6c5",
+            "d4d1",
+            "e7e5"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-5-black",
+        "played": "d7c6",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkb1r/1p1ppppp/p1B2n2/2p5/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+          "bestmove": "d7c6",
+          "score_type": "cp",
+          "score": 19,
+          "depth": 13,
+          "completed_iteration_nodes": 873947,
+          "pv": [
+            "d7c6",
+            "e4e5",
+            "f6d5",
+            "c3e4",
+            "b7b6",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "d8c7",
+            "e1g1",
+            "c8f5",
+            "c2c4",
+            "d5b4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/1p1ppppp/p1B2n2/2p5/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 0 5",
+          "bestmove": "d7c6",
+          "score_type": "cp",
+          "score": 18,
+          "depth": 13,
+          "completed_iteration_nodes": 801007,
+          "pv": [
+            "d7c6",
+            "e4e5",
+            "f6d5",
+            "c3e4",
+            "b7b6",
+            "e1g1",
+            "f7f5",
+            "e4c3",
+            "e7e6",
+            "d2d4",
+            "f8e7",
+            "c3d5",
+            "c6d5"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-6-black",
+        "played": "g7g6",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkb1r/1p2pppp/p1p2n2/2p5/4P3/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 1 6",
+          "bestmove": "e7e6",
+          "score_type": "cp",
+          "score": 26,
+          "depth": 8,
+          "completed_iteration_nodes": 77406,
+          "pv": [
+            "e7e6",
+            "d2d3",
+            "f8e7",
+            "a2a4",
+            "e8g8",
+            "c3e2",
+            "f6d7",
+            "b2b3"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/1p2pppp/p1p2n2/2p5/4P3/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 1 6",
+          "bestmove": "g7g6",
+          "score_type": "cp",
+          "score": 27,
+          "depth": 9,
+          "completed_iteration_nodes": 56936,
+          "pv": [
+            "g7g6",
+            "e4e5",
+            "f6d7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "f8g7",
+            "f1d1",
+            "e8g8"
+          ]
+        },
+        "screening_gap_cp": -1
+      },
+      {
+        "case": "hyperdalix-6-black",
+        "played": "g7g6",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkb1r/1p2pppp/p1p2n2/2p5/4P3/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 1 6",
+          "bestmove": "f6d7",
+          "score_type": "cp",
+          "score": 25,
+          "depth": 12,
+          "completed_iteration_nodes": 586888,
+          "pv": [
+            "f6d7",
+            "e4e5",
+            "g7g6",
+            "d2d4",
+            "d8c7",
+            "d4c5",
+            "f8g7",
+            "f1e1",
+            "d7c5",
+            "a2a3",
+            "c5e6",
+            "b2b4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/1p2pppp/p1p2n2/2p5/4P3/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 1 6",
+          "bestmove": "g7g6",
+          "score_type": "cp",
+          "score": 22,
+          "depth": 14,
+          "completed_iteration_nodes": 822447,
+          "pv": [
+            "g7g6",
+            "e4e5",
+            "f6d7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "f8g7",
+            "f1d1",
+            "h7h6",
+            "h2h3",
+            "e8g8",
+            "d4e3",
+            "d8c7",
+            "e5e6"
+          ]
+        },
+        "screening_gap_cp": 3
+      },
+      {
+        "case": "hyperdalix-7-black",
+        "played": "f6d7",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkb1r/1p2pp1p/p1p2np1/2p1P3/8/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 0 7",
+          "bestmove": "f6d7",
+          "score_type": "cp",
+          "score": 28,
+          "depth": 9,
+          "completed_iteration_nodes": 56102,
+          "pv": [
+            "f6d7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "f8g7",
+            "f1d1",
+            "e8g8",
+            "d4h4",
+            "f7f6"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/1p2pp1p/p1p2np1/2p1P3/8/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 0 7",
+          "bestmove": "f6d7",
+          "score_type": "cp",
+          "score": 28,
+          "depth": 9,
+          "completed_iteration_nodes": 42523,
+          "pv": [
+            "f6d7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "f8g7",
+            "f1d1",
+            "e8g8",
+            "d4h4",
+            "f7f6"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-7-black",
+        "played": "f6d7",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkb1r/1p2pp1p/p1p2np1/2p1P3/8/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 0 7",
+          "bestmove": "f6d7",
+          "score_type": "cp",
+          "score": 23,
+          "depth": 13,
+          "completed_iteration_nodes": 735793,
+          "pv": [
+            "f6d7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "f8g7",
+            "f1d1",
+            "h7h6",
+            "h2h3",
+            "e8g8",
+            "c1f4",
+            "b7b5",
+            "f4h2",
+            "c6c5"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/1p2pp1p/p1p2np1/2p1P3/8/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 0 7",
+          "bestmove": "f6d7",
+          "score_type": "cp",
+          "score": 26,
+          "depth": 13,
+          "completed_iteration_nodes": 560000,
+          "pv": [
+            "f6d7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "f8g7",
+            "f1d1",
+            "h7h6",
+            "c3e4",
+            "d8c7",
+            "c1f4",
+            "e8g8",
+            "d4c3",
+            "g6g5"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-8-black",
+        "played": "f8g7",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkb1r/1p1npp1p/p1p3p1/2p1P3/8/2N2N2/PPPP1PPP/R1BQR1K1 b kq - 2 8",
+          "bestmove": "f8g7",
+          "score_type": "cp",
+          "score": 29,
+          "depth": 9,
+          "completed_iteration_nodes": 83553,
+          "pv": [
+            "f8g7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "h7h6",
+            "d4e4",
+            "e7e6",
+            "c1e3",
+            "e8g8"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/1p1npp1p/p1p3p1/2p1P3/8/2N2N2/PPPP1PPP/R1BQR1K1 b kq - 2 8",
+          "bestmove": "f8g7",
+          "score_type": "cp",
+          "score": 29,
+          "depth": 9,
+          "completed_iteration_nodes": 58139,
+          "pv": [
+            "f8g7",
+            "d2d4",
+            "c5d4",
+            "d1d4",
+            "h7h6",
+            "d4e4",
+            "e7e6",
+            "c1e3",
+            "e8g8"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-8-black",
+        "played": "f8g7",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkb1r/1p1npp1p/p1p3p1/2p1P3/8/2N2N2/PPPP1PPP/R1BQR1K1 b kq - 2 8",
+          "bestmove": "f8g7",
+          "score_type": "cp",
+          "score": 29,
+          "depth": 12,
+          "completed_iteration_nodes": 522768,
+          "pv": [
+            "f8g7",
+            "d2d3",
+            "e8g8",
+            "a2a3",
+            "b7b5",
+            "c1f4",
+            "f7f6",
+            "e5e6",
+            "d7b6",
+            "d3d4",
+            "c5d4",
+            "f3d4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkb1r/1p1npp1p/p1p3p1/2p1P3/8/2N2N2/PPPP1PPP/R1BQR1K1 b kq - 2 8",
+          "bestmove": "f8g7",
+          "score_type": "cp",
+          "score": 33,
+          "depth": 13,
+          "completed_iteration_nodes": 673321,
+          "pv": [
+            "f8g7",
+            "d2d3",
+            "e8g8",
+            "d1e2",
+            "e7e6",
+            "h2h3",
+            "f8e8",
+            "c1f4",
+            "d8b6",
+            "a1b1",
+            "b6a5",
+            "a2a3",
+            "b7b5"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-9-black",
+        "played": "f7e6",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqk2r/1p1nppbp/p1p1P1p1/2p5/8/2N2N2/PPPP1PPP/R1BQR1K1 b kq - 0 9",
+          "bestmove": "f7e6",
+          "score_type": "cp",
+          "score": 50,
+          "depth": 9,
+          "completed_iteration_nodes": 56279,
+          "pv": [
+            "f7e6",
+            "e1e6",
+            "d7f6",
+            "e6e1",
+            "d8d6",
+            "d1e2",
+            "b7b5",
+            "d2d3",
+            "b5b4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqk2r/1p1nppbp/p1p1P1p1/2p5/8/2N2N2/PPPP1PPP/R1BQR1K1 b kq - 0 9",
+          "bestmove": "f7e6",
+          "score_type": "cp",
+          "score": 50,
+          "depth": 9,
+          "completed_iteration_nodes": 53962,
+          "pv": [
+            "f7e6",
+            "e1e6",
+            "d7f6",
+            "e6e1",
+            "d8d6",
+            "d1e2",
+            "b7b5",
+            "d2d3",
+            "b5b4"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-9-black",
+        "played": "f7e6",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqk2r/1p1nppbp/p1p1P1p1/2p5/8/2N2N2/PPPP1PPP/R1BQR1K1 b kq - 0 9",
+          "bestmove": "f7e6",
+          "score_type": "cp",
+          "score": 52,
+          "depth": 12,
+          "completed_iteration_nodes": 746647,
+          "pv": [
+            "f7e6",
+            "e1e6",
+            "d8c7",
+            "d1e2",
+            "d7b6",
+            "e6e3",
+            "h8f8",
+            "d2d3",
+            "g7c3",
+            "b2c3",
+            "b6d5",
+            "e3e5"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqk2r/1p1nppbp/p1p1P1p1/2p5/8/2N2N2/PPPP1PPP/R1BQR1K1 b kq - 0 9",
+          "bestmove": "f7e6",
+          "score_type": "cp",
+          "score": 48,
+          "depth": 12,
+          "completed_iteration_nodes": 485074,
+          "pv": [
+            "f7e6",
+            "e1e6",
+            "e8g8",
+            "e6e1",
+            "b7b6",
+            "d2d3",
+            "d7f6",
+            "d1e2",
+            "f8e8",
+            "h2h3",
+            "d8d6",
+            "c1g5"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-10-black",
+        "played": "d7f8",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqk2r/1p1np1bp/p1p1p1p1/2p5/8/2N2N2/PPPPQPPP/R1B1R1K1 b kq - 1 10",
+          "bestmove": "e6e5",
+          "score_type": "cp",
+          "score": 109,
+          "depth": 8,
+          "completed_iteration_nodes": 80970,
+          "pv": [
+            "e6e5",
+            "d2d3",
+            "h7h6",
+            "e2e4",
+            "e8f7",
+            "e4c4",
+            "e7e6",
+            "c4g4",
+            "b7b5"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqk2r/1p1np1bp/p1p1p1p1/2p5/8/2N2N2/PPPPQPPP/R1B1R1K1 b kq - 1 10",
+          "bestmove": "d7f8",
+          "score_type": "cp",
+          "score": 90,
+          "depth": 8,
+          "completed_iteration_nodes": 58941,
+          "pv": [
+            "d7f8",
+            "d2d3",
+            "d8c7",
+            "g2g3",
+            "h7h6",
+            "c1f4",
+            "c7d8",
+            "a2a3"
+          ]
+        },
+        "screening_gap_cp": 19
+      },
+      {
+        "case": "hyperdalix-10-black",
+        "played": "d7f8",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqk2r/1p1np1bp/p1p1p1p1/2p5/8/2N2N2/PPPPQPPP/R1B1R1K1 b kq - 1 10",
+          "bestmove": "d7f8",
+          "score_type": "cp",
+          "score": 86,
+          "depth": 10,
+          "completed_iteration_nodes": 689090,
+          "pv": [
+            "d7f8",
+            "d2d3",
+            "d8c7",
+            "a2a3",
+            "h7h6",
+            "f3e5",
+            "b7b5",
+            "c1f4",
+            "c7b6",
+            "e2g4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqk2r/1p1np1bp/p1p1p1p1/2p5/8/2N2N2/PPPPQPPP/R1B1R1K1 b kq - 1 10",
+          "bestmove": "d7f8",
+          "score_type": "cp",
+          "score": 70,
+          "depth": 12,
+          "completed_iteration_nodes": 944941,
+          "pv": [
+            "d7f8",
+            "d2d3",
+            "d8c7",
+            "g2g3",
+            "c7b6",
+            "a2a3",
+            "h7h6",
+            "f3e5",
+            "h8g8",
+            "f2f4",
+            "c5c4",
+            "g1h1",
+            "c4d3"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-11-black",
+        "played": "b7b6",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkn1r/1p2p1bp/p1p1p1p1/2p5/2Q5/2N2N2/PPPP1PPP/R1B1R1K1 b kq - 3 11",
+          "bestmove": "b7b6",
+          "score_type": "cp",
+          "score": 81,
+          "depth": 8,
+          "completed_iteration_nodes": 79142,
+          "pv": [
+            "b7b6",
+            "d2d3",
+            "c8d7",
+            "f3e5",
+            "g7e5",
+            "e1e5",
+            "h7h6",
+            "e5e1"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/1p2p1bp/p1p1p1p1/2p5/2Q5/2N2N2/PPPP1PPP/R1B1R1K1 b kq - 3 11",
+          "bestmove": "b7b6",
+          "score_type": "cp",
+          "score": 83,
+          "depth": 8,
+          "completed_iteration_nodes": 59091,
+          "pv": [
+            "b7b6",
+            "d2d3",
+            "d8d7",
+            "c1f4",
+            "a6a5",
+            "f3e5",
+            "d7b7",
+            "c3e4"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-11-black",
+        "played": "b7b6",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkn1r/1p2p1bp/p1p1p1p1/2p5/2Q5/2N2N2/PPPP1PPP/R1B1R1K1 b kq - 3 11",
+          "bestmove": "b7b6",
+          "score_type": "cp",
+          "score": 77,
+          "depth": 12,
+          "completed_iteration_nodes": 650087,
+          "pv": [
+            "b7b6",
+            "d2d3",
+            "h7h6",
+            "c1f4",
+            "g6g5",
+            "f4e5",
+            "g7f6",
+            "c3e4",
+            "g5g4",
+            "e4f6",
+            "e7f6",
+            "c4g4",
+            "f6e5"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/1p2p1bp/p1p1p1p1/2p5/2Q5/2N2N2/PPPP1PPP/R1B1R1K1 b kq - 3 11",
+          "bestmove": "b7b6",
+          "score_type": "cp",
+          "score": 76,
+          "depth": 13,
+          "completed_iteration_nodes": 667159,
+          "pv": [
+            "b7b6",
+            "d2d3",
+            "h7h6",
+            "c1f4",
+            "g6g5",
+            "f4e5",
+            "g7f6",
+            "h2h3",
+            "a6a5",
+            "c3e4",
+            "f8g6",
+            "e5f6",
+            "e7f6"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-12-black",
+        "played": "a6a5",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkn1r/4p1bp/ppp1p1p1/2p5/2Q5/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 0 12",
+          "bestmove": "a6a5",
+          "score_type": "cp",
+          "score": 85,
+          "depth": 7,
+          "completed_iteration_nodes": 73475,
+          "pv": [
+            "a6a5",
+            "a2a3",
+            "c8a6",
+            "c4g4",
+            "h7h5",
+            "g4g3",
+            "g7f6"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/4p1bp/ppp1p1p1/2p5/2Q5/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 0 12",
+          "bestmove": "a6a5",
+          "score_type": "cp",
+          "score": 85,
+          "depth": 7,
+          "completed_iteration_nodes": 61830,
+          "pv": [
+            "a6a5",
+            "a2a3",
+            "c8a6",
+            "c4g4",
+            "h7h5",
+            "g4g3",
+            "g7f6"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-12-black",
+        "played": "a6a5",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkn1r/4p1bp/ppp1p1p1/2p5/2Q5/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 0 12",
+          "bestmove": "h7h6",
+          "score_type": "cp",
+          "score": 78,
+          "depth": 10,
+          "completed_iteration_nodes": 346629,
+          "pv": [
+            "h7h6",
+            "c1f4",
+            "c8b7",
+            "f4e5",
+            "g7e5",
+            "f3e5",
+            "d8d4",
+            "a2a3",
+            "b6b5",
+            "c4d4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/4p1bp/ppp1p1p1/2p5/2Q5/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 0 12",
+          "bestmove": "a6a5",
+          "score_type": "cp",
+          "score": 35,
+          "depth": 13,
+          "completed_iteration_nodes": 855209,
+          "pv": [
+            "a6a5",
+            "c4e4",
+            "c8b7",
+            "f3g5",
+            "d8d7",
+            "c3a4",
+            "a8a6",
+            "g5e6",
+            "f8e6",
+            "e4e6",
+            "d7e6",
+            "e1e6",
+            "g7d4"
+          ]
+        },
+        "screening_gap_cp": 43
+      },
+      {
+        "case": "hyperdalix-13-black",
+        "played": "c8b7",
+        "budget": 100000,
+        "best": {
+          "fen": "r1bqkn1r/4p1bp/1pp1p1p1/p1p5/4Q3/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 1 13",
+          "bestmove": "c8d7",
+          "score_type": "cp",
+          "score": 56,
+          "depth": 8,
+          "completed_iteration_nodes": 77184,
+          "pv": [
+            "c8d7",
+            "f3e5",
+            "d8c7",
+            "c1f4",
+            "c7b7",
+            "c3a4",
+            "a8d8",
+            "e5d7"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/4p1bp/1pp1p1p1/p1p5/4Q3/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 1 13",
+          "bestmove": "c8b7",
+          "score_type": "cp",
+          "score": 54,
+          "depth": 10,
+          "completed_iteration_nodes": 56548,
+          "pv": [
+            "c8b7",
+            "f3g5",
+            "d8d7",
+            "c3a4",
+            "a8a6",
+            "g5e6",
+            "f8e6",
+            "e4e6",
+            "d7e6",
+            "e1e6"
+          ]
+        },
+        "screening_gap_cp": 2
+      },
+      {
+        "case": "hyperdalix-13-black",
+        "played": "c8b7",
+        "budget": 1000000,
+        "best": {
+          "fen": "r1bqkn1r/4p1bp/1pp1p1p1/p1p5/4Q3/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 1 13",
+          "bestmove": "d8c7",
+          "score_type": "cp",
+          "score": 36,
+          "depth": 13,
+          "completed_iteration_nodes": 770717,
+          "pv": [
+            "d8c7",
+            "c1f4",
+            "c7b7",
+            "f3e5",
+            "c8d7",
+            "f4g3",
+            "h8g8",
+            "a2a3",
+            "h7h5",
+            "e5d7",
+            "b7d7",
+            "c3a4",
+            "d7b7"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/4p1bp/1pp1p1p1/p1p5/4Q3/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 1 13",
+          "bestmove": "c8b7",
+          "score_type": "cp",
+          "score": 30,
+          "depth": 13,
+          "completed_iteration_nodes": 428680,
+          "pv": [
+            "c8b7",
+            "f3g5",
+            "d8d7",
+            "c1f4",
+            "g7f6",
+            "c3a4",
+            "a8a6",
+            "g5e6",
+            "f8e6",
+            "e4e6",
+            "d7e6",
+            "e1e6",
+            "e8g8"
+          ]
+        },
+        "screening_gap_cp": 6
+      },
+      {
+        "case": "hyperdalix-14-black",
+        "played": "g7f6",
+        "budget": 100000,
+        "best": {
+          "fen": "r2qkn1r/1b2p1bp/1pp1p1p1/p1p5/4QB2/2NP1N2/PPP2PPP/R3R1K1 b kq - 3 14",
+          "bestmove": "g7f6",
+          "score_type": "cp",
+          "score": 85,
+          "depth": 8,
+          "completed_iteration_nodes": 95841,
+          "pv": [
+            "g7f6",
+            "h2h3",
+            "h7h5",
+            "f4h2",
+            "g6g5",
+            "f3e5",
+            "d8d4",
+            "a2a3"
+          ]
+        },
+        "played_search": {
+          "fen": "r2qkn1r/1b2p1bp/1pp1p1p1/p1p5/4QB2/2NP1N2/PPP2PPP/R3R1K1 b kq - 3 14",
+          "bestmove": "g7f6",
+          "score_type": "cp",
+          "score": 81,
+          "depth": 8,
+          "completed_iteration_nodes": 77773,
+          "pv": [
+            "g7f6",
+            "f3e5",
+            "h8g8",
+            "f4g3",
+            "d8d4",
+            "e4f3",
+            "a8c8",
+            "a1b1"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-14-black",
+        "played": "g7f6",
+        "budget": 1000000,
+        "best": {
+          "fen": "r2qkn1r/1b2p1bp/1pp1p1p1/p1p5/4QB2/2NP1N2/PPP2PPP/R3R1K1 b kq - 3 14",
+          "bestmove": "g7f6",
+          "score_type": "cp",
+          "score": 55,
+          "depth": 13,
+          "completed_iteration_nodes": 961930,
+          "pv": [
+            "g7f6",
+            "f3g5",
+            "d8d4",
+            "c3a4",
+            "f6g5",
+            "f4g5",
+            "a8a6",
+            "a2a3",
+            "h8g8",
+            "a4c3",
+            "b6b5",
+            "g5e3",
+            "d4e4"
+          ]
+        },
+        "played_search": {
+          "fen": "r2qkn1r/1b2p1bp/1pp1p1p1/p1p5/4QB2/2NP1N2/PPP2PPP/R3R1K1 b kq - 3 14",
+          "bestmove": "g7f6",
+          "score_type": "cp",
+          "score": 49,
+          "depth": 12,
+          "completed_iteration_nodes": 753168,
+          "pv": [
+            "g7f6",
+            "f3e5",
+            "h8g8",
+            "e4f3",
+            "b6b5",
+            "c3e4",
+            "f6e5",
+            "f4e5",
+            "f8d7",
+            "e5g3",
+            "d8b6",
+            "e4g5"
+          ]
+        },
+        "screening_gap_cp": null
+      }
+    ],
+    "note": "Independent root searches, different node allocation; screening, not truth or live Elo."
+  },
+  "5m": {
+    "identity": {
+      "engine_sha256": "9f26574f2846356244063017da7bce6202722a838ded8de712341438107f635f",
+      "net_sha256": "f2a1afaa4a646ea7fb82253fcf739df46c3cc4bed052e522c620b616851b53d1"
+    },
+    "options": {},
+    "cases": [
+      {
+        "name": "hyperdalix-10-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2"
+        ],
+        "played": "d7f8"
+      },
+      {
+        "name": "hyperdalix-11-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2",
+          "d7f8",
+          "e2c4"
+        ],
+        "played": "b7b6"
+      },
+      {
+        "name": "hyperdalix-12-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2",
+          "d7f8",
+          "e2c4",
+          "b7b6",
+          "d2d3"
+        ],
+        "played": "a6a5"
+      },
+      {
+        "name": "hyperdalix-13-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2",
+          "d7f8",
+          "e2c4",
+          "b7b6",
+          "d2d3",
+          "a6a5",
+          "c4e4"
+        ],
+        "played": "c8b7"
+      },
+      {
+        "name": "hyperdalix-14-black",
+        "history": [
+          "e2e4",
+          "c7c5",
+          "g1f3",
+          "b8c6",
+          "f1b5",
+          "g8f6",
+          "b1c3",
+          "a7a6",
+          "b5c6",
+          "d7c6",
+          "e1g1",
+          "g7g6",
+          "e4e5",
+          "f6d7",
+          "f1e1",
+          "f8g7",
+          "e5e6",
+          "f7e6",
+          "d1e2",
+          "d7f8",
+          "e2c4",
+          "b7b6",
+          "d2d3",
+          "a6a5",
+          "c4e4",
+          "c8b7",
+          "c1f4"
+        ],
+        "played": "g7f6"
+      }
+    ],
+    "results": [
+      {
+        "case": "hyperdalix-10-black",
+        "played": "d7f8",
+        "budget": 5000000,
+        "best": {
+          "fen": "r1bqk2r/1p1np1bp/p1p1p1p1/2p5/8/2N2N2/PPPPQPPP/R1B1R1K1 b kq - 1 10",
+          "bestmove": "d8c7",
+          "score_type": "cp",
+          "score": 69,
+          "depth": 14,
+          "completed_iteration_nodes": 3595607,
+          "pv": [
+            "d8c7",
+            "d2d3",
+            "d7f8",
+            "a2a3",
+            "b7b6",
+            "g2g3",
+            "c7b7",
+            "h2h3",
+            "h8g8",
+            "c1d2",
+            "b6b5",
+            "c3e4",
+            "g7b2",
+            "e4c5"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqk2r/1p1np1bp/p1p1p1p1/2p5/8/2N2N2/PPPPQPPP/R1B1R1K1 b kq - 1 10",
+          "bestmove": "d7f8",
+          "score_type": "cp",
+          "score": 69,
+          "depth": 16,
+          "completed_iteration_nodes": 4201086,
+          "pv": [
+            "d7f8",
+            "d2d3",
+            "h8g8",
+            "a2a3",
+            "d8c7",
+            "c3e4",
+            "b7b6",
+            "c2c3",
+            "h7h6",
+            "b2b4",
+            "f8d7",
+            "c1e3",
+            "c5b4",
+            "a3b4",
+            "g8f8",
+            "e3d4"
+          ]
+        },
+        "screening_gap_cp": 0
+      },
+      {
+        "case": "hyperdalix-11-black",
+        "played": "b7b6",
+        "budget": 5000000,
+        "best": {
+          "fen": "r1bqkn1r/1p2p1bp/p1p1p1p1/2p5/2Q5/2N2N2/PPPP1PPP/R1B1R1K1 b kq - 3 11",
+          "bestmove": "b7b6",
+          "score_type": "cp",
+          "score": 66,
+          "depth": 15,
+          "completed_iteration_nodes": 4338640,
+          "pv": [
+            "b7b6",
+            "d2d3",
+            "h7h6",
+            "c1f4",
+            "g7f6",
+            "f3e5",
+            "c8b7",
+            "c3e4",
+            "g6g5",
+            "f4g3",
+            "d8d5",
+            "c4c3",
+            "h6h5",
+            "e4f6",
+            "e7f6",
+            "e5c4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/1p2p1bp/p1p1p1p1/2p5/2Q5/2N2N2/PPPP1PPP/R1B1R1K1 b kq - 3 11",
+          "bestmove": "b7b6",
+          "score_type": "cp",
+          "score": 64,
+          "depth": 16,
+          "completed_iteration_nodes": 4500133,
+          "pv": [
+            "b7b6",
+            "d2d3",
+            "h7h6",
+            "c1f4",
+            "c8b7",
+            "f4e5",
+            "h8h7",
+            "c3e4",
+            "g7e5",
+            "f3e5",
+            "d8c7",
+            "f2f4",
+            "a6a5",
+            "a2a4",
+            "h7g7",
+            "a1a3"
+          ]
+        },
+        "screening_gap_cp": null
+      },
+      {
+        "case": "hyperdalix-12-black",
+        "played": "a6a5",
+        "budget": 5000000,
+        "best": {
+          "fen": "r1bqkn1r/4p1bp/ppp1p1p1/2p5/2Q5/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 0 12",
+          "bestmove": "h7h6",
+          "score_type": "cp",
+          "score": 67,
+          "depth": 15,
+          "completed_iteration_nodes": 4508796,
+          "pv": [
+            "h7h6",
+            "c1f4",
+            "g6g5",
+            "f4e5",
+            "g7f6",
+            "a1d1",
+            "a6a5",
+            "c3e4",
+            "e8f7",
+            "d3d4",
+            "d8d5",
+            "c4c3",
+            "c5d4",
+            "e5d4",
+            "f6d4"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/4p1bp/ppp1p1p1/2p5/2Q5/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 0 12",
+          "bestmove": "a6a5",
+          "score_type": "cp",
+          "score": 31,
+          "depth": 17,
+          "completed_iteration_nodes": 3279492,
+          "pv": [
+            "a6a5",
+            "c4e4",
+            "c8d7",
+            "f3e5",
+            "d8c7",
+            "c1f4",
+            "c7c8",
+            "c3a4",
+            "a8a6",
+            "f4g3",
+            "g7f6",
+            "a1b1",
+            "h8g8",
+            "e5d7",
+            "c8d7",
+            "a2a3",
+            "h7h5"
+          ]
+        },
+        "screening_gap_cp": 36
+      },
+      {
+        "case": "hyperdalix-13-black",
+        "played": "c8b7",
+        "budget": 5000000,
+        "best": {
+          "fen": "r1bqkn1r/4p1bp/1pp1p1p1/p1p5/4Q3/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 1 13",
+          "bestmove": "c8d7",
+          "score_type": "cp",
+          "score": 20,
+          "depth": 16,
+          "completed_iteration_nodes": 4128034,
+          "pv": [
+            "c8d7",
+            "f3e5",
+            "d8c7",
+            "c1f4",
+            "c7c8",
+            "f4g3",
+            "g7f6",
+            "e4f3",
+            "f6e5",
+            "g3e5",
+            "h8g8",
+            "c3e4",
+            "h7h6",
+            "f3g3",
+            "g6g5",
+            "a2a3"
+          ]
+        },
+        "played_search": {
+          "fen": "r1bqkn1r/4p1bp/1pp1p1p1/p1p5/4Q3/2NP1N2/PPP2PPP/R1B1R1K1 b kq - 1 13",
+          "bestmove": "c8b7",
+          "score_type": "cp",
+          "score": 0,
+          "depth": 18,
+          "completed_iteration_nodes": 4731975,
+          "pv": [
+            "c8b7",
+            "f3g5",
+            "g7f6",
+            "g5e6",
+            "d8d7",
+            "c1g5",
+            "f8e6",
+            "g5f6",
+            "e7f6",
+            "e4e6",
+            "d7e6",
+            "e1e6",
+            "e8f7",
+            "a1e1",
+            "h8e8",
+            "e6e8",
+            "a8e8",
+            "e1e8",
+            "f7e8",
+            "c3e4"
+          ]
+        },
+        "screening_gap_cp": 20
+      },
+      {
+        "case": "hyperdalix-14-black",
+        "played": "g7f6",
+        "budget": 5000000,
+        "best": {
+          "fen": "r2qkn1r/1b2p1bp/1pp1p1p1/p1p5/4QB2/2NP1N2/PPP2PPP/R3R1K1 b kq - 3 14",
+          "bestmove": "h7h6",
+          "score_type": "cp",
+          "score": 31,
+          "depth": 14,
+          "completed_iteration_nodes": 4763671,
+          "pv": [
+            "h7h6",
+            "f3e5",
+            "g7e5",
+            "f4e5",
+            "h8h7",
+            "a2a3",
+            "d8d7",
+            "c3a4",
+            "a8a6",
+            "e4h4",
+            "h6h5",
+            "h2h3",
+            "h7f7",
+            "h4g5"
+          ]
+        },
+        "played_search": {
+          "fen": "r2qkn1r/1b2p1bp/1pp1p1p1/p1p5/4QB2/2NP1N2/PPP2PPP/R3R1K1 b kq - 3 14",
+          "bestmove": "g7f6",
+          "score_type": "cp",
+          "score": 49,
+          "depth": 15,
+          "completed_iteration_nodes": 4382799,
+          "pv": [
+            "g7f6",
+            "a2a3",
+            "h8g8",
+            "f4h6",
+            "d8d6",
+            "h6f8",
+            "g8f8",
+            "e4e6",
+            "d6e6",
+            "e1e6",
+            "e8c8",
+            "a1e1",
+            "d8d6",
+            "c3a4",
+            "d6e6"
+          ]
+        },
+        "screening_gap_cp": -18
+      }
+    ],
+    "note": "Independent root searches, different node allocation; screening, not truth or live Elo."
+  }
+}

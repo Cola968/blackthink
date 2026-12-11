@@ -39,5 +39,5 @@ class Uci {
 };
 
 // Fixed-depth search over a built-in position set; prints node totals (deterministic).
-std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net = nullptr);
+std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net = nullptr, const SearchParams* params = nullptr);  // params: UCI-configured search options (null = defaults)
 }  // namespace bt

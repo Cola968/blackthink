@@ -9,11 +9,15 @@ here = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("chain", here / "n4_fast_gate_chain.py"); c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
 c.G = c.OUT / "gate6"; c.LOG = c.G / "chain.log"; c.CUTOFF = dt.datetime.now() + dt.timedelta(hours=20)
 ENG = c.WORK / "bt-v5-s/out/bt-v5s-static.exe"
-TESTS = [("CorrHist", [("CorrHist", 1)]), ("HistCont", [("HistGravity", 1), ("ContHist", 1)]), ("Futility", [("Futility", 1)]),
-         ("LmrCut", [("LmrCut", 1)]), ("LmrAdapt", [("LmrAdapt", 1)]), ("LmrHist", [("HistGravity", 1), ("LmrHist", 1)]),
-         ("HistGravity", [("HistGravity", 1)]), ("IIR", [("IIR", 1)]), ("LMP", [("LMP", 1)]), ("SEEPrune", [("SEEPrune", 1)]),
-         ("Razor", [("Razor", 1)]), ("Singular", [("Singular", 1)]), ("ProbCut", [("ProbCut", 1)]), ("CaptHist", [("CaptHist", 1)]),
-         ("QDelta", [("QDelta", 1)]), ("NodeTM", [("NodeTM", 1)])]  # user priority first: CorrHist, ContHist, Futility, LMR family
+# Fixed order from the owner's audit update (2026-12-11, after the quality release): Futility; move ordering (bad captures below killers, then ContHist and
+# CaptHist one at a time); adaptive LMR (improving/history/cut one at a time, no aggressive LMP); QSeeChecks (PR #44), Lazy SMP (PR #36) and the margin
+# calibration are separate stages with their own binaries; Correction History (-34.9 Elo on N4 earlier) goes to the very end.
+TESTS = [("Futility", [("Futility", 1)]),
+         ("BadCapt1", [("BadCaptOrder", 1)]), ("HistCont", [("HistGravity", 1), ("ContHist", 1)]), ("CaptHist", [("CaptHist", 1)]),
+         ("LmrAdapt", [("LmrAdapt", 1)]), ("LmrHist", [("HistGravity", 1), ("LmrHist", 1)]), ("LmrCut", [("LmrCut", 1)]),
+         ("BadCapt2", [("BadCaptOrder", 2)]), ("HistGravity", [("HistGravity", 1)]), ("IIR", [("IIR", 1)]), ("SEEPrune", [("SEEPrune", 1)]),
+         ("Razor", [("Razor", 1)]), ("Singular", [("Singular", 1)]), ("ProbCut", [("ProbCut", 1)]), ("QDelta", [("QDelta", 1)]),
+         ("NodeTM", [("NodeTM", 1)]), ("LMP", [("LMP", 1)]), ("CorrHist", [("CorrHist", 1)])]
 if __name__ == "__main__":
     c.G.mkdir(exist_ok=True)
     gate5 = c.OUT / "gate5/chain.log"
@@ -22,6 +26,8 @@ if __name__ == "__main__":
     while not cal.exists(): time.sleep(30)
     g7 = c.OUT / "gate7/chain.log"  # A3/WDL fixed-node tests (user priority 1+2) run before the time-based option tests
     while not (g7.exists() and "end chain2" in g7.read_text(encoding="utf-8", errors="replace")): time.sleep(30)
+    g8 = c.OUT / "gate8/chain.log"  # Codex quality release (PR #43) qualification comes before the option tests
+    while not (g8.exists() and "end Q43 SPRTs" in g8.read_text(encoding="utf-8", errors="replace")): time.sleep(30)
     sel = set(sys.argv[1:]); base = [("EvalFile", c.B1), ("Hash", 128)]
     c.log("start search option SPRTs (STC 3+0.03, same binary, one option on)")
     for name, opts in TESTS:

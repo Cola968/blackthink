@@ -229,7 +229,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   Move tt_move;
   if (tt.probe(pos_.key(), e)) {
     int ts = score_from_tt(e.score, ply);
-    if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
+    if (!params.diag_no_ttcut && (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
     tt_move = e.tt_move();
   }
@@ -499,8 +499,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
         r = std::clamp(r, 0, depth - 2);
-        if (params.diag_no_lmr) r = 0;
       }
+      if (params.diag_no_lmr) r = 0;  // applies to both integer and fractional LMR
     }
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.

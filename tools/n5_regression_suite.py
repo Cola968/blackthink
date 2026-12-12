@@ -2,7 +2,7 @@
 from pathlib import Path
 import logging
 import re
-import subprocess
+import json
 import sys
 import chess
 import chess.engine
@@ -45,13 +45,36 @@ def main(exe, net, shared):
                       "depth", result.info.get("depth"),
                       "pv", " ".join(m.uci() for m in pv), flush=True)
                 failed |= not ok
-    result = subprocess.run([sys.executable, str(Path(shared) / "n5_blunder_regress.py"),
-                             exe, net, "--tier", "quick"], capture_output=True, text=True)
-    print(result.stdout, end="", flush=True)
-    for line in result.stderr.splitlines():
-        if not _VALID_EVALFILE_INFO_WARNING.search(line):
-            print(line, file=sys.stderr, flush=True)
-    return int(failed or result.returncode != 0)
+    # Keep the shared database and its actual avoid-move criterion. Use the same
+    # managed engine lifetime as above. The external runner can hang after quit.
+    db = Path(shared).parent / "tests/data/n5_blunder_db.json"
+    counts = {"dev": [0, 0], "holdout": [0, 0]}
+    limit = chess.engine.Limit(nodes=1_500_000)
+    with chess.engine.SimpleEngine.popen_uci(exe) as engine:
+        engine.configure({"EvalFile": net, "Threads": 1, "Hash": 128, "OwnBook": False})
+        for case in json.loads(db.read_text(encoding="utf8"))["entries"]:
+            if case["type"] != "avoid_move":
+                continue
+            board = chess.Board(case["fen"])
+            played = board.parse_uci(case["played"])
+            game = object()
+            best = engine.analyse(board, limit, game=game)
+            alt = engine.analyse(board, limit, game=game, root_moves=[played])
+            move = best["pv"][0]
+            if move not in board.legal_moves or alt["pv"][0] != played:
+                raise ValueError(case["id"])
+            ok = move != played
+            group = counts[case["split"]]
+            group[0] += int(ok)
+            group[1] += 1
+            print("PASS" if ok else "FAIL", case["split"], case["id"], "historical", played,
+                  "now", move, "score", best["score"].relative.score(mate_score=30000),
+                  "historical-move score", alt["score"].relative.score(mate_score=30000), flush=True)
+            failed |= not ok
+    if any(total == 0 for good, total in counts.values()):
+        raise ValueError("incomplete quick database")
+    print("regression quick", *(f"{k} {a}/{b}" for k, (a, b) in counts.items()), flush=True)
+    return int(failed)
 
 
 if __name__ == "__main__":

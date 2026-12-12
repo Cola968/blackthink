@@ -265,6 +265,11 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Undo u;
+    if constexpr (SearchParams::cont_hist) {
+      // Check evasions in the child can include quiet moves scored from this context.
+      stack_piece_[ply + 1] = pos_.piece_on(l.m[i].from());
+      stack_to_[ply + 1] = l.m[i].to();
+    }
     ev_.push(pos_, l.m[i]);
     pos_.make(l.m[i], u);
     keys_.push_back(pos_.key());
@@ -446,6 +451,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   score_moves(l, scores, ply, first);
 
   int best = -VALUE_INF;
+  Move searched_best;  // A fail-low can have a best capture without an alpha raise.
   Move tried_caps[32];
   int n_caps = 0;
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
@@ -455,8 +461,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     pick(l, scores, j);
     Move m = l.m[j];
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
-    const int i = lazy ? legal_seen++ : j;  // index among the legal moves (as in the eager path)
     if (has_excl && m == excluded_[ply]) continue;
+    const int i = legal_seen++;  // The first alternative gets the full window.
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const int moved = pos_.piece_on(m.from());
@@ -475,7 +481,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.
     int ext = 0;
-    if (params.singular && ply > 0 && !has_excl && depth >= params.se_depth && tt_hit && m == tt_move && e.depth >= depth - 3 &&
+    if (params.singular && l.n > 1 && ply > 0 && !has_excl && depth >= params.se_depth && tt_hit && m == tt_move && e.depth >= depth - 3 &&
         e.bound != BOUND_UPPER && std::abs(tt_score) < VALUE_MATE_BOUND) {
       const int sbeta = tt_score - params.se_margin * depth;
       excluded_[ply] = m;
@@ -555,6 +561,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     if (stop) return 0;
     if (s > best) {
       best = s;
+      if constexpr (SearchParams::corr_hist) searched_best = m;
       if (s > alpha) {
         alpha = s;
         best_move = m;
@@ -597,7 +604,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
-  if (!root_restricted && corr_ok && !has_excl && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND && !(best_move.is_capture() || best_move.is_promo()) &&
+  if (!root_restricted && corr_ok && !has_excl && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
+      searched_best != Move() && !searched_best.is_capture() && !searched_best.is_promo() &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
   // A restricted root is a different move set, not a bound for the full position.

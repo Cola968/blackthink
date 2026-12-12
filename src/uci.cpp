@@ -23,7 +23,27 @@ const std::vector<Tunable>& tunables() {
       {"GuardRootLMR", &SearchParams::guard_root_lmr, 0, 0, 1},
       {"ThreatFutility", &SearchParams::threat_futility, 0, 0, 1},
       {"ThreatLMR", &SearchParams::threat_lmr, 0, 0, 1},
-      {"ThreatOrdering", &SearchParams::threat_ordering, 0, 0, 1}};
+      {"ThreatOrdering", &SearchParams::threat_ordering, 0, 0, 1},
+      {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
+      {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
+      {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
+      {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},
+      {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},
+      {"CorrMajor", &SearchParams::corr_major, 0, 0, 1},
+      {"CorrCont2", &SearchParams::corr_cont2, 0, 0, 1},
+      {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},
+      {"Singular", &SearchParams::singular, 0, 0, 1},
+      {"IIR", &SearchParams::iir, 0, 0, 1},
+      {"LMP", &SearchParams::lmp, 0, 0, 1},
+      {"Razor", &SearchParams::razor, 0, 0, 1},
+      {"ProbCut", &SearchParams::probcut, 0, 0, 1},
+      {"HistPrune", &SearchParams::hist_prune, 0, 0, 1},
+      {"QDelta", &SearchParams::qdelta, 0, 0, 1},
+      {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
+      {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},
+      {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
+      {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
+      {"NodeTM", &SearchParams::node_tm, 0, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {
@@ -181,7 +201,7 @@ void Uci::cmd_setoption(std::istringstream& is) {
     try {
       const int previous = search_.params.*(t->field);
       search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
-      if ((name == "GuardKingPressure" || name == "GuardRootLMR" || name.rfind("Threat", 0) == 0) && previous != search_.params.*(t->field)) {
+      if ((name != "TM07") && previous != search_.params.*(t->field)) {
         search_.clear();
         for (auto& h : helpers_) h->clear();
       }

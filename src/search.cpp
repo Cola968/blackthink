@@ -265,7 +265,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Undo u;
-    if constexpr (SearchParams::cont_hist) {
+    if (params.cont_hist) {
       // Check evasions in the child can include quiet moves scored from this context.
       stack_piece_[ply + 1] = pos_.piece_on(l.m[i].from());
       stack_to_[ply + 1] = l.m[i].to();
@@ -651,7 +651,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     if (stop) return 0;
     if (s > best) {
       best = s;
-      if constexpr (SearchParams::corr_hist) searched_best = m;
+      if (params.corr_hist) searched_best = m;
       if (s > alpha) {
         alpha = s;
         best_move = m;

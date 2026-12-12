@@ -26,5 +26,11 @@ Updated 2026-12-12 23:35 MEZ. No main merge, no tag, no Lichess deployment.
 * SPRT resume: I resumed it from its state file at 00:09 with identical arguments; Codex resumed it too at 00:11:27. Two writers -> pair idx 171 and 172 exist twice in the state (dedupe: first record wins, `sprt.py` ignores duplicates and regenerates the PGN from the state). I stopped my own run (pid 9240) at ~00:13; Codex's run (pid 8624/33204) continues. Integrity before the overlap: 171 pairs 0..170, no gaps/duplicates, colour swap in every pair, 0 forfeits, PGN 342 games = 171 pairs. Lock note: `build/n5/recovery/C_R2-vs-A-time-sprt-3s.LOCK` (advisory; a file cannot bind another process).
 * No strength claim for C_R2 yet: last seen Elo +7.6 [-16.4,+31.6], LLR +0.84 (bounds +-2.94) at 160 pairs; H0 -10 / H1 0 non-inferiority test.
 
+## 2026-12-13 00:30 MEZ - queued sequential SPRTs (nothing started yet)
+* Detached chain `automation/n51_night_chain.py` (pid 34732) waits until no `n5.exe` runs for 60 s (i.e. Codex's C_R2 SPRT is finished), then: (1) `tests/test_tm07.py` on the frozen binary, (2) `n51_concurrency_calib.py` (K = 2/6/8/10 parallel single-thread benches; safe concurrency = largest of 3/4 whose per-engine NPS >= 95 % of the 2-engine value and spread <= 1.10), (3) `n51_sprt_queue.py` with `n51_queue_night1.json`.
+* Frozen SPRT binary: `n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe` (sha256 404346933e45...; wdl-15.bnn 62d46835...; non-PGO). Every candidate runs against the same binary with the option off; Syzygy disabled, 3+0.03, 1 thread, Hash 16, claim_draw off, balanced openings, max 500 pairs, bounds pre-registered **elo0=0, elo1=6, alpha=beta=0.05**; hard cutoff 09:50 MEZ.
+* Order: TM07, GuardKingPressure=2, ThreatOrdering, ThreatLMR, GuardKingPressure=1, ThreatFutility, CorrHist, Singular, IIR, GuardRootLMR. The queue does not combine winners itself: confirmed H1 results are combined and re-tested in a follow-up queue.
+* Nothing in this queue has run; no strength claim.
+
 ## Next
 GuardKingPressure, Threat* (ThreatFutility/LMR/Ordering), CorrHist/Singular runtime switches, N6 data/trainer analysis; SPRT queue after Codex's SPRT ends.

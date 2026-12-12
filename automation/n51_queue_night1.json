@@ -1,0 +1,192 @@
+[
+ {
+  "key": "tm07",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "TM07": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "guardkp2",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "GuardKingPressure": "2"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "threat-ordering",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "ThreatOrdering": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "threat-lmr",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "ThreatLMR": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "guardkp1",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "GuardKingPressure": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "threat-futility",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "ThreatFutility": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "corrhist",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "CorrHist": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "singular",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "Singular": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "iir",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "IIR": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ },
+ {
+  "key": "guard-root-lmr",
+  "cand": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "cand_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1",
+   "GuardRootLMR": "1"
+  },
+  "base": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/bt-n51-night3.exe",
+  "base_opts": {
+   "EvalFile": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/sprt-bin/wdl-15.bnn",
+   "Hash": "16",
+   "Threads": "1"
+  },
+  "pairs": 500,
+  "elo0": 0,
+  "elo1": 6
+ }
+]

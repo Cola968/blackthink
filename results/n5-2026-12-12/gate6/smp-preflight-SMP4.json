@@ -1,0 +1,30 @@
+{
+ "engine": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\bt-v5-smp\\out\\bt-smpq-static.exe",
+ "threads": 4,
+ "checks": {
+  "legal_bestmoves": {
+   "searches": 40,
+   "problems": []
+  },
+  "real_workers": {
+   "seen": [
+    4
+   ],
+   "expected": 4,
+   "ok": true
+  },
+  "ponder": {
+   "bestmove_before_ponderhit": false,
+   "answer_after_ponderhit_s": 0.3,
+   "ok": true
+  },
+  "stop_infinite": {
+   "stop_latency_s": 0.0,
+   "ok": true
+  },
+  "usable_after_stop": {
+   "ok": true
+  }
+ },
+ "ok": true
+}

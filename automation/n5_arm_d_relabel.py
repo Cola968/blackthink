@@ -128,17 +128,23 @@ def save(man):
     D.mkdir(parents=True, exist_ok=True); t = Path(str(MAN) + ".tmp"); t.write_text(json.dumps(man, indent=1, sort_keys=True)); os.replace(t, MAN)
 
 
-def wait_for_quiet():
+def busy():
+    # the powershell that runs this query must not count itself (its own command line contains the pattern)
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process | ? {$_.ProcessId -ne $PID -and $_.CommandLine -match 'tools.sprt\\.py|fastchess|n5_search_sprt|n5_q43_sprt|n5_chain2|n4_fast_gate'} | measure | % Count"],
+                         capture_output=True, text=True).stdout.strip()
+    return out not in ("0", "")
+
+
+def wait_for_quiet(handover=None):
+    """Normal start: the search chain ended by itself ('end search option SPRTs') and nothing of it runs. Documented early hand-over (--handover REASON): the gate6 chain log
+    must carry the explicit marker 'CONTROLLED STOP (REASON)' written by the controlled stop, and no SPRT process may run. No success marker is ever faked."""
     g6 = la.NB / "gate6/chain.log"
-    def busy():
-        out = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process | ? {$_.CommandLine -match 'tools.sprt\\.py|fastchess|n5_search_sprt|n5_q43_sprt|n5_chain2|n4_fast_gate'} | measure | % Count"],
-                             capture_output=True, text=True).stdout.strip()
-        return out not in ("0", "")
     while True:
-        done = g6.exists() and "end search option SPRTs" in g6.read_text(encoding="utf-8", errors="replace")
-        if done and not busy(): break
-        time.sleep(120)
-    log("all SPRT chains finished: start arm-D relabelling (CPU only)")
+        txt = g6.read_text(encoding="utf-8", errors="replace") if g6.exists() else ""
+        ok = ("end search option SPRTs" in txt) or (handover is not None and f"CONTROLLED STOP ({handover})" in txt)
+        if ok and not busy(): break
+        time.sleep(120 if handover is None else 15)
+    log(f"hand-over accepted: {'explicit documented early stop ' + handover if handover else 'search chain finished regularly'}; no SPRT process running; start arm-D relabelling (CPU only)")
 
 
 def label_stage(man):
@@ -213,7 +219,7 @@ def validate_packs(man):
 
 
 if __name__ == "__main__":
-    wait_for_quiet()
+    wait_for_quiet(sys.argv[sys.argv.index("--handover") + 1] if "--handover" in sys.argv else None)
     la.ROOT.mkdir(exist_ok=True); D.mkdir(parents=True, exist_ok=True)
     rep = preflight(); man = manifest(rep)
     label_stage(man); pack_stage(man); res = validate_packs(man)

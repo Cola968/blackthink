@@ -1,12 +1,12 @@
 # N5 night status
 
-Updated: 2026-12-12 23:33 MEZ  
+Updated: 2026-12-12 23:48 MEZ  
 Branch: `codex/n5-acceptance-w39` (remote base `8d40235`); `main` untouched.
 
 ## Active work
 
 - One paired time-SPRT: C_R2 versus A/WDL15, `3+0.03` seconds, 1 thread, max 500 pairs / 1,000 games, H0 −10 Elo vs H1 0 Elo, alpha/beta 0.05, `claim_draw=False`.
-- Durable progress: 49 pairs / 98 games; W/D/L 26/48/24, pentanomial [2,12,18,16,1], Elo +7.1, 95% CI [−37.0,+51.4], LLR +0.24 (bounds −2.94,+2.94), zero forfeits. **INCONCLUSIVE; test continues.**
+- Durable progress: 106 pairs / 212 games; W/D/L 54/114/44, pentanomial [3,25,41,33,4], Elo +16.4, 95% CI [−13.2,+46.3], LLR +0.94 (bounds −2.94,+2.94), zero forfeits. **INCONCLUSIVE; test continues.**
 - No training/datagen or other CPU-heavy test is running. TM07 is prepared as a separate unbuilt, default-off patch and will not be built until this SPRT ends.
 
 ## 504-position results
@@ -28,7 +28,7 @@ Historical blunder positions remain diagnostic; no candidate is excluded from a 
 - A/WDL15 net: SHA-256 `62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19`.
 - C_R2 net: SHA-256 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`.
 - Existing Syzygy binary: SHA-256 `6f8896a2e91d2990db3543f39e27ec35cec9d72b52e5d6f0173c961bc75aabd9`; tables at `..\\syzygy-345`.
-- CPU total counter remains unavailable in this sandbox. The only active CPU-intensive work is the one paired SPRT. No second job is being added. GPU training is complete; no GPU work is active.
+- CPU total counter remains unavailable in this sandbox. Six-second process deltas show only the two SPRT `n5` engines using substantial CPU; do not infer a whole-system percent. GPU sample: 2%, 1,568 MiB, 45.05°C, 5.44/200 W. No GPU work is active.
 
 ## Next
 

@@ -1,0 +1,27 @@
+{
+ "pack": "../n5-label-arms/armD/packB",
+ "pack_manifest_sha256": "96d9ebd5831e603bb381467ebf8eac3f123a6ebced626fdce2172515b0f86bdf",
+ "rows_in_pack": 371195,
+ "rows_audited": 371195,
+ "unique_games": 294613,
+ "rows_compared": 371195,
+ "rows_unknown": 0,
+ "mismatches_vs_raw_game_result": 0,
+ "example_mismatches": [],
+ "class_distribution_by_side_to_move": {
+  "white_to_move": {
+   "loss": 52060,
+   "draw": 65147,
+   "win": 69437,
+   "unknown": 0
+  },
+  "black_to_move": {
+   "loss": 69988,
+   "draw": 64686,
+   "win": 49877,
+   "unknown": 0
+  }
+ },
+ "sign_agreement_result_vs_score_when_decisive_and_abs_score_ge_300": 0.96963068898797,
+ "verdict": "NO perspective/sign error found"
+}

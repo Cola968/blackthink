@@ -1,0 +1,70 @@
+{
+ "positions": 19326,
+ "source": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n4-teacher-pilot-2026-12-10/pilot.jsonl",
+ "nets": {
+  "B1": {
+   "mean": 12.4,
+   "std": 387.97,
+   "min": -1484,
+   "max": 2003,
+   "mean_abs": 269.35,
+   "p01": -1009,
+   "p10": -465,
+   "p50": 9,
+   "p90": 503,
+   "p99": 1023,
+   "share_abs_gt_300": 0.3351,
+   "slope_vs_B1": 1.0,
+   "correlation_vs_B1": 1.0,
+   "mean_abs_diff_vs_B1": 0.0
+  },
+  "wdl-00": {
+   "mean": 12.41,
+   "std": 388.56,
+   "min": -1515,
+   "max": 2036,
+   "mean_abs": 269.69,
+   "p01": -1009,
+   "p10": -467,
+   "p50": 8,
+   "p90": 503,
+   "p99": 1025,
+   "share_abs_gt_300": 0.3355,
+   "slope_vs_B1": 1.0013,
+   "correlation_vs_B1": 0.9998,
+   "mean_abs_diff_vs_B1": 5.52
+  },
+  "wdl-15": {
+   "mean": 11.15,
+   "std": 408.44,
+   "min": -1532,
+   "max": 2005,
+   "mean_abs": 286.76,
+   "p01": -1058,
+   "p10": -499,
+   "p50": 9,
+   "p90": 533,
+   "p99": 1071,
+   "share_abs_gt_300": 0.358,
+   "slope_vs_B1": 1.05,
+   "correlation_vs_B1": 0.9974,
+   "mean_abs_diff_vs_B1": 25.73
+  },
+  "wdl-25": {
+   "mean": 9.93,
+   "std": 423.49,
+   "min": -1538,
+   "max": 1984,
+   "mean_abs": 298.9,
+   "p01": -1099,
+   "p10": -517,
+   "p50": 8,
+   "p90": 546,
+   "p99": 1114,
+   "share_abs_gt_300": 0.371,
+   "slope_vs_B1": 1.0847,
+   "correlation_vs_B1": 0.9937,
+   "mean_abs_diff_vs_B1": 41.67
+  }
+ }
+}

@@ -1,7 +1,8 @@
 # N5 follow-up plan after the search SPRTs (owner's order of 2026-12-12, revised) — planned, NOT run
 
-Status 2026-12-12 10:06: `armD/READY` does not exist; the search chain is at Razor (ProbCut, QDelta, NodeTM, LMP, CorrHist, Singular still queued), the Arm-D waiter is
-waiting. Nothing below has been started. **Feature freeze: no new experiments beyond this list.** Trigger = `n5-label-arms/armD/READY` exists and no SPRT / relabelling worker runs.
+Status 2026-12-12 11:00: **`armD/READY` exists** (10:59:59). The search chain was stopped in a controlled way (EARLY_CUTOFF_DEFERRED_TO_N6, see N5-DEFERRED-TO-N6-2026-12-12.md; remaining
+candidates DEFERRED), Arm D labelled 415,000 positions with the verified frozen B1 teacher (40k nodes, 12 workers, ~270 pos/s, 0/200 re-check differences, 919 mate labels dropped,
+42,878 teacher labels over 1000 cp dropped, 8 validation overlaps dropped) -> packB 371,195 train rows, QC gates and checksums OK. No GPU job was started. The steps below now run in order. **Feature freeze: no new experiments beyond this list; no further isolated search SPRTs for N5.** Trigger = `n5-label-arms/armD/READY` exists and no SPRT / relabelling worker runs.
 
 ## Steps (in this order)
 1. **CPU pre-audits (~5 min, before any further training)**

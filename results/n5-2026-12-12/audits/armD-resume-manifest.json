@@ -1,0 +1,116 @@
+{
+ "arm": "D",
+ "chunk_size": 50000,
+ "chunks": {
+  "s-0000.jsonl": {
+   "labels_sha256": "a14478711113a2b860374636d82b8741792390bab76b202292f0747b55046bdf",
+   "mate_labels": 115,
+   "rows": 50000,
+   "source_sha256": "5141fc1844293b476aae30dee7fcbf28c8db8097fe15f0c524da158c4bbfa984"
+  },
+  "s-0001.jsonl": {
+   "labels_sha256": "498bb7150856e74619df34f442c2b23bdb304e3dd100fd14bc5de9b98e093306",
+   "mate_labels": 131,
+   "rows": 50000,
+   "source_sha256": "15d5bad583e382eab044f27eefbb85841ad83b6688b5a4d4ffa64084f25b860e"
+  },
+  "s-0002.jsonl": {
+   "labels_sha256": "9c8b5681d965885013f4671efd63d5b3fdb0e7108cd64c1bd0f2d1840d91756a",
+   "mate_labels": 98,
+   "rows": 50000,
+   "source_sha256": "9e9e364e46fbccd5975c657373b259093a26e3f7fbddf7a89d2e350ace718f7d"
+  },
+  "s-0003.jsonl": {
+   "labels_sha256": "ea2d311545ce5f4c1d11c08f7c170daf337275158f8b84fc6100bf10fa7b10f1",
+   "mate_labels": 115,
+   "rows": 50000,
+   "source_sha256": "28af1bdd187d2683be8c01070ea9276485761164b1ac03f3806582b1613628da"
+  },
+  "s-0004.jsonl": {
+   "labels_sha256": "fb87d2f09f85a3b20ea4e40342193203058a1d381a4c2262e10aaaa5805078d8",
+   "mate_labels": 110,
+   "rows": 50000,
+   "source_sha256": "ff2d5c60f06ad76693a63477020b1483b958d63eeca4d16c8420b8ae30a8bbd9"
+  },
+  "s-0005.jsonl": {
+   "labels_sha256": "72d3328179179d54fba0b43e36d478d7863270d4aea1a17178abd084db639fa3",
+   "mate_labels": 102,
+   "rows": 50000,
+   "source_sha256": "21355463313889c43eb1754b86034c6ab52fe5aa1f7f0cd18fec475671edf853"
+  },
+  "s-0006.jsonl": {
+   "labels_sha256": "b705931043849e43f721bb2f4de6510153553d94d704ca598c0de1ddaa35a0df",
+   "mate_labels": 93,
+   "rows": 50000,
+   "source_sha256": "1a7868cb8224220171ea7b29cb4711f251c228bcd773d43531fe6f01731359e9"
+  },
+  "s-0007.jsonl": {
+   "labels_sha256": "43cd86d9617fa5490fcadb9b5581bde1ba8ad0144a57f3445aaceba8a0dc4743",
+   "mate_labels": 123,
+   "rows": 50000,
+   "source_sha256": "ceddc5ff1b6d56edc137c2f20abc65185fe78fde3d48dc5289a8f7d98a5e3f55"
+  },
+  "s-0008.jsonl": {
+   "labels_sha256": "97a17ea11823313e94afe67cc76c159367f44126b5bfc0335086d075a929edf3",
+   "mate_labels": 32,
+   "rows": 15000,
+   "source_sha256": "0d71de8b7f48b475c3912be8e8a03e693f733a7202f6411964fb3572d61eba0d"
+  }
+ },
+ "eval_mode": "nnue",
+ "hash_mb": 16,
+ "labelled": 415000,
+ "mate_labels": {
+  "B1_only": 117,
+  "B1_teacher": 919,
+  "N4_only": 155,
+  "N4_teacher_arm_B": 957,
+  "both": 802
+ },
+ "nodes": 40000,
+ "packs": {
+  "A": {
+   "files": 36,
+   "manifest_sha256": "49933f8bdfa33e1492e43e65e1cd43b83567908f68df37d156e52cc71a33a291",
+   "rows": {
+    "train": 371195,
+    "validation": 2507889
+   },
+   "sha256_mismatches": []
+  },
+  "B": {
+   "files": 36,
+   "manifest_sha256": "96d9ebd5831e603bb381467ebf8eac3f123a6ebced626fdce2172515b0f86bdf",
+   "rows": {
+    "train": 371195,
+    "validation": 2507889
+   },
+   "sha256_mismatches": [],
+   "teacher_in_manifest": {
+    "engine_sha256": "355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3",
+    "net_sha256": "0f7ad3eade462c1653f29bdbb3442bb36fdb9da8e8f82446bbc65d668702de2f",
+    "nodes": 40000
+   }
+  },
+  "qc": {
+   "A": true,
+   "B": true,
+   "ok": true
+  }
+ },
+ "position_intersection": {
+  "B_only": 0,
+  "D_only": 0,
+  "intersection": 415000,
+  "positions_B_with_existing_labels": 415000,
+  "positions_D": 415000
+ },
+ "recheck_200_raw_uci": {
+  "checked": 200,
+  "different": 0
+ },
+ "teacher_engine_sha256": "355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3",
+ "teacher_network_sha256": "0f7ad3eade462c1653f29bdbb3442bb36fdb9da8e8f82446bbc65d668702de2f",
+ "threads": 1,
+ "workers": 12
+}

@@ -68,6 +68,9 @@ struct SearchParams {
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   static constexpr int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
   static constexpr int lmp = 0;           // late move pruning: skip late quiet moves at shallow depth in non-PV nodes (count 3 + depth^2, halved when not improving)
+  // TM07 (N5.1): dynamic time management. From depth 5, a completed iteration may extend the soft limit (never the hard limit, never a mate score):
+  // score drop >= 40 cp (x1.25, >= 100 cp x1.5), changed root best move (x1.2; x1.1 if it changed one iteration earlier), aspiration fail-low in this iteration (x1.15), capped at x1.8.
+  int tm07 = 0;
   int futility = 1;      // futility pruning: skip quiet moves when static eval + fut_margin * depth <= alpha (depth <= 6, non-PV, not in check)
   int fut_margin = 110;
   int see_prune = 1;     // skip moves with a clearly losing static exchange at shallow depth (quiets -see_q*depth, captures -see_c*depth)

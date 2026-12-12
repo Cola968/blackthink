@@ -669,6 +669,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   first_iteration_done_ = false;
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
+  // TM07 state (read only when params.tm07 is set): previous completed iteration's score and best move, and whether the best move changed one iteration earlier.
+  bool tm_have_prev = false, tm_changed_before = false;
+  int tm_prev_score = 0;
+  Move tm_prev_best;
 
   // Standard Lazy SMP iteration skipping: helper k skips iteration `depth` in blocks (size/phase tables of the usual scheme) so the threads spread over
   // neighbouring depths instead of repeating the main search.
@@ -688,6 +692,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.
     int score;
     int delta = params.asp_delta;
+    bool fail_low_iter = false;  // TM07: this iteration failed low in its aspiration window
     int alpha = -VALUE_INF, beta = VALUE_INF;
     if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
       alpha = std::max(res.score - delta, -VALUE_INF);
@@ -697,6 +702,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       score = negamax(depth, alpha, beta, 0);
       if (stop) break;
       if (score <= alpha) {
+        fail_low_iter = true;
         beta = (alpha + beta) / 2;
         alpha = std::max(score - delta, -VALUE_INF);
       } else if (score >= beta) {
@@ -750,6 +756,24 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       prev_best_ = completed_pv[0];
       tm_scale = (1.6 - 0.8 * frac) * (1.25 - 0.05 * std::min(stable_iters_, 8));
       tm_scale = std::clamp(tm_scale, 0.5, 1.5);
+    }
+    if (params.tm07 && completed_len > 0) {
+      // Dynamic time management: only ever extends the soft limit (factor >= 1); the hard limit, ponderhit and stop handling are untouched.
+      // Mate scores (and the iteration before them) are excluded; root tablebase hits return before the search and never reach this point.
+      const bool mate_free = std::abs(res.score) < VALUE_MATE_BOUND && (!tm_have_prev || std::abs(tm_prev_score) < VALUE_MATE_BOUND);
+      const bool changed = tm_have_prev && completed_pv[0] != tm_prev_best;
+      if (depth >= 5 && tm_have_prev && mate_free && !helper_id_) {
+        double s = 1.0;
+        const int drop = tm_prev_score - res.score;
+        if (drop >= 100) s *= 1.5; else if (drop >= 40) s *= 1.25;
+        if (changed) s *= 1.2; else if (tm_changed_before) s *= 1.1;
+        if (fail_low_iter) s *= 1.15;
+        tm_scale *= std::min(s, 1.8);
+      }
+      tm_changed_before = changed;
+      tm_prev_best = completed_pv[0];
+      tm_prev_score = res.score;
+      tm_have_prev = true;
     }
     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) / 2.0 * tm_scale) break;
   }

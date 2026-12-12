@@ -17,7 +17,8 @@ const std::vector<Tunable>& tunables() {
       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
       {"Futility", &SearchParams::futility, 1, 0, 1},
-      {"SEEPrune", &SearchParams::see_prune, 1, 0, 1}};
+      {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
+      {"TM07", &SearchParams::tm07, 0, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {

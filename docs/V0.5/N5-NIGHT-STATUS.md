@@ -1,13 +1,13 @@
 # N5 night status
 
-Updated: 2026-12-12 23:22 MEZ  
+Updated: 2026-12-12 23:33 MEZ  
 Branch: `codex/n5-acceptance-w39` (remote base `8d40235`); `main` untouched.
 
 ## Active work
 
-- One paired time-SPRT: C_R2 versus A/WDL15, `3+0.03` seconds, 1 thread, 1 pair in flight, max 500 pairs / 1,000 games, H0 âˆ’10 Elo vs H1 0 Elo, alpha/beta 0.05, `claim_draw=False`.
-- Durable progress at this update: 20 pairs / 40 games; W/D/L 11/20/9, Elo +17.4 [-50.7,+86.8], LLR +0.19, zero forfeits; no decision yet. The initial mistaken `0.6+0.006`-second probe was stopped at 13 pairs after a candidate flag fall and excluded.
-- No training, datagen, second SPRT, or other test process active. Do not start another CPU-heavy job until this SPRT ends.
+- One paired time-SPRT: C_R2 versus A/WDL15, `3+0.03` seconds, 1 thread, max 500 pairs / 1,000 games, H0 −10 Elo vs H1 0 Elo, alpha/beta 0.05, `claim_draw=False`.
+- Durable progress: 49 pairs / 98 games; W/D/L 26/48/24, pentanomial [2,12,18,16,1], Elo +7.1, 95% CI [−37.0,+51.4], LLR +0.24 (bounds −2.94,+2.94), zero forfeits. **INCONCLUSIVE; test continues.**
+- No training/datagen or other CPU-heavy test is running. TM07 is prepared as a separate unbuilt, default-off patch and will not be built until this SPRT ends.
 
 ## 504-position results
 
@@ -18,23 +18,21 @@ Branch: `codex/n5-acceptance-w39` (remote base `8d40235`); `main` untouched.
 | C | 18 / 18 | 439 / 436 | 2.930M / 3.129M |
 | C_R2 | **15 / 11** | **441 / 445** | 2.966M / 3.075M |
 
-C_R2 is the current strongest candidate by this diagnostic suite, not a confirmed strength winner. A complete independently evaluated 515-position holdout suite was not found. Full category/depth details are in `N5_NIGHT_HANDOFF.md` and the local `_n5-check/build/n5/recovery/stats.log`.
+C_R2 leads on this diagnostic suite, but is not a confirmed strength winner. A complete independently evaluated 515-position holdout suite was not found. The 504 suite is not an Elo or independent-holdout result. Category/depth details are in `N5_NIGHT_HANDOFF.md` and local `_n5-check/build/n5/recovery/stats.log`.
 
-Historical blunders are documented individually in the handoff; none is the sole selection rule. C avoided Ray-bot's `b6a5` at both node limits, but its overall 504 results do not exceed C_R2.
+Historical blunder positions remain diagnostic; no candidate is excluded from a single position. C avoided Ray-bot's `b6a5` at both node limits, but does not exceed C_R2 on the suite.
 
 ## Builds, hashes, resources
 
 - Search binary bb33250: `n5.exe`, SHA-256 `694076e667baa2789d6d9b23a6947d1bd777a626183d79d8e7ca419e105af09e`.
 - A/WDL15 net: SHA-256 `62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19`.
 - C_R2 net: SHA-256 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`.
-- Existing Syzygy binary: SHA-256 `6f8896a2e91d2990db3543f39e27ec35cec9d72b52e5d6f0173c961bc75aabd9`; tables at `..\syzygy-345`.
-- CPU usage counter access was denied by sandbox. Bot engine and wrapper showed zero CPU delta over 8 seconds; only SPRT engines were active. RTX 4070 sampled 2%, 1,613 MB, 47.5Â°C, 9.72/200 W.
+- Existing Syzygy binary: SHA-256 `6f8896a2e91d2990db3543f39e27ec35cec9d72b52e5d6f0173c961bc75aabd9`; tables at `..\\syzygy-345`.
+- CPU total counter remains unavailable in this sandbox. The only active CPU-intensive work is the one paired SPRT. No second job is being added. GPU training is complete; no GPU work is active.
 
 ## Next
 
-1. Finish the current SPRT at a valid boundary or 500-pair cap; if open/negative, retain A.
-2. Package only the strongest sufficiently confirmed network with the already tested Syzygy binary; verify hashes and UCI loading.
-3. Then begin TM07 as a separate time-management patch; no overlapping CPU job.
-4. Claude continues GuardKingPressure/threat-awareness/search follow-ups and N6 preparation. No tag, release, or Lichess deployment.
-
-
+1. Continue SPRT to a valid decision or 500-pair cap; if open/negative, retain A.
+2. Stage the qualified network with the already tested Syzygy binary, preserving frozen artifacts; verify hashes and UCI loading.
+3. Build and function-test TM07 after the SPRT; run a separate time SPRT only if basic tests pass.
+4. Claude owns GuardKingPressure/threat-awareness and N6 prep; avoid file/CPU overlap. No tag, release, or Lichess deployment.

@@ -304,6 +304,50 @@ bool Search::gives_check(Move m) const {
   return c.in_check();
 }
 
+// --- Threat awareness (N5.1): square geometry only, evaluated lazily when a threat is confirmed and a Threat* option is on ---
+static bool aligned_step(int a, int b, int& step) {
+  const int df = (b % 8) - (a % 8), dr = (b / 8) - (a / 8);
+  if (df == 0 && dr == 0) return false;
+  if (df != 0 && dr != 0 && std::abs(df) != std::abs(dr)) return false;
+  step = ((dr > 0) - (dr < 0)) * 8 + ((df > 0) - (df < 0));
+  return true;
+}
+static bool path_clear(int a, int b, U64 occ) {  // squares strictly between a and b are empty
+  int step; if (!aligned_step(a, b, step)) return false;
+  for (int s = a + step; s != b; s += step) if (occ & (U64(1) << s)) return false;
+  return true;
+}
+static bool piece_attacks(int pt, Color c, int from, int to, U64 occ) {
+  const int df = std::abs((to % 8) - (from % 8)), dr = (to / 8) - (from / 8), adr = std::abs(dr);
+  switch (pt) {
+    case PAWN: return df == 1 && dr == (c == WHITE ? 1 : -1);
+    case KNIGHT: return (df == 1 && adr == 2) || (df == 2 && adr == 1);
+    case KING: return std::max(df, adr) == 1;
+    case BISHOP: return df == adr && df > 0 && path_clear(from, to, occ);
+    case ROOK: return (df == 0) != (adr == 0) && path_clear(from, to, occ);
+    case QUEEN: return ((df == adr && df > 0) || ((df == 0) != (adr == 0))) && path_clear(from, to, occ);
+  }
+  return false;
+}
+
+// A quiet move addresses the confirmed threat (opponent capture tf->tsq) when it moves the threatened piece away, blocks a slider's line, or newly defends the threatened square.
+bool Search::addresses_threat(Move m, int ply) const {
+  const int tf = threat_from_[ply], tsq = threat_to_[ply];
+  if (tsq < 0 || m.is_capture() || m.is_promo()) return false;
+  if (m.from() == tsq) return true;
+  const int ap = type_of(pos_.piece_on(tf));
+  if ((ap == BISHOP || ap == ROOK || ap == QUEEN) && m.to() != tf) {
+    int step;
+    if (aligned_step(tf, tsq, step)) for (int s = tf + step; s != tsq; s += step) if (s == m.to()) return true;
+  }
+  if (!pos_.attacked(tsq, pos_.side)) {
+    const int pt = type_of(pos_.piece_on(m.from()));
+    const U64 occ2 = (pos_.occupied() & ~(U64(1) << m.from())) | (U64(1) << m.to());
+    if (pt != KING && piece_attacks(pt, pos_.side, m.to(), tsq, occ2)) return true;
+  }
+  return false;
+}
+
 int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   pv_len_[ply] = ply;
   if (ply > 0) {
@@ -347,6 +391,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   }
   if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
   const int orig_alpha = alpha;
+  threat_to_[ply] = -1;
   Move best_move;
 
   // Static evaluation, computed once per node (not meaningful in check).
@@ -430,6 +475,18 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     after_null_[ply + 1] = true;
     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
     after_null_[ply + 1] = false;
+    if ((params.threat_futility || params.threat_lmr || params.threat_ordering) && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
+      // Confirmed threat: the null-move child failed high with a SEE-winning capture as its hash move (pos_ is the null position here, side = the threatening side).
+      TTEntry te;
+      if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), te) && te.bound != BOUND_UPPER && te.depth >= depth - 1 - R) {
+        const Move tm = te.tt_move();
+        if (!(tm == Move()) && tm.is_capture() && !tm.is_promo() && tm.flags() != EP_CAPTURE && pos_.piece_on(tm.from()) != NO_PIECE &&
+            color_of(pos_.piece_on(tm.from())) == pos_.side && pos_.piece_on(tm.to()) != NO_PIECE && color_of(pos_.piece_on(tm.to())) != pos_.side &&
+            see_ge(pos_, tm, 1)) {
+          threat_from_[ply] = tm.from(); threat_to_[ply] = tm.to();
+        }
+      }
+    }
     keys_.pop_back();
     pos_.unmake_null(u);
     ev_.pop();
@@ -475,6 +532,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
   score_moves(l, scores, ply, first);
+  if (params.threat_ordering && threat_to_[ply] >= 0)
+    for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 
   int best = -VALUE_INF;
   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
@@ -491,6 +550,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     const int i = legal_seen++;  // The first alternative gets the full window.
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
+    const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
     const int moved = pos_.piece_on(m.from());
     // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
     if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
@@ -498,7 +558,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
-            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !gives_check(m)) { continue; }
+            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
@@ -511,7 +571,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         e.bound != BOUND_UPPER && std::abs(tt_score) < VALUE_MATE_BOUND) {
       const int sbeta = tt_score - params.se_margin * depth;
       excluded_[ply] = m;
+      const int sv_f = threat_from_[ply], sv_t = threat_to_[ply];
       const int v = negamax((depth - 1) / 2, sbeta - 1, sbeta, ply);
+      threat_from_[ply] = sv_f; threat_to_[ply] = sv_t;
       excluded_[ply] = Move();
       if (stop) return 0;
       if (v < sbeta) ext = 1;
@@ -544,6 +606,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.diag_no_lmr) r = 0;
       }
     }
+    if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.

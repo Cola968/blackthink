@@ -76,6 +76,9 @@ struct SearchParams {
   int see_prune = 1;     // skip moves with a clearly losing static exchange at shallow depth (quiets -see_q*depth, captures -see_c*depth)
   int see_q = 60, see_c = 100;
   int guard_king_pressure = 0; // 0 off, 1 binary, 2 graded: protect search near an attacked king; experimental
+  // Threat awareness (N5.1): a confirmed threat = the capture found by the opponent after a FAILED null move (SEE-winning). ThreatFutility: such a threat-addressing quiet move
+  // (evades, blocks, or newly defends the threatened square) is not futility-pruned; ThreatLMR: its reduction is one ply smaller (only when r >= 2); ThreatOrdering: +bonus in move ordering. Separate switches.
+  int threat_futility = 0, threat_lmr = 0, threat_ordering = 0;
   int guard_root_lmr = 0;      // cap root quiet reductions at one ply (package anti-blunder), default off
   static constexpr int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
   int razor_margin = 250;
@@ -125,6 +128,7 @@ class Search {
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;
+  bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
@@ -166,6 +170,7 @@ class Search {
   std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
   Move prev_best_;
   int stable_iters_ = 0;
+  int threat_from_[MAX_PLY + 2] = {}, threat_to_[MAX_PLY + 2] = {};  // confirmed null-move threat at this ply (to = -1: none)
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
   bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed
   int lmr_[64][64] = {};

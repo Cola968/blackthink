@@ -1,12 +1,12 @@
 # N5 night status
 
-Updated: 2026-12-12 23:18 MEZ  
+Updated: 2026-12-12 23:22 MEZ  
 Branch: `codex/n5-acceptance-w39` (remote base `8d40235`); `main` untouched.
 
 ## Active work
 
 - One paired time-SPRT: C_R2 versus A/WDL15, `3+0.03` seconds, 1 thread, 1 pair in flight, max 500 pairs / 1,000 games, H0 âˆ’10 Elo vs H1 0 Elo, alpha/beta 0.05, `claim_draw=False`.
-- Durable progress at this update: 10 pairs / 20 games; no decision yet. The initial mistaken `0.6+0.006`-second probe was stopped at 13 pairs after a candidate flag fall and excluded.
+- Durable progress at this update: 20 pairs / 40 games; W/D/L 11/20/9, Elo +17.4 [-50.7,+86.8], LLR +0.19, zero forfeits; no decision yet. The initial mistaken `0.6+0.006`-second probe was stopped at 13 pairs after a candidate flag fall and excluded.
 - No training, datagen, second SPRT, or other test process active. Do not start another CPU-heavy job until this SPRT ends.
 
 ## 504-position results

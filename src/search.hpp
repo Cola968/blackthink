@@ -37,8 +37,8 @@ struct SearchResult {
   std::vector<Move> pv;
 };
 
-// Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies. The defaults are the V0.4 values: with defaults the search is
-// bit-identical to before (bench 5 = 55472).
+// Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies.
+// The frozen N5 defaults have a deterministic classical bench-5 signature of 34018 nodes.
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {

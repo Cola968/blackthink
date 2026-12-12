@@ -405,7 +405,10 @@ static void test_search_accumulators() {
         Evaluator::set_verify(true);
         Limits lim;
         if (variant == 2) {
-          s.params.hist_gravity = s.params.cont_hist = s.params.lmr_hist = s.params.corr_hist = s.params.lmr_adapt = 1;
+          // Continuation/history-reduction/correction/adaptive-LMR switches are
+          // compile-time disabled in this frozen candidate. Keep the mutable
+          // gravity option enabled while exercising its current search path.
+          s.params.hist_gravity = 1;
           s.apply_params();
         }
         if (variant != 1) lim.depth = 7; else lim.nodes = 3000;
@@ -441,10 +444,10 @@ static void test_hybrid_mode() {
 }
 
 static void test_search_defaults_unchanged() {
-  // Experiment S options default to the V0.4 constants: the node count of the bench positions must not move (bench 5 = 55472).
+  // Pin the current N5 default search, including its enabled Futility and SEE pruning.
   std::ostringstream o;
   std::uint64_t nodes = bench(o, 5);
-  check(nodes == 55472, "bench 5 node count unchanged with default search parameters (" + std::to_string(nodes) + ")");
+  check(nodes == 34018, "bench 5 node count matches the frozen N5 default search (" + std::to_string(nodes) + ")");
   std::string out = run_uci({"setoption name RFPMargin value 9999", "setoption name EvalMode value bogus", "position startpos", "go depth 3"});
   check(out.find("bestmove") != std::string::npos, "out-of-range tunable / bad EvalMode are tolerated");
 }

@@ -29,3 +29,10 @@ CaptHist (-0.3); open at 600 pairs: BadCaptOrder 1/2, LmrCut, q43b (+6.9), IIR (
 * A3+H256 on 415k Arm-D positions is a much smaller set than the d2clean data the existing A3-H256 was trained on, and the fixed-node test A3 vs B1 was -87 Elo (A3 vs N4 +0.9);
   a warm start A2(scheme 1) -> A3 is rejected by the new T04a check. The recipe (init, epochs, data) is decided at the trigger and written down before the run; the result is judged
   against B1 only by the usual tests.
+
+## Candidate and selection rules (owner's order of 2026-12-12 12:00, binding; supersedes steps 3-4 above)
+1. Main candidate **ArmD-A2-H256**: BT-A2, hidden 256, bucket_scheme 1, fine-tuned from B1's `checkpoint.pt` (lr 1e-4) on Arm D `packB` (371,195 rows). Recipe: same gradient-step count as the WDL ablation arms (~1.5k steps at batch 8192, i.e. 33 epochs of this smaller pack), seed 2, QAT, wd 0.1, final-lr ratio 0.1, export of `checkpoint.pt` with the Q3 gate.
+2. WDL is not transferred blindly: if wdl-15 wins the running 3+0.03 test, train lambda 0.15 AND lambda 0.0 on Arm D; test the better ArmD variant against B1 and against wdl-15 (only if wdl-15 won). Only the net that is actually strongest in these tests goes into N5; B1 stays the fallback.
+3. ArmD-A3-H256 only optional (never from scratch on 371k rows); an optional comparison run (d2clean + Arm D) only if time is left, counted only with a proven win over B1 and ArmD-A2-H256.
+4. Release prerequisites: net selection first; then the combination with the confirmed H1 search winners (Lazy SMP, SEEPrune, HistGravity, Futility); then the binding regression and Lichess blunder acceptance by Codex (17... O-O instead of 17... f5) before any N5 build goes online.
+The running time test (pid 8616) is not touched. Chain: `automation/n5_armd_a2_chain.py` (waiter pid 3532; waits for `gate9/decision.json`; writes `gate10/selection.json` with every verdict; the final choice is made on those verdicts).

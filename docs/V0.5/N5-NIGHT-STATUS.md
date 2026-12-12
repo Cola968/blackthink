@@ -1,13 +1,13 @@
 # N5 night status
 
-Updated: 2026-12-13 00:27 MEZ  
-Branch: `codex/n5-acceptance-w39` (remote base `8d40235`); `main` untouched.
+Updated: 2026-12-13 00:42 MEZ  
+Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Active work
 
 - One paired time-SPRT: C_R2 versus A/WDL15, `3+0.03` seconds, 1 thread, max 500 pairs / 1,000 games, H0 −10 Elo vs H1 0 Elo, alpha/beta 0.05, `claim_draw=False`.
-- After daemon restart the duplicate resume was stopped, duplicate rows at indices 171 and 172 were removed by the SPRT loader, and the original checkpoint continued from 174 unique pairs. The corrected run is single-instance; the checkpoint is clean and appends every pair durably.
-- Current durable state: 219 pairs / 438 games; W/D/L 99/239/100, pentanomial [9,54,94,53,9], Elo −0.8, 95% CI [−21.6,+20.0], LLR +0.37 (bounds −2.94,+2.94), zero forfeits. **INCONCLUSIVE; test continues.**
+- The daemon-restart duplication was recovered: the duplicate runner was stopped, duplicate JSONL rows at indices 171 and 172 were removed by the harness's loader, and the run resumed from 174 unique pairs. The current state contains one record per completed index.
+- Current durable state: 263 pairs / 526 games; W/D/L 126/280/120, pentanomial [12,62,109,68,12], Elo +4.0, 95% CI [−15.5,+23.5], LLR +0.91 (bounds −2.94,+2.94), zero forfeits. **INCONCLUSIVE; test continues.**
 - No training/datagen or other CPU-heavy test is running. TM07 is prepared as a separate unbuilt, default-off patch and will not be built until this SPRT ends.
 
 ## 504-position results
@@ -29,7 +29,7 @@ Historical blunder positions remain diagnostic; no candidate is excluded from a 
 - A/WDL15 net: SHA-256 `62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19`.
 - C_R2 net: SHA-256 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`.
 - Existing Syzygy binary: SHA-256 `6f8896a2e91d2990db3543f39e27ec35cec9d72b52e5d6f0173c961bc75aabd9`; tables at `..\\syzygy-345`.
-- CPU total counter remains unavailable in this sandbox. Six-second process deltas show the two single-pair `n5` engines consuming about 3 CPU seconds each; no other heavy worker appeared. GPU sample: 0%, 1,565 MiB, 43.96°C, 5.08/200 W. No GPU work is active.
+- CPU total counter remains unavailable in this sandbox. Six-second process deltas show only the two one-pair `n5` engines consuming about 3 CPU seconds each; no other heavy worker appeared. GPU sample: 0%, 1,567 MiB, 42.95°C, 4.48/200 W. No GPU work is active.
 
 ## Next
 

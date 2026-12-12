@@ -75,6 +75,8 @@ struct SearchParams {
   int fut_margin = 110;
   int see_prune = 1;     // skip moves with a clearly losing static exchange at shallow depth (quiets -see_q*depth, captures -see_c*depth)
   int see_q = 60, see_c = 100;
+  int guard_king_pressure = 0; // 0 off, 1 binary, 2 graded: protect search near an attacked king; experimental
+  int guard_root_lmr = 0;      // cap root quiet reductions at one ply (package anti-blunder), default off
   static constexpr int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
   int razor_margin = 250;
   // Experiment S4 (docs/V0.5/N3-SEARCH.md): singular extensions and ProbCut. Both off = V0.4 search.

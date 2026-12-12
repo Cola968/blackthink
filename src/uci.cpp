@@ -18,7 +18,9 @@ const std::vector<Tunable>& tunables() {
       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
       {"Futility", &SearchParams::futility, 1, 0, 1},
       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
-      {"TM07", &SearchParams::tm07, 0, 0, 1}};
+      {"TM07", &SearchParams::tm07, 0, 0, 1},
+      {"GuardKingPressure", &SearchParams::guard_king_pressure, 0, 0, 2},
+      {"GuardRootLMR", &SearchParams::guard_root_lmr, 0, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {
@@ -174,7 +176,12 @@ void Uci::cmd_setoption(std::istringstream& is) {
     } else send("info string EvalMode: unknown value " + value);
   } else if (const Tunable* t = find_tunable(name)) {
     try {
+      const int previous = search_.params.*(t->field);
       search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
+      if ((name == "GuardKingPressure" || name == "GuardRootLMR") && previous != search_.params.*(t->field)) {
+        search_.clear();
+        for (auto& h : helpers_) h->clear();
+      }
       search_.apply_params();
     } catch (...) {}
   } else if (name == "EvalFile") {

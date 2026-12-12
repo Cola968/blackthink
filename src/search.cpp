@@ -360,12 +360,38 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     --depth;  // hindsight: the reduced move left its mover clearly worse off by static evaluation (sum of both sides' evaluations above the margin): the reduction was justified, reduce one ply more
   const bool improving = !in_check && ply >= 2 && stack_eval_[ply - 2] > -VALUE_INF && static_eval > stack_eval_[ply - 2];
 
+  // Compute king pressure lazily, only in a position where a pruning rule
+  // would otherwise cut. Never use as an evaluation or a move prohibition.
+  int king_pressure_cache = -1;
+  // Returns the number of king-ring squares attacked by the opponent, capped at 3, 0 unless the opponent still has a queen or rook.
+  // Option 1 (binary): any count >= 2 disables RFP, null move and quiet futility. Option 2 (graded): count 2 only widens the RFP/futility margins by 50 %,
+  // count >= 3 disables them. Computed lazily, cached per node, early exit; no position copies.
+  auto king_pressure = [&]() -> int {
+    if (!params.guard_king_pressure) return 0;
+    if (king_pressure_cache >= 0) return king_pressure_cache;
+    const Color them = ~pos_.side;
+    const int k = pos_.king_sq(pos_.side), f = k % 8, rank = k / 8;
+    int attacked = 0;
+    if (pos_.pieces(them, QUEEN) || pos_.pieces(them, ROOK)) {
+      const int cap = params.guard_king_pressure == 2 ? 3 : 2;
+      for (int dr = -1; dr <= 1 && attacked < cap; ++dr) for (int df = -1; df <= 1 && attacked < cap; ++df) {
+        if ((!df && !dr) || f+df < 0 || f+df >= 8 || rank+dr < 0 || rank+dr >= 8) continue;
+        if (pos_.attacked((rank+dr)*8+f+df, them)) ++attacked;
+      }
+    }
+    king_pressure_cache = attacked >= 2 ? attacked : 0;
+    return king_pressure_cache;
+  };
+  // Hard guard (no pruning) vs soft guard (wider margin) per mode.
+  auto kp_block = [&]() { const int p = king_pressure(); return params.guard_king_pressure == 2 ? p >= 3 : p >= 2; };
+  auto kp_margin_pct = [&]() { return (params.guard_king_pressure == 2 && king_pressure() == 2) ? 150 : 100; };
+
   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
-      static_eval - RFP_MARGIN * depth >= beta)
+      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;
@@ -394,7 +420,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   constexpr int NMP_MIN_MOVES = 4;
   if (!params.diag_no_nmp && !has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
-      static_eval >= beta) {
+      static_eval >= beta && !kp_block()) {
     int R = params.nmp_base + depth / params.nmp_div;
     Undo u;
     ev_.push_null();
@@ -472,7 +498,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
-            static_eval + params.fut_margin * depth <= alpha && !gives_check(m)) { continue; }
+            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !gives_check(m)) { continue; }
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
@@ -518,6 +544,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.diag_no_lmr) r = 0;
       }
     }
+    if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];

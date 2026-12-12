@@ -1,6 +1,6 @@
 # Blackthink N5 night handoff
 
-Updated: 2026-12-12 23:18 MEZ  
+Updated: 2026-12-12 23:22 MEZ  
 Branch: `codex/n5-acceptance-w39`, current remote base `8d40235`  
 `main` unchanged. No release tag or Lichess deployment.
 
@@ -8,7 +8,7 @@ Branch: `codex/n5-acceptance-w39`, current remote base `8d40235`
 
 Candidate A (the frozen N5/WDL15 network) remains the reference until a direct paired time-SPRT supports changing it. C_R2 is the strongest new candidate in the completed 504-position score-quality screen, so it is the only new net in the current direct comparison. The SPRT is still running; at this update 10 pairs (20 games) are durable. No verdict is available.
 
-The first attempted time test used `0.6+0.006`, which this local Python runner interprets as seconds, not minutes. It recorded 13 pairs and one candidate time forfeit. That run was stopped and excluded. The replacement uses `3+0.03` seconds, one game pair in flight, and the same A/C_R2 N5 binary. The valid test is `IN PROGRESS` until a bound is crossed or 500 pairs (1,000 games) finish.
+The first attempted time test used `0.6+0.006`, which this local Python runner interprets as seconds, not minutes. It recorded 13 pairs and one candidate time forfeit. That run was stopped and excluded. The replacement uses `3+0.03` seconds, one game pair in flight, and the same A/C_R2 N5 binary. At 23:22 it had 20 durable pairs / 40 games, W/D/L 11/20/9, Elo +17.4 [-50.7,+86.8], LLR +0.19, zero forfeits. This is OPEN/INCONCLUSIVE, not a verdict. The valid test continues until a bound is crossed or 500 pairs (1,000 games) finish.
 
 ## Frozen baseline and Syzygy package
 

@@ -47,47 +47,47 @@ struct SearchParams {
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
   int asp_delta = 25;                      // aspiration window half width
   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
-  int hist_gravity = 0;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
-  int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
-  int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
-  int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
-  int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
-  int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
-  int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
-  int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
-  int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
-  int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
-  int cont4 = 0;         // continuation history also on the move four plies back
-  int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
+  int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+  static constexpr int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
+  static constexpr int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
+  static constexpr int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+  static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
+  static constexpr int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
+  static constexpr int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
+  static constexpr int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
+  static constexpr int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
+  static constexpr int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
+  static constexpr int cont4 = 0;         // continuation history also on the move four plies back
+  static constexpr int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
-  int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
+  static constexpr int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
-  int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
+  static constexpr int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
-  int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
-  int lmp = 0;           // late move pruning: skip late quiet moves at shallow depth in non-PV nodes (count 3 + depth^2, halved when not improving)
-  int futility = 0;      // futility pruning: skip quiet moves when static eval + fut_margin * depth <= alpha (depth <= 6, non-PV, not in check)
+  static constexpr int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
+  static constexpr int lmp = 0;           // late move pruning: skip late quiet moves at shallow depth in non-PV nodes (count 3 + depth^2, halved when not improving)
+  int futility = 1;      // futility pruning: skip quiet moves when static eval + fut_margin * depth <= alpha (depth <= 6, non-PV, not in check)
   int fut_margin = 110;
-  int see_prune = 0;     // skip moves with a clearly losing static exchange at shallow depth (quiets -see_q*depth, captures -see_c*depth)
+  int see_prune = 1;     // skip moves with a clearly losing static exchange at shallow depth (quiets -see_q*depth, captures -see_c*depth)
   int see_q = 60, see_c = 100;
-  int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
+  static constexpr int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
   int razor_margin = 250;
   // Experiment S4 (docs/V0.5/N3-SEARCH.md): singular extensions and ProbCut. Both off = V0.4 search.
-  int singular = 0;      // singular extension: hash move much better than all alternatives (verified with an excluded-move search at reduced depth) -> +1 ply; multi-cut if the alternatives already beat beta
+  static constexpr int singular = 0;      // singular extension: hash move much better than all alternatives (verified with an excluded-move search at reduced depth) -> +1 ply; multi-cut if the alternatives already beat beta
   int se_depth = 8;      // minimum depth
   int se_margin = 2;     // singular beta = hash score - se_margin * depth
-  int probcut = 0;       // ProbCut: in non-PV nodes a capture that wins by pc_margin in qsearch and in a reduced search is assumed to cut
+  static constexpr int probcut = 0;       // ProbCut: in non-PV nodes a capture that wins by pc_margin in qsearch and in a reduced search is assumed to cut
   int pc_margin = 200;
   // Experiment S5: capture history in capture ordering/malus, and cut-node aware LMR.
-  int bad_capt_order = 0;  // 1: captures with negative SEE are tried after the killer moves (before quiets); 2: after the quiet moves
-  int capt_hist = 0;     // history[piece][to][victim] added to the MVV-LVA capture score; bonus for a cutting capture, malus for captures tried before it
-  int lmr_frac = 0;      // fractional LMR: reductions kept in 1/16 ply (table not truncated, adjustments continuous), rounded once at the end
-  int hindsight = 0;     // hindsight depth adjustment: a node reached by a reduction >= 2 whose static evaluation plus the parent's exceeds hind_margin (the move lost ground for its mover) is searched one ply shallower
+  static constexpr int bad_capt_order = 0;  // 1: captures with negative SEE are tried after the killer moves (before quiets); 2: after the quiet moves
+  static constexpr int capt_hist = 0;     // history[piece][to][victim] added to the MVV-LVA capture score; bonus for a cutting capture, malus for captures tried before it
+  static constexpr int lmr_frac = 0;      // fractional LMR: reductions kept in 1/16 ply (table not truncated, adjustments continuous), rounded once at the end
+  static constexpr int hindsight = 0;     // hindsight depth adjustment: a node reached by a reduction >= 2 whose static evaluation plus the parent's exceeds hind_margin (the move lost ground for its mover) is searched one ply shallower
   int hind_margin = 180;
-  int post_lmr = 0;     // 0 baseline, 1 deeper confirmation, 2 shallower trial (separate arms)
-  int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
+  static constexpr int post_lmr = 0;     // 0 baseline, 1 deeper confirmation, 2 shallower trial (separate arms)
+  static constexpr int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
 };
 
 class Search {

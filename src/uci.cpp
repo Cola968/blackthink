@@ -15,25 +15,9 @@ const std::vector<Tunable>& tunables() {
       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
-      {"HistGravity", &SearchParams::hist_gravity, 0, 0, 1},     {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
-      {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},             {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
-      {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},   {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1}, {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1}, {"DiagNoTTCut", &SearchParams::diag_no_ttcut, 0, 0, 1},   
-      {"NodeTM", &SearchParams::node_tm, 0, 0, 1},       {"QDelta", &SearchParams::qdelta, 0, 0, 1},
-      {"QDeltaMargin", &SearchParams::qdelta_margin, 200, 50, 600},
-      {"HistPrune", &SearchParams::hist_prune, 0, 0, 1}, {"HistPruneMargin", &SearchParams::hist_prune_margin, 2500, 200, 20000},
-      {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},   {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},
-      {"CorrMajor", &SearchParams::corr_major, 0, 0, 1}, {"CorrCont2", &SearchParams::corr_cont2, 0, 0, 1},
-      {"Cont4", &SearchParams::cont4, 0, 0, 1},
-      {"IIR", &SearchParams::iir, 0, 0, 1},                      {"LMP", &SearchParams::lmp, 0, 0, 1},
-      {"Futility", &SearchParams::futility, 0, 0, 1},            {"FutMargin", &SearchParams::fut_margin, 110, 20, 400},
-      {"SEEPrune", &SearchParams::see_prune, 0, 0, 1},           {"SEEQuiet", &SearchParams::see_q, 60, 10, 200},
-      {"SEECapture", &SearchParams::see_c, 100, 10, 300},        {"Razor", &SearchParams::razor, 0, 0, 1},
-      {"RazorMargin", &SearchParams::razor_margin, 250, 50, 600},
-      {"Singular", &SearchParams::singular, 0, 0, 1},   {"SEDepth", &SearchParams::se_depth, 8, 4, 16},
-      {"SEMargin", &SearchParams::se_margin, 2, 1, 8},  {"ProbCut", &SearchParams::probcut, 0, 0, 1},
-      {"PCMargin", &SearchParams::pc_margin, 200, 50, 500},
-      {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},  {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},  {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
-      {"PostLMR", &SearchParams::post_lmr, 0, 0, 2}, {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},    {"Hindsight", &SearchParams::hindsight, 0, 0, 1}, {"HindMargin", &SearchParams::hind_margin, 180, 50, 400}};
+      {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
+      {"Futility", &SearchParams::futility, 1, 0, 1},
+      {"SEEPrune", &SearchParams::see_prune, 1, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {
@@ -86,7 +70,7 @@ bool Uci::command(const std::string& line) {
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
     send("option name EvalFile type string default <empty>");
-    // Experiment options (docs/V0.5/STRENGTH-PLAN.md); the defaults are the V0.4 behaviour.
+    send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
     for (const auto& o : tunables())
       send(std::string("option name ") + o.name + " type spin default " + std::to_string(o.def) + " min " + std::to_string(o.lo) + " max " +
@@ -162,7 +146,9 @@ void Uci::cmd_setoption(std::istringstream& is) {
     std::string& dst = in_value ? value : name;
     dst += (dst.empty() ? "" : " ") + tok;
   }
-  if (name == "Move Overhead") {
+  if (name == "OwnBook") {
+    if (value != "false") send("info string OwnBook unavailable in N5");
+  } else if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
   } else if (name == "Hash") {
     try {

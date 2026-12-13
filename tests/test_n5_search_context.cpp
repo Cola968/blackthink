@@ -1,4 +1,7 @@
-// Compile with both experimental histories enabled. The frozen engine keeps them off.
+// Exercise both experimental histories via runtime options. The frozen defaults keep them off.
+#include <sstream>
+#include <memory>
+#include <stdexcept>
 #define private public
 #include "search.hpp"
 #undef private
@@ -8,6 +11,8 @@ using namespace bt;
 
 static void setup(Search& s, const char* fen) {
   if (!s.pos_.set_fen(fen)) throw std::invalid_argument(fen);
+  s.params.cont_hist = 1;
+  s.params.corr_hist = 1;
   s.apply_params();
   s.ev_.reset(s.pos_);
   s.keys_ = {s.pos_.key()};
@@ -17,7 +22,8 @@ static void setup(Search& s, const char* fen) {
 }
 
 static bool evasion_context() {
-  Search s(1);
+  auto holder = std::make_unique<Search>(1);
+  Search& s = *holder;
   setup(s, "6k1/8/8/8/8/8/6p1/2K3R1 w - - 0 1");
   const auto capture = parse_uci_move(s.pos_, "g1g2");
   if (capture == Move() || !s.gives_check(capture)) return false;
@@ -27,7 +33,8 @@ static bool evasion_context() {
 }
 
 static bool correction(bool capture_best) {
-  Search s(1);
+  auto holder = std::make_unique<Search>(1);
+  Search& s = *holder;
   setup(s, "6kr/8/8/8/8/8/1p6/1R4K1 w - - 0 1");
   auto& p = s.pos_;
   const auto preferred = parse_uci_move(p, capture_best ? "b1b2" : "b1a1");
@@ -49,7 +56,6 @@ static bool correction(bool capture_best) {
 }
 
 int main() {
-  if (!SearchParams::cont_hist || !SearchParams::corr_hist) return 2;
   bool q = evasion_context(), cap = correction(true), quiet = correction(false);
   std::cout << "evasion " << q << " fail-low capture " << cap << " fail-low quiet " << quiet << '\n';
   return !(q && cap && quiet);

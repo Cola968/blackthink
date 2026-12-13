@@ -57,7 +57,10 @@ struct SearchParams {
   int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
   int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
-  static constexpr int cont4 = 0;         // continuation history also on the move four plies back
+  int cont4 = 0;         // continuation history also on the move four plies back
+  int cont_skip_null = 0, counter_move = 0; // N6: don't bridge null moves; counter-move ordering
+  int corr_keys_v2 = 0, corr_bound_safe = 0, corr_qsearch = 0;
+  int corr_limit = 64; // int16 fixed-point range: 1..127 cp
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
@@ -87,6 +90,7 @@ struct SearchParams {
   int razor_margin = 250;
   // Experiment S4 (docs/V0.5/N3-SEARCH.md): singular extensions and ProbCut. Both off = V0.4 search.
   int singular = 0;      // singular extension: hash move much better than all alternatives (verified with an excluded-move search at reduced depth) -> +1 ply; multi-cut if the alternatives already beat beta
+  int singular_double = 0, singular_pv_safe = 0; // independent N6 candidates
   int se_depth = 8;      // minimum depth
   int se_margin = 2;     // singular beta = hash score - se_margin * depth
   int probcut = 0;       // ProbCut: in non-PV nodes a capture that wins by pc_margin in qsearch and in a reduced search is assumed to cut
@@ -97,7 +101,7 @@ struct SearchParams {
   int lmr_frac = 0;      // fractional LMR: reductions kept in 1/16 ply (table not truncated, adjustments continuous), rounded once at the end
   static constexpr int hindsight = 0;     // hindsight depth adjustment: a node reached by a reduction >= 2 whose static evaluation plus the parent's exceeds hind_margin (the move lost ground for its mover) is searched one ply shallower
   int hind_margin = 180;
-  static constexpr int post_lmr = 0;     // 0 baseline, 1 deeper confirmation, 2 shallower trial (separate arms)
+  int post_lmr = 0;     // 0 baseline, 1 deeper confirmation, 2 shallower trial (separate arms)
   int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
 };
 
@@ -146,8 +150,15 @@ class Search {
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
+  int correction_minor_index() const;
+  struct CorrectionKeys { int pawn, white, black, minor, major; };
+  CorrectionKeys correction_keys() const;
   int correction(int ply) const;
+  int correction(int ply, const CorrectionKeys& keys) const;
+  bool informative_correction_bound(Bound bound, int best, int raw, int corrected) const;
+  int singular_extension(int score, int threshold, int depth, int ply, bool pv_node) const;
   void update_correction(int ply, int diff, int depth);
+  void update_correction(int ply, int diff, int depth, const CorrectionKeys& keys);
   void update_cont(int ply, int piece, int to, int bonus);
   void check_limits();
   std::int64_t elapsed_ms() const;
@@ -166,6 +177,7 @@ class Search {
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
+  Move counters_[12][64]{}; // response to preceding move, per search worker
   int history_[2][64][64] = {};
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
@@ -173,7 +185,7 @@ class Search {
   std::int16_t corr_cont_[12][64] = {};
   std::int16_t corr_minor_[2][CORR_SIZE] = {};
   std::int16_t corr_major_[2][CORR_SIZE] = {};
-  std::vector<std::int16_t> corr_cont2_ = std::vector<std::int16_t>(12 * 64 * 12 * 64, 0);
+  std::vector<std::int16_t> corr_cont2_; // allocate only when active
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};
   bool cutnode_[MAX_PLY + 2] = {};     // expected cut node (parity of the null-window chain; false at the root and in PV nodes)
@@ -191,6 +203,8 @@ class Search {
   int lmr16_[64][64] = {};            // fractional table, 1/16 ply
   int prior_red_[MAX_PLY + 2] = {};  // reduction (plies) the parent applied to the move leading to this ply
   int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)
+  int applied_corr_keys_v2_ = 0; // clear only affected history when changing key schema
+  int double_extensions_ = 0; // active double extensions on this recursive path
   int helper_id_ = 0;                  // 0 = main search thread
 };
 

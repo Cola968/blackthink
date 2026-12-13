@@ -15,12 +15,13 @@ def run(c, **k): return subprocess.run(c, capture_output=True, text=True, **k)
 def once():
     free = shutil.disk_usage("C:\\").free / 2**30
     gpu = run(["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,temperature.gpu", "--format=csv,noheader"]).stdout.strip()
-    att = sorted(O.glob("pilot5.attempt*.out"))
-    camp = O / "campaign" / "campaign.json"
+    C = O / "campaigns" / "teacher-43ee459a3707-813196dc3eef"
+    chunks = sum(1 for _ in C.glob("chunk-*")) if C.exists() else 0
+    camp = C / "campaign.json"
     body = ["# N6 campaign status (auto, read-only monitor)", "", time.strftime("Updated %Y-%m-%d %H:%M:%S local"), "",
-            f"- free disk C: {free:.1f} GiB", f"- GPU util/mem/temp: {gpu}", f"- campaign.json present: {camp.exists()}", "",
-            "## chain.log (last 12)", "```", tail(O / "chain.log", 12)[-2500:], "```", "",
-            "## pilot5 output (last 8)", "```", (tail(att[-1], 8)[-2000:] if att else "(not started)"), "```", "",
+            f"- free disk C: {free:.1f} GiB", f"- GPU util/mem/temp: {gpu}", f"- campaign.json present: {camp.exists()}", f"- finished chunks (64 games each): {chunks}", f"- metrics: {tail(O / 'runs' / 'h512-scratch-25m' / 'metrics.jsonl', 2)[-400:]}", "",
+            "## chain25m.log (last 14)", "```", tail(O / "chain25m.log", 14)[-2500:], "```", "",
+            
             "No release, deployment, merge or strength claim. Teacher C_R2 is unproven in strength (SPRT vs WDL15 inconclusive).", ""]
     DOC.write_text("\n".join(body), encoding="utf-8")
     run(["git", "add", str(DOC)], cwd=R)

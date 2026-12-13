@@ -1,6 +1,6 @@
 # Blackthink N5 night handoff
 
-Updated: 2026-12-13 07:53 MEZ  
+Updated: 2026-12-13 08:23 MEZ  
 Development branch: `codex/n5-acceptance-w39`. `main` untouched. No release tag or Lichess deployment.
 
 ## Decision
@@ -202,3 +202,8 @@ Active external family: `bt-n51-night3`, PIDs 17096 (+3.00 CPU s/6 s) and 18948 
 ## Resource checkpoint — 07:53 MEZ
 
 Active external workers: `bt-n51-night3` PID 17096 (+3.02 CPU s/6 s), PID 18948 (+2.89 CPU s/6 s). GPU: 0%, 1,566 MiB, 42.32°C, 4.57/200 W. Total CPU counter unavailable. No own engine/test process active. Keep the clean TM07 SPRT paused pending worker family completion.
+
+
+## Resource checkpoint — 08:23 MEZ
+
+Still active: `bt-n51-night3` PID 17096 (+2.91 CPU s/6 s) and PID 18948 (+3.03 CPU s/6 s). GPU 0%, 1,569 MiB, 42.23°C, 4.62/200 W. No own engine/test process active. The TM07 clock-SPRT remains pending and must start with clean state files if/when the external process family exits.

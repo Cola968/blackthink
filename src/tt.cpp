@@ -32,7 +32,7 @@ void TranspositionTable::resize(std::size_t mb) {
 }
 
 void TranspositionTable::enable_sparse_clear() {
-  if (!s_.unique()) throw std::logic_error("sparse clear requires exclusive TT");
+  if (s_.use_count() != 1) throw std::logic_error("sparse clear requires exclusive TT");
   clear();
   sparse_clear_ = true;
 }

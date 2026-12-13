@@ -1,9 +1,9 @@
 # N6 campaign status (auto, read-only monitor)
 
-Updated 2026-12-13 16:47:34 local
+Updated 2026-12-13 17:02:38 local
 
-- free disk C: 27.5 GiB
-- GPU util/mem/temp: 36 %, 1899 MiB, 55.81
+- free disk C: 27.4 GiB
+- GPU util/mem/temp: 39 %, 2291 MiB, 55.52
 - campaign.json present: True
 
 ## chain.log (last 12)
@@ -24,14 +24,14 @@ Updated 2026-12-13 16:47:34 local
 
 ## pilot5 output (last 8)
 ```
-    "ThreatOrdering=1"
-  ],
-  "execute": true
-}
-{"train": 75053, "validation": 8227, "raw_train_rows_s": 688.811247560938, "games": 1024, "unfinished": 0}
-{"status": "raw-quarantine", "target_reached": true, "rows": {"train": 75053, "validation": 8227}, "unique_train_rows": null, "release_approved": false}
-{"checked_games": 128, "total_games": 1024, "scope": "sampled legal trajectories, WDL and record identity/order, not full training approval", "release_approved": false}
-{"train": 149286, "validation": 17071, "raw_train_rows_s": 685.5748505362724, "games": 2048, "unfinished": 0}
+{"train": 222083, "validation": 26139, "raw_train_rows_s": 667.5683799376492, "games": 3072, "unfinished": 0}
+{"train": 294482, "validation": 34511, "raw_train_rows_s": 662.0407001299658, "games": 4096, "unfinished": 1}
+{"train": 369257, "validation": 43206, "raw_train_rows_s": 658.2691561907219, "games": 5120, "unfinished": 1}
+{"train": 442804, "validation": 51952, "raw_train_rows_s": 653.144534533611, "games": 6144, "unfinished": 1}
+{"train": 516548, "validation": 60361, "raw_train_rows_s": 658.2872721965165, "games": 7168, "unfinished": 1}
+{"train": 590333, "validation": 68063, "raw_train_rows_s": 664.5297908736146, "games": 8192, "unfinished": 1}
+{"train": 664218, "validation": 76128, "raw_train_rows_s": 663.5752259458899, "games": 9216, "unfinished": 1}
+{"train": 738053, "validation": 84152, "raw_train_rows_s": 661.1642339337506, "games": 10240, "unfinished": 1}
 ```
 
 No release, deployment, merge or strength claim. Teacher C_R2 is unproven in strength (SPRT vs WDL15 inconclusive).

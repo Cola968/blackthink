@@ -1,6 +1,6 @@
 # N5 night status
 
-Updated: 2026-12-13 02:08 MEZ  
+Updated: 2026-12-13 02:23 MEZ  
 Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Current decision and completed test
@@ -45,3 +45,8 @@ C_R2 leads this diagnostic suite, but the result is not an Elo estimate. A compl
 - Time SPRT: planned H0 −10 / H1 0 Elo, α=β=.05, max 500 pairs, paired 3+0.03, one thread/16 MB, same bb33250 binary with WDL15 and only TM07 toggle. At start, 2 unknown-owner `bt-n51-night3` workers were consuming CPU; I stopped this run for fairness. Two preliminary pairs (four games) are preserved separately but CONTENDED/EXCLUDED; no Elo conclusion. Current 6 s CPU-time deltas: PID 9076 +2.97 s; PID 21188 +2.92 s. No candidate engine remains. Do not touch those external processes.
 - Next: wait until external workers end naturally, then start a new SPRT using a fresh `*-clean` state/PGN/log. Do not resume or include the contended games. If unable to get a clean interval, leave TM07 unqualified and default off.
 - Current confirmed network remains A/WDL15; C_R2 direct test remains INCONCLUSIVE. No release/deployment authorization has been exercised.
+
+
+## 02:23 MEZ checkpoint
+
+TM07 remains built and functionally gated as documented above, but the paired time-SPRT is still **paused before a clean measurement**. A new six-second sample showed PID 9076 (+2.77 CPU s) and PID 21188 (+3.16 CPU s), both `bt-n51-night3`. Their ownership is unknown, so I have not interrupted them. The two preliminary pairs remain excluded. No own search/game/test process is active. The clean SPRT starts only after these workers end and a low-load sample confirms the host is available.

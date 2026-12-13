@@ -352,3 +352,11 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 ## 16:20 MEZ — A0 SPRT at 200 pairs
 
 - A0 vs WDL15 at 200 pairs /400 games: W/D/L 87/228/85; penta [5,58,74,56,7]; +1.7 Elo, 95% CI [−20.0,+23.4], LLR +0.55 (bounds −2.94,+2.94), forfeits 1/0. **INCONCLUSIVE.** Keep the same test and let it reach its sequential boundary or 500-pair limit.
+
+
+## 16:32 MEZ — N6 A0 stopped per owner; SCALE100 preflight blocked
+
+- A0-vs-A was stopped at the owner's instruction after 220 durable pairs (440 games), preserving all original JSONL rows; no resume. Pair indices 0–219 are unique and contiguous. Final descriptive tally: W/D/L 99/244/97; pentanomial [7,63,81,59,10]; Elo +1.6, 95% CI [−19.8,+22.9], LLR +0.56; one A0 forfeit, zero baseline forfeits. Ordered SPRT is **INCONCLUSIVE**, not a win/loss decision. State SHA-256 `534cc31e972d30d73280dcb29c9b8c8e1ccd1d47c3ccdfd2fcf35394cc707511`; PGN reconstructed from state, SHA-256 `bfe05bfeea7fdadc83c605d1be2561518d2f8b6ccbb7403b1e797dedc9784b08`. B0-vs-A is skipped as instructed.
+- Checked SCALE100 source at commit `7acb93c69a49d7bccfd4bb461724459eb220e696`. Its independent `replay` requires an actual campaign root with `campaign.json`, complete `chunk-*/block-0/games.tsv`, `worker.log`, and BTD shards. No such campaign root/chunks are present in this workspace; therefore no python-chess replay or observed exclusion-hit audit can be claimed.
+- Available frozen exclusion file `..\\n51-night-2026-12-12\\n6\\exclusion-keys.hex`: 3,070 lines, all valid 50-hex-character (25-byte) keys, all unique; SHA-256 `3FFB8F9F9A664A135C6580D6C7937730AA8A7249F10E5BEBD613BA97578C93E8`. This validates key-file structure only, not SCALE100 pack exclusion.
+- No `fastchess`, `n6.exe`, or `bt_selfplay.exe` was returned by the process query. Several low-CPU Python processes remain; WMI command-line inspection was denied, so their ownership/purpose and total host CPU load could not be established. They were left untouched. No new selfplay was launched. CPU is released from this session, but verify host exclusivity and supply the actual SCALE100 campaign root before running replay/pack QC.

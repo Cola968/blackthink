@@ -283,3 +283,10 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 - Claude's automation is documented at commit `35e5e05f642b27494450c41851db7b6964079011` (files: `automation/n6_chain.py`, N6 status, exclusion-key generator). It waits for the Codex `n5.exe` process to disappear for three 20-second polls, then owns N6 engine build, pure pack, sequential A0/B0 CUDA training, Q3/export, and first quality screen. Codex will not start a parallel pack or training run.
 - N5.1 paired SPRT remains active and unchanged; durable state is at 280 pairs at last local poll, with the last aggregate runner summary 260 pairs: W/D/L 126/290/104, penta [9,61,106,67,17], +14.7 Elo, 95% CI [−5.2,+34.7], LLR +1.92. No boundary yet.
 - After N5.1's regular completion, Codex takes over the independent A0/B0 quality and strength acceptance. No overlapping SPRT; wait for Claude's training/export chain to finish. Run Q3, fixed-node/clock blunder screens, historical regressions, and fair paired strength comparisons on the same search binary. Keep any result INCONCLUSIVE unless its actual decision criteria are met. No release or deployment.
+
+
+## 14:31 MEZ checkpoint
+
+- N5.1 combined-candidate SPRT remains unchanged and active. Durable JSONL: 333 paired records (indices 0–332); latest runner aggregate at 320 pairs: W/D/L 157/356/127, penta [12,74,130,80,24], +16.3 Elo, 95% CI [−2.0,+34.7], LLR +2.45 (H1 boundary +2.94), forfeits 0/0. No result or decision is claimed until the runner emits it.
+- Claude's N6 chain log shows raw-data provenance check passed at 14:11:57; chain is waiting for N5. This session has not started an N6 pack or training job. Last GPU process sample showed only desktop/GUI consumers (3% utilization, 1,536 MiB), no CUDA training process.
+- After N5 exits, the chain owns engine build, pack, A0/B0 CUDA training, Q3/export, and dev screen. Codex will wait for these artifacts before the independent acceptance workload; do not overlap the CPU SPRT or training.

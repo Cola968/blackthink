@@ -267,3 +267,11 @@ The single combined-candidate SPRT continues unchanged: N5.1 combo + C_R2 vs fro
 ## 13:52 MEZ checkpoint — combined C_R2 SPRT
 
 The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 96/227/77, penta [7,43,87,50,13], Elo +16.5, 95% CI [−5.8,+38.9], LLR +1.66 (bounds ±2.94), forfeits 0/0. Candidate remains statistically inconclusive; continue to the original 500-pair cap or a valid boundary.
+
+
+## 14:06 MEZ — N5.1 live gate / N6 handoff
+
+- The direct combined candidate SPRT remains active and untouched: one thread, 16 MB hash, 3+0.03 paired colors/openings, `claim_draw=False`, H0 −10 / H1 0 Elo, α=β=.05, max 500 pairs. Durable state has 253 pair records (indices 0–252); no final decision yet. The last runner summary at 240 pairs was W/D/L 114/268/98, pentanomial [9,56,100,60,15], +11.6 Elo, 95% CI [−9.0,+32.3], LLR +1.50; this is interim only. Processes 44996 (runner) and 34892 (N5 engine) were observed active. No N6 data job or GPU training has started during this SPRT.
+- N6 request accepted. Local read-only checkout `..\bt-n6` is exactly commit `6cef61cb7f6fa94b51f158c2a06d881f55a40ea5` (branch work is detached there); launch script and pure-pack requirements have been inspected. A/B0 recipe is sequential and requires a verified 2.25M raw N5-40k pack, WDL15 checkpoint, actual N6 engine, hashes, exclusion keys and no old-validation leakage.
+- The only discovered label arm so far, `..\n5-label-arms\armD`, contains 415,000 labels from N4/N4b-B1 (network hash `0f7ad3eade462c1653f29bdbb3442bb36fdb9da8e8f82446bbc65d668702de2f`), so it is explicitly unsuitable for pure N5 training. No data has been changed or relabeled. Locate and verify the already-generated N5-40k raw labels before packing; otherwise stop at this provenance gate rather than substitute N4 labels.
+- Next: let the current SPRT end at its unchanged decision/500-pair limit, preserve final W/D/L/LLR and PGN, finish the single planned N5.1 regression gate, then prepare the pure N5 pack and execute the authorized sequential A0/B0 CUDA campaign if its provenance preflight passes. Q3 and fair strength/blunder comparisons follow exports. No release tag or deployment.

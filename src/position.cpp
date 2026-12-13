@@ -1,4 +1,5 @@
 #include "position.hpp"
+#include "sliding.hpp"
 #include <charconv>
 #include <climits>
 #include <sstream>
@@ -275,6 +276,8 @@ bool Position::attacked(int sq, Color by) const {
   const U64 occ = occupied();
   const U64 diag = pieces(by, BISHOP) | pieces(by, QUEEN);
   const U64 orth = pieces(by, ROOK) | pieces(by, QUEEN);
+  if constexpr (sliding::enabled)
+    return (diag && (sliding::bishop(sq,occ)&diag)) || (orth && (sliding::rook(sq,occ)&orth));
   for (int d = 0; d < 8; ++d) {
     const U64 ray = ATTACK_MASKS.ray[d][sq];
     const U64 sliders = d < 4 ? diag : orth;
@@ -304,6 +307,8 @@ bool Position::legal_after(Move m) const {
       (ATTACK_MASKS.king[sq] & pieces(by, KING) & ~captured)) return false;
   const U64 diag=(pieces(by,BISHOP)|pieces(by,QUEEN))&~captured;
   const U64 orth=(pieces(by,ROOK)|pieces(by,QUEEN))&~captured;
+  if constexpr (sliding::enabled)
+    return !((diag && (sliding::bishop(sq,occ)&diag)) || (orth && (sliding::rook(sq,occ)&orth)));
   for(int d=0;d<8;++d) {
     const U64 ray=ATTACK_MASKS.ray[d][sq], sliders=d<4?diag:orth;
     if(!(ray&sliders)) continue;

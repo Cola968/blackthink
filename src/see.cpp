@@ -1,4 +1,5 @@
 #include "see.hpp"
+#include "sliding.hpp"
 #include "eval.hpp"
 
 namespace bt {
@@ -62,6 +63,11 @@ U64 attackers_to(const Position& p, int sq, U64 occ) {
         (leapers.pawns[BLACK][sq]&p.pieces(BLACK,PAWN))|
         (leapers.knights[sq]&pieces_of_type(p,KNIGHT))|
         (leapers.kings[sq]&pieces_of_type(p,KING));
+  if constexpr (sliding::enabled) {
+    if (bq) a |= sliding::bishop(sq,occ)&bq;
+    if (rq) a |= sliding::rook(sq,occ)&rq;
+    return a&occ;
+  }
   for (int d=0;d<8;++d) {
     const U64 sliders=d<4?bq:rq;
     if (rays.ray[d][sq]&sliders) a|=ray_attack(sq,occ,d)&sliders;

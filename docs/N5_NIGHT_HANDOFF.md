@@ -1,6 +1,6 @@
 # Blackthink N5 night handoff
 
-Updated: 2026-12-13 01:59 MEZ  
+Updated: 2026-12-13 02:08 MEZ  
 Development branch: `codex/n5-acceptance-w39`. `main` untouched. No release tag or Lichess deployment.
 
 ## Decision
@@ -72,7 +72,7 @@ With the existing Syzygy-enabled A binary, UCI acknowledged:
 
 Settings: EvalFile=A/WDL15; SyzygyPath=`..syzygy-345`; Syzygy50MoveRule=true; Threads=1; Hash=16; OwnBook=false. The binary and network hashes above were rechecked. This was an option-load handshake, not a repeat of the Syzygy regression suite.
 
-## Prepared TM07 patch (not built yet)
+## TM07 patch and functional build (02:08 MEZ)
 
 Local source changes in the isolated `_n5-check` worktree only:
 - `src/search.hpp`: runtime `tm07` switch, default off.
@@ -80,7 +80,10 @@ Local source changes in the isolated `_n5-check` worktree only:
 - `src/search.cpp`: after completed depth ≥4, ordinary game-clock searches may scale the soft threshold on ≥40 cp score drops, best-move changes or aspiration fail-low; mate/tablebase score band excluded; configured hard deadline remains the ceiling; fixed-node searches do not use the dynamic scaling.
 - `tests/test_search.cpp`: fixed-node result parity with TM07 on/off.
 - `tests/test_uci.cpp`: option advertises disabled by default.
-- `git diff --check` passed before the current game test. No build, unit test or time-SPRT has yet run for TM07. It remains unqualified and must be tested alone before considering activation.
+- Patch is committed on the development branch; `git diff --check` passed. Static Zen3/AVX2/LTO/PGO build passed; candidate `_n5-check/build/n5/tm07/candidate.exe`, SHA-256 `86c77d6b809927eb5f3a2b671afc85c9ba6badd366617988b8c31236d9b1abaa`. Explicit compiler: `llvm-mingw-20261202-ucrt-x86_64/bin/clang++.exe`, clang 23.1.7; stack reserve 32 MiB.
+- Build gates passed: perft, search, futility, UCI, SEE. SEE differential: 632 captures across 400 positions, zero mismatches. Fresh UCI handshake loaded the hidden-256 EvalFile and reached `readyok`; TM07 option is present and defaults to 0.
+- Fixed-node parity at 5,000 nodes with TM07 off/on is exact: bestmove e2e4, +8 cp, depth 5, 4,303 nodes, same PV. Short clock check returned e2e4 in 0.0467 s with ~0.198 s soft budget and 100 ms allowance. This is a focused boundary check, not broad time-management qualification.
+- TM07 remains unqualified and default off pending an uncontended paired clock-SPRT.
 - No GuardKingPressure, ThreatFutility, ThreatLMR, or ThreatOrdering implementation was found in the local source/branches searched; do not claim those are implemented. The tested Syzygy build is root-only and experimental.
 
 ## Resources and next actions
@@ -98,3 +101,19 @@ Next:
 4. Claude owns N6 and independent search follow-up. No overlapping tests or edits to the same files.
 5. Keep updating `docs/V0.5/N5-NIGHT-STATUS.md` every 15 minutes on this dev branch.
 6. No release, tag, main-branch change, Lichess deployment, production datagen, or new NNUE training without the user's express approval.
+
+
+## TM07 clock-SPRT pause and restart instructions
+
+At 02:08 MEZ, two external `bt-n51-night3` workers (PIDs 9076 and 21188; unknown owner) were still CPU-active. Six-second process CPU-time deltas were +2.97 s and +2.92 s respectively. I stopped my own candidate test rather than compete. The candidate engine/test runner is gone; do not terminate or alter the external jobs.
+
+Two preliminary paired games (four games total) completed before the pause and are stored in:
+- State: `_n5-check/build/n5/tm07/TM07-vs-bb33250-time-sprt-3s.jsonl`
+- These two pairs are **CONTENDED / EXCLUDED**. Preserve as audit evidence, but do not use them in the clean SPRT or any Elo calculation.
+
+When both external processes exit naturally and a fresh CPU sample confirms no major competitor:
+- Start a new run with a fresh state, PGN, and log under names `TM07-vs-bb33250-time-sprt-3s-clean.*`.
+- Compare candidate `candidate.exe` with `n5.exe`, both WDL15, Threads=1, Hash=16, OwnBook=false, Move Overhead=0, paired `3+0.03`, `claim_draw=False`, max 500 pairs, min 30, H0=-10 Elo, H1=0 Elo, alpha=beta=.05.
+- Candidate arm sets `TM07=1`; baseline retains default `TM07=0`. Use a new state file; never resume the two contended pairs.
+- Record verdict and full W/D/L, pentanomial, LLR, Elo interval, forfeits, settings. At a valid H0/H1 crossing stop; at cap without crossing mark INCONCLUSIVE. Keep TM07 off unless H1 is accepted.
+- No active clean TM07 SPRT at this handoff timestamp. No tag, main change, or Lichess deployment.

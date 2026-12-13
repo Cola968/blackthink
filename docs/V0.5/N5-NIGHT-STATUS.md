@@ -347,3 +347,8 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 ## 16:15 MEZ — A0 SPRT checkpoint
 
 - A0 vs WDL15 at 180 pairs /360 games: W/D/L 78/206/76; penta [4,51,69,51,5]; +1.9 Elo, 95% CI [−20.3,+24.2], LLR +0.54 (bounds −2.94,+2.94), forfeits 1/0. **INCONCLUSIVE.** Continue unchanged; B0 remains queued until this single SPRT ends.
+
+
+## 16:20 MEZ — A0 SPRT at 200 pairs
+
+- A0 vs WDL15 at 200 pairs /400 games: W/D/L 87/228/85; penta [5,58,74,56,7]; +1.7 Elo, 95% CI [−20.0,+23.4], LLR +0.55 (bounds −2.94,+2.94), forfeits 1/0. **INCONCLUSIVE.** Keep the same test and let it reach its sequential boundary or 500-pair limit.

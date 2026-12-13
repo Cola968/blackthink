@@ -1,6 +1,6 @@
 # N5 night status
 
-Updated: 2026-12-13 03:53 MEZ  
+Updated: 2026-12-13 04:08 MEZ  
 Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Current decision and completed test
@@ -80,3 +80,8 @@ TM07 remains built and functional gates remain green; there is still no clean ga
 ## 03:53 MEZ checkpoint
 
 TM07 remains functionally tested and default-off; no uncontended time-SPRT result. Fresh sample: external `bt-n51-night3` PID 9076 (+2.97 CPU s/6 s), PID 21188 (+2.92 CPU s/6 s). GPU: 0%, 1,566 MiB, 42.16°C, 4.57/200 W. Total CPU counter unavailable. No own engine/test process active. Do not start the clock-SPRT until these external workers finish.
+
+
+## 04:08 MEZ checkpoint
+
+TM07 remains functionally qualified only; no clean clock-SPRT has run. Latest six-second CPU sample: external `bt-n51-night3` PID 9076 (+2.94 CPU s), PID 21188 (+3.02 CPU s). GPU: 0%, 1,567 MiB, 42.21°C, 4.43/200 W. Total CPU counter unavailable. No own engine/test process active; continue to wait for external work to finish.

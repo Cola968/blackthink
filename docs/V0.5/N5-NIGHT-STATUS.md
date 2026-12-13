@@ -165,3 +165,8 @@ TM07 clock-SPRT remains unstarted on clean resources. `bt-n51-night3` PIDs 6068 
 ## 10:02 MEZ checkpoint
 
 External `bt-n51-night3` load ended, confirmed by two samples before test start; the system six-second profile showed only small unrelated activity. Started the clean TM07 paired clock-SPRT at 09:51:48 MEZ with fresh `*-clean` state/PGN/log files. Same frozen `n5.exe` and WDL15 on both arms; candidate has TM07=1 and baseline default 0; Threads=1, Hash=16, OwnBook=false, Move Overhead=0, `3+0.03`, one concurrent pair, 400 balanced openings, `claim_draw=False`, H0 −10/H1 0, α=β=.05, max 500 pairs/min30. At 10:01:46, 31 unique pairs were durably recorded and the runner remained active; no decision yet. Current state is ongoing, no Elo verdict yet. Two prior contended pairs remain in the separate non-clean files and excluded.
+
+
+## 10:17 MEZ checkpoint
+
+Clean TM07 vs bb33250 time-SPRT is running from the fresh `*-clean` state, no external `bt-n51-night3` load has reappeared, and six-second process deltas show only the two test engines at ~3 CPU seconds each. At 10:16:31, 80 unique paired results were durably saved. No statistical boundary has been reported; interim verdict is pending, not PASS. Parameters/artifacts are recorded in the 10:02 entry. The 504-net screen and C_R2-vs-A result are unchanged; A/WDL15 remains the strongest supported network. GPU at last sample was idle. No tag, deployment, main changes, training or datagen.

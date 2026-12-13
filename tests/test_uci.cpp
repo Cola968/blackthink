@@ -59,6 +59,7 @@ int main() {
   uci.command("uci");
   std::string out = buf.take();
   check(has(out, "id name Blackthink") && has(out, "id author") && lines(out).back() == "uciok", "uci handshake");
+  check(has(out, "option name TM07 type spin default 0 min 0 max 1"), "TM07 option advertised disabled by default");
   check(has(out, "id name Blackthink 0.4"), "engine identifies itself as Blackthink 0.4");
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
@@ -217,3 +218,4 @@ int main() {
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }
+

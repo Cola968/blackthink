@@ -60,7 +60,7 @@ def prepare(a):
                     if k in hold:excluded+=1;continue
                     if not db.execute('INSERT OR IGNORE INTO seen VALUES (?)',(k,)).rowcount:duplicates+=1;continue
                     deep=int.from_bytes(hashlib.sha256(gh+ply.to_bytes(4,'little')).digest()[:8],'big')%100<a.deep_percent
-                    selected.append([ply,'d' if deep else 'n',k.hex()]);splits[sp]+=1;count+=1
+                    selected.append([ply,'d' if deep else {'narrow':'n','rapid':'r','scout':'q'}[getattr(a,'profile','narrow')],k.hex()]);splits[sp]+=1;count+=1
                     if count>=a.max_rows:break
                 if selected:jobs.write(json.dumps(dict(id=gid,split=sp,winner=winner,moves=uct,selected=selected),separators=(',',':'))+'\n')
                 if games%128==0:db.commit()
@@ -70,7 +70,7 @@ def prepare(a):
             if sha(Path(s['path'])/'manifest.json')!=s['manifest_sha256']:raise ValueError('excluded pack changed')
         r=dict(schema=1,status='selected-relabel-plan',pgn_sha256=pin,excluded_keys_sha256=xp,excluded_packs=sources,
                selected=splits,games=games,source_plies=old_plies,duplicates_or_existing=duplicates,excluded=excluded,
-               deep_percent=a.deep_percent,jobs_sha256=sha(dest/'jobs.jsonl'),seconds=time.perf_counter()-t,
+               deep_percent=a.deep_percent,profile=getattr(a,'profile','narrow'),jobs_sha256=sha(dest/'jobs.jsonl'),seconds=time.perf_counter()-t,
                old_wdl_policy='historical game outcome; score-only candidate recommended',release_approved=False)
         save(dest/'plan.json',r);publish(dest,a.out);return r
 
@@ -161,7 +161,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='mode',required=True)
     q=sub.add_parser('prepare')
     for k in ('pgn','exclude','out'):q.add_argument('--'+k,type=lambda x:Path(x).resolve(),required=True)
-    q.add_argument('--exclude-pack',type=lambda x:Path(x).resolve(),action='append',default=[]);q.add_argument('--max-rows',type=int,default=100000);q.add_argument('--deep-percent',type=int,default=10)
+    q.add_argument('--exclude-pack',type=lambda x:Path(x).resolve(),action='append',default=[]);q.add_argument('--max-rows',type=int,default=100000);q.add_argument('--deep-percent',type=int,default=10);q.add_argument('--profile',choices=('narrow','rapid','scout'),default='narrow',help='rapid/scout are unapproved label experiments')
     for k in ('own-training-only-confirmed','exclusive-cpu-confirmed'):q.add_argument('--'+k,action='store_true')
     r=sub.add_parser('run')
     for k in ('plan','engine','net','out'):r.add_argument('--'+k,type=lambda x:Path(x).resolve(),required=True)

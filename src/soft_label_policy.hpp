@@ -8,10 +8,11 @@
 namespace bt::soft_pilot {
 struct Outcome { SearchResult result; bool extended=false,stopped_soft=false; };
 inline Outcome search_position(Search& search, Position& p,const std::vector<U64>& hist,const std::string& mode) {
+  const bool scout=mode=="spike-scout";
   const bool rapid=mode=="spike-rapid";
   const bool yield=mode=="spike-yield"||rapid;
-  const bool narrow=mode=="spike-narrow"||mode=="spike-predict"||yield;
-  const bool predict=mode=="spike-predict"||yield;
+  const bool narrow=mode=="spike-narrow"||mode=="spike-predict"||yield||scout;
+  const bool predict=mode=="spike-predict"||yield||scout;
   const bool spiked=mode=="spike"||narrow;
   search.stop=false;search.pondering=false;
         Limits lim;lim.nodes=mode=="warm7"?14000:mode=="hard7"?7000:spiked?20000:40000;
@@ -39,6 +40,9 @@ inline Outcome search_position(Search& search, Position& p,const std::vector<U64
             if(narrow)risk|=jump>=120||(fail_low&&jump>=60)||(changed&&jump>=80);
             else risk|=jump>=80||fail_low;
           }
+          // Scout is opt-in; promote to the full spike whenever shallow
+          // iterations disagree. Never use unfinished iteration scores.
+          if(scout&&r.depth>=5&&had)risk|=jump>=85||fail_low||(changed&&jump>=45);
           last=r.best;last_score=r.score;
           const auto delta=nodes-prev_nodes;
           // Predict large iteration cost only for a stable, safe position.
@@ -54,11 +58,16 @@ inline Outcome search_position(Search& search, Position& p,const std::vector<U64
           if(yield&&!protect&&!extended&&stable>=2&&r.depth>=5&&nodes>=3000&&r.best.is_capture()){
             stopped_soft=true;return true;
           }
+          if(scout&&!protect&&!extended&&stable>=2&&r.depth>=5&&nodes>=2200
+              &&std::abs(r.score)<=850&& !r.best.is_capture()){
+            Position next=p;Undo u;next.make(r.best,u);
+            if(!next.in_check()){stopped_soft=true;return true;}
+          }
           const bool forecast=predict&&!protect&&!extended&&stable>=1&&r.depth>=6&&nodes>=(rapid?3000u:4500u)
               &&nodes+growth*delta>(rapid?8500u:12500u);
-          const auto soft_limit=rapid?4500u:mode=="spike"?6500u:7000u;
+          const auto soft_limit=scout?7000u:rapid?4500u:mode=="spike"?6500u:7000u;
           if(nodes<soft_limit&&!forecast)return false;
-          if(spiked&&(extended||protect)){
+          if(spiked&&(extended||protect||(scout&&stable<2))){
             extended=true;return false;
           }
           stopped_soft=true;return true;

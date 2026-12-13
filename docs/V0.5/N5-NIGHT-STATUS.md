@@ -1,6 +1,6 @@
 # N5 night status
 
-Updated: 2026-12-13 03:23 MEZ  
+Updated: 2026-12-13 03:38 MEZ  
 Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Current decision and completed test
@@ -70,3 +70,8 @@ TM07 remains functionally checked but its clock-SPRT has not started cleanly. Th
 ## 03:23 MEZ checkpoint
 
 TM07 code/build/functional gates unchanged; game-strength test still not started on clean resources. Latest sample: external `bt-n51-night3` PID 9076 (+2.88 CPU s/6 s), PID 21188 (+3.06 CPU s/6 s). GPU: 0%, 1,568 MiB, 42.37°C, 4.41/200 W. Total CPU counter unavailable. No own engine/test process active; do not interrupt the external jobs.
+
+
+## 03:38 MEZ checkpoint
+
+TM07 remains built and functional gates remain green; there is still no clean game-strength result. External `bt-n51-night3` PID 9076 (+3.25 CPU s/6 s) and PID 21188 (+2.70 CPU s/6 s) remain active. GPU: 0%, 1,568 MiB, 42.18°C, 4.45/200 W. Total CPU counter unavailable. No own test or game process active. Wait for external queue completion before a new-state time-SPRT.

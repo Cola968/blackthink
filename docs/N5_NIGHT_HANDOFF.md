@@ -1,6 +1,6 @@
 # Blackthink N5 night handoff
 
-Updated: 2026-12-13 02:38 MEZ  
+Updated: 2026-12-13 02:53 MEZ  
 Development branch: `codex/n5-acceptance-w39`. `main` untouched. No release tag or Lichess deployment.
 
 ## Decision
@@ -127,3 +127,8 @@ A fresh six-second sample still shows external `bt-n51-night3` PID 9076 (+2.77 C
 ## Checkpoint — 02:38 MEZ
 
 Latest sample: external `bt-n51-night3` PID 9076 (+3.08 CPU s / 6 s) and PID 21188 (+2.88 CPU s / 6 s). They are left untouched. No own `fastchess`, `n5`, or candidate process remains. TM07 is functionally gated but **not game-strength-qualified**. Two preliminary pairs are excluded as contended. GuardKingPressure source was not present in the local development branch or found through repository search; do not synthesize and test it during current competing work. Next action remains: wait for external worker completion, take fresh system CPU sample, then run only a clean new-state TM07 SPRT. 
+
+
+## Resource checkpoint — 02:53 MEZ
+
+Still active: external `bt-n51-night3` PIDs 9076 (+2.73 CPU s / 6 s) and 21188 (+3.16 CPU s / 6 s). GPU was 0%, 1,565 MiB, 42.64°C, 4.45/200 W. Total CPU counter unavailable. No own engine/test process is active. Continue to defer the time-SPRT until the external work is done and a fresh sample confirms availability.

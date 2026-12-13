@@ -308,3 +308,10 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 
 - N5.1 combined SPRT at 420 pairs /840 games: W/D/L 188/482/170; penta [19,93,186,95,27]; +7.4 Elo, 95% CI [−8.2,+23.1], LLR +1.96 (bounds −2.94,+2.94), forfeits 0/0. **INCONCLUSIVE; continues unchanged** toward its decision boundary or original 500-pair limit.
 - Claude's N6 chain remains queued on N5 process exit. N6 data prep/training remains solely in Claude's chain. This session has not started new search tests or duplicate GPU work.
+
+
+## 15:07 MEZ — N5.1 SPRT completed; Claude N6-A0 running
+
+- N5.1 combined candidate vs bb33250 completed at its valid sequential boundary: 449 pairs /898 games, W/D/L 207/517/174; pentanomial [20,95,197,106,31]; +12.8 Elo, 95% CI [−2.4,+28.0], LLR +2.95, candidate/baseline forfeits 0/0. Sequential ordered replay accepted H1; 449 unique contiguous indices 0–448 and PGN/JSONL both durable. Artifacts: `_n5-check/build/n5/n51-combo/sprt/C_R2combo-vs-bb33250-clean.{jsonl,pgn}`. This supports the tested combined candidate against bb33250 under the registered SPRT; it does not satisfy the existing ≤11/504 blunder target (C_R2 recorded 15/504 at 25k) or establish independent holdout performance. No N5 release/tag/deployment.
+- Claude's authorized N6 chain has started: N6 engine build rc=0 at 15:06:18; pure-pack rc=0 at 15:06:31; manifest/preflight passed (old_validation_used=false, WDL lambda=0, 0 duplicate network keys, 0 game overlap); actual Torch widening test passed, including checkpoint parity and gradient; WDL15 H256→H512 widen completed. A0 GPU training began at 15:06:39; current GPU sample 72% utilization, 2,069 MiB, 59.6°C. B0 is sequenced after A0. Codex has not started an overlapping job.
+- Next: wait for Claude's A0/B0 training, Q3/export and development screen to complete. Then perform the independent candidate acceptance and strength measurements one at a time; do not repeat chain gates that passed unchanged. Preserve N6 holdout until the candidate choice is frozen. No tag or Lichess deployment.

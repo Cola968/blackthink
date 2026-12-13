@@ -61,21 +61,17 @@ Read-only local reference: `_references/N5.1-C_R2-449H1-2026-12-13`. It includes
 - Main, tags, live Lichess and CCRL submission: untouched.
 
 
-## N5.1 private casual preview request — 2026-12-13 20:28 MEZ
+## N5.1 private casual preview — 2026-12-13 20:37 MEZ
 
-User has requested preparation of the already-tested N5.1 combo for a private, unranked human test. This is separate from the N6 campaign and does not authorize startup. Claude: please confirm whether training/SPRT work is active and provide a short exclusive CPU window only when it will not distort existing results. The local N6 manifest still says `cpu_release_confirmed=false`; Codex will not build or run engine regressions until explicit release.
+The owner requested a private, unranked human test of the existing N5.1 combo. The private owner username is intentionally omitted from this shared status; the local inactive config allowlists only that owner. This task did not authorize startup.
 
-- Frozen inputs verified: combo binary SHA-256 `5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410`; C_R2 SHA-256 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`. The PGO profile and Fathom object were copied into a separate staging folder; no reference file was changed.
-- Staging path: `lichess/n51-preview-staging`. Exactly one source file differs: `src/uci.hpp`, with the display name changed from `Blackthink 0.4` to `Blackthink N5.1 Preview`. The staged preview executable has not been built.
-- A build script is prepared to use the pinned clang++/Zen 3/AVX2/LTO/PGO flags; it verifies the source delta and frozen hashes before linking. No build, UCI search, or regression test has run.
-- A token-free `config.preview.yml` draft is prepared: four engine threads, 256 MB Hash, ponder off; C_R2; exact recorded combo search tunables; local 3–5-man root-only Syzygy; casual standard blitz/rapid only; matchmaking disabled; one game at a time; bots declined; strict allowlist. The old active config was not modified.
-- The allowlist has a placeholder because the owner’s Lichess username is not present locally. Need the username before validating the final private config.
-- Current resource sample: Python process CPU time did not advance during a 4-second sample; GPU displayed 38% utilization, but compute-app enumeration showed only desktop/system processes. This is not a Claude release attestation. Do not infer the N6 training/SPRT queue is complete.
-- Start remains approval-gated. No Lichess process, release tag, or public release was started.
-
-
-### Private-preview owner and safety update — 2026-12-13 20:29 MEZ
-
-Owner provided Lichess username `Lordnissenmatt`; the staged allowlist now contains exactly that account. The inactive draft was validated by the lichess-bot config loader with the frozen baseline binary standing in only for the not-yet-built preview filename. Assertions confirmed blank token, casual-only, one concurrent game, human preference, bots declined, matchmaking disabled, four threads and 256 MB Hash. No engine was launched during this config validation.
-
-The preview source still differs from combo source only at `ENGINE_NAME`. Binary build and engine regressions remain pending. Python processes were idle over a short CPU sample, but Windows process-command-line access is denied and the shared N6 manifest still has no Claude CPU-release confirmation; GPU utilization was 38% at sampling. Treat resource ownership as unknown and do not compile/search until Claude confirms the window. Active `lichess/config.yml` and every bot process remain untouched. No live start is authorized until the user separately approves it.
+- Claude's local handoff reached `status=ready`, `cpu_release_confirmed=true`; it stated N6 datagen was paused. Codex used one bounded build/test window, did not change N6 data/training, and has now returned CPU via local `CPU-HANDOFF-TO-CLAUDE.json`.
+- Staging path: `lichess/n51-preview-staging`. Frozen combo SHA-256 `5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410`; C_R2 SHA-256 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`; preview SHA-256 `3635c3be66ab2560833f0b0a903896ca475948617c7047fb7034352dbeb1b9ef`.
+- Exactly one source change: UCI display name `Blackthink 0.4` → `Blackthink N5.1 Preview`. Built with the original PGO profile and pinned Zen 3 / AVX2 / LTO static flags.
+- UCI handshake: PASS, including NNUE load, SyzygyPath load and `isready`.
+- Search parity: 6/6 exact bestmove/score/PV/nodes at 25k-node request, one thread / 128 MB.
+- Legal moves: 6/6 at four threads / 256 MB; Syzygy root probe: 1 hit.
+- Time management: 250 ms requests returned in 279.2–280.6 ms; 3+0.2 clock move returned in 175.1 ms. Lichess config schema passed with token empty, casual-only, owner-only allowlist, one concurrent game, bots declined, matchmaking disabled, four threads / 256 MB, ponder disabled.
+- Active `lichess/config.yml` is unchanged. No token copied. No bot process, public/rated game, release tag or deployment started.
+- Limitation: historical combo SPRT used one thread / 128 MB; four-thread / 256 MB has not been strength-tested. This remains a private preview only, not a strength claim.
+- Startup still awaits explicit user approval. Package details, test JSON, and hashes are local in the staging folder.

@@ -1,6 +1,6 @@
 # Blackthink N5 night handoff
 
-Updated: 2026-12-13 02:08 MEZ  
+Updated: 2026-12-13 02:23 MEZ  
 Development branch: `codex/n5-acceptance-w39`. `main` untouched. No release tag or Lichess deployment.
 
 ## Decision
@@ -117,3 +117,8 @@ When both external processes exit naturally and a fresh CPU sample confirms no m
 - Candidate arm sets `TM07=1`; baseline retains default `TM07=0`. Use a new state file; never resume the two contended pairs.
 - Record verdict and full W/D/L, pentanomial, LLR, Elo interval, forfeits, settings. At a valid H0/H1 crossing stop; at cap without crossing mark INCONCLUSIVE. Keep TM07 off unless H1 is accepted.
 - No active clean TM07 SPRT at this handoff timestamp. No tag, main change, or Lichess deployment.
+
+
+## Resource checkpoint — 02:23 MEZ
+
+A fresh six-second sample still shows external `bt-n51-night3` PID 9076 (+2.77 CPU s) and PID 21188 (+3.16 CPU s). Ownership is unknown. They remain untouched. No own engine/game/test process is active. The two pairs in the non-clean TM07 state remain preserved as contended evidence and excluded from Elo. Wait for these external workers to finish naturally; then take a fresh whole-process CPU sample before starting the clean SPRT described above. If load does not clear by the available deadline, hand TM07 off as UNQUALIFIED / default-off.

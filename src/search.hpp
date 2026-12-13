@@ -80,6 +80,8 @@ struct SearchParams {
   // (evades, blocks, or newly defends the threatened square) is not futility-pruned; ThreatLMR: its reduction is one ply smaller (only when r >= 2); ThreatOrdering: +bonus in move ordering. Separate switches.
   int threat_futility = 0, threat_lmr = 0, threat_ordering = 0;
   int threat_tt_validate = 0, threat_live_cutoff = 0; // N6 TH04/TH05: independently testable; both default off
+  int threat_safe_escape = 0, threat_defender_see = 0; // TH06/TH07: safer evasion / exchange-tested extra defenders
+  int threat_severity_lmr = 0, threat_see = 0; // TH08/TH09: limited reduction / SEE relief
   int guard_root_lmr = 0;      // cap root quiet reductions at one ply (package anti-blunder), default off
   int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
   int razor_margin = 250;
@@ -138,6 +140,8 @@ class Search {
               CutoffEvidence* evidence = nullptr);
   Move validated_tt_threat(int min_depth, int child_beta, int child_ply) const;
   bool is_repetition() const;
+  int threat_lmr_relief(Move capture, CutoffSource source) const;
+  int threat_see_threshold(int depth, bool quiet, bool threat_move) const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;

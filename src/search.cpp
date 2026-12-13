@@ -200,12 +200,13 @@ void Search::apply_params() {
 }
 
 // Selection sort step: moves the best remaining move to index i.
-static void pick(MoveList& l, int* scores, int i) {
+static int pick(MoveList& l, int* scores, int i) {
   int best = i;
   for (int j = i + 1; j < l.n; ++j)
     if (scores[j] > scores[best]) best = j;
   std::swap(l.m[i], l.m[best]);
   std::swap(scores[i], scores[best]);
+  return best;
 }
 
 int Search::qsearch(int alpha, int beta, int ply, int known_check, CutoffEvidence* evidence) {
@@ -363,20 +364,55 @@ Move Search::validated_tt_threat(int min_depth, int child_beta, int child_ply) c
   return validated_threat_entry(pos_, te, min_depth, child_beta, child_ply);
 }
 
+// These are reductions in plies, not an evaluation bonus. A second ply is
+// reserved for substantial material threats witnessed in the current search.
+int Search::threat_lmr_relief(Move capture, CutoffSource source) const {
+  return params.threat_severity_lmr && params.threat_lmr && params.threat_live_cutoff &&
+         source == CutoffSource::SearchedMove && see_ge(pos_, capture, 250) ? 2 : 1;
+}
+
+int Search::threat_see_threshold(int depth, bool quiet, bool threat_move) const {
+  return quiet ? -params.see_q * depth -
+      (params.threat_see && (params.threat_tt_validate || params.threat_live_cutoff) && threat_move ? 40 : 0)
+      : -params.see_c * depth;
+}
+
 // A quiet move addresses the confirmed threat (opponent capture tf->tsq) when it moves the threatened piece away, blocks a slider's line, or newly defends the threatened square.
 bool Search::addresses_threat(Move m, int ply) const {
   const int tf = threat_from_[ply], tsq = threat_to_[ply];
-  if (tsq < 0 || m.is_capture() || m.is_promo()) return false;
-  if (m.from() == tsq) return true;
+  if (tf < 0 || tsq < 0 || m.is_capture() || m.is_promo()) return false;
+  const auto safe = [&]() { return !params.threat_safe_escape || see_ge(pos_, m, 0); };
+  if (m.from() == tsq) return safe();
   const int ap = type_of(pos_.piece_on(tf));
   if ((ap == BISHOP || ap == ROOK || ap == QUEEN) && m.to() != tf) {
     int step;
-    if (aligned_step(tf, tsq, step)) for (int s = tf + step; s != tsq; s += step) if (s == m.to()) return true;
+    if (aligned_step(tf, tsq, step)) for (int s = tf + step; s != tsq; s += step) if (s == m.to()) return safe();
+  }
+  if (params.threat_defender_see) {
+    // Cheap geometry shortlist. Only plausible new defenders need a board transition.
+    // No generate_legal(), no copy for unrelated moves.
+    const int pt = type_of(pos_.piece_on(m.from()));
+    if (pt == KING || m.flags() == KING_CASTLE || m.flags() == QUEEN_CASTLE) return false;
+    const U64 occ2 = (pos_.occupied() & ~(U64(1) << m.from())) | (U64(1) << m.to());
+    if (!piece_attacks(pt, pos_.side, m.to(), tsq, occ2) || !see_ge(pos_, m, 0)) return false;
+    Position after = pos_;
+    Undo u;
+    after.make(m, u);
+    const int attacker = after.piece_on(tf), victim = after.piece_on(tsq);
+    const Move capture(tf, tsq, CAPTURE);
+    // The old specific capture is no longer profitable (or legal). SEE is a
+    // heuristic, not a proof against all tactical continuations.
+    if (attacker == NO_PIECE || victim == NO_PIECE ||
+        color_of(attacker) != after.side || color_of(victim) == after.side ||
+        type_of(victim) == KING) return false;
+    if (type_of(attacker) == PAWN && tsq / 8 == (after.side == WHITE ? 7 : 0)) return false;
+    return !piece_attacks(type_of(attacker), after.side, tf, tsq, after.occupied()) ||
+           !after.legal_after(capture) || !see_ge(after, capture, 1);
   }
   if (!pos_.attacked(tsq, pos_.side)) {
     const int pt = type_of(pos_.piece_on(m.from()));
     const U64 occ2 = (pos_.occupied() & ~(U64(1) << m.from())) | (U64(1) << m.to());
-    if (pt != KING && piece_attacks(pt, pos_.side, m.to(), tsq, occ2)) return true;
+    if (pt != KING && piece_attacks(pt, pos_.side, m.to(), tsq, occ2)) return safe();
   }
   return false;
 }
@@ -430,6 +466,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
   if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
   const int orig_alpha = alpha;
   threat_from_[ply] = threat_to_[ply] = -1;
+  int threat_relief = 1; // local, never shared across Lazy SMP or nested same-ply searches
   Move best_move;
 
   // Static evaluation, computed once per node (not meaningful in check).
@@ -511,7 +548,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
     keys_.push_back(pos_.key());
     stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
-    const bool threat_enabled = params.threat_futility || params.threat_lmr || params.threat_ordering;
+    const bool threat_enabled = params.threat_futility || params.threat_lmr || params.threat_ordering ||
+                                (params.threat_see && (params.threat_tt_validate || params.threat_live_cutoff));
     CutoffEvidence null_evidence;
     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1, -1,
                      threat_enabled && params.threat_live_cutoff ? &null_evidence : nullptr);
@@ -530,6 +568,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
         }
         if (!(tm == Move())) {
           threat_from_[ply] = tm.from(); threat_to_[ply] = tm.to();
+          // Only a searched cutoff, not a retained TT move, earns the extra ply.
+          threat_relief = threat_lmr_relief(tm, null_evidence.source);
         }
       } else {
         // Original N5.1 TT hint (frozen for controlled experiments).
@@ -553,7 +593,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
       if (depth < 10) return s;
       int saved = nmp_min_ply_;
       nmp_min_ply_ = ply + 3 * (depth - R) / 4;
+      const int saved_tf = threat_from_[ply], saved_to = threat_to_[ply];
       int v = negamax(depth - R, beta - 1, beta, ply);
+      // The verification search used another window at this same ply. Do not
+      // let its threat evidence escape into the caller's full search.
+      if (params.threat_tt_validate || params.threat_live_cutoff) {
+        threat_from_[ply] = saved_tf; threat_to_[ply] = saved_to;
+      }
       nmp_min_ply_ = saved;
       if (stop) return 0;
       if (v >= beta) return s;
@@ -589,8 +635,20 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
   score_moves(l, scores, ply, first);
-  if (params.threat_ordering && threat_to_[ply] >= 0)
-    for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+  const bool protect_threat = threat_to_[ply] >= 0 &&
+      (params.threat_futility || params.threat_lmr ||
+       (params.threat_see && (params.threat_tt_validate || params.threat_live_cutoff)));
+  const bool order_threat = params.threat_ordering && threat_to_[ply] >= 0;
+  // Selection sort permutes the cache together with each move. Only compute
+  // eagerly when ordering already needs the answer; otherwise stay lazy.
+  bool threat_cache[256];
+  if (order_threat)
+    for (int q = 0; q < l.n; ++q) {
+      const bool is_first = l.m[q] == first;
+      const bool addresses = (!is_first || protect_threat) && addresses_threat(l.m[q], ply);
+      if (protect_threat) threat_cache[q] = addresses;
+      if (!is_first && addresses) scores[q] += 4096;
+    }
 
   int best = -VALUE_INF;
   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
@@ -600,14 +658,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
   int n_tried = 0;
   int legal_seen = 0;
   for (int j = 0; j < l.n; ++j) {
-    pick(l, scores, j);
+    const int picked = pick(l, scores, j);
+    if (protect_threat && order_threat) std::swap(threat_cache[j], threat_cache[picked]);
     Move m = l.m[j];
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;
     const int i = legal_seen++;  // The first alternative gets the full window.
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
-    const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
+    const bool threat_move = protect_threat && quiet && (order_threat ? threat_cache[j] : addresses_threat(m, ply));
     const int moved = pos_.piece_on(m.from());
     // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
     if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
@@ -619,7 +678,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
-      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth)) continue;
+      if (params.see_prune) {
+        // TH09: bounded 40 cp relaxation only for a detected quiet countermeasure.
+        const int threshold = threat_see_threshold(depth, quiet, threat_move);
+        if (!see_ge(pos_, m, threshold)) continue;
+      }
     }
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.
@@ -663,7 +726,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
         if (params.diag_no_lmr) r = 0;
       }
     }
-    if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
+    if (params.threat_lmr && threat_move && r >= 2)
+      r -= std::min(threat_relief, r - 1); // retain at least one ply reduction
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.

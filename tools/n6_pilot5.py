@@ -34,6 +34,8 @@ def main():
     p.add_argument('--expected-net-sha',required=True)
     p.add_argument('--expected-engine-sha',required=True)
     p.add_argument('--workers',type=int,default=12,choices=range(1,17))
+    p.add_argument('--hash',type=int,default=32,choices=range(1,257))
+    p.add_argument('--teacher-param',action='append',default=[])
     p.add_argument('--percent',type=int,default=15,choices=(10,15))
     p.add_argument('--profile',choices=('spike-narrow','spike-predict','warm40'),default='spike-narrow')
     p.add_argument('--exclusive-cpu-confirmed',action='store_true')
@@ -53,7 +55,7 @@ def main():
     lock=a.out/'pilot.lock';lock.mkdir()
     try:
         # Fixed geometry, including seed, so every milestone reuses the same immutable prefix.
-        opts=dict(engine=a.engine,net=a.net,root=a.root,workers=a.workers,hash=32,seed=7,
+        opts=dict(engine=a.engine,net=a.net,root=a.root,workers=a.workers,hash=a.hash,seed=7,teacher_param=a.teacher_param,
                   block_games=64,opening=8,max_plies=400,sample_every=1,deep_percent=0 if a.profile=='warm40' else 5,
                   max_games=1_000_000,timeout=1800,profile=a.profile,execute=True,
                   exclusive_cpu_confirmed=True,owner_approved_datagen=True,

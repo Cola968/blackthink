@@ -28,11 +28,23 @@ def publish(src,dest):
 def split(seed,g):
     return int.from_bytes(hashlib.sha256(f'{seed}:split:{g}'.encode()).digest()[:8],'big')%100<10
 
+def teacher_params(values):
+    result={}
+    for item in values:
+        name, sep, value=item.partition('=')
+        if not sep or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*',name) or not re.fullmatch(r'-?[0-9]+',value) or name in result:
+            raise ValueError('invalid or duplicate native teacher parameter: '+item)
+        result[name]=int(value)
+    return dict(sorted(result.items()))
+
 def cfg(a):
-    return dict(schema='n6-scale100-v1',engine_sha256=sha(a.engine),net_sha256=sha(a.net),
+    c=dict(schema='n6-scale100-v1',engine_sha256=sha(a.engine),net_sha256=sha(a.net),
                 seed=a.seed,hash=a.hash,block_games=a.block_games,opening_plies=a.opening,
                 max_plies=a.max_plies,sample_every=a.sample_every,profile=a.profile,
                 deep_percent=a.deep_percent,validation_percent=10,nodes=40000)
+    params=teacher_params(getattr(a,'teacher_param',[]))
+    if params:c['teacher_params']=params
+    return c
 
 def check_block(path,index,c,receipts=True):
     # Capped at block_games*max_plies; process complete blocks, never partials.
@@ -92,6 +104,7 @@ def one(a,c,index):
          '--hash',str(c['hash']),'--random-plies',str(c['opening_plies']),'--max-plies',str(c['max_plies']),
          '--sample-every',str(c['sample_every']),'--nodes','40000']
     if c['profile']!='warm40':cmd+=['--experimental-soft-profile',c['profile'],'--deep-sample-percent',str(c['deep_percent'])]
+    for name,value in c.get('teacher_params',{}).items():cmd+=['--param',f'{name}={value}']
     with (tmp/'worker.log').open('wb') as log:
         subprocess.run(cmd,input=''.join(f'{g}\n' for g in range(first,first+c['block_games'])).encode(),
                        stdout=log,stderr=subprocess.STDOUT,check=True,timeout=a.timeout)
@@ -313,6 +326,7 @@ def main():
     for s in ('engine','net','root'):r.add_argument('--'+s,type=lambda x:Path(x).resolve(),required=True)
     for k,v in [('workers',12),('hash',32),('seed',7),('block-games',64),('opening',8),('max-plies',400),('sample-every',1),('deep-percent',0),('max-games',1000000),('raw-train-target',3000000),('timeout',1800)]:
         r.add_argument('--'+k,type=int,default=v)
+    r.add_argument('--teacher-param',action='append',default=[])
     r.add_argument('--profile',choices=('warm40','spike-narrow','spike-predict'),default='warm40')
     for k in ('execute','exclusive-cpu-confirmed','owner-approved-datagen','experimental-profile-confirmed','scale-approved'):
         r.add_argument('--'+k,action='store_true')

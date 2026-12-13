@@ -222,3 +222,8 @@ Active external `bt-n51-night3` PIDs 6068 (+2.89 CPU s/6 s) and 30152 (+2.95 CPU
 ## Resource checkpoint — 09:23 MEZ
 
 External `bt-n51-night3` PID 6068 (+2.94 CPU s/6 s) and PID 30152 (+2.95 CPU s/6 s) remain active. GPU: 0%, 1,312 MiB, 41.09°C, 4.45/200 W. No own engine/test process active. With about 67 minutes left, only start TM07's clean clock-SPRT if the queue clears immediately and a valid decision is realistic; otherwise mark it NOT RUN due resource contention.
+
+
+## Resource checkpoint — 09:33 MEZ
+
+The active external `bt-n51-night3` processes remain PID 6068 (+2.83 CPU s/6 s) and PID 30152 (+3.12 CPU s/6 s). GPU snapshot 0%, 1,311 MiB, 41.52°C, 4.52/200 W. No Codex engine, fastchess, training or datagen process is active. The clean TM07 clock-SPRT remains unstarted; the two early contended pairs remain excluded. Given the remaining window, mark TM07 unqualified/default-off if CPU competition persists.

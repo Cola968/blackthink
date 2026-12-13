@@ -73,7 +73,7 @@ def run_block(a,index,ids,job,config_sha):
         return len(ids),0
     # A previous interruption may have left uncommitted output; replace only
     # after regenerating the identical immutable jobs with fresh TT per row.
-    cmd=[str(a.engine),"label-batch",str(a.net),str(a.nodes),str(a.hash),"fresh"]
+    cmd=[str(a.engine),"label-batch",str(a.net),str(a.nodes),str(a.hash),getattr(a,"policy","fresh")]
     proc=subprocess.run(cmd,input=job,capture_output=True,timeout=a.timeout)
     if proc.returncode:
         raise RuntimeError(f"native worker block {index} exit {proc.returncode}: {proc.stderr[-1000:]!r}")
@@ -91,7 +91,7 @@ def campaign(a):
     lock=a.out/"owner.lock";lock.mkdir()
     try:
         cfg={"schema":"native-fen-fresh-v1","engine_sha256":sha(a.engine),"net_sha256":sha(a.net),
-             "input_sha256":sha(a.input),"nodes":a.nodes,"hash":a.hash,"block_rows":a.block,"policy":"fresh"}
+             "input_sha256":sha(a.input),"nodes":a.nodes,"hash":a.hash,"block_rows":a.block,"policy":getattr(a,"policy","fresh")}
         data=(json.dumps(cfg,sort_keys=True)+"\n").encode()
         mf=a.out/"manifest.json"
         if mf.exists() and mf.read_bytes()!=data:raise ValueError("resume config mismatch")
@@ -100,7 +100,10 @@ def campaign(a):
             durable(mf,data)
         digest=hashlib.sha256(data).hexdigest()
         total=new=blocks=0; start=time.perf_counter()
-        jobs=iter(block_iter(a.input,a.block)); pending=set()
+        limit=getattr(a,"max_blocks",0)
+        jobs=iter(block_iter(a.input,a.block))
+        if limit:jobs=iter(islice(jobs,limit))
+        pending=set()
         with ThreadPoolExecutor(max_workers=a.workers) as pool:
             def fill():
                 while len(pending)<a.workers*2:
@@ -118,9 +121,13 @@ def campaign(a):
         if not total:raise ValueError("empty job file")
         if any(sha(p)!=cfg[k] for p,k in ((a.input,"input_sha256"),(a.engine,"engine_sha256"),(a.net,"net_sha256"))):
             raise ValueError("input or pinned teacher changed during campaign; quarantine results")
-        report={"state":"quarantine-labels-complete","verified_rows":total,"new_rows":new,"blocks":blocks,
+        report={"state":"quarantine-prefix-complete" if limit else "quarantine-labels-complete","verified_rows":total,"new_rows":new,"blocks":blocks,
                 "config_sha256":digest,"release_approved":False}
-        durable(a.out/"complete.json",(json.dumps(report,indent=2)+"\n").encode())
+        # A prefix is usable only with explicit matching selection indices;
+        # never impersonate a complete campaign or a complete training pack.
+        report["prefix_blocks"]=limit or None
+        name=f"prefix-{blocks:09}.json" if limit else "complete.json"
+        durable(a.out/name,(json.dumps(report,indent=2)+"\n").encode())
         return report
     finally:
         lock.rmdir()
@@ -131,9 +138,12 @@ def main():
         p.add_argument("--"+name,type=lambda s:Path(s).resolve(),required=True)
     for name,value in (("workers",12),("block",500),("nodes",40000),("hash",16),("timeout",300)):
         p.add_argument("--"+name,type=int,default=value)
+    p.add_argument("--policy",choices=("fresh","fresh-sparse"),default="fresh")
+    p.add_argument("--max-blocks",type=int,default=0,help="verified prefix only; 0=whole input; extend same immutable campaign later")
     p.add_argument("--execute",action="store_true")
     p.add_argument("--exclusive-cpu-confirmed",action="store_true")
     a=p.parse_args()
+    if a.max_blocks<0:p.error("max-blocks must be nonnegative")
     if not (a.execute and a.exclusive_cpu_confirmed):
         p.error("requires explicit execution and exclusive CPU; do not overlap production jobs")
     print(json.dumps(campaign(a)),flush=True)

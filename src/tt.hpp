@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <stdexcept>
 #include <vector>
 #include "types.hpp"
 
@@ -32,6 +33,16 @@ class TranspositionTable {
   explicit TranspositionTable(std::size_t mb = DEFAULT_MB) { resize(mb); }
   void resize(std::size_t mb);  // rounds down to a power-of-two entry count; clears the table (detaches from any sharing copy)
   void clear();
+  // Only for exclusive direct fixed-node generation; never enable on SMP.
+  void enable_sparse_clear();
+  TranspositionTable(const TranspositionTable& other) { *this = other; }
+  TranspositionTable& operator=(const TranspositionTable& other) {
+    if (this == &other) return *this;
+    if (other.sparse_clear_) throw std::logic_error("cannot share sparse-clear TT");
+    s_ = other.s_; mask_ = other.mask_;
+    sparse_clear_ = false; dirty_.clear();
+    return *this;
+  }
   void new_search() { s_->generation.fetch_add(1, std::memory_order_relaxed); }
   bool probe(U64 key, std::uint8_t halfmove, TTEntry& out) const;
   void store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound);
@@ -49,6 +60,8 @@ class TranspositionTable {
   static_assert(sizeof(Slot) == 16, "a TT slot (key XOR data + data) must stay 16 bytes");
   std::shared_ptr<Storage> s_;
   std::size_t mask_ = 0;
+  bool sparse_clear_ = false;
+  std::vector<std::uint32_t> dirty_;
   static U64 pack(Move m, int score, int depth, Bound b, std::uint8_t gen);
   static TTEntry unpack(U64 key, U64 data);
 };

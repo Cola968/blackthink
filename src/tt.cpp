@@ -25,13 +25,26 @@ void TranspositionTable::resize(std::size_t mb) {
   mb = std::clamp<std::size_t>(mb, 1, MAX_MB);
   std::size_t n = mb * 1024 * 1024 / sizeof(TTEntry), pow2 = 1;
   while (pow2 * 2 <= n) pow2 *= 2;
+  dirty_.clear();
   s_ = std::make_shared<Storage>();
   s_->slots = std::vector<Slot>(pow2);
   mask_ = pow2 - 1;
 }
 
+void TranspositionTable::enable_sparse_clear() {
+  if (!s_.unique()) throw std::logic_error("sparse clear requires exclusive TT");
+  clear();
+  sparse_clear_ = true;
+}
+
 void TranspositionTable::clear() {
-  for (auto& s : s_->slots) { s.kx.store(0, std::memory_order_relaxed); s.data.store(0, std::memory_order_relaxed); }
+  auto reset = [](Slot& s) { s.kx.store(0, std::memory_order_relaxed); s.data.store(0, std::memory_order_relaxed); };
+  if (sparse_clear_) {
+    for (auto index : dirty_) reset(s_->slots[index]);
+    dirty_.clear();
+  } else {
+    for (auto& s : s_->slots) reset(s);
+  }
   s_->generation.store(0, std::memory_order_relaxed);
 }
 
@@ -64,6 +77,9 @@ void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score
   Move keep;
   keep.v = (!same || !(m == Move())) ? m.v : old.move;  // keep a known best move if none is given
   const U64 nd = pack(keep, score, depth, bound, gen) | (U64(halfmove) << 56);
+  // An untouched slot is exactly zero in both words. Track only first
+  // writes; colliding/replaced entries are already present in the list.
+  if (sparse_clear_ && od == 0 && okx == 0) dirty_.push_back(std::uint32_t(key & mask_));
   s.data.store(nd, std::memory_order_relaxed);
   s.kx.store(key ^ nd, std::memory_order_relaxed);
 }

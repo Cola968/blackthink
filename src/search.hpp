@@ -111,11 +111,14 @@ class Search {
   SearchParams params;
   void apply_params();  // rebuilds the LMR table; call after changing `params` (between searches only)
   using InfoFn = std::function<void(const std::string&)>;
+  // Optional data-generation observer; invoked only on completed root iterations.
+  // Return true to keep that completed result and finish the search.
+  using IterationFn = std::function<bool(const SearchResult&, std::uint64_t, bool)>;
 
   // history: Zobrist keys of all game positions *before* `pos` (oldest first); used for
   // repetition detection. `info` receives UCI "info ..." lines; may be empty.
   SearchResult run(const Position& pos, const std::vector<U64>& history, const Limits& limits,
-                   InfoFn info = {}, bool clock_prepared = false);
+                   InfoFn info = {}, bool clock_prepared = false, IterationFn iteration = {});
 
   std::atomic<bool> stop{false};     // set to abort as soon as possible
   std::atomic<bool> pondering{false};  // while true, the clock is not enforced

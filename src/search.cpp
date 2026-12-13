@@ -895,7 +895,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
 }
 
 SearchResult Search::run(const Position& pos, const std::vector<U64>& history, const Limits& limits,
-                         InfoFn info, bool clock_prepared) {
+                         InfoFn info, bool clock_prepared, IterationFn iteration) {
   if (!clock_prepared) prepare_clock(limits.ponder);
   start_tp_ = std::chrono::steady_clock::now();  // NPS counts from search start, ponder time included
   pos_ = pos;
@@ -1020,6 +1020,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       info(line);
     }
     if (stop) break;
+    if (iteration && !helper_id_ && res.depth == depth && iteration(res, nodes_, fail_low_iter)) break;
     if (limits.mate > 0 && res.score >= VALUE_MATE - 2 * limits.mate) break;  // mate in <= N found
     // Stop early on a single legal move or a proven mate (unless told to search on).
     bool timed = soft_ms_ >= 0;

@@ -304,7 +304,7 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 - N6 remains with Claude's automation; no duplicate data prep, GPU training, or SPRT has been launched here. After the chain completes, this session will perform the distinct A0/B0 acceptance screen and direct strength comparison without overlapping CPU jobs.
 
 
-## 15:06 MEZ checkpoint
+## 14:52 MEZ checkpoint
 
 - N5.1 combined SPRT at 420 pairs /840 games: W/D/L 188/482/170; penta [19,93,186,95,27]; +7.4 Elo, 95% CI [−8.2,+23.1], LLR +1.96 (bounds −2.94,+2.94), forfeits 0/0. **INCONCLUSIVE; continues unchanged** toward its decision boundary or original 500-pair limit.
 - Claude's N6 chain remains queued on N5 process exit. N6 data prep/training remains solely in Claude's chain. This session has not started new search tests or duplicate GPU work.

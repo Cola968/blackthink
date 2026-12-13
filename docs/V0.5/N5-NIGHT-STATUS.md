@@ -170,3 +170,8 @@ External `bt-n51-night3` load ended, confirmed by two samples before test start;
 ## 10:17 MEZ checkpoint
 
 Clean TM07 vs bb33250 time-SPRT is running from the fresh `*-clean` state, no external `bt-n51-night3` load has reappeared, and six-second process deltas show only the two test engines at ~3 CPU seconds each. At 10:16:31, 80 unique paired results were durably saved. No statistical boundary has been reported; interim verdict is pending, not PASS. Parameters/artifacts are recorded in the 10:02 entry. The 504-net screen and C_R2-vs-A result are unchanged; A/WDL15 remains the strongest supported network. GPU at last sample was idle. No tag, deployment, main changes, training or datagen.
+
+
+## Final overnight checkpoint — 2026-12-13 10:27 MEZ
+
+The clean TM07 vs bb33250 clock-SPRT was stopped before the 10:30 work-window end, after 111 complete durable pairs (222 games), without reaching either SPRT boundary or the configured 500-pair cap. Final replay from the saved state: W/D/L 57/117/48; pentanomial [4,24,51,23,9]; Elo +14.1, 95% CI [−16.3,+44.7]; LLR +0.79 (bounds −2.94,+2.94); forfeits 0/0; **INCONCLUSIVE**. The four games from the earlier contended attempt are excluded. This is not evidence to enable TM07; leave it default-off. State and regenerated PGN are saved under `_n5-check/build/n5/tm07/TM07-vs-bb33250-time-sprt-3s-clean.*`; summary is in the matching `*-summary.log`. No N5 candidate supersedes A/WDL15, and no new Elo or CCRL claim is made. The clean test engines have exited. GPU last read was 0%, ~1.3 GiB, ~42°C, ~5 W/200 W; Windows total CPU counter was unavailable. Main, release tags and live deployment remain untouched.

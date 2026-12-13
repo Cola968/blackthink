@@ -1,0 +1,30 @@
+{
+  "positions": 515,
+  "seed": 20261213,
+  "suite_sha256": "4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c",
+  "sources": [
+    {
+      "name": "full/games.pgn",
+      "sha256": "d969da497f3137a3fc9a6115680bb7716b59060e21b4c46ad3c5a544478589cf"
+    },
+    {
+      "name": "n3-direct-20261209/games.pgn",
+      "sha256": "3c7fa44d0c628d9fbf31d7b1c1b7f38b53f03305bd7637a2fa9189ffdcb4c0db"
+    },
+    {
+      "name": "n3-direct-corrected-20261209/games.pgn",
+      "sha256": "9a068c2e49640f64c37d4728067555c3079c2a4ef7ef17b15695094f0465d9d2"
+    },
+    {
+      "name": "n3-direct-longer-20261209/games.pgn",
+      "sha256": "762ceec30e1d23da9da1a740f3d7279d025ca31c7111cc8d31e3b2769a0a75f5"
+    }
+  ],
+  "excluded_suites": [
+    {
+      "name": "n5-recovery-504.csv",
+      "sha256": "a5cf5878d24c7022cad6be3ce2b9b290a29238755ebff1926cb5c3e640f7df76"
+    }
+  ],
+  "training_overlap_verified": false
+}

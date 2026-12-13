@@ -330,6 +330,23 @@ static bool piece_attacks(int pt, Color c, int from, int to, U64 occ) {
   return false;
 }
 
+// A hash move is an ordering hint, not proof that it refuted the null move.
+Move Search::validated_tt_threat(int min_depth, int child_beta, int child_ply) const {
+  TTEntry te;
+  if (!tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), te) ||
+      (te.bound != BOUND_LOWER && te.bound != BOUND_EXACT) ||
+      te.depth < std::max(0, min_depth) ||
+      score_from_tt(te.score, child_ply) < child_beta) return Move();
+  const Move m = te.tt_move();
+  if (m == Move() || m.flags() != CAPTURE) return Move();
+  const int a = pos_.piece_on(m.from()), v = pos_.piece_on(m.to());
+  if (a == NO_PIECE || v == NO_PIECE || color_of(a) != pos_.side ||
+      color_of(v) == pos_.side || type_of(v) == KING ||
+      (type_of(a) == PAWN && m.to()/8 == (pos_.side == WHITE ? 7 : 0))) return Move();
+  return piece_attacks(type_of(a), pos_.side, m.from(), m.to(), pos_.occupied()) &&
+         pos_.legal_after(m) && see_ge(pos_, m, 1) ? m : Move();
+}
+
 // A quiet move addresses the confirmed threat (opponent capture tf->tsq) when it moves the threatened piece away, blocks a slider's line, or newly defends the threatened square.
 bool Search::addresses_threat(Move m, int ply) const {
   const int tf = threat_from_[ply], tsq = threat_to_[ply];
@@ -477,13 +494,18 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     after_null_[ply + 1] = false;
     if ((params.threat_futility || params.threat_lmr || params.threat_ordering) && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
       // Confirmed threat: the null-move child failed high with a SEE-winning capture as its hash move (pos_ is the null position here, side = the threatening side).
-      TTEntry te;
-      if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), te) && te.bound != BOUND_UPPER && te.depth >= depth - 1 - R) {
-        const Move tm = te.tt_move();
-        if (!(tm == Move()) && tm.is_capture() && !tm.is_promo() && tm.flags() != EP_CAPTURE && pos_.piece_on(tm.from()) != NO_PIECE &&
-            color_of(pos_.piece_on(tm.from())) == pos_.side && pos_.piece_on(tm.to()) != NO_PIECE && color_of(pos_.piece_on(tm.to())) != pos_.side &&
-            see_ge(pos_, tm, 1)) {
-          threat_from_[ply] = tm.from(); threat_to_[ply] = tm.to();
+      if (params.threat_tt_validate) {
+        const Move tm = validated_tt_threat(depth - 1 - R, -beta + 1, ply + 1);
+        if (tm != Move()) { threat_from_[ply] = tm.from(); threat_to_[ply] = tm.to(); }
+      } else {
+        TTEntry te;
+        if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), te) && te.bound != BOUND_UPPER && te.depth >= depth - 1 - R) {
+          const Move tm = te.tt_move();
+          if (!(tm == Move()) && tm.is_capture() && !tm.is_promo() && tm.flags() != EP_CAPTURE && pos_.piece_on(tm.from()) != NO_PIECE &&
+              color_of(pos_.piece_on(tm.from())) == pos_.side && pos_.piece_on(tm.to()) != NO_PIECE && color_of(pos_.piece_on(tm.to())) != pos_.side &&
+              see_ge(pos_, tm, 1)) {
+            threat_from_[ply] = tm.from(); threat_to_[ply] = tm.to();
+          }
         }
       }
     }

@@ -79,6 +79,7 @@ struct SearchParams {
   // Threat awareness (N5.1): a confirmed threat = the capture found by the opponent after a FAILED null move (SEE-winning). ThreatFutility: such a threat-addressing quiet move
   // (evades, blocks, or newly defends the threatened square) is not futility-pruned; ThreatLMR: its reduction is one ply smaller (only when r >= 2); ThreatOrdering: +bonus in move ordering. Separate switches.
   int threat_futility = 0, threat_lmr = 0, threat_ordering = 0;
+  int threat_tt_validate = 0; // N5.1 isolated correction; preserve the frozen combo when off
   int guard_root_lmr = 0;      // cap root quiet reductions at one ply (package anti-blunder), default off
   int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
   int razor_margin = 250;
@@ -128,6 +129,7 @@ class Search {
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;
+  Move validated_tt_threat(int min_depth, int child_beta, int child_ply) const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;

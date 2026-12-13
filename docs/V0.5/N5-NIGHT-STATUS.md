@@ -150,3 +150,8 @@ TM07 remains functionally checked only; no clean clock-SPRT. External `bt-n51-ni
 ## 09:23 MEZ checkpoint
 
 TM07 remains functional-only; no clean clock-SPRT. External `bt-n51-night3` PID 6068 (+2.94 CPU s/6 s) and PID 30152 (+2.95 CPU s/6 s) still active. GPU: 0%, 1,312 MiB, 41.09°C, 4.45/200 W. Total CPU counter unavailable. No own engine/test process active. About 67 minutes remain; if the external queue does not clear promptly, final handoff will mark the time-SPRT NOT RUN due resource contention.
+
+
+## 09:33 MEZ checkpoint
+
+TM07 remains functionally checked only; its clean clock-SPRT has not run. The same external `bt-n51-night3` processes (PIDs 6068 and 30152) are still active; a fresh 6-second sample measured +2.83 and +3.12 CPU seconds. GPU snapshot: 0%, 1,311 MiB, 41.52°C, 4.52/200 W. The total Windows CPU counter remains unavailable. No Codex engine, fastchess, training, or datagen process is running. Preserve the two earlier contended pairs as excluded. With less than an hour remaining, do not overlap this external work; hand TM07 off as unqualified/default-off unless the workers finish immediately and leave time for a meaningful clean test.

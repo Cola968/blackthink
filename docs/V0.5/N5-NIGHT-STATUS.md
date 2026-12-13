@@ -210,3 +210,8 @@ After the boundary/cap, follow N5.1 plan: experimental package with eligible TM0
 ## 11:42 MEZ checkpoint — TM07 resume at 307/500
 
 The same clean test remains active and unchanged; 307 unique paired records are durable. At the 300-pair report: W/D/L 133/342/125, penta [11,65,144,65,15], Elo +4.6, 95% CI [−12.7,+22.0], LLR +1.23 (bounds ±2.94), candidate/baseline forfeits 2/0. No SPRT decision. The two time forfeits remain counted. No other chess-engine test was found; `RobloxPlayerBeta` was not present in the last sample. Continue to 500 or an SPRT boundary. The combined N5.1 candidate remains unbuilt until this completes.
+
+
+## 12:00 MEZ checkpoint — unchanged TM07 Clean-SPRT
+
+The original clean run continues with the same state and parameters. Latest durable JSONL record is idx 369 (370 paired records present including the original 111); the printed statistical checkpoint remains 360 pairs: W/D/L 153/416/151, pentanomial [14,82,168,80,16], Elo +1.0, 95% CI [−14.9,+16.9], LLR +0.91, candidate/baseline forfeits 2/0. No boundary decision. State file last write was 12:00:39 MEZ. Individual games are long, so current throughput is below the earlier rough estimate. Continue to the original 500-pair cap or valid SPRT decision; no other chess tests are running.

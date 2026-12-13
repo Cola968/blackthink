@@ -55,6 +55,28 @@ new regressions, separate category results, paired exact two-sided
 McNemar p-value (descriptive; not multiplicity-corrected), and missing PVs.
 No check may be bypassed because the net solved Ray-bot.
 
+### Explicit quality milestones (same 504 positions, paired baseline A)
+
+| Milestone | Gross errors | New errors vs A | Quiet defence + conversion reduction vs A |
+|---|---:|---:|---:|
+| Stage 1 | <=11 | <=2 | >=50% |
+| Stage 2 | <=5 | <=1 | >=75% |
+
+All three checks must pass to report the milestone as achieved. The
+category reduction is combined, not a claim of improvement in each
+category; individual categories remain visible. With 15 baseline focus
+errors this requires at most 7 and 3 remaining focus errors respectively.
+A zero-error focus baseline has no defined percentage reduction and is
+reported as unproven, not automatically passed. Use actual measured
+baseline counts, never assume the historical 15/504 counts reproduce.
+The primary milestone uses 25k nodes; the 12ms result is shown separately
+under the same criteria. No additional engine launches are needed.
+The 515 holdout has different strata and is assessed by paired reductions,
+not the 504 milestone. These milestones are diagnostic quality targets;
+partial success may justify further development, but not a claim that the
+target has been reached. Match strength and external calibration remain
+independent requirements.
+
 Select at most one candidate for the final 515 evaluation AFTER development
 screening and time-SPRT (same thread count, equal clock, exclusive CPU).
 Require a genuine improvement in both development budgets; <=11/504
@@ -77,3 +99,25 @@ keep the existing baseline and collect a fresh holdout for future work.
 The gate emits no release approval and does not start a match or trainer.
 Unit tests cover paired counts, exact p-value and frozen suite hashes;
 real engine scoring requires the production binaries and python-chess.
+
+## Scaling decision
+
+Do not assume the bucket compatibility guard is a new bucket architecture:
+scheme 1 is unchanged; mismatched warm starts are rejected. A0 changes
+both teacher targets and the result-loss weight, so its improvement cannot
+be attributed to only the removal of N3 scores. B0 vs A0 isolates width
+under the same number of examples and steps (not equal wall-clock time).
+The isolated synthetic H512 NPS delta is not a measured 5700X result.
+If H512 is promising but the small pack is limiting, compare H256/H512
+again on the same larger pack rather than assuming H512 wins.
+
+After selecting a stable teacher, generate native-score data in staged
+increments (10M first, then up to 25M if justified by learning curves).
+Datagen, timed matches and CUDA training stay in mutually exclusive
+machine slots. The 1,470-position C++ byte-parity claim alone does not
+establish production throughput, teacher provenance or pack integrity.
+Keep Search V3 as independently togglable options: one combined screening
+candidate is acceptable to save time, but isolate or bisect any regressions
+if the package fails. Do not describe an inconclusive match as a measured
+gain. PGO and SPSA follow a stable architecture; no external calibration
+or CCRL rating has been established by these scripts.

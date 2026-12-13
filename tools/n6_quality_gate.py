@@ -35,6 +35,40 @@ def paired(items, name):
             "mcnemar_exact_two_sided_p":p}
 
 
+FOCUS_CATEGORIES = frozenset(("quiet_defence", "convert"))
+MILESTONES = {
+    "stage_1": {"max_gross": 11, "max_new": 2, "min_focus_reduction_pct": 50},
+    "stage_2": {"max_gross": 5, "max_new": 1, "min_focus_reduction_pct": 75},
+}
+
+
+def milestones(items, name):
+    """Fixed 504-position development goals, relative to paired WDL15 A.
+
+    Unknown categories or an empty baseline cannot prove a reduction.
+    Target achievement is separate from the advancement and release gates.
+    """
+    categories = {r["category"] for r in items}
+    if len(items) != SUITES["dev"][1] or not FOCUS_CATEGORIES <= categories:
+        raise ValueError("Milestones require the complete categorized 504 suite")
+    overall = paired(items, name)
+    focus = paired([r for r in items if r["category"] in FOCUS_CATEGORIES], name)
+    result = {}
+    for tier, target in MILESTONES.items():
+        checks = {
+            "gross": overall["candidate"] <= target["max_gross"],
+            "new_errors": overall["new_errors"] <= target["max_new"],
+            "focus_reduction": (
+                100 * focus["net_reduction"] >= target["min_focus_reduction_pct"] * focus["baseline"]
+                if focus["baseline"] else None
+            ),
+        }
+        result[tier] = {"target": dict(target), "checks": checks,
+                        "achieved": all(v is True for v in checks.values())}
+    return {"focus_categories": sorted(FOCUS_CATEGORIES),
+            "focus": focus, "milestones": result}
+
+
 def score(a):
     import chess
     import chess.engine
@@ -108,6 +142,9 @@ def score(a):
                     for n,(m,pv) in selected.items()}})
             bycat={cat:[r for r in items if r["category"]==cat] for cat in sorted({r["category"] for r in items})}
             comparisons={n:{**paired(items,n),"by_category":{c:paired(rs,n) for c,rs in bycat.items()}} for n in a.candidate}
+            if a.stage == "dev":
+                for n in a.candidate:
+                    comparisons[n]["quality_milestones"] = milestones(items, n)
             report["results"][mode]={"rows":items,"comparisons":comparisons,
                 "no_pv":{n:sum(not r[n]["completed_pv"] for r in items) for n in names}}
             print(mode, json.dumps({n:{k:v for k,v in d.items() if k!="by_category"} for n,d in comparisons.items()}),flush=True)
@@ -115,6 +152,12 @@ def score(a):
     report["quality_screen"] = {n:all(report["results"][mode]["comparisons"][n]["net_reduction"] > 0
                                      for mode in ("25k","12ms")) for n in a.candidate}
     report["dev_target_11_at_25k"]={n:report["results"]["25k"]["comparisons"][n]["candidate"]<=11 for n in a.candidate} if a.stage=="dev" else None
+    # Fixed-node milestone is the primary target; time-budget milestone
+    # remains separately visible in results, never summed with node results.
+    report["dev_milestones_at_25k"] = {
+        n: report["results"]["25k"]["comparisons"][n]["quality_milestones"]["milestones"]
+        for n in a.candidate
+    } if a.stage == "dev" else None
     report["release_approved"]=False
     write_new(a.out,report)
 

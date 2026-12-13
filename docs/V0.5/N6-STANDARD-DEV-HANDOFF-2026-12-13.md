@@ -6,7 +6,7 @@ Owner: Claude handles the current H512 pilot, data generation and training. Code
 
 - Claude's Windows build branch was observed at `claude/n6-pilot5-winbuild`, commit `dcafba68ada8903c9179a981c0e40af23c80a49f` (Windows C++20 shared_ptr::unique build fix).
 - The user says H512 pilot training is running. Codex has not interrupted it, started a build/search/SPRT, or tried to free CPU/GPU.
-- As of 2026-12-13 20:10 MEZ, no completed H512 handoff or exclusive CPU release is present. Current local manifest remains `status=waiting_for_claude`, `cpu_release_confirmed=false`.
+- As of 2026-12-13 20:10 MEZ, no completed H512 handoff or exclusive CPU release is present. A later N5.1 private-preview request is being staged separately; it still waits on explicit resource coordination. Current local manifest remains `status=waiting_for_claude`, `cpu_release_confirmed=false`.
 - Do not infer completion, throughput, percentage or ETA without Claude's durable report.
 
 ## Latest H512 acceptance scope
@@ -72,3 +72,10 @@ User has requested preparation of the already-tested N5.1 combo for a private, u
 - The allowlist has a placeholder because the owner’s Lichess username is not present locally. Need the username before validating the final private config.
 - Current resource sample: Python process CPU time did not advance during a 4-second sample; GPU displayed 38% utilization, but compute-app enumeration showed only desktop/system processes. This is not a Claude release attestation. Do not infer the N6 training/SPRT queue is complete.
 - Start remains approval-gated. No Lichess process, release tag, or public release was started.
+
+
+### Private-preview owner and safety update — 2026-12-13 20:29 MEZ
+
+Owner provided Lichess username `Lordnissenmatt`; the staged allowlist now contains exactly that account. The inactive draft was validated by the lichess-bot config loader with the frozen baseline binary standing in only for the not-yet-built preview filename. Assertions confirmed blank token, casual-only, one concurrent game, human preference, bots declined, matchmaking disabled, four threads and 256 MB Hash. No engine was launched during this config validation.
+
+The preview source still differs from combo source only at `ENGINE_NAME`. Binary build and engine regressions remain pending. Python processes were idle over a short CPU sample, but Windows process-command-line access is denied and the shared N6 manifest still has no Claude CPU-release confirmation; GPU utilization was 38% at sampling. Treat resource ownership as unknown and do not compile/search until Claude confirms the window. Active `lichess/config.yml` and every bot process remain untouched. No live start is authorized until the user separately approves it.

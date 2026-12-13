@@ -1,13 +1,13 @@
 # N5 night status
 
-Updated: 2026-12-13 01:27 MEZ  
+Updated: 2026-12-13 01:42 MEZ  
 Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Active work
 
 - One paired time-SPRT: C_R2 versus A/WDL15, `3+0.03` seconds, 1 thread, max 500 pairs / 1,000 games, H0 −10 Elo vs H1 0 Elo, alpha/beta 0.05, `claim_draw=False`.
 - The daemon-restart duplication is resolved: the duplicate runner was stopped, duplicate JSONL rows at indices 171 and 172 were discarded by the harness loader, and the active run resumed from 174 unique pairs. The current state contains one record per completed index.
-- Current durable state: 403 pairs / 806 games; W/D/L 177/446/183, pentanomial [18,102,170,94,19], Elo −2.6, 95% CI [−18.3,+13.1], LLR +0.38 (bounds −2.94,+2.94), zero forfeits. **INCONCLUSIVE; test continues.**
+- Current durable state: 450 pairs / 900 games; W/D/L 195/503/202, pentanomial [19,115,191,104,21], Elo −2.7, 95% CI [−17.4,+12.0], LLR +0.41 (bounds −2.94,+2.94), zero forfeits. **INCONCLUSIVE; 50 pairs remain to the 1,000-game cap.**
 - No training/datagen or other CPU-heavy test is running. TM07 is prepared as a separate unbuilt, default-off patch and will not be built until this SPRT ends.
 
 ## 504-position results
@@ -29,11 +29,11 @@ Historical blunder positions remain diagnostic; no candidate is excluded from a 
 - A/WDL15 net: SHA-256 `62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19`.
 - C_R2 net: SHA-256 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`.
 - Existing Syzygy binary: SHA-256 `6f8896a2e91d2990db3543f39e27ec35cec9d72b52e5d6f0173c961bc75aabd9`; tables at `..\\syzygy-345`.
-- CPU total counter remains unavailable in this sandbox. Six-second process deltas show the two one-pair `n5` engines consuming about 3 CPU seconds each; no other heavy worker appeared. GPU sample: 1%, 1,565 MiB, 43.83°C, 4.99/200 W. No GPU work is active.
+- CPU total counter remains unavailable in this sandbox. Six-second process deltas show the two one-pair `n5` engines consuming about 3 CPU seconds each; no other heavy worker appeared. GPU sample: 0%, 1,565 MiB, 42.61°C, 4.39/200 W. No GPU work is active.
 
 ## Next
 
-1. Continue the deduplicated SPRT to a valid decision or 500-pair cap; if open/negative, retain A.
+1. Finish the deduplicated SPRT at a valid decision or 500-pair cap; if open/negative, retain A.
 2. Stage the qualified network with the already tested Syzygy binary, preserving frozen artifacts; verify hashes and UCI loading.
 3. Build and function-test TM07 after the SPRT; run a separate time SPRT only if basic tests pass.
 4. Claude owns GuardKingPressure/threat-awareness and N6 prep; avoid file/CPU overlap. No tag, release, or Lichess deployment.

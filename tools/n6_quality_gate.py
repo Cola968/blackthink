@@ -7,6 +7,7 @@ import collections
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -176,10 +177,15 @@ def score(a):
     write_new(a.out,report)
 
 
+def candidate_name(value):
+    if value == "A" or not re.fullmatch(r"[A-Z][A-Z0-9_]{0,31}", value):
+        raise argparse.ArgumentTypeError("candidate must be a distinct uppercase arm name, e.g. N6_H512_5M")
+    return value
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--stage",choices=SUITES,required=True)
-    p.add_argument("--candidate",choices=("A0","B0"),nargs="+",required=True)
+    p.add_argument("--candidate",type=candidate_name,nargs="+",required=True)
     p.add_argument("--config",required=True)
     p.add_argument("--audit")
     p.add_argument("--dev-report")
@@ -194,3 +200,4 @@ def main():
 
 if __name__=="__main__":
     main()
+

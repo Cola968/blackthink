@@ -79,6 +79,7 @@ struct SearchParams {
   // Threat awareness (N5.1): a confirmed threat = the capture found by the opponent after a FAILED null move (SEE-winning). ThreatFutility: such a threat-addressing quiet move
   // (evades, blocks, or newly defends the threatened square) is not futility-pruned; ThreatLMR: its reduction is one ply smaller (only when r >= 2); ThreatOrdering: +bonus in move ordering. Separate switches.
   int threat_futility = 0, threat_lmr = 0, threat_ordering = 0;
+  int threat_tt_validate = 0, threat_live_cutoff = 0; // N6 TH04/TH05: independently testable; both default off
   int guard_root_lmr = 0;      // cap root quiet reductions at one ply (package anti-blunder), default off
   int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
   int razor_margin = 250;
@@ -125,8 +126,17 @@ class Search {
   Evaluator ev_;
 
  private:
-  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
-  int qsearch(int alpha, int beta, int ply, int known_check = -1);
+  enum class CutoffSource : std::uint8_t { None, SearchedMove, TranspositionTable };
+  struct CutoffEvidence {
+    Move move{};
+    CutoffSource source = CutoffSource::None;
+    TTEntry tt_entry{}; // actual entry read at cutoff, not a second shared-TT probe
+  };
+  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1,
+              CutoffEvidence* evidence = nullptr);
+  int qsearch(int alpha, int beta, int ply, int known_check = -1,
+              CutoffEvidence* evidence = nullptr);
+  Move validated_tt_threat(int min_depth, int child_beta, int child_ply) const;
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)

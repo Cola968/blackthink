@@ -208,7 +208,8 @@ static void pick(MoveList& l, int* scores, int i) {
   std::swap(scores[i], scores[best]);
 }
 
-int Search::qsearch(int alpha, int beta, int ply, int known_check) {
+int Search::qsearch(int alpha, int beta, int ply, int known_check, CutoffEvidence* evidence) {
+  if (evidence) *evidence = {};
   ++nodes_;
   check_limits();
   if (stop) return 0;
@@ -231,8 +232,11 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
+    if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)) {
+      if (evidence && ts >= beta && e.bound != BOUND_UPPER)
+        *evidence = {Move(), CutoffSource::TranspositionTable, e};
       return ts;
+    }
   }
   const int orig_alpha = alpha;
   Move best_move;
@@ -283,7 +287,10 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
       if (s > alpha) {
         alpha = s;
         best_move = l.m[i];
-        if (s >= beta) break;
+        if (s >= beta) {
+          if (evidence) *evidence = {l.m[i], CutoffSource::SearchedMove};
+          break;
+        }
       }
     }
   }
@@ -330,6 +337,32 @@ static bool piece_attacks(int pt, Color c, int from, int to, U64 occ) {
   return false;
 }
 
+// Full geometry + own-king legality for ordinary SEE-winning captures.
+static bool valid_threat_capture(const Position& pos, Move m) {
+  if (m == Move() || m.flags() != CAPTURE) return false;
+  const int attacker = pos.piece_on(m.from()), victim = pos.piece_on(m.to());
+  if (attacker == NO_PIECE || victim == NO_PIECE ||
+      color_of(attacker) != pos.side || color_of(victim) == pos.side ||
+      type_of(victim) == KING) return false;
+  if (type_of(attacker) == PAWN && m.to() / 8 == (pos.side == WHITE ? 7 : 0)) return false;
+  return piece_attacks(type_of(attacker), pos.side, m.from(), m.to(), pos.occupied()) &&
+         pos.legal_after(m) && see_ge(pos, m, 1);
+}
+static Move validated_threat_entry(const Position& pos, const TTEntry& te,
+                                   int min_depth, int child_beta, int child_ply) {
+  if ((te.bound != BOUND_LOWER && te.bound != BOUND_EXACT) ||
+      te.depth < std::max(0, min_depth) ||
+      score_from_tt(te.score, child_ply) < child_beta) return Move();
+  const Move tm = te.tt_move();
+  return valid_threat_capture(pos, tm) ? tm : Move();
+}
+
+Move Search::validated_tt_threat(int min_depth, int child_beta, int child_ply) const {
+  TTEntry te;
+  if (!tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), te)) return Move();
+  return validated_threat_entry(pos_, te, min_depth, child_beta, child_ply);
+}
+
 // A quiet move addresses the confirmed threat (opponent capture tf->tsq) when it moves the threatened piece away, blocks a slider's line, or newly defends the threatened square.
 bool Search::addresses_threat(Move m, int ply) const {
   const int tf = threat_from_[ply], tsq = threat_to_[ply];
@@ -348,7 +381,8 @@ bool Search::addresses_threat(Move m, int ply) const {
   return false;
 }
 
-int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
+int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, CutoffEvidence* evidence) {
+  if (evidence) *evidence = {};
   pv_len_[ply] = ply;
   if (ply > 0) {
     if (is_repetition() || pos_.insufficient_material()) return 0;
@@ -359,7 +393,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   }
   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
   if (in_check && ply < MAX_PLY / 2) ++depth;  // check extension (bounded)
-  if (depth <= 0) return qsearch(alpha, beta, ply, in_check);
+  if (depth <= 0) return qsearch(alpha, beta, ply, in_check, evidence);
   ++nodes_;
   check_limits();
   if (stop) return 0;
@@ -386,12 +420,16 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     int ts = score_from_tt(e.score, ply);
     tt_score = ts;
     if (!params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth &&
-        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
-      return has_legal_move(pos_, in_check) ? ts : in_check ? -VALUE_MATE + ply : 0;
+        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))) {
+      if (!has_legal_move(pos_, in_check)) return in_check ? -VALUE_MATE + ply : 0;
+      if (evidence && ts >= beta && e.bound != BOUND_UPPER)
+        *evidence = {Move(), CutoffSource::TranspositionTable, e};
+      return ts;
+    }
   }
   if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
   const int orig_alpha = alpha;
-  threat_to_[ply] = -1;
+  threat_from_[ply] = threat_to_[ply] = -1;
   Move best_move;
 
   // Static evaluation, computed once per node (not meaningful in check).
@@ -473,17 +511,36 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     keys_.push_back(pos_.key());
     stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
-    int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
+    const bool threat_enabled = params.threat_futility || params.threat_lmr || params.threat_ordering;
+    CutoffEvidence null_evidence;
+    int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1, -1,
+                     threat_enabled && params.threat_live_cutoff ? &null_evidence : nullptr);
     after_null_[ply + 1] = false;
-    if ((params.threat_futility || params.threat_lmr || params.threat_ordering) && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
-      // Confirmed threat: the null-move child failed high with a SEE-winning capture as its hash move (pos_ is the null position here, side = the threatening side).
-      TTEntry te;
-      if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), te) && te.bound != BOUND_UPPER && te.depth >= depth - 1 - R) {
-        const Move tm = te.tt_move();
-        if (!(tm == Move()) && tm.is_capture() && !tm.is_promo() && tm.flags() != EP_CAPTURE && pos_.piece_on(tm.from()) != NO_PIECE &&
-            color_of(pos_.piece_on(tm.from())) == pos_.side && pos_.piece_on(tm.to()) != NO_PIECE && color_of(pos_.piece_on(tm.to())) != pos_.side &&
-            see_ge(pos_, tm, 1)) {
+    if (threat_enabled && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
+      // TH05: prefer the actual current child cutoff; TT fallback only on an actual TT cutoff.
+      // TH04 alone filters the original TT hint. Both preserve the old path when disabled.
+      if (params.threat_live_cutoff || params.threat_tt_validate) {
+        Move tm;
+        if (params.threat_live_cutoff && null_evidence.source == CutoffSource::SearchedMove) {
+          if (valid_threat_capture(pos_, null_evidence.move)) tm = null_evidence.move;
+        } else if (!params.threat_live_cutoff) {
+          tm = validated_tt_threat(depth - 1 - R, -beta + 1, ply + 1);
+        } else if (null_evidence.source == CutoffSource::TranspositionTable) {
+          tm = validated_threat_entry(pos_, null_evidence.tt_entry, depth - 1 - R, -beta + 1, ply + 1);
+        }
+        if (!(tm == Move())) {
           threat_from_[ply] = tm.from(); threat_to_[ply] = tm.to();
+        }
+      } else {
+        // Original N5.1 TT hint (frozen for controlled experiments).
+        TTEntry te;
+        if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), te) && te.bound != BOUND_UPPER && te.depth >= depth - 1 - R) {
+          const Move tm = te.tt_move();
+          if (!(tm == Move()) && tm.is_capture() && !tm.is_promo() && tm.flags() != EP_CAPTURE && pos_.piece_on(tm.from()) != NO_PIECE &&
+              color_of(pos_.piece_on(tm.from())) == pos_.side && pos_.piece_on(tm.to()) != NO_PIECE && color_of(pos_.piece_on(tm.to())) != pos_.side &&
+              see_ge(pos_, tm, 1)) {
+            threat_from_[ply] = tm.from(); threat_to_[ply] = tm.to();
+          }
         }
       }
     }
@@ -659,6 +716,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
         pv_len_[ply] = pv_len_[ply + 1];
         if (s >= beta) {
+          if (evidence) *evidence = {m, CutoffSource::SearchedMove};
           if (params.capt_hist && m.is_capture() && !m.is_promo()) {
             const int bonus = history_bonus(depth);
             auto cap_idx = [&](Move c) -> int& {

@@ -1,6 +1,7 @@
 // Regression FUTILITY-CHECK-001: futility pruning must never prune a checking move. Back-rank mate d1d8# is quiet, the static evaluation of the
 // position (black is a queen up) is far below alpha, and the TT move d1c1 (depth 0, ordering only) is tried first, so the mate is move index 1 of a
 // non-PV node at depth 1: with an unprotected futility rule it is pruned and the node does not see the mate (VALUE_MATE - 2 expected).
+#include <sstream>  // include standard library before the private-access test shim
 #define private public
 #include "search.hpp"
 #undef private

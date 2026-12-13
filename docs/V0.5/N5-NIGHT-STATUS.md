@@ -252,3 +252,8 @@ The single combined-candidate SPRT remains active and unchanged: N5.1 combo + C_
 ## 13:29 MEZ checkpoint — combined C_R2 SPRT
 
 The single combined-candidate SPRT continues unchanged: N5.1 combo + C_R2 vs frozen bb33250 + WDL15, 3+0.03, concurrency 1, claim_draw=False, H0 −10/H1 0, cap 500, balanced 400-opening set. At 120 pairs /240 games: W/D/L 50/144/46, penta [3,28,57,26,6], Elo +5.8, 95% CI [−21.1,+32.8], LLR +0.57 (bounds ±2.94), forfeits 0/0. Durable state has 119 records at idx 118 at last check; test remains undecided.
+
+
+## 13:35 MEZ checkpoint — combined C_R2 SPRT
+
+The single combined-candidate SPRT continues unchanged: N5.1 combo + C_R2 vs frozen bb33250 + WDL15, 3+0.03, concurrency 1, claim_draw=False, H0 −10/H1 0, cap 500, balanced 400-opening set. At 140 pairs /280 games: W/D/L 62/162/56, penta [5,31,65,31,8], Elo +7.4, 95% CI [−18.5,+33.5], LLR +0.71 (bounds ±2.94), forfeits 0/0. Durable state has 139 records, idx 138 at last check. No decision.

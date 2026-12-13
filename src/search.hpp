@@ -53,6 +53,7 @@ struct SearchParams {
   static constexpr int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   static constexpr int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
+  int tm07 = 0;                            // time-only dynamic soft limit: evaluation drops, PV changes and aspiration fail-low
   static constexpr int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
   static constexpr int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
   static constexpr int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
@@ -172,4 +173,5 @@ class Search {
 
 std::string format_score(int score);  // "cp 23" or "mate -3"
 }  // namespace bt
+
 

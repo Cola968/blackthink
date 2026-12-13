@@ -1,6 +1,6 @@
 # N5 night status
 
-Updated: 2026-12-13 08:53 MEZ  
+Updated: 2026-12-13 09:23 MEZ  
 Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Current decision and completed test
@@ -145,3 +145,8 @@ TM07 remains functional-only; no clean clock-SPRT. Current external `bt-n51-nigh
 ## 08:53 MEZ checkpoint
 
 TM07 remains functionally checked only; no clean clock-SPRT. External `bt-n51-night3` PID 6068 (+2.89 CPU s/6 s) and PID 30152 (+2.95 CPU s/6 s) remain active. GPU: 0%, 1,567 MiB, 40.59°C, 4.57/200 W. Total CPU counter unavailable. No own engine/test process active. With about 1h37 remaining, preserve time for finish documentation unless the external queue clears imminently.
+
+
+## 09:23 MEZ checkpoint
+
+TM07 remains functional-only; no clean clock-SPRT. External `bt-n51-night3` PID 6068 (+2.94 CPU s/6 s) and PID 30152 (+2.95 CPU s/6 s) still active. GPU: 0%, 1,312 MiB, 41.09°C, 4.45/200 W. Total CPU counter unavailable. No own engine/test process active. About 67 minutes remain; if the external queue does not clear promptly, final handoff will mark the time-SPRT NOT RUN due resource contention.

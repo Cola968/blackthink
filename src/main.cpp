@@ -15,6 +15,7 @@
 #include "see.hpp"
 #include <iostream>
 #include "uci.hpp"
+#include "soft_label_pilot.hpp"
 
 namespace {
 // Direct fixed-node labeling: same Search::run and network as UCI;
@@ -213,6 +214,7 @@ int label_parallel(int argc, char** argv) {
 
 int main(int argc, char** argv) {
   std::ios::sync_with_stdio(false);
+  if (argc > 1 && std::string(argv[1]) == "label-soft-pilot") return bt::soft_pilot::run(argc,argv);
   if (argc > 1 && std::string(argv[1]) == "label-parallel") return label_parallel(argc,argv);
   if (argc > 1 && std::string(argv[1]) == "label-adaptive") return label_adaptive(argc,argv);
   if (argc > 1 && std::string(argv[1]) == "label-batch") return label_batch(argc,argv);

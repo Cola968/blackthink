@@ -323,3 +323,10 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 - Frozen categorized 504 dev suite against A/WDL15 (same N6 binary, Threads=1, Hash=128): 25k nodes — A baseline 19 gross errors, A0 22 (7 rescued /10 new), B0 22 (7 rescued /10 new); 12 ms — A 19, A0 19 (7 rescued /7 new), B0 22 (6 rescued /9 new). PV was present in all rows. Both candidates fail the improvement screen and ≤11 target; no dev milestone achieved. This is diagnostic performance, not Elo.
 - The first two dev-gate attempts hit a suite-hash mismatch. The current retry ran to rc=0 against the pinned suite hash, and the report is durable at `n51-night-2026-12-12/n6/n6-dev.json`. The two earlier failures are retained in chain logs. Independent 515 holdout remains unopened.
 - Next: sequential controlled time-SPRTs of A0 vs A and B0 vs A, using the exact same N6 binary, one thread/128 MB Hash, balanced 8-ply openings, `3+0.03`, claim_draw=false, H0 −10/H1 0 Elo, α=β=.05, max 500 pairs. No overlapping tests. The 504 dev screen gives no reason to favor B0, but both are being measured as requested. Holdout only after a candidate is selected; no release/deploy.
+
+
+## 15:35 MEZ — A0 direct strength test in progress
+
+- A0 vs WDL15 is the only active SPRT. At latest poll: 50 durable pairs, 0–49. Last emitted aggregate at 40 pairs: W/D/L 13/48/19, penta [0,19,10,9,2], −26.1 Elo, 95% CI [−77.8,+24.4], LLR −0.32; one A0 time forfeit occurred in a 130-move game and is counted. Current forfeits remain 1 (candidate), 0 (baseline); test is early and inconclusive.
+- Conditions: identical N6 executable for both arms (`7db2e10a...`), 1 thread, Hash128, Move Overhead0, OwnBook false, WDL15 A vs A0, paired colors, balanced 400-opening file (SHA-256 `af027ff37a4efdeab2645cd7426efaF026d4f2b870fe28b83d9b0454a55cb59a`), 3+0.03, H0 −10/H1 0, α=β=.05, max500, concurrency1. State/PGN: `_n6-acceptance/sprt/A0-vs-A.{jsonl,pgn}`.
+- B0 comparison starts only after A0 reaches a decision or its cap. No other SPRT, training or N6 task is running from this session.

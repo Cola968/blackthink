@@ -39,6 +39,7 @@ const std::vector<Tunable>& tunables() {
       {"CorrKeysV2", &SearchParams::corr_keys_v2, 0, 0, 1},
       {"CorrBoundSafe", &SearchParams::corr_bound_safe, 0, 0, 1},
       {"CorrQSearch", &SearchParams::corr_qsearch, 0, 0, 1},
+      {"CorrReliable", &SearchParams::corr_reliable, 0, 0, 1},
       {"CorrLimit", &SearchParams::corr_limit, 64, 1, 127},
       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},
       {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},

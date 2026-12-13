@@ -60,6 +60,7 @@ struct SearchParams {
   int cont4 = 0;         // continuation history also on the move four plies back
   int cont_skip_null = 0, counter_move = 0; // N6: don't bridge null moves; counter-move ordering
   int corr_keys_v2 = 0, corr_bound_safe = 0, corr_qsearch = 0;
+  int corr_reliable = 0; // CR07: discount noisy/reduced correction samples; default off
   int corr_limit = 64; // int16 fixed-point range: 1..127 cp
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
@@ -156,9 +157,10 @@ class Search {
   int correction(int ply) const;
   int correction(int ply, const CorrectionKeys& keys) const;
   bool informative_correction_bound(Bound bound, int best, int raw, int corrected) const;
+  int correction_sample_weight(Bound bound, int depth, int ply) const;
   int singular_extension(int score, int threshold, int depth, int ply, bool pv_node) const;
   void update_correction(int ply, int diff, int depth);
-  void update_correction(int ply, int diff, int depth, const CorrectionKeys& keys);
+  void update_correction(int ply, int diff, int depth, const CorrectionKeys& keys, int sample_weight = -1);
   void update_cont(int ply, int piece, int to, int bonus);
   void check_limits();
   std::int64_t elapsed_ms() const;

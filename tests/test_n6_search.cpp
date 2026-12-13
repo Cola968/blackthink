@@ -35,7 +35,7 @@ int main() {
     check(s.corr_cont2_.size()==12*64*12*64, "active table allocated");
     s.params.corr_hist=s.params.corr_cont2=0;
     check(s.params.corr_limit == 64 && s.params.cont4 == 0 &&
-          s.params.corr_keys_v2 == 0 && s.params.singular_double == 0 &&
+          s.params.corr_keys_v2 == 0 && s.params.corr_reliable == 0 && s.params.singular_double == 0 &&
           s.params.counter_move == 0 && s.params.post_lmr == 0, "experimental defaults");
     constexpr auto a = "k7/8/8/8/8/8/8/4K1BN w - - 0 1";
     constexpr auto b = "k7/8/8/8/8/8/8/4K2N w - - 0 1";
@@ -74,6 +74,36 @@ int main() {
     check(s.qsearch(-2001,-2000,0)==raw,"legacy qsearch stand pat");
     s.params.corr_qsearch=1;
     check(s.qsearch(-2001,-2000,0)==raw-64,"optional corrected qsearch stand pat");
+    // CR07: one optional reliability policy; old sample weights stay exact
+    // when it is off. Test actual accumulator updates, not only helper output.
+    s.params.corr_reliable=0;
+    check(s.correction_sample_weight(BOUND_UPPER,2,1)==3,"legacy weight");
+    s.params.corr_reliable=1;
+    s.params.corr_bound_safe=0;
+    check(!s.informative_correction_bound(BOUND_LOWER,20,0,50),"reliable policy compares corrected lower");
+    check(!s.informative_correction_bound(BOUND_UPPER,-20,0,-50),"reliable policy compares corrected upper");
+    s.after_null_[1]=false; s.prior_red_[1]=0;
+    check(s.correction_sample_weight(BOUND_EXACT,2,1)==0,"shallow sample skipped");
+    check(s.correction_sample_weight(BOUND_EXACT,7,1)==8,"exact deep feedback");
+    check(s.correction_sample_weight(BOUND_LOWER,7,1)==4,"lower bound discounted");
+    check(s.correction_sample_weight(BOUND_UPPER,7,1)==4,"upper bound discounted");
+    s.prior_red_[1]=2;
+    check(s.correction_sample_weight(BOUND_LOWER,7,1)==2,"reduced bound discounted twice");
+    check(s.correction_sample_weight(BOUND_EXACT,7,1)==4,"reduced exact discounted");
+    s.after_null_[1]=true;
+    check(s.correction_sample_weight(BOUND_EXACT,7,1)==0,"direct null child cannot train");
+    s.after_null_[1]=false; s.prior_red_[1]=0;
+    setup(s,"r5k1/8/8/8/8/8/8/R5K1 w - - 0 1");
+    auto ckeys=s.correction_keys();
+    s.update_correction(0,64,2,ckeys,s.correction_sample_weight(BOUND_EXACT,2,0));
+    check(s.corr_pawn_[WHITE][ckeys.pawn]==0,"zero-weight sample does not train");
+    s.update_correction(0,64,7,ckeys,s.correction_sample_weight(BOUND_LOWER,7,0));
+    check(s.corr_pawn_[WHITE][ckeys.pawn]==256,"actual bound sample half weight");
+    setup(s,"r5k1/8/8/8/8/8/8/R5K1 w - - 0 1");
+    ckeys=s.correction_keys();
+    s.update_correction(0,64,7,ckeys,s.correction_sample_weight(BOUND_EXACT,7,0));
+    check(s.corr_pawn_[WHITE][ckeys.pawn]==512,"actual exact sample full weight");
+    s.params.corr_reliable=0;
     // Continuation horizon and null-context barrier.
     s.params.cont_hist=s.params.cont4=1; s.params.cont_skip_null=0;
     setup(s, Position::START_FEN);
@@ -123,7 +153,7 @@ int main() {
     auto combined=std::make_unique<Search>(4);
     auto& q=combined->params;
     q.corr_hist=q.corr_minor=q.corr_major=q.corr_cont2=q.corr_keys_v2=q.corr_bound_safe=q.corr_qsearch=1;
-    q.corr_limit=127;
+    q.corr_limit=127; q.corr_reliable=1;
     q.cont_hist=q.cont4=q.cont_skip_null=q.counter_move=1;
     q.singular=q.singular_double=q.singular_pv_safe=q.post_lmr=q.lmr_frac=1;
     q.threat_live_cutoff=q.threat_ordering=q.threat_lmr=q.threat_futility=1;

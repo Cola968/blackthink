@@ -174,11 +174,12 @@ int Search::correction(int ply, const CorrectionKeys& keys) const {
 void Search::update_correction(int ply, int diff, int depth) {
   update_correction(ply, diff, depth, correction_keys());
 }
-void Search::update_correction(int ply, int diff, int depth, const CorrectionKeys& keys) {
+void Search::update_correction(int ply, int diff, int depth, const CorrectionKeys& keys, int sample_weight) {
   const int limit = std::clamp(params.corr_limit, 1, 127);
   const int limit_fixed = limit * CORR_GRAIN;
   const int target = std::clamp(diff, -limit, limit) * CORR_GRAIN;
-  const int w = std::min(depth + 1, 16);
+  const int w = sample_weight < 0 ? std::min(depth + 1, 16) : sample_weight;
+  if (!w) return;
   auto upd = [&](std::int16_t& e) {
     int v = e + (target - e) * w / 256;
     e = std::int16_t(std::clamp(v, -limit_fixed, limit_fixed));
@@ -194,9 +195,24 @@ void Search::update_correction(int ply, int diff, int depth, const CorrectionKey
 }
 
 bool Search::informative_correction_bound(Bound bound, int best, int raw, int corrected) const {
-  const int reference = params.corr_bound_safe ? corrected : raw;
+  const int reference = (params.corr_bound_safe || params.corr_reliable) ? corrected : raw;
   return !(bound == BOUND_LOWER && best <= reference) &&
          !(bound == BOUND_UPPER && best >= reference);
+}
+
+// Correction feedback is an estimate, not a supervised teacher label. A
+// shallow/null/reduced probe has less evidence than a completed deeper
+// search, and fail-soft bounds do not establish an exact score. The
+// conservative arm retains the old learner when off, and never modifies
+// move legality, clocks, TT bounds or the raw NNUE output.
+int Search::correction_sample_weight(Bound bound, int depth, int ply) const {
+  int w = std::min(depth + 1, 16);
+  if (!params.corr_reliable) return w;
+  if (depth < 3 || (ply > 0 && after_null_[ply])) return 0;
+  if (bound != BOUND_EXACT && bound != BOUND_UPPER && bound != BOUND_LOWER) return 0;
+  if (bound != BOUND_EXACT) w = std::max(1, w / 2);
+  if (ply > 0 && prior_red_[ply] >= 2) w = std::max(1, w / 2);
+  return w;
 }
 
 int Search::singular_extension(int score, int threshold, int depth, int ply, bool pv_node) const {
@@ -888,7 +904,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
   if (!root_restricted && corr_ok && !has_excl && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
       searched_best != Move() && !searched_best.is_capture() && !searched_best.is_promo() &&
       informative_correction_bound(b, best, raw_eval, static_eval))
-    update_correction(ply, best - raw_eval, depth, corr_keys);
+    update_correction(ply, best - raw_eval, depth, corr_keys,
+                      correction_sample_weight(b, depth, ply));
   // A restricted root is a different move set, not a bound for the full position.
   if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
   return best;

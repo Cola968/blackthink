@@ -361,8 +361,18 @@ int main() {
     Limits ld;
     ld.depth = 5;
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
+    Search tm_off, tm_on;
+    tm_on.params.tm07 = 1;
+    Limits fixed_nodes;
+    fixed_nodes.nodes = 5000;
+    const auto fixed_off = tm_off.run(p, {}, fixed_nodes);
+    const auto fixed_on = tm_on.run(p, {}, fixed_nodes);
+    check(fixed_off.best == fixed_on.best && fixed_off.score == fixed_on.score &&
+              fixed_off.depth == fixed_on.depth && fixed_off.nodes == fixed_on.nodes,
+          "TM07 leaves fixed-node searches unchanged");
   }
 
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }
+

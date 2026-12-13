@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from n6_stream_data import MMapSplit, ChunkShuffle
 
 NUM_FEATURES, PAD = 768, 768
 KING_BUCKETS = 8                                  # BT-A2 (docs/V0.5/N4-ARCH.md): 8 king buckets x 768 features
@@ -247,7 +248,8 @@ def loss_of(net, d, lam):
 def evaluate_split(net, data, lam, device, batch=65536):
     total, n = 0.0, 0
     for s in range(0, data.shape[0], batch):
-        d = decode(data[s:s + batch].to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0))
+        rec = torch.from_numpy(data.read(s,min(s+batch,data.shape[0]))) if isinstance(data,MMapSplit) else data[s:s+batch]
+        d = decode(rec.to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0))
         total += loss_of(net, d, lam).item() * d["bucket"].shape[0]
         n += d["bucket"].shape[0]
     return total / max(n, 1)
@@ -298,16 +300,24 @@ def train(args):
            **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
+    stream_rows = getattr(args, "stream_chunk_rows", 0)
+    if stream_rows:
+        cfg.update({"stream_chunk_rows": stream_rows, "shuffle": "chunk-v1", "numpy": np.__version__})
     cfg_path = out / "config.json"
     if cfg_path.exists():
         if json.loads(cfg_path.read_text()) != cfg:
             raise SystemExit("resume rejected: configuration, pack or torch version differs from this run directory")
     else:
         cfg_path.write_text(json.dumps(cfg, sort_keys=True, indent=1))
-    train_data = torch.from_numpy(load_split(args.pack, "train", args.train_shard_limit))
-    val_data = torch.from_numpy(load_split(args.pack, "validation"))
-    if device.type != "cpu":
-        train_data, val_data = train_data.to(device), val_data.to(device)
+    if stream_rows:
+        train_data = MMapSplit(args.pack, "train", args.train_shard_limit)
+        val_data = MMapSplit(args.pack, "validation")
+        shuffle = ChunkShuffle(train_data, args.batch, stream_rows, args.seed)
+    else:
+        train_data = torch.from_numpy(load_split(args.pack, "train", args.train_shard_limit))
+        val_data = torch.from_numpy(load_split(args.pack, "validation"))
+        if device.type != "cpu":
+            train_data, val_data = train_data.to(device), val_data.to(device)
     n = train_data.shape[0]
     steps_per_epoch = n // args.batch
     if steps_per_epoch < 1:
@@ -357,12 +367,25 @@ def train(args):
     if args.save_best and (out / "best.pt").exists():
         best_val = torch.load(out / "best.pt", map_location="cpu", weights_only=True)["val_loss"]
     t0 = time.time()
+    # The permutation depends only on seed and epoch, not the batch index.
+    # Cache it instead of rebuilding N indices for every optimizer step.
+    # Resume in mid-epoch regenerates exactly the same order once.
+    cached_epoch = -1
+    perm = None
     while step < total_steps:
         epoch, k = divmod(step, steps_per_epoch)
-        g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
-        perm = torch.randperm(n, generator=g)
-        batch_idx = perm[k * args.batch:(k + 1) * args.batch]
-        d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme)
+        if stream_rows:
+            rec = torch.from_numpy(shuffle.batch_at(epoch,k)).to(device)
+        else:
+            if cached_epoch != epoch:
+                # Drop the old tensor before allocating the next full permutation.
+                perm = None
+                g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
+                perm = torch.randperm(n, generator=g)
+                cached_epoch = epoch
+            batch_idx = perm[k * args.batch:(k + 1) * args.batch]
+            rec = train_data[batch_idx.to(train_data.device)].to(device)
+        d = decode(rec, args.arch, args.bucket_scheme)
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
         opt.zero_grad(set_to_none=True)
@@ -417,10 +440,12 @@ def main():
     p.add_argument("--log-every", type=int, default=50)
     p.add_argument("--checkpoint-every", type=int, default=0, help="steps between mid-epoch checkpoints (0 = per epoch only)")
     p.add_argument("--train-shard-limit", type=int, default=0, help="use only the first K training shards (learning-curve runs); 0 = all")
+    p.add_argument("--stream-chunk-rows", type=int, default=0, help="experimental mmap chunk shuffle; multiple of batch; 0 = original exact shuffle")
     p.add_argument("--stop-after-steps", type=int, default=0, help="testing: stop (with checkpoint) after this global step")
     train(p.parse_args())
 
 
 if __name__ == "__main__":
     main()
+
 

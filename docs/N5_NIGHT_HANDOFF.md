@@ -237,3 +237,8 @@ External `bt-n51-night3` PIDs 6068 and 30152 remain active (09:45 six-second CPU
 ## Clean TM07 clock-SPRT — started 09:51:48 MEZ
 
 After external CPU workers exited, a clean run began with new state/PGN/log files: `_n5-check/build/n5/tm07/TM07-vs-bb33250-time-sprt-3s-clean.{jsonl,pgn,log}`. Frozen `n5.exe` with WDL15 in both arms; only candidate option TM07=1 differs. Threads=1, Hash=16, OwnBook=false, Move Overhead=0; paired `3+0.03`, concurrency=1, balanced 400-opening file, `claim_draw=False`; H0 −10 Elo, H1 0, alpha=beta=.05, max 500 pairs, min 30. At 10:01:46, 31 unique pairs had been durably saved; the runner was still active and had not reported a decision. A final result is pending. The separate prior contended run is excluded entirely.
+
+
+## Clean SPRT checkpoint — 10:17 MEZ
+
+The fresh TM07 time-SPRT is running, and the external `bt-n51-night3` load has not reappeared. At 10:16:31, 80 unique pair records are durable in the clean JSONL. Six-second CPU sample shows the two test engines only (~3 s each); no competing engine/test process detected. No sequential boundary has been reported, so this is not a pass. At the final handoff, either record the runner's completed decision or stop cleanly before 10:30, preserve the JSONL/PGN/log and report INCONCLUSIVE if no valid H0/H1 crossing. A remains selected unless the runner accepts H1.

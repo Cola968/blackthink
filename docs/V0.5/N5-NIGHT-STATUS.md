@@ -1,6 +1,6 @@
 # N5 night status
 
-Updated: 2026-12-13 07:53 MEZ  
+Updated: 2026-12-13 08:23 MEZ  
 Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Current decision and completed test
@@ -130,3 +130,8 @@ TM07 remains functional-only, with clock-SPRT waiting on external CPU. Current `
 ## 07:53 MEZ checkpoint
 
 TM07 remains functionally checked only; clean game-strength test is blocked. External `bt-n51-night3` PID 17096 (+3.02 CPU s/6 s) and PID 18948 (+2.89 CPU s/6 s) remain active. GPU: 0%, 1,566 MiB, 42.32°C, 4.57/200 W. Total CPU counter unavailable. No own engine/test process active.
+
+
+## 08:23 MEZ checkpoint
+
+TM07 remains functionally checked only; its clean clock-SPRT has not run. External `bt-n51-night3` PID 17096 (+2.91 CPU s/6 s) and PID 18948 (+3.03 CPU s/6 s) remain active. GPU: 0%, 1,569 MiB, 42.23°C, 4.62/200 W. Total CPU counter unavailable. No own engine/test process active; continue to wait for queue completion.

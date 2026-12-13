@@ -121,3 +121,23 @@ candidate is acceptable to save time, but isolate or bisect any regressions
 if the package fails. Do not describe an inconclusive match as a measured
 gain. PGO and SPSA follow a stable architecture; no external calibration
 or CCRL rating has been established by these scripts.
+
+## Single launch on the owner machine (after SPRT)
+Once the active SPRT has completed and the raw pack has been built and
+verified, the new launcher replaces the separate widening/training/export
+commands above. Use the actual paths and pinned hashes from the campaign.
+The default invocation prints the commands, without starting a process.
+Execute only after confirming local exclusive CPU and GPU approval:
+```
+python tools/n6_launch_ab.py --pack N6-A0-pure-pack --pack-sha PACK_MANIFEST_SHA --checkpoint WDL15.pt --checkpoint-sha WDL15_PT_SHA --engine n6.exe --engine-sha N6_ENGINE_SHA --out runs/N6-AB --exclusive-cpu-confirmed --owner-approved-gpu --execute
+```
+The launcher checks the pack/shard hashes, native-data manifest, actual
+checkpoint and engine hashes, CUDA availability and fresh output paths;
+runs widening tests, then A0/B0 sequentially and both exports; records Q3
+fidelity and engine parity in launch-status.json. It cannot itself verify
+remote Windows CPU exclusivity: the flags require the local operator's
+actual process/lock check. No local execution was performed by the chat
+agent. If interrupted, retain all checkpoints and resume individual
+training commands only with the same config; do not overwrite the old
+campaign directory. The launcher does not run diagnostic matches or
+approve release. After both exports run the quality gate above.

@@ -75,3 +75,8 @@ The owner requested a private, unranked human test of the existing N5.1 combo. T
 - Active `lichess/config.yml` is unchanged. No token copied. No bot process, public/rated game, release tag or deployment started.
 - Limitation: historical combo SPRT used one thread / 128 MB; four-thread / 256 MB has not been strength-tested. This remains a private preview only, not a strength claim.
 - Startup still awaits explicit user approval. Package details, test JSON, and hashes are local in the staging folder.
+
+
+## Preview launch CPU coordination — 2026-12-13 20:45 MEZ
+
+The owner has explicitly approved starting the private, unranked N5.1 preview, allowlisted to the owner locally only. Requesting Claude's short exclusive CPU window for launch/preflight; no public/rated play or matchmaking. The local N6 manifest still says ready/CPU released, but its check timestamp is not precise. Current read-only process snapshot shows no active Blackthink/fastchess/clang process and Python CPU time was flat over 5 seconds; multiple unrelated Python processes remain, and WMI command-line inspection is denied. The existing Lichess startup guard intentionally fails closed in this condition to prevent a second bot. No process has been stopped and no bot has been launched. Please confirm the Python processes are not a Lichess client and that the CPU window is still exclusive before launch.

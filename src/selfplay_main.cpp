@@ -13,6 +13,9 @@
 // The game-over rules mirror python-chess 2.0 `Board.is_game_over(claim_draw=True)` (checkmate, stalemate, insufficient material,
 // 50-move and threefold-repetition claims); differences only cost a Python replay of that game.
 #include <chrono>
+#include <algorithm>
+#include <memory>
+#include "soft_label_policy.hpp"
 #include <limits>
 #include "btdata_blocks.hpp"
 #include <cstdio>
@@ -130,12 +133,18 @@ struct Game {
   }
 };
 
+std::uint64_t mix64(std::uint64_t x) {
+  x=(x^(x>>30))*0xbf58476d1ce4e5b9ULL;
+  x=(x^(x>>27))*0x94d049bb133111ebULL;
+  return x^(x>>31);
+}
 std::string json_str(const std::string& s) { return "\"" + s + "\""; }
 }  // namespace
 
 int main(int argc, char** argv) try {
   std::uint64_t nodes = 2000, fast_nodes = 0;
-  std::string eval_file, btd_dir;
+  std::string eval_file, btd_dir, soft_profile;
+  bool native_openings=false;unsigned deep_sample_percent=0;
   SearchParams teacher_params;
   std::uint64_t split_seed = 0, start_block = 0, block_games = 500;
   unsigned validation_percent = 10;
@@ -144,6 +153,9 @@ int main(int argc, char** argv) try {
     auto next = [&] { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", argv[i]); std::exit(2); } return argv[++i]; };
     if (!std::strcmp(argv[i], "--nodes")) nodes = std::strtoull(next(), nullptr, 10);
     else if (!std::strcmp(argv[i], "--fast-nodes")) fast_nodes = std::strtoull(next(), nullptr, 10);
+    else if (!std::strcmp(argv[i], "--experimental-soft-profile")) soft_profile=next();
+    else if (!std::strcmp(argv[i], "--native-openings")) native_openings=true;
+    else if (!std::strcmp(argv[i], "--deep-sample-percent")) deep_sample_percent=std::stoul(next());
     else if (!std::strcmp(argv[i], "--eval-file")) eval_file = next();
     else if (!std::strcmp(argv[i], "--btd-dir")) btd_dir = next();
     else if (!std::strcmp(argv[i], "--split-seed")) split_seed = std::stoull(next());
@@ -168,6 +180,10 @@ int main(int argc, char** argv) try {
   }
   if (!nodes || hash_mb <= 0 || sample_every <= 0 || random_plies < 0 || max_plies < random_plies)
     throw std::invalid_argument("invalid selfplay budget");
+  if ((!soft_profile.empty()&&(soft_profile!="spike-narrow"&&soft_profile!="spike-predict")) ||
+      (!soft_profile.empty()&&(nodes!=40000||fast_nodes!=0||eval_file.empty())) ||
+      deep_sample_percent>100 || (deep_sample_percent&&!soft_profile.size()))
+    throw std::invalid_argument("invalid experimental soft profile; requires NNUE, --nodes 40000, no fast-nodes");
   std::unique_ptr<data::Blocks> blocks;
   if (!btd_dir.empty()) blocks = std::make_unique<data::Blocks>(btd_dir, split_seed, validation_percent, start_block, block_games);
   std::shared_ptr<const nnue::Network> net;
@@ -186,7 +202,17 @@ int main(int argc, char** argv) try {
       throw std::invalid_argument("game index outside uint32");
     auto t0 = std::chrono::steady_clock::now();
     Game g;
-    {
+    if (native_openings) {
+      std::string extra;
+      if (index<0||std::uint64_t(index)>0xffffffffULL||(is>>extra))
+        throw std::invalid_argument("native opening jobs must contain only uint32 game ID");
+      for(int ply=0;ply<random_plies&&!g.over();++ply){
+        MoveList l;generate_legal(g.pos,l);
+        std::sort(l.m,l.m+l.n,[](Move a,Move b){return a.v<b.v;});
+        const auto h=mix64(split_seed^mix64(std::uint64_t(index))^mix64(std::uint64_t(ply)+0x9e3779b97f4a7c15ULL));
+        g.play(l.m[h%l.n]);
+      }
+    } else {
       std::string tok;
       while (is >> tok) {
         if (tok == "-") continue;
@@ -199,7 +225,8 @@ int main(int argc, char** argv) try {
     if (blocks && (int(g.moves.size()) > random_plies ||
                    (int(g.moves.size()) < random_plies && !g.over())))
       throw std::invalid_argument("opening length does not match random_plies");
-    Search search{std::size_t(hash_mb)};  // fresh, zero-initialized TT and heuristics, once per game
+    auto search_owner=std::make_unique<Search>(std::size_t(hash_mb));
+    Search& search=*search_owner;  // fresh, zero-initialized TT and heuristics, once per game
     search.params = teacher_params;
     search.apply_params();
     if (net) search.ev_.set_network(net);
@@ -216,7 +243,11 @@ int main(int argc, char** argv) try {
       auto s0 = std::chrono::steady_clock::now();
       search.stop = false;  // like Uci::cmd_go: a node-limited search leaves `stop` set
       search.pondering = false;
-      SearchResult r = search.run(g.pos, g.hist, lim);
+      const bool deep=sampled&&deep_sample_percent&&
+        mix64(split_seed^mix64(std::uint64_t(index))^mix64(std::uint64_t(ply)+0x31a0b7ULL))%100<deep_sample_percent;
+      SearchResult r = soft_profile.empty()||deep
+        ? search.run(g.pos,g.hist,lim)
+        : soft_pilot::search_position(search,g.pos,g.hist,soft_profile).result;
       double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - s0).count();
       if (r.best == Move()) { std::fprintf(stderr, "game %lld ply %d: no move\n", index, ply); return 3; }
       if (sampled) { nodes_sampled += r.nodes; sec_sampled += sec; ++n_sampled; } else { nodes_fast += r.nodes; sec_fast += sec; ++n_fast; }
@@ -239,7 +270,15 @@ int main(int argc, char** argv) try {
       const bool finished = g.over();
       const int winner = !finished ? -2 : g.reason == "checkmate" ? int(~g.pos.side) : -1;
       blocks->add(std::uint32_t(index), winner, rows, finished ? g.reason : "ply-limit");
-      std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d}\n", index, rows.size(), winner);
+      if (native_openings) {
+        std::string trajectory;
+        for (Move m : g.moves) trajectory+=(trajectory.empty()?"":",")+json_str(m.str());
+        std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d,\"nodes\":%llu,\"searches\":%llu,\"reason\":%s,\"moves\":[%s]}\n",
+                    index,rows.size(),winner,(unsigned long long)(nodes_sampled+nodes_fast),
+                    (unsigned long long)(n_sampled+n_fast),json_str(finished?g.reason:"ply-limit").c_str(),trajectory.c_str());
+      } else {
+        std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d}\n",index,rows.size(),winner);
+      }
       std::fflush(stdout);
       continue;
     }

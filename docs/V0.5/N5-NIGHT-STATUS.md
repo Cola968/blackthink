@@ -336,3 +336,9 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 
 - A0 vs WDL15 at 100 pairs /200 games: W/D/L 39/115/46; penta [2,34,36,25,3]; −12.2 Elo, 95% CI [−42.5,+18.0], LLR −0.30 (bounds −2.94,+2.94). One candidate time forfeit remains counted; no additional forfeits. **INCONCLUSIVE, still running** under the fixed original setup.
 - The 504 dev screen remains unfavorable (A0 22/504 at 25k, 19/504 at 12ms vs A=19/504 both). Do not use this interim score as a final Elo conclusion. B0 waits for A0's decision/cap; no concurrent SPRTs.
+
+
+## 16:03 MEZ — A0 game test progress
+
+- A0 vs WDL15 at 140 pairs /280 games: W/D/L 52/168/60; penta [3,44,54,36,3]; −9.9 Elo, 95% CI [−34.8,+14.8], LLR −0.31 (bounds −2.94,+2.94), forfeits 1/0. **INCONCLUSIVE.** State now continues past 140 pairs under the original 500-pair cap; no parameters changed.
+- The dev screen has already ruled out an immediate tactical-quality improvement for A0/B0 (see prior entry). These paired games estimate relative strength only; they do not upgrade absolute CCRL claims or reopen holdout.

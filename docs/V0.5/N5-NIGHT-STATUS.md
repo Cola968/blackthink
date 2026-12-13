@@ -290,3 +290,9 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 - N5.1 combined-candidate SPRT remains unchanged and active. Durable JSONL: 333 paired records (indices 0–332); latest runner aggregate at 320 pairs: W/D/L 157/356/127, penta [12,74,130,80,24], +16.3 Elo, 95% CI [−2.0,+34.7], LLR +2.45 (H1 boundary +2.94), forfeits 0/0. No result or decision is claimed until the runner emits it.
 - Claude's N6 chain log shows raw-data provenance check passed at 14:11:57; chain is waiting for N5. This session has not started an N6 pack or training job. Last GPU process sample showed only desktop/GUI consumers (3% utilization, 1,536 MiB), no CUDA training process.
 - After N5 exits, the chain owns engine build, pack, A0/B0 CUDA training, Q3/export, and dev screen. Codex will wait for these artifacts before the independent acceptance workload; do not overlap the CPU SPRT or training.
+
+
+## 14:39 MEZ live checkpoint
+
+- N5.1 combined SPRT at 360 pairs /720 games: W/D/L 164/411/145; penta [14,86,151,85,24]; +9.2 Elo, 95% CI [−7.8,+26.2], LLR +1.89 (bounds −2.94,+2.94), forfeits 0/0. **INCONCLUSIVE so far; still running unchanged** to a valid SPRT decision or 500-pair limit.
+- Claude's N6 chain remains responsible for pure-pack construction and sequential A0/B0 CUDA training. Raw data is already verified (2.25M labels, 0 rejects); Codex has not launched N6 training or another SPRT. When N5 ends, let Claude's chain finish its build/pack/train/Q3/dev steps before taking the CPU for independent A0/B0 acceptance.

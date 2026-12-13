@@ -35,4 +35,10 @@ class TestErrorAudit(unittest.TestCase):
         self.assertTrue(audit(report,"B")["lower_gross_both"])
         m["comparisons"]["B"]["baseline"]=2
         with self.assertRaises(ValueError):audit(report,"B")
+    def test_strict_eight(self):
+        for count in (8,9):
+            rs=[row(i,200,160 if i<19 else 0,160 if i<count else 0) for i in range(504)]
+            m=dict(rows=rs,comparisons={"B":dict(baseline=19,candidate=count,rescued=19-count,new_errors=0)},no_pv=dict(A=0,B=0))
+            report=dict(stage="dev",nets=dict(A="a",B="b"),suite_sha256="s",exe_sha256="e",judge_sha256="j",results={"25k":m,"12ms":m})
+            self.assertEqual(audit(report,"B")["strict_target_8_both"],count==8)
 if __name__=="__main__":unittest.main()

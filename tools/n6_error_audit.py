@@ -84,6 +84,9 @@ def audit(report,candidate):
                 exe_sha256=report["exe_sha256"],judge_sha256=report["judge_sha256"],results=result,
                 lower_gross_both=all(x["severity"]["150"]["candidate"]<x["severity"]["150"]["baseline"] for x in result.values()),
                 fewer_severe_or_equal_both=all(x["severity"]["300"]["candidate"]<=x["severity"]["300"]["baseline"] for x in result.values()),
+                strict_target_8={mode:x["severity"]["150"]["candidate"]<=8 for mode,x in result.items()},
+                strict_target_8_both=all(x["severity"]["150"]["candidate"]<=8 for x in result.values()),
+                strict_new_errors_le_2_both=all(x["severity"]["150"]["new_errors"]<=2 for x in result.values()),
                 release_approved=False)
 
 def main():

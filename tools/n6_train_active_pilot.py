@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train one teacher-anchored 5M candidate from the real DATA-READY receipt.
+"""Train one teacher-anchored candidate from verified mixed or broad pilot data.
 Dry-run default, no matches or release; requires exclusive local CPU/GPU.
 """
 import argparse,json,subprocess,sys,hashlib,time,os
@@ -12,16 +12,35 @@ def sha(p):
     with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 
 def validate(a):
-    receipt=json.loads(a.ready.read_text(encoding="utf-8"))
-    if receipt.get("status")!="data-ready" or receipt.get("release_approved") is not False:
-        raise ValueError("not a completed quarantined DATA-READY receipt")
-    pack=Path(receipt["mixed_pack"]).resolve()
-    m,pin=load_pack(pack)
-    if pin!=receipt["mixed_manifest_sha256"] or m["rows"]!=receipt["rows"] or m["rows"]["train"]!=5_000_000:
-        raise ValueError("mixed pack/receipt mismatch")
-    if m.get("train_source_rows")!={"broad":4_250_000,"targeted":750_000} or m.get("confirmed_same_teacher_configuration") is not True:
-        raise ValueError("not the exact 85/15 pilot")
-    if sha(a.teacher)!=a.teacher_sha.lower() or m.get("teacher_net_sha256")!=a.teacher_sha.lower() or sha(a.engine)!=a.engine_sha.lower():
+    if getattr(a,"broad_pack",None):
+        if not all((a.broad_campaign,a.exclude_keys,a.broad_manifest_sha,a.broad_campaign_sha,a.exclude_keys_sha)):
+            raise ValueError("all broad source pins required")
+        pack=a.broad_pack
+        m,pin=load_pack(pack)
+        if pin!=a.broad_manifest_sha.lower() or sha(a.broad_campaign)!=a.broad_campaign_sha.lower() or sha(a.exclude_keys)!=a.exclude_keys_sha.lower():
+            raise ValueError("broad source pins mismatch")
+        if m.get("source_campaign_sha256")!=a.broad_campaign_sha.lower() or m.get("excluded_keys_sha256")!=a.exclude_keys_sha.lower():
+            raise ValueError("broad pack provenance mismatch")
+        c=json.loads(a.broad_campaign.read_text(encoding="utf-8"))
+        if c.get("schema")!="n6-scale100-v1" or not c.get("engine_sha256") or c.get("net_sha256")!=a.teacher_sha.lower():
+            raise ValueError("broad teacher provenance mismatch")
+        if m.get("status")!="quarantine-not-training-approved" or m.get("release_approved") is not False or not 4_250_000<=m["rows"]["train"]<=5_000_000 or m["rows"]["validation"]<=0:
+            raise ValueError("not a completed broad-only pilot")
+        if a.wdl!=0:
+            raise ValueError("broad fallback is score-only")
+    else:
+        receipt=json.loads(a.ready.read_text(encoding="utf-8"))
+        if receipt.get("status")!="data-ready" or receipt.get("release_approved") is not False:
+            raise ValueError("not a completed quarantined DATA-READY receipt")
+        pack=Path(receipt["mixed_pack"]).resolve()
+        m,pin=load_pack(pack)
+        if pin!=receipt["mixed_manifest_sha256"] or m["rows"]!=receipt["rows"] or m["rows"]["train"]!=5_000_000:
+            raise ValueError("mixed pack/receipt mismatch")
+        if m.get("train_source_rows")!={"broad":4_250_000,"targeted":750_000} or m.get("confirmed_same_teacher_configuration") is not True:
+            raise ValueError("not the exact 85/15 pilot")
+        if m.get("teacher_net_sha256")!=a.teacher_sha.lower():
+            raise ValueError("mixed teacher hash mismatch")
+    if sha(a.teacher)!=a.teacher_sha.lower() or sha(a.engine)!=a.engine_sha.lower():
         raise ValueError("engine or teacher hash mismatch")
     _,info,*_=read_bnn(a.teacher)
     _,arch,nf,old,scheme=info
@@ -49,7 +68,11 @@ def commands(a,pack,scheme):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    for k in ("ready","teacher","engine","out"):p.add_argument("--"+k,type=lambda x:Path(x).resolve(),required=True)
+    source=p.add_mutually_exclusive_group(required=True)
+    for k in ("ready","broad-pack"):source.add_argument("--"+k,type=lambda x:Path(x).resolve())
+    for k in ("teacher","engine","out"):p.add_argument("--"+k,type=lambda x:Path(x).resolve(),required=True)
+    for k in ("broad-campaign","exclude-keys"):p.add_argument("--"+k,type=lambda x:Path(x).resolve())
+    for k in ("broad-manifest-sha","broad-campaign-sha","exclude-keys-sha"):p.add_argument("--"+k)
     for k in ("teacher-sha","engine-sha"):p.add_argument("--"+k,required=True)
     p.add_argument("--hidden",type=int,default=512);p.add_argument("--epochs",type=int,default=3);p.add_argument("--lr",type=float,default=3e-5)
     p.add_argument("--wdl",type=float,default=0.);p.add_argument("--seed",type=int,default=6)
@@ -61,7 +84,10 @@ def main():
     import torch
     if not torch.cuda.is_available():raise RuntimeError("CUDA unavailable")
     a.out.mkdir(parents=True,exist_ok=False)
-    state=dict(status="running",pack_sha256=pin,ready_sha256=sha(a.ready),teacher_sha256=a.teacher_sha,
+    source_pins=({str(a.ready):sha(a.ready)} if a.ready else
+                 {str(a.broad_campaign):a.broad_campaign_sha.lower(),str(a.exclude_keys):a.exclude_keys_sha.lower()})
+    state=dict(status="running",source="mixed-85-15" if a.ready else "broad-only-experiment",
+               pack_sha256=pin,source_pins=source_pins,ready_sha256=sha(a.ready) if a.ready else None,teacher_sha256=a.teacher_sha,
                engine_sha256=a.engine_sha,commands=plan,release_approved=False)
     def save():
         # One writer; retry transient Windows reader locks, do not overwrite checkpoints.
@@ -81,6 +107,7 @@ def main():
             and q["engine_cross_check"]["positions"]>0 and q["file_sha256"]==sha(a.out/"candidate.bnn"))
         if not ok:raise ValueError("Q3 export fidelity failed")
         if sha(pack/"manifest.json")!=pin or sha(a.teacher)!=a.teacher_sha.lower() or sha(a.engine)!=a.engine_sha.lower():raise ValueError("input changed")
+        if any(sha(Path(path))!=h for path,h in source_pins.items()):raise ValueError("source receipt changed")
         state.update(status="candidate-exported",candidate_sha256=sha(a.out/"candidate.bnn"),next_stage="paired quality and time acceptance")
         save()
     except BaseException as e:

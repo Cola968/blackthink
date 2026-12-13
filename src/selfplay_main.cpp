@@ -13,6 +13,7 @@
 // The game-over rules mirror python-chess 2.0 `Board.is_game_over(claim_draw=True)` (checkmate, stalemate, insufficient material,
 // 50-move and threefold-repetition claims); differences only cost a Python replay of that game.
 #include <chrono>
+#include <bit>
 #include <algorithm>
 #include <memory>
 #include "soft_label_policy.hpp"
@@ -33,6 +34,25 @@
 using namespace bt;
 
 namespace {
+// Cheap pre-search superset of the downstream geometry classifier.
+// Target mode stores rows ONLY after the ordinary 40k-budget search.
+bool targeted_candidate(const Position& p) {
+  const int count=std::popcount(p.occupied());
+  if (count<=12) return true;
+  constexpr int values[]={100,320,330,500,900,0};
+  int material=0,pressure=0;
+  const int king=p.king_sq(p.side);
+  for(int pt=0;pt<5;++pt) {
+    auto ours=p.pieces(p.side,PieceType(pt)), theirs=p.pieces(~p.side,PieceType(pt));
+    material+=values[pt]*(std::popcount(ours)-std::popcount(theirs));
+    while(theirs) {
+      int sq=std::countr_zero(theirs);theirs&=theirs-1;
+      if(std::max(std::abs(sq%8-king%8),std::abs(sq/8-king/8))<=3)
+        pressure+=pt==QUEEN?3:pt==ROOK?2:1;
+    }
+  }
+  return material>=100 || pressure>=3;
+}
 bool has_ep_move(Position& p) {
   MoveList l;
   generate_legal(p, l);
@@ -180,10 +200,13 @@ int main(int argc, char** argv) try {
   }
   if (!nodes || hash_mb <= 0 || sample_every <= 0 || random_plies < 0 || max_plies < random_plies)
     throw std::invalid_argument("invalid selfplay budget");
-  if ((!soft_profile.empty()&&(soft_profile!="spike-narrow"&&soft_profile!="spike-predict")) ||
+  if ((!soft_profile.empty()&&(soft_profile!="spike-narrow"&&soft_profile!="spike-predict"&&soft_profile!="target40")) ||
       (!soft_profile.empty()&&(nodes!=40000||fast_nodes!=0||eval_file.empty())) ||
       deep_sample_percent>100 || (deep_sample_percent&&!soft_profile.size()))
     throw std::invalid_argument("invalid experimental soft profile; requires NNUE, --nodes 40000, no fast-nodes");
+  const bool targeted=soft_profile=="target40";
+  if(targeted && (btd_dir.empty() || !native_openings || deep_sample_percent!=0))
+    throw std::invalid_argument("target40 requires native BTD output and no random deep fraction");
   std::unique_ptr<data::Blocks> blocks;
   if (!btd_dir.empty()) blocks = std::make_unique<data::Blocks>(btd_dir, split_seed, validation_percent, start_block, block_games);
   std::shared_ptr<const nnue::Network> net;
@@ -234,6 +257,7 @@ int main(int argc, char** argv) try {
     std::vector<data::Record> rows;
     std::uint64_t nodes_sampled = 0, nodes_fast = 0, n_sampled = 0, n_fast = 0;
     double sec_sampled = 0, sec_fast = 0;
+    std::uint64_t target_deep_searches=0;
     while (int(g.moves.size()) < max_plies && !g.over()) {
       const int ply = int(g.moves.size());
       if (ply < random_plies) { std::fprintf(stderr, "game %lld: opening shorter than random_plies\n", index); return 3; }
@@ -245,14 +269,16 @@ int main(int argc, char** argv) try {
       search.pondering = false;
       const bool deep=sampled&&deep_sample_percent&&
         mix64(split_seed^mix64(std::uint64_t(index))^mix64(std::uint64_t(ply)+0x31a0b7ULL))%100<deep_sample_percent;
-      SearchResult r = soft_profile.empty()||deep
+      const bool target_deep=targeted&&sampled&&!g.pos.in_check()&&targeted_candidate(g.pos);
+      target_deep_searches+=target_deep;
+      SearchResult r = soft_profile.empty()||deep||target_deep
         ? search.run(g.pos,g.hist,lim)
-        : soft_pilot::search_position(search,g.pos,g.hist,soft_profile).result;
+        : soft_pilot::search_position(search,g.pos,g.hist,targeted?"spike-narrow":soft_profile).result;
       double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - s0).count();
       if (r.best == Move()) { std::fprintf(stderr, "game %lld ply %d: no move\n", index, ply); return 3; }
       if (sampled) { nodes_sampled += r.nodes; sec_sampled += sec; ++n_sampled; } else { nodes_fast += r.nodes; sec_fast += sec; ++n_fast; }
       if (sampled && blocks) {
-        if (r.depth > 0 && r.score >= -1000 && r.score <= 1000 && !g.pos.in_check() && !r.best.is_capture() && !r.best.is_promo())
+        if ((!targeted||target_deep) && r.depth > 0 && r.score >= -1000 && r.score <= 1000 && !g.pos.in_check() && !r.best.is_capture() && !r.best.is_promo())
           rows.push_back(data::pack(g.pos, r.score, std::uint32_t(index)));
       } else if (sampled) {
         std::string cp = "null", mate = "null";
@@ -273,7 +299,13 @@ int main(int argc, char** argv) try {
       if (native_openings) {
         std::string trajectory;
         for (Move m : g.moves) trajectory+=(trajectory.empty()?"":",")+json_str(m.str());
-        std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d,\"nodes\":%llu,\"searches\":%llu,\"reason\":%s,\"moves\":[%s]}\n",
+        if(targeted)
+          std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d,\"nodes\":%llu,\"searches\":%llu,\"reason\":%s,\"moves\":[%s],\"target_deep_searches\":%llu,\"target_deep_rows\":%zu}\n",
+                      index,rows.size(),winner,(unsigned long long)(nodes_sampled+nodes_fast),
+                      (unsigned long long)(n_sampled+n_fast),json_str(finished?g.reason:"ply-limit").c_str(),trajectory.c_str(),
+                      (unsigned long long)target_deep_searches,rows.size());
+        else
+          std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d,\"nodes\":%llu,\"searches\":%llu,\"reason\":%s,\"moves\":[%s]}\n",
                     index,rows.size(),winner,(unsigned long long)(nodes_sampled+nodes_fast),
                     (unsigned long long)(n_sampled+n_fast),json_str(finished?g.reason:"ply-limit").c_str(),trajectory.c_str());
       } else {

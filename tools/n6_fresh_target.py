@@ -41,13 +41,15 @@ def classify(raw):
     cat[(danger>=3)&(counts>=13)&(score<=100)&(mat-score>=100)]=1
     return cat
 
-def select(pack,cfg_path,broad_cfg_path,exclude,out,train=850000,val=90000,seed=61):
+def select(pack,cfg_path,broad_cfg_path,exclude,out,train=850000,val=90000,seed=61,verified_target_engine_sha=None):
     m,pin=load_pack(pack);cfg=json.loads(cfg_path.read_text());broad=json.loads(broad_cfg_path.read_text())
     cpin=sha(cfg_path);bpin=sha(broad_cfg_path);xpin=sha(exclude)
-    if cfg.get('profile')!='warm40' or cfg.get('nodes')!=40000 or cfg.get('seed')==broad.get('seed'):
+    if cfg.get('profile') not in ('warm40','target40') or cfg.get('nodes')!=40000 or cfg.get('seed')==broad.get('seed'):
         raise ValueError('require independent-seed native 40k campaign')
-    for key in ('schema','engine_sha256','net_sha256','teacher_params','hash'):
+    for key in ('schema','net_sha256','teacher_params','hash'):
         if cfg.get(key)!=broad.get(key):raise ValueError('teacher/config mismatch: '+key)
+    if cfg.get('engine_sha256')!=broad.get('engine_sha256') and verified_target_engine_sha!=cfg.get('engine_sha256'):
+        raise ValueError('different native binary; verify unchanged search/build and pin new binary hash explicitly')
     if m.get('source_campaign_sha256')!=cpin or m.get('excluded_keys_sha256')!=xpin:
         raise ValueError('wrong source campaign or holdout exclusions')
     if not all(cfg.get(k) for k in ('engine_sha256','net_sha256')):raise ValueError('missing frozen teacher')
@@ -94,6 +96,7 @@ def select(pack,cfg_path,broad_cfg_path,exclude,out,train=850000,val=90000,seed=
         result=dict(schema=1,format='BTDATA1',record_bytes=32,rows=quotas,files=files,status='fresh-warm40-targeted-quarantine',
           teacher_engine_sha256=cfg['engine_sha256'],teacher_net_sha256=cfg['net_sha256'],teacher_score_field='score_cp',
           source_campaign_sha256=cpin,source_pack_manifest_sha256=pin,broad_campaign_sha256=bpin,
+          source_profile=cfg['profile'],broad_engine_sha256=broad['engine_sha256'],
           excluded_keys_sha256=xpin,seed=seed,selection=stats,release_approved=False,
           category_note='heuristic geometry/material/score proxies, not verified historical blunders')
         save(dest/'manifest.json',result);publish(dest,out)
@@ -103,8 +106,9 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for n in ('pack','campaign','broad-campaign','exclude','out'):p.add_argument('--'+n,type=Path,required=True)
     p.add_argument('--train',type=int,default=850000);p.add_argument('--val',type=int,default=90000);p.add_argument('--seed',type=int,default=61)
+    p.add_argument('--verified-target-engine-sha',help='only after verifying identical native search source/options; selection driver differs')
     p.add_argument('--exclusive-cpu-confirmed',action='store_true')
     a=p.parse_args()
     if not a.exclusive_cpu_confirmed:p.error('exclusive CPU required')
-    print(json.dumps(select(a.pack,a.campaign,a.broad_campaign,a.exclude,a.out,a.train,a.val,a.seed),indent=2))
+    print(json.dumps(select(a.pack,a.campaign,a.broad_campaign,a.exclude,a.out,a.train,a.val,a.seed,a.verified_target_engine_sha),indent=2))
 if __name__=='__main__':main()

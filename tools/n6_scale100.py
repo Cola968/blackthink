@@ -64,6 +64,8 @@ def check_block(path,index,c,receipts=True):
         g,s,w,n,why=line.split('\t')
         if (log['index'],log['winner'],log['rows'],log['reason'])!=(int(g),int(w),int(n),why) or len(log['moves'])>c['max_plies'] or log['nodes']<0 or log['searches']<0:
             raise ValueError('trajectory/ledger mismatch')
+        if c['profile']=='target40' and (log.get('target_deep_rows')!=int(n) or type(log.get('target_deep_searches')) is not int or not int(n)<=log['target_deep_searches']<=log['searches']):
+            raise ValueError('target40 deep-search accounting mismatch')
     hashes={'games.tsv':sha(base/'games.tsv'),'worker.log':sha(path/'worker.log')};totals={}
     for s,name in enumerate(('train','validation')):
         p=base/(name+'.btd'); hashes[p.name]=sha(p)
@@ -120,7 +122,7 @@ def run(a):
     if not(a.execute and a.exclusive_cpu_confirmed and a.owner_approved_datagen):raise ValueError('explicit exclusive execution approval required')
     if a.profile!='warm40' and not a.experimental_profile_confirmed:raise ValueError('experimental profile must be explicitly confirmed, never default')
     if a.raw_train_target>5_000_000 and not a.scale_approved:raise ValueError('above pilot scale requires separate approval after quality/strength gate')
-    if not (1<=a.workers<=16 and 1<=a.block_games<=500 and 1<=a.hash<=256 and 0<=a.opening<=24 and 40<=a.max_plies<=512 and 1<=a.sample_every<=20 and 0<=a.deep_percent<=100 and (a.profile!='warm40' or a.deep_percent==0) and 0<=a.seed<2**64 and 0<a.raw_train_target<=200_000_000 and a.max_games%a.block_games==0 and 0<a.max_games<=2**32):
+    if not (1<=a.workers<=16 and 1<=a.block_games<=500 and 1<=a.hash<=256 and 0<=a.opening<=24 and 40<=a.max_plies<=512 and 1<=a.sample_every<=20 and 0<=a.deep_percent<=100 and (a.profile not in ('warm40','target40') or a.deep_percent==0) and 0<=a.seed<2**64 and 0<a.raw_train_target<=200_000_000 and a.max_games%a.block_games==0 and 0<a.max_games<=2**32):
         raise ValueError('invalid campaign limits')
     a.root.mkdir(parents=True,exist_ok=True)
     lock=a.root/'owner.lock';lock.mkdir()
@@ -327,7 +329,7 @@ def main():
     for k,v in [('workers',12),('hash',32),('seed',7),('block-games',64),('opening',8),('max-plies',400),('sample-every',1),('deep-percent',0),('max-games',1000000),('raw-train-target',3000000),('timeout',1800)]:
         r.add_argument('--'+k,type=int,default=v)
     r.add_argument('--teacher-param',action='append',default=[])
-    r.add_argument('--profile',choices=('warm40','spike-narrow','spike-predict'),default='warm40')
+    r.add_argument('--profile',choices=('warm40','spike-narrow','spike-predict','target40'),default='warm40')
     for k in ('execute','exclusive-cpu-confirmed','owner-approved-datagen','experimental-profile-confirmed','scale-approved'):
         r.add_argument('--'+k,action='store_true')
     s=sub.add_parser('pack')

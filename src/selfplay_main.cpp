@@ -95,6 +95,7 @@ struct Game {
   std::vector<std::string> keys;  // python-chess style keys of every position, incl. the current one
   std::vector<char> irreversible; // irreversible[j] = move j+1 (made in position j) is irreversible
   std::string reason;
+  MoveList current_legal; // refreshed by over() before the search
 
   Game() { keys.push_back(tkey(pos)); }
 
@@ -112,7 +113,7 @@ struct Game {
   }
 
   bool over() {
-    MoveList l;
+    MoveList& l=current_legal; l.n=0;
     generate_legal(pos, l);
     if (l.n == 0) { reason = pos.in_check() ? "checkmate" : "stalemate"; return true; }
     if (side_insufficient(pos, WHITE) && side_insufficient(pos, BLACK)) { reason = "insufficient"; return true; }
@@ -200,11 +201,13 @@ int main(int argc, char** argv) try {
   }
   if (!nodes || hash_mb <= 0 || sample_every <= 0 || random_plies < 0 || max_plies < random_plies)
     throw std::invalid_argument("invalid selfplay budget");
-  if ((!soft_profile.empty()&&(soft_profile!="spike-narrow"&&soft_profile!="spike-predict"&&soft_profile!="target40")) ||
+  if ((!soft_profile.empty()&&(soft_profile!="spike-narrow"&&soft_profile!="spike-predict"&&soft_profile!="spike-yield"&&soft_profile!="spike-rapid"&&soft_profile!="spike-forced"&&soft_profile!="spike-rapid-forced"&&soft_profile!="target40")) ||
       (!soft_profile.empty()&&(nodes!=40000||fast_nodes!=0||eval_file.empty())) ||
       deep_sample_percent>100 || (deep_sample_percent&&!soft_profile.size()))
     throw std::invalid_argument("invalid experimental soft profile; requires NNUE, --nodes 40000, no fast-nodes");
   const bool targeted=soft_profile=="target40";
+  const bool skip_forced=soft_profile=="spike-forced"||soft_profile=="spike-rapid-forced";
+  if(skip_forced&&(btd_dir.empty()||!native_openings))throw std::invalid_argument("forced skip requires native BTD output");
   if(targeted && (btd_dir.empty() || !native_openings || deep_sample_percent!=0))
     throw std::invalid_argument("target40 requires native BTD output and no random deep fraction");
   std::unique_ptr<data::Blocks> blocks;
@@ -257,7 +260,7 @@ int main(int argc, char** argv) try {
     std::vector<data::Record> rows;
     std::uint64_t nodes_sampled = 0, nodes_fast = 0, n_sampled = 0, n_fast = 0;
     double sec_sampled = 0, sec_fast = 0;
-    std::uint64_t target_deep_searches=0;
+    std::uint64_t target_deep_searches=0,forced_skips=0;
     while (int(g.moves.size()) < max_plies && !g.over()) {
       const int ply = int(g.moves.size());
       if (ply < random_plies) { std::fprintf(stderr, "game %lld: opening shorter than random_plies\n", index); return 3; }
@@ -271,9 +274,14 @@ int main(int argc, char** argv) try {
         mix64(split_seed^mix64(std::uint64_t(index))^mix64(std::uint64_t(ply)+0x31a0b7ULL))%100<deep_sample_percent;
       const bool target_deep=targeted&&sampled&&!g.pos.in_check()&&targeted_candidate(g.pos);
       target_deep_searches+=target_deep;
-      SearchResult r = soft_profile.empty()||deep||target_deep
-        ? search.run(g.pos,g.hist,lim)
-        : soft_pilot::search_position(search,g.pos,g.hist,targeted?"spike-narrow":soft_profile).result;
+      SearchResult r;
+      // A single legal check evasion/capture/promotion cannot enter BTD and
+      // cannot be improved by spending search nodes. Explicitly omit score.
+      // Following search history may differ; only in a new experimental campaign.
+      if(skip_forced&&g.current_legal.n==1&&(g.pos.in_check()||g.current_legal.m[0].is_capture()||g.current_legal.m[0].is_promo())){
+        r.best=g.current_legal.m[0];++forced_skips;
+      }else if(soft_profile.empty()||deep||target_deep)r=search.run(g.pos,g.hist,lim);
+      else r=soft_pilot::search_position(search,g.pos,g.hist,targeted||soft_profile=="spike-forced"?"spike-narrow":soft_profile=="spike-rapid-forced"?"spike-rapid":soft_profile).result;
       double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - s0).count();
       if (r.best == Move()) { std::fprintf(stderr, "game %lld ply %d: no move\n", index, ply); return 3; }
       if (sampled) { nodes_sampled += r.nodes; sec_sampled += sec; ++n_sampled; } else { nodes_fast += r.nodes; sec_fast += sec; ++n_fast; }
@@ -304,6 +312,10 @@ int main(int argc, char** argv) try {
                       index,rows.size(),winner,(unsigned long long)(nodes_sampled+nodes_fast),
                       (unsigned long long)(n_sampled+n_fast),json_str(finished?g.reason:"ply-limit").c_str(),trajectory.c_str(),
                       (unsigned long long)target_deep_searches,rows.size());
+        else if(skip_forced)
+          std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d,\"nodes\":%llu,\"searches\":%llu,\"reason\":%s,\"moves\":[%s],\"forced_skips\":%llu}\n",
+                    index,rows.size(),winner,(unsigned long long)(nodes_sampled+nodes_fast),
+                    (unsigned long long)(n_sampled+n_fast-forced_skips),json_str(finished?g.reason:"ply-limit").c_str(),trajectory.c_str(),(unsigned long long)forced_skips);
         else
           std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d,\"nodes\":%llu,\"searches\":%llu,\"reason\":%s,\"moves\":[%s]}\n",
                     index,rows.size(),winner,(unsigned long long)(nodes_sampled+nodes_fast),

@@ -37,13 +37,15 @@ def main():
     p.add_argument('--hash',type=int,default=32,choices=range(1,257))
     p.add_argument('--teacher-param',action='append',default=[])
     p.add_argument('--percent',type=int,default=15,choices=(10,15))
-    p.add_argument('--profile',choices=('spike-narrow','spike-predict','warm40'),default='spike-narrow')
+    p.add_argument('--first-raw',type=int,default=FIRST_RAW,help='first dedup checkpoint; extend only if verified broad unique goal misses')
+    p.add_argument('--profile',choices=('spike-narrow','spike-predict','spike-yield','spike-rapid','spike-forced','spike-rapid-forced','warm40'),default='spike-narrow')
     p.add_argument('--exclusive-cpu-confirmed',action='store_true')
     p.add_argument('--owner-approved-datagen',action='store_true')
     p.add_argument('--same-teacher-confirmed',action='store_true')
     a=p.parse_args()
     if not(a.exclusive_cpu_confirmed and a.owner_approved_datagen):
         p.error('requires explicit exclusive CPU and pilot approval')
+    if not TOTAL*(100-a.percent)//100<=a.first_raw<=FIRST_RAW:p.error("first raw checkpoint must cover broad quota and stay within 5M")
     if a.targeted and not a.same_teacher_confirmed:p.error('targeted mix requires same teacher confirmation')
     if importlib.util.find_spec('chess') is None:p.error('run from QA venv with python-chess')
     if sha(a.net)!=a.expected_net_sha.lower() or sha(a.engine)!=a.expected_engine_sha.lower():
@@ -66,7 +68,7 @@ def main():
         run(SimpleNamespace(**opts,raw_train_target=5_000))
         checked_replay(a.root,128)
         goal=TOTAL*(100-a.percent)//100
-        raw=FIRST_RAW
+        raw=a.first_raw
         # The 5M final mixed target may need >5M raw selfplay rows due to dedup/retention.
         # The explicit pilot approval authorizes up to RAW_CAP only for this exact 5M stage.
         while True:

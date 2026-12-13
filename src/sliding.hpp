@@ -53,6 +53,32 @@ inline const Table& bishop_table(){static const Table t(true);return t;}
 inline U64 rook(int sq,U64 occ){return rook_table().get(sq,occ);}
 inline U64 bishop(int sq,U64 occ){return bishop_table().get(sq,occ);}
 }
+#elif defined(BT_EXPERIMENTAL_BSCAN)
+#include <array>
+#include <bit>
+namespace bt::sliding {
+inline constexpr bool enabled = true;
+// 4 KiB ray masks; nearest blocker by bit scan, no occupancy-index table.
+inline constexpr auto rays=[] {
+    constexpr int df[8]={1,-1,1,-1,1,-1,0,0};
+    constexpr int dr[8]={1,1,-1,-1,0,0,1,-1};
+    std::array<std::array<U64,64>,8> a{};
+    for(int d=0;d<8;++d)for(int sq=0;sq<64;++sq)
+      for(int f=sq%8+df[d],r=sq/8+dr[d];f>=0&&f<8&&r>=0&&r<8;f+=df[d],r+=dr[d])a[d][sq]|=U64(1)<<(r*8+f);
+    return a;
+}();
+template<int D> inline U64 ray(int sq,U64 occ){
+    U64 a=rays[D][sq],b=a&occ;
+    if(b){
+      constexpr bool forward=D==0||D==1||D==4||D==6;
+      const int first=forward?std::countr_zero(b):63-std::countl_zero(b);
+      a^=rays[D][first];
+    }
+    return a;
+}
+inline U64 bishop(int sq,U64 occ){return ray<0>(sq,occ)|ray<1>(sq,occ)|ray<2>(sq,occ)|ray<3>(sq,occ);}
+inline U64 rook(int sq,U64 occ){return ray<4>(sq,occ)|ray<5>(sq,occ)|ray<6>(sq,occ)|ray<7>(sq,occ);}
+}
 #else
 namespace bt::sliding {
 inline constexpr bool enabled = false;

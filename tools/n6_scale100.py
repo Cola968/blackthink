@@ -66,6 +66,8 @@ def check_block(path,index,c,receipts=True):
             raise ValueError('trajectory/ledger mismatch')
         if c['profile']=='target40' and (log.get('target_deep_rows')!=int(n) or type(log.get('target_deep_searches')) is not int or not int(n)<=log['target_deep_searches']<=log['searches']):
             raise ValueError('target40 deep-search accounting mismatch')
+        if c['profile'] in ('spike-forced','spike-rapid-forced') and (type(log.get('forced_skips')) is not int or log['forced_skips']<0 or log['searches']+log['forced_skips']!=max(0,len(log['moves'])-c['opening_plies'])):
+            raise ValueError('forced move accounting mismatch')
     hashes={'games.tsv':sha(base/'games.tsv'),'worker.log':sha(path/'worker.log')};totals={}
     for s,name in enumerate(('train','validation')):
         p=base/(name+'.btd'); hashes[p.name]=sha(p)
@@ -297,10 +299,11 @@ def replay(a):
             for k,(line,led) in enumerate(zip((d/'worker.log').read_text().splitlines(),ledger)):
                 _,sp,_,nr,_=led.split('\t');sp,nr=int(sp),int(nr);begin=offset[sp];offset[sp]+=nr
                 if j*c['block_games']+k not in selected:continue
-                log=json.loads(line);b=chess.Board();eligible=[]
+                log=json.loads(line);b=chess.Board();eligible=[];forced=0
                 for ply,u in enumerate(log['moves']):
                     if b.is_game_over(claim_draw=True):raise ValueError('trajectory played beyond terminal')
                     move=b.parse_uci(u)
+                    if c['profile'] in ('spike-forced','spike-rapid-forced') and ply>=c['opening_plies'] and (b.is_check() or b.is_capture(move) or move.promotion) and b.legal_moves.count()==1:forced+=1
                     if ply>=c['opening_plies'] and (ply-c['opening_plies'])%c['sample_every']==0 and not b.is_check() and not b.is_capture(move) and not move.promotion:
                         nib=bytearray(16)
                         for q,sq in enumerate(chess.scan_forward(b.occupied)):
@@ -308,6 +311,7 @@ def replay(a):
                             nib[q//2]|=code<<(4*(q%2))
                         eligible.append(int(b.occupied).to_bytes(8,'little')+bytes(nib)+bytes([0 if b.turn==chess.WHITE else 1]))
                     b.push(move)
+                if c['profile'] in ('spike-forced','spike-rapid-forced') and forced!=log['forced_skips']:raise ValueError('independent forced move mismatch')
                 out=b.outcome(claim_draw=True)
                 expected=-2 if out is None else -1 if out.winner is None else 0 if out.winner==chess.WHITE else 1
                 if expected!=log['winner']:raise ValueError('independent WDL mismatch in '+str(log['index']))
@@ -329,7 +333,7 @@ def main():
     for k,v in [('workers',12),('hash',32),('seed',7),('block-games',64),('opening',8),('max-plies',400),('sample-every',1),('deep-percent',0),('max-games',1000000),('raw-train-target',3000000),('timeout',1800)]:
         r.add_argument('--'+k,type=int,default=v)
     r.add_argument('--teacher-param',action='append',default=[])
-    r.add_argument('--profile',choices=('warm40','spike-narrow','spike-predict','target40'),default='warm40')
+    r.add_argument('--profile',choices=('warm40','spike-narrow','spike-predict','spike-yield','spike-rapid','spike-forced','spike-rapid-forced','target40'),default='warm40')
     for k in ('execute','exclusive-cpu-confirmed','owner-approved-datagen','experimental-profile-confirmed','scale-approved'):
         r.add_argument('--'+k,action='store_true')
     s=sub.add_parser('pack')

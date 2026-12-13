@@ -52,7 +52,7 @@ def main():
     p.add_argument('--hash',type=int,default=32);p.add_argument('--opening',type=int,default=4)
     p.add_argument('--workers',type=int,default=4);p.add_argument('--training-only-confirmed',action='store_true')
     p.add_argument('--exclusive-cpu-confirmed',action='store_true')
-    p.add_argument('--modes',nargs='+',choices=('warm40','warm7','hard7','spike','spike-narrow','spike-predict'),default=('warm40','warm7','hard7','spike'))
+    p.add_argument('--modes',nargs='+',choices=('warm40','warm7','hard7','spike','spike-narrow','spike-predict','spike-yield','spike-rapid'),default=('warm40','warm7','hard7','spike'))
     a=p.parse_args()
     if not(a.training_only_confirmed and a.exclusive_cpu_confirmed) or a.out.exists() or not 1<=a.workers<=16 or not 1<=a.hash<=256 or not 0<=a.opening<=40:
         p.error('explicit isolated diagnostic on own training/development games required; output must be new')

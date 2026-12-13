@@ -21,7 +21,7 @@ namespace bt::soft_pilot {
 inline int run(int argc,char** argv){
   if(argc!=6){std::cerr<<"label-soft-pilot NET HASH MODE OPENING_PLIES\n";return 2;}
   const std::string mode=argv[4];
-  const bool narrow=mode=="spike-narrow"||mode=="spike-predict";
+  const bool narrow=mode=="spike-narrow"||mode=="spike-predict"||mode=="spike-yield"||mode=="spike-rapid";
   const bool predict=mode=="spike-predict";
   const bool spiked=mode=="spike"||narrow;
   if(mode!="fresh40"&&mode!="warm40"&&mode!="warm7"&&mode!="hard7"&&!spiked)return 2;

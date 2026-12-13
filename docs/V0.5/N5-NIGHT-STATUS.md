@@ -225,3 +225,8 @@ The original resumed TM07 run remains active, with no parameter changes and no c
 ## 12:30 MEZ checkpoint — unchanged TM07 Clean-SPRT
 
 The resumed clean SPRT remains active with the original test settings and accumulated results. Latest durable JSONL record idx 465; latest printed checkpoint at 460 pairs / 920 games: W/D/L 190/536/194, penta [16,113,209,103,19], Elo −1.5, 95% CI [−15.5,+12.5], LLR +0.69 (bounds ±2.94), forfeits candidate/baseline 2/0. No SPRT decision; 40 pairs remain to the fixed 500-pair limit. No competing chess workload is running.
+
+
+## 12:41 MEZ — TM07 SPRT complete
+
+The resumed clean TM07 SPRT completed its original 500-pair limit, preserving the original 111 pairs and all resumed pairs. Final: 1000 games; W/D/L 208/581/211; pentanomial [17,122,229,111,21]; Elo −1.0, 95% CI [−14.4,+12.3]; LLR +0.85 with bounds ±2.94; candidate/baseline time forfeits 2/0. Verdict INCONCLUSIVE. Durable state has 500 records (idx 0–499); PGN written at completion. This is not a confirmed winner or a non-inferiority result. Proceeding with one isolated experimental combined candidate and the specified diagnostic/acceptance gates; release remains blocked by previously documented tactical failures and absent scored independent holdout.

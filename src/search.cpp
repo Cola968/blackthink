@@ -9,6 +9,9 @@
 #include "see.hpp"
 
 namespace bt {
+namespace {
+constexpr int TM07_SPECIAL_SCORE_BOUND = 20000;  // mate/tablebase band; never use as eval volatility
+}
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -687,6 +690,9 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     // Aspiration windows: from depth 5 search a narrow window around the previous score and
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.
     int score;
+    const int prior_score = res.score;
+    const bool had_prior_score = res.depth >= 1;
+    bool aspiration_fail_low = false;
     int delta = params.asp_delta;
     int alpha = -VALUE_INF, beta = VALUE_INF;
     if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
@@ -697,6 +703,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       score = negamax(depth, alpha, beta, 0);
       if (stop) break;
       if (score <= alpha) {
+        aspiration_fail_low = true;
         beta = (alpha + beta) / 2;
         alpha = std::max(score - delta, -VALUE_INF);
       } else if (score >= beta) {
@@ -714,9 +721,13 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       if (depth == 1 && pv_len_[0] > 0) res.best = pv_[0][0];
       break;
     }
+    bool best_changed = false;
     if (pv_len_[0] > 0) {
       completed_len = pv_len_[0];
       std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
+      best_changed = prev_best_ != Move() && completed_pv[0] != prev_best_;
+      stable_iters_ = completed_pv[0] == prev_best_ ? stable_iters_ + 1 : 0;
+      prev_best_ = completed_pv[0];
       res.best = completed_pv[0];
       res.score = score;
       res.depth = depth;
@@ -746,12 +757,31 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       for (auto n : root_move_nodes_) total += n;
       const std::uint64_t best_nodes = root_move_nodes_[completed_pv[0].from() * 64 + completed_pv[0].to()];
       const double frac = total ? double(best_nodes) / double(total) : 0.5;
-      stable_iters_ = (completed_pv[0] == prev_best_) ? stable_iters_ + 1 : 0;
-      prev_best_ = completed_pv[0];
       tm_scale = (1.6 - 0.8 * frac) * (1.25 - 0.05 * std::min(stable_iters_, 8));
       tm_scale = std::clamp(tm_scale, 0.5, 1.5);
     }
-    if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) / 2.0 * tm_scale) break;
+    // TM07 affects only ordinary game-clock searches. It never changes fixed-node or fixed-movetime
+    // budgets, never alters hard_ms_, and waits for several completed iterations before reacting.
+    // Scores at or above the special band are not evaluation-volatility signals.
+    const bool clock_search = timed && !pondering && limits.nodes == 0 && limits.movetime < 0 && hard_ms_ >= 0;
+    if (params.tm07 && clock_search && completed_len > 0 && res.depth >= 4 && had_prior_score &&
+        std::abs(res.score) < TM07_SPECIAL_SCORE_BOUND && std::abs(prior_score) < TM07_SPECIAL_SCORE_BOUND) {
+      const int drop = prior_score - res.score;
+      const bool pressure = drop >= 40 || aspiration_fail_low || best_changed;
+      double dynamic_scale = 1.0;
+      if (drop >= 40) dynamic_scale += 0.20;
+      if (drop >= 100) dynamic_scale += 0.15;
+      if (aspiration_fail_low) dynamic_scale += 0.15;
+      if (best_changed) dynamic_scale += 0.15;
+      if (!pressure && stable_iters_ >= 3) dynamic_scale -= 0.10;
+      tm_scale *= std::clamp(dynamic_scale, 0.75, 1.65);
+    }
+    if (timed && !pondering && limits.movetime < 0) {
+      double soft_threshold = double(soft_ms_) / 2.0 * tm_scale;
+      // A soft extension may consume slack but may not move the configured hard deadline.
+      if (hard_ms_ >= 0) soft_threshold = std::min(soft_threshold, double(hard_ms_));
+      if (double(ms) >= soft_threshold) break;
+    }
   }
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);
@@ -759,4 +789,5 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   return res;
 }
 }  // namespace bt
+
 

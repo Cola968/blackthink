@@ -215,3 +215,8 @@ The same clean test remains active and unchanged; 307 unique paired records are 
 ## 12:00 MEZ checkpoint — unchanged TM07 Clean-SPRT
 
 The original clean run continues with the same state and parameters. Latest durable JSONL record is idx 369 (370 paired records present including the original 111); the printed statistical checkpoint remains 360 pairs: W/D/L 153/416/151, pentanomial [14,82,168,80,16], Elo +1.0, 95% CI [−14.9,+16.9], LLR +0.91, candidate/baseline forfeits 2/0. No boundary decision. State file last write was 12:00:39 MEZ. Individual games are long, so current throughput is below the earlier rough estimate. Continue to the original 500-pair cap or valid SPRT decision; no other chess tests are running.
+
+
+## 12:14 MEZ checkpoint — unchanged TM07 Clean-SPRT
+
+The original resumed TM07 run remains active, with no parameter changes and no competing chess tests. Latest durable JSONL record idx 411 (412 paired records including index 0); latest printed checkpoint at 400 pairs: W/D/L 168/460/172, penta [16,94,185,88,17], Elo −1.7, 95% CI [−16.8,+13.4], LLR +0.55 (bounds ±2.94), forfeits candidate/baseline 2/0. No SPRT decision; 88 pairs remain to the 500-pair cap. Current game lengths make precise ETA unreliable.

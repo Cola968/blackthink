@@ -92,10 +92,10 @@ incremental/full-refresh checks on every step:
    Train H256 A0 on pure data, warm start WDL15, same BT-A2 scheme 1,
    QAT, batch 8192, LR 3e-5 to 3e-6, two epochs, lambda=0. Use new
    teacher-scale validation. Keep immutable WDL15 baseline.
-3. Export with the existing Q3 workflow. Test A0 against WDL15 on both
-   the 504 regression and independent untouched prospective holdout, and
-   an equal-time match. No acceptance on training loss alone.
-4. Only if A0 is promising, train H512 from the widened **same WDL15**
+3. Export with the existing Q3 workflow. See N6-BLUNDER-GATE.md for
+   joint A/A0/B0 screening, equal-time matches and the single final holdout.
+   No acceptance on training loss alone.
+4. Train H512 from the widened **same WDL15**
    checkpoint on the identical A0 pack and equal training steps.
    That isolates architecture from data and training budget. Validate
    real production widening control before starting. Compare H512 vs

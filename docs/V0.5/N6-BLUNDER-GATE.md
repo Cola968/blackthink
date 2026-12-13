@@ -1,0 +1,79 @@
+# N6 A0/B0: quality-first comparison, no extra training loop
+
+Do not start any commands on the owner machine until the live N5.1 SPRT ends.
+No Windows run, raw pack or real checkpoint has been created by this branch.
+The pure teacher pack and function-preserving widening tools are in the parent
+commit; use their documented required inputs. A0 and B0 are both planned,
+regardless of A0's initial result. The raw labels were made by bb33250/WDL15,
+not by an as-yet unaccepted N5.1 candidate.
+
+## Identical data and training budget
+
+After the owner-approved CUDA slot is available, audit the original raw
+labels, run the pure pack builder and verify the actual WDL15-to-H512 control.
+Execute these sequentially from the repository root with the *actual* paths.
+Reuse the same pack and sample order. Do not warm-start B0 from A0.
+
+```
+python tools/n6_widen_nnue.py --source WDL15.pt --out WDL15-H512-init.pt --hidden 512 --seed 6
+python tests/test_n6_widen.py
+python tools/nnue_train.py --pack N6-A0-pure-pack --out runs/N6-A0 --hidden 256 --arch 2 --bucket-scheme 1 --init-checkpoint WDL15.pt --epochs 2 --batch 8192 --lr 3e-5 --lr-final-ratio 0.1 --wdl-lambda 0 --qat --seed 6 --device cuda --owner-approved-gpu --threads 4 --stream-chunk-rows 262144 --checkpoint-every 100 --save-best
+python tools/nnue_train.py --pack N6-A0-pure-pack --out runs/N6-B0 --hidden 512 --arch 2 --bucket-scheme 1 --init-checkpoint WDL15-H512-init.pt --epochs 2 --batch 8192 --lr 3e-5 --lr-final-ratio 0.1 --wdl-lambda 0 --qat --seed 6 --device cuda --owner-approved-gpu --threads 4 --stream-chunk-rows 262144 --checkpoint-every 100 --save-best
+```
+
+The existing Q3 export pipeline must pass for actual A0/B0 nets before
+playtesting. Neither loss nor parity is a playing-strength result.
+The native N5 label scores are not automatically calibrated chess truth.
+
+## Compare fewer blunders, not individual historical vetoes
+
+Use the same frozen engine binary for A (WDL15), A0 and B0. Syzygy and all
+search options must be identical across the three arms. The 504 development
+suite is not a blind test. The 515 prospective suite has 515 unique game
+positions, but is independently valid only after auditing ALL ancestor
+training/validation packs using n51_release_holdout.py audit. Do not train on
+or tune against that prospective suite. It is not the previous 515 exclusion
+keys, which must separately remain excluded.
+
+Config example (substitute actual paths, never overwrite original nets):
+```json
+{"exe":"n6.exe","judge":"stockfish.exe","nets":{"A":"wdl-15.bnn","A0":"N6-A0.bnn","B0":"N6-B0.bnn"},"options":{}}
+```
+
+After CUDA finishes and CPU is free, run:
+```
+python tools/n6_quality_gate.py --stage dev --candidate A0 B0 --config compare.json --out n6-dev.json --exclusive-cpu-confirmed
+```
+
+Both fixed 25k nodes and fixed 12ms with zero overhead are measured.
+The same independent judge evaluates all distinct chosen moves once per
+position and budget. Gross means at least 150 cp loss when the judge's
+best score is at least -150 cp (finite-search diagnostic, not an oracle).
+Historical headline counts may differ; compare the freshly measured A
+in the same protocol. Reports list old/new errors, rescued positions,
+new regressions, separate category results, paired exact two-sided
+McNemar p-value (descriptive; not multiplicity-corrected), and missing PVs.
+No check may be bypassed because the net solved Ray-bot.
+
+Select at most one candidate for the final 515 evaluation AFTER development
+screening and time-SPRT (same thread count, equal clock, exclusive CPU).
+Require a genuine improvement in both development budgets; <=11/504
+at 25k is the next explicit target, <=5/504 a later target; no observed
+rate is promised. A fixed-node win alone does not justify H512's speed loss.
+Require a predeclared match noninferiority margin, not just an
+inconclusive SPRT. An unchanged/mixed result remains a research candidate.
+
+```
+python tools/n51_release_holdout.py audit --suite tests/data/n51_prospective_515.csv --pack ALL_ANCESTOR_PACK_PATHS_AND_NEW_PACK --out n6-holdout-audit.json
+python tools/n6_quality_gate.py --stage holdout --candidate A0 --config compare.json --audit n6-holdout-audit.json --dev-report n6-dev.json --out n6-holdout.json --exclusive-cpu-confirmed
+```
+
+Replace A0 with B0 if B0 was selected before opening the holdout. Require
+lower gross counts in both budgets and inspect new errors and confidence;
+do not declare a universal elimination of blunders based on small counts.
+Full technical regressions, match results and external calibration remain
+mandatory before release/CCRL. If the holdout fails, do not tune against it:
+keep the existing baseline and collect a fresh holdout for future work.
+The gate emits no release approval and does not start a match or trainer.
+Unit tests cover paired counts, exact p-value and frozen suite hashes;
+real engine scoring requires the production binaries and python-chess.

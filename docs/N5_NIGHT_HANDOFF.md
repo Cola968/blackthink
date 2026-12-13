@@ -242,3 +242,8 @@ After external CPU workers exited, a clean run began with new state/PGN/log file
 ## Clean SPRT checkpoint — 10:17 MEZ
 
 The fresh TM07 time-SPRT is running, and the external `bt-n51-night3` load has not reappeared. At 10:16:31, 80 unique pair records are durable in the clean JSONL. Six-second CPU sample shows the two test engines only (~3 s each); no competing engine/test process detected. No sequential boundary has been reported, so this is not a pass. At the final handoff, either record the runner's completed decision or stop cleanly before 10:30, preserve the JSONL/PGN/log and report INCONCLUSIVE if no valid H0/H1 crossing. A remains selected unless the runner accepts H1.
+
+
+## Final overnight test status — 10:27 MEZ
+
+The fresh TM07 time-SPRT ended at the work-window cutoff after 111 complete durable pairs / 222 games; the 500-pair cap was not reached. Final `sprt.py` replay from the JSONL: W/D/L 57/117/48; penta [4,24,51,23,9]; Elo +14.1, 95% CI [−16.3,+44.7]; LLR +0.79, bounds [−2.94,+2.94]; forfeits 0/0; verdict **INCONCLUSIVE**. No H0/H1 crossing. Earlier contended pairs remain excluded. Fresh state, PGN and summary are at `_n5-check/build/n5/tm07/TM07-vs-bb33250-time-sprt-3s-clean.jsonl`, `.pgn`, and `-summary.log`; all 111 records are included in the regenerated PGN. Leave TM07 default-off pending an adequately powered clean completion. No own engine/test process remains. No release tag, deployment, main modification, training, or datagen was performed. Selected reference stays bb33250 + WDL15, with experimental root-only Syzygy package as described above.

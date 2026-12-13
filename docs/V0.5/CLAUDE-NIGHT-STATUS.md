@@ -47,5 +47,11 @@ Updated 2026-12-12 23:35 MEZ. No main merge, no tag, no Lichess deployment.
 * Environment: torch 2.15.0+cu132, CUDA available (RTX 4070); **disk C: only 27 GB free** (watch checkpoint sizes).
 * Detached `automation/n6_chain.py` waits for the Codex SPRT to finish (no n5.exe for 60 s), then: build n6.exe (idle priority) -> pure pack -> `n6_launch_ab.py --execute` (A0 H256, B0 H512, Q3 + engine parity) -> `n6_quality_gate dev` (A=WDL15 vs A0/B0, 504 suite 25k nodes and 12 ms; Stockfish only as an assessment judge, never for labels). Targets: stage 1 <=11/504, stage 2 <=5/504 (paired vs measured A baseline). No strength claim until it has run.
 
+## 2026-12-13 14:15 MEZ - N6 chain v2: provenance gate, full-runner wait, restartable steps
+* **Teacher provenance (verified, not just recomputed):** the original 2.25M/40k relabel run's own script (`_n5-check/tools/n5_relabel_c.py`, sha 5f0ad031...) pins `ENGINE_SHA256` 6f8896a2e91d2990... and `NET_SHA256` 62d46835cd935d89..., re-verifies them (plus selection 9146b777... and pack manifest 479e428c...) at every start, aborts on mismatch, and hard-codes `teacher/blackthink.exe` + `teacher/wdl-15.bnn` (copies dated 12 Dec 19:05, before the first label at 19:19). The chain now compares the files against those pins parsed from that script (also the offline package copies). Passed at 14:11. Limit: the label files themselves carry no hash, so the pin + start-verification + file dates is the available evidence.
+* Wait condition now = no `n5.exe` AND no `sprt.py`/`sprt_replay.py` process (CIM command-line match), three consecutive checks 20 s apart.
+* Restart behaviour: per-step markers in `n51-night-2026-12-12/n6/state`; the launcher's plan is executed step by step (widen, A0, B0, exports); the trainer resumes from `checkpoint.pt` by rerunning the same step; partial exports are redone; each step gets one automatic retry, then the chain exits non-zero (I am notified because it runs as a tracked background task).
+* Still no training/strength result.
+
 ## Next
 GuardKingPressure, Threat* (ThreatFutility/LMR/Ordering), CorrHist/Singular runtime switches, N6 data/trainer analysis; SPRT queue after Codex's SPRT ends.

@@ -25,9 +25,11 @@ The H512 5M pilot is preserved unchanged as diagnostic history, not as the 25M c
 | Artifact | Path from workspace | SHA-256 |
 |---|---|---|
 | N5.1 frozen reference engine | `_references/N5.1-C_R2-449H1-2026-12-13/blackthink-n51.exe` | `5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410` |
+| N5.1 frozen reference network | `_references/N5.1-C_R2-449H1-2026-12-13/C_R2-calibrated.bnn` | `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5` |
 | H512 5M network | `../n51-night-2026-12-12/n6pilot/runs/h512-scratch-5m.bnn` | `d952bc144613ed87e7f2ad0c744c49d88ab3fa7bd3cdc80fb702807e62c8913f` |
 | H512 5M training manifest | `../n51-night-2026-12-12/n6pilot/handoff-h512-scratch-5m.json` | `823ca233223d54801bffbbe822054628a40799fa6802705fc5477c2417d07eb7` |
 | H512 5M Q3/export report | `../n51-night-2026-12-12/n6pilot/runs/h512-scratch-5m-q3.json` | `8a2114df7e1c73f3ed700aa29ae6abedd0a1d89718328f2f5e5b1c64a512b52a` |
+| 504-position diagnostic suite | `_n5-check/tests/data/n5_recovery_504.csv` | `34d56200d7bbaaa191011eb5a4b094e1dad84aefabb93f40abd02aae82a7d692` |
 | Prospective holdout suite (515) | `../bt-n6/tests/data/n51_prospective_515.csv` | `4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c` |
 
 The 5M H512 Q3 report records 100,000 export-fidelity positions (`max_abs_cp=1.0000801`, `mean_abs_cp=0.4993917`, `p99_abs_cp=0.9898163`). Its engine cross-check is only 0 mismatches in 6 positions using a different pilot binary. It is not production-engine parity, and the 5M net has not passed the 25M acceptance suites. Keep every 5M artifact byte-for-byte unchanged.

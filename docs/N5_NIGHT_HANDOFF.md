@@ -1,6 +1,6 @@
 # Blackthink N5 night handoff
 
-Updated: 2026-12-13 08:38 MEZ  
+Updated: 2026-12-13 08:53 MEZ  
 Development branch: `codex/n5-acceptance-w39`. `main` untouched. No release tag or Lichess deployment.
 
 ## Decision
@@ -212,3 +212,8 @@ Still active: `bt-n51-night3` PID 17096 (+2.91 CPU s/6 s) and PID 18948 (+3.03 C
 ## Resource checkpoint — 08:38 MEZ
 
 Current external `bt-n51-night3` PIDs 6068 (+3.08 CPU s/6 s) and 30152 (+2.84 CPU s/6 s) remain active. GPU 0%, 1,569 MiB, 41.81°C, 4.55/200 W. Total CPU counter unavailable. No own engine/test process active. Less than two hours remain; start the clean SPRT only if the external queue clears promptly and a meaningful run can complete, otherwise record it as NOT RUN due resource contention.
+
+
+## Resource checkpoint — 08:53 MEZ
+
+Active external `bt-n51-night3` PIDs 6068 (+2.89 CPU s/6 s) and 30152 (+2.95 CPU s/6 s). GPU 0%, 1,567 MiB, 40.59°C, 4.57/200 W. No own engine/test process active. About 1h37 remains; if external work does not end promptly, report TM07 clock-SPRT as NOT RUN due resource contention and hand off the clean-state instructions.

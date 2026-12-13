@@ -205,3 +205,8 @@ When the SPRT completes, follow the newest scope: build one separate experimenta
 Resumed state is at 259/500 durable pairs; same test configuration and all original 111 pairs retained. Latest printed checkpoint (pair 240): W/D/L 112/270/98, pentanomial [9,50,112,56,13], +10.1 Elo, 95% CI [−9.6,+29.9], LLR +1.49 (bounds ±2.94), forfeits candidate/baseline 2/0. No decision. Both candidate time-forfeits remain in the test. The Roblox CPU burst was no longer present in the last process sample; no other chess test is running. Continue without altering the test.
 
 After the boundary/cap, follow N5.1 plan: experimental package with eligible TM07, ThreatOrdering, ThreatLMR, and tested Syzygy root-only; GuardKingPressure off; Correction History/Singular/IIR deferred. Reuse 504 suite data if settings apply, compare WDL15/C_R2 at 25k and 12 ms in the actual combined binary, locate a genuine independent holdout or report that gate as blocked, then one overall SPRT against bb33250+WDL15 and one regression pass. Frozen reference and no-deploy constraint remain.
+
+
+## 11:42 MEZ checkpoint — TM07 resume at 307/500
+
+The same clean test remains active and unchanged; 307 unique paired records are durable. At the 300-pair report: W/D/L 133/342/125, penta [11,65,144,65,15], Elo +4.6, 95% CI [−12.7,+22.0], LLR +1.23 (bounds ±2.94), candidate/baseline forfeits 2/0. No SPRT decision. The two time forfeits remain counted. No other chess-engine test was found; `RobloxPlayerBeta` was not present in the last sample. Continue to 500 or an SPRT boundary. The combined N5.1 candidate remains unbuilt until this completes.

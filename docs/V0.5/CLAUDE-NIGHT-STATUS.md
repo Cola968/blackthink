@@ -32,5 +32,20 @@ Updated 2026-12-12 23:35 MEZ. No main merge, no tag, no Lichess deployment.
 * Order: TM07, GuardKingPressure=2, ThreatOrdering, ThreatLMR, GuardKingPressure=1, ThreatFutility, CorrHist, Singular, IIR, GuardRootLMR. The queue does not combine winners itself: confirmed H1 results are combined and re-tested in a follow-up queue.
 * Nothing in this queue has run; no strength claim.
 
+## 2026-12-13 14:20 MEZ - overnight SPRT results and N6 preparation
+**Time-SPRT results (3+0.03, 1 thread, Hash 16, concurrency 1, no Syzygy, own queue, frozen `bt-n51-night3.exe` vs same exe with option off, bounds pre-registered elo0=0/elo1=6, cutoff 09:50):**
+* TM07: INCONCLUSIVE after 500 pairs, Elo +9.7 [-3.2, +22.7], LLR +0.93.
+* GuardKingPressure=2 (graded): **H0 accepted (rejected)**, -42.3 [-61.9, -23.0] at 260 pairs. Stays off. (Binary variant 1 not run; its bench tree is larger still.)
+* ThreatOrdering: INCONCLUSIVE after 500 pairs, +9.7 [-4.0, +23.5], LLR +0.83.
+* ThreatLMR: preliminary at 280 pairs, +8.7 [-8.8, +26.2], LLR +0.43 (cut off by time).
+* Not run for lack of time: GuardKingPressure=1, ThreatFutility, CorrHist, Singular, IIR, GuardRootLMR.
+* Concurrency calibration (8 cores): per-engine NPS vs 2 engines: 6 engines -23 %, 8 engines -31 %, 10 engines -39 %; spread 1.3-1.5 -> rule picked concurrency 1. A confirmed higher concurrency was NOT found; no change of conditions mid-SPRT.
+* Codex C_R2 vs WDL15 (3+0.03, H0 -10/H1 0): INCONCLUSIVE after 500 pairs, -4.2 [-18.2, +9.8], LLR +0.16. Non-inferiority is NOT proven. Codex now runs the combination (C_R2 + TM07 + ThreatOrdering + ThreatLMR + Syzygy) vs WDL15, 233/500 pairs at 14:01.
+**N6 (owner released training, branch chatgpt/n6-pure-nnue @ 6cef61c, worktree `work/bt-n6`):** inputs verified/prepared, nothing trained yet.
+* Raw labels: 12 worker files `recovery/training/C-targeted/labels/worker-*.jsonl` (2,250,000 lines, fields selection_index/shard/row/score_cp), selection sha 9146b777..., source pack d2clean-v1 manifest 479e428c..., teacher exe 6f8896a2..., net 62d46835..., warm-start checkpoint wdl-15 `best.pt` sha 5bd67ee5....
+* Exclusion keys (3,070 unique 25-byte keys: 504 suite, 515 prospective suite, regressions, critical list, all prefixes of the 400 openings): `n51-night-2026-12-12/n6/exclusion-keys.hex`, sha 3ffb8f9f..., generator `tools/n6_make_exclusion_keys.py`.
+* Environment: torch 2.15.0+cu132, CUDA available (RTX 4070); **disk C: only 27 GB free** (watch checkpoint sizes).
+* Detached `automation/n6_chain.py` waits for the Codex SPRT to finish (no n5.exe for 60 s), then: build n6.exe (idle priority) -> pure pack -> `n6_launch_ab.py --execute` (A0 H256, B0 H512, Q3 + engine parity) -> `n6_quality_gate dev` (A=WDL15 vs A0/B0, 504 suite 25k nodes and 12 ms; Stockfish only as an assessment judge, never for labels). Targets: stage 1 <=11/504, stage 2 <=5/504 (paired vs measured A baseline). No strength claim until it has run.
+
 ## Next
 GuardKingPressure, Threat* (ThreatFutility/LMR/Ordering), CorrHist/Singular runtime switches, N6 data/trainer analysis; SPRT queue after Codex's SPRT ends.

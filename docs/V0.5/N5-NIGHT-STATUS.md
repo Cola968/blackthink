@@ -160,3 +160,8 @@ TM07 remains functionally checked only; its clean clock-SPRT has not run. The sa
 ## 09:47 MEZ checkpoint
 
 TM07 clock-SPRT remains unstarted on clean resources. `bt-n51-night3` PIDs 6068 and 30152 are still active; at 09:45 they consumed +3.03/+2.83 CPU seconds in six seconds. GPU remains idle (0%, 1,311 MiB, 41.52°C, 4.46/200 W). No Codex engine/build/test/training process is running. The clean test is blocked by external CPU load; the previous two pairs remain excluded. No new strength claim or candidate selection.
+
+
+## 10:02 MEZ checkpoint
+
+External `bt-n51-night3` load ended, confirmed by two samples before test start; the system six-second profile showed only small unrelated activity. Started the clean TM07 paired clock-SPRT at 09:51:48 MEZ with fresh `*-clean` state/PGN/log files. Same frozen `n5.exe` and WDL15 on both arms; candidate has TM07=1 and baseline default 0; Threads=1, Hash=16, OwnBook=false, Move Overhead=0, `3+0.03`, one concurrent pair, 400 balanced openings, `claim_draw=False`, H0 −10/H1 0, α=β=.05, max 500 pairs/min30. At 10:01:46, 31 unique pairs were durably recorded and the runner remained active; no decision yet. Current state is ongoing, no Elo verdict yet. Two prior contended pairs remain in the separate non-clean files and excluded.

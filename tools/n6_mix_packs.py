@@ -101,9 +101,38 @@ def build(broad,targeted,campaign,exclude,out,total,percent=15,seed=6,
             del a,k
         if sum(eligible.values())+excluded+rep['duplicates']!=raw_count:
             raise ValueError('filter accounting mismatch')
+        category_report=None
         for s in SOURCES:
             if eligible[s,'train']<quota[s] or not eligible[s,'validation']:
                 raise ValueError('insufficient distinct rows after dedup/holdout filtering: '+s)
+            if s=='targeted' and tm.get('category_policy')=='balanced-40-35-15-10':
+                # Rebalance after cross-source dedup, so the final 15% mix is
+                # not silently dominated by the easiest available category.
+                from n6_fresh_target import classify,balanced_quota,CATEGORIES
+                src=tmp/'targeted-train.raw';counts_by_cat=np.zeros(len(CATEGORIES),dtype=np.int64)
+                with src.open('rb') as f:
+                    while data:=f.read(16384*32):
+                        cat=classify(np.frombuffer(data,dtype='u1').reshape(-1,32))
+                        counts_by_cat+=np.bincount(cat,minlength=len(CATEGORIES))
+                if counts_by_cat[0]:raise ValueError('balanced target contains unclassified rows')
+                desired,allocation=balanced_quota(quota[s],counts_by_cat)
+                remaining_by_cat=counts_by_cat.copy();need_by_cat=allocation.copy()
+                with src.open('rb') as f,(tmp/'targeted-chosen.raw').open('wb') as g:
+                    while data:=f.read(16384*32):
+                        a=np.frombuffer(data,dtype=ROW);cat=classify(a.view('u1').reshape(-1,32));chosen=[]
+                        for k in range(1,len(CATEGORIES)):
+                            ix=np.flatnonzero(cat==k);n=len(ix)
+                            if not n:continue
+                            rem=int(remaining_by_cat[k]);need=int(need_by_cat[k])
+                            take=int(rng.hypergeometric(need,rem-need,n)) if n<rem else need
+                            if take:chosen.append(ix if take==n else rng.choice(ix,size=take,replace=False))
+                            remaining_by_cat[k]-=n;need_by_cat[k]-=take
+                        if chosen:a[np.sort(np.concatenate(chosen))].tofile(g)
+                if remaining_by_cat.any() or need_by_cat.any():raise AssertionError('category sampling mismatch')
+                category_report=dict(policy=tm['category_policy'],available=dict(zip(CATEGORIES,map(int,counts_by_cat))),
+                    desired=dict(zip(CATEGORIES,map(int,desired))),selected=dict(zip(CATEGORIES,map(int,allocation))),
+                    shortfall=dict(zip(CATEGORIES,map(int,np.maximum(desired-allocation,0)))))
+                continue
             # Exact uniform sampling without replacement, streaming by hypergeometric blocks.
             remaining=eligible[s,'train']; need=quota[s]
             with (tmp/f'{s}-train.raw').open('rb') as f,(tmp/f'{s}-chosen.raw').open('wb') as g:
@@ -141,6 +170,7 @@ def build(broad,targeted,campaign,exclude,out,total,percent=15,seed=6,
             train_source_rows=quota,validation_source_rows={s:eligible[s,'validation'] for s in SOURCES},
             duplicates=rep['duplicates'],excluded=excluded,game_id_namespace='targeted high bit set',
             historical_wdl_warning='Targeted WDL may be historical; compare score-only and WDL mix separately.')
+        if category_report is not None:manifest['target_train_categories']=category_report
         save(dest/'manifest.json',manifest);publish(dest,out)
         return manifest
 

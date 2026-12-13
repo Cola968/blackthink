@@ -1,6 +1,6 @@
 # N5 night status
 
-Updated: 2026-12-13 01:59 MEZ  
+Updated: 2026-12-13 02:08 MEZ  
 Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Current decision and completed test
@@ -33,5 +33,15 @@ C_R2 leads this diagnostic suite, but the result is not an Elo estimate. A compl
 ## Resources and next work
 
 - Six-second process deltas after the SPRT: no `n5` engines or other heavy test workers; only unrelated low activity. GPU: 0%, 1,565 MiB, 42.23°C, 4.47/200 W. CPU total counter remains inaccessible, so no whole-system percentage is claimed.
-- Next: build and run functional checks for TM07 in isolation; if they pass, assess a separate clock-SPRT. Then consider GuardKingPressure/threat-awareness as separate hypotheses, without overlap. Claude owns those follow-ups/N6 preparation. No NNUE training, production datagen, release tag, or Lichess deployment.
+- TM07 default-off candidate was built and its focused gates passed (details below). Its clock-SPRT is paused: two external `bt-n51-night3` processes (PIDs 9076, 21188) remained CPU-active. I stopped my own run after two paired games; those four games are marked contended and excluded. Do not interrupt the external processes. Resume a fresh, clean-state SPRT only after they exit. No NNUE training, production datagen, release tag, or Lichess deployment.
 - Full paths, candidate provenance, TM07 patch notes and test artifacts are in `docs/N5_NIGHT_HANDOFF.md` and the local `_n5-check/build/n5/recovery/` tree.
+
+
+## TM07 candidate update — 02:08 MEZ
+
+- Patch and helper scripts are on `codex/n5-acceptance-w39`; source commits: `36c2e99`, `d842ae2`, `b8f584a`, `d44e7fc`, `9b05b63`; build/test scripts: `6e77435`, `2eda51a`.
+- Candidate: `_n5-check/build/n5/tm07/candidate.exe`, SHA-256 `86c77d6b809927eb5f3a2b671afc85c9ba6badd366617988b8c31236d9b1abaa`; compiled by clang 23.1.7 for Zen 3/AVX2, static, LTO/PGO, 32 MiB stack reserve. Baseline bb33250 and WDL15 hashes are unchanged.
+- Functional/build gates: perft, search, futility, UCI, and SEE passed; SEE differential 632 captures / 400 positions / 0 mismatches. UCI showed TM07 default 0 and EvalFile hidden 256 loaded. Fixed-node parity at 5,000 nodes was exact on/off: bestmove e2e4, +8 cp, depth 5, 4,303 nodes, identical PV. Short clock check finished in 0.0467 s with ~0.198 s soft budget and 100 ms allowance. This is a focused functional check, not a time-limit proof across controls.
+- Time SPRT: planned H0 −10 / H1 0 Elo, α=β=.05, max 500 pairs, paired 3+0.03, one thread/16 MB, same bb33250 binary with WDL15 and only TM07 toggle. At start, 2 unknown-owner `bt-n51-night3` workers were consuming CPU; I stopped this run for fairness. Two preliminary pairs (four games) are preserved separately but CONTENDED/EXCLUDED; no Elo conclusion. Current 6 s CPU-time deltas: PID 9076 +2.97 s; PID 21188 +2.92 s. No candidate engine remains. Do not touch those external processes.
+- Next: wait until external workers end naturally, then start a new SPRT using a fresh `*-clean` state/PGN/log. Do not resume or include the contended games. If unable to get a clean interval, leave TM07 unqualified and default off.
+- Current confirmed network remains A/WDL15; C_R2 direct test remains INCONCLUSIVE. No release/deployment authorization has been exercised.

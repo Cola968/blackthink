@@ -73,7 +73,8 @@ def score(a):
     import chess
     import chess.engine
     from contextlib import ExitStack
-    from n51_release_holdout import rows, key, checked_move, judge, write_new
+    from n51_release_holdout import rows, key, checked_move, cp, write_new
+    from n6_judge_cache import JudgeCache, adjudicate
 
     filename, count, digest = SUITES[a.stage]
     suite = ROOT / "tests" / "data" / filename
@@ -114,6 +115,8 @@ def score(a):
     report = {"stage":a.stage,"suite_sha256":digest,"exe_sha256":exe_sha,
               "judge_sha256":judge_sha, "nets":net_hashes,"options":opts,
               "audit_sha256":sha(a.audit) if a.audit else None,"results":{}}
+    ref_cache = JudgeCache()
+    cache_enabled = getattr(a,"cache_judge",False)
     with ExitStack() as stack:
         ref=stack.enter_context(chess.engine.SimpleEngine.popen_uci(str(judge_path),timeout=60))
         if "stockfish" not in ref.id.get("name","").lower():
@@ -134,7 +137,17 @@ def score(a):
                 # Rotate order to mitigate systematic thermal/timing drift.
                 order=names[i%len(names):]+names[:i%len(names)]
                 selected={n:checked_move(engines[n],b,limit) for n in order}
-                best, values=judge(ref,b,{m for m,pv in selected.values()})
+                # Fixed nodes, one judge thread, fresh game per query. Only reuse
+                # within this run with identical reference executable/options.
+                def evaluate(nodes, move):
+                    def run():
+                        opts = {} if move is None else {"root_moves":[move]}
+                        return cp(ref.analyse(b,chess.engine.Limit(nodes=nodes),game=object(),**opts),b.turn)
+                    if not cache_enabled:
+                        return run()
+                    return ref_cache.get(b.fen(en_passant="fen"), nodes,
+                                         None if move is None else move.uci(), run)
+                best, values=adjudicate({m for m,pv in selected.values()},evaluate)
                 items.append({"fen":b.fen(),"category":r.get("category",r.get("phase","unknown")),
                               "judge_best_cp":best,**{
                     n:{"move":m.uci(),"completed_pv":pv,"loss_cp":best-values[m],
@@ -158,6 +171,7 @@ def score(a):
         n: report["results"]["25k"]["comparisons"][n]["quality_milestones"]["milestones"]
         for n in a.candidate
     } if a.stage == "dev" else None
+    report["judge_cache"]={"enabled":cache_enabled, **ref_cache.stats()}
     report["release_approved"]=False
     write_new(a.out,report)
 
@@ -171,6 +185,7 @@ def main():
     p.add_argument("--dev-report")
     p.add_argument("--out",required=True)
     p.add_argument("--exclusive-cpu-confirmed",action="store_true")
+    p.add_argument("--cache-judge",action="store_true",help="opt-in same-run deterministic reference cache; validate on pinned judge first")
     a=p.parse_args()
     if not a.exclusive_cpu_confirmed:
         p.error("Do not start until all other time tests/training are finished")

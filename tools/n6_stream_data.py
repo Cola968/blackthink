@@ -46,9 +46,9 @@ class ChunkShuffle:
         self.data,self.batch,self.chunk_batches,self.seed=data,batch,chunk_rows//batch,seed
         self.total_batches=data.shape[0]//batch
         if not self.total_batches: raise ValueError('not enough data')
-        self.epoch=-1; self.chunk=-1
+        self.epoch=-1; self.chunk=-1; self.buffer_key=None
 
-    def batch_at(self, epoch, k):
+    def _locate(self, epoch, k):
         if epoch<0 or not 0<=k<self.total_batches: raise IndexError('batch')
         if epoch!=self.epoch:
             count=(self.total_batches+self.chunk_batches-1)//self.chunk_batches
@@ -62,8 +62,23 @@ class ChunkShuffle:
         if c!=self.chunk:
             first=c*self.chunk_batches*self.batch; size=min(self.chunk_batches,self.total_batches-c*self.chunk_batches)*self.batch
             begin=(first+self.offset)%self.data.shape[0]; end=begin+size
-            if end<=self.data.shape[0]: self.buffer=self.data.read(begin,end)
-            else: self.buffer=np.concatenate((self.data.read(begin,self.data.shape[0]),self.data.read(0,end-self.data.shape[0])))
+            self.begin,self.size=begin,size
             self.perm=np.random.default_rng(np.random.SeedSequence([self.seed,epoch,c,1])).permutation(size)
             self.chunk=c
-        return self.buffer[self.perm[local*self.batch:(local+1)*self.batch]]
+        return self.perm[local*self.batch:(local+1)*self.batch]
+
+    def indices_at(self, epoch, k):
+        """Absolute row IDs, exactly matching batch_at, without loading records."""
+        local=self._locate(epoch,k)
+        return (local+self.begin)%self.data.shape[0]
+
+    def batch_at(self, epoch, k):
+        local=self._locate(epoch,k)
+        key=(self.epoch,self.chunk)
+        if self.buffer_key!=key:
+            begin,end=self.begin,self.begin+self.size
+            if end<=self.data.shape[0]: self.buffer=self.data.read(begin,end)
+            else: self.buffer=np.concatenate((self.data.read(begin,self.data.shape[0]),self.data.read(0,end-self.data.shape[0])))
+            self.buffer_key=key
+        return self.buffer[local]
+

@@ -125,7 +125,7 @@ def load_split(pack_dir, split, max_shards=0):
     return np.concatenate(parts, axis=0)
 
 
-def decode(rec, arch=1, scheme=0):
+def decode(rec, arch=1, scheme=0, *, need_classical=True):
     """rec: uint8 tensor (B, 32) -> dict of tensors. Pure torch, runs on any device.
     Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2): king-bucketed features
     (pad = 6144) and, with scheme 1, output buckets by non-pawn material (src/nnue.cpp is the reference)."""
@@ -161,9 +161,11 @@ def decode(rec, arch=1, scheme=0):
         out_bucket = (npm // 8).clamp(0, BUCKETS - 1)
     else:
         out_bucket = ((bits.sum(1) - 2) // 4).clamp(0, BUCKETS - 1)
-    return {"f_stm": feats(stm), "f_nstm": feats(1 - stm), "bucket": out_bucket,
-            "score": score.float(), "wdl": r[:, 26], "pieces": bits.sum(1),
-            "classical": classical_cp(color, typ, valid, sq.expand(B, 64), stm)}
+    d = {"f_stm": feats(stm), "f_nstm": feats(1 - stm), "bucket": out_bucket,
+            "score": score.float(), "wdl": r[:, 26], "pieces": bits.sum(1)}
+    if need_classical:
+        d["classical"] = classical_cp(color, typ, valid, sq.expand(B, 64), stm)
+    return d
 
 
 # ------------------------------------------------------------------ model
@@ -195,11 +197,11 @@ class BTNet(torch.nn.Module):
         return (fake_quant(self.ft.weight, QA), fake_quant(self.b0, QA), fake_quant(self.w1, QB),
                 fake_quant(self.b1, QA * QA * QB))
 
-    def forward(self, f_stm, f_nstm, bucket, qat=None):
+    def forward(self, f_stm, f_nstm, bucket, qat=None, grid=None):
         """qat=None: the net's own mode; True: weights on the export grids (what the integer engine computes, up to the final
         truncation); False: plain float weights."""
         if self.qat if qat is None else qat:
-            w0, bias0, w1, bias1 = self.grid_params()
+            w0, bias0, w1, bias1 = self.grid_params() if grid is None else grid
             a0 = torch.nn.functional.embedding_bag(f_stm, w0, None, mode="sum", padding_idx=self.pad)
             b0 = torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=self.pad)
             a = torch.clamp(a0 + bias0, 0, 1) ** 2
@@ -234,23 +236,25 @@ def targets(d, lam):
     return torch.where(known, lam * wdl + (1 - lam) * soft, soft)
 
 
-def predict(net, d):
+def predict(net, d, grid=None):
     """Network output in 'out' units (cp = out * SCALE); for a residual net the classical evaluation is added."""
-    out = net(d["f_stm"], d["f_nstm"], d["bucket"])
+    out = net(d["f_stm"], d["f_nstm"], d["bucket"], grid=grid) if grid is not None else net(d["f_stm"], d["f_nstm"], d["bucket"])
     return out + d["classical"] / SCALE if getattr(net, "residual", False) else out
 
 
-def loss_of(net, d, lam):
-    return ((torch.sigmoid(predict(net, d)) - targets(d, lam)) ** 2).mean()
+def loss_of(net, d, lam, grid=None):
+    return ((torch.sigmoid(predict(net, d, grid)) - targets(d, lam)) ** 2).mean()
 
 
 @torch.no_grad()
 def evaluate_split(net, data, lam, device, batch=65536):
     total, n = 0.0, 0
+    # No optimizer update during validation: the exact same QAT grid is reusable.
+    grid = net.grid_params() if getattr(net, "qat", False) else None
     for s in range(0, data.shape[0], batch):
         rec = torch.from_numpy(data.read(s,min(s+batch,data.shape[0]))) if isinstance(data,MMapSplit) else data[s:s+batch]
-        d = decode(rec.to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0))
-        total += loss_of(net, d, lam).item() * d["bucket"].shape[0]
+        d = decode(rec.to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0), need_classical=getattr(net, "residual", False))
+        total += loss_of(net, d, lam, grid).item() * d["bucket"].shape[0]
         n += d["bucket"].shape[0]
     return total / max(n, 1)
 
@@ -266,7 +270,14 @@ def atomic_save(obj, path):
         # Keep the temporary checkpoint writable until the durability barrier.
         with open(tmp, "r+b") as f:
             os.fsync(f.fileno())
-        os.replace(tmp, path)
+        for attempt in range(8):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if attempt == 7:
+                    raise
+                time.sleep(min(0.5, 0.01 * 2**attempt))
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -303,6 +314,11 @@ def train(args):
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     stream_rows = getattr(args, "stream_chunk_rows", 0)
+    resident = getattr(args, "resident_chunk_shuffle", False)
+    if resident and (not stream_rows or device.type != "cuda"):
+        raise ValueError("resident chunk shuffle requires CUDA and --stream-chunk-rows")
+    if resident:
+        cfg["resident_chunk_shuffle"] = True
     if stream_rows:
         cfg.update({"stream_chunk_rows": stream_rows, "shuffle": "chunk-v1", "numpy": np.__version__})
     cfg_path = out / "config.json"
@@ -311,10 +327,21 @@ def train(args):
             raise SystemExit("resume rejected: configuration, pack or torch version differs from this run directory")
     else:
         cfg_path.write_text(json.dumps(cfg, sort_keys=True, indent=1))
+    resident_data = None
     if stream_rows:
         train_data = MMapSplit(args.pack, "train", args.train_shard_limit)
         val_data = MMapSplit(args.pack, "validation")
         shuffle = ChunkShuffle(train_data, args.batch, stream_rows, args.seed)
+        if resident:
+            needed = train_data.shape[0] * 32
+            free, _ = torch.cuda.mem_get_info(device)
+            if needed > free // 4 or free - needed < 2 * 1024**3:
+                raise RuntimeError("resident pack exceeds conservative VRAM budget; use mmap mode")
+            resident_data = torch.empty(train_data.shape,dtype=torch.uint8,device=device)
+            for s in range(0, train_data.shape[0], stream_rows):
+                stop = min(s + stream_rows,train_data.shape[0])
+                resident_data[s:stop].copy_(torch.from_numpy(train_data.read(s,stop)))
+            print(f"resident training records: {needed} bytes; same chunk-v1 order",flush=True)
     else:
         train_data = torch.from_numpy(load_split(args.pack, "train", args.train_shard_limit))
         val_data = torch.from_numpy(load_split(args.pack, "validation"))
@@ -377,7 +404,10 @@ def train(args):
     perm = None
     while step < total_steps:
         epoch, k = divmod(step, steps_per_epoch)
-        if stream_rows:
+        if resident:
+            ids = torch.from_numpy(shuffle.indices_at(epoch,k)).to(device)
+            rec = resident_data[ids]
+        elif stream_rows:
             rec = torch.from_numpy(shuffle.batch_at(epoch,k)).to(device)
         else:
             if cached_epoch != epoch:
@@ -388,7 +418,7 @@ def train(args):
                 cached_epoch = epoch
             batch_idx = perm[k * args.batch:(k + 1) * args.batch]
             rec = train_data[batch_idx.to(train_data.device)].to(device)
-        d = decode(rec, args.arch, args.bucket_scheme)
+        d = decode(rec, args.arch, args.bucket_scheme, need_classical=args.residual)
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
         opt.zero_grad(set_to_none=True)
@@ -444,6 +474,7 @@ def main():
     p.add_argument("--checkpoint-every", type=int, default=0, help="steps between mid-epoch checkpoints (0 = per epoch only)")
     p.add_argument("--train-shard-limit", type=int, default=0, help="use only the first K training shards (learning-curve runs); 0 = all")
     p.add_argument("--stream-chunk-rows", type=int, default=0, help="experimental mmap chunk shuffle; multiple of batch; 0 = original exact shuffle")
+    p.add_argument("--resident-chunk-shuffle", action="store_true", help="optional CUDA raw-pack cache; preserves chunk-v1 batch order and resumption")
     p.add_argument("--stop-after-steps", type=int, default=0, help="testing: stop (with checkpoint) after this global step")
     train(p.parse_args())
 

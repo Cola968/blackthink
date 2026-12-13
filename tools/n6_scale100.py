@@ -9,7 +9,7 @@ import numpy as np
 from n6_btd_exact_dedup import audit, ROW, KEY, FIELDS, sha
 
 REASONS={'checkmate','stalemate','insufficient','75','50','50claim','threefold','threefold-next','ply-limit'}
-STAGES=(3_000_000,10_000_000,25_000_000,50_000_000,100_000_000)
+STAGES=(3_000_000,5_000_000,10_000_000,25_000_000,50_000_000,100_000_000)
 BITS=np.array([i.bit_count() for i in range(256)],dtype=np.uint8)
 BLOCK=re.compile(r'chunk-(\d{9})$')
 

@@ -9,9 +9,12 @@
 // Input (stdin), one job per line:   <index> <opening move> <opening move> ...      ("-" = no opening moves)
 // Output (stdout), one line per game: {"index":i,"engine":"...","moves":[...],"samples":[{"ply":..,"cp":..|null,"mate":..|null,"bestmove":".."}],
 //                                     "over":"<native reason>","stats":{...}}
+// Optional --btd-dir writes quarantine BTDATA1 blocks instead (no game JSON or Python replay).
 // The game-over rules mirror python-chess 2.0 `Board.is_game_over(claim_draw=True)` (checkmate, stalemate, insufficient material,
 // 50-move and threefold-repetition claims); differences only cost a Python replay of that game.
 #include <chrono>
+#include <limits>
+#include "btdata_blocks.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -93,8 +96,14 @@ struct Game {
     if (pos.halfmove >= 150) { reason = "75"; return true; }
     if (pos.halfmove >= 100) { reason = "50"; return true; }
     if (pos.halfmove >= 99) {
-      for (Move m : l)
-        if (!(type_of(pos.piece_on(m.from())) == PAWN || m.is_capture())) { reason = "50claim"; return true; }
+      for (Move m : l) {
+        if (type_of(pos.piece_on(m.from())) == PAWN || m.is_capture()) continue;
+        Undo u; pos.make(m, u);
+        MoveList replies; generate_legal(pos, replies);
+        pos.unmake(m, u);
+        // A move ending the game (e.g. checkmate) cannot establish a fifty-move claim.
+        if (replies.n) { reason = "50claim"; return true; }
+      }
     }
     // threefold: count the current position and the earlier ones back to the last irreversible move
     std::map<std::string, int> count;
@@ -124,21 +133,32 @@ struct Game {
 std::string json_str(const std::string& s) { return "\"" + s + "\""; }
 }  // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) try {
   std::uint64_t nodes = 2000, fast_nodes = 0;
-  std::string eval_file;
+  std::string eval_file, btd_dir;
+  std::uint64_t split_seed = 0, start_block = 0, block_games = 500;
+  unsigned validation_percent = 10;
   int hash_mb = 16, random_plies = 8, max_plies = 300, sample_every = 3;
   for (int i = 1; i < argc; ++i) {
     auto next = [&] { if (i + 1 >= argc) { std::fprintf(stderr, "missing value for %s\n", argv[i]); std::exit(2); } return argv[++i]; };
     if (!std::strcmp(argv[i], "--nodes")) nodes = std::strtoull(next(), nullptr, 10);
     else if (!std::strcmp(argv[i], "--fast-nodes")) fast_nodes = std::strtoull(next(), nullptr, 10);
     else if (!std::strcmp(argv[i], "--eval-file")) eval_file = next();
+    else if (!std::strcmp(argv[i], "--btd-dir")) btd_dir = next();
+    else if (!std::strcmp(argv[i], "--split-seed")) split_seed = std::stoull(next());
+    else if (!std::strcmp(argv[i], "--start-block")) start_block = std::stoull(next());
+    else if (!std::strcmp(argv[i], "--block-games")) block_games = std::stoull(next());
+    else if (!std::strcmp(argv[i], "--validation-percent")) validation_percent = std::stoul(next());
     else if (!std::strcmp(argv[i], "--hash")) hash_mb = std::atoi(next());
     else if (!std::strcmp(argv[i], "--random-plies")) random_plies = std::atoi(next());
     else if (!std::strcmp(argv[i], "--max-plies")) max_plies = std::atoi(next());
     else if (!std::strcmp(argv[i], "--sample-every")) sample_every = std::atoi(next());
     else { std::fprintf(stderr, "unknown argument %s\n", argv[i]); return 2; }
   }
+  if (!nodes || hash_mb <= 0 || sample_every <= 0 || random_plies < 0 || max_plies < random_plies)
+    throw std::invalid_argument("invalid selfplay budget");
+  std::unique_ptr<data::Blocks> blocks;
+  if (!btd_dir.empty()) blocks = std::make_unique<data::Blocks>(btd_dir, split_seed, validation_percent, start_block, block_games);
   std::shared_ptr<const nnue::Network> net;
   if (!eval_file.empty()) {
     std::string err;
@@ -147,9 +167,12 @@ int main(int argc, char** argv) {
   }
   std::string line;
   while (std::getline(std::cin, line)) {
+    if (blocks && line == "commit") { blocks->commit(); continue; }
     std::istringstream is(line);
     long long index;
-    if (!(is >> index)) continue;
+    if (!(is >> index)) { if (blocks) throw std::invalid_argument("invalid game index"); continue; }
+    if (blocks && (index < 0 || std::uint64_t(index) > std::numeric_limits<std::uint32_t>::max()))
+      throw std::invalid_argument("game index outside uint32");
     auto t0 = std::chrono::steady_clock::now();
     Game g;
     {
@@ -164,6 +187,7 @@ int main(int argc, char** argv) {
     Search search{std::size_t(hash_mb)};  // fresh, zero-initialized TT and heuristics, once per game
     if (net) search.ev_.set_network(net);
     std::string samples;
+    std::vector<data::Record> rows;
     std::uint64_t nodes_sampled = 0, nodes_fast = 0, n_sampled = 0, n_fast = 0;
     double sec_sampled = 0, sec_fast = 0;
     while (int(g.moves.size()) < max_plies && !g.over()) {
@@ -179,7 +203,10 @@ int main(int argc, char** argv) {
       double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - s0).count();
       if (r.best == Move()) { std::fprintf(stderr, "game %lld ply %d: no move\n", index, ply); return 3; }
       if (sampled) { nodes_sampled += r.nodes; sec_sampled += sec; ++n_sampled; } else { nodes_fast += r.nodes; sec_fast += sec; ++n_fast; }
-      if (sampled) {
+      if (sampled && blocks) {
+        if (r.depth > 0 && r.score >= -1000 && r.score <= 1000 && !g.pos.in_check() && !r.best.is_capture() && !r.best.is_promo())
+          rows.push_back(data::pack(g.pos, r.score, std::uint32_t(index)));
+      } else if (sampled) {
         std::string cp = "null", mate = "null";
         if (r.depth > 0) {
           if (r.score >= VALUE_MATE_BOUND) mate = std::to_string((VALUE_MATE - r.score + 1) / 2);
@@ -190,6 +217,14 @@ int main(int argc, char** argv) {
         samples += "{\"ply\":" + std::to_string(ply) + ",\"cp\":" + cp + ",\"mate\":" + mate + ",\"bestmove\":" + json_str(r.best.str()) + "}";
       }
       g.play(r.best);
+    }
+    if (blocks) {
+      const bool finished = g.over();
+      const int winner = !finished ? -2 : g.reason == "checkmate" ? int(~g.pos.side) : -1;
+      blocks->add(std::uint32_t(index), winner, rows, finished ? g.reason : "ply-limit");
+      std::printf("{\"index\":%lld,\"rows\":%zu,\"winner\":%d}\n", index, rows.size(), winner);
+      std::fflush(stdout);
+      continue;
     }
     std::string mv;
     for (Move m : g.moves) mv += (mv.empty() ? "" : ",") + json_str(m.str());
@@ -204,7 +239,11 @@ int main(int argc, char** argv) {
                 mv.c_str(), samples.c_str(), json_str(g.over() ? g.reason : "ply-limit").c_str(), buf);
     std::fflush(stdout);
   }
+  if (blocks) blocks->commit();
   return 0;
+} catch (const std::exception& e) {
+  std::fprintf(stderr, "native selfplay: %s\n", e.what());
+  return 3;
 }
 
 

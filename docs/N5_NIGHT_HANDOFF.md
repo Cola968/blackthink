@@ -288,3 +288,10 @@ After its normal outcome, proceed to the experimental combined candidate per lat
 The existing clean state has 259 durable, unique pairs of the 500-pair limit. No options or parameters changed. Latest runner checkpoint at 240 pairs: 480 games, W/D/L 112/270/98; penta [9,50,112,56,13]; +10.1 Elo, 95% CI [−9.6,+29.9], LLR +1.49 (−2.94,+2.94), forfeits candidate/baseline 2/0. No boundary crossed. Candidate forfeits remain included. The recent sample found no active competing chess test and no Roblox load at sample time. Continue to ordinary SPRT decision or 500 pairs.
 
 The post-test N5.1 tasks are now clarified: use only the specified combined experimental candidate with eligible TM07, ThreatOrdering and ThreatLMR, add existing tested root-only Syzygy adapter, guard king feature off, CorrHist/Singular/IIR deferred. Reuse 504 suite data if valid for that binary, otherwise run one diagnostic pass at 25k and 12 ms for WDL15/C_R2. No independent scored holdout is present yet. Run one whole-candidate SPRT vs frozen bb33250+WDL15 and one required regression pass; don't start duplicate experiments. Do not tag/deploy until all acceptance gates pass and user approves.
+
+
+## TM07 continuation checkpoint — 11:42 MEZ
+
+The Clean-SPRT is running from the original 111-pair checkpoint with the same configuration, now at 307/500 durable pairs. The 300-pair report is W/D/L 133/342/125, penta [11,65,144,65,15], +4.6 Elo [−12.7,+22.0], LLR +1.23 (−2.94,+2.94), forfeits 2/0. No boundary crossed; both candidate time-forfeits are retained. The last process check found only the two test engines among chess tests and no Roblox process.
+
+No N5.1 candidate build or diagnostic run has started while this SPRT is active. Upon completion, continue the stated post-test plan; no new workarounds or parameter changes.

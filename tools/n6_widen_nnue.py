@@ -2,7 +2,7 @@
 """Function-preserving expansion of BTNN and own NNUE checkpoints, no training.
 Original feature weights and both perspective halves of output weights are
 unchanged. New feature neurons are seeded nonzero; new output weights zero.
-The engine supports up to H512. This does not claim an Elo increase.
+The engine supports up to H1024. This does not claim an Elo increase.
 """
 import argparse
 import hashlib
@@ -20,7 +20,7 @@ def read_bnn(path):
     raw=Path(path).read_bytes()
     if len(raw)<128 or raw[:4]!=b"BTNN": raise ValueError("not BTNN")
     ver,arch,feat,nf,h,buckets,act,qa,qb,scale,scheme=struct.unpack_from("<11I",raw,4)
-    if (ver,arch,feat,nf) not in ((1,1,1,768),(2,2,2,6144)) or not (16<=h<=512 and h%16==0):
+    if (ver,arch,feat,nf) not in ((1,1,1,768),(2,2,2,6144)) or not (16<=h<=1024 and h%16==0):
         raise ValueError("unsupported BTNN architecture")
     if (buckets,act,qa,qb,scale)!=(8,1,255,64,400) or scheme not in ((0,) if ver==1 else (0,1)):
         raise ValueError("bad quantization/bucket scheme")
@@ -40,7 +40,7 @@ def read_bnn(path):
 
 def widen_arrays(w0,b0,w1,b1,new,seed,integer=False,pad=False):
     old=len(b0)
-    if not (old<new<=512 and old%16==0 and new%16==0): raise ValueError("only increasing widths aligned to 16 up to H512")
+    if not (old<new<=1024 and old%16==0 and new%16==0): raise ValueError("only increasing widths aligned to 16 up to H1024")
     if w0.ndim!=2 or w0.shape[1]!=old or w1.shape!=(8,2*old) or b1.shape!=(8,):
         raise ValueError("unexpected network shapes")
     rng=np.random.default_rng(seed)

@@ -278,6 +278,8 @@ def lr_at(step, total, base, final_ratio):
 
 
 def train(args):
+    if args.hidden % 16 or not 16 <= args.hidden <= 1024:
+        raise ValueError("hidden size must be a multiple of 16 in 16..1024")
     if args.device.startswith("cuda") and not args.owner_approved_gpu:
         raise SystemExit("refusing to use the GPU: GPU training needs the owner's explicit go-ahead (AGENTS.md). "
                          "Pass --owner-approved-gpu only after that approval.")

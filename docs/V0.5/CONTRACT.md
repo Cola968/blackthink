@@ -14,7 +14,7 @@ No weights, no third-party networks, and no Elo claim are part of this contract.
   This is identical to the reference encoder `tools/nnue_features.py` (Codex, `codex/nnue-data-pilot`) and to bullet's `Chess768`
   (checked in `docs/V0.5/PIPELINE-REVIEW.md`), so any of the three trainers/oracles can be used. At most 32 active features per perspective.
   Castling rights, en-passant square and the halfmove clock are **not** features.
-- **Hidden layer**: `H` neurons per perspective, `H` a multiple of 16, `16 <= H <= 512`. First net: `H = 128`.
+- **Hidden layer**: `H` neurons per perspective, `H` a multiple of 16, `16 <= H <= 1024`. First net: `H = 128`.
   `acc[p][i] = b0[i] + sum over active features f of W0[f][i]` (int16, exact, no saturation).
 - **Activation**: SCReLU, `c = clamp(acc, 0, QA)`, contribution `c * c`.
 - **Output**: bucket `k = (popcount(all pieces) - 2) / 4` (0…7 for 2…32 pieces). Inputs of the dense layer are the side-to-move
@@ -32,7 +32,7 @@ No weights, no third-party networks, and no Elo claim are part of this contract.
 1. Accumulator: for every hidden unit `i`, `|b0q[i]| + 40 * max_f |W0q[f][i]| <= 32767`. (<= 32 pieces plus a few transient
    adds/removes during an incremental update; 40 leaves margin.) The loader recomputes this from the file and rejects violators.
 2. Dense layer: every `|W1q| <= 128`. Then `c * w` fits int16 (<= 32640), one AVX2 `madd` pair sum is <= 16.6e6 and each of the
-   8 int32 lanes receives at most `2H / 16 <= 64` such sums (<= 1.07e9 < 2^31). Lanes are reduced in int64. The scalar reference
+   8 int32 lanes is reset per perspective and receives at most `H / 16 <= 64` such sums (<= 1,065,369,600 < 2^31). Each half is reduced in int64; the two halves are added in int64. The scalar reference
    uses int64 throughout, so scalar and AVX2 are identical whenever the file passed the loader.
 3. Output bias `b1q` is int32; the final addition and the multiplication by `SCALE` are int64.
 
@@ -60,7 +60,7 @@ Header, 128 bytes:
 
 Payload (`payload_bytes = 1570 * H + 32`; file size must be exactly `128 + payload_bytes`):
 `l0w int16[768][H]` (feature-major: one feature = one contiguous row), `l0b int16[H]`, `l1w int16[8][2H]`, `l1b int32[8]`.
-Loader rejection list (each has a test): short/long file, wrong magic/version/ids/constants, `H` not a multiple of 16 or outside 16…512,
+Loader rejection list (each has a test): short/long file, wrong magic/version/ids/constants, `H` not a multiple of 16 or outside 16…1024,
 flags/reserved non-zero, size mismatch, checksum mismatch, any bound of section 2 violated. A rejected file leaves the engine on the
 classical evaluation and prints one `info string` line. Nothing is read past the buffer, nothing is allocated from an unvalidated size.
 
@@ -98,3 +98,4 @@ classical evaluation and prints one `info string` line. Nothing is read past the
 5. Float model vs quantised engine on validation positions: report max / mean absolute error in cp (no hidden tolerance: the number is published).
 6. Inference speed: NPS with and without NNUE and eval/s of scalar vs AVX2, measured and logged (not assumed).
 7. Strength only by `tools/sprt.py` against the accepted V0.4 build, `--min-pairs 30`, relative Elo with one decimal and 95 % CI.
+

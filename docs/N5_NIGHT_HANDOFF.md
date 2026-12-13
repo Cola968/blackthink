@@ -232,3 +232,8 @@ The active external `bt-n51-night3` processes remain PID 6068 (+2.83 CPU s/6 s) 
 ## Resource checkpoint — 09:47 MEZ
 
 External `bt-n51-night3` PIDs 6068 and 30152 remain active (09:45 six-second CPU deltas: +3.03/+2.83 s). GPU snapshot 0%, 1,311 MiB, 41.52°C, 4.46/200 W. No Codex engine/build/test/training process is active. The TM07 clean-state clock-SPRT has not run; prior two pairs are excluded. Keep TM07 default-off and unqualified unless the competing work ends with sufficient time for a valid run.
+
+
+## Clean TM07 clock-SPRT — started 09:51:48 MEZ
+
+After external CPU workers exited, a clean run began with new state/PGN/log files: `_n5-check/build/n5/tm07/TM07-vs-bb33250-time-sprt-3s-clean.{jsonl,pgn,log}`. Frozen `n5.exe` with WDL15 in both arms; only candidate option TM07=1 differs. Threads=1, Hash=16, OwnBook=false, Move Overhead=0; paired `3+0.03`, concurrency=1, balanced 400-opening file, `claim_draw=False`; H0 −10 Elo, H1 0, alpha=beta=.05, max 500 pairs, min 30. At 10:01:46, 31 unique pairs had been durably saved; the runner was still active and had not reported a decision. A final result is pending. The separate prior contended run is excluded entirely.

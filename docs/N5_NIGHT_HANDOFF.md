@@ -1,6 +1,6 @@
 # Blackthink N5 night handoff
 
-Updated: 2026-12-13 05:53 MEZ  
+Updated: 2026-12-13 06:08 MEZ  
 Development branch: `codex/n5-acceptance-w39`. `main` untouched. No release tag or Lichess deployment.
 
 ## Decision
@@ -182,3 +182,8 @@ External `bt-n51-night3` PID 164 (+3.19 CPU s/6 s) and PID 4292 (+2.78 CPU s/6 s
 ## Resource checkpoint — 05:53 MEZ
 
 External `bt-n51-night3` PID 164 (+2.72 CPU s/6 s) and PID 4292 (+3.25 CPU s/6 s) remain active. GPU: 0%, 1,566 MiB, 42.21°C, 4.52/200 W. Total CPU counter unavailable. No own engine/test process active. Keep TM07's time-SPRT paused. Corrected the earlier handoff typo.
+
+
+## Resource checkpoint — 06:08 MEZ
+
+External `bt-n51-night3` PIDs rotated again; current active PIDs are 17096 (+2.91 CPU s/6 s) and 18948 (+2.97 CPU s/6 s). GPU 0%, 1,566 MiB, 42.18°C, 4.54/200 W. No own engine/test process active. Treat the worker family as active and do not start a time-SPRT until all instances naturally exit.

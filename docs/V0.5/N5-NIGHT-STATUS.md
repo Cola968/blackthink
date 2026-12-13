@@ -342,3 +342,8 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 
 - A0 vs WDL15 at 140 pairs /280 games: W/D/L 52/168/60; penta [3,44,54,36,3]; −9.9 Elo, 95% CI [−34.8,+14.8], LLR −0.31 (bounds −2.94,+2.94), forfeits 1/0. **INCONCLUSIVE.** State now continues past 140 pairs under the original 500-pair cap; no parameters changed.
 - The dev screen has already ruled out an immediate tactical-quality improvement for A0/B0 (see prior entry). These paired games estimate relative strength only; they do not upgrade absolute CCRL claims or reopen holdout.
+
+
+## 16:15 MEZ — A0 SPRT checkpoint
+
+- A0 vs WDL15 at 180 pairs /360 games: W/D/L 78/206/76; penta [4,51,69,51,5]; +1.9 Elo, 95% CI [−20.3,+24.2], LLR +0.54 (bounds −2.94,+2.94), forfeits 1/0. **INCONCLUSIVE.** Continue unchanged; B0 remains queued until this single SPRT ends.

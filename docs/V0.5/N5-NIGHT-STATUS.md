@@ -1,6 +1,6 @@
 # N5 night status
 
-Updated: 2026-12-13 02:23 MEZ  
+Updated: 2026-12-13 02:38 MEZ  
 Branch: `codex/n5-acceptance-w39`; `main` untouched.
 
 ## Current decision and completed test
@@ -50,3 +50,8 @@ C_R2 leads this diagnostic suite, but the result is not an Elo estimate. A compl
 ## 02:23 MEZ checkpoint
 
 TM07 remains built and functionally gated as documented above, but the paired time-SPRT is still **paused before a clean measurement**. A new six-second sample showed PID 9076 (+2.77 CPU s) and PID 21188 (+3.16 CPU s), both `bt-n51-night3`. Their ownership is unknown, so I have not interrupted them. The two preliminary pairs remain excluded. No own search/game/test process is active. The clean SPRT starts only after these workers end and a low-load sample confirms the host is available.
+
+
+## 02:38 MEZ checkpoint
+
+TM07 code/build/functional gates unchanged and successful; no clean time-SPRT result exists. A 6-second sample still showed PID 9076 (+3.08 CPU s) and PID 21188 (+2.88 CPU s), both external `bt-n51-night3`. Candidate/fastchess process check is empty. Preserve the two contended preliminary pairs as excluded; the new clean SPRT remains unstarted. No GuardKingPressure implementation is available in this branch or found by the repository search. Continue waiting without touching external processes.

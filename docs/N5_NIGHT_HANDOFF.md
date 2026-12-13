@@ -1,6 +1,6 @@
 # Blackthink N5 night handoff
 
-Updated: 2026-12-13 04:08 MEZ  
+Updated: 2026-12-13 04:23 MEZ  
 Development branch: `codex/n5-acceptance-w39`. `main` untouched. No release tag or Lichess deployment.
 
 ## Decision
@@ -157,3 +157,8 @@ Still active: `bt-n51-night3` PID 9076 (+2.97 CPU s/6 s) and PID 21188 (+2.92 CP
 ## Resource checkpoint — 04:08 MEZ
 
 Still active: `bt-n51-night3` PID 9076 (+2.94 CPU s/6 s) and PID 21188 (+3.02 CPU s/6 s). GPU snapshot 0%, 1,567 MiB, 42.21°C, 4.43/200 W. Total CPU counter unavailable. No own engine/test process active. Do not mix the initial contended pairs into a new TM07 run; begin with fresh state/PGN/log only after external work ends.
+
+
+## Resource checkpoint — 04:23 MEZ
+
+External `bt-n51-night3` PIDs 9076 (+2.81 CPU s/6 s) and 21188 (+3.11 CPU s/6 s) are still active. GPU: 0% utilization, 1,588 MiB, 43.59°C, 28.84/200 W at snapshot; this session started no GPU work. Total CPU counter unavailable. Continue holding the SPRT until external work completes and system load is checked.

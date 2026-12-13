@@ -330,3 +330,9 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 - A0 vs WDL15 is the only active SPRT. At latest poll: 50 durable pairs, 0–49. Last emitted aggregate at 40 pairs: W/D/L 13/48/19, penta [0,19,10,9,2], −26.1 Elo, 95% CI [−77.8,+24.4], LLR −0.32; one A0 time forfeit occurred in a 130-move game and is counted. Current forfeits remain 1 (candidate), 0 (baseline); test is early and inconclusive.
 - Conditions: identical N6 executable for both arms (`7db2e10a...`), 1 thread, Hash128, Move Overhead0, OwnBook false, WDL15 A vs A0, paired colors, balanced 400-opening file (SHA-256 `af027ff37a4efdeab2645cd7426efaF026d4f2b870fe28b83d9b0454a55cb59a`), 3+0.03, H0 −10/H1 0, α=β=.05, max500, concurrency1. State/PGN: `_n6-acceptance/sprt/A0-vs-A.{jsonl,pgn}`.
 - B0 comparison starts only after A0 reaches a decision or its cap. No other SPRT, training or N6 task is running from this session.
+
+
+## 15:50 MEZ — A0 SPRT checkpoint
+
+- A0 vs WDL15 at 100 pairs /200 games: W/D/L 39/115/46; penta [2,34,36,25,3]; −12.2 Elo, 95% CI [−42.5,+18.0], LLR −0.30 (bounds −2.94,+2.94). One candidate time forfeit remains counted; no additional forfeits. **INCONCLUSIVE, still running** under the fixed original setup.
+- The 504 dev screen remains unfavorable (A0 22/504 at 25k, 19/504 at 12ms vs A=19/504 both). Do not use this interim score as a final Elo conclusion. B0 waits for A0's decision/cap; no concurrent SPRTs.

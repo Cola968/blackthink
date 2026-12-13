@@ -1,9 +1,9 @@
 # N6 campaign status (auto, read-only monitor)
 
-Updated 2026-12-13 20:33:28 local
+Updated 2026-12-13 20:48:31 local
 
 - free disk C: 23.9 GiB
-- GPU util/mem/temp: 36 %, 2440 MiB, 54.56
+- GPU util/mem/temp: 38 %, 2487 MiB, 52.21
 - campaign.json present: True
 
 ## chain.log (last 12)

@@ -73,7 +73,10 @@ def run_block(a,index,ids,job,config_sha):
         return len(ids),0
     # A previous interruption may have left uncommitted output; replace only
     # after regenerating the identical immutable jobs with fresh TT per row.
-    cmd=[str(a.engine),"label-batch",str(a.net),str(a.nodes),str(a.hash),getattr(a,"policy","fresh")]
+    native=getattr(a,"native_workers",1)
+    cmd=[str(a.engine),"label-parallel" if native>1 else "label-batch",str(a.net),
+         str(a.nodes),str(a.hash),getattr(a,"policy","fresh")]
+    if native>1:cmd.append(str(native))
     proc=subprocess.run(cmd,input=job,capture_output=True,timeout=a.timeout)
     if proc.returncode:
         raise RuntimeError(f"native worker block {index} exit {proc.returncode}: {proc.stderr[-1000:]!r}")
@@ -84,7 +87,24 @@ def run_block(a,index,ids,job,config_sha):
     durable(receipt,(json.dumps(r,sort_keys=True)+"\n").encode())
     return len(ids),len(ids)
 
+def apply_tuning(a):
+    report=json.loads(a.tune_report.read_text())
+    expected={"engine_sha256":sha(a.engine),"net_sha256":sha(a.net),"input_sha256":sha(a.input),
+              "nodes":a.nodes,"hash_per_worker":a.hash,"policy":a.policy}
+    if any(report.get(k)!=v for k,v in expected.items()):raise ValueError("tuner configuration mismatch")
+    w=report["measured_winner"]
+    if w not in report["results"] or w["kind"] not in ("processes","threads") or not 1<=w["workers"]<=16:
+        raise ValueError("invalid tuner winner")
+    if len(w["rates"])<2 or min(w["rates"])<=0:raise ValueError("insufficient repeated measurement")
+    a.workers=w["workers"] if w["kind"]=="processes" else 1
+    a.native_workers=w["workers"] if w["kind"]=="threads" else 1
+    print(json.dumps({"selected_execution":w}),flush=True)
+
 def campaign(a):
+    if getattr(a,"tune_report",None):apply_tuning(a)
+    native=getattr(a,"native_workers",1)
+    if not 1<=native<=16 or (native>1 and (a.workers!=1 or native*a.hash>4096)):
+        raise ValueError("native mode needs one supervisor worker and <=4096 MiB total TT")
     if not 1<=a.workers<=16 or not 1<=a.block<=10000 or not 1<=a.hash<=1024 or not 1<=a.nodes or not 1<=a.timeout:
         raise ValueError("invalid limits")
     a.out.mkdir(parents=True,exist_ok=True)
@@ -138,6 +158,8 @@ def main():
         p.add_argument("--"+name,type=lambda s:Path(s).resolve(),required=True)
     for name,value in (("workers",12),("block",500),("nodes",40000),("hash",16),("timeout",300)):
         p.add_argument("--"+name,type=int,default=value)
+    p.add_argument("--tune-report",type=Path,help="apply measured winner for this pinned input/teacher")
+    p.add_argument("--native-workers",type=int,default=1,help="shared-network native threads; use --workers 1")
     p.add_argument("--policy",choices=("fresh","fresh-sparse"),default="fresh")
     p.add_argument("--max-blocks",type=int,default=0,help="verified prefix only; 0=whole input; extend same immutable campaign later")
     p.add_argument("--execute",action="store_true")

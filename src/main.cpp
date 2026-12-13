@@ -1,5 +1,11 @@
 #include <cstdlib>
 #include <array>
+#include <thread>
+#include <atomic>
+#include <exception>
+#include <mutex>
+#include <vector>
+#include <sstream>
 #include <algorithm>
 #include <cmath>
 #include <charconv>
@@ -140,10 +146,74 @@ int label_adaptive(int argc, char** argv) {
   }
   std::cout.flush(); return std::cin.bad() || !std::cout ? 5 : 0;
 }
+// Finite, bounded block of independent FENs. Load immutable network once;
+// every worker has its own search, evaluator stack, histories and TT.
+// Input order is preserved regardless of worker scheduling.
+int label_parallel(int argc, char** argv) {
+  if(argc!=7) return 2;
+  const std::string policy=argv[5];
+  if(policy!="fresh" && policy!="fresh-sparse") return 2;
+  auto number=[](std::string_view x,std::uint64_t& v){
+    const auto r=std::from_chars(x.data(),x.data()+x.size(),v);
+    return r.ec==std::errc{} && r.ptr==x.data()+x.size();
+  };
+  std::uint64_t nodes=0,hash=0,workers=0;
+  if(!number(argv[3],nodes)||!nodes||!number(argv[4],hash)||!hash||
+     !number(argv[6],workers)||!workers||workers>16||hash>1024||hash*workers>4096) return 2;
+  std::string err; auto net=bt::nnue::load_file(argv[2],err);
+  if(!net){std::cerr<<err<<'\n';return 2;}
+  struct Job {std::uint64_t id;bt::Position p;};
+  std::vector<Job> jobs;
+  std::string line;std::uint64_t previous=0;bool first=true;
+  while(std::getline(std::cin,line)){
+    if(!line.empty()&&line.back()=='\r')line.pop_back();
+    auto sep=line.find('\t');std::uint64_t id;bt::Position p;
+    if(jobs.size()>=10000||sep==std::string::npos||
+       !number(std::string_view(line).substr(0,sep),id)||(!first&&id<=previous)||
+       !p.set_fen(line.substr(sep+1))) return 3;
+    first=false;previous=id;jobs.push_back({id,p});
+  }
+  if(std::cin.bad()||jobs.empty())return 3;
+  std::vector<std::string> results(jobs.size());
+  std::atomic<std::size_t> next{0};std::atomic<bool> failed{false};
+  std::mutex err_mtx;std::string worker_error;
+  auto run=[&]{
+    try{
+      auto search=std::make_unique<bt::Search>(hash);
+      search->ev_.set_network(net);
+      if(policy=="fresh-sparse")search->tt.enable_sparse_clear();
+      bt::Limits lim;lim.nodes=nodes;
+      while(!failed.load(std::memory_order_relaxed)){
+        const auto i=next.fetch_add(1,std::memory_order_relaxed);
+        if(i>=jobs.size())break;
+        const auto& job=jobs[i]; auto p=job.p;
+        search->clear();search->stop=false;
+        auto r=search->run(p,{},lim);
+        bt::MoveList legal;bt::generate_legal(p,legal);
+        bool found=false;for(auto m:legal)if(m==r.best)found=true;
+        if(!found||r.depth<1)throw std::runtime_error("no completed legal result for job "+std::to_string(job.id));
+        results[i]=std::to_string(job.id)+'\t'+bt::format_score(r.score)+'\t'+
+                   std::to_string(r.depth)+'\t'+r.best.str()+'\t'+std::to_string(r.nodes)+'\n';
+      }
+    }catch(const std::exception& e){
+      std::lock_guard<std::mutex> lock(err_mtx);worker_error=e.what();failed=true;
+    }catch(...){failed=true;}
+  };
+  // jthread joins even when creating a later thread throws.
+  try{
+    std::vector<std::jthread> pool;
+    const auto count=std::min<std::size_t>(workers,jobs.size());
+    for(std::size_t i=0;i<count;++i)pool.emplace_back(run);
+  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 4;}
+  if(failed){std::cerr<<worker_error<<'\n';return 4;}
+  for(const auto& r:results){if(r.empty())return 4;std::cout<<r;}
+  std::cout.flush();return std::cout?0:5;
+}
 } // namespace
 
 int main(int argc, char** argv) {
   std::ios::sync_with_stdio(false);
+  if (argc > 1 && std::string(argv[1]) == "label-parallel") return label_parallel(argc,argv);
   if (argc > 1 && std::string(argv[1]) == "label-adaptive") return label_adaptive(argc,argv);
   if (argc > 1 && std::string(argv[1]) == "label-batch") return label_batch(argc,argv);
   if (argc > 1 && std::string(argv[1]) == "bench") {

@@ -40,6 +40,10 @@ class Uci {
   std::shared_ptr<const nnue::Network> net_;  // null = classical evaluation
 };
 
+// Strict shared search-parameter lookup for offline teacher jobs. Unlike UCI,
+// reject out-of-range values instead of silently clamping.
+bool set_search_parameter(SearchParams& params, const std::string& name, int value);
+
 // Fixed-depth search over a built-in position set; prints node totals (deterministic).
 std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net = nullptr, const SearchParams* params = nullptr);  // params: UCI-configured search options (null = defaults)
 }  // namespace bt

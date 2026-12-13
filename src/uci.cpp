@@ -69,6 +69,12 @@ const Tunable* find_tunable(const std::string& n) {
 }
 }  // namespace
 
+bool set_search_parameter(SearchParams& params, const std::string& name, int value) {
+  const Tunable* t = find_tunable(name);
+  if (!t || value < t->lo || value > t->hi) return false;
+  params.*(t->field) = value;
+  return true;
+}
 
 Uci::~Uci() { stop_search(); }
 

@@ -136,6 +136,7 @@ std::string json_str(const std::string& s) { return "\"" + s + "\""; }
 int main(int argc, char** argv) try {
   std::uint64_t nodes = 2000, fast_nodes = 0;
   std::string eval_file, btd_dir;
+  SearchParams teacher_params;
   std::uint64_t split_seed = 0, start_block = 0, block_games = 500;
   unsigned validation_percent = 10;
   int hash_mb = 16, random_plies = 8, max_plies = 300, sample_every = 3;
@@ -149,6 +150,16 @@ int main(int argc, char** argv) try {
     else if (!std::strcmp(argv[i], "--start-block")) start_block = std::stoull(next());
     else if (!std::strcmp(argv[i], "--block-games")) block_games = std::stoull(next());
     else if (!std::strcmp(argv[i], "--validation-percent")) validation_percent = std::stoul(next());
+    else if (!std::strcmp(argv[i], "--param")) {
+      const std::string arg = next();
+      const auto eq = arg.find('=');
+      if (eq == std::string::npos) throw std::invalid_argument("expected --param Name=Value");
+      const auto value = arg.substr(eq+1);
+      std::size_t parsed = 0;
+      const int n = std::stoi(value, &parsed);
+      if (parsed != value.size() || !set_search_parameter(teacher_params, arg.substr(0, eq), n))
+        throw std::invalid_argument("invalid teacher parameter: " + arg);
+    }
     else if (!std::strcmp(argv[i], "--hash")) hash_mb = std::atoi(next());
     else if (!std::strcmp(argv[i], "--random-plies")) random_plies = std::atoi(next());
     else if (!std::strcmp(argv[i], "--max-plies")) max_plies = std::atoi(next());
@@ -179,12 +190,18 @@ int main(int argc, char** argv) try {
       std::string tok;
       while (is >> tok) {
         if (tok == "-") continue;
+        if (blocks && g.over()) throw std::invalid_argument("opening continues after terminal position");
         Move m = parse_uci_move(g.pos, tok);
         if (m == Move()) { std::fprintf(stderr, "game %lld: illegal opening move %s\n", index, tok.c_str()); return 3; }
         g.play(m);
       }
     }
+    if (blocks && (int(g.moves.size()) > random_plies ||
+                   (int(g.moves.size()) < random_plies && !g.over())))
+      throw std::invalid_argument("opening length does not match random_plies");
     Search search{std::size_t(hash_mb)};  // fresh, zero-initialized TT and heuristics, once per game
+    search.params = teacher_params;
+    search.apply_params();
     if (net) search.ev_.set_network(net);
     std::string samples;
     std::vector<data::Record> rows;

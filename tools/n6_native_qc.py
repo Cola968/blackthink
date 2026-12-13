@@ -13,6 +13,7 @@ import tempfile
 
 RECORD = struct.Struct('<Q16shBBI')
 BLOCK = re.compile(r'block-\d+$')
+REASONS = {'checkmate','stalemate','insufficient','75','50','50claim','threefold','threefold-next','ply-limit'}
 
 def sha(path):
     with path.open('rb') as f:
@@ -60,11 +61,12 @@ def run(roots, out, excludes, seed, percent):
                         g, split, winner, rows, reason = line.rstrip('\n').split('\t')
                         g, split, winner, rows = map(int,(g,split,winner,rows))
                         if not (previous < g <= 0xffffffff and split == expected_split(seed,g,percent)
-                                and winner in (-2,-1,0,1) and rows >= 0 and (winner != -2 or rows == 0)
+                                and reason in REASONS and winner in (-2,-1,0,1) and rows >= 0 and (winner != -2 or rows == 0)
                                 and (winner == -2) == (reason == 'ply-limit')
                                 and (winner in (0,1)) == (reason == 'checkmate')):
                             raise ValueError(f'invalid ledger {b}: {line}')
                         db.execute('INSERT INTO games VALUES (?)',(g,)); previous = g
+                    if previous < 0: raise ValueError(f'empty completed ledger {b}')
                 db.commit()
             stats = {}; sources = []
             # Validation first, as in nnue_pack.py; same key never appears in both splits.

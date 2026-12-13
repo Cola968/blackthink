@@ -1,28 +1,36 @@
 # N6 standard-development handoff — 2026-12-13
 
-Owner: Claude handles the current H512 pilot, data generation and training. Codex handles the later quality/strength acceptance, engine integration and external calibration. This document follows the latest user direction and supersedes conflicting older 5M targeted/spike-profile plans for the next campaign. No changes to main, release, or Lichess activation.
+Owner: Claude handles the current H512 pilot, data generation and training. Codex handles the later quality/strength acceptance, engine integration and external calibration. No changes to main, release, or Lichess activation.
 
 ## Current pilot and resource custody
 
-- Claude's Windows build branch is `claude/n6-pilot5-winbuild`, current head observed at `dcafba68ada8903c9179a981c0e40af23c80a49f` (Windows C++20 shared_ptr::unique build fix).
-- The user states H512 pilot training is running. Codex has not interrupted it, started any build/search/SPRT, or attempted to free CPU/GPU.
-- The local Codex handoff manifest is `_n51-live-package-prep/N6-5M-HANDOFF.json`, still `status=waiting_for_claude`, `cpu_release_confirmed=false`; the idle watcher is waiting at PID recorded in `_n51-live-package-prep/watcher.pid`. Claude must populate exact paths, hashes, commands and set `cpu_release_confirmed=true` after the pilot is done. Until then Codex starts no CPU-heavy work.
-- No current pilot loss/step count, percentage, throughput or ETA is claimed without Claude's durable training log/checkpoint.
+- Claude's Windows build branch was observed at `claude/n6-pilot5-winbuild`, commit `dcafba68ada8903c9179a981c0e40af23c80a49f` (Windows C++20 shared_ptr::unique build fix).
+- The user says H512 pilot training is running. Codex has not interrupted it, started a build/search/SPRT, or tried to free CPU/GPU.
+- As of 2026-12-13 20:06 MEZ, no completed H512 handoff or exclusive CPU release is present. Current local manifest remains `status=waiting_for_claude`, `cpu_release_confirmed=false`.
+- Do not infer completion, throughput, percentage or ETA without Claude's durable report.
 
-## H512 pilot gates Codex will run, serially after handoff
+## Latest H512 acceptance scope
 
-1. Reuse final checkpoint and matching pack for Q3 export; verify exported NNUE against production inference.
-2. Score the complete frozen 504 suite at both 25,000 nodes and 12 ms using an independent Stockfish judge. Target: at most 8 gross errors in each budget.
-3. Audit exact packed train/validation keys against all 515 holdout keys and all 504 test positions before opening the holdout; the current prospective 515 manifest says `training_overlap_verified=false`.
-4. Score the independent holdout only after the exclusion audit passes. Report rescued, newly introduced and remaining blunders separately.
-5. Run one paired SPRT against the frozen N5.1 reference, using pre-registered settings and raw games/PGN. Inconclusive is not a pass.
-6. Run external calibrated-strength preparation only with verified opponent versions/licenses and dated ratings. Report relative engine SPRTs separately from CCRL-calibrated estimates.
+The latest user instruction narrows the next Codex run to this bounded pilot acceptance, with a hard 60-minute total budget:
 
-No extra recovery training is planned if the pilot misses 8/504. Preserve its artifacts and proceed with the standard data scaling after the pilot gate.
+1. Wait for Claude's completed manifest: H512 network and engine paths/hashes; Q3 and production NNUE parity already passed; training provenance; an actually independent holdout suite with explicit holdout-exclusion evidence; recorded UCI options; and positive exclusive CPU release.
+2. Preserve the strongest confirmed N5.1 candidate as read-only reference, including binary, C_R2, UCI/Syzygy settings, prior SPRT records and SHA-256 manifest. The local frozen reference is `_references/N5.1-C_R2-449H1-2026-12-13`; all nine manifest hashes were recomputed and match.
+3. Score the frozen 504-position development suite at 25,000 nodes and 12 ms; report NPS and rescued/new/remaining gross errors separately. Score the independent holdout only after the exclusion proof is verified.
+4. Run one compact paired time SPRT against that frozen N5.1 reference. Start with four concurrent match workers, one engine thread each; increase concurrency only if timing stability is demonstrated. Total acceptance wall time is capped at 60 minutes. An undecided or timed-out SPRT is `INCONCLUSIVE`, never a pass.
+5. Write an explicit CPU-return handoff to Claude when the bounded acceptance stops or completes. No release, live deployment, or CCRL submission is part of this run.
 
-## Next data campaign — standard recipe only
+The local manifest contract is schema 2 with exactly these acceptance stages, in order: `dev_25k`, `dev_12ms`, `holdout`, `strength_sprt`. It excludes redundant Q3/parity reruns and external calibration. The old idle monitor was stopped because its stage list conflicted with this scope.
 
-After the pilot is closed, Claude owns a resumable campaign for 25 million **unique** training positions, with possible expansion to 50 million only after measured value:
+## Current technical execution status
+
+- N5.1 reference: frozen locally and hash-verified; accepted historical combo SPRT was +12.8 Elo with 95% CI −2.4..+28.0 over 449 pairs versus bb33250 + WDL15. This was historical relative evidence, not an absolute CCRL rating.
+- H512 tests/SPRT: not started; waiting for Claude handoff and CPU release.
+- The current sandbox has no Python interpreter available (`py -0p` reports none, and no workspace python.exe is present). The revised Python watcher therefore has not been launched or syntax-checked here. No CPU-intensive task was started. Resolve this only after handoff, using Claude's known interpreter or a suitable available runner; do not install dependencies or consume training resources.
+- Main, tags, live Lichess and CCRL submission remain untouched.
+
+## Next data campaign after pilot
+
+Claude owns the standard resumable campaign for 25 million unique training positions, with possible expansion to 50 million only after measured value:
 
 - Own teacher and verified binary/net hashes; own selfplay with randomized openings.
 - Initial search budget 8,000–10,000 nodes per sampled position.
@@ -36,7 +44,7 @@ Train BT-A2 H512 from scratch using the agreed standard MSE objective on transfo
 
 ## Search work after network selection
 
-Codex will take the strongest confirmed network, then test one already implemented mechanism at a time: Correction History, Singular Extensions, Continuation History, Threat Awareness, IIR, then other existing candidates. No bundled patch and no SPRT during Claude's workload.
+After Claude owns data generation, Codex may prepare documentation and harnesses for already-existing candidates without CPU-heavy tests. Test one mechanism at a time only after resource handoff: Correction History, Singular Extensions, Continuation History, Threat Awareness, IIR, then other existing candidates. No new mechanisms and no SPRT during Claude's workload.
 
 For live-game throughput qualification, first measure four concurrent single-thread games; evaluate 6/8 only afterward at stable measured aggregate throughput. No bot deployment without explicit owner approval.
 
@@ -46,7 +54,8 @@ Read-only local reference: `_references/N5.1-C_R2-449H1-2026-12-13`. It includes
 
 ## Status at handoff
 
-- H512 pilot: user-reported running; no durable completion manifest seen yet.
+- H512 pilot: user-reported running; no durable completion manifest seen.
 - Codex tests/SPRTs: not started; no CPU/GPU competition.
-- N5.1 reference: copied to a separate read-only folder; files have read-only attributes and SHA-256 manifest.
+- N5.1 reference: read-only and hash verified.
+- Watcher: old idle Python watcher stopped; replacement acceptance contract prepared locally but cannot launch until a Python runtime is available.
 - Main, tags, live Lichess and CCRL submission: untouched.

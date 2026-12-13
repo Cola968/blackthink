@@ -296,3 +296,9 @@ The single combined-candidate SPRT is unchanged. At 200 pairs /400 games: W/D/L 
 
 - N5.1 combined SPRT at 360 pairs /720 games: W/D/L 164/411/145; penta [14,86,151,85,24]; +9.2 Elo, 95% CI [−7.8,+26.2], LLR +1.89 (bounds −2.94,+2.94), forfeits 0/0. **INCONCLUSIVE so far; still running unchanged** to a valid SPRT decision or 500-pair limit.
 - Claude's N6 chain remains responsible for pure-pack construction and sequential A0/B0 CUDA training. Raw data is already verified (2.25M labels, 0 rejects); Codex has not launched N6 training or another SPRT. When N5 ends, let Claude's chain finish its build/pack/train/Q3/dev steps before taking the CPU for independent A0/B0 acceptance.
+
+
+## 14:52 MEZ checkpoint
+
+- N5.1 combined SPRT at 400 pairs /800 games: W/D/L 179/460/161; penta [17,90,177,90,26]; +7.8 Elo, 95% CI [−8.1,+23.8], LLR +1.93 (bounds −2.94,+2.94), forfeits 0/0. **INCONCLUSIVE; continues unchanged** toward its regular boundary or 500 pairs. The durable JSONL has advanced to 405 unique pair records at the latest poll.
+- N6 remains with Claude's automation; no duplicate data prep, GPU training, or SPRT has been launched here. After the chain completes, this session will perform the distinct A0/B0 acceptance screen and direct strength comparison without overlapping CPU jobs.

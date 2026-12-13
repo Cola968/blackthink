@@ -39,12 +39,22 @@ class Evaluator {
   // BT-A2 statistics (tests/benchmarks): king moves that needed a refresh, and how many of them were answered by a Finny-table update.
   long refreshes() const { return refreshes_; }
   long finny_hits() const { return finny_hits_; }
-  const std::int16_t* top_acc(int perspective) const { return acc_ptr(top_, perspective); }
+  const std::int16_t* top_acc(int perspective) const { return materialize(top_, perspective); }
 
  private:
   std::int16_t* acc_ptr(int idx, int persp) const {
     return const_cast<std::int16_t*>(stack_.get()) + (std::size_t(idx) * 2 + persp) * hidden_;
   }
+  // The slot belongs to a real move; null moves alias their predecessor.
+  // A king-bucket refresh can materialize one perspective independently.
+  struct Frame {
+    nnue::FeatureDelta delta[2];
+    int source[2] = {0, 0};
+    bool ready[2] = {false, false};
+    bool eval_ready[2] = {false, false};
+    int raw_eval[2] = {0, 0};
+  };
+  const std::int16_t* materialize(int idx, int persp) const;
   // Finny tables (BT-A2): per perspective and (king bucket, mirror) slot the accumulator of the last refresh and the piece bitboards it
   // was computed for; a king-bucket change updates that entry by the piece difference instead of summing up to 32 rows from scratch.
   void finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst);
@@ -59,5 +69,6 @@ class Evaluator {
   int top_ = 0;
   bool hybrid_ = false;
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
+  mutable Frame frames_[STACK_SIZE];
 };
 }  // namespace bt

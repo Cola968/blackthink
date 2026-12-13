@@ -54,9 +54,23 @@ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* d
   std::memcpy(dst, acc, std::size_t(hidden_) * sizeof(std::int16_t));
 }
 
+const std::int16_t* Evaluator::materialize(int idx, int persp) const {
+  const int real = frames_[idx].source[persp];
+  auto& frame = frames_[real];
+  if (!frame.ready[persp]) {
+    const auto* parent = materialize(real - 1, persp);
+    nnue::update(*net_, acc_ptr(real, persp), parent, frame.delta[persp]);
+    frame.ready[persp] = true;
+  }
+  return acc_ptr(real, persp);
+}
+
 void Evaluator::reset(const Position& root) {
   top_ = 0;
   if (!net_) return;
+  frames_[0].source[0] = frames_[0].source[1] = 0;
+  frames_[0].ready[0] = frames_[0].ready[1] = true;
+  frames_[0].eval_ready[0] = frames_[0].eval_ready[1] = false;
   if (net_->king_buckets()) {
     U64 bb[12];
     for (int c = 0; c < 2; ++c)
@@ -92,44 +106,51 @@ void Evaluator::push(const Position& before, Move m) {
     sub_p[ns] = make_piece(us, ROOK); sub_s[ns++] = to - 2;
     add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
   }
+  auto& frame = frames_[top_ + 1];
+  frame.source[0] = frame.source[1] = top_ + 1;
+  frame.ready[0] = frame.ready[1] = false;
+  frame.eval_ready[0] = frame.eval_ready[1] = false;
   if (net_->king_buckets()) {
-    U64 bb[12];
-    for (int c = 0; c < 2; ++c)
-      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
-    for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
-    for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
     for (int persp = 0; persp < 2; ++persp) {
       const int kb = before.king_sq(Color(persp));
       const bool king_moved = p == make_piece(Color(persp), KING);
       const int ka = king_moved ? to : kb;
-      const nnue::KingState ks_old = nnue::king_state(persp, kb), ks_new = nnue::king_state(persp, ka);
-      if (king_moved && ks_old.slot() != ks_new.slot()) {
+      const nnue::KingState ks_new = nnue::king_state(persp, ka);
+      // Build the post-move board only for the rare changed king bucket,
+      // not for every move. At most one perspective changes its king.
+      if (king_moved && nnue::king_state(persp,kb).slot() != ks_new.slot()) {
+        U64 bb[12];
+        for (int c = 0; c < 2; ++c)
+          for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
+        for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
+        for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
         finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
+        frame.ready[persp] = true;
         continue;
       }
-      nnue::FeatureDelta d;
+      auto& d = frame.delta[persp];
       d.n_sub = ns; d.n_add = na;
       for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
       for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
-      nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
     }
     ++top_;
     return;
   }
   for (int persp = 0; persp < 2; ++persp) {
-    nnue::FeatureDelta d;
+    auto& d = frame.delta[persp];
     d.n_sub = ns; d.n_add = na;
     for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index(persp, sub_p[k], sub_s[k]);
     for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index(persp, add_p[k], add_s[k]);
-    nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
   }
   ++top_;
 }
 
 void Evaluator::push_null() {
   if (!net_) return;
-  for (int persp = 0; persp < 2; ++persp)
-    std::memcpy(acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t));
+  // Board features do not change. Both perspectives alias the same previous
+  // real slots (even if still pending); no accumulator memcpy is necessary.
+  frames_[top_ + 1].source[0] = frames_[top_].source[0];
+  frames_[top_ + 1].source[1] = frames_[top_].source[1];
   ++top_;
 }
 
@@ -141,7 +162,16 @@ int Evaluator::evaluate(const Position& pos) const {
   if (!net_) return bt::evaluate(pos);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
-  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
+  // The board and material bucket are unchanged by null moves. Cache one
+  // raw NNUE score per real stack slot and side; PVS/LMR re-searches can
+  // revisit a slot. Real pushes and reset invalidate both sides. Hybrid
+  // classical score is deliberately computed separately.
+  auto& real = frames_[frames_[top_].source[0]];
+  if (!real.eval_ready[stm]) {
+    real.raw_eval[stm] = nnue::evaluate(*net_, materialize(top_, stm), materialize(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
+    real.eval_ready[stm] = true;
+  }
+  const int v = real.raw_eval[stm];
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
   return hybrid_ ? v + bt::evaluate(pos) : v;
 }
@@ -153,7 +183,7 @@ bool Evaluator::top_matches_refresh(const Position& pos) const {
   for (int persp = 0; persp < 2; ++persp) {
     int n = nnue::active_features(pos, persp, f, net_->king_buckets());
     nnue::refresh_scalar(*net_, ref.data(), f, n);  // independent scalar reference
-    if (std::memcmp(ref.data(), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t)) != 0) return false;
+    if (std::memcmp(ref.data(), materialize(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t)) != 0) return false;
   }
   return true;
 }

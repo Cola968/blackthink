@@ -72,11 +72,28 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
 std::shared_ptr<const Network> load_file(const std::string& path, std::string& error);
 
 // ---- features ----
-int feature_index(int perspective, int piece, int sq);  // CONTRACT.md section 1
-// BT-A2 (docs/V0.5/N4-ARCH.md): king bucket and file mirroring come from the perspective's own king square `ksq`.
 struct KingState { int bucket = 0; bool mirror = false; int slot() const { return bucket * 2 + (mirror ? 1 : 0); } };
-KingState king_state(int perspective, int ksq);
-int feature_index_kb(int perspective, int piece, int sq, KingState ks);
+inline int feature_index(int perspective, int piece, int sq) {
+  const int rel = color_of(piece) == perspective ? 0 : 1;
+  const int oriented = perspective == WHITE ? sq : (sq ^ 56);
+  return rel * 384 + type_of(piece) * 64 + oriented;
+}
+
+inline KingState king_state(int perspective, int ksq) {
+  int o = perspective == WHITE ? ksq : (ksq ^ 56);  // own side at the bottom
+  KingState ks;                                       // no mirroring: a BT-A1 net widens exactly (docs/V0.5/N4-ARCH.md)
+  ks.mirror = false;
+  ks.bucket = ((o >> 3) >> 1) * 2 + ((o & 7) >> 2);   // 4 rank pairs x 2 board halves (files a-d / e-h)
+  return ks;
+}
+
+inline int feature_index_kb(int perspective, int piece, int sq, KingState ks) {
+  const int rel = color_of(piece) == perspective ? 0 : 1;
+  int oriented = perspective == WHITE ? sq : (sq ^ 56);
+  if (ks.mirror) oriented ^= 7;
+  return ks.bucket * NUM_FEATURES + rel * 384 + type_of(piece) * 64 + oriented;
+}
+
 int output_bucket(const Position& pos, std::uint32_t scheme = BUCKETS_PIECE_COUNT);
 // Active feature indices of `pos` for `perspective` (ascending piece order of the board scan); returns the count.
 int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false);

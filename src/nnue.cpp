@@ -34,34 +34,13 @@ template AlignedPtr<std::int16_t> aligned_array<std::int16_t>(std::size_t);
 template AlignedPtr<std::int32_t> aligned_array<std::int32_t>(std::size_t);
 
 // ------------------------------------------------------------------ features
-int feature_index(int perspective, int piece, int sq) {
-  const int rel = color_of(piece) == perspective ? 0 : 1;
-  const int oriented = perspective == WHITE ? sq : (sq ^ 56);
-  return rel * 384 + type_of(piece) * 64 + oriented;
-}
-
-KingState king_state(int perspective, int ksq) {
-  int o = perspective == WHITE ? ksq : (ksq ^ 56);  // own side at the bottom
-  KingState ks;                                       // no mirroring: a BT-A1 net widens exactly (docs/V0.5/N4-ARCH.md)
-  ks.mirror = false;
-  ks.bucket = ((o >> 3) >> 1) * 2 + ((o & 7) >> 2);   // 4 rank pairs x 2 board halves (files a-d / e-h)
-  return ks;
-}
-
-int feature_index_kb(int perspective, int piece, int sq, KingState ks) {
-  const int rel = color_of(piece) == perspective ? 0 : 1;
-  int oriented = perspective == WHITE ? sq : (sq ^ 56);
-  if (ks.mirror) oriented ^= 7;
-  return ks.bucket * NUM_FEATURES + rel * 384 + type_of(piece) * 64 + oriented;
-}
-
 int output_bucket(const Position& pos, std::uint32_t scheme) {
   if (scheme == BUCKETS_NON_PAWN_MATERIAL) {
     // knight/bishop 3, rook 5, queen 9, both sides (0..62) -> 8 buckets of width 8 (pawns do not count)
-    const int npm = 3 * __builtin_popcountll(pos.pieces(WHITE, KNIGHT) | pos.pieces(WHITE, BISHOP)) +
-                    3 * __builtin_popcountll(pos.pieces(BLACK, KNIGHT) | pos.pieces(BLACK, BISHOP)) +
-                    5 * (__builtin_popcountll(pos.pieces(WHITE, ROOK)) + __builtin_popcountll(pos.pieces(BLACK, ROOK))) +
-                    9 * (__builtin_popcountll(pos.pieces(WHITE, QUEEN)) + __builtin_popcountll(pos.pieces(BLACK, QUEEN)));
+    const int npm = 3 * __builtin_popcountll(pos.pieces(WHITE, KNIGHT) | pos.pieces(WHITE, BISHOP) |
+                                                pos.pieces(BLACK, KNIGHT) | pos.pieces(BLACK, BISHOP)) +
+                    5 * __builtin_popcountll(pos.pieces(WHITE, ROOK) | pos.pieces(BLACK, ROOK)) +
+                    9 * __builtin_popcountll(pos.pieces(WHITE, QUEEN) | pos.pieces(BLACK, QUEEN));
     return std::clamp(npm / 8, 0, BUCKETS - 1);
   }
   int n = __builtin_popcountll(pos.occupied());

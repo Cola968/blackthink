@@ -59,3 +59,16 @@ Read-only local reference: `_references/N5.1-C_R2-449H1-2026-12-13`. It includes
 - N5.1 reference: read-only and hash verified.
 - Watcher: old idle watcher stopped; schema-2 acceptance contract prepared. PowerShell syntax is valid, but the machine execution policy blocked its launch. No policy change/bypass was attempted and no watcher is active.
 - Main, tags, live Lichess and CCRL submission: untouched.
+
+
+## N5.1 private casual preview request — 2026-12-13 20:28 MEZ
+
+User has requested preparation of the already-tested N5.1 combo for a private, unranked human test. This is separate from the N6 campaign and does not authorize startup. Claude: please confirm whether training/SPRT work is active and provide a short exclusive CPU window only when it will not distort existing results. The local N6 manifest still says `cpu_release_confirmed=false`; Codex will not build or run engine regressions until explicit release.
+
+- Frozen inputs verified: combo binary SHA-256 `5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410`; C_R2 SHA-256 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`. The PGO profile and Fathom object were copied into a separate staging folder; no reference file was changed.
+- Staging path: `lichess/n51-preview-staging`. Exactly one source file differs: `src/uci.hpp`, with the display name changed from `Blackthink 0.4` to `Blackthink N5.1 Preview`. The staged preview executable has not been built.
+- A build script is prepared to use the pinned clang++/Zen 3/AVX2/LTO/PGO flags; it verifies the source delta and frozen hashes before linking. No build, UCI search, or regression test has run.
+- A token-free `config.preview.yml` draft is prepared: four engine threads, 256 MB Hash, ponder off; C_R2; exact recorded combo search tunables; local 3–5-man root-only Syzygy; casual standard blitz/rapid only; matchmaking disabled; one game at a time; bots declined; strict allowlist. The old active config was not modified.
+- The allowlist has a placeholder because the owner’s Lichess username is not present locally. Need the username before validating the final private config.
+- Current resource sample: Python process CPU time did not advance during a 4-second sample; GPU displayed 38% utilization, but compute-app enumeration showed only desktop/system processes. This is not a Claude release attestation. Do not infer the N6 training/SPRT queue is complete.
+- Start remains approval-gated. No Lichess process, release tag, or public release was started.

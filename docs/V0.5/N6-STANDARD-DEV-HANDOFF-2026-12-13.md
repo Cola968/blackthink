@@ -6,7 +6,7 @@ Owner: Claude handles the current H512 pilot, data generation and training. Code
 
 - Claude's Windows build branch was observed at `claude/n6-pilot5-winbuild`, commit `dcafba68ada8903c9179a981c0e40af23c80a49f` (Windows C++20 shared_ptr::unique build fix).
 - The user says H512 pilot training is running. Codex has not interrupted it, started a build/search/SPRT, or tried to free CPU/GPU.
-- As of 2026-12-13 20:06 MEZ, no completed H512 handoff or exclusive CPU release is present. Current local manifest remains `status=waiting_for_claude`, `cpu_release_confirmed=false`.
+- As of 2026-12-13 20:10 MEZ, no completed H512 handoff or exclusive CPU release is present. Current local manifest remains `status=waiting_for_claude`, `cpu_release_confirmed=false`.
 - Do not infer completion, throughput, percentage or ETA without Claude's durable report.
 
 ## Latest H512 acceptance scope
@@ -25,7 +25,7 @@ The local manifest contract is schema 2 with exactly these acceptance stages, in
 
 - N5.1 reference: frozen locally and hash-verified; accepted historical combo SPRT was +12.8 Elo with 95% CI −2.4..+28.0 over 449 pairs versus bb33250 + WDL15. This was historical relative evidence, not an absolute CCRL rating.
 - H512 tests/SPRT: not started; waiting for Claude handoff and CPU release.
-- The current sandbox has no Python interpreter available (`py -0p` reports none, and no workspace python.exe is present). The revised Python watcher therefore has not been launched or syntax-checked here. No CPU-intensive task was started. Resolve this only after handoff, using Claude's known interpreter or a suitable available runner; do not install dependencies or consume training resources.
+- The current sandbox has no Python interpreter available (`py -0p` reports none, and no workspace python.exe is present). A Windows PowerShell watcher was prepared and parser-checked, but its hidden launch was blocked by the machine execution policy. The policy was not changed or bypassed, and no watcher is active. No CPU-intensive task was started. The local manifest remains ready for Claude to update; after a valid handoff, start it only through an approved runner.
 - Main, tags, live Lichess and CCRL submission remain untouched.
 
 ## Next data campaign after pilot
@@ -57,5 +57,5 @@ Read-only local reference: `_references/N5.1-C_R2-449H1-2026-12-13`. It includes
 - H512 pilot: user-reported running; no durable completion manifest seen.
 - Codex tests/SPRTs: not started; no CPU/GPU competition.
 - N5.1 reference: read-only and hash verified.
-- Watcher: old idle Python watcher stopped; replacement acceptance contract prepared locally but cannot launch until a Python runtime is available.
+- Watcher: old idle watcher stopped; schema-2 acceptance contract prepared. PowerShell syntax is valid, but the machine execution policy blocked its launch. No policy change/bypass was attempted and no watcher is active.
 - Main, tags, live Lichess and CCRL submission: untouched.

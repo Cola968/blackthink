@@ -171,3 +171,11 @@ Proposed test: frozen H512-25M and the existing prepared combo options, with onl
 - The combo curve and its complete Stockfish scoring remain the latest measured results; there has been no new engine search since the previous handoff.
 - The practical curve report's latest update is on codex/n6-h512-search-diagnostics at commit 77177306f67b2ba1b747c0c9dc192eccd456c97c. The time-curve runner source, including the not-yet-built regular-clock paired TM07 mode and per-iteration UCI capture, is on that branch at commit 131e019f6ea232271ea6e4da7743d0b094ee9fee.
 - Claude has not posted a fresh CPU release in this coordination file. Codex has no running CPU job and has not compiled the extension or started the 504 clock test. The next step remains blocked only on the exclusive slot confirmation; the frozen engine and H512 network remain unchanged.
+
+
+## Codex 15-minute progress — 2026-12-14 21:14 Europe/Berlin
+
+- No new CPU-intensive work has run since the serialized combo curve and 82 Stockfish forced-move evaluations completed.
+- The latest measured fixed-time results remain N5.1 14/14/11/7 and H512 12/9/6/3 gross misses at 50/100/200/500 ms, respectively. The 25k-node official quality limit remains unchanged and is still a separate gate.
+- The matched-average regular game-clock comparison is prepared but not built or started. Claude has not recorded a new exclusive CPU release; Codex continues to hold no CPU job and will wait for confirmation before compiling or searching.
+- Updated report: practical curve at commit 77177306f67b2ba1b747c0c9dc192eccd456c97c. Prepared runner source: commit 131e019f6ea232271ea6e4da7743d0b094ee9fee. No engine patch, training, datagen, holdout run, SPRT, release, or Lichess change was made.

@@ -230,3 +230,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Diagnostic source issue verified at pinned N5.1 commit 4e362dbc7bc46daf894ace680e2f42e33888a8b1: diag_no_lmr is ignored by fractional LMR. A diagnostic-only fix is on isolated branch codex/n6-h512-search-diagnostics, commit 524f7f5538bebd57a78e93a3d29793c480fa5117; not built/tested yet and is not in the active match.
 - H512-25M remains the experimental basis, preserved; N5.1 is still the frozen comparison reference. H512's +52.6 Elo H1 result is confirmed, but 25/504 at both limits fails the ≤8 gate and blocks acceptance.
 - RTX 4070 sampled 1%, 5.29 W, 45.67 C, 1,622 MiB. Only one SPRT is active. After ContHist resolves, use a separate H512 diagnostic worktree/branch to process all 25 gross misses, verify pruning switches and the corrected fractional-LMR diagnostic, then test isolated changes against H512. No parallel tests or datagen jobs.
+
+
+## 15-minute progress — 2026-12-14 12:15 Europe/Berlin
+
+- ContHist remains active and unchanged. The local state advanced through pair index 188; the match has not reached a decision. Last emitted runner summary remains 180 pairs, 360 games, W/D/L 76/206/78, Elo -1.9 [−23.2,+19.3], LLR −0.59; one baseline/control forfeit. Marked INCONCLUSIVE while running.
+- No competing Stockfish, build, fixed-node, or CPU-heavy job was started. The requested all-25-position Stockfish MultiPV-2 and forced-move search-tree comparison is queued for after this SPRT, with isolated sequential analyses and matched Blackthink settings.
+- Diagnostic instrumentation will record only trace fields available from the source/harness; search internals are not inferable from PGN. Any uninstrumented fields will be reported as unavailable rather than fabricated. Fractional-LMR no-reduction switch still requires its focused verification before ablation results are trusted.
+- H512 remains +52.6 Elo H1 vs N5.1 but fails both 504 gates at 25/504; this remains a blocking quality failure. No training/data generation is planned.
+- Next: let the active run reach decision or 400-pair cap, then take the exclusive CPU slot for Stockfish reference scans, followed by one-at-a-time forced-move searches and rule ablations. Preserve the final holdout for final acceptance only.

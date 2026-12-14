@@ -265,9 +265,14 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
       if (params.qdelta && !params.diag_no_qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
         const int p = pos_.piece_on(m.to());
         const int victim = p == NO_PIECE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(p)];  // en passant: empty target square
-        if (best + victim + params.qdelta_margin <= alpha) continue;
+        if (best + victim + params.qdelta_margin <= alpha) {
+          trace_decision(node_key, "prune", "qdelta", "skip_move", "victim_plus_margin_below_alpha", ply, 0, alpha, beta, best, m, -1, victim);
+          continue;
+        }
       }
       l.add(m);
+    } else if (m.is_capture()) {
+      trace_decision(node_key, "prune", "qsee", "skip_move", "exchange_below_zero", ply, 0, alpha, beta, in_check ? -VALUE_INF : best, m);
     }
   }
   int scores[256];
@@ -289,6 +294,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     pos_.unmake(l.m[i], u);
     ev_.pop();
     if (stop) return 0;
+    if (s >= beta) trace_decision(node_key, "cutoff", "q_alpha_beta", "beta_cutoff", "searched_tactical", ply, 0, alpha, beta, best, l.m[i], i, scores[i], -1, -1, s);
     if (s > best) {
       best = s;
       if (s > alpha) {
@@ -300,7 +306,6 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   trace_decision(node_key, "node_result", "q_tt_store", "complete", "bound_classified", ply, 0, orig_alpha, beta, in_check ? -VALUE_INF : best, best_move, -1, 0, -1, -1, best);
-  trace_decision(node_key, "node_result", "tt_store", "complete", "bound_classified", ply, depth, orig_alpha, beta, static_eval, best_move, -1, 0, -1, -1, best);
   tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
@@ -541,14 +546,22 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     ev_.pop();
     if (stop) return 0;
     if (s >= beta) {
+      trace_decision(node_key, "cutoff_candidate", "nmp", "null_fail_high", "verification_required_by_depth", ply, depth, alpha, beta, static_eval, Move(), -1, 0, R, depth - 1 - R, s);
       if (s >= VALUE_MATE_BOUND) s = beta;  // a mate found after passing is not proven
-      if (depth < 10) return s;
+      if (depth < 10) {
+        trace_decision(node_key, "cutoff", "nmp", "return", "null_fail_high_unverified", ply, depth, alpha, beta, static_eval, Move(), -1, 0, R, depth - 1 - R, s);
+        return s;
+      }
       int saved = nmp_min_ply_;
       nmp_min_ply_ = ply + 3 * (depth - R) / 4;
       int v = negamax(depth - R, beta - 1, beta, ply);
       nmp_min_ply_ = saved;
       if (stop) return 0;
-      if (v >= beta) return s;
+      if (v >= beta) {
+        trace_decision(node_key, "cutoff", "nmp", "return", "verification_passed", ply, depth, alpha, beta, static_eval, Move(), -1, 0, R, depth - R, v);
+        return s;
+      }
+      trace_decision(node_key, "verification", "nmp", "rejected", "verification_failed", ply, depth, alpha, beta, static_eval, Move(), -1, 0, R, depth - R, v);
     }
   }
 
@@ -572,7 +585,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         pos_.unmake(m, u);
         ev_.pop();
         if (stop) return 0;
-        if (v >= pcbeta) return v;
+        if (v >= pcbeta) {
+          trace_decision(node_key, "cutoff", "probcut", "return", "capture_qsearch_and_reduced_search", ply, depth, alpha, beta, static_eval, m, i, 0, depth - 4, v);
+          return v;
+        }
       }
     }
   }
@@ -605,7 +621,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
     if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
       if (quiet && !killer) {
-        if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
+        if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) {
+          trace_decision(node_key, "prune", "lmp", "skip_move", "late_move_count", ply, depth, alpha, beta, static_eval, m, i, scores[j]);
+          continue;
+        }
         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
         const bool futility_candidate = params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
             static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move);
@@ -616,7 +635,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
           continue;
         }
         if (params.hist_prune && depth <= 4 &&
-            history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
+            history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) {
+          trace_decision(node_key, "prune", "history", "skip_move", "negative_history", ply, depth, alpha, beta, static_eval, m, i, scores[j]);
+          continue;
+        }
       }
       if (params.see_prune && !params.diag_no_see && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth)) {
         trace_decision(node_key, "prune", "see", "skip_move", "exchange_below_threshold", ply, depth, alpha, beta, static_eval, m, i, scores[j]);
@@ -635,8 +657,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       threat_from_[ply] = sv_f; threat_to_[ply] = sv_t;
       excluded_[ply] = Move();
       if (stop) return 0;
+      trace_decision(node_key, "extension", "singular", v < sbeta ? "extend" : "no_extension", "excluded_move_search", ply, depth, alpha, beta, static_eval, m, i, scores[j], 0, (depth - 1) / 2, v);
       if (v < sbeta) ext = 1;
-      else if (sbeta >= beta) return sbeta;  // multi-cut: even without the hash move the node fails high
+      else if (sbeta >= beta) {
+        trace_decision(node_key, "cutoff", "singular", "multi_cut", "excluded_move_search", ply, depth, alpha, beta, static_eval, m, i, scores[j], 0, (depth - 1) / 2, sbeta);
+        return sbeta;
+      }  // multi-cut: even without the hash move the node fails high
     }
     stack_piece_[ply + 1] = moved;
     stack_to_[ply + 1] = m.to();
@@ -714,7 +740,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     ev_.pop();
     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
     if (stop) return 0;
-    if (s >= beta) trace_decision(node_key, "cutoff", "q_alpha_beta", "beta_cutoff", "searched_tactical", ply, 0, alpha, beta, best, l.m[i], i, scores[i], -1, -1, s);
+    if (s >= beta) trace_decision(node_key, "cutoff", "alpha_beta", "beta_cutoff", "searched_move", ply, depth, alpha, beta, static_eval, m, i, scores[j], r, depth - 1 - r + ext, s);
     if (s > best) {
       best = s;
       if (params.corr_hist) searched_best = m;
@@ -760,6 +786,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     if (m.is_capture() && !m.is_promo() && n_caps < 32) tried_caps[n_caps++] = m;
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
+  trace_decision(node_key, "node_result", "tt_store", "complete", "bound_classified", ply, depth, orig_alpha, beta, static_eval, best_move, -1, 0, -1, -1, best);
   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
   if (!root_restricted && corr_ok && !has_excl && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
       searched_best != Move() && !searched_best.is_capture() && !searched_best.is_promo() &&

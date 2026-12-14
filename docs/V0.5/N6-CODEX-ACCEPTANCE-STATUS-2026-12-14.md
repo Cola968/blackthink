@@ -53,3 +53,11 @@ Wait for the final 25M artifact manifest, Q3/parity/holdout evidence, and explic
 - 504 time result (12 ms): baseline 16 gross misses, H512 25; 7 rescued / 16 new, exact paired McNemar p=0.093.
 - H512 misses the ≤8/504 gate at both budgets. The extra errors are spread mainly across conversion and quiet-defense categories, with additional king-safety and draw-defense misses. Detailed FEN/move/loss rows are in the saved suite report. I will not start the strength SPRT or feature ablations while this required suite gate fails.
 - Independent 515 holdout scoring is still in progress. This is the only active acceptance job; the Stockfish judge CPU time advanced during the latest snapshot. No datagen benchmark or other test overlaps it.
+
+
+## Holdout score complete — 2026-12-14 07:06:27 UTC UTC
+
+- Independent 515-set audit passed with 0 train/validation overlaps across 27,957,117 packed rows; suite hash and pack manifest hash are pinned in the audit report.
+- Holdout gross misses at 25k: N5.1 baseline 14, H512 11 (11 rescued, 8 new). At 12 ms: baseline 12, H512 12 (8 rescued, 8 new). These are descriptive counts, not a strength result.
+- H512 still fails the required 504 development suite (25 vs 18 at 25k; 25 vs 16 at 12 ms). The strength SPRT and search-feature SPRTs remain blocked by the plan's suite acceptance gate. No feature or speed experiment has started.
+- Holdout report: `_n6-acceptance/H512-25M-vs-N5.1-holdout-20261214.json`.

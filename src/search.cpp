@@ -373,10 +373,10 @@ void Search::trace_decision(U64 position_key, const char* type, const char* rule
   if (!trace_active_ || int(trace_lines_.size()) >= std::clamp(diag_trace_limit, 1, 10000)) return;
   if (!diag_trace_move.empty() && ply > 0) {
     if (trace_path_[0] != trace_root_move_) return;
-    // Keep decision evidence in the selected main-search subtree while omitting
-    // high-volume quiescence node/ordering visits; qsearch prune and cutoff events remain.
-    if ((std::strcmp(type, "node") == 0 && std::strcmp(rule, "none") == 0 && std::strcmp(reason, "qsearch") == 0) ||
-        (std::strcmp(type, "move") == 0 && std::strcmp(rule, "q_ordering") == 0)) return;
+    // Keep decision-bearing events in the selected subtree. move_search carries
+    // ordering, static eval, window and LMR data; qsearch prune/cutoff events remain.
+    if (std::strcmp(type, "node") == 0 || std::strcmp(type, "move") == 0 ||
+        std::strcmp(type, "aspiration") == 0) return;
   }
   std::ostringstream o;
   o << "{\"key\":\"" << std::hex << position_key << std::dec << "\",\"type\":\"" << type

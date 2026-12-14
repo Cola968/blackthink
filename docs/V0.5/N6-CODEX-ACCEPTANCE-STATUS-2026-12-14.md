@@ -183,3 +183,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - The timeout is specifically in the Singular=1 candidate arm (pair index 29; game 30.1) after 103 moves. It is an unresolved time-control failure; no deployment or promotion of this option.
 - RTX 4070 sampled 1%, 5.39 W, 44.12 C, 1,585 MiB. Only one paired test is active; no datagen or other compute-heavy process.
 - H512 direct time match has H1 PASS (+52.6 Elo, 95% CI [+27.4,+78.3], 213 pairs), but remains diagnostic only because 504 gate is 25/504 at both limits. CorrHist rejected H0 (-17.4 Elo at 289 pairs). ContHist still pending; NPS and datagen benchmark are not yet run.
+
+
+## Singular screen stopped on repeated time forfeits — 2026-12-14 11:15:46 Europe/Berlin
+
+- Stopped only the active Singular experiment after repeated candidate time forfeits violated the reliability gate. The state file is authoritative: 61 completed pairs / 122 games, W/D/L 24/72/26, three candidate-arm time forfeits at pair indices 29, 54, 55; no games were removed. The console's interrupt summary showed 60 pairs, but a 61st fully committed pair was already present in the append-only state; recomputation uses all 61 records.
+- Recomputed Elo -5.7, 95% interval [-47.0,+35.4], ordered LLR -0.24; SPRT **INCONCLUSIVE**. Separately, Singular=1 is **not acceptable for release** because it incurred three timeouts. Do not call this an SPRT loss or success.
+- Files: _n6-acceptance/search-sprts/Singular-N5.1-C_R2-3+0.03.jsonl (SHA-256 c90dd97bbeeb41b6f55b9ad88ffefcc3b40bb254b02d12b8e3fc7548f61111b9) and the reconstructed 122-game PGN (SHA-256 e0176bd04a64384fb87e8360789e2494a196a55c7297c2faf253737616a09a03). Both arms used the pinned N5.1+C_R2 reference and changed only Singular 1 vs 0; 1T, Hash 128, Move Overhead 0, paired 3+0.03 openings, claim_draw=False.
+- No other test was active during stop. The three recorded flags and time_forfeit PGN headers are retained for diagnosis. Continue with the separate Continuation History screen only after verifying the previous runner has exited; NPS/datagen benchmarks remain lower priority.

@@ -132,6 +132,7 @@ class Search {
   U64 diag_trace_key = 0;
   int diag_trace_halfmove = 0;
   int diag_trace_limit = 2048;
+  std::string diag_trace_move;  // optional root move whose subtree is traced
 
  private:
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
@@ -163,6 +164,7 @@ class Search {
   std::uint64_t nodes_ = 0;
   int seldepth_ = 0;
   bool trace_active_ = false;
+  Move trace_root_move_;
   std::vector<std::string> trace_lines_;
   Move trace_path_[MAX_PLY + 2]{};
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];

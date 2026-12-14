@@ -1,4 +1,5 @@
 #include "uci.hpp"
+#include "syzygy_wdl.hpp"
 #include <algorithm>
 #include <chrono>
 #include <iostream>
@@ -96,6 +97,9 @@ bool Uci::command(const std::string& line) {
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
     send("option name EvalFile type string default <empty>");
+#ifdef BT_USE_FATHOM
+    send("option name SyzygyPath type string default <empty>");
+#endif
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
     for (const auto& o : tunables())
@@ -174,6 +178,11 @@ void Uci::cmd_setoption(std::istringstream& is) {
   }
   if (name == "OwnBook") {
     if (value != "false") send("info string OwnBook unavailable in N5");
+  } else if (name == "SyzygyPath") {
+    const unsigned max = syzygy::configure(value);
+    search_.clear();
+    for (auto& h : helpers_) h->clear();
+    send("info string Syzygy WDL loaded up to " + std::to_string(max) + " pieces");
   } else if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
   } else if (name == "Hash") {

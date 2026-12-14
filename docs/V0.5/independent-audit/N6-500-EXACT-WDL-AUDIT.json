@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "base:four_or_fewer": 535,
+    "base:covered": 253,
+    "opt:four_or_fewer": 484,
+    "opt:covered": 153
+  },
+  "drops": []
+}

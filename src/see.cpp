@@ -112,7 +112,7 @@ bool see_ge(const Position& pos, Move m, int threshold) {
   balance = on_target - balance;   // after the opponent recaptures: what we must win back
   // N6: when the target is the opponent's promotion rank a recapturing pawn also gains (queen - pawn), so "the recapture cannot hurt" is not decidable
   // from the piece values alone: run the sequence.
-  const bool opp_promotes_on_target = us == WHITE ? to < 8 : to >= 56;
+  const bool opp_promotes_on_target = (us == WHITE ? to < 8 : to >= 56) && (attackers_to(pos, to, occ) & pos.pieces(~us, PAWN)) != 0;
   if (balance <= 0 && !opp_promotes_on_target) return true;
 
   U64 attackers = attackers_to(pos, to, occ);

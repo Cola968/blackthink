@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <iostream>
 #include <random>
+#include <map>
 #include <string>
 #include <vector>
 #define private public
@@ -42,6 +43,7 @@ int main(int argc, char** argv) {
   const char* starts[] = {"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
                          "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", "r2q1rk1/pP1p2pp/Q4n2/bbp1p3/Np6/1B3NBn/pPPP1PPP/R3K2R b KQ - 0 1",
                          "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8", "4k3/8/8/8/8/8/pR6/1r2K3 w - - 0 1"};
+  std::map<std::string, long> cat_sign, cat_val;
   long state_err = 0, sees = 0, exact = 0, sign_diff = 0, val_diff = 0, printed = 0;
   for (int g = 0; g < playouts; ++g) {
     Position p; p.set_fen(starts[g % 6]);
@@ -59,9 +61,11 @@ int main(int argc, char** argv) {
         if (!m.is_capture() && !m.is_promo()) continue;
         if (m.flags() == KING_CASTLE || m.flags() == QUEEN_CASTLE) continue;
         const std::string f = p.fen(); Undo u; const int g0 = victim(p, m) + promo_gain(m);
-        p.make(m, u); const int ref = g0 - ref_gain(p, m.to(), 0); p.unmake(m, u);
+        p.make(m, u); const bool chk = p.in_check(); const int ref = g0 - ref_gain(p, m.to(), 0); p.unmake(m, u);
+        // classification of a mismatch: static exchange is an approximation where check/legality matters
+        std::string cat = chk ? "move-gives-check" : m.is_promo() ? "promotion-root" : m.flags() == EP_CAPTURE ? "en-passant" : (p.in_check() ? "in-check-at-root" : "other");
         const int sv = see_value(p, m); ++sees;
-        if (sv == ref) ++exact; else { ++val_diff; if ((sv >= 0) != (ref >= 0)) ++sign_diff;
+        if (sv == ref) ++exact; else { ++val_diff; ++cat_val[cat]; if ((sv >= 0) != (ref >= 0)) { ++sign_diff; ++cat_sign[cat]; }
           if (printed < max_print && (sv >= 0) != (ref >= 0)) { ++printed; std::cout << "SEE sign mismatch: " << f << " move " << uci(m) << " see=" << sv << " oracle=" << ref << "\n"; } }
       }
       Move m = l.m[rng() % l.n]; Undo u; undos.push_back(Undo()); p.make(m, u); undos.back() = u; played.push_back(m);
@@ -69,6 +73,7 @@ int main(int argc, char** argv) {
     for (int i = int(played.size()) - 1; i >= 0; --i) p.unmake(played[i], undos[i]);
     if (p.fen() != f0 || p.key() != k0) { ++state_err; std::cout << "UNMAKE RESTORE failed for playout " << g << "\n"; }
   }
+  for (auto& kv : cat_val) std::cout << "  category " << kv.first << ": value differs " << kv.second << ", sign differs " << cat_sign[kv.first] << "\n";
   std::cout << "state errors " << state_err << "; SEE checked " << sees << ": exact " << exact << ", value differs " << val_diff << " (sign differs " << sign_diff << ")\n";
   return state_err ? 1 : 0;
 }

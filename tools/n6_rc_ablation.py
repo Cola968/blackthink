@@ -7,7 +7,7 @@ from pathlib import Path
 W = Path(__file__).resolve().parents[2]; ROOT = W / "bt-rc"; BASESRC = W / "bt-ref-4e362db"; PY = str(W / "pytorch-v05-cu132/Scripts/python.exe"); BIN = W / "llvm-mingw-20261202-ucrt-x86_64/bin"
 H512 = W / "n51-night-2026-12-12/n6pilot/runs/h512-scratch-25m.bnn"; H256 = W / "n5-experiments/wdl-ablation/wdl-15.bnn"
 BASE = W / "n51-night-2026-12-12/n6pilot/perf/ref_h256/ref_h256.exe"; SUITE = W / "bt-n6/tests/data/n5-recovery-504.csv"; PERF = W / "bt-nnue-perf/tools"
-ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--cpu-released-confirmed", action="store_true"); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--variants", default=""); ap.add_argument("--cpu-released-confirmed", action="store_true"); a = ap.parse_args()
 if not a.cpu_released_confirmed: raise SystemExit("needs the exclusive CPU slot")
 OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
 def run(*c, out=None, cwd=None):
@@ -17,6 +17,7 @@ def run(*c, out=None, cwd=None):
 ALL = ["N6_NO_QCHECK", "N6_NO_MAINCHECK", "N6_NO_RULE50", "N6_NO_ROOTHM"]
 VAR = {"core": ALL, "rule50": [d for d in ALL if d != "N6_NO_RULE50"], "qcheck": [d for d in ALL if d != "N6_NO_QCHECK"],
        "maincheck": [d for d in ALL if d != "N6_NO_MAINCHECK"], "roothm": [d for d in ALL if d != "N6_NO_ROOTHM"], "full": []}
+if a.variants: VAR = {k: v for k, v in VAR.items() if k in a.variants.split(",")}
 for v, defs in VAR.items():
     if not (OUT / f"{v}/{v}.exe").exists():
         run(PY, PERF / "n6_pgo_build.py", "--src-root", ROOT, "--out", OUT, "--name", v, "--train-net", H256, *sum([["--define", d] for d in defs], []), "--cpu-released-confirmed")

@@ -271,17 +271,18 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   MoveList l;
   // N6: a capture that gives check can mate (static exchange ignores check evasion: after Nxe3+ with a discovered check the "recapture" is illegal),
   // so checking captures are never pruned by SEE or delta pruning. Evaluated lazily, only for captures that would otherwise be pruned.
-  auto gives_check = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check(); pos_.unmake(m, cu); return c; };
+  // N6 (narrowed after measurement: exempting every checking capture cost +21 % nodes): only a capture that is checkmate is exempt.
+  auto gives_mate = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_check(m)))) {
+    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
         const int p = pos_.piece_on(m.to());
         const int victim = p == NO_PIECE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(p)];  // en passant: empty target square
-        if (best + victim + params.qdelta_margin <= alpha && !(kQCheck && gives_check(m))) continue;
+        if (best + victim + params.qdelta_margin <= alpha && !(kQCheck && gives_mate(m))) continue;
       }
       l.add(m);
     }
@@ -375,8 +376,8 @@ bool Search::addresses_threat(Move m, int ply) const {
 }
 
 int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
-  // make/unmake check test without copying the position (the member gives_check copies it); only evaluated for moves that SEE would prune.
-  auto cheap_gives_check = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check(); pos_.unmake(cm, cu); return c; };
+  // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
+  auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
   pv_len_[ply] = ply;
   if (ply > 0) {
     if (is_repetition() || pos_.insufficient_material()) return 0;
@@ -594,7 +595,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
       // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
-      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_check(m))) continue;
+      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m))) continue;
     }
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.

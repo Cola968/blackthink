@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-14 18:13:11 local
+Updated 2026-12-14 18:28:15 local
 
-- CPU load now: 45 %; test/engine processes: none
-- free disk C: 31.1 GiB; GPU util/mem/temp: 9 %, 3131 MiB, 50.70
+- CPU load now: 13 %; test/engine processes: none
+- free disk C: 31.1 GiB; GPU util/mem/temp: 9 %, 2893 MiB, 47.59
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -14,10 +14,10 @@ Updated 2026-12-14 18:13:11 local
 - last log line: ALL DONE
 
 - newest Codex acceptance files:
+  - diag-src\build\guard-root-lmr-focused.json (12-14 18:16)
+  - diag-src\compare_root_lmr.py (12-14 18:16)
   - diag-src\build\diag-results.json (12-14 17:53)
   - diag-src\build\blackthink-diag.exe (12-14 17:53)
-  - diag-src\src\search.cpp (12-14 17:52)
-  - diag-src\build\test_search.exe (12-14 17:51)
 
 ## Progress (maintained by Claude)
 - 14:48 status-loop paused, 11 local status commits rebased onto remote (Codex commits 181c5fb, bcf53c0 kept), backup branch backup/status-commits-20261214.
@@ -32,5 +32,7 @@ Updated 2026-12-14 18:13:11 local
 - 17:2x Diagnose-Bericht verÃ¶ffentlicht (N6-MISS-DIAGNOSIS-2026-12-14.md, 05bf99b): Mehrheit budgetabhÃ¤ngige Wurzelwahl, RFP-Abschaltung rettet 36 %/32 % (Rauschen 9â€“12 %), keine D-Blindstelle gefunden, 6â€“7 FÃ¤lle persistent >500k. GESTARTET: einmaliger vorab festgelegter Test RFPMargin=103 (UCI-Option, Netz A0 und N5.1-Arm A beide mit 103) auf 504er-Suite 25k+12ms (quality-rfp103/run.log). CPU-Slot: Claude.
 - 17:4x RFPMargin103: A0 25/25 (default 25/24), N5.1 22/21 â†’ keine Wirkung, Hypothese nicht gestÃ¼tzt; Wert verbraucht. CPU frei zur Ãœbergabe an Codex.
 - 18:11 CPU-Slot ausdrÃ¼cklich an Codex freigegeben (GuardRootLMR-Test); Claude startet keine CPU-Jobs.
+- 18:5x Move-Overhead-PrÃ¼fung: Codex' 12ms-GuardRootLMR-LÃ¤ufe liefen mit Overhead 30 (=1 ms Budget). Wiederholung mit Overhead 0: kein Rettungseffekt (138 f7f5, 149 e6c4, 251 e6b3). GESTARTET: No-LMR-Diagnose (DiagNoLMR, Codex-Diagnosebuild) auf 28 FÃ¤lle, nolmr/run.log. CPU: Claude.
+- 19:3x Overhead- und No-LMR-Ergebnisse verÃ¶ffentlicht (64ba923+), CPU an Codex freigegeben.
 
 No release, deployment, merge or strength claim beyond documented SPRTs. Lichess bot stays paused until N6-ACCEPTANCE.json is fully passing.

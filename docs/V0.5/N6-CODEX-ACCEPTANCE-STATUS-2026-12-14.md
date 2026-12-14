@@ -118,3 +118,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - RTX 4070 sampled at 2%, 5.16 W, 44.50 C, 1,585 MiB, showing no GPU workload. This session has only the one paired search screen and no other intensive job; CPU total percentage was not directly measured.
 - H512 technical/quality status unchanged: parity passed, independent holdout mixed, development 504-suite failed at 25/504 for both limits versus the <=8 target. A direct H512-vs-N5.1 match remains for diagnostic measurement only, and cannot waive the failed suite gate.
 - No datagen speed test or NPS benchmark yet. Those remain after the search screens and only if the CPU is free.
+
+
+## 15-minute progress — 2026-12-14 09:33 Europe/Berlin
+
+- CorrHist: 233/400 paired openings (466 games), W/D/L 95/259/112, 0 forfeits. Elo -12.7, 95% interval [-32.4,+6.9], LLR -1.77 inside [-2.94,+2.94]: INCONCLUSIVE. The saved JSONL/PGN paths and parameters remain unchanged.
+- RTX 4070 sampled 2%, 5.38 W, 44.55 C, 1,585 MiB. No GPU-heavy work or other CPU test is active; current CPU workload is only the one-thread-per-engine match.
+- H512 remains below acceptance: 25 gross misses versus the <=8 limit in both 25k and 12 ms gates; independent holdout remains 11 vs 14 and 12 vs 12. Do not promote or report noninferiority. A diagnostic H512-vs-N5.1 SPRT and H512 NPS are still pending.
+- No datagen benchmark has started. Next: finish CorrHist to a real boundary or 400-pair cap, then sequence the requested feature screens and H512 diagnostic comparison based on remaining time.

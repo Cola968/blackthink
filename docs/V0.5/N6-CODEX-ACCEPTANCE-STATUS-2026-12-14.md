@@ -248,3 +248,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - The 25 FENs and baseline/candidate moves have been extracted from the existing 504 report without rerunning the suite. Reference hashes remain pinned (Blackthink binary 5f101e..., H512 net 38f96f..., N5.1 C_R2 43ee45..., Stockfish judge 45bc8e...).
 - Requested evaluation-scale coordination note was updated on claude/n51-night; Claude was asked to disclose any active calibration window and exact configuration. No overlapping calibration/test was started.
 - Next: continue the unmodified SPRT to a valid decision or 400-pair cap, then acquire the CPU slot sequentially for the all-25 Stockfish analysis and forced-move searches. No training/data generation.
+
+
+## 15-minute progress — 2026-12-14 12:45 Europe/Berlin
+
+- ContHist remains active and unchanged. Persisted state is at pair index 285; last runner summary at 280 pairs / 560 games: W/D/L 118/312/130, Elo −7.4 [−24.9,+10.0], LLR −1.57, one control-arm forfeit. Neither SPRT boundary has been reached; status remains INCONCLUSIVE while the run continues.
+- Stockfish MultiPV-2 and forced-move searches for the 25 H512 gross-miss FENs remain queued behind this run. No CPU overlap or retraining/datagen was started.
+- The extracted list contains exactly the H512 gross-miss set from the existing 25k suite report; the independent final holdout is not being used for tuning. Current quality state still fails ≤8/504 at both requested limits.
+- Next: finish ContHist to the original decision/cap; then conduct matched, single-thread reference and Blackthink diagnostics sequentially, with per-run search-trace instrumentation verified before interpreting pruning/LMR causes.

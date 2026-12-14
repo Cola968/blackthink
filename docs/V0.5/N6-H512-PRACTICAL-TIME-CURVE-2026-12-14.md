@@ -56,3 +56,23 @@ PV-prefix diagnostic: comparing 50 vs 500 ms, the mean common PV prefix was 3.01
 
 
 Gross-miss category counts: H512 at 50 ms had 4 convert, 1 draw-defence, 4 king-safety, 2 quiet-defence and 1 strategy miss; at 500 ms it had 2 convert and 1 quiet-defence miss. N5.1 moved from 6/1/3/4 in convert/draw-defence/king-safety/quiet-defence at 50 ms to 2/1/1/3 at 500 ms. This is specific to the fixed development suite and does not generalize to all play.
+
+
+## Regular game-clock TM07 result — 2026-12-14 22:37 Europe/Berlin
+
+Completed 504 paired H512 searches for TM07 off/on using `go wtime 30000 btime 30000 winc 0 binc 0 movestogo 30`, one thread, Hash 128 MB, Move Overhead 0, same combo search configuration, NodeTM=0. A matched-time baseline was measured at `go ... 30986` after one interpolation miss; the final mean-time difference is −0.15%, within the predeclared ±0.25% window.
+
+| Arm | Mean external search time | Median | p95 | Mean last-iteration depth | Mean last-iteration NPS | Gross Stockfish-500k misses | Mean loss |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Baseline, TM07=0, clock 30,986 ms | 727.54 ms | 652.26 ms | 1,331.52 ms | 16.41 | 2.551 M | 4/504 | 8.08 cp |
+| TM07=1, clock 30,000 ms | 728.61 ms | 653.57 ms | 1,354.43 ms | 16.28 | 2.358 M | 5/504 | 8.48 cp |
+
+All 504 selected moves were scored with the common Stockfish 500k reference/cache. Across matched indices, bestmove differed in 5/504; absolute score differed by at least 40 cp in 16 and at least 100 cp in 5; completed depth differed in 112. TM07 used more time in 370 positions and less in 134; its mean extra time was 1.07 ms and median extra time 31.04 ms. It rescued no gross miss and introduced one relative to baseline. **Decision: do not adopt TM07 and do not start an SPRT.** This result does not affect the frozen +52.6 Elo H512-vs-N5.1 result or the separate fixed-node quality gate.
+
+Observed external wall time exceeded the calculated hard limit in 4/504 TM07 searches (max +15.11 ms) and 2/504 matched baseline searches (max +11.82 ms). These were completed UCI searches and not game forfeits; still, the runner's stop cadence means a separate real-game bullet test is required before making any zero-time-loss claim.
+
+## NodeTM follow-up status
+
+A 3-position regular-clock smoke passed with NodeTM off/on and valid UCI bestmoves. A full NodeTM 504 paired run was started but stopped at the owner's priority change after 169/504 completed pairs (338 rows) to return CPU to Claude. The partial result is **INCOMPLETE and not scored**; it must not be used to claim quality or strength. No continuation is currently authorized.
+
+Raw artifacts and hashes are recorded in the coordination file on `claude/n51-night`; the local NodeTM partial log remains `_n6-acceptance/nodetm-clock-paired-H512.jsonl` and contains no completed full-suite judgment.

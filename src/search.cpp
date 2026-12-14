@@ -374,7 +374,16 @@ void Search::trace_decision(U64 position_key, const char* type, const char* rule
   const int trace_limit = std::clamp(diag_trace_limit, 1, 10000);
   if (int(trace_lines_.size()) >= trace_limit) {
     if (ply != 0) return;
-    trace_lines_.pop_back();  // reserve the bounded tail for completed root decisions
+    // Keep root events even after the bounded subtree buffer fills.
+    bool replaced = false;
+    for (std::size_t i = trace_lines_.size(); i > 0; --i) {
+      if (trace_lines_[i - 1].find("\\"ply\\":0") == std::string::npos) {
+        trace_lines_.erase(trace_lines_.begin() + std::ptrdiff_t(i - 1));
+        replaced = true;
+        break;
+      }
+    }
+    if (!replaced) return;
   }
   if (!diag_trace_move.empty() && ply > 0) {
     if (trace_path_[0] != trace_root_move_ || ply > 8) return;

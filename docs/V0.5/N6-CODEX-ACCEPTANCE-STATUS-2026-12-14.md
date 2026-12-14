@@ -61,3 +61,10 @@ Wait for the final 25M artifact manifest, Q3/parity/holdout evidence, and explic
 - Holdout gross misses at 25k: N5.1 baseline 14, H512 11 (11 rescued, 8 new). At 12 ms: baseline 12, H512 12 (8 rescued, 8 new). These are descriptive counts, not a strength result.
 - H512 still fails the required 504 development suite (25 vs 18 at 25k; 25 vs 16 at 12 ms). The strength SPRT and search-feature SPRTs remain blocked by the plan's suite acceptance gate. No feature or speed experiment has started.
 - Holdout report: `_n6-acceptance/H512-25M-vs-N5.1-holdout-20261214.json`.
+
+
+## Search-feature test readiness correction
+
+The earlier source review examined the older local `_n5-check/src` tree, not the exact handed-off N5.1 engine. I ran a read-only UCI option query against the pinned handoff binary (SHA `5f101e92...`). It advertises `HistGravity` (default 1), `ContHist` (0), `CorrHist` (0), and `Singular` (0) as runtime options. The previous note claiming these were unavailable UCI switches does not apply to this binary and has been corrected in the input template.
+
+H512 failed the 504 suite gate. Any requested feature screen will therefore use the frozen N5.1 C_R2 baseline as its search/net control and change exactly one feature at a time; it cannot convert the H512 failure into a pass or authorize promotion. Continuation History treatment explicitly sets `HistGravity=1, ContHist=1`, with control `HistGravity=1, ContHist=0`.

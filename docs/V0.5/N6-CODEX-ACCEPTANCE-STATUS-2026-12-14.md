@@ -175,3 +175,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - The Singular=1 candidate arm recorded one time-forfeit in paired opening index 29 (game 30.1), at move 103 after a long queen-and-pawn ending; its paired baseline game ended by fivefold repetition. This is present in the resumable state and counted by the runner, not discarded. It is a real time-control failure for this match and a quality concern for the candidate feature.
 - At the snapshot there were 32 completed pairs, W/D/L 11/36/17, Elo -32.7 with interval [-93.9,+26.6], LLR -0.41, one candidate forfeit; result remains INCONCLUSIVE. Continue the same configured run; do not alter the parameter or remove the game.
 - Candidate/control differ only Singular=1 vs 0, both N5.1+C_R2, 1 thread, Hash 128, Move Overhead 0, 3+0.03. Do not promote Singular even if the eventual SPRT score looks positive unless the timeout is resolved by a separately authorized/tightly controlled follow-up.
+
+
+## 15-minute progress — 2026-12-14 11:12 Europe/Berlin
+
+- Singular=1 vs Singular=0 screen: 51/400 pairs (102 games), W/D/L 17/63/22, one candidate time-forfeit is recorded in the pair state and included in scoring. Elo -17.0, 95% interval [-60.1,+25.5], LLR -0.47; INCONCLUSIVE. Continue without removing or replaying the forfeited game.
+- The timeout is specifically in the Singular=1 candidate arm (pair index 29; game 30.1) after 103 moves. It is an unresolved time-control failure; no deployment or promotion of this option.
+- RTX 4070 sampled 1%, 5.39 W, 44.12 C, 1,585 MiB. Only one paired test is active; no datagen or other compute-heavy process.
+- H512 direct time match has H1 PASS (+52.6 Elo, 95% CI [+27.4,+78.3], 213 pairs), but remains diagnostic only because 504 gate is 25/504 at both limits. CorrHist rejected H0 (-17.4 Elo at 289 pairs). ContHist still pending; NPS and datagen benchmark are not yet run.

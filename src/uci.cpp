@@ -3,6 +3,10 @@
 #include <chrono>
 #include <iostream>
 #include <sstream>
+#include <filesystem>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include "eval.hpp"
 #include "see.hpp"
 
@@ -76,6 +80,22 @@ void Uci::loop(std::istream& in) {
   // race duplicated or dropped output lines (observed: a duplicated "bestmove" line, about 1 in 1e5 searches; see
   // docs/V0.5/PIPELINE-REVIEW.md item 11). Output is flushed by send() under the mutex, so the tie is not needed.
   in.tie(nullptr);
+  // Release convenience: if no network is loaded yet, use "blackthink.bnn" located next to the executable (never the current directory,
+  // never a network from elsewhere). Explicit "setoption name EvalFile" (including empty = classical) still overrides this.
+  if (!net_) {
+    std::filesystem::path exe_dir;
+#ifdef _WIN32
+    char buf[4096]; DWORD n = GetModuleFileNameA(nullptr, buf, DWORD(sizeof buf));
+    if (n > 0 && n < sizeof buf) exe_dir = std::filesystem::path(std::string(buf, n)).parent_path();
+#else
+    std::error_code ec; auto p = std::filesystem::read_symlink("/proc/self/exe", ec); if (!ec) exe_dir = p.parent_path();
+#endif
+    std::error_code ec2; const auto f = exe_dir / "blackthink.bnn";
+    if (!exe_dir.empty() && std::filesystem::is_regular_file(f, ec2)) {
+      std::string err; net_ = nnue::load_file(f.string(), err);
+      if (net_) { search_.ev_.set_network(net_); search_.clear(); }  // silent: nothing may be printed before the UCI handshake
+    }
+  }
   std::string line;
   while (std::getline(in, line))
     if (!command(line)) return;

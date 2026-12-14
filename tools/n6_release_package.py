@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Reproducible Windows release-candidate package for the N6 (H512-25M) engine. Needs a released exclusive CPU slot (--cpu-released-confirmed).
+Steps: (1) build blackthink.exe with the production recipe (clang++ -O3 -march=znver3 -mavx2 -flto -static, PGO trained with --train-net),
+(2) copy the frozen net as blackthink.bnn next to the exe, (3) verify: UCI handshake transcript, default options, autoload == explicit
+EvalFile (same bestmove/nodes/score/PV on 8 FENs at 25k nodes), parity against the productive reference exe (5f101e92...) with the same net
+(eval + fixed-node search on the given suite), no output before the handshake, (4) write README/BUILD/SHA256SUMS/package-manifest.json and a zip.
+It never submits, uploads, tags or merges anything; release_approved stays false in the manifest."""
+import argparse, hashlib, json, subprocess as sp, sys, zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve(); ROOT = HERE.parents[1]; WORK = HERE.parents[2]
+FENS = ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+        "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", "rnbq1rk1/pp2ppbp/3p1np1/2p5/2P5/2N2NP1/PP1PPPBP/R1BQ1RK1 w - - 0 8", "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+        "r2q1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2Q1RK1 w - - 0 9"]
+sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def uci(exe, cmds, cwd=None):
+    p = sp.run([str(exe)], input="\n".join(cmds) + "\nquit\n", capture_output=True, text=True, cwd=cwd, timeout=600)
+    return p.stdout
+
+
+def search(exe, fen, extra=(), cwd=None):
+    out = uci(exe, ["uci", *extra, "isready", "ucinewgame", f"position fen {fen}", "go nodes 25000"], cwd)
+    info = [l for l in out.splitlines() if l.startswith("info") and " pv " in l][-1]
+    best = [l for l in out.splitlines() if l.startswith("bestmove")][-1].split()[1]
+    g = lambda k: info.split(f" {k} ")[1].split()[0]
+    return best, g("depth"), g("nodes"), " ".join(info.split(" score ")[1].split()[:2]), info.split(" pv ")[1]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--net", required=True); ap.add_argument("--net-sha256", required=True); ap.add_argument("--train-net", required=True)
+    ap.add_argument("--ref-exe", required=True); ap.add_argument("--ref-exe-sha256", required=True); ap.add_argument("--suite", required=True)
+    ap.add_argument("--out", required=True); ap.add_argument("--version-label", default="N6-candidate")
+    ap.add_argument("--cpu-released-confirmed", action="store_true")
+    a = ap.parse_args()
+    if not a.cpu_released_confirmed: raise SystemExit("build + parity need a released exclusive CPU slot")
+    if sha(a.net) != a.net_sha256 or sha(a.ref_exe) != a.ref_exe_sha256: raise SystemExit("net or reference exe hash mismatch")
+    out = Path(a.out); pkg = out / "package"; pkg.mkdir(parents=True, exist_ok=False)
+    sp.run([sys.executable, str(ROOT / "tools/n6_pgo_build_release.py"), "--src-root", str(ROOT), "--out", str(out / "build"), "--name", "blackthink", "--train-net", a.train_net, "--cpu-released-confirmed"], check=True)
+    exe = pkg / "blackthink.exe"; exe.write_bytes((out / "build/blackthink/blackthink.exe").read_bytes()); (pkg / "blackthink.bnn").write_bytes(Path(a.net).read_bytes())
+    rep = {"label": a.version_label, "exe_sha256": sha(exe), "net_sha256": sha(pkg / "blackthink.bnn"), "ref_exe_sha256": a.ref_exe_sha256, "checks": {}}
+    hs = uci(exe, ["uci"], cwd=str(pkg)); (pkg / "uci-handshake.txt").write_text(hs, encoding="utf-8")
+    rep["checks"]["handshake_first_line_is_id"] = hs.splitlines()[0].startswith("id name")
+    rep["checks"]["handshake_ends_uciok"] = "uciok" in hs
+    explicit = ["setoption name EvalFile value " + str(pkg / "blackthink.bnn")]
+    diffs = []
+    for f in FENS:   # autoload from exe dir (cwd elsewhere) == explicit EvalFile, and == productive reference exe
+        auto = search(exe, f, cwd=str(out)); exp = search(exe, f, explicit, cwd=str(out)); ref = search(a.ref_exe, f, explicit, cwd=str(out))
+        if not (auto == exp == ref): diffs.append({"fen": f, "autoload": auto, "explicit": exp, "reference": ref})
+    rep["checks"]["autoload_explicit_reference_identical_on_8_fens"] = not diffs; rep["checks"]["autoload_diffs"] = diffs
+    r = sp.run([sys.executable, str(ROOT / "tools/n6_nnue_opt_parity.py"), "--base-exe", a.ref_exe, "--opt-exe", str(exe), "--net", str(pkg / "blackthink.bnn"), "--positions", a.suite,
+                "--nodes", "25000", "--out", str(out / "parity-vs-reference.json"), "--cpu-released-confirmed"], capture_output=True, text=True)
+    rep["checks"]["parity_vs_reference_504_plus_extras"] = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]
+    rep["checks"]["classical_when_EvalFile_empty"] = "bestmove" in uci(exe, ["uci", "setoption name EvalFile value <empty>", "isready", "position startpos", "go nodes 1000"], cwd=str(pkg))
+    (pkg / "README.txt").write_text(f"""Blackthink {a.version_label} - UCI chess engine (Windows x64, AVX2/Zen3+ build: -march=znver3)
+Files: blackthink.exe, blackthink.bnn (neural net, must stay next to the exe), SHA256SUMS.txt, uci-handshake.txt, BUILD.txt
+Start: any UCI GUI. The net blackthink.bnn is loaded automatically from the exe folder; setoption EvalFile overrides (empty = classical eval).
+Defaults: Hash 16 MB, Threads 1, Move Overhead 30, Ponder off, OwnBook off, no online access, no learning, no tablebase files bundled.
+Requires a CPU with AVX2 (Zen 3 / Haswell or newer). NOT approved for release: owner approval and license decision outstanding.
+""", encoding="utf-8")
+    (pkg / "BUILD.txt").write_text("Build: llvm-mingw clang++ 23 (see tools/n6_pgo_build_release.py): -std=c++20 -O3 -DNDEBUG -march=znver3 -mavx2 -flto -static -pthread, 32 MiB stack, PGO trained with `bench 9 <net>`.\nSource: git commit recorded in package-manifest.json.\n", encoding="utf-8")
+    commit = sp.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(); rep["source_commit"] = commit; rep["release_approved"] = False
+    (pkg / "package-manifest.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+    (pkg / "SHA256SUMS.txt").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(pkg.iterdir()) if p.name != "SHA256SUMS.txt"), encoding="utf-8")
+    with zipfile.ZipFile(out / f"blackthink-{a.version_label}-win64.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(pkg.iterdir()): z.write(p, p.name)
+    print(json.dumps(rep["checks"], indent=1)); print("zip sha256", sha(out / f"blackthink-{a.version_label}-win64.zip"))
+
+
+if __name__ == "__main__":
+    main()

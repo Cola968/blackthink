@@ -53,3 +53,6 @@ Exploratory instability association (not a real-time test): define a flag as a b
 
 
 PV-prefix diagnostic: comparing 50 vs 500 ms, the mean common PV prefix was 3.01 plies for N5.1 and 3.03 for H512; a difference appeared before ply 4 in 342/504 and 330/504 positions. This is cross-budget variability, not per-iteration telemetry. It does not show a unique H512 instability; TM07 currently responds to root-move changes, not full-PV changes.
+
+
+Gross-miss category counts: H512 at 50 ms had 4 convert, 1 draw-defence, 4 king-safety, 2 quiet-defence and 1 strategy miss; at 500 ms it had 2 convert and 1 quiet-defence miss. N5.1 moved from 6/1/3/4 in convert/draw-defence/king-safety/quiet-defence at 50 ms to 2/1/1/3 at 500 ms. This is specific to the fixed development suite and does not generalize to all play.

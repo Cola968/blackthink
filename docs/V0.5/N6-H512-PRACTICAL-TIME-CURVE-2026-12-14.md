@@ -47,3 +47,6 @@ The official N5.1/H512 +52.6 Elo result and frozen artifacts were not changed. N
 
 
 Supplemental paired probe result: among the six paired positions with NodeTM held at 0, turning TM07 on changed the selected move in 0/6 positions for each net. Mean wall time was 545.2 vs 540.7 ms for N5.1 and 1,086 vs 1,020 ms for H512 (off vs on). This sample is too small to establish a quality or strength result.
+
+
+Exploratory instability association (not a real-time test): define a flag as a bestmove change or absolute score shift >=40 cp between independent fixed-time runs. Of H512's 12 gross misses at 50 ms, the flag was present in 5 positions at 100 ms; 3 of those 5 were no longer gross misses at 100 ms, while all 7 positions without the flag remained gross misses. At 500 ms, 10 of the 11 flagged-at-50 positions were no longer gross misses; the one unflagged-at-50 gross miss remained. This association motivates a controlled regular-clock test but does not prove a live TM07 signal will fix those cases.

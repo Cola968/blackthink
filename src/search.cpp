@@ -644,13 +644,17 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
+    const bool log_root = ply == 0 && root_trace_active_;
+    int initial_score = 0, confirmations = 0, pv_researches = 0;
     int s;
     if (i == 0) {
       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check);
+      if (log_root) initial_score = s;
     } else {
       prior_red_[ply + 1] = r;
       s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
       prior_red_[ply + 1] = 0;
+      if (log_root) initial_score = s;
       int confirm_depth = depth - 1 + ext;
       if (s > alpha && r > 0 && !stop) {
         // Only ordinary late quiet moves with a meaningful initial reduction.
@@ -668,19 +672,35 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
               --confirm_depth;
           }
         }
+        if (log_root) ++confirmations;
         s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
         // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
         if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
           confirm_depth = depth - 1 + ext;
+          if (log_root) ++confirmations;
           s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
         }
       }
-      if (s > alpha && s < beta && !stop) s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check);
+      if (s > alpha && s < beta && !stop) {
+        if (log_root) ++pv_researches;
+        s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check);
+      }
     }
     keys_.pop_back();
     pos_.unmake(m, u);
     ev_.pop();
     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
+    if (log_root) {
+      root_trace_lines_.push_back("info string roottrace end depth " + std::to_string(depth) +
+          " move " + m.str() + " index " + std::to_string(i) + " r " + std::to_string(r) +
+          " alpha " + std::to_string(alpha) + " beta " + std::to_string(beta) +
+          " score " + std::to_string(s) + " spent " + std::to_string(nodes_ - nodes_before_move) +
+          " nodes " + std::to_string(nodes_) + " stop " + std::to_string(int(stop.load())) +
+          " quiet " + std::to_string(int(quiet)) + " check " + std::to_string(int(gives_check)) +
+          " order " + std::to_string(scores[j]) + " history " + std::to_string(hist_score) +
+          " firstscore " + std::to_string(initial_score) + " confirm " + std::to_string(confirmations) +
+          " pvresearch " + std::to_string(pv_researches));
+    }
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -743,6 +763,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   pos_ = pos;
   ev_.reset(pos_);
   limits_ = limits;
+  root_trace_active_ = params.root_trace && helper_id_ == 0 && bool(info) &&
+      limits.nodes > 0 && limits.movetime < 0 && limits.time[0] < 0 && limits.time[1] < 0 &&
+      !limits.ponder && !limits.infinite;
+  root_trace_lines_.clear();
   keys_ = history;
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
@@ -822,7 +846,19 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       beta = std::min(res.score + delta, VALUE_INF);
     }
     while (true) {
+      if (root_trace_active_) {
+        root_trace_lines_.clear();
+        info("info string roottrace begin depth " + std::to_string(depth) +
+             " alpha " + std::to_string(alpha) + " beta " + std::to_string(beta) +
+             " nodes " + std::to_string(nodes_));
+      }
       score = negamax(depth, alpha, beta, 0);
+      if (root_trace_active_) {
+        for (const auto& line : root_trace_lines_) info(line);
+        const char* status = stop ? "stop" : score <= alpha ? "fail_low" : score >= beta ? "fail_high" : "complete";
+        info("info string roottrace attempt depth " + std::to_string(depth) +
+             " status " + status + " score " + std::to_string(score) + " nodes " + std::to_string(nodes_));
+      }
       if (stop) break;
       if (score <= alpha) {
         fail_low_iter = true;
@@ -901,6 +937,9 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) / 2.0 * tm_scale) break;
   }
   res.nodes = nodes_;
+  if (root_trace_active_) info("info string roottrace final nodes " + std::to_string(nodes_) +
+      " depth " + std::to_string(res.depth) + " score " + std::to_string(res.score) +
+      " move " + res.best.str());
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];
   return res;

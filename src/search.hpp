@@ -42,6 +42,7 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
+  int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
@@ -143,6 +144,8 @@ class Search {
   std::vector<U64> keys_;  // game history + search path, including the current position
   int root_index_ = 0;     // index of the root position in keys_
   Limits limits_;
+  bool root_trace_active_ = false;
+  std::vector<std::string> root_trace_lines_;  // buffered within one aspiration attempt
   std::atomic<std::int64_t> start_ms_{0};  // steady-clock ms; reset on ponderhit
   std::chrono::steady_clock::time_point start_tp_;
   std::int64_t soft_ms_ = -1, hard_ms_ = -1;

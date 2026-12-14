@@ -1,0 +1,80 @@
+{"id":"dev-138","fen":"5r2/r4pk1/qp1Qp2p/1b1n4/p2P2NN/4P1P1/1P3P1P/R5K1 b - - 0 33","ref":"b5d3","played":"f7f5","suite":"dev","quiet":true}
+{"id":"dev-149","fen":"r2r3k/3PQ1pp/4B3/8/8/p1n2qP1/2R2P1P/R5K1 w - - 11 46","ref":"e6h3","played":"e6f7","suite":"dev","quiet":true}
+{"id":"dev-251","fen":"r2r2k1/1p2pp1p/1p2b1p1/8/4P3/1NP2PP1/nKP3BP/3R3R b - - 1 18","ref":"d8c8","played":"e6b3","suite":"dev","quiet":true}
+{"id":"dev-396","fen":"8/2n2pp1/5k2/3p4/P2N1K2/2P2P2/8/8 b - - 6 48","ref":"c7a6","played":"c7e6","suite":"dev","quiet":true}
+{"id":"dev-13","fen":"4r3/1R4bk/8/p2p1N2/P7/3p3P/1P4P1/6K1 w - - 0 46","ref":"b7g7","played":"f5g7","suite":"dev","quiet":false}
+{"id":"dev-49","fen":"rnbq1rk1/5pbp/1pp1p1p1/p2pP3/P2P1PnP/1NP2NP1/1P4K1/R1BQ1B1R b - - 2 13","ref":"h7h5","played":"f7f6","suite":"dev","quiet":true}
+{"id":"dev-66","fen":"1r3rk1/n1p2pp1/p2q1b1p/1p1p4/PP1P3P/2PBBP2/3Q1P2/R4K1R b - - 0 18","ref":"b5a4","played":"a7c6","suite":"dev","quiet":false}
+{"id":"dev-148","fen":"3rk2r/1q1nb1p1/p2pp3/6Pp/1P3P1n/2Pp2NP/1P3Q2/R1BN1RK1 w k - 2 21","ref":"g3e4","played":"c1e3","suite":"dev","quiet":true}
+{"id":"dev-169","fen":"R1b5/2rn1pk1/p2r2p1/3p4/5NP1/P3PN1P/5PK1/1R6 w - - 8 36","ref":"g2g3","played":"b1d1","suite":"dev","quiet":true}
+{"id":"dev-180","fen":"r1b2rk1/5p1p/pPn3pP/3pp3/R7/BPq1P3/4KPP1/R2Q1B2 b - - 1 23","ref":"c6d4","played":"d5d4","suite":"dev","quiet":true}
+{"id":"dev-196","fen":"2b3k1/2r4p/p1p1p1p1/r4p2/P1P5/R2K1N1P/2P2PP1/4R3 w - - 0 31","ref":"d3c3","played":"e1e5","suite":"dev","quiet":true}
+{"id":"dev-209","fen":"8/5k2/1b6/p5B1/1pP1p3/1P5R/6r1/4K3 w - - 0 51","ref":"g5d2","played":"g5e3","suite":"dev","quiet":true}
+{"id":"dev-211","fen":"2r5/8/5k2/P6R/P2K1bp1/2B5/7P/8 w - - 13 61","ref":"d4d3","played":"a5a6","suite":"dev","quiet":true}
+{"id":"dev-212","fen":"1r1qkbr1/1p1n1p2/p1npb2p/3Np1p1/2P1P3/B2P1NPP/5PB1/1R1QR1K1 b - - 0 18","ref":"h6h5","played":"b7b5","suite":"dev","quiet":true}
+{"id":"dev-295","fen":"2k5/6b1/pp2p2p/2q1npp1/2P5/P2rrPPP/3N1RQ1/1RB4K b - - 5 28","ref":"e3e1","played":"g5g4","suite":"dev","quiet":true}
+{"id":"dev-302","fen":"1k1rr3/1pp3p1/p4n2/2PP1b1p/1PB1p3/P1N2pP1/5P1P/3RR1K1 b - - 1 23","ref":"h5h4","played":"g7g5","suite":"dev","quiet":true}
+{"id":"dev-312","fen":"qr3rk1/4bppp/1pn1p3/1BnpP2Q/8/P4RP1/1B1N1P1P/3R2K1 w - - 15 26","ref":"h2h4","played":"d1e1","suite":"dev","quiet":true}
+{"id":"dev-318","fen":"r3k2r/pp1n1ppp/2p1p1b1/2b5/3RPB2/3B1N1P/PP3PP1/3R2K1 w kq - 7 16","ref":"d4c4","played":"d4a4","suite":"dev","quiet":true}
+{"id":"dev-348","fen":"3r1bk1/p2q1r1p/1p2p1p1/1PppPp1n/P4P1P/1P2P1P1/1B4R1/2RQ1BK1 b - - 11 23","ref":"d7e7","played":"d5d4","suite":"dev","quiet":true}
+{"id":"dev-361","fen":"3kb2r/2q3NN/3p1ppQ/2pP3p/p1P2P2/P1b4P/6P1/2R3K1 b - - 1 43","ref":"c3d4","played":"c7e7","suite":"dev","quiet":true}
+{"id":"dev-416","fen":"8/pp2n3/2b2k1p/3Nnp2/2P5/1PN1P1KP/P1B1R3/2r5 b - - 14 33","ref":"e7d5","played":"f6f7","suite":"dev","quiet":false}
+{"id":"dev-420","fen":"3r4/8/2k2p2/6p1/6P1/4PK1P/3p4/1BnR4 w - - 2 76","ref":"e3e4","played":"f3f2","suite":"dev","quiet":true}
+{"id":"dev-442","fen":"8/7p/6pP/2pnk1K1/B7/P7/1P6/8 b - - 1 48","ref":"d5f6","played":"c5c4","suite":"dev","quiet":true}
+{"id":"dev-466","fen":"4b2r/2q1kp1N/1n1p1bpQ/2pB3p/p1P1P3/P3N2P/5PP1/4R1K1 b - - 11 38","ref":"e7d8","played":"f6d4","suite":"dev","quiet":true}
+{"id":"dev-467","fen":"3r1rk1/ppq2pb1/2n1p1p1/3pN3/P2P1PP1/2P2R2/1P6/R1B1Q1K1 b - - 0 18","ref":"c6e5","played":"c6a5","suite":"dev","quiet":false}
+{"id":"500-219:39","fen":"2b3k1/p1q1n1p1/1pn1pr1p/3p4/P1pP1r1P/B1P2N2/2P1RPP1/R3QBK1 w - - 2 20","ref":"f3h2","played":"e1d2","suite":"practical","arm":"base","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-163:78","fen":"1n4rk/8/3R2Bp/3Pp2P/7r/4P2P/2P4K/8 b - - 2 39","ref":"h4a4","played":"e5e4","suite":"practical","arm":"base","opponent":"Stockfish 11","budget":500000}
+{"id":"500-153:65","fen":"5q2/1n3r1k/p2p3p/1pnP1rp1/1Q3P2/P2PR1KP/3N2B1/5R2 w - - 0 33","ref":"g3h2","played":"f4g5","suite":"practical","arm":"base","opponent":"Laser 1.3","budget":500000}
+{"id":"500-125:120","fen":"8/8/4r1kp/1R4p1/2N1p1P1/2b2p1P/5P1K/8 b - - 0 60","ref":"e6a6","played":"h6h5","suite":"practical","arm":"base","opponent":"Weiss 1.0","budget":500000}
+{"id":"500-473:121","fen":"8/2Q4R/3n4/1p2qp2/1kp1pN2/4P3/r2P1PK1/8 w - - 4 61","ref":"h7h1","played":"h7e7","suite":"practical","arm":"base","opponent":"Laser 1.3","budget":500000}
+{"id":"500-163:20","fen":"rn2k2r/1bqp1ppp/p3pn2/1Bb5/3NP3/P1N1B3/1PP2PPP/R2Q1RK1 b kq - 0 10","ref":"e8g8","played":"e6e5","suite":"practical","arm":"base","opponent":"Stockfish 11","budget":500000}
+{"id":"500-430:69","fen":"3r2k1/2p2r2/7p/1pR3pP/1P2P3/3ppP2/6K1/B2R4 w - - 0 35","ref":"a1c3","played":"c5c6","suite":"practical","arm":"base","opponent":"Stockfish 11","budget":500000}
+{"id":"500-147:23","fen":"r1b1kb1r/p4ppp/2p5/8/3p1p2/3BPN2/Pq3PPP/R2Q1RK1 w kq - 0 12","ref":"d3e4","played":"d1a4","suite":"practical","arm":"base","opponent":"Laser 1.3","budget":500000}
+{"id":"500-457:183","fen":"4r2k/4P1p1/p1p1P3/2P2K2/3p4/6B1/8/8 w - - 0 92","ref":"f5e5","played":"g3h4","suite":"practical","arm":"base","opponent":"Laser 1.3","budget":500000}
+{"id":"500-156:41","fen":"5rk1/1p1r1ppp/8/B3P3/8/1b2N1P1/1P1nPPBP/4R1K1 w - - 1 21","ref":"g2h3","played":"g2b7","suite":"practical","arm":"base","opponent":"Stash 27.0","budget":500000}
+{"id":"500-403:29","fen":"r4rk1/pp2ppbp/6p1/2P1n3/4P3/1QP1BP1q/P3BP1P/R4RK1 w - - 3 15","ref":"e3f4","played":"b3b7","suite":"practical","arm":"base","opponent":"Stockfish 11","budget":500000}
+{"id":"500-089:56","fen":"r4k2/1p2bp2/6p1/nQ1p4/8/P1BB3q/2K2P2/R7 b - - 1 28","ref":"a8c8","played":"a5c4","suite":"practical","arm":"base","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-382:34","fen":"r3k2r/1pqb1ppB/p1n1p3/3n2B1/PbN5/5N2/2Q2PPP/R4RK1 b kq - 2 17","ref":"g7g6","played":"e8f8","suite":"practical","arm":"base","opponent":"Stash 27.0","budget":500000}
+{"id":"500-218:83","fen":"5k2/5p2/2p2P2/3pP3/p4pN1/1nP4K/B7/8 w - - 0 42","ref":"h3g2","played":"a2b1","suite":"practical","arm":"base","opponent":"Stockfish 11","budget":500000}
+{"id":"500-303:25","fen":"r1bq1rk1/pp2ppbp/6p1/3p4/1n2PPn1/2NP1N2/PP1BB1PP/2R1QRK1 w - - 0 13","ref":"a2a3","played":"c3d5","suite":"practical","arm":"base","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-247:75","fen":"r4k2/1b2pBb1/4P3/1p1p2P1/3Nn2P/1Pp5/P1N2r2/1K1R2R1 w - - 1 38","ref":"h4h5","played":"f7g6","suite":"practical","arm":"base","opponent":"Laser 1.3","budget":500000}
+{"id":"500-240:99","fen":"8/4k3/2p3B1/1nP4p/pp5P/5pP1/3K1P2/8 w - - 2 50","ref":"d2c2","played":"g6h5","suite":"practical","arm":"base","opponent":"Stockfish 11","budget":500000}
+{"id":"500-479:32","fen":"3qr1k1/2p1ppbp/p1P1bnp1/2Bp2N1/2p1P3/2N4P/P1P1QPP1/3R2K1 b - - 5 16","ref":"d8c8","played":"g8h8","suite":"practical","arm":"base","opponent":"Stash 27.0","budget":500000}
+{"id":"500-458:36","fen":"2k3r1/p1pq1p1r/2pb1p1p/3p3Q/N2Pp3/P6P/1PP2PP1/R3R2K b - - 4 18","ref":"h7g7","played":"f6f5","suite":"practical","arm":"base","opponent":"Weiss 1.0","budget":500000}
+{"id":"500-152:40","fen":"2b1kb1N/1r5p/4pn2/1pppB1p1/8/2P1P3/P4PPP/R3K2R b KQ - 3 20","ref":"f6d7","played":"f8g7","suite":"practical","arm":"base","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-205:73","fen":"8/p1b5/4kpp1/1P6/P2KP2P/5p2/3B3P/8 w - - 0 37","ref":"d4d3","played":"d4e3","suite":"practical","arm":"base","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-019:66","fen":"r7/2rb2kp/BR2p3/3pK3/8/7P/1RP2PP1/8 b - - 0 33","ref":"d7c8","played":"c7c3","suite":"practical","arm":"opt","opponent":"Stash 27.0","budget":500000}
+{"id":"500-311:54","fen":"2r1r1k1/pq3pb1/1pNR1npp/1P3b2/5P2/1QN4P/1B4P1/3R2K1 b - - 4 27","ref":"f5e6","played":"c8c7","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-206:59","fen":"2r3k1/1Q5p/p2p2p1/P1rPpp1q/4P2P/3B1PP1/1P4K1/R1bR4 w - - 1 30","ref":"a1a3","played":"b7a6","suite":"practical","arm":"opt","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-268:58","fen":"5Nk1/2r2pb1/1q5p/1p2p3/1n2P1Q1/1p4P1/P5PK/3R1R2 b - - 0 29","ref":"h6h5","played":"b3a2","suite":"practical","arm":"opt","opponent":"Stockfish 11","budget":500000}
+{"id":"500-363:94","fen":"8/P5rk/1Q2p1p1/3b4/1P2q2P/2p4P/2P2R1K/5R2 b - - 0 47","ref":"g6g5","played":"g7b7","suite":"practical","arm":"opt","opponent":"Weiss 1.0","budget":500000}
+{"id":"500-385:58","fen":"r3k2r/1R1b1p2/p3p1qp/2Bpn1p1/3N4/Q7/5PPP/2R3K1 b kq - 5 29","ref":"g6f6","played":"h8g8","suite":"practical","arm":"opt","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-360:66","fen":"1R6/k1p5/8/3p4/2qP4/2Pb3P/PR1B2PK/5r2 b - - 4 33","ref":"c4c6","played":"d3e4","suite":"practical","arm":"opt","opponent":"Stash 27.0","budget":500000}
+{"id":"500-311:60","fen":"3Rr1k1/pqr2pB1/1pN3pp/1P3b2/5P2/1Q2n2P/6P1/3R2K1 b - - 2 30","ref":"e8d8","played":"e3d1","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-103:33","fen":"4r1k1/pp3pb1/nqbprnpp/2p5/1PP1PP2/P1NQB3/3NB1PP/R4RK1 w - - 1 17","ref":"e4e5","played":"e2f3","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-485:36","fen":"r2q1rk1/pb1nbp2/2n1p2p/2pp2p1/Q6P/P1N1BNP1/1P2PPB1/3R1RK1 b - - 0 18","ref":"d8c8","played":"d7b6","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-313:146","fen":"8/6k1/8/7P/1P2p1N1/5pK1/3n4/8 b - - 1 73","ref":"d2c4","played":"d2b1","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-424:15","fen":"rn1qkb1r/ppp2ppp/3pp3/4P3/1nPP4/5Q1P/PP3PP1/RNB1KB1R w KQkq - 1 8","ref":"f3b3","played":"f3b7","suite":"practical","arm":"opt","opponent":"Stash 27.0","budget":500000}
+{"id":"500-212:31","fen":"2kr1b1r/p2q3p/1p1p1np1/4p3/8/1QN1B3/PPP2PPP/R4RK1 w - - 2 16","ref":"a2a4","played":"c3d5","suite":"practical","arm":"opt","opponent":"Stash 27.0","budget":500000}
+{"id":"500-255:36","fen":"r2q3r/pp2bpkp/4bnp1/3p4/2B2B2/2P1NQ2/PP3PPP/3RR1K1 b - - 3 18","ref":"e7d6","played":"h8e8","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-123:58","fen":"3r1k1r/1p4p1/p1b2pBq/3np3/8/5N2/5PPP/1QRR2K1 b - - 1 29","ref":"d8a8","played":"h6f4","suite":"practical","arm":"opt","opponent":"Stash 27.0","budget":500000}
+{"id":"500-118:32","fen":"3qr1k1/2p1ppbp/p1P1bnp1/2Bp2N1/2p1P3/2N4P/P1P1QPP1/3R2K1 b - - 5 16","ref":"d8c8","played":"g8h8","suite":"practical","arm":"opt","opponent":"Stash 27.0","budget":500000}
+{"id":"500-005:32","fen":"r3k2N/1pp1n1pp/p1pb4/5b1q/2Q5/2N4P/PPP2PP1/R4RK1 b q - 2 16","ref":"b7b5","played":"f5h3","suite":"practical","arm":"opt","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-128:78","fen":"1r3k2/4R1n1/p2p1r2/2p3p1/2Pb2P1/Pp1B1p1P/1P1B1P2/2K1R3 b - - 1 39","ref":"d4e5","played":"d4f2","suite":"practical","arm":"opt","opponent":"Weiss 1.0","budget":500000}
+{"id":"500-127:13","fen":"r1bqkb1r/ppp2ppp/8/3pP3/3nN3/5Q2/PPPP2PP/R1B1KBNR w KQkq - 1 7","ref":"f3c3","played":"f1b5","suite":"practical","arm":"opt","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-427:54","fen":"4r3/1p3pk1/p4pp1/8/3pN1P1/5B1q/PPP2R2/1K1R4 b - - 3 27","ref":"e8e4","played":"h3h4","suite":"practical","arm":"opt","opponent":"Stockfish 11","budget":500000}
+{"id":"500-417:37","fen":"r2qk2r/pppnb3/4p3/4npp1/2P1N3/P3B1PP/1P2Q1B1/2KR3R w kq - 0 19","ref":"e3d4","played":"e4c3","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-256:63","fen":"4r1k1/1p3pp1/r7/P2p3p/1B2qP2/2R1N2b/3QP2P/3R2K1 w - - 0 32","ref":"f4f5","played":"d2d4","suite":"practical","arm":"opt","opponent":"Stockfish 11","budget":500000}
+{"id":"500-123:34","fen":"r3k2r/1pqb1ppB/p1n1p3/3n2B1/PbN5/5N2/2Q2PPP/R4RK1 b kq - 2 17","ref":"g7g6","played":"e8f8","suite":"practical","arm":"opt","opponent":"Stash 27.0","budget":500000}
+{"id":"500-280:93","fen":"8/1R2p3/1P2P1rk/3P2bp/8/3Q1K1P/q4B2/8 w - - 9 47","ref":"d3d4","played":"h3h4","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-160:33","fen":"3q1rk1/Nbrnpp1p/pp1p2p1/P6n/3NPb2/5P1P/1PPQBBP1/R4RK1 w - - 1 17","ref":"d2e1","played":"f2e3","suite":"practical","arm":"opt","opponent":"Stockfish 11","budget":500000}
+{"id":"500-040:70","fen":"1r1qb3/5pk1/2p3pp/p3R3/2BP4/PP2Q2P/5P2/6K1 b - - 1 35","ref":"c6c5","played":"h6h5","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-384:49","fen":"3r2k1/pp4pp/5p2/1P6/P7/8/2rN1PPP/R1B3K1 w - - 1 25","ref":"a1b1","played":"a4a5","suite":"practical","arm":"opt","opponent":"Stockfish 11","budget":500000}
+{"id":"500-155:36","fen":"r1r3k1/pp1np1b1/5p2/3P2N1/4P1b1/8/PB1Q1PP1/4KB2 b - - 0 18","ref":"g7h6","played":"d7c5","suite":"practical","arm":"opt","opponent":"Laser 1.3","budget":500000}
+{"id":"500-237:12","fen":"rnbqk1nr/pp3ppp/4p3/3pP3/1b1p2Q1/P1N5/1PP2PPP/R1B1KBNR b KQkq - 0 6","ref":"b4f8","played":"b4a5","suite":"practical","arm":"opt","opponent":"Stockfish 11","budget":500000}
+{"id":"500-027:44","fen":"2bq1rk1/5p1p/3ppnpQ/2p3N1/R7/3P2P1/1r3PBP/2R3K1 b - - 1 22","ref":"b2b4","played":"d8b6","suite":"practical","arm":"opt","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-158:77","fen":"8/p5k1/2n1r3/8/p2Pr1p1/1bP1P1R1/3KB1P1/R7 w - - 0 39","ref":"d2d3","played":"e2d3","suite":"practical","arm":"opt","opponent":"Weiss 1.3","budget":500000}
+{"id":"500-216:72","fen":"3r2k1/2R2pp1/4b2p/Q7/R2q4/1P1p4/5PP1/6K1 b - - 7 36","ref":"d3d2","played":"d4f6","suite":"practical","arm":"opt","opponent":"Weiss 1.0","budget":500000}
+{"id":"500-415:167","fen":"1k6/8/7B/2K5/R4p2/p1r4P/P3n3/8 w - - 1 84","ref":"c5b4","played":"a4c4","suite":"practical","arm":"opt","opponent":"Stockfish 11","budget":500000}
+{"id":"500-419:55","fen":"1k1r1n2/p3rpp1/1pQp2q1/3P3p/1B6/P7/5PPP/R1R3K1 w - - 0 28","ref":"a3a4","played":"a1b1","suite":"practical","arm":"opt","opponent":"Weiss 1.0","budget":500000}

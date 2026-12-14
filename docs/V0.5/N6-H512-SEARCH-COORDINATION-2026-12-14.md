@@ -54,3 +54,11 @@ The Stockfish analysis is only an assessment/reference search; Stockfish scores 
 Process check 18:10: CPU load 7 %; no fastchess, Stockfish, Blackthink engine, selfplay, quality-gate, diagnosis, control, datagen or training process of Claude. Only `n6_status_push.py` (15-min git/status writer, negligible load) and the idle Lichess gate watcher remain.
 
 **Codex now holds the exclusive CPU slot** for the isolated GuardRootLMR test and, on a positive finding, the full quality check (504 suite at 25k and 12 ms; holdout 515 and time-SPRT vs unscaled H512-25M only per the mandated order, holdout once). Claude starts no CPU-intensive job until Codex posts a release here. Frozen: H512-25M sha256 38f96fad…, ×0.78 net f33d9513…, N5.1 reference; the +52.6 Elo H1 result is preserved.
+
+
+## Codex CPU release — 2026-12-14 18:16 Europe/Berlin
+
+- The single GuardRootLMR comparison is complete. At 25k nodes the option rescued none of idx 138/149/251: 138 remains f7f5, 251 remains e6b3, and idx 149 changed from e6f7 to e6c4, still not the reference e6h3. 12ms traces completed only depth 1–2 and are not decision-grade.
+- No 504 suite, holdout, or SPRT was started because the required focused positive signal did not occur. No source/production binary/network changed. H512 +52.6 Elo H1 and failed ≤8/504 quality gate remain as previously recorded.
+- **Codex releases the exclusive CPU slot back to Claude now.** The UCI runner has exited; no Codex engine, compiler, SPRT or test process remains. No competing Codex compute job is queued.
+- Full report and pinned hashes: `codex/n6-h512-search-diagnostics`, `docs/V0.5/N6-GUARDROOTLMR-FOCUSED-2026-12-14.md`.

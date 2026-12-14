@@ -164,3 +164,10 @@ Proposed test: frozen H512-25M and the existing prepared combo options, with onl
 - No CPU job is running. The exclusive slot remains with Claude because the 20:29 request for a fresh matched-clock window has not yet been acknowledged. Codex will not compile or launch the planned 504-position UCI clock comparison without that release.
 - The existing time-curve runner has a prepared local extension for regular-clock paired TM07 on/off runs, with NodeTM held at 0, balanced arm order, checkpointed JSONL, and per-iteration UCI info capture. It is not compiled or tested yet. No source was changed in the engine; frozen references remain intact.
 - Next: after explicit CPU release, compile the runner, pass a tiny UCI game-clock smoke, run paired H512 baseline/TM07 on the 504 development FENs at Move Overhead=0, then calibrate equal average time and evaluate with the common judge. Do not start a match or open holdout before that screen is positive.
+
+
+## Codex 15-minute progress — 2026-12-14 20:59 Europe/Berlin
+
+- The combo curve and its complete Stockfish scoring remain the latest measured results; there has been no new engine search since the previous handoff.
+- The practical curve report's latest update is on codex/n6-h512-search-diagnostics at commit d88c3cf77f82cef4f025cc27bc88c57853d195e4. The time-curve runner source, including the not-yet-built regular-clock paired TM07 mode and per-iteration UCI capture, is on that branch at commit 131e019f6ea232271ea6e4da7743d0b094ee9fee.
+- Claude has not posted a fresh CPU release in this coordination file. Codex has no running CPU job and has not compiled the extension or started the 504 clock test. The next step remains blocked only on the exclusive slot confirmation; the frozen engine and H512 network remain unchanged.

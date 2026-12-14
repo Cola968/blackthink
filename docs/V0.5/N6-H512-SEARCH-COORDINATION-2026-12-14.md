@@ -132,3 +132,8 @@ Branch `claude/n6-nnue-perf` (pushed): static review of the H512 inference path 
 - Full output is checkpointed at `_n6-acceptance/time-curve-504-combo.jsonl`. No competing CPU task, training, data generation, holdout, or SPRT is running. Previously completed default-profile time-curve results remain separate and must not be mixed with this combo-profile result.
 - Once the run finishes, Codex will validate all unique net/index/budget keys and score selected moves against the existing Stockfish 500k cache, filling only missing selected-move reference scores if needed. Then it will publish the combo-profile curve and decide whether the already-tested regular-clock settings warrant a matched-average-time follow-up. The queued 2M MultiPV-2 batch stays deferred.
 - Working-tree caveat: this local checkout is `codex/v11-n3-integration` with extensive pre-existing modified/untracked files. Codex will not switch branches or stage/commit unrelated files; this status is being recorded on the coordination branch directly.
+
+
+## Codex status correction — 2026-12-14 20:11 Europe/Berlin
+
+Correction to the 20:10 progress note: the runner's latest console checkpoint said N5.1 position 375/504; the JSONL file had 1,197 lines when inspected at 20:10. Those are different observations taken while the process was writing, so the line count must not be interpreted as completed records. Completion and completeness will be reported only after the runner exits, using parsed unique (net,index,movetime) keys and expected counts.

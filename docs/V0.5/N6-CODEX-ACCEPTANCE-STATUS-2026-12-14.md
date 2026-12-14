@@ -76,3 +76,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - At 100k nodes the H512 best move changed from its 25k choice in 14/16; at 500k it changed in 16/16 and matched the N5.1 move in 12/16. Median H512-minus-C_R2 score difference over these positions at 500k was -2 cp. This supports a strong depth/search interaction but does not prove that the NNUE is error-free; four moves still differed at 500k. Diagnostic file: `_n6-acceptance/blunder-followup-H512-20261214.json`.
 - Read-only UCI preflight against the actual frozen engine confirms runtime `CorrHist`, `Singular`, `ContHist`, and `HistGravity` options (defaults 0, 0, 0, 1 respectively). This corrects the stale source-only assessment from the local older source tree.
 - H512’s direct N5.1 strength SPRT remains blocked because the 504 acceptance target failed. The separately requested feature screens, if run, use frozen N5.1/C_R2 on both arms and alter only one runtime switch; they cannot rescue or pass H512.
+
+
+## Search feature screen update — 2026-12-14 08:18 Europe/Berlin
+
+- Preserved the failed initial CorrHist attempt for diagnosis: the harness failed before any game because python-chess rejected `Ponder` as an automatically managed UCI option. Its log/PGN were zero bytes and no pair state was recorded; that attempt is not evidence for or against CorrHist. Only my own stuck test session was stopped.
+- Restarted CorrHist against the frozen N5.1 binary and C_R2 network on both arms, one thread and 128 MB Hash, 3+0.03, paired balanced 400-opening set, `claim_draw=False`; treatment changes only `CorrHist=1` versus `CorrHist=0`. Removed the redundant `Ponder` configuration because the engine default is false and python-chess owns that option.
+- Active run uses resumable JSONL state and paired PGN under `_n6-acceptance/search-sprts/`; current outcome is pending. No H512 candidate or network is under this feature screen.
+- H512’s 504-suite gate remains failed (25/504 at both 25k and 12 ms), so H512 strength testing and any H512 feature promotion remain blocked. Search feature results on the frozen N5.1 control cannot waive this gate.
+- CPU/GPU snapshot before restart showed the handoff’s GPU still idle (prior fresh sample 1%); current resource usage is not being augmented by any second test. No datagen benchmark has started.

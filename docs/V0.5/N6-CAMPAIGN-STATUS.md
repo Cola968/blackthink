@@ -1,13 +1,13 @@
 # N6 campaign status (auto, read-only monitor)
 
-Updated 2026-12-14 07:23:45 local
+Updated 2026-12-14 07:38:47 local
 
 - free disk C: 20.4 GiB
-- GPU util/mem/temp: 94 %, 2817 MiB, 61.02
+- GPU util/mem/temp: 3 %, 1802 MiB, 43.06
 - campaign.json present: True
 - finished chunks (64 games each): 7088
-- metrics: {"elapsed_s": 38.1, "epoch": 0, "lr": 0.0008428530542918778, "step": 1200, "train_loss": 0.00765475258231163}
-{"elapsed_s": 39.7, "epoch": 0, "lr": 0.0008302936444392712, "step": 1250, "train_loss": 0.007381074130535126}
+- metrics: {"elapsed_s": 146.4, "epoch": 2, "lr": 1.0255430803812336e-05, "step": 4550, "train_loss": 0.0059060463681817055}
+{"epoch": 3, "step": 4596, "val_loss": 0.006822393458881416}
 
 ## chain25m.log (last 14)
 ```

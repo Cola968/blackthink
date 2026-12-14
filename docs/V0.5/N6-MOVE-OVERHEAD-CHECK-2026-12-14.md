@@ -3,8 +3,8 @@
 **Finding: Codex' 12 ms GuardRootLMR samples were invalid (configuration error).** `search.cpp:725`: with `go movetime T` the budget is `max(1, T − Move Overhead)`; the UCI default is 30 ms. Codex' report lists only Threads=1 / Hash=128, and its runner (`diag-src/compare_root_lmr.py`) sets no `Move Overhead` → a 12 ms request became **1 ms** (depth 1–3, 49–683 nodes, some runs without a completed `info depth` line). The 25k-node samples are unaffected (node-based).
 
 Reproduction (`tools/n6_guard12ms_check.py`, Codex' diagnostic build 39a11889…, H512-25M 38f96fad…, Threads 1, Hash 128, 5 samples per cell, raw `n6-diagnosis/GuardRootLMR-12ms-overhead-check.json`):
-- Overhead 30: depth 1–3, 49–683 nodes, 5 of 60 samples without any completed line → reproduces Codex' shallow results.
-- **Overhead 0:** 12 ms ≈ 8k–20k nodes, depth 5–8, deterministic across the 5 samples.
+- Overhead 30: depth 1–3, 49–683 nodes, 4 of 30 samples without any completed line → reproduces Codex' shallow results.
+- **Overhead 0:** 12 ms ≈ 8k–20k nodes, depth 4–8; 14 of 15 cells identical across the 5 samples (one 138 sample stopped earlier at depth 4).
 
 | idx (ref) | GuardRootLMR=0, 12 ms, overhead 0 | GuardRootLMR=1, 12 ms, overhead 0 |
 |---|---|---|

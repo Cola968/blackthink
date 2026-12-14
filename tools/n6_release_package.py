@@ -48,12 +48,16 @@ def main():
     explicit = ["setoption name EvalFile value " + str(pkg / "blackthink.bnn")]
     diffs = []
     for f in FENS:   # autoload from exe dir (cwd elsewhere) == explicit EvalFile, and == productive reference exe
-        auto = search(exe, f, cwd=str(out)); exp = search(exe, f, explicit, cwd=str(out)); ref = search(a.ref_exe, f, explicit, cwd=str(out))
-        if not (auto == exp == ref): diffs.append({"fen": f, "autoload": auto, "explicit": exp, "reference": ref})
-    rep["checks"]["autoload_explicit_reference_identical_on_8_fens"] = not diffs; rep["checks"]["autoload_diffs"] = diffs
-    r = sp.run([sys.executable, str(ROOT / "tools/n6_nnue_opt_parity.py"), "--base-exe", a.ref_exe, "--opt-exe", str(exe), "--net", str(pkg / "blackthink.bnn"), "--positions", a.suite,
-                "--nodes", "25000", "--out", str(out / "parity-vs-reference.json"), "--cpu-released-confirmed"], capture_output=True, text=True)
-    rep["checks"]["parity_vs_reference_504_plus_extras"] = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]
+        auto = search(exe, f, cwd=str(out)); exp = search(exe, f, explicit, cwd=str(out))
+        if auto != exp: diffs.append({"fen": f, "autoload": auto, "explicit": exp})
+    rep["checks"]["autoload_equals_explicit_on_8_fens"] = not diffs; rep["checks"]["autoload_diffs"] = diffs
+    r = sp.run([sys.executable, str(ROOT / "tools/n6_nnue_opt_parity.py"), "--base-exe", a.ref_exe, "--opt-exe", str(exe), "--net", str(pkg / "blackthink.bnn"), "--positions", a.suite, "--eval-only",
+                "--out", str(out / "nnue-eval-parity-vs-reference.json"), "--cpu-released-confirmed"], capture_output=True, text=True)
+    rep["checks"]["nnue_eval_parity_vs_productive_reference_exe"] = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:]
+    rep["checks"]["nnue_eval_parity_pass"] = r.returncode == 0
+    r2 = sp.run([sys.executable, str(ROOT / "tools/n6_nnue_opt_parity.py"), "--base-exe", a.ref_exe, "--opt-exe", str(exe), "--net", str(pkg / "blackthink.bnn"), "--positions", a.suite, "--nodes", "25000",
+                "--out", str(out / "search-diff-vs-reference.json"), "--cpu-released-confirmed"], capture_output=True, text=True)
+    rep["checks"]["search_diff_vs_reference_info_only_(search_changed_by_design)"] = r2.stdout.strip().splitlines()[-1] if r2.stdout.strip() else r2.stderr[-300:]
     rep["checks"]["classical_when_EvalFile_empty"] = "bestmove" in uci(exe, ["uci", "setoption name EvalFile value <empty>", "isready", "position startpos", "go nodes 1000"], cwd=str(pkg))
     (pkg / "README.txt").write_text(f"""Blackthink {a.version_label} - UCI chess engine (Windows x64, AVX2/Zen3+ build: -march=znver3)
 Files: blackthink.exe, blackthink.bnn (neural net, must stay next to the exe), SHA256SUMS.txt, uci-handshake.txt, BUILD.txt
@@ -61,6 +65,16 @@ Start: any UCI GUI. The net blackthink.bnn is loaded automatically from the exe 
 Defaults: Hash 16 MB, Threads 1, Move Overhead 30, Ponder off, OwnBook off, no online access, no learning, no tablebase files bundled.
 Requires a CPU with AVX2 (Zen 3 / Haswell or newer). NOT approved for release: owner approval and license decision outstanding.
 """, encoding="utf-8")
+    (pkg / "CHANGES.txt").write_text("""Changes relative to the frozen N6 match build (4e362db), all with regression tests, net unchanged (H512-25M):
+1. qsearch: a cached mate score is no longer reused when the repetition history can differ (false mate-in-5 / missed mate-in-3 fixed).
+2. SEE: absolutely pinned pieces cannot recapture except along the pin line; promotion by capture inside the exchange is valued.
+3. Pruning never discards a capture/move that is checkmate (qsearch SEE/delta pruning, search SEE pruning).
+4. Rule 50: reverse futility and null-move pruning are disabled close to the 100-halfmove boundary.
+5. Dead positions: bishops only, all on one square colour, are recognised as insufficient material.
+6. Search from a root position with halfmove >= 100 no longer returns the first generated move without searching.
+7. The network blackthink.bnn is loaded automatically from the executable's folder.
+""", encoding="utf-8")
+    (pkg / "LICENSE-NOTICE.txt").write_text("License of the engine source: decision by the project owner outstanding - do not redistribute before it is made.\nNo third-party source code is bundled. The network was trained on the project's own data (no foreign nets or labels).\n", encoding="utf-8")
     (pkg / "BUILD.txt").write_text("Build: llvm-mingw clang++ 23 (see tools/n6_pgo_build_release.py): -std=c++20 -O3 -DNDEBUG -march=znver3 -mavx2 -flto -static -pthread, 32 MiB stack, PGO trained with `bench 9 <net>`.\nSource: git commit recorded in package-manifest.json.\n", encoding="utf-8")
     commit = sp.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(); rep["source_commit"] = commit; rep["release_approved"] = False
     (pkg / "package-manifest.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")

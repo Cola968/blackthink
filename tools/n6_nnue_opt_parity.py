@@ -38,11 +38,12 @@ class Eng:
             if l.startswith(tok): return out
         raise TimeoutError(tok)
 
-    def probe(self, fen, nodes):
+    def probe(self, fen, nodes, search=True):
         self.send("ucinewgame"); self.send("isready"); self.wait("readyok")
         self.send(f"position fen {fen}"); self.send("eval")
         self.send("isready"); ev = self.wait("readyok")
         e = next((int(m.group(1)) for l in ev for m in [EVAL.search(l)] if m), None)
+        if not search: return {"eval": e}
         self.send(f"go nodes {nodes}")
         lines = self.wait("bestmove")
         last = [l for l in lines if l.startswith("info depth")]
@@ -71,7 +72,7 @@ def main():
     ap.add_argument("--base-exe", required=True); ap.add_argument("--opt-exe", required=True); ap.add_argument("--net", required=True)
     ap.add_argument("--positions", default=None); ap.add_argument("--nodes", type=int, default=20000); ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--opt-option", action="append", default=[], help="NAME=VALUE applied to the optimised engine only (e.g. a lazy switch)")
-    ap.add_argument("--out", required=True); ap.add_argument("--cpu-released-confirmed", action="store_true")
+    ap.add_argument("--eval-only", action="store_true", help="compare only the static evaluation integer (NNUE parity), no search"); ap.add_argument("--out", required=True); ap.add_argument("--cpu-released-confirmed", action="store_true")
     a = ap.parse_args()
     if not a.cpu_released_confirmed: raise SystemExit("run only with a released CPU slot")
     fens = load(a.positions) if a.positions else []
@@ -79,18 +80,19 @@ def main():
     if a.limit: fens = fens[:a.limit]
     opts = dict(o.split("=", 1) for o in a.opt_option)
     b, o = Eng(a.base_exe, a.net, {}), Eng(a.opt_exe, a.net, opts)
-    diffs = []
+    diffs = []; ev_diff = best_diff = 0
     try:
         for i, f in enumerate(fens):
-            x, y = b.probe(f, a.nodes), o.probe(f, a.nodes)
+            x, y = b.probe(f, a.nodes, not a.eval_only), o.probe(f, a.nodes, not a.eval_only)
+            ev_diff += x["eval"] != y["eval"]; best_diff += x.get("best") != y.get("best")
             if x != y: diffs.append({"idx": i, "fen": f, "base": x, "opt": y})
     finally:
         b.quit(); o.quit()
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
     rep = {"base_exe_sha256": sha(a.base_exe), "opt_exe_sha256": sha(a.opt_exe), "net_sha256": sha(a.net), "nodes": a.nodes, "positions": len(fens),
-           "opt_options": opts, "differences": len(diffs), "first_differences": diffs[:10], "parity": not diffs}
+           "opt_options": opts, "eval_only": a.eval_only, "eval_differences": ev_diff, "bestmove_differences": best_diff, "differences": len(diffs), "first_differences": diffs[:10], "parity": not diffs}
     Path(a.out).write_text(json.dumps(rep, indent=1))
-    print(json.dumps({k: rep[k] for k in ("positions", "differences", "parity")}))
+    print(json.dumps({k: rep[k] for k in ("positions", "differences", "parity", "eval_differences", "bestmove_differences")}))
     raise SystemExit(0 if not diffs else 1)
 
 

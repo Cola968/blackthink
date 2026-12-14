@@ -1,0 +1,85 @@
+{
+  "status": "blocked_until_h512_handoff_and_cpu_release",
+  "updated_local": "2026-12-14T07:40:00+01:00",
+  "campaign": "N6 H512 25M",
+  "candidate": {
+    "engine_path": null,
+    "engine_sha256": null,
+    "network_path": null,
+    "network_sha256": null,
+    "q3_report_path": null,
+    "q3_report_sha256": null,
+    "training_manifest_path": null,
+    "training_manifest_sha256": null,
+    "production_parity_report_path": null,
+    "production_parity_report_sha256": null,
+    "holdout_exclusion_report_path": null,
+    "holdout_exclusion_report_sha256": null,
+    "cpu_release_timestamp": null
+  },
+  "frozen_reference": {
+    "engine_path": "_references/N5.1-C_R2-449H1-2026-12-13/blackthink-n51.exe",
+    "engine_sha256": "5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410",
+    "network_path": "_references/N5.1-C_R2-449H1-2026-12-13/C_R2-calibrated.bnn",
+    "network_sha256": "43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5"
+  },
+  "suites": {
+    "diagnostic_504": {
+      "path": "_n5-check/tests/data/n5_recovery_504.csv",
+      "rows": 504,
+      "unique_fens": 504,
+      "sha256": "34d56200d7bbaaa191011eb5a4b094e1dad84aefabb93f40abd02aae82a7d692"
+    },
+    "prospective_holdout_515": {
+      "path": "../bt-n6/tests/data/n51_prospective_515.csv",
+      "rows": 515,
+      "unique_fens": 515,
+      "sha256": "4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c",
+      "independence_gate": "must verify against the exact 25M training manifest before scoring"
+    }
+  },
+  "measurement": {
+    "threads": 1,
+    "hash_mb": 128,
+    "move_overhead_ms": 0,
+    "ponder": false,
+    "own_book": false,
+    "limits": [
+      { "kind": "nodes", "value": 25000 },
+      { "kind": "movetime_ms", "value": 12 }
+    ],
+    "gross_miss_judge": "_n5-check/tools/n5_recovery_judge.py",
+    "gross_miss_gate": "<=8/504 separately at each limit",
+    "outputs": "unique candidate/hash-specific directory; never reuse frozen-reference outputs"
+  },
+  "feature_sprts_after_network_gates": [
+    {
+      "name": "Correction History",
+      "source_toggle": "SearchParams::corr_hist",
+      "control": "0",
+      "candidate": "1",
+      "current_delivery": "compile-time constexpr in _n5-check/src/search.hpp; not an advertised UCI option"
+    },
+    {
+      "name": "Singular Extensions",
+      "source_toggle": "SearchParams::singular",
+      "control": "0",
+      "candidate": "1",
+      "current_delivery": "compile-time constexpr in _n5-check/src/search.hpp; not an advertised UCI option; verify excluded-move implementation in the exact handed-off source"
+    },
+    {
+      "name": "Continuation History",
+      "source_toggle": "SearchParams::cont_hist",
+      "control": "HistGravity=1, cont_hist=0",
+      "candidate": "HistGravity=1, cont_hist=1",
+      "current_delivery": "cont_hist is compile-time constexpr in _n5-check/src/search.hpp; not an advertised UCI option. Do not invoke the existing search_queue.py UCI arm unchanged."
+    }
+  ],
+  "gates": [
+    "Do not start until a current Claude H512-25M handoff pins hashes and proves holdout exclusion, Q3, and production-engine parity, and explicitly releases CPU.",
+    "No quality gate may be skipped. Holdout independence failure means BLOCKED.",
+    "Run one CPU-intensive test at a time; no SPRT with concurrent training/datagen.",
+    "An undecided SPRT is INCONCLUSIVE, never a pass.",
+    "Return CPU with a timestamped handoff after acceptance; no release/deployment."
+  ]
+}

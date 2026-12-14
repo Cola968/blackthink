@@ -370,9 +370,14 @@ void Search::trace_decision(U64 position_key, const char* type, const char* rule
                             int ply, int depth, int alpha, int beta, int static_eval, Move move,
                             int move_index, int order_score, int reduction, int child_depth,
                             int score, const TTEntry* tt_entry) {
-  if (!trace_active_ || int(trace_lines_.size()) >= std::clamp(diag_trace_limit, 1, 10000)) return;
+  if (!trace_active_) return;
+  const int trace_limit = std::clamp(diag_trace_limit, 1, 10000);
+  if (int(trace_lines_.size()) >= trace_limit) {
+    if (ply != 0) return;
+    trace_lines_.pop_back();  // reserve the bounded tail for completed root decisions
+  }
   if (!diag_trace_move.empty() && ply > 0) {
-    if (trace_path_[0] != trace_root_move_) return;
+    if (trace_path_[0] != trace_root_move_ || ply > 8) return;
     // Keep decision-bearing events in the selected subtree. move_search carries
     // ordering, static eval, window and LMR data; qsearch prune/cutoff events remain.
     if (std::strcmp(type, "node") == 0 || std::strcmp(type, "move") == 0 ||

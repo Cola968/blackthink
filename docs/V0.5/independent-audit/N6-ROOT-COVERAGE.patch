@@ -1,0 +1,77 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -1,5 +1,6 @@
+ #include <bit>
+ #include "search.hpp"
++#include <array>
+ #include <algorithm>
+ #include <chrono>
+ #include <cmath>
+@@ -9,6 +10,13 @@
+ #include "see.hpp"
+ 
+ namespace bt {
++#ifdef N6_ROOT_COVERAGE
++namespace {
++struct RootCoverage { int starved=0; int last_depth=0; };
++thread_local std::array<RootCoverage,65536> coverage{};
++} // namespace
++#endif
++
+ 
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+@@ -564,6 +572,22 @@
+   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
+   int scores[256];
+   score_moves(l, scores, ply, first);
++#ifdef N6_ROOT_COVERAGE
++  // At most one late, cheap, repeatedly near-alpha quiet is promoted
++  // behind the principal/hash move. No additional search budget is granted.
++  if (ply == 0 && depth >= 7) {
++    int challenger = -1;
++    for (int q=0; q<l.n; ++q) {
++      Move m=l.m[q];
++      if (m == first || m.is_capture() || m.is_promo() || coverage[m.v].starved < 2) continue;
++      if (challenger < 0 || coverage[m.v].starved > coverage[l.m[challenger].v].starved ||
++          (coverage[m.v].starved == coverage[l.m[challenger].v].starved && scores[q] > scores[challenger]))
++        challenger=q;
++    }
++    if (challenger >= 0) scores[challenger] = (1 << 28);
++  }
++#endif
++
+   if (params.threat_ordering && threat_to_[ply] >= 0)
+     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+ 
+@@ -681,6 +705,19 @@
+     pos_.unmake(m, u);
+     ev_.pop();
+     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
++#ifdef N6_ROOT_COVERAGE
++    if (ply == 0 && !stop) {
++      auto& c=coverage[m.v];
++      if (c.last_depth != depth) {
++        c.last_depth=depth;
++        if (quiet && r > 0 && s <= alpha && s >= alpha-25 &&
++            std::abs(alpha) < VALUE_MATE_BOUND && nodes_ - nodes_before_move <= 512)
++          c.starved=std::min(c.starved+1, 8);
++        else c.starved=0;
++      }
++    }
++#endif
++
+     if (stop) return 0;
+     if (s > best) {
+       best = s;
+@@ -772,6 +809,10 @@
+   SearchResult res;
+   MoveList root;
+   generate_legal(pos_, root);
++#ifdef N6_ROOT_COVERAGE
++  for (Move m : root) coverage[m.v] = RootCoverage{};
++#endif
++
+   if (root.n == 0) return res;  // mate or stalemate: no move
+   res.best = root.m[0];
+   auto allowed = [&](Move m) { return limits.searchmoves.empty() ||

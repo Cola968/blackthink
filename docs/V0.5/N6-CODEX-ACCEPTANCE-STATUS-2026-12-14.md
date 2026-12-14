@@ -143,3 +143,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Direct H512-25M vs frozen N5.1+C_R2 diagnostic is active (not an acceptance pass): 33/400 pairs, 66 games, W/D/L 25/27/14, 0 forfeits, Elo +58.5 with 95% interval [-3.4,+124.3], LLR +0.54 within [-2.94,+2.94]. This is highly uncertain and explicitly INCONCLUSIVE. Only EvalFile differs; same N5.1 engine SHA, 1T, Hash 128, Move Overhead 0, 3+0.03, paired balanced openings, claim_draw=False.
 - H512 remains failed on the required 504 suite (25/504 at both budgets vs <=8); the direct match cannot reverse that result. The independent holdout remains 11 vs 14 at 25k and 12 vs 12 at 12 ms.
 - RTX 4070 sampled 1%, 5.14 W, 44.45 C, 1,585 MiB. No other compute-heavy job or datagen test is active. Singular and Continuation History screens are still pending after the diagnostic match; NPS remains pending.
+
+
+## 15-minute progress — 2026-12-14 10:18 Europe/Berlin
+
+- H512-25M vs N5.1+C_R2 diagnostic: 95/400 pairs (190 games), W/D/L 67/82/41, 0 forfeits, Elo +47.8 with 95% interval [+12.3,+84.4], LLR +1.31 within [-2.94,+2.94]. Still INCONCLUSIVE. Continue without changing parameters.
+- Identical frozen engine on both arms; only EvalFile changes (H512 SHA 38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9 versus C_R2 SHA 43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5). 1 thread, Hash 128, Move Overhead 0, paired balanced 3+0.03, claim_draw=False, max 400.
+- This positive early estimate is not a decision, is not a noninferiority proof, and cannot waive H512's failed 504 gate (25/504 at both limits versus <=8). No promotion.
+- GPU sample 1%, 5.30 W, 44.47 C, 1,585 MiB. No competing test/datagen/training. CorrHist is rejected (H0) as documented; Singular and Continuation History remain queued.

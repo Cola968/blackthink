@@ -1,0 +1,2 @@
+{"id": "500-163", "move": "h8g7", "judge": {"move": "h8g7", "score": ["cp", 86], "info": "info depth 16 seldepth 31 multipv 1 score cp 86 nodes 500323 nps 31106 hashfull 57 tbhits 0 time 16084 pv h8g7 d6e6"}, "reference": ["cp", 172], "old_played": ["cp", -604]}
+{"id": "500-268", "move": "b4d3", "judge": {"move": "b4d3", "score": ["cp", -781], "info": "info depth 19 seldepth 33 multipv 1 score cp -781 nodes 500633 nps 33444 hashfull 54 tbhits 0 time 14969 pv b4d3 d1d3"}, "reference": ["cp", -271], "old_played": ["mate", -5]}

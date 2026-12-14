@@ -33,7 +33,7 @@ if a.stage == "quick":
             print(t, "exit", run(exe, *([ROOT / "tests/n6_see_mate_fixtures.txt"] if t == "test_n6_correctness" else []), cwd=ROOT, out=OUT / f"{t}.txt"))
     for tag, root in (("base", BASESRC), ("rc", ROOT)):   # SEE oracle + state fuzz on baseline source (pre-fix evidence) and on the candidate
         ex = OUT / f"oracle_{tag}.exe"
-        if run(BIN / "clang++.exe", "-std=c++20", "-O2", "-march=znver3", "-mavx2", "-pthread", f"-I{root}/src", ROOT / "tests/n6_oracle_fuzz.cpp", *[root / s_ for s_ in SRCS], "-o", ex, cwd=root) == 0:
+        if run(BIN / "clang++.exe", "-std=c++20", "-O2", "-march=znver3", "-mavx2", "-pthread", "-static", f"-I{root}/src", ROOT / "tests/n6_oracle_fuzz.cpp", *[root / s_ for s_ in SRCS], "-o", ex, cwd=root) == 0:
             run(ex, "400", "1", "12", out=OUT / f"oracle_{tag}.txt")
     run(PY, W / "bt-nnue-perf/tools/n6_nnue_speed_ab.py", "--net", H512, "--arm", f"base={BASE}", "--arm", f"rc={NEW}", "--depth", "14", "--reps", "9", "--out", OUT / "speed_ab.json", "--cpu-released-confirmed", out=OUT / "speed_ab.txt")
     run(PY, W / "bt-nnue-perf/tools/n6_nnue_opt_parity.py", "--base-exe", BASE, "--opt-exe", NEW, "--net", H512, "--positions", SUITE, "--nodes", "25000", "--out", OUT / "fixednode_diff.json", "--cpu-released-confirmed", out=OUT / "fixednode_diff.txt")

@@ -208,6 +208,28 @@ static void pick(MoveList& l, int* scores, int i) {
   std::swap(scores[i], scores[best]);
 }
 
+// N6 correctness switches (compile time, all ON by default; the acceptance chain builds ablation variants with -DN6_NO_xxx to measure each one).
+#ifdef N6_NO_QCHECK
+static constexpr bool kQCheck = false;
+#else
+static constexpr bool kQCheck = true;
+#endif
+#ifdef N6_NO_MAINCHECK
+static constexpr bool kMainCheck = false;
+#else
+static constexpr bool kMainCheck = true;
+#endif
+#ifdef N6_NO_RULE50
+static constexpr bool kRule50 = false;
+#else
+static constexpr bool kRule50 = true;
+#endif
+#ifdef N6_NO_ROOTHM
+static constexpr bool kRootHm = false;
+#else
+static constexpr bool kRootHm = true;
+#endif
+
 int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   ++nodes_;
   check_limits();
@@ -253,13 +275,13 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (see_ge(pos_, m, 0) || gives_check(m))) {
+    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_check(m)))) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
         const int p = pos_.piece_on(m.to());
         const int victim = p == NO_PIECE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(p)];  // en passant: empty target square
-        if (best + victim + params.qdelta_margin <= alpha && !gives_check(m)) continue;
+        if (best + victim + params.qdelta_margin <= alpha && !(kQCheck && gives_check(m))) continue;
       }
       l.add(m);
     }
@@ -353,6 +375,8 @@ bool Search::addresses_threat(Move m, int ply) const {
 }
 
 int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
+  // make/unmake check test without copying the position (the member gives_check copies it); only evaluated for moves that SEE would prune.
+  auto cheap_gives_check = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check(); pos_.unmake(cm, cu); return c; };
   pv_len_[ply] = ply;
   if (ply > 0) {
     if (is_repetition() || pos_.insufficient_material()) return 0;
@@ -374,7 +398,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Keep terminal precedence explicit: a hash entry or static score may not
   // override mate or stalemate, and mate comes before the 50-move draw.
   // N6: never at the root - with halfmove >= 100 the root search returned 0 at once without a PV and the engine played the first generated move.
-  if (ply > 0 && pos_.halfmove >= 100)
+  if ((!kRootHm || ply > 0) && pos_.halfmove >= 100)
     return in_check && !has_legal_move(pos_, in_check) ? -VALUE_MATE + ply : 0;
   const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
 
@@ -441,7 +465,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
-      pos_.halfmove + depth + 2 < 100 &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
+      (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
       static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
 
@@ -470,7 +494,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // cutoff must be confirmed by a reduced search without null moves.
   constexpr int NMP_MIN_MOVES = 4;
   if (!params.diag_no_nmp && !has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
-      pos_.halfmove + depth + 2 < 100 &&  // N6: make_null resets the halfmove clock, so the null subtree is counterfactual near the draw boundary
+      (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: make_null resets the halfmove clock, so the null subtree is counterfactual near the draw boundary
       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
       static_eval >= beta && !kp_block()) {
     int R = params.nmp_base + depth / params.nmp_div;
@@ -570,7 +594,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
       // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
-      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !gives_check(m)) continue;
+      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_check(m))) continue;
     }
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.

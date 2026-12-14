@@ -1,0 +1,18 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -436,6 +436,7 @@
+   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
+   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
++      pos_.halfmove + depth + 2 < 100 &&
+       static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+ 
+@@ -464,6 +465,7 @@
+   // cutoff must be confirmed by a reduced search without null moves.
+   constexpr int NMP_MIN_MOVES = 4;
+   if (!params.diag_no_nmp && !has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
++      pos_.halfmove + depth + 2 < 100 &&
+       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
+       static_eval >= beta && !kp_block()) {
+     int R = params.nmp_base + depth / params.nmp_div;

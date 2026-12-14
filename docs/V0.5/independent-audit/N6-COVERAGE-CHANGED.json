@@ -1,0 +1,585 @@
+[
+  {
+    "id": 17,
+    "fen": "8/5pk1/2b1r1p1/p1Pp3p/1p1R3P/4P1K1/P1B2PP1/8 w - - 0 31",
+    "base": {
+      "move": "g3f3",
+      "score": [
+        "cp",
+        0
+      ],
+      "info": "info depth 8 seldepth 15 score cp 0 nodes 20199 nps 46180 hashfull 1 time 438 pv g3f3 g7f6 d4f4 f6e7 f4d4 e7f6"
+    },
+    "coverage": {
+      "move": "d4f4",
+      "score": [
+        "cp",
+        -28
+      ],
+      "info": "info depth 9 seldepth 14 score cp -28 nodes 18159 nps 25505 hashfull 2 time 713 pv d4f4 e6e5 c2b3 f7f6 f4d4 g7f8 g3f4 a5a4 b3c2"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 2
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 38
+    }
+  },
+  {
+    "id": 36,
+    "fen": "r1bq1rk1/pp1n1pbp/2p3p1/3pn3/5B2/2P2NP1/PP1NPPBP/R2Q1RK1 w - - 0 11",
+    "base": {
+      "move": "f1e1",
+      "score": [
+        "cp",
+        -12
+      ],
+      "info": "info depth 7 seldepth 19 score cp -12 nodes 24896 nps 19420 hashfull 0 time 1282 pv f1e1 d8b6 d1c2 e5g4 e2e3 f8e8 d2b3"
+    },
+    "coverage": {
+      "move": "f3e5",
+      "score": [
+        "cp",
+        -17
+      ],
+      "info": "info depth 6 seldepth 17 score cp -17 nodes 12444 nps 45156 hashfull 0 time 357 pv f3e5 d7e5 f4e5 g7e5 e2e4 e5g7"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 24
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 21
+    }
+  },
+  {
+    "id": 63,
+    "fen": "8/8/1p1k2p1/1Pp2p1p/5P1P/3K1B2/5P2/8 w - - 3 86",
+    "base": {
+      "move": "d3c4",
+      "score": [
+        "cp",
+        954
+      ],
+      "info": "info depth 12 seldepth 13 score cp 954 nodes 23056 nps 29458 hashfull 0 time 783 pv d3c4 d6e6 f3a8 e6d6 a8c6 d6e6 c6e8 e6f6 c4d5 f6g7 d5d6 g7f6"
+    },
+    "coverage": {
+      "move": "f3h1",
+      "score": [
+        "cp",
+        911
+      ],
+      "info": "info depth 11 seldepth 13 score cp 911 nodes 19177 nps 51396 hashfull 0 time 374 pv f3h1 d6e6 d3c4 e6d7 c4d5 d7c7 h1f3 c7d7 d5e5 d7e7 e5d5"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 0
+    },
+    "known_coverage": null
+  },
+  {
+    "id": 52,
+    "fen": "1B4k1/1R4p1/2p1np1p/8/b2p4/5P1P/5KP1/8 w - - 2 41",
+    "base": {
+      "move": "b7e7",
+      "score": [
+        "cp",
+        69
+      ],
+      "info": "info depth 7 seldepth 9 score cp 69 nodes 5603 nps 139090 hashfull 0 time 40 pv b7e7 a4b3 b8d6 c6c5 h3h4 h6h5 f2e1"
+    },
+    "coverage": {
+      "move": "b7b4",
+      "score": [
+        "cp",
+        76
+      ],
+      "info": "info depth 10 seldepth 16 score cp 76 nodes 24214 nps 47039 hashfull 2 time 516 pv b7b4 a4b5 b8a7 d4d3 f2e3 g8f7 a7b8 f7g6 b8d6 e6g5"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 16
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 0
+    }
+  },
+  {
+    "id": 110,
+    "fen": "8/5p2/1p2k1p1/3pP1Kp/1P1P3P/6P1/2B1b3/8 b - - 6 48",
+    "base": {
+      "move": "e6e7",
+      "score": [
+        "cp",
+        -123
+      ],
+      "info": "info depth 9 seldepth 15 score cp -123 nodes 23389 nps 23507 hashfull 1 time 996 pv e6e7 c2a4 b6b5 a4c2 e2f1 c2d1 f1d3 g5f4 f7f6"
+    },
+    "coverage": {
+      "move": "b6b5",
+      "score": [
+        "cp",
+        -119
+      ],
+      "info": "info depth 9 seldepth 15 score cp -119 nodes 20299 nps 71947 hashfull 1 time 339 pv b6b5 g5f4 e6e7 f4e3 e2g4 c2d3 g4d7 d3e2 e7e6"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 0
+    },
+    "known_coverage": null
+  },
+  {
+    "id": 122,
+    "fen": "8/8/7k/5K2/8/5B2/1b6/8 b - - 63 143",
+    "base": {
+      "move": "b2g7",
+      "score": [
+        "cp",
+        -24
+      ],
+      "info": "info depth 7 seldepth 9 score cp -24 nodes 13995 nps 1514610 hashfull 2 time 10 pv b2g7 f5e6 h6g5 e6d5 g5f6 f3h1 g7f8"
+    },
+    "coverage": {
+      "move": "b2a1",
+      "score": [
+        "cp",
+        -32
+      ],
+      "info": "info depth 8 seldepth 10 score cp -32 nodes 23698 nps 29004 hashfull 3 time 863 pv b2a1 f3c6 a1c3 f5e6 h6g5 e6d5 c3e1 d5c4"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 3
+    },
+    "known_coverage": null
+  },
+  {
+    "id": 77,
+    "fen": "r1b1k2r/3n1p2/p2p1p2/1ppP1P1p/4PN1P/6R1/PP4B1/R5K1 w kq - 3 26",
+    "base": {
+      "move": "a2a4",
+      "score": [
+        "cp",
+        -14
+      ],
+      "info": "info depth 8 seldepth 13 score cp -14 nodes 24634 nps 16094 hashfull 2 time 1531 pv a2a4 b5a4 a1a4 a8b8 b2b3 d7e5 g2f1 e8e7"
+    },
+    "coverage": {
+      "move": "g2f3",
+      "score": [
+        "cp",
+        0
+      ],
+      "info": "info depth 7 seldepth 13 score cp 0 nodes 10764 nps 28779 hashfull 0 time 406 pv g2f3 d7e5 f3e2 e8e7 f4h5 c5c4 a1f1"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 106
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 0
+    }
+  },
+  {
+    "id": 150,
+    "fen": "4b3/1K6/2pk4/3p4/BP1P4/4P3/8/8 w - - 21 86",
+    "base": {
+      "move": "b7b6",
+      "score": [
+        "cp",
+        357
+      ],
+      "info": "info depth 11 seldepth 14 score cp 357 nodes 19086 nps 45211 hashfull 0 time 422 pv b7b6 e8d7 a4c2 d7h3 c2g6 d6d7 g6d3 h3g4 d3f1 g4f3 f1d3"
+    },
+    "coverage": {
+      "move": "a4b3",
+      "score": [
+        "cp",
+        368
+      ],
+      "info": "info depth 11 seldepth 13 score cp 368 nodes 24889 nps 27685 hashfull 0 time 902 pv a4b3 e8h5 b7b6 h5g4 b3c2 g4e6 c2d3 e6h3 d3a6 h3g4 b4b5"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 14
+    },
+    "known_coverage": null
+  },
+  {
+    "id": 97,
+    "fen": "8/1B1k1pp1/7p/2R1P1nP/5pP1/r7/5PK1/8 b - - 38 58",
+    "base": {
+      "move": "d7e7",
+      "score": [
+        "cp",
+        -115
+      ],
+      "info": "info depth 7 seldepth 13 score cp -115 nodes 17743 nps 37353 hashfull 1 time 475 pv d7e7 b7d5 g5e6 c5b5 g7g5 b5b6 a3a5"
+    },
+    "coverage": {
+      "move": "g5e6",
+      "score": [
+        "cp",
+        -115
+      ],
+      "info": "info depth 7 seldepth 15 score cp -115 nodes 20906 nps 187693 hashfull 1 time 145 pv g5e6 c5b5 d7e7 b7d5 g7g5 b5b6 a3a5"
+    },
+    "known_base": null,
+    "known_coverage": {
+      "gross": false,
+      "loss": 1
+    }
+  },
+  {
+    "id": 152,
+    "fen": "1r6/r6q/2R1p1k1/B7/PP1PpPp1/4P1p1/Q6P/7K b - - 1 68",
+    "base": {
+      "move": "h7h2",
+      "score": [
+        "cp",
+        -95
+      ],
+      "info": "info depth 7 seldepth 17 score cp -95 nodes 22925 nps 301030 hashfull 4 time 77 pv h7h2 a2h2 g3h2 c6e6 g6f7 e6h6 f7g7 h6h2 g7g6"
+    },
+    "coverage": {
+      "move": "g6g7",
+      "score": [
+        "cp",
+        -55
+      ],
+      "info": "info depth 6 seldepth 14 score cp -55 nodes 12550 nps 105850 hashfull 2 time 119 pv g6g7 a5c7 h7h3 c7e5 g7f8 a2g2 b8b4"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 3
+    },
+    "known_coverage": null
+  },
+  {
+    "id": 175,
+    "fen": "8/8/5p2/4k3/3bB3/5K2/8/8 w - - 8 66",
+    "base": {
+      "move": "e4c2",
+      "score": [
+        "cp",
+        -122
+      ],
+      "info": "info depth 9 seldepth 12 score cp -122 nodes 24352 nps 26154 hashfull 1 time 931 pv e4c2 d4a1 c2h7 a1c3 f3g4 c3d4 h7f5 d4e3 f5g6"
+    },
+    "coverage": {
+      "move": "e4d3",
+      "score": [
+        "cp",
+        -140
+      ],
+      "info": "info depth 8 seldepth 11 score cp -140 nodes 17137 nps 76232 hashfull 1 time 226 pv e4d3 d4c3 f3g4 c3a1 d3c2 a1b2 c2h7 b2a1"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 0
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 1
+    }
+  },
+  {
+    "id": 149,
+    "fen": "r2r3k/3PQ1pp/4B3/8/8/p1n2qP1/2R2P1P/R5K1 w - - 11 46",
+    "base": {
+      "move": "e6f7",
+      "score": [
+        "cp",
+        254
+      ],
+      "info": "info depth 7 seldepth 16 score cp 254 nodes 22057 nps 66855 hashfull 4 time 330 pv e6f7 h7h6 a1a3 f3d1 g1g2 d1c2 a3a8 d8a8"
+    },
+    "coverage": {
+      "move": "e6c4",
+      "score": [
+        "cp",
+        230
+      ],
+      "info": "info depth 7 seldepth 16 score cp 230 nodes 17593 nps 89918 hashfull 3 time 201 pv e6c4 a3a2 c4a2 h7h6 c2c3 f3c3 a1e1"
+    },
+    "known_base": {
+      "gross": true,
+      "loss": 606
+    },
+    "known_coverage": null
+  },
+  {
+    "id": 209,
+    "fen": "8/5k2/1b6/p5B1/1pP1p3/1P5R/6r1/4K3 w - - 0 51",
+    "base": {
+      "move": "g5f4",
+      "score": [
+        "cp",
+        -264
+      ],
+      "info": "info depth 7 seldepth 14 score cp -264 nodes 14528 nps 52108 hashfull 2 time 279 pv g5f4 g2b2 e1d1 b6d4 h3h5 b2f2 f4c7"
+    },
+    "coverage": {
+      "move": "g5e3",
+      "score": [
+        "cp",
+        -241
+      ],
+      "info": "info depth 9 seldepth 19 score cp -241 nodes 20398 nps 19913 hashfull 2 time 1029 pv g5e3 b6e3 h3e3 g2g4 e3h3 f7e6 h3h5 g4g1 e1e2 g1a1"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 123
+    },
+    "known_coverage": {
+      "gross": true,
+      "loss": 368
+    }
+  },
+  {
+    "id": 291,
+    "fen": "2b3k1/1rn1p2p/p1p3p1/B1pr1p2/P7/R2P1N1P/2P1KPP1/4R3 w - - 2 26",
+    "base": {
+      "move": "e2f1",
+      "score": [
+        "cp",
+        -53
+      ],
+      "info": "info depth 7 seldepth 15 score cp -53 nodes 16317 nps 17151 hashfull 2 time 952 pv e2f1 c7e6 f3e5 d5d6 a5d2 f5f4 f1g1"
+    },
+    "coverage": {
+      "move": "a5c7",
+      "score": [
+        "cp",
+        -62
+      ],
+      "info": "info depth 7 seldepth 15 score cp -62 nodes 13767 nps 23237 hashfull 1 time 610 pv a5c7 b7c7 e1b1 c7b7 b1b7 c8b7 e2d2"
+    },
+    "known_base": null,
+    "known_coverage": {
+      "gross": false,
+      "loss": 3
+    }
+  },
+  {
+    "id": 292,
+    "fen": "2q2rk1/3bbppp/4p3/Q5P1/1r2pP2/P3B3/2P3BP/3R1RK1 b - - 0 23",
+    "base": {
+      "move": "b4a4",
+      "score": [
+        "cp",
+        91
+      ],
+      "info": "info depth 7 seldepth 18 score cp 91 nodes 12104 nps 379495 hashfull 2 time 31 pv b4a4 a5e5 d7c6 f4f5 a4a3 e3d4 g7g6"
+    },
+    "coverage": {
+      "move": "b4c4",
+      "score": [
+        "cp",
+        115
+      ],
+      "info": "info depth 8 seldepth 17 score cp 115 nodes 24644 nps 16948 hashfull 2 time 1435 pv b4c4 a5e5 f7f6 g5f6 e7f6 e5d6 d7a4 d1c1"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 0
+    },
+    "known_coverage": null
+  },
+  {
+    "id": 281,
+    "fen": "r1b1k2r/2q2ppp/p1nbpn2/1p1p4/3P4/PNP2N2/1P2BPPP/R1BQ1RK1 w kq - 3 11",
+    "base": {
+      "move": "b3c5",
+      "score": [
+        "cp",
+        -10
+      ],
+      "info": "info depth 7 seldepth 16 score cp -10 nodes 24513 nps 175792 hashfull 2 time 139 pv b3c5 e8g8 f1e1 f6e4 c5d3 c8d7 a3a4"
+    },
+    "coverage": {
+      "move": "a3a4",
+      "score": [
+        "cp",
+        -12
+      ],
+      "info": "info depth 7 seldepth 16 score cp -12 nodes 19416 nps 17755 hashfull 2 time 1117 pv a3a4 b5a4 a1a4 e8g8 b3c5 d6c5 d4c5"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 7
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 0
+    }
+  },
+  {
+    "id": 340,
+    "fen": "2rq1rk1/p3bpp1/1p3n1p/1Q3Pn1/2NP1B2/6P1/6BP/1R1R2K1 w - - 3 31",
+    "base": {
+      "move": "f4g5",
+      "score": [
+        "cp",
+        -73
+      ],
+      "info": "info depth 7 seldepth 14 score cp -73 nodes 18178 nps 84130 hashfull 3 time 216 pv f4g5 h6g5 c4e5 e7d6 e5c6 d8d7 d1e1"
+    },
+    "coverage": {
+      "move": "b1a1",
+      "score": [
+        "cp",
+        -62
+      ],
+      "info": "info depth 7 seldepth 13 score cp -62 nodes 18541 nps 20384 hashfull 4 time 917 pv b1a1 d8e8 b5b3 e8d7 c4e5 d7f5 a1a7"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 136
+    },
+    "known_coverage": null
+  },
+  {
+    "id": 347,
+    "fen": "7r/1b6/pP3k1p/2Bp2p1/BP1P2P1/5K2/8/8 w - - 5 41",
+    "base": {
+      "move": "f3f2",
+      "score": [
+        "cp",
+        -243
+      ],
+      "info": "info depth 9 seldepth 15 score cp -243 nodes 23343 nps 140019 hashfull 1 time 167 pv f3f2 h6h5 g4h5 h8h5 b4b5 h5h2 f2e3 h2h3 e3d2 f6e6 b5a6"
+    },
+    "coverage": {
+      "move": "f3e3",
+      "score": [
+        "cp",
+        -222
+      ],
+      "info": "info depth 9 seldepth 15 score cp -222 nodes 22652 nps 12253 hashfull 1 time 1870 pv f3e3 h6h5 c5d6 f6e6 d6e5 h8h7 g4h5 h7h5 e3e2"
+    },
+    "known_base": null,
+    "known_coverage": {
+      "gross": false,
+      "loss": 0
+    }
+  },
+  {
+    "id": 355,
+    "fen": "6k1/5p2/Np4pp/1P6/5P2/b2QPK2/6PP/2q5 b - - 0 33",
+    "base": {
+      "move": "a3e7",
+      "score": [
+        "cp",
+        -37
+      ],
+      "info": "info depth 9 seldepth 17 score cp -37 nodes 22969 nps 132351 hashfull 2 time 173 pv a3e7 a6b8 c1h1 b8d7 h1h2 d7b6 e7h4 d3e4 h2g3 f3e2"
+    },
+    "coverage": {
+      "move": "a3f8",
+      "score": [
+        "cp",
+        -90
+      ],
+      "info": "info depth 8 seldepth 13 score cp -90 nodes 13401 nps 16703 hashfull 1 time 832 pv a3f8 a6b8 c1h1 b8d7 h1h2 d3d5 h2h4 d7b6"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 25
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 67
+    }
+  },
+  {
+    "id": 386,
+    "fen": "4k3/R7/6K1/5P2/8/p6P/r7/8 b - - 2 68",
+    "base": {
+      "move": "a2a1",
+      "score": [
+        "cp",
+        -284
+      ],
+      "info": "info depth 9 seldepth 19 score cp -284 nodes 24522 nps 121364 hashfull 1 time 203 pv a2a1 a7a8 e8d7 g6f6 a3a2 h3h4 d7d6 a8a7 a1h1 a7a2"
+    },
+    "coverage": {
+      "move": "a2g2",
+      "score": [
+        "cp",
+        -289
+      ],
+      "info": "info depth 8 seldepth 15 score cp -289 nodes 13247 nps 11564 hashfull 1 time 1175 pv a2g2 g6f6 a3a2 h3h4 g2h2 h4h5 h2h5 a7a8 e8d7 a8a2"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 71
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 53
+    }
+  },
+  {
+    "id": 380,
+    "fen": "8/5p2/1b2p1kp/1p1rP1p1/p1p3P1/P4NP1/1PP2PK1/1R6 w - - 7 41",
+    "base": {
+      "move": "b1e1",
+      "score": [
+        "cp",
+        -149
+      ],
+      "info": "info depth 9 seldepth 16 score cp -149 nodes 20323 nps 144765 hashfull 3 time 140 pv b1e1 b6d4 c2c3 d4b6 e1e2 b6c7 e2e4 h6h5 g4h5 g6h5"
+    },
+    "coverage": {
+      "move": "b1f1",
+      "score": [
+        "cp",
+        -169
+      ],
+      "info": "info depth 10 seldepth 16 score cp -169 nodes 23137 nps 44215 hashfull 2 time 537 pv b1f1 b6c7 f1e1 h6h5 e1e4 h5g4 e4g4 c7d8 g4d4 d5d4"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 72
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 105
+    }
+  },
+  {
+    "id": 491,
+    "fen": "r3r1k1/3n1pbp/3p2p1/p4b2/2PP2nq/1QN1P1P1/PP2B2P/R1BR1NK1 b - - 0 18",
+    "base": {
+      "move": "h4h5",
+      "score": [
+        "cp",
+        -234
+      ],
+      "info": "info depth 7 seldepth 19 score cp -234 nodes 23426 nps 176880 hashfull 1 time 132 pv h4h5 c1d2 e8b8 b3a3 f5c2 a3d6 c2d1"
+    },
+    "coverage": {
+      "move": "h4h3",
+      "score": [
+        "cp",
+        -229
+      ],
+      "info": "info depth 6 seldepth 21 score cp -229 nodes 9849 nps 61406 hashfull 1 time 172 pv h4h3 b3b7 g4f6 b7g2 f6e4 g2h3"
+    },
+    "known_base": {
+      "gross": false,
+      "loss": 254
+    },
+    "known_coverage": {
+      "gross": false,
+      "loss": 62
+    }
+  }
+]

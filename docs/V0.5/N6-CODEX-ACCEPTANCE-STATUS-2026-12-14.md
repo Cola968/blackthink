@@ -191,3 +191,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Recomputed Elo -5.7, 95% interval [-47.0,+35.4], ordered LLR -0.24; SPRT **INCONCLUSIVE**. Separately, Singular=1 is **not acceptable for release** because it incurred three timeouts. Do not call this an SPRT loss or success.
 - Files: _n6-acceptance/search-sprts/Singular-N5.1-C_R2-3+0.03.jsonl (SHA-256 c90dd97bbeeb41b6f55b9ad88ffefcc3b40bb254b02d12b8e3fc7548f61111b9) and the reconstructed 122-game PGN (SHA-256 e0176bd04a64384fb87e8360789e2494a196a55c7297c2faf253737616a09a03). Both arms used the pinned N5.1+C_R2 reference and changed only Singular 1 vs 0; 1T, Hash 128, Move Overhead 0, paired 3+0.03 openings, claim_draw=False.
 - No other test was active during stop. The three recorded flags and time_forfeit PGN headers are retained for diagnosis. Continue with the separate Continuation History screen only after verifying the previous runner has exited; NPS/datagen benchmarks remain lower priority.
+
+
+## 15-minute progress — 2026-12-14 11:30 Europe/Berlin
+
+- Continuation History screen (HistGravity=1 in both arms; ContHist=1 vs 0): 39/400 pairs (78 games), W/D/L 13/52/13, 0 forfeits, Elo 0.0, 95% interval [-44.8,+44.8], LLR -0.10. INCONCLUSIVE. Continue without changing parameters.
+- Both arms use frozen N5.1+C_R2, 1 thread, Hash 128, Move Overhead 0, paired 3+0.03 balanced openings, claim_draw=False. CorrHist=0 and Singular=0 in both; only ContHist differs.
+- Singular screen was stopped after 61 completed pairs due to 3 time forfeits in its candidate arm. SPRT stayed INCONCLUSIVE; feature is not releaseable because of the recorded timeouts. CorrHist remains rejected (H0), while the H512-vs-N5.1 match showed +52.6 Elo at H1 but cannot waive H512's 25/504 failure.
+- RTX 4070 sampled 0%, 5.32 W, 44.34 C, 1,585 MiB. No overlapping compute work. NPS/datagen speed benchmark still pending and will only run if these priority tests finish with CPU free.

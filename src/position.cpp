@@ -202,7 +202,12 @@ bool Position::insufficient_material() const {
     if (bb[make_piece(c, PAWN)] | bb[make_piece(c, ROOK)] | bb[make_piece(c, QUEEN)]) return false;
   int minors = __builtin_popcountll(bb[make_piece(WHITE, KNIGHT)] | bb[make_piece(WHITE, BISHOP)] |
                                     bb[make_piece(BLACK, KNIGHT)] | bb[make_piece(BLACK, BISHOP)]);
-  return minors <= 1;
+  if (minors <= 1) return true;
+  // Only bishops (no knights) and all of them on squares of one colour: no mate is possible for either side (dead position).
+  if (bb[make_piece(WHITE, KNIGHT)] | bb[make_piece(BLACK, KNIGHT)]) return false;
+  const U64 bishops = bb[make_piece(WHITE, BISHOP)] | bb[make_piece(BLACK, BISHOP)];
+  constexpr U64 DARK = 0xAA55AA55AA55AA55ULL;
+  return (bishops & DARK) == 0 || (bishops & ~DARK) == 0;
 }
 
 int Position::king_sq(Color c) const { return __builtin_ctzll(bb[make_piece(c, KING)]); }

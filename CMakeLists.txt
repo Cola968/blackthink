@@ -63,3 +63,7 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   set(BT_TEST_PATH "PATH=${BT_CXX_RUNTIME_DIR}\\;$ENV{PATH}")
   set_tests_properties(perft search uci see sprt nnue nnue_train nnue_datagen_native PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
 endif()
+
+add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
+target_link_libraries(test_n6_correctness bt_core)
+add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)

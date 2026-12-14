@@ -55,6 +55,18 @@ struct SeeLeapers {
 constexpr SeeLeapers leapers{};
 U64 pieces_of_type(const Position& p, PieceType t) { return p.pieces(WHITE, t) | p.pieces(BLACK, t); }
 
+// True if the piece of colour `c` on `from` is absolutely pinned against its king (with the current occupancy `occ`) and a capture on `to`
+// would leave the pin line. Exact for the pin geometry; check evasion is not modelled (documented limitation of static exchange).
+bool pinned_off_line(const Position& p, Color c, int from, int to, U64 occ) {
+  const int k = p.king_sq(c);
+  const int d = rays.direction[k][from];
+  if (d < 0) return false;
+  if ((ray_attack(k, occ, d) & (1ULL << from)) == 0) return false;          // another piece stands between king and `from`
+  const U64 enemy = (d < 4 ? (p.pieces(~c, BISHOP) | p.pieces(~c, QUEEN)) : (p.pieces(~c, ROOK) | p.pieces(~c, QUEEN))) & occ;
+  if ((ray_attack(k, occ & ~(1ULL << from), d) & enemy) == 0) return false;  // nothing behind it pins
+  return rays.direction[k][to] != d;                                          // capture along the pin line stays legal
+}
+
 U64 attackers_to(const Position& p, int sq, U64 occ) {
   const U64 bq=(pieces_of_type(p,BISHOP)|pieces_of_type(p,QUEEN))&occ;
   const U64 rq=(pieces_of_type(p,ROOK)|pieces_of_type(p,QUEEN))&occ;
@@ -107,19 +119,30 @@ bool see_ge(const Position& pos, Move m, int threshold) {
     attackers &= occ;
     U64 mine = attackers & pos.occupied(stm);
     if (!mine) break;
-    // least valuable attacker of the side to move
+    // least valuable attacker of the side to move that may legally capture: an absolutely pinned piece can only capture
+    // along its pin line (N6: a pinned recapturer made losing captures look bad, e.g. mating captures were pruned).
     int sq = -1;
     PieceType pt = NO_PT;
     for (int t = PAWN; t <= KING && sq < 0; ++t) {
       U64 b = mine & pos.pieces(stm, PieceType(t));
-      if (b) { sq = __builtin_ctzll(b); pt = PieceType(t); }
+      while (b) {
+        const int cand = __builtin_ctzll(b);
+        b &= b - 1;
+        if (t != KING && pinned_off_line(pos, stm, cand, to, occ)) continue;
+        sq = cand; pt = PieceType(t);
+        break;
+      }
     }
+    if (sq < 0) break;  // every remaining attacker is pinned
     result ^= 1;
     if (pt == KING) {
       // the king may only capture when the other side has no attacker left
       return (attackers & pos.occupied(~stm)) ? bool(result ^ 1) : bool(result);
     }
-    balance = value_of(make_piece(stm, pt)) - balance;
+    // A pawn capturing onto its last rank promotes: it gains (queen - pawn) at once and the queen is then at risk,
+    // which nets out to risking only the pawn value (N6: promotion inside the capture sequence was ignored).
+    const bool promo_capture = pt == PAWN && (stm == WHITE ? to >= 56 : to < 8);
+    balance = (promo_capture ? PIECE_VALUE[PAWN] : value_of(make_piece(stm, pt))) - balance;
     if (balance < result) break;
     occ ^= 1ULL << sq;  // remove the capturing piece; this can uncover sliders behind it
     const int d = rays.direction[to][sq];

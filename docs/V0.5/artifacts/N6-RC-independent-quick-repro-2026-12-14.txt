@@ -1,0 +1,79 @@
+Baseline source: Cola968/blackthink 4e362dbc7bc46daf894ace680e2f42e33888a8b1
+Correctness RC source: Cola968/blackthink 1b665bf05f8c52f27bd58d92c457ddda4d253460
+Changed engine sources: src/position.cpp, src/search.cpp, src/see.cpp. Changed files retrieved at exact RC commit; other core source and compiled objects from local exact baseline build. Both arms recompiled these three translation units with identical g++ -std=c++20 -O3 -march=x86-64-v3 -DNDEBUG -pthread. H512 unchanged. No SMP-cache patch in these matches; Threads=1, TM07=0 in both.
+851b8e3d72edc9b1624f17381a94fcddae1a791ec4923add99dd030615d07070  engine-base
+0287c8ca779fc0dba90b5cb356f9245d390d7d0ee8a36913aab4bcf621a36273  engine-rc
+38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9  ../../upload/h512-scratch-25m.bnn
+FAIL: SEE: Qxh7 not losing when the f6 knight is pinned
+FAIL: SEE: Rxb1 axb1=Q+ is losing
+ok:   SEE: Nxd5 cxd5 loses material (classic case unchanged)
+ok:   SEE: Rxe7 along the file is fine
+FAIL: qsearch finds mate: 7k/R6p/1K3n2/8/7Q/6r1/8/B7 w - - 0 1 (h4h7) score cp 1684
+ok:   qsearch finds mate: kb5R/r1R5/8/8/8/8/1K6/6Q1 w - - 0 1 (g1a7) score mate 1
+ok:   qsearch finds mate: 8/8/1K6/8/8/6Qb/N7/1R4nk w - - 0 1 (g3h3) score mate 1
+FAIL: qsearch finds mate: 8/8/8/4r3/2Kp4/4p3/3R4/1k1N1Q2 w - - 0 1 (d1e3) score cp 1162
+FAIL: qsearch finds mate: Q7/7R/8/8/8/2p5/6Rb/3K2bk w - - 0 1 (g2h2) score cp 1260
+FAIL: qsearch finds mate: 1R4bk/7b/7K/8/8/8/B7/1Q6 w - - 0 1 (b1h7) score cp 1073
+FAIL: qsearch finds mate: k3N2R/2p2r2/K7/Q7/8/8/2r5/8 w - - 0 1 (e8c7) score cp 570
+FAIL: all 7 mating fixtures recognised
+FAIL: rule-50: 7k/8/8/8/8/8/R7/K7 w - - 99 50 depth 2 null-window score 356 <= 0
+FAIL: rule-50: 7k/8/8/8/8/8/R7/K7 w - - 99 50 depth 7 null-window score 427 <= 0
+FAIL: rule-50: 7k/8/8/8/8/8/R7/K7 w - - 98 50 depth 2 null-window score 356 <= 0
+FAIL: rule-50: 7k/8/8/8/8/8/R7/K7 w - - 98 50 depth 7 null-window score 427 <= 0
+FAIL: root halfmove 100: searches and plays Ra8# (got a1b1, depth 0)
+FAIL: root halfmove 120: searches and plays Ra8# (got a1b1, depth 0)
+FAIL: dead: K+B vs K+B, bishops on the same colour
+ok:   not dead: opposite-coloured bishops
+ok:   not dead: KNN v K (mate possible by rule)
+ok:   not dead: opposite-coloured bishops on one side
+FAIL: dead: two bishops of one colour only
+ok:   not dead: pawn on board
+ok:   dead: K+B vs K
+FAILED 16 failure(s)
+ok:   SEE: Qxh7 not losing when the f6 knight is pinned
+ok:   SEE: Rxb1 axb1=Q+ is losing
+ok:   SEE: Nxd5 cxd5 loses material (classic case unchanged)
+ok:   SEE: Rxe7 along the file is fine
+ok:   qsearch finds mate: 7k/R6p/1K3n2/8/7Q/6r1/8/B7 w - - 0 1 (h4h7) score mate 1
+ok:   qsearch finds mate: kb5R/r1R5/8/8/8/8/1K6/6Q1 w - - 0 1 (g1a7) score mate 1
+ok:   qsearch finds mate: 8/8/1K6/8/8/6Qb/N7/1R4nk w - - 0 1 (g3h3) score mate 1
+ok:   qsearch finds mate: 8/8/8/4r3/2Kp4/4p3/3R4/1k1N1Q2 w - - 0 1 (d1e3) score mate 1
+ok:   qsearch finds mate: Q7/7R/8/8/8/2p5/6Rb/3K2bk w - - 0 1 (g2h2) score mate 1
+ok:   qsearch finds mate: 1R4bk/7b/7K/8/8/8/B7/1Q6 w - - 0 1 (b1h7) score mate 1
+ok:   qsearch finds mate: k3N2R/2p2r2/K7/Q7/8/8/2r5/8 w - - 0 1 (e8c7) score mate 1
+ok:   all 7 mating fixtures recognised
+ok:   rule-50: 7k/8/8/8/8/8/R7/K7 w - - 99 50 depth 2 null-window score 0 <= 0
+ok:   rule-50: 7k/8/8/8/8/8/R7/K7 w - - 99 50 depth 7 null-window score 0 <= 0
+ok:   rule-50: 7k/8/8/8/8/8/R7/K7 w - - 98 50 depth 2 null-window score 0 <= 0
+ok:   rule-50: 7k/8/8/8/8/8/R7/K7 w - - 98 50 depth 7 null-window score 0 <= 0
+ok:   root halfmove 100: searches and plays Ra8# (got a1a8, depth 4)
+ok:   root halfmove 120: searches and plays Ra8# (got a1a8, depth 4)
+ok:   dead: K+B vs K+B, bishops on the same colour
+ok:   not dead: opposite-coloured bishops
+ok:   not dead: KNN v K (mate possible by rule)
+ok:   not dead: opposite-coloured bishops on one side
+ok:   dead: two bishops of one colour only
+ok:   not dead: pawn on board
+ok:   dead: K+B vs K
+PASSED 0 failure(s)
+info depth 1 seldepth 5 score cp -2235 nodes 83 nps 568493 hashfull 0 time 0 pv e2e4
+info depth 2 seldepth 6 score cp -2203 nodes 200 nps 754716 hashfull 0 time 0 pv e2e4 c1d1
+info depth 3 seldepth 10 score cp -3035 nodes 954 nps 1134363 hashfull 0 time 1 pv e2e4 c1d2 f2g3 d5e4
+info depth 4 seldepth 11 score mate -4 nodes 7055 nps 1243829 hashfull 2 time 6 pv e2e4 c1d2 e4e2 d5f3 f2g1 c3c1 e2e1
+bestmove e2e4 ponder c1d2
+info depth 1 seldepth 7 score mate 5 nodes 90 nps 1636363 hashfull 0 time 0 pv b2c1
+bestmove b2c1
+Traceback (most recent call last):
+  File "/workspace/scratch/55e07504832b/n6-opt/night-matches/rc/tests/regression/n6_mate_repetition.py", line 30, in <module>
+    assert result[-1].split()[1]=='d5f3',result[-2:]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['info depth 1 seldepth 7 score mate 5 nodes 90 nps 1636363 hashfull 0 time 0 pv b2c1', 'bestmove b2c1']
+info depth 1 seldepth 5 score cp -2235 nodes 83 nps 532051 hashfull 0 time 0 pv e2e4
+info depth 2 seldepth 7 score cp -2430 nodes 321 nps 865229 hashfull 0 time 0 pv e2e4 c1d2 f2g1
+info depth 3 seldepth 11 score cp -3446 nodes 1405 nps 982517 hashfull 0 time 1 pv e2e4 d5d2 e4e2 c1e1 f2g2
+info depth 4 seldepth 11 score mate -4 nodes 5154 nps 768336 hashfull 1 time 7 pv e2e4 d5c5 e4d4 c5d4 f2g3 c1g1 g3h3
+bestmove e2e4 ponder d5c5
+info depth 1 seldepth 6 score cp 3351 nodes 76 nps 1013333 hashfull 0 time 1 pv d5f3 f2g1
+info depth 2 seldepth 5 score mate 3 nodes 429 nps 1415841 hashfull 0 time 1 pv d5f3 f2g1 c3c1 g1h2
+bestmove d5f3 ponder f2g1
+PASS: cached path-dependent mate did not replace genuine mate in three

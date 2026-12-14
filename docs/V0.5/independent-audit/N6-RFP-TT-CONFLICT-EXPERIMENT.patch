@@ -1,0 +1,16 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -465,7 +465,12 @@
+   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
+   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
+   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+-  if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
++  // Experimental reliability gate: a recent upper/exact search bound contradicting
++  // an optimistic static evaluation is evidence that a static-only cutoff is unsafe.
++  // Do not turn the old bound into an evaluation or a cutoff. Search normally.
++  const bool rfp_conflict = tt_hit && (e.bound == BOUND_UPPER || e.bound == BOUND_EXACT) &&
++      e.depth >= std::max(1, depth - 2) && tt_score < beta && std::abs(tt_score) < VALUE_MATE_BOUND;
++  if (!rfp_conflict && !has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
+       static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;

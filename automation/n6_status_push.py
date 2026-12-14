@@ -2,7 +2,7 @@
 """Every 15 min: write docs/V0.5/N6-CAMPAIGN-STATUS.md and push branch claude/n51-night.
 Read-only on campaign data. Push failures are logged (stdout+stderr, exit code); a rejected push is
 retried once after `git pull --rebase` (never force). Progress text comes from n6pilot/progress.md."""
-import shutil, subprocess, sys, time
+import json, shutil, subprocess, sys, time
 from pathlib import Path
 W = Path(r"C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work")
 R = W / "bt-n51"; O = W / "n51-night-2026-12-12" / "n6pilot"
@@ -21,6 +21,26 @@ def procs():
         "(Get-CimInstance Win32_Processor).LoadPercentage; Get-Process fastchess,stockfish,bt_selfplay,blackthink*,candidate* -ErrorAction SilentlyContinue | % { $_.Name+'#'+$_.Id }"],
         capture_output=True, text=True).stdout.split()
     return (r[0] if r else "?"), r[1:]
+
+def runners():
+    """actual python runners (script names) + log/result freshness of the diagnosis"""
+    r = subprocess.run(["powershell", "-NoProfile", "-Command",
+        "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | % { $_.ProcessId.ToString()+' '+$_.CommandLine }"],
+        capture_output=True, text=True).stdout.splitlines()
+    keys = ("n6_miss_diagnosis", "n6_quality_gate", "sprt.py", "n6_datagen_bench", "n6_status_push", "lichess_gate")
+    return [l[:140] for l in r if any(k in l for k in keys)]
+
+def diag():
+    D = O / "diag"; out = []
+    try:
+        meta = json.loads((D / "meta.json").read_text()); total = len(meta["positions"])
+        pj = D / "positions.jsonl"; n = len(pj.read_text().splitlines()) if pj.exists() else 0
+        out.append(f"- diagnosis: {n}/{total} positions analysed")
+        for f in (pj, D / "run.log"):
+            if f.exists(): out.append(f"- {f.name}: last write {time.strftime('%H:%M:%S', time.localtime(f.stat().st_mtime))}")
+        out.append("- last log line: " + rd(D / "run.log", 400).splitlines()[-1][:160])
+    except Exception as e: out.append(f"- diagnosis: n/a ({e!r})")
+    return "\n".join(out)
 
 def newest():
     try:
@@ -48,6 +68,7 @@ def once():
     body = ["# N6 status (auto, 15 min)", "", time.strftime("Updated %Y-%m-%d %H:%M:%S local"), "",
             f"- CPU load now: {load} %; test/engine processes: {', '.join(plist) or 'none'}",
             f"- free disk C: {free:.1f} GiB; GPU util/mem/temp: {gpu}",
+            "- python runners:", *[f"  - {x}" for x in runners()], diag(), "",
             "- newest Codex acceptance files:", newest(), "",
             "## Progress (maintained by Claude)", rd(O / "progress.md"), "",
             "No release, deployment, merge or strength claim beyond documented SPRTs. Lichess bot stays paused until N6-ACCEPTANCE.json is fully passing.", ""]

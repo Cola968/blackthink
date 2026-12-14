@@ -1,0 +1,3314 @@
+[
+ {
+  "idx": 138,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "f7f5",
+    "cp": 398,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f8e8",
+    "cp": 444,
+    "sf_loss": null
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f7f5",
+    "cp": 398,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f7f5",
+    "cp": 398,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f7f5",
+    "cp": 398,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "d5e7",
+    "cp": 379,
+    "sf_loss": null
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d5e7",
+    "cp": 379,
+    "sf_loss": null
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "f7f5",
+    "cp": 398,
+    "sf_loss": 522
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "f7f5",
+    "cp": 398,
+    "sf_loss": 522
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 3,
+  "total": 9
+ },
+ {
+  "idx": 149,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "e6f7",
+    "cp": 239,
+    "sf_loss": 570
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "h2h4",
+    "cp": 246,
+    "sf_loss": null
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "h2h4",
+    "cp": 246,
+    "sf_loss": null
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "h2h4",
+    "cp": 246,
+    "sf_loss": null
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "e6f7",
+    "cp": 239,
+    "sf_loss": 570
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "e6f7",
+    "cp": 239,
+    "sf_loss": 570
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "e6f7",
+    "cp": 239,
+    "sf_loss": 570
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "e6f7",
+    "cp": 239,
+    "sf_loss": 570
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "e6f7",
+    "cp": 239,
+    "sf_loss": 570
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 3,
+  "total": 9
+ },
+ {
+  "idx": 251,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "e6b3",
+    "cp": -119,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d8d1",
+    "cp": -128,
+    "sf_loss": null
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "e6b3",
+    "cp": -119,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "e6b3",
+    "cp": -119,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "e6b3",
+    "cp": -119,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "e6b3",
+    "cp": -119,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "e6b3",
+    "cp": -230,
+    "sf_loss": 508
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "e6b3",
+    "cp": -119,
+    "sf_loss": 508
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "e6b3",
+    "cp": -119,
+    "sf_loss": 508
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 1,
+  "total": 9
+ },
+ {
+  "idx": 396,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c7e6",
+    "cp": -82,
+    "sf_loss": 599
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 13,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "f5g7",
+    "cp": 361,
+    "sf_loss": 569
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f5g7",
+    "cp": 361,
+    "sf_loss": 569
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f5g7",
+    "cp": 361,
+    "sf_loss": 569
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f5g7",
+    "cp": 361,
+    "sf_loss": 569
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f5g7",
+    "cp": 361,
+    "sf_loss": 569
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f5g7",
+    "cp": 361,
+    "sf_loss": 569
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "b7g7",
+    "cp": 94,
+    "sf_loss": 0
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "f5g7",
+    "cp": 361,
+    "sf_loss": 569
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "f5g7",
+    "cp": 361,
+    "sf_loss": 569
+   }
+  ],
+  "non_gross": 1,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 49,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "f7f6",
+    "cp": -66,
+    "sf_loss": 199
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 66,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "a7c6",
+    "cp": -103,
+    "sf_loss": 267
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "b5a4",
+    "cp": -39,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "a7c6",
+    "cp": -103,
+    "sf_loss": 267
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "a7c6",
+    "cp": -103,
+    "sf_loss": 267
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "a7c6",
+    "cp": -103,
+    "sf_loss": 267
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "b5a4",
+    "cp": -42,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "b5a4",
+    "cp": -42,
+    "sf_loss": 0
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "a7c6",
+    "cp": -103,
+    "sf_loss": 267
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "a7c6",
+    "cp": -103,
+    "sf_loss": 267
+   }
+  ],
+  "non_gross": 3,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 148,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c1e3",
+    "cp": 26,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c1e3",
+    "cp": 26,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c1e3",
+    "cp": 26,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c1e3",
+    "cp": 26,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c1e3",
+    "cp": 26,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c1e3",
+    "cp": 26,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "c1e3",
+    "cp": 31,
+    "sf_loss": 354
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c1e3",
+    "cp": 26,
+    "sf_loss": 354
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c1e3",
+    "cp": 26,
+    "sf_loss": 354
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 169,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "b1d1",
+    "cp": 259,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "b1d1",
+    "cp": 259,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "b1d1",
+    "cp": 259,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "b1d1",
+    "cp": 259,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "b1d1",
+    "cp": 259,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "b1d1",
+    "cp": 258,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "b1d1",
+    "cp": 258,
+    "sf_loss": 317
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "b1d1",
+    "cp": 259,
+    "sf_loss": 317
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "b1d1",
+    "cp": 259,
+    "sf_loss": 317
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 180,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -135,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d5d4",
+    "cp": 86,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d5d4",
+    "cp": -135,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "d5d4",
+    "cp": -135,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "d5d4",
+    "cp": -135,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "d5d4",
+    "cp": -109,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d5d4",
+    "cp": -109,
+    "sf_loss": 199
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -135,
+    "sf_loss": 199
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -135,
+    "sf_loss": 199
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 196,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "e1e5",
+    "cp": 117,
+    "sf_loss": 155
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 209,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "g5e3",
+    "cp": -241,
+    "sf_loss": 395
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "g5e3",
+    "cp": -267,
+    "sf_loss": 395
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "g5e3",
+    "cp": -267,
+    "sf_loss": 395
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "g5e3",
+    "cp": -267,
+    "sf_loss": 395
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "g5e3",
+    "cp": -241,
+    "sf_loss": 395
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "g5e3",
+    "cp": -241,
+    "sf_loss": 395
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "g5e3",
+    "cp": -233,
+    "sf_loss": 395
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "g5e3",
+    "cp": -241,
+    "sf_loss": 395
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "g5e3",
+    "cp": -241,
+    "sf_loss": 395
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 211,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "a5a6",
+    "cp": 428,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "a5a6",
+    "cp": 428,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "a5a6",
+    "cp": 428,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "a5a6",
+    "cp": 428,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "a5a6",
+    "cp": 428,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "h5c5",
+    "cp": 395,
+    "sf_loss": 123
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "h5c5",
+    "cp": 395,
+    "sf_loss": 123
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "a5a6",
+    "cp": 428,
+    "sf_loss": 541
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "a5a6",
+    "cp": 428,
+    "sf_loss": 541
+   }
+  ],
+  "non_gross": 2,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 212,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "b7b5",
+    "cp": -92,
+    "sf_loss": 143
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "b7b5",
+    "cp": -86,
+    "sf_loss": 143
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "b7b5",
+    "cp": -86,
+    "sf_loss": 143
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "b7b5",
+    "cp": -92,
+    "sf_loss": 143
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "b7b5",
+    "cp": -91,
+    "sf_loss": 143
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "b7b5",
+    "cp": -91,
+    "sf_loss": 143
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "b7b5",
+    "cp": -91,
+    "sf_loss": 143
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "b7b5",
+    "cp": -92,
+    "sf_loss": 143
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "b7b5",
+    "cp": -92,
+    "sf_loss": 143
+   }
+  ],
+  "non_gross": 9,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 295,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "g5g4",
+    "cp": 464,
+    "sf_loss": 61
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "e3e1",
+    "cp": 509,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "g5g4",
+    "cp": 464,
+    "sf_loss": 61
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "g5g4",
+    "cp": 464,
+    "sf_loss": 61
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "g5g4",
+    "cp": 464,
+    "sf_loss": 61
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "g5g4",
+    "cp": 464,
+    "sf_loss": 61
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "g5g4",
+    "cp": 464,
+    "sf_loss": 61
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "g5g4",
+    "cp": 464,
+    "sf_loss": 61
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "g5g4",
+    "cp": 464,
+    "sf_loss": 61
+   }
+  ],
+  "non_gross": 9,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 302,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "g7g5",
+    "cp": 54,
+    "sf_loss": 183
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "g7g5",
+    "cp": 54,
+    "sf_loss": 183
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "g7g5",
+    "cp": 54,
+    "sf_loss": 183
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "g7g5",
+    "cp": 54,
+    "sf_loss": 183
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "h5h4",
+    "cp": 67,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "h5h4",
+    "cp": 67,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "h5h4",
+    "cp": 67,
+    "sf_loss": 0
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "g7g5",
+    "cp": 54,
+    "sf_loss": 183
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "g7g5",
+    "cp": 54,
+    "sf_loss": 183
+   }
+  ],
+  "non_gross": 3,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 312,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "d1e1",
+    "cp": -185,
+    "sf_loss": 301
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d1e1",
+    "cp": -185,
+    "sf_loss": 301
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d1e1",
+    "cp": -185,
+    "sf_loss": 301
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "d1e1",
+    "cp": -185,
+    "sf_loss": 301
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "d1e1",
+    "cp": -185,
+    "sf_loss": 301
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "d1e1",
+    "cp": -196,
+    "sf_loss": 301
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d1e1",
+    "cp": -196,
+    "sf_loss": 301
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "d1e1",
+    "cp": -185,
+    "sf_loss": 301
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "d1e1",
+    "cp": -185,
+    "sf_loss": 301
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 318,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "d4a4",
+    "cp": -154,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d4a4",
+    "cp": -154,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d4a4",
+    "cp": -154,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "d4a4",
+    "cp": -154,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "d4c4",
+    "cp": -161,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "d4c4",
+    "cp": -161,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d4c4",
+    "cp": -161,
+    "sf_loss": 0
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "d4a4",
+    "cp": -154,
+    "sf_loss": 172
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "d4a4",
+    "cp": -154,
+    "sf_loss": 172
+   }
+  ],
+  "non_gross": 3,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 348,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -83,
+    "sf_loss": 230
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 361,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c7e7",
+    "cp": -107,
+    "sf_loss": 638
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c7e7",
+    "cp": -114,
+    "sf_loss": 638
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c7e7",
+    "cp": -114,
+    "sf_loss": 638
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c7e7",
+    "cp": -107,
+    "sf_loss": 638
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c7e7",
+    "cp": -107,
+    "sf_loss": 638
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c7e7",
+    "cp": -107,
+    "sf_loss": 638
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "c7e7",
+    "cp": -101,
+    "sf_loss": 638
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c7e7",
+    "cp": -107,
+    "sf_loss": 638
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c7e7",
+    "cp": -107,
+    "sf_loss": 638
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 416,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "f6f7",
+    "cp": -99,
+    "sf_loss": 198
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f6e6",
+    "cp": -89,
+    "sf_loss": 78
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f6f7",
+    "cp": -99,
+    "sf_loss": 198
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f6f7",
+    "cp": -99,
+    "sf_loss": 198
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f6f7",
+    "cp": -99,
+    "sf_loss": 198
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f6f7",
+    "cp": -99,
+    "sf_loss": 198
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f6f7",
+    "cp": -99,
+    "sf_loss": 198
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "f6f7",
+    "cp": -99,
+    "sf_loss": 198
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "f6f7",
+    "cp": -99,
+    "sf_loss": 198
+   }
+  ],
+  "non_gross": 1,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 420,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "f3f2",
+    "cp": -66,
+    "sf_loss": 424
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f3f2",
+    "cp": -68,
+    "sf_loss": 424
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f3f2",
+    "cp": -66,
+    "sf_loss": 424
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f3f2",
+    "cp": -66,
+    "sf_loss": 424
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f3f2",
+    "cp": -66,
+    "sf_loss": 424
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f3f2",
+    "cp": -66,
+    "sf_loss": 424
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f3f2",
+    "cp": -100,
+    "sf_loss": 424
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "f3f2",
+    "cp": -66,
+    "sf_loss": 424
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "f3f2",
+    "cp": -66,
+    "sf_loss": 424
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 442,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c5c4",
+    "cp": -57,
+    "sf_loss": 500
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c5c4",
+    "cp": -60,
+    "sf_loss": 500
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c5c4",
+    "cp": -57,
+    "sf_loss": 500
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c5c4",
+    "cp": -57,
+    "sf_loss": 500
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c5c4",
+    "cp": -57,
+    "sf_loss": 500
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c5c4",
+    "cp": -57,
+    "sf_loss": 500
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "c5c4",
+    "cp": -94,
+    "sf_loss": 500
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c5c4",
+    "cp": -57,
+    "sf_loss": 500
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c5c4",
+    "cp": -57,
+    "sf_loss": 500
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 466,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "f6d4",
+    "cp": -142,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f6d4",
+    "cp": -142,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f6d4",
+    "cp": -142,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f6d4",
+    "cp": -142,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f6d4",
+    "cp": -142,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f6d4",
+    "cp": -142,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f6d4",
+    "cp": -114,
+    "sf_loss": 248
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "f6d4",
+    "cp": -142,
+    "sf_loss": 248
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "f6d4",
+    "cp": -142,
+    "sf_loss": 248
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 467,
+  "net": "A0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c6a5",
+    "cp": 0,
+    "sf_loss": 337
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c6a5",
+    "cp": 0,
+    "sf_loss": 337
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c6a5",
+    "cp": 0,
+    "sf_loss": 337
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c6a5",
+    "cp": 0,
+    "sf_loss": 337
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c6a5",
+    "cp": 0,
+    "sf_loss": 337
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c6a5",
+    "cp": 0,
+    "sf_loss": 337
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d8c8",
+    "cp": -46,
+    "sf_loss": 86
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c6a5",
+    "cp": 0,
+    "sf_loss": 337
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c6a5",
+    "cp": 0,
+    "sf_loss": 337
+   }
+  ],
+  "non_gross": 1,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 138,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "f7f5",
+    "cp": 313,
+    "sf_loss": 522
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 149,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "h2h3",
+    "cp": 205,
+    "sf_loss": 584
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "h2h3",
+    "cp": 205,
+    "sf_loss": 584
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "h2h3",
+    "cp": 205,
+    "sf_loss": 584
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "h2h3",
+    "cp": 205,
+    "sf_loss": 584
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "h2h3",
+    "cp": 205,
+    "sf_loss": 584
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "h2h3",
+    "cp": 205,
+    "sf_loss": 584
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "e6c4",
+    "cp": 202,
+    "sf_loss": 354
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "h2h3",
+    "cp": 205,
+    "sf_loss": 584
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "h2h3",
+    "cp": 205,
+    "sf_loss": 584
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 251,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "e6b3",
+    "cp": -127,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "e6b3",
+    "cp": -127,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "e6b3",
+    "cp": -127,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "e6b3",
+    "cp": -127,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "e6b3",
+    "cp": -168,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "e6b3",
+    "cp": -168,
+    "sf_loss": 508
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "e6b3",
+    "cp": -168,
+    "sf_loss": 508
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "e6b3",
+    "cp": -127,
+    "sf_loss": 508
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "e6b3",
+    "cp": -127,
+    "sf_loss": 508
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 396,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c7e6",
+    "cp": -68,
+    "sf_loss": 599
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 464,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c4c5",
+    "cp": -77,
+    "sf_loss": 166
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c4b5",
+    "cp": -11,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c4b5",
+    "cp": -11,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c4b5",
+    "cp": -11,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c4c5",
+    "cp": -77,
+    "sf_loss": 166
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c4c5",
+    "cp": -77,
+    "sf_loss": 166
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "c4c5",
+    "cp": -77,
+    "sf_loss": 166
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c4c5",
+    "cp": -77,
+    "sf_loss": 166
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c4c5",
+    "cp": -77,
+    "sf_loss": 166
+   }
+  ],
+  "non_gross": 3,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 49,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "b8d7",
+    "cp": -86,
+    "sf_loss": 168
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f7f6",
+    "cp": -63,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f7f6",
+    "cp": -63,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f7f6",
+    "cp": -63,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "b8d7",
+    "cp": -86,
+    "sf_loss": 168
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "b8d7",
+    "cp": -86,
+    "sf_loss": 168
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "b8d7",
+    "cp": -86,
+    "sf_loss": 168
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "b8d7",
+    "cp": -86,
+    "sf_loss": 168
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "b8d7",
+    "cp": -86,
+    "sf_loss": 168
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 148,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c1e3",
+    "cp": -13,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c1e3",
+    "cp": -13,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c1e3",
+    "cp": -13,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c1e3",
+    "cp": -13,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c1e3",
+    "cp": -13,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c1e3",
+    "cp": -13,
+    "sf_loss": 354
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "c1e3",
+    "cp": 28,
+    "sf_loss": 354
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c1e3",
+    "cp": -13,
+    "sf_loss": 354
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c1e3",
+    "cp": -13,
+    "sf_loss": 354
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 169,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "b1d1",
+    "cp": 180,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "b1d1",
+    "cp": 175,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "b1d1",
+    "cp": 175,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "b1d1",
+    "cp": 180,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "b1d1",
+    "cp": 180,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "b1d1",
+    "cp": 180,
+    "sf_loss": 317
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "b1d1",
+    "cp": 180,
+    "sf_loss": 317
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "b1d1",
+    "cp": 180,
+    "sf_loss": 317
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "b1d1",
+    "cp": 180,
+    "sf_loss": 317
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 180,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c6d4",
+    "cp": -106,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d5d4",
+    "cp": -43,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d5d4",
+    "cp": -43,
+    "sf_loss": 199
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c6d4",
+    "cp": -106,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c6d4",
+    "cp": -106,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c6d4",
+    "cp": -106,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d5d4",
+    "cp": -109,
+    "sf_loss": 199
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c6d4",
+    "cp": -106,
+    "sf_loss": 0
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c6d4",
+    "cp": -106,
+    "sf_loss": 0
+   }
+  ],
+  "non_gross": 6,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 196,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "e1e5",
+    "cp": 74,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "e1e5",
+    "cp": 85,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "e1e5",
+    "cp": 85,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "e1e5",
+    "cp": 74,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "e1e5",
+    "cp": 74,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "e1e5",
+    "cp": 74,
+    "sf_loss": 155
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "e1e5",
+    "cp": 74,
+    "sf_loss": 155
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "e1e5",
+    "cp": 74,
+    "sf_loss": 155
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "e1e5",
+    "cp": 74,
+    "sf_loss": 155
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 211,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "a5a6",
+    "cp": 319,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "a5a6",
+    "cp": 326,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "a5a6",
+    "cp": 319,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "a5a6",
+    "cp": 319,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "a5a6",
+    "cp": 319,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "a5a6",
+    "cp": 319,
+    "sf_loss": 541
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "a5a6",
+    "cp": 319,
+    "sf_loss": 541
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "a5a6",
+    "cp": 319,
+    "sf_loss": 541
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "a5a6",
+    "cp": 319,
+    "sf_loss": 541
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 295,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "g5g4",
+    "cp": 369,
+    "sf_loss": 61
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "e3e1",
+    "cp": 380,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "e3e1",
+    "cp": 380,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "e3e1",
+    "cp": 380,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "g5g4",
+    "cp": 369,
+    "sf_loss": 61
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "g5g4",
+    "cp": 369,
+    "sf_loss": 61
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "g5g4",
+    "cp": 366,
+    "sf_loss": 61
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "g5g4",
+    "cp": 369,
+    "sf_loss": 61
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "g5g4",
+    "cp": 369,
+    "sf_loss": 61
+   }
+  ],
+  "non_gross": 9,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 302,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "g7g5",
+    "cp": 33,
+    "sf_loss": 183
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "g7g5",
+    "cp": 33,
+    "sf_loss": 183
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "g7g5",
+    "cp": 33,
+    "sf_loss": 183
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "g7g5",
+    "cp": 33,
+    "sf_loss": 183
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f6g4",
+    "cp": 49,
+    "sf_loss": 237
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f6g4",
+    "cp": 49,
+    "sf_loss": 237
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f6g4",
+    "cp": 49,
+    "sf_loss": 237
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "g7g5",
+    "cp": 33,
+    "sf_loss": 183
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "g7g5",
+    "cp": 33,
+    "sf_loss": 183
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 312,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "d1c1",
+    "cp": -141,
+    "sf_loss": 303
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 318,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "d4a4",
+    "cp": -122,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d4a4",
+    "cp": -114,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d4a4",
+    "cp": -122,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "d4a4",
+    "cp": -122,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "d4a4",
+    "cp": -122,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "d4a4",
+    "cp": -116,
+    "sf_loss": 172
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d4a4",
+    "cp": -116,
+    "sf_loss": 172
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "d4a4",
+    "cp": -122,
+    "sf_loss": 172
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "d4a4",
+    "cp": -122,
+    "sf_loss": 172
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 336,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "c4c3",
+    "cp": 83,
+    "sf_loss": 166
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "c4c3",
+    "cp": 83,
+    "sf_loss": 166
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "c4c3",
+    "cp": 83,
+    "sf_loss": 166
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "c4c3",
+    "cp": 83,
+    "sf_loss": 166
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f6f5",
+    "cp": 123,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f6f5",
+    "cp": 123,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f6f5",
+    "cp": 119,
+    "sf_loss": 0
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "c4c3",
+    "cp": 83,
+    "sf_loss": 166
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "c4c3",
+    "cp": 83,
+    "sf_loss": 166
+   }
+  ],
+  "non_gross": 3,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 348,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -56,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d5d4",
+    "cp": -73,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d5d4",
+    "cp": -56,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "d5d4",
+    "cp": -56,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "d5d4",
+    "cp": -56,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "d5d4",
+    "cp": -56,
+    "sf_loss": 230
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "d5d4",
+    "cp": -56,
+    "sf_loss": 230
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -56,
+    "sf_loss": 230
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "d5d4",
+    "cp": -56,
+    "sf_loss": 230
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 420,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "b1f5",
+    "cp": -72,
+    "sf_loss": 422
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "b1f5",
+    "cp": -72,
+    "sf_loss": 422
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "b1f5",
+    "cp": -72,
+    "sf_loss": 422
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "b1f5",
+    "cp": -72,
+    "sf_loss": 422
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f3f2",
+    "cp": -77,
+    "sf_loss": 424
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f3f2",
+    "cp": -77,
+    "sf_loss": 424
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f3f2",
+    "cp": -77,
+    "sf_loss": 424
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "b1f5",
+    "cp": -72,
+    "sf_loss": 422
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "b1f5",
+    "cp": -72,
+    "sf_loss": 422
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 442,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "d5f4",
+    "cp": -61,
+    "sf_loss": 281
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "d5f4",
+    "cp": -61,
+    "sf_loss": 281
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "d5f4",
+    "cp": -61,
+    "sf_loss": 281
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "d5f4",
+    "cp": -61,
+    "sf_loss": 281
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "c5c4",
+    "cp": -90,
+    "sf_loss": 500
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "c5c4",
+    "cp": -90,
+    "sf_loss": 500
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "c5c4",
+    "cp": -89,
+    "sf_loss": 500
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "d5f4",
+    "cp": -61,
+    "sf_loss": 281
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "d5f4",
+    "cp": -61,
+    "sf_loss": 281
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 466,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "f6d4",
+    "cp": -98,
+    "sf_loss": 248
+   }
+  ],
+  "non_gross": 0,
+  "unknown_move": 0,
+  "total": 9
+ },
+ {
+  "idx": 496,
+  "net": "B0",
+  "runs": [
+   {
+    "hash": 128,
+    "nodes": 25000,
+    "move": "g2f2",
+    "cp": -259,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 18000,
+    "move": "g2f2",
+    "cp": -259,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 21000,
+    "move": "g2f2",
+    "cp": -259,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 23000,
+    "move": "g2f2",
+    "cp": -259,
+    "sf_loss": 0
+   },
+   {
+    "hash": 128,
+    "nodes": 27000,
+    "move": "g2f3",
+    "cp": -254,
+    "sf_loss": 409
+   },
+   {
+    "hash": 128,
+    "nodes": 30000,
+    "move": "g2f3",
+    "cp": -254,
+    "sf_loss": 409
+   },
+   {
+    "hash": 128,
+    "nodes": 35000,
+    "move": "g2f3",
+    "cp": -254,
+    "sf_loss": 409
+   },
+   {
+    "hash": 64,
+    "nodes": 25000,
+    "move": "g2f2",
+    "cp": -259,
+    "sf_loss": 0
+   },
+   {
+    "hash": 256,
+    "nodes": 25000,
+    "move": "g2f2",
+    "cp": -259,
+    "sf_loss": 0
+   }
+  ],
+  "non_gross": 6,
+  "unknown_move": 0,
+  "total": 9
+ }
+]

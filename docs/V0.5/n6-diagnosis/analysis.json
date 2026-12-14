@@ -1,0 +1,3796 @@
+[
+ {
+  "idx": 138,
+  "cat": "convert",
+  "fen": "5r2/r4pk1/qp1Qp2p/1b1n4/p2P2NN/4P1P1/1P3P1P/R5K1 b - - 0 33",
+  "sf_best": "b5d3",
+  "sf_pv": [
+   "b5d3",
+   "h2h3",
+   "b6b5",
+   "d6e5",
+   "f7f6",
+   "e5h5"
+  ],
+  "sf_cp": [
+   [
+    "b5d3",
+    522
+   ],
+   [
+    "f7f6",
+    481
+   ],
+   [
+    "a6c8",
+    409
+   ]
+  ],
+  "sf_stable": false,
+  "nets": {
+   "A": {
+    "report_move25": "b5d3",
+    "loss25": 51,
+    "gross25": false,
+    "report_move12": "b5d3",
+    "loss12": 51,
+    "gross12": false,
+    "regular": {
+     "25000": "b5d3",
+     "100000": "f8g8",
+     "500000": "f8g8"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": null,
+     "500000": null
+    },
+    "forced_cp": {
+     "b5d3": {
+      "25000": 236,
+      "100000": 287,
+      "500000": 285
+     },
+     "f7f5": {
+      "25000": 89,
+      "100000": 0,
+      "500000": 0
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "f7f5",
+    "loss25": 477,
+    "gross25": true,
+    "report_move12": "f7f5",
+    "loss12": 477,
+    "gross12": true,
+    "regular": {
+     "25000": "f7f5",
+     "100000": "b5d3",
+     "500000": "b5d3"
+    },
+    "sf_loss_regular": {
+     "25000": 522,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "b5d3": {
+      "25000": 391,
+      "100000": 388,
+      "500000": 391
+     },
+     "f7f5": {
+      "25000": 130,
+      "100000": 42,
+      "500000": 0
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move b5d3 not gross (miss move f7f5 only at lower budgets)",
+     "A/B/E search-selection: forced ref 391 within 50cp of forced miss 130 at 25k yet regular chose f7f5",
+     "rule switch rescues: RFP_off@25000->b5d3, Futility_off@25000->b5d3, NMP_minoff@100000->b5d3, LMR_weak@100000->b5d3"
+    ]
+   },
+   "B0": {
+    "report_move25": "f7f5",
+    "loss25": 477,
+    "gross25": true,
+    "report_move12": "f7f5",
+    "loss12": 477,
+    "gross12": true,
+    "regular": {
+     "25000": "f7f5",
+     "100000": "f8g8",
+     "500000": "b5d3"
+    },
+    "sf_loss_regular": {
+     "25000": 522,
+     "100000": null,
+     "500000": 0
+    },
+    "forced_cp": {
+     "b5d3": {
+      "25000": 296,
+      "100000": 301,
+      "500000": 340
+     },
+     "f7f5": {
+      "25000": 155,
+      "100000": 23,
+      "500000": 0
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move b5d3 not gross (miss move f7f5 only at lower budgets)",
+     "A/B/E search-selection: forced ref 296 within 50cp of forced miss 155 at 25k yet regular chose f7f5",
+     "rule switch rescues: RFP_off@25000->b5d3, RFP_off@100000->b5d3, Futility_off@100000->b5d3, NMP_minoff@100000->b5d3, SEEPrune_off@25000->b5d3, SEEPrune_off@100000->b5d3, LMR_weak@100000->a6c8"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 149,
+  "cat": "convert",
+  "fen": "r2r3k/3PQ1pp/4B3/8/8/p1n2qP1/2R2P1P/R5K1 w - - 11 46",
+  "sf_best": "e6h3",
+  "sf_pv": [
+   "e6h3",
+   "c3d5",
+   "e7d6",
+   "d5f6",
+   "c2c8",
+   "f3f2"
+  ],
+  "sf_cp": [
+   [
+    "e6h3",
+    584
+   ],
+   [
+    "a1e1",
+    557
+   ],
+   [
+    "e6c4",
+    230
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "a1e1",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "a1e1",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "a1e1",
+     "100000": "e6c4",
+     "500000": "a1e1"
+    },
+    "sf_loss_regular": {
+     "25000": 27,
+     "100000": 354,
+     "500000": 27
+    },
+    "forced_cp": {
+     "e6h3": {
+      "25000": 62,
+      "100000": 136,
+      "500000": 315
+     },
+     "e6f7": {
+      "25000": 131,
+      "100000": 171,
+      "500000": 227
+     },
+     "h2h3": {
+      "25000": 58,
+      "100000": 74,
+      "500000": 102
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "e6f7",
+    "loss25": 606,
+    "gross25": true,
+    "report_move12": "e6f7",
+    "loss12": 606,
+    "gross12": true,
+    "regular": {
+     "25000": "e6f7",
+     "100000": "a1e1",
+     "500000": "a1e1"
+    },
+    "sf_loss_regular": {
+     "25000": 570,
+     "100000": 27,
+     "500000": 27
+    },
+    "forced_cp": {
+     "e6h3": {
+      "25000": 110,
+      "100000": 167,
+      "500000": 355
+     },
+     "e6f7": {
+      "25000": 214,
+      "100000": 143,
+      "500000": 306
+     },
+     "h2h3": {
+      "25000": 111,
+      "100000": 107,
+      "500000": 178
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move a1e1 not gross (miss move e6f7 only at lower budgets)",
+     "rule switch rescues: SEEPrune_off@25000->a1e1, SEEPrune_off@100000->a1e1"
+    ]
+   },
+   "B0": {
+    "report_move25": "h2h3",
+    "loss25": 614,
+    "gross25": true,
+    "report_move12": "h2h3",
+    "loss12": 614,
+    "gross12": true,
+    "regular": {
+     "25000": "h2h3",
+     "100000": "e6c4",
+     "500000": "e6c4"
+    },
+    "sf_loss_regular": {
+     "25000": 584,
+     "100000": 354,
+     "500000": 354
+    },
+    "forced_cp": {
+     "e6h3": {
+      "25000": 177,
+      "100000": 201,
+      "500000": 130
+     },
+     "e6f7": {
+      "25000": 194,
+      "100000": 116,
+      "500000": 134
+     },
+     "h2h3": {
+      "25000": 77,
+      "100000": 93,
+      "500000": 149
+     }
+    },
+    "hints": [
+     "A/B/E search-selection: forced ref 177 within 50cp of forced miss 77 at 25k yet regular chose h2h3",
+     "rule switch rescues: SEEPrune_off@100000->a1e1"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 251,
+  "cat": "quiet_defence",
+  "fen": "r2r2k1/1p2pp1p/1p2b1p1/8/4P3/1NP2PP1/nKP3BP/3R3R b - - 1 18",
+  "sf_best": "d8c8",
+  "sf_pv": [
+   "d8c8",
+   "d1d3"
+  ],
+  "sf_cp": [
+   [
+    "d8c8",
+    -32
+   ],
+   [
+    "g8g7",
+    -499
+   ],
+   [
+    "d8e8",
+    -505
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "d8c8",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "d8c8",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "d8c8",
+     "100000": "d8c8",
+     "500000": "d8c8"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d8c8": {
+      "25000": -22,
+      "100000": -81,
+      "500000": -97
+     },
+     "e6b3": {
+      "25000": -230,
+      "100000": -223,
+      "500000": -233
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "e6b3",
+    "loss25": 475,
+    "gross25": true,
+    "report_move12": "e6b3",
+    "loss12": 475,
+    "gross12": true,
+    "regular": {
+     "25000": "e6b3",
+     "100000": "d8c8",
+     "500000": "d8c8"
+    },
+    "sf_loss_regular": {
+     "25000": 508,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d8c8": {
+      "25000": -68,
+      "100000": -37,
+      "500000": 6
+     },
+     "e6b3": {
+      "25000": -377,
+      "100000": -383,
+      "500000": -396
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d8c8 not gross (miss move e6b3 only at lower budgets)",
+     "A/B/E search-selection: forced ref -68 within 50cp of forced miss -377 at 25k yet regular chose e6b3",
+     "rule switch rescues: RFP_off@100000->d8c8, Futility_off@100000->d8c8, NMP_minoff@100000->d8c8, SEEPrune_off@25000->d8c8, SEEPrune_off@100000->d8c8, LMR_weak@100000->d8c8"
+    ]
+   },
+   "B0": {
+    "report_move25": "e6b3",
+    "loss25": 475,
+    "gross25": true,
+    "report_move12": "e6b3",
+    "loss12": 475,
+    "gross12": true,
+    "regular": {
+     "25000": "e6b3",
+     "100000": "d8c8",
+     "500000": "d8c8"
+    },
+    "sf_loss_regular": {
+     "25000": 508,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d8c8": {
+      "25000": -51,
+      "100000": -67,
+      "500000": 0
+     },
+     "e6b3": {
+      "25000": -232,
+      "100000": -264,
+      "500000": -308
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d8c8 not gross (miss move e6b3 only at lower budgets)",
+     "A/B/E search-selection: forced ref -51 within 50cp of forced miss -232 at 25k yet regular chose e6b3",
+     "rule switch rescues: RFP_off@100000->d8c8, Futility_off@100000->d8c8, NMP_minoff@25000->d8c8, NMP_minoff@100000->d8c8, SEEPrune_off@25000->d8c8, SEEPrune_off@100000->d8c8, LMR_weak@100000->d8c8"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 396,
+  "cat": "draw_defence",
+  "fen": "8/2n2pp1/5k2/3p4/P2N1K2/2P2P2/8/8 b - - 6 48",
+  "sf_best": "c7a6",
+  "sf_pv": [
+   "c7a6",
+   "d4c6",
+   "a6c7",
+   "f4e3",
+   "f6e6",
+   "c6d4"
+  ],
+  "sf_cp": [
+   [
+    "c7a6",
+    -6
+   ],
+   [
+    "f6e7",
+    -16
+   ],
+   [
+    "c7a8",
+    -19
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "f6e7",
+    "loss25": 11,
+    "gross25": false,
+    "report_move12": "f6e7",
+    "loss12": 11,
+    "gross12": false,
+    "regular": {
+     "25000": "f6e7",
+     "100000": "f6e7",
+     "500000": "c7a6"
+    },
+    "sf_loss_regular": {
+     "25000": 10,
+     "100000": 10,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c7a6": {
+      "25000": -85,
+      "100000": -91,
+      "500000": -66
+     },
+     "c7e6": {
+      "25000": -132,
+      "100000": -166,
+      "500000": -223
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "c7e6",
+    "loss25": 473,
+    "gross25": true,
+    "report_move12": "c7e6",
+    "loss12": 473,
+    "gross12": true,
+    "regular": {
+     "25000": "c7e6",
+     "100000": "c7a6",
+     "500000": "c7a6"
+    },
+    "sf_loss_regular": {
+     "25000": 599,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c7a6": {
+      "25000": -119,
+      "100000": -120,
+      "500000": -134
+     },
+     "c7e6": {
+      "25000": -118,
+      "100000": -100,
+      "500000": -261
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move c7a6 not gross (miss move c7e6 only at lower budgets)",
+     "A/B/E search-selection: forced ref -119 within 50cp of forced miss -118 at 25k yet regular chose c7e6",
+     "rule switch rescues: RFP_off@100000->c7a6, Futility_off@100000->c7a6"
+    ]
+   },
+   "B0": {
+    "report_move25": "c7e6",
+    "loss25": 473,
+    "gross25": true,
+    "report_move12": "c7e6",
+    "loss12": 473,
+    "gross12": true,
+    "regular": {
+     "25000": "c7e6",
+     "100000": "c7a6",
+     "500000": "c7a6"
+    },
+    "sf_loss_regular": {
+     "25000": 599,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c7a6": {
+      "25000": -78,
+      "100000": -80,
+      "500000": -78
+     },
+     "c7e6": {
+      "25000": -107,
+      "100000": -120,
+      "500000": -188
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move c7a6 not gross (miss move c7e6 only at lower budgets)",
+     "A/B/E search-selection: forced ref -78 within 50cp of forced miss -107 at 25k yet regular chose c7e6",
+     "rule switch rescues: Futility_off@100000->c7a6"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 13,
+  "cat": "draw_defence",
+  "fen": "4r3/1R4bk/8/p2p1N2/P7/3p3P/1P4P1/6K1 w - - 0 46",
+  "sf_best": "b7g7",
+  "sf_pv": [
+   "b7g7",
+   "h7h8",
+   "g7d7",
+   "d3d2",
+   "d7d5",
+   "e8e1"
+  ],
+  "sf_cp": [
+   [
+    "b7g7",
+    0
+   ],
+   [
+    "f5g7",
+    -569
+   ],
+   [
+    "b7d7",
+    -626
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "b7g7",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "b7g7",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "b7g7",
+     "100000": "b7g7",
+     "500000": "b7g7"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "b7g7": {
+      "25000": 46,
+      "100000": 28,
+      "500000": -51
+     },
+     "f5g7": {
+      "25000": -110,
+      "100000": -117,
+      "500000": -433
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "f5g7",
+    "loss25": 563,
+    "gross25": true,
+    "report_move12": "f5g7",
+    "loss12": 563,
+    "gross12": true,
+    "regular": {
+     "25000": "f5g7",
+     "100000": "b7g7",
+     "500000": "b7g7"
+    },
+    "sf_loss_regular": {
+     "25000": 569,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "b7g7": {
+      "25000": 52,
+      "100000": 25,
+      "500000": -46
+     },
+     "f5g7": {
+      "25000": 41,
+      "100000": 0,
+      "500000": 0
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move b7g7 not gross (miss move f5g7 only at lower budgets)",
+     "A/B/E search-selection: forced ref 52 within 50cp of forced miss 41 at 25k yet regular chose f5g7",
+     "rule switch rescues: RFP_off@25000->b7g7, RFP_off@100000->b7g7, Futility_off@100000->b7g7, NMP_minoff@100000->b7g7, SEEPrune_off@100000->b7g7, LMR_weak@25000->b7g7, LMR_weak@100000->b7g7"
+    ]
+   },
+   "B0": {
+    "report_move25": "b7g7",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "b7g7",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "b7g7",
+     "100000": "b7g7",
+     "500000": "b7g7"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "b7g7": {
+      "25000": 48,
+      "100000": 14,
+      "500000": -49
+     },
+     "f5g7": {
+      "25000": 0,
+      "100000": 0,
+      "500000": -46
+     }
+    },
+    "hints": []
+   }
+  }
+ },
+ {
+  "idx": 464,
+  "cat": "quiet_defence",
+  "fen": "8/5b2/8/p3P1kp/1pK2p2/3B4/P4PP1/8 w - - 2 51",
+  "sf_best": "c4b5",
+  "sf_pv": [
+   "c4b5",
+   "f7a2",
+   "b5a5",
+   "g5g4",
+   "d3e4",
+   "h5h4"
+  ],
+  "sf_cp": [
+   [
+    "c4b5",
+    -1
+   ],
+   [
+    "c4c5",
+    -167
+   ],
+   [
+    "c4d4",
+    -336
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "c4b5",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "c4b5",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "c4b5",
+     "100000": "c4b5",
+     "500000": "c4b5"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c4b5": {
+      "25000": -56,
+      "100000": 24,
+      "500000": 30
+     },
+     "c4c5": {
+      "25000": -150,
+      "100000": -172,
+      "500000": -155
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "c4b5",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "c4b5",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "c4b5",
+     "100000": "c4b5",
+     "500000": "c4b5"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c4b5": {
+      "25000": -82,
+      "100000": -93,
+      "500000": 30
+     },
+     "c4c5": {
+      "25000": -153,
+      "100000": -168,
+      "500000": -238
+     }
+    },
+    "hints": []
+   },
+   "B0": {
+    "report_move25": "c4c5",
+    "loss25": 181,
+    "gross25": true,
+    "report_move12": "c4c5",
+    "loss12": 181,
+    "gross12": true,
+    "regular": {
+     "25000": "c4c5",
+     "100000": "c4b5",
+     "500000": "c4b5"
+    },
+    "sf_loss_regular": {
+     "25000": 166,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c4b5": {
+      "25000": -24,
+      "100000": -17,
+      "500000": 5
+     },
+     "c4c5": {
+      "25000": -67,
+      "100000": -114,
+      "500000": -102
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move c4b5 not gross (miss move c4c5 only at lower budgets)",
+     "A/B/E search-selection: forced ref -24 within 50cp of forced miss -67 at 25k yet regular chose c4c5",
+     "rule switch rescues: RFP_off@25000->c4b5, RFP_off@100000->c4b5, Futility_off@25000->c4b5, Futility_off@100000->c4b5, NMP_minoff@25000->c4b5, NMP_minoff@100000->c4b5, SEEPrune_off@25000->c4b5, SEEPrune_off@100000->c4b5, LMR_weak@25000->c4b5, LMR_weak@100000->c4b5"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 49,
+  "cat": "king",
+  "fen": "rnbq1rk1/5pbp/1pp1p1p1/p2pP3/P2P1PnP/1NP2NP1/1P4K1/R1BQ1B1R b - - 2 13",
+  "sf_best": "h7h5",
+  "sf_pv": [
+   "h7h5",
+   "f3h2",
+   "g4h2",
+   "g2h2",
+   "c8a6",
+   "f1h3"
+  ],
+  "sf_cp": [
+   [
+    "h7h5",
+    -72
+   ],
+   [
+    "f7f5",
+    -154
+   ],
+   [
+    "d8e8",
+    -182
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "f7f6",
+    "loss25": 192,
+    "gross25": true,
+    "report_move12": "f7f6",
+    "loss12": 192,
+    "gross12": true,
+    "regular": {
+     "25000": "f7f6",
+     "100000": "f7f6",
+     "500000": "h7h5"
+    },
+    "sf_loss_regular": {
+     "25000": 199,
+     "100000": 199,
+     "500000": 0
+    },
+    "forced_cp": {
+     "h7h5": {
+      "25000": -48,
+      "100000": -46,
+      "500000": -46
+     },
+     "b8d7": {
+      "25000": -62,
+      "100000": -56,
+      "500000": -56
+     },
+     "f7f6": {
+      "25000": -54,
+      "100000": -63,
+      "500000": -79
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move h7h5 not gross (miss move f7f6 only at lower budgets)",
+     "A/B/E search-selection: forced ref -48 within 50cp of forced miss -54 at 25k yet regular chose f7f6"
+    ]
+   },
+   "A0": {
+    "report_move25": "f7f6",
+    "loss25": 192,
+    "gross25": true,
+    "report_move12": "f7f6",
+    "loss12": 192,
+    "gross12": true,
+    "regular": {
+     "25000": "f7f6",
+     "100000": "d8e7",
+     "500000": "h7h5"
+    },
+    "sf_loss_regular": {
+     "25000": 199,
+     "100000": null,
+     "500000": 0
+    },
+    "forced_cp": {
+     "h7h5": {
+      "25000": -73,
+      "100000": -66,
+      "500000": -64
+     },
+     "b8d7": {
+      "25000": -105,
+      "100000": -103,
+      "500000": -111
+     },
+     "f7f6": {
+      "25000": -92,
+      "100000": -150,
+      "500000": -157
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move h7h5 not gross (miss move f7f6 only at lower budgets)",
+     "A/B/E search-selection: forced ref -73 within 50cp of forced miss -92 at 25k yet regular chose f7f6",
+     "rule switch rescues: LMR_weak@100000->h7h5"
+    ]
+   },
+   "B0": {
+    "report_move25": "b8d7",
+    "loss25": 192,
+    "gross25": true,
+    "report_move12": "b8d7",
+    "loss12": 192,
+    "gross12": true,
+    "regular": {
+     "25000": "b8d7",
+     "100000": "h7h5",
+     "500000": "h7h5"
+    },
+    "sf_loss_regular": {
+     "25000": 168,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "h7h5": {
+      "25000": -79,
+      "100000": -74,
+      "500000": -61
+     },
+     "b8d7": {
+      "25000": -85,
+      "100000": -93,
+      "500000": -104
+     },
+     "f7f6": {
+      "25000": -84,
+      "100000": -104,
+      "500000": -137
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move h7h5 not gross (miss move b8d7 only at lower budgets)",
+     "A/B/E search-selection: forced ref -79 within 50cp of forced miss -85 at 25k yet regular chose b8d7",
+     "rule switch rescues: RFP_off@100000->h7h5, Futility_off@100000->h7h5, SEEPrune_off@100000->h7h5"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 66,
+  "cat": "strategy",
+  "fen": "1r3rk1/n1p2pp1/p2q1b1p/1p1p4/PP1P3P/2PBBP2/3Q1P2/R4K1R b - - 0 18",
+  "sf_best": "b5a4",
+  "sf_pv": [
+   "b5a4",
+   "d3c2",
+   "h6h5",
+   "d2d3",
+   "g7g6",
+   "f3f4"
+  ],
+  "sf_cp": [
+   [
+    "b5a4",
+    -54
+   ],
+   [
+    "f8e8",
+    -89
+   ],
+   [
+    "d6c6",
+    -94
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "b5a4",
+    "loss25": 5,
+    "gross25": false,
+    "report_move12": "b5a4",
+    "loss12": 5,
+    "gross12": false,
+    "regular": {
+     "25000": "b5a4",
+     "100000": "b5a4",
+     "500000": "b5a4"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "b5a4": {
+      "25000": -50,
+      "100000": -52,
+      "500000": -61
+     },
+     "a7c6": {
+      "25000": -119,
+      "100000": -132,
+      "500000": -172
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "a7c6",
+    "loss25": 242,
+    "gross25": true,
+    "report_move12": "a7c6",
+    "loss12": 242,
+    "gross12": true,
+    "regular": {
+     "25000": "a7c6",
+     "100000": "b5a4",
+     "500000": "b5a4"
+    },
+    "sf_loss_regular": {
+     "25000": 267,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "b5a4": {
+      "25000": -75,
+      "100000": -28,
+      "500000": -28
+     },
+     "a7c6": {
+      "25000": -113,
+      "100000": -113,
+      "500000": -176
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move b5a4 not gross (miss move a7c6 only at lower budgets)",
+     "A/B/E search-selection: forced ref -75 within 50cp of forced miss -113 at 25k yet regular chose a7c6",
+     "rule switch rescues: RFP_off@25000->b5a4, RFP_off@100000->b5a4, Futility_off@25000->b5a4, Futility_off@100000->b5a4, NMP_minoff@25000->b5a4, NMP_minoff@100000->b5a4, SEEPrune_off@25000->b5a4, SEEPrune_off@100000->b5a4, LMR_weak@25000->b5a4, LMR_weak@100000->b5a4"
+    ]
+   },
+   "B0": {
+    "report_move25": "b5a4",
+    "loss25": 5,
+    "gross25": false,
+    "report_move12": "b5a4",
+    "loss12": 5,
+    "gross12": false,
+    "regular": {
+     "25000": "b5a4",
+     "100000": "b5a4",
+     "500000": "b5a4"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "b5a4": {
+      "25000": -40,
+      "100000": -39,
+      "500000": -20
+     },
+     "a7c6": {
+      "25000": -104,
+      "100000": -91,
+      "500000": -115
+     }
+    },
+    "hints": []
+   }
+  }
+ },
+ {
+  "idx": 148,
+  "cat": "king",
+  "fen": "3rk2r/1q1nb1p1/p2pp3/6Pp/1P3P1n/2Pp2NP/1P3Q2/R1BN1RK1 w k - 2 21",
+  "sf_best": "g3e4",
+  "sf_pv": [
+   "g3e4",
+   "d6d5",
+   "e4d2",
+   "h4g6",
+   "d2b3",
+   "e8g8"
+  ],
+  "sf_cp": [
+   [
+    "g3e4",
+    -5
+   ],
+   [
+    "d1e3",
+    -40
+   ],
+   [
+    "g3h1",
+    -128
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "d1e3",
+    "loss25": 64,
+    "gross25": false,
+    "report_move12": "d1e3",
+    "loss12": 64,
+    "gross12": false,
+    "regular": {
+     "25000": "d1e3",
+     "100000": "d1e3",
+     "500000": "d1e3"
+    },
+    "sf_loss_regular": {
+     "25000": 35,
+     "100000": 35,
+     "500000": 35
+    },
+    "forced_cp": {
+     "g3e4": {
+      "25000": -11,
+      "100000": 0,
+      "500000": 35
+     },
+     "c1e3": {
+      "25000": 7,
+      "100000": -7,
+      "500000": -5
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "c1e3",
+    "loss25": 340,
+    "gross25": true,
+    "report_move12": "c1e3",
+    "loss12": 340,
+    "gross12": true,
+    "regular": {
+     "25000": "c1e3",
+     "100000": "c1e3",
+     "500000": "d1e3"
+    },
+    "sf_loss_regular": {
+     "25000": 354,
+     "100000": 354,
+     "500000": 35
+    },
+    "forced_cp": {
+     "g3e4": {
+      "25000": -61,
+      "100000": -1,
+      "500000": -19
+     },
+     "c1e3": {
+      "25000": 26,
+      "100000": 0,
+      "500000": -29
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d1e3 not gross (miss move c1e3 only at lower budgets)",
+     "rule switch rescues: LMR_weak@100000->g3h1"
+    ]
+   },
+   "B0": {
+    "report_move25": "c1e3",
+    "loss25": 340,
+    "gross25": true,
+    "report_move12": "c1e3",
+    "loss12": 340,
+    "gross12": true,
+    "regular": {
+     "25000": "c1e3",
+     "100000": "c1e3",
+     "500000": "g3h1"
+    },
+    "sf_loss_regular": {
+     "25000": 354,
+     "100000": 354,
+     "500000": 123
+    },
+    "forced_cp": {
+     "g3e4": {
+      "25000": -40,
+      "100000": -14,
+      "500000": 3
+     },
+     "c1e3": {
+      "25000": 28,
+      "100000": -1,
+      "500000": -39
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move g3h1 not gross (miss move c1e3 only at lower budgets)",
+     "rule switch rescues: RFP_off@100000->g3h1, NMP_minoff@100000->d1e3, LMR_weak@100000->g3h1"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 169,
+  "cat": "convert",
+  "fen": "R1b5/2rn1pk1/p2r2p1/3p4/5NP1/P3PN1P/5PK1/1R6 w - - 8 36",
+  "sf_best": "g2g3",
+  "sf_pv": [
+   "g2g3",
+   "c7c3",
+   "f3d4",
+   "d7b6",
+   "a8b8",
+   "b6d7"
+  ],
+  "sf_cp": [
+   [
+    "g2g3",
+    378
+   ],
+   [
+    "f3d4",
+    327
+   ],
+   [
+    "g2h2",
+    319
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "b1d1",
+    "loss25": 243,
+    "gross25": true,
+    "report_move12": "b1d1",
+    "loss12": 243,
+    "gross12": true,
+    "regular": {
+     "25000": "b1d1",
+     "100000": "b1b4",
+     "500000": "b1b4"
+    },
+    "sf_loss_regular": {
+     "25000": 317,
+     "100000": null,
+     "500000": null
+    },
+    "forced_cp": {
+     "g2g3": {
+      "25000": 142,
+      "100000": 149,
+      "500000": 158
+     },
+     "b1d1": {
+      "25000": 139,
+      "100000": 149,
+      "500000": 158
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move b1b4 not gross (miss move b1d1 only at lower budgets)",
+     "A/B/E search-selection: forced ref 142 within 50cp of forced miss 139 at 25k yet regular chose b1d1"
+    ]
+   },
+   "A0": {
+    "report_move25": "b1d1",
+    "loss25": 243,
+    "gross25": true,
+    "report_move12": "b1d1",
+    "loss12": 243,
+    "gross12": true,
+    "regular": {
+     "25000": "b1d1",
+     "100000": "g4g5",
+     "500000": "b1b4"
+    },
+    "sf_loss_regular": {
+     "25000": 317,
+     "100000": null,
+     "500000": null
+    },
+    "forced_cp": {
+     "g2g3": {
+      "25000": 228,
+      "100000": 216,
+      "500000": 247
+     },
+     "b1d1": {
+      "25000": 263,
+      "100000": 194,
+      "500000": 206
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move b1b4 not gross (miss move b1d1 only at lower budgets)",
+     "A/B/E search-selection: forced ref 228 within 50cp of forced miss 263 at 25k yet regular chose b1d1"
+    ]
+   },
+   "B0": {
+    "report_move25": "b1d1",
+    "loss25": 243,
+    "gross25": true,
+    "report_move12": "b1d1",
+    "loss12": 243,
+    "gross12": true,
+    "regular": {
+     "25000": "b1d1",
+     "100000": "g4g5",
+     "500000": "b1b4"
+    },
+    "sf_loss_regular": {
+     "25000": 317,
+     "100000": null,
+     "500000": null
+    },
+    "forced_cp": {
+     "g2g3": {
+      "25000": 196,
+      "100000": 181,
+      "500000": 184
+     },
+     "b1d1": {
+      "25000": 167,
+      "100000": 155,
+      "500000": 159
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move b1b4 not gross (miss move b1d1 only at lower budgets)",
+     "A/B/E search-selection: forced ref 196 within 50cp of forced miss 167 at 25k yet regular chose b1d1"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 180,
+  "cat": "king",
+  "fen": "r1b2rk1/5p1p/pPn3pP/3pp3/R7/BPq1P3/4KPP1/R2Q1B2 b - - 1 23",
+  "sf_best": "c6d4",
+  "sf_pv": [
+   "c6d4",
+   "a4d4",
+   "e5d4",
+   "d1d4",
+   "c3d4",
+   "e3d4"
+  ],
+  "sf_cp": [
+   [
+    "c6d4",
+    -66
+   ],
+   [
+    "d5d4",
+    -265
+   ],
+   [
+    "a6a5",
+    -443
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "c6d4",
+    "loss25": 25,
+    "gross25": false,
+    "report_move12": "c6d4",
+    "loss12": 25,
+    "gross12": false,
+    "regular": {
+     "25000": "c6d4",
+     "100000": "c6d4",
+     "500000": "c6d4"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c6d4": {
+      "25000": -32,
+      "100000": 3,
+      "500000": -13
+     },
+     "d5d4": {
+      "25000": -40,
+      "100000": 4,
+      "500000": -47
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "d5d4",
+    "loss25": 211,
+    "gross25": true,
+    "report_move12": "d5d4",
+    "loss12": 211,
+    "gross12": true,
+    "regular": {
+     "25000": "d5d4",
+     "100000": "c6d4",
+     "500000": "c6d4"
+    },
+    "sf_loss_regular": {
+     "25000": 199,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c6d4": {
+      "25000": -153,
+      "100000": -131,
+      "500000": -127
+     },
+     "d5d4": {
+      "25000": -109,
+      "100000": -149,
+      "500000": -172
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move c6d4 not gross (miss move d5d4 only at lower budgets)",
+     "A/B/E search-selection: forced ref -153 within 50cp of forced miss -109 at 25k yet regular chose d5d4",
+     "rule switch rescues: RFP_off@25000->c6d4, NMP_minoff@25000->c6d4"
+    ]
+   },
+   "B0": {
+    "report_move25": "c6d4",
+    "loss25": 25,
+    "gross25": false,
+    "report_move12": "d5d4",
+    "loss12": 211,
+    "gross12": true,
+    "regular": {
+     "25000": "c6d4",
+     "100000": "d5d4",
+     "500000": "c6d4"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 199,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c6d4": {
+      "25000": -127,
+      "100000": -108,
+      "500000": -125
+     },
+     "d5d4": {
+      "25000": -109,
+      "100000": -97,
+      "500000": -95
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move c6d4 not gross (miss move d5d4 only at lower budgets)",
+     "E/time: 12ms moves ['d5d4', 'c6d4', 'c6d4'] nodes [13062, 22111, 22111] vs 25k move c6d4"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 196,
+  "cat": "convert",
+  "fen": "2b3k1/2r4p/p1p1p1p1/r4p2/P1P5/R2K1N1P/2P2PP1/4R3 w - - 0 31",
+  "sf_best": "d3c3",
+  "sf_pv": [
+   "d3c3",
+   "f5f4",
+   "f3e5",
+   "c6c5",
+   "h3h4",
+   "g8g7"
+  ],
+  "sf_cp": [
+   [
+    "d3c3",
+    370
+   ],
+   [
+    "g2g3",
+    340
+   ],
+   [
+    "f3d2",
+    299
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "e1b1",
+    "loss25": 277,
+    "gross25": true,
+    "report_move12": "e1b1",
+    "loss12": 277,
+    "gross12": true,
+    "regular": {
+     "25000": "e1b1",
+     "100000": "f3e5",
+     "500000": "f3d2"
+    },
+    "sf_loss_regular": {
+     "25000": 299,
+     "100000": null,
+     "500000": 71
+    },
+    "forced_cp": {
+     "d3c3": {
+      "25000": 0,
+      "100000": 1,
+      "500000": 83
+     },
+     "e1b1": {
+      "25000": 35,
+      "100000": 0,
+      "500000": 8
+     },
+     "e1e5": {
+      "25000": -9,
+      "100000": -5,
+      "500000": -22
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move f3d2 not gross (miss move e1b1 only at lower budgets)",
+     "A/B/E search-selection: forced ref 0 within 50cp of forced miss 35 at 25k yet regular chose e1b1"
+    ]
+   },
+   "A0": {
+    "report_move25": "e1e5",
+    "loss25": 158,
+    "gross25": true,
+    "report_move12": "e1e5",
+    "loss12": 158,
+    "gross12": true,
+    "regular": {
+     "25000": "e1e5",
+     "100000": "e1e5",
+     "500000": "e1e5"
+    },
+    "sf_loss_regular": {
+     "25000": 155,
+     "100000": 155,
+     "500000": 155
+    },
+    "forced_cp": {
+     "d3c3": {
+      "25000": 23,
+      "100000": 109,
+      "500000": 186
+     },
+     "e1b1": {
+      "25000": -44,
+      "100000": -43,
+      "500000": 0
+     },
+     "e1e5": {
+      "25000": 82,
+      "100000": 69,
+      "500000": 110
+     }
+    },
+    "hints": [
+     "no mechanical hint"
+    ]
+   },
+   "B0": {
+    "report_move25": "e1e5",
+    "loss25": 158,
+    "gross25": true,
+    "report_move12": "e1e5",
+    "loss12": 158,
+    "gross12": true,
+    "regular": {
+     "25000": "e1e5",
+     "100000": "e1e5",
+     "500000": "d3c3"
+    },
+    "sf_loss_regular": {
+     "25000": 155,
+     "100000": 155,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d3c3": {
+      "25000": 50,
+      "100000": 38,
+      "500000": 134
+     },
+     "e1b1": {
+      "25000": 15,
+      "100000": 1,
+      "500000": 10
+     },
+     "e1e5": {
+      "25000": 55,
+      "100000": 68,
+      "500000": 78
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d3c3 not gross (miss move e1e5 only at lower budgets)",
+     "A/B/E search-selection: forced ref 50 within 50cp of forced miss 55 at 25k yet regular chose e1e5",
+     "rule switch rescues: SEEPrune_off@100000->f3d2"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 209,
+  "cat": "king",
+  "fen": "8/5k2/1b6/p5B1/1pP1p3/1P5R/6r1/4K3 w - - 0 51",
+  "sf_best": "g5d2",
+  "sf_pv": [
+   "g5d2",
+   "b6d4"
+  ],
+  "sf_cp": [
+   [
+    "g5d2",
+    -114
+   ],
+   [
+    "g5f4",
+    -217
+   ],
+   [
+    "g5h6",
+    -275
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "g5e3",
+    "loss25": 368,
+    "gross25": true,
+    "report_move12": "g5e3",
+    "loss12": 368,
+    "gross12": true,
+    "regular": {
+     "25000": "g5e3",
+     "100000": "g5e3",
+     "500000": "g5e3"
+    },
+    "sf_loss_regular": {
+     "25000": 395,
+     "100000": 395,
+     "500000": 395
+    },
+    "forced_cp": {
+     "g5d2": {
+      "25000": -213,
+      "100000": -186,
+      "500000": -211
+     },
+     "g5e3": {
+      "25000": -180,
+      "100000": -189,
+      "500000": -193
+     }
+    },
+    "hints": [
+     "A/B/E search-selection: forced ref -213 within 50cp of forced miss -180 at 25k yet regular chose g5e3"
+    ]
+   },
+   "A0": {
+    "report_move25": "g5e3",
+    "loss25": 368,
+    "gross25": true,
+    "report_move12": "g5e3",
+    "loss12": 368,
+    "gross12": true,
+    "regular": {
+     "25000": "g5e3",
+     "100000": "g5e3",
+     "500000": "g5h6"
+    },
+    "sf_loss_regular": {
+     "25000": 395,
+     "100000": 395,
+     "500000": 161
+    },
+    "forced_cp": {
+     "g5d2": {
+      "25000": -276,
+      "100000": -276,
+      "500000": -233
+     },
+     "g5e3": {
+      "25000": -224,
+      "100000": -261,
+      "500000": -250
+     }
+    },
+    "hints": [
+     "no mechanical hint"
+    ]
+   },
+   "B0": {
+    "report_move25": "g5f4",
+    "loss25": 123,
+    "gross25": false,
+    "report_move12": "g5f4",
+    "loss12": 123,
+    "gross12": false,
+    "regular": {
+     "25000": "g5f4",
+     "100000": "g5d2",
+     "500000": "g5d2"
+    },
+    "sf_loss_regular": {
+     "25000": 103,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "g5d2": {
+      "25000": -217,
+      "100000": -191,
+      "500000": -172
+     },
+     "g5e3": {
+      "25000": -232,
+      "100000": -198,
+      "500000": -194
+     }
+    },
+    "hints": []
+   }
+  }
+ },
+ {
+  "idx": 211,
+  "cat": "convert",
+  "fen": "2r5/8/5k2/P6R/P2K1bp1/2B5/7P/8 w - - 13 61",
+  "sf_best": "d4d3",
+  "sf_pv": [
+   "d4d3",
+   "f6e6",
+   "a5a6",
+   "c8a8",
+   "d3e4",
+   "a8a6"
+  ],
+  "sf_cp": [
+   [
+    "d4d3",
+    545
+   ],
+   [
+    "h5c5",
+    422
+   ],
+   [
+    "c3e1",
+    348
+   ]
+  ],
+  "sf_stable": false,
+  "nets": {
+   "A": {
+    "report_move25": "h5c5",
+    "loss25": 120,
+    "gross25": false,
+    "report_move12": "h5c5",
+    "loss12": 120,
+    "gross12": false,
+    "regular": {
+     "25000": "h5c5",
+     "100000": "h5c5",
+     "500000": "d4d3"
+    },
+    "sf_loss_regular": {
+     "25000": 123,
+     "100000": 123,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d4d3": {
+      "25000": 311,
+      "100000": 281,
+      "500000": 341
+     },
+     "a5a6": {
+      "25000": 265,
+      "100000": 199,
+      "500000": 201
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "a5a6",
+    "loss25": 396,
+    "gross25": true,
+    "report_move12": "a5a6",
+    "loss12": 396,
+    "gross12": true,
+    "regular": {
+     "25000": "a5a6",
+     "100000": "h5c5",
+     "500000": "h5c5"
+    },
+    "sf_loss_regular": {
+     "25000": 541,
+     "100000": 123,
+     "500000": 123
+    },
+    "forced_cp": {
+     "d4d3": {
+      "25000": 354,
+      "100000": 357,
+      "500000": 345
+     },
+     "a5a6": {
+      "25000": 322,
+      "100000": 293,
+      "500000": 273
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move h5c5 not gross (miss move a5a6 only at lower budgets)",
+     "A/B/E search-selection: forced ref 354 within 50cp of forced miss 322 at 25k yet regular chose a5a6",
+     "rule switch rescues: RFP_off@25000->h5c5, RFP_off@100000->h5c5, Futility_off@100000->h5c5, NMP_minoff@100000->h5c5, SEEPrune_off@100000->h5c5, LMR_weak@100000->h5c5"
+    ]
+   },
+   "B0": {
+    "report_move25": "a5a6",
+    "loss25": 396,
+    "gross25": true,
+    "report_move12": "a5a6",
+    "loss12": 396,
+    "gross12": true,
+    "regular": {
+     "25000": "a5a6",
+     "100000": "h5c5",
+     "500000": "h5c5"
+    },
+    "sf_loss_regular": {
+     "25000": 541,
+     "100000": 123,
+     "500000": 123
+    },
+    "forced_cp": {
+     "d4d3": {
+      "25000": 279,
+      "100000": 270,
+      "500000": 262
+     },
+     "a5a6": {
+      "25000": 231,
+      "100000": 278,
+      "500000": 245
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move h5c5 not gross (miss move a5a6 only at lower budgets)",
+     "A/B/E search-selection: forced ref 279 within 50cp of forced miss 231 at 25k yet regular chose a5a6",
+     "rule switch rescues: RFP_off@100000->h5c5, Futility_off@100000->h5c5, NMP_minoff@100000->h5c5, SEEPrune_off@100000->h5c5, LMR_weak@100000->h5c5"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 212,
+  "cat": "strategy",
+  "fen": "1r1qkbr1/1p1n1p2/p1npb2p/3Np1p1/2P1P3/B2P1NPP/5PB1/1R1QR1K1 b - - 0 18",
+  "sf_best": "h6h5",
+  "sf_pv": [
+   "h6h5",
+   "d5e3",
+   "g5g4",
+   "h3g4",
+   "e6g4",
+   "e3g4"
+  ],
+  "sf_cp": [
+   [
+    "h6h5",
+    -106
+   ],
+   [
+    "d8a5",
+    -136
+   ],
+   [
+    "g8g6",
+    -140
+   ]
+  ],
+  "sf_stable": false,
+  "nets": {
+   "A": {
+    "report_move25": "b7b5",
+    "loss25": 158,
+    "gross25": true,
+    "report_move12": "b7b5",
+    "loss12": 158,
+    "gross12": true,
+    "regular": {
+     "25000": "b7b5",
+     "100000": "h6h5",
+     "500000": "g5g4"
+    },
+    "sf_loss_regular": {
+     "25000": 143,
+     "100000": 0,
+     "500000": null
+    },
+    "forced_cp": {
+     "h6h5": {
+      "25000": 28,
+      "100000": 28,
+      "500000": 10
+     },
+     "b7b5": {
+      "25000": -6,
+      "100000": -6,
+      "500000": -15
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move g5g4 not gross (miss move b7b5 only at lower budgets)",
+     "A/B/E search-selection: forced ref 28 within 50cp of forced miss -6 at 25k yet regular chose b7b5"
+    ]
+   },
+   "A0": {
+    "report_move25": "b7b5",
+    "loss25": 158,
+    "gross25": true,
+    "report_move12": "b7b5",
+    "loss12": 158,
+    "gross12": true,
+    "regular": {
+     "25000": "b7b5",
+     "100000": "b7b5",
+     "500000": "f7f6"
+    },
+    "sf_loss_regular": {
+     "25000": 143,
+     "100000": 143,
+     "500000": 85
+    },
+    "forced_cp": {
+     "h6h5": {
+      "25000": -106,
+      "100000": -80,
+      "500000": -62
+     },
+     "b7b5": {
+      "25000": -76,
+      "100000": -96,
+      "500000": -76
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move f7f6 not gross (miss move b7b5 only at lower budgets)",
+     "A/B/E search-selection: forced ref -106 within 50cp of forced miss -76 at 25k yet regular chose b7b5",
+     "rule switch rescues: RFP_off@25000->b7b5, RFP_off@100000->f7f6, Futility_off@25000->b7b5, Futility_off@100000->b7b5, NMP_minoff@25000->b7b5, SEEPrune_off@25000->b7b5, SEEPrune_off@100000->b7b5, LMR_weak@100000->f7f6"
+    ]
+   },
+   "B0": {
+    "report_move25": "f7f6",
+    "loss25": 79,
+    "gross25": false,
+    "report_move12": "f7f6",
+    "loss12": 79,
+    "gross12": false,
+    "regular": {
+     "25000": "f7f6",
+     "100000": "f7f6",
+     "500000": "f7f6"
+    },
+    "sf_loss_regular": {
+     "25000": 85,
+     "100000": 85,
+     "500000": 85
+    },
+    "forced_cp": {
+     "h6h5": {
+      "25000": -68,
+      "100000": -50,
+      "500000": -68
+     },
+     "b7b5": {
+      "25000": -67,
+      "100000": -76,
+      "500000": -74
+     }
+    },
+    "hints": []
+   }
+  }
+ },
+ {
+  "idx": 295,
+  "cat": "convert",
+  "fen": "2k5/6b1/pp2p2p/2q1npp1/2P5/P2rrPPP/3N1RQ1/1RB4K b - - 5 28",
+  "sf_best": "e3e1",
+  "sf_pv": [
+   "e3e1",
+   "f2f1",
+   "e1f1",
+   "g2f1",
+   "c5c6",
+   "b1b3"
+  ],
+  "sf_cp": [
+   [
+    "e3e1",
+    681
+   ],
+   [
+    "e5c6",
+    568
+   ],
+   [
+    "e5d7",
+    559
+   ]
+  ],
+  "sf_stable": false,
+  "nets": {
+   "A": {
+    "report_move25": "c5c6",
+    "loss25": 216,
+    "gross25": true,
+    "report_move12": "c5c6",
+    "loss12": 216,
+    "gross12": true,
+    "regular": {
+     "25000": "c5c6",
+     "100000": "c5c6",
+     "500000": "e3e1"
+    },
+    "sf_loss_regular": {
+     "25000": 106,
+     "100000": 106,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e3e1": {
+      "25000": 325,
+      "100000": 345,
+      "500000": 382
+     },
+     "c5c6": {
+      "25000": 340,
+      "100000": 332,
+      "500000": 330
+     },
+     "g5g4": {
+      "25000": 313,
+      "100000": 299,
+      "500000": 260
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move e3e1 not gross (miss move c5c6 only at lower budgets)",
+     "A/B/E search-selection: forced ref 325 within 50cp of forced miss 340 at 25k yet regular chose c5c6"
+    ]
+   },
+   "A0": {
+    "report_move25": "g5g4",
+    "loss25": 217,
+    "gross25": true,
+    "report_move12": "g5g4",
+    "loss12": 217,
+    "gross12": true,
+    "regular": {
+     "25000": "g5g4",
+     "100000": "h6h5",
+     "500000": "e3e1"
+    },
+    "sf_loss_regular": {
+     "25000": 61,
+     "100000": null,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e3e1": {
+      "25000": 451,
+      "100000": 472,
+      "500000": 466
+     },
+     "c5c6": {
+      "25000": 390,
+      "100000": 393,
+      "500000": 439
+     },
+     "g5g4": {
+      "25000": 377,
+      "100000": 420,
+      "500000": 406
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move e3e1 not gross (miss move g5g4 only at lower budgets)",
+     "A/B/E search-selection: forced ref 451 within 50cp of forced miss 377 at 25k yet regular chose g5g4",
+     "rule switch rescues: RFP_off@25000->e3e1, RFP_off@100000->g5g4, Futility_off@25000->e3e1, Futility_off@100000->g5g4, NMP_minoff@25000->g5g4, NMP_minoff@100000->e5c6, SEEPrune_off@25000->e3e1, SEEPrune_off@100000->g5g4, LMR_weak@25000->e3e1"
+    ]
+   },
+   "B0": {
+    "report_move25": "g5g4",
+    "loss25": 217,
+    "gross25": true,
+    "report_move12": "g5g4",
+    "loss12": 217,
+    "gross12": true,
+    "regular": {
+     "25000": "g5g4",
+     "100000": "c8d7",
+     "500000": "g7f8"
+    },
+    "sf_loss_regular": {
+     "25000": 61,
+     "100000": null,
+     "500000": null
+    },
+    "forced_cp": {
+     "e3e1": {
+      "25000": 347,
+      "100000": 333,
+      "500000": 370
+     },
+     "c5c6": {
+      "25000": 322,
+      "100000": 355,
+      "500000": 280
+     },
+     "g5g4": {
+      "25000": 285,
+      "100000": 330,
+      "500000": 305
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move g7f8 not gross (miss move g5g4 only at lower budgets)",
+     "A/B/E search-selection: forced ref 347 within 50cp of forced miss 285 at 25k yet regular chose g5g4",
+     "rule switch rescues: RFP_off@25000->e3e1, RFP_off@100000->g5g4, Futility_off@25000->e3e1, Futility_off@100000->g5g4, NMP_minoff@25000->g5g4, SEEPrune_off@25000->e3e1, SEEPrune_off@100000->g5g4, LMR_weak@25000->e3e1, LMR_weak@100000->g5g4"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 302,
+  "cat": "convert",
+  "fen": "1k1rr3/1pp3p1/p4n2/2PP1b1p/1PB1p3/P1N2pP1/5P1P/3RR1K1 b - - 1 23",
+  "sf_best": "h5h4",
+  "sf_pv": [
+   "h5h4",
+   "g3g4",
+   "f5g4",
+   "b4b5",
+   "a6a5",
+   "d1d4"
+  ],
+  "sf_cp": [
+   [
+    "h5h4",
+    293
+   ],
+   [
+    "e8e5",
+    157
+   ],
+   [
+    "g7g5",
+    110
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "h5h4",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "h5h4",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "h5h4",
+     "100000": "h5h4",
+     "500000": "h5h4"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "h5h4": {
+      "25000": 26,
+      "100000": 21,
+      "500000": 28
+     },
+     "f6g4": {
+      "25000": 14,
+      "100000": 45,
+      "500000": 24
+     },
+     "g7g5": {
+      "25000": -12,
+      "100000": 26,
+      "500000": 28
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "g7g5",
+    "loss25": 230,
+    "gross25": true,
+    "report_move12": "h5h4",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "g7g5",
+     "100000": "h5h4",
+     "500000": "h5h4"
+    },
+    "sf_loss_regular": {
+     "25000": 183,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "h5h4": {
+      "25000": 96,
+      "100000": 94,
+      "500000": 78
+     },
+     "f6g4": {
+      "25000": 28,
+      "100000": 65,
+      "500000": 49
+     },
+     "g7g5": {
+      "25000": 28,
+      "100000": 94,
+      "500000": 83
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move h5h4 not gross (miss move g7g5 only at lower budgets)",
+     "A/B/E search-selection: forced ref 96 within 50cp of forced miss 28 at 25k yet regular chose g7g5",
+     "rule switch rescues: RFP_off@25000->h5h4, RFP_off@100000->h5h4, Futility_off@100000->h5h4, NMP_minoff@100000->h5h4, SEEPrune_off@100000->h5h4, LMR_weak@25000->h5h4"
+    ]
+   },
+   "B0": {
+    "report_move25": "g7g5",
+    "loss25": 230,
+    "gross25": true,
+    "report_move12": "f6g4",
+    "loss12": 285,
+    "gross12": true,
+    "regular": {
+     "25000": "g7g5",
+     "100000": "h5h4",
+     "500000": "h5h4"
+    },
+    "sf_loss_regular": {
+     "25000": 183,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "h5h4": {
+      "25000": 62,
+      "100000": 49,
+      "500000": 63
+     },
+     "f6g4": {
+      "25000": 37,
+      "100000": 52,
+      "500000": 41
+     },
+     "g7g5": {
+      "25000": 38,
+      "100000": 49,
+      "500000": 57
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move h5h4 not gross (miss move f6g4 only at lower budgets)",
+     "depth-resolved: 500k regular move h5h4 not gross (miss move g7g5 only at lower budgets)",
+     "A/B/E search-selection: forced ref 62 within 50cp of forced miss 38 at 25k yet regular chose g7g5",
+     "rule switch rescues: RFP_off@25000->h5h4, RFP_off@100000->h5h4, Futility_off@100000->h5h4, SEEPrune_off@100000->h5h4, LMR_weak@25000->h5h4"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 312,
+  "cat": "quiet_defence",
+  "fen": "qr3rk1/4bppp/1pn1p3/1BnpP2Q/8/P4RP1/1B1N1P1P/3R2K1 w - - 15 26",
+  "sf_best": "h2h4",
+  "sf_pv": [
+   "h2h4",
+   "a8b7",
+   "f3f4",
+   "c6a7",
+   "b5f1",
+   "f7f5"
+  ],
+  "sf_cp": [
+   [
+    "h2h4",
+    -64
+   ],
+   [
+    "f3f4",
+    -64
+   ],
+   [
+    "f3f6",
+    -110
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "h5g4",
+    "loss25": 81,
+    "gross25": false,
+    "report_move12": "h5g4",
+    "loss12": 81,
+    "gross12": false,
+    "regular": {
+     "25000": "h5g4",
+     "100000": "h5g4",
+     "500000": "h5g4"
+    },
+    "sf_loss_regular": {
+     "25000": 131,
+     "100000": 131,
+     "500000": 131
+    },
+    "forced_cp": {
+     "h2h4": {
+      "25000": -115,
+      "100000": -108,
+      "500000": -129
+     },
+     "d1c1": {
+      "25000": -134,
+      "100000": -141,
+      "500000": -151
+     },
+     "d1e1": {
+      "25000": -161,
+      "100000": -130,
+      "500000": -137
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "d1e1",
+    "loss25": 293,
+    "gross25": true,
+    "report_move12": "d1e1",
+    "loss12": 293,
+    "gross12": true,
+    "regular": {
+     "25000": "d1e1",
+     "100000": "f3f4",
+     "500000": "f3f4"
+    },
+    "sf_loss_regular": {
+     "25000": 301,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "h2h4": {
+      "25000": -194,
+      "100000": -205,
+      "500000": -201
+     },
+     "d1c1": {
+      "25000": -217,
+      "100000": -217,
+      "500000": -226
+     },
+     "d1e1": {
+      "25000": -199,
+      "100000": -214,
+      "500000": -210
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move f3f4 not gross (miss move d1e1 only at lower budgets)",
+     "A/B/E search-selection: forced ref -194 within 50cp of forced miss -199 at 25k yet regular chose d1e1",
+     "rule switch rescues: Futility_off@100000->f3f4"
+    ]
+   },
+   "B0": {
+    "report_move25": "d1c1",
+    "loss25": 275,
+    "gross25": true,
+    "report_move12": "d1c1",
+    "loss12": 275,
+    "gross12": true,
+    "regular": {
+     "25000": "d1c1",
+     "100000": "b2a1",
+     "500000": "f3f4"
+    },
+    "sf_loss_regular": {
+     "25000": 303,
+     "100000": null,
+     "500000": 0
+    },
+    "forced_cp": {
+     "h2h4": {
+      "25000": -142,
+      "100000": -144,
+      "500000": -132
+     },
+     "d1c1": {
+      "25000": -174,
+      "100000": -148,
+      "500000": -175
+     },
+     "d1e1": {
+      "25000": -135,
+      "100000": -138,
+      "500000": -160
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move f3f4 not gross (miss move d1c1 only at lower budgets)",
+     "A/B/E search-selection: forced ref -142 within 50cp of forced miss -174 at 25k yet regular chose d1c1",
+     "rule switch rescues: RFP_off@25000->f3f4, SEEPrune_off@100000->f3f4, LMR_weak@100000->f3f4"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 318,
+  "cat": "quiet_defence",
+  "fen": "r3k2r/pp1n1ppp/2p1p1b1/2b5/3RPB2/3B1N1P/PP3PP1/3R2K1 w kq - 7 16",
+  "sf_best": "d4c4",
+  "sf_pv": [
+   "d4c4",
+   "c5e7",
+   "f4e3",
+   "d7b6",
+   "c4c1",
+   "e7f6"
+  ],
+  "sf_cp": [
+   [
+    "d4c4",
+    -89
+   ],
+   [
+    "d3a6",
+    -243
+   ],
+   [
+    "d4a4",
+    -261
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "d4c4",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "d4c4",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "d4c4",
+     "100000": "d4c4",
+     "500000": "d4c4"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d4c4": {
+      "25000": -93,
+      "100000": -93,
+      "500000": -96
+     },
+     "d4a4": {
+      "25000": -117,
+      "100000": -133,
+      "500000": -153
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "d4a4",
+    "loss25": 179,
+    "gross25": true,
+    "report_move12": "d4a4",
+    "loss12": 179,
+    "gross12": true,
+    "regular": {
+     "25000": "d4a4",
+     "100000": "d4c4",
+     "500000": "d4c4"
+    },
+    "sf_loss_regular": {
+     "25000": 172,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d4c4": {
+      "25000": -161,
+      "100000": -124,
+      "500000": -100
+     },
+     "d4a4": {
+      "25000": -206,
+      "100000": -188,
+      "500000": -160
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d4c4 not gross (miss move d4a4 only at lower budgets)",
+     "A/B/E search-selection: forced ref -161 within 50cp of forced miss -206 at 25k yet regular chose d4a4",
+     "rule switch rescues: RFP_off@100000->d4c4, NMP_minoff@100000->d4c4, LMR_weak@25000->d4c4, LMR_weak@100000->d4c4"
+    ]
+   },
+   "B0": {
+    "report_move25": "d4a4",
+    "loss25": 179,
+    "gross25": true,
+    "report_move12": "d4a4",
+    "loss12": 179,
+    "gross12": true,
+    "regular": {
+     "25000": "d4a4",
+     "100000": "d4a4",
+     "500000": "d4c4"
+    },
+    "sf_loss_regular": {
+     "25000": 172,
+     "100000": 172,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d4c4": {
+      "25000": -128,
+      "100000": -108,
+      "500000": -95
+     },
+     "d4a4": {
+      "25000": -116,
+      "100000": -160,
+      "500000": -147
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d4c4 not gross (miss move d4a4 only at lower budgets)",
+     "A/B/E search-selection: forced ref -128 within 50cp of forced miss -116 at 25k yet regular chose d4a4",
+     "rule switch rescues: RFP_off@100000->d4c4, LMR_weak@100000->d4c4"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 336,
+  "cat": "convert",
+  "fen": "3r2k1/1p5p/2p2pp1/p3P3/Pbp1Nn2/1P3N1P/2P3PK/1R6 b - - 2 28",
+  "sf_best": "f6f5",
+  "sf_pv": [
+   "f6f5",
+   "e4d6"
+  ],
+  "sf_cp": [
+   [
+    "f6f5",
+    152
+   ],
+   [
+    "c4b3",
+    53
+   ],
+   [
+    "f4d5",
+    50
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "f6e5",
+    "loss25": 158,
+    "gross25": true,
+    "report_move12": "f6e5",
+    "loss12": 171,
+    "gross12": true,
+    "regular": {
+     "25000": "f6e5",
+     "100000": "f6e5",
+     "500000": "f6f5"
+    },
+    "sf_loss_regular": {
+     "25000": 149,
+     "100000": 149,
+     "500000": 0
+    },
+    "forced_cp": {
+     "f6f5": {
+      "25000": 115,
+      "100000": 122,
+      "500000": 91
+     },
+     "c4c3": {
+      "25000": 58,
+      "100000": 52,
+      "500000": 34
+     },
+     "f6e5": {
+      "25000": 76,
+      "100000": 91,
+      "500000": 102
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move f6f5 not gross (miss move f6e5 only at lower budgets)",
+     "A/B/E search-selection: forced ref 115 within 50cp of forced miss 76 at 25k yet regular chose f6e5"
+    ]
+   },
+   "A0": {
+    "report_move25": "c4b3",
+    "loss25": 111,
+    "gross25": false,
+    "report_move12": "c4b3",
+    "loss12": 124,
+    "gross12": false,
+    "regular": {
+     "25000": "c4b3",
+     "100000": "f6f5",
+     "500000": "f6f5"
+    },
+    "sf_loss_regular": {
+     "25000": 99,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "f6f5": {
+      "25000": 156,
+      "100000": 173,
+      "500000": 204
+     },
+     "c4c3": {
+      "25000": 105,
+      "100000": 69,
+      "500000": 55
+     },
+     "f6e5": {
+      "25000": 62,
+      "100000": 84,
+      "500000": 131
+     }
+    },
+    "hints": []
+   },
+   "B0": {
+    "report_move25": "c4c3",
+    "loss25": 176,
+    "gross25": true,
+    "report_move12": "f6f5",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "c4c3",
+     "100000": "f6f5",
+     "500000": "f6f5"
+    },
+    "sf_loss_regular": {
+     "25000": 166,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "f6f5": {
+      "25000": 125,
+      "100000": 135,
+      "500000": 147
+     },
+     "c4c3": {
+      "25000": 42,
+      "100000": 53,
+      "500000": 37
+     },
+     "f6e5": {
+      "25000": 62,
+      "100000": 77,
+      "500000": 74
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move f6f5 not gross (miss move c4c3 only at lower budgets)",
+     "A/B/E search-selection: forced ref 125 within 50cp of forced miss 42 at 25k yet regular chose c4c3",
+     "rule switch rescues: RFP_off@25000->f6f5, RFP_off@100000->f6f5, Futility_off@100000->f6f5, NMP_minoff@100000->f6f5, SEEPrune_off@25000->f6e5, SEEPrune_off@100000->f6f5, LMR_weak@100000->f6f5"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 348,
+  "cat": "draw_defence",
+  "fen": "3r1bk1/p2q1r1p/1p2p1p1/1PppPp1n/P4P1P/1P2P1P1/1B4R1/2RQ1BK1 b - - 11 23",
+  "sf_best": "d7e7",
+  "sf_pv": [
+   "d7e7",
+   "c1a1"
+  ],
+  "sf_cp": [
+   [
+    "d7e7",
+    33
+   ],
+   [
+    "h5g7",
+    12
+   ],
+   [
+    "d7e8",
+    29
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "d7b7",
+    "loss25": 55,
+    "gross25": false,
+    "report_move12": "d7b7",
+    "loss12": 55,
+    "gross12": false,
+    "regular": {
+     "25000": "d7b7",
+     "100000": "f8e7",
+     "500000": "d7e8"
+    },
+    "sf_loss_regular": {
+     "25000": 138,
+     "100000": null,
+     "500000": 4
+    },
+    "forced_cp": {
+     "d7e7": {
+      "25000": -101,
+      "100000": -99,
+      "500000": -83
+     },
+     "d5d4": {
+      "25000": -108,
+      "100000": -126,
+      "500000": -161
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "d5d4",
+    "loss25": 174,
+    "gross25": true,
+    "report_move12": "d5d4",
+    "loss12": 174,
+    "gross12": true,
+    "regular": {
+     "25000": "d5d4",
+     "100000": "d7e8",
+     "500000": "d7e7"
+    },
+    "sf_loss_regular": {
+     "25000": 230,
+     "100000": 4,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d7e7": {
+      "25000": -117,
+      "100000": -95,
+      "500000": -122
+     },
+     "d5d4": {
+      "25000": -123,
+      "100000": -129,
+      "500000": -200
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d7e7 not gross (miss move d5d4 only at lower budgets)",
+     "A/B/E search-selection: forced ref -117 within 50cp of forced miss -123 at 25k yet regular chose d5d4",
+     "rule switch rescues: RFP_off@100000->d7e8, NMP_minoff@100000->d7e8"
+    ]
+   },
+   "B0": {
+    "report_move25": "d5d4",
+    "loss25": 174,
+    "gross25": true,
+    "report_move12": "d5d4",
+    "loss12": 174,
+    "gross12": true,
+    "regular": {
+     "25000": "d5d4",
+     "100000": "d7b7",
+     "500000": "d7e7"
+    },
+    "sf_loss_regular": {
+     "25000": 230,
+     "100000": 138,
+     "500000": 0
+    },
+    "forced_cp": {
+     "d7e7": {
+      "25000": -58,
+      "100000": -91,
+      "500000": -91
+     },
+     "d5d4": {
+      "25000": -66,
+      "100000": -100,
+      "500000": -124
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d7e7 not gross (miss move d5d4 only at lower budgets)",
+     "A/B/E search-selection: forced ref -58 within 50cp of forced miss -66 at 25k yet regular chose d5d4",
+     "rule switch rescues: Futility_off@100000->d7b7"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 361,
+  "cat": "tactics",
+  "fen": "3kb2r/2q3NN/3p1ppQ/2pP3p/p1P2P2/P1b4P/6P1/2R3K1 b - - 1 43",
+  "sf_best": "c3d4",
+  "sf_pv": [
+   "c3d4",
+   "g1h2"
+  ],
+  "sf_cp": [
+   [
+    "c3d4",
+    149
+   ],
+   [
+    "c7e7",
+    -489
+   ],
+   [
+    "e8f7",
+    -561
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "c3d4",
+    "loss25": 9,
+    "gross25": false,
+    "report_move12": "c3d4",
+    "loss12": 9,
+    "gross12": false,
+    "regular": {
+     "25000": "c3d4",
+     "100000": "c3d4",
+     "500000": "c3d4"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c3d4": {
+      "25000": 29,
+      "100000": 0,
+      "500000": 36
+     },
+     "c7e7": {
+      "25000": -106,
+      "100000": -286,
+      "500000": -280
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "c7e7",
+    "loss25": 558,
+    "gross25": true,
+    "report_move12": "c7e7",
+    "loss12": 558,
+    "gross12": true,
+    "regular": {
+     "25000": "c7e7",
+     "100000": "c3d4",
+     "500000": "c3d4"
+    },
+    "sf_loss_regular": {
+     "25000": 638,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c3d4": {
+      "25000": -110,
+      "100000": -45,
+      "500000": 0
+     },
+     "c7e7": {
+      "25000": -101,
+      "100000": -241,
+      "500000": -440
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move c3d4 not gross (miss move c7e7 only at lower budgets)",
+     "A/B/E search-selection: forced ref -110 within 50cp of forced miss -101 at 25k yet regular chose c7e7",
+     "rule switch rescues: SEEPrune_off@100000->c3d4, LMR_weak@100000->c3d4"
+    ]
+   },
+   "B0": {
+    "report_move25": "c3d4",
+    "loss25": 9,
+    "gross25": false,
+    "report_move12": "c3d4",
+    "loss12": 9,
+    "gross12": false,
+    "regular": {
+     "25000": "c3d4",
+     "100000": "c7e7",
+     "500000": "c3d4"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 638,
+     "500000": 0
+    },
+    "forced_cp": {
+     "c3d4": {
+      "25000": -85,
+      "100000": -65,
+      "500000": 0
+     },
+     "c7e7": {
+      "25000": -80,
+      "100000": -142,
+      "500000": -330
+     }
+    },
+    "hints": []
+   }
+  }
+ },
+ {
+  "idx": 416,
+  "cat": "draw_defence",
+  "fen": "8/pp2n3/2b2k1p/3Nnp2/2P5/1PN1P1KP/P1B1R3/2r5 b - - 14 33",
+  "sf_best": "e7d5",
+  "sf_pv": [
+   "e7d5",
+   "c3d5",
+   "c6d5",
+   "c4d5",
+   "c1g1",
+   "g3f2"
+  ],
+  "sf_cp": [
+   [
+    "e7d5",
+    -53
+   ],
+   [
+    "c6d5",
+    -62
+   ],
+   [
+    "f6e6",
+    -131
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "c6d5",
+    "loss25": 14,
+    "gross25": false,
+    "report_move12": "c6d5",
+    "loss12": 14,
+    "gross12": false,
+    "regular": {
+     "25000": "c6d5",
+     "100000": "c6d5",
+     "500000": "e7d5"
+    },
+    "sf_loss_regular": {
+     "25000": 9,
+     "100000": 9,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e7d5": {
+      "25000": -140,
+      "100000": -137,
+      "500000": -118
+     },
+     "f6f7": {
+      "25000": -181,
+      "100000": -169,
+      "500000": -225
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "f6f7",
+    "loss25": 163,
+    "gross25": true,
+    "report_move12": "f6f7",
+    "loss12": 163,
+    "gross12": true,
+    "regular": {
+     "25000": "f6f7",
+     "100000": "e7d5",
+     "500000": "e7d5"
+    },
+    "sf_loss_regular": {
+     "25000": 198,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e7d5": {
+      "25000": -102,
+      "100000": -100,
+      "500000": -96
+     },
+     "f6f7": {
+      "25000": -195,
+      "100000": -211,
+      "500000": -204
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move e7d5 not gross (miss move f6f7 only at lower budgets)",
+     "A/B/E search-selection: forced ref -102 within 50cp of forced miss -195 at 25k yet regular chose f6f7",
+     "rule switch rescues: RFP_off@25000->f6e6, RFP_off@100000->c6d5, Futility_off@25000->f6e6, Futility_off@100000->c6d5, NMP_minoff@100000->e7d5, SEEPrune_off@100000->e7d5, LMR_weak@25000->f6e6, LMR_weak@100000->c6d5"
+    ]
+   },
+   "B0": {
+    "report_move25": "e7d5",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "e7d5",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "e7d5",
+     "100000": "e7d5",
+     "500000": "e7d5"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e7d5": {
+      "25000": -71,
+      "100000": -95,
+      "500000": -70
+     },
+     "f6f7": {
+      "25000": -138,
+      "100000": -185,
+      "500000": -177
+     }
+    },
+    "hints": []
+   }
+  }
+ },
+ {
+  "idx": 420,
+  "cat": "quiet_defence",
+  "fen": "3r4/8/2k2p2/6p1/6P1/4PK1P/3p4/1BnR4 w - - 2 76",
+  "sf_best": "e3e4",
+  "sf_pv": [
+   "e3e4",
+   "c1b3",
+   "f3f2",
+   "b3c5",
+   "b1c2",
+   "c5e6"
+  ],
+  "sf_cp": [
+   [
+    "e3e4",
+    -8
+   ],
+   [
+    "b1c2",
+    -83
+   ],
+   [
+    "h3h4",
+    -124
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "b1c2",
+    "loss25": 102,
+    "gross25": false,
+    "report_move12": "e3e4",
+    "loss12": 0,
+    "gross12": false,
+    "regular": {
+     "25000": "b1c2",
+     "100000": "e3e4",
+     "500000": "e3e4"
+    },
+    "sf_loss_regular": {
+     "25000": 75,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e3e4": {
+      "25000": -21,
+      "100000": -54,
+      "500000": -71
+     },
+     "b1f5": {
+      "25000": -262,
+      "100000": -242,
+      "500000": -250
+     },
+     "f3f2": {
+      "25000": -197,
+      "100000": -260,
+      "500000": -261
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "f3f2",
+    "loss25": 335,
+    "gross25": true,
+    "report_move12": "f3f2",
+    "loss12": 337,
+    "gross12": true,
+    "regular": {
+     "25000": "f3f2",
+     "100000": "f3f2",
+     "500000": "e3e4"
+    },
+    "sf_loss_regular": {
+     "25000": 424,
+     "100000": 424,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e3e4": {
+      "25000": -118,
+      "100000": -111,
+      "500000": -128
+     },
+     "b1f5": {
+      "25000": -131,
+      "100000": -339,
+      "500000": -300
+     },
+     "f3f2": {
+      "25000": -96,
+      "100000": -234,
+      "500000": -270
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move e3e4 not gross (miss move f3f2 only at lower budgets)",
+     "A/B/E search-selection: forced ref -118 within 50cp of forced miss -96 at 25k yet regular chose f3f2",
+     "rule switch rescues: RFP_off@100000->e3e4, NMP_minoff@100000->e3e4, SEEPrune_off@100000->e3e4, LMR_weak@100000->e3e4"
+    ]
+   },
+   "B0": {
+    "report_move25": "b1f5",
+    "loss25": 317,
+    "gross25": true,
+    "report_move12": "f3f2",
+    "loss12": 337,
+    "gross12": true,
+    "regular": {
+     "25000": "b1f5",
+     "100000": "e3e4",
+     "500000": "e3e4"
+    },
+    "sf_loss_regular": {
+     "25000": 422,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e3e4": {
+      "25000": -84,
+      "100000": -70,
+      "500000": -109
+     },
+     "b1f5": {
+      "25000": -274,
+      "100000": -272,
+      "500000": -229
+     },
+     "f3f2": {
+      "25000": -146,
+      "100000": -178,
+      "500000": -235
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move e3e4 not gross (miss move b1f5 only at lower budgets)",
+     "A/B/E search-selection: forced ref -84 within 50cp of forced miss -274 at 25k yet regular chose b1f5",
+     "depth-resolved: 500k regular move e3e4 not gross (miss move f3f2 only at lower budgets)",
+     "rule switch rescues: RFP_off@100000->e3e4, Futility_off@100000->e3e4, NMP_minoff@100000->e3e4, LMR_weak@100000->e3e4"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 442,
+  "cat": "quiet_defence",
+  "fen": "8/7p/6pP/2pnk1K1/B7/P7/1P6/8 b - - 1 48",
+  "sf_best": "d5f6",
+  "sf_pv": [
+   "d5f6",
+   "a4b3",
+   "f6e4",
+   "g5g4",
+   "e4f2",
+   "g4g3"
+  ],
+  "sf_cp": [
+   [
+    "d5f6",
+    -54
+   ],
+   [
+    "d5f4",
+    -335
+   ],
+   [
+    "d5e7",
+    -384
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "d5f4",
+    "loss25": 376,
+    "gross25": true,
+    "report_move12": "d5f4",
+    "loss12": 376,
+    "gross12": true,
+    "regular": {
+     "25000": "d5f4",
+     "100000": "c5c4",
+     "500000": "c5c4"
+    },
+    "sf_loss_regular": {
+     "25000": 281,
+     "100000": 500,
+     "500000": 500
+    },
+    "forced_cp": {
+     "d5f6": {
+      "25000": -267,
+      "100000": -315,
+      "500000": -338
+     },
+     "c5c4": {
+      "25000": -176,
+      "100000": -235,
+      "500000": -201
+     },
+     "d5f4": {
+      "25000": -225,
+      "100000": -265,
+      "500000": -290
+     }
+    },
+    "hints": [
+     "A/B/E search-selection: forced ref -267 within 50cp of forced miss -225 at 25k yet regular chose d5f4"
+    ]
+   },
+   "A0": {
+    "report_move25": "c5c4",
+    "loss25": 420,
+    "gross25": true,
+    "report_move12": "c5c4",
+    "loss12": 420,
+    "gross12": true,
+    "regular": {
+     "25000": "c5c4",
+     "100000": "c5c4",
+     "500000": "d5f4"
+    },
+    "sf_loss_regular": {
+     "25000": 500,
+     "100000": 500,
+     "500000": 281
+    },
+    "forced_cp": {
+     "d5f6": {
+      "25000": -231,
+      "100000": -320,
+      "500000": -369
+     },
+     "c5c4": {
+      "25000": -98,
+      "100000": -198,
+      "500000": -271
+     },
+     "d5f4": {
+      "25000": -214,
+      "100000": -187,
+      "500000": -247
+     }
+    },
+    "hints": [
+     "no mechanical hint"
+    ]
+   },
+   "B0": {
+    "report_move25": "d5f4",
+    "loss25": 376,
+    "gross25": true,
+    "report_move12": "c5c4",
+    "loss12": 420,
+    "gross12": true,
+    "regular": {
+     "25000": "d5f4",
+     "100000": "c5c4",
+     "500000": "d5f4"
+    },
+    "sf_loss_regular": {
+     "25000": 281,
+     "100000": 500,
+     "500000": 281
+    },
+    "forced_cp": {
+     "d5f6": {
+      "25000": -174,
+      "100000": -275,
+      "500000": -268
+     },
+     "c5c4": {
+      "25000": -133,
+      "100000": -160,
+      "500000": -200
+     },
+     "d5f4": {
+      "25000": -110,
+      "100000": -134,
+      "500000": -192
+     }
+    },
+    "hints": [
+     "no mechanical hint"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 466,
+  "cat": "quiet_defence",
+  "fen": "4b2r/2q1kp1N/1n1p1bpQ/2pB3p/p1P1P3/P3N2P/5PP1/4R1K1 b - - 11 38",
+  "sf_best": "e7d8",
+  "sf_pv": [
+   "e7d8",
+   "e1b1",
+   "d8c8",
+   "d5a8",
+   "b6a8",
+   "e3d5"
+  ],
+  "sf_cp": [
+   [
+    "e7d8",
+    0
+   ],
+   [
+    "f6c3",
+    -192
+   ],
+   [
+    "f6e5",
+    -202
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "f6c3",
+    "loss25": 184,
+    "gross25": true,
+    "report_move12": "f6c3",
+    "loss12": 184,
+    "gross12": true,
+    "regular": {
+     "25000": "f6c3",
+     "100000": "e7d8",
+     "500000": "e7d8"
+    },
+    "sf_loss_regular": {
+     "25000": 192,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e7d8": {
+      "25000": 0,
+      "100000": 0,
+      "500000": 18
+     },
+     "f6c3": {
+      "25000": 0,
+      "100000": -68,
+      "500000": -62
+     },
+     "f6d4": {
+      "25000": -48,
+      "100000": -48,
+      "500000": -58
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move e7d8 not gross (miss move f6c3 only at lower budgets)",
+     "A/B/E search-selection: forced ref 0 within 50cp of forced miss 0 at 25k yet regular chose f6c3"
+    ]
+   },
+   "A0": {
+    "report_move25": "f6d4",
+    "loss25": 296,
+    "gross25": true,
+    "report_move12": "f6d4",
+    "loss12": 296,
+    "gross12": true,
+    "regular": {
+     "25000": "f6d4",
+     "100000": "f6d4",
+     "500000": "e7d8"
+    },
+    "sf_loss_regular": {
+     "25000": 248,
+     "100000": 248,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e7d8": {
+      "25000": -129,
+      "100000": -107,
+      "500000": -78
+     },
+     "f6c3": {
+      "25000": -140,
+      "100000": -143,
+      "500000": -136
+     },
+     "f6d4": {
+      "25000": -142,
+      "100000": -178,
+      "500000": -252
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move e7d8 not gross (miss move f6d4 only at lower budgets)",
+     "A/B/E search-selection: forced ref -129 within 50cp of forced miss -142 at 25k yet regular chose f6d4"
+    ]
+   },
+   "B0": {
+    "report_move25": "f6d4",
+    "loss25": 296,
+    "gross25": true,
+    "report_move12": "f6d4",
+    "loss12": 296,
+    "gross12": true,
+    "regular": {
+     "25000": "f6d4",
+     "100000": "e7d8",
+     "500000": "e7d8"
+    },
+    "sf_loss_regular": {
+     "25000": 248,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "e7d8": {
+      "25000": -110,
+      "100000": -92,
+      "500000": -59
+     },
+     "f6c3": {
+      "25000": -112,
+      "100000": -119,
+      "500000": -93
+     },
+     "f6d4": {
+      "25000": -98,
+      "100000": -102,
+      "500000": -173
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move e7d8 not gross (miss move f6d4 only at lower budgets)",
+     "A/B/E search-selection: forced ref -110 within 50cp of forced miss -98 at 25k yet regular chose f6d4",
+     "rule switch rescues: Futility_off@100000->e7d8"
+    ]
+   }
+  }
+ },
+ {
+  "idx": 467,
+  "cat": "quiet_defence",
+  "fen": "3r1rk1/ppq2pb1/2n1p1p1/3pN3/P2P1PP1/2P2R2/1P6/R1B1Q1K1 b - - 0 18",
+  "sf_best": "c6e5",
+  "sf_pv": [
+   "c6e5",
+   "f4e5"
+  ],
+  "sf_cp": [
+   [
+    "c6e5",
+    -77
+   ],
+   [
+    "c6e7",
+    -100
+   ],
+   [
+    "f7f5",
+    -105
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "c6a5",
+    "loss25": 246,
+    "gross25": true,
+    "report_move12": "c6a5",
+    "loss12": 246,
+    "gross12": true,
+    "regular": {
+     "25000": "c6a5",
+     "100000": "d8c8",
+     "500000": "c7b6"
+    },
+    "sf_loss_regular": {
+     "25000": 337,
+     "100000": 86,
+     "500000": null
+    },
+    "forced_cp": {
+     "c6e5": {
+      "25000": -94,
+      "100000": -96,
+      "500000": -111
+     },
+     "c6a5": {
+      "25000": -85,
+      "100000": -89,
+      "500000": -147
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move c7b6 not gross (miss move c6a5 only at lower budgets)",
+     "A/B/E search-selection: forced ref -94 within 50cp of forced miss -85 at 25k yet regular chose c6a5"
+    ]
+   },
+   "A0": {
+    "report_move25": "c6a5",
+    "loss25": 246,
+    "gross25": true,
+    "report_move12": "c6a5",
+    "loss12": 246,
+    "gross12": true,
+    "regular": {
+     "25000": "c6a5",
+     "100000": "d8c8",
+     "500000": "d8c8"
+    },
+    "sf_loss_regular": {
+     "25000": 337,
+     "100000": 86,
+     "500000": 86
+    },
+    "forced_cp": {
+     "c6e5": {
+      "25000": -94,
+      "100000": -91,
+      "500000": -139
+     },
+     "c6a5": {
+      "25000": -13,
+      "100000": -172,
+      "500000": -165
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move d8c8 not gross (miss move c6a5 only at lower budgets)",
+     "rule switch rescues: RFP_off@100000->d8c8, Futility_off@100000->d8c8, NMP_minoff@100000->d8c8, SEEPrune_off@100000->d8c8"
+    ]
+   },
+   "B0": {
+    "report_move25": "d8c8",
+    "loss25": 98,
+    "gross25": false,
+    "report_move12": "d8c8",
+    "loss12": 98,
+    "gross12": false,
+    "regular": {
+     "25000": "d8c8",
+     "100000": "d8c8",
+     "500000": "d8c8"
+    },
+    "sf_loss_regular": {
+     "25000": 86,
+     "100000": 86,
+     "500000": 86
+    },
+    "forced_cp": {
+     "c6e5": {
+      "25000": -57,
+      "100000": -99,
+      "500000": -110
+     },
+     "c6a5": {
+      "25000": -119,
+      "100000": -147,
+      "500000": -133
+     }
+    },
+    "hints": []
+   }
+  }
+ },
+ {
+  "idx": 496,
+  "cat": "quiet_defence",
+  "fen": "8/N7/6P1/4k3/6r1/8/6K1/8 w - - 1 66",
+  "sf_best": "g2f2",
+  "sf_pv": [
+   "g2f2",
+   "g4g6",
+   "a7b5",
+   "e5e4",
+   "b5c3",
+   "e4d3"
+  ],
+  "sf_cp": [
+   [
+    "g2f2",
+    -1
+   ],
+   [
+    "g2f1",
+    -358
+   ],
+   [
+    "g2f3",
+    -410
+   ]
+  ],
+  "sf_stable": true,
+  "nets": {
+   "A": {
+    "report_move25": "g2f2",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "g2f2",
+    "loss12": 6,
+    "gross12": false,
+    "regular": {
+     "25000": "g2f2",
+     "100000": "g2f2",
+     "500000": "g2f2"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "g2f2": {
+      "25000": -313,
+      "100000": -327,
+      "500000": -336
+     },
+     "g2f3": {
+      "25000": -326,
+      "100000": -361,
+      "500000": -640
+     }
+    },
+    "hints": []
+   },
+   "A0": {
+    "report_move25": "g2f2",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "g2f2",
+    "loss12": 6,
+    "gross12": false,
+    "regular": {
+     "25000": "g2f2",
+     "100000": "g2f2",
+     "500000": "g2f2"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 0,
+     "500000": 0
+    },
+    "forced_cp": {
+     "g2f2": {
+      "25000": -339,
+      "100000": -330,
+      "500000": -323
+     },
+     "g2f3": {
+      "25000": -339,
+      "100000": -318,
+      "500000": -342
+     }
+    },
+    "hints": []
+   },
+   "B0": {
+    "report_move25": "g2f2",
+    "loss25": 0,
+    "gross25": false,
+    "report_move12": "g2f3",
+    "loss12": 420,
+    "gross12": true,
+    "regular": {
+     "25000": "g2f2",
+     "100000": "g2f3",
+     "500000": "g2f2"
+    },
+    "sf_loss_regular": {
+     "25000": 0,
+     "100000": 409,
+     "500000": 0
+    },
+    "forced_cp": {
+     "g2f2": {
+      "25000": -255,
+      "100000": -251,
+      "500000": -250
+     },
+     "g2f3": {
+      "25000": -261,
+      "100000": -251,
+      "500000": -436
+     }
+    },
+    "hints": [
+     "depth-resolved: 500k regular move g2f2 not gross (miss move g2f3 only at lower budgets)",
+     "E/time: 12ms moves ['g2f3', 'g2f2', 'g2f3'] nodes [25331, 10901, 25331] vs 25k move g2f2"
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,2 @@
+{'searches': 2556, 'pv_prefix_ne_best': 0, 'max_over_ms': 0.9998550415039062, 'mate_checked': 24}
+FAILURES: 0

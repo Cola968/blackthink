@@ -126,3 +126,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - RTX 4070 sampled 2%, 5.38 W, 44.55 C, 1,585 MiB. No GPU-heavy work or other CPU test is active; current CPU workload is only the one-thread-per-engine match.
 - H512 remains below acceptance: 25 gross misses versus the <=8 limit in both 25k and 12 ms gates; independent holdout remains 11 vs 14 and 12 vs 12. Do not promote or report noninferiority. A diagnostic H512-vs-N5.1 SPRT and H512 NPS are still pending.
 - No datagen benchmark has started. Next: finish CorrHist to a real boundary or 400-pair cap, then sequence the requested feature screens and H512 diagnostic comparison based on remaining time.
+
+
+## CorrHist SPRT completed — 2026-12-14 09:46 Europe/Berlin
+
+- Result: H0 accepted (FAIL) after 289 paired openings / 578 games (400-pair maximum). W/D/L from candidate perspective: 112/325/141; no forfeits. Elo estimate -17.4, 95% interval [-34.6,-0.4], ordered LLR -2.95 crossing lower bound -2.94. CorrHist is rejected for this N5.1/C_R2 setup; do not promote it.
+- Frozen engine SHA-256 5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410; C_R2 SHA-256 43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5. Candidate and baseline were the same binary/net; only CorrHist=1 vs 0 differed. Threads=1, Hash=128 MB, Move Overhead=0, 3+0.03, balanced 400-opening paired set, claim_draw=False, H0=0/H1=10, alpha/beta=.05, minimum 30 pairs.
+- Resumable pair-state SHA-256 893dcfb5c73e4a1d6f8cd504fedefbf15deb3a742a492a17489e4d8507844611; PGN SHA-256 7fbbc61ef203a618d6c2bd5c8b60bbc1d17d05027a6d1e692c0b8b2c00d12627. Paths: _n6-acceptance/search-sprts/CorrHist-N5.1-C_R2-3+0.03.jsonl and .pgn.
+- Original managed-Ponder startup failure produced no pairs; the corrected run was uninterrupted and used the unchanged test plan. The zero-pair failed artifact remains as a zero-byte .log only and is not included in the decision.
+- H512 remains unaccepted: 25/504 on both 25k and 12 ms versus <=8. Next, perform the requested H512-vs-N5.1 strength check as diagnostic only (it cannot waive that gate), then continue the remaining isolated Singular and Continuation History tests if the time window permits. Datagen throughput remains last.

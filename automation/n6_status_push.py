@@ -1,35 +1,65 @@
 #!/usr/bin/env python3
-"""Every 15 min: write docs/V0.5/N6-CAMPAIGN-STATUS.md (compact) and push branch claude/n51-night. Read-only on campaign data."""
-import json, shutil, subprocess, sys, time
+"""Every 15 min: write docs/V0.5/N6-CAMPAIGN-STATUS.md and push branch claude/n51-night.
+Read-only on campaign data. Push failures are logged (stdout+stderr, exit code); a rejected push is
+retried once after `git pull --rebase` (never force). Progress text comes from n6pilot/progress.md."""
+import shutil, subprocess, sys, time
 from pathlib import Path
 W = Path(r"C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work")
 R = W / "bt-n51"; O = W / "n51-night-2026-12-12" / "n6pilot"
+ACC = W / "blackthink-publish" / "_n6-acceptance"
 DOC = R / "docs" / "V0.5" / "N6-CAMPAIGN-STATUS.md"
+BR = "claude/n51-night"
 
-def tail(p, n):
-    try: return "\n".join(Path(p).read_text(errors="replace").splitlines()[-n:])
+def log(*a): print(time.strftime("%Y-%m-%d %H:%M:%S"), *a, flush=True)
+def run(c, **k): return subprocess.run(c, capture_output=True, text=True, cwd=R, **k)
+def rd(p, n=60):
+    try: return "\n".join(Path(p).read_text(errors="replace").splitlines()[:n])
     except OSError: return "(missing)"
 
-def run(c, **k): return subprocess.run(c, capture_output=True, text=True, **k)
+def procs():
+    r = subprocess.run(["powershell", "-NoProfile", "-Command",
+        "(Get-CimInstance Win32_Processor).LoadPercentage; Get-Process fastchess,stockfish,bt_selfplay,blackthink*,candidate* -ErrorAction SilentlyContinue | % { $_.Name+'#'+$_.Id }"],
+        capture_output=True, text=True).stdout.split()
+    return (r[0] if r else "?"), r[1:]
+
+def newest():
+    try:
+        fs = sorted([p for p in ACC.rglob("*") if p.is_file()], key=lambda p: p.stat().st_mtime, reverse=True)[:4]
+        return "\n".join(f"  - {p.relative_to(ACC)} ({time.strftime('%m-%d %H:%M', time.localtime(p.stat().st_mtime))})" for p in fs)
+    except OSError: return "  (n/a)"
+
+def push():
+    for attempt in (1, 2):
+        r = run(["git", "push", "origin", BR])
+        if r.returncode == 0:
+            log("push ok", r.stderr.strip().splitlines()[-1:] ); return True
+        log(f"PUSH FAILED attempt {attempt} rc={r.returncode}", (r.stdout + r.stderr).strip()[-600:])
+        if attempt == 1:
+            p = run(["git", "pull", "--rebase", "origin", BR])
+            log("pull --rebase rc", p.returncode, (p.stdout + p.stderr).strip()[-400:])
+            if p.returncode != 0:
+                run(["git", "rebase", "--abort"]); log("rebase aborted - manual action needed"); return False
+    return False
 
 def once():
     free = shutil.disk_usage("C:\\").free / 2**30
-    gpu = run(["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,temperature.gpu", "--format=csv,noheader"]).stdout.strip()
-    C = O / "campaigns" / "teacher-43ee459a3707-813196dc3eef"
-    chunks = sum(1 for _ in C.glob("chunk-*")) if C.exists() else 0
-    camp = C / "campaign.json"
-    body = ["# N6 campaign status (auto, read-only monitor)", "", time.strftime("Updated %Y-%m-%d %H:%M:%S local"), "",
-            f"- free disk C: {free:.1f} GiB", f"- GPU util/mem/temp: {gpu}", f"- campaign.json present: {camp.exists()}", f"- finished chunks (64 games each): {chunks}", f"- metrics: {tail(O / 'runs' / 'h512-scratch-25m' / 'metrics.jsonl', 2)[-400:]}", "",
-            "## train25m.log (last 14)", "```", tail(O / "train25m.log", 14)[-2500:], "```", "",
-            
-            "No release, deployment, merge or strength claim. Teacher C_R2 is unproven in strength (SPRT vs WDL15 inconclusive).", ""]
+    gpu = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,temperature.gpu", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
+    load, plist = procs()
+    body = ["# N6 status (auto, 15 min)", "", time.strftime("Updated %Y-%m-%d %H:%M:%S local"), "",
+            f"- CPU load now: {load} %; test/engine processes: {', '.join(plist) or 'none'}",
+            f"- free disk C: {free:.1f} GiB; GPU util/mem/temp: {gpu}",
+            "- newest Codex acceptance files:", newest(), "",
+            "## Progress (maintained by Claude)", rd(O / "progress.md"), "",
+            "No release, deployment, merge or strength claim beyond documented SPRTs. Lichess bot stays paused until N6-ACCEPTANCE.json is fully passing.", ""]
     DOC.write_text("\n".join(body), encoding="utf-8")
-    run(["git", "add", str(DOC)], cwd=R)
-    msg = "N6 campaign status\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_0114tTx2JU6CRNBsoruZ41dc"
-    run(["git", "commit", "-m", msg, "--", str(DOC)], cwd=R)
-    run(["git", "push", "origin", "claude/n51-night"], cwd=R)
+    run(["git", "add", str(DOC)])
+    msg = "N6 status\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_0114tTx2JU6CRNBsoruZ41dc"
+    c = run(["git", "commit", "-m", msg, "--", str(DOC)])
+    log("commit rc", c.returncode)
+    push()
 
-while True:
-    try: once()
-    except Exception as e: print("status error", e, flush=True)
-    time.sleep(900)
+if __name__ == "__main__":
+    while True:
+        try: once()
+        except Exception as e: log("status error", repr(e))
+        time.sleep(900)

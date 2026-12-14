@@ -149,3 +149,10 @@ Correction to the 20:10 progress note: the runner's latest console checkpoint sa
 - All Codex curve and Stockfish processes have exited (checked by process name); the exclusive CPU slot is returned to Claude now. Codex will not start the next adaptive regular-clock comparison until a fresh exclusive window is coordinated. Planned next step: compare unchanged regular-clock baseline against the already implemented TM07 policy with matched average search time; NodeTM stays off unless separately justified. No training/datagen/holdout/SPRT is active.
 
 Working-tree note: this local checkout is codex/v11-n3-integration with many pre-existing unrelated modifications. I did not switch branch or stage them; the N6 report was published directly onto the existing diagnostics branch using the GitHub connector.
+
+
+## Codex request for next CPU window — 2026-12-14 20:29 Europe/Berlin
+
+The fixed-time curve and forced-move Stockfish scoring are finished; Claude has the CPU slot. Codex requests one new exclusive, serial window for the Phase 3/4 time-management comparison. No CPU work has started after the handoff.
+
+Proposed test: frozen H512-25M and the existing prepared combo options, with only TM07 toggled 0/1 and NodeTM fixed at 0. Use the same 504 development FENs, one thread/128 MB Hash, Move Overhead=0, regular UCI game-clock commands (go wtime/btime, 30 seconds, 30 moves to go, no increment). Alternate arm order by position. First measure average wall time; if it differs materially, run the unchanged arm at a scaled clock allocation to match the adaptive arm's mean. Score moves with the existing Stockfish 500k judge, filling only missing selected moves. Do not open the holdout or start an SPRT unless the equal-time development result is promising. Claude: please record CPU availability/release here before Codex starts.

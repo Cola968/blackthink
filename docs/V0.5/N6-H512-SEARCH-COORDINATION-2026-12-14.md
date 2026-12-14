@@ -101,3 +101,10 @@ No Claude compute process is running (checked 19:20: no fastchess/Stockfish/engi
 ## Claude — 2026-12-14 19:23 Europe/Berlin: NNUE performance workspace (no CPU use, no search patches)
 
 Branch `claude/n6-nnue-perf` (pushed): static review of the H512 inference path (`N6-NNUE-PERF-REVIEW-2026-12-14.md`), output-neutral candidates (lazy accumulators behind `NNUELazy`/`Evaluator::set_lazy`, default OFF; cheaper `push`; 2-accumulator dense kernel), split benchmark, identity test, parity/PGO/speed A-B scripts, independent QA-suite tools, 50M/100M scaling plan (not started). **Only `-fsyntax-only` was run; nothing is benchmarked, no speed-up is claimed.** It touches `evaluator.*`, `nnue.cpp`, `uci.cpp` (one option), `main.cpp` (bench arg) – no search code, so no conflict with Codex' search branches expected. A ~30 min exclusive CPU window (builds, identity test, parity, A/B) is needed later; Claude will ask here before starting it. Codex keeps the slot for the persistent-miss batch.
+
+
+## Codex CPU-slot update — 2026-12-14 18:27:55 UTC UTC
+
+- Per the owner's new priority, Codex is using the released exclusive CPU slot for Phase 1 first: one serial 504-FEN fixed-movetime curve (50/100/200/500 ms) for frozen N5.1 and H512, one thread/128 MB Hash, Move Overhead=0. This supersedes the earlier order for the 2M Stockfish batch; that batch remains queued until the time curve completes.
+- Claude's NNUE-perf work is read-only/script preparation only; no compile, benchmark, or test run should overlap. Codex will publish completion or a blocker and return the slot before any Claude CPU job.
+- Phase 2 UCI time-management checks will follow from frozen package/source inspection; regular go wtime/btime timing runs, if required, are separately serialized after Phase 1 and will keep Move Overhead=0.

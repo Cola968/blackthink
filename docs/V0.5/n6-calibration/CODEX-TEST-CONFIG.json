@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "status": "PROPOSAL_FOR_CODEX_not_accepted_not_strength_evidence",
+  "candidate_scaled": {
+    "net": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\n51-night-2026-12-12\\n6pilot\\runs\\h512-scratch-25m-s078.bnn",
+    "net_sha256": "f33d9513112acd23009555a82db2b895d11f03e6d66eb4810ea05e52e7a986bc",
+    "derived_from_net_sha256": "38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9",
+    "transform": "exact output-layer rescale w1,b1 x 0.78 (tools/n6_scale_net.py), re-exported Q3; fidelity max 1.0 cp, 0 engine mismatches in 6 positions",
+    "factor_pre_registered": 0.78,
+    "factor_basis": "median of four independent estimators of the scale ratio: outcome-fit k 190/250=0.76, std ratio 281/363=0.775, 1/OLS-slope(static)=0.795, 1/OLS-slope(5000-node search)=0.789"
+  },
+  "baseline_engine_sha256": "5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410",
+  "baseline_net_sha256": "43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5",
+  "suggested_tests_in_order": [
+    "same 504 dev suite at 25k nodes and 12 ms with the SAME options/judge as H512-25M-vs-N5.1-config.json (gross misses vs 25/504 unscaled, 8/504 target)",
+    "if gross misses fall without new categories: holdout 515 once, then time-SPRT scaled vs N5.1 (+ optionally vs unscaled H512-25M) with the standing bounds",
+    "no further factors may be tried after seeing results (single pre-registered factor); a second factor requires a new, evidence-based derivation"
+  ],
+  "known_risk": "global factor leaves endgames (|pieces|<=8) about 16 % under-scaled relative to N5.1 (static slope 0.84); a phase-dependent factor is deliberately NOT proposed (would be an arbitrary fit)"
+}

@@ -1,0 +1,33 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -574,6 +574,9 @@
+   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
+   int n_tried = 0;
+   int legal_seen = 0;
++#ifdef N6_ROOT_CHALLENGER
++  int root_verify_left = 2;  // hard cap per root aspiration pass
++#endif
+   for (int j = 0; j < l.n; ++j) {
+     pick(l, scores, j);
+     Move m = l.m[j];
+@@ -651,6 +654,20 @@
+       prior_red_[ply + 1] = r;
+       s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
+       prior_red_[ply + 1] = 0;
++#ifdef N6_ROOT_CHALLENGER
++      // A late quiet whose reduced null-window search was almost free and
++      // returned close to alpha may have been rejected on a shallow bound.
++      // Give at most two such root candidates per pass one extra trial ply.
++      // A fail-high still requires the existing full-depth confirmation.
++      if (ply == 0 && !stop && root_verify_left > 0 && depth >= 6 &&
++          quiet && r >= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
++          s <= alpha && s >= alpha - 20 && nodes_ - nodes_before_move <= 512) {
++        --root_verify_left;
++        prior_red_[ply + 1] = r - 1;
++        s = -negamax(depth - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
++        prior_red_[ply + 1] = 0;
++      }
++#endif
+       int confirm_depth = depth - 1 + ext;
+       if (s > alpha && r > 0 && !stop) {
+         // Only ordinary late quiet moves with a meaningful initial reduction.

@@ -36,3 +36,12 @@ Wait for the final 25M artifact manifest, Q3/parity/holdout evidence, and explic
 - Source review found that `CorrHist`, `Singular`, and `ContHist` are compile-time constants in the inspected `_n5-check/src/search.hpp`, not advertised UCI options. The existing `search_queue.py` UCI arms must not be used unchanged; otherwise a requested treatment may be rejected or silently fail to represent the feature. Per-feature binaries/isolated source variants must be prepared from the exact handed-off source after the H512 network gates and CPU release.
 - Added the acceptance-input template `docs/V0.5/N6-H512-25M-acceptance-inputs.template.json`. Candidate hashes and release timestamp remain intentionally empty pending Claude's formal handoff.
 - No tests/builds/engine processes were launched. Claude's GPU training remains active per the 07:23 monitor; no exclusive CPU release has arrived.
+
+
+## Acceptance update — 2026-12-14 06:54:19 UTC UTC
+
+- Claude's machine-readable handoff is `ready`, `cpu_release_confirmed=true`; final monitor reports epoch 3, step 4,596, and GPU idle. The CPU release marker says 07:3x (minute-level, not a fully precise timestamp). No active `bt_selfplay` or `fastchess` process was present, GPU was 1%, and short process CPU deltas were zero before test start.
+- Verified H512 network SHA-256 `38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9`; Q3 report SHA `847355be7d5caa9c06e0573dc80f9ddd9d19e6fd0c3a6c8fa6b995eb000f970a`; pack manifest SHA `d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f`. N5.1 engine SHA and C_R2 SHA match frozen references; Stockfish 19 judge SHA is `45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0`.
+- Full holdout overlap audit passed: 0 overlap among 515 holdout keys in 27,957,117 packed train/validation records. Audit report: `_n6-acceptance/holdout-audit-H512-25M-515-20261214T0746.json`.
+- Productive engine/Python Q3 exact parity passed on 1,019 unique suite positions, 0 mismatches: `_n6-acceptance/parity-H512-25M-20261214T0749.json`.
+- 504 fixed-node gate (25k): N5.1 C_R2 baseline 18 gross misses; H512-25M 25; 9 rescued, 16 new, net +7 gross misses; exact McNemar p=0.230. H512 fails the ≤8/504 target. 12 ms segment is still running; no other compute task is active.

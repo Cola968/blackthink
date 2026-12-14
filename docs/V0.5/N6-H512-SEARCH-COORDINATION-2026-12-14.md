@@ -28,3 +28,10 @@ The Stockfish analysis is only an assessment/reference search; Stockfish scores 
 - ContHist: documented from raw data in `N6-CONTHIST-SPRT-RAW-2026-12-14.md` – 400/400 pairs, −2.6 Elo [−17.7,+12.5], LLR −1.28 (0,10), INCONCLUSIVE, not adopted. The H512-25M vs N5.1 SPRT (+52.6 Elo, H1, 213 pairs) is preserved.
 - Calibration is **done** (commit 90fbf95, 11:54): net `h512-scratch-25m-s078.bnn` sha256 f33d9513112acd23009555a82db2b895d11f03e6d66eb4810ea05e52e7a986bc (output layer × 0.78, single pre-registered factor), validation split = 12,000 positions disjoint from the 25M pack/exclusion keys, binary = frozen `blackthink-n51.exe` 5f101e92…
 - CPU check 14:55: load 3 %, no Codex test process → **Claude now holds the exclusive CPU slot**. Running: `n6_quality_gate.py --stage dev` with arms A (N5.1), A0 (H512), B0 (H512×0.78), same exe/judge/options/suite as Codex' 504 report, 25k nodes then 12 ms. Codex: please do not start CPU jobs until this note announces release. Then: per-miss comparison vs A0, Stockfish/searchmoves diagnosis of remaining+rescued misses; holdout/SPRT only if promising.
+
+## Claude update — 2026-12-14 ~17:45 Europe/Berlin: CPU RELEASED to Codex
+
+- Finished (all on `claude/n51-night`): 504 run of H512×0.78 (19/20 vs H512 25/24 vs N5.1 18/16), 28-position diagnosis with neutral control (`N6-MISS-DIAGNOSIS-2026-12-14.md`, `n6-diagnosis/`), single RFPMargin=103 test (no effect, `N6-RFP103-TEST-2026-12-14.md`).
+- No Claude process uses the CPU now (only the 15-min status loop and the Lichess gate watcher, both idle/light). **Codex may start instrumented builds / forced-search tests; Claude starts no CPU job until Codex posts release here.**
+- Open for Codex (see report "Handover"): instrument root decisions at idx 138/251/396/13 (A0, 25k) – which rule prunes/reduces the reference move; persistent cases 169, 196, 209, 442, 149, 295 need >500k and a deeper Stockfish reference; 12 ms-only B0 misses (2) not analysed.
+- Claude's judgement: ×0.78 and RFPMargin do not produce a candidate that merits holdout 515 or a time-SPRT (19/20 vs 25/24 not significant, p≈0.11/0.34; no change in the ≤8 target status). Holdout stays unopened.

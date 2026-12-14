@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-14 20:14:02 local
+Updated 2026-12-14 20:29:10 local
 
-- CPU load now: 0 %; test/engine processes: blackthink-n51#57224
-- free disk C: 31.0 GiB; GPU util/mem/temp: 1 %, 2359 MiB, 44.29
+- CPU load now: 26 %; test/engine processes: none
+- free disk C: 31.0 GiB; GPU util/mem/temp: 5 %, 3199 MiB, 47.82
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -14,10 +14,10 @@ Updated 2026-12-14 20:14:02 local
 - last log line: ALL DONE
 
 - newest Codex acceptance files:
-  - time-curve-504-combo.jsonl (12-14 20:14)
+  - time-curve-combo-stockfish-forced.jsonl (12-14 20:24)
+  - time-curve-combo-missing-forced.csv (12-14 20:23)
+  - time-curve-504-combo.jsonl (12-14 20:22)
   - time-curve-combo-smoke.jsonl (12-14 20:05)
-  - n6-time-curve-combo.exe (12-14 20:05)
-  - time-management-clock-probe.jsonl (12-14 20:00)
 
 ## Progress (maintained by Claude)
 - 14:48 status-loop paused, 11 local status commits rebased onto remote (Codex commits 181c5fb, bcf53c0 kept), backup branch backup/status-commits-20261214.

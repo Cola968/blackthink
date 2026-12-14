@@ -201,10 +201,13 @@ void run_clock_compare(Engine& e, const std::string& name, const std::vector<Row
     std::vector<std::string> order;
     if (only_profile == "paired") order = (idx % 2 == 0) ? std::vector<std::string>{"baseline", "tm07"}
                                                            : std::vector<std::string>{"tm07", "baseline"};
+    else if (only_profile == "node-paired") order = (idx % 2 == 0) ? std::vector<std::string>{"baseline", "nodetm"}
+                                                                     : std::vector<std::string>{"nodetm", "baseline"};
     else order = {only_profile};
     for (const auto& profile : order) {
       if (already_done_clock(out, name, idx, profile)) continue;
       e.send("setoption name TM07 value " + std::string(profile == "tm07" ? "1" : "0"));
+      e.send("setoption name NodeTM value " + std::string(profile == "nodetm" ? "1" : "0"));
       (void)e.ready();
       auto r = search(e, rows[idx], clock);
       std::ofstream f(out, std::ios::binary | std::ios::app);
@@ -212,7 +215,7 @@ void run_clock_compare(Engine& e, const std::string& name, const std::vector<Row
       f << "{\"net\":\"" << json_escape(name) << "\",\"index\":" << idx
         << ",\"fen\":\"" << json_escape(rows[idx].fen) << "\",\"category\":\"" << json_escape(rows[idx].category)
         << "\",\"profile\":\"" << profile << "\",\"clock_ms\":" << clock_ms
-        << ",\"moves_to_go\":30,\"move_overhead_ms\":0,\"threads\":1,\"hash_mb\":128,\"node_tm\":0"
+        << ",\"moves_to_go\":30,\"move_overhead_ms\":0,\"threads\":1,\"hash_mb\":128,\"node_tm\":" << (profile == "nodetm" ? 1 : 0)
         << ",\"hard_limit_ms\":" << hard_limit_ms
         << ",\"wall_over_hard_ms\":" << std::max(0.0, r.wall_ms - hard_limit_ms)
         << ",\"bestmove\":\"" << json_escape(r.best) << "\",\"ponder\":";
@@ -306,7 +309,7 @@ int main(int argc,char** argv) {
     }
     if(limit<1||limit>504) throw std::runtime_error("limit must be 1..504");
     if(clock_ms<1000||clock_ms>3600000) throw std::runtime_error("clock-ms must be 1000..3600000");
-    if(clock_profile!="paired"&&clock_profile!="baseline"&&clock_profile!="tm07") throw std::runtime_error("unknown clock profile");
+    if(clock_profile!="paired"&&clock_profile!="node-paired"&&clock_profile!="baseline"&&clock_profile!="tm07"&&clock_profile!="nodetm") throw std::runtime_error("unknown clock profile");
     auto rows=read_suite(); fs::path out(out_path); if(out.has_parent_path()) fs::create_directories(out.parent_path());
     if(only.empty()||only=="N5.1") run_net("N5.1",NET_A,rows,out,limit,combo,clock_compare,clock_ms,clock_profile);
     if(only.empty()||only=="H512-25M") run_net("H512-25M",NET_H,rows,out,limit,combo,clock_compare,clock_ms,clock_profile);

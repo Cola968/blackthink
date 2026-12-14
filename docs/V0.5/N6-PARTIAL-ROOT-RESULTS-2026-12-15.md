@@ -1,0 +1,6 @@
+# Completed in-window root candidate retention
+Candidate SHA256 12e0eea0dce7c6e0d4f6fc8e21de4800ea29f17675509508bc4e83de77b02623. Linux O3, exact RC base 1b665bf05f8c52f27bd58d92c457ddda4d253460, frozen H512, same 25k node screen as prior experiments. No additional search budget. A candidate is retained only after a fully returned, in-window root PV re-search that beats the first-searched old PV's score by >=40cp, with no mate scores and no restricted root; no claim that the full iteration completed.
+
+504/504 completed, exactly one changed bestmove (index 292). Fresh SF11 500k ref/base/candidate +184/+184/+168: no gross rescue and a small judged deterioration. Six selected real-game suspect FENs replayed using actual move history at 20k and 100k: 12/12 same bestmove as RC. No further holdout or SPRT justified. No release. All data in independent-audit/N6-PARTIAL-ROOT-RESULTS.json.
+
+Separate fail-high retention candidate is an independent experiment: after a full-depth root fail-high against first-searched previous PV, use its conservative lower bound only if the following aspiration retry stops before any completed root move. Patch archived; fixed-node screening pending at time of this document. It must not be interpreted as a proven improvement. No Windows jobs, main, network, holdout or Lichess changed.

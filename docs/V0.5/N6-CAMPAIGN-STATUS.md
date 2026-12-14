@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-14 21:59:57 local
+Updated 2026-12-14 22:15:01 local
 
-- CPU load now: 6 %; test/engine processes: blackthink-n51#72956
-- free disk C: 30.8 GiB; GPU util/mem/temp: 0 %, 2298 MiB, 52.00
+- CPU load now: 9 %; test/engine processes: blackthink-n51#31904
+- free disk C: 30.7 GiB; GPU util/mem/temp: 1 %, 2160 MiB, 48.06
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -14,10 +14,10 @@ Updated 2026-12-14 21:59:57 local
 - last log line: ALL DONE
 
 - newest Codex acceptance files:
-  - tm07-clock-baseline-matched-H512.jsonl (12-14 21:59)
+  - tm07-clock-baseline-matched3-H512.jsonl (12-14 22:15)
+  - tm07-clock-baseline-matched2-H512.jsonl (12-14 22:12)
+  - tm07-clock-baseline-matched-H512.jsonl (12-14 22:04)
   - tm07-clock-paired-H512.jsonl (12-14 21:56)
-  - tm07-clock-smoke.jsonl (12-14 21:43)
-  - n6-time-curve-clock.exe (12-14 21:43)
 
 ## Progress (maintained by Claude)
 - 14:48 status-loop paused, 11 local status commits rebased onto remote (Codex commits 181c5fb, bcf53c0 kept), backup branch backup/status-commits-20261214.

@@ -68,3 +68,11 @@ Wait for the final 25M artifact manifest, Q3/parity/holdout evidence, and explic
 The earlier source review examined the older local `_n5-check/src` tree, not the exact handed-off N5.1 engine. I ran a read-only UCI option query against the pinned handoff binary (SHA `5f101e92...`). It advertises `HistGravity` (default 1), `ContHist` (0), `CorrHist` (0), and `Singular` (0) as runtime options. The previous note claiming these were unavailable UCI switches does not apply to this binary and has been corrected in the input template.
 
 H512 failed the 504 suite gate. Any requested feature screen will therefore use the frozen N5.1 C_R2 baseline as its search/net control and change exactly one feature at a time; it cannot convert the H512 failure into a pass or authorize promotion. Continuation History treatment explicitly sets `HistGravity=1, ContHist=1`, with control `HistGravity=1, ContHist=0`.
+
+
+## Targeted blunder follow-up and search option check — 2026-12-14 07:12:10 UTC UTC
+
+- The 16 newly introduced 504-set gross errors are identical at 25k and 12 ms. Categories: convert 4, draw defence 4, quiet defence 4, king 2, strategy 1, tactics 1.
+- At 100k nodes the H512 best move changed from its 25k choice in 14/16; at 500k it changed in 16/16 and matched the N5.1 move in 12/16. Median H512-minus-C_R2 score difference over these positions at 500k was -2 cp. This supports a strong depth/search interaction but does not prove that the NNUE is error-free; four moves still differed at 500k. Diagnostic file: `_n6-acceptance/blunder-followup-H512-20261214.json`.
+- Read-only UCI preflight against the actual frozen engine confirms runtime `CorrHist`, `Singular`, `ContHist`, and `HistGravity` options (defaults 0, 0, 0, 1 respectively). This corrects the stale source-only assessment from the local older source tree.
+- H512’s direct N5.1 strength SPRT remains blocked because the 504 acceptance target failed. The separately requested feature screens, if run, use frozen N5.1/C_R2 on both arms and alter only one runtime switch; they cannot rescue or pass H512.

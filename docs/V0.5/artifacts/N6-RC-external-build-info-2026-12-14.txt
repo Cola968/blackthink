@@ -1,0 +1,6 @@
+Baseline source: Cola968/blackthink 4e362dbc7bc46daf894ace680e2f42e33888a8b1
+Correctness RC source: Cola968/blackthink 1b665bf05f8c52f27bd58d92c457ddda4d253460
+Changed engine sources: src/position.cpp, src/search.cpp, src/see.cpp. Changed files retrieved at exact RC commit; other core source and compiled objects from local exact baseline build. Both arms recompiled these three translation units with identical g++ -std=c++20 -O3 -march=x86-64-v3 -DNDEBUG -pthread. H512 unchanged. No SMP-cache patch in these matches; Threads=1, TM07=0 in both.
+851b8e3d72edc9b1624f17381a94fcddae1a791ec4923add99dd030615d07070  engine-base
+0287c8ca779fc0dba90b5cb356f9245d390d7d0ee8a36913aab4bcf621a36273  engine-rc
+38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9  ../../upload/h512-scratch-25m.bnn

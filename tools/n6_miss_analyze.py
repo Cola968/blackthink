@@ -31,7 +31,8 @@ def analyse(rec):
                 continue
             fr, ff = fl[best], fl[m]
             gap500 = ff["500000"] - fr["500000"]; gap25 = ff["25000"] - fr["25000"]
-            if reg["500000"] != m and (loss(rec, reg["500000"]) or 0) < GROSS:
+            loss500 = loss(rec, reg["500000"])
+            if reg["500000"] != m and loss500 is not None and loss500 < GROSS:
                 h.append(f"depth-resolved: 500k regular move {reg['500000']} not gross (miss move {m} only at lower budgets)")
             if gap500 > 100:
                 h.append(f"D/C eval-or-qsearch preference: forced {m} {ff['500000']} vs forced ref {fr['500000']} at 500k (+{gap500})")

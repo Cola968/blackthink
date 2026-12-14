@@ -170,7 +170,7 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Next: begin isolated Singular test on the pinned N5.1+C_R2 binary. Continuation History follows only when the CPU is free. NPS and datagen speed benchmarking remain pending.
 
 
-## Technical exception — Singular screen — 2026-12-14 11:2x Europe/Berlin
+## Technical exception — Singular screen — 2026-12-14 11:06:22 Europe/Berlin
 
 - The Singular=1 candidate arm recorded one time-forfeit in paired opening index 29 (game 30.1), at move 103 after a long queen-and-pawn ending; its paired baseline game ended by fivefold repetition. This is present in the resumable state and counted by the runner, not discarded. It is a real time-control failure for this match and a quality concern for the candidate feature.
 - At the snapshot there were 32 completed pairs, W/D/L 11/36/17, Elo -32.7 with interval [-93.9,+26.6], LLR -0.41, one candidate forfeit; result remains INCONCLUSIVE. Continue the same configured run; do not alter the parameter or remove the game.

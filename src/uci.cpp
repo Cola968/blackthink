@@ -108,6 +108,7 @@ bool Uci::command(const std::string& line) {
     send("option name EvalFile type string default <empty>");
     send("option name DiagTraceFen type string default <empty>");
     send("option name DiagTraceLimit type spin default 2048 min 1 max 10000");
+    send("option name DiagTraceMove type string default <empty>");
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
     for (const auto& o : tunables())
@@ -184,7 +185,9 @@ void Uci::cmd_setoption(std::istringstream& is) {
     std::string& dst = in_value ? value : name;
     dst += (dst.empty() ? "" : " ") + tok;
   }
-  if (name == "DiagTraceFen") {
+  if (name == "DiagTraceMove") {
+    search_.diag_trace_move = (value == "<empty>" ? "" : value);
+  } else if (name == "DiagTraceFen") {
     if (value.empty() || value == "<empty>") search_.diag_trace_enabled = false;
     else {
       Position target;

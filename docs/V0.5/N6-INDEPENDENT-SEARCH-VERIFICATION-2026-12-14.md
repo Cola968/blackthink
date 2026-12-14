@@ -6,7 +6,7 @@ Reference: frozen commit `4e362dbc7bc46daf894ace680e2f42e33888a8b1`. Exact H512 
 
 ## Confirmed diagnostic defects
 - `DiagNoTTCut=1` was not honored by qsearch. Focused regression injected an EXACT TT entry of 1234: TT enabled returned 1234, disabled returned the uncached result 0. Added CTest.
-- `DiagNoLMR=1` was only applied in integer LMR in the frozen code. Moved the gate after both branches. This must not be interpreted as a production search-strength fix; some later Codex branches already fix this.
+- `DiagNoLMR=1` was only applied in integer LMR in the frozen code. Moved the gate after both branches. This must not be interpreted as a production search-strength fix; some later Codex branches already fix this. The focused CTest compares both disabled variants at depth 8: 80,375/80,375 nodes on startpos and 268,709/268,709 on the second FEN, with identical moves/scores/PVs. With fractional LMR enabled, the node counts are 25,715 and 84,270.
 - In Claude's `n6_miss_analyze.py`, an unjudged 500k move was treated as loss zero in the depth-resolved hint. Replaying all available 28 raw diagnosis records removed six such hints (169 A/A0/B0, 212 A, 295 B0, 467 A). No additional draw or win is inferred from unknown scores.
 - The opt-in changes tested locally left the reference move unchanged in all 504 development positions with default settings. The actual engine search is unchanged by these two diagnostic C++ fixes when all diagnostic switches are off.
 
@@ -40,6 +40,8 @@ Five randomized serial bench depth-12 trials each, identical 1,861,942 nodes:
 | Perf lazy | 1,441,131 |
 
 Lazy is +1.39% vs reference on this cloud host. Initial less controlled bench suggested +12%, but a pinned matched-flags control on a diagnostic source variant showed no reliable speed advantage. Cloud CPU variability is high; **no robust speedup claimed**. Do not activate globally before Ryzen/Windows PGO A/B with exact source and identity tests. 
+
+Full per-position screen records: [CSV](artifacts/N6-independent-screen-25k-2026-12-14.csv). Missing authoritative scores are intentionally empty.
 
 ## Release recommendation
 Keep confirmed +52.6 Elo H512 reference unchanged. Official 25k gate remains failed; no alternate judge or 1+0 smoke can waive it. Existing 500k results show a budget-dependent weakness but do not prove one common bug. Prioritize the currently scheduled independent regular-clock TM07 test at equal average time, authoritative current Stockfish scores, and time control/engine crash checks. Only the owner's exact Windows package can qualify the Windows release. CCRL testing is separate from Lichess and its testers choose which engines to test; a rating cannot be promised on a particular date.

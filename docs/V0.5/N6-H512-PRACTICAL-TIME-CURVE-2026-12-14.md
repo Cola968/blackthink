@@ -44,3 +44,6 @@ The official N5.1/H512 +52.6 Elo result and frozen artifacts were not changed. N
 - Runner source: `tools/n6_time_curve_504.cpp`; combo runner SHA-256 `4e51527e38f574dfe0aa689be4ec8c229e9ef0720b8be8f7617d7a611831c393`.
 - The run used engine SHA-256 `5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410`, N5.1 net SHA-256 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`, and H512 net SHA-256 `38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9`.
 
+
+
+Supplemental paired probe result: among the six paired positions with NodeTM held at 0, turning TM07 on changed the selected move in 0/6 positions for each net. Mean wall time was 545.2 vs 540.7 ms for N5.1 and 1,086 vs 1,020 ms for H512 (off vs on). This sample is too small to establish a quality or strength result.

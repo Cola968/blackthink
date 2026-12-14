@@ -58,6 +58,10 @@ int main(int argc, char** argv) {
   // 5. rule-50 boundary: KR v K with halfmove 99 is a draw after any move; pruning must not claim a win
   for (const char* h : {"99", "98"}) { const std::string fen = std::string("7k/8/8/8/8/8/R7/K7 w - - ") + h + " 50";
     for (int d : {2, 7}) { const int s = neg(fen, d, 99, 100, 1); CHECK(s <= 0, "rule-50: " + fen + " depth " + std::to_string(d) + " null-window score " + std::to_string(s) + " <= 0"); } }
+  // 5b. root with halfmove >= 100 (draw claimable but not enforced): the engine must still search and find the mate in one
+  for (const char* h : {"100", "120"}) { Position p; p.set_fen(std::string("7k/8/6K1/8/8/8/8/R7 w - - ") + h + " 80");
+    Search s(16); s.apply_params(); Limits lim; lim.depth = 4; SearchResult r = s.run(p, {}, lim, nullptr);
+    CHECK(r.depth > 0 && r.best.str() == "a1a8", std::string("root halfmove ") + h + ": searches and plays Ra8# (got " + r.best.str() + ", depth " + std::to_string(r.depth) + ")"); }
   // 6. dead positions
   auto dead = [](const char* f) { Position p; p.set_fen(f); return p.insufficient_material(); };
   CHECK(dead("b7/k2B4/8/8/2K5/8/8/8 w - - 0 1"), "dead: K+B vs K+B, bishops on the same colour");

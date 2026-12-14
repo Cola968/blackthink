@@ -373,7 +373,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // The full move list is not needed for a hash or reverse-futility cutoff.
   // Keep terminal precedence explicit: a hash entry or static score may not
   // override mate or stalemate, and mate comes before the 50-move draw.
-  if (pos_.halfmove >= 100)
+  // N6: never at the root - with halfmove >= 100 the root search returned 0 at once without a PV and the engine played the first generated move.
+  if (ply > 0 && pos_.halfmove >= 100)
     return in_check && !has_legal_move(pos_, in_check) ? -VALUE_MATE + ply : 0;
   const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
 

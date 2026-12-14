@@ -16,6 +16,7 @@ def until(x):
  raise RuntimeError(lines)
 def search(pos,go):
  send(pos);send(go);lines=until('bestmove')
+ assert not any('illegal' in l or 'invalid position' in l for l in lines),lines  # an ignored illegal move would silently change the tested history
  for l in lines:print(l)
  return lines
 try:

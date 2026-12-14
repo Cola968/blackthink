@@ -16,7 +16,8 @@ ap = argparse.ArgumentParser(); ap.add_argument("stage", choices=["quick", "sprt
 a = ap.parse_args()
 if not a.cpu_released_confirmed: raise SystemExit("needs an exclusive released CPU slot")
 OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
-def run(*c, out=None, cwd=None):
+FAILED = []
+def run(*c, out=None, cwd=None, ok=(0,)):
     r = sp.run([str(x) for x in c], capture_output=True, text=True, cwd=cwd); t = r.stdout + r.stderr
     if out: Path(out).write_text(t, encoding="utf-8")
     print("rc", r.returncode, "|", " ".join(map(str, c))[:120], "|", t[-200:].replace("\n", " "), flush=True); return r.returncode
@@ -24,7 +25,7 @@ NEW = OUT / "rc/rc.exe"
 if not NEW.exists(): run(PY, W / "bt-nnue-perf/tools/n6_pgo_build.py", "--src-root", ROOT, "--out", OUT, "--name", "rc", "--train-net", H256, "--cpu-released-confirmed")
 if a.stage == "quick":
     reg = ROOT / "tests/regression/n6_mate_repetition.py"
-    print("baseline regression exit (expected 1):", run(PY, reg, BASE, H512, out=OUT / "repro_baseline.txt"))
+    print("baseline regression exit (expected 1):", run(PY, reg, BASE, H512, out=OUT / "repro_baseline.txt", ok=(1,)))
     print("patched regression exit (expected 0):", run(PY, reg, NEW, H512, out=OUT / "repro_patched.txt"))
     SRCS = [f"src/{f}.cpp" for f in "position movegen eval search see tt uci nnue sha256 evaluator".split()]
     for t in ("test_n6_correctness", "test_search", "test_perft", "test_uci", "test_futility_check"):
@@ -36,8 +37,8 @@ if a.stage == "quick":
         if run(BIN / "clang++.exe", "-std=c++20", "-O2", "-march=znver3", "-mavx2", "-pthread", "-static", f"-I{root}/src", ROOT / "tests/n6_oracle_fuzz.cpp", *[root / s_ for s_ in SRCS], "-o", ex, cwd=root) == 0:
             run(ex, "400", "1", "12", out=OUT / f"oracle_{tag}.txt")
     run(PY, W / "bt-nnue-perf/tools/n6_nnue_speed_ab.py", "--net", H512, "--arm", f"base={BASE}", "--arm", f"rc={NEW}", "--depth", "14", "--reps", "9", "--out", OUT / "speed_ab.json", "--cpu-released-confirmed", out=OUT / "speed_ab.txt")
-    run(PY, W / "bt-nnue-perf/tools/n6_nnue_opt_parity.py", "--base-exe", BASE, "--opt-exe", NEW, "--net", H512, "--positions", SUITE, "--nodes", "25000", "--out", OUT / "fixednode_diff.json", "--cpu-released-confirmed", out=OUT / "fixednode_diff.txt")
+    run(PY, W / "bt-nnue-perf/tools/n6_nnue_opt_parity.py", "--base-exe", BASE, "--opt-exe", NEW, "--net", H512, "--positions", SUITE, "--nodes", "25000", "--out", OUT / "fixednode_diff.json", "--cpu-released-confirmed", out=OUT / "fixednode_diff.txt", ok=(0, 1))
 else:
     run(PY, ROOT / "tools/sprt.py", "--candidate", NEW, "--baseline", BASE, "--cand-opt", f"EvalFile={H512}", "--base-opt", f"EvalFile={H512}", "--cand-opt", "Move Overhead=0", "--base-opt", "Move Overhead=0",
         "--tc", "3+0.03", "--concurrency", "3", "--max-pairs", "400", "--elo0", "-5", "--elo1", "0", "--pgn", OUT / "sprt.pgn", "--state", OUT / "sprt-state.jsonl", out=OUT / "sprt.txt")
-print("DONE", a.stage)
+print("FAILED STEPS:", FAILED if FAILED else "none"); print("DONE", a.stage, "" if not FAILED else "WITH FAILURES"); sys.exit(1 if FAILED else 0)

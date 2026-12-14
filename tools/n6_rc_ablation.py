@@ -10,10 +10,13 @@ BASE = W / "n51-night-2026-12-12/n6pilot/perf/ref_h256/ref_h256.exe"; SUITE = W 
 ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--variants", default=""); ap.add_argument("--cpu-released-confirmed", action="store_true"); a = ap.parse_args()
 if not a.cpu_released_confirmed: raise SystemExit("needs the exclusive CPU slot")
 OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
-def run(*c, out=None, cwd=None):
+FAILED = []
+def run(*c, out=None, cwd=None, ok=(0,)):
     r = sp.run([str(x) for x in c], capture_output=True, text=True, cwd=cwd); t = r.stdout + r.stderr
     if out: Path(out).write_text(t, encoding="utf-8")
-    print("rc", r.returncode, "|", " ".join(map(str, c))[:110], "|", t[-220:].replace("\n", " "), flush=True); return r.returncode
+    print("rc", r.returncode, "|", " ".join(map(str, c))[:110], "|", t[-220:].replace("\n", " "), flush=True)
+    if r.returncode not in ok: FAILED.append((r.returncode, " ".join(map(str, c))[:160]))
+    return r.returncode
 ALL = ["N6_NO_QCHECK", "N6_NO_MAINCHECK", "N6_NO_RULE50", "N6_NO_ROOTHM"]
 VAR = {"core": ALL, "rule50": [d for d in ALL if d != "N6_NO_RULE50"], "qcheck": [d for d in ALL if d != "N6_NO_QCHECK"],
        "maincheck": [d for d in ALL if d != "N6_NO_MAINCHECK"], "roothm": [d for d in ALL if d != "N6_NO_ROOTHM"], "full": []}
@@ -30,7 +33,7 @@ for tag, root in (("base", BASESRC), ("rc", ROOT)):
     if run(BIN / "clang++.exe", *CF, f"-I{root}/src", ROOT / "tests/n6_oracle_fuzz.cpp", *[root / s for s in SRCS], "-o", ox, cwd=root) == 0: run(ox, "400", "1", "12", out=OUT / f"oracle_{tag}.txt")
 for v in VAR:
     E = OUT / f"{v}/{v}.exe"
-    run(PY, PERF / "n6_nnue_opt_parity.py", "--base-exe", BASE, "--opt-exe", E, "--net", H512, "--positions", SUITE, "--nodes", "25000", "--out", OUT / f"diff_{v}.json", "--cpu-released-confirmed", out=OUT / f"diff_{v}.txt")
+    run(PY, PERF / "n6_nnue_opt_parity.py", "--base-exe", BASE, "--opt-exe", E, "--net", H512, "--positions", SUITE, "--nodes", "25000", "--out", OUT / f"diff_{v}.json", "--cpu-released-confirmed", out=OUT / f"diff_{v}.txt", ok=(0, 1))
 arms = ["--arm", f"base={BASE}"] + sum([["--arm", f"{v}={OUT}/{v}/{v}.exe"] for v in VAR], [])
 run(PY, PERF / "n6_nnue_speed_ab.py", "--net", H512, *arms, "--depth", "14", "--reps", "7", "--out", OUT / "speed_ab.json", "--cpu-released-confirmed", out=OUT / "speed_ab.txt")
-print("DONE ablation")
+print("FAILED STEPS:", FAILED if FAILED else "none"); print("DONE ablation" if not FAILED else "DONE ablation WITH FAILURES"); sys.exit(1 if FAILED else 0)

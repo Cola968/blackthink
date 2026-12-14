@@ -1,6 +1,7 @@
 --- a/src/search.cpp
 +++ b/src/search.cpp
-@@ -465,7 +465,13 @@
+@@ -464,7 +464,13 @@
+   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
    // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
    // Never in check, never near mate scores (a pruned node must not hide a forced mate).
 -  const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;

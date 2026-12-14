@@ -221,3 +221,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Created isolated source branch codex/n6-h512-search-diagnostics from pinned N5.1 source commit 4e362dbc7bc46daf894ace680e2f42e33888a8b1.
 - Commit 524f7f5538bebd57a78e93a3d29793c480fa5117 moves the internal diag_no_lmr check outside the integer-only LMR branch, so it zeroes the computed reduction for either integer or fractional LMR. This affects diagnostic mode only when the internal switch is enabled; normal search with the switch at default 0 is unchanged.
 - The change is not yet locally built or regression-tested. No active SPRT binary/source was changed; the running ContHist match still uses the frozen N5.1 binary and continues unchanged. Build and a focused fractional-LMR test are deferred until the current match ends.
+
+
+## 15-minute progress — 2026-12-14 12:00 Europe/Berlin
+
+- ContHist screen: 140/400 pairs (280 games), W/D/L 58/163/59, no candidate forfeits; one control-arm timeout remains recorded. Elo -1.2, 95% interval [-25.7,+23.2], LLR -0.40. INCONCLUSIVE; same parameters and state continue.
+- CorrHist remains rejected (H0). Singular remains not acceptable after 3 candidate-arm time forfeits; its 61-pair run was stopped and reported INCONCLUSIVE. Current ContHist candidate has no timeout so far.
+- Diagnostic source issue verified at pinned N5.1 commit 4e362dbc7bc46daf894ace680e2f42e33888a8b1: diag_no_lmr is ignored by fractional LMR. A diagnostic-only fix is on isolated branch codex/n6-h512-search-diagnostics, commit 524f7f5538bebd57a78e93a3d29793c480fa5117; not built/tested yet and is not in the active match.
+- H512-25M remains the experimental basis, preserved; N5.1 is still the frozen comparison reference. H512's +52.6 Elo H1 result is confirmed, but 25/504 at both limits fails the ≤8 gate and blocks acceptance.
+- RTX 4070 sampled 1%, 5.29 W, 45.67 C, 1,622 MiB. Only one SPRT is active. After ContHist resolves, use a separate H512 diagnostic worktree/branch to process all 25 gross misses, verify pruning switches and the corrected fractional-LMR diagnostic, then test isolated changes against H512. No parallel tests or datagen jobs.

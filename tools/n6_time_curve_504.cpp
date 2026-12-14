@@ -146,7 +146,7 @@ struct Engine {
   }
 };
 
-struct Result { std::string best, ponder, info; double wall_ms = 0; };
+struct Result { std::string best, ponder, info; std::vector<std::string> iterations; double wall_ms = 0; };
 
 std::string uci_search_info(const std::string& line) {
   std::istringstream is(line); std::vector<std::string> t; std::string s; while (is >> s) t.push_back(s);
@@ -160,21 +160,70 @@ std::string uci_search_info(const std::string& line) {
   return "{\"depth\":"+numeric(get("depth"))+",\"seldepth\":"+numeric(get("seldepth"))+",\"nodes\":"+numeric(get("nodes"))+",\"nps\":"+numeric(get("nps"))+",\"time_ms\":"+numeric(get("time"))+",\"score_type\":"+score_type+",\"score\":"+score_value+",\"pv\":"+pv_json.str()+"}";
 }
 
-Result search(Engine& e, const Row& row, int ms) {
+Result search(Engine& e, const Row& row, const std::string& go_command) {
   e.send("ucinewgame"); (void)e.ready();
   e.send("position fen " + row.fen);
-  auto start = Clock::now(); e.send("go movetime " + std::to_string(ms));
+  auto start = Clock::now(); e.send("go " + go_command);
   std::vector<std::string> lines;
-  auto deadline = std::chrono::seconds(std::max(15, ms / 1000 + 10));
+  // Fixed-movetime searches are short; a generous per-line timeout also covers
+  // regular game-clock searches without risking an integer-derived zero deadline.
+  auto deadline = std::chrono::seconds(120);
   for (;;) {
     auto line = e.read_line(deadline); lines.push_back(line);
     if (line.rfind("bestmove ",0)==0) {
       Result r; r.wall_ms=std::chrono::duration<double,std::milli>(Clock::now()-start).count();
       std::istringstream is(line); is >> line >> r.best; std::string p; if(is>>p && p=="ponder") is>>r.ponder;
       for (auto it=lines.rbegin();it!=lines.rend();++it) if(it->rfind("info depth ",0)==0) { r.info=*it; break; }
+      for (const auto& seen : lines) if (seen.rfind("info depth ",0)==0) r.iterations.push_back(seen);
       if(r.best.empty()||r.info.empty()) throw std::runtime_error("incomplete UCI search result");
       return r;
     }
+  }
+}
+
+bool already_done_clock(const fs::path& out, const std::string& net, int idx, const std::string& profile) {
+  if (!fs::exists(out)) return false;
+  std::ifstream in(out); std::string line;
+  const std::string prefix = "\"net\":\"" + net + "\",\"index\":" + std::to_string(idx) + ",";
+  const std::string tag = "\"profile\":\"" + profile + "\"";
+  while (std::getline(in, line)) if (line.find(prefix) != std::string::npos && line.find(tag) != std::string::npos) return true;
+  return false;
+}
+
+void run_clock_compare(Engine& e, const std::string& name, const std::vector<Row>& rows,
+                       const fs::path& out, int limit, int clock_ms, const std::string& only_profile) {
+  const std::string clock = "wtime " + std::to_string(clock_ms) + " btime " + std::to_string(clock_ms) +
+                            " winc 0 binc 0 movestogo 30";
+  for (int idx = 0; idx < limit; ++idx) {
+    std::vector<std::string> order;
+    if (only_profile == "paired") order = (idx % 2 == 0) ? std::vector<std::string>{"baseline", "tm07"}
+                                                           : std::vector<std::string>{"tm07", "baseline"};
+    else order = {only_profile};
+    for (const auto& profile : order) {
+      if (already_done_clock(out, name, idx, profile)) continue;
+      e.send("setoption name TM07 value " + std::string(profile == "tm07" ? "1" : "0"));
+      (void)e.ready();
+      auto r = search(e, rows[idx], clock);
+      std::ofstream f(out, std::ios::binary | std::ios::app);
+      if (!f) throw std::runtime_error("cannot append clock comparison JSONL");
+      f << "{\"net\":\"" << json_escape(name) << "\",\"index\":" << idx
+        << ",\"fen\":\"" << json_escape(rows[idx].fen) << "\",\"category\":\"" << json_escape(rows[idx].category)
+        << "\",\"profile\":\"" << profile << "\",\"clock_ms\":" << clock_ms
+        << ",\"moves_to_go\":30,\"move_overhead_ms\":0,\"threads\":1,\"hash_mb\":128,\"node_tm\":0"
+        << ",\"bestmove\":\"" << json_escape(r.best) << "\",\"ponder\":";
+      if (r.ponder.empty()) f << "null"; else f << "\"" << json_escape(r.ponder) << "\"";
+      f << ",\"wall_ms\":" << r.wall_ms << ",\"info_line\":\"" << json_escape(r.info)
+        << "\",\"search\":" << uci_search_info(r.info) << ",\"iterations\":[";
+      for (std::size_t n = 0; n < r.iterations.size(); ++n) {
+        if (n) f << ',';
+        f << uci_search_info(r.iterations[n]);
+      }
+      f << "]}\n";
+      f.flush(); if (f.fail()) throw std::runtime_error("clock comparison checkpoint write failed");
+    }
+    if ((idx + 1) % 25 == 0 || idx + 1 == static_cast<int>(rows.size()))
+      std::cout << "clock checkpoint net=" << name << " position=" << idx + 1 << "/" << limit
+                << " clock_ms=" << clock_ms << " profile=" << only_profile << std::endl;
   }
 }
 
@@ -187,7 +236,8 @@ bool already_done(const fs::path& out, const std::string& net, int idx, int ms) 
   return false;
 }
 
-void run_net(const std::string& name, const std::string& net_path, const std::vector<Row>& rows, const fs::path& out, int limit, bool combo) {
+void run_net(const std::string& name, const std::string& net_path, const std::vector<Row>& rows, const fs::path& out,
+             int limit, bool combo, bool clock_compare, int clock_ms, const std::string& clock_profile) {
   if (!fs::exists(net_path)) throw std::runtime_error("missing NNUE file: " + net_path);
   Engine e; e.send("uci"); auto uci=e.until("uciok");
   for (const auto& option : {"Threads","Hash","Move Overhead","OwnBook","EvalFile"}) {
@@ -213,10 +263,16 @@ void run_net(const std::string& name, const std::string& net_path, const std::ve
   }
   if(!loaded) throw std::runtime_error("NNUE load confirmation absent for "+name);
   if(combo && !syzygy_loaded) throw std::runtime_error("Syzygy path load confirmation absent for combo profile");
+  if (clock_compare) {
+    if (!combo) throw std::runtime_error("--clock-compare requires --combo UCI profile");
+    run_clock_compare(e, name, rows, out, limit, clock_ms, clock_profile);
+    std::cout << "finished clock comparison net=" << name << std::endl;
+    return;
+  }
   const int budgets[]={50,100,200,500};
   for(int idx=0;idx<limit;++idx) for(int ms:budgets) {
     if(already_done(out,name,idx,ms)) continue;
-    auto r=search(e,rows[idx],ms);
+    auto r=search(e,rows[idx],"movetime " + std::to_string(ms));
     std::ofstream f(out,std::ios::binary|std::ios::app); if(!f) throw std::runtime_error("cannot append output JSONL");
     f << "{\"net\":\""<<name<<"\",\"index\":"<<idx<<",\"fen\":\""<<json_escape(rows[idx].fen)<<"\",\"category\":\""<<json_escape(rows[idx].category)
       <<"\",\"movetime_ms\":"<<ms<<",\"move_overhead_ms\":0,\"threads\":1,\"hash_mb\":128,\"combo_profile\":"<<(combo?"true":"false")<<",\"syzygy_root\":"<<(combo?"true":"false")<<",\"bestmove\":\""<<json_escape(r.best)<<"\",\"ponder\":";
@@ -230,19 +286,25 @@ void run_net(const std::string& name, const std::string& net_path, const std::ve
 
 int main(int argc,char** argv) {
   try {
-    std::string out_path="_n6-acceptance/time-curve-504.jsonl", only=""; int limit=504; bool combo=false;
+    std::string out_path="_n6-acceptance/time-curve-504.jsonl", only="", clock_profile="paired";
+    int limit=504, clock_ms=30000; bool combo=false, clock_compare=false;
     for(int i=1;i<argc;++i) {
       std::string a=argv[i];
       if(a=="--output"&&i+1<argc) out_path=argv[++i];
       else if(a=="--net"&&i+1<argc) only=argv[++i];
       else if(a=="--limit"&&i+1<argc) limit=std::stoi(argv[++i]);
       else if(a=="--combo") combo=true;
-      else throw std::runtime_error("usage: n6_time_curve_504 [--output path] [--net N5.1|H512-25M] [--limit 1..504] [--combo]");
+      else if(a=="--clock-compare") clock_compare=true;
+      else if(a=="--clock-ms"&&i+1<argc) clock_ms=std::stoi(argv[++i]);
+      else if(a=="--clock-profile"&&i+1<argc) clock_profile=argv[++i];
+      else throw std::runtime_error("usage: n6_time_curve_504 [--output path] [--net N5.1|H512-25M] [--limit 1..504] [--combo] [--clock-compare --clock-ms N --clock-profile paired|baseline|tm07]");
     }
     if(limit<1||limit>504) throw std::runtime_error("limit must be 1..504");
+    if(clock_ms<1000||clock_ms>3600000) throw std::runtime_error("clock-ms must be 1000..3600000");
+    if(clock_profile!="paired"&&clock_profile!="baseline"&&clock_profile!="tm07") throw std::runtime_error("unknown clock profile");
     auto rows=read_suite(); fs::path out(out_path); if(out.has_parent_path()) fs::create_directories(out.parent_path());
-    if(only.empty()||only=="N5.1") run_net("N5.1",NET_A,rows,out,limit,combo);
-    if(only.empty()||only=="H512-25M") run_net("H512-25M",NET_H,rows,out,limit,combo);
+    if(only.empty()||only=="N5.1") run_net("N5.1",NET_A,rows,out,limit,combo,clock_compare,clock_ms,clock_profile);
+    if(only.empty()||only=="H512-25M") run_net("H512-25M",NET_H,rows,out,limit,combo,clock_compare,clock_ms,clock_profile);
     if(!only.empty()&&only!="N5.1"&&only!="H512-25M") throw std::runtime_error("unknown net: "+only);
     return 0;
   } catch(const std::exception& e) { std::cerr<<"ERROR: "<<e.what()<<std::endl; return 1; }

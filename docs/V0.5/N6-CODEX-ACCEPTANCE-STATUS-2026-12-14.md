@@ -45,3 +45,11 @@ Wait for the final 25M artifact manifest, Q3/parity/holdout evidence, and explic
 - Full holdout overlap audit passed: 0 overlap among 515 holdout keys in 27,957,117 packed train/validation records. Audit report: `_n6-acceptance/holdout-audit-H512-25M-515-20261214T0746.json`.
 - Productive engine/Python Q3 exact parity passed on 1,019 unique suite positions, 0 mismatches: `_n6-acceptance/parity-H512-25M-20261214T0749.json`.
 - 504 fixed-node gate (25k): N5.1 C_R2 baseline 18 gross misses; H512-25M 25; 9 rescued, 16 new, net +7 gross misses; exact McNemar p=0.230. H512 fails the ≤8/504 target. 12 ms segment is still running; no other compute task is active.
+
+
+## Acceptance update — 2026-12-14 07:03:49 UTC UTC
+
+- 504 fixed-node result: baseline 18 gross misses, H512 25; 9 rescued / 16 new, exact paired McNemar p=0.230.
+- 504 time result (12 ms): baseline 16 gross misses, H512 25; 7 rescued / 16 new, exact paired McNemar p=0.093.
+- H512 misses the ≤8/504 gate at both budgets. The extra errors are spread mainly across conversion and quiet-defense categories, with additional king-safety and draw-defense misses. Detailed FEN/move/loss rows are in the saved suite report. I will not start the strength SPRT or feature ablations while this required suite gate fails.
+- Independent 515 holdout scoring is still in progress. This is the only active acceptance job; the Stockfish judge CPU time advanced during the latest snapshot. No datagen benchmark or other test overlaps it.

@@ -16,9 +16,24 @@ FENS = ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "r1bqkbnr/pp
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def uci(exe, cmds, cwd=None):
-    p = sp.run([str(exe)], input="\n".join(cmds) + "\nquit\n", capture_output=True, text=True, cwd=cwd, timeout=600)
-    return p.stdout
+def uci(exe, cmds, cwd=None, timeout=180):
+    """Feed commands, then wait for the terminal token (bestmove if a go command was sent, else uciok/readyok) before quit - never quit mid-search."""
+    import queue, threading, time
+    p = sp.Popen([str(exe)], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.STDOUT, text=True, bufsize=1, cwd=cwd)
+    q = queue.Queue(); threading.Thread(target=lambda: [q.put(l.rstrip("\n")) for l in p.stdout] + [q.put(None)], daemon=True).start()
+    for c in cmds: p.stdin.write(c + "\n")
+    p.stdin.flush()
+    want = "bestmove" if any(c.startswith("go") for c in cmds) else ("readyok" if "isready" in cmds else "uciok")
+    out = []; t0 = time.time()
+    while time.time() - t0 < timeout:
+        try: l = q.get(timeout=1)
+        except queue.Empty: continue
+        if l is None: break
+        out.append(l)
+        if l.startswith(want): break
+    try: p.stdin.write("quit\n"); p.stdin.flush(); p.wait(10)
+    except Exception: p.kill()
+    return "\n".join(out) + "\n"
 
 
 def search(exe, fen, extra=(), cwd=None):

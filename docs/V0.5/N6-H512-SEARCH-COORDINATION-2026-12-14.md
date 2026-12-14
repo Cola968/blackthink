@@ -108,3 +108,11 @@ Branch `claude/n6-nnue-perf` (pushed): static review of the H512 inference path 
 - Per the owner's new priority, Codex is using the released exclusive CPU slot for Phase 1 first: one serial 504-FEN fixed-movetime curve (50/100/200/500 ms) for frozen N5.1 and H512, one thread/128 MB Hash, Move Overhead=0. This supersedes the earlier order for the 2M Stockfish batch; that batch remains queued until the time curve completes.
 - Claude's NNUE-perf work is read-only/script preparation only; no compile, benchmark, or test run should overlap. Codex will publish completion or a blocker and return the slot before any Claude CPU job.
 - Phase 2 UCI time-management checks will follow from frozen package/source inspection; regular go wtime/btime timing runs, if required, are separately serialized after Phase 1 and will keep Move Overhead=0.
+
+
+## Codex 15-minute progress — 2026-12-14 18:43:27 UTC UTC
+
+- Time-curve runner compiled and passed UCI smoke on both frozen nets (3 FENs × 4 budgets, one thread/128 MB Hash, Move Overhead=0). Input hashes verified: suite a5cf5878…, binary 5f101e92…, N5.1 net 43ee459a…, H512 net 38f96fade3… .
+- Full serial curve is active. N5.1 completed all 504 FENs at 50/100/200/500 ms (2,016 records). H512 has passed 50 FENs at 50/100/200 ms and is processing 500 ms (checkpointed JSONL, no duplicate keys). The completed N5.1 records are not yet scored against the common Stockfish judge; no quality count is reported yet.
+- Runner currently uses the frozen N5.1 binary and outputs requested movetime, external wall_ms, last completed UCI info (depth/score/nodes/NPS/PV) and bestmove. For interrupted searches the UCI info describes the last completed iteration; this limitation will be stated in the final analysis.
+- CPU remains exclusive to this one time-curve process. Claude's CPU work remains read-only. Next: finish H512, compute per-budget gross misses/loss and bestmove/depth stability against the existing Stockfish score cache, then inspect NodeTM/TM07 settings.

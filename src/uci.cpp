@@ -42,6 +42,16 @@ const std::vector<Tunable>& tunables() {
       {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
       {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},
       {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
+      {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1},
+      {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1},
+      {"DiagNoTTCut", &SearchParams::diag_no_ttcut, 0, 0, 1},
+      {"DiagNoRFP", &SearchParams::diag_no_rfp, 0, 0, 1},
+      {"DiagNoFutility", &SearchParams::diag_no_futility, 0, 0, 1},
+      {"DiagNoSEE", &SearchParams::diag_no_see, 0, 0, 1},
+      {"DiagNoRazor", &SearchParams::diag_no_razor, 0, 0, 1},
+      {"DiagNoProbCut", &SearchParams::diag_no_probcut, 0, 0, 1},
+      {"DiagNoQDelta", &SearchParams::diag_no_qdelta, 0, 0, 1},
+      {"DiagNoAspiration", &SearchParams::diag_no_aspiration, 0, 0, 1},
       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
       {"NodeTM", &SearchParams::node_tm, 0, 0, 1}};
   return t;
@@ -96,6 +106,8 @@ bool Uci::command(const std::string& line) {
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
     send("option name EvalFile type string default <empty>");
+    send("option name DiagTraceFen type string default <empty>");
+    send("option name DiagTraceLimit type spin default 2048 min 1 max 10000");
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
     for (const auto& o : tunables())
@@ -172,7 +184,16 @@ void Uci::cmd_setoption(std::istringstream& is) {
     std::string& dst = in_value ? value : name;
     dst += (dst.empty() ? "" : " ") + tok;
   }
-  if (name == "OwnBook") {
+  if (name == "DiagTraceFen") {
+    if (value.empty() || value == "<empty>") search_.diag_trace_enabled = false;
+    else {
+      Position target;
+      if (target.set_fen(value)) { search_.diag_trace_key = target.key(); search_.diag_trace_halfmove = target.halfmove; search_.diag_trace_enabled = true; }
+      else { search_.diag_trace_enabled = false; send("info string DiagTraceFen rejected: invalid FEN"); }
+    }
+  } else if (name == "DiagTraceLimit") {
+    try { search_.diag_trace_limit = std::clamp(std::stoi(value), 1, 10000); } catch (...) {}
+  } else if (name == "OwnBook") {
     if (value != "false") send("info string OwnBook unavailable in N5");
   } else if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
@@ -311,6 +332,8 @@ void Uci::cmd_go(std::istringstream& is) {
     SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); }, true);
     for (auto& h : helpers_) h->stop = true;  // main finished (time, depth, stop): every helper aborts at its next check
     for (auto& w : workers) w.join();
+    if (search_.diag_trace_enabled && !r.trace_matched) send("info string searchtrace no_matching_root_position");
+    for (const auto& event : r.diagnostics) send("info string searchtrace " + event);
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));

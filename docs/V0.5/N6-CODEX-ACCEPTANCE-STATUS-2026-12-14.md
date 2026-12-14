@@ -94,3 +94,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Frozen H512 acceptance remains: exact Q3 parity 1,019/1,019; 504 gate 25/504 at both budgets (target <=8 missed); independent holdout 11 vs 14 at 25k and 12 vs 12 at 12 ms. Therefore H512 is not accepted. The H512-versus-N5.1 strength result and H512 NPS are not yet measured; no result is inferred from holdout counts.
 - Resources: single SPRT concurrency, one engine thread per arm; no datagen/build/second test. RTX 4070 sampled at 1%, 5.31 W, 44.36 C, 1,835 MiB. No numerical CPU total was captured; test throughput remains isolated from other planned CPU jobs.
 - Next: let CorrHist reach a valid SPRT bound or its 400-pair cap, then run Singular and Continuation History independently if time and CPU window permit; test H512 strength only as a clearly diagnostic result without waiving the failed 504 gate. Datagen speed tests stay last.
+
+
+## 15-minute progress — 2026-12-14 08:48 Europe/Berlin
+
+- CorrHist screen: 100/400 pairs (200 games), W/D/L 33/119/48, 0 forfeits; Elo estimate -26.1, 95% interval [-55.2,+2.6], LLR -1.45 within SPRT bounds [-2.94,+2.94]. INCONCLUSIVE. Continue with the same state and parameters; no feature result is being called a win or loss yet.
+- Active settings remain same frozen N5.1 binary and C_R2 network in both arms; only CorrHist differs (1 vs 0), 1 thread, Hash 128, Move Overhead 0, 3+0.03, balanced 400-opening file, claim_draw=False, alpha/beta 0.05, H0=0/H1=10 Elo, max 400 pairs. Ponder is omitted because it is false by default and managed by python-chess.
+- GPU sample 2%, 5.30 W, 44.47 C, 1,835 MiB; no other compute test or training launched. CPU total utilization was not sampled; no competing job exists in this session.
+- H512 remains unaccepted at 25/504 gross misses at each budget. Its SPRT is still planned as diagnostic after the feature screen, explicitly unable to waive that gate. H512 NPS has not been measured. Datagen benchmark remains deferred.

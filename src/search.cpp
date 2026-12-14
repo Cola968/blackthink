@@ -568,7 +568,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
-      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth)) continue;
+      // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
+      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !gives_check(m)) continue;
     }
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.

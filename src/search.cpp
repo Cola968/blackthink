@@ -1,5 +1,7 @@
 #include <bit>
 #include "search.hpp"
+#include "syzygy_wdl.hpp"
+#include <bit>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -9,6 +11,22 @@
 #include "see.hpp"
 
 namespace bt {
+namespace {
+thread_local int syzygy_null_depth = 0;
+inline bool tb_outcome_score(int score) {
+  return std::abs(score) >= syzygy::WIN_SCORE && std::abs(score) < VALUE_MATE_BOUND;
+}
+inline bool probe_wdl_score(const Position& p, int ply, int& score) {
+  if (ply == 0 || syzygy_null_depth != 0 || !syzygy::largest()) return false;
+  switch (syzygy::probe(p)) {
+    case syzygy::Wdl::Win: score = syzygy::WIN_SCORE; return true;
+    case syzygy::Wdl::Loss: score = -syzygy::WIN_SCORE; return true;
+    case syzygy::Wdl::Draw: score = 0; return true;
+    default: return false;
+  }
+}
+} // namespace
+
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -247,6 +265,8 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     if (all.n == 0) return -VALUE_MATE + ply;
   } else if (!has_legal_move(pos_, in_check)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
+  int tb_score;
+  if (probe_wdl_score(pos_, ply, tb_score)) return tb_score;
 
   TTEntry e;
   Move tt_move;
@@ -315,7 +335,8 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
+  if (!syzygy::largest() || !tb_outcome_score(best))
+    tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
 
@@ -401,6 +422,16 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // N6: never at the root - with halfmove >= 100 the root search returned 0 at once without a PV and the engine played the first generated move.
   if ((!kRootHm || ply > 0) && pos_.halfmove >= 100)
     return in_check && !has_legal_move(pos_, in_check) ? -VALUE_MATE + ply : 0;
+  // Tablebase leaf: terminal/mate precedence, before ordinary TT and pruning.
+  // Exclusion search is not a full legal move set; never probe it.
+  if (ply > 0 && syzygy::largest() && syzygy_null_depth == 0 &&
+      pos_.halfmove == 0 && pos_.castling == 0 &&
+      unsigned(std::popcount(pos_.occupied())) <= syzygy::largest() &&
+      excluded_[ply] == Move()) {
+    if (!has_legal_move(pos_, in_check)) return in_check ? -VALUE_MATE + ply : 0;
+    int tb_score;
+    if (probe_wdl_score(pos_, ply, tb_score)) return tb_score;
+  }
   const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
 
   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
@@ -505,7 +536,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     keys_.push_back(pos_.key());
     stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
+#ifdef BT_USE_FATHOM
+    ++syzygy_null_depth;
+#endif
     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
+#ifdef BT_USE_FATHOM
+    --syzygy_null_depth;
+#endif
     after_null_[ply + 1] = false;
     if ((params.threat_futility || params.threat_lmr || params.threat_ordering) && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
       // Confirmed threat: the null-move child failed high with a SEE-winning capture as its hash move (pos_ is the null position here, side = the threatening side).
@@ -732,7 +769,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);
   // A restricted root is a different move set, not a bound for the full position.
-  if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
+  if (!has_excl && !root_restricted && (!syzygy::largest() || !tb_outcome_score(best))) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
   return best;
 }
 
@@ -906,4 +943,5 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   return res;
 }
 }  // namespace bt
+
 

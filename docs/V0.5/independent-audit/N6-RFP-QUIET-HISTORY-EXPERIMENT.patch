@@ -1,0 +1,16 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -465,7 +465,13 @@
+   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
+   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
+-  const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
++  const int RFP_MAX_DEPTH = params.rfp_max_depth;
++  // Experimental: poor quiet hash-move history is a warning that the apparently
++  // favorable static evaluation may not survive a real move. Require a larger
++  // margin, without changing evaluation, NMP, or any ordering decision.
++  const bool weak_hash_quiet = tt_hit && !(tt_move == Move()) && !tt_move.is_capture() && !tt_move.is_promo() &&
++      history_[pos_.side][tt_move.from()][tt_move.to()] < 0;
++  const int RFP_MARGIN = params.rfp_margin + (weak_hash_quiet ? params.rfp_margin / 2 : 0);
+   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
+       static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))

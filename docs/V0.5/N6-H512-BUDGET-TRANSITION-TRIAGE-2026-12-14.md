@@ -29,7 +29,7 @@ H512 transitions:
 
 - 169 is gross at all three budgets; its chosen move shifts b1d1 → g4g5 → b1b4.
 - 196 remains gross at all three; the 500k root-first diagnostic previously changed H512's choice from e1e5 to reference d3c3. That intervention is not evidence that a production ordering feature will fix it.
-- 304 is not gross at 25k, becomes gross at 100k and remains so at 500k. Its choices are e7g5 (25k), e7f5 (100k), e7g6 (500k).
+- 304 is not gross at 25k, becomes gross at 100k and remains so at 500k. Its choices are e6f4 (25k), e7f5 (100k), e7g6 (500k).
 - 442 is gross at all three; choices c5c4 at 25k/100k and d5f4 at 500k. This is the only persistent quiet-defence case at 500k.
 - These transitions demonstrate budget-dependent move selection and error assessment; they do not identify RFP, futility, TT, QSearch, SEE, aspiration, or history as causes.
 

@@ -1,15 +1,13 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-14 16:27:35 local
+Updated 2026-12-14 16:42:40 local
 
-- CPU load now: 15 %; test/engine processes: blackthink-n51#37120, blackthink-n51#43896
-- free disk C: 33.9 GiB; GPU util/mem/temp: 5 %, 2723 MiB, 46.81
+- CPU load now: 3 %; test/engine processes: none
+- free disk C: 33.9 GiB; GPU util/mem/temp: 3 %, 2789 MiB, 46.97
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
   - 26796 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
-  - 44456 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe -u tools/n6_quality_gate.p
-  - 30864 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u tool
 - diagnosis: 28/28 positions analysed
 - positions.jsonl: last write 16:19:28
 - run.log: last write 16:19:28
@@ -32,5 +30,6 @@ Updated 2026-12-14 16:27:35 local
 - 16:12 Diagnose gestartet (tools/n6_miss_diagnosis.py, Out n6pilot/diag, Log run.log, positions.jsonl je Stellung): Reihenfolge 138,149,251,396,13,464, dann Ã¼brige Fehlstellungen. CPU-Slot: Claude. NÃ¤chster Schritt: erste Einzelbefunde nach den 6 PrioritÃ¤tsfÃ¤llen verÃ¶ffentlichen.
 - 17:0x Diagnose 28/28 fertig (diag/positions.jsonl, analysis.md). Neutral-Kontrolle gestartet (diag/control.log). NÃ¤chster Schritt: Auswertung + VerÃ¶ffentlichung, Ãœbergabe an Codex.
 - 17:2x Diagnose-Bericht verÃ¶ffentlicht (N6-MISS-DIAGNOSIS-2026-12-14.md, 05bf99b): Mehrheit budgetabhÃ¤ngige Wurzelwahl, RFP-Abschaltung rettet 36 %/32 % (Rauschen 9â€“12 %), keine D-Blindstelle gefunden, 6â€“7 FÃ¤lle persistent >500k. GESTARTET: einmaliger vorab festgelegter Test RFPMargin=103 (UCI-Option, Netz A0 und N5.1-Arm A beide mit 103) auf 504er-Suite 25k+12ms (quality-rfp103/run.log). CPU-Slot: Claude.
+- 17:4x RFPMargin103: A0 25/25 (default 25/24), N5.1 22/21 â†’ keine Wirkung, Hypothese nicht gestÃ¼tzt; Wert verbraucht. CPU frei zur Ãœbergabe an Codex.
 
 No release, deployment, merge or strength claim beyond documented SPRTs. Lichess bot stays paused until N6-ACCEPTANCE.json is fully passing.

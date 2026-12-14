@@ -1,0 +1,30 @@
+{
+ "candidate": "H512-scratch-25m",
+ "net": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\n51-night-2026-12-12\\n6pilot\\runs\\h512-scratch-25m.bnn",
+ "net_sha256": "38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9",
+ "best_pt_sha256": "25bc6b96c848829d83b64f56fe261f121914b9601d3048b009d2ebd43b3c15ee",
+ "q3_report_sha256": "847355be7d5caa9c06e0573dc80f9ddd9d19e6fd0c3a6c8fa6b995eb000f970a",
+ "pack_manifest_sha256": "d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f",
+ "training": {
+  "rows_train": 25108039,
+  "rows_val": 2849078,
+  "epochs": 3,
+  "steps": 4596,
+  "batch": 16384,
+  "lr": "1e-3->1e-5",
+  "wdl_lambda": 0.25,
+  "qat": true,
+  "from_scratch": true,
+  "val_loss": [
+   0.007669,
+   0.00713,
+   0.006822
+  ],
+  "integer_val_score_mse": 0.0031056526590413506
+ },
+ "teacher": {
+  "net_sha256": "43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5",
+  "engine_sha256": "813196dc3eef35a1bcc8e759568c2f4746ba50949fdaecbead51ebecf096c7d4"
+ },
+ "strength_claim": "none"
+}

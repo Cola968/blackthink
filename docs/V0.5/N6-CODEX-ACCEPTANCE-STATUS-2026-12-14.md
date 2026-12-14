@@ -256,3 +256,13 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Stockfish MultiPV-2 and forced-move searches for the 25 H512 gross-miss FENs remain queued behind this run. No CPU overlap or retraining/datagen was started.
 - The extracted list contains exactly the H512 gross-miss set from the existing 25k suite report; the independent final holdout is not being used for tuning. Current quality state still fails ≤8/504 at both requested limits.
 - Next: finish ContHist to the original decision/cap; then conduct matched, single-thread reference and Blackthink diagnostics sequentially, with per-run search-trace instrumentation verified before interpreting pruning/LMR causes.
+
+
+## Search-diagnostics preparation — 2026-12-14 16:25 Europe/Berlin
+
+- Resumed from the saved GitHub reports. The completed ContHist result remains 400/400 pairs, −2.6 Elo, 95% CI [−17.7,+12.5], LLR −1.28: INCONCLUSIVE and not adopted. H512×0.78 remains 19/504 at 25k and 20/504 at 12 ms; the ≤8/504 quality gate is still failed. No previous suite or match was repeated.
+- Claude’s latest coordination report available to this session (14:56) says Claude holds the exclusive CPU slot and is running the combined dev quality gate. No build, match, Stockfish analysis, benchmark, or training was started by Codex.
+- Continued bounded, opt-in trace preparation on `codex/n6-h512-search-diagnostics`, pinned to the N5.1 source base. The exact-root FEN/key and halfmove match limits tracing to one selected root; event storage is capped (default 2,048, hard maximum 10,000). Trace fields include node key/path/PV, alpha/beta, static evaluation, move order, actual LMR reduction/child depth, pruning/action reason, TT hit/bound/depth/score, and re-search/cutoff events. UCI diagnostic options default off.
+- Static review found and removed a duplicate alpha-beta cutoff trace event; diagnostics-only branch now ends at `327e84bb90b3ef6f87857619dd11db9853478383`. Static checks also confirm the no-LMR switch zeroes the computed reduction after both integer and fractional LMR calculations. This has not been built or exercised; do not treat it as verified.
+- No search-quality cause has yet been confirmed from trace evidence. Current scale analysis is a hypothesis, not a proven explanation; no search parameters or production engine behavior were changed.
+- Next: wait for Claude’s explicit CPU release, then build only this diagnostic branch and run focused checks for exact-root trace filtering, output cap, disabled-mode parity, and fractional-LMR suppression before using traces on the already identified miss set. Continue without rerunning the 504 suite or completed SPRTs until an isolated candidate warrants them.

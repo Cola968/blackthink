@@ -214,3 +214,10 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Verified against the exact N5.1 source commit 4e362dbc7bc46daf894ace680e2f42e33888a8b1 (pinned by the frozen binary's REFERENCE.json), not the older local _n5-check source. In src/search.cpp, the integer-LMR branch applies params.diag_no_lmr after clamping, but the params.lmr_frac branch computes/rounds r16 and exits without checking diag_no_lmr. Thus the “no LMR” diagnostic does not actually disable fractional LMR. Any ablation using LmrFrac=1 plus diag_no_lmr is invalid until a targeted fix is made and verified.
 - The exact binary’s advertised UCI defaults list LmrFrac but does not advertise DiagNoLmr; the source field is internal. Do not claim the binary exposes a public diagnostic UCI switch. Validate the switch via the relevant test harness/source path or add a controlled internal test later.
 - No code, binary, or active match was changed. The current ContHist SPRT continues unchanged. Once CPU is free, the diagnostic analysis must explicitly separate integer and fractional LMR and use only a verified no-LMR ablation.
+
+
+## Diagnostic fix prepared — 2026-12-14 11:51 Europe/Berlin
+
+- Created isolated source branch codex/n6-h512-search-diagnostics from pinned N5.1 source commit 4e362dbc7bc46daf894ace680e2f42e33888a8b1.
+- Commit 524f7f5538bebd57a78e93a3d29793c480fa5117 moves the internal diag_no_lmr check outside the integer-only LMR branch, so it zeroes the computed reduction for either integer or fractional LMR. This affects diagnostic mode only when the internal switch is enabled; normal search with the switch at default 0 is unchanged.
+- The change is not yet locally built or regression-tested. No active SPRT binary/source was changed; the running ContHist match still uses the frozen N5.1 binary and continues unchanged. Build and a focused fractional-LMR test are deferred until the current match ends.

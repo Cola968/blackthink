@@ -35,6 +35,8 @@ struct SearchResult {
   int depth = 0;
   std::uint64_t nodes = 0;
   std::vector<Move> pv;
+  std::vector<std::string> diagnostics;
+  bool trace_matched = false;
 };
 
 // Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies.
@@ -64,6 +66,8 @@ struct SearchParams {
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
+  int diag_no_rfp = 0, diag_no_futility = 0, diag_no_see = 0;
+  int diag_no_razor = 0, diag_no_probcut = 0, diag_no_qdelta = 0, diag_no_aspiration = 0;
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
@@ -123,6 +127,11 @@ class Search {
   TranspositionTable tt;
   // Evaluation: classical by default; a loaded network switches to NNUE. Only between searches.
   Evaluator ev_;
+  // Opt-in trace for one exact root position; default behavior and output remain unchanged.
+  bool diag_trace_enabled = false;
+  U64 diag_trace_key = 0;
+  int diag_trace_halfmove = 0;
+  int diag_trace_limit = 2048;
 
  private:
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
@@ -138,6 +147,10 @@ class Search {
   void check_limits();
   std::int64_t elapsed_ms() const;
   std::uint64_t nps() const;
+  void trace_decision(U64 position_key, const char* type, const char* rule, const char* action, const char* reason,
+                      int ply, int depth, int alpha, int beta, int static_eval, Move move = Move(),
+                      int move_index = -1, int order_score = 0, int reduction = -1, int child_depth = -1,
+                      int score = VALUE_INF, const TTEntry* tt_entry = nullptr);
 
   Position pos_;
   std::vector<U64> keys_;  // game history + search path, including the current position
@@ -149,6 +162,9 @@ class Search {
   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
   int seldepth_ = 0;
+  bool trace_active_ = false;
+  std::vector<std::string> trace_lines_;
+  Move trace_path_[MAX_PLY + 2]{};
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];

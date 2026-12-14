@@ -50,3 +50,6 @@ Supplemental paired probe result: among the six paired positions with NodeTM hel
 
 
 Exploratory instability association (not a real-time test): define a flag as a bestmove change or absolute score shift >=40 cp between independent fixed-time runs. Of H512's 12 gross misses at 50 ms, the flag was present in 5 positions at 100 ms; 3 of those 5 were no longer gross misses at 100 ms, while all 7 positions without the flag remained gross misses. At 500 ms, 10 of the 11 flagged-at-50 positions were no longer gross misses; the one unflagged-at-50 gross miss remained. This association motivates a controlled regular-clock test but does not prove a live TM07 signal will fix those cases.
+
+
+PV-prefix diagnostic: comparing 50 vs 500 ms, the mean common PV prefix was 3.01 plies for N5.1 and 3.03 for H512; a difference appeared before ply 4 in 342/504 and 330/504 positions. This is cross-budget variability, not per-iteration telemetry. It does not show a unique H512 instability; TM07 currently responds to root-move changes, not full-PV changes.

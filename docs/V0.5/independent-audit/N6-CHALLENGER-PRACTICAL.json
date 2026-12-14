@@ -1,0 +1,178 @@
+[
+  {
+    "id": "short-077",
+    "ply": 73,
+    "budget": 100000,
+    "reference": "b4b5",
+    "base": {
+      "move": "e3d4",
+      "score": [
+        "cp",
+        354
+      ],
+      "info": "info depth 13 seldepth 19 score cp 354 nodes 84668 nps 58080 hashfull 5 time 1460 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5c3 g6f5 h2h3 g7g6 c3d4"
+    },
+    "challenger": {
+      "move": "e3d4",
+      "score": [
+        "cp",
+        355
+      ],
+      "info": "info depth 13 seldepth 18 score cp 355 nodes 73598 nps 196573 hashfull 3 time 376 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5c7 a4b5 c7b6 g6g5 h2h3"
+    }
+  },
+  {
+    "id": "short-097",
+    "ply": 112,
+    "budget": 100000,
+    "reference": "b2c3",
+    "base": {
+      "move": "e5d3",
+      "score": [
+        "cp",
+        0
+      ],
+      "info": "info depth 15 seldepth 28 score cp 0 nodes 70919 nps 107228 hashfull 2 time 672 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+    },
+    "challenger": {
+      "move": "e5d3",
+      "score": [
+        "cp",
+        0
+      ],
+      "info": "info depth 15 seldepth 28 score cp 0 nodes 70919 nps 44513 hashfull 2 time 1597 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+    }
+  },
+  {
+    "id": "short-077",
+    "ply": 73,
+    "budget": 500000,
+    "reference": "b4b5",
+    "base": {
+      "move": "e3d4",
+      "score": [
+        "cp",
+        326
+      ],
+      "info": "info depth 15 seldepth 23 score cp 326 nodes 221258 nps 45287 hashfull 11 time 4888 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5c7 g6f5 h2h3 h6h5 c7b6 a4b5 f2f4"
+    },
+    "challenger": {
+      "move": "e3d4",
+      "score": [
+        "cp",
+        313
+      ],
+      "info": "info depth 16 seldepth 24 score cp 313 nodes 498697 nps 117555 hashfull 36 time 4262 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5d6 h6h5 e3e4 a4b5 f2f4 b5f1 f4f5 g6g5 h2h4 g5g4"
+    }
+  },
+  {
+    "id": "short-023",
+    "ply": 35,
+    "budget": 100000,
+    "reference": "f4h6",
+    "base": {
+      "move": "f4h6",
+      "score": [
+        "cp",
+        126
+      ],
+      "info": "info depth 10 seldepth 20 score cp 126 nodes 82312 nps 12176 hashfull 7 time 6763 pv f4h6 g7h6 h3h6 f6h7 d4g4 e7f6 e5d7 e8d7 c3e4 f6b2 e4g5"
+    },
+    "challenger": {
+      "move": "f4h6",
+      "score": [
+        "cp",
+        126
+      ],
+      "info": "info depth 10 seldepth 20 score cp 126 nodes 82254 nps 38443 hashfull 6 time 2182 pv f4h6 g7h6 h3h6 f6h7 d4g4 e7f6 e5d7 e8d7 c3e4 f6b2 e4g5"
+    }
+  },
+  {
+    "id": "short-097",
+    "ply": 112,
+    "budget": 500000,
+    "reference": "b2c3",
+    "base": {
+      "move": "e5d3",
+      "score": [
+        "cp",
+        0
+      ],
+      "info": "info depth 19 seldepth 35 score cp 0 nodes 410500 nps 51002 hashfull 25 time 8051 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+    },
+    "challenger": {
+      "move": "e5d3",
+      "score": [
+        "cp",
+        0
+      ],
+      "info": "info depth 19 seldepth 35 score cp 0 nodes 410500 nps 39435 hashfull 25 time 10414 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+    }
+  },
+  {
+    "id": "short-077",
+    "ply": 29,
+    "budget": 100000,
+    "reference": "d5b3",
+    "base": {
+      "move": "d5f7",
+      "score": [
+        "cp",
+        196
+      ],
+      "info": "info depth 8 seldepth 18 score cp 196 nodes 27268 nps 420199 hashfull 1 time 65 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 g2h2 d4e6"
+    },
+    "challenger": {
+      "move": "d5f7",
+      "score": [
+        "cp",
+        196
+      ],
+      "info": "info depth 8 seldepth 18 score cp 196 nodes 30069 nps 15785 hashfull 1 time 1912 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 g2h2 d4e6"
+    }
+  },
+  {
+    "id": "short-023",
+    "ply": 35,
+    "budget": 500000,
+    "reference": "f4h6",
+    "base": {
+      "move": "e5c6",
+      "score": [
+        "cp",
+        168
+      ],
+      "info": "info depth 12 seldepth 27 score cp 168 nodes 352880 nps 74857 hashfull 27 time 4714 pv e5c6 e7c5 f4h6 c5d4 c6d4 g7h6 h3h6 f6h7 c3d5 c8b7 d4e6 f7e6 e1e6"
+    },
+    "challenger": {
+      "move": "e5c6",
+      "score": [
+        "cp",
+        168
+      ],
+      "info": "info depth 12 seldepth 27 score cp 168 nodes 356488 nps 37771 hashfull 29 time 9468 pv e5c6 e7c5 f4h6 c5d4 c6d4 g7h6 h3h6 f6h7 c3d5 c8b7 d4e6 f7e6 e1e6"
+    }
+  },
+  {
+    "id": "short-077",
+    "ply": 29,
+    "budget": 500000,
+    "reference": "d5b3",
+    "base": {
+      "move": "d5f7",
+      "score": [
+        "cp",
+        78
+      ],
+      "info": "info depth 11 seldepth 25 score cp 78 nodes 467733 nps 34280 hashfull 36 time 13647 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 c6d4 d1d4 g2h2 e2b5 e7f6"
+    },
+    "challenger": {
+      "move": "d5b3",
+      "score": [
+        "cp",
+        499
+      ],
+      "info": "info depth 15 seldepth 30 score cp 499 nodes 486679 nps 49975 hashfull 30 time 9750 pv d5b3 a4g4 h2h3 g4f5 g2g4 f5f6 d1d7 e7a3 f3d4 a8d8 d7d8 f8d8 e2f3 c6d4 f3f6"
+    }
+  }
+]

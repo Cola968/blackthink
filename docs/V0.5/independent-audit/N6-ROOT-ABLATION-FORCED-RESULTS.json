@@ -1,0 +1,1643 @@
+{
+  "ablation": [
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "mode": 0,
+      "name": "control",
+      "nodes": 500000,
+      "reference": "b4b5",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "e3d4",
+      "result": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          326
+        ],
+        "info": "info depth 15 seldepth 23 score cp 326 nodes 221258 nps 65306 hashfull 11 time 3391 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5c7 g6f5 h2h3 h6h5 c7b6 a4b5 f2f4"
+      },
+      "judge": [
+        "cp",
+        46
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "mode": 0,
+      "name": "control",
+      "nodes": 500000,
+      "reference": "b2c3",
+      "reference_score": [
+        "cp",
+        -221
+      ],
+      "original": "e5d3",
+      "result": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 19 seldepth 35 score cp 0 nodes 410500 nps 110420 hashfull 25 time 3718 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      },
+      "judge": [
+        "cp",
+        -972
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "mode": 1,
+      "name": "no-qsee",
+      "nodes": 500000,
+      "reference": "b4b5",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "e3d4",
+      "result": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          326
+        ],
+        "info": "info depth 15 seldepth 21 score cp 326 nodes 199253 nps 41640 hashfull 11 time 4786 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5c7 g6f5 h2h3 a4b5 c7b6 h6h5 f2f4"
+      },
+      "judge": [
+        "cp",
+        46
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "mode": 1,
+      "name": "no-qsee",
+      "nodes": 500000,
+      "reference": "b2c3",
+      "reference_score": [
+        "cp",
+        -221
+      ],
+      "original": "e5d3",
+      "result": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 19 seldepth 38 score cp 0 nodes 483505 nps 56644 hashfull 31 time 8567 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      },
+      "judge": [
+        "cp",
+        -972
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "mode": 2,
+      "name": "no-main-see",
+      "nodes": 500000,
+      "reference": "b2c3",
+      "reference_score": [
+        "cp",
+        -221
+      ],
+      "original": "e5d3",
+      "result": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 18 seldepth 32 score cp 0 nodes 339790 nps 43572 hashfull 22 time 7799 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      },
+      "judge": [
+        "cp",
+        -972
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "mode": 2,
+      "name": "no-main-see",
+      "nodes": 500000,
+      "reference": "b4b5",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "e3d4",
+      "result": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          326
+        ],
+        "info": "info depth 15 seldepth 22 score cp 326 nodes 275053 nps 36229 hashfull 18 time 7592 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5c7 g6f5 h2h3 h6h5 c7b6 a4b5 f2f4"
+      },
+      "judge": [
+        "cp",
+        46
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "mode": 4,
+      "name": "no-nmp",
+      "nodes": 500000,
+      "reference": "b2c3",
+      "reference_score": [
+        "cp",
+        -221
+      ],
+      "original": "e5d3",
+      "result": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 16 seldepth 30 score cp 0 nodes 295786 nps 51782 hashfull 23 time 5712 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      },
+      "judge": [
+        "cp",
+        -972
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "mode": 4,
+      "name": "no-nmp",
+      "nodes": 500000,
+      "reference": "b4b5",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "e3d4",
+      "result": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          333
+        ],
+        "info": "info depth 14 seldepth 24 score cp 333 nodes 245292 nps 65333 hashfull 15 time 3754 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5c7 g6f5 h2h3 h6h5 c7b6 f5e6"
+      },
+      "judge": [
+        "cp",
+        46
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "mode": 8,
+      "name": "no-rfp",
+      "nodes": 500000,
+      "reference": "b2c3",
+      "reference_score": [
+        "cp",
+        -221
+      ],
+      "original": "e5d3",
+      "result": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 19 seldepth 31 score cp 0 nodes 378500 nps 37985 hashfull 31 time 9964 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      },
+      "judge": [
+        "cp",
+        -972
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "mode": 8,
+      "name": "no-rfp",
+      "nodes": 500000,
+      "reference": "b4b5",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "e3d4",
+      "result": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          334
+        ],
+        "info": "info depth 14 seldepth 18 score cp 334 nodes 156702 nps 23154 hashfull 11 time 6769 pv e3d4 b3c2 d4b2 c2e4 d2e3 e4g2 f2f3 f7f6 c5c6 g6f5 e3d4 g2f3 d4c5 f5e6"
+      },
+      "judge": [
+        "cp",
+        46
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "mode": 16,
+      "name": "no-lmr",
+      "nodes": 500000,
+      "reference": "b2c3",
+      "reference_score": [
+        "cp",
+        -221
+      ],
+      "original": "e5d3",
+      "result": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 16 seldepth 29 score cp 0 nodes 296463 nps 55287 hashfull 17 time 5363 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      },
+      "judge": [
+        "cp",
+        -972
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "mode": 16,
+      "name": "no-lmr",
+      "nodes": 500000,
+      "reference": "b4b5",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "e3d4",
+      "result": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          338
+        ],
+        "info": "info depth 12 seldepth 22 score cp 338 nodes 315308 nps 42068 hashfull 25 time 7509 pv e3d4 b3c2 d4b2 c2e4 d2e3 e4g2 f2f3 c7c6 e3e4 h6h5 b2c3 f7f6"
+      },
+      "judge": [
+        "cp",
+        46
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "mode": 32,
+      "name": "no-ttcut-both",
+      "nodes": 500000,
+      "reference": "b2c3",
+      "reference_score": [
+        "cp",
+        -221
+      ],
+      "original": "e5d3",
+      "result": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 16 seldepth 28 score cp 0 nodes 430416 nps 84118 hashfull 8 time 5116 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 b2b1 h7h8q a2a1q h8h1 b1b2 h1h8 b2a2 h8a8 a2b2 a8h8"
+      },
+      "judge": [
+        "cp",
+        -972
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "mode": 32,
+      "name": "no-ttcut-both",
+      "nodes": 500000,
+      "reference": "b4b5",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "e3d4",
+      "result": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          326
+        ],
+        "info": "info depth 15 seldepth 22 score cp 326 nodes 465762 nps 57143 hashfull 22 time 8151 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 d2e3 f7f6 e5c7 g6f5 h2h3 h6h5 c7b6 a4b5 f2f4"
+      },
+      "judge": [
+        "cp",
+        46
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "mode": 64,
+      "name": "no-futility",
+      "nodes": 500000,
+      "reference": "b2c3",
+      "reference_score": [
+        "cp",
+        -221
+      ],
+      "original": "e5d3",
+      "result": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 18 seldepth 35 score cp 0 nodes 358985 nps 51751 hashfull 24 time 6947 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      },
+      "judge": [
+        "cp",
+        -972
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "mode": 64,
+      "name": "no-futility",
+      "nodes": 500000,
+      "reference": "b4b5",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "e3d4",
+      "result": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          329
+        ],
+        "info": "info depth 15 seldepth 21 score cp 329 nodes 323002 nps 52158 hashfull 17 time 6193 pv e3d4 b3c2 d4b2 c2e4 d2e3 e4g2 f2f3 c7c6 e3e4 f7f6 b2d4 g6g5 h2h4 g5g6 d4c3 g2f1"
+      },
+      "judge": [
+        "cp",
+        46
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "mode": 0,
+      "name": "control",
+      "nodes": 500000,
+      "reference": "f4h6",
+      "reference_score": [
+        "cp",
+        465
+      ],
+      "original": "e5c6",
+      "result": {
+        "best": "e5c6",
+        "score": [
+          "cp",
+          168
+        ],
+        "info": "info depth 12 seldepth 27 score cp 168 nodes 352880 nps 89593 hashfull 27 time 3938 pv e5c6 e7c5 f4h6 c5d4 c6d4 g7h6 h3h6 f6h7 c3d5 c8b7 d4e6 f7e6 e1e6"
+      },
+      "judge": [
+        "cp",
+        171
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "mode": 0,
+      "name": "control",
+      "nodes": 500000,
+      "reference": "d5b3",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "d5f7",
+      "result": {
+        "best": "d5f7",
+        "score": [
+          "cp",
+          78
+        ],
+        "info": "info depth 11 seldepth 25 score cp 78 nodes 467733 nps 40705 hashfull 36 time 11490 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 c6d4 d1d4 g2h2 e2b5 e7f6"
+      },
+      "judge": [
+        "cp",
+        148
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "mode": 1,
+      "name": "no-qsee",
+      "nodes": 500000,
+      "reference": "f4h6",
+      "reference_score": [
+        "cp",
+        465
+      ],
+      "original": "e5c6",
+      "result": {
+        "best": "f4h6",
+        "score": [
+          "cp",
+          137
+        ],
+        "info": "info depth 11 seldepth 26 score cp 137 nodes 289507 nps 46354 hashfull 28 time 6246 pv f4h6 g7h6 h3h6 f6h7 d4g4 e7f6 e5d7 c8d7 c3e4 e8e7 e4f6 e7f6"
+      },
+      "judge": [
+        "cp",
+        465
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "mode": 1,
+      "name": "no-qsee",
+      "nodes": 500000,
+      "reference": "d5b3",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "d5f7",
+      "result": {
+        "best": "d5f7",
+        "score": [
+          "cp",
+          127
+        ],
+        "info": "info depth 10 seldepth 28 score cp 127 nodes 273849 nps 26377 hashfull 23 time 10382 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 c6d4 d1d4 g2g1 d4d1 g1h2"
+      },
+      "judge": [
+        "cp",
+        148
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "mode": 2,
+      "name": "no-main-see",
+      "nodes": 500000,
+      "reference": "f4h6",
+      "reference_score": [
+        "cp",
+        465
+      ],
+      "original": "e5c6",
+      "result": {
+        "best": "f4h6",
+        "score": [
+          "cp",
+          279
+        ],
+        "info": "info depth 11 seldepth 24 score cp 279 nodes 480966 nps 32181 hashfull 55 time 14946 pv f4h6 f6h7 h6f4 e7f6 d4d2 d7e5 f4e5 f6e5 e1e5 c8b7 h3e3"
+      },
+      "judge": [
+        "cp",
+        465
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "mode": 2,
+      "name": "no-main-see",
+      "nodes": 500000,
+      "reference": "d5b3",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "d5f7",
+      "result": {
+        "best": "d5b3",
+        "score": [
+          "cp",
+          499
+        ],
+        "info": "info depth 14 seldepth 33 score cp 499 nodes 446758 nps 28565 hashfull 39 time 15640 pv d5b3 a4g4 h2h3 g4f5 g2g4 f5f6 d1d7 e7a3 f3d4 a8d8 d7d8 f8d8 e2f3 c6d4"
+      },
+      "judge": [
+        "cp",
+        629
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "mode": 4,
+      "name": "no-nmp",
+      "nodes": 500000,
+      "reference": "f4h6",
+      "reference_score": [
+        "cp",
+        465
+      ],
+      "original": "e5c6",
+      "result": {
+        "best": "f4h6",
+        "score": [
+          "cp",
+          137
+        ],
+        "info": "info depth 11 seldepth 24 score cp 137 nodes 199187 nps 38382 hashfull 10 time 5191 pv f4h6 g7h6 h3h6 f6h7 d4g4 e7f6 e5d7 c8d7 c3e4 e8e7 e4f6 e7f6"
+      },
+      "judge": [
+        "cp",
+        465
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "mode": 4,
+      "name": "no-nmp",
+      "nodes": 500000,
+      "reference": "d5b3",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "d5f7",
+      "result": {
+        "best": "d5f7",
+        "score": [
+          "cp",
+          127
+        ],
+        "info": "info depth 10 seldepth 23 score cp 127 nodes 129899 nps 48656 hashfull 8 time 2670 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 c6d4 d1d4 g2g1 d4d1 g1h2"
+      },
+      "judge": [
+        "cp",
+        148
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "mode": 8,
+      "name": "no-rfp",
+      "nodes": 500000,
+      "reference": "f4h6",
+      "reference_score": [
+        "cp",
+        465
+      ],
+      "original": "e5c6",
+      "result": {
+        "best": "f4h6",
+        "score": [
+          "cp",
+          137
+        ],
+        "info": "info depth 11 seldepth 23 score cp 137 nodes 264415 nps 22524 hashfull 28 time 11739 pv f4h6 g7h6 h3h6 f6h7 d4g4 e7f6 e5d7 c8d7 c3e4 e8e7 e4f6 e7f6"
+      },
+      "judge": [
+        "cp",
+        465
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "mode": 8,
+      "name": "no-rfp",
+      "nodes": 500000,
+      "reference": "d5b3",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "d5f7",
+      "result": {
+        "best": "d5b3",
+        "score": [
+          "cp",
+          482
+        ],
+        "info": "info depth 13 seldepth 30 score cp 482 nodes 437487 nps 23188 hashfull 39 time 18867 pv d5b3 a4g4 h2h3 g4f5 g2g4 f5f6 e3g5 f6g5 f3g5 e7g5 c1b1 a8d8 h3h4 f8e8 e2b5"
+      },
+      "judge": [
+        "cp",
+        629
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "mode": 16,
+      "name": "no-lmr",
+      "nodes": 500000,
+      "reference": "f4h6",
+      "reference_score": [
+        "cp",
+        465
+      ],
+      "original": "e5c6",
+      "result": {
+        "best": "f4h6",
+        "score": [
+          "cp",
+          126
+        ],
+        "info": "info depth 10 seldepth 25 score cp 126 nodes 408780 nps 31515 hashfull 26 time 12971 pv f4h6 g7h6 h3h6 f6h7 d4g4 e7f6 e5d7 e8d7 c3e4 f6b2 e4g5"
+      },
+      "judge": [
+        "cp",
+        465
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "mode": 16,
+      "name": "no-lmr",
+      "nodes": 500000,
+      "reference": "d5b3",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "d5f7",
+      "result": {
+        "best": "d5b3",
+        "score": [
+          "cp",
+          501
+        ],
+        "info": "info depth 11 seldepth 25 score cp 501 nodes 290041 nps 47011 hashfull 22 time 6170 pv d5b3 a4g4 h2h3 g4f5 g2g4 f5f6 d1d7 e7a3 e3d4 c6d4 f3d4"
+      },
+      "judge": [
+        "cp",
+        629
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "mode": 32,
+      "name": "no-ttcut-both",
+      "nodes": 500000,
+      "reference": "f4h6",
+      "reference_score": [
+        "cp",
+        465
+      ],
+      "original": "e5c6",
+      "result": {
+        "best": "e5c6",
+        "score": [
+          "cp",
+          104
+        ],
+        "info": "info depth 12 seldepth 26 score cp 104 nodes 498394 nps 36884 hashfull 25 time 13512 pv e5c6 e7c5 f4h6 c5d4 h6g5 h8g8 c6d4 c8b7 d4f5 e8d8 e1e6 f7e6 b3e6 f8f7"
+      },
+      "judge": [
+        "cp",
+        171
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "mode": 32,
+      "name": "no-ttcut-both",
+      "nodes": 500000,
+      "reference": "d5b3",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "d5f7",
+      "result": {
+        "best": "h1e1",
+        "score": [
+          "cp",
+          111
+        ],
+        "info": "info depth 11 seldepth 24 score cp 111 nodes 430455 nps 37825 hashfull 28 time 11380 pv h1e1 a8d8 e2c4 a4c4 d5c4 d7e6 d1d8 f8d8 c4e6 f7e6 g2g3"
+      },
+      "judge": [
+        "cp",
+        118
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "mode": 64,
+      "name": "no-futility",
+      "nodes": 500000,
+      "reference": "f4h6",
+      "reference_score": [
+        "cp",
+        465
+      ],
+      "original": "e5c6",
+      "result": {
+        "best": "f4h6",
+        "score": [
+          "cp",
+          137
+        ],
+        "info": "info depth 11 seldepth 22 score cp 137 nodes 279598 nps 60520 hashfull 13 time 4620 pv f4h6 g7h6 h3h6 f6h7 d4g4 e7f6 e5d7 c8d7 c3e4 e8e7 e4f6 e7f6"
+      },
+      "judge": [
+        "cp",
+        465
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "mode": 64,
+      "name": "no-futility",
+      "nodes": 500000,
+      "reference": "d5b3",
+      "reference_score": [
+        "cp",
+        629
+      ],
+      "original": "d5f7",
+      "result": {
+        "best": "d5f7",
+        "score": [
+          "cp",
+          127
+        ],
+        "info": "info depth 10 seldepth 25 score cp 127 nodes 252942 nps 157994 hashfull 11 time 1601 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 c6d4 d1d4 g2g1 d4d1 g1h2"
+      },
+      "judge": [
+        "cp",
+        148
+      ]
+    }
+  ],
+  "forced": [
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "reference": "b4b5",
+      "bad": "e3d4",
+      "forced": "b4b5",
+      "root_static": [
+        "info string eval 357 (side to move, NNUE)",
+        "info string eval classical 142 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -417 (side to move, NNUE)",
+        "info string eval classical -153 (side to move)"
+      ],
+      "bt": {
+        "best": "b4b5",
+        "score": [
+          "cp",
+          567
+        ],
+        "info": "info depth 16 seldepth 29 score cp 567 nodes 439492 nps 52073 hashfull 21 time 8440 pv b4b5 a6b5 a5a6 b3d5 e3d4 b2d4 c2d4 b5b4 d4b5 c7c6 b5c7 b4b3 c7d5 c6d5 d2c3 h6h5"
+      },
+      "sf": {
+        "best": "b4b5",
+        "score": [
+          "cp",
+          643
+        ],
+        "info": "info depth 19 seldepth 35 multipv 1 score cp 643 nodes 500494 nps 78092 hashfull 98 tbhits 0 time 6409 pv b4b5 a6b5 a5a6 b3d5 e3d4 b2d4 c2d4 d5a8 d4b5 g6f6 b5c7 a8c6 a6a7 f6e7 a7a8q c6a8 c7a8 e7d7 d2c3 d7c6 c3c4 h6h5 a8b6 g7g5 b6d5 g5g4 d5b4 c6d7 c4b5"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -417 (side to move, NNUE)",
+            "info string eval classical -153 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval 166 (side to move, NNUE)",
+            "info string eval classical -5 (side to move)"
+          ]
+        },
+        {
+          "ply": 3,
+          "static": [
+            "info string eval -254 (side to move, NNUE)",
+            "info string eval classical -5 (side to move)"
+          ]
+        },
+        {
+          "ply": 4,
+          "static": [
+            "info string eval 152 (side to move, NNUE)",
+            "info string eval classical -4 (side to move)"
+          ]
+        },
+        {
+          "ply": 5,
+          "static": [
+            "info string eval -152 (side to move, NNUE)",
+            "info string eval classical 1 (side to move)"
+          ]
+        },
+        {
+          "ply": 6,
+          "static": [
+            "info string eval -559 (side to move, NNUE)",
+            "info string eval classical -342 (side to move)"
+          ]
+        },
+        {
+          "ply": 7,
+          "static": [
+            "info string eval -234 (side to move, NNUE)",
+            "info string eval classical -45 (side to move)"
+          ]
+        },
+        {
+          "ply": 8,
+          "static": [
+            "info string eval 270 (side to move, NNUE)",
+            "info string eval classical 64 (side to move)"
+          ]
+        },
+        {
+          "ply": 9,
+          "static": [
+            "info string eval -425 (side to move, NNUE)",
+            "info string eval classical -192 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-013",
+      "ply": 58,
+      "fen": "8/1b1rqp1k/p3p1pp/1pPn4/2pRB2P/Q7/1P3PP1/4R1K1 b - - 2 29",
+      "reference": "h6h5",
+      "bad": "e6e5",
+      "forced": "h6h5",
+      "root_static": [
+        "info string eval 85 (side to move, NNUE)",
+        "info string eval classical 37 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -79 (side to move, NNUE)",
+        "info string eval classical -43 (side to move)"
+      ],
+      "bt": {
+        "best": "h6h5",
+        "score": [
+          "cp",
+          62
+        ],
+        "info": "info depth 13 seldepth 27 score cp 62 nodes 343441 nps 45636 hashfull 26 time 7526 pv h6h5 e4f3 d7d8 a3a5 b7c6 e1d1 d8b8 a5a3 b8e8 d1d2 h7g7 a3a6 e7c5"
+      },
+      "sf": {
+        "best": "h6h5",
+        "score": [
+          "cp",
+          85
+        ],
+        "info": "info depth 16 seldepth 31 multipv 1 score cp 85 nodes 500061 nps 50106 hashfull 126 tbhits 0 time 9980 pv h6h5 a3f3"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -79 (side to move, NNUE)",
+            "info string eval classical -43 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval 85 (side to move, NNUE)",
+            "info string eval classical 38 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-013",
+      "ply": 58,
+      "fen": "8/1b1rqp1k/p3p1pp/1pPn4/2pRB2P/Q7/1P3PP1/4R1K1 b - - 2 29",
+      "reference": "h6h5",
+      "bad": "e6e5",
+      "forced": "e6e5",
+      "root_static": [
+        "info string eval 85 (side to move, NNUE)",
+        "info string eval classical 37 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -44 (side to move, NNUE)",
+        "info string eval classical -47 (side to move)"
+      ],
+      "bt": {
+        "best": "e6e5",
+        "score": [
+          "cp",
+          45
+        ],
+        "info": "info depth 14 seldepth 37 score cp 45 nodes 397849 nps 62542 hashfull 22 time 6361 pv e6e5 e4d5 b7d5 f2f3 f7f5 d4d2 f5f4 e1d1 e7e6 d2e2 d7d8 e2d2 e6c6 g1h2"
+      },
+      "sf": {
+        "best": "e6e5",
+        "score": [
+          "cp",
+          -130
+        ],
+        "info": "info depth 16 seldepth 27 multipv 1 score cp -130 nodes 500488 nps 147854 hashfull 95 tbhits 0 time 3385 pv e6e5"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -44 (side to move, NNUE)",
+            "info string eval classical -47 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "reference": "b4b5",
+      "bad": "e3d4",
+      "forced": "e3d4",
+      "root_static": [
+        "info string eval 357 (side to move, NNUE)",
+        "info string eval classical 142 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -314 (side to move, NNUE)",
+        "info string eval classical -145 (side to move)"
+      ],
+      "bt": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          318
+        ],
+        "info": "info depth 18 seldepth 23 score cp 318 nodes 404928 nps 40344 hashfull 30 time 10036 pv e3d4 b3c2 d4b2 c2e4 d2e3 e4g2 g3g4 f7f6 f2f3 c7c6 h2h4 h6h5 b2a1 g2f1 e3f4 h5g4 f3g4 g6f7"
+      },
+      "sf": {
+        "best": "e3d4",
+        "score": [
+          "cp",
+          46
+        ],
+        "info": "info depth 18 seldepth 30 multipv 1 score cp 46 nodes 500123 nps 83339 hashfull 104 tbhits 0 time 6001 pv e3d4 b3c2 d4b2 c2a4 b2e5 c7c6 h2h3 f7f6 e5c3 a4b3 d2e3 b3d5 c3d2 d5g2 h3h4 g2d5 g3g4 h6h5 f2f3 h5g4 f3g4"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -314 (side to move, NNUE)",
+            "info string eval classical -145 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval -417 (side to move, NNUE)",
+            "info string eval classical -141 (side to move)"
+          ]
+        },
+        {
+          "ply": 3,
+          "static": [
+            "info string eval -353 (side to move, NNUE)",
+            "info string eval classical -204 (side to move)"
+          ]
+        },
+        {
+          "ply": 4,
+          "static": [
+            "info string eval 352 (side to move, NNUE)",
+            "info string eval classical 205 (side to move)"
+          ]
+        },
+        {
+          "ply": 5,
+          "static": [
+            "info string eval -277 (side to move, NNUE)",
+            "info string eval classical -217 (side to move)"
+          ]
+        },
+        {
+          "ply": 6,
+          "static": [
+            "info string eval 266 (side to move, NNUE)",
+            "info string eval classical 206 (side to move)"
+          ]
+        },
+        {
+          "ply": 7,
+          "static": [
+            "info string eval -185 (side to move, NNUE)",
+            "info string eval classical -217 (side to move)"
+          ]
+        },
+        {
+          "ply": 8,
+          "static": [
+            "info string eval 257 (side to move, NNUE)",
+            "info string eval classical 206 (side to move)"
+          ]
+        },
+        {
+          "ply": 9,
+          "static": [
+            "info string eval -305 (side to move, NNUE)",
+            "info string eval classical -200 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 73,
+      "fen": "8/2p2pp1/p5kp/P1P5/1P6/1b2B1P1/1bNK1P1P/8 w - - 1 37",
+      "reference": "b4b5",
+      "bad": "e3d4",
+      "forced": null,
+      "bt": {
+        "best": "b4b5",
+        "score": [
+          "cp",
+          590
+        ],
+        "info": "info depth 20 seldepth 29 score cp 590 nodes 1642775 nps 77562 hashfull 93 time 21188 pv b4b5 a6b5 a5a6 b3d5 e3d4 b2d4 c2d4 g6f6 d4b5 f6e7 b5c7 d5c6 a6a7 e7d7 a7a8q c6a8 c7a8 d7c6 d2e3 c6c5"
+      }
+    },
+    {
+      "id": "short-013",
+      "ply": 58,
+      "fen": "8/1b1rqp1k/p3p1pp/1pPn4/2pRB2P/Q7/1P3PP1/4R1K1 b - - 2 29",
+      "reference": "h6h5",
+      "bad": "e6e5",
+      "forced": null,
+      "bt": {
+        "best": "h7g7",
+        "score": [
+          "cp",
+          77
+        ],
+        "info": "info depth 14 seldepth 31 score cp 77 nodes 1278404 nps 76559 hashfull 103 time 16698 pv h7g7 e4f3 h6h5 e1e5 e7d8 e5e4 d8c7 d4d2 d7d8 e4d4 b5b4 a3a2 c4c3 b2c3"
+      }
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "reference": "b2c3",
+      "bad": "e5d3",
+      "forced": "b2c3",
+      "root_static": [
+        "info string eval 650 (side to move, NNUE)",
+        "info string eval classical 96 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -345 (side to move, NNUE)",
+        "info string eval classical -116 (side to move)"
+      ],
+      "bt": {
+        "best": "b2c3",
+        "score": [
+          "cp",
+          -161
+        ],
+        "info": "info depth 16 seldepth 31 score cp -161 nodes 304384 nps 38767 hashfull 15 time 7852 pv b2c3 d3e5 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q a1a2 e2f1 a2b1 f1g2 b1c2 g2h3 c2f5 e5g4 c3b3 h8d8 f5f1 h3h4 f1h1 h4g5 h1c1 g5f5 b3b2"
+      },
+      "sf": {
+        "best": "b2c3",
+        "score": [
+          "cp",
+          -223
+        ],
+        "info": "info depth 16 seldepth 33 multipv 1 score cp -223 nodes 500546 nps 75565 hashfull 98 tbhits 0 time 6624 pv b2c3 d3e5"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -345 (side to move, NNUE)",
+            "info string eval classical -116 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval -173 (side to move, NNUE)",
+            "info string eval classical -190 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "reference": "b2c3",
+      "bad": "e5d3",
+      "forced": "e5d3",
+      "root_static": [
+        "info string eval 650 (side to move, NNUE)",
+        "info string eval classical 96 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -1074 (side to move, NNUE)",
+        "info string eval classical -394 (side to move)"
+      ],
+      "bt": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 19 seldepth 36 score cp 0 nodes 305386 nps 56144 hashfull 12 time 5439 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      },
+      "sf": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          -972
+        ],
+        "info": "info depth 16 seldepth 35 multipv 1 score cp -972 nodes 500448 nps 88842 hashfull 77 tbhits 0 time 5633 pv e5d3"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -1074 (side to move, NNUE)",
+            "info string eval classical -394 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "reference": "f4h6",
+      "bad": "e5c6",
+      "forced": "f4h6",
+      "root_static": [
+        "info string eval 114 (side to move, NNUE)",
+        "info string eval classical 17 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -272 (side to move, NNUE)",
+        "info string eval classical -103 (side to move)"
+      ],
+      "bt": {
+        "best": "f4h6",
+        "score": [
+          "cp",
+          45
+        ],
+        "info": "info depth 13 seldepth 25 score cp 45 nodes 278086 nps 29493 hashfull 32 time 9428 pv f4h6 g7h6 b3e6 d7e5 e6c8 f6g8 c8a6 b5b4 a6b5 e8c8 h3g3 c8c5 g3e5 c5e5"
+      },
+      "sf": {
+        "best": "f4h6",
+        "score": [
+          "cp",
+          370
+        ],
+        "info": "info depth 17 seldepth 27 multipv 1 score cp 370 nodes 500684 nps 57312 hashfull 105 tbhits 0 time 8736 pv f4h6 f6h7"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -272 (side to move, NNUE)",
+            "info string eval classical -103 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval 324 (side to move, NNUE)",
+            "info string eval classical 137 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "reference": "f4h6",
+      "bad": "e5c6",
+      "forced": "e5c6",
+      "root_static": [
+        "info string eval 114 (side to move, NNUE)",
+        "info string eval classical 17 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -96 (side to move, NNUE)",
+        "info string eval classical -1 (side to move)"
+      ],
+      "bt": {
+        "best": "e5c6",
+        "score": [
+          "cp",
+          104
+        ],
+        "info": "info depth 13 seldepth 24 score cp 104 nodes 118544 nps 38428 hashfull 7 time 3085 pv e5c6 e7c5 f4h6 c5d4 h6g5 h8g8 c6d4 c8b7 d4f5 e8d8 e1e6 f7e6 b3e6 f8f7 e6f7 g8f7"
+      },
+      "sf": {
+        "best": "e5c6",
+        "score": [
+          "cp",
+          171
+        ],
+        "info": "info depth 19 seldepth 24 multipv 1 score cp 171 nodes 500590 nps 33357 hashfull 106 tbhits 0 time 15007 pv e5c6 e7c5"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -96 (side to move, NNUE)",
+            "info string eval classical -1 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval 70 (side to move, NNUE)",
+            "info string eval classical -3 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-097",
+      "ply": 112,
+      "fen": "8/2p5/1p6/4n2P/p7/3N2P1/1k2K3/8 b - - 1 56",
+      "reference": "b2c3",
+      "bad": "e5d3",
+      "forced": null,
+      "bt": {
+        "best": "e5d3",
+        "score": [
+          "cp",
+          0
+        ],
+        "info": "info depth 19 seldepth 35 score cp 0 nodes 410500 nps 90441 hashfull 25 time 4539 pv e5d3 e2d3 a4a3 h5h6 a3a2 h6h7 a2a1q h7h8q b2b1 h8h1 b1a2 h1a8 a2b1 a8h1"
+      }
+    },
+    {
+      "id": "short-083",
+      "ply": 78,
+      "fen": "2rr4/7p/2P2pk1/1PQ1n1p1/4q3/4N3/P3R3/2R3K1 b - - 4 39",
+      "reference": "e5f3",
+      "bad": "d8d3",
+      "forced": "e5f3",
+      "root_static": [
+        "info string eval 55 (side to move, NNUE)",
+        "info string eval classical -58 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -17 (side to move, NNUE)",
+        "info string eval classical 73 (side to move)"
+      ],
+      "bt": {
+        "best": "e5f3",
+        "score": [
+          "cp",
+          216
+        ],
+        "info": "info depth 13 seldepth 33 score cp 216 nodes 495152 nps 34971 hashfull 26 time 14159 pv e5f3 g1f2 f3d4 e2e1 d8e8 c5c3 e4f3 f2g1 d4e2 e1e2 f3e2 c3c2 e2c2 e3c2 e8e4 c1d1 g5g4"
+      },
+      "sf": {
+        "best": "e5f3",
+        "score": [
+          "cp",
+          457
+        ],
+        "info": "info depth 18 seldepth 36 multipv 1 score cp 457 nodes 500978 nps 75767 hashfull 138 tbhits 0 time 6612 pv e5f3 g1f1"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -17 (side to move, NNUE)",
+            "info string eval classical 73 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval 230 (side to move, NNUE)",
+            "info string eval classical -57 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-023",
+      "ply": 35,
+      "fen": "r1b1qr1k/3nbpp1/p3pn1p/1p2N3/3R1B2/1BN4Q/PPP2PPP/4R1K1 w - - 0 18",
+      "reference": "f4h6",
+      "bad": "e5c6",
+      "forced": null,
+      "bt": {
+        "best": "e5c6",
+        "score": [
+          "cp",
+          141
+        ],
+        "info": "info depth 14 seldepth 30 score cp 141 nodes 919073 nps 42809 hashfull 54 time 21469 pv e5c6 e7c5 d4d3 h8g8 d3g3 h6h5 c3d5 f6d5 b3d5 d7f6 d5f3 c8b7 h3h4 b7c6"
+      }
+    },
+    {
+      "id": "short-083",
+      "ply": 78,
+      "fen": "2rr4/7p/2P2pk1/1PQ1n1p1/4q3/4N3/P3R3/2R3K1 b - - 4 39",
+      "reference": "e5f3",
+      "bad": "d8d3",
+      "forced": "d8d3",
+      "root_static": [
+        "info string eval 55 (side to move, NNUE)",
+        "info string eval classical -58 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -84 (side to move, NNUE)",
+        "info string eval classical 58 (side to move)"
+      ],
+      "bt": {
+        "best": "d8d3",
+        "score": [
+          "cp",
+          211
+        ],
+        "info": "info depth 14 seldepth 27 score cp 211 nodes 338756 nps 61337 hashfull 26 time 5523 pv d8d3 c1f1 e5f3 f1f3 e4f3 c5c2 f3g3 g1h1 g3h4 h1g1 h4e4 e3g2 e4f5 c6c7 h7h5 c2c6 f5d5"
+      },
+      "sf": {
+        "best": "d8d3",
+        "score": [
+          "cp",
+          110
+        ],
+        "info": "info depth 19 seldepth 35 multipv 1 score cp 110 nodes 500395 nps 51865 hashfull 126 tbhits 0 time 9648 pv d8d3 c1f1"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -84 (side to move, NNUE)",
+            "info string eval classical 58 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval 111 (side to move, NNUE)",
+            "info string eval classical -58 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "reference": "d5b3",
+      "bad": "d5f7",
+      "forced": "d5b3",
+      "root_static": [
+        "info string eval 165 (side to move, NNUE)",
+        "info string eval classical 23 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -58 (side to move, NNUE)",
+        "info string eval classical -11 (side to move)"
+      ],
+      "bt": {
+        "best": "d5b3",
+        "score": [
+          "cp",
+          499
+        ],
+        "info": "info depth 16 seldepth 38 score cp 499 nodes 456053 nps 51582 hashfull 36 time 8842 pv d5b3 a4g4 h2h3 g4f5 g2g4 f5f6 d1d7 e7a3 f3d4 a8d8 d7d8 f8d8 e2f3 c6d4 f3f6 g7f6"
+      },
+      "sf": {
+        "best": "d5b3",
+        "score": [
+          "cp",
+          611
+        ],
+        "info": "info depth 20 seldepth 32 multipv 1 score cp 611 nodes 500419 nps 42229 hashfull 118 tbhits 0 time 11850 pv d5b3 a4g4 h2h3 g4f5 g2g4 f5f6 e3g5 f6f3 e2f3 e7g5 c1b1 a8d8 f3g3 d7c8 d1d8 g5d8 h1d1 a7a6 g3e3 d8f6 e3e4 g7g6 e4f4 g8g7 f4c7 c6d4 c7f4 d4b3"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -58 (side to move, NNUE)",
+            "info string eval classical -11 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval 110 (side to move, NNUE)",
+            "info string eval classical 9 (side to move)"
+          ]
+        },
+        {
+          "ply": 3,
+          "static": [
+            "info string eval -67 (side to move, NNUE)",
+            "info string eval classical -12 (side to move)"
+          ]
+        },
+        {
+          "ply": 4,
+          "static": [
+            "info string eval 73 (side to move, NNUE)",
+            "info string eval classical 10 (side to move)"
+          ]
+        },
+        {
+          "ply": 5,
+          "static": [
+            "info string eval -43 (side to move, NNUE)",
+            "info string eval classical -18 (side to move)"
+          ]
+        },
+        {
+          "ply": 6,
+          "static": [
+            "info string eval 111 (side to move, NNUE)",
+            "info string eval classical 20 (side to move)"
+          ]
+        },
+        {
+          "ply": 7,
+          "static": [
+            "info string eval -82 (side to move, NNUE)",
+            "info string eval classical -16 (side to move)"
+          ]
+        },
+        {
+          "ply": 8,
+          "static": [
+            "info string eval -394 (side to move, NNUE)",
+            "info string eval classical -293 (side to move)"
+          ]
+        },
+        {
+          "ply": 9,
+          "static": [
+            "info string eval -966 (side to move, NNUE)",
+            "info string eval classical -677 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "reference": "d5b3",
+      "bad": "d5f7",
+      "forced": "d5f7",
+      "root_static": [
+        "info string eval 165 (side to move, NNUE)",
+        "info string eval classical 23 (side to move)"
+      ],
+      "child_static": [
+        "info string eval -171 (side to move, NNUE)",
+        "info string eval classical -113 (side to move)"
+      ],
+      "bt": {
+        "best": "d5f7",
+        "score": [
+          "cp",
+          73
+        ],
+        "info": "info depth 15 seldepth 35 score cp 73 nodes 344874 nps 37718 hashfull 26 time 9143 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 a8d8 d4c6 d8d7 d1d7 g2c6 e2d1 e7g5 d7f7 g5e3 f2e3"
+      },
+      "sf": {
+        "best": "d5f7",
+        "score": [
+          "cp",
+          148
+        ],
+        "info": "info depth 19 seldepth 29 multipv 1 score cp 148 nodes 500565 nps 51250 hashfull 91 tbhits 0 time 9767 pv d5f7 f8f7"
+      },
+      "sf_pv_static": [
+        {
+          "ply": 1,
+          "static": [
+            "info string eval -171 (side to move, NNUE)",
+            "info string eval classical -113 (side to move)"
+          ]
+        },
+        {
+          "ply": 2,
+          "static": [
+            "info string eval -322 (side to move, NNUE)",
+            "info string eval classical -243 (side to move)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "short-083",
+      "ply": 78,
+      "fen": "2rr4/7p/2P2pk1/1PQ1n1p1/4q3/4N3/P3R3/2R3K1 b - - 4 39",
+      "reference": "e5f3",
+      "bad": "d8d3",
+      "forced": null,
+      "bt": {
+        "best": "d8d3",
+        "score": [
+          "cp",
+          207
+        ],
+        "info": "info depth 15 seldepth 36 score cp 207 nodes 1607099 nps 37197 hashfull 115 time 43205 pv d8d3 c1f1 e5f3 f1f3 e4f3 c5c2 f3g3 g1h1 g3h4 h1g1 h4d4 c2c4 d4c4 e3c4 d3c3 c4d6 c8d8 e2d2"
+      }
+    },
+    {
+      "id": "short-077",
+      "ply": 29,
+      "fen": "r4rk1/pppbbppp/2n5/3B4/q7/P3BN2/1PP1QPPP/2KR3R w - - 1 15",
+      "reference": "d5b3",
+      "bad": "d5f7",
+      "forced": null,
+      "bt": {
+        "best": "d5f7",
+        "score": [
+          "cp",
+          89
+        ],
+        "info": "info depth 13 seldepth 29 score cp 89 nodes 745255 nps 32622 hashfull 53 time 22859 pv d5f7 f8f7 d1d7 a4g4 h1d1 g4g2 f3d4 c6d4 d1d4 e7f6 d7f7 f6d4 f7c7 g2g1 e2d1"
+      }
+    }
+  ]
+}

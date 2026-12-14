@@ -231,7 +231,8 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))
+    if ((pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
+        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
   const int orig_alpha = alpha;

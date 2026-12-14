@@ -377,7 +377,7 @@ void Search::trace_decision(U64 position_key, const char* type, const char* rule
     // Keep root events even after the bounded subtree buffer fills.
     bool replaced = false;
     for (std::size_t i = trace_lines_.size(); i > 0; --i) {
-      if (trace_lines_[i - 1].find("\\"ply\\":0") == std::string::npos) {
+      if (trace_lines_[i - 1].find("\"ply\":0") == std::string::npos) {
         trace_lines_.erase(trace_lines_.begin() + std::ptrdiff_t(i - 1));
         replaced = true;
         break;

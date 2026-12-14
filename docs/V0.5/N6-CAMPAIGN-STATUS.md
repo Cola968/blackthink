@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-14 18:43:19 local
+Updated 2026-12-14 18:58:24 local
 
-- CPU load now: 7 %; test/engine processes: none
-- free disk C: 31.1 GiB; GPU util/mem/temp: 2 %, 2909 MiB, 46.76
+- CPU load now: 6 %; test/engine processes: none
+- free disk C: 31.1 GiB; GPU util/mem/temp: 1 %, 2920 MiB, 45.03
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -14,10 +14,10 @@ Updated 2026-12-14 18:43:19 local
 - last log line: ALL DONE
 
 - newest Codex acceptance files:
+  - budget-compare-504-stockfish.jsonl (12-14 18:58)
+  - budget-compare-504.jsonl (12-14 18:51)
+  - run_504_budget_compare.py (12-14 18:46)
   - diag-src\build\guard-root-lmr-focused.json (12-14 18:16)
-  - diag-src\compare_root_lmr.py (12-14 18:16)
-  - diag-src\build\diag-results.json (12-14 17:53)
-  - diag-src\build\blackthink-diag.exe (12-14 17:53)
 
 ## Progress (maintained by Claude)
 - 14:48 status-loop paused, 11 local status commits rebased onto remote (Codex commits 181c5fb, bcf53c0 kept), backup branch backup/status-commits-20261214.

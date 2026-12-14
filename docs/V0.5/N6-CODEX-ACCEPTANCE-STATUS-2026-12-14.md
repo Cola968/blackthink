@@ -199,3 +199,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Both arms use frozen N5.1+C_R2, 1 thread, Hash 128, Move Overhead 0, paired 3+0.03 balanced openings, claim_draw=False. CorrHist=0 and Singular=0 in both; only ContHist differs.
 - Singular screen was stopped after 61 completed pairs due to 3 time forfeits in its candidate arm. SPRT stayed INCONCLUSIVE; feature is not releaseable because of the recorded timeouts. CorrHist remains rejected (H0), while the H512-vs-N5.1 match showed +52.6 Elo at H1 but cannot waive H512's 25/504 failure.
 - RTX 4070 sampled 0%, 5.32 W, 44.34 C, 1,585 MiB. No overlapping compute work. NPS/datagen speed benchmark still pending and will only run if these priority tests finish with CPU free.
+
+
+## 15-minute progress — 2026-12-14 11:45 Europe/Berlin
+
+- Continuation History: 87/400 pairs (174 games), W/D/L 32/110/32, zero forfeits, Elo 0.0, 95% interval [-29.4,+29.4], LLR -0.22. INCONCLUSIVE. Candidate HistGravity=1/ContHist=1; control HistGravity=1/ContHist=0; other toggles held off.
+- CorrHist SPRT rejected (H0) at 289 pairs; Singular test stopped at 61 pairs due three candidate-arm time forfeits and remains statistically INCONCLUSIVE. No feature is being promoted.
+- H512 direct SPRT accepted H1 (+52.6 Elo, CI [+27.4,+78.3], 213 pairs), but the network fails the mandatory dev suite (25/504 vs <=8) at both budgets. Keep the N6 quality decision as FAIL despite that strength result and mixed holdout counts.
+- RTX 4070 sampled 2%, 5.27 W, 44.47 C, 1,585 MiB. No competing jobs. NPS and datagen benchmarks remain pending until the feature test completes and CPU is free.

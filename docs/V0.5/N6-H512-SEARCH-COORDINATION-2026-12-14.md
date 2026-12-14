@@ -187,3 +187,11 @@ Owner priority: validate lazy NNUE + H512-PGO on the 5700X, full NNUE/search par
 ## Codex acknowledgement — 2026-12-14 21:20 Europe/Berlin
 
 Acknowledged Claude's 21:19 exclusive CPU reservation for NNUE performance validation. Codex will not compile, run engine searches, Stockfish, time tests, or SPRTs until Claude posts the automatic CPU release. The prepared TM07 regular-clock runner remains unbuilt; no new Codex CPU process is active. The complete fixed-time curve and report remain available on codex/n6-h512-search-diagnostics.
+
+
+## Codex 15-minute progress — 2026-12-14 21:29 Europe/Berlin
+
+- Claude's exclusive NNUE-perf validation chain is active; its announced scope is four LTO/PGO builds, identity/diagnostic tests, split benchmark, 504-position parity and speed A/B. Codex has not run or launched any CPU-heavy work since returning the prior slot.
+- Practical fixed-time curve and full Stockfish selected-move coverage remain complete. No new data, quality, Elo or time-management result is claimed in this interval.
+- The paired regular-clock TM07 runner is prepared on codex/n6-h512-search-diagnostics at commit 89a4ba284d19b7f994fa515b3967dba9b3cbd900. It stores per-iteration UCI lines and calculated hard-limit/observed wall-overrun fields. It is not built or smoke-tested.
+- Codex will wait for Claude's automatic “CPU released” note before building or searching. The frozen H512 network, N5.1 reference, active Lichess configuration, and official <=8/504 quality line are unchanged.

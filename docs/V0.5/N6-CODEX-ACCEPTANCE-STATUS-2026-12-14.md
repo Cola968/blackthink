@@ -159,3 +159,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Hashes/settings unchanged: N5.1 engine SHA 5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410; H512 net 38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9; baseline C_R2 43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5. Threads=1, Hash=128, Move Overhead=0, 3+0.03, balanced paired openings, claim_draw=False; only EvalFile differs.
 - Critical caveat unchanged: H512 scores 25/504 at both required limits vs <=8. No promotion or gate waiver. Holdout comparison remains 11 vs 14 at 25k, 12 vs 12 at 12 ms.
 - RTX 4070 sampled 2%, 5.49 W, 44.55 C, 1,585 MiB. No competing jobs, GPU work, or datagen benchmark.
+
+
+## H512-vs-N5.1 diagnostic SPRT completed — 2026-12-14 10:56 Europe/Berlin
+
+- Result: H1 accepted at 213 paired openings / 426 games. Candidate H512-25M vs frozen N5.1+C_R2: W/D/L 166/158/102, no forfeits; Elo estimate +52.6, 95% interval [+27.4,+78.3], ordered LLR +2.95 crossing H1 bound +2.94 (H0=0, H1=10, alpha/beta=.05). This confirms a strength gain in this specific 1T, 3+0.03 paired match.
+- It does **not** make H512 an accepted N6 release candidate: the mandatory 504 development suite still records 25 gross errors at each budget, exceeding <=8/504. The match is diagnostic evidence and does not waive the failed quality gate. Independent holdout remains 11 vs 14 at 25k and 12 vs 12 at 12 ms.
+- Pinned conditions: same N5.1 binary SHA 5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410; H512 SHA 38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9 vs C_R2 SHA 43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5; Threads=1, Hash=128 MB, Move Overhead=0, 3+0.03, balanced 400-opening file, claim_draw=False, max 400 pairs. Only EvalFile varied.
+- State SHA 94e6696a1b53fea9f9beb5d10464b75cfc5dfa3df5b6b5d31f427eb04f1db2b7; PGN SHA 584ecbb68cee1a40ca9073cdea1a62873767464255b67c8c7c3c6b2e0d554f5d. Files: _n6-acceptance/search-sprts/H512-25M-vs-N5.1-C_R2-3+0.03.jsonl and .pgn.
+- Next: begin isolated Singular test on the pinned N5.1+C_R2 binary. Continuation History follows only when the CPU is free. NPS and datagen speed benchmarking remain pending.

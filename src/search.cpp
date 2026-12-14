@@ -740,7 +740,6 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     ev_.pop();
     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
     if (stop) return 0;
-    if (s >= beta) trace_decision(node_key, "cutoff", "alpha_beta", "beta_cutoff", "searched_move", ply, depth, alpha, beta, static_eval, m, i, scores[j], r, depth - 1 - r + ext, s);
     if (s > best) {
       best = s;
       if (params.corr_hist) searched_best = m;

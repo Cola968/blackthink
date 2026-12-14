@@ -135,3 +135,11 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Resumable pair-state SHA-256 893dcfb5c73e4a1d6f8cd504fedefbf15deb3a742a492a17489e4d8507844611; PGN SHA-256 7fbbc61ef203a618d6c2bd5c8b60bbc1d17d05027a6d1e692c0b8b2c00d12627. Paths: _n6-acceptance/search-sprts/CorrHist-N5.1-C_R2-3+0.03.jsonl and .pgn.
 - Original managed-Ponder startup failure produced no pairs; the corrected run was uninterrupted and used the unchanged test plan. The zero-pair failed artifact remains as a zero-byte .log only and is not included in the decision.
 - H512 remains unaccepted: 25/504 on both 25k and 12 ms versus <=8. Next, perform the requested H512-vs-N5.1 strength check as diagnostic only (it cannot waive that gate), then continue the remaining isolated Singular and Continuation History tests if the time window permits. Datagen throughput remains last.
+
+
+## 15-minute progress — 2026-12-14 10:03 Europe/Berlin
+
+- CorrHist completed with H0 accepted (FAIL), 289 pairs / 578 games, 112/325/141 W/D/L, 0 forfeits, Elo -17.4 [-34.6,-0.4], LLR -2.95. It is rejected for N5.1+C_R2. Full state and PGN hashes are recorded in the previous section.
+- Direct H512-25M vs frozen N5.1+C_R2 diagnostic is active (not an acceptance pass): 33/400 pairs, 66 games, W/D/L 25/27/14, 0 forfeits, Elo +58.5 with 95% interval [-3.4,+124.3], LLR +0.54 within [-2.94,+2.94]. This is highly uncertain and explicitly INCONCLUSIVE. Only EvalFile differs; same N5.1 engine SHA, 1T, Hash 128, Move Overhead 0, 3+0.03, paired balanced openings, claim_draw=False.
+- H512 remains failed on the required 504 suite (25/504 at both budgets vs <=8); the direct match cannot reverse that result. The independent holdout remains 11 vs 14 at 25k and 12 vs 12 at 12 ms.
+- RTX 4070 sampled 1%, 5.14 W, 44.45 C, 1,585 MiB. No other compute-heavy job or datagen test is active. Singular and Continuation History screens are still pending after the diagnostic match; NPS remains pending.

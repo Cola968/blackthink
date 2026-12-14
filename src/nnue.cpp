@@ -303,19 +303,28 @@ BT_TARGET_AVX2 static void add_rows_avx2(const Network& net, std::int16_t* acc, 
 }
 
 namespace {
+BT_TARGET_AVX2 inline __m256i dense_block(const std::int16_t* acc, const std::int16_t* w, __m256i zero, __m256i qa) {
+  __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc));
+  v = _mm256_min_epi16(_mm256_max_epi16(v, zero), qa);                          // clamp(0, QA)
+  const __m256i t = _mm256_mullo_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w)));  // c*w, |.| <= 32640
+  return _mm256_madd_epi16(t, v);                                               // pair sums of c*c*w, int32 lanes
+}
+// Two independent int32 accumulators (shorter dependency chains); each is bounded by the single-accumulator bound, the final
+// reduction is in 64 bits, so the result is the same integer as the one-accumulator kernel.
 BT_TARGET_AVX2 std::int64_t dense_half_avx2(const std::int16_t* acc, const std::int16_t* w, int H) {
   const __m256i zero = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
-  __m256i sum = zero;
-  for (int i = 0; i < H; i += 16) {
-    __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
-    v = _mm256_min_epi16(_mm256_max_epi16(v, zero), qa);                          // clamp(0, QA)
-    const __m256i t = _mm256_mullo_epi16(v, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i)));  // c*w, |.| <= 32640
-    sum = _mm256_add_epi32(sum, _mm256_madd_epi16(t, v));                         // pair sums of c*c*w, int32 lanes
+  __m256i s0 = zero, s1 = zero;
+  int i = 0;
+  for (; i + 32 <= H; i += 32) {
+    s0 = _mm256_add_epi32(s0, dense_block(acc + i, w + i, zero, qa));
+    s1 = _mm256_add_epi32(s1, dense_block(acc + i + 16, w + i + 16, zero, qa));
   }
-  alignas(32) std::int32_t lanes[8];
-  _mm256_store_si256(reinterpret_cast<__m256i*>(lanes), sum);
+  for (; i < H; i += 16) s0 = _mm256_add_epi32(s0, dense_block(acc + i, w + i, zero, qa));
+  alignas(32) std::int32_t lanes[16];
+  _mm256_store_si256(reinterpret_cast<__m256i*>(lanes), s0);
+  _mm256_store_si256(reinterpret_cast<__m256i*>(lanes + 8), s1);
   std::int64_t s = 0;
-  for (int k = 0; k < 8; ++k) s += lanes[k];  // reduced in 64 bits
+  for (int k = 0; k < 16; ++k) s += lanes[k];  // reduced in 64 bits
   return s;
 }
 }  // namespace

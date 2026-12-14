@@ -8,8 +8,11 @@ namespace {
 std::atomic<bool> g_verify{false};
 std::atomic<long> g_mismatches{0};
 std::atomic<bool> g_finny{true};
+std::atomic<bool> g_lazy{false};
 }  // namespace
 void Evaluator::set_finny(bool on) { g_finny = on; }
+void Evaluator::set_lazy(bool on) { g_lazy = on; }
+bool Evaluator::lazy() { return g_lazy.load(std::memory_order_relaxed); }
 void Evaluator::set_verify(bool on) { g_verify = on; if (on) g_mismatches = 0; }
 long Evaluator::verify_mismatches() { return g_mismatches; }
 
@@ -21,14 +24,15 @@ void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
     stack_ = nnue::aligned_array<std::int16_t>(std::size_t(STACK_SIZE) * 2 * hidden_);
     finny_acc_ = nnue::aligned_array<std::int16_t>(std::size_t(2) * FINNY_SLOTS * hidden_);
     std::memset(finny_valid_, 0, sizeof(finny_valid_));
-    refreshes_ = finny_hits_ = 0;
+    refreshes_ = finny_hits_ = applied_ = evals_ = 0;
+    pushes_ = 0;
   } else {
     hidden_ = 0;
     stack_.reset();
   }
 }
 
-void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst) {
+void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst) const {
   const nnue::KingState ks = nnue::king_state(persp, ksq);
   const int slot = ks.slot();
   std::int16_t* acc = finny_acc_.get() + (std::size_t(persp) * FINNY_SLOTS + slot) * hidden_;
@@ -57,6 +61,7 @@ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* d
 void Evaluator::reset(const Position& root) {
   top_ = 0;
   if (!net_) return;
+  valid_[0] = true;
   if (net_->king_buckets()) {
     U64 bb[12];
     for (int c = 0; c < 2; ++c)
@@ -71,8 +76,11 @@ void Evaluator::reset(const Position& root) {
   }
 }
 
-void Evaluator::push(const Position& before, Move m) {
-  if (!net_) return;
+// Records the transition (top_ -> idx = top_+1) of move m: feature deltas per perspective, or a king-bucket refresh request with the after-move
+// piece bitboards. Pure function of (before, m); identical for eager and lazy mode.
+void Evaluator::build_pending(const Position& before, Move m, int idx) {
+  Pending& pd = pending_[idx];
+  pd.null_move = false; pd.refresh[0] = pd.refresh[1] = false;
   const int from = m.from(), to = m.to(), fl = m.flags();
   const int p = before.piece_on(from);
   const Color us = color_of(p);
@@ -92,45 +100,71 @@ void Evaluator::push(const Position& before, Move m) {
     sub_p[ns] = make_piece(us, ROOK); sub_s[ns++] = to - 2;
     add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
   }
-  if (net_->king_buckets()) {
-    U64 bb[12];
-    for (int c = 0; c < 2; ++c)
-      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
-    for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
-    for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
-    for (int persp = 0; persp < 2; ++persp) {
-      const int kb = before.king_sq(Color(persp));
+  const bool kb = net_->king_buckets();
+  bool bb_built = false;
+  for (int persp = 0; persp < 2; ++persp) {
+    nnue::KingState ks_new;
+    if (kb) {
+      const int kbsq = before.king_sq(Color(persp));
       const bool king_moved = p == make_piece(Color(persp), KING);
-      const int ka = king_moved ? to : kb;
-      const nnue::KingState ks_old = nnue::king_state(persp, kb), ks_new = nnue::king_state(persp, ka);
+      const int ka = king_moved ? to : kbsq;
+      const nnue::KingState ks_old = nnue::king_state(persp, kbsq);
+      ks_new = nnue::king_state(persp, ka);
       if (king_moved && ks_old.slot() != ks_new.slot()) {
-        finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
+        if (!bb_built) {  // only a king-bucket change needs the full after-move bitboards
+          U64* bb = pending_bb_[idx];
+          for (int c = 0; c < 2; ++c)
+            for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
+          for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
+          for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
+          bb_built = true;
+        }
+        pd.refresh[persp] = true; pd.ksq[persp] = ka;
         continue;
       }
-      nnue::FeatureDelta d;
-      d.n_sub = ns; d.n_add = na;
-      for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
-      for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
-      nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
     }
-    ++top_;
-    return;
-  }
-  for (int persp = 0; persp < 2; ++persp) {
-    nnue::FeatureDelta d;
+    nnue::FeatureDelta& d = pd.d[persp];
     d.n_sub = ns; d.n_add = na;
-    for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index(persp, sub_p[k], sub_s[k]);
-    for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index(persp, add_p[k], add_s[k]);
-    nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
+    for (int k = 0; k < ns; ++k) d.sub[k] = kb ? nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new) : nnue::feature_index(persp, sub_p[k], sub_s[k]);
+    for (int k = 0; k < na; ++k) d.add[k] = kb ? nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new) : nnue::feature_index(persp, add_p[k], add_s[k]);
   }
+}
+
+void Evaluator::apply_pending(int idx) const {
+  const Pending& pd = pending_[idx];
+  ++applied_;
+  for (int persp = 0; persp < 2; ++persp) {
+    if (pd.null_move) std::memcpy(acc_ptr(idx, persp), acc_ptr(idx - 1, persp), std::size_t(hidden_) * sizeof(std::int16_t));
+    else if (pd.refresh[persp]) finny_refresh(persp, pending_bb_[idx], pd.ksq[persp], acc_ptr(idx, persp));
+    else nnue::update(*net_, acc_ptr(idx, persp), acc_ptr(idx - 1, persp), pd.d[persp]);
+  }
+}
+
+void Evaluator::materialize() const {
+  if (!net_ || valid_[top_]) return;
+  int j = top_;
+  while (!valid_[j]) --j;  // valid_[0] is set by reset()
+  for (int k = j + 1; k <= top_; ++k) { apply_pending(k); valid_[k] = true; }
+}
+
+void Evaluator::push(const Position& before, Move m) {
+  if (!net_) return;
+  ++pushes_;
+  build_pending(before, m, top_ + 1);
   ++top_;
+  if (g_lazy.load(std::memory_order_relaxed)) { valid_[top_] = false; return; }
+  apply_pending(top_);
+  valid_[top_] = true;
 }
 
 void Evaluator::push_null() {
   if (!net_) return;
-  for (int persp = 0; persp < 2; ++persp)
-    std::memcpy(acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t));
+  ++pushes_;
+  pending_[top_ + 1].null_move = true;
   ++top_;
+  if (g_lazy.load(std::memory_order_relaxed)) { valid_[top_] = false; return; }
+  apply_pending(top_);
+  valid_[top_] = true;
 }
 
 void Evaluator::pop() {
@@ -139,6 +173,8 @@ void Evaluator::pop() {
 
 int Evaluator::evaluate(const Position& pos) const {
   if (!net_) return bt::evaluate(pos);
+  ++evals_;
+  materialize();
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
@@ -148,6 +184,7 @@ int Evaluator::evaluate(const Position& pos) const {
 
 bool Evaluator::top_matches_refresh(const Position& pos) const {
   if (!net_) return true;
+  materialize();
   std::vector<std::int16_t> ref(hidden_);
   int f[64];
   for (int persp = 0; persp < 2; ++persp) {

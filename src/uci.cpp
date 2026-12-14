@@ -4,6 +4,7 @@
 #include <iostream>
 #include <sstream>
 #include "eval.hpp"
+#include "evaluator.hpp"
 #include "see.hpp"
 
 namespace bt {
@@ -98,6 +99,7 @@ bool Uci::command(const std::string& line) {
     send("option name EvalFile type string default <empty>");
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
+    send("option name NNUELazy type spin default 0 min 0 max 1");  // N6 perf: lazy accumulator materialisation (bit-identical output)
     for (const auto& o : tunables())
       send(std::string("option name ") + o.name + " type spin default " + std::to_string(o.def) + " min " + std::to_string(o.lo) + " max " +
            std::to_string(o.hi));
@@ -187,6 +189,8 @@ void Uci::cmd_setoption(std::istringstream& is) {
     Evaluator::set_verify(value == "true" || value == "1");
   } else if (name == "Threads") {
     try { threads_ = int(std::clamp(std::stoi(value), 1, 64)); } catch (...) {}
+  } else if (name == "NNUELazy") {
+    Evaluator::set_lazy(value != "0" && value != "false");
   } else if (name == "Clear Hash") {
     search_.tt.clear();
   } else if (name == "EvalMode") {

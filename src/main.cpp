@@ -1,5 +1,6 @@
 #include <cstdlib>
 #include <iostream>
+#include "evaluator.hpp"
 #include "uci.hpp"
 
 int main(int argc, char** argv) {
@@ -11,7 +12,10 @@ int main(int argc, char** argv) {
       net = bt::nnue::load_file(argv[3], err);
       if (!net) { std::cerr << err << '\n'; return 1; }
     }
-    if (argc > 4 && std::string(argv[4]) == "scalar") bt::nnue::set_simd_enabled(false);  // reference kernels
+    for (int i = 4; i < argc; ++i) {
+      if (std::string(argv[i]) == "scalar") bt::nnue::set_simd_enabled(false);  // reference kernels
+      if (std::string(argv[i]) == "lazy") bt::Evaluator::set_lazy(true);         // N6 perf: lazy accumulators (bit-identical)
+    }
     bt::bench(std::cout, argc > 2 ? std::atoi(argv[2]) : 5, net);
     return 0;
   }

@@ -168,3 +168,10 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Pinned conditions: same N5.1 binary SHA 5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410; H512 SHA 38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9 vs C_R2 SHA 43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5; Threads=1, Hash=128 MB, Move Overhead=0, 3+0.03, balanced 400-opening file, claim_draw=False, max 400 pairs. Only EvalFile varied.
 - State SHA 94e6696a1b53fea9f9beb5d10464b75cfc5dfa3df5b6b5d31f427eb04f1db2b7; PGN SHA 584ecbb68cee1a40ca9073cdea1a62873767464255b67c8c7c3c6b2e0d554f5d. Files: _n6-acceptance/search-sprts/H512-25M-vs-N5.1-C_R2-3+0.03.jsonl and .pgn.
 - Next: begin isolated Singular test on the pinned N5.1+C_R2 binary. Continuation History follows only when the CPU is free. NPS and datagen speed benchmarking remain pending.
+
+
+## Technical exception — Singular screen — 2026-12-14 11:2x Europe/Berlin
+
+- The Singular=1 candidate arm recorded one time-forfeit in paired opening index 29 (game 30.1), at move 103 after a long queen-and-pawn ending; its paired baseline game ended by fivefold repetition. This is present in the resumable state and counted by the runner, not discarded. It is a real time-control failure for this match and a quality concern for the candidate feature.
+- At the snapshot there were 32 completed pairs, W/D/L 11/36/17, Elo -32.7 with interval [-93.9,+26.6], LLR -0.41, one candidate forfeit; result remains INCONCLUSIVE. Continue the same configured run; do not alter the parameter or remove the game.
+- Candidate/control differ only Singular=1 vs 0, both N5.1+C_R2, 1 thread, Hash 128, Move Overhead 0, 3+0.03. Do not promote Singular even if the eventual SPRT score looks positive unless the timeout is resolved by a separately authorized/tightly controlled follow-up.

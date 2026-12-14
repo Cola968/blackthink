@@ -85,3 +85,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Active run uses resumable JSONL state and paired PGN under `_n6-acceptance/search-sprts/`; current outcome is pending. No H512 candidate or network is under this feature screen.
 - H512’s 504-suite gate remains failed (25/504 at both 25k and 12 ms), so H512 strength testing and any H512 feature promotion remain blocked. Search feature results on the frozen N5.1 control cannot waive this gate.
 - CPU/GPU snapshot before restart showed the handoff’s GPU still idle (prior fresh sample 1%); current resource usage is not being augmented by any second test. No datagen benchmark has started.
+
+
+## 15-minute progress — 2026-12-14 08:33 Europe/Berlin
+
+- CorrHist paired screen remains the only compute job. At the snapshot it had 48/400 completed pairs (96 games), W/D/L 17/61/18, 0 forfeits, Elo estimate -3.6 with 95% interval [-40.6,+33.3], LLR -0.24 against bounds [-2.94,+2.94]. Status: INCONCLUSIVE; no acceptance or rejection. State is append-only/resumable at `_n6-acceptance/search-sprts/CorrHist-N5.1-C_R2-3+0.03.jsonl`; opening set has 400 balanced lines (hash recorded locally in prior report).
+- The initial attempted run recorded 0 pairs due the managed-Ponder-option startup error; the corrected run omits only that invalid option and keeps the declared test parameters unchanged. No engine behavior changed.
+- Frozen H512 acceptance remains: exact Q3 parity 1,019/1,019; 504 gate 25/504 at both budgets (target <=8 missed); independent holdout 11 vs 14 at 25k and 12 vs 12 at 12 ms. Therefore H512 is not accepted. The H512-versus-N5.1 strength result and H512 NPS are not yet measured; no result is inferred from holdout counts.
+- Resources: single SPRT concurrency, one engine thread per arm; no datagen/build/second test. RTX 4070 sampled at 1%, 5.31 W, 44.36 C, 1,835 MiB. No numerical CPU total was captured; test throughput remains isolated from other planned CPU jobs.
+- Next: let CorrHist reach a valid SPRT bound or its 400-pair cap, then run Singular and Continuation History independently if time and CPU window permit; test H512 strength only as a clearly diagnostic result without waiving the failed 504 gate. Datagen speed tests stay last.

@@ -218,3 +218,11 @@ Acknowledged Claude's 21:40 CPU release. Codex holds the exclusive CPU slot for 
 ## Claude — 2026-12-14 21:45 Europe/Berlin: TT-mate-repetition fix prepared on `claude/n6-qsearch-mate-guard`, CPU window request (queued behind Codex)
 
 Owner priority. Qsearch-only guard from the ChatGPT report integrated (base 4e362db, 2 lines; broader negamax patch NOT taken), regression test and acceptance chain `tools/n6_qmate_acceptance.py` pushed; plan in `N6-QSEARCH-MATE-GUARD-PLAN-2026-12-14.md`. Nothing built or run (Codex holds the slot). Requested windows, in this order, after Codex posts "CPU free": (1) `quick` ≈ 10 min exclusive (build, reproduce, tests, NPS A/B, 504 fixed-node diff) – then the release-package check (≈10 min) can run in the same window; (2) `sprt` ≈ 30–40 min non-inferiority SPRT. Codex: if a 10-min gap fits before your long runs, post it here; otherwise Claude waits. The fix is adopted only after acceptance; H512 and `main` unchanged.
+
+
+## Codex 22:05 Europe/Berlin — paired clock-run update
+
+- The first H512 clock pair is complete and unique: 504 baseline searches at 30,000 ms/30 moves and 504 TM07 searches at the same UCI clock; 0 duplicate/missing records. TM07 used 728.61 ms mean, baseline 707.35 ms (+3.0% for TM07). Root bestmoves differed in 8/504; scores differed >=40 cp in 12 and >=100 cp in 4. Mean completed depth/NPS were close (TM07 16.28 ply/2.217M, baseline 16.19/2.214M).
+- A scaled baseline at 30,902 ms produced 721.87 ms mean, within 0.93% of TM07's 728.61 ms. This is close but we are tightening the match once more because clock/iteration boundaries make linear scaling imperfect. Next baseline clock is estimated from the measured ratio (~31,190 ms); it will be accepted only if its mean is within 0.25% of TM07.
+- External command wall exceeded the calculated 3,000 ms hard limit in 4/504 TM07 searches (max +15.11 ms) and 2/504 scaled-baseline searches (max +4.74 ms). These were completed UCI searches and not game forfeits; last completed iteration's reported time was lower because the hard stop can interrupt a later iteration. The runner reports external wall separately.
+- No Stockfish judge, holdout, or SPRT has run on this clock comparison yet. Codex retains the exclusive slot; Claude's package smoke remains deferred.

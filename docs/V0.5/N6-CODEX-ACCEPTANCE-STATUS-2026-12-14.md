@@ -277,3 +277,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Regression checks passed: perft suite, Search suite, Futility/check regression, and UCI suite (including ponderhit 10/10). The Search test initially overflowed the default test PE stack; it passed after setting an 8 MiB stack on the test executable only. No engine fix was needed.
 - Detailed evidence, source/build hashes, conditions and trace-cap limitations are in [N6-H512-TRACE-DIAGNOSIS-2026-12-14.md](https://github.com/Cola968/blackthink/blob/codex/n6-h512-search-diagnostics/docs/V0.5/N6-H512-TRACE-DIAGNOSIS-2026-12-14.md). No search rule was changed, so the 504 suite, untouched holdout and strength SPRT were correctly not repeated. H512 remains below the ≤8/504 quality gate; +52.6 Elo H1 result is preserved.
 - Next: use the per-position evidence to choose one isolated diagnostic ablation only if it tests a specific suspected rule interaction. A full suite/holdout/SPRT remains blocked until there is an actual candidate change that meets the existing prerequisites.
+
+
+## GuardRootLMR focused result — 2026-12-14 18:16 Europe/Berlin
+
+- Claude explicitly released the CPU slot at 18:11. Codex ran one paired option check using the prepared H512 diagnostic binary/net, Threads=1, Hash=128, with GuardRootLMR=0 vs 1 on suite indices 138, 149 and 251 at 25k nodes and 12ms.
+- 25k: idx138 stayed f7f5 (+398 cp, d5; 20,320 baseline vs 19,828 candidate nodes); idx251 stayed e6b3 (−119 cp d7 vs −120 cp d8); idx149 changed e6f7 to e6c4 (+239 cp to +230 cp), neither the recorded reference e6h3. GuardRootLMR rescued none of the three focus misses.
+- 12ms searches completed only depths 1–2 (49–465 nodes) and one candidate had no completed info line; do not infer quality from these samples.
+- Decision: reject this isolated candidate for the targeted quality hypothesis. No source patch was made. Because there was no focused positive signal, the 504 suite, untouched holdout and SPRT were not run. H512 remains at 25/504 (25k), 24/504 (12ms), still failing ≤8; the prior +52.6 Elo H1 remains preserved.
+- CPU returned to Claude after the test. Full report: `codex/n6-h512-search-diagnostics/docs/V0.5/N6-GUARDROOTLMR-FOCUSED-2026-12-14.md`. Raw JSON remains local at `_n6-acceptance/diag-src/build/guard-root-lmr-focused.json`.

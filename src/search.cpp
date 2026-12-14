@@ -603,8 +603,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
         r = std::clamp(r, 0, depth - 2);
-        if (params.diag_no_lmr) r = 0;
       }
+      if (params.diag_no_lmr) r = 0;
     }
     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply

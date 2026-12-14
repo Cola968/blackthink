@@ -1,0 +1,66 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -10,6 +10,11 @@
+ 
+ namespace bt {
+ 
++namespace {
++struct PartialRootResult { bool old_first = false, valid = false; int old_score = 0, score = 0; Move move; };
++thread_local PartialRootResult partial_root;
++}
++
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+   if (s <= -VALUE_MATE_BOUND) return "mate -" + std::to_string((VALUE_MATE + s) / 2);
+@@ -682,6 +687,18 @@
+     ev_.pop();
+     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
+     if (stop) return 0;
++    // Root-only bookkeeping: no change to the searched tree or budget.
++    // Require the previous completed PV to have been searched FIRST at this
++    // depth, then a different full-depth PV re-search to raise alpha inside
++    // the same aspiration window by a meaningful amount.
++    if (ply == 0 && !helper_id_ && !root_restricted && pv_node) {
++      if (i == 0) { partial_root.old_first = m == root_pv_move_; partial_root.old_score = s; }
++      else if (partial_root.old_first && s > alpha && s < beta &&
++          std::abs(s) < VALUE_MATE_BOUND && std::abs(partial_root.old_score) < VALUE_MATE_BOUND &&
++          s >= partial_root.old_score + 40) {
++        partial_root.valid = true; partial_root.move = m; partial_root.score = s;
++      }
++    }
+     if (s > best) {
+       best = s;
+       if (params.corr_hist) searched_best = m;
+@@ -822,6 +839,7 @@
+       beta = std::min(res.score + delta, VALUE_INF);
+     }
+     while (true) {
++      partial_root = PartialRootResult{};
+       score = negamax(depth, alpha, beta, 0);
+       if (stop) break;
+       if (score <= alpha) {
+@@ -841,6 +859,24 @@
+       // Incomplete iteration: keep the last completed result. If even depth 1 was cut short,
+       // a move that already raised alpha there is still better than the unordered fallback.
+       if (depth == 1 && pv_len_[0] > 0) res.best = pv_[0][0];
++      else if (depth >= 2 && !helper_id_ && partial_root.valid && pv_len_[0] > 0 &&
++          pv_[0][0] == partial_root.move && std::abs(res.score) < VALUE_MATE_BOUND) {
++        // Preserve the last completed whole-root depth in res.depth. Only the
++        // selected move, its verified score and matching PV change.
++        completed_len = pv_len_[0];
++        std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
++        res.best = partial_root.move; res.score = partial_root.score;
++        if (info) {
++          info("info string partial root candidate searched at depth " + std::to_string(depth) +
++               "; last completed whole-root depth " + std::to_string(res.depth));
++          std::string line = "info depth " + std::to_string(res.depth) + " seldepth " + std::to_string(seldepth_) +
++              " score " + format_score(res.score) + " nodes " + std::to_string(nodes_) +
++              " nps " + std::to_string(nps()) + " hashfull " + std::to_string(tt.hashfull()) +
++              " time " + std::to_string(elapsed_ms()) + " pv";
++          for (int i = 0; i < completed_len; ++i) line += " " + completed_pv[i].str();
++          info(line);
++        }
++      }
+       break;
+     }
+     if (pv_len_[0] > 0) {

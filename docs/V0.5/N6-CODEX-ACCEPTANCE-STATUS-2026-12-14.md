@@ -239,3 +239,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - Diagnostic instrumentation will record only trace fields available from the source/harness; search internals are not inferable from PGN. Any uninstrumented fields will be reported as unavailable rather than fabricated. Fractional-LMR no-reduction switch still requires its focused verification before ablation results are trusted.
 - H512 remains +52.6 Elo H1 vs N5.1 but fails both 504 gates at 25/504; this remains a blocking quality failure. No training/data generation is planned.
 - Next: let the active run reach decision or 400-pair cap, then take the exclusive CPU slot for Stockfish reference scans, followed by one-at-a-time forced-move searches and rule ablations. Preserve the final holdout for final acceptance only.
+
+
+## 15-minute progress — 2026-12-14 12:30 Europe/Berlin
+
+- ContHist remains active with its original runner state and parameters. Latest persisted game record is pair index 237; last runner summary at 220 pairs / 440 games: W/D/L 91/252/97, Elo -4.7 [−24.2,+14.7], LLR −0.99, one control-arm forfeit. No boundary reached; INCONCLUSIVE while active.
+- Deep Stockfish MultiPV-2 reference analysis and Blackthink forced searchmoves for all 25 gross-miss positions remain queued until this paired SPRT ends. Existing H512 quality failure remains 25/504 at both limits, despite the separate +52.6 Elo H1 result vs N5.1.
+- The 25 FENs and baseline/candidate moves have been extracted from the existing 504 report without rerunning the suite. Reference hashes remain pinned (Blackthink binary 5f101e..., H512 net 38f96f..., N5.1 C_R2 43ee45..., Stockfish judge 45bc8e...).
+- Requested evaluation-scale coordination note was updated on claude/n51-night; Claude was asked to disclose any active calibration window and exact configuration. No overlapping calibration/test was started.
+- Next: continue the unmodified SPRT to a valid decision or 400-pair cap, then acquire the CPU slot sequentially for the all-25 Stockfish analysis and forced-move searches. No training/data generation.

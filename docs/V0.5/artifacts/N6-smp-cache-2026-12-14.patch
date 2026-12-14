@@ -1,0 +1,19 @@
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -290,9 +290,14 @@
+     for (int i = 0; i < threads_ - 1; ++i) {
+       Search& h = *helpers_[std::size_t(i)];
+       h.set_helper(i + 1);
++      const bool rebuild = h.params.lmr_base != search_.params.lmr_base ||
++                           h.params.lmr_div != search_.params.lmr_div ||
++                           h.params.cont_hist != search_.params.cont_hist;
+       h.params = search_.params;
+-      h.apply_params();
+-      h.ev_.set_network(net_);
++      if (rebuild) h.apply_params();
++      // Same network: retain the allocated accumulators and Finny cache.
++      // run() resets the root accumulator for the current position.
++      if (h.ev_.network() != net_.get()) h.ev_.set_network(net_);
+       h.ev_.set_hybrid(search_.ev_.hybrid());
+       h.tt = search_.tt.share();
+       h.stop = false;

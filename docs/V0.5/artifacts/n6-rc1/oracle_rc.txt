@@ -1,0 +1,17 @@
+SEE sign mismatch: 3rkbn1/1q6/b1n4r/ppp3p1/1P2K1Pp/N1PB3P/PQ1P4/R1B1R3 b - - 0 22 move c6b4 see=-110 oracle=100
+SEE sign mismatch: rr1k4/p5b1/1P6/3B4/2p3Pp/4n3/P3K3/RNBR4 w - - 10 46 move d5c4 see=-230 oracle=100
+SEE sign mismatch: 4q3/p6k/b1B5/b2N3p/1p3nPp/1BPP2B1/1PK1pPP1/r2R1R2 b - - 4 25 move e2e1q see=400 oracle=-50
+SEE sign mismatch: 4q3/p6k/b1B5/b2N3p/1p3nPp/1BPP2B1/1PK1pPP1/r2R1R2 b - - 4 25 move e2e1r see=400 oracle=-50
+SEE sign mismatch: 4q3/p6k/b1B5/b2N3p/1p3nPp/1BPP2B1/1PK1pPP1/r2R1R2 b - - 4 25 move e2e1b see=230 oracle=-50
+SEE sign mismatch: 4q3/p6k/b1B5/b2N3p/1p3nPp/1BPP2B1/1PK1pPP1/r2R1R2 b - - 4 25 move e2e1n see=210 oracle=-50
+SEE sign mismatch: r2q3k/pP1p2pp/8/bBp1p1N1/N7/rpPP2PP/1P1Knr2/1R5R b - - 2 17 move e2c3 see=-210 oracle=100
+SEE sign mismatch: 7q/2p3r1/p1P5/4k3/2b5/P1P2pPp/2B1nP1P/4BKR1 b - - 2 39 move e2g3 see=-210 oracle=100
+SEE sign mismatch: 7q/2p3r1/p1P5/4k3/2b5/P1P2pPp/2B1nP1P/4BKR1 b - - 2 39 move e2c3 see=-210 oracle=100
+SEE sign mismatch: q7/2p3r1/p1P5/4k3/2b5/P1P2pPp/2BBnP1P/5KR1 b - - 4 40 move e2g3 see=-210 oracle=100
+SEE sign mismatch: q7/2p3r1/p1P5/4k3/2b5/P1P2pPp/2BBnP1P/5KR1 b - - 4 40 move e2c3 see=-210 oracle=100
+SEE sign mismatch: r3k2n/pb1N1r2/np4p1/5p2/Q3PPp1/5B2/PbPN3P/5K1R w q - 1 24 move d7b6 see=-210 oracle=100
+  category in-check-at-root: value differs 67, sign differs 0
+  category move-gives-check: value differs 271, sign differs 106
+  category other: value differs 185, sign differs 20
+  category promotion-root: value differs 3, sign differs 3
+state errors 0; SEE checked 165554: exact 165028, value differs 526 (sign differs 129)

@@ -1,0 +1,48 @@
+id name Blackthink 0.4
+id author Blackthink contributors
+option name Hash type spin default 16 min 1 max 4096
+option name Threads type spin default 1 min 1 max 64
+option name Clear Hash type button
+option name Move Overhead type spin default 30 min 0 max 5000
+option name Ponder type check default false
+option name EvalFile type string default <empty>
+option name OwnBook type check default false
+option name EvalMode type combo default nnue var nnue var hybrid
+option name RFPMargin type spin default 80 min 0 max 400
+option name RFPDepth type spin default 6 min 0 max 12
+option name NMPBase type spin default 3 min 1 max 8
+option name NMPDiv type spin default 6 min 1 max 32
+option name NMPMinDepth type spin default 3 min 2 max 12
+option name LMRBase type spin default 75 min 0 max 300
+option name LMRDiv type spin default 225 min 50 max 600
+option name AspDelta type spin default 25 min 5 max 200
+option name HistGravity type spin default 1 min 0 max 1
+option name Futility type spin default 1 min 0 max 1
+option name SEEPrune type spin default 1 min 0 max 1
+option name TM07 type spin default 0 min 0 max 1
+option name GuardKingPressure type spin default 0 min 0 max 2
+option name GuardRootLMR type spin default 0 min 0 max 1
+option name ThreatFutility type spin default 0 min 0 max 1
+option name ThreatLMR type spin default 0 min 0 max 1
+option name ThreatOrdering type spin default 0 min 0 max 1
+option name ContHist type spin default 0 min 0 max 1
+option name LmrHist type spin default 0 min 0 max 1
+option name CorrHist type spin default 0 min 0 max 1
+option name CorrExcl type spin default 0 min 0 max 1
+option name CorrMinor type spin default 0 min 0 max 1
+option name CorrMajor type spin default 0 min 0 max 1
+option name CorrCont2 type spin default 0 min 0 max 1
+option name LmrAdapt type spin default 0 min 0 max 1
+option name Singular type spin default 0 min 0 max 1
+option name IIR type spin default 0 min 0 max 1
+option name LMP type spin default 0 min 0 max 1
+option name Razor type spin default 0 min 0 max 1
+option name ProbCut type spin default 0 min 0 max 1
+option name HistPrune type spin default 0 min 0 max 1
+option name QDelta type spin default 0 min 0 max 1
+option name CaptHist type spin default 0 min 0 max 1
+option name BadCaptOrder type spin default 0 min 0 max 2
+option name LmrCut type spin default 0 min 0 max 1
+option name LmrFrac type spin default 0 min 0 max 1
+option name NodeTM type spin default 0 min 0 max 1
+uciok

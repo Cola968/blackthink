@@ -1,0 +1,8 @@
+Changes relative to the frozen N6 match build (4e362db), all with regression tests, net unchanged (H512-25M):
+1. qsearch: a cached mate score is no longer reused when the repetition history can differ (false mate-in-5 / missed mate-in-3 fixed).
+2. SEE: absolutely pinned pieces cannot recapture except along the pin line; promotion by capture inside the exchange is valued.
+3. Pruning never discards a capture/move that is checkmate (qsearch SEE/delta pruning, search SEE pruning).
+4. Rule 50: reverse futility and null-move pruning are disabled close to the 100-halfmove boundary.
+5. Dead positions: bishops only, all on one square colour, are recognised as insufficient material.
+6. Search from a root position with halfmove >= 100 no longer returns the first generated move without searching.
+7. The network blackthink.bnn is loaded automatically from the executable's folder.

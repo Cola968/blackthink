@@ -1,0 +1,7 @@
+ok   TT move d1c1 is legal
+ok   TT move d1c1 is legal
+ok   baseline finds d1d8# (score 31998)
+ok   TT move d1c1 is legal
+ok   TT move d1c1 is legal
+ok   Futility=1 still finds d1d8# (score 31998)
+all passed

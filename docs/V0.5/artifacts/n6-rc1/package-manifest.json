@@ -1,0 +1,18 @@
+{
+ "label": "N6-RC1",
+ "exe_sha256": "d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58",
+ "net_sha256": "38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9",
+ "ref_exe_sha256": "5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410",
+ "checks": {
+  "handshake_first_line_is_id": true,
+  "handshake_ends_uciok": true,
+  "autoload_equals_explicit_on_8_fens": true,
+  "autoload_diffs": [],
+  "nnue_eval_parity_vs_productive_reference_exe": "{\"positions\": 512, \"differences\": 0, \"parity\": true, \"eval_differences\": 0, \"bestmove_differences\": 0}",
+  "nnue_eval_parity_pass": true,
+  "search_diff_vs_reference_info_only_(search_changed_by_design)": "{\"positions\": 512, \"differences\": 343, \"parity\": false, \"eval_differences\": 0, \"bestmove_differences\": 9}",
+  "classical_when_EvalFile_empty": true
+ },
+ "source_commit": "ce2c46a22b145a1c72c045e2d48e13d146b188cf",
+ "release_approved": false
+}

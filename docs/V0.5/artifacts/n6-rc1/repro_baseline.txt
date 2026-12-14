@@ -1,0 +1,12 @@
+info depth 1 seldepth 5 score cp -2235 nodes 83 nps 873684 hashfull 0 time 1 pv e2e4
+info depth 2 seldepth 6 score cp -2203 nodes 200 nps 1058201 hashfull 0 time 1 pv e2e4 c1d1
+info depth 3 seldepth 10 score cp -3035 nodes 954 nps 1636363 hashfull 0 time 1 pv e2e4 c1d2 f2g3 d5e4
+info depth 4 seldepth 11 score mate -4 nodes 7055 nps 2508890 hashfull 2 time 4 pv e2e4 c1d2 e4e2 d5f3 f2g1 c3c1 e2e1
+bestmove e2e4 ponder c1d2
+info depth 1 seldepth 7 score mate 5 nodes 90 nps 1764705 hashfull 0 time 0 pv b2c1
+bestmove b2c1
+Traceback (most recent call last):
+  File "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\bt-rc\tests\regression\n6_mate_repetition.py", line 30, in <module>
+    assert result[-1].split()[1]=='d5f3',result[-2:]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['info depth 1 seldepth 7 score mate 5 nodes 90 nps 1764705 hashfull 0 time 0 pv b2c1', 'bestmove b2c1']

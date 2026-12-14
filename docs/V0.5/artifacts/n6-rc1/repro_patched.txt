@@ -1,0 +1,9 @@
+info depth 1 seldepth 5 score cp -2235 nodes 94 nps 728682 hashfull 0 time 1 pv e2e4
+info depth 2 seldepth 9 score cp -2430 nodes 418 nps 1180790 hashfull 0 time 1 pv e2e4 c1d2 f2g1
+info depth 3 seldepth 11 score cp -3446 nodes 2021 nps 1824007 hashfull 1 time 1 pv e2e4 d5d2 e4e2 c1e1 f2g2
+info depth 4 seldepth 12 score mate -4 nodes 9428 nps 2434288 hashfull 3 time 4 pv e2e4 d5c5 e4d4 c5d4 f2g3 c1g1 g3h3
+bestmove e2e4 ponder d5c5
+info depth 1 seldepth 8 score cp 3351 nodes 89 nps 1508474 hashfull 0 time 1 pv d5f3 f2g1
+info depth 2 seldepth 7 score mate 3 nodes 697 nps 1878706 hashfull 0 time 1 pv d5f3 f2g1 c3c1 g1h2
+bestmove d5f3 ponder f2g1
+PASS: cached path-dependent mate did not replace genuine mate in three

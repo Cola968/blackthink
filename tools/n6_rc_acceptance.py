@@ -12,7 +12,7 @@ W = Path(__file__).resolve().parents[2]; ROOT = W / "bt-rc"; BASESRC = W / "bt-r
 H512 = W / "n51-night-2026-12-12/n6pilot/runs/h512-scratch-25m.bnn"; H256 = W / "n5-experiments/wdl-ablation/wdl-15.bnn"
 BASE = W / "n51-night-2026-12-12/n6pilot/perf/ref_h256/ref_h256.exe"   # 4e362db, production recipe (built 2026-12-14)
 SUITE = W / "bt-n6/tests/data/n5-recovery-504.csv"
-ap = argparse.ArgumentParser(); ap.add_argument("stage", choices=["quick", "sprt"]); ap.add_argument("--out", required=True); ap.add_argument("--cpu-released-confirmed", action="store_true")
+ap = argparse.ArgumentParser(); ap.add_argument("stage", choices=["quick", "sprt"]); ap.add_argument("--out", required=True); ap.add_argument("--cpu-released-confirmed", action="store_true"); ap.add_argument("--cand-exe", default=None, help="test this exact binary (e.g. the packaged exe) instead of building one")
 a = ap.parse_args()
 if not a.cpu_released_confirmed: raise SystemExit("needs an exclusive released CPU slot")
 OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
@@ -21,7 +21,7 @@ def run(*c, out=None, cwd=None, ok=(0,)):
     r = sp.run([str(x) for x in c], capture_output=True, text=True, cwd=cwd); t = r.stdout + r.stderr
     if out: Path(out).write_text(t, encoding="utf-8")
     print("rc", r.returncode, "|", " ".join(map(str, c))[:120], "|", t[-200:].replace("\n", " "), flush=True); return r.returncode
-NEW = OUT / "rc/rc.exe"
+NEW = Path(a.cand_exe) if a.cand_exe else OUT / "rc/rc.exe"
 if not NEW.exists(): run(PY, W / "bt-nnue-perf/tools/n6_pgo_build.py", "--src-root", ROOT, "--out", OUT, "--name", "rc", "--train-net", H256, "--cpu-released-confirmed")
 if a.stage == "quick":
     reg = ROOT / "tests/regression/n6_mate_repetition.py"

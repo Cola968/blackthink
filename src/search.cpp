@@ -377,6 +377,7 @@ void Search::trace_decision(U64 position_key, const char* type, const char* rule
     // ordering, static eval, window and LMR data; qsearch prune/cutoff events remain.
     if (std::strcmp(type, "node") == 0 || std::strcmp(type, "move") == 0 ||
         std::strcmp(type, "aspiration") == 0) return;
+    if (std::strcmp(type, "move_search") == 0 && reduction == 0 && ply > 2) return;
   }
   std::ostringstream o;
   o << "{\"key\":\"" << std::hex << position_key << std::dec << "\",\"type\":\"" << type

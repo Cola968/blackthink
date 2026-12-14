@@ -207,3 +207,10 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - CorrHist SPRT rejected (H0) at 289 pairs; Singular test stopped at 61 pairs due three candidate-arm time forfeits and remains statistically INCONCLUSIVE. No feature is being promoted.
 - H512 direct SPRT accepted H1 (+52.6 Elo, CI [+27.4,+78.3], 213 pairs), but the network fails the mandatory dev suite (25/504 vs <=8) at both budgets. Keep the N6 quality decision as FAIL despite that strength result and mixed holdout counts.
 - RTX 4070 sampled 2%, 5.27 W, 44.47 C, 1,585 MiB. No competing jobs. NPS and datagen benchmarks remain pending until the feature test completes and CPU is free.
+
+
+## Diagnostic switch audit — fractional LMR — 2026-12-14 11:49 Europe/Berlin
+
+- Verified against the exact N5.1 source commit 4e362dbc7bc46daf894ace680e2f42e33888a8b1 (pinned by the frozen binary's REFERENCE.json), not the older local _n5-check source. In src/search.cpp, the integer-LMR branch applies params.diag_no_lmr after clamping, but the params.lmr_frac branch computes/rounds r16 and exits without checking diag_no_lmr. Thus the “no LMR” diagnostic does not actually disable fractional LMR. Any ablation using LmrFrac=1 plus diag_no_lmr is invalid until a targeted fix is made and verified.
+- The exact binary’s advertised UCI defaults list LmrFrac but does not advertise DiagNoLmr; the source field is internal. Do not claim the binary exposes a public diagnostic UCI switch. Validate the switch via the relevant test harness/source path or add a controlled internal test later.
+- No code, binary, or active match was changed. The current ContHist SPRT continues unchanged. Once CPU is free, the diagnostic analysis must explicitly separate integer and fractional LMR and use only a verified no-LMR ablation.

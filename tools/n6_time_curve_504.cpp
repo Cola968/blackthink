@@ -192,6 +192,9 @@ bool already_done_clock(const fs::path& out, const std::string& net, int idx, co
 
 void run_clock_compare(Engine& e, const std::string& name, const std::vector<Row>& rows,
                        const fs::path& out, int limit, int clock_ms, const std::string& only_profile) {
+  // With 30 moves to go, zero increment, and zero overhead, the engine's
+  // hard limit is min(t, 3*t/30, t/3) = t/10.
+  const int hard_limit_ms = std::max(1, clock_ms / 10);
   const std::string clock = "wtime " + std::to_string(clock_ms) + " btime " + std::to_string(clock_ms) +
                             " winc 0 binc 0 movestogo 30";
   for (int idx = 0; idx < limit; ++idx) {
@@ -210,6 +213,8 @@ void run_clock_compare(Engine& e, const std::string& name, const std::vector<Row
         << ",\"fen\":\"" << json_escape(rows[idx].fen) << "\",\"category\":\"" << json_escape(rows[idx].category)
         << "\",\"profile\":\"" << profile << "\",\"clock_ms\":" << clock_ms
         << ",\"moves_to_go\":30,\"move_overhead_ms\":0,\"threads\":1,\"hash_mb\":128,\"node_tm\":0"
+        << ",\"hard_limit_ms\":" << hard_limit_ms
+        << ",\"wall_over_hard_ms\":" << std::max(0.0, r.wall_ms - hard_limit_ms)
         << ",\"bestmove\":\"" << json_escape(r.best) << "\",\"ponder\":";
       if (r.ponder.empty()) f << "null"; else f << "\"" << json_escape(r.ponder) << "\"";
       f << ",\"wall_ms\":" << r.wall_ms << ",\"info_line\":\"" << json_escape(r.info)

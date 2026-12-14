@@ -1,0 +1,18 @@
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -280,6 +280,7 @@
+   }
+   search_.stop = false;
+   search_.prepare_clock(lim.ponder);
++  const auto setup_start = std::chrono::steady_clock::now();
+   Position pos = pos_;
+   std::vector<U64> hist = history_;
+   // Lazy SMP: helpers search the same position through the shared table and are stopped when the main search is done. Fixed-node, mate and
+@@ -298,6 +299,7 @@
+       h.stop = false;
+     }
+   }
++  send("info string setup_us " + std::to_string(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - setup_start).count()));
+   thread_ = std::thread([this, pos, hist, lim, smp] {
+     std::vector<std::thread> workers;
+     if (smp) {

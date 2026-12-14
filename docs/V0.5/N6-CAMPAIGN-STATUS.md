@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-14 19:13:33 local
+Updated 2026-12-14 19:28:41 local
 
-- CPU load now: 3 %; test/engine processes: none
-- free disk C: 31.1 GiB; GPU util/mem/temp: 16 %, 3232 MiB, 50.46
+- CPU load now: 4 %; test/engine processes: none
+- free disk C: 31.0 GiB; GPU util/mem/temp: 4 %, 2998 MiB, 49.21
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -34,5 +34,7 @@ Updated 2026-12-14 19:13:33 local
 - 18:11 CPU-Slot ausdrÃ¼cklich an Codex freigegeben (GuardRootLMR-Test); Claude startet keine CPU-Jobs.
 - 18:5x Move-Overhead-PrÃ¼fung: Codex' 12ms-GuardRootLMR-LÃ¤ufe liefen mit Overhead 30 (=1 ms Budget). Wiederholung mit Overhead 0: kein Rettungseffekt (138 f7f5, 149 e6c4, 251 e6b3). GESTARTET: No-LMR-Diagnose (DiagNoLMR, Codex-Diagnosebuild) auf 28 FÃ¤lle, nolmr/run.log. CPU: Claude.
 - 19:3x Overhead- und No-LMR-Ergebnisse verÃ¶ffentlicht (64ba923+), CPU an Codex freigegeben.
+- 19:20 CPU an Codex (Antwort auf 19:17-Anfrage); Claude: NNUE-Perf-Arbeitsbereich nur Skripte/Quellcode, kein Build/Benchmark bis Freigabe.
+- 19:23 NNUE-Perf-Branch claude/n6-nnue-perf gepusht (nur Skripte/Code, nichts gemessen).
 
 No release, deployment, merge or strength claim beyond documented SPRTs. Lichess bot stays paused until N6-ACCEPTANCE.json is fully passing.

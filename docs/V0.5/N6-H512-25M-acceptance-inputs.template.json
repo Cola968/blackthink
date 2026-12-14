@@ -58,21 +58,21 @@
       "source_toggle": "SearchParams::corr_hist",
       "control": "0",
       "candidate": "1",
-      "current_delivery": "compile-time constexpr in _n5-check/src/search.hpp; not an advertised UCI option"
+      "current_delivery": "advertised runtime UCI option in the exact handed-off binary; default 0 (verified during this acceptance session)"
     },
     {
       "name": "Singular Extensions",
       "source_toggle": "SearchParams::singular",
       "control": "0",
       "candidate": "1",
-      "current_delivery": "compile-time constexpr in _n5-check/src/search.hpp; not an advertised UCI option; verify excluded-move implementation in the exact handed-off source"
+      "current_delivery": "advertised runtime UCI option in the exact handed-off binary; default 0; excluded-move behavior still needs source-level review (verified during this acceptance session)"
     },
     {
       "name": "Continuation History",
       "source_toggle": "SearchParams::cont_hist",
       "control": "HistGravity=1, cont_hist=0",
       "candidate": "HistGravity=1, cont_hist=1",
-      "current_delivery": "cont_hist is compile-time constexpr in _n5-check/src/search.hpp; not an advertised UCI option. Do not invoke the existing search_queue.py UCI arm unchanged."
+      "current_delivery": "ContHist is advertised as a runtime UCI option in the exact handed-off binary, default 0; HistGravity is also runtime, default 1. Set both explicitly for the treatment. (verified during this acceptance session)"
     }
   ],
   "gates": [

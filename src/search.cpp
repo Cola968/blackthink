@@ -371,6 +371,7 @@ void Search::trace_decision(U64 position_key, const char* type, const char* rule
                             int move_index, int order_score, int reduction, int child_depth,
                             int score, const TTEntry* tt_entry) {
   if (!trace_active_ || int(trace_lines_.size()) >= std::clamp(diag_trace_limit, 1, 10000)) return;
+  if (!diag_trace_move.empty() && ply > 0 && trace_path_[0] != trace_root_move_) return;
   std::ostringstream o;
   o << "{\"key\":\"" << std::hex << position_key << std::dec << "\",\"type\":\"" << type
     << "\",\"rule\":\"" << rule << "\",\"action\":\"" << action << "\",\"reason\":\"" << reason
@@ -837,6 +838,11 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   MoveList root;
   generate_legal(pos_, root);
   if (root.n == 0) return res;  // mate or stalemate: no move
+  trace_root_move_ = Move();
+  if (trace_active_ && !diag_trace_move.empty())
+    for (Move m : root) if (m.str() == diag_trace_move) { trace_root_move_ = m; break; }
+  if (trace_active_ && !diag_trace_move.empty())
+    trace_decision(pos_.key(), "trace_filter", "root_move", trace_root_move_ == Move() ? "not_found" : "matched", "selected_root_subtree", 0, 0, -VALUE_INF, VALUE_INF, -VALUE_INF, trace_root_move_);
   res.best = root.m[0];
   auto allowed = [&](Move m) { return limits.searchmoves.empty() ||
       std::find(limits.searchmoves.begin(), limits.searchmoves.end(), m) != limits.searchmoves.end(); };

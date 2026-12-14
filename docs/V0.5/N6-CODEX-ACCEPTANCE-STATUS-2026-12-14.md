@@ -28,3 +28,11 @@ No quality gate is waived. No claim is made that the 8/504 target or noninferior
 ## Next action
 
 Wait for the final 25M artifact manifest, Q3/parity/holdout evidence, and explicit CPU release. Continue preparation only. No extra monitor was started; Claude's existing GitHub monitor remains the status source.
+
+
+## Preparation update — 2026-12-14 07:40 Europe/Berlin
+
+- Confirmed locally: the 504 suite has 504 unique FENs and SHA-256 `34d56200d7bbaaa191011eb5a4b094e1dad84aefabb93f40abd02aae82a7d692`; the prospective holdout has 515 unique FENs and SHA-256 `4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c`. Holdout independence still requires the 25M training-manifest exclusion proof.
+- Source review found that `CorrHist`, `Singular`, and `ContHist` are compile-time constants in the inspected `_n5-check/src/search.hpp`, not advertised UCI options. The existing `search_queue.py` UCI arms must not be used unchanged; otherwise a requested treatment may be rejected or silently fail to represent the feature. Per-feature binaries/isolated source variants must be prepared from the exact handed-off source after the H512 network gates and CPU release.
+- Added the acceptance-input template `docs/V0.5/N6-H512-25M-acceptance-inputs.template.json`. Candidate hashes and release timestamp remain intentionally empty pending Claude's formal handoff.
+- No tests/builds/engine processes were launched. Claude's GPU training remains active per the 07:23 monitor; no exclusive CPU release has arrived.

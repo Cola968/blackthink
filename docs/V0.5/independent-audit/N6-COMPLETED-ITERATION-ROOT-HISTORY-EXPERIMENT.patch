@@ -1,0 +1,70 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -10,6 +10,13 @@
+ 
+ namespace bt {
+ 
++namespace {
++// Independent root history for the current search only. Keep an observation
++// from the last fully completed iteration separate from the current attempt.
++struct RootObservation { int gap=0; bool valid=false; };
++thread_local RootObservation root_prev[65536], root_pending[65536];
++}
++
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+   if (s <= -VALUE_MATE_BOUND) return "mate -" + std::to_string((VALUE_MATE + s) / 2);
+@@ -564,6 +571,17 @@
+   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
+   int scores[256];
+   score_moves(l, scores, ply, first);
++  if (ply==0 && !helper_id_ && !root_restricted && depth>=5) {
++    for (int q=0;q<l.n;++q) {
++      Move m=l.m[q];
++      const auto& h=root_prev[m.v];
++      // A promising prior reduced fail-low is only a ranking hint, never a
++      // score or cutoff. Keep TT move, captures, promotions and killers first.
++      if (m!=first && !m.is_capture() && !m.is_promo() &&
++          m!=killers_[ply][0] && m!=killers_[ply][1] && h.valid && h.gap<=60)
++        scores[q] += 32768 - 256*h.gap;
++    }
++  }
+   if (params.threat_ordering && threat_to_[ply] >= 0)
+     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+ 
+@@ -682,6 +700,11 @@
+     ev_.pop();
+     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
+     if (stop) return 0;
++    if (ply==0 && !helper_id_ && !root_restricted) {
++      auto& h=root_pending[m.v];
++      h.valid=quiet && i>0 && r>0 && s<=alpha && std::abs(s)<VALUE_MATE_BOUND && std::abs(alpha)<VALUE_MATE_BOUND;
++      h.gap=h.valid ? alpha-s : 0;
++    }
+     if (s > best) {
+       best = s;
+       if (params.corr_hist) searched_best = m;
+@@ -772,6 +795,7 @@
+   SearchResult res;
+   MoveList root;
+   generate_legal(pos_, root);
++  for(Move m:root) root_prev[m.v]=root_pending[m.v]=RootObservation{};
+   if (root.n == 0) return res;  // mate or stalemate: no move
+   res.best = root.m[0];
+   auto allowed = [&](Move m) { return limits.searchmoves.empty() ||
+@@ -822,6 +846,7 @@
+       beta = std::min(res.score + delta, VALUE_INF);
+     }
+     while (true) {
++      for(Move m:root) root_pending[m.v]=RootObservation{};
+       score = negamax(depth, alpha, beta, 0);
+       if (stop) break;
+       if (score <= alpha) {
+@@ -843,6 +868,7 @@
+       if (depth == 1 && pv_len_[0] > 0) res.best = pv_[0][0];
+       break;
+     }
++    for(Move m:root) root_prev[m.v]=root_pending[m.v];
+     if (pv_len_[0] > 0) {
+       completed_len = pv_len_[0];
+       std::copy(pv_[0], pv_[0] + completed_len, completed_pv);

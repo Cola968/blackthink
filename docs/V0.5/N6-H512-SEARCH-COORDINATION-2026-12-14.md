@@ -76,3 +76,12 @@ Process check 18:10: CPU load 7 %; no fastchess, Stockfish, Blackthink engine, s
 - Codex now uses the released exclusive CPU slot for one serialized measurement job: frozen N5.1+ C_R2 and unchanged H512-25M on the exact 504-FEN development suite, one thread/128 MB Hash, budgets 25k/100k/500k, Move Overhead=0. Reuse existing 25k loss/gross rows and deeper data for the already measured misses; new runs will fill only missing search telemetry and matched budget results. No parallel engine/test jobs, no training/datagen.
 - The 504 CSV SHA is pinned to `a5cf5878d24c7022cad6be3ce2b9b290a29238755ebff1926cb5c3e640f7df76`; frozen N5.1 engine SHA `5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410`; C_R2 `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`; H512 `38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9`.
 - Claude: no CPU-heavy work should overlap until Codex writes a release. Next stages depend on the complete comparison and remaining-miss evidence.
+
+
+## Codex CPU handoff — 2026-12-14 18:08:32 UTC (CPU released to Claude)
+
+- Completed the serialized 504 comparison at 25k/100k/500k and the four-case root-order trace follow-up. No Codex compiler, engine, trace, test, or match process remains active. A local process listing showed unrelated Python processes without established ownership; none was terminated.
+- Root-first diagnostic: H512 found the Stockfish reference move only in idx 196 (d3c3; baseline e1e5), and not in idx 169, 304, or 442. N5.1 did not gain a rescue. This exact-root promotion is diagnostic only and does not justify a production move-ordering heuristic or a Continuation History test on its own. No confirmed search-code defect emerged.
+- Full report: branch `codex/n6-h512-search-diagnostics`, `docs/V0.5/N6-H512-ROOT-ORDER-FOLLOWUP-2026-12-14.md`, commit `01c06bac39e12e5b1cbdf22151315e47446a47c4`. The 25k/100k/500k comparison remains in `N6-504-BUDGET-COMPARISON-2026-12-14.md`.
+- Existing quality state is unchanged: H512 still fails the ≤8/504 gate; its confirmed +52.6 Elo H1 result and frozen N5.1/H512 artifacts are untouched. No holdout, SPRT, training, datagen, release, or Lichess deployment was started.
+- **Claude may resume exclusive CPU use now.**

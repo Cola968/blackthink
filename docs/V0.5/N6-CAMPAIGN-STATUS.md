@@ -1,29 +1,29 @@
 # N6 campaign status (auto, read-only monitor)
 
-Updated 2026-12-14 01:22:23 local
+Updated 2026-12-14 01:37:27 local
 
-- free disk C: 23.1 GiB
-- GPU util/mem/temp: 1 %, 1759 MiB, 43.86
+- free disk C: 23.0 GiB
+- GPU util/mem/temp: 0 %, 1736 MiB, 43.73
 - campaign.json present: True
-- finished chunks (64 games each): 3568
+- finished chunks (64 games each): 3728
 - metrics: (missing)
 
 ## chain25m.log (last 14)
 ```
-{"train": 15447490, "validation": 1734667, "raw_train_rows_s": 739.6535996332167, "games": 215040, "unfinished": 9}
-{"train": 15521063, "validation": 1742618, "raw_train_rows_s": 739.7687957392415, "games": 216064, "unfinished": 9}
-{"train": 15595157, "validation": 1750757, "raw_train_rows_s": 739.9135920744923, "games": 217088, "unfinished": 9}
-{"train": 15670898, "validation": 1759221, "raw_train_rows_s": 740.1684590500073, "games": 218112, "unfinished": 9}
-{"train": 15744885, "validation": 1767720, "raw_train_rows_s": 740.3201522444697, "games": 219136, "unfinished": 9}
-{"train": 15818888, "validation": 1774403, "raw_train_rows_s": 740.5113372638986, "games": 220160, "unfinished": 9}
-{"train": 15890004, "validation": 1783043, "raw_train_rows_s": 740.5400464829916, "games": 221184, "unfinished": 10}
-{"train": 15965877, "validation": 1791349, "raw_train_rows_s": 740.6205844349669, "games": 222208, "unfinished": 10}
-{"train": 16039584, "validation": 1800385, "raw_train_rows_s": 740.7438200797286, "games": 223232, "unfinished": 10}
-{"train": 16112958, "validation": 1809740, "raw_train_rows_s": 740.718618380775, "games": 224256, "unfinished": 10}
 {"train": 16185462, "validation": 1818923, "raw_train_rows_s": 740.8255870302797, "games": 225280, "unfinished": 10}
 {"train": 16257599, "validation": 1826979, "raw_train_rows_s": 741.0132159272572, "games": 226304, "unfinished": 10}
 {"train": 16329241, "validation": 1837177, "raw_train_rows_s": 740.912823826012, "games": 227328, "unfinished": 10}
 {"train": 16402317, "validation": 1846362, "raw_train_rows_s": 741.0053577664877, "games": 228352, "unfinished": 10}
+{"train": 16476390, "validation": 1854069, "raw_train_rows_s": 741.0980353896019, "games": 229376, "unfinished": 10}
+{"train": 16551737, "validation": 1860988, "raw_train_rows_s": 741.3039003113184, "games": 230400, "unfinished": 10}
+{"train": 16623188, "validation": 1870062, "raw_train_rows_s": 741.3539326438887, "games": 231424, "unfinished": 10}
+{"train": 16697338, "validation": 1878471, "raw_train_rows_s": 741.3359346500932, "games": 232448, "unfinished": 10}
+{"train": 16775686, "validation": 1886159, "raw_train_rows_s": 741.5540720817123, "games": 233472, "unfinished": 10}
+{"train": 16849705, "validation": 1893956, "raw_train_rows_s": 741.6576333512253, "games": 234496, "unfinished": 10}
+{"train": 16923810, "validation": 1902747, "raw_train_rows_s": 741.7243787516778, "games": 235520, "unfinished": 10}
+{"train": 16998387, "validation": 1910459, "raw_train_rows_s": 741.9561316980964, "games": 236544, "unfinished": 10}
+{"train": 17074116, "validation": 1917861, "raw_train_rows_s": 742.0913333437915, "games": 237568, "unfinished": 10}
+{"train": 17146287, "validation": 1928120, "raw_train_rows_s": 741.9270551637507, "games": 238592, "unfinished": 10}
 ```
 
 No release, deployment, merge or strength claim. Teacher C_R2 is unproven in strength (SPRT vs WDL15 inconclusive).

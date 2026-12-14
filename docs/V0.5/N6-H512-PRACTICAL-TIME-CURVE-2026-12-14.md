@@ -76,3 +76,5 @@ Observed external wall time exceeded the calculated hard limit in 4/504 TM07 sea
 A 3-position regular-clock smoke passed with NodeTM off/on and valid UCI bestmoves. A full NodeTM 504 paired run was started but stopped at the owner's priority change after 169/504 completed pairs (338 rows) to return CPU to Claude. The partial result is **INCOMPLETE and not scored**; it must not be used to claim quality or strength. No continuation is currently authorized.
 
 Raw artifacts and hashes are recorded in the coordination file on `claude/n51-night`; the local NodeTM partial log remains `_n6-acceptance/nodetm-clock-paired-H512.jsonl` and contains no completed full-suite judgment.
+
+Runner follow-up: source now also supports `--clock-profile node-paired` to compare NodeTM=0/1 under regular game-clock UCI without altering the engine. Added to `tools/n6_time_curve_504.cpp` in commit `3e9390429255f7521d04eea398f10349ce76427b`. The rebuilt runner passed a 3-position smoke (6 searches); the full comparison was interrupted by the owner after 169/504 pairs and remains INCOMPLETE.

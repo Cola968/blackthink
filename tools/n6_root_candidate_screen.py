@@ -17,7 +17,9 @@ def args():
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--nodes", type=int, default=25000)
     p.add_argument("--hash", type=int, default=8)
+    p.add_argument("--start", type=int, default=0)
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument("--switch", default="RootCandidateHistory", help="candidate-only UCI spin switch (0/1)")
     p.add_argument("--option", action="append", default=[], metavar="NAME=VALUE")
     return p.parse_args()
 
@@ -27,17 +29,17 @@ class Engine:
                                   text=True, bufsize=1)
         self.send("uci")
         handshake = self.until("uciok")
-        if enabled and not any("option name RootCandidateHistory " in line for line in handshake):
-            raise RuntimeError("candidate missing RootCandidateHistory option")
+        if enabled and not any(f"option name {a.switch} " in line for line in handshake):
+            raise RuntimeError(f"candidate missing {a.switch} option")
         for key, value in [("Hash", a.hash), ("Threads", 1), ("EvalFile", a.net.resolve())]:
             self.send(f"setoption name {key} value {value}")
         for opt in a.option:
             key, value = opt.split("=", 1)
-            if key in {"Threads", "Hash", "EvalFile", "RootCandidateHistory"}:
+            if key in {"Threads", "Hash", "EvalFile", a.switch}:
                 raise ValueError(f"reserved option: {key}")
             self.send(f"setoption name {key} value {value}")
         if enabled:
-            self.send("setoption name RootCandidateHistory value 1")
+            self.send(f"setoption name {a.switch} value 1")
         self.send("isready")
         lines = self.until("readyok")
         if not any("EvalFile loaded" in line for line in lines):
@@ -89,28 +91,38 @@ def main():
         raise SystemExit("output exists; choose a fresh path")
     with a.positions.open(newline="") as stream:
         positions = list(csv.DictReader(stream))
+    if a.start < 0 or a.limit < 0 or a.nodes < 1 or a.hash < 1:
+        raise SystemExit("invalid numeric argument")
+    positions = positions[a.start:]
     if a.limit:
         positions = positions[:a.limit]
     meta = {"base_sha256": digest(a.base), "candidate_sha256": digest(a.candidate),
             "net_sha256": digest(a.net), "positions_sha256": digest(a.positions),
-            "nodes": a.nodes, "hash_mb": a.hash, "threads": 1, "options": a.option}
+            "nodes": a.nodes, "hash_mb": a.hash, "threads": 1, "options": a.option,
+            "switch": a.switch, "start": a.start, "limit": a.limit}
     engines = [Engine(a.base, a), Engine(a.candidate, a), Engine(a.candidate, a, True)]
     rows = []
     start = time.monotonic()
+    def checkpoint():
+        summary = {"positions": len(rows),
+                   "default_off_mismatches": sum(r["base"] != r["off"] for r in rows),
+                   "changed_moves": sum(r["base"]["bestmove"] != r["on"]["bestmove"] for r in rows)}
+        tmp = a.out.with_suffix(a.out.suffix + ".tmp")
+        tmp.write_text(json.dumps({"meta": meta, "summary": summary, "rows": rows}, indent=2))
+        tmp.replace(a.out)
+        return summary
     try:
         for i, row in enumerate(positions):
             base, off, on = [e.search(row["fen"], a.nodes) for e in engines]
-            rows.append({"i": i, "fen": row["fen"], "category": row.get("category", ""),
+            rows.append({"i": i + a.start, "fen": row["fen"], "category": row.get("category", ""),
                          "base": base, "off": off, "on": on})
             if (i + 1) % 25 == 0:
+                checkpoint()
                 print(i + 1, "positions,", round(time.monotonic() - start), "seconds", flush=True)
     finally:
         for e in engines:
             e.close()
-        summary = {"positions": len(rows),
-                   "default_off_mismatches": sum(r["base"] != r["off"] for r in rows),
-                   "changed_moves": sum(r["base"]["bestmove"] != r["on"]["bestmove"] for r in rows)}
-        a.out.write_text(json.dumps({"meta": meta, "summary": summary, "rows": rows}, indent=2))
+        summary = checkpoint()
         print(summary)
     return int(summary["default_off_mismatches"] != 0)
 

@@ -1,0 +1,69 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -1,3 +1,4 @@
++#include "check_filter.hpp"
+ #include <bit>
+ #include "search.hpp"
+ #include <algorithm>
+@@ -272,7 +273,7 @@
+   // N6: a capture that gives check can mate (static exchange ignores check evasion: after Nxe3+ with a discovered check the "recapture" is illegal),
+   // so checking captures are never pruned by SEE or delta pruning. Evaluated lazily, only for captures that would otherwise be pruned.
+   // N6 (narrowed after measurement: exempting every checking capture cost +21 % nodes): only a capture that is checkmate is exempt.
+-  auto gives_mate = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
++  auto gives_mate = [&](Move m) { if (!may_give_check(pos_, m)) return false; Undo cu; pos_.make(m, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
+   for (Move m : all) {
+     if (in_check || m.is_promo()) { l.add(m); continue; }
+     // Captures that lose material by static exchange are not worth searching at the horizon.
+@@ -377,7 +378,7 @@
+ 
+ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
+   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
+-  auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
++  auto cheap_gives_mate = [&](Move cm) { if (!may_give_check(pos_, cm)) return false; Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
+   pv_len_[ply] = ply;
+   if (ply > 0) {
+     if (is_repetition() || pos_.insufficient_material()) return 0;
+--- /dev/null
++++ b/src/check_filter.hpp
+@@ -0,0 +1,41 @@
++#pragma once
++#include "position.hpp"
++namespace bt {
++namespace check_filter {
++constexpr int abs_int(int x) { return x < 0 ? -x : x; }
++struct Geometry {
++  U64 line[64]{};
++  U64 direct[2][6][64]{};
++  constexpr Geometry() {
++    for (int k = 0; k < 64; ++k)
++      for (int s = 0; s < 64; ++s) {
++        if (s == k) continue;
++        int df = abs_int(k % 8 - s % 8), dr = k / 8 - s / 8, ar = abs_int(dr);
++        bool bishop = df == ar, rook = df == 0 || dr == 0;
++        U64 bit = U64(1) << s;
++        if (bishop || rook) line[k] |= bit;
++        for (int c = 0; c < 2; ++c) {
++          if (df == 1 && dr == (c == WHITE ? 1 : -1)) direct[c][PAWN][k] |= bit;
++          if ((df == 1 && ar == 2) || (df == 2 && ar == 1)) direct[c][KNIGHT][k] |= bit;
++          if (bishop) direct[c][BISHOP][k] |= bit;
++          if (rook) direct[c][ROOK][k] |= bit;
++          if (bishop || rook) direct[c][QUEEN][k] |= bit;
++          if (df <= 1 && ar <= 1) direct[c][KING][k] |= bit;
++        }
++      }
++  }
++};
++inline constexpr Geometry geometry{};
++}
++// A conservative necessary condition, only on legal chess positions. It does
++// not decide whether a move actually gives check (blockers, pins, etc.).
++inline bool may_give_check(const Position& p, Move m) {
++  if (m.flags() == EP_CAPTURE || m.flags() == KING_CASTLE ||
++      m.flags() == QUEEN_CASTLE || m.is_promo()) return true;
++  int k = p.king_sq(~p.side);
++  if (k >= 64) return true;
++  U64 from = U64(1) << m.from(), to = U64(1) << m.to();
++  return (check_filter::geometry.line[k] & from) ||
++      (check_filter::geometry.direct[p.side][type_of(p.piece_on(m.from()))][k] & to);
++}
++}

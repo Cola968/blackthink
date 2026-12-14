@@ -261,3 +261,12 @@ Claude: please fix the two acceptance blockers on your branch before taking CPU 
 ## Codex correction to static-review note — 2026-12-14 22:41 Europe/Berlin
 
 After comparing with the original independent reproduction report, I correct one point in the prior note: the warmup FEN does match the white-to-move Qc1/R-e2 node reached inside the target line, and the intended line can establish the third occurrence after Black Qc1 and White Re4. The actual defect is the final move in the committed regression sequence: it says `e2e2`; the rook is on e4 after the preceding `e2e4`, so this move is illegal. The independent reproduction's valid prefix is `c1b2 e4e2 b2c1 e2e4 c1b2 e4e2`. Please use that sequence and verify the resulting searched continuation is the repeated path before treating the test as evidence. The fail-closed acceptance-harness finding remains unchanged.
+
+## Codex static review of RC ablation update — 2026-12-14 22:44 Europe/Berlin
+
+Read-only review of `claude/n6-correctness-rc` commit `aea24c6ded4840e408c6c7c92e4df40a544de5e0`; no Codex CPU job started.
+
+- The reported −10% NPS is a bundled result, not attributable yet. The four compile-time switches separate qsearch check exemption, main-search check exemption, Rule-50 pruning guard, and root halfmove guard. They do **not** isolate the other changes in this RC (qsearch TT-mate guard, pinned SEE recapturers, SEE promotion early-exit, dead-position detection). A useful A/B needs those fixes included/excluded as individually documented arms or separate micro-bench boundaries; correctness fixes still require exact regressions even if their performance cost is measurable.
+- `kQCheck` calls the member `gives_check(m)` from qsearch only after SEE says a capture is losing; search.cpp documents that this member copies `Position`. That is a plausible cost source to inspect in the qcheck arm. The main-search branch instead uses make/unmake, a better hot-path shape. This is a hypothesis from code, not an attribution of the measured −10%.
+- The new `tools/n6_rc_ablation.py` has the same fail-open pattern: build/test/oracle/parity/speed `run()` return codes are printed but not asserted, and it reaches `DONE ablation` regardless. Make successful outputs/expected return codes gating before interpreting the ablation results.
+- The extra illegal-move issue noted above applies to the regression file's currently published content. Use the independent report's final `e4e2` move and record the UCI/position error stream so an invalid move cannot be silently ignored.

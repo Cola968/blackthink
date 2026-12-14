@@ -1,0 +1,2 @@
+NoLMR integer=80375 fractional=80375 fraction enabled=25715
+NoLMR integer=268709 fractional=268709 fraction enabled=84270

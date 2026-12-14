@@ -1,0 +1,20 @@
+{
+ "name": "ref_h256",
+ "src_root": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\bt-ref-4e362db",
+ "exe_sha256": "ac4a8f94589df4c0c817788143dd130eb3ebfcb40fb4a40293716982bcf2cc80",
+ "pgo": true,
+ "train_net_sha256": "62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19",
+ "flags": [
+  "-std=c++20",
+  "-O3",
+  "-DNDEBUG",
+  "-march=znver3",
+  "-mavx2",
+  "-flto",
+  "-static",
+  "-pthread",
+  "-Isrc",
+  "-Wl,--stack,33554432",
+  "-Wl,--threads=1"
+ ]
+}

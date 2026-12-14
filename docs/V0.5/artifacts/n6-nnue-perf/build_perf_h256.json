@@ -1,0 +1,20 @@
+{
+ "name": "perf_h256",
+ "src_root": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\bt-nnue-perf",
+ "exe_sha256": "94c0a880dc601532698af0e356e3d5ef983f0839616350f93fff2fd224f0c3ee",
+ "pgo": true,
+ "train_net_sha256": "62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19",
+ "flags": [
+  "-std=c++20",
+  "-O3",
+  "-DNDEBUG",
+  "-march=znver3",
+  "-mavx2",
+  "-flto",
+  "-static",
+  "-pthread",
+  "-Isrc",
+  "-Wl,--stack,33554432",
+  "-Wl,--threads=1"
+ ]
+}

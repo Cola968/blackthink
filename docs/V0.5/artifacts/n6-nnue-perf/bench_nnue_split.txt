@@ -1,0 +1,4 @@
+H=512 AVX2=yes perft_depth=5 search_depth=0 reps=5 table=6.3 MB
+A. update(2 sub,1 add), one perspective: hot rows 22.4 ns, cold random rows 55.5 ns
+A. evaluate (acc hot, l1w bucket varies): 28.4 ns
+B. perft walk, 363306474 leaves: M0 make/unmake+movegen 26.8 ns/leaf | M1 +push/pop 103.3 (updates 76.5 ns/node) | M2 +evaluate 140.1 (evaluate 36.9 ns/node)

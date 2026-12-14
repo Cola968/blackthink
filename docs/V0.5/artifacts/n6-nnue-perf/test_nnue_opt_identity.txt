@@ -1,0 +1,5 @@
+arch1 H64              evals 8793, king moves 0, mismatches 0
+arch2 H32 finny        evals 8793, king moves 3407, mismatches 0
+arch2 H256 no-finny    evals 8846, king moves 3442, mismatches 0
+arch2 H512 extreme     evals 8793, king moves 3407, mismatches 0
+OK

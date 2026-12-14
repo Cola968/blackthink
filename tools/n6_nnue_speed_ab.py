@@ -2,7 +2,7 @@
 """Reproducible NPS A/B for NNUE-optimised builds: `bench <depth> <net> [lazy]` (8 fixed positions, 1 thread) repeated with the
 arms in ALTERNATING order; reports per-arm NPS (median, mean, min, max, CV), the node count of every run (must be identical across arms
 -> same search tree) and the median speed-up. Needs an exclusive CPU slot (--cpu-released-confirmed); process priority normal; no other
-load. Arms: --arm NAME=EXE[:extra bench args] e.g. base=ref.exe  lazy=opt.exe:lazy"""
+load. Arms: --arm NAME=EXE[|extra bench args] e.g. base=ref.exe  lazy=opt.exe|lazy"""
 import argparse, json, re, statistics as st, subprocess, time
 from pathlib import Path
 
@@ -22,7 +22,7 @@ def main():
     if not a.cpu_released_confirmed: raise SystemExit("run only with an exclusive, released CPU slot")
     arms = {}
     for s in a.arm:
-        name, rest = s.split("=", 1); exe, *extra = rest.split(":")
+        name, rest = s.split("=", 1); exe, *extra = rest.split("|")
         arms[name] = (exe, extra)
     res = {n: [] for n in arms}
     for _ in arms: pass

@@ -1,0 +1,11 @@
+{
+ "base_exe_sha256": "fc442068964ef93bb8b099f99ce09d46f98367fbac58df10950159128108faec",
+ "opt_exe_sha256": "404a41076a7684bcd1deec93fe2aad827b68d502869451acff2c34daf531719f",
+ "net_sha256": "38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9",
+ "nodes": 25000,
+ "positions": 512,
+ "opt_options": {},
+ "differences": 0,
+ "first_differences": [],
+ "parity": true
+}

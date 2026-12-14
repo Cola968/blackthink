@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-14 17:58:03 local
+Updated 2026-12-14 18:13:11 local
 
-- CPU load now: 0 %; test/engine processes: none
-- free disk C: 31.1 GiB; GPU util/mem/temp: 36 %, 3241 MiB, 52.54
+- CPU load now: 45 %; test/engine processes: none
+- free disk C: 31.1 GiB; GPU util/mem/temp: 9 %, 3131 MiB, 50.70
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -31,5 +31,6 @@ Updated 2026-12-14 17:58:03 local
 - 17:0x Diagnose 28/28 fertig (diag/positions.jsonl, analysis.md). Neutral-Kontrolle gestartet (diag/control.log). NÃ¤chster Schritt: Auswertung + VerÃ¶ffentlichung, Ãœbergabe an Codex.
 - 17:2x Diagnose-Bericht verÃ¶ffentlicht (N6-MISS-DIAGNOSIS-2026-12-14.md, 05bf99b): Mehrheit budgetabhÃ¤ngige Wurzelwahl, RFP-Abschaltung rettet 36 %/32 % (Rauschen 9â€“12 %), keine D-Blindstelle gefunden, 6â€“7 FÃ¤lle persistent >500k. GESTARTET: einmaliger vorab festgelegter Test RFPMargin=103 (UCI-Option, Netz A0 und N5.1-Arm A beide mit 103) auf 504er-Suite 25k+12ms (quality-rfp103/run.log). CPU-Slot: Claude.
 - 17:4x RFPMargin103: A0 25/25 (default 25/24), N5.1 22/21 â†’ keine Wirkung, Hypothese nicht gestÃ¼tzt; Wert verbraucht. CPU frei zur Ãœbergabe an Codex.
+- 18:11 CPU-Slot ausdrÃ¼cklich an Codex freigegeben (GuardRootLMR-Test); Claude startet keine CPU-Jobs.
 
 No release, deployment, merge or strength claim beyond documented SPRTs. Lichess bot stays paused until N6-ACCEPTANCE.json is fully passing.

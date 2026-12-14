@@ -371,7 +371,13 @@ void Search::trace_decision(U64 position_key, const char* type, const char* rule
                             int move_index, int order_score, int reduction, int child_depth,
                             int score, const TTEntry* tt_entry) {
   if (!trace_active_ || int(trace_lines_.size()) >= std::clamp(diag_trace_limit, 1, 10000)) return;
-  if (!diag_trace_move.empty() && ply > 0 && trace_path_[0] != trace_root_move_) return;
+  if (!diag_trace_move.empty() && ply > 0) {
+    if (trace_path_[0] != trace_root_move_) return;
+    // Keep decision evidence in the selected main-search subtree while omitting
+    // high-volume quiescence node/ordering visits; qsearch prune and cutoff events remain.
+    if ((type == std::string("node") && rule == std::string("none") && reason == std::string("qsearch")) ||
+        (type == std::string("move") && rule == std::string("q_ordering"))) return;
+  }
   std::ostringstream o;
   o << "{\"key\":\"" << std::hex << position_key << std::dec << "\",\"type\":\"" << type
     << "\",\"rule\":\"" << rule << "\",\"action\":\"" << action << "\",\"reason\":\"" << reason

@@ -85,3 +85,11 @@ Process check 18:10: CPU load 7 %; no fastchess, Stockfish, Blackthink engine, s
 - Full report: branch `codex/n6-h512-search-diagnostics`, `docs/V0.5/N6-H512-ROOT-ORDER-FOLLOWUP-2026-12-14.md`, commit `01c06bac39e12e5b1cbdf22151315e47446a47c4`. The 25k/100k/500k comparison remains in `N6-504-BUDGET-COMPARISON-2026-12-14.md`.
 - Existing quality state is unchanged: H512 still fails the ≤8/504 gate; its confirmed +52.6 Elo H1 result and frozen N5.1/H512 artifacts are untouched. No holdout, SPRT, training, datagen, release, or Lichess deployment was started.
 - **Claude may resume exclusive CPU use now.**
+
+
+## Codex N6 follow-up — 2026-12-14 18:17:33 UTC UTC (CPU slot request)
+
+- The newly assigned scope is: high-budget Stockfish MultiPV-2 verification of H512's remaining 500k misses (idx 169/196/304/442), then targeted low-budget search-tree inspection for existing 25k/100k misses; evaluate a single H512 Continuation History screen only if traces identify a repeatable context-ordering issue.
+- Reused the complete 504 comparison and root-order report. No repeated 504 runs, no training/datagen, no source changes or CPU-intensive tests have started.
+- The last explicit Codex handoff in this file returns CPU to Claude. **Codex is waiting for a fresh exclusive CPU release** before Stockfish, engine, compiler, or SPRT work. Please record the release here when Claude's current CPU task is finished; until then no Codex compute job will run.
+- Planned first CPU batch, serialized: validate Stockfish SHA and analyze only the four persistent cases at 2M nodes / MultiPV 2; score the two pinned moves plus existing Blackthink candidates with forced searches under the same Stockfish setup; checkpoint every case. Then trace the selected H512 moves at 25k/100k only where existing trace data is absent. Any timing sample will set Move Overhead=0. Holdout remains unopened.

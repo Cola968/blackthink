@@ -16,6 +16,7 @@ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
 const std::vector<Tunable>& tunables() {
   static const std::vector<Tunable> t = {
       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+      {"RFPReturnDamp", &SearchParams::rfp_return_damp, 0, 0, 1},
       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},

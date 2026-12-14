@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-14 15:19:25 local
+Updated 2026-12-14 15:34:29 local
 
-- CPU load now: 7 %; test/engine processes: none
-- free disk C: 34.2 GiB; GPU util/mem/temp: 0 %, 2696 MiB, 43.70
+- CPU load now: 5 %; test/engine processes: none
+- free disk C: 34.2 GiB; GPU util/mem/temp: 0 %, 2696 MiB, 43.73
 - newest Codex acceptance files:
   - search-sprts\ContHist-N5.1-C_R2-3+0.03.pgn (12-14 13:20)
   - search-sprts\ContHist-N5.1-C_R2-3+0.03.jsonl (12-14 13:20)

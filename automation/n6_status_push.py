@@ -20,7 +20,7 @@ def once():
     camp = C / "campaign.json"
     body = ["# N6 campaign status (auto, read-only monitor)", "", time.strftime("Updated %Y-%m-%d %H:%M:%S local"), "",
             f"- free disk C: {free:.1f} GiB", f"- GPU util/mem/temp: {gpu}", f"- campaign.json present: {camp.exists()}", f"- finished chunks (64 games each): {chunks}", f"- metrics: {tail(O / 'runs' / 'h512-scratch-25m' / 'metrics.jsonl', 2)[-400:]}", "",
-            "## chain25m.log (last 14)", "```", tail(O / "chain25m.log", 14)[-2500:], "```", "",
+            "## train25m.log (last 14)", "```", tail(O / "train25m.log", 14)[-2500:], "```", "",
             
             "No release, deployment, merge or strength claim. Teacher C_R2 is unproven in strength (SPRT vs WDL15 inconclusive).", ""]
     DOC.write_text("\n".join(body), encoding="utf-8")

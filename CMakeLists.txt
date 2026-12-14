@@ -67,3 +67,7 @@ endif()
 add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
 target_link_libraries(test_n6_correctness bt_core)
 add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)
+
+add_executable(test_n6_root_candidate tests/test_n6_root_candidate.cpp)
+target_link_libraries(test_n6_root_candidate bt_core)
+add_test(NAME n6_root_candidate COMMAND test_n6_root_candidate)

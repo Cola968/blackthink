@@ -79,6 +79,7 @@ struct SearchParams {
   // Threat awareness (N5.1): a confirmed threat = the capture found by the opponent after a FAILED null move (SEE-winning). ThreatFutility: such a threat-addressing quiet move
   // (evades, blocks, or newly defends the threatened square) is not futility-pruned; ThreatLMR: its reduction is one ply smaller (only when r >= 2); ThreatOrdering: +bonus in move ordering. Separate switches.
   int threat_futility = 0, threat_lmr = 0, threat_ordering = 0;
+  int root_candidate_history = 0; // prioritize up to two competitive alternatives from the last completed iteration
   int guard_root_lmr = 0;      // cap root quiet reductions at one ply (package anti-blunder), default off
   int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
   int razor_margin = 250;
@@ -167,6 +168,9 @@ class Search {
   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;
+  struct RootTrial { Move move; int score; };
+  std::vector<RootTrial> root_trials_; // only the current aspiration attempt
+  Move root_candidates_[2]; // hints, never scores or bounds
   std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
   Move prev_best_;
   int stable_iters_ = 0;

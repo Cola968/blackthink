@@ -24,6 +24,7 @@ const std::vector<Tunable>& tunables() {
       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
       {"TM07", &SearchParams::tm07, 0, 0, 1},
       {"GuardKingPressure", &SearchParams::guard_king_pressure, 0, 0, 2},
+      {"RootCandidateHistory", &SearchParams::root_candidate_history, 0, 0, 1},
       {"GuardRootLMR", &SearchParams::guard_root_lmr, 0, 0, 1},
       {"ThreatFutility", &SearchParams::threat_futility, 0, 0, 1},
       {"ThreatLMR", &SearchParams::threat_lmr, 0, 0, 1},

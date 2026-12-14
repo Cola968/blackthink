@@ -22,7 +22,7 @@ static Result probe(const char* fen, int beta, bool damp) {
 }
 
 int main() {
-  const char* won = "7k/8/8/8/8/8/1Q6/K7 w - - 0 1";
+  const char* won = "7k/8/8/8/8/8/2Q5/K7 w - - 0 1";
   auto raw = probe(won, 1, false);
   auto damp = probe(won, 1, true);
   if (raw.nodes != 1 || damp.nodes != 1 || raw.score <= 1 ||
@@ -34,7 +34,7 @@ int main() {
   const char* stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   if (probe(stalemate, -10000, false).score != 0 || probe(stalemate, -10000, true).score != 0)
     return 2;
-  const char* near50 = "7k/8/8/8/8/8/1Q6/K7 w - - 99 1";
+  const char* near50 = "7k/8/8/8/8/8/2Q5/K7 w - - 99 1";
   auto a = probe(near50, 1, false), b = probe(near50, 1, true);
   if (a.score != b.score || a.nodes != b.nodes) return 3;
   std::printf("ok RFP bound remains >= beta (%d -> %d), stalemate and rule-50 guards preserved\n",

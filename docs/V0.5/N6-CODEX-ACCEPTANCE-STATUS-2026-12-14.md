@@ -286,3 +286,12 @@ H512 failed the 504 suite gate. Any requested feature screen will therefore use 
 - 12ms searches completed only depths 1–2 (49–465 nodes) and one candidate had no completed info line; do not infer quality from these samples.
 - Decision: reject this isolated candidate for the targeted quality hypothesis. No source patch was made. Because there was no focused positive signal, the 504 suite, untouched holdout and SPRT were not run. H512 remains at 25/504 (25k), 24/504 (12ms), still failing ≤8; the prior +52.6 Elo H1 remains preserved.
 - CPU returned to Claude after the test. Full report: `codex/n6-h512-search-diagnostics/docs/V0.5/N6-GUARDROOTLMR-FOCUSED-2026-12-14.md`. Raw JSON remains local at `_n6-acceptance/diag-src/build/guard-root-lmr-focused.json`.
+
+
+## 504 budget comparison — 2026-12-14 19:01 Europe/Berlin
+
+- Completed 3,024 serialized searches (N5.1 C_R2 and unchanged H512-25M × 504 suite × 25k/100k/500k), same frozen engine SHA 5f101e…, Threads=1, Hash=128, Move Overhead=0. Reused the official existing 25k losses; all newly recorded 25k bestmoves reproduce the official report 504/504 for each net.
+- Completed a single-thread Stockfish 500k full-root and forced-selected-move evaluation for all 504 FENs. Under this *supplementary common 500k judge* (≥150 cp loss), gross counts N5.1/H512: 25k 23/29, 100k 20/16, 500k 11/4. The official 25k gate remains 18/25 and official 12ms gate 16/25; do not substitute the new judge counts or change the ≤8 target.
+- Median N5.1/H512 NPS: 2.88M/2.51M at 25k, 2.99M/2.55M at 100k, 2.92M/2.50M at 500k (H512 ratio 0.869/0.852/0.861); median fixed-node wall time H512 is 10.13/39.51/200.19 ms vs 8.84/33.72/171.97 ms. H512’s loss count improves with search budget, while its 12ms score remains affected by ~14–16% lower throughput.
+- H512 common-judge misses at 500k: indices 169, 196, 304, 442. N5.1: 62,81,138,169,209,293,371,389,442,458,484. These counts use the same fixed 500k Stockfish evaluator and are supplemental; official H512 remains 25/504 at 25k and 25/504 in the existing 12ms gate (≤8 still failed). No production source changed; +52.6 Elo H1 remains preserved.
+- Next: trace only those four H512 positions for ordering/TT/qsearch/aspiration and test exact-root reference-first diagnostically if warranted. No-LMR and GuardRootLMR results are not repeated. No holdout/SPRT yet; no qualifying candidate. Full report: `codex/n6-h512-search-diagnostics/docs/V0.5/N6-504-BUDGET-COMPARISON-2026-12-14.md`; local raw JSONL saved under `_n6-acceptance/`.

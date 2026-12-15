@@ -1,0 +1,40 @@
+{
+ "selection_rows": 68842,
+ "dispositions": {
+  "40000": {
+   "accepted": 64815,
+   "large_score": 2886,
+   "mate": 1141
+  },
+  "400000": {
+   "accepted": 63840,
+   "large_score": 3502,
+   "mate": 1500
+  }
+ },
+ "pack40k": {
+  "records_checked": 63840,
+  "bytes_checked": 2042880,
+  "manifest_sha256": "0bee60786775a87ca653503eba1d52ee7d5e07f9ab8d8d70e19d97103511e837",
+  "label_receipt_sha256": "15fb5a216bf4015eccc27465068473070e46c87509c2fd784c5e3ea90d9a4c94",
+  "result": "PASS"
+ },
+ "pack400k": {
+  "records_checked": 63840,
+  "bytes_checked": 2042880,
+  "manifest_sha256": "d4affdddd36be1c764eeebb6e6cab235fde7f8a127cd3e939811fea5a526a231",
+  "label_receipt_sha256": "76a7e40869d8196ae745354b10a0b8f8a809232b37d6b09b6b5159b4baef6df6",
+  "result": "PASS"
+ },
+ "status": "PASS_FULL_BYTE_RECONCILIATION",
+ "limitations": [
+  "selection replay vs source PGN performed by selection loader/recheck, not a second independent implementation",
+  "labels are same-teacher self-consistency, not independent truth",
+  "Lichess engine-assisted accounts cannot be excluded",
+  "raw label files hash-bound: see label_file_sha256"
+ ],
+ "label_file_sha256": {
+  "labels-0-10000.jsonl": "6c9c4e351c3fe32e55c509744645c1648721f5aa1952ad26f969f6cb1ae0f495",
+  "labels-10000-68842.jsonl": "585dbbcd6d30b1ff4f993c7ddf10c5b71eccf5f77165aca8cb37e26fa02ce80a"
+ }
+}

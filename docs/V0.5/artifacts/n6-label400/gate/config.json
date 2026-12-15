@@ -1,0 +1,13 @@
+{
+ "exe": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/n6pilot/rc-package1/package/blackthink.exe",
+ "judge": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/stockfish/stockfish/stockfish-windows-x86-64-universal.exe",
+ "nets": {
+  "A": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/n6pilot/runs/h512-scratch-25m.bnn",
+  "N51": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/blackthink-publish/_references/N5.1-C_R2-449H1-2026-12-13/C_R2-calibrated.bnn",
+  "L40S": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/n6pilot/label400/train40k/score-only.bnn",
+  "L40W": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/n6pilot/label400/train40k/wdl-control.bnn",
+  "L400S": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/n6pilot/label400/train400k/score-only.bnn",
+  "L400W": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/n6pilot/label400/train400k/wdl-control.bnn"
+ },
+ "options": {}
+}

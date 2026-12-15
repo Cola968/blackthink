@@ -82,3 +82,18 @@ These are corrections to diagnostic ablations, not fixes to production move sele
 3. Continue the static causal analysis of available per-miss traces; require a trace-supported mechanism and one-rule-at-a-time counterfactual before proposing a production change.
 4. The diagnosed WDL target reversals remain a plausible training-objective mechanism, not a confirmed cause for individual errors. No training is approved or started.
 5. No release or production change is recommended.
+## 16:20–16:30 MEZ — read-through of existing root-first counterfactuals
+
+No new engine search was run. I parsed the already saved `_n6-acceptance/diag-src/build/persistent-root-order-traces.json` (created 2026-12-14) and verified its artifact hashes locally: diagnostic binary SHA-256 `ba647fa88c0d9edbcf1508babb90e4745f7da6b7b59469dac1a990634ae6398d`; H512 net SHA-256 `38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9`. Its conditions were 1 thread, Hash 128 MB, Move Overhead 0, and a `go nodes 500000` cap.
+
+At that 500k cap, reference-first ordering changed the H512 root choice only in case 196 among the four previously measured persistent cases:
+- 169: `b1b4 -> b1b4` (no rescue; reference `g2g3`).
+- 196: `e1e5 -> d3c3` (rescued; reference `d3c3`).
+- 304: `e7g6 -> e7g6` (no rescue; reference `e6f4`).
+- 442: `d5f4 -> d5f4` (no rescue; reference `d5f6`).
+
+This is evidence that root move coverage can matter in an individual position, not evidence for a general production ordering change. The stored per-run `nodes` values are the last completed UCI `info depth` counts; the runner did not expose `SearchResult.nodes` after an interrupted final iteration. Therefore they are not exact consumed-node totals and are not used to claim fixed-node parity. The actual command cap was the same in both runs. The 25k targeted counterfactual has been prepared at `_n6-acceptance/trace_root_coverage_6x_25k.py`, parsed for syntax/configuration only, and has not run. A new CPU request is on `claude/n51-night` commit `94c3fe2fa19139d8cfec91cb15abb461740827a1`; Codex will not start it until Claude confirms the slot.
+
+## Training host-test availability
+
+The configured Python 3.12 interpreter does not have `torch`, `numpy`, or `python-chess` installed. Thus the guarded residual optimizer host tests cannot run in this environment without installing dependencies; no dependencies were installed and no training was started. Historical data remains quarantined, with no verified independent human-game training pack in this workspace.

@@ -1,0 +1,21 @@
+4:  dir: C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-publish\lichess\engines\n4b-v5a
+5:  name: blackthink.exe
+6:  debug: false
+7:  working_dir: C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-publish\lichess\engines\n4b-v5a
+8:  protocol: uci
+9:  ponder: false
+10:  polyglot:
+78:    Hash: 128
+79:    Move Overhead: 30
+80:    EvalFile: C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-publish\lichess\engines\n4b-v5a\N4b-B1.bnn
+81:  silence_stderr: false
+82:abort_time: 30
+83:fake_think_time: false
+84:rate_limiting_delay: 0
+85:move_overhead: 350
+86:max_takebacks_accepted: 0
+87:quit_after_all_games_finish: false
+88:correspondence:
+89:  move_time: 60
+90:  checkin_period: 300
+91:  disconnect_time: 150

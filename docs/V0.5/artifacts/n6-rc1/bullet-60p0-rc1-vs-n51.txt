@@ -1,0 +1,9 @@
+candidate C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\n51-night-2026-12-12\n6pilot\rc-package1\package\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\n51-night-2026-12-12\\n6pilot\\runs\\h512-scratch-25m.bnn', 'Move Overhead=100']
+baseline  C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\blackthink-publish\_references\N5.1-C_R2-449H1-2026-12-13\blackthink-n51.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\blackthink-publish\\_references\\N5.1-C_R2-449H1-2026-12-13\\C_R2-calibrated.bnn', 'Move Overhead=100']
+tc 60+0, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 60, SPRT elo0=0.0 elo1=30.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 13/23/4  penta [0, 1, 11, 6, 2]  Elo +79.5 [+21.9, +141.9]  LLR +2.29 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs   35 games   70  W/D/L 23/39/8  penta [0, 3, 17, 12, 3]  Elo +75.6 [+30.4, +123.5]  LLR +3.51 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs   33 games   66  penta [0, 3, 16, 11, 3]  Elo +74.8 [+27.5, +125.0]  LLR +3.16 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 33 (LLR +3.16); contiguous pairs 35, finished pairs 35
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 2471 s

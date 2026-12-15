@@ -1,0 +1,8 @@
+candidate C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\n51-night-2026-12-12\n6pilot\rc-package1\package\blackthink.exe ['EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\n51-night-2026-12-12\\n6pilot\\runs\\h512-scratch-25m.bnn', 'Move Overhead=100']
+baseline  C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\stockfish\stockfish\stockfish-windows-x86-64-universal.exe ['Move Overhead=100', 'UCI_LimitStrength=true', 'UCI_Elo=3000', 'Threads=1', 'Hash=64']
+tc 60+0, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 30, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 16/19/5  penta [0, 3, 7, 6, 4]  Elo +98.1 [+21.5, +185.5]  LLR +1.20 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs   30 games   60  W/D/L 20/31/9  penta [0, 7, 9, 10, 4]  Elo +64.4 [+2.6, +130.6]  LLR +1.10 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: INCONCLUSIVE; contiguous pairs 30, finished pairs 30
+classic-verdict: INCONCLUSIVE (LLR of all finished pairs; informational, not the decision)
+verdict: INCONCLUSIVE   wall time 2118 s

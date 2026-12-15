@@ -1,0 +1,59 @@
+{
+  "config": {
+    "engine_sha256": "5f101e9260f516e0de9bde658f3d76045801d3ead2be402bc7102dd670277410",
+    "hash_mb": 16,
+    "net_sha256": "43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5",
+    "nodes": 40000,
+    "qc_nodes": 100000,
+    "search_params": {
+      "CorrHist": 0,
+      "GuardKingPressure": 0,
+      "IIR": 0,
+      "Singular": 0,
+      "TM07": 1,
+      "ThreatLMR": 1,
+      "ThreatOrdering": 1
+    },
+    "source_manifest_sha256": "7769e7bc8cf3616f19b77b2531c233b50813092b03ad62103bffac82eb330ae1",
+    "threads": 1
+  },
+  "deeper_same_teacher_sample": {
+    "train": {
+      "bestmove_changes": 14,
+      "deep_missing": 0,
+      "finite_pairs": 64,
+      "mae_cp": 7.453125,
+      "max_abs_cp": 45,
+      "sample": 64,
+      "sign_changes": 5
+    },
+    "validation": {
+      "bestmove_changes": 12,
+      "deep_missing": 0,
+      "finite_pairs": 64,
+      "mae_cp": 13.375,
+      "max_abs_cp": 73,
+      "sample": 64,
+      "sign_changes": 2
+    }
+  },
+  "excluded_game_hashes_sha256": "b2fd76d1a23fb57be3739633d9f3fd86dc72399ee37f10c9136f89bf66e23717",
+  "label_filters": {
+    "accepted": 69159,
+    "large_score": 4082,
+    "mate": 1747,
+    "tactical_bestmove": 24725
+  },
+  "label_qc_passed": false,
+  "pack_manifest_sha256": "49bdf22bb98a4e726e2d63847b00939c2c36dec4005103f439436e4935b6ea8d",
+  "rows": {
+    "train": 62336,
+    "validation": 6823
+  },
+  "scope": "Deeper same-teacher consistency only, not independent truth or release approval.",
+  "selection_exclusion_sha256": [
+    "a5cf5878d24c7022cad6be3ce2b9b290a29238755ebff1926cb5c3e640f7df76",
+    "4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c",
+    "22a4be6c2b1bb61a4545a60bf589ba53623d34d25c3863462c5fd00897d5c297"
+  ]
+}

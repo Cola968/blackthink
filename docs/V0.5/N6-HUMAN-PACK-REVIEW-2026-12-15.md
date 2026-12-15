@@ -1,0 +1,22 @@
+# Prüfdokument: experimentelles Trainingspaket „human-pack-lichess-2026-10“ (Stand 2026-12-15, Claude)
+
+Status: **Freigabe ausstehend (Eigentümer).** Alle Flags in `human-receipt.DRAFT-UNSIGNED.json` stehen auf `false`; sie werden erst nach ausdrücklicher Bestätigung des Eigentümers gesetzt. Keine Freigabe für Release, Lichess oder große Kampagne — ausschließlich experimentelles Pilot-Trainingspaket.
+
+## Paket
+manifest sha256 `49bdf22b…6ea8d` (train-00000.btd 62,336 Zeilen sha 49ff328d…; validation-00000.btd 6,823 Zeilen sha 02950fc3…); Auswahl-Manifest sha 7769e7bc…; PGN sha 641b4c68… (aus Lichess 2026-10, erste 314,572,800 Bytes, sha 8c90492f…); Teacher: N5.1 exe 5f101e92… + C_R2 43ee459a…, 40k Knoten, 1 Thread, 16 MiB Hash, 7 feste Suchflags; Status laut Manifest `quarantine-awaiting-human-qc`.
+
+## Kriterium 1 — game_split_verified
+Nachweis: `verify_pack.out` (Skript `verify_pack.py`, ruft `load_selection` + `recheck_exclusions` des Importers auf): Spiele Train 6,263 / Validierung 689, **Überlappung 0**; Split pro Partie deterministisch aus SHA des Trajektorien-Hashs (`split_for`, vom Loader neu berechnet und geprüft); **0 Positions-Schlüssel (inkl. Spiegelung) in beiden Splits**. Ergebnis: bestanden.
+
+## Kriterium 2 — source_game_independence_verified
+Nachweise: Quelle Lichess Open Database (CC0), nur Menschen-Kopfzeilen geprüft: PGN enthält 8,159 Partien, davon `Title "BOT"`: 0, `[FEN`: 0, Engine-Kommentare `[%eval`: 0, Termination Normal: 8,159; Filter standard/beide Elo ≥ 2200/Bedenkzeit ≥ 180 s; kein Spielername „blackthink“ (Importer lehnt ab); Blackthink-Selbstspiel und das ursprüngliche 25M-Paket sind nicht beteiligt. Trajektorien-Duplikate werden vom Importer verworfen; 0 Treffer gegen 1,674 gesperrte Partien-Hashes.
+**Ausdrückliche Einschränkung: Unentdecktes Cheating / Engine-Unterstützung einzelner Lichess-Konten kann anhand der Lichess-Daten nicht vollständig ausgeschlossen werden. Weder Elo noch Kopfzeilen beweisen Menschlichkeit. Die „Unabhängigkeit“ bedeutet hier: keine Blackthink-/Selbstspiel-/Bot-Partien und keine Überschneidung mit Test-Partien — nicht „nachweislich frei von Engine-Einfluss“.** Zusätzlich: Dev-504 besitzt keine Trajektorienmetadaten (nur Positionsschlüssel-Ausschluss möglich); die 515-Suite liefert Partien-Hashes, aber nach deren eigener Definition, daher unbewiesen, dass sie dieselbe Hash-Funktion nutzt (Lichess-Partien kollidieren praktisch ohnehin nicht mit Selbstspielpartien).
+
+## Kriterium 3 — holdout_exact_and_mirror_excluded
+Nachweis: `verify_pack.out`: **0 Suite-Treffer** (exakt oder gespiegelt, Modell-Schlüssel = Brettstellung + Seite) gegen Dev-504 (sha a5cf5878…), historische 515 (sha 4555d25d…) und das neue versiegelte Menschen-Holdout (600 Stellungen aus den letzten 1,159 gefilterten Partien, die der Auswahl nie vorlagen; sha 22a4be6c…); 0 Treffer gegen gesperrte Partien; Hashes der Ausschlussdateien sind im Auswahl-Manifest fixiert und wurden erneut gegen die Dateien geprüft. Einschränkung: Das 515-Holdout ist bereits an einem gespiegelten Schlüssel im Altpaket exponiert (nicht dieses Paket); gilt nur für Modellschlüssel, nicht für Spielgeschichte. Ergebnis: bestanden.
+
+## Kriterium 4 — label_qc_passed
+Nachweis `qc.json` (sha 697137b2…): Label-Filter: 99,713 → 69,159 akzeptiert; verworfen 24,725 taktischer Bestzug (Schlag/Umwandlung), 4,082 |Score| > 1000 cp, 1,747 Matt. Gleicher-Teacher-Nachprüfung bei 100k Knoten (je 64 Stichproben, keine fehlenden): Train MAE 7.45 cp, max 45 cp, Vorzeichenwechsel 5/64, Bestzugwechsel 14/64; Validierung MAE 13.38 cp, max 73 cp, Vorzeichenwechsel 2/64, Bestzugwechsel 12/64. Alle Labels sind eigene Blackthink-Teacher-Werte (kein Stockfish, keine externen Gewichte). **Einschränkungen:** nur Konsistenz derselben Engine bei höherem Budget, **kein unabhängiger Wahrheitsbeleg**; Stichprobe nur 64 je Split; das Paket enthält durch den Filter **nur ruhige Stellungen** (taktische Bestzüge ausgeschlossen) — Patzer-relevante taktische Stellungen sind unterrepräsentiert; nur ~62k Trainingszeilen → bei Batch 2048 etwa 30 Optimizer-Schritte pro Epoche (nur gerichteter Pilot); `qc.json` selbst trägt `label_qc_passed:false` (Werkzeug-Standard, nicht freigegeben). Ergebnis: Schwellen des Dokuments (keine fehlenden Tiefenwerte, endliche Paare) erfüllt; bestanden als Pilot-QC.
+
+## Offen
+Eigentümerbestätigung; danach `human-receipt.json` mit gesetzten Flags und Vermerk „vom Eigentümer am … bestätigt“, Dry-Run, A/B-Training.

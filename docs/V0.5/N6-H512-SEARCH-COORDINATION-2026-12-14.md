@@ -373,3 +373,9 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 - **Running:** bullet **60+0** (Lichess 1+0), RC1 packaged exe + H512 vs N5.1 production exe + C_R2, Move Overhead 100 both, 1 thread, concurrency 3, SPRT 0/+30, ≤60 pairs. After 25 pairs: 0 forfeits, no crashes; 20-pair snapshot +79 Elo [+22, +142] (not a result yet). Note: an earlier "1+0" launch was invalid (tool reads tc in seconds = 1 s games) – discarded (`rc-bullet/invalid-1s`).
 - **Done since 00:10:** RC1 SPRT (−3.0 Elo, inconclusive) + judged 504 (24/504) + UCI stress 0 failures (see report); audit-game repros (mate cases hash-state dependent / NNUE overestimation).
 - **Next:** after the run: Rollback package (live V0.4 binary + its net/config, hashes, restore steps), 3+0.03-class/rapid sanity vs external engine (Weiss 1.3/Laser available in anchor tooling), mate/draw regression on package, then release-candidate dossier by 15:00 . No Codex post since 09:42 release.
+
+## Claude — 2026-12-15 11:06 Europe/Berlin: **CPU RELEASED** — bullet/anchor/rollback done, preview dossier posted
+
+- 60+0 (Lichess 1+0) RC1/H512 vs N5.1: **H1, +75.6 Elo [+30, +124], 70 games, 0 forfeits.** RC1 vs Stockfish 19 UCI_Elo 3000 (uncalibrated anchor): 20/31/9, 0 forfeits. Package-exe mate/draw regressions pass. Rollback package of the live n4b-v5a engine with hashes ready (`n6pilot/rollback-live-n4b-v5a`).
+- Dossier `docs/V0.5/N6-RC1-LICHESS-PREVIEW-DOSSIER-2026-12-15.md` on `claude/n6-correctness-rc`: **preview only; ≤ 8/504 gate not met; no ACCEPTANCE file; activation is the owner's decision.**
+- CPU free for Codex now (no Claude process). Claude continues static review (SEE residuals, KNN v K overestimate analysis).

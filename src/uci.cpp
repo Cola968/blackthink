@@ -19,6 +19,7 @@ const std::vector<Tunable>& tunables() {
       {"QuietLMRRelief", &SearchParams::quiet_lmr_relief, 0, 0, 1},
       {"EvalScalePct", &SearchParams::eval_scale_pct, 100, 50, 150},
       {"RFPGuardSlack", &SearchParams::rfp_guard_slack, 0, 0, 400},
+      {"RFPLegalVerify", &SearchParams::rfp_legal_verify, 0, 0, 2},
       {"RFPReturnMode", &SearchParams::rfp_return_mode, 0, 0, 2},
       {"RFPForkGuard", &SearchParams::rfp_fork_guard, 0, 0, 1},
       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},

@@ -1,0 +1,76 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -250,7 +250,7 @@
+ 
+   TTEntry e;
+   Move tt_move;
+-  if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
++  if (!rfp_verify_active_ && tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
+     tt_move = e.tt_move();
+     int ts = score_from_tt(e.score, ply);
+     if (!(root_trial_active_mask_ & 128) && (pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
+@@ -315,7 +315,7 @@
+     }
+   }
+   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
+-  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
++  if (!rfp_verify_active_) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
+   return best;
+ }
+ 
+@@ -504,6 +504,34 @@
+         case 9: filtered = prior_red_[ply] > 0; break;
+         case 10: filtered = prior_red_[ply] == 0; break;
+         case 11: filtered = true; break;
++        case 12:
++        case 13: {
++          if (depth < 3) break;
++          MoveList probe;
++          generate_legal(pos_, probe, in_check);
++          int order[256];
++          score_moves(probe, order, ply, tt_move);
++          filtered = true;
++          for (int i = 0; i < std::min(probe.n, params.root_rfp_filter - 11); ++i) {
++            pick(probe, order, i);
++            const Move m = probe.m[i];
++            stack_piece_[ply+1] = pos_.piece_on(m.from());
++            stack_to_[ply+1] = m.to();
++            Undo u;
++            ev_.push(pos_, m);
++            pos_.make(m, u);
++            keys_.push_back(pos_.key());
++            rfp_verify_active_ = true;
++            const int value = -qsearch(-beta, -beta+1, ply+1);
++            rfp_verify_active_ = false;
++            keys_.pop_back();
++            pos_.unmake(m, u);
++            ev_.pop();
++            if (stop) return 0;
++            if (value >= beta) { filtered = false; break; }
++          }
++          break;
++        }
+         default: break;
+       }
+       rfp_filtered_ += int(filtered);
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -133,6 +133,7 @@
+   Evaluator ev_;
+ 
+  private:
++  bool rfp_verify_active_ = false;
+   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
+   int negamax_impl(int depth, int alpha, int beta, int ply, int known_check);
+   int qsearch(int alpha, int beta, int ply, int known_check = -1);
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -16,7 +16,7 @@
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
+       {"RootTrace", &SearchParams::root_trace, 0, 0, 1},
+-      {"RootRfpFilter", &SearchParams::root_rfp_filter, 0, 0, 11},
++      {"RootRfpFilter", &SearchParams::root_rfp_filter, 0, 0, 13},
+       {"RootRfpTrace", &SearchParams::root_rfp_trace, 0, 0, 1},
+       {"RootRfpSkip", &SearchParams::root_rfp_skip, 0, 0, 2000000},
+       {"RootTrialAt", &SearchParams::root_trial_at, 0, 0, 1000000},

@@ -1,0 +1,62 @@
+[
+  {
+    "role": "control",
+    "mode": 0,
+    "n": 107,
+    "ref": 36,
+    "base_ref": 36,
+    "gained": 0,
+    "lost": 0,
+    "changed": 0
+  },
+  {
+    "role": "control",
+    "mode": 1,
+    "n": 107,
+    "ref": 65,
+    "base_ref": 36,
+    "gained": 29,
+    "lost": 0,
+    "changed": 36
+  },
+  {
+    "role": "control",
+    "mode": 2,
+    "n": 107,
+    "ref": 43,
+    "base_ref": 36,
+    "gained": 12,
+    "lost": 5,
+    "changed": 33
+  },
+  {
+    "role": "practical",
+    "mode": 0,
+    "n": 107,
+    "ref": 40,
+    "base_ref": 40,
+    "gained": 0,
+    "lost": 0,
+    "changed": 0
+  },
+  {
+    "role": "practical",
+    "mode": 1,
+    "n": 107,
+    "ref": 59,
+    "base_ref": 40,
+    "gained": 19,
+    "lost": 0,
+    "changed": 34
+  },
+  {
+    "role": "practical",
+    "mode": 2,
+    "n": 107,
+    "ref": 48,
+    "base_ref": 40,
+    "gained": 9,
+    "lost": 1,
+    "changed": 24
+  }
+]

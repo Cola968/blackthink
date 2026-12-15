@@ -251,7 +251,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
 
   TTEntry e;
   Move tt_move;
-  if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
+  if (!rfp_verify_active_ && tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
     if ((pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
@@ -316,7 +316,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
+  if (!rfp_verify_active_) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
   return best;
 }
 
@@ -511,11 +511,39 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta) &&
       (!params.rfp_fork_guard || !rfp_fork_risk(pos_)))
     {
-      if (!has_legal_move(pos_, in_check)) return 0;
-      const int bound = static_eval - RFP_MARGIN * depth;
-      if (params.rfp_return_mode == 1) return beta;
-      if (params.rfp_return_mode == 2) return beta + (bound - beta) / 2;
-      return bound;
+      bool verified = true;
+      if (params.rfp_legal_verify && depth >= 3) {
+        MoveList probe;
+        generate_legal(pos_, probe, in_check);
+        if (!probe.n) return 0;
+        int order[256];
+        score_moves(probe, order, ply, tt_move);
+        verified = false;
+        for (int i = 0; i < std::min(probe.n, params.rfp_legal_verify); ++i) {
+          pick(probe, order, i);
+          const Move m = probe.m[i];
+          stack_piece_[ply+1] = pos_.piece_on(m.from());
+          stack_to_[ply+1] = m.to();
+          Undo u;
+          ev_.push(pos_, m);
+          pos_.make(m, u);
+          keys_.push_back(pos_.key());
+          rfp_verify_active_ = true;
+          const int value = -qsearch(-beta, -beta+1, ply+1);
+          rfp_verify_active_ = false;
+          keys_.pop_back();
+          pos_.unmake(m, u);
+          ev_.pop();
+          if (stop) return 0;
+          if (value >= beta) { verified = true; break; }
+        }
+      } else if (!has_legal_move(pos_, in_check)) return 0;
+      if (verified) {
+        const int bound = static_eval - RFP_MARGIN * depth;
+        if (params.rfp_return_mode == 1) return beta;
+        if (params.rfp_return_mode == 2) return beta + (bound - beta) / 2;
+        return bound;
+      }
     }
 
   MoveList l;

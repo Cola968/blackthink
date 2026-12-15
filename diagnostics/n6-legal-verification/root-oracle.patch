@@ -1,0 +1,38 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -612,6 +612,13 @@
+   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
+   int scores[256];
+   score_moves(l, scores, ply, first);
++  if (ply == 0 && depth >= 3 && params.diag_oracle_priority && params.diag_oracle_move) {
++    for (int k = 0; k < l.n; ++k) if (!l.m[k].is_capture() && !l.m[k].is_promo() &&
++        1 + 64*l.m[k].from() + l.m[k].to() == params.diag_oracle_move) {
++      if (params.diag_oracle_priority == 1) scores[k] = (1 << 30) + 1;
++      else if (!(l.m[k] == first)) scores[k] = (1 << 29);
++    }
++  }
+   if (params.threat_ordering && threat_to_[ply] >= 0)
+     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+ 
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -46,6 +46,8 @@
+   int eval_scale_pct = 100; // experimental uniform search-eval scale, excluding mate/draw scores
+   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
+   int rfp_guard_slack = 0; // added cutoff requirement; preserve accepted fail-soft RFP return
++  int diag_oracle_move = 0; // diagnostic only: 1 + 64*from+to, ordinary quiet root move
++  int diag_oracle_priority = 0; // 1=first, 2=immediately after legal hash/PV, only depth >=3
+   int rfp_return_mode = 0; // 1: beta, 2: beta plus half the accepted slack; same RFP eligibility
+   int rfp_fork_guard = 0; // avoid RFP when an enemy knight/pawn attacks multiple nonpawns including a major
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -19,6 +19,8 @@
+       {"QuietLMRRelief", &SearchParams::quiet_lmr_relief, 0, 0, 1},
+       {"EvalScalePct", &SearchParams::eval_scale_pct, 100, 50, 150},
+       {"RFPGuardSlack", &SearchParams::rfp_guard_slack, 0, 0, 400},
++      {"DiagOracleMove", &SearchParams::diag_oracle_move, 0, 0, 4096},
++      {"DiagOraclePriority", &SearchParams::diag_oracle_priority, 0, 0, 2},
+       {"RFPReturnMode", &SearchParams::rfp_return_mode, 0, 0, 2},
+       {"RFPForkGuard", &SearchParams::rfp_fork_guard, 0, 0, 1},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},

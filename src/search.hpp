@@ -46,6 +46,7 @@ struct SearchParams {
   int eval_scale_pct = 100; // experimental uniform search-eval scale, excluding mate/draw scores
   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
   int rfp_guard_slack = 0; // added cutoff requirement; preserve accepted fail-soft RFP return
+  int rfp_legal_verify = 0; // 1-2 top ordered legal moves must hold beta in uncached child qsearch at RFP depth >= 3
   int rfp_return_mode = 0; // 1: beta, 2: beta plus half the accepted slack; same RFP eligibility
   int rfp_fork_guard = 0; // avoid RFP when an enemy knight/pawn attacks multiple nonpawns including a major
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
@@ -131,6 +132,7 @@ class Search {
   Evaluator ev_;
 
  private:
+  bool rfp_verify_active_ = false; // suppress TT effects only inside the probe qsearch
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;

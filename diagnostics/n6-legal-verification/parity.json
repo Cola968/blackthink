@@ -1,0 +1,17 @@
+{
+  "legal_verify_base": {
+    "n": 504,
+    "changed": 0,
+    "dirty": 0
+  },
+  "legal_verify1": {
+    "n": 504,
+    "changed": 10,
+    "dirty": 498
+  },
+  "legal_verify2": {
+    "n": 504,
+    "changed": 10,
+    "dirty": 498
+  }
+}

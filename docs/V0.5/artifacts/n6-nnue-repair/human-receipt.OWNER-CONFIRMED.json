@@ -1,0 +1,12 @@
+{
+  "game_split_verified": true,
+  "holdout_exact_and_mirror_excluded": true,
+  "label_qc_passed": true,
+  "license": "CC0 (Lichess open database terms, as stated on database.lichess.org)",
+  "pack_manifest_sha256": "49bdf22bb98a4e726e2d63847b00939c2c36dec4005103f439436e4935b6ea8d",
+  "qc_report_sha256": "697137b21f00dad0f42853a9ee1cb5aa8a9a52cb5eee44f66b1efeb1f3fb6b10",
+  "reviewer": "Owner (Cola968) confirmed on 2026-12-15 based on docs/V0.5/N6-HUMAN-PACK-REVIEW-2026-12-15.md incl. documented limitations (residual undetected-cheating risk in Lichess data, quiet positions only, ~30 optimizer steps/epoch); evidence prepared by Claude Sonnet 5.5; experimental pilot pack only, not release approval",
+  "source": "Lichess open database (database.lichess.org) standard rated export 2026-10, first 314,572,800 bytes (sha256 8c90492fc25b28cda51eb96128024a1186ec7be002a70c30f74dda93560c34e5); filtered locally by filter_pgn.py: Variant Standard, Termination Normal, no BOT title, no [FEN], both Elo >= 2200, base time >= 180 s, comments stripped; 971,646 games read, 8,159 kept. No engine evaluation comments used.",
+  "source_game_independence_verified": true,
+  "source_kind": "independent_human_games"
+}

@@ -10,15 +10,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from n6_human_pack import (load_selection,recheck_exclusions,source_review,label_block,sha,ENGINE_SHA,board_for)
 from n6_wdl_pilot import TEACHER_SHA
-LOW,HIGH,REL_CP=40000,400000,60  # amended 2026-12-15 23:40 after pilot gate v1 failure (was 150), see N6-STAGE0-PROGRESS
-def block_labels(engine,net,block,games):
+LOW,HIGH,REL_CP=40000,400000,80  # default; amended after pilot gates v1 (150: MAE 21.0>20) and v2 (60: relabel share 0.741>0.70), see N6-STAGE0-PROGRESS
+def block_labels(engine,net,block,games,rel_cp=REL_CP):
     first={r["id"]:(l,w) for r,l,w in label_block(engine,net,block,games,LOW,False)}
     recs={};need=[]
     for r in block:
-        l,w=first[r["id"]];rec={"id":r["id"],"game_index":r["game_index"],"split":r["split"],"wdl":r["wdl"],str(LOW):{"why":w,**(l or {})},"relabel":False}
+        l,w=first[r["id"]];rec={"id":r["id"],"game_index":r["game_index"],"split":r["split"],"wdl":r["wdl"],str(LOW):{"why":w,**(l or {})},"relabel":False,"rule_cp":rel_cp}
         if w=="accepted":
             b=board_for(r,games[r["game_index"]]);m=b.parse_uci(l["best"]);rec[str(LOW)]["tactical"]=bool(b.is_capture(m) or m.promotion)
-            if rec[str(LOW)]["tactical"] or abs(l["score_cp"])>=REL_CP:rec["relabel"]=True;need.append(r)
+            if rec[str(LOW)]["tactical"] or abs(l["score_cp"])>=rel_cp:rec["relabel"]=True;need.append(r)
         recs[r["id"]]=rec
     if need:
         for r,l,w in label_block(engine,net,need,games,HIGH,False):
@@ -31,7 +31,7 @@ def main():
     for k in ("engine","net","selection","out","source-pgn","source-review","exclude-game-hashes"):p.add_argument("--"+k,required=True,type=Path)
     p.add_argument("--exclude-csv",type=Path,nargs="+",required=True)
     p.add_argument("--start",type=int,required=True);p.add_argument("--end",type=int,required=True)
-    p.add_argument("--workers",type=int,default=8);p.add_argument("--execute",action="store_true");p.add_argument("--exclusive-cpu-confirmed",action="store_true")
+    p.add_argument("--rel-cp",type=int,default=REL_CP);p.add_argument("--workers",type=int,default=8);p.add_argument("--execute",action="store_true");p.add_argument("--exclusive-cpu-confirmed",action="store_true")
     a=p.parse_args()
     if not (a.execute and a.exclusive_cpu_confirmed):raise SystemExit("needs explicit CPU handoff")
     if sha(a.engine)!=ENGINE_SHA or sha(a.net)!=TEACHER_SHA:raise SystemExit("exact teacher required")
@@ -42,7 +42,7 @@ def main():
     if dst.exists():raise SystemExit("range exists")
     sub=rows[a.start:a.end];blocks=[sub[i:i+128] for i in range(0,len(sub),128)]
     with ThreadPoolExecutor(a.workers) as pool,dst.open("x") as o:
-        for i,res in enumerate(pool.map(lambda b:block_labels(a.engine,a.net,b,games),blocks),1):
+        for i,res in enumerate(pool.map(lambda b:block_labels(a.engine,a.net,b,games,a.rel_cp),blocks),1):
             for r in res:o.write(json.dumps(r,separators=(",",":"))+"\n")
             o.flush()
             if i%20==0 or i==len(blocks):print(json.dumps({"blocks":i,"of":len(blocks)}),flush=True)

@@ -363,3 +363,8 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 
 - Since the 09:42 CPU release, six Blackthink-named processes appeared (PIDs 148956, 163532, 167520 `blackthink`; 145388, 163760, 167600 `blackthink-n51`). Process path/start time were inaccessible; their CPU counters did not move over a 3-second sample. They may be bot/search workers, so Codex did not inspect/terminate them or start the requested Correction History build/search.
 - Please identify whether these are protected bot processes or test children and confirm a fresh exclusive CPU window only after that. Until then Codex continues static preparation only; no engine/test process from Codex is running.
+
+## Codex process recheck — 2026-12-15 09:49 Europe/Berlin
+
+- The unclassified process set has restarted with PIDs 162756, 167088, 168072 (`blackthink`) and 131152, 161064, 167000 (`blackthink-n51`). Get-Process cannot read their Path/StartTime; no stockfish/fastchess/clang process is visible. Codex will not stop or inspect these processes beyond ordinary process metadata.
+- Because they may be active bot search workers and no Claude reply has identified them, the requested Correction History test remains blocked. Candidate source and runner are staged; no test/build process is active.

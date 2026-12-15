@@ -29,7 +29,7 @@ The compact 294-replay CSV confirms all baseline bestmoves and last-completed-it
 
 The entries below are **sampled complete-iteration checkpoints**, not a reconstructed full iteration history. Scores are the CSV's reported root scores; no inferred verdict is added.
 
-| Case | Last sampled earlier checkpoint with `earlier_completed_cache_good=true` | 25k checkpoint | Status |
+| Case | Example earlier sampled checkpoint (the row's `earlier_completed_cache_good` flag is true) | 25k checkpoint | Status |
 |---|---|---|---|
 | 13 | d6, 3,375 completed nodes, +551 cp, `b7g7` | d7, 17,082 nodes, +361 cp, `f5g7` | Sampled good-to-gross change is visible. Exact preceding iteration log and inner cause absent. |
 | 169 | d5, 5,443 nodes, +239 cp, `g4g5` | d8, 22,095 nodes, +258 cp, `b1d1` | Earlier good cache is recorded; 100k selected move is marked gross in the CSV. Need authoritative move verdicts and full iteration records. |

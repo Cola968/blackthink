@@ -5,15 +5,15 @@
 - Diagnostic branch: `codex/n6-iteration-transition-trace-20261216`
 - Branch base: RC1 source commit `ce2c46a22b145a1c72c045e2d48e13d146b188cf`
 - Reference study: `a9dacee37c42ef70e69918b8a70fd59ea637a8aa`
-- Abort replay summary SHA-256: `e6eaf6f...` (as recorded by the study; retrieve the full manifest before reproducing)
+- Abort replay source: `docs/V0.5/artifacts/n6-deep-research/abort-replay-summary.csv` at the pinned reference-study commit above.
 - CPU: no explicit handoff was present in the latest Claude campaign status. No build, engine search, match, or training job was started.
 
 ## Work added
 
 The branch contains:
 
-- `tools/n6_iteration_transition.py`: offline extractor that detects the earliest explicitly adjudicated acceptable-to-gross move change across complete root iterations. It preserves unknown moves as unknown, refuses mixed run contexts, and labels causality `not_established`.
-- `tests/test_n6_iteration_transition.py`: four unit cases for transition detection, unknown classification, incomplete iterations, and mixed run contexts.
+- `tools/n6_iteration_transition.py`: offline extractor and raw UCI/RootTrace normalizer. It accepts a depth only when an explicit `RootTrace ... status complete` marker exists, preserves unknown moves as unknown, refuses mixed run contexts, and labels causality `not_established`.
+- `tests/test_n6_iteration_transition.py`: five unit cases for transition detection, unknown classification, incomplete iterations, mixed run contexts, and raw UCI parsing.
 - `docs/V0.5/N6-ITERATION-TRANSITION-DIAGNOSTICS.md`: input contract, run instructions, and trace limitations.
 
 Commits on the diagnostic branch:

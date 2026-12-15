@@ -29,7 +29,7 @@ rb=[r for r in rel if r["400000"]["why"]=="accepted"]
 d=[abs(r["40000"]["score_cp"]-r["400000"]["score_cp"]) for r in rb]
 res["pair_relabeled"]={"n":len(rb),"mean_abs_diff":round(st.mean(d),1),"frac>=100":round(sum(x>=100 for x in d)/len(d),3),
     "bestmove_changed":round(sum(r["40000"]["best"]!=r["400000"]["best"] for r in rb)/len(rb),3)}
-rnd=random.Random(11);S1=rnd.sample(rb,min(ns,len(rb)));S0=rnd.sample([r for r in acc40 if not r["relabel"]],min(ns,len(acc40)-len(rel)))
+rnd=random.Random(int(sys.argv[9]) if len(sys.argv)>9 else 11);S1=rnd.sample(rb,min(ns,len(rb)));S0=rnd.sample([r for r in acc40 if not r["relabel"]],min(ns,len(acc40)-len(rel)))
 def ref(block):
     o=[]
     with chess.engine.SimpleEngine.popen_uci(engine,timeout=300) as e,chess.engine.SimpleEngine.popen_uci(sf,timeout=300) as s:

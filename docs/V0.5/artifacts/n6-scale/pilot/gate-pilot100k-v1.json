@@ -1,0 +1,11 @@
+{
+ "checks": {
+  "relabel_share_in_0.30_0.70": true,
+  "final_accept_rate>=0.80": true,
+  "mate_share<=0.05": true,
+  "MAE_vs_teacher1M<=20": false,
+  "MAE_vs_teacher1M_below_40k_only": true,
+  "MAE_vs_SF1M_not_worse": true
+ },
+ "pass": false
+}

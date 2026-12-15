@@ -10,7 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from n6_human_pack import (load_selection,recheck_exclusions,source_review,label_block,sha,ENGINE_SHA,board_for)
 from n6_wdl_pilot import TEACHER_SHA
-LOW,HIGH,REL_CP=40000,400000,150
+LOW,HIGH,REL_CP=40000,400000,60  # amended 2026-12-15 23:40 after pilot gate v1 failure (was 150), see N6-STAGE0-PROGRESS
 def block_labels(engine,net,block,games):
     first={r["id"]:(l,w) for r,l,w in label_block(engine,net,block,games,LOW,False)}
     recs={};need=[]
@@ -47,4 +47,4 @@ def main():
             o.flush()
             if i%20==0 or i==len(blocks):print(json.dumps({"blocks":i,"of":len(blocks)}),flush=True)
     print("done",dst,sha(dst))
-main()
+if __name__=="__main__":main()

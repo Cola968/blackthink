@@ -16,7 +16,7 @@ for lab,row in zip(L,rows):
     a=lab["40000"];disp[a["why"]]+=1
     if a["why"]=="accepted":
         req(type(a["score_cp"]) is int and -1000<=a["score_cp"]<=1000 and a["nodes"]>0 and a["depth"]>0,"label 40k")
-        exp_rel=a["tactical"] or abs(a["score_cp"])>=150
+        exp_rel=a["tactical"] or abs(a["score_cp"])>=60
         req(lab["relabel"]==exp_rel,f"relabel rule violated at {row['id']}")
     else:req(not lab["relabel"] and "400000" not in lab,"relabel on non-accepted")
     if lab["relabel"]:

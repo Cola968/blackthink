@@ -1,0 +1,47 @@
+{
+ "rows": 100000,
+ "accepted_40k": 91936,
+ "relabeled": 49780,
+ "relabel_share_of_accepted": 0.541,
+ "final_accepted": 90004,
+ "final_accept_rate": 0.9,
+ "reject_40k": {
+  "large_score": 5631,
+  "mate": 2433
+ },
+ "reject_400k_of_relabeled": {
+  "large_score": 1870,
+  "mate": 62
+ },
+ "tactical_share_40k": 0.185,
+ "pair_relabeled": {
+  "n": 47848,
+  "mean_abs_diff": 42.9,
+  "frac>=100": 0.104,
+  "bestmove_changed": 0.224
+ },
+ "strata": {
+  "relabeled": {
+   "n": 192,
+   "label40k_vs_teacher1M_MAE": 58.6,
+   "label40k_vs_SF1M_MAE": 182.9,
+   "label400k_vs_teacher1M_MAE": 20.2,
+   "label400k_vs_SF1M_MAE": 153.6,
+   "bestmove_agree_1M_40k": 0.74,
+   "bestmove_agree_1M_400k": 0.87
+  },
+  "not_relabeled": {
+   "n": 192,
+   "label40k_vs_teacher1M_MAE": 22.0,
+   "label40k_vs_SF1M_MAE": 85.7
+  }
+ },
+ "weighted_MAE_vs_teacher1M": {
+  "final_progressive": 21.0,
+  "all_40k_only": 41.8
+ },
+ "weighted_MAE_vs_SF1M": {
+  "final_progressive": 122.4,
+  "all_40k_only": 138.3
+ }
+}

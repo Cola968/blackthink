@@ -42,6 +42,8 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
+  int guard_mainsee_mate2 = 0;  // Opt-in: preserve SEE-negative checking moves with a forced single reply and mate next.
+  int guard_rfp_promo = 0;  // Opt-in: prove RFP cutoffs under large immediate promotion threats.
   int guard_rfp_threat = 0;  // 1 cutoff slack, 2 full static surplus; depth-one opt-in RFP threat guard
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
@@ -145,6 +147,8 @@ class Search {
   std::function<bool(const Position&, Move, int, int, int, int, std::uint64_t)> diag_qsee_visit;
   // Offline only: return true to suppress this specific RFP cutoff.
   std::function<bool(const Position&, int, int, int, int, int, int, std::uint64_t)> diag_rfp_visit;
+  // Offline only: return true to retain a move otherwise rejected by SEE.
+  std::function<bool(const Position&, Move, int, int, int, int, std::uint64_t)> diag_mainsee_visit, diag_qsee_any_visit;
   bool diag_no_qtt = false, diag_no_qsee = false, diag_no_asp = false, diag_single_depth = false;
 
  private:

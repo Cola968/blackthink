@@ -1,0 +1,121 @@
+arm	allowed	blocked	key	move_raw	best	depth	score	nodes	pv
+base	0	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+all_see	0	0	0	0	c3d4	6	-139	25000	c3d4 g1h2 e8f7 f4f5 d4e5 h2h1 g6f5 c1e1 
+allset	10438	0	0	0	c3d4	6	-139	25000	c3d4 g1h2 e8f7 f4f5 d4e5 h2h1 g6f5 c1e1 
+ddmin_1	5219	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_2	5219	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_3	2610	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_4	2609	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_5	3915	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_6	2610	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_7	2610	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_8	2610	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_9	1305	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_10	1305	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_11	1958	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_12	1306	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_13	1305	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_14	1305	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_15	653	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_16	652	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_17	979	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_18	653	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_19	653	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_20	652	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_21	326	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_22	326	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_23	489	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_24	489	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_25	489	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_26	489	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_27	326	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_28	326	0	0	0	c7e7	7	-110	25000	c7e7 c1b1 d8c8 g7e8 e7e8 h6g7 e8e3 g1h1 
+ddmin_29	326	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_30	408	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_31	327	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_32	326	0	0	0	c7e7	7	-110	25000	c7e7 c1b1 d8c8 g7e8 e7e8 h6g7 e8e3 g1h1 
+ddmin_33	327	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_34	246	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_35	245	0	0	0	c7e7	7	-110	25000	c7e7 c1b1 d8c8 g7e8 e7e8 h6g7 e8e3 g1h1 
+ddmin_36	245	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_37	245	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_38	164	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_39	163	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_40	163	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_41	205	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_42	204	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_43	164	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_44	163	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_45	163	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_46	123	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_47	122	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_48	122	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_49	82	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_50	81	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_51	81	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_52	102	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_53	102	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_54	82	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_55	82	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_56	81	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_57	61	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_58	61	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_59	61	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_60	60	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_61	40	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_62	40	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_63	40	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_64	50	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_65	50	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_66	40	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_67	40	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_68	30	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_69	30	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_70	30	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_71	20	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_72	20	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_73	20	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_74	25	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_75	20	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_76	20	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_77	15	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_78	15	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_79	15	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_80	15	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_81	10	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_82	10	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_83	10	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_84	13	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_85	11	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_86	10	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_87	11	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_88	9	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_89	8	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_90	8	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_91	8	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_92	6	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_93	5	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_94	5	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_95	7	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_96	6	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_97	6	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_98	5	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_99	4	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_100	5	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_101	4	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_102	3	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_103	3	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_104	4	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_105	4	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_106	4	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_107	3	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_108	3	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_109	3	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+ddmin_110	3	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+ddmin_111	2	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_112	2	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+ddmin_113	2	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 
+final_set	3	0	0	0	c3d4	7	-119	25000	c3d4 g1h1 c7e7 c1b1 e7e4 b1b7 e4e1 h1h2 h8g8 
+drop_one	2	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+drop_one	2	0	0	0	c7e7	8	-107	25000	c7e7 c1b1 d8c8 g7e8 h8e8 h6g6 e7e4 h7f8 
+drop_one	2	0	0	0	c7e7	7	-95	25000	c7e7 c1b1 e7e3 g1h1 h8g8 b1b7 d8c8 b7a7 

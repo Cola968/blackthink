@@ -281,6 +281,20 @@ static bool rfp_opponent_threat(const Position& p, int slack) {
   return false;
 }
 
+// Reject a static cutoff when a legal opposing promotion after a pass can
+// consume the entire static surplus. The pass is not used as a search value.
+static bool rfp_opponent_promotion(const Position& p, int threshold) {
+  Color opp = ~p.side;
+  const U64 penultimate = opp == WHITE ? 0x00ff000000000000ULL : 0x000000000000ff00ULL;
+  if (!(p.pieces(opp, PAWN) & penultimate)) return false;
+  Position q = p;
+  Undo u; q.make_null(u);
+  MoveList tactics; generate_legal_tactical(q, tactics);
+  for (Move m : tactics)
+    if (m.is_promo() && see_ge(q, m, threshold)) return true;
+  return false;
+}
+
 int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   ++nodes_;
   check_limits();
@@ -336,6 +350,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
       keep_check = diag_qsee_checks || (deflect_mode && qsee_king_deflection(pos_, m, deflect_mode == 2));
       if (diag_qsee_visit) keep_check = diag_qsee_visit(pos_, m, ply, alpha, beta, best, nodes_) || keep_check;
     }
+    if (!see_ok && diag_qsee_any_visit) keep_check = diag_qsee_any_visit(pos_, m, 0, ply, alpha, beta, nodes_) || keep_check;
     if (see_ok || keep_check || (kQCheck && gives_mate(m))) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
@@ -433,6 +448,32 @@ bool Search::addresses_threat(Move m, int ply) const {
     if (pt != KING && piece_attacks(pt, pos_.side, m.to(), tsq, occ2)) return true;
   }
   return false;
+}
+
+// Strict tactical shape only: a checking SEE-negative move, exactly one legal
+// evasion, and actual mate in one thereafter. Retain the move for normal search;
+// never manufacture a mate score, and do not bypass draw/repetition handling.
+static bool forced_single_reply_mate2(Position& p, Move m) {
+  Undo u; p.make(m, u);
+  bool found = false;
+  if (p.in_check()) {
+    MoveList replies; generate_legal(p, replies, 1);
+    if (replies.n == 1) {
+      Undo v; p.make(replies.m[0], v);
+      if (p.halfmove < 100) {
+        MoveList continuations; generate_legal(p, continuations);
+        for (Move n : continuations) {
+          Undo w; p.make(n, w);
+          found = p.in_check() && !has_legal_move(p, 1);
+          p.unmake(n, w);
+          if (found) break;
+        }
+      }
+      p.unmake(replies.m[0], v);
+    }
+  }
+  p.unmake(m, u);
+  return found;
 }
 
 int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
@@ -536,6 +577,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
       rfp_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || rfp_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
     if (!(params.guard_rfp_threat && depth == 1 && rfp_opponent_threat(pos_, rfp_eval - (params.guard_rfp_threat == 2 ? 0 : RFP_MARGIN * depth) - beta)) &&
+        !(params.guard_rfp_promo && rfp_opponent_promotion(pos_, std::max(1, rfp_eval - beta + 1))) &&
         (!diag_rfp_visit || !diag_rfp_visit(pos_, depth, alpha, beta, rfp_eval, rfp_eval - RFP_MARGIN * depth, ply, nodes_)))
       return has_legal_move(pos_, in_check) ? rfp_eval - RFP_MARGIN * depth : 0;
 
@@ -665,8 +707,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
-      // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
-      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m))) continue;
+      // N6: preserve immediate mate; optionally retain proven single-reply mate in two.
+      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m)) &&
+          !(params.guard_mainsee_mate2 && forced_single_reply_mate2(pos_, m)))
+        if (!diag_mainsee_visit || !diag_mainsee_visit(pos_, m, depth, ply, alpha, beta, nodes_)) continue;
     }
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.

@@ -15,6 +15,8 @@ namespace {
 struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
 const std::vector<Tunable>& tunables() {
   static const std::vector<Tunable> t = {
+      {"GuardMainSEEMate2", &SearchParams::guard_mainsee_mate2, 0, 0, 1},
+      {"GuardRFPPromotion", &SearchParams::guard_rfp_promo, 0, 0, 1},
       {"GuardRFPThreat", &SearchParams::guard_rfp_threat, 0, 0, 2},
       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},

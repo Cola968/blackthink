@@ -1,0 +1,27 @@
+arm	allowed	blocked	key	move_raw	best	depth	score	nodes	pv
+base	0	0	0	0	a1e1	7	124	8382	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+all_see	0	0	0	0	a1e1	7	281	30218	a1e1 d8f8 e7g5 a3a2 e6a2 a8a2 c2a2 
+allset	4127	0	0	0	a1e1	7	281	30218	a1e1 d8f8 e7g5 a3a2 e6a2 a8a2 c2a2 
+ddmin_1	2064	0	0	0	a1e1	7	321	19692	a1e1 c3d5 e7c5 a3a2 c2a2 a8a2 e6d5 
+ddmin_2	1032	0	0	0	a1e1	7	124	8407	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+ddmin_3	1032	0	0	0	a1e1	7	321	19053	a1e1 c3d5 e7c5 a3a2 c2a2 a8a2 e6d5 
+ddmin_4	516	0	0	0	a1e1	7	124	8389	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+ddmin_5	516	0	0	0	a1e1	7	321	18602	a1e1 c3d5 e7c5 a3a2 c2a2 a8a2 e6d5 
+ddmin_6	258	0	0	0	a1e1	7	124	8387	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+ddmin_7	258	0	0	0	a1e1	7	321	18527	a1e1 c3d5 e7c5 a3a2 c2a2 a8a2 e6d5 
+ddmin_8	129	0	0	0	a1e1	7	124	8382	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+ddmin_9	129	0	0	0	a1e1	7	321	18386	a1e1 c3d5 e7c5 a3a2 c2a2 a8a2 e6d5 
+ddmin_10	65	0	0	0	a1e1	7	321	18297	a1e1 c3d5 e7c5 a3a2 c2a2 a8a2 e6d5 
+ddmin_11	33	0	0	0	a1e1	7	124	8382	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+ddmin_12	32	0	0	0	a1e1	7	321	18322	a1e1 c3d5 e7c5 a3a2 c2a2 a8a2 e6d5 
+ddmin_13	16	0	0	0	a1e1	7	124	8382	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+ddmin_14	16	0	0	0	a1e1	7	321	20799	a1e1 d8f8 c2d2 f3f6 e7f6 g7f6 d2d6 
+ddmin_15	8	0	0	0	a1e1	7	124	8382	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+ddmin_16	8	0	0	0	a1e1	7	321	20759	a1e1 d8f8 c2d2 f3f6 e7f6 g7f6 d2d6 
+ddmin_17	4	0	0	0	a1e1	7	321	20748	a1e1 d8f8 c2d2 f3f6 e7f6 g7f6 d2d6 
+ddmin_18	2	0	0	0	a1e1	7	124	8382	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+ddmin_19	2	0	0	0	a1e1	7	321	20738	a1e1 d8f8 c2d2 f3f6 e7f6 g7f6 d2d6 
+ddmin_20	1	0	13795973779189258420	3892	a1e1	7	321	20738	a1e1 d8f8 c2d2 f3f6 e7f6 g7f6 d2d6 
+final_set	1	0	13795973779189258420	3892	a1e1	7	321	20738	a1e1 d8f8 c2d2 f3f6 e7f6 g7f6 d2d6 
+drop_one	0	0	0	0	a1e1	7	124	8382	a1e1 f3d3 e6c4 d3c4 e7d8 a8d8 e1e8 c4g8 e8g8 h8g8 
+free_final_set	1	0	0	0	e6f7	7	239	25000	e6f7 a3a2 f7a2 f3d3 c2c3 d3c3 a1e1 

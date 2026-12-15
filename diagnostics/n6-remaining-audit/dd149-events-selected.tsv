@@ -1,0 +1,3 @@
+arm	nodes	key	move	raw	depth	ply	alpha	beta	see	check	fen
+base	7462	13795973779189258420	e7e8	3892	1	4	210	211	-450	1	r6k/3rQ1pp/8/8/8/pBnq2P1/2R2P1P/4R1K1 w - - 0 48
+all_see	15944	13795973779189258420	e7e8	3892	2	4	283	284	-450	1	r6k/3rQ1pp/8/8/8/pBnq2P1/2R2P1P/4R1K1 w - - 0 48

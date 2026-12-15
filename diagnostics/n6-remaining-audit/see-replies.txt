@@ -1,0 +1,90 @@
+r6k/3rQ1pp/8/8/8/pBnq2P1/2R2P1P/4R1K1 w - - 0 48 move e7e8 see -450
+after pass enemy mate-in-one:
+gives_check 1 replies 1
+reply a8e8 see 450 mate-in-one: e1e8
+3k2r1/2q2bNN/3p1pPQ/2pP3p/p1Pb4/P6P/6P1/2R4K b - - 0 46 move f7g6 see -230
+after pass enemy mate-in-one:
+gives_check 0 replies 25
+reply c1d1 see 0 mate-in-one:
+reply c1e1 see 0 mate-in-one:
+reply c1f1 see 0 mate-in-one:
+reply c1g1 see -170 mate-in-one:
+reply c1b1 see -500 mate-in-one:
+reply c1a1 see -500 mate-in-one:
+reply c1c2 see -500 mate-in-one:
+reply c1c3 see -500 mate-in-one:
+reply h1h2 see 0 mate-in-one:
+reply g2g3 see 0 mate-in-one:
+reply g2g4 see 0 mate-in-one:
+reply h3h4 see 0 mate-in-one:
+reply h6g5 see -850 mate-in-one:
+reply h6f4 see 0 mate-in-one:
+reply h6e3 see -950 mate-in-one:
+reply h6d2 see 0 mate-in-one:
+reply h6g6 see 330 mate-in-one:
+reply h6h5 see -520 mate-in-one:
+reply g7e8 see -310 mate-in-one:
+reply g7h5 see 100 mate-in-one:
+reply g7f5 see -310 mate-in-one:
+reply g7e6 see 0 mate-in-one:
+reply h7f8 see -310 mate-in-one:
+reply h7g5 see -210 mate-in-one:
+reply h7f6 see -210 mate-in-one:
+2k4r/2q2b1N/3pNppQ/2pP3p/p1Pb1P2/P6P/6P1/4R2K b - - 7 46 move f7e6 see -20
+after pass enemy mate-in-one:
+gives_check 0 replies 25
+reply e1f1 see 0 mate-in-one:
+reply e1g1 see -170 mate-in-one:
+reply e1d1 see 0 mate-in-one:
+reply e1c1 see 0 mate-in-one:
+reply e1b1 see 0 mate-in-one:
+reply e1a1 see -500 mate-in-one:
+reply e1e2 see 0 mate-in-one:
+reply e1e3 see -500 mate-in-one:
+reply e1e4 see 0 mate-in-one:
+reply e1e5 see -500 mate-in-one:
+reply e1e6 see 330 mate-in-one:
+reply h1h2 see 0 mate-in-one:
+reply g2g3 see 0 mate-in-one:
+reply g2g4 see -100 mate-in-one:
+reply h3h4 see 0 mate-in-one:
+reply f4f5 see -100 mate-in-one:
+reply d5e6 see 330 mate-in-one:
+reply h6g7 see -950 mate-in-one:
+reply h6f8 see -450 mate-in-one:
+reply h6g5 see -850 mate-in-one:
+reply h6g6 see 100 mate-in-one:
+reply h6h5 see -850 mate-in-one:
+reply h7f8 see 0 mate-in-one:
+reply h7g5 see -210 mate-in-one:
+reply h7f6 see -210 mate-in-one:
+2k4r/2q2b1N/3pNppQ/2pP3p/p1Pb1P2/P6P/6PK/4R3 b - - 7 46 move f7e6 see -20
+after pass enemy mate-in-one:
+gives_check 0 replies 27
+reply e1f1 see 0 mate-in-one:
+reply e1g1 see -170 mate-in-one:
+reply e1h1 see 0 mate-in-one:
+reply e1d1 see 0 mate-in-one:
+reply e1c1 see 0 mate-in-one:
+reply e1b1 see 0 mate-in-one:
+reply e1a1 see -500 mate-in-one:
+reply e1e2 see 0 mate-in-one:
+reply e1e3 see -500 mate-in-one:
+reply e1e4 see 0 mate-in-one:
+reply e1e5 see -500 mate-in-one:
+reply e1e6 see 330 mate-in-one:
+reply g2g3 see 0 mate-in-one:
+reply g2g4 see -100 mate-in-one:
+reply h2h1 see 0 mate-in-one:
+reply h2g3 see 0 mate-in-one:
+reply h3h4 see 0 mate-in-one:
+reply f4f5 see -100 mate-in-one:
+reply d5e6 see 330 mate-in-one:
+reply h6g7 see -950 mate-in-one:
+reply h6f8 see -450 mate-in-one:
+reply h6g5 see -850 mate-in-one:
+reply h6g6 see 100 mate-in-one:
+reply h6h5 see -850 mate-in-one:
+reply h7f8 see 0 mate-in-one:
+reply h7g5 see -210 mate-in-one:
+reply h7f6 see -210 mate-in-one:

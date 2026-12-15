@@ -1,0 +1,24 @@
+{
+  "H256": {
+    "positions": 504,
+    "baseline_gross": 18,
+    "changed_moves": 1,
+    "known_gross": 18,
+    "unknown": 1,
+    "gross_upper": 19,
+    "confirmed_saved": [],
+    "confirmed_new": [],
+    "unknown_previously_gross": []
+  },
+  "H512": {
+    "positions": 504,
+    "baseline_gross": 24,
+    "changed_moves": 1,
+    "known_gross": 24,
+    "unknown": 1,
+    "gross_upper": 25,
+    "confirmed_saved": [],
+    "confirmed_new": [],
+    "unknown_previously_gross": []
+  }
+}

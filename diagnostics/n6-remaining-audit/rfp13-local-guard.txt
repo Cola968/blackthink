@@ -1,0 +1,16 @@
+after pass d2d1q see 850
+after pass d2d1r see 400
+after pass d2d1b see 230
+after pass d2d1n see 210
+depth 1 mode 0 static 628 score 548 window 539 540 nodes 1
+depth 1 mode 1 static 628 score 528 window 539 540 nodes 50
+depth 1 mode 2 static 628 score -410 window -32001 32001 nodes 140
+depth 1 mode 3 static 628 score 528 window 539 540 nodes 50
+depth 2 mode 0 static 628 score 468 window 398 399 nodes 1
+depth 2 mode 1 static 628 score 348 window 398 399 nodes 62
+depth 2 mode 2 static 628 score -592 window -32001 32001 nodes 363
+depth 2 mode 3 static 628 score 348 window 398 399 nodes 62
+depth 3 mode 0 static 628 score 388 window 330 331 nodes 1
+depth 3 mode 1 static 628 score 301 window 330 331 nodes 66
+depth 3 mode 2 static 628 score -809 window -32001 32001 nodes 1634
+depth 3 mode 3 static 628 score 301 window 330 331 nodes 66

@@ -1,0 +1,5 @@
+depth 1 red 548 green 528 control 528 beta 540
+depth 2 red 468 green 348 control 348 beta 399
+depth 3 red 388 green 301 control 301 beta 331
+guard 0 root f5g7 depth 7 nodes 25000
+guard 1 root b7g7 depth 8 nodes 25000

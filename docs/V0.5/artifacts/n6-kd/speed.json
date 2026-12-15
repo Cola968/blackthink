@@ -1,0 +1,77 @@
+{
+ "summary": {
+  "RC1": {
+   "nodes": 18786321,
+   "seconds": 13.27
+  },
+  "KD_off": {
+   "nodes": 18786321,
+   "seconds": 11.55,
+   "nodes_vs_RC1": 1.0,
+   "time_vs_RC1": 0.8704
+  },
+  "KD_on": {
+   "nodes": 17847201,
+   "seconds": 12.56,
+   "nodes_vs_RC1": 0.95,
+   "time_vs_RC1": 0.9465
+  },
+  "note": "depth 13, 24 dev positions x 3 interleaved reps, H512; time-to-depth (trees differ when the guard is on, so NPS is not the metric)"
+ },
+ "reps": [
+  [
+   0,
+   "RC1",
+   6262107,
+   4.5
+  ],
+  [
+   0,
+   "KD_off",
+   6262107,
+   3.84
+  ],
+  [
+   0,
+   "KD_on",
+   5949067,
+   4.12
+  ],
+  [
+   1,
+   "RC1",
+   6262107,
+   4.39
+  ],
+  [
+   1,
+   "KD_off",
+   6262107,
+   3.89
+  ],
+  [
+   1,
+   "KD_on",
+   5949067,
+   4.06
+  ],
+  [
+   2,
+   "RC1",
+   6262107,
+   4.39
+  ],
+  [
+   2,
+   "KD_off",
+   6262107,
+   3.82
+  ],
+  [
+   2,
+   "KD_on",
+   5949067,
+   4.38
+  ]
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "dev504": {
+  "25k": {
+   "rc1_gross": 24,
+   "kd_gross": 23,
+   "rescued": 1,
+   "new": 0,
+   "p": 1,
+   "changed_moves": 2,
+   "mean_loss_rc1": 31.89,
+   "mean_loss_kd": 30.95
+  },
+  "12ms": {
+   "rc1_gross": 24,
+   "kd_gross": 24,
+   "rescued": 1,
+   "new": 1,
+   "p": 1,
+   "changed_moves": 6,
+   "mean_loss_rc1": 31.65,
+   "mean_loss_kd": 30.93
+  }
+ },
+ "holdout515": {
+  "25k": {
+   "rc1_gross": 12,
+   "kd_gross": 12,
+   "rescued": 0,
+   "new": 0,
+   "p": 1,
+   "changed_moves": 2,
+   "mean_loss_rc1": 114.0,
+   "mean_loss_kd": 113.94
+  },
+  "12ms": {
+   "rc1_gross": 12,
+   "kd_gross": 11,
+   "rescued": 1,
+   "new": 0,
+   "p": 1,
+   "changed_moves": 10,
+   "mean_loss_rc1": 115.85,
+   "mean_loss_kd": 115.26
+  }
+ },
+ "criteria_met": true
+}

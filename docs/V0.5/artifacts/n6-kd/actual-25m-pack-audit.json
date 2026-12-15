@@ -1,0 +1,395 @@
+{
+  "manifest_sha256": "d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f",
+  "manifest_metadata": {
+    "duplicates": 1024662,
+    "excluded": 29,
+    "excluded_keys_sha256": "3ffb8f9f9a664a135c6580d6c7937730aa8a7249f10e5bebd613ba97578c93e8",
+    "format": "BTDATA1",
+    "record_bytes": 32,
+    "release_approved": false,
+    "rows": {
+      "train": 25108039,
+      "validation": 2849078
+    },
+    "schema": 1,
+    "source_campaign_sha256": "b74962f8c5500ee17b30dadb395b1f3dc2a65ad5d7eb76c00abaf780ef782720",
+    "status": "quarantine-not-training-approved",
+    "source_receipt_count": 5664
+  },
+  "sample_seed": 20261215,
+  "sample_rows_per_split": 4096,
+  "exact_or_mirrored_matches": [
+    {
+      "split": "train",
+      "file": "train-00000.btd",
+      "row": 11500,
+      "game_index": 161,
+      "targets": [
+        [
+          "283",
+          "dev_root",
+          "mirror"
+        ]
+      ],
+      "score_stm": 0,
+      "wdl_stm": 1,
+      "h256_stm": -272,
+      "h512_stm": -164
+    },
+    {
+      "split": "train",
+      "file": "train-00002.btd",
+      "row": 950672,
+      "game_index": 42134,
+      "targets": [
+        [
+          "186",
+          "holdout_root",
+          "mirror"
+        ]
+      ],
+      "score_stm": 158,
+      "wdl_stm": 1,
+      "h256_stm": 195,
+      "h512_stm": 212
+    },
+    {
+      "split": "train",
+      "file": "train-00005.btd",
+      "row": 686738,
+      "game_index": 81555,
+      "targets": [
+        [
+          "64",
+          "dev_root",
+          "mirror"
+        ]
+      ],
+      "score_stm": 0,
+      "wdl_stm": 1,
+      "h256_stm": 35,
+      "h512_stm": 32
+    },
+    {
+      "split": "train",
+      "file": "train-00006.btd",
+      "row": 501739,
+      "game_index": 93157,
+      "targets": [
+        [
+          "147",
+          "dev_root",
+          "mirror"
+        ]
+      ],
+      "score_stm": -234,
+      "wdl_stm": 1,
+      "h256_stm": -238,
+      "h512_stm": -244
+    },
+    {
+      "split": "validation",
+      "file": "validation-00001.btd",
+      "row": 748572,
+      "game_index": 221596,
+      "targets": [
+        [
+          "79",
+          "dev_root",
+          "mirror"
+        ]
+      ],
+      "score_stm": 354,
+      "wdl_stm": 1,
+      "h256_stm": 340,
+      "h512_stm": 303
+    }
+  ],
+  "scan_counts": {
+    "train": {
+      "rows": 25108039,
+      "black": 12528802,
+      "score_zero": 686097,
+      "abs_ge_150": 11842122,
+      "abs_gt_1000": 0,
+      "wdl_0": 6680526,
+      "wdl_1": 11857730,
+      "wdl_2": 6569783,
+      "wdl_255": 0
+    },
+    "validation": {
+      "rows": 2849078,
+      "black": 1421311,
+      "score_zero": 79355,
+      "abs_ge_150": 1357675,
+      "abs_gt_1000": 0,
+      "wdl_0": 757157,
+      "wdl_1": 1347905,
+      "wdl_2": 744016,
+      "wdl_255": 0
+    }
+  },
+  "quality_against_pack_labels": {
+    "train": {
+      "h256": {
+        "n": 4096,
+        "mae_cp": 56.477783203125,
+        "median_abs_cp": 31.0,
+        "mean_signed_cp": 4.143310546875,
+        "score_mse_sigmoid": 0.0021552847758772283
+      },
+      "h512": {
+        "n": 4096,
+        "mae_cp": 79.93310546875,
+        "median_abs_cp": 55.0,
+        "mean_signed_cp": 1.970703125,
+        "score_mse_sigmoid": 0.002999369248148239
+      }
+    },
+    "validation": {
+      "h256": {
+        "n": 4096,
+        "mae_cp": 54.219482421875,
+        "median_abs_cp": 29.0,
+        "mean_signed_cp": 4.608154296875,
+        "score_mse_sigmoid": 0.0019396169952172612
+      },
+      "h512": {
+        "n": 4096,
+        "mae_cp": 80.964111328125,
+        "median_abs_cp": 57.5,
+        "mean_signed_cp": 3.554443359375,
+        "score_mse_sigmoid": 0.003111982751012425
+      }
+    }
+  },
+  "wdl_target_diagnostics": {
+    "train": {
+      "n": 4096,
+      "known_wdl": 4096,
+      "opposite_decisive_result": 185,
+      "lambda_sweep": {
+        "0.0": {
+          "teacher_sign_reversals": 0,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.0,
+          "mse": {
+            "h256": 0.0021552847758772283,
+            "h512": 0.002999369248148239
+          }
+        },
+        "0.05": {
+          "teacher_sign_reversals": 105,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.010699293523295208,
+          "mse": {
+            "h256": 0.002557220711777138,
+            "h512": 0.0028257444794898704
+          }
+        },
+        "0.1": {
+          "teacher_sign_reversals": 157,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.021398587046590388,
+          "mse": {
+            "h256": 0.00333501346532166,
+            "h512": 0.003027976528476117
+          }
+        },
+        "0.25": {
+          "teacher_sign_reversals": 184,
+          "reversals_abs_score_ge_100": 24,
+          "reversals_abs_score_ge_150": 4,
+          "mean_abs_target_shift": 0.053496467616475994,
+          "mse": {
+            "h256": 0.007923532631822917,
+            "h512": 0.005889813581302545
+          }
+        },
+        "0.5": {
+          "teacher_sign_reversals": 185,
+          "reversals_abs_score_ge_100": 25,
+          "reversals_abs_score_ge_150": 5,
+          "mean_abs_target_shift": 0.10699293523295199,
+          "mse": {
+            "h256": 0.023088200928883976,
+            "h512": 0.01817667835557222
+          }
+        }
+      }
+    },
+    "validation": {
+      "n": 4096,
+      "known_wdl": 4096,
+      "opposite_decisive_result": 240,
+      "lambda_sweep": {
+        "0.0": {
+          "teacher_sign_reversals": 0,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.0,
+          "mse": {
+            "h256": 0.0019396169952172612,
+            "h512": 0.003111982751012425
+          }
+        },
+        "0.05": {
+          "teacher_sign_reversals": 138,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.010858990987465534,
+          "mse": {
+            "h256": 0.0023667775910745504,
+            "h512": 0.0030797833433936503
+          }
+        },
+        "0.1": {
+          "teacher_sign_reversals": 209,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.021717981974931036,
+          "mse": {
+            "h256": 0.0031795189933377277,
+            "h512": 0.003433164742180764
+          }
+        },
+        "0.25": {
+          "teacher_sign_reversals": 239,
+          "reversals_abs_score_ge_100": 24,
+          "reversals_abs_score_ge_150": 9,
+          "mean_abs_target_shift": 0.054294954937327625,
+          "mse": {
+            "h256": 0.007931228038562598,
+            "h512": 0.006806793776977443
+          }
+        },
+        "0.5": {
+          "teacher_sign_reversals": 240,
+          "reversals_abs_score_ge_100": 25,
+          "reversals_abs_score_ge_150": 10,
+          "mean_abs_target_shift": 0.10858990987465525,
+          "mse": {
+            "h256": 0.023562359242055166,
+            "h512": 0.020141124963089695
+          }
+        }
+      }
+    }
+  },
+  "full_pack_wdl_target_diagnostics": {
+    "train": {
+      "n": 25108039,
+      "known_wdl": 25108039,
+      "opposite_decisive_result": 1287317,
+      "lambda_sweep": {
+        "0.0": {
+          "teacher_sign_reversals": 0,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.0
+        },
+        "0.05": {
+          "teacher_sign_reversals": 748985,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.01077675205355091
+        },
+        "0.1": {
+          "teacher_sign_reversals": 1070846,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.021553504107101787
+        },
+        "0.25": {
+          "teacher_sign_reversals": 1276644,
+          "reversals_abs_score_ge_100": 168902,
+          "reversals_abs_score_ge_150": 59776,
+          "mean_abs_target_shift": 0.05388376026775451
+        },
+        "0.5": {
+          "teacher_sign_reversals": 1287317,
+          "reversals_abs_score_ge_100": 179575,
+          "reversals_abs_score_ge_150": 70449,
+          "mean_abs_target_shift": 0.10776752053550902
+        }
+      }
+    },
+    "validation": {
+      "n": 2849078,
+      "known_wdl": 2849078,
+      "opposite_decisive_result": 146059,
+      "lambda_sweep": {
+        "0.0": {
+          "teacher_sign_reversals": 0,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.0
+        },
+        "0.05": {
+          "teacher_sign_reversals": 85195,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.010795666556672367
+        },
+        "0.1": {
+          "teacher_sign_reversals": 121670,
+          "reversals_abs_score_ge_100": 0,
+          "reversals_abs_score_ge_150": 0,
+          "mean_abs_target_shift": 0.021591333113344702
+        },
+        "0.25": {
+          "teacher_sign_reversals": 144886,
+          "reversals_abs_score_ge_100": 19080,
+          "reversals_abs_score_ge_150": 6633,
+          "mean_abs_target_shift": 0.05397833278336177
+        },
+        "0.5": {
+          "teacher_sign_reversals": 146059,
+          "reversals_abs_score_ge_100": 20253,
+          "reversals_abs_score_ge_150": 7806,
+          "mean_abs_target_shift": 0.10795666556672356
+        }
+      }
+    }
+  },
+  "holdout_note": "matches are network-key exposure, not proof of same full legal FEN or entire game; absence does not prove game-level independence",
+  "campaign_teacher_binding": {
+    "campaign_sha256": "b74962f8c5500ee17b30dadb395b1f3dc2a65ad5d7eb76c00abaf780ef782720",
+    "teacher_receipt_sha256": "016b550a304b21b96b653bd1fcb659680c4a10c8d9e4ca79496dc8501b21d1a9",
+    "comparisons": {
+      "native_engine_sha256": true,
+      "net_sha256": true,
+      "hash_mb": true,
+      "search_params": true
+    },
+    "all_match": true,
+    "campaign": {
+      "schema": "n6-scale100-v1",
+      "engine_sha256": "813196dc3eef35a1bcc8e759568c2f4746ba50949fdaecbead51ebecf096c7d4",
+      "net_sha256": "43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5",
+      "seed": 7,
+      "hash": 16,
+      "block_games": 64,
+      "opening_plies": 8,
+      "max_plies": 400,
+      "sample_every": 1,
+      "profile": "spike-narrow",
+      "deep_percent": 5,
+      "validation_percent": 10,
+      "nodes": 40000,
+      "teacher_params": {
+        "CorrHist": 0,
+        "GuardKingPressure": 0,
+        "IIR": 0,
+        "Singular": 0,
+        "TM07": 1,
+        "ThreatLMR": 1,
+        "ThreatOrdering": 1
+      }
+    },
+    "scope": "Byte binding and parameter check only; no actual label, approval or trajectory replay verification."
+  }
+}

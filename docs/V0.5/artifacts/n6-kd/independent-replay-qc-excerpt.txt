@@ -1,0 +1,2 @@
+2026-12-14 04:52:54 replay 512
+{"checked_games": 512, "total_games": 362496, "scope": "sampled legal trajectories, WDL and record identity/order, not full training approval", "release_approved": false}

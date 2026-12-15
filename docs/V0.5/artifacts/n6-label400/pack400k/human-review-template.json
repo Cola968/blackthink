@@ -1,0 +1,12 @@
+{
+  "game_split_verified": false,
+  "holdout_exact_and_mirror_excluded": false,
+  "label_qc_passed": false,
+  "license": "CC0 (Lichess open database terms, as stated on database.lichess.org)",
+  "pack_manifest_sha256": "d4affdddd36be1c764eeebb6e6cab235fde7f8a127cd3e939811fea5a526a231",
+  "qc_report_sha256": "6cc2c21a6241460f7f1601879a21cca3b1b7fcc98744047bdd159abc41529c3c",
+  "reviewer": "",
+  "source": "Lichess open database (database.lichess.org) standard rated export 2026-08, first 230,686,720 bytes (sha256 1245708ab07b277813625ae14287c3d84a896c4b3c1c9ad7d73f1bfb8f37ebc4); filtered locally by filter_pgn.py: Variant Standard, Termination Normal, no BOT title, no [FEN], both Elo >= 2200, base time >= 180 s, comments stripped; 710,180 games read, 4,923 kept.",
+  "source_game_independence_verified": false,
+  "source_kind": "independent_human_games"
+}

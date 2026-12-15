@@ -230,6 +230,45 @@ static constexpr bool kRootHm = false;
 static constexpr bool kRootHm = true;
 #endif
 
+// A same-square SEE cannot see king deflection: a checking sacrifice is recaptured by the
+// king, then a different capture repays the sacrifice. This is a conservative candidate
+// generator only; normal qsearch must prove it against every legal check evasion.
+// Called only for legal SEE-negative checking captures, not routine positive captures.
+static bool qsee_king_deflection(Position& p, Move m, bool strict) {
+  const Color us = p.side;
+  const int victim = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(p.piece_on(m.to()))];
+  const int loss = PIECE_VALUE[type_of(p.piece_on(m.from()))] - victim;
+  if (loss <= 0) return false;
+  Undo u; p.make(m, u);
+  const int k = p.king_sq(~us);
+  bool found = false;
+  // Only test the direct king capture if legal. The ordinary legal generator checks
+  // attacks after the king moves, including discovered rays and pins.
+  MoveList replies; generate_legal(p, replies, 1);
+  for (Move reply : replies) {
+    if (reply.from() != k || reply.to() != m.to() || !reply.is_capture()) continue;
+    Undo v; p.make(reply, v);
+    MoveList wins; generate_legal_tactical(p, wins);
+    for (Move win : wins) {
+      if (!win.is_capture()) continue;
+      if (strict) {
+        const int to = win.to();
+        auto adjacent = [](int a, int b) {
+          return a != b && std::abs(a % 8 - b % 8) <= 1 && std::abs(a / 8 - b / 8) <= 1;
+        };
+        // Require an actual victim formerly guarded by the king, not an arbitrary
+        // material gain that was already available elsewhere on the board.
+        if (p.piece_on(to) == NO_PIECE || !adjacent(k, to) || adjacent(reply.to(), to)) continue;
+      }
+      if (see_ge(p, win, loss)) { found = true; break; }
+    }
+    p.unmake(reply, v);
+    break;
+  }
+  p.unmake(m, u);
+  return found;
+}
+
 int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   ++nodes_;
   check_limits();
@@ -277,7 +316,15 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (diag_no_qsee || see_ge(pos_, m, -diag_qsee_margin) || (diag_qsee_checks && diag_qcheck(m)) || (kQCheck && gives_mate(m)))) {
+    if (!m.is_capture()) continue;
+    const bool see_ok = diag_no_qsee || see_ge(pos_, m, -diag_qsee_margin);
+    bool keep_check = false;
+    const int deflect_mode = params.guard_qsee_king_deflection ? 2 : diag_qsee_deflect;
+    if (!see_ok && (diag_qsee_checks || deflect_mode || diag_qsee_visit) && diag_qcheck(m)) {
+      keep_check = diag_qsee_checks || (deflect_mode && qsee_king_deflection(pos_, m, deflect_mode == 2));
+      if (diag_qsee_visit) keep_check = diag_qsee_visit(pos_, m, ply, alpha, beta, best, nodes_) || keep_check;
+    }
+    if (see_ok || keep_check || (kQCheck && gives_mate(m))) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
@@ -476,7 +523,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
       rfp_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || rfp_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    return has_legal_move(pos_, in_check) ? rfp_eval - RFP_MARGIN * depth : 0;
+    if (!diag_rfp_visit || !diag_rfp_visit(pos_, depth, alpha, beta, rfp_eval, rfp_eval - RFP_MARGIN * depth, ply, nodes_))
+      return has_legal_move(pos_, in_check) ? rfp_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;
   generate_legal(pos_, l, in_check);

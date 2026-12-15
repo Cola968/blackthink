@@ -60,6 +60,7 @@ struct SearchParams {
   static constexpr int cont4 = 0;         // continuation history also on the move four plies back
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
+  int guard_qsee_king_deflection = 0;  // opt-in strict king-deflection compensation guard; default off until quality/SPRT gate
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
@@ -138,6 +139,11 @@ class Search {
   Move diag_root_first, diag_root_no_lmr;
   int diag_qsee_margin = 0;
   bool diag_qsee_checks = false;
+  int diag_qsee_deflect = 0;  // 1 two-target compensation; 2 actual king deflection
+  // Offline only: invoked for SEE-negative checking captures. Return true to keep that exact capture.
+  std::function<bool(const Position&, Move, int, int, int, int, std::uint64_t)> diag_qsee_visit;
+  // Offline only: return true to suppress this specific RFP cutoff.
+  std::function<bool(const Position&, int, int, int, int, int, int, std::uint64_t)> diag_rfp_visit;
   bool diag_no_qtt = false, diag_no_qsee = false, diag_no_asp = false, diag_single_depth = false;
 
  private:

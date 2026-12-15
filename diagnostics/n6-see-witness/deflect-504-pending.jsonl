@@ -1,0 +1,2 @@
+{"idx": 34, "fen": "3r2k1/1b3pp1/p2q3p/2N5/4Pn2/4QP2/1PP4P/3B2RK b - - 4 28", "reference_cp": 18, "move": "b7c8", "arms": ["deflect_h256"]}
+{"idx": 251, "fen": "r2r2k1/1p2pp1p/1p2b1p1/8/4P3/1NP2PP1/nKP3BP/3R3R b - - 1 18", "reference_cp": 0, "move": "d8c8", "arms": ["deflect_h256", "deflect_h512"]}

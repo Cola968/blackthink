@@ -1,0 +1,24 @@
+initial SEE -400
+qsearch actual mode 0 score -271 nodes 11
+qsearch actual mode 1 score 437 nodes 29
+qsearch actual mode 2 score 437 nodes 55
+qsearch wide mode 0 score -271 nodes 15
+qsearch wide mode 1 score 462 nodes 35
+qsearch wide mode 2 score 462 nodes 77
+after c3c2 r5k1/1p2pp1p/1p2b1p1/8/4P3/1N3PP1/RKr3BP/7R w - - 0 21 check=1
+legal evasions 3
+reply b2c2 root-perspective 462 nodes 14 see 500
+reply b2b1 root-perspective 987 nodes 4 see 0
+reply b2a1 root-perspective 1641 nodes 11 see 0
+depth 1 forced  best c3c2 score 462 nodes 93 pv c3c2 b2c2 
+depth 3 forced  best c3c2 score 462 nodes 310 pv c3c2 b2c2 a8a2 c2c3 a2g2 
+depth 5 forced  best c3c2 score 433 nodes 1015 pv c3c2 b2c2 a8a2 c2c3 a2g2 b3d4 g2f2 
+depth 7 forced  best c3c2 score 460 nodes 2836 pv c3c2 b2c2 a8a2 c2c3 e6b3 c3b3 a2g2 f3f4 h7h5 
+depth 1 forced c3c2 best c3c2 score 462 nodes 21 pv c3c2 b2c2 
+depth 3 forced c3c2 best c3c2 score 462 nodes 152 pv c3c2 b2c2 a8a2 c2c3 a2g2 
+depth 5 forced c3c2 best c3c2 score 433 nodes 702 pv c3c2 b2c2 a8a2 c2c3 a2g2 b3d4 g2f2 
+depth 7 forced c3c2 best c3c2 score 460 nodes 2414 pv c3c2 b2c2 a8a2 c2c3 e6b3 c3b3 a2g2 f3f4 h7h5 
+depth 1 forced c3b3 best c3b3 score -583 nodes 7 pv c3b3 c2b3 
+depth 3 forced c3b3 best c3b3 score -666 nodes 257 pv c3b3 c2b3 a8a2 b2a2 g8f8 
+depth 5 forced c3b3 best c3b3 score -704 nodes 1767 pv c3b3 c2b3 a8d8 h1a1 d8d3 a2a3 
+depth 7 forced c3b3 best c3b3 score -711 nodes 7543 pv c3b3 c2b3 a8d8 h1c1 d8d2 c1c2 d2d3 a2a3 h7h5 

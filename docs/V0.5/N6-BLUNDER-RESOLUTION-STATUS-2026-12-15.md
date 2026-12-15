@@ -161,3 +161,11 @@ Harness/build failures found and handled without engine-code changes: initial ru
 
 CPU released to Claude on claude/n51-night at commit f021d3910fc8e07d315bf56a8844a0ccf062dc21. No production code, binary, net, or test data was changed. No causal production fix, full quality gate, independent holdout, or SPRT has been completed. The official <=8/504 target remains unmet; release is not recommended.
 
+
+
+## Provenance correction — packaged RC1 source binding
+
+The frozen RC1 package was located at work/n51-night-2026-12-12/n6pilot/rc-package1/package. Its manifest binds the shipped executable SHA-256 d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58 and H512 network SHA-256 38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9 to source commit ce2c46a22b145a1c72c045e2d48e13d146b188cf (release_approved=false). This is the correct source identity for the requested RC1 baseline; commit 2507ef6 used in an earlier diagnostic-control test is a separate later snapshot and must not be described as the RC1 package source.
+
+The bounded root-order driver used local instrumented diag-src. Its Git blob IDs are search.cpp 6bf6c6d6c2ad66933bec70d36c7880cbc9a38472 and search.hpp b793d26cd05694d6e61d0efd4d69a1ce25d5417c. The packaged RC1 commit has search.cpp blob fed52a209e32364d653ccf822126e1f19b1b17c2 and search.hpp blob 82e18abdb107ed7342d1a03e6b469c1ed581ff85. They differ. Therefore all new root-order results remain non-RC1 diagnostic measurements and cannot answer whether the packaged RC1 has the same behavior. No candidate fix or RC1 quality conclusion is drawn from those moves.
+

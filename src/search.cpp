@@ -253,7 +253,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if ((pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
+    if (!(root_trial_active_mask_ & 128) && (pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
@@ -276,7 +276,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
+    if (m.is_capture() && ((root_trial_active_mask_ & 64) || see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
@@ -645,18 +645,47 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
     const bool log_root = ply == 0 && root_trace_active_;
+    const int natural_r = r;
+    const bool trial = log_root && ++root_trace_event_ == params.root_trial_at &&
+                       i > 0 && quiet && r > params.root_trial_cap;
+    const bool trial_halt = trial && params.root_trial_halt;
+    if (trial) r = params.root_trial_cap;
     int initial_score = 0, confirmations = 0, pv_researches = 0;
+    bool initial_stopped = false;
+    std::uint64_t initial_spent = 0;
     int s;
     if (i == 0) {
       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check);
-      if (log_root) initial_score = s;
+      if (log_root) {
+        initial_score = s;
+        initial_stopped = stop.load();
+        initial_spent = nodes_ - nodes_before_move;
+      }
     } else {
       prior_red_[ply + 1] = r;
-      s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
+      if (trial && params.root_trial_mask && trial_halt) {
+        const SearchParams saved = params;
+        root_trial_active_mask_ = params.root_trial_mask;
+        if (root_trial_active_mask_ & 1) params.rfp_max_depth = 0;
+        if (root_trial_active_mask_ & 2) params.diag_no_nmp = 1;
+        if (root_trial_active_mask_ & 4) params.futility = 0;
+        if (root_trial_active_mask_ & 8) params.see_prune = 0;
+        if (root_trial_active_mask_ & 16) params.diag_no_ttcut = 1;
+        if (root_trial_active_mask_ & 32) params.diag_no_lmr = 1;
+        s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
+        params = saved;
+        root_trial_active_mask_ = 0;
+      } else {
+        s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
+      }
       prior_red_[ply + 1] = 0;
-      if (log_root) initial_score = s;
+      if (log_root) {
+        initial_score = s;
+        initial_stopped = stop.load();
+        initial_spent = nodes_ - nodes_before_move;
+      }
       int confirm_depth = depth - 1 + ext;
-      if (s > alpha && r > 0 && !stop) {
+      if (!trial_halt && s > alpha && r > 0 && !stop) {
         // Only ordinary late quiet moves with a meaningful initial reduction.
         // Never change root, checks, singular extensions, low-material or near-mate searches.
         if (params.post_lmr && ply > 0 && !has_excl && !pv_node && depth >= 5 && r >= 2 &&
@@ -681,7 +710,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
           s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
         }
       }
-      if (s > alpha && s < beta && !stop) {
+      if (!trial_halt && s > alpha && s < beta && !stop) {
         if (log_root) ++pv_researches;
         s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check);
       }
@@ -699,8 +728,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
           " quiet " + std::to_string(int(quiet)) + " check " + std::to_string(int(gives_check)) +
           " order " + std::to_string(scores[j]) + " history " + std::to_string(hist_score) +
           " firstscore " + std::to_string(initial_score) + " confirm " + std::to_string(confirmations) +
-          " pvresearch " + std::to_string(pv_researches));
+          " pvresearch " + std::to_string(pv_researches) +
+          " event " + std::to_string(root_trace_event_) +
+          " mask " + std::to_string(trial && trial_halt ? params.root_trial_mask : 0) +
+          " naturalr " + std::to_string(natural_r) +
+          " trial " + std::to_string(int(trial)) +
+          " firststop " + std::to_string(int(initial_stopped)) +
+          " firstspent " + std::to_string(initial_spent));
     }
+    if (trial_halt) { stop = true; return 0; }  // diagnostic: preserve the first result in the trace only
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -767,6 +803,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       limits.nodes > 0 && limits.movetime < 0 && limits.time[0] < 0 && limits.time[1] < 0 &&
       !limits.ponder && !limits.infinite;
   root_trace_lines_.clear();
+  root_trace_event_ = 0;
+  root_trial_active_mask_ = 0;
   keys_ = history;
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
@@ -945,4 +983,5 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   return res;
 }
 }  // namespace bt
+
 

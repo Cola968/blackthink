@@ -42,6 +42,10 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
+  int root_trial_at = 0;  // diagnostic: 1-based root child event, zero disables
+  int root_trial_mask = 0; // diagnostic, temporary flags only for target first child
+  int root_trial_cap = 0; // cap this single event only (0 = full depth)
+  int root_trial_halt = 0; // stop after the first child return; not a game result
   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
@@ -145,6 +149,8 @@ class Search {
   int root_index_ = 0;     // index of the root position in keys_
   Limits limits_;
   bool root_trace_active_ = false;
+  int root_trace_event_ = 0;
+  int root_trial_active_mask_ = 0;
   std::vector<std::string> root_trace_lines_;  // buffered within one aspiration attempt
   std::atomic<std::int64_t> start_ms_{0};  // steady-clock ms; reset on ponderhit
   std::chrono::steady_clock::time_point start_tp_;
@@ -185,4 +191,5 @@ class Search {
 
 std::string format_score(int score);  // "cp 23" or "mate -3"
 }  // namespace bt
+
 

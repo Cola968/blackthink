@@ -1,0 +1,134 @@
+[
+  {
+    "case": "dev-138",
+    "budget": 25000,
+    "match": true,
+    "final": {
+      "nodes": 25000,
+      "depth": 5,
+      "score": 398,
+      "move": "f7f5"
+    }
+  },
+  {
+    "case": "dev-13",
+    "budget": 25000,
+    "match": true,
+    "final": {
+      "nodes": 25000,
+      "depth": 7,
+      "score": 361,
+      "move": "f5g7"
+    }
+  },
+  {
+    "case": "dev-169",
+    "budget": 25000,
+    "match": true,
+    "final": {
+      "nodes": 25000,
+      "depth": 8,
+      "score": 258,
+      "move": "b1d1"
+    }
+  },
+  {
+    "case": "dev-211",
+    "budget": 25000,
+    "match": true,
+    "final": {
+      "nodes": 25000,
+      "depth": 7,
+      "score": 428,
+      "move": "a5a6"
+    }
+  },
+  {
+    "case": "dev-312",
+    "budget": 25000,
+    "match": true,
+    "final": {
+      "nodes": 25000,
+      "depth": 6,
+      "score": -185,
+      "move": "d1e1"
+    }
+  },
+  {
+    "case": "dev-416",
+    "budget": 25000,
+    "match": true,
+    "final": {
+      "nodes": 25000,
+      "depth": 6,
+      "score": -99,
+      "move": "f6f7"
+    }
+  },
+  {
+    "case": "500-019:66",
+    "budget": 100000,
+    "match": true,
+    "final": {
+      "nodes": 100000,
+      "depth": 10,
+      "score": -234,
+      "move": "d7c8"
+    }
+  },
+  {
+    "case": "500-268:58",
+    "budget": 100000,
+    "match": true,
+    "final": {
+      "nodes": 100000,
+      "depth": 8,
+      "score": 303,
+      "move": "b3a2"
+    }
+  },
+  {
+    "case": "500-360:66",
+    "budget": 100000,
+    "match": true,
+    "final": {
+      "nodes": 100000,
+      "depth": 11,
+      "score": 503,
+      "move": "c4c6"
+    }
+  },
+  {
+    "case": "500-485:36",
+    "budget": 100000,
+    "match": true,
+    "final": {
+      "nodes": 100000,
+      "depth": 11,
+      "score": 140,
+      "move": "c6e5"
+    }
+  },
+  {
+    "case": "500-424:15",
+    "budget": 100000,
+    "match": true,
+    "final": {
+      "nodes": 100000,
+      "depth": 9,
+      "score": -27,
+      "move": "f3c3"
+    }
+  },
+  {
+    "case": "500-255:36",
+    "budget": 100000,
+    "match": true,
+    "final": {
+      "nodes": 100000,
+      "depth": 10,
+      "score": -275,
+      "move": "e7d6"
+    }
+  }
+]

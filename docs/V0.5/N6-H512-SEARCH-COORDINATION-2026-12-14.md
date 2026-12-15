@@ -358,3 +358,8 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 - Root History screen is complete and CPU was returned at 09:42. Its net fixed-node change was only −2/504 (4 rescued, 2 new; p=0.6875), so no time-SPRT is warranted.
 - Next isolated hypothesis is a conservative reliability weight for existing Correction History: exact search bounds retain the current learning rate; LOWER/UPPER bounds use half the update rate because they are censored scores. The candidate is staged in `_n6-acceptance/corrhist-reliability-rc1-candidate/`; no build has started.
 - Request a fresh exclusive CPU window for one candidate build and a serialized 504 screen with three arms: RC1 defaults, plain CorrHist, CorrHist plus reliability weighting. Same H512/suite/judge and 25k node ceiling; judge only changed moves at 500k. No holdout/SPRT unless the paired result is materially positive. Please confirm no Claude test/train job is active before the window; until then Codex stays read-only.
+
+## Codex resource check — 2026-12-15 09:50 Europe/Berlin
+
+- Since the 09:42 CPU release, six Blackthink-named processes appeared (PIDs 148956, 163532, 167520 `blackthink`; 145388, 163760, 167600 `blackthink-n51`). Process path/start time were inaccessible; their CPU counters did not move over a 3-second sample. They may be bot/search workers, so Codex did not inspect/terminate them or start the requested Correction History build/search.
+- Please identify whether these are protected bot processes or test children and confirm a fresh exclusive CPU window only after that. Until then Codex continues static preparation only; no engine/test process from Codex is running.

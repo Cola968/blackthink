@@ -1,0 +1,45 @@
+arm	command	move	completed_depth	score_cp	completed_nodes	pv
+baseline	nodes 12000	c4b5	8	-31	6517	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6
+baseline	nodes 16000	c4b5	8	-31	6517	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6
+baseline	nodes 20000	c4c5	9	-95	16976	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+baseline	nodes 25000	c4b5	10	-41	24835	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+baseline	nodes 28000	c4b5	10	-41	24835	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+baseline	nodes 30000	c4b5	10	-41	24835	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+baseline	nodes 35000	c4b5	11	-82	33884	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 e5e6 g5f6 d3c4 g2h3 c4e2 h5h4
+baseline	nodes 50000	c4b5	11	-82	33884	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 e5e6 g5f6 d3c4 g2h3 c4e2 h5h4
+baseline	nodes 100000	c4b5	12	-8	64027	c4b5 f7a2 b5a5 h5h4 a5b4 f4f3 g2f3 g5f4 d3e4 f4e5 b4c3 a2f7 c3d2
+baseline	depth 9	c4c5	9	-95	16976	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+baseline	depth 10	c4b5	10	-41	24835	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+tt-history	nodes 12000	c4b5	8	-31	6653	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6
+tt-history	nodes 16000	c4b5	8	-31	6653	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6
+tt-history	nodes 20000	c4c5	9	-95	16792	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+tt-history	nodes 25000	c4c5	9	-95	16792	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+tt-history	nodes 28000	c4b5	10	-41	25039	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+tt-history	nodes 30000	c4b5	10	-41	25039	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+tt-history	nodes 35000	c4b5	11	-82	34475	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 e5e6 g5f6 d3c4 g2h3 c4e2 h5h4
+tt-history	nodes 50000	c4b5	11	-82	34475	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 e5e6 g5f6 d3c4 g2h3 c4e2 h5h4
+tt-history	nodes 100000	c4b5	12	12	71957	c4b5 h5h4 b5a5 f4f3 g2f3 h4h3 d3f1 h3h2 f1g2 f7a2 a5b4 g5f4 g2h1
+tt-history	depth 9	c4c5	9	-95	16792	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+tt-history	depth 10	c4b5	10	-41	25039	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+futility	nodes 12000	c4b5	8	-31	6836	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6
+futility	nodes 16000	c4b5	8	-31	6836	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6
+futility	nodes 20000	c4c5	9	-95	17253	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+futility	nodes 25000	c4c5	9	-95	17253	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+futility	nodes 28000	c4b5	10	-41	25652	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+futility	nodes 30000	c4b5	10	-41	25652	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+futility	nodes 35000	c4b5	10	-41	25652	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+futility	nodes 50000	c4b5	11	-82	35852	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 e5e6 g5f6 d3c4 g2h3 c4e2 h5h4
+futility	nodes 100000	c4b5	13	-47	81293	c4b5 f7a2 b5a5 f4f3 g2f3 g5f4 a5b4 f4e5 d3e4 h5h4 b4c3 a2f7 c3d2 h4h3
+futility	depth 9	c4c5	9	-95	17253	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+futility	depth 10	c4b5	10	-41	25652	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+pawn-order	nodes 12000	c4b5	8	-31	6519	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6
+pawn-order	nodes 16000	c4b5	8	-31	6519	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6
+pawn-order	nodes 20000	c4c5	9	-95	16991	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+pawn-order	nodes 25000	c4c5	9	-95	16991	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+pawn-order	nodes 28000	c4b5	10	-41	25060	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+pawn-order	nodes 30000	c4b5	10	-41	25060	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4
+pawn-order	nodes 35000	c4b5	11	-82	34783	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 e5e6 g5f6 d3c4 g2h3 c4e2 h5h4
+pawn-order	nodes 50000	c4b5	11	-82	34783	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 e5e6 g5f6 d3c4 g2h3 c4e2 h5h4
+pawn-order	nodes 100000	c4b5	12	16	53430	c4b5 f7a2 b5a5 f4f3 g2f3 g5f4 a5b4 f4f3 b4c5 h5h4 c5d6 h4h3 e5e6
+pawn-order	depth 9	c4c5	9	-95	16991	c4c5 f7a2 c5d6 f4f3 g2f3 b4b3 e5e6 b3b2 e6e7 a2f7
+pawn-order	depth 10	c4b5	10	-41	25060	c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4

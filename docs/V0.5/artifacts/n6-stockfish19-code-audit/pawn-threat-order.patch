@@ -1,0 +1,102 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -166,6 +166,15 @@
+ }
+ 
+ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
++  U64 pawn_danger = 0;
++  if (params.pawn_threat_order) {
++    constexpr U64 FILE_A = 0x0101010101010101ULL;
++    constexpr U64 FILE_H = 0x8080808080808080ULL;
++    const Color them = ~pos_.side;
++    const U64 pawns = pos_.pieces(them, PAWN);
++    pawn_danger = them == WHITE ? ((pawns & ~FILE_A) << 7) | ((pawns & ~FILE_H) << 9)
++                                : ((pawns & ~FILE_A) >> 9) | ((pawns & ~FILE_H) >> 7);
++  }
+   for (int i = 0; i < l.n; ++i) {
+     Move m = l.m[i];
+     int s;
+@@ -182,6 +191,14 @@
+     else {
+       s = history_[pos_.side][m.from()][m.to()];
+       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
++      // Pawn attacks are exact geometrically and independent of slider blockers.
++      // Reward exits and penalize entries only for non-pawn, non-king pieces.
++      // This is ordering only: do not infer a SEE result or forbid any move.
++      if (pawn_danger && type_of(pos_.piece_on(m.from())) >= KNIGHT && type_of(pos_.piece_on(m.from())) <= QUEEN) {
++        const bool from_danger = (pawn_danger >> m.from()) & 1;
++        const bool to_danger = (pawn_danger >> m.to()) & 1;
++        s += 768 * (int(from_danger) - int(to_danger));
++      }
+     }
+     scores[i] = s;
+   }
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -47,6 +47,7 @@
+   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
+   int asp_delta = 25;                      // aspiration window half width
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
++  int pawn_threat_order = 0; // experimental quiet escape/entry ordering for enemy pawn attacks
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
+   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -20,6 +20,7 @@
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
+       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
++      {"PawnThreatOrder", &SearchParams::pawn_threat_order, 0, 0, 1},
+       {"Futility", &SearchParams::futility, 1, 0, 1},
+       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
+       {"TM07", &SearchParams::tm07, 0, 0, 1},
+--- /dev/null
++++ b/tests/test_pawn_threat_order.cpp
+@@ -0,0 +1,36 @@
++#include <cstdio>
++#include <atomic>
++#include <chrono>
++#include <functional>
++#include <string>
++#include <vector>
++#include "evaluator.hpp"
++#include "movegen.hpp"
++#include "tt.hpp"
++#define private public
++#include "search.hpp"
++#undef private
++using namespace bt;
++static int score_delta(const char* fen, const char* text) {
++  Search s(1);
++  if (!s.pos_.set_fen(fen)) return 99999;
++  Move m = parse_uci_move(s.pos_, text);
++  if (m == Move()) return 99999;
++  MoveList one; one.add(m);
++  int a,b;
++  s.score_moves(one,&a,0,Move());
++  s.params.pawn_threat_order=1;
++  s.score_moves(one,&b,0,Move());
++  return b-a;
++}
++int main() {
++  // Black d5 pawn attacks c4 and e4; White knight can escape or enter those squares.
++  const char* w="4k3/8/8/3p4/2N5/8/8/4K3 w - - 0 1";
++  const char* e="4k3/8/8/3p4/8/4N3/8/4K3 w - - 0 1";
++  // Color-reflected control and file-wrap check: h4 pawn must not attack a4.
++  const char* b="4k3/8/8/2n5/3P4/8/8/4K3 b - - 0 1";
++  const char* edge="4k3/8/8/8/N6p/8/8/4K3 w - - 0 1";
++  int a=score_delta(w,"c4b2"), z=score_delta(w,"c4d2"), c=score_delta(e,"e3c4"), d=score_delta(b,"c5b7"), f=score_delta(edge,"a4b6");
++  std::printf("escape=%d alternate=%d entry=%d black-escape=%d file-wrap=%d\n",a,z,c,d,f);
++  return !(a==768 && z==768 && c==-768 && d==768 && f==0);
++}
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -67,3 +67,7 @@
+ add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
+ target_link_libraries(test_n6_correctness bt_core)
+ add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)
++
++add_executable(test_pawn_threat_order tests/test_pawn_threat_order.cpp)
++target_link_libraries(test_pawn_threat_order bt_core)
++add_test(NAME test_pawn_threat_order COMMAND test_pawn_threat_order)

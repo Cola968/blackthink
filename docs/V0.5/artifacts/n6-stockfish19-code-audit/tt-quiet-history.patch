@@ -1,0 +1,111 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -416,8 +416,26 @@
+     int ts = score_from_tt(e.score, ply);
+     tt_score = ts;
+     if (!params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth &&
+-        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
++        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))) {
++      // Experimental: unlike a normal quiet fail-high, the cached one never
++      // reaches the history update in the move loop. Credit only a legal
++      // quiet move backed by a lower/exact bound, without changing the score.
++      if (params.tt_quiet_hist && params.hist_gravity && !in_check && ts >= beta &&
++          std::abs(ts) < VALUE_MATE_BOUND && e.bound != BOUND_UPPER &&
++          tt_move != Move() && !tt_move.is_capture() && !tt_move.is_promo()) {
++        MoveList legal;
++        generate_legal(pos_, legal, in_check);
++        if (!legal.n) return 0;
++        for (Move m : legal) {
++          if (m == tt_move) {
++            update_history(history_[pos_.side][m.from()][m.to()], history_bonus(depth) / 2);
++            break;
++          }
++        }
++        return ts;
++      }
+       return has_legal_move(pos_, in_check) ? ts : in_check ? -VALUE_MATE + ply : 0;
++    }
+   }
+   if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
+   const int orig_alpha = alpha;
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -47,6 +47,7 @@
+   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
+   int asp_delta = 25;                      // aspiration window half width
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
++  int tt_quiet_hist = 0; // opt-in reward for a legal quiet TT fail-high move
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
+   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -20,6 +20,7 @@
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
+       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
++      {"TTQuietHist", &SearchParams::tt_quiet_hist, 0, 0, 1},
+       {"Futility", &SearchParams::futility, 1, 0, 1},
+       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
+       {"TM07", &SearchParams::tm07, 0, 0, 1},
+--- /dev/null
++++ b/tests/test_tt_quiet_history.cpp
+@@ -0,0 +1,48 @@
++#include <cstdio>
++#include <atomic>
++#include <chrono>
++#include <functional>
++#include <string>
++#include <vector>
++#include "evaluator.hpp"
++#include "movegen.hpp"
++#include "tt.hpp"
++#define private public
++#include "search.hpp"
++#undef private
++using namespace bt;
++
++static int failures = 0;
++static void check(bool result, const char* name) {
++  std::printf("%s %s\n", result ? "ok" : "FAIL", name);
++  failures += !result;
++}
++
++static void trial(const char* fen, const char* move, Bound bound, int score,
++                  bool enabled, bool gravity, bool reward, bool illegal = false) {
++  Search s(1);
++  check(s.pos_.set_fen(fen), "valid position");
++  Move m = illegal ? Move(12, 36, QUIET) : parse_uci_move(s.pos_, move);
++  check(m != Move(), "nonempty cached move");
++  s.keys_.push_back(s.pos_.key());
++  s.ev_.reset(s.pos_);
++  s.params.tt_quiet_hist = enabled;
++  s.params.hist_gravity = gravity;
++  s.tt.store(s.pos_.key(), s.pos_.halfmove, m, score_to_tt(score, 1), 4, bound);
++  const int result = s.negamax(4, 0, 1, 1);
++  check(result == score && s.nodes_ == 1, "same cutoff score and one search node");
++  int h = s.history_[s.pos_.side][m.from()][m.to()];
++  check(reward ? h == 300 : h == 0, "expected quiet-history reward or negative control");
++}
++
++int main() {
++  const char* start = Position::START_FEN;
++  trial(start, "e2e4", BOUND_LOWER, 150, false, true, false);
++  trial(start, "e2e4", BOUND_LOWER, 150, true, true, true);
++  trial(start, "e2e4", BOUND_EXACT, 150, true, true, true);
++  trial(start, "e2e4", BOUND_UPPER, -150, true, true, false);
++  trial(start, "e2e4", BOUND_LOWER, 150, true, false, false);
++  trial(start, "e2e5", BOUND_LOWER, 150, true, true, false, true);
++  trial("4k3/8/8/8/3p4/4P3/8/4K3 w - - 0 1", "e3d4", BOUND_LOWER, 150, true, true, false);
++  return failures != 0;
++}
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -67,3 +67,7 @@
+ add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
+ target_link_libraries(test_n6_correctness bt_core)
+ add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)
++
++add_executable(test_tt_quiet_history tests/test_tt_quiet_history.cpp)
++target_link_libraries(test_tt_quiet_history bt_core)
++add_test(NAME test_tt_quiet_history COMMAND test_tt_quiet_history)

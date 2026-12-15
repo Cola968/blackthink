@@ -1,0 +1,111 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -568,6 +568,7 @@
+     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+ 
+   int best = -VALUE_INF;
++  int skipped_upper = -VALUE_INF;
+   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
+   Move tried_caps[32];
+   int n_caps = 0;
+@@ -590,7 +591,14 @@
+         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
+         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
+         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
+-            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
++            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) {
++          // A pruned quiet was never evaluated. When the entire node fails low,
++          // carry the pruning estimate instead of treating its best searched
++          // alternative as the upper estimate for every skipped move.
++          if (params.futility_upper)
++            skipped_upper = std::max(skipped_upper, static_eval + params.fut_margin * depth * kp_margin_pct() / 100);
++          continue;
++        }
+         if (params.hist_prune && depth <= 4 &&
+             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
+       }
+@@ -726,14 +734,15 @@
+     if (m.is_capture() && !m.is_promo() && n_caps < 32) tried_caps[n_caps++] = m;
+   }
+   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
++  const int result = b == BOUND_UPPER ? std::max(best, skipped_upper) : best;
+   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
+-  if (!root_restricted && corr_ok && !has_excl && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
++  if (result == best && !root_restricted && corr_ok && !has_excl && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
+       searched_best != Move() && !searched_best.is_capture() && !searched_best.is_promo() &&
+       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
+     update_correction(ply, best - raw_eval, depth);
+   // A restricted root is a different move set, not a bound for the full position.
+-  if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
+-  return best;
++  if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(result, ply), depth, b);
++  return result;
+ }
+ 
+ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, const Limits& limits,
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -72,6 +72,7 @@
+   // score drop >= 40 cp (x1.25, >= 100 cp x1.5), changed root best move (x1.2; x1.1 if it changed one iteration earlier), aspiration fail-low in this iteration (x1.15), capped at x1.8.
+   int tm07 = 0;
+   int futility = 1;      // futility pruning: skip quiet moves when static eval + fut_margin * depth <= alpha (depth <= 6, non-PV, not in check)
++  int futility_upper = 0; // experimental fail-low bound adjustment for skipped quiets
+   int fut_margin = 110;
+   int see_prune = 1;     // skip moves with a clearly losing static exchange at shallow depth (quiets -see_q*depth, captures -see_c*depth)
+   int see_q = 60, see_c = 100;
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -21,6 +21,7 @@
+       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
+       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
+       {"Futility", &SearchParams::futility, 1, 0, 1},
++      {"FutilityUpper", &SearchParams::futility_upper, 0, 0, 1},
+       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
+       {"TM07", &SearchParams::tm07, 0, 0, 1},
+       {"GuardKingPressure", &SearchParams::guard_king_pressure, 0, 0, 2},
+--- /dev/null
++++ b/tests/test_futility_upper.cpp
+@@ -0,0 +1,33 @@
++#include <cstdio>
++#include <atomic>
++#include <chrono>
++#include <functional>
++#include <string>
++#include <vector>
++#include "evaluator.hpp"
++#include "movegen.hpp"
++#include "tt.hpp"
++#define private public
++#include "search.hpp"
++#undef private
++using namespace bt;
++struct Outcome { int score, estimate; std::uint64_t nodes; Bound bound; int tt_score; };
++static Outcome run(bool enabled, bool prune, int alpha, int beta) {
++  Search s(1);
++  s.params.futility_upper = enabled;
++  s.params.futility = prune;
++  s.pos_.set_fen(Position::START_FEN);
++  s.keys_.push_back(s.pos_.key());
++  s.ev_.reset(s.pos_);
++  const int estimate = s.ev_.evaluate(s.pos_) + s.params.fut_margin;
++  int score = s.negamax(1, alpha, beta, 1);
++  TTEntry e;
++  if (!s.tt.probe(s.pos_.key(), s.pos_.halfmove, e)) return {score, estimate, s.nodes_, BOUND_NONE, 0};
++  return {score, estimate, s.nodes_, Bound(e.bound), score_from_tt(e.score,1)};
++}
++int main() {
++  auto a=run(false,true,500,501), b=run(true,true,500,501), c=run(true,false,500,501), d=run(false,false,500,501);
++  auto e=run(false,true,-500,500), f=run(true,true,-500,500);
++  std::printf("off=%d on=%d estimate=%d nodes=%llu/%llu; no-prune=%d/%d; PV=%d/%d\n", a.score,b.score,b.estimate,(unsigned long long)a.nodes,(unsigned long long)b.nodes,c.score,d.score,e.score,f.score);
++  return !(a.score<b.estimate && b.score==b.estimate && a.nodes==b.nodes && a.bound==BOUND_UPPER && b.bound==BOUND_UPPER && b.tt_score==b.score && c.score==d.score && c.nodes==d.nodes && e.score==f.score && e.nodes==f.nodes);
++}
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -67,3 +67,7 @@
+ add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
+ target_link_libraries(test_n6_correctness bt_core)
+ add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)
++
++add_executable(test_futility_upper tests/test_futility_upper.cpp)
++target_link_libraries(test_futility_upper bt_core)
++add_test(NAME test_futility_upper COMMAND test_futility_upper)

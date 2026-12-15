@@ -1,5 +1,6 @@
 #include "evaluator.hpp"
 #include <atomic>
+#include <bit>
 #include <cstring>
 #include "position.hpp"
 
@@ -137,9 +138,21 @@ void Evaluator::pop() {
   if (net_) --top_;
 }
 
+bool Evaluator::pawn_classical_applies(const Position& pos) const {
+  if (!net_ || !pawn_classical_ || pos.has_non_pawn_material(WHITE) || pos.has_non_pawn_material(BLACK))
+    return false;
+  if (pawn_classical_ == 1) return true;
+  const int nw = std::popcount(pos.pieces(WHITE, PAWN));
+  const int nb = std::popcount(pos.pieces(BLACK, PAWN));
+  // Mode 2: small balanced pawn endings; avoid replacing NNUE on all endings.
+  return pawn_classical_ == 2 && nw == nb && nw > 0 && nw <= 3;
+}
+
 int Evaluator::evaluate(const Position& pos) const {
   if (!net_) return bt::evaluate(pos);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
+  // Keep the incremental accumulator live; promotions immediately return to NNUE.
+  if (pawn_classical_applies(pos)) return bt::evaluate(pos);
   const int stm = pos.side;
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.

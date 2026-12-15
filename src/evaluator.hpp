@@ -21,6 +21,9 @@ class Evaluator {
   // label - classical. Off by default; without a network it has no effect.
   void set_hybrid(bool on) { hybrid_ = on; }
   bool hybrid() const { return hybrid_; }
+  void set_pawn_classical(int mode) { pawn_classical_ = mode; }
+  int pawn_classical() const { return pawn_classical_; }
+  bool pawn_classical_applies(const Position& pos) const;
   // Test support: when on, every evaluate() compares the incremental accumulators with a full recomputation and counts mismatches.
   static void set_verify(bool on);
   // Benchmark switch: off = every king-bucket change recomputes from the bias (no Finny reuse). Process-wide, default on; results are identical either way.
@@ -58,6 +61,7 @@ class Evaluator {
   int hidden_ = 0;
   int top_ = 0;
   bool hybrid_ = false;
+  int pawn_classical_ = 0;
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
 };
 }  // namespace bt

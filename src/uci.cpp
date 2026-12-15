@@ -118,6 +118,7 @@ bool Uci::command(const std::string& line) {
     send("option name EvalFile type string default <empty>");
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
+    send("option name PawnEndgameClassical type spin default 0 min 0 max 2");
     for (const auto& o : tunables())
       send(std::string("option name ") + o.name + " type spin default " + std::to_string(o.def) + " min " + std::to_string(o.lo) + " max " +
            std::to_string(o.hi));
@@ -154,8 +155,10 @@ bool Uci::command(const std::string& line) {
     Evaluator e;
     e.set_network(net_);
     e.set_hybrid(search_.ev_.hybrid());
+    e.set_pawn_classical(search_.ev_.pawn_classical());
     e.reset(pos_);
-    send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.hybrid() ? "NNUE+classical" : "NNUE") : "classical") + ")");
+    if (e.pawn_classical()) send("info string PawnEndgameClassical mode " + std::to_string(e.pawn_classical()));
+    send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.pawn_classical_applies(pos_) ? "pawn classical" : (e.hybrid() ? "NNUE+classical" : "NNUE")) : "classical") + ")");
     if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
   } else if (tok == "accmismatch") {  // diagnostic: incremental-vs-refresh accumulator mismatches counted since DiagVerifyAcc was enabled
     send("info string accmismatch " + std::to_string(Evaluator::verify_mismatches()));
@@ -209,6 +212,15 @@ void Uci::cmd_setoption(std::istringstream& is) {
     try { threads_ = int(std::clamp(std::stoi(value), 1, 64)); } catch (...) {}
   } else if (name == "Clear Hash") {
     search_.tt.clear();
+  } else if (name == "PawnEndgameClassical") {
+    if (value == "0" || value == "1" || value == "2") {
+      const int active = std::stoi(value);
+      if (search_.ev_.pawn_classical() != active) {
+        search_.ev_.set_pawn_classical(active);
+        search_.clear();
+        for (auto& h : helpers_) h->clear();
+      }
+    } else send("info string PawnEndgameClassical: expected 0, 1 or 2");
   } else if (name == "EvalMode") {
     if (value == "nnue" || value == "hybrid") {
       const bool hybrid = value == "hybrid";
@@ -314,6 +326,7 @@ void Uci::cmd_go(std::istringstream& is) {
       h.apply_params();
       h.ev_.set_network(net_);
       h.ev_.set_hybrid(search_.ev_.hybrid());
+      h.ev_.set_pawn_classical(search_.ev_.pawn_classical());
       h.tt = search_.tt.share();
       h.stop = false;
     }

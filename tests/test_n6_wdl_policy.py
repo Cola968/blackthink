@@ -69,6 +69,13 @@ class WDLPolicyTests(unittest.TestCase):
                 self.assertEqual(norm(a),norm(b))
                 self.assertEqual(a[a.index("--wdl-lambda")+1],"0.0")
                 self.assertEqual(b[b.index("--wdl-lambda")+1],"0.25")
+                args.batch=2048
+                short=pilot.plan(args)
+                self.assertEqual(short["steps_per_arm"],4)
+                self.assertEqual(short["batch"],2048)
+                for arm in short["arms"]:
+                    cmd=arm["train"]
+                    self.assertEqual(cmd[cmd.index("--batch")+1],"2048")
                 args.human_receipt=None
                 with self.assertRaises(ValueError):pilot.plan(args)
                 args.human_receipt=receipt

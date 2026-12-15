@@ -83,6 +83,9 @@ def plan(args):
     if out.is_relative_to(pack):
         raise ValueError("output must be outside source pack")
     manifest, counts, rows = verify_pack(pack)
+    batch=getattr(args,"batch",BATCH)
+    if batch not in (2048,4096,8192) or rows<batch:
+        raise ValueError("pilot batch must be 2048, 4096 or 8192, with at least one full batch")
     source = check_source(manifest, args.human_receipt, args.historical_selfplay_diagnostic, args.human_qc_report)
     prefix = [sys.executable]
     init = out/"teacher-h512.pt"
@@ -98,7 +101,7 @@ def plan(args):
              "--init-checkpoint",str(init),"--teacher-bnn",str(teacher),"--freeze-teacher-hidden","256",
              "--teacher-anchor","0.25","--teacher-drift-cp","150","--teacher-max-drift-cp","500",
              "--save-best","--wdl-lambda",lam,"--seed","6","--epochs","1","--train-shard-limit","1",
-             "--batch",str(BATCH),"--lr","0.0001","--lr-final-ratio","0.1","--weight-decay","0",
+             "--batch",str(batch),"--lr","0.0001","--lr-final-ratio","0.1","--weight-decay","0",
              "--stream-chunk-rows","262144","--device","cuda","--owner-approved-gpu"]
         export=prefix+[str(HERE/"nnue_export.py"),"--run",str(d),"--pack",str(pack),"--teacher-bnn",str(teacher),
              "--checkpoint","best.pt","--out",str(out/(name+".bnn")),"--report",str(out/(name+"-q3.json")),
@@ -106,7 +109,7 @@ def plan(args):
         arms.append({"name":name,"lambda":float(lam),"train":train,"export":export})
     return {"schema":1,"teacher_sha256":TEACHER_SHA,"engine_sha256":digest(engine),
             "pack_manifest_sha256":manifest,"source":source,"rows":counts,
-            "selected_first_shard_rows":rows,"steps_per_arm":rows//BATCH,"release_approved":False,
+            "selected_first_shard_rows":rows,"batch":batch,"steps_per_arm":rows//batch,"release_approved":False,
             "commands":commands,"arms":arms}
 
 
@@ -176,6 +179,8 @@ def main():
         parser.add_argument("--"+k,required=True,type=Path)
     parser.add_argument("--human-receipt",type=Path)
     parser.add_argument("--human-qc-report",type=Path)
+    parser.add_argument("--batch",type=int,choices=(2048,4096,8192),default=BATCH,
+                        help="predeclare smaller batches for small human packs; same in both arms")
     parser.add_argument("--historical-selfplay-diagnostic",action="store_true")
     parser.add_argument("--owner-approved-historical-selfplay",action="store_true")
     parser.add_argument("--execute",action="store_true")

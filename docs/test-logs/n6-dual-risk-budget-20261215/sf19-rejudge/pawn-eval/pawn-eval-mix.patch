@@ -1,0 +1,82 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,7 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int pawn_eval_mix = 0; // percentage of classical evaluation in pure pawn endings; experimental
+   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+@@ -126,6 +127,7 @@
+   Evaluator ev_;
+ 
+  private:
++  int static_evaluate();
+   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
+   int qsearch(int alpha, int beta, int ply, int known_check = -1);
+   bool is_repetition() const;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -230,6 +230,15 @@
+ static constexpr bool kRootHm = true;
+ #endif
+ 
++int Search::static_evaluate() {
++  const int mix = params.pawn_eval_mix;
++  if (!mix || pos_.has_non_pawn_material(WHITE) || pos_.has_non_pawn_material(BLACK))
++    return ev_.evaluate(pos_);
++  const int classical = evaluate(pos_);
++  if (mix == 100) return classical;
++  return ((100 - mix) * ev_.evaluate(pos_) + mix * classical) / 100;
++}
++
+ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
+   ++nodes_;
+   check_limits();
+@@ -239,7 +248,7 @@
+   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
+   if (is_repetition() || pos_.insufficient_material()) return 0;
+   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
+-  if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
++  if (ply >= MAX_PLY) return in_check ? 0 : static_evaluate();
+ 
+   MoveList all;
+   if (in_check) {
+@@ -262,7 +271,7 @@
+ 
+   int best = -VALUE_INF;
+   if (!in_check) {
+-    best = ev_.evaluate(pos_);  // stand pat
++    best = static_evaluate();  // stand pat
+     if (best >= beta) return best;
+     alpha = std::max(alpha, best);
+   }
+@@ -393,7 +402,7 @@
+   check_limits();
+   if (stop) return 0;
+   seldepth_ = std::max(seldepth_, ply);
+-  if (ply >= MAX_PLY) return ev_.evaluate(pos_);
++  if (ply >= MAX_PLY) return static_evaluate();
+ 
+   // The full move list is not needed for a hash or reverse-futility cutoff.
+   // Keep terminal precedence explicit: a hash entry or static score may not
+@@ -427,7 +436,7 @@
+   // Static evaluation, computed once per node (not meaningful in check).
+   // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
+   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
+-  const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
++  const int raw_eval = in_check ? -VALUE_INF : static_evaluate();
+   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+   stack_eval_[ply] = static_eval;
+   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -16,6 +16,7 @@
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
+       {"RootTrace", &SearchParams::root_trace, 0, 0, 1},
++      {"PawnEvalMix", &SearchParams::pawn_eval_mix, 0, 0, 100},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},

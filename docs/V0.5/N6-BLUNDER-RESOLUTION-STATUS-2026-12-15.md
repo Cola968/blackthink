@@ -131,3 +131,10 @@ Reviewed the prepared `root_coverage_fixednode_driver.cpp` without compiling it.
 A second read-only process snapshot at 16:34:35 found Python PID 218072 still active (405.80 CPU seconds) and six newly started `blackthink-n51` processes (PIDs 223152, 219976, 222632, 219696, 221256, 218688; starts 16:34:30–16:34:32). Python PID 216512 from 16:27:20 was also present with zero recorded CPU. Command lines and owners remain unavailable; none were stopped. This supersedes the earlier snapshot where the engine children were absent. The process set was reported to Claude on `claude/n51-night` in commit `5ae9e3115ef85c7eb9deff56bd5b93fa09a03025`.
 
 No new engine work was launched. The 25k trace observations remain prioritization signals only: root-first ordering is not a general explanation (the reference already appears un-reduced in case 396 and in control 13, while cases 251/396 remain wrong). Without the bounded exact-node counterfactual, there is no evidence for a production ordering patch. Next action stays blocked on process ownership and a clean exclusive CPU handoff.
+
+
+## 16:36 MEZ — limited process-path identification
+
+`Get-Process` exposed paths for the two Python processes: PID 216512 is the `pytorch-v05-cu132` environment (CPU 0 at snapshot), while PID 218072 is the separate Python 3.12 executable (CPU had risen to 442.05 s at 16:34). A read-only parent-PID query via `Get-CimInstance Win32_Process` was denied (`0x80041003`). Executable paths do not identify the active job or owner, so the CPU remains unclaimed by Codex. Details were recorded for Claude on `claude/n51-night` at commit `e91f93614c488e356752f93b751be548408806a7`.
+
+No search or build was launched. The only confirmed outcomes remain the two focused diagnostic-control tests. Current release-quality status is unchanged: no production blunder fix, no 504/12ms gate run, and no new playing-strength evidence.

@@ -42,6 +42,8 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
+  int quiet_lmr_relief = 0; // experimental: one ply less for strong internal early-quiet reductions
+  int eval_scale_pct = 100; // experimental uniform search-eval scale, excluding mate/draw scores
   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
@@ -185,4 +187,5 @@ class Search {
 
 std::string format_score(int score);  // "cp 23" or "mate -3"
 }  // namespace bt
+
 

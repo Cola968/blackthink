@@ -1,0 +1,502 @@
+[
+  {
+    "arm": "badcap2",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 11,
+    "saved_sf11": 2,
+    "new_sf11": 1,
+    "mean_capped_loss": 28.208333333333332,
+    "median_depth": 8.0,
+    "changed": 60,
+    "official_known": 462,
+    "official_gross": 18,
+    "official_unknown": 42,
+    "official_gross_low": 18,
+    "official_gross_high": 60,
+    "official_saved_known": 2,
+    "official_new_known": 0,
+    "by_category": {
+      "convert": [
+        84,
+        3,
+        4
+      ],
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "quiet_defence": [
+        84,
+        5,
+        5
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "draw_defence": [
+        84,
+        1,
+        2
+      ],
+      "tactics": [
+        84,
+        2,
+        1
+      ]
+    }
+  },
+  {
+    "arm": "badcap2_lmr",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 11,
+    "saved_sf11": 2,
+    "new_sf11": 1,
+    "mean_capped_loss": 28.317460317460316,
+    "median_depth": 8.0,
+    "changed": 66,
+    "official_known": 458,
+    "official_gross": 18,
+    "official_unknown": 46,
+    "official_gross_low": 18,
+    "official_gross_high": 64,
+    "official_saved_known": 1,
+    "official_new_known": 0,
+    "by_category": {
+      "convert": [
+        84,
+        3,
+        4
+      ],
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "quiet_defence": [
+        84,
+        5,
+        5
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "draw_defence": [
+        84,
+        1,
+        2
+      ],
+      "tactics": [
+        84,
+        2,
+        1
+      ]
+    }
+  },
+  {
+    "arm": "badcap2_rfp100",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 13,
+    "saved_sf11": 3,
+    "new_sf11": 4,
+    "mean_capped_loss": 30.021825396825395,
+    "median_depth": 8.0,
+    "changed": 65,
+    "official_known": 462,
+    "official_gross": 17,
+    "official_unknown": 42,
+    "official_gross_low": 17,
+    "official_gross_high": 59,
+    "official_saved_known": 4,
+    "official_new_known": 0,
+    "by_category": {
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "draw_defence": [
+        84,
+        1,
+        2
+      ],
+      "convert": [
+        84,
+        4,
+        4
+      ],
+      "quiet_defence": [
+        84,
+        6,
+        5
+      ],
+      "tactics": [
+        84,
+        2,
+        1
+      ]
+    }
+  },
+  {
+    "arm": "base",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 12,
+    "saved_sf11": 0,
+    "new_sf11": 0,
+    "mean_capped_loss": 29.154761904761905,
+    "median_depth": 8.0,
+    "changed": 0,
+    "official_known": 504,
+    "official_gross": 24,
+    "official_unknown": 0,
+    "official_gross_low": 24,
+    "official_gross_high": 24,
+    "official_saved_known": 0,
+    "official_new_known": 0,
+    "by_category": {
+      "convert": [
+        84,
+        4,
+        4
+      ],
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "quiet_defence": [
+        84,
+        5,
+        5
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "tactics": [
+        84,
+        1,
+        1
+      ],
+      "draw_defence": [
+        84,
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "arm": "lmr_early",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 12,
+    "saved_sf11": 0,
+    "new_sf11": 0,
+    "mean_capped_loss": 29.26984126984127,
+    "median_depth": 8.0,
+    "changed": 13,
+    "official_known": 495,
+    "official_gross": 24,
+    "official_unknown": 9,
+    "official_gross_low": 24,
+    "official_gross_high": 33,
+    "official_saved_known": 0,
+    "official_new_known": 0,
+    "by_category": {
+      "convert": [
+        84,
+        4,
+        4
+      ],
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "quiet_defence": [
+        84,
+        5,
+        5
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "tactics": [
+        84,
+        1,
+        1
+      ],
+      "draw_defence": [
+        84,
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "arm": "rfp100",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 14,
+    "saved_sf11": 2,
+    "new_sf11": 4,
+    "mean_capped_loss": 30.5,
+    "median_depth": 8.0,
+    "changed": 42,
+    "official_known": 476,
+    "official_gross": 17,
+    "official_unknown": 28,
+    "official_gross_low": 17,
+    "official_gross_high": 45,
+    "official_saved_known": 3,
+    "official_new_known": 0,
+    "by_category": {
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "draw_defence": [
+        84,
+        1,
+        2
+      ],
+      "convert": [
+        84,
+        5,
+        4
+      ],
+      "quiet_defence": [
+        84,
+        7,
+        5
+      ],
+      "tactics": [
+        84,
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "arm": "rfp100_lmr",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 15,
+    "saved_sf11": 2,
+    "new_sf11": 5,
+    "mean_capped_loss": 30.932539682539684,
+    "median_depth": 8.0,
+    "changed": 46,
+    "official_known": 472,
+    "official_gross": 17,
+    "official_unknown": 32,
+    "official_gross_low": 17,
+    "official_gross_high": 49,
+    "official_saved_known": 3,
+    "official_new_known": 0,
+    "by_category": {
+      "convert": [
+        84,
+        6,
+        4
+      ],
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "quiet_defence": [
+        84,
+        7,
+        5
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "draw_defence": [
+        84,
+        1,
+        2
+      ],
+      "tactics": [
+        84,
+        1,
+        1
+      ]
+    }
+  },
+  {
+    "arm": "rfp120",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 15,
+    "saved_sf11": 1,
+    "new_sf11": 4,
+    "mean_capped_loss": 30.446428571428573,
+    "median_depth": 8.0,
+    "changed": 49,
+    "official_known": 472,
+    "official_gross": 18,
+    "official_unknown": 32,
+    "official_gross_low": 18,
+    "official_gross_high": 50,
+    "official_saved_known": 4,
+    "official_new_known": 0,
+    "by_category": {
+      "convert": [
+        84,
+        5,
+        4
+      ],
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "quiet_defence": [
+        84,
+        7,
+        5
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "tactics": [
+        84,
+        1,
+        1
+      ],
+      "draw_defence": [
+        84,
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "arm": "scale80",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 14,
+    "saved_sf11": 1,
+    "new_sf11": 3,
+    "mean_capped_loss": 30.3015873015873,
+    "median_depth": 8.0,
+    "changed": 58,
+    "official_known": 468,
+    "official_gross": 17,
+    "official_unknown": 36,
+    "official_gross_low": 17,
+    "official_gross_high": 53,
+    "official_saved_known": 4,
+    "official_new_known": 0,
+    "by_category": {
+      "convert": [
+        84,
+        5,
+        4
+      ],
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "quiet_defence": [
+        84,
+        6,
+        5
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "tactics": [
+        84,
+        1,
+        1
+      ],
+      "draw_defence": [
+        84,
+        2,
+        2
+      ]
+    }
+  },
+  {
+    "arm": "scale85",
+    "budget": 25000,
+    "n": 504,
+    "gross_sf11": 15,
+    "saved_sf11": 1,
+    "new_sf11": 4,
+    "mean_capped_loss": 30.09722222222222,
+    "median_depth": 8.0,
+    "changed": 51,
+    "official_known": 472,
+    "official_gross": 18,
+    "official_unknown": 32,
+    "official_gross_low": 18,
+    "official_gross_high": 50,
+    "official_saved_known": 4,
+    "official_new_known": 0,
+    "by_category": {
+      "convert": [
+        84,
+        4,
+        4
+      ],
+      "king": [
+        84,
+        0,
+        0
+      ],
+      "quiet_defence": [
+        84,
+        7,
+        5
+      ],
+      "strategy": [
+        84,
+        0,
+        0
+      ],
+      "tactics": [
+        84,
+        1,
+        1
+      ],
+      "draw_defence": [
+        84,
+        3,
+        2
+      ]
+    }
+  }
+]

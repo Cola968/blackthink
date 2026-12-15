@@ -1,0 +1,20 @@
+{
+  "total_games": 24,
+  "complete_pairs": 12,
+  "WDL": [
+    5,
+    14,
+    5
+  ],
+  "score": 0.5,
+  "estimate_elo": 0.0,
+  "bootstrap_score_ci": [
+    0.375,
+    0.6041666666666666
+  ],
+  "bootstrap_elo_ci": [
+    -88.73949984654254,
+    73.45775877845084
+  ],
+  "unscored": 0
+}

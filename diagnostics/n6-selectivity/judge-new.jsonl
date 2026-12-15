@@ -1,0 +1,46 @@
+{"idx": 122, "move": "b2f6", "score": -13, "info": "info depth 22 seldepth 26 multipv 1 score cp -13 nodes 200111 nps 371953 tbhits 0 time 538 pv b2f6 f5f6 h6h7 f3e4 h7g8 e4b1 g8f8 b1c2 f8g8 f6e5 g8h8 c2g6 h8g8 e5f4 g8f8 f4g3 f8g7 g6f5 g7f8 g3g2 f8e7 f5e4 e7d6 g2f1 d6c7"}
+{"idx": 164, "move": "b8b1", "score": 115, "info": "info depth 15 seldepth 22 multipv 1 score cp 115 nodes 200123 nps 893406 tbhits 0 time 224 pv b8b1 c2b1"}
+{"idx": 13, "move": "b7g7", "score": -14, "info": "info depth 17 seldepth 34 multipv 1 score cp -14 nodes 200095 nps 365136 tbhits 0 time 548 pv b7g7 h7h8 g7d7 d3d2 d7d5 e8e1 g1h2 d2d1q d5d1 e1d1 f5e7 d1d6 g2g4 d6d2 h2g3 d2b2 e7c6 h8h7 c6a5 b2a2 g3h4 h7g6 a5c6 a2a4 c6e7 g6g7 e7f5 g7f6 f5e3"}
+{"idx": 11, "move": "e5f4", "score": -35, "info": "info depth 22 seldepth 27 multipv 1 score cp -35 nodes 200170 nps 210041 tbhits 0 time 953 pv e5f4 e1b4 f4d6 b4a5 d6e5 g2f2 e5d6 a5e1 d6e5 e1d2 e5f4 d2c3 f4d6 c3a5 d6f4 f2e1 f4e5 e1d1 c4b3 d1d2 b3c4 a5b4 e5d6 b4d6 e7d6 d2e3 d6e5"}
+{"idx": 1, "move": "c6b6", "score": 144, "info": "info depth 15 seldepth 24 multipv 1 score cp 144 nodes 200211 nps 195709 hashfull 49 tbhits 0 time 1023 pv c6b6 c4c1"}
+{"idx": 147, "move": "d4c3", "score": -13, "info": "info depth 20 seldepth 23 multipv 1 score cp -13 nodes 200137 nps 741248 tbhits 0 time 270 pv d4c3 f2g3 c3d3 g3f3 d3c2 e6f5 c2d2 f5e4 d2c1 f3e2 c1b2 e2d2 b2a3 d2c3 a3a2 c3d4 a2a1 e4c2 a1a2 d4c5 a2a1 c5b6 a1a2"}
+{"idx": 36, "move": "f3e5", "score": -28, "info": "info depth 15 seldepth 26 multipv 1 score cp -28 nodes 200155 nps 341561 tbhits 0 time 586 pv f3e5"}
+{"idx": 97, "move": "a3a1", "score": -13, "info": "info depth 16 seldepth 25 multipv 1 score cp -13 nodes 200218 nps 175784 hashfull 54 tbhits 0 time 1139 pv a3a1 c5c4 a1a5 c4f4 a5e5 f4a4 e5c5 b7a6 d7e7 a6c4 c5c7 c4a2 g5h7 f2f3 h7f6 g2f2 c7c1 a4a7 f6d7"}
+{"idx": 215, "move": "e7e5", "score": -42, "info": "info depth 15 seldepth 28 multipv 1 score cp -42 nodes 200249 nps 817342 tbhits 0 time 245 pv e7e5 g3g4"}
+{"idx": 55, "move": "e2d2", "score": 0, "info": "info depth 12 seldepth 19 multipv 1 score cp 0 nodes 200071 nps 151683 hashfull 43 tbhits 0 time 1319 pv e2d2 c3d3 d2c2 d3c3 c2d1 c3d3"}
+{"idx": 140, "move": "f2f8", "score": 185, "info": "info depth 15 seldepth 25 multipv 1 score cp 185 nodes 200221 nps 314812 tbhits 0 time 636 pv f2f8"}
+{"idx": 150, "move": "a4b3", "score": 104, "info": "info depth 23 seldepth 29 multipv 1 score cp 104 nodes 200080 nps 527915 tbhits 0 time 379 pv a4b3"}
+{"idx": 149, "move": "c2d2", "score": 0, "info": "info depth 19 seldepth 13 multipv 1 score cp 0 nodes 200276 nps 445057 tbhits 0 time 450 pv c2d2 c3e2 d2e2 f3e2 a1a3 d8f8 f2f4 e2e1 g1g2 e1e2 g2g1"}
+{"idx": 245, "move": "h7h5", "score": -357, "info": "info depth 16 seldepth 27 multipv 1 score cp -357 nodes 200141 nps 218256 tbhits 0 time 917 pv h7h5 e5d6 f8d6 c5d6 g7g6 d6d7 c6d7 e6d7 b7b6 a3a4 a6a5 b4b5 h8g7 d7e8 g7f6 g2f2 h5h4 e8c6 f6g7 h2h3 g6g5 c6e4 g7f6 f2g2"}
+{"idx": 281, "move": "e2d3", "score": 25, "info": "info depth 14 seldepth 21 multipv 1 score cp 25 nodes 200050 nps 409938 tbhits 0 time 488 pv e2d3 e8g8"}
+{"idx": 206, "move": "f7f8", "score": 457, "info": "info depth 16 seldepth 30 multipv 1 score cp 457 nodes 200163 nps 576838 tbhits 0 time 347 pv f7f8 a7a6 f8e7 h7g7 d8d6 a6a7 e7e6 a7a8 f5f6 g7g8 d6d7 a8e8 d7e7 e8b8 e7g7 g8h8 g7d7 b8e8 d7e7 e8a8 h5h6 a8a6 e6f5 a6a1"}
+{"idx": 129, "move": "a7a8", "score": 0, "info": "info depth 21 seldepth 7 multipv 1 score cp 0 nodes 200151 nps 237709 tbhits 0 time 842 pv a7a8 a1a5 f4e2 g3f2 e2c3 f2g3"}
+{"idx": 244, "move": "f5e6", "score": -82, "info": "info depth 13 seldepth 22 multipv 1 score cp -82 nodes 200060 nps 184727 hashfull 42 tbhits 0 time 1083 pv f5e6 b3c5 e6e7 h8h2 e7d6 h2h6 d6e7 c4d5 b1a1 c5e6 e7e8 d5e5 a1d1 h6h7 d1e1 e5d6"}
+{"idx": 306, "move": "d7d6", "score": -187, "info": "info depth 15 seldepth 30 multipv 1 score cp -187 nodes 200185 nps 194543 hashfull 40 tbhits 0 time 1029 pv d7d6 c4c5 d6d8 b1b6 e6e5 f4e5 f6e5 b6a6 e5h2 a6h6 h2c7 a5a6 d8d5 c2b4 d5c5 b4c6 g8e8"}
+{"idx": 347, "move": "f3e2", "score": -144, "info": "info depth 17 seldepth 31 multipv 1 score cp -144 nodes 200137 nps 195065 hashfull 43 tbhits 0 time 1026 pv f3e2 h6h5"}
+{"idx": 222, "move": "f6f5", "score": 13, "info": "info depth 16 seldepth 26 multipv 1 score cp 13 nodes 200019 nps 133791 hashfull 47 tbhits 0 time 1495 pv f6f5 a4d1 g7g5 h4g5 h6g5 f3g4 f5h7 d1e2 d5f6 e2e5 h7h6 c1h1 f6g4 h1h6 g4e5 d4e5"}
+{"idx": 149, "move": "h2h4", "score": 100, "info": "info depth 18 seldepth 32 multipv 1 score cp 100 nodes 200191 nps 109995 hashfull 42 tbhits 0 time 1820 pv h2h4 c3e2"}
+{"idx": 253, "move": "f5e6", "score": -163, "info": "info depth 15 seldepth 23 multipv 1 score cp -163 nodes 200066 nps 128825 hashfull 31 tbhits 0 time 1553 pv f5e6 c4a3"}
+{"idx": 167, "move": "c6d6", "score": 0, "info": "info depth 27 seldepth 18 multipv 1 score cp 0 nodes 200067 nps 94728 hashfull 20 tbhits 0 time 2112 pv c6d6 f8e8 d6c6 e8e7 c6b7 f2g1 b7c8 e7f6 c8b7"}
+{"idx": 302, "move": "h5h4", "score": 193, "info": "info depth 15 seldepth 23 multipv 1 score cp 193 nodes 200008 nps 137273 hashfull 43 tbhits 0 time 1457 pv h5h4 c4b3"}
+{"idx": 486, "move": "a8c8", "score": 2, "info": "info depth 16 seldepth 19 multipv 1 score cp 2 nodes 200180 nps 154938 hashfull 53 tbhits 0 time 1292 pv a8c8 e3d3 e6e5 d3e3 c6e6 c3e4 f6e4 h4e4 d8g5 e3g5 c8f8 g5e5 e6e5 e4e5 f7f3 g2h3 f3f7 a1e1"}
+{"idx": 420, "move": "f3e4", "score": -506, "info": "info depth 16 seldepth 24 multipv 1 score cp -506 nodes 200166 nps 132122 hashfull 38 tbhits 0 time 1515 pv f3e4 c1e2"}
+{"idx": 284, "move": "h2h3", "score": 25, "info": "info depth 15 seldepth 21 multipv 1 score cp 25 nodes 200066 nps 189996 hashfull 48 tbhits 0 time 1053 pv h2h3 b6a5 c3e2 e6f5 e2d4 f5e4 d1c1 g7g5 f4d6 c6d4 f3d4 a5b6 c1c8 d8c8"}
+{"idx": 233, "move": "a2a3", "score": 34, "info": "info depth 14 seldepth 17 multipv 1 score cp 34 nodes 200031 nps 175005 hashfull 44 tbhits 0 time 1143 pv a2a3 f8e8"}
+{"idx": 336, "move": "c4c3", "score": 0, "info": "info depth 15 seldepth 24 multipv 1 score cp 0 nodes 200213 nps 215051 tbhits 0 time 931 pv c4c3 e4f6"}
+{"idx": 420, "move": "b1e4", "score": -200, "info": "info depth 16 seldepth 32 multipv 1 score cp -200 nodes 200135 nps 418692 tbhits 0 time 478 pv b1e4 c6c5 e4c2 c5c4 d1h1 c4c3 c2d1 d8h8 f3g3 c1d3 d1e2 h8e8 g3f3 e8d8 h1f1 d3e1 f3f2 e1c2 e2d1 d8h8"}
+{"idx": 354, "move": "g2f3", "score": -77, "info": "info depth 15 seldepth 24 multipv 1 score cp -77 nodes 200135 nps 510548 tbhits 0 time 392 pv g2f3 d1f1"}
+{"idx": 251, "move": "e6c4", "score": -385, "info": "info depth 17 seldepth 30 multipv 1 score cp -385 nodes 200142 nps 253024 tbhits 0 time 791 pv e6c4 d1d8 a8d8 h1g1 c4b3 b2b3 d8d2 b3a2 d2c2 a2b3 c2e2 f3f4 f7f6 b3c4 e7e5 f4e5 f6e5 g3g4 e2c2 g4g5 g8f7 c4d3 c2f2"}
+{"idx": 300, "move": "f5g6", "score": -87, "info": "info depth 16 seldepth 26 multipv 1 score cp -87 nodes 200031 nps 406567 tbhits 0 time 492 pv f5g6 b4b5 c6b5 c3b5 a7a4 b6b7 f7g8 b5a7 c8a8 a7c6 a8c8 c6b4 g6e4 c5c6 f8g7 f4d2 g8f7 c6c7 f7e6 f2f1 h5h4"}
+{"idx": 442, "move": "d5f4", "score": -145, "info": "info depth 16 seldepth 27 multipv 1 score cp -145 nodes 200076 nps 367786 tbhits 0 time 544 pv d5f4 a4b3 f4h3 g5h4 h3f2 b3c2 e5f4 c2g6 f2g4 a3a4 g4h6 g6c2 h6g8 a4a5 g8e7 a5a6 e7c6 c2a4 c6a7 h4h5 f4e5 h5h6 e5d6"}
+{"idx": 416, "move": "f6e6", "score": -140, "info": "info depth 15 seldepth 26 multipv 1 score cp -140 nodes 200256 nps 451027 tbhits 0 time 444 pv f6e6 e2f2"}
+{"idx": 327, "move": "e8c8", "score": -9, "info": "info depth 14 seldepth 21 multipv 1 score cp -9 nodes 200150 nps 354875 tbhits 0 time 564 pv e8c8 c2b1"}
+{"idx": 420, "move": "f3g2", "score": -221, "info": "info depth 16 seldepth 24 multipv 1 score cp -221 nodes 200113 nps 692432 tbhits 0 time 289 pv f3g2 c1e2 b1e4 c6b5 e4c2 e2c3 d1f1 d8d6 g2g3 b5b4 h3h4 g5h4 g3h4 c3d5 f1f3 b4c3 c2d1 c3d3 g4g5 f6g5 h4g5"}
+{"idx": 356, "move": "e5c6", "score": -107, "info": "info depth 14 seldepth 31 multipv 1 score cp -107 nodes 200224 nps 418004 tbhits 0 time 479 pv e5c6 e7e8"}
+{"idx": 427, "move": "a6c6", "score": 17, "info": "info depth 13 seldepth 20 multipv 1 score cp 17 nodes 200114 nps 469751 tbhits 0 time 426 pv a6c6 c1f4"}
+{"idx": 84, "move": "a5a8", "score": 163, "info": "info depth 21 seldepth 28 multipv 1 score cp 163 nodes 200285 nps 375065 tbhits 0 time 534 pv a5a8 e2f3 a8a6 f3g2 b5c7 g2h1 c6a4 b1c1 a6a5 h1g2 a4c6 c1b1 b6b5 b1c1 a5a8 c1f1 e6e7 d2e3 b5b4 c3b4 c7b5 f1e1 b5c3 a2a1 e7e6"}
+{"idx": 121, "move": "b3d1", "score": 123, "info": "info depth 15 seldepth 29 multipv 1 score cp 123 nodes 200347 nps 315507 tbhits 0 time 635 pv b3d1 f1d1"}
+{"idx": 137, "move": "h7h5", "score": 149, "info": "info depth 15 seldepth 27 multipv 1 score cp 149 nodes 200250 nps 599550 tbhits 0 time 334 pv h7h5 c4e2"}
+{"idx": 213, "move": "f8g6", "score": 20, "info": "info depth 15 seldepth 20 multipv 1 score cp 20 nodes 200140 nps 284694 tbhits 0 time 703 pv f8g6 h2h4"}
+{"idx": 208, "move": "c4d5", "score": 0, "info": "info depth 17 seldepth 26 multipv 1 score cp 0 nodes 200198 nps 263765 tbhits 0 time 759 pv c4d5 e4d5 h2h3 e6h3 d2h2 h3e6 c1a3 d7f6 c7d6 e6e4 d6f4 e4e6"}
+{"idx": 442, "move": "d5c7", "score": -115, "info": "info depth 17 seldepth 27 multipv 1 score cp -115 nodes 200210 nps 859270 tbhits 0 time 233 pv d5c7 a4b3"}

@@ -239,7 +239,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
   if (is_repetition() || pos_.insufficient_material()) return 0;
   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
-  if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
+  if (ply >= MAX_PLY) return in_check ? 0 : (ev_.evaluate(pos_) * params.eval_scale_pct / 100);
 
   MoveList all;
   if (in_check) {
@@ -262,7 +262,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
 
   int best = -VALUE_INF;
   if (!in_check) {
-    best = ev_.evaluate(pos_);  // stand pat
+    best = (ev_.evaluate(pos_) * params.eval_scale_pct / 100);  // stand pat
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
   }
@@ -393,7 +393,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   check_limits();
   if (stop) return 0;
   seldepth_ = std::max(seldepth_, ply);
-  if (ply >= MAX_PLY) return ev_.evaluate(pos_);
+  if (ply >= MAX_PLY) return (ev_.evaluate(pos_) * params.eval_scale_pct / 100);
 
   // The full move list is not needed for a hash or reverse-futility cutoff.
   // Keep terminal precedence explicit: a hash entry or static score may not
@@ -427,7 +427,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Static evaluation, computed once per node (not meaningful in check).
   // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
-  const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
+  const int raw_eval = in_check ? -VALUE_INF : (ev_.evaluate(pos_) * params.eval_scale_pct / 100);
   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
   stack_eval_[ply] = static_eval;
   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
@@ -639,6 +639,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.diag_no_lmr) r = 0;
       }
     }
+    // Conservative experiment: only ordinary quiet reductions at internal nodes in the first eight ordered moves.
+    if (params.quiet_lmr_relief && ply > 0 && i < 8 && r >= 2) --r;
     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
     // Principal variation search: the first move gets the full window; later moves are
@@ -945,4 +947,5 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   return res;
 }
 }  // namespace bt
+
 

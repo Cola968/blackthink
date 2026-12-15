@@ -1,0 +1,5 @@
+{"idx": 49, "fen": "rnbq1rk1/5pbp/1pp1p1p1/p2pP3/P2P1PnP/1NP2NP1/1P4K1/R1BQ1B1R b - - 2 13", "reference_cp": -65, "move": "h7h5", "arms": ["sf11_reference_1m", "sf11_reference_5m"]}
+{"idx": 169, "fen": "R1b5/2rn1pk1/p2r2p1/3p4/5NP1/P3PN1P/5PK1/1R6 w - - 8 36", "reference_cp": 324, "move": "g2g3", "arms": ["sf11_reference_1m", "sf11_reference_5m"]}
+{"idx": 442, "fen": "8/7p/6pP/2pnk1K1/B7/P7/1P6/8 b - - 1 48", "reference_cp": -9, "move": "d5f6", "arms": ["sf11_reference_1m", "sf11_reference_5m"]}
+{"idx": 212, "fen": "1r1qkbr1/1p1n1p2/p1npb2p/3Np1p1/2P1P3/B2P1NPP/5PB1/1R1QR1K1 b - - 0 18", "reference_cp": -77, "move": "h6h5", "arms": ["sf11_reference_1m", "sf11_reference_5m"]}
+{"idx": 467, "fen": "3r1rk1/ppq2pb1/2n1p1p1/3pN3/P2P1PP1/2P2R2/1P6/R1B1Q1K1 b - - 0 18", "reference_cp": -90, "move": "g7f6", "arms": ["sf11_reference_1m", "sf11_reference_5m"]}

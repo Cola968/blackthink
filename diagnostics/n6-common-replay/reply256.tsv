@@ -1,0 +1,25 @@
+net	idx	old	arm	forced	best	depth	score	nodes	pv
+H256	49	f7f6	free		f1e2	6	54	20205	f1e2 d8c7 h4h5 f6e5 f4e5 c6c5 
+H256	49	f7f6	force_bt	f1e2	f1e2	6	54	17505	f1e2 d8c7 h4h5 f6e5 f4e5 c6c5 
+H256	49	f7f6	force_reference	h4h5	h4h5	6	51	3748	h4h5 f6e5 f3e5 g4e5 d4e5 b8d7 
+H256	169	b1d1	free		d7b6	7	-154	6719	d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 g7h6 
+H256	169	b1d1	force_bt	d7b6	d7b6	7	-154	4198	d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 g7h6 
+H256	169	b1d1	force_reference	c8b7	c8b7	7	-183	9426	c8b7 a8a7 d5d4 e3e4 d7b6 g2h2 b6c8 
+H256	196	e1b1	free		g8g7	6	-27	8908	g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	e1b1	force_bt	g8g7	g8g7	6	-27	4483	g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	e1b1	force_reference	e6e5	e6e5	6	-54	3847	e6e5 d3c3 e5e4 c3b4 e4f3 b4a5 
+H256	209	g5e3	free		b6e3	8	162	12678	b6e3 h3e3 g2g1 e1d2 g1g4 e3h3 f7f6 d2e3 f6e5 
+H256	209	g5e3	force_bt	b6e3	b6e3	8	186	8189	b6e3 h3e3 g2g4 e3h3 f7f6 e1e2 f6e5 h3h8 
+H256	209	g5e3	force_reference	b6e3	b6e3	8	186	8189	b6e3 h3e3 g2g4 e3h3 f7f6 e1e2 f6e5 h3h8 
+H256	212	b7b5	free		c4b5	5	-13	5068	c4b5 b8b5 b1b5 a6b5 d3d4 
+H256	212	b7b5	force_bt	c4b5	c4b5	5	-13	1674	c4b5 b8b5 b1b5 a6b5 d3d4 
+H256	212	b7b5	force_reference	c4b5	c4b5	5	-13	1674	c4b5 b8b5 b1b5 a6b5 d3d4 
+H256	442	d5f4	free		a4b3	8	156	5476	a4b3 f4h3 g5h4 h3g1 a3a4 g1f3 h4g4 f3d4 b3g8 d4f5 
+H256	442	d5f4	force_bt	a4b3	a4b3	8	130	7124	a4b3 f4h3 g5h4 h3f2 a3a4 f2d3 a4a5 d3b4 h4g4 
+H256	442	d5f4	force_reference	a4e8	a4e8	8	80	6572	a4e8 f4e6 g5g4 e5f6 a3a4 e6c7 e8c6 c5c4 a4a5 
+H256	251	e6c4	free		f3f4	6	152	7268	f3f4 d8d1 h1d1 b6b5 d1a1 c4b3 
+H256	251	e6c4	force_bt	d1d8	d1d8	6	136	2522	d1d8 a8d8 h1g1 c4b3 b2b3 d8a8 g1a1 
+H256	251	e6c4	force_reference	d1d8	d1d8	6	136	2522	d1d8 a8d8 h1g1 c4b3 b2b3 d8a8 g1a1 
+H256	466	f6c3	free		e1d1	6	0	11590	e1d1 c3d4 d1b1 c7b8 h6g5 f7f6 g5h6 
+H256	466	f6c3	force_bt	e1d1	e1d1	6	0	6940	e1d1 c3d4 d1b1 c7b8 b1d1 b8c7 
+H256	466	f6c3	force_reference	h6g5	h6g5	6	-52	2226	h6g5 f7f6 e3f5 g6f5 e4f5 e7d8 h7f6 c3e1 f6e8 c7e7 

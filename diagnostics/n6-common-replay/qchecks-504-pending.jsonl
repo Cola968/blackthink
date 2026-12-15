@@ -1,0 +1,15 @@
+{"idx": 8, "fen": "8/8/3BK3/3b4/2pk4/8/8/8 w - - 13 131", "reference_cp": -6, "move": "e6e7", "arms": ["qchecks_h256"]}
+{"idx": 34, "fen": "3r2k1/1b3pp1/p2q3p/2N5/4Pn2/4QP2/1PP4P/3B2RK b - - 4 28", "reference_cp": 18, "move": "b7c8", "arms": ["qchecks_h256"]}
+{"idx": 83, "fen": "r4rk1/p1q1bppp/npp1pn2/8/3PP3/BQN2N2/P4PPP/2RR2K1 b - - 1 13", "reference_cp": 25, "move": "c6c5", "arms": ["qchecks_h256"]}
+{"idx": 93, "fen": "4k3/7r/pp1b3r/2p1p1p1/1P4n1/P2P1NPq/2R1Q2P/4BRK1 w - - 0 36", "reference_cp": 154, "move": "e2e4", "arms": ["qchecks_h256", "qchecks_h512"]}
+{"idx": 239, "fen": "4r3/1p2rp2/pRp1n1pk/P1PpRp1p/3P1P1P/2P2PP1/2BK4/8 w - - 65 71", "reference_cp": 11, "move": "c2d3", "arms": ["qchecks_h256"]}
+{"idx": 251, "fen": "r2r2k1/1p2pp1p/1p2b1p1/8/4P3/1NP2PP1/nKP3BP/3R3R b - - 1 18", "reference_cp": 0, "move": "d8c8", "arms": ["qchecks_h256", "qchecks_h512"]}
+{"idx": 260, "fen": "3r2k1/pp3p2/4r3/3b1q1p/3P2pP/2R3P1/PP3P1N/2RQ2K1 b - - 3 28", "reference_cp": 237, "move": "d8e8", "arms": ["qchecks_h256"]}
+{"idx": 270, "fen": "3r3k/1p2rp2/pRp1n1p1/P1PpRp1p/3P1P1P/2P2PP1/B7/3K4 w - - 35 56", "reference_cp": 18, "move": "d1e2", "arms": ["qchecks_h256"]}
+{"idx": 276, "fen": "4r1bk/p2r2p1/1p3p1p/5P2/P2qP2P/n2P2RB/4QN2/1R5K w - - 2 46", "reference_cp": -76, "move": "b1c1", "arms": ["qchecks_h256"]}
+{"idx": 320, "fen": "r3k2r/bp3pp1/p1n1p2p/4P3/2B2P2/P1N3q1/1P2Q2N/R1B4K w kq - 1 21", "reference_cp": -19, "move": "e2f1", "arms": ["qchecks_h256"]}
+{"idx": 144, "fen": "Br6/1P1b4/1bnkp3/p4p2/5Np1/1P4N1/5PPP/2R2K2 w - - 13 51", "reference_cp": -5, "move": "c1d1", "arms": ["qchecks_h512"]}
+{"idx": 149, "fen": "r2r3k/3PQ1pp/4B3/8/8/p1n2qP1/2R2P1P/R5K1 w - - 11 46", "reference_cp": 614, "move": "h2h4", "arms": ["qchecks_h512"]}
+{"idx": 240, "fen": "4r1b1/2k1r3/p2q2p1/1p1p1p2/2pR1P2/2P1P3/PPBQ4/1K2R3 w - - 4 46", "reference_cp": -8, "move": "d2f2", "arms": ["qchecks_h512"]}
+{"idx": 384, "fen": "6k1/2br3p/p2qr1pQ/5p2/1p2p2P/1PBP3R/2P2PP1/4R1K1 w - - 0 36", "reference_cp": -95, "move": "c3b2", "arms": ["qchecks_h512"]}
+{"idx": 398, "fen": "3r4/1pr2pk1/pR1p1n2/3P2p1/2nP2P1/3K1B1P/1P3N2/5R2 w - - 1 36", "reference_cp": -150, "move": "b6b4", "arms": ["qchecks_h512"]}

@@ -253,7 +253,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if ((pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
+    if (!diag_no_qtt && (pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
@@ -273,10 +273,11 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   // so checking captures are never pruned by SEE or delta pruning. Evaluated lazily, only for captures that would otherwise be pruned.
   // N6 (narrowed after measurement: exempting every checking capture cost +21 % nodes): only a capture that is checkmate is exempt.
   auto gives_mate = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
+  auto diag_qcheck = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check(); pos_.unmake(m, cu); return c; };
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
+    if (m.is_capture() && (diag_no_qsee || see_ge(pos_, m, -diag_qsee_margin) || (diag_qsee_checks && diag_qcheck(m)) || (kQCheck && gives_mate(m)))) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
@@ -571,6 +572,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
   score_moves(l, scores, ply, first);
+  if (ply == 0 && diag_root_first != Move() && depth >= 3)
+    for (int q = 0; q < l.n; ++q) if (l.m[q] == diag_root_first) scores[q] = 1000000000;
   if (params.threat_ordering && threat_to_[ply] >= 0)
     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 
@@ -647,17 +650,22 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       }
     }
     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
-    if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
+    if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);
+    if (ply == 0 && diag_root_no_lmr != Move() && m == diag_root_no_lmr) r = 0;  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
-    int s;
+    int s, diag_first_score = 0;
+    std::uint64_t diag_first_nodes = 0;
+    bool diag_confirmed = false, diag_pv_researched = false;
     if (i == 0) {
       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check);
+      if (ply == 0 && diag_root_event) { diag_first_score = s; diag_first_nodes = nodes_ - nodes_before_move; }
     } else {
       prior_red_[ply + 1] = r;
       s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
       prior_red_[ply + 1] = 0;
+      if (ply == 0 && diag_root_event) { diag_first_score = s; diag_first_nodes = nodes_ - nodes_before_move; }
       int confirm_depth = depth - 1 + ext;
       if (s > alpha && r > 0 && !stop) {
         // Only ordinary late quiet moves with a meaningful initial reduction.
@@ -675,6 +683,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
               --confirm_depth;
           }
         }
+        if (ply == 0 && diag_root_event) diag_confirmed = true;
         s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
         // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
         if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
@@ -682,12 +691,19 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
           s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
         }
       }
-      if (s > alpha && s < beta && !stop) s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check);
+      if (s > alpha && s < beta && !stop) {
+        if (ply == 0 && diag_root_event) diag_pv_researched = true;
+        s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check);
+      }
     }
     keys_.pop_back();
     pos_.unmake(m, u);
     ev_.pop();
     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
+    if (ply == 0 && diag_root_event)
+      diag_root_event({m, depth, i + 1, r, alpha, beta, diag_first_score, s,
+                       diag_first_nodes, nodes_ - nodes_before_move, nodes_before_move,
+                       diag_confirmed, diag_pv_researched, stop.load()});
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -796,7 +812,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_pv_move_ = Move();
   stable_iters_ = 0;
   prev_best_ = Move();
-  first_iteration_done_ = false;
+  first_iteration_done_ = diag_single_depth;
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
   // TM07 state (read only when params.tm07 is set): previous completed iteration's score and best move, and whether the best move changed one iteration earlier.
@@ -808,7 +824,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   // neighbouring depths instead of repeating the main search.
   static constexpr int SKIP_SIZE[] = {1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
   static constexpr int SKIP_PHASE[] = {0, 1, 0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 6, 7};
-  for (int depth = 1; depth <= max_depth; ++depth) {
+  for (int depth = diag_single_depth ? max_depth : 1; depth <= max_depth; ++depth) {
     if (helper_id_) {
       const int k = (helper_id_ - 1) % 20;
       if (depth > 1 && ((depth + SKIP_PHASE[k]) / SKIP_SIZE[k]) % 2) continue;
@@ -824,7 +840,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     int delta = params.asp_delta;
     bool fail_low_iter = false;  // TM07: this iteration failed low in its aspiration window
     int alpha = -VALUE_INF, beta = VALUE_INF;
-    if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
+    if (!diag_no_asp && !diag_single_depth && depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
       alpha = std::max(res.score - delta, -VALUE_INF);
       beta = std::min(res.score + delta, VALUE_INF);
     }

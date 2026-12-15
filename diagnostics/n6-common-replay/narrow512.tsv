@@ -1,0 +1,64 @@
+net	idx	target	arm	best	depth	score	nodes	pv
+H512	49	h7h5	base	f7f6	6	-66	25000	f7f6 f1d3 f6e5 f3e5 g4e5 f4e5 
+H512	49	h7h5	qchecks	f7f6	6	-66	25000	f7f6 f1d3 f6e5 f3e5 g4e5 f4e5 
+H512	49	h7h5	qmargin50	f7f6	6	-66	25000	f7f6 f1d3 f6e5 f3e5 g4e5 f4e5 
+H512	49	h7h5	qmargin100	f7f6	6	-66	25000	f7f6 f1d3 f6e5 f3e5 g4e5 f4e5 
+H512	49	h7h5	qmargin200	f7f6	6	-66	25000	f7f6 f1d3 f6e5 f3e5 g4e5 f4e5 
+H512	49	h7h5	main_margin150	f7f6	6	-66	25000	f7f6 f1d3 f6e5 f3e5 g4e5 f4e5 
+H512	49	h7h5	main_margin200	f7f6	6	-66	25000	f7f6 f1d3 f6e5 f3e5 g4e5 f4e5 
+H512	169	g2g3	base	b1d1	8	258	25000	b1d1 d7b6 a8b8 c7c2 f3e5 b6d7 e5d7 c8d7 
+H512	169	g2g3	qchecks	b1d1	7	258	25000	b1d1 d7b6 a8b8 c7c2 f3e5 b6d7 e5d7 
+H512	169	g2g3	qmargin50	b1d1	7	258	25000	b1d1 d7b6 a8b8 c7c2 f3e5 b6d7 e5d7 
+H512	169	g2g3	qmargin100	b1d1	7	258	25000	b1d1 d7b6 a8b8 c7c2 f3e5 b6d7 e5d7 
+H512	169	g2g3	qmargin200	g4g5	7	228	25000	g4g5 d7b6 a8b8 b6d7 b8b2 c7c3 a3a4 
+H512	169	g2g3	main_margin150	b1d1	7	259	25000	b1d1 d7b6 a8b8 c7c2 g4g5 b6d7 b8a8 
+H512	169	g2g3	main_margin200	b1d1	7	258	25000	b1d1 d7b6 a8b8 c7c2 f3e5 b6d7 e5d7 
+H512	196	d3c3	base	e1e5	8	117	25000	e1e5 a5e5 f3e5 c6c5 d3d2 a6a5 a3b3 g6g5 
+H512	196	d3c3	qchecks	e1e5	8	117	25000	e1e5 a5e5 f3e5 c6c5 d3d2 a6a5 a3b3 g6g5 
+H512	196	d3c3	qmargin50	e1e5	8	100	25000	e1e5 c6c5 d3e3 c7b7 a3d3 c8d7 d3b3 b7b3 c2b3 
+H512	196	d3c3	qmargin100	e1e5	8	100	25000	e1e5 c6c5 d3e3 c7b7 a3d3 c8d7 d3b3 b7b3 c2b3 
+H512	196	d3c3	qmargin200	e1e5	8	100	25000	e1e5 c6c5 d3e3 c7b7 a3d3 c8d7 d3b3 b7b3 c2b3 
+H512	196	d3c3	main_margin150	e1e5	8	108	25000	e1e5 a5e5 f3e5 c6c5 d3d2 g8g7 a3f3 g7f6 
+H512	196	d3c3	main_margin200	e1e5	8	108	25000	e1e5 a5e5 f3e5 c6c5 d3d2 g8g7 a3f3 g7f6 
+H512	209	g5d2	base	g5e3	9	-241	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7e6 h3h5 g4g1 e1e2 g1a1 
+H512	209	g5d2	qchecks	g5e3	9	-241	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7e6 h3h5 g4g1 e1e2 g1a1 
+H512	209	g5d2	qmargin50	g5e3	9	-241	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7e6 h3h5 g4g1 e1e2 g1a1 
+H512	209	g5d2	qmargin100	g5e3	9	-241	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7e6 h3h5 g4g1 e1e2 g1a1 
+H512	209	g5d2	qmargin200	g5e3	9	-241	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7e6 h3h5 g4g1 e1e2 g1a1 
+H512	209	g5d2	main_margin150	g5e3	9	-241	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7e6 h3h5 g4g1 e1e2 g1a1 
+H512	209	g5d2	main_margin200	g5e3	9	-241	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7e6 h3h5 g4g1 e1e2 g1a1 
+H512	212	h6h5	base	b7b5	6	-92	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H512	212	h6h5	qchecks	b7b5	5	-86	25000	b7b5 c4b5 a6b5 d3d4 d8a5 
+H512	212	h6h5	qmargin50	b7b5	6	-92	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H512	212	h6h5	qmargin100	b7b5	6	-92	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H512	212	h6h5	qmargin200	b7b5	6	-92	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H512	212	h6h5	main_margin150	b7b5	6	-92	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H512	212	h6h5	main_margin200	b7b5	6	-92	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H512	251	d8c8	base	e6b3	7	-177	25000	e6b3 c2b3 e7e6 f3f4 d8d1 h1d1 a8a5 
+H512	251	d8c8	qchecks	d8c8	8	-51	25000	d8c8 d1d3 e6c4 d3e3 c4b3 c2b3 e7e6 h1a1 
+H512	251	d8c8	qmargin50	d8d1	6	-128	25000	d8d1 h1d1 b6b5 d1a1 e6b3 c2b3 
+H512	251	d8c8	qmargin100	d8d1	6	-128	25000	d8d1 h1d1 b6b5 d1a1 e6b3 c2b3 
+H512	251	d8c8	qmargin200	d8d1	6	-128	25000	d8d1 h1d1 b6b5 d1a1 e6b3 c2b3 
+H512	251	d8c8	main_margin150	d8d1	6	-128	25000	d8d1 h1d1 b6b5 d1a1 e6b3 c2b3 
+H512	251	d8c8	main_margin200	d8c8	8	-51	25000	d8c8 d1d3 e6c4 d3e3 c4b3 c2b3 e7e6 h1a1 
+H512	442	d5f6	base	c5c4	9	-57	25000	c5c4 a4b5 e5d4 b5e8 d5e3 e8g6 h7g6 g5g6 e3d5 
+H512	442	d5f6	qchecks	c5c4	9	-57	25000	c5c4 a4b5 e5d4 b5e8 d5e3 e8g6 h7g6 g5g6 e3d5 
+H512	442	d5f6	qmargin50	d5f4	8	-83	25000	d5f4 a4b3 f4e6 b3e6 e5e6 a3a4 c5c4 a4a5 e6f7 
+H512	442	d5f6	qmargin100	d5f4	8	-83	25000	d5f4 a4b3 f4e6 b3e6 e5e6 a3a4 c5c4 a4a5 e6f7 
+H512	442	d5f6	qmargin200	d5f4	8	-83	25000	d5f4 a4b3 f4e6 b3e6 e5e6 a3a4 c5c4 a4a5 e6f7 
+H512	442	d5f6	main_margin150	c5c4	9	-57	25000	c5c4 a4b5 e5d4 b5e8 d5e3 e8g6 h7g6 g5g6 e3d5 
+H512	442	d5f6	main_margin200	c5c4	9	-73	25000	c5c4 a4b5 e5d4 a3a4 d5c7 g5f6 c7b5 a4b5 d4d3 
+H512	466	e7d8	base	f6d4	7	-142	25000	f6d4 e1b1 d4e3 f2e3 b6d5 e4d5 f7f6 
+H512	466	e7d8	qchecks	f6d4	7	-142	25000	f6d4 e1b1 d4e3 f2e3 b6d5 e4d5 f7f6 
+H512	466	e7d8	qmargin50	f6d4	7	-142	25000	f6d4 e1b1 d4e3 f2e3 b6d5 e4d5 f7f6 
+H512	466	e7d8	qmargin100	f6d4	7	-142	25000	f6d4 e1b1 d4e3 f2e3 b6d5 e4d5 f7f6 
+H512	466	e7d8	qmargin200	f6d4	7	-142	25000	f6d4 e1b1 d4e3 f2e3 b6d5 e4d5 f7f6 
+H512	466	e7d8	main_margin150	f6d4	7	-151	25000	f6d4 h6g5 e7d7 h7f6 d7c8 e1b1 e8c6 e3c2 c6d5 
+H512	466	e7d8	main_margin200	f6d4	7	-142	25000	f6d4 e1b1 d4e3 f2e3 b6d5 e4d5 f7f6 
+H512	467	g7f6	base	c6a5	6	0	25000	c6a5 e1d1 a5c4 d1e2 c4e5 f4e5 
+H512	467	g7f6	qchecks	c6a5	6	0	25000	c6a5 e1d1 a5c4 d1e2 c4e5 f4e5 
+H512	467	g7f6	qmargin50	c6a5	5	10	25000	c6a5 e1d1 a5c4 f3h3 c4e5 
+H512	467	g7f6	qmargin100	c6a5	5	10	25000	c6a5 e1d1 a5c4 f3h3 c4e5 
+H512	467	g7f6	qmargin200	c6a5	5	10	25000	c6a5 e1d1 a5c4 f3h3 c4e5 
+H512	467	g7f6	main_margin150	c6a5	6	0	25000	c6a5 e1d1 a5c4 d1e2 c4e5 f4e5 
+H512	467	g7f6	main_margin200	c6a5	6	0	25000	c6a5 e1d1 a5c4 d1e2 c4e5 f4e5 

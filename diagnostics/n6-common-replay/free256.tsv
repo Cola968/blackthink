@@ -1,0 +1,91 @@
+net	idx	target	arm	best	depth	score	nodes	pv
+H256	49	h7h5	base	f7f6	7	-42	25000	f7f6 f1e2 a8a7 f3g5 g4h6 e5f6 g7f6 
+H256	49	h7h5	no_rfp	f7f6	6	-42	25000	f7f6 f1e2 a8a7 f3g5 g4h6 e5f6 
+H256	49	h7h5	no_nmp	f7f6	7	-42	25000	f7f6 f1e2 a8a7 f3g5 g4h6 e5f6 g7f6 
+H256	49	h7h5	no_lmr	f7f6	6	-40	25000	f7f6 h4h5 f6e5 f3e5 g4e5 d4e5 
+H256	49	h7h5	no_futility	f7f6	7	-42	25000	f7f6 f1e2 a8a7 f3g5 g4h6 e5f6 g7f6 
+H256	49	h7h5	no_mainsee	f7f6	7	-42	25000	f7f6 f1e2 a8a7 f3g5 g4h6 e5f6 g7f6 
+H256	49	h7h5	no_maintt	f7f6	7	-42	25000	f7f6 f1e2 a8a7 f3g5 g4h6 e5f6 g7f6 
+H256	49	h7h5	no_qtt	f7f6	7	-42	25000	f7f6 f1e2 a8a7 f3g5 g4h6 e5f6 g7f6 
+H256	49	h7h5	no_qsee	f7f6	6	-42	25000	f7f6 f1e2 a8a7 f3g1 g4h6 g1f3 
+H256	49	h7h5	no_asp	f7f6	7	-42	25000	f7f6 f1e2 a8a7 f3g5 g4h6 e5f6 g7f6 
+H256	169	g2g3	base	b1d1	8	154	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 g7h6 
+H256	169	g2g3	no_rfp	b1d1	6	168	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 
+H256	169	g2g3	no_nmp	b1d1	7	152	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 
+H256	169	g2g3	no_lmr	b1d1	6	168	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 
+H256	169	g2g3	no_futility	b1d1	7	152	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 
+H256	169	g2g3	no_mainsee	b1d1	7	152	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 
+H256	169	g2g3	no_maintt	b1d1	7	152	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 
+H256	169	g2g3	no_qtt	b1d1	7	152	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 
+H256	169	g2g3	no_qsee	b1d1	7	167	25000	b1d1 c8b7 a8d8 c7c3 d1b1 c3c8 d8c8 
+H256	169	g2g3	no_asp	b1d1	7	152	25000	b1d1 d7b6 a8b8 c7b7 b8b7 c8b7 d1b1 
+H256	196	d3c3	base	e1b1	7	27	25000	e1b1 g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	d3c3	no_rfp	e1b1	7	27	25000	e1b1 g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	d3c3	no_nmp	d3d2	6	11	25000	d3d2 c6c5 d2c1 c8d7 f3g5 c7c6 
+H256	196	d3c3	no_lmr	d3d2	6	11	25000	d3d2 c6c5 d2c1 c8d7 f3g5 c7c6 
+H256	196	d3c3	no_futility	e1b1	7	27	25000	e1b1 g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	d3c3	no_mainsee	e1b1	7	27	25000	e1b1 g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	d3c3	no_maintt	e1b1	7	27	25000	e1b1 g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	d3c3	no_qtt	e1b1	7	27	25000	e1b1 g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	d3c3	no_qsee	e1b1	7	27	25000	e1b1 g8g7 b1b8 e6e5 d3d2 e5e4 f3d4 
+H256	196	d3c3	no_asp	e1b1	7	7	25000	e1b1 e6e5 d3c3 c6c5 b1b8 e5e4 f3e5 
+H256	209	g5d2	base	g5e3	9	-162	25000	g5e3 b6e3 h3e3 g2g1 e1d2 g1g4 e3h3 f7f6 d2e3 f6e5 
+H256	209	g5d2	no_rfp	g5e3	9	-186	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7f6 e1e2 f6e5 h3h8 
+H256	209	g5d2	no_nmp	g5e3	9	-186	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7f6 e1e2 f6e5 h3h8 
+H256	209	g5d2	no_lmr	g5d2	6	-194	25000	g5d2 b6d4 h3h4 d4f2 e1f1 f2h4 f1g2 
+H256	209	g5d2	no_futility	g5e3	9	-162	25000	g5e3 b6e3 h3e3 g2g1 e1d2 g1g4 e3h3 f7f6 d2e3 f6e5 
+H256	209	g5d2	no_mainsee	g5e3	9	-186	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7f6 e1e2 f6e5 h3h8 
+H256	209	g5d2	no_maintt	g5e3	9	-186	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7f6 e1e2 f6e5 h3h8 
+H256	209	g5d2	no_qtt	g5e3	9	-186	25000	g5e3 b6e3 h3e3 g2g4 e3h3 f7f6 e1e2 f6e5 h3h8 
+H256	209	g5d2	no_qsee	g5e3	9	-162	25000	g5e3 b6e3 h3e3 g2g1 e1d2 g1g4 e3h3 f7f6 d2e3 f6e5 
+H256	209	g5d2	no_asp	g5e3	8	-166	25000	g5e3 b6e3 h3e3 g2b2 e3e4 b2b3 e4f4 f7e6 e1d2 
+H256	212	h6h5	base	b7b5	6	13	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H256	212	h6h5	no_rfp	b7b5	6	13	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H256	212	h6h5	no_nmp	h6h5	6	16	25000	h6h5 a3c1 g5g4 h3g4 h5g4 f3h2 
+H256	212	h6h5	no_lmr	g5g4	5	17	25000	g5g4 h3g4 e6g4 d1d2 g8g6 
+H256	212	h6h5	no_futility	b7b5	6	13	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H256	212	h6h5	no_mainsee	h6h5	6	16	25000	h6h5 a3c1 g5g4 h3g4 h5g4 f3h2 
+H256	212	h6h5	no_maintt	b7b5	6	13	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H256	212	h6h5	no_qtt	g5g4	7	22	25000	g5g4 h3g4 e6g4 d1c1 d7c5 a3c5 d6c5 
+H256	212	h6h5	no_qsee	b7b5	4	25	25000	b7b5 c4b5 b8b5 d1a4 
+H256	212	h6h5	no_asp	b7b5	6	13	25000	b7b5 c4b5 b8b5 b1b5 a6b5 d3d4 
+H256	251	d8c8	base	e6c4	7	-110	25000	e6c4 d1d8 a8d8 g2h3 c4b3 b2b3 d8a8 h1a1 
+H256	251	d8c8	no_rfp	d8c8	6	-137	25000	d8c8 d1a1 e6b3 c2b3 c8c3 a1a2 
+H256	251	d8c8	no_nmp	e6b3	7	-125	25000	e6b3 c2b3 d8c8 d1d3 c8d8 h1d1 d8d3 
+H256	251	d8c8	no_lmr	e6c4	6	-100	25000	e6c4 e4e5 d8d1 h1d1 e7e6 d1d4 
+H256	251	d8c8	no_futility	e6c4	7	-110	25000	e6c4 d1d8 a8d8 g2h3 c4b3 b2b3 d8a8 h1a1 
+H256	251	d8c8	no_mainsee	d8c8	8	-99	25000	d8c8 d1d3 e6c4 d3e3 c4b3 c2b3 c8d8 h1a1 
+H256	251	d8c8	no_maintt	e6c4	7	-110	25000	e6c4 d1d8 a8d8 g2h3 c4b3 b2b3 d8a8 h1a1 
+H256	251	d8c8	no_qtt	e6c4	7	-110	25000	e6c4 d1d8 a8d8 g2h3 c4b3 b2b3 d8a8 h1a1 
+H256	251	d8c8	no_qsee	d8c8	7	-86	25000	d8c8 d1d3 e6c4 d3e3 c4b3 c2b3 c8c7 
+H256	251	d8c8	no_asp	e6c4	7	-110	25000	e6c4 d1d8 a8d8 g2h3 c4b3 b2b3 d8a8 h1a1 
+H256	442	d5f6	base	d5f4	9	-130	25000	d5f4 a4b3 f4h3 g5h4 h3f2 a3a4 f2d3 a4a5 d3b4 h4g4 
+H256	442	d5f6	no_rfp	d5f4	9	-130	25000	d5f4 a4b3 f4h3 g5h4 h3f2 a3a4 f2d3 a4a5 d3b4 h4g4 
+H256	442	d5f6	no_nmp	c5c4	9	-140	25000	c5c4 a4b5 e5d4 b5e8 d4e5 e8f7 d5f6 f7c4 f6d7 
+H256	442	d5f6	no_lmr	d5f4	8	-114	25000	d5f4 a4b3 f4e6 g5g4 e6f8 a3a4 e5d6 b3c4 f8d7 
+H256	442	d5f6	no_futility	d5f4	9	-130	25000	d5f4 a4b3 f4h3 g5h4 h3f2 a3a4 f2d3 a4a5 d3b4 h4g4 
+H256	442	d5f6	no_mainsee	d5f4	9	-130	25000	d5f4 a4b3 f4h3 g5h4 h3f2 a3a4 f2d3 a4a5 d3b4 h4g4 
+H256	442	d5f6	no_maintt	d5f4	9	-130	25000	d5f4 a4b3 f4h3 g5h4 h3f2 a3a4 f2d3 a4a5 d3b4 h4g4 
+H256	442	d5f6	no_qtt	d5f4	9	-130	25000	d5f4 a4b3 f4h3 g5h4 h3f2 a3a4 f2d3 a4a5 d3b4 h4g4 
+H256	442	d5f6	no_qsee	c5c4	9	-130	25000	c5c4 a4b5 e5d4 b5e8 d4e5 a3a4 e5e6 e8b5 d5b6 
+H256	442	d5f6	no_asp	d5f4	9	-130	25000	d5f4 a4b3 f4h3 g5h4 h3f2 a3a4 f2d3 a4a5 d3b4 h4g4 
+H256	466	e7d8	base	f6c3	7	0	25000	f6c3 e1d1 c3d4 d1b1 c7b8 b1d1 b8c7 
+H256	466	e7d8	no_rfp	f6c3	7	0	25000	f6c3 e1d1 c3d4 d1b1 c7b8 b1d1 b8c7 
+H256	466	e7d8	no_nmp	f6c3	7	0	25000	f6c3 e1d1 c3d4 d1b1 c7b8 b1d1 b8c7 
+H256	466	e7d8	no_lmr	f6b2	5	5	25000	f6b2 e1e2 b2d4 e2d2 f7f6 
+H256	466	e7d8	no_futility	f6c3	6	0	25000	f6c3 e1d1 c3d4 d1b1 c7b8 b1d1 
+H256	466	e7d8	no_mainsee	f6d4	5	-5	25000	f6d4 h6g5 e7d7 h7f6 d7c8 e1b1 e8c6 
+H256	466	e7d8	no_maintt	f6c3	7	0	25000	f6c3 e1d1 c3d4 d1b1 c7b8 b1d1 b8c7 
+H256	466	e7d8	no_qtt	f6c3	7	0	25000	f6c3 e1d1 c3d4 d1b1 c7b8 b1d1 b8c7 
+H256	466	e7d8	no_qsee	f6d4	5	-1	25000	f6d4 e1b1 c7b8 b1d1 b8c7 
+H256	466	e7d8	no_asp	f6c3	7	0	25000	f6c3 e1d1 c3d4 d1b1 c7b8 b1d1 b8c7 
+H256	467	g7f6	base	c6a5	6	-34	25000	c6a5 c1e3 a5c4 e5c4 d5c4 f3h3 
+H256	467	g7f6	no_rfp	c6a5	6	-34	25000	c6a5 c1e3 a5c4 e5c4 d5c4 f3h3 
+H256	467	g7f6	no_nmp	c6a5	6	-34	25000	c6a5 c1e3 a5c4 e5c4 d5c4 f3h3 
+H256	467	g7f6	no_lmr	c6a5	5	-34	25000	c6a5 c1e3 a5c4 f3h3 c4b2 
+H256	467	g7f6	no_futility	c6a5	6	-34	25000	c6a5 c1e3 a5c4 e5c4 d5c4 f3h3 
+H256	467	g7f6	no_mainsee	c6a5	6	-28	25000	c6a5 c1e3 d8c8 f3h3 a5b3 a1d1 
+H256	467	g7f6	no_maintt	c6a5	6	-34	25000	c6a5 c1e3 a5c4 e5c4 d5c4 f3h3 
+H256	467	g7f6	no_qtt	c6a5	6	-34	25000	c6a5 c1e3 a5c4 e5c4 d5c4 f3h3 
+H256	467	g7f6	no_qsee	c6a5	5	-38	25000	c6a5 e1d1 a5c4 f3h3 c4e5 
+H256	467	g7f6	no_asp	c6a5	6	-34	25000	c6a5 c1e3 a5c4 e5c4 d5c4 f3h3 

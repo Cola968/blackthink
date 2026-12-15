@@ -127,6 +127,18 @@ class Search {
   // The primary network still evaluates all qsearch and terminal ply-cap leaves.
   int diag_eval_role = 0;
   Evaluator diag_alt_ev_;
+  // Offline causal root analysis only; never exposed in UCI.
+  struct RootEvent {
+    Move move;
+    int depth, rank, reduction, alpha, beta, first_score, final_score;
+    std::uint64_t first_nodes, total_nodes, prefix_nodes;
+    bool confirmed, pv_researched, stopped;
+  };
+  std::function<void(const RootEvent&)> diag_root_event;
+  Move diag_root_first, diag_root_no_lmr;
+  int diag_qsee_margin = 0;
+  bool diag_qsee_checks = false;
+  bool diag_no_qtt = false, diag_no_qsee = false, diag_no_asp = false, diag_single_depth = false;
 
  private:
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);

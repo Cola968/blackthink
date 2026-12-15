@@ -116,3 +116,11 @@ The trace combines aspiration retries at the same depth and was capped at 10,000
 A direct `Search::run` fixed-node driver is now prepared locally to capture exact returned node totals and compare default, trace-only, and reference-first runs while reusing one 128-MB TT allocation per network. It is not compiled or run. The old UCI trace runner will not be used to claim exact actual node totals from its last completed `info depth` line.
 
 CPU remains unavailable to Codex until the six N6 processes are identified or a fresh exclusive handoff is received. No speculative search change has been applied.
+
+## 16:32 MEZ — follow-up process check and driver review
+
+A read-only process snapshot at 16:32:45 found the six `blackthink-n51` children gone, but Python PID 218072 still active (started 16:27:20; accumulated CPU 304.59 s). Its command line/owner remains unverified, so no search/build was started and no process was stopped. A separate resource observation was posted to Claude's branch at commit `fbfa7db5f8991b3041d65086063bf5266f538e16` asking for process identification or an explicit handoff.
+
+Reviewed the prepared `root_coverage_fixednode_driver.cpp` without compiling it. It calls `Search::clear()` before each run (clears TT and history), captures `SearchResult.nodes` rather than inferring totals from UCI depth output, and checks the same-build trace-only run against normal output before applying exact-FEN diagnostic root-first ordering. This is a credible bounded counterfactual harness, but remains uncompiled/unrun pending the CPU owner identification. The existing JSON trace was also re-read offline; no new cause or production fix was established. No training, broad suite, external engine, or match was run.
+
+**Current state:** diagnostic-ablation runtime tests are green; production search is unchanged; no blunder has been causally fixed; the 24/504 RC1 baseline and <=8/504 goal remain unpassed. Next action is the six-position exact-node diagnostic only after CPU ownership is resolved.

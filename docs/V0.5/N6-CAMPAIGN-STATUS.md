@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-15 16:21:02 local
+Updated 2026-12-15 16:36:11 local
 
-- CPU load now: 26 %; test/engine processes: none
-- free disk C: 29.1 GiB; GPU util/mem/temp: 1 %, 2085 MiB, 44.05
+- CPU load now: 1 %; test/engine processes: none
+- free disk C: 29.1 GiB; GPU util/mem/temp: 1 %, 2053 MiB, 44.36
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -14,10 +14,10 @@ Updated 2026-12-15 16:21:02 local
 - last log line: ALL DONE
 
 - newest Codex acceptance files:
+  - root_coverage_fixednode_driver.cpp (12-15 16:30)
+  - trace_root_coverage_6x_25k.py (12-15 16:25)
   - diag-no-lmr-candidate\tests\__pycache__\test_diag_no_lmr_source.cpython-312.pyc (12-15 16:02)
   - diag-no-lmr-candidate\tests\test_diag_no_lmr_source.py (12-15 16:01)
-  - diag-no-lmr-candidate\src\search.cpp (12-15 16:01)
-  - corrhist_reliability_rc1_screen.py (12-15 09:44)
 
 ## Progress (maintained by Claude)
 - 14:48 status-loop paused, 11 local status commits rebased onto remote (Codex commits 181c5fb, bcf53c0 kept), backup branch backup/status-commits-20261214.

@@ -9,3 +9,5 @@ Predeclared design (before any pilot label was seen):
 - Evaluation: RC1 exe, nets swapped, 504 + 515 at 25k nodes and 12 ms, same invocation as baselines H512-25M and H256 C_R2. Strength tests only for a convincing candidate. No search change.
 
 Log (appended during the night):
+- 22:28 download complete (3.8 GB, zst sha 880c8542...), fast filter read 10,623,545 games, kept 140,000 (Elo >= 2200). First selection run failed (UTF-8 BOM in source-review.json written by PowerShell) - fixed, rerun (chainA2). No data affected.
+- 22:40 selection running; owner delegated receipt issuance (2026-12-15) conditional on clean automatic checks. chainB: verify (splits, exclusions, pilot gate, byte reconcile) -> receipts -> train 64k/250k/all (epochs 20/10/5) -> 504 + 515 eval. All detached, below normal priority.

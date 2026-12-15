@@ -11,6 +11,8 @@ import json
 import struct
 import subprocess
 import sys
+import tempfile
+import copy
 from pathlib import Path
 
 import numpy as np
@@ -235,7 +237,7 @@ def engine_eval(engine, net_path, fen):
     raise RuntimeError("engine did not report an NNUE eval:\n" + out)
 
 
-def export(args):
+def _export(args):
     run = Path(args.run)
     cfg = json.loads((run / "config.json").read_text())
     state = torch.load(run / args.checkpoint, map_location="cpu", weights_only=True)
@@ -291,6 +293,47 @@ def export(args):
     print(json.dumps(report, indent=1, sort_keys=True))
 
 
+def export(args):
+    """Guarded runs may publish an export only from an approved best checkpoint.
+    Run existing Q3 export into quarantine, then independently check integer scores on validation.
+    Existing unguarded export behavior is unchanged.
+    """
+    cfg = json.loads((Path(args.run) / "config.json").read_text())
+    if not cfg.get("freeze_teacher_hidden"):
+        return _export(args)
+    if cfg.get("teacher_guard_version") != 1 or args.checkpoint != "best.pt" or not args.teacher_bnn:
+        raise SystemExit("guarded export requires --checkpoint best.pt --teacher-bnn EXACT_TEACHER")
+    if nt.sha256_file(args.teacher_bnn) != cfg["teacher_bnn_sha256"]:
+        raise SystemExit("teacher identity mismatch")
+    state = torch.load(Path(args.run) / "best.pt", map_location="cpu", weights_only=True)
+    if state.get("config") != cfg or not state.get("teacher_guard", {}).get("pass_guard"):
+        raise SystemExit("best.pt is not a matching guarded checkpoint")
+    del state
+    if args.out.exists() or args.report.exists():
+        raise SystemExit("guarded output/report must be new paths")
+    if nt.sha256_file(Path(args.pack) / "manifest.json") != cfg["pack_manifest_sha256"]:
+        raise SystemExit("wrong pack")
+    from n6_teacher_guard import exported_gate
+    with tempfile.TemporaryDirectory(prefix="n6-export-quarantine-", dir=args.out.parent) as tmp:
+        a = copy.copy(args)
+        a.out, a.report = Path(tmp)/"candidate.bnn", Path(tmp)/"report.json"
+        _export(a)
+        report = json.loads(a.report.read_text())
+        guard = exported_gate(args.teacher_bnn, a.out, args.pack, 4096, 20261215,
+                              cfg["lambda"], cfg["teacher_drift_cp"], cfg["teacher_max_drift_cp"])
+        q3 = report["q3_gates"]
+        passed = (guard["pass_guard"] and q3["Q3_FID_max_abs_cp_le_1.1"] and
+                  q3.get("Q3_DMG_integer_mse_le_1.05_x_float_reference", True))
+        report.update(btnn=str(args.out) if passed else None, integer_teacher_guard=guard,
+                      guarded_export_pass=bool(passed), release_approved=False)
+        # No fallback masquerading as a new candidate. Rejected bytes stay in quarantine.
+        if passed:
+            with args.out.open("xb") as f:f.write(a.out.read_bytes())
+        with args.report.open("x") as f:json.dump(report,f,indent=2);f.write("\n")
+        if not passed:
+            raise SystemExit("guarded export rejected; retain exact teacher BNN")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run", required=True, type=Path, help="trainer run directory")
@@ -300,6 +343,7 @@ def main():
     p.add_argument("--engine", type=Path, help="Blackthink binary for the bit-exact cross-check")
     p.add_argument("--check-fens", type=Path)
     p.add_argument("--checkpoint", default="checkpoint.pt", help="file in the run directory (checkpoint.pt = final, best.pt = lowest validation loss)")
+    p.add_argument("--teacher-bnn", type=Path, help="exact teacher required for guarded residual export")
     p.add_argument("--fast-validation", action="store_true", help="reuse Q3 validation work; run fast trainer parity test first")
     p.add_argument("--float-reference-mse", type=float,
                    help="validation score MSE of the best plain-float (non-QAT) run on the same pack: enables the Q3-DMG gate")

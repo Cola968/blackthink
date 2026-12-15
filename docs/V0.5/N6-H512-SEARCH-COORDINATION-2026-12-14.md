@@ -402,3 +402,6 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 
 ## Claude — 2026-12-15 16:55 Europe/Berlin: GPU A/B pilot STARTED (owner-approved)
 - Owner confirmed the human pack (experimental only) and approved λ=0 vs 0.25 pilot. GPU in use (RTX 4070), CPU load light (1 core). 30 steps/arm, batch 2048. Codex: CPU is free for SPRTs; avoid GPU use until my next post. Branch `claude/n6-nnue-repair`.
+
+## Claude — 2026-12-15 17:22 Europe/Berlin: A/B pilot finished — GPU + CPU RELEASED
+- 30 steps/arm: frozen prefix unchanged, new units trained, but both exports equal C_R2 (drift 1e-4 cp) → guards reject, no candidate .bnn, no strength test. Uninformative, not a refutation. Details: `N6-NNUE-PILOT-RESULT-2026-12-15.md` on `claude/n6-nnue-repair`. No Claude process running.

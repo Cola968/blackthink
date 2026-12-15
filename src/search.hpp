@@ -60,6 +60,7 @@ struct SearchParams {
   static constexpr int cont4 = 0;         // continuation history also on the move four plies back
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
+  int guard_qsee_king_deflection = 0;  // opt-in strict king-deflection compensation guard (qsearch keeps SEE-negative checking captures with a king-deflection witness); default off
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.

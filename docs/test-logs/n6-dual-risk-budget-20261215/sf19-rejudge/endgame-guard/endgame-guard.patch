@@ -1,0 +1,89 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,7 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int endgame_guard = 0; // 1 pure pawn, 2 also one minor per side; experimental conservative search
+   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -464,8 +464,21 @@
+   // Reverse futility pruning: at shallow depth in a non-PV node, a position whose static
+   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
+   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
++  // Zugzwang and long pawn races make static forward-pruning assumptions fragile.
++  // Optional, narrow material gate. No effect with guard disabled.
++  bool eg_guard = false;
++  if (params.endgame_guard) {
++    eg_guard = !pos_.has_non_pawn_material(WHITE) && !pos_.has_non_pawn_material(BLACK);
++    if (!eg_guard && params.endgame_guard >= 2 &&
++        !(pos_.pieces(WHITE, ROOK) | pos_.pieces(BLACK, ROOK) |
++          pos_.pieces(WHITE, QUEEN) | pos_.pieces(BLACK, QUEEN))) {
++      const U64 wm = pos_.pieces(WHITE, KNIGHT) | pos_.pieces(WHITE, BISHOP);
++      const U64 bm = pos_.pieces(BLACK, KNIGHT) | pos_.pieces(BLACK, BISHOP);
++      eg_guard = __builtin_popcountll(wm) <= 1 && __builtin_popcountll(bm) <= 1;
++    }
++  }
+   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+-  if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
++  if (!eg_guard && !has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
+       static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+@@ -482,7 +495,7 @@
+ 
+ 
+   // Razoring: hopeless at the horizon -> confirm with quiescence search.
+-  if (params.razor && !has_excl && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
++  if (!eg_guard && params.razor && !has_excl && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
+       static_eval + params.razor_margin * depth <= alpha) {
+     const int q = qsearch(alpha, alpha + 1, ply);
+     if (stop) return 0;
+@@ -494,7 +507,7 @@
+   // (blocked positions where every move hurts), never twice in a row, and from depth 10 a
+   // cutoff must be confirmed by a reduced search without null moves.
+   constexpr int NMP_MIN_MOVES = 4;
+-  if (!params.diag_no_nmp && !has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
++  if (!eg_guard && !params.diag_no_nmp && !has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: make_null resets the halfmove clock, so the null subtree is counterfactual near the draw boundary
+       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
+       static_eval >= beta && !kp_block()) {
+@@ -536,7 +549,7 @@
+   }
+ 
+   // ProbCut: a capture that survives a qsearch and a reduced search above beta + margin is assumed to refute the node.
+-  if (params.probcut && !has_excl && !pv_node && !in_check && ply > 0 && depth >= 5 && std::abs(beta) < VALUE_MATE_BOUND) {
++  if (!eg_guard && params.probcut && !has_excl && !pv_node && !in_check && ply > 0 && depth >= 5 && std::abs(beta) < VALUE_MATE_BOUND) {
+     const int pcbeta = beta + params.pc_margin;
+     if (!(tt_hit && e.depth >= depth - 3 && e.bound != BOUND_UPPER && tt_score < pcbeta)) {
+       for (int i = 0; i < l.n; ++i) {
+@@ -585,7 +598,7 @@
+     const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
+     const int moved = pos_.piece_on(m.from());
+     // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
+-    if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
++    if (!eg_guard && i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
+       if (quiet && !killer) {
+         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
+         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
+@@ -639,6 +652,7 @@
+         if (params.diag_no_lmr) r = 0;
+       }
+     }
++    if (eg_guard) r = std::min(r, 1);
+     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
+     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
+     // Principal variation search: the first move gets the full window; later moves are
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -16,6 +16,7 @@
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
+       {"RootTrace", &SearchParams::root_trace, 0, 0, 1},
++      {"EndgameGuard", &SearchParams::endgame_guard, 0, 0, 2},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},

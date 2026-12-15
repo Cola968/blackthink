@@ -376,6 +376,21 @@ bool Search::addresses_threat(Move m, int ply) const {
 }
 
 int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
+  if (!rfp_trial_active_) return negamax_impl(depth, alpha, beta, ply, known_check);
+  const int saved_call = rfp_current_call_;
+  const int this_call = ++rfp_call_counter_;
+  rfp_current_call_ = this_call;
+  const int result = negamax_impl(depth, alpha, beta, ply, known_check);
+  if (this_call == rfp_skipped_call_) {
+    root_trace_lines_.push_back("info string rfptrace result call " + std::to_string(this_call) +
+        " score " + std::to_string(result) + " stop " + std::to_string(int(stop.load())) +
+        " spent " + std::to_string(nodes_ - rfp_skipped_nodes_) + " nodes " + std::to_string(nodes_));
+  }
+  rfp_current_call_ = saved_call;
+  return result;
+}
+
+int Search::negamax_impl(int depth, int alpha, int beta, int ply, int known_check) {
   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
   auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
   pv_len_[ply] = ply;
@@ -468,7 +483,53 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
       static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+  {
+    const bool legal = has_legal_move(pos_, in_check);
+    if (!legal) return 0;
+    bool skip = false;
+    if (rfp_trial_active_) {
+      const int event = ++rfp_event_;
+      skip = event == params.root_rfp_skip;
+      const int slack = static_eval - RFP_MARGIN * depth - beta;
+      bool filtered = false;
+      switch (params.root_rfp_filter) {
+        case 1: filtered = ply % 2 == 1; break;
+        case 2: filtered = ply % 2 == 0; break;
+        case 3: filtered = depth <= 2; break;
+        case 4: filtered = depth >= 3; break;
+        case 5: filtered = slack <= 32; break;
+        case 6: filtered = slack <= 96; break;
+        case 7: filtered = !improving; break;
+        case 8: filtered = improving; break;
+        case 9: filtered = prior_red_[ply] > 0; break;
+        case 10: filtered = prior_red_[ply] == 0; break;
+        case 11: filtered = true; break;
+        default: break;
+      }
+      rfp_filtered_ += int(filtered);
+      if (params.root_rfp_trace && (!params.root_rfp_skip || event <= params.root_rfp_skip)) {
+        root_trace_lines_.push_back("info string rfptrace cutoff event " + std::to_string(event) +
+            " call " + std::to_string(rfp_current_call_) + " key " + std::to_string(pos_.key()) +
+            " nodes " + std::to_string(nodes_) + " ply " + std::to_string(ply) +
+            " depth " + std::to_string(depth) + " alpha " + std::to_string(alpha) +
+            " beta " + std::to_string(beta) + " raw " + std::to_string(raw_eval) +
+            " eval " + std::to_string(static_eval) + " returned " + std::to_string(static_eval - RFP_MARGIN * depth) +
+            " slack " + std::to_string(static_eval - RFP_MARGIN * depth - beta) +
+            " improving " + std::to_string(int(improving)) + " priorred " + std::to_string(prior_red_[ply]) +
+            " tthit " + std::to_string(int(tt_hit)) + " ttdepth " + std::to_string(tt_hit ? int(e.depth) : -1) +
+            " ttbound " + std::to_string(tt_hit ? int(e.bound) : -1) + " ttscore " + std::to_string(tt_score) +
+            " halfmove " + std::to_string(pos_.halfmove) +
+            " pieces " + std::to_string(std::popcount(pos_.occupied())) +
+            " skip " + std::to_string(int(skip)) + " fen " + pos_.fen());
+      }
+      if (skip) {
+        rfp_skipped_call_ = rfp_current_call_;
+        rfp_skipped_nodes_ = nodes_;
+      }
+      skip = skip || filtered;
+    }
+    if (!skip) return static_eval - RFP_MARGIN * depth;
+  }
 
   MoveList l;
   generate_legal(pos_, l, in_check);
@@ -663,6 +724,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       }
     } else {
       prior_red_[ply + 1] = r;
+      if (trial && trial_halt && (params.root_rfp_trace || params.root_rfp_skip || params.root_rfp_filter)) {
+        rfp_trial_active_ = true;
+        rfp_event_ = rfp_call_counter_ = rfp_current_call_ = rfp_skipped_call_ = 0;
+        rfp_skipped_nodes_ = 0;
+        rfp_filtered_ = 0;
+      }
       if (trial && params.root_trial_mask && trial_halt) {
         const SearchParams saved = params;
         root_trial_active_mask_ = params.root_trial_mask;
@@ -677,6 +744,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         root_trial_active_mask_ = 0;
       } else {
         s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
+      }
+      if (trial && trial_halt) {
+        if (params.root_rfp_filter) root_trace_lines_.push_back("info string rfptrace filterresult filter " +
+            std::to_string(params.root_rfp_filter) + " bypassed " + std::to_string(rfp_filtered_) +
+            " events " + std::to_string(rfp_event_));
+        rfp_trial_active_ = false;
       }
       prior_red_[ply + 1] = 0;
       if (log_root) {

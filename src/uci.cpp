@@ -16,6 +16,9 @@ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
 const std::vector<Tunable>& tunables() {
   static const std::vector<Tunable> t = {
       {"RootTrace", &SearchParams::root_trace, 0, 0, 1},
+      {"RootRfpFilter", &SearchParams::root_rfp_filter, 0, 0, 11},
+      {"RootRfpTrace", &SearchParams::root_rfp_trace, 0, 0, 1},
+      {"RootRfpSkip", &SearchParams::root_rfp_skip, 0, 0, 2000000},
       {"RootTrialAt", &SearchParams::root_trial_at, 0, 0, 1000000},
       {"RootTrialMask", &SearchParams::root_trial_mask, 0, 0, 255},
       {"RootTrialCap", &SearchParams::root_trial_cap, 0, 0, 8},

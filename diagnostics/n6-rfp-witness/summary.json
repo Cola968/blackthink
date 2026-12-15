@@ -1,0 +1,150 @@
+{
+  "baseline_cases": 16,
+  "baseline_rfp_events": 24839,
+  "sample": {
+    "n": 384,
+    "verified": 384,
+    "local_false": 1,
+    "root_cross": 0
+  },
+  "exhaustive": {
+    "n": 127,
+    "verified": 127,
+    "local_false": 7,
+    "root_cross": 1
+  },
+  "filters": [
+    {
+      "filter": 0,
+      "description": "normal",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 0,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 0,
+      "median_cost_ratio": 1.0
+    },
+    {
+      "filter": 1,
+      "description": "odd ply",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 9,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 2,
+      "median_cost_ratio": 2.5992032302916437
+    },
+    {
+      "filter": 2,
+      "description": "even ply",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 0,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 0,
+      "median_cost_ratio": 1.2131367152081722
+    },
+    {
+      "filter": 3,
+      "description": "depth <=2",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 3,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 1,
+      "median_cost_ratio": 2.0071339714065433
+    },
+    {
+      "filter": 4,
+      "description": "depth >=3",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 5,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 0,
+      "median_cost_ratio": 1.3246578706864238
+    },
+    {
+      "filter": 5,
+      "description": "slack <=32",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 4,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 0,
+      "median_cost_ratio": 1.108143047647117
+    },
+    {
+      "filter": 6,
+      "description": "slack <=96",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 7,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 1,
+      "median_cost_ratio": 1.564747278314274
+    },
+    {
+      "filter": 7,
+      "description": "not improving",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 2,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 0,
+      "median_cost_ratio": 1.2818014320292817
+    },
+    {
+      "filter": 8,
+      "description": "improving",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 8,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 2,
+      "median_cost_ratio": 2.716190183219423
+    },
+    {
+      "filter": 9,
+      "description": "prior reduction >0",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 5,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 0,
+      "median_cost_ratio": 1.5908302343569058
+    },
+    {
+      "filter": 10,
+      "description": "prior reduction 0",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 2,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 0,
+      "median_cost_ratio": 1.6480588789970885
+    },
+    {
+      "filter": 11,
+      "description": "all",
+      "n": 16,
+      "verified": 16,
+      "censored": 0,
+      "practical_responsive_cross": 9,
+      "practical_unresponsive_cross": 0,
+      "control_cross": 2,
+      "median_cost_ratio": 3.902944561997092
+    }
+  ]
+}

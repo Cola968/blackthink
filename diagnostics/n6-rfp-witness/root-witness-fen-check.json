@@ -1,0 +1,56 @@
+[
+  {
+    "engine": "H512",
+    "budget": 25000,
+    "move": "f1c1",
+    "info": "info depth 8 seldepth 21 score cp -566 nodes 19994 nps 69874 hashfull 0 time 287 pv f1c1 d4c2 c1c2 d7a4 f7e6 a4c2 e6d5 h8h5",
+    "score": -566,
+    "depth": 8,
+    "nodes": 19994
+  },
+  {
+    "engine": "H512",
+    "budget": 200000,
+    "move": "f1c1",
+    "info": "info depth 12 seldepth 30 score cp -641 nodes 110543 nps 162512 hashfull 3 time 684 pv f1c1 d4c2 c1c2 d7a4 a1a4 c7f7 c4b6 d5b6 a4b4 b6d5 f3e5 f7f5",
+    "score": -641,
+    "depth": 12,
+    "nodes": 110543
+  },
+  {
+    "engine": "H512",
+    "budget": 1000000,
+    "move": "f1c1",
+    "info": "info depth 14 seldepth 30 score cp -705 nodes 451295 nps 263119 hashfull 12 time 1724 pv f1c1 d4c2 c1c2 d7a4 f7e6 a4c2 e6d5 h8h5 a1c1 c2g6 g2g4 h5g5 f3g5 c7f4",
+    "score": -705,
+    "depth": 14,
+    "nodes": 451295
+  },
+  {
+    "engine": "SF11",
+    "budget": 25000,
+    "move": "f3e5",
+    "info": "info depth 11 seldepth 13 multipv 1 score cp -1012 nodes 25018 nps 735823 tbhits 0 time 34 pv f3e5 d4c2 a1a2 c2d4 f7g6",
+    "score": -1012,
+    "depth": 11,
+    "nodes": 25018
+  },
+  {
+    "engine": "SF11",
+    "budget": 200000,
+    "move": "f1c1",
+    "info": "info depth 15 seldepth 21 multipv 1 score cp -854 nodes 200140 nps 472028 tbhits 0 time 424 pv f1c1 d4c2",
+    "score": -854,
+    "depth": 15,
+    "nodes": 200140
+  },
+  {
+    "engine": "SF11",
+    "budget": 1000000,
+    "move": "c4e5",
+    "info": "info depth 17 seldepth 27 multipv 1 score cp -1200 nodes 1000840 nps 443045 hashfull 238 tbhits 0 time 2259 pv c4e5",
+    "score": -1200,
+    "depth": 17,
+    "nodes": 1000840
+  }
+]

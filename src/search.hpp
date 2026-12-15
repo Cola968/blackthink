@@ -42,6 +42,9 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
+  int root_rfp_filter = 0; // diagnostic conditional RFP suppression inside target child only
+  int root_rfp_trace = 0;  // diagnostics: RFP cutoff events inside one halted root trial
+  int root_rfp_skip = 0;   // diagnostics: suppress exactly one 1-based RFP cutoff
   int root_trial_at = 0;  // diagnostic: 1-based root child event, zero disables
   int root_trial_mask = 0; // diagnostic, temporary flags only for target first child
   int root_trial_cap = 0; // cap this single event only (0 = full depth)
@@ -131,6 +134,7 @@ class Search {
 
  private:
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
+  int negamax_impl(int depth, int alpha, int beta, int ply, int known_check);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
@@ -151,6 +155,10 @@ class Search {
   bool root_trace_active_ = false;
   int root_trace_event_ = 0;
   int root_trial_active_mask_ = 0;
+  bool rfp_trial_active_ = false;
+  int rfp_event_ = 0, rfp_call_counter_ = 0, rfp_current_call_ = 0, rfp_skipped_call_ = 0;
+  std::uint64_t rfp_skipped_nodes_ = 0;
+  int rfp_filtered_ = 0;
   std::vector<std::string> root_trace_lines_;  // buffered within one aspiration attempt
   std::atomic<std::int64_t> start_ms_{0};  // steady-clock ms; reset on ponderhit
   std::chrono::steady_clock::time_point start_tp_;

@@ -1,23 +1,25 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-15 09:33:34 local
+Updated 2026-12-15 09:48:42 local
 
-- CPU load now: 12 %; test/engine processes: none
-- free disk C: 30.4 GiB; GPU util/mem/temp: 5 %, 2122 MiB, 46.02
+- CPU load now: 9 %; test/engine processes: blackthink#162756, blackthink#167088, blackthink#168072, blackthink-n51#131152, blackthink-n51#161064, blackthink-n51#167000
+- free disk C: 30.4 GiB; GPU util/mem/temp: 2 %, 2166 MiB, 46.25
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
   - 26796 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
+  - 167872 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe" -u C:\Users\astad\Docum
+  - 167820 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
 - diagnosis: 28/28 positions analysed
 - positions.jsonl: last write 16:19:28
 - run.log: last write 16:19:28
 - last log line: ALL DONE
 
 - newest Codex acceptance files:
-  - root-history-rc1-src\src\uci.hpp (12-15 09:32)
-  - root-history-rc1-src\src\uci.cpp (12-15 09:32)
-  - root-history-rc1-src\src\types.hpp (12-15 09:32)
-  - root-history-rc1-src\src\tt.hpp (12-15 09:32)
+  - corrhist_reliability_rc1_screen.py (12-15 09:44)
+  - corrhist-reliability-rc1-candidate\src\search.cpp (12-15 09:44)
+  - corrhist-reliability-rc1-candidate\src\uci.cpp (12-15 09:44)
+  - corrhist-reliability-rc1-candidate\src\search.hpp (12-15 09:44)
 
 ## Progress (maintained by Claude)
 - 14:48 status-loop paused, 11 local status commits rebased onto remote (Codex commits 181c5fb, bcf53c0 kept), backup branch backup/status-commits-20261214.

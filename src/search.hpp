@@ -64,7 +64,7 @@ struct SearchParams {
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
-  int tt_eval_veto = 0;  // experimental: veto optimistic RFP/NMP with a recent contradicting TT bound
+  int tt_eval_veto = 0;  // 0 off, 1 RFP+NMP, 2 RFP only, 3 NMP only, 4 RFP decision only; experimental
   int q_pv_tt_guard = 0; // experimental: no score cutoff from TT in open-window qsearch
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).

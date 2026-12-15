@@ -1,0 +1,38 @@
+[
+  {
+    "budget": 100000,
+    "role": "control",
+    "n": 8,
+    "base": 0,
+    "candidate": 3,
+    "saved": 0,
+    "new": 3
+  },
+  {
+    "budget": 100000,
+    "role": "practical",
+    "n": 8,
+    "base": 4,
+    "candidate": 2,
+    "saved": 3,
+    "new": 1
+  },
+  {
+    "budget": 500000,
+    "role": "control",
+    "n": 14,
+    "base": 0,
+    "candidate": 0,
+    "saved": 0,
+    "new": 0
+  },
+  {
+    "budget": 500000,
+    "role": "practical",
+    "n": 16,
+    "base": 4,
+    "candidate": 6,
+    "saved": 2,
+    "new": 4
+  }
+]

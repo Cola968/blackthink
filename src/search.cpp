@@ -1,4 +1,5 @@
 #include <bit>
+#include <array>
 #include "search.hpp"
 #include <algorithm>
 #include <chrono>
@@ -375,6 +376,45 @@ bool Search::addresses_threat(Move m, int ply) const {
   return false;
 }
 
+// Cheap, symmetric fork-risk gate: side-to-move may have to save a major
+// while another non-pawn is attacked by the same inexpensive enemy piece.
+static constexpr auto knight_fork_masks() {
+  std::array<U64,64> masks{};
+  for (int sq=0; sq<64; ++sq) {
+    for (int df=-2; df<=2; ++df) for (int dr=-2; dr<=2; ++dr) {
+      if ((df*df+dr*dr)!=5) continue;
+      const int f=sq%8+df, r=sq/8+dr;
+      if (f>=0 && f<8 && r>=0 && r<8) masks[sq] |= U64(1) << (r*8+f);
+    }
+  }
+  return masks;
+}
+static constexpr auto RFP_KNIGHT_MASKS = knight_fork_masks();
+static bool rfp_fork_risk(const Position& pos) {
+  const Color us=pos.side, them=~us;
+  const U64 major=pos.pieces(us,ROOK)|pos.pieces(us,QUEEN);
+  if (!major) return false;
+  const U64 nonpawn=major|pos.pieces(us,KNIGHT)|pos.pieces(us,BISHOP);
+  auto fork = [&](U64 attacks) { const U64 hit=attacks&nonpawn; return (hit&major) && std::popcount(hit)>=2; };
+  U64 n=pos.pieces(them,KNIGHT);
+  while (n) {
+    const int sq=std::countr_zero(n); n &= n-1;
+    if (fork(RFP_KNIGHT_MASKS[sq])) return true;
+  }
+  U64 pawns=pos.pieces(them,PAWN);
+  const int dr=them==WHITE?1:-1;
+  while (pawns) {
+    const int sq=std::countr_zero(pawns); pawns &= pawns-1;
+    const int r=sq/8+dr, f=sq%8;
+    if (r<0 || r>=8) continue;
+    U64 mask=0;
+    if (f>0) mask |= U64(1) << (r*8+f-1);
+    if (f<7) mask |= U64(1) << (r*8+f+1);
+    if (fork(mask)) return true;
+  }
+  return false;
+}
+
 int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
   auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
@@ -467,7 +507,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
-      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+      static_eval - RFP_MARGIN * depth >= beta + params.rfp_guard_slack && !kp_block() &&
+      (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta) &&
+      (!params.rfp_fork_guard || !rfp_fork_risk(pos_)))
     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;

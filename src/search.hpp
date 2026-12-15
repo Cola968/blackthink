@@ -45,6 +45,8 @@ struct SearchParams {
   int quiet_lmr_relief = 0; // experimental: one ply less for strong internal early-quiet reductions
   int eval_scale_pct = 100; // experimental uniform search-eval scale, excluding mate/draw scores
   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
+  int rfp_guard_slack = 0; // added cutoff requirement; preserve accepted fail-soft RFP return
+  int rfp_fork_guard = 0; // avoid RFP when an enemy knight/pawn attacks multiple nonpawns including a major
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)

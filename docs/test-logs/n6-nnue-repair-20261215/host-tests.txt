@@ -1,0 +1,21 @@
+test_corrupted_pair_and_prefix (test_n6_teacher_guard.GuardTests.test_corrupted_pair_and_prefix) ... ok
+test_exact_init_and_float_grid (test_n6_teacher_guard.GuardTests.test_exact_init_and_float_grid) ... ok
+test_integer_export_guard_and_pack_tamper (test_n6_teacher_guard.GuardTests.test_integer_export_guard_and_pack_tamper) ... ok
+test_real_weights_when_supplied (test_n6_teacher_guard.GuardTests.test_real_weights_when_supplied) ... skipped 'set real local file paths'
+test_validation_guard_rejects_worse_unchanged_large_drift (test_n6_teacher_guard.GuardTests.test_validation_guard_rejects_worse_unchanged_large_drift) ... ok
+test_decay_mask_restore_and_anchor (test_n6_teacher_guard_torch.TorchGuardTests.test_decay_mask_restore_and_anchor) ... ok
+test_score_only_target_and_mixed_reversal (test_n6_teacher_guard_torch.TorchGuardTests.test_score_only_target_and_mixed_reversal) ... ok
+test_common_metrics_expose_objective_tradeoff (test_n6_wdl_policy.WDLPolicyTests.test_common_metrics_expose_objective_tradeoff) ... ok
+test_explicit_historical_exception_and_config_match (test_n6_wdl_policy.WDLPolicyTests.test_explicit_historical_exception_and_config_match) ... ok
+test_guarded_default_and_legacy_compatibility (test_n6_wdl_policy.WDLPolicyTests.test_guarded_default_and_legacy_compatibility) ... ok
+test_safe_dry_run_and_same_recipe (test_n6_wdl_policy.WDLPolicyTests.test_safe_dry_run_and_same_recipe) ... ok
+test_exact_mirror_keys_omit_special_rights_and_clocks (test_n6_human_pack.HumanPackTests.test_exact_mirror_keys_omit_special_rights_and_clocks) ... ok
+test_exclusion_requires_same_bytes_and_catches_mirror (test_n6_human_pack.HumanPackTests.test_exclusion_requires_same_bytes_and_catches_mirror) ... ok
+test_independent_source_review_is_hash_bound (test_n6_human_pack.HumanPackTests.test_independent_source_review_is_hash_bound) ... ok
+test_packed_rows_perspective_and_no_cross_split_mirrors (test_n6_human_pack.HumanPackTests.test_packed_rows_perspective_and_no_cross_split_mirrors) ... ok
+test_real_pgn_selection_if_python_chess_available (test_n6_human_pack.HumanPackTests.test_real_pgn_selection_if_python_chess_available) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.998s
+
+OK (skipped=1)

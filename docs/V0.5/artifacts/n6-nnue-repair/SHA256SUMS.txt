@@ -1,0 +1,5 @@
+313b8a9531b6dee0162e6ef0caf9dc071793791a8de0656c9416699414a8488c *../n51-night-2026-12-12/n6pilot/nnue-repair/selection/games.jsonl
+4031cbad35d37614b35b9a404a56695036d644d6ad41a56348c4b456ae4f2f7d *../n51-night-2026-12-12/n6pilot/nnue-repair/selection/positions.jsonl
+641b4c682be36fae9fc27c172fe1b1cd291a8dece070c3bcf753a150052b96bf *../n51-night-2026-12-12/n6pilot/nnue-repair/src/human_elite_filtered.pgn
+22a4be6c2b1bb61a4545a60bf589ba53623d34d25c3863462c5fd00897d5c297 *../n51-night-2026-12-12/n6pilot/nnue-repair/sealed_human_holdout_600.csv
+b2fd76d1a23fb57be3739633d9f3fd86dc72399ee37f10c9136f89bf66e23717 *../n51-night-2026-12-12/n6pilot/nnue-repair/blocked_game_hashes.txt

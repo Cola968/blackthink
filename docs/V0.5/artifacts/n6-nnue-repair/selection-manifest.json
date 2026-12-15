@@ -1,0 +1,37 @@
+{
+  "excluded_game_hash_count": 1674,
+  "excluded_game_hashes_sha256": "b2fd76d1a23fb57be3739633d9f3fd86dc72399ee37f10c9136f89bf66e23717",
+  "exclusion_sha256": [
+    "a5cf5878d24c7022cad6be3ce2b9b290a29238755ebff1926cb5c3e640f7df76",
+    "4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c",
+    "22a4be6c2b1bb61a4545a60bf589ba53623d34d25c3863462c5fd00897d5c297"
+  ],
+  "games_sha256": "313b8a9531b6dee0162e6ef0caf9dc071793791a8de0656c9416699414a8488c",
+  "min_elo": 2200,
+  "pgn_sha256": "641b4c682be36fae9fc27c172fe1b1cd291a8dece070c3bcf753a150052b96bf",
+  "positions_sha256": "4031cbad35d37614b35b9a404a56695036d644d6ad41a56348c4b456ae4f2f7d",
+  "release_approved": false,
+  "rows": {
+    "train": 89920,
+    "validation": 9793
+  },
+  "schema": 1,
+  "seed": 6,
+  "source_kind": "independent_human_games",
+  "source_review": {
+    "independent_human_games": true,
+    "known_limitations": "rating-pool cheating not excludable; blitz/rapid human play; trajectory exclusion list = 515 historical game ids + sealed tail games; dev-504 has no trajectory metadata",
+    "license": "CC0 (Lichess open database terms, as stated on database.lichess.org)",
+    "pgn_sha256": "641b4c682be36fae9fc27c172fe1b1cd291a8dece070c3bcf753a150052b96bf",
+    "reviewer": "Claude Sonnet 5.5 (automated review 2026-12-15; owner confirmation pending). Absence of undetected engine-assisted accounts cannot be proven from headers.",
+    "source": "Lichess open database (database.lichess.org) standard rated export 2026-10, first 314,572,800 bytes (sha256 8c90492fc25b28cda51eb96128024a1186ec7be002a70c30f74dda93560c34e5); filtered locally by filter_pgn.py: Variant Standard, Termination Normal, no BOT title, no [FEN], both Elo >= 2200, base time >= 180 s, comments stripped; 971,646 games read, 8,159 kept. No engine evaluation comments used.",
+    "source_game_independence_verified": true
+  },
+  "source_review_sha256": "b90fbf0dc2f8d68c04e6714647c2e62cce32583bec7126fa6309007d9c465d47",
+  "stats": {
+    "games_read": 7000,
+    "positions_duplicate_or_excluded": 1107,
+    "selected_games": 6952,
+    "selected_rows": 99713
+  }
+}

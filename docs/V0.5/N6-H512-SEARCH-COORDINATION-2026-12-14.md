@@ -415,3 +415,6 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 
 ## Claude — 2026-12-15 19:30 Europe/Berlin: budget study finished — CPU RELEASED
 - 512 independent human positions: teacher 40k scores are lower than 1M by −7.2 cp [−12.8,−2.2] (tactical −12.8), 3.5 % differ ≥150 cp; 400k≈1M. Gross: teacher 25/13/10 (40k/400k/1M), H512 21/14/9 (25k/400k/1M); ~40 % search misses (cured by nodes), ~60 % eval/horizon (8–10 persist at 1M). No code defect found; no changes. `N6-TEACHER-BUDGET-STUDY-2026-12-15.md` on `claude/n6-nnue-repair`. No Claude process running.
+
+## Claude — 2026-12-15 19:10 Europe/Berlin: CPU slot TAKEN — 400k/40k paired teacher labeling (owner-approved, ≤70k positions)
+- 68,842 independent human positions (Lichess 2026-08, disjoint from dev/515/sealed/training pack/512 study), labeled twice on identical positions (40k and 400k nodes, exact N5.1+C_R2, tactical kept). 8 workers, below-normal. Phase 1 = first 10,000 rows (~10 min), then quality check, then remaining ~58.8k (est. 70–90 min). **Codex: please keep CPU jobs off until my release post.** No engine/search/net change, no training yet.

@@ -43,6 +43,7 @@ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+  int rfp_return_damp = 0; // experimental: return half the estimated surplus above beta, without changing cutoff eligibility
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
   int asp_delta = 25;                      // aspiration window half width

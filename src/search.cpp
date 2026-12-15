@@ -468,7 +468,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
       static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+  {
+    if (!has_legal_move(pos_, in_check)) return 0;
+    const int bound = static_eval - RFP_MARGIN * depth;
+    // Keep the original cutoff predicate. Cap fail-soft optimism rather than
+    // searching more nodes; the returned value remains at or above beta.
+    return params.rfp_return_damp && std::abs(bound) < VALUE_MATE_BOUND
+               ? beta + (bound - beta) / 2 : bound;
+  }
 
   MoveList l;
   generate_legal(pos_, l, in_check);

@@ -84,6 +84,8 @@ def plan(args):
         raise ValueError("output must be outside source pack")
     manifest, counts, rows = verify_pack(pack)
     batch=getattr(args,"batch",BATCH)
+    epochs=getattr(args,"epochs",1);lr=getattr(args,"lr",1e-4)
+    if not (1<=epochs<=40 and 1e-5<=lr<=2e-3):raise ValueError("epochs 1..40, lr 1e-5..2e-3")
     if batch not in (2048,4096,8192) or rows<batch:
         raise ValueError("pilot batch must be 2048, 4096 or 8192, with at least one full batch")
     source = check_source(manifest, args.human_receipt, args.historical_selfplay_diagnostic, args.human_qc_report)
@@ -100,8 +102,8 @@ def plan(args):
              "--hidden","512","--arch","2","--bucket-scheme","1","--qat",
              "--init-checkpoint",str(init),"--teacher-bnn",str(teacher),"--freeze-teacher-hidden","256",
              "--teacher-anchor","0.25","--teacher-drift-cp","150","--teacher-max-drift-cp","500",
-             "--save-best","--wdl-lambda",lam,"--seed","6","--epochs","1","--train-shard-limit","1",
-             "--batch",str(batch),"--lr","0.0001","--lr-final-ratio","0.1","--weight-decay","0",
+             "--save-best","--wdl-lambda",lam,"--seed","6","--epochs",str(epochs),"--train-shard-limit","1",
+             "--batch",str(batch),"--lr",repr(lr),"--lr-final-ratio","0.1","--weight-decay","0",
              "--stream-chunk-rows","262144","--device","cuda","--owner-approved-gpu"]
         export=prefix+[str(HERE/"nnue_export.py"),"--run",str(d),"--pack",str(pack),"--teacher-bnn",str(teacher),
              "--checkpoint","best.pt","--out",str(out/(name+".bnn")),"--report",str(out/(name+"-q3.json")),
@@ -109,7 +111,7 @@ def plan(args):
         arms.append({"name":name,"lambda":float(lam),"train":train,"export":export})
     return {"schema":1,"teacher_sha256":TEACHER_SHA,"engine_sha256":digest(engine),
             "pack_manifest_sha256":manifest,"source":source,"rows":counts,
-            "selected_first_shard_rows":rows,"batch":batch,"steps_per_arm":rows//batch,"release_approved":False,
+            "selected_first_shard_rows":rows,"batch":batch,"steps_per_arm":(rows//batch)*epochs,"epochs":epochs,"lr":lr,"release_approved":False,
             "commands":commands,"arms":arms}
 
 
@@ -141,7 +143,7 @@ def run(args, p):
         subprocess.run(arm["train"],check=True)
         cfg=json.loads((d/"config.json").read_text())
         guard_rows=[r for r in map(json.loads,(d/"metrics.jsonl").read_text().splitlines()) if "teacher_guard" in r]
-        if len(guard_rows)!=1 or guard_rows[0]["step"]!=p["steps_per_arm"]:
+        if len(guard_rows)!=p["epochs"] or guard_rows[-1]["step"]!=p["steps_per_arm"]:
             raise RuntimeError("unexpected final guard count/step; do not compare unequal budgets")
         state=torch.load(d/"checkpoint.pt",map_location="cpu",weights_only=True)
         if state["step"]!=p["steps_per_arm"] or state["config"]!=cfg:
@@ -167,7 +169,7 @@ def run(args, p):
             else:
                 raise RuntimeError("inconsistent export disposition")
         results.append({"name":name,"lambda":arm["lambda"],"config":cfg,
-                        "final_guard":guard_rows[0]["teacher_guard"],"disposition":disposition})
+                        "final_guard":guard_rows[-1]["teacher_guard"],"guard_history":[g["teacher_guard"]["candidate_loss"] for g in guard_rows],"disposition":disposition})
     assert_equal_recipe(results[0]["config"],results[1]["config"],p)
     (out/"comparison.json").write_text(json.dumps({"arms":results,"release_approved":False,
         "decision":"No automated strength/release decision. Compare common targets and independent chess tests."},indent=2)+"\n")
@@ -181,6 +183,8 @@ def main():
     parser.add_argument("--human-qc-report",type=Path)
     parser.add_argument("--batch",type=int,choices=(2048,4096,8192),default=BATCH,
                         help="predeclare smaller batches for small human packs; same in both arms")
+    parser.add_argument("--epochs",type=int,default=1,help="predeclared, identical in both arms")
+    parser.add_argument("--lr",type=float,default=1e-4,help="predeclared start LR, identical in both arms")
     parser.add_argument("--historical-selfplay-diagnostic",action="store_true")
     parser.add_argument("--owner-approved-historical-selfplay",action="store_true")
     parser.add_argument("--execute",action="store_true")

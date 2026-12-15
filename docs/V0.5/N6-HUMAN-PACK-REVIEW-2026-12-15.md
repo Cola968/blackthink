@@ -20,3 +20,6 @@ Nachweis `qc.json` (sha 697137b2…): Label-Filter: 99,713 → 69,159 akzeptiert
 
 ## Offen
 Eigentümerbestätigung; danach `human-receipt.json` mit gesetzten Flags und Vermerk „vom Eigentümer am … bestätigt“, Dry-Run, A/B-Training.
+
+## Nachtrag 17:40 — lokaler Byte-/Replay-Abgleich (ChatGPT-Prüfer 9331fbf, ausgeführt von Claude)
+`tools/n6_human_pack_review.py` auf den **unveränderten Originaldateien** (Auswahl, Pack, gefiltertes PGN, Quellreview, drei Ausschluss-CSV, gesperrte Partien, versiegeltes Holdout), Exit 0, Status `PASS_LOCAL_BYTE_AND_GAME_REPLAY_CHECKS`: 62,336 + 6,823 BTD-Datensätze byte-genau gegen Auswahl/Label/Split/Score/STM/WDL/Partieindex abgeglichen, 99,713 Labels geprüft, 6,952 Auswahlpartien und 99,713 Positionen aus dem PGN neu abgespielt, 600 versiegelte Holdout-Stellungen unabhängig nachgespielt (Partien-Überlappung 0), Suite-Überlappung 0, Split-Schlüssel-Überlappung 0. Testlog 9 Tests OK. Nur Aggregate veröffentlicht (`artifacts/n6-nnue-repair/final-review/`); keine FENs/Partien des Holdouts. Grenzen laut Prüfer: kein Nachweis ab Original-Archiv, Cheating nicht ausschließbar, Dev-504 ohne Partiemetadaten, 515-Hash-Konvention unverifiziert, Labels nur Selbstkonsistenz.

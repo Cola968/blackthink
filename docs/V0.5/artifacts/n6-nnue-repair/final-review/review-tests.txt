@@ -1,0 +1,14 @@
+test_exact_record_reconciliation (test_n6_human_pack_review.ReviewRows.test_exact_record_reconciliation) ... ok
+test_reordered_or_missing_labels_rejected (test_n6_human_pack_review.ReviewRows.test_reordered_or_missing_labels_rejected) ... ok
+test_trailing_record_rejected (test_n6_human_pack_review.ReviewRows.test_trailing_record_rejected) ... ok
+test_wrong_score_bytes_rejected (test_n6_human_pack_review.ReviewRows.test_wrong_score_bytes_rejected) ... ok
+test_exact_mirror_keys_omit_special_rights_and_clocks (test_n6_human_pack.HumanPackTests.test_exact_mirror_keys_omit_special_rights_and_clocks) ... ok
+test_exclusion_requires_same_bytes_and_catches_mirror (test_n6_human_pack.HumanPackTests.test_exclusion_requires_same_bytes_and_catches_mirror) ... ok
+test_independent_source_review_is_hash_bound (test_n6_human_pack.HumanPackTests.test_independent_source_review_is_hash_bound) ... ok
+test_packed_rows_perspective_and_no_cross_split_mirrors (test_n6_human_pack.HumanPackTests.test_packed_rows_perspective_and_no_cross_split_mirrors) ... ok
+test_real_pgn_selection_if_python_chess_available (test_n6_human_pack.HumanPackTests.test_real_pgn_selection_if_python_chess_available) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.115s
+
+OK

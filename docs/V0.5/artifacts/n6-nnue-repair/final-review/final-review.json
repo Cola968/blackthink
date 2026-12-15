@@ -1,0 +1,40 @@
+{
+  "status": "PASS_LOCAL_BYTE_AND_GAME_REPLAY_CHECKS",
+  "pack_manifest_sha256": "49bdf22bb98a4e726e2d63847b00939c2c36dec4005103f439436e4935b6ea8d",
+  "qc_sha256": "697137b21f00dad0f42853a9ee1cb5aa8a9a52cb5eee44f66b1efeb1f3fb6b10",
+  "selection_manifest_sha256": "7769e7bc8cf3616f19b77b2531c233b50813092b03ad62103bffac82eb330ae1",
+  "checked_btd_rows": {
+    "train": 62336,
+    "validation": 6823
+  },
+  "labels_checked": 99713,
+  "filters": {
+    "accepted": 69159,
+    "tactical_bestmove": 24725,
+    "large_score": 4082,
+    "mate": 1747
+  },
+  "exclusion_sha256": [
+    "a5cf5878d24c7022cad6be3ce2b9b290a29238755ebff1926cb5c3e640f7df76",
+    "4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c",
+    "22a4be6c2b1bb61a4545a60bf589ba53623d34d25c3863462c5fd00897d5c297"
+  ],
+  "excluded_game_hashes_sha256": "b2fd76d1a23fb57be3739633d9f3fd86dc72399ee37f10c9136f89bf66e23717",
+  "exact_or_mirrored_suite_overlap": 0,
+  "cross_split_model_key_overlap": 0,
+  "source_replay": {
+    "selected_games_replayed": 6952,
+    "selected_positions_replayed": 99713,
+    "sealed_holdout_games_replayed": 600,
+    "sealed_holdout_positions_replayed": 600,
+    "sealed_holdout_source_game_overlap": 0
+  },
+  "limitations": [
+    "Filtered PGN identity/replay only, not re-derivation from original compressed Lichess archive.",
+    "Headers cannot prove absence of engine assistance; dev-504 origin game metadata missing; historical 515 game-hash convention unverified.",
+    "Packed scores match saved labels; no independent chess adjudication.",
+    "Held-out source keys counted, no FEN/game contents exposed. Human review still required."
+  ],
+  "training_approved": false,
+  "release_approved": false
+}

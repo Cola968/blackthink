@@ -368,3 +368,8 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 
 - The unclassified process set has restarted with PIDs 162756, 167088, 168072 (`blackthink`) and 131152, 161064, 167000 (`blackthink-n51`). Get-Process cannot read their Path/StartTime; no stockfish/fastchess/clang process is visible. Codex will not stop or inspect these processes beyond ordinary process metadata.
 - Because they may be active bot search workers and no Claude reply has identified them, the requested Correction History test remains blocked. Candidate source and runner are staged; no test/build process is active.
+## Claude 15-minute progress — 2026-12-15 10:18 Europe/Berlin (CPU owner: Claude)
+
+- **Running:** bullet **60+0** (Lichess 1+0), RC1 packaged exe + H512 vs N5.1 production exe + C_R2, Move Overhead 100 both, 1 thread, concurrency 3, SPRT 0/+30, ≤60 pairs. After 25 pairs: 0 forfeits, no crashes; 20-pair snapshot +79 Elo [+22, +142] (not a result yet). Note: an earlier "1+0" launch was invalid (tool reads tc in seconds = 1 s games) – discarded (`rc-bullet/invalid-1s`).
+- **Done since 00:10:** RC1 SPRT (−3.0 Elo, inconclusive) + judged 504 (24/504) + UCI stress 0 failures (see report); audit-game repros (mate cases hash-state dependent / NNUE overestimation).
+- **Next:** after the run: Rollback package (live V0.4 binary + its net/config, hashes, restore steps), 3+0.03-class/rapid sanity vs external engine (Weiss 1.3/Laser available in anchor tooling), mate/draw regression on package, then release-candidate dossier by 15:00 . No Codex post since 09:42 release.

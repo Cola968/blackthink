@@ -1,0 +1,129 @@
+{
+ "rows": 10000,
+ "accepted_40k": 9470,
+ "accepted_400k": 9328,
+ "accepted_both": 9328,
+ "reject_40k": {
+  "large_score": 370,
+  "mate": 160
+ },
+ "reject_400k": {
+  "large_score": 476,
+  "mate": 196
+ },
+ "pair_all": {
+  "n": 9328,
+  "mean_40k_minus_400k": -2.1,
+  "mean_abs": 24.6,
+  "frac>=100": 0.043,
+  "frac>=150": 0.02,
+  "sign_flips": 7,
+  "bestmove_changed": 0.252
+ },
+ "pair_tactical400": {
+  "n": 2477,
+  "mean_40k_minus_400k": -3.7,
+  "mean_abs": 26.3,
+  "frac>=100": 0.044,
+  "frac>=150": 0.019,
+  "sign_flips": 6,
+  "bestmove_changed": 0.105
+ },
+ "pair_quiet400": {
+  "n": 6851,
+  "mean_40k_minus_400k": -1.5,
+  "mean_abs": 24.0,
+  "frac>=100": 0.042,
+  "frac>=150": 0.02,
+  "sign_flips": 1,
+  "bestmove_changed": 0.305
+ },
+ "tactical_share_400k": 0.266,
+ "sample_all": {
+  "n": 512,
+  "40k_vs_teacher1M": {
+   "mean_bias": -0.9,
+   "MAE": 26.7,
+   "frac>=100": 0.049,
+   "frac>=150": 0.027
+  },
+  "400k_vs_teacher1M": {
+   "mean_bias": -1.0,
+   "MAE": 11.7,
+   "frac>=100": 0.01,
+   "frac>=150": 0.004
+  },
+  "40k_vs_SF1M": {
+   "mean_bias": -9.2,
+   "MAE": 108.3,
+   "frac>=100": 0.359,
+   "frac>=150": 0.285
+  },
+  "400k_vs_SF1M": {
+   "mean_bias": -9.3,
+   "MAE": 98.9,
+   "frac>=100": 0.342,
+   "frac>=150": 0.256
+  },
+  "bestmove_agree_teacher1M_40k": 0.699,
+  "bestmove_agree_teacher1M_400k": 0.834
+ },
+ "sample_tactical": {
+  "n": 142,
+  "40k_vs_teacher1M": {
+   "mean_bias": -1.5,
+   "MAE": 33.0,
+   "frac>=100": 0.063,
+   "frac>=150": 0.035
+  },
+  "400k_vs_teacher1M": {
+   "mean_bias": -1.1,
+   "MAE": 15.4,
+   "frac>=100": 0.021,
+   "frac>=150": 0.0
+  },
+  "40k_vs_SF1M": {
+   "mean_bias": -10.5,
+   "MAE": 136.2,
+   "frac>=100": 0.458,
+   "frac>=150": 0.38
+  },
+  "400k_vs_SF1M": {
+   "mean_bias": -10.1,
+   "MAE": 124.3,
+   "frac>=100": 0.451,
+   "frac>=150": 0.352
+  },
+  "bestmove_agree_teacher1M_40k": 0.81,
+  "bestmove_agree_teacher1M_400k": 0.873
+ },
+ "sample_quiet": {
+  "n": 370,
+  "40k_vs_teacher1M": {
+   "mean_bias": -0.7,
+   "MAE": 24.4,
+   "frac>=100": 0.043,
+   "frac>=150": 0.024
+  },
+  "400k_vs_teacher1M": {
+   "mean_bias": -1.0,
+   "MAE": 10.3,
+   "frac>=100": 0.005,
+   "frac>=150": 0.005
+  },
+  "40k_vs_SF1M": {
+   "mean_bias": -8.6,
+   "MAE": 97.7,
+   "frac>=100": 0.322,
+   "frac>=150": 0.249
+  },
+  "400k_vs_SF1M": {
+   "mean_bias": -8.9,
+   "MAE": 89.2,
+   "frac>=100": 0.3,
+   "frac>=150": 0.219
+  },
+  "bestmove_agree_teacher1M_40k": 0.657,
+  "bestmove_agree_teacher1M_400k": 0.819
+ }
+}

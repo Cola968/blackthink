@@ -1,0 +1,5 @@
+{"pgn_sha256":"a4eecabd269af05d691cf4f1a1a7dad9eb6fd4dcae56f132f7c5fc91dae7564b","independent_human_games":true,"source_game_independence_verified":true,
+ "source":"Lichess open database (database.lichess.org) standard rated export 2026-08, first 230,686,720 bytes (sha256 1245708ab07b277813625ae14287c3d84a896c4b3c1c9ad7d73f1bfb8f37ebc4); filtered locally by filter_pgn.py: Variant Standard, Termination Normal, no BOT title, no [FEN], both Elo >= 2200, base time >= 180 s, comments stripped; 710,180 games read, 4,923 kept.",
+ "license":"CC0 (Lichess open database terms, as stated on database.lichess.org)",
+ "reviewer":"Claude Sonnet 5.5 (automated header review 2026-12-15; owner confirmation pending). Undetected engine assistance cannot be excluded from Lichess data.",
+ "known_limitations":"rating-pool cheating not excludable; blitz/rapid human play"}

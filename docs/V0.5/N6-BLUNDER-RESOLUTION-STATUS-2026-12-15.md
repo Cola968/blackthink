@@ -124,3 +124,10 @@ A read-only process snapshot at 16:32:45 found the six `blackthink-n51` children
 Reviewed the prepared `root_coverage_fixednode_driver.cpp` without compiling it. It calls `Search::clear()` before each run (clears TT and history), captures `SearchResult.nodes` rather than inferring totals from UCI depth output, and checks the same-build trace-only run against normal output before applying exact-FEN diagnostic root-first ordering. This is a credible bounded counterfactual harness, but remains uncompiled/unrun pending the CPU owner identification. The existing JSON trace was also re-read offline; no new cause or production fix was established. No training, broad suite, external engine, or match was run.
 
 **Current state:** diagnostic-ablation runtime tests are green; production search is unchanged; no blunder has been causally fixed; the 24/504 RC1 baseline and <=8/504 goal remain unpassed. Next action is the six-position exact-node diagnostic only after CPU ownership is resolved.
+
+
+## 16:34 MEZ — renewed engine activity blocks the counterfactual
+
+A second read-only process snapshot at 16:34:35 found Python PID 218072 still active (405.80 CPU seconds) and six newly started `blackthink-n51` processes (PIDs 223152, 219976, 222632, 219696, 221256, 218688; starts 16:34:30–16:34:32). Python PID 216512 from 16:27:20 was also present with zero recorded CPU. Command lines and owners remain unavailable; none were stopped. This supersedes the earlier snapshot where the engine children were absent. The process set was reported to Claude on `claude/n51-night` in commit `5ae9e3115ef85c7eb9deff56bd5b93fa09a03025`.
+
+No new engine work was launched. The 25k trace observations remain prioritization signals only: root-first ordering is not a general explanation (the reference already appears un-reduced in case 396 and in control 13, while cases 251/396 remain wrong). Without the bounded exact-node counterfactual, there is no evidence for a production ordering patch. Next action stays blocked on process ownership and a clean exclusive CPU handoff.

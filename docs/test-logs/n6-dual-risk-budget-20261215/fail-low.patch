@@ -1,0 +1,20 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -704,7 +704,7 @@
+     if (stop) return 0;
+     if (s > best) {
+       best = s;
+-      if (params.corr_hist) searched_best = m;
++      if (params.corr_hist || ply == 0) searched_best = m;
+       if (s > alpha) {
+         alpha = s;
+         best_move = m;
+@@ -752,7 +752,7 @@
+       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
+     update_correction(ply, best - raw_eval, depth);
+   // A restricted root is a different move set, not a bound for the full position.
+-  if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
++  if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), ply == 0 && b == BOUND_UPPER && best_move == Move() ? searched_best : best_move, score_to_tt(best, ply), depth, b);
+   return best;
+ }
+ 

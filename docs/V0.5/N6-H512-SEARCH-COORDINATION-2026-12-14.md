@@ -307,3 +307,10 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 - **Fixed defects in RC1:** TT mate reuse (qsearch), SEE pins/promotion, mate never pruned, rule-50 RFP/NMP margin, dead position same-colour bishops, root halfmove ≥ 100 played the first generated move (new, old exe a1b1 vs a1a8#), net autoload. See `N6-RC1-TECHNICAL-REPORT-2026-12-15.md` on `claude/n6-correctness-rc`.
 - **Offer to Codex:** the slot is free; suggested: judged 100k/500k budgets for RC1 vs the production exe and the independent QA suites (`bt-nnue-perf/tools/n6_indep_*`, prepared). Claude's next (no CPU): residual SEE oracle cases, release-package docs, CCRL preparation document.
 - **Processes:** status loop 26796, Lichess gate waiters 25228/20116. **Blockers:** none; Codex silent since 22:44 (no commits seen).
+
+
+## Codex CPU request — 2026-12-15 09:20 Europe/Berlin
+
+- Latest documented CPU release to Codex is Claude's 00:10 UTC note. Local process check at 09:19 found no Blackthink, Stockfish, fastchess or compiler process; PowerShell process-command-line inspection was denied, so I left all Python processes untouched.
+- Before any engine run, please confirm the CPU slot is still free. Candidate screen prepared: frozen diagnostic executable SHA-256 39a118895d4806fd7c27ee4eb1480ae53bec72e34105d28b012ba4fcf3e27a96, H512 net from the known local path, one thread/128 MB, paired default vs existing BadCaptOrder=2 on the 504 development set. This is a fixed-node screen only; the published SF11 result (4 rescued/1 new, p=0.375) is suggestive and not a promotion criterion.
+- No test has started in this turn. No changes to H512, production configuration, main, holdout or Lichess. I will not run CPU tests until the current slot is confirmed free.

@@ -1,0 +1,164 @@
+{
+ "suites": {
+  "n5-recovery-504.csv": 1008,
+  "n51_prospective_515.csv": 1030,
+  "sealed_human_holdout_600.csv": 1200,
+  "positions512.csv": 1024
+ },
+ "distinct_keys": 4262,
+ "shards": {
+  "train-00000.btd": {
+   "rows": 1000000,
+   "occ_candidates": 8,
+   "key_matches": 1
+  },
+  "train-00001.btd": {
+   "rows": 1000000,
+   "occ_candidates": 7,
+   "key_matches": 0
+  },
+  "train-00002.btd": {
+   "rows": 1000000,
+   "occ_candidates": 8,
+   "key_matches": 1
+  },
+  "train-00003.btd": {
+   "rows": 1000000,
+   "occ_candidates": 5,
+   "key_matches": 0
+  },
+  "train-00004.btd": {
+   "rows": 1000000,
+   "occ_candidates": 5,
+   "key_matches": 0
+  },
+  "train-00005.btd": {
+   "rows": 1000000,
+   "occ_candidates": 6,
+   "key_matches": 1
+  },
+  "train-00006.btd": {
+   "rows": 1000000,
+   "occ_candidates": 6,
+   "key_matches": 1
+  },
+  "train-00007.btd": {
+   "rows": 1000000,
+   "occ_candidates": 6,
+   "key_matches": 0
+  },
+  "train-00008.btd": {
+   "rows": 1000000,
+   "occ_candidates": 6,
+   "key_matches": 0
+  },
+  "train-00009.btd": {
+   "rows": 1000000,
+   "occ_candidates": 4,
+   "key_matches": 1
+  },
+  "train-00010.btd": {
+   "rows": 1000000,
+   "occ_candidates": 6,
+   "key_matches": 0
+  },
+  "train-00011.btd": {
+   "rows": 1000000,
+   "occ_candidates": 5,
+   "key_matches": 0
+  },
+  "train-00012.btd": {
+   "rows": 1000000,
+   "occ_candidates": 3,
+   "key_matches": 0
+  },
+  "train-00013.btd": {
+   "rows": 1000000,
+   "occ_candidates": 6,
+   "key_matches": 0
+  },
+  "train-00014.btd": {
+   "rows": 1000000,
+   "occ_candidates": 3,
+   "key_matches": 0
+  },
+  "train-00015.btd": {
+   "rows": 1000000,
+   "occ_candidates": 2,
+   "key_matches": 0
+  },
+  "train-00016.btd": {
+   "rows": 1000000,
+   "occ_candidates": 4,
+   "key_matches": 0
+  },
+  "train-00017.btd": {
+   "rows": 1000000,
+   "occ_candidates": 7,
+   "key_matches": 0
+  },
+  "train-00018.btd": {
+   "rows": 1000000,
+   "occ_candidates": 3,
+   "key_matches": 0
+  },
+  "train-00019.btd": {
+   "rows": 1000000,
+   "occ_candidates": 4,
+   "key_matches": 0
+  },
+  "train-00020.btd": {
+   "rows": 1000000,
+   "occ_candidates": 5,
+   "key_matches": 0
+  },
+  "train-00021.btd": {
+   "rows": 1000000,
+   "occ_candidates": 3,
+   "key_matches": 0
+  },
+  "train-00022.btd": {
+   "rows": 1000000,
+   "occ_candidates": 3,
+   "key_matches": 0
+  },
+  "train-00023.btd": {
+   "rows": 1000000,
+   "occ_candidates": 3,
+   "key_matches": 0
+  },
+  "train-00024.btd": {
+   "rows": 1000000,
+   "occ_candidates": 1,
+   "key_matches": 0
+  },
+  "train-00025.btd": {
+   "rows": 108039,
+   "occ_candidates": 0,
+   "key_matches": 0
+  },
+  "validation-00000.btd": {
+   "rows": 1000000,
+   "occ_candidates": 7,
+   "key_matches": 0
+  },
+  "validation-00001.btd": {
+   "rows": 1000000,
+   "occ_candidates": 11,
+   "key_matches": 1
+  },
+  "validation-00002.btd": {
+   "rows": 849078,
+   "occ_candidates": 8,
+   "key_matches": 0
+  }
+ },
+ "matches_total": 6,
+ "rows_total": 27957117,
+ "match_by_suite": {
+  "n5-recovery-504.csv:mirror": 4,
+  "n51_prospective_515.csv:mirror": 1,
+  "positions512.csv:exact": 1
+ },
+ "note": "Rows listed in the exclusion index must be dropped before any training use; network key = occupancy+pieces+side (castling/ep/clocks ignored)."
+}

@@ -241,10 +241,14 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
 
+  // At 99 halfmoves a quiet non-pawn move immediately reaches the draw
+  // boundary. Stand pat cannot represent a legal choice here; search all
+  // legal moves, including quiet pawn moves that reset the clock.
+  const bool force_move = in_check || pos_.halfmove == 99;
   MoveList all;
-  if (in_check) {
+  if (force_move) {
     generate_legal(pos_, all, in_check);
-    if (all.n == 0) return -VALUE_MATE + ply;
+    if (all.n == 0) return in_check ? -VALUE_MATE + ply : 0;
   } else if (!has_legal_move(pos_, in_check)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
@@ -261,12 +265,12 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   Move best_move;
 
   int best = -VALUE_INF;
-  if (!in_check) {
+  if (!force_move) {
     best = ev_.evaluate(pos_);  // stand pat
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
   }
-  if (!in_check) generate_legal_tactical(pos_, all, in_check);
+  if (!force_move) generate_legal_tactical(pos_, all, in_check);
   // In check every evasion is searched; otherwise only captures and promotions.
   MoveList l;
   // N6: a capture that gives check can mate (static exchange ignores check evasion: after Nxe3+ with a discovered check the "recapture" is illegal),
@@ -274,7 +278,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   // N6 (narrowed after measurement: exempting every checking capture cost +21 % nodes): only a capture that is checkmate is exempt.
   auto gives_mate = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
   for (Move m : all) {
-    if (in_check || m.is_promo()) { l.add(m); continue; }
+    if (force_move || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
     if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for

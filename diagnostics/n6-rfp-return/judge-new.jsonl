@@ -1,0 +1,5 @@
+{"idx": 316, "move": "b5a5", "score": 150, "info": "info depth 22 seldepth 37 multipv 1 score cp 150 nodes 200113 nps 460029 tbhits 0 time 435 pv b5a5 d3c3 b6c5 c3b2 a5a6 b2c2 a6b7 d5c3 a4a3 c2b3 b7c6 c3d1 c5d6 d1e3 c6c5 e3f5 d6f4 f5h4 a3a2 b3a2 c5c4 h4g2 f4d2 h3h4 c4d3"}
+{"idx": 442, "move": "d5e3", "score": -188, "info": "info depth 17 seldepth 27 multipv 1 score cp -188 nodes 200032 nps 333943 tbhits 0 time 599 pv d5e3 a4e8 e3f5 a3a4 f5e7 e8b5 e5d5 a4a5 d5d6 b5e8 c5c4 a5a6 d6c7 e8b5 c7b6 b5c4 e7f5"}
+{"idx": 150, "move": "a4d1", "score": 84, "info": "info depth 24 seldepth 31 multipv 1 score cp 84 nodes 200044 nps 459871 tbhits 0 time 435 pv a4d1 e8f7 b7b6 f7e8 d1e2 e8f7 b4b5 c6b5 b6b5 f7e8 b5b4 e8f7 b4c3 f7g6 c3d2 d6e6 d2e1 g6c2 e1f2 c2f5 f2f3 e6f6 f3f4 f5d7 e2f3"}
+{"idx": 175, "move": "e4d3", "score": -13, "info": "info depth 12 seldepth 15 multipv 1 score cp -13 nodes 200036 nps 419362 tbhits 0 time 477 pv e4d3 f6f5 f3e2 f5f4 d3b1 f4f3 e2f3 e5f6 b1e4 d4b6 e4c2"}
+{"idx": 375, "move": "g5f4", "score": -43, "info": "info depth 15 seldepth 24 multipv 1 score cp -43 nodes 200118 nps 357353 tbhits 0 time 560 pv g5f4 e3f4"}

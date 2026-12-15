@@ -1,0 +1,27 @@
+{
+  "return_beta": {
+    "n": 504,
+    "changed": 17,
+    "other": 492
+  },
+  "return_half": {
+    "n": 504,
+    "changed": 12,
+    "other": 413
+  },
+  "return_parity": {
+    "n": 504,
+    "changed": 0,
+    "other": 0
+  },
+  "badcap2_half": {
+    "n": 504,
+    "changed": 12,
+    "other": 37
+  },
+  "badcap2_beta": {
+    "n": 504,
+    "changed": 19,
+    "other": 77
+  }
+}

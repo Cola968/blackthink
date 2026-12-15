@@ -510,7 +510,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       static_eval - RFP_MARGIN * depth >= beta + params.rfp_guard_slack && !kp_block() &&
       (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta) &&
       (!params.rfp_fork_guard || !rfp_fork_risk(pos_)))
-    return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+    {
+      if (!has_legal_move(pos_, in_check)) return 0;
+      const int bound = static_eval - RFP_MARGIN * depth;
+      if (params.rfp_return_mode == 1) return beta;
+      if (params.rfp_return_mode == 2) return beta + (bound - beta) / 2;
+      return bound;
+    }
 
   MoveList l;
   generate_legal(pos_, l, in_check);

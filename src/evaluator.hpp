@@ -7,6 +7,7 @@
 #include <vector>
 #include "eval.hpp"
 #include "nnue.hpp"
+#include "threat.hpp"
 
 namespace bt {
 class Evaluator {
@@ -26,6 +27,11 @@ class Evaluator {
   // Benchmark switch: off = every king-bucket change recomputes from the bias (no Finny reuse). Process-wide, default on; results are identical either way.
   static void set_finny(bool on);
   static long verify_mismatches();
+
+  // Experimental immutable residual. Mode 0 off; 1 fixed diagnostic; 2 loaded neural head.
+  void set_threat(int mode, std::shared_ptr<const threat::Model> model = {});
+  int threat_mode() const { return threat_mode_; }
+  const std::shared_ptr<const threat::Model>& threat_model() const { return threat_model_; }
 
   void reset(const Position& root);          // full refresh; clears the stack
   void push(const Position& before, Move m); // call BEFORE Position::make(m)
@@ -58,6 +64,9 @@ class Evaluator {
   int hidden_ = 0;
   int top_ = 0;
   bool hybrid_ = false;
+  int threat_mode_ = 0;
+  std::shared_ptr<const threat::Model> threat_model_;
+  mutable std::unique_ptr<threat::State[]> threats_;
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
 };
 }  // namespace bt

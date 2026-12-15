@@ -1,5 +1,6 @@
 #include "evaluator.hpp"
 #include <atomic>
+#include <algorithm>
 #include <cstring>
 #include "position.hpp"
 
@@ -15,6 +16,8 @@ long Evaluator::verify_mismatches() { return g_mismatches; }
 
 void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
   net_ = std::move(net);
+  // A residual is tied to the exact base network, not the architecture.
+  if(threat_mode_==2 && (!net_ || !threat_model_ || threat_model_->base_checksum!=net_->checksum)) set_threat(0);
   top_ = 0;
   if (net_) {
     hidden_ = net_->hidden;
@@ -54,8 +57,16 @@ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* d
   std::memcpy(dst, acc, std::size_t(hidden_) * sizeof(std::int16_t));
 }
 
+void Evaluator::set_threat(int mode, std::shared_ptr<const threat::Model> model) {
+  if(mode<0||mode>2|| (mode==2&&(!net_||!model||model->base_checksum!=net_->checksum)))mode=0;
+  threat_mode_=mode;threat_model_=mode==2?std::move(model):nullptr;
+  if(mode) threats_=std::make_unique<threat::State[]>(STACK_SIZE);
+  else threats_.reset();
+}
+
 void Evaluator::reset(const Position& root) {
   top_ = 0;
+  if(threats_) threats_[0].valid=false;
   if (!net_) return;
   if (net_->king_buckets()) {
     U64 bb[12];
@@ -73,6 +84,7 @@ void Evaluator::reset(const Position& root) {
 
 void Evaluator::push(const Position& before, Move m) {
   if (!net_) return;
+  if(threats_) threats_[top_+1].valid=false;
   const int from = m.from(), to = m.to(), fl = m.flags();
   const int p = before.piece_on(from);
   const Color us = color_of(p);
@@ -128,6 +140,7 @@ void Evaluator::push(const Position& before, Move m) {
 
 void Evaluator::push_null() {
   if (!net_) return;
+  if(threats_) threats_[top_+1].valid=false;
   for (int persp = 0; persp < 2; ++persp)
     std::memcpy(acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t));
   ++top_;
@@ -143,7 +156,14 @@ int Evaluator::evaluate(const Position& pos) const {
   const int stm = pos.side;
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
-  return hybrid_ ? v + bt::evaluate(pos) : v;
+  int correction=0;
+  if(threats_ && !hybrid_) {
+    auto& t=threats_[top_];
+    if(!t.valid) threat::refresh(pos,t,top_?&threats_[top_-1]:nullptr);
+    auto f=threat::oriented(t,pos.side);
+    correction=threat_mode_==1?threat::probe_score(f):threat_model_->infer(f);
+  }
+  return hybrid_ ? v + bt::evaluate(pos) : std::clamp(v+correction,-nnue::EVAL_LIMIT,nnue::EVAL_LIMIT);
 }
 
 bool Evaluator::top_matches_refresh(const Position& pos) const {

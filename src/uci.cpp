@@ -118,6 +118,8 @@ bool Uci::command(const std::string& line) {
     send("option name EvalFile type string default <empty>");
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
+    send("option name ThreatProbe type check default false");
+    send("option name ThreatFile type string default <empty>");
     for (const auto& o : tunables())
       send(std::string("option name ") + o.name + " type spin default " + std::to_string(o.def) + " min " + std::to_string(o.lo) + " max " +
            std::to_string(o.hi));
@@ -174,7 +176,7 @@ bool Uci::command(const std::string& line) {
     int d = 5;
     is >> d;
     std::ostringstream o;
-    bench(o, d, net_, &search_.params);
+    bench(o, d, net_, &search_.params, search_.ev_.threat_mode(), search_.ev_.threat_model());
     std::lock_guard<std::mutex> lk(out_mtx_);
     out_ << o.str() << std::flush;
   } else {
@@ -227,6 +229,19 @@ void Uci::cmd_setoption(std::istringstream& is) {
       }
       search_.apply_params();
     } catch (...) {}
+  } else if (name == "ThreatProbe") {
+    search_.ev_.set_threat(value=="true"||value=="1"?1:0);
+    search_.clear();for(auto& h:helpers_)h->clear();
+  } else if (name == "ThreatFile") {
+    std::shared_ptr<const threat::Model> model;
+    if(!value.empty()&&value!="<empty>"){
+      std::string error;
+      if(net_)model=threat::load(value,net_->checksum,error);
+      else error="load EvalFile first";
+      send(model?"info string ThreatFile loaded (experimental)":"info string ThreatFile rejected: "+error);
+    }
+    search_.ev_.set_threat(model?2:0,model);
+    search_.clear();for(auto& h:helpers_)h->clear();
   } else if (name == "EvalFile") {
     // Empty (or "<empty>") selects the classical evaluation. A file that fails validation is rejected and the
     // engine stays on the classical evaluation: never a crash, never a half-loaded network.
@@ -314,6 +329,7 @@ void Uci::cmd_go(std::istringstream& is) {
       h.apply_params();
       h.ev_.set_network(net_);
       h.ev_.set_hybrid(search_.ev_.hybrid());
+      h.ev_.set_threat(search_.ev_.threat_mode(),search_.ev_.threat_model());
       h.tt = search_.tt.share();
       h.stop = false;
     }
@@ -341,7 +357,7 @@ void Uci::cmd_go(std::istringstream& is) {
   });
 }
 
-std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net, const SearchParams* params) {
+std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net, const SearchParams* params, int threat_mode, std::shared_ptr<const threat::Model> model) {
   static const char* FENS[] = {
       Position::START_FEN,
       "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
@@ -360,6 +376,7 @@ std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Ne
     Search s;
     if (params) { s.params = *params; s.apply_params(); }
     s.ev_.set_network(net);
+    s.ev_.set_threat(threat_mode,model);
     Limits lim;
     lim.depth = depth;
     SearchResult r = s.run(p, {}, lim);

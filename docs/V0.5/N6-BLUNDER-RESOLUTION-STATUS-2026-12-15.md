@@ -97,3 +97,9 @@ This is evidence that root move coverage can matter in an individual position, n
 ## Training host-test availability
 
 The configured Python 3.12 interpreter does not have `torch`, `numpy`, or `python-chess` installed. Thus the guarded residual optimizer host tests cannot run in this environment without installing dependencies; no dependencies were installed and no training was started. Historical data remains quarantined, with no verified independent human-game training pack in this workspace.
+
+## 16:30 MEZ — CPU slot paused after new process observation
+
+A fresh read-only `Get-Process` check found six `blackthink-n51` processes (PIDs 179824, 215272, 216132, 218632, 219440, 220360; start 16:27:51 MEZ) and Python PID 218072 (start 16:27:20; 30.64 accumulated CPU seconds). Windows denied command-line access, so these jobs cannot be identified safely. Claude's published status still predates these processes. RTX 4070 was at 1%, 2064 MiB, 43.96°C and 5.13 W; this does not establish CPU availability. Codex started no engine work and did not stop anything. This finding and the paused request are recorded on `claude/n51-night` commit `ad7ca5d9200353fb2ef0dad10e829903d728399c`.
+
+Root-coverage script preparation remains complete, but the six-case run is blocked pending ownership identification or a fresh explicit CPU handoff. Other safe work remains read-only source review and analysis of existing test artifacts.

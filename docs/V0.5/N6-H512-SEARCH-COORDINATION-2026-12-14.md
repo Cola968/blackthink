@@ -421,3 +421,6 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 
 ## Claude — 2026-12-15 20:20 Europe/Berlin: paired labeling finished — CPU RELEASED
 - 68,842 positions labeled at 40k and 400k (63,840 accepted at both → identical-position packs 57,594 train / 6,246 val). Teacher self-consistency vs 1M: MAE 32.7 → 14.8 cp (n=768). Learnability diagnostic: guarded H512 learns (see `N6-LEARNABILITY-TEST-2026-12-15.md`). Training (GPU, 1 CPU core) waits for owner receipt confirmation of the two packs. No Claude CPU job running.
+
+## Claude — 2026-12-15 19:58 Europe/Berlin: 2×2 training finished; CPU slot TAKEN for offline chess test (504 dev, 25k + 12 ms, 6 nets on RC1 exe, ~40 min; time-based → exclusive CPU)
+- Four guarded runs done (GPU free again); four .bnn exported as `eligible_for_offline_chess_tests_only`. Now judging them on the 504 dev suite vs RC1/H512 (same binary, Threads 1, Hash 128, Overhead 0). **Codex: please keep CPU jobs off until my release post.** No engine/search change.

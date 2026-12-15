@@ -429,6 +429,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
   const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+  int rfp_eval = static_eval;
+  if (params.tt_eval_veto && !in_check && !has_excl && tt_hit && e.depth >= std::max(1, depth - 2) &&
+      (e.bound == BOUND_UPPER || e.bound == BOUND_EXACT) && std::abs(tt_score) < VALUE_MATE_BOUND)
+    rfp_eval = std::min(static_eval, tt_score);
   stack_eval_[ply] = static_eval;
   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
       static_eval + stack_eval_[ply - 1] > params.hind_margin)
@@ -467,8 +471,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
-      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+      rfp_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || rfp_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+    return has_legal_move(pos_, in_check) ? rfp_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;
   generate_legal(pos_, l, in_check);

@@ -1,0 +1,24 @@
+{"type":"result","id":138,"net":"H512","mode":"normal","nodes":25000,"depth":5,"bestmove":"f7f5","score_cp":398,"pv":"f7f5 d6e6 f5g4 e6g4 g7h8 h4g6 h8g8","root_promote_applied":false}
+{"type":"result","id":138,"net":"H512","mode":"reference_first","nodes":25000,"depth":5,"bestmove":"f7f5","score_cp":398,"pv":"f7f5 d6e6 f5g4 e6g4 g7h8 h4g6 h8g8","root_promote_applied":true}
+{"type":"result","id":138,"net":"N5.1","mode":"normal","nodes":25000,"depth":6,"bestmove":"b5d3","score_cp":259,"pv":"b5d3 e3e4 b6b5 d6a6 a7a6 e4d5","root_promote_applied":false}
+{"type":"result","id":138,"net":"N5.1","mode":"reference_first","nodes":25000,"depth":5,"bestmove":"f8g8","score_cp":263,"pv":"f8g8 d6e5 g7h7 e5h5 g8g4 h5g4","root_promote_applied":true}
+{"type":"result","id":149,"net":"H512","mode":"normal","nodes":25000,"depth":7,"bestmove":"e6f7","score_cp":239,"pv":"e6f7 a3a2 f7a2 f3d3 c2c3 d3c3 a1e1","root_promote_applied":false}
+{"type":"result","id":149,"net":"H512","mode":"reference_first","nodes":25000,"depth":7,"bestmove":"e6c4","score_cp":239,"pv":"e6c4 a3a2 c4a2 f3d3 c2c3 d3c3 a1e1","root_promote_applied":true}
+{"type":"result","id":149,"net":"N5.1","mode":"normal","nodes":25000,"depth":7,"bestmove":"a1e1","score_cp":249,"pv":"a1e1 c3d5 e7d6 a3a2 e6d5 a2a1q d5f3","root_promote_applied":false}
+{"type":"result","id":149,"net":"N5.1","mode":"reference_first","nodes":25000,"depth":8,"bestmove":"e6c4","score_cp":281,"pv":"e6c4 a3a2 c4a2 c3d5 e7e6 d5c3 h2h3 c3a2","root_promote_applied":true}
+{"type":"result","id":251,"net":"H512","mode":"normal","nodes":25000,"depth":7,"bestmove":"e6b3","score_cp":-177,"pv":"e6b3 c2b3 e7e6 f3f4 d8d1 h1d1 a8a5","root_promote_applied":false}
+{"type":"result","id":251,"net":"H512","mode":"reference_first","nodes":25000,"depth":7,"bestmove":"e6b3","score_cp":-177,"pv":"e6b3 c2b3 e7e6 f3f4 d8d1 h1d1 a8a5","root_promote_applied":true}
+{"type":"result","id":251,"net":"N5.1","mode":"normal","nodes":25000,"depth":7,"bestmove":"e6c4","score_cp":-110,"pv":"e6c4 d1d8 a8d8 g2h3 c4b3 b2b3 d8a8 h1a1","root_promote_applied":false}
+{"type":"result","id":251,"net":"N5.1","mode":"reference_first","nodes":25000,"depth":8,"bestmove":"d8c8","score_cp":-99,"pv":"d8c8 d1d3 e6c4 d3e3 c4b3 c2b3 c8d8 h1a1","root_promote_applied":true}
+{"type":"result","id":396,"net":"H512","mode":"normal","nodes":25000,"depth":10,"bestmove":"c7e6","score_cp":-82,"pv":"c7e6 d4e6 f6e6 a4a5 e6d6 a5a6 d6c6 f4e5 c6b6 a6a7 b6a7","root_promote_applied":false}
+{"type":"result","id":396,"net":"H512","mode":"reference_first","nodes":25000,"depth":10,"bestmove":"c7e6","score_cp":-82,"pv":"c7e6 d4e6 f6e6 a4a5 e6d6 a5a6 d6c6 f4e5 c6b6 a6a7 b6a7","root_promote_applied":true}
+{"type":"result","id":396,"net":"N5.1","mode":"normal","nodes":25000,"depth":9,"bestmove":"f6e7","score_cp":-92,"pv":"f6e7 a4a5 e7f6 f4e3 f6e7 d4f5 e7f6 e3f4 g7g6 f5d6","root_promote_applied":false}
+{"type":"result","id":396,"net":"N5.1","mode":"reference_first","nodes":25000,"depth":8,"bestmove":"f6e7","score_cp":-103,"pv":"f6e7 a4a5 e7f6 f4e3 f6e7 d4f5 e7f6 f5d6 f6e7","root_promote_applied":true}
+{"type":"result","id":13,"net":"H512","mode":"normal","nodes":25000,"depth":7,"bestmove":"f5g7","score_cp":361,"pv":"f5g7 e8e1 g1f2 d3d2 g7e6 h7g6 e6f8 g6g5 b7g7 g5f5 g2g4 f5e4","root_promote_applied":false}
+{"type":"result","id":13,"net":"H512","mode":"reference_first","nodes":25000,"depth":7,"bestmove":"f5g7","score_cp":361,"pv":"f5g7 e8e1 g1f2 d3d2 g7e6 h7g6 e6f8 g6g5 b7g7 g5f5 g2g4 f5e4","root_promote_applied":true}
+{"type":"result","id":13,"net":"N5.1","mode":"normal","nodes":25000,"depth":9,"bestmove":"b7g7","score_cp":88,"pv":"b7g7 h7h8 g7d7 d3d2 d7d5 e8e1 g1f2 d2d1q d5d1 e1d1 f2e2","root_promote_applied":false}
+{"type":"result","id":13,"net":"N5.1","mode":"reference_first","nodes":25000,"depth":9,"bestmove":"b7g7","score_cp":88,"pv":"b7g7 h7h8 g7d7 d3d2 d7d5 e8e1 g1f2 d2d1q d5d1 e1d1 f2e2","root_promote_applied":true}
+{"type":"result","id":464,"net":"H512","mode":"normal","nodes":25000,"depth":10,"bestmove":"c4b5","score_cp":-41,"pv":"c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4","root_promote_applied":false}
+{"type":"result","id":464,"net":"H512","mode":"reference_first","nodes":25000,"depth":10,"bestmove":"c4b5","score_cp":-41,"pv":"c4b5 f7a2 b5a5 a2d5 a5b4 d5g2 b4c5 h5h4 e5e6 g5g4 d3c4","root_promote_applied":true}
+{"type":"result","id":464,"net":"N5.1","mode":"normal","nodes":25000,"depth":10,"bestmove":"c4b5","score_cp":-56,"pv":"c4b5 f7a2 b5a5 a2d5 f2f3 b4b3 a5b4 h5h4 b4c5 d5f7 d3e4","root_promote_applied":false}
+{"type":"result","id":464,"net":"N5.1","mode":"reference_first","nodes":25000,"depth":10,"bestmove":"c4b5","score_cp":-56,"pv":"c4b5 f7a2 b5a5 a2d5 f2f3 b4b3 a5b4 h5h4 b4c5 d5f7 d3e4","root_promote_applied":true}

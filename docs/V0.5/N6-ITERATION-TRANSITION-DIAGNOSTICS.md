@@ -27,10 +27,16 @@ be separately replayed with matching pre-root history and TT state.
 
 ```powershell
 python tools/n6_iteration_transition.py `
-  --iterations iterations.jsonl --verdicts verdicts.json `
+  --uci-log run.log --run-id case13-H512-25k --case-id 13 `
+  --net H512 --budget 25000 --verdicts verdicts.json `
   --root-events root-events.jsonl --output transitions.jsonl
-python -m unittest work/n6-iteration-transition-diagnostics/test_n6_iteration_transition.py
+python -m unittest discover -s tests -p test_n6_iteration_transition.py
 ```
+
+Raw UCI parsing only accepts depths that have a matching RootTrace 
+`attempt ... status complete` marker. The parser drops a depth reported in UCI
+without an explicit completed marker. The normalized `--iterations` input is
+also supported.
 
 The tool is analysis-only: it does not run an engine, modify search behavior, or
 claim a causal repair. It cannot reconstruct missing per-iteration data from a

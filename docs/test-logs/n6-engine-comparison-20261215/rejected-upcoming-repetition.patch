@@ -1,0 +1,376 @@
+--- a/src/position.hpp
++++ b/src/position.hpp
+@@ -31,6 +31,7 @@
+     return (bb[make_piece(c, KNIGHT)] | bb[make_piece(c, BISHOP)] | bb[make_piece(c, ROOK)] | bb[make_piece(c, QUEEN)]) != 0;
+   }
+ 
++  Move reversible_move_to_key(U64 target) const;  // legal quiet non-pawn move, rights unchanged; no board mutation
+   bool legal_after(Move m) const;  // test own king safety without modifying board
+   bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
+   U64 absolute_pins(Color c) const;  // own blockers protecting the king from enemy sliders
+--- a/src/position.cpp
++++ b/src/position.cpp
+@@ -3,6 +3,9 @@
+ #include <climits>
+ #include <sstream>
+ #include <cstring>
++#include <algorithm>
++#include <vector>
++#include <cstdlib>
+ 
+ namespace bt {
+ namespace {
+@@ -49,6 +52,31 @@
+   }
+ };
+ const Zobrist Z;
++
++// Own reversible-move lookup: enumerate unordered square pairs for each non-pawn
++// piece and color. The XOR key difference includes the side-to-move key.
++// A sorted immutable table needs no change to position/Zobrist semantics.
++struct ReversibleDelta { U64 delta; int piece, a, b; };
++const std::vector<ReversibleDelta>& reversible_deltas() {
++  static const auto table = [] {
++    std::vector<ReversibleDelta> t;
++    for (Color c : {WHITE, BLACK}) for (int pt = KNIGHT; pt <= KING; ++pt)
++      for (int a = 0; a < 64; ++a) for (int b = a + 1; b < 64; ++b) {
++        const int dx = std::abs(a % 8 - b % 8), dy = std::abs(a / 8 - b / 8);
++        const bool diagonal = dx == dy, straight = dx == 0 || dy == 0;
++        bool possible = pt == KNIGHT ? dx * dy == 2 : pt == BISHOP ? diagonal :
++                        pt == ROOK ? straight : pt == QUEEN ? diagonal || straight :
++                        std::max(dx, dy) == 1;
++        if (!possible) continue;
++        const int piece = make_piece(c, PieceType(pt));
++        t.push_back({Z.side ^ Z.psq[piece][a] ^ Z.psq[piece][b], piece, a, b});
++      }
++    std::sort(t.begin(), t.end(), [](const auto& a, const auto& b) { return a.delta < b.delta; });
++    return t;
++  }();
++  return table;
++}
++
+ }  // namespace
+ 
+ std::string sq_name(int sq) { return std::string{char('a' + sq % 8), char('1' + sq / 8)}; }
+@@ -187,6 +215,35 @@
+   if (ep_relevant()) key_ ^= Z.ep_file[ep % 8];
+ }
+ 
++Move Position::reversible_move_to_key(U64 target) const {
++  // The only eligible calling context has at least three reversible halfmoves.
++  // Never claim a key match while a legal en-passant right would be removed.
++  if (ep != NO_SQ) return Move();
++  const U64 delta = key_ ^ target;
++  const auto& table = reversible_deltas();
++  auto it = std::lower_bound(table.begin(), table.end(), delta,
++                            [](const ReversibleDelta& e, U64 d) { return e.delta < d; });
++  for (; it != table.end() && it->delta == delta; ++it) {
++    if (color_of(it->piece) != side) continue;
++    int from = it->a, to = it->b;
++    if (board[from] != it->piece) std::swap(from, to);
++    if (board[from] != it->piece || board[to] != NO_PIECE) continue;
++    if (castling & (castle_mask(from) | castle_mask(to))) continue;
++    const PieceType pt = type_of(it->piece);
++    if (pt == BISHOP || pt == ROOK || pt == QUEEN) {
++      const int dx = (to % 8 > from % 8) - (to % 8 < from % 8);
++      const int dy = (to / 8 > from / 8) - (to / 8 < from / 8);
++      bool blocked = false;
++      for (int sq = from + 8 * dy + dx; sq != to; sq += 8 * dy + dx)
++        if (board[sq] != NO_PIECE) { blocked = true; break; }
++      if (blocked) continue;
++    }
++    Move m(from, to, QUIET);
++    if (legal_after(m)) return m;
++  }
++  return Move();
++}
++
+ U64 Position::compute_key() const {
+   U64 k = 0;
+   for (int sq = 0; sq < 64; ++sq)
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -128,6 +128,7 @@
+   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
+   int qsearch(int alpha, int beta, int ply, int known_check = -1);
+   bool is_repetition() const;
++  Move upcoming_repetition(Move excluded = Move()) const;
+   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
+   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
+   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
+@@ -141,6 +142,7 @@
+ 
+   Position pos_;
+   std::vector<U64> keys_;  // game history + search path, including the current position
++  bool repetition_dependent_[MAX_PLY + 2] = {};
+   int root_index_ = 0;     // index of the root position in keys_
+   Limits limits_;
+   std::atomic<std::int64_t> start_ms_{0};  // steady-clock ms; reset on ponderhit
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -79,6 +79,26 @@
+   return false;
+ }
+ 
++// A legal quiet move can create a draw before the recursive child is visited.
++// Match the existing engine convention: one earlier occurrence in this search,
++// or two earlier occurrences in the game. Null moves reset the scan horizon.
++Move Search::upcoming_repetition(Move excluded) const {
++  const int last = int(keys_.size()) - 1;
++  const int limit = std::min(pos_.halfmove, last);
++  for (int d = 3; d <= limit; d += 2) {
++    const int idx = last - d;
++    const U64 target = keys_[idx];
++    if (idx < root_index_) {
++      bool twice = false;
++      for (int e = d + 2; e <= limit; e += 2) if (keys_[last - e] == target) { twice = true; break; }
++      if (!twice) continue;
++    }
++    const Move m = pos_.reversible_move_to_key(target);
++    if (m != Move() && m != excluded) return m;
++  }
++  return Move();
++}
++
+ // --- V0.4 techniques re-tested under NNUE (ported from claude/search-v04: e1021b1 hist, fae06a8 cont, 345689e lmrh, 63d29b5 corr) ---
+ static constexpr int HISTORY_MAX = 16384;
+ static int history_bonus(int depth) { return std::min(170 * depth - 80, 1700); }
+@@ -231,13 +251,15 @@
+ #endif
+ 
+ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
++  repetition_dependent_[ply] = false;
+   ++nodes_;
+   check_limits();
+   if (stop) return 0;
+   seldepth_ = std::max(seldepth_, ply);
+   // Same draw rules as the main search: repetitions can arise through check evasions, and
+   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
+-  if (is_repetition() || pos_.insufficient_material()) return 0;
++  if (is_repetition()) { repetition_dependent_[ply] = true; return 0; }
++  if (pos_.insufficient_material()) return 0;
+   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
+   if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
+ 
+@@ -252,21 +274,29 @@
+   } else if (!has_legal_move(pos_, in_check)) return 0;
+   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
+ 
++  const int original_alpha = alpha;
++  const Move draw_move = alpha < 0 && ply > 0 ? upcoming_repetition() : Move();
++  if (draw_move != Move()) {
++    repetition_dependent_[ply] = true;
++    if (beta <= 0) return 0;
++    alpha = 0;
++  }
+   TTEntry e;
+   Move tt_move;
+   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
+     tt_move = e.tt_move();
+     int ts = score_from_tt(e.score, ply);
+-    if (!params.diag_no_ttcut && (pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
++    if (!params.diag_no_ttcut && (draw_move == Move() || ts >= 0) && (pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
+         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
+       return ts;
+   }
+-  const int orig_alpha = alpha;
+-  Move best_move;
++  const int orig_alpha = original_alpha;
++  Move best_move = draw_move;
+ 
+-  int best = -VALUE_INF;
++  int best = draw_move != Move() ? 0 : -VALUE_INF;
+   if (!force_move) {
+-    best = ev_.evaluate(pos_);  // stand pat
++    best = std::max(best, ev_.evaluate(pos_));  // stand pat or available draw
++    if (best > 0) best_move = Move();
+     if (best >= beta) return best;
+     alpha = std::max(alpha, best);
+   }
+@@ -305,6 +335,7 @@
+     pos_.make(l.m[i], u);
+     keys_.push_back(pos_.key());
+     int s = -qsearch(-beta, -alpha, ply + 1);
++    repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
+     keys_.pop_back();
+     pos_.unmake(l.m[i], u);
+     ev_.pop();
+@@ -314,12 +345,13 @@
+       if (s > alpha) {
+         alpha = s;
+         best_move = l.m[i];
+-        if (s >= beta) break;
++        if (s >= beta) { repetition_dependent_[ply] = repetition_dependent_[ply + 1]; break; }
+       }
+     }
+   }
+   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
+-  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
++  if (!repetition_dependent_[ply])
++    tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
+   return best;
+ }
+ 
+@@ -380,11 +412,13 @@
+ }
+ 
+ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
++  repetition_dependent_[ply] = false;
+   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
+   auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
+   pv_len_[ply] = ply;
+   if (ply > 0) {
+-    if (is_repetition() || pos_.insufficient_material()) return 0;
++    if (is_repetition()) { repetition_dependent_[ply] = true; return 0; }
++    if (pos_.insufficient_material()) return 0;
+     // Mate distance pruning keeps mate scores honest and cheap.
+     alpha = std::max(alpha, -VALUE_MATE + ply);
+     beta = std::min(beta, VALUE_MATE - ply - 1);
+@@ -406,6 +440,13 @@
+   if ((!kRootHm || ply > 0) && pos_.halfmove >= 100)
+     return in_check && !has_legal_move(pos_, in_check) ? -VALUE_MATE + ply : 0;
+   const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
++  const int original_alpha = alpha;
++  const Move draw_move = alpha < 0 && ply > 0 ? upcoming_repetition(excluded_[ply]) : Move();
++  if (draw_move != Move()) {
++    repetition_dependent_[ply] = true;
++    if (beta <= 0) return 0;
++    alpha = 0;
++  }
+ 
+   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
+   const bool pv_node = beta - alpha > 1;
+@@ -419,14 +460,15 @@
+     tt_move = e.tt_move();
+     int ts = score_from_tt(e.score, ply);
+     tt_score = ts;
+-    if (!params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth &&
++    if (!params.diag_no_ttcut && (draw_move == Move() || ts >= 0) && !has_excl && !pv_node && e.depth >= depth &&
+         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
+       return has_legal_move(pos_, in_check) ? ts : in_check ? -VALUE_MATE + ply : 0;
+   }
+   if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
+-  const int orig_alpha = alpha;
++  const int orig_alpha = original_alpha;
+   threat_to_[ply] = -1;
+-  Move best_move;
++  Move best_move = draw_move;
++  if (draw_move != Move()) { pv_[ply][ply] = draw_move; pv_len_[ply] = ply + 1; }
+ 
+   // Static evaluation, computed once per node (not meaningful in check).
+   // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
+@@ -488,7 +530,9 @@
+   // Razoring: hopeless at the horizon -> confirm with quiescence search.
+   if (params.razor && !has_excl && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
+       static_eval + params.razor_margin * depth <= alpha) {
++    const bool prior_repetition = repetition_dependent_[ply];
+     const int q = qsearch(alpha, alpha + 1, ply);
++    repetition_dependent_[ply] |= prior_repetition;
+     if (stop) return 0;
+     if (q <= alpha) return q;
+   }
+@@ -510,6 +554,7 @@
+     stack_piece_[ply + 1] = NO_PIECE;
+     after_null_[ply + 1] = true;
+     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
++    repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
+     after_null_[ply + 1] = false;
+     if ((params.threat_futility || params.threat_lmr || params.threat_ordering) && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
+       // Confirmed threat: the null-move child failed high with a SEE-winning capture as its hash move (pos_ is the null position here, side = the threatening side).
+@@ -532,7 +577,9 @@
+       if (depth < 10) return s;
+       int saved = nmp_min_ply_;
+       nmp_min_ply_ = ply + 3 * (depth - R) / 4;
++      const bool prior_repetition = repetition_dependent_[ply];
+       int v = negamax(depth - R, beta - 1, beta, ply);
++      repetition_dependent_[ply] |= prior_repetition;
+       nmp_min_ply_ = saved;
+       if (stop) return 0;
+       if (v >= beta) return s;
+@@ -554,7 +601,11 @@
+         pos_.make(m, u);
+         keys_.push_back(pos_.key());
+         int v = -qsearch(-pcbeta, -pcbeta + 1, ply + 1);
+-        if (v >= pcbeta && !stop) v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1);
++        repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
++        if (v >= pcbeta && !stop) {
++          v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1);
++          repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
++        }
+         keys_.pop_back();
+         pos_.unmake(m, u);
+         ev_.pop();
+@@ -571,7 +622,7 @@
+   if (params.threat_ordering && threat_to_[ply] >= 0)
+     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+ 
+-  int best = -VALUE_INF;
++  int best = draw_move != Move() ? 0 : -VALUE_INF;
+   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
+   Move tried_caps[32];
+   int n_caps = 0;
+@@ -609,7 +660,9 @@
+       const int sbeta = tt_score - params.se_margin * depth;
+       excluded_[ply] = m;
+       const int sv_f = threat_from_[ply], sv_t = threat_to_[ply];
++      const bool prior_repetition = repetition_dependent_[ply];
+       const int v = negamax((depth - 1) / 2, sbeta - 1, sbeta, ply);
++      repetition_dependent_[ply] |= prior_repetition;
+       threat_from_[ply] = sv_f; threat_to_[ply] = sv_t;
+       excluded_[ply] = Move();
+       if (stop) return 0;
+@@ -651,9 +704,11 @@
+     int s;
+     if (i == 0) {
+       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check);
++      repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
+     } else {
+       prior_red_[ply + 1] = r;
+       s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
++      repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
+       prior_red_[ply + 1] = 0;
+       int confirm_depth = depth - 1 + ext;
+       if (s > alpha && r > 0 && !stop) {
+@@ -673,13 +728,18 @@
+           }
+         }
+         s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
++        repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
+         // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
+         if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
+           confirm_depth = depth - 1 + ext;
+           s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
++          repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
+         }
+       }
+-      if (s > alpha && s < beta && !stop) s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check);
++      if (s > alpha && s < beta && !stop) {
++        s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check);
++        repetition_dependent_[ply] |= repetition_dependent_[ply + 1];
++      }
+     }
+     keys_.pop_back();
+     pos_.unmake(m, u);
+@@ -696,6 +756,7 @@
+         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
+         pv_len_[ply] = pv_len_[ply + 1];
+         if (s >= beta) {
++          repetition_dependent_[ply] = repetition_dependent_[ply + 1];
+           if (params.capt_hist && m.is_capture() && !m.is_promo()) {
+             const int bonus = history_bonus(depth);
+             auto cap_idx = [&](Move c) -> int& {
+@@ -731,12 +792,12 @@
+   }
+   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
+   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
+-  if (!root_restricted && corr_ok && !has_excl && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
++  if (!root_restricted && corr_ok && !has_excl && !in_check && !stop && !repetition_dependent_[ply] && std::abs(best) < VALUE_MATE_BOUND &&
+       searched_best != Move() && !searched_best.is_capture() && !searched_best.is_promo() &&
+       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
+     update_correction(ply, best - raw_eval, depth);
+   // A restricted root is a different move set, not a bound for the full position.
+-  if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
++  if (!has_excl && !root_restricted && !repetition_dependent_[ply]) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
+   return best;
+ }
+ 

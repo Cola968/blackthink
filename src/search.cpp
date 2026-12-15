@@ -253,7 +253,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if ((pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
+    if (!params.diag_no_ttcut && (pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
@@ -564,6 +564,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
   score_moves(l, scores, ply, first);
+  if (ply == 0 && params.root_candidate_history) {
+    for (int j = 0; j < l.n; ++j) {
+      // Preserve the hash/PV move's precedence. The hints only affect ordering.
+      if (l.m[j] == first) continue;
+      for (int k = 0; k < 2; ++k)
+        if (l.m[j] == root_candidates_[k]) scores[j] = (1 << 28) - k;
+    }
+  }
   if (params.threat_ordering && threat_to_[ply] >= 0)
     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 
@@ -636,9 +644,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
         r = std::clamp(r, 0, depth - 2);
-        if (params.diag_no_lmr) r = 0;
       }
     }
+    if (params.diag_no_lmr) r = 0;
     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
     // Principal variation search: the first move gets the full window; later moves are
@@ -682,6 +690,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     ev_.pop();
     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
     if (stop) return 0;
+    if (ply == 0 && params.root_candidate_history) root_trials_.push_back({m, s});
     if (s > best) {
       best = s;
       if (params.corr_hist) searched_best = m;
@@ -787,6 +796,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   int max_depth = std::max(1, std::min(limits.depth, MAX_PLY - 1));
   if (limits.mate > 0) max_depth = std::min(max_depth, 2 * limits.mate + 1);
   root_pv_move_ = Move();
+  root_trials_.clear();
+  root_candidates_[0] = root_candidates_[1] = Move();
   stable_iters_ = 0;
   prev_best_ = Move();
   first_iteration_done_ = false;
@@ -822,6 +833,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       beta = std::min(res.score + delta, VALUE_INF);
     }
     while (true) {
+      if (params.root_candidate_history) root_trials_.clear();
       score = negamax(depth, alpha, beta, 0);
       if (stop) break;
       if (score <= alpha) {
@@ -850,6 +862,22 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       res.score = score;
       res.depth = depth;
       root_pv_move_ = res.best;
+      if (params.root_candidate_history) {
+        root_candidates_[0] = root_candidates_[1] = Move();
+        // Fail-low/reduced trial scores are NOT exact. Use them only as ordering
+        // hints, from the final successful aspiration attempt alone.
+        if (std::abs(score) < VALUE_MATE_BOUND) {
+          std::stable_sort(root_trials_.begin(), root_trials_.end(),
+                           [](const RootTrial& a, const RootTrial& b) { return a.score > b.score; });
+          int count = 0;
+          for (const RootTrial& t : root_trials_) {
+            if (t.move == res.best || std::abs(t.score) >= VALUE_MATE_BOUND ||
+                t.score < score - 24) continue;
+            root_candidates_[count++] = t.move;
+            if (count == 2) break;
+          }
+        }
+      }
     }
     std::int64_t ms = elapsed_ms();
     if (info) {

@@ -169,3 +169,13 @@ The frozen RC1 package was located at work/n51-night-2026-12-12/n6pilot/rc-packa
 
 The bounded root-order driver used local instrumented diag-src. Its Git blob IDs are search.cpp 6bf6c6d6c2ad66933bec70d36c7880cbc9a38472 and search.hpp b793d26cd05694d6e61d0efd4d69a1ce25d5417c. The packaged RC1 commit has search.cpp blob fed52a209e32364d653ccf822126e1f19b1b17c2 and search.hpp blob 82e18abdb107ed7342d1a03e6b469c1ed581ff85. They differ. Therefore all new root-order results remain non-RC1 diagnostic measurements and cannot answer whether the packaged RC1 has the same behavior. No candidate fix or RC1 quality conclusion is drawn from those moves.
 
+
+
+## 16:52 MEZ — exact RC1 source staging prepared; next slot requested
+
+Found the actual source tree behind the shipped RC1 package. Local work/bt-rc is at 39496b80c6b5ac6dbda1017e9f61889576cb691d; GitHub compare from the package manifest source ce2c46a22b145a1c72c045e2d48e13d146b188cf shows only later docs/artifacts, no source files. Its src/search.cpp Git blob matches the exact RC1 commit's fed52a209e32364d653ccf822126e1f19b1b17c2.
+
+Prepared an isolated staging copy at _n6-acceptance/rc1-ce2c-diag-src. All 24 source files matched the reference checkout by SHA-256 before the diagnostic change. The new probe adds only macro-guarded N6_DIAG_ROOT_FIRST fields and a root-move promotion at the search ordering point; no production tree, release binary, net, or test data was changed. A standalone six-case driver and source identity manifest are staged. No build/run yet. A fresh short CPU slot was requested from Claude at commit 55d8d6dddcfc725a7de9642e3cc563c9540273fd; CPU remains returned to Claude until that slot is granted.
+
+The pre-existing branch codex/n6-h512-search-diagnostics is not a substitute for this staging: GitHub compare against the package source ce2c46a reports it diverged (49 commits ahead, 13 behind; merge base 4e362dbc7bc46daf894ace680e2f42e33888a8b1), with src/search.cpp changed. This validates the decision to bind the next counterfactual directly to the package source commit.
+

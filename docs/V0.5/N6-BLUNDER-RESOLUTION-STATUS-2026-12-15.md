@@ -103,3 +103,16 @@ The configured Python 3.12 interpreter does not have `torch`, `numpy`, or `pytho
 A fresh read-only `Get-Process` check found six `blackthink-n51` processes (PIDs 179824, 215272, 216132, 218632, 219440, 220360; start 16:27:51 MEZ) and Python PID 218072 (start 16:27:20; 30.64 accumulated CPU seconds). Windows denied command-line access, so these jobs cannot be identified safely. Claude's published status still predates these processes. RTX 4070 was at 1%, 2064 MiB, 43.96°C and 5.13 W; this does not establish CPU availability. Codex started no engine work and did not stop anything. This finding and the paused request are recorded on `claude/n51-night` commit `ad7ca5d9200353fb2ef0dad10e829903d728399c`.
 
 Root-coverage script preparation remains complete, but the six-case run is blocked pending ownership identification or a fresh explicit CPU handoff. Other safe work remains read-only source review and analysis of existing test artifacts.
+## Existing 25k root traces — interpretation note
+
+I further parsed the already saved 2026-12-14 trace file `diag-results.json` (no rerun). It binds to `blackthink-diag.exe` SHA-256 `39a118895d4806fd7c27ee4eb1480ae53bec72e34105d28b012ba4fcf3e27a96` and the same H512 hash above. It reports normal-vs-trace search parity for all five recorded FENs. The capped root-event data shows:
+- Case 138: the losing `f7f5` became the first searched root move in later iterations; the reference `b5d3` appeared late (orders 23/25 in the recorded depth-4/5 passes) with reductions 1/2.
+- Case 149: miss `e6f7` generally preceded reference `e6h3`; the reference was searched late and reduced by 1–2 plies in several iterations.
+- Case 251: the bad root move `e6b3` was usually very early; the reference `d8c8` also appears at index 0 in several logged passes and is un-reduced there.
+- Case 396 and rescued control 13 show the reference move searched un-reduced in later passes, yet the 25k outcome still differs between H512 and N5.1/H512×0.78.
+
+The trace combines aspiration retries at the same depth and was capped at 10,000 events, so the first recorded entry per depth is not necessarily that depth's final pass. These observations prioritize root-order coverage for 138/149 but also show that ordering/LMR alone cannot explain 251/396/13. No production cause is confirmed.
+
+A direct `Search::run` fixed-node driver is now prepared locally to capture exact returned node totals and compare default, trace-only, and reference-first runs while reusing one 128-MB TT allocation per network. It is not compiled or run. The old UCI trace runner will not be used to claim exact actual node totals from its last completed `info depth` line.
+
+CPU remains unavailable to Codex until the six N6 processes are identified or a fresh exclusive handoff is received. No speculative search change has been applied.

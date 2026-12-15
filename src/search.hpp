@@ -42,6 +42,7 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
+  int guard_rfp_threat = 0;  // 1 cutoff slack, 2 full static surplus; depth-one opt-in RFP threat guard
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)

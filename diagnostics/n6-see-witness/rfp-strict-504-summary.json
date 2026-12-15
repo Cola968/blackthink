@@ -1,0 +1,40 @@
+{
+  "H256": {
+    "positions": 504,
+    "baseline_gross": 18,
+    "changed_moves": 34,
+    "known_gross": 16,
+    "unknown": 22,
+    "gross_upper": 38,
+    "confirmed_saved": [
+      20,
+      324
+    ],
+    "confirmed_new": [
+      149
+    ],
+    "unknown_previously_gross": [
+      251
+    ]
+  },
+  "H512": {
+    "positions": 504,
+    "baseline_gross": 24,
+    "changed_moves": 44,
+    "known_gross": 20,
+    "unknown": 12,
+    "gross_upper": 32,
+    "confirmed_saved": [
+      138,
+      180,
+      318
+    ],
+    "confirmed_new": [
+      182
+    ],
+    "unknown_previously_gross": [
+      169,
+      416
+    ]
+  }
+}

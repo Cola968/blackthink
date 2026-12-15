@@ -1,0 +1,7 @@
+arm	key	site_depth	alpha	beta	best	depth	score	nodes	pv
+base	0	0	0	0	c5c4	9	-53	7828	c5c4 a4b5 d5e3 a3a4 e5d4 a4a5 e3d1 a5a6 d1b2 
+no_rfp	0	0	0	0	c5c4	9	-112	8423	c5c4 a4e8 d5f4 e8f7 f4e6 g5g4 e5f6 f7g8 c4c3 b2c3 
+skip_one	4748085746715401887	1	-51	-50	c5c4	9	-112	8526	c5c4 a4e8 d5f4 e8f7 f4e6 g5g4 e5f6 f7g8 c4c3 b2c3 
+skip_one	8772470019493313985	1	-34	-33	c5c4	9	-79	8177	c5c4 a4e8 e5e6 a3a4 e6e7 e8b5 c4c3 b2c3 d5c3 
+restore_one	4748085746715401887	1	-51	-50	c5c4	9	-112	8419	c5c4 a4e8 d5f4 e8f7 f4e6 g5g4 e5f6 f7g8 c4c3 b2c3 
+restore_one	8772470019493313985	1	-34	-33	c5c4	9	-53	9320	c5c4 a4b5 d5e3 a3a4 e5d4 a4a5 e3d1 a5a6 d1b2 

@@ -1,0 +1,9 @@
+6B1/7p/4nkpP/8/2p3K1/P7/1P6/8 b - - 7 52
+g8h7 see 100
+g8e6 see -20
+2kqb2r/5p2/1n1p1Np1/2pBb1Qp/p1P1P3/P3N2P/5PP1/1R4K1 w - - 18 42
+e5f6 see 310
+b6c4 see -210
+b6d5 see 20
+d8f6 see 310
+8/3B3p/6pP/4k1K1/2p2n2/P7/1P6/8 b - - 3 50

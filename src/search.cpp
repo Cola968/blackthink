@@ -269,6 +269,18 @@ static bool qsee_king_deflection(Position& p, Move m, bool strict) {
   return found;
 }
 
+// Depth-one RFP assumes the static surplus survives one move. When an opponent's
+// immediate legal post-pass material gain is greater than that surplus, make search
+// prove the cutoff instead. Counterfactual pass is only a threat detector, not a score.
+static bool rfp_opponent_threat(const Position& p, int slack) {
+  Position q = p;
+  Undo u; q.make_null(u);
+  MoveList tactics; generate_legal_tactical(q, tactics);
+  for (Move m : tactics)
+    if ((m.is_capture() || m.is_promo()) && see_ge(q, m, slack + 1)) return true;
+  return false;
+}
+
 int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   ++nodes_;
   check_limits();
@@ -523,7 +535,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
       rfp_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || rfp_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    if (!diag_rfp_visit || !diag_rfp_visit(pos_, depth, alpha, beta, rfp_eval, rfp_eval - RFP_MARGIN * depth, ply, nodes_))
+    if (!(params.guard_rfp_threat && depth == 1 && rfp_opponent_threat(pos_, rfp_eval - (params.guard_rfp_threat == 2 ? 0 : RFP_MARGIN * depth) - beta)) &&
+        (!diag_rfp_visit || !diag_rfp_visit(pos_, depth, alpha, beta, rfp_eval, rfp_eval - RFP_MARGIN * depth, ply, nodes_)))
       return has_legal_move(pos_, in_check) ? rfp_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;

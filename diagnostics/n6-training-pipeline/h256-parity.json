@@ -1,0 +1,108 @@
+{
+  "network": {
+    "sha256": "43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5",
+    "header_checksum": "9bd51846b02c69488c8c812285d6b6cf2db49173224eebf5f52ae02d0cd173af",
+    "pack_manifest_sha256": "5fa445beee043423877e444fb0f469178e0703ebcb71cb88e8ae6163ac92fece",
+    "hidden": 256,
+    "arch": 2,
+    "scheme": 1,
+    "max_w0": 229,
+    "max_b0": 101,
+    "max_w1": 124,
+    "worst_acc_bound": 9188
+  },
+  "records": 25453,
+  "by_kind": {
+    "root": 509,
+    "child": 13984,
+    "restored": 509,
+    "null": 481,
+    "path": 4985,
+    "unwind": 4985
+  },
+  "bucket_counts": {
+    "7": 5061,
+    "5": 2567,
+    "6": 3069,
+    "4": 2734,
+    "3": 2927,
+    "0": 2150,
+    "1": 3263,
+    "2": 3682
+  },
+  "mismatch_count": 0,
+  "mirror_mismatches": 0,
+  "saturation_fractions": {
+    "nonpositive": 0.277288654579028,
+    "saturated": 0.00017042747907908693
+  },
+  "sample_special_roots": [
+    {
+      "net": "H256",
+      "idx": "special_castle",
+      "kind": "root",
+      "move": "-",
+      "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+      "score": "9",
+      "scalar": "9",
+      "avx2": "9",
+      "refresh": "9",
+      "acc_ok": "1",
+      "python": 9
+    },
+    {
+      "net": "H256",
+      "idx": "special_ep",
+      "kind": "root",
+      "move": "-",
+      "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 20",
+      "score": "18",
+      "scalar": "18",
+      "avx2": "18",
+      "refresh": "18",
+      "acc_ok": "1",
+      "python": 18
+    },
+    {
+      "net": "H256",
+      "idx": "special_promo",
+      "kind": "root",
+      "move": "-",
+      "fen": "4k3/P7/8/8/8/8/7p/4K3 w - - 0 20",
+      "score": "392",
+      "scalar": "392",
+      "avx2": "392",
+      "refresh": "392",
+      "acc_ok": "1",
+      "python": 392
+    },
+    {
+      "net": "H256",
+      "idx": "special_black_promo",
+      "kind": "root",
+      "move": "-",
+      "fen": "4k3/P7/8/8/8/8/7p/4K3 b - - 0 20",
+      "score": "-579",
+      "scalar": "-579",
+      "avx2": "-579",
+      "refresh": "-579",
+      "acc_ok": "1",
+      "python": -579
+    },
+    {
+      "net": "H256",
+      "idx": "special_capture_promo",
+      "kind": "root",
+      "move": "-",
+      "fen": "1r2k3/P7/8/8/8/8/7p/4K3 w - - 0 20",
+      "score": "-599",
+      "scalar": "-599",
+      "avx2": "-599",
+      "refresh": "-599",
+      "acc_ok": "1",
+      "python": -599
+    }
+  ],
+  "trace_sha256": "373b998412e4dff2131c350064a132d518eee1657a1cfe48e5da457bbe538193",
+  "mismatch_examples": []
+}

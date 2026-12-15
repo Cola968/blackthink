@@ -1,0 +1,108 @@
+{
+  "network": {
+    "sha256": "38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9",
+    "header_checksum": "41b95d447c41db95db9d8475c63a3778978520b3ae353dcd5967517bf05e7e06",
+    "pack_manifest_sha256": "d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f",
+    "hidden": 512,
+    "arch": 2,
+    "scheme": 1,
+    "max_w0": 162,
+    "max_b0": 52,
+    "max_w1": 13,
+    "worst_acc_bound": 6504
+  },
+  "records": 25453,
+  "by_kind": {
+    "root": 509,
+    "child": 13984,
+    "restored": 509,
+    "null": 481,
+    "path": 4985,
+    "unwind": 4985
+  },
+  "bucket_counts": {
+    "7": 5061,
+    "5": 2567,
+    "6": 3069,
+    "4": 2734,
+    "3": 2927,
+    "0": 2150,
+    "1": 3263,
+    "2": 3682
+  },
+  "mismatch_count": 0,
+  "mirror_mismatches": 0,
+  "saturation_fractions": {
+    "nonpositive": 0.3839667030286214,
+    "saturated": 0.009410535779181236
+  },
+  "sample_special_roots": [
+    {
+      "net": "H512",
+      "idx": "special_castle",
+      "kind": "root",
+      "move": "-",
+      "fen": "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+      "score": "22",
+      "scalar": "22",
+      "avx2": "22",
+      "refresh": "22",
+      "acc_ok": "1",
+      "python": 22
+    },
+    {
+      "net": "H512",
+      "idx": "special_ep",
+      "kind": "root",
+      "move": "-",
+      "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 20",
+      "score": "26",
+      "scalar": "26",
+      "avx2": "26",
+      "refresh": "26",
+      "acc_ok": "1",
+      "python": 26
+    },
+    {
+      "net": "H512",
+      "idx": "special_promo",
+      "kind": "root",
+      "move": "-",
+      "fen": "4k3/P7/8/8/8/8/7p/4K3 w - - 0 20",
+      "score": "226",
+      "scalar": "226",
+      "avx2": "226",
+      "refresh": "226",
+      "acc_ok": "1",
+      "python": 226
+    },
+    {
+      "net": "H512",
+      "idx": "special_black_promo",
+      "kind": "root",
+      "move": "-",
+      "fen": "4k3/P7/8/8/8/8/7p/4K3 b - - 0 20",
+      "score": "-216",
+      "scalar": "-216",
+      "avx2": "-216",
+      "refresh": "-216",
+      "acc_ok": "1",
+      "python": -216
+    },
+    {
+      "net": "H512",
+      "idx": "special_capture_promo",
+      "kind": "root",
+      "move": "-",
+      "fen": "1r2k3/P7/8/8/8/8/7p/4K3 w - - 0 20",
+      "score": "-488",
+      "scalar": "-488",
+      "avx2": "-488",
+      "refresh": "-488",
+      "acc_ok": "1",
+      "python": -488
+    }
+  ],
+  "trace_sha256": "e886e3525e98d9108932d4a49d513cb7b91156a29728cd5e44af8c52bff9045d",
+  "mismatch_examples": []
+}

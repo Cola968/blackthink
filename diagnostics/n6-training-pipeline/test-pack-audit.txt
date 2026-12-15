@@ -1,0 +1,1 @@
+PASS synthetic train/validation label decoding, exact+mirror matching, sampling, provenance fail-closed

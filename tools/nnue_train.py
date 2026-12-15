@@ -197,7 +197,7 @@ class BTNet(torch.nn.Module):
         return (fake_quant(self.ft.weight, QA), fake_quant(self.b0, QA), fake_quant(self.w1, QB),
                 fake_quant(self.b1, QA * QA * QB))
 
-    def forward(self, f_stm, f_nstm, bucket, qat=None, grid=None):
+    def forward(self, f_stm, f_nstm, bucket, qat=None, grid=None, teacher_width=0):
         """qat=None: the net's own mode; True: weights on the export grids (what the integer engine computes, up to the final
         truncation); False: plain float weights."""
         if self.qat if qat is None else qat:
@@ -206,7 +206,17 @@ class BTNet(torch.nn.Module):
             b0 = torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=self.pad)
             a = torch.clamp(a0 + bias0, 0, 1) ** 2
             b = torch.clamp(b0 + bias0, 0, 1) ** 2
-            return (torch.cat([a, b], dim=1) * w1[bucket]).sum(1) + bias1[bucket]
+            weights = w1[bucket]
+            out = (torch.cat([a, b], dim=1) * weights).sum(1) + bias1[bucket]
+            if teacher_width:
+                # The prefix is fixed. Detach the anchor: only the added channels learn.
+                h, H = teacher_width, self.hidden
+                teacher = ((a[:, :h] * weights[:, :h]).sum(1) +
+                           (b[:, :h] * weights[:, H:H+h]).sum(1) + bias1[bucket])
+                return out, teacher.detach()
+            return out
+        if teacher_width:
+            raise ValueError("teacher anchor requires QAT")
         a = torch.clamp(self.ft(f_stm) + self.b0, 0, 1) ** 2
         b = torch.clamp(self.ft(f_nstm) + self.b0, 0, 1) ** 2
         h = torch.cat([a, b], dim=1)
@@ -218,6 +228,46 @@ class BTNet(torch.nn.Module):
         self.ft.weight[self.pad].zero_()
         self.b0.clamp_(-CLIP, CLIP)
         self.w1.clamp_(-CLIP, CLIP)
+
+
+class FrozenTeacherPrefix:
+    """Keep the original deployed teacher subnetwork immutable during training.
+
+    Zero its gradients, then restore exact initialized values after AdamW and
+    clipping. This also protects against decoupled weight decay. On resume,
+    reject a changed frozen prefix rather than silently accepting drift.
+    """
+    def __init__(self, net, width, initial_state):
+        if not (0 < width < net.hidden and width % 16 == 0):
+            raise ValueError("invalid frozen teacher width")
+        h = net.hidden
+        self.slices = [
+            (net.ft.weight, (slice(None), slice(0, width)), initial_state["ft.weight"]),
+            (net.b0, slice(0, width), initial_state["b0"]),
+            (net.w1, (slice(None), slice(0, width)), initial_state["w1"]),
+            (net.w1, (slice(None), slice(h, h + width)), initial_state["w1"]),
+            (net.b1, slice(None), initial_state["b1"]),
+        ]
+        self.slices = [(param, index, initial[index].detach().to(param.device).clone())
+                       for param, index, initial in self.slices]
+        self.verify()
+
+    @torch.no_grad()
+    def verify(self):
+        for param, index, initial in self.slices:
+            if not torch.equal(param[index], initial):
+                raise RuntimeError("frozen teacher prefix drift")
+
+    @torch.no_grad()
+    def mask_grads(self):
+        for param, index, _ in self.slices:
+            if param.grad is not None:
+                param.grad[index].zero_()
+
+    @torch.no_grad()
+    def restore(self):
+        for param, index, initial in self.slices:
+            param[index].copy_(initial)
 
 
 def widen_to_kb(state):
@@ -259,6 +309,42 @@ def evaluate_split(net, data, lam, device, batch=65536):
     return total / max(n, 1)
 
 
+def teacher_anchored_loss(net, d, lam, width, anchor):
+    out, teacher = net(d["f_stm"], d["f_nstm"], d["bucket"], teacher_width=width)
+    prob = torch.sigmoid(out)
+    # Anchor guards against learning noise. This is not a chess-strength metric.
+    fit = ((prob - targets(d, lam)) ** 2).mean()
+    drift = ((prob - torch.sigmoid(teacher)) ** 2).mean()
+    return fit + anchor * drift
+
+
+@torch.no_grad()
+def evaluate_teacher_guard(net, data, lam, device, width, drift_cp, max_drift_cp, batch=32768):
+    """All validation records, not training or dev FEN. Compare to actual frozen teacher function."""
+    sums = [0.0, 0.0]
+    n = over = 0
+    worst = 0.0
+    grid = net.grid_params()
+    for s in range(0, data.shape[0], batch):
+        rec = torch.from_numpy(data.read(s,min(s+batch,data.shape[0]))) if isinstance(data,MMapSplit) else data[s:s+batch]
+        d = decode(rec.to(device), net.arch, net.scheme, need_classical=False)
+        out, teacher = net(d["f_stm"], d["f_nstm"], d["bucket"], grid=grid, teacher_width=width)
+        if not torch.isfinite(out).all() or not torch.isfinite(teacher).all():
+            raise RuntimeError("nonfinite candidate or teacher prediction")
+        y = targets(d, lam)
+        sums[0] += ((torch.sigmoid(teacher) - y) ** 2).double().sum().item()
+        sums[1] += ((torch.sigmoid(out) - y) ** 2).double().sum().item()
+        delta = (out - teacher).abs() * SCALE
+        over += int((delta > drift_cp).sum().item())
+        worst = max(worst, delta.max().item())
+        n += len(y)
+    if n == 0:
+        raise ValueError("empty validation split")
+    a,b = [x/n for x in sums]
+    return {"teacher_loss":a, "candidate_loss":b, "fraction_over_drift":over/n,
+            "max_abs_drift_cp":worst, "n":n, "pass_guard":bool(b < a and over/n <= .05 and worst <= max_drift_cp)}
+
+
 # ------------------------------------------------------------------ checkpoints
 def atomic_save(obj, path):
     path = Path(path)
@@ -294,6 +380,30 @@ def train(args):
     if args.device.startswith("cuda") and not args.owner_approved_gpu:
         raise SystemExit("refusing to use the GPU: GPU training needs the owner's explicit go-ahead (AGENTS.md). "
                          "Pass --owner-approved-gpu only after that approval.")
+    frozen_width = getattr(args, "freeze_teacher_hidden", 0)
+    pinned = None
+    teacher_sha = None
+    if frozen_width:
+        if (not args.init_checkpoint or not args.teacher_bnn or not args.qat or not args.save_best
+                or args.residual or not 0 < frozen_width < args.hidden or frozen_width % 16
+                or not math.isfinite(args.teacher_anchor) or args.teacher_anchor < 0
+                or not 0 < args.teacher_drift_cp <= args.teacher_max_drift_cp < math.inf):
+            raise ValueError("frozen teacher requires actual teacher BNN, active QAT init, --save-best, safe policy")
+        from n6_teacher_guard import check_float_init
+        from n6_widen_nnue import read_bnn
+        info = read_bnn(args.teacher_bnn)[1]
+        if (info[1], info[4]) != (args.arch, args.bucket_scheme):
+            raise ValueError("teacher architecture or output bucket scheme mismatch")
+        teacher_sha = sha256_file(args.teacher_bnn)
+        pinned = torch.load(args.init_checkpoint, map_location="cpu", weights_only=True)
+        if pinned.get("teacher_bnn_sha256") != teacher_sha or not pinned.get("active_pair_weight"):
+            raise ValueError("init not bound to the exact teacher BNN")
+        h,H = check_float_init(args.teacher_bnn, {k:v.detach().numpy() for k,v in pinned["model"].items()})
+        if (h,H) != (frozen_width,args.hidden):
+            raise ValueError("frozen teacher width does not match BNN")
+        print(f"verified exact active initialization from teacher sha256={teacher_sha}", flush=True)
+    elif args.teacher_bnn:
+        raise ValueError("--teacher-bnn requires --freeze-teacher-hidden")
     device = torch.device(args.device)
     if device.type == "cuda":
         # Set before the first CUDA context / cuBLAS handle is created.
@@ -313,6 +423,10 @@ def train(args):
            **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
+    if frozen_width:
+        cfg.update(freeze_teacher_hidden=frozen_width, teacher_bnn_sha256=teacher_sha,
+                   teacher_anchor=args.teacher_anchor, teacher_drift_cp=args.teacher_drift_cp,
+                   teacher_max_drift_cp=args.teacher_max_drift_cp, teacher_guard_version=1)
     stream_rows = getattr(args, "stream_chunk_rows", 0)
     resident = getattr(args, "resident_chunk_shuffle", False)
     if resident and (not stream_rows or device.type != "cuda"):
@@ -362,6 +476,8 @@ def train(args):
     ck = out / "checkpoint.pt"
     if ck.exists():
         state = torch.load(ck, map_location=device, weights_only=True)
+        if frozen_width and (state.get("config") != cfg or not 0 <= state.get("step", -1) <= total_steps):
+            raise RuntimeError("guarded resume checkpoint config/step mismatch")
         net.load_state_dict(state["model"])
         opt.load_state_dict(state["optimizer"])
         step = state["step"]
@@ -384,6 +500,11 @@ def train(args):
             model_state = widen_to_kb(model_state)
         net.load_state_dict(model_state, strict=True)
         print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
+    frozen = None
+    if frozen_width:
+        frozen = FrozenTeacherPrefix(net, frozen_width, pinned["model"])
+        del pinned
+        print(f"frozen teacher prefix: {frozen_width}/{args.hidden}", flush=True)
     metrics = out / "metrics.jsonl"
 
     def log(rec):
@@ -391,11 +512,18 @@ def train(args):
             f.write(json.dumps(rec, sort_keys=True) + "\n")
 
     def save():
+        if frozen is not None:
+            frozen.verify()
         atomic_save({"model": net.state_dict(), "optimizer": opt.state_dict(), "step": step, "config": cfg}, ck)
 
     best_val = math.inf
     if args.save_best and (out / "best.pt").exists():
-        best_val = torch.load(out / "best.pt", map_location="cpu", weights_only=True)["val_loss"]
+        previous_best = torch.load(out / "best.pt", map_location="cpu", weights_only=True)
+        if frozen is not None:
+            if previous_best.get("config") != cfg or not previous_best.get("teacher_guard", {}).get("pass_guard"):
+                raise RuntimeError("previous best checkpoint was not guarded")
+        best_val = previous_best["val_loss"]
+        del previous_best
     t0 = time.time()
     # The permutation depends only on seed and epoch, not the batch index.
     # Cache it instead of rebuilding N indices for every optimizer step.
@@ -422,22 +550,39 @@ def train(args):
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
         opt.zero_grad(set_to_none=True)
-        loss = loss_of(net, d, args.wdl_lambda)
+        loss = (teacher_anchored_loss(net, d, args.wdl_lambda, frozen_width, args.teacher_anchor)
+                if frozen is not None else loss_of(net, d, args.wdl_lambda))
+        if frozen is not None and not torch.isfinite(loss):
+            raise RuntimeError("nonfinite guarded training loss")
         loss.backward()
+        if frozen is not None:
+            frozen.mask_grads()
         opt.step()
         net.clip_()
+        if frozen is not None:
+            frozen.restore()
         step += 1
         if step % args.log_every == 0:
             log({"step": step, "epoch": epoch, "train_loss": loss.item(), "lr": opt.param_groups[0]["lr"],
                  "elapsed_s": round(time.time() - t0, 1)})
         if step % steps_per_epoch == 0:
-            vl = evaluate_split(net, val_data, args.wdl_lambda, device)
-            log({"step": step, "epoch": epoch + 1, "val_loss": vl})
+            guard = None
+            if frozen is not None:
+                frozen.verify()
+                guard = evaluate_teacher_guard(net, val_data, args.wdl_lambda, device, frozen_width,
+                                               args.teacher_drift_cp, args.teacher_max_drift_cp)
+                vl = guard["candidate_loss"]
+                print("teacher_guard " + json.dumps(guard, sort_keys=True), flush=True)
+            else:
+                vl = evaluate_split(net, val_data, args.wdl_lambda, device)
+            log({"step": step, "epoch": epoch + 1, "val_loss": vl,
+                 **({"teacher_guard": guard} if guard is not None else {})})
             print(f"epoch {epoch + 1}/{args.epochs}: val_loss {vl:.6f} (step {step}, {time.time() - t0:.0f} s)", flush=True)
             save()
-            if args.save_best and vl < best_val:
+            if args.save_best and vl < best_val and (guard is None or guard["pass_guard"]):
                 best_val = vl
-                atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg}, out / "best.pt")
+                atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg,
+                             **({"teacher_guard": guard} if guard is not None else {})}, out / "best.pt")
         elif args.checkpoint_every and step % args.checkpoint_every == 0:
             save()
         if args.stop_after_steps and step >= args.stop_after_steps:
@@ -445,6 +590,8 @@ def train(args):
             print(f"stopped at step {step} on request (resume with the same command)", flush=True)
             return
     save()
+    if frozen is not None and not (out / "best.pt").exists():
+        print("NO GUARDED CANDIDATE: retain original teacher BNN; do not export checkpoint.pt", flush=True)
     print("training finished", flush=True)
 
 
@@ -464,6 +611,12 @@ def main():
     p.add_argument("--arch", type=int, choices=(1, 2), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4)")
     p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2)")
     p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
+    p.add_argument("--freeze-teacher-hidden", type=int, default=0,
+                   help="freeze old feature columns, output halves and bias in an active-widened QAT initialization")
+    p.add_argument("--teacher-bnn", type=Path, help="exact teacher BNN required with --freeze-teacher-hidden")
+    p.add_argument("--teacher-anchor", type=float, default=.25, help="probability-space teacher drift penalty")
+    p.add_argument("--teacher-drift-cp", type=float, default=150, help="validation: at most 5 percent may drift beyond this")
+    p.add_argument("--teacher-max-drift-cp", type=float, default=500, help="validation: maximum allowed single-position drift")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
     p.add_argument("--seed", type=int, default=1)
@@ -481,5 +634,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 

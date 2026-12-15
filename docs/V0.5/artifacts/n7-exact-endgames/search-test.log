@@ -1,0 +1,112 @@
+ok   incremental zobrist == recomputed, depth 3: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
+ok   incremental zobrist == recomputed, depth 3: r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1
+ok   incremental zobrist == recomputed, depth 3: 8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1
+ok   incremental zobrist == recomputed, depth 3: r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1
+ok   transposition gives identical key
+ok   unusable ep square does not change key
+ok   null move: key consistent, ep cleared, exact undo
+ok   1 MB table has 65536 16-byte entries (65536)
+ok   TT store/probe round trip
+ok   TT rejects a different halfmove context (clock buckets: below 64 shared, from 64 exact)
+ok   TT rejects a different key in the same slot
+ok   TT keeps deeper entry of same search
+ok   TT replaces old-generation entry, keeps move
+ok   same Zobrist key with another rule-50 clock replaces the mismatched context
+ok   TT clear
+ok   TT mate scores are stored relative to the node
+ok   64 MB table size
+ok   Fine #70 solved within 4M nodes: a1b1 depth 28
+ok   zugzwang: mate in 16 found despite null-move pruning: f2e1 mate 16
+ok   zugzwang: Rf1 found: e1f1
+ok   pawn ending with null-move pruning active elsewhere: Kb1
+ok   pinned en passant does not change repetition key
+ok   en passant exposing a horizontal check does not change key
+ok   one legal en passant capture changes the repetition key and preserves incremental keys
+ok   Black's legal en passant capture changes the repetition key
+ok   start position eval is small: 0
+ok   eval is from the side to move's view
+ok   eval is colour-symmetric (973 vs 973)
+ok   extra queen is worth > 800 cp
+ok   mate in 1: d1d8 mate 1
+ok   mate in 2: d5f6 mate 2
+ok   mate in 3: f6a6 mate 3
+ok   black mates in 1: d2d1
+ok   checkmated root: no move
+ok   wins hanging queen: f3h4 cp 937
+ok   depth-8 search (aspiration) keeps f3h4: cp 949
+ok   mate in 3 stable at depth 9: mate 3
+ok   prefers mate over stalemate: f1f8
+ok   insufficient material (K vs K) scores 0
+ok   K+N vs K scores 0
+ok   stalemated root: no move, score 0
+ok   50-move rule: quiet moves at halfmove 99 draw (score cp 0)
+ok   same position without 50-move pressure is winning (cp 989)
+ok   50-move rule at the horizon (depth 1): score cp 0
+ok   mate beats 50-move rule at the horizon: mate 1
+ok   claims threefold repetition: a1b1 cp 0
+ok   twofold repetition with game history is not a draw (cp -984)
+ok   rule-50 test reaches halfmove 0
+ok   qsearch rejects wrong-clock EXACT at halfmove 0
+ok   qsearch rejects wrong-clock LOWER at halfmove 0
+ok   qsearch rejects wrong-clock UPPER at halfmove 0
+ok   main rejects wrong-clock EXACT at halfmove 0
+ok   main rejects wrong-clock LOWER at halfmove 0
+ok   main rejects wrong-clock UPPER at halfmove 0
+ok   rule-50 test reaches halfmove 90
+ok   qsearch rejects wrong-clock EXACT at halfmove 90
+ok   qsearch rejects wrong-clock LOWER at halfmove 90
+ok   qsearch rejects wrong-clock UPPER at halfmove 90
+ok   main rejects wrong-clock EXACT at halfmove 90
+ok   main rejects wrong-clock LOWER at halfmove 90
+ok   main rejects wrong-clock UPPER at halfmove 90
+ok   rule-50 test reaches halfmove 95
+ok   qsearch rejects wrong-clock EXACT at halfmove 95
+ok   qsearch rejects wrong-clock LOWER at halfmove 95
+ok   qsearch rejects wrong-clock UPPER at halfmove 95
+ok   main rejects wrong-clock EXACT at halfmove 95
+ok   main rejects wrong-clock LOWER at halfmove 95
+ok   main rejects wrong-clock UPPER at halfmove 95
+ok   rule-50 test reaches halfmove 96
+ok   qsearch rejects wrong-clock EXACT at halfmove 96
+ok   qsearch rejects wrong-clock LOWER at halfmove 96
+ok   qsearch rejects wrong-clock UPPER at halfmove 96
+ok   main rejects wrong-clock EXACT at halfmove 96
+ok   main rejects wrong-clock LOWER at halfmove 96
+ok   main rejects wrong-clock UPPER at halfmove 96
+ok   rule-50 test reaches halfmove 97
+ok   qsearch rejects wrong-clock EXACT at halfmove 97
+ok   qsearch rejects wrong-clock LOWER at halfmove 97
+ok   qsearch rejects wrong-clock UPPER at halfmove 97
+ok   main rejects wrong-clock EXACT at halfmove 97
+ok   main rejects wrong-clock LOWER at halfmove 97
+ok   main rejects wrong-clock UPPER at halfmove 97
+ok   rule-50 test reaches halfmove 99
+ok   qsearch rejects wrong-clock EXACT at halfmove 99
+ok   qsearch rejects wrong-clock LOWER at halfmove 99
+ok   qsearch rejects wrong-clock UPPER at halfmove 99
+ok   main rejects wrong-clock EXACT at halfmove 99
+ok   main rejects wrong-clock LOWER at halfmove 99
+ok   main rejects wrong-clock UPPER at halfmove 99
+ok   rule-50 test reaches halfmove 100
+ok   qsearch rejects wrong-clock EXACT at halfmove 100
+ok   qsearch rejects wrong-clock LOWER at halfmove 100
+ok   qsearch rejects wrong-clock UPPER at halfmove 100
+ok   main rejects wrong-clock EXACT at halfmove 100
+ok   main rejects wrong-clock LOWER at halfmove 100
+ok   main rejects wrong-clock UPPER at halfmove 100
+ok   rule-50 reset FEN
+ok   pawn move resets halfmove clock
+ok   capture reset FEN
+ok   capture resets halfmove clock
+ok   node limit respected (5000)
+ok   movetime 200 (minus 30 ms overhead) used and respected (169 ms)
+ok   expired clock after info: keep completed depth-1 move
+ok   deadline fallback uses legal cached move
+ok   deadline fallback respects restricted root
+ok   deadline fallback ignores illegal cached move
+ok   external stop ends infinite search (150 ms)
+ok   clock 2s: uses a fraction of remaining time (62 ms)
+ok   searchmoves restricts root moves
+ok   PV is legal and full length at depth 7 (7 moves)
+ok   fixed-depth search is deterministic
+all passed

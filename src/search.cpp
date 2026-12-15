@@ -7,6 +7,8 @@
 #include "eval.hpp"
 #include "evaluator.hpp"
 #include "see.hpp"
+#include "kpk.hpp"
+#include "kxk.hpp"
 
 namespace bt {
 
@@ -77,6 +79,45 @@ bool Search::is_repetition() const {
     if (++earlier >= 2) return true;
   }
   return false;
+}
+
+// Avoid returning an oracle win if relevant game history already contains a
+// repeated reversible position. Current-node repetition is checked separately.
+bool Search::kpk_history_safe() const {
+  int n=int(keys_.size()), begin=std::max(0,n-1-pos_.halfmove);
+  for(int i=begin;i<n;++i)for(int j=i+2;j<n;j+=2)
+    if(keys_[i]==keys_[j])return false;
+  return true;
+}
+namespace {
+constexpr int KPK_WIN_SCORE=30000; // WDL marker below the mate-score band, not cp/mate distance
+int kpk_value(int wdl,int distance) {
+  return wdl==0?0:wdl*(KPK_WIN_SCORE-std::max(0,distance));
+}
+}
+bool Search::kpk_score(int ply,int& score) {
+  if(!params.kpk_bitbase || limits_.mate>0 || !kpk::applicable(pos_))return false;
+  auto r=kpk::probe(pos_);
+  if(!r.valid)return false;
+  if(!r.win){score=0;return true;}
+  if(r.distance==0 && pos_.in_check() && !has_legal_move(pos_,1)){
+    score=-VALUE_MATE+ply;return true;
+  }
+  if(pos_.halfmove+r.distance>=100||!kpk_history_safe())return false;
+  bool pawn_side=!!pos_.pieces(pos_.side,PAWN);
+  score=kpk_value(pawn_side?1:-1,r.distance);
+  return true;
+}
+
+bool Search::kxk_score(int ply,int& score) const {
+  if(!params.kxk_bitbase||limits_.mate>0||!kxk::applicable(pos_))return false;
+  auto r=kxk::probe(pos_);if(!r.valid)return false;
+  if(!r.win){score=0;return true;}
+  if(r.distance==0){score=-VALUE_MATE+ply;return true;}
+  if(pos_.halfmove+r.distance>=100||ply+r.distance>=MAX_PLY||!kpk_history_safe())return false;
+  bool strong=!!(pos_.pieces(pos_.side,QUEEN)|pos_.pieces(pos_.side,ROOK));
+  score=(strong?1:-1)*(VALUE_MATE-ply-r.distance);
+  return true;
 }
 
 // --- V0.4 techniques re-tested under NNUE (ported from claude/search-v04: e1021b1 hist, fae06a8 cont, 345689e lmrh, 63d29b5 corr) ---
@@ -189,6 +230,8 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
 void Search::apply_params() {
+  if(params.kpk_bitbase)kpk::initialize();
+  if(params.kxk_bitbase)kxk::initialize();
   if (params.cont_hist && cont_.empty()) cont_.resize(3 * 12 * 64 * 12 * 64, 0);
   const double base = params.lmr_base / 100.0, div = params.lmr_div / 100.0;
   for (int d = 0; d < 64; ++d)
@@ -247,6 +290,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     if (all.n == 0) return -VALUE_MATE + ply;
   } else if (!has_legal_move(pos_, in_check)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
+  int oracle_score; if(kpk_score(ply,oracle_score)||kxk_score(ply,oracle_score))return oracle_score;
 
   TTEntry e;
   Move tt_move;
@@ -402,6 +446,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   if ((!kRootHm || ply > 0) && pos_.halfmove >= 100)
     return in_check && !has_legal_move(pos_, in_check) ? -VALUE_MATE + ply : 0;
   const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
+  int oracle_score;
+  if(ply>0 && excluded_[ply]==Move() && (kpk_score(ply,oracle_score)||kxk_score(ply,oracle_score)))return oracle_score;
 
   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
   const bool pv_node = beta - alpha > 1;
@@ -777,6 +823,38 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   auto allowed = [&](Move m) { return limits.searchmoves.empty() ||
       std::find(limits.searchmoves.begin(), limits.searchmoves.end(), m) != limits.searchmoves.end(); };
   for (Move m : root) if (allowed(m)) { res.best = m; break; }
+  if(params.kxk_bitbase && limits.mate==0 && kxk::applicable(pos_) && kpk_history_safe()) {
+    auto pick=kxk::pick(pos_,limits.searchmoves);
+    if(pick.valid) {
+      res.best=pick.move;res.pv={pick.move};res.depth=1;res.nodes=1;
+      res.score=pick.wdl==0?0:pick.wdl*(VALUE_MATE-pick.distance);
+      if(info) {
+        info("info string KXK exact WDL "+std::to_string(pick.wdl)+
+             " distance_to_mate "+std::to_string(pick.distance));
+        info("info depth 1 seldepth 1 score "+format_score(res.score)+
+             " nodes 1 nps 0 hashfull 0 time "+std::to_string(elapsed_ms())+
+             " pv "+res.best.str());
+      }
+      return res;
+    }
+  }
+  // Root choice must handle promotion itself; otherwise a known winning KPK
+  // child could outrank an already promoted queen's ordinary NNUE value.
+  if(params.kpk_bitbase && limits.mate==0 && kpk::applicable(pos_) && kpk_history_safe()) {
+    auto pick=kpk::pick(pos_,limits.searchmoves);
+    if(pick.valid) {
+      res.best=pick.move;res.pv={pick.move};res.depth=1;res.nodes=1;
+      res.score=kpk_value(pick.wdl,pick.distance);
+      if(info) {
+        info("info string KPK exact WDL "+std::to_string(pick.wdl)+
+             " conversion_bound "+std::to_string(pick.distance));
+        info("info depth 1 seldepth 1 score "+format_score(res.score)+
+             " nodes 1 nps 0 hashfull 0 time "+std::to_string(elapsed_ms())+
+             " pv "+res.best.str());
+      }
+      return res;
+    }
+  }
   // When the clock expires before depth one, prefer a known legal hash move
   // to arbitrary generation order. A stale/illegal/restricted hash move cannot escape the root list.
   if (hard_ms_ >= 0) {

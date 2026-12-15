@@ -1,0 +1,5 @@
+KQK valid 368452 wins 345404 max DTM 20
+checked both colors 734432 legal root choices, 2472 terminal
+KRK valid 399112 wins 376868 max DTM 32
+checked both colors 797656 legal root choices, 568 terminal
+PASS exhaustive KQK/KRK root WDL, DTM, legal moves, mates, stalemates and color symmetry

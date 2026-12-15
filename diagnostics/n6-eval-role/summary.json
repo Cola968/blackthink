@@ -1,0 +1,173 @@
+{
+  "base256": {
+    "positions": 504,
+    "same_primary_move": 504,
+    "same_primary_trace": 504,
+    "known_gross": 18,
+    "unknown": 0,
+    "gross_upper": 18,
+    "confirmed_saved": [],
+    "confirmed_new": [],
+    "unknown_previously_gross": []
+  },
+  "base512": {
+    "positions": 504,
+    "same_primary_move": 504,
+    "same_primary_trace": 504,
+    "known_gross": 24,
+    "unknown": 0,
+    "gross_upper": 24,
+    "confirmed_saved": [],
+    "confirmed_new": [],
+    "unknown_previously_gross": []
+  },
+  "main256_leaf512": {
+    "positions": 504,
+    "same_primary_move": 418,
+    "same_primary_trace": 122,
+    "known_gross": 15,
+    "unknown": 40,
+    "gross_upper": 55,
+    "confirmed_saved": [
+      13,
+      211,
+      295,
+      302
+    ],
+    "confirmed_new": [
+      62,
+      155,
+      182
+    ],
+    "unknown_previously_gross": [
+      138,
+      149,
+      196,
+      212,
+      251,
+      312,
+      348,
+      466
+    ]
+  },
+  "main512_leaf256": {
+    "positions": 504,
+    "same_primary_move": 404,
+    "same_primary_trace": 127,
+    "known_gross": 13,
+    "unknown": 59,
+    "gross_upper": 72,
+    "confirmed_saved": [
+      20,
+      324,
+      371
+    ],
+    "confirmed_new": [
+      13,
+      149,
+      243,
+      318
+    ],
+    "unknown_previously_gross": [
+      144,
+      196,
+      251,
+      380,
+      389,
+      466
+    ]
+  },
+  "rfp256_leaf512": {
+    "positions": 504,
+    "same_primary_move": 436,
+    "same_primary_trace": 169,
+    "known_gross": 20,
+    "unknown": 22,
+    "gross_upper": 42,
+    "confirmed_saved": [
+      13,
+      211,
+      295
+    ],
+    "confirmed_new": [
+      155,
+      182
+    ],
+    "unknown_previously_gross": [
+      138,
+      149,
+      312
+    ]
+  },
+  "rfp512_leaf256": {
+    "positions": 504,
+    "same_primary_move": 408,
+    "same_primary_trace": 142,
+    "known_gross": 15,
+    "unknown": 51,
+    "gross_upper": 66,
+    "confirmed_saved": [
+      20,
+      324,
+      371
+    ],
+    "confirmed_new": [
+      13,
+      149,
+      302,
+      318,
+      396
+    ],
+    "unknown_previously_gross": [
+      144,
+      196,
+      251,
+      389,
+      466
+    ]
+  },
+  "self256main": {
+    "positions": 504,
+    "same_primary_move": 504,
+    "same_primary_trace": 504,
+    "known_gross": 18,
+    "unknown": 0,
+    "gross_upper": 18,
+    "confirmed_saved": [],
+    "confirmed_new": [],
+    "unknown_previously_gross": []
+  },
+  "self256rfp": {
+    "positions": 504,
+    "same_primary_move": 504,
+    "same_primary_trace": 504,
+    "known_gross": 18,
+    "unknown": 0,
+    "gross_upper": 18,
+    "confirmed_saved": [],
+    "confirmed_new": [],
+    "unknown_previously_gross": []
+  },
+  "self512main": {
+    "positions": 504,
+    "same_primary_move": 504,
+    "same_primary_trace": 504,
+    "known_gross": 24,
+    "unknown": 0,
+    "gross_upper": 24,
+    "confirmed_saved": [],
+    "confirmed_new": [],
+    "unknown_previously_gross": []
+  },
+  "self512rfp": {
+    "positions": 504,
+    "same_primary_move": 504,
+    "same_primary_trace": 504,
+    "known_gross": 24,
+    "unknown": 0,
+    "gross_upper": 24,
+    "confirmed_saved": [],
+    "confirmed_new": [],
+    "unknown_previously_gross": []
+  }
+}

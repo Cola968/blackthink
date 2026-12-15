@@ -123,6 +123,10 @@ class Search {
   TranspositionTable tt;
   // Evaluation: classical by default; a loaded network switches to NNUE. Only between searches.
   Evaluator ev_;
+  // Diagnostic-only: 0 baseline, 1 alternate RFP, 2 alternate main static evaluation.
+  // The primary network still evaluates all qsearch and terminal ply-cap leaves.
+  int diag_eval_role = 0;
+  Evaluator diag_alt_ev_;
 
  private:
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);

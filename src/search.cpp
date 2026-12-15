@@ -427,7 +427,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Static evaluation, computed once per node (not meaningful in check).
   // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
-  const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
+  int diag_alt_raw = 0;
+  if (!in_check && diag_eval_role) {
+    diag_alt_ev_.reset(pos_);
+    diag_alt_raw = diag_alt_ev_.evaluate(pos_);
+  }
+  const int raw_eval = in_check ? -VALUE_INF :
+      (diag_eval_role == 2 ? diag_alt_raw : ev_.evaluate(pos_));
   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
   stack_eval_[ply] = static_eval;
   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
@@ -465,10 +471,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+  const int rfp_eval = diag_eval_role == 1 && !in_check ? diag_alt_raw : static_eval;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
-      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+      rfp_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || rfp_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+    return has_legal_move(pos_, in_check) ? rfp_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;
   generate_legal(pos_, l, in_check);

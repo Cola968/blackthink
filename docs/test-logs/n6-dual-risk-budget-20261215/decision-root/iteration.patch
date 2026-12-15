@@ -1,0 +1,106 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -42,6 +42,7 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ struct SearchParams {
++  int root_prior_order = 0, asp_trend = 0, iter_step = 0; // experimental, opt-in
+   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+@@ -169,6 +170,7 @@
+   int capt_hist_[12][64][6] = {};      // [moving piece][to][victim type]
+   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
+   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
++  std::vector<int> root_prior_scores_, root_pending_scores_;
+   Move root_pv_move_;
+   std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
+   Move prev_best_;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -183,6 +183,14 @@
+       s = history_[pos_.side][m.from()][m.to()];
+       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
+     }
++    // Use previous completed iteration scores only for ordering, never as search bounds.
++    if (ply == 0 && params.root_prior_order && !root_prior_scores_.empty() &&
++        m != pv_move && root_prior_scores_[m.v] != -VALUE_INF &&
++        (params.root_prior_order == 2 || (!m.is_capture() && !m.is_promo() && s < (1 << 20)))) {
++      s = (params.root_prior_order == 2 ? (1 << 25) : 0)
++          + 32 * std::clamp(root_prior_scores_[m.v], -10000, 10000)
++          + std::clamp(s, -15, 15);
++    }
+     scores[i] = s;
+   }
+ }
+@@ -702,6 +710,7 @@
+           " pvresearch " + std::to_string(pv_researches));
+     }
+     if (stop) return 0;
++    if (ply == 0 && !root_pending_scores_.empty()) root_pending_scores_[m.v] = s;
+     if (s > best) {
+       best = s;
+       if (params.corr_hist) searched_best = m;
+@@ -797,6 +806,14 @@
+   MoveList root;
+   generate_legal(pos_, root);
+   if (root.n == 0) return res;  // mate or stalemate: no move
++  if (params.root_prior_order && limits.searchmoves.empty()) {
++    root_prior_scores_.assign(65536, -VALUE_INF);
++    root_pending_scores_.assign(65536, -VALUE_INF);
++  } else {
++    root_prior_scores_.clear();
++    root_pending_scores_.clear();
++  }
++  int asp_drift = 0;
+   res.best = root.m[0];
+   auto allowed = [&](Move m) { return limits.searchmoves.empty() ||
+       std::find(limits.searchmoves.begin(), limits.searchmoves.end(), m) != limits.searchmoves.end(); };
+@@ -826,6 +843,8 @@
+   static constexpr int SKIP_SIZE[] = {1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4};
+   static constexpr int SKIP_PHASE[] = {0, 1, 0, 1, 2, 3, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 6, 7};
+   for (int depth = 1; depth <= max_depth; ++depth) {
++    if (params.iter_step && depth >= 6 && depth < max_depth && depth % 2 == 0 &&
++        limits.nodes > 0 && limits.mate == 0 && limits.searchmoves.empty()) continue;
+     if (helper_id_) {
+       const int k = (helper_id_ - 1) % 20;
+       if (depth > 1 && ((depth + SKIP_PHASE[k]) / SKIP_SIZE[k]) % 2) continue;
+@@ -838,7 +857,7 @@
+     // Aspiration windows: from depth 5 search a narrow window around the previous score and
+     // widen it (doubling) on a fail-low/high; mate scores always use the full window.
+     int score;
+-    int delta = params.asp_delta;
++    int delta = params.asp_trend ? std::max(params.asp_delta, std::min(200, 15 + 2 * asp_drift)) : params.asp_delta;
+     bool fail_low_iter = false;  // TM07: this iteration failed low in its aspiration window
+     int alpha = -VALUE_INF, beta = VALUE_INF;
+     if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
+@@ -852,6 +871,7 @@
+              " alpha " + std::to_string(alpha) + " beta " + std::to_string(beta) +
+              " nodes " + std::to_string(nodes_));
+       }
++      if (!root_pending_scores_.empty()) for (Move m : root) root_pending_scores_[m.v] = -VALUE_INF;
+       score = negamax(depth, alpha, beta, 0);
+       if (root_trace_active_) {
+         for (const auto& line : root_trace_lines_) info(line);
+@@ -879,7 +899,9 @@
+       if (depth == 1 && pv_len_[0] > 0) res.best = pv_[0][0];
+       break;
+     }
++    if (!root_pending_scores_.empty()) root_prior_scores_.swap(root_pending_scores_);
+     if (pv_len_[0] > 0) {
++      asp_drift = std::abs(score - res.score);
+       completed_len = pv_len_[0];
+       std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
+       res.best = completed_pv[0];
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -15,6 +15,9 @@
+ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+ const std::vector<Tunable>& tunables() {
+   static const std::vector<Tunable> t = {
++      {"RootPriorOrder", &SearchParams::root_prior_order, 0, 0, 2},
++      {"AspTrend", &SearchParams::asp_trend, 0, 0, 1},
++      {"IterStep", &SearchParams::iter_step, 0, 0, 1},
+       {"RootTrace", &SearchParams::root_trace, 0, 0, 1},
+       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},

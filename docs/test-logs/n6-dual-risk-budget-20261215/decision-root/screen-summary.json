@@ -1,0 +1,67 @@
+{
+  "asptrend": {
+    "n": 504,
+    "paired": 504,
+    "changed": 25,
+    "known_gross": 24,
+    "unknown": 13,
+    "known_rescues": 1,
+    "known_new": 1,
+    "proxy_gross": 12,
+    "proxy_unknown": 3,
+    "mean_depth": 8.468,
+    "mean_completed_nodes": 18483
+  },
+  "allprior": {
+    "n": 504,
+    "paired": 504,
+    "changed": 79,
+    "known_gross": 19,
+    "unknown": 42,
+    "known_rescues": 5,
+    "known_new": 2,
+    "proxy_gross": 15,
+    "proxy_unknown": 3,
+    "mean_depth": 8.367,
+    "mean_completed_nodes": 18482
+  },
+  "off": {
+    "n": 504,
+    "paired": 504,
+    "changed": 0,
+    "known_gross": 25,
+    "unknown": 0,
+    "known_rescues": 0,
+    "known_new": 0,
+    "proxy_gross": 12,
+    "proxy_unknown": 0,
+    "mean_depth": 8.494,
+    "mean_completed_nodes": 18734
+  },
+  "quietprior": {
+    "n": 504,
+    "paired": 504,
+    "changed": 71,
+    "known_gross": 19,
+    "unknown": 42,
+    "known_rescues": 4,
+    "known_new": 0,
+    "proxy_gross": 14,
+    "proxy_unknown": 4,
+    "mean_depth": 8.427,
+    "mean_completed_nodes": 18608
+  },
+  "iterstep": {
+    "n": 504,
+    "paired": 504,
+    "changed": 58,
+    "known_gross": 20,
+    "unknown": 34,
+    "known_rescues": 3,
+    "known_new": 1,
+    "proxy_gross": 16,
+    "proxy_unknown": 8,
+    "mean_depth": 8.266,
+    "mean_completed_nodes": 15004
+  }
+}

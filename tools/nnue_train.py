@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from n6_stream_data import MMapSplit, ChunkShuffle
+from n6_wdl_policy import resolve_wdl_lambda
 
 NUM_FEATURES, PAD = 768, 768
 KING_BUCKETS = 8                                  # BT-A2 (docs/V0.5/N4-ARCH.md): 8 king buckets x 768 features
@@ -281,6 +282,8 @@ def widen_to_kb(state):
 
 def targets(d, lam):
     soft = torch.sigmoid(d["score"] / SCALE)
+    if lam == 0.0:
+        return soft
     known = d["wdl"] != WDL_UNKNOWN
     wdl = d["wdl"].float() / 2.0
     return torch.where(known, lam * wdl + (1 - lam) * soft, soft)
@@ -322,6 +325,7 @@ def teacher_anchored_loss(net, d, lam, width, anchor):
 def evaluate_teacher_guard(net, data, lam, device, width, drift_cp, max_drift_cp, batch=32768):
     """All validation records, not training or dev FEN. Compare to actual frozen teacher function."""
     sums = [0.0, 0.0]
+    common = {k: [0.0, 0.0] for k in (0.0, 0.25)}
     n = over = 0
     worst = 0.0
     grid = net.grid_params()
@@ -332,8 +336,14 @@ def evaluate_teacher_guard(net, data, lam, device, width, drift_cp, max_drift_cp
         if not torch.isfinite(out).all() or not torch.isfinite(teacher).all():
             raise RuntimeError("nonfinite candidate or teacher prediction")
         y = targets(d, lam)
-        sums[0] += ((torch.sigmoid(teacher) - y) ** 2).double().sum().item()
-        sums[1] += ((torch.sigmoid(out) - y) ** 2).double().sum().item()
+        tp, cp = torch.sigmoid(teacher), torch.sigmoid(out)
+        sums[0] += ((tp - y) ** 2).double().sum().item()
+        sums[1] += ((cp - y) ** 2).double().sum().item()
+        # Fixed comparison targets regardless of which objective this arm optimizes.
+        for weight, totals in common.items():
+            shared_y = targets(d, weight)
+            totals[0] += ((tp - shared_y) ** 2).double().sum().item()
+            totals[1] += ((cp - shared_y) ** 2).double().sum().item()
         delta = (out - teacher).abs() * SCALE
         over += int((delta > drift_cp).sum().item())
         worst = max(worst, delta.max().item())
@@ -342,7 +352,9 @@ def evaluate_teacher_guard(net, data, lam, device, width, drift_cp, max_drift_cp
         raise ValueError("empty validation split")
     a,b = [x/n for x in sums]
     return {"teacher_loss":a, "candidate_loss":b, "fraction_over_drift":over/n,
-            "max_abs_drift_cp":worst, "n":n, "pass_guard":bool(b < a and over/n <= .05 and worst <= max_drift_cp)}
+            "max_abs_drift_cp":worst, "n":n,
+            "common_objectives":{str(k):{"teacher_mse":v[0]/n,"candidate_mse":v[1]/n} for k,v in common.items()},
+            "pass_guard":bool(b < a and over/n <= .05 and worst <= max_drift_cp)}
 
 
 # ------------------------------------------------------------------ checkpoints
@@ -381,6 +393,7 @@ def train(args):
         raise SystemExit("refusing to use the GPU: GPU training needs the owner's explicit go-ahead (AGENTS.md). "
                          "Pass --owner-approved-gpu only after that approval.")
     frozen_width = getattr(args, "freeze_teacher_hidden", 0)
+    args.wdl_lambda = resolve_wdl_lambda(args.wdl_lambda, bool(frozen_width))
     pinned = None
     teacher_sha = None
     if frozen_width:
@@ -618,7 +631,7 @@ def main():
     p.add_argument("--teacher-drift-cp", type=float, default=150, help="validation: at most 5 percent may drift beyond this")
     p.add_argument("--teacher-max-drift-cp", type=float, default=500, help="validation: maximum allowed single-position drift")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
-    p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
+    p.add_argument("--wdl-lambda", type=float, default=None, help="game-result target weight; defaults to 0 for guarded residual, legacy .25 otherwise. Explicit .25 is a matched-experiment control.")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--device", default="cpu")
     p.add_argument("--owner-approved-gpu", action="store_true", help="only after the owner's explicit go-ahead")

@@ -74,15 +74,22 @@ def metrics(label, teacher, candidate, lam=.25, wdl=None, drift_cp=150, max_drif
     if len(y)==0 or not (y.shape==t.shape==c.shape) or not all(np.isfinite(z).all() for z in (y,t,c)):
         raise ValueError("missing, mismatched or nonfinite predictions")
     sigmoid=lambda v: 1/(1+np.exp(-np.clip(v/400,-60,60)))
-    target=sigmoid(y)
+    pure=sigmoid(y)
+    target=pure
+    mixed=pure
     if wdl is not None:
         w=np.asarray(wdl)
         if w.shape!=y.shape or not np.isin(w,[0,1,2,255]).all(): raise ValueError("invalid WDL")
-        target=np.where(w==255,target,(1-lam)*target+lam*w/2)
-    a=float(np.mean((sigmoid(t)-target)**2));b=float(np.mean((sigmoid(c)-target)**2))
+        target=np.where(w==255,pure,(1-lam)*pure+lam*w/2)
+        mixed=np.where(w==255,pure,.75*pure+.25*w/2)
+    tp,cp=sigmoid(t),sigmoid(c)
+    a=float(np.mean((tp-target)**2));b=float(np.mean((cp-target)**2))
+    common={str(k):dict(teacher_mse=float(np.mean((tp-v)**2)),candidate_mse=float(np.mean((cp-v)**2)))
+            for k,v in ((0.0,pure),(0.25,mixed))}
     drift=np.abs(c-t);frac=float(np.mean(drift>drift_cp));mx=float(np.max(drift))
     return dict(n=len(y),teacher_loss=a,candidate_loss=b,delta_loss=b-a,mean_abs_drift_cp=float(drift.mean()),
                 fraction_over_drift=frac,max_abs_drift_cp=mx,drift_cp=drift_cp,max_drift_cp=max_drift_cp,wdl_lambda=lam,
+                common_objectives=common,
                 pass_guard=bool(b<a and frac<=0.05 and mx<=max_drift_cp))
 
 def validation_sample(pack, count, seed):
@@ -126,7 +133,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--teacher',required=True,type=Path);p.add_argument('--candidate',required=True,type=Path)
     p.add_argument('--pack',required=True,type=Path);p.add_argument('--sample-rows',type=int,default=4096)
-    p.add_argument('--seed',type=int,default=20261215);p.add_argument('--wdl-lambda',type=float,default=.25)
+    p.add_argument('--seed',type=int,default=20261215);p.add_argument('--wdl-lambda',type=float,required=True,help='match the candidate training config explicitly')
     p.add_argument('--drift-cp',type=float,default=150);p.add_argument('--max-drift-cp',type=float,default=500)
     p.add_argument('--out',required=True,type=Path);a=p.parse_args()
     r=exported_gate(a.teacher,a.candidate,a.pack,a.sample_rows,a.seed,a.wdl_lambda,a.drift_cp,a.max_drift_cp)

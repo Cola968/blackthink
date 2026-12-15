@@ -9,6 +9,18 @@ except ImportError:
 
 @unittest.skipIf(torch is None,'PyTorch unavailable; run on training host')
 class TorchGuardTests(unittest.TestCase):
+    def test_score_only_target_and_mixed_reversal(self):
+        from nnue_train import targets
+        d={"score":torch.tensor([150.,-150.,150.]),"wdl":torch.tensor([0,2,255])}
+        pure=targets(d,0.)
+        mixed=targets(d,.25)
+        self.assertTrue(torch.equal(pure,torch.sigmoid(d["score"]/400)))
+        self.assertGreater(pure[0].item(),.5)
+        self.assertLess(pure[1].item(),.5)
+        self.assertLess(mixed[0].item(),.5)
+        self.assertGreater(mixed[1].item(),.5)
+        self.assertEqual(mixed[2].item(),pure[2].item())
+
     def test_decay_mask_restore_and_anchor(self):
         from nnue_train import BTNet,FrozenTeacherPrefix,teacher_anchored_loss
         net=BTNet(32,6,qat=True,arch=2,scheme=1)

@@ -1,0 +1,231 @@
+--- a/src/evaluator.cpp
++++ b/src/evaluator.cpp
+@@ -28,6 +28,16 @@
+   }
+ }
+ 
++void Evaluator::set_auxiliary(std::shared_ptr<const nnue::Network> net, int weight, bool guard) {
++  aux_.reset();
++  aux_weight_ = weight;
++  aux_guard_ = guard;
++  if (net_ && net && (weight || guard)) {
++    aux_ = std::make_unique<Evaluator>();
++    aux_->set_network(std::move(net));
++  }
++}
++
+ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst) {
+   const nnue::KingState ks = nnue::king_state(persp, ksq);
+   const int slot = ks.slot();
+@@ -55,6 +65,7 @@
+ }
+ 
+ void Evaluator::reset(const Position& root) {
++  if (aux_) aux_->reset(root);
+   top_ = 0;
+   if (!net_) return;
+   if (net_->king_buckets()) {
+@@ -72,6 +83,7 @@
+ }
+ 
+ void Evaluator::push(const Position& before, Move m) {
++  if (aux_) aux_->push(before, m);
+   if (!net_) return;
+   const int from = m.from(), to = m.to(), fl = m.flags();
+   const int p = before.piece_on(from);
+@@ -127,6 +139,7 @@
+ }
+ 
+ void Evaluator::push_null() {
++  if (aux_) aux_->push_null();
+   if (!net_) return;
+   for (int persp = 0; persp < 2; ++persp)
+     std::memcpy(acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t));
+@@ -134,6 +147,7 @@
+ }
+ 
+ void Evaluator::pop() {
++  if (aux_) aux_->pop();
+   if (net_) --top_;
+ }
+ 
+@@ -141,7 +155,8 @@
+   if (!net_) return bt::evaluate(pos);
+   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
+   const int stm = pos.side;
+-  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
++  int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
++  if (aux_ && aux_weight_) v = (v * (100 - aux_weight_) + aux_->evaluate(pos) * aux_weight_) / 100;
+   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
+   return hybrid_ ? v + bt::evaluate(pos) : v;
+ }
+--- a/src/evaluator.hpp
++++ b/src/evaluator.hpp
+@@ -15,6 +15,11 @@
+   // nullptr = classical evaluation. Not to be called during a search.
+   void set_network(std::shared_ptr<const nnue::Network> net);
+   bool uses_network() const { return net_ != nullptr; }
++  // Experimental, independently tracked auxiliary network; default off.
++  void set_auxiliary(std::shared_ptr<const nnue::Network> net, int weight, bool guard);
++  bool auxiliary_guard() const { return aux_ && aux_guard_; }
++  int auxiliary_score(const Position& pos) const { return aux_->evaluate(pos); }
++  bool auxiliary_active() const { return bool(aux_); }
+   const nnue::Network* network() const { return net_.get(); }
+ 
+   // Hybrid mode (experiment H, docs/V0.5/STRENGTH-PLAN.md): evaluate() returns classical + network, for a network trained on the residual
+@@ -54,6 +59,9 @@
+   bool finny_valid_[2][FINNY_SLOTS]{};
+   long refreshes_ = 0, finny_hits_ = 0;
+   std::shared_ptr<const nnue::Network> net_;
++  std::unique_ptr<Evaluator> aux_;
++  int aux_weight_ = 0;
++  bool aux_guard_ = false;
+   nnue::AlignedPtr<std::int16_t> stack_;
+   int hidden_ = 0;
+   int top_ = 0;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -430,6 +430,16 @@
+   const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
+   const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+   stack_eval_[ply] = static_eval;
++  // Conservative two-evaluator verification of static pruning predicates, not a new return value.
++  // Evaluate lazily only if an otherwise valid cut would discard a subtree.
++  int aux_static = 0;
++  bool aux_done = false;
++  auto auxiliary = [&]() {
++    if (!aux_done) { aux_static = ev_.auxiliary_score(pos_); aux_done = true; }
++    return aux_static;
++  };
++  auto both_high = [&](int threshold) { return !ev_.auxiliary_guard() || auxiliary() >= threshold; };
++  auto both_low = [&](int threshold) { return !ev_.auxiliary_guard() || auxiliary() <= threshold; };
+   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
+       static_eval + stack_eval_[ply - 1] > params.hind_margin)
+     --depth;  // hindsight: the reduced move left its mover clearly worse off by static evaluation (sum of both sides' evaluations above the margin): the reduction was justified, reduce one ply more
+@@ -467,7 +477,7 @@
+   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
+-      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
++      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta) && both_high(beta + RFP_MARGIN * depth * kp_margin_pct() / 100))
+     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+ 
+   MoveList l;
+@@ -483,7 +493,7 @@
+ 
+   // Razoring: hopeless at the horizon -> confirm with quiescence search.
+   if (params.razor && !has_excl && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
+-      static_eval + params.razor_margin * depth <= alpha) {
++      static_eval + params.razor_margin * depth <= alpha && both_low(alpha - params.razor_margin * depth)) {
+     const int q = qsearch(alpha, alpha + 1, ply);
+     if (stop) return 0;
+     if (q <= alpha) return q;
+@@ -497,7 +507,7 @@
+   if (!params.diag_no_nmp && !has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: make_null resets the halfmove clock, so the null subtree is counterfactual near the draw boundary
+       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
+-      static_eval >= beta && !kp_block()) {
++      static_eval >= beta && !kp_block() && both_high(beta)) {
+     int R = params.nmp_base + depth / params.nmp_div;
+     Undo u;
+     ev_.push_null();
+@@ -590,7 +600,7 @@
+         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
+         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
+         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
+-            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
++            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m) && both_low(alpha - params.fut_margin * depth * kp_margin_pct() / 100)) { continue; }
+         if (params.hist_prune && depth <= 4 &&
+             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
+       }
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -117,6 +117,9 @@
+     send("option name Move Overhead type spin default 30 min 0 max 5000");
+     send("option name Ponder type check default false");
+     send("option name EvalFile type string default <empty>");
++    send("option name AuxEvalFile type string default <empty>");
++    send("option name AuxWeight type spin default 0 min 0 max 100");
++    send("option name AuxGuard type check default false");
+     send("option name OwnBook type check default false");
+     send("option name EvalMode type combo default nnue var nnue var hybrid");
+     for (const auto& o : tunables())
+@@ -155,6 +158,7 @@
+     Evaluator e;
+     e.set_network(net_);
+     e.set_hybrid(search_.ev_.hybrid());
++    e.set_auxiliary(aux_net_, aux_weight_, aux_guard_);
+     e.reset(pos_);
+     send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.hybrid() ? "NNUE+classical" : "NNUE") : "classical") + ")");
+     if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
+@@ -172,6 +176,7 @@
+     Position p = pos_;
+     send("info string perft " + std::to_string(d) + " " + std::to_string(perft(p, d)));
+   } else if (tok == "bench") {
++    if (search_.ev_.auxiliary_active()) { send("info string bench unavailable with experimental auxiliary network"); return true; }
+     int d = 5;
+     is >> d;
+     std::ostringstream o;
+@@ -182,6 +187,12 @@
+     send("info string unknown command: " + line);
+   }
+   return true;
++}
++
++void Uci::configure_auxiliary() {
++  search_.ev_.set_auxiliary(aux_net_, aux_weight_, aux_guard_);
++  search_.clear();
++  for (auto& h : helpers_) h->clear();
+ }
+ 
+ void Uci::cmd_setoption(std::istringstream& is) {
+@@ -228,6 +239,20 @@
+       }
+       search_.apply_params();
+     } catch (...) {}
++  } else if (name == "AuxEvalFile") {
++    aux_net_.reset();
++    if (!value.empty() && value != "<empty>") {
++      std::string err;
++      aux_net_ = nnue::load_file(value, err);
++      if (!aux_net_) send("info string AuxEvalFile rejected: " + err);
++      else send("info string AuxEvalFile loaded: hidden " + std::to_string(aux_net_->hidden));
++    }
++    configure_auxiliary();
++  } else if (name == "AuxWeight") {
++    try { aux_weight_ = std::clamp(std::stoi(value),0,100); configure_auxiliary(); } catch (...) {}
++  } else if (name == "AuxGuard") {
++    aux_guard_ = value == "true" || value == "1";
++    configure_auxiliary();
+   } else if (name == "EvalFile") {
+     // Empty (or "<empty>") selects the classical evaluation. A file that fails validation is rejected and the
+     // engine stays on the classical evaluation: never a crash, never a half-loaded network.
+@@ -239,6 +264,7 @@
+       else send("info string EvalFile loaded: hidden " + std::to_string(net_->hidden));
+     }
+     search_.ev_.set_network(net_);
++    configure_auxiliary();
+     // Reloading the same path or falling back to classical changes score identity.
+     search_.clear();
+   }
+@@ -315,6 +341,7 @@
+       h.apply_params();
+       h.ev_.set_network(net_);
+       h.ev_.set_hybrid(search_.ev_.hybrid());
++      h.ev_.set_auxiliary(aux_net_, aux_weight_, aux_guard_);
+       h.tt = search_.tt.share();
+       h.stop = false;
+     }
+--- a/src/uci.hpp
++++ b/src/uci.hpp
+@@ -38,6 +38,10 @@
+   std::thread thread_;
+   int move_overhead_ = 30;
+   std::shared_ptr<const nnue::Network> net_;  // null = classical evaluation
++  std::shared_ptr<const nnue::Network> aux_net_;
++  int aux_weight_ = 0;
++  bool aux_guard_ = false;
++  void configure_auxiliary();
+ };
+ 
+ // Fixed-depth search over a built-in position set; prints node totals (deterministic).

@@ -323,3 +323,11 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 - Method: 504 paired `go nodes 25000` searches at BadCaptOrder=0 and 2, one thread/128 MB, Move Overhead 0, OwnBook=false, explicit EvalFile. Control reproduced the existing RC1 move on all 504. Candidate changed 60 root moves; those 60 new moves were individually judged at 500k nodes with the common Stockfish binary.
 - Result: baseline and candidate both **24/504** gross (threshold unchanged); 3 rescued (idx 211, 312, 318) and 3 newly gross (110, 155, 182); mean loss 31.89→31.91 cp; paired discordant gross count is 3:3 (exact two-sided p=1.0). Do not promote; no holdout or SPRT. Fixed-node telemetry showed mean reported NPS 2.46M→2.34M, which is not a time-controlled speed result.
 - Raw local outputs are in `_n6-acceptance/bad-capture-order-rc1-25k.jsonl` and `bad-capture-order-rc1-25k-stockfish.jsonl`; report will be committed on the Codex diagnostics branch. Candidate remains experimental; no engine/network/source change.
+
+
+## Codex CPU request — 2026-12-15 09:33 Europe/Berlin
+
+- BadCaptOrder=2 was rejected on the exact packaged RC1/H512 pairing (see Codex report `docs/V0.5/N6-BADCAPTORDER2-RC1-SCREEN-2026-12-15.md`). CPU was returned at 09:29.
+- Next proposed single experiment is the already reviewed completed-iteration Root History hint, applied to the frozen RC1 source and H512 net. Motivation is the documented 500-268 trace: a quiet near-alpha candidate was searched late/reduced, then the iteration stopped. The implementation only reorders quiet moves from the previous completed iteration; no reference-move data, forced moves, score substitution or added node budget.
+- Please grant a fresh exclusive CPU window only if no Claude CPU job is active. Proposed work after approval: build one matched control and one patched candidate in sequence, verify control against the packaged RC1 25k record, then a 25k fixed-node 504 screen. Judge only changed moves at 500k with the common judge; no holdout/SPRT unless the 504 result shows a credible positive paired signal. Otherwise stop and return CPU immediately.
+- No CPU work has started for this request. Source staging and static review only.

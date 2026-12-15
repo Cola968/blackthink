@@ -257,7 +257,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
-    if (!params.diag_no_ttcut && (pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
+    if (!params.diag_no_ttcut && (!params.q_pv_tt_guard || beta - alpha == 1) && (pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return ts;
   }
@@ -267,6 +267,8 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   int best = -VALUE_INF;
   if (!force_move) {
     best = ev_.evaluate(pos_);  // stand pat
+    if (params.corr_hist >= 2 && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK))
+      best = std::clamp(best + correction(ply), -VALUE_MATE_BOUND + 1, VALUE_MATE_BOUND - 1);
     if (best >= beta) return best;
     alpha = std::max(alpha, best);
   }
@@ -296,7 +298,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Undo u;
-    if (params.cont_hist) {
+    if (params.cont_hist || params.corr_hist >= 2) {
       // Check evasions in the child can include quiet moves scored from this context.
       stack_piece_[ply + 1] = pos_.piece_on(l.m[i].from());
       stack_to_[ply + 1] = l.m[i].to();
@@ -432,7 +434,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
   const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
-  const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+  const int static_eval = in_check ? -VALUE_INF : std::clamp(raw_eval + (corr_ok ? correction(ply) : 0), -VALUE_MATE_BOUND + 1, VALUE_MATE_BOUND - 1);
+  // A recent upper/exact search bound can contradict the static estimate. Use
+  // it only to veto optimistic pruning, never to manufacture a higher score.
+  int optimistic_eval = static_eval;
+  if (params.tt_eval_veto && !in_check && !has_excl && tt_hit && e.depth >= std::max(1, depth - 2) &&
+      (e.bound == BOUND_UPPER || e.bound == BOUND_EXACT) && std::abs(tt_score) < VALUE_MATE_BOUND)
+    optimistic_eval = std::min(static_eval, tt_score);
   stack_eval_[ply] = static_eval;
   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
       static_eval + stack_eval_[ply - 1] > params.hind_margin)
@@ -471,8 +479,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
-      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+      optimistic_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || optimistic_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+    return has_legal_move(pos_, in_check) ? optimistic_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;
   generate_legal(pos_, l, in_check);
@@ -501,7 +509,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   if (!params.diag_no_nmp && !has_excl && !pv_node && !in_check && ply > 0 && depth >= params.nmp_min_depth && !after_null_[ply] && ply >= nmp_min_ply_ &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: make_null resets the halfmove clock, so the null subtree is counterfactual near the draw boundary
       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
-      static_eval >= beta && !kp_block()) {
+      optimistic_eval >= beta && !kp_block()) {
     int R = params.nmp_base + depth / params.nmp_div;
     Undo u;
     ev_.push_null();

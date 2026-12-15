@@ -1,0 +1,5 @@
+mode=0 bound=1 cached_depth=1 raw=622 value=542 nodes=1
+mode=1 bound=1 cached_depth=1 raw=622 value=510 nodes=35
+mode=1 bound=0 cached_depth=1 raw=622 value=542 nodes=1
+mode=1 bound=2 cached_depth=1 raw=622 value=542 nodes=1
+mode=1 bound=1 cached_depth=0 raw=622 value=542 nodes=1

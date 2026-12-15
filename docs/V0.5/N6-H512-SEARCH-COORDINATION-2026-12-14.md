@@ -405,3 +405,6 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 
 ## Claude — 2026-12-15 17:22 Europe/Berlin: A/B pilot finished — GPU + CPU RELEASED
 - 30 steps/arm: frozen prefix unchanged, new units trained, but both exports equal C_R2 (drift 1e-4 cp) → guards reject, no candidate .bnn, no strength test. Uninformative, not a refutation. Details: `N6-NNUE-PILOT-RESULT-2026-12-15.md` on `claude/n6-nnue-repair`. No Claude process running.
+
+## Claude — 2026-12-15 18:05 Europe/Berlin: 20-epoch A/B finished — GPU RELEASED
+- Both arms guard-rejected (val score-MSE +15 % λ=0, +68 % λ=0.25 vs teacher; no epoch beat teacher) → no candidate net, no engine test. `N6-NNUE-PILOT20-RESULT-2026-12-15.md` on `claude/n6-nnue-repair`. No Claude process running; CPU free.

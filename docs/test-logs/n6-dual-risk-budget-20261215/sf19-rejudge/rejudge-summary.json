@@ -1,0 +1,68 @@
+{
+  "linux_searches": 436,
+  "pending_pairs": 93,
+  "pending_pairs_scored": 93,
+  "pending_positions": 89,
+  "risk_positions": 33,
+  "complete_pending_positions": 89,
+  "complete_fresh_positions": 122,
+  "parity_labels": 250,
+  "parity_gross": 250,
+  "parity_loss": 118,
+  "stats": {
+    "H256-25k": {
+      "linux_fresh_gross": 19,
+      "linux_fresh_positions": 122,
+      "windows_archive_gross": 0,
+      "windows_archive_positions": 382,
+      "missing": 0,
+      "hybrid_gross": 19,
+      "hybrid_mean_loss": 27.187
+    },
+    "H512-25k": {
+      "linux_fresh_gross": 25,
+      "linux_fresh_positions": 122,
+      "windows_archive_gross": 0,
+      "windows_archive_positions": 382,
+      "missing": 0,
+      "hybrid_gross": 25,
+      "hybrid_mean_loss": 32.286
+    },
+    "adaptive231k": {
+      "linux_fresh_gross": 8,
+      "linux_fresh_positions": 122,
+      "windows_archive_gross": 0,
+      "windows_archive_positions": 382,
+      "missing": 0,
+      "hybrid_gross": 8,
+      "hybrid_mean_loss": 17.841
+    },
+    "uniform231k": {
+      "linux_fresh_gross": 8,
+      "linux_fresh_positions": 122,
+      "windows_archive_gross": 0,
+      "windows_archive_positions": 382,
+      "missing": 0,
+      "hybrid_gross": 8,
+      "hybrid_mean_loss": 18.23
+    },
+    "balanced231k": {
+      "linux_fresh_gross": 8,
+      "linux_fresh_positions": 122,
+      "windows_archive_gross": 0,
+      "windows_archive_positions": 382,
+      "missing": 0,
+      "hybrid_gross": 8,
+      "hybrid_mean_loss": 18.845
+    },
+    "full500k": {
+      "linux_fresh_gross": 6,
+      "linux_fresh_positions": 122,
+      "windows_archive_gross": 0,
+      "windows_archive_positions": 382,
+      "missing": 0,
+      "hybrid_gross": 6,
+      "hybrid_mean_loss": 16.681
+    }
+  }
+}

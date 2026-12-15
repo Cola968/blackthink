@@ -16,6 +16,7 @@ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
 const std::vector<Tunable>& tunables() {
   static const std::vector<Tunable> t = {
       {"RootTrace", &SearchParams::root_trace, 0, 0, 1},
+      {"RootTieVerify", &SearchParams::root_tie_verify, 0, 0, 1},
       {"QuietLMRRelief", &SearchParams::quiet_lmr_relief, 0, 0, 1},
       {"EvalScalePct", &SearchParams::eval_scale_pct, 100, 50, 150},
       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},

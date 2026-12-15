@@ -574,6 +574,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
   int n_tried = 0;
   int legal_seen = 0;
+  bool root_tie_used = false;
   for (int j = 0; j < l.n; ++j) {
     pick(l, scores, j);
     Move m = l.m[j];
@@ -657,6 +658,20 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
       prior_red_[ply + 1] = 0;
       if (log_root) initial_score = s;
+      // Exact-alpha reduced fail-low is an ambiguous bound, not an exact score.
+      // One cheap root challenger per aspiration attempt. Any fail-high still
+      // follows the ordinary full-depth confirmation below.
+      const auto first_trial_nodes = nodes_ - nodes_before_move;
+      if (params.root_tie_verify && ply == 0 && !root_tie_used && !stop && depth >= 6 &&
+          quiet && !in_check && !gives_check && ext == 0 && r >= 2 &&
+          s == alpha && std::abs(alpha) < VALUE_MATE_BOUND &&
+          first_trial_nodes <= 1024 &&
+          (!limits_.nodes || nodes_ + 8 * first_trial_nodes < limits_.nodes)) {
+        root_tie_used = true;
+        prior_red_[ply + 1] = 1;
+        s = -negamax(depth - 2, -alpha - 1, -alpha, ply + 1, gives_check);
+        prior_red_[ply + 1] = 0;
+      }
       int confirm_depth = depth - 1 + ext;
       if (s > alpha && r > 0 && !stop) {
         // Only ordinary late quiet moves with a meaningful initial reduction.

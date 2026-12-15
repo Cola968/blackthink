@@ -42,6 +42,7 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
+  int root_tie_verify = 0; // experimental: one bounded root exact-alpha quiet verification per attempt
   int quiet_lmr_relief = 0; // experimental: one ply less for strong internal early-quiet reductions
   int eval_scale_pct = 100; // experimental uniform search-eval scale, excluding mate/draw scores
   int root_trace = 0;  // diagnostics only: fixed-node, main-thread root telemetry

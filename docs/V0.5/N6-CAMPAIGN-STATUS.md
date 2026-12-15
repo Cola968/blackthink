@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-15 22:08:23 local
+Updated 2026-12-15 22:23:29 local
 
-- CPU load now: 21 %; test/engine processes: none
-- free disk C: 28.7 GiB; GPU util/mem/temp: 13 %, 3327 MiB, 49.16
+- CPU load now: 6 %; test/engine processes: none
+- free disk C: 25.6 GiB; GPU util/mem/temp: 0 %, 2717 MiB, 47.66
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -14,10 +14,10 @@ Updated 2026-12-15 22:08:23 local
 - last log line: ALL DONE
 
 - newest Codex acceptance files:
+  - see-check-guard-probe\README.md (12-15 22:22)
+  - see-check-guard-probe\search.cpp (12-15 22:21)
   - rc1-ce2c-diag-src\SOURCE-IDENTITY.txt (12-15 16:55)
   - rc1-ce2c-diag-src\rootfirst_driver_rc1.cpp (12-15 16:55)
-  - rc1-ce2c-diag-src\src\search.cpp (12-15 16:54)
-  - rc1-ce2c-diag-src\src\search.hpp (12-15 16:54)
 
 ## Progress (maintained by Claude)
 - 14:48 status-loop paused, 11 local status commits rebased onto remote (Codex commits 181c5fb, bcf53c0 kept), backup branch backup/status-commits-20261214.

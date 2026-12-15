@@ -32,7 +32,7 @@ const std::vector<Tunable>& tunables() {
       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
       {"CorrHist", &SearchParams::corr_hist, 0, 0, 2},
       {"QPVTTGuard", &SearchParams::q_pv_tt_guard, 0, 0, 1},
-      {"TTEvalVeto", &SearchParams::tt_eval_veto, 0, 0, 1},
+      {"TTEvalVeto", &SearchParams::tt_eval_veto, 0, 0, 4},
       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},
       {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},
       {"CorrMajor", &SearchParams::corr_major, 0, 0, 1},

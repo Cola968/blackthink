@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-15 16:51:21 local
+Updated 2026-12-15 17:06:30 local
 
 - CPU load now: 1 %; test/engine processes: none
-- free disk C: 29.0 GiB; GPU util/mem/temp: 0 %, 2054 MiB, 44.07
+- free disk C: 29.0 GiB; GPU util/mem/temp: 0 %, 2053 MiB, 42.74
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
@@ -14,10 +14,10 @@ Updated 2026-12-15 16:51:21 local
 - last log line: ALL DONE
 
 - newest Codex acceptance files:
-  - diag-src\build\root-coverage-fixednode-6x25k-20261215T1646-MEZ.jsonl (12-15 16:44)
-  - diag-src\build\root_coverage_fixednode_driver_25k_8m.exe (12-15 16:44)
-  - diag-src\build\root-coverage-fixednode-6x25k-20261215T1644-MEZ.jsonl (12-15 16:44)
-  - diag-src\build\root_coverage_fixednode_driver_25k_v2.exe (12-15 16:43)
+  - rc1-ce2c-diag-src\SOURCE-IDENTITY.txt (12-15 16:55)
+  - rc1-ce2c-diag-src\rootfirst_driver_rc1.cpp (12-15 16:55)
+  - rc1-ce2c-diag-src\src\search.cpp (12-15 16:54)
+  - rc1-ce2c-diag-src\src\search.hpp (12-15 16:54)
 
 ## Progress (maintained by Claude)
 - 14:48 status-loop paused, 11 local status commits rebased onto remote (Codex commits 181c5fb, bcf53c0 kept), backup branch backup/status-commits-20261214.

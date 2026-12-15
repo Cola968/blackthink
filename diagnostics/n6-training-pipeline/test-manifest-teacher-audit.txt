@@ -1,0 +1,5 @@
+PASS full-pack histogram equals direct per-record reference across 5013 random/edge labels and all five lambda values; split histogram additivity.
+PASS source campaign hash gate, teacher settings receipt equality, mismatch detection.
+PASS synthetic pack end-to-end evaluation with actual H256/H512 networks, all-record WDL objective counts, verified shard hashes, exact key matches.
+PASS 192 additional teacher-settings proxy runs (24 pairs x 2 children x 4 budgets), 193 TSV lines including header.
+Actual pack data scan not run; raw shards absent.

@@ -1,0 +1,234 @@
+{
+  "teacher-replay.tsv": {
+    "H512": {
+      "7000": {
+        "n": 15,
+        "correct": 12,
+        "tie": 0,
+        "wrong": 3,
+        "wrong_cases": [
+          "149",
+          "180",
+          "420"
+        ],
+        "median_gap_cp": 24,
+        "median_probability_gap": 0.01311293006001324,
+        "counterfactual_correct_pair_flips_at_lambda_025": 12
+      },
+      "20000": {
+        "n": 15,
+        "correct": 15,
+        "tie": 0,
+        "wrong": 0,
+        "wrong_cases": [],
+        "median_gap_cp": 40,
+        "median_probability_gap": 0.022155352523732408,
+        "counterfactual_correct_pair_flips_at_lambda_025": 15
+      },
+      "40000": {
+        "n": 15,
+        "correct": 13,
+        "tie": 1,
+        "wrong": 1,
+        "wrong_cases": [
+          "180"
+        ],
+        "median_gap_cp": 41,
+        "median_probability_gap": 0.02193342462175152,
+        "counterfactual_correct_pair_flips_at_lambda_025": 13
+      },
+      "100000": {
+        "n": 15,
+        "correct": 13,
+        "tie": 1,
+        "wrong": 1,
+        "wrong_cases": [
+          "180"
+        ],
+        "median_gap_cp": 61,
+        "median_probability_gap": 0.037035429321530755,
+        "counterfactual_correct_pair_flips_at_lambda_025": 12
+      }
+    },
+    "H256": {
+      "7000": {
+        "n": 9,
+        "correct": 2,
+        "tie": 0,
+        "wrong": 7,
+        "wrong_cases": [
+          "48",
+          "62",
+          "144",
+          "336",
+          "371",
+          "380",
+          "389"
+        ],
+        "median_gap_cp": -21,
+        "median_probability_gap": -0.01307001688189019,
+        "counterfactual_correct_pair_flips_at_lambda_025": 2
+      },
+      "20000": {
+        "n": 9,
+        "correct": 4,
+        "tie": 1,
+        "wrong": 4,
+        "wrong_cases": [
+          "20",
+          "62",
+          "336",
+          "371"
+        ],
+        "median_gap_cp": 0,
+        "median_probability_gap": 0.0,
+        "counterfactual_correct_pair_flips_at_lambda_025": 4
+      },
+      "40000": {
+        "n": 9,
+        "correct": 6,
+        "tie": 0,
+        "wrong": 3,
+        "wrong_cases": [
+          "62",
+          "336",
+          "389"
+        ],
+        "median_gap_cp": 4,
+        "median_probability_gap": 0.002492101356671328,
+        "counterfactual_correct_pair_flips_at_lambda_025": 6
+      },
+      "100000": {
+        "n": 9,
+        "correct": 5,
+        "tie": 1,
+        "wrong": 3,
+        "wrong_cases": [
+          "336",
+          "380",
+          "389"
+        ],
+        "median_gap_cp": 3,
+        "median_probability_gap": 0.0018684032306413023,
+        "counterfactual_correct_pair_flips_at_lambda_025": 5
+      }
+    }
+  },
+  "teacher-receipt-replay.tsv": {
+    "H512": {
+      "7000": {
+        "n": 15,
+        "correct": 12,
+        "tie": 0,
+        "wrong": 3,
+        "wrong_cases": [
+          "149",
+          "180",
+          "420"
+        ],
+        "median_gap_cp": 24,
+        "median_probability_gap": 0.01311293006001324,
+        "counterfactual_correct_pair_flips_at_lambda_025": 12
+      },
+      "20000": {
+        "n": 15,
+        "correct": 15,
+        "tie": 0,
+        "wrong": 0,
+        "wrong_cases": [],
+        "median_gap_cp": 40,
+        "median_probability_gap": 0.022155352523732408,
+        "counterfactual_correct_pair_flips_at_lambda_025": 15
+      },
+      "40000": {
+        "n": 15,
+        "correct": 13,
+        "tie": 1,
+        "wrong": 1,
+        "wrong_cases": [
+          "180"
+        ],
+        "median_gap_cp": 38,
+        "median_probability_gap": 0.020357765656826565,
+        "counterfactual_correct_pair_flips_at_lambda_025": 13
+      },
+      "100000": {
+        "n": 15,
+        "correct": 13,
+        "tie": 1,
+        "wrong": 1,
+        "wrong_cases": [
+          "180"
+        ],
+        "median_gap_cp": 44,
+        "median_probability_gap": 0.02703396357696719,
+        "counterfactual_correct_pair_flips_at_lambda_025": 11
+      }
+    },
+    "H256": {
+      "7000": {
+        "n": 9,
+        "correct": 2,
+        "tie": 0,
+        "wrong": 7,
+        "wrong_cases": [
+          "48",
+          "62",
+          "144",
+          "336",
+          "371",
+          "380",
+          "389"
+        ],
+        "median_gap_cp": -21,
+        "median_probability_gap": -0.01307001688189019,
+        "counterfactual_correct_pair_flips_at_lambda_025": 2
+      },
+      "20000": {
+        "n": 9,
+        "correct": 4,
+        "tie": 1,
+        "wrong": 4,
+        "wrong_cases": [
+          "20",
+          "62",
+          "336",
+          "371"
+        ],
+        "median_gap_cp": 0,
+        "median_probability_gap": 0.0,
+        "counterfactual_correct_pair_flips_at_lambda_025": 4
+      },
+      "40000": {
+        "n": 9,
+        "correct": 6,
+        "tie": 0,
+        "wrong": 3,
+        "wrong_cases": [
+          "62",
+          "336",
+          "389"
+        ],
+        "median_gap_cp": 4,
+        "median_probability_gap": 0.002492101356671328,
+        "counterfactual_correct_pair_flips_at_lambda_025": 6
+      },
+      "100000": {
+        "n": 9,
+        "correct": 4,
+        "tie": 0,
+        "wrong": 5,
+        "wrong_cases": [
+          "48",
+          "336",
+          "371",
+          "380",
+          "389"
+        ],
+        "median_gap_cp": -10,
+        "median_probability_gap": -0.006046301267852328,
+        "counterfactual_correct_pair_flips_at_lambda_025": 4
+      }
+    }
+  }
+}

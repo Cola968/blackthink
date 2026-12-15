@@ -61,6 +61,49 @@ def wdl_target_audit(records):
         out['lambda_sweep'][str(lam)]=stats
     return out
 
+def score_wdl_histogram(scores, wdl):
+    """Exact counts for all signed int16 scores and the four permitted WDL encodings."""
+    idx=np.where(wdl==255,3,wdl).astype(np.int32)*65536+scores.astype(np.int32)+32768
+    return np.bincount(idx,minlength=4*65536).reshape(4,65536)
+
+def full_wdl_diagnostics(hist):
+    """Exact dataset-wide objective conflicts, no evaluation-network sampling required."""
+    w=np.array([0,1,2,255],dtype=np.int16)[:,None]
+    y=np.arange(-32768,32768,dtype=np.int32)[None,:]
+    p=1/(1+np.exp(-np.clip(y/400,-60,60)))
+    n=int(hist.sum())
+    if not n:return {'n':0}
+    out={'n':n,'known_wdl':int(hist[:3].sum()),
+         'opposite_decisive_result':int(hist[((y>0)&(w==0))|((y<0)&(w==2))].sum()),'lambda_sweep':{}}
+    for lam in (0.,.05,.1,.25,.5):
+        mix=np.where(w!=255,(1-lam)*p+lam*w/2,p)
+        flipped=((p>.5)&(mix<.5))|((p<.5)&(mix>.5))
+        out['lambda_sweep'][str(lam)]={'teacher_sign_reversals':int(hist[flipped].sum()),
+            'reversals_abs_score_ge_100':int(hist[flipped&(np.abs(y)>=100)].sum()),
+            'reversals_abs_score_ge_150':int(hist[flipped&(np.abs(y)>=150)].sum()),
+            'mean_abs_target_shift':float((hist*np.abs(mix-p)).sum()/n)}
+    return out
+
+def campaign_binding(manifest, campaign_path, teacher_receipt_path):
+    """Confirm manifest->campaign bytes->receipt engine/net/settings; not a replay audit."""
+    if sha(campaign_path)!=manifest['source_campaign_sha256']:
+        raise ValueError('wrong source campaign: manifest campaign SHA256 differs')
+    campaign=json.loads(Path(campaign_path).read_text())
+    receipt=json.loads(Path(teacher_receipt_path).read_text())
+    expected={}
+    for entry in receipt['search_params']:
+        k,v=entry.split('=',1)
+        if k in expected:raise ValueError('duplicate teacher receipt parameter')
+        expected[k]=int(v)
+    comparisons={'native_engine_sha256':campaign.get('engine_sha256')==receipt['native_engine_sha256'],
+                 'net_sha256':campaign.get('net_sha256')==receipt['net_sha256'],
+                 'hash_mb':campaign.get('hash')==receipt['hash_mb'],
+                 'search_params':campaign.get('teacher_params',{})==expected}
+    return {'campaign_sha256':sha(campaign_path),'teacher_receipt_sha256':sha(teacher_receipt_path),
+            'comparisons':comparisons,'all_match':all(comparisons.values()),
+            'campaign':{k:campaign[k] for k in ('schema','engine_sha256','net_sha256','seed','hash','block_games','opening_plies','max_plies','sample_every','profile','deep_percent','validation_percent','nodes','teacher_params') if k in campaign},
+            'scope':'Byte binding and parameter check only; no actual label, approval or trajectory replay verification.'}
+
 def scan(pack, h512, h256, keys, sample_rows=4096, seed=20261215):
     pack=Path(pack);mp=pack/'manifest.json';manifest_sha=sha(mp)
     if manifest_sha!=h512.meta['pack_manifest_sha256']:raise ValueError('wrong pack: manifest SHA256 differs from target BTNN provenance')
@@ -76,6 +119,7 @@ def scan(pack, h512, h256, keys, sample_rows=4096, seed=20261215):
     rng=np.random.default_rng(seed)
     take={s:np.sort(rng.choice(counts[s],min(sample_rows,counts[s]),replace=False)) for s in splits}
     offset=Counter(); totals=Counter(); matches=[]; sampled=defaultdict(list); by_split=defaultdict(Counter)
+    hist={s:np.zeros((4,65536),dtype=np.int64) for s in splits}
     occ=np.array(sorted({int.from_bytes(k[:8],'little') for k in keys}),dtype=np.uint64)
     for f in files:
         path=(pack/f['file']).resolve()
@@ -88,6 +132,7 @@ def scan(pack, h512, h256, keys, sample_rows=4096, seed=20261215):
             b=arr[start:start+262144]
             labels=b['score'];wdl=b['wdl'];stm=b['stm']
             if np.any(stm>1) or np.any(~np.isin(wdl,[0,1,2,255])):raise ValueError('invalid label encoding')
+            hist[split]+=score_wdl_histogram(labels,wdl)
             counts0=by_split[split];counts0['rows']+=len(b);counts0['black']+=int((stm==1).sum())
             counts0['score_zero']+=int((labels==0).sum());counts0['abs_ge_150']+=int((np.abs(labels.astype(np.int32))>=150).sum())
             counts0['abs_gt_1000']+=int((np.abs(labels.astype(np.int32))>1000).sum())
@@ -118,14 +163,21 @@ def scan(pack, h512, h256, keys, sample_rows=4096, seed=20261215):
             'sample_seed':seed,'sample_rows_per_split':sample_rows,'exact_or_mirrored_matches':matches,
             'scan_counts':{k:dict(v) for k,v in by_split.items()},'quality_against_pack_labels':quality,
             'wdl_target_diagnostics':{s:wdl_target_audit(sampled[s]) for s in splits},
+            'full_pack_wdl_target_diagnostics':{s:full_wdl_diagnostics(hist[s]) for s in splits},
             'sampled_records':dict(sampled),'holdout_note':'matches are network-key exposure, not proof of same full legal FEN or entire game; absence does not prove game-level independence'}
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--pack',required=True);p.add_argument('--h512',required=True);p.add_argument('--h256',required=True)
-    p.add_argument('--suite',required=True);p.add_argument('--teacher-probe');p.add_argument('--holdout-csv');p.add_argument('--sample-rows',type=int,default=4096);p.add_argument('--out',required=True);p.add_argument('--summary-only',action='store_true',help='Omit sampled record keys from written result');a=p.parse_args()
+    p.add_argument('--suite',required=True);p.add_argument('--teacher-probe');p.add_argument('--holdout-csv');p.add_argument('--sample-rows',type=int,default=4096);p.add_argument('--out',required=True);p.add_argument('--summary-only',action='store_true',help='Omit sampled record keys from written result');p.add_argument('--campaign',help='Original source campaign.json');p.add_argument('--teacher-receipt',help='Teacher match receipt JSON');a=p.parse_args()
     if a.sample_rows<=0:p.error('sample rows must be positive')
+    if bool(a.campaign)!=bool(a.teacher_receipt):p.error('--campaign and --teacher-receipt must be provided together')
+    binding=campaign_binding(json.loads((Path(a.pack)/'manifest.json').read_text()),a.campaign,a.teacher_receipt) if a.campaign else None
     k=targets(a.suite,a.teacher_probe,a.holdout_csv)
     result=scan(a.pack,Net(a.h512),Net(a.h256),k,a.sample_rows)
-    if a.summary_only:result.pop('sampled_records',None)
+    result['campaign_teacher_binding']=binding
+    if a.summary_only:
+        result.pop('sampled_records',None)
+        sources=result['manifest_metadata'].pop('sources',None)
+        if sources is not None:result['manifest_metadata']['source_receipt_count']=len(sources)
     Path(a.out).write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps({x:result[x] for x in ('manifest_sha256','scan_counts','quality_against_pack_labels','wdl_target_diagnostics','exact_or_mirrored_matches')},indent=2))
+    print(json.dumps({x:result[x] for x in ('manifest_sha256','scan_counts','quality_against_pack_labels','wdl_target_diagnostics','full_pack_wdl_target_diagnostics','exact_or_mirrored_matches')},indent=2))

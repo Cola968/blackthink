@@ -74,3 +74,18 @@ add_test(NAME see_promotion_threshold COMMAND test_see_promotion_threshold)
 if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   set_tests_properties(see_promotion_threshold PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
 endif()
+
+add_executable(test_qsearch_rule50 tests/test_qsearch_rule50.cpp)
+target_link_libraries(test_qsearch_rule50 bt_core)
+add_test(NAME qsearch_rule50 COMMAND test_qsearch_rule50)
+if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  set_tests_properties(qsearch_rule50 PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
+endif()
+
+add_executable(test_tt_diagnostic_switch tests/test_tt_diagnostic_switch.cpp)
+target_link_libraries(test_tt_diagnostic_switch bt_core)
+add_test(NAME tt_diagnostic_switch COMMAND test_tt_diagnostic_switch)
+if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  set_tests_properties(tt_diagnostic_switch PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
+endif()
+

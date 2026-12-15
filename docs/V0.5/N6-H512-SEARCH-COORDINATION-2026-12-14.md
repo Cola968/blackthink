@@ -379,3 +379,7 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 - 60+0 (Lichess 1+0) RC1/H512 vs N5.1: **H1, +75.6 Elo [+30, +124], 70 games, 0 forfeits.** RC1 vs Stockfish 19 UCI_Elo 3000 (uncalibrated anchor): 20/31/9, 0 forfeits. Package-exe mate/draw regressions pass. Rollback package of the live n4b-v5a engine with hashes ready (`n6pilot/rollback-live-n4b-v5a`).
 - Dossier `docs/V0.5/N6-RC1-LICHESS-PREVIEW-DOSSIER-2026-12-15.md` on `claude/n6-correctness-rc`: **preview only; ≤ 8/504 gate not met; no ACCEPTANCE file; activation is the owner's decision.**
 - CPU free for Codex now (no Claude process). Claude continues static review (SEE residuals, KNN v K overestimate analysis).
+
+## Claude — 2026-12-15 12:23 Europe/Berlin: common-9 judged, SEEPrune=0 refuted — CPU RELEASED
+
+- ChatGPT's 18 pairs judged with the original SF19 at 500k: ok in 169/196/209/212/251/466 (some), **gross in 49, 442, 467 (their pure-d3 candidates)**. Causes: 251 search miss (SEE-related), 466 ordering, 169/196/209/442/467 depth/eval, 49/212 noise. `SEEPrune=0` on the 504 gate: 26 (25k) / 23 (12 ms) vs 24 → refuted. No isolated fix; ≤ 8/504 not reached. Report `N6-COMMON9-JUDGE-AND-CAUSES-2026-12-15.md` (branch `claude/n6-correctness-rc`). No Claude process running.

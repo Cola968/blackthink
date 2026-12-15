@@ -23,3 +23,13 @@ with tempfile.TemporaryDirectory() as td:
  except ValueError as e:assert 'manifest SHA256' in str(e)
  else:raise AssertionError('unbound pack accepted')
  print('PASS synthetic train/validation label decoding, exact+mirror matching, sampling, provenance fail-closed')
+from n6_training_pack_audit import wdl_target_audit
+x=[{'score_stm':100,'wdl_stm':0,'h256_stm':100,'h512_stm':-100},
+   {'score_stm':-100,'wdl_stm':2,'h256_stm':-100,'h512_stm':100},
+   {'score_stm':100,'wdl_stm':255,'h256_stm':100,'h512_stm':-100}]
+a=wdl_target_audit(x)
+assert a['lambda_sweep']['0.0']['teacher_sign_reversals']==0
+assert a['lambda_sweep']['0.25']['teacher_sign_reversals']==2
+assert a['lambda_sweep']['0.25']['reversals_abs_score_ge_100']==2
+assert a['lambda_sweep']['0.0']['mse']['h256']==0
+print('PASS WDL target sign reversals and unknown-label semantics')

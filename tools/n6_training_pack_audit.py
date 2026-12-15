@@ -42,6 +42,25 @@ def score_stats(y,p):
     return {'n':len(y),'mae_cp':float(np.abs(diff).mean()),'median_abs_cp':float(np.median(np.abs(diff))),
             'mean_signed_cp':float(diff.mean()),'score_mse_sigmoid':float(np.mean((logistic(p)-logistic(y))**2))}
 
+def wdl_target_audit(records):
+    """Measure actual label conflict and fits, without equating a game result to chess truth."""
+    y=np.array([r['score_stm'] for r in records],dtype=np.float64)
+    w=np.array([r['wdl_stm'] for r in records],dtype=np.int16)
+    if not len(y):return {'n':0}
+    sigmoid=lambda z:1/(1+np.exp(-np.clip(z/400,-60,60)))
+    p=sigmoid(y);known=w!=255
+    pred={h:sigmoid(np.array([r[h+'_stm'] for r in records],dtype=np.float64)) for h in ('h256','h512')}
+    out={'n':len(y),'known_wdl':int(known.sum()),'opposite_decisive_result':int(((y>0)&(w==0) | (y<0)&(w==2)).sum()),'lambda_sweep':{}}
+    for lam in (0.,.05,.1,.25,.5):
+        mix=np.where(known,(1-lam)*p+lam*w/2,p)
+        flipped=((p>.5)&(mix<.5)) | ((p<.5)&(mix>.5))
+        stats={'teacher_sign_reversals':int(flipped.sum()),'reversals_abs_score_ge_100':int((flipped&(np.abs(y)>=100)).sum()),
+               'reversals_abs_score_ge_150':int((flipped&(np.abs(y)>=150)).sum()),
+               'mean_abs_target_shift':float(np.abs(mix-p).mean()),
+               'mse':{h:float(np.mean((v-mix)**2)) for h,v in pred.items()}}
+        out['lambda_sweep'][str(lam)]=stats
+    return out
+
 def scan(pack, h512, h256, keys, sample_rows=4096, seed=20261215):
     pack=Path(pack);mp=pack/'manifest.json';manifest_sha=sha(mp)
     if manifest_sha!=h512.meta['pack_manifest_sha256']:raise ValueError('wrong pack: manifest SHA256 differs from target BTNN provenance')
@@ -98,13 +117,15 @@ def scan(pack, h512, h256, keys, sample_rows=4096, seed=20261215):
     return {'manifest_sha256':manifest_sha,'manifest_metadata':{k:v for k,v in m.items() if k!='files'},
             'sample_seed':seed,'sample_rows_per_split':sample_rows,'exact_or_mirrored_matches':matches,
             'scan_counts':{k:dict(v) for k,v in by_split.items()},'quality_against_pack_labels':quality,
+            'wdl_target_diagnostics':{s:wdl_target_audit(sampled[s]) for s in splits},
             'sampled_records':dict(sampled),'holdout_note':'matches are network-key exposure, not proof of same full legal FEN or entire game; absence does not prove game-level independence'}
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--pack',required=True);p.add_argument('--h512',required=True);p.add_argument('--h256',required=True)
-    p.add_argument('--suite',required=True);p.add_argument('--teacher-probe');p.add_argument('--holdout-csv');p.add_argument('--sample-rows',type=int,default=4096);p.add_argument('--out',required=True);a=p.parse_args()
+    p.add_argument('--suite',required=True);p.add_argument('--teacher-probe');p.add_argument('--holdout-csv');p.add_argument('--sample-rows',type=int,default=4096);p.add_argument('--out',required=True);p.add_argument('--summary-only',action='store_true',help='Omit sampled record keys from written result');a=p.parse_args()
     if a.sample_rows<=0:p.error('sample rows must be positive')
     k=targets(a.suite,a.teacher_probe,a.holdout_csv)
     result=scan(a.pack,Net(a.h512),Net(a.h256),k,a.sample_rows)
+    if a.summary_only:result.pop('sampled_records',None)
     Path(a.out).write_text(json.dumps(result,indent=2)+'\n')
-    print(json.dumps({x:result[x] for x in ('manifest_sha256','scan_counts','quality_against_pack_labels','exact_or_mirrored_matches')},indent=2))
+    print(json.dumps({x:result[x] for x in ('manifest_sha256','scan_counts','quality_against_pack_labels','wdl_target_diagnostics','exact_or_mirrored_matches')},indent=2))

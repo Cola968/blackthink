@@ -1,0 +1,39 @@
+# N6 H512 Scratch 25M: actual checkpoint examination and data-objective handoff
+2026-12-15. This is a read-only follow-up to 0e1d38b9f8c91027ab40f9422d7c78bae78415cc. No source model weights, training records, private host paths or model binaries committed; no host GPU/CPU job and no Lichess change.
+
+## Authentic input
+User supplied original 42 MiB ZIP split into two parts. Reassembled SHA256 cc10837ae133c2265f7cae78dc8c1704aca82b520bd75abf9d7f9cea5b8b3c88, all 7 hashes verified against included SHA256SUMS. Export source best.pt SHA256 25bc6b96c848829d83b64f56fe261f121914b9601d3048b009d2ebd43b3c15ee. Last checkpoint c53302a3cdb69e1a7e0ebd40025fc560c73426b699277d1dd60159308747da21. Config in both checkpoint states equals supplied config.json. The two checkpoint files differ because the final contains optimizer state, but **every float model tensor is bit-identical**, both step 4596. No earlier epoch weights supplied. Both reproduce every deployed H512 BNN tensor exactly via float64 ties-to-even round on export grid. No torch installed here; restricted tensor-only ZIP reader permits only the known OrderedDict/FloatStorage/rebuild objects and reads little endian contiguous model floats. NumPy independently implements the documented forward and rounding. This is not a GPU execution of the original trainer; tolerances below reflect observed numerical agreement.
+
+## Actual plain Float vs QAT grid vs deployed integer
+25,453 records, 19,893 distinct full FENs, same recorded C++ values from prior probe. Every integer computation matches C++ again. Plain FLOAT vs INTEGER: mean 12.9518cp, p99 50.7213cp, max 114.7280cp on this dev-derived corpus, not the Q3 validation sample. QAT-grid vs INTEGER: mean 0.4946cp, p99 0.9892cp, max 1.0001cp, within 1.1cp fidelity contract. Therefore QAT forward -> export -> C++ computation passes.
+15 H512-only discordant gross pairs:
+| mode | correct | wrong | ties | median good-bad cp |
+|---|---:|---:|---:|---:|
+| Original checkpoint, plain | 8 | 7 | 0 | 3.7483 |
+| Original checkpoint, QAT grid | 8 | 7 | 0 | 11.5655 |
+| Deployed BNN / C++ | 8 | 7 | 0 | 12 |
+Same seven negative gaps in each: 148,211,302,312,348,396,420. Zero pair sign flips across all 24 discordant gross pairs (9 H256-only 7/9 correct in all). Thus converting plain to QAT or QAT to integer is **not the source of those seven observed incorrect static rankings**. Plain to grid does change top static move in 14 of 504 full legal root-child lists (not judged; no claim that these are gross or caused by export, and QAT is the trained function). Static root ranks do not prove all played errors are training-only. The other known search/pruning mechanisms remain real.
+
+## Data provenance blocker: supplied manifest is unrelated
+Provided manifest sha 934e7ea718f70e509f0fa2c8fd297643428724db75e05f8d5d39e2719f3dc377; after CRLF->LF still 3770d0947a72b7d9e3b59a8c767381d2589caabec995ad85744409a6c3829913. Required original byte SHA d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f appears in H512 config/checkpoints/BNN and Q3. The inspected trainer source explicitly sets pack_manifest = sha256_file(Path(args.pack) / "manifest.json"), and does not compute a separate canonical logical digest. Actual training revision still needs pinning, but row-count mismatch alone rules out supplied pack: 2,025,056 train + 224,944 validation = 2.25M, teacher hash 62d46835..., compared to reported 25,108,039 + 2,849,078 = 27.96M and claimed teacher 43ee459a.... The actual manifest and raw labels remain unverified. Read-only scanner correctly rejects wrong manifest before reading shards. Do not waive this gate or assume metadata from N6-A0-pure-pack applies to 25M. Ask host to inspect exact --pack path in chain25m.sh and find matching SHA256 without modifying any files.
+
+## Strong next hypothesis: result-mixed objective versus teacher ranking
+Actual config lambda=.25, QAT true, batch 16384, 3 epochs (4596 steps), LR 0.001 -> 0.00001, no weight decay. Logs validation loss: .0076694907, .0071300642, .0068223935; last epoch still 4.315% lower. This alone does not demonstrate undertraining. The trainer targets are (1-lambda)*sigmoid(score_cp/400) + lambda*(WDL/2) for known WDL, unknown 255 stays score-only. For the 15 20k H256 proxy correctly ranked pairs, median probability separation is 0.02216. A hypothetical opposing half-point of game result contributes -0.125 at lambda=.25, sufficient to reverse **all 15** blended target gaps. No actual WDL of these game positions is known; this is objective sensitivity, not proof of actual training conflicts. The original chosen WDL weight may reward outcome prediction at the cost of teacher-score imitation; needs measured actual data. Sample audit below adds lambda sweep .0/.05/.1/.25/.5 and counts actual target sign reversals, including abs score >=100/150. MSE vs blend and score-only compares both networks on identical real train and val sample records. Synthetic label test passes; real pack not run here.
+
+## Exact next commands for host (after concurrent SPRT / resource handoff)
+Use this branch in a distinct worktree or fetch scripts without changing the existing RC1 branch. First locate true original --pack path and hash original manifest.json. Do not run training or scanner during SPRT without owner resource handoff. No need to upload 25M positions.
+```powershell
+Get-FileHash -Algorithm SHA256 "PATH_TO_ACTUAL_25M_PACK\manifest.json"
+# It must equal d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f
+python tools/n6_training_pack_audit.py --pack "PATH_TO_ACTUAL_25M_PACK" --h512 "PATH_TO_H512_BNN" --h256 "PATH_TO_C_R2_BNN" --suite diagnostics/n6-eval-role/suite.tsv --teacher-probe diagnostics/n6-training-pipeline/teacher-replay.tsv --sample-rows 4096 --summary-only --out actual-25m-pack-audit.json
+```
+Add --holdout-csv PATH to scan prospective holdout root keys. Share summary JSON, original manifest and exact generation/teacher metadata, not raw shards. Scanner hashes every declared shard and scans exact/mirrored keys. It does NOT prove game-level independence or correct full legal FEN from packed keys. Summary-only omits sampled record keys. 
+Next training experiment only after audit: compare lambda=0 vs lambda=.25 on identical verified training/validation pack, fixed same seed/steps/batch, start from exact active frozen H256 prefix expansion in both arms. One-factor comparison; evaluate score-only and outcome-mixed validation objective separately and official practical suites; no dev training. Save several checkpoints and evaluate early; don't repeat 25M scratch blindly. Separate controlled same-pack H256 scratch/H512 scratch capacity comparison if later needed. No candidate accepted until fixed-node+time+holdout+strength tests. Independent human-game-only requirement remains a policy for new training, not a claim about old selfplay corpus.
+ 
+## Reproduce independent checkpoint comparison
+```sh
+python tools/n6_training_checkpoint_numpy.py --best PATH/best.pt --final PATH/checkpoint.pt --config PATH/config.json --net PATH/h512-scratch-25m.bnn --probe h512-full-probe.tsv --pairs diagnostics/n6-training-pipeline/paired-rankings.tsv --out actual-checkpoint-audit.json
+# Full probe regenerate per previous report; compact h512-checkpoint-input.tsv is sufficient for all 24 pairs.
+python tools/n6_training_wdl_sensitivity.py --pairs diagnostics/n6-training-pipeline/paired-rankings.tsv --replay diagnostics/n6-training-pipeline/teacher-replay.tsv --out wdl-sensitivity.json
+```
+The user reports the narrow RFP guard has 24->23 gross at 25k, 24->24 at 12ms, holdout 12->12 at 25k, 12->11 at 12ms, non-regression SPRT running. Not independently re-executed here; quality goal <=8 not met. No recommendation to interrupt or merge based on these results.

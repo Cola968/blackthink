@@ -1,0 +1,2 @@
+PASS synthetic train/validation label decoding, exact+mirror matching, sampling, provenance fail-closed
+PASS WDL target sign reversals and unknown-label semantics

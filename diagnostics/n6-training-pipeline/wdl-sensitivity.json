@@ -1,0 +1,128 @@
+{
+  "n": 15,
+  "median_teacher_probability_gap": 0.022155352523732408,
+  "half_point_counterfactual_wdl_flips_at_lambda_025": 15,
+  "rows": [
+    {
+      "idx": "13",
+      "teacher_cp_good": 58,
+      "teacher_cp_bad": -48,
+      "teacher_probability_gap": 0.06615067199636654,
+      "mixed_gap_if_half_point_against_good": -0.0753869960027251,
+      "lambda_threshold_for_hypothetical_flip": 0.11684287464166622
+    },
+    {
+      "idx": "138",
+      "teacher_cp_good": 236,
+      "teacher_cp_bad": 144,
+      "teacher_probability_gap": 0.0543247116357366,
+      "mixed_gap_if_half_point_against_good": -0.08425646627319755,
+      "lambda_threshold_for_hypothetical_flip": 0.09800160536850647
+    },
+    {
+      "idx": "148",
+      "teacher_cp_good": 12,
+      "teacher_cp_bad": -2,
+      "teacher_probability_gap": 0.008749434946460077,
+      "mixed_gap_if_half_point_against_good": -0.11843792379015494,
+      "lambda_threshold_for_hypothetical_flip": 0.017197925629894514
+    },
+    {
+      "idx": "149",
+      "teacher_cp_good": 297,
+      "teacher_cp_bad": 131,
+      "teacher_probability_gap": 0.09639133103807551,
+      "mixed_gap_if_half_point_against_good": -0.052706501721443366,
+      "lambda_threshold_for_hypothetical_flip": 0.16162429938459583
+    },
+    {
+      "idx": "180",
+      "teacher_cp_good": -32,
+      "teacher_cp_bad": -40,
+      "teacher_probability_gap": 0.004989847323358276,
+      "mixed_gap_if_half_point_against_good": -0.12125761450748129,
+      "lambda_threshold_for_hypothetical_flip": 0.009881084441214808
+    },
+    {
+      "idx": "211",
+      "teacher_cp_good": 305,
+      "teacher_cp_bad": 265,
+      "teacher_probability_gap": 0.022074509617535876,
+      "mixed_gap_if_half_point_against_good": -0.1084441177868481,
+      "lambda_threshold_for_hypothetical_flip": 0.04228229727918978
+    },
+    {
+      "idx": "295",
+      "teacher_cp_good": 326,
+      "teacher_cp_bad": 301,
+      "teacher_probability_gap": 0.013450756853744417,
+      "mixed_gap_if_half_point_against_good": -0.11491193235969169,
+      "lambda_threshold_for_hypothetical_flip": 0.026196780653642785
+    },
+    {
+      "idx": "302",
+      "teacher_cp_good": 39,
+      "teacher_cp_bad": 6,
+      "teacher_probability_gap": 0.020605779079125308,
+      "mixed_gap_if_half_point_against_good": -0.10954566569065602,
+      "lambda_threshold_for_hypothetical_flip": 0.03958038866870415
+    },
+    {
+      "idx": "312",
+      "teacher_cp_good": -107,
+      "teacher_cp_bad": -161,
+      "teacher_probability_gap": 0.03280910754072813,
+      "mixed_gap_if_half_point_against_good": -0.1003931693444539,
+      "lambda_threshold_for_hypothetical_flip": 0.06157760270308478
+    },
+    {
+      "idx": "318",
+      "teacher_cp_good": -93,
+      "teacher_cp_bad": -111,
+      "teacher_probability_gap": 0.01106863664881208,
+      "mixed_gap_if_half_point_against_good": -0.11669852251339094,
+      "lambda_threshold_for_hypothetical_flip": 0.021657828039285548
+    },
+    {
+      "idx": "348",
+      "teacher_cp_good": -81,
+      "teacher_cp_bad": -117,
+      "teacher_probability_gap": 0.022155352523732408,
+      "mixed_gap_if_half_point_against_good": -0.1083834856072007,
+      "lambda_threshold_for_hypothetical_flip": 0.04243057629620953
+    },
+    {
+      "idx": "361",
+      "teacher_cp_good": 52,
+      "teacher_cp_bad": -106,
+      "teacher_probability_gap": 0.09831930928280042,
+      "mixed_gap_if_half_point_against_good": -0.05126051803789969,
+      "lambda_threshold_for_hypothetical_flip": 0.1643258169298511
+    },
+    {
+      "idx": "396",
+      "teacher_cp_good": -92,
+      "teacher_cp_bad": -132,
+      "teacher_probability_gap": 0.02451152224328057,
+      "mixed_gap_if_half_point_against_good": -0.10661635831753957,
+      "lambda_threshold_for_hypothetical_flip": 0.04673209491842499
+    },
+    {
+      "idx": "416",
+      "teacher_cp_good": -143,
+      "teacher_cp_bad": -185,
+      "teacher_probability_gap": 0.02517195767714009,
+      "mixed_gap_if_half_point_against_good": -0.10612103174214493,
+      "lambda_threshold_for_hypothetical_flip": 0.04793088684414306
+    },
+    {
+      "idx": "420",
+      "teacher_cp_good": -170,
+      "teacher_cp_bad": -197,
+      "teacher_probability_gap": 0.01601610665034614,
+      "mixed_gap_if_half_point_against_good": -0.1129879200122404,
+      "lambda_threshold_for_hypothetical_flip": 0.031037997542969518
+    }
+  ],
+  "warning": "The WDL of these hypothetical child positions is not available; this is sensitivity only, not a measured training-label reversal."
+}

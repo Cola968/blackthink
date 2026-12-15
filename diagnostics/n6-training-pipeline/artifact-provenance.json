@@ -1,0 +1,67 @@
+{
+  "zip_sha256": "cc10837ae133c2265f7cae78dc8c1704aca82b520bd75abf9d7f9cea5b8b3c88",
+  "files_verified": true,
+  "hashes": {
+    "best.pt": "25bc6b96c848829d83b64f56fe261f121914b9601d3048b009d2ebd43b3c15ee",
+    "checkpoint.pt": "c53302a3cdb69e1a7e0ebd40025fc560c73426b699277d1dd60159308747da21",
+    "config.json": "8a1e7263baeea15b43240a43125f89c6de9f27fbcf3d63503ad46446fedbb2bd",
+    "metrics.jsonl": "c13dd8af9b35d129a1805634644143ec3fc2ea7924a4fb62a2dca120c8950e26",
+    "manifest.json": "934e7ea718f70e509f0fa2c8fd297643428724db75e05f8d5d39e2719f3dc377",
+    "h512-scratch-25m-q3-export-report.json": "847355be7d5caa9c06e0573dc80f9ddd9d19e6fd0c3a6c8fa6b995eb000f970a"
+  },
+  "expected_manifest_sha256": "d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f",
+  "provided_manifest_sha256": "934e7ea718f70e509f0fa2c8fd297643428724db75e05f8d5d39e2719f3dc377",
+  "provided_manifest_lf_sha256": "3770d0947a72b7d9e3b59a8c767381d2589caabec995ad85744409a6c3829913",
+  "provided_manifest_rows": {
+    "train": 2025056,
+    "validation": 224944
+  },
+  "provided_manifest_teacher_net_sha256": "62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19",
+  "provided_manifest_status": "pure-teacher experimental, not externally accepted",
+  "reported_actual_rows": {
+    "train": 25108039,
+    "validation": 2849078
+  },
+  "provided_manifest_matches": false,
+  "training_config": {
+    "arch": "BT-A2",
+    "batch": 16384,
+    "bucket_scheme": 1,
+    "device_type": "cuda",
+    "epochs": 3,
+    "hidden": 512,
+    "lambda": 0.25,
+    "lr": 0.001,
+    "lr_final_ratio": 0.01,
+    "numpy": "2.5.3",
+    "pack_manifest_sha256": "d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f",
+    "qat": true,
+    "seed": 6,
+    "shuffle": "chunk-v1",
+    "stream_chunk_rows": 262144,
+    "torch": "2.15.0+cu132",
+    "train_shard_limit": 0,
+    "weight_decay": 0.0
+  },
+  "validation_by_epoch": [
+    {
+      "epoch": 1,
+      "step": 1532,
+      "val_loss": 0.007669490658222651
+    },
+    {
+      "epoch": 2,
+      "step": 3064,
+      "val_loss": 0.007130064153437741
+    },
+    {
+      "epoch": 3,
+      "step": 4596,
+      "val_loss": 0.006822393458881416
+    }
+  ],
+  "relative_validation_loss_decrease_epoch1_to3": 0.11045025505481791,
+  "relative_last_epoch_validation_loss_decrease": 0.04315118180360026,
+  "training_log_steps": 4596,
+  "consumed_rows": 75300864
+}

@@ -22,7 +22,7 @@ The current RC1 source had a concrete diagnostic-only defect: `DiagNoLMR` was as
 
 - Corrected on this branch in `src/search.cpp` (commit `45fcfe9d6da0ca4ed009c5475058ac7e99b62fca`): apply the zero-reduction override once after both integer/fractional rounding paths and before the search uses the reduction.
 - Added a structural regression guard `tests/test_diag_no_lmr_fractional_source.py` (commit `6d3fb0c6e16d541d27f7ce7cbd9bff47cb3fa1f1`).
-- The structural guard passed 1/1 against an isolated copy of the RC1 source with Python 3.12. This is not a C++ build or runtime proof; the required compiled trace check remains open.
+- The structural guard passed 1/1 against an isolated copy of the RC1 source with Python 3.12. The exact branch source was also checked directly at blob `532d161bc800ae36df79cf764b8b95ab6304b4dc`: the single `DiagNoLMR` override is after both integer/fractional branches and before ThreatLMR, so the diagnostic bypasses both reduction modes. This is still not a C++ build or runtime proof; the required compiled trace check remains open.
 - No production search heuristic was changed by this patch. It only repairs the diagnostic ablation control.
 
 Prior screens are retained as negatives: BadCaptOrder=2 stayed 24/504 with 3 rescues/3 new gross errors; completed-iteration Root History screened 22/504 from 24/504 but only 4 rescues/2 new errors (exact McNemar p=.6875), no holdout or strength test. Neither is adopted.

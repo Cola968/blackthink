@@ -50,7 +50,7 @@ struct SearchParams {
   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
-  int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+  int corr_hist = 0;     // 1 main search only (legacy), 2 also correct qsearch stand pat (experimental)
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
   int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
@@ -64,6 +64,8 @@ struct SearchParams {
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
+  int tt_eval_veto = 0;  // experimental: veto optimistic RFP/NMP with a recent contradicting TT bound
+  int q_pv_tt_guard = 0; // experimental: no score cutoff from TT in open-window qsearch
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move

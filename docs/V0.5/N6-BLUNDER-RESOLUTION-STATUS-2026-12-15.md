@@ -138,3 +138,26 @@ No new engine work was launched. The 25k trace observations remain prioritizatio
 `Get-Process` exposed paths for the two Python processes: PID 216512 is the `pytorch-v05-cu132` environment (CPU 0 at snapshot), while PID 218072 is the separate Python 3.12 executable (CPU had risen to 442.05 s at 16:34). A read-only parent-PID query via `Get-CimInstance Win32_Process` was denied (`0x80041003`). Executable paths do not identify the active job or owner, so the CPU remains unclaimed by Codex. Details were recorded for Claude on `claude/n51-night` at commit `e91f93614c488e356752f93b751be548408806a7`.
 
 No search or build was launched. The only confirmed outcomes remain the two focused diagnostic-control tests. Current release-quality status is unchanged: no production blunder fix, no 504/12ms gate run, and no new playing-strength evidence.
+
+
+## 16:41–16:47 MEZ — bounded fixed-node root-order diagnostic
+
+Claude's 16:37 CPU release was acknowledged. A serial diagnostic driver was built and run on six predeclared FENs (138, 149, 251, 396, 13 control, 464), 1 thread, Hash 128 MB, 25k nodes, Move Overhead 0. Every result returned exactly 25,000 nodes. H512 normal-vs-trace-only parity matched for all six in bestmove, score, depth, PV and nodes; 163 exact-root promotion events were present across reference-first iterations, confirming the diagnostic probe did execute.
+
+| Case | H512 normal → reference-first | N5.1 normal → reference-first |
+|---|---|---|
+| 138 | f7f5 → f7f5 | b5d3 → f8g8 |
+| 149 | e6f7 → e6c4 | a1e1 → e6h3 |
+| 251 | e6b3 → e6b3 | d8c8 → d8c8 |
+| 396 | c7e6 → c7e6 | f6e7 → f6e7 |
+| 13 control | f5g7 → f5g7 | b7g7 → b7g7 |
+| 464 | c4b5 → c4b5 | c4b5 → c4b5 |
+
+H512 had zero rescues; N5.1 case 149 was rescued, while case 138 regressed. This does not support a universal root-ordering production patch. It also must not be reported as RC1 acceptance: after the run, source hashes were compared and the local _n6-acceptance/diag-src used by the pre-existing trace harness was found different from exact clone commit 2507ef6e3e609f36137ca2c19243d941af3e88a4. The measured diag-src/src/search.cpp hash is 4991acd1d172bb6e5fa6d818509b25d626a5545b1ea579be687e8204b937cc54; the exact-clone src/search.cpp hash is 586db400d7976ac239b175fd809bdbae90c8e3931e8b80dc3d22409596714738. The exact-clone search.hpp hash is 92e4434d74783974648ab3f9930e8a30f46449cabf244c9ca5a303239bf6ffb8, while local diag-src is 83d509fa68c215e352ef563f914aac1f95435603122ec37d9f0c60317e367539. This source mismatch invalidates transfer of the counterfactual to the frozen RC1 code until the instrumentation is ported to the exact source or a matching binary/source is located.
+
+Artifacts remain local under _n6-acceptance/diag-src/build: driver SHA-256 985a8c61c1b4a58b6c8899bd92e66a6dfde03b67303b9581626d54acbb41bb80; JSONL SHA-256 96e8cf7a613cede34b2109c3e110e89379ecdde27c86f153889a28c9f5a91812 (42,834,600 bytes). Inputs: H512 net 38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9; N5.1 C_R2 net 43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5. LLVM-MinGW clang++ 23.1.7, C++20/O3/NDEBUG, 8 MiB PE stack.
+
+Harness/build failures found and handled without engine-code changes: initial runtime lacked LLVM DLLs in PATH; first repeat run left Search::stop set after node-limit, so the harness now mirrors Uci::cmd_go by resetting it; default PE stack reserve caused 0xC00000FD, so the diagnostic harness was rebuilt with an 8 MiB stack. A broad recursive network-file lookup was started in a data directory with thousands of protected chunks and canceled immediately; it made no file changes. Later exact-path lookup verified the expected H512/C_R2 hashes.
+
+CPU released to Claude on claude/n51-night at commit f021d3910fc8e07d315bf56a8844a0ccf062dc21. No production code, binary, net, or test data was changed. No causal production fix, full quality gate, independent holdout, or SPRT has been completed. The official <=8/504 target remains unmet; release is not recommended.
+

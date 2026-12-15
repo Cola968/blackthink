@@ -1,0 +1,11 @@
+test_corrupted_pair_and_prefix (test_n6_teacher_guard.GuardTests.test_corrupted_pair_and_prefix) ... ok
+test_exact_init_and_float_grid (test_n6_teacher_guard.GuardTests.test_exact_init_and_float_grid) ... ok
+test_integer_export_guard_and_pack_tamper (test_n6_teacher_guard.GuardTests.test_integer_export_guard_and_pack_tamper) ... ok
+test_real_weights_when_supplied (test_n6_teacher_guard.GuardTests.test_real_weights_when_supplied) ... ok
+test_validation_guard_rejects_worse_unchanged_large_drift (test_n6_teacher_guard.GuardTests.test_validation_guard_rejects_worse_unchanged_large_drift) ... ok
+test_decay_mask_restore_and_anchor (test_n6_teacher_guard_torch.TorchGuardTests.test_decay_mask_restore_and_anchor) ... skipped 'PyTorch unavailable; run on training host'
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.425s
+
+OK (skipped=1)

@@ -164,7 +164,7 @@ bool Uci::command(const std::string& line) {
     send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.hybrid() ? "NNUE+classical" : "NNUE") : "classical") + ")");
     if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
   } else if (tok == "accmismatch") {  // diagnostic: incremental-vs-refresh accumulator mismatches counted since DiagVerifyAcc was enabled
-    send("info string accmismatch " + std::to_string(Evaluator::verify_mismatches()));
+    send("info string accmismatch " + std::to_string(Evaluator::verify_mismatches()) + " checks " + std::to_string(Evaluator::verify_checks()) + " outputmismatch " + std::to_string(Evaluator::verify_output_mismatches()) + " simd " + std::to_string(nnue::simd_enabled()));
   } else if (tok == "see") {  // diagnostic: exact static exchange value of a legal move
     std::string mv;
     is >> mv;

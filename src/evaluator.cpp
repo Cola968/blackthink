@@ -7,11 +7,14 @@ namespace bt {
 namespace {
 std::atomic<bool> g_verify{false};
 std::atomic<long> g_mismatches{0};
+std::atomic<long> g_eval_checks{0}, g_output_mismatches{0};
 std::atomic<bool> g_finny{true};
 }  // namespace
 void Evaluator::set_finny(bool on) { g_finny = on; }
-void Evaluator::set_verify(bool on) { g_verify = on; if (on) g_mismatches = 0; }
+void Evaluator::set_verify(bool on) { g_verify = on; if (on) { g_mismatches = 0; g_eval_checks = 0; g_output_mismatches = 0; } }
 long Evaluator::verify_mismatches() { return g_mismatches; }
+long Evaluator::verify_checks() { return g_eval_checks; }
+long Evaluator::verify_output_mismatches() { return g_output_mismatches; }
 
 void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
   net_ = std::move(net);
@@ -142,6 +145,10 @@ int Evaluator::evaluate(const Position& pos) const {
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
+  if (g_verify.load(std::memory_order_relaxed)) {
+    ++g_eval_checks;
+    if (v != nnue::evaluate_scalar(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme))) ++g_output_mismatches;
+  }
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
   return hybrid_ ? v + bt::evaluate(pos) : v;
 }

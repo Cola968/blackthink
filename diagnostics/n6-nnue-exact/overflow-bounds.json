@@ -1,0 +1,11 @@
+{
+  "hidden": 512,
+  "features": 6144,
+  "max_acc_conservative_bound": 6504,
+  "acc_int16_limit": 32767,
+  "max_l1weight": 13,
+  "max_avx2_mul16_abs": 3315,
+  "max_avx2_lane_abs_bound": 24449400,
+  "int32_limit": 2147483647,
+  "max_output_bias": 136567
+}

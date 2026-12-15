@@ -1,0 +1,9 @@
+{
+  "searches": 36,
+  "checks": 2271499,
+  "acc_mismatch": 0,
+  "output_mismatch": 0,
+  "simd_enabled": 36,
+  "fresh_move_depth_score_reported_node_parity": 36,
+  "differences": []
+}

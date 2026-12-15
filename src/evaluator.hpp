@@ -26,6 +26,8 @@ class Evaluator {
   // Benchmark switch: off = every king-bucket change recomputes from the bias (no Finny reuse). Process-wide, default on; results are identical either way.
   static void set_finny(bool on);
   static long verify_mismatches();
+  static long verify_checks();
+  static long verify_output_mismatches();
 
   void reset(const Position& root);          // full refresh; clears the stack
   void push(const Position& before, Move m); // call BEFORE Position::make(m)

@@ -1,0 +1,119 @@
+{
+  "status": "OFFLINE_SCREEN_ONLY",
+  "features": [
+    "static_cp",
+    "us_attacked_p",
+    "us_attacked_n",
+    "us_attacked_b",
+    "us_attacked_r",
+    "us_attacked_q",
+    "us_hanging_p",
+    "us_hanging_n",
+    "us_hanging_b",
+    "us_hanging_r",
+    "us_hanging_q",
+    "us_king_ring",
+    "us_pinned_attacked",
+    "them_attacked_p",
+    "them_attacked_n",
+    "them_attacked_b",
+    "them_attacked_r",
+    "them_attacked_q",
+    "them_hanging_p",
+    "them_hanging_n",
+    "them_hanging_b",
+    "them_hanging_r",
+    "them_hanging_q",
+    "them_king_ring",
+    "them_pinned_attacked"
+  ],
+  "sha256": {
+    "synthetic-features.csv": "b933e064a37481be0d755516a4ecfa1ef3a0476e750e094e48308356eca3c8e2",
+    "synthetic-meta.csv": "c9bc8c84c07be1a4eb7462a04618f0b2ca598801940cd40d568c988e83f9eb2d"
+  },
+  "models": {
+    "calibration": {
+      "intercept": 3.0607925908942573,
+      "coefficients": [
+        1.0172548180088474
+      ]
+    },
+    "threat": {
+      "intercept": 0.0758543475376321,
+      "coefficients": [
+        0.987868718595927,
+        0.33915484191441175,
+        0.2463871697384559,
+        -0.15179410959214537,
+        0.21891523339099825,
+        -0.018361291683808807,
+        -0.26942918736258364,
+        0.11771496550891206,
+        0.022814069051971118,
+        -0.03485242910980394,
+        -0.5741767443578424,
+        44.97663947319005,
+        -0.015503623527043868,
+        -0.6850423046973141,
+        0.11132734970232974,
+        0.08473567724016573,
+        0.12517107275242176,
+        0.09998988516853666,
+        -0.06442172980042012,
+        -0.2932838636753099,
+        -0.22498005666061066,
+        0.10935416574972315,
+        -0.051061278168987534,
+        -39.252692624900625,
+        0.007281494851748552
+      ]
+    }
+  },
+  "metrics": {
+    "train": {
+      "raw": {
+        "n": 100,
+        "mae_cp": 39.05,
+        "rmse_cp": 48.78268135311957,
+        "abs_error_ge_150cp": 0.0
+      },
+      "calibration": {
+        "n": 100,
+        "mae_cp": 38.27127707664479,
+        "rmse_cp": 48.49025188653821,
+        "abs_error_ge_150cp": 0.0
+      },
+      "threat": {
+        "n": 100,
+        "mae_cp": 1.5785309389628117,
+        "rmse_cp": 1.903563504284058,
+        "abs_error_ge_150cp": 0.0
+      }
+    },
+    "val": {
+      "raw": {
+        "n": 60,
+        "mae_cp": 37.083333333333336,
+        "rmse_cp": 47.42977264686532,
+        "abs_error_ge_150cp": 0.0
+      },
+      "calibration": {
+        "n": 60,
+        "mae_cp": 37.00016562825162,
+        "rmse_cp": 47.54868091767558,
+        "abs_error_ge_150cp": 0.0
+      },
+      "threat": {
+        "n": 60,
+        "mae_cp": 1.7754585671868979,
+        "rmse_cp": 2.0848050585107134,
+        "abs_error_ge_150cp": 0.0
+      }
+    }
+  },
+  "limitations": [
+    "Labels are searched STM scores, not exact static truth.",
+    "Canonical keys and exclusion of suites must be verified upstream.",
+    "No search performance, Elo, or release claim."
+  ]
+}

@@ -1,5 +1,7 @@
 #include "see.hpp"
 #include "eval.hpp"
+#include "movegen.hpp"
+#include <algorithm>
 
 namespace bt {
 namespace {
@@ -80,6 +82,31 @@ U64 attackers_to(const Position& p, int sq, U64 occ) {
   }
   return a&occ;
 }
+// A promotion during an exchange changes both the immediate gain and the
+// value of the piece exposed to the next capture. On the rare promotion-rank
+// paths use legal same-square captures, with each side free to stop. This
+// avoids applying the ordinary swap-threshold early exits to promotion gains.
+int capture_gain(const Position& p, Move m) {
+  const int victim = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN]
+                   : m.is_capture() ? value_of(p.piece_on(m.to())) : 0;
+  return victim + (m.is_promo() ? PIECE_VALUE[m.promo_type()] - PIECE_VALUE[PAWN] : 0);
+}
+int promotion_exchange(Position& p, int to) {
+  MoveList moves;
+  generate_legal_tactical(p, moves);
+  int best = 0;
+  for (Move m : moves) {
+    if (!m.is_capture() || m.to() != to) continue;
+    int gain = capture_gain(p, m);
+    if (gain <= best) continue;  // the other side can always stop at zero
+    Undo u;
+    p.make(m, u);
+    const int value = gain - promotion_exchange(p, to);
+    p.unmake(m, u);
+    best = std::max(best, value);
+  }
+  return best;
+}
 }  // namespace
 
 bool see_ge(const Position& pos, Move m, int threshold) {
@@ -109,11 +136,17 @@ bool see_ge(const Position& pos, Move m, int threshold) {
   // lose/keep for the result to stay >= threshold; walk the capture sequence on `to`.
   int balance = gain - threshold;  // margin we have if the opponent can no longer recapture
   if (balance < 0) return false;
-  balance = on_target - balance;   // after the opponent recaptures: what we must win back
-  // N6: when the target is the opponent's promotion rank a recapturing pawn also gains (queen - pawn), so "the recapture cannot hurt" is not decidable
-  // from the piece values alone: run the sequence.
-  const bool opp_promotes_on_target = (us == WHITE ? to < 8 : to >= 56) && (attackers_to(pos, to, occ) & pos.pieces(~us, PAWN)) != 0;
-  if (balance <= 0 && !opp_promotes_on_target) return true;
+  const Color promotion_side = to >= 56 ? WHITE : BLACK;
+  if ((to < 8 || to >= 56) &&
+      (leapers.pawns[promotion_side][to] & pos.pieces(promotion_side, PAWN) & occ)) {
+    // The trigger excludes the initial mover and captured en passant pawn.
+    Position copy = pos;
+    Undo u;
+    copy.make(m, u);
+    return gain - promotion_exchange(copy, to) >= threshold;
+  }
+  balance = on_target - balance;
+  if (balance <= 0) return true;
 
   U64 attackers = attackers_to(pos, to, occ);
   Color stm = ~us;
@@ -142,10 +175,7 @@ bool see_ge(const Position& pos, Move m, int threshold) {
       // the king may only capture when the other side has no attacker left
       return (attackers & pos.occupied(~stm)) ? bool(result ^ 1) : bool(result);
     }
-    // A pawn capturing onto its last rank promotes: it gains (queen - pawn) at once and the queen is then at risk,
-    // which nets out to risking only the pawn value (N6: promotion inside the capture sequence was ignored).
-    const bool promo_capture = pt == PAWN && (stm == WHITE ? to >= 56 : to < 8);
-    balance = (promo_capture ? PIECE_VALUE[PAWN] : value_of(make_piece(stm, pt))) - balance;
+    balance = value_of(make_piece(stm, pt)) - balance;
     if (balance < result) break;
     occ ^= 1ULL << sq;  // remove the capturing piece; this can uncover sliders behind it
     const int d = rays.direction[to][sq];

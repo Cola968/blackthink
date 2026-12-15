@@ -52,3 +52,33 @@ The earlier disk query returned no usable value; a subsequent read-only .NET Dri
 ## Current decision
 
 No blunder has yet been causally fixed in this turn. No candidate meets ≤8/504; RC1 remains reported at 24/504. The confirmed H512 +52.6 Elo result remains tied only to the frozen original H512-vs-N5.1 experiment. Release is not recommended.
+
+## 16:14–16:17 MEZ — exact-branch runtime verification
+
+The Windows checkout now exists in the separate directory `_codex_n6_blunder_src` and is pinned at exact branch commit `2507ef6e3e609f36137ca2c19243d941af3e88a4`. Network cloning initially failed in the restricted environment; the approved GitHub fetch path then enabled an exact shallow clone. The unrelated dirty checkout was left untouched.
+
+CMake/CTest were not installed, so the focused tests were compiled directly with the core file list from that commit's `CMakeLists.txt`:
+
+```powershell
+$compiler = 'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\llvm-mingw-20261202-ucrt-x86_64\bin\clang++.exe'
+$env:PATH = (Split-Path -Parent $compiler) + ';' + $env:PATH
+$core = @('src/position.cpp','src/movegen.cpp','src/eval.cpp','src/search.cpp','src/see.cpp','src/tt.cpp','src/uci.cpp','src/nnue.cpp','src/sha256.cpp','src/evaluator.cpp')
+& $compiler -std=c++20 -O3 -DNDEBUG -pthread -Isrc tests/test_n6_diag_tt.cpp $core -o _build_diag/test_n6_diag_tt.exe
+& .\_build_diag\test_n6_diag_tt.exe
+& $compiler -std=c++20 -O3 -DNDEBUG -pthread -Isrc tests/test_n6_diag_lmr.cpp $core -o _build_diag/test_n6_diag_lmr.exe
+& .\_build_diag\test_n6_diag_lmr.exe
+```
+
+Compiler: LLVM-MinGW clang++ 23.1.7; test binaries were built serially. Results:
+- `test_n6_diag_tt`: PASS, output `No cache: 0; TT enabled: 1234; DiagNoTTCut=1: 0`. This directly verifies that the qsearch diagnostic bypass ignores a seeded exact TT value and returns the uncached result.
+- `test_n6_diag_lmr`: PASS on two FENs. With no-LMR diagnostic enabled, integer and fractional configurations matched exactly in node count, bestmove, score and PV: 80,302 nodes and 267,144 nodes. The fractional-LMR-on controls searched 25,761 and 83,931 nodes, so the test confirms both that the bypass is effective and that the ordinary fractional-LMR control remains active.
+
+These are corrections to diagnostic ablations, not fixes to production move selection. They do not prove any of the 24 RC1 blunders has been causally explained or repaired, and do not establish the <=8/504 gate or a playing-strength gain. No 504-suite run, Stockfish analysis, match, or training was launched. CPU was returned to Claude at 16:17 MEZ; handoff is documented on `claude/n51-night` commit `86b96c23a39841586e3c17444473de7137204c2c`.
+
+## Updated next steps
+
+1. Use the corrected LMR and TT ablations on a predeclared subset of persistent quiet-reference misses only when Claude explicitly releases the next CPU window.
+2. Check diagnostic-off parity against a freshly built unmodified-parent executable before interpreting any move changes.
+3. Continue the static causal analysis of available per-miss traces; require a trace-supported mechanism and one-rule-at-a-time counterfactual before proposing a production change.
+4. The diagnosed WDL target reversals remain a plausible training-objective mechanism, not a confirmed cause for individual errors. No training is approved or started.
+5. No release or production change is recommended.

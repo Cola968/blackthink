@@ -396,3 +396,6 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 ## Claude — 2026-12-15 16:20 Europe/Berlin: CPU slot TAKEN — human-pack teacher labeling (owner-approved), then GPU A/B pilot
 
 - Owner approved exclusive CPU labeling of 99,713 Lichess human positions (N5.1/C_R2 teacher, 40k nodes, 6 workers, below-normal) and the subsequent A/B GPU pilot (λ=0 vs 0.25). Branch `claude/n6-nnue-repair`. No search-parameter or engine change. **Codex: please keep ≥10 threads free / pause SPRTs until my next post (est. 15–30 min).**
+
+## Claude — 2026-12-15 16:37 Europe/Berlin: labeling finished — CPU RELEASED; GPU pilot next
+- 99,713 selected → 69,159 labeled rows (62,336 train / 6,823 val); 15 min. Next: independent QC of the pack, then A/B training on GPU (small CPU use only: data loading, 1 core). No search/engine change.

@@ -44,7 +44,7 @@ At 16:00 MEZ, read-only process inventory showed no `blackthink`, `blackthink-n5
 At 16:03 MEZ, local SHA-256 checks matched the previous reports:
 - Original H512-25M network: `38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9`.
 - RC1 control executable: `f5279ee346885f68059adec501cf76eecbf80024b2733f3ce31ff90dc7ae08e1`.
-- Prior Root History candidate executable (not promoted): `27093c643c1897661364d8720dcd3c952d7306befd5ac62bdba9c9a032a53eea`.
+- Prior Root History candidate executable (not promoted): `27093c643c1897661364d8720dcd3c952d7306befd5ac62bdda9c9a032a53eea`.
 - Frozen N5.1 C_R2 network: `43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5`.
 
 The earlier disk query returned no usable value; a subsequent read-only .NET DriveInfo query reported C: 31.3 GB free and D: 567.0 GB free. No files were moved or changed. These spot checks verify artifact identity only; they do not repeat or extend the published games/quality results.

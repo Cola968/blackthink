@@ -196,7 +196,12 @@ def ordered_decision(penta_by_idx, elo0, elo1, alpha=0.05, beta=0.05, min_pairs=
     return t.verdict(), t.pairs_used, t.llr_at, t.next
 
 
-def play(engines, cand_white, opening, base, inc, nodes=None):
+def terminal_outcome(board, claim_draw=True):
+    """Return terminal result, optionally including claimable threefold/50-move draws."""
+    return board.outcome(claim_draw=claim_draw)
+
+
+def play(engines, cand_white, opening, base, inc, nodes=None, claim_draw=True):
     """engines: dict 'candidate'/'baseline' -> SimpleEngine. Returns (board, result, reason)."""
     board = chess.Board()
     for mv in opening.split():
@@ -206,7 +211,7 @@ def play(engines, cand_white, opening, base, inc, nodes=None):
     clock = {chess.WHITE: base, chess.BLACK: base}
     game_id = object()  # new object -> python-chess sends ucinewgame
     while True:
-        outcome = board.outcome(claim_draw=True)
+        outcome = terminal_outcome(board, claim_draw)
         if outcome:
             return board, outcome.result(), outcome.termination.name.lower(), None
         side = board.turn
@@ -246,6 +251,8 @@ def main():
                     help="no SPRT decision before this many pairs (the normal approximation is unreliable for tiny "
                          "samples; runs made before 2026-12-07 used 10)")
     ap.add_argument("--no-sprt-stop", action="store_true", help="play all pairs even after a bound is crossed")
+    ap.add_argument("--claim-draw", action=argparse.BooleanOptionalAction, default=True,
+                    help="auto-claim claimable draws (default preserves legacy behavior; --no-claim-draw disables)")
     ap.add_argument("--pgn")
     ap.add_argument("--state", help="JSONL file with one line per finished pair; a restarted run resumes from it "
                                     "(game play and statistics are unchanged)")
@@ -265,6 +272,8 @@ def main():
         records, dropped = load_state(a.state)
         if any(r.get("nodes") != a.nodes for r in records.values()):
             ap.error("state belongs to a different node/time mode; use a separate --state file")
+        if any(r.get("claim_draw", True) != a.claim_draw for r in records.values()):
+            ap.error("state belongs to a different claim_draw setting; use a separate --state file")
         for idx, r in sorted(records.items()):
             done_idx.add(idx)
             stats.penta[r["penta"]] += 1
@@ -319,7 +328,7 @@ def main():
         pts = 0.0
         game_points, forfeits, pgns = [], [], []
         for cand_white in (True, False):
-            board, result, reason, forfeiter = play(eng, cand_white, opening, base, inc, nodes=a.nodes)
+            board, result, reason, forfeiter = play(eng, cand_white, opening, base, inc, nodes=a.nodes, claim_draw=a.claim_draw)
             score = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}[result]
             cand_pts = score if cand_white else 1.0 - score
             pts += cand_pts
@@ -327,7 +336,7 @@ def main():
             if forfeiter:
                 forfeits.append(forfeiter)
             g = chess.pgn.Game.from_board(board)
-            g.headers.update({"Event": "Blackthink SPRT", "Round": f"{idx + 1}.{1 if cand_white else 2}",
+            g.headers.update({"Event": "Blackthink SPRT", "ClaimDraw": str(a.claim_draw).lower(), "Round": f"{idx + 1}.{1 if cand_white else 2}",
                               "White": "candidate" if cand_white else "baseline",
                               "Black": "baseline" if cand_white else "candidate",
                               "Result": result, "Termination": reason, "TimeControl": "-" if a.nodes is not None else a.tc})
@@ -335,6 +344,7 @@ def main():
                 g.headers["NodeLimit"] = str(a.nodes)
             pgns.append(str(g))
         rec = {"idx": idx, "penta": int(round(pts * 2)), "game_points": game_points, "forfeits": forfeits,
+               "claim_draw": a.claim_draw,
                "pgn": pgns}
         if a.nodes is not None:
             rec["nodes"] = a.nodes
@@ -360,7 +370,7 @@ def main():
     print(f"candidate {a.candidate} {a.cand_opt or ''}\nbaseline  {a.baseline} {a.base_opt or ''}")
     mode = f"nodes {a.nodes} per move (no chess clocks)" if a.nodes is not None else f"tc {a.tc}"
     print(f"{mode}, concurrency {a.concurrency}, openings {a.openings} ({len(openings)}), max pairs {a.max_pairs}, "
-          f"SPRT elo0={a.elo0} elo1={a.elo1} alpha={a.alpha} beta={a.beta} min_pairs={a.min_pairs}", flush=True)
+          f"claim_draw={a.claim_draw}, SPRT elo0={a.elo0} elo1={a.elo1} alpha={a.alpha} beta={a.beta} min_pairs={a.min_pairs}", flush=True)
     if seq.decision and not a.no_sprt_stop:
         stop.set()  # the resumed state already decided the test
     t0 = time.time()

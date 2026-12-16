@@ -5,10 +5,10 @@ Status: preparation only. No engine build or match was started while Claude's ex
 ## Live baseline and resource ownership
 
 - Live orchestrator state: `work\gen2-run\auto\state.json`.
-- At 2026-12-16 20:40 MEZ, the state named Claude as owner, `external-stash-37` as the active stage, and `paused=false`; `cpu_window.json` also named Claude, with `next_owner=claude`. At 20:46 the active stage advanced to `external-stash-33`; no CPU handoff had occurred.
+- At 2026-12-16 20:52 MEZ, `cpu_window.json` named Claude as owner for `external-stash-30`, with `next_owner=claude`, `paused=false`, and an active child PID recorded by the orchestrator. I did not signal, pause, or stop it.
 - Champion promoted at 20:37 MEZ: H512-A5, SHA-256 `9d1bf0e58a224f9d66883c68adb0df523a7f3b4c6f2f39495f49e2d3488d5b67`.
 - A5 versus C4: fixed-node H1 at pair 334, +29.7 Elo [9.0, 50.6], LLR +3.00; STC 3+0.03 H1 at pair 300, +30.2 [9.1, 51.5], LLR +2.95; 0 forfeits. These are campaign results, not an independent Codex confirmation.
-- The active external test is A5 versus Stash 37, 10+0.1, 1 thread, 64 MB, 50-pair cap, concurrency 8. This sprint does not duplicate it.
+- The live state at 20:52 MEZ was A5 external calibration versus Stash 30. The current stage is owned by Claude; Codex does not duplicate it.
 
 The current local coordination surface is `gen2-run\auto\cpu_window.json` plus the orchestrator's `PAUSE` / `CODEX_WINDOW` protocol documented in `docs/V0.5/N6-H512-SEARCH-COORDINATION-2026-12-14.md` on `claude/n51-night`. The policy says Claude owns scheduling. A PAUSE request does not release the active child; do not start a match until state and process evidence show that child has exited and Claude has handed off the slot.
 
@@ -32,7 +32,7 @@ These are architectural differences, not evidence that copying a reference value
 
 ## Isolated candidate prepared on `codex/n6-time-soft-budget-20261216`
 
-The proposed UCI parameter is `SoftTimePct`, default 50, bounds 25â€“125. The stop check becomes `elapsed >= soft_ms * SoftTimePct / 100 * tm_scale`. At the default 50, behavior remains equivalent to the current `/2`; `go movetime` stays unchanged because the existing check excludes `limits.movetime >= 0`; hard-limit, stop, ponder and mate handling remain unchanged. No candidate is promoted by the option being exposed.
+The proposed UCI parameter is `SoftTimePct`, default 50, bounds 25–125. The stop check becomes `elapsed >= soft_ms * SoftTimePct / 100 * tm_scale`. At the default 50, behavior remains equivalent to the current `/2`; `go movetime` stays unchanged because the existing check excludes `limits.movetime >= 0`; hard-limit, stop, ponder and mate handling remain unchanged. No candidate is promoted by the option being exposed.
 
 After the CPU handoff:
 

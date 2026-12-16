@@ -6,7 +6,7 @@ Control files in <root>/auto: PAUSE (no new stage starts, running child continue
 """
 FIXED_LIMIT = 3000   # s wall limit fixed-node SPRT (typ. ~1100 s)
 STC_LIMIT = 3600     # s wall limit STC SPRT (typ. ~700-1500 s)
-EXT_PAIRS = 50; EXT_LIMIT = 4800; SPSA_ITERS = 50; SPSA_LIMIT = 9000
+EXT_PAIRS = 50; EXT_LIMIT = 4800; SPSA_ITERS = 400; SPSA_LIMIT = 7200
 import argparse, ctypes, hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
@@ -162,15 +162,15 @@ class Auto:
             def opts(sign): return [f'{n}={int(round(min(P[n][2], max(P[n][1], th[n] + sign * d[n] * P[n][3]))))}' for n in P]
             st = s.R / 'sprt' / f'spsa-{k}-{it}'
             cmd = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', s.rc1, '--cand-opt', f'EvalFile={ch["bnn"]}', '--cand-opt', 'Hash=64',
-                   '--base-opt', f'EvalFile={ch["bnn"]}', '--base-opt', 'Hash=64', '--openings', s.openings, '--tc', '3+0.03', '--concurrency', '8',
-                   '--max-pairs', '32', '--min-pairs', '32', '--no-sprt-stop', '--elo0', '0', '--elo1', '15', '--alpha', '.05', '--beta', '.05',
+                   '--base-opt', f'EvalFile={ch["bnn"]}', '--base-opt', 'Hash=64', '--openings', s.openings, '--nodes', '30000', '--concurrency', '8',
+                   '--max-pairs', '8', '--min-pairs', '8', '--no-sprt-stop', '--elo0', '0', '--elo1', '15', '--alpha', '.05', '--beta', '.05',
                    '--state', str(st) + '.jsonl', '--pgn', str(st) + '.pgn']
             for kv in opts(1): cmd += ['--cand-opt', kv]
             for kv in opts(-1): cmd += ['--base-opt', kv]
-            s.run(f'spsa-{k}-{it}', cmd, str(st) + '.log', limit=900)
+            s.run(f'spsa-{k}-{it}', cmd, str(st) + '.log', limit=300)
             num = s.verdict(str(st) + '.log')[2]
             if not num: continue
-            g = max(-1.0, min(1.0, num['elo'] / 30.0))
+            g = max(-1.0, min(1.0, num['elo'] / 80.0))  # 8 pairs per iteration are noisy: damped sign-like step
             for n in P: th[n] = min(P[n][2], max(P[n][1], th[n] + eta * g * d[n] * P[n][3]))
             s.L(f'SPSA it {it}: d_elo {num["elo"]:+.1f} theta {({n: round(v, 1) for n, v in th.items()})}')
         final = [f'{n}={int(round(v))}' for n, v in th.items()]
@@ -362,7 +362,8 @@ class Auto:
             s.mark(G, 'trainpack')
         # candidates of this generation. A: recipe C (init h512-p16).  W: warm start from the champion at generation start (controlled A/B, same data/epochs/lr)
         if 'recipes' not in G:
-            G['recipes'] = [{'tag': '', 'init': 'p16'}] + ([{'tag': 'w', 'init': 'champion'}] if s.champ_ckpt(s.st['champion']) else [])
+            G['recipes'] = [{'tag': '', 'init': 'p16', 'lam': 0.25}] + ([{'tag': 'w', 'init': 'champion', 'lam': 0.25}] if s.champ_ckpt(s.st['champion']) else []) + \
+                           [{'tag': 'f', 'init': 'p16', 'lam': 0.0}]  # f = score-only target (reference projects found game-result blending costly)
             G['start_ckpt'] = s.champ_ckpt(s.st['champion']); s.save()
         for rc_ in G['recipes']:
             s.do_cand(k, G, V, rc_, tp)
@@ -384,12 +385,12 @@ class Auto:
             s.gate()
             cmd = [s.py, '-u', str(s.tools / 'nnue_train.py'), '--pack', str(tp), '--out', str(run), '--hidden', '512', '--arch', '2',
                    '--bucket-scheme', '1', '--qat', '--epochs', str(V['epochs']), '--batch', '16384', '--lr', str(V['lr']),
-                   '--lr-final-ratio', '0.1', '--wdl-lambda', '0.25', '--save-best', '--seed', '6', '--device', 'cuda',
+                   '--lr-final-ratio', '0.1', '--wdl-lambda', str(rc_.get('lam', 0.25)), '--save-best', '--seed', '6', '--device', 'cuda',
                    '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', init]
             s.aside(run); t0 = time.time()
             if s.run(f'train-{name}', cmd, R / f'auto-train-{name}.log', limit=7200, stall=1500) != 0 or not (run / 'best.pt').exists():
                 return s.block(f'train {name} failed')
-            C['train_seconds'] = round(time.time() - t0); C['init'] = rc_['init']; C['epochs'] = V['epochs']; C['lr'] = V['lr']
+            C['train_seconds'] = round(time.time() - t0); C['init'] = rc_['init']; C['lam'] = rc_.get('lam', 0.25); C['epochs'] = V['epochs']; C['lr'] = V['lr']
             try:
                 mt = [json.loads(x) for x in (run / 'metrics.jsonl').read_text().splitlines() if x.strip()]
                 C['val_loss_last'] = mt[-1].get('val_loss', mt[-1])
@@ -442,7 +443,7 @@ class Auto:
             C['final'] = 'INCONCLUSIVE'; return s.reject(k, C, name, f'STC inconclusive, estimate not positive {stc[2]}', {}, count=True)
         # 9 promote. full = fixed-node H1 AND STC H1. provisional = fixed-node H1, STC inconclusive with positive estimate (working teacher, NOT confirmed)
         ev = {'fixed_node': C['fixed'], 'stc_3+0.03': stc, 'vs': champ['name'], 'q3': str(q3), 'confirmation': 'full' if full else 'provisional',
-              'init': rc_['init'], 'train_seconds': C.get('train_seconds'), 'val_loss_last': C.get('val_loss_last'), 'data': G.get('data'), 'teacher': G['teacher_name']}
+              'init': rc_['init'], 'wdl_lambda': rc_.get('lam', 0.25), 'train_seconds': C.get('train_seconds'), 'val_loss_last': C.get('val_loss_last'), 'data': G.get('data'), 'teacher': G['teacher_name']}
         s.promote(k, cand, ev); C['final'] = 'PROMOTED-' + ev['confirmation'].upper()
         s.st['champion']['confirmation'] = ev['confirmation']
         s.st['rejects'] = 0; s.st['spsa_done'] = False; s.st['promos_since_ext'] = s.st.get('promos_since_ext', 0) + 1

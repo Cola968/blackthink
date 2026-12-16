@@ -52,6 +52,11 @@ struct SearchParams {
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
+  // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
+  int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
+  int nmp_eval_r = 0;    // >0: null-move reduction grows by (static_eval - beta) / nmp_eval_r plies (max +3)
+  int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
+  int qstale_lazy = 0;   // 1: quiescence skips the per-node stalemate probe while the side to move still has non-pawn material
   int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
   int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
   int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides

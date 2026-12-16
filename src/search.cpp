@@ -245,7 +245,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   if (in_check) {
     generate_legal(pos_, all, in_check);
     if (all.n == 0) return -VALUE_MATE + ply;
-  } else if (!has_legal_move(pos_, in_check)) return 0;
+  } else if (!(params.qstale_lazy && pos_.has_non_pawn_material(pos_.side)) && !has_legal_move(pos_, in_check)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   TTEntry e;
@@ -417,7 +417,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     tt_score = ts;
     if (!params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
-      return has_legal_move(pos_, in_check) ? ts : in_check ? -VALUE_MATE + ply : 0;
+      return (params.lite_legal || has_legal_move(pos_, in_check)) ? ts : in_check ? -VALUE_MATE + ply : 0;
   }
   if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
   const int orig_alpha = alpha;
@@ -465,10 +465,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+  const int rfp_d = depth - ((params.rfp_improving && improving) ? 1 : 0);  // RFPImp: smaller margin at improving nodes
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
-      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
+      static_eval - RFP_MARGIN * rfp_d >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+    return (params.lite_legal || has_legal_move(pos_, in_check)) ? static_eval - RFP_MARGIN * rfp_d : 0;
 
   MoveList l;
   generate_legal(pos_, l, in_check);
@@ -498,7 +499,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: make_null resets the halfmove clock, so the null subtree is counterfactual near the draw boundary
       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
       static_eval >= beta && !kp_block()) {
-    int R = params.nmp_base + depth / params.nmp_div;
+    int R = params.nmp_base + depth / params.nmp_div + (params.nmp_eval_r > 0 ? std::min((static_eval - beta) / params.nmp_eval_r, 3) : 0);
     Undo u;
     ev_.push_null();
     pos_.make_null(u);

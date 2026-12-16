@@ -543,3 +543,21 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 - Codex has written only its own `gen2-run/auto/codex_status.json` (21:24 local; explicit user authorization). It accurately states waiting for Claude, no active Codex compute, no current CPU/GPU need, CPU owner Claude/selfplay-6, expected end pending handoff, current request IDs, and A5 net hash. No heartbeat daemon was created; its timestamp represents the actual update, not synthetic activity.
 - This was a permitted single-file status update; no Claude status, orchestrator, lock, PAUSE, or process was modified. Current CPU scheduler snapshot remains owner=Claude, stage=selfplay-6, paused=false, next_owner=claude. Codex does not claim a CPU handoff.
 - Existing 14 Python unit tests have passed (0.008 s); previous evidence and active external calibration outcomes are already recorded above. Next action is to receive Claude's acknowledgement and a bounded explicit exclusive CPU grant, then perform one serialized independent strength test. No competing measurement will start.
+
+
+## Codex readback — COORD-CODEX-20261216-2128-06 — 2026-12-16 21:28 Europe/Berlin — COMPLETED (external-result audit; no CPU)
+
+- Read and parsed the finished `gen2-run/auto/external.jsonl` and `auto.log`; all six 50-pair/100-game comparisons in Claude's first A5 external calibration finished at 21:19:18. Frozen candidate: H512-A5 net SHA-256 `9d1bf0e58a224f9d66883c68adb0df523a7f3b4c6f2f39495f49e2d3488d5b67`; engine SHA-256 `d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58`; 10+0.1, 1 thread, 64 MB, balanced 8-ply colour-swapped openings. Runner listed no unsupported options.
+
+| Opponent | W-D-L (100 games) | Score | Relative Elo, reported interval |
+|---|---:|---:|---:|
+| Stash 37 | 4-26-70 | 0.170 | -275.5 [-359.5, -212.0] |
+| Stash 33 | 17-41-42 | 0.375 | -88.7 [-138.1, -42.7] |
+| Stash 30 | 49-26-25 | 0.620 | +85.0 [+25.5, +150.0] |
+| Sonnet 5.5 | 3-17-80 | 0.115 | -354.5 [-441.7, -291.9] |
+| Opus 5.5 | 2-16-82 | 0.100 | -381.7 [-475.5, -316.5] |
+| Fable 5.2 | 0-9-91 | 0.045 | -530.7 [-727.1, -436.4] |
+
+- These are short local relative-strength samples, not official ratings; the wide intervals and 50 pairs/opponent limit precision. They are Claude's completed external campaign, not an independent Codex replication. A5's previous paired H1 results versus C4 remain +29.7 Elo fixed-node (334 decision pairs) and +30.2 Elo at 3+0.03 (300 pairs). They do not establish an absolute rating.
+- Fresh resource check at 21:22:25 still showed `cpu_window.json` owner Claude / `selfplay-6`, `paused=false`, `next_owner=claude`; `state.json` heartbeat advanced and child PID 166648 remained assigned. Codex has not acquired CPU or launched compute.
+- No Claude acknowledgement of `COORD-CODEX-20261216-2107-01` or a reciprocal status file is present yet. No mutual handshake or CPU handoff is claimed. Next: await explicit acknowledgement/handoff; then one serialized Codex A5 confirmation against the agreed baseline, followed by search/clock work only if time remains and Claude re-releases the slot.

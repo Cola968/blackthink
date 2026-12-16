@@ -74,6 +74,30 @@ Prepared run, not started:
 - Record engine/network hashes, exact UCI options, opening hash, claim-draw semantics, W/D/L, pentanomial, LLR, Elo/CI, forfeits, PGN/state paths and duration.
 - No ablations, Stockfish analysis, or other CPU test in this first window. If 300 pairs do not finish or SPRT remains inside bounds at the window end, report the exact result as INCONCLUSIVE. Release the window immediately after orderly process exit.
 
+### Reproducible PowerShell invocation (for the granted window; do not start before owner=codex)
+
+```powershell
+$python = "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/pytorch-v05-cu132/Scripts/python.exe"
+$runner = "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/blackthink-n4-rapid-iteration/tools/sprt.py"
+$engine = "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/n51-night-2026-12-12/n6pilot/rc-package1/package/blackthink.exe"
+$a5 = "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/gen2-run/champions/h512-a5.bnn"
+$c4 = "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/gen2-run/h512-c4.bnn"
+$openings = "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/blackthink-n4-rapid-iteration/tools/openings/balanced_8ply_confirm.txt"
+$out = "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/gen2-run/sprt/codex-a5-vs-c4-confirm"
+& $python $runner --candidate $engine --baseline $engine `
+  --cand-opt "EvalFile=$a5" --base-opt "EvalFile=$c4" `
+  --cand-opt "Threads=1" --base-opt "Threads=1" `
+  --cand-opt "Hash=64" --base-opt "Hash=64" `
+  --cand-opt "Move Overhead=0" --base-opt "Move Overhead=0" `
+  --cand-opt "OwnBook=false" --base-opt "OwnBook=false" `
+  --tc "3+0.03" --openings $openings --concurrency 8 `
+  --max-pairs 300 --min-pairs 60 --elo0 0 --elo1 15 `
+  --alpha 0.05 --beta 0.05 --claim-draw `
+  --state "$out.jsonl" --pgn "$out.pgn" *> "$out.log"
+```
+
+A successful UCI preflight must show the expected A5/C4 load messages. Review the log and process exit before releasing the slot; do not infer a decision from a partial state file.
+
 ## Subsequent ablation campaign (requires a separate CPU window)
 
 1. Freeze A5 exe/net and hash all inputs. Validate every requested UCI option against the candidate's advertised option list; capture setoption/readiness transcript.

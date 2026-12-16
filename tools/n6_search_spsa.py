@@ -174,6 +174,11 @@ def main() -> int:
                    "--openings", str(openings), "--concurrency", str(a.concurrency),
                    "--max-pairs", str(a.pairs_per_iteration), "--min-pairs", str(a.pairs_per_iteration),
                    "--no-sprt-stop", "--state", str(state), "--pgn", str(pgn)]
+        # Pin the non-tuned search switches explicitly. This prevents a future
+        # engine-default change from silently changing the experiment.
+        for option in ("Futility=1", "SEEPrune=1", "HistGravity=1", "ContHist=0",
+                       "LmrHist=0", "CorrHist=0", "NodeTM=0", "TM07=0", "Ponder=false"):
+            command += ["--cand-opt", option, "--base-opt", option]
         if a.tc is None:
             command += ["--nodes", str(a.nodes)]
         else:

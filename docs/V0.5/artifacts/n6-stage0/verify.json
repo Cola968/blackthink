@@ -1,0 +1,15 @@
+{
+ "checks": {
+  "game_overlap_train_val": 0,
+  "cross_split_keys": 0,
+  "suite_key_hits": 0,
+  "pilot_gate_full_pass": false,
+  "pilot_gate_quality_pass": true,
+  "cost_cap_waiver_owner_approved_2026-12-16": true,
+  "byte_reconcile_pass": true,
+  "packs_game_overlap": 0,
+  "games": 89591,
+  "rows": 1000000
+ },
+ "pass": true
+}

@@ -1,0 +1,41 @@
+{
+ "label_rows": 800000,
+ "disp_40k": {
+  "accepted": 736089,
+  "large_score": 44680,
+  "mate": 19231
+ },
+ "relabeled": 544005,
+ "accepted_train": 648197,
+ "accepted_validation": 72928,
+ "packs": {
+  "p250k": {
+   "train": 250000,
+   "validation": 20000,
+   "records_verified": 270000,
+   "train_games": 24676,
+   "val_games": 2052,
+   "game_overlap": 0,
+   "cross_split_key_overlap": 0
+  },
+  "p64k": {
+   "train": 64000,
+   "validation": 20000,
+   "records_verified": 84000,
+   "train_games": 6422,
+   "val_games": 2052,
+   "game_overlap": 0,
+   "cross_split_key_overlap": 0
+  },
+  "pall": {
+   "train": 648197,
+   "validation": 20000,
+   "records_verified": 668197,
+   "train_games": 63921,
+   "val_games": 2052,
+   "game_overlap": 0,
+   "cross_split_key_overlap": 0
+  }
+ },
+ "status": "PASS_FULL_BYTE_RECONCILIATION"
+}

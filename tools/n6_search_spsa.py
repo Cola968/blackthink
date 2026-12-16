@@ -73,6 +73,11 @@ def validate_uci_options(output: str, params=DEFAULT_PARAMS) -> None:
             raise ValueError(f"{name} SPSA range [{low}, {high}] exceeds its UCI range")
 
 
+def claim_draw_flag(enabled: bool) -> str:
+    """Return an explicit SPRT runner flag so each campaign pins draw semantics."""
+    return "--claim-draw" if enabled else "--no-claim-draw"
+
+
 def probe_uci(engine: Path, params=DEFAULT_PARAMS) -> None:
     try:
         result = subprocess.run([str(engine)], input="uci\nquit\n", capture_output=True,
@@ -168,6 +173,8 @@ def main() -> int:
     ap.add_argument("--hash-mb", type=int, default=128)
     ap.add_argument("--seed", type=int, default=2601216)
     ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--claim-draw", action=argparse.BooleanOptionalAction, default=True,
+                    help="claim claimable draws (default matches the campaign baseline)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
@@ -194,7 +201,7 @@ def main() -> int:
         "network": str(net), "network_sha256": sha256(net),
         "openings": str(openings), "openings_sha256": sha256(openings),
         "runner": str(runner), "runner_sha256": sha256(runner),
-        "mode": {"nodes": a.nodes if a.tc is None else None, "tc": a.tc}, "claim_draw": False,
+        "mode": {"nodes": a.nodes if a.tc is None else None, "tc": a.tc}, "claim_draw": a.claim_draw,
         "threads": a.threads, "hash_mb": a.hash_mb,
         "concurrency": a.concurrency, "pairs_per_iteration": a.pairs_per_iteration,
         "seed": a.seed, "parameters": {k: list(v) for k, v in params.items()},
@@ -219,7 +226,7 @@ def main() -> int:
         state = a.output / f"iter-{iteration + 1:03d}.state.jsonl"
         pgn = a.output / f"iter-{iteration + 1:03d}.pgn"
         log = a.output / f"iter-{iteration + 1:03d}.log"
-        command = [sys.executable, str(runner), "--candidate", str(engine), "--baseline", str(engine), "--no-claim-draw",
+        command = [sys.executable, str(runner), "--candidate", str(engine), "--baseline", str(engine), claim_draw_flag(a.claim_draw),
                    "--cand-opt", f"EvalFile={net}", "--base-opt", f"EvalFile={net}",
                    "--cand-opt", f"Hash={a.hash_mb}", "--base-opt", f"Hash={a.hash_mb}",
                    "--cand-opt", "Threads=1", "--base-opt", "Threads=1",

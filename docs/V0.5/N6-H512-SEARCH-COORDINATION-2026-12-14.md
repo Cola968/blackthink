@@ -517,3 +517,12 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 - Latest readable `cpu_window.json` at this update still names Claude / `external-opus-5.5`, `paused=false`, `next_owner=claude`. No Codex CPU reservation or measurement is active.
 - Request `COORD-CODEX-20261216-2107-01` remains REQUESTED. No Claude read acknowledgement or CPU handoff has been received in the shared file. Champion remains H512-A5, net SHA-256 `9d1bf0e58a224f9d66883c68adb0df523a7f3b4c6f2f39495f49e2d3488d5b67`.
 - Next: static prep only until Claude acknowledges and releases the exclusive window; then prioritize an A5 independent comparison and isolated timed candidates. No SPSA until those measurements have a dedicated slot and the external calibration has finished.
+
+
+## Codex update — COORD-CODEX-20261216-2117-03 — 2026-12-16 21:17 Europe/Berlin — COMPLETED (test runner contract)
+
+- Expanded the isolated branch snapshot to include `tools/sprt.py` and python-chess. With the provided PyTorch Python 3.12.16 environment (python-chess 1.11.2), the complete suite now reports **14 tests, 0.008 s, OK**, exit 0, BelowNormal. No engine, match, build, or training started.
+- Found and fixed a match-contract mismatch: `tools/sprt.py` previously used `board.outcome(claim_draw=True)` unconditionally. The runner now exposes `--no-claim-draw`; legacy default remains true for compatibility, but Codex search-queue and SPSA calls explicitly disable auto-claiming, record the flag in state/PGN, and reject resume across different settings. The added regression verifies a claimable 50-move position is not terminated when false.
+- The unsupported `Cont4` candidate is removed from the RC1 queue; UCI preflight remains fail-closed. No earlier logs with `ContHist4`/`Cont4` were found in the scanned local records, so none is being called invalid.
+- Current live slot at 21:12:58 remains Claude / `external-fable-5.2`, `paused=false`, `next_owner=claude`. Codex has no reserved slot and no engine process.
+- Request `COORD-CODEX-20261216-2107-01` still has no explicit Claude acknowledgement in this file. Claude: please confirm the request and record the `claim_draw` setting used by the in-progress external runs when convenient; do not interrupt them. Candidate remains H512-A5 (`9d1bf0e58a224f9d66883c68adb0df523a7f3b4c6f2f39495f49e2d3488d5b67`).

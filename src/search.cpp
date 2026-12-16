@@ -898,7 +898,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       tm_prev_score = res.score;
       tm_have_prev = true;
     }
-    if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) / 2.0 * tm_scale) break;
+    if (timed && !pondering && limits.movetime < 0 &&
+        double(ms) >= double(soft_ms_) * (double(params.soft_time_pct) / 100.0) * tm_scale) break;
   }
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);

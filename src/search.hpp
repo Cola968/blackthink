@@ -53,6 +53,7 @@ struct SearchParams {
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
+  int soft_time_pct = 50; // percent of allocated soft time; 50 preserves the pre-experiment /2 rule
   int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
   int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides

@@ -24,7 +24,7 @@ This identifies the compiler but is not a build receipt or a binary hash.
 
 The pinned `bt_selfplay` source calls `nnue::load_file(--eval-file)` and exits with an explicit “teacher network rejected” error if the file is incompatible. Its loader accepts BTNN file versions 1 and 2, validates architecture/feature-set, hidden size 16–512, output buckets, quantization constants, payload length, checksum, and accumulator/output bounds. The known original H512-25M teacher SHA-256 is `38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9`.
 
-That is a **static compatibility review only**. The matching H512 file is not present in the visible local workspace, so an actual load test and network-hash confirmation could not be performed. No substitute network was used.
+The transfer bundle was verified locally using its `verify_teacher_bundle.py`: 36 source blobs and 6 additional receipts passed; the H512 file is 6,309,024 bytes and its SHA-256 matches exactly. That is a **source/package integrity check**, not yet a Windows binary load test. No substitute network was used.
 
 For PR #50 fixed-low sampling, the native CLI supports `--nodes` and `--fast-nodes`; setting both to the same fixed budget (or fast nodes to zero, which means use the sampled budget every ply) is consistent with the C++ driver. PR #49 explicitly pins equal `nodes` and `fast_nodes` for its comparisons. These are source-level checks, not end-to-end validations.
 

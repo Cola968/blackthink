@@ -1,0 +1,86 @@
+# N6 A5 reference-source comparison and ablation preparation
+
+**Updated:** 2026-12-16 21:55 Europe/Berlin  
+**Scope:** static review only; no build, engine search, SPSA, training, or match was started.  
+**Working branch:** `codex/n6-time-soft-budget-20261216`  
+**Frozen source basis:** Blackthink RC1 `ce2c46a22b145a1c72c045e2d48e13d146b188cf`; current champion net `h512-a5.bnn`, SHA-256 `9d1bf0e58a224f9d66883c68adb0df523a7f3b4c6f2f39495f49e2d3488d5b67`; packaged engine SHA-256 `d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58`.
+
+## Coordination and resources
+
+Claude acknowledged Codex requests in `ACK-CLAUDE-20261216-2140-01` and explicitly confirmed reading `gen2-run/auto/codex_status.json`. Claude owns CPU for Gen6 selfplay and QC. The first exclusive Codex window is reserved **only** for independent A5 confirmation, after QC and actual owner handoff; up to 4,500 seconds. No Codex CPU/GPU process is active. The A5 confirmation must finish or be reported inconclusive before any ablation screen begins. The orchestrator owns PAUSE/CODEX_WINDOW and resource files; Codex will not create, remove, or override them.
+
+Claude reports all prior tests used `claim_draw=true`; Codex will match that setting. The existing external A5 results are evidence about the gap, not an independent Codex confirmation.
+
+## Reference versions and source licensing
+
+The comparison uses actual pinned source revisions, not feature-name checklists:
+
+- [Blackthink RC1 search.cpp](https://github.com/Cola968/blackthink/blob/ce2c46a22b145a1c72c045e2d48e13d146b188cf/src/search.cpp), [NNUE](https://github.com/Cola968/blackthink/blob/ce2c46a22b145a1c72c045e2d48e13d146b188cf/src/nnue.cpp), [TT](https://github.com/Cola968/blackthink/blob/ce2c46a22b145a1c72c045e2d48e13d146b188cf/src/tt.hpp).
+- [Fable 5.2 search.cpp](https://github.com/stevemaughan/fable-5.2-chess-24hrs/blob/a86af484bbbbc2aca7f2e9fe2d5be168e0ab4f55/source/src/search.cpp), [NNUE](https://github.com/stevemaughan/fable-5.2-chess-24hrs/blob/a86af484bbbbc2aca7f2e9fe2d5be168e0ab4f55/source/src/nnue.cpp), [TT](https://github.com/stevemaughan/fable-5.2-chess-24hrs/blob/a86af484bbbbc2aca7f2e9fe2d5be168e0ab4f55/source/src/tt.h).
+- [Opus 5.5 search.cpp](https://github.com/stevemaughan/opus-5.5-chess-24hrs/blob/ff88a2b5ac8c05b78c82157abd605c51b88a05cd/source/src/search.cpp), [NNUE](https://github.com/stevemaughan/opus-5.5-chess-24hrs/blob/ff88a2b5ac8c05b78c82157abd605c51b88a05cd/source/src/nnue.cpp), [TT](https://github.com/stevemaughan/opus-5.5-chess-24hrs/blob/ff88a2b5ac8c05b78c82157abd605c51b88a05cd/source/src/tt.h).
+- [Sonnet 5.5 search.h](https://github.com/stevemaughan/sonnet-5.5-chess-24hrs/blob/297c73888d24600b8d99b7ea157c72013e70e7d9/source/src/search.h), [position.h](https://github.com/stevemaughan/sonnet-5.5-chess-24hrs/blob/297c73888d24600b8d99b7ea157c72013e70e7d9/source/src/position.h).
+
+GitHub repository metadata reports no license for Fable, Opus, or Sonnet. This work is a read-only algorithmic comparison; no source fragments, constants, or weights are copied. Any future implementation will be independently written and checked against project licensing requirements.
+
+## Measured A5 evidence inspected
+
+Local Gen2 artifacts identify A5 as the active champion. Its internal confirmation against C4 was H1 at 334 decision pairs (SPRT replay: 341 completed pairs), +29.7 Elo [ +9.0, +50.6 ]; 3+0.03 was H1 at 300 pairs, +30.2 [ +9.1, +51.5 ], zero forfeits. These are Claude's results, not Codex's independent replication.
+
+The six external A5 samples each contain 50 pairs / 100 games at 10+0.1, one engine thread and 64 MB Hash:
+- Sonnet 5.5: 3/17/80, −354.5 Elo [−441.7,−291.9].
+- Opus 5.5: 2/16/82, −381.7 [−475.5,−316.5].
+- Fable 5.2: 0/9/91, −530.7 [−727.1,−436.4].
+- Stash 30/33/37: +85.0 / −88.7 / −275.5 Elo in their short samples.
+
+PGNs parse cleanly (100 games each) but contain **no `%clk` or `%emt` annotations**. Thus they permit move/result and termination analysis, not a reconstruction of actual per-move clock use or the first decisive evaluation swing. Most losses ended by checkmate (Fable 91, Opus 84, Sonnet 83); this alone does not distinguish an early blunder from gradual deterioration. A later Stockfish-judge pass requires an agreed CPU slot.
+
+The logged external command settings show A5 used the same Blackthink executable with `EvalFile=A5`, `Hash=64`, `Threads=1`; reference engines used `Hash=64`, `Threads=1`. There were 8 concurrently played games, balanced 8-ply openings, 50 pairs, and `claim_draw=true`. No explicit `Move Overhead=0` appears in the log. This is a material condition to record for future comparisons, not grounds to discard these results.
+
+## Static source findings
+
+### Time allocation — highest-priority falsifiable gap
+
+Blackthink's regular-clock path in RC1 `Search::run()` computes soft allocation as approximately `time / mtg + 0.75 * increment`, then stops after a completed iteration at **half** that soft value, multiplied by optional NodeTM/TM07 factors. The exact test is `elapsed >= soft_ms / 2 * tm_scale`. Both NodeTM and TM07 default to off in the RC1 UCI parameter table. Fixed-`movetime` searches do not exercise this dynamic path.
+
+For 10+0.1, default 30 moves-to-go and 30 ms engine overhead, the static calculation gives roughly 408 ms soft allocation and a nominal stop threshold around 204 ms before dynamic scaling. This is code-derived, **not measured clock consumption**.
+
+The pinned references use different, explicit adaptive schemes:
+- Fable derives soft time from a configurable divisor/increment, then scales by root-node share, best-move stability and score drop; default `tmSoftDiv=26`, `tmIncPct=85`.
+- Opus estimates usable time across the horizon (including overhead/increment), then scales its soft stop by stability, score drops, single-legal-move status and root-node share.
+- Sonnet has tunable `TimeDiv=18`, `IncPct=90`, soft/hard caps, and a `StopFracPct=70` factor plus stability/root-move adaptation.
+
+These are not equivalent time controls and do not prove an Elo cause. But the Blackthink half-soft stop is a specific implementation difference with a plausible connection to its lower measured depth and 14% lower node throughput per second on H512. The first time-management experiment must wait until after A5 confirmation and use regular `go wtime/btime`, not `go movetime`. Compare the current default to the already prepared `SoftTimePct` branch candidate in separate paired time tests, explicitly logging actual elapsed time, nodes, completed depth, best-move changes, and forfeits. Do not combine with search-option changes.
+
+### Search / move ordering
+
+RC1 always runs PVS/alpha-beta, LMR, NMP, RFP, main futility, SEE pruning and quiescence. Its UCI defaults include `HistGravity=1`, `Futility=1`, `SEEPrune=1`; RFP/NMP/LMR are parameterized rather than exposed as simple on/off switches. `ProbCut`, `Singular`, `IIR`, `LMP`, `ContHist`, `CaptHist`, `BadCaptOrder`, threat ordering and dynamic NodeTM/TM07 are default-off. `Razoring` is default-off and should not be re-tested as a default ablation.
+
+Blackthink quiet ordering is main history plus optional continuation history; captures are MVV-LVA plus optional capture history. Negative-SEE captures remain in the noisy stage unless `BadCaptOrder` is enabled. Thus “available in source” differs from “active in measured A5.” Fable's picker separates TT, good noisy, killer, history-ranked quiets and bad noisy moves; its quiet history conditions on threats and includes pawn, continuation (multiple plies), counter and evaluation-difference signals. Opus and Sonnet similarly combine multi-ply continuation and capture/main history with history-sensitive reductions and correction history. These implementations create candidates to evaluate, not evidence that Blackthink should import their values.
+
+Already available historical evidence must be treated carefully: simple CorrHist and ContHist were not positive on earlier N5.1/C_R2 tests; Singular had three time forfeits; these do not substitute for an A5-specific test and must not be repeated unchanged without a concrete reason. The A5 ablation order should begin with a verified options/behavior preflight, then one-factor candidates, with any absent toggle implemented only in a diagnostic build. Candidate sequence: `BadCaptOrder=1`, `BadCaptOrder=2` (independent arms), `CaptHist=1`, `ContHist=1` with `HistGravity=1`, and existing options `ProbCut`, `Singular`, `IIR`, and time-management variants. Do not run these in the initial A5 confirmation window.
+
+### TT / inference / move generation
+
+Blackthink uses a 16-byte, single-entry-per-slot TT with full-key verification and halfmove-clock context; its two-atomic XOR representation is designed to reject torn SMP reads. It stores no reusable static evaluation. Fable uses 3-entry clusters and stores eval/score/move; Opus uses 3-entry clusters with eval and prefetch; Sonnet uses 5-entry aligned clusters with eval and prefetch. Their partial signatures and replacement policies trade key strength for associativity and cached-eval throughput. Blackthink has more key context and a compact slot, so a cluster port is not presumed better. If profiled later, measure TT hit/useful-cutoff rates and NNUE eval calls as well as fixed-time strength.
+
+All four sources use incremental position evaluation/update strategies and AVX2-capable dense inference. Blackthink has runtime AVX2 dispatch in its NNUE path; Fable/Opus/Sonnet also use SIMD inference, with different scalar or incremental accumulator update designs. H512 changes inference work relative to smaller nets. Source inspection cannot establish which is faster on the Ryzen 7 5700X; compare same hardware, one thread and same net/search conditions before attributing the gap to inference, movegen or compiler flags. All reviewed engines use pseudo-legal generation followed by legality checks; no movegen defect is established by this comparison.
+
+## Independent A5 confirmation — first CPU window only
+
+Prepared run, not started:
+- A5 vs frozen H512-C4, same executable, one engine thread each, 64 MB Hash, 3+0.03, `claim_draw=true`, paired colours, balanced openings, SPRT H0=0 / H1=15 Elo, alpha=beta=.05, minimum 60, maximum 300 pairs; stop at first valid boundary.
+- Use the independent 400-line opening set `balanced_8ply_confirm.txt`, SHA-256 `fce7cfa7d44c71b28a00b2458cb55ae27310b324aff7daeb96614541c27d62cf` (distinct from the earlier seed-20261206 opening file).
+- Set Blackthink Move Overhead to 0 on both arms if the option is advertised; preserve all other A5 search options identical. Confirm UCI options and A5/C4 EvalFile load messages before play. Keep concurrency at 8 single-thread games only if scheduler confirms the exclusive window; otherwise use the coordinator-approved concurrency.
+- Record engine/network hashes, exact UCI options, opening hash, claim-draw semantics, W/D/L, pentanomial, LLR, Elo/CI, forfeits, PGN/state paths and duration.
+- No ablations, Stockfish analysis, or other CPU test in this first window. If 300 pairs do not finish or SPRT remains inside bounds at the window end, report the exact result as INCONCLUSIVE. Release the window immediately after orderly process exit.
+
+## Subsequent ablation campaign (requires a separate CPU window)
+
+1. Freeze A5 exe/net and hash all inputs. Validate every requested UCI option against the candidate's advertised option list; capture setoption/readiness transcript.
+2. Run one-factor fixed-node paired screens first (same 1T, 64 MB, `claim_draw=true`, matched openings and both colours). Screen at 25k nodes on the existing development match openings; retain PGNs and raw JSONL. Do not use the sealed holdout for tuning.
+3. For features with actual reversible controls, use exact baseline-on vs one-off arms. For RFP/NMP/LMR/PVS/QSearch without a runtime toggle, create explicit compile-time diagnostic variants on the Codex branch; record that these are diagnostic-only and verify baseline bench/search parity when the macro is disabled.
+4. Reject quickly for option no-op, technical regression, forfeit, or clear fixed-node loss. Do not infer a production win from a suite move change. For promising arms, confirm using fresh openings and regular-clock SPRT; time-management candidates are time-based only.
+5. After screening, SPSA may tune only the parameter subset supported by the screens. One campaign at a time; frozen A5 net on both arms. Validate the winning vector against unchanged A5 on an independent opening set. Then test the confirmed individual winners cumulatively once.
+6. No TT/NNUE/movegen rewrite and no new training is included in this campaign. No merge to main, release, or Lichess deployment.
+
+**Status:** source comparison and experimental preparation complete for this stage; first CPU window still belongs to Claude until QC-6 handoff. No runtime efficacy or Elo claim is made for `SoftTimePct`, any ablation, or a proposed follow-up.

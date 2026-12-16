@@ -1,0 +1,148 @@
+{
+  "status": "complete-throughput-only",
+  "scope": "throughput-only; no D1-D6 or training approval",
+  "engine_sha256": "a020c0186604d2cdb8c0d07b6cebf7fe2d4180b50bdbca36d55a92b453299a72",
+  "network_sha256": "38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9",
+  "exclude_keys_sha256": "0402f32f52ef2046051f182dcc9c279b089a7d0c07b5b4a82869454d5f0680d9",
+  "params": [],
+  "seed": 71602,
+  "games_per_case": 128,
+  "cases": [
+    {
+      "nodes": 2500,
+      "fast_nodes": 2500,
+      "workers": 8,
+      "stride": 1,
+      "generation_seconds": 3.2132798999664374,
+      "qc_seconds": 0.9869962999946438,
+      "games": 128,
+      "termination_counts": {
+        "checkmate": 96,
+        "insufficient": 2,
+        "threefold-next": 29,
+        "50claim": 1
+      },
+      "raw_records": 8200,
+      "unique_train_records": 7563,
+      "unique_validation_records": 528,
+      "unique_train_per_hour_generation_only": 8473211.43741147,
+      "unique_train_per_hour_with_qc": 6482145.15041946,
+      "config_sha256": "32bd1a5d6e13fe4b61c2fe54d09844455d4a91b2a80167feafde05e0bbfaa9f9",
+      "splits": {
+        "validation": {
+          "rows": 528,
+          "excluded_or_duplicate": 5,
+          "sha256": "a33907a3fbb86b4bf24d2b76357deccd6445cba17889cf7cf2bb40e487d5dbc7"
+        },
+        "train": {
+          "rows": 7563,
+          "excluded_or_duplicate": 104,
+          "sha256": "8627507c8e8974b55f8ac58934b708bb1b218eee907e3a6a1e6d373eb3dc4346"
+        }
+      },
+      "status": "quarantine-only; no quality or Elo conclusion"
+    },
+    {
+      "nodes": 5000,
+      "fast_nodes": 5000,
+      "workers": 8,
+      "stride": 1,
+      "generation_seconds": 6.596382500021718,
+      "qc_seconds": 1.0749910000013188,
+      "games": 128,
+      "termination_counts": {
+        "checkmate": 93,
+        "threefold-next": 31,
+        "insufficient": 3,
+        "ply-limit": 1
+      },
+      "raw_records": 9477,
+      "unique_train_records": 8695,
+      "unique_validation_records": 668,
+      "unique_train_per_hour_generation_only": 4745328.215866338,
+      "unique_train_per_hour_with_qc": 4080364.48752052,
+      "config_sha256": "00043311fee00cf5f20252ced5b14e7375573e40eecccc0360c585054c776450",
+      "splits": {
+        "validation": {
+          "rows": 668,
+          "excluded_or_duplicate": 7,
+          "sha256": "a1eccd52d13d29baa18e7ce9bd5199e9c201a49ec2f8cfafda4928f057644c82"
+        },
+        "train": {
+          "rows": 8695,
+          "excluded_or_duplicate": 107,
+          "sha256": "c0aee6727eae418b0987e59439fdafd1a0705bb1297d3f838ad1b1a82f8c4ad8"
+        }
+      },
+      "status": "quarantine-only; no quality or Elo conclusion"
+    },
+    {
+      "nodes": 8000,
+      "fast_nodes": 8000,
+      "workers": 8,
+      "stride": 1,
+      "generation_seconds": 10.409690500004217,
+      "qc_seconds": 1.1960542000015266,
+      "games": 128,
+      "termination_counts": {
+        "checkmate": 82,
+        "threefold-next": 38,
+        "insufficient": 6,
+        "50claim": 2
+      },
+      "raw_records": 9768,
+      "unique_train_records": 8756,
+      "unique_validation_records": 889,
+      "unique_train_per_hour_generation_only": 3028101.555948011,
+      "unique_train_per_hour_with_qc": 2716034.2412136984,
+      "config_sha256": "79d52a3dce616b3904a7a3bbebea2e267f759ac96968ebfe0bb5a8e9d6f99b9d",
+      "splits": {
+        "validation": {
+          "rows": 889,
+          "excluded_or_duplicate": 10,
+          "sha256": "982c23ff3ec50f7348de9ef301b214c39e07e83863160c44674c6ea824ba11ef"
+        },
+        "train": {
+          "rows": 8756,
+          "excluded_or_duplicate": 113,
+          "sha256": "53057904449058fb62a08602cef479326863c1c46fe5612fd64305e224163599"
+        }
+      },
+      "status": "quarantine-only; no quality or Elo conclusion"
+    },
+    {
+      "nodes": 5000,
+      "fast_nodes": 5000,
+      "workers": 8,
+      "stride": 3,
+      "generation_seconds": 6.6318933999864385,
+      "qc_seconds": 1.079714099992998,
+      "games": 128,
+      "termination_counts": {
+        "checkmate": 93,
+        "threefold-next": 31,
+        "insufficient": 3,
+        "ply-limit": 1
+      },
+      "raw_records": 3153,
+      "unique_train_records": 2930,
+      "unique_validation_records": 217,
+      "unique_train_per_hour_generation_only": 1590496.0112931805,
+      "unique_train_per_hour_with_qc": 1367808.2034164895,
+      "config_sha256": "d382702939e8446e063f8b3573ec95bbd55bcdbc5d9fecd877c1704575c80ded",
+      "splits": {
+        "validation": {
+          "rows": 217,
+          "excluded_or_duplicate": 1,
+          "sha256": "807567c56532b2f560a4d3a5f1a573109f991f7fad8e3493b07d8bdcede5e4ab"
+        },
+        "train": {
+          "rows": 2930,
+          "excluded_or_duplicate": 5,
+          "sha256": "973381aba49ec2004df476f0cc153d5b8a3ff7cca6396be5c36c614f2c2bf954"
+        }
+      },
+      "status": "quarantine-only; no quality or Elo conclusion"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+ "arch": "BT-A2",
+ "btnn": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\gen2-run\\h512-c4.bnn",
+ "bucket_scheme": 1,
+ "checksum": "0b8f6fdda60c91b8ff2044a7e112682067b1f8b8bb0d01b8e6c324295dd0348e",
+ "engine_cross_check": {
+  "mismatches": 0,
+  "positions": 6
+ },
+ "fast_validation": true,
+ "fidelity_export_grid": {
+  "forward": "grid",
+  "max_abs_cp": 1.000263512134552,
+  "mean_abs_cp": 0.4998272048643418,
+  "p99_abs_cp": 0.9892279988527297,
+  "positions": 100000
+ },
+ "file_sha256": "94824f5d7e8322acb3deed78493249f14282961e67a72bb67243c117df7796a7",
+ "float_vs_quantised_validation": {
+  "forward": "plain",
+  "max_abs_cp": 62.00391244888306,
+  "mean_abs_cp": 9.047893185871933,
+  "p99_abs_cp": 33.33074953556059,
+  "positions": 100000
+ },
+ "hidden": 512,
+ "integer_val_score_mse": 0.0035526644203017627,
+ "pack_manifest_sha256": "85f591b82a5b08aedfaf29378f936b33382111ef85b8f940fea6b021512e7da3",
+ "plain_float_val_score_mse": 0.0035133419005980476,
+ "q3_gates": {
+  "Q3_FID_max_abs_cp_le_1.1": true,
+  "Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)": false
+ },
+ "qat_run": true,
+ "residual_run": false,
+ "trained_steps": 2140,
+ "weight_ranges_q": {
+  "l0b": [
+   -81,
+   50
+  ],
+  "l0w": [
+   -266,
+   206
+  ],
+  "l1b": [
+   7372,
+   240211
+  ],
+  "l1w": [
+   -37,
+   39
+  ]
+ }
+}

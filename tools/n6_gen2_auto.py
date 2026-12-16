@@ -39,6 +39,17 @@ class Auto:
     def save(s):
         s.st['heartbeat'] = time.time(); s.st['orch_pid'] = os.getpid()
         t = s.sf.with_suffix('.tmp'); t.write_text(json.dumps(s.st, indent=1)); os.replace(t, s.sf)
+        if time.time() - getattr(s, '_cs', 0) > 30:  # mutual status file for Codex (real timestamps only)
+            s._cs = time.time()
+            try:
+                ch = s.st.get('child') or {}; c = s.st['champion']
+                (s.A / 'claude_status.json').write_text(json.dumps({
+                    'agent': 'Claude', 'updated': now(), 'heartbeat': now(), 'process_status': 'paused' if s.st.get('paused') else ('running' if ch else 'between_stages'),
+                    'task': ch.get('stage'), 'orchestrator_pid': os.getpid(), 'child_pid': ch.get('pid'), 'generation': s.st.get('gen'),
+                    'champion': c['name'], 'champion_sha256': c['sha256'], 'champion_confirmation': c.get('confirmation'),
+                    'cpu_owner': 'codex' if (s.A / 'CODEX_WINDOW').exists() else 'claude', 'codex_window_file': str(s.A / 'CODEX_WINDOW'),
+                    'last_acknowledged_codex_requests': s.st.get('acked', []), 'free_gb_C': round(shutil.disk_usage(str(s.R)).free / 2**30, 1)}, indent=1))
+            except Exception: pass
 
     def kill_tree(s, pid):
         if pid: subprocess.run(['taskkill', '/T', '/F', '/PID', str(pid)], capture_output=True)
@@ -99,6 +110,10 @@ class Auto:
     def spsa_allowed(s):
         # never two SPSA campaigns: no Codex activity signal AND no reserved window AND no SPSA process of anyone on this machine
         if (s.A / 'CODEX_WINDOW').exists() or s.codex_active(): return False
+        try:  # Codex owns search tuning while its status file is fresh (< 3 h) - never two SPSA campaigns
+            cs = json.loads((s.A / 'codex_status.json').read_text(encoding='utf-8-sig')); import datetime
+            if time.time() - datetime.datetime.fromisoformat(cs['updated']).timestamp() < 3 * 3600: s.L('SPSA suppressed: codex_status.json fresh'); return False
+        except Exception: pass
         try:
             o = subprocess.run(['powershell', '-NoProfile', '-Command',
                                 "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'spsa' -and $_.ProcessId -ne $PID } | Select-Object -First 3 -ExpandProperty ProcessId"],
@@ -113,8 +128,22 @@ class Auto:
             return {m.group(1).strip() for m in re.finditer(r'^option name (.+?) type', r.stdout, re.M)}
         except Exception: return set()
 
+    def adopt_codex_opts(s):
+        # Codex publishes tuned search options only with its own SPRT verdict H1; I apply them to BOTH sides of all later net comparisons
+        f = s.A / 'codex_search_opts.json'
+        if not f.exists(): return
+        try:
+            d = json.loads(f.read_text(encoding='utf-8-sig')); h = hashlib.sha256(f.read_bytes()).hexdigest()
+            if h == s.st.get('codex_opts_hash'): return
+            if str(d.get('sprt_verdict', '')).upper().startswith('H1') and d.get('opts') and all(re.fullmatch(r'\w+=-?\d+', x) for x in d['opts']):
+                s.st['search_opts'] = list(d['opts']); s.st['codex_opts_hash'] = h; s.L(f'adopted Codex search options {d["opts"]} ({d.get("evidence")})')
+                s.result(s.st.get('gen', 0), 'SEARCH-OPTS-ADOPTED', 'codex', {'opts': d['opts'], 'evidence': d.get('evidence')})
+            else: s.L('codex_search_opts.json present but not H1/valid -> ignored'); s.st['codex_opts_hash'] = h
+            s.save()
+        except Exception as e: s.L(f'codex_search_opts read failed: {e}')
+
     def side_stages(s, k):
-        s.gate()
+        s.gate(); s.adopt_codex_opts()
         if s.st.get('promos_since_ext', 0) >= 2 or (s.A / 'EXTERNAL_NOW').exists() or (k >= 6 and not s.st.get('ext_first_done')):
             s.external(k); (s.A / 'EXTERNAL_NOW').unlink(missing_ok=True)
         if s.st['rejects'] >= 2 and not s.st.get('spsa_done') and s.spsa_allowed():
@@ -518,6 +547,7 @@ class Auto:
             else:
                 c4 = s.R / 'h512-c4.bnn'; s.st['confirmed'] = {'name': 'h512-c4', 'bnn': str(c4), 'sha256': sha(c4), 'confirmation': 'full'}
                 s.st['prov_count'] = max(1, s.st.get('prov_count', 0))
+        s.st['acked'] = ['COORD-CODEX-20261216-2107-01', 'COORD-CODEX-20261216-2109-02', 'COORD-CODEX-20261216-2117-03', 'COORD-CODEX-20261216-2121-04', 'COORD-CODEX-20261216-2125-05']
         s.save(); s.L(f'orchestrator start pid {os.getpid()} champion {ch["name"]} ({ch["confirmation"]}), confirmed baseline {s.st["confirmed"]["name"]}')
         while True:
             k = s.st['gen']

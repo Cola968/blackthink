@@ -81,14 +81,14 @@ def validate_uci_options(output, candidates):
         kind, _, details = decl.partition(" ")
         if kind == "spin":
             number = int(val)
-            bounds = re.search(r"\\bmin (-?\\d+) max (-?\\d+)\\b", details)
+            bounds = re.search(r"\bmin (-?\d+) max (-?\d+)\b", details)
             if not bounds or not (int(bounds.group(1)) <= number <= int(bounds.group(2))):
                 raise ValueError(f"{name}={val} is outside the engine's declared UCI range")
         elif kind == "check":
             if val.lower() not in ("true", "false"):
                 raise ValueError(f"{name} requires a boolean UCI value")
         elif kind == "combo":
-            allowed = re.findall(r"\\bvar ([^ ]+)", details)
+            allowed = re.findall(r"\bvar ([^ ]+)", details)
             if val not in allowed:
                 raise ValueError(f"{name}={val} is not a declared UCI choice")
         elif kind == "button":
@@ -99,7 +99,7 @@ def validate_uci_options(output, candidates):
 
 def probe_uci(engine, candidates):
     try:
-        result = subprocess.run([str(engine)], input="uci\\nquit\\n", capture_output=True,
+        result = subprocess.run([str(engine)], input="uci\nquit\n", capture_output=True,
                                 text=True, timeout=20, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ValueError(f"engine UCI preflight failed: {exc}") from exc

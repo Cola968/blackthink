@@ -20,7 +20,9 @@ def fake_uci(extra=()):
     options = set()
     for candidate in queue.CANDIDATES.values():
         for setting in candidate:
-            options.add(setting.split("=", 1)[0])
+            name = setting.split("=", 1)[0]
+            if name != "ContHist4":  # absent from frozen RC1 UCI; add only when explicitly requested
+                options.add(name)
     options.update(extra)
     for name in sorted(options):
         if name in {"HistGravity", "ContHist", "LmrHist", "CorrHist", "LmrAdapt", "NodeTM", "TM07",

@@ -21,7 +21,7 @@ Commits on the diagnostic branch:
 - `49c9a97bfeb693cf14c8e4dfa6feb7e62e64a9d5` tests
 - `ce214423c3968d27c3369f1db5525ee0eeaf6e9e` documentation
 
-The tests are **not executed yet**: this Windows session has no available Python installation (`python` is absent and `py --list` reports no installed interpreters). No result is represented as passing.
+The five offline unit tests were run using the workspace Python 3.12 interpreter and all passed (`Ran 5 tests in 0.001s`, `OK`). The `py` launcher still has no registered interpreter. No engine build/search or causal intervention was run.
 
 ## Evidence available for the nine H512 cases
 

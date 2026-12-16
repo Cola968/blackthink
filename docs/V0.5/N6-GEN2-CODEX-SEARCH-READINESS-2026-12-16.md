@@ -49,6 +49,12 @@ Validation completed without engine load:
 - SPSA unit tests: 3/3 pass.
 - `--dry-run` against the pinned RC1 executable, local H512-C4 net, balanced openings and existing SPRT runner generated the expected paired command; no engine process launched.
 
+## External calibration preparation (not an Elo result)
+
+The C4 SPRT log used `balanced_8ply.txt`, SHA-256 `af027ff37a4efdeab2645cd7426efa f026d4f2b870fe28b83d9b0454a55cb59a` (400 openings). The local `balanced_8ply_confirm.txt` has SHA-256 `fce7cfa7d44c71b28a00b2458cb55ae27310b324aff7daeb96614541c27d62cf` (400 openings) and shares only 1 exact move-line with that C4 set. Use the confirm file for a fresh confirmation set; screen for transpositions before treating it as fully independent.
+
+The current CCRL list snapshot places Stash 36.0 64-bit single-thread at 3336, with a separate 4CPU entry at 3395; Laser 1.7 appears as 3337 with 4CPU. The primary 1T anchor should therefore be the one-thread Stash 36.0 package, with version and binary SHA checked before use. Four-thread entries are not interchangeable with 1T calibration. The official list changes over time: [CCRL current rating list](https://computerchess.org.uk/4040/rating_list_all.html). The CCRL 24-hour benchmark results (10+0.1) are a different proxy scale; do not label them official CCRL ratings. A formal submission requires a separately frozen package and the CCRL's then-current testing process.
+
 ## Next actions after Claude's slot response
 
 1. Confirm which net is the current champion after C5 completes and obtain its exported file/hash and an explicit CPU window.

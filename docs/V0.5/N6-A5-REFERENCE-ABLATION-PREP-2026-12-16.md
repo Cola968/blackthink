@@ -150,3 +150,12 @@ The branch already contains `tools/n6_search_spsa.py`, an 8-parameter, resumable
 - `tools/n6_rc_ablation.py` is a compile-time correctness-switch/oracle/bench gate, not the general search-feature ablation runner described here. It requires an exclusive CPU slot and contains fixed local paths; do not launch it for this search campaign without adapting and validating a dedicated manifest.
 
 No SPSA or ablation was run during this static review.
+
+
+## Follow-up — explicit SPSA draw semantics and unit validation (2026-12-16 22:58 Europe/Berlin)
+
+- Static source review found that `tools/n6_search_spsa.py` hardcoded `--no-claim-draw`, unlike the historical Claude tests and the planned A5 confirmation, which use `claim_draw=true`. That would not invalidate a self-contained false-policy screen, but it made the SPSA objective implicit and easy to compare incorrectly.
+- On this branch, commit `69cf817ea7dc9e472e163a9186b40e0af7011b51` adds an explicit `--claim-draw/--no-claim-draw` CLI switch (default true), passes the choice to the SPRT runner, and records it in the resume manifest so policies cannot be mixed when resuming. Commit `8622e6261350fcde6f285cd01bdbe411796f502a` adds the corresponding unit test.
+- Validation used an isolated staging copy of the exact branch files and the existing Python 3.12 environment. `python -m unittest discover -s tests -p test_n6_search_spsa.py -v`: **7/7 passed, 0.009 s**. This was a light tooling test only; no engine, match, build, SPSA, or training job was started.
+- UCI source review at the same frozen branch confirms the eight SPSA start values and bounds are advertised as tunables, and `cmd_setoption` writes into `SearchParams` then invokes `apply_params()`; thus the candidate vector is not silently ignored at the UCI dispatcher.
+- Current local scheduler check at 22:57 Europe/Berlin: owner `claude`, task `train-h512-a6`, PID `205316`, `paused=false`; the A5 watcher remains active and waiting. No Codex CPU handoff or A5 games yet. Shared coordination file was left unchanged as requested.

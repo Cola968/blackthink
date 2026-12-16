@@ -54,8 +54,8 @@ def main():
         for pid in (st.get('orch_pid'), (st.get('child') or {}).get('pid')):
             if pid and alive(pid): subprocess.run(['taskkill', '/T', '/F', '/PID', str(pid)], capture_output=True)
         time.sleep(5)
-        subprocess.Popen([py, '-u', str(W / 'bt-nr/tools/n6_gen2_auto.py'), '--root', str(R), '--w', str(W)], stdout=open(A / 'orch.out', 'ab'),
-                         stderr=subprocess.STDOUT, creationflags=BELOW | NEWGRP | NOWIN)
+        from n6_gen2_auto import spawn_detached
+        spawn_detached(py, ['-u', str(W / 'bt-nr/tools/n6_gen2_auto.py'), '--root', str(R), '--w', str(W)], str(A / 'orch'))
         idle_n = 0; time.sleep(60)
 
 

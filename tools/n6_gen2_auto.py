@@ -16,6 +16,9 @@ BELOW = 0x00004000; NEWGRP = 0x00000200; NOWIN = 0x08000000
 def now(): return time.strftime('%Y-%m-%d %H:%M:%S')
 
 
+class Blocked(Exception): pass
+
+
 class Auto:
     def __init__(s, a):
         s.W = Path(a.w); s.R = Path(a.root); s.A = s.R / 'auto'; s.A.mkdir(exist_ok=True)
@@ -81,17 +84,19 @@ class Auto:
     def external(s, k):
         ch = s.st['champion']; res = {'time': now(), 'champion': ch['name'], 'sha256': ch['sha256'], 'tc': '10+0.1', 'threads': 1, 'hash_mb': 64, 'vs': {}}
         s.L(f'external measurement of {ch["name"]} (after {s.st.get("promos_since_ext")} promotions)')
-        for v in (30, 33, 37):
-            opp = s.W / f'ext-engines/stash-{v}.exe'
-            if not opp.exists(): res['vs'][f'stash-{v}'] = 'binary missing'; continue
-            s.gate(); st = s.R / 'sprt' / f'ext-{ch["name"]}-stash{v}'
+        # opponents only (never teachers): Stash 30/33/37 (self-built from official source) + the three 24-hour LLM engines (final/*.exe)
+        opps = [(f'stash-{v}', s.W / f'ext-engines/stash-{v}.exe') for v in (30, 33, 37)] + \
+               [(n, s.W / f'ext-engines/llm/{n}.exe') for n in ('fable-5.2', 'opus-5.5', 'sonnet-5.5')]
+        for oname, opp in opps:
+            if not opp.exists(): res['vs'][oname] = 'binary missing'; continue
+            v = oname; s.gate(); st = s.R / 'sprt' / f'ext-{ch["name"]}-{oname}'
             cmd = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', str(opp), '--cand-opt', f'EvalFile={ch["bnn"]}', '--cand-opt', 'Hash=64',
                    '--cand-opt', 'Threads=1', '--base-opt', 'Hash=64', '--base-opt', 'Threads=1', '--openings', s.openings, '--tc', '10+0.1',
                    '--concurrency', '8', '--max-pairs', str(EXT_PAIRS), '--min-pairs', str(EXT_PAIRS), '--no-sprt-stop', '--elo0', '0', '--elo1', '15',
                    '--alpha', '.05', '--beta', '.05', '--state', str(st) + '.jsonl', '--pgn', str(st) + '.pgn']
             for kv in s.st.get('search_opts', []): cmd += ['--cand-opt', kv]
-            s.run(f'external-stash{v}', cmd, str(st) + '.log', limit=EXT_LIMIT)
-            res['vs'][f'stash-{v}'] = s.verdict(str(st) + '.log')[2]
+            s.run(f'external-{oname}', cmd, str(st) + '.log', limit=EXT_LIMIT)
+            res['vs'][oname] = s.verdict(str(st) + '.log')[2]
         with (s.A / 'external.jsonl').open('a', encoding='utf-8') as f: f.write(json.dumps(res) + '\n')
         s.st['promos_since_ext'] = 0; s.save(); s.result(k, 'EXTERNAL', ch['name'], res['vs'])
 
@@ -140,8 +145,8 @@ class Auto:
         hb = s.A / 'watchdog.hb'
         if hb.exists() and time.time() - hb.stat().st_mtime < 180: return
         wd = str(s.tools / 'n6_gen2_watchdog.py')
-        subprocess.Popen([s.py, '-u', wd, '--root', str(s.R), '--w', str(s.W)], stdout=open(s.A / 'watchdog.out', 'ab'),
-                         stderr=subprocess.STDOUT, creationflags=BELOW | NEWGRP | NOWIN)
+        try: spawn_detached(s.py, ['-u', wd, '--root', str(s.R), '--w', str(s.W)], str(s.A / 'watchdog'))
+        except Exception as e: s.L(f'watchdog spawn failed: {e}')
         hb.write_text('starting'); s.L('watchdog (re)started by orchestrator')
 
     def gate(s):  # honours PAUSE/STOP between stages
@@ -294,8 +299,8 @@ class Auto:
             ok = False
             if rc == 0 and q3.exists():
                 d = json.loads(q3.read_text()); g = d.get('q3_gates', {})
-                ok = d['engine_cross_check']['mismatches'] == 0 and all(v for v in g.values() if isinstance(v, bool))
-            if not ok: return s.reject(k, G, name, 'export/Q3 gate failed', {})
+                ok = d['engine_cross_check']['mismatches'] == 0 and all(v for k2, v in g.items() if isinstance(v, bool) and 'binding only without QAT' not in k2)  # PTQ gate is not binding for QAT runs (same flag was False for the c4 champion)
+            if not ok: return s.reject(k, G, name, 'export/Q3 gate failed', {}, count=False)
             G['sha256'] = sha(bnn); s.mark(G, 'export')
         cand = {'name': name, 'bnn': str(bnn), 'run': str(run)}
         champ = s.st['champion']
@@ -304,29 +309,31 @@ class Auto:
         if not s.stage_ok(G, 'sprt_fixed'):
             s.gate(); lg = sd / f'{name}-vs-{champ["name"]}.log'
             cmd = s.sprt_cmd(bnn, champ['bnn'], 'fixed', sd / f'{name}-vs-{champ["name"]}.jsonl', sd / f'{name}-vs-{champ["name"]}.pgn', 1500, 100)  # max 1500 pairs AND FIXED_LIMIT wall seconds: undecided -> rejected
-            s.run(f'sprt-fixed-{k}', cmd, lg, limit=FIXED_LIMIT)
+            rc = s.run(f'sprt-fixed-{k}', cmd, lg, limit=FIXED_LIMIT); G['fixed_timeout'] = rc == -999
             G['fixed'] = s.verdict(lg); G['fixed_vs'] = champ['name']; s.mark(G, 'sprt_fixed')
-        if G['fixed'][0] != 'H1': return s.reject(k, G, name, f'fixed-node SPRT {G["fixed"]}', {})
+        if G['fixed'][0] != 'H1': return s.reject(k, G, name, f'fixed-node SPRT {G["fixed"]}', {}, count=not G.get('fixed_timeout'))
         # 8 STC confirmation (time-based -> run alone; this orchestrator is the only CPU load of ours)
         if not s.stage_ok(G, 'sprt_stc'):
             s.gate(); lg = sd / f'{name}-vs-{champ["name"]}-stc.log'
             cmd = s.sprt_cmd(bnn, champ['bnn'], 'stc', sd / f'{name}-vs-{champ["name"]}-stc.jsonl', sd / f'{name}-vs-{champ["name"]}-stc.pgn', 300, 60)
-            s.run(f'sprt-stc-{k}', cmd, lg, limit=STC_LIMIT)
+            rc = s.run(f'sprt-stc-{k}', cmd, lg, limit=STC_LIMIT); G['stc_timeout'] = rc == -999
             G['stc'] = s.verdict(lg); s.mark(G, 'sprt_stc')
         if G['stc'][0] == 'H0': return s.reject(k, G, name, f'STC SPRT rejected {G["stc"]}', {})
         if G['stc'][0] != 'H1' and not (G['stc'][2] and G['stc'][2]['elo'] > 0):  # undecided at pair/time limit: need positive point estimate
-            return s.reject(k, G, name, f'STC undecided without positive estimate {G["stc"]}', {})
+            return s.reject(k, G, name, f'STC undecided without positive estimate {G["stc"]}', {}, count=not G.get('stc_timeout'))
         # 9 promote
         ev = {'fixed_node': G['fixed'], 'stc_3+0.03': G['stc'], 'vs': champ['name'], 'q3': str(q3)}
         s.promote(k, cand, ev); s.st['rejects'] = 0; s.st['spsa_done'] = False; s.st['promos_since_ext'] = s.st.get('promos_since_ext', 0) + 1
         s.result(k, 'PROMOTED', name, ev); s.L(f'gen {k}: PROMOTED {name} over {champ["name"]}')
 
-    def reject(s, k, G, name, why, ev):
-        s.st['rejects'] += 1; s.result(k, 'REJECTED', name, {'why': why, 'fixed': G.get('fixed'), 'stc': G.get('stc')})
+    def reject(s, k, G, name, why, ev, count=True):
+        # count=False: technical failure (export gate, test time-out/kill) - NOT a sporting result, does not feed the SPSA trigger
+        if count: s.st['rejects'] += 1
+        s.result(k, 'REJECTED' if count else 'TECHNICAL-NOT-COUNTED', name, {'why': why, 'fixed': G.get('fixed'), 'stc': G.get('stc')})
         s.L(f'gen {k}: REJECTED {name}: {why}; champion stays {s.st["champion"]["name"]}'); s.save()
 
     def block(s, why):
-        s.st['blocked'] = why; s.L('BLOCKED ' + why); s.save(); sys.exit(2)
+        raise Blocked(why)
 
     def result(s, k, status, name, ev):
         rec = {'time': now(), 'gen': k, 'candidate': name, 'status': status, 'evidence': ev, 'champion_after': s.st['champion']['name']}
@@ -358,8 +365,21 @@ class Auto:
             k = s.st['gen']
             s.side_stages(k)
             if str(k) not in s.st['gens']: s.new_gen(k)
-            s.do_gen(k)
+            try: s.do_gen(k)
+            except Blocked as e:  # technical failure: retry the resumable stages (3 x, 5 min apart); then skip the generation, NOT counted as sporting rejection
+                G = s.st['gens'][str(k)]; G['tech_retries'] = G.get('tech_retries', 0) + 1; s.L(f'TECHNICAL failure gen {k}: {e} (retry {G["tech_retries"]}/3)'); s.save()
+                if G['tech_retries'] < 3: time.sleep(300); continue
+                s.result(k, 'TECHNICAL-NOT-COUNTED', f'h512-a{k}', {'why': str(e)})
             s.st['gen'] = k + 1; s.save()
+
+
+def spawn_detached(py, args, out):
+    """Start a process that is NOT in our process tree (taskkill /T of the orchestrator must not kill the watchdog and vice versa):
+    powershell Start-Process exits right away, so the child's parent is gone."""
+    a = ' '.join('"%s"' % x for x in args)
+    ps = (f"$p = Start-Process -FilePath '{py}' -ArgumentList '{a}' -RedirectStandardOutput '{out}.out' -RedirectStandardError '{out}.err' "
+          "-WindowStyle Hidden -PassThru; $p.PriorityClass = 'BelowNormal'")
+    subprocess.run(['powershell', '-NoProfile', '-Command', ps], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
 
 
 def take_lock(d):

@@ -65,8 +65,8 @@ def validate_uci_options(output: str, params=DEFAULT_PARAMS) -> None:
         declaration = options[name]
         if not declaration.startswith("spin "):
             raise ValueError(f"{name} is not a UCI spin option")
-        default = re.search(r"\\bdefault (-?\\d+)\\b", declaration)
-        bounds = re.search(r"\\bmin (-?\\d+) max (-?\\d+)\\b", declaration)
+        default = re.search(r"\bdefault (-?\d+)\b", declaration)
+        bounds = re.search(r"\bmin (-?\d+) max (-?\d+)\b", declaration)
         if not default or int(default.group(1)) != initial:
             raise ValueError(f"{name} UCI default does not match the SPSA starting point {initial}")
         if not bounds or low < int(bounds.group(1)) or high > int(bounds.group(2)):
@@ -75,7 +75,7 @@ def validate_uci_options(output: str, params=DEFAULT_PARAMS) -> None:
 
 def probe_uci(engine: Path, params=DEFAULT_PARAMS) -> None:
     try:
-        result = subprocess.run([str(engine)], input="uci\\nquit\\n", capture_output=True,
+        result = subprocess.run([str(engine)], input="uci\nquit\n", capture_output=True,
                                 text=True, timeout=20, check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ValueError(f"UCI preflight failed: {exc}") from exc

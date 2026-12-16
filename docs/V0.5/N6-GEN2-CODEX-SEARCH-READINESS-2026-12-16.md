@@ -8,6 +8,16 @@ The Gen2 result report identifies H512-C4 as the current measured net champion: 
 
 Local evidence at 19:59 MEZ: `chainG22.log` is on `train h512-c5`; the last checkpoint showed epoch 9/12 at 19:57:35, and GPU utilization was 89%. I requested an exclusive Codex slot on [issue #48](https://github.com/Cola968/blackthink/issues/48#issuecomment-7782178675). No test, build, match or SPSA run has started. The local preview handoff JSON is from Dec 13 and does not constitute a current CPU release. The CIM command-line query is access denied; unknown Python processes were left untouched.
 
+## Frozen engine/net identity
+
+Verified locally with SHA-256:
+- RC1 executable used by Gen2 matches the package manifest: `d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58`.
+- H512-25M baseline net: `38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9`.
+- H512-C4: `94824f5d7e8322acb3deed78493249f14282961e67a72bb67243c117df7796a7`.
+- H512-C3 (the immediate parent): `6acec3792f50068f563dc39af9f601d93a0c96aa57a616d24c2a1ba3c12f083d`.
+
+Package source: `ce2c46a22b145a1c72c045e2d48e13d146b188cf`; build: llvm-mingw clang++ 23, C++20, `-O3 -DNDEBUG -march=znver3 -mavx2 -flto -static -pthread`, 32 MiB stack, PGO from `bench 9 <net>`. This exact RC1 binary and H512-25M net were used for the C4-vs-A report. Hashes were independently recomputed from the local files; no binary/net was modified.
+
 ## Search source comparison (source inspection only)
 
 At the pinned Blackthink RC1 source, current defaults are:

@@ -19,6 +19,8 @@ class SearchQueueTests(unittest.TestCase):
 
     def test_history_dependencies_are_pinned(self):
         self.assertIn("HistGravity=1", queue.opts_of("Cont"))
+        self.assertIn("ContHist=1", queue.opts_of("Cont4"))
+        self.assertIn("ContHist4=1", queue.opts_of("Cont4"))
         self.assertIn("HistGravity=1", queue.opts_of("LmrHist"))
         self.assertEqual(queue.opts_of("CorrHist"), ["CorrHist=1"])
 

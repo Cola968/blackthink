@@ -64,17 +64,20 @@ class SearchQueueTests(unittest.TestCase):
 
     def test_history_dependencies_are_pinned(self):
         self.assertIn("HistGravity=1", queue.opts_of("Cont"))
-        self.assertIn("ContHist=1", queue.opts_of("Cont4"))
-        self.assertIn("ContHist4=1", queue.opts_of("Cont4"))
+        self.assertIn("ContHist=1", queue.opts_of("Cont"))
         self.assertIn("HistGravity=1", queue.opts_of("LmrHist"))
         self.assertEqual(queue.opts_of("CorrHist"), ["CorrHist=1"])
+
+    def test_unsupported_cont4_candidate_is_not_queued(self):
+        with self.assertRaises(SystemExit):
+            queue.expand(["Cont4"])
 
     def test_uci_preflight_accepts_supported_options(self):
         queue.validate_uci_options(fake_uci(), ["Cont", "SoftTimePct75"])
 
-    def test_uci_preflight_rejects_silently_ignored_cont4(self):
+    def test_uci_preflight_rejects_silently_ignored_cont4_option(self):
         with self.assertRaisesRegex(ValueError, "ContHist4"):
-            queue.validate_uci_options(fake_uci(), ["Cont4"])
+            queue.validate_uci_options(fake_uci(), ["HistGravity=1+ContHist=1+ContHist4=1"])
 
     def test_uci_preflight_rejects_values_outside_engine_range(self):
         with self.assertRaisesRegex(ValueError, "outside.*range"):

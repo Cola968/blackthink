@@ -60,6 +60,13 @@ class Auto:
               + str(out).replace('\\', '\\\\').replace("'", "''") + "*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
         subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True)
 
+    def cfg(s):
+        # quiet-night configuration written by the scheduler/owner: auto/config.json {"workers":4,"conc":4,"games":120000}
+        d = {'workers': 8, 'conc': 8, 'games': None}
+        try: d.update(json.loads((s.A / 'config.json').read_text(encoding='utf-8-sig')))
+        except Exception: pass
+        return d
+
     def newest_mtime(s, path):
         path = Path(path)
         if path.is_file(): return path.stat().st_mtime
@@ -164,7 +171,7 @@ class Auto:
             s.gate(); st = s.R / 'sprt' / f'ext-{ch["name"]}-{oname}'
             cmd = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', str(opp), '--cand-opt', f'EvalFile={ch["bnn"]}', '--cand-opt', 'Hash=64',
                    '--cand-opt', 'Threads=1', '--openings', s.openings, '--tc', '10+0.1',
-                   '--concurrency', '8', '--max-pairs', str(EXT_PAIRS), '--min-pairs', str(EXT_PAIRS), '--no-sprt-stop', '--elo0', '0', '--elo1', '15',
+                   '--concurrency', str(s.cfg()['conc']), '--max-pairs', str(EXT_PAIRS), '--min-pairs', str(EXT_PAIRS), '--no-sprt-stop', '--elo0', '0', '--elo1', '15',
                    '--alpha', '.05', '--beta', '.05', '--state', str(st) + '.jsonl', '--pgn', str(st) + '.pgn']
             unsupported = []
             for kv in ('Hash=64', 'Threads=1'):
@@ -191,7 +198,7 @@ class Auto:
             def opts(sign): return [f'{n}={int(round(min(P[n][2], max(P[n][1], th[n] + sign * d[n] * P[n][3]))))}' for n in P]
             st = s.R / 'sprt' / f'spsa-{k}-{it}'
             cmd = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', s.rc1, '--cand-opt', f'EvalFile={ch["bnn"]}', '--cand-opt', 'Hash=64',
-                   '--base-opt', f'EvalFile={ch["bnn"]}', '--base-opt', 'Hash=64', '--openings', s.openings, '--nodes', '30000', '--concurrency', '8',
+                   '--base-opt', f'EvalFile={ch["bnn"]}', '--base-opt', 'Hash=64', '--openings', s.openings, '--nodes', '30000', '--concurrency', str(s.cfg()['conc']),
                    '--max-pairs', '8', '--min-pairs', '8', '--no-sprt-stop', '--elo0', '0', '--elo1', '15', '--alpha', '.05', '--beta', '.05',
                    '--state', str(st) + '.jsonl', '--pgn', str(st) + '.pgn']
             for kv in opts(1): cmd += ['--cand-opt', kv]
@@ -207,7 +214,7 @@ class Auto:
         # validation: tuned vs previous options with the same net, STC; adopt only on SPRT H1
         st = s.R / 'sprt' / f'spsa-{k}-validate'
         cmd = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', s.rc1, '--cand-opt', f'EvalFile={ch["bnn"]}', '--cand-opt', 'Hash=128',
-               '--base-opt', f'EvalFile={ch["bnn"]}', '--base-opt', 'Hash=128', '--openings', s.openings, '--tc', '3+0.03', '--concurrency', '8',
+               '--base-opt', f'EvalFile={ch["bnn"]}', '--base-opt', 'Hash=128', '--openings', s.openings, '--tc', '3+0.03', '--concurrency', str(s.cfg()['conc']),
                '--max-pairs', '400', '--min-pairs', '100', '--elo0', '0', '--elo1', '15', '--alpha', '.05', '--beta', '.05',
                '--state', str(st) + '.jsonl', '--pgn', str(st) + '.pgn']
         for kv in final: cmd += ['--cand-opt', kv]
@@ -264,7 +271,8 @@ class Auto:
         else: cls = 'TECHNICAL'  # killed (time limit / stall) or no verdict line: not a sporting result
         return cls, el[-2:], num
 
-    def sprt_cmd(s, cand, base, mode, state, pgn, max_pairs, min_pairs, conc=8):
+    def sprt_cmd(s, cand, base, mode, state, pgn, max_pairs, min_pairs, conc=None):
+        conc = conc or s.cfg()['conc']
         c = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', s.rc1,
              '--cand-opt', f'EvalFile={cand}', '--cand-opt', 'Hash=128', '--base-opt', f'EvalFile={base}', '--base-opt', 'Hash=128']
         for kv in s.st.get('search_opts', []):  # adopted SPSA parameters apply to BOTH sides (fair net comparison)
@@ -336,7 +344,7 @@ class Auto:
                     s.kill_tree(old); time.sleep(2)
                     shutil.rmtree(lock, ignore_errors=True); s.L(f'removed stale lock of own killed supervisor {out.name}')
                 cmd = [s.py, '-u', str(s.native / 'tools/n6_native_supervisor.py'), '--engine', s.sp_engine, '--eval-file', G['teacher'],
-                       '--out', str(out), '--workers', '8', '--games', str(V['games']), '--nodes', str(V['nodes']),
+                       '--out', str(out), '--workers', str(s.cfg()['workers']), '--games', str(s.cfg()['games'] or V['games']), '--nodes', str(V['nodes']),
                        '--fast-nodes', str(V['nodes']), '--sample-every', '1', '--block-games', '500', '--seed', str(G['seed'])]
                 if s.run(f'selfplay-{k}', cmd, R / f'auto-sp-{k}.log', env, stall=2400, watch=out, append=True) == 0: break
                 s.kill_selfplay_for(out); time.sleep(30)

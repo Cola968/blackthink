@@ -116,3 +116,13 @@ The pinned READMEs and scripts provide useful experimental evidence, but their r
 Blackthink's shipped RC1 build manifest is more target-specific: llvm-mingw clang 23, C++20, `-O3 -DNDEBUG -march=znver3 -mavx2 -flto -static -pthread`, PGO enabled, 32 MiB stack; the recorded PGO training net hash is `62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19`. The current A5 network hash differs. Blackthink's source CMake file itself does not encode the release target flags; the package's build manifest/script is authoritative for the tested binary. Source-level flags do not establish which binary is fastest: a matched one-thread fixed-time/NPS run is still required.
 
 These project records support the method requested here: one-factor fixed-node screening to find harmful settings, then a smaller number of independent time-control confirmations, followed by SPSA on a cleaned, frozen baseline. They do **not** justify copying another engine's parameter values or code.
+
+
+## Tooling checks before using the existing ablation/SPSA code
+
+The branch already contains `tools/n6_search_spsa.py`, an 8-parameter, resumable fixed-node SPSA screen. It validates the UCI options, freezes non-tuned options, records engine/net/opening/runner hashes and per-iteration state. It is suitable as the later tunable-vector starting point, subject to two checks:
+
+- The script currently hardcodes `--no-claim-draw` and records `claim_draw: false`. That differs from Claude's historical tests (`true`) and from the planned first A5 confirmation. Do not compare SPSA Elo directly with those results. Before a campaign, either explicitly declare and record that objective as false for every SPSA arm and its validation, or make draw-claim policy a manifest/CLI parameter while retaining resume-state separation. The independent acceptance SPRT should use its stated policy consistently.
+- `tools/n6_rc_ablation.py` is a compile-time correctness-switch/oracle/bench gate, not the general search-feature ablation runner described here. It requires an exclusive CPU slot and contains fixed local paths; do not launch it for this search campaign without adapting and validating a dedicated manifest.
+
+No SPSA or ablation was run during this static review.

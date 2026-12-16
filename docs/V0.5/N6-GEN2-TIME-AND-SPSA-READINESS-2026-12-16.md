@@ -49,10 +49,16 @@ The pilot vector is exactly `RFPMargin`, `RFPDepth`, `NMPBase`, `NMPDiv`, `NMPMi
 
 - The local shared `RESOURCE-POLICY.md` is read-only for this session; it calls for BelowNormal jobs and no concurrent CPU work. No active run, lock, or file was modified.
 - The available shared protocol documents how Claude can read a `PAUSE` / `CODEX_WINDOW` reservation. No read acknowledgement of a Codex request has yet been obtained; GitHub issue comments alone do not prove that Claude saw it.
-- No build, test match, SPSA iteration, or engine process was started in this sprint.
+- No C++ build, test match, SPSA iteration, or engine search was started in this sprint. The later host-side Python unit-test run is recorded below.
 
 The existing search queue also had a silent-invalid-option risk: its `Cont4` candidate sends `ContHist4=1`, while the frozen RC1 UCI tunable list has no `ContHist4` declaration (only `ContHist`). The engine ignores unknown `setoption` names, which could make a nominal Cont4 run a mislabeled no-op. The queue now probes UCI and validates every pinned/candidate option and value before any real match; tests cover missing ContHist4 and out-of-range values. The queue preflight is skipped for `--dry-run` to avoid starting an engine in a preparation-only check. The candidate itself has not been run.
 
 The SPSA runner's UCI preflight checks uciok, all pinned and tuned options, each tuned option's declared default, and that SPSA bounds fit the binary's actual range. It runs only for a real campaign, not --dry-run. The exact RC1 baseline does not declare ContHist4, so the script deliberately does not send that option.
 
-Host-side verification is still pending: python is not on this session's PATH, py -0p reports no installed Python, and the known uv interpreter path is blocked by the workspace sandbox. The new unit tests were therefore not executed in this session. No C++ build or engine process was started.
+### Host-side unit-test verification — 2026-12-16 21:09 MEZ
+
+- Both documented Python 3.12.16 interpreters were readable and executable with `--version`; the tests ran with `work/python/cpython-3.12.16-windows-x86_64-none/python.exe`.
+- On an isolated snapshot of this branch's two tools and two test files, `python -m unittest discover -s tests -p test_*.py -v` completed **12 tests in 0.020 s, OK**. The process ran at BelowNormal priority and exited; it launched no engine, match, or training work.
+- Read-only scans of `docs/`, `work/`, the local `gen2-run/sprt/` logs, `_n6-acceptance/`, `_n5-check/`, and existing worktrees found no earlier log/record that names `ContHist4` or `Cont4`. Therefore no prior SPRT can be declared invalid from available evidence. The queue definition was unsafe, and future real runs now fail closed when the engine does not advertise an option.
+- At the same timestamp, the live CPU slot still named Claude / `external-opus-5.5`; no Codex engine process is active. No C++ build, UCI launch, match, or SPSA has been run.
+- The shared coordination request is recorded on `claude/n51-night`; it remains unacknowledged, so no CPU slot has been reserved or assumed.

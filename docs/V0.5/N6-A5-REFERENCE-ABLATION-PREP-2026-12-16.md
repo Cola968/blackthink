@@ -68,7 +68,7 @@ All four sources use incremental position evaluation/update strategies and AVX2-
 ## Independent A5 confirmation — first CPU window only
 
 Prepared run, not started:
-- A5 vs frozen H512-C4, same executable, one engine thread each, 64 MB Hash, 3+0.03, `claim_draw=true`, paired colours, balanced openings, SPRT H0=0 / H1=15 Elo, alpha=beta=.05, minimum 60, maximum 300 pairs; stop at first valid boundary.
+- A5 vs frozen H512-C4, same executable SHA-256 `d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58`; candidate net SHA-256 `9d1bf0e58a224f9d66883c68adb0df523a7f3b4c6f2f39495f49e2d3488d5b67`; baseline C4 net SHA-256 `94824f5d7e8322acb3deed78493249f14282961e67a72bb67243c117df7796a7`. One engine thread each, 64 MB Hash, 3+0.03, `claim_draw=true`, paired colours, balanced openings, SPRT H0=0 / H1=15 Elo, alpha=beta=.05, minimum 60, maximum 300 pairs; stop at first valid boundary.
 - Use the independent 400-line opening set `balanced_8ply_confirm.txt`, SHA-256 `fce7cfa7d44c71b28a00b2458cb55ae27310b324aff7daeb96614541c27d62cf` (distinct from the earlier seed-20261206 opening file).
 - Set Blackthink Move Overhead to 0 on both arms if the option is advertised; preserve all other A5 search options identical. Confirm UCI options and A5/C4 EvalFile load messages before play. Keep concurrency at 8 single-thread games only if scheduler confirms the exclusive window; otherwise use the coordinator-approved concurrency.
 - Record engine/network hashes, exact UCI options, opening hash, claim-draw semantics, W/D/L, pentanomial, LLR, Elo/CI, forfeits, PGN/state paths and duration.

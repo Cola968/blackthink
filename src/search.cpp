@@ -759,7 +759,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     soft_ms_ = hard_ms_ = std::max(1, limits.movetime - overhead);
   } else if (!limits.infinite && limits.time[pos.side] >= 0) {
     std::int64_t t = limits.time[pos.side], inc = limits.inc[pos.side];
-    std::int64_t mtg = limits.movestogo > 0 ? std::min(limits.movestogo, 40) : 30;
+    std::int64_t mtg = limits.movestogo > 0 ? std::min(limits.movestogo, 40) : params.tm_mtg;
     std::int64_t avail = std::max<std::int64_t>(1, t - overhead);
     std::int64_t base = t / mtg + inc * 3 / 4;
     hard_ms_ = std::max<std::int64_t>(1, std::min(avail, std::min(base * 3, t / 3 + inc)));
@@ -899,7 +899,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       tm_prev_score = res.score;
       tm_have_prev = true;
     }
-    if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) / 2.0 * tm_scale) break;
+    if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
   }
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);

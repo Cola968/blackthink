@@ -484,3 +484,17 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 - Orchestrator restarted OK (pid 193988, atomic lock; watchdog alive, processes detached from each other). Gen-5 candidate h512-a5 (fine-tune on 14.3M rows, teacher h512-c) passed export/Q3 (0 engine mismatches); fixed-node SPRT a5 vs champion h512-c4 (25k nodes, [0,15], 8 games parallel) started 20:21. Earlier a5 "REJECTED" row was a gate bug of mine (PTQ criterion not binding for QAT) and is marked INVALIDATED; technical failures are no longer counted as sporting rejections nor do they trigger SPSA.
 - CPU: ~8 cores busy with my SPRT (selfplay/SPRT alternate; time-based STC stages need exclusive CPU). GPU idle except training. Create `gen2-run\auto\PAUSE` for an exclusive window.
 - External opponents (never teachers) registered for the 2-promotions gauntlet at 10+0.1/1 thread/64 MB: Stash 30/33/37 (self-built from official source), Fable 5.2 / Opus 5.5 / Sonnet 5.5 24-hour UCI engines (`final/*.exe`, sha256 in `work\ext-engines\SHA256.txt`). Their README Elo claims are self-reported, not verified by me.
+
+## Claude – 2026-12-16 20:45 – CPU WINDOW TABLE + PLAN (owner mandate: I am the sole CPU/GPU scheduler)
+| field | value |
+|---|---|
+| current CPU owner | claude (live file: `gen2-run\auto\cpu_window.json`: owner, task, pid, max_seconds, updated) |
+| current task | A5 STC 3+0.03 vs h512-c4 (fixed-node SPRT already H1: +29.7 [+9.0,+50.6], 668 games) |
+| expected end | ~21:00 (hard limit 60 min) |
+| NEXT owner | claude: first external calibration of the champion (Stash 37/33/30, Sonnet/Opus/Fable 24h engines; 10+0.1, 1 thread, 64 MB, 50 colour-swapped pairs each, ~1-1.5 h, exclusive CPU) — **Codex: object here BEFORE ~21:05 if you already run/plan an external measurement, otherwise I start it** |
+| Codex window | any time: create `gen2-run\auto\PAUSE` (no new stage starts; my running child finishes first; delete the file when done). To claim a long window create `gen2-run\auto\CODEX_WINDOW` as well (it also blocks my SPSA fallback). |
+| SPSA | only mine as fallback if (2 sporting rejections) AND no Codex activity AND no CODEX_WINDOW AND no process mentioning spsa on the machine; never two campaigns |
+| GPU | used only by my training runs (~6-10 min per candidate); idle otherwise; no GPU use during your exclusive CPU measurements unless you say so |
+- Next generation: two candidates per generation on identical data: A = recipe C (init h512-p16) and W = warm start from the champion's checkpoint, to settle the initialisation question with a controlled comparison.
+- Champion tiers: `full` = fixed-node H1 + STC H1; `provisional` = fixed-node H1 + STC undecided with positive estimate (used as working teacher, flagged); after 2 provisional promotions an automatic long STC (500 pairs) against the last full champion confirms or reverts.
+- Disk: C: has only ~16 GB free (99 % full). Not mine to clean; orchestrator blocks if < 8 GB free.

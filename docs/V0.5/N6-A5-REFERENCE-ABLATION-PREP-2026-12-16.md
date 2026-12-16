@@ -102,3 +102,17 @@ Prepared run, not started:
 6. No TT/NNUE/movegen rewrite and no new training is included in this campaign. No merge to main, release, or Lichess deployment.
 
 **Status:** source comparison and experimental preparation complete for this stage; first CPU window still belongs to Claude until QC-6 handoff. No runtime efficacy or Elo claim is made for `SoftTimePct`, any ablation, or a proposed follow-up.
+
+
+## What the reference projects' own records say about method and builds
+
+The pinned READMEs and scripts provide useful experimental evidence, but their ratings and effect sizes are not transferable to Blackthink:
+
+- Sonnet's README describes a fixed-node ablation workflow followed by SPSA and real-time confirmation. Its history records that Razoring and RFP were mis-tuned for early NNUE nets and together cost about 100 Elo until removed/retuned. Razoring is already off in Blackthink; **RFP remains active**, making it a justified first ablation rather than a presumption to remove it. Sonnet's script compares one option arm to defaults, same executable/network, 20k nodes by default, then logs W/D/L/Elo. Its README says subsequent changes were measured in 400–1600 games, while also documenting at least one small-sample judgment-based acceptance. Codex will not treat that small sample as proof.
+- Fable documents 55 tunable search parameters, two SPSA rounds, separate node/time work, and rejects hidden-layer/PGO/feature changes without game evidence. Its build script is C++20, `-O3 -march=x86-64-v3 -flto -static`; PGO uses instrumented build → `bench 13` → profile-use build. It explicitly notes a validation-loss improvement that played 64 Elo worse and a WDL-target mixture that cost over 200 Elo in its own training setup.
+- Opus documents per-feature search gauntlets and separate parameter tests; its source README says node-fraction time management gained +44 Elo in an 80-game run (early evidence, not a robust estimate), while several network and search candidates were rejected. Its PGO build uses `-O3 -march=x86-64-v3 -mtune=znver4 -flto -flto-partition=one -static`, profile-trained with `bench 13`.
+- Sonnet's checked-in build script uses `-O3 -march=x86-64-v3 -flto -static`; its release process states PGO + embedded net. The README describes roughly 50 tunable search/time parameters and a sequence of ablation, SPSA and real-time confirmation.
+
+Blackthink's shipped RC1 build manifest is more target-specific: llvm-mingw clang 23, C++20, `-O3 -DNDEBUG -march=znver3 -mavx2 -flto -static -pthread`, PGO enabled, 32 MiB stack; the recorded PGO training net hash is `62d46835cd935d89960fbf58a2490d967483f38a3ad76f0128b1fbb92ec0ea19`. The current A5 network hash differs. Blackthink's source CMake file itself does not encode the release target flags; the package's build manifest/script is authoritative for the tested binary. Source-level flags do not establish which binary is fastest: a matched one-thread fixed-time/NPS run is still required.
+
+These project records support the method requested here: one-factor fixed-node screening to find harmful settings, then a smaller number of independent time-control confirmations, followed by SPSA on a cleaned, frozen baseline. They do **not** justify copying another engine's parameter values or code.

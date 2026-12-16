@@ -51,3 +51,6 @@ The pilot vector is exactly `RFPMargin`, `RFPDepth`, `NMPBase`, `NMPDiv`, `NMPMi
 - The available shared protocol documents how Claude can read a `PAUSE` / `CODEX_WINDOW` reservation. No read acknowledgement of a Codex request has yet been obtained; GitHub issue comments alone do not prove that Claude saw it.
 - No build, test match, SPSA iteration, or engine process was started in this sprint.
 
+The SPSA runner's UCI preflight checks uciok, all pinned and tuned options, each tuned option's declared default, and that SPSA bounds fit the binary's actual range. It runs only for a real campaign, not --dry-run. The exact RC1 baseline does not declare ContHist4, so the script deliberately does not send that option.
+
+Host-side verification is still pending: python is not on this session's PATH, py -0p reports no installed Python, and the known uv interpreter path is blocked by the workspace sandbox. The new unit tests were therefore not executed in this session. No C++ build or engine process was started.

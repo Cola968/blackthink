@@ -9,7 +9,37 @@ spsa = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(spsa)
 
 
+def fake_uci(default_overrides=None):
+    defaults = default_overrides or {}
+    lines = ["uciok", "option name EvalFile type string default <empty>",
+             "option name Hash type spin default 16 min 1 max 4096",
+             "option name Threads type spin default 1 min 1 max 64",
+             "option name Move Overhead type spin default 30 min 0 max 5000",
+             "option name Ponder type check default false"]
+    for name, (initial, low, high, _, _) in spsa.DEFAULT_PARAMS.items():
+        lines.append(f"option name {name} type spin default {defaults.get(name, initial)} min {low} max {high}")
+    pinned = {x.split("=", 1)[0]: x.split("=", 1)[1] for x in spsa.PINNED_SEARCH_OPTIONS}
+    for name, value in pinned.items():
+        if name in spsa.DEFAULT_PARAMS or name in {"EvalFile", "Hash", "Threads", "Move Overhead", "Ponder"}:
+            continue
+        if name == "SoftTimePct":
+            lines.append("option name SoftTimePct type spin default 50 min 25 max 125")
+        else:
+            default = value if value.isdigit() else ("false" if value == "false" else "true")
+            lines.append(f"option name {name} type spin default {default} min 0 max 1")
+    return "\n".join(lines)
+
+
 class SpsaSearchTests(unittest.TestCase):
+    def test_uci_preflight_accepts_matching_eight_parameter_engine(self):
+        spsa.validate_uci_options(fake_uci())
+
+    def test_uci_preflight_rejects_missing_option_and_wrong_default(self):
+        with self.assertRaisesRegex(ValueError, "lacks required"):
+            spsa.validate_uci_options("uciok")
+        with self.assertRaisesRegex(ValueError, "default does not match"):
+            spsa.validate_uci_options(fake_uci({"RFPMargin": 81}))
+
     def test_perturbation_is_deterministic_and_bounded(self):
         theta = {name: values[0] for name, values in spsa.DEFAULT_PARAMS.items()}
         first = spsa.make_perturbation(theta, spsa.DEFAULT_PARAMS, 123, 0)

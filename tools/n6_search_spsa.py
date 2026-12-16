@@ -16,6 +16,7 @@ import hashlib
 import json
 import math
 import random
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -23,8 +24,7 @@ from typing import Any
 
 
 # name: initial, lower bound, upper bound, initial perturbation c, gain a
-# Continuous options only. Feature toggles (CorrHist, ContHist, NodeTM, TM07)
-# must be screened separately with the pre-registered paired SPRT queue.
+# Search-vector options. Feature toggles and clock management remain separate candidates.
 DEFAULT_PARAMS: dict[str, tuple[int, int, int, int, float]] = {
     "RFPMargin": (80, 40, 140, 10, 10.0),
     "RFPDepth": (6, 4, 8, 1, 1.0),
@@ -35,6 +35,53 @@ DEFAULT_PARAMS: dict[str, tuple[int, int, int, int, float]] = {
     "LMRDiv": (225, 175, 275, 16, 16.0),
     "AspDelta": (25, 10, 60, 6, 6.0),
 }
+PINNED_SEARCH_OPTIONS = (
+    "Futility=1", "SEEPrune=1", "HistGravity=1", "ContHist=0", "LmrHist=0",
+    "CorrHist=0", "NodeTM=0", "TM07=0", "SoftTimePct=50", "Ponder=false",
+)
+
+
+def parse_uci_options(output: str) -> dict[str, str]:
+    options: dict[str, str] = {}
+    for line in output.splitlines():
+        if not line.startswith("option name ") or " type " not in line:
+            continue
+        name, declaration = line[len("option name "):].split(" type ", 1)
+        options[name] = declaration.strip()
+    return options
+
+
+def validate_uci_options(output: str, params=DEFAULT_PARAMS) -> None:
+    if "uciok" not in output.splitlines():
+        raise ValueError("engine UCI handshake did not finish with uciok")
+    options = parse_uci_options(output)
+    required = {"EvalFile", "Hash", "Threads", "Move Overhead"}
+    required.update(option.split("=", 1)[0] for option in PINNED_SEARCH_OPTIONS)
+    required.update(params)
+    missing = sorted(required - options.keys())
+    if missing:
+        raise ValueError("engine lacks required UCI options: " + ", ".join(missing))
+    for name, (initial, low, high, _, _) in params.items():
+        declaration = options[name]
+        if not declaration.startswith("spin "):
+            raise ValueError(f"{name} is not a UCI spin option")
+        default = re.search(r"\\bdefault (-?\\d+)\\b", declaration)
+        bounds = re.search(r"\\bmin (-?\\d+) max (-?\\d+)\\b", declaration)
+        if not default or int(default.group(1)) != initial:
+            raise ValueError(f"{name} UCI default does not match the SPSA starting point {initial}")
+        if not bounds or low < int(bounds.group(1)) or high > int(bounds.group(2)):
+            raise ValueError(f"{name} SPSA range [{low}, {high}] exceeds its UCI range")
+
+
+def probe_uci(engine: Path, params=DEFAULT_PARAMS) -> None:
+    try:
+        result = subprocess.run([str(engine)], input="uci\\nquit\\n", capture_output=True,
+                                text=True, timeout=20, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError(f"UCI preflight failed: {exc}") from exc
+    if result.returncode:
+        raise ValueError(f"UCI preflight process returned {result.returncode}: {result.stderr[-500:]}")
+    validate_uci_options(result.stdout, params)
 
 
 def sha256(path: Path) -> str:
@@ -136,6 +183,11 @@ def main() -> int:
         ap.error("--nodes must be positive")
 
     params = DEFAULT_PARAMS
+    if not a.dry_run:
+        try:
+            probe_uci(engine, params)
+        except ValueError as exc:
+            ap.error(str(exc))
     expected = {
         "schema": 1,
         "engine": str(engine), "engine_sha256": sha256(engine),
@@ -177,8 +229,7 @@ def main() -> int:
                    "--no-sprt-stop", "--state", str(state), "--pgn", str(pgn)]
         # Pin the non-tuned search switches explicitly. This prevents a future
         # engine-default change from silently changing the experiment.
-        for option in ("Futility=1", "SEEPrune=1", "HistGravity=1", "ContHist=0", "ContHist4=0",
-                       "LmrHist=0", "CorrHist=0", "NodeTM=0", "TM07=0", "Ponder=false"):
+        for option in PINNED_SEARCH_OPTIONS:
             command += ["--cand-opt", option, "--base-opt", option]
         if a.tc is None:
             command += ["--nodes", str(a.nodes)]

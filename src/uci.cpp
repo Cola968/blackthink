@@ -29,6 +29,7 @@ const std::vector<Tunable>& tunables() {
       {"ThreatLMR", &SearchParams::threat_lmr, 0, 0, 1},
       {"ThreatOrdering", &SearchParams::threat_ordering, 0, 0, 1},
       {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
+      {"ContHist4", &SearchParams::cont_hist4, 0, 0, 1},
       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
       {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},

@@ -45,7 +45,7 @@ def fake_uci(extra=()):
             lines.append("option name LMRDiv type spin default 225 min 50 max 600")
         elif name == "AspDelta":
             lines.append("option name AspDelta type spin default 25 min 5 max 200")
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 class SearchQueueTests(unittest.TestCase):
@@ -80,7 +80,7 @@ class SearchQueueTests(unittest.TestCase):
 
     def test_uci_preflight_rejects_missing_handshake(self):
         with self.assertRaisesRegex(ValueError, "uciok"):
-            queue.validate_uci_options(fake_uci().replace("uciok\\n", ""), ["Cont"])
+            queue.validate_uci_options(fake_uci().replace("uciok\n", ""), ["Cont"])
 
 
 if __name__ == "__main__":

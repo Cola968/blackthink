@@ -194,7 +194,7 @@ def main() -> int:
         "network": str(net), "network_sha256": sha256(net),
         "openings": str(openings), "openings_sha256": sha256(openings),
         "runner": str(runner), "runner_sha256": sha256(runner),
-        "mode": {"nodes": a.nodes if a.tc is None else None, "tc": a.tc},
+        "mode": {"nodes": a.nodes if a.tc is None else None, "tc": a.tc}, "claim_draw": False,
         "threads": a.threads, "hash_mb": a.hash_mb,
         "concurrency": a.concurrency, "pairs_per_iteration": a.pairs_per_iteration,
         "seed": a.seed, "parameters": {k: list(v) for k, v in params.items()},
@@ -219,7 +219,7 @@ def main() -> int:
         state = a.output / f"iter-{iteration + 1:03d}.state.jsonl"
         pgn = a.output / f"iter-{iteration + 1:03d}.pgn"
         log = a.output / f"iter-{iteration + 1:03d}.log"
-        command = [sys.executable, str(runner), "--candidate", str(engine), "--baseline", str(engine),
+        command = [sys.executable, str(runner), "--candidate", str(engine), "--baseline", str(engine), "--no-claim-draw",
                    "--cand-opt", f"EvalFile={net}", "--base-opt", f"EvalFile={net}",
                    "--cand-opt", f"Hash={a.hash_mb}", "--base-opt", f"Hash={a.hash_mb}",
                    "--cand-opt", "Threads=1", "--base-opt", "Threads=1",

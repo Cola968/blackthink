@@ -1,7 +1,8 @@
 """Watchdog for n6_gen2_auto.py: every 30 s. Restarts the orchestrator if it is dead, its heartbeat is >5 min old,
 or the machine has been idle (CPU<8% and GPU<5%) for 5 minutes while no PAUSE/STOP/blocked state applies.
 Kills only the process trees recorded in state.json (own orchestrator + its child). Resumable stages make restart safe."""
-import argparse, ctypes, json, os, subprocess, time
+import argparse, ctypes, json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pathlib import Path
 BELOW = 0x00004000; NEWGRP = 0x00000200; NOWIN = 0x08000000
 
@@ -23,7 +24,8 @@ def gpu_util():
 
 
 def alive(pid):
-    return bool(pid) and str(pid) in subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH'], capture_output=True, text=True).stdout
+    from n6_gen2_auto import pid_alive
+    return bool(pid) and pid_alive(pid)
 
 
 def main():
@@ -31,6 +33,10 @@ def main():
     R = Path(a.root); A = R / 'auto'; W = Path(a.w); py = str(W / 'pytorch-v05-cu132/Scripts/python.exe')
     sf = A / 'state.json'; hb = A / 'watchdog.hb'; log = A / 'watchdog.log'
     L = lambda m: log.open('a', encoding='utf-8').write(time.strftime('%Y-%m-%d %H:%M:%S ') + m + '\n')
+    import sys; sys.path.insert(0, str(Path(__file__).parent))
+    from n6_gen2_auto import take_lock, release_lock
+    if not take_lock(A / 'watchdog.lock'): return
+    import atexit; atexit.register(lambda: release_lock(A / 'watchdog.lock'))
     L(f'watchdog start pid {os.getpid()}')
     i0, t0 = times(); idle_n = 0
     while True:

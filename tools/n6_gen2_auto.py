@@ -4,6 +4,9 @@ never touches main / Lichess / release.  Watchdog: tools/n6_gen2_watchdog.py.
 Usage: python n6_gen2_auto.py --root <gen2-run> [--w <work dir>]   (detached, below-normal priority)
 Control files in <root>/auto: PAUSE (no new stage starts, running child continues), STOP (halt after current stage).
 """
+FIXED_LIMIT = 3000   # s wall limit fixed-node SPRT (typ. ~1100 s)
+STC_LIMIT = 3600     # s wall limit STC SPRT (typ. ~700-1500 s)
+EXT_PAIRS = 100; EXT_LIMIT = 4800; SPSA_ITERS = 50; SPSA_LIMIT = 9000
 import argparse, ctypes, hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 
@@ -43,15 +46,95 @@ class Auto:
               + str(out).replace('\\', '\\\\').replace("'", "''") + "*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }")
         subprocess.run(['powershell', '-NoProfile', '-Command', ps], capture_output=True)
 
-    def run(s, name, cmd, logf, env=None, cwd=None):
+    def run(s, name, cmd, logf, env=None, cwd=None, limit=None):
         e = dict(os.environ); e.update(env or {})
         with open(logf, 'ab') as lf:
             p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, env=e, cwd=cwd, creationflags=BELOW | NEWGRP | NOWIN)
         s.st['child'] = {'pid': p.pid, 'stage': name, 'log': str(logf), 'start': time.time()}; s.save()
+        t0 = time.time()
         while p.poll() is None:
             time.sleep(10); s.save(); s.ensure_watchdog()
+            if limit and time.time() - t0 > limit:
+                s.L(f'{name} TIME LIMIT {limit}s reached -> killing own child tree'); s.kill_tree(p.pid); time.sleep(3)
+                s.st['child'] = None; s.save(); return -999
         s.st['child'] = None; s.save()
         s.L(f'{name} exit {p.returncode}'); return p.returncode
+
+    def codex_active(s):
+        # Codex counts as active if the coordination branch has a commit within 3 h that is not an automatic status/Claude commit
+        try:
+            r = subprocess.run(['git', '-C', str(s.W / 'bt-n51'), 'fetch', '-q', 'origin', 'claude/n51-night'], capture_output=True, timeout=60)
+            o = subprocess.run(['git', '-C', str(s.W / 'bt-n51'), 'log', '-40', '--format=%ct|%s', 'origin/claude/n51-night'], capture_output=True, text=True).stdout
+            for ln in o.splitlines():
+                ts, sub = ln.split('|', 1)
+                if time.time() - int(ts) < 3 * 3600 and not sub.startswith(('N6 status', 'Claude')): return True
+        except Exception as e: s.L(f'codex_active check failed: {e}'); return True  # unknown -> do not take over
+        return False
+
+    def side_stages(s, k):
+        s.gate()
+        if s.st.get('promos_since_ext', 0) >= 2 or (s.A / 'EXTERNAL_NOW').exists():
+            s.external(k); (s.A / 'EXTERNAL_NOW').unlink(missing_ok=True)
+        if s.st['rejects'] >= 2 and not s.st.get('spsa_done') and not s.codex_active():
+            s.spsa(k)
+
+    def external(s, k):
+        ch = s.st['champion']; res = {'time': now(), 'champion': ch['name'], 'sha256': ch['sha256'], 'tc': '10+0.1', 'threads': 1, 'hash_mb': 64, 'vs': {}}
+        s.L(f'external measurement of {ch["name"]} (after {s.st.get("promos_since_ext")} promotions)')
+        for v in (30, 33, 37):
+            opp = s.W / f'ext-engines/stash-{v}.exe'
+            if not opp.exists(): res['vs'][f'stash-{v}'] = 'binary missing'; continue
+            s.gate(); st = s.R / 'sprt' / f'ext-{ch["name"]}-stash{v}'
+            cmd = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', str(opp), '--cand-opt', f'EvalFile={ch["bnn"]}', '--cand-opt', 'Hash=64',
+                   '--cand-opt', 'Threads=1', '--base-opt', 'Hash=64', '--base-opt', 'Threads=1', '--openings', s.openings, '--tc', '10+0.1',
+                   '--concurrency', '8', '--max-pairs', str(EXT_PAIRS), '--min-pairs', str(EXT_PAIRS), '--no-sprt-stop', '--elo0', '0', '--elo1', '15',
+                   '--alpha', '.05', '--beta', '.05', '--state', str(st) + '.jsonl', '--pgn', str(st) + '.pgn']
+            for kv in s.st.get('search_opts', []): cmd += ['--cand-opt', kv]
+            s.run(f'external-stash{v}', cmd, str(st) + '.log', limit=EXT_LIMIT)
+            res['vs'][f'stash-{v}'] = s.verdict(str(st) + '.log')[2]
+        with (s.A / 'external.jsonl').open('a', encoding='utf-8') as f: f.write(json.dumps(res) + '\n')
+        s.st['promos_since_ext'] = 0; s.save(); s.result(k, 'EXTERNAL', ch['name'], res['vs'])
+
+    def spsa(s, k):
+        # Compact SPSA over UCI search options (no engine code change): theta+ vs theta- with the champion net on both sides, 3+0.03.
+        P = {'RFPMargin': (80, 0, 400, 20), 'RFPDepth': (6, 0, 12, 1), 'NMPBase': (3, 1, 8, 1), 'NMPDiv': (6, 1, 32, 2),
+             'NMPMinDepth': (3, 2, 12, 1), 'LMRBase': (75, 0, 300, 20), 'LMRDiv': (225, 50, 600, 40), 'AspDelta': (25, 5, 200, 8)}
+        import random
+        rnd = random.Random(20261216 + k); ch = s.st['champion']; th = {n: float(v[0]) for n, v in P.items()}
+        for kv in s.st.get('search_opts', []): n, v = kv.split('='); th[n] = float(v)
+        start = dict(th); t0 = time.time(); s.L(f'SPSA start (rejects={s.st["rejects"]}, Codex inactive): {start}')
+        for it in range(SPSA_ITERS):
+            if time.time() - t0 > SPSA_LIMIT: break
+            s.gate(); eta = 1.0 / (1 + it / 20.0); d = {n: rnd.choice((-1, 1)) for n in P}
+            def opts(sign): return [f'{n}={int(round(min(P[n][2], max(P[n][1], th[n] + sign * d[n] * P[n][3]))))}' for n in P]
+            st = s.R / 'sprt' / f'spsa-{k}-{it}'
+            cmd = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', s.rc1, '--cand-opt', f'EvalFile={ch["bnn"]}', '--cand-opt', 'Hash=64',
+                   '--base-opt', f'EvalFile={ch["bnn"]}', '--base-opt', 'Hash=64', '--openings', s.openings, '--tc', '3+0.03', '--concurrency', '8',
+                   '--max-pairs', '32', '--min-pairs', '32', '--no-sprt-stop', '--elo0', '0', '--elo1', '15', '--alpha', '.05', '--beta', '.05',
+                   '--state', str(st) + '.jsonl', '--pgn', str(st) + '.pgn']
+            for kv in opts(1): cmd += ['--cand-opt', kv]
+            for kv in opts(-1): cmd += ['--base-opt', kv]
+            s.run(f'spsa-{k}-{it}', cmd, str(st) + '.log', limit=900)
+            num = s.verdict(str(st) + '.log')[2]
+            if not num: continue
+            g = max(-1.0, min(1.0, num['elo'] / 30.0))
+            for n in P: th[n] = min(P[n][2], max(P[n][1], th[n] + eta * g * d[n] * P[n][3]))
+            s.L(f'SPSA it {it}: d_elo {num["elo"]:+.1f} theta {({n: round(v, 1) for n, v in th.items()})}')
+        final = [f'{n}={int(round(v))}' for n, v in th.items()]
+        base = [f'{n}={int(round(v))}' for n, v in start.items()]
+        # validation: tuned vs previous options with the same net, STC; adopt only on SPRT H1
+        st = s.R / 'sprt' / f'spsa-{k}-validate'
+        cmd = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', s.rc1, '--cand-opt', f'EvalFile={ch["bnn"]}', '--cand-opt', 'Hash=128',
+               '--base-opt', f'EvalFile={ch["bnn"]}', '--base-opt', 'Hash=128', '--openings', s.openings, '--tc', '3+0.03', '--concurrency', '8',
+               '--max-pairs', '400', '--min-pairs', '100', '--elo0', '0', '--elo1', '15', '--alpha', '.05', '--beta', '.05',
+               '--state', str(st) + '.jsonl', '--pgn', str(st) + '.pgn']
+        for kv in final: cmd += ['--cand-opt', kv]
+        for kv in base: cmd += ['--base-opt', kv]
+        s.run(f'spsa-{k}-validate', cmd, str(st) + '.log', limit=STC_LIMIT)
+        v = s.verdict(str(st) + '.log'); ok = v[0] == 'H1'
+        if ok: s.st['search_opts'] = final
+        s.st['spsa_done'] = True; s.save()
+        s.result(k, 'SPSA-ADOPTED' if ok else 'SPSA-NOT-ADOPTED', ch['name'], {'start': base, 'final': final, 'validation': v})
 
     def ensure_watchdog(s):
         hb = s.A / 'watchdog.hb'
@@ -87,11 +170,16 @@ class Auto:
         t = t.replace('\x00', '')
         m = re.findall(r'verdict:\s*(H[01]) accepted', t)
         el = [x.strip()[:160] for x in t.splitlines() if 'Elo' in x or 'ordered-replay' in x]
-        return (m[-1] if m else 'NONE'), el[-2:]
+        n = re.findall(r'pairs\s+(\d+)\s+games\s+\d+.*?Elo\s+([+-]?\d+\.\d+)\s+\[\s*([+-]?\d+\.\d+)\s*,\s*([+-]?\d+\.\d+)\s*\]', t)
+        num = {'pairs': int(n[-1][0]), 'elo': float(n[-1][1]), 'lo': float(n[-1][2]), 'hi': float(n[-1][3])} if n else None
+        return (m[-1] if m else 'NONE'), el[-2:], num
 
     def sprt_cmd(s, cand, base, mode, state, pgn, max_pairs, min_pairs, conc=8):
         c = [s.py, '-u', s.sprt, '--candidate', s.rc1, '--baseline', s.rc1,
-             '--cand-opt', f'EvalFile={cand}', '--cand-opt', 'Hash=128', '--base-opt', f'EvalFile={base}', '--base-opt', 'Hash=128',
+             '--cand-opt', f'EvalFile={cand}', '--cand-opt', 'Hash=128', '--base-opt', f'EvalFile={base}', '--base-opt', 'Hash=128']
+        for kv in s.st.get('search_opts', []):  # adopted SPSA parameters apply to BOTH sides (fair net comparison)
+            c += ['--cand-opt', kv, '--base-opt', kv]
+        c += [
              '--openings', s.openings, '--concurrency', str(conc), '--max-pairs', str(max_pairs), '--min-pairs', str(min_pairs),
              '--elo0', '0', '--elo1', '15', '--alpha', '.05', '--beta', '.05', '--state', str(state), '--pgn', str(pgn)]
         return c + (['--nodes', '25000'] if mode == 'fixed' else ['--tc', '3+0.03'])
@@ -194,7 +282,7 @@ class Auto:
                    '--lr-final-ratio', '0.1', '--wdl-lambda', '0.25', '--save-best', '--seed', '6', '--device', 'cuda',
                    '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', str(R / 'h512-p16/best.pt')]
             if run.exists(): shutil.rmtree(run)
-            if s.run(f'train-{k}', cmd, R / f'auto-train-{k}.log') != 0 or not (run / 'best.pt').exists(): return s.block(f'train gen {k} failed')
+            if s.run(f'train-{k}', cmd, R / f'auto-train-{k}.log', limit=7200) != 0 or not (run / 'best.pt').exists(): return s.block(f'train gen {k} failed')
             s.mark(G, 'train')
         # 6 export + Q3 gates + engine cross-check
         bnn = R / f'{name}.bnn'; q3 = R / f'{name}-q3.json'
@@ -202,7 +290,7 @@ class Auto:
             s.gate()
             cmd = [s.py, '-u', str(s.tools / 'nnue_export.py'), '--run', str(run), '--pack', str(tp), '--checkpoint', 'best.pt', '--out', str(bnn),
                    '--report', str(q3), '--engine', s.rc1, '--fast-validation']
-            rc = s.run(f'export-{k}', cmd, R / f'auto-export-{k}.log')
+            rc = s.run(f'export-{k}', cmd, R / f'auto-export-{k}.log', limit=3600)
             ok = False
             if rc == 0 and q3.exists():
                 d = json.loads(q3.read_text()); g = d.get('q3_gates', {})
@@ -215,20 +303,22 @@ class Auto:
         sd = R / 'sprt'; sd.mkdir(exist_ok=True)
         if not s.stage_ok(G, 'sprt_fixed'):
             s.gate(); lg = sd / f'{name}-vs-{champ["name"]}.log'
-            cmd = s.sprt_cmd(bnn, champ['bnn'], 'fixed', sd / f'{name}-vs-{champ["name"]}.jsonl', sd / f'{name}-vs-{champ["name"]}.pgn', 1500, 100)
-            s.run(f'sprt-fixed-{k}', cmd, lg)
+            cmd = s.sprt_cmd(bnn, champ['bnn'], 'fixed', sd / f'{name}-vs-{champ["name"]}.jsonl', sd / f'{name}-vs-{champ["name"]}.pgn', 1500, 100)  # max 1500 pairs AND FIXED_LIMIT wall seconds: undecided -> rejected
+            s.run(f'sprt-fixed-{k}', cmd, lg, limit=FIXED_LIMIT)
             G['fixed'] = s.verdict(lg); G['fixed_vs'] = champ['name']; s.mark(G, 'sprt_fixed')
         if G['fixed'][0] != 'H1': return s.reject(k, G, name, f'fixed-node SPRT {G["fixed"]}', {})
         # 8 STC confirmation (time-based -> run alone; this orchestrator is the only CPU load of ours)
         if not s.stage_ok(G, 'sprt_stc'):
             s.gate(); lg = sd / f'{name}-vs-{champ["name"]}-stc.log'
-            cmd = s.sprt_cmd(bnn, champ['bnn'], 'stc', sd / f'{name}-vs-{champ["name"]}-stc.jsonl', sd / f'{name}-vs-{champ["name"]}-stc.pgn', 200, 60)
-            s.run(f'sprt-stc-{k}', cmd, lg)
+            cmd = s.sprt_cmd(bnn, champ['bnn'], 'stc', sd / f'{name}-vs-{champ["name"]}-stc.jsonl', sd / f'{name}-vs-{champ["name"]}-stc.pgn', 300, 60)
+            s.run(f'sprt-stc-{k}', cmd, lg, limit=STC_LIMIT)
             G['stc'] = s.verdict(lg); s.mark(G, 'sprt_stc')
         if G['stc'][0] == 'H0': return s.reject(k, G, name, f'STC SPRT rejected {G["stc"]}', {})
+        if G['stc'][0] != 'H1' and not (G['stc'][2] and G['stc'][2]['elo'] > 0):  # undecided at pair/time limit: need positive point estimate
+            return s.reject(k, G, name, f'STC undecided without positive estimate {G["stc"]}', {})
         # 9 promote
         ev = {'fixed_node': G['fixed'], 'stc_3+0.03': G['stc'], 'vs': champ['name'], 'q3': str(q3)}
-        s.promote(k, cand, ev); s.st['rejects'] = 0
+        s.promote(k, cand, ev); s.st['rejects'] = 0; s.st['spsa_done'] = False; s.st['promos_since_ext'] = s.st.get('promos_since_ext', 0) + 1
         s.result(k, 'PROMOTED', name, ev); s.L(f'gen {k}: PROMOTED {name} over {champ["name"]}')
 
     def reject(s, k, G, name, why, ev):
@@ -257,23 +347,48 @@ class Auto:
 
     def main(s):
         s.init_state()
-        o = s.st.get('orch_pid')
-        if o and o != os.getpid() and time.time() - s.st.get('heartbeat', 0) < 120 and pid_alive(o):
-            print('another orchestrator is alive'); return
+        if not take_lock(s.A / 'orch.lock'):
+            print('another orchestrator holds orch.lock'); return
+        import atexit; atexit.register(lambda: release_lock(s.A / 'orch.lock'))
         # adopt: a child recorded by a previous (dead) orchestrator belongs to us -> kill before resuming
         ch = s.st.get('child')
         if ch: s.kill_tree(ch['pid']); s.st['child'] = None
         s.st.pop('blocked', None); s.st.pop('halted', None); s.save(); s.L(f'orchestrator start pid {os.getpid()}')
         while True:
             k = s.st['gen']
+            s.side_stages(k)
             if str(k) not in s.st['gens']: s.new_gen(k)
             s.do_gen(k)
             s.st['gen'] = k + 1; s.save()
 
 
+def take_lock(d):
+    # atomic: mkdir succeeds for exactly one process; a stale lock (owner pid dead) is renamed away atomically before retry
+    d = Path(d)
+    for _ in range(3):
+        try:
+            d.mkdir(); (d / 'pid.txt').write_text(str(os.getpid())); return True
+        except FileExistsError:
+            try: pid = int((d / 'pid.txt').read_text().strip())
+            except Exception: time.sleep(1); pid = -1  # being created right now
+            if pid > 0 and pid_alive(pid): return False
+            try: os.rename(d, str(d) + f'.stale-{os.getpid()}-{int(time.time())}')
+            except OSError: pass
+    return False
+
+
+def release_lock(d):
+    try:
+        if int((Path(d) / 'pid.txt').read_text()) == os.getpid(): shutil.rmtree(d, ignore_errors=True)
+    except Exception: pass
+
+
 def pid_alive(pid):
-    r = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH'], capture_output=True, text=True)
-    return str(pid) in r.stdout
+    import ctypes
+    k = ctypes.windll.kernel32; h = k.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h: return False
+    code = ctypes.c_ulong(); k.GetExitCodeProcess(h, ctypes.byref(code)); k.CloseHandle(h)
+    return code.value == 259  # STILL_ACTIVE
 
 
 def sha(p):

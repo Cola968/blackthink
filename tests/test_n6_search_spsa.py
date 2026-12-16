@@ -59,6 +59,10 @@ class SpsaSearchTests(unittest.TestCase):
             "LMRBase", "LMRDiv", "AspDelta",
         })
 
+    def test_claim_draw_policy_is_explicit_for_both_modes(self):
+        self.assertEqual(spsa.claim_draw_flag(True), "--claim-draw")
+        self.assertEqual(spsa.claim_draw_flag(False), "--no-claim-draw")
+
     def test_logit_elo_has_expected_sign_and_zero(self):
         self.assertLess(spsa.logit_elo(0.25), 0)
         self.assertAlmostEqual(spsa.logit_elo(0.5), 0)

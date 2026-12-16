@@ -319,13 +319,30 @@ def main() -> int:
                   "openings_sha256": EXPECTED["openings"], "max_pairs": 300}
         write_json(local_dir / "monitor_a5_handoff.ready.json", report)
         log(local_log, "handoff confirmed; pinned artifact hashes verified; UCI/test preflight begins")
-        rc = run_test(work, run_dir, manifest_path, report, args.runner_max_seconds)
-        if rc == 2:
-            return rc
-        manifest = load_json(manifest_path) or {}
-        if manifest.get("status") in ("COMPLETED", "FAILED_RESUMABLE"):
-            # Do not release while the runner exists. run_test returned only after wait() observed exit.
+        rc = 1
+        for attempt in range(3):
+            rc = run_test(work, run_dir, manifest_path, report, args.runner_max_seconds)
+            manifest = load_json(manifest_path) or {}
+            if rc == 2 or manifest.get("status") == "WINDOW_LIMIT_REACHED_RUNNER_STILL_ACTIVE":
+                # Never kill the runner or return the CPU while it is still active.
+                return 2
+            if manifest.get("status") == "COMPLETED":
+                # run_test returned only after the child exited; release this own bounded window.
+                release_own_window(work, local_log)
+                return rc
+            if manifest.get("status") != "FAILED_RESUMABLE":
+                return rc
+            ready, message, _ = readiness(work)
+            if attempt < 2 and ready:
+                log(local_log, f"runner exited {rc}; retry {attempt + 2}/3 will resume from fsynced SPRT state")
+                time.sleep(10)
+                continue
+            manifest["status"] = "FAILED_AFTER_RETRIES"
+            manifest["retry_limit"] = 3
+            write_json(manifest_path, manifest)
+            log(local_log, f"runner failed after bounded retries; handoff readiness={message}")
             release_own_window(work, local_log)
+            return rc
         return rc
     except Exception as exc:
         log(local_log, f"BLOCKED: {type(exc).__name__}: {exc}")

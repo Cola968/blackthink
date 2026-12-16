@@ -49,6 +49,12 @@ Validation completed without engine load:
 - SPSA unit tests: 3/3 pass.
 - `--dry-run` against the pinned RC1 executable, local H512-C4 net, balanced openings and existing SPRT runner generated the expected paired command; no engine process launched.
 
+## Search candidate prepared: four-ply continuation history
+
+Fable and Sonnet both document continuation-history contexts at 1/2/4 plies. Blackthink RC1 already allocates three context tables and has the third context implemented, but `SearchParams::cont4` was compile-time constant 0. I changed this on the experiment branch to a default-off runtime `ContHist4=0` option, used by the existing third-context score/update loops. The candidate queue entry is cumulative: `HistGravity=1, ContHist=1, ContHist4=1`; the unchanged two-context arm remains `Cont`. The branch tests ensure the dependency is represented.
+
+This is only a technically prepared experiment, not evidence of a strength gain. No C++ build or engine search has run yet. The default-off path must be checked against the exact RC1 bench/search signature, UCI option enumeration, and CTest after CPU release; then run the paired fixed-node screen and separate time-SPRT, recording NPS cost.
+
 ## External calibration preparation (not an Elo result)
 
 The C4 SPRT log used `balanced_8ply.txt`, SHA-256 `af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a` (400 openings). The local `balanced_8ply_confirm.txt` has SHA-256 `fce7cfa7d44c71b28a00b2458cb55ae27310b324aff7daeb96614541c27d62cf` (400 openings) and shares only 1 exact move-line with that C4 set. Use the confirm file for a fresh confirmation set; screen for transpositions before treating it as fully independent.

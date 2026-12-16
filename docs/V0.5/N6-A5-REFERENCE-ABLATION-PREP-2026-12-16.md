@@ -78,7 +78,25 @@ Prepared run, not started:
 
 1. Freeze A5 exe/net and hash all inputs. Validate every requested UCI option against the candidate's advertised option list; capture setoption/readiness transcript.
 2. Run one-factor fixed-node paired screens first (same 1T, 64 MB, `claim_draw=true`, matched openings and both colours). Screen at 25k nodes on the existing development match openings; retain PGNs and raw JSONL. Do not use the sealed holdout for tuning.
-3. For features with actual reversible controls, use exact baseline-on vs one-off arms. For RFP/NMP/LMR/PVS/QSearch without a runtime toggle, create explicit compile-time diagnostic variants on the Codex branch; record that these are diagnostic-only and verify baseline bench/search parity when the macro is disabled.
+3. Ablation map (verify advertised options and effect before each arm):
+
+| Mechanism | Frozen A5 default/status | One-factor contrast | Control type / note |
+|---|---|---|---|
+| RFP | active, `RFPMargin=80`, `RFPDepth=6` | `RFPDepth=0` (off) | runtime parameter; use 25k-node paired screen |
+| Main futility | active, `Futility=1`, margin 110 | `Futility=0` | runtime toggle |
+| LMR | active, `LMRBase=75`, `LMRDiv=225` | verified `DiagNoLMR` build | diagnostic switch; runtime margin changes are not a true off ablation |
+| NMP | active, base 3/div 6/min depth 3 | verified `DiagNoNMP` build | diagnostic switch; changing min depth is not a true off ablation |
+| Main SEE | active, `SEEPrune=1` | `SEEPrune=0` | runtime toggle |
+| ProbCut | default off | `ProbCut=1` | activation screen, not removal of a current loss |
+| Singular extension | default off | `Singular=1` | activation screen; prior N5.1 run had 3 time forfeits, so short technical gate first |
+| IIR | default off | `IIR=1` | activation screen |
+| QSearch | always active, no UCI ablation | diagnostic-only compile switch, if justified | do not compare a materially different terminal evaluator as a production ablation |
+| Capture ordering/history | `BadCaptOrder=0`, `CaptHist=0` | `BadCaptOrder=1`, `BadCaptOrder=2`, then `CaptHist=1` separately | `HistGravity` unchanged at 1; each arm isolated |
+| Continuation history | `ContHist=0`, `HistGravity=1` | `ContHist=1` | runtime toggle; prior result is inconclusive on N5.1, not positive evidence |
+| Correction history | `CorrHist=0` | `CorrHist=1` only after a concrete hypothesis | prior simple variant was negative; do not repeat unchanged |
+| Razor | off | none in the default ablation | already default-off; no repeated test |
+| Time management | `NodeTM=0`, `TM07=0`; baseline stop uses half-soft | one option at a time | regular `go wtime/btime` only; no fixed-node claim about time management |
+
 4. Reject quickly for option no-op, technical regression, forfeit, or clear fixed-node loss. Do not infer a production win from a suite move change. For promising arms, confirm using fresh openings and regular-clock SPRT; time-management candidates are time-based only.
 5. After screening, SPSA may tune only the parameter subset supported by the screens. One campaign at a time; frozen A5 net on both arms. Validate the winning vector against unchanged A5 on an independent opening set. Then test the confirmed individual winners cumulatively once.
 6. No TT/NNUE/movegen rewrite and no new training is included in this campaign. No merge to main, release, or Lichess deployment.

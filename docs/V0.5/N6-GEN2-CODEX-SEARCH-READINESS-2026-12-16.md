@@ -42,7 +42,7 @@ The SPSA screen:
 - tunes continuous `LMRBase`, `LMRDiv`, `RFPMargin`, `FutMargin`, `SeeQ`, `SeeC` and `AspDelta`;
 - is explicitly only a noisy screen. It does not choose a champion; any finalist needs a new, frozen independent SPRT.
 
-Feature toggles remain separate paired tests: `ContHist` only with its required `HistGravity` learning; `CorrHist` independently; `LmrHist` with `HistGravity`; `NodeTM` and `TM07` only at real UCI clock controls. No parameter or feature test was started.
+Feature toggles remain separate paired tests: `ContHist` only with its required `HistGravity` learning; `CorrHist` independently; `LmrHist` with `HistGravity`; `NodeTM` and `TM07` only at real UCI clock controls. No parameter or feature test was started. The existing `tools/search_queue.py` was extended in commit `a3dbfb7`: it adds paired `NodeTM`/`TM07` candidates, rejects these clock-only switches in fixed-node mode, explicitly pins 1 thread / 128 MB / Move Overhead 0 / Ponder false, and logs engine/net/opening hashes. History dependencies are unit-tested. A no-engine dry-run verified that NodeTM uses `3+0.03` and that the node-mode guard rejects it. The combined local unit suite is 5/5 passing (`tests/test_n6_search_spsa.py`, `tests/test_search_queue.py`, commit `946e4ab` added the queue tests).
 
 Validation completed without engine load:
 - Python 3.15 `py_compile`: pass.

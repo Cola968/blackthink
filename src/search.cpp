@@ -91,7 +91,7 @@ static std::size_t cont_index(int table, int pp, int pt, int piece, int to) {
 
 int Search::cont_score(int ply, int piece, int to) const {
   int sum = 0;
-  for (int t = 0; t < (params.cont4 ? 3 : 2); ++t) {
+  for (int t = 0; t < (params.cont_hist4 ? 3 : 2); ++t) {
     int back = ply - (t == 2 ? 3 : t);  // stack index of the earlier move: ply (1 ply back), ply-1 (2 plies back), table 2: ply-3 (4 plies back)
     if (back >= 1 && stack_piece_[back] != NO_PIECE) sum += cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
   }
@@ -99,7 +99,7 @@ int Search::cont_score(int ply, int piece, int to) const {
 }
 
 void Search::update_cont(int ply, int piece, int to, int bonus) {
-  for (int t = 0; t < (params.cont4 ? 3 : 2); ++t) {
+  for (int t = 0; t < (params.cont_hist4 ? 3 : 2); ++t) {
     int back = ply - (t == 2 ? 3 : t);
     if (back < 1 || stack_piece_[back] == NO_PIECE) continue;
     std::int16_t& h = cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];

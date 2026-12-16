@@ -22,7 +22,7 @@ PY = sys.executable
 # Dependencies found by code review (src/search.cpp): the continuation-history tables are only UPDATED in the HistGravity branch, so `ContHist=1` alone is a no-op;
 # LmrHist reads history+continuation scores. The S2 candidates are therefore cumulative as in the V0.4 development (hist -> cont -> lmr-hist), CorrHist and LmrAdapt are independent.
 CANDIDATES = {  # one factor at a time (values frozen in STRENGTH-PLAN Amendment 4)
-    "NoHistGravity": ["HistGravity=0"], "Cont": ["HistGravity=1", "ContHist=1"], "Cont4": ["HistGravity=1", "ContHist=1", "ContHist4=1"], "LmrHist": ["HistGravity=1", "LmrHist=1"],
+    "NoHistGravity": ["HistGravity=0"], "Cont": ["HistGravity=1", "ContHist=1"], "LmrHist": ["HistGravity=1", "LmrHist=1"],
     "ContLmrHist": ["HistGravity=1", "ContHist=1", "LmrHist=1"], "CorrHist": ["CorrHist=1"], "LmrAdapt": ["LmrAdapt=1"],
     "NodeTM": ["NodeTM=1"], "TM07": ["TM07=1"],
     "SoftTimePct75": ["SoftTimePct=75"], "SoftTimePct100": ["SoftTimePct=100"],
@@ -30,7 +30,7 @@ CANDIDATES = {  # one factor at a time (values frozen in STRENGTH-PLAN Amendment
     "NMPBase2": ["NMPBase=2"], "NMPBase4": ["NMPBase=4"], "NMPDiv4": ["NMPDiv=4"], "NMPDiv8": ["NMPDiv=8"],
     "LMRBase50": ["LMRBase=50"], "LMRBase100": ["LMRBase=100"], "LMRDiv175": ["LMRDiv=175"], "LMRDiv275": ["LMRDiv=275"],
 }
-S2 = ["NoHistGravity", "Cont", "Cont4", "LmrHist", "ContLmrHist", "CorrHist", "LmrAdapt"]
+S2 = ["NoHistGravity", "Cont", "LmrHist", "ContLmrHist", "CorrHist", "LmrAdapt"]
 TIME_ONLY = {"NodeTM", "TM07", "SoftTimePct75", "SoftTimePct100"}
 GROUPS = {"S2": S2, "TIME": sorted(TIME_ONLY), "S": [k for k in CANDIDATES if k not in S2 and k not in TIME_ONLY]}
 
@@ -158,7 +158,7 @@ def main():
         if logf.exists() and any(l.startswith("verdict:") for l in open(logf)):
             print(f"{stem}: done, skipped", flush=True)
             continue
-        cmd = [PY, "tools/sprt.py", "--candidate", a.engine, "--baseline", a.engine, "--state", a.logdir / f"{stem}.state.jsonl",
+        cmd = [PY, "tools/sprt.py", "--candidate", a.engine, "--baseline", a.engine, "--no-claim-draw", "--state", a.logdir / f"{stem}.state.jsonl",
                "--pgn", a.logdir / f"{stem}.pgn", "--concurrency", a.concurrency, "--min-pairs", 30, "--openings", a.openings,
                "--max-pairs", a.max_pairs, "--elo0", 0, "--elo1", a.elo1, "--cand-opt", f"EvalFile={a.net}", "--base-opt", f"EvalFile={a.net}"]
         for opt in ("Threads=1", "Hash=128", "Move Overhead=0", "Ponder=false"):

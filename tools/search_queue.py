@@ -10,6 +10,7 @@ NAMEs are the candidates of CANDIDATES below (or group names). Nothing here deci
 """
 import argparse
 import hashlib
+import re
 import subprocess
 import sys
 import time
@@ -52,6 +53,61 @@ def opts_of(name):
     return CANDIDATES.get(name) or name.split("+")  # combos: "HistGravity=1+ContHist=1"
 
 
+def parse_uci_options(output):
+    options = {}
+    for line in output.splitlines():
+        if not line.startswith("option name ") or " type " not in line:
+            continue
+        name, declaration = line[len("option name "):].split(" type ", 1)
+        options[name] = declaration.strip()
+    return options
+
+
+def validate_uci_options(output, candidates):
+    if "uciok" not in output.splitlines():
+        raise ValueError("engine UCI handshake did not finish with uciok")
+    options = parse_uci_options(output)
+    required = {"EvalFile", "Hash", "Threads", "Move Overhead", "Ponder"}
+    values = ["Threads=1", "Hash=128", "Move Overhead=0", "Ponder=false"]
+    for name in candidates:
+        values.extend(opts_of(name))
+    required.update(value.split("=", 1)[0] for value in values)
+    missing = sorted(required - options.keys())
+    if missing:
+        raise ValueError("engine lacks required UCI options: " + ", ".join(missing))
+    for value in values:
+        name, val = value.split("=", 1)
+        decl = options[name]
+        kind, _, details = decl.partition(" ")
+        if kind == "spin":
+            number = int(val)
+            bounds = re.search(r"\\bmin (-?\\d+) max (-?\\d+)\\b", details)
+            if not bounds or not (int(bounds.group(1)) <= number <= int(bounds.group(2))):
+                raise ValueError(f"{name}={val} is outside the engine's declared UCI range")
+        elif kind == "check":
+            if val.lower() not in ("true", "false"):
+                raise ValueError(f"{name} requires a boolean UCI value")
+        elif kind == "combo":
+            allowed = re.findall(r"\\bvar ([^ ]+)", details)
+            if val not in allowed:
+                raise ValueError(f"{name}={val} is not a declared UCI choice")
+        elif kind == "button":
+            raise ValueError(f"{name} is a button and cannot take a UCI value")
+        elif kind != "string":
+            raise ValueError(f"{name} has unsupported UCI option type {kind}")
+
+
+def probe_uci(engine, candidates):
+    try:
+        result = subprocess.run([str(engine)], input="uci\\nquit\\n", capture_output=True,
+                                text=True, timeout=20, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError(f"engine UCI preflight failed: {exc}") from exc
+    if result.returncode:
+        raise ValueError(f"engine UCI preflight returned {result.returncode}: {result.stderr[-500:]}")
+    validate_uci_options(result.stdout, candidates)
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -89,6 +145,11 @@ def main():
         validate_mode(requested, a.nodes)
     except ValueError as exc:
         ap.error(str(exc))
+    if not a.dry_run:
+        try:
+            probe_uci(a.engine, requested)
+        except ValueError as exc:
+            ap.error(str(exc))
     a.logdir.mkdir(parents=True, exist_ok=True)
     mode = f"n{a.nodes}" if a.nodes else (a.tc or "3+0.03").replace("+", "p")
     for name in expand(a.names):

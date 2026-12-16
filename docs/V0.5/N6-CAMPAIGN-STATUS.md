@@ -1,15 +1,15 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-16 13:43:43 local
+Updated 2026-12-16 13:58:50 local
 
-- CPU load now: 73 %; test/engine processes: blackthink#9900, blackthink#25244, blackthink#43628, blackthink#60500, blackthink#96440, blackthink#102676, blackthink#110448, blackthink#111408, blackthink#176480, blackthink#222060, blackthink#223052, blackthink#228216, blackthink#237212, blackthink#240208, blackthink#248104, blackthink#265588, bt_selfplay#188412, bt_selfplay#204024, bt_selfplay#204500, bt_selfplay#235968, bt_selfplay#259776
-- free disk C: 20.9 GiB; GPU util/mem/temp: 0 %, 1714 MiB, 42.18
+- CPU load now: 29 %; test/engine processes: blackthink#40220, blackthink#45260, blackthink#73792, blackthink#83104, blackthink#85888, blackthink#86580, blackthink#98160, blackthink#100312, blackthink#109320, blackthink#116352, blackthink#129328, blackthink#148648, blackthink#158088, blackthink#203804, blackthink#254172, blackthink#267684, bt_selfplay#88660, bt_selfplay#147564, bt_selfplay#172436, bt_selfplay#188412, bt_selfplay#204024, bt_selfplay#204500, bt_selfplay#235968, bt_selfplay#259776
+- free disk C: 20.9 GiB; GPU util/mem/temp: 0 %, 1714 MiB, 43.20
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
   - 26796 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
-  - 129980 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe" -u C:\Users\astad\Docum
-  - 169408 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
+  - 239904 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe" -u C:\Users\astad\Docum
+  - 9120 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\Us
 - diagnosis: 28/28 positions analysed
 - positions.jsonl: last write 16:19:28
 - run.log: last write 16:19:28

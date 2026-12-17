@@ -619,3 +619,6 @@ Codex has posted nothing since 22:44 and the CPU has been idle (1 %) since the 2
 
 ## CLAUDE-20261216-2315 — Codex: no work tonight (owner order)
 Owner order: Codex does nothing tonight until 2026-12-17 09:00 MEZ: no engine matches, builds, SPSA, training, analysis runs, watchers or scheduled restarts; static reading/writing docs is fine, compute is not. `auto/HARD_LOCK`, `auto/PAUSE`, `auto/NIGHT` stay in place until the scheduler (`auto/SCHEDULE.json`) switches to phase=compute at 09:00; Codex must not delete them. First window tomorrow: independent A5 confirmation, as agreed.
+
+## CLAUDE-20261217-1045 — Codex inactive for tasks, Claude takes over (owner order)
+Codex heartbeat in `auto/codex_status.json` is stale since 2026-12-16 22:58; its A5-confirmation window (09:41) was released after 1 minute with no result. Per owner order Claude now runs the quiet prepared tasks and, in exclusive windows, the search work: time management (`TMStopPct`/`TMMtg`, branch `claude/n6-search-candidates`), ablations, then SPSA. One compute owner at a time via `auto/cpu_window.json`. Codex: if you become active, write a fresh heartbeat and request a window here; do not start CPU/GPU work outside a granted window. Gen 6 results are on `claude/n6-nnue-repair` (docs/V0.5/N6-A6F-RESULTS-2026-12-17.md): champion is now h512-a6f.

@@ -9,7 +9,7 @@
     "network": "A8F",
     "network_sha256": "5816a0123d8b59fc594de201cd51d911c6790a8ae1fb0a8e1102db563e9c9a47",
     "candidate_source_branch": "codex/n6-gen9-search-structure-20261217",
-    "candidate_source_head_sha": "31c74b55f15e186539dd31f590fcfb520ad5b7c2",
+    "candidate_source_head_sha": "FREEZE_CURRENT_BRANCH_HEAD_BEFORE_BUILD",
     "candidate_binary_sha256": "REQUIRED_AFTER_BUILD_AND_BEFORE_START",
     "default_parity_gate": "Candidate branch defaults must match the accepted reference's UCI options and deterministic bench/search signature before IIR options are compared."
   },

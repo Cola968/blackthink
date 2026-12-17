@@ -43,6 +43,7 @@ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 struct SearchParams {
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+  int rfp_improving_guard = 0;             // experimental: require one extra RFP margin when improving; default off
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
   int asp_delta = 25;                      // aspiration window half width
@@ -73,6 +74,7 @@ struct SearchParams {
   int tm07 = 0;
   int futility = 1;      // futility pruning: skip quiet moves when static eval + fut_margin * depth <= alpha (depth <= 6, non-PV, not in check)
   int fut_margin = 110;
+  int fut_improving_guard = 0;              // experimental: require one extra futility margin when improving; default off
   int see_prune = 1;     // skip moves with a clearly losing static exchange at shallow depth (quiets -see_q*depth, captures -see_c*depth)
   int see_q = 60, see_c = 100;
   int guard_king_pressure = 0; // 0 off, 1 binary, 2 graded: protect search near an attacked king; experimental

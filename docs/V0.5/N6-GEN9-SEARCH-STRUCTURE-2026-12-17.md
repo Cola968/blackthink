@@ -45,7 +45,7 @@ These are source-level corrections to the experiment machinery. They have not ye
 
 ## TT-eval, picker and NNUE follow-up test design
 
-Before enabling an eval cache, collect (through instrumentation in a dedicated bench build) evaluation calls, TT hits that do not cut, repeated full keys, cache hit rate and wall time, with the same memory budget. The cache key must include the complete position key and an evaluation/network generation; do not cache corrected evaluation as raw evaluation. Measure both per-node and per-millisecond strength.
+Before enabling an eval cache, collect (through instrumentation in a dedicated bench build) total evaluation calls, evaluations avoided specifically on repeated non-cutting TT hits, repeated full keys, cache hit rate and wall time, with the same memory budget. The cache key must include the complete position key and an evaluation/network generation; do not cache corrected evaluation as raw evaluation. Measure both per-node and per-millisecond strength.
 
 For a staged move picker, first report the candidate order and selection time from the existing flat scorer. Compare only if ordering is demonstrably wrong or selection overhead is measurable. Keep quiet-history, continuation-history, capture-history, killers and TT priority as separate signals; category selection must not erase the within-stage score.
 
@@ -80,7 +80,7 @@ References: [Stockfish search](https://github.com/official-stockfish/Stockfish/b
 
 ## Test status and next action
 
-No builds, CTests, unit tests, engine invocations, matches, SPSA runs or training were run, because Claude owns Gen9 compute. `tests/test_search_candidate_source.py` adds lightweight source-contract assertions for default-off options, diagnostic LMR scope, bounded tactical LMR/re-search, stage-history preservation and the conservative improving guards. Run it after CPU release; then compile, UCI-smoke, perft/search regression, bench signature and fixed-node candidate screens. This report is preparation, not acceptance.
+No builds, CTests, unit tests, engine invocations, matches, SPSA runs or training were run, because Claude owns Gen9 compute. `tests/test_search_candidate_source.py` adds lightweight source-contract assertions for default-off options, diagnostic LMR scope, bounded tactical LMR/re-search, stage-history preservation and the conservative improving guards. Run it after CPU release; first verify the no-LMR switch with both `LmrFrac=0/1` and `LmrGoodCaptures=1`, and verify checking captures remain unreduced while eligible non-checking captures get exactly one ply. Then compile, UCI-smoke, perft/search regression, bench signature and fixed-node candidate screens. This report is preparation, not acceptance.
 
 ## Detailed reference comparison (source-level, no code reuse)
 

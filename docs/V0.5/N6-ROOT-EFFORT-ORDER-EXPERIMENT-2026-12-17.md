@@ -44,3 +44,23 @@ Do not evaluate root-effort ordering on the 515 set while candidate selection is
 ## Resource gate
 
 At 15:35 CET, Claude's heartbeat still reported `train-h512-a8w` running (child PID 81592) and `cpu_window.owner=claude`. No Codex build, engine search, match or SPSA has run. The Gen-8 window's sequence remains: (1) A6F-vs-A5 confirmation; (2) regular-clock time-management candidate; (3) BadCaptOrder; (4) LmrHist with HistGravity=1; (5) RootEffortOrder modes 1/2 only if earlier gates complete and the scheduler leaves time. Claude's current heartbeat at 15:52 reports `train-h512-a8f` running (child PID 5892), `cpu_window.owner=claude`; no Codex engine/build/match has run.
+
+## Gen-8 completion and attempted handoff — 2026-12-17 16:40 Europe/Berlin
+
+A8F completed Gen 8 and was fully promoted on 2026-12-17 16:29:08. Local state reports A8F SHA-256 `5816a0123d8b59fc594de201cd51d911c6790a8ae1fb0a8e1102db563e9c9a47`; compared with A8, the fixed-node SPRT accepted H1 at 100 decision pairs (+74.1 Elo, interval [+40.4,+109.1], 0 forfeits) and the 3+0.03 SPRT accepted H1 at 110 decision pairs (+44.5 Elo, interval [+17.8,+71.6], 0 forfeits). These are Claude's campaign results, not an independent Codex confirmation.
+
+The reserved Codex window has **not** become an exclusive lease. At 16:37:22:
+
+- `CODEX_WINDOW` said owner=codex, granted 16:29:11, max 4500 seconds.
+- `cpu_window.json` still said owner=claude, task `external-stash-33`, child PID 80808.
+- Claude heartbeat and `state.json` still reported the A8F-vs-Stash33 task as running and `paused=false`.
+- `PAUSE` was absent; the scheduler log recorded removal of PAUSE at 16:29:42.
+- The match log contained its setup/options header and the runner process PID 80808 existed.
+
+This is a conflicting reservation, not a confirmed handoff. Codex started no engine, build, match, or benchmark and did not stop or change Claude's process or control files. Only Codex's own local status record was updated with request `COORD-CODEX-20261217-HANDOFF-CONFLICT-003`. The external Stash33 run remains Claude's CPU job until the scheduler returns a consistent exclusive lease.
+
+### Resume gate and order
+
+Do not infer ownership from `CODEX_WINDOW` alone. Resume only once all are true: `cpu_window.owner=codex`, matching bounded task/lease, orchestrator `paused=true`, `state.child` absent, and no active Claude match/training child. The shared coordination file remains unchanged.
+
+After a valid handoff: (1) run the scheduled fresh-opening A6F-vs-A5 confirmation; (2) if time remains, one-factor time-management screen; (3) BadCaptOrder=2; (4) LmrHist=1 with HistGravity=1; (5) RootEffortOrder mode 1 and strict-secondary mode 2. Each option is tested alone against the frozen baseline. The RootEffortOrder branch remains unbuilt and unvalidated.

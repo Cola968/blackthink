@@ -20,6 +20,7 @@ class SearchCandidateSourceContracts(unittest.TestCase):
             ("RfpImprovingGuard", "rfp_improving_guard"),
             ("FutImprovingGuard", "fut_improving_guard"),
             ("LmrGoodCaptures", "lmr_good_captures"),
+            ("DiagNoLMR", "diag_no_lmr"),
         ):
             self.assertIn(f'"{name}", &SearchParams::{field}, 0, 0, 1', UCI)
 

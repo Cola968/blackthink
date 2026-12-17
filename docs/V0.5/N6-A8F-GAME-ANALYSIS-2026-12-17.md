@@ -38,3 +38,21 @@ So at the same clock Fable's rule spends ~36 % more thinking time over a game an
 All of the above are *differences*, not demonstrated causes.
 
 Opus 5.5 FINAL_nn13 (`search.cpp` l.803-815, 876-897) confirms the same pattern: soft = (t + frac*inc*(mtg-1) - overhead*(mtg+2))/mtg with mtg = 25, hard = min(5*soft, 0.25*avail + 0.5*inc); stop when elapsed >= soft * f, f = (1.25 - 0.08*stable) * score-drop terms * node-share factor (0.6..1.5) — i.e. about 1.0x soft, not 0.5x. Both reference engines therefore spend roughly twice the per-move budget Blackthink RC1 does at the start of a game. (Sonnet's `StopFracPct=70` is the closest to RC1 but still 0.7x of a larger soft budget.)
+
+## Step 2 result — Stockfish scan of all 600 A8F games (Blackthink moves only, 8,000 nodes, Threads 1; scripts `tools/analysis/`, data `artifacts/n6-a8f-analysis/`)
+Caveats: 8k-node Stockfish is a noisy judge; only Blackthink's moves are scored (opponent move quality not measured); evals capped at +-1000 cp; "blunder" = loss >= 150 cp from a position with eval >= -150; "turning move" = first Blackthink move after which its own eval is <= -150 and never again >= -50.
+
+**Proven from the data (A8F vs Sonnet / Opus / Fable, 199 losses):**
+1. **The losses are slow slides, not tactical collapses.** Losses without a single >=150 cp blunder before the turning move: Opus 63 of 66, Fable 68 of 80, Sonnet 43 of 53 (Stash 37: 35/52, Stash 33: 22/32).
+2. **The slide starts in the opening/early middlegame.** Median evaluation in games that are later lost (cp, Blackthink POV, move 9/12/15/20/25/30/40): Fable -1/-8/-25/-55/-96/-151/-386; Opus -7/-22/-23/-66/-90/-149/-350; Sonnet -22/-23/-34/-56/-87/-216/-366. In drawn games it stays within about +-10 cp for 50 moves. So a steady loss of roughly 5-8 cp per move from about move 10 on, passing -150 around move 30.
+3. **The decisive turn is a middlegame event with most material on the board.** Turning moves by material phase: Fable 51 open/mid (>=50 points), 23 mid/late, 6 endgame; Opus 46/11/9; Sonnet 30/12/11. Median turning move number 27 for all three LLM engines; median eval before the turn -106..-114 (already clearly worse). The first single move with >=50 cp loss comes at median move 17.5-19.
+4. **Few large single errors:** 17-18 blunders (>=150 cp) in 53-80 losses per LLM opponent; moves are mostly quiet (Fable 14 quiet / 4 captures, Opus 14 / 2, Sonnet 11 / 5) — i.e. positional or deep-tactical quiet moves, not hung pieces to a capture.
+5. **Against weaker opponents the pattern differs:** vs Stash 30, A8F wins 60/100 and its blunders appear mostly inside won games (37 blunders in 60 wins, 19 of them endgame — conversion inaccuracies that did not cost the result); vs Stash 33 the losses' turning move comes later (median move 33); vs Stash 37 median 39.
+6. **Draws:** not-held/not-converted analysis: vs Sonnet 16 blunders in 41 draws (8 endgame) — conversion/defence errors; vs Fable only 3 in 19.
+
+**Not established (hypotheses, each needs a test):**
+- H1 (time): RC1 uses ~0.5x the per-move budget of Fable/Opus (Step 3). A slow slide with median first 50 cp loss at move ~18 is compatible with insufficient search effort per move, but also with a weaker evaluation. Test: TMStopPct 100 vs 50 (matches), then re-measure the slide.
+- H2 (evaluation quality in quiet middlegames): the quiet-move nature of the errors points at NNUE judgement of positional features (pawn structure, piece placement, king safety), not tactics. Not testable from these data; requires the same positions evaluated by A8F vs a stronger evaluator (Stockfish NNUE as judge only).
+- H3: draws by fifty-move/threefold (A8F vs Sonnet 14+23) suggest it holds balanced positions but does not convert; endgame technique not isolated here.
+- The LLM engines' pawn-structure/king-safety/technique questions cannot be answered from this scan; the 40 largest error positions with FEN, played and best move are in `artifacts/n6-a8f-analysis/a8f-error-positions-top40.csv` (diagnostic only, never training data) and `errors-a8f.json` (all 219 blunders).
+- A6F scan for the A6F-vs-A8F comparison is running (results will be appended).

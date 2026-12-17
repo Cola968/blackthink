@@ -231,3 +231,14 @@ No build, engine invocation, test run, match, or benchmark was started. Claude s
 
 #### Follow-up guard
 The test suite now also asserts that `CorrExcl` is absent from the advertised UCI source surface. This is a source-contract check only; it has not been executed. Latest candidate branch commit at this update: `821a55b0189adf0b92422673e38136eaefbd44ac`.
+
+
+## TT / NNUE reuse static cost model — 2026-12-17 21:51 CET
+
+Source review of `src/search.cpp`, `src/tt.hpp`, `src/tt.cpp` and `src/evaluator.cpp` found no evidence that the same node evaluates NNUE multiple times in the ordinary main-search path: main search computes one raw evaluation after a non-cutting TT probe; QSearch computes one stand-pat evaluation after its non-cutting TT probe. A TT bound cutoff returns before evaluation. A TT hit used only for move ordering does not carry a cached static evaluation.
+
+The NNUE accumulator is already maintained incrementally by `Evaluator::push/pop`; a king-bucket transition can use the Finny refresh path. Existing `refreshes()`/`finny_hits()` counters measure refresh activity, not total forward inference calls, SIMD utilization, or end-to-end search cost.
+
+The current TT payload uses one 16-byte lock-free slot (two 64-bit atomics) and packs move, score, depth, bound, generation and halfmove context into its 64-bit data word. Adding a separately coherent static-eval field is not free: a third atomic would likely expand the slot to 24 bytes, reducing entry count by about one third at fixed memory. Any TT-eval experiment therefore needs to demonstrate enough avoided non-cutting-hit NNUE evaluations to offset fewer entries and cache pressure. It must preserve the torn-write detection protocol, halfmove context, and network/configuration validity. No TT layout or evaluator code was changed, and no performance claim is made.
+
+Next instrumentation, after the compute window: count per-thread raw evaluation calls; non-cutting TT hits by bound/depth; eval reuse opportunities; accumulator pushes, refreshes and Finny hits; and move-scoring/pick time. Keep counters opt-in or in a profiling build, and report both per-node and fixed-time effects.

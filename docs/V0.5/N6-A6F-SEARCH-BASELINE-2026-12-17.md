@@ -104,3 +104,10 @@ Read the local manifest for `bt-n6/tests/data/n51_prospective_515.csv` (suite SH
 ## Suite identity check — 2026-12-17 11:40 Europe/Berlin
 
 A read-only exact-FEN check of the two small CSV files found 504/504 unique rows in the development suite, 515/515 unique rows in the prospective suite, and **0 exact FEN overlaps** between them. This verifies suite-to-suite separation only. It does not repair the 515 manifest's `training_overlap_verified=false` flag or establish independence from the training pack.
+
+
+## Time-management source comparison — 2026-12-17 11:47 Europe/Berlin
+
+Pinned source review gives a falsifiable first search hypothesis. RC1 calculates regular-clock `base = time/moves_to_go + 0.75*increment`, then stops after a completed iteration at `soft_ms * 0.50` by default; NodeTM and TM07 are off. Fable 5.2 calculates a soft budget from `time/26 + 0.85*increment` (defaults) and scales the threshold by root-node share, best-move stability and score drop. Opus 5.5 similarly scales its soft stop from score drop, single-legal-move status and root-node share. These pinned implementation differences are not evidence of an Elo gain; they motivate one controlled, time-based experiment after the A5/A6F baseline window.
+
+Proposed next isolated arm: the existing experimental `SoftTimePct` option at 65% or 75% versus its 50% baseline, with the same RC1 search/net except the rebuilt option, regular UCI clock commands, Move Overhead=0 on both sides, NodeTM=TM07=0, identical openings and thread/hash settings, and unchanged hard limit. Capture elapsed time, nodes, completed depth, root-best changes, timeouts and game score. Do not mix it with RFP/LMR/SPSA. This arm still requires a separate exclusive CPU reservation and the baseline confirmation must go first.

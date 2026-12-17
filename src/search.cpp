@@ -589,6 +589,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     const int i = legal_seen++;  // The first alternative gets the full window.
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
+    // Experimental tactical LMR is narrowly gated: only late, non-promotion captures
+    // that pass SEE at zero. The post-move check test below excludes checking captures.
+    const bool late_good_capture = params.lmr_good_captures && depth >= 5 &&
+        i >= (pv_node ? 5 : 4) && !in_check && m.is_capture() && !m.is_promo() && see_ge(pos_, m, 0);
     const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
     const int moved = pos_.piece_on(m.from());
     // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
@@ -649,6 +653,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       }
       // Diagnostic-only: applies after either integer or fractional rounding.
       if (params.diag_no_lmr) r = 0;
+    } else if (late_good_capture && !gives_check) {
+      r = 1;
     }
     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply

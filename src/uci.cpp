@@ -16,11 +16,13 @@ struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
 const std::vector<Tunable>& tunables() {
   static const std::vector<Tunable> t = {
       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+      {"RfpImprovingGuard", &SearchParams::rfp_improving_guard, 0, 0, 1},
       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
       {"Futility", &SearchParams::futility, 1, 0, 1},
+      {"FutImprovingGuard", &SearchParams::fut_improving_guard, 0, 0, 1},
       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
       {"TM07", &SearchParams::tm07, 0, 0, 1},
       {"GuardKingPressure", &SearchParams::guard_king_pressure, 0, 0, 2},

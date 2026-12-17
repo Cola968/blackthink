@@ -36,3 +36,5 @@ So at the same clock Fable's rule spends ~36 % more thinking time over a game an
 - Fable staged move picker separates good/bad noisy moves (SEE threshold from move score); Blackthink: MVV-LVA, bad captures in noisy stage unless BadCaptOrder.
 - Fable ProbCut, IIR/hindsight style terms active; Blackthink ProbCut/IIR/LMP/Singular default off (earlier tests: not adopted or forfeits).
 All of the above are *differences*, not demonstrated causes.
+
+Opus 5.5 FINAL_nn13 (`search.cpp` l.803-815, 876-897) confirms the same pattern: soft = (t + frac*inc*(mtg-1) - overhead*(mtg+2))/mtg with mtg = 25, hard = min(5*soft, 0.25*avail + 0.5*inc); stop when elapsed >= soft * f, f = (1.25 - 0.08*stable) * score-drop terms * node-share factor (0.6..1.5) — i.e. about 1.0x soft, not 0.5x. Both reference engines therefore spend roughly twice the per-move budget Blackthink RC1 does at the start of a game. (Sonnet's `StopFracPct=70` is the closest to RC1 but still 0.7x of a larger soft budget.)

@@ -11,7 +11,9 @@ while now()<'2100':
     time.sleep(20)
 if now()<'2150':
     (A/'config.json').write_text(json.dumps({'workers':14,'conc':14,'games':0,'note':'owner full-load window until 22:00 (Gen9 variant 4)'}))
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from n6_ctl_guard import hold_active
     for f in('PAUSE','NIGHT','OWNER_QUIET'):
+        if f=='PAUSE' and hold_active(A):L('PAUSE is a HOLD: not removed');continue
         if (A/f).exists():(A/f).unlink()
     L('released PAUSE/NIGHT/OWNER_QUIET; scheduler starts orchestrator+watchdog')
 while now()<'2156':time.sleep(15)

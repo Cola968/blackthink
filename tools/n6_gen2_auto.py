@@ -241,6 +241,11 @@ class Auto:
     def gate(s):  # honours PAUSE/STOP between stages
         while (s.A / 'PAUSE').exists():
             s.st['paused'] = True; s.save(); time.sleep(20)
+        try: from n6_ctl_guard import ctl_running  # control chain (ctl9/RUNNING with a live pid) owns CPU+GPU: no heavy orchestrator stage meanwhile
+        except Exception: ctl_running = lambda R: None
+        while ctl_running(s.R):
+            s.st['paused'] = True; s.save(); time.sleep(30)
+            while (s.A / 'PAUSE').exists(): time.sleep(20)  # PAUSE set meanwhile is honoured as well
         s.st['paused'] = False
         if (s.A / 'STOP').exists():
             s.L('STOP file found, halting'); s.st['halted'] = True; s.save(); sys.exit(0)

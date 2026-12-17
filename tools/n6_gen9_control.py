@@ -10,6 +10,7 @@ usage: n6_gen9_control.py [--now]"""
 import json,os,subprocess,sys,time,hashlib
 from pathlib import Path
 W=Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work');R=W/'gen2-run';A=R/'auto';T=W/'bt-nr/tools';C=R/'ctl9';C.mkdir(exist_ok=True)
+sys.path.insert(0,str(T));from n6_ctl_guard import acquire_ctl,release_ctl;import atexit;acquire_ctl(R);atexit.register(release_ctl,R)  # ctl9/RUNNING: orchestrator gate() blocks heavy stages while this pid lives (removed at exit; stale pid ignored)
 py=str(W/'pytorch-v05-cu132/Scripts/python.exe');rc1=str(W/'n51-night-2026-12-12/n6pilot/rc-package1/package/blackthink.exe')
 sprt=str(W/'blackthink-n4-rapid-iteration/tools/sprt.py');op=str(W/'blackthink-n4-rapid-iteration/tools/openings/balanced_8ply.txt')
 champ=str(R/'champions/h512-a8f.bnn');N=3145834

@@ -598,7 +598,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
-            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
+            static_eval + params.fut_margin * (params.fut_lmr ? std::max(1, depth - lmr_[std::min(depth, 63)][std::min(i, 63)]) : depth) * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }

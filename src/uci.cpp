@@ -50,6 +50,7 @@ const std::vector<Tunable>& tunables() {
       {"LiteLegal", &SearchParams::lite_legal, 0, 0, 1},
       {"NMPEvalR", &SearchParams::nmp_eval_r, 0, 0, 1000},
       {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
+      {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},
       {"QStaleLazy", &SearchParams::qstale_lazy, 0, 0, 1},
       {"TTEval", &SearchParams::tt_eval, 0, 0, 1},
       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},

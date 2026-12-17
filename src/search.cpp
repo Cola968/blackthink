@@ -174,8 +174,10 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
       int attacker = type_of(pos_.piece_on(m.from()));
       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
+      if (params.bad_capt_order && !m.is_promo() && !see_ge(pos_, m, 0))
+        s = (params.bad_capt_order == 1 ? (1 << 21) : -(1 << 20)) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16;
+      // Apply capture history after choosing the good/bad-capture stage so it cannot be overwritten.
       if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8;
-      if (params.bad_capt_order && !m.is_promo() && !see_ge(pos_, m, 0)) s = (params.bad_capt_order == 1 ? (1 << 21) : -(1 << 20)) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16;
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
@@ -465,9 +467,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+  const bool rfp_improving_ok = !params.rfp_improving_guard || !improving ||
+      static_eval - RFP_MARGIN * (depth + 1) >= beta;
+  const bool rfp_improving_kp_ok = params.guard_king_pressure != 2 || !params.rfp_improving_guard || !improving ||
+      static_eval - RFP_MARGIN * (depth + 1) * kp_margin_pct() / 100 >= beta;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
-      static_eval - RFP_MARGIN * depth >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+      static_eval - RFP_MARGIN * depth >= beta && rfp_improving_ok && !kp_block() &&
+      rfp_improving_kp_ok)
     return has_legal_move(pos_, in_check) ? static_eval - RFP_MARGIN * depth : 0;
 
   MoveList l;
@@ -589,8 +596,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       if (quiet && !killer) {
         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
+        const bool fut_improving_ok = !params.fut_improving_guard || !improving ||
+            static_eval + params.fut_margin * (depth + 1) * kp_margin_pct() / 100 <= alpha;
         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
-            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
+            static_eval + params.fut_margin * depth * kp_margin_pct() / 100 <= alpha && fut_improving_ok &&
+            !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
@@ -636,8 +646,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
         r = std::clamp(r, 0, depth - 2);
-        if (params.diag_no_lmr) r = 0;
       }
+      // Diagnostic-only: applies after either integer or fractional rounding.
+      if (params.diag_no_lmr) r = 0;
     }
     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply

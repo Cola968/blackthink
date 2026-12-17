@@ -200,3 +200,30 @@ The legacy coordinator is outside this candidate branch's source tree and was no
 ### Gen9 status consistency check
 
 At the 21:35 MEZ snapshot, `claude_status.json` reported task `qc-9` and child PID 223844, while `cpu_window.json` reported `train-h512-a9` and PID 117272. The independent read-only process review found the latter child and orchestrator PID 248704; it did not establish simultaneous duplicate workers. Treat this as a status/lease identity mismatch requiring Claude's reconciliation. It is not a Codex resource release. Do not start a search test from either file alone.
+
+
+## Static follow-up — 2026-12-17 21:47 CET
+
+No build, engine invocation, test run, match, or benchmark was started. Claude still owns the compute slot; the local checkout available to this session is on an unrelated dirty branch, so changes were committed to this isolated GitHub branch through the contents API rather than touching that checkout.
+
+### Newly confirmed experiment-validity issue
+
+- UCI option lookup in the engine is case-sensitive, but the queue's option-spec map and assignment validation are case-folded. A request such as `hash=64` could therefore pass preflight while the engine silently ignores it.
+- `CorrMinor`, `CorrMajor`, and `CorrCont2` affect correction evaluation only inside the base `CorrHist` path. Toggling one dimension without `CorrHist=1` is a no-op.
+- `CorrExcl` is advertised by UCI but has no read/reference in `src/search.cpp`; current correction updates already reject excluded-move nodes unconditionally. The option was removed from the advertised UCI tunables so future queues fail closed instead of treating it as an active factor. This is an option-surface correction, not evidence that any particular historical result used the no-op; that requires the exact binary and raw option transcript.
+
+### Static safeguards added
+
+- `tools/search_queue.py` rejects option-name case mismatches and rejects the correction dimensions unless `CorrHist=1`.
+- Prepared cumulative candidates `CorrMinorOnCorrHist`, `CorrMajorOnCorrHist`, and `CorrCont2OnCorrHist` isolate each dimension over the base correction-history candidate.
+- `src/uci.cpp` no longer advertises unused `CorrExcl`.
+- `tests/test_search_queue.py` now covers spelling validation, correction dependencies, and the prepared candidate assignments. Tests remain **not run** under the current no-compute window.
+
+### Reviewer corrections to the prepared protocol
+
+- Compare per-label 2.5k/10k teacher budgets from clean equivalent state (`ucinewgame` plus hash/history reset, or a fresh process per FEN), counterbalance order, and record actual nodes, depth/seldepth/time, score bound, PV, teacher executable/network hashes. A requested `go nodes` cap is not itself proof of exact equal node counts.
+- Preserve game-level train/validation separation and record deduplication/selection manifests; a FEN-list hash alone does not rule out source-game leakage.
+- Pre-register the IIR SPRT hypotheses, alpha/beta, boundaries, 400-pair cap, and draw/forfeit/adjudication rules. At the cap without a boundary the result is `INCONCLUSIVE`. IIR arms need the same binary apart from the IIR option; their node signatures are expected to differ.
+- The fresh local status observations at 21:43 CET were not simultaneous: `cpu_window` and `state` named `train-h512-a9w` / PID 155224 while Claude status named `sprt-fixed-h512-a9` / PID 84576; neither child PID was present in the process snapshot, while orchestrator PID 248704 was present. Treat this as a possible phase-transition/status race, not proof of duplicate workers or free CPU. Fail closed pending an authoritative lease and process identity.
+- Two historical lease/grant entries nine minutes apart without an intervening release indicate a duplicate-grant risk, not proof that two engines actually ran concurrently. Any scheduler repair should use a unique nonce-bound atomic lease, refuse a second unexpired lease, grant nothing on park timeout, and compare the lease nonce before release. PID-based action requires revalidation of creation time, executable identity and command under the scheduler lock.
+

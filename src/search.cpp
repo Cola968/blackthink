@@ -591,7 +591,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     // Experimental tactical LMR is narrowly gated: only late, non-promotion captures
     // that pass SEE at zero. The post-move check test below excludes checking captures.
-    const bool late_good_capture = params.lmr_good_captures && depth >= 5 &&
+    const bool late_good_capture = params.lmr_good_captures && ply > 0 && depth >= 5 &&
         i >= (pv_node ? 5 : 4) && !in_check && m.is_capture() && !m.is_promo() && see_ge(pos_, m, 0);
     const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
     const int moved = pos_.piece_on(m.from());

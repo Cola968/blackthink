@@ -25,6 +25,8 @@ option name EvalFile type string default
 option name IIR type spin default 0 min 0 max 1
 option name CorrHist type spin default 0 min 0 max 1
 option name CorrMinor type spin default 0 min 0 max 1
+option name CorrMajor type spin default 0 min 0 max 1
+option name CorrCont2 type spin default 0 min 0 max 1
 uciok
 """
         specs = queue.parse_uci_options(output)
@@ -37,9 +39,11 @@ uciok
             queue.validate_uci_assignments(specs, ["Hash=99999"])
         with self.assertRaisesRegex(ValueError, "exact advertised spelling"):
             queue.validate_uci_assignments(specs, ["hash=64"])
-        with self.assertRaisesRegex(ValueError, "require CorrHist=1"):
-            queue.validate_uci_assignments(specs, ["CorrMinor=1"])
-        queue.validate_uci_assignments(specs, ["CorrHist=1", "CorrMinor=1"])
+        for dimension in ("CorrMinor", "CorrMajor", "CorrCont2"):
+            with self.subTest(dimension=dimension):
+                with self.assertRaisesRegex(ValueError, "require CorrHist=1"):
+                    queue.validate_uci_assignments(specs, [f"{dimension}=1"])
+                queue.validate_uci_assignments(specs, ["CorrHist=1", f"{dimension}=1"])
         with self.assertRaisesRegex(ValueError, "uciok"):
             queue.parse_uci_options("id name Incomplete")
 

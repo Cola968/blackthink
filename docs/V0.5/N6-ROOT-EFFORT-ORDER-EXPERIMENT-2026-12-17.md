@@ -94,3 +94,8 @@ Read-only review of the external `gen2-run/codex_window2.py` found a timeout haz
 ## Resource state and execution order — 2026-12-17 16:49 Europe/Berlin
 
 The active owner changed from the Stash-33 job to `external-stash-30` (PID 185972) between checks. At the 16:47 snapshot, Claude's status was still `running`, `state.paused=false`, Codex lease absent, and no `PAUSE` file. No Codex computation has started. The order for the 75-minute slot follows the user's latest instruction: (1) independent A6F confirmation against A5 on fresh paired openings; (2) time-management screen; (3) BadCaptOrder; (4) LmrHist with HistGravity=1; (5) RootEffortOrder. If time expires, later candidates remain untested/inconclusive rather than being rushed or bundled.
+
+
+## Time-management source note — 2026-12-17 16:52 Europe/Berlin
+
+The branch's UCI tunables expose `NodeTM` (default 0) and `TM07` (default 0); the ordinary game-clock soft/hard allocation is separate from the `go movetime` path. `NodeTM` currently computes the best move's node fraction using `root_move_nodes_[from * 64 + to]`. That legacy table groups all promotion choices sharing a from/to pair. This has not been demonstrated to cause a practical time error, but it means promotion positions need an explicit diagnostic before generalizing NodeTM results. The new RootEffortOrder counters do not share that alias: they use a 5-slot promotion-aware index. No code change or NodeTM result is claimed here.

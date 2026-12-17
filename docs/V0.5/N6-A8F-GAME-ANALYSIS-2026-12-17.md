@@ -15,3 +15,24 @@ Per-move loss of every Blackthink move, phase of decisive swing, error positions
 ## Status of hypotheses (nothing proven yet beyond Step 1)
 - Hypothesis (unproven): internal gains come from self-play lineage fit (net trained against its own predecessor's distribution) and do not transfer to engines with different search/style.
 - Hypothesis (unproven): fixed-node internal tests (25k) overstate gains relative to 10+0.1 vs engines with higher NPS/deeper search; Blackthink searches ~2.0-2.6 Mnps with H512 at depth 13-14 in ~250 ms (measured from the startpos probe, single position).
+
+## Step 3 — clock use: Blackthink spends far less of its clock than the reference engine (proven by arithmetic of the code; effect on strength NOT yet measured)
+Source facts: Blackthink RC1 `Search::run()` (`src/search.cpp`, commit ce2c46a): soft = t/30 + 0.75*inc; an iteration is not started once elapsed >= soft/2 * scale (NodeTM/TM07 default off, scale 1). Fable v14 FINAL (`source/snapshots/2026-11-10_1436_v14_k1_FINAL/src/search.cpp` l.100-124, 770-778): soft = t/26 + 0.85*inc; stops at soft * node/stability/fall scales (~1). Measured on A5: first move at `go wtime 10000 winc 100`: depth 13-14 in 240-266 ms (matches soft/2 = 204 ms + iteration end).
+Deterministic simulation `tools/analysis/tm_sim.py` (budget rule only, 80 moves, scale factors 1.0):
+
+| Rule | 10+0.1 total spent / left at move 80 | 3+0.03 total spent |
+|---|---|---|
+| Blackthink RC1 | 12.6 s of 18.0 s / 5.4 s unused | 3.8 s of 5.4 s |
+| Blackthink TMStopPct=100 | 16.6 s / 1.4 s | 5.0 s |
+| Fable v14 soft rule | 17.2 s / 0.8 s | 5.2 s |
+
+So at the same clock Fable's rule spends ~36 % more thinking time over a game and ~2.3x more on the first moves; RC1 leaves about 30 % of the clock unused in this model. Internal tests (both sides same rule, or fixed nodes) cannot show this. Candidate: `TMStopPct` / `TMMtg` (branch `claude/n6-search-candidates`, 12c315a, defaults = RC1). Test plan (tomorrow, needs CPU): A8F `TMStopPct=100` vs `TMStopPct=50`, 10+0.1 and 3+0.03, paired, SPRT [0,15]; then vs the same external engines. Not claimed: any Elo gain.
+
+## Step 4 — structural differences vs Fable v14 (source facts, `search.cpp`; effect unknown)
+- Fable reduces **noisy moves** (separate `lmrTable[1]`, `lmrNoisyBase/Div`, `lmrCapHistDiv`); Blackthink LMR applies to quiet moves only (`quiet && !killer`), captures are never reduced.
+- Fable LMR has ~10 context terms (not-improving, cutnode, TT-PV, PV, check, killer, TT-noisy, history); Blackthink: depth/move table, PV -1, optional history/improving/cutnode terms (all off by default).
+- Fable futility/history/SEE pruning use `lmrDepth` (reduced depth), Blackthink uses raw depth (`depth <= 6`).
+- Fable correction history = pawn + two non-pawn + continuation; Blackthink CorrHist off by default; earlier V0.4 test of its simple CorrHist: not positive (documented).
+- Fable staged move picker separates good/bad noisy moves (SEE threshold from move score); Blackthink: MVV-LVA, bad captures in noisy stage unless BadCaptOrder.
+- Fable ProbCut, IIR/hindsight style terms active; Blackthink ProbCut/IIR/LMP/Singular default off (earlier tests: not adopted or forfeits).
+All of the above are *differences*, not demonstrated causes.

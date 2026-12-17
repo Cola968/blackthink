@@ -47,7 +47,7 @@ class Auto:
                     'agent': 'Claude', 'updated': now(), 'heartbeat': now(), 'process_status': 'paused' if s.st.get('paused') else ('running' if ch else 'between_stages'),
                     'task': ch.get('stage'), 'orchestrator_pid': os.getpid(), 'child_pid': ch.get('pid'), 'generation': s.st.get('gen'),
                     'champion': c['name'], 'champion_sha256': c['sha256'], 'champion_confirmation': c.get('confirmation'),
-                    'cpu_owner': 'codex' if (s.A / 'CODEX_WINDOW').exists() else 'claude', 'codex_window_file': str(s.A / 'CODEX_WINDOW'),
+                    'cpu_owner': s.window_owner(), 'codex_window_file': str(s.A / 'CODEX_WINDOW'),
                     'last_acknowledged_codex_requests': s.st.get('acked', []), 'free_gb_C': round(shutil.disk_usage(str(s.R)).free / 2**30, 1)}, indent=1))
             except Exception: pass
 
@@ -77,7 +77,12 @@ class Auto:
                 except OSError: pass
         return m
 
+    def window_owner(s):  # single authoritative source of the CPU owner: auto/cpu_window.json (read-only mirror everywhere else)
+        try: return json.loads((s.A / 'cpu_window.json').read_text(encoding='utf-8-sig')).get('owner', 'claude')
+        except Exception: return 'claude'
+
     def window(s, owner, task, limit=None, pid=None):
+        if owner == 'claude' and s.window_owner() == 'codex': return  # never overwrite a granted Codex window
         # shared CPU-window record for Codex (also described in the coordination file)
         try:
             (s.A / 'cpu_window.json').write_text(json.dumps({'owner': owner, 'task': task, 'pid': pid, 'updated': now(), 'max_seconds': limit,

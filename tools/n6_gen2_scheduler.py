@@ -35,7 +35,12 @@ def main():
         if ph == 'compute':
             quiet_since = None
             for f in ('HARD_LOCK', 'PAUSE', 'NIGHT'):
-                if (A / f).exists(): act.append(f'remove {f}'); (not a.dry_run) and (A / f).unlink()
+                if not (A / f).exists(): continue
+                if f == 'PAUSE':  # only the scheduler's own quiet-phase PAUSE may be removed; PAUSE files of Codex/Claude windows belong to their owner (single owner source: cpu_window.json)
+                    try: own = (A / f).read_text(encoding='utf-8', errors='ignore').startswith('quiet phase; set by scheduler')
+                    except OSError: own = False
+                    if not own: continue
+                act.append(f'remove {f}'); (not a.dry_run) and (A / f).unlink()
             cfg = A / 'config.json'
             if not a.dry_run: cfg.write_text(json.dumps({'workers': 8, 'conc': 8, 'games': 200000, 'note': 'day compute phase (set by scheduler)'}))
             try: o = int((A / 'orch.lock' / 'pid.txt').read_text()); oa = pid_alive(o)

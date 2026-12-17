@@ -43,6 +43,10 @@ uciok
         with self.assertRaisesRegex(ValueError, "uciok"):
             queue.parse_uci_options("id name Incomplete")
 
+    def test_unused_correction_exclusion_option_is_not_advertised(self):
+        uci_source = MODULE.parents[1] / "src" / "uci.cpp"
+        self.assertNotIn('"CorrExcl"', uci_source.read_text(encoding="utf-8"))
+
     def test_history_dependencies_are_pinned(self):
         self.assertIn("HistGravity=1", queue.opts_of("Cont"))
         self.assertIn("ContHist=1", queue.opts_of("Cont4"))

@@ -131,3 +131,10 @@ Compared pinned RC1 (`ce2c46a`) to `codex/n6-time-soft-budget-20261216` source. 
 ## Timestamp correction — 2026-12-17 11:33 Europe/Berlin
 
 Five appended source-review sections were initially labeled with future wall-clock times. Their labels have been normalized to the actual local clock at this correction. The findings and underlying source reads are unchanged; no test result is affected.
+
+
+## Stockfish source cross-check — 2026-12-17 11:35 Europe/Berlin
+
+Read the current official Stockfish source files (read-only; retrieved 2026-12-17): [search.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/search.cpp), [movepick.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/movepick.cpp), [timeman.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/timeman.cpp), and [tt.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/tt.cpp). File blob snapshots: `search.cpp d439f453`, `movepick.cpp 4ed944cd`, `timeman.cpp d6fb11d3`, `tt.cpp b4971fbd`.
+
+The inspected implementation differs structurally from RC1: Stockfish combines pawn/minor/non-pawn and multi-ply continuation correction histories; its move picker weights main, pawn, multiple continuation and capture histories plus threat/low-ply signals; its TT uses compact clustered entries with depth/PV/age-aware replacement and preserves an existing move when an update has none; time allocation is a nonlinear optimum/maximum budget that accounts for horizon, increment, overhead and clock state. These are comparison points, not code to copy or proof that any one mechanism explains Blackthink's rating gap. The next controlled tests remain one-factor: baseline A6F confirmation, then the existing `BadCaptOrder=2` switch and `LmrHist=1` separately. No Stockfish engine analysis or CPU-heavy work was started.

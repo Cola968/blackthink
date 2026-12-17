@@ -16,6 +16,14 @@ constexpr int root_effort_index(Move m) {
   return (m.from() * 64 + m.to()) * ROOT_MOVE_EFFORT_VARIANTS + promo;
 }
 constexpr int ROOT_MOVE_EFFORT_SIZE = 64 * 64 * ROOT_MOVE_EFFORT_VARIANTS;
+void pick_root_effort(MoveList& l, int* scores, std::uint64_t* effort, int i) {
+  int best = i;
+  for (int j = i + 1; j < l.n; ++j)
+    if (scores[j] > scores[best] || (scores[j] == scores[best] && effort[j] > effort[best])) best = j;
+  std::swap(l.m[i], l.m[best]);
+  std::swap(scores[i], scores[best]);
+  std::swap(effort[i], effort[best]);
+}
 }  // namespace
 
 std::string format_score(int s) {
@@ -578,15 +586,19 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // previous iteration, search moves with the largest measured subtree first.
   // The completed PV/TT move remains first. This signal affects ordering only,
   // never pruning, reductions, or evaluation.
+  std::vector<std::uint64_t> root_effort_tiebreak;
   if (params.root_effort_order && ply == 0 && depth > 1) {
-    for (int q = 0; q < l.n; ++q) {
-      if (l.m[q] == first) continue;
-      const std::uint64_t effort = root_effort_prev_[root_effort_index(l.m[q])];
-      if (!effort) continue;
-      if (params.root_effort_order == 1)
-        scores[q] = (1 << 20) + int(std::min<std::uint64_t>(effort >> 3, 900000));
-      else
-        scores[q] += int(std::min<std::uint64_t>(effort >> 8, 2047));
+    if (params.root_effort_order == 1) {
+      for (int q = 0; q < l.n; ++q) {
+        if (l.m[q] == first) continue;
+        const std::uint64_t effort = root_effort_prev_[root_effort_index(l.m[q])];
+        if (effort)
+          scores[q] = (1 << 20) + int(std::min<std::uint64_t>(effort >> 3, 900000));
+      }
+    } else {
+      root_effort_tiebreak.resize(l.n);
+      for (int q = 0; q < l.n; ++q)
+        root_effort_tiebreak[q] = root_effort_prev_[root_effort_index(l.m[q])];
     }
   }
 
@@ -598,7 +610,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   int n_tried = 0;
   int legal_seen = 0;
   for (int j = 0; j < l.n; ++j) {
-    pick(l, scores, j);
+    if (root_effort_tiebreak.empty()) pick(l, scores, j);
+    else pick_root_effort(l, scores, root_effort_tiebreak.data(), j);
     Move m = l.m[j];
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;

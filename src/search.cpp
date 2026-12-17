@@ -428,12 +428,19 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Pawn endings are exact-calculation territory (zugzwang, opposition): no learned correction there.
   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
   const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
-  const int static_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
-  stack_eval_[ply] = static_eval;
+  const int base_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+  stack_eval_[ply] = base_eval;  // eval history (improving, hindsight) is unaffected by TTEval
+  // TTEval: a non-mate hash score whose bound points beyond the static eval is a better node-value estimate; used for pruning decisions only.
+  int static_eval = base_eval;
+  if (params.tt_eval && tt_hit && !in_check && !has_excl && std::abs(tt_score) < VALUE_MATE_BOUND &&
+      (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && tt_score > base_eval) || (e.bound == BOUND_UPPER && tt_score < base_eval)))
+    static_eval = tt_score;
   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
-      static_eval + stack_eval_[ply - 1] > params.hind_margin)
+      base_eval + stack_eval_[ply - 1] > params.hind_margin)
     --depth;  // hindsight: the reduced move left its mover clearly worse off by static evaluation (sum of both sides' evaluations above the margin): the reduction was justified, reduce one ply more
-  const bool improving = !in_check && ply >= 2 && stack_eval_[ply - 2] > -VALUE_INF && static_eval > stack_eval_[ply - 2];
+  // ImprovingFallback: if the node two plies back was in check (no static eval), compare with the node four plies back.
+  const int prev_eval = ply < 2 ? -VALUE_INF : (params.improving_fallback && ply >= 4 && stack_eval_[ply - 2] == -VALUE_INF) ? stack_eval_[ply - 4] : stack_eval_[ply - 2];
+  const bool improving = !in_check && prev_eval > -VALUE_INF && base_eval > prev_eval;
 
   // Compute king pressure lazily, only in a position where a pruning rule
   // would otherwise cut. Never use as an evaluation or a move prohibition.

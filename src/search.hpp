@@ -56,7 +56,9 @@ struct SearchParams {
   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
   int nmp_eval_r = 0;    // >0: null-move reduction grows by (static_eval - beta) / nmp_eval_r plies (max +3)
   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
-  int qstale_lazy = 0;   // 1: quiescence skips the per-node stalemate probe while the side to move still has non-pawn material
+  int tt_eval = 0;       // 1: a non-mate hash score with a bound pointing beyond the static eval replaces it for pruning decisions (TT layout unchanged, score only)
+  int improving_fallback = 0; // 1: improving compares with the node four plies back when the node two plies back was in check
+  int qstale_lazy = 0;  // 1: quiescence skips the per-node stalemate probe while the side to move still has non-pawn material
   int tm_stop_pct = 50;  // TMStopPct: an iteration is not started once elapsed >= soft * pct/100 * scale (50 = RC1 behaviour, i.e. half of the soft budget)
   int tm_mtg = 30;       // TMMtg: assumed moves to go without movestogo (30 = RC1)
   int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability

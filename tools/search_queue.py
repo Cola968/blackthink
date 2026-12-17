@@ -172,6 +172,9 @@ def main():
         with open(logf, "a") as f:
             f.write(f"--- (re)start {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\n")
             f.write(f"sha256 engine={sha256(a.engine)} net={sha256(a.net)} openings={sha256(a.openings)}\n")
+            chosen = [f"EvalFile={a.net}", "Threads=1", "Hash=128", "Move Overhead=0", "Ponder=false", *opts_of(name)]
+            f.write("uci_options=" + " | ".join(chosen) + "\n")
+            f.write("uci_declarations=" + " | ".join(declared[x.split("=", 1)[0].casefold()]["line"] for x in chosen) + "\n")
             f.flush()
             rc = subprocess.call(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=REPO)
         if rc:

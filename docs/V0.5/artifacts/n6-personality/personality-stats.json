@@ -1,0 +1,1700 @@
+{
+ "method": "Blackthink personality & statistics from existing external-calibration PGNs (A5, A6F, A8F; 6 opponents x 100 games each) + existing Stockfish scans (A6F, A8F).",
+ "forced_opening_plies": 8,
+ "nets": {
+  "a5": {
+   "per_opponent": {
+    "stash-30": {
+     "games": 100,
+     "score": 0.62,
+     "W/D/L": [
+      49,
+      26,
+      25
+     ],
+     "mean_plies": 161.2,
+     "per100_free_moves": {
+      "captures": 15.9,
+      "checks": 11.8,
+      "pawn_moves": 18.0,
+      "king_moves": 20.0,
+      "advanced_pawn_moves_r6+": 3.6
+     },
+     "mobility_mean_m10_30": 35.2,
+     "material_deficit_events_per_game": 2.92,
+     "material_deficit_events_unrecovered_per_game": 0.84,
+     "castling": {
+      "K": 92,
+      "Q": 2,
+      "none": 6,
+      "median_move": 8.0
+     },
+     "underpromotions": 0,
+     "promotions": 51
+    },
+    "stash-33": {
+     "games": 100,
+     "score": 0.375,
+     "W/D/L": [
+      17,
+      41,
+      42
+     ],
+     "mean_plies": 177.0,
+     "per100_free_moves": {
+      "captures": 14.1,
+      "checks": 9.1,
+      "pawn_moves": 14.7,
+      "king_moves": 24.7,
+      "advanced_pawn_moves_r6+": 2.0
+     },
+     "mobility_mean_m10_30": 35.1,
+     "material_deficit_events_per_game": 3.28,
+     "material_deficit_events_unrecovered_per_game": 1.15,
+     "castling": {
+      "K": 90,
+      "Q": 4,
+      "none": 6,
+      "median_move": 8.0
+     },
+     "underpromotions": 0,
+     "promotions": 23
+    },
+    "stash-37": {
+     "games": 100,
+     "score": 0.17,
+     "W/D/L": [
+      4,
+      26,
+      70
+     ],
+     "mean_plies": 165.5,
+     "per100_free_moves": {
+      "captures": 15.5,
+      "checks": 11.0,
+      "pawn_moves": 15.4,
+      "king_moves": 25.0,
+      "advanced_pawn_moves_r6+": 2.1
+     },
+     "mobility_mean_m10_30": 35.2,
+     "material_deficit_events_per_game": 3.46,
+     "material_deficit_events_unrecovered_per_game": 1.55,
+     "castling": {
+      "K": 86,
+      "Q": 3,
+      "none": 11,
+      "median_move": 8
+     },
+     "underpromotions": 0,
+     "promotions": 21
+    },
+    "sonnet-5.5": {
+     "games": 100,
+     "score": 0.115,
+     "W/D/L": [
+      3,
+      17,
+      80
+     ],
+     "mean_plies": 158.7,
+     "per100_free_moves": {
+      "captures": 15.4,
+      "checks": 7.2,
+      "pawn_moves": 17.3,
+      "king_moves": 26.1,
+      "advanced_pawn_moves_r6+": 2.3
+     },
+     "mobility_mean_m10_30": 35.4,
+     "material_deficit_events_per_game": 4.0,
+     "material_deficit_events_unrecovered_per_game": 1.87,
+     "castling": {
+      "K": 92,
+      "Q": 4,
+      "none": 4,
+      "median_move": 8.0
+     },
+     "underpromotions": 0,
+     "promotions": 7
+    },
+    "opus-5.5": {
+     "games": 100,
+     "score": 0.1,
+     "W/D/L": [
+      2,
+      16,
+      82
+     ],
+     "mean_plies": 148.6,
+     "per100_free_moves": {
+      "captures": 16.8,
+      "checks": 5.9,
+      "pawn_moves": 18.0,
+      "king_moves": 25.7,
+      "advanced_pawn_moves_r6+": 2.3
+     },
+     "mobility_mean_m10_30": 35.4,
+     "material_deficit_events_per_game": 3.88,
+     "material_deficit_events_unrecovered_per_game": 1.76,
+     "castling": {
+      "K": 94,
+      "Q": 1,
+      "none": 5,
+      "median_move": 8
+     },
+     "underpromotions": 0,
+     "promotions": 10
+    },
+    "fable-5.2": {
+     "games": 100,
+     "score": 0.045,
+     "W/D/L": [
+      0,
+      9,
+      91
+     ],
+     "mean_plies": 136.6,
+     "per100_free_moves": {
+      "captures": 17.8,
+      "checks": 6.5,
+      "pawn_moves": 17.8,
+      "king_moves": 25.5,
+      "advanced_pawn_moves_r6+": 1.9
+     },
+     "mobility_mean_m10_30": 35.5,
+     "material_deficit_events_per_game": 4.22,
+     "material_deficit_events_unrecovered_per_game": 2.15,
+     "castling": {
+      "K": 91,
+      "Q": 3,
+      "none": 6,
+      "median_move": 8.0
+     },
+     "underpromotions": 0,
+     "promotions": 6
+    }
+   },
+   "overall_pooled": {
+    "games": 600,
+    "score": 0.237,
+    "W/D/L": [
+     75,
+     135,
+     390
+    ],
+    "mean_plies": 157.9,
+    "per100_free_moves": {
+     "captures": 15.8,
+     "checks": 8.7,
+     "pawn_moves": 16.8,
+     "king_moves": 24.5,
+     "advanced_pawn_moves_r6+": 2.4
+    },
+    "mobility_mean_m10_30": 35.3,
+    "material_deficit_events_per_game": 3.627,
+    "material_deficit_events_unrecovered_per_game": 1.553,
+    "castling": {
+     "K": 545,
+     "Q": 17,
+     "none": 38,
+     "median_move": 8.0
+    },
+    "underpromotions": 0,
+    "promotions": 118
+   },
+   "macro_avg_over_opponents": {
+    "score": 0.24,
+    "captures_per100": 15.92,
+    "checks_per100": 8.58,
+    "pawn_moves_per100": 16.87,
+    "mobility": 35.3,
+    "material_deficit_events_per_game": 3.63,
+    "mean_plies": 157.93
+   },
+   "by_colour_white": {
+    "games": 300,
+    "score": 0.243,
+    "W/D/L": [
+     39,
+     68,
+     193
+    ],
+    "mean_plies": 155.4,
+    "per100_free_moves": {
+     "captures": 16.2,
+     "checks": 8.8,
+     "pawn_moves": 17.2,
+     "king_moves": 23.7,
+     "advanced_pawn_moves_r6+": 2.6
+    },
+    "mobility_mean_m10_30": 36.2,
+    "material_deficit_events_per_game": 3.553,
+    "material_deficit_events_unrecovered_per_game": 1.513,
+    "castling": {
+     "K": 278,
+     "Q": 9,
+     "none": 13,
+     "median_move": 8
+    },
+    "underpromotions": 0,
+    "promotions": 64
+   },
+   "by_colour_black": {
+    "games": 300,
+    "score": 0.232,
+    "W/D/L": [
+     36,
+     67,
+     197
+    ],
+    "mean_plies": 160.4,
+    "per100_free_moves": {
+     "captures": 15.5,
+     "checks": 8.6,
+     "pawn_moves": 16.3,
+     "king_moves": 25.2,
+     "advanced_pawn_moves_r6+": 2.2
+    },
+    "mobility_mean_m10_30": 34.3,
+    "material_deficit_events_per_game": 3.7,
+    "material_deficit_events_unrecovered_per_game": 1.593,
+    "castling": {
+     "K": 267,
+     "Q": 8,
+     "none": 25,
+     "median_move": 8
+    },
+    "underpromotions": 0,
+    "promotions": 54
+   },
+   "by_length_<=80": {
+    "games": 21,
+    "score": 0.452,
+    "W/D/L": [
+     2,
+     15,
+     4
+    ],
+    "mean_plies": 61.6,
+    "per100_free_moves": {
+     "captures": 22.7,
+     "checks": 9.4,
+     "pawn_moves": 24.2,
+     "king_moves": 11.5,
+     "advanced_pawn_moves_r6+": 1.4
+    },
+    "mobility_mean_m10_30": 35.9,
+    "material_deficit_events_per_game": 1.571,
+    "material_deficit_events_unrecovered_per_game": 0.429,
+    "castling": {
+     "K": 18,
+     "Q": 2,
+     "none": 1,
+     "median_move": 9.0
+    },
+    "underpromotions": 0,
+    "promotions": 0
+   },
+   "by_length_81-160": {
+    "games": 386,
+    "score": 0.205,
+    "W/D/L": [
+     56,
+     46,
+     284
+    ],
+    "mean_plies": 132.1,
+    "per100_free_moves": {
+     "captures": 18.7,
+     "checks": 7.1,
+     "pawn_moves": 20.2,
+     "king_moves": 23.4,
+     "advanced_pawn_moves_r6+": 3.0
+    },
+    "mobility_mean_m10_30": 35.0,
+    "material_deficit_events_per_game": 3.788,
+    "material_deficit_events_unrecovered_per_game": 1.811,
+    "castling": {
+     "K": 348,
+     "Q": 11,
+     "none": 27,
+     "median_move": 8
+    },
+    "underpromotions": 0,
+    "promotions": 79
+   },
+   "by_length_>160": {
+    "games": 193,
+    "score": 0.28,
+    "W/D/L": [
+     17,
+     74,
+     102
+    ],
+    "mean_plies": 220.0,
+    "per100_free_moves": {
+     "captures": 12.2,
+     "checks": 10.5,
+     "pawn_moves": 12.6,
+     "king_moves": 26.0,
+     "advanced_pawn_moves_r6+": 1.7
+    },
+    "mobility_mean_m10_30": 35.8,
+    "material_deficit_events_per_game": 3.528,
+    "material_deficit_events_unrecovered_per_game": 1.161,
+    "castling": {
+     "K": 179,
+     "Q": 4,
+     "none": 10,
+     "median_move": 8
+    },
+    "underpromotions": 0,
+    "promotions": 39
+   },
+   "first_free_move": {
+    "white": [
+     [
+      "d4",
+      42
+     ],
+     [
+      "Nf3",
+      42
+     ],
+     [
+      "Nc3",
+      25
+     ],
+     [
+      "c4",
+      18
+     ],
+     [
+      "e4",
+      18
+     ],
+     [
+      "O-O",
+      18
+     ],
+     [
+      "d3",
+      17
+     ],
+     [
+      "e3",
+      15
+     ]
+    ],
+    "black": [
+     [
+      "Bg7",
+      46
+     ],
+     [
+      "c5",
+      39
+     ],
+     [
+      "Nf6",
+      19
+     ],
+     [
+      "g6",
+      18
+     ],
+     [
+      "exd5",
+      15
+     ],
+     [
+      "exd4",
+      14
+     ],
+     [
+      "e6",
+      14
+     ],
+     [
+      "O-O",
+      13
+     ]
+    ]
+   },
+   "endgames": {
+    "reached_share": 0.742,
+    "score_when_reached": 0.202,
+    "types": {
+     "R2B1N1": {
+      "n": 91,
+      "score": 0.236
+     },
+     "R2B2": {
+      "n": 68,
+      "score": 0.265
+     },
+     "R3": {
+      "n": 36,
+      "score": 0.208
+     },
+     "R2N2": {
+      "n": 29,
+      "score": 0.19
+     },
+     "R1B2N1": {
+      "n": 23,
+      "score": 0.13
+     },
+     "R2N1": {
+      "n": 22,
+      "score": 0.205
+     }
+    }
+   },
+   "conversion": "not available (no existing Stockfish scan for this net; none was computed to keep the machine quiet)",
+   "comebacks": "not available (no existing Stockfish scan for this net; none was computed to keep the machine quiet)",
+   "fastest_wins": [
+    {
+     "plies": 78,
+     "opp": "opus-5.5",
+     "game": 28
+    },
+    {
+     "plies": 80,
+     "opp": "stash-30",
+     "game": 78
+    },
+    {
+     "plies": 82,
+     "opp": "stash-37",
+     "game": 18
+    },
+    {
+     "plies": 85,
+     "opp": "stash-30",
+     "game": 21
+    },
+    {
+     "plies": 86,
+     "opp": "stash-33",
+     "game": 46
+    }
+   ],
+   "length": {
+    "mean_win": 141.7,
+    "mean_loss": 148.2,
+    "mean_draw": 194.9
+   },
+   "mates": {
+    "delivered_by_blackthink": {
+     "Q-mate/queen/centre": 17,
+     "Q-mate/queen/edge": 28,
+     "R-mate/rook/edge": 10,
+     "Q-mate/queen/corner": 8,
+     "B-mate/bishop/edge": 1,
+     "N-mate/knight/corner": 1,
+     "R-mate/rook/centre": 2,
+     "R-mate/rook/corner": 2,
+     "B-mate/bishop/corner": 3,
+     "N-mate/knight/edge": 1,
+     "B-mate/bishop/centre": 1,
+     "back-rank/queen/edge": 1
+    },
+    "suffered": {
+     "R-mate/rook/corner": 15,
+     "R-mate/rook/edge": 65,
+     "Q-mate/queen/centre": 59,
+     "B-mate/bishop/edge": 9,
+     "N-mate/knight/edge": 4,
+     "Q-mate/queen/edge": 178,
+     "R-mate/rook/centre": 5,
+     "Q-mate/queen/corner": 39,
+     "B-mate/bishop/corner": 7,
+     "N-mate/knight/corner": 4,
+     "B-mate/bishop/centre": 2,
+     "P-mate/pawn/corner": 1,
+     "P-mate/pawn/centre": 1,
+     "P-mate/pawn/edge": 1
+    }
+   }
+  },
+  "a6f": {
+   "per_opponent": {
+    "stash-30": {
+     "games": 100,
+     "score": 0.705,
+     "W/D/L": [
+      55,
+      31,
+      14
+     ],
+     "mean_plies": 173.8,
+     "per100_free_moves": {
+      "captures": 15.2,
+      "checks": 12.7,
+      "pawn_moves": 16.8,
+      "king_moves": 21.0,
+      "advanced_pawn_moves_r6+": 3.9
+     },
+     "mobility_mean_m10_30": 35.0,
+     "material_deficit_events_per_game": 2.88,
+     "material_deficit_events_unrecovered_per_game": 0.66,
+     "castling": {
+      "K": 93,
+      "Q": 3,
+      "none": 4,
+      "median_move": 8.0
+     },
+     "underpromotions": 0,
+     "promotions": 68
+    },
+    "stash-33": {
+     "games": 100,
+     "score": 0.48,
+     "W/D/L": [
+      29,
+      38,
+      33
+     ],
+     "mean_plies": 180.5,
+     "per100_free_moves": {
+      "captures": 14.1,
+      "checks": 10.5,
+      "pawn_moves": 15.5,
+      "king_moves": 23.2,
+      "advanced_pawn_moves_r6+": 2.9
+     },
+     "mobility_mean_m10_30": 34.7,
+     "material_deficit_events_per_game": 3.05,
+     "material_deficit_events_unrecovered_per_game": 0.88,
+     "castling": {
+      "K": 96,
+      "Q": 1,
+      "none": 3,
+      "median_move": 8
+     },
+     "underpromotions": 1,
+     "promotions": 45
+    },
+    "stash-37": {
+     "games": 100,
+     "score": 0.22,
+     "W/D/L": [
+      3,
+      38,
+      59
+     ],
+     "mean_plies": 177.7,
+     "per100_free_moves": {
+      "captures": 14.4,
+      "checks": 10.1,
+      "pawn_moves": 14.0,
+      "king_moves": 24.4,
+      "advanced_pawn_moves_r6+": 1.7
+     },
+     "mobility_mean_m10_30": 35.9,
+     "material_deficit_events_per_game": 3.4,
+     "material_deficit_events_unrecovered_per_game": 1.43,
+     "castling": {
+      "K": 90,
+      "Q": 4,
+      "none": 6,
+      "median_move": 8.0
+     },
+     "underpromotions": 0,
+     "promotions": 11
+    },
+    "sonnet-5.5": {
+     "games": 100,
+     "score": 0.24,
+     "W/D/L": [
+      7,
+      34,
+      59
+     ],
+     "mean_plies": 181.7,
+     "per100_free_moves": {
+      "captures": 13.9,
+      "checks": 7.0,
+      "pawn_moves": 14.4,
+      "king_moves": 26.4,
+      "advanced_pawn_moves_r6+": 1.7
+     },
+     "mobility_mean_m10_30": 37.2,
+     "material_deficit_events_per_game": 3.9,
+     "material_deficit_events_unrecovered_per_game": 1.69,
+     "castling": {
+      "K": 91,
+      "Q": 5,
+      "none": 4,
+      "median_move": 8.0
+     },
+     "underpromotions": 0,
+     "promotions": 13
+    },
+    "opus-5.5": {
+     "games": 100,
+     "score": 0.27,
+     "W/D/L": [
+      11,
+      32,
+      57
+     ],
+     "mean_plies": 157.2,
+     "per100_free_moves": {
+      "captures": 15.6,
+      "checks": 8.3,
+      "pawn_moves": 16.5,
+      "king_moves": 24.4,
+      "advanced_pawn_moves_r6+": 2.2
+     },
+     "mobility_mean_m10_30": 36.0,
+     "material_deficit_events_per_game": 3.69,
+     "material_deficit_events_unrecovered_per_game": 1.41,
+     "castling": {
+      "K": 94,
+      "Q": 2,
+      "none": 4,
+      "median_move": 7.5
+     },
+     "underpromotions": 0,
+     "promotions": 14
+    },
+    "fable-5.2": {
+     "games": 100,
+     "score": 0.135,
+     "W/D/L": [
+      0,
+      27,
+      73
+     ],
+     "mean_plies": 145.7,
+     "per100_free_moves": {
+      "captures": 16.7,
+      "checks": 6.5,
+      "pawn_moves": 16.2,
+      "king_moves": 24.9,
+      "advanced_pawn_moves_r6+": 1.9
+     },
+     "mobility_mean_m10_30": 37.2,
+     "material_deficit_events_per_game": 3.43,
+     "material_deficit_events_unrecovered_per_game": 1.6,
+     "castling": {
+      "K": 93,
+      "Q": 2,
+      "none": 5,
+      "median_move": 8
+     },
+     "underpromotions": 0,
+     "promotions": 8
+    }
+   },
+   "overall_pooled": {
+    "games": 600,
+    "score": 0.342,
+    "W/D/L": [
+     105,
+     200,
+     295
+    ],
+    "mean_plies": 169.4,
+    "per100_free_moves": {
+     "captures": 14.9,
+     "checks": 9.3,
+     "pawn_moves": 15.5,
+     "king_moves": 24.0,
+     "advanced_pawn_moves_r6+": 2.4
+    },
+    "mobility_mean_m10_30": 36.0,
+    "material_deficit_events_per_game": 3.392,
+    "material_deficit_events_unrecovered_per_game": 1.278,
+    "castling": {
+     "K": 557,
+     "Q": 17,
+     "none": 26,
+     "median_move": 8.0
+    },
+    "underpromotions": 1,
+    "promotions": 159
+   },
+   "macro_avg_over_opponents": {
+    "score": 0.34,
+    "captures_per100": 14.98,
+    "checks_per100": 9.18,
+    "pawn_moves_per100": 15.57,
+    "mobility": 36.0,
+    "material_deficit_events_per_game": 3.39,
+    "mean_plies": 169.43
+   },
+   "by_colour_white": {
+    "games": 300,
+    "score": 0.365,
+    "W/D/L": [
+     58,
+     103,
+     139
+    ],
+    "mean_plies": 169.6,
+    "per100_free_moves": {
+     "captures": 14.9,
+     "checks": 9.7,
+     "pawn_moves": 15.4,
+     "king_moves": 22.7,
+     "advanced_pawn_moves_r6+": 2.5
+    },
+    "mobility_mean_m10_30": 36.8,
+    "material_deficit_events_per_game": 3.18,
+    "material_deficit_events_unrecovered_per_game": 1.173,
+    "castling": {
+     "K": 280,
+     "Q": 11,
+     "none": 9,
+     "median_move": 8
+    },
+    "underpromotions": 1,
+    "promotions": 87
+   },
+   "by_colour_black": {
+    "games": 300,
+    "score": 0.318,
+    "W/D/L": [
+     47,
+     97,
+     156
+    ],
+    "mean_plies": 169.3,
+    "per100_free_moves": {
+     "captures": 15.0,
+     "checks": 8.8,
+     "pawn_moves": 15.6,
+     "king_moves": 25.3,
+     "advanced_pawn_moves_r6+": 2.3
+    },
+    "mobility_mean_m10_30": 35.2,
+    "material_deficit_events_per_game": 3.603,
+    "material_deficit_events_unrecovered_per_game": 1.383,
+    "castling": {
+     "K": 277,
+     "Q": 6,
+     "none": 17,
+     "median_move": 8
+    },
+    "underpromotions": 0,
+    "promotions": 72
+   },
+   "by_length_<=80": {
+    "games": 30,
+    "score": 0.483,
+    "W/D/L": [
+     2,
+     25,
+     3
+    ],
+    "mean_plies": 61.7,
+    "per100_free_moves": {
+     "captures": 22.7,
+     "checks": 7.3,
+     "pawn_moves": 22.2,
+     "king_moves": 10.9,
+     "advanced_pawn_moves_r6+": 1.2
+    },
+    "mobility_mean_m10_30": 35.3,
+    "material_deficit_events_per_game": 1.433,
+    "material_deficit_events_unrecovered_per_game": 0.6,
+    "castling": {
+     "K": 29,
+     "Q": 1,
+     "none": 0,
+     "median_move": 7.5
+    },
+    "underpromotions": 0,
+    "promotions": 0
+   },
+   "by_length_81-160": {
+    "games": 315,
+    "score": 0.31,
+    "W/D/L": [
+     62,
+     71,
+     182
+    ],
+    "mean_plies": 129.3,
+    "per100_free_moves": {
+     "captures": 19.3,
+     "checks": 7.9,
+     "pawn_moves": 19.9,
+     "king_moves": 21.8,
+     "advanced_pawn_moves_r6+": 3.1
+    },
+    "mobility_mean_m10_30": 35.9,
+    "material_deficit_events_per_game": 3.517,
+    "material_deficit_events_unrecovered_per_game": 1.505,
+    "castling": {
+     "K": 289,
+     "Q": 8,
+     "none": 18,
+     "median_move": 8
+    },
+    "underpromotions": 1,
+    "promotions": 78
+   },
+   "by_length_>160": {
+    "games": 255,
+    "score": 0.365,
+    "W/D/L": [
+     41,
+     104,
+     110
+    ],
+    "mean_plies": 231.7,
+    "per100_free_moves": {
+     "captures": 11.7,
+     "checks": 10.2,
+     "pawn_moves": 12.4,
+     "king_moves": 25.8,
+     "advanced_pawn_moves_r6+": 2.0
+    },
+    "mobility_mean_m10_30": 36.2,
+    "material_deficit_events_per_game": 3.467,
+    "material_deficit_events_unrecovered_per_game": 1.078,
+    "castling": {
+     "K": 239,
+     "Q": 8,
+     "none": 8,
+     "median_move": 8
+    },
+    "underpromotions": 0,
+    "promotions": 81
+   },
+   "first_free_move": {
+    "white": [
+     [
+      "Nf3",
+      30
+     ],
+     [
+      "d4",
+      25
+     ],
+     [
+      "Nc3",
+      24
+     ],
+     [
+      "e3",
+      24
+     ],
+     [
+      "Bg2",
+      24
+     ],
+     [
+      "c4",
+      18
+     ],
+     [
+      "O-O",
+      18
+     ],
+     [
+      "d3",
+      17
+     ]
+    ],
+    "black": [
+     [
+      "Bg7",
+      49
+     ],
+     [
+      "d5",
+      24
+     ],
+     [
+      "c5",
+      23
+     ],
+     [
+      "O-O",
+      19
+     ],
+     [
+      "Nf6",
+      19
+     ],
+     [
+      "e6",
+      18
+     ],
+     [
+      "Nc6",
+      17
+     ],
+     [
+      "g6",
+      17
+     ]
+    ]
+   },
+   "endgames": {
+    "reached_share": 0.753,
+    "score_when_reached": 0.327,
+    "types": {
+     "R2B1N1": {
+      "n": 95,
+      "score": 0.337
+     },
+     "R2B2": {
+      "n": 54,
+      "score": 0.306
+     },
+     "R2N2": {
+      "n": 42,
+      "score": 0.476
+     },
+     "R3": {
+      "n": 37,
+      "score": 0.446
+     },
+     "R2B1": {
+      "n": 26,
+      "score": 0.365
+     },
+     "pawns": {
+      "n": 21,
+      "score": 0.024
+     }
+    }
+   },
+   "conversion": {
+    "games_with_>=5_moves_at_+200cp": 123,
+    "converted_win": 105,
+    "drawn": 14,
+    "lost": 4
+   },
+   "comebacks": {
+    "games_with_>=5_moves_at_-200cp": 305,
+    "won": 0,
+    "drawn": 10,
+    "lost": 295
+   },
+   "fastest_wins": [
+    {
+     "plies": 68,
+     "opp": "stash-30",
+     "game": 28
+    },
+    {
+     "plies": 71,
+     "opp": "stash-30",
+     "game": 13
+    },
+    {
+     "plies": 81,
+     "opp": "stash-30",
+     "game": 55
+    },
+    {
+     "plies": 87,
+     "opp": "stash-30",
+     "game": 31
+    },
+    {
+     "plies": 91,
+     "opp": "stash-33",
+     "game": 99
+    }
+   ],
+   "length": {
+    "mean_win": 161.4,
+    "mean_loss": 155.4,
+    "mean_draw": 194.4
+   },
+   "mates": {
+    "delivered_by_blackthink": {
+     "Q-mate/queen/centre": 28,
+     "Q-mate/queen/corner": 9,
+     "B-mate/bishop/edge": 3,
+     "Q-mate/queen/edge": 28,
+     "R-mate/rook/edge": 21,
+     "N-mate/knight/centre": 2,
+     "R-mate/rook/centre": 4,
+     "B-mate/bishop/centre": 1,
+     "R-mate/rook/corner": 2,
+     "P-mate/pawn/edge": 2,
+     "N-mate/knight/corner": 4,
+     "back-rank/queen/edge": 1
+    },
+    "suffered": {
+     "R-mate/rook/edge": 47,
+     "Q-mate/queen/edge": 151,
+     "B-mate/bishop/corner": 4,
+     "Q-mate/queen/centre": 43,
+     "R-mate/rook/corner": 7,
+     "R-mate/rook/centre": 4,
+     "Q-mate/queen/corner": 24,
+     "B-mate/bishop/centre": 3,
+     "B-mate/bishop/edge": 6,
+     "N-mate/knight/centre": 2,
+     "N-mate/knight/corner": 1,
+     "N-mate/knight/edge": 1,
+     "P-mate/pawn/corner": 2
+    }
+   }
+  },
+  "a8f": {
+   "per_opponent": {
+    "stash-30": {
+     "games": 100,
+     "score": 0.755,
+     "W/D/L": [
+      60,
+      31,
+      9
+     ],
+     "mean_plies": 166.9,
+     "per100_free_moves": {
+      "captures": 15.6,
+      "checks": 12.6,
+      "pawn_moves": 17.8,
+      "king_moves": 17.5,
+      "advanced_pawn_moves_r6+": 4.2
+     },
+     "mobility_mean_m10_30": 35.3,
+     "material_deficit_events_per_game": 2.84,
+     "material_deficit_events_unrecovered_per_game": 0.56,
+     "castling": {
+      "K": 94,
+      "Q": 4,
+      "none": 2,
+      "median_move": 8.0
+     },
+     "underpromotions": 2,
+     "promotions": 69
+    },
+    "stash-33": {
+     "games": 100,
+     "score": 0.48,
+     "W/D/L": [
+      28,
+      40,
+      32
+     ],
+     "mean_plies": 198.7,
+     "per100_free_moves": {
+      "captures": 13.1,
+      "checks": 13.7,
+      "pawn_moves": 13.8,
+      "king_moves": 23.4,
+      "advanced_pawn_moves_r6+": 2.7
+     },
+     "mobility_mean_m10_30": 34.4,
+     "material_deficit_events_per_game": 3.23,
+     "material_deficit_events_unrecovered_per_game": 0.86,
+     "castling": {
+      "K": 90,
+      "Q": 5,
+      "none": 5,
+      "median_move": 8
+     },
+     "underpromotions": 1,
+     "promotions": 43
+    },
+    "stash-37": {
+     "games": 100,
+     "score": 0.26,
+     "W/D/L": [
+      4,
+      44,
+      52
+     ],
+     "mean_plies": 181.7,
+     "per100_free_moves": {
+      "captures": 13.8,
+      "checks": 9.1,
+      "pawn_moves": 14.3,
+      "king_moves": 26.7,
+      "advanced_pawn_moves_r6+": 2.3
+     },
+     "mobility_mean_m10_30": 35.7,
+     "material_deficit_events_per_game": 3.2,
+     "material_deficit_events_unrecovered_per_game": 1.15,
+     "castling": {
+      "K": 92,
+      "Q": 1,
+      "none": 7,
+      "median_move": 8
+     },
+     "underpromotions": 0,
+     "promotions": 21
+    },
+    "sonnet-5.5": {
+     "games": 100,
+     "score": 0.265,
+     "W/D/L": [
+      6,
+      41,
+      53
+     ],
+     "mean_plies": 181.5,
+     "per100_free_moves": {
+      "captures": 13.4,
+      "checks": 8.8,
+      "pawn_moves": 13.8,
+      "king_moves": 25.7,
+      "advanced_pawn_moves_r6+": 1.8
+     },
+     "mobility_mean_m10_30": 36.5,
+     "material_deficit_events_per_game": 3.75,
+     "material_deficit_events_unrecovered_per_game": 1.42,
+     "castling": {
+      "K": 90,
+      "Q": 4,
+      "none": 6,
+      "median_move": 8.0
+     },
+     "underpromotions": 1,
+     "promotions": 14
+    },
+    "opus-5.5": {
+     "games": 100,
+     "score": 0.21,
+     "W/D/L": [
+      8,
+      26,
+      66
+     ],
+     "mean_plies": 170.3,
+     "per100_free_moves": {
+      "captures": 14.9,
+      "checks": 7.9,
+      "pawn_moves": 15.6,
+      "king_moves": 25.2,
+      "advanced_pawn_moves_r6+": 2.2
+     },
+     "mobility_mean_m10_30": 36.5,
+     "material_deficit_events_per_game": 3.63,
+     "material_deficit_events_unrecovered_per_game": 1.41,
+     "castling": {
+      "K": 92,
+      "Q": 2,
+      "none": 6,
+      "median_move": 8.0
+     },
+     "underpromotions": 0,
+     "promotions": 13
+    },
+    "fable-5.2": {
+     "games": 100,
+     "score": 0.105,
+     "W/D/L": [
+      1,
+      19,
+      80
+     ],
+     "mean_plies": 145.8,
+     "per100_free_moves": {
+      "captures": 17.0,
+      "checks": 6.7,
+      "pawn_moves": 17.3,
+      "king_moves": 24.3,
+      "advanced_pawn_moves_r6+": 1.9
+     },
+     "mobility_mean_m10_30": 36.3,
+     "material_deficit_events_per_game": 4.03,
+     "material_deficit_events_unrecovered_per_game": 1.7,
+     "castling": {
+      "K": 92,
+      "Q": 1,
+      "none": 7,
+      "median_move": 8
+     },
+     "underpromotions": 0,
+     "promotions": 8
+    }
+   },
+   "overall_pooled": {
+    "games": 600,
+    "score": 0.346,
+    "W/D/L": [
+     107,
+     201,
+     292
+    ],
+    "mean_plies": 174.2,
+    "per100_free_moves": {
+     "captures": 14.5,
+     "checks": 10.0,
+     "pawn_moves": 15.3,
+     "king_moves": 23.8,
+     "advanced_pawn_moves_r6+": 2.5
+    },
+    "mobility_mean_m10_30": 35.8,
+    "material_deficit_events_per_game": 3.447,
+    "material_deficit_events_unrecovered_per_game": 1.183,
+    "castling": {
+     "K": 550,
+     "Q": 17,
+     "none": 33,
+     "median_move": 8
+    },
+    "underpromotions": 4,
+    "promotions": 168
+   },
+   "macro_avg_over_opponents": {
+    "score": 0.35,
+    "captures_per100": 14.63,
+    "checks_per100": 9.8,
+    "pawn_moves_per100": 15.43,
+    "mobility": 35.78,
+    "material_deficit_events_per_game": 3.45,
+    "mean_plies": 174.15
+   },
+   "by_colour_white": {
+    "games": 300,
+    "score": 0.382,
+    "W/D/L": [
+     63,
+     103,
+     134
+    ],
+    "mean_plies": 185.2,
+    "per100_free_moves": {
+     "captures": 13.8,
+     "checks": 10.3,
+     "pawn_moves": 14.5,
+     "king_moves": 25.0,
+     "advanced_pawn_moves_r6+": 2.5
+    },
+    "mobility_mean_m10_30": 36.6,
+    "material_deficit_events_per_game": 3.433,
+    "material_deficit_events_unrecovered_per_game": 1.047,
+    "castling": {
+     "K": 277,
+     "Q": 14,
+     "none": 9,
+     "median_move": 8
+    },
+    "underpromotions": 4,
+    "promotions": 99
+   },
+   "by_colour_black": {
+    "games": 300,
+    "score": 0.31,
+    "W/D/L": [
+     44,
+     98,
+     158
+    ],
+    "mean_plies": 163.1,
+    "per100_free_moves": {
+     "captures": 15.3,
+     "checks": 9.6,
+     "pawn_moves": 16.2,
+     "king_moves": 22.5,
+     "advanced_pawn_moves_r6+": 2.5
+    },
+    "mobility_mean_m10_30": 35.0,
+    "material_deficit_events_per_game": 3.46,
+    "material_deficit_events_unrecovered_per_game": 1.32,
+    "castling": {
+     "K": 273,
+     "Q": 3,
+     "none": 24,
+     "median_move": 8.0
+    },
+    "underpromotions": 0,
+    "promotions": 69
+   },
+   "by_length_<=80": {
+    "games": 28,
+    "score": 0.554,
+    "W/D/L": [
+     3,
+     25,
+     0
+    ],
+    "mean_plies": 65.9,
+    "per100_free_moves": {
+     "captures": 22.1,
+     "checks": 7.0,
+     "pawn_moves": 23.1,
+     "king_moves": 11.3,
+     "advanced_pawn_moves_r6+": 1.2
+    },
+    "mobility_mean_m10_30": 35.0,
+    "material_deficit_events_per_game": 1.464,
+    "material_deficit_events_unrecovered_per_game": 0.25,
+    "castling": {
+     "K": 26,
+     "Q": 1,
+     "none": 1,
+     "median_move": 8
+    },
+    "underpromotions": 0,
+    "promotions": 0
+   },
+   "by_length_81-160": {
+    "games": 324,
+    "score": 0.33,
+    "W/D/L": [
+     72,
+     70,
+     182
+    ],
+    "mean_plies": 131.7,
+    "per100_free_moves": {
+     "captures": 18.8,
+     "checks": 7.9,
+     "pawn_moves": 20.0,
+     "king_moves": 21.0,
+     "advanced_pawn_moves_r6+": 3.2
+    },
+    "mobility_mean_m10_30": 35.7,
+    "material_deficit_events_per_game": 3.633,
+    "material_deficit_events_unrecovered_per_game": 1.38,
+    "castling": {
+     "K": 294,
+     "Q": 14,
+     "none": 16,
+     "median_move": 8.0
+    },
+    "underpromotions": 3,
+    "promotions": 87
+   },
+   "by_length_>160": {
+    "games": 248,
+    "score": 0.343,
+    "W/D/L": [
+     32,
+     106,
+     110
+    ],
+    "mean_plies": 241.9,
+    "per100_free_moves": {
+     "captures": 11.3,
+     "checks": 11.5,
+     "pawn_moves": 11.8,
+     "king_moves": 26.1,
+     "advanced_pawn_moves_r6+": 2.1
+    },
+    "mobility_mean_m10_30": 36.0,
+    "material_deficit_events_per_game": 3.427,
+    "material_deficit_events_unrecovered_per_game": 1.032,
+    "castling": {
+     "K": 230,
+     "Q": 2,
+     "none": 16,
+     "median_move": 8.0
+    },
+    "underpromotions": 1,
+    "promotions": 81
+   },
+   "first_free_move": {
+    "white": [
+     [
+      "d4",
+      57
+     ],
+     [
+      "Nf3",
+      42
+     ],
+     [
+      "e3",
+      24
+     ],
+     [
+      "O-O",
+      22
+     ],
+     [
+      "Be2",
+      20
+     ],
+     [
+      "Bg2",
+      18
+     ],
+     [
+      "g3",
+      18
+     ],
+     [
+      "e4",
+      15
+     ]
+    ],
+    "black": [
+     [
+      "Bg7",
+      51
+     ],
+     [
+      "Nf6",
+      38
+     ],
+     [
+      "O-O",
+      25
+     ],
+     [
+      "e6",
+      21
+     ],
+     [
+      "g6",
+      17
+     ],
+     [
+      "c5",
+      16
+     ],
+     [
+      "d5",
+      15
+     ],
+     [
+      "exd5",
+      13
+     ]
+    ]
+   },
+   "endgames": {
+    "reached_share": 0.71,
+    "score_when_reached": 0.335,
+    "types": {
+     "R2B1N1": {
+      "n": 88,
+      "score": 0.335
+     },
+     "R2B2": {
+      "n": 60,
+      "score": 0.408
+     },
+     "R3": {
+      "n": 38,
+      "score": 0.487
+     },
+     "R2N2": {
+      "n": 24,
+      "score": 0.417
+     },
+     "R2B1": {
+      "n": 23,
+      "score": 0.326
+     },
+     "R1B2N1": {
+      "n": 19,
+      "score": 0.184
+     }
+    }
+   },
+   "conversion": {
+    "games_with_>=5_moves_at_+200cp": 130,
+    "converted_win": 107,
+    "drawn": 21,
+    "lost": 2
+   },
+   "comebacks": {
+    "games_with_>=5_moves_at_-200cp": 299,
+    "won": 1,
+    "drawn": 6,
+    "lost": 292
+   },
+   "fastest_wins": [
+    {
+     "plies": 63,
+     "opp": "stash-30",
+     "game": 13
+    },
+    {
+     "plies": 75,
+     "opp": "stash-33",
+     "game": 57
+    },
+    {
+     "plies": 79,
+     "opp": "stash-30",
+     "game": 61
+    },
+    {
+     "plies": 85,
+     "opp": "stash-30",
+     "game": 45
+    },
+    {
+     "plies": 87,
+     "opp": "sonnet-5.5",
+     "game": 39
+    }
+   ],
+   "length": {
+    "mean_win": 153.0,
+    "mean_loss": 160.3,
+    "mean_draw": 205.5
+   },
+   "mates": {
+    "delivered_by_blackthink": {
+     "Q-mate/queen/centre": 22,
+     "Q-mate/queen/corner": 12,
+     "R-mate/rook/edge": 16,
+     "R-mate/rook/centre": 3,
+     "Q-mate/queen/edge": 44,
+     "R-mate/rook/corner": 3,
+     "N-mate/knight/centre": 1,
+     "B-mate/bishop/edge": 4,
+     "B-mate/bishop/corner": 1,
+     "P-mate/pawn/corner": 1
+    },
+    "suffered": {
+     "Q-mate/queen/edge": 148,
+     "Q-mate/queen/corner": 36,
+     "R-mate/rook/corner": 10,
+     "R-mate/rook/edge": 40,
+     "Q-mate/queen/centre": 37,
+     "B-mate/bishop/edge": 2,
+     "R-mate/rook/centre": 6,
+     "B-mate/bishop/corner": 3,
+     "P-mate/pawn/edge": 1,
+     "N-mate/knight/centre": 3,
+     "P-mate/pawn/centre": 2,
+     "B-mate/bishop/centre": 1,
+     "N-mate/knight/corner": 1,
+     "P-mate/pawn/corner": 1,
+     "back-rank/queen/edge": 1
+    }
+   }
+  }
+ },
+ "a8f_top10": [
+  {
+   "rank": 1,
+   "score": 16,
+   "opponent": "opus-5.5",
+   "game_no_in_file": 19,
+   "plies": 143,
+   "blackthink_score": 1,
+   "why": [
+    "comeback from -343 cp",
+    "mate: Q-mate",
+    "win vs strong opponent opus-5.5"
+   ]
+  },
+  {
+   "rank": 2,
+   "score": 13,
+   "opponent": "stash-30",
+   "game_no_in_file": 13,
+   "plies": 63,
+   "blackthink_score": 1,
+   "why": [
+    "2 unrecovered material deficit(s) >=3 in a game not lost",
+    "fast win (63 plies)",
+    "mate: Q-mate"
+   ]
+  },
+  {
+   "rank": 3,
+   "score": 12,
+   "opponent": "stash-30",
+   "game_no_in_file": 81,
+   "plies": 153,
+   "blackthink_score": 1,
+   "why": [
+    "1 unrecovered material deficit(s) >=3 in a game not lost",
+    "underpromotion",
+    "mate: N-mate"
+   ]
+  },
+  {
+   "rank": 4,
+   "score": 10,
+   "opponent": "opus-5.5",
+   "game_no_in_file": 25,
+   "plies": 91,
+   "blackthink_score": 1,
+   "why": [
+    "1 unrecovered material deficit(s) >=3 in a game not lost",
+    "mate: Q-mate",
+    "win vs strong opponent opus-5.5"
+   ]
+  },
+  {
+   "rank": 5,
+   "score": 10,
+   "opponent": "sonnet-5.5",
+   "game_no_in_file": 93,
+   "plies": 121,
+   "blackthink_score": 1,
+   "why": [
+    "1 unrecovered material deficit(s) >=3 in a game not lost",
+    "mate: Q-mate",
+    "win vs strong opponent sonnet-5.5"
+   ]
+  },
+  {
+   "rank": 6,
+   "score": 10,
+   "opponent": "opus-5.5",
+   "game_no_in_file": 43,
+   "plies": 133,
+   "blackthink_score": 1,
+   "why": [
+    "1 unrecovered material deficit(s) >=3 in a game not lost",
+    "mate: Q-mate",
+    "win vs strong opponent opus-5.5"
+   ]
+  },
+  {
+   "rank": 7,
+   "score": 10,
+   "opponent": "stash-33",
+   "game_no_in_file": 31,
+   "plies": 139,
+   "blackthink_score": 1,
+   "why": [
+    "underpromotion",
+    "mate: Q-mate"
+   ]
+  },
+  {
+   "rank": 8,
+   "score": 10,
+   "opponent": "sonnet-5.5",
+   "game_no_in_file": 35,
+   "plies": 139,
+   "blackthink_score": 1,
+   "why": [
+    "1 unrecovered material deficit(s) >=3 in a game not lost",
+    "mate: R-mate",
+    "win vs strong opponent sonnet-5.5"
+   ]
+  },
+  {
+   "rank": 9,
+   "score": 10,
+   "opponent": "opus-5.5",
+   "game_no_in_file": 10,
+   "plies": 156,
+   "blackthink_score": 1,
+   "why": [
+    "1 unrecovered material deficit(s) >=3 in a game not lost",
+    "mate: B-mate",
+    "win vs strong opponent opus-5.5"
+   ]
+  },
+  {
+   "rank": 10,
+   "score": 10,
+   "opponent": "stash-30",
+   "game_no_in_file": 95,
+   "plies": 157,
+   "blackthink_score": 1,
+   "why": [
+    "underpromotion",
+    "mate: R-mate"
+   ]
+  }
+ ],
+ "spectacle_formula": "+2 per unrecovered >=3-point material deficit (max 4) in a game not lost, +8 comeback win from <=-300cp (Stockfish scan), +3 save, +4 win<=70 plies, +2 win, +5 underpromotion, +3 mate delivered, +3 win vs strong opponent, +1 >=200 plies"
+}

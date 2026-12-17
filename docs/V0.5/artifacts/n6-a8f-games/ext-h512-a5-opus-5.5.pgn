@@ -1,0 +1,1200 @@
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. c4 Nf6 2. e3 d6 3. Nf3 g6 4. h3 Na6 5. Nc3 Bg7 6. Be2 e5 7. d3 O-O 8. O-O c6 9. a3 Nc7 10. b4 d5 11. Qb3 d4 12. Na4 dxe3 13. Bxe3 Nh5 14. Rfe1 b6 15. Bg5 Qd7 16. Bf1 Ne6 17. Bd2 Qc7 18. Nc3 Bb7 19. g3 Rfd8 20. Rab1 Nf6 21. Qa2 a5 22. bxa5 Rxa5 23. Ne4 Raa8 24. Nxf6+ Bxf6 25. Bc3 Nd4 26. Bxd4 exd4 27. Qb3 Ra6 28. Bg2 c5 29. Nd2 Bxg2 30. Kxg2 Rda8 31. Re2 Bg7 32. a4 Bf8 33. Qb5 Kg7 34. Nf3 Bd6 35. h4 h5 36. Rbb2 Qc8 37. Ra2 Kf8 38. Ra1 Kg7 39. Raa2 R8a7 40. Re4 Qb7 41. Rb2 Qc7 42. Re8 Be7 43. Rb1 Bf6 44. Ng5 Be7 45. Nf3 Bd8 46. Ne5 Rxa4 47. Qc6 Ra2 48. Qe4 Rc2 49. Qd5 Re2 50. Qxd8 Qxd8 51. Rxd8 Rxe5 52. Rxb6 Ra2 53. Rb1 Rf5 54. Rf1 Rd2 55. Rd5 Rxd3 56. Re1 Rc3 57. Rxf5 gxf5 58. Re5 Rxc4 59. Rxf5 d3 60. Rd5 Rc3 61. Kf3 c4 62. Ke3 Rc2 63. Rd6 f5 64. Rd5 Kf6 65. f4 Ke6 66. Rd8 d2 67. Rxd2 Rxd2 68. Kxd2 Kd6 69. Kc2 Kc5 70. Kc3 Kd5 71. Kd2 Kd4 72. Kc2 c3 73. g4 fxg4 74. f5 Ke5 75. f6 Kxf6 76. Kxc3 g3 77. Kd3 g2 78. Kc4 Kf5 79. Kb5 g1=Q 80. Ka6 Qc5 81. Kb7 Qd6 82. Kc8 Ke6 83. Kb7 Kd7 84. Ka7 Kc7 85. Ka8 Qa3# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. c4 Nf6 2. e3 d6 3. Nf3 g6 4. h3 Na6 5. d4 Bg7 6. Be2 O-O 7. O-O e5 8. Nc3 Qe7 9. b3 e4 10. Nd2 c6 11. Ba3 b6 12. Qc2 Re8 13. d5 cxd5 14. cxd5 Nc5 15. Nc4 Bd7 16. b4 Nb7 17. Bb2 b5 18. Nd2 Rec8 19. Qb3 a5 20. a3 Qe8 21. Rab1 axb4 22. axb4 Nd8 23. Ra1 h6 24. Rxa8 Rxa8 25. Rc1 Nb7 26. Bf1 Rc8 27. Ra1 h5 28. Ra7 Rb8 29. Qa2 h4 30. Qa6 Qc8 31. Nxb5 Bxb5 32. Qxb5 Nd8 33. Qa5 Qf5 34. Ra8 Rxa8 35. Qxa8 Qd7 36. b5 Qc7 37. Qa1 Qe7 38. b6 Nb7 39. Qa8+ Ne8 40. Bxg7 Kxg7 41. Nxe4 Nd8 42. Qa1+ Kg8 43. Qd4 f5 44. Nd2 Nb7 45. Bb5 Nc5 46. Bc6 g5 47. Bxe8 Qxe8 48. Qf6 Qe5 49. Qxg5+ Kf7 50. Nf3 Qf6 51. Qh5+ Ke7 52. Qxh4 Qxh4 53. Nxh4 Kf6 54. Nf3 Ke7 55. h4 Nd7 56. b7 Kd8 57. Nd4 Kc7 58. Nxf5 Nf6 59. Nxd6 Nd7 60. Ne4 Kxb7 61. h5 Kc7 62. h6 Ne5 63. h7 Ng6 64. g4 Nh8 65. g5 Kd7 66. f4 Ke7 67. f5 Kf7 68. d6 Kg7 69. g6 Nxg6 70. fxg6 Kxg6 71. h8=Q Kf5 72. Qe8 Kg4 73. Qf7 Kh4 74. Qf4+ Kh3 75. Ng5# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. Bf4 d6 3. Nf3 c6 4. c4 g6 5. Nc3 Nh5 6. Bc1 Bg7 7. e4 O-O 8. Be2 e5 9. O-O Nf4 10. Bxf4 exf4 11. Qd2 g5 12. Rad1 Nd7 13. h4 h6 14. b3 Re8 15. hxg5 hxg5 16. e5 dxe5 17. dxe5 g4 18. Nh2 f3 19. gxf3 Qh4 20. f4 Nxe5 21. Ne4 Ng6 22. Nd6 Bh6 23. Nxe8 Bxf4 24. Nf6+ Kg7 25. Nfxg4 Bxd2 26. Rxd2 Be6 27. Re1 Rh8 28. Bf3 Bc8 29. Re4 f5 30. Red4 fxg4 31. Nxg4 Qg5 32. Kf1 Rh4 33. Ne3 Rxd4 34. Rxd4 Qf6 35. Bg4 Qxd4 36. Bxc8 Qa1+ 37. Kg2 Qxa2 38. Bxb7 Ne5 39. b4 Nd3 40. Kf3 Qxf2+ 41. Ke4 Nxb4 42. Bc8 a5 43. Nf5+ Kf6 44. Ne3 Qh4+ 45. Bg4 a4 46. Kd4 a3 47. Kc5 Qe1 48. Nd1 a2 49. Kb6 a1=Q 50. Bc8 Qee5 51. Nf2 Qea5+ 52. Kb7 Qa7# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. Bf4 d6 3. Nf3 c6 4. c4 g6 5. Nc3 Bg7 6. e3 O-O 7. h3 a6 8. Be2 b5 9. O-O Nbd7 10. Rc1 Bb7 11. Qb3 Nb6 12. Nd2 Bc8 13. Qd1 Re8 14. Bh2 Ra7 15. Qc2 Rc7 16. c5 Nbd5 17. Nce4 Nxe4 18. Nxe4 Bf5 19. Bf3 Qd7 20. Qb3 Bf8 21. Ng3 Be6 22. e4 Nf6 23. d5 cxd5 24. exd5 Bf5 25. c6 Qc8 26. Nxf5 Qxf5 27. g4 Qg5 28. Bg2 Qd2 29. Qa3 h5 30. gxh5 Nxh5 31. Rfd1 Qg5 32. Qxa6 Rb8 33. Rc5 Rcc8 34. Rxb5 Ra8 35. Qb7 Qf5 36. a3 Nf4 37. Bxf4 Qxf4 38. Rb4 Qg5 39. Ra4 Rxa4 40. Qxc8 Rc4 41. b4 Qe5 42. b5 Qb2 43. Qb8 Qxa3 44. b6 Qb2 45. b7 Rb4 46. Qa8 Qe2 47. Rf1 Qb5 48. c7 Qxb7 49. Qxb7 Rxb7 50. c8=Q Rb3 51. Ra1 Kg7 52. Ra8 Kf6 53. Qxf8 Rb1+ 54. Kh2 Rb4 55. Re8 Rb7 56. Qh8+ Kg5 57. h4+ Kf5 58. Qg7 f6 59. Rxe7 Rxe7 60. Qxe7 Kg4 61. Qxf6 Kh5 62. Qg5# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "fifty_moves"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. a3 Nf6 3. e3 g6 4. Be2 Nbd7 5. c4 e5 6. cxd5 Nxd5 7. d4 e4 8. Nfd2 f5 9. Qb3 N7b6 10. a4 a5 11. Nc4 c6 12. Nc3 Nb4 13. Nxb6 Qxb6 14. O-O Nd5 15. Qa2 Nb4 16. Qc4 Bd6 17. f3 exf3 18. Bxf3 Qa6 19. Qxa6 Rxa6 20. Be2 Rb6 21. Bc4 Kd8 22. Rf2 Re8 23. e4 fxe4 24. Bg5+ Be7 25. Nxe4 Bf5 26. Nf6 Bxf6 27. Bxf6+ Kd7 28. Rc1 Nd3 29. Bxd3 Bxd3 30. Rd2 Rb3 31. d5 cxd5 32. Bc3 Be4 33. Bxa5 Ra8 34. Re1 Rd3 35. Rxd3 Bxd3 36. Bc3 Rxa4 37. Kf2 Be4 38. g4 Bc2 39. Re2 d4 40. Rxc2 dxc3 41. Kg3 Rc4 42. Rxc3 Rxc3+ 43. bxc3 Kd6 44. Kf4 Kc5 45. Ke3 Kd5 46. Kd3 Ke5 47. Ke3 h5 48. gxh5 gxh5 49. Kf3 Kd5 50. Ke3 Kc4 51. Kd2 h4 52. h3 Kb3 53. Kd3 Ka3 54. Kd4 Kb2 55. Kc4 Kc1 56. Kc5 Kd2 57. Kd4 Ke2 58. Ke4 b5 59. Kd4 Kf3 60. Kc5 Kg3 61. Kxb5 Kxh3 62. c4 Kg3 63. c5 h3 64. c6 h2 65. c7 h1=Q 66. c8=Q Qd5+ 67. Qc5 Qf7 68. Qg1+ Kh3 69. Qe3+ Kg4 70. Qd2 Kh3 71. Ka6 Kg3 72. Qe1+ Kg2 73. Qe2+ Kg3 74. Qd2 Qe6+ 75. Kb5 Qf7 76. Kc6 Kh3 77. Qe3+ Kg2 78. Qg5+ Kh3 79. Qd2 Kg4 80. Qg2+ Kf5 81. Qf3+ Kg6 82. Qg4+ Kf6 83. Qd4+ Kg6 84. Qe3 Kg7 85. Kb6 Qg8 86. Qg5+ Kf8 87. Qc5+ Kg7 88. Qe5+ Kh7 89. Qh2+ Kg7 90. Qg3+ Kf8 91. Qa3+ Kf7 92. Qb3+ Kg7 93. Qg3+ Kf8 94. Qb8+ Kg7 95. Qe5+ Kh7 96. Qh5+ Kg7 97. Qg5+ Kf8 98. Qc5+ Kg7 99. Qd4+ Kf8 100. Qb4+ Kg7 101. Qc3+ Kf8 102. Qb4+ Kg7 103. Qb2+ Kf8 104. Qa3+ Kf7 105. Qa2+ Kg7 106. Qb2+ Kf8 107. Qf6+ Ke8 108. Qe5+ Kf8 109. Qd6+ Kg7 110. Qd4+ Kh7 111. Qh4+ Kg7 112. Qe4 Kf7 113. Kb7 Kf8 114. Kc6 Qf7 115. Kb5 Qg8 116. Qe3 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. a3 Nf6 3. e3 g6 4. Be2 Nbd7 5. d4 Bg7 6. c4 dxc4 7. Bxc4 O-O 8. Nc3 c5 9. O-O a6 10. Ba2 b5 11. e4 cxd4 12. Qxd4 Ng4 13. Qd5 Rb8 14. Qg5 Nde5 15. Nxe5 Bxe5 16. h3 Bf6 17. Qd2 Ne5 18. Nd5 Bg7 19. Qg5 Rb7 20. Qh4 Be6 21. Bg5 Bxd5 22. exd5 Qd6 23. Rfd1 Rc8 24. Rac1 Rxc1 25. Rxc1 Rc7 26. Rxc7 Qxc7 27. Qe4 h6 28. Be3 Nc4 29. Qc2 Be5 30. Bc1 h5 31. b3 Nb6 32. Qxc7 Bxc7 33. b4 Na4 34. Bb3 Nc3 35. Kf1 Kf8 36. g3 Bb6 37. f3 Ke8 38. g4 Bd4 39. Ke1 Kd7 40. Kd2 Na4 41. Kd3 Bf2 42. Bf4 Nb6 43. Bb8 f6 44. Ba7 Kc7 45. gxh5 gxh5 46. Ke4 h4 47. Kf5 Kd6 48. f4 Be3 49. Ke4 Bg1 50. Kf3 Nc4 51. Bxg1 Nd2+ 52. Kg4 Nxb3 53. Kxh4 Kxd5 54. Kh5 a5 55. h4 axb4 56. axb4 Nc1 57. Kg6 Nd3 58. Kf5 e6+ 59. Kxf6 Nxf4 60. Bh2 Ng2 61. h5 Ne3 62. Bf4 Nf5 63. h6 Nxh6 64. Bxh6 e5 65. Kf5 e4 66. Kf4 Kc4 67. Bf8 Kd4 68. Bd6 e3 69. Bc5+ Kd3 70. Bxe3 Kc4 71. Bc5 Kd5 72. Kf5 Kc6 73. Ke4 Kc7 74. Kd5 Kb7 75. Kd6 Ka6 76. Kd7 Kb7 77. Bd6 Kb6 78. Bh2 Kb7 79. Bc7 Ka7 80. Kc6 Ka6 81. Ba5 Ka7 82. Kxb5 Kb7 83. Bb6 Kb8 84. Kc6 Ka8 85. Bc7 Ka7 86. b5 Ka8 87. Bd6 Ka7 88. b6+ Ka6 89. b7 Ka7 90. b8=Q+ Ka6 91. Qb6# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 c5 2. Be2 g6 3. h4 h5 4. Nf3 Nf6 5. d3 Bg7 6. c3 d5 7. e5 Ng4 8. d4 Nc6 9. O-O O-O 10. Na3 Qb6 11. Nc2 Bf5 12. Bd3 Be4 13. Rb1 a5 14. Qe2 Bxd3 15. Qxd3 e6 16. Bg5 Rfc8 17. Qd1 a4 18. Nce1 Ra5 19. Qd2 cxd4 20. cxd4 Rb5 21. Kh1 Bf8 22. Kg1 Ra8 23. Be3 Bb4 24. Qc1 Bxe1 25. Rxe1 Nb4 26. Qc3 Nxa2 27. Qa3 Nb4 28. Qc3 Nc6 29. Qc1 Rb3 30. Nd2 Rb4 31. Nf3 Nxe3 32. fxe3 Ne7 33. Ng5 Nf5 34. Rf1 Kg7 35. Nf3 Ng3 36. Rf2 a3 37. Kh2 Nf5 38. Ra1 axb2 39. Rxb2 Rxa1 40. Rxb4 Qxb4 41. Qxa1 Nxe3 42. Qc1 Qb3 43. Kg1 b5 44. Kf2 Ng4+ 45. Ke2 b4 46. Ng5 Qa2+ 47. Kd3 Nf2+ 48. Ke3 Qa3+ 49. Kd2 Ne4+ 50. Nxe4 Qxc1+ 51. Kxc1 dxe4 52. d5 exd5 53. Kd2 b3 54. e6 fxe6 55. g3 e3+ 56. Kxe3 b2 57. g4 hxg4 58. Kf4 b1=Q 59. Kxg4 Qe4+ 60. Kg3 Qe3+ 61. Kg2 d4 62. Kh2 d3 63. h5 d2 64. Kg2 d1=Q 65. h6+ Kxh6 66. Kh2 Qdg1# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 c5 2. Be2 g6 3. h4 h5 4. Nf3 Nf6 5. Nc3 Bg7 6. d4 cxd4 7. Nxd4 Nc6 8. Nb3 d6 9. O-O O-O 10. Be3 Ng4 11. Bg5 Be6 12. Kh1 a6 13. f3 Nf6 14. Qd2 d5 15. Bxf6 Bxf6 16. Nxd5 Bxb2 17. Rad1 Bg7 18. f4 b5 19. Qe1 Qb8 20. c3 Rd8 21. Bf3 Qa7 22. f5 Bd7 23. Qg3 Kh7 24. Nd4 Rac8 25. fxg6+ fxg6 26. Bxh5 gxh5 27. Rf7 Bg4 28. Nf5 Kh8 29. Nxg7 Rf8 30. Rdf1 Rxf7 31. Rxf7 Qb8 32. Qe3 Rf8 33. Qh6+ Kg8 34. Rf5 Bxf5 35. Nxf5 Rxf5 36. Qg6+ Kh8 37. exf5 Qe5 38. Qxh5+ Kg7 39. Qg6+ Kf8 40. Qe6 Qxe6 41. fxe6 Ne5 42. Nc7 Ng4 43. Nxa6 Nf2+ 44. Kh2 Ne4 45. Nc7 Nxc3 46. a3 Kg7 47. g4 Kf6 48. Kg3 Ne2+ 49. Kf3 Nd4+ 50. Ke4 Nxe6 51. Nxe6 Kxe6 52. Kd4 Kf6 53. Kc5 Ke5 54. Kxb5 Kf4 55. g5 Kf5 56. a4 e5 57. a5 e4 58. Kc4 e3 59. Kd3 Kf4 60. a6 e2 61. Kxe2 Kf5 62. a7 Kf4 63. a8=Q Ke5 64. Qc6 Kf4 65. Qe6 Kg3 66. Qe4 Kh2 67. Kf2 Kh3 68. h5 Kh2 69. Qg2# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. c4 e6 2. Nf3 Nf6 3. Qc2 Be7 4. e3 d5 5. d4 O-O 6. Be2 dxc4 7. Qxc4 b6 8. O-O Bb7 9. Rd1 Nbd7 10. Nc3 a6 11. a4 Bd6 12. Bd2 c5 13. dxc5 Bxc5 14. b4 Bd6 15. Be1 Rc8 16. Qd4 Bb8 17. Rac1 Qe7 18. Nb1 e5 19. Qd2 e4 20. Nd4 Qd6 21. g3 Ne5 22. b5 axb5 23. axb5 Qd7 24. Rxc8 Rxc8 25. Nc3 h5 26. Qb2 Qh3 27. Bf1 Qg4 28. h3 Qg6 29. Qa3 Re8 30. Qb3 h4 31. g4 Nfxg4 32. Kh1 Nd3 33. Rd2 Nh2 34. Rd1 Nxf1 35. Qa2 Bc8 36. Nxe4 Qxe4+ 37. f3 Qxe3 38. Qe2 Qxe2 39. Nxe2 Rxe2 40. Rxd3 Rxe1 41. Kg2 Ne3+ 42. Rxe3 Rxe3 43. Kf2 Rb3 44. Ke2 Bxh3 45. Kd1 Bf5 46. Ke1 Bf4 47. Ke2 Rb2+ 48. Kd1 h3 49. Ke1 h2 50. Kd1 h1=Q# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. c4 e6 2. Nf3 Nf6 3. Qc2 Be7 4. e3 d5 5. d4 O-O 6. a3 b6 7. cxd5 exd5 8. b4 c5 9. bxc5 bxc5 10. dxc5 Ne4 11. Bd3 Ba6 12. O-O Bxd3 13. Qxd3 Nxc5 14. Qd1 Nbd7 15. Qxd5 Nb6 16. Qxd8 Rfxd8 17. Bb2 Nba4 18. Be5 f6 19. Bd4 Nb3 20. Ra2 Rdc8 21. Nbd2 Nc1 22. Ra1 Ne2+ 23. Kh1 Rc2 24. Ne4 a5 25. Ng3 Nxd4 26. Nxd4 Rb2 27. Kg1 g6 28. Nge2 Nc5 29. Rfb1 Rab8 30. Nc3 Bf8 31. Kf1 Nd3 32. Rxb2 Rxb2 33. Nd1 Rb7 34. Ke2 Nc5 35. Rc1 Kf7 36. Nc3 f5 37. Ncb5 Nb3 38. Rb1 a4 39. Nxb3 Rxb5 40. Nd2 Rxb1 41. Nxb1 Ke6 42. f4 Kf6 43. Nc3 Bxa3 44. Nxa4 g5 45. Nb6 gxf4 46. exf4 Ke6 47. Nc4 Be7 48. g3 h5 49. Ne3 h4 50. g4 fxg4 51. Nxg4 Kf5 52. Kf3 Bc5 53. Ne3+ Kg6 54. h3 Ba7 55. Ng2 Kh5 56. Ke4 Bb6 57. Ke5 Ba5 58. Ke6 Bd2 59. f5 Kg5 60. f6 Bb4 61. f7 Kg6 62. Nxh4+ Kg5 63. Nf5 Bf8 64. Ne7 Bg7 65. Kd7 Kf6 66. Ke8 Kg5 67. Nd5 Bh6 68. Ne3 Kf4 69. Ng2+ Kg3 70. h4 Kg4 71. f8=Q Bxf8 72. Kxf8 Kh3 73. h5 Kxg2 74. h6 Kf2 75. h7 Ke3 76. h8=Q Kd3 77. Qh3+ Kd2 78. Ke7 Kc2 79. Kf6 Kb2 80. Ke5 Kc2 81. Kd4 Kb2 82. Qc3+ Kb1 83. Qd2 Ka1 84. Kc3 Kb1 85. Qb2# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 e5 2. c3 Nc6 3. c4 Be7 4. d4 d5 5. dxe5 dxc4 6. Qxd8+ Bxd8 7. Nf3 Nge7 8. Bxc4 Ng6 9. Be2 Ncxe5 10. Nxe5 Nxe5 11. O-O O-O 12. Rd1 Be6 13. Bd2 Nc4 14. Bc3 Be7 15. Nd2 Nxd2 16. Rxd2 a5 17. a3 a4 18. f4 Rfd8 19. Rxd8+ Rxd8 20. g4 h6 21. e4 Bb3 22. Kf2 c6 23. Rc1 Rd7 24. Kf3 Bd8 25. Rh1 f6 26. f5 Kh7 27. h3 Bc7 28. h4 Kg8 29. Re1 Bd8 30. Rg1 Kh7 31. Rh1 Be7 32. Re1 h5 33. gxh5 Kh6 34. Kg3 Bd6+ 35. Kf3 Bf7 36. Kg2 Bc7 37. Rd1 Rxd1 38. Bxd1 b5 39. Bd2+ Kh7 40. Bc3 Bd6 41. Kf2 c5 42. Ke3 Be8 43. Ba5 b4 44. Kd3 Bb5+ 45. Ke3 Be5 46. axb4 c4 47. Bb6 Bxb2 48. Bd4 Bc1+ 49. Kf3 a3 50. Bc2 Bd2 51. e5 c3 52. Bb1 Bc4 53. exf6 gxf6 54. Bxf6 Bd3 55. Bxc3 Bxc3 56. Ba2 Bxf5 57. b5 Bd7 58. b6 Bd4 59. b7 Bc6+ 60. Ke2 Bxb7 61. Kd3 Bb2 62. Kc4 Kg7 63. Kb4 Be4 64. h6+ Kh8 65. h7 Bxh7 66. Ka4 Bg8 67. Bxg8 Kxg8 68. Kb3 Kh7 69. Ka2 Kh6 70. Kb3 Kh5 71. Ka2 Kxh4 72. Kb3 Kh3 73. Ka2 Kg3 74. Kb3 Kf4 75. Ka2 Ke3 76. Kb3 Kd2 77. Kc4 a2 78. Kd5 a1=Q 79. Ke6 Qa6+ 80. Kd7 Ba3 81. Kc7 Qb5 82. Kc8 Bd6 83. Kd8 Qb7 84. Ke8 Qe7# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 e5 2. c3 Nc6 3. c4 Be7 4. d4 d5 5. cxd5 Qxd5 6. Nc3 Qd6 7. d5 Nb8 8. e4 Nf6 9. Nf3 c6 10. Be2 O-O 11. O-O cxd5 12. exd5 a6 13. Be3 b5 14. Nd2 Bb7 15. Bf3 Rd8 16. Nde4 Nxe4 17. Nxe4 Qg6 18. Rc1 Nc6 19. dxc6 Bxc6 20. Qc2 Rac8 21. Rfd1 Rxd1+ 22. Qxd1 Bf8 23. Qd2 h6 24. h3 f5 25. Ng3 e4 26. Bd1 Kh7 27. Nxf5 Bb7 28. Rxc8 Bxc8 29. Ng3 Qd6 30. Qxd6 Bxd6 31. Nxe4 Bc7 32. Bg4 Bxg4 33. hxg4 a5 34. f4 a4 35. Nc3 Bd8 36. Nxb5 Bf6 37. Bd4 Bh4 38. Nc3 Bg3 39. f5 Bb8 40. Nxa4 h5 41. gxh5 Kh6 42. b4 Bg3 43. b5 Kxh5 44. Bxg7 Kg5 45. f6 Kg6 46. b6 Bd6 47. Kf2 Kf7 48. Kf3 Ke6 49. g4 Bh2 50. Ke4 Kf7 51. Kf5 Bg1 52. b7 Bh2 53. Nc5 Bb8 54. g5 Ke8 55. Ke6 Kd8 56. Na6 Bc7 57. f7 Bd6 58. f8=Q+ Bxf8 59. b8=Q# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 e6 2. e4 a6 3. Qe2 h6 4. h4 Be7 5. d4 d5 6. Nbd2 Nf6 7. e5 Nfd7 8. c3 c5 9. g3 Nc6 10. dxc5 a5 11. Nb3 a4 12. Nbd4 Nxc5 13. Bg2 O-O 14. O-O Ne4 15. a3 Bd7 16. Rd1 Na5 17. Nh2 Nc5 18. Ng4 Qe8 19. Rb1 Nc4 20. Bf4 b5 21. Kh2 Ra6 22. Rbc1 Nb3 23. Rc2 Rb6 24. Ne3 Kh8 25. Nxc4 bxc4 26. Qh5 f5 27. Qe2 g5 28. Bd2 Qg6 29. hxg5 hxg5 30. Rh1 f4 31. Qd1 Kg7 32. gxf4 Nxd4 33. cxd4 Rb3 34. Rc3 Rh8+ 35. Kg1 Rxh1+ 36. Kxh1 Rxb2 37. fxg5 Rb1 38. Rc1 Rb3 39. Qg4 Bxa3 40. Ra1 Be8 41. Bf3 c3 42. Bf4 Bb2 43. Ra2 c2 44. Kg2 a3 45. Qh4 Bf7 46. Qh6+ Kg8 47. Qh3 c1=Q 48. Bxc1 Bxc1 49. Qg4 Kg7 50. Bd1 Rc3 51. Kf1 Bb2 52. Kg2 Rd3 53. Be2 Rxd4 54. Qg3 Qe4+ 55. Bf3 Qb1 56. Qh3 Rf4 57. Be2 Qxa2 58. Qh6+ Kg8 59. Bd3 Rxf2+ 60. Kxf2 Bxe5+ 61. Kf1 Qa1+ 62. Kg2 Qb2+ 63. Kf3 Bg7 64. Qh7+ Kf8 65. Bb1 Bh5+ 66. Qxh5 Qxb1 67. Qh4 Qe4+ 68. Qxe4 dxe4+ 69. Kxe4 a2 70. Kd3 a1=Q 71. Ke2 Qd4 72. g6 Qe4+ 73. Kf2 Be5 74. Kf1 Qf3+ 75. Kg1 Qe2 76. g7+ Kxg7 77. Kh1 Qf1# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 e6 2. e4 a6 3. Qe2 h6 4. h4 Be7 5. g3 c5 6. c3 d6 7. d4 cxd4 8. cxd4 Nf6 9. Nc3 b5 10. a3 O-O 11. Bg2 Bb7 12. O-O Nbd7 13. Bf4 Rc8 14. Nd2 Nb6 15. Rfc1 Rc7 16. Be3 Rc8 17. b3 Rc6 18. Nf1 Rc8 19. Qd1 Rb8 20. d5 exd5 21. Nxd5 Nbxd5 22. exd5 Qd7 23. Bd4 Nxd5 24. Bxg7 Kxg7 25. Bxd5 Bxd5 26. Qxd5 Bf6 27. Rab1 Be5 28. Rc6 Rfc8 29. Rxa6 Qe6 30. Rd1 b4 31. Ne3 bxa3 32. Rxa3 Rc3 33. Qe4 Rbxb3 34. Rxb3 Qxb3 35. Re1 Qe6 36. f4 Bf6 37. Nf5+ Kf8 38. Qxe6 fxe6 39. Rxe6 Kf7 40. Rxd6 Kg6 41. Rd5 h5 42. Kg2 Rb3 43. Nd6 Rb2+ 44. Kf3 Rb3+ 45. Kf2 Rb2+ 46. Ke3 Rb3+ 47. Rd3 Rxd3+ 48. Kxd3 Be7 49. Nc4 Bb4 50. Ke4 Be1 51. Kf3 Kf6 52. Ne3 Bd2 53. Ke4 Be1 54. Nd5+ Kf7 55. Kf3 Ke6 56. Ne3 Bc3 57. Ke4 Be1 58. f5+ Kd6 59. Kf4 Bd2 60. Kf3 Bb4 61. Ng2 Ke5 62. Nf4 Kxf5 63. Nxh5 Kg6 64. Nf4+ Kh6 65. g4 Be7 66. Kg3 Bf6 67. Kh3 Be7 68. Ne6 Bd6 69. Ng5 Kg6 70. Ne4 Be7 71. g5 Kf5 72. Ng3+ Kg6 73. Kg4 Kf7 74. h5 Ba3 75. Kf5 Kg7 76. Ne4 Bc1 77. h6+ Kg8 78. Nf6+ Kh8 79. Ng4 Ba3 80. g6 Bf8 81. Kg5 Be7+ 82. Kf5 Bf8 83. h7 Bg7 84. Ne5 Bxe5 85. Kxe5 Kg7 86. h8=Q+ Kxh8 87. Kf6 Kg8 88. g7 Kh7 89. Kf7 Kh6 90. g8=Q Kh5 91. Qg3 Kh6 92. Qh4# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. e4 d6 2. Ne2 e5 3. a3 g6 4. Nbc3 Bg7 5. d4 Nc6 6. dxe5 Nxe5 7. f4 Nd7 8. h3 Qe7 9. Be3 Ngf6 10. Qd3 b6 11. g4 Nc5 12. Bxc5 bxc5 13. Bg2 Rb8 14. b3 Nd7 15. O-O Nb6 16. a4 a5 17. Rad1 O-O 18. Rfe1 c4 19. bxc4 Bd7 20. c5 Nxa4 21. cxd6 cxd6 22. Qxd6 Qxd6 23. Rxd6 Bxc3 24. Nxc3 Nxc3 25. Rxd7 a4 26. Ra1 Rb2 27. f5 Rxc2 28. f6 Ne2+ 29. Kh1 Nf4 30. Bf1 Ne6 31. Ra7 Nc5 32. e5 Rc3 33. Ra2 h6 34. Kh2 Re8 35. Re7 Rb8 36. Ra7 Re8 37. Bg2 Rd8 38. Ra5 g5 39. Re2 Kh7 40. Ra7 Kg8 41. Rc7 Rc4 42. Ra2 Rc3 43. Rb2 Nd3 44. Rxc3 Nxb2 45. Be4 Nd1 46. Rc7 a3 47. Ra7 Nc3 48. Bf5 a2 49. h4 Kf8 50. Bd7 Kg8 51. e6 fxe6 52. Bxe6+ Kf8 53. Bc4 Rc8 54. Be6 Rd8 55. hxg5 hxg5 56. Bc4 Rc8 57. Bxa2 Nxa2 58. Rxa2 Kf7 59. Rf2 Rc4 60. Kg3 Rc3+ 61. Rf3 Rxf3+ 62. Kxf3 Kxf6 63. Ke4 Ke6 64. Kd4 Kd6 65. Ke4 Ke6 66. Kd4 Kd6 67. Ke4 Ke6 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 d6 2. Ne2 e5 3. a3 g6 4. Nbc3 Bg7 5. d4 exd4 6. Nxd4 Nf6 7. Bf4 O-O 8. Qd2 Qe7 9. f3 d5 10. O-O-O dxe4 11. Re1 Qd7 12. fxe4 Nh5 13. Be3 Nf6 14. e5 Nd5 15. e6 fxe6 16. Bc4 c6 17. Bg5 Re8 18. Ne4 b5 19. Ba2 a5 20. Bh6 b4 21. Bxg7 Qxg7 22. Nd6 Rd8 23. Rxe6 bxa3 24. Re8+ Rxe8 25. Nxe8 Qb7 26. bxa3 Na6 27. Bxd5+ cxd5 28. Nf6+ Kg7 29. Qg5 Kh8 30. Re1 Bf5 31. Nxf5 gxf5 32. Ne8 Qa7 33. Qxf5 Kg8 34. Qxd5+ Qf7 35. Qxa8 Qf4+ 36. Kb1 Qb8+ 37. Qxb8 Nxb8 38. Re7 Nc6 39. Nf6+ Kf8 40. Rxh7 Nd4 41. Ra7 Nb5 42. Rxa5 Nd6 43. Nd5 Ke8 44. h4 Kf7 45. a4 Ke6 46. g4 Ke5 47. g5 Nb7 48. Rb5 Nd6 49. Nc7+ Nxb5 50. Nxb5 Ke6 51. h5 Kf5 52. g6 Kf6 53. a5 Kg7 54. a6 Kg8 55. h6 Kf8 56. g7+ Kf7 57. a7 Ke6 58. a8=Q Kf5 59. g8=Q Kf4 60. Qgg2 Ke5 61. Qae4+ Kf6 62. Qg7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 e6 2. c3 d5 3. e5 Ne7 4. d4 Nf5 5. Nf3 c5 6. Bd3 Nc6 7. O-O cxd4 8. Bxf5 exf5 9. cxd4 Be6 10. Nc3 h6 11. Qb3 Rb8 12. Be3 g5 13. g3 Qd7 14. Rfd1 Rg8 15. Kf1 Rc8 16. Rac1 Na5 17. Qa4 Nc4 18. b3 Qxa4 19. Nxa4 Nxe3+ 20. fxe3 Kd8 21. Nc5 b6 22. Nxe6+ fxe6 23. Ke2 Rxc1 24. Rxc1 Ba3 25. Rc2 Kd7 26. Kd3 Bb4 27. a3 Be7 28. Ne1 Rh8 29. a4 Bb4 30. Rc1 Ba3 31. Ra1 Be7 32. a5 b5 33. Kd2 h5 34. Nc2 h4 35. Rg1 hxg3 36. hxg3 b4 37. g4 fxg4 38. Rxg4 Rh2+ 39. Kd1 Kc6 40. Rg1 Kb5 41. Rf1 Rh7 42. Ne1 Kxa5 43. Nd3 Kb5 44. Nf2 Rh2 45. Ng4 Rg2 46. Rf7 Bd8 47. Nf6 Rb2 48. Rxa7 Rxb3 49. Ra8 Bc7 50. Ne8 Rc3 51. Kd2 g4 52. Nd6+ Bxd6 53. exd6 Kc6 54. Rg8 Kxd6 55. Rxg4 Kc7 56. e4 Kc6 57. exd5+ Kxd5 58. Rg6 Rc4 59. Ke3 b3 60. Rg5+ Kc6 61. Kd2 b2 62. Rg1 Kb5 63. Rb1 Rxd4+ 64. Kc3 Rb4 65. Rxb2 Rxb2 66. Kxb2 Kc4 67. Kc2 Kd4 68. Kd2 e5 69. Ke2 Ke4 70. Kd2 Kf3 71. Kd1 Kf2 72. Kc2 e4 73. Kc3 e3 74. Kd4 e2 75. Kc4 e1=Q 76. Kd5 Qe8 77. Kc5 Ke3 78. Kd5 Kd3 79. Kd6 Kd4 80. Kc7 Kc5 81. Kb7 Qe7+ 82. Kc8 Kc6 83. Kb8 Qb7# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 e6 2. c3 d5 3. e5 Ne7 4. d4 Nf5 5. Bd3 c5 6. Ne2 Nc6 7. O-O g6 8. Bxf5 gxf5 9. Nd2 b6 10. Nf3 Be7 11. Nf4 Qd7 12. Re1 Ba6 13. Nh5 O-O-O 14. Nf6 Qb7 15. Bh6 Bxf6 16. exf6 Rhg8 17. Bg7 Kb8 18. Qd2 Ka8 19. Rac1 Rc8 20. Qh6 cxd4 21. cxd4 Nb4 22. Ne5 Nd3 23. Nxd3 Bxd3 24. Qxh7 Qd7 25. Rxc8+ Rxc8 26. Bh6 Kb7 27. Bf4 Qe8 28. h4 Rc4 29. Be5 Rb4 30. b3 Ka6 31. Rc1 Ka5 32. Rc7 a6 33. Rxf7 Be4 34. Rc7 Ra4 35. f7 Qb5 36. f8=Q Rxa2 37. b4+ Ka4 38. Qd7 Ra1+ 39. Kh2 Qxd7 40. Rxd7 Ka3 41. h5 Rf1 42. f3 Bd3 43. h6 f4 44. Qxf4 Rd1 45. h7 Bxh7 46. Rxh7 Kb2 47. Qf7 a5 48. bxa5 b5 49. Qxe6 b4 50. Qxd5 Rc1 51. a6 b3 52. Qb5 Rc8 53. d5+ Kc2 54. Qe2+ Kc1 55. Kg3 Rg8+ 56. Kf2 Rxg2+ 57. Kxg2 Kb1 58. Rh1# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 c6 2. Nc3 a5 3. a3 d5 4. Bg5 Bf5 5. h3 Nf6 6. e3 e6 7. Bd3 Bg6 8. Nf3 Be7 9. O-O O-O 10. Bf4 a4 11. Qc1 Nbd7 12. Bh2 Qb6 13. Re1 Rfc8 14. Be2 c5 15. Rd1 cxd4 16. Rxd4 Ne4 17. Nxe4 Bxe4 18. c3 f6 19. Nd2 Bg6 20. Nf1 Qc6 21. Qd1 Nb6 22. h4 e5 23. Rd2 Nc4 24. Bxc4 dxc4 25. f3 Rd8 26. e4 Rd3 27. Qe2 Qb6+ 28. Kh1 Bc5 29. Rad1 Bf7 30. f4 exf4 31. Bxf4 Re8 32. Ng3 Bf8 33. Kh2 Qb5 34. Rxd3 cxd3 35. Qxd3 Qxb2 36. Rb1 Qxa3 37. Rxb7 Qc5 38. Rc7 Qf2 39. Be3 Qa2 40. c4 Qb3 41. Qd4 a3 42. Qa7 Bxc4 43. Bd4 Bf7 44. e5 fxe5 45. Bc3 e4 46. Nf5 Qe6 47. Qf2 e3 48. Qf4 e2 49. h5 a2 50. Ra7 Rc8 51. Be1 Bxh5 52. g3 Bg6 53. Nd4 Qd5 54. Ra4 Bf7 55. Nf3 Bd6 56. Qe3 Re8 57. Qc3 Ra8 58. Rxa2 Rxa2 59. Nh4 Qe4 60. Qc8+ Bf8 61. Qh3 Bd5 62. Qg2 Qxg2+ 63. Nxg2 Bxg2 64. Kxg2 Bb4 65. Kf2 Bxe1+ 66. Kxe1 h5 67. Kf2 Rc2 68. Ke1 Kf7 69. Kf2 Kf6 70. Ke1 Kf5 71. g4+ hxg4 72. Kf2 g3+ 73. Ke1 g2 74. Kf2 e1=Q+ 75. Kxe1 g1=Q# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. d4 c6 2. Nc3 a5 3. a3 d5 4. Bg5 Bf5 5. e3 h6 6. Bh4 g5 7. Bg3 Nf6 8. Bd3 e6 9. h4 Rg8 10. hxg5 hxg5 11. Nf3 Qb6 12. Na4 Qd8 13. Ne5 Bxd3 14. cxd3 Nbd7 15. Qb3 b5 16. Nc5 Bxc5 17. dxc5 Nxe5 18. Bxe5 Ng4 19. Qc3 Nxe5 20. Qxe5 Qe7 21. Rh7 Qxc5 22. Qc7 Rf8 23. Kd2 Ra7 24. Qe5 Kd7 25. Qxg5 Qd6 26. Qf6 Qe7 27. Qf4 e5 28. Qh6 Rc7 29. Qg7 Kc8 30. g4 Kb7 31. g5 Re8 32. Rah1 b4 33. g6 bxa3 34. bxa3 Qxa3 35. gxf7 Qa2+ 36. Ke1 Ree7 37. Qf6 Qa1+ 38. Ke2 Rxf7 39. Rxf7 Qxh1 40. Rxc7+ Kxc7 41. Qxe5+ Kb6 42. Qb2+ Ka6 43. Qc2 Kb6 44. Qb3+ Ka6 45. Qc2 Kb6 46. Qb3+ Ka6 47. Qc2 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "11.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. Nf3 c6 2. Nc3 a5 3. h3 d5 4. d3 a4 5. e4 d4 6. Ne2 c5 7. g3 Nc6 8. e5 f6 9. exf6 Nxf6 10. Bg2 e5 11. O-O Bd6 12. Re1 O-O 13. c3 Kh8 14. cxd4 cxd4 15. a3 Qb6 16. g4 Be6 17. Ng3 Bb3 18. Qe2 Nd5 19. Ng5 Rae8 20. Bd2 Bb8 21. Rac1 Nce7 22. Nh5 Ng6 23. Ne4 Nh4 24. Nc5 Nxg2 25. Kxg2 Nc3 26. Bxc3 Qxc5 27. Bb4 Qd5+ 28. f3 Rg8 29. Ng3 Qd8 30. Ne4 Bd5 31. Qd1 Bb3 32. Qd2 b6 33. Qg5 Qd7 34. Qf5 Be6 35. Qh5 Bd5 36. Ng5 g6 37. Qh6 Rg7 38. Ne4 Qb5 39. Nf6 Rf7 40. Nxd5 Qxd5 41. Re4 Rf6 42. Qd2 Rg8 43. h4 Kg7 44. Qe2 Rf7 45. Qd1 Qd7 46. Qc2 Rf6 47. g5 Re6 48. Qe2 Rh8 49. Rg4 Rc8 50. Rxc8 Qxc8 51. Qe4 Qd7 52. Kg3 Qc6 53. Kf2 Qc2+ 54. Kf1 Qc1+ 55. Be1 Re7 56. Rg2 Rf7 57. Re2 Qd1 58. Rf2 Bd6 59. Kg2 Rf4 60. Qb7+ Rf7 61. Qd5 Qxe1 62. Qxd6 Qe3 63. Qd5 Re7 64. b4 axb3 65. Qxb3 h6 66. Qxb6 hxg5 67. Qd8 Kf7 68. Qd5+ Kf6 69. Qd6+ Kf7 70. Qd5+ Kf6 71. Qd6+ Kf7 72. Qd5+ 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "11.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 c6 2. Nc3 a5 3. h3 d5 4. d3 a4 5. d4 Nf6 6. e3 g6 7. Bd3 Bg7 8. O-O O-O 9. Rb1 Nbd7 10. b3 a3 11. b4 Re8 12. Rb3 e5 13. dxe5 Nxe5 14. Nxe5 Rxe5 15. Qd2 b5 16. Rxa3 Rxa3 17. Bxa3 Bxh3 18. f4 Bxg2 19. Qxg2 Rxe3 20. Bc1 Re8 21. Ne2 Ne4 22. Qh3 Qe7 23. a3 f5 24. Kg2 h5 25. Ng1 Kh7 26. Nf3 Bf6 27. Kh2 c5 28. Bxb5 Rb8 29. Bc6 cxb4 30. axb4 Nc3 31. Qg2 d4 32. Re1 Qg7 33. Re6 Na2 34. Ng5+ Kh6 35. Ba3 Nxb4 36. Bxb4 Rxb4 37. Be8 d3 38. Nf7+ Kh7 39. Ne5 Kh8 40. Bxg6 Rb8 41. Nf7+ Kg8 42. cxd3 Rf8 43. Nd6 Kh8 44. Nxf5 Qg8 45. Rd6 Ra8 46. Nh6 Qa2 47. Rxf6 Qxg2+ 48. Kxg2 Kg7 49. Rd6 Kf8 50. Nf5 Kg8 51. Kh3 Rf8 52. d4 h4 53. Kxh4 Ra8 54. Rd7 Kf8 55. Rf7+ Ke8 56. Ra7+ Kd8 57. Rxa8+ Kc7 58. Ra6 Kb7 59. Re6 Ka7 60. Nh6 Kb8 61. Re7 Kc8 62. f5 Kd8 63. f6 Kc8 64. f7 Kd8 65. f8=Q# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "12.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 Nf6 2. c4 e6 3. g3 h6 4. b3 c5 5. Bg2 d5 6. e3 d4 7. Ne5 Bd6 8. exd4 cxd4 9. Qe2 Nfd7 10. Nxd7 Qxd7 11. O-O Nc6 12. d3 O-O 13. Nd2 Qc7 14. f4 Rd8 15. Nf3 a5 16. Bd2 Bd7 17. Qf2 Nb4 18. Qe2 a4 19. Rfc1 axb3 20. axb3 Na2 21. Rf1 Bc6 22. Qf2 Nb4 23. Rxa8 Rxa8 24. Nxd4 Bxg2 25. Nb5 Qd7 26. Kxg2 Ra2 27. d4 Nd3 28. Qe2 Bb4 29. Rd1 Nc1 30. Qe3 e5 31. fxe5 Qg4 32. Qf3 Rxd2+ 33. Rxd2 Qxf3+ 34. Kxf3 Bxd2 35. b4 Bxb4 36. Ke4 Nb3 37. c5 Be1 38. Kd5 Bf2 39. Nd6 Nxd4 40. Nxb7 Kf8 41. c6 Nb5 42. e6 Bg1 43. exf7 Bxh2 44. Nd8 Bxg3 45. Ke6 h5 46. Kf5 Bh4 47. Ne6+ Kxf7 48. c7 Nd6+ 49. Ke5 Bg3+ 50. Kd5 Nc8 51. Ng5+ Kg6 52. Ne4 Bxc7 53. Ke6 h4 54. Nf2 Bg3 55. Nh3 Nd6 56. Kd5 Kf5 57. Ng1 Ne4 58. Kc4 Kg4 59. Ne2 h3 60. Kd5 h2 61. Kxe4 h1=Q+ 62. Ke3 Qf3+ 63. Kd4 Qxe2 64. Kc5 Qd3 65. Kb6 Qd5 66. Ka6 Qc6+ 67. Ka7 Qb5 68. Ka8 Qa6# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "12.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 Nf6 2. c4 e6 3. g3 h6 4. b3 c5 5. Bg2 Be7 6. Bb2 d5 7. cxd5 exd5 8. d4 O-O 9. O-O cxd4 10. Nxd4 Nc6 11. Nc3 Re8 12. Rc1 Bf8 13. h3 a6 14. e3 h5 15. Nde2 Bf5 16. Nf4 d4 17. exd4 Rc8 18. Re1 Rxe1+ 19. Qxe1 Qd7 20. Na4 Re8 21. Qd1 h4 22. d5 Ne5 23. Bxe5 Rxe5 24. g4 b5 25. Nc5 Bxc5 26. Rxc5 Qd6 27. Rc6 Qb4 28. Nd3 Bxd3 29. Qxd3 Re1+ 30. Bf1 Qf4 31. Rc8+ Re8 32. Qc2 Qd6 33. Rxe8+ Nxe8 34. Qc8 Kf8 35. a4 Qb6 36. axb5 axb5 37. b4 g5 38. d6 Qxd6 39. Bxb5 Qd1+ 40. Bf1 Qd4 41. b5 Qf6 42. Qa6 Nd6 43. b6 Qb2 44. Qa8+ Ke7 45. Qc6 Qb4 46. Kg2 f5 47. Qc7+ Kf6 48. Be2 fxg4 49. Bxg4 Kg6 50. Bh5+ Kh6 51. Bf3 g4 52. hxg4 Qd4 53. b7 Nxb7 54. Qxb7 h3+ 55. Kg3 h2 56. Qd5 Qf6 57. Qc6 Qxc6 58. Bxc6 Kg5 59. Be4 Kf6 60. f4 Kg7 61. Kxh2 Kf8 62. Kg3 Kg8 63. g5 Kg7 64. Kg4 Kf8 65. Kf5 Ke7 66. Ke5 Kd7 67. g6 Kc7 68. g7 Kb6 69. g8=Q Kc5 70. Qd5+ Kb4 71. Kd4 Ka3 72. Kc3 Ka4 73. Bc2+ Ka3 74. Qb3# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "13.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 c5 2. Nf3 e6 3. Be2 Be7 4. c4 Nc6 5. d4 cxd4 6. Nxd4 Nf6 7. Nc3 O-O 8. O-O Qc7 9. Be3 d6 10. Qd2 Rd8 11. b3 Bd7 12. Ndb5 Qb8 13. Rad1 Be8 14. Nd4 a6 15. Nxc6 Bxc6 16. Bb6 Re8 17. Qd3 Nd7 18. Bd4 b5 19. cxb5 axb5 20. b4 Ra3 21. h3 Qb7 22. Rc1 Rea8 23. Rfd1 h6 24. Qg3 Nf6 25. f3 Nh5 26. Qf2 d5 27. exd5 exd5 28. f4 Nf6 29. Bf3 Ne4 30. Bxe4 dxe4 31. Qg3 f6 32. Rb1 Be8 33. Qe1 f5 34. g4 Rd8 35. gxf5 Bh5 36. Rd2 Rxd4 37. Rxd4 Bf6 38. Qxe4 Qxe4 39. Rxe4 Rxc3 40. Rb3 Rc1+ 41. Kf2 Rc2+ 42. Kg3 Rxa2 43. Rbe3 Rb2 44. h4 Kh7 45. Re1 Rb3+ 46. R1e3 Rb1 47. Rd3 Bf7 48. Rd7 Rb3+ 49. Kh2 Bc4 50. Re8 Bxh4 51. Rb8 Bg3+ 52. Kg2 Bxf4 53. Rf8 Rd3 54. Rxd3 Bxd3 55. Kf3 Bg5 56. Rb8 h5 57. Re8 Bc4 58. Rc8 Bd5+ 59. Kg3 Be7 60. Kf4 Bxb4 61. f6 gxf6 62. Kf5 h4 63. Rc7+ Kh6 64. Rc8 Kg7 65. Rc7+ Bf7 66. Kg4 Be1 67. Re7 Bc3 68. Kxh4 b4 69. Re3 Be5 70. Kg4 b3 71. Kf5 b2 72. Re1 b1=Q+ 73. Rxb1 Bg6+ 74. Kg4 Bxb1 75. Kf3 Kg6 76. Ke3 f5 77. Ke2 f4 78. Kf3 Bd3 79. Kg2 Bd4 80. Kf3 Kg5 81. Kg2 Kg4 82. Kh2 f3 83. Kh1 f2 84. Kh2 Be5+ 85. Kh1 f1=Q# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "13.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 c5 2. Nf3 e6 3. Be2 Be7 4. c4 Nc6 5. d4 cxd4 6. Nxd4 Nf6 7. Nc3 O-O 8. Nc2 b6 9. O-O Bb7 10. Bf4 d6 11. Ne3 e5 12. Bg3 Nd4 13. Bd3 a5 14. a3 g6 15. Rb1 Ra7 16. f3 Nh5 17. Bf2 Nf4 18. Ned5 Bxd5 19. cxd5 Bh4 20. Bxd4 Qg5 21. Qc2 exd4 22. Nb5 Raa8 23. Rbd1 Rfc8 24. Qd2 Nxd3 25. Qxd3 Qe3+ 26. Kh1 Bf6 27. Nxd6 Rc5 28. a4 Qxd3 29. Rxd3 Be5 30. Nb5 f5 31. Nxd4 fxe4 32. fxe4 Rc4 33. Nc6 Bxb2 34. e5 Rxa4 35. e6 Rf8 36. Rb1 Rc4 37. e7 Rc8 38. d6 R4xc6 39. d7 Kg7 40. e8=Q Rc1+ 41. Rd1 Rxe8 42. dxe8=Q Rxb1 43. Rxb1 Ba3 44. Qe5+ Kg8 45. Rxb6 Bf8 46. Rb7 g5 47. Qe8 g4 48. Rf7 Kh8 49. Qxf8# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "14.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. c4 e6 3. a3 Be7 4. Nf3 d6 5. g3 O-O 6. Bg2 d5 7. O-O Nbd7 8. Nbd2 b6 9. cxd5 exd5 10. b4 c5 11. Ne5 Nxe5 12. dxe5 Ne8 13. Nb3 Be6 14. bxc5 bxc5 15. Qc2 Rc8 16. Rd1 d4 17. h4 f6 18. Bf4 fxe5 19. Bxe5 Bd6 20. Bxd6 Qxd6 21. Rac1 Qb6 22. Nd2 Nd6 23. Rb1 Qa6 24. Ne4 Bf5 25. Qa2+ Kh8 26. Nxd6 Qxd6 27. Rbc1 c4 28. Qd2 Rfd8 29. Qg5 Bg6 30. Qa5 Qc5 31. Qxc5 Rxc5 32. Bf3 c3 33. h5 Be8 34. g4 Ba4 35. Re1 Re8 36. Kf1 c2 37. Bb7 Re6 38. f3 Re3 39. Kf2 Rxa3 40. Ba6 h6 41. Rg1 Ra2 42. f4 Bb5 43. Bxb5 Rxb5 44. g5 hxg5 45. fxg5 a5 46. g6 Rxh5 47. Rg4 Rh2+ 48. Ke1 d3 49. Kd2 Rxe2+ 50. Kxd3 Re6 51. Rh1+ Kg8 52. Rc4 Rd6+ 53. Ke3 Rd8 54. Rc1 a4 55. R1xc2 Rxc2 56. Rxc2 Ra8 57. Kd2 a3 58. Ra2 Kf8 59. Kc2 Ke7 60. Kb1 Ra6 61. Rg2 Kf6 62. Ka2 Kf5 63. Rg1 Rxg6 64. Rf1+ Ke4 65. Re1+ Kf3 66. Rc1 Ra6 67. Rf1+ Kg2 68. Rf5 g6 69. Rg5+ Kh3 70. Rg1 Kh4 71. Rh1+ Kg4 72. Rg1+ Kh3 73. Rh1+ Kg2 74. Rh4 Kg3 75. Rh6 Kf3 76. Ka1 Kg4 77. Ka2 Kf5 78. Ka1 a2 79. Rh1 g5 80. Rf1+ Ke4 81. Rg1 Ra5 82. Rg3 Kf4 83. Rc3 g4 84. Rc4+ Kf3 85. Rc3+ Kg2 86. Rc2+ Kh3 87. Rc1 g3 88. Rh1+ Kg2 89. Rh6 Kg1 90. Rh8 g2 91. Rh6 Kf2 92. Rf6+ Ke2 93. Rg6 Kf3 94. Rg7 Ra4 95. Rg5 Kf2 96. Rf5+ Kg3 97. Rg5+ Rg4 98. Rxg4+ Kxg4 99. Kxa2 g1=Q 100. Kb3 Qd4 101. Ka3 Kf3 102. Kb3 Ke2 103. Ka3 Kd2 104. Kb3 Kc1 105. Ka3 Kc2 106. Ka2 Qb2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "14.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. c4 e6 3. a3 Be7 4. Nf3 d6 5. Nc3 O-O 6. e4 c5 7. d5 exd5 8. cxd5 a6 9. a4 Nbd7 10. Be2 Re8 11. O-O Bf8 12. Qc2 Qe7 13. Re1 h6 14. a5 Ne5 15. Nxe5 Qxe5 16. f3 Nh5 17. Na4 Qd4+ 18. Kh1 Qf2 19. Bd2 Bd7 20. Nb6 Rad8 21. Bc4 Re5 22. g4 Qxf3+ 23. Kg1 Qxg4+ 24. Kf2 Nf4 25. Rf1 Bf5 26. Bxf4 Rxe4 27. Qxe4 Bxe4 28. Bg3 Qf3+ 29. Ke1 Qe3+ 30. Kd1 Be7 31. Rf2 Bg5 32. Bf1 Re8 33. Nc4 Qb3+ 34. Ke1 Bf3+ 35. Re2 Bxe2 36. Ne5 Qxb2 37. Ra4 Qc1+ 38. Kxe2 Qe3+ 39. Kd1 Qd2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "15.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. Nf3 Bf5 3. Bf4 c6 4. Nbd2 Nf6 5. h3 e6 6. g4 Bg6 7. c3 Bd6 8. e3 Bxf4 9. exf4 Nbd7 10. Bg2 O-O 11. O-O a5 12. Re1 c5 13. dxc5 Qc7 14. Ne5 Nxe5 15. fxe5 Nd7 16. c4 Nxe5 17. cxd5 exd5 18. Nf3 Nd3 19. Re3 Nxc5 20. Qxd5 Rad8 21. Qc4 Qb6 22. b3 Nd3 23. a4 Qf6 24. Rf1 b6 25. g5 Qf5 26. Nd4 Qxg5 27. Rxd3 Bxd3 28. Qxd3 Qc5 29. Rd1 Rd7 30. Bc6 Rd6 31. Qc4 Rfd8 32. Qxc5 bxc5 33. Kg2 Rg6+ 34. Kf3 Rxd4 35. Rxd4 cxd4 36. Bb5 Rh6 37. Bc4 Rxh3+ 38. Ke4 h5 39. Kxd4 h4 40. Bd5 g5 41. Kc4 Rh2 42. b4 axb4 43. a5 Rxf2 44. Kxb4 Rf1 45. a6 Ra1 46. Kb5 g4 47. Kb6 h3 48. a7 g3 49. a8=Q+ Rxa8 50. Bxa8 g2 51. Bxg2 hxg2 52. Kc7 g1=Q 53. Kc6 Qe3 54. Kb7 Qe6 55. Kb8 Qc6 56. Ka7 f5 57. Kb8 f4 58. Ka7 f3 59. Kb8 f2 60. Ka7 f1=Q 61. Kb8 Qf4+ 62. Ka7 Qfc7# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "15.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. Nf3 Bf5 3. Bf4 c6 4. Nbd2 Nf6 5. e3 e6 6. Bd3 Be7 7. Bxf5 exf5 8. O-O O-O 9. c4 Re8 10. Qb3 Qc8 11. a4 Nbd7 12. a5 h6 13. h3 a6 14. Bh2 Nf8 15. cxd5 Nxd5 16. Nc4 Ne6 17. Rfc1 Ng5 18. Nfe5 Bf8 19. Nd3 Qd7 20. Nc5 Bxc5 21. dxc5 Rad8 22. Nd6 Re7 23. Ra4 Kh7 24. Rd4 Ne6 25. Rdc4 Ng5 26. Qc2 g6 27. Qb3 h5 28. Rd1 Ne4 29. Rd3 Ng5 30. f3 Ne6 31. e4 fxe4 32. fxe4 Ndf4 33. Rd1 g5 34. Qc2 Qc7 35. e5+ Ng6 36. b4 Red7 37. Rf1 Rg8 38. Qe2 Ng7 39. Rf6 Qd8 40. Rc1 Qe7 41. Rcf1 Rf8 42. Kh1 Kg8 43. Qe4 Nh4 44. Bg3 Ne8 45. Rxf7 Rxf7 46. Rxf7 Qxf7 47. Nxf7 Rxf7 48. Bxh4 gxh4 49. Qxh4 Ng7 50. Kh2 Rd7 51. Qf6 Rd4 52. b5 axb5 53. e6 Ra4 54. Qf7+ Kh7 55. Qxb7 Rxa5 56. e7 Kg8 57. Qc8+ Kf7 58. Qf8+ Kg6 59. e8=Q+ Nxe8 60. Qxe8+ Kf5 61. Qxc6 b4 62. Qd5+ Kg6 63. Qd6+ Kf5 64. c6 Ra8 65. c7 Rh8 66. Qd4 Re8 67. Qd7+ Kf4 68. Qxe8 Kg5 69. c8=Q Kh6 70. Qf5 h4 71. Qef8# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "16.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 Nf6 2. g3 c5 3. c4 g6 4. d4 cxd4 5. Nxd4 Bg7 6. Bg2 O-O 7. Nc3 Nc6 8. O-O Re8 9. Nc2 d6 10. b3 h5 11. Bb2 h4 12. gxh4 Nh5 13. e3 e5 14. Nb5 Bf8 15. a3 a6 16. Nc3 Qxh4 17. Nd5 Rb8 18. f4 Bg7 19. Qe1 Qxe1 20. Raxe1 Na5 21. fxe5 dxe5 22. Na1 e4 23. Rb1 f5 24. Bxg7 Kxg7 25. Nc2 Be6 26. Nc7 Re7 27. Nxe6+ Rxe6 28. Rfd1 Nf6 29. Bf1 Nc6 30. c5 g5 31. Bc4 Re7 32. Rd6 Ne5 33. Nd4 Nf3+ 34. Kh1 Nxd4 35. exd4 f4 36. Rg1 g4 37. Be6 f3 38. b4 e3 39. Bxg4 f2 40. Be2+ fxg1=Q+ 41. Kxg1 Ne4 42. Rd5 Rf8 43. Bh5 Rf2 44. Re5 Rxe5 45. dxe5 e2 46. Bxe2 Rxe2 47. a4 Ra2 48. b5 axb5 49. axb5 Nxc5 50. h4 Kg6 51. Kf1 Kh5 52. Ke1 Kxh4 53. Kd1 Kg4 54. e6 Nxe6 55. Kc1 Rh2 56. Kb1 Kf3 57. Ka1 Ke3 58. Kb1 Kd3 59. Kc1 b6 60. Kb1 Kc3 61. Ka1 Kb3 62. Kb1 Rh1# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "16.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 Nf6 2. g3 c5 3. c4 g6 4. d4 cxd4 5. Nxd4 d5 6. Bg2 dxc4 7. Qa4+ Nfd7 8. Nc3 Bg7 9. Be3 O-O 10. Rd1 Nb6 11. Qa3 N8d7 12. O-O a6 13. Nf3 Re8 14. Qa5 h6 15. Nd2 Rb8 16. Nde4 h5 17. Bf4 Ra8 18. Rd2 Kh7 19. Rfd1 Kh8 20. Nc5 e6 21. N5e4 Rf8 22. Bg5 f6 23. Be3 h4 24. Nd6 hxg3 25. hxg3 Kg8 26. Bxb7 Bxb7 27. Nxb7 Qc7 28. Rxd7 Qxd7 29. Rxd7 Nxd7 30. Qc7 Ne5 31. Nd6 Ng4 32. Qxc4 Nxe3 33. Qxe6+ Kh7 34. Qxe3 Rab8 35. b3 a5 36. Nd5 Rbd8 37. Qe7 Ra8 38. Nb6 Rad8 39. Nd7 Rxd7 40. Qxd7 Kg8 41. Ne8 Bh8 42. Qd5+ Kh7 43. Nd6 f5 44. Qxa5 Bg7 45. Qc7 Kg8 46. b4 Be5 47. b5 f4 48. gxf4 Bxf4 49. b6 Bd2 50. b7 Bh6 51. b8=Q Rxb8 52. Qxb8+ Kg7 53. Qc7+ Kf6 54. a4 Ke6 55. a5 Bf4 56. Qc4+ Kd7 57. Qxf4 g5 58. Qe5 g4 59. e4 g3 60. Nb5 gxf2+ 61. Kxf2 Kd8 62. Qc7+ Ke8 63. Nd6+ Kf8 64. Qf7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "17.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 e6 2. d4 Be7 3. c4 a5 4. Nf3 Nf6 5. Nc3 d5 6. Be2 O-O 7. O-O b6 8. Qc2 Bb7 9. Rd1 Nbd7 10. a3 Rc8 11. cxd5 exd5 12. Bd2 c5 13. Be1 Ne4 14. dxc5 Ndxc5 15. Nxe4 Nxe4 16. Qb3 Bf6 17. Rac1 Nc5 18. Qa2 Ne6 19. Rxc8 Qxc8 20. b4 Qa8 21. bxa5 bxa5 22. Qd2 a4 23. Bf1 Rc8 24. h3 Be7 25. Qb2 d4 26. Nxd4 Nxd4 27. exd4 Bd5 28. Ra1 Bb3 29. Bc3 h6 30. Rc1 Bd6 31. Bd2 Rb8 32. Rc3 Qe4 33. Re3 Qb7 34. Rc3 Qe7 35. Bc1 Qe1 36. Re3 Qa5 37. Bd3 Qc7 38. Re1 Bd5 39. Qc2 Qa5 40. Re3 Qa8 41. Bf1 Bb3 42. Qc3 Bf4 43. Re1 Rc8 44. Qa1 Bd6 45. Re3 Be6 46. Bb2 Bd5 47. Qd1 Qa7 48. Qe2 Qb8 49. Qb5 Qa8 50. Qe2 g6 51. Qe1 Qb8 52. Rc3 Re8 53. Qa1 Bh2+ 54. Kh1 Bf4 55. Rc2 Kh7 56. Kg1 Bh2+ 57. Kh1 Bd6 58. Kg1 Re7 59. Ba6 Qe8 60. Rc1 Qa8 61. Bf1 Rb7 62. Rc2 Qb8 63. g3 Rb3 64. Qc1 Qb7 65. h4 h5 66. Re2 Bf8 67. Qg5 Qc6 68. Qd8 Bg7 69. Kh2 Bf3 70. d5 Qc5 71. Bxg7 Kxg7 72. Qe7 Qxd5 73. Re3 Qd4 74. Qe8 Qb2 75. Qe5+ Qxe5 76. Rxe5 Rxa3 77. Bg2 Bd1 78. Ba8 Ra2 79. Kg2 a3 80. Ra5 Bb3 81. Bd5 Bxd5+ 82. Rxd5 Rb2 83. Ra5 a2 84. Ra6 Kf8 85. Ra7 Ke8 86. Kf3 Kd8 87. Ke3 Kc8 88. f4 Kb8 89. Ra3 Kc7 90. Kd4 f6 91. Kc4 Rd2 92. Ra6 Rc2+ 93. Kb3 Rf2 94. Kc3 Kb7 95. Ra4 Kc6 96. Kc4 Rc2+ 97. Kd3 Kb5 98. Kxc2 Kxa4 99. Kb2 a1=Q+ 100. Kxa1 Kb3 101. Kb1 Kc3 102. Ka2 Kd3 103. Kb3 Ke4 104. Kc4 Kf3 105. Kd5 Kxg3 106. Ke4 f5+ 107. Ke3 Kxh4 108. Kf2 Kg4 109. Ke3 h4 110. Kf2 Kxf4 111. Ke2 g5 112. Kf2 g4 113. Ke2 h3 114. Kf2 g3+ 115. Ke1 h2 116. Ke2 h1=Q 117. Kd3 Qc6 118. Ke2 Qc2+ 119. Ke1 Ke3 120. Kf1 Qf2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "17.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 e6 2. d4 Be7 3. c4 a5 4. Nf3 Nf6 5. Nc3 d5 6. Bd3 O-O 7. O-O c5 8. b3 b6 9. Bb2 cxd4 10. exd4 Bb7 11. a3 Na6 12. Rb1 Rc8 13. Re1 Nc7 14. Ne5 Bd6 15. Rc1 Rb8 16. Na4 dxc4 17. bxc4 Ba8 18. c5 Bxe5 19. dxe5 Nd7 20. cxb6 Nd5 21. Bd4 N7xb6 22. Nxb6 Nxb6 23. Bc5 Re8 24. Bb5 Qg5 25. g3 Red8 26. Bd3 Nd5 27. h4 Qh6 28. Bd6 Rbc8 29. Rxc8 Rxc8 30. Ba6 Rc6 31. Qa4 Qd2 32. Rd1 Ne3 33. Rxd2 Rc1+ 34. Rd1 Rxd1+ 35. Qxd1 Nxd1 36. Bc7 a4 37. Bb6 Nc3 38. Ba5 Ne4 39. Bb5 g5 40. Bxa4 Kg7 41. Bb4 gxh4 42. gxh4 f6 43. exf6+ Nxf6 44. Bd1 Bb7 45. a4 Ba6 46. h5 Kf7 47. a5 e5 48. Bd2 Ke6 49. h6 Bd3 50. Bf3 Nd5 51. Bg2 Kd6 52. Bf1 e4 53. a6 Kc7 54. Bh3 e3 55. Bxe3 Nxe3 56. fxe3 Bxa6 57. Bf5 Kd6 58. Kf2 Ke7 59. Kg3 Be2 60. Bxh7 Kf7 61. Bc2 Kg8 62. Kf4 Kh8 63. e4 Bb5 64. e5 Bd7 65. Kg5 Kg8 66. Kf6 Bc6 67. e6 Bb5 68. Bg6 Kh8 69. e7 Kg8 70. h7+ Kh8 71. Kf7 Bd7 72. Kf8 Bb5 73. Be8 Bd3 74. Bc6 Bg6 75. Bd5 Kxh7 76. Bf7 Kh6 77. e8=Q Kg5 78. Qe3+ Kf6 79. Bxg6 Kxg6 80. Qe5 Kh6 81. Kf7 Kh7 82. Qh5# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "18.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. e3 e6 3. c4 c5 4. cxd5 Qxd5 5. d4 Qd8 6. g3 Nf6 7. Bg2 Be7 8. O-O cxd4 9. exd4 Nc6 10. Qe2 O-O 11. Rd1 Qb6 12. Nc3 Rd8 13. Be3 Nd5 14. Nxd5 exd5 15. h3 Be6 16. a3 a5 17. Qd2 a4 18. Bg5 Bxg5 19. Nxg5 Bf5 20. Nxf7 Kxf7 21. Qf4 g6 22. g4 Kg7 23. gxf5 Rf8 24. Rab1 Rxf5 25. Qe3 Na5 26. Qe7+ Kh8 27. Rbc1 Nc6 28. Qe3 Raf8 29. Rc2 Qd8 30. Re2 Qf6 31. Rdd2 Kg7 32. Qc3 b6 33. Kh1 h5 34. Qe3 Rf7 35. Qe6 Qxe6 36. Rxe6 R7f6 37. Ree2 b5 38. Kg1 Rg5 39. Kh1 Rf4 40. Re6 Na5 41. Re5 Rxe5 42. dxe5 d4 43. Bf1 Nc4 44. Rc2 Nxe5 45. Bxb5 d3 46. Rd2 Kh6 47. Kg2 Rd4 48. Rd1 Kg5 49. Kg3 h4+ 50. Kg2 Kf4 51. Ba6 g5 52. Kg1 g4 53. hxg4 h3 54. g5 Kxg5 55. Bc8 Kh4 56. Kf1 Nc4 57. Ke1 d2+ 58. Ke2 Re4+ 59. Kd3 Nxb2+ 60. Kxe4 Nxd1 61. Kd3 Nxf2+ 62. Kxd2 Ne4+ 63. Ke3 h2 64. Bb7 h1=Q 65. Bxe4 Qa1 66. Bd3 Qxa3 67. Kd4 Qb2+ 68. Kc5 a3 69. Bc4 Kg3 70. Bd5 Kf4 71. Bc4 Qc3 72. Kb5 Ke3 73. Bg8 Kd4 74. Kb6 Qc5+ 75. Kb7 Qe7+ 76. Kc6 Qe8+ 77. Kd6 Qxg8 78. Kd7 a2 79. Kc7 Kd5 80. Kb7 a1=Q 81. Kc7 Qa7# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "18.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. e3 e6 3. c4 c5 4. cxd5 Qxd5 5. Nc3 Qd8 6. d4 Nf6 7. Bb5+ Nbd7 8. O-O a6 9. Be2 Qc7 10. Bd2 cxd4 11. Nxd4 Be7 12. Rc1 Qd8 13. Qc2 O-O 14. Rfd1 Ne5 15. Na4 Bd7 16. Qb3 Nc6 17. Nb6 Nxd4 18. exd4 Bb5 19. Nxa8 Bxe2 20. Re1 Bb5 21. Nc7 Bc6 22. d5 Nxd5 23. Nxa6 Nf6 24. Bb4 Bxg2 25. Bxe7 Qxe7 26. Kxg2 bxa6 27. Kg1 h6 28. a3 a5 29. Rc4 Nd5 30. Qg3 Qf6 31. b3 Kh7 32. Qd3+ g6 33. a4 Rd8 34. Qg3 Rd7 35. h4 Qb2 36. Qe5 Qxe5 37. Rxe5 Rb7 38. Rc5 Rxb3 39. Rxa5 Rb1+ 40. Kh2 Rb2 41. Ra7 Kg7 42. Rxe6 Rxf2+ 43. Kg3 Ra2 44. Re5 Ra3+ 45. Kf2 Ra2+ 46. Ke1 Nf4 47. Kd1 Nd3 48. Ree7 Rf2 49. Re3 Nb4 50. Rc3 Nd5 51. Ra3 Rf4 52. a5 Nb4 53. Rb7 Na6 54. Rb6 Nc5 55. Rc6 Rc4 56. Ke2 g5 57. h5 Rc2+ 58. Kd1 Rc4 59. a6 Rd4+ 60. Ke2 Nxa6 61. Raxa6 Rh4 62. Rxh6 Re4+ 63. Kf3 Rf4+ 64. Kg3 Rh4 65. Rab6 Rf4 66. Rhc6 f6 67. Rc8 Kh6 68. Rh8+ Kg7 69. Rbb8 Rh4 70. Rbg8+ Kf7 71. Rf8+ Kg7 72. Rb8 Rh1 73. Rbg8+ Kf7 74. Rf8+ Kg7 75. Rhg8+ Kh7 76. Kg4 f5+ 77. Kxf5 Rf1+ 78. Kg4 Rg1+ 79. Kf3 Rf1+ 80. Kg3 Rg1+ 81. Kf2 Rh1 82. Rh8+ Kg7 83. Rfg8+ Kf6 84. Kg2 Ra1 85. Rg6+ Kf5 86. Rf8+ Kg4 87. h6 Ra2+ 88. Rf2 Ra7 89. Rg7 Ra8 90. h7 Rh8 91. Kg1 Kh5 92. Rg2 Kh4 93. R7xg5 Rxh7 94. Kh2 Rh8 95. R2g4# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "19.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 Nf6 2. h3 e5 3. c4 h6 4. Be2 Be7 5. d3 c5 6. Nc3 d5 7. cxd5 Nxd5 8. Nf3 Nc6 9. O-O O-O 10. Bd2 Be6 11. Nxd5 Qxd5 12. a3 b5 13. Qc2 Rfc8 14. Rfc1 a5 15. Be1 a4 16. Nd2 Qd7 17. b3 axb3 18. Nxb3 c4 19. dxc4 bxc4 20. Nd2 Na5 21. Rd1 Qc7 22. Rab1 c3 23. Ne4 Nc4 24. Ra1 Nxa3 25. Qxc3 Qb8 26. Qd2 Rc2 27. Rxa3 Rxd2 28. Rxa8 Qxa8 29. Nxd2 f5 30. Nf3 Bf6 31. Rd6 Bf7 32. Rd1 Qa2 33. Nd2 Qc2 34. g4 f4 35. exf4 e4 36. Kf1 Kh7 37. Rb1 Bc3 38. Rd1 Bb4 39. h4 h5 40. gxh5 Kh6 41. f5 Bd5 42. Kg1 Bc6 43. Bg4 Bc5 44. Kh2 e3 45. fxe3 Bxe3 46. Be2 Bf4+ 47. Kg1 Qxf5 48. Rc1 Bd5 49. Rc3 Qe5 50. Rc8 Qe3+ 51. Bf2 Bh2+ 52. Kf1 Qh3+ 53. Ke1 Qxc8 54. Be3+ Kh7 55. Bd3+ Kg8 56. h6 Qe6 57. Nf1 Bf4 58. Kd2 Qxh6 59. Bxf4 Qxf4+ 60. Kc3 Qxh4 61. Bb5 Qf4 62. Nd2 Qe3+ 63. Bd3 g5 64. Nc4 Qc5 65. Kb3 g4 66. Kc3 g3 67. Bf1 Bxc4 68. Bxc4+ Kg7 69. Kb3 g2 70. Bd3 g1=Q 71. Bf1 Qxf1 72. Ka2 Qd3 73. Kb2 Qca3# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "19.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[Termination "fifty_moves"]
+[TimeControl "10+0.1"]
+
+1. e3 Nf6 2. h3 e5 3. c4 h6 4. Be2 Be7 5. Nc3 c6 6. Nf3 e4 7. Nd4 d5 8. cxd5 cxd5 9. d3 exd3 10. Qxd3 O-O 11. O-O Nc6 12. b3 a6 13. Nxc6 bxc6 14. Bb2 Bd6 15. Na4 Ne4 16. Rac1 Qg5 17. f4 Qg6 18. Bf3 Bb7 19. Bxe4 dxe4 20. Qc3 Rfe8 21. Qd4 Rad8 22. Qb6 Bc8 23. Kh2 Bxh3 24. Rc2 Bg4 25. Kg1 Bf3 26. Bd4 Bb8 27. Rff2 Rd6 28. Nb2 c5 29. Qxc5 Rdd8 30. Nc4 Kh7 31. Qb6 f6 32. Rc3 Rd7 33. Qc6 Red8 34. Nd2 Bxf4 35. Nxf3 exf3 36. Qxf3 Bg5 37. Rf1 Re7 38. Qf5 h5 39. b4 Rb8 40. a3 Rbe8 41. Qxg6+ Kxg6 42. Kf2 h4 43. a4 f5 44. b5 axb5 45. axb5 f4 46. exf4 Bxf4 47. Kg1 Rf7 48. Bf2 Kh5 49. b6 g5 50. Rb1 Rb7 51. Ra3 Re2 52. Ra7 Rb8 53. Kf1 Rc2 54. Rh7+ Kg6 55. Re7 Rf8 56. Re2 Rc6 57. b7 Bb8 58. Kg1 Rd8 59. Ra2 Rcd6 60. Raa1 Rd3 61. Kf1 R3d7 62. Kg1 Kh5 63. Kh1 Be5 64. Ra5 Rd1+ 65. Rxd1 Rxd1+ 66. Bg1 Bc7 67. Rb5 Bb8 68. Rb6 Ra1 69. Rb3 Kg4 70. Rb4+ Kh5 71. Rb6 Kg4 72. Rb3 Kh5 73. Rb4 Kg6 74. Rb5 Kf6 75. Rb6+ Kf7 76. Rh6 g4 77. Rh7+ Ke6 78. Rh6+ Kd7 79. Rxh4 Ba7 80. b8=Q Bxb8 81. Rxg4 Ke6 82. Rg6+ Kf5 83. Rg7 Bd6 84. Rd7 Ke6 85. Rxd6+ Kxd6 86. Kh2 Ke5 87. Bb6 Kf4 88. Bc7+ Kg4 89. Bg3 Ra7 90. Bb8 Rd7 91. Kg1 Rd1+ 92. Kf2 Rd2+ 93. Kf1 Kf5 94. Bc7 Ke4 95. Kg1 Kf5 96. Bb8 Rc2 97. Kf1 Ke4 98. Kg1 Rc8 99. Bd6 Rd8 100. Bg3 Kf5 101. Bc7 Rc8 102. Bd6 Rc6 103. Bg3 Ke4 104. Bb8 Rb6 105. Bc7 Rb7 106. Bg3 Kf5 107. Kf2 Kg4 108. Bd6 Rb2+ 109. Kg1 Rb6 110. Bc7 Rb1+ 111. Kh2 Rd1 112. Be5 Rd2 113. Bc7 Rd5 114. Kg1 Rc5 115. Bd6 Rc1+ 116. Kh2 Rc4 117. Kg1 Rc6 118. Bb8 Rc8 119. Bd6 Rc4 120. Kh2 Rc6 121. Be5 Rh6+ 122. Kg1 Kf5 123. Bg3 Ke4 124. Bb8 Rb6 125. Bc7 Rc6 126. Bg3 Rc5 127. Bb8 Rc8 128. Bg3 Kf5 129. Bd6 Rc6 130. Bg3 Rc2 131. Bd6 Ke4 132. Bb8 Rd2 133. Bg3 Rd5 134. Kh2 Ra5 135. Bc7 Kd5 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "20.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. d4 Nf6 3. h3 e6 4. c4 dxc4 5. e3 c5 6. Bxc4 Be7 7. Nc3 a6 8. a4 cxd4 9. exd4 Nc6 10. O-O O-O 11. Bf4 Qb6 12. Qd2 Na5 13. Ba2 Nb3 14. Bxb3 Qxb3 15. Rfe1 Qb4 16. Rad1 Bd7 17. d5 exd5 18. Bg5 Bc6 19. Nd4 Rae8 20. Bxf6 Bxf6 21. Rxe8 Bxe8 22. Nxd5 Qxd2 23. Nxf6+ gxf6 24. Rxd2 Bxa4 25. Nf5 Re8 26. Rd6 Kf8 27. g4 a5 28. Kg2 Re6 29. Rd8+ Re8 30. Rd6 Bc2 31. Rxf6 Rd8 32. Rb6 Be4+ 33. Kg3 Rd3+ 34. Kf4 Bc6 35. h4 Ke8 36. b4 a4 37. b5 Bd5 38. Ne3 a3 39. Nc2 a2 40. Rd6 Rd2 41. Na1 Rxf2+ 42. Kg5 Be6 43. Rb6 Rf1 44. Rxb7 Rxa1 45. Ra7 Rb1 46. Kh6 a1=Q 47. Rxa1 Rxa1 48. Kxh7 Bxg4 49. Kh6 Ke7 50. Kg5 Be6 51. h5 Rb1 52. h6 Rxb5+ 53. Kf4 Rh5 54. Ke3 Rxh6 55. Kd4 Rh5 56. Kc3 Rb5 57. Kd3 f5 58. Kd4 Kf6 59. Ke3 Ke5 60. Kd3 f4 61. Ke2 Ke4 62. Kf2 Rb2+ 63. Ke1 Bg4 64. Kf1 Bf3 65. Ke1 Ke3 66. Kf1 Rb1# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "20.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. d4 Nf6 3. h3 e6 4. c4 dxc4 5. e3 b5 6. a4 b4 7. Bxc4 Be7 8. O-O O-O 9. Nbd2 Bb7 10. a5 a6 11. Nb3 Qc8 12. Bd2 Nbd7 13. Rc1 Rd8 14. Ne1 Ne4 15. Nd3 Nxd2 16. Qxd2 c5 17. Nf4 Nf8 18. Be2 Ra7 19. Nxc5 Qa8 20. Nxb7 Qxb7 21. Qc2 g6 22. Nd3 Nd7 23. Qa4 Kg7 24. Rc6 Qb5 25. Qxb5 axb5 26. Ra1 Rda8 27. a6 h5 28. Bf3 Rb8 29. Rac1 Rd8 30. Rc7 Rxa6 31. Bc6 Nb8 32. Bxb5 Bd6 33. Bxa6 Bxc7 34. Rxc7 Nxa6 35. Ra7 Nb8 36. Ne5 Rf8 37. Rb7 Na6 38. Kf1 Kg8 39. Ke2 g5 40. Kd3 h4 41. f3 b3 42. e4 Rc8 43. Nxf7 Nb4+ 44. Rxb4 Kxf7 45. Rxb3 Rc1 46. Rb7+ Kg6 47. b4 Rg1 48. e5 Rxg2 49. Re7 Rg3 50. Rxe6+ Kh7 51. Ke4 Rxh3 52. d5 Rh1 53. d6 Rd1 54. Re7+ Kg6 55. d7 h3 56. Re6+ Kf7 57. Rd6 Rxd6 58. exd6 h2 59. d8=Q h1=Q 60. Qe7+ Kg8 61. Qxg5+ Kf7 62. Qf5+ Ke8 63. Qe6+ Kf8 64. Qf6+ Kg8 65. d7 Qb1+ 66. Kd5 Qd3+ 67. Qd4 Qxf3+ 68. Kd6 Qf8+ 69. Kc7 Qe7 70. Qd6 Qf7 71. Kb8 Qf8+ 72. d8=Q Qxd8+ 73. Qxd8+ Kf7 74. Qg5 Ke8 75. Qg7 Kd8 76. Kb7 Ke8 77. Kc6 Kd8 78. Qd7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "21.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. e3 c5 3. a3 g6 4. Nf3 cxd4 5. exd4 Bg7 6. Bd3 Nc6 7. O-O Nf6 8. Re1 Bg4 9. c3 Bxf3 10. Qxf3 O-O 11. Qd1 Re8 12. Bb5 Qb6 13. a4 a6 14. Bxc6 bxc6 15. a5 Qc7 16. Be3 e5 17. dxe5 Rxe5 18. Nd2 c5 19. Nf3 Re4 20. Qd2 Qc6 21. b4 Ree8 22. Bxc5 Ne4 23. Nd4 Qc7 24. Bb6 Qc4 25. Qe3 Rec8 26. Rec1 Nxc3 27. Rc2 Qxb4 28. Rac1 Bxd4 29. Bxd4 Qxd4 30. Qxd4 Ne2+ 31. Kf1 Rxc2 32. Qxd5 Rxc1+ 33. Kxe2 Rac8 34. Qb7 R1c2+ 35. Kd1 R2c6 36. Qd7 Rc1+ 37. Ke2 R1c7 38. Qd6 Rc2+ 39. Kd1 Rxf2 40. Qxa6 Rd8+ 41. Kc1 Rxg2 42. Qb7 Rxh2 43. a6 Re2 44. a7 Ree8 45. Kb2 h5 46. Kc2 Ra8 47. Kd2 h4 48. Kd3 h3 49. Kc3 h2 50. Qh1 Rxa7 51. Qxh2 Kg7 52. Qd6 Rae7 53. Qc5 Re5 54. Qc7 g5 55. Kd2 R8e7 56. Qd6 f5 57. Qd8 f4 58. Kd1 f3 59. Qd4 Kh6 60. Qf2 Re1+ 61. Qxe1 Rxe1+ 62. Kxe1 Kh5 63. Kf2 Kg4 64. Kg1 Kf4 65. Kf2 g4 66. Kf1 Ke3 67. Kg1 g3 68. Kf1 g2+ 69. Kg1 Ke2 70. Kh2 Kf2 71. Kh3 g1=Q 72. Kh4 Qg6 73. Kh3 Qh5# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "21.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. e3 c5 3. a3 g6 4. Nf3 cxd4 5. exd4 Bg7 6. Bd3 Nf6 7. O-O O-O 8. h3 Nc6 9. Nc3 Re8 10. Re1 a6 11. Bg5 h6 12. Be3 e5 13. Nxe5 Nxe5 14. dxe5 Rxe5 15. Bd4 Rg5 16. Qf3 Nd7 17. Qf4 b5 18. Bxg7 Kxg7 19. g4 Nf6 20. Qd4 Bxg4 21. f4 Qb8 22. Re3 Bf3+ 23. Kf2 Rh5 24. Rxf3 Qb7 25. Rg1 Qc6 26. Re1 Rh4 27. Re5 Rd8 28. Kg3 g5 29. Rf5 Rxh3+ 30. Kxh3 g4+ 31. Kg3 gxf3 32. Nd1 Rd6 33. Ne3 Kf8 34. Rxf6 Rxf6 35. Nxd5 Rg6+ 36. Bxg6 Qxg6+ 37. Kxf3 Qh7 38. Qe4 Qxe4+ 39. Kxe4 a5 40. b4 axb4 41. axb4 Kg7 42. Kf5 Kf8 43. Nc7 Ke7 44. Nxb5 Kd8 45. c4 Kd7 46. Kf6 h5 47. Kg5 Ke6 48. Kxh5 Kf5 49. c5 Kf6 50. Nd4 Ke7 51. b5 Kd7 52. Kg5 Ke7 53. b6 Kd7 54. Kf6 Kc8 55. c6 Kb8 56. Nb5 Kc8 57. Ke7 Kb8 58. Nd6 Ka8 59. c7 f6 60. c8=Q# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "22.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 e6 2. d4 a6 3. c3 d5 4. Bd3 c5 5. exd5 exd5 6. Nf3 cxd4 7. Nxd4 Bd6 8. O-O Ne7 9. Nd2 Nd7 10. Bc2 Qc7 11. N2f3 h6 12. h3 O-O 13. Be3 Nc5 14. Rc1 Bd7 15. Qe2 Rac8 16. Bb1 b5 17. Rfd1 Rfe8 18. Qf1 Ne4 19. Rc2 Qb7 20. Nd2 Bb8 21. a4 bxa4 22. Nxe4 dxe4 23. Ba2 Nd5 24. Bxd5 Qxd5 25. Ne2 Qe5 26. Bf4 Qe7 27. Bxb8 Rxb8 28. Nf4 a3 29. bxa3 Ba4 30. Nd5 Qc5 31. Qe2 Bxc2 32. Qxc2 Qxa3 33. c4 Rb2 34. Qc1 Qb3 35. c5 Rc2 36. Qf4 Rxc5 37. Ne3 a5 38. Qd6 Rec8 39. Qe7 Rc1 40. Rxc1 Rxc1+ 41. Kh2 Qb8+ 42. g3 Qb1 43. Qd8+ Kh7 44. g4 Rh1+ 45. Kg3 Qg1+ 46. Kf4 Qxf2+ 47. Kxe4 Rxh3 48. Qd3 Rxe3+ 49. Qxe3 Qxe3+ 50. Kxe3 Kg6 51. Kd3 Kg5 52. Kc4 Kxg4 53. Kb5 a4 54. Kxa4 h5 55. Kb5 h4 56. Kc6 h3 57. Kd7 g5 58. Ke7 f5 59. Ke6 f4 60. Ke5 h2 61. Ke6 h1=Q 62. Kd6 Qf3 63. Kc7 Qd5 64. Kb6 f3 65. Kc7 f2 66. Kc8 f1=Q 67. Kb8 Qd7 68. Ka8 Qf8# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "22.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 e6 2. d4 a6 3. c3 d5 4. Bd3 c5 5. exd5 exd5 6. Nf3 cxd4 7. Nxd4 Bd6 8. O-O Ne7 9. Nd2 Nbc6 10. N2b3 h6 11. f4 Bd7 12. Nxc6 bxc6 13. f5 Qc7 14. Be3 c5 15. Qf3 c4 16. f6 gxf6 17. Bxc4 Bxh2+ 18. Kh1 Be5 19. Nc5 Rg8 20. Bd3 Rg3 21. Qf2 Bh3 22. Rg1 Bf5 23. Rge1 Bxd3 24. Nxd3 Rg4 25. Qf3 h5 26. Rad1 Rb8 27. Re2 Rb5 28. Rde1 Rh4+ 29. Kg1 Bh2+ 30. Kf1 Be5 31. a4 Ra5 32. Bd4 Rh1+ 33. Bg1 Rxa4 34. g3 Rxg1+ 35. Kxg1 h4 36. Nxe5 fxe5 37. Rxe5 Re4 38. R1xe4 dxe4 39. Rxe4 hxg3 40. Qf6 a5 41. Re2 Qc5+ 42. Kg2 Qd5+ 43. Kxg3 Qc5 44. Qe5 Qg1+ 45. Kf3 Qf1+ 46. Ke3 f6 47. Qxa5 Qd1 48. c4 Kf8 49. Qc5 Qb1 50. Kf2 Qh7 51. Qxe7+ Qxe7 52. Rxe7 Kxe7 53. b4 Kd6 54. Ke3 Ke5 55. b5 Ke6 56. Kd4 f5 57. c5 f4 58. Ke4 f3 59. Kxf3 Kd5 60. c6 Kd6 61. Ke4 Kc7 62. Kd5 Kb6 63. Kd6 Kxb5 64. c7 Kc4 65. Ke5 Kc3 66. c8=Q+ Kd3 67. Qc5 Ke2 68. Qc3 Kf2 69. Kf4 Ke2 70. Qc2+ Ke1 71. Kf3 Kf1 72. Qc1# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "23.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. e3 Nf6 2. Be2 e5 3. h3 Nc6 4. d4 Bd6 5. Nf3 O-O 6. O-O exd4 7. exd4 Ne7 8. c4 c6 9. Nc3 h6 10. b3 Bc7 11. Bd3 d5 12. Qc2 Be6 13. Rb1 Re8 14. Re1 Qc8 15. Ba3 a6 16. Ne5 Nf5 17. Nf3 Nd6 18. cxd5 Nxd5 19. Nxd5 Bxd5 20. Rxe8+ Qxe8 21. Re1 Qd8 22. Re3 Qf6 23. Ne5 Qg5 24. g3 Nb5 25. Bb2 Bb6 26. Bh7+ Kh8 27. Be4 Be6 28. h4 Qe7 29. Nf3 Rd8 30. Bf5 Nxd4 31. Nxd4 Bxd4 32. Bxd4 Rxd4 33. Bxe6 fxe6 34. Qe2 Rd6 35. Kg2 Qd7 36. Qc4 Kg8 37. a4 a5 38. Qg4 c5 39. Re5 b6 40. h5 Rd3 41. Qe4 Rd4 42. Qg6 Qc6+ 43. f3 Rd2+ 44. Kh3 Qxf3 45. Qe8+ Qf8 46. Qxf8+ Kxf8 47. Rxe6 Rb2 48. Rxb6 c4 49. Ra6 cxb3 50. Rxa5 Ra2 51. Rb5 b2 52. Rb7 Kg8 53. g4 Kf8 54. a5 Kg8 55. Kg3 Kh8 56. Kf3 b1=Q 57. Rxb1 Rxa5 58. Rb8+ Kh7 59. Re8 Rb5 60. Kf4 Rb3 61. Ke4 Rg3 62. Kf4 Rc3 63. Rf8 Ra3 64. Rc8 Ra4+ 65. Kf3 Ra5 66. Kf4 Rd5 67. Rf8 Rd3 68. Rb8 Rc3 69. Rf8 Ra3 70. Re8 Ra4+ 71. Kf3 Ra5 72. Rf8 Rd5 73. Ke4 Ra5 74. Rd8 Ra1 75. Rd4 Ra8 76. Ke5 Rf8 77. Ke4 Kg8 78. Kd5 Re8 79. Kd6 Re2 80. Rf4 Rb2 81. Ke6 Rb5 82. Kd6 g6 83. hxg6 Kg7 84. Ke6 Rg5 85. Rf7+ Kxg6 86. Rf6+ Kg7 87. Rf7+ Kg8 88. Rf4 Rb5 89. Rf5 Rb4 90. g5 h5 91. Rc5 Rf4 92. Ke5 Rf1 93. Rc6 Kg7 94. Rh6 Rh1 95. Kf5 Rf1+ 96. Ke5 Rh1 97. Kf5 Rf1+ 98. Ke5 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "23.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 Nf6 2. Be2 e5 3. h3 Nc6 4. d4 Bd6 5. Nf3 exd4 6. exd4 Ne7 7. c4 c6 8. Nc3 O-O 9. O-O h6 10. Qb3 Bc7 11. d5 cxd5 12. cxd5 d6 13. Re1 Ba5 14. Bc4 a6 15. a4 Qc7 16. Be3 Qd8 17. Rad1 Nf5 18. Bf4 Qc7 19. Bd3 Kh8 20. Nd2 Kg8 21. Nc4 Rd8 22. Nxa5 Qxa5 23. Ne4 Nxe4 24. Rxe4 b5 25. Bd2 Qc7 26. Rc1 Qb6 27. Rce1 Rf8 28. Rf4 g5 29. a5 Qb7 30. Rxf5 Bxf5 31. Bxf5 Rae8 32. Rc1 Re5 33. Qd3 Rxd5 34. Qf3 Re8 35. Be4 Rxe4 36. Qxe4 b4 37. Kh2 Rb5 38. Qxb7 Rxb7 39. Rc6 Rb5 40. Rxa6 Kh7 41. Ra8 d5 42. a6 Ra5 43. Bxb4 Ra2 44. a7 g4 45. hxg4 h5 46. gxh5 d4 47. Bc5 d3 48. Rd8 Ra4 49. b4 d2 50. Rxd2 Kh6 51. Rd5 Kh7 52. b5 Rxa7 53. Bxa7 Kg7 54. Bd4+ f6 55. Rd7+ Kh6 56. g4 Kg5 57. Kg3 f5 58. f4+ Kh6 59. gxf5 Kxh5 60. Rh7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "24.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 e6 2. Be2 Be7 3. c4 Nf6 4. b3 d5 5. Nf3 O-O 6. O-O dxc4 7. bxc4 b6 8. Nc3 Bb7 9. Rb1 c5 10. d3 Nc6 11. Qd2 Rc8 12. Rd1 Bd6 13. Bb2 Qe7 14. Ba1 Rfd8 15. Qc1 Bb8 16. Qb2 Qf8 17. Nb5 Na5 18. Qc1 Qe7 19. e4 Nc6 20. Qb2 Qf8 21. h3 h6 22. a4 Ba8 23. Qc1 Kh8 24. Bc3 Ng8 25. Be1 Nge7 26. h4 Ng6 27. g3 f5 28. Bc3 f4 29. h5 Nge7 30. e5 fxg3 31. fxg3 Nf5 32. Qf4 Qe7 33. g4 Nfd4 34. Bxd4 cxd4 35. g5 Rf8 36. Qg3 Qc5 37. Nd6 Nxe5 38. Nxe5 Bxd6 39. Ng6+ Kh7 40. Qg4 Rf5 41. Rb5 Rxg5 42. Qxg5 hxg5 43. Rxc5 Rxc5 44. Bg4 e5 45. Rf1 e4 46. Nf8+ Bxf8 47. Rxf8 Bc6 48. Bf5+ Rxf5 49. Rxf5 exd3 50. Kf2 Kh6 51. Ke1 Bxa4 52. Rd5 Bc2 53. Rxd4 Kxh5 54. Rd7 a5 55. Kd2 g4 56. Rxg7 a4 57. Ke3 Bb1 58. Rh7+ Kg5 59. Ra7 g3 60. Rg7+ Kh4 61. Rh7+ Kg4 62. Rg7+ Kh3 63. Kf3 d2 64. Rxg3+ Kh4 65. Rg1 Bc2 66. Ke2 d1=Q+ 67. Rxd1 Bxd1+ 68. Kxd1 Kg3 69. Kc2 Kf4 70. Kb2 Ke4 71. Ka3 Kd4 72. Kxa4 Kxc4 73. Ka3 b5 74. Ka2 Kc3 75. Ka3 b4+ 76. Ka2 Kc2 77. Ka1 Kb3 78. Kb1 Ka3 79. Kc2 b3+ 80. Kc1 Ka2 81. Kd2 b2 82. Ke3 b1=Q 83. Kf4 Qg6 84. Ke5 Kb3 85. Kf4 Qh5 86. Ke4 Kc3 87. Kf4 Kd3 88. Kg3 Ke3 89. Kg2 Qg4+ 90. Kh2 Kf2 91. Kh1 Qg2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "24.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 e6 2. Be2 Be7 3. c4 Nf6 4. b3 d5 5. Nf3 c5 6. cxd5 Nxd5 7. Bb2 O-O 8. O-O Nc6 9. Qc1 f6 10. Nc3 Nxc3 11. dxc3 e5 12. Bc4+ Kh8 13. e4 Bg4 14. Qe3 b6 15. Nh4 Qc8 16. h3 Be6 17. Bd5 Rd8 18. Qf3 g6 19. Rad1 a5 20. Qg3 g5 21. Nf3 a4 22. Nxg5 fxg5 23. Bxc6 Qxc6 24. Qxe5+ Kg8 25. c4 Rd4 26. Rxd4 cxd4 27. Qxd4 Kf7 28. Qg7+ Ke8 29. Qh8+ Kd7 30. Rd1+ Bd6 31. Qf6 Rg8 32. e5 Rg6 33. Qf8 Bxh3 34. gxh3 axb3 35. axb3 g4 36. Rxd6+ Rxd6 37. Qxd6+ Qxd6 38. exd6 Kxd6 39. hxg4 b5 40. cxb5 Kc5 41. f4 Kxb5 42. f5 Kc5 43. Kg2 Kd5 44. Kf3 Kc5 45. Ke4 Kb4 46. f6 Kxb3 47. Be5 Kc2 48. f7 Kb3 49. f8=Q h5 50. Qc5 hxg4 51. Bc3 g3 52. Qb4+ Kc2 53. Qb2+ Kd1 54. Qd2# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "25.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 d5 2. c4 dxc4 3. Bxc4 Nf6 4. Nf3 a6 5. d4 e6 6. O-O c5 7. dxc5 Qxd1 8. Rxd1 Bxc5 9. Bd2 O-O 10. Be2 b6 11. Be1 Nbd7 12. a4 Bb7 13. Na3 Rfc8 14. Nd4 Bf8 15. f3 e5 16. Nb3 e4 17. Nd4 exf3 18. gxf3 Nd5 19. Kf2 Rc7 20. Nc4 Rac8 21. b3 Re8 22. e4 Nf4 23. Bf1 Ne5 24. Nxe5 Rxe5 25. Bd2 Ng6 26. b4 Re8 27. b5 axb5 28. axb5 Bd6 29. h3 Be5 30. Be3 Kf8 31. Ra2 Ne7 32. Nc2 Nc8 33. Na3 f5 34. f4 Bf6 35. e5 Bh4+ 36. Kg1 Bf3 37. Rda1 Be7 38. Kf2 Bd5 39. Rd2 Bf7 40. Nc2 Rc3 41. Ra8 Bh4+ 42. Kg1 Bg3 43. Bd3 Ne7 44. Rxe8+ Kxe8 45. Nd4 Bh5 46. e6 g6 47. Kg2 Be1 48. Ra2 Kf8 49. Ra8+ Kg7 50. Rd8 Rxd3 51. Nxf5+ Nxf5 52. Rxd3 Ba5 53. Rd7+ Kf6 54. Kf2 Kxe6 55. Rxh7 Kd5 56. Rb7 Nxe3 57. Kxe3 Bb4 58. f5 Bc5+ 59. Kf4 gxf5 60. Kxf5 Be8 61. h4 Bxb5 62. h5 Bd3+ 63. Kf6 Bd4+ 64. Kf7 b5 65. Rd7+ Kc5 66. Rc7+ Kd6 67. Rb7 Kc6 68. Rb8 Kc7 69. Ra8 b4 70. Ra4 Bc3 71. Ra7+ Kb6 72. Rd7 Be2 73. h6 b3 74. h7 b2 75. h8=Q Bxh8 76. Rd8 Kc7 77. Rxh8 b1=Q 78. Rh6 Qf5+ 79. Kg7 Bd3 80. Rh1 Qg6+ 81. Kh8 Qe8+ 82. Kg7 Qe7+ 83. Kg8 Bc4+ 84. Kh8 Qf8+ 85. Kh7 Bd3# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "25.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 d5 2. c4 dxc4 3. Bxc4 Nf6 4. Nf3 a6 5. O-O c5 6. d4 cxd4 7. exd4 e6 8. Nc3 Nbd7 9. d5 Nb6 10. dxe6 Qxd1 11. exf7+ Ke7 12. Rxd1 Nxc4 13. b3 Nd6 14. Ba3 Ke6 15. Rxd6+ Bxd6 16. Ng5+ Kf5 17. Bxd6 Bd7 18. Nf3 Ke6 19. f8=Q Raxf8 20. Bxf8 Rxf8 21. Re1+ Kd6 22. Rd1+ Ke7 23. Nd4 Rc8 24. Nce2 Nd5 25. h4 b6 26. f3 Kd6 27. Kf2 g6 28. Rd2 Kc5 29. Ng3 Kd6 30. Nde2 Ke5 31. f4+ Ke6 32. Ne4 h5 33. Kf3 Rf8 34. g3 Re8 35. g4 hxg4+ 36. Kxg4 Rf8 37. Kg5 Be8 38. Nd4+ Kd7 39. Ng3 Kd6 40. f5 Rg8 41. f6 Rf8 42. h5 gxh5 43. Ngf5+ Kd7 44. Nf3 Rg8+ 45. Ng7 Kd6 46. Kf5 h4 47. Nxe8+ Rxe8 48. f7 Rf8 49. Kg6 h3 50. Kg7 Ra8 51. Ng5 Ke5 52. f8=Q Rxf8 53. Kxf8 b5 54. Nxh3 a5 55. Ke8 Nf6+ 56. Ke7 Ne4 57. Rc2 b4 58. Kd7 Nc3 59. Kc6 a4 60. Kc5 axb3 61. axb3 Ke4 62. Nf2+ Kf3 63. Nd3 Ke3 64. Nxb4 Ne4+ 65. Kc6 Ng5 66. Nd5+ Kf3 67. b4 Nf7 68. b5 Nd8+ 69. Kd7 Nf7 70. Kc7 Ke4 71. Nb4 Ng5 72. Rc4+ Kf3 73. b6 Nf7 74. b7 Ne5 75. Rc5 Ng4 76. b8=Q Nf2 77. Rf5+ Kg4 78. Rxf2 Kg3 79. Rf7 Kh3 80. Qg8 Kh4 81. Rh7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "26.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 g6 2. Nf3 d5 3. Nc3 a6 4. Qd3 Nc6 5. a3 Nf6 6. g3 Bf5 7. Qd1 Ne4 8. Nh4 Nxc3 9. bxc3 Bg4 10. Bg2 Bg7 11. O-O Na5 12. f3 Bd7 13. e4 dxe4 14. fxe4 O-O 15. e5 c5 16. Nf3 cxd4 17. cxd4 Rc8 18. a4 Rc4 19. Bd2 Rxa4 20. e6 fxe6 21. Rxa4 Bxa4 22. Qe1 Bxd4+ 23. Kh1 Nc6 24. Qxe6+ Kg7 25. Bf4 Bf6 26. Qe3 Re8 27. Bh6+ Kh8 28. c4 Qd7 29. h3 b5 30. cxb5 axb5 31. Kh2 b4 32. Qf4 Bc2 33. Ne1 Bf5 34. Bxc6 Qxc6 35. Qxb4 Qe6 36. Ng2 Bxh3 37. Re1 Qf5 38. Nh4 Qd7 39. Nf3 Rc8 40. Rc1 Rxc1 41. Bxc1 Bf1 42. g4 Qd5 43. Bh6 Be5+ 44. Bf4 Qxf3 45. Bxe5+ Kg8 46. Qd2 Be2 47. Qa2+ Kf8 48. Qa7 Qxg4 49. Qa8+ Kf7 50. Qd5+ Qe6 51. Qd4 g5 52. Qf2+ Kg6 53. Qxe2 Kf5 54. Qd3+ Kxe5 55. Qxh7 Kf4 56. Qc2 Qe3 57. Qa4+ Kf3 58. Qc6+ Kg4 59. Qc8+ e6 60. Kg2 Qe2+ 61. Kg1 Kf4 62. Qd8 e5 63. Qf6+ Kg4 64. Qe7 Qe1+ 65. Kg2 Qd2+ 66. Kg1 Kf3 67. Qf7+ Qf4 68. Qb7+ e4 69. Qb2 Qg3+ 70. Kf1 Qh3+ 71. Kg1 Qg4+ 72. Kf1 Kg3 73. Qg2+ Kh4 74. Qb2 Kh3 75. Qh8+ Kg3 76. Ke1 Qf4 77. Qd4 e3 78. Qd3 Qf2+ 79. Kd1 g4 80. Kc1 Qf3 81. Kc2 Kf2 82. Qd4 g3 83. Kb3 g2 84. Qh4+ Kf1 85. Ka4 g1=Q 86. Qd4 Qgg4 87. Qxg4 Qxg4+ 88. Kb5 e2 89. Kc6 e1=Q 90. Kb7 Qe7+ 91. Ka6 Qa4+ 92. Kb6 Qea7# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "26.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. d4 g6 2. Nf3 d5 3. Nc3 a6 4. Qd3 Nc6 5. Bf4 Nf6 6. O-O-O Bg7 7. h3 b5 8. g4 b4 9. Na4 h5 10. Ne5 Nxe5 11. dxe5 Ne4 12. Qe3 Qd7 13. b3 g5 14. Bh2 Qc6 15. f3 Nc3 16. Nxc3 bxc3 17. Rd3 hxg4 18. fxg4 Bb7 19. Bg2 Qb5 20. Rhd1 e6 21. a4 Qb4 22. Rxc3 d4 23. Rxd4 Qa3+ 24. Kb1 Bxg2 25. Rxc7 O-O 26. Qxg5 Rac8 27. Rxc8 Rxc8 28. Qe3 Bd5 29. Bf4 Rb8 30. Qd3 Bxb3 31. Rd8+ Rxd8 32. Qxd8+ Bf8 33. Qg5+ Kh7 34. Qh5+ Kg7 35. Qg5+ Kh7 36. Qh5+ Kg7 37. Qg5+ Kh8 38. Qh5+ Kg8 39. Qg5+ Kh7 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "27.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 Nf6 2. b3 d5 3. f4 c5 4. Bb5+ Nbd7 5. Nf3 e6 6. O-O Bd6 7. Bb2 O-O 8. Be2 a6 9. c4 Qc7 10. cxd5 exd5 11. a4 Re8 12. Na3 Rb8 13. Ra2 Qb6 14. Kh1 Bc7 15. Ba1 Ne4 16. Kg1 Ndf6 17. Ne5 Be6 18. d3 Nd6 19. Rb2 Nd7 20. Nf3 c4 21. Nd4 c3 22. Ra2 Nf5 23. Nxf5 Bxf5 24. Nc2 Rxe3 25. a5 Qc5 26. Kh1 Re7 27. b4 Qd6 28. Nd4 Bg6 29. Bxc3 Rbe8 30. g3 h6 31. b5 Qc5 32. Ba1 Qd6 33. b6 Bd8 34. f5 Bh7 35. Nb3 Qb4 36. Bd4 Qb5 37. Rd2 Nf6 38. g4 Kh8 39. Bf3 Nd7 40. Bg2 f6 41. h3 Bg8 42. Qc2 Re1 43. Rf2 Nb8 44. Qc3 Rxf1+ 45. Bxf1 Be7 46. Re2 Nc6 47. Bc5 d4 48. Nxd4 Nxd4 49. Bxd4 Bb4 50. Qb2 Rxe2 51. Qxe2 Bxa5 52. Qe3 Bd5+ 53. Bg2 Bb4 54. h4 Qc6 55. Be4 Bxe4+ 56. dxe4 a5 57. g5 hxg5 58. hxg5 fxg5 59. Kg1 Be7 60. e5 Kg8 61. Qb3+ Kf8 62. Qd3 a4 63. Qe3 Qd5 64. Qc3 a3 65. f6 gxf6 66. exf6 Bd6 67. Qc8+ Kf7 68. Qd7+ Kg6 69. Qg7+ Kf5 70. f7 Kg4 71. Qf6 a2 72. Qf2 Bc5 73. Qe2+ Qf3 74. Qxf3+ Kxf3 75. Kh2 Bd6+ 76. Kh3 g4+ 77. Kh4 g3 78. Be5 Be7+ 79. Kh5 g2 80. Kh6 g1=Q 81. Kh7 Bf8 82. Bc3 a1=Q 83. Bxa1 Qxa1 84. Kg6 Qe5 85. Kh7 Qg7# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "27.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 Nf6 2. b3 d5 3. f4 c5 4. Bb5+ Nbd7 5. Nf3 g6 6. Bb2 Bg7 7. O-O O-O 8. Be2 b6 9. c4 dxc4 10. bxc4 Bb7 11. d3 Re8 12. Qc1 Rb8 13. a4 Bxf3 14. Bxf3 e5 15. Nc3 exf4 16. exf4 Nf8 17. Nb5 a6 18. Na7 Qxd3 19. Nc6 Rbc8 20. a5 Qd7 21. Rd1 Qe6 22. Re1 Qd7 23. Ne5 Qc7 24. Bc3 bxa5 25. Bxa5 Qd6 26. Rd1 Qe6 27. Bc3 h5 28. Qc2 Rcd8 29. Re1 Qd6 30. Bc6 Rxe5 31. fxe5 Qxc6 32. exf6 Bxf6 33. Bxf6 Qxf6 34. Rf1 Qc6 35. Qf2 Rd7 36. Qf4 Ne6 37. Qb8+ Kh7 38. Qe5 Ra7 39. Rf6 a5 40. h4 Qe8 41. Kh2 a4 42. Rb1 Ng7 43. Qxc5 a3 44. Qxa7 Qe5+ 45. g3 Qxf6 46. Rb7 Kg8 47. Rb3 Kh7 48. Rxa3 Qb2+ 49. Kh3 Qb1 50. Qf2 Qh1+ 51. Qh2 Qc1 52. Ra7 Kg8 53. Qg2 Nf5 54. Kh2 Ne3 55. Qe2 Kf8 56. Ra8+ Kg7 57. Re8 Ng4+ 58. Kg2 Qc3 59. Re4 Kf8 60. Rf4 Qc1 61. Rd4 Ne3+ 62. Kf2 Ng4+ 63. Rxg4 hxg4 64. Qxg4 Qb2+ 65. Qe2 Qc3 66. Kg2 Kg7 67. Kh3 Qf6 68. Qc2 g5 69. hxg5 Qxg5 70. Qc3+ f6 71. c5 Qd5 72. g4 Qc6 73. Kg3 Qc7+ 74. Kf3 Qc6+ 75. Ke3 Kf7 76. Qb3+ Kg7 77. Qb6 Qg2 78. Qc7+ Kg6 79. Qd6 Qxg4 80. c6 Qg1+ 81. Kd2 Qb6 82. Kc2 Qf2+ 83. Kd3 Qb6 84. Qe6 Qb1+ 85. Kd4 Qb4+ 86. Kd5 Qd2+ 87. Kc5 Qd8 88. Kc4 Qa5 89. Qe7 Qa6+ 90. Kd5 Qd3+ 91. Ke6 Qc4+ 92. Kd7 Qd5+ 93. Qd6 Qf7+ 94. Kc8 Qg8+ 95. Qd8 Qe6+ 96. Qd7 Qg8+ 97. Kc7 Kg5 98. Qd3 Kf4 99. Kb7 Qg2 100. Qd4+ Kg3 101. Kb6 Qc2 102. Qd6+ Kh3 103. c7 f5 104. Qh6+ Kg3 105. Qg6+ Kf2 106. Kb7 Qe4+ 107. Qc6 Qe7 108. Kb6 Qb4+ 109. Qb5 Qd6+ 110. Kb7 Qe7 111. Qxf5+ Ke2 112. Kc6 Qe8+ 113. Kd6 Qa4 114. c8=Q Qd4+ 115. Ke6 Qb6+ 116. Kf7 Qa7+ 117. Kf6 Qd4+ 118. Qe5+ Qxe5+ 119. Kxe5 Kd3 120. Qc1 Ke2 121. Qc3 Kf1 122. Kf4 Ke2 123. Qc2+ Ke1 124. Kf3 Kf1 125. Qb1# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "28.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. a3 Nf6 3. g3 Nbd7 4. Bg2 e6 5. O-O Bd6 6. d3 O-O 7. c4 c6 8. Nc3 e5 9. cxd5 cxd5 10. e3 Re8 11. h3 a6 12. Nh4 Be7 13. Nf5 Bf8 14. e4 d4 15. Ne2 a5 16. f4 Qb6 17. Kh1 Qa6 18. g4 Nc5 19. fxe5 Nfd7 20. e6 fxe6 21. Nfxd4 Nxd3 22. Rb1 N7e5 23. Be3 Bd7 24. Nf4 Rac8 25. Nxd3 Nxd3 26. Rf3 Ne5 27. Bf1 b5 28. Rg3 Qa8 29. Bg2 b4 30. axb4 Bxb4 31. g5 Ng6 32. Rg4 Qb8 33. Nf3 Red8 34. Bf1 e5 35. Rg1 Bc6 36. Qb3+ Kh8 37. Rg4 Qb7 38. Qc4 Nf4 39. Qa6 Bxe4 40. Qxb7 Bxb7 41. Rg3 Nh5 42. Kh2 Bd6 43. Rd1 Nxg3 44. Kxg3 e4+ 45. Rxd6 Rxd6 46. Nd4 Rcd8 47. Nf5 Rd5 48. Nh4 Rc8 49. g6 Rc2 50. Kf4 Rd1 51. Bb5 Rxb2 52. Bc4 a4 53. gxh7 Kxh7 54. Nf5 Rc2 55. Be6 a3 56. Ne7 a2 57. Bg8+ Kh8 58. Bxa2 Rf1+ 59. Ke5 Rxa2 60. Ng6+ Kh7 61. Nf4 Rf3 62. Bc5 e3 63. Ne6 Rg2 64. Bb4 Rf1 65. Kd6 Bc8 66. Nd8 Bxh3 67. Ke7 g5 68. Nf7 g4 69. Ke8 e2 70. Ke7 e1=Q+ 71. Bxe1 Rxe1+ 72. Kd6 Rf2 73. Ng5+ Kg6 74. Ne6 g3 75. Nc7 g2 76. Na6 Rc2 77. Nc5 g1=Q 78. Kc6 Qxc5+ 79. Kb7 Rb2+ 80. Ka6 Ra1# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "28.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. a3 Nf6 3. g3 Nbd7 4. Bg2 e6 5. O-O Be7 6. d3 O-O 7. Re1 e5 8. Nbd2 e4 9. Nd4 e3 10. fxe3 Nb6 11. c3 c5 12. Nc2 Be6 13. a4 a5 14. e4 dxe4 15. Nxe4 Nxe4 16. Bxe4 Qd7 17. Ne3 f5 18. Bf3 Rad8 19. Ng2 Kh8 20. Qc2 Kg8 21. Nf4 Bf7 22. e4 g5 23. Ng2 fxe4 24. Bxe4 Bd5 25. Bxd5+ Nxd5 26. Be3 Rf3 27. Rad1 Qf5 28. Qe2 Qg4 29. Bf2 Rdf8 30. d4 Qd7 31. Be3 Qc6 32. Qc4 R8f7 33. Re2 Qf6 34. Bf4 gxf4 35. Qxd5 fxg3 36. Ree1 cxd4 37. hxg3 dxc3 38. bxc3 Rxg3 39. Rf1 Qg6 40. Kh2 Rg4 41. Rxf7 Qxf7 42. Ne3 Qxd5 43. Nxd5 Bd6+ 44. Kh3 Rg3+ 45. Kh4 Kf7 46. Nb6 Rg6 47. Nc4 Be7+ 48. Kh3 Rg5 49. Nd6+ Bxd6 50. Rxd6 Rc5 51. Kg2 Rxc3 52. Rd7+ Ke6 53. Rxb7 Rc4 54. Rxh7 Rxa4 55. Kf3 Kd5 56. Ke2 Kc4 57. Rh4+ Kb3 58. Rxa4 Kxa4 59. Kd2 Kb3 60. Kc1 Kc3 61. Kb1 Kb4 62. Kc2 Kc4 63. Kb1 Kc5 64. Ka2 Kb6 65. Kb3 Kc6 66. Kb2 Kb6 67. Kb3 Kc6 68. Kb2 Kb6 69. Kb3 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "29.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. a3 c6 3. d4 Bf5 4. c3 h6 5. e3 Nf6 6. Bd3 Bxd3 7. Qxd3 e6 8. Nbd2 Be7 9. O-O O-O 10. e4 c5 11. e5 Nfd7 12. b4 c4 13. Qb1 a5 14. b5 a4 15. Re1 Ra5 16. Qb2 Nb6 17. Nf1 Qd7 18. Rb1 Nc8 19. Ng3 Rd8 20. Nh5 Qe8 21. Qd2 Bf8 22. Qf4 Nd7 23. Qh4 Qe7 24. Qg4 g6 25. h4 Na7 26. Ng3 Kh8 27. h5 g5 28. b6 Nb5 29. Ra1 Ra6 30. Nxg5 Nxc3 31. Nf3 Rxb6 32. Qf4 Rc8 33. Bd2 Rb3 34. Re3 Nb5 35. Bb4 Qe8 36. Nh2 c3 37. Ng4 c2 38. Ree1 Kh7 39. Kh2 Rc4 40. Bxf8 Qxf8 41. Nf5 Nxd4 42. Nxd4 Rd3 43. Re4 Rd1 44. Nxc2 Rxe4 45. Qxe4+ dxe4 46. Rxd1 Qg7 47. Rxd7 Qxg4 48. Rxf7+ Kg8 49. Rc7 Qxh5+ 50. Kg1 Qxe5 51. Rxb7 Qc3 52. Ne3 Qxa3 53. Kh2 Qd6+ 54. g3 Qa6 55. Rb2 a3 56. Ra2 Qa4 57. Nc2 Qb3 58. Rxa3 Qxc2 59. Ra8+ Kg7 60. Kg1 Qd1+ 61. Kh2 Qf3 62. Ra2 Kf6 63. Rd2 e5 64. Kg1 Kf5 65. Rd6 e3 66. fxe3 Qxg3+ 67. Kf1 Qf3+ 68. Kg1 Qxe3+ 69. Kf1 e4 70. Rd8 Qf3+ 71. Ke1 Kg4 72. Rg8+ Kh3 73. Rg6 h5 74. Rc6 e3 75. Rc2 Kg4 76. Rc4+ Kg3 77. Rc2 Qf2+ 78. Rxf2 exf2+ 79. Ke2 h4 80. Kd3 f1=Q+ 81. Kd4 Qb5 82. Ke4 h3 83. Ke3 Qc4 84. Kd2 h2 85. Kd1 h1=Q+ 86. Kd2 Qhc1# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "29.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. a3 c6 3. d4 Bf5 4. c3 h6 5. e3 Nf6 6. Bd3 Bxd3 7. Qxd3 e6 8. Nbd2 Be7 9. O-O O-O 10. b3 Nbd7 11. c4 Re8 12. Bb2 Bd6 13. e4 e5 14. dxe5 Nxe5 15. Bxe5 Bxe5 16. Nxe5 Rxe5 17. exd5 cxd5 18. c5 Qe7 19. Nf3 Re4 20. Rac1 a5 21. Rfd1 Re8 22. Qb5 Re2 23. b4 axb4 24. axb4 Qc7 25. Rb1 R2e4 26. h3 R8e7 27. Nd4 Qf4 28. g3 Qg5 29. Qd3 Nd7 30. Qb3 Qe5 31. Nf3 Qh5 32. Rxd5 Qxh3 33. b5 Re3 34. Qd1 Rc3 35. Rc1 Rxc1 36. Qxc1 Re8 37. c6 Nf6 38. Re5 Rc8 39. Qc5 bxc6 40. bxc6 Qg4 41. Kg2 Qa4 42. Nd4 Qa2 43. Nf5 Kh7 44. Ne7 Rc7 45. Qd6 Qa7 46. Re3 Ng4 47. Re2 Nf6 48. Qd3+ g6 49. Qd6 Kg7 50. Qe5 h5 51. Re4 Qa8 52. Qxc7 Nxe4 53. Qe5+ Nf6 54. Kg1 h4 55. gxh4 Qa4 56. c7 Qd1+ 57. Kg2 Qg4+ 58. Qg3 Qe4+ 59. Qf3 Qxe7 60. c8=Q Qb4 61. Qfa8 Qg4+ 62. Qxg4 Nxg4 63. Qe4 Nh6 64. Qe5+ Kf8 65. Kf3 Ng8 66. Qh8 f6 67. Ke4 Kf7 68. Qh7+ Kf8 69. Kd5 f5 70. Ke6 Nh6 71. Qxh6+ Kg8 72. Kf6 f4 73. Qg7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "30.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. e3 Nf6 3. Nf3 c6 4. c4 Nbd7 5. Nc3 e6 6. Be2 Bd6 7. O-O O-O 8. b3 b6 9. Qc2 Bb7 10. Rd1 c5 11. a4 a6 12. Ba3 Rc8 13. Rab1 Re8 14. dxc5 Nxc5 15. b4 Nce4 16. Nxe4 Nxe4 17. Bd3 Qe7 18. Bxe4 dxe4 19. Nd2 Bd5 20. Qb3 Bc6 21. Nf1 Ba8 22. Bb2 Bxb4 23. Bxg7 Kxg7 24. Qxb4 Qxb4 25. Rxb4 a5 26. Rxb6 Rxc4 27. Ng3 Bc6 28. h4 Bxa4 29. Rdd6 Ra8 30. Ra6 Rcc8 31. Nxe4 h6 32. Rdb6 Bc2 33. Nd6 Bd3 34. Rxa8 Rxa8 35. Rb3 Be2 36. Ra3 Kf6 37. Ra4 Bd1 38. Ra1 Bc2 39. Ra2 Bb3 40. Ra3 a4 41. Ne4+ Ke7 42. Nc5 Bc2 43. Ra2 Bd1 44. Ra1 Ra5 45. Rxd1 Rxc5 46. Ra1 Rc4 47. h5 Kd6 48. Kf1 Kc5 49. Ke2 Kb4 50. Rb1+ Kc3 51. Rc1+ Kb3 52. Kd1 a3 53. Rxc4 Kxc4 54. Kc2 f5 55. e4 f4 56. e5 a2 57. Kb2 Kd3 58. Kxa2 Ke2 59. g4 fxg3 60. fxg3 Kf3 61. Kb3 Kxg3 62. Kc4 Kh4 63. Kc5 Kg4 64. Kc4 Kxh5 65. Kd3 Kg4 66. Ke4 h5 67. Ke3 Kf5 68. Kf2 Kf4 69. Kg2 Kxe5 70. Kh3 Kf5 71. Kh4 Kg6 72. Kg3 e5 73. Kf2 Kf5 74. Ke1 e4 75. Kd1 h4 76. Ke2 Kf4 77. Kd2 h3 78. Kc3 h2 79. Kd4 h1=Q 80. Kc5 e3 81. Kd4 Qc6 82. Kd3 Kf3 83. Kd4 e2 84. Kd3 e1=Q 85. Kd4 Qee4# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "30.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. e3 Nf6 3. Nf3 c6 4. c4 Nbd7 5. Bd3 g6 6. cxd5 cxd5 7. Nc3 Bg7 8. Qb3 Nb6 9. a4 O-O 10. a5 Nc4 11. Nxd5 Nxa5 12. Nxe7+ Qxe7 13. Rxa5 b6 14. Re5 Be6 15. O-O Qd6 16. Qd1 a5 17. e4 Nd7 18. Rg5 Rfd8 19. Be3 Nc5 20. Bc2 Qe7 21. Qe2 Bxd4 22. Nxd4 Rxd4 23. Rxg6+ hxg6 24. Bxd4 Qg5 25. f4 Qh5 26. Qb5 Nb3 27. Qxh5 gxh5 28. Bxb6 Rb8 29. Be3 Rc8 30. Bd1 Bc4 31. Rf3 a4 32. Rg3+ Kf8 33. f5 Ke7 34. e5 Bd5 35. Bxh5 Nc5 36. Rg7 Ne4 37. f6+ Nxf6 38. Bg5 Rc2 39. exf6+ Kd6 40. g4 Rg2+ 41. Kf1 Rxb2 42. Bxf7 a3 43. Bf4+ Kc6 44. Bxd5+ Kxd5 45. Ra7 Rb6 46. Bg5 Ke6 47. f7 Rb1+ 48. Kg2 Rb8 49. Re7+ Kd5 50. Bf6 Rf8 51. g5 a2 52. Ba1 Kd6 53. Ra7 Rxf7 54. Rxf7 Kd5 55. g6 Ke4 56. g7 Kd5 57. g8=Q Kc4 58. Qc8+ Kd5 59. Rf6 Ke4 60. Qc3 Kd5 61. Qc6# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "31.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 e6 2. c3 d5 3. Bd3 Bd6 4. Nf3 Nd7 5. Qe2 Nc5 6. e5 Nxd3+ 7. Qxd3 Bf8 8. Qe2 a5 9. O-O b6 10. d3 Ne7 11. c4 Bb7 12. Nc3 Qd7 13. h3 d4 14. Nb5 Nf5 15. b3 c6 16. Na3 Bb4 17. g4 Ne7 18. Ng5 h5 19. gxh5 Nf5 20. Ne4 O-O-O 21. c5 b5 22. Nb1 f6 23. a3 Bc3 24. Nbxc3 dxc3 25. Nd6+ Nxd6 26. exd6 Qf7 27. h6 Rdg8 28. b4 g5 29. Kh2 Rxh6 30. Rg1 e5 31. Rg3 Rgh8 32. Be3 Qe6 33. Qf1 f5 34. Bxg5 f4 35. Rf3 Rg6 36. Be7 Qg4 37. Qh1 Kb8 38. d7 Qxd7 39. Bd6+ Rxd6 40. cxd6 Qxd6 41. bxa5 c5 42. Rc1 b4 43. Qd1 Ka7 44. axb4 cxb4 45. Qe2 Rc8 46. a6 Bxf3 47. Qxf3 Rc7 48. Kg2 Qd4 49. Qd1 Qd5+ 50. Kh2 b3 51. h4 c2 52. Qd2 Qd6 53. Qe2 b2 54. Rxc2 b1=Q 55. Rxc7+ Qxc7 56. Qg4 Qf1 57. Qg2 Qxg2+ 58. Kxg2 Qc6+ 59. Kh2 Qf3 60. Kg1 Qxd3 61. h5 Qh3 62. f3 Qg3+ 63. Kf1 Qxf3+ 64. Ke1 Qg2 65. Kd1 f3 66. Kc1 Qe2 67. h6 f2 68. h7 f1=Q# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "31.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 e6 2. c3 d5 3. Bd3 Bd6 4. Nf3 Nd7 5. exd5 exd5 6. O-O Ne7 7. Bc2 Nf6 8. d4 O-O 9. Re1 h6 10. Ne5 Bf5 11. Nd2 Qc8 12. Nf1 Ng6 13. Ba4 Rd8 14. Ng3 Be6 15. Bc2 Bxe5 16. dxe5 Ne4 17. Nf1 Bf5 18. Ne3 Be6 19. f3 Ng5 20. Rf1 d4 21. cxd4 Nf4 22. d5 Nxd5 23. Nxd5 Rxd5 24. Qe1 Bf5 25. Bb3 Rd3 26. Bc4 Rd8 27. Bxg5 hxg5 28. Qe3 Qd7 29. Qxg5 Qd4+ 30. Kh1 Qxc4 31. Qxf5 Rd5 32. Rac1 Qb5 33. f4 c6 34. b3 Qe2 35. Rce1 Qxa2 36. Qg4 Rd4 37. Re3 Re8 38. Rg3 g6 39. Rh3 Qa6 40. Rg1 Re6 41. Qh4 Kf8 42. Qg5 f6 43. exf6 Ke8 44. Rh7 Rd7 45. Qxg6+ Kd8 46. Rxd7+ Kxd7 47. Qf7+ Kd6 48. Rd1+ Kc5 49. Qxe6 Kb6 50. f7 Qa3 51. Qd6 Qxd6 52. Rxd6 a5 53. f8=Q a4 54. bxa4 Ka5 55. f5 Kxa4 56. f6 Kb5 57. Qe7 Kb6 58. g4 Ka6 59. g5 b6 60. Qc7 Ka5 61. Rxc6 Kb5 62. Rxb6+ Ka4 63. Qa7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "32.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. d4 c6 2. c4 d5 3. Nc3 a6 4. e3 g6 5. Nf3 Nf6 6. Bd3 Bg7 7. O-O O-O 8. Bd2 dxc4 9. Bxc4 b5 10. Bd3 Nbd7 11. a4 b4 12. Ne4 a5 13. Qb3 Nxe4 14. Bxe4 Bb7 15. Rac1 Rc8 16. Rc2 Nf6 17. Bd3 c5 18. Rfc1 cxd4 19. Rxc8 Bxc8 20. Nxd4 Bb7 21. Qc2 Qa8 22. Qc7 Rc8 23. Qxe7 Rxc1+ 24. Bxc1 Bxg2 25. Be2 Bd5 26. Qc7 Ne8 27. Qd7 h5 28. Bb5 Nf6 29. Qc7 h4 30. Nc6 Ne4 31. Ne7+ Kh7 32. Bc6 Bxc6 33. Qxc6 Qxc6 34. Nxc6 Nc5 35. Nxa5 Nxa4 36. Bd2 Nxb2 37. Bxb4 g5 38. h3 f5 39. Nc6 Bf6 40. Ne7 Nd3 41. Bd6 Bxe7 42. Bxe7 Ne1 43. Kf1 Nf3 44. Kg2 g4 45. e4 Kg6 46. exf5+ Kxf5 47. Bd8 Ne1+ 48. Kh2 Nf3+ 49. Kg2 Ne1+ 50. Kh2 Nf3+ 51. Kg2 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "32.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 c6 2. c4 d5 3. Nc3 a6 4. e3 g6 5. Nf3 Nf6 6. a4 Bg7 7. Be2 O-O 8. O-O Nbd7 9. cxd5 cxd5 10. a5 Nb8 11. Ne5 Bf5 12. Qb3 Bc8 13. Bd2 Nc6 14. Nxc6 bxc6 15. Na4 Ne4 16. Bb4 Bd7 17. Qa3 Bf6 18. f3 Ng5 19. Nb6 Rb8 20. Bxa6 h5 21. Bd3 Be6 22. Rfc1 h4 23. Rxc6 h3 24. f4 Ne4 25. Bxe4 dxe4 26. Bc5 Bh4 27. a6 Bd5 28. Qa4 Ra8 29. Nxa8 Qxa8 30. Rb6 Qc8 31. Qc2 Kg7 32. a7 Qc7 33. gxh3 Ra8 34. b4 Kh7 35. Rba6 Qd7 36. Qg2 Qb5 37. Qg4 Bf6 38. Qd1 Kg7 39. R6a5 Qd7 40. Qg4 Be6 41. Qg2 Bc4 42. f5 Kh6 43. fxg6 fxg6 44. Kh1 Bf7 45. b5 Kg7 46. b6 Kh6 47. Rg1 Kh7 48. Raa1 Qd5 49. h4 Qb7 50. Qg4 Rg8 51. h5 g5 52. Qf5+ Kh6 53. h4 Qd5 54. hxg5+ Bxg5 55. Qxd5 Bxd5 56. Bxe7 Bxe3 57. Rxg8 Bxd4 58. Rg6+ Kh7 59. a8=Q Bxa8 60. Rxa8 Be5 61. b7 e3 62. Bf6 Bxf6 63. b8=Q Bd8 64. Qxd8 e2 65. Qg8# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "33.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. Nf3 g6 3. h3 d5 4. Nc3 Qd6 5. a4 Bg7 6. Be3 O-O 7. g3 Ne4 8. Nxe4 dxe4 9. Nd2 f5 10. c3 Nc6 11. Bg2 e5 12. Nc4 Qe6 13. Nxe5 Nxe5 14. dxe5 Bxe5 15. O-O Qf7 16. a5 Be6 17. Qa4 Bd6 18. a6 Bb3 19. Qb5 bxa6 20. Qa5 Bc4 21. Rfe1 Rfb8 22. b4 Rb7 23. Qa4 Rd8 24. Qc6 Rbb8 25. Qa4 c6 26. Rac1 Be5 27. Qxc6 Bb5 28. Qc5 Bd6 29. Qxa7 Rb7 30. Qd4 Bc7 31. Bxe4 Rxd4 32. Bxb7 Rd7 33. c4 Bxc4 34. Bc6 f4 35. gxf4 Rd8 36. f5 gxf5 37. Bg5 Rd6 38. Be8 Qxe8 39. Rxc4 Rc6 40. Rec1 Rxc4 41. Rxc4 Bb6 42. Kf1 Qd7 43. Rf4 h6 44. Bh4 Qd1+ 45. Kg2 Qxe2 46. Bg3 Qc2 47. Kh2 Bc7 48. Rf3 Qe4 49. Re3 Bxg3+ 50. Rxg3+ Kh7 51. Rb3 Qe5+ 52. Rg3 Qf4 53. Kg2 Qxb4 54. Rf3 f4 55. Kh2 a5 56. Rd3 a4 57. Rd7+ Kg6 58. Kg2 a3 59. Ra7 Qb3 60. Ra6+ Kg5 61. h4+ Kh5 62. Kh2 Qb4 63. Re6 f3 64. Re3 Qg4 65. Rxf3 Qxf3 66. Kg1 a2 67. Kh2 Kxh4 68. Kg1 a1=Q+ 69. Kh2 Qxf2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "33.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. Nf3 g6 3. h3 d5 4. Nc3 Qd6 5. g3 Bg7 6. Bg2 c6 7. O-O O-O 8. Bf4 Qd8 9. Re1 Ne4 10. Qc1 Nxc3 11. bxc3 Bf5 12. Nd2 c5 13. e4 dxe4 14. d5 Bxc3 15. Rb1 Na6 16. g4 Bc8 17. Rb3 Bd4 18. Nxe4 Nb4 19. c4 b5 20. cxb5 Nxd5 21. Bh6 Re8 22. Nxc5 e5 23. Be3 Nxe3 24. Bxa8 Nd5 25. Bxd5 Qxd5 26. Ne4 Kg7 27. Qc6 Qd8 28. Rd3 Bd7 29. Qd5 Be6 30. Qxd8 Rxd8 31. a4 Rc8 32. Ng5 Bd5 33. Nf3 Bxf3 34. Rxf3 Rc4 35. Ra3 Rc2 36. Rf1 Rb2 37. h4 f5 38. gxf5 gxf5 39. Rg3+ Kf6 40. Rg8 e4 41. h5 Ke5 42. Rh8 h6 43. Rxh6 e3 44. Rc6 exf2+ 45. Kg2 Re2 46. h6 Re4 47. h7 Rh4 48. Rc7 Kd6 49. Rf7 Rh5 50. a5 Rg5+ 51. Kf3 Rh5 52. b6 axb6 53. a6 Ke6 54. a7 Rh3+ 55. Kg2 Ra3 56. Rb7 f4 57. Rxf2 Kf5 58. Rf3 Ra2+ 59. Kh3 Be5 60. Re7 Bf6 61. Rf7 Kg6 62. Rxf6+ Kxh7 63. Rf7+ Kh6 64. R3xf4 Kg6 65. Rb7 Kg5 66. Rf8 Ra3+ 67. Kg2 Ra2+ 68. Kf3 Ra3+ 69. Ke4 Ra4+ 70. Ke5 Ra5+ 71. Kd6 Ra1 72. a8=Q Rxa8 73. Rxa8 Kf4 74. Re8 Kg5 75. Ke5 Kg4 76. Rf8 Kg5 77. Rg7+ Kh6 78. Kf6 Kh5 79. Rh8# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "34.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. g3 g6 3. a4 Nf6 4. Bg2 a5 5. c4 d4 6. O-O Bg7 7. d3 O-O 8. Ne5 Na6 9. f4 Nd7 10. Nxd7 Qxd7 11. Nd2 Rb8 12. Nf3 c5 13. Bd2 Nb4 14. b3 Qc7 15. Rc1 Rd8 16. Qe1 Bh6 17. h3 Re8 18. Bxb4 axb4 19. Qf2 e5 20. Ng5 exf4 21. gxf4 Re3 22. Qh4 Bxg5 23. fxg5 Bf5 24. Bf3 Rbe8 25. Rcd1 R8e5 26. Qg3 Bd7 27. h4 Bc6 28. Rde1 h6 29. gxh6 Qe7 30. Rb1 Kh7 31. Rf2 Rf5 32. Rbf1 b6 33. Qh2 Bxf3 34. Rxf3 Rfxf3 35. Rxf3 Rxf3 36. exf3 Qe1+ 37. Kg2 Qe2+ 38. Kg3 Qxd3 39. a5 bxa5 40. Qa2 Qf5 41. Qxa5 Qe5+ 42. Kg2 Kxh6 43. Qa8 Kg7 44. Qa1 Qe3 45. Qa2 Qc3 46. f4 d3 47. Qf2 d2 48. Qg1 Qc2 49. Qa1+ Kh7 50. Kf3 d1=Q+ 51. Qxd1 Qxd1+ 52. Ke4 Qd4+ 53. Kf3 Qd3+ 54. Kf2 Qxb3 55. Ke1 Qxc4 56. Kd2 Qxf4+ 57. Kc2 Qxh4 58. Kb3 g5 59. Ka4 g4 60. Ka5 b3 61. Ka4 b2 62. Kb5 b1=Q+ 63. Kxc5 Qe7+ 64. Kc4 Qee4+ 65. Kc5 Qbb4# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "34.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. g3 g6 3. a4 Nf6 4. Bg2 a5 5. d4 Bg7 6. O-O O-O 7. c4 c6 8. cxd5 cxd5 9. Qb3 Ra6 10. Nc3 Rb6 11. Nb5 Be6 12. Bf4 Ne4 13. Rfc1 Na6 14. Ng5 Nxg5 15. Bxg5 Rc6 16. Bd2 h5 17. e3 h4 18. gxh4 Bf6 19. h5 gxh5 20. Kh1 Bh4 21. e4 dxe4 22. Qe3 f5 23. Rg1 Bd5 24. Qh3 e6 25. Bxe4+ Kf7 26. Bxd5 Qxd5+ 27. f3 Nc7 28. Bh6 Rg8 29. Rxg8 Kxg8 30. Rg1+ Kh7 31. Qg2 Bg5 32. Bxg5 e5 33. Qh3 Qf7 34. Nxc7 Rxc7 35. dxe5 Rc8 36. Bf6 Kh6 37. Qxf5 Rg8 38. Bg5+ Rxg5 39. Qxf7 Rxg1+ 40. Kxg1 b5 41. Qf6+ Kh7 42. e6 bxa4 43. e7 a3 44. e8=Q axb2 45. Qeg6# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "35.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "fifty_moves"]
+[TimeControl "10+0.1"]
+
+1. d4 c6 2. Nf3 g6 3. Nbd2 Nf6 4. e3 Qc7 5. e4 Bg7 6. e5 Nh5 7. Bc4 d6 8. exd6 exd6 9. Qe2+ Kd8 10. O-O a5 11. a3 Re8 12. Qd1 Nf4 13. Re1 Rxe1+ 14. Qxe1 h6 15. Ba2 d5 16. c4 Qe7 17. Qd1 Qe2 18. Qxe2 Nxe2+ 19. Kf1 Nxd4 20. Nxd4 Bxd4 21. cxd5 Bf5 22. dxc6 Nxc6 23. Bxf7 a4 24. Bd5 Bd3+ 25. Ke1 Ra5 26. Be4 Ne5 27. Bxb7 Ng4 28. Nf3 Bxf2+ 29. Kd1 Ra7 30. Bc6 Ra6 31. h3 Rxc6 32. hxg4 Rb6 33. Bxh6 Rxb2 34. Bg7 Be2+ 35. Kc1 Rb3 36. Kd2 Bb5 37. Bc3 Bc5 38. Ne5 Bxa3 39. Nxg6 Bb4 40. Bxb4 Rxb4 41. g5 Rg4 42. Ne5 Rxg2+ 43. Ke3 Ke7 44. Kf4 Rf2+ 45. Ke3 Rf5 46. Nf3 Be8 47. Ke4 Ra5 48. Ra3 Kd6 49. Kd4 Rf5 50. Re3 Bc6 51. Ne5 Rf4+ 52. Kc3 Bd5 53. Nd3 Rg4 54. Ne5 Rxg5 55. Kb4 Bb3 56. Nc4+ Kd5 57. Nb6+ Kc6 58. Nxa4 Rb5+ 59. Ka3 Bg8 60. Rh3 Kd6 61. Nc3 Rb3+ 62. Ka4 Rb2 63. Rh5 Ke7 64. Ne4 Rb8 65. Rg5 Bb3+ 66. Ka5 Bf7 67. Rg7 Kf8 68. Rh7 Bg8 69. Rc7 Ba2 70. Nc5 Rb2 71. Rh7 Bf7 72. Nd7+ Ke8 73. Ne5 Bd5 74. Nd7 Bc6 75. Nf6+ Kd8 76. Ka6 Rb3 77. Rf7 Rb4 78. Rg7 Rb3 79. Ng4 Rg3 80. Kb6 Bd7 81. Rg8+ Ke7 82. Nh6 Rb3+ 83. Kc5 Be6 84. Rg6 Rc3+ 85. Kd4 Rc4+ 86. Ke5 Rc5+ 87. Kf4 Rh5 88. Ng8+ Kd6 89. Nf6 Rh4+ 90. Ng4 Ke7 91. Rg5 Bc8 92. Kg3 Rh7 93. Kf4 Kd6 94. Rg6+ Kc7 95. Nf6 Rh1 96. Nd5+ Kb8 97. Rg8 Kb7 98. Ke5 Re1+ 99. Kd6 Re6+ 100. Kc5 Rh6 101. Rg7+ Kb8 102. Nb4 Bb7 103. Kb5 Rh5+ 104. Ka4 Ka7 105. Rg6 Bh1 106. Rd6 Rh4 107. Re6 Kb7 108. Ka3 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "35.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 c6 2. Nf3 g6 3. Nbd2 Nf6 4. e3 Qc7 5. Bd3 d6 6. e4 Bg7 7. O-O O-O 8. c3 c5 9. Re1 cxd4 10. cxd4 Nc6 11. a3 e5 12. d5 Ne7 13. a4 Bd7 14. Qb3 Rfb8 15. Qa3 Nc8 16. Nc4 Bf8 17. Bg5 Qd8 18. a5 h6 19. Bd2 Bg4 20. a6 bxa6 21. Na5 Bd7 22. Bxa6 Qb6 23. Nc4 Qb3 24. Qxb3 Rxb3 25. Bc3 Rbb8 26. Nfd2 Ne8 27. Na5 Rb6 28. Bb7 Rb8 29. Bc6 Bxc6 30. Nxc6 Ra8 31. Nc4 Rb5 32. f3 f5 33. Bb4 Rb7 34. Bc3 fxe4 35. fxe4 Nf6 36. Bb4 a6 37. Ra3 Nb6 38. Nxd6 Bxd6 39. Bxd6 Nc4 40. Rg3 Nh5 41. Rxg6+ Kh7 42. Re6 Ng7 43. Nxe5 Nxe6 44. Nxc4 Nd4 45. Rd1 Nb3 46. Ba3 Rc7 47. Ne3 Rc1 48. Rxc1 Nxc1 49. e5 Kg6 50. e6 Ne2+ 51. Kf2 Nd4 52. e7 Kf7 53. d6 Nc6 54. Nd5 Ne5 55. Nc7 Rg8 56. Ke3 Ng4+ 57. Kd4 Nf6 58. g3 h5 59. Kc5 Nd7+ 60. Kc6 Ne5+ 61. Kb6 a5 62. Kxa5 Nd7 63. Ka6 Nf6 64. Bc5 Nd7 65. b4 Ne5 66. Kb7 Nd3 67. e8=Q+ Rxe8 68. Nxe8 Kxe8 69. Kc7 Ne5 70. b5 Kf7 71. d7 Nxd7 72. Kxd7 h4 73. gxh4 Kg6 74. b6 Kf5 75. Bd6 Kg4 76. Bg3 Kf3 77. b7 Ke2 78. h5 Ke3 79. b8=Q Kd2 80. Qb4+ Kc1 81. Bf4+ Kc2 82. Qa3 Kd1 83. Qd3+ Ke1 84. Bg3# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "36.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. g3 d5 3. Bg2 c5 4. Nf3 Nc6 5. O-O e6 6. c4 Be7 7. dxc5 Bxc5 8. a3 a5 9. cxd5 exd5 10. Bg5 O-O 11. Nc3 d4 12. Ne4 Be7 13. Nxf6+ Bxf6 14. Bxf6 Qxf6 15. Qb3 a4 16. Qc4 Rd8 17. Rfd1 Be6 18. Qb5 Qe7 19. Rac1 Bb3 20. Rd2 Rd5 21. Qd3 Rad8 22. Ne1 Ne5 23. Qe4 Rc5 24. Rb1 Qd6 25. Qxb7 Nc4 26. Rd3 Rc7 27. Qb5 Qe7 28. Qb4 Qe8 29. Nf3 Rb8 30. Qe1 Bc2 31. Rc1 Bxd3 32. exd3 Ne5 33. Nxe5 Rxc1 34. Qxc1 Qxe5 35. h4 g6 36. Be4 Rb3 37. Kg2 Kg7 38. Qc4 Rxb2 39. Qxa4 Qf6 40. Bf3 Rd2 41. Qc4 h6 42. a4 g5 43. hxg5 hxg5 44. Qb4 Rxd3 45. Be4 Rd1 46. Bf3 Rc1 47. Qb5 Rc2 48. a5 Rd2 49. Qb4 Ra2 50. Qb5 Qd8 51. a6 d3 52. Qc4 Ra5 53. Kg1 d2 54. Kg2 Qf6 55. Qd3 Rf5 56. Qxd2 Rxf3 57. Qa2 Rd3 58. Qa5 Kg6 59. Qc5 Qf3+ 60. Kh2 Rd1 61. Qc2+ Kh6 62. Qxd1 Qxd1 63. a7 Qa1 64. Kg2 Qxa7 65. Kf1 Qd4 66. Ke2 Kg6 67. g4 Qxg4+ 68. Kd2 Qf3 69. Ke1 Qd3 70. f4 gxf4 71. Kf2 Kg5 72. Kg2 Qe2+ 73. Kh3 Kf5 74. Kh4 Qh2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "36.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. g3 d5 3. Bg2 c5 4. Nf3 Nc6 5. O-O e6 6. c4 dxc4 7. dxc5 Qxd1 8. Rxd1 Bxc5 9. Nbd2 c3 10. bxc3 O-O 11. Nb3 Bb6 12. Ba3 Rd8 13. Rxd8+ Bxd8 14. Nfd2 Nd5 15. Rc1 a5 16. Bd6 a4 17. Nc5 Bg5 18. Nce4 Bxd2 19. Nxd2 b5 20. c4 Nd4 21. Bf1 bxc4 22. e4 Nc3 23. Rxc3 Nb5 24. Bb4 Nxc3 25. Bxc3 Ba6 26. f3 f6 27. Kf2 e5 28. f4 exf4 29. gxf4 a3 30. Be2 h6 31. Ke3 Kh7 32. e5 fxe5 33. fxe5 Bc8 34. Bxc4 Ra4 35. e6 Rxc4 36. Nxc4 Bxe6 37. Kd4 Kg6 38. Bb4 Kg5 39. Bxa3 Kg4 40. Bd6 Kh3 41. a4 Bc8 42. Nb6 Ba6 43. Nd7 h5 44. Nc5 Be2 45. a5 h4 46. a6 Bb5 47. a7 Bc6 48. Ne6 g6 49. Bf4 Ba8 50. Ke5 Bc6 51. Kf6 Kg4 52. Be5 Bb7 53. Nc7 Kf3 54. a8=Q Bxa8 55. Nxa8 Ke4 56. Nc7 g5 57. h3 Kf3 58. Kxg5 Ke4 59. Bf6 Ke3 60. Ne6 Ke4 61. Kg4 Kd5 62. Nf4+ Ke4 63. Bxh4 Ke5 64. Bg5 Kd6 65. h4 Kd7 66. h5 Ke8 67. h6 Kf7 68. Kf5 Ke8 69. Ke6 Kf8 70. Nd3 Kg8 71. Kf6 Kh7 72. Kf7 Kh8 73. Kg6 Kg8 74. h7+ Kh8 75. Bf6# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "37.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. g3 d5 3. c4 dxc4 4. Bg2 e5 5. Nf3 exd4 6. Qxd4 Qxd4 7. Nxd4 Bc5 8. Nb5 Na6 9. N5a3 c6 10. Nxc4 Nb4 11. Nba3 Be6 12. O-O O-O-O 13. Bg5 h6 14. Bxf6 gxf6 15. Rfc1 Rd7 16. Bf3 Rhd8 17. h4 Kc7 18. Na5 Bb6 19. N5c4 Bd4 20. e3 Bc5 21. Na5 Nd3 22. Rc2 Bxa3 23. bxa3 Ne5 24. Kg2 Rd2 25. Rxd2 Rxd2 26. Nb3 Rb2 27. Nd4 c5 28. Nxe6+ fxe6 29. g4 c4 30. Kg3 Nxf3 31. Kxf3 b5 32. a4 b4 33. Ke4 Kb6 34. Kd4 c3 35. Kc4 Ka5 36. f4 c2 37. Rc1 Kxa4 38. Kd3 Ka3 39. g5 fxg5 40. fxg5 hxg5 41. hxg5 Kxa2 42. g6 b3 43. g7 Rb1 44. Rxc2+ bxc2 45. g8=Q c1=Q 46. Qxe6+ Rb3+ 47. Ke2 a5 48. Kf3 a4 49. Kf4 a3 50. Qe4 Qd2 51. Kf3 Kb2 52. Qe5+ Kb1 53. Qe7 Qd3 54. Kf4 a2 55. Kg5 a1=Q 56. Kf4 Qh8 57. Kg4 Qg6+ 58. Qg5 Qhh5+ 59. Kg3 Qhxg5+ 60. Kf2 Rb2+ 61. Ke1 Qg1# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "37.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. g3 d5 3. c4 dxc4 4. Bg2 e5 5. Nf3 exd4 6. Qa4+ Qd7 7. Qxc4 Qc6 8. Nbd2 Qxc4 9. Nxc4 Nc6 10. Bf4 Be6 11. Nce5 Nxe5 12. Bxe5 c5 13. b4 Ng4 14. Bf4 h6 15. O-O g5 16. Bc1 Bg7 17. Bb2 cxb4 18. Nxd4 Bc8 19. a3 bxa3 20. Rxa3 O-O 21. Bc3 Re8 22. e3 a6 23. Rc1 Ne5 24. Ba5 Bf6 25. Rb3 Bd8 26. Bxd8 Rxd8 27. f4 Ng4 28. h3 Nf6 29. Bxb7 Bxb7 30. Rxb7 gxf4 31. gxf4 Ne4 32. Nf5 Nd6 33. Nxd6 Rxd6 34. Kf2 a5 35. Rcc7 Rf6 36. Kf3 Raa6 37. Ra7 Rxa7 38. Rxa7 Rf5 39. e4 Rb5 40. e5 Kf8 41. Ra6 Kg7 42. Kg4 Rd5 43. Ra7 Kf8 44. Kh5 Kg7 45. Rc7 Rb5 46. h4 Rd5 47. Re7 Kf8 48. Ra7 Kg7 49. Ra6 Rd4 50. Kg4 a4 51. Ra7 Kg8 52. Ra8+ Kg7 53. Ra6 Re4 54. Kf5 Rb4 55. h5 Rd4 56. Ra7 Kf8 57. Kg4 Rb4 58. Kg3 Rb3+ 59. Kh4 Rb4 60. Kg4 Kg8 61. Ra8+ Kg7 62. Kf5 Rc4 63. Ra5 Rb4 64. Ra8 Rd4 65. Ra6 Rc4 66. Ra5 Kg8 67. Ra7 Rb4 68. Kg4 Rc4 69. Kf3 Rc3+ 70. Ke4 Rc4+ 71. Kf5 Kf8 72. Kg4 Rb4 73. Kg3 Rb3+ 74. Kh4 Rb4 75. Kg4 Kg8 76. Ra6 Kg7 77. e6 fxe6 78. Rxe6 Rb3 79. Rg6+ Kh7 80. Ra6 Rb4 81. Ra8 Kg7 82. Ra7+ Kg8 83. Kf5 Kf8 84. Ra5 Kf7 85. Ke5 Rb7 86. Ke4 Rb4+ 87. Kf3 Kg7 88. Kg4 Kf8 89. Ra7 Rc4 90. Ra6 Kg7 91. Kf5 Rb4 92. Ra5 Kf7 93. Ra7+ Kf8 94. Kg4 Kg8 95. Ra5 Kg7 96. Ra6 Rd4 97. Ra7+ Kf8 98. Ra5 Kf7 99. Ra6 Kg7 100. Ra7+ Kf8 101. Ra5 Kf7 102. Rb5 Ke6 103. Re5+ Kf6 104. Rc5 Ke6 105. Ra5 Kf7 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "38.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 e6 2. Be2 Nf6 3. b3 d5 4. Nf3 Bd6 5. c4 O-O 6. d4 b6 7. O-O Bb7 8. a4 c5 9. cxd5 exd5 10. Nc3 Nc6 11. h3 a6 12. Bb2 Rc8 13. Na2 Ne4 14. Nc3 Nb4 15. dxc5 bxc5 16. Nxe4 dxe4 17. Ne5 Qe7 18. Nc4 Bc7 19. Qd2 Qg5 20. Qd7 Nd3 21. Bc3 h5 22. g3 Rfd8 23. h4 Qxg3+ 24. fxg3 Rxd7 25. Bxh5 Rb8 26. Bg4 Rdd8 27. Kg2 Bd5 28. Rab1 Nb4 29. Be2 Be6 30. h5 Nd5 31. Rfc1 Nxc3 32. Rxc3 Rd5 33. g4 Rg5 34. Nd2 Ba5 35. Rc2 Bxd2 36. Rxd2 Bxg4 37. Bxg4 Rxg4+ 38. Kh3 Rg5 39. Kh4 f6 40. Rd7 a5 41. Rc7 Kh7 42. Rc1 Rxb3 43. R7xc5 Rxc5 44. Rxc5 Rxe3 45. Rxa5 Rf3 46. Kg4 Rf2 47. Ra6 f5+ 48. Kg5 f4 49. Re6 e3 50. h6 e2 51. hxg7 Kxg7 52. a5 Kf7 53. Re4 f3 54. Kf4 Rf1 55. a6 e1=Q 56. Rxe1 Rxe1 57. Kxf3 Ke6 58. a7 Ra1 59. Ke3 Ke5 60. Kd3 Rxa7 61. Kc4 Rc7+ 62. Kd3 Rc5 63. Ke3 Rd5 64. Kf3 Rd3+ 65. Kg4 Ra3 66. Kg5 Rg3+ 67. Kh4 Kf4 68. Kh5 Rg2 69. Kh6 Kf5 70. Kh7 Kf6 71. Kh8 Kf7 72. Kh7 Rh2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "38.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e3 e6 2. Be2 Nf6 3. b3 d5 4. Nf3 Bd6 5. c4 c5 6. d4 cxd4 7. exd4 O-O 8. O-O Nc6 9. Nc3 h6 10. c5 Bb8 11. Bb2 b6 12. Na4 Bd7 13. Re1 Ne7 14. b4 Qe8 15. Nc3 bxc5 16. dxc5 e5 17. Ba6 d4 18. Ne4 Nxe4 19. Rxe4 Bc6 20. Re1 f6 21. b5 Bd5 22. Ba3 Bc7 23. c6 Rf7 24. Rc1 Nf5 25. Bb4 Qe6 26. a4 Re8 27. a5 Bxf3 28. Qxf3 e4 29. b6 axb6 30. Bc4 exf3 31. Rxe6 Rxe6 32. Bxe6 bxa5 33. Bc5 g6 34. Rb1 Ng7 35. Bxf7+ Kxf7 36. Rb7 Ne8 37. Bb6 Ke6 38. Bxc7 Nxc7 39. Rxc7 Kd6 40. Rc8 d3 41. Rd8+ Kxc6 42. g4 Kb5 43. Rxd3 a4 44. Rxf3 h5 45. gxh5 gxh5 46. Kg2 Kb4 47. Rxf6 a3 48. Ra6 Kb3 49. f4 a2 50. f5 Kb2 51. Kg3 a1=Q 52. Rxa1 Kxa1 53. f6 Kb2 54. f7 Kc2 55. f8=Q Kb3 56. Qf3+ Kc2 57. Kh4 Kd2 58. Qb3 Ke2 59. Qc3 Kd1 60. Kg3 Ke2 61. h4 Kd1 62. Qb2 Ke1 63. Qc2 Kf1 64. Qd1# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "39.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d6 2. e4 Nf6 3. Bb5+ Nbd7 4. Nc3 a6 5. Be2 e5 6. Nf3 c6 7. O-O Be7 8. Nh4 exd4 9. Qxd4 Nc5 10. Nf5 Bxf5 11. exf5 O-O 12. Bf3 d5 13. Re1 Nfd7 14. Be3 a5 15. a3 Bf6 16. Qd2 Re8 17. Rad1 Qc7 18. g3 b5 19. Kg2 b4 20. axb4 axb4 21. Ne2 Qb7 22. Bd4 Ne4 23. Bxe4 dxe4 24. Nf4 c5 25. Bxf6 Nxf6 26. Nd5 e3 27. Rxe3 Red8 28. Rd3 Rxd5 29. Rxd5 Rd8 30. c4 bxc3 31. Qxc3 Rxd5 32. Qf3 c4 33. Rc1 Qa6 34. Qc3 Rc5 35. Qd4 Qc6+ 36. Kg1 h6 37. h3 Rd5 38. Rxc4 Qd7 39. Qe3 Rd1+ 40. Kh2 Qd5 41. Rc8+ Kh7 42. f3 Rd3 43. Qf2 Rd2 44. Rc2 Rxf2+ 45. Rxf2 Qxf5 46. Kg2 Qd3 47. b4 Nd5 48. Kh2 Nxb4 49. Kg2 Qe3 50. Rb2 Nd3 51. Ra2 Ne1+ 52. Kf1 Nxf3 53. Rf2 Nd2+ 54. Kg2 Ne4 55. Rxf7 Qxg3+ 56. Kh1 Nf2+ 57. Rxf2 Qxf2 58. h4 g6 59. h5 Qf3+ 60. Kg1 gxh5 61. Kh2 h4 62. Kg1 h3 63. Kh2 Qg2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "39.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d6 2. e4 Nf6 3. Bb5+ Nbd7 4. Nc3 a6 5. Be2 c5 6. Nf3 cxd4 7. Nxd4 g6 8. Be3 Qc7 9. O-O Bg7 10. Nd5 Qd8 11. f3 Nxd5 12. exd5 O-O 13. Qd2 Re8 14. c4 Nf6 15. Rfd1 e5 16. dxe6 Bxe6 17. Nxe6 Rxe6 18. Bf2 Qc7 19. Bf1 Rd8 20. Rac1 h5 21. b4 Kh7 22. Rc2 Qe7 23. b5 Bh6 24. Qa5 axb5 25. cxb5 Rd7 26. b6 Re5 27. Bb5 Qd8 28. Qb4 Rde7 29. Bc4 d5 30. a4 Be3 31. Bxe3 Rxe3 32. a5 R3e6 33. Bf1 Rd7 34. Rdc1 Ne8 35. Rc8 Qf6 36. R8c7 Qg5 37. f4 Qe7 38. Qxe7 Rexe7 39. Rxd7 Rxd7 40. Bb5 Rd8 41. Bxe8 Rxe8 42. Rc7 Ra8 43. Rxb7 Rxa5 44. Rxf7+ Kh6 45. b7 Rb5 46. Kf2 h4 47. Ke3 g5 48. f5 g4 49. Kd4 g3 50. hxg3 hxg3 51. Ke5 d4+ 52. Kxd4 Kg5 53. Kc4 Rb2 54. Kc5 Kf4 55. Kc6 Ke5 56. Rf8 Rc2+ 57. Kd7 Rb2 58. b8=Q+ Rxb8 59. Rxb8 Kxf5 60. Rb3 Ke5 61. Ke7 Kd4 62. Ke6 Ke4 63. Rxg3 Kf4 64. Rb3 Ke4 65. Rh3 Kd4 66. g4 Ke4 67. g5 Kf4 68. g6 Ke4 69. g7 Kd4 70. g8=Q Kc5 71. Rb3 Kc4 72. Kd6+ Kd4 73. Qd5# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "40.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. c3 g6 3. a4 Nf6 4. g3 c5 5. Bg2 Bg7 6. O-O O-O 7. d3 Nc6 8. Bf4 Re8 9. Ne5 Nxe5 10. Bxe5 Bh6 11. Na3 Ng4 12. d4 Be6 13. Bf4 Bxf4 14. gxf4 cxd4 15. Qxd4 Nh6 16. Rfd1 Qc8 17. Qb4 Bh3 18. Bf3 Bg4 19. Bg2 a5 20. Qb5 e6 21. f3 Bh5 22. c4 Qc7 23. cxd5 exd5 24. Rxd5 Nf5 25. Re5 Rxe5 26. Qxe5 Qd7 27. Kf2 Re8 28. Rd1 Qxa4 29. Qb5 Qxd1 30. Qxe8+ Kg7 31. Qe5+ f6 32. Qc7+ Kh6 33. Qc5 Kg7 34. Qc7+ Kh6 35. Qc5 Kg7 36. Qc7+ 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "40.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. c3 g6 3. a4 Nf6 4. g3 c5 5. Bg2 Nc6 6. d4 cxd4 7. cxd4 Bg7 8. O-O O-O 9. Ne5 Nxe5 10. dxe5 Ne4 11. Qd4 Be6 12. Nd2 Nd6 13. Nf3 Nc4 14. b3 Na5 15. Qe3 Qc7 16. Bb2 Qc2 17. Nd4 Qc7 18. Nxe6 fxe6 19. Bh3 Qd7 20. f4 Rac8 21. Qd3 b6 22. e4 Rc7 23. Rac1 Rxc1 24. Rxc1 Kh8 25. b4 Nb7 26. exd5 g5 27. Bxe6 Qxa4 28. Rc7 Nd8 29. f5 Qxb4 30. Bc3 Qa3 31. f6 Nxe6 32. dxe6 Re8 33. Rxe7 Qc5+ 34. Bd4 Qc1+ 35. Qf1 Qxf1+ 36. Kxf1 Rg8 37. Rxg7 a6 38. e7 Rc8 39. Rxg5 h6 40. f7 Rc1+ 41. Ke2 hxg5 42. e8=Q+ Kh7 43. f8=Q Rc2+ 44. Ke3 Rc3+ 45. Bxc3 b5 46. Qef7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "41.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. Bf4 e6 3. Nd2 Bd6 4. Bg3 b6 5. e4 Bxg3 6. hxg3 dxe4 7. Nxe4 Bb7 8. Bb5+ Nd7 9. Qe2 a6 10. Bd3 Ngf6 11. Nf3 O-O 12. O-O Qe7 13. c3 c5 14. dxc5 Bxe4 15. Bxe4 Nxe4 16. Qxe4 Nxc5 17. Qe2 Qb7 18. Rfe1 b5 19. b4 Na4 20. c4 bxc4 21. Qxc4 Rac8 22. Qf4 Nc3 23. a3 Qb5 24. Qe3 a5 25. Qe5 a4 26. Qxb5 Nxb5 27. Re5 Rb8 28. Nd2 Rfd8 29. Nc4 Rd5 30. Rae1 g6 31. Kh2 h5 32. R1e3 Kf8 33. Rxd5 exd5 34. Ne5 Rb7 35. Nf3 d4 36. Rd3 Rd7 37. Nd2 Ke7 38. Nc4 Ke6 39. Rd1 Rc7 40. Nb6 Rc3 41. Nxa4 Rxa3 42. Re1+ Kd6 43. Nb6 Ra6 44. Nc4+ Kd5 45. Nb2 Ra2 46. Nd3 Kc4 47. Ne5+ Kc3 48. Rc1+ Rc2 49. Rxc2+ Kxc2 50. Nxf7 Kc3 51. Ne5 Nd6 52. f4 Kxb4 53. g4 hxg4 54. Kg3 Nc4 55. Nc6+ Kc5 56. Nxd4 Kxd4 57. Kxg4 Ne3+ 58. Kg5 Kd5 59. Kxg6 Ke6 60. g3 Ke7 61. f5 Kf8 62. Kf6 Ng4+ 63. Kg5 Nf2 64. Kg6 Kg8 65. Kg5 Kg7 66. g4 Nh3+ 67. Kh4 Ng1 68. g5 Nf3+ 69. Kg4 Nd4 70. Kf4 Nc6 71. Ke4 Nd8 72. Ke5 Nf7+ 73. Kf4 Nd6 74. Ke5 Nf7+ 75. Kf4 Nd6 76. Ke5 Nf7+ 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "41.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. Bf4 e6 3. Nd2 Bd6 4. Bg3 b6 5. e4 Bxg3 6. hxg3 dxe4 7. Nxe4 Bb7 8. Bb5+ Nd7 9. Qg4 Kf8 10. Qf4 Ndf6 11. Nxf6 Nxf6 12. f3 h5 13. Ne2 a6 14. Bd3 Qd6 15. Qxd6+ cxd6 16. g4 Ke7 17. g5 Nd5 18. c3 h4 19. Kf2 Rh5 20. f4 b5 21. a4 bxa4 22. Rxa4 Rhh8 23. b4 Nb6 24. Ra5 Nd5 25. f5 Rh5 26. Be4 Rc8 27. g6 fxg6 28. fxe6 Rf8+ 29. Ke1 Kxe6 30. Rh3 Rf6 31. c4 Nxb4 32. d5+ Bxd5 33. cxd5+ Nxd5 34. Nd4+ Ke5 35. Bf3 Kxd4 36. Bxh5 g5 37. Rha3 Ne3 38. R3a4+ Kc3 39. Rxg5 Nc2+ 40. Ke2 Nd4+ 41. Ke3 Nf5+ 42. Kf2 d5 43. Rf4 Ng3 44. Rxf6 Ne4+ 45. Ke3 Nxg5 46. Rg6 h3 47. gxh3 d4+ 48. Kf4 Nxh3+ 49. Kg3 a5 50. Kxh3 a4 51. Ra6 d3 52. Rxa4 g6 53. Bg4 Kc2 54. Rc4+ Kd2 55. Kg3 Ke3 56. Kg2 g5 57. Kg3 d2 58. Bd1 Kd3 59. Rg4 Kc3 60. Kf2 Kb2 61. Ke3 Kc1 62. Kd3 Kb1 63. Kxd2 Kb2 64. Bc2 Ka3 65. Kc3 Ka2 66. Ra4# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "42.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. e3 c5 3. a3 Nc6 4. Bb5 Nf6 5. O-O Bg4 6. h3 Bh5 7. c4 dxc4 8. Bxc4 e6 9. Bb5 Be7 10. d4 cxd4 11. g4 Bg6 12. Nxd4 O-O 13. Nxc6 bxc6 14. Bxc6 Rc8 15. Qxd8 Rfxd8 16. Bb7 Rc2 17. Nc3 Nd7 18. Be4 Bxe4 19. Nxe4 Ne5 20. b4 Nd3 21. a4 f5 22. gxf5 exf5 23. Nc5 Bxc5 24. bxc5 Nxc5 25. Rb1 Nxa4 26. Ba3 a5 27. Rb5 Ra2 28. Be7 Re8 29. Bh4 Nc3 30. Rxf5 a4 31. Ra5 a3 32. Ra7 h6 33. Be7 Nb5 34. Rb7 Rc2 35. Rxb5 Rxe7 36. Ra5 Ra2 37. Ra8+ Kh7 38. Kh1 h5 39. Ra5 g6 40. Ra6 Re5 41. Ra7+ Kh6 42. Ra6 Kg7 43. Kg1 Kh6 44. Kh1 Rg5 45. Ra4 Rb5 46. Kg2 Rb3 47. Kf3 Rd2 48. Ra6 Rdb2 49. Ra7 Ra2 50. Ra4 Rbb2 51. Ra6 h4 52. Ra5 Rb6 53. Kg4 Rb4+ 54. Kf3 Rbb2 55. Ra7 Rb5 56. Kg4 Rb4+ 57. Kf3 Rb6 58. Kg4 Rb4+ 59. Kf3 Rb6 60. Kg4 Rb4+ 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "42.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. e3 c5 3. a3 Nc6 4. Bb5 Nf6 5. O-O g6 6. b4 Bg7 7. bxc5 Ne4 8. Ra2 Nxc5 9. Bb2 Bxb2 10. Rxb2 a6 11. Bxc6+ bxc6 12. d4 Na4 13. Rb3 O-O 14. Nc3 Nb6 15. Ne5 Qc7 16. Qb1 Nd7 17. Nxd7 Qxd7 18. Na4 Qd6 19. Qb2 Bf5 20. Qc3 h5 21. Rb6 Rfc8 22. Nc5 a5 23. Rfb1 h4 24. h3 Qf6 25. Rb7 Qg5 26. Kh2 Qf6 27. Kg1 Qg5 28. Kf1 Qf6 29. R1b6 Qd6 30. Kg1 a4 31. Na6 Kf8 32. Qb2 Kg7 33. Qc1 Rd8 34. Nb4 Rd7 35. c4 Rxb7 36. Rxb7 Rc8 37. c5 Qf6 38. Ra7 Qg5 39. Kh1 Qf6 40. Qd2 Be4 41. Kg1 Qg5 42. f4 Qg3 43. Qf2 g5 44. Qxg3 hxg3 45. fxg5 e6 46. Rxa4 Kg6 47. Ra6 Kxg5 48. Rxc6 Ra8 49. Ra6 Rc8 50. Ra7 f5 51. c6 f4 52. exf4+ Kxf4 53. Re7 e5 54. Rxe5 Ke3 55. Rg5 Kxd4 56. Rxg3 Kc4 57. Rg7 d4 58. c7 d3 59. g4 d2 60. Rd7 Kb3 61. Rxd2 Rxc7 62. Rd4 Ba8 63. h4 Kxa3 64. g5 Rc1+ 65. Kh2 Rh1+ 66. Kg3 Rg1+ 67. Kf4 Rh1 68. Ke5 Rh2 69. g6 Re2+ 70. Kf5 Rf2+ 71. Rf4 Rg2 72. h5 Rh2 73. Kg5 Rg2+ 74. Kf6 Rg3 75. h6 Rh3 76. Kg5 Bf3 77. Nc2+ Kb2 78. Rxf3 Rxf3 79. Nd4 Rg3+ 80. Kf6 Rg4 81. Nf5 Rg2 82. g7 Kc1 83. h7 Rxg7 84. Nxg7 Kd1 85. h8=Q Kc2 86. Qh3 Kc1 87. Qh2 Kb1 88. Nf5 Kc1 89. Nd4 Kb1 90. Qc2+ Ka1 91. Nb3# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "43.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. Nf3 c5 2. e4 d6 3. a4 Nf6 4. e5 Ng4 5. exd6 Qxd6 6. d4 cxd4 7. Qxd4 Qxd4 8. Nxd4 a6 9. Na3 e5 10. Nb3 Be6 11. Bc4 Bxa3 12. Bxe6 Bb4+ 13. c3 Bxc3+ 14. bxc3 fxe6 15. Nc5 O-O 16. Rb1 Rc8 17. Nxe6 Rc6 18. Nd8 Rxc3 19. h3 Nd7 20. Nxb7 Ngf6 21. O-O Rb8 22. Be3 Ne4 23. Rb2 Rc7 24. Rfb1 Nc3 25. Rc1 Rbc8 26. Nd6 Ne2+ 27. Rxe2 Rxc1+ 28. Bxc1 Rxc1+ 29. Kh2 Rc6 30. Rd2 Nf6 31. g4 Kf8 32. g5 Nh5 33. Rd5 g6 34. Ne4 Rc4 35. Rxe5 Rxa4 36. Nc5 Ra3 37. h4 a5 38. Re4 Rf3 39. Kg1 Rf5 40. Ne6+ Kg8 41. Ra4 Rb5 42. Nd8 Ng7 43. Kg2 Nf5 44. Kf3 Rb3+ 45. Kg2 Rb5 46. Kf3 Rb3+ 47. Kg2 Rb5 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "43.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 c5 2. e4 d6 3. a4 Nf6 4. e5 Ng4 5. exd6 Qxd6 6. Bb5+ Nc6 7. O-O Bd7 8. Re1 Rd8 9. d3 a6 10. Bxc6 Bxc6 11. h3 Nh6 12. Nbd2 Nf5 13. Nc4 Qc7 14. Nfe5 Bd5 15. Qg4 g6 16. Bf4 h5 17. Qe2 Nd4 18. Qd1 Qc8 19. c3 Bxc4 20. Nxc4 Ne6 21. Be5 f6 22. Bh2 Kf7 23. Qb3 Qc6 24. Na5 Qd5 25. Qb6 Bh6 26. Nxb7 Rd7 27. Qxa6 Ng5 28. Na5 Qxd3 29. Qb5 Ne6 30. Nc4 Nf4 31. a5 Ra8 32. Qxc5 Raa7 33. Bxf4 Bxf4 34. Nb6 Bd6 35. Qc8 Rdc7 36. Qh8 Qf5 37. Qh7+ Kf8 38. Rad1 Qf4 39. Qh8+ Kf7 40. g3 Qf3 41. Qh7+ Kf8 42. Qxg6 Rd7 43. Nxd7+ Rxd7 44. Rd3 Qc6 45. Qh6+ Kg8 46. Qxh5 Rc7 47. b4 Qd7 48. Rd4 Kf8 49. Rg4 Qxg4 50. Qxg4 Rxc3 51. a6 Ra3 52. b5 Ra5 53. Qc8+ Kf7 54. b6 Kg6 55. a7 Bc5 56. a8=Q Rxa8 57. Qxc5 e6 58. b7 Re8 59. Qc8 Rxc8 60. bxc8=Q Kh6 61. Qg8 e5 62. Re4 Kh5 63. Rh4# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "44.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 c5 2. e4 e6 3. c4 Be7 4. Be2 d5 5. exd5 exd5 6. d4 Nf6 7. O-O O-O 8. Nc3 Nc6 9. cxd5 Nxd5 10. Nxd5 Qxd5 11. dxc5 Qxd1 12. Rxd1 Bxc5 13. Be3 Re8 14. Bxc5 Rxe2 15. b4 Bg4 16. a4 b6 17. Bd6 Rb2 18. b5 Na5 19. h3 Bxf3 20. gxf3 h5 21. Be5 Rb3 22. Kg2 Nb7 23. Bf4 Nc5 24. Be3 Rb4 25. a5 Nb3 26. axb6 Nxa1 27. Rxa1 Rxb5 28. bxa7 Kh7 29. f4 Rd5 30. Kf3 f5 31. Kg3 Rd7 32. Kh4 Kh6 33. Kg3 g6 34. Ra3 Kg7 35. Kh4 Kh6 36. Ra5 Rd6 37. Kg3 Rd7 38. Ra3 Kg7 39. Kh4 Kh6 40. Ra5 Rd6 41. Bc5 Rd7 42. Bb6 Rb7 43. Bc5 Rc7 44. Be3 Rd7 45. Ra3 Rc7 46. Kg3 Kh7 47. Ra5 Rd7 48. Kh4 Kh6 49. Ra3 Rc7 50. Ra2 Rd7 51. Ra6 Rb7 52. Ra1 Rd7 53. Kg3 Kg7 54. Kh4 Kh6 55. Ra2 Rb7 56. Kg3 Rd7 57. Ra6 Kh7 58. Ra4 Kg7 59. Ra3 Kh7 60. Ra6 Kg7 61. Ra3 Kh7 62. Ra5 Kg7 63. Bc5 Kh7 64. Ra2 Rd5 65. Be3 Rd7 66. Ra4 Kg7 67. Kh4 Kh6 68. Ra1 Rb7 69. Ra6 Rd7 70. Kg3 Kh7 71. Ra2 Rb7 72. Kh4 Kh6 73. Kg3 Rd7 74. Ra5 Kh7 75. Ra6 Rc7 76. Ra4 Rb7 77. Kh4 Kh6 78. Kg3 Kh7 79. Ra2 Rc7 80. f3 Re7 81. Bf2 Kh6 82. Bb6 Rd7 83. Ra3 Kh7 84. Bc5 Rc7 85. Bd4 Rd7 86. Bb6 Rb7 87. Bg1 Kh6 88. Bc5 Rc7 89. Bd4 Re7 90. Bf2 Rc7 91. Bd4 Rd7 92. Bf2 Re7 93. Kh4 Re6 94. Ra2 Rc6 95. Kg3 Rc7 96. Bd4 Rd7 97. Bc5 Kh7 98. Ra3 Rc7 99. Bb6 Rb7 100. Bd4 Re7 101. Kh4 Kh6 102. Bf2 Rb7 103. Kg3 Re7 104. Bd4 Rd7 105. Bb6 Rb7 106. Bg1 Re7 107. Bf2 Rc7 108. Be3 Rb7 109. Bc5 Rc7 110. Bb6 Re7 111. Kh4 Rb7 112. Bf2 Rb4 113. Kg3 h4+ 114. Kxh4 Rxf4+ 115. Kg3 Rb4 116. Bc5 Rb7 117. Ra5 Kh5 118. h4 Rb3 119. Ra4 Rb5 120. Bd4 Rb7 121. Bf2 Rc7 122. Bb6 Rb7 123. Bd4 Rd7 124. Bc5 Rb7 125. Ra3 Rd7 126. Ra6 Rc7 127. Be3 Rb7 128. Ra4 Rb3 129. Bd4 Rb7 130. Bf2 Rd7 131. Kf4 Rb7 132. Ra3 Rb4+ 133. Ke5 Rb2 134. Bd4 Rd2 135. Bc5 Kxh4 136. Kf6 Rc2 137. Be3 Rc6+ 138. Ke5 Kg3 139. Bf4+ Kg2 140. Bg5 Rc7 141. Be3 Rc4 142. f4 Kg3 143. Kf6 Kg4 144. Ra6 Re4 145. Bd2 Re2 146. Bc1 Rc2 147. Be3 Kf3 148. Ra3 Re2 149. Bd2+ Kg4 150. Bc1 Re4 151. Ra6 Rc4 152. Be3 Kh5 153. Kf7 g5 154. fxg5 f4 155. Bg1 Kxg5 156. Ra2 Re4 157. Ra3 Kg4 158. Kf6 f3 159. Bf2 Re2 160. Ra4+ Kh3 161. Bb6 Kg3 162. Ra3 Kg2 163. Ra5 Rb2 164. Bd4 Rd2 165. Be3 Rc2 166. Ke6 Re2 167. Rg5+ Kh3 168. Rh5+ Kg4 169. Rg5+ Kh4 170. Re5 Re8+ 171. Kf6 Rxe5 172. Bf2+ Rxf2 173. a8=Q Rh5 174. Qb7 Rf1 175. Qc7 Rf2 176. Qc4+ Kh3 177. Qf4 Rf1 178. Qe4 Rh8 179. Qf5+ Kh2 180. Qc2+ Kg1 181. Qg6+ Kh1 182. Qd3 Rf2 183. Qd1+ Kg2 184. Qd7 Rh3 185. Qg7+ Rg3 186. Qb7 Ra2 187. Kf5 Ra4 188. Ke6 Rgg4 189. Kd6 Rae4 190. Qb2+ f2 191. Kd5 Re1 192. Kd6 Kg1 193. Kd7 f1=Q 194. Qb6+ Qf2 195. Qxf2+ Kxf2 196. Kc6 Rg6+ 197. Kd7 Ree6 198. Kc7 Rg7+ 199. Kd8 Kg2 200. Kc8 Re8# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "44.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 c5 2. e4 e6 3. c4 Be7 4. Be2 d5 5. exd5 exd5 6. d4 Nf6 7. Nc3 Nc6 8. Be3 cxd4 9. Nxd4 dxc4 10. Nxc6 bxc6 11. Qxd8+ Bxd8 12. Bf3 Bb7 13. O-O-O O-O 14. Bc5 Re8 15. Rhe1 Rxe1 16. Rxe1 g6 17. Na4 Nd5 18. Re8+ Kg7 19. Bd4+ Kh6 20. Kc2 Bc8 21. Kd1 Bb7 22. Ke2 g5 23. g3 Nc7 24. Rg8 Ne6 25. Be3 Bf6 26. Rxa8 Bxa8 27. Bg2 Nd4+ 28. Kd2 Kg7 29. Kc3 Nf3+ 30. Kxc4 Nxh2 31. Bxa7 Ng4 32. b4 Ne5+ 33. Kb3 h5 34. Nc5 h4 35. gxh4 gxh4 36. a4 Ng6 37. Nd3 Ne7 38. b5 Ba1 39. b6 Nc8 40. a5 Nd6 41. Bb8 Nb7 42. a6 Bd4 43. Be5+ Bxe5 44. axb7 Bxb7 45. Nxe5 Kf6 46. Nf3 h3 47. Bxh3 Ke7 48. Nd2 Kd6 49. Kb4 c5+ 50. Kb5 Bc6+ 51. Ka6 Bd5 52. Bf1 Bh1 53. Nc4+ Kd7 54. Kb5 Kc8 55. Nd6+ Kd8 56. Nxf7+ Ke7 57. Bc4 Bg2 58. Kxc5 Kf6 59. Bd5 Bxd5 60. Kxd5 Kxf7 61. b7 Ke7 62. b8=Q Kf6 63. Qe5+ Kf7 64. Qg5 Ke8 65. Ke6 Kf8 66. f4 Ke8 67. Qe7# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "45.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 f5 2. a3 g6 3. c4 c6 4. g3 Nf6 5. Nf3 Bg7 6. Bg2 d6 7. O-O O-O 8. Nc3 Ne4 9. Qd3 Nxc3 10. Qxc3 Nd7 11. b4 e5 12. dxe5 Nxe5 13. Rb1 Be6 14. Nxe5 dxe5 15. Bb2 Qd4 16. Qxd4 exd4 17. Rfc1 f4 18. b5 Bf5 19. Ra1 Rae8 20. Re1 Bg4 21. bxc6 bxc6 22. Bxc6 Rxe2 23. Bd5+ Kh8 24. Rxe2 Bxe2 25. f3 fxg3 26. hxg3 Bxf3 27. Rf1 Bxd5 28. Rxf8+ Bxf8 29. cxd5 Bc5 30. Kf2 Kg8 31. Kf3 d3 32. Bc1 h5 33. a4 Kf7 34. Be3 Bxe3 35. Kxe3 g5 36. Kxd3 a5 37. Ke4 Kf6 38. d6 Ke6 39. d7 Kxd7 40. Kf5 h4 41. gxh4 gxh4 42. Kg4 Kc6 43. Kxh4 Kc5 44. Kg4 Kb4 45. Kf3 Kxa4 46. Ke3 Kb3 47. Kd2 Kb2 48. Kd3 a4 49. Kc4 a3 50. Kd5 Kb3 51. Kd6 a2 52. Ke6 a1=Q 53. Kf7 Qe5 54. Kg6 Kc4 55. Kh6 Kd5 56. Kg6 Ke6 57. Kh7 Qg5 58. Kh8 Kf6 59. Kh7 Qg7# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "45.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 f5 2. a3 g6 3. c4 c6 4. g3 Nf6 5. Bg2 Bg7 6. Nf3 d6 7. O-O O-O 8. Nc3 Na6 9. b4 Qe8 10. b5 Nc7 11. a4 Qf7 12. Qb3 h6 13. Nd2 Bd7 14. Ba3 a6 15. b6 Ne6 16. e3 Rfd8 17. a5 Rab8 18. d5 Nf8 19. dxc6 Bxc6 20. Bxc6 bxc6 21. Rab1 Ne6 22. Qc2 Ng4 23. h3 Ne5 24. f4 Nd7 25. Na4 g5 26. Nf3 Qg6 27. Kh2 c5 28. Bb2 Bxb2 29. Rxb2 Rb7 30. Nc3 Qf7 31. Nd5 Re8 32. fxg5 hxg5 33. e4 f4 34. gxf4 gxf4 35. Rg1+ Kh8 36. Qc3+ Nf6 37. Rbg2 Nd4 38. Nxf6 exf6 39. Nxd4 cxd4 40. Qxd4 Qe6 41. Rg6 Rh7 42. Qxf6+ Qxf6 43. Rxf6 f3 44. Rxf3 Rh6 45. Rf7 Rh5 46. Rf6 Kh7 47. Rf5 Rh4 48. e5 dxe5 49. c5 Kh6 50. c6 Rb4 51. c7 Rb2+ 52. Rg2 Rb1 53. Rf6+ Kh7 54. Rf7+ Kh6 55. Rd7 Rc1 56. Rd8 Kh7 57. Rxe8 e4 58. c8=Q Rxc8 59. Rxc8 e3 60. Rc4 Kh6 61. Rh4# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "46.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 Nf6 2. e3 d5 3. c4 c5 4. d4 cxd4 5. exd4 Nc6 6. cxd5 Nxd5 7. Bc4 Bg4 8. Nc3 e6 9. O-O Be7 10. Nxd5 exd5 11. Be2 O-O 12. Be3 Qb6 13. h3 Be6 14. Rb1 Rfc8 15. a3 Na5 16. Bd3 Nc4 17. Bc1 h6 18. Re1 Re8 19. b4 Bf8 20. Bc2 Rac8 21. Bd3 a6 22. Bc2 Qc7 23. Bd3 Bd7 24. Rxe8 Rxe8 25. a4 b5 26. axb5 axb5 27. Bd2 Ra8 28. Rc1 Be6 29. Qe2 Ra3 30. Bb1 Bd6 31. Qe1 Qe7 32. Bc3 Qf6 33. Ne5 Qg5 34. Nf3 Qf4 35. Ne5 Qg5 36. Nf3 Qf6 37. Nh2 h5 38. Rd1 g6 39. Bd3 Qf4 40. Nf1 Qg5 41. Kh1 Bf5 42. Bb1 Kg7 43. Bxf5 Qxf5 44. Kg1 Rb3 45. Ng3 Bxg3 46. fxg3 Qc2 47. Rc1 Qd3 48. Kh2 Ra3 49. Bb2 Ra2 50. Rc3 Qxd4 51. Rxc4 Qxb2 52. Qc3+ Qxc3 53. Rxc3 Kf6 54. Rc5 d4 55. Rxb5 Rb2 56. g4 h4 57. Rd5 Rxb4 58. g3 Ke6 59. Rd8 Rb2+ 60. Kg1 hxg3 61. Rxd4 f5 62. Ra4 Ke5 63. Ra5+ Kf6 64. gxf5 gxf5 65. Ra4 Kg5 66. Ra5 Rh2 67. Ra4 f4 68. Ra5+ Kh4 69. Ra4 Rf2 70. Ra8 Kxh3 71. Rh8+ Kg4 72. Ra8 Rb2 73. Ra4 Kh3 74. Rxf4 Rb1+ 75. Rf1 Rxf1+ 76. Kxf1 Kh2 77. Ke2 g2 78. Kd3 g1=Q 79. Kc4 Qg5 80. Kb4 Qd5 81. Kc3 Kg2 82. Kb4 Kf2 83. Ka4 Ke3 84. Kb4 Kd2 85. Ka3 Qb5 86. Ka2 Kc2 87. Ka3 Qb3# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "46.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[Termination "threefold_repetition"]
+[TimeControl "10+0.1"]
+
+1. Nf3 Nf6 2. e3 d5 3. c4 c5 4. d4 cxd4 5. exd4 g6 6. cxd5 Bg7 7. Bb5+ Nbd7 8. Nc3 O-O 9. O-O Nb6 10. Re1 Nbxd5 11. Qb3 a6 12. Bf1 e6 13. a4 b6 14. Nxd5 Nxd5 15. Bg5 Qd6 16. Ne5 Bb7 17. Nc4 Qc7 18. Rac1 Bxd4 19. Na5 Qd7 20. Nxb7 Qxb7 21. Red1 Bg7 22. Bc4 Nf6 23. Be2 Rad8 24. Bf3 Qb8 25. g3 Rxd1+ 26. Rxd1 b5 27. Bf4 Qb6 28. h3 h5 29. axb5 axb5 30. Qb4 Rc8 31. Be3 Qb8 32. Bf4 e5 33. Be3 Bf8 34. Qa5 Be7 35. Qa6 Rc2 36. Rc1 Rxc1+ 37. Bxc1 Ne8 38. Qc6 Nd6 39. Bd2 Kg7 40. Ba5 h4 41. Bc7 Qc8 42. Bxd6 Qxc6 43. Bxe5+ Qf6 44. Bxf6+ Bxf6 45. b3 b4 46. Kg2 hxg3 47. fxg3 Be5 48. g4 f5 49. gxf5 gxf5 50. Be2 Kh6 51. Bd3 Kg5 52. Kf3 f4 53. Bb5 Kh4 54. Bd7 Bc7 55. Kg2 Bb6 56. Kf3 Bc7 57. Bc8 Kg5 58. Kg2 Bb6 59. Bg4 Be3 60. Be6 Bd2 61. Bd5 Bc3 62. Ba8 Be5 63. Bb7 Bd6 64. Bc8 Be7 65. Bd7 Bd6 66. Be6 Kf6 67. Bg4 Ke5 68. Kf3 Be7 69. Bd7 Bg5 70. Kg4 Bh6 71. Bc6 Kd4 72. Kf3 Bg5 73. Be8 Kc3 74. Bf7 Kd4 75. Be6 Ke5 76. Bc4 Kd4 77. Bg8 Ke5 78. Bf7 Kd4 79. Be6 Ke5 80. Bd7 Kd4 81. Bb5 Ke5 82. Ba4 Bh4 83. Kg4 Be7 84. Bc6 Bd8 85. Bf3 Be7 86. Bb7 Bc5 87. Bc6 Be3 88. Bd7 Bc5 89. Kf3 Be7 90. Be8 Bg5 91. Kg4 Bh6 92. h4 Ke4 93. Bc6+ Ke3 94. h5 Bg7 95. Bd5 Bh6 96. Bf3 Kd4 97. Kh3 Kc3 98. Bd1 Kb2 99. Kg4 Ka3 100. Kf3 Kb2 101. Kf2 Ka2 102. Ke2 Kb2 103. Kf3 Kc3 104. Ke4 Bg5 105. Kf5 Bh6 106. Kg6 Bf8 107. Kf5 Bh6 108. Kg6 Bf8 109. Kf5 Bh6 1/2-1/2
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "47.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 Nf6 2. c4 g6 3. Nc3 d6 4. e3 e5 5. d4 Nbd7 6. Be2 Bg7 7. dxe5 dxe5 8. e4 O-O 9. Qc2 c6 10. O-O Nh5 11. g3 Nc5 12. Be3 Qe7 13. a3 f5 14. b4 Ne6 15. exf5 Nd4 16. Qd2 Bxf5 17. Rae1 Nxe2+ 18. Nxe2 Bh3 19. Ng5 Bxf1 20. Rxf1 Bh6 21. c5 Ng7 22. Nc3 Nf5 23. h4 Bxg5 24. Bxg5 Qe6 25. Ne4 Nd4 26. Kg2 Rf7 27. Qc3 Qd5 28. Qd3 a5 29. bxa5 Rxa5 30. Kh3 Rb5 31. Re1 Rb3 32. Qd1 Rf5 33. Qc1 Nf3 34. Re2 Rd3 35. Qc2 Rd1 36. g4 Rh1+ 37. Kg3 Rg1+ 38. Kh3 Rf7 39. Re3 h5 40. Rxf3 Rxf3+ 41. Kh2 Rxg4 42. Ng3 e4 43. Kg2 Kh7 44. Qe2 Qe5 45. Qe1 Qxc5 46. Qd2 Qd5 47. Qe2 c5 48. a4 c4 49. Be3 c3 50. a5 Qe5 51. Qe1 c2 52. a6 bxa6 53. Bg5 a5 54. Be3 a4 55. Kh1 a3 56. Qd2 a2 57. Kh2 a1=Q 58. Qd7+ Qg7 59. Qxg4 hxg4 60. h5 Rxe3 61. f3 Qge5 62. hxg6+ Kxg6 63. f4 Qxf4 64. Kg2 Qxg3# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "47.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 Nf6 2. c4 g6 3. Nc3 d6 4. e3 e5 5. d4 Qe7 6. Be2 a5 7. Qa4+ c6 8. b4 Bg7 9. b5 O-O 10. O-O cxb5 11. Nxb5 exd4 12. Nfxd4 Nbd7 13. Qc2 Nc5 14. Ba3 Bd7 15. Rfd1 Ng4 16. Rab1 Be5 17. g3 Rfe8 18. Bf3 Nf6 19. Bg2 Rac8 20. Rbc1 Bg4 21. Rd2 h5 22. h3 Bd7 23. Rdd1 h4 24. g4 Nfe4 25. Bxc5 Nxc5 26. Rb1 Bxb5 27. Nxb5 Red8 28. Bd5 Kg7 29. Qd2 Kh8 30. Qxa5 f5 31. Qd2 fxg4 32. hxg4 Ra8 33. f4 Bg7 34. g5 Re8 35. Re1 Qd7 36. Kh2 Rad8 37. Qf2 Qg4 38. Rg1 Qh5 39. Bf3 Ne4 40. Qg2 h3 41. Bxh5 hxg2 42. Bxg6 Re6 43. Bf5 Re7 44. Rxg2 Rf8 45. Bxe4 Rxe4 46. Rb3 Rxc4 47. Nxd6 Rc6 48. Nxb7 Rc1 49. Kg3 Rd1 50. Kg4 Re8 51. a4 Kg8 52. a5 Ra8 53. Rb6 Re8 54. Rg3 Ra8 55. a6 Ra1 56. Nc5 Bf8 57. Ne6 R1xa6 58. Rxa6 Rxa6 59. Nxf8 Kxf8 60. e4 Kf7 61. Kf5 Ra8 62. e5 Kg7 63. Rb3 Rf8+ 64. Kg4 Re8 65. Rb7+ Kg8 66. g6 Kf8 67. Kf5 Rc8 68. Kf6 Ra8 69. e6 Kg8 70. Rf7 Ra4 71. Rg7+ Kf8 72. e7+ Ke8 73. Rg8+ Kd7 74. e8=Q+ Kd6 75. Qxa4 Kc5 76. Rc8+ Kb6 77. Qc6+ Ka5 78. Qb7 Ka4 79. Ra8# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "48.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 c5 2. e4 d6 3. Nc3 e5 4. Bb5+ Bd7 5. Bxd7+ Qxd7 6. d3 Nc6 7. O-O Be7 8. a4 f5 9. exf5 Nf6 10. Nh4 d5 11. Ne2 O-O-O 12. Ng3 Ne8 13. Nf3 h5 14. h4 Nd6 15. Qe2 Bf6 16. Be3 Nxf5 17. Nxf5 Qxf5 18. Bxc5 Rde8 19. Qe3 b6 20. Ba3 Re6 21. Rae1 Rhe8 22. b4 Nd4 23. Nxd4 exd4 24. Qd2 Bxh4 25. Rxe6 Rxe6 26. b5 Rg6 27. Qe2 Re6 28. Qd1 Rg6 29. Qe2 Re6 30. Qd1 Rg6 31. Kh1 Bd8 32. Qe2 Re6 33. Qd2 Qg4 34. Kg1 h4 35. f3 Qg3 36. Qf2 Qxf2+ 37. Rxf2 Bc7 38. f4 Re1+ 39. Rf1 Rxf1+ 40. Kxf1 Bxf4 41. Ke2 Kd7 42. Kf3 g5 43. Kg4 Ke6 44. Bb4 Bc1 45. Bf8 Bd2 46. Bg7 Bf4 47. Bxd4 Bd2 48. Bg7 Be3 49. d4 Bd2 50. Be5 Be3 51. Bb8 Kd7 52. Kf5 Kc8 53. Be5 Kd7 54. Bf6 g4 55. Kxg4 Ke6 56. Be5 Bf2 57. Bb8 Kd7 58. Be5 Ke7 59. Kf5 Kd7 60. Bg7 Ke7 61. Ke5 Kf7 62. Bh6 Ke8 63. Kxd5 Bg3 64. Ke6 h3 65. gxh3 Bh4 66. Bg7 Bg3 67. Bf6 Kf8 68. d5 Kg8 69. d6 Kh7 70. d7 Bc7 71. d8=Q Bxd8 72. Bxd8 Kg6 73. Bc7 Kg5 74. Bg3 Kh6 75. Bb8 Kg7 76. Bxa7 Kh6 77. Bxb6 Kg5 78. c4 Kh4 79. c5 Kg3 80. a5 Kxh3 81. Kd5 Kg4 82. a6 Kf3 83. c6 Kg4 84. Ba5 Kg5 85. b6 Kf4 86. b7 Ke3 87. c7 Kf2 88. b8=Q Ke2 89. c8=Q Kd1 90. Qf4 Ke2 91. Qc2# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "48.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 c5 2. e4 d6 3. Nc3 e5 4. Bb5+ Bd7 5. Bxd7+ Qxd7 6. O-O Nf6 7. d3 h6 8. Nd2 b5 9. Nd5 Nxd5 10. exd5 Na6 11. a4 bxa4 12. f4 Be7 13. fxe5 dxe5 14. c3 Nc7 15. c4 a3 16. Rxa3 O-O 17. Qh5 f5 18. Nf3 Bf6 19. Be3 a5 20. Bxc5 Rfc8 21. Bf2 Ne8 22. Bg3 f4 23. Bf2 Qb7 24. Rb1 e4 25. dxe4 Rxc4 26. Rd3 Rxe4 27. d6 Bd8 28. d7 Nf6 29. Qg6 Re7 30. Rbd1 Qe4 31. Nh4 Qxg6 32. Nxg6 Re2 33. Rc1 Rxb2 34. Bd4 Rbb8 35. Be5 Rb7 36. Bxf6 gxf6 37. Rc8 Rbb8 38. Rcc3 Kf7 39. Nxf4 Rb7 40. Kf1 Rc7 41. Rxc7 Bxc7 42. Rc3 Bxf4 43. Rc8 Bc7 44. Rxa8 Ke7 45. Rh8 Kxd7 46. Rxh6 Ke6 47. Rh8 Kf5 48. h3 Be5 49. Ke2 Kf4 50. Rh4+ Kf5 51. Rc4 Bd6 52. Rg4 Be7 53. Kf3 Bf8 54. h4 Bh6 55. h5 Bg5 56. Ra4 Bd2 57. Rd4 Bc1 58. Rd5+ Ke6 59. Rxa5 Bd2 60. Ra6+ Kf5 61. Rd6 Bc3 62. Rd5+ Be5 63. g4+ Kg5 64. Rxe5+ fxe5 65. Ke4 Kf6 66. h6 Kg6 67. g5 Kh7 68. Kxe5 Kg6 69. Ke6 Kxg5 70. h7 Kf4 71. h8=Q Ke3 72. Qc3+ Kf2 73. Kf5 Ke2 74. Kf4 Kd1 75. Qb2 Ke1 76. Ke3 Kd1 77. Qd2# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "49.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. g3 g6 3. d3 c5 4. c4 d4 5. a3 a5 6. Bg2 Bg7 7. O-O Nf6 8. e3 Nc6 9. exd4 cxd4 10. Re1 O-O 11. Nbd2 Qc7 12. Qe2 Nd7 13. Rb1 Nc5 14. Ne4 Nb3 15. Bf4 e5 16. Ned2 exf4 17. Nxb3 a4 18. Nbd2 Bd7 19. Ne4 fxg3 20. hxg3 Na5 21. Qd2 Nb3 22. Qb4 Ra6 23. c5 b6 24. c6 Bxc6 25. Nfd2 Bxe4 26. Nxe4 Rd8 27. Re2 Nc1 28. Rd2 Ra5 29. Rd1 Bh6 30. Qe1 Nb3 31. Nf6+ Kh8 32. Qe2 Re5 33. Be4 Re6 34. Qf3 Nd2 35. Rxd2 Bxd2 36. Nd5 Qd7 37. Qd1 Bh6 38. b3 Rd6 39. bxa4 Rxd5 40. Bxd5 Qxd5 41. Rxb6 Rc8 42. Rb5 Qa8 43. Rb1 Rc3 44. Qe1 Bf8 45. Qe5+ Kg8 46. Qxd4 Rxa3 47. Qd7 Qf3 48. d4 Ra2 49. Rf1 h5 50. d5 Kg7 51. d6 Rd2 52. a5 Bxd6 53. a6 h4 54. Qb7 Rd5 55. Qxd5 Qxd5 56. gxh4 Qd4 57. Rc1 Bc5 58. Rxc5 Qxc5 59. a7 Qxa7 60. h5 gxh5 61. Kg2 Qc5 62. Kg3 Qd4 63. Kf3 Qd3+ 64. Kf4 Kf6 65. f3 Qe2 66. Kg3 Kg5 67. f4+ Kf5 68. Kh3 Kxf4 69. Kh4 Qh2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "49.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. Nf3 d5 2. g3 g6 3. d3 c5 4. c4 d4 5. b4 cxb4 6. Qa4+ Nc6 7. a3 bxa3 8. Ne5 Bd7 9. Nxd7 Qxd7 10. Nd2 Nf6 11. Bg2 Bg7 12. Nb3 O-O 13. Nc5 Qc7 14. Nxb7 Rfc8 15. Nc5 a5 16. Bxa3 Ra7 17. O-O h5 18. Rfb1 Kh7 19. Qb5 h4 20. Na6 Qd7 21. Bc5 Raa8 22. Bb6 h3 23. Nc5 Qd6 24. Bxh3 e6 25. Nb7 Qe7 26. Nxa5 Nxa5 27. Bxa5 Qf8 28. Bb6 Rxa1 29. Rxa1 Qd6 30. Ra7 Kg8 31. Bg2 Rb8 32. c5 Qe5 33. Bf3 g5 34. h3 g4 35. hxg4 Qg5 36. Kg2 Nxg4 37. Bxg4 Qxg4 38. c6 Rc8 39. c7 e5 40. Qd5 Bf6 41. Ra8 Kg7 42. f3 Qf5 43. Qb7 Rxc7 44. Bxc7 Kh7 45. Qd5 Bg7 46. Re8 f6 47. Qg8+ Kh6 48. Re7 Qg6 49. Bd6 Qh7 50. Qe6 Qg6 51. Qh3+ Qh5 52. Qxh5+ Kxh5 53. Rxg7 Kh6 54. Re7 Kg5 55. f4+ exf4 56. Bxf4+ Kg4 57. Rg7+ Kf5 58. Kf3 Ke6 59. Ke4 f5+ 60. Kxd4 Kf6 61. Be5+ Ke6 62. e3 f4 63. gxf4 Kf5 64. e4+ Ke6 65. f5# 1-0
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "50.1"]
+[White "candidate"]
+[Black "baseline"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 d6 2. Ne2 c5 3. h3 a6 4. a4 h6 5. d3 Nc6 6. g3 Nf6 7. Bg2 e6 8. O-O Be7 9. c4 O-O 10. f4 Qc7 11. g4 b6 12. Na3 Rb8 13. b3 Rd8 14. Ra2 Nh7 15. Nc2 b5 16. axb5 axb5 17. Bd2 bxc4 18. bxc4 Bd7 19. Qe1 Ra8 20. Na3 Qb8 21. Ra1 Nb4 22. Qg3 Ra6 23. Bc3 Qb7 24. Rfb1 Qa7 25. Nb5 Bxb5 26. cxb5 Rxa1 27. Bxa1 Qa5 28. f5 Qxb5 29. fxe6 fxe6 30. Nf4 e5 31. Ng6 Qe8 32. Nxe7+ Qxe7 33. Bc3 Nc6 34. h4 Ra8 35. Rb6 Qc7 36. Rb1 Ra3 37. Rc1 Nd8 38. g5 hxg5 39. hxg5 Ne6 40. g6 Nhf8 41. Bd2 Qe7 42. Rf1 Qe8 43. Bh3 c4 44. Rf2 Nxg6 45. Bf5 Ngf8 46. Qh4 Rxd3 47. Rh2 c3 48. Qh8+ Kf7 49. Be1 Nf4 50. Ra2 Qe7 51. Bg4 Qb7 52. Kf2 Qb2+ 53. Rxb2 cxb2 54. Bd2 b1=Q 55. Bxf4 Qc2+ 56. Kf1 exf4 57. e5 Qc1+ 58. Kf2 Qe3+ 59. Kf1 f3 60. Bh5+ Ng6 61. Qe8+ Kxe8 62. Bxg6+ Kf8 63. Bxd3 g5 64. Bb5 dxe5 65. Bc4 g4 66. Bg8 g3 67. Be6 g2# 0-1
+
+[Event "Blackthink SPRT"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "50.2"]
+[White "baseline"]
+[Black "candidate"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 d6 2. Ne2 c5 3. h3 a6 4. a4 h6 5. g3 e5 6. Bg2 Nf6 7. c3 Be7 8. d4 cxd4 9. cxd4 O-O 10. O-O Nc6 11. d5 Nb4 12. a5 b6 13. Na3 bxa5 14. Nc4 Bd7 15. Nxa5 Bb5 16. Bd2 Nd3 17. Nc3 Nxb2 18. Qb3 Bxf1 19. Bxf1 Rb8 20. Qc2 Re8 21. Bc1 Nh7 22. Nc6 Qc7 23. Nxb8 Rxb8 24. Bxb2 a5 25. h4 g5 26. hxg5 Nxg5 27. Bg2 Nh7 28. Ra3 h5 29. Qe2 h4 30. Nd1 Kh8 31. Rc3 Qb6 32. gxh4 a4 33. Qh5 Rg8 34. Kh2 Rg6 35. Bc1 Bf8 36. Bh3 Qb1 37. Bf5 Qb7 38. Bxg6 fxg6 39. Qxg6 Qe7 40. Rg3 Bg7 41. Ne3 Qf6 42. Nf5 Qxg6 43. Rxg6 Nf6 44. Rxg7 Nxe4 45. Ba3 Nxf2 46. Bxd6 Nd3 47. Ra7 a3 48. Rxa3 e4 49. h5 Kg8 50. Ra7 e3 51. h6 e2 52. h7+ Kh8 53. Nh4 Nf2 54. Be5# 1-0
+

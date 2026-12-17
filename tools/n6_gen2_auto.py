@@ -306,10 +306,14 @@ class Auto:
         {'epochs': 16, 'lr': 0.0003, 'prev': 3, 'games': 200000, 'nodes': 2500},
         {'epochs': 16, 'lr': 0.0005, 'prev': 3, 'games': 120000, 'nodes': 5000},
         {'epochs': 20, 'lr': 0.0002, 'prev': 4, 'games': 200000, 'nodes': 2500},
+        # variant 4 (never chosen by the reject escalation): 4x teacher depth at equal compute (50k games x 10k nodes ~ 200k x 2.5k); selected via auto/GEN_VARIANT_<k>
+        {'epochs': 12, 'lr': 0.0003, 'prev': 1, 'games': 50000, 'nodes': 10000},
     ]
 
     def new_gen(s, k):
-        v = s.st['rejects'] % len(s.VARIANTS); ch = s.st['champion']
+        v = s.st['rejects'] % 4; ch = s.st['champion']
+        vf = s.R / 'auto' / f'GEN_VARIANT_{k}'
+        if vf.exists(): v = int(vf.read_text().strip())
         s.st['gens'][str(k)] = {'teacher': ch['bnn'], 'teacher_name': ch['name'], 'seed': 20261220 + k, 'variant': v, 'done': [],
                                 'pack': str(s.R / f'pack-auto-{k}')}
         s.L(f'gen {k}: teacher {ch["name"]} variant {v} {s.VARIANTS[v]}'); s.save()
@@ -349,7 +353,7 @@ class Auto:
                     s.kill_tree(old); time.sleep(2)
                     shutil.rmtree(lock, ignore_errors=True); s.L(f'removed stale lock of own killed supervisor {out.name}')
                 cmd = [s.py, '-u', str(s.native / 'tools/n6_native_supervisor.py'), '--engine', s.sp_engine, '--eval-file', G['teacher'],
-                       '--out', str(out), '--workers', str(s.cfg()['workers']), '--games', str(s.cfg()['games'] or V['games']), '--nodes', str(V['nodes']),
+                       '--out', str(out), '--workers', str(s.cfg()['workers']), '--games', str(V['games'] if (s.R / 'auto' / f'GEN_VARIANT_{k}').exists() else (s.cfg()['games'] or V['games'])), '--nodes', str(V['nodes']),
                        '--fast-nodes', str(V['nodes']), '--sample-every', '1', '--block-games', '500', '--seed', str(G['seed'])]
                 if s.run(f'selfplay-{k}', cmd, R / f'auto-sp-{k}.log', env, stall=2400, watch=out, append=True) == 0: break
                 s.kill_selfplay_for(out); time.sleep(30)

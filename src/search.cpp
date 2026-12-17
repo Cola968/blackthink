@@ -9,6 +9,14 @@
 #include "see.hpp"
 
 namespace bt {
+namespace {
+constexpr int ROOT_MOVE_EFFORT_VARIANTS = 5;  // no promotion, N, B, R, Q
+constexpr int root_effort_index(Move m) {
+  const int promo = m.is_promo() ? 1 + int(m.promo_type()) - int(KNIGHT) : 0;
+  return (m.from() * 64 + m.to()) * ROOT_MOVE_EFFORT_VARIANTS + promo;
+}
+constexpr int ROOT_MOVE_EFFORT_SIZE = 64 * 64 * ROOT_MOVE_EFFORT_VARIANTS;
+}  // namespace
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -573,8 +581,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   if (params.root_effort_order && ply == 0 && depth > 1) {
     for (int q = 0; q < l.n; ++q) {
       if (l.m[q] == first) continue;
-      const std::uint64_t effort = root_move_nodes_prev_[l.m[q].from() * 64 + l.m[q].to()];
-      scores[q] = (1 << 20) + int(std::min<std::uint64_t>(effort >> 3, 900000));
+      const std::uint64_t effort = root_effort_prev_[root_effort_index(l.m[q])];
+      if (!effort) continue;
+      if (params.root_effort_order == 1)
+        scores[q] = (1 << 20) + int(std::min<std::uint64_t>(effort >> 3, 900000));
+      else
+        scores[q] += int(std::min<std::uint64_t>(effort >> 8, 2047));
     }
   }
 
@@ -692,6 +704,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     pos_.unmake(m, u);
     ev_.pop();
     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
+    if (ply == 0 && params.root_effort_order) root_effort_nodes_[root_effort_index(m)] += nodes_ - nodes_before_move;
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -801,8 +814,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   stable_iters_ = 0;
   prev_best_ = Move();
   first_iteration_done_ = false;
-  if (params.root_effort_order)
-    std::fill(std::begin(root_move_nodes_prev_), std::end(root_move_nodes_prev_), std::uint64_t(0));
+  if (params.root_effort_order) {
+    root_effort_nodes_.assign(ROOT_MOVE_EFFORT_SIZE, 0);
+    root_effort_prev_.assign(ROOT_MOVE_EFFORT_SIZE, 0);
+  }
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
   // TM07 state (read only when params.tm07 is set): previous completed iteration's score and best move, and whether the best move changed one iteration earlier.
@@ -824,7 +839,9 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (stop || (hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_)) break;
     seldepth_ = 0;
     if (params.root_effort_order && depth > 1)
-      std::copy(std::begin(root_move_nodes_), std::end(root_move_nodes_), std::begin(root_move_nodes_prev_));
+      std::copy(root_effort_nodes_.begin(), root_effort_nodes_.end(), root_effort_prev_.begin());
+    if (params.root_effort_order)
+      std::fill(root_effort_nodes_.begin(), root_effort_nodes_.end(), std::uint64_t(0));
     std::fill(std::begin(root_move_nodes_), std::end(root_move_nodes_), std::uint64_t(0));
     // Aspiration windows: from depth 5 search a narrow window around the previous score and
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.

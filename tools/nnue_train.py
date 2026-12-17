@@ -386,6 +386,14 @@ def lr_at(step, total, base, final_ratio):
     return base * (final_ratio + (1 - final_ratio) * c)
 
 
+def lr_scaled(step, total, base, final_ratio, warmup=0):
+    """lr_at with an optional linear warmup over the first `warmup` steps; warmup=0 returns exactly lr_at."""
+    lr = lr_at(step, total, base, final_ratio)
+    if warmup > 0 and step < warmup:
+        lr *= (step + 1) / warmup
+    return lr
+
+
 def train(args):
     if args.hidden % 16 or not 16 <= args.hidden <= 1024:
         raise ValueError("hidden size must be a multiple of 16 in 16..1024")
@@ -436,6 +444,11 @@ def train(args):
            **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
+    # optional, default-off knobs: keys are added only when used so existing run directories keep an identical config
+    if getattr(args, "warmup_steps", 0) > 0:
+        cfg["warmup_steps"] = args.warmup_steps
+    if getattr(args, "load_init_optimizer", False):
+        cfg["load_init_optimizer"] = True
     if frozen_width:
         cfg.update(freeze_teacher_hidden=frozen_width, teacher_bnn_sha256=teacher_sha,
                    teacher_anchor=args.teacher_anchor, teacher_drift_cp=args.teacher_drift_cp,
@@ -513,6 +526,14 @@ def train(args):
             model_state = widen_to_kb(model_state)
         net.load_state_dict(model_state, strict=True)
         print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
+        if getattr(args, "load_init_optimizer", False):
+            if "optimizer" in init_state and not (want == "BT-A2" and init_cfg.get("arch") == "BT-A1"):
+                opt.load_state_dict(init_state["optimizer"])
+                for grp in opt.param_groups:  # keep this run's decay; lr is set every step from the schedule
+                    grp["weight_decay"] = args.weight_decay
+                print("loaded AdamW moments from the init checkpoint (step counter/schedule stay fresh)", flush=True)
+            else:
+                print("WARNING: --load-init-optimizer: init checkpoint has no usable optimizer state (best.pt has none; use checkpoint.pt); fresh optimizer", flush=True)
     frozen = None
     if frozen_width:
         frozen = FrozenTeacherPrefix(net, frozen_width, pinned["model"])
@@ -561,7 +582,7 @@ def train(args):
             rec = train_data[batch_idx.to(train_data.device)].to(device)
         d = decode(rec, args.arch, args.bucket_scheme, need_classical=args.residual)
         for grp in opt.param_groups:
-            grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
+            grp["lr"] = lr_scaled(step, total_steps, args.lr, args.lr_final_ratio, getattr(args, "warmup_steps", 0))
         opt.zero_grad(set_to_none=True)
         loss = (teacher_anchored_loss(net, d, args.wdl_lambda, frozen_width, args.teacher_anchor)
                 if frozen is not None else loss_of(net, d, args.wdl_lambda))
@@ -592,6 +613,8 @@ def train(args):
                  **({"teacher_guard": guard} if guard is not None else {})})
             print(f"epoch {epoch + 1}/{args.epochs}: val_loss {vl:.6f} (step {step}, {time.time() - t0:.0f} s)", flush=True)
             save()
+            if getattr(args, "save_every_epoch", False):
+                atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg}, out / f"epoch-{epoch + 1:02d}.pt")
             if args.save_best and vl < best_val and (guard is None or guard["pass_guard"]):
                 best_val = vl
                 atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg,
@@ -641,6 +664,9 @@ def main():
     p.add_argument("--train-shard-limit", type=int, default=0, help="use only the first K training shards (learning-curve runs); 0 = all")
     p.add_argument("--stream-chunk-rows", type=int, default=0, help="experimental mmap chunk shuffle; multiple of batch; 0 = original exact shuffle")
     p.add_argument("--resident-chunk-shuffle", action="store_true", help="optional CUDA raw-pack cache; preserves chunk-v1 batch order and resumption")
+    p.add_argument("--warmup-steps", type=int, default=0, help="linear lr warmup over the first N steps (0 = off, unchanged behaviour)")
+    p.add_argument("--save-every-epoch", action="store_true", help="also keep epoch-XX.pt (model, step, val_loss) after every epoch for later fixed-node selection")
+    p.add_argument("--load-init-optimizer", action="store_true", help="with --init-checkpoint: also load AdamW moments if the checkpoint has them (checkpoint.pt does, best.pt does not); schedule and step stay fresh")
     p.add_argument("--stop-after-steps", type=int, default=0, help="testing: stop (with checkpoint) after this global step")
     train(p.parse_args())
 

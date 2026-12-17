@@ -1,13 +1,15 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-17 19:39:00 local
+Updated 2026-12-17 19:54:05 local
 
-- CPU load now: 5 %; test/engine processes: none
-- free disk C: 82.6 GiB; GPU util/mem/temp: 0 %, 1564 MiB, 41.62
+- CPU load now: 68 %; test/engine processes: none
+- free disk C: 82.4 GiB; GPU util/mem/temp: 0 %, 1568 MiB, 42.42
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
   - 26796 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
+  - 117980 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe -u C:\Users\astad\Documen
+  - 205268 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
 - diagnosis: 28/28 positions analysed
 - positions.jsonl: last write 16:19:28
 - run.log: last write 16:19:28

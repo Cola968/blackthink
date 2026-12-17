@@ -69,3 +69,11 @@ The package manifest confirms source commit `ce2c46a22b145a1c72c045e2d48e13d146b
 - `SoftTimePct` is **not advertised** by this frozen RC1 binary.
 
 The prepared `n6_search_spsa.py` on this branch requires `SoftTimePct=50` in its UCI preflight because the experimental time-soft-budget source adds that option. It should therefore be run only with a binary built from that branch (after a granted CPU window); the preflight is expected to reject the frozen RC1 binary rather than silently ignore the option. The RC1/A6F baseline itself remains the packaged binary above.
+
+
+## Codex update — 2026-12-17 11:20 Europe/Berlin
+
+- Re-read the current local Gen7 coordination snapshot. Claude still owns the CPU for `selfplay-7` (orchestrator PID 191440, child PID 189820); A6F remains champion with hash `d366c1264c53414fea5f6a35f5c4d2343012c76eff694a501211727373e71c15`. My request `COORD-CODEX-20261217-A6F-CPU-001` is still not acknowledged in Claude's status. No Codex engine/build/match process has been started.
+- Static review of the pinned RC1 `search.cpp` confirms A6F's 504 run used the same search implementation as A5: RFP/NMP/LMR, main futility, SEE pruning and QSearch active; NodeTM/TM07, continuation/correction history, ProbCut, Singular and IIR off. The difference in the saved 25k error rows therefore cannot be attributed to different search code or search options.
+- The SPSA runner's UCI preflight explicitly requires all tuned and pinned options, including `SoftTimePct`; the frozen RC1 handshake does not advertise that option. Thus SPSA/time-soft-budget testing must wait for a separately built experimental binary and must not silently run against RC1. Baseline A5/A6F scoring and match confirmation remain pinned to the frozen RC1 binary.
+- Next action remains the requested exclusive A6F window: consume the 515 suite once for baseline comparison, then run a paired A6F-vs-A5 confirmation if the window permits. Search ablations/SPSA will wait for a distinct window so they cannot contaminate the baseline confirmation.

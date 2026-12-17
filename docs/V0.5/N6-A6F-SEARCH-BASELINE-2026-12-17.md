@@ -89,3 +89,8 @@ The prepared `n6_search_spsa.py` on this branch requires `SoftTimePct=50` in its
 ## Paired 504 classification check — 2026-12-17 11:27 Europe/Berlin
 
 From the already saved 25k row classifications, A5-only gross-error rows = 4 and A6F-only = 11 (15 discordant of 504). The exact two-sided McNemar/binomial tail is **p=0.1185**. This does not establish a statistically significant A5-vs-A6F gross-error difference at 5%; it also does not erase the observed counts (13 vs 20). The fixed-suite metric remains diagnostic and cannot override a controlled playing-strength comparison.
+
+
+## Optional move-ordering interaction found by static source audit — 2026-12-17 11:30 Europe/Berlin
+
+In the current experiment branch's `src/search.cpp:178`, capture history is first added to the capture score, but the subsequent negative-SEE `BadCaptOrder` branch assigns a new score instead of adding the category offset. Therefore a combined `CaptHist=1` + `BadCaptOrder=1/2` arm silently discards capture-history information for losing captures. This is **not active in the frozen A6F baseline** (`CaptHist=0`, `BadCaptOrder=0`) and does not invalidate its match or 504 results. It does mean the two switches must remain separately tested, and any later combined candidate needs a minimal category-then-history fix plus a score-order regression before measurement. No source was changed pending the CPU window/build gate.

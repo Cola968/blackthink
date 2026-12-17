@@ -569,6 +569,11 @@ class Auto:
         while True:
             k = s.st['gen']
             s.side_stages(k)
+            pg = s.st['gens'].get(str(k - 1))
+            if str(k) not in s.st['gens'] and pg and pg.get('teacher_name') == s.st['champion']['name'] and k >= 10 and not (s.R / 'auto' / f'ALLOW_GEN_{k}').exists():
+                # review guard (owner order 2026-12-17): a generation whose candidates were ALL rejected must be reviewed before the next one starts
+                (s.R / 'auto' / 'PAUSE').write_text(f'HOLD: gen {k-1} produced no promotion; review required (create auto/ALLOW_GEN_{k} to continue)'); s.L(f'review guard: no new generation {k} without auto/ALLOW_GEN_{k}')
+                s.gate()
             if str(k) not in s.st['gens']: s.new_gen(k)
             try: s.do_gen(k)
             except Blocked as e:  # technical failure: retry the resumable stages (3 x, 5 min apart); then skip the generation, NOT counted as sporting rejection

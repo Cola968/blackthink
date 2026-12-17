@@ -586,7 +586,6 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // previous iteration, search moves with the largest measured subtree first.
   // The completed PV/TT move remains first. This signal affects ordering only,
   // never pruning, reductions, or evaluation.
-  std::vector<std::uint64_t> root_effort_tiebreak;
   if (params.root_effort_order && ply == 0 && depth > 1) {
     if (params.root_effort_order == 1) {
       for (int q = 0; q < l.n; ++q) {
@@ -596,9 +595,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
           scores[q] = (1 << 20) + int(std::min<std::uint64_t>(effort >> 3, 900000));
       }
     } else {
-      root_effort_tiebreak.resize(l.n);
       for (int q = 0; q < l.n; ++q)
-        root_effort_tiebreak[q] = root_effort_prev_[root_effort_index(l.m[q])];
+        root_effort_order_scores_[q] = root_effort_prev_[root_effort_index(l.m[q])];
     }
   }
 
@@ -610,8 +608,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   int n_tried = 0;
   int legal_seen = 0;
   for (int j = 0; j < l.n; ++j) {
-    if (root_effort_tiebreak.empty()) pick(l, scores, j);
-    else pick_root_effort(l, scores, root_effort_tiebreak.data(), j);
+    if (params.root_effort_order == 2 && ply == 0 && depth > 1) pick_root_effort(l, scores, root_effort_order_scores_, j);
+    else pick(l, scores, j);
     Move m = l.m[j];
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;

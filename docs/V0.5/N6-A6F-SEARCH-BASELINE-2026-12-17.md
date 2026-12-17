@@ -94,3 +94,8 @@ From the already saved 25k row classifications, A5-only gross-error rows = 4 and
 ## Optional move-ordering interaction found by static source audit — 2026-12-17 11:30 Europe/Berlin
 
 In the current experiment branch's `src/search.cpp:178`, capture history is first added to the capture score, but the subsequent negative-SEE `BadCaptOrder` branch assigns a new score instead of adding the category offset. Therefore a combined `CaptHist=1` + `BadCaptOrder=1/2` arm silently discards capture-history information for losing captures. This is **not active in the frozen A6F baseline** (`CaptHist=0`, `BadCaptOrder=0`) and does not invalidate its match or 504 results. It does mean the two switches must remain separately tested, and any later combined candidate needs a minimal category-then-history fix plus a score-order regression before measurement. No source was changed pending the CPU window/build gate.
+
+
+## Holdout independence gate — 2026-12-17 11:36 Europe/Berlin
+
+Read the local manifest for `bt-n6/tests/data/n51_prospective_515.csv` (suite SHA `4555d25d…`). It records the 515 positions' four source PGNs and excludes the 504 development suite, but explicitly sets `training_overlap_verified: false`. Therefore the 515 can be compared once as a **prospective diagnostic set** if the user-requested CPU window permits, but it cannot be described as an independent holdout or used to claim independent generalization. A genuinely independent confirmation still requires a training-pack/source-game overlap audit or a separately untouched suite. No such audit or 515 scoring has been run by Codex.

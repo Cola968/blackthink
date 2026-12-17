@@ -99,3 +99,8 @@ In the current experiment branch's `src/search.cpp:178`, capture history is firs
 ## Holdout independence gate — 2026-12-17 11:36 Europe/Berlin
 
 Read the local manifest for `bt-n6/tests/data/n51_prospective_515.csv` (suite SHA `4555d25d…`). It records the 515 positions' four source PGNs and excludes the 504 development suite, but explicitly sets `training_overlap_verified: false`. Therefore the 515 can be compared once as a **prospective diagnostic set** if the user-requested CPU window permits, but it cannot be described as an independent holdout or used to claim independent generalization. A genuinely independent confirmation still requires a training-pack/source-game overlap audit or a separately untouched suite. No such audit or 515 scoring has been run by Codex.
+
+
+## Suite identity check — 2026-12-17 11:40 Europe/Berlin
+
+A read-only exact-FEN check of the two small CSV files found 504/504 unique rows in the development suite, 515/515 unique rows in the prospective suite, and **0 exact FEN overlaps** between them. This verifies suite-to-suite separation only. It does not repair the 515 manifest's `training_overlap_verified=false` flag or establish independence from the training pack.

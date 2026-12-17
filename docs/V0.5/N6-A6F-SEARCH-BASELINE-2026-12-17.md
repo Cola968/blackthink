@@ -77,3 +77,10 @@ The prepared `n6_search_spsa.py` on this branch requires `SoftTimePct=50` in its
 - Static review of the pinned RC1 `search.cpp` confirms A6F's 504 run used the same search implementation as A5: RFP/NMP/LMR, main futility, SEE pruning and QSearch active; NodeTM/TM07, continuation/correction history, ProbCut, Singular and IIR off. The difference in the saved 25k error rows therefore cannot be attributed to different search code or search options.
 - The SPSA runner's UCI preflight explicitly requires all tuned and pinned options, including `SoftTimePct`; the frozen RC1 handshake does not advertise that option. Thus SPSA/time-soft-budget testing must wait for a separately built experimental binary and must not silently run against RC1. Baseline A5/A6F scoring and match confirmation remain pinned to the frozen RC1 binary.
 - Next action remains the requested exclusive A6F window: consume the 515 suite once for baseline comparison, then run a paired A6F-vs-A5 confirmation if the window permits. Search ablations/SPSA will wait for a distinct window so they cannot contaminate the baseline confirmation.
+
+
+## Codex update — 2026-12-17 11:24 Europe/Berlin
+
+- Re-ran the isolated SPSA harness unit suite with the documented local CPython 3.12 executable; result: **7/7 passed in 0.011 s**. Coverage includes explicit draw policy, deterministic/bounded perturbations, paired-score parsing, the exact 8-option vector, and UCI preflight acceptance/rejection. This was a light Python-only check and did not launch an engine or compete with Gen7.
+- The first command used an incorrect relative interpreter path and did not run; corrected it to the installed absolute executable before the passing run. No project source or test files were changed.
+- The current coordinator snapshot still lists Claude as owner of `selfplay-7`; request `COORD-CODEX-20261217-A6F-CPU-001` remains pending. Thus the planned A5/A6F 515 baseline and direct match have not started.

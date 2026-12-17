@@ -196,3 +196,7 @@ Minimal safe future patch, **not applied**:
 6. Add failure-injection tests for timeout-before-park, duplicate lease, PID reuse, stale heartbeat, active child and resume with mismatched manifest.
 
 The legacy coordinator is outside this candidate branch's source tree and was not edited. These recommendations require Claude's review before any operational rollout.
+
+### Gen9 status consistency check
+
+At the 21:35 MEZ snapshot, `claude_status.json` reported task `qc-9` and child PID 223844, while `cpu_window.json` reported `train-h512-a9` and PID 117272. The independent read-only process review found the latter child and orchestrator PID 248704; it did not establish simultaneous duplicate workers. Treat this as a status/lease identity mismatch requiring Claude's reconciliation. It is not a Codex resource release. Do not start a search test from either file alone.

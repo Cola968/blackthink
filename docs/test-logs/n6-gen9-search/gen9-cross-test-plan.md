@@ -28,7 +28,7 @@ The current candidate queue's search-option names were statically compared with 
 Use same binary and same A8F network first; the experiment differs only by one option. Fixed-node screens may prune obvious regressions but cannot accept clock-management changes.
 
 Order:
-1. Independent IIR time confirmation from `iir-a8f-10plus01-400pairs.json` (>=400 pairs, 10+0.1, two colors per opening).
+1. Independent IIR time confirmation from `iir-a8f-10plus01-400pairs.json` (up to 400 pairs; stop at a preregistered SPRT boundary, otherwise 400 pairs = INCONCLUSIVE; 10+0.1, two colors per opening).
 2. Improving-RFP only.
 3. Improving-Futility only.
 4. `LmrGoodCaptures` only; include tactically sharp, check, promotion, low-material and endgame fixtures.

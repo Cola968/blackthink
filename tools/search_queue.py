@@ -23,7 +23,7 @@ PY = sys.executable
 # LmrHist reads history+continuation scores. The S2 candidates are therefore cumulative as in the V0.4 development (hist -> cont -> lmr-hist), CorrHist and LmrAdapt are independent.
 CANDIDATES = {  # one factor at a time (values frozen in STRENGTH-PLAN Amendment 4)
     "NoHistGravity": ["HistGravity=0"], "Cont": ["HistGravity=1", "ContHist=1"], "Cont4": ["HistGravity=1", "ContHist=1", "ContHist4=1"], "LmrHist": ["HistGravity=1", "LmrHist=1"],
-    "ContLmrHist": ["HistGravity=1", "ContHist=1", "LmrHist=1"], "CorrHist": ["CorrHist=1"], "LmrAdapt": ["LmrAdapt=1"],
+    "ContLmrHist": ["HistGravity=1", "ContHist=1", "LmrHist=1"], "CorrHist": ["CorrHist=1"], "CorrMinorOnCorrHist": ["CorrHist=1", "CorrMinor=1"], "CorrMajorOnCorrHist": ["CorrHist=1", "CorrMajor=1"], "CorrCont2OnCorrHist": ["CorrHist=1", "CorrCont2=1"], "LmrAdapt": ["LmrAdapt=1"],
     "NodeTM": ["NodeTM=1"], "TM07": ["TM07=1"],
     "RFPMargin60": ["RFPMargin=60"], "RFPMargin100": ["RFPMargin=100"], "RFPDepth4": ["RFPDepth=4"], "RFPDepth8": ["RFPDepth=8"],
     "NMPBase2": ["NMPBase=2"], "NMPBase4": ["NMPBase=4"], "NMPDiv4": ["NMPDiv=4"], "NMPDiv8": ["NMPDiv=8"],
@@ -99,6 +99,8 @@ def validate_uci_assignments(specs, assignments):
         spec = specs.get(name.casefold())
         if spec is None:
             raise ValueError(f"engine does not declare UCI option {name!r}")
+        if name != spec["name"]:
+            raise ValueError(f"UCI option {name!r} must use the exact advertised spelling {spec['name']!r}")
         if spec["type"] == "spin":
             try:
                 number = int(value)
@@ -110,6 +112,10 @@ def validate_uci_assignments(specs, assignments):
             raise ValueError(f"{name} requires true/false, got {value!r}")
         elif spec["type"] == "combo" and value not in spec.get("vars", []):
             raise ValueError(f"{name}={value!r} is not one of {spec.get('vars', [])}")
+    enabled = {a.split("=", 1)[0]: a.split("=", 1)[1].casefold() for a in assignments}
+    dimensions = ("CorrMinor", "CorrMajor", "CorrCont2")
+    if any(enabled.get(name) == "1" for name in dimensions) and enabled.get("CorrHist") != "1":
+        raise ValueError("CorrMinor/CorrMajor/CorrCont2 require CorrHist=1; otherwise the correction path is inactive")
 
 
 def probe_uci_options(engine):

@@ -96,24 +96,24 @@ From the already saved 25k row classifications, A5-only gross-error rows = 4 and
 In the current experiment branch's `src/search.cpp:178`, capture history is first added to the capture score, but the subsequent negative-SEE `BadCaptOrder` branch assigns a new score instead of adding the category offset. Therefore a combined `CaptHist=1` + `BadCaptOrder=1/2` arm silently discards capture-history information for losing captures. This is **not active in the frozen A6F baseline** (`CaptHist=0`, `BadCaptOrder=0`) and does not invalidate its match or 504 results. It does mean the two switches must remain separately tested, and any later combined candidate needs a minimal category-then-history fix plus a score-order regression before measurement. No source was changed pending the CPU window/build gate.
 
 
-## Holdout independence gate — 2026-12-17 11:36 Europe/Berlin
+## Holdout independence gate — 2026-12-17 11:33 Europe/Berlin
 
 Read the local manifest for `bt-n6/tests/data/n51_prospective_515.csv` (suite SHA `4555d25d…`). It records the 515 positions' four source PGNs and excludes the 504 development suite, but explicitly sets `training_overlap_verified: false`. Therefore the 515 can be compared once as a **prospective diagnostic set** if the user-requested CPU window permits, but it cannot be described as an independent holdout or used to claim independent generalization. A genuinely independent confirmation still requires a training-pack/source-game overlap audit or a separately untouched suite. No such audit or 515 scoring has been run by Codex.
 
 
-## Suite identity check — 2026-12-17 11:40 Europe/Berlin
+## Suite identity check — 2026-12-17 11:33 Europe/Berlin
 
 A read-only exact-FEN check of the two small CSV files found 504/504 unique rows in the development suite, 515/515 unique rows in the prospective suite, and **0 exact FEN overlaps** between them. This verifies suite-to-suite separation only. It does not repair the 515 manifest's `training_overlap_verified=false` flag or establish independence from the training pack.
 
 
-## Time-management source comparison — 2026-12-17 11:47 Europe/Berlin
+## Time-management source comparison — 2026-12-17 11:33 Europe/Berlin
 
 Pinned source review gives a falsifiable first search hypothesis. RC1 calculates regular-clock `base = time/moves_to_go + 0.75*increment`, then stops after a completed iteration at `soft_ms * 0.50` by default; NodeTM and TM07 are off. Fable 5.2 calculates a soft budget from `time/26 + 0.85*increment` (defaults) and scales the threshold by root-node share, best-move stability and score drop. Opus 5.5 similarly scales its soft stop from score drop, single-legal-move status and root-node share. These pinned implementation differences are not evidence of an Elo gain; they motivate one controlled, time-based experiment after the A5/A6F baseline window.
 
 Proposed next isolated arm: the existing experimental `SoftTimePct` option at 65% or 75% versus its 50% baseline, with the same RC1 search/net except the rebuilt option, regular UCI clock commands, Move Overhead=0 on both sides, NodeTM=TM07=0, identical openings and thread/hash settings, and unchanged hard limit. Capture elapsed time, nodes, completed depth, root-best changes, timeouts and game score. Do not mix it with RFP/LMR/SPSA. This arm still requires a separate exclusive CPU reservation and the baseline confirmation must go first.
 
 
-## Quiet-move ordering hypothesis for the first post-confirmation screen — 2026-12-17 11:53 Europe/Berlin
+## Quiet-move ordering hypothesis for the first post-confirmation screen — 2026-12-17 11:33 Europe/Berlin
 
 Pinned source comparison exposes a direct, measurable difference relevant to A6F's saved dev504 profile: RC1 with default `BadCaptOrder=0` scores every capture in the high noisy band, so even negative-SEE captures precede killer and quiet moves. Fable 5.2's picker separates losing SEE captures and returns them only after the quiet stage (source at its pinned revision, `search.cpp` MovePicker). Blackthink already exposes `BadCaptOrder=2` to place negative-SEE captures after quiets. This is a credible one-factor move-order screen for the 7 quiet-defence errors (and conversion errors), but not a proven improvement. After the A5/A6F confirmation, screen `BadCaptOrder=2` by paired 25k-node matches; keep `CaptHist=0` for that arm, then test `CaptHist=1` separately. The source-level overwrite noted above forbids combining them before a regression-tested fix.
 
@@ -123,6 +123,11 @@ Pinned source comparison exposes a direct, measurable difference relevant to A6F
 The pinned RC1 applies one logarithmic LMR table only to late quiet non-check, non-killer, non-promotion moves; history-dependent LMR is exposed but off. Fable's pinned implementation uses separate quiet/noisy reduction tables and adjusts reduction by improving status, cut-node/PV state, check, killer, TT-noisy context, cutoff count and distinct quiet/capture histories. This is a material algorithmic difference, not evidence that copying Fable's complexity will help. After the baseline and quiet-first ordering screen, the narrowest existing option to test is `LmrHist=1` with `HistGravity=1` pinned; a broader LMR rewrite is not justified until that isolated contrast shows a reproducible signal.
 
 
-## SoftTimePct isolation verification — 2026-12-17 12:03 Europe/Berlin
+## SoftTimePct isolation verification — 2026-12-17 11:33 Europe/Berlin
 
 Compared pinned RC1 (`ce2c46a`) to `codex/n6-time-soft-budget-20261216` source. The `search.cpp` change is only replacing the fixed `soft_ms_/2.0` threshold with `soft_ms_ * soft_time_pct/100`; `search.hpp` adds `soft_time_pct=50`; `uci.cpp` only registers `SoftTimePct` (range 25–125, default 50). Thus the experimental source preserves the RC1 threshold at its default and exposes a single tunable variable. This makes a 75% arm a clean time-management contrast in source; it still needs a binary build, actual UCI transcript and regular-clock game test after an exclusive grant.
+
+
+## Timestamp correction — 2026-12-17 11:33 Europe/Berlin
+
+Five appended source-review sections were initially labeled with future wall-clock times. Their labels have been normalized to the actual local clock at this correction. The findings and underlying source reads are unchanged; no test result is affected.

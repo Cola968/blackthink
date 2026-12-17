@@ -46,6 +46,7 @@ struct SearchParams {
   int rfp_improving_guard = 0;             // experimental: require one extra RFP margin when improving; default off
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
+  int lmr_good_captures = 0;               // experimental: one-ply reduction for late, non-checking SEE-good captures; default off
   int asp_delta = 25;                      // aspiration window half width
   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)

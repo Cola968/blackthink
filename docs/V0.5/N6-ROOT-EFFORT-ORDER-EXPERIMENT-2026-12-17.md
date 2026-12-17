@@ -99,3 +99,14 @@ The active owner changed from the Stash-33 job to `external-stash-30` (PID 18597
 ## Time-management source note — 2026-12-17 16:52 Europe/Berlin
 
 The branch's UCI tunables expose `NodeTM` (default 0) and `TM07` (default 0); the ordinary game-clock soft/hard allocation is separate from the `go movetime` path. `NodeTM` currently computes the best move's node fraction using `root_move_nodes_[from * 64 + to]`. That legacy table groups all promotion choices sharing a from/to pair. This has not been demonstrated to cause a practical time error, but it means promotion positions need an explicit diagnostic before generalizing NodeTM results. The new RootEffortOrder counters do not share that alias: they use a 5-slot promotion-aware index. No code change or NodeTM result is claimed here.
+
+
+## Frozen asset check — 2026-12-17 16:51 Europe/Berlin
+
+Read-only SHA-256 verification of the available local network files:
+
+- A6F `gen2-run/h512-a6f.bnn`: `d366c1264c53414fea5f6a35f5c4d2343012c76eff694a501211727373e71c15` (6,309,024 bytes).
+- A5 `gen2-run/h512-a5.bnn`: `9d1bf0e58a224f9d66883c68adb0df523a7f3b4c6f2f39495f49e2d3488d5b67` (6,309,024 bytes).
+- Current promoted A8F `gen2-run/champions/h512-a8f.bnn`: `5816a0123d8b59fc594de201cd51d911c6790a8ae1fb0a8e1102db563e9c9a47` (6,309,024 bytes).
+
+The engine binary's recorded hash remains `d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58`; its executable path was not available in the Codex workspace for an independent re-hash. At 16:50:52 the lease still showed Claude / `external-stash-30` PID 185972; `state.paused=false`, child present, no `CODEX_WINDOW`, no `PAUSE`. No test was run.

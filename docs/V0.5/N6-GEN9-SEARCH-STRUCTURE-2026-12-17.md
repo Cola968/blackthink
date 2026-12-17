@@ -21,7 +21,7 @@ New UCI options `RfpImprovingGuard` and `FutImprovingGuard` default to 0. If ena
 
 ### 2. Narrow late good-capture LMR experiment
 
-New UCI option `LmrGoodCaptures` defaults to 0. Enabled mode reduces exactly one ply only for a late non-promotion capture with SEE >= 0, at depth >= 5 and move index >= 5 at PV nodes / >= 4 otherwise; it excludes check evasions and checking captures. Existing PVS logic then performs its existing full-depth null-window confirmation when the reduced result raises alpha, followed by its normal PV re-search as required.
+New UCI option `LmrGoodCaptures` defaults to 0. Enabled mode reduces exactly one ply only for a late non-promotion capture with SEE >= 0, below the root, at depth >= 5 and move index >= 5 at PV nodes / >= 4 otherwise; it excludes check evasions and checking captures. Existing PVS logic then performs its existing full-depth null-window confirmation when the reduced result raises alpha, followed by its normal PV re-search as required.
 
 **Hypothesis:** late, SEE-positive, non-checking captures are expensive to verify at full depth and may be screened with a one-ply reduction while preserving the existing re-search path. This is a risk-bearing experiment, not a correctness fix or presumed strength gain.  
 **Success gate:** compare candidate vs baseline on the same A8F net, 1 thread and hash, checking tactical and endgame regression fixtures first; then fixed nodes and real time. Inspect re-search rate and node savings. Reject on any critical tactical regression, meaningful increase in gross errors, or SPRT evidence of loss. No candidate default change.

@@ -570,7 +570,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // previous iteration, search moves with the largest measured subtree first.
   // The completed PV/TT move remains first. This signal affects ordering only,
   // never pruning, reductions, or evaluation.
-  if (params.root_effort_order && ply == 0) {
+  if (params.root_effort_order && ply == 0 && depth > 1) {
     for (int q = 0; q < l.n; ++q) {
       if (l.m[q] == first) continue;
       const std::uint64_t effort = root_move_nodes_prev_[l.m[q].from() * 64 + l.m[q].to()];

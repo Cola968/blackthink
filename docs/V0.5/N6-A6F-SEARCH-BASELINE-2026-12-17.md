@@ -138,3 +138,23 @@ Five appended source-review sections were initially labeled with future wall-clo
 Read the current official Stockfish source files (read-only; retrieved 2026-12-17): [search.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/search.cpp), [movepick.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/movepick.cpp), [timeman.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/timeman.cpp), and [tt.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/tt.cpp). File blob snapshots: `search.cpp d439f453`, `movepick.cpp 4ed944cd`, `timeman.cpp d6fb11d3`, `tt.cpp b4971fbd`.
 
 The inspected implementation differs structurally from RC1: Stockfish combines pawn/minor/non-pawn and multi-ply continuation correction histories; its move picker weights main, pawn, multiple continuation and capture histories plus threat/low-ply signals; its TT uses compact clustered entries with depth/PV/age-aware replacement and preserves an existing move when an update has none; time allocation is a nonlinear optimum/maximum budget that accounts for horizon, increment, overhead and clock state. These are comparison points, not code to copy or proof that any one mechanism explains Blackthink's rating gap. The next controlled tests remain one-factor: baseline A6F confirmation, then the existing `BadCaptOrder=2` switch and `LmrHist=1` separately. No Stockfish engine analysis or CPU-heavy work was started.
+
+
+## Existing external-game outcome profile — 2026-12-17 11:37 Europe/Berlin
+
+I parsed the already completed A6F external-calibration PGNs with the local PyTorch venv's `python-chess 1.11.2`; this only read PGNs and did not invoke an engine. The files each contain 100 games (50 paired openings), and candidate color is balanced at 50 games each. Candidate W/D/L and aggregate recorded termination tags:
+
+| Opponent | W/D/L | Candidate points as White / Black | Candidate losses tagged checkmate | Median / mean plies |
+|---|---:|---:|---:|---:|
+| Stash 30 | 55/31/14 | 28.5 / 26.5 | 14 | 151.5 / 173.8 |
+| Stash 33 | 29/38/33 | 24 / 24 | 33 | 159 / 180.5 |
+| Stash 37 | 3/38/59 | 8 / 14 | 59 | 164.5 / 177.7 |
+| Sonnet 5.5 | 7/34/59 | 14 / 13 | 59 | 163 / 181.7 |
+| Opus 5.5 | 11/32/57 | 16 / 16 | 57 | 142.5 / 157.2 |
+| Fable 5.2 | 0/27/73 | 13.5 / 13.5 | 73 | 136 / 145.7 |
+
+The color-point values are raw candidate game points by color (wins=1, draws=.5), not normalized rates. Most losses to the three strongest references are recorded as checkmates; this confirms decisive outcomes dominate these samples but does **not** locate the blunders or establish whether time management, evaluation, or search caused them. PGNs carry no per-move clock comments, so clock consumption cannot be reconstructed. These 50-pair samples are orientation/calibration samples, not independent A5-vs-A6F comparisons; no engine judge was run. The next causal step remains to analyze a selected set of loss PGNs with an independent judge after a CPU handoff.
+
+## Current resource recheck — 2026-12-17 11:37 Europe/Berlin
+
+The latest local Claude heartbeat reports Gen7 selfplay running (orchestrator PID 191440, child PID 189820), A6F champion/hash unchanged, and CPU owner Claude. My request `COORD-CODEX-20261217-A6F-CPU-001` is absent from Claude's acknowledged-request list. I have not started a build, engine search, match, or Stockfish run. The next CPU-intensive step remains blocked pending an explicit Codex handoff; lightweight review only continues.

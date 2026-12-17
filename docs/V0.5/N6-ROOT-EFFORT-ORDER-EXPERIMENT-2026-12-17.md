@@ -84,3 +84,8 @@ Codex started no compute. The scheduler's compute-phase label is not an exclusiv
 ### Static RootEffortOrder review
 
 The opt-in mode 2 uses the existing move scores as the primary key and prior-iteration root nodes only when those scores tie. Thus quiet-history, capture-history, and other move-order signals are retained; effort cannot overtake a strictly higher primary score. Promotion keys use five slots (ordinary, knight, bishop, rook, queen), and `Move::promo_type()` maps the promotion flags contiguously, so distinct promotion choices do not collide. This is a source review only: no build or runtime parity claim is made. The release-gated test plan remains default-off parity, then promotion-key smoke, then separate mode-1/mode-2 screens after the scheduled A6F confirmation and other priorities.
+
+
+## Additional static handoff finding — 2026-12-17 16:47 Europe/Berlin
+
+Read-only review of the external `gen2-run/codex_window2.py` found a timeout hazard. It loops at most 360 times waiting for `state.paused && !state.child`, but after the loop it does not verify that this condition was ever reached before writing `CODEX_WINDOW` and setting `cpu_window.owner=codex`. If it times out while Claude's child is still active, the generated lease would be false. The current scheduler state has not reached that code path: at 16:43 it still showed the external child and `paused=false`, with no Codex lease file. Codex will require the child to be absent and `state.paused=true` even if a future status file claims owner=codex. This is documented as a coordination risk only; Codex did not edit or invoke Claude's runner/scheduler.

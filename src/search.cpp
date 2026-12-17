@@ -801,8 +801,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   stable_iters_ = 0;
   prev_best_ = Move();
   first_iteration_done_ = false;
-  std::fill(std::begin(root_move_nodes_), std::end(root_move_nodes_), std::uint64_t(0));
-  std::fill(std::begin(root_move_nodes_prev_), std::end(root_move_nodes_prev_), std::uint64_t(0));
+  if (params.root_effort_order)
+    std::fill(std::begin(root_move_nodes_prev_), std::end(root_move_nodes_prev_), std::uint64_t(0));
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
   // TM07 state (read only when params.tm07 is set): previous completed iteration's score and best move, and whether the best move changed one iteration earlier.
@@ -823,7 +823,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     // Do not begin another iteration after the hard deadline.
     if (stop || (hard_ms_ >= 0 && !pondering && elapsed_ms() >= hard_ms_)) break;
     seldepth_ = 0;
-    if (depth > 1)
+    if (params.root_effort_order && depth > 1)
       std::copy(std::begin(root_move_nodes_), std::end(root_move_nodes_), std::begin(root_move_nodes_prev_));
     std::fill(std::begin(root_move_nodes_), std::end(root_move_nodes_), std::uint64_t(0));
     // Aspiration windows: from depth 5 search a narrow window around the previous score and

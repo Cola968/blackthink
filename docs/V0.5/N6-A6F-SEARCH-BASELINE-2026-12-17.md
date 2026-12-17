@@ -1,0 +1,60 @@
+# N6 A6F search baseline and open confirmation gates
+
+**Timestamp:** 2026-12-17 11:16 Europe/Berlin  
+**Branch:** `codex/n6-time-soft-budget-20261216`  
+**Scope:** read-only evidence review; no engine search, build, SPRT, or training started by Codex.
+
+## Frozen artifacts
+
+| Artifact | SHA-256 | Evidence |
+|---|---|---|
+| RC1 Windows engine | `d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58` | `n6pilot/rc-package1/package/blackthink.exe` |
+| H512-A6F network | `d366c1264c53414fea5f6a35f5c4d2343012c76eff694a501211727373e71c15` | confirmed Champion in local Gen6 state; Q3 file hash below |
+| H512-A5 network | `9d1bf0e58a224f9d66883c68adb0df523a7f3b4c6f2f39495f49e2d3488d5b67` | prior confirmed network |
+| 504 development suite | `a5cf5878d24c7022cad6be3ce2b9b290a29238755ebff1926cb5c3e640f7df76` | `n5-recovery-504.csv` |
+| 515 prospective holdout | `4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c` | `n51_prospective_515.csv` |
+| A6F Q3 record | `62bcde07e0fe435c5af6d8c0db13ad2c50cc9ab789d2510f647f8e6a16c1e731` | Q3 artifact; network file hash agrees |
+| A6F 504 result record | `104aff89795f599f2123b4079eaa7b25444cfaa5b6e2c9b6f67b5558c8de0daa` | `dev504-a6f.json`, dev stage only |
+
+Q3 records QAT enabled, 100,000-point export grid max absolute error 1.0003 cp, and six engine cross-check positions with zero mismatches. The separate PTQ threshold is marked nonbinding when QAT is enabled. This is the recorded Q3 result, not a new export-parity test.
+
+## Existing 504-statement result
+
+The local frozen-run artifact uses one thread, Hash 128 MB, Move Overhead 0, OwnBook false, and the same RC1 binary. At 25k nodes:
+
+| Network | Gross errors | Rescued vs WDL15 A | New vs A | Net reduction |
+|---|---:|---:|---:|---:|
+| WDL15 A | 24/504 | — | — | — |
+| A5 | 13/504 | 15 | 4 | 11 |
+| A6F | 20/504 | 12 | 8 | 4 |
+
+Direct rowwise comparison of the saved judge classifications: nine errors are shared, four are A5-only, and eleven are A6F-only. On Convert positions A5 has 3 errors and A6F 8; on Quiet Defence both have 7; on King Safety A5 has 2 and A6F 5; Draw Defence has one A5 error and none for A6F. These are diagnostics, not a candidate-selection rule. No 12 ms result was present in the artifact.
+
+## Independent confirmation still open
+
+- The local results directory contains no A5-vs-C4 Codex confirmation PGN/state/log. The scheduler did grant and close a one-minute Codex window at 09:41–09:42 on Dec 17, but the prior A5 watcher had already stopped polling and no match artifact was produced. Do not count this window as a test.
+- A6F's local Gen6 promotion was based on Claude's full confirmation against A6: fixed-node H1, 108 completed pairs, +70.1 Elo [35.3, 106.3]; 3+0.03 H1, 139 completed pairs, +54.2 [25.5, 83.6]. Those are valid internal results, not an independent Codex confirmation and not a direct A6F-vs-A5 match.
+- No 515-suite output is present in the local blunder directory. The 515 file is present and its SHA matches the frozen manifest. It has not been used here.
+
+## Existing external A6F calibration samples
+
+All six logs report 50 opening pairs / 100 games, 10+0.1, 1 thread, 64 MB Hash, concurrency 8, and no recorded forfeits. These are short orientation samples, not absolute CCRL ratings.
+
+| Opponent | W/D/L (A6F) | Elo estimate | 95% interval | SPRT status |
+|---|---:|---:|---:|---|
+| Stash 30 | 55/31/14 | +151.3 | [+89.3, +224.2] | Inconclusive |
+| Stash 33 | 29/38/33 | −13.9 | [−67.3, +38.9] | Inconclusive |
+| Stash 37 | 3/38/59 | −219.9 | [−279.2, −170.1] | H0 at 50 pairs |
+| Sonnet 5.5 | 7/34/59 | −200.2 | [−269.3, −143.1] | H0 at 50 pairs |
+| Opus 5.5 | 11/32/57 | −172.8 | [−235.2, −119.3] | H0 at 50 pairs |
+| Fable 5.2 | 0/27/73 | −322.7 | [−391.0, −269.7] | H0 at 50 pairs |
+
+The logs name the balanced 400-opening 8-ply file and show zero forfeits. PGNs parsed as 100 games each and have no `%clk` or `%emt` move-clock annotations, so move-by-move clock use cannot be reconstructed. Sonnet emitted invalid ponder-move diagnostics in its log; its match still records 50 complete pairs and zero forfeits. Treat that as an opponent/runtime note, not a Blackthink move error.
+
+For comparison only, the earlier A5 100-game samples reported −354.5 vs Sonnet, −381.7 vs Opus, and −530.7 vs Fable. Different short samples do not establish a paired A5-to-A6F Elo gain. They do suggest an external-calibration gap remains.
+
+## Local coordination and requested work
+
+At 11:07 Europe/Berlin, the local scheduler reported Claude-owned Gen7 selfplay (child PID 189820), champion A6F, and `next_owner=claude`. Codex updated only its own `gen2-run/auto/codex_status.json` with request `COORD-CODEX-20261217-A6F-CPU-001`: next exclusive window after Gen7/QC, up to 4,500 seconds, for the frozen A5/A6F 515 comparison and direct A6F-vs-A5 confirmation. No shared GitHub coordination file or Claude-owned control was changed.
+
+The first minute of any granted window must verify `owner=codex`, matching A6F task, `PAUSE` + `CODEX_WINDOW`, and orchestrator paused/no-child. Search ablations and SPSA require a separate window after the baseline checks. While waiting, only static PGN/manifest/source analysis is authorized.

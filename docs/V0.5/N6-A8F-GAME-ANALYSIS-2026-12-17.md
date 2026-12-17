@@ -56,3 +56,23 @@ Caveats: 8k-node Stockfish is a noisy judge; only Blackthink's moves are scored 
 - H3: draws by fifty-move/threefold (A8F vs Sonnet 14+23) suggest it holds balanced positions but does not convert; endgame technique not isolated here.
 - The LLM engines' pawn-structure/king-safety/technique questions cannot be answered from this scan; the 40 largest error positions with FEN, played and best move are in `artifacts/n6-a8f-analysis/a8f-error-positions-top40.csv` (diagnostic only, never training data) and `errors-a8f.json` (all 219 blunders).
 - A6F scan for the A6F-vs-A8F comparison is running (results will be appended).
+
+## Step 5 — H2 partial test: A8F's own judgement of the middlegame positions (single core, 8,000 nodes each, `tools/analysis/calib_eval.py`)
+Positions with Blackthink to move at move 12-24 from the A8F games vs Sonnet/Opus/Fable, 300 random positions from games it later LOST, 300 from games it DREW (A8F net on RC1 exe vs Stockfish, same node budget, side-to-move POV, capped +-1000 cp):
+
+| | A8F mean | Stockfish mean | A8F - SF (mean / median) | A8F > SF by 50 cp |
+|---|---|---|---|---|
+| later lost | -12.8 | -66.0 | **+53.2 / +44** | 44 % |
+| later drawn | +47.4 | +13.1 | +34.3 / +33.5 | 37 % |
+
+Measured: A8F rates these middlegame positions about 35-55 cp better for itself than Stockfish does, and about 19 cp more optimistically in games it goes on to lose than in drawn ones. Not established: the cp scales of the two engines are not guaranteed identical (part of the +34 offset may be scale/offset, visible also in drawn games); Stockfish at 8k nodes is itself approximate; the outcome-based selection correlates with Stockfish's own error. So this is **supporting evidence for H2 (evaluation optimism in quiet middlegames), not proof**. The relative signal (+19 cp, lost vs drawn) is small. A stronger test (needs CPU window): same comparison at equal and larger depth with a third judge.
+
+## Prioritised list of concrete improvements (with reproducible tests, all to be run tomorrow in CPU windows; none shows a gain yet)
+| # | Change | Evidence level | Test (paired, fixed seed openings, frozen RC1 exe + A8F) | Branch / status |
+|---|---|---|---|---|
+| 1 | Use the clock: `TMStopPct` 50 -> 100 (and `TMMtg` 30 -> 25..26) | arithmetic proof of ~30 % unused clock; strength effect unknown | A8F TMStopPct=100 vs 50, 10+0.1 and 3+0.03, 300 pairs SPRT [0,15]; then 50 pairs vs each of the 6 external engines | `claude/n6-search-candidates` 12c315a (syntax-checked only) |
+| 2 | Evaluation optimism in middlegames (H2): more fresh-teacher self-play at deeper node budget and/or more draw/loss-weighted data; not a search change | partial measurement (+19..+53 cp) | candidate net vs A8F fixed-node + calibration table above recomputed with the candidate | training, tomorrow |
+| 3 | LMR for noisy moves, history-conditioned LMR (`LmrHist`, `LmrAdapt`, `LmrCut` are off), LMR depth-based pruning (futility/SEE on reduced depth) | source difference vs Fable only | one-factor 3+0.03 SPRTs per switch on A8F | Codex harness / UCI options exist (`LmrHist`, `LmrAdapt`, `LmrCut`, `LmrFrac`) |
+| 4 | `BadCaptOrder`, `ContHist`/`CaptHist`, `CorrHist` re-test on A8F (earlier negative results were on other nets) | source difference; previous evidence mixed | same | UCI options exist |
+| 5 | Conversion / draw holding (fifty-move and threefold draws vs Sonnet 37 of 100) | game counts only | endgame suite not yet built | open |
+All other items stay hypotheses until tested. No release, no merge, no Lichess.

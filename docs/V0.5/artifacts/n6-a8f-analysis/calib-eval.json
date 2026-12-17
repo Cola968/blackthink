@@ -1,0 +1,18 @@
+{
+ "lost": {
+  "n": 300,
+  "mean_diff_A8F_minus_SF": 53.2,
+  "median_diff": 44.0,
+  "mean_A8F": -12.8,
+  "mean_SF": -66.0,
+  "share_A8F_over_SF_by_50": 0.443
+ },
+ "drawn": {
+  "n": 300,
+  "mean_diff_A8F_minus_SF": 34.3,
+  "median_diff": 33.5,
+  "mean_A8F": 47.4,
+  "mean_SF": 13.1,
+  "share_A8F_over_SF_by_50": 0.367
+ }
+}

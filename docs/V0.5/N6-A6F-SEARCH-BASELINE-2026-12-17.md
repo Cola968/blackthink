@@ -58,3 +58,14 @@ For comparison only, the earlier A5 100-game samples reported −354.5 vs Sonnet
 At 11:07 Europe/Berlin, the local scheduler reported Claude-owned Gen7 selfplay (child PID 189820), champion A6F, and `next_owner=claude`. Codex updated only its own `gen2-run/auto/codex_status.json` with request `COORD-CODEX-20261217-A6F-CPU-001`: next exclusive window after Gen7/QC, up to 4,500 seconds, for the frozen A5/A6F 515 comparison and direct A6F-vs-A5 confirmation. No shared GitHub coordination file or Claude-owned control was changed.
 
 The first minute of any granted window must verify `owner=codex`, matching A6F task, `PAUSE` + `CODEX_WINDOW`, and orchestrator paused/no-child. Search ablations and SPSA require a separate window after the baseline checks. While waiting, only static PGN/manifest/source analysis is authorized.
+
+
+## RC1 UCI option snapshot and SPSA compatibility
+
+The package manifest confirms source commit `ce2c46a22b145a1c72c045e2d48e13d146b188cf` for the frozen executable. I read the package's saved `uci-handshake.txt` rather than starting the engine while Claude owns CPU. The 504 scorer's recorded common options are Threads=1, Hash=128 MB, Move Overhead=0, OwnBook=false; Ponder defaults false. The search defaults in the captured handshake are:
+
+- Active: RFPMargin=80, RFPDepth=6, NMPBase=3, NMPDiv=6, NMPMinDepth=3, LMRBase=75, LMRDiv=225, AspDelta=25, HistGravity=1, Futility=1, SEEPrune=1.
+- Off: TM07=0, NodeTM=0, ContHist=0, CorrHist=0, Singular=0, IIR=0, LMP=0, ProbCut=0; BadCaptOrder=0.
+- `SoftTimePct` is **not advertised** by this frozen RC1 binary.
+
+The prepared `n6_search_spsa.py` on this branch requires `SoftTimePct=50` in its UCI preflight because the experimental time-soft-budget source adds that option. It should therefore be run only with a binary built from that branch (after a granted CPU window); the preflight is expected to reject the frozen RC1 binary rather than silently ignore the option. The RC1/A6F baseline itself remains the packaged binary above.

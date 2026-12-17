@@ -1,0 +1,311 @@
+{
+ "fable-5.2": {
+  "games": {
+   "D": 27,
+   "L": 73
+  },
+  "blunders_by_phase": {
+   "L": {
+    "open/mid(>=50)": 13,
+    "endgame(<25)": 3,
+    "mid/late(25-49)": 2
+   }
+  },
+  "blunder_kinds": {
+   "L:quiet": 15,
+   "L:capture": 3
+  },
+  "class_counts": {
+   "L": {
+    "inaccuracy": 746,
+    "blunder": 18
+   },
+   "D": {
+    "inaccuracy": 37
+   }
+  },
+  "turning": {
+   "n": 73,
+   "median_move_no": 28,
+   "by_phase": {
+    "open/mid(>=50)": 45,
+    "mid/late(25-49)": 17,
+    "endgame(<25)": 11
+   },
+   "eval_before_turn_median": -101
+  }
+ },
+ "opus-5.5": {
+  "games": {
+   "L": 57,
+   "D": 32,
+   "W": 11
+  },
+  "blunders_by_phase": {
+   "L": {
+    "open/mid(>=50)": 9,
+    "mid/late(25-49)": 3,
+    "endgame(<25)": 5
+   },
+   "W": {
+    "endgame(<25)": 1,
+    "open/mid(>=50)": 1,
+    "mid/late(25-49)": 5
+   },
+   "D": {
+    "open/mid(>=50)": 1,
+    "endgame(<25)": 2
+   }
+  },
+  "blunder_kinds": {
+   "L:quiet": 13,
+   "L:check": 2,
+   "W:quiet": 5,
+   "L:capture": 2,
+   "D:quiet": 3,
+   "W:capture": 1,
+   "W:check": 1
+  },
+  "class_counts": {
+   "L": {
+    "inaccuracy": 672,
+    "blunder": 17
+   },
+   "D": {
+    "inaccuracy": 62,
+    "blunder": 3
+   },
+   "W": {
+    "inaccuracy": 45,
+    "blunder": 7
+   }
+  },
+  "turning": {
+   "n": 58,
+   "median_move_no": 28,
+   "by_phase": {
+    "mid/late(25-49)": 10,
+    "open/mid(>=50)": 40,
+    "endgame(<25)": 8
+   },
+   "eval_before_turn_median": -111
+  }
+ },
+ "sonnet-5.5": {
+  "games": {
+   "D": 34,
+   "L": 59,
+   "W": 7
+  },
+  "blunders_by_phase": {
+   "L": {
+    "mid/late(25-49)": 3,
+    "open/mid(>=50)": 9,
+    "endgame(<25)": 3
+   },
+   "D": {
+    "endgame(<25)": 2,
+    "mid/late(25-49)": 1
+   },
+   "W": {
+    "open/mid(>=50)": 1,
+    "mid/late(25-49)": 1,
+    "endgame(<25)": 2
+   }
+  },
+  "blunder_kinds": {
+   "L:quiet": 14,
+   "D:quiet": 2,
+   "D:check": 1,
+   "W:quiet": 2,
+   "W:check": 2,
+   "L:capture": 1
+  },
+  "class_counts": {
+   "L": {
+    "inaccuracy": 652,
+    "blunder": 15
+   },
+   "D": {
+    "inaccuracy": 73,
+    "blunder": 3
+   },
+   "W": {
+    "inaccuracy": 40,
+    "blunder": 4
+   }
+  },
+  "turning": {
+   "n": 59,
+   "median_move_no": 34,
+   "by_phase": {
+    "open/mid(>=50)": 31,
+    "mid/late(25-49)": 18,
+    "endgame(<25)": 10
+   },
+   "eval_before_turn_median": -110
+  }
+ },
+ "stash-30": {
+  "games": {
+   "W": 55,
+   "D": 31,
+   "L": 14
+  },
+  "blunders_by_phase": {
+   "L": {
+    "mid/late(25-49)": 2,
+    "open/mid(>=50)": 2,
+    "endgame(<25)": 1
+   },
+   "D": {
+    "endgame(<25)": 4,
+    "open/mid(>=50)": 3,
+    "mid/late(25-49)": 2
+   },
+   "W": {
+    "open/mid(>=50)": 13,
+    "mid/late(25-49)": 11,
+    "endgame(<25)": 13
+   }
+  },
+  "blunder_kinds": {
+   "L:quiet": 4,
+   "D:quiet": 7,
+   "W:capture": 11,
+   "W:check": 7,
+   "W:quiet": 19,
+   "D:capture": 2,
+   "L:capture": 1
+  },
+  "class_counts": {
+   "W": {
+    "inaccuracy": 266,
+    "blunder": 37
+   },
+   "D": {
+    "inaccuracy": 127,
+    "blunder": 9
+   },
+   "L": {
+    "inaccuracy": 178,
+    "blunder": 5
+   }
+  },
+  "turning": {
+   "n": 14,
+   "median_move_no": 28,
+   "by_phase": {
+    "mid/late(25-49)": 6,
+    "open/mid(>=50)": 8
+   },
+   "eval_before_turn_median": -109
+  }
+ },
+ "stash-33": {
+  "games": {
+   "L": 33,
+   "W": 29,
+   "D": 38
+  },
+  "blunders_by_phase": {
+   "L": {
+    "endgame(<25)": 3,
+    "open/mid(>=50)": 8,
+    "mid/late(25-49)": 1
+   },
+   "D": {
+    "mid/late(25-49)": 2,
+    "open/mid(>=50)": 7,
+    "endgame(<25)": 1
+   },
+   "W": {
+    "open/mid(>=50)": 2,
+    "mid/late(25-49)": 8,
+    "endgame(<25)": 14
+   }
+  },
+  "blunder_kinds": {
+   "L:quiet": 9,
+   "L:capture": 2,
+   "D:quiet": 9,
+   "W:quiet": 14,
+   "W:check": 3,
+   "W:capture": 7,
+   "L:check": 1,
+   "D:check": 1
+  },
+  "class_counts": {
+   "L": {
+    "inaccuracy": 371,
+    "blunder": 12
+   },
+   "W": {
+    "inaccuracy": 147,
+    "blunder": 24
+   },
+   "D": {
+    "inaccuracy": 129,
+    "blunder": 10
+   }
+  },
+  "turning": {
+   "n": 34,
+   "median_move_no": 32,
+   "by_phase": {
+    "mid/late(25-49)": 11,
+    "open/mid(>=50)": 17,
+    "endgame(<25)": 6
+   },
+   "eval_before_turn_median": -99
+  }
+ },
+ "stash-37": {
+  "games": {
+   "D": 38,
+   "L": 59,
+   "W": 3
+  },
+  "blunders_by_phase": {
+   "L": {
+    "open/mid(>=50)": 22,
+    "mid/late(25-49)": 2,
+    "endgame(<25)": 1
+   },
+   "D": {
+    "open/mid(>=50)": 2,
+    "endgame(<25)": 1,
+    "mid/late(25-49)": 2
+   }
+  },
+  "blunder_kinds": {
+   "L:capture": 5,
+   "L:quiet": 20,
+   "D:quiet": 4,
+   "D:capture": 1
+  },
+  "class_counts": {
+   "D": {
+    "inaccuracy": 86,
+    "blunder": 5
+   },
+   "L": {
+    "inaccuracy": 653,
+    "blunder": 25
+   },
+   "W": {
+    "inaccuracy": 17
+   }
+  },
+  "turning": {
+   "n": 59,
+   "median_move_no": 28,
+   "by_phase": {
+    "open/mid(>=50)": 37,
+    "mid/late(25-49)": 15,
+    "endgame(<25)": 7
+   },
+   "eval_before_turn_median": -113
+  }
+ }
+}

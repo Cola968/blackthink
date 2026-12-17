@@ -76,3 +76,16 @@ Measured: A8F rates these middlegame positions about 35-55 cp better for itself 
 | 4 | `BadCaptOrder`, `ContHist`/`CaptHist`, `CorrHist` re-test on A8F (earlier negative results were on other nets) | source difference; previous evidence mixed | same | UCI options exist |
 | 5 | Conversion / draw holding (fifty-move and threefold draws vs Sonnet 37 of 100) | game counts only | endgame suite not yet built | open |
 All other items stay hypotheses until tested. No release, no merge, no Lichess.
+
+## Step 6 — A6F vs A8F against the same opponents (same scan, all 1200 games)
+| Opponent | losses A6F / A8F | losses w/o single blunder before turn | median move of first >=50 cp loss | median turning move | blunders (>=150) in losses | median eval at move 30 in lost games |
+|---|---|---|---|---|---|---|
+| Fable 5.2 | 73 / 80 | 61 / 68 | 18 / 19 | 28 / 27 | 18 / 18 | -156 / -151 |
+| Opus 5.5 | 57 / 66 | 48 / 63 | 16 / 17.5 | 28 / 27 | 17 / 17 | -191 / -149 |
+| Sonnet 5.5 | 59 / 53 | 49 / 43 | 18 / 18 | 34 / 27 | 15 / 18 | -96 / -216 |
+| Stash 37 | 59 / 52 | 46 / 35 | 15.5 / 16 | 28 / 39 | 25 / 24 | -150 / -59 |
+| Stash 33 | 33 / 32 | 26 / 22 | 16 / 16 | 32 / 33 | 12 / 17 | -121 / -118 |
+| Stash 30 | 14 / 9 | 12 / 4 | 17 / 11 | 28 / 43 | 5 / 5 | -196 / -10 |
+
+Reading (measured): the *shape* of the losses is the same for both nets: slide from move ~10, first >=50 cp loss around move 16-19, turn around move 27-34, 14-25 blunders in the losses of each opponent — the 200 k-game / +50-100 Elo internal chain steps changed this pattern only against the weaker engines (Stash 37/30 later turns), not against Opus/Fable/Sonnet (Opus and Fable losses even increase 57 -> 66 and 73 -> 80, within noise at 100 games). So what the internal SPRTs reward (strength against a slightly older self at fixed nodes / 3+0.03) is not the property that separates Blackthink from the LLM engines. This supports: the gap to Opus/Fable is a *systematic* middlegame disadvantage (time use, evaluation optimism, search differences) that a self-play lineage trained against itself does not close. Not proven: which of the candidate causes dominates; that needs the one-factor tests listed above.
+Files: `artifacts/n6-a8f-analysis/` (scan-*.jsonl.gz for both nets, report/curves/errors JSON, top-40 CSV).

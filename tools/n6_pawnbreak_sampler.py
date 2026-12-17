@@ -155,6 +155,20 @@ def chunks(path, size):
     return [(i, min(size, n - i)) for i in range(0, n, size)], n
 
 
+NEAR_OCC = set()  # occupancies of frozen-suite positions and all occupancies one moved piece away (near-duplicates); filled by main() from the verified audit inputs
+
+
+def near_occupancies(keys):
+    out = set()
+    for k in keys:
+        o = int.from_bytes(k[:8], 'little'); out.add(o)
+        sets = [i for i in range(64) if o >> i & 1]; clr = [i for i in range(64) if not o >> i & 1]
+        for a in sets:
+            for c in clr:
+                out.add((o & ~(1 << a)) | (1 << c))
+    return out
+
+
 def sample(files, excl, quota_per_stratum, cap, seed, chunk_rows=4096, max_scan=None):
     """files: list of Paths. Returns (selected list of dicts, stats). Deterministic for a given seed."""
     rng = random.Random(seed)
@@ -182,6 +196,8 @@ def sample(files, excl, quota_per_stratum, cap, seed, chunk_rows=4096, max_scan=
             k = key_of(rec)
             if k in excl:
                 st["excluded"] += 1; continue
+            if NEAR_OCC and struct.unpack_from("<Q", rec, 0)[0] in NEAR_OCC:
+                st["near_dup"] = st.get("near_dup", 0) + 1; continue
             if k in seen:
                 st["dup"] += 1; continue
             game = struct.unpack_from("<I", rec, 28)[0]
@@ -216,13 +232,33 @@ def main(argv=None):
     ap.add_argument("--max-scan", type=int, default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--exclusion-audit", default=None, help="JSON from n6_sampler_exclusion_audit.py (pass=true, frozen suite hashes); REQUIRED for any non-selftest run")
+    ap.add_argument("--suite-dir", default=str(WORK / "bt-n6/tests/data"))
     a = ap.parse_args(argv)
     for p in a.pack:
         if "pack-auto-8" in str(p).replace("\\", "/"):
             sys.exit("refusing pack-auto-8 (see docs: independence argument uses generation 9 only)")
     if a.selftest:
         return selftest(a)
+    # production guard: no selection without a verified, hash-bound exclusion audit (owner rule: holdout/test positions never enter training)
+    FROZEN = {"n5-recovery-504.csv": "a5cf5878d24c7022cad6be3ce2b9b290a29238755ebff1926cb5c3e640f7df76", "n51_prospective_515.csv": "4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c"}
+    if not a.exclusion_audit or not Path(a.exclusion_audit).exists():
+        sys.exit("refusing to run: --exclusion-audit missing (run n6_sampler_exclusion_audit.py first)")
+    au = json.loads(Path(a.exclusion_audit).read_text())
+    if not au.get("pass") or au.get("problems") or any(au.get("suites", {}).get(n, {}).get("sha256") != h for n, h in FROZEN.items()):
+        sys.exit("refusing to run: exclusion audit failed or suite hashes differ from the frozen 504/515 suites")
+    import hashlib
+    for n, h in FROZEN.items():
+        if hashlib.sha256((Path(a.suite_dir) / n).read_bytes()).hexdigest() != h:
+            sys.exit(f"refusing to run: suite file {n} on disk differs from the frozen hash")
+    a.exclude_fens = list(a.exclude_fens) + [a.suite_dir]
     excl, nh, nf, nfiles = load_exclusions(a.exclude_keys, a.exclude_fens)
+    suite_keys = set()
+    for fn in Path(a.suite_dir).iterdir():
+        if fn.suffix in ('.csv', '.txt'):
+            for bb, ss in FEN_RE.findall(read_text(fn)):
+                k0 = fen_key(bb, ss); suite_keys.add(k0); suite_keys.add(mirror_key(k0))
+    NEAR_OCC.update(near_occupancies(suite_keys))  # only frozen-suite keys (2k), ~1.6M neighbour occupancies
     print(f"exclusions: {nh} hex keys, {nf} FENs from {nfiles} files, {len(excl)} keys incl. mirrors", file=sys.stderr)
     sel, st = sample([Path(p) for p in a.pack], excl, a.target // len(STRATA), a.per_game_cap, a.seed, max_scan=a.max_scan)
     out = Path(a.out or "pawnbreak-selection.jsonl")

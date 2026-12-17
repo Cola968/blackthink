@@ -1,0 +1,51 @@
+{
+ "suites": {
+  "n5-recovery-504.csv": {
+   "sha256": "a5cf5878d24c7022cad6be3ce2b9b290a29238755ebff1926cb5c3e640f7df76",
+   "fens": 504,
+   "frozen_ok": true
+  },
+  "n51_prospective_515.csv": {
+   "sha256": "4555d25df74f59a2ca18612dff17c7669fd95452a2740102f99bd28be0f5cc2c",
+   "fens": 515,
+   "frozen_ok": true
+  },
+  "n5_recovery_504.csv": {
+   "sha256": "20588e3aafbcd5f7c78ed9a12ec3c013c390cfbb6abbadbffdb76820ae5e9664",
+   "fens": 504,
+   "frozen_ok": true
+  },
+  "n5-critical.txt": {
+   "sha256": "af026a55a23a33e6bbba9666b00010eade9adb465b7f4ff4f86d0c6ed4e74980",
+   "fens": 28,
+   "frozen_ok": true
+  }
+ },
+ "pass": true,
+ "problems": [],
+ "suite_keys_incl_mirrors": 2044,
+ "holdout515_provenance": {
+  "sources": [
+   "full/games.pgn",
+   "n3-direct-20261209/games.pgn",
+   "n3-direct-corrected-20261209/games.pgn",
+   "n3-direct-longer-20261209/games.pgn"
+  ],
+  "note": "positions from earlier N3/N5 games, not from generation-9 selfplay (A8F teacher) -> no game-level overlap by provenance"
+ },
+ "coverage": {
+  "suite_keys": 2044,
+  "in_exclude_keys_hex": 2038,
+  "in_sampler_default_exclusions(with suite dir)": 2044,
+  "hex_keys": 341372,
+  "fens_scanned": 105341
+ },
+ "pack_scan": {
+  "pack": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\gen2-run\\pack-auto-9\\train.btd",
+  "rows": 3145834,
+  "rows_with_identical_occupancy_to_a_suite_position": 23,
+  "rows_within_one_moved_piece_(occupancy_xor<=2)": 4817,
+  "exact_key_matches": 0
+ },
+ "policy": "sampler excludes exact keys (+colour mirrors); near-duplicates (same occupancy / one moved piece) are reported here and additionally excluded when --near-dup-exclude is used; production use requires pass=true"
+}

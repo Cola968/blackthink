@@ -21,6 +21,8 @@ class SearchCandidateSourceContracts(unittest.TestCase):
             ("FutImprovingGuard", "fut_improving_guard"),
             ("LmrGoodCaptures", "lmr_good_captures"),
             ("DiagNoLMR", "diag_no_lmr"),
+            ("DiagNoNMP", "diag_no_nmp"),
+            ("DiagNoTTCut", "diag_no_ttcut"),
         ):
             self.assertIn(f'"{name}", &SearchParams::{field}, 0, 0, 1', UCI)
 
@@ -43,6 +45,16 @@ class SearchCandidateSourceContracts(unittest.TestCase):
         self.assertIn("else if (late_good_capture && !gives_check) {\n      r = 1;", SEARCH)
         self.assertIn("if (s > alpha && r > 0 && !stop)", SEARCH)
         self.assertIn("int confirm_depth = depth - 1 + ext;", SEARCH)
+
+    def test_no_tt_cut_diagnostic_covers_main_and_qsearch(self):
+        main = SEARCH.index("int Search::negamax")
+        qstart = SEARCH.index("int Search::qsearch")
+        qend = SEARCH.index("// LazyLegal", qstart)
+        main_block = SEARCH[main:qstart]
+        qblock = SEARCH[qstart:qend]
+        self.assertIn("!params.diag_no_ttcut", main_block)
+        self.assertIn("if (!params.diag_no_ttcut && (pos_.halfmove == 0", qblock)
+        self.assertIn("!params.diag_no_nmp", main_block)
 
     def test_bad_capture_stage_keeps_capture_history_signal(self):
         start = SEARCH.index("void Search::score_moves")

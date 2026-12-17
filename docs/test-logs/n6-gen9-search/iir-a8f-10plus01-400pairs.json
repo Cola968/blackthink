@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "experiment_id": "N6-A8F-IIR-10plus01-400pairs",
+  "status": "PREPARED_NOT_RUN",
+  "date_prepared": "2026-12-17",
+  "baseline": {
+    "branch": "codex/n6-gen2-search-optimization-20261216",
+    "commit": "ce2c46a22b145a1c72c045e2d48e13d146b188cf",
+    "search_binary_sha256": "d6420047815a9b7a54bc026bdc9d01882ac4a93e81d307e4a395a82157570f58",
+    "network": "A8F",
+    "network_sha256": "5816a0123d8b59fc594de201cd51d911c6790a8ae1fb0a8e1102db563e9c9a47"
+  },
+  "control": {
+    "uci_options": {
+      "Threads": 1,
+      "Hash": 64,
+      "EvalFile": "<verified A8F path>",
+      "Move_Overhead": 0,
+      "Ponder": false,
+      "IIR": 0
+    }
+  },
+  "treatment": {
+    "same_binary_and_network": true,
+    "uci_options": {
+      "Threads": 1,
+      "Hash": 64,
+      "EvalFile": "<verified A8F path>",
+      "Move_Overhead": 0,
+      "Ponder": false,
+      "IIR": 1
+    }
+  },
+  "time_control": "10+0.1",
+  "pairs_min": 400,
+  "games_min": 800,
+  "pairing": "same opening per pair, swap colors, deterministic pair seed",
+  "openings": {
+    "path": "<fresh independent opening file>",
+    "sha256": "REQUIRED_BEFORE_START"
+  },
+  "runner": {
+    "path": "<coordinated fastchess/SPR T runner>",
+    "sha256": "REQUIRED_BEFORE_START"
+  },
+  "cpu_gate": "Do not run before 2026-12-18 09:00 Europe/Berlin and until Claude explicitly releases the exclusive CPU window.",
+  "preregister_before_start": [
+    "SPRT H0/H1 and alpha/beta",
+    "opening file and hash",
+    "draw adjudication",
+    "forfeit policy",
+    "hard clock limit",
+    "Ponder=false",
+    "exact UCI option readback"
+  ],
+  "result_fields": [
+    "W/D/L",
+    "paired score",
+    "LLR",
+    "Elo estimate and interval",
+    "pairs complete",
+    "time losses",
+    "technical forfeits",
+    "PGN hash"
+  ],
+  "decision_rule": "At least 400 pairs. If no predeclared SPRT boundary is reached, mark INCONCLUSIVE. This file is a test plan, not an experiment result."
+}

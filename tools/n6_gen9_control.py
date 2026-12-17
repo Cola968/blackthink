@@ -2,8 +2,8 @@
 """Gen9 control experiment (owner order 2026-12-17 22:2x): why were a9/a9w/a9f rejected?  Findings: not a pipeline fault but a CONFOUNDED design
 (gen9 pool = 3.15M new 10k-node rows + 11.46M old 2.5k-node rows, 12 epochs x 891 steps = 10.7k steps / 175M samples vs gen8 59k steps / 970M samples).
 Controls (all score-only lambda 0, init p16, seed 6, same trainer/export/SPRT as the orchestrator; fixed-node 25k SPRT [0,15] vs A8F + direct T100 vs T25):
-  T100 : gen9 10k-node rows only (3,145,834 rows), 12 ep, lr 3e-4
-  T25  : first 3,145,834 rows of gen8 (2.5k-node), same recipe -> ONLY the teacher budget differs (size-matched)
+  RL100/RL25: IDENTICAL FENs (every 2nd gen9 train row, <=1.2M), IDENTICAL A8F teacher, fresh labels at 10000 vs 2500 nodes, 12 ep, lr 3e-4
+  Y    : unchanged gen9 training data, 40 epochs lr 2e-4 (35.6k steps) -> undertraining hypothesis without new data
   X    : pool gen9+gen8+gen7+gen6+gen5 (prev 4 recipe of gen8), 20 ep, lr 2e-4 -> tests the 'undertraining' hypothesis with the new data included
 Never touches champions; A8F stays champion. Honours PAUSE-free start: waits until OWNER_QUIET is gone (scheduler lifts it at 09:00).
 usage: n6_gen9_control.py [--now]"""
@@ -50,11 +50,25 @@ def match(a,b,tag):
     L(f'sprt {tag}');run(cmd,str(st)+'.log');st.with_suffix('.done').write_text('x')
 if '--now' not in sys.argv:
     while (A/'OWNER_QUIET').exists() or time.strftime('%H%M')<'0900' and time.strftime('%F')<='2026-12-18':time.sleep(30)
-v9=R/'pack-auto-9';v8=R/'pack-auto-8'
-t100=mk('t100',[(R/'pack-auto-9-train/p0-train.btd',None)],R/'pack-auto-9-train/p0-validation.btd',[N])
-t25=mk('t25',[(v8/'train.btd',N)],R/'pack-auto-9-train/p0-validation.btd',[N])
-b100=cand('h512-ctl-t100',t100,12,0.0003);b25=cand('h512-ctl-t25',t25,12,0.0003)
-match(b100,champ,'t100-vs-a8f');match(b25,champ,'t25-vs-a8f');match(b100,b25,'t100-vs-t25')
+# --- clean budget control (reviewer point: old T25 came from gen8 = other teacher a6f AND other positions): same FENs, same A8F teacher, only nodes differ
+rl=C/'relabel'
+if not (rl/'summary.json').exists():
+    L('relabel 2500 vs 10000 (identical FENs, A8F)')
+    if rl.exists():os.rename(rl,str(rl)+f'.old-{int(time.time())}')
+    run([py,'-u',str(T/'n6_budget_relabel.py'),str(R/'pack-auto-9-train/p0-train.btd'),str(rl),'--stride','2','--max','1200000','--budgets','2500','10000','--workers','14'],C/'relabel.log')
+def mkdir_pack(j,name):
+    d=C/f'pack-{name}'
+    if not (d/'manifest.json').exists():
+        d.mkdir(exist_ok=True)
+        for f in (f'b{j}-train.btd',f'b{j}-validation.btd'):
+            if not (d/f).exists():os.link(rl/f,d/f)
+        (d/'manifest.json').write_text((rl/f'manifest-b{j}.json').read_text())
+    return d
+r25=mkdir_pack(0,'rl25');r100=mkdir_pack(1,'rl100')
+b100=cand('h512-ctl-rl100',r100,12,0.0003);b25=cand('h512-ctl-rl25',r25,12,0.0003)
+match(b100,champ,'rl100-vs-a8f');match(b25,champ,'rl25-vs-a8f');match(b100,b25,'rl100-vs-rl25')
+# --- Y: unchanged gen9 training data (pack-auto-9-train = gen9 + gen8 pool), much longer training (40 ep x 891 steps = 35.6k steps), lr 2e-4, score-only
+by=cand('h512-ctl-y',R/'pack-auto-9-train',40,0.0002);match(by,champ,'y-vs-a8f')
 m8=json.loads((R/'pack-auto-8-train/manifest.json').read_text());tr8=[f for f in m8['files'] if f['split']=='train']
 pool=[(R/'pack-auto-9-train/p0-train.btd',None)]+[(R/'pack-auto-8-train'/f['file'],None) for f in tr8]
 x=mk('x',pool,R/'pack-auto-9-train/p0-validation.btd',[N]+[f['rows'] for f in tr8])

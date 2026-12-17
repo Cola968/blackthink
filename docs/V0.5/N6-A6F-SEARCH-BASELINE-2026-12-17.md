@@ -167,3 +167,10 @@ Added a read-only PGN utility at [`tools/export_lost_game_positions.py`](https:/
 Descriptive move-phase counts within those lost games were 4,425 candidate moves through fullmove 15, 7,368 through fullmoves 16–40, and 11,047 after fullmove 40. These are counts of candidate turns in losses, **not** error counts; phase cutoffs are simple bookkeeping. Zero of the 22,840 rows has a clock comment. Therefore these PGNs cannot support a clock-use diagnosis. The next useful judge pass should prioritize positions before candidate moves in losses and compare played-move evaluation against a high-budget independent analysis; only then can we classify tactical blunders versus gradual conversion/defense failures.
 
 Input PGN SHA-256s (local files under `gen2-run/sprt/`): Fable `58d6fd7a468911057278f1d2b2b64049a115a15cab290661fe2dcaf7eb4e06d`; Opus `7e7b0ace3331a8bbf94ec169de4c40a81b4e599ac51a58f2439c8d8f41a07274`; Sonnet `c91eccb60c99a54511c9ea4190c5290f317d0eea91432439c583c261203d2c76`; Stash30 `14e4dfbee6e1020714cb636dd82bc89273d0d9f245a342d1e05b6ff95297042f`; Stash33 `43f4a60eee4fc87e64930572e2a5d1f7a156d3bd380b2d1503110e803445f50a`; Stash37 `43a75a776bc1d7e1ebd1435a2587194fd562c5c5c348fe270139353dba7fee0c`.
+
+
+## Test-queue preflight — 2026-12-17 11:44 Europe/Berlin
+
+Ran the prepared search-queue unit tests with the available Python 3.12 environment: **2/2 passed** (history dependencies are pinned; NodeTM/TM07/SoftTimePct are rejected in fixed-node mode and accepted only in clock mode). One initial invocation used an incorrect relative interpreter path and did not execute; the corrected invocation passed. No engine was launched. This validates queue guardrails only, not the C++ options or match runner against A6F.
+
+The local status check at 11:43 still reported Claude's Gen7 child/orchestrator active, CPU owner Claude, A6F hash unchanged, and the Codex request not acknowledged. No Codex resource-control file was changed, and no search benchmark or match was started.

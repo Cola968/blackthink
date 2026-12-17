@@ -171,6 +171,7 @@ class Search {
   std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
   std::vector<std::uint64_t> root_effort_nodes_;  // allocated only while the optional root-effort experiment is enabled
   std::vector<std::uint64_t> root_effort_prev_;
+  std::uint64_t root_effort_order_scores_[256] = {};  // root-only scratch for strict secondary tie-breaking
   Move prev_best_;
   int stable_iters_ = 0;
   int threat_from_[MAX_PLY + 2] = {}, threat_to_[MAX_PLY + 2] = {};  // confirmed null-move threat at this ply (to = -1: none)

@@ -31,6 +31,7 @@ def main():
     while True:
         now = dt.datetime.strptime(a.now, '%Y-%m-%d %H:%M') if a.now else dt.datetime.now()
         ph = phase(now); act = []
+        if (A / 'OWNER_QUIET').exists(): ph = 'quiet'  # owner hold: no automatic resumption of loud work until the owner deletes OWNER_QUIET (explicit release)
         sched = {'phase': ph, 'updated': now.strftime('%Y-%m-%d %H:%M:%S'), 'compute_window': '09:00-22:00 local', 'first_start': str(START_DAY), 'note': 'Codex/Claude: run CPU/GPU compute only while phase == compute and auto/PAUSE + auto/HARD_LOCK do not exist'}
         if ph == 'compute':
             quiet_since = None

@@ -84,3 +84,8 @@ The prepared `n6_search_spsa.py` on this branch requires `SoftTimePct=50` in its
 - Re-ran the isolated SPSA harness unit suite with the documented local CPython 3.12 executable; result: **7/7 passed in 0.011 s**. Coverage includes explicit draw policy, deterministic/bounded perturbations, paired-score parsing, the exact 8-option vector, and UCI preflight acceptance/rejection. This was a light Python-only check and did not launch an engine or compete with Gen7.
 - The first command used an incorrect relative interpreter path and did not run; corrected it to the installed absolute executable before the passing run. No project source or test files were changed.
 - The current coordinator snapshot still lists Claude as owner of `selfplay-7`; request `COORD-CODEX-20261217-A6F-CPU-001` remains pending. Thus the planned A5/A6F 515 baseline and direct match have not started.
+
+
+## Paired 504 classification check — 2026-12-17 11:27 Europe/Berlin
+
+From the already saved 25k row classifications, A5-only gross-error rows = 4 and A6F-only = 11 (15 discordant of 504). The exact two-sided McNemar/binomial tail is **p=0.1185**. This does not establish a statistically significant A5-vs-A6F gross-error difference at 5%; it also does not erase the observed counts (13 vs 20). The fixed-suite metric remains diagnostic and cannot override a controlled playing-strength comparison.

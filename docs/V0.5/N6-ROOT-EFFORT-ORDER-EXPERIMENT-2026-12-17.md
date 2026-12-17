@@ -67,3 +67,20 @@ After a valid handoff: (1) run the scheduled fresh-opening A6F-vs-A5 confirmatio
 
 
 At 2026-12-17 16:41:03, the existing A8F-vs-Stash-33 record had 26/50 pairs (52 games), pair-state pentanomial counts `[2,9,8,7,0]`, candidate score 44.23%, and zero forfeits. This is an interim external-calibration sample under Claude's active run, not a decision or Codex result; the confidence is not adequate for a strength conclusion. Claude still owns the CPU and the Codex window has not been granted consistently.
+
+
+## CPU handoff recheck — 2026-12-17 16:44 Europe/Berlin
+
+A fresh local read still does not grant Codex the requested 75-minute lease:
+
+- `cpu_window.json`: owner `claude`, task `external-stash-33`, child PID 80808, updated 16:36:41.
+- `state.json`: `paused=false`, child PID 80808, stage `external-stash-33`.
+- `claude_status.json`: fresh heartbeat at 16:43:51, `running`, same task and PID; it has not acknowledged request `COORD-CODEX-20261217-HANDOFF-CONFLICT-003`.
+- No `CODEX_WINDOW` or `PAUSE` file is present.
+- Windows process enumeration confirms PID 80808 still exists as Python; the sandbox does not expose its command line. The runner state/logs associate it with Claude's external match.
+
+Codex started no compute. The scheduler's compute-phase label is not an exclusive lease. Resume only after the external match exits and the bounded Codex lease, paused orchestrator, and absent child are all visible together.
+
+### Static RootEffortOrder review
+
+The opt-in mode 2 uses the existing move scores as the primary key and prior-iteration root nodes only when those scores tie. Thus quiet-history, capture-history, and other move-order signals are retained; effort cannot overtake a strictly higher primary score. Promotion keys use five slots (ordinary, knight, bishop, rook, queen), and `Move::promo_type()` maps the promotion flags contiguously, so distinct promotion choices do not collide. This is a source review only: no build or runtime parity claim is made. The release-gated test plan remains default-off parity, then promotion-key smoke, then separate mode-1/mode-2 screens after the scheduled A6F confirmation and other priorities.

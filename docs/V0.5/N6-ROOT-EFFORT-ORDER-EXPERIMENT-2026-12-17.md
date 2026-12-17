@@ -64,3 +64,6 @@ This is a conflicting reservation, not a confirmed handoff. Codex started no eng
 Do not infer ownership from `CODEX_WINDOW` alone. Resume only once all are true: `cpu_window.owner=codex`, matching bounded task/lease, orchestrator `paused=true`, `state.child` absent, and no active Claude match/training child. The shared coordination file remains unchanged.
 
 After a valid handoff: (1) run the scheduled fresh-opening A6F-vs-A5 confirmation; (2) if time remains, one-factor time-management screen; (3) BadCaptOrder=2; (4) LmrHist=1 with HistGravity=1; (5) RootEffortOrder mode 1 and strict-secondary mode 2. Each option is tested alone against the frozen baseline. The RootEffortOrder branch remains unbuilt and unvalidated.
+
+
+At 2026-12-17 16:41:03, the existing A8F-vs-Stash-33 record had 26/50 pairs (52 games), pair-state pentanomial counts `[2,9,8,7,0]`, candidate score 44.23%, and zero forfeits. This is an interim external-calibration sample under Claude's active run, not a decision or Codex result; the confidence is not adequate for a strength conclusion. Claude still owns the CPU and the Codex window has not been granted consistently.

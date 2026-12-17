@@ -121,3 +121,8 @@ Pinned source comparison exposes a direct, measurable difference relevant to A6F
 ## LMR architecture comparison — static, not a result
 
 The pinned RC1 applies one logarithmic LMR table only to late quiet non-check, non-killer, non-promotion moves; history-dependent LMR is exposed but off. Fable's pinned implementation uses separate quiet/noisy reduction tables and adjusts reduction by improving status, cut-node/PV state, check, killer, TT-noisy context, cutoff count and distinct quiet/capture histories. This is a material algorithmic difference, not evidence that copying Fable's complexity will help. After the baseline and quiet-first ordering screen, the narrowest existing option to test is `LmrHist=1` with `HistGravity=1` pinned; a broader LMR rewrite is not justified until that isolated contrast shows a reproducible signal.
+
+
+## SoftTimePct isolation verification — 2026-12-17 12:03 Europe/Berlin
+
+Compared pinned RC1 (`ce2c46a`) to `codex/n6-time-soft-budget-20261216` source. The `search.cpp` change is only replacing the fixed `soft_ms_/2.0` threshold with `soft_ms_ * soft_time_pct/100`; `search.hpp` adds `soft_time_pct=50`; `uci.cpp` only registers `SoftTimePct` (range 25–125, default 50). Thus the experimental source preserves the RC1 threshold at its default and exposes a single tunable variable. This makes a 75% arm a clean time-management contrast in source; it still needs a binary build, actual UCI transcript and regular-clock game test after an exclusive grant.

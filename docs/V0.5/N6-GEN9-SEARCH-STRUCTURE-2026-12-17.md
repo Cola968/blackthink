@@ -103,3 +103,96 @@ Source references inspected:
 - Stockfish: [src/search.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/search.cpp), [src/tt.cpp](https://github.com/official-stockfish/Stockfish/blob/master/src/tt.cpp), [Copying.txt](https://github.com/official-stockfish/Stockfish/blob/master/Copying.txt).
 
 The Fable/Opus/Sonnet repositories have no LICENSE/COPYING/NOTICE file at their current roots, and repository metadata did not identify a license. Treat their code as all-rights-reserved. Stockfish is GPL-3.0-or-later; this work uses concepts only and copies no source.
+
+## Follow-up audit: diagnostic validity and prior experiments
+
+The diagnostic source audit found two additional implementation gaps:
+
+1. `DiagNoTTCut` previously guarded the main-search TT cutoff only. QSearch still accepted TT bounds unconditionally. The candidate now applies the diagnostic guard to QSearch too. This is diagnostic plumbing; with the default value 0, production search behavior is unchanged.
+2. `diag_no_nmp` and `diag_no_ttcut` existed in `SearchParams` but were absent from the UCI tunable table. The engine's `setoption` path resolves only declared names and does not report unknown names. A script could therefore issue a seemingly valid no-NMP/no-TT option that had no effect. This candidate exposes `DiagNoNMP` and `DiagNoTTCut`, both default 0. The option preflight below rejects names or values the exact binary does not declare.
+
+Semantics must remain precise:
+- `DiagNoNMP` bypasses the full NMP block, including its verification and null-derived threat witness.
+- `DiagNoLMR` sets the final reduction to zero after quiet, fractional, and experimental capture-LMR selection. It does not disable futility, SEE, history, IIR, or TT.
+- `DiagNoTTCut` disables bound cutoffs in main search and QSearch, but intentionally retains TT move ordering and TT-based extension/ProbCut context. It is not a full “no TT” experiment.
+- `ucinewgame` clears the TT and learned histories. Set candidate options before both engines' new-game reset and start paired arms from equivalent cold state.
+
+This means earlier negative experiments are **not automatically invalid**. Reclassify only when an original manifest/log shows that the tested executable did not advertise a requested option, or that a diagnostic was assumed broader than its actual scope. In particular, any historical “TT disabled” claim needs to be renamed to “main-search TT cutoffs disabled” unless its binary had the additional QSearch gate. Historical option names, executable hashes and UCI declarations are needed before revising an Elo conclusion.
+
+### Queue UCI preflight
+
+`tools/search_queue.py` now probes the selected engine's UCI declaration before building or starting each queue. It validates common settings and every candidate option by case-insensitive name, checks spin bounds and check/combo values, and fails closed if there is no `uciok`. It records the candidate options and corresponding declarations in each result log. This protects future runs from silent option no-ops; it cannot retroactively validate old logs.
+
+The new queue test covers missing options, spin-range errors and incomplete handshakes. It has not been run.
+
+## NNUE teacher-budget cross-test
+
+A teacher-budget change from 2,500 to 10,000 nodes is a label-generation intervention, not proof of “better” or merely “more accurate” labels. It can change label mean, variance, tails, sign flips and score distributions by phase; those shifts alter how often fixed RFP/Futility/NMP/SEE thresholds fire.
+
+Use this sequence once the teacher/network handoff and resources are available:
+
+1. **Paired label pilot:** same frozen teacher executable/net/options, same position set from game-level-disjoint source games, same root side and hash policy; generate both 2.5k and 10k labels for each exact FEN. Record nodes, depth, time, bound/exact status, PV and failures.
+2. **Teacher-label metrics:** per-position score delta, rank correlation, sign flips, absolute-score quantiles, variance/tails by material/phase, and quiet/tactical/check classification. Keep test/holdout games excluded.
+3. **Student training contrast (Claude-owned):** two arms from the same checkpoint, seed, row order, architecture, optimizer, batch size, steps, filtering, QAT/export and validation split. The sole changed factor is which paired label budget is used. Do not mix the label-budget effect with a new net size, data selector or search option.
+4. **Fixed-search inference:** run both exported students through one frozen search binary with identical options and hashes. Measure raw NNUE distribution/calibration, phase/material buckets and threshold-trigger rates. Search thresholds stay frozen for this causal comparison.
+5. **Threshold interaction (separate follow-up):** if score shifts are material, compare frozen thresholds with a predeclared calibrated profile on development data; validate on fresh games/positions. Report a label-budget × threshold-profile interaction rather than tuning on the final holdout.
+6. **Practical evaluation:** same FENs at 25k/100k/1M nodes and fixed real time, followed by paired games. A8F vs A9 is a useful deployment comparison, but cannot alone prove the cause of the 2.5k→10k effect if other training inputs differ.
+
+Do not start label generation or training from Codex. The script/manifest must pin both teacher hashes and the exact position-set hash before any work.
+
+## Middle-game gradual-loss diagnosis
+
+For external and selfplay PGNs already produced by Claude, use a game-level-disjoint decision sample and preserve the original PGNs. For each Blackthink move, classify the position as opening / middle game / endgame using material and move count; then record engine version/net, clock before/after, score swing, best-move stability, phase, material imbalance, king exposure, pawn-structure features and piece-activity features.
+
+For consequential decisions, use the same positions with the same search binary but A8F and the next Gen9 net, fixed nodes first and fixed time second. Store root candidate scores/PVs and bounded traces for:
+- quiet move rank and history components;
+- root effort and aspiration fail/research;
+- LMR requested/effective depth and full-depth confirmation;
+- RFP/Futility/NMP/SEE/QSearch cutoffs with alpha/beta, static score, depth and improving flag;
+- TT bound/depth/cutoff provenance;
+- static score and NNUE full-vs-incremental parity marker where available.
+
+Classify only after a controlled intervention:
+- **evaluation shift:** the same adequately searched line differs in score between nets;
+- **move-order/coverage:** acceptable quiet line exists but receives too few nodes or an excessive reduction;
+- **pruning:** a specific cutoff removes the line and suppressing that event changes free root choice at the same total budget;
+- **time budget:** fixed-node choice is stable but regular-clock search exits before a known useful iteration;
+- **unclear:** no repeatable causal intervention.
+
+Do not use the test positions as training data. Do not treat Stockfish disagreement alone as a confirmed engine bug.
+
+## Measurement instrumentation plan
+
+On a diagnostic-only build, gather bounded aggregate counters before proposing an eval cache or picker rewrite:
+
+- `evaluate()` calls/time split by main search, QSearch and MAX_PLY;
+- TT probes, exact/lower/upper hits and cutoffs split by phase, plus repeated non-cutting position keys followed by NNUE calls (the only relevant numerator for raw-eval reuse);
+- accumulator refreshes, Finny hits, output-layer evaluations and AVX2/scalar kernel path;
+- generated moves, list sizes, selection comparisons and time in `score_moves/pick`;
+- cutoff counts by rule/depth/improving bucket and selected versus attempted moves;
+- LMR reduction histogram, reduced fail-low rate, full-depth re-search rate and node cost;
+- root per-move node share and iteration stability.
+
+Keep traces capped by selected position key/depth and a byte/line limit. Use counters for all-suite summaries; never emit full-node traces over an entire suite. Compare equal memory for any separate eval-cache test and count only evaluations actually avoided.
+
+## Scheduler audit and safe patch outline (runtime files untouched)
+
+Latest read-only snapshot at 21:35 MEZ: Claude status was `train-h512-a9`, Gen9, champion A8F; `cpu_window.json` named Claude as owner. The active child was PID 117272. This is a snapshot, not an assertion about later process state. No process was changed.
+
+Read-only findings in the local coordinator:
+- `codex_window2.py` writes a lease after its wait loop without proving `paused=true` and no child. A wait timeout can fall through to a false grant.
+- `codex_window3.py` claims PAUSE/CODEX_WINDOW and owner before it has waited for a parked child; its release path can report free while leaving PAUSE active.
+- `codex_window.py` similarly writes before verifying the parked state.
+- Grant logs show two grants nine minutes apart with no close/release record between them. This suggests duplicated lease creation, not proof of two concurrent workers.
+- An orchestrator resume path terminates a stored PID after command-line substring checks. Without creation time and executable identity, PID reuse remains possible.
+- Current status contains PIDs but not creation-time/executable fingerprints. Resume stage completion can also trust a stale `done` marker without re-hashing every output.
+
+Minimal safe future patch, **not applied**:
+1. One scheduler-owned lease with unique nonce, expiration, expected current owner and compare-and-swap/exclusive creation. Refuse a second live lease.
+2. Grant only after observing paused state, child absent, and no active job; on timeout write BLOCKED and return without touching owner/PAUSE.
+3. Release only the matching nonce; preserve Claude as next owner and remove only Codex's own lease artifacts. Never remove PAUSE unless the scheduler state explicitly resumes.
+4. Prefer graceful child stop. If termination is necessary, verify PID, process creation time, executable path and expected command immediately before acting under the scheduler lock. Never kill by PID/substring alone.
+5. Resume only after validating output manifests/hashes and committed-prefix invariants; no blind overwrite of existing pack outputs.
+6. Add failure-injection tests for timeout-before-park, duplicate lease, PID reuse, stale heartbeat, active child and resume with mismatched manifest.
+
+The legacy coordinator is outside this candidate branch's source tree and was not edited. These recommendations require Claude's review before any operational rollout.

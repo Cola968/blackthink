@@ -23,6 +23,8 @@ option name Hash type spin default 16 min 1 max 4096
 option name Ponder type check default false
 option name EvalFile type string default
 option name IIR type spin default 0 min 0 max 1
+option name CorrHist type spin default 0 min 0 max 1
+option name CorrMinor type spin default 0 min 0 max 1
 uciok
 """
         specs = queue.parse_uci_options(output)
@@ -33,6 +35,11 @@ uciok
             queue.validate_uci_assignments(specs, ["DiagNoTTCut=1"])
         with self.assertRaisesRegex(ValueError, "outside"):
             queue.validate_uci_assignments(specs, ["Hash=99999"])
+        with self.assertRaisesRegex(ValueError, "exact advertised spelling"):
+            queue.validate_uci_assignments(specs, ["hash=64"])
+        with self.assertRaisesRegex(ValueError, "require CorrHist=1"):
+            queue.validate_uci_assignments(specs, ["CorrMinor=1"])
+        queue.validate_uci_assignments(specs, ["CorrHist=1", "CorrMinor=1"])
         with self.assertRaisesRegex(ValueError, "uciok"):
             queue.parse_uci_options("id name Incomplete")
 
@@ -42,6 +49,9 @@ uciok
         self.assertIn("ContHist4=1", queue.opts_of("Cont4"))
         self.assertIn("HistGravity=1", queue.opts_of("LmrHist"))
         self.assertEqual(queue.opts_of("CorrHist"), ["CorrHist=1"])
+        self.assertEqual(queue.opts_of("CorrMinorOnCorrHist"), ["CorrHist=1", "CorrMinor=1"])
+        self.assertEqual(queue.opts_of("CorrMajorOnCorrHist"), ["CorrHist=1", "CorrMajor=1"])
+        self.assertEqual(queue.opts_of("CorrCont2OnCorrHist"), ["CorrHist=1", "CorrCont2=1"])
 
 
 if __name__ == "__main__":

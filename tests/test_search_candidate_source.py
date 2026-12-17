@@ -35,6 +35,7 @@ class SearchCandidateSourceContracts(unittest.TestCase):
                            block.index("else if (late_good_capture && !gives_check)"))
 
     def test_tactical_lmr_is_limited_and_researched_by_existing_pvs_path(self):
+        self.assertIn("ply > 0 && depth >= 5", SEARCH)
         self.assertIn("i >= (pv_node ? 5 : 4)", SEARCH)
         self.assertIn("depth >= 5", SEARCH)
         self.assertIn("!in_check && m.is_capture() && !m.is_promo() && see_ge(pos_, m, 0)", SEARCH)

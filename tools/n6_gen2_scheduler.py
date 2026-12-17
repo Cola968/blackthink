@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from n6_gen2_auto import take_lock, release_lock, pid_alive, spawn_detached
 
 START_DAY = dt.datetime(2026, 12, 17, 9, 0)   # earliest automatic start (owner release for the first compute phase)
-DAY_START, DAY_END = dt.time(9, 0), dt.time(22, 0)
+DAY_START, DAY_END = dt.time(9, 0), dt.time(22, 30)
 GRACE_KILL_MIN = 45                           # after 22:00: orchestrator may finish its current stage; then own children are stopped (stages resume)
 
 

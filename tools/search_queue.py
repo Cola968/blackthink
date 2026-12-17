@@ -10,6 +10,7 @@ NAMEs are the candidates of CANDIDATES below (or group names). Nothing here deci
 """
 import argparse
 import hashlib
+import re
 import subprocess
 import sys
 import time
@@ -67,6 +68,61 @@ def validate_mode(names, nodes):
         raise ValueError("NodeTM and TM07 are clock-management tests; pass --tc, not --nodes")
 
 
+def parse_uci_options(output):
+    """Return case-insensitive UCI option specs; reject an incomplete handshake."""
+    if not any(line.strip() == "uciok" for line in output.splitlines()):
+        raise ValueError("engine UCI probe did not return uciok")
+    specs = {}
+    for line in output.splitlines():
+        line = line.strip()
+        if not line.startswith("option name ") or " type " not in line:
+            continue
+        name, tail = line[len("option name "):].split(" type ", 1)
+        kind = tail.split(None, 1)[0].casefold()
+        spec = {"name": name, "type": kind, "line": line}
+        if kind == "spin":
+            bounds = re.search(r"\bmin (-?\d+)\s+max (-?\d+)\b", tail)
+            if bounds:
+                spec["min"], spec["max"] = int(bounds.group(1)), int(bounds.group(2))
+        if kind == "combo":
+            spec["vars"] = re.findall(r"\bvar (.+?)(?=\s+var |$)", tail)
+        specs[name.casefold()] = spec
+    return specs
+
+
+def validate_uci_assignments(specs, assignments):
+    """Fail closed if any requested UCI option/value is not declared by this binary."""
+    for assignment in assignments:
+        if "=" not in assignment:
+            raise ValueError(f"UCI assignment must be NAME=VALUE: {assignment}")
+        name, value = assignment.split("=", 1)
+        spec = specs.get(name.casefold())
+        if spec is None:
+            raise ValueError(f"engine does not declare UCI option {name!r}")
+        if spec["type"] == "spin":
+            try:
+                number = int(value)
+            except ValueError as exc:
+                raise ValueError(f"{name} requires an integer value, got {value!r}") from exc
+            if "min" in spec and not spec["min"] <= number <= spec["max"]:
+                raise ValueError(f"{name}={number} is outside [{spec['min']}, {spec['max']}]")
+        elif spec["type"] == "check" and value.casefold() not in ("true", "false"):
+            raise ValueError(f"{name} requires true/false, got {value!r}")
+        elif spec["type"] == "combo" and value not in spec.get("vars", []):
+            raise ValueError(f"{name}={value!r} is not one of {spec.get('vars', [])}")
+
+
+def probe_uci_options(engine):
+    """Start only the selected engine, request UCI declarations, and exit."""
+    proc = subprocess.run(
+        [str(engine)], input="uci\nquit\n", text=True, capture_output=True,
+        timeout=8, cwd=REPO,
+    )
+    if proc.returncode != 0:
+        raise ValueError(f"UCI option probe exited with {proc.returncode}: {proc.stderr[-500:]}")
+    return parse_uci_options(proc.stdout)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--engine", required=True)
@@ -86,8 +142,12 @@ def main():
     requested = expand(a.names)
     try:
         validate_mode(requested, a.nodes)
-    except ValueError as exc:
-        ap.error(str(exc))
+        declared = probe_uci_options(a.engine)
+        assignments = [f"EvalFile={a.net}", "Threads=1", "Hash=128", "Move Overhead=0", "Ponder=false"]
+        assignments.extend(opt for candidate in requested for opt in opts_of(candidate))
+        validate_uci_assignments(declared, assignments)
+    except (ValueError, subprocess.TimeoutExpired) as exc:
+        ap.error(f"UCI option preflight failed: {exc}")
     a.logdir.mkdir(parents=True, exist_ok=True)
     mode = f"n{a.nodes}" if a.nodes else (a.tc or "3+0.03").replace("+", "p")
     for name in expand(a.names):

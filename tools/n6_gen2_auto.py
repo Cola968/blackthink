@@ -408,7 +408,7 @@ class Auto:
             s.mark(G, 'trainpack')
         # candidates of this generation. A: recipe C (init h512-p16).  W: warm start from the champion at generation start (controlled A/B, same data/epochs/lr)
         if 'recipes' not in G:
-            G['recipes'] = [{'tag': '', 'init': 'p16', 'lam': 0.25}] + ([{'tag': 'w', 'init': 'champion', 'lam': 0.25}] if s.champ_ckpt(s.st['champion']) else []) + \
+            G['recipes'] = [{'tag': '', 'init': 'p16', 'lam': 0.25}] + ([{'tag': 'w', 'init': 'champion', 'lam': 0.0, 'lr': 0.0001}] if s.champ_ckpt(s.st['champion']) else []) + \
                            [{'tag': 'f', 'init': 'p16', 'lam': 0.0}]  # f = score-only target (reference projects found game-result blending costly)
             G['start_ckpt'] = s.champ_ckpt(s.st['champion']); s.save()
         for rc_ in G['recipes']:
@@ -430,7 +430,7 @@ class Auto:
         if 'train' not in C['done']:
             s.gate()
             cmd = [s.py, '-u', str(s.tools / 'nnue_train.py'), '--pack', str(tp), '--out', str(run), '--hidden', '512', '--arch', '2',
-                   '--bucket-scheme', '1', '--qat', '--epochs', str(V['epochs']), '--batch', '16384', '--lr', str(V['lr']),
+                   '--bucket-scheme', '1', '--qat', '--epochs', str(V['epochs']), '--batch', '16384', '--lr', str(rc_.get('lr', V['lr'])),
                    '--lr-final-ratio', '0.1', '--wdl-lambda', str(rc_.get('lam', 0.25)), '--save-best', '--seed', '6', '--device', 'cuda',
                    '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', init]
             s.aside(run); t0 = time.time()
@@ -570,7 +570,7 @@ class Auto:
             k = s.st['gen']
             s.side_stages(k)
             pg = s.st['gens'].get(str(k - 1))
-            if str(k) not in s.st['gens'] and pg and pg.get('teacher_name') == s.st['champion']['name'] and k >= 10 and not (s.R / 'auto' / f'ALLOW_GEN_{k}').exists():
+            if pg and pg.get('teacher_name') == s.st['champion']['name'] and k >= 10 and not (s.R / 'auto' / f'ALLOW_GEN_{k}').exists():
                 # review guard (owner order 2026-12-17): a generation whose candidates were ALL rejected must be reviewed before the next one starts
                 (s.R / 'auto' / 'PAUSE').write_text(f'HOLD: gen {k-1} produced no promotion; review required (create auto/ALLOW_GEN_{k} to continue)'); s.L(f'review guard: no new generation {k} without auto/ALLOW_GEN_{k}')
                 s.gate()

@@ -35,10 +35,10 @@ def mk(name,trains,val,rows):
     (d/'manifest.json').write_text(json.dumps({'format':'BTDATA1','record_bytes':32,'files':files,'release_approved':False,'status':'quarantine-own-selfplay-control'},indent=1));return d
 def run(cmd,log):
     with open(log,'a') as f:return subprocess.call(cmd,stdout=f,stderr=subprocess.STDOUT,cwd=str(W/'bt-nr'))
-def cand(name,pack,ep,lr):
+def cand(name,pack,ep,lr,init=None):
     run_dir=R/name;bnn=R/f'{name}.bnn'
     if not (run_dir/'best.pt').exists():
-        cmd=[py,'-u',str(T/'nnue_train.py'),'--pack',str(pack),'--out',str(run_dir),'--hidden','512','--arch','2','--bucket-scheme','1','--qat','--epochs',str(ep),'--batch','16384','--lr',str(lr),'--lr-final-ratio','0.1','--wdl-lambda','0.0','--save-best','--seed','6','--device','cuda','--owner-approved-gpu','--stream-chunk-rows','262144','--init-checkpoint',str(R/'h512-p16/best.pt')]
+        cmd=[py,'-u',str(T/'nnue_train.py'),'--pack',str(pack),'--out',str(run_dir),'--hidden','512','--arch','2','--bucket-scheme','1','--qat','--epochs',str(ep),'--batch','16384','--lr',str(lr),'--lr-final-ratio','0.1','--wdl-lambda','0.0','--save-best','--seed','6','--device','cuda','--owner-approved-gpu','--stream-chunk-rows','262144','--init-checkpoint',str(init or R/'h512-p16/best.pt')]
         L(f'train {name}');run(cmd,C/f'train-{name}.log')
     if not bnn.exists():
         L(f'export {name}');run([py,'-u',str(T/'nnue_export.py'),'--run',str(run_dir),'--pack',str(pack),'--checkpoint','best.pt','--out',str(bnn),'--report',str(R/f'{name}-q3.json'),'--engine',rc1,'--fast-validation'],C/f'export-{name}.log')
@@ -68,6 +68,7 @@ r25=mkdir_pack(0,'rl25');r100=mkdir_pack(1,'rl100')
 b100=cand('h512-ctl-rl100',r100,12,0.0003);b25=cand('h512-ctl-rl25',r25,12,0.0003)
 match(b100,champ,'rl100-vs-a8f');match(b25,champ,'rl25-vs-a8f');match(b100,b25,'rl100-vs-rl25')
 # --- Y: unchanged gen9 training data (pack-auto-9-train = gen9 + gen8 pool), much longer training (40 ep x 891 steps = 35.6k steps), lr 2e-4, score-only
+bw=cand('h512-ctl-w2',R/'pack-auto-9-train',6,0.00005,init=R/'champions/h512-a8f-best.pt');match(bw,champ,'w2-vs-a8f')  # warm start: lr 5e-5, score-only like the champion (review: earlier w runs used lr 3e-4 + lambda .25)
 by=cand('h512-ctl-y',R/'pack-auto-9-train',40,0.0002);match(by,champ,'y-vs-a8f')
 m8=json.loads((R/'pack-auto-8-train/manifest.json').read_text());tr8=[f for f in m8['files'] if f['split']=='train']
 pool=[(R/'pack-auto-9-train/p0-train.btd',None)]+[(R/'pack-auto-8-train'/f['file'],None) for f in tr8]

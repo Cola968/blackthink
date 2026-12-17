@@ -53,3 +53,22 @@ After the champion/net is frozen, verify exact version and SHA for Stash, Sonnet
 
 ## Artifact outputs
 Keep per-candidate directories with a preregistration manifest, UCI options file, binary/net/openings hashes, raw game logs/PGNs, summary and a decision file. Never overwrite source PGNs or prior SPRT logs.
+
+
+## Addendum — controls clarified by independent static review (2026-12-17)
+
+### Teacher-budget cross-test
+- For every paired position, start from an equivalent cold search context: fresh engine per FEN, or `ucinewgame` plus verified hash/history reset before each arm. Counterbalance which budget runs first.
+- Store the *actual* nodes, elapsed time, depth, seldepth, UCI score including bound type, PV, teacher executable SHA-256 and teacher-network SHA-256. A `go nodes N` request may stop at an iteration boundary and must not be reported as exactly N actual nodes.
+- Freeze source-game split, selection seed, duplicate/fingerprint filtering and the complete dataset manifest. Keep train and validation disjoint at the source-game level, not just by FEN hashes. A8F/A9 comparisons remain descriptive if any teacher/data/training factor differs; only matched student arms with identical initialization/order/seed/optimizer/steps and sole label-budget change support causal attribution.
+
+### IIR 10+0.1 independent confirmation
+Before launch, freeze and log:
+- H0/H1 Elo hypotheses, alpha and beta (and derived LLR boundaries);
+- 400-pair maximum, opening-set hash, seed, color swap/pair policy;
+- draw adjudication, forfeits, crashes, timeouts and retry rules;
+- exact binary/net hashes and all UCI options, differing only in IIR=0 versus IIR=1.
+Use real clock time, one thread, equal hardware conditions, Move Overhead=0. IIR changes search behavior, so equal node counts/signatures are not expected. Stop on a valid boundary; if 400 pairs finish without one, report **INCONCLUSIVE**, not a pass.
+
+### Queue option guard
+The queue now rejects option spelling that differs from the engine's exact UCI declaration. Correction-history dimensions are only tested cumulatively over `CorrHist=1`; standalone toggles are rejected as inactive configurations. All prepared candidates remain unrun until the authorized CPU window.

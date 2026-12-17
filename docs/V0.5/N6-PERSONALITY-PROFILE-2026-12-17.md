@@ -27,7 +27,7 @@ Games with >=5 moves at >= +200 cp: A8F 130 -> 107 wins, 21 draws, 2 losses (A6F
 ## Lengths, fast wins
 Mean plies: A8F wins 153, losses 160, draws 206 (A6F 161/155/194; A5 142/148/195). Fastest wins: A8F 63 plies (vs Stash 30, game 13), 75 (Stash 33); A6F 68; A5 78 (vs Opus).
 ## Mating patterns (heuristic classification piece/king zone)
-A8F delivered 107 mates, mostly queen (78: 44 with the king on an edge, 22 centre, 12 corner), rooks 22, bishops 5, knight 1, pawn 1. Suffered mates dominated by the opponent queen against Blackthink's king on the edge (148 of 241). Knight and pawn mates are rare in both directions.
+A8F delivered 107 mates, mostly queen (78: 44 with the king on an edge, 22 centre, 12 corner), rooks 22, bishops 5, knight 1, pawn 1. Suffered mates dominated by the opponent queen against Blackthink's king on the edge (queen mates on the edge: 148 of 292 losses; all mates were checkmates). Knight and pawn mates are rare in both directions.
 ## Most interesting A8F games (top 10, exported)
 Transparent score: +2 per unrecovered >=3-point material deficit (max 4) in a game not lost, +8 comeback win from <= -300 cp, +3 saved, +4 win in <=70 plies, +2 win, +5 underpromotion, +3 mate delivered, +3 win vs a strong opponent (Sonnet/Opus/Fable/Stash 37), +1 for >=200 plies. Ranks: 1) win vs Opus 5.5, 143 plies, comeback from -343 cp (the only comeback win in 600 games); 2) win vs Stash 30 in 63 plies; 3) Stash 30, underpromotion + knight mate; 4-6, 8-9) wins vs Opus/Sonnet with mates by queen/rook/bishop; 7, 10) underpromotion games vs Stash 33/30. All 10 are wins, ordered by the score (file `a8f-top10-games.pgn`).
 ## Personality benchmark (prepared, not run)

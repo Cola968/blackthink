@@ -227,3 +227,7 @@ No build, engine invocation, test run, match, or benchmark was started. Claude s
 - The fresh local status observations at 21:43 CET were not simultaneous: `cpu_window` and `state` named `train-h512-a9w` / PID 155224 while Claude status named `sprt-fixed-h512-a9` / PID 84576; neither child PID was present in the process snapshot, while orchestrator PID 248704 was present. Treat this as a possible phase-transition/status race, not proof of duplicate workers or free CPU. Fail closed pending an authoritative lease and process identity.
 - Two historical lease/grant entries nine minutes apart without an intervening release indicate a duplicate-grant risk, not proof that two engines actually ran concurrently. Any scheduler repair should use a unique nonce-bound atomic lease, refuse a second unexpired lease, grant nothing on park timeout, and compare the lease nonce before release. PID-based action requires revalidation of creation time, executable identity and command under the scheduler lock.
 
+
+
+#### Follow-up guard
+The test suite now also asserts that `CorrExcl` is absent from the advertised UCI source surface. This is a source-contract check only; it has not been executed. Latest candidate branch commit at this update: `821a55b0189adf0b92422673e38136eaefbd44ac`.

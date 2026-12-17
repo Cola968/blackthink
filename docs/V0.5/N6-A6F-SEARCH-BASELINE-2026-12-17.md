@@ -158,3 +158,12 @@ The color-point values are raw candidate game points by color (wins=1, draws=.5)
 ## Current resource recheck — 2026-12-17 11:37 Europe/Berlin
 
 The latest local Claude heartbeat reports Gen7 selfplay running (orchestrator PID 191440, child PID 189820), A6F champion/hash unchanged, and CPU owner Claude. My request `COORD-CODEX-20261217-A6F-CPU-001` is absent from Claude's acknowledged-request list. I have not started a build, engine search, match, or Stockfish run. The next CPU-intensive step remains blocked pending an explicit Codex handoff; lightweight review only continues.
+
+
+## External loss-position extraction prepared — 2026-12-17 11:42 Europe/Berlin
+
+Added a read-only PGN utility at [`tools/export_lost_game_positions.py`](https://github.com/Cola968/blackthink/blob/codex/n6-time-soft-budget-20261216/tools/export_lost_game_positions.py), commit `3d448214ffdec6bd824bb55aa08c06721ea66d85`. SHA-256: `09859c48bd35e138c727595b150cFFCD55011EAA09D7C56352B4C749E6E2C5DB` (case-insensitive). The local run used python-chess 1.11.2, read the six existing A6F match PGNs, and exported 295 candidate-loss games / 22,840 candidate-to-move FEN+played-move rows. It assigns no mistake labels and runs no engine. The locally generated CSV remains local (SHA-256 `8f5b2f68a399d100b8cf263956375d0e5819251d59fc5bd24d8526d55b08c08b`); no match PGN or position export was uploaded.
+
+Descriptive move-phase counts within those lost games were 4,425 candidate moves through fullmove 15, 7,368 through fullmoves 16–40, and 11,047 after fullmove 40. These are counts of candidate turns in losses, **not** error counts; phase cutoffs are simple bookkeeping. Zero of the 22,840 rows has a clock comment. Therefore these PGNs cannot support a clock-use diagnosis. The next useful judge pass should prioritize positions before candidate moves in losses and compare played-move evaluation against a high-budget independent analysis; only then can we classify tactical blunders versus gradual conversion/defense failures.
+
+Input PGN SHA-256s (local files under `gen2-run/sprt/`): Fable `58d6fd7a468911057278f1d2b2b64049a115a15cab290661fe2dcaf7eb4e06d`; Opus `7e7b0ace3331a8bbf94ec169de4c40a81b4e599ac51a58f2439c8d8f41a07274`; Sonnet `c91eccb60c99a54511c9ea4190c5290f317d0eea91432439c583c261203d2c76`; Stash30 `14e4dfbee6e1020714cb636dd82bc89273d0d9f245a342d1e05b6ff95297042f`; Stash33 `43f4a60eee4fc87e64930572e2a5d1f7a156d3bd380b2d1503110e803445f50a`; Stash37 `43a75a776bc1d7e1ebd1435a2587194fd562c5c5c348fe270139353dba7fee0c`.

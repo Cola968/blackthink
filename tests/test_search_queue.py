@@ -17,6 +17,25 @@ class SearchQueueTests(unittest.TestCase):
             queue.validate_mode(["TM07=1"], 10_000)
         queue.validate_mode(["NodeTM"], None)
 
+    def test_uci_option_preflight_rejects_unknown_and_out_of_range(self):
+        output = """id name FakeEngine
+option name Hash type spin default 16 min 1 max 4096
+option name Ponder type check default false
+option name EvalFile type string default
+option name IIR type spin default 0 min 0 max 1
+uciok
+"""
+        specs = queue.parse_uci_options(output)
+        queue.validate_uci_assignments(
+            specs, ["Hash=64", "Ponder=false", "EvalFile=net.bnn", "IIR=1"]
+        )
+        with self.assertRaisesRegex(ValueError, "does not declare"):
+            queue.validate_uci_assignments(specs, ["DiagNoTTCut=1"])
+        with self.assertRaisesRegex(ValueError, "outside"):
+            queue.validate_uci_assignments(specs, ["Hash=99999"])
+        with self.assertRaisesRegex(ValueError, "uciok"):
+            queue.parse_uci_options("id name Incomplete")
+
     def test_history_dependencies_are_pinned(self):
         self.assertIn("HistGravity=1", queue.opts_of("Cont"))
         self.assertIn("ContHist=1", queue.opts_of("Cont4"))

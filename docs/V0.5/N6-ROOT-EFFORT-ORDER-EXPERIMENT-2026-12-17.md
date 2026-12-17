@@ -1,9 +1,9 @@
 # N6 root-effort move-order experiment (unvalidated)
 
-**Timestamp:** 2026-12-17 15:50 Europe/Berlin  
+**Timestamp:** 2026-12-17 15:53 Europe/Berlin  
 **Branch:** `codex/n6-root-effort-order-gen8`  
 **Base:** RC1 `ce2c46a22b145a1c72c045e2d48e13d146b188cf`  
-**Current candidate code commits:** `53691a712111b15e8942e18206e658e31cfd72fc`, `70afa7c3fceb246611d22bb872eca58630315c85`, `559fcd8d2df447d6b7f82810c5b8743091e78061`  
+**Current candidate code commits:** `7da882b3b6fd125e23fe8ea2191fc7dee806f24b` (`search.cpp`), `1e0dc01037415a26f3f59566122db9dd2028b661` (`search.hpp`); UCI option commit `559fcd8d2df447d6b7f82810c5b8743091e78061`  
 **Status:** implementation prepared, not built or tested. It is not a confirmed improvement and must not be used as a release candidate.
 
 ## Hypothesis
@@ -29,7 +29,7 @@ Changed files: `src/search.cpp`, `src/search.hpp`, `src/uci.cpp`. No reference-e
 2. UCI option handshake: verify the option is advertised with default 0/range 0–2; set 0, 1, and 2 explicitly and confirm ready.
 3. Default-off parity: fixed one-thread/128-MB/no-overhead bench and a small fixed-node replay against the pinned source/binary. Expected node signature is the recorded RC1 bench-5 value 34018; investigate any deviation before testing the candidate.
 4. Option smoke for modes 1 and 2: legal bestmove, completed PV, fixed node cap, no crash, repeated fresh `ucinewgame`/position/go for counter reset; include a position with all four promotions to verify separate counters and ensure the promotion moves do not collide.
-5. On A6F with identical network and search options, score the 504 development positions at 25k nodes. Report baseline errors, rescued rows, new rows, unjudged rows, depth and NPS. Do not select by this suite alone.
+5. On A6F with identical network and search options, score the 504 development positions at 25k nodes for mode 1 and mode 2 separately. Also test a promotion FEN with underpromotions to prove the four move keys remain distinct. Report baseline errors, rescued rows, new rows, unjudged rows, depth and NPS. Do not select by this suite alone.
 6. If the screen has a clear signal, run the predeclared matched time-control comparison on fresh paired openings; only a positive short screen may advance to an independent SPRT.
 
 Do not evaluate root-effort ordering on the 515 set while candidate selection is in progress; the manifest does not prove training independence.
@@ -43,4 +43,4 @@ Do not evaluate root-effort ordering on the 515 set while candidate selection is
 
 ## Resource gate
 
-At 15:35 CET, Claude's heartbeat still reported `train-h512-a8w` running (child PID 81592) and `cpu_window.owner=claude`. No Codex build, engine search, match or SPSA has run. The Gen-8 window's sequence remains: (1) A6F-vs-A5 confirmation; (2) regular-clock time-management candidate; (3) BadCaptOrder; (4) LmrHist with HistGravity=1; (5) RootEffortOrder modes 1/2 only if earlier gates complete and the scheduler leaves time. Claude's current heartbeat at 15:49 reports `train-h512-a8f` running (child PID 5892), `cpu_window.owner=claude`; no Codex engine/build/match has run.
+At 15:35 CET, Claude's heartbeat still reported `train-h512-a8w` running (child PID 81592) and `cpu_window.owner=claude`. No Codex build, engine search, match or SPSA has run. The Gen-8 window's sequence remains: (1) A6F-vs-A5 confirmation; (2) regular-clock time-management candidate; (3) BadCaptOrder; (4) LmrHist with HistGravity=1; (5) RootEffortOrder modes 1/2 only if earlier gates complete and the scheduler leaves time. Claude's current heartbeat at 15:52 reports `train-h512-a8f` running (child PID 5892), `cpu_window.owner=claude`; no Codex engine/build/match has run.

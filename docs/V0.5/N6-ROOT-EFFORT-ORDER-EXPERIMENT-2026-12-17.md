@@ -8,7 +8,7 @@
 
 ## Hypothesis
 
-Blackthink preserves the previous completed root PV as first move, but orders the remaining root moves with the ordinary move score. It collects `root_move_nodes_` for NodeTM, then clears this array at every iteration. Onyx exposes a root-effort ordering experiment that reorders non-hash root candidates using nodes spent below each move in the preceding iteration. This may surface root candidates with difficult refutations sooner. It may also waste nodes or amplify an early bad ordering; measurement is required.
+Blackthink preserves the previous completed root PV as first move, but orders the remaining root moves with the ordinary move score. It collects `root_move_nodes_` for NodeTM, then clears this array at every iteration. Onyx zeroes root effort once per search, accumulates nodes spent below each root move across root visits (including earlier iterations and aspiration retries), then uses that accumulated effort to reorder non-hash root candidates. This may surface root candidates with difficult refutations sooner. It may also waste nodes or amplify an early bad ordering; measurement is required.
 
 ## Implementation boundary
 
@@ -16,7 +16,7 @@ The branch adds an opt-in UCI option `RootEffortOrder` (default 0):
 
 - The first search iteration retains the baseline ordering.
 - On later iterations, the previously completed PV/TT move stays first.
-- Other legal root moves are sorted by prior-iteration subtree node count, scaled and capped to fit the score band.
+- Other legal root moves are sorted by subtree node count from the immediately preceding completed iteration, scaled and capped to fit the score band. This intentionally differs from Onyx's cumulative-across-search signal and avoids letting earlier shallow iterations dominate the first screen.
 - It changes only ordering. It does not enter static evaluation, pruning, LMR, or time allocation.
 - Previous-iteration counters are copied only when the option is on; default-off behavior retains the existing counter reset/use path.
 - A fresh `go` clears the prior-iteration buffer when enabled.

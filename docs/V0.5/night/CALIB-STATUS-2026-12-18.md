@@ -2,17 +2,22 @@
 
 Local relative measurements only; not official Elo.
 
-2026-12-19 00:29:14
+2026-12-19 00:44:17
 
 - A-a10w-vs-a8f: final: pairs  150 games  300  W/D/L 52/216/32  penta [0, 24, 88, 32, 6]  Elo +23.2 [+3.2, +43.3]  LLR +2.54 (-2.94, 2.94)  forfeits c/b 0/0
 - B-singular-vs-default: final: pairs  150 games  300  W/D/L 59/213/28  penta [0, 23, 78, 44, 5]  Elo +36.0 [+15.5, +56.8]  LLR +4.79 (-2.94, 2.94)  forfeits c/b 0/0
-- D-stash-37: running / no final yet
+- D-stash-25: running / no final yet
+- D-stash-30: final: pairs   25 games   50  W/D/L 18/23/9  penta [1, 5, 8, 6, 5]  Elo +63.2 [-14.2, +147.6]  LLR +0.68 (-2.94, 2.94)  forfeits c/b 0/0
+- D-stash-33: final: pairs   25 games   50  W/D/L 20/20/10  penta [0, 3, 12, 7, 3]  Elo +70.4 [+11.7, +133.5]  LLR +1.37 (-2.94, 2.94)  forfeits c/b 0/0
+- D-stash-37: final: pairs   25 games   50  W/D/L 6/25/19  penta [6, 4, 12, 3, 0]  Elo -92.5 [-169.7, -23.3]  LLR -1.71 (-2.94, 2.94)  forfeits c/b 0/0
 
 ```
-2026-12-18 23:14:04 lock acquired; deadline 2026-12-19 08:45:00
 2026-12-18 23:48:28 A-a10w-vs-a8f pairs<=150 rc=0 2064s
 2026-12-18 23:48:28 A result: final: pairs  150 games  300  W/D/L 52/216/32  penta [0, 24, 88, 32, 6]  Elo +23.2 [+3.2, +43.3]  LLR +2.54 (-2.94, 2.94)  forfeits c/b 0/0
 2026-12-19 00:22:40 B-singular-vs-default pairs<=150 rc=0 2052s
 2026-12-19 00:22:40 B result: final: pairs  150 games  300  W/D/L 59/213/28  penta [0, 23, 78, 44, 5]  Elo +36.0 [+15.5, +56.8]  LLR +4.79 (-2.94, 2.94)  forfeits c/b 0/0
 2026-12-19 00:22:40 FROZEN {"net": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\gen2-run\\champions\\h512-a10w.bnn", "options": ["Hash=64", "Threads=1", "EvalFile=C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\gen2-run\\champions\\h512-a10w.bnn", "Singular=1"]}
+2026-12-19 00:29:37 D-stash-37 pairs<=25 rc=0 416s
+2026-12-19 00:36:27 D-stash-33 pairs<=25 rc=0 409s
+2026-12-19 00:43:24 D-stash-30 pairs<=25 rc=0 417s
 ```

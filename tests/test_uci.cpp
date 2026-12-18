@@ -60,6 +60,7 @@ int main() {
   std::string out = buf.take();
   check(has(out, "id name Blackthink") && has(out, "id author") && lines(out).back() == "uciok", "uci handshake");
   check(has(out, "id name Blackthink 0.4"), "engine identifies itself as Blackthink 0.4");
+  check(has(out, "option name LMRDiv type spin default 175 min 50 max 600"), "candidate LMRDiv default advertised");
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");

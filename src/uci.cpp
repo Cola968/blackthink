@@ -18,7 +18,7 @@ const std::vector<Tunable>& tunables() {
       {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
-      {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
+      {"LMRDiv", &SearchParams::lmr_div, 175, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
       {"Futility", &SearchParams::futility, 1, 0, 1},
       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},

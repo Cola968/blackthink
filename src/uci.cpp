@@ -52,7 +52,7 @@ const std::vector<Tunable>& tunables() {
       {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
       {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},
       {"QStaleLazy", &SearchParams::qstale_lazy, 0, 0, 1},
-      {"TTEval", &SearchParams::tt_eval, 0, 0, 1},
+      {"TTEval", &SearchParams::tt_eval, 0, 0, 2},
       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},
       {"TMStopPct", &SearchParams::tm_stop_pct, 50, 20, 100},
       {"TMMtg", &SearchParams::tm_mtg, 30, 10, 60},

@@ -433,6 +433,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // TTEval: a non-mate hash score whose bound points beyond the static eval is a better node-value estimate; used for pruning decisions only.
   int static_eval = base_eval;
   if (params.tt_eval && tt_hit && !in_check && !has_excl && std::abs(tt_score) < VALUE_MATE_BOUND &&
+      (params.tt_eval < 2 || e.depth >= depth - 2) &&  // TTEval=2: only entries searched to within 2 plies of this node's depth
       (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && tt_score > base_eval) || (e.bound == BOUND_UPPER && tt_score < base_eval)))
     static_eval = tt_score;
   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&

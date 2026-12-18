@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Owner order 2026-12-18: after the confirmation runs, external re-calibration of the strongest COMBINED candidate (A8F net + search options) vs Stash 37/33/30, Sonnet, Opus, Fable (10+0.1, 1 thread, 64 MB,
+"""MODE (argv[1]): direct = A8F-default and candidate vs N5.1 (starts after the confirmations, then RELEASES the lock so Gen10 starts); external = deferred: waits until the machine is idle (CPU<20% for 10 min),
+holds ctl9/RUNNING, runs the 6-opponent calibration, releases. Order of the owner 2026-12-18: direct vs N5.1 now, external after/around Gen10.
+Owner order 2026-12-18: after the confirmation runs, external re-calibration of the strongest COMBINED candidate (A8F net + search options) vs Stash 37/33/30, Sonnet, Opus, Fable (10+0.1, 1 thread, 64 MB,
 50 pairs per opponent as in the champion calibrations) plus a direct 10+0.1 match (100 pairs) of the A8F default and of the candidate vs the N5.1 production exe (blackthink-publish/_references N5.1-C_R2).
 Holds ctl9/RUNNING (own pid) while running, so the parked orchestrator (Gen10 release by n6_confirm_then_gen10.py) cannot start heavy stages concurrently. Measurements only; never promotes.
 Candidate rule (fixed-sample 10+0.1 confirmations): the combination if its point Elo > 0 and >= every positive single; else the best positive single; else only the default (control) is run.
@@ -17,9 +19,19 @@ def elo(n):
     try:
         t=(Q/f'{n}.log').read_text().splitlines();l=[x for x in t if x.startswith('final')][-1];return float(re.search(r'Elo ([+-][\d.]+)',l).group(1))
     except Exception:return None
-acquire_ctl(R);L('lock acquired at start (keeps the parked orchestrator from starting Gen10 until calibration is done)')
+MODE=sys.argv[1] if len(sys.argv)>1 else 'direct'
+def cpu():
+    o=subprocess.run(['powershell','-NoProfile','-Command','(Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average'],capture_output=True,text=True).stdout.strip()
+    try:return float(o)
+    except Exception:return 100.0
+if MODE=='direct':acquire_ctl(R);L('direct: lock acquired at start (parked orchestrator must not start Gen10 before the N5.1 match)')
 try:
     while not (Q/'c-combo-sing-iir-bc2.done').exists():time.sleep(60)
+    if MODE=='external':
+        calm=0
+        while calm<10:
+            calm=calm+1 if cpu()<20 else 0;time.sleep(60)
+        acquire_ctl(R);L('external: machine idle, lock acquired')
     S={'singular':(['Singular=1'],elo('c-singular')),'badcapt2':(['BadCaptOrder=2'],elo('c-badcapt2')),'iir':(['IIR=1'],elo('c-iir'))}
     combo=elo('c-combo-sing-iir-bc2');pos={k:v for k,v in S.items() if v[1] is not None and v[1]>0}
     if combo is not None and combo>0 and all(combo>=v[1] for v in pos.values()):cand=('combo',['Singular=1','IIR=1','BadCaptOrder=2'])
@@ -36,8 +48,10 @@ try:
         with open(str(st)+'.log','a') as f:subprocess.call(cmd,cwd=str(W/'bt-nr'),stdout=f,stderr=subprocess.STDOUT)
         (C/f'{tag}.done').write_text('x');L('done '+tag)
     n51o=[f'EvalFile={N51NET}']
-    run('direct-default-vs-n51',[],N51,n51o,'10+0.1',100)
-    if cand:run('direct-cand-vs-n51',cand[1],N51,n51o,'10+0.1',100)
+    if MODE=='direct':
+        run('direct-default-vs-n51',[],N51,n51o,'10+0.1',100)
+        if cand:run('direct-cand-vs-n51',cand[1],N51,n51o,'10+0.1',100)
+    if MODE=='direct':L('direct phase finished');raise SystemExit
     for oname,opp in [(f'stash-{v}',W/f'ext-engines/stash-{v}.exe') for v in (37,33,30)]+[(n,W/f'ext-engines/llm/{n}.exe') for n in ('sonnet-5.5','opus-5.5','fable-5.2')]:
         if cand and opp.exists():run(f'ext-cand-{oname}',cand[1],opp,[],'10+0.1',50)
     L('calibration finished')

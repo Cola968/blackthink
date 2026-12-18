@@ -7,6 +7,7 @@
 #include "eval.hpp"
 #include "evaluator.hpp"
 #include "see.hpp"
+#include "lazy_order.hpp"
 
 namespace bt {
 
@@ -165,8 +166,9 @@ void Search::update_correction(int ply, int diff, int depth) {
     upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 
-void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
+void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, int* fallback) const {
   for (int i = 0; i < l.n; ++i) {
+    if (fallback) fallback[i] = 0;
     Move m = l.m[i];
     int s;
     if (m == pv_move) s = 1 << 30;
@@ -175,7 +177,11 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       int attacker = type_of(pos_.piece_on(m.from()));
       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
       if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8;
-      if (params.bad_capt_order && !m.is_promo() && !see_ge(pos_, m, 0)) s = (params.bad_capt_order == 1 ? (1 << 21) : -(1 << 20)) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16;
+      if (params.bad_capt_order && !m.is_promo()) {
+        const int bad = (params.bad_capt_order == 1 ? (1 << 21) : -(1 << 20)) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16;
+        if (fallback && bad != 0 && bad <= s) fallback[i] = bad;
+        else if (!see_ge(pos_, m, 0)) s = bad;
+      }
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
@@ -288,9 +294,18 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   int scores[256];
+#ifdef BT_DEFERRED_SEE
+  int fallback[256];
+  score_moves(l, scores, ply, tt_move, fallback);
+#else
   score_moves(l, scores, ply, tt_move);
+#endif
   for (int i = 0; i < l.n; ++i) {
+#ifdef BT_DEFERRED_SEE
+    pick_deferred(l.m, scores, fallback, l.n, i, [&](Move m){ return see_ge(pos_, m, 0); });
+#else
     pick(l, scores, i);
+#endif
     Undo u;
     if (params.cont_hist) {
       // Check evasions in the child can include quiet moves scored from this context.
@@ -572,9 +587,19 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
+#ifdef BT_DEFERRED_SEE
+  int fallback[256];
+  score_moves(l, scores, ply, first, fallback);
+#else
   score_moves(l, scores, ply, first);
+#endif
   if (params.threat_ordering && threat_to_[ply] >= 0)
-    for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+    for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) {
+      scores[q] += 4096;
+#ifdef BT_DEFERRED_SEE
+      if (fallback[q]) fallback[q] += 4096;
+#endif
+    }
 
   int best = -VALUE_INF;
   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
@@ -584,7 +609,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   int n_tried = 0;
   int legal_seen = 0;
   for (int j = 0; j < l.n; ++j) {
+#ifdef BT_DEFERRED_SEE
+    pick_deferred(l.m, scores, fallback, l.n, j, [&](Move m){ return see_ge(pos_, m, 0); });
+#else
     pick(l, scores, j);
+#endif
     Move m = l.m[j];
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;

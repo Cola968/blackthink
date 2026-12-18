@@ -15,8 +15,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import chess
-
 HERE = Path(__file__).resolve().parent
 PROBE = HERE / "uci_fixed_node_gate.py"
 
@@ -84,16 +82,18 @@ def main() -> int:
             print("DEFAULT MISMATCH", fen, signature(baseline), signature(actual))
     print(f"default parity: {len(FENS) - errors}/{len(FENS)}")
 
+    option_failures = 0
     for option in OPTIONS:
         for fen in FENS:
             try:
                 run_probe(candidate, net, fen, min(nodes, 10000), option)
             except Exception as exc:
                 errors += 1
+                option_failures += 1
                 print("OPTION SMOKE FAIL", option, fen, exc)
 
     total = len(FENS) * len(OPTIONS)
-    print(f"option smoke: {total - sum(1 for _ in ())}/{total} (see failures above)")
+    print(f"option smoke: {total - option_failures}/{total}")
     print("RESULT", "PASS" if errors == 0 else f"FAIL ({errors})")
     return 0 if errors == 0 else 1
 

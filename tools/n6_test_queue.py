@@ -14,6 +14,7 @@ QUEUE=[
  ('iir-confirm',['IIR=1'],'10+0.1',500,'IIR (internal iterative reduction) saves nodes in nodes without a TT move; +17 [+1.6,+33] at 3+0.03 (300 pairs, undecided)'),
  ('iir-3p03-more',['IIR=1'],'3+0.03',600,'same at 3+0.03 with more pairs to decide H1/H0'),
  ('ttev',['TTEval=1'],'3+0.03',300,'TT score (bound-checked) as a better static eval for pruning improves RFP/NMP decisions'),
+ ('ttev2',['TTEval=2'],'3+0.03',300,'TTEval restricted to entries with depth >= node depth-2 (guards against shallow-score pollution); run in addition/instead of ttev depending on ttev result'),
  ('futlmr',['FutLmr=1'],'3+0.03',300,'futility on LMR-reduced depth prunes more late quiets (standard in stronger engines)'),
  ('histprune',['HistPrune=1'],'3+0.03',300,'prune quiets with very negative history at depth<=4'),
  ('rfpimp',['RFPImp=1'],'3+0.03',300,'RFP margin of depth-1 when improving'),
@@ -29,6 +30,13 @@ QUEUE=[
  ('badcapt2',['BadCaptOrder=2'],'3+0.03',300,'bad captures ordered after quiets (mode 2)'),
  ('combo-iir-cont-lmr',['IIR=1','ContHist=1','LmrHist=1','LmrAdapt=1'],'3+0.03',500,'combination of the three weakly positive signals (only meaningful if single ones hold)'),
 ]
+# dynamic policy: a combo runs only if >=2 of its single components finished with LLR>0 (H1 or positive inconclusive); ttev2 is skipped if ttev was H1 clean (no pollution evidence needed);
+# risky-for-midgame options (futlmr, rfpimp, nmpevalr, impfallback, histprune) additionally require a 10+0.1 re-run before any adoption (documented in TEST-QUEUE).
+def llr_pos(name):
+    p=Q/(name+'.log')
+    if not p.exists():return False
+    t=p.read_text();return ('H1' in t[-600:]) or ('llr' in t[-600:].lower() and 'llr -' not in t[-600:].lower() and 'llr=-' not in t[-600:].lower())
+COMBO_NEEDS={'combo-iir-cont-lmr':['iir-3p03-more','ttev','futlmr']}
 BASE_OPTS={'impfallback':['LmrAdapt=1']}
 def L(m):open(Q/'queue.log','a').write(time.strftime('%F %T ')+m+'\n');print(m,flush=True)
 def main():
@@ -47,6 +55,7 @@ def main():
         if only and name not in only:continue
         if (Q/f'{name}.done').exists():continue
         if (R/'auto/OWNER_QUIET').exists():L('OWNER_QUIET reappeared: stop');return
+        if name in COMBO_NEEDS and sum(llr_pos(n) for n in COMBO_NEEDS[name])<2:L(f'skip {name}: <2 positive singles');continue
         st=Q/name;cmd=[py,'-u',str(W/'bt-nr/tools/sprt.py'),'--candidate',EXE,'--baseline',EXE,'--cand-opt',f'EvalFile={NET}','--base-opt',f'EvalFile={NET}','--cand-opt','Hash=64','--base-opt','Hash=64','--tc',tc,'--concurrency','14','--max-pairs',str(pairs),'--elo0','0','--elo1','15','--state',str(st)+'.jsonl','--pgn',str(st)+'.pgn']
         for o in opts:cmd+=['--cand-opt',o]
         for o in BASE_OPTS.get(name,[]):cmd+=['--base-opt',o]

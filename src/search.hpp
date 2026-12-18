@@ -140,7 +140,7 @@ class Search {
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
-  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
+  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move, int* fallback = nullptr) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
   void update_correction(int ply, int diff, int depth);

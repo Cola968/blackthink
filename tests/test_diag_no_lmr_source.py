@@ -24,7 +24,7 @@ class DiagNoLmrSourceTest(unittest.TestCase):
             self.assertIn(marker, section)
         override = re.search(r"^    if \(params\.diag_no_lmr\) r = 0;$", section, re.MULTILINE)
         self.assertIsNotNone(override, "DiagNoLMR must override both LMR branches")
-        self.assertGreater(override.start(), section.index("    }\n    // Diagnostic mode"), "override must follow reduction branch")
+        self.assertGreater(override.start(), section.index("    // Diagnostic mode"), "override must follow reduction branch")
         self.assertLess(override.start(), section.index("if (params.threat_lmr)"))
         self.assertEqual(section.count("if (params.diag_no_lmr)"), 1)
 

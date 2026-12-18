@@ -147,10 +147,9 @@ def probe(exe: str, net: str, fen: str, nodes: int, options: list[str], timeout:
         engine.send(f"position fen {fen}")
         engine.send(f"go nodes {nodes}")
         result = SearchResult(bestmove="")
-        while True:
-            line = engine.until(lambda s: s.startswith("bestmove "), "bestmove")[0]
-            result.bestmove = line.split()[1]
-            break
+        lines = engine.until(lambda s: s.startswith("bestmove "), "bestmove")
+        best_line = next(line for line in reversed(lines) if line.startswith("bestmove "))
+        result.bestmove = best_line.split()[1]
         # The line reader may have queued info lines before bestmove; retain the
         # complete transcript and parse the last reported iteration.
         for line in engine.transcript:

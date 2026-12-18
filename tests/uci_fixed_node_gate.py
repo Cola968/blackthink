@@ -16,6 +16,7 @@ so the test does not silently reuse TT/history from a prior position.
 from __future__ import annotations
 
 import argparse
+import json
 import queue
 import re
 import subprocess
@@ -125,7 +126,7 @@ def parse_info(line: str, result: SearchResult) -> None:
         pass
 
 
-def probe(exe: str, net: str, fen: str, nodes: int, options: list[str], timeout: float) -> SearchResult:
+def probe(exe: str, net: str, fen: str, nodes: int, hash_mb: int, options: list[str], timeout: float) -> SearchResult:
     board = chess.Board(fen)
     engine = UciProcess(exe, timeout)
     result: Optional[SearchResult] = None
@@ -133,7 +134,7 @@ def probe(exe: str, net: str, fen: str, nodes: int, options: list[str], timeout:
         engine.send("uci")
         handshake = engine.until(lambda s: s == "uciok", "uciok")
         advertised = "\n".join(handshake)
-        for option in [f"EvalFile={net}", "Threads=1", "Hash=64", *options]:
+        for option in [f"EvalFile={net}", "Threads=1", f"Hash={hash_mb}", *options]:
             if "=" not in option:
                 raise ValueError(f"expected Name=Value option: {option}")
             name, value = option.split("=", 1)
@@ -170,14 +171,15 @@ def main() -> int:
     ap.add_argument("--net", required=True)
     ap.add_argument("--fen", action="append", required=True)
     ap.add_argument("--nodes", type=int, default=30000)
+    ap.add_argument("--hash-mb", type=int, default=16)
     ap.add_argument("--option", action="append", default=[])
     ap.add_argument("--timeout", type=float, default=120.0)
     args = ap.parse_args()
     if args.nodes <= 0 or args.timeout <= 0:
         ap.error("--nodes and --timeout must be positive")
     for fen in args.fen:
-        result = probe(args.engine, args.net, fen, args.nodes, args.option, args.timeout)
-        print({"fen": fen, **asdict(result)})
+        result = probe(args.engine, args.net, fen, args.nodes, args.hash_mb, args.option, args.timeout)
+        print(json.dumps({"fen": fen, **asdict(result)}, sort_keys=True))
     return 0
 
 

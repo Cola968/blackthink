@@ -1,0 +1,107 @@
+diff -ru base/src/search.cpp candidate/src/search.cpp
+--- base/src/search.cpp	2026-12-18 23:48:00.496757019 +0100
++++ candidate/src/search.cpp	2026-12-18 23:50:14.542333709 +0100
+@@ -18,6 +18,7 @@
+ 
+ void Search::clear() {
+   std::memset(history_, 0, sizeof(history_));
++  for (auto& row : counters_) for (auto& m : row) m = Move();
+   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
+   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
+   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
+@@ -166,6 +167,8 @@
+ }
+ 
+ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
++  const Move counter = params.counter_move && ply > 0 && stack_piece_[ply] >= 0 && stack_piece_[ply] < 12
++                           ? counters_[stack_piece_[ply]][stack_to_[ply]] : Move();
+   for (int i = 0; i < l.n; ++i) {
+     Move m = l.m[i];
+     int s;
+@@ -179,6 +182,7 @@
+     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
+     else if (m == killers_[ply][0]) s = (1 << 22);
+     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
++    else if (m == counter) s = (1 << 22) - 2;
+     else {
+       s = history_[pos_.side][m.from()][m.to()];
+       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
+@@ -292,7 +296,7 @@
+   for (int i = 0; i < l.n; ++i) {
+     pick(l, scores, i);
+     Undo u;
+-    if (params.cont_hist) {
++    if (params.cont_hist || params.counter_move) {
+       // Check evasions in the child can include quiet moves scored from this context.
+       stack_piece_[ply + 1] = pos_.piece_on(l.m[i].from());
+       stack_to_[ply + 1] = l.m[i].to();
+@@ -693,7 +697,7 @@
+     if (stop) return 0;
+     if (s > best) {
+       best = s;
+-      if (params.corr_hist) searched_best = m;
++      if (params.corr_hist || params.tt_fail_low_move) searched_best = m;
+       if (s > alpha) {
+         alpha = s;
+         best_move = m;
+@@ -710,7 +714,17 @@
+             update_history(cap_idx(m), bonus);
+             for (int q = 0; q < n_caps; ++q) update_history(cap_idx(tried_caps[q]), -bonus);
+           }
++          if (!quiet && params.hist_capture_malus && params.hist_gravity) {
++            const int malus = -history_bonus(depth) / 2;
++            for (int q = 0; q < n_tried; ++q) {
++              Move t = tried_quiets[q];
++              update_history(history_[pos_.side][t.from()][t.to()], malus);
++              if (params.cont_hist) update_cont(ply, pos_.piece_on(t.from()), t.to(), malus);
++            }
++          }
+           if (quiet) {
++            if (params.counter_move && !has_excl && ply > 0 && stack_piece_[ply] >= 0 && stack_piece_[ply] < 12)
++              counters_[stack_piece_[ply]][stack_to_[ply]] = m;
+             if (!(killers_[ply][0] == m)) { killers_[ply][1] = killers_[ply][0]; killers_[ply][0] = m; }
+             if (params.hist_gravity) {
+               // The cutoff move is rewarded, every quiet move searched before it is penalised.
+@@ -741,6 +755,8 @@
+       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
+     update_correction(ply, best - raw_eval, depth);
+   // A restricted root is a different move set, not a bound for the full position.
++  if (params.tt_fail_low_move && b == BOUND_UPPER && tt_move == Move() && best_move == Move())
++    best_move = searched_best;  // ordering hint only; never promote an upper bound to exact
+   if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
+   return best;
+ }
+diff -ru base/src/search.hpp candidate/src/search.hpp
+--- base/src/search.hpp	2026-12-18 23:48:00.349623682 +0100
++++ candidate/src/search.hpp	2026-12-18 23:50:14.542110278 +0100
+@@ -48,6 +48,9 @@
+   int asp_delta = 25;                      // aspiration window half width
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
++  int tt_fail_low_move = 0; // retain best searched move in a new upper-bound TT entry
++  int hist_capture_malus = 0; // penalize previously failed quiets on tactical cutoff
++  int counter_move = 0; // previous-piece/target indexed quiet cutoff response, ordering only
+   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
+   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
+   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+@@ -162,6 +165,7 @@
+   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
+   int pv_len_[MAX_PLY + 1] = {};
+   Move killers_[MAX_PLY + 1][2];
++  Move counters_[12][64] = {};
+   int history_[2][64][64] = {};
+   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
+   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
+diff -ru base/src/uci.cpp candidate/src/uci.cpp
+--- base/src/uci.cpp	2026-12-18 23:48:01.595079295 +0100
++++ candidate/src/uci.cpp	2026-12-18 23:50:14.542379688 +0100
+@@ -32,6 +32,9 @@
+       {"ThreatFutility", &SearchParams::threat_futility, 0, 0, 1},
+       {"ThreatLMR", &SearchParams::threat_lmr, 0, 0, 1},
+       {"ThreatOrdering", &SearchParams::threat_ordering, 0, 0, 1},
++      {"TTFailLowMove", &SearchParams::tt_fail_low_move, 0, 0, 1},
++      {"HistCaptureMalus", &SearchParams::hist_capture_malus, 0, 0, 1},
++      {"CounterMove", &SearchParams::counter_move, 0, 0, 1},
+       {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
+       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
+       {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},

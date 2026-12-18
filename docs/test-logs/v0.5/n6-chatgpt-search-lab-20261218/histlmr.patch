@@ -1,0 +1,45 @@
+diff -ru base/src/search.cpp histlmr/src/search.cpp
+--- base/src/search.cpp	2026-12-18 23:48:00.496757019 +0100
++++ histlmr/src/search.cpp	2026-12-18 23:53:56.676601172 +0100
+@@ -635,13 +635,17 @@
+     if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
+       if (params.lmr_frac) {
+         int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 : 0);
+-        if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
++        if (params.lmr_hist_scale) r16 -= std::clamp(hist_score * 16 / params.lmr_hist_scale, -32, 32);
++        else if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
+         if (params.lmr_adapt) r16 += improving ? -16 : 16;
+         if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
+         r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
+       } else {
+         r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+-        if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
++        if (params.lmr_hist_scale) {
++          const int magnitude = std::min(2, (std::abs(hist_score) + params.lmr_hist_scale / 2) / params.lmr_hist_scale);
++          r += hist_score < 0 ? magnitude : -magnitude;
++        } else if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+         if (params.lmr_adapt) r += improving ? -1 : 1;
+         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
+         r = std::clamp(r, 0, depth - 2);
+diff -ru base/src/search.hpp histlmr/src/search.hpp
+--- base/src/search.hpp	2026-12-18 23:48:00.349623682 +0100
++++ histlmr/src/search.hpp	2026-12-18 23:53:56.676429958 +0100
+@@ -49,6 +49,7 @@
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
++  int lmr_hist_scale = 0; // 0 legacy; positive = history units per additional/reduced ply, rounded symmetrically
+   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
+   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
+diff -ru base/src/uci.cpp histlmr/src/uci.cpp
+--- base/src/uci.cpp	2026-12-18 23:48:01.595079295 +0100
++++ histlmr/src/uci.cpp	2026-12-18 23:53:56.676646179 +0100
+@@ -33,6 +33,7 @@
+       {"ThreatLMR", &SearchParams::threat_lmr, 0, 0, 1},
+       {"ThreatOrdering", &SearchParams::threat_ordering, 0, 0, 1},
+       {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
++      {"LmrHistScale", &SearchParams::lmr_hist_scale, 0, 0, 16384},
+       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
+       {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
+       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},

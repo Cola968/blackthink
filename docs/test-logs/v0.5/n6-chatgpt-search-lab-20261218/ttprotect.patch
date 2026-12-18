@@ -1,0 +1,65 @@
+diff -ru base/src/search.cpp ttprotect/src/search.cpp
+--- base/src/search.cpp	2026-12-18 23:48:00.496757019 +0100
++++ ttprotect/src/search.cpp	2026-12-18 23:51:58.664020242 +0100
+@@ -189,6 +189,7 @@
+ 
+ // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
+ void Search::apply_params() {
++  tt.set_depth_protect(params.tt_depth_protect);
+   if (params.cont_hist && cont_.empty()) cont_.resize(3 * 12 * 64 * 12 * 64, 0);
+   const double base = params.lmr_base / 100.0, div = params.lmr_div / 100.0;
+   for (int d = 0; d < 64; ++d)
+diff -ru base/src/search.hpp ttprotect/src/search.hpp
+--- base/src/search.hpp	2026-12-18 23:48:00.349623682 +0100
++++ ttprotect/src/search.hpp	2026-12-18 23:51:58.663856058 +0100
+@@ -57,6 +57,7 @@
+   int nmp_eval_r = 0;    // >0: null-move reduction grows by (static_eval - beta) / nmp_eval_r plies (max +3)
+   int fut_lmr = 0;       // 1: quiet futility uses the LMR-reduced depth (depth - lmr_[depth][i], >=1) instead of the raw depth
+   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
++  int tt_depth_protect = 0; // protect current-generation deep entries against shallow index collisions
+   int tt_eval = 0;       // 1: a non-mate hash score with a bound pointing beyond the static eval replaces it for pruning decisions (TT layout unchanged, score only)
+   int improving_fallback = 0; // 1: improving compares with the node four plies back when the node two plies back was in check
+   int qstale_lazy = 0;  // 1: quiescence skips the per-node stalemate probe while the side to move still has non-pawn material
+diff -ru base/src/tt.cpp ttprotect/src/tt.cpp
+--- base/src/tt.cpp	2026-12-18 23:48:01.052190293 +0100
++++ ttprotect/src/tt.cpp	2026-12-18 23:51:58.664091007 +0100
+@@ -61,6 +61,9 @@
+   // Replace entries from older searches, other positions or clock contexts, shallower results or with an
+   // exact bound; otherwise keep the deeper information already stored.
+   if (same && old.generation == gen && bound != BOUND_EXACT && depth < old.depth - 2) return;
++  // A shallow colliding entry must not erase a valuable deep entry from this search.
++  // Old generations can always be replaced; clock-context isolation is unchanged.
++  if (depth_protect_ && !same && old.bound != BOUND_NONE && old.generation == gen && old.depth >= depth + depth_protect_) return;
+   Move keep;
+   keep.v = (!same || !(m == Move())) ? m.v : old.move;  // keep a known best move if none is given
+   const U64 nd = pack(keep, score, depth, bound, gen) | (U64(halfmove) << 56);
+diff -ru base/src/tt.hpp ttprotect/src/tt.hpp
+--- base/src/tt.hpp	2026-12-18 23:48:01.077993046 +0100
++++ ttprotect/src/tt.hpp	2026-12-18 23:51:58.664067732 +0100
+@@ -32,6 +32,7 @@
+   explicit TranspositionTable(std::size_t mb = DEFAULT_MB) { resize(mb); }
+   void resize(std::size_t mb);  // rounds down to a power-of-two entry count; clears the table (detaches from any sharing copy)
+   void clear();
++  void set_depth_protect(int margin) { depth_protect_ = margin; }
+   void new_search() { s_->generation.fetch_add(1, std::memory_order_relaxed); }
+   bool probe(U64 key, std::uint8_t halfmove, TTEntry& out) const;
+   void store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound);
+@@ -49,6 +50,7 @@
+   static_assert(sizeof(Slot) == 16, "a TT slot (key XOR data + data) must stay 16 bytes");
+   std::shared_ptr<Storage> s_;
+   std::size_t mask_ = 0;
++  int depth_protect_ = 0;
+   static U64 pack(Move m, int score, int depth, Bound b, std::uint8_t gen);
+   static TTEntry unpack(U64 key, U64 data);
+ };
+diff -ru base/src/uci.cpp ttprotect/src/uci.cpp
+--- base/src/uci.cpp	2026-12-18 23:48:01.595079295 +0100
++++ ttprotect/src/uci.cpp	2026-12-18 23:51:58.664147140 +0100
+@@ -56,6 +56,7 @@
+       {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
+       {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},
+       {"QStaleLazy", &SearchParams::qstale_lazy, 0, 0, 1},
++      {"TTDepthProtect", &SearchParams::tt_depth_protect, 0, 0, 16},
+       {"TTEval", &SearchParams::tt_eval, 0, 0, 2},
+       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},
+       {"TMStopPct", &SearchParams::tm_stop_pct, 50, 20, 100},

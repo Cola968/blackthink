@@ -1,0 +1,12 @@
+diff -ru base/src/uci.cpp earlyse/src/uci.cpp
+--- base/src/uci.cpp	2026-12-18 23:48:01.595079295 +0100
++++ earlyse/src/uci.cpp	2026-12-18 23:52:43.381488462 +0100
+@@ -41,6 +41,8 @@
+       {"CorrCont2", &SearchParams::corr_cont2, 0, 0, 1},
+       {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},
+       {"Singular", &SearchParams::singular, 0, 0, 1},
++      {"SEDepth", &SearchParams::se_depth, 8, 4, 16},
++      {"SEMargin", &SearchParams::se_margin, 2, 1, 16},
+       {"IIR", &SearchParams::iir, 0, 0, 1},
+       {"LMP", &SearchParams::lmp, 0, 0, 1},
+       {"Razor", &SearchParams::razor, 0, 0, 1},

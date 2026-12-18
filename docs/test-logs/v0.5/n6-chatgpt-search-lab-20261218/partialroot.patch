@@ -1,0 +1,87 @@
+diff -ru base/src/search.cpp partialroot/src/search.cpp
+--- base/src/search.cpp	2026-12-18 23:48:00.496757019 +0100
++++ partialroot/src/search.cpp	2026-12-18 23:56:47.129573213 +0100
+@@ -379,6 +379,7 @@
+   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
+   auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
+   pv_len_[ply] = ply;
++  if (ply == 0) partial_root_best_ = Move();  // reset for each aspiration attempt
+   if (ply > 0) {
+     if (is_repetition() || pos_.insufficient_material()) return 0;
+     // Mate distance pruning keeps mate scores honest and cheap.
+@@ -583,6 +584,7 @@
+   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
+   int n_tried = 0;
+   int legal_seen = 0;
++  bool previous_root_first = false;
+   for (int j = 0; j < l.n; ++j) {
+     pick(l, scores, j);
+     Move m = l.m[j];
+@@ -691,6 +693,8 @@
+     ev_.pop();
+     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
+     if (stop) return 0;
++    if (params.partial_root && ply == 0 && i == 0)
++      previous_root_first = m == root_pv_move_;
+     if (s > best) {
+       best = s;
+       if (params.corr_hist) searched_best = m;
+@@ -700,6 +704,13 @@
+         pv_[ply][ply] = m;
+         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
+         pv_len_[ply] = pv_len_[ply + 1];
++        // The previous completed best has already been fully searched at this depth.
++        // A later move that raises alpha inside the window has survived PVS/LMR confirmation.
++        // It is safe to retain that move if a subsequent root search runs out of budget.
++        if (params.partial_root && ply == 0 && i > 0 && previous_root_first && s < beta) {
++          partial_root_best_ = m;
++          partial_root_score_ = s;
++        }
+         if (s >= beta) {
+           if (params.capt_hist && m.is_capture() && !m.is_promo()) {
+             const int bonus = history_bonus(depth);
+@@ -850,6 +861,13 @@
+       // Incomplete iteration: keep the last completed result. If even depth 1 was cut short,
+       // a move that already raised alpha there is still better than the unordered fallback.
+       if (depth == 1 && pv_len_[0] > 0) res.best = pv_[0][0];
++      else if (params.partial_root && partial_root_best_ != Move() && pv_len_[0] > 0 && pv_[0][0] == partial_root_best_) {
++        res.best = partial_root_best_;
++        res.score = partial_root_score_;
++        // Keep the last fully completed depth. The selected move itself was fully searched.
++        completed_len = pv_len_[0];
++        std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
++      }
+       break;
+     }
+     if (pv_len_[0] > 0) {
+diff -ru base/src/search.hpp partialroot/src/search.hpp
+--- base/src/search.hpp	2026-12-18 23:48:00.349623682 +0100
++++ partialroot/src/search.hpp	2026-12-18 23:56:47.129329331 +0100
+@@ -49,6 +49,7 @@
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
++  int partial_root = 0; // accept a fully re-searched new root best from an interrupted iteration
+   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
+   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
+@@ -177,6 +178,8 @@
+   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
+   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
+   Move root_pv_move_;
++  Move partial_root_best_;  // only written after the previous completed best was searched first
++  int partial_root_score_ = 0;
+   std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
+   Move prev_best_;
+   int stable_iters_ = 0;
+diff -ru base/src/uci.cpp partialroot/src/uci.cpp
+--- base/src/uci.cpp	2026-12-18 23:48:01.595079295 +0100
++++ partialroot/src/uci.cpp	2026-12-18 23:56:47.129635806 +0100
+@@ -33,6 +33,7 @@
+       {"ThreatLMR", &SearchParams::threat_lmr, 0, 0, 1},
+       {"ThreatOrdering", &SearchParams::threat_ordering, 0, 0, 1},
+       {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
++      {"PartialRoot", &SearchParams::partial_root, 0, 0, 1},
+       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
+       {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
+       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},

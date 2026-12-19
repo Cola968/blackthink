@@ -1,4 +1,4 @@
-# Blackthink 0.6.0 (provisional version label) — UCI chess engine, Windows x64
+# Blackthink 0.6.0 — UCI chess engine, Windows x64
 
 **STATUS: NOT RELEASED. Staging copy for owner review. No permission to distribute, test or rate has been given.**
 
@@ -15,7 +15,7 @@ Blackthink is a closed-source UCI chess engine with an NNUE evaluation (hidden s
 
 ## Protocol and behaviour
 * Protocol: UCI only. No WinBoard/CECP, no GUI, no opening book, no endgame tablebase support, no online access, no learning of any kind (no persistent hash, no book learning, no position learning, no files written).
-* The UCI `id name` string of the current binary reads **`Blackthink 0.4`** (not changed in this frozen build; see known limitations).
+* The UCI `id name` string is **`Blackthink 0.6.0`**; the build identity is the SHA-256 of `blackthink.exe` in `SHA256SUMS.txt` (`@EXE_SHA256@`, source commit `@SOURCE_COMMIT@`).
 * Pondering: the option `Ponder` exists and defaults to **false**; the engine searches only when it receives `go`. `go ponder` / `ponderhit` are implemented but untested for release.
 * Own book: option `OwnBook` defaults to **false**; the engine has no book (`OwnBook value true` only prints `OwnBook unavailable in N5`).
 
@@ -47,7 +47,6 @@ Blackthink is a closed-source UCI chess engine with an NNUE evaluation (hidden s
 Supports `wtime/btime/winc/binc`, `movestogo` (clamped to 40), `movetime`, `depth`, `nodes`, `mate`, `infinite`, `searchmoves`. Allocation per move ≈ `time/movestogo + 0.75·increment` (soft), hard limit `min(time−overhead, 3·soft, time/3 + increment)`. Repeating time controls (e.g. 40/900) work through `movestogo`; the engine never intentionally uses the whole remaining time.
 
 ## Known limitations
-* Version string `Blackthink 0.4` in `id name`.
 * No tablebase support, no multi-PV, no `UCI_AnalyseMode`, no `UCI_LimitStrength`.
 * Multi-thread behaviour is untested for release; strength measured with 1 thread only.
 * The classical fallback evaluation is much weaker than NNUE.

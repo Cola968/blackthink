@@ -8,7 +8,10 @@ import argparse, hashlib, os, shutil, sys, zipfile
 from pathlib import Path
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; DOCS = W / 'bt-nr' / 'release' / '0.6.0'
 PKG = R / 'release-test' / 'pkg-a11w'; OUT = R / 'release-staging' / 'blackthink-0.6.0'
-EXPECT = {'blackthink.exe': 'af5fc64c1bc429e48ba3198ec813bfa2ec00a8af1e6291ea941dd65210c3dbb6', 'blackthink.bnn': 'dbf0e5be384abd5a3a49522081229fffb179568844c9ac6e702e9939fe512734'}
+import json
+FROZEN = json.loads((R / 'release-test' / 'frozen.json').read_text(encoding='utf-8'))   # written ONLY by n6_release_finalize.py after build/equality/prematch passed
+EXPECT = {'blackthink.exe': FROZEN['exe_sha256'], 'blackthink.bnn': FROZEN['net_sha256']}
+VERSION = 'Blackthink 0.6.0'
 DOC_ALLOW = ['README.md', 'INSTALL.md', 'CHANGELOG.md', 'LICENSE-TEST-DRAFT.txt', 'THIRD-PARTY-NOTICES.txt']
 ALLOW = sorted(list(EXPECT) + DOC_ALLOW + ['SHA256SUMS.txt'])
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -17,8 +20,21 @@ def stage():
         if sha(PKG / n) != h: sys.exit(f'FAIL: {n} hash differs from the frozen value')
     shutil.rmtree(OUT, ignore_errors=True); OUT.mkdir(parents=True)
     for n in EXPECT: shutil.copyfile(PKG / n, OUT / n)
-    for n in DOC_ALLOW: shutil.copyfile(DOCS / n, OUT / n)
+    for n in DOC_ALLOW:   # placeholders are filled from frozen.json; any other version/hash string is rejected below
+        t = (DOCS / n).read_text(encoding='utf-8').replace('@EXE_SHA256@', FROZEN['exe_sha256']).replace('@NET_SHA256@', FROZEN['net_sha256']).replace('@SOURCE_COMMIT@', FROZEN['source_commit'])
+        (OUT / n).write_text(t, encoding='utf-8', newline='\n')
+    consistency()
     (OUT / 'SHA256SUMS.txt').write_text(''.join(f'{sha(OUT / n)} *{n}\n' for n in sorted(ALLOW) if n != 'SHA256SUMS.txt'), encoding='utf-8', newline='\n'); print('staged', OUT)
+def consistency():
+    import re
+    bad = []
+    for n in DOC_ALLOW:
+        t = (OUT / n).read_text(encoding='utf-8')
+        bad += [f'{n}: stale version {m}' for m in re.findall(r'Blackthink 0\.(?!6\.0)\d[\d.]*', t) if 'previously' not in t[max(0, t.find(m) - 80):t.find(m) + 80]]
+        bad += [f'{n}: unknown 64-hex {h[:12]}' for h in re.findall(r'\b[0-9a-f]{64}\b', t) if h not in (FROZEN['exe_sha256'], FROZEN['net_sha256'])]
+        if re.search(r'@[A-Z_]+@', t): bad.append(f'{n}: unfilled placeholder')
+    if bad: sys.exit('FAIL consistency: ' + '; '.join(bad))
+    print('consistency PASS (version strings, hashes, placeholders)')
 def verify():
     have = sorted(p.name for p in OUT.iterdir()); ok = have == ALLOW
     if not ok: print('FAIL: file set differs', set(have) ^ set(ALLOW))

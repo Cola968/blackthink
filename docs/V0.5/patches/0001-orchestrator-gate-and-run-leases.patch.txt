@@ -1,0 +1,81 @@
+﻿diff --git a/tools/n6_final_calib.py b/tools/n6_final_calib.py
+index c34f807..847e497 100644
+--- a/tools/n6_final_calib.py
++++ b/tools/n6_final_calib.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python3
++﻿#!/usr/bin/env python3
+ """MODE (argv[1]): direct = A8F-default and candidate vs N5.1 (starts after the confirmations, then RELEASES the lock so Gen10 starts); external = deferred: waits until the machine is idle (CPU<20% for 10 min),
+ holds ctl9/RUNNING, runs the 6-opponent calibration, releases. Order of the owner 2026-12-18: direct vs N5.1 now, external after/around Gen10.
+ Owner order 2026-12-18: after the confirmation runs, external re-calibration of the strongest COMBINED candidate (A8F net + search options) vs Stash 37/33/30, Sonnet, Opus, Fable (10+0.1, 1 thread, 64 MB,
+@@ -9,7 +9,7 @@ Opponent Elo values are NOT absolute: only differences vs the same opponents are
+ import json,re,subprocess,sys,time,os
+ from pathlib import Path
+ sys.path.insert(0,r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\bt-nr\tools')
+-from n6_ctl_guard import acquire_ctl,release_ctl
++from n6_leases import Lease  # wrap the TC section in: with Lease(R,'cpu_tc',owner='n6_final_calib.py',max_hold=14400): ...
+ W=Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work');R=W/'gen2-run';Q=R/'queue2';C=R/'calib';C.mkdir(exist_ok=True)
+ py=str(W/'pytorch-v05-cu132/Scripts/python.exe');EXE=str(W/'s1-build/bt-s1-q.exe');NET=str(R/'champions/h512-a8f.bnn')
+ N51=W/'blackthink-publish/_references/N5.1-C_R2-449H1-2026-12-13/blackthink-n51.exe';N51NET=W/'blackthink-publish/_references/N5.1-C_R2-449H1-2026-12-13/C_R2-calibrated.bnn'
+@@ -56,3 +56,4 @@ try:
+         if cand and opp.exists():run(f'ext-cand-{oname}',cand[1],opp,[],'10+0.1',50)
+     L('calibration finished')
+ finally:release_ctl(R);L('lock released')
++
+diff --git a/tools/n6_gen2_auto.py b/tools/n6_gen2_auto.py
+index 492542b..7905106 100644
+--- a/tools/n6_gen2_auto.py
++++ b/tools/n6_gen2_auto.py
+@@ -1,4 +1,4 @@
+-"""Gen-2 fully automatic campaign: selfplay -> QC -> pack -> train -> export -> SPRT (fixed-node, STC)
++﻿"""Gen-2 fully automatic campaign: selfplay -> QC -> pack -> train -> export -> SPRT (fixed-node, STC)
+ -> champion selection -> next generation.  Resumable state machine (state.json), quarantine only:
+ never touches main / Lichess / release.  Watchdog: tools/n6_gen2_watchdog.py.
+ Usage: python n6_gen2_auto.py --root <gen2-run> [--w <work dir>]   (detached, below-normal priority)
+@@ -93,7 +93,7 @@ class Auto:
+         e = dict(os.environ); e.update(env or {})
+         with open(logf, 'ab' if append else 'wb') as lf:
+             p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, env=e, cwd=cwd, creationflags=BELOW | NEWGRP | NOWIN)
+-        s.st['child'] = {'pid': p.pid, 'stage': name, 'log': str(logf), 'start': time.time()}; s.save()
++        s.lease_kind = ('gpu_train' if name.startswith('train') else 'selfplay' if name.startswith('selfplay') else 'export' if name.startswith(('export','qc')) else 'cpu_fixed')\n        try: import n6_leases as _nl; _nl.acquire(str(s.R), s.lease_kind, pid=p.pid, owner='orch', note=name, timeout=None)  # NOTE: acquire BEFORE Popen in the real change (see patch notes)\n        except Exception: pass\n        s.st['child'] = {'pid': p.pid, 'stage': name, 'log': str(logf), 'start': time.time()}; s.save()
+         s.window('claude', name, limit, p.pid)
+         t0 = time.time()
+         while p.poll() is None:
+@@ -241,7 +241,7 @@ class Auto:
+     def gate(s):  # honours PAUSE/STOP between stages
+         while (s.A / 'PAUSE').exists():
+             s.st['paused'] = True; s.save(); time.sleep(20)
+-        try: from n6_ctl_guard import ctl_running  # control chain (ctl9/RUNNING with a live pid) owns CPU+GPU: no heavy orchestrator stage meanwhile
++        try: from n6_leases import ctl_running  # (was n6_ctl_guard) cpu_tc / foreign gpu holder; control chain (ctl9/RUNNING with a live pid) owns CPU+GPU: no heavy orchestrator stage meanwhile
+         except Exception: ctl_running = lambda R: None
+         while ctl_running(s.R):
+             s.st['paused'] = True; s.save(); time.sleep(30)
+@@ -636,3 +636,4 @@ def sha(p):
+ if __name__ == '__main__':
+     ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--w', required=True)
+     Auto(ap.parse_args()).main()
++
+diff --git a/tools/n6_night_calib.py b/tools/n6_night_calib.py
+index b741809..7c50f4e 100644
+--- a/tools/n6_night_calib.py
++++ b/tools/n6_night_calib.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/env python3
++﻿#!/usr/bin/env python3
+ """Quiet overnight external calibration (owner order 2026-12-18 23:xx).
+ Phases: A a10w vs a8f (10+0.1, confirm), B Singular on a10w, FREEZE (exe+net+options+sha256), D round-robin vs external engines
+ in chunks of 25 pairs (resumable via sprt --state) until the hard deadline. Max 4 concurrent games, 1 thread/engine, below-normal priority.
+@@ -6,7 +6,7 @@ Measurements only: never promotes, never touches A8F / champion files. Holds ctl
+ import json, re, subprocess, sys, time, os, ctypes, threading, hashlib, shutil
+ from pathlib import Path
+ sys.path.insert(0, r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\bt-nr\tools')
+-from n6_ctl_guard import acquire_ctl, release_ctl
++from n6_leases import Lease  # wrap the TC section in: with Lease(R,'cpu_tc',owner='n6_night_calib.py',max_hold=14400): ...
+ W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W/'gen2-run'; D = R/'calib-night-20261218'; D.mkdir(exist_ok=True)
+ NR = W/'bt-nr'
+ PY = str(W/'pytorch-v05-cu132/Scripts/python.exe'); EXE_SRC = W/'s1-build/bt-s1-q.exe'
+@@ -90,3 +90,4 @@ try:
+     L('calibration finished')
+ finally:
+     release_ctl(R); L('lock released')
++

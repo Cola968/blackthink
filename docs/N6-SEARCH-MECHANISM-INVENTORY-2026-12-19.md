@@ -139,3 +139,39 @@ Alle CPU-intensiven Schritte stehen unter Claudes Scheduler und beginnen nur in 
 - K5_cont_vs_hist_fresh.txt, K6_lmrh_vs_cont_fresh.txt, R3_capt5_vs_base5.txt
 - docs/V0.5/N6-CONTHIST-SPRT-RAW-2026-12-14.md
 - claude/n6-corr-history/docs/V0.5/CORR-HIST-ANALYSIS-2026-12-19.md
+
+
+## Phase 1 implementation update — 2026-12-19 16:45 Europe/Berlin
+
+Research branch: `codex/n6-search-inventory-20261219`. The branch now contains these ordered commits:
+- `38a8312` — first added the focused regression test.
+- `78adf8c` and `5852a64` — narrow test access and CTest registration.
+- `8fa6720` — implementation fixes below.
+- `dcff4e1` — explicit `<cstdint>` include in the test.
+
+### Confirmed source defects and changes
+
+1. **DiagNoLMR fractional-path defect:** In the inspected RC source, the override was inside the integer-LMR `else` branch. With `LmrFrac=1`, reductions survived. The branch now applies the diagnostic zero after integer/fractional calculation and the ThreatLMR/GuardRootLMR modifiers, before PVS uses `r`. Thus the diagnostic's invariant is that all LMR reduction is zero, independent of mode. This is diagnostic behavior only when `DiagNoLMR=1`; normal defaults remain unchanged.
+
+2. **Capture-history overwrite:** `score_moves()` first adds CaptHist, then BadCaptOrder reassigned the complete score for negative-SEE captures. Category selection now precedes the secondary history adjustment. The adjustment is explicitly clamped to ±32768 score points, far inside the existing category gaps; current learned capture history is bounded by the gravity update and contributes at most about ±2048 points. Promotions retain their previous category behavior.
+
+### Regression coverage prepared
+
+Added `tests/test_search_option_interactions.cpp`, registered as `search_option_interactions` in CTest. It checks:
+- Integer and fractional LMR produce identical best move, score, node count and PV when DiagNoLMR is enabled; a fractional-LMR-on control must change nodes, demonstrating that the selected position exercises LMR.
+- Negative-SEE capture ordering for CaptHist off/on crossed with BadCaptOrder 0/1/2, in both history directions.
+- Category-band preservation and default CaptHist=0/BadCaptOrder=0 parity.
+
+**Runtime status: NOT RUN.** The regression was committed before the production fix, but a true red/green execution still requires the requested exclusive build/test window. No build, CTest, engine search, match or training was launched in this phase. The code-level defect is reproducible from the branch structure; runtime reproduction is not claimed.
+
+### Prior results affected
+
+The local inspected `n6-common9/probe.py` invokes DiagNoLMR without setting LmrFrac, whose RC default is 0. The archived BadCaptOrder=2 screen does not enable CaptHist, and the CaptHist screen cited in the inventory was standalone. Therefore the artifacts inspected here provide **no evidence** that those prior results were invalidated by these two interaction bugs. Any uninspected manifest using `LmrFrac=1, DiagNoLMR=1` or `CaptHist=1` together with BadCaptOrder is potentially affected and must be treated as unverified, not automatically discarded.
+
+### Additional inert-option finding
+
+The RC declares and exposes `CorrExcl`, but `params.corr_excl` is never read in `src/search.cpp`. Correction updates already reject every `has_excl` node unconditionally. So toggling CorrExcl cannot affect the tree. This is a confirmed no-op option, but changing it would alter the training behavior of CorrHist mode and needs a dedicated semantics/regression decision before a candidate patch. No CorrExcl strength result was found in the artifacts searched.
+
+### Resource gate
+
+The latest shared coordination snapshot inspected ends at 2026-12-19 13:55 MEZ and shows no explicit CPU handoff. The shared coordination file remains unchanged. An attempt to append a bounded test-window request was rejected by the automatic review because the later instruction says to leave that shared file unchanged; no workaround was attempted. Build and runtime verification remain BLOCKED pending Claude's explicit resource grant through an allowed coordination route.

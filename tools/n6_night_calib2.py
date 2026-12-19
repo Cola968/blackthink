@@ -13,7 +13,7 @@ REFS = [('zangdar-2.30', C2 / 'zangdar-2.30' / 'Zangdar-2.30-avx2.exe'), ('drofa
 NOTHREADS = {'cadie-2.1'}   # engine has no Threads option
 STARTS = {n: 50 + 62 * k for k, (n, _) in enumerate(REFS)}   # opening offsets: distinct from calibration 1 (0-49), 100 consecutive each
 EXTRA = 20
-PAIRS = 100; DEADLINE = dt.time(8, 40); OPEN = str(W / 'blackthink-n4-rapid-iteration' / 'tools' / 'openings' / 'balanced_8ply.txt')
+PAIRS = 100; DEADLINE = dt.time(9, 20); OPEN = str(W / 'blackthink-n4-rapid-iteration' / 'tools' / 'openings' / 'balanced_8ply.txt')
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def analyse(state):
     pts = []; fc = fb = 0; w = d = l = 0
@@ -32,7 +32,7 @@ def main():
     from n6_leases import Lease; import n6_night_quiet as nq
     D.mkdir(exist_ok=True); bt = D / 'blackthink.exe'
     while not (R / 'calib-night500' / 'DONE.txt').exists():
-        if dt.datetime.now().time() >= dt.time(8, 30) and dt.datetime.now().time() < dt.time(12): (D / 'DONE.txt').write_text('never started: deadline'); return
+        if dt.datetime.now().time() >= dt.time(9, 10) and dt.datetime.now().time() < dt.time(12): (D / 'DONE.txt').write_text('never started: deadline'); return
         time.sleep(30)
     ol = [l for l in open(OPEN) if l.strip() and not l.startswith('#')]
     for n, _ in REFS: (D / f'openings-{n}.txt').write_text(''.join(ol[(STARTS[n] + i) % len(ol)] if ol[(STARTS[n] + i) % len(ol)].endswith('\n') else ol[(STARTS[n] + i) % len(ol)] + '\n' for i in range(len(ol))))

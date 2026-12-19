@@ -623,6 +623,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     }
     stack_piece_[ply + 1] = moved;
     stack_to_[ply + 1] = m.to();
+    // Evaluate the selective-search candidate before make(); SEE needs the parent position.
+    // With CaptureLMR=0 this short-circuits without doing SEE or changing search ordering.
+    const bool capture_lmr_candidate = params.capture_lmr && !pv_node && depth >= 4 && i >= 3 &&
+        m.is_capture() && !m.is_promo() && !in_check && !see_ge(pos_, m, 0);
     Undo u;
     ev_.push(pos_, m);
     pos_.make(m, u);
@@ -632,7 +636,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     // Late move reductions: late quiet moves (well ordered after hash move, captures and
     // killers) are first searched at reduced depth; tactical moves are never reduced.
     int r = 0;
-    if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
+    if (depth >= 3 && i >= (pv_node ? 3 : 2) && ((quiet && !killer) || capture_lmr_candidate) && !in_check && !gives_check) {
       if (params.lmr_frac) {
         int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 : 0);
         if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
@@ -645,9 +649,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
         r = std::clamp(r, 0, depth - 2);
-        if (params.diag_no_lmr) r = 0;
       }
     }
+    // Diagnostic no-LMR must override both integer and fractional reductions.
+    if (params.diag_no_lmr) r = 0;
+    // Capture reductions are deliberately bounded; a fail-high still follows the standard full-depth re-search path.
+    if (capture_lmr_candidate && r > 1) r = 1;
+    if (capture_lmr_candidate && r > 0) ++capture_lmr_reductions_;
     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
     // Principal variation search: the first move gets the full window; later moves are
@@ -756,6 +764,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
   nodes_ = 0;
+  capture_lmr_reductions_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   if (!helper_id_) tt.new_search();
@@ -869,6 +878,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       for (int i = 0; i < completed_len; ++i) line += " " + completed_pv[i].str();
       info(line);
     }
+    if (info && params.capture_lmr_trace)
+      info("info string CaptureLMR reductions " + std::to_string(capture_lmr_reductions_));
     if (stop) break;
     if (limits.mate > 0 && res.score >= VALUE_MATE - 2 * limits.mate) break;  // mate in <= N found
     // Stop early on a single legal move or a proven mate (unless told to search on).

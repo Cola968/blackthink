@@ -109,7 +109,19 @@ def reap(R):
 # GPU training next to CPU-heavy fixed-node work is allowed only when the interference benchmark justified it (leases/policy.json, written from the measured verdict):
 #   {"gpu_with_selfplay": bool, "gpu_with_fixed": bool, "max_cpu_units_with_gpu": n}; default = no overlap (conservative). cpu_tc is always exclusive (units = cap).
 OVERLAP_KEY = {'selfplay': 'gpu_with_selfplay', 'cpu_fixed': 'gpu_with_fixed'}
-def _policy(L): return _read(Path(L) / 'policy.json') or {}
+def _policy(L):
+    """Effective overlap policy. policy.json may carry a 'pilot' block {valid_until 'YYYY-MM-DD HH:MM', day_start 'HH:MM', day_end 'HH:MM', no_three_way: true}: outside the validity or the
+    day window (owner order 2026-12-19: pilot is day-only, never transferred to the night profile) every overlap switch is forced to False = the previous deny policy."""
+    pol = _read(Path(L) / 'policy.json') or {}
+    pi = pol.get('pilot')
+    if pi:
+        import datetime as _dt
+        try:
+            now = _dt.datetime.now(); ok = now < _dt.datetime.strptime(pi['valid_until'], '%Y-%m-%d %H:%M')
+            hm = lambda t: _dt.time(*[int(x) for x in t.split(':')]); ok = ok and hm(pi.get('day_start', '09:00')) <= now.time() < hm(pi.get('day_end', '21:40'))
+        except Exception: ok = False
+        if not ok: pol = dict(pol, gpu_with_selfplay=False, gpu_with_fixed=False, max_cpu_units_with_gpu=0, pilot_inactive=True)
+    return pol
 def _conflict(a, b, cap, pol=None):
     if (a['kind'] == b['kind'] and a['kind'] in SINGLETON) or a['units'] + b['units'] > cap: return True
     if 'gpu_train' in (a['kind'], b['kind']):
@@ -130,6 +142,8 @@ def _blockers(L, me, now, cap, fair_s):
     held = [d for d in _leases(L) if not (d['pid'] == me['pid'] and d['kind'] == me['kind'])]
     for d in held:
         if _conflict(d, me, cap, pol): out.append(dict(what='lease', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
+    if not out and (pol.get('pilot') or {}).get('no_three_way') and me['kind'] in ('gpu_train', 'selfplay', 'cpu_fixed') and {'gpu_train', 'selfplay', 'cpu_fixed'} <= ({d['kind'] for d in held} | {me['kind']}):
+        out.append(dict(what='lease', kind='three-way', pid=0, owner=None, note='pilot rule: no simultaneous selfplay + fixed-node/Codex tests + GPU training'))
     if not out and sum(d['units'] for d in held) + me['units'] > cap:  # CPU budget: name the largest holders
         for d in sorted(held, key=lambda d: -d['units'])[:3]: out.append(dict(what='budget', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
     fair_blocked = False

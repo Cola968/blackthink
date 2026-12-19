@@ -60,7 +60,7 @@ class Study:
     def log(s, m): print(time.strftime('%H:%M:%S ') + m, flush=True)
     def start_sp(s, n, tag, mask):
         d = s.out / f'sp-{tag}'; shutil.rmtree(d, ignore_errors=True)
-        cmd = [s.py, '-u', s.sup, '--engine', s.sp_engine, '--eval-file', s.net, '--out', str(d), '--workers', str(n), '--games', '1000000', '--nodes', '2500', '--fast-nodes', '2500',
+        cmd = [s.py, '-u', s.sup, '--engine', s.sp_engine, '--eval-file', s.net, '--out', str(d), '--workers', str(n), '--games', '20000', '--nodes', '2500', '--fast-nodes', '2500',
                '--sample-every', '1', '--block-games', '20', '--seed', '12']
         set_affinity(mask); p = subprocess.Popen(cmd, stdout=open(s.out / f'sp-{tag}.log', 'wb'), stderr=subprocess.STDOUT, creationflags=BELOW | NEWGRP | NOWIN); set_affinity(0); return p, d
     def kill(s, p):
@@ -79,7 +79,13 @@ class Study:
         s.log(f'scenario {name}: selfplay workers {n_sp}, train {train} (dur {dur}s)'); gl = p = None; d = None; row = {'name': name, 'workers': n_sp, 'train': train, 'sp_mask': sp_mask, 'tr_mask': tr_mask, 'threads': threads}
         try:
             if train: gl = s.start_train(name, tr_mask, threads); ok = s.wait_steps(gl); row['train_started'] = ok
-            if n_sp: p, d = s.start_sp(n_sp, name, sp_mask); time.sleep(25)  # warm-up
+            if n_sp:
+                p, d = s.start_sp(n_sp, name, sp_mask); ts = time.time(); first = None   # START-UP and STEADY STATE are measured separately (owner order 2026-12-19)
+                while time.time() - ts < 240:
+                    if count_selfplay(d)[0] > 0: first = time.time() - ts; break
+                    time.sleep(1)
+                row['startup_s_to_first_block'] = None if first is None else round(first, 1)
+                time.sleep(20)   # steady-state warm-up after the first committed block (all workers past their start-up)
             t0 = time.time(); g0, p0 = count_selfplay(d) if d else (0, 0); marks = []
             while time.time() - t0 < dur:
                 time.sleep(min(30, dur - (time.time() - t0)) if dur - (time.time() - t0) > 0 else 0)
@@ -88,6 +94,7 @@ class Study:
             if d:
                 g1, p1 = count_selfplay(d); h = (t1 - t0) / 3600.0
                 row.update(games_per_h=round((g1 - g0) / h), positions_per_h=round((p1 - p0) / h), games=g1 - g0, positions=p1 - p0)
+                if len(marks) >= 3: row['steady_games_per_h_slope'] = round((marks[-1][1] - marks[0][1]) / ((marks[-1][0] - marks[0][0]) / 3600.0))   # slope between the 30 s marks inside the window (cross-check)
                 if buckets:  # rate drift inside the run
                     edges = [t0 + (t1 - t0) * i / buckets for i in range(buckets + 1)]; vals = []
                     for i in range(buckets):
@@ -148,10 +155,10 @@ class Study:
 
 
 def report(res):
-    sc = {r['name']: r for r in res['scenarios']}; t = ['# Overlap study (real selfplay + GPU training)', '', '| scenario | workers | games/h | positions/h | train steps/s | GPU % / W / C max | SM clock mean/min | throttle samples |', '|---|---|---|---|---|---|---|---|']
+    sc = {r['name']: r for r in res['scenarios']}; t = ['# Overlap study (real selfplay + GPU training)', '', '| scenario | workers | start-up s | games/h (steady) | positions/h | train steps/s | GPU % / W / C max | SM clock mean/min | throttle samples |', '|---|---|---|---|---|---|---|---|---|']
     f = lambda x: 'n/a' if x is None else (f'{x:,.0f}' if isinstance(x, (int, float)) and x > 100 else str(x))
     for r in res['scenarios']:
-        h = r.get('hw') or {}; t.append(f"| {r['name']} | {r['workers']} | {f(r.get('games_per_h'))} | {f(r.get('positions_per_h'))} | {f(r.get('train_steps_per_s'))} | {h.get('gpu')} / {h.get('power')} / {h.get('temp_max')} | {h.get('sm_clock')} / {h.get('sm_clock_min')} | {h.get('throttle_nonzero')} |")
+        h = r.get('hw') or {}; t.append(f"| {r['name']} | {r['workers']} | {f(r.get('startup_s_to_first_block'))} | {f(r.get('games_per_h'))} | {f(r.get('positions_per_h'))} | {f(r.get('train_steps_per_s'))} | {h.get('gpu')} / {h.get('power')} / {h.get('temp_max')} | {h.get('sm_clock')} / {h.get('sm_clock_min')} | {h.get('throttle_nonzero')} |")
     tr = (sc.get('train-alone') or {}).get('train_steps_per_s'); best = max([sc[k]['positions_per_h'] for k in ('sp8-alone', 'sp12-alone', 'sp16-alone') if k in sc and sc[k].get('positions_per_h')] or [None]) if sc else None
     t += ['', '## Combined throughput vs serial time-sharing (index 1.00 = serial; positions/h relative to the best selfplay-alone setting, steps/s relative to training alone)', '', '| scenario | selfplay rel. | training rel. | combined index | gain vs serial |', '|---|---|---|---|---|']
     for r in res['scenarios']:

@@ -216,3 +216,8 @@ The newer benchmark update does not itself grant this branch a CPU window. The s
 - **AVX2:** source has scalar fallback plus runtime AVX2 dispatch; prior stored unit logs include scalar/SIMD parity on 3,200 randomized accumulator pairs and incremental/refresh tree checks. Those are historical tests, not confirmation of the current production binary's dispatch or throughput. A fresh binary-level AVX2/NPS/strength measurement remains gated on a CPU window.
 
 The next isolated fixed-node screen should compare staged picker off/on only after its intended BCO semantics are fixed or explicitly frozen, with the exact A6F hash and paired positions. No picker test was run here.
+
+
+## Resource update from owner — 2026-12-19
+
+Benchmark 2 results are accepted as the owner's report: with eight engines concurrent with GPU training, fixed-node throughput fell 9.1% (CI 6.2–12.6), time-control NPS fell 10.4% (7.8–12.4), and training throughput fell 5.6%; the estimated combined throughput benefit is about 85%. The existing 5% policy therefore remains in force. Claude's 15% alternative is still under Phase A and is not treated as approved for this branch. No fixed-node test, build, match or training was launched here; time-control tests remain exclusive. The latest readable shared coordination log is older than this update and contains no explicit Codex lease, so this report does not imply a resource grant.

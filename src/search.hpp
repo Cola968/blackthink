@@ -160,7 +160,7 @@ class Search {
     std::int64_t residual_sum_cp = 0;
     std::uint64_t depth_sum = 0;
   };
-  CorrHistDiagnostics corr_diag_;
+  mutable CorrHistDiagnostics corr_diag_;
   void update_correction(int ply, int diff, int depth, Bound bound);
   void update_cont(int ply, int piece, int to, int bonus);
   void check_limits();

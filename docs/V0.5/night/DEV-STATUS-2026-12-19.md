@@ -1,26 +1,26 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 20:26:32 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 20:41:37 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 43% | GPU 91 %, 127.21 W, 78.21 | C: free 66 GB | flags none | ctl9/RUNNING False
-- no-progress checks in a row: 1 (alarm at 3)
+- CPU 38% | GPU 0 %, 8.79 W, 43.78 | C: free 66 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-19 19:15:54 waiting for lease gpu_train held by pid 68576 (owner pilot_check, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 300s]
-2026-12-19 19:20:55 waiting for lease gpu_train held by pid 68576 (owner pilot_check, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 601s]
 2026-12-19 19:25:55 sprt-fixed-h512-a12v1 exit 0
 2026-12-19 19:25:58 gen 12: REJECTED h512-a12v1: fixed-node SPRT H0; champion stays h512-a12c0
 2026-12-19 19:58:29 train-h512-a12v2 exit 0
 2026-12-19 20:00:20 export-h512-a12v2 exit 0
 2026-12-19 20:02:50 sprt-fixed-h512-a12v2 exit 0
 2026-12-19 20:02:52 gen 12: REJECTED h512-a12v2: fixed-node SPRT H0; champion stays h512-a12c0
+2026-12-19 20:35:56 train-h512-a12v3 exit 0
+2026-12-19 20:37:47 export-h512-a12v3 exit 0
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 530 samples, GPU idle 175 (175 min at 60 s sampling)
-  gpu_stage_not_gpu                    87 min
+idle-20261219.csv: 545 samples, GPU idle 180 (180 min at 60 s sampling)
+  gpu_stage_not_gpu                    92 min
   tc_or_lock_holder                    33 min
   waiting_for_lease                    28 min
   orch_between_stages_or_dead          16 min
@@ -30,7 +30,7 @@ idle-20261219.csv: 530 samples, GPU idle 175 (175 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | cdce906 5 minutes ago Overlap guard: also count pilot-check selfplay g | 3 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 9414e2e 15 minutes ago N6 dev status | 3 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 7 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 10 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 10 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) co | 0 |

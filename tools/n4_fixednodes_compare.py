@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 from pathlib import Path
 import subprocess
 import sys
@@ -18,6 +19,25 @@ POSITIONS = {
     "tactical_mate": "rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
     "rook_endgame": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
 }
+
+
+def parse_budgets(nodes, movetime_ms):
+    if nodes and movetime_ms:
+        raise ValueError("choose either --nodes or --movetime-ms, not both")
+    if movetime_ms:
+        values = [int(x) for x in movetime_ms.split(",")]
+        kind = "movetime_ms"
+    else:
+        values = [int(x) for x in (nodes or "50000,100000").split(",")]
+        kind = "nodes"
+    if not values or any(x <= 0 for x in values):
+        raise ValueError("all budgets must be positive integers")
+    return kind, values
+
+
+def suite_sha256():
+    payload = json.dumps(POSITIONS, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def sha256(path):
@@ -40,13 +60,15 @@ class Uci:
                 kernel.SetProcessAffinityMask(self.p._handle, mask)
         self.send("uci")
         opts = self.read_until("uciok")
+        self.uci_id = [line for line in opts if line.startswith("id ")]
         if not any("option name EvalFile " in line for line in opts):
             raise RuntimeError("engine does not expose EvalFile")
         if any("option name Hash " in line for line in opts):
             self.send("setoption name Hash value 64")
-        # Current V5 is intrinsically single-threaded and may not advertise Threads.
         if any("option name Threads " in line for line in opts):
             self.send("setoption name Threads value 1")
+        if any("option name Move Overhead " in line for line in opts):
+            self.send("setoption name Move Overhead value 0")
         self.send("setoption name EvalFile value " + str(net))
         self.send("isready")
         ready = self.read_until("readyok", timeout=60)
@@ -100,13 +122,15 @@ class Uci:
                 return lines
         raise TimeoutError("missing UCI output " + prefix)
 
-    def search(self, fen, nodes):
+    def search(self, fen, budget, budget_type="nodes"):
         self.send("ucinewgame")
         self.send("isready")
         self.read_until("readyok")
         self.send("position fen " + fen)
-        self.send(f"go nodes {nodes}")
-        end = time.monotonic() + max(180, nodes / 2000)
+        self.send(f"go nodes {budget}" if budget_type == "nodes" else f"go movetime {budget}")
+        timeout = max(180, budget / 2000) if budget_type == "nodes" else max(10, budget / 1000 + 5)
+        end = time.monotonic() + timeout
+        started = time.monotonic()
         infos, best = [], None
         while time.monotonic() < end:
             line = self.readline(end)
@@ -117,8 +141,9 @@ class Uci:
             elif line.startswith("bestmove "):
                 best = line.split()[1]
                 break
+        elapsed_ms = (time.monotonic() - started) * 1000
         if best is None:
-            raise TimeoutError(f"no bestmove for {nodes} nodes")
+            raise TimeoutError(f"no bestmove for {budget_type}={budget}")
         info = infos[-1] if infos else ""
         tokens = info.split()
         def val(key):
@@ -129,44 +154,65 @@ class Uci:
             i = tokens.index("score")
             if i + 2 < len(tokens): score = tokens[i + 1] + " " + tokens[i + 2]
         pv = tokens[tokens.index("pv") + 1:] if "pv" in tokens else []
-        # UCI info reports the last fully completed iteration. The final SearchResult
-        # node count is not exposed by this engine, so do not label this as actual nodes.
+        # UCI info reports the last fully completed iteration. Its node count may differ
+        # from exact final SearchResult count after a node/time stop.
         return {"bestmove": best, "depth": val("depth"),
                 "completed_iteration_nodes": val("nodes"),
+                "reported_time_ms": val("time"), "wall_elapsed_ms": round(elapsed_ms, 3),
                 "score": score, "pv": pv, "info": info}
 
     def close(self):
         try:
             self.send("quit")
+        except (BrokenPipeError, OSError, ValueError):
+            pass
+        try:
             self.p.wait(timeout=5)
-        except Exception:
+        except subprocess.TimeoutExpired:
             self.p.kill()
+            self.p.wait(timeout=5)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--engine", required=True)
     ap.add_argument("--net", action="append", nargs=2, metavar=("LABEL", "PATH"), required=True)
-    ap.add_argument("--nodes", default="50000,100000")
-    ap.add_argument("--mask", type=lambda x: int(x, 0), default=1 << 15,
-                    help="Windows processor affinity mask; 0 disables pinning")
+    ap.add_argument("--nodes", default=None, help="comma-separated fixed-node budgets")
+    ap.add_argument("--movetime-ms", default=None, help="comma-separated fixed-time budgets in ms (Move Overhead=0)")
+    ap.add_argument("--repeats", type=int, default=1, help="repeat each position/budget after ucinewgame")
+    ap.add_argument("--source-commit", default=None, help="source commit represented by the binary")
+    ap.add_argument("--build-info", default=None, help="compiler/flags/profile note for the binary")
+    ap.add_argument("--mask", type=lambda x: int(x, 0), default=0,
+                    help="optional Windows processor affinity mask; 0 leaves scheduling to the OS")
     ap.add_argument("--output", type=Path)
     args = ap.parse_args()
-    budgets = [int(x) for x in args.nodes.split(",")]
-    result = {"engine": str(Path(args.engine).resolve()), "engine_sha256": sha256(args.engine),
-              "budgets": budgets, "threads": 1, "affinity_mask": args.mask,
-              "nets": [], "results": []}
+    if args.repeats < 1:
+        ap.error("--repeats must be at least 1")
+    try:
+        budget_type, budgets = parse_budgets(args.nodes, args.movetime_ms)
+    except ValueError as exc:
+        ap.error(str(exc))
+    result = {
+        "engine": str(Path(args.engine).resolve()), "engine_sha256": sha256(args.engine),
+        "source_commit": args.source_commit, "build_info": args.build_info,
+        "platform": platform.platform(), "python": sys.version,
+        "budget_type": budget_type, "budgets": budgets, "repeats": args.repeats,
+        "threads": 1, "hash_mb": 64, "move_overhead_ms": 0, "affinity_mask": args.mask,
+        "position_suite_sha256": suite_sha256(), "nets": [], "engine_ids": {}, "results": []
+    }
     for label, net in args.net:
-        record = {"label": label, "path": str(Path(net).resolve()), "sha256": sha256(net)}
-        result["nets"].append(record)
+        result["nets"].append({"label": label, "path": str(Path(net).resolve()), "sha256": sha256(net)})
         uci = Uci(args.engine, net, args.mask)
         try:
-            for name, fen in POSITIONS.items():
-                for budget in budgets:
-                    item = {"net": label, "position": name, "fen": fen, "budget": budget}
-                    item.update(uci.search(fen, budget))
-                    result["results"].append(item)
-                    print(json.dumps(item), flush=True)
+            result["engine_ids"][label] = uci.uci_id
+            for repeat in range(args.repeats):
+                for name, fen in POSITIONS.items():
+                    for budget in budgets:
+                        item = {"net": label, "repeat": repeat, "position": name,
+                                "fen": fen, "budget_type": budget_type, "budget": budget}
+                        item.update(uci.search(fen, budget, budget_type))
+                        result["results"].append(item)
+                        print(json.dumps(item), flush=True)
         finally:
             uci.close()
     encoded = json.dumps(result, indent=2)

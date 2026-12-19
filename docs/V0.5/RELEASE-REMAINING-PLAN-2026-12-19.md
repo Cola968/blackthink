@@ -1,10 +1,16 @@
 # Release-Restplan v0.6 – Version 2 (2026-12-19 ~21:25)
 Nichts veröffentlicht/übermittelt/eingereicht. Laufzeiten = Prognosen (aus gemessenen Läufen abgeleitet, wo angegeben). Keine absolute oder CCRL-Elo-Angabe; interne Gewinne sind relative Elo gegen einen lokalen Gegner.
 
+## A0. Aktualisierung 2026-12-19 ~21:35 – Binary geändert (RC2)
+Eine notwendige Korrektur ändert die Binary: **stiller Netzlade-Fallback** (bestätigt durch Test mit fehlendem und abgeschnittenem `blackthink.bnn`: RC1-Exe 881f spielt ohne jede Meldung klassisch weiter). RC2 meldet das einmalig beim ersten `isready` als `info string WARNING ...`; mit gültigem Netz oder explizitem `EvalFile` bleibt es still. Branch `claude/n6-v06-rc2` (Parent b071194, nur `src/uci.cpp`/`uci.hpp`), Build wie RC1, zweimal gebaut, bitgleich.
+**Vorgesehene Binary jetzt: `6a4499cdf63e4f591601aec6355a9024f7009cca053462af3850daab11b268e5`** (ersetzt 881f…; Netz A11W `dbf0e5be…`, Singular=1 Default, Flags unverändert). Testpaket `gen2-run/release-test/pkg-a11w/` enthält bereits RC2.
+Wiederholen wegen neuer Binary: Paket-Hashes, Autoload-Test (neu), Perft/UCI/Optionen-QA, Regression, NPS, R0, R3. Übertragbar (Suchcode unverändert): T1 und alle Netzvergleiche; Beleg: 10 Stellungen Tiefe 11, RC1 vs RC2 mit A10W: 0 Unterschiede bei Bestzug/Score/Knoten (`gen2-run/release-test/eqcheck-rc2.json`).
+**Verdachtsfälle (Quellcodelesung, nicht bestätigt):** (V1) Rule50/TT: Einträge mit halfmove < 64 teilen einen Bucket; eine dort gespeicherte sehr lange Mattdistanz (> ~36 Halbzüge) könnte bei halfmove ≈ 63 wiederverwendet werden, obwohl die Matt-Linie die 100-Halbzug-Grenze überschreitet (`tt.cpp hm_bucket`, `search.cpp:413-420`); theoretisch, selten, **kein Fall belegt**. Mattwerte selbst werden knotenrelativ gespeichert (`score_to_tt/from_tt`, int16 reicht). Wurzel-halfmove ≥ 100 ist behoben (`search.cpp:401`). Der Gemini-Bericht selbst liegt mir nicht vor; ich habe nur die genannten Punkte geprüft. Weitere Punkte bitte über Codex/den Eigentümer übergeben.
+
 ## A. Vorgesehene Release-Kombination (Vorschlag, wartet auf T-Ergebnis und Ihre Freigabe)
 | Teil | Festlegung |
 |---|---|
-| Binary | `blackthink.exe` sha256 `881f101b81c06fcb6fd30da595a5ea88307e64d10388474951edd578289c0447` (Quelle claude/n6-v06-rc b071194) – **generischer** x86-64-Build |
+| Binary | `blackthink.exe` sha256 `RC1-PKG-881f (superseded)` (Quelle claude/n6-v06-rc b071194) – **generischer** x86-64-Build |
 | Compiler/Flags | clang 23.1.7 (llvm-mingw 20261202 ucrt x86_64), `-std=c++20 -O3 -DNDEBUG -static -pthread -Wl,--stack,67108864 -Wl,--no-insert-timestamp`, kein -march, kein LTO, kein PGO; zweimal gebaut, bitgleich |
 | Netz | `blackthink.bnn` = **A11W** `dbf0e5be384abd5a3a49522081229fffb179568844c9ac6e702e9939fe512734` (statt A10W `7bba17ce…`; Netz liegt als Datei neben der Exe, die Binary ist für beide identisch) |
 | Optionen | Paket-Defaults (Singular=1, Hash 16, Threads 1, Ponder off, OwnBook off) |

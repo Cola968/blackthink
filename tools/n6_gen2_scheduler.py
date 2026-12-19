@@ -68,7 +68,7 @@ def main():
                     if not own: continue
                 act.append(f'remove {f}'); (not a.dry_run) and (A / f).unlink()
             cfg = A / 'config.json'
-            if not a.dry_run: cfg.write_text(json.dumps({'workers': 8, 'conc': 8, 'games': 200000, 'note': 'day compute phase (set by scheduler)'}))
+            if not a.dry_run: cfg.write_text(json.dumps({'workers': 12, 'conc': 8, 'games': 200000, 'note': 'day compute phase (set by scheduler); 12 workers = 94 % of the 16-worker selfplay throughput (overlap study A 2026-12-19)'}))
             try: o = int((A / 'orch.lock' / 'pid.txt').read_text()); oa = pid_alive(o)
             except Exception: oa = False
             if not oa:

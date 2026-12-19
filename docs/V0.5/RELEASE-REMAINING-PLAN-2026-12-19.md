@@ -69,3 +69,6 @@ Sa 08:50 Pause-Markierung für den Orchestrator (kein Training zwischen den Test
 
 ## E. Entscheidungen von Ihnen
 E1 Release-Kombination Binary 881f + A11W (Vorschlag) statt A10W. E2 Bestehenskriterien R0/R3 (Vorschlag oben). E3 Ist das 504/515-Gate Voraussetzung für die Anfrage (Projekt-Gate, bestehend)? E4 Ist die externe Kalibrierung vor der Anfrage Pflicht (nicht CCRL-belegt)? E5 AVX2/x86-64-v3-Variante nur nach Messung. E6 Lizenzfragen siehe `RELEASE-LICENSE-PACKAGE-2026-12-19.md`.
+
+## A0000. Versionsname (Eigentümer 2026-12-19 ~22:50): "Blackthink 0.6.0"
+Quelländerung `claude/n6-v060-release` 81a32c7 (nur `ENGINE_NAME`), Build **morgen** im Lease-Fenster (nachts keine Builds), zweimal bitgleich bauen, neuer Hash ersetzt `af5fc64c…` in: `release-test/pkg-a11w/`, `prematch_check.py` (EXPECT), `n6_package_ccrl.py` (EXPECT), README/CHANGELOG, Readiness; danach Paketprüfung erneut (alle Zeilen), Codex-Review-Umfang unverändert plus 1 Zeile, dann R0/R3 auf der neuen Binary. Die Netz- und Suchevidenz (T1, 0/20 Unterschiede) bleibt gültig, weil sich nur die ID-Zeichenkette ändert; das wird per Gleichheitsprüfung (Bestzug/Score/Knoten) bestätigt.

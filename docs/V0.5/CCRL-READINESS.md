@@ -1,6 +1,6 @@
 # CCRL readiness — Blackthink 0.6.0 (provisional label) — state 2026-12-19 ~22:55
 **Overall: NOT READY / BLOCKED.** Nothing published, sent or contacted. No CCRL Elo is claimed.
-Frozen candidate: `gen2-run/release-test/pkg-a11w/` — exe `af5fc64c1bc429e48ba3198ec813bfa2ec00a8af1e6291ea941dd65210c3dbb6` (source `claude/n6-v06-rc2-ttfix` 7b4b47f), net A11W `dbf0e5be384abd5a3a49522081229fffb179568844c9ac6e702e9939fe512734`, defaults incl. `Singular=1`. Staging folder `gen2-run/release-staging/blackthink-0.6.0/` (built by `tools/n6_package_ccrl.py --stage`, verified PASS; zip locked until `OWNER_APPROVAL.txt` exists).
+Candidate (pre-rename, **to be superseded by the 0.6.0-named build**): `gen2-run/release-test/pkg-a11w/` — exe `af5fc64c1bc429e48ba3198ec813bfa2ec00a8af1e6291ea941dd65210c3dbb6` (source `claude/n6-v06-rc2-ttfix` 7b4b47f), net A11W `dbf0e5be384abd5a3a49522081229fffb179568844c9ac6e702e9939fe512734`, defaults incl. `Singular=1`. Staging folder `gen2-run/release-staging/blackthink-0.6.0/` (built by `tools/n6_package_ccrl.py --stage`, verified PASS; zip locked until `OWNER_APPROVAL.txt` exists).
 
 ## 1. Status table
 | # | Check | Status | Evidence / reason |
@@ -21,7 +21,7 @@ Frozen candidate: `gen2-run/release-test/pkg-a11w/` — exe `af5fc64c1bc429e48ba
 | T13 | Regression (mate/draw/bullet) on this binary | NOT TESTED | scheduled after R0/R3 |
 | T14 | Multi-thread test incl. helper-history invalidation after net/EvalMode change | NOT TESTED | scheduled after R0/R3; strength with Threads>1 never measured |
 | T15 | NPS / time-to-depth | NOT TESTED | diagnostic only, no threshold (owner) |
-| T16 | `id name` string | BLOCKED | engine says `Blackthink 0.4`; a fix changes the binary (new hash, re-run binary-bound tests). Owner decision needed (E7) |
+| T16 | `id name` string | DECIDED, build pending | owner decided 2026-12-19 22:50: version name **Blackthink 0.6.0**. Source change only `src/uci.hpp` ENGINE_NAME (branch `claude/n6-v060-release`, 81a32c7, parent 7b4b47f). **The new binary gets a new hash; `af5fc64c…` is superseded as soon as the build exists** (build in a lease window tomorrow before R0/R3; two builds must be bit-identical). Binary-bound checks to repeat on the new hash: prematch (identity/autoload/warnings/perft/UCI/options), compat suite, R0, R3, regression, multi-thread, NPS. Carried over (search code identical, 1-line string change): T1 and net comparisons. |
 | **Own quality goals** | | | |
 | Q1 | R0 package vs frozen A8F, 200 pairs, lower CI > 0, 0 candidate time losses | NOT TESTED | approved criteria; scheduled 2026-12-20 09:00 after Codex review |
 | Q2 | R3 package vs N5.1, 200 pairs, point ≥ 0, lower CI > −30, 0 time losses (non-inferiority, not a gain proof) | NOT TESTED | idem |

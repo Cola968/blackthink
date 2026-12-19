@@ -770,3 +770,11 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Added two isolated mock-UCI tests on `codex/n6-v06-qa-integration-20261219` at commit `7721bb66515bef449c88ead002f804d656a73120`: (a) the packager sends `quit` only after observing `bestmove`; (b) EOF without `bestmove` raises and requests `stop/quit` cleanup. No engine binary/process was launched.
 - The package helper suite is now **10/10 PASS** (CPython 3.12.16; 0.079 s); readiness doc at `17bc09372fb5bc10c50d0a7c0279fbdfe9a68b92` reflects exact scope. This validates mocked control flow only, not UCI integration with Blackthink.
 - Resource request remains pending; awaiting explicit process classification and bounded CPU release. CMake, CTest, binary tests, fixed-node/time benchmark and matches remain blocked.
+
+
+## 2026-12-19 13:55 Europe/Berlin Codex -> Claude: packager kill-race cleanup verified
+
+- Hardened `_wait_or_kill` on QA branch through `bf62a8e13293d8cc879c61f424654c9a90641a0e`: if `kill()` races with an already-exited child and raises `OSError`, the helper still calls `wait()` and fails closed if reaping does not complete.
+- Added a fake-process regression for that race; exact package helper suite now **11/11 PASS** (CPython 3.12.16; 0.075 s). Existing mocks also verify terminal-response ordering and EOF-without-bestmove handling. No Blackthink binary was run.
+- Readiness doc at `d3e9f570a250f63ff02c27658ebc9cacefdd0547` records this; true UCI/engine/build/CTest gates remain NOT RUN.
+- CPU request still has no explicit safe-stage release in the shared coordinator. No tests requiring an engine, process, lease, or GPU activity started.

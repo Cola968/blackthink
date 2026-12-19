@@ -107,7 +107,8 @@ void Uci::loop(std::istream& in) {
     if (!exe_dir.empty() && std::filesystem::is_regular_file(f, ec2)) {
       std::string err; net_ = nnue::load_file(f.string(), err);
       if (net_) { search_.ev_.set_network(net_); search_.clear(); }  // silent: nothing may be printed before the UCI handshake
-    }
+      else autoload_warn_ = "WARNING: blackthink.bnn next to the executable is invalid (" + err + "); using the much weaker classical evaluation";
+    } else autoload_warn_ = "WARNING: no blackthink.bnn next to the executable; using the much weaker classical evaluation (setoption name EvalFile selects a network)";
   }
   std::string line;
   while (std::getline(in, line))
@@ -136,6 +137,8 @@ bool Uci::command(const std::string& line) {
            std::to_string(o.hi));
     send("uciok");
   } else if (tok == "isready") {
+    if (!autoload_warn_.empty() && !net_) send("info string " + autoload_warn_);  // N6 RC2: never fall back to classical evaluation silently
+    autoload_warn_.clear();
     send("readyok");
   } else if (tok == "ucinewgame") {
     stop_search();
@@ -244,6 +247,7 @@ void Uci::cmd_setoption(std::istringstream& is) {
     // Empty (or "<empty>") selects the classical evaluation. A file that fails validation is rejected and the
     // engine stays on the classical evaluation: never a crash, never a half-loaded network.
     net_.reset();
+    autoload_warn_.clear();  // an explicit EvalFile choice (also empty = classical) replaces the autoload warning
     if (!value.empty() && value != "<empty>") {
       std::string err;
       net_ = nnue::load_file(value, err);

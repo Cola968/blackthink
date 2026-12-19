@@ -38,6 +38,7 @@ class Uci {
   std::thread thread_;
   int move_overhead_ = 30;
   std::shared_ptr<const nnue::Network> net_;  // null = classical evaluation
+  std::string autoload_warn_;  // set when the release autoload of blackthink.bnn did not give a network; reported once as 'info string' at the first isready
 };
 
 // Fixed-depth search over a built-in position set; prints node totals (deterministic).

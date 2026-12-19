@@ -1,16 +1,13 @@
 # Blackthink
 
-Blackthink is a chess engine research project designed to explore hybrid CPU/GPU search on consumer hardware.
+Blackthink is a UCI chess engine written in C++20. It searches on the CPU using iterative deepening and alpha-beta search. An NNUE network evaluates positions.
 
-**Status:** Pre-alpha / V0.1 foundations. No measured Elo or playing-strength claim yet.
+## Running a test build
 
-## Technical direction
-- C++20 and UCI, with a CPU-only baseline.
-- Correct bitboard move generation and reproducible perft tests.
-- Iterative deepening, alpha-beta/PVS, quiescence search and transposition tables.
-- Efficient NNUE evaluation and CPU parallelism.
-- Experimental asynchronous GPU policy inference, enabled only after controlled A/B testing.
+For Windows builds that ship with a network, extract the archive and keep `blackthink.bnn` next to `blackthink.exe`. Select the executable in a UCI-compatible chess GUI. Use the network supplied with that build: swapping it changes the engine you are testing.
 
-Target development hardware: Ryzen 7 5700X, RTX 4070 (12 GB), 32 GB RAM. The long-term research ambition is competitive play at the highest engine level; it is not a performance guarantee.
+To check the connection from a terminal, start the engine and send `uci`. Wait for `uciok`, then send `isready` and wait for `readyok`. Check the startup messages for network warnings before starting a match.
 
-See [roadmap](docs/ROADMAP.md) and [contribution instructions](AGENTS.md).
+## Development
+
+The [roadmap](docs/ROADMAP.md) describes the original milestones, not the contents of the latest build. See [development guidelines](AGENTS.md) for the testing and benchmarking conventions used in this repository.

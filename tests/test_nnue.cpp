@@ -112,7 +112,7 @@ static void test_format() {
   sem("wrong feature count", [](auto& t) { t[16] = 0; t[17] = 4; });
   sem("hidden not multiple of 16", [](auto& t) { t[20] = 24; });
   sem("hidden 0", [](auto& t) { t[20] = 0; });
-  sem("hidden 528 (> 512)", [](auto& t) { t[20] = 0x10; t[21] = 0x02; });
+  sem("hidden 1040 (> 1024)", [](auto& t) { t[20] = 0x10; t[21] = 0x04; });
   sem("wrong bucket count", [](auto& t) { t[24] = 4; });
   sem("wrong activation", [](auto& t) { t[28] = 2; });
   sem("wrong QA", [](auto& t) { t[32] = 127; });

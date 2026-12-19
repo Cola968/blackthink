@@ -43,8 +43,8 @@ class QNet:
     def check_bounds(self):
         """Same conditions as the engine's loader (CONTRACT.md section 2). Raises ValueError."""
         H = self.hidden
-        if H % 16 or not 16 <= H <= 512:
-            raise ValueError("hidden size must be a multiple of 16 in 16..512")
+        if H % 16 or not 16 <= H <= 1024:
+            raise ValueError("hidden size must be a multiple of 16 in 16..1024")
         for name, a, lim in (("l0w", self.w0[:self.nf], 32767), ("l0b", self.b0, 32767), ("l1w", self.w1, 32767)):
             if np.abs(a).max() > lim:
                 raise ValueError(f"{name} does not fit int16")
@@ -97,7 +97,7 @@ def read_btnn(path):
     ok2 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale) == (2, 2, 2, nt.NUM_FEATURES_KB, 8, 1, QA, QB, SCALE) and flags in (0, 1)
     if not (ok1 or ok2):
         raise ValueError("unsupported header")
-    if H % 16 or not 16 <= H <= 512 or plen != (2 * nfeat + 34) * H + 32 or len(data) != HEADER + plen or any(data[120:128]):
+    if H % 16 or not 16 <= H <= 1024 or plen != (2 * nfeat + 34) * H + 32 or len(data) != HEADER + plen or any(data[120:128]):
         raise ValueError("bad sizes")
     payload = data[HEADER:]
     if hashlib.sha256(data[0:56] + data[88:120] + payload).digest() != data[56:88]:

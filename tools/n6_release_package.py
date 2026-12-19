@@ -55,13 +55,23 @@ def _send_quit(p, commands):
         pass
 
 
+def _write_commands_or_reap(p, cmds):
+    try:
+        for command in cmds:
+            p.stdin.write(command + "\n")
+        p.stdin.flush()
+    except (BrokenPipeError, OSError, ValueError) as exc:
+        _send_quit(p, "stop\nquit\n")
+        _wait_or_kill(p)
+        raise RuntimeError("UCI child exited while receiving commands") from exc
+
+
 def uci(exe, cmds, cwd=None, timeout=180):
     """Require the UCI terminal response before graceful quit and reaping."""
     import queue, threading, time
     p = sp.Popen([str(exe)], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.STDOUT, text=True, bufsize=1, cwd=cwd)
     q = queue.Queue(); threading.Thread(target=lambda: [q.put(l.rstrip("\n")) for l in p.stdout] + [q.put(None)], daemon=True).start()
-    for c in cmds: p.stdin.write(c + "\n")
-    p.stdin.flush()
+    _write_commands_or_reap(p, cmds)
     want = "bestmove" if any(c.startswith("go") for c in cmds) else ("readyok" if "isready" in cmds else "uciok")
     out = []; t0 = time.time(); terminal_seen = False
     while time.time() - t0 < timeout:

@@ -82,5 +82,26 @@ class ChildReaping(unittest.TestCase):
         self.assertEqual(p.wait_calls, 2)
 
 
+    def test_broken_pipe_during_command_write_reaps_child(self):
+        class BrokenInput:
+            def write(self, _):
+                raise BrokenPipeError("closed")
+            def flush(self):
+                raise BrokenPipeError("closed")
+        class Child:
+            def __init__(self):
+                self.stdin = BrokenInput()
+                self.wait_calls = 0
+            def wait(self, timeout=None):
+                self.wait_calls += 1
+                return 0
+            def kill(self):
+                raise AssertionError("already exited child should not be killed")
+        child = Child()
+        with self.assertRaisesRegex(RuntimeError, "exited while receiving commands"):
+            PACKAGER._write_commands_or_reap(child, ["uci"])
+        self.assertEqual(child.wait_calls, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

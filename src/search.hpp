@@ -1,6 +1,7 @@
 #pragma once
 #include <atomic>
 #include <chrono>
+#include <cstddef>
 #include <functional>
 #include <string>
 #include <vector>
@@ -136,6 +137,11 @@ class Search {
 
  private:
   friend struct SearchTestAccess;  // narrow access for deterministic search-option interaction tests
+  static constexpr std::size_t ROOT_MOVE_SLOTS = 64u * 64u * 5u;
+  static constexpr std::size_t root_move_index(Move move) noexcept {
+    return (std::size_t(move.from()) * 64u + std::size_t(move.to())) * 5u +
+           (move.is_promo() ? std::size_t(move.promo_type()) : 0u);
+  }
   static constexpr bool correction_update_allowed(bool has_excl, bool exclude) noexcept { return !has_excl || !exclude; }
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
@@ -179,7 +185,7 @@ class Search {
   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;
-  std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
+  std::uint64_t root_move_nodes_[ROOT_MOVE_SLOTS] = {};  // nodes spent below each root move in the current iteration
   Move prev_best_;
   int stable_iters_ = 0;
   int threat_from_[MAX_PLY + 2] = {}, threat_to_[MAX_PLY + 2] = {};  // confirmed null-move threat at this ply (to = -1: none)

@@ -223,10 +223,40 @@ class Auto:
             s.st['paused'] = True; s.save(); time.sleep(60)
         s.st['paused'] = False
         kind, units = stage_lease(name, cmd, workers=s.cfg()['workers'], conc=s.cfg()['conc'])
+        s.night_wait(name, kind)
         with s.lease_ctx(name, kind, units):  # lease BEFORE Popen; limit/stall timers (t0 in _run_child) start after the grant
             return s._run_child(name, cmd, logf, e, cwd, limit, stall, watch, append, kind)
 
     poll_s = 10.0   # s between child polls
+
+    def night_hold(s, name, kind, now=None):
+        """QUIET NIGHT (owner order 2026-12-19, valid only inside auto/night_quiet.json 'valid_until'): returns a reason string while this stage must not start, else None.
+        Time-control stages (cpu_tc) never run at night and do not start in the last 20 min before the night profile (they would be disturbed by its CPU cap);
+        GPU training waits only if the profile says gpu_training=false (otherwise it runs duty-cycled, see nnue_train.py). Everything else (selfplay with few workers,
+        qc/mkpack/export, fixed-node SPRT with conc from auto/config.json) runs."""
+        import datetime as dt
+        now = now or dt.datetime.now()
+        try: cfg = json.loads((s.A / 'night_quiet.json').read_text(encoding='utf-8-sig'))
+        except Exception: return None
+        try: valid = now < dt.datetime.strptime(cfg['valid_until'], '%Y-%m-%d %H:%M')
+        except Exception: return None
+        if not valid or cfg.get('enabled') is False: return None
+        try: nq = json.loads((s.A / 'NIGHT_QUIET').read_text(encoding='utf-8-sig'))
+        except Exception: nq = None
+        st_h, st_m = (int(x) for x in str(cfg.get('start', '22:00')).split(':'))
+        before = now.replace(hour=st_h, minute=st_m, second=0, microsecond=0) - dt.timedelta(minutes=20)
+        in_window = nq is not None or (before <= now < before + dt.timedelta(minutes=20))
+        if kind == 'cpu_tc' and in_window: return 'time-control stage not started at night / in the last 20 min before the quiet-night profile'
+        if name.startswith('train') and not name.startswith('trainpack') and nq is not None and not nq.get('gpu_training'): return 'GPU training off tonight (profile gpu_training=false / fallback)'
+        return None
+
+    def night_wait(s, name, kind):
+        why = s.night_hold(name, kind)
+        if not why: return
+        s.L(f'quiet night: {name} deferred - {why}')
+        while why:
+            s.st['paused'] = True; s.save(); time.sleep(60); why = s.night_hold(name, kind)
+        s.st['paused'] = False; s.L(f'quiet night over: {name} proceeds')
 
     def _run_child(s, name, cmd, logf, e, cwd, limit, stall, watch, append, lease_kind=None):
         with open(logf, 'ab' if append else 'wb') as lf:
@@ -236,7 +266,7 @@ class Auto:
         t0 = time.time()
         while p.poll() is None:
             time.sleep(s.poll_s); s.save(); s.ensure_watchdog()
-            if (s.A / 'NIGHT_MODE').exists(): t0 += s.poll_s  # night mode: a suspended/throttled child must not run into its time limit or stall detector (progress is kept, not lost)
+            if (s.A / 'NIGHT_MODE').exists() or (s.A / 'NIGHT_QUIET').exists(): t0 += s.poll_s  # (duty-cycled quiet-night training runs ~3x longer) # night mode: a suspended/throttled child must not run into its time limit or stall detector (progress is kept, not lost)
             if time.time() - s.st.get('last_progress', 0) > 3600: s.progress()
             if stall and time.time() - max(t0, s.newest_mtime(watch or logf)) > stall:
                 s.L(f'{name} STALLED (no output for {stall}s, child tree alive but silent) -> killing own child tree')

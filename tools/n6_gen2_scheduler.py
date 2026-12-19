@@ -7,6 +7,7 @@ import argparse, datetime as dt, json, os, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from n6_gen2_auto import take_lock, release_lock, pid_alive, spawn_detached
+import n6_night_quiet as nqm   # quiet-night profile (owner order 2026-12-19; only inside auto/night_quiet.json validity)
 
 START_DAY = dt.datetime(2026, 12, 17, 9, 0)   # earliest automatic start (owner release for the first compute phase)
 DAY_START, DAY_END = dt.time(9, 0), dt.time(22, 30)
@@ -37,8 +38,27 @@ def main():
             except Exception: until = None
             if until is not None and now >= until and not a.dry_run: oq.unlink(); L(f'OWNER_QUIET expired ({until}) -> normal schedule')
         if oq.exists() and (A / 'OWNER_QUIET').exists(): ph = 'quiet'
+        qcfg = nqm.load_cfg(A); qgrace = GRACE_KILL_MIN
+        if not oq.exists() and qcfg is not None:
+            if nqm.profile_active(now, qcfg) or (A / 'NIGHT_QUIET').exists(): ph = 'nightquiet'   # NIGHT_QUIET also exists during the owner's listening test (governor --force-until)
+            elif nqm.in_night(now, qcfg): ph = 'quiet'; qgrace = 5   # fallback during the night: back to the old quiet phase immediately (grace 5 min)
         sched = {'phase': ph, 'updated': now.strftime('%Y-%m-%d %H:%M:%S'), 'compute_window': '09:00-22:00 local', 'first_start': str(START_DAY), 'note': 'Codex/Claude: run CPU/GPU compute only while phase == compute and auto/PAUSE + auto/HARD_LOCK do not exist'}
-        if ph == 'compute':
+        if ph == 'nightquiet':
+            quiet_since = None
+            for f in ('PAUSE', 'NIGHT'):  # only the scheduler's own quiet-phase files are removed
+                if not (A / f).exists(): continue
+                try: own = (A / f).read_text(encoding='utf-8', errors='ignore').startswith('quiet phase; set by scheduler')
+                except OSError: own = False
+                if own: act.append(f'remove {f}'); (not a.dry_run) and (A / f).unlink()
+            if not a.dry_run: (A / 'config.json').write_text(json.dumps({'workers': qcfg['workers'], 'conc': qcfg['conc'], 'games': 200000, 'note': 'quiet night profile (set by scheduler)'}))
+            try: o = int((A / 'orch.lock' / 'pid.txt').read_text()); oa = pid_alive(o)
+            except Exception: oa = False
+            if not oa and not (A / 'PAUSE').exists():
+                act.append('start orchestrator'); not a.dry_run and spawn_detached(py, ['-u', str(W / 'bt-nr/tools/n6_gen2_auto.py'), '--root', str(R), '--w', str(W)], str(A / 'orch'))
+            try: w = int((A / 'watchdog.lock' / 'pid.txt').read_text()); wa = pid_alive(w)
+            except Exception: wa = False
+            if not wa and not (A / 'PAUSE').exists(): act.append('start watchdog'); not a.dry_run and spawn_detached(py, ['-u', str(W / 'bt-nr/tools/n6_gen2_watchdog.py'), '--root', str(R), '--w', str(W)], str(A / 'watchdog'))
+        elif ph == 'compute':
             quiet_since = None
             for f in ('HARD_LOCK', 'PAUSE', 'NIGHT'):
                 if not (A / f).exists(): continue
@@ -65,9 +85,9 @@ def main():
             quiet_since = quiet_since or now
             try: s = json.loads((A / 'state.json').read_text()); ch = s.get('child')
             except Exception: ch = None
-            if ch and (now - quiet_since).total_seconds() > GRACE_KILL_MIN * 60 and pid_alive(ch['pid']):
+            if ch and (now - quiet_since).total_seconds() > qgrace * 60 and pid_alive(ch['pid']):
                 act.append(f'stop own child {ch["stage"]} (grace over; stages are resumable)'); not a.dry_run and subprocess.run(['taskkill', '/T', '/F', '/PID', str(ch['pid'])], stdin=subprocess.DEVNULL, capture_output=True)
-            if (now - quiet_since).total_seconds() > (GRACE_KILL_MIN + 5) * 60 and not ch:
+            if (now - quiet_since).total_seconds() > (qgrace + 5) * 60 and not ch:
                 for f in ('watchdog', 'orch'):  # nothing may restart anything during the quiet phase
                     try:
                         pid = int((A / f'{f}.lock' / 'pid.txt').read_text())

@@ -93,6 +93,10 @@ def analyse(blocks, n_boot=4000, seed=20261219):
     res['loss']['fixed_mean'] = rel_loss(pick('idle', 'nodes_per_s'), pick('gpu', 'nodes_per_s'), 'mean', n_boot, seed)
     res['verdict']['tc'] = verdict(res['loss']['tc_median'], TC_MEDIAN_MAX, TC_UPPER_MAX, 'TC')
     res['verdict']['fixed'] = verdict(res['loss']['fixed_median'], FIXED_MEDIAN_MAX, FIXED_UPPER_MAX, 'fixed-node')
+    sg = [b['train_steps_per_s'] for b in blocks if b['cond'] == 'gpu' and b.get('train_steps_per_s')]; so = [b['train_steps_per_s'] for b in blocks if b['cond'] == 'tonly' and b.get('train_steps_per_s')]
+    res['train'] = {'steps_per_s_with_engines': sg, 'steps_per_s_alone': so,
+                    'median_with': statistics.median(sg) if sg else None, 'median_alone': statistics.median(so) if so else None,
+                    'loss_pct': (100.0 * (1 - statistics.median(sg) / statistics.median(so))) if sg and so else None}
     res['invalid_blocks'] = inval
     if inval or res['conditions']['gpu']['blocks'] < 3 or res['conditions']['idle']['blocks'] < 3:
         for v in res['verdict'].values(): v['overlap_allowed'] = None; v['text'] = 'INCONCLUSIVE (invalid GPU-load block(s) or fewer than 3 blocks per condition); raw: ' + v.get('text', '')
@@ -103,7 +107,7 @@ def markdown(result):
     A = result['args']; c = result['analysis']['conditions']; L = result['analysis']['loss']; V = result['analysis']['verdict']
     f = lambda x: 'n/a' if x is None else f'{x:,.1f}'
     t = ['# Interference benchmark: GPU training vs CPU engine tests', '', f'- started {result["started"]}, engine `{A["engine"]}` (sha256 {result.get("engine_sha256", "?")[:16]}), net `{A["net"]}`',
-         f'- 4 parallel single-thread engines x {len(FENS)} FENs, movetime {A["movetime"]} ms, fixed nodes {A["fixed_nodes"]} x {A["fixed_reps"]} reps; blocks: {" ".join(b["cond"][0].upper() for b in result["blocks"])}',
+         f'- {A.get("parallel", 4)} parallel single-thread engines x {len(FENS)} FENs, movetime {A["movetime"]} ms, fixed nodes {A["fixed_nodes"]} x {A["fixed_reps"]} reps; blocks: {" ".join(b["cond"][0].upper() for b in result["blocks"])}',
          f'- GPU load: `{A.get("pack")}` stop-after-steps {A.get("steps")}; engine priority {A.get("engine_priority")}', '',
          '| condition | blocks | n | NPS mean | NPS median | NPS SD | nodes/s median |', '|---|---|---|---|---|---|---|']
     for k, nm in (('idle', 'idle (B)'), ('gpu', 'GPU training (G)')):
@@ -116,6 +120,8 @@ def markdown(result):
           '## Per block (sampler every 5 s)', '', '| # | cond | valid | CPU % mean | GPU % mean | GPU W mean | GPU C max | NPS median | note |', '|---|---|---|---|---|---|---|---|---|']
     for i, b in enumerate(result['blocks']):
         s = b.get('sampler', {}); t.append(f'| {i} | {b["cond"]} | {b.get("valid")} | {f(s.get("cpu_mean"))} | {f(s.get("gpu_mean"))} | {f(s.get("power_mean"))} | {f(s.get("temp_max"))} | {f(statistics.median(b["nps"]) if b["nps"] else None)} | {b.get("note", "")} |')
+    tr_ = result['analysis'].get('train', {})
+    t += ['', f'Training throughput (optimizer steps/s): with {A.get("parallel", 4)} engines {f(tr_.get("median_with"))} vs training alone {f(tr_.get("median_alone"))} -> training loss {f(tr_.get("loss_pct"))} % (blocks: {tr_.get("steps_per_s_with_engines")} / {tr_.get("steps_per_s_alone")})', '']
     t += ['', 'Notes: relative loss = 1 - stat(G)/stat(B); two-level bootstrap (blocks, then searches) with ' + str(result['analysis']['loss']['tc_median'].get('n_boot')) + ' resamples; with few blocks the interval is coarse - '
           'use >= 5 block pairs before relying on a borderline verdict.']
     return '\n'.join(t) + '\n'
@@ -220,11 +226,19 @@ class GpuLoad:
         s.cmd = [python, '-u', script, '--pack', str(pack), '--out', str(out), '--hidden', '512', '--arch', '2', '--bucket-scheme', '1', '--qat', '--epochs', '20', '--batch', '16384',
                  '--lr', '0.0002', '--lr-final-ratio', '0.1', '--wdl-lambda', '0.0', '--save-best', '--seed', '6', '--device', 'cuda', '--owner-approved-gpu',
                  '--stream-chunk-rows', '262144', '--stop-after-steps', str(steps)] + (['--init-checkpoint', str(init_ckpt)] if init_ckpt else [])
-        s.p = None; s.log = Path(str(out) + '.log')
+        s.p = None; s.out = out; s.t_start = 0.0; s.log = Path(str(out) + '.log')
     def start(s):
         Path(s.log).parent.mkdir(parents=True, exist_ok=True)
-        with open(s.log, 'wb') as lf: s.p = subprocess.Popen(s.cmd, stdout=lf, stderr=subprocess.STDOUT, creationflags=BELOW | NEWGRP | NOWIN)
+        with open(s.log, 'wb') as lf: s.p = subprocess.Popen(s.cmd, stdout=lf, stderr=subprocess.STDOUT, creationflags=BELOW | NEWGRP | NOWIN); s.t_start = time.time()
     def alive(s): return s.p is not None and s.p.poll() is None
+    def steps_per_s(s, t_from):
+        """Training throughput (optimizer steps per second) from metrics.jsonl during the measured block (records with elapsed_s >= block start - training start)."""
+        try:
+            m = Path(str(s.out)) / 'metrics.jsonl'; recs = [json.loads(x) for x in m.read_text().splitlines() if '"step"' in x and 'train_loss' in x]
+            off = t_from - s.t_start; r = [x for x in recs if x['elapsed_s'] >= off]
+            if len(r) < 2 or r[-1]['elapsed_s'] <= r[0]['elapsed_s']: return None
+            return round((r[-1]['step'] - r[0]['step']) / (r[-1]['elapsed_s'] - r[0]['elapsed_s']), 3)
+        except Exception: return None
     def stop(s):
         if s.p is not None and s.p.poll() is None:
             subprocess.run(['taskkill', '/T', '/F', '/PID', str(s.p.pid)], capture_output=True); s.p.wait(30)
@@ -265,8 +279,8 @@ def sha256(p):
 def run_bench(a):
     import n6_leases as nl
     why = preconditions(a.root)
-    if why: print('REFUSING to run - machine is not free:\n  ' + '\n  '.join(why), file=sys.stderr); return 3
-    if a.check_only: print('preconditions ok (machine free); nothing started'); return 0
+    if why and a.wait_lease <= 0: print('REFUSING to run - machine is not free:\n  ' + '\n  '.join(why), file=sys.stderr); return 3
+    if a.check_only: print('preconditions ok (machine free) ' if not why else 'machine busy now (with --wait-lease the benchmark queues): ' + '; '.join(why)); return 0
     if not a.i_have_owner_approval_for_gpu: print('REFUSING: GPU load needs --i-have-owner-approval-for-gpu (owner go-ahead)', file=sys.stderr); return 4
     for need in ('engine', 'net', 'pack'):
         if not getattr(a, need) or not Path(getattr(a, need)).exists(): print(f'missing --{need}', file=sys.stderr); return 2
@@ -274,38 +288,52 @@ def run_bench(a):
     result = {'started': time.strftime('%Y-%m-%d %H:%M:%S'), 'args': {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(a).items()}, 'blocks': [],
               'engine_sha256': sha256(a.engine), 'net_sha256': sha256(a.net)}
     smp = Sampler(5.0); smp.start()
-    order = ['idle', 'gpu'] * a.blocks + ['idle']
+    order = (['idle', 'gpu'] + (['tonly'] if a.train_only_seconds > 0 else [])) * a.blocks + ['idle']
     try:
-        with nl.Lease(a.root, 'cpu_tc', owner='n6_interference_bench', note='interference bench', max_hold=4 * 3600, timeout=30, legacy_ctl=True):
+        with nl.Lease(a.root, 'cpu_tc', owner='n6_interference_bench', note='interference bench', max_hold=4 * 3600, timeout=(a.wait_lease or 30), legacy_ctl=True):
+            late = [w for w in preconditions(a.root) if f'pid {os.getpid()}' not in w]
+            if late: raise SystemExit('REFUSING after lease grant (foreign holder present): ' + '; '.join(late))
+            print(f'lease granted {time.strftime("%H:%M:%S")}', flush=True)
             for bi, cond in enumerate(order):
                 tag = f'{bi}-{cond}'; gl = None; note = ''; valid = True
-                if cond == 'gpu':
+                if cond in ('gpu', 'tonly'):
                     gl = GpuLoad(a.python, a.train_script, a.pack, out / f'train-{bi}', a.steps, a.init_checkpoint); gl.start(); t0 = time.time()
                     while time.time() - t0 < a.warmup:  # wait until the GPU is really busy (or warm-up ends)
                         u = gpu_sample()[0]
                         if not gl.alive(): break
                         if u is not None and u >= a.min_gpu_util and time.time() - t0 > 10: break
                         time.sleep(1)
-                engines = [Engine(a.engine, a.net, a.hash, a.engine_priority) for _ in range(4)]
+                engines = [] if cond == 'tonly' else [Engine(a.engine, a.net, a.hash, a.engine_priority) for _ in range(a.parallel)]
+                tr = fr = []
                 try:
                     smp.tag = tag; tb = time.time()
-                    tr = search_phase(engines, f'go movetime {a.movetime}', 1, a.movetime / 1000 + 60)
-                    fr = search_phase(engines, f'go nodes {a.fixed_nodes}', a.fixed_reps, 120)
+                    if cond == 'tonly': time.sleep(a.train_only_seconds)
+                    else:
+                        tr = search_phase(engines, f'go movetime {a.movetime}', 1, a.movetime / 1000 + 60)
+                        fr = search_phase(engines, f'go nodes {a.fixed_nodes}', a.fixed_reps, 120)
                 finally:
                     smp.tag = None; [e.close() for e in engines]
                 if gl is not None:
                     if not gl.alive(): valid = False; note = 'training process ended before the block ended (raise --steps)'
                     gl.stop()
                 s = smp.summary(tag)
-                if cond == 'gpu' and (s['gpu_mean'] is None or s['gpu_mean'] < a.min_gpu_util): valid = False; note += f' GPU util mean {s["gpu_mean"]} < {a.min_gpu_util}'
+                if cond in ('gpu', 'tonly') and (s['gpu_mean'] is None or s['gpu_mean'] < a.min_gpu_util): valid = False; note += f' GPU util mean {s["gpu_mean"]} < {a.min_gpu_util}'
                 if cond == 'idle' and s['gpu_mean'] is not None and s['gpu_mean'] > 10: note += ' (GPU not idle in an idle block!)'; valid = False
                 nps = [r['nps'] for r in tr if r['nps']]; nodes_s = [r['nodes'] / r['wall_s'] for r in fr if r['nodes'] and r['wall_s'] > 0]
-                result['blocks'].append({'cond': cond, 'valid': valid, 'note': note.strip(), 'nps': nps, 'nodes_per_s': nodes_s, 'sampler': s, 'seconds': round(time.time() - tb, 1), 'raw_time': tr, 'raw_fixed': fr})
-                print(f'block {bi} {cond}: nps median {statistics.median(nps) if nps else None} valid={valid} {note}', flush=True)
+                sps = gl.steps_per_s(tb) if gl is not None else None
+                result['blocks'].append({'cond': cond, 'valid': valid, 'train_steps_per_s': sps, 'note': note.strip(), 'nps': nps, 'nodes_per_s': nodes_s, 'sampler': s, 'seconds': round(time.time() - tb, 1), 'raw_time': tr, 'raw_fixed': fr})
+                print(f'block {bi} {cond}: train steps/s {sps} nps median {statistics.median(nps) if nps else None} valid={valid} {note}', flush=True)
     finally:
         smp.stop_ev.set()
     result['sampler_rows'] = smp.rows; result['analysis'] = analyse(result['blocks'], a.boot)
     (out / 'interference.json').write_text(json.dumps(result, indent=1)); (out / 'interference.md').write_text(markdown(result), encoding='utf-8')
+    if a.apply_policy:
+        an = result['analysis']; fx = an['verdict']['fixed']; tl = an['train']['loss_pct']
+        ok = fx.get('overlap_allowed') is True and tl is not None and tl < a.max_train_loss and not result.get('analysis', {}).get('invalid_blocks')
+        pol = {'gpu_with_selfplay': ok, 'gpu_with_fixed': ok, 'max_cpu_units_with_gpu': a.parallel if ok else 0, 'tc_overlap': False, 'time': time.strftime('%F %T'), 'parallel_engines_measured': a.parallel,
+               'fixed_median_loss_pct': fx.get('median_loss_pct'), 'fixed_ci_upper_pct': fx.get('ci_upper_pct'), 'train_loss_pct': tl, 'tc_verdict': an['verdict']['tc'].get('text'), 'source': str(out / 'interference.json')}
+        (out / 'policy.json').write_text(json.dumps(pol, indent=1)); (Path(a.root) / 'leases').mkdir(exist_ok=True); (Path(a.root) / 'leases' / 'policy.json').write_text(json.dumps(pol, indent=1))
+        print('policy applied:', json.dumps(pol), flush=True)
     print(markdown(result)); return 0
 
 
@@ -327,7 +355,9 @@ def main(argv=None):
     ap.add_argument('--fixed-nodes', type=int, default=25000); ap.add_argument('--fixed-reps', type=int, default=3); ap.add_argument('--hash', type=int, default=64)
     ap.add_argument('--engine-priority', choices=('below', 'normal'), default='below', help='below = like engines started by the orchestrator (inherit below-normal)')
     ap.add_argument('--warmup', type=float, default=60.0); ap.add_argument('--min-gpu-util', type=float, default=40.0); ap.add_argument('--boot', type=int, default=4000)
-    ap.add_argument('--i-have-owner-approval-for-gpu', action='store_true'); ap.add_argument('--check-only', action='store_true'); ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--apply-policy', action='store_true', help='write <root>/leases/policy.json from the verdict (gpu_train may overlap selfplay / cpu_fixed only if the fixed-node verdict is ALLOWED and training loss < --max-train-loss); TC tests are never allowed to overlap'); ap.add_argument('--max-train-loss', type=float, default=40.0)
+    ap.add_argument('--parallel', type=int, default=4, help='concurrent single-thread engines per block (8 = selfplay / fixed-node SPRT load)'); ap.add_argument('--wait-lease', type=int, default=0, help='seconds to queue (FIFO) for the exclusive cpu_tc lease instead of refusing when the machine is busy; 0 = refuse')
+    ap.add_argument('--train-only-seconds', type=int, default=75, help='length of GPU-training-alone blocks (training throughput baseline); 0 = none'); ap.add_argument('--i-have-owner-approval-for-gpu', action='store_true'); ap.add_argument('--check-only', action='store_true'); ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest: return selftest()
     if not a.root: ap.error('--root is required')

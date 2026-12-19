@@ -295,10 +295,21 @@ class Auto:
 
     def side_stages(s, k):
         s.gate(); s.adopt_codex_opts()
-        if s.st.get('promos_since_ext', 0) >= 2 or (s.A / 'EXTERNAL_NOW').exists() or (k >= 6 and not s.st.get('ext_first_done')):
+        mode = s.ext_mode(); ps = s.st.get('promos_since_ext', 0)
+        auto_due = ps >= 2 or (k >= 6 and not s.st.get('ext_first_done'))
+        if (mode == 'auto' and auto_due) or (s.A / 'EXTERNAL_NOW').exists():  # EXTERNAL_NOW = explicit manual request, always honoured
             s.external(k); (s.A / 'EXTERNAL_NOW').unlink(missing_ok=True)
+        elif auto_due and s.st.get('ext_skip_logged') != ps:  # automatic external calibration switched off: the real promotion counter is kept, nothing is reset
+            s.st['ext_skip_logged'] = ps; s.save(); s.L(f'external calibration due (promotions since last external run: {ps}) but automatic trigger is OFF (auto/config.json external_calibration={mode}); counter kept, request manually with auto/EXTERNAL_NOW')
         if s.st['rejects'] >= 2 and not s.st.get('spsa_done') and s.spsa_allowed():
             s.spsa(k)
+
+    def ext_mode(s):
+        """auto/config.json {"external_calibration": "auto"|"off"}; default auto (unchanged behaviour). Read at every use, no restart needed after the first deployment."""
+        try:
+            m = str(json.loads((s.A / 'config.json').read_text()).get('external_calibration', 'auto')).lower()
+            return m if m in ('auto', 'off') else 'auto'
+        except Exception: return 'auto'
 
     def external(s, k):
         ch = s.st['champion']

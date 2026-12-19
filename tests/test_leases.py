@@ -66,7 +66,9 @@ class T(unittest.TestCase):
 
     def test_fixed_coexists_with_gpu_train(self):
         self.assertTrue(nl.acquire(self.d, 'gpu_train', cap=CAP, pid=os.getpid()))
-        self.assertTrue(nl.acquire(self.d, 'cpu_fixed', units=2, cap=CAP, timeout=1, poll=0.05))  # 2+2 <= 4
+        self.assertIsNone(nl.acquire(self.d, 'cpu_fixed', units=2, cap=CAP, timeout=0.3, poll=0.05))  # default policy: no GPU/CPU-fixed overlap until the benchmark justified it
+        (Path(self.d) / 'leases' / 'policy.json').write_text(json.dumps({'gpu_with_fixed': True, 'max_cpu_units_with_gpu': 2}))
+        self.assertTrue(nl.acquire(self.d, 'cpu_fixed', units=2, cap=CAP, timeout=1, poll=0.05))  # 2+2 <= 4 and allowed by policy
         self.assertIsNone(nl.acquire(self.d, 'selfplay', units=2, cap=CAP, timeout=0.3, poll=0.05))  # 6 > 4
 
     def test_fifo_fairness(self):  # holder blocks; waiters queue as tc(first), gpu_train, tc: grants must follow arrival order

@@ -48,7 +48,12 @@ def cause(R):
         sys.path.insert(0, str(Path(__file__).parent)); import n6_leases as nl
         pid = nl.ctl_running(R)
     except Exception: pid = None
-    if pid: return 'tc_or_lock_holder', f'pid {pid} {cmdline(pid)}'
+    if pid:
+        try:  # the orchestrator is queued behind this holder: report it as waiting_for_lease (exclusive TC block = intended, not a fault) with the holder named
+            w = json.loads((A / 'state.json').read_text()).get('waiting_lease')
+            if w: return 'waiting_for_lease', f"orch stage {w.get('stage')} wants {w.get('kind')} {w.get('waited_s')}s; holder pid {pid} {cmdline(pid)}"[:200]
+        except Exception: pass
+        return 'tc_or_lock_holder', f'pid {pid} {cmdline(pid)}'
     try:
         st = json.loads((A / 'state.json').read_text())
         if st.get('blocked') or st.get('halted'): return 'orch_blocked', str(st.get('blocked') or 'halted')[:100]

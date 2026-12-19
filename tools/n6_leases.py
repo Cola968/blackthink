@@ -106,7 +106,18 @@ def reap(R):
     with _Mutex(L): return _reap_locked(L, time.time())
 
 
-def _conflict(a, b, cap): return (a['kind'] == b['kind'] and a['kind'] in SINGLETON) or a['units'] + b['units'] > cap
+# GPU training next to CPU-heavy fixed-node work is allowed only when the interference benchmark justified it (leases/policy.json, written from the measured verdict):
+#   {"gpu_with_selfplay": bool, "gpu_with_fixed": bool, "max_cpu_units_with_gpu": n}; default = no overlap (conservative). cpu_tc is always exclusive (units = cap).
+OVERLAP_KEY = {'selfplay': 'gpu_with_selfplay', 'cpu_fixed': 'gpu_with_fixed'}
+def _policy(L): return _read(Path(L) / 'policy.json') or {}
+def _conflict(a, b, cap, pol=None):
+    if (a['kind'] == b['kind'] and a['kind'] in SINGLETON) or a['units'] + b['units'] > cap: return True
+    if 'gpu_train' in (a['kind'], b['kind']):
+        o = b if a['kind'] == 'gpu_train' else a
+        if o['kind'] in OVERLAP_KEY:
+            pol = pol or {}
+            if not pol.get(OVERLAP_KEY[o['kind']], False) or o['units'] > pol.get('max_cpu_units_with_gpu', 0): return True
+    return False
 
 
 def _can_grant(L, me, now, cap, fair_s):
@@ -115,15 +126,15 @@ def _can_grant(L, me, now, cap, fair_s):
 
 def _blockers(L, me, now, cap, fair_s):
     """Why `me` cannot be granted now: list of dicts {what: lease|budget|ticket|fairness, kind, pid, owner, note, ...}. Empty list = grantable."""
-    out = []
+    out = []; pol = _policy(L)
     held = [d for d in _leases(L) if not (d['pid'] == me['pid'] and d['kind'] == me['kind'])]
     for d in held:
-        if _conflict(d, me, cap): out.append(dict(what='lease', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
+        if _conflict(d, me, cap, pol): out.append(dict(what='lease', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
     if not out and sum(d['units'] for d in held) + me['units'] > cap:  # CPU budget: name the largest holders
         for d in sorted(held, key=lambda d: -d['units'])[:3]: out.append(dict(what='budget', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
     for t in _tickets(L):
         if t['seq'] >= me['seq']: break
-        if _conflict(t, me, cap): out.append(dict(what='ticket', kind=t['kind'], pid=t['pid'], owner=t.get('owner'), note=t.get('note', '')))  # strict FIFO among conflicting tickets
+        if _conflict(t, me, cap, pol): out.append(dict(what='ticket', kind=t['kind'], pid=t['pid'], owner=t.get('owner'), note=t.get('note', '')))  # strict FIFO among conflicting tickets
     if me['kind'] == 'cpu_tc':  # fairness: other work that queued during/after the last TC lease gets a window of fair_s
         st = _state(L); rel = st.get('last_tc_release', 0)
         if now < rel + fair_s and st.get('other_demand_ts', 0) > st.get('last_tc_grant', 0): out.append(dict(what='fairness', kind='cpu_tc', pid=0, owner=None, note='fairness window ends in %ds' % int(rel + fair_s - now)))

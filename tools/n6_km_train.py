@@ -394,7 +394,7 @@ class Exp:
         cmd = train_cmd(PY, REPO / "tools", pk, self.run, 512, self.st.d["epochs"], a.batch, a.lr, a.lr_final, a.lam, a.seed, self.mirror, a.ckpt_every)
         (self.out / "snapshots").mkdir(exist_ok=True)
         for seg in range(a.max_segments):
-            rc = run_child(cmd, self.out / f"train-{self.name}.log", a.limit, a.stall)
+            rc = self.leased("gpu_train", 2, f"km-train-{self.name}", lambda: run_child(cmd, self.out / f"train-{self.name}.log", a.limit, a.stall))
             self.log(f"train segment {seg} rc {rc}")
             ck = self.run / "checkpoint.pt"
             if ck.exists():
@@ -407,8 +407,15 @@ class Exp:
             self.log("segment ended without completion (limit/stall/crash): resuming from checkpoint.pt with the identical command")
         raise SystemExit("training did not finish; rerun this script to resume (state and checkpoint kept)")
 
+    def leased(self, kind, units, note, fn):
+        if not self.a.use_leases: return fn()
+        sys.path.insert(0, r"C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\bt-nr\tools")
+        from n6_leases import Lease
+        with Lease(self.root, kind, units=units, owner="km", note=note, max_hold=4 * 3600):  # waits (FIFO) until granted
+            return fn()
+
     def s_export(self):
-        rc = run_child(export_cmd(PY, REPO / "tools", self.run, self.st.d["pack"], self.bnn, self.q3, self.engine), self.out / f"export-{self.name}.log", 3600, 900)
+        rc = self.leased("export", 1, f"km-export-{self.name}", lambda: run_child(export_cmd(PY, REPO / "tools", self.run, self.st.d["pack"], self.bnn, self.q3, self.engine), self.out / f"export-{self.name}.log", 3600, 900))
         ok, why = (False, f"export rc {rc}")
         if rc == 0 and self.q3.exists() and self.bnn.exists():
             ok, why = gates_ok(json.loads(self.q3.read_text()))
@@ -433,7 +440,7 @@ class Exp:
 
     def main(self):
         a = self.a
-        why = preconditions(self.root, HERE, interval=a.gpu_interval)
+        why = [] if a.use_leases else preconditions(self.root, HERE, interval=a.gpu_interval)  # with --use-leases the lease manager arbitrates (gpu_train lease around training)
         miss, free = self.checks()
         if a.dry_run:
             print(f"[dry-run] variant={self.name} mirror={self.mirror} out={self.out} free={free:.0f} GB")
@@ -483,6 +490,7 @@ def parser():
     p.add_argument("--max-segments", type=int, default=4)
     p.add_argument("--concurrency", type=int, default=3)
     p.add_argument("--gpu-interval", type=float, default=5.0)
+    p.add_argument("--use-leases", action="store_true", help="arbitrate with tools/n6_leases.py (gpu_train 2 units, export 1 unit) instead of the read-only precondition refusal")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--print-plan", action="store_true")
     return p

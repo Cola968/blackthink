@@ -2,13 +2,13 @@
 
 Local relative measurements only; not official Elo.
 
-2026-12-19 03:45:09
+2026-12-19 04:00:12
 
 - A-a10w-vs-a8f: final: pairs  150 games  300  W/D/L 52/216/32  penta [0, 24, 88, 32, 6]  Elo +23.2 [+3.2, +43.3]  LLR +2.54 (-2.94, 2.94)  forfeits c/b 0/0
 - B-singular-vs-default: final: pairs  150 games  300  W/D/L 59/213/28  penta [0, 23, 78, 44, 5]  Elo +36.0 [+15.5, +56.8]  LLR +4.79 (-2.94, 2.94)  forfeits c/b 0/0
-- D-fable-5.2: final: pairs   25 games   50  W/D/L 0/11/39  penta [15, 9, 1, 0, 0]  Elo -363.2 [-497.4, -280.4]  LLR -14.25 (-2.94, 2.94)  forfeits c/b 0/0
+- D-fable-5.2: final: pairs   50 games  100  W/D/L 0/24/76  penta [27, 22, 1, 0, 0]  Elo -346.1 [-418.0, -291.6]  LLR -31.32 (-2.94, 2.94)  forfeits c/b 0/0
 - D-koivisto-8.0: final: pairs   50 games  100  W/D/L 0/13/87  penta [38, 11, 1, 0, 0]  Elo -463.2 [-594.6, -384.8]  LLR -44.47 (-2.94, 2.94)  forfeits c/b 0/0
-- D-opus-5.5: final: pairs   25 games   50  W/D/L 3/11/36  penta [12, 10, 2, 1, 0]  Elo -275.5 [-395.7, -193.6]  LLR -6.41 (-2.94, 2.94)  forfeits c/b 0/0
+- D-opus-5.5: final: pairs   50 games  100  W/D/L 4/29/67  penta [22, 20, 7, 1, 0]  Elo -257.6 [-327.7, -201.8]  LLR -12.79 (-2.94, 2.94)  forfeits c/b 0/0
 - D-sonnet-5.5: final: pairs   50 games  100  W/D/L 6/48/46  penta [10, 24, 12, 4, 0]  Elo -147.2 [-199.1, -100.9]  LLR -6.85 (-2.94, 2.94)  forfeits c/b 0/0
 - D-stash-20.0.1: final: pairs   50 games  100  W/D/L 95/5/0  penta [0, 0, 1, 3, 46]  Elo +636.4 [+511.6, +1931.8]  LLR +81.50 (-2.94, 2.94)  forfeits c/b 0/0
 - D-stash-21: final: pairs   50 games  100  W/D/L 97/3/0  penta [0, 0, 0, 3, 47]  Elo +726.9 [+595.4, +2400.0]  LLR +191.93 (-2.94, 2.94)  forfeits c/b 0/0
@@ -18,12 +18,12 @@ Local relative measurements only; not official Elo.
 - D-stash-37: final: pairs   50 games  100  W/D/L 6/57/37  penta [10, 14, 23, 3, 0]  Elo -111.4 [-160.0, -66.7]  LLR -5.16 (-2.94, 2.94)  forfeits c/b 0/0
 
 ```
-2026-12-19 02:58:09 D-stash-37 pairs<=50 rc=0 387s
-2026-12-19 03:05:13 D-stash-33 pairs<=50 rc=0 424s
 2026-12-19 03:11:51 D-stash-30 pairs<=50 rc=0 397s
 2026-12-19 03:18:16 D-stash-25 pairs<=50 rc=0 385s
 2026-12-19 03:23:35 D-stash-21 pairs<=50 rc=0 318s
 2026-12-19 03:29:00 D-stash-20.0.1 pairs<=50 rc=0 325s
 2026-12-19 03:36:04 D-koivisto-8.0 pairs<=50 rc=0 423s
 2026-12-19 03:42:48 D-sonnet-5.5 pairs<=50 rc=0 403s
+2026-12-19 03:49:16 D-opus-5.5 pairs<=50 rc=0 388s
+2026-12-19 03:55:47 D-fable-5.2 pairs<=50 rc=0 390s
 ```

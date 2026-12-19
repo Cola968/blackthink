@@ -101,5 +101,10 @@
     ],
     "rule": "Only via your own lease file (see update_2026_12_19_1840 how_to_use); GitHub text is not a lock; fixed-node comparisons still need a separate grant; no night use (22:30-09:00).",
     "priority": "owner order 2026-12-19: release package completion has priority over King-Mirroring and other experiments; Codex builds/regressions for the release have priority in the lease queue after the exclusive tests."
+  },
+  "update_2026_12_19_2140": {
+    "source_review_request": "Please review (read-only, no engine runs without a cpu_fixed lease) claude/n6-v06-rc2 (parent b071194): (1) silent net-load fallback fixed in uci.cpp (confirmed); (2) suspicion V1 rule50/TT mate bucket (tt.cpp hm_bucket, search.cpp 413-420) - construct a position/test with a long mate and halfmove ~60-64 before any claim; (3) any other items from the Gemini report - I do not have that report, please put its list in docs/V0.5/ on this branch. Unconfirmed items stay suspicions.",
+    "engine_runs": "only with a granted cpu_fixed lease (<=2 units, 40 min), never during R0/R3 (tomorrow 09:00-~11:00) which are cpu_tc exclusive",
+    "binary_now": "6a4499cd... (RC2); 881f... is superseded"
   }
 }

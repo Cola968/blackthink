@@ -186,3 +186,22 @@ Further static review on the same research branch found two more implementation 
 - **Root effort promotion collision:** NodeTM keyed root effort only by from/to, so underpromotions and queen promotions shared one counter. The key now includes a five-way promotion slot (normal move plus knight/bishop/rook/queen). A regression checks uniqueness and bounds. NodeTM remains off by default; this only corrects its root-share bookkeeping. Commits: `8e946e2` (test first), `c4c46ef`, `959f679`.
 
 These additions are isolated on the research branch; both still require a compile/runtime gate. No production package or champion was altered. CTest/build remain **NOT RUN** pending an authorized CPU window.
+
+
+## Correction History instrumentation prepared — 2026-12-19
+
+A default-off `CorrHistDiag` option now emits one UCI `info string corrhistdiag` after a search. It records application count, summed Q8 contributions from pawn / white and black non-pawn / continuation / optional minor, major and two-ply continuation sources, accepted updates split by LOWER/EXACT/UPPER, residual and depth sums. Counters reset per search. Normal operation does not allocate diagnostic structures or format output; the counters are touched only when the opt-in flag is set and correction history is actually used. This is diagnostic plumbing, not evidence that the learned corrections improve evaluation.
+
+A parity regression compares the same deterministic CorrHist search with telemetry off/on and expects identical best move, score, nodes and PV, plus nonzero emitted counters. It has not been run.
+
+### Candidate readiness for Correction History
+
+- **A:** `CorrHist=0`, unchanged baseline.
+- **B:** RC mode 1; four legacy sources averaged equally, updated from accepted quiet best-move residuals.
+- **C:** Claude's separate branch `claude/n6-corr-history@fb29b9f`, mode 2 pawn-only.
+- **D:** Same separate branch, mode 3 weighted pawn/non-pawn blend; its optional minor table is another factor and should not be bundled into the first mode-3 screen.
+- Modes 2/3 currently have default-parity/smoke evidence only, not a match-strength result. They are not integrated here to avoid duplicating Claude's candidate.
+
+Technical preference for the first screen is **C (pawn-only)** because it isolates a coherent structural key; this is a prioritization hypothesis, not a strength claim. B should remain the direct control so we can separate “correction history” from the design of its sources. E is not justified yet. First collect CorrHistDiag distributions on identical positions and the same A6F network; then a short fixed-node screen; only a viable arm proceeds to an exclusive time-control SPRT. Do not tune against the sealed holdout.
+
+The newer benchmark update does not itself grant this branch a CPU window. The shared coordination file remains unchanged, and no search build, test, match or training process has been started by this branch.

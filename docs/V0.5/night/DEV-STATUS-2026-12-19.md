@@ -1,13 +1,12 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 10:26:21 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 10:41:26 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 29% | GPU 85 %, 119.77 W, 75.90 | C: free 71 GB | flags none | ctl9/RUNNING True
+- CPU 91% | GPU 1 %, 5.19 W, 43.01 | C: free 71 GB | flags none | ctl9/RUNNING True
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-18 21:57:44 selfplay-11 exit 0
 2026-12-18 22:06:45 qc-11 exit 0
 2026-12-18 22:06:47 gen 11 data: {'train_rows': 11358151, 'val_rows': 1272973, 'excluded_or_duplicate': 319054, 'dup_share': 0.0255, 'score_abs_median': 219, 'share_abs_lt100': 0.286, 'share_abs_gt600': 0.167, 'score_mean': 1.9}
 2026-12-18 22:48:52 train-h512-a11 exit 0
@@ -15,17 +14,18 @@
 2026-12-19 10:07:58 export-h512-a11 exit 0
 2026-12-19 10:09:28 sprt-fixed-h512-a11 exit 0
 2026-12-19 10:09:30 gen 11: REJECTED h512-a11: fixed-node SPRT H0; champion stays h512-a10w
+2026-12-19 10:30:31 train-h512-a11w exit 0
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 363cf38 15 minutes ago N6 dev status | 5 |
-| 2 King Mirroring | claude/n6-king-mirror | 4d00a04 19 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
-| 3 Staged Move Picker | claude/n6-staged-picker | 4d00a04 19 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
-| 4 Correction History | claude/n6-corr-history | 4d00a04 19 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 2369324 15 minutes ago N6 dev status | 7 |
+| 2 King Mirroring | claude/n6-king-mirror | 7466339 8 minutes ago NNUE king mirroring: opt-in BT-A2 variant (heade | 0 |
+| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 10 minutes ago Staged move picker (opt-in StagedPicker option, | 0 |
+| 4 Correction History | claude/n6-corr-history | fb29b9f 13 minutes ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor)  | 0 |
 | 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 19 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
-| 7 SPSA | claude/n6-spsa | 363cf38 15 minutes ago N6 dev status | 0 |
+| 7 SPSA | claude/n6-spsa | be2001c 14 minutes ago N6: SPSA tuner (seeded, checkpoint/resume, dry- | 0 |
 
 Agents (sonnet, own worktrees, correctness only, no SPRT/GPU): 2 King Mirroring, 3 Staged Picker, 4 Corr History, 7 SPSA - started 2026-12-19 ~10:25. Areas 6 (H768/H1024 analysis) and 8 (profiling/QA) queued until an agent finishes (capacity/cost). Area 1 = orchestrator chain Gen11 (a11 rejected 10:09; W/F variants running), Area 5 = queue3 (LMRDiv=175, FutMargin=85 on A10W+Singular, fixed-node then 10+0.1).
 

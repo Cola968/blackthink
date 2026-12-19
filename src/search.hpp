@@ -58,6 +58,8 @@ struct SearchParams {
   int fut_lmr = 0;       // 1: quiet futility uses the LMR-reduced depth (depth - lmr_[depth][i], >=1) instead of the raw depth
   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
   int tt_eval = 0;       // 1: a non-mate hash score with a bound pointing beyond the static eval replaces it for pruning decisions (TT layout unchanged, score only)
+  int capture_lmr = 0;   // Experimental: reduce only late, non-PV, non-checking captures with negative SEE; capped at one ply.
+  int capture_lmr_trace = 0; // Emit an info string with actual CaptureLMR reductions; diagnostic only.
   int improving_fallback = 0; // 1: improving compares with the node four plies back when the node two plies back was in check
   int qstale_lazy = 0;  // 1: quiescence skips the per-node stalemate probe while the side to move still has non-pawn material
   int tm_stop_pct = 50;  // TMStopPct: an iteration is not started once elapsed >= soft * pct/100 * scale (50 = RC1 behaviour, i.e. half of the soft budget)
@@ -158,6 +160,7 @@ class Search {
   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
+  std::uint64_t capture_lmr_reductions_ = 0;
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};

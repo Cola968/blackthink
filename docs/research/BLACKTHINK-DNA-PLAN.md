@@ -52,3 +52,38 @@ Acceptance of any later style candidate (both required): (a) strength vs the unc
 No competing load with Gen12/13, King Mirroring, release tests or the quiet-night profile; analysis runs only in free windows, ≤1 thread, memory limit (hard cap, pause on low free RAM),
 results cached incrementally under `gen2-run/dna/` (new directory; existing reference data never modified); no foreign nets, labels or training data; Stash/other engines only as opponents already present in our own match PGNs.
 Report: `docs/research/BLACKTHINK-DNA.md` with machine-readable measurements (`dna-metrics.json`) and a style-profile chart – written after the data exist; every statement is tied to a number with n and interval or marked as a hypothesis.
+
+---
+# Extension 2026-12-19 (owner order): natural move preferences among near-equal alternatives
+Still **plan only**. No measurement exists yet; nothing below is a result.
+
+## E1 – Reconstruct engine/net identity of the existing PGNs (part of Phase 1, after overlap study A and the listening test)
+Sources, in order of reliability: (1) SPRT state/JSONL and the orchestrator state (`auto/state.json`, `results.jsonl`: candidate/baseline names, bnn hashes `C['sha256']`, champion at the time),
+(2) match manifests / command lines in logs (`auto-*.log`, `queue6/*.out`, `calib-night-*` manifests), (3) file names (`<cand>-vs-<base>[-stc].pgn`), (4) file timestamps vs champion history.
+A game gets an identity only if ≥2 independent sources agree; otherwise it is listed in a separate **"unassigned"** table and excluded from per-generation numbers.
+Output: `gen2-run/dna/identity-map.json` (file → candidate, baseline, bnn sha256, TC/nodes, opening set, evidence list, confidence A/B/unassigned).
+
+## E2 – Controlled position-preference experiment (pilot first, low priority)
+Sample: reproducible set of up to 5,000 positions (seeded, recorded FEN list + selection script) drawn only from our own match/selfplay data **excluding every holdout position (504/515/sealed 600/512-study)**,
+stratified by phase (opening/middlegame/endgame by material), material balance (equal / ±1 pawn / ±minor), king safety (castled same/opposite side), queens on/off, and pawn structure (open/closed by pawn count on centre files).
+Engines/nets (same positions, same node budget, single thread, same hash): N5.1, H512-25M, H512-C4, earlier selfplay generations (A8F, A10W, A11W), the current confirmed champion, Gen12 only after successful validation.
+Method: per position and net a fixed-node MultiPV search (analysis only) gives the candidate moves and their scores; the **independent reference value** for "near-equal" is the score of a reference engine search used strictly for analysis, never as training data
+(Stash is already allowed as opponent; here only as an *analysis oracle*, no labels leave the analysis directory; to be confirmed against the data policy before the pilot). Near-equal set = moves within 10 / 20 / 30 cp of the reference best move.
+Per net: which near-equal alternative it plays (its own choice at the same budget), compared with the other nets and with the reference engine's own preference. Preference features of a played move versus the other near-equal moves:
+capture / quiet, sacrifice-like (static material deficit after exchange ≤ -1 / ≤ -3), check, king-zone attacks added, piece mobility/space delta, centralisation, pawn push, trade offered (queen/minor/rook), prophylactic (reduces opponent's best-reply mobility or
+attacked squares), simplifying vs complicating (change in legal-move count and number of candidate moves within 30 cp). Statistic: odds ratio of choosing the feature when available, with bootstrap CI over positions (positions as the resampling unit), per stratum.
+Cautions written into the report: a sacrifice is not automatically aggressive (compensation may be static), a queen trade is not automatically defensive (it may enter a winning ending); each trait is therefore reported as its own feature, and **composite "aggression" scores are not produced** unless validated against these separate features.
+Resource estimate: by a small pilot only (e.g. 200 positions × 3 nets, 2 s or fixed nodes with MultiPV 6) inside a CPU window granted by the resource manager; then positions/hour and the extrapolation to 5,000 × nets is reported before anything bigger runs.
+No deep reanalysis during training / selfplay / benchmark phases; never at night.
+
+## E3 – Personality questions (answered only where data support it)
+Per generation (A8F → A10W → A11W → A12): trend of each separate feature of E2 and of the Phase-2 PGN metrics, with n and intervals; separate table "same stratum only".
+Questions: more aggressive or more cautious; long-term positional sacrifices (class-3 "compensated" candidates, flagged uncertain); initiative vs material; behaviour in complex positions (candidates within 30 cp, legal-move count);
+recognisable own style (does a classifier on E2 feature vectors separate our nets from other engines better than chance, cross-validated by position set; reported as AUC with CI); difference to other strong engines (reference engine and the nets above);
+human-type comparison **only qualitative and labelled as hypothesis** if features allow it.
+
+## E4 – Optional telemetry for future matches (design only; default off)
+Per game a sidecar record next to the PGN (`<pgn>.meta.json`, one line per game): engine exe sha256, UCI options, net sha256, TC / node limit, opening index, colour, result, termination.
+Per move (cheap, from the normal search output, no extra search): depth, seldepth, nodes, score, time, PV first move. Optional PGN comments `{+0.35/18}`; this exists already in cutechess-style PGN output and costs nothing.
+**No MultiPV, no additional searches during strength tests.** Near-equal alternatives are only obtained in separate offline analysis (E2) from stored FENs. Implementation would be a tool-side change (sprt.py / selfplay PGN writer), not an engine change;
+it needs its own validation that results and NPS are unchanged. Proposal only; not implemented.

@@ -1,9 +1,9 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 00:27:57 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 00:43:02 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 1% | GPU 0 %, 4.46 W, 43.01 | C: free 64 GB | flags none | ctl9/RUNNING False
-- no-progress checks in a row: 8 (alarm at 3)
+- CPU 4% | GPU 0 %, 4.48 W, 42.93 | C: free 64 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 9 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
@@ -19,18 +19,18 @@
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 28 samples, GPU idle 28 (28 min at 60 s sampling)
-  tc_or_lock_holder                    28 min
+idle-20261220.csv: 42 samples, GPU idle 42 (42 min at 60 s sampling)
+  tc_or_lock_holder                    42 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | c0893c6 11 minutes ago Calibration scripts (500 + 1000 games), referen | 2 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 777e52e 12 minutes ago Calibration 2: deadline 09:20 (owner extension) | 2 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 11 hours ago N6: km train runner --use-leases (gpu_train/expor | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 14 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 14 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) co | 0 |
-| 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 33 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
+| 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 34 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
 | 7 SPSA | claude/n6-spsa | be2001c 14 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-ru | 0 |
 | 6 H768/H1024 | claude/n6-big-nnue | 4521254 14 hours ago N6: runtime hidden size up to 1024 (H512 bit-iden | 3 |
 | 8 QA/Perf | claude/n6-qa-perf | 37596ed 14 hours ago N6 QA/perf tooling: regression harness, profiler, | 0 |

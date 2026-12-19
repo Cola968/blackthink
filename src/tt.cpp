@@ -89,4 +89,9 @@ int score_from_tt(int score, int ply) {
   if (score <= -VALUE_MATE_BOUND) return score + ply;
   return score;
 }
+
+bool tt_mate_usable(int stored, int halfmove) {
+  const int a = stored < 0 ? -stored : stored;
+  return a < VALUE_MATE_BOUND || halfmove + (VALUE_MATE - a) < 100;
+}
 }  // namespace bt

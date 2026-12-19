@@ -415,7 +415,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
     tt_score = ts;
-    if (!params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth &&
+    if (!params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth && tt_mate_usable(e.score, pos_.halfmove) &&
         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
       return (params.lite_legal || has_legal_move(pos_, in_check)) ? ts : in_check ? -VALUE_MATE + ply : 0;
   }

@@ -56,4 +56,8 @@ class TranspositionTable {
 // Mate scores are path dependent: convert "mate in N from the root" <-> "from this node".
 int score_to_tt(int score, int ply);
 int score_from_tt(int score, int ply);
+// A mate score read from the table is only usable if the mating line ends before the 50-move draw: entries with halfmove < 64 share one
+// bucket (hm_bucket), so a long mate found at a low clock must not be reused near the 100-halfmove boundary.
+// `stored` is the node-relative score as kept in the table (TTEntry::score): the mate distance from THIS node is VALUE_MATE - |stored|.
+bool tt_mate_usable(int stored, int halfmove);
 }  // namespace bt

@@ -26,7 +26,7 @@ GOOD = {
 
 class ReleasePackageGates(unittest.TestCase):
     def test_handshake_option_default_parser(self):
-        transcript = "id name Blackthink\\noption name Singular type spin default 1 min 0 max 1\\nuciok\\n"
+        transcript = "id name Blackthink" + chr(10) + "option name Singular type spin default 1 min 0 max 1" + chr(10) + "uciok" + chr(10)
         self.assertEqual(PACKAGER.uci_option_default(transcript, "Singular"), "1")
         self.assertIsNone(PACKAGER.uci_option_default(transcript, "Missing"))
 

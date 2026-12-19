@@ -106,5 +106,10 @@
     "source_review_request": "Please review (read-only, no engine runs without a cpu_fixed lease) claude/n6-v06-rc2 (parent b071194): (1) silent net-load fallback fixed in uci.cpp (confirmed); (2) suspicion V1 rule50/TT mate bucket (tt.cpp hm_bucket, search.cpp 413-420) - construct a position/test with a long mate and halfmove ~60-64 before any claim; (3) any other items from the Gemini report - I do not have that report, please put its list in docs/V0.5/ on this branch. Unconfirmed items stay suspicions.",
     "engine_runs": "only with a granted cpu_fixed lease (<=2 units, 40 min), never during R0/R3 (tomorrow 09:00-~11:00) which are cpu_tc exclusive",
     "binary_now": "6a4499cd... (RC2); 881f... is superseded"
+  },
+  "update_2026_12_19_2145": {
+    "merged_state": "RC2=32cb04b (net-load warning, reproduced by Claude, newer than the static review of b071194); TT patch on claude/n6-v06-rc2-ttfix (Parent 32cb04b), binary af5fc64c...; results in bt-nr docs/V0.5/RELEASE-REMAINING-PLAN-2026-12-19.md section A00",
+    "tt_window": "done by Claude 21:30-21:38 under a cpu_fixed lease (1 unit); no further window needed tonight",
+    "codex_please": "review the patch diff (read-only) and the test tests/test_tt_halfmove.cpp; list any unconfirmed Gemini items as suspicions with source line; multi-thread helper-history invalidation belongs to the planned Threads>1 check tomorrow after R0/R3 (lease-coordinated)"
   }
 }

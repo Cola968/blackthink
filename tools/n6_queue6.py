@@ -25,7 +25,8 @@ def run(tag, cexe, copts, bexe, bopts, pairs):
     (Q/f'{tag}.done').write_text(fin[-1] if fin else '?'); L(f'done {tag}: {fin[-1] if fin else "?"}'); open(Q/'results.jsonl', 'a').write(json.dumps({'tag': tag, 'final': fin[-1] if fin else None}) + '\n')
 nA11 = f'EvalFile={CH/"h512-a11w.bnn"}'; nA10 = f'EvalFile={CH/"h512-a10w.bnn"}'; nA8F = f'EvalFile={CH/"h512-a8f.bnn"}'
 run('t1-a11w-vs-a10w', EXE, [nA11, 'Singular=1'], EXE, [nA10, 'Singular=1'], 300)
+run('t0-a11w-vs-a8f', EXE, [nA11], EXE, [nA8F], 200)   # clean (exclusive) direct confirmation of the orchestrator's 'confirmed' champion label (the 12:33 run was contaminated)
 run('t2-rc-vs-a8f', EXE, [nA10, 'Singular=1'], EXE, [nA8F], 150)
 run('t3-rc-vs-n51', EXE, [nA10, 'Singular=1'], N51D/'blackthink-n51.exe', [f'EvalFile={N51D/"C_R2-calibrated.bnn"}'], 100)
-run('t4-sing-vs-combo', EXE, [nA10, 'Singular=1'], EXE, [nA10, 'Singular=1', 'IIR=1', 'BadCaptOrder=2'], 400)
+if len(sys.argv) > 1 and sys.argv[1] == '--with-t4': run('t4-sing-vs-combo', EXE, [nA10, 'Singular=1'], EXE, [nA10, 'Singular=1', 'IIR=1', 'BadCaptOrder=2'], 400)
 L('queue finished')

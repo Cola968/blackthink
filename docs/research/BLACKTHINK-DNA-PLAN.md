@@ -87,3 +87,8 @@ Per game a sidecar record next to the PGN (`<pgn>.meta.json`, one line per game)
 Per move (cheap, from the normal search output, no extra search): depth, seldepth, nodes, score, time, PV first move. Optional PGN comments `{+0.35/18}`; this exists already in cutechess-style PGN output and costs nothing.
 **No MultiPV, no additional searches during strength tests.** Near-equal alternatives are only obtained in separate offline analysis (E2) from stored FENs. Implementation would be a tool-side change (sprt.py / selfplay PGN writer), not an engine change;
 it needs its own validation that results and NPS are unchanged. Proposal only; not implemented.
+
+## Approval and data separation (owner, 2026-12-19)
+Stash is explicitly approved as an independent **analysis tool for the Blackthink DNA investigation only**. It is forbidden to carry any Stash evaluation, weight, search result or move recommendation into training data,
+teacher labels or NNUE training. Technical separation: all analysis outputs live under `gen2-run/dna/` (never under a pack, `pack-auto-*`, selfplay or champion directory); the training pipeline (`n6_gen2_auto.py`, `nnue_train.py`, pack builders) never reads that directory;
+analysis records carry the tag `analysis_only` and Stash's executable hash. Organisational: DNA results are used for diagnosis and hypotheses only.

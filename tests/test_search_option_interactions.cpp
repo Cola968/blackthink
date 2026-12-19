@@ -19,6 +19,10 @@ struct SearchTestAccess {
     const int victim = move.flags() == EP_CAPTURE ? PAWN : type_of(position.piece_on(move.to()));
     search.capt_hist_[position.piece_on(move.from())][move.to()][victim] = std::int16_t(value);
   }
+
+  static bool correction_update_allowed(const Search& search, bool has_excl) {
+    return Search::correction_update_allowed(has_excl, search.params.corr_excl);
+  }
 };
 }  // namespace bt
 
@@ -97,6 +101,17 @@ int main() {
       check(positive_score < 0, "BadCaptOrder=2 capture remains below quiet-move categories");
     }
   }
+
+  // CorrExcl must control only excluded-search learning while preserving the old
+  // default behavior (singular-exclusion updates are suppressed unless explicitly allowed).
+  Search default_corr_exclusion;
+  check(default_corr_exclusion.params.corr_excl == 1 &&
+            !SearchTestAccess::correction_update_allowed(default_corr_exclusion, true) &&
+            SearchTestAccess::correction_update_allowed(default_corr_exclusion, false),
+        "CorrExcl default preserves exclusion of singular-search updates");
+  default_corr_exclusion.params.corr_excl = 0;
+  check(SearchTestAccess::correction_update_allowed(default_corr_exclusion, true),
+        "CorrExcl=0 explicitly allows excluded-search correction updates");
 
   // With both options off, stored history must not affect the release default.
   Search default_a, default_b;

@@ -1,0 +1,74 @@
+{
+ "zangdar-2.30": {
+  "exe": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\ext-engines\\calib2\\zangdar-2.30\\Zangdar-2.30-avx2.exe",
+  "exe_sha256": "ae1c5f19903d21429112ef860c922f9e0ffa7c3da316ef1a7c37285c8c0f97ee",
+  "id": [
+   "id name Zangdar 2.30",
+   "id author Philippe Chevalier"
+  ],
+  "has_Hash": true,
+  "has_Threads": true,
+  "readyok": true,
+  "bestmove": "bestmove e2e4"
+ },
+ "drofa-4.1.0": {
+  "exe": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\ext-engines\\calib2\\drofa-4.1.0\\x\\Drofa_popcnt.exe",
+  "exe_sha256": "e9b05e2b28e21c3252d5d56189767f663589ad88632e361ef74e28463a849aab",
+  "id": [
+   "id name Drofa 4.1.0",
+   "id author Rhys Rustad-Elliott and Alexander Litov"
+  ],
+  "has_Hash": true,
+  "has_Threads": true,
+  "readyok": true,
+  "bestmove": "bestmove e2e4"
+ },
+ "cadie-2.1": {
+  "exe": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\ext-engines\\calib2\\cadie-2.1\\Cadie_2.1_avx2.exe",
+  "exe_sha256": "b28276281dc57ea9334cce326e8a4b8681ac79659415d277de2ad94b45aa3d51",
+  "id": [
+   "id name Cadie 2.1",
+   "id author Martin Wyngaarden"
+  ],
+  "has_Hash": true,
+  "has_Threads": false,
+  "readyok": true,
+  "bestmove": "bestmove e2e4"
+ },
+ "blackmarlin-5.0": {
+  "exe": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\ext-engines\\calib2\\blackmarlin-5.0\\blackmarlin-windows-popcnt-avx2.exe",
+  "exe_sha256": "18e54ac51266d7c52ded74de5bc7c69d42d67b49919a72024bcb02cdee1142b1",
+  "id": [
+   "id name Black Marlin 5.0",
+   "id author Doruk S."
+  ],
+  "has_Hash": true,
+  "has_Threads": true,
+  "readyok": true,
+  "bestmove": "bestmove g1f3"
+ },
+ "princhess-0.19.0": {
+  "exe": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\ext-engines\\calib2\\princhess-0.19.0\\princhess.exe",
+  "exe_sha256": "8821816d04916e987f3c9ae0ca3f9eadd4bbac4052402c75d9e067dc9c53a3d8",
+  "id": [
+   "id name Princhess 0.19.0",
+   "id author Princess Lana"
+  ],
+  "has_Hash": true,
+  "has_Threads": true,
+  "readyok": true,
+  "bestmove": "bestmove e2e4"
+ },
+ "nalwald-18": {
+  "exe": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\ext-engines\\calib2\\nalwald-18\\Nalwald-18-modern.exe",
+  "exe_sha256": "193cb85d2e890d75009a460980e4c532bdd8c1327c7dfb3752bcdcb9f70e5a25",
+  "id": [
+   "id name Nalwald 18",
+   "id author Jost Triller"
+  ],
+  "has_Hash": true,
+  "has_Threads": true,
+  "readyok": true,
+  "bestmove": "bestmove e2e4"
+ }
+}

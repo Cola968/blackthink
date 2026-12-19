@@ -1,80 +1,97 @@
 #!/usr/bin/env python3
-"""Quiet overnight external calibration (owner order 2026-12-18 23:xx).
-Phases: A a10w vs a8f (10+0.1, confirm), B Singular on a10w, FREEZE (exe+net+options+sha256), D round-robin vs external engines
-in chunks of 25 pairs (resumable via sprt --state) until the hard deadline. Max 4 concurrent games, 1 thread/engine, below-normal priority.
-Measurements only: never promotes, never touches A8F / champion files. Holds ctl9/RUNNING (own pid)."""
-import json, re, subprocess, sys, time, os, ctypes, threading, hashlib, shutil
+"""CALIBRATION 2 (owner full release 2026-12-20 ~00:00): independent references with CCRL-Blitz ratings, waits for calib-night500/DONE.txt, then 100 pairs (200 games) per engine = 1000 games, then fixed-size extra rounds of 20 pairs per engine (decided now, independent of results) while a full round is projected to finish before 08:30.
+Original header: Night quick calibration (owner release 2026-12-19 ~23:25): Blackthink (frozen package exe af5fc64c + A11W, copied to calib-night500/) vs 5 independent reference engines, 100 games each (50 paired openings, both colours),
+10+0.1, concurrency 2 for the whole night (never raised), Threads=1, Hash=64, one exclusive cpu_tc lease, night CPU mask (CPUs 4-9), CPU guard 40 %, hard stop 08:40, snapshots every 20 min,
+resumable (state/pgn per engine). PRELIMINARY ESTIMATE ONLY. Usage: n6_night_calib500.py [--report]"""
+import argparse, csv, hashlib, json, math, os, re, shutil, subprocess, sys, threading, time, datetime as dt
 from pathlib import Path
-sys.path.insert(0, r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\bt-nr\tools')
-from n6_ctl_guard import acquire_ctl, release_ctl
-W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W/'gen2-run'; D = R/'calib-night-20261218'; D.mkdir(exist_ok=True)
-NR = W/'bt-nr'
-PY = str(W/'pytorch-v05-cu132/Scripts/python.exe'); EXE_SRC = W/'s1-build/bt-s1-q.exe'
-OPEN = str(W/'blackthink-n4-rapid-iteration/tools/openings/balanced_8ply.txt')
-DEADLINE = time.mktime(time.strptime(time.strftime('%Y-%m-%d') + ' 09:45', '%Y-%m-%d %H:%M'))
-if DEADLINE < time.time(): DEADLINE += 86400
-CONC = 4
-ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)  # BELOW_NORMAL, inherited by children
-def L(m):
-    with open(D/'driver.log', 'a') as f: f.write(time.strftime('%F %T ') + m + '\n')
-def sha(p):
-    h = hashlib.sha256()
-    with open(p, 'rb') as f:
-        for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
-    return h.hexdigest()
-def final(tag):
-    try:
-        t = (D/f'{tag}.log').read_text().splitlines(); l = [x for x in t if x.startswith('final')][-1]
-        return l, float(re.search(r'Elo ([+-][\d.]+)', l).group(1))
-    except Exception: return None, None
-def match(tag, exe, copts, opp, bopts, pairs):
-    cmd = [PY, '-u', str(NR/'tools/sprt.py'), '--candidate', str(exe), '--baseline', str(opp), '--tc', '10+0.1', '--concurrency', str(CONC),
-           '--max-pairs', str(pairs), '--no-sprt-stop', '--openings', OPEN, '--pgn', str(D/f'{tag}.pgn'), '--state', str(D/f'{tag}.state.jsonl')]
-    for o in copts: cmd += ['--cand-opt', o]
-    for o in bopts: cmd += ['--base-opt', o]
-    t0 = time.time()
-    with open(D/f'{tag}.log', 'a') as f: rc = subprocess.call(cmd, cwd=str(NR), stdout=f, stderr=subprocess.STDOUT)
-    L(f'{tag} pairs<={pairs} rc={rc} {int(time.time()-t0)}s')
-# ---- telemetry + 15-min GitHub status ----
-def telem():
-    while True:
-        try:
-            g = subprocess.run(['nvidia-smi', '--query-gpu=utilization.gpu,power.draw,temperature.gpu', '--format=csv,noheader'], capture_output=True, text=True).stdout.strip()
-            c = subprocess.run(['powershell', '-NoProfile', '-Command', '(Get-CimInstance Win32_Processor).LoadPercentage'], capture_output=True, text=True).stdout.strip()
-            open(D/'telemetry.csv', 'a').write(f'{time.strftime("%F %T")},cpu%={c},gpu={g}\n')
-        except Exception: pass
-        time.sleep(300)
-def status_push():
-    doc = NR/'docs/V0.5/night/CALIB-STATUS-2026-12-18.md'
-    while True:
-        time.sleep(900)
-        try:
-            rows = []
-            for p in sorted(D.glob('*.log')):
-                if p.name == 'driver.log': continue
-                l, e = final(p.stem); rows.append(f'- {p.stem}: {l or "running / no final yet"}')
-            tail = '\n'.join((D/'driver.log').read_text().splitlines()[-8:])
-            doc.write_text('# Overnight calibration status (auto, every 15 min)\n\nLocal relative measurements only; not official Elo.\n\n' + time.strftime('%F %T') + '\n\n' + '\n'.join(rows) + '\n\n```\n' + tail + '\n```\n', encoding='utf-8')
-            msg = 'N6 night calibration status\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_0114tTx2JU6CRNBsoruZ41dc'
-            subprocess.run(['git', 'add', str(doc)], cwd=str(NR)); subprocess.run(['git', 'commit', '-q', '-m', msg, '--', str(doc)], cwd=str(NR))
-            subprocess.run(['git', 'push', '-q', 'origin', 'claude/n6-nnue-repair'], cwd=str(NR))
-        except Exception as e: L(f'status_push error {e}')
-acquire_ctl(R); L('lock acquired; deadline ' + time.strftime('%F %T', time.localtime(DEADLINE)))
-threading.Thread(target=telem, daemon=True).start(); threading.Thread(target=status_push, daemon=True).start()
-try:
-    A8F = R/'champions/h512-a8f.bnn'; A10W = R/'champions/h512-a10w.bnn'
-    base = ['Hash=64', 'Threads=1']
-    EXE = D/'blackthink-frozen.exe'
-    if not EXE.exists(): shutil.copy2(EXE_SRC, EXE)
-    man = json.loads((D/'MANIFEST.json').read_text()); copts = man['options']; assert sha(EXE) == man['exe_sha256'] and sha(Path(man['net'])) == man['net_sha256']; L('extension: frozen manifest verified')
-    # D: round-robin chunks
-    E = W/'ext-engines'; RES = E/'llm-repos/chess-engine-benchmark/chess-engine-benchmark-main/resources/engines'
-    opps = [(f'stash-{v}', RES/f'stash-{v}.0-windows-x86_64-bmi2.exe') for v in ('33', '37', '30')] + [(n, E/f'llm/{n}.exe') for n in ('sonnet-5.5', 'opus-5.5')]
-    json.dump({n: {'path': str(p), 'sha256': sha(p) if p.exists() else None} for n, p in opps}, open(D/'opponents-ext2.json', 'w'), indent=1)
-    for target in (125, 150):
-        for n, p in opps:
-            if time.time() > DEADLINE - 600: L('deadline reached'); raise SystemExit
-            if p.exists(): match('D-' + n, EXE, copts, p, ['Hash=64'] if n in ('stash-21', 'stash-20.0.1') else base, target)  # no Threads option in these (sprt hung on it)
-    L('calibration finished')
-finally:
-    release_ctl(R); L('lock released')
+W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; D = R / 'calib-night-b'; sys.path.insert(0, str(W / 'bt-nr' / 'tools'))
+EXE_DIR = W / 'ext-engines' / 'llm-repos' / 'chess-engine-benchmark' / 'chess-engine-benchmark-main' / 'resources' / 'engines'
+C2 = W / 'ext-engines' / 'calib2'
+REFS = [('zangdar-2.30', C2 / 'zangdar-2.30' / 'Zangdar-2.30-avx2.exe'), ('drofa-4.1.0', C2 / 'drofa-4.1.0' / 'x' / 'Drofa_popcnt.exe'), ('cadie-2.1', C2 / 'cadie-2.1' / 'Cadie_2.1_avx2.exe'),
+        ('blackmarlin-5.0', C2 / 'blackmarlin-5.0' / 'blackmarlin-windows-popcnt-avx2.exe'), ('princhess-0.19.0', C2 / 'princhess-0.19.0' / 'princhess.exe')]
+NOTHREADS = {'cadie-2.1'}   # engine has no Threads option
+STARTS = {n: 50 + 62 * k for k, (n, _) in enumerate(REFS)}   # opening offsets: distinct from calibration 1 (0-49), 100 consecutive each
+EXTRA = 20
+PAIRS = 100; DEADLINE = dt.time(8, 40); OPEN = str(W / 'blackthink-n4-rapid-iteration' / 'tools' / 'openings' / 'balanced_8ply.txt')
+def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def analyse(state):
+    pts = []; fc = fb = 0; w = d = l = 0
+    for line in Path(state).read_text().splitlines() if Path(state).exists() else []:
+        j = json.loads(line); gp = j['game_points']; pts.append(sum(gp) / 2.0)   # pair score of the candidate in [0,1]
+        for g in gp: w += g == 1; d += g == 0.5; l += g == 0
+        fc += sum(1 for x in j.get('forfeits', []) if x and x[0] == 'candidate') if j.get('forfeits') else 0
+    n = len(pts)
+    if n == 0: return {'pairs': 0}
+    m = sum(pts) / n; var = sum((x - m) ** 2 for x in pts) / max(1, n - 1); se = math.sqrt(var / n)
+    el = lambda s: 400 * math.log10(max(1e-6, s) / max(1e-6, 1 - s)); s0 = min(0.999, max(0.001, m))
+    return {'pairs': n, 'games': 2 * n, 'W': w, 'D': d, 'L': l, 'score': round(m, 4), 'elo': round(el(s0), 1), 'lo': round(el(max(0.001, m - 1.96 * se)), 1), 'hi': round(el(min(0.999, m + 1.96 * se)), 1), 'forfeit_events_raw': fc}
+def write_snapshot(tag):
+    s = {name: analyse(D / f'{name}.state.jsonl') for name, _ in REFS}; s['time'] = time.strftime('%F %T'); (D / f'snapshot-{tag}.json').write_text(json.dumps(s, indent=1)); (D / 'snapshot-latest.json').write_text(json.dumps(s, indent=1)); return s
+def main():
+    from n6_leases import Lease; import n6_night_quiet as nq
+    D.mkdir(exist_ok=True); bt = D / 'blackthink.exe'
+    while not (R / 'calib-night500' / 'DONE.txt').exists():
+        if dt.datetime.now().time() >= dt.time(8, 30) and dt.datetime.now().time() < dt.time(12): (D / 'DONE.txt').write_text('never started: deadline'); return
+        time.sleep(30)
+    ol = [l for l in open(OPEN) if l.strip() and not l.startswith('#')]
+    for n, _ in REFS: (D / f'openings-{n}.txt').write_text(''.join(ol[(STARTS[n] + i) % len(ol)] if ol[(STARTS[n] + i) % len(ol)].endswith('\n') else ol[(STARTS[n] + i) % len(ol)] + '\n' for i in range(len(ol))))
+    if not bt.exists():
+        shutil.copyfile(R / 'calib-night500' / 'blackthink.exe', bt); shutil.copyfile(R / 'calib-night500' / 'blackthink.bnn', D / 'blackthink.bnn')
+    meta = {'sources': json.loads((C2 / 'sources.json').read_text()), 'handshake': json.loads((C2 / 'handshake.json').read_text()), 'blackthink_exe': sha(bt), 'blackthink_net': sha(D / 'blackthink.bnn'), 'id_name_of_exe': 'Blackthink 0.4 (pre-rename build af5fc64c; same search/net as 0.6.0)', 'tc': '10+0.1', 'concurrency': 2, 'threads': 1, 'hash_mb': 64, 'pairs_per_engine_main': PAIRS, 'extra_round_pairs_per_engine': EXTRA, 'opening_offsets': STARTS,
+            'engines': {n: {'path': str(p), 'sha256': sha(p)} for n, p in REFS}}
+    (D / 'engines.json').write_text(json.dumps(meta, indent=1))
+    now = dt.datetime.now(); end = dt.datetime.combine(now.date() if now.time() < DEADLINE else now.date() + dt.timedelta(days=1), DEADLINE)
+    cm = nq.CpuMeter(); stop = {'why': None}; cur = {'p': None}; cpu_hist = []
+    def log(m): (D / 'driver.log').open('a').write(time.strftime('%F %T ') + m + '\n')
+    def killproc():
+        p = cur['p']
+        if p and p.poll() is None: subprocess.run(['taskkill', '/T', '/F', '/PID', str(p.pid)], capture_output=True)
+    def monitor():
+        last_snap = time.time(); f = open(D / 'hw.csv', 'a'); wr = csv.writer(f)
+        if f.tell() == 0: wr.writerow(['time', 'cpu_pct', 'gpu_temp', 'gpu_w', 'gpu_fan', 'gpu_util'])
+        while not stop['why']:
+            c = cm.pct(); cpu_hist.append(c); g = [x.strip() for x in subprocess.run(['nvidia-smi', '--query-gpu=temperature.gpu,power.draw,fan.speed,utilization.gpu', '--format=csv,noheader,nounits'], capture_output=True, text=True).stdout.strip().split(',')]
+            wr.writerow([time.strftime('%H:%M:%S'), round(c, 1), *g]); f.flush()
+            p = cur['p']
+            if p and p.poll() is None:
+                try:
+                    for pid in nq.descendants(p.pid) + [p.pid]: nq.set_affinity(pid, 0x3F0)
+                except Exception: pass
+            if len(cpu_hist) >= 24 and sum(cpu_hist[-24:]) / 24 > 40: stop['why'] = 'CPU average over 2 min above 40 %'
+            try:
+                nqj = json.loads((R / 'auto' / 'night_quiet.json').read_text(encoding='utf-8-sig'))
+                if nqj.get('fallback'): stop['why'] = 'night profile fallback flag'
+            except Exception: pass
+            if dt.datetime.now() >= end: stop['why'] = 'deadline 08:40'
+            if g and g[2].replace('.', '').isdigit() and float(g[2]) > 45: stop['why'] = 'GPU fan above 45 %'
+            if time.time() - last_snap >= 1200: write_snapshot(time.strftime('%H%M')); last_snap = time.time(); log('snapshot saved')
+            if stop['why']: killproc(); log('STOP: ' + stop['why'])
+            time.sleep(5)
+    threading.Thread(target=monitor, daemon=True).start()
+    with Lease(R, 'cpu_tc', owner='night_calib500', note='night quick calibration 500 games (owner released)', max_hold=11 * 3600, timeout=3600):
+        log('start; lease held; deadline ' + str(end))
+        target = PAIRS; round_s = None
+        while not stop['why']:
+            t_round = time.time()
+            for name, exe in REFS:
+                if stop['why']: break
+                st = D / f'{name}.state.jsonl'
+                if analyse(st).get('pairs', 0) >= target: continue
+                opts = ['--cand-opt', 'Hash=64', '--cand-opt', 'Threads=1', '--base-opt', 'Hash=64'] + ([] if name in NOTHREADS else ['--base-opt', 'Threads=1'])
+                cmd = [str(W / 'pytorch-v05-cu132' / 'Scripts' / 'python.exe'), '-u', str(W / 'bt-nr' / 'tools' / 'sprt.py'), '--candidate', str(bt), '--baseline', str(exe), '--tc', '10+0.1', '--concurrency', '2', '--max-pairs', str(target), '--no-sprt-stop',
+                       '--openings', str(D / f'openings-{name}.txt'), '--pgn', str(D / f'{name}.pgn'), '--state', str(st)] + opts
+                log(f'engine {name} start target {target}'); cur['p'] = subprocess.Popen(cmd, cwd=str(W / 'bt-nr'), stdout=open(D / f'{name}.log', 'a'), stderr=subprocess.STDOUT, creationflags=0x08000000 | 0x4000)
+                while cur['p'].poll() is None and not stop['why']: time.sleep(3)
+                killproc(); write_snapshot('after-' + name + f'-{target}'); log('engine ' + name + ' end ' + json.dumps(analyse(st)))
+            if stop['why']: break
+            dur = time.time() - t_round
+            if round_s is None and target > PAIRS: pass
+            # next extra round only if a full round (measured: main block per pair-time scaled) fits before 08:30
+            per_pair = dur / max(1, (PAIRS if target == PAIRS else EXTRA) * len(REFS))
+            need = per_pair * EXTRA * len(REFS)
+            if dt.datetime.now() + dt.timedelta(seconds=need) > end - dt.timedelta(minutes=10): log(f'no further extra round (need {need/60:.0f} min)'); break
+            target += EXTRA
+        log('finished: ' + (stop['why'] or 'all engines complete'))
+    stop['why'] = stop['why'] or 'done'; write_snapshot('final'); (D / 'DONE.txt').write_text(time.strftime('%F %T') + ' ' + stop['why'])
+if __name__ == '__main__': main()

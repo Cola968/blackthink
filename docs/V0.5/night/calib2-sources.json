@@ -1,0 +1,62 @@
+{
+ "zangdar-2.30": {
+  "repo": "Carbecq/Zangdar",
+  "tag": "v2.30",
+  "release_url": "https://github.com/Carbecq/Zangdar/releases/tag/v2.30",
+  "asset": "Zangdar-2.30-avx2.exe",
+  "asset_sha256": "ae1c5f19903d21429112ef860c922f9e0ffa7c3da316ef1a7c37285c8c0f97ee",
+  "size": 1638912,
+  "published": "2024-08-25T12:35:20Z"
+ },
+ "drofa-4.1.0": {
+  "repo": "justNo4b/Drofa",
+  "tag": "4.1.0",
+  "release_url": "https://github.com/justNo4b/Drofa/releases/tag/4.1.0",
+  "asset": "Drofa_4.1.0_windows.zip",
+  "asset_sha256": "f44ef14872117ca8fea627c9ad6d242ca81a5289f540a00a59ccba0cdc3ef2cd",
+  "size": 3169523,
+  "published": "2023-12-16T13:50:49Z",
+  "zip_members": [
+   "Drofa_generic.exe",
+   "Drofa_native.exe",
+   "Drofa_pext.exe",
+   "Drofa_popcnt.exe"
+  ]
+ },
+ "cadie-2.1": {
+  "repo": "mwyngaarden/Cadie",
+  "tag": "v2.1",
+  "release_url": "https://github.com/mwyngaarden/Cadie/releases/tag/v2.1",
+  "asset": "Cadie_2.1_avx2.exe",
+  "asset_sha256": "b28276281dc57ea9334cce326e8a4b8681ac79659415d277de2ad94b45aa3d51",
+  "size": 419328,
+  "published": "2025-03-27T04:21:48Z"
+ },
+ "blackmarlin-5.0": {
+  "repo": "jnlt3/blackmarlin",
+  "tag": "5.0",
+  "release_url": "https://github.com/jnlt3/blackmarlin/releases/tag/5.0",
+  "asset": "blackmarlin-windows-popcnt-avx2.exe",
+  "asset_sha256": "18e54ac51266d7c52ded74de5bc7c69d42d67b49919a72024bcb02cdee1142b1",
+  "size": 13343620,
+  "published": "2022-04-01T11:27:35Z"
+ },
+ "princhess-0.19.0": {
+  "repo": "princesslana/princhess",
+  "tag": "0.19.0",
+  "release_url": "https://github.com/princesslana/princhess/releases/tag/0.19.0",
+  "asset": "princhess.exe",
+  "asset_sha256": "8821816d04916e987f3c9ae0ca3f9eadd4bbac4052402c75d9e067dc9c53a3d8",
+  "size": 22071808,
+  "published": "2024-09-29T08:25:47Z"
+ },
+ "nalwald-18": {
+  "repo": "tsoj/Nalwald",
+  "tag": "18",
+  "release_url": "https://github.com/tsoj/Nalwald/releases/tag/18",
+  "asset": "Nalwald-18-modern.exe",
+  "asset_sha256": "193cb85d2e890d75009a460980e4c532bdd8c1327c7dfb3752bcdcb9f70e5a25",
+  "size": 12720640,
+  "published": "2024-07-10T23:02:30Z"
+ }
+}

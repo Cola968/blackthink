@@ -38,7 +38,11 @@ def _wait_or_kill(p, grace=10):
         p.wait(timeout=grace)
         return True
     except sp.TimeoutExpired:
-        p.kill()
+        try:
+            p.kill()
+        except OSError:
+            # The child may have exited in the timeout/kill race; still reap it below.
+            pass
         try:
             p.wait(timeout=grace)
         except sp.TimeoutExpired as exc:

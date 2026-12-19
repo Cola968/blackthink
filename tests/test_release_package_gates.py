@@ -114,6 +114,15 @@ class ChildReaping(unittest.TestCase):
         self.assertFalse(p.killed)
         self.assertEqual(p.wait_calls, 1)
 
+
+    def test_kill_race_still_waits_and_reaps(self):
+        class ExitedDuringKill(self.FakeProcess):
+            def kill(self):
+                raise OSError("process exited concurrently")
+        p = ExitedDuringKill(timeout_waits=1)
+        self.assertFalse(PACKAGER._wait_or_kill(p, grace=0.01))
+        self.assertEqual(p.wait_calls, 2)
+
     def test_unreapable_child_fails_closed(self):
         p = self.FakeProcess(timeout_waits=2)
         with self.assertRaises(RuntimeError):

@@ -1,0 +1,14 @@
+diff --git a/src/uci.cpp b/src/uci.cpp
+index b1e7b17..4555f15 100644
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -370,7 +370,8 @@ std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Ne
+   for (const char* f : FENS) {
+     Position p;
+     p.set_fen(f);
+-    Search s;
++    auto sp = std::make_unique<Search>();  // Search is ~490 KB: keep it off the 1 MB Windows main-thread stack
++    Search& s = *sp;
+     if (params) { s.params = *params; s.apply_params(); }
+     s.ev_.set_network(net);
+     Limits lim;

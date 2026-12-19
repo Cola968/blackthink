@@ -13,7 +13,7 @@ Frozen candidate: `gen2-run/release-test/pkg-a11w/` — exe `af5fc64c1bc429e48ba
 | T5 | TT mate/halfmove patch (unit regression, impact) | PASS (unit) | `tests/test_tt_halfmove.cpp`; 20 searches identical nodes/score/bestmove vs RC2; **static, no game-level failure shown** |
 | T6 | Codex review of TT patch 32cb04b..7b4b47f | BLOCKED | requested, no answer yet; R0/R3 do not start without it |
 | T7 | Reproducible build (bit-identical twice) | PASS | af5fc64c both builds |
-| T8 | DLL dependencies | PASS (static) | imports only KERNEL32 + 13 `api-ms-win-crt-*` sets; no vcruntime/libc++/winpthread DLL |
+| T8 | DLL dependencies | PASS (static) | imports only KERNEL32 + 12 `api-ms-win-crt-*` sets (13 DLL names); no vcruntime/libc++/winpthread DLL |
 | T9 | Clean Windows system without dev environment | NOT TESTED | needs a clean machine/VM; UCRT present on Windows 10/11 only by assumption |
 | T10 | CPU without AVX2 (scalar path) | NOT TESTED | code path exists (`evaluate_scalar`), never executed on such CPU; Intel CPUs also untested |
 | T11 | Compatibility suite t2–t8 (Hash 128/256/512, Threads=1, ponder, openings, no learning, go/stop, ucinewgame, paths, cwd) | NOT TESTED | script ready: `tools/n6_ccrl_compat.py`; runs only in a lease window, not at night. t1 handshake PASS (defaults in `release-test/uci-handshake-af5fc64c.txt`) |

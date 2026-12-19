@@ -136,19 +136,45 @@ static int major_index(const Position& p) {
   return int(splitmix(k) >> 40) & (CORR_SIZE - 1);
 }
 int Search::correction(int ply) const {
-  int sum = corr_pawn_[pos_.side][pawn_index(pos_)] + corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)] +
-            corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)];
+  const int pawn = corr_pawn_[pos_.side][pawn_index(pos_)];
+  const int white_nonpawn = corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)];
+  const int black_nonpawn = corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)];
+  int continuation = 0, minor = 0, major = 0, cont2 = 0;
+  int sum = pawn + white_nonpawn + black_nonpawn;
   int n = 3;
-  if (ply >= 1 && stack_piece_[ply] != NO_PIECE) { sum += corr_cont_[stack_piece_[ply]][stack_to_[ply]]; ++n; }
-  if (params.corr_minor) { sum += corr_minor_[pos_.side][minor_index(pos_)]; ++n; }
-  if (params.corr_major) { sum += corr_major_[pos_.side][major_index(pos_)]; ++n; }
-  if (params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE) {
-    sum += corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])];
+  if (ply >= 1 && stack_piece_[ply] != NO_PIECE) {
+    continuation = corr_cont_[stack_piece_[ply]][stack_to_[ply]];
+    sum += continuation;
     ++n;
+  }
+  if (params.corr_minor) { minor = corr_minor_[pos_.side][minor_index(pos_)]; sum += minor; ++n; }
+  if (params.corr_major) { major = corr_major_[pos_.side][major_index(pos_)]; sum += major; ++n; }
+  if (params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE) {
+    cont2 = corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])];
+    sum += cont2;
+    ++n;
+  }
+  if (params.corr_hist_diag) {
+    ++corr_diag_.eval_samples;
+    corr_diag_.pawn_sum_q8 += pawn;
+    corr_diag_.white_nonpawn_sum_q8 += white_nonpawn;
+    corr_diag_.black_nonpawn_sum_q8 += black_nonpawn;
+    corr_diag_.continuation_sum_q8 += continuation;
+    corr_diag_.minor_sum_q8 += minor;
+    corr_diag_.major_sum_q8 += major;
+    corr_diag_.cont2_sum_q8 += cont2;
   }
   return sum / (n * CORR_GRAIN);
 }
-void Search::update_correction(int ply, int diff, int depth) {
+void Search::update_correction(int ply, int diff, int depth, Bound bound) {
+  if (params.corr_hist_diag) {
+    ++corr_diag_.update_samples;
+    if (bound == BOUND_LOWER) ++corr_diag_.lower_updates;
+    else if (bound == BOUND_EXACT) ++corr_diag_.exact_updates;
+    else if (bound == BOUND_UPPER) ++corr_diag_.upper_updates;
+    corr_diag_.residual_sum_cp += diff;
+    corr_diag_.depth_sum += std::uint64_t(depth);
+  }
   const int target = std::clamp(diff, -64, 64) * CORR_GRAIN;
   const int w = std::min(depth + 1, 16);
   auto upd = [&](std::int16_t& e) {
@@ -753,7 +779,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
       searched_best != Move() && !searched_best.is_capture() && !searched_best.is_promo() &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
-    update_correction(ply, best - raw_eval, depth);
+    update_correction(ply, best - raw_eval, depth, b);
   // A restricted root is a different move set, not a bound for the full position.
   if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
   return best;
@@ -762,6 +788,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
 SearchResult Search::run(const Position& pos, const std::vector<U64>& history, const Limits& limits,
                          InfoFn info, bool clock_prepared) {
   if (!clock_prepared) prepare_clock(limits.ponder);
+  corr_diag_ = {};
   start_tp_ = std::chrono::steady_clock::now();  // NPS counts from search start, ponder time included
   pos_ = pos;
   ev_.reset(pos_);
@@ -926,6 +953,22 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];
+  if (info && params.corr_hist_diag) {
+    info("info string corrhistdiag mode=" + std::to_string(params.corr_hist) +
+         " evals=" + std::to_string(corr_diag_.eval_samples) +
+         " updates=" + std::to_string(corr_diag_.update_samples) +
+         " bounds=" + std::to_string(corr_diag_.lower_updates) + "/" +
+             std::to_string(corr_diag_.exact_updates) + "/" + std::to_string(corr_diag_.upper_updates) +
+         " residual_cp_sum=" + std::to_string(corr_diag_.residual_sum_cp) +
+         " depth_sum=" + std::to_string(corr_diag_.depth_sum) +
+         " source_q8=" + std::to_string(corr_diag_.pawn_sum_q8) + "/" +
+             std::to_string(corr_diag_.white_nonpawn_sum_q8) + "/" +
+             std::to_string(corr_diag_.black_nonpawn_sum_q8) + "/" +
+             std::to_string(corr_diag_.continuation_sum_q8) + "/" +
+             std::to_string(corr_diag_.minor_sum_q8) + "/" +
+             std::to_string(corr_diag_.major_sum_q8) + "/" +
+             std::to_string(corr_diag_.cont2_sum_q8));
+  }
   return res;
 }
 }  // namespace bt

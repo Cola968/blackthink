@@ -84,7 +84,7 @@ class UciTerminalResponse(unittest.TestCase):
         with patch.object(PACKAGER.sp, "Popen", return_value=child):
             with self.assertRaisesRegex(RuntimeError, "ended before required bestmove"):
                 PACKAGER.uci("fake-engine", ["uci", "position startpos", "go infinite"], timeout=0.1)
-        self.assertEqual(child.stdin.writes[-1], "stop\\nquit\\n")
+        self.assertEqual(child.stdin.writes[-1], "stop" + chr(10) + "quit" + chr(10))
         self.assertEqual(child.wait_calls, 1)
 
 class ChildReaping(unittest.TestCase):

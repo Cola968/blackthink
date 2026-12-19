@@ -1,43 +1,43 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 17:55:38 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 18:10:45 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 74% | GPU 11 %, 45.76 W, 55.09 | C: free 67 GB | flags none | ctl9/RUNNING True
+- CPU 100% | GPU 1 %, 5.08 W, 41.46 | C: free 67 GB | flags none | ctl9/RUNNING True
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-19 17:29:46 lease export granted to export-h512-a12c0 after 501s
-2026-12-19 17:31:36 export-h512-a12c0 exit 0
-2026-12-19 17:34:16 sprt-fixed-h512-a12c0 exit 0
-2026-12-19 17:34:16 waiting for lease: queued behind ticket cpu_tc of pid 114196 (owner n6_overlap_study, note 'overlap study') [requested cpu_tc units 16, waited 0s, stage sprt-stc-h512-a12c0]
 2026-12-19 17:39:20 waiting for lease cpu_tc: fairness window ends in 626s [requested cpu_tc units 16, waited 303s, stage sprt-stc-h512-a12c0]
 2026-12-19 17:44:23 waiting for lease cpu_tc: fairness window ends in 322s [requested cpu_tc units 16, waited 607s, stage sprt-stc-h512-a12c0]
 2026-12-19 17:49:29 waiting for lease cpu_tc: fairness window ends in 17s [requested cpu_tc units 16, waited 912s, stage sprt-stc-h512-a12c0]
 2026-12-19 17:49:46 lease cpu_tc granted to sprt-stc-h512-a12c0 after 929s
+2026-12-19 18:01:30 sprt-stc-h512-a12c0 exit 0
+2026-12-19 18:01:33 gen 12: PROMOTED (provisional) h512-a12c0 over h512-a11w
+2026-12-19 18:01:33 waiting for lease cpu_tc held by pid 42388 (owner n6_overlap_study, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 0s]
+2026-12-19 18:06:34 waiting for lease cpu_tc held by pid 42388 (owner n6_overlap_study, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 300s]
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 383 samples, GPU idle 151 (151 min at 60 s sampling)
+idle-20261219.csv: 398 samples, GPU idle 158 (158 min at 60 s sampling)
   gpu_stage_not_gpu                    80 min
   tc_or_lock_holder                    32 min
+  waiting_for_lease                    19 min
   orch_between_stages_or_dead          16 min
-  waiting_for_lease                    12 min
   pause_hold                           11 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 81599f9 62 seconds ago N6 Gen-2 auto: gen 12 - STATUS | 3 |
-| 2 King Mirroring | claude/n6-king-mirror | 1796ad2 4 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
-| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 7 hours ago Staged move picker (opt-in StagedPicker option, de | 0 |
-| 4 Correction History | claude/n6-corr-history | fb29b9f 7 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) cor | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 8854ee1 9 minutes ago N6 Gen-2 auto: gen 12 h512-a12c0 PROMOTED-PROVIS | 3 |
+| 2 King Mirroring | claude/n6-king-mirror | 1796ad2 5 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
+| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 8 hours ago Staged move picker (opt-in StagedPicker option, de | 0 |
+| 4 Correction History | claude/n6-corr-history | fb29b9f 8 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) cor | 0 |
 | 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 27 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
-| 7 SPSA | claude/n6-spsa | be2001c 7 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-run | 0 |
-| 6 H768/H1024 | claude/n6-big-nnue | 4521254 7 hours ago N6: runtime hidden size up to 1024 (H512 bit-ident | 3 |
-| 8 QA/Perf | claude/n6-qa-perf | 37596ed 7 hours ago N6 QA/perf tooling: regression harness, profiler,  | 0 |
+| 7 SPSA | claude/n6-spsa | be2001c 8 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-run | 0 |
+| 6 H768/H1024 | claude/n6-big-nnue | 4521254 8 hours ago N6: runtime hidden size up to 1024 (H512 bit-ident | 3 |
+| 8 QA/Perf | claude/n6-qa-perf | 37596ed 8 hours ago N6 QA/perf tooling: regression harness, profiler,  | 0 |
 | R Resource mgr | claude/n6-resource-mgr | 82a0c79 2 hours ago N6: quiet-night mode (owner order 2026-12-19, toni | 2 |
 
 Agents (sonnet, own worktrees, correctness only, no SPRT/GPU): 2 King Mirroring, 3 Staged Picker, 4 Corr History, 7 SPSA - started 2026-12-19 ~10:25. Areas 6 (H768/H1024 analysis) and 8 (profiling/QA) queued until an agent finishes (capacity/cost). Area 1 = orchestrator chain Gen11 (a11 rejected 10:09; W/F variants running), Area 5 = queue3 (LMRDiv=175, FutMargin=85 on A10W+Singular, fixed-node then 10+0.1).

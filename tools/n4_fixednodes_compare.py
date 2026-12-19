@@ -159,7 +159,7 @@ class Uci:
         # UCI info reports the last fully completed iteration. Its node count may differ
         # from exact final SearchResult count after a node/time stop.
         return {"bestmove": best, "depth": val("depth"),
-                "completed_iteration_nodes": val("nodes"),
+                "completed_iteration_nodes": val("nodes"), "reported_nps": val("nps"),
                 "reported_time_ms": val("time"), "wall_elapsed_ms": round(elapsed_ms, 3),
                 "score": score, "pv": pv, "info": info}
 

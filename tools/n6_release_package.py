@@ -53,15 +53,15 @@ def uci(exe, cmds, cwd=None, timeout=180):
             break
     if not terminal_seen:
         try:
-            p.stdin.write("stop\\nquit\\n"); p.stdin.flush(); p.wait(10)
+            p.stdin.write("stop\nquit\n"); p.stdin.flush(); p.wait(10)
         except Exception:
             pass
         if p.poll() is None: p.kill()
         raise RuntimeError(f"UCI exchange timed out or ended before required {want} response")
-    try: p.stdin.write("quit\\n"); p.stdin.flush(); p.wait(10)
+    try: p.stdin.write("quit\n"); p.stdin.flush(); p.wait(10)
     except Exception:
         p.kill()
-    return "\\n".join(out) + "\\n"
+    return "\n".join(out) + "\n"
 
 
 def required_gate_failures(checks):

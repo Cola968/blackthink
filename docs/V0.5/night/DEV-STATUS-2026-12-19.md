@@ -1,26 +1,26 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 20:41:37 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 20:56:43 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 38% | GPU 0 %, 8.79 W, 43.78 | C: free 66 GB | flags none | ctl9/RUNNING False
+- CPU 64% | GPU 11 %, 7.25 W, 47.66 | C: free 66 GB | flags none | ctl9/RUNNING False
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-19 19:25:55 sprt-fixed-h512-a12v1 exit 0
-2026-12-19 19:25:58 gen 12: REJECTED h512-a12v1: fixed-node SPRT H0; champion stays h512-a12c0
-2026-12-19 19:58:29 train-h512-a12v2 exit 0
 2026-12-19 20:00:20 export-h512-a12v2 exit 0
 2026-12-19 20:02:50 sprt-fixed-h512-a12v2 exit 0
 2026-12-19 20:02:52 gen 12: REJECTED h512-a12v2: fixed-node SPRT H0; champion stays h512-a12c0
 2026-12-19 20:35:56 train-h512-a12v3 exit 0
 2026-12-19 20:37:47 export-h512-a12v3 exit 0
+2026-12-19 20:43:37 sprt-fixed-h512-a12v3 exit 0
+2026-12-19 20:43:39 gen 12: REJECTED h512-a12v3: fixed-node SPRT H0; champion stays h512-a12c0
+2026-12-19 20:43:39 gen 13: teacher h512-a12c0 variant 0 {'epochs': 12, 'lr': 0.0003, 'prev': 1, 'games': 200000, 'nodes': 2500}
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 545 samples, GPU idle 180 (180 min at 60 s sampling)
-  gpu_stage_not_gpu                    92 min
+idle-20261219.csv: 560 samples, GPU idle 191 (191 min at 60 s sampling)
+  gpu_stage_not_gpu                   103 min
   tc_or_lock_holder                    33 min
   waiting_for_lease                    28 min
   orch_between_stages_or_dead          16 min
@@ -30,12 +30,12 @@ idle-20261219.csv: 545 samples, GPU idle 180 (180 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 9414e2e 15 minutes ago N6 dev status | 3 |
-| 2 King Mirroring | claude/n6-king-mirror | 1796ad2 7 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | e9b6112 12 minutes ago Release remaining plan v0.6 (table of checks, e | 3 |
+| 2 King Mirroring | claude/n6-king-mirror | 1796ad2 8 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 10 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 10 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) co | 0 |
-| 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 29 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
-| 7 SPSA | claude/n6-spsa | be2001c 10 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-ru | 0 |
+| 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 30 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
+| 7 SPSA | claude/n6-spsa | be2001c 11 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-ru | 0 |
 | 6 H768/H1024 | claude/n6-big-nnue | 4521254 10 hours ago N6: runtime hidden size up to 1024 (H512 bit-iden | 3 |
 | 8 QA/Perf | claude/n6-qa-perf | 37596ed 10 hours ago N6 QA/perf tooling: regression harness, profiler, | 0 |
 | R Resource mgr | claude/n6-resource-mgr | aa44b06 2 hours ago Overlap pilot (24 h): lease policy window + 3-way  | 1 |

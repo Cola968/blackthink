@@ -318,7 +318,7 @@ def run_bench(a):
                     gl.stop()
                 s = smp.summary(tag)
                 if cond in ('gpu', 'tonly') and (s['gpu_mean'] is None or s['gpu_mean'] < a.min_gpu_util): valid = False; note += f' GPU util mean {s["gpu_mean"]} < {a.min_gpu_util}'
-                if cond == 'idle' and s['gpu_mean'] is not None and s['gpu_mean'] > 10: note += ' (GPU not idle in an idle block!)'; valid = False
+                if cond == 'idle' and s['gpu_mean'] is not None and s['gpu_mean'] > 10 and (s.get('power_mean') or 0) > 50: note += ' (GPU compute busy in an idle block!)'; valid = False  # desktop compositing shows 30-40 % util at ~25 W: not compute load; real load draws >50 W
                 nps = [r['nps'] for r in tr if r['nps']]; nodes_s = [r['nodes'] / r['wall_s'] for r in fr if r['nodes'] and r['wall_s'] > 0]
                 sps = gl.steps_per_s(tb) if gl is not None else None
                 result['blocks'].append({'cond': cond, 'valid': valid, 'train_steps_per_s': sps, 'note': note.strip(), 'nps': nps, 'nodes_per_s': nodes_s, 'sampler': s, 'seconds': round(time.time() - tb, 1), 'raw_time': tr, 'raw_fixed': fr})

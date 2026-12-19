@@ -9,7 +9,7 @@ class Stub:
 class ExtMode(unittest.TestCase):
     def test_modes(self):
         with tempfile.TemporaryDirectory() as d:
-            s = Stub(d); f = Path(d) / 'config.json'; cls = a.Auto
+            s = Stub(d); f = Path(d) / 'ext_calibration.json'; cls = a.Auto
             self.assertEqual(cls.ext_mode(s), 'auto')               # no file: unchanged default
             f.write_text(json.dumps({'external_calibration': 'off'})); self.assertEqual(cls.ext_mode(s), 'off')
             f.write_text(json.dumps({'external_calibration': 'OFF'})); self.assertEqual(cls.ext_mode(s), 'off')

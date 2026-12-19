@@ -1,4 +1,4 @@
-"""Gen-2 fully automatic campaign: selfplay -> QC -> pack -> train -> export -> SPRT (fixed-node, STC)
+﻿"""Gen-2 fully automatic campaign: selfplay -> QC -> pack -> train -> export -> SPRT (fixed-node, STC)
 -> champion selection -> next generation.  Resumable state machine (state.json), quarantine only:
 never touches main / Lichess / release.  Watchdog: tools/n6_gen2_watchdog.py.
 Usage: python n6_gen2_auto.py --root <gen2-run> [--w <work dir>]   (detached, below-normal priority)
@@ -300,14 +300,14 @@ class Auto:
         if (mode == 'auto' and auto_due) or (s.A / 'EXTERNAL_NOW').exists():  # EXTERNAL_NOW = explicit manual request, always honoured
             s.external(k); (s.A / 'EXTERNAL_NOW').unlink(missing_ok=True)
         elif auto_due and s.st.get('ext_skip_logged') != ps:  # automatic external calibration switched off: the real promotion counter is kept, nothing is reset
-            s.st['ext_skip_logged'] = ps; s.save(); s.L(f'external calibration due (promotions since last external run: {ps}) but automatic trigger is OFF (auto/config.json external_calibration={mode}); counter kept, request manually with auto/EXTERNAL_NOW')
+            s.st['ext_skip_logged'] = ps; s.save(); s.L(f'external calibration due (promotions since last external run: {ps}) but automatic trigger is OFF (auto/ext_calibration.json external_calibration={mode}); counter kept, request manually with auto/EXTERNAL_NOW')
         if s.st['rejects'] >= 2 and not s.st.get('spsa_done') and s.spsa_allowed():
             s.spsa(k)
 
     def ext_mode(s):
-        """auto/config.json {"external_calibration": "auto"|"off"}; default auto (unchanged behaviour). Read at every use, no restart needed after the first deployment."""
+        """auto/ext_calibration.json {"external_calibration": "auto"|"off"}; default auto (unchanged behaviour). Read at every use, no restart needed after the first deployment."""
         try:
-            m = str(json.loads((s.A / 'config.json').read_text()).get('external_calibration', 'auto')).lower()
+            m = str(json.loads((s.A / 'ext_calibration.json').read_text()).get('external_calibration', 'auto')).lower()
             return m if m in ('auto', 'off') else 'auto'
         except Exception: return 'auto'
 

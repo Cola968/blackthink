@@ -1,5 +1,5 @@
 """GPU training overlap policy (leases/policy.json): default no overlap with selfplay/cpu_fixed; allowed up to max_cpu_units_with_gpu once justified."""
-import json, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import n6_leases as nl
@@ -28,3 +28,18 @@ class Overlap(unittest.TestCase):
             self.assertTrue(nl.acquire(d, 'gpu_train', cap=16, timeout=2, owner='t'))
             nl.release(d, 'gpu_train'); nl.release(d, 'selfplay')
 if __name__ == '__main__': unittest.main()
+
+
+class FairnessNoIdle(unittest.TestCase):
+    def test_fairness_blocked_tc_ticket_does_not_block_others(self):
+        import threading, time
+        with tempfile.TemporaryDirectory() as d:
+            L = Path(d) / 'leases'; (L / 'queue').mkdir(parents=True)
+            now = time.time(); (L / 'state.json').write_text(json.dumps({'last_tc_release': now - 10, 'last_tc_grant': now - 100, 'other_demand_ts': now - 5}))
+            res = {}
+            th = threading.Thread(target=lambda: res.__setitem__('tc', nl.acquire(d, 'cpu_tc', cap=16, timeout=6, poll=0.1, owner='tc', pid=os.getpid() + 1 if False else None)))
+            th.start(); time.sleep(1.0)
+            t0 = time.time(); got = nl.acquire(d, 'selfplay', units=8, cap=16, timeout=4, poll=0.1, owner='sp', pid=12345 if False else None)
+            self.assertTrue(got, 'selfplay must not wait behind a TC ticket that is held back by the fairness window')
+            self.assertLess(time.time() - t0, 3)
+            nl.release(d, 'selfplay'); th.join()

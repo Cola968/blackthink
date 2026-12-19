@@ -132,8 +132,12 @@ def _blockers(L, me, now, cap, fair_s):
         if _conflict(d, me, cap, pol): out.append(dict(what='lease', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
     if not out and sum(d['units'] for d in held) + me['units'] > cap:  # CPU budget: name the largest holders
         for d in sorted(held, key=lambda d: -d['units'])[:3]: out.append(dict(what='budget', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
+    fair_blocked = False
+    if me['kind'] != 'cpu_tc':  # a cpu_tc ticket that is itself waiting out the fairness window must not block other work behind it (would idle the machine for the whole window)
+        st0 = _state(L); fair_blocked = now < st0.get('last_tc_release', 0) + fair_s and st0.get('other_demand_ts', 0) > st0.get('last_tc_grant', 0)
     for t in _tickets(L):
         if t['seq'] >= me['seq']: break
+        if fair_blocked and t['kind'] == 'cpu_tc': continue
         if _conflict(t, me, cap, pol): out.append(dict(what='ticket', kind=t['kind'], pid=t['pid'], owner=t.get('owner'), note=t.get('note', '')))  # strict FIFO among conflicting tickets
     if me['kind'] == 'cpu_tc':  # fairness: other work that queued during/after the last TC lease gets a window of fair_s
         st = _state(L); rel = st.get('last_tc_release', 0)

@@ -60,7 +60,7 @@ class Study:
     def log(s, m): print(time.strftime('%H:%M:%S ') + m, flush=True)
     def start_sp(s, n, tag, mask):
         d = s.out / f'sp-{tag}'; shutil.rmtree(d, ignore_errors=True)
-        cmd = [s.py, '-u', s.sup, '--engine', s.sp_engine, '--eval-file', s.net, '--out', str(d), '--workers', str(n), '--games', '1000000', '--nodes', '2500', '--fast-nodes', '2500',
+        cmd = [s.py, '-u', s.sup, '--engine', s.sp_engine, '--eval-file', s.net, '--out', str(d), '--workers', str(n), '--games', '20000', '--nodes', '2500', '--fast-nodes', '2500',
                '--sample-every', '1', '--block-games', '20', '--seed', '12']
         set_affinity(mask); p = subprocess.Popen(cmd, stdout=open(s.out / f'sp-{tag}.log', 'wb'), stderr=subprocess.STDOUT, creationflags=BELOW | NEWGRP | NOWIN); set_affinity(0); return p, d
     def kill(s, p):

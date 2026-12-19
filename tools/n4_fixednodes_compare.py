@@ -52,21 +52,40 @@ class Uci:
     def __init__(self, exe, net, mask):
         self.p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.STDOUT, text=True, bufsize=1)
+        try:
+            self._configure(exe, net, mask)
+        except BaseException:
+            self.close()
+            raise
+
+    def _configure(self, exe, net, mask):
+        self.affinity_applied = False
+        self.priority_applied = False
         if os.name == "nt":
             import ctypes
             kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-            kernel.SetPriorityClass(self.p._handle, 0x4000)  # BELOW_NORMAL_PRIORITY_CLASS
-            self.affinity_applied = bool(mask and kernel.SetProcessAffinityMask(self.p._handle, mask))
-        else:
-            self.affinity_applied = False
+            kernel.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+            kernel.SetPriorityClass.restype = ctypes.c_int
+            kernel.SetProcessAffinityMask.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+            kernel.SetProcessAffinityMask.restype = ctypes.c_int
+            handle = ctypes.c_void_p(self.p._handle)
+            if not kernel.SetPriorityClass(handle, 0x4000):  # BELOW_NORMAL_PRIORITY_CLASS
+                raise ctypes.WinError(ctypes.get_last_error())
+            self.priority_applied = True
+            if mask:
+                if not kernel.SetProcessAffinityMask(handle, ctypes.c_size_t(mask)):
+                    raise ctypes.WinError(ctypes.get_last_error())
+                self.affinity_applied = True
         self.send("uci")
         opts = self.read_until("uciok")
         self.uci_id = [line for line in opts if line.startswith("id ")]
+        self.hash_supported = any("option name Hash " in line for line in opts)
+        self.threads_supported = any("option name Threads " in line for line in opts)
         if not any("option name EvalFile " in line for line in opts):
             raise RuntimeError("engine does not expose EvalFile")
-        if any("option name Hash " in line for line in opts):
+        if self.hash_supported:
             self.send("setoption name Hash value 64")
-        if any("option name Threads " in line for line in opts):
+        if self.threads_supported:
             self.send("setoption name Threads value 1")
         self.move_overhead_supported = any("option name Move Overhead " in line for line in opts)
         if self.move_overhead_supported:
@@ -208,8 +227,13 @@ def main():
         try:
             result["engine_ids"][label] = uci.uci_id
             result.setdefault("engine_settings", {})[label] = {
+                "hash_option_available": uci.hash_supported,
+                "hash_set_mb": 64 if uci.hash_supported else None,
+                "threads_option_available": uci.threads_supported,
+                "threads_set": 1 if uci.threads_supported else None,
                 "move_overhead_option_available": uci.move_overhead_supported,
                 "move_overhead_set_ms": 0 if uci.move_overhead_supported else None,
+                "priority_applied": uci.priority_applied,
                 "affinity_applied": uci.affinity_applied,
             }
             for repeat in range(args.repeats):

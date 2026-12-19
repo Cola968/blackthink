@@ -96,6 +96,19 @@ def main():
                 "--out", str(out / "search-diff-vs-reference.json"), "--cpu-released-confirmed"], capture_output=True, text=True)
     rep["checks"]["search_diff_vs_reference_info_only_(search_changed_by_design)"] = r2.stdout.strip().splitlines()[-1] if r2.stdout.strip() else r2.stderr[-300:]
     rep["checks"]["classical_when_EvalFile_empty"] = "bestmove" in uci(exe, ["uci", "setoption name EvalFile value <empty>", "isready", "position startpos", "go nodes 1000"], cwd=str(pkg))
+    required_checks = (
+        "handshake_first_line_is_id",
+        "handshake_ends_uciok",
+        "autoload_equals_explicit_on_8_fens",
+        "nnue_eval_parity_pass",
+        "classical_when_EvalFile_empty",
+    )
+    failed_checks = [name for name in required_checks if rep["checks"].get(name) is not True]
+    if failed_checks:
+        rep["release_approved"] = False
+        rep["required_gate_failures"] = failed_checks
+        (pkg / "package-manifest.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+        raise SystemExit("release package blocked by failed gates: " + ", ".join(failed_checks))
     (pkg / "README.txt").write_text(f"""Blackthink {a.version_label} - UCI chess engine (Windows x64, AVX2/Zen3+ build: -march=znver3)
 Files: blackthink.exe, blackthink.bnn (neural net, must stay next to the exe), SHA256SUMS.txt, uci-handshake.txt, BUILD.txt
 Start: any UCI GUI. The net blackthink.bnn is loaded automatically from the exe folder; setoption EvalFile overrides (empty = classical eval).

@@ -84,3 +84,7 @@ These scripts cover historical and current experiments. A listed tool is not nec
 - [summarize_v04.py](summarize_v04.py)
 
 See the [test map](../tests/README.md) and [automation map](../automation/README.md) for other entry points.
+
+## Documentation link check
+
+Run `python tools/check_docs_links.py` after changing an index; use `python -m unittest discover -s tests -p test_check_docs_links.py` for its focused tests.

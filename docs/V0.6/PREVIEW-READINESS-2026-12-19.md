@@ -45,7 +45,7 @@
 - Added an explicit EOF-during-search regression to `test_uci.cpp`; not yet run.
 - Search experiment is isolated on `codex/n6-capture-lmr-screen-v2-20261219`; it is not part of this release integration branch.
 
-- Extended the existing `tools/n4_fixednodes_compare.py` into a repeatable fixed-node/fixed-time harness. It records source/build/network/suite identifiers, UCI IDs and per-run depth/nodes/time/score/PV; fixed-time commands set Move Overhead=0 and processor affinity is opt-in. Four CPU-light Python tests for budget parsing and suite hashing PASS on the exact branch files under CPython 3.12.16 (0.000 s test time). The benchmark itself has NOT RUN; engine spawning, affinity behavior and UCI output parsing remain unverified. No engine was launched.
+- Extended the existing `tools/n4_fixednodes_compare.py` into a repeatable fixed-node/fixed-time harness. It records source/build/network/suite identifiers, UCI IDs and per-run depth/nodes/time/score/PV; fixed-time commands set Move Overhead=0 and processor affinity is opt-in. Four CPU-light Python tests for budget parsing and suite hashing PASS after the latest harness hardening, on the exact branch files under CPython 3.12.16 (0.000 s test time). The benchmark itself has NOT RUN; engine spawning, WinAPI priority/affinity behavior and live UCI output parsing remain unverified. No engine was launched.
 
 - `tests/test_n4_fixednodes_compare.py`: CPU-free tests for budget parsing and suite hashing; run is pending.
 

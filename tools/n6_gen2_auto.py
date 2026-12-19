@@ -1,13 +1,24 @@
-"""Gen-2 fully automatic campaign: selfplay -> QC -> pack -> train -> export -> SPRT (fixed-node, STC)
+﻿"""Gen-2 fully automatic campaign: selfplay -> QC -> pack -> train -> export -> SPRT (fixed-node, STC)
 -> champion selection -> next generation.  Resumable state machine (state.json), quarantine only:
 never touches main / Lichess / release.  Watchdog: tools/n6_gen2_watchdog.py.
 Usage: python n6_gen2_auto.py --root <gen2-run> [--w <work dir>]   (detached, below-normal priority)
 Control files in <root>/auto: PAUSE (no new stage starts, running child continues), STOP (halt after current stage).
+
+Resource leases (tools/n6_leases.py, <root>/leases/): every child stage runs under a lease acquired BEFORE Popen (FIFO, so a queued 10+0.1/3+0.03 test waits for the
+stage boundary and the orchestrator gets its turn afterwards); the stage's limit/stall timers start after the grant; the lease is released in a finally clause and
+heart-beaten by a thread while the stage runs. Stage -> kind: see stage_lease(). Legacy ctl9/RUNNING is still honoured (n6_leases.ctl_holder shim in gate()).
+Duplicate protection: take_lock() = OS file lock (orch.lock.mutex) + orch.lock/pid.txt; on restart the child recorded in state.json is killed only if its command
+line still matches the signature stored with it.
+Generation k >= NEW_RECIPES_FROM (12): four champion-init warm recipes c0/v1/v2/v3 with pure lambda-0 targets (see recipes_gen12); older generations unchanged.
 """
 FIXED_LIMIT = 3000   # s wall limit fixed-node SPRT (typ. ~1100 s)
 STC_LIMIT = 3600     # s wall limit STC SPRT (typ. ~700-1500 s)
 EXT_PAIRS = 50; EXT_LIMIT = 4800; SPSA_ITERS = 400; SPSA_LIMIT = 7200
-import argparse, ctypes, hashlib, json, os, re, shutil, subprocess, sys, time
+NEW_RECIPES_FROM = 12          # first generation with the four warm champion-init recipes (older generations keep their recipes byte-identically)
+TRAIN_BATCH = 16384            # --batch of nnue_train (used to equalise optimizer steps between data pools)
+LEASE_LOG_EVERY = 300.0        # s between 'waiting for lease' log lines
+LEASE_MAX_WAIT = 6 * 3600.0    # s after which a wait is flagged (log + state['lease_wait_exceeded']); foreign holders are NEVER killed
+import argparse, contextlib, ctypes, hashlib, json, math, os, re, shutil, subprocess, sys, threading, time
 from pathlib import Path
 
 BELOW = 0x00004000; NEWGRP = 0x00000200; NOWIN = 0x08000000
@@ -17,6 +28,61 @@ def now(): return time.strftime('%Y-%m-%d %H:%M:%S')
 
 
 class Blocked(Exception): pass
+
+
+def stage_lease(name, cmd=None, workers=8, conc=8):
+    """Stage name -> (lease kind, units or None). units None = the kind's default (cpu_tc = whole machine). Unknown names are classified by their command
+    ('--tc' -> cpu_tc, '--nodes' -> cpu_fixed) and otherwise treated as exclusive timing-sensitive (cpu_tc): the safe default."""
+    n = str(name)
+    if n == 'trainpack': return 'light', 0  # must precede the 'train' prefix test
+    if n.startswith('selfplay'): return 'selfplay', workers
+    if n.startswith('train'): return 'gpu_train', 2
+    if n.startswith(('export', 'qc', 'mkpack')): return 'export', 1
+    if n.startswith('sprt-fixed'): return 'cpu_fixed', conc
+    if n.startswith(('sprt-stc', 'long-confirm', 'external')): return 'cpu_tc', None
+    if n.startswith('spsa'): return ('cpu_tc', None) if n.endswith('validate') else ('cpu_fixed', conc)  # iterations are 30k-node fixed-node, validation is 3+0.03
+    c = [str(x) for x in (cmd or [])]
+    if '--tc' in c: return 'cpu_tc', None
+    if '--nodes' in c: return 'cpu_fixed', conc
+    return 'cpu_tc', None
+
+
+def _norm_cl(t): return str(t).replace('"', '').replace('/', '\\').lower()
+
+
+def proc_sig(cmd):
+    """Identity signature of a started child: up to 3 distinct path/script arguments of its command line (never the interpreter, never a process name)."""
+    toks = []
+    for a in list(cmd)[1:]:
+        a = str(a)
+        if a.startswith('-'): continue
+        if '\\' in a or '/' in a or a.lower().endswith(('.py', '.exe')):
+            t = _norm_cl(a)
+            if t not in toks: toks.append(t)
+        if len(toks) >= 3: break
+    return toks
+
+
+def sig_matches(cmdline, sig):
+    if not cmdline or not sig: return False
+    c = _norm_cl(cmdline)
+    return all(t in c for t in sig)
+
+
+def proc_cmdline(pid):
+    try:
+        import n6_leases; return n6_leases.proc_cmdline(pid)
+    except Exception: return None
+
+
+def child_status(ch):
+    """Verify a child record of state.json. Returns (status, detail): gone | match | mismatch | unknown | nosig (legacy record without signature)."""
+    pid = (ch or {}).get('pid')
+    if not pid or not pid_alive(pid): return 'gone', ''
+    if not ch.get('sig'): return 'nosig', 'record has no command signature'
+    cl = proc_cmdline(pid)
+    if cl is None: return 'unknown', 'command line not readable'
+    return ('match', cl[:200]) if sig_matches(cl, ch['sig']) else ('mismatch', cl[:200])
 
 
 class Auto:
@@ -89,15 +155,88 @@ class Auto:
                                                               'next_owner': 'claude', 'pause_file': str(s.A / 'PAUSE')}, indent=1))
         except OSError: pass
 
+    # ---- resource leases (n6_leases): orchestrator side
+    hb_every = 20.0   # s between lease heartbeats (hb_ttl of the lease is 120 s)
+
+    def lease_mod(s):
+        try:
+            import n6_leases as nl; return nl
+        except Exception as e:
+            if not getattr(s, '_nl_warned', False): s._nl_warned = True; s.L(f'LEASES UNAVAILABLE ({e!r}): stages run WITHOUT resource leases')
+            return None
+
+    def lease_acquire(s, name, kind, units):
+        """Queue for a lease and wait (FIFO). Keeps the state heartbeat alive, logs 'waiting for lease X held by pid P (cmd)' every 5 min, flags a wait longer
+        than LEASE_MAX_WAIT in log + state['lease_wait_exceeded'] (never kills a foreign holder), and honours PAUSE/STOP while waiting (cancel, gate(), queue again)."""
+        nl = s.lease_mod()
+        if nl is None: return None
+        rep = nl.WaitReporter(s.L, every=LEASE_LOG_EVERY, max_wait=LEASE_MAX_WAIT, who=f'stage {name}')
+        t_first = time.time(); ex = [False]  # rep.clear() resets rep.exceeded when acquire() returns, so remember it here
+
+        def cb(me, blk, waited):
+            try:
+                rep(me, blk, waited); ex[0] = ex[0] or rep.exceeded
+                s.st['waiting_lease'] = {'stage': name, 'kind': kind, 'since': t_first, 'waited_s': int(waited), 'exceeded': rep.exceeded,
+                                         'blockers': [{k: v for k, v in b.items() if k in ('what', 'kind', 'pid', 'owner', 'note')} for b in blk[:3]]}
+                if rep.exceeded: s.st['lease_wait_exceeded'] = {'stage': name, 'kind': kind, 'since': t_first, 'waited_s': int(waited)}
+                s.save()
+            except Exception as e: s.L(f'lease wait callback error (ignored): {e!r}')
+            return (s.A / 'PAUSE').exists() or (s.A / 'STOP').exists()
+        try:
+            while True:
+                l = nl.acquire(str(s.R), kind, units=units, timeout=None, pid=os.getpid(), owner='orch', note=name, on_wait=cb, wait_every=getattr(s, 'lease_wait_every', 10.0))
+                if l:
+                    w = time.time() - t_first
+                    if ex[0] or w > 60: s.L(f'lease {kind} granted to {name} after {int(w)}s' + (' (EXCEEDED max wait)' if ex[0] else ''))
+                    if ex[0]: s.st['last_lease_wait_exceeded'] = {'stage': name, 'kind': kind, 'waited_s': int(w), 'ended': now()}
+                    return l
+                s.gate()  # PAUSE/STOP appeared while we waited for the lease: honour it (blocks while PAUSE, exits on STOP), then queue again
+        finally:
+            s.st.pop('waiting_lease', None); s.st.pop('lease_wait_exceeded', None); s.save()
+
+    def _hb_start(s, kind):
+        stop = threading.Event(); nl = s.lease_mod(); R = str(s.R)
+        def beat():
+            while not stop.wait(s.hb_every):
+                try: nl.heartbeat(R, kind)
+                except Exception: pass
+        threading.Thread(target=beat, daemon=True).start(); return stop
+
+    @contextlib.contextmanager
+    def lease_ctx(s, name, kind=None, units=None):
+        """with s.lease_ctx('train-x'): ...  acquires the lease for the stage (before the work), heart-beats it, releases it in finally."""
+        nl = s.lease_mod()
+        if nl is None: yield None; return
+        if kind is None: kind, units = stage_lease(name, None, workers=s.cfg()['workers'], conc=s.cfg()['conc'])
+        s.lease_acquire(name, kind, units); s.st['paused'] = False
+        hb = s._hb_start(kind)
+        try: yield kind
+        finally:
+            hb.set()
+            try: nl.release(str(s.R), kind)
+            except Exception as e: s.L(f'lease release failed (reaped by TTL): {e!r}')
+
     def run(s, name, cmd, logf, env=None, cwd=None, limit=None, stall=None, watch=None, append=False):
         e = dict(os.environ); e.update(env or {})
+        # NIGHT MODE (owner order 2026-12-18, daily 22:00-09:00): GPU trainings are not started at night (they would be suspended anyway) - wait for the day phase
+        while name.startswith('train') and (s.A / 'NIGHT_MODE').exists():
+            s.st['paused'] = True; s.save(); time.sleep(60)
+        s.st['paused'] = False
+        kind, units = stage_lease(name, cmd, workers=s.cfg()['workers'], conc=s.cfg()['conc'])
+        with s.lease_ctx(name, kind, units):  # lease BEFORE Popen; limit/stall timers (t0 in _run_child) start after the grant
+            return s._run_child(name, cmd, logf, e, cwd, limit, stall, watch, append, kind)
+
+    poll_s = 10.0   # s between child polls
+
+    def _run_child(s, name, cmd, logf, e, cwd, limit, stall, watch, append, lease_kind=None):
         with open(logf, 'ab' if append else 'wb') as lf:
             p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, env=e, cwd=cwd, creationflags=BELOW | NEWGRP | NOWIN)
-        s.st['child'] = {'pid': p.pid, 'stage': name, 'log': str(logf), 'start': time.time()}; s.save()
+        s.st['child'] = {'pid': p.pid, 'stage': name, 'log': str(logf), 'start': time.time(), 'sig': proc_sig(cmd), 'lease': lease_kind}; s.save()
         s.window('claude', name, limit, p.pid)
         t0 = time.time()
         while p.poll() is None:
-            time.sleep(10); s.save(); s.ensure_watchdog()
+            time.sleep(s.poll_s); s.save(); s.ensure_watchdog()
+            if (s.A / 'NIGHT_MODE').exists(): t0 += s.poll_s  # night mode: a suspended/throttled child must not run into its time limit or stall detector (progress is kept, not lost)
             if time.time() - s.st.get('last_progress', 0) > 3600: s.progress()
             if stall and time.time() - max(t0, s.newest_mtime(watch or logf)) > stall:
                 s.L(f'{name} STALLED (no output for {stall}s, child tree alive but silent) -> killing own child tree')
@@ -156,10 +295,21 @@ class Auto:
 
     def side_stages(s, k):
         s.gate(); s.adopt_codex_opts()
-        if s.st.get('promos_since_ext', 0) >= 2 or (s.A / 'EXTERNAL_NOW').exists() or (k >= 6 and not s.st.get('ext_first_done')):
+        mode = s.ext_mode(); ps = s.st.get('promos_since_ext', 0)
+        auto_due = ps >= 2 or (k >= 6 and not s.st.get('ext_first_done'))
+        if (mode == 'auto' and auto_due) or (s.A / 'EXTERNAL_NOW').exists():  # EXTERNAL_NOW = explicit manual request, always honoured
             s.external(k); (s.A / 'EXTERNAL_NOW').unlink(missing_ok=True)
+        elif auto_due and s.st.get('ext_skip_logged') != ps:  # automatic external calibration switched off: the real promotion counter is kept, nothing is reset
+            s.st['ext_skip_logged'] = ps; s.save(); s.L(f'external calibration due (promotions since last external run: {ps}) but automatic trigger is OFF (auto/ext_calibration.json external_calibration={mode}); counter kept, request manually with auto/EXTERNAL_NOW')
         if s.st['rejects'] >= 2 and not s.st.get('spsa_done') and s.spsa_allowed():
             s.spsa(k)
+
+    def ext_mode(s):
+        """auto/ext_calibration.json {"external_calibration": "auto"|"off"}; default auto (unchanged behaviour). Read at every use, no restart needed after the first deployment."""
+        try:
+            m = str(json.loads((s.A / 'ext_calibration.json').read_text()).get('external_calibration', 'auto')).lower()
+            return m if m in ('auto', 'off') else 'auto'
+        except Exception: return 'auto'
 
     def external(s, k):
         ch = s.st['champion']
@@ -238,14 +388,42 @@ class Auto:
         except Exception as e: s.L(f'watchdog spawn failed: {e}')
         hb.write_text('starting'); s.L('watchdog (re)started by orchestrator')
 
+    gate_poll = 30.0   # s between checks while a foreign holder owns the machine
+    pause_poll = 20.0  # s between checks while auto/PAUSE exists
+
     def gate(s):  # honours PAUSE/STOP between stages
         while (s.A / 'PAUSE').exists():
-            s.st['paused'] = True; s.save(); time.sleep(20)
-        try: from n6_ctl_guard import ctl_running  # control chain (ctl9/RUNNING with a live pid) owns CPU+GPU: no heavy orchestrator stage meanwhile
-        except Exception: ctl_running = lambda R: None
-        while ctl_running(s.R):
-            s.st['paused'] = True; s.save(); time.sleep(30)
-            while (s.A / 'PAUSE').exists(): time.sleep(20)  # PAUSE set meanwhile is honoured as well
+            s.st['paused'] = True; s.save(); time.sleep(s.pause_poll)
+        # a control chain / TC test (cpu_tc lease, foreign gpu_train lease, or legacy ctl9/RUNNING with a live pid) owns the machine: no heavy orchestrator stage meanwhile.
+        # The orchestrator's OWN leases (owner 'orch') never count (shim n6_leases.ctl_holder), so it can never wait on itself.
+        nl = s.lease_mod()
+        if nl is not None: holder = nl.ctl_holder
+        else:
+            try:
+                from n6_ctl_guard import ctl_running
+                holder = lambda R: ({'pid': ctl_running(R), 'kind': 'ctl9', 'owner': 'legacy', 'note': 'ctl9/RUNNING'} if ctl_running(R) else None)
+            except Exception: holder = lambda R: None
+        t_first = None; last_log = 0.0; exceeded = False
+        while True:
+            h = holder(s.R)
+            if not h: break
+            t = time.time(); t_first = t_first or t
+            if nl is not None:
+                try: nl.note_demand(str(s.R))  # lets the fairness window give us the machine right after the holder's release
+                except Exception: pass
+            if t - last_log >= LEASE_LOG_EVERY:
+                last_log = t; cl = proc_cmdline(h['pid']) or h.get('note') or ''
+                s.L(f"waiting for lease {h['kind']} held by pid {h['pid']} (owner {h.get('owner')}, cmd {cl[:160]!r}) [orchestrator gate, waited {int(t - t_first)}s]")
+            s.st['waiting_lease'] = {'stage': 'gate', 'kind': h['kind'], 'since': t_first, 'waited_s': int(t - t_first), 'exceeded': exceeded, 'blockers': [{'what': 'lease', **h}]}
+            if t - t_first > LEASE_MAX_WAIT and not exceeded:
+                exceeded = True; s.st['lease_wait_exceeded'] = {'stage': 'gate', 'kind': h['kind'], 'pid': h['pid'], 'since': t_first}
+                s.L(f"LEASE WAIT EXCEEDED: gate waited {int(t - t_first)}s > max {int(LEASE_MAX_WAIT)}s for {h['kind']} pid {h['pid']}; still waiting, foreign holders are never killed; human review needed")
+            s.st['paused'] = True; s.save(); time.sleep(s.gate_poll)
+            while (s.A / 'PAUSE').exists(): s.save(); time.sleep(s.pause_poll)  # PAUSE set meanwhile is honoured as well
+        if t_first is not None:
+            s.st.pop('waiting_lease', None); s.st.pop('lease_wait_exceeded', None)
+            if exceeded: s.st['last_lease_wait_exceeded'] = {'stage': 'gate', 'ended': now()}
+            s.save()
         s.st['paused'] = False
         if (s.A / 'STOP').exists():
             s.L('STOP file found, halting'); s.st['halted'] = True; s.save(); sys.exit(0)
@@ -375,7 +553,9 @@ class Auto:
             s.mark(G, 'qc')
         # 3 trainer-format pack (hash-verified hardlinks) + data statistics
         if not s.stage_ok(G, 'mkpack'):
-            pk = Path(G['pack']); r = subprocess.run([s.py, str(R / 'mkpack.py'), str(qout), str(pk)], capture_output=True, text=True, errors='replace')
+            pk = Path(G['pack'])
+            with s.lease_ctx(f'mkpack-{k}'):  # 1 export unit: must not run on top of a timing-sensitive test
+                r = subprocess.run([s.py, str(R / 'mkpack.py'), str(qout), str(pk)], capture_output=True, text=True, errors='replace')
             if r.returncode != 0 or 'ok' not in (r.stdout or ''): return s.block(f'mkpack gen {k}: {(r.stderr or "")[-300:]}')
             try:
                 sp = json.loads((qout / 'manifest.json').read_text())['splits']
@@ -392,32 +572,91 @@ class Auto:
             s.L(f'gen {k} data: {G["data"]}'); s.mark(G, 'mkpack')
         # 4 training pack list: this generation + previous fresh packs (more data, as measured: fresh data in fine-tune role helps)
         if 'train_packs' not in G:
-            packs = [G['pack']]
-            for j in range(k - 1, 4, -1):
-                if len(packs) > V['prev']: break
-                pj = s.st['gens'].get(str(j), {}).get('pack')
-                if pj and Path(pj, 'manifest.json').exists(): packs.append(pj)
-            G['train_packs'] = packs; s.save()
+            G['train_packs'] = s.pool_packs(k, G, V['prev']); s.save()
         tp = R / f'pack-auto-{k}-train'
         if not s.stage_ok(G, 'trainpack'):
-            tp.mkdir(exist_ok=True); files = []
-            for i, p in enumerate(G['train_packs']):
-                m = json.loads(Path(p, 'manifest.json').read_text())
-                for f in m['files']:
-                    if f['split'] == 'train' or (f['split'] == 'validation' and i == 0):
-                        dn = f'p{i}-{f["file"]}'; d = tp / dn
-                        if not d.exists(): os.link(Path(p) / f['file'], d)
-                        files.append({'file': dn, 'rows': f['rows'], 'sha256': f['sha256'], 'split': f['split']})
-            (tp / 'manifest.json').write_text(json.dumps({'format': 'BTDATA1', 'record_bytes': 32, 'files': files,
-                                                          'release_approved': False, 'status': 'quarantine-own-selfplay'}, indent=1))
+            s.build_trainpack(G['train_packs'], tp)
             s.mark(G, 'trainpack')
         # candidates of this generation. A: recipe C (init h512-p16).  W: warm start from the champion at generation start (controlled A/B, same data/epochs/lr)
         if 'recipes' not in G:
-            G['recipes'] = [{'tag': '', 'init': 'p16', 'lam': 0.25}] + ([{'tag': 'w', 'init': 'champion', 'lam': 0.0, 'lr': 0.0001}] if s.champ_ckpt(s.st['champion']) else []) + \
-                           [{'tag': 'f', 'init': 'p16', 'lam': 0.0}]  # f = score-only target (reference projects found game-result blending costly)
-            G['start_ckpt'] = s.champ_ckpt(s.st['champion']); s.save()
+            ck = s.champ_ckpt(s.st['champion'])
+            if k >= NEW_RECIPES_FROM and ck: G['recipes'] = s.recipes_gen12(k, G)
+            else:
+                if k >= NEW_RECIPES_FROM: s.L(f'gen {k}: champion checkpoint missing -> FALLBACK to the legacy p16 recipes (no warm candidates possible)')
+                G['recipes'] = [{'tag': '', 'init': 'p16', 'lam': 0.25}] + ([{'tag': 'w', 'init': 'champion', 'lam': 0.0, 'lr': 0.0001}] if ck else []) + \
+                               [{'tag': 'f', 'init': 'p16', 'lam': 0.0}]  # f = score-only target (reference projects found game-result blending costly)
+            G['start_ckpt'] = ck; s.save()
         for rc_ in G['recipes']:
-            s.do_cand(k, G, V, rc_, tp)
+            s.do_cand(k, G, V, rc_, s.pool_dir(k, G, V, rc_, tp))
+        if k >= NEW_RECIPES_FROM: s.close_gen(k, G)
+
+    # ---- data pools ('prev'): pool(prev) = this generation's pack + the packs of up to `prev` most recent earlier generations (>= 5) whose manifest exists.
+    # Train rows come from all pool packs, validation rows ONLY from this generation's pack. Legacy variants use VARIANTS[v]['prev'] (one pool per generation);
+    # generation >= 12 recipes carry their own 'prev' (c0/v1/v3: 4, v2: 2) -> a second pool directory pack-auto-<k>-train-p2 is built for v2.
+    def pool_packs(s, k, G, prev):
+        packs = [G['pack']]
+        for j in range(k - 1, 4, -1):
+            if len(packs) > prev: break
+            pj = s.st['gens'].get(str(j), {}).get('pack')
+            if pj and Path(pj, 'manifest.json').exists(): packs.append(pj)
+        return packs
+
+    @staticmethod
+    def pool_rows(packs):  # number of TRAIN rows of a pool
+        n = 0
+        for p in packs:
+            m = json.loads(Path(p, 'manifest.json').read_text()); n += sum(f['rows'] for f in m['files'] if f['split'] == 'train')
+        return n
+
+    def build_trainpack(s, packs, tp):
+        tp = Path(tp); tp.mkdir(exist_ok=True); files = []
+        for i, p in enumerate(packs):
+            m = json.loads(Path(p, 'manifest.json').read_text())
+            for f in m['files']:
+                if f['split'] == 'train' or (f['split'] == 'validation' and i == 0):
+                    dn = f'p{i}-{f["file"]}'; d = tp / dn
+                    if not d.exists(): os.link(Path(p) / f['file'], d)
+                    files.append({'file': dn, 'rows': f['rows'], 'sha256': f['sha256'], 'split': f['split']})
+        (tp / 'manifest.json').write_text(json.dumps({'format': 'BTDATA1', 'record_bytes': 32, 'files': files,
+                                                      'release_approved': False, 'status': 'quarantine-own-selfplay'}, indent=1))
+
+    def pool_dir(s, k, G, V, rc_, tp):
+        prev = rc_.get('prev')
+        if prev is None or prev == V['prev']: return tp  # legacy recipes and recipes whose pool equals the generation's pool
+        G.setdefault('pools', {})
+        key = str(prev); d = s.R / f'pack-auto-{k}-train-p{prev}'
+        if key not in G['pools']: G['pools'][key] = s.pool_packs(k, G, prev); s.save()
+        if not s.stage_ok(G, f'trainpack_p{prev}'):
+            s.build_trainpack(G['pools'][key], d); s.mark(G, f'trainpack_p{prev}')
+        return d
+
+    def recipes_gen12(s, k, G):
+        """Generation >= 12: four warm champion-init candidates, pure lambda 0 (score-only) targets, everything else (seed 6, batch 16384, QAT, lr-final-ratio 0.1) as before.
+        c0 = control {lr 2e-4, 20 epochs, pool prev 4};  v1 = lower lr 1e-4;  v2 = smaller pool prev 2 with epochs scaled so that the number of optimizer steps equals c0's
+        (epochs_v2 = round(20 * ceil(rows_prev4 / batch) / ceil(rows_prev2 / batch)), from the manifests' TRAIN rows);  v3 = small game-result share lambda 0.1.
+        p16-init controls ('' lam .25 and 'f' lam 0) only every 4th generation from 16 (k % 4 == 0 and k >= 16)."""
+        base = {'init': 'champion', 'lam': 0.0, 'lr': 2e-4, 'epochs': 20, 'prev': 4}
+        rows4 = s.pool_rows(s.pool_packs(k, G, 4)); rows2 = s.pool_rows(s.pool_packs(k, G, 2))
+        steps4 = base['epochs'] * max(1, math.ceil(rows4 / TRAIN_BATCH)); ep2 = max(1, round(steps4 / max(1, math.ceil(rows2 / TRAIN_BATCH))))
+        G['recipe_audit'] = {'rows_prev4': rows4, 'rows_prev2': rows2, 'steps_c0': steps4, 'epochs_v2': ep2, 'steps_v2': ep2 * max(1, math.ceil(rows2 / TRAIN_BATCH))}
+        recs = [dict(base, tag='c0'), dict(base, tag='v1', lr=1e-4), dict(base, tag='v2', prev=2, epochs=ep2), dict(base, tag='v3', lam=0.1)]
+        recs = [{'tag': r['tag'], **{kk: r[kk] for kk in ('init', 'lam', 'lr', 'epochs', 'prev')}} for r in recs]
+        if k % 4 == 0 and k >= 16: recs += [{'tag': '', 'init': 'p16', 'lam': 0.25}, {'tag': 'f', 'init': 'p16', 'lam': 0.0}]
+        return recs
+
+    def close_gen(s, k, G):
+        """Generation-level reject accounting for k >= 12 (reject() does not count per candidate there): a generation in which NO candidate was promoted and at
+        least one candidate was a sporting rejection (H0 / INCONCLUSIVE) counts as exactly ONE reject (st['rejects'] += 1, once: G['reject_counted']).
+        A generation with a promotion counts none (st['rejects'] was reset by the promotion); technical failures are never counted."""
+        if 'reject_counted' in G: return
+        cands = G.get('cands', {})
+        if any(str(c.get('final', '')).startswith('PROMOTED') for c in cands.values()): G['reject_counted'] = False; s.save(); return
+        if any(c.get('final') in ('H0', 'INCONCLUSIVE') for c in cands.values()):
+            s.st['rejects'] += 1; G['reject_counted'] = True
+            fin = ', '.join('%s=%s' % (n, c.get('final')) for n, c in cands.items())
+            s.L(f'gen {k}: no candidate promoted ({fin}) -> ONE reject (rejects={s.st["rejects"]})')
+        else: G['reject_counted'] = False
+        s.save()
 
     def do_cand(s, k, G, V, rc_, tp):
         R = s.R; name = f'h512-a{k}{rc_["tag"]}'; run = R / name
@@ -435,13 +674,14 @@ class Auto:
         if 'train' not in C['done']:
             s.gate()
             cmd = [s.py, '-u', str(s.tools / 'nnue_train.py'), '--pack', str(tp), '--out', str(run), '--hidden', '512', '--arch', '2',
-                   '--bucket-scheme', '1', '--qat', '--epochs', str(V['epochs']), '--batch', '16384', '--lr', str(rc_.get('lr', V['lr'])),
+                   '--bucket-scheme', '1', '--qat', '--epochs', str(rc_.get('epochs', V['epochs'])), '--batch', str(TRAIN_BATCH), '--lr', str(rc_.get('lr', V['lr'])),
                    '--lr-final-ratio', '0.1', '--wdl-lambda', str(rc_.get('lam', 0.25)), '--save-best', '--seed', '6', '--device', 'cuda',
                    '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', init]
             s.aside(run); t0 = time.time()
             if s.run(f'train-{name}', cmd, R / f'auto-train-{name}.log', limit=7200, stall=1500) != 0 or not (run / 'best.pt').exists():
                 return s.block(f'train {name} failed')
             C['train_seconds'] = round(time.time() - t0); C['init'] = rc_['init']; C['lam'] = rc_.get('lam', 0.25); C['epochs'] = V['epochs']; C['lr'] = V['lr']
+            if 'epochs' in rc_: C['epochs'] = rc_['epochs']; C['lr'] = rc_['lr']; C['prev'] = rc_.get('prev'); C['recipe'] = dict(rc_)  # generation >= 12 recipes record what they really used
             try:
                 mt = [json.loads(x) for x in (run / 'metrics.jsonl').read_text().splitlines() if x.strip()]
                 C['val_loss_last'] = mt[-1].get('val_loss', mt[-1])
@@ -495,6 +735,7 @@ class Auto:
         # 9 promote. full = fixed-node H1 AND STC H1. provisional = fixed-node H1, STC inconclusive with positive estimate (working teacher, NOT confirmed)
         ev = {'fixed_node': C['fixed'], 'stc_3+0.03': stc, 'vs': champ['name'], 'q3': str(q3), 'confirmation': 'full' if full else 'provisional',
               'init': rc_['init'], 'wdl_lambda': rc_.get('lam', 0.25), 'train_seconds': C.get('train_seconds'), 'val_loss_last': C.get('val_loss_last'), 'data': G.get('data'), 'teacher': G['teacher_name']}
+        if 'epochs' in rc_: ev['recipe'] = dict(rc_)  # generation >= 12
         s.promote(k, cand, ev); C['final'] = 'PROMOTED-' + ev['confirmation'].upper()
         s.st['champion']['confirmation'] = ev['confirmation']
         s.st['rejects'] = 0; s.st['spsa_done'] = False; s.st['promos_since_ext'] = s.st.get('promos_since_ext', 0) + 1
@@ -521,7 +762,8 @@ class Auto:
 
     def reject(s, k, G, name, why, ev, count=True):
         # count=False: technical failure (export gate, test time-out/kill) - NOT a sporting result, does not feed the SPSA trigger
-        if count: s.st['rejects'] += 1
+        # generation >= 12: sporting rejections are counted once per GENERATION in close_gen(), not per candidate (4 candidates would make rejects jump by 4)
+        if count and k < NEW_RECIPES_FROM: s.st['rejects'] += 1
         s.result(k, 'REJECTED' if count else 'TECHNICAL-NOT-COUNTED', name, {'why': why, 'fixed': G.get('fixed'), 'stc': G.get('stc'), 'class': G.get('final')})
         s.L(f'gen {k}: REJECTED {name}: {why}; champion stays {s.st["champion"]["name"]}'); s.save()
 
@@ -551,14 +793,38 @@ class Auto:
             subprocess.run(g + ['push', '-q', 'origin', 'claude/n6-nnue-repair'], capture_output=True, timeout=120)
         except Exception as e: s.L(f'result doc/push failed (non fatal): {e}')
 
-    def main(s):
-        s.init_state()
-        if not take_lock(s.A / 'orch.lock'):
-            print('another orchestrator holds orch.lock'); return
-        import atexit; atexit.register(lambda: release_lock(s.A / 'orch.lock'))
-        # adopt: a child recorded by a previous (dead) orchestrator belongs to us -> kill before resuming
+    def refuse_duplicate(s):
+        """DUPLICATE-ORCHESTRATOR protection. take_lock = OS file lock auto/orch.lock.mutex (held for the process lifetime, released by the OS at death, so no
+        stale-lock race) + auto/orch.lock/pid.txt (also honoured: a live legacy holder without the mutex, identified by pid AND command line 'n6_gen2_auto')."""
+        if take_lock(s.A / 'orch.lock', expect='n6_gen2_auto'): return False
+        try: who = (s.A / 'orch.lock' / 'pid.txt').read_text().strip()
+        except Exception: who = '?'
+        msg = f'REFUSING to start: another live orchestrator holds auto/orch.lock (pid {who}); this process (pid {os.getpid()}) exits without touching anything'
+        print(msg); s.L(msg); return True
+
+    def reap_orphan_child(s):
+        """On (re)start: the child recorded in state.json by a previous, dead orchestrator is an orphan. It is killed ONLY if the process with that pid still has the
+        recorded command-line signature (child_status == 'match'); never by name. Mismatch (pid reused), unreadable or legacy records (no signature) are NOT killed."""
         ch = s.st.get('child')
-        if ch: s.kill_tree(ch['pid']); s.st['child'] = None
+        if not ch: return
+        st, det = child_status(ch)
+        if st == 'match': s.kill_tree(ch['pid']); s.L(f'orphan child pid {ch["pid"]} ({ch.get("stage")}) verified by command line and killed')
+        elif st == 'gone': s.L(f'recorded child pid {ch.get("pid")} ({ch.get("stage")}) is already gone')
+        else:
+            s.L(f'recorded child pid {ch.get("pid")} ({ch.get("stage")}) NOT killed: {st} ({det}); check it manually')
+            s.st['orphan_unverified'] = {'pid': ch.get('pid'), 'stage': ch.get('stage'), 'why': st, 'time': now()}
+        s.st['child'] = None
+
+    def main(s):
+        if s.refuse_duplicate(): return
+        import atexit; atexit.register(lambda: release_lock(s.A / 'orch.lock'))
+        if s.sf.exists():
+            try: s.st = json.loads(s.sf.read_text())  # re-read: a previous orchestrator may have saved after our __init__
+            except Exception: pass
+        s.init_state()
+        # adopt: a child recorded by a previous (dead) orchestrator belongs to us -> kill before resuming, but only after verifying its command line
+        s.reap_orphan_child()
+        s.st.pop('waiting_lease', None); s.st.pop('lease_wait_exceeded', None)
         s.st.pop('blocked', None); s.st.pop('halted', None)
         ch = s.st['champion']
         if 'confirmation' not in ch:  # champions promoted by the first orchestrator version: full only if its STC was H1; c4 = trusted chain baseline
@@ -585,6 +851,7 @@ class Auto:
                 G = s.st['gens'][str(k)]; G['tech_retries'] = G.get('tech_retries', 0) + 1; s.L(f'TECHNICAL failure gen {k}: {e} (retry {G["tech_retries"]}/3)'); s.save()
                 if G['tech_retries'] < 3: time.sleep(120); continue
                 s.result(k, 'TECHNICAL-NOT-COUNTED', f'h512-a{k}', {'why': str(e)})
+                if k >= NEW_RECIPES_FROM: s.close_gen(k, G)  # sporting rejections of candidates that did finish still count once
             s.st['gen'] = k + 1; s.save()
 
 
@@ -597,25 +864,56 @@ def spawn_detached(py, args, out):
     subprocess.run(['powershell', '-NoProfile', '-Command', ps], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
 
 
-def take_lock(d):
-    # atomic: mkdir succeeds for exactly one process; a stale lock (owner pid dead) is renamed away atomically before retry
+_MUTEX_FILES = {}   # lock dir -> open file object holding the OS byte lock for the lifetime of the process
+
+
+def _os_mutex(d):
+    """Exclusive non-blocking OS lock on <d>.mutex (msvcrt byte lock; released by the OS when the process dies, however it dies). False if another process holds it."""
+    import msvcrt
+    key = str(d)
+    if key in _MUTEX_FILES: return True  # this process already owns it
+    f = open(str(d) + '.mutex', 'a+b')
+    try:
+        f.seek(0, 2)
+        if f.tell() == 0: f.write(b'x'); f.flush()
+        f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError: f.close(); return False
+    _MUTEX_FILES[key] = f; return True
+
+
+def take_lock(d, expect=None):
+    """Single-instance lock. Race-free: the OS file lock <d>.mutex is the arbiter (only its holder ever creates/renames the lock dir), the dir <d>/pid.txt stays for
+    readers (scheduler, watchdog). A pid.txt that names ANOTHER live process (a legacy holder that does not use the mutex) also refuses; when `expect` is given the
+    live pid must additionally have that text in its command line, otherwise the pid was reused by an unrelated process and the lock is stale."""
     d = Path(d)
-    for _ in range(3):
-        try:
-            d.mkdir(); (d / 'pid.txt').write_text(str(os.getpid())); return True
-        except FileExistsError:
-            try: pid = int((d / 'pid.txt').read_text().strip())
-            except Exception: time.sleep(1); pid = -1  # being created right now
-            if pid > 0 and pid_alive(pid): return False
-            try: os.rename(d, str(d) + f'.stale-{os.getpid()}-{int(time.time())}')
-            except OSError: pass
-    return False
+    if not _os_mutex(d): return False
+    if d.exists():
+        try: pid = int((d / 'pid.txt').read_text().strip())
+        except Exception: pid = -1
+        if pid > 0 and pid != os.getpid() and pid_alive(pid):
+            cl = proc_cmdline(pid) if expect else None
+            if not expect or cl is None or expect.lower() in cl.lower():
+                f = _MUTEX_FILES.pop(str(d), None)
+                if f: f.close()  # releases the OS lock again
+                return False
+        try: os.rename(d, str(d) + f'.stale-{os.getpid()}-{int(time.time())}')
+        except OSError:
+            shutil.rmtree(d, ignore_errors=True)
+    try: d.mkdir(exist_ok=True); (d / 'pid.txt').write_text(str(os.getpid())); return True
+    except OSError:
+        f = _MUTEX_FILES.pop(str(d), None)
+        if f: f.close()
+        return False
 
 
 def release_lock(d):
     try:
         if int((Path(d) / 'pid.txt').read_text()) == os.getpid(): shutil.rmtree(d, ignore_errors=True)
     except Exception: pass
+    f = _MUTEX_FILES.pop(str(Path(d)), None)
+    if f:
+        try: f.close()
+        except Exception: pass
 
 
 def pid_alive(pid):

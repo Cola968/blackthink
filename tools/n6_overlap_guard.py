@@ -34,9 +34,9 @@ def gpu():
 
 def games_count(R):
     best = None
-    for d in Path(R).glob('sp-auto-*'):
+    for d in list(Path(R).glob('sp-auto-*')) + list((Path(R) / 'overlap-pilot' / 'check').glob('sp-overlap')):   # orchestrator selfplay + pilot-check selfplay
         try:
-            m = (d / 'run.json').stat().st_mtime
+            m = max(x.stat().st_mtime for x in d.iterdir())
             if best is None or m > best[0]: best = (m, d)
         except OSError: pass
     if not best: return None

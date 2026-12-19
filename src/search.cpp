@@ -702,7 +702,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     keys_.pop_back();
     pos_.unmake(m, u);
     ev_.pop();
-    if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
+    if (ply == 0) root_move_nodes_[root_move_index(m)] += nodes_ - nodes_before_move;
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -896,7 +896,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       // a best move with a small node share or one that keeps changing needs more time.
       std::uint64_t total = 0;
       for (auto n : root_move_nodes_) total += n;
-      const std::uint64_t best_nodes = root_move_nodes_[completed_pv[0].from() * 64 + completed_pv[0].to()];
+      const std::uint64_t best_nodes = root_move_nodes_[root_move_index(completed_pv[0])];
       const double frac = total ? double(best_nodes) / double(total) : 0.5;
       stable_iters_ = (completed_pv[0] == prev_best_) ? stable_iters_ + 1 : 0;
       prev_best_ = completed_pv[0];

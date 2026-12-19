@@ -93,9 +93,11 @@
       "power_w": 30.75,
       "temperature_c": 53.68,
       "note": "single sample; does not prove training is idle"
-    }
+    },
+    "interpretation": "PowerShell Get-Process snapshot includes 39 python + 3 pythonw and one blackthink. Claude status classifies 3 named runners, but two are only labeled 'auto'; command line and parent PID are denied. No unknown process was stopped."
   },
   "safe_start_conditions": [
+    "Read a current local scheduler state/cpu_window and explicit Claude stage-boundary ACK; the GitHub 17:26 status commit is a monitor snapshot, not an active grant",
     "Claude/resource scheduler confirms all conflicting generation, training, selfplay, benchmark and SPRT processes are finished or compatible, with process IDs and stage boundary",
     "A current explicit CPU grant is recorded in this lease (grant_confirmed=true, lease_start_at and lease_expires_at set)",
     "All process identities and the exact frozen baseline/binary/network hashes needed by each test are known",
@@ -117,5 +119,23 @@
     "file": "docs/V0.5/CPU-LEASE-CODEX-REQUEST-2026-12-19.json",
     "common_locked_coordination_file_modified": false,
     "local_shared_workspace_visibility": "not independently verified; GitHub branch is the confirmed shared read channel"
+  },
+  "latest_scheduler_readback": {
+    "observed_at": "2026-12-19T17:26:22+01:00",
+    "source": "claude/n51-night docs/V0.5/N6-CAMPAIGN-STATUS.md, blob a77b7e80dd02617739a99ac049a118854cc31751",
+    "reported_cpu_load_percent": 9,
+    "reported_gpu_util_percent": 1,
+    "reported_gpu_memory_mib": 1692,
+    "reported_engine_processes": [
+      "blackthink#197364"
+    ],
+    "reported_python_runners": [
+      "PID 25228: automation/lichess_gate (path in status report)",
+      "PID 20116: python -u auto (task label unknown)",
+      "PID 26796: python -u auto (task label unknown)"
+    ],
+    "diagnostic_job": "28/28 complete; run.log last write 16:19:28; last line ALL DONE",
+    "current_stage_and_lease": "not reported; latest status file has historical progress log but no current lease grant, active task ID, or stage boundary",
+    "conclusion": "improves process classification but does not prove that the two auto runners are idle or that the Blackthink process is outside an active test/game; remain blocked"
   }
 }

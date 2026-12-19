@@ -30,23 +30,53 @@ def require_clean_source(root):
 
 
 def uci(exe, cmds, cwd=None, timeout=180):
-    """Feed commands, then wait for the terminal token (bestmove if a go command was sent, else uciok/readyok) before quit - never quit mid-search."""
+    """Run a bounded UCI exchange and require its terminal response before graceful quit.
+
+    A go-search is not accepted merely because the process produced partial info:
+    bestmove must arrive before quit. On timeout, request stop/quit, reap this
+    child, and fail closed so the caller cannot parse partial output as a pass.
+    """
     import queue, threading, time
     p = sp.Popen([str(exe)], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.STDOUT, text=True, bufsize=1, cwd=cwd)
     q = queue.Queue(); threading.Thread(target=lambda: [q.put(l.rstrip("\n")) for l in p.stdout] + [q.put(None)], daemon=True).start()
     for c in cmds: p.stdin.write(c + "\n")
     p.stdin.flush()
     want = "bestmove" if any(c.startswith("go") for c in cmds) else ("readyok" if "isready" in cmds else "uciok")
-    out = []; t0 = time.time()
+    out = []; t0 = time.time(); terminal_seen = False
     while time.time() - t0 < timeout:
         try: l = q.get(timeout=1)
         except queue.Empty: continue
         if l is None: break
         out.append(l)
-        if l.startswith(want): break
-    try: p.stdin.write("quit\n"); p.stdin.flush(); p.wait(10)
-    except Exception: p.kill()
-    return "\n".join(out) + "\n"
+        if l.startswith(want):
+            terminal_seen = True
+            break
+    if not terminal_seen:
+        try:
+            p.stdin.write("stop\\nquit\\n"); p.stdin.flush(); p.wait(10)
+        except Exception:
+            pass
+        if p.poll() is None: p.kill()
+        raise RuntimeError(f"UCI exchange timed out or ended before required {want} response")
+    try: p.stdin.write("quit\\n"); p.stdin.flush(); p.wait(10)
+    except Exception:
+        p.kill()
+    return "\\n".join(out) + "\\n"
+
+
+def required_gate_failures(checks):
+    required = (
+        "handshake_first_line_is_id",
+        "handshake_ends_uciok",
+        "autoload_equals_explicit_on_8_fens",
+        "nnue_eval_parity_pass",
+        "classical_empty_returns_bestmove",
+        "classical_empty_eval_confirmed",
+        "missing_evalfile_reports_rejection",
+        "missing_evalfile_returns_bestmove",
+        "missing_evalfile_eval_confirmed",
+    )
+    return [name for name in required if checks.get(name) is not True]
 
 
 def search(exe, fen, extra=(), cwd=None):
@@ -95,15 +125,15 @@ def main():
     r2 = sp.run([sys.executable, str(ROOT / "tools/n6_nnue_opt_parity.py"), "--base-exe", a.ref_exe, "--opt-exe", str(exe), "--net", str(pkg / "blackthink.bnn"), "--positions", a.suite, "--nodes", "25000",
                 "--out", str(out / "search-diff-vs-reference.json"), "--cpu-released-confirmed"], capture_output=True, text=True)
     rep["checks"]["search_diff_vs_reference_info_only_(search_changed_by_design)"] = r2.stdout.strip().splitlines()[-1] if r2.stdout.strip() else r2.stderr[-300:]
-    rep["checks"]["classical_when_EvalFile_empty"] = "bestmove" in uci(exe, ["uci", "setoption name EvalFile value <empty>", "isready", "position startpos", "go nodes 1000"], cwd=str(pkg))
-    required_checks = (
-        "handshake_first_line_is_id",
-        "handshake_ends_uciok",
-        "autoload_equals_explicit_on_8_fens",
-        "nnue_eval_parity_pass",
-        "classical_when_EvalFile_empty",
-    )
-    failed_checks = [name for name in required_checks if rep["checks"].get(name) is not True]
+    empty_eval = uci(exe, ["uci", "setoption name EvalFile value <empty>", "isready", "position startpos", "eval", "go nodes 1000"], cwd=str(pkg))
+    rep["checks"]["classical_empty_returns_bestmove"] = any(line.startswith("bestmove ") for line in empty_eval.splitlines())
+    rep["checks"]["classical_empty_eval_confirmed"] = any(line.startswith("info string eval ") and "(side to move, classical)" in line for line in empty_eval.splitlines())
+    missing_path = str(out / "blackthink-intentionally-missing-test-net.bnn")
+    missing_eval = uci(exe, ["uci", "setoption name EvalFile value " + missing_path, "isready", "position startpos", "eval", "go nodes 1000"], cwd=str(pkg))
+    rep["checks"]["missing_evalfile_reports_rejection"] = "EvalFile rejected, using classical evaluation" in missing_eval
+    rep["checks"]["missing_evalfile_returns_bestmove"] = any(line.startswith("bestmove ") for line in missing_eval.splitlines())
+    rep["checks"]["missing_evalfile_eval_confirmed"] = any(line.startswith("info string eval ") and "(side to move, classical)" in line for line in missing_eval.splitlines())
+    failed_checks = required_gate_failures(rep["checks"])
     if failed_checks:
         rep["release_approved"] = False
         rep["required_gate_failures"] = failed_checks

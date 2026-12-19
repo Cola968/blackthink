@@ -1,9 +1,9 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 15:39:46 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 15:54:52 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 69% | GPU 19 %, 11.97 W, 49.02 | C: free 70 GB | flags none | ctl9/RUNNING False
-- no-progress checks in a row: 3 (alarm at 3)
+- CPU 54% | GPU 12 %, 9.15 W, 48.91 | C: free 70 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 4 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
@@ -19,8 +19,8 @@
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 251 samples, GPU idle 101 (101 min at 60 s sampling)
-  gpu_stage_not_gpu                    47 min
+idle-20261219.csv: 266 samples, GPU idle 107 (107 min at 60 s sampling)
+  gpu_stage_not_gpu                    53 min
   tc_or_lock_holder                    32 min
   orch_between_stages_or_dead          16 min
   pause_hold                            6 min
@@ -29,15 +29,15 @@ idle-20261219.csv: 251 samples, GPU idle 101 (101 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 5935b0d 15 minutes ago N6 dev status | 3 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | c6a5ecf 32 seconds ago N6 Gen-2 auto: gen 12 - STATUS | 3 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 2 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 5 hours ago Staged move picker (opt-in StagedPicker option, de | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 5 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) cor | 0 |
-| 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 24 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
+| 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 25 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
 | 7 SPSA | claude/n6-spsa | be2001c 5 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-run | 0 |
 | 6 H768/H1024 | claude/n6-big-nnue | 4521254 5 hours ago N6: runtime hidden size up to 1024 (H512 bit-ident | 3 |
 | 8 QA/Perf | claude/n6-qa-perf | 37596ed 5 hours ago N6 QA/perf tooling: regression harness, profiler,  | 0 |
-| R Resource mgr | claude/n6-resource-mgr | eb9d911 36 minutes ago N6: overlap economics study (real selfplay/trai | 0 |
+| R Resource mgr | claude/n6-resource-mgr | eb9d911 51 minutes ago N6: overlap economics study (real selfplay/trai | 0 |
 
 Agents (sonnet, own worktrees, correctness only, no SPRT/GPU): 2 King Mirroring, 3 Staged Picker, 4 Corr History, 7 SPSA - started 2026-12-19 ~10:25. Areas 6 (H768/H1024 analysis) and 8 (profiling/QA) queued until an agent finishes (capacity/cost). Area 1 = orchestrator chain Gen11 (a11 rejected 10:09; W/F variants running), Area 5 = queue3 (LMRDiv=175, FutMargin=85 on A10W+Singular, fixed-node then 10+0.1).
 

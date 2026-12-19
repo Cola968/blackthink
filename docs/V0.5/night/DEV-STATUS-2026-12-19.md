@@ -1,28 +1,28 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 18:10:45 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 18:25:51 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 100% | GPU 1 %, 5.08 W, 41.46 | C: free 67 GB | flags none | ctl9/RUNNING True
+- CPU 37% | GPU 93 %, 126.79 W, 76.70 | C: free 66 GB | flags none | ctl9/RUNNING False
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-19 17:39:20 waiting for lease cpu_tc: fairness window ends in 626s [requested cpu_tc units 16, waited 303s, stage sprt-stc-h512-a12c0]
-2026-12-19 17:44:23 waiting for lease cpu_tc: fairness window ends in 322s [requested cpu_tc units 16, waited 607s, stage sprt-stc-h512-a12c0]
 2026-12-19 17:49:29 waiting for lease cpu_tc: fairness window ends in 17s [requested cpu_tc units 16, waited 912s, stage sprt-stc-h512-a12c0]
 2026-12-19 17:49:46 lease cpu_tc granted to sprt-stc-h512-a12c0 after 929s
 2026-12-19 18:01:30 sprt-stc-h512-a12c0 exit 0
 2026-12-19 18:01:33 gen 12: PROMOTED (provisional) h512-a12c0 over h512-a11w
 2026-12-19 18:01:33 waiting for lease cpu_tc held by pid 42388 (owner n6_overlap_study, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 0s]
 2026-12-19 18:06:34 waiting for lease cpu_tc held by pid 42388 (owner n6_overlap_study, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 300s]
+2026-12-19 18:11:34 waiting for lease cpu_tc held by pid 42388 (owner n6_overlap_study, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 601s]
+2026-12-19 18:16:35 waiting for lease cpu_tc held by pid 42388 (owner n6_overlap_study, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 901s]
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 398 samples, GPU idle 158 (158 min at 60 s sampling)
+idle-20261219.csv: 413 samples, GPU idle 160 (160 min at 60 s sampling)
   gpu_stage_not_gpu                    80 min
   tc_or_lock_holder                    32 min
-  waiting_for_lease                    19 min
+  waiting_for_lease                    21 min
   orch_between_stages_or_dead          16 min
   pause_hold                           11 min
 ```
@@ -30,7 +30,7 @@ idle-20261219.csv: 398 samples, GPU idle 158 (158 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 8854ee1 9 minutes ago N6 Gen-2 auto: gen 12 h512-a12c0 PROMOTED-PROVIS | 3 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | c2472f3 15 minutes ago N6 dev status | 3 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 5 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 8 hours ago Staged move picker (opt-in StagedPicker option, de | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 8 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) cor | 0 |

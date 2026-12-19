@@ -1,35 +1,35 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 13:08:49 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 13:23:55 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 30% | GPU 1 %, 5.47 W, 44.18 | C: free 71 GB | flags none | ctl9/RUNNING False
+- CPU 12% | GPU 1 %, 5.31 W, 44.68 | C: free 71 GB | flags none | ctl9/RUNNING True
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-19 12:57:50 REFUSING to start: another live orchestrator holds auto/orch.lock (pid 16896); this process (pid 113736) exits without touching anything
-2026-12-19 12:57:59 external calibration of h512-a11w (full); pairs/opponent 50
-2026-12-19 13:01:50 orchestrator start pid 251164 champion h512-a11w (full), confirmed baseline h512-a11w
 2026-12-19 13:04:00 export-h512-a11f exit 0
 2026-12-19 13:06:33 sprt-fixed-h512-a11f exit 0
 2026-12-19 13:06:36 gen 11: REJECTED h512-a11f: fixed-node SPRT H0; champion stays h512-a11w
 2026-12-19 13:06:36 gen 12: teacher h512-a11w variant 1 {'epochs': 16, 'lr': 0.0003, 'prev': 3, 'games': 200000, 'nodes': 2500}
 2026-12-19 13:06:36 waiting for lease: queued behind ticket cpu_tc of pid 59228 (owner queue6, note 't1-a11w-vs-a10w') [requested selfplay units 8, waited 0s, stage selfplay-12]
+2026-12-19 13:11:40 waiting for lease: queued behind ticket cpu_tc of pid 59228 (owner queue6, note 't1-a11w-vs-a10w') [requested selfplay units 8, waited 303s, stage selfplay-12]
+2026-12-19 13:16:43 waiting for lease: queued behind ticket cpu_tc of pid 59228 (owner queue6, note 't1-a11w-vs-a10w') [requested selfplay units 8, waited 607s, stage selfplay-12]
+2026-12-19 13:21:47 waiting for lease: queued behind ticket cpu_tc of pid 59228 (owner queue6, note 't1-a11w-vs-a10w') [requested selfplay units 8, waited 910s, stage selfplay-12]
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 104 samples, GPU idle 25 (25 min at 60 s sampling)
+idle-20261219.csv: 118 samples, GPU idle 39 (39 min at 60 s sampling)
+  orch_between_stages_or_dead          16 min
   gpu_stage_not_gpu                    15 min
-  tc_or_lock_holder                     4 min
+  tc_or_lock_holder                     5 min
   pause_hold                            3 min
-  orch_between_stages_or_dead           3 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | fde38b0 2 minutes ago N6 Gen-2 auto: gen 11 h512-a11f REJECTED | 11 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 5ca33ba 15 minutes ago N6 dev status | 11 |
 | 2 King Mirroring | claude/n6-king-mirror | bf51c8a 2 hours ago N6: king-mirror H512 training experiment orchestra | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 3 hours ago Staged move picker (opt-in StagedPicker option, de | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 3 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) cor | 0 |
@@ -37,7 +37,7 @@ idle-20261219.csv: 104 samples, GPU idle 25 (25 min at 60 s sampling)
 | 7 SPSA | claude/n6-spsa | be2001c 3 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-run | 0 |
 | 6 H768/H1024 | claude/n6-big-nnue | 4521254 3 hours ago N6: runtime hidden size up to 1024 (H512 bit-ident | 3 |
 | 8 QA/Perf | claude/n6-qa-perf | 37596ed 3 hours ago N6 QA/perf tooling: regression harness, profiler,  | 0 |
-| R Resource mgr | claude/n6-resource-mgr | 784ce43 27 minutes ago N6: lease-integrated orchestrator/watchdog/queu | 0 |
+| R Resource mgr | claude/n6-resource-mgr | 784ce43 42 minutes ago N6: lease-integrated orchestrator/watchdog/queu | 0 |
 
 Agents (sonnet, own worktrees, correctness only, no SPRT/GPU): 2 King Mirroring, 3 Staged Picker, 4 Corr History, 7 SPSA - started 2026-12-19 ~10:25. Areas 6 (H768/H1024 analysis) and 8 (profiling/QA) queued until an agent finishes (capacity/cost). Area 1 = orchestrator chain Gen11 (a11 rejected 10:09; W/F variants running), Area 5 = queue3 (LMRDiv=175, FutMargin=85 on A10W+Singular, fixed-node then 10+0.1).
 

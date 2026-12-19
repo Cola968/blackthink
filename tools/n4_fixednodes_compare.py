@@ -218,7 +218,8 @@ def main():
         "source_commit": args.source_commit, "build_info": args.build_info,
         "platform": platform.platform(), "python": sys.version,
         "budget_type": budget_type, "budgets": budgets, "repeats": args.repeats,
-        "threads": 1, "hash_mb": 64, "move_overhead_ms": 0, "affinity_mask": args.mask,
+        "requested_threads": 1, "requested_hash_mb": 64, "requested_move_overhead_ms": 0,
+        "affinity_mask_requested": args.mask,
         "position_suite_sha256": suite_sha256(), "nets": [], "engine_ids": {}, "results": []
     }
     for label, net in args.net:

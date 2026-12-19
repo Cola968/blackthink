@@ -53,3 +53,7 @@ ctest --test-dir build --output-on-failure
 - [data/n5_recovery_504.csv](data/n5_recovery_504.csv)
 
 [Historic test outputs](../docs/test-logs/README.md) remain unchanged.
+
+## Documentation checker tests
+
+`python -m unittest discover -s tests -p test_check_docs_links.py` validates the path checker independently of engine tests.

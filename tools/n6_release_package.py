@@ -64,10 +64,20 @@ def uci(exe, cmds, cwd=None, timeout=180):
     return "\n".join(out) + "\n"
 
 
+def uci_option_default(transcript, name):
+    prefix = "option name " + name + " type "
+    for line in transcript.splitlines():
+        if line.startswith(prefix) and " default " in line:
+            return line.split(" default ", 1)[1].split()[0]
+    return None
+
+
 def required_gate_failures(checks):
     required = (
         "handshake_first_line_is_id",
         "handshake_ends_uciok",
+        "handshake_ends_readyok",
+        "singular_default_is_1",
         "autoload_equals_explicit_on_8_fens",
         "nnue_eval_parity_pass",
         "classical_empty_returns_bestmove",
@@ -110,8 +120,11 @@ def main():
     rep = {"label": a.version_label, "exe_sha256": exe_sha, "net_sha256": net_sha, "ref_exe_sha256": a.ref_exe_sha256,
            "source_commit": source_commit, "source_worktree_clean": True, "build_metadata": build_meta, "checks": {}}
     hs = uci(exe, ["uci"], cwd=str(pkg)); (pkg / "uci-handshake.txt").write_text(hs, encoding="utf-8")
+    ready = uci(exe, ["uci", "isready"], cwd=str(pkg)); (pkg / "ready-handshake.txt").write_text(ready, encoding="utf-8")
     rep["checks"]["handshake_first_line_is_id"] = hs.splitlines()[0].startswith("id name")
-    rep["checks"]["handshake_ends_uciok"] = "uciok" in hs
+    rep["checks"]["handshake_ends_uciok"] = hs.rstrip().splitlines()[-1].startswith("uciok")
+    rep["checks"]["handshake_ends_readyok"] = ready.rstrip().splitlines()[-1].startswith("readyok")
+    rep["checks"]["singular_default_is_1"] = uci_option_default(hs, "Singular") == "1"
     explicit = ["setoption name EvalFile value " + str(pkg / "blackthink.bnn")]
     diffs = []
     for f in FENS:   # autoload from exe dir (cwd elsewhere) == explicit EvalFile, and == productive reference exe

@@ -12,6 +12,8 @@ SPEC.loader.exec_module(PACKAGER)
 GOOD = {
     "handshake_first_line_is_id": True,
     "handshake_ends_uciok": True,
+    "handshake_ends_readyok": True,
+    "singular_default_is_1": True,
     "autoload_equals_explicit_on_8_fens": True,
     "nnue_eval_parity_pass": True,
     "classical_empty_returns_bestmove": True,
@@ -23,6 +25,11 @@ GOOD = {
 
 
 class ReleasePackageGates(unittest.TestCase):
+    def test_handshake_option_default_parser(self):
+        transcript = "id name Blackthink\\noption name Singular type spin default 1 min 0 max 1\\nuciok\\n"
+        self.assertEqual(PACKAGER.uci_option_default(transcript, "Singular"), "1")
+        self.assertIsNone(PACKAGER.uci_option_default(transcript, "Missing"))
+
     def test_all_required_gates_pass_only_when_all_true(self):
         self.assertEqual(PACKAGER.required_gate_failures(GOOD), [])
 

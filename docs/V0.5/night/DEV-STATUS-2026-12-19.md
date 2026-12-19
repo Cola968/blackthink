@@ -1,26 +1,26 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 21:11:50 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 21:26:56 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 71% | GPU 4 %, 9.20 W, 50.62 | C: free 65 GB | flags none | ctl9/RUNNING False
-- no-progress checks in a row: 1 (alarm at 3)
+- CPU 94% | GPU 10 %, 7.91 W, 50.16 | C: free 65 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-19 20:00:20 export-h512-a12v2 exit 0
-2026-12-19 20:02:50 sprt-fixed-h512-a12v2 exit 0
-2026-12-19 20:02:52 gen 12: REJECTED h512-a12v2: fixed-node SPRT H0; champion stays h512-a12c0
 2026-12-19 20:35:56 train-h512-a12v3 exit 0
 2026-12-19 20:37:47 export-h512-a12v3 exit 0
 2026-12-19 20:43:37 sprt-fixed-h512-a12v3 exit 0
 2026-12-19 20:43:39 gen 12: REJECTED h512-a12v3: fixed-node SPRT H0; champion stays h512-a12c0
 2026-12-19 20:43:39 gen 13: teacher h512-a12c0 variant 0 {'epochs': 12, 'lr': 0.0003, 'prev': 1, 'games': 200000, 'nodes': 2500}
+2026-12-19 21:18:43 recorded child pid 247772 (selfplay-13) is already gone
+2026-12-19 21:18:43 orchestrator start pid 183520 champion h512-a12c0 (provisional), confirmed baseline h512-a11w
+2026-12-19 21:18:49 removed stale lock of own killed supervisor sp-auto-13
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 575 samples, GPU idle 203 (203 min at 60 s sampling)
-  gpu_stage_not_gpu                   115 min
+idle-20261219.csv: 589 samples, GPU idle 212 (212 min at 60 s sampling)
+  gpu_stage_not_gpu                   124 min
   tc_or_lock_holder                    33 min
   waiting_for_lease                    28 min
   orch_between_stages_or_dead          16 min
@@ -30,7 +30,7 @@ idle-20261219.csv: 575 samples, GPU idle 203 (203 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 8a8b03d 3 minutes ago N6 Gen-2 auto: gen 13 - STATUS | 3 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | ff2efa9 10 minutes ago Release plan v2: release combination 881f+A11W, | 3 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 8 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 11 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 11 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) co | 0 |

@@ -132,6 +132,27 @@ int main() {
   check(SearchTestAccess::correction_update_allowed(default_corr_exclusion, true),
         "CorrExcl=0 explicitly allows excluded-search correction updates");
 
+  // Optional correction telemetry must report activity without changing a deterministic search.
+  Position corr_position;
+  Search corr_plain, corr_diagnostic;
+  corr_plain.params.corr_hist = 1;
+  corr_diagnostic.params.corr_hist = 1;
+  corr_diagnostic.params.corr_hist_diag = 1;
+  Limits corr_limits;
+  corr_limits.depth = 5;
+  std::string corr_line;
+  const auto corr_plain_result = corr_plain.run(corr_position, {}, corr_limits);
+  const auto corr_diag_result = corr_diagnostic.run(corr_position, {}, corr_limits, [&](const std::string& line) {
+    if (line.find("info string corrhistdiag ") == 0) corr_line = line;
+  });
+  check(corr_plain_result.best == corr_diag_result.best &&
+            corr_plain_result.score == corr_diag_result.score &&
+            corr_plain_result.nodes == corr_diag_result.nodes &&
+            corr_plain_result.pv == corr_diag_result.pv,
+        "Correction History telemetry leaves search result and node count unchanged");
+  check(!corr_line.empty() && corr_line.find("evals=0") == std::string::npos,
+        "Correction History telemetry emits non-empty evaluation counters");
+
   // With both options off, stored history must not affect the release default.
   Search default_a, default_b;
   SearchTestAccess::set_capture_history(default_b, position, losing_capture, 12000);

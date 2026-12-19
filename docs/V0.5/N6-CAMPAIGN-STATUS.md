@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-19 01:05:38 local
+Updated 2026-12-19 01:20:43 local
 
-- CPU load now: 46 %; test/engine processes: blackthink#197364, blackthink-frozen#35376, blackthink-frozen#47156, blackthink-frozen#66644, blackthink-frozen#69760, blackthink-frozen#71532, blackthink-frozen#72160, blackthink-frozen#95496, blackthink-frozen#101044, blackthink-frozen#102500, blackthink-frozen#103432, blackthink-frozen#108812, blackthink-frozen#126844, blackthink-frozen#139252, blackthink-frozen#150704, blackthink-frozen#159444, blackthink-frozen#160624, blackthink-frozen#162952, blackthink-frozen#169748, blackthink-frozen#180668, blackthink-frozen#184136, blackthink-frozen#195080, blackthink-frozen#217720, blackthink-frozen#222512, blackthink-frozen#246504, blackthink-frozen#256780
-- free disk C: 73.2 GiB; GPU util/mem/temp: 0 %, 1427 MiB, 42.23
+- CPU load now: 34 %; test/engine processes: blackthink#197364, blackthink-frozen#35376, blackthink-frozen#47156, blackthink-frozen#66644, blackthink-frozen#69760, blackthink-frozen#71532, blackthink-frozen#72160, blackthink-frozen#95496, blackthink-frozen#101044, blackthink-frozen#102500, blackthink-frozen#103432, blackthink-frozen#108812, blackthink-frozen#126844, blackthink-frozen#139252, blackthink-frozen#150704, blackthink-frozen#159444, blackthink-frozen#160624, blackthink-frozen#162952, blackthink-frozen#169748, blackthink-frozen#180668, blackthink-frozen#184136, blackthink-frozen#195080, blackthink-frozen#217720, blackthink-frozen#222512, blackthink-frozen#246504, blackthink-frozen#256780
+- free disk C: 73.2 GiB; GPU util/mem/temp: 0 %, 1427 MiB, 41.84
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto

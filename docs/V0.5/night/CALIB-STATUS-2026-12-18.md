@@ -2,7 +2,7 @@
 
 Local relative measurements only; not official Elo.
 
-2026-12-19 01:14:22
+2026-12-19 01:29:24
 
 - A-a10w-vs-a8f: final: pairs  150 games  300  W/D/L 52/216/32  penta [0, 24, 88, 32, 6]  Elo +23.2 [+3.2, +43.3]  LLR +2.54 (-2.94, 2.94)  forfeits c/b 0/0
 - B-singular-vs-default: final: pairs  150 games  300  W/D/L 59/213/28  penta [0, 23, 78, 44, 5]  Elo +36.0 [+15.5, +56.8]  LLR +4.79 (-2.94, 2.94)  forfeits c/b 0/0

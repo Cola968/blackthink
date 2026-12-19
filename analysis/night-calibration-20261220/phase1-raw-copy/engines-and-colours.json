@@ -1,0 +1,48 @@
+{
+ "blackthink": {
+  "name": "Blackthink A11W (exe af5fc64c, net dbf0e5be)",
+  "exe_sha256": "af5fc64c1bc429e48ba3198ec813bfa2ec00a8af1e6291ea941dd65210c3dbb6",
+  "net_sha256": "dbf0e5be384abd5a3a49522081229fffb179568844c9ac6e702e9939fe512734",
+  "note": "binary reports \"id name Blackthink 0.4\" (pre-rename build); search/net identical to 0.6.0"
+ },
+ "tc": "10+0.1",
+ "concurrency": 2,
+ "threads_per_engine": 1,
+ "hash_mb": 64,
+ "opponents": {
+  "Stash 33.0": {
+   "sha256": "5e5c31005f844cc8773fd81272b56ab8404765ac1cdb3b512d48fa05f26a21f5",
+   "file": "stash-33.0-windows-x86_64-bmi2.exe"
+  },
+  "Stash 37.0": {
+   "sha256": "7cd0e8bb0bf48e819e4acf3fe9323a51e9e5b1813d073ff295d802fcd8fd7bb3",
+   "file": "stash-37.0-windows-x86_64-bmi2.exe"
+  },
+  "Stash 30.0": {
+   "sha256": "83c8c9d4e64ebc5418410ea79e8ff06126d213bf705f9d95ca0bbe1240d7634d",
+   "file": "stash-30.0-windows-x86_64-bmi2.exe"
+  },
+  "Stash 25.0": {
+   "sha256": "6c77c620a7a6d9dd39562d1158b4f2fe0c65758e004b95289ccd78eed2791780",
+   "file": "stash-25.0-windows-x86_64-bmi2.exe"
+  },
+  "Koivisto 8.0": {
+   "sha256": "1124553afd4fe0004ac15b9b9f3bde752e99f532ff77fd1755e52914a0c67ae6",
+   "file": "Koivisto_8.0-x64-windows-avx2.exe"
+  }
+ },
+ "export_summary": {
+  "Stash 30.0": {
+   "finished_pairs": 23,
+   "games": 46
+  },
+  "Stash 33.0": {
+   "finished_pairs": 50,
+   "games": 100
+  },
+  "Stash 37.0": {
+   "finished_pairs": 50,
+   "games": 100
+  }
+ }
+}

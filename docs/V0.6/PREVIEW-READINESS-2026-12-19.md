@@ -38,6 +38,7 @@
 - `299f3dd`: package generation fails closed on required checks.
 - `1634057`: UCI runner waits for `uciok`, `readyok`, or `bestmove` before graceful quit.
 - Follow-up on this branch: the packager's UCI helper now raises if its terminal UCI response is absent; empty and missing EvalFile cases require a classical eval string plus bestmove, and missing-file handling must report rejection.
+- `af729e2`: packager now waits after forced kill and fails closed if the subprocess cannot be reaped. Three focused fake-process tests cover graceful exit, kill-then-reap and unreapable child. The 7 unit tests pass; no engine child was started.
 - `af729e2`: fixed a packager child-lifecycle gap: after forced kill, `_wait_or_kill` now waits/reaps and fails closed if still unreaped; added unit coverage. The 7 pure Python tests passed, but no engine process was run.
 - `tests/test_release_package_gates.py`: 7/7 CPU-light Python unit tests PASS on the exact branch files copied to an isolated temp folder with CPython 3.12.16 (0.001 s test time). Covers fail-closed required gates and `_wait_or_kill` graceful exit/kill/reap behavior. This does not execute the engine or validate Windows process/UCI integration.
 - `833b7cf`: changed the UCI id from the stale 0.4 string to `Blackthink N6 v0.6 Preview` and updated `test_uci`; not compiled or runtime-tested.

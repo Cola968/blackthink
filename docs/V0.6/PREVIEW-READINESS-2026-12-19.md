@@ -24,8 +24,8 @@
 | Autoload vs explicit EvalFile parity | NOT RUN on integration branch | Prior 8-FEN report pertains to the earlier RC package. |
 | NNUE evaluation parity | NOT RUN on integration branch | Requires controlled runtime parity test. |
 | AVX2/Zen-3 PGO release build and NPS | BLOCKED | Existing RC build was generic x86-64/no PGO; a different optimized recipe changes the binary and requires revalidation. |
-| README / installation / UCI docs | FAIL | Root README still describes V0.4/pre-alpha and classical evaluation. Update only after the actual candidate and options are frozen. |
-| Changelog since v0.4 | FAIL | No current v0.6 changelog is present at repository root; package's local changelog is not a tracked release document. |
+| README / installation / UCI docs | BLOCKED | Root README and changelog now describe the private A10W+Singular preview candidate; installation remains a draft pending the exact tested package. |
+| Changelog since v0.4 | BLOCKED | Root CHANGELOG.md now records the candidate contents and explicitly marks them unconfirmed until the final binary is tested. |
 | Root project license | BLOCKED | No root `LICENSE` file found on the RC branch; project license is undecided. Owner decision required before redistribution. |
 | Third-party/runtime and network provenance | BLOCKED | Existing package notice marks llvm-mingw static runtime and net provenance unverified. Inventory and license approval remain open. |
 | Windows/Linux CI | NOT RUN / absent | No repository-owned CI workflows were present on the inspected branch. |

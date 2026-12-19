@@ -49,6 +49,8 @@
 
 - `tests/test_n4_fixednodes_compare.py`: CPU-free tests for budget parsing and suite hashing; run is pending.
 
+- Search candidate status and sequencing are recorded in [SEARCH-CANDIDATE-INVENTORY-2026-12-19.md](SEARCH-CANDIDATE-INVENTORY-2026-12-19.md); pre-existing flags are not treated as qualified improvements.
+
 ## Pre-release sequence after resource grant
 
 1. Confirm Claude's A11F stage is complete and obtain a written, bounded resource window. Cap compiler/CTest workers at two; only one time-control queue.

@@ -1,0 +1,24 @@
+# N6 search candidate inventory — 2026-12-19
+
+This inventory prevents duplicate work and keeps source preparation distinct from runtime qualification. It is not a strength claim.
+
+| Candidate | Existing implementation/status | Evidence and qualification state | Next admissible step |
+|---|---|---|---|
+| Staged MovePicker | Present on \`claude/n6-staged-picker\` at \`7e12cfcb75272fd089382d0e73286a55c0b40802\`; UCI option \`StagedPicker=0\` by default. Uses TT/root, captures/promotions, killers, lazy quiet scoring, then bad captures. | Claude's analysis reports option-off bench parity and move-set tests covering checks/promotions/EP/castling; no fresh integrated build or time-control strength result in this QA branch. Overlaps with PR #52 deferred SEE; do not stack these paths. | Once CPU slot is granted, first run existing picker unit/regression, then one-option paired screen against the exact frozen baseline. |
+| TT evaluation | \`TTEval\` already exists in the candidate search source, default 0, UCI range 0–2. It substitutes a qualifying non-mate TT search score for the static estimate used by pruning. | This is **not** raw NNUE-evaluation caching: TTEntry has no stored static eval field, so it avoids no NNUE call and has no TT-entry-density cost. No new implementation needed to claim the existing feature. | Benchmark the existing option separately only if a candidate report shows a strength hypothesis. A real static-eval cache would need its own entry-size/density and invalidation study. |
+| Capture-LMR | Isolated on \`codex/n6-capture-lmr-screen-v2-20261219\` at \`70c9ef7d99ebebc0b4103204b7fdbccd67a077c1\`; \`CaptureLMR=0\` and trace option off by default. Caps eligible late losing non-PV, nonchecking, nonpromotion captures to one-ply reduction. | Static source guard prepared; no compile, runtime trace reachability, fixed-node quality, time-strength, or SPRT result. Not part of release integration. | After baseline smoke and one-option default parity, verify trace count >0 only with the option enabled; then fixed-node screen and separate time test. |
+| Futility by reduced depth | \`FutLmr=0\` by default, option exists. With value 1, code uses \`depth - lmr_[depth][move_index]\` (minimum one) for quiet-futility margin. | Exact only for the base integer LMR table. It does not reflect fractional/history/adaptive/cut/threat adjustments. No reason to rewrite absent an experiment that actually enables those interactions. | Do not repeat old margin tuning. If tested, compare the existing option under a documented LMR configuration and retain that exact vector. |
+| Soft-time threshold | \`TMStopPct=50\` preserves the old half-soft-budget stopping behavior; \`NodeTM\` is separate and default off. Prior screens of other soft-time variants were negative. | No current positive time-control evidence to justify a new variant; fixed-node tests cannot qualify it. | Only test on regular UCI clock commands after resource grant; log actual per-move time and hard-limit behavior. |
+| Root-effort ordering | No root-effort move-order feature found. \`root_move_nodes_\` is indexed by from/to and is used by existing NodeTM logic; it is not an independent ordering history and does not distinguish promotion types. | No implementation or result. A previous order proposal that overwrote scores was rejected; a future candidate must preserve score/history as a secondary key and use full Move identity. | Prepare only after the priority candidates; screen root-move key/tie behavior and promotion uniqueness before enabling a strength test. |
+| Network-specific thresholds | No separate calibrated H512/A10W-to-A11W threshold map found; search thresholds remain generic tunables. | A11W STC confirmation is INCONCLUSIVE/possibly contaminated and raw logs are absent; A10W+Singular=1 remains frozen. | Do not tune against A11W or suite misses while its basis is unsettled. Require a frozen network and independent validation set. |
+
+## Ordered work after a CPU grant
+
+1. Reproduce the exact release-candidate build and default options; establish baseline UCI/perft/CTest.
+2. Run the existing staged-picker correctness tests on its own branch or review whether Claude already ran them on matching source. Do not combine PR #52 deferred SEE.
+3. Screen CaptureLMR separately, including trace reachability and default-off parity.
+4. Evaluate TTEval only as an existing pruning-score option, not as NNUE-call reuse.
+5. Test FutLmr under explicit integer/fractional/history settings if a concrete hypothesis remains.
+6. Only then consider root-effort ordering or network-specific SPSA.
+
+**Current resource state:** no explicit bounded exclusive CPU grant is visible in the shared coordination record. No build, CTest, engine search, match, or benchmark has been launched by this inventory.

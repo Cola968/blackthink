@@ -93,7 +93,7 @@ struct SearchParams {
   int razor = 0;         // razoring: depth <= 2, static eval + razor_margin * depth <= alpha -> verify with a quiescence search
   int razor_margin = 250;
   // Experiment S4 (docs/V0.5/N3-SEARCH.md): singular extensions and ProbCut. Both off = V0.4 search.
-  int singular = 0;      // singular extension: hash move much better than all alternatives (verified with an excluded-move search at reduced depth) -> +1 ply; multi-cut if the alternatives already beat beta
+  int singular = 1;      // singular extension: hash move much better than all alternatives (verified with an excluded-move search at reduced depth) -> +1 ply; multi-cut if the alternatives already beat beta
   int se_depth = 8;      // minimum depth
   int se_margin = 2;     // singular beta = hash score - se_margin * depth
   int probcut = 0;       // ProbCut: in non-PV nodes a capture that wins by pc_margin in qsearch and in a reduced search is assumed to cut

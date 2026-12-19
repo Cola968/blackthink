@@ -91,6 +91,10 @@ class Auto:
 
     def run(s, name, cmd, logf, env=None, cwd=None, limit=None, stall=None, watch=None, append=False):
         e = dict(os.environ); e.update(env or {})
+        # NIGHT MODE (owner order 2026-12-18, daily 22:00-09:00): GPU trainings are not started at night (they would be suspended anyway) - wait for the day phase
+        while name.startswith('train') and (s.A / 'NIGHT_MODE').exists():
+            s.st['paused'] = True; s.save(); time.sleep(60)
+        s.st['paused'] = False
         with open(logf, 'ab' if append else 'wb') as lf:
             p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, env=e, cwd=cwd, creationflags=BELOW | NEWGRP | NOWIN)
         s.st['child'] = {'pid': p.pid, 'stage': name, 'log': str(logf), 'start': time.time()}; s.save()
@@ -98,6 +102,7 @@ class Auto:
         t0 = time.time()
         while p.poll() is None:
             time.sleep(10); s.save(); s.ensure_watchdog()
+            if (s.A / 'NIGHT_MODE').exists(): t0 += 10  # night mode: a suspended/throttled child must not run into its time limit or stall detector (progress is kept, not lost)
             if time.time() - s.st.get('last_progress', 0) > 3600: s.progress()
             if stall and time.time() - max(t0, s.newest_mtime(watch or logf)) > stall:
                 s.L(f'{name} STALLED (no output for {stall}s, child tree alive but silent) -> killing own child tree')

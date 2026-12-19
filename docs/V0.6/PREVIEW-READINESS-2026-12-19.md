@@ -1,6 +1,6 @@
 # Blackthink v0.6 Preview — independent readiness checklist
 
-**Snapshot:** 2026-12-19 13:07 Europe/Berlin  
+**Snapshot:** 2026-12-19 13:22 Europe/Berlin  
 **Branch under review:** `codex/n6-v06-qa-integration-20261219`  
 **Candidate basis:** `claude/n6-v06-rc` commit `b0711943f88eb18cf196bc84f3a7a0a0cfe9676e`  
 **A10W net:** SHA-256 `7bba17ce3bacee802fc81a84745efeb7240405ad581ce93fbb2245603938dcc3`  
@@ -39,6 +39,7 @@
 - `1634057`: UCI runner waits for `uciok`, `readyok`, or `bestmove` before graceful quit.
 - Follow-up on this branch: the packager's UCI helper now raises if its terminal UCI response is absent; empty and missing EvalFile cases require a classical eval string plus bestmove, and missing-file handling must report rejection.
 - Added CPU-free Python tests for fail-closed gate evaluation; tests are not yet run.
+- `833b7cf`: changed the UCI id from the stale 0.4 string to `Blackthink N6 v0.6 Preview` and updated `test_uci`; not compiled or runtime-tested.
 - Search experiment is isolated on `codex/n6-capture-lmr-screen-v2-20261219`; it is not part of this release integration branch.
 
 ## Pre-release sequence after resource grant

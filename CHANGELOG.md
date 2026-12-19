@@ -6,6 +6,7 @@ This is a candidate summary, not a release claim. Items below are inherited from
 
 - N6 H512-A10W neural evaluation; network SHA-256 is recorded in the release manifest.
 - Singular Extensions enabled by default in the preview candidate.
+- UCI engine name updated from the stale 0.4 identifier to “Blackthink N6 v0.6 Preview”; this source/test change still needs runtime verification.
 - Search correctness fixes recorded by the existing N6 candidate report: repetition-sensitive QSearch mate-score reuse; pinned-piece SEE recapture handling and capture-promotion exchange value; protection against pruning checkmating moves; Rule-50 safeguards for RFP/NMP; recognition of same-colour-square bishop-only dead positions; root search at halfmove 100; automatic adjacent-network lookup.
 - Fixed UCI tester waits for the expected terminal token before exiting; the previous piped `go nodes` + immediate `quit` gate is not used.
 - Release packager blocks archive creation when required handshake, network parity, or classical-fallback checks fail.

@@ -1,9 +1,9 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-19 14:40:26 local
+Updated 2026-12-19 14:55:31 local
 
-- CPU load now: 96 %; test/engine processes: blackthink#197364, blackthink-frozen#31228, blackthink-frozen#93312, blackthink-frozen#101628, blackthink-frozen#127068, blackthink-frozen#138052, blackthink-frozen#212448, blackthink-frozen#258628, blackthink-frozen#260776
-- free disk C: 70.7 GiB; GPU util/mem/temp: 87 %, 3802 MiB, 70.36
+- CPU load now: 18 %; test/engine processes: blackthink#197364, bt_selfplay#81328
+- free disk C: 70.6 GiB; GPU util/mem/temp: 6 %, 2245 MiB, 42.21
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto

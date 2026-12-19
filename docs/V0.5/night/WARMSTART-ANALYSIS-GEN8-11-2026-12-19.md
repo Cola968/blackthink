@@ -33,3 +33,13 @@ Local relative results; hypotheses are marked as such. Source: gen2-run/auto/sta
 - For Gen12 run three CHAMPION-init variants that differ in ONE factor each vs the a10w recipe (lam 0, lr 2e-4 at 20 epochs, prev 4): (i) lr 1e-4, (ii) prev 4 vs prev 2 data pool (isolates H-C), (iii) lam 0.1 (isolates H-A). Evaluate sequentially; this is a controlled ablation instead of three different p16 shots.
 - Report a11w result as the replication of a10w (second warm lam-0 run): if a11w also passes, H-A/B gain credibility.
 - Orchestrator code change (recipes for k >= 12) will be made at the next safe restart (no change to the running process); drafted, not applied.
+
+## Addendum 2026-12-19 12:45 (owner points 1, 2, 4)
+- **a11w STC 3+0.03 is potentially CONTAMINATED:** it ran 12:14-~12:40 while my Correction-History fixed-node queue (6 concurrent games, queue4) loaded the CPU (a timing-sensitive test must run exclusively). Its result (+5.4 [-21.4,+32.3] at 160 pairs when read) is NOT used for any decision. A11W (if provisionally promoted by the orchestrator, which only needs fixed-node H1 + no STC rejection) is NOT a confirmed champion: the confirmation must be repeated under exclusive conditions (10+0.1, 300 pairs, A11W vs A10W). Fixed-node results are load independent and stay valid.
+- **Gen12 design (controlled ablation, all four from the champion checkpoint, same data pool unless the factor is the pool, same seed 6, same epochs/steps):**
+  - C0 control: unchanged a10w recipe (warm champion, lam 0.0, lr 2e-4, 20 epochs, prev 4 pooled gens).
+  - V1: lr 1e-4 (only lr differs).
+  - V2: prev 2 (only data pool differs; epochs adjusted to keep the step budget equal, documented).
+  - V3: lam 0.1 (only lam differs).
+  Interpretation: each variant is compared with C0 (same-champion control), not only with the champion; differences between C0 and champion-vs-variants isolate the factor. Single seed: effects below ~15 Elo are not resolvable.
+- **p16 variants (a, f):** evidence across Gen9-11: 0 successes of 6 evaluated p16 candidates since Gen8 (a9 -125, a9f -64, a10 -46.6, a10f -19.0, a11 -74.4), the only success a8f when the champion was still near p16. Policy: remove p16 candidates from the regular production chain from Gen12 on; keep a p16 score-only control only every 4th generation (Gen16, Gen20, ...) or when a warm-start candidate fails twice in a row (to detect a drifting lineage).

@@ -49,6 +49,7 @@ const std::vector<Tunable>& tunables() {
       {"QDelta", &SearchParams::qdelta, 0, 0, 1},
       {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
       {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},
+      {"StagedPicker", &SearchParams::staged_picker, 0, 0, 1},
       {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
       {"LiteLegal", &SearchParams::lite_legal, 0, 0, 1},

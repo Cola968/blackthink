@@ -7,6 +7,7 @@
 #include "eval.hpp"
 #include "evaluator.hpp"
 #include "see.hpp"
+#include "staged_picker.hpp"
 
 namespace bt {
 
@@ -572,8 +573,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
-  score_moves(l, scores, ply, first);
-  if (params.threat_ordering && threat_to_[ply] >= 0)
+  const bool staged = params.staged_picker != 0;
+  StagedPicker spk(*this, l, scores, first, ply);
+  if (!staged) score_moves(l, scores, ply, first);
+  if (!staged && params.threat_ordering && threat_to_[ply] >= 0)
     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 
   int best = -VALUE_INF;
@@ -583,9 +586,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
   int n_tried = 0;
   int legal_seen = 0;
-  for (int j = 0; j < l.n; ++j) {
-    pick(l, scores, j);
-    Move m = l.m[j];
+  for (int j = 0;; ++j) {
+    Move m;
+    if (staged) { if (!spk.next(m)) break; }
+    else { if (j >= l.n) break; pick(l, scores, j); m = l.m[j]; }
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;
     const int i = legal_seen++;  // The first alternative gets the full window.

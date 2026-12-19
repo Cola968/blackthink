@@ -105,6 +105,7 @@ struct SearchParams {
   static constexpr int hindsight = 0;     // hindsight depth adjustment: a node reached by a reduction >= 2 whose static evaluation plus the parent's exceeds hind_margin (the move lost ground for its mover) is searched one ply shallower
   int hind_margin = 180;
   static constexpr int post_lmr = 0;     // 0 baseline, 1 deeper confirmation, 2 shallower trial (separate arms)
+  int staged_picker = 0; // 1: staged move picker in the main search (TT, good captures by lazy SEE, killers, quiets scored when reached, bad captures last)
   int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
 };
 
@@ -135,6 +136,7 @@ class Search {
   Evaluator ev_;
 
  private:
+  friend struct StagedPicker;
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;

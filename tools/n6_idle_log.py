@@ -52,6 +52,8 @@ def cause(R):
     try:
         st = json.loads((A / 'state.json').read_text())
         if st.get('blocked') or st.get('halted'): return 'orch_blocked', str(st.get('blocked') or 'halted')[:100]
+        w = st.get('waiting_lease')
+        if w: return 'waiting_for_lease', f"stage {w.get('stage')} wants {w.get('kind')} for {w.get('waited_s')}s blockers {w.get('blockers')}"[:160]  # orchestrator queued behind a foreign holder
         ch = st.get('child')
         if ch: return 'gpu_stage_not_gpu', f"stage {ch.get('stage')} pid {ch.get('pid')}"  # child running but GPU idle: CPU stage (selfplay/sprt/export) or loading
     except Exception: pass

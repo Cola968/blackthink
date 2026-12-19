@@ -27,3 +27,7 @@
   - watchdog n6_gen2_watchdog.py: skip the idleness restart when `n6_leases.status(R)` shows a live cpu_tc lease or any lease with owner != 'orch' (today a TC test looks like
     'idle CPU<8%' only if queue is quiet; with leases the cause is explicit). One line next to the PAUSE/STOP/paused test:  `or n6_leases.ctl_running(R)`.
   - scheduler n6_gen2_scheduler.py: no change needed; NIGHT/PAUSE stay in force (leases are orthogonal). Optionally write phase=quiet -> `acquire('cpu_tc', owner='owner_quiet')` is NOT recommended (PAUSE already does it).
+
+
+---
+UPDATE 2026-12-19: the patches above are SUPERSEDED by complete integrated files (tools/n6_gen2_auto.py, n6_gen2_watchdog.py, n6_queue4.py, n6_queue5.py, n6_lmr_queue.py, n6_leases.py on this branch) and the procedure in docs/V0.5/LEASE-DEPLOY-RUNBOOK-2026-12-19.md. Do not apply the 0001 patch text (its run() prototype acquires after Popen).

@@ -6,11 +6,12 @@ Kinds (units = CPU budget out of CAP):
   cpu_fixed  units=n    fixed-node SPRT workers (load independent)
   gpu_train  units=2    GPU training + dataloader cores; singleton (one GPU)
   export     units=1    export/QC;   selfplay units=n;   light units=0 (never blocks, never queued)
+Stage->kind map used by the orchestrator: selfplay-*->selfplay, qc/mkpack/trainpack/export-*->export, train-*->gpu_train, sprt-fixed-*->cpu_fixed, sprt-stc-*/long-confirm/external/spsa-validate->cpu_tc.
 Rules: no overwrite of foreign leases (O_EXCL/os.replace on a per-pid name), stale reaping (dead pid or heartbeat older than ttl),
 strict FIFO among conflicting tickets, fairness window after a cpu_tc release when other work is waiting, lock ordering gpu_train -> cpu_*
 (acquire_many sorts by ORDER), max wait (timeout) and advisory max hold (overdue shown in status; never killed here).
 CLI: acquire | release | status | reap | run.  Library: Lease(...) context manager, acquire(), release(), ctl_running(R) shim."""
-import argparse, json, os, sys, threading, time, ctypes
+import argparse, json, os, subprocess, sys, threading, time, ctypes
 from pathlib import Path
 
 ORDER = ['gpu_train', 'export', 'selfplay', 'cpu_fixed', 'cpu_tc', 'light']  # global acquisition order
@@ -109,19 +110,82 @@ def _conflict(a, b, cap): return (a['kind'] == b['kind'] and a['kind'] in SINGLE
 
 
 def _can_grant(L, me, now, cap, fair_s):
+    return not _blockers(L, me, now, cap, fair_s)
+
+
+def _blockers(L, me, now, cap, fair_s):
+    """Why `me` cannot be granted now: list of dicts {what: lease|budget|ticket|fairness, kind, pid, owner, note, ...}. Empty list = grantable."""
+    out = []
     held = [d for d in _leases(L) if not (d['pid'] == me['pid'] and d['kind'] == me['kind'])]
-    if any(_conflict(d, me, cap) for d in held) or sum(d['units'] for d in held) + me['units'] > cap: return False  # singleton clash or CPU budget
+    for d in held:
+        if _conflict(d, me, cap): out.append(dict(what='lease', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
+    if not out and sum(d['units'] for d in held) + me['units'] > cap:  # CPU budget: name the largest holders
+        for d in sorted(held, key=lambda d: -d['units'])[:3]: out.append(dict(what='budget', kind=d['kind'], pid=d['pid'], owner=d.get('owner'), note=d.get('note', '')))
     for t in _tickets(L):
         if t['seq'] >= me['seq']: break
-        if _conflict(t, me, cap): return False  # strict FIFO among conflicting tickets
+        if _conflict(t, me, cap): out.append(dict(what='ticket', kind=t['kind'], pid=t['pid'], owner=t.get('owner'), note=t.get('note', '')))  # strict FIFO among conflicting tickets
     if me['kind'] == 'cpu_tc':  # fairness: other work that queued during/after the last TC lease gets a window of fair_s
         st = _state(L); rel = st.get('last_tc_release', 0)
-        if now < rel + fair_s and st.get('other_demand_ts', 0) > st.get('last_tc_grant', 0): return False
-    return True
+        if now < rel + fair_s and st.get('other_demand_ts', 0) > st.get('last_tc_grant', 0): out.append(dict(what='fairness', kind='cpu_tc', pid=0, owner=None, note='fairness window ends in %ds' % int(rel + fair_s - now)))
+    return out
 
 
-def acquire(R, kind, units=None, timeout=None, pid=None, owner='other', note='', max_hold=None, cap=None, poll=0.5, fair_s=FAIR_S, hb_ttl=None):
-    """Returns lease dict or None on timeout. pid defaults to own pid (heartbeat required, see heartbeat()); a foreign pid gives hb_ttl=0."""
+def note_demand(R):
+    """Register that non-TC work wants the machine (used by a poller that does not hold a ticket, e.g. gate() waiting for a TC holder)."""
+    L = _dirs(R)
+    with _Mutex(L): st = _state(L); st['other_demand_ts'] = time.time(); _write(L / 'state.json', st)
+
+
+def proc_cmdline(pid, timeout=30):
+    """Command line of a live pid (Windows CIM via PowerShell; None if unknown). Slow (~1 s): only for logs / identity checks."""
+    try:
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', f'(Get-CimInstance Win32_Process -Filter "ProcessId={int(pid)}").CommandLine'],
+                           capture_output=True, text=True, errors='replace', timeout=timeout, stdin=subprocess.DEVNULL)
+        t = (r.stdout or '').strip()
+        return t or None
+    except Exception: return None
+
+
+def describe_blockers(blk, cmd_lookup=True):
+    """One human line for a wait log: 'waiting for lease cpu_tc held by pid 123 (owner queue5, cmd ...)'."""
+    if not blk: return 'waiting for lease (grant pending)'
+    b = blk[0]
+    if b['what'] in ('lease', 'budget'):
+        cl = (proc_cmdline(b['pid']) if cmd_lookup else None) or b.get('note') or ''
+        return f"waiting for lease {b['kind']} held by pid {b['pid']} (owner {b.get('owner')}, note {b.get('note')!r}, cmd {cl[:160]!r})"
+    if b['what'] == 'ticket': return f"waiting for lease: queued behind ticket {b['kind']} of pid {b['pid']} (owner {b.get('owner')}, note {b.get('note')!r})"
+    return f"waiting for lease cpu_tc: {b.get('note')}"
+
+
+class WaitReporter:
+    """on_wait callback for acquire(): logs 'waiting for lease X held by pid P (cmd)' at once and then every `every` s (default 5 min); after `max_wait` s it
+    logs 'LEASE WAIT EXCEEDED' and sets .exceeded (+ optional flag file); it NEVER cancels the wait and never touches foreign holders. clear() removes the flag."""
+    def __init__(s, log, every=300.0, max_wait=21600.0, flag_file=None, who=''):
+        s.log, s.every, s.max_wait, s.flag_file, s.who = log, every, max_wait, flag_file, who; s.last = None; s.exceeded = False; s.info = None
+    def __call__(s, me, blk, waited):
+        s.info = dict(requested=me['kind'], units=me['units'], waited_s=int(waited), blockers=blk[:3], exceeded=s.exceeded)
+        t = time.time()
+        if s.last is None or t - s.last >= s.every:
+            s.last = t
+            s.log(f"{describe_blockers(blk)} [requested {me['kind']} units {me['units']}, waited {int(waited)}s{', ' + s.who if s.who else ''}]")
+        if waited > s.max_wait and not s.exceeded:
+            s.exceeded = True; s.info['exceeded'] = True
+            s.log(f'LEASE WAIT EXCEEDED: {me["kind"]} waited {int(waited)}s > max {int(s.max_wait)}s; still waiting, foreign holders are never killed; human review needed')
+            if s.flag_file:
+                try: Path(s.flag_file).write_text(json.dumps(dict(s.info, time=time.time(), pid=os.getpid())))
+                except OSError: pass
+        return False
+    def clear(s):
+        if s.flag_file:
+            try: Path(s.flag_file).unlink()
+            except OSError: pass
+        s.exceeded = False; s.last = None
+
+
+def acquire(R, kind, units=None, timeout=None, pid=None, owner='other', note='', max_hold=None, cap=None, poll=0.5, fair_s=FAIR_S, hb_ttl=None, on_wait=None, wait_every=10.0):
+    """Returns lease dict or None on timeout/cancel. pid defaults to own pid (heartbeat required, see heartbeat()); a foreign pid gives hb_ttl=0.
+    on_wait(me, blockers, waited_s) is called (outside the mutex) at the first failed grant and then every wait_every s while waiting; a truthy return
+    cancels the request (ticket removed, returns None) - used by the orchestrator to honour PAUSE/STOP and to keep its heartbeat while it waits."""
     L = _dirs(R); cap = cap or cap_default(); pid = pid or os.getpid(); now = time.time()
     me = dict(kind=kind, pid=pid, owner=owner, units=min(units_of(kind, units, cap), cap), start=now, hb=now, note=note, max_hold=max_hold,
               hb_ttl=(HB_TTL if pid == os.getpid() else 0) if hb_ttl is None else hb_ttl, cap=cap)
@@ -133,19 +197,28 @@ def acquire(R, kind, units=None, timeout=None, pid=None, owner='other', note='',
         me['seq'] = time.time_ns(); tp = L / 'queue' / f"{me['seq']:020d}.{kind}.{pid}.json"; _write(tp, me)
         if kind != 'cpu_tc': st = _state(L); st['other_demand_ts'] = now; _write(L / 'state.json', st)
     end = None if timeout is None else now + timeout
+    last_cb = None
     try:
         while True:
+            blk = None
             with _Mutex(L):
                 t = time.time(); _reap_locked(L, t)
                 if _can_grant(L, me, t, cap, fair_s):
                     me['start'] = me['hb'] = t; _write(lp, me); tp.unlink()
                     if kind == 'cpu_tc': st = _state(L); st['last_tc_grant'] = t; _write(L / 'state.json', st)
                     return me
+                if on_wait is not None and (last_cb is None or t - last_cb >= wait_every): blk = _blockers(L, me, t, cap, fair_s)
+            if blk is not None:
+                last_cb = time.time()
+                if on_wait(me, blk, last_cb - now): break  # cancelled by the caller
             if end is not None and time.time() >= end: raise TimeoutError
             time.sleep(poll)
     except TimeoutError: pass
     finally:
         if tp.exists(): tp.unlink()
+        if on_wait is not None and hasattr(on_wait, 'clear'):
+            try: on_wait.clear()
+            except Exception: pass
     return None
 
 
@@ -164,15 +237,28 @@ def heartbeat(R, kind, pid=None):
 
 
 class Lease:
-    """with Lease(R,'cpu_tc',owner='queue5'): ...   (heartbeat thread keeps the lease fresh; releases on exit/exception)"""
-    def __init__(s, R, kind, **kw): s.R, s.kind, s.kw, s.lease = R, kind, kw, None; s._stop = threading.Event()
+    """with Lease(R,'cpu_tc',owner='queue5'): ...   (heartbeat thread keeps the lease fresh; releases on exit/exception)
+    legacy_ctl=True (cpu_tc only): while held, also writes <R>/ctl9/RUNNING = own pid so scripts that still use the old ctl9 lock (n6_test_queue,
+    n6_confirm_then_gen10, an old orchestrator) see the TC test; removed on exit only if it still holds our pid."""
+    def __init__(s, R, kind, legacy_ctl=False, **kw): s.R, s.kind, s.kw, s.lease, s.legacy = R, kind, kw, None, legacy_ctl; s._stop = threading.Event()
     def __enter__(s):
         s.lease = acquire(s.R, s.kind, **s.kw)
         if s.lease is None: raise TimeoutError(f'lease {s.kind} not granted')
         def hb():
             while not s._stop.wait(20): heartbeat(s.R, s.kind)
-        s._t = threading.Thread(target=hb, daemon=True); s._t.start(); return s.lease
-    def __exit__(s, *a): s._stop.set(); release(s.R, s.kind)
+        s._t = threading.Thread(target=hb, daemon=True); s._t.start()
+        if s.legacy and s.kind == 'cpu_tc':
+            try: (Path(s.R) / 'ctl9').mkdir(exist_ok=True); (Path(s.R) / 'ctl9' / 'RUNNING').write_text(str(os.getpid()))
+            except OSError: pass
+        return s.lease
+    def __exit__(s, *a):
+        s._stop.set()
+        if s.legacy and s.kind == 'cpu_tc':
+            f = Path(s.R) / 'ctl9' / 'RUNNING'
+            try:
+                if int(f.read_text().split()[0]) == os.getpid(): f.unlink()
+            except Exception: pass
+        release(s.R, s.kind)
 
 
 def acquire_many(R, specs, **kw):  # specs: [(kind, units)] ; deadlock-free by global order. Returns list of leases (all or releases partial and returns None)
@@ -192,18 +278,24 @@ def status(R):
                 queue=[{k: v for k, v in t.items() if k != '_p'} for t in _tickets(L)], state=st)
 
 
-def ctl_running(R):
-    """Backward-compatible shim for n6_ctl_guard.ctl_running: pid of a live cpu_tc holder (or non-orchestrator gpu_train holder, or the legacy
-    ctl9/RUNNING pid) that must keep orchestrator heavy stages from starting. Orchestrator's own leases never block itself. None if free."""
+def ctl_holder(R):
+    """Who keeps orchestrator heavy stages from starting: dict(pid, kind, owner, note) of a live cpu_tc holder, a non-orchestrator gpu_train holder, or
+    the legacy ctl9/RUNNING pid (kind 'ctl9'). Orchestrator-owned leases (owner 'orch') never block the orchestrator. None if free."""
     try:
         for d in _leases(Path(R) / 'leases'):
             if not pid_alive(d['pid']): continue
-            if d['kind'] == 'cpu_tc' or (d['kind'] == 'gpu_train' and d.get('owner') != 'orch'): return d['pid']
+            if d.get('owner') == 'orch': continue
+            if d['kind'] == 'cpu_tc' or d['kind'] == 'gpu_train': return dict(pid=d['pid'], kind=d['kind'], owner=d.get('owner'), note=d.get('note', ''))
     except Exception: pass
     try:
         pid = int((Path(R) / 'ctl9' / 'RUNNING').read_text().split()[0])
-        return pid if pid_alive(pid) else None
+        return dict(pid=pid, kind='ctl9', owner='legacy', note='ctl9/RUNNING') if pid_alive(pid) else None
     except Exception: return None
+
+
+def ctl_running(R):
+    """Backward-compatible shim for n6_ctl_guard.ctl_running: pid of the holder returned by ctl_holder(R), else None."""
+    h = ctl_holder(R); return h['pid'] if h else None
 
 
 def main(argv=None):

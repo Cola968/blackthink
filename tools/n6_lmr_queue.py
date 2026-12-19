@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Search-parameter queue on A10W+Singular (owner order 2026-12-19): reference vs candidate with the SAME exe/net/hash, paired openings.
-Stage 1 fixed-node 25k SPRT [0,15] (load independent). Stage 2 only for H1: 10+0.1 SPRT [0,15] conc 4 holding ctl9 (own pid).
+Stage 1 fixed-node 25k SPRT [0,15] (load independent). Stage 2 only for H1: 10+0.1 SPRT [0,15] conc 4 holding a cpu_tc lease (n6_leases; ctl9/RUNNING mirrored).
 Candidates: LMRDiv=175 (PR53/issue 48), FutMargin=85 (own screen on A8F: +32.7 H1), then the combination if both H1.
 Measurements only: never promotes, never changes champion files. Resumable (--state)."""
 import json, re, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\bt-nr\tools')
-from n6_ctl_guard import acquire_ctl, release_ctl
+from n6_leases import Lease, WaitReporter  # resource leases (replaces the ctl9/RUNNING lock); legacy_ctl=True mirrors ctl9/RUNNING for scripts not migrated yet
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W/'gen2-run'; Q = R/'queue3'; Q.mkdir(exist_ok=True)
 PY = str(W/'pytorch-v05-cu132/Scripts/python.exe'); EXE = str(R/'calib-night-20261218/blackthink-frozen.exe')
 NET = str(R/'champions/h512-a10w.bnn'); OPEN = str(W/'blackthink-n4-rapid-iteration/tools/openings/balanced_8ply.txt')
@@ -19,8 +19,12 @@ def run(tag, extra, mode, conc):
     cmd += (['--nodes', '25000'] if mode == 'fixed' else ['--tc', '10+0.1'])
     for o in BASE + extra: cmd += ['--cand-opt', o]
     for o in BASE: cmd += ['--base-opt', o]
-    L('start ' + tag)
-    with open(Q/f'{tag}.log', 'a') as f: subprocess.call(cmd, cwd=str(W/'bt-nr'), stdout=f, stderr=subprocess.STDOUT)
+    # fixed-node stage: load independent -> shares the machine by core budget (cpu_fixed, conc units). 10+0.1 stage: exclusive (cpu_tc), waits for the orchestrator's stage boundary (FIFO + fairness)
+    lease = (Lease(R, 'cpu_fixed', units=conc, owner='lmr_queue', note=tag, max_hold=4*3600, on_wait=WaitReporter(L, who=tag)) if mode == 'fixed' else
+             Lease(R, 'cpu_tc', owner='lmr_queue', note=tag, max_hold=4*3600, legacy_ctl=True, on_wait=WaitReporter(L, who=tag)))
+    with lease:  # granted before the test starts, heart-beaten while it runs, released on any exit
+        L('start ' + tag + ' (lease ' + lease.kind + ')')
+        with open(Q/f'{tag}.log', 'a') as f: subprocess.call(cmd, cwd=str(W/'bt-nr'), stdout=f, stderr=subprocess.STDOUT)
     t = (Q/f'{tag}.log').read_text().splitlines()
     fin = [x for x in t if x.startswith('final')]; ver = [x for x in t if x.startswith('verdict')]
     elo = re.search(r'Elo ([+-][\d.]+) \[([+-][\d.]+), ([+-][\d.]+)\]', fin[-1]) if fin else None
@@ -33,8 +37,5 @@ for tag, ex in cands:
     r = run('fixed-' + tag, ex, 'fixed', 5)
     if r['verdict'] == 'H1': pos.append((tag, ex))
 if len(pos) == 2: r = run('fixed-combo', pos[0][1] + pos[1][1], 'fixed', 5); (pos.append(('combo', pos[0][1] + pos[1][1])) if r['verdict'] == 'H1' else None)
-acquire_ctl(R)
-try:
-    for tag, ex in pos: run('tc-' + tag, ex, 'tc', 4)
-finally: release_ctl(R)
+for tag, ex in pos: run('tc-' + tag, ex, 'tc', 4)  # one TC lease per test: the orchestrator gets a turn between tests
 L('queue finished')

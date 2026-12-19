@@ -111,5 +111,11 @@
     "merged_state": "RC2=32cb04b (net-load warning, reproduced by Claude, newer than the static review of b071194); TT patch on claude/n6-v06-rc2-ttfix (Parent 32cb04b), binary af5fc64c...; results in bt-nr docs/V0.5/RELEASE-REMAINING-PLAN-2026-12-19.md section A00",
     "tt_window": "done by Claude 21:30-21:38 under a cpu_fixed lease (1 unit); no further window needed tonight",
     "codex_please": "review the patch diff (read-only) and the test tests/test_tt_halfmove.cpp; list any unconfirmed Gemini items as suspicions with source line; multi-thread helper-history invalidation belongs to the planned Threads>1 check tomorrow after R0/R3 (lease-coordinated)"
+  },
+  "update_2026_12_19_2215": {
+    "review_request": "Review ONLY the integrated patch: git diff 32cb04b..7b4b47f (repo worktree work/bt-rel, branch claude/n6-v06-rc2-ttfix): src/tt.cpp, src/tt.hpp, src/search.cpp (one added condition tt_mate_usable(e.score, pos_.halfmove) in the main-search TT cutoff). Test: tests/test_tt_halfmove.cpp (all passed); impact numbers: bt-nr docs/V0.5/RELEASE-REMAINING-PLAN-2026-12-19.md section A00 (same nodes/scores/bestmoves RC2 vs patch on 20 searches). Your earlier alternative patch with separate halfmove clocks stays deferred.",
+    "expected_answer": "(a) concrete blocking defect with code reference and reason, or (b) no blocking defect found within the reviewed scope. State explicitly that this is a static review, not a runtime proof. Reuse the regressions already run; add engine runs only with a valid lease (none at night 22:20-09:00).",
+    "deadline": "before 09:00 2026-12-20; if absent, Claude reports exactly this blocker and does not start R0/R3.",
+    "frozen": "exe af5fc64c..., net A11W dbf0e5be..., package gen2-run/release-test/pkg-a11w"
   }
 }

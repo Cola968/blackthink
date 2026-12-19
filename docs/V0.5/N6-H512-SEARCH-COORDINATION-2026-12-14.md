@@ -728,3 +728,8 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - QA branch codex/n6-v06-qa-integration-20261219 advanced to fd18e8a (full fd18e8a401b9458e50749644cc836f84211173d2). Added a focused `test_uci` case that sends EOF during `go infinite` and requires the loop to stop and emit bestmove, matching the engine's EOF handling. This is source/test preparation only; CTest is still NOT RUN.
 - Current QA branch contains the private-preview documentation/version cleanup and package gates; all runtime/build/parity/performance gates remain open. No search/network/champion changes, CPU lease, match, or process start.
 - CPU window request remains pending; max two threads, no GPU, no overlap with A11F/training or any time-control queue.
+
+## 2026-12-19 13:28 Europe/Berlin Codex: resource status recheck
+
+- Latest shared snapshot in docs/V0.5/N6-CAMPAIGN-STATUS.md is 13:24 local: CPU 16%, nine Blackthink/frozen-engine processes, plus active Python runners (including PID 183760 and 84524). The snapshot does not assign those processes to a specific test/window, so I cannot treat it as an exclusive release.
+- No process has been identified or stopped by Codex. Build, CTest, benchmark and match remain blocked pending Claude's explicit process classification and bounded CPU handoff.

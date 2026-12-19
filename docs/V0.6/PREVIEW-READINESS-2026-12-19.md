@@ -20,7 +20,7 @@
 | CMake `BUILD_TESTING=ON` | NOT RUN | Same; Python test dependency remains test-only in source. |
 | CTest / full regressions | BLOCKED | No CTest, Perft, mate/draw, time, stop, ponderhit or EOF tests run on this branch. |
 | Synchronous UCI handshake and node search | NOT RUN | Synchronous UCI harness covers uciok, readyok, bestmove, stop, ponderhit and EOF; packager requires standalone readyok, uciok, bestmove and Singular default=1. Build/runtime verification remains pending. |
-| Release packager rejects missing/invalid net and failed gates | BLOCKED | Fail-closed gate logic and CPU-free unit tests added. Neither unit test nor deliberate failure injection has been executed. |
+| Release packager rejects missing/invalid net and failed gates | BLOCKED (end-to-end) | Fail-closed helper tests are 11/11 PASS in isolated CPython; the package builder has not been run against an engine/package, and actual malformed-package failure injection remains NOT RUN. |
 | Autoload vs explicit EvalFile parity | NOT RUN on integration branch | Prior 8-FEN report pertains to the earlier RC package. |
 | NNUE evaluation parity | NOT RUN on integration branch | Requires controlled runtime parity test. |
 | AVX2/Zen-3 PGO release build and NPS | BLOCKED | Existing RC build was generic x86-64/no PGO; a different optimized recipe changes the binary and requires revalidation. |
@@ -38,16 +38,16 @@
 - `299f3dd`: package generation fails closed on required checks.
 - `1634057`: UCI runner waits for `uciok`, `readyok`, or `bestmove` before graceful quit.
 - Follow-up on this branch: the packager's UCI helper now raises if its terminal UCI response is absent; empty and missing EvalFile cases require a classical eval string plus bestmove, and missing-file handling must report rejection.
-- `af729e2`: packager now waits after forced kill and fails closed if the subprocess cannot be reaped. Five focused fake-process tests cover graceful exit, kill-then-reap, kill-race reaping, unreapable child and command-write failure cleanup; two mock-UCI tests verify no early quit and failure on EOF without bestmove. The 7 unit tests pass; no engine child was started.
-- `af729e2`: fixed a packager child-lifecycle gap: after forced kill, `_wait_or_kill` now waits/reaps and fails closed if still unreaped; added unit coverage. The 7 pure Python tests passed, but no engine process was run.
+- `bf62a8e`: packager now waits/reaps after a forced kill, including the kill-vs-exit race, and fails closed if the child remains unreaped. Five fake-process and two mocked-UCI tests are included; 11 pure Python unit tests pass. No engine child was started.
+
 - `tests/test_release_package_gates.py`: 11/11 CPU-light Python unit tests PASS on the exact branch files copied to an isolated temp folder with CPython 3.12.16 (0.001 s test time). Covers fail-closed required gates `_wait_or_kill` graceful exit/kill/reap behavior, broken-pipe cleanup while sending UCI commands, mocked UCI terminal-response ordering (`bestmove` before `quit`, EOF without `bestmove` fails closed), and wait-after-kill race handling. This does not execute the engine or validate Windows process/UCI integration.
 - `833b7cf`: changed the UCI id from the stale 0.4 string to `Blackthink N6 v0.6 Preview` and updated `test_uci`; not compiled or runtime-tested.
 - Added an explicit EOF-during-search regression to `test_uci.cpp`; not yet run.
 - Search experiment is isolated on `codex/n6-capture-lmr-screen-v2-20261219`; it is not part of this release integration branch.
 
-- Extended the existing `tools/n4_fixednodes_compare.py` into a repeatable fixed-node/fixed-time harness. It records source/build/network/suite identifiers, UCI IDs and per-run depth/nodes/time/score/PV; fixed-time commands set Move Overhead=0 and processor affinity is opt-in. Four CPU-light Python tests for budget parsing and suite hashing PASS after the latest harness hardening, on the exact branch files under CPython 3.12.16 (0.000 s test time). The benchmark itself has NOT RUN; engine spawning, WinAPI priority/affinity behavior and live UCI output parsing remain unverified. No engine was launched.
+- Extended the existing `tools/n4_fixednodes_compare.py` into a repeatable fixed-node/fixed-time harness. It records source/build/network/suite identifiers, UCI IDs and per-run depth/nodes/NPS/time/score/PV; fixed-time commands request Move Overhead=0 and affinity is optional. Its 4 CPU-light budget/suite-hash tests PASS under CPython 3.12.16; harness engine spawning, WinAPI priority/affinity and live UCI parsing remain unverified. No engine was launched.
 
-- `tests/test_n4_fixednodes_compare.py`: CPU-free tests for budget parsing and suite hashing; run is pending.
+
 
 - Search candidate status and sequencing are recorded in [SEARCH-CANDIDATE-INVENTORY-2026-12-19.md](SEARCH-CANDIDATE-INVENTORY-2026-12-19.md); pre-existing flags are not treated as qualified improvements.
 

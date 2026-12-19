@@ -63,7 +63,7 @@ struct SearchParams {
   int tm_stop_pct = 50;  // TMStopPct: an iteration is not started once elapsed >= soft * pct/100 * scale (50 = RC1 behaviour, i.e. half of the soft budget)
   int tm_mtg = 30;       // TMMtg: assumed moves to go without movestogo (30 = RC1)
   int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
-  int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
+  int corr_excl = 1;     // 1: do not learn corrections from singular-exclusion searches
   int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
   int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
@@ -136,6 +136,7 @@ class Search {
 
  private:
   friend struct SearchTestAccess;  // narrow access for deterministic search-option interaction tests
+  static constexpr bool correction_update_allowed(bool has_excl, bool exclude) noexcept { return !has_excl || !exclude; }
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;

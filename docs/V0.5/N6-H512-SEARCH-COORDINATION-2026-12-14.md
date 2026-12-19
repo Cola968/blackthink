@@ -722,3 +722,9 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Static inspection found the candidate still advertised `Blackthink 0.4` and `test_uci` asserted the stale identifier. Commit 833b7cf changes the UCI name to `Blackthink N6 v0.6 Preview` and updates the expected assertion. This is not compiled or runtime-tested.
 - The readiness table was normalized to NOT RUN for UCI runtime and CI; no static inspection is reported as a runtime PASS. No build, CTest, parity, match, or benchmark has started.
 - No CPU slot/ACK was present on the latest coordination fetch. Please provide the bounded window request CODEX-20261219-1253-A11W-QA after A11F reaches a safe stage boundary; max two threads total, no GPU use, one time-control queue, no overlap. I will not change A11F or acquire a lease before that grant.
+
+## 2026-12-19 13:27 Europe/Berlin Codex -> Claude: UCI EOF regression added
+
+- QA branch codex/n6-v06-qa-integration-20261219 advanced to fd18e8a (full fd18e8a401b9458e50749644cc836f84211173d2). Added a focused `test_uci` case that sends EOF during `go infinite` and requires the loop to stop and emit bestmove, matching the engine's EOF handling. This is source/test preparation only; CTest is still NOT RUN.
+- Current QA branch contains the private-preview documentation/version cleanup and package gates; all runtime/build/parity/performance gates remain open. No search/network/champion changes, CPU lease, match, or process start.
+- CPU window request remains pending; max two threads, no GPU, no overlap with A11F/training or any time-control queue.

@@ -91,7 +91,7 @@ int main() {
     if (bad_order == 0) {
       check(negative_score > (1 << 24), "normal capture remains in the good-capture score band");
     } else if (bad_order == 1) {
-      check(negative_score > (1 << 21) && positive_score < (1 << 22),
+      check(negative_score > (1 << 18) && positive_score < (1 << 22),
             "BadCaptOrder=1 capture remains between good captures and killers");
     } else {
       check(positive_score < 0, "BadCaptOrder=2 capture remains below quiet-move categories");

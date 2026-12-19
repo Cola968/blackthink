@@ -29,13 +29,34 @@ def require_clean_source(root):
     return commit.stdout.strip()
 
 
-def uci(exe, cmds, cwd=None, timeout=180):
-    """Run a bounded UCI exchange and require its terminal response before graceful quit.
+def _wait_or_kill(p, grace=10):
+    """Wait for a UCI child; if it ignores quit, kill it and still reap it.
 
-    A go-search is not accepted merely because the process produced partial info:
-    bestmove must arrive before quit. On timeout, request stop/quit, reap this
-    child, and fail closed so the caller cannot parse partial output as a pass.
+    Returns False when a kill was needed. Raises if the process cannot be reaped.
     """
+    try:
+        p.wait(timeout=grace)
+        return True
+    except sp.TimeoutExpired:
+        p.kill()
+        try:
+            p.wait(timeout=grace)
+        except sp.TimeoutExpired as exc:
+            raise RuntimeError("UCI child could not be reaped after kill") from exc
+        return False
+
+
+def _send_quit(p, commands):
+    try:
+        p.stdin.write(commands)
+        p.stdin.flush()
+    except (BrokenPipeError, OSError, ValueError):
+        # The child may already have exited; wait/reap below is authoritative.
+        pass
+
+
+def uci(exe, cmds, cwd=None, timeout=180):
+    """Require the UCI terminal response before graceful quit and reaping."""
     import queue, threading, time
     p = sp.Popen([str(exe)], stdin=sp.PIPE, stdout=sp.PIPE, stderr=sp.STDOUT, text=True, bufsize=1, cwd=cwd)
     q = queue.Queue(); threading.Thread(target=lambda: [q.put(l.rstrip("\n")) for l in p.stdout] + [q.put(None)], daemon=True).start()
@@ -52,18 +73,13 @@ def uci(exe, cmds, cwd=None, timeout=180):
             terminal_seen = True
             break
     if not terminal_seen:
-        try:
-            p.stdin.write("stop\nquit\n"); p.stdin.flush(); p.wait(10)
-        except Exception:
-            pass
-        if p.poll() is None: p.kill()
+        _send_quit(p, "stop\nquit\n")
+        _wait_or_kill(p)
         raise RuntimeError(f"UCI exchange timed out or ended before required {want} response")
-    try: p.stdin.write("quit\n"); p.stdin.flush(); p.wait(10)
-    except Exception:
-        p.kill()
+    _send_quit(p, "quit\n")
+    if not _wait_or_kill(p):
+        raise RuntimeError("UCI child ignored quit and had to be killed")
     return "\n".join(out) + "\n"
-
-
 def uci_option_default(transcript, name):
     prefix = "option name " + name + " type "
     for line in transcript.splitlines():

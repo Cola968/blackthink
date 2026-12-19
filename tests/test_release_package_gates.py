@@ -46,5 +46,41 @@ class ReleasePackageGates(unittest.TestCase):
         self.assertEqual(PACKAGER.required_gate_failures(checks), ["missing_evalfile_reports_rejection"])
 
 
+
+class ChildReaping(unittest.TestCase):
+    class FakeProcess:
+        def __init__(self, timeout_waits):
+            self.timeout_waits = timeout_waits
+            self.wait_calls = 0
+            self.killed = False
+        def wait(self, timeout=None):
+            self.wait_calls += 1
+            if self.timeout_waits > 0:
+                self.timeout_waits -= 1
+                raise PACKAGER.sp.TimeoutExpired("fake", timeout)
+            return 0
+        def kill(self):
+            self.killed = True
+
+    def test_child_reaped_after_kill(self):
+        p = self.FakeProcess(timeout_waits=1)
+        self.assertFalse(PACKAGER._wait_or_kill(p, grace=0.01))
+        self.assertTrue(p.killed)
+        self.assertEqual(p.wait_calls, 2)
+
+    def test_graceful_exit_does_not_kill(self):
+        p = self.FakeProcess(timeout_waits=0)
+        self.assertTrue(PACKAGER._wait_or_kill(p, grace=0.01))
+        self.assertFalse(p.killed)
+        self.assertEqual(p.wait_calls, 1)
+
+    def test_unreapable_child_fails_closed(self):
+        p = self.FakeProcess(timeout_waits=2)
+        with self.assertRaises(RuntimeError):
+            PACKAGER._wait_or_kill(p, grace=0.01)
+        self.assertTrue(p.killed)
+        self.assertEqual(p.wait_calls, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

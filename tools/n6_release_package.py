@@ -16,6 +16,19 @@ FENS = ["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "r1bqkbnr/pp
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def require_clean_source(root):
+    root = Path(root).resolve()
+    commit = sp.run(["git", "rev-parse", "--verify", "HEAD"], cwd=root, capture_output=True, text=True)
+    if commit.returncode or not commit.stdout.strip():
+        raise SystemExit("source commit could not be resolved")
+    status = sp.run(["git", "status", "--porcelain=v1", "--untracked-files=all"], cwd=root, capture_output=True, text=True)
+    if status.returncode:
+        raise SystemExit("source worktree status could not be verified")
+    if status.stdout.strip():
+        raise SystemExit("source worktree is dirty; build from a clean detached worktree")
+    return commit.stdout.strip()
+
+
 def uci(exe, cmds, cwd=None, timeout=180):
     """Feed commands, then wait for the terminal token (bestmove if a go command was sent, else uciok/readyok) before quit - never quit mid-search."""
     import queue, threading, time
@@ -52,11 +65,20 @@ def main():
     ap.add_argument("--cpu-released-confirmed", action="store_true")
     a = ap.parse_args()
     if not a.cpu_released_confirmed: raise SystemExit("build + parity need a released exclusive CPU slot")
+    source_commit = require_clean_source(ROOT)
+    out = Path(a.out).resolve()
+    if out == ROOT.resolve() or ROOT.resolve() in out.parents:
+        raise SystemExit("output directory must be outside the source worktree")
     if sha(a.net) != a.net_sha256 or sha(a.ref_exe) != a.ref_exe_sha256: raise SystemExit("net or reference exe hash mismatch")
-    out = Path(a.out); pkg = out / "package"; pkg.mkdir(parents=True, exist_ok=False)
+    pkg = out / "package"; pkg.mkdir(parents=True, exist_ok=False)
     sp.run([sys.executable, str(ROOT / "tools/n6_pgo_build_release.py"), "--src-root", str(ROOT), "--out", str(out / "build"), "--name", "blackthink", "--train-net", a.train_net, "--cpu-released-confirmed"], check=True)
     exe = pkg / "blackthink.exe"; exe.write_bytes((out / "build/blackthink/blackthink.exe").read_bytes()); (pkg / "blackthink.bnn").write_bytes(Path(a.net).read_bytes())
-    rep = {"label": a.version_label, "exe_sha256": sha(exe), "net_sha256": sha(pkg / "blackthink.bnn"), "ref_exe_sha256": a.ref_exe_sha256, "checks": {}}
+    build_meta = json.loads((out / "build/blackthink/build.json").read_text(encoding="utf-8"))
+    exe_sha, net_sha = sha(exe), sha(pkg / "blackthink.bnn")
+    if exe_sha != build_meta.get("exe_sha256"): raise SystemExit("packaged exe differs from the build manifest")
+    if net_sha != a.net_sha256: raise SystemExit("packaged net differs from the verified input hash")
+    rep = {"label": a.version_label, "exe_sha256": exe_sha, "net_sha256": net_sha, "ref_exe_sha256": a.ref_exe_sha256,
+           "source_commit": source_commit, "source_worktree_clean": True, "build_metadata": build_meta, "checks": {}}
     hs = uci(exe, ["uci"], cwd=str(pkg)); (pkg / "uci-handshake.txt").write_text(hs, encoding="utf-8")
     rep["checks"]["handshake_first_line_is_id"] = hs.splitlines()[0].startswith("id name")
     rep["checks"]["handshake_ends_uciok"] = "uciok" in hs
@@ -74,6 +96,19 @@ def main():
                 "--out", str(out / "search-diff-vs-reference.json"), "--cpu-released-confirmed"], capture_output=True, text=True)
     rep["checks"]["search_diff_vs_reference_info_only_(search_changed_by_design)"] = r2.stdout.strip().splitlines()[-1] if r2.stdout.strip() else r2.stderr[-300:]
     rep["checks"]["classical_when_EvalFile_empty"] = "bestmove" in uci(exe, ["uci", "setoption name EvalFile value <empty>", "isready", "position startpos", "go nodes 1000"], cwd=str(pkg))
+    required_checks = (
+        "handshake_first_line_is_id",
+        "handshake_ends_uciok",
+        "autoload_equals_explicit_on_8_fens",
+        "nnue_eval_parity_pass",
+        "classical_when_EvalFile_empty",
+    )
+    failed_checks = [name for name in required_checks if rep["checks"].get(name) is not True]
+    if failed_checks:
+        rep["release_approved"] = False
+        rep["required_gate_failures"] = failed_checks
+        (pkg / "package-manifest.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+        raise SystemExit("release package blocked by failed gates: " + ", ".join(failed_checks))
     (pkg / "README.txt").write_text(f"""Blackthink {a.version_label} - UCI chess engine (Windows x64, AVX2/Zen3+ build: -march=znver3)
 Files: blackthink.exe, blackthink.bnn (neural net, must stay next to the exe), SHA256SUMS.txt, uci-handshake.txt, BUILD.txt
 Start: any UCI GUI. The net blackthink.bnn is loaded automatically from the exe folder; setoption EvalFile overrides (empty = classical eval).
@@ -91,7 +126,8 @@ Requires a CPU with AVX2 (Zen 3 / Haswell or newer). NOT approved for release: o
 """, encoding="utf-8")
     (pkg / "LICENSE-NOTICE.txt").write_text("License of the engine source: decision by the project owner outstanding - do not redistribute before it is made.\nNo third-party source code is bundled. The network was trained on the project's own data (no foreign nets or labels).\n", encoding="utf-8")
     (pkg / "BUILD.txt").write_text("Build: llvm-mingw clang++ 23 (see tools/n6_pgo_build_release.py): -std=c++20 -O3 -DNDEBUG -march=znver3 -mavx2 -flto -static -pthread, 32 MiB stack, PGO trained with `bench 9 <net>`.\nSource: git commit recorded in package-manifest.json.\n", encoding="utf-8")
-    commit = sp.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(); rep["source_commit"] = commit; rep["release_approved"] = False
+    if require_clean_source(ROOT) != source_commit: raise SystemExit("source changed during the release build")
+    rep["release_approved"] = False
     (pkg / "package-manifest.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
     (pkg / "SHA256SUMS.txt").write_text("".join(f"{sha(p)}  {p.name}\n" for p in sorted(pkg.iterdir()) if p.name != "SHA256SUMS.txt"), encoding="utf-8")
     with zipfile.ZipFile(out / f"blackthink-{a.version_label}-win64.zip", "w", zipfile.ZIP_DEFLATED) as z:

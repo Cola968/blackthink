@@ -6,7 +6,9 @@
 
 ## What was measured
 
-- Fixed-node A11W vs A10W: 349 pairs at H1; W/D/L 187/388/137, +22.4 Elo [ +5.5,+39.5 ], LLR +2.99; ordered replay 356 pairs, +24.4 Elo [ +7.6,+41.3 ], zero forfeits.
+The available records are summary-level; no raw PGNs or pair logs were found in the accessible workspace to recalculate these statistics. I have kept unreported fields unknown rather than deriving them from another run.
+
+- Fixed-node A11W vs A10W: H1 at 349 pairs, +22.4 Elo [ +5.5,+39.5 ], LLR +2.99. The coordination record does not give a W/D/L tally for this run. A separate replay is reported at 356 pairs, +24.4 Elo [ +7.6,+41.3 ], zero forfeits, but its raw result file is unavailable here; the pair-count and result provenance cannot be reconciled independently.
 - Time control: STC 3+0.03, 300 pairs; W/D/L 145/329/126, +11.0 Elo [ −8.0,+30.1 ], LLR +0.56; one baseline-side forfeit. This is **INCONCLUSIVE**, not a pass against A10W.
 - The match logs place A11W fixed-node/STC windows over contemporaneous CorrHist2/3/3m runs. Exact same-worker CPU overlap cannot be reconstructed from current evidence, but time-window overlap is documented; treat these results as potentially contaminated for independent strength confirmation.
 - Current orchestrator state labels A11W `PROMOTED-PROVISIONAL` / internal confirmation full, which overstates the externally reviewable STC evidence. That promotion label is an internal policy outcome, not proof of a clean STC H1.

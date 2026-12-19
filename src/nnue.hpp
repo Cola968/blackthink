@@ -23,6 +23,9 @@ static_assert(std::endian::native == std::endian::little, "BTNN files are little
 constexpr int NUM_FEATURES = 768;            // BT-A1 (arch 1)
 constexpr int KING_BUCKETS = 8;              // BT-A2 (arch 2): 8 king buckets x 768 (4 rank pairs x 2 board halves, own side at the bottom)
 constexpr int NUM_FEATURES_KB = NUM_FEATURES * KING_BUCKETS;
+constexpr int KING_BUCKETS_KM = 4;           // BT-A2 + king mirroring (opt-in, header flag bit 1): 4 rank-pair buckets x 768, king always on files a-d
+constexpr int NUM_FEATURES_KM = NUM_FEATURES * KING_BUCKETS_KM;
+constexpr std::uint32_t FLAG_KING_MIRROR = 2;  // v2 header flags: bit 0 = output-bucket scheme, bit 1 = king mirroring
 constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 512, HIDDEN_STEP = 16;
 constexpr int BUCKETS = 8;
 constexpr int QA = 255, QB = 64, SCALE = 400;
@@ -54,6 +57,7 @@ struct Network {
   int arch = 1;                  // 1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768)
   int num_features = NUM_FEATURES;
   std::uint32_t bucket_scheme = BUCKETS_PIECE_COUNT;
+  bool king_mirror = false;      // arch 2 only: features mirrored horizontally when the own king is on files e-h (4 buckets, 3072 features)
   bool king_buckets() const { return arch == 2; }
   AlignedPtr<std::int16_t> l0w;  // [num_features][hidden], feature-major
   AlignedPtr<std::int16_t> l0b;  // [hidden]
@@ -72,11 +76,11 @@ std::shared_ptr<const Network> load_file(const std::string& path, std::string& e
 int feature_index(int perspective, int piece, int sq);  // CONTRACT.md section 1
 // BT-A2 (docs/V0.5/N4-ARCH.md): king bucket and file mirroring come from the perspective's own king square `ksq`.
 struct KingState { int bucket = 0; bool mirror = false; int slot() const { return bucket * 2 + (mirror ? 1 : 0); } };
-KingState king_state(int perspective, int ksq);
+KingState king_state(int perspective, int ksq, bool mirror = false);  // mirror = the net's king-mirroring flag (default: off, A2 behaviour)
 int feature_index_kb(int perspective, int piece, int sq, KingState ks);
 int output_bucket(const Position& pos, std::uint32_t scheme = BUCKETS_PIECE_COUNT);
 // Active feature indices of `pos` for `perspective` (ascending piece order of the board scan); returns the count.
-int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false);
+int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false, bool king_mirror = false);
 // Adds (sign > 0) or subtracts the feature rows of `features` to/from `acc` (wrapping int16, order independent).
 void add_rows(const Network&, std::int16_t* acc, const int* features, int n, bool subtract);
 

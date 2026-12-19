@@ -40,10 +40,15 @@ int feature_index(int perspective, int piece, int sq) {
   return rel * 384 + type_of(piece) * 64 + oriented;
 }
 
-KingState king_state(int perspective, int ksq) {
+KingState king_state(int perspective, int ksq, bool mirror) {
   int o = perspective == WHITE ? ksq : (ksq ^ 56);  // own side at the bottom
-  KingState ks;                                       // no mirroring: a BT-A1 net widens exactly (docs/V0.5/N4-ARCH.md)
-  ks.mirror = false;
+  KingState ks;
+  if (mirror) {                                       // king mirroring: king on files e-h -> mirror all squares (sq ^ 7); bucket = rank pair only
+    ks.mirror = (o & 7) >= 4;
+    ks.bucket = (o >> 3) >> 1;                        // 0..3
+    return ks;
+  }
+  ks.mirror = false;                                  // default: no mirroring, a BT-A1 net widens exactly (docs/V0.5/N4-ARCH.md)
   ks.bucket = ((o >> 3) >> 1) * 2 + ((o & 7) >> 2);   // 4 rank pairs x 2 board halves (files a-d / e-h)
   return ks;
 }
@@ -68,9 +73,9 @@ int output_bucket(const Position& pos, std::uint32_t scheme) {
   return std::clamp((n - 2) / 4, 0, BUCKETS - 1);
 }
 
-int active_features(const Position& pos, int perspective, int* out, bool king_buckets) {
+int active_features(const Position& pos, int perspective, int* out, bool king_buckets, bool king_mirror) {
   int n = 0;
-  const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective))) : KingState{};
+  const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective)), king_mirror) : KingState{};
   U64 occupied = pos.occupied();
   while (occupied) {
     const int sq = __builtin_ctzll(occupied);
@@ -111,7 +116,9 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   const bool kb = version == FILE_VERSION_2;
   if (rd<std::uint32_t>(data + 8) != (kb ? ARCH_ID_2 : ARCH_ID)) return fail("BTNN: unsupported architecture id");
   if (rd<std::uint32_t>(data + 12) != (kb ? FEATURE_SET_2 : FEATURE_SET)) return fail("BTNN: unsupported feature set");
-  const int NF = kb ? NUM_FEATURES_KB : NUM_FEATURES;
+  const std::uint32_t flags = rd<std::uint32_t>(data + 44);  // v1: must be 0; v2: bit 0 = output-bucket scheme, bit 1 = king mirroring
+  const bool km = kb && (flags & FLAG_KING_MIRROR) != 0;
+  const int NF = !kb ? NUM_FEATURES : (km ? NUM_FEATURES_KM : NUM_FEATURES_KB);
   if (rd<std::uint32_t>(data + 16) != std::uint32_t(NF)) return fail("BTNN: wrong feature count");
   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
   if (hidden < MIN_HIDDEN || hidden > MAX_HIDDEN || hidden % HIDDEN_STEP != 0) return fail("BTNN: invalid hidden size");
@@ -119,8 +126,7 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   if (rd<std::uint32_t>(data + 28) != ACTIVATION_SCRELU) return fail("BTNN: unsupported activation");
   if (rd<std::int32_t>(data + 32) != QA || rd<std::int32_t>(data + 36) != QB || rd<std::int32_t>(data + 40) != SCALE)
     return fail("BTNN: quantisation constants differ from the engine's");
-  const std::uint32_t flags = rd<std::uint32_t>(data + 44);  // v1: must be 0; v2: output-bucket scheme
-  if (kb ? flags > BUCKETS_NON_PAWN_MATERIAL : flags != 0) return fail("BTNN: unknown flags");
+  if (kb ? (flags & ~(FLAG_KING_MIRROR | 1u)) != 0 : flags != 0) return fail("BTNN: unknown flags");
   for (int i = 120; i < 128; ++i)
     if (data[i] != 0) return fail("BTNN: reserved header bytes are not zero");
   const std::size_t payload = payload_bytes(int(hidden), NF);
@@ -134,7 +140,8 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   net->hidden = H;
   net->arch = kb ? 2 : 1;
   net->num_features = NF;
-  net->bucket_scheme = kb ? flags : BUCKETS_PIECE_COUNT;
+  net->bucket_scheme = kb ? (flags & 1u) : BUCKETS_PIECE_COUNT;
+  net->king_mirror = km;
   net->l0w = aligned_array<std::int16_t>(std::size_t(NF) * H);
   net->l0b = aligned_array<std::int16_t>(H);
   net->l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * H);
@@ -180,7 +187,7 @@ std::vector<std::uint8_t> serialise(const Network& net) {
   wr<std::uint32_t>(&out[8], kb ? ARCH_ID_2 : ARCH_ID);
   wr<std::uint32_t>(&out[12], kb ? FEATURE_SET_2 : FEATURE_SET);
   wr<std::uint32_t>(&out[16], std::uint32_t(NF));
-  if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme);
+  if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme | (net.king_mirror ? FLAG_KING_MIRROR : 0u));
   wr<std::uint32_t>(&out[20], std::uint32_t(H));
   wr<std::uint32_t>(&out[24], BUCKETS);
   wr<std::uint32_t>(&out[28], ACTIVATION_SCRELU);

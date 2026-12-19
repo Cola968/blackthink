@@ -25,6 +25,8 @@ import torch
 NUM_FEATURES, PAD = 768, 768
 KING_BUCKETS = 8                                  # BT-A2 (docs/V0.5/N4-ARCH.md): 8 king buckets x 768 features
 NUM_FEATURES_KB, PAD_KB = NUM_FEATURES * KING_BUCKETS, NUM_FEATURES * KING_BUCKETS
+KING_BUCKETS_KM = 4                               # BT-A2 + king mirroring (opt-in, header flag bit 1): 4 rank-pair buckets x 768 = 3072 features
+NUM_FEATURES_KM, PAD_KM = NUM_FEATURES * KING_BUCKETS_KM, NUM_FEATURES * KING_BUCKETS_KM
 _NPM = [0, 3, 3, 5, 9, 0]                        # non-pawn material values for output-bucket scheme 1
 BUCKETS = 8
 QA, QB, SCALE = 255, 64, 400
@@ -124,10 +126,10 @@ def load_split(pack_dir, split, max_shards=0):
     return np.concatenate(parts, axis=0)
 
 
-def decode(rec, arch=1, scheme=0):
+def decode(rec, arch=1, scheme=0, mirror=False):
     """rec: uint8 tensor (B, 32) -> dict of tensors. Pure torch, runs on any device.
     Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2): king-bucketed features
-    (pad = 6144) and, with scheme 1, output buckets by non-pawn material (src/nnue.cpp is the reference)."""
+    (pad = 6144; with mirror=True: king mirroring, 4 buckets, pad = 3072, src/nnue.cpp king_state) and, with scheme 1, output buckets by non-pawn material (src/nnue.cpp is the reference)."""
     B = rec.shape[0]
     dev = rec.device
     r = rec.long()
@@ -151,6 +153,10 @@ def decode(rec, arch=1, scheme=0):
         own_king = valid & (typ == 5) & (color == persp.unsqueeze(1))
         ksq = (own_king.long() * sq).sum(1)                       # exactly one own king in every legal position
         ko = ksq ^ (56 * persp)
+        if mirror:                                                # own king on files e-h -> every square ^ 7; bucket = rank pair only
+            m = ((ko & 7) >= 4).long()
+            f = (ko >> 4).unsqueeze(1) * 768 + rel * 384 + typ * 64 + (osq ^ (7 * m.unsqueeze(1)))
+            return torch.where(valid, f, torch.full_like(code, PAD_KM))
         bucket = ((ko >> 3) >> 1) * 2 + ((ko & 7) >> 2)           # 4 rank pairs x 2 board halves; no mirroring (exact A1 widening)
         f = bucket.unsqueeze(1) * 768 + rel * 384 + typ * 64 + osq
         return torch.where(valid, f, torch.full_like(code, PAD_KB))
@@ -167,12 +173,14 @@ def decode(rec, arch=1, scheme=0):
 
 # ------------------------------------------------------------------ model
 class BTNet(torch.nn.Module):
-    def __init__(self, hidden, seed, qat=False, residual=False, arch=1, scheme=0):
+    def __init__(self, hidden, seed, qat=False, residual=False, arch=1, scheme=0, mirror=False):
         super().__init__()
         g = torch.Generator().manual_seed(seed)
         self.hidden = hidden
-        self.arch, self.scheme = arch, scheme
-        nf = NUM_FEATURES_KB if arch == 2 else NUM_FEATURES
+        self.arch, self.scheme, self.mirror = arch, scheme, bool(mirror)
+        if self.mirror and arch != 2:
+            raise ValueError("king mirroring needs arch 2")
+        nf = (NUM_FEATURES_KM if self.mirror else NUM_FEATURES_KB) if arch == 2 else NUM_FEATURES
         self.nf = self.pad = nf
         self.qat = qat
         self.residual = residual  # prediction = classical evaluation + net (experiment H); the exported net is only the residual
@@ -247,7 +255,7 @@ def loss_of(net, d, lam):
 def evaluate_split(net, data, lam, device, batch=65536):
     total, n = 0.0, 0
     for s in range(0, data.shape[0], batch):
-        d = decode(data[s:s + batch].to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0))
+        d = decode(data[s:s + batch].to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0), getattr(net, "mirror", False))
         total += loss_of(net, d, lam).item() * d["bucket"].shape[0]
         n += d["bucket"].shape[0]
     return total / max(n, 1)
@@ -296,6 +304,7 @@ def train(args):
            "qat": args.qat,
            **({"residual": True} if args.residual else {}),
            **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
+           **({"king_mirror": True} if args.king_mirror else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
@@ -315,9 +324,11 @@ def train(args):
     total_steps = steps_per_epoch * args.epochs
 
     torch.manual_seed(args.seed)
+    if args.king_mirror and (args.arch != 2 or args.init_checkpoint):
+        raise SystemExit("--king-mirror needs --arch 2 and cannot be warm-started from an A1/A2 checkpoint (different feature layout)")
     if args.arch == 1 and args.bucket_scheme != 0:
         raise SystemExit("bucket scheme 1 needs --arch 2")
-    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme).to(device)
+    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme, mirror=args.king_mirror).to(device)
     opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
     step = 0
     ck = out / "checkpoint.pt"
@@ -362,7 +373,7 @@ def train(args):
         g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
         perm = torch.randperm(n, generator=g)
         batch_idx = perm[k * args.batch:(k + 1) * args.batch]
-        d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme)
+        d = decode(train_data[batch_idx.to(train_data.device)].to(device), args.arch, args.bucket_scheme, args.king_mirror)
         for grp in opt.param_groups:
             grp["lr"] = lr_at(step, total_steps, args.lr, args.lr_final_ratio)
         opt.zero_grad(set_to_none=True)
@@ -406,6 +417,7 @@ def main():
     p.add_argument("--residual", action="store_true",
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
     p.add_argument("--arch", type=int, choices=(1, 2), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4)")
+    p.add_argument("--king-mirror", action="store_true", help="BT-A2 with horizontal king mirroring (4 king buckets, 3072 features; opt-in, default off; needs --arch 2)")
     p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2)")
     p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")

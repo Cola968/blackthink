@@ -30,9 +30,10 @@ class QNet:
 
     def __init__(self, w0, b0, w1, b1, provenance=b"\0" * 32, scheme=0):
         self.nf = w0.shape[0]                                   # 768 (BT-A1) or 6144 (BT-A2, king buckets)
-        if self.nf not in (nt.NUM_FEATURES, nt.NUM_FEATURES_KB):
+        if self.nf not in (nt.NUM_FEATURES, nt.NUM_FEATURES_KB, nt.NUM_FEATURES_KM):
             raise ValueError("unsupported feature count")
-        self.arch = 2 if self.nf == nt.NUM_FEATURES_KB else 1
+        self.arch = 1 if self.nf == nt.NUM_FEATURES else 2
+        self.mirror = self.nf == nt.NUM_FEATURES_KM             # BT-A2 + king mirroring (3072 features, header flag bit 1)
         self.scheme = scheme                                    # output-bucket scheme (A2 only; stored in the header flags)
         self.w0 = np.zeros((self.nf + 1, w0.shape[1]), dtype=np.int64)
         self.w0[:self.nf] = w0
@@ -79,7 +80,7 @@ def write_btnn(q, path):
     h = bytearray(HEADER)
     a2 = q.arch == 2   # BT-A2: file version 2, arch 2, feature set 2, header flags = output-bucket scheme
     struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", 2 if a2 else 1, 2 if a2 else 1, 2 if a2 else 1, q.nf, q.hidden, nt.BUCKETS, 1, QA, QB, SCALE,
-                     q.scheme if a2 else 0, len(payload))
+                     (q.scheme | (2 if q.mirror else 0)) if a2 else 0, len(payload))
     h[88:120] = q.provenance
     digest = hashlib.sha256(bytes(h[0:56]) + bytes(h[88:120]) + payload).digest()
     h[56:88] = digest
@@ -94,7 +95,8 @@ def read_btnn(path):
         raise ValueError("bad magic/size")
     (_, ver, arch, fset, nfeat, H, nb, act, qa, qb, scale, flags, plen) = struct.unpack_from("<4sIIIIIIIiiiIQ", data, 0)
     ok1 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale, flags) == (1, 1, 1, 768, 8, 1, QA, QB, SCALE, 0)
-    ok2 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale) == (2, 2, 2, nt.NUM_FEATURES_KB, 8, 1, QA, QB, SCALE) and flags in (0, 1)
+    ok2 = (ver, arch, fset, nb, act, qa, qb, scale) == (2, 2, 2, 8, 1, QA, QB, SCALE) and (
+        (nfeat == nt.NUM_FEATURES_KB and flags in (0, 1)) or (nfeat == nt.NUM_FEATURES_KM and flags in (2, 3)))
     if not (ok1 or ok2):
         raise ValueError("unsupported header")
     if H % 16 or not 16 <= H <= 512 or plen != (2 * nfeat + 34) * H + 32 or len(data) != HEADER + plen or any(data[120:128]):
@@ -107,7 +109,7 @@ def read_btnn(path):
     b0 = np.frombuffer(payload, "<i2", H, o); o += H * 2
     w1 = np.frombuffer(payload, "<i2", nb * 2 * H, o).reshape(nb, 2 * H); o += nb * 2 * H * 2
     b1 = np.frombuffer(payload, "<i4", nb, o)
-    q = QNet(w0, b0, w1, b1, bytes(data[88:120]), scheme=flags if ver == 2 else 0)
+    q = QNet(w0, b0, w1, b1, bytes(data[88:120]), scheme=(flags & 1) if ver == 2 else 0)
     q.check_bounds()
     return q
 
@@ -131,7 +133,7 @@ def ref_cp_fen(q, fen):
         import nnue_pack
         board = chess.Board(fen)
         rec = nnue_pack.pack_board(board, 0, nnue_pack.WDL_UNKNOWN, 0)
-        d = nt.decode(torch.from_numpy(np.frombuffer(rec, dtype=np.uint8).copy().reshape(1, 32)), 2, q.scheme)
+        d = nt.decode(torch.from_numpy(np.frombuffer(rec, dtype=np.uint8).copy().reshape(1, 32)), 2, q.scheme, q.mirror)
         return int(quantised_cp_batch(q, d)[0])
     from nnue_features import encode_fen
     f_stm, f_nstm = encode_fen(fen)
@@ -161,7 +163,7 @@ def float_vs_quantised(net, q, val, limit=100000, batch=20000, forward="net"):
     qat = {"net": None, "plain": False, "grid": True}[forward]
     errs = []
     for s in range(0, min(val.shape[0], limit), batch):
-        d = nt.decode(torch.from_numpy(val[s:s + batch]), net.arch, net.scheme)
+        d = nt.decode(torch.from_numpy(val[s:s + batch]), net.arch, net.scheme, net.mirror)
         fcp = (net(d["f_stm"], d["f_nstm"], d["bucket"], qat=qat).double() * SCALE).clamp(-EVAL_LIMIT, EVAL_LIMIT)
         errs.append((quantised_cp_batch(q, d).double() - fcp).abs())
     e = torch.cat(errs)
@@ -170,12 +172,12 @@ def float_vs_quantised(net, q, val, limit=100000, batch=20000, forward="net"):
 
 
 @torch.no_grad()
-def score_mse(val, cp_fn, limit=1000000, batch=20000, arch=1, scheme=0):
+def score_mse(val, cp_fn, limit=1000000, batch=20000, arch=1, scheme=0, mirror=False):
     """Validation MSE of sigmoid(cp / SCALE) against sigmoid(score / SCALE) (the selection metric of docs/V0.5/N1-PLAN.md amendment 3);
     cp_fn maps a decoded batch to centipawns."""
     tot, n = 0.0, 0
     for s in range(0, min(val.shape[0], limit), batch):
-        d = nt.decode(torch.from_numpy(val[s:s + batch]), arch, scheme)
+        d = nt.decode(torch.from_numpy(val[s:s + batch]), arch, scheme, mirror)
         p = torch.sigmoid(cp_fn(d).double() / SCALE)
         t = torch.sigmoid(d["score"].double() / SCALE)
         tot += float(((p - t) ** 2).sum())
@@ -200,7 +202,7 @@ def export(args):
     sd = state["model"]
     a2 = cfg.get("arch") == "BT-A2"
     scheme = cfg.get("bucket_scheme", 0) if a2 else 0
-    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=2 if a2 else 1, scheme=scheme)
+    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=2 if a2 else 1, scheme=scheme, mirror=bool(a2 and cfg.get("king_mirror", False)))
     resid = (lambda d: d["classical"].double()) if cfg.get("residual", False) else (lambda d: 0.0)  # hybrid: engine adds classical (EvalMode)
     net.load_state_dict(sd)
     q = quantise({"ft.weight": sd["ft.weight"], "b0": sd["b0"], "w1": sd["w1"], "b1": sd["b1"]}, scheme=scheme)
@@ -219,8 +221,8 @@ def export(args):
     # Q3 measurement contract v2 (docs/V0.5/Q3-CONTRACT.md): fidelity of the export, post-training-quantisation error, accuracy damage
     report["fidelity_export_grid"] = float_vs_quantised(net, q, val, forward="grid")
     report["float_vs_quantised_validation"] = float_vs_quantised(net, q, val, forward="plain")
-    report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d).double() + resid(d), arch=net.arch, scheme=net.scheme)
-    report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE + resid(d), arch=net.arch, scheme=net.scheme)
+    report["integer_val_score_mse"] = score_mse(val, lambda d: quantised_cp_batch(q, d).double() + resid(d), arch=net.arch, scheme=net.scheme, mirror=net.mirror)
+    report["plain_float_val_score_mse"] = score_mse(val, lambda d: net(d["f_stm"], d["f_nstm"], d["bucket"], qat=False).double() * SCALE + resid(d), arch=net.arch, scheme=net.scheme, mirror=net.mirror)
     report["qat_run"] = bool(cfg.get("qat", False))
     report["residual_run"] = bool(cfg.get("residual", False))  # the *_val_score_mse values above then include the classical evaluation
     gates = {"Q3_FID_max_abs_cp_le_1.1": report["fidelity_export_grid"]["max_abs_cp"] <= 1.1}

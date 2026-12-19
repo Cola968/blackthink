@@ -25,6 +25,9 @@ void Search::clear() {
   std::memset(corr_minor_, 0, sizeof(corr_minor_));
   std::memset(corr_major_, 0, sizeof(corr_major_));
   std::fill(corr_cont2_.begin(), corr_cont2_.end(), std::int16_t(0));
+  std::memset(corr2_pawn_, 0, sizeof(corr2_pawn_));
+  std::memset(corr2_np_, 0, sizeof(corr2_np_));
+  std::memset(corr2_minor_, 0, sizeof(corr2_minor_));
   std::memset(capt_hist_, 0, sizeof(capt_hist_));
   for (auto& k : killers_) k[0] = k[1] = Move();
   if (!helper_id_) tt.clear();
@@ -135,7 +138,20 @@ static int major_index(const Position& p) {
   for (int t = ROOK; t <= KING; ++t) k ^= splitmix(p.pieces(WHITE, PieceType(t)) + U64(t) * 0x7654321ULL) + splitmix(p.pieces(BLACK, PieceType(t)) + U64(t) * 0x1357911ULL);
   return int(splitmix(k) >> 40) & (CORR_SIZE - 1);
 }
+// CorrHist=2/3 (V0.6): independent tables, weighted SUM (not average), bounded gravity-style entries, final clamp.
+static constexpr int CORR2_CLAMP = 48;  // corrected eval never differs from raw by more than 48 cp
 int Search::correction(int ply) const {
+  if (params.corr_hist >= 2) {
+    int sum;
+    if (params.corr_hist == 2) {
+      sum = corr2_pawn_[pos_.side][pawn_index(pos_)] * 3 / 4;
+    } else {
+      sum = corr2_pawn_[pos_.side][pawn_index(pos_)] * 2 / 3 + corr2_np_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)] / 3 +
+            corr2_np_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)] / 3;
+      if (params.corr_minor) sum += corr2_minor_[pos_.side][minor_index(pos_)] / 4;
+    }
+    return std::clamp(sum / CORR_GRAIN, -CORR2_CLAMP, CORR2_CLAMP);
+  }
   int sum = corr_pawn_[pos_.side][pawn_index(pos_)] + corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)] +
             corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)];
   int n = 3;
@@ -149,6 +165,22 @@ int Search::correction(int ply) const {
   return sum / (n * CORR_GRAIN);
 }
 void Search::update_correction(int ply, int diff, int depth) {
+  if (params.corr_hist >= 2) {
+    const int target = std::clamp(diff, -CORR2_CLAMP, CORR2_CLAMP) * CORR_GRAIN;
+    const int w = std::min(depth + 1, 16);
+    auto upd2 = [&](std::int16_t& e) {
+      int v = e + (target - e) * w / 256;
+      v -= v * std::abs(v) / (CORR_LIMIT * 16);  // gravity: pulls large entries back toward zero
+      e = std::int16_t(std::clamp(v, -CORR_LIMIT, CORR_LIMIT));
+    };
+    upd2(corr2_pawn_[pos_.side][pawn_index(pos_)]);
+    if (params.corr_hist >= 3) {
+      upd2(corr2_np_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)]);
+      upd2(corr2_np_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)]);
+      if (params.corr_minor) upd2(corr2_minor_[pos_.side][minor_index(pos_)]);
+    }
+    return;
+  }
   const int target = std::clamp(diff, -64, 64) * CORR_GRAIN;
   const int w = std::min(depth + 1, 16);
   auto upd = [&](std::int16_t& e) {

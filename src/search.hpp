@@ -166,6 +166,9 @@ class Search {
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]
+  std::int16_t corr2_pawn_[2][CORR_SIZE] = {};
+  std::int16_t corr2_np_[2][2][CORR_SIZE] = {};
+  std::int16_t corr2_minor_[2][CORR_SIZE] = {};
   std::int16_t corr_cont_[12][64] = {};
   std::int16_t corr_minor_[2][CORR_SIZE] = {};
   std::int16_t corr_major_[2][CORR_SIZE] = {};

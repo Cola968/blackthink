@@ -56,8 +56,9 @@ class Uci:
             import ctypes
             kernel = ctypes.WinDLL("kernel32", use_last_error=True)
             kernel.SetPriorityClass(self.p._handle, 0x4000)  # BELOW_NORMAL_PRIORITY_CLASS
-            if mask:
-                kernel.SetProcessAffinityMask(self.p._handle, mask)
+            self.affinity_applied = bool(mask and kernel.SetProcessAffinityMask(self.p._handle, mask))
+        else:
+            self.affinity_applied = False
         self.send("uci")
         opts = self.read_until("uciok")
         self.uci_id = [line for line in opts if line.startswith("id ")]
@@ -67,7 +68,8 @@ class Uci:
             self.send("setoption name Hash value 64")
         if any("option name Threads " in line for line in opts):
             self.send("setoption name Threads value 1")
-        if any("option name Move Overhead " in line for line in opts):
+        self.move_overhead_supported = any("option name Move Overhead " in line for line in opts)
+        if self.move_overhead_supported:
             self.send("setoption name Move Overhead value 0")
         self.send("setoption name EvalFile value " + str(net))
         self.send("isready")
@@ -205,6 +207,11 @@ def main():
         uci = Uci(args.engine, net, args.mask)
         try:
             result["engine_ids"][label] = uci.uci_id
+            result.setdefault("engine_settings", {})[label] = {
+                "move_overhead_option_available": uci.move_overhead_supported,
+                "move_overhead_set_ms": 0 if uci.move_overhead_supported else None,
+                "affinity_applied": uci.affinity_applied,
+            }
             for repeat in range(args.repeats):
                 for name, fen in POSITIONS.items():
                     for budget in budgets:

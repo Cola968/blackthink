@@ -47,6 +47,8 @@
 
 - Extended the existing `tools/n4_fixednodes_compare.py` into a repeatable fixed-node/fixed-time harness. It records source/build/network/suite identifiers, UCI IDs and per-run depth/nodes/time/score/PV; fixed-time commands set Move Overhead=0 and processor affinity is opt-in. Unit tests for its budget/hash helpers are prepared; they have not yet been executed. No engine was launched.
 
+- `tests/test_n4_fixednodes_compare.py`: CPU-free tests for budget parsing and suite hashing; run is pending.
+
 ## Pre-release sequence after resource grant
 
 1. Confirm Claude's A11F stage is complete and obtain a written, bounded resource window. Cap compiler/CTest workers at two; only one time-control queue.

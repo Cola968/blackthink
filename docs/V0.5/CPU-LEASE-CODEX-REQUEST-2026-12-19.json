@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "lease_id": "CODEX-CPU-20261219-1728",
+  "status": "REQUESTED_BLOCKED",
+  "issued_at": "2026-12-19T17:28:00+01:00",
+  "request_expires_at": "2026-12-19T19:00:00+01:00",
+  "owner": "codex",
+  "resource_grantor": "claude",
+  "grant_confirmed": false,
+  "lease_start_at": null,
+  "lease_expires_at": null,
+  "requested_window": {
+    "duration_minutes": 40,
+    "max_total_cpu_threads": 2,
+    "gpu": false,
+    "stages": [
+      {
+        "name": "focused-build-and-regression",
+        "order": 1,
+        "jobs": [
+          "build codex/n6-search-inventory-20261219",
+          "focused search-option-interactions test",
+          "targeted UCI/default-parity checks"
+        ],
+        "concurrency": 1
+      },
+      {
+        "name": "fixed-node-comparisons",
+        "order": 2,
+        "duration_minutes": 45,
+        "jobs": [
+          "serialized fixed-node candidate screens only after build/regression is green"
+        ],
+        "concurrency": 1,
+        "requires_separate_grant": true
+      }
+    ]
+  },
+  "allowed_tasks_if_granted": [
+    "Build source commit 2c643c4158f1a1521949830c81c28db42bdc4642",
+    "Focused regression tests for DiagNoLMR integer/fractional paths, CaptHist/BadCaptOrder ordering, CorrExcl default behavior, RootEffort promotion slots, and CorrHistDiag default-off parity",
+    "No training, selfplay, GPU use, time-control match, SPRT, holdout, champion update, release, or Lichess deployment"
+  ],
+  "active_conflicts_observed": {
+    "observed_at": "2026-12-19T17:27:35.282512+01:00",
+    "process_snapshot": {
+      "blackthink": 1,
+      "python": 39,
+      "pythonw": 3,
+      "total": 43
+    },
+    "named_engine_processes": [
+      {
+        "pid": 197364,
+        "name": "blackthink",
+        "command_line": "unavailable"
+      }
+    ],
+    "python_high_cumulative_cpu": [
+      {
+        "pid": 2400,
+        "cpu_seconds": 85.796875,
+        "command_line": "unavailable"
+      },
+      {
+        "pid": 11016,
+        "image": "pythonw",
+        "cpu_seconds": 79.34375,
+        "command_line": "unavailable"
+      },
+      {
+        "pid": 255260,
+        "cpu_seconds": 72.1875,
+        "command_line": "unavailable"
+      },
+      {
+        "pid": 26796,
+        "cpu_seconds": 30.5625,
+        "command_line": "unavailable"
+      },
+      {
+        "pid": 167860,
+        "cpu_seconds": 21.53125,
+        "command_line": "unavailable"
+      }
+    ],
+    "command_line_and_parent_pid_inspection": "BLOCKED: Get-CimInstance Win32_Process returned Access Denied (0x80041003); process identities cannot be safely classified",
+    "gpu_snapshot": {
+      "observed_at": "2026-12-19T17:25:23+01:00",
+      "model": "NVIDIA GeForce RTX 4070",
+      "utilization_percent": 1,
+      "memory_used_mib": 1648,
+      "power_w": 30.75,
+      "temperature_c": 53.68,
+      "note": "single sample; does not prove training is idle"
+    }
+  },
+  "safe_start_conditions": [
+    "Claude/resource scheduler confirms all conflicting generation, training, selfplay, benchmark and SPRT processes are finished or compatible, with process IDs and stage boundary",
+    "A current explicit CPU grant is recorded in this lease (grant_confirmed=true, lease_start_at and lease_expires_at set)",
+    "All process identities and the exact frozen baseline/binary/network hashes needed by each test are known",
+    "No cpu_tc lease or other exclusive time-control experiment is active"
+  ],
+  "revocation_conditions": [
+    "lease_expires_at is reached",
+    "Claude/scheduler revokes the grant or a protected campaign needs the slot",
+    "an unexpected training/selfplay/benchmark/SPRT conflict appears",
+    "the granted stage finishes or encounters a resource/data-integrity safety issue"
+  ],
+  "handoff": {
+    "after_completion": "Stop only Codex-owned test jobs gracefully, write measured results and actual end time, then mark status RELEASED; do not touch foreign processes or locks.",
+    "next_owner": "claude"
+  },
+  "share": {
+    "repository": "Cola968/blackthink",
+    "branch": "codex/cpu-lease-coordination-20261219",
+    "file": "docs/V0.5/CPU-LEASE-CODEX-REQUEST-2026-12-19.json",
+    "common_locked_coordination_file_modified": false,
+    "local_shared_workspace_visibility": "not independently verified; GitHub branch is the confirmed shared read channel"
+  }
+}

@@ -47,6 +47,46 @@ class ReleasePackageGates(unittest.TestCase):
 
 
 
+class UciTerminalResponse(unittest.TestCase):
+    class FakeInput:
+        def __init__(self):
+            self.writes = []
+        def write(self, value):
+            self.writes.append(value)
+        def flush(self):
+            pass
+
+    class FakeChild:
+        def __init__(self, output):
+            self.stdin = UciTerminalResponse.FakeInput()
+            self.stdout = output
+            self.wait_calls = 0
+            self.killed = False
+        def wait(self, timeout=None):
+            self.wait_calls += 1
+            return 0
+        def kill(self):
+            self.killed = True
+
+    def test_search_is_not_quit_before_bestmove(self):
+        from unittest.mock import patch
+        child = self.FakeChild(["info depth 1 score cp 0 nodes 10\n", "bestmove e2e4\n"])
+        with patch.object(PACKAGER.sp, "Popen", return_value=child):
+            out = PACKAGER.uci("fake-engine", ["uci", "position startpos", "go nodes 10"], timeout=0.1)
+        self.assertIn("bestmove e2e4", out)
+        self.assertEqual(child.stdin.writes[-1], "quit\n")
+        self.assertEqual(child.wait_calls, 1)
+        self.assertFalse(child.killed)
+
+    def test_eof_without_bestmove_fails_and_cleans_up(self):
+        from unittest.mock import patch
+        child = self.FakeChild(["id name Fake\n", "uciok\n"])
+        with patch.object(PACKAGER.sp, "Popen", return_value=child):
+            with self.assertRaisesRegex(RuntimeError, "ended before required bestmove"):
+                PACKAGER.uci("fake-engine", ["uci", "position startpos", "go infinite"], timeout=0.1)
+        self.assertEqual(child.stdin.writes[-2:], ["stop\nquit\n"])
+        self.assertEqual(child.wait_calls, 1)
+
 class ChildReaping(unittest.TestCase):
     class FakeProcess:
         def __init__(self, timeout_waits):

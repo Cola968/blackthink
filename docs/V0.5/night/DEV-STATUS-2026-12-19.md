@@ -1,36 +1,36 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 22:12:14 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 22:27:19 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 51% | GPU 15 %, 9.01 W, 41.60 | C: free 65 GB | flags none | ctl9/RUNNING False
+- CPU 10% | GPU 0 %, 4.35 W, 43.04 | C: free 65 GB | flags none | ctl9/RUNNING False
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-19 20:43:39 gen 12: REJECTED h512-a12v3: fixed-node SPRT H0; champion stays h512-a12c0
-2026-12-19 20:43:39 gen 13: teacher h512-a12c0 variant 0 {'epochs': 12, 'lr': 0.0003, 'prev': 1, 'games': 200000, 'nodes': 2500}
-2026-12-19 21:18:43 recorded child pid 247772 (selfplay-13) is already gone
 2026-12-19 21:18:43 orchestrator start pid 183520 champion h512-a12c0 (provisional), confirmed baseline h512-a11w
 2026-12-19 21:18:49 removed stale lock of own killed supervisor sp-auto-13
 2026-12-19 21:54:52 selfplay-13 exit 0
 2026-12-19 22:03:53 qc-13 exit 0
 2026-12-19 22:03:55 gen 13 data: {'train_rows': 11330669, 'val_rows': 1274935, 'excluded_or_duplicate': 299147, 'dup_share': 0.024, 'score_abs_median': 217, 'share_abs_lt100': 0.287, 'share_abs_gt600': 0.167, 'score_mean': -0.4}
+2026-12-19 22:20:29 recorded child pid 236392 (train-h512-a13c0) is already gone
+2026-12-19 22:20:29 orchestrator start pid 185408 champion h512-a12c0 (provisional), confirmed baseline h512-a11w
+2026-12-19 22:20:29 quiet night: train-h512-a13c0 deferred - GPU training off tonight (profile gpu_training=false / fallback)
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 633 samples, GPU idle 244 (244 min at 60 s sampling)
-  gpu_stage_not_gpu                   156 min
+idle-20261219.csv: 648 samples, GPU idle 258 (258 min at 60 s sampling)
+  gpu_stage_not_gpu                   163 min
   tc_or_lock_holder                    33 min
   waiting_for_lease                    28 min
-  orch_between_stages_or_dead          16 min
+  orch_between_stages_or_dead          23 min
   pause_hold                           11 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | f1ab440 27 seconds ago Gen13 data package: completion and restart cons | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 227e30b 15 minutes ago N6 dev status | 0 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 9 hours ago N6: km train runner --use-leases (gpu_train/export | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 12 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 12 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) co | 0 |

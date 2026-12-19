@@ -1,9 +1,9 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 00:12:52 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 00:27:57 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 1% | GPU 0 %, 4.35 W, 43.06 | C: free 64 GB | flags none | ctl9/RUNNING False
-- no-progress checks in a row: 7 (alarm at 3)
+- CPU 1% | GPU 0 %, 4.46 W, 43.01 | C: free 64 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 8 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
@@ -19,14 +19,14 @@
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 13 samples, GPU idle 13 (13 min at 60 s sampling)
-  tc_or_lock_holder                    13 min
+idle-20261220.csv: 28 samples, GPU idle 28 (28 min at 60 s sampling)
+  tc_or_lock_holder                    28 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | b975a9b 15 minutes ago N6 dev status | 2 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | c0893c6 11 minutes ago Calibration scripts (500 + 1000 games), referen | 2 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 11 hours ago N6: km train runner --use-leases (gpu_train/expor | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 14 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 14 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) co | 0 |

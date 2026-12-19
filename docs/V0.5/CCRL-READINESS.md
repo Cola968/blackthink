@@ -11,7 +11,7 @@ Candidate (pre-rename, **to be superseded by the 0.6.0-named build**): `gen2-run
 | T3 | Warning when net missing / corrupt, silent when valid | PASS | prematch-check (RC2 fix) |
 | T4 | Perft, UCI protocol sanity, 58 options | PASS | `prematch-qa.txt` OVERALL PASS |
 | T5 | TT mate/halfmove patch (unit regression, impact) | PASS (unit) | `tests/test_tt_halfmove.cpp`; 20 searches identical nodes/score/bestmove vs RC2; **static, no game-level failure shown** |
-| T6 | Codex review of TT patch 32cb04b..7b4b47f | BLOCKED | requested, no answer yet; R0/R3 do not start without it |
+| T6 | Codex review of TT patch 32cb04b..7b4b47f (+1 line rename) | BLOCKED | requested; no Codex commit/answer on the remote as of 23:00. Done so far: logical/static analysis + unit test + 20-search equality (no runtime fault shown). **Runtime checks still missing:** (a) game-level reproduction of the old behaviour (long mate at halfmove 55–63 reused) — not achieved, KBNK depth too slow; (b) mate-in-N suite at halfmove 0/30/60/90 on the final binary (patch must not hide mates that fit before move 100) = part of the planned regression; (c) Threads>1 behaviour with the shared TT and the patched cutoff = part of the planned multi-thread test. Codex's alternative patch (separate halfmove clocks) stays deferred. R0/R3 do not start without the review result |
 | T7 | Reproducible build (bit-identical twice) | PASS | af5fc64c both builds |
 | T8 | DLL dependencies | PASS (static) | imports only KERNEL32 + 12 `api-ms-win-crt-*` sets (13 DLL names); no vcruntime/libc++/winpthread DLL |
 | T9 | Clean Windows system without dev environment | NOT TESTED | needs a clean machine/VM; UCRT present on Windows 10/11 only by assumption |

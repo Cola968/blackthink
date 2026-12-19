@@ -564,7 +564,25 @@ def train(args):
     # Resume in mid-epoch regenerates exactly the same order once.
     cached_epoch = -1
     perm = None
+    # quiet-night duty cycle (owner order 2026-12-19, tonight only): the night governor writes <work>/gen2-run/auto/train_duty.json {"duty": 0.35, "valid_until": epoch};
+    # the GPU then works ~35 % of the time (sleep after each step). Same batches, same order, same arithmetic - only wall time changes. No file / expired = off.
+    # BT_TRAIN_DUTY_FILE overrides the path (tests). duty 0 = "no GPU training now": the trainer waits in place (no exit, nothing lost).
+    duty_file = Path(os.environ.get("BT_TRAIN_DUTY_FILE") or Path(__file__).resolve().parents[2] / "gen2-run" / "auto" / "train_duty.json")
+    duty = 1.0
+
+    def read_duty():
+        try:
+            d = json.loads(duty_file.read_text(encoding="utf-8-sig"))
+            if time.time() > float(d["valid_until"]): return 1.0
+            return min(1.0, max(0.0, float(d["duty"])))
+        except Exception:
+            return 1.0
     while step < total_steps:
+        _ts = time.perf_counter()
+        if step % 50 == 0:
+            duty = read_duty()
+            while duty <= 0.0:  # quiet night without GPU training: wait (GPU idle, memory held), continue as soon as the file is gone/expired/positive
+                time.sleep(30); duty = read_duty()
         epoch, k = divmod(step, steps_per_epoch)
         if resident:
             ids = torch.from_numpy(shuffle.indices_at(epoch,k)).to(device)
@@ -596,6 +614,9 @@ def train(args):
         if frozen is not None:
             frozen.restore()
         step += 1
+        if duty < 1.0:
+            torch.cuda.synchronize()
+            time.sleep(max(0.0, (time.perf_counter() - _ts) * (1.0 / duty - 1.0)))
         if step % args.log_every == 0:
             log({"step": step, "epoch": epoch, "train_loss": loss.item(), "lr": opt.param_groups[0]["lr"],
                  "elapsed_s": round(time.time() - t0, 1)})

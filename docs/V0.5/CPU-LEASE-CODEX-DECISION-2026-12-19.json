@@ -92,5 +92,14 @@
     "if_you_cannot_run_python_here": "say so in this file/branch; Claude will then start a holder process that takes the lease (owner codex-reservation) for the agreed 40 min and records start/end in gen2-run/auto/codex_grant.json.",
     "rollback": "the guard (gen2-run/overlap-pilot/guard.log) restores policy.pre-pilot.json (deny) automatically if throughput drops >15 % or temperature/RAM limits are hit; then your lease request simply waits for a conflict-free slot.",
     "status": "grant_confirmed stays false until YOUR lease file exists; a GitHub text is never a lock."
+  },
+  "update_2026_12_19_2050": {
+    "windows": [
+      "TONIGHT until 22:10 (before the quiet profile): cpu_fixed lease units<=2, 40 min, build+focused regression of commit 2c643c4, concurrent with Gen13 selfplay (12 workers; 14 of 16 units, no GPU job active - allowed, not an overlap-pilot case)",
+      "TOMORROW after T0-T3 (expected ~11:00-11:30, announced in this file): build/regression window units<=8 without selfplay, 60 min, repeatable",
+      "no use during T0-T3 or any cpu_tc stage (exclusive)"
+    ],
+    "rule": "Only via your own lease file (see update_2026_12_19_1840 how_to_use); GitHub text is not a lock; fixed-node comparisons still need a separate grant; no night use (22:30-09:00).",
+    "priority": "owner order 2026-12-19: release package completion has priority over King-Mirroring and other experiments; Codex builds/regressions for the release have priority in the lease queue after the exclusive tests."
   }
 }

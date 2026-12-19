@@ -52,6 +52,7 @@ struct SearchParams {
   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+  int corr_hist_diag = 0; // opt-in correction-source/update counters emitted as an info string
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
@@ -151,7 +152,16 @@ class Search {
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
-  void update_correction(int ply, int diff, int depth);
+  struct CorrHistDiagnostics {
+    std::uint64_t eval_samples = 0, update_samples = 0;
+    std::uint64_t lower_updates = 0, exact_updates = 0, upper_updates = 0;
+    std::int64_t pawn_sum_q8 = 0, white_nonpawn_sum_q8 = 0, black_nonpawn_sum_q8 = 0;
+    std::int64_t continuation_sum_q8 = 0, minor_sum_q8 = 0, major_sum_q8 = 0, cont2_sum_q8 = 0;
+    std::int64_t residual_sum_cp = 0;
+    std::uint64_t depth_sum = 0;
+  };
+  CorrHistDiagnostics corr_diag_;
+  void update_correction(int ply, int diff, int depth, Bound bound);
   void update_cont(int ply, int piece, int to, int bonus);
   void check_limits();
   std::int64_t elapsed_ms() const;

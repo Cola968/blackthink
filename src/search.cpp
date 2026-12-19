@@ -174,8 +174,20 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
       int attacker = type_of(pos_.piece_on(m.from()));
       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
-      if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8;
-      if (params.bad_capt_order && !m.is_promo() && !see_ge(pos_, m, 0)) s = (params.bad_capt_order == 1 ? (1 << 21) : -(1 << 20)) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16;
+      // Select the capture category before adding history. The old order discarded
+      // CaptHist specifically for negative-SEE captures when BadCaptOrder was enabled.
+      if (params.bad_capt_order && !m.is_promo() && !see_ge(pos_, m, 0))
+        s = (params.bad_capt_order == 1 ? (1 << 21) : -(1 << 20)) +
+            PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16;
+      if (params.capt_hist) {
+        // Keep the secondary history signal strictly inside the wide score bands used
+        // by capture categories, promotions, killers and quiet moves.
+        constexpr int CAPT_HIST_ORDER_LIMIT = 1 << 15;
+        const int adjustment = std::clamp(
+            capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8,
+            -CAPT_HIST_ORDER_LIMIT, CAPT_HIST_ORDER_LIMIT);
+        s += adjustment;
+      }
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
@@ -645,11 +657,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
         r = std::clamp(r, 0, depth - 2);
-        if (params.diag_no_lmr) r = 0;
       }
     }
     if (params.threat_lmr && threat_move && r >= 2) --r;  // ThreatLMR: conservative, one ply less for a threat-addressing move
     if (params.guard_root_lmr && ply == 0) r = std::min(r, 1);  // GuardRootLMR (package anti-blunder): root quiet reductions capped at one ply
+    // Keep the diagnostic invariant after every LMR modifier: no path may retain a reduction.
+    if (params.diag_no_lmr) r = 0;
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];

@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -23,6 +24,9 @@ struct SearchTestAccess {
   static bool correction_update_allowed(const Search& search, bool has_excl) {
     return Search::correction_update_allowed(has_excl, search.params.corr_excl);
   }
+
+  static std::size_t root_move_index(Move move) { return Search::root_move_index(move); }
+  static std::size_t root_move_slots() { return Search::ROOT_MOVE_SLOTS; }
 };
 }  // namespace bt
 
@@ -101,6 +105,21 @@ int main() {
       check(positive_score < 0, "BadCaptOrder=2 capture remains below quiet-move categories");
     }
   }
+
+  // Root node-effort tracking must distinguish promotion choices with the same from/to.
+  const Move promotions[] = {
+      Move(48, 56, PROMO_N), Move(48, 56, PROMO_B),
+      Move(48, 56, PROMO_R), Move(48, 56, PROMO_Q)};
+  bool promotions_distinct = true;
+  for (int i = 0; i < 4; ++i) {
+    const auto index = SearchTestAccess::root_move_index(promotions[i]);
+    promotions_distinct &= index < SearchTestAccess::root_move_slots();
+    for (int j = 0; j < i; ++j)
+      promotions_distinct &= index != SearchTestAccess::root_move_index(promotions[j]);
+  }
+  promotions_distinct &= SearchTestAccess::root_move_index(Move(48, 56, QUIET)) !=
+                         SearchTestAccess::root_move_index(promotions[0]);
+  check(promotions_distinct, "root-effort key separates all four promotions and the non-promotion move");
 
   // CorrExcl must control only excluded-search learning while preserving the old
   // default behavior (singular-exclusion updates are suppressed unless explicitly allowed).

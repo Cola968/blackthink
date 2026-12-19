@@ -1,0 +1,14 @@
+BLACKTHINK 0.6.0 - PRIVATE TEST LICENSE (DRAFT - NOT APPROVED, NOT LEGAL ADVICE)
+=====================================================================================
+This draft has NOT been approved by the owner and has not been reviewed by a lawyer. It is not in force.
+Placeholders in [brackets] must be decided by the owner before any use.
+
+1. Licensor: [owner / legal name]. Software: Blackthink 0.6.0 binary "blackthink.exe" and network file "blackthink.bnn" (the "Software").
+2. Grant: a non-exclusive, non-transferable, revocable, royalty-free permission for the named recipient ([CCRL tester name / group]) to run the Software unmodified on its own computers for the sole purpose of testing, benchmarking and publishing the results of chess engine rating lists (including game records, ratings and statistics derived from games played by the Software).
+3. Restrictions: no redistribution, hosting, sublicensing or publication of the Software files to third parties; no reverse engineering, decompilation or extraction/reuse of the network except as mandatory law allows; no modification; no use of the Software, its network or its output to train or tune other engines or networks [owner to confirm].
+4. Results: the recipient may publish game results, move lists, PGNs and ratings obtained with the Software, with the engine name and version shown as submitted.
+5. Ownership: all rights stay with the licensor. The Software contains third-party components, see THIRD-PARTY-NOTICES.txt; their terms remain unaffected.
+6. No warranty; liability limited to the extent permitted by law [owner / lawyer to complete].
+7. Term: until revoked by the licensor in writing; on revocation the recipient deletes its copies [owner to confirm whether published results stay].
+8. Governing law / jurisdiction: [to be decided].
+Contact: [to be decided].

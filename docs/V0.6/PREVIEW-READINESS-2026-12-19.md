@@ -19,7 +19,7 @@
 | CMake `BUILD_TESTING=OFF` | NOT RUN | CMake split is integrated; configure/build still required. |
 | CMake `BUILD_TESTING=ON` | NOT RUN | Same; Python test dependency remains test-only in source. |
 | CTest / full regressions | BLOCKED | No CTest, Perft, mate/draw, time, stop, ponderhit or EOF tests run on this branch. |
-| Synchronous UCI handshake and node search | PASS (source-level design only); runtime NOT RUN | Synchronous UCI harness is integrated; packager requires standalone readyok, uciok, bestmove and Singular default=1; runtime must run with a built binary. |
+| Synchronous UCI handshake and node search | NOT RUN | Synchronous UCI harness is integrated; packager requires standalone readyok, uciok, bestmove and Singular default=1. Build/runtime verification remains pending. |
 | Release packager rejects missing/invalid net and failed gates | BLOCKED | Fail-closed gate logic and CPU-free unit tests added. Neither unit test nor deliberate failure injection has been executed. |
 | Autoload vs explicit EvalFile parity | NOT RUN on integration branch | Prior 8-FEN report pertains to the earlier RC package. |
 | NNUE evaluation parity | NOT RUN on integration branch | Requires controlled runtime parity test. |
@@ -28,7 +28,7 @@
 | Changelog since v0.4 | BLOCKED | Root CHANGELOG.md now records the candidate contents and explicitly marks them unconfirmed until the final binary is tested. |
 | Root project license | BLOCKED | No root `LICENSE` file found on the RC branch; project license is undecided. Owner decision required before redistribution. |
 | Third-party/runtime and network provenance | BLOCKED | Existing package notice marks llvm-mingw static runtime and net provenance unverified. Inventory and license approval remain open. |
-| Windows/Linux CI | NOT RUN / absent | No repository-owned CI workflows were present on the inspected branch. |
+| Windows/Linux CI | NOT RUN | No repository-owned CI workflows were present on the inspected branch. |
 | CCRL preparation | BLOCKED | No official rating claim; no CCRL submission made. Requires a fully licensed, frozen binary and owner approval. |
 | Lichess smoke/rollback | BLOCKED | No bot/config changes or deployment attempted; owner approval and safe operational window remain required. |
 

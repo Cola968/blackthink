@@ -1,13 +1,12 @@
 # Dev status (auto, 15 min)
 
-2026-12-19 12:08:26 local. Measurements are local/relative; nothing promoted/released.
+2026-12-19 12:23:33 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 96% | GPU 34 %, 20.29 W, 54.02 | C: free 71 GB | flags none | ctl9/RUNNING False
+- CPU 96% | GPU 7 %, 8.24 W, 48.91 | C: free 71 GB | flags none | ctl9/RUNNING False
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-18 22:06:47 gen 11 data: {'train_rows': 11358151, 'val_rows': 1272973, 'excluded_or_duplicate': 319054, 'dup_share': 0.0255, 'score_abs_median': 219, 'share_abs_lt100': 0.286, 'share_abs_gt600': 0.167, 'score_mean': 1.9}
 2026-12-18 22:48:52 train-h512-a11 exit 0
 2026-12-19 09:00:33 orchestrator start pid 163520 champion h512-a10w (provisional), confirmed baseline h512-a8f
 2026-12-19 10:07:58 export-h512-a11 exit 0
@@ -15,25 +14,27 @@
 2026-12-19 10:09:30 gen 11: REJECTED h512-a11: fixed-node SPRT H0; champion stays h512-a10w
 2026-12-19 10:30:31 train-h512-a11w exit 0
 2026-12-19 12:07:28 export-h512-a11w exit 0
+2026-12-19 12:14:08 sprt-fixed-h512-a11w exit 0
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261219.csv: 45 samples, GPU idle 0 (0 min at 60 s sampling)
+idle-20261219.csv: 59 samples, GPU idle 1 (1 min at 60 s sampling)
+  gpu_stage_not_gpu                     1 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 114c5ea 4 minutes ago N6 Gen-2 auto: gen 11 - STATUS | 7 |
-| 2 King Mirroring | claude/n6-king-mirror | bf51c8a 46 minutes ago N6: king-mirror H512 training experiment orches | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 0f12376 15 minutes ago N6 dev status | 7 |
+| 2 King Mirroring | claude/n6-king-mirror | bf51c8a 61 minutes ago N6: king-mirror H512 training experiment orches | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 2 hours ago Staged move picker (opt-in StagedPicker option, de | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 2 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) cor | 0 |
 | 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 21 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
 | 7 SPSA | claude/n6-spsa | be2001c 2 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-run | 0 |
 | 6 H768/H1024 | claude/n6-big-nnue | 4521254 2 hours ago N6: runtime hidden size up to 1024 (H512 bit-ident | 3 |
-| 8 QA/Perf | claude/n6-qa-perf | 37596ed 89 minutes ago N6 QA/perf tooling: regression harness, profile | 0 |
-| R Resource mgr | claude/n6-resource-mgr | 052762f 46 minutes ago N6: lease-based resource manager (n6_leases), i | 0 |
+| 8 QA/Perf | claude/n6-qa-perf | 37596ed 2 hours ago N6 QA/perf tooling: regression harness, profiler,  | 0 |
+| R Resource mgr | claude/n6-resource-mgr | 052762f 61 minutes ago N6: lease-based resource manager (n6_leases), i | 0 |
 
 Agents (sonnet, own worktrees, correctness only, no SPRT/GPU): 2 King Mirroring, 3 Staged Picker, 4 Corr History, 7 SPSA - started 2026-12-19 ~10:25. Areas 6 (H768/H1024 analysis) and 8 (profiling/QA) queued until an agent finishes (capacity/cost). Area 1 = orchestrator chain Gen11 (a11 rejected 10:09; W/F variants running), Area 5 = queue3 (LMRDiv=175, FutMargin=85 on A10W+Singular, fixed-node then 10+0.1).
 

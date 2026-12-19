@@ -1,6 +1,6 @@
 # Night calibration 2026-12-18/19 – result and analysis (local, relative; NOT official Elo)
 
-Frozen test version: Blackthink binary `s1-build/bt-s1-q.exe` (copy `blackthink-frozen.exe`) + net **h512-a10w** + `Singular=1`, Hash 64, 1 thread; hashes in `MANIFEST.json`. 10+0.1, max 4 games parallel, below-normal priority, no GPU job, paired openings (balanced_8ply), 2000 external games, 0 forfeits / illegal moves / timeouts / crashes. Nothing promoted, merged or released; A8F untouched.
+Frozen test version: Blackthink binary `s1-build/bt-s1-q.exe` (copy `blackthink-frozen.exe`) + net **h512-a10w** + `Singular=1`, Hash 64, 1 thread; hashes in `MANIFEST.json`. 10+0.1, max 4 games parallel, below-normal priority, no GPU job, paired openings (balanced_8ply), 2500 external games (2000 until 06:04, +500 extension 08:21-09:29 vs Stash 33/37/30, Sonnet, Opus to 150 pairs each), 0 forfeits / illegal moves / timeouts / crashes. Nothing promoted, merged or released; A8F untouched.
 
 ## Confirmation steps (10+0.1, 150 pairs each, fixed sample)
 - A10W vs A8F: **+23.2 [+3.2, +43.3]** (W/D/L 52/216/32) – confirmed at time control, CI barely above 0.
@@ -16,20 +16,20 @@ Frozen test version: Blackthink binary `s1-build/bt-s1-q.exe` (copy `blackthink-
 |---|---|---|---|---|---|---|---|---|---|
 | fable-5.2 | 200 | 1 | 48 | 151 | 12.5 | -338 [-393, -294] | 0.15 | 0.10 | 0 |
 | koivisto-8.0 | 200 | 0 | 29 | 171 | 7.2 | -443 [-519, -388] | 0.10 | 0.04 | 0 |
-| opus-5.5 | 200 | 11 | 59 | 130 | 20.2 | -238 [-286, -197] | 0.25 | 0.15 | 0 |
-| sonnet-5.5 | 200 | 17 | 88 | 95 | 30.5 | -143 [-181, -108] | 0.30 | 0.31 | 0 |
+| opus-5.5 | 300 | 11 | 99 | 190 | 20.2 | -239 [-275, -207] | 0.25 | 0.16 | 0 |
+| sonnet-5.5 | 300 | 22 | 135 | 143 | 29.8 | -149 [-179, -120] | 0.30 | 0.30 | 0 |
 | stash-20.0.1 | 200 | 192 | 8 | 0 | 98.0 | +676 [+584, +876] | 0.99 | 0.97 | 0 |
 | stash-21 | 200 | 192 | 8 | 0 | 98.0 | +676 [+584, +876] | 0.97 | 0.99 | 0 |
 | stash-25 | 200 | 153 | 41 | 6 | 86.8 | +326 [+279, +387] | 0.90 | 0.83 | 0 |
-| stash-30 | 200 | 102 | 81 | 17 | 71.2 | +158 [+121, +197] | 0.72 | 0.70 | 0 |
-| stash-33 | 200 | 69 | 85 | 46 | 55.8 | +40 [+4, +77] | 0.60 | 0.52 | 0 |
-| stash-37 | 200 | 16 | 99 | 85 | 32.8 | -125 [-160, -92] | 0.34 | 0.32 | 0 |
+| stash-30 | 300 | 150 | 117 | 33 | 69.5 | +143 [+113, +176] | 0.72 | 0.67 | 0 |
+| stash-33 | 300 | 99 | 124 | 77 | 53.7 | +26 [-4, +56] | 0.58 | 0.49 | 0 |
+| stash-37 | 300 | 22 | 146 | 132 | 31.7 | -134 [-162, -106] | 0.33 | 0.31 | 0 |
 
-Total: 2000 games, W/D/L 753/546/701, pooled score Elo diff vs the mix of opponents +9 [-4, +22] (opponent-mix dependent, not an absolute rating).
+Total: 2500 games, W/D/L 842/755/903, pooled score Elo diff vs the mix of opponents -8 [-20, +3] (opponent-mix dependent, not an absolute rating).
 
 ## Reading
-- Informative opponents (score 20–90 %): Stash 25 +326, Stash 30 +158, Stash 33 +40 [+4,+77], Stash 37 −125 [−160,−92], Sonnet −143, Opus −238, Fable −338, Koivisto 8.0 −443 [−519,−388] (7 % score).
-- Blackthink sits between Stash 33 and Stash 37 here; Koivisto 8.0 is by far the hardest opponent. Earlier A8F vs Stash 37 was −182 (50 pairs, different sample); A10W+Singular is −125 here (consistent with an improvement, CIs overlap).
+- Informative opponents (score 20–90 %): Stash 25 +326, Stash 30 +143 [+113,+176], Stash 33 +26 [−4,+56], Stash 37 −134 [−162,−106], Sonnet −149, Opus −239, Fable −338, Koivisto 8.0 −443 [−519,−388] (7 % score).
+- Blackthink sits between Stash 33 and Stash 37 here; Koivisto 8.0 is by far the hardest opponent. Earlier A8F vs Stash 37 was −182 (50 pairs, different sample); A10W+Singular is −134 here (consistent with an improvement, CIs overlap).
 - Colour: Blackthink scores lower with Black against nearly every strong opponent (Koivisto 0.10 vs 0.04, Opus 0.25 vs 0.15, Stash 25 0.90 vs 0.83) – slight white/black asymmetry, normal for stronger opponents; no anomaly proven.
 - Terminations: checkmates dominate; draws mostly threefold repetition (Stash 37 88, Stash 33 76, Stash 30 73). No crashes/illegal moves/timeouts.
 

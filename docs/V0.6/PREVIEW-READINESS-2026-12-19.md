@@ -19,7 +19,7 @@
 | CMake `BUILD_TESTING=OFF` | NOT RUN | CMake split is integrated; configure/build still required. |
 | CMake `BUILD_TESTING=ON` | NOT RUN | Same; Python test dependency remains test-only in source. |
 | CTest / full regressions | BLOCKED | No CTest, Perft, mate/draw, time, stop, ponderhit or EOF tests run on this branch. |
-| Synchronous UCI handshake and node search | NOT RUN | Synchronous UCI harness is integrated; packager requires standalone readyok, uciok, bestmove and Singular default=1. Build/runtime verification remains pending. |
+| Synchronous UCI handshake and node search | NOT RUN | Synchronous UCI harness covers uciok, readyok, bestmove, stop, ponderhit and EOF; packager requires standalone readyok, uciok, bestmove and Singular default=1. Build/runtime verification remains pending. |
 | Release packager rejects missing/invalid net and failed gates | BLOCKED | Fail-closed gate logic and CPU-free unit tests added. Neither unit test nor deliberate failure injection has been executed. |
 | Autoload vs explicit EvalFile parity | NOT RUN on integration branch | Prior 8-FEN report pertains to the earlier RC package. |
 | NNUE evaluation parity | NOT RUN on integration branch | Requires controlled runtime parity test. |
@@ -40,6 +40,7 @@
 - Follow-up on this branch: the packager's UCI helper now raises if its terminal UCI response is absent; empty and missing EvalFile cases require a classical eval string plus bestmove, and missing-file handling must report rejection.
 - Added CPU-free Python tests for fail-closed gate evaluation; tests are not yet run.
 - `833b7cf`: changed the UCI id from the stale 0.4 string to `Blackthink N6 v0.6 Preview` and updated `test_uci`; not compiled or runtime-tested.
+- Added an explicit EOF-during-search regression to `test_uci.cpp`; not yet run.
 - Search experiment is isolated on `codex/n6-capture-lmr-screen-v2-20261219`; it is not part of this release integration branch.
 
 ## Pre-release sequence after resource grant

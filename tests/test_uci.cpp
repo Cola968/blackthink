@@ -214,6 +214,17 @@ int main() {
     check(has(out, "uciok") && has(out, "readyok") && has(out, "bestmove"), "loop: quit during search");
   }
 
+  // EOF while a search is running is documented to behave like quit; require a final bestmove.
+  {
+    SyncBuf b3;
+    std::ostream o3(&b3);
+    Uci u3(o3);
+    std::istringstream in("uci\nposition startpos\ngo infinite\n");
+    u3.loop(in);
+    out = b3.take();
+    check(has(out, "uciok") && has(out, "bestmove "), "loop: EOF during search stops and emits bestmove");
+  }
+
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

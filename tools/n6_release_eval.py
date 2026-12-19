@@ -5,7 +5,7 @@ Criteria are constants below and are not editable by results. Usage: n6_release_
 import argparse, json, re, sys
 from pathlib import Path
 CRIT = {'r0-release-vs-a8f': {'pairs': 200, 'lower_ci_gt': 0.0, 'max_cand_forfeits': 0},
-        'r3-release-vs-n51': {'pairs': 100, 'point_ge': 0.0, 'lower_ci_gt': -30.0, 'max_cand_forfeits': 0}}
+        'r3-release-vs-n51': {'pairs': 200, 'point_ge': 0.0, 'lower_ci_gt': -30.0, 'max_cand_forfeits': 0}}
 def parse(line):
     m = re.search(r'pairs\s+(\d+).*W/D/L (\d+)/(\d+)/(\d+).*Elo ([+-]?[\d.]+) \[([+-]?[\d.]+), ([+-]?[\d.]+)\].*forfeits c/b (\d+)/(\d+)', line)
     if not m: return None

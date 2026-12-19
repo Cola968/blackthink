@@ -29,4 +29,4 @@ nA11 = f'EvalFile={CH/"h512-a11w.bnn"}'
 # R0: release combination vs frozen A8F champion (replaces T0 and T2; A10W vs A8F already exists in calib-night A-a10w-vs-a8f)
 run('r0-release-vs-a8f', PKG, [], EXE, [nA8F], 200)
 # R3: release combination vs N5.1 production exe (replaces T3)
-run('r3-release-vs-n51', PKG, [], N51D/'blackthink-n51.exe', [f'EvalFile={N51D/"C_R2-calibrated.bnn"}'], 100)
+run('r3-release-vs-n51', PKG, [], N51D/'blackthink-n51.exe', [f'EvalFile={N51D/"C_R2-calibrated.bnn"}'], 200)

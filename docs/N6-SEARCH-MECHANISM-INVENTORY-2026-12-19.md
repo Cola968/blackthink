@@ -175,3 +175,14 @@ The RC declares and exposes `CorrExcl`, but `params.corr_excl` is never read in 
 ### Resource gate
 
 The latest shared coordination snapshot inspected ends at 2026-12-19 13:55 MEZ and shows no explicit CPU handoff. The shared coordination file remains unchanged. An attempt to append a bounded test-window request was rejected by the automatic review because the later instruction says to leave that shared file unchanged; no workaround was attempted. Build and runtime verification remain BLOCKED pending Claude's explicit resource grant through an allowed coordination route.
+
+
+## Phase 1 follow-up — additional concrete no-op and key collision
+
+Further static review on the same research branch found two more implementation defects:
+
+- **CorrExcl was inert:** the UCI option was exposed, but its field was never read; correction updates rejected all singular-exclusion nodes unconditionally. The branch now makes the option meaningful. `CorrExcl=1` excludes those updates; `CorrExcl=0` allows them. Its default and advertised UCI default are both 1, preserving the previous CorrHist behavior while leaving the production default search unchanged (`CorrHist=0)). The focused test covers default and explicit opt-in semantics. Commits: `68a8dba` (test first), `a6c5fb1`, `f679c2e`, `1885749`.
+
+- **Root effort promotion collision:** NodeTM keyed root effort only by from/to, so underpromotions and queen promotions shared one counter. The key now includes a five-way promotion slot (normal move plus knight/bishop/rook/queen). A regression checks uniqueness and bounds. NodeTM remains off by default; this only corrects its root-share bookkeeping. Commits: `8e946e2` (test first), `c4c46ef`, `959f679`.
+
+These additions are isolated on the research branch; both still require a compile/runtime gate. No production package or champion was altered. CTest/build remain **NOT RUN** pending an authorized CPU window.

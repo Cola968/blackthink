@@ -171,3 +171,11 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - LMR review found one production reduction calculation site, with integer and fractional branches both reaching the shared post-modifier finalizer. DiagNoLMR finalizes ordinary LMR reduction; FutLMR is a separate futility-prune depth input and remains an independent option, so diagnostic manifests must record it explicitly.
 - The C++ inner-node trace emitter is still NOT IMPLEMENTED. The JSONL comparer is a prepared tool, not end-to-end engine tracing.
 - Lease/readback remains absent; local C++/CTest could not run. py.exe reports no installed Python interpreters. No build, engine run, benchmark, match, training or GPU work was performed.
+
+
+## N7 diagnostic option audit — 2026-12-20 15:57:01 Europe/Berlin
+
+- A static comparison of SearchParams and the UCI tunable registry found DiagNoLMR was read by the shared LMR finalizer but was not registered with UCI. An external setoption command therefore had no path to change this diagnostic field; prior manifests using that UCI name need verification before their no-LMR conclusions are accepted.
+- Added a test-first UCI regression (commit 589b15b12b9ec929c2cde7dfa700944309ae2be4) requiring advertisement with default 0 and checking 0→1→0 updates through setoption. Registered the existing field (default 0, range 0..1) in src/uci.cpp (commit 13b696dbd530d8a8158e1d50616e4c7c11535bc4).
+- This is a diagnostic-access fix; default search settings are unchanged. Static readback confirms source and test contain the registration and assertions. Build and UCI test are NOT RUN because no lease or Python runtime is available.
+- Do not infer this invalidates any named older experiment until its exact binary, UCI transcript and option manifest are checked.

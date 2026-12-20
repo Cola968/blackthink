@@ -79,6 +79,14 @@ class TraceCompareTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_events(path)
 
+    def test_rejects_boolean_schema_version(self):
+        # In Python, True == 1; schema validation must still require an integer token.
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "trace.jsonl"
+            path.write_text(json.dumps(event(schema=True)) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "schema"):
+                load_events(path)
+
     def test_enforces_record_cap(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "trace.jsonl"

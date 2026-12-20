@@ -16,7 +16,7 @@ def kxk(piece):
     while True:
         sq = random.sample(range(64), 3); b = chess.Board(None); b.set_piece_at(sq[0], chess.Piece(chess.KING, chess.WHITE)); b.set_piece_at(sq[1], chess.Piece(chess.KING, chess.BLACK)); b.set_piece_at(sq[2], chess.Piece(piece, chess.WHITE))
         b.turn = random.choice([True, False])
-        if b.is_valid() and not b.is_game_over(): return b
+        if b.is_valid() and not (b.is_checkmate() or b.is_stalemate()): return b
 for pt, nm in ((chess.BISHOP, 'KBK'), (chess.KNIGHT, 'KNK'), (chess.ROOK, 'KRK'), (chess.QUEEN, 'KQK')):
     for k in range(13):
         b = kxk(pt); m = b.transform(chess.flip_horizontal); m.turn = b.turn

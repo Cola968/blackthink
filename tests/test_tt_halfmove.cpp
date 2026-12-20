@@ -1,6 +1,7 @@
 // TT halfmove and mate-cutoff regressions. The end-to-end fixture seeds the public TT
 // and invokes the real non-PV negamax cutoff path through a narrow friend test accessor.
 #include <cstdint>
+#include <initializer_list>
 #include <cstdio>
 #include <string>
 #include "search.hpp"

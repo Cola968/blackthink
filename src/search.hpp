@@ -58,6 +58,11 @@ constexpr int diagnostic_lmr_reduction(int reduction, bool no_lmr) noexcept {
 constexpr bool correction_exclusion_allows_update(bool has_excl, bool excluded_line, bool corr_excl) noexcept {
   return !has_excl && !(corr_excl && excluded_line);
 }
+constexpr int bounded_history_update(int current, int bonus, int limit) noexcept {
+  const int magnitude = bonus < 0 ? -bonus : bonus;
+  const int next = current + bonus - current * magnitude / limit;
+  return next > limit ? limit : next < -limit ? -limit : next;
+}
 }  // namespace detail
 
 struct SearchParams {
@@ -72,6 +77,8 @@ struct SearchParams {
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   int corr_hist_mode = 0;  // 0=legacy all sources, 1=pawn-only, 2=non-pawn-only, 3=continuation-only; active only with CorrHist=1
   int low_ply_hist = 0;    // add and update a compact ply-0/1 quiet history, default off
+  int pawn_hist = 0;       // pawn-structure-conditioned quiet history, default off
+  int pawn_hist_weight = 1;  // additive weight / 4 (range 0..4), used only when PawnHist=1
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
@@ -166,6 +173,7 @@ class Search {
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
+  std::size_t pawn_history_index(int piece_type, int to) const;
   void update_correction(int ply, int diff, int depth);
   void update_cont(int ply, int piece, int to, int bonus);
   void check_limits();
@@ -189,6 +197,7 @@ class Search {
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
   std::vector<std::int16_t> low_ply_history_;  // allocated only when enabled; [ply 0/1][side][from][to], 32 KiB per Search
+  std::vector<std::int16_t> pawn_history_;  // allocated only when enabled; [side][256 pawn buckets][piece type][to], 384 KiB/Search
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]

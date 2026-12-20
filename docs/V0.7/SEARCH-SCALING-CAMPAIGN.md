@@ -149,3 +149,9 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Direct search-unit cases cover checkmate at halfmove 100, stalemate, and a legal nonterminal position at halfmove 100 through both qsearch and negamax at MAX_PLY. This is a statically derived edge defect; tests/FENs are NOT RUN, so the defect and correction are not runtime-confirmed.
 - The fix is limited to the recursion guard but must be built and checked for terminal precedence and legal-move helper behavior before any correctness claim.
 - Current branch head after audit docs: c10663281e20812ad79f61e3fa5ed036631d48c0. No CPU lease/test process has been used.
+## 15:48 Europe/Berlin — bounded trace byte cap and regression detail
+
+- Trace input guard now caps each JSONL file at 16 MiB, each record at 64 KiB, and total records at 100,000; the reader uses bounded line reads and rejects invalid UTF-8/shape. Added an explicit byte-cap synthetic test. NOT RUN.
+- Expanded search regression helper to check optional history tables are released on disable and re-enabled zeroed for ContHist, LowPlyHist and PawnHist. NOT RUN.
+- Updated trace-design and performance docs to match the implementation. Python comparer still lacks C++ event emission; no inner-node search tracing has been produced.
+- Branch head before this update: af22a54efb494ea7f2a4efa392f7401f6a81417f (trace docs); subsequent test-tool and campaign commits follow it. All changes remain isolated, no runtime has run.

@@ -24,3 +24,10 @@ Target: Ryzen 7 5700X, 32 GB RAM, Windows, AVX2. Base source is 0ff228fb1284ce10
 7. Multi-thread scaling only in assigned window.
 
 No NPS gain is estimated. Isolated variants need identical flags, net, positions, hash, threads and repeated measurement. Playing strength is a separate time-control question.
+
+
+## S04 scoring-path refinement
+
+Static inspection found that the first PawnHist implementation recomputed the pawn hash for each quiet move during score_moves. The pawn structure does not change while one move list is scored. Refactored to compute the side/pawn-bucket base once per node and reuse it for all quiet moves; the cutoff update computes the same base once for its winner and prior quiets.
+
+The table lookup and entry formula remain equivalent. Existing PawnHist score tests seed through the full-index helper and read through score_moves, so they check base/index agreement. Functional tests and any speed effect remain NOT RUN. This is a plausible avoided hash computation, not a measured NPS gain.

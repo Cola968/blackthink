@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import Counter
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 from typing import Any
 
@@ -72,15 +72,27 @@ def comparable(e: dict[str, Any]) -> tuple[Any, ...]:
 
 
 def first_divergence(left: list[dict[str, Any]], right: list[dict[str, Any]]) -> dict[str, Any] | None:
-    a = {signature(e): e for e in left}
-    b = {signature(e): e for e in right}
-    common = sorted(a.keys() & b.keys(), key=lambda k: (k[0], k[1], k[3], -k[4], k[5], str(k[6])))
-    for key in common:
-        if comparable(a[key]) != comparable(b[key]):
+    # Preserve record order and duplicate signatures: the same path can be visited
+    # more than once after re-searches, aspiration retries, or transposition paths.
+    by_signature: dict[tuple[Any, ...], deque[dict[str, Any]]] = defaultdict(deque)
+    for event in right:
+        by_signature[signature(event)].append(event)
+    for baseline_event in left:
+        key = signature(baseline_event)
+        if not by_signature[key]:
             return {"signature": {"iteration": key[0], "path": list(key[1]),
                                   "position_key": key[2], "ply": key[3],
                                   "depth": key[4], "event": key[5], "move": key[6]},
-                    "baseline": a[key], "candidate": b[key],
+                    "baseline": baseline_event, "candidate": None,
+                    "kind": "missing_in_candidate",
+                    "interpretation": "structural difference only; intervention required"}
+        candidate_event = by_signature[key].popleft()
+        if comparable(baseline_event) != comparable(candidate_event):
+            return {"signature": {"iteration": key[0], "path": list(key[1]),
+                                  "position_key": key[2], "ply": key[3],
+                                  "depth": key[4], "event": key[5], "move": key[6]},
+                    "baseline": baseline_event, "candidate": candidate_event,
+                    "kind": "aligned_record_changed",
                     "interpretation": "correlation only; intervention required"}
     return None
 
@@ -135,7 +147,8 @@ def main() -> int:
               "first_common_divergence": first_divergence(left, right),
               "unmatched_baseline_signatures": len({signature(e) for e in left} - {signature(e) for e in right}),
               "unmatched_candidate_signatures": len({signature(e) for e in right} - {signature(e) for e in left}),
-              "causality_warning": "Trace divergence is not proof of cause. Require a controlled intervention and free-root result at the original budget."}
+              "budgets_match": args.baseline_budget == args.candidate_budget,
+              "causality_warning": "Trace divergence is not proof of cause. Require a controlled intervention and free-root result at the original budget; differing budgets are not a controlled comparison."}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {args.output} (correlation only)")

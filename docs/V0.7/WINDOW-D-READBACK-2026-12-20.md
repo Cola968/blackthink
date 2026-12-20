@@ -39,7 +39,7 @@ The tested 014649 checkout's `test_nnue` covered white/black king-bucket boundar
 
 No A/B benchmark, NPS measurement, fixed-node search-parity comparison against the parent, or game-strength test was permitted or run. A2 remains **functionally screened, not performance- or strength-confirmed**.
 
-The CMake target-specific stack gap for `test_nnue` remains open: `test_nnue` is omitted from the Windows 64 MiB target list. Window D's script, however, passed `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--stack,67108864` globally. Read-only inspection of the resulting `test_nnue.exe` PE header confirms `SizeOfStackReserve = 0x04000000` (64 MiB). The 233.76-second run therefore observed no overflow with the enlarged stack, but does not test the normal per-target CMake configuration. Do not treat the absence of a crash in that run as closing the CMake gap.
+The CMake target-specific stack gap for `test_nnue` remains open: `test_nnue` is omitted from the Windows 64 MiB target list. Window D's script, however, passed `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--stack,67108864` globally. Read-only inspection of the resulting `test_nnue.exe` PE header confirms `SizeOfStackReserve = 0x04000000` (64 MiB). The 233.76-second run therefore observed no overflow with the enlarged stack, but does not test the normal per-target CMake configuration. Do not treat the absence of a crash in that run as closing the CMake gap. The current A3 mirror branch's `CMakeLists.txt` has no Windows per-target stack override block at all, so an A3 validation build must either explicitly apply the 64 MiB link setting to all test executables or add a reviewed per-target list (including `test_nnue` and `test_nnue_mirror`).
 
 ## BT-A3 Mirror and 0.6.1 compatibility
 

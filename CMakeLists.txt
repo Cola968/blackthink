@@ -20,6 +20,9 @@ target_link_libraries(bt_selfplay bt_core)
 add_executable(perft src/perft_main.cpp)
 target_link_libraries(perft bt_core)
 enable_testing()
+
+# These tests can launch matches, training, or data generation. Enable only under a valid resource lease.
+option(BT_ENABLE_RESOURCE_TESTS "Register SPRT, NNUE-training, and native-datagen CTests" OFF)
 add_executable(test_perft tests/test_perft.cpp)
 target_link_libraries(test_perft bt_core)
 add_test(NAME perft COMMAND test_perft)
@@ -37,7 +40,11 @@ add_test(NAME uci COMMAND test_uci)
 # Differential SEE test against an independent python-chess reference (needs python3 + python-chess)
 add_test(NAME see COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_see.py $<TARGET_FILE:blackthink> 400)
 # Harness tests: sequential decision, state-file repair (and kill/resume when BT_ENGINE is set)
-add_test(NAME sprt COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_sprt.py)
+if(BT_ENABLE_RESOURCE_TESTS)
+  add_test(NAME sprt COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_sprt.py)
+else()
+  message(STATUS "SPRT/NNUE-training/native-datagen CTests are disabled; use -DBT_ENABLE_RESOURCE_TESTS=ON only with a valid lease")
+endif()
 add_executable(test_nnue tests/test_nnue.cpp)
 target_link_libraries(test_nnue bt_core)
 add_test(NAME nnue COMMAND test_nnue ${CMAKE_BINARY_DIR})
@@ -52,11 +59,13 @@ add_executable(bench_nnue tests/bench_nnue.cpp)
 target_link_libraries(bench_nnue bt_core)
 # Data pack / trainer / exporter tests need torch + python-chess + numpy. BT_PYTHON
 # defaults to the FindPython3 interpreter and may be overridden with -DBT_PYTHON.
-add_test(NAME nnue_train COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_GENNET=$<TARGET_FILE:gen_testnet>
-         ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_train.py)
+if(BT_ENABLE_RESOURCE_TESTS)
+  add_test(NAME nnue_train COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_GENNET=$<TARGET_FILE:gen_testnet>
+           ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_train.py)
 
-add_test(NAME nnue_datagen_native COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_SELFPLAY=$<TARGET_FILE:bt_selfplay>
-         ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_datagen_native.py)
+  add_test(NAME nnue_datagen_native COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_SELFPLAY=$<TARGET_FILE:bt_selfplay>
+           ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_datagen_native.py)
+endif()
 
 add_executable(test_tt_halfmove tests/test_tt_halfmove.cpp)
 target_link_libraries(test_tt_halfmove bt_core)

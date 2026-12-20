@@ -733,7 +733,7 @@ class Auto:
             cmd = [s.py, '-u', str(s.tools / 'nnue_train.py'), '--pack', str(tp), '--out', str(run), '--hidden', '512', '--arch', '2',
                    '--bucket-scheme', '1', '--qat', '--epochs', str(rc_.get('epochs', V['epochs'])), '--batch', str(TRAIN_BATCH), '--lr', str(rc_.get('lr', V['lr'])),
                    '--lr-final-ratio', '0.1', '--wdl-lambda', str(rc_.get('lam', 0.25)), '--save-best', '--seed', '6', '--device', 'cuda',
-                   '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', init]
+                   '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--save-every-epoch', '--init-checkpoint', init]  # 2026-12-20: epoch-XX.pt kept for averaging/best-vs-last studies (does not change training)
             s.aside(run); t0 = time.time()
             if s.run(f'train-{name}', cmd, R / f'auto-train-{name}.log', limit=7200, stall=1500) != 0 or not (run / 'best.pt').exists():
                 return s.block(f'train {name} failed')

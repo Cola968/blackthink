@@ -2,7 +2,7 @@
 
 Updated: 2026-12-20 13:08 Europe/Berlin  
 Research branch: `codex/n7-capt-history-order-20261220`  
-Current head at this report: `c021b2dc2b231c7c06e0f2074b28b81efb32a321`  
+Source/test head at this report: `7b22e858bdb25536a27df8f7dff2885d0acfbe48`  
 Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
 
 ## Candidate status
@@ -70,3 +70,5 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 2. Run the tests in one isolated build only after lease readback. If trace compilation fails, correct or revert only the trace candidate first; do not broaden the window.
 3. After the lease: test CorrHist modes only in a fixed-node diagnostic screen; no strength claim from unit tests.
 4. Follow with labeled quiet-defense cases before any ordering/history changes. Pawn History and Low-Ply History are not implemented yet; memory layout and update semantics remain unvalidated.
+
+- The trace counters are now gated at the root before being updated; non-root nodes do not format traces or maintain re-search/depth trace counters. This has not been measured. Normal search still incurs a boolean branch in the move loop; verify default parity and speed in the approved build.

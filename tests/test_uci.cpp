@@ -34,6 +34,7 @@ struct UciTestAccess {
   static bool helper_histories_clear(const Uci& uci) {
     return uci.helpers_.empty() || SearchTestAccess::histories_clear(*uci.helpers_.front());
   }
+  static int diag_no_lmr(const Uci& uci) { return uci.search_.params.diag_no_lmr; }
 };
 }  // namespace bt
 
@@ -91,6 +92,7 @@ int main() {
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
   check(has(out, "option name DiagRootTrace type spin default 0") &&
+            has(out, "option name DiagNoLMR type spin default 0") &&
             has(out, "option name LowPlyHist type spin default 0") &&
             has(out, "option name PawnHist type spin default 0") &&
             has(out, "option name PawnHistWeight type spin default 1"),
@@ -101,6 +103,10 @@ int main() {
   uci.command("setoption name Ponder value true");
   uci.command("ucinewgame");
   check(buf.take().empty(), "setoption / ucinewgame are silent");
+  uci.command("setoption name DiagNoLMR value 1");
+  check(UciTestAccess::diag_no_lmr(uci) == 1, "DiagNoLMR UCI option actually enables the diagnostic");
+  uci.command("setoption name DiagNoLMR value 0");
+  check(UciTestAccess::diag_no_lmr(uci) == 0, "DiagNoLMR can be restored to default");
 
   // Evaluator identity changes must invalidate persistent Lazy-SMP helper histories as well.
   UciTestAccess::seed_helper(uci);

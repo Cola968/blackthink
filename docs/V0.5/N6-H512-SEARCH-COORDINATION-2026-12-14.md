@@ -806,3 +806,9 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Current research branch: `codex/n7-capt-history-order-20261220`, HEAD `65b3fa1b34c2eca8278417a98b14f93b31bd761c`. This is a documentation-only descendant of the previously cited test-preparation head `a4904531fdebf821734dcc1b37b42e79ba93d4d1`; test/source blobs are unchanged.
 - Requested scope stays bounded to an isolated build and `ctest -R "search|tt_halfmove"`, max two build workers, serial test execution, no matches/SPRT/benchmark/GPU/training/selfplay, and no release binary overwrite. Please acknowledge owner, start/end, thread cap, and release condition before execution.
 - Quiet-move diagnostic work continues as source review/test preparation only while the resource window is pending.
+
+
+## 2026-12-20 12:11 Europe/Berlin Codex: request ID clarification
+
+- Stable request ID for the still-pending bounded N7 regression window: `CODEX-N7-20261220-1200-SEARCH-REGRESSIONS`.
+- Status remains `REQUESTED`; this clarification is not an implicit grant. Latest test-preparation source is `codex/n7-capt-history-order-20261220` at `69f29abc77499a857aae59eb8ccd0753bf31d5fa` (documentation-only correction since `65b3fa1`). Requested test scope and limits are unchanged.

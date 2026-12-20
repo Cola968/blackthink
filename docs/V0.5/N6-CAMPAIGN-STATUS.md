@@ -1,15 +1,15 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-20 00:58:47 local
+Updated 2026-12-20 01:13:51 local
 
-- CPU load now: 2 %; test/engine processes: blackthink#141196, blackthink#197364, blackthink#205088
-- free disk C: 64.1 GiB; GPU util/mem/temp: 0 %, 1922 MiB, 42.79
+- CPU load now: 19 %; test/engine processes: blackthink#60148, blackthink#176560, blackthink#197364
+- free disk C: 64.1 GiB; GPU util/mem/temp: 0 %, 1922 MiB, 43.09
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
   - 26796 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
-  - 133664 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe -u C:\Users\astad\Documen
-  - 133996 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
+  - 196436 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe -u C:\Users\astad\Documen
+  - 243164 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
 - diagnosis: 28/28 positions analysed
 - positions.jsonl: last write 16:19:28
 - run.log: last write 16:19:28

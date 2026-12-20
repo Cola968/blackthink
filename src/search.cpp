@@ -622,7 +622,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   // ProbCut: a capture that survives a qsearch and a reduced search above beta + margin is assumed to refute the node.
   if (params.probcut && !has_excl && !pv_node && !in_check && ply > 0 && depth >= 5 && std::abs(beta) < VALUE_MATE_BOUND) {
     const int pcbeta = beta + params.pc_margin;
-    if (!(tt_hit && e.depth >= depth - 3 && e.bound != BOUND_UPPER && tt_score < pcbeta)) {
+    if (!detail::probcut_tt_suppresses(tt_hit, e.depth, depth, static_cast<Bound>(e.bound), tt_score, pcbeta)) {
       for (int i = 0; i < l.n; ++i) {
         const Move m = l.m[i];
         if (!m.is_capture() || m.is_promo() || !see_ge(pos_, m, pcbeta - static_eval)) continue;

@@ -80,6 +80,10 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  check(detail::diagnostic_lmr_reduction(3, false) == 3,
+        "DiagNoLMR finalizer preserves normal reductions when disabled");
+  check(detail::diagnostic_lmr_reduction(3, true) == 0,
+        "DiagNoLMR finalizer removes integer or fractional reduction when enabled");
   // Exercise the real private score_moves path for all six option combinations on Qxe5? Rxe5.
   // The target capture loses a queen to the rook on e8; history is supplied as its bounded table value.
   constexpr int target_mvv = PIECE_VALUE[PAWN] * 16 - PIECE_VALUE[QUEEN] / 16;

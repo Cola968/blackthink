@@ -11,7 +11,7 @@ Target: Ryzen 7 5700X, 32 GB RAM, Windows, AVX2. Base source is 0ff228fb1284ce10
 | NNUE / accumulator | Evaluator push/pop and eval are called through search; refresh/incremental rates are not profiled here. | Count refresh, incremental updates, evaluate calls, TT score reuse. |
 | TT | Shared by Lazy SMP, packed atomic operations; optional TTEval reuses a TT score, not raw static eval. | Measure hit/cutoff/bound utility and cache behavior before changing entry size. |
 | Allocations | Search owns vectors for optional tables; S04 allocates once on activation, not per node. | Count allocations over representative search after lease. |
-| Root effort | from*64+to conflates promotion types. | Add promotion identity and unit test before time-control experiment. |
+| Root effort | from*64+to conflated promotion types. | Implemented separate 192-slot promotion extension; source-level regression added. NodeTM strength test NOT RUN. |
 
 ## Priority order
 
@@ -43,3 +43,8 @@ A test now checks no allocation with ContHist off and exact table count when on.
 ## Correction History optional-storage review
 
 CorrCont2 was constructed eagerly in every Search instance (12×64×12×64 int16 = 1,179,648 bytes each), though the option defaults off. It is now allocated only when CorrHist=1, CorrHistMode=0 and CorrCont2=1; disabled/inapplicable modes release the optional vector. Guards prevent a read/write through an empty vector if optional allocation fails. At 16 Search objects, default state avoids 18 MiB of this table. One test checks inactive modes, active allocation and release; NOT RUN. This is a memory footprint reduction only, not a measured search-speed result.
+
+
+## Optional history storage lifecycle
+
+ContHist, LowPlyHist and PawnHist vectors now release storage when their UCI option is disabled, then allocate a zero-initialized table on re-enable. The allocation/release/reinitialization regression is added but NOT RUN. Approximate storage per active Search: ContHist 2.25 MiB with cont4=0; LowPlyHist 32 KiB; PawnHist 384 KiB. This only reduces memory for inactive optional features; no speed or strength claim is made.

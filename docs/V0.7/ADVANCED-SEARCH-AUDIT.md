@@ -136,3 +136,20 @@ The optional ProbCut gate previously skipped the ProbCut attempt when a sufficie
 N7 factors that rule into `detail::probcut_tt_suppresses` and changes the skip set to exact/upper only. Regression assertions cover upper/exact below threshold, lower below threshold, insufficient depth, miss, and score equal to the threshold. Commits: test `7afd28709987cdb51ee16346a322972571c1d80d`; helper `67663e6f83508792d29eb960061822e1e1d97e16`; call-site `95a0bfa80d55f5da08469d06c8f674c25c76d8e0`.
 
 This is a **statically justified correction to an optional, default-off search path**, not a runtime-reproduced bug, strength improvement, or champion/release change. The unit test/build and a small ProbCut-enabled search comparison remain **NOT RUN** pending a toolchain and valid lease. Assess any effect on nodes/TT gating before making a strength claim.
+
+
+## Windows regression and SEE triage — 2026-12-20
+
+| Reported failure | Current disposition | Engine/source change? | Runtime state |
+|---|---|---|---|
+| Search test compile errors at two `pawn_hist_` member accesses | Corrected to `pawn_history_` in test fixture. | Test only | NOT RUN after fix |
+| Search test Windows 0xC00000FD | CMake now gives Search/UCI/TT/N6 correctness test executables 64 MiB stack, matching packaged engine stack. Large Search state is embedded in test objects; no Search data layout change. | Test-target linker settings only | NOT RUN after fix |
+| UCI reports old version in test | Test now compares against the exported `ENGINE_NAME` constant (`Blackthink 0.6.0`). No product identity changed. | Test only | NOT RUN after fix |
+| Missing ponder in test | Prior assertion used a stale move from a different position and then a depth-1 PV. It now checks the same depth-4 search and legal ponder reply. | Test only; production UCI unchanged | NOT RUN after fix |
+| SEE c6f3: oracle −20, engine +310 | FEN's white e2 pawn is pinned to Ke1 by Qe7; e2xf3 exposes check and is illegal. The reference was counting a pseudo-legal recapture. Python oracle filters pinned attackers that move off the pin ray and includes the exact fixture, expected +310. | Test oracle only; `src/see.cpp` unchanged | NOT RUN after fix |
+| Missing `n6_correctness` executable | Source file and CMake target/test already exist; earlier build stopped at the Search test compile error. Recheck after fixed build. | No new target change | NOT RUN |
+| NNUE test timeout | Also times out on the 0.6.0 baseline under the same test window; this is pre-existing and needs a separate isolated timing analysis. | No change | NOT RUN |
+
+The separate `codex/see-promotion-guard-20261220` branch contains a different promotion-aware SEE early-termination guard and promotion-specific tests. It does not explain the pinned e2 recapture in c6f3. It remains a separate unbuilt candidate; do not combine it with the reference-oracle correction without independent test results.
+
+Commits: `060011ce5cfda26f40f12509e876a6632cf758ab`, `e00b765c5e7830cfb4a0da7c2ab7361083ba070f`, `46676bd0372c327034364abc2ebcc62032c08951`, `2b6e1dccee10f809c65fa158b460be37d545a530`.

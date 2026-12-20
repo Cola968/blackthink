@@ -93,17 +93,18 @@ void Evaluator::push(const Position& before, Move m) {
     add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
   }
   if (net_->king_buckets()) {
-    U64 bb[12];
-    for (int c = 0; c < 2; ++c)
-      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
-    for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
-    for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
     for (int persp = 0; persp < 2; ++persp) {
       const int kb = before.king_sq(Color(persp));
       const bool king_moved = p == make_piece(Color(persp), KING);
       const int ka = king_moved ? to : kb;
       const nnue::KingState ks_old = nnue::king_state(persp, kb, net_->mirrored), ks_new = nnue::king_state(persp, ka, net_->mirrored);
       if (king_moved && ks_old.slot() != ks_new.slot()) {
+        // Construct the post-move board only on the rare path that must refresh a new king bucket/mirror slot.
+        U64 bb[12];
+        for (int c = 0; c < 2; ++c)
+          for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
+        for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
+        for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
         finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
         continue;
       }

@@ -1,25 +1,25 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 17:33:53 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 17:48:59 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 65% | GPU 10 %, 17.61 W, 55.38 | C: free 63 GB | flags ['PAUSE'] | ctl9/RUNNING True
-- no-progress checks in a row: 23 (alarm at 3)
+- CPU 82% | GPU 91 %, 126.11 W, 76.88 | C: free 62 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-20 10:44:57 sprt-stc-h512-a13c0 exit 0
-2026-12-20 10:45:00 gen 13: PROMOTED (provisional) h512-a13c0 over h512-a12c0
-2026-12-20 10:53:11 long-confirm-h512-a13c0 exit 0
-2026-12-20 11:26:27 train-h512-a13v1 exit 0
-2026-12-20 11:28:18 export-h512-a13v1 exit 0
-2026-12-20 11:36:38 sprt-fixed-h512-a13v1 exit 0
-2026-12-20 11:36:41 gen 13: REJECTED h512-a13v1: fixed-node SPRT H0; champion stays h512-a13c0
-2026-12-20 11:43:55 orchestrator start pid 265276 champion h512-a13c0 (full), confirmed baseline h512-a13c0
+2026-12-20 17:40:57 external calibration due (promotions since last external run: 4) but automatic trigger is OFF (auto/ext_calibration.json external_calibration=off); counter kept, request manually with auto/EXTERNAL_NOW
+2026-12-20 17:40:57 gen 14: teacher h512-a13c0 variant 0 {'epochs': 12, 'lr': 0.0003, 'prev': 1, 'games': 200000, 'nodes': 2500}
+2026-12-20 17:40:58 waiting for lease gpu_train held by pid 186344 (owner n7a_chain, note 'N7-A training h512-n7a-g13', cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" C:\\Users\\astad\\Documents\\Codex\\20') [requested selfplay units 12, waited 0s, stage selfplay-14]
+2026-12-20 17:42:59 orchestrator start pid 35064 champion h512-a13c0 (full), confirmed baseline h512-a13c0
+2026-12-20 17:42:59 waiting for lease gpu_train held by pid 186344 (owner n7a_chain, note 'N7-A training h512-n7a-g13', cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" C:\\Users\\astad\\Documents\\Codex\\20') [requested selfplay units 12, waited 0s, stage selfplay-14]
+2026-12-20 17:46:43 orchestrator start pid 200596 champion h512-a13c0 (full), confirmed baseline h512-a13c0
+2026-12-20 17:46:44 waiting for lease gpu_train held by pid 186344 (owner n7a_chain, note 'N7-A training h512-n7a-g13', cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" C:\\Users\\astad\\Documents\\Codex\\20') [requested selfplay units 12, waited 0s, stage selfplay-14]
+2026-12-20 17:48:58 orchestrator start pid 70756 champion h512-a13c0 (full), confirmed baseline h512-a13c0
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 1025 samples, GPU idle 778 (778 min at 60 s sampling)
+idle-20261220.csv: 1039 samples, GPU idle 778 (778 min at 60 s sampling)
   tc_or_lock_holder                   499 min
   pause_hold                          238 min
   gpu_stage_not_gpu                    40 min
@@ -29,7 +29,7 @@ idle-20261220.csv: 1025 samples, GPU idle 778 (778 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | c7fe8bf6 15 minutes ago Research package builder for ChatGPT, C++ pari | 1 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 058f2e1d 15 minutes ago N6 dev status | 4 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad27 28 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 31 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f5 31 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |

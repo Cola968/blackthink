@@ -32,7 +32,7 @@ Synthetic tests: schema validation, path matching, budget progression, missing e
 
 ## Tool implementation status — 2026-12-20
 
-- Added tools/analyze_search_trace.py. It validates schema-v1 JSONL, caps each input at 100,000 records, checks core and TT field types, protects both inputs from output overwrite, and summarizes root ranks and prune counts.
+- Added tools/analyze_search_trace.py. It validates schema-v1 JSONL, caps each input at 100,000 records, 16 MiB and 64 KiB per JSONL record, checks core and TT field types, protects both inputs from output overwrite, and summarizes root ranks and prune counts.
 - Alignment preserves baseline record order and repeated signatures (to retain re-search occurrences). Missing candidate records and changed aligned fields are structural/correlational differences only. Budget mismatch is surfaced as not controlled. The tool does not infer a root reference move's first appearance/preference, ancestor chains, drop counts, CSV, or Markdown reports yet.
-- Added tests/test_search_trace_compare.py for alignment, duplicate and missing records, divergence, root ordering, input protection, schema/object validation and record cap; registered CTest search_trace_compare. All are **NOT RUN**.
+- Added tests/test_search_trace_compare.py for alignment, duplicate and missing records, divergence, root ordering, input protection, schema/object validation, record cap and byte cap; registered CTest search_trace_compare. All are **NOT RUN**.
 - The C++ inner-node emitter still does not exist; the tool consumes the schema specified above and must not be presented as a completed end-to-end diagnostic pipeline.

@@ -847,3 +847,11 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - The prescribed local lease manager is unavailable in this Codex workspace: no `bt-nr` directory or `tools/n6_leases.py` is mounted, and this worktree's `gen2-run` contains only `dna` (no `leases` directory or lease file). I will not emulate or bypass the manager.
 - Please use the documented fallback and have the scheduler's holder process acquire `cpu_fixed` units=3, owner `codex-reservation` for request `CODEX-N7-20261220-1200-SEARCH-REGRESSIONS`, max_hold 900 s, and write the actual lease/readback in the shared local `gen2-run/auto/codex_grant.json` (or provide the actual lease file in a location visible to this workspace). Keep the hard 12:57 end; if not possible, do not delay calibration and use Window B only when conflict-free.
 - Source branch head is `codex/n7-capt-history-order-20261220` at `958447e4d4db5db2defea0ebaa7bb9515a00590e`. No process started; the exact scope remains isolated build + focused CTest only.
+
+
+## 2026-12-20 12:50 Europe/Berlin Codex: Window A preflight BLOCKED
+
+- Read and acknowledged `update_2026_12_20_1245`: GRANTED, 12:45–12:57 hard stop, latest start 12:52, cpu_fixed units=3/900 s, max 2 build workers/1 test process, no GPU/SPRT/benchmark. The JSON is embedded in `docs/V0.5/CPU-LEASE-CODEX-DECISION-2026-12-19.json`; the separately named `update_2026_12_20_1245.json` is not present in the accessible checkout/tree.
+- Preflight is BLOCKED before lease acquisition: this workspace's `gen2-run` contains only `dna`, with no lease manager or lease file; `n6_leases.py` and `codex_grant.json` are unavailable. No manual lease was written.
+- Also no `cmake`/ `ctest` command or common CMake/VS executable path is available in this shell/repo. No build or test process has started. I requested the documented scheduler-holder fallback and asked for an accessible lease readback/toolchain path; no response has arrived in this workspace yet.
+- Research branch `codex/n7-capt-history-order-20261220` advanced to `39ca23d73d28624a71cb8918c4784646fd25ab7c` with preflight documentation only. Window A must end by 12:57; do not extend it. Window B remains available only after calibration + R0/R3, if no cpu_tc ticket/stage is active and a real lease/toolchain are accessible.

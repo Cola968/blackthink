@@ -57,3 +57,20 @@ Der ältere Abschnitt „Release-blocking TT review“ oben dokumentiert den Sta
 - CTest-Auswahl ist `ctest -R "search|tt_halfmove"`; Build und Test bleiben **NOT RUN** mangels bestätigter CPU-Lease. Codepfade und Testasserts sind statisch geprüft, nicht kompiliert.
 
 Die GitHub-Issue-Kommentare enthalten beim letzten Check keine Claude-Leasebestätigung. Deshalb bleibt die Anfrage `CODEX-N7-20261220-1200-SEARCH-REGRESSIONS` **REQUESTED**, nicht GRANTED. Die 0.6.0-Referenz und Release-Binary wurden nicht verändert.
+
+
+## Quiet Move Ordering: statischer Befund und Messvoraussetzung
+
+Im geprüften Branch-Code ist die normale ruhige Zugpunktzahl `butterfly history + continuation score` (`cont_score` summiert bei Standardwerten die 1- und 2-Ply-Tabellen; die optionale 4-Ply-Tabelle ist per `cont4=0` aus). TT/PV-Zug wird als erste Wahl markiert; Killer-Züge erhalten vor dem Quiet-History-Zweig feste Priorität. Die Auswahl erfolgt anschließend per Selection Sort. LMR richtet sich nach der tatsächlich sortierten legalen Zugnummer (`i>=3` am PV-Knoten, `i>=2` sonst), nur für späte ruhige Nicht-Killer, Nicht-Schachzüge. Wenn aktiviert, wird dieselbe History-Summe als Reduktionssignal benutzt. Re-Search erfolgt bei einem reduzierten Fail-High gegen Alpha; ein Wert zwischen Alpha und Beta löst zusätzlich eine volle Fenster-Nachsuche aus.
+
+Das erklärt, welche Signale *möglicherweise* einen ruhigen Zug nach hinten stellen oder seine erste Suche reduzieren; es beweist keinen schlechten Verlauf eines konkreten Zuges. Erforderliche Messfelder für eine freigegebene Trace-Runde: Iteration und Aspiration-Versuch, FEN/Position-Key, Zug und exakter realer Sortierrang, TT/PV/Killer-Status, Butterfly-, 1-Ply- und 2-Ply-History separat, zusammengesetzter Score, PV/Cutnode/Improving, ursprüngliche und endgültige LMR, Fenster, Reduced-Search-Score, Re-Search-Stufen, Bound/TT-Quelle, Knoten je Versuch und gewonnene/verlorene Alpha. Aggressiv/defensiv wird nicht aus Zugform abgeleitet: unabhängige Annotation muss vorab definierte Motive/Threat-Evasionen enthalten.
+
+**Keine Runtime-Messung liegt vor.** Der Capture-History-Fix wurde nicht als Quiet-Ordering-Verbesserung bewertet. Fixed-Node/zeitbasierte Vergleichsstarts bleiben von einer Lease abhängig. Erst nach dieser Trace-Messung werden isolierte Ordering-/LMR-Vorschläge abgeleitet.
+
+## DiagNoLMR: bestätigter Diagnosepfadfehler, Fix vorbereitet
+
+Der alte Kontrollfluss setzte `diag_no_lmr` nur im Integer-Zweig. Der Fractional-Zweig berechnete `r16` und `r`, übersprang die Nullsetzung und ging anschließend in Threat-/Root-LMR-Modifikatoren über. Auf dem aktuellen N7-Branch wurde das Override in einen gemeinsamen Finalizer nach beiden LMR-Modi und allen Reduktionsmodifikatoren verschoben; der normale Pfad bleibt bei `diag_no_lmr=0` gleich. Ein kleiner Unit-Check für Finalizer an/aus ist im `test_search` ergänzt.
+
+Die Änderung ist ein reproduzierbarer Quellcodebefund, aber noch **nicht kompiliert oder ausgeführt**. Ältere Ablationen, die `DiagNoLMR=1` mit `LMRFrac=1` verwendeten, deaktivierten LMR nicht vollständig und sind daher keine gültigen „No LMR“-Ergebnisse. Ohne vollständige Run-Manifeste sind keine konkreten früheren Resultate als betroffen markiert; vor jeder Nutzung ist die Optionenkonfiguration zu prüfen.
+
+Branch head nach dieser Ergänzung: `13a5cb15aa02d1d220d7119ba406ab72e11f724d`. Keine Änderung am Champion oder 0.6.0.

@@ -1,0 +1,10 @@
+{
+ "stockfish": "stockfish-windows-x86-64-universal.exe",
+ "sf_sha256": "45bc8e4969147db9c2eb533810637994619bff0eacc81ccfd9854394901bcbd0",
+ "sf_id": "Stockfish 19",
+ "nodes": 1000000,
+ "threads": 1,
+ "hash_mb": 64,
+ "games": 20,
+ "time": "2026-12-20 09:46:47"
+}

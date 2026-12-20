@@ -18,6 +18,7 @@ std::string format_score(int s) {
 
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
+  std::memset(low_ply_history_, 0, sizeof(low_ply_history_));
   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
@@ -205,6 +206,8 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     else {
       s = history_[pos_.side][m.from()][m.to()];
       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
+      if (params.low_ply_hist && ply < 2)
+        s += low_ply_history_[ply][pos_.side][m.from()][m.to()];
     }
     scores[i] = s;
   }
@@ -785,6 +788,17 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
             } else {
               int& h = history_[pos_.side][m.from()][m.to()];
               h = std::min(h + depth * depth, 1 << 20);
+            }
+            if (params.low_ply_hist && ply < 2) {
+              auto update_low = [&](Move lm, int delta) {
+                std::int16_t& entry = low_ply_history_[ply][pos_.side][lm.from()][lm.to()];
+                int value = entry;
+                update_history(value, delta);
+                entry = std::int16_t(std::clamp(value, -HISTORY_MAX, HISTORY_MAX));
+              };
+              const int bonus = history_bonus(depth);
+              update_low(m, bonus);
+              for (int q = 0; q < n_tried; ++q) update_low(tried_quiets[q], -bonus);
             }
           }
           break;

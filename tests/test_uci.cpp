@@ -63,6 +63,9 @@ int main() {
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
+  check(has(out, "option name DiagRootTrace type spin default 0") &&
+            has(out, "option name LowPlyHist type spin default 0"),
+        "new isolated search options are advertised disabled by default");
   uci.command("setoption name Hash value 32");
   uci.command("setoption name Clear Hash");
   uci.command("setoption name Move Overhead value 50");
@@ -87,6 +90,15 @@ int main() {
     if (l.rfind("info depth 4 ", 0) == 0 && has(l, " seldepth ") && has(l, " score cp ") && has(l, " nodes ") &&
         has(l, " nps ") && has(l, " time ") && has(l, " pv ")) info_ok = true;
   check(info_ok && has(out, " hashfull "), "info line has depth/seldepth/score/nodes/nps/hashfull/time/pv");
+  check(!has(out, "info string btroot "), "DiagRootTrace is silent in the default UCI search");
+  uci.command("setoption name DiagRootTrace value 1");
+  uci.command("position startpos");
+  uci.command("go depth 1");
+  uci.wait();
+  out = buf.take();
+  check(has(out, "info string btroot ") && has(out, " firstdepth ") && has(out, " researches "),
+        "DiagRootTrace is reachable through UCI when explicitly enabled");
+  uci.command("setoption name DiagRootTrace value 0");
   check(has(out, "bestmove " + bm + " ponder "), "bestmove carries a ponder move");
 
   // fen + mate score reporting

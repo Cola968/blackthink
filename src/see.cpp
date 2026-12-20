@@ -110,10 +110,19 @@ bool see_ge(const Position& pos, Move m, int threshold) {
   int balance = gain - threshold;  // margin we have if the opponent can no longer recapture
   if (balance < 0) return false;
   balance = on_target - balance;   // after the opponent recaptures: what we must win back
-  // N6: when the target is the opponent's promotion rank a recapturing pawn also gains (queen - pawn), so "the recapture cannot hurt" is not decidable
-  // from the piece values alone: run the sequence.
-  const bool opp_promotes_on_target = (us == WHITE ? to < 8 : to >= 56) && (attackers_to(pos, to, occ) & pos.pieces(~us, PAWN)) != 0;
-  if (balance <= 0 && !opp_promotes_on_target) return true;
+  // Before stopping, the next side may still meet its threshold by promoting.
+  // Count the bonus only for an available pawn whose capture respects absolute pins.
+  auto can_promote = [&](Color side, int margin, int needed) {
+    if ((side == WHITE ? to < 56 : to >= 8) ||
+        margin + PIECE_VALUE[QUEEN] - PIECE_VALUE[PAWN] < needed) return false;
+    U64 pawns = leapers.pawns[side][to] & pos.pieces(side, PAWN) & occ;
+    while (pawns) {
+      if (!pinned_off_line(pos, side, __builtin_ctzll(pawns), to, occ)) return true;
+      pawns &= pawns - 1;
+    }
+    return false;
+  };
+  if (balance <= 0 && !can_promote(~us, balance, 1)) return true;
 
   U64 attackers = attackers_to(pos, to, occ);
   Color stm = ~us;
@@ -146,8 +155,8 @@ bool see_ge(const Position& pos, Move m, int threshold) {
     // which nets out to risking only the pawn value (N6: promotion inside the capture sequence was ignored).
     const bool promo_capture = pt == PAWN && (stm == WHITE ? to >= 56 : to < 8);
     balance = (promo_capture ? PIECE_VALUE[PAWN] : value_of(make_piece(stm, pt))) - balance;
-    if (balance < result) break;
     occ ^= 1ULL << sq;  // remove the capturing piece; this can uncover sliders behind it
+    if (balance < result && !can_promote(~stm, balance, result)) break;
     const int d = rays.direction[to][sq];
     if (d >= 0)
       attackers |= ray_attack(to, occ, d) &

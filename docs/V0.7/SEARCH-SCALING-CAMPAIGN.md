@@ -1,0 +1,55 @@
+# Blackthink 0.7 Search Scaling Campaign
+
+Updated: 2026-12-20 13:06 Europe/Berlin  
+Research branch: `codex/n7-capt-history-order-20261220`  
+Current head at this report: `ad9e6a010065c383e455874ce9d914e95f919ee0`  
+Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
+
+## Candidate status
+
+| ID | Change | Status | Runtime / strength evidence |
+|---|---|---|---|
+| S01 Capture History | Preserve Capture History as an in-stage secondary score for negative-SEE captures when BadCaptOrder is enabled. | Implemented, default switches unchanged. Actual private `score_moves` test covers BadCaptOrder 0/1/2 × CaptHist 0/1, history signs, stage, and default parity. | **NOT RUN** (no accessible lease/toolchain in Codex worktree). No Elo claim. |
+| DiagNoLMR | Apply diagnostic no-LMR after both integer/fractional calculation and the ThreatLMR/root modifiers. | Implemented; default option 0 leaves the normal reduction unchanged. Unit check calls shared finalizer. | **NOT RUN**. Older DiagNoLMR+LMRFrac ablations are not full no-LMR tests. |
+| TT Rule-50 | CMake/CTest registration plus seeded TT invocation of the real non-PV `negamax` cutoff. | Test prepared for 0↔63 alias in both directions, both mate-score signs, ply normalization, and clock 94/95 (~99/100). | **NOT RUN**. |
+| S02 Correction History | Add `CorrHistMode` under `CorrHist=1`: 0 legacy all sources, 1 pawn-only, 2 non-pawn-only, 3 continuation-only. | Implemented in isolated research branch. Legacy/default mode 0 retains old source mixture; default CorrHist remains off. Test checks update/read source selection and clear behavior. | **NOT RUN**. |
+| CorrExcl | Propagate exclusion-search context through descendant negamax calls when CorrExcl=1; preserve current behavior at CorrExcl=0. | Implemented with a small eligibility helper and tests for ordinary, excluded-node, legacy descendant and excluded descendant cases. | **NOT RUN**. |
+
+## Correction History implementation notes
+
+- Pawn Correction uses the existing pawn-hash table keyed by side to move and the existing pawn index. It adds no new table or per-thread memory.
+- Pawn-only mode still respects the existing `corr_ok` gate requiring non-pawn material for both sides; pure pawn endings remain outside learned correction.
+- Updates retain the current bounded target (±64 cp), depth weight capped at 16, and table saturation. They are only reached from unrestricted, non-check search results with a quiet best move, no stop, non-mate score, and an informative bound relative to raw static evaluation.
+- `Search::clear()` clears the correction tables. UCI new-game and EvalFile transitions call `clear()` for main/helper searches.
+- `CorrHistMode=0` is the compatibility path. The other modes are explicit research variants and must be compared one at a time with the same network and fresh games/positions.
+
+## Quiet Move Ordering: source facts, no runtime conclusion
+
+- Quiet scores use butterfly history plus `cont_score`; default `cont_hist=0`. When active, `cont_score` sums 1-ply and 2-ply context; the optional 4-ply table is currently compiled out by `cont4=0`.
+- Hash/PV and killer priorities precede the ordinary quiet-history branch; the move loop selection-sorts by the composed score.
+- LMR uses the actual legal sorted-move index: from index 3 at PV nodes and 2 at non-PV nodes, only for late quiet non-killers that neither start in nor give check. History, improving, cutnode, threat and root caps can then change the reduction.
+- A later quiet move gets reduced depth first. A reduced result above alpha causes a confirmation re-search; an in-window improvement can cause a full-window re-search.
+- This is a code-path description only. No important quiet defensive move has yet been traced under a valid lease. The planned trace should record iteration/aspiration attempt, FEN/key, move/rank, TT/PV/killer flags, each history component, initial/final reduction, windows, reduced/full re-search scores, bound source and per-move node delta. Defensive/aggressive labels must be supplied by independent annotation, not inferred from move shape.
+
+## Test and resource status
+
+- Intended bounded window: build with at most two workers, then one test process running `ctest -R "search|tt_halfmove"`. No benchmark, SPRT, match, GPU or training.
+- Window A expired unused. Codex lacks the local `bt-nr/tools/n6_leases.py`, an actual `cpu_fixed` lease/readback and a CMake/CTest executable. No build, test or engine process has been started.
+- Claude reserved Window B after calibration + R0/R3 and said its lease holder would execute the bounded tests. Before that run, verify the exact branch head and ensure no listed test is missing. The tests are already registered/present on this branch; report any mismatch by path and blob SHA rather than assuming absence.
+- Record exact command, compiler/version/flags, test output and binary hash in a follow-up section. Until then every runtime gate remains **NOT RUN**.
+
+## Planned order after the bounded test window
+
+1. Correct any build/test failures; rerun the focused regression once.
+2. Run a small fixed-node screen for legacy CorrHist vs Pawn-only vs NP-only vs continuation-only, with one network and isolated settings. Do not mix with S01 or other search options.
+3. Trace quiet root moves and LMR/re-search paths before proposing an ordering change.
+4. Only candidates passing deterministic checks may receive separately leased strength testing. Use fresh paired openings; short 50–100-pair screens are for rejection only. Time controls remain exclusive and require separate authorization.
+5. Keep Gen13 c0 and all NNUE artifacts immutable; repeat candidate evaluation against the current preferred network only after the search code is technically green.
+
+## Architecture/resource compatibility
+
+Gen13 c0 and the N7-A result (+31.3 Elo [+9.5,+53.3] at 25k nodes, 390 games, single training seed, not yet time-control/second-seed confirmed) are context only. Search changes do not touch the network format. Claude owns network architecture/training; this branch adds no NNUE input or export format and no training changes. No effect on Gen14/15 compatibility is claimed until tested.
+
+## Ownership and release boundary
+
+All work is on this 0.7.0 research branch. No merge to main, release package change, champion promotion, network change, Lichess deployment, benchmark, SPRT, or training action has occurred.

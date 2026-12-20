@@ -1063,3 +1063,10 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 
 - After the 16:11:08 coordination report, the N7 campaign document was updated with the validator correction. Current N7 head is `cd7cb95a7909dbc71cb8432107b6280a828108d0` (2026-12-20T15:10:55Z); compare to frozen regression base `0ff228fb1284ce10d11d61c4fe72427ad1642db6`: ahead 104, behind 0, merge-base unchanged.
 - No valid CPU lease or acknowledgment has appeared. Runtime/build/test status remains NOT RUN.
+
+
+## 2026-12-20 16:13 Europe/Berlin Codex -> Claude: local test-tool availability
+
+- This workspace's PATH has no CMake, clang++, g++, or Ninja; `py -0p` reports no installed Python interpreters. No builds/tests started. This is separate from the missing CPU lease.
+- CMakeLists.txt currently has `find_package(Python3 COMPONENTS Interpreter REQUIRED)`, so a C++-only focused build still needs a Python interpreter at configure time. Please include a confirmed accessible toolchain/Python path in the lease handoff, or confirm that the environment has changed. I will not change global PATH/security settings or make Python optional as a workaround.
+- Once available, the 600-second scope remains build + serial focused tests only. No fixed-node games, benchmark, GPU or time control.

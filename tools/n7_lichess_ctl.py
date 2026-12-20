@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Lichess controller (owner order 2026-12-20): runs the (already configured) supervised Blackthink bot while it is compatible with the resource plan.
+ * While the bot runs it holds a cpu_fixed lease with 2 units (its 2 engine threads) => selfplay/fixed-node work is arbitrated by the normal lease rules.
+ * An exclusive time-based test (cpu_tc ticket or lease) triggers an automatic pause: the controller waits until no game is running (a blackthink.exe of the Lichess engine dir exists
+   only while a game is played; the supervisor would kill a game in progress), then writes the cooperative supervisor.stop marker, waits for the supervisor to end and releases the lease.
+   After the exclusive stage is over it restarts the bot (start-blackthink-secure.ps1: token from the DPAPI file, never printed here).
+ * Pause/stop switches (files): gen2-run/lichess/PAUSE (pause, controller waits), gen2-run/lichess/STOP (controller ends after a graceful bot stop).
+ * Everything is logged in gen2-run/lichess/ctl.log; the token is never read."""
+import json, subprocess, sys, time
+from pathlib import Path
+W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; sys.path.insert(0, str(W / 'bt-nr' / 'tools'))
+from n6_leases import Lease, _dirs, _tickets, _leases
+LI = W / 'blackthink-publish' / 'lichess'; C = R / 'lichess'; C.mkdir(exist_ok=True); ENGDIR = 'lichess\\engines\\gen13-c0'
+def log(m): (C / 'ctl.log').open('a', encoding='utf-8').write(time.strftime('%F %T ') + m + '\n')
+def ps(cmd):
+    o = subprocess.run(['powershell', '-NoProfile', '-Command', cmd], capture_output=True, text=True, timeout=60); return o.stdout
+def supervisor_pids():
+    out = ps("Get-CimInstance Win32_Process | ? { $_.CommandLine -match 'supervise_bot\\.py' -and $_.Name -match 'python' } | % { $_.ProcessId }")
+    return [int(x) for x in out.split() if x.strip().isdigit()]
+def game_running():
+    out = ps("Get-CimInstance Win32_Process -Filter \"Name='blackthink.exe'\" | ? { $_.ExecutablePath -like '*" + ENGDIR + "*' } | % { $_.ProcessId }")
+    return bool(out.strip())
+def exclusive_pending():
+    L = _dirs(R); return any(t.get('kind') == 'cpu_tc' for t in _tickets(L)) or any(d.get('kind') == 'cpu_tc' for d in _leases(L))
+def start_bot():
+    o = subprocess.run(['powershell', '-NoProfile', '-File', str(LI / 'start-blackthink-secure.ps1')], capture_output=True, text=True, timeout=120, cwd=str(LI))
+    log('start: ' + (o.stdout.strip() or o.stderr.strip())[:300].replace('\n', ' | '))
+    return o.returncode == 0
+def stop_bot():
+    for _ in range(3600):                                   # wait for a game in progress (<= ~2 h) -- never kill a running game
+        if not game_running(): break
+        time.sleep(2)
+    (LI / 'logs' / 'supervisor.stop').write_text('stop requested by n7_lichess_ctl ' + time.strftime('%F %T'))
+    for _ in range(90):
+        if not supervisor_pids(): log('bot stopped'); return True
+        time.sleep(2)
+    log('WARNING: supervisor still alive 3 min after stop marker'); return False
+def main():
+    log('controller start pid ' + str(__import__('os').getpid()))
+    while not (C / 'STOP').exists():
+        if (C / 'PAUSE').exists() or exclusive_pending(): time.sleep(15); continue
+        try:
+            with Lease(R, 'cpu_fixed', units=2, owner='lichess', note='Lichess bot Gen13 c0 (2 threads, 1 game)', max_hold=12 * 3600, timeout=600):
+                if exclusive_pending(): continue
+                if not supervisor_pids() and not start_bot(): log('start failed; retry in 5 min'); time.sleep(300); continue
+                log('bot running; lease held'); t0 = time.time()
+                while not (C / 'STOP').exists() and not (C / 'PAUSE').exists() and not exclusive_pending():
+                    if not supervisor_pids(): log('supervisor not running'); break
+                    time.sleep(15)
+                log('pause/stop condition: ' + ('STOP' if (C / 'STOP').exists() else 'PAUSE' if (C / 'PAUSE').exists() else 'exclusive test pending' if exclusive_pending() else 'supervisor died'))
+                if supervisor_pids(): stop_bot()
+        except TimeoutError:
+            time.sleep(30)
+        except Exception as e:
+            log('error ' + repr(e)); time.sleep(60)
+    log('controller end')
+if __name__ == '__main__': main()

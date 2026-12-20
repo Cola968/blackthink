@@ -29,7 +29,7 @@ void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
 }
 
 void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst) {
-  const nnue::KingState ks = nnue::king_state(persp, ksq);
+  const nnue::KingState ks = nnue::king_state(persp, ksq, net_->mirrored);
   const int slot = ks.slot();
   std::int16_t* acc = finny_acc_.get() + (std::size_t(persp) * FINNY_SLOTS + slot) * hidden_;
   U64* cached = finny_bb_[persp][slot];
@@ -102,7 +102,7 @@ void Evaluator::push(const Position& before, Move m) {
       const int kb = before.king_sq(Color(persp));
       const bool king_moved = p == make_piece(Color(persp), KING);
       const int ka = king_moved ? to : kb;
-      const nnue::KingState ks_old = nnue::king_state(persp, kb), ks_new = nnue::king_state(persp, ka);
+      const nnue::KingState ks_old = nnue::king_state(persp, kb, net_->mirrored), ks_new = nnue::king_state(persp, ka, net_->mirrored);
       if (king_moved && ks_old.slot() != ks_new.slot()) {
         finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
         continue;
@@ -151,7 +151,7 @@ bool Evaluator::top_matches_refresh(const Position& pos) const {
   std::vector<std::int16_t> ref(hidden_);
   int f[64];
   for (int persp = 0; persp < 2; ++persp) {
-    int n = nnue::active_features(pos, persp, f, net_->king_buckets());
+    int n = nnue::active_features(pos, persp, f, net_->king_buckets(), net_->mirrored);
     nnue::refresh_scalar(*net_, ref.data(), f, n);  // independent scalar reference
     if (std::memcmp(ref.data(), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t)) != 0) return false;
   }

@@ -40,9 +40,15 @@ int feature_index(int perspective, int piece, int sq) {
   return rel * 384 + type_of(piece) * 64 + oriented;
 }
 
-KingState king_state(int perspective, int ksq) {
+KingState king_state(int perspective, int ksq, bool mirrored) {
   int o = perspective == WHITE ? ksq : (ksq ^ 56);  // own side at the bottom
-  KingState ks;                                       // no mirroring: a BT-A1 net widens exactly (docs/V0.5/N4-ARCH.md)
+  KingState ks;                                       // BT-A2: no mirroring (a BT-A1 net widens exactly, docs/V0.5/N4-ARCH.md)
+  if (mirrored) {                                     // BT-A3 (N7-A): king on files e-h => mirror the whole board; file pair of the mirrored king
+    ks.mirror = (o & 7) >= 4;
+    const int f = ks.mirror ? 7 - (o & 7) : (o & 7);   // 0..3
+    ks.bucket = ((o >> 3) >> 1) * 2 + (f >> 1);        // 4 rank pairs x 2 file pairs (a-b | c-d)
+    return ks;
+  }
   ks.mirror = false;
   ks.bucket = ((o >> 3) >> 1) * 2 + ((o & 7) >> 2);   // 4 rank pairs x 2 board halves (files a-d / e-h)
   return ks;
@@ -68,9 +74,9 @@ int output_bucket(const Position& pos, std::uint32_t scheme) {
   return std::clamp((n - 2) / 4, 0, BUCKETS - 1);
 }
 
-int active_features(const Position& pos, int perspective, int* out, bool king_buckets) {
+int active_features(const Position& pos, int perspective, int* out, bool king_buckets, bool mirrored) {
   int n = 0;
-  const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective))) : KingState{};
+  const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective)), mirrored) : KingState{};
   U64 occupied = pos.occupied();
   while (occupied) {
     const int sq = __builtin_ctzll(occupied);
@@ -110,7 +116,9 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   if (version != FILE_VERSION && version != FILE_VERSION_2) return fail("BTNN: unsupported version");
   const bool kb = version == FILE_VERSION_2;
   if (rd<std::uint32_t>(data + 8) != (kb ? ARCH_ID_2 : ARCH_ID)) return fail("BTNN: unsupported architecture id");
-  if (rd<std::uint32_t>(data + 12) != (kb ? FEATURE_SET_2 : FEATURE_SET)) return fail("BTNN: unsupported feature set");
+  const std::uint32_t fset = rd<std::uint32_t>(data + 12);
+  if (kb ? (fset != FEATURE_SET_2 && fset != FEATURE_SET_3) : fset != FEATURE_SET) return fail("BTNN: unsupported feature set");
+  const bool mir = kb && fset == FEATURE_SET_3;
   const int NF = kb ? NUM_FEATURES_KB : NUM_FEATURES;
   if (rd<std::uint32_t>(data + 16) != std::uint32_t(NF)) return fail("BTNN: wrong feature count");
   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
@@ -135,6 +143,7 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   net->arch = kb ? 2 : 1;
   net->num_features = NF;
   net->bucket_scheme = kb ? flags : BUCKETS_PIECE_COUNT;
+  net->mirrored = mir;
   net->l0w = aligned_array<std::int16_t>(std::size_t(NF) * H);
   net->l0b = aligned_array<std::int16_t>(H);
   net->l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * H);
@@ -178,7 +187,7 @@ std::vector<std::uint8_t> serialise(const Network& net) {
   std::memcpy(out.data(), "BTNN", 4);
   wr<std::uint32_t>(&out[4], kb ? FILE_VERSION_2 : FILE_VERSION);
   wr<std::uint32_t>(&out[8], kb ? ARCH_ID_2 : ARCH_ID);
-  wr<std::uint32_t>(&out[12], kb ? FEATURE_SET_2 : FEATURE_SET);
+  wr<std::uint32_t>(&out[12], kb ? (net.mirrored ? FEATURE_SET_3 : FEATURE_SET_2) : FEATURE_SET);
   wr<std::uint32_t>(&out[16], std::uint32_t(NF));
   if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme);
   wr<std::uint32_t>(&out[20], std::uint32_t(H));

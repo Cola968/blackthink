@@ -57,7 +57,7 @@ def load_events(path: Path, limit: int = MAX_TRACE_RECORDS,
             missing = REQUIRED - event.keys()
             if missing:
                 raise ValueError(f"{path}:{line_no}: missing {sorted(missing)}")
-            if event["schema"] != 1:
+            if not isinstance(event["schema"], int) or isinstance(event["schema"], bool) or event["schema"] != 1:
                 raise ValueError(f"{path}:{line_no}: unsupported schema {event['schema']}")
             if not isinstance(event["path"], list) or not all(isinstance(m, str) for m in event["path"]):
                 raise ValueError(f"{path}:{line_no}: path must be a list of UCI moves")

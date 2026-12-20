@@ -304,7 +304,8 @@ int main() {
   check(detail::root_effort_index(Move(48, 56, QUIET)) != detail::root_effort_index(promo_n) &&
             detail::root_effort_index(promo_n) != detail::root_effort_index(promo_b) &&
             detail::root_effort_index(promo_b) != detail::root_effort_index(promo_r) &&
-            detail::root_effort_index(promo_r) != detail::root_effort_index(promo_q),
+            detail::root_effort_index(promo_r) != detail::root_effort_index(promo_q) &&
+            detail::root_effort_index(promo_q) < detail::ROOT_EFFORT_SIZE,
         "root-effort indices distinguish a move from all four promotion types");
   check(detail::root_effort_index(Move(48, 56, PROMO_CAP_Q)) == detail::root_effort_index(promo_q),
         "quiet and capture promotions to the same piece share one root decision index");

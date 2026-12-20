@@ -1,0 +1,44 @@
+# King-Bucket NNUE push cost — 2026-12-20
+
+## Candidate
+- Branch: `codex/n7-king-bucket-update-20261220`
+- Test-first commit: `a44370cbcfa64b7a8ca7316151a219a6ab2fd611`
+- Test accounting/setup corrections: `44c1960e19ff6da9825ba04f6371083b649ffe15`, `0d99fc658b3bec57913d29712f82d4f935573d2d`
+- Implementation: `ac30e960ecdaf75c8274a538d60ac2c3a469c43f`
+- Current implementation file: `src/evaluator.cpp`
+- Release default/API: unchanged; no UCI option added.
+
+## Hypothesis
+In the BT-A2 king-bucket branch of `Evaluator::push`, every move used to build a 12-entry piece-bitboard snapshot and apply the move's remove/add XORs. That post-move snapshot is consumed only when the moving king crosses a king-bucket slot and the accumulator needs a Finny refresh. For a non-king move or a same-slot king move the code uses the existing incremental feature delta instead. Moving snapshot construction into the cross-slot branch should remove those reads and XORs from the common push path while preserving the refresh input exactly.
+
+This is a local hot-path reduction hypothesis, not a measured bottleneck or a strength claim. The stack frame size may remain unchanged after compilation; the intended saved work is board reads and XORs, not necessarily stack allocation.
+
+## Regression coverage added
+The new test makes a deterministic H16 BT-A2 network with distinct randomized feature rows and checks:
+- valid sparse positions with White and Black to move at a king-bucket boundary;
+- an occupied/castling position;
+- accumulator equality against full refresh after every generated root move and along a depth-limited walk;
+- scalar/AVX2 evaluation equality where AVX2 is supported;
+- exactly one Finny refresh when a king move crosses a slot and no Finny refresh for other root moves.
+
+No production weights are embedded. The tests are **NOT RUN**.
+
+## Validation state
+- Static source review: **DONE**. Non-crossing moves still construct identical `FeatureDelta` values and call the same `nnue::update`; cross-slot moves construct the same post-move bitboards before the same `finny_refresh` call.
+- Build: **NOT RUN**.
+- Regression test: **NOT RUN**.
+- Exact search parity: **NOT RUN**.
+- NPS/timing: **NOT RUN**.
+- Strength: **NOT RUN**.
+
+The local process snapshot showed multiple `blackthink` processes and Python workers. No process was inspected destructively or stopped. No current CPU lease was available in the checkout, and no build or engine process was started.
+
+## Required next validation
+On an immutable current N7 source checkout and an explicit `cpu_fixed` lease, use a fresh build directory and at most one engine-test process:
+1. Build the ordinary engine and `test_nnue`.
+2. Run `test_nnue` including the new BT-A2 regression.
+3. Compare deterministic search output at fixed nodes against the parent build with the same network and settings.
+4. Benchmark same binary/toolchain/hardware with an arch-2 network, fixed positions, fixed nodes, 1 thread and controlled TT/hash state. Include repeats and report medians and spread.
+5. Reject the optimization if parity fails or the speed change is within measurement noise. Do not infer strength from this micro-optimization.
+
+The next required input is Claude's lease readback (owner, start/end, CPU units, scope) plus confirmation that this isolated branch can be built without touching the active fixed-node screen binary.

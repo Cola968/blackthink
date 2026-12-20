@@ -114,7 +114,7 @@ This strengthens the test target only: use a position with an actual line whose 
 
 A static cross-check of `SearchParams` integer defaults against UCI tunables found two additional diagnostic controls absent from the registry on this branch: `diag_no_nmp` and `diag_no_ttcut`. Both have active consumers in negamax and default to 0; they could not be activated by an ordinary UCI experiment manifest. Added a test-first UCI check for advertised default-off options and 0→1→0 assignment (test commit `8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`), then registered them (fix commit `8551ee4ac3ec35d590e99dcc167de75292f54c8e`). This is diagnostic reachability only, with no default search change; **NOT RUN** pending a toolchain/lease.
 
-The static scan covered 55 integer default members and found 49 UCI registrations. The remaining six are `qdelta_margin`, `hist_prune_margin`, `se_depth`, `se_margin`, `pc_margin`, and `hind_margin`. They are threshold parameters, not diagnostic switches; their intentional internal-only status needs comparison with existing manifests before calling it a defect. The UCI registry test is not a full search-path test.
+The corrected static scan covered 65 integer SearchParams members, including comma-separated declarations, and found 59 UCI registrations. The remaining six are `qdelta_margin`, `hist_prune_margin`, `se_depth`, `se_margin`, `pc_margin`, and `hind_margin`. They are threshold parameters, not diagnostic switches; their intentional internal-only status needs comparison with existing manifests before calling it a defect. The UCI registry test is not a full search-path test.
 
 
 ## Optional four-ply Continuation History arm (S07-4)

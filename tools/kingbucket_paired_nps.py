@@ -170,13 +170,13 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True, help="must not already exist")
     ap.add_argument("--positions", type=Path)
     ap.add_argument("--nodes", type=int, default=500_000)
-    ap.add_argument("--repeats", type=int, default=5)
+    ap.add_argument("--repeats", type=int, default=6)
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--hash-mb", type=int, default=64)
     ap.add_argument("--timeout", type=float, default=180.0)
     args = ap.parse_args()
-    if args.repeats < 5 or args.nodes <= 0 or args.threads != 1:
-        ap.error("require repeats >= 5, nodes > 0 and Threads=1")
+    if args.repeats < 6 or args.repeats % 2 or args.nodes <= 0 or args.threads != 1:
+        ap.error("require an even repeats count >= 6, nodes > 0 and Threads=1")
     baseline, candidate, net = args.baseline.resolve(), args.candidate.resolve(), args.net.resolve()
     for p in (baseline, candidate, net):
         if not p.is_file():
@@ -253,10 +253,17 @@ def main() -> int:
                 with (args.out / "pairs.jsonl").open("a", encoding="utf-8") as f:
                     f.write(json.dumps(row) + "\n")
     speed_logs = [math.log(r["baseline"]["elapsed_ms"] / r["candidate"]["elapsed_ms"]) for r in rows]
+    # Repeats of one FEN are correlated. Bootstrap whole positions, preserving
+    # all paired repeats within each sampled position.
+    position_logs: dict[str, list[float]] = {}
+    for row, log_ratio in zip(rows, speed_logs):
+        position_logs.setdefault(row["position"], []).append(log_ratio)
+    position_ids = list(position_logs)
     rng = random.Random(20261221)
     boot = []
     for _ in range(5000):
-        sample = [speed_logs[rng.randrange(len(speed_logs))] for _ in speed_logs]
+        sampled_ids = [position_ids[rng.randrange(len(position_ids))] for _ in position_ids]
+        sample = [value for pos_id in sampled_ids for value in position_logs[pos_id]]
         boot.append(math.exp(statistics.mean(sample)) - 1.0)
     summary = {
         "pairs": len(rows),
@@ -266,6 +273,8 @@ def main() -> int:
         "candidate_median_ms": statistics.median(r["candidate"]["elapsed_ms"] for r in rows),
         "geometric_speedup": math.exp(statistics.mean(speed_logs)) - 1.0,
         "bootstrap_95_percent_speedup_ci": [percentile(boot, 0.025), percentile(boot, 0.975)],
+        "bootstrap_unit": "position clusters; repeated runs within a position stay together",
+        "positions_in_bootstrap": len(position_ids),
         "median_paired_speedup": statistics.median(math.exp(x) - 1.0 for x in speed_logs),
         "baseline_median_wall_nps": statistics.median(r["baseline"]["wall_nps"] for r in rows),
         "candidate_median_wall_nps": statistics.median(r["candidate"]["wall_nps"] for r in rows),

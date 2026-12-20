@@ -30,6 +30,11 @@ def now(): return time.strftime('%Y-%m-%d %H:%M:%S')
 class Blocked(Exception): pass
 
 
+def deterministic_resume_error(tail):
+    """True if the last traceback of a selfplay supervisor log is a resume identity mismatch (run.json != request): retrying can never fix it."""
+    return 'resume configuration/teacher mismatch' in tail.rsplit('Traceback', 1)[-1]
+
+
 def stage_lease(name, cmd=None, workers=8, conc=8):
     """Stage name -> (lease kind, units or None). units None = the kind's default (cpu_tc = whole machine). Unknown names are classified by their command
     ('--tc' -> cpu_tc, '--nodes' -> cpu_fixed) and otherwise treated as exclusive timing-sensitive (cpu_tc): the safe default."""
@@ -138,10 +143,12 @@ class Auto:
                 ld = json.loads(Path(f).read_text(encoding='utf-8'))
                 if str(ld.get('owner', '')).startswith('n7') and proc_cmdline(ld['pid']): d['workers'] = min(int(d['workers']), 8)
         except Exception: pass
-        try:  # resume safety (2026-12-20): the native supervisor refuses to resume with another worker count -> reuse the count recorded in the run manifest of an unfinished selfplay
-            for f in glob.glob(str(s.R / 'sp-auto-*' / 'run.json')):
-                rj = json.loads(Path(f).read_text(encoding='utf-8'))
-                if not (Path(f).parent / 'DONE').exists() and int(rj.get('workers', 0)) > 0 and str(rj.get('games')) == str(d.get('games') or rj.get('games')): d['workers'] = int(rj['workers']) if Path(f).parent.name == 'sp-auto-14' else d['workers']
+        try:  # resume safety (2026-12-20): the native supervisor refuses to resume with another worker count -> an unfinished selfplay keeps the worker count of its run.json (identity), resources only limit it from outside
+            for k, G in (getattr(s, 'st', None) or {}).get('gens', {}).items():
+                f = s.R / f'sp-auto-{k}' / 'run.json'
+                if 'selfplay' not in G.get('done', []) and f.exists():
+                    w = int(json.loads(f.read_text(encoding='utf-8')).get('workers', 0))
+                    if w > 0: d['workers'] = w
         except Exception: pass
         return d
 
@@ -586,7 +593,7 @@ class Auto:
                 try: tail = (R / f'auto-sp-{k}.log').read_text(errors='replace')[-6000:]
                 except Exception: tail = ''
                 # deterministic errors (identity of an existing run differs from the request) never heal by retrying: stop at once, data stay untouched
-                if any(x in tail for x in ('resume configuration/teacher mismatch', 'Traceback')) and 'mismatch' in tail.rsplit('Traceback', 1)[-1]:
+                if deterministic_resume_error(tail):
                     s.L(f'selfplay gen {k}: DETERMINISTIC resume mismatch (run.json vs request) - no retry; existing data untouched')
                     return s.critical(f'selfplay gen {k} resume mismatch (deterministic); compare run.json with request')
                 time.sleep(30)

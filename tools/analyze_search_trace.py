@@ -16,14 +16,32 @@ from typing import Any
 REQUIRED = {"schema", "run_id", "iteration", "node_id", "position_key",
             "path", "ply", "depth", "event"}
 MAX_TRACE_RECORDS = 100_000
+MAX_TRACE_BYTES = 16 * 1024 * 1024
+MAX_TRACE_LINE_BYTES = 64 * 1024
 
 
-def load_events(path: Path, limit: int = MAX_TRACE_RECORDS) -> list[dict[str, Any]]:
+def load_events(path: Path, limit: int = MAX_TRACE_RECORDS,
+                max_bytes: int = MAX_TRACE_BYTES) -> list[dict[str, Any]]:
     if not 1 <= limit <= MAX_TRACE_RECORDS:
         raise ValueError(f"record limit must be between 1 and {MAX_TRACE_RECORDS}")
+    if not 1 <= max_bytes <= MAX_TRACE_BYTES:
+        raise ValueError(f"byte limit must be between 1 and {MAX_TRACE_BYTES}")
     events: list[dict[str, Any]] = []
-    with path.open("r", encoding="utf-8") as source:
-        for line_no, line in enumerate(source, 1):
+    total_bytes = 0
+    with path.open("rb") as source:
+        for line_no in range(1, limit + 2):
+            raw_line = source.readline(MAX_TRACE_LINE_BYTES + 1)
+            if not raw_line:
+                break
+            total_bytes += len(raw_line)
+            if total_bytes > max_bytes:
+                raise ValueError(f"{path}:{line_no}: trace exceeds byte limit {max_bytes}")
+            if len(raw_line) > MAX_TRACE_LINE_BYTES:
+                raise ValueError(f"{path}:{line_no}: trace record exceeds line limit {MAX_TRACE_LINE_BYTES}")
+            try:
+                line = raw_line.decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise ValueError(f"{path}:{line_no}: invalid UTF-8: {exc}") from exc
             if not line.strip():
                 continue
             if len(events) >= limit:
@@ -140,11 +158,12 @@ def main() -> int:
     parser.add_argument("--reference-move", help="optional UCI move for root ordering summary")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-records", type=int, default=MAX_TRACE_RECORDS)
+    parser.add_argument("--max-bytes", type=int, default=MAX_TRACE_BYTES)
     args = parser.parse_args()
     try:
         validate_output_path(args.baseline, args.candidate, args.output)
-        left = load_events(args.baseline, args.max_records)
-        right = load_events(args.candidate, args.max_records)
+        left = load_events(args.baseline, args.max_records, args.max_bytes)
+        right = load_events(args.candidate, args.max_records, args.max_bytes)
     except ValueError as exc:
         parser.error(str(exc))
     report = {"schema": 1, "claim_level": "correlation_only",

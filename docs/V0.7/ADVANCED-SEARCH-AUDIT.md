@@ -3,7 +3,7 @@
 Date: 2026-12-20 (Europe/Berlin)
 Frozen base: 0ff228fb1284ce10d11d61c4fe72427ad1642db6
 Branch: codex/n7-advanced-search-20261220
-Reviewed source head: d24210bcf6cc74af784cc4c150f4d3ea0207b52d
+Reviewed source head: 96e71c702cbf524a7817a71161e987af6b495ac7 (documentation update; search code is unchanged since 2b90303511fb923556478999e1ed24401df29ab9)
 Release 0.6.0 and its artifacts remain untouched.
 
 Statuses distinguish static source review from executed tests. No build, engine invocation, benchmark, match, or training run has been performed on this branch because no current lease was available.
@@ -81,3 +81,13 @@ Baseline keyed effort by from*64+to, so underpromotions and queen promotion shar
 - Integer and fractional base/History/Improving/Cutnode reductions still compute in their existing branches. A shared constexpr finalizer now applies ThreatLMR, GuardRootLMR and DiagNoLMR exactly once after either calculation path.
 - Added helper-level tests spanning raw reductions 0/1/2/7 and the threat/root modifier combinations; DiagNoLMR must always force the final reduction to zero. Separate assertions check ThreatLMR's >=2 condition and root-only cap.
 - This reduces code-path divergence risk but does not prove that the private LMR code path reaches this finalizer in a runtime build. CTest is NOT RUN; no behavior or Elo claim.
+
+
+## 15:50 CET review clarification
+
+- The registered test_tt_halfmove invokes the real non-PV negamax TT-cutoff path for seeded positive and negative mate scores, including 0→63 and 63→0 reuse plus clocks 94/95. Its ordinary-score 0↔63 checks exercise only TranspositionTable::probe, not an end-to-end search cutoff.
+- At the ordinary negamax cutoff, the predicates include sufficient stored depth, mate usability and bound/window compatibility. tt_mate_usable() returns true for non-mate scores. Since TT clocks 0..63 share bucket 0, an ordinary bound from one clock can therefore pass the other clock's cutoff. This is a demonstrated code-path fact, but still not a demonstrated wrong chess result: the stored score must differ because a searched line reaches Rule 50 in one clock context but not the other.
+- Do not classify as a confirmed defect until a reproducible cold-search versus actual cross-clock warm-TT comparison finds a score/best-move disagreement. The prepared seeded_mate_search is not that test for ordinary values. A future regression should create/populate the entry through a real search and then replay at the alternate clock; artificial arbitrary scores only verify gate behavior.
+- MAX_PLY boundary arrays are dimensioned with at least MAX_PLY + 1 for the PV and MAX_PLY + 2 for associated stacks; this review found no out-of-bounds index from the guard at ply == MAX_PLY. The terminal-precedence behavior itself remains unbuilt/unrun.
+- The C++ inner-node trace emitter is still absent. The Python JSONL comparer and root UCI trace do not satisfy the requested end-to-end selective-search tracing.
+- No C++ build or test ran; statuses remain NOT RUN.

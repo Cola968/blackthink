@@ -136,17 +136,34 @@ static int major_index(const Position& p) {
   return int(splitmix(k) >> 40) & (CORR_SIZE - 1);
 }
 int Search::correction(int ply) const {
-  int sum = corr_pawn_[pos_.side][pawn_index(pos_)] + corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)] +
-            corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)];
-  int n = 3;
-  if (ply >= 1 && stack_piece_[ply] != NO_PIECE) { sum += corr_cont_[stack_piece_[ply]][stack_to_[ply]]; ++n; }
-  if (params.corr_minor) { sum += corr_minor_[pos_.side][minor_index(pos_)]; ++n; }
-  if (params.corr_major) { sum += corr_major_[pos_.side][major_index(pos_)]; ++n; }
-  if (params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE) {
+  const int mode = params.corr_hist_mode;
+  int sum = 0, n = 0;
+  if (mode == 0 || mode == 1) {
+    sum += corr_pawn_[pos_.side][pawn_index(pos_)];
+    ++n;
+  }
+  if (mode == 0 || mode == 2) {
+    sum += corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)] +
+           corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)];
+    n += 2;
+  }
+  const bool has_cont = ply >= 1 && stack_piece_[ply] != NO_PIECE;
+  if (mode == 0 && has_cont) {
+    sum += corr_cont_[stack_piece_[ply]][stack_to_[ply]];
+    ++n;
+  } else if (mode == 3 && has_cont) {
+    sum += corr_cont_[stack_piece_[ply]][stack_to_[ply]];
+    ++n;
+  }
+  // These optional tables extend only the legacy all-source mode, keeping source-only
+  // experiments one-factor and preserving the existing CorrHist=1, CorrHistMode=0 path.
+  if (mode == 0 && params.corr_minor) { sum += corr_minor_[pos_.side][minor_index(pos_)]; ++n; }
+  if (mode == 0 && params.corr_major) { sum += corr_major_[pos_.side][major_index(pos_)]; ++n; }
+  if (mode == 0 && params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE) {
     sum += corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])];
     ++n;
   }
-  return sum / (n * CORR_GRAIN);
+  return n ? sum / (n * CORR_GRAIN) : 0;
 }
 void Search::update_correction(int ply, int diff, int depth) {
   const int target = std::clamp(diff, -64, 64) * CORR_GRAIN;
@@ -155,13 +172,17 @@ void Search::update_correction(int ply, int diff, int depth) {
     int v = e + (target - e) * w / 256;
     e = std::int16_t(std::clamp(v, -CORR_LIMIT, CORR_LIMIT));
   };
-  upd(corr_pawn_[pos_.side][pawn_index(pos_)]);
-  upd(corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)]);
-  upd(corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)]);
-  if (ply >= 1 && stack_piece_[ply] != NO_PIECE) upd(corr_cont_[stack_piece_[ply]][stack_to_[ply]]);
-  if (params.corr_minor) upd(corr_minor_[pos_.side][minor_index(pos_)]);
-  if (params.corr_major) upd(corr_major_[pos_.side][major_index(pos_)]);
-  if (params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE)
+  const int mode = params.corr_hist_mode;
+  if (mode == 0 || mode == 1) upd(corr_pawn_[pos_.side][pawn_index(pos_)]);
+  if (mode == 0 || mode == 2) {
+    upd(corr_nonpawn_[pos_.side][WHITE][nonpawn_index(pos_, WHITE)]);
+    upd(corr_nonpawn_[pos_.side][BLACK][nonpawn_index(pos_, BLACK)]);
+  }
+  if ((mode == 0 || mode == 3) && ply >= 1 && stack_piece_[ply] != NO_PIECE)
+    upd(corr_cont_[stack_piece_[ply]][stack_to_[ply]]);
+  if (mode == 0 && params.corr_minor) upd(corr_minor_[pos_.side][minor_index(pos_)]);
+  if (mode == 0 && params.corr_major) upd(corr_major_[pos_.side][major_index(pos_)]);
+  if (mode == 0 && params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE)
     upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 

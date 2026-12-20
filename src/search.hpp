@@ -186,7 +186,7 @@ class Search {
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
-  std::int16_t low_ply_history_[2][2][64][64] = {};  // [root-relative ply][side][from][to], 32 KiB per Search
+  std::vector<std::int16_t> low_ply_history_;  // allocated only when enabled; [ply 0/1][side][from][to], 32 KiB per Search
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]

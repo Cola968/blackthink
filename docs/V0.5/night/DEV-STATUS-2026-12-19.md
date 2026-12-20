@@ -1,9 +1,9 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 04:59:28 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 05:14:33 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 14% | GPU 0 %, 4.43 W, 42.79 | C: free 64 GB | flags none | ctl9/RUNNING False
-- no-progress checks in a row: 26 (alarm at 3)
+- CPU 10% | GPU 0 %, 4.35 W, 42.82 | C: free 64 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 27 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
@@ -19,22 +19,22 @@
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 291 samples, GPU idle 291 (291 min at 60 s sampling)
-  tc_or_lock_holder                   291 min
+idle-20261220.csv: 305 samples, GPU idle 305 (305 min at 60 s sampling)
+  tc_or_lock_holder                   305 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | c4189a2 15 minutes ago N6 dev status | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 404a6ea 15 minutes ago N6 dev status | 0 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 16 hours ago N6: km train runner --use-leases (gpu_train/expor | 0 |
-| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 18 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
+| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 19 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 19 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) co | 0 |
 | 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 2 days ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI t | 0 |
 | 7 SPSA | claude/n6-spsa | be2001c 19 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-ru | 0 |
-| 6 H768/H1024 | claude/n6-big-nnue | 4521254 18 hours ago N6: runtime hidden size up to 1024 (H512 bit-iden | 3 |
-| 8 QA/Perf | claude/n6-qa-perf | 37596ed 18 hours ago N6 QA/perf tooling: regression harness, profiler, | 0 |
-| R Resource mgr | claude/n6-resource-mgr | aa44b06 10 hours ago Overlap pilot (24 h): lease policy window + 3-way | 1 |
+| 6 H768/H1024 | claude/n6-big-nnue | 4521254 19 hours ago N6: runtime hidden size up to 1024 (H512 bit-iden | 3 |
+| 8 QA/Perf | claude/n6-qa-perf | 37596ed 19 hours ago N6 QA/perf tooling: regression harness, profiler, | 0 |
+| R Resource mgr | claude/n6-resource-mgr | aa44b06 11 hours ago Overlap pilot (24 h): lease policy window + 3-way | 1 |
 
 Agents (sonnet, own worktrees, correctness only, no SPRT/GPU): 2 King Mirroring, 3 Staged Picker, 4 Corr History, 7 SPSA - started 2026-12-19 ~10:25. Areas 6 (H768/H1024 analysis) and 8 (profiling/QA) queued until an agent finishes (capacity/cost). Area 1 = orchestrator chain Gen11 (a11 rejected 10:09; W/F variants running), Area 5 = queue3 (LMRDiv=175, FutMargin=85 on A10W+Singular, fixed-node then 10+0.1).
 

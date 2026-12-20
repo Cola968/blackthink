@@ -1,13 +1,12 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 10:46:27 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 11:01:33 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 35% | GPU 0 %, 4.46 W, 43.73 | C: free 62 GB | flags none | ctl9/RUNNING False
+- CPU 25% | GPU 90 %, 123.35 W, 75.87 | C: free 62 GB | flags none | ctl9/RUNNING False
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-20 10:15:56 train-h512-a13c0 exit 0
 2026-12-20 10:17:57 export-h512-a13c0 exit 0
 2026-12-20 10:17:57 waiting for lease gpu_train held by pid 171664 (owner n7a_chain, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 0s]
 2026-12-20 10:32:16 recorded child pid 127980 (sprt-fixed-h512-a13c0) is already gone
@@ -15,27 +14,28 @@
 2026-12-20 10:32:57 sprt-fixed-h512-a13c0 exit 0
 2026-12-20 10:44:57 sprt-stc-h512-a13c0 exit 0
 2026-12-20 10:45:00 gen 13: PROMOTED (provisional) h512-a13c0 over h512-a12c0
+2026-12-20 10:53:11 long-confirm-h512-a13c0 exit 0
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 628 samples, GPU idle 585 (585 min at 60 s sampling)
+idle-20261220.csv: 642 samples, GPU idle 591 (591 min at 60 s sampling)
   tc_or_lock_holder                   499 min
   pause_hold                           61 min
-  gpu_stage_not_gpu                    24 min
+  gpu_stage_not_gpu                    30 min
   orch_between_stages_or_dead           1 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 1058c806 89 seconds ago N6 Gen-2 auto: gen 13 h512-a13c0 PROMOTED-PROV | 3 |
-| 2 King Mirroring | claude/n6-king-mirror | 1796ad27 21 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
-| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 24 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
-| 4 Correction History | claude/n6-corr-history | fb29b9f5 24 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | c7079c0c 8 minutes ago N6 Gen-2 auto: gen 13 h512-a13c0 CONFIRMED | 4 |
+| 2 King Mirroring | claude/n6-king-mirror | 1796ad27 22 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
+| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 25 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
+| 4 Correction History | claude/n6-corr-history | fb29b9f5 25 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |
 | 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a048 2 days ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI  | 0 |
-| 7 SPSA | claude/n6-spsa | be2001cb 24 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-r | 0 |
-| 6 H768/H1024 | claude/n6-big-nnue | 45212541 24 hours ago N6: runtime hidden size up to 1024 (H512 bit-ide | 3 |
+| 7 SPSA | claude/n6-spsa | be2001cb 25 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-r | 0 |
+| 6 H768/H1024 | claude/n6-big-nnue | 45212541 25 hours ago N6: runtime hidden size up to 1024 (H512 bit-ide | 3 |
 | 8 QA/Perf | claude/n6-qa-perf | 37596ed3 24 hours ago N6 QA/perf tooling: regression harness, profiler | 0 |
 | R Resource mgr | claude/n6-resource-mgr | aa44b066 16 hours ago Overlap pilot (24 h): lease policy window + 3-wa | 1 |
 

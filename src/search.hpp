@@ -172,6 +172,7 @@ class Search {
   std::uint64_t nps() const;
 
   InfoFn trace_info_;  // active only for a search with DiagRootTrace=1; cleared before run() returns
+  std::uint32_t trace_records_ = 0;  // hard cap for opt-in root trace output per search
   Position pos_;
   std::vector<U64> keys_;  // game history + search path, including the current position
   int root_index_ = 0;     // index of the root position in keys_

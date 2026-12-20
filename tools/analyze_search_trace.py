@@ -131,6 +131,11 @@ def unmatched_signature_count(left: list[dict[str, Any]], right: list[dict[str, 
     return sum((left_counts - right_counts).values())
 
 
+def root_position_keys(events: list[dict[str, Any]]) -> list[str]:
+    # Only an unambiguous root event can establish that traces refer to the same position.
+    return sorted({e["position_key"] for e in events if e["ply"] == 0 and not e["path"]})
+
+
 def root_move_summary(events: list[dict[str, Any]], reference_move: str | None) -> dict[str, Any]:
     moves = [e for e in events if e["ply"] == 0 and e["event"] == "move" and e.get("move")]
     by_iteration: dict[int, list[dict[str, Any]]] = {}
@@ -176,14 +181,19 @@ def main() -> int:
         right = load_events(args.candidate, args.max_records, args.max_bytes)
     except ValueError as exc:
         parser.error(str(exc))
+    baseline_roots = root_position_keys(left)
+    candidate_roots = root_position_keys(right)
+    same_root_verified = len(baseline_roots) == 1 and baseline_roots == candidate_roots
     report = {"schema": 1, "claim_level": "correlation_only",
               "baseline": summarize(left, args.baseline_budget, args.reference_move),
               "candidate": summarize(right, args.candidate_budget, args.reference_move),
+              "root_position_keys": {"baseline": baseline_roots, "candidate": candidate_roots},
+              "same_root_verified": same_root_verified,
               "first_common_divergence": first_divergence(left, right),
               "unmatched_baseline_signatures": unmatched_signature_count(left, right),
               "unmatched_candidate_signatures": unmatched_signature_count(right, left),
               "budgets_match": args.baseline_budget == args.candidate_budget,
-              "causality_warning": "Trace divergence is not proof of cause. Require a controlled intervention and free-root result at the original budget; differing budgets are not a controlled comparison."}
+              "causality_warning": "Trace divergence is not proof of cause. Require verified identical root identity, matching search settings, a controlled intervention and a free-root result at the original budget. Missing or multiple root identities mean equivalence was not established; differing budgets are not a controlled comparison."}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {args.output} (correlation only)")

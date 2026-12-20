@@ -14,6 +14,7 @@ FIELDS = (
     "raw_eval", "base_eval", "eval", "reduction", "firstdepth", "finaldepth",
     "researches", "result", "resultbound", "nodes",
 )
+ALIASES = {"alpha": "window_alpha", "beta": "window_beta"}
 
 
 def parse_record(line: str) -> dict[str, str] | None:
@@ -25,15 +26,13 @@ def parse_record(line: str) -> dict[str, str] | None:
         return None
     record: dict[str, str] = {}
     for key, value in zip(values[0::2], values[1::2]):
+        key = ALIASES.get(key, key)
         if key in record:
             return None
         record[key] = value
     if not set(FIELDS).issubset(record):
         return None
-    return {
-        "window_alpha": record["window"].split(",")[0] if False else record["window"],
-        **record,
-    }
+    return record
 
 
 def convert(source: TextIO, destination: TextIO) -> int:
@@ -44,9 +43,7 @@ def convert(source: TextIO, destination: TextIO) -> int:
         record = parse_record(line)
         if record is None:
             continue
-        row = dict(record)
-        row["window_alpha"], row["window_beta"] = row.pop("window").split(" ", 1) if " " in row.get("window", "") else ("", "")
-        writer.writerow(row)
+        writer.writerow(record)
         count += 1
     return count
 

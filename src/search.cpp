@@ -613,8 +613,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;
     const int i = legal_seen++;  // The first alternative gets the full window.
-    const int move_alpha = alpha, move_beta = beta;
-    const int picker_score = scores[j];  // after selection and optional threat-order bonus
+    int move_alpha = 0, move_beta = 0, picker_score = 0;
+    if (trace_root) {
+      move_alpha = alpha;
+      move_beta = beta;
+      picker_score = scores[j];  // after selection and optional threat-order bonus
+    }
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);

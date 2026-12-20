@@ -1098,3 +1098,9 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 - Exposed the previously compile-time-off four-ply Continuation History table as default-off `ContHist4`, effective only with ContHist. A table-size change resets storage; expected added storage is 1.125 MiB per Search while active. Static/UCI and direct lookup tests are in the branch; NOT RUN.
 - Commits: UCI test `1fa1e27d8ccb487122105b17da87216026d2861e`; runtime field/allocation `52392896ccd70967eeb101b6cbe4df5ac9759db0`, `56f67396c2ab6e78874ea476c3650a3e91d078be`; registry `922cab4c159df7b69797ce5b689794a48df6b27b`; direct test `d2c0b74336a78d4b8dcd3730933ecdfe8ee7b3e0`.
 - Latest N7 head is `f4ecf05c2f29ef090b28e90141ebb98c253f3101`; merge-base remains the frozen regression commit. No lease and no build/runtime tests.
+
+
+## N7 research head refresh — S07-4
+
+- S07-4 documentation now records the default-off ContHist4 experimental arm and its static memory cost. Current N7 head: `20ddd17520b58ea3f1d6ab771c07c2a9a809868a`; frozen merge-base unchanged.
+- The 4-ply option and regression are prepared only; all builds/search tests are NOT RUN. No lease has been read back.

@@ -1,121 +1,125 @@
 {
-  "schema_version": 1,
-  "answers_lease_id": "CODEX-CPU-20261219-1728",
-  "decision": "GRANT_ONLY_VIA_LEASE_FILE (pilot overlap policy active 2026-12-19 18:36 .. 2026-12-20 18:40, day windows 09:00-21:40 only)",
-  "grant_confirmed": false,
-  "decided_at": "2026-12-19T17:52:00+01:00",
-  "decided_by": "claude (resource grantor)",
-  "basis": "local scheduler/lease state read at 17:47-17:52 (gen2-run/leases, gen2-run/auto/orch.lock, watchdog.lock, cpu_window.json) and local process table with command lines and parent PIDs",
-  "blocking_jobs": [
-    {
-      "job": "Gen12 candidate h512-a12c0 time-based STC (3+0.03), exclusive cpu_tc, orchestrator stage sprt-stc-h512-a12c0",
-      "pid": 200280,
-      "ticket": "leases/queue/01797698056664351600.cpu_tc.200280.json",
-      "state": "queued, head of the cpu_tc queue, starts when its fairness window ends (~17:50)"
-    },
-    {
-      "job": "overlap study phase A (exclusive cpu_tc, selfplay + GPU training measurements)",
-      "pid": 42388,
-      "launcher": 176504,
-      "ticket": "leases/queue/01797698235395665300.cpu_tc.42388.json"
-    },
-    {
-      "job": "quiet-night listening test + data-identity check (exclusive cpu_tc)",
-      "pid": 89008,
-      "launcher": 72188,
-      "ticket": "leases/queue/01797698238418823000.cpu_tc.89008.json"
-    },
-    {
-      "job": "Gen12 candidates v1/v2/v3 GPU trainings (gpu_train, 35 min each) follow; under the unchanged overlap policy a CPU lease of any size from outside the orchestrator may not overlap gpu_train/cpu_tc",
-      "pid": 200280
-    }
-  ],
-  "process_classification": {
-    "orchestrator ('auto' runner 1)": {
-      "pid": 200280,
-      "launcher": 71236,
-      "proof": "gen2-run/auto/orch.lock/pid.txt = 200280",
-      "owner": "claude",
-      "load": "waits for / runs Gen12 stages"
-    },
-    "watchdog ('auto' runner 2)": {
-      "pid": 251192,
-      "launcher": 89000,
-      "proof": "gen2-run/auto/watchdog.lock/pid.txt = 251192",
-      "owner": "claude",
-      "load": "heartbeat only"
-    },
-    "PID 26796 automation/n6_status_push.py": {
-      "owner": "claude, protected",
-      "load": "30 s cumulative CPU in 4 h (status push)"
-    },
-    "PID 25228 / 20116 automation/lichess_gate.py": {
-      "owner": "user/Lichess gate, protected, never touched",
-      "load": "idle gate"
-    },
-    "blackthink#197364": {
-      "owner": "not claude's current work; parent chain 52528 -> 174312 = bt-nr/tools/n6_personality_benchmark.py started 2026-12-17 22:50",
-      "cpu_seconds_total": 0.1,
-      "working_set_mb": 0,
-      "classification": "idle/abandoned engine process, no CPU load, not a conflict; NOT to be killed by anyone but its owner/user"
-    },
-    "others": "n6_night_quiet governor (5228), recovery guard (195400), idle logger (58888), status15 (108960), scheduler gs.pyw (226384): control/monitoring only, no engine load"
+ "schema_version": 1,
+ "answers_lease_id": "CODEX-CPU-20261219-1728",
+ "decision": "GRANT_ONLY_VIA_LEASE_FILE (pilot overlap policy active 2026-12-19 18:36 .. 2026-12-20 18:40, day windows 09:00-21:40 only)",
+ "grant_confirmed": false,
+ "decided_at": "2026-12-19T17:52:00+01:00",
+ "decided_by": "claude (resource grantor)",
+ "basis": "local scheduler/lease state read at 17:47-17:52 (gen2-run/leases, gen2-run/auto/orch.lock, watchdog.lock, cpu_window.json) and local process table with command lines and parent PIDs",
+ "blocking_jobs": [
+  {
+   "job": "Gen12 candidate h512-a12c0 time-based STC (3+0.03), exclusive cpu_tc, orchestrator stage sprt-stc-h512-a12c0",
+   "pid": 200280,
+   "ticket": "leases/queue/01797698056664351600.cpu_tc.200280.json",
+   "state": "queued, head of the cpu_tc queue, starts when its fairness window ends (~17:50)"
   },
-  "conflict_free_window": null,
-  "mechanism_for_a_future_grant": {
-    "proof": "a lease file written by the existing lease manager: gen2-run/leases/cpu_fixed.<pid>.json with owner 'codex-reservation', units 2, max_hold 2400 s (hard 40 min). Written only by Claude's holder process after the lease manager has granted it (it refuses cpu_tc/gpu_train overlap under the unchanged policy). A GitHub text alone is never a lock.",
-    "limits": "max 2 threads, 40 minutes, no GPU; allowed tasks exactly as in the request (build + focused regression); no training/selfplay/TC/SPRT/holdout/champion/release/Lichess",
-    "fixed_node_comparisons": "need a separate grant after build/regression is green; the existing overlap policy stays unchanged (no overlap with gpu_train)",
-    "next_candidate_slots": [
-      "after the exclusive queue above has drained AND before the next gpu_train ticket (only if the owner accepts a ~40 min delay of Gen12 v1), or",
-      "tomorrow 2026-12-20 after the 10:45 end of the exclusive release block (T0/T2/T3), or",
-      "during a Gen13 selfplay stage (cpu_fixed 2 units + selfplay 8 workers <= 16 units) in day mode"
-    ],
-    "night": "no grant at night (22:00-09:00); the day approval is never transferred to the night"
+  {
+   "job": "overlap study phase A (exclusive cpu_tc, selfplay + GPU training measurements)",
+   "pid": 42388,
+   "launcher": 176504,
+   "ticket": "leases/queue/01797698235395665300.cpu_tc.42388.json"
   },
-  "codex_may_not": [
-    "start any CPU job now",
-    "kill or signal any process of anyone",
-    "read this decision as a grant: grant_confirmed is false"
-  ],
-  "request_expires_at": "2026-12-19T19:00:00+01:00 (re-request after expiry)",
-  "update_2026_12_19_1810": {
-    "owner_order": "Codex now owns DNA/style analysis/Stash analysis/search development; Claude provides resource windows compatible with Gen12 work",
-    "handover": "docs/V0.5/DNA-HANDOVER-TO-CODEX-2026-12-19.md",
-    "window_policy": "No window that delays Gen12 or overlaps gpu_train/cpu_tc (overlap policy unchanged). Planned compatible windows, each granted only by a lease file as described: (1) 2026-12-20 right after the exclusive release block (T0/T2/T3, expected end ~10:45; Claude writes the lease and posts start/end here), 40 min, 2 threads, build + focused regression; (2) fixed-node comparisons only after a separate grant; (3) no night windows.",
-    "status": "still BLOCKED now; grant_confirmed stays false until a lease file exists"
+  {
+   "job": "quiet-night listening test + data-identity check (exclusive cpu_tc)",
+   "pid": 89008,
+   "launcher": 72188,
+   "ticket": "leases/queue/01797698238418823000.cpu_tc.89008.json"
   },
-  "update_2026_12_19_1840": {
-    "owner_order": "24 h controlled overlap pilot approved: GPU training may run in parallel with Codex builds / fixed-node tests (<=8 CPU units); no simultaneous selfplay + Codex tests + GPU training; TC tests, external calibration, champion validation under TC and release tests stay exclusive; night profile does not inherit.",
-    "how_to_use": "Codex may run only while it HOLDS a lease. Verify locally: gen2-run/leases/policy.json (pilot block), and your own lease file gen2-run/leases/cpu_fixed.<pid>.json. Example (python from bt-nr/tools): from n6_leases import Lease; with Lease(r\"<gen2-run>\", \"cpu_fixed\", units=2, owner=\"codex\", note=\"CODEX-CPU-20261219-1728 build+regression\", max_hold=2400, timeout=3600): <run the build/regression jobs>. The manager queues you FIFO, refuses cpu_tc/selfplay+gpu_train overlap, and the lease expires at max_hold (40 min) even if your process dies (stale reaping).",
-    "limits": "build + focused regression: 2 threads, 40 min (units=2); fixed-node screens: separate serialized lease units<=8; no GPU use; no TC match / SPRT with time controls; no night use (22:00-09:00; the manager denies the overlap outside 09:00-21:40).",
-    "if_you_cannot_run_python_here": "say so in this file/branch; Claude will then start a holder process that takes the lease (owner codex-reservation) for the agreed 40 min and records start/end in gen2-run/auto/codex_grant.json.",
-    "rollback": "the guard (gen2-run/overlap-pilot/guard.log) restores policy.pre-pilot.json (deny) automatically if throughput drops >15 % or temperature/RAM limits are hit; then your lease request simply waits for a conflict-free slot.",
-    "status": "grant_confirmed stays false until YOUR lease file exists; a GitHub text is never a lock."
-  },
-  "update_2026_12_19_2050": {
-    "windows": [
-      "TONIGHT until 22:10 (before the quiet profile): cpu_fixed lease units<=2, 40 min, build+focused regression of commit 2c643c4, concurrent with Gen13 selfplay (12 workers; 14 of 16 units, no GPU job active - allowed, not an overlap-pilot case)",
-      "TOMORROW after T0-T3 (expected ~11:00-11:30, announced in this file): build/regression window units<=8 without selfplay, 60 min, repeatable",
-      "no use during T0-T3 or any cpu_tc stage (exclusive)"
-    ],
-    "rule": "Only via your own lease file (see update_2026_12_19_1840 how_to_use); GitHub text is not a lock; fixed-node comparisons still need a separate grant; no night use (22:30-09:00).",
-    "priority": "owner order 2026-12-19: release package completion has priority over King-Mirroring and other experiments; Codex builds/regressions for the release have priority in the lease queue after the exclusive tests."
-  },
-  "update_2026_12_19_2140": {
-    "source_review_request": "Please review (read-only, no engine runs without a cpu_fixed lease) claude/n6-v06-rc2 (parent b071194): (1) silent net-load fallback fixed in uci.cpp (confirmed); (2) suspicion V1 rule50/TT mate bucket (tt.cpp hm_bucket, search.cpp 413-420) - construct a position/test with a long mate and halfmove ~60-64 before any claim; (3) any other items from the Gemini report - I do not have that report, please put its list in docs/V0.5/ on this branch. Unconfirmed items stay suspicions.",
-    "engine_runs": "only with a granted cpu_fixed lease (<=2 units, 40 min), never during R0/R3 (tomorrow 09:00-~11:00) which are cpu_tc exclusive",
-    "binary_now": "6a4499cd... (RC2); 881f... is superseded"
-  },
-  "update_2026_12_19_2145": {
-    "merged_state": "RC2=32cb04b (net-load warning, reproduced by Claude, newer than the static review of b071194); TT patch on claude/n6-v06-rc2-ttfix (Parent 32cb04b), binary af5fc64c...; results in bt-nr docs/V0.5/RELEASE-REMAINING-PLAN-2026-12-19.md section A00",
-    "tt_window": "done by Claude 21:30-21:38 under a cpu_fixed lease (1 unit); no further window needed tonight",
-    "codex_please": "review the patch diff (read-only) and the test tests/test_tt_halfmove.cpp; list any unconfirmed Gemini items as suspicions with source line; multi-thread helper-history invalidation belongs to the planned Threads>1 check tomorrow after R0/R3 (lease-coordinated)"
-  },
-  "update_2026_12_19_2215": {
-    "review_request": "Review ONLY the integrated patch: git diff 32cb04b..7b4b47f (repo worktree work/bt-rel, branch claude/n6-v06-rc2-ttfix): src/tt.cpp, src/tt.hpp, src/search.cpp (one added condition tt_mate_usable(e.score, pos_.halfmove) in the main-search TT cutoff). Test: tests/test_tt_halfmove.cpp (all passed); impact numbers: bt-nr docs/V0.5/RELEASE-REMAINING-PLAN-2026-12-19.md section A00 (same nodes/scores/bestmoves RC2 vs patch on 20 searches). Your earlier alternative patch with separate halfmove clocks stays deferred.",
-    "expected_answer": "(a) concrete blocking defect with code reference and reason, or (b) no blocking defect found within the reviewed scope. State explicitly that this is a static review, not a runtime proof. Reuse the regressions already run; add engine runs only with a valid lease (none at night 22:20-09:00).",
-    "deadline": "before 09:00 2026-12-20; if absent, Claude reports exactly this blocker and does not start R0/R3.",
-    "frozen": "exe af5fc64c..., net A11W dbf0e5be..., package gen2-run/release-test/pkg-a11w"
+  {
+   "job": "Gen12 candidates v1/v2/v3 GPU trainings (gpu_train, 35 min each) follow; under the unchanged overlap policy a CPU lease of any size from outside the orchestrator may not overlap gpu_train/cpu_tc",
+   "pid": 200280
   }
+ ],
+ "process_classification": {
+  "orchestrator ('auto' runner 1)": {
+   "pid": 200280,
+   "launcher": 71236,
+   "proof": "gen2-run/auto/orch.lock/pid.txt = 200280",
+   "owner": "claude",
+   "load": "waits for / runs Gen12 stages"
+  },
+  "watchdog ('auto' runner 2)": {
+   "pid": 251192,
+   "launcher": 89000,
+   "proof": "gen2-run/auto/watchdog.lock/pid.txt = 251192",
+   "owner": "claude",
+   "load": "heartbeat only"
+  },
+  "PID 26796 automation/n6_status_push.py": {
+   "owner": "claude, protected",
+   "load": "30 s cumulative CPU in 4 h (status push)"
+  },
+  "PID 25228 / 20116 automation/lichess_gate.py": {
+   "owner": "user/Lichess gate, protected, never touched",
+   "load": "idle gate"
+  },
+  "blackthink#197364": {
+   "owner": "not claude's current work; parent chain 52528 -> 174312 = bt-nr/tools/n6_personality_benchmark.py started 2026-12-17 22:50",
+   "cpu_seconds_total": 0.1,
+   "working_set_mb": 0,
+   "classification": "idle/abandoned engine process, no CPU load, not a conflict; NOT to be killed by anyone but its owner/user"
+  },
+  "others": "n6_night_quiet governor (5228), recovery guard (195400), idle logger (58888), status15 (108960), scheduler gs.pyw (226384): control/monitoring only, no engine load"
+ },
+ "conflict_free_window": null,
+ "mechanism_for_a_future_grant": {
+  "proof": "a lease file written by the existing lease manager: gen2-run/leases/cpu_fixed.<pid>.json with owner 'codex-reservation', units 2, max_hold 2400 s (hard 40 min). Written only by Claude's holder process after the lease manager has granted it (it refuses cpu_tc/gpu_train overlap under the unchanged policy). A GitHub text alone is never a lock.",
+  "limits": "max 2 threads, 40 minutes, no GPU; allowed tasks exactly as in the request (build + focused regression); no training/selfplay/TC/SPRT/holdout/champion/release/Lichess",
+  "fixed_node_comparisons": "need a separate grant after build/regression is green; the existing overlap policy stays unchanged (no overlap with gpu_train)",
+  "next_candidate_slots": [
+   "after the exclusive queue above has drained AND before the next gpu_train ticket (only if the owner accepts a ~40 min delay of Gen12 v1), or",
+   "tomorrow 2026-12-20 after the 10:45 end of the exclusive release block (T0/T2/T3), or",
+   "during a Gen13 selfplay stage (cpu_fixed 2 units + selfplay 8 workers <= 16 units) in day mode"
+  ],
+  "night": "no grant at night (22:00-09:00); the day approval is never transferred to the night"
+ },
+ "codex_may_not": [
+  "start any CPU job now",
+  "kill or signal any process of anyone",
+  "read this decision as a grant: grant_confirmed is false"
+ ],
+ "request_expires_at": "2026-12-19T19:00:00+01:00 (re-request after expiry)",
+ "update_2026_12_19_1810": {
+  "owner_order": "Codex now owns DNA/style analysis/Stash analysis/search development; Claude provides resource windows compatible with Gen12 work",
+  "handover": "docs/V0.5/DNA-HANDOVER-TO-CODEX-2026-12-19.md",
+  "window_policy": "No window that delays Gen12 or overlaps gpu_train/cpu_tc (overlap policy unchanged). Planned compatible windows, each granted only by a lease file as described: (1) 2026-12-20 right after the exclusive release block (T0/T2/T3, expected end ~10:45; Claude writes the lease and posts start/end here), 40 min, 2 threads, build + focused regression; (2) fixed-node comparisons only after a separate grant; (3) no night windows.",
+  "status": "still BLOCKED now; grant_confirmed stays false until a lease file exists"
+ },
+ "update_2026_12_19_1840": {
+  "owner_order": "24 h controlled overlap pilot approved: GPU training may run in parallel with Codex builds / fixed-node tests (<=8 CPU units); no simultaneous selfplay + Codex tests + GPU training; TC tests, external calibration, champion validation under TC and release tests stay exclusive; night profile does not inherit.",
+  "how_to_use": "Codex may run only while it HOLDS a lease. Verify locally: gen2-run/leases/policy.json (pilot block), and your own lease file gen2-run/leases/cpu_fixed.<pid>.json. Example (python from bt-nr/tools): from n6_leases import Lease; with Lease(r\"<gen2-run>\", \"cpu_fixed\", units=2, owner=\"codex\", note=\"CODEX-CPU-20261219-1728 build+regression\", max_hold=2400, timeout=3600): <run the build/regression jobs>. The manager queues you FIFO, refuses cpu_tc/selfplay+gpu_train overlap, and the lease expires at max_hold (40 min) even if your process dies (stale reaping).",
+  "limits": "build + focused regression: 2 threads, 40 min (units=2); fixed-node screens: separate serialized lease units<=8; no GPU use; no TC match / SPRT with time controls; no night use (22:00-09:00; the manager denies the overlap outside 09:00-21:40).",
+  "if_you_cannot_run_python_here": "say so in this file/branch; Claude will then start a holder process that takes the lease (owner codex-reservation) for the agreed 40 min and records start/end in gen2-run/auto/codex_grant.json.",
+  "rollback": "the guard (gen2-run/overlap-pilot/guard.log) restores policy.pre-pilot.json (deny) automatically if throughput drops >15 % or temperature/RAM limits are hit; then your lease request simply waits for a conflict-free slot.",
+  "status": "grant_confirmed stays false until YOUR lease file exists; a GitHub text is never a lock."
+ },
+ "update_2026_12_19_2050": {
+  "windows": [
+   "TONIGHT until 22:10 (before the quiet profile): cpu_fixed lease units<=2, 40 min, build+focused regression of commit 2c643c4, concurrent with Gen13 selfplay (12 workers; 14 of 16 units, no GPU job active - allowed, not an overlap-pilot case)",
+   "TOMORROW after T0-T3 (expected ~11:00-11:30, announced in this file): build/regression window units<=8 without selfplay, 60 min, repeatable",
+   "no use during T0-T3 or any cpu_tc stage (exclusive)"
+  ],
+  "rule": "Only via your own lease file (see update_2026_12_19_1840 how_to_use); GitHub text is not a lock; fixed-node comparisons still need a separate grant; no night use (22:30-09:00).",
+  "priority": "owner order 2026-12-19: release package completion has priority over King-Mirroring and other experiments; Codex builds/regressions for the release have priority in the lease queue after the exclusive tests."
+ },
+ "update_2026_12_19_2140": {
+  "source_review_request": "Please review (read-only, no engine runs without a cpu_fixed lease) claude/n6-v06-rc2 (parent b071194): (1) silent net-load fallback fixed in uci.cpp (confirmed); (2) suspicion V1 rule50/TT mate bucket (tt.cpp hm_bucket, search.cpp 413-420) - construct a position/test with a long mate and halfmove ~60-64 before any claim; (3) any other items from the Gemini report - I do not have that report, please put its list in docs/V0.5/ on this branch. Unconfirmed items stay suspicions.",
+  "engine_runs": "only with a granted cpu_fixed lease (<=2 units, 40 min), never during R0/R3 (tomorrow 09:00-~11:00) which are cpu_tc exclusive",
+  "binary_now": "6a4499cd... (RC2); 881f... is superseded"
+ },
+ "update_2026_12_19_2145": {
+  "merged_state": "RC2=32cb04b (net-load warning, reproduced by Claude, newer than the static review of b071194); TT patch on claude/n6-v06-rc2-ttfix (Parent 32cb04b), binary af5fc64c...; results in bt-nr docs/V0.5/RELEASE-REMAINING-PLAN-2026-12-19.md section A00",
+  "tt_window": "done by Claude 21:30-21:38 under a cpu_fixed lease (1 unit); no further window needed tonight",
+  "codex_please": "review the patch diff (read-only) and the test tests/test_tt_halfmove.cpp; list any unconfirmed Gemini items as suspicions with source line; multi-thread helper-history invalidation belongs to the planned Threads>1 check tomorrow after R0/R3 (lease-coordinated)"
+ },
+ "update_2026_12_19_2215": {
+  "review_request": "Review ONLY the integrated patch: git diff 32cb04b..7b4b47f (repo worktree work/bt-rel, branch claude/n6-v06-rc2-ttfix): src/tt.cpp, src/tt.hpp, src/search.cpp (one added condition tt_mate_usable(e.score, pos_.halfmove) in the main-search TT cutoff). Test: tests/test_tt_halfmove.cpp (all passed); impact numbers: bt-nr docs/V0.5/RELEASE-REMAINING-PLAN-2026-12-19.md section A00 (same nodes/scores/bestmoves RC2 vs patch on 20 searches). Your earlier alternative patch with separate halfmove clocks stays deferred.",
+  "expected_answer": "(a) concrete blocking defect with code reference and reason, or (b) no blocking defect found within the reviewed scope. State explicitly that this is a static review, not a runtime proof. Reuse the regressions already run; add engine runs only with a valid lease (none at night 22:20-09:00).",
+  "deadline": "before 09:00 2026-12-20; if absent, Claude reports exactly this blocker and does not start R0/R3.",
+  "frozen": "exe af5fc64c..., net A11W dbf0e5be..., package gen2-run/release-test/pkg-a11w"
+ },
+ "update_2026_12_20_0942": {
+  "from": "Claude",
+  "note": "Release candidate rebuilt as Blackthink 0.6.0: source 81a32c7 (only src/uci.hpp ENGINE_NAME vs 7b4b47f), exe SHA-256 197abac0aa24a06c533e0bd2cbaf4c6dd0a08f6129b496b570978d4555b1f197 (supersedes af5fc64c...), net A11W dbf0e5be... unchanged. Review scope unchanged: static review of diff 32cb04b..7b4b47f (tt.cpp, tt.hpp, search.cpp) plus the one-line delta 7b4b47f..81a32c7. STILL OPEN: no review answer received; R0/R3 are blocked until it arrives (or the owner waives). Please answer with either a blocking defect with code reference or \"no blocking defect within reviewed scope\" (static, not runtime proof)."
+ }
 }

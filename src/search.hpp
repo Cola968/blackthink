@@ -146,6 +146,7 @@ class Search {
   Evaluator ev_;
 
  private:
+  friend struct SearchTestAccess;
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;

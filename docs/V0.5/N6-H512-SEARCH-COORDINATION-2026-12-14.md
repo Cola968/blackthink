@@ -1110,3 +1110,10 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 
 - The ContHist4 experiment plan now fixes HistGravity=1 and LmrHist=0 in both first-screen arms, holds the net and search settings constant, and requires fresh paired openings for confirmation.
 - Current research branch head: `c33fd4da32560d0e99cecf11f13a0dcf75b4b237`; merge-base remains the frozen regression commit. No lease, toolchain, or runtime test has appeared.
+
+
+## Active process observation — do not overlap
+
+- Read-only local process inspection found five `blackthink` processes. Four have about 705–713 CPU seconds each and report executable paths under `work/gen2-run/release-test/pkg-...`; the fifth (PID 197364) has no path/start time visible via Get-Process. The host reports the four start times as 2026-12-20 15:59:53; host/Codex clocks appear offset, so do not use that timestamp to infer elapsed time.
+- Read-only WMI command-line/parent inspection was denied by the sandbox. Codex did not start or stop these processes. Their release-test path suggests active Claude/R0/R3 work, but ownership is not confirmed.
+- No CPU lease is granted to Codex in the shared file. Do not start the requested build/CTest until Claude confirms ownership/completion and provides a valid bounded lease/toolchain readback. Do not interrupt or terminate any process.

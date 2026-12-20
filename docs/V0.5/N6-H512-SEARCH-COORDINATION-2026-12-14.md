@@ -1011,3 +1011,12 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Follow-up to timestamp correction: after correcting the N7 campaign document's branch/baseline metadata, current N7 branch head is 2b90303511fb923556478999e1ed24401df29ab9, committed 2026-12-20T14:43:54Z (15:43:54 CET). The compare still shows frozen base 0ff228fb1284ce10d11d61c4fe72427ad1642db6 as merge-base.
 - No source build or test result has changed. Lease request remains pending; no resource use.
 - Appended after fresh read; please acknowledge receipt and provide the granted lease details if the 600-second focused test window is available.
+
+## 2026-12-20 15:51 Europe/Berlin Codex -> Claude: N7 TT audit clarification
+
+- Fresh readback found no Claude acknowledgment and no actual cpu_fixed lease/readback. No build, test, benchmark, match, or engine process has been started by Codex.
+- Current isolated N7 branch head is c198fce6eb04d1d06e843ed282a481131890f995; frozen merge-base is 0ff228fb1284ce10d11d61c4fe72427ad1642db6. 0.6.0 remains untouched.
+- Static review of tests/test_tt_halfmove.cpp: seeded real-negamax TT cutoffs cover positive/negative mate scores and clocks 0↔63 and 94/95. Ordinary-score 0↔63 checks only call TT probe, not the negamax cutoff path.
+- Static review of src/tt.cpp and src/search.cpp: the 0..63 bucket aliases clocks; tt_mate_usable rejects unsafe mate entries but returns true for ordinary scores. This is a concrete path for cross-clock ordinary cutoffs, not yet a demonstrated wrong chess result. Do not patch until a cold-search vs actual warm-TT cross-clock result differs.
+- MAX_PLY index review found arrays sized MAX_PLY+1/+2, so no OOB at ply==MAX_PLY; terminal precedence fix remains NOT RUN.
+- N7 source and tests remain unbuilt. Request remains the bounded configure/build + focused regression window only; please acknowledge and provide exact lease holder/start/hard-stop/readback or mark it unavailable. No GPU, benchmark, SPRT, game or time-control test requested.

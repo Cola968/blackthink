@@ -294,7 +294,13 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   // the horizon node itself may be a 50-move draw (negamax hands over before checking it).
   if (is_repetition() || pos_.insufficient_material()) return 0;
   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
-  if (ply >= MAX_PLY) return in_check ? 0 : ev_.evaluate(pos_);
+  if (ply >= MAX_PLY) {
+    // At the safety horizon preserve terminal precedence: mate/stalemate first,
+    // then Rule 50, then a bounded non-terminal evaluation.
+    if (!has_legal_move(pos_, in_check)) return in_check ? -VALUE_MATE + ply : 0;
+    if (pos_.halfmove >= 100) return 0;
+    return in_check ? 0 : ev_.evaluate(pos_);
+  }
 
   MoveList all;
   if (in_check) {
@@ -448,7 +454,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   check_limits();
   if (stop) return 0;
   seldepth_ = std::max(seldepth_, ply);
-  if (ply >= MAX_PLY) return ev_.evaluate(pos_);
+  if (ply >= MAX_PLY) {
+    // Do not turn a terminal position into an evaluation/draw merely because
+    // the recursion guard was reached. Mate precedes Rule 50; stalemate is draw.
+    if (!has_legal_move(pos_, in_check)) return in_check ? -VALUE_MATE + ply : 0;
+    if (pos_.halfmove >= 100) return 0;
+    return in_check ? 0 : ev_.evaluate(pos_);
+  }
 
   // The full move list is not needed for a hash or reverse-futility cutoff.
   // Keep terminal precedence explicit: a hash entry or static score may not

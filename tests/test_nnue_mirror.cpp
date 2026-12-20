@@ -127,6 +127,51 @@ static std::string hmirror_fen(const std::string& fen) {   // board only; castli
   }
   return out + " " + stm + " - - 0 1";
 }
+// Targeted BT-A3 push regression: same-slot moves must remain incremental; any bucket OR mirror-slot change must refresh.
+static void test_incremental_edges() {
+  auto net = std::make_shared<const nnue::Network>(make_m(16, 0xA3, 0));
+  struct Case { const char* name; const char* fen; bool require_slot_crossing; bool require_special_move; };
+  const Case cases[] = {
+      {"white d/e mirror boundary", "4k3/8/8/8/8/8/8/4K3 w - - 0 1", true, false},
+      {"black d/e mirror boundary", "4k3/8/8/8/8/8/8/4K3 b - - 0 1", true, false},
+      {"queenside castle crosses mirror slot", "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", true, true},
+      {"promotion feature update", "4k3/P7/8/8/8/8/8/4K3 w - - 0 1", false, true},
+      {"en-passant feature update", "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", false, true},
+      {"occupied mirrored feature update", "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", true, true},
+  };
+  for (const auto& c : cases) {
+    Position pos;
+    const bool parsed = pos.set_fen(c.fen);
+    check(parsed, std::string("BT-A3 regression FEN parses: ") + c.name);
+    if (!parsed) continue;
+    Evaluator ev;
+    ev.set_network(net);
+    ev.reset(pos);
+    const std::string root = pos.fen();
+    MoveList moves;
+    generate_legal(pos, moves);
+    bool ok = true, saw_crossing = false, saw_special = false;
+    for (Move m : moves) {
+      const bool king_moved = pos.piece_on(m.from()) == make_piece(pos.side, KING);
+      const int old_slot = nnue::king_state(pos.side, pos.king_sq(pos.side), net->mirrored).slot();
+      const int new_slot = nnue::king_state(pos.side, m.to(), net->mirrored).slot();
+      const long before_refreshes = ev.refreshes();
+      Undo u;
+      ev.push(pos, m);
+      pos.make(m, u);
+      const long expected_refresh = king_moved && old_slot != new_slot ? 1 : 0;
+      if (expected_refresh) saw_crossing = true;
+      if (m.is_promo() || m.flags() == EP_CAPTURE || m.flags() == KING_CASTLE || m.flags() == QUEEN_CASTLE) saw_special = true;
+      if (ev.refreshes() - before_refreshes != expected_refresh || !ev.top_matches_refresh(pos)) ok = false;
+      pos.unmake(m, u);
+      ev.pop();
+    }
+    check(ok && (!c.require_slot_crossing || saw_crossing) && (!c.require_special_move || saw_special),
+          std::string("BT-A3 incremental parity and expected bucket/special paths: ") + c.name);
+    check(pos.fen() == root && ev.depth() == 0, std::string("BT-A3 make/unmake restores root: ") + c.name);
+  }
+}
+
 static void test_symmetry(const std::shared_ptr<const nnue::Network>& net) {
   testutil::Rng r(77); long cmp = 0, bad = 0;
   Evaluator ea, eb; ea.set_network(net); eb.set_network(net);
@@ -147,6 +192,7 @@ static void test_symmetry(const std::shared_ptr<const nnue::Network>& net) {
 int main() {
   test_mapping();
   test_format();
+  test_incremental_edges();
   for (std::uint32_t scheme : {0u, 1u}) {
     for (int H : {32, 256}) {
       auto img = nnue::serialise(make_m(H, 99 + H + scheme, scheme));

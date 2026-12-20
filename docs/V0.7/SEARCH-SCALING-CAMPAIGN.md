@@ -2,7 +2,7 @@
 
 Updated: 2026-12-20 13:08 Europe/Berlin  
 Research branch: `codex/n7-capt-history-order-20261220`  
-Source/test head at this report: `bb54645e210faaff195f55e8a69226d26d23e9b4`  
+Source/test head at this report: `f8cca88417a9293e52fbbe2ae579725fb74adbab`  
 Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
 
 ## Candidate status
@@ -85,3 +85,5 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Pawn History as a move-ordering feature remains unimplemented; Pawn Correction History already exists in the engine and is exposed by CorrHistMode=1. A separate Pawn History table needs an explicit memory/collision design before implementation.
 
 - The UCI regression now checks that DiagRootTrace and LowPlyHist are advertised off by default, that default search emits no trace, and that explicitly enabling DiagRootTrace yields the expected root trace fields. This is prepared; not executed. The current bounded lease plan only promises CTest search + tt_halfmove, so test_uci should be run in a later approved window.
+
+- DiagRootTrace has an explicit per-search cap of 4,096 emitted root records. The test checks the cap field path and the default-off/opt-in behavior; still NOT RUN. The trace remains root-level, not a deep selective-search event tracer.

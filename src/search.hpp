@@ -116,7 +116,7 @@ struct SearchParams {
   int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
   int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
-  static constexpr int cont4 = 0;         // continuation history also on the move four plies back
+  int cont4 = 0;         // optional 4-ply continuation-history source, default off; requires ContHist
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth

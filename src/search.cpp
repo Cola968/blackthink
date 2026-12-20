@@ -398,7 +398,7 @@ bool Search::addresses_threat(Move m, int ply) const {
   return false;
 }
 
-int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
+int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bool excluded_line) {
   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
   auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
   pv_len_[ply] = ply;
@@ -537,7 +537,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     keys_.push_back(pos_.key());
     stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
-    int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
+    int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1, -1, excluded_line || has_excl);
     after_null_[ply + 1] = false;
     if ((params.threat_futility || params.threat_lmr || params.threat_ordering) && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
       // Confirmed threat: the null-move child failed high with a SEE-winning capture as its hash move (pos_ is the null position here, side = the threatening side).
@@ -560,7 +560,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       if (depth < 10) return s;
       int saved = nmp_min_ply_;
       nmp_min_ply_ = ply + 3 * (depth - R) / 4;
-      int v = negamax(depth - R, beta - 1, beta, ply);
+      int v = negamax(depth - R, beta - 1, beta, ply, -1, excluded_line || has_excl);
       nmp_min_ply_ = saved;
       if (stop) return 0;
       if (v >= beta) return s;
@@ -582,7 +582,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         pos_.make(m, u);
         keys_.push_back(pos_.key());
         int v = -qsearch(-pcbeta, -pcbeta + 1, ply + 1);
-        if (v >= pcbeta && !stop) v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1);
+        if (v >= pcbeta && !stop) v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1, -1, excluded_line || has_excl);
         keys_.pop_back();
         pos_.unmake(m, u);
         ev_.pop();
@@ -637,7 +637,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
       const int sbeta = tt_score - params.se_margin * depth;
       excluded_[ply] = m;
       const int sv_f = threat_from_[ply], sv_t = threat_to_[ply];
-      const int v = negamax((depth - 1) / 2, sbeta - 1, sbeta, ply);
+      const int v = negamax((depth - 1) / 2, sbeta - 1, sbeta, ply, -1, true);
       threat_from_[ply] = sv_f; threat_to_[ply] = sv_t;
       excluded_[ply] = Move();
       if (stop) return 0;
@@ -678,10 +678,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
     int s;
     if (i == 0) {
-      s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check);
+      s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
     } else {
       prior_red_[ply + 1] = r;
-      s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check);
+      s = -negamax(depth - 1 - r + ext, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
       prior_red_[ply + 1] = 0;
       int confirm_depth = depth - 1 + ext;
       if (s > alpha && r > 0 && !stop) {
@@ -700,14 +700,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
               --confirm_depth;
           }
         }
-        s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
+        s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
         // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
         if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
           confirm_depth = depth - 1 + ext;
           s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
         }
       }
-      if (s > alpha && s < beta && !stop) s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check);
+      if (s > alpha && s < beta && !stop) s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
     }
     keys_.pop_back();
     pos_.unmake(m, u);
@@ -759,7 +759,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   // Learn from the search: how far did the result lie from the raw static evaluation? Only quiet best moves and informative bounds.
-  if (!root_restricted && corr_ok && !has_excl && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
+  if (!root_restricted && corr_ok && detail::correction_exclusion_allows_update(has_excl, excluded_line, params.corr_excl) && !in_check && !stop && std::abs(best) < VALUE_MATE_BOUND &&
       searched_best != Move() && !searched_best.is_capture() && !searched_best.is_promo() &&
       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
     update_correction(ply, best - raw_eval, depth);

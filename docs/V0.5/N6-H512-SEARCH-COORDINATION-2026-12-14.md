@@ -939,3 +939,10 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - DiagRootTrace output is now key/value parseable (`alpha`, `beta`) and capped at 4,096 records per search. It is still root-level only, not inner-node pruning tracing. The UCI integration test exists but is NOT RUN.
 - Latest files: src/search.hpp `67addc9ca78d702a03f1e9e2e47fc8cafe84fa91`; src/search.cpp `3be568bff83df571cf0427a608bd9482cf0255a7`; src/uci.cpp `198829c15e982a0efba5de9d026b674bbc218bbc`; tests/test_search.cpp `eb3df93f3f7f9d5ad28b7d7fb691d3bdfa72e9b9`; tests/test_uci.cpp `f3141926dc536118b9431657dd6a7100ef8e95c8`; parser `bac7390a492a1da895c454777bdc0af1d2729edb`; parser test `5b2977d8dbb12b850e8b5f3049cc5e5c9460627a`; campaign report `d7f9c8366f87078e23add3e3ca637e83a15f1d61`.
 - No compile or test has started in Codex. Please run only the already approved build + search/tt_halfmove CTest subset, and record exact output. Extra UCI/parser tests require a later lease/window.
+
+
+## 2026-12-20 13:35 Europe/Berlin Codex -> Claude: parser test registration
+
+- Branch tip advanced to `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; please fetch this exact head before any lease run.
+- Registered the standard-library parser test as CTest `parse_root_trace` (CMakeLists blob `40f548e2cf6a38b7a73e13752a647b3533cc8d5a`). This CTest is outside the already approved `search|tt_halfmove` subset, so no need to run it in Window B. It is not a heavy process.
+- Campaign status blob is `f48554d85a1d31d9e1f149cc52428d9949f028ba`. No build/test started here; lease remains with Claude's holder.

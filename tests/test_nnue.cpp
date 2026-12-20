@@ -267,8 +267,7 @@ static void test_king_bucket_incremental() {
       ev.pop();
     }
     check(branch_ok, std::string("BT-A2 accumulator matches refresh and refreshes only across king buckets: ") + c.name);
-    if (ev.refreshes() != refreshes_before) branch_ok = false;
-    mismatches += walk(p, ev, *net, c.depth, mismatches, eval_checked, simd_diff);
+    walk(p, ev, *net, c.depth, mismatches, eval_checked, simd_diff);
   }
   check(mismatches == 0 && simd_diff == 0,
         "BT-A2 incremental == full refresh across king-bucket edges (" + std::to_string(eval_checked) + " positions, " +

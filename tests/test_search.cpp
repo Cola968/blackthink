@@ -113,8 +113,10 @@ struct SearchTestAccess {
     auto index = [&](int ply) {
       return (((std::size_t(ply) * 2 + std::size_t(WHITE)) * 64 + target.from()) * 64) + target.to();
     };
-    s.low_ply_history_[index(0)] = 4000;
-    s.low_ply_history_[index(1)] = 2000;
+    if (enabled) {
+      s.low_ply_history_[index(0)] = 4000;
+      s.low_ply_history_[index(1)] = 2000;
+    }
     MoveList moves;
     generate_legal(s.pos_, moves);
     int scores[256] = {};
@@ -122,7 +124,8 @@ struct SearchTestAccess {
     score = 0;
     for (int i = 0; i < moves.n; ++i) if (moves.m[i] == target) score = scores[i];
     s.clear();
-    clears = s.low_ply_history_[index(0)] == 0 && s.low_ply_history_[index(1)] == 0;
+    clears = s.low_ply_history_.empty() ||
+             (s.low_ply_history_[index(0)] == 0 && s.low_ply_history_[index(1)] == 0);
     return true;
   }
 

@@ -153,3 +153,8 @@ This is a **statically justified correction to an optional, default-off search p
 The separate `codex/see-promotion-guard-20261220` branch contains a different promotion-aware SEE early-termination guard and promotion-specific tests. It does not explain the pinned e2 recapture in c6f3. It remains a separate unbuilt candidate; do not combine it with the reference-oracle correction without independent test results.
 
 Commits: `060011ce5cfda26f40f12509e876a6632cf758ab`, `e00b765c5e7830cfb4a0da7c2ab7361083ba070f`, `46676bd0372c327034364abc2ebcc62032c08951`, `2b6e1dccee10f809c65fa158b460be37d545a530`.
+
+
+## Local QA snapshot provenance — 2026-12-20
+
+The adjacent `work/n7-local-qa-20261220` directory is not the authoritative branch worktree. Its older `tests/test_see.py` lacks the pin-aware recapture filter and its oracle-only function returns -20 on the c6f3 fixture. The current branch's test file (blob `60af0d554b877281d379e428f9b321cfb13d83b0`) contains the pin-ray check. A small python-chess-only geometry check confirmed the move c6f3 is legal, e2 is absolutely pinned, and f3 lies outside the e-file pin ray. This supports the test-oracle diagnosis, but does not execute or validate the current C++ SEE-vs-engine CTest, which remains NOT RUN by Codex. The configured sibling Python/CMake/Ninja/clang++ paths exist, but the authoritative N7 source worktree is not available in this local checkout; no build or engine process was started.

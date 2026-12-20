@@ -220,7 +220,7 @@ class Search {
   std::int16_t corr_cont_[12][64] = {};
   std::int16_t corr_minor_[2][CORR_SIZE] = {};
   std::int16_t corr_major_[2][CORR_SIZE] = {};
-  std::vector<std::int16_t> corr_cont2_ = std::vector<std::int16_t>(12 * 64 * 12 * 64, 0);
+  std::vector<std::int16_t> corr_cont2_;  // allocated only when CorrCont2 is active in legacy CorrHist mode
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};
   bool cutnode_[MAX_PLY + 2] = {};     // expected cut node (parity of the null-window chain; false at the root and in PV nodes)

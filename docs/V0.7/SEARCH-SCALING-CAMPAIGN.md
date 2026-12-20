@@ -2,7 +2,7 @@
 
 Updated: 2026-12-20 13:08 Europe/Berlin  
 Research branch: `codex/n7-capt-history-order-20261220`  
-Source/test head at this report: `f8cca88417a9293e52fbbe2ae579725fb74adbab`  
+Source/test/tool head at this report: `69904ec13c9403880ca3e2fa3cad657bd6f810a7`  
 Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
 
 ## Candidate status
@@ -87,3 +87,8 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - The UCI regression now checks that DiagRootTrace and LowPlyHist are advertised off by default, that default search emits no trace, and that explicitly enabling DiagRootTrace yields the expected root trace fields. This is prepared; not executed. The current bounded lease plan only promises CTest search + tt_halfmove, so test_uci should be run in a later approved window.
 
 - DiagRootTrace has an explicit per-search cap of 4,096 emitted root records. The test checks the cap field path and the default-off/opt-in behavior; still NOT RUN. The trace remains root-level, not a deep selective-search event tracer.
+
+
+## Trace conversion
+
+- Added tools/parse_root_trace.py and tests/test_parse_root_trace.py. The parser accepts only complete btroot key/value records, maps alpha/beta to CSV columns, ignores UCI/non-trace lines, and rejects input/output path equality to protect raw logs. It uses only Python's standard library. Parser tests are prepared and **NOT RUN**.

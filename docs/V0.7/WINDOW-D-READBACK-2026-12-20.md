@@ -39,7 +39,7 @@ The tested 014649 checkout's `test_nnue` covered white/black king-bucket boundar
 
 No A/B benchmark, NPS measurement, fixed-node search-parity comparison against the parent, or game-strength test was permitted or run. A2 remains **functionally screened, not performance- or strength-confirmed**.
 
-The possible Windows stack gap for `test_nnue` was not reproduced in this run: the target has no 64 MiB CMake stack override, yet completed its 233.76-second test. This does not establish a general stack guarantee; it means no change is justified by this run alone.
+The CMake target-specific stack gap for `test_nnue` remains open: `test_nnue` is omitted from the Windows 64 MiB target list. Window D's script, however, passed `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--stack,67108864` globally. Read-only inspection of the resulting `test_nnue.exe` PE header confirms `SizeOfStackReserve = 0x04000000` (64 MiB). The 233.76-second run therefore observed no overflow with the enlarged stack, but does not test the normal per-target CMake configuration. Do not treat the absence of a crash in that run as closing the CMake gap.
 
 ## BT-A3 Mirror and 0.6.1 compatibility
 
@@ -53,3 +53,4 @@ A3's production compatibility changes relative to 0.6.0 are limited to the revie
 2. In the next authorized daytime test window, run the current A2 head's expanded `nnue` regression (including castle, promotion and en-passant cases) and compare the no-network N7 parent bench count before deciding whether the 34,018 assertion is stale.
 3. In the scheduled exclusive NPS window, compare parent and A2 binaries on DDR4-3600 in paired randomized order with the same compiler, positions, hash, threads and network; report medians and spread. No speed or Elo claim follows from the present CTest result.
 4. Test the separate A3 branch with `nnue_mirror`, mirror-boundary cases for both colors, incremental/refresh and scalar/SIMD parity before any combined release candidate.
+5. For the `test_nnue` stack gap, configure a Windows build without the runner's global stack override, inspect `SizeOfStackReserve`, then run the test under that target configuration. If needed, add `test_nnue` to the CMake per-target stack list; Window D did not test that configuration.

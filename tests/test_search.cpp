@@ -386,6 +386,18 @@ int main() {
         "DiagNoLMR finalizer preserves normal reductions when disabled");
   check(detail::diagnostic_lmr_reduction(3, true) == 0,
         "DiagNoLMR finalizer removes integer or fractional reduction when enabled");
+  for (int raw : {0, 1, 2, 7}) {
+    for (bool threat_lmr : {false, true}) for (bool threat_move : {false, true})
+      for (bool root_cap : {false, true}) for (bool is_root : {false, true})
+        check(detail::finalize_lmr_reduction(raw, threat_lmr, threat_move, root_cap, is_root, true) == 0,
+              "DiagNoLMR clears every final reduction after threat/root modifiers");
+  }
+  check(detail::finalize_lmr_reduction(2, true, true, false, false, false) == 1 &&
+            detail::finalize_lmr_reduction(1, true, true, false, false, false) == 1,
+        "ThreatLMR reduces only a reduction of at least two");
+  check(detail::finalize_lmr_reduction(4, false, false, true, true, false) == 1 &&
+            detail::finalize_lmr_reduction(4, false, false, true, false, false) == 4,
+        "GuardRootLMR caps only root reductions");
 
   // Root effort is keyed by the full promotion choice, not only from/to.
   const Move promo_n(48, 56, PROMO_N), promo_b(48, 56, PROMO_B);

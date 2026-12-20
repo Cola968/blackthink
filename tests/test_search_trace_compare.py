@@ -85,7 +85,7 @@ class TraceCompareTests(unittest.TestCase):
     def test_enforces_byte_limit(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "trace.jsonl"
-            path.write_text(json.dumps(event()) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(event()) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "exceeds byte limit"):
                 load_events(path, max_bytes=1)
 

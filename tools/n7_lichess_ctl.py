@@ -23,7 +23,7 @@ def game_running():
 def exclusive_pending():
     L = _dirs(R); return any(t.get('kind') == 'cpu_tc' for t in _tickets(L)) or any(d.get('kind') == 'cpu_tc' for d in _leases(L))
 def start_bot():
-    o = subprocess.run(['powershell', '-NoProfile', '-File', str(LI / 'start-blackthink-secure.ps1')], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120, cwd=str(LI))
+    o = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File', str(LI / 'start-blackthink-secure.ps1')], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120, cwd=str(LI))
     log('start: ' + (o.stdout.strip() or o.stderr.strip())[:300].replace('\n', ' | '))
     return o.returncode == 0
 def stop_bot():

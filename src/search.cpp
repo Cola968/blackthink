@@ -606,6 +606,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
   int n_tried = 0;
   int legal_seen = 0;
+  const bool trace_root = ply == 0 && params.diag_root_trace && bool(trace_info_);
   for (int j = 0; j < l.n; ++j) {
     pick(l, scores, j);
     Move m = l.m[j];
@@ -679,12 +680,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
     int s;
-    const bool trace_root_move = ply == 0 && params.diag_root_trace && bool(trace_info_);
-    int first_search_depth = trace_root_move ? depth - 1 - r + ext : 0;
+    int first_search_depth = trace_root ? depth - 1 - r + ext : 0;
     int final_search_depth = first_search_depth;
     int re_searches = 0;
     if (i == 0) {
-      if (trace_root_move) first_search_depth = final_search_depth = depth - 1 + ext;
+      if (trace_root) first_search_depth = final_search_depth = depth - 1 + ext;
       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
     } else {
       prior_red_[ply + 1] = r;
@@ -707,17 +707,17 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
               --confirm_depth;
           }
         }
-        if (trace_root_move) { ++re_searches; final_search_depth = confirm_depth; }
+        if (trace_root) { ++re_searches; final_search_depth = confirm_depth; }
         s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
         // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
         if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
           confirm_depth = depth - 1 + ext;
-          if (trace_root_move) { ++re_searches; final_search_depth = confirm_depth; }
+          if (trace_root) { ++re_searches; final_search_depth = confirm_depth; }
           s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
         }
       }
       if (s > alpha && s < beta && !stop) {
-        if (trace_root_move) { ++re_searches; final_search_depth = confirm_depth; }
+        if (trace_root) { ++re_searches; final_search_depth = confirm_depth; }
         s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
       }
     }
@@ -726,7 +726,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     ev_.pop();
     const std::uint64_t move_nodes = nodes_ - nodes_before_move;
     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += move_nodes;
-    if (trace_root_move) {
+    if (trace_root) {
       const char* bound = s >= move_beta ? "lower" : s <= move_alpha ? "upper" : "inside";
       const std::string see = m.is_capture() ? (see_ge(pos_, m, 0) ? "ge0" : "lt0") : "na";
       trace_info_("info string btroot depth " + std::to_string(depth) +

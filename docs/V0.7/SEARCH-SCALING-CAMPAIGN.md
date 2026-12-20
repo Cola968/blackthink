@@ -2,7 +2,7 @@
 
 Updated: 2026-12-20 13:08 Europe/Berlin  
 Research branch: `codex/n7-capt-history-order-20261220`  
-Source/test head at this report: `7b22e858bdb25536a27df8f7dff2885d0acfbe48`  
+Source/test head at this report: `798440d6163a0f6671ee572caa9eaf41726e7f73`  
 Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
 
 ## Candidate status
@@ -72,3 +72,5 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 4. Follow with labeled quiet-defense cases before any ordering/history changes. Pawn History and Low-Ply History are not implemented yet; memory layout and update semantics remain unvalidated.
 
 - The trace counters are now gated at the root before being updated; non-root nodes do not format traces or maintain re-search/depth trace counters. This has not been measured. Normal search still incurs a boolean branch in the move loop; verify default parity and speed in the approved build.
+
+- The root trace now includes raw TT score and TT move, and the prepared test checks those fields too. Still NOT RUN.

@@ -142,6 +142,16 @@ struct SearchTestAccess {
     return s.corr_cont2_.size();
   }
 
+  static std::size_t corr_cont2_toggle_off_storage() {
+    Search s;
+    s.params.corr_hist = 1;
+    s.params.corr_cont2 = 1;
+    s.apply_params();
+    s.params.corr_cont2 = 0;
+    s.apply_params();
+    return s.corr_cont2_.size();
+  }
+
   static bool pawn_history_cutoff_update(int& score, int& learned) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -269,6 +279,8 @@ int main() {
         "CorrCont2 storage is absent unless the source is active");
   check(SearchTestAccess::corr_cont2_storage(true, 0, true) == corr_cont_table,
         "active CorrCont2 allocates exactly one source table");
+  check(SearchTestAccess::corr_cont2_toggle_off_storage() == 0,
+        "disabling CorrCont2 releases its optional table");
   int pawn_off = -1, pawn_quarter = -1, pawn_full = -1;
   bool pawn_cleared = false;
   check(SearchTestAccess::pawn_history_order(false, 1, pawn_off, pawn_cleared) &&

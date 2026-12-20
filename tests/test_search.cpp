@@ -103,6 +103,54 @@ struct SearchTestAccess {
     return true;
   }
 
+  static bool pawn_history_order(bool enabled, int weight, int& score, bool& clears) {
+    Search s;
+    if (!s.pos_.set_fen(Position::START_FEN)) return false;
+    s.params.pawn_hist = enabled ? 1 : 0;
+    s.params.pawn_hist_weight = weight;
+    s.apply_params();
+    const Move target = parse_uci_move(s.pos_, "g1f3");
+    if (target == Move()) return false;
+    const int pt = type_of(s.pos_.piece_on(target.from()));
+    if (enabled) s.pawn_hist_[s.pawn_history_index(pt, target.to())] = 4000;
+    MoveList moves;
+    generate_legal(s.pos_, moves);
+    int scores[256] = {};
+    s.score_moves(moves, scores, 4, Move());  // all plies: no LowPlyHist overlap
+    score = 0;
+    for (int i = 0; i < moves.n; ++i) if (moves.m[i] == target) score = scores[i];
+    s.clear();
+    clears = s.pawn_history_.empty() ||
+             std::all_of(s.pawn_history_.begin(), s.pawn_history_.end(), [](std::int16_t v) { return v == 0; });
+    return true;
+  }
+
+  static bool pawn_history_cutoff_update(int& score, int& learned) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    MoveList moves;
+    generate_legal(p, moves);
+    if (!moves.n) return false;
+    const Move first = moves.m[0];
+    Search s;
+    s.pos_ = p;
+    s.keys_.push_back(p.key());
+    s.root_index_ = 0;
+    s.params.pawn_hist = 1;
+    s.apply_params();
+    s.params.hist_gravity = 0;
+    s.params.rfp_max_depth = 0;
+    s.params.futility = 0;
+    s.params.see_prune = 0;
+    s.params.singular = 0;
+    s.params.probcut = 0;
+    s.stop = false;
+    score = s.negamax(1, -10001, -10000, 1, 0);
+    const int pt = type_of(p.piece_on(first.from()));
+    learned = s.pawn_hist_[s.pawn_history_index(pt, first.to())];
+    return true;
+  }
+
   static bool low_ply_order(bool enabled, int ply, int& score, bool& clears) {
     Search s;
     if (!s.pos_.set_fen(Position::START_FEN)) return false;
@@ -188,6 +236,24 @@ int main() {
   check(SearchTestAccess::low_ply_cutoff_update(cutoff_score, learned_low) &&
             cutoff_score > -10000 && learned_low > 0,
         "LowPlyHist learns a positive quiet cutoff through negamax");
+  check(detail::bounded_history_update(16384, 1700, 16384) == 16384 &&
+            detail::bounded_history_update(-16384, -1700, 16384) == -16384,
+        "bounded history gravity update saturates without crossing its limit");
+  int pawn_off = -1, pawn_quarter = -1, pawn_full = -1;
+  bool pawn_cleared = false;
+  check(SearchTestAccess::pawn_history_order(false, 1, pawn_off, pawn_cleared) &&
+            pawn_off == 0 && pawn_cleared,
+        "PawnHist=0 preserves quiet ordering and clear behavior");
+  check(SearchTestAccess::pawn_history_order(true, 1, pawn_quarter, pawn_cleared) &&
+            pawn_quarter == 1000 && pawn_cleared,
+        "PawnHist uses pawn/side/piece/destination with quarter weight");
+  check(SearchTestAccess::pawn_history_order(true, 4, pawn_full, pawn_cleared) &&
+            pawn_full == 4000 && pawn_cleared,
+        "PawnHist weight is independently configurable");
+  int pawn_cut_score = 0, pawn_learned = 0;
+  check(SearchTestAccess::pawn_history_cutoff_update(pawn_cut_score, pawn_learned) &&
+            pawn_cut_score > -10000 && pawn_learned > 0 && pawn_learned <= 16384,
+        "PawnHist learns a bounded quiet cutoff through negamax");
   int low_off = -1, low_root = -1, low_ply1 = -1, low_deep = -1;
   bool low_cleared = false;
   check(SearchTestAccess::low_ply_order(false, 0, low_off, low_cleared) && low_off == 0 && low_cleared,

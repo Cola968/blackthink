@@ -94,3 +94,14 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Added tools/parse_root_trace.py and tests/test_parse_root_trace.py. The parser accepts only complete btroot key/value records, maps alpha/beta to CSV columns, ignores UCI/non-trace lines, and rejects input/output path equality to protect raw logs. It uses only Python's standard library. Parser tests are prepared and **NOT RUN**.
 
 - The parser test is registered as CTest `parse_root_trace`. It is not included in the currently approved focused lease subset (`search|tt_halfmove`); run separately under a later lease.
+
+
+## N7 advanced-search branch update — 2026-12-20 15:10 Europe/Berlin
+
+- Frozen base is now explicitly 0ff228fb1284ce10d11d61c4fe72427ad1642db6 on codex/n7-advanced-search-20261220. No 0.6.0 files or champion artifacts were changed.
+- S04 Pawn History is implemented on this isolated branch and defaults off. PawnHistWeight defaults to 1/4. The table is lazy and private per Search object; memory is 384 KiB per enabled Search object. Unit tests cover disabled score, weights, reset, and a quiet cutoff update. All are **NOT RUN**.
+- New audit/design docs added: ADVANCED-SEARCH-AUDIT.md, SEARCH-TRACE-DESIGN.md, SEARCH-EXPERIMENT-PLAN.md, SEARCH-PERFORMANCE-AUDIT.md, ENGINE-COMPARISON.md.
+- Static audit found no proven default search defect. A state-reset risk remains: EvalFile/EvalMode clear main history, while persistent helper Search objects are not explicitly cleared until/when the next search configures their evaluator. A dedicated SMP UCI regression is needed before repair.
+- Root-effort index still aliases promotion kinds. The ProbCut TT gate is a test candidate, not an established correctness bug.
+- Deep inner-node tracing is specified but not implemented; existing DiagRootTrace covers root moves only.
+- No build, test, engine search, benchmark, match, or training was run. No current lease was available. All runtime and strength statuses remain NOT RUN.

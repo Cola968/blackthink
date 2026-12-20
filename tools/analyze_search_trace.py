@@ -29,10 +29,12 @@ def load_events(path: Path, limit: int = MAX_TRACE_RECORDS,
     events: list[dict[str, Any]] = []
     total_bytes = 0
     with path.open("rb") as source:
-        for line_no in range(1, limit + 2):
+        line_no = 0
+        while True:
             raw_line = source.readline(MAX_TRACE_LINE_BYTES + 1)
             if not raw_line:
                 break
+            line_no += 1
             total_bytes += len(raw_line)
             if total_bytes > max_bytes:
                 raise ValueError(f"{path}:{line_no}: trace exceeds byte limit {max_bytes}")

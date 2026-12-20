@@ -435,6 +435,12 @@ int main() {
         "CorrExcl=0 keeps legacy descendant learning behavior");
   check(!detail::correction_exclusion_allows_update(false, true, true),
         "CorrExcl=1 excludes correction updates in descendant nodes");
+  std::uint64_t normal_lmr_nodes = 0, integer_no_lmr_nodes = 0, fractional_no_lmr_nodes = 0;
+  bool no_lmr_search_parity = false;
+  check(SearchTestAccess::diag_no_lmr_searches(normal_lmr_nodes, integer_no_lmr_nodes,
+                                               fractional_no_lmr_nodes, no_lmr_search_parity) &&
+            no_lmr_search_parity && normal_lmr_nodes < integer_no_lmr_nodes,
+        "DiagNoLMR removes integer and fractional reductions in a full search while normal LMR remains active");
   check(detail::diagnostic_lmr_reduction(3, false) == 3,
         "DiagNoLMR finalizer preserves normal reductions when disabled");
   check(detail::diagnostic_lmr_reduction(3, true) == 0,

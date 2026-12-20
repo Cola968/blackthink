@@ -553,6 +553,7 @@ class Auto:
         G = s.st['gens'][str(k)]; V = s.VARIANTS[G['variant']]; R = s.R
         out = R / f'sp-auto-{k}'; qout = R / f'pack-auto-{k}-q'
         env = {'PYTHONPATH': str(s.native / 'tools')}
+        if not s.stage_ok(G, 'selfplay'): s.check_teacher(k, G)   # right teacher before any selfplay data is produced
         if not s.stage_ok(G, 'selfplay') or not s.stage_ok(G, 'trainpack'):
             if s.free_gb() < 8: raise Blocked(f'free disk space {s.free_gb():.1f} GB < 8 GB')
         # 1 selfplay (resumable; a stale lock may only exist after OUR processes were killed -> clean those first)
@@ -733,7 +734,8 @@ class Auto:
                     ok = ec['mismatches'] == 0 and ec['positions'] > 0 and len(fid) >= 1 and all(binding) and d.get('qat_run') is True
                     why = '' if ok else f'engine {ec} gates {g} qat {d.get("qat_run")}'
                 except Exception as ex: why = f'report incomplete: {ex!r}'  # missing mandatory field -> failure
-            if not ok: C['final'] = 'TECHNICAL'; s.save(); return s.reject(k, C, name, f'export/Q3 gate failed: {why[:200]}', {}, count=False)
+            if not ok: C['final'] = 'TECHNICAL'; s.save(); s.critical(f'{name}: export/Q3 gate failed (invalid net file): {why[:200]}')
+            if False: return s.reject(k, C, name, f'export/Q3 gate failed: {why[:200]}', {}, count=False)
             C['sha256'] = sha(bnn); C['done'].append('export'); s.save()
         cand = {'name': name, 'bnn': str(bnn), 'run': str(run)}
         # 7 fixed-node SPRT vs champion (class H1/H0/INCONCLUSIVE/TECHNICAL; technical -> up to 2 repeats, state file resumes)
@@ -806,6 +808,19 @@ class Auto:
     def block(s, why):
         raise Blocked(why)
 
+    def critical(s, why):
+        """Owner rule 2026-12-20: damaged training data, wrong teacher, invalid net file or faulty checkpoint must STOP the chain safely (no retry, no next generation, no restart by the watchdog).
+        Non-critical technical problems (disk space, selfplay worker failures, test infrastructure) keep the retry/continue behaviour."""
+        msg = f'CRITICAL HALT: {why}'; s.L(msg)
+        (s.A / 'HALT_CRITICAL').write_text(time.strftime('%F %T ') + msg + '\nReview required: fix the cause, then delete auto/HALT_CRITICAL and auto/PAUSE.\n')
+        (s.A / 'PAUSE').write_text('HOLD: ' + msg + ' (delete auto/HALT_CRITICAL and auto/PAUSE after review)')
+        s.st['halted'] = True; s.st['critical'] = {'why': why, 'time': now()}; s.save(); sys.exit(3)
+
+    def check_teacher(s, k, G):
+        ch = s.st['champion']; t = Path(G['teacher'])
+        if not t.is_file(): s.critical(f'gen {k}: teacher net missing: {t}')
+        if G.get('teacher_name') == ch['name'] and ch.get('sha256') and sha(t) != ch['sha256']: s.critical(f'gen {k}: teacher file hash differs from champion {ch["name"]} ({sha(t)[:12]} vs {ch["sha256"][:12]})')
+
     def result(s, k, status, name, ev):
         rec = {'time': now(), 'gen': k, 'candidate': name, 'status': status, 'evidence': ev, 'champion_after': s.st['champion']['name']}
         with (s.A / 'results.jsonl').open('a', encoding='utf-8') as f: f.write(json.dumps(rec) + '\n')
@@ -877,7 +892,9 @@ class Auto:
                 s.gate()
             if str(k) not in s.st['gens']: s.new_gen(k)
             try: s.do_gen(k)
-            except Blocked as e:  # technical failure: retry the resumable stages (3 x, 5 min apart); then skip the generation, NOT counted as sporting rejection
+            except Blocked as e:
+                if re.match(r'(qc gen|mkpack gen|train )', str(e)): s.critical(f'gen {k}: {e}')   # damaged data / faulty checkpoint: halt safely, no retry, no next generation
+                # technical failure: retry the resumable stages (3 x, 5 min apart); then skip the generation, NOT counted as sporting rejection
                 G = s.st['gens'][str(k)]; G['tech_retries'] = G.get('tech_retries', 0) + 1; s.L(f'TECHNICAL failure gen {k}: {e} (retry {G["tech_retries"]}/3)'); s.save()
                 if G['tech_retries'] < 3: time.sleep(120); continue
                 s.result(k, 'TECHNICAL-NOT-COUNTED', f'h512-a{k}', {'why': str(e)})

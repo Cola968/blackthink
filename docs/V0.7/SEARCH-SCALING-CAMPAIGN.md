@@ -2,7 +2,7 @@
 
 Updated: 2026-12-20 13:08 Europe/Berlin  
 Research branch: `codex/n7-capt-history-order-20261220`  
-Current head at this report: `1c266fba268df421961ac41dd653d0cdd9860a8a`  
+Current head at this report: `c021b2dc2b231c7c06e0f2074b28b81efb32a321`  
 Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
 
 ## Candidate status
@@ -53,3 +53,20 @@ Gen13 c0 and the N7-A result (+31.3 Elo [+9.5,+53.3] at 25k nodes, 390 games, si
 ## Ownership and release boundary
 
 All work is on this 0.7.0 research branch. No merge to main, release package change, champion promotion, network change, Lichess deployment, benchmark, SPRT, or training action has occurred.
+
+
+## Update: 13:15 Europe/Berlin — correction modes and trace preparation
+
+- CorrHistMode is exposed as a bounded UCI integer option. Its default remains 0; CorrHist itself still defaults off. Mode 0 preserves the previous all-source formula; modes 1/2/3 select pawn/non-pawn/continuation sources for isolated research. The pawn mode uses the existing side-to-move plus pawn-hash table and adds no storage.
+- CorrExcl now propagates excluded-search context into descendant searches when enabled. With CorrExcl=0, descendants keep legacy learning behavior; the excluded node itself remains excluded as before.
+- DiagRootTrace (default 0) emits bounded UCI info-string records for completed root moves on the main search only. Records include iteration depth/window, position key, move/rank, ordering score, history, capture SEE class, TT hit/bound/depth, static/pruning eval, root reduction, first/final child depth, re-search count, returned score/bound and node delta. With the option off, records are not formatted or emitted. This is root-order/effort evidence, not a full inner-node pruning trace.
+- Added a test for trace silence by default and expected fields when enabled. It is prepared but NOT RUN.
+- Search::clear correction reset coverage is present in tests/test_search.cpp; compile/runtime status is still NOT RUN.
+- No build, test, benchmark, match or training process was started. Window A expired unused. Window B is controlled by Claude's lease holder, as documented in the shared coordination channel.
+
+### Remaining preparation before the bounded lease
+
+1. Read back the exact latest branch files and verify CMake registers test_search and test_tt_halfmove.
+2. Run the tests in one isolated build only after lease readback. If trace compilation fails, correct or revert only the trace candidate first; do not broaden the window.
+3. After the lease: test CorrHist modes only in a fixed-node diagnostic screen; no strength claim from unit tests.
+4. Follow with labeled quiet-defense cases before any ordering/history changes. Pawn History and Low-Ply History are not implemented yet; memory layout and update semantics remain unvalidated.

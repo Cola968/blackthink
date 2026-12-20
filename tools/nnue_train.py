@@ -153,7 +153,13 @@ def decode(rec, arch=1, scheme=0, *, need_classical=True):
         own_king = valid & (typ == 5) & (color == persp.unsqueeze(1))
         ksq = (own_king.long() * sq).sum(1)                       # exactly one own king in every legal position
         ko = ksq ^ (56 * persp)
-        bucket = ((ko >> 3) >> 1) * 2 + ((ko & 7) >> 2)           # 4 rank pairs x 2 board halves; no mirroring (exact A1 widening)
+        if arch == 3:                                             # BT-A3 (N7-A, feature set 3): horizontal king mirroring; src/nnue.cpp king_state() is the reference
+            mir = (ko & 7) >= 4
+            fl = torch.where(mir, 7 - (ko & 7), ko & 7)
+            bucket = ((ko >> 3) >> 1) * 2 + (fl >> 1)             # 4 rank pairs x 2 file pairs (a-b | c-d) of the mirrored king
+            osq = osq ^ (7 * mir.long()).unsqueeze(1)
+        else:
+            bucket = ((ko >> 3) >> 1) * 2 + ((ko & 7) >> 2)       # 4 rank pairs x 2 board halves; no mirroring (exact A1 widening)
         f = bucket.unsqueeze(1) * 768 + rel * 384 + typ * 64 + osq
         return torch.where(valid, f, torch.full_like(code, PAD_KB))
 
@@ -176,7 +182,7 @@ class BTNet(torch.nn.Module):
         g = torch.Generator().manual_seed(seed)
         self.hidden = hidden
         self.arch, self.scheme = arch, scheme
-        nf = NUM_FEATURES_KB if arch == 2 else NUM_FEATURES
+        nf = NUM_FEATURES_KB if arch in (2, 3) else NUM_FEATURES
         self.nf = self.pad = nf
         self.qat = qat
         self.residual = residual  # prediction = classical evaluation + net (experiment H); the exported net is only the residual
@@ -277,6 +283,21 @@ def widen_to_kb(state):
     w = state["ft.weight"]
     out = dict(state)
     out["ft.weight"] = torch.cat([w[:NUM_FEATURES].repeat(KING_BUCKETS, 1), w[NUM_FEATURES:]], dim=0)
+    return out
+
+
+def mirror_init_from_a2(state):
+    """BT-A2 weights -> BT-A3 (N7-A) warm start. A3 bucket (rank pair r, file pair g in {a-b, c-d}) always sees the king mirrored to files a-d and all
+    squares mirrored with it. A2 knew two separate buckets per rank pair: left half (king on a-d, squares as is) and right half (king on e-h).
+    Start every A3 row as the mean of the A2 left-half row and the mirrored A2 right-half row (square index ^ 7), for both file pairs g.
+    This is NOT function preserving (the A2 left/right functions differ), it only gives a sane start; control runs use the same init and data."""
+    w = state["ft.weight"]; out = dict(state); nf = NUM_FEATURES_KB; pad = w[nf:]; body = w[:nf].reshape(KING_BUCKETS, 768, -1).clone(); new = torch.zeros_like(body)
+    idx = torch.arange(768); sq = idx % 64; mir = idx - sq + (sq ^ 7)
+    for r in range(4):
+        left, right = body[r * 2 + 0], body[r * 2 + 1]
+        mean = 0.5 * (left + right[mir])
+        new[r * 2 + 0] = mean; new[r * 2 + 1] = mean
+    out["ft.weight"] = torch.cat([new.reshape(nf, -1), pad], dim=0)
     return out
 
 
@@ -441,9 +462,9 @@ def train(args):
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
            **({"residual": True} if args.residual else {}),
-           **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
+           **({"bucket_scheme": args.bucket_scheme} if args.arch in (2, 3) else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
-           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
+           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch], "device_type": device.type, "torch": str(torch.__version__)}
     # optional, default-off knobs: keys are added only when used so existing run directories keep an identical config
     if getattr(args, "warmup_steps", 0) > 0:
         cfg["warmup_steps"] = args.warmup_steps
@@ -512,9 +533,9 @@ def train(args):
         # Warm start (N3 from N2): weights only, fresh optimizer and schedule. Same checks as Codex' implementation.
         init_state = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
         init_cfg = init_state.get("config", {})
-        want = "BT-A2" if args.arch == 2 else "BT-A1"
+        want = {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch]
         # an A1 checkpoint may seed an A2 net (function-preserving, see widen_to_kb); everything else must match exactly
-        ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0)
+        ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0) or (want == "BT-A3" and init_cfg.get("arch") == "BT-A2")
         if (not ok_arch or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
                 or bool(init_cfg.get("residual")) != bool(args.residual)
                 or init_cfg.get("bucket_scheme", 0) != args.bucket_scheme):
@@ -524,10 +545,12 @@ def train(args):
         model_state = init_state["model"]
         if want == "BT-A2" and init_cfg.get("arch") == "BT-A1":
             model_state = widen_to_kb(model_state)
+        if want == "BT-A3" and init_cfg.get("arch") == "BT-A2":
+            model_state = mirror_init_from_a2(model_state)   # approximate warm start, NOT function preserving (see docstring)
         net.load_state_dict(model_state, strict=True)
         print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
         if getattr(args, "load_init_optimizer", False):
-            if "optimizer" in init_state and not (want == "BT-A2" and init_cfg.get("arch") == "BT-A1"):
+            if "optimizer" in init_state and not (want == "BT-A2" and init_cfg.get("arch") == "BT-A1") and not (want == "BT-A3" and init_cfg.get("arch") == "BT-A2"):
                 opt.load_state_dict(init_state["optimizer"])
                 for grp in opt.param_groups:  # keep this run's decay; lr is set every step from the schedule
                     grp["weight_decay"] = args.weight_decay
@@ -665,7 +688,7 @@ def main():
     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
     p.add_argument("--residual", action="store_true",
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
-    p.add_argument("--arch", type=int, choices=(1, 2), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4)")
+    p.add_argument("--arch", type=int, choices=(1, 2, 3), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4), 3 = BT-A3 (N7-A: same size, horizontal king mirroring)")
     p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2)")
     p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
     p.add_argument("--freeze-teacher-hidden", type=int, default=0,

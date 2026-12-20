@@ -30,12 +30,13 @@ ACC_TERMS, L1_MAX = 40, 128
 class QNet:
     """Quantised network as integer numpy arrays: w0 (768+1 pad row, H) int16, b0 (H), w1 (8, 2H), b1 (8) int32."""
 
-    def __init__(self, w0, b0, w1, b1, provenance=b"\0" * 32, scheme=0):
+    def __init__(self, w0, b0, w1, b1, provenance=b"\0" * 32, scheme=0, mirrored=False):
         self.nf = w0.shape[0]                                   # 768 (BT-A1) or 6144 (BT-A2, king buckets)
         if self.nf not in (nt.NUM_FEATURES, nt.NUM_FEATURES_KB):
             raise ValueError("unsupported feature count")
         self.arch = 2 if self.nf == nt.NUM_FEATURES_KB else 1
         self.scheme = scheme                                    # output-bucket scheme (A2 only; stored in the header flags)
+        self.mirrored = mirrored                                # BT-A3 (N7-A): feature set 3 (horizontal king mirroring); same file size as A2
         self.w0 = np.zeros((self.nf + 1, w0.shape[1]), dtype=np.int64)
         self.w0[:self.nf] = w0
         self.b0, self.w1, self.b1 = b0.astype(np.int64), w1.astype(np.int64), b1.astype(np.int64)
@@ -80,7 +81,7 @@ def write_btnn(q, path):
     assert len(payload) == (2 * q.nf + 34) * q.hidden + 32
     h = bytearray(HEADER)
     a2 = q.arch == 2   # BT-A2: file version 2, arch 2, feature set 2, header flags = output-bucket scheme
-    struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", 2 if a2 else 1, 2 if a2 else 1, 2 if a2 else 1, q.nf, q.hidden, nt.BUCKETS, 1, QA, QB, SCALE,
+    struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", 2 if a2 else 1, 2 if a2 else 1, (3 if getattr(q, "mirrored", False) else 2) if a2 else 1, q.nf, q.hidden, nt.BUCKETS, 1, QA, QB, SCALE,
                      q.scheme if a2 else 0, len(payload))
     h[88:120] = q.provenance
     digest = hashlib.sha256(bytes(h[0:56]) + bytes(h[88:120]) + payload).digest()
@@ -96,7 +97,7 @@ def read_btnn(path):
         raise ValueError("bad magic/size")
     (_, ver, arch, fset, nfeat, H, nb, act, qa, qb, scale, flags, plen) = struct.unpack_from("<4sIIIIIIIiiiIQ", data, 0)
     ok1 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale, flags) == (1, 1, 1, 768, 8, 1, QA, QB, SCALE, 0)
-    ok2 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale) == (2, 2, 2, nt.NUM_FEATURES_KB, 8, 1, QA, QB, SCALE) and flags in (0, 1)
+    ok2 = (ver, arch, nfeat, nb, act, qa, qb, scale) == (2, 2, nt.NUM_FEATURES_KB, 8, 1, QA, QB, SCALE) and fset in (2, 3) and flags in (0, 1)
     if not (ok1 or ok2):
         raise ValueError("unsupported header")
     if H % 16 or not 16 <= H <= 1024 or plen != (2 * nfeat + 34) * H + 32 or len(data) != HEADER + plen or any(data[120:128]):
@@ -109,7 +110,7 @@ def read_btnn(path):
     b0 = np.frombuffer(payload, "<i2", H, o); o += H * 2
     w1 = np.frombuffer(payload, "<i2", nb * 2 * H, o).reshape(nb, 2 * H); o += nb * 2 * H * 2
     b1 = np.frombuffer(payload, "<i4", nb, o)
-    q = QNet(w0, b0, w1, b1, bytes(data[88:120]), scheme=flags if ver == 2 else 0)
+    q = QNet(w0, b0, w1, b1, bytes(data[88:120]), scheme=flags if ver == 2 else 0, mirrored=(ver == 2 and fset == 3))
     q.check_bounds()
     return q
 
@@ -133,7 +134,7 @@ def ref_cp_fen(q, fen):
         import nnue_pack
         board = chess.Board(fen)
         rec = nnue_pack.pack_board(board, 0, nnue_pack.WDL_UNKNOWN, 0)
-        d = nt.decode(torch.from_numpy(np.frombuffer(rec, dtype=np.uint8).copy().reshape(1, 32)), 2, q.scheme, need_classical=False)
+        d = nt.decode(torch.from_numpy(np.frombuffer(rec, dtype=np.uint8).copy().reshape(1, 32)), 3 if getattr(q, "mirrored", False) else 2, q.scheme, need_classical=False)
         return int(quantised_cp_batch(q, d)[0])
     from nnue_features import encode_fen
     f_stm, f_nstm = encode_fen(fen)
@@ -242,18 +243,20 @@ def _export(args):
     cfg = json.loads((run / "config.json").read_text())
     state = torch.load(run / args.checkpoint, map_location="cpu", weights_only=True)
     sd = state["model"]
-    a2 = cfg.get("arch") == "BT-A2"
+    a3 = cfg.get("arch") == "BT-A3"
+    a2 = cfg.get("arch") in ("BT-A2", "BT-A3")
     scheme = cfg.get("bucket_scheme", 0) if a2 else 0
-    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=2 if a2 else 1, scheme=scheme)
+    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=3 if a3 else (2 if a2 else 1), scheme=scheme)
     net.load_state_dict(sd)
     q = quantise({"ft.weight": sd["ft.weight"], "b0": sd["b0"], "w1": sd["w1"], "b1": sd["b1"]}, scheme=scheme)
+    q.mirrored = a3
     q.provenance = bytes.fromhex(cfg["pack_manifest_sha256"])
     digest = write_btnn(q, args.out)
     again = read_btnn(args.out)  # the written file must pass the independent Python loader
     assert np.array_equal(again.w0, q.w0) and np.array_equal(again.w1, q.w1)
     report = {"btnn": str(args.out), "file_sha256": hashlib.sha256(Path(args.out).read_bytes()).hexdigest(), "checksum": digest,
               "hidden": q.hidden, "trained_steps": state["step"], "pack_manifest_sha256": cfg["pack_manifest_sha256"],
-              "arch": "BT-A2" if a2 else "BT-A1", "bucket_scheme": scheme,
+              "arch": "BT-A3" if a3 else ("BT-A2" if a2 else "BT-A1"), "bucket_scheme": scheme,
               "weight_ranges_q": {"l0w": [int(q.w0[:q.nf].min()), int(q.w0[:q.nf].max())], "l0b": [int(q.b0.min()), int(q.b0.max())],
                                   "l1w": [int(q.w1.min()), int(q.w1.max())], "l1b": [int(q.b1.min()), int(q.b1.max())]}}
     val = nt.load_split(args.pack, "validation")

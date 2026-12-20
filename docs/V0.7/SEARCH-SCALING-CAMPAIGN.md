@@ -155,3 +155,9 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Expanded search regression helper to check optional history tables are released on disable and re-enabled zeroed for ContHist, LowPlyHist and PawnHist. NOT RUN.
 - Updated trace-design and performance docs to match the implementation. Python comparer still lacks C++ event emission; no inner-node search tracing has been produced.
 - Trace-tool, test and campaign updates remain isolated on the N7 branch; no runtime has run.
+## 16:00 Europe/Berlin — static test review and LMR finalizer
+
+- Static review caught a misspelled helper method in the helper-history UCI test that would fail compilation. Corrected to the defined helper_histories_clear() method in commit 587e54ba75ed25a2a0ab61fed883cca8f476bc02. The UCI test is still NOT RUN.
+- Centralized final post-calculation LMR modifiers: integer/fractional branches now feed one finalizer for ThreatLMR, GuardRootLMR and DiagNoLMR. Test-first commit 40c17edfd79a9c954124c802b10d7ef46ecb0c57; helper+source commits f653c863d89631da7fe5283ddfd1dc0a21a8c0a1 and 946e89367d3f44d96d8844818da3cf333875ce02. Unit assertions cover raw reductions and modifier precedence; NOT RUN.
+- Trace input validator now also checks optional move type; no parser or CTest execution.
+- MAX_PLY terminal-precedence patch remains statically derived, not reproduced. Source head is newer than prior entry; current branch contains changes only from this isolated research effort and is still unbuilt.

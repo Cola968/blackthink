@@ -5,7 +5,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.analyze_search_trace import first_divergence, load_events, root_move_summary
+from tools.analyze_search_trace import (first_divergence, load_events,
+                                        root_move_summary, validate_output_path)
 
 
 def event(**overrides):
@@ -24,11 +25,9 @@ def event(**overrides):
 
 class TraceCompareTests(unittest.TestCase):
     def test_alignment_ignores_run_local_node_id(self):
-        left = event(node_id=7)
-        right = event(node_id=99)
-        self.assertIsNone(first_divergence([left], [right]))
+        self.assertIsNone(first_divergence([event(node_id=7)], [event(node_id=99)]))
 
-    def test_reports_first_score_or_reduction_divergence_as_noncausal(self):
+    def test_score_or_reduction_divergence_is_noncausal(self):
         left = [event(), event(node_id=10, path=["e2e4", "e7e5", "g1f3"], ply=3, depth=4)]
         right = [event(score=18), left[1]]
         result = first_divergence(left, right)
@@ -36,9 +35,7 @@ class TraceCompareTests(unittest.TestCase):
         self.assertIn("correlation only", result["interpretation"])
 
     def test_reports_move_rank_change(self):
-        left = [event(rank=4)]
-        right = [event(rank=2)]
-        result = first_divergence(left, right)
+        result = first_divergence([event(rank=4)], [event(rank=2)])
         self.assertEqual(result["baseline"]["rank"], 4)
         self.assertEqual(result["candidate"]["rank"], 2)
 
@@ -49,23 +46,32 @@ class TraceCompareTests(unittest.TestCase):
         self.assertEqual(summary["4"]["ordered"], ["e2e4", "d2d4"])
         self.assertEqual(summary["4"]["reference_move"]["rank"], 2)
 
-    def test_rejects_bad_schema(self):
+    def test_rejects_bad_schema_and_non_object(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "trace.jsonl"
             path.write_text(json.dumps({"schema": 2}) + "\n", encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_events(path)
+            path.write_text("[]\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_events(path)
 
-    def test_cli_refuses_to_overwrite_input_trace(self):
-        # The command-line guard is not imported here; compare the canonical path logic
-        # through a tiny subprocess-free check of the paths we pass in this test fixture.
+    def test_enforces_record_cap(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "trace.jsonl"
+            path.write_text(json.dumps(event()) + "\n" + json.dumps(event(node_id=10)) + "\n",
+                            encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "exceeds record limit"):
+                load_events(path, limit=1)
+
+    def test_refuses_to_overwrite_input_trace(self):
         with tempfile.TemporaryDirectory() as temp:
             baseline = Path(temp) / "base.jsonl"
             candidate = Path(temp) / "candidate.jsonl"
-            baseline.write_text(json.dumps(event()) + "\n", encoding="utf-8")
-            candidate.write_text(json.dumps(event(score=23)) + "\n", encoding="utf-8")
-            self.assertEqual(baseline.resolve(), baseline.resolve())
-            self.assertNotEqual(baseline.resolve(), candidate.resolve())
+            output = Path(temp) / "result.json"
+            with self.assertRaisesRegex(ValueError, "must not overwrite"):
+                validate_output_path(baseline, candidate, baseline)
+            validate_output_path(baseline, candidate, output)
 
 
 if __name__ == "__main__":

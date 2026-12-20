@@ -131,3 +131,13 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Memory avoided at default: 1.125 MiB per Search object; up to 18 MiB across 16 objects. No performance claim.
 - Added tests for off/inapplicable/active allocation and release; NOT RUN.
 - Root effort, PawnHist, helper-reset, ContHist memory and trace tool remain unbuilt/unrun. No lease received; no CPU work started.
+
+## 15:22 Europe/Berlin — bounded trace comparison and optional-history release
+
+- Fixed the trace test's Python import path using the same repository-root setup as the existing parser test.
+- Hardened JSONL validation (object/schema/field types, nested TT type), added a hard 100,000-record comparison cap, and moved output-path validation into a testable helper.
+- Changed first-divergence alignment to preserve trace order and repeated signatures (re-searches can repeat a path); it reports missing candidate events as structural divergence. It remains explicitly noncausal. Differing node budgets are surfaced in the report.
+- Added synthetic tests for repeated/missing events, record caps, invalid object/schema, and refusing to overwrite inputs. These tests are **NOT RUN** because this workspace has no Python interpreter and no valid build/test lease was granted.
+- Search::apply_params() now frees ContHist, LowPlyHist and PawnHist vectors when their options are disabled. This avoids stale optional allocations after toggling features; active arrays still allocate lazily. Test checks active allocation followed by release; **NOT RUN**.
+- Latest branch commit: 9cef5c7ef8b952976d6129912e6a8cd94ff48ee6. Source/test/document changes remain on the isolated N7 branch. No build, engine run, benchmark or match was started.
+- Remaining major gap: C++ inner-node trace emission is still **NOT IMPLEMENTED**; the Python comparer alone does not complete the trace facility. No CPU lease is currently documented in this workspace.

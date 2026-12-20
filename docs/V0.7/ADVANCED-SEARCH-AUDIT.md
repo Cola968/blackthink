@@ -1,0 +1,56 @@
+# Advanced Search Audit — N7 research branch
+
+Date: 2026-12-20 (Europe/Berlin)
+Frozen base: 0ff228fb1284ce10d11d61c4fe72427ad1642db6
+Branch: codex/n7-advanced-search-20261220
+Reviewed source head: d24210bcf6cc74af784cc4c150f4d3ea0207b52d
+Release 0.6.0 and its artifacts remain untouched.
+
+Statuses distinguish static source review from executed tests. No build, engine invocation, benchmark, match, or training run has been performed on this branch because no current lease was available.
+
+## Search path inventory
+
+| Area | Current code path | Static finding | Next evidence needed |
+|---|---|---|---|
+| Negamax / PVS | Search::negamax, move loop | First legal move gets full window; later moves get null-window search; alpha raisers can get a full-window search. Stop paths return without storing the current node. | Depth/window-focused runtime differential tests with TT cold and warm. |
+| QSearch | Search::qsearch | Check evasions, stand-pat outside check, tactical continuation and terminal handling are present. QStaleLazy is optional and remains off. | Focused mate/stalemate and legal-evasion tests for each mode. |
+| TT / Rule 50 | TranspositionTable, cutoffs in negamax and qsearch | Entries include a halfmove bucket and mate score conversion. Both paths consult mate usability, but full clock-context semantics still need seeded end-to-end testing. | Execute focused TT regressions under lease; compare h=0/63/94/95 and both mate signs. |
+| RFP | early non-PV pruning in negamax | Static-score cutoff is depth-bounded and has optional improving adjustment. No root-level causal failure established here. | Matched isolated screen after correctness tests. |
+| NMP | null move and optional verification in negamax | Guards include check, depth, material/move-count and halfmove considerations; reduction can be tuned by option. | Zugzwang/control fixtures and isolated paired screen. |
+| ProbCut | capture/QSearch plus reduced verification | Disabled by default. The TT guard is suspicious: it excludes an upper-bound hit below threshold while allowing a lower-bound hit below threshold to fall through. This appears to change whether ProbCut work is tried, not prove ordinary-search unsoundness. | Instrument control flow and add a case demonstrating whether either bound suppresses useful work. |
+| Futility / LMP / SEE | late-move filters in negamax | Node- and move-context-sensitive. Several switches are disabled by default. Checking moves and configured threat exceptions are explicitly guarded in relevant quiet futility path. | Boundary tests for depth, node type, check, promotion, threat and SEE. |
+| LMR | integer/fractional calculation in negamax | Root caps, history, improving, cutnode and threat modifiers are composed before diagnostic_lmr_reduction. Both integer and fractional paths reach the common finalizer. Helper tests do not replace runtime reduction checks. | Verify actual reduced depth with fractional LMR × DiagNoLMR combinations under lease. |
+| Singular Extension | negamax excluded-move search | Excluded context is propagated to descendant calls. No reachable mate-bound multi-cut defect has been demonstrated. | Bound/depth/mate-range test before any change. |
+| Quiet ordering | score_moves, pick, move loop | TT/PV and killers have priority. Ordinary quiet score combines butterfly, optional continuation, optional low-ply and the new pawn-conditioned history. LMR uses sorted legal-move count. | Inner trace then paired fixed-node screen; do not infer defensive intent from move shape. |
+| Capture ordering | score_moves, capture history helper | Negative-SEE class and history contribution remain a stage plus bounded secondary score; default switches remain off. | Integration matrix exists; runtime status NOT RUN. |
+| Correction History | correction, update_correction | Pawn, non-pawn and continuation sources have isolated modes; minor/major and two-move continuation sources remain optional. Updates are guarded against uninformative tactical/bound conditions. | Screen existing modes independently; no new correction source in this change. |
+| Search state / SMP | per-Search arrays, shared TT | Histories are per Search object; helpers share TT but use local histories. Tunable option changes clear main and existing helpers. EvalFile/EvalMode clear the main search; helpers receive the current network next go but their learned histories are not explicitly cleared at that transition. This is a state-reset consistency risk, not proof of wrong move or data race. | Add a multi-thread UCI regression that changes evaluator/network between searches and checks helper reset. |
+| Root effort | root_move_nodes_[from*64+to] | Promotion types with the same from/to map to one effort slot. This collides for optional time management, not legality or TT. | Promotion-specific key and test before production use. |
+
+## S04 Pawn History candidate (implemented, unvalidated)
+
+UCI options: PawnHist (default 0) and PawnHistWeight (default 1, clamped 0–4). This is a quiet move-ordering history, not Pawn Correction History.
+
+Key: side to move × 256 pawn-hash buckets × moving piece type × destination. Source square is omitted to share evidence across same-piece moves to the same target under a matching pawn structure. Hash collision risk is explicit and bounded by an 8-bit pawn bucket; it is a heuristic signal, not position identity.
+
+Memory is 2 × 256 × 6 × 64 × sizeof(int16_t) = 393,216 bytes (384 KiB) per Search object when enabled. Estimated aggregate for 1/2/4/8/16 Search objects: 384 KiB / 768 KiB / 1.5 MiB / 3 MiB / 6 MiB. Allocation is lazy. Disabled mode has no table lookup contribution. Each SMP Search object owns a local vector, cleared by Search::clear; UCI tunable changes clear main/helpers.
+
+Learning occurs on quiet beta cutoffs: reward the cutoff move and apply a gravity-bounded malus to prior tried quiets. Weight changes ordering score only, not evaluation or pruning.
+
+Risks: pawn-bucket collisions; history may become stale after a network change if helper histories survive the transition; possible correlation with butterfly/continuation history; behavior in singular excluded searches should be measured. No test or Elo result is claimed.
+
+## Concrete findings versus open hypotheses
+
+- Confirmed by source inspection: S04 is default-off and lazy allocated; option is advertised with bounded range; lookup is only in quiet score branch; updates are limited to quiet cutoff learning and gravity-bounded; each Search object owns a separate vector.
+- Not runtime confirmed: buildability, test behavior, default binary parity, memory behavior on Windows, UCI option application, NPS cost, fixed-node effect, time-control effect.
+- Open review issue: helper history reset after EvalFile/EvalMode transition. Needs a test before repair.
+- Open algorithm hypothesis: pawn-structure-conditioned quiet history can make ordering more transferable than a from/to-only table; only paired searches can support that.
+- No search defect proven for TT/Rule-50, singular multi-cut, ProbCut, QSearch or PVS.
+
+## Immediate ordered work
+
+1. Obtain an actual build/fixed-node lease for this branch; run existing CTest search and UCI checks.
+2. Add/execute helper-history reset UCI regression; make a minimal correction only if reproduced.
+3. Build the separately compiled, bounded inner-node trace path; compare trace-off default parity.
+4. Validate PawnHist default parity and update/reset tests, then a small single-option screen.
+5. Keep PawnHist, ContHist, LMR and later candidates isolated until screen and independent confirmation.

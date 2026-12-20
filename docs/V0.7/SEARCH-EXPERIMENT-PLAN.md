@@ -38,3 +38,21 @@ No network changed or bundled. No current N7 lease; runtime rows are NOT RUN.
 | ID | Hypothesis | Status/default | Regression | Build/runtime | Decision |
 |---|---|---|---|---|---|
 | S00 | Helper Search objects outlive individual searches; evaluator changes must clear their private histories to prevent old-network ordering state carrying into the next network. | IMPLEMENTED on N7 branch; affects only evaluator changes | test_uci seeds helper history and asserts clear after EvalFile and EvalMode; tests restore evaluator mode after check. | NOT RUN | Functional fix is statically justified; hold pending focused CTest. No Elo claim. |
+
+
+## Full one-factor candidate index
+
+| ID | Hypothesis / scope | Status | Default | Storage | Technical test state | Strength state |
+|---|---|---|---|---:|---|---|
+| S00 | Reset persistent helper histories when evaluator identity/mode changes | IMPLEMENTED | N/A (lifecycle fix) | none added | test-first UCI test added; NOT RUN | no strength claim |
+| S01 | Capture History as an in-stage secondary score while preserving BadCaptOrder class | Existing on frozen base | CaptHist=0, BadCaptOrder=0 | existing arrays | source and integration matrix present; NOT RUN on this branch | no result inherited without exact manifest |
+| D01 | DiagNoLMR after integer/fractional modifiers | Existing on frozen base | off | none | helper test present; end-to-end LMR matrix NOT RUN | diagnostic only |
+| S02 | Isolated Correction History source modes | Existing on frozen base | CorrHist=0 | existing arrays | source update/read tests present; NOT RUN | prior ContHist SPRT remains INCONCLUSIVE |
+| S04 | Pawn-structure-conditioned quiet move ordering history | IMPLEMENTED | PawnHist=0 | +384 KiB per enabled Search | tests added; NOT RUN | no screen |
+| S05 | Low-ply quiet ordering history | Existing on frozen base | LowPlyHist=0 | +32 KiB/Search when enabled | tests present; NOT RUN | no screen |
+| S06 | Context-sensitive LMR | Existing modifiers; no new candidate | existing options off as configured | no new | integer/fractional interaction coverage incomplete; NOT RUN | no new result |
+| S07 | 1/2-ply Continuation History | Existing option-backed | ContHist=0 | existing table | index/update source-reviewed; stronger isolation tests needed | old ~−2.6 Elo result is INCONCLUSIVE |
+| D02 | Deep inner-node causal trace | Python comparer + schema IMPLEMENTED; C++ emitter NOT IMPLEMENTED | absent | bounded target proposed | synthetic tests registered; NOT RUN | not applicable |
+| T01 | Low-clock TT cross-context ordinary bounds | audit risk only | existing bucketing | none | current seeded mate suite exists; actual counterexample absent | no conclusion |
+
+No candidate is promoted. Candidate rows represent research status, not approved 0.7 defaults.

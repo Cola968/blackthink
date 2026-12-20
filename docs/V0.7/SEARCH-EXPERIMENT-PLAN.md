@@ -99,3 +99,8 @@ N7 now registers the option and has a test for advertisement and 0→1→0 assig
 | D04 DiagNoNMP / DiagNoTTCut UCI reachability | Existing internal switches must be reachable by UCI test manifests to isolate NMP and TT-cut effects. | IMPLEMENTED on N7; both default 0. | test_uci.cpp checks advertised defaults and 0→1→0 assignment. | NOT RUN (toolchain/lease unavailable). | Diagnostic access only; no Elo claim. |
 
 Implementation: UCI regression `8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`; registry fix `8551ee4ac3ec35d590e99dcc167de75292f54c8e`. Six unregistered non-diagnostic thresholds remain unclassified as intentional internal parameters; no change made.
+
+
+| S07-4 ContHist4 | The existing 4-ply continuation table was compile-time disabled; expose it as an isolated ablation to test whether longer move context improves quiet ordering after 1/2-ply ContHist is controlled. | IMPLEMENTED on N7; ContHist4=0, requires ContHist=1. | UCI 0→1→0 plus storage-size, lookup-at-fourth-ply, shrink/reset tests. | NOT RUN (no toolchain/lease). | Adds one 12×64×12×64 int16 table = 1.125 MiB per Search while enabled; no measured NPS/Elo. |
+
+Implementation sequence: UCI test `1fa1e27d8ccb487122105b17da87216026d2861e`; runtime-selectable field and size-safe table allocation `52392896ccd70967eeb101b6cbe4df5ac9759db0`, `56f67396c2ab6e78874ea476c3650a3e91d078be`; UCI registration `922cab4c159df7b69797ce5b689794a48df6b27b`; direct storage/lookup test `d2c0b74336a78d4b8dcd3730933ecdfe8ee7b3e0`. Changing ContHist4 while ContHist is active resizes and clears the table to prevent stale/incompatible learned state.

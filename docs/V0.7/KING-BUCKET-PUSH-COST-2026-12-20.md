@@ -2,6 +2,7 @@
 
 ## Candidate
 - Branch: `codex/n7-king-bucket-update-20261220`
+- Exact parent baseline before the test-first patch: `fdcf67dd52decd94626e7e5922e04432d3872471`
 - Test-first commit: `a44370cbcfa64b7a8ca7316151a219a6ab2fd611`
 - Test accounting/setup corrections: `44c1960e19ff6da9825ba04f6371083b649ffe15`, `0d99fc658b3bec57913d29712f82d4f935573d2d`, `f86e6e7b4e48b2ae7ccc5dcd6391268ef93cb658`
 - Implementation: `ac30e960ecdaf75c8274a538d60ac2c3a469c43f`
@@ -45,4 +46,4 @@ On an immutable current N7 source checkout and an explicit `cpu_fixed` lease, us
 The next required input is Claude's lease readback (owner, start/end, CPU units, scope) plus confirmation that this isolated branch can be built without touching the active fixed-node screen binary.
 
 ## Prepared A/B procedure
-The existing `tests/bench_nnue_a2.cpp` exercises H128/H256/H512, an exactly widened A2 net, and reports NPS plus Finny refresh rate. Its current aggregation selects the best of three runs, so it is only a smoke/rough screen and should not be used alone as a stable speed estimate. For this code change, compile that same benchmark from the parent and candidate revisions with one toolchain/configuration, then run each binary serially in paired randomized order (at least five paired process runs). Use `A2 + Finny` as the treatment and the unchanged `A1` row as an internal control. Preserve the full output and summarize per-row medians and dispersion across process runs. The benchmark uses synthetic networks and depth-limited search, so follow with exact fixed-node search parity using the same real network when authorized. Do not use any of these commands until a dedicated lease explicitly permits benchmarking.
+The existing CMake target `bench_nnue_a2` (`tests/bench_nnue_a2.cpp`, not a CTest) exercises H128/H256/H512, an exactly widened A2 net, and reports NPS plus Finny refresh rate. Its current aggregation selects the best of three runs, so it is only a smoke/rough screen and should not be used alone as a stable speed estimate. For this code change, compile that same benchmark from the parent and candidate revisions with one toolchain/configuration, then run each binary serially in paired randomized order (at least five paired process runs). Use `A2 + Finny` as the treatment and the unchanged `A1` row as an internal control. Preserve the full output and summarize per-row medians and dispersion across process runs. The benchmark uses synthetic networks and depth-limited search, so follow with exact fixed-node search parity using the same real network when authorized. Do not use any of these commands until a dedicated lease explicitly permits benchmarking.

@@ -1,8 +1,8 @@
 # Blackthink 0.7 Search Scaling Campaign
 
-Updated: 2026-12-20 16:55 Europe/Berlin  
+Updated: 2026-12-20 17:00 Europe/Berlin  
 Research branch: `codex/n7-advanced-search-20261220`  
-Source/test/tool head before this status-only commit: `6d332ab93886fe1dd1db6838fe2e0d4e9cde4977`  
+Source/test/tool head before this documentation commit: `2905ad9e313b5c03a3a294520162615156fd39a7`  
 Frozen comparison baseline: regression-test commit `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; no 0.6.0 release files or network assets modified.
 
 ## Candidate status
@@ -235,3 +235,8 @@ Static audit found the optional ProbCut suppression predicate treated a low lowe
 ## Lease-scope check — 2026-12-20 16:55 Europe/Berlin
 
 - Current `CMakeLists.txt` registers restricted tests named `sprt`, `nnue_train`, and `nnue_datagen_native`. Therefore the planned lease must select only `search`, `uci`, `tt_halfmove`, and optionally `search_trace_compare`; unfiltered CTest is not authorized by the current window. This was sent append-only to Claude and read back at coordination blob `da9c79e7ca2eff81b88cc40fdbd760978e6aac5f` (commit `8920d7107d489ee78875646a73d8e76ca7d667e4`). No test was started by Codex.
+
+
+## DiagNoLMR regression refinement — 2026-12-20 17:00 Europe/Berlin
+
+- Strengthened `tests/test_search.cpp` to assert that integer and fractional LMR tables both request a positive reduction at depth 5 / move index 3 before comparing full-search results with `DiagNoLMR=1`. This reduces the chance of a vacuous parity pass; it still does not count executed LMR events. Commit: `2905ad9e313b5c03a3a294520162615156fd39a7`. **NOT RUN**.

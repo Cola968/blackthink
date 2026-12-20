@@ -284,6 +284,17 @@ int main() {
         "DiagNoLMR finalizer preserves normal reductions when disabled");
   check(detail::diagnostic_lmr_reduction(3, true) == 0,
         "DiagNoLMR finalizer removes integer or fractional reduction when enabled");
+
+  // Root effort is keyed by the full promotion choice, not only from/to.
+  const Move promo_n(48, 56, PROMO_N), promo_b(48, 56, PROMO_B);
+  const Move promo_r(48, 56, PROMO_R), promo_q(48, 56, PROMO_Q);
+  check(detail::root_effort_index(Move(48, 56, QUIET)) != detail::root_effort_index(promo_n) &&
+            detail::root_effort_index(promo_n) != detail::root_effort_index(promo_b) &&
+            detail::root_effort_index(promo_b) != detail::root_effort_index(promo_r) &&
+            detail::root_effort_index(promo_r) != detail::root_effort_index(promo_q),
+        "root-effort indices distinguish a move from all four promotion types");
+  check(detail::root_effort_index(Move(48, 56, PROMO_CAP_Q)) == detail::root_effort_index(promo_q),
+        "quiet and capture promotions to the same piece share one root decision index");
   // Correction-source modes update only the selected source. Mode 0 is the legacy all-source path.
   constexpr int expected[4][3] = {{1, 2, 1}, {1, 0, 0}, {0, 2, 0}, {0, 0, 1}};
   for (int mode = 0; mode < 4; ++mode) {

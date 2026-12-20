@@ -9,9 +9,10 @@ import argparse, json, math, re, statistics as stt
 from pathlib import Path
 import numpy as np
 # ---- references: ONLY CCRL Blitz (list 2026-12-12, read from computerchess.org.uk/ccrl/404/rating_list_all.html, unsuffixed row = 1 CPU assumed). verbatim = row read in page text.
-REF = {'stash-33': (3273, 14, 'verbatim'), 'zangdar-2.30': (3288, 16, 'verbatim'), 'drofa-4.1.0': (3287, 10, 'verbatim'), 'princhess-0.19.0': (3285, 14, 'verbatim'),
+REF = {'stash-33': (3273, 14, 'verbatim'), 'stash-30': (3153, 16, 'verbatim'), 'zangdar-2.30': (3288, 16, 'verbatim'), 'drofa-4.1.0': (3287, 10, 'verbatim'), 'princhess-0.19.0': (3285, 14, 'verbatim'),
        'blackmarlin-5.0': (3283, 14, 'verbatim'), 'cadie-2.1': (3283, 11, 'verbatim')}
-UNVERIFIED = {'stash-37': 'summary only 3419+/-11 (outside 2950-3400)', 'stash-30': 'summary only 3153+/-16', 'stash-25': 'no value found', 'koivisto-8.0': 'summary only 3592+/-10 (outside band)'}
+UNVERIFIED = {'stash-37': 'verbatim 3419+/-11 but OUTSIDE the 2950-3400 band (sensitivity only)', 'stash-25': 'no value found (not in the part of the list read)', 'koivisto-8.0': 'verbatim 3592+/-10 (1 CPU) but far OUTSIDE the band; score 8 % = saturated (sensitivity only)'}
+OUT_OF_BAND = {'stash-37': (3419, 11), 'koivisto-8.0': (3592, 10)}
 STASH = {'stash-33', 'stash-37', 'stash-30', 'stash-25'}
 E = lambda d: 1 / (1 + 10 ** (-d / 400)); LOGIT = lambda s: 400 * math.log10(s / (1 - s))
 def load(dirs):
@@ -78,6 +79,8 @@ def main():
         for H in (3100, 3150, 3200, 3250, 3300, 3350, 3400):
             z = (Rh - H) / sdt; p = math.erfc(abs(z) / math.sqrt(2)); md.append(f"| {H} | {z:+.2f} | {p:.4f} | {math.exp(-z*z/2):.4f} |")
         md += ['']
+        if 'stash-37' in G:
+            v3 = ver + ['stash-37']; R3 = solve([sum(sum(p['pts']) for p in G[x]) for x in v3], [2 * len(G[x]) for x in v3], [REF[x][0] if x in REF else OUT_OF_BAND[x][0] for x in v3]); md += ['### Sensitivity: adding Stash 37.0 (verbatim 3419, outside the requested band)', '', f'- R with Stash 37 included: {R3:.2f} ({R3-Rh:+.2f} vs main)', '']
         # leave-one-out
         md += ['### Sensitivity: leave one reference out', '', '| removed | R | change |', '|---|---|---|']
         for e in ver:

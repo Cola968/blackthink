@@ -1077,3 +1077,11 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 - Static refinement, not a confirmed engine bug: the TT aliases all halfmove clocks 0..63. At h=63, 37 consecutive reversible halfmoves reach the current draw check; at h=0, 100 are needed. Extensions and check-evasion QSearch can alter the effective path; zeroing moves reset the clock. This gives a concrete test condition, not proof of wrong output.
 - To reproduce, populate an entry via a real search from one clock context, replay the same board at the opposite low clock through the real TT cutoff, and compare score/best move with a cold search in both directions. An arbitrary seeded score only proves gate reachability. Keep bucket policy unchanged absent that counterexample and measured TT-hit/speed costs.
 - Latest N7 head: `7479cba5df232c9dd450c1b7b443de9cbf479c0b`; frozen merge-base 0ff228fb1284ce10d11d61c4fe72427ad1642db6. No lease/ack or runtime tests as of this append.
+
+
+## Codex static registry audit — additional diagnostic switches
+
+- A static cross-check of 55 integer SearchParams defaults against UCI tunables found 49 registered. `DiagNoNMP` and `DiagNoTTCut` were missing from UCI despite active consumers; their defaults are off.
+- Added test-first UCI coverage for advertisement and 0→1→0 assignment (`8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`), then registered both switches (`8551ee4ac3ec35d590e99dcc167de75292f54c8e`). These are diagnostic-access fixes only. NOT RUN; no toolchain/lease.
+- Six remaining unregistered members are thresholds (QDelta margin, HistPrune margin, singular depth/margin, ProbCut margin, hindsight margin). No changes made; their internal-only status needs historical-manifest review.
+- Current research branch head: `25e81a44b7a0557491aa6012d11446f4b2183182`; still on N7, no main/release edit. The requested exclusive build/CTest window has not been granted/read back.

@@ -194,3 +194,10 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 A non-mutating PATH check in this sandbox found no `cmake`, C++ compiler (`clang++`/`g++`), Ninja, or Python executable. `py -0p` reports no installed Python interpreter. This check is not a build and does not establish that the user's host lacks these tools; it only describes this Codex workspace.
 
 CMake currently requires Python3 at configure time. The next valid lease therefore needs a confirmed host/toolchain path before its 600-second window starts. With that path available, intended scope is configure a clean research build, compile only `test_search`, `test_uci`, and `test_tt_halfmove`, then run those CTests plus `search_trace_compare` serially if Python is available. Do not start a match, bench, fixed-node screen, or time-control test in that window. If toolchain readback fails, stop and release immediately rather than changing global configuration.
+
+
+## Diagnostic option cross-check (2026-12-20)
+
+Static inventory of 55 integer SearchParams defaults against UCI tunables found 49 registered. Besides the previously identified DiagNoLMR issue, DiagNoNMP and DiagNoTTCut were also unregistered despite active search consumers. Test-first UCI coverage was added (`8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`); the two default-off options were then registered (`8551ee4ac3ec35d590e99dcc167de75292f54c8e`). This enables diagnostic manifests but does not alter default search. Test/build status: **NOT RUN**.
+
+Six non-diagnostic thresholds remain internal to SearchParams (qdelta/hist-prune margins, singular depth/margin, ProbCut margin, hindsight margin). No change was made; compare the historical manifests before deciding whether any should be tunable.

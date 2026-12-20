@@ -75,3 +75,9 @@ Baseline keyed effort by from*64+to, so underpromotions and queen promotion shar
 - Added direct private-path regression cases for checkmate at halfmove 100, stalemate, and a non-terminal halfmove-100 position in both qsearch and negamax. Tests are registered in the existing search executable, but **NOT RUN**.
 - Minimal code change at src/search.cpp lines 297 and 457: at MAX_PLY, first check whether any legal move exists; return mate if checked with no moves, else stalemate draw; then apply halfmove>=100 draw; otherwise retain the safety-horizon evaluation (zero while checked).
 - This only changes behavior at the recursion guard. Functional correctness and absence of search-strength effect are not runtime-established. Validate the FENs and test at the next focused CTest lease before classifying as confirmed.
+
+## LMR finalizer consolidation (implemented, NOT RUN)
+
+- Integer and fractional base/History/Improving/Cutnode reductions still compute in their existing branches. A shared constexpr finalizer now applies ThreatLMR, GuardRootLMR and DiagNoLMR exactly once after either calculation path.
+- Added helper-level tests spanning raw reductions 0/1/2/7 and the threat/root modifier combinations; DiagNoLMR must always force the final reduction to zero. Separate assertions check ThreatLMR's >=2 condition and root-only cap.
+- This reduces code-path divergence risk but does not prove that the private LMR code path reaches this finalizer in a runtime build. CTest is NOT RUN; no behavior or Elo claim.

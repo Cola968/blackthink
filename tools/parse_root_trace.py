@@ -53,6 +53,8 @@ def main() -> int:
     parser.add_argument("input", help="UCI log file, or - for stdin")
     parser.add_argument("-o", "--output", default="-", help="CSV output path (default: stdout)")
     args = parser.parse_args()
+    if args.input != "-" and args.output != "-" and Path(args.input).resolve() == Path(args.output).resolve():
+        parser.error("input and output paths must differ")
     source = sys.stdin if args.input == "-" else Path(args.input).open(encoding="utf-8", errors="replace")
     destination = sys.stdout if args.output == "-" else Path(args.output).open("w", newline="", encoding="utf-8")
     try:

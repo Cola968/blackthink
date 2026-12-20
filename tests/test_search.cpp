@@ -110,7 +110,7 @@ struct SearchTestAccess {
     s.apply_params();
     const Move target = parse_uci_move(s.pos_, "g1f3");
     if (target == Move()) return false;
-    const std::size_t index = [&](int ply) {
+    auto index = [&](int ply) {
       return (((std::size_t(ply) * 2 + std::size_t(WHITE)) * 64 + target.from()) * 64) + target.to();
     };
     s.low_ply_history_[index(0)] = 4000;

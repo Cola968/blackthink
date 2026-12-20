@@ -31,3 +31,10 @@ No network changed or bundled. No current N7 lease; runtime rows are NOT RUN.
 - Quiet moves only. History is ordering only, not evaluation/pruning.
 - Updates are a gravity-bounded cutoff reward and previous-quiet malus; score contribution uses integer weight/4.
 - Option changes and new-game clear behavior should be verified. No strength result is claimed.
+
+
+## S00 SMP evaluator-transition reset regression
+
+| ID | Hypothesis | Status/default | Regression | Build/runtime | Decision |
+|---|---|---|---|---|---|
+| S00 | Helper Search objects outlive individual searches; evaluator changes must clear their private histories to prevent old-network ordering state carrying into the next network. | IMPLEMENTED on N7 branch; affects only evaluator changes | test_uci seeds helper history and asserts clear after EvalFile and EvalMode; tests restore evaluator mode after check. | NOT RUN | Functional fix is statically justified; hold pending focused CTest. No Elo claim. |

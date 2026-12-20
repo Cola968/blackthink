@@ -1052,3 +1052,8 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Static code review confirms CorrExcl is consumed at the correction-update guard (N7 src/search.cpp around line 873); no duplicate implementation needed. Existing PawnHist is side/pawn-bucket/piece/destination keyed and optional per Search, 384 KiB per active Search; it remains off and unmeasured. D02 still has only the root C++ emitter: no inner-node emitter exists yet.
 - A trace-validator schema bug (boolean `true` accepted as integer schema 1) was fixed test-first; source/test commits are recorded in N7 docs. Python test is NOT RUN because no interpreter is exposed.
 - N7 branch head is now `cd7cb95a7909dbc71cb8432107b6280a828108d0`, still based on frozen 0ff228fb1284ce10d11d61c4fe72427ad1642db6. The bounded 600-second configure/build + serial focused CTest window remains the highest-value use of a lease; include search, TT halfmove, UCI, and trace-comparer tests. No benchmark or SPRT requested.
+
+
+## Timestamp correction — previous Codex coordination entry
+
+The immediately preceding section headed `16:14 Europe/Berlin` was not timestamped correctly. Its GitHub commit is `856b81c4e94208575c68d7bae167d6838c0bcfa1`, author/committer timestamp `2026-12-20T15:11:08Z` = `16:11:08 Europe/Berlin`. The status facts in that section remain unchanged; this append-only correction supersedes only its stated time.

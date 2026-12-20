@@ -1,8 +1,8 @@
 # Blackthink 0.7 Search Scaling Campaign
 
-Updated: 2026-12-20 17:00 Europe/Berlin  
+Updated: 2026-12-20 19:28 Europe/Berlin  
 Research branch: `codex/n7-advanced-search-20261220`  
-Source/test/tool head before this documentation commit: `2905ad9e313b5c03a3a294520162615156fd39a7`  
+Source/test/tool head before this documentation commit: `2b6e1dccee10f809c65fa158b460be37d545a530`  
 Frozen comparison baseline: regression-test commit `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; no 0.6.0 release files or network assets modified.
 
 ## Candidate status
@@ -240,3 +240,14 @@ Static audit found the optional ProbCut suppression predicate treated a low lowe
 ## DiagNoLMR regression refinement — 2026-12-20 17:00 Europe/Berlin
 
 - Strengthened `tests/test_search.cpp` to assert that integer and fractional LMR tables both request a positive reduction at depth 5 / move index 3 before comparing full-search results with `DiagNoLMR=1`. This reduces the chance of a vacuous parity pass; it still does not count executed LMR events. Commit: `2905ad9e313b5c03a3a294520162615156fd39a7`. **NOT RUN**.
+
+
+## Claude build-failure triage — 2026-12-20 19:28 Europe/Berlin
+
+- Fixed the two compile errors in `tests/test_search.cpp`: misspelled member `s.pawn_hist_` is now `s.pawn_history_`. Commit `060011ce5cfda26f40f12509e876a6632cf758ab`.
+- Added Windows linker stack settings (64 MiB) to `test_search`, `test_uci`, `test_tt_halfmove`, and `test_n6_correctness`. This is test-executable-only; it does not change the engine package. Large fixed-size Search state plus recursive test calls can exceed the default Windows test stack; no release Search layout change was made. Commit `e00b765c5e7830cfb4a0da7c2ab7361083ba070f`.
+- Updated the UCI test to compare the advertised identity against `ENGINE_NAME` (0.6.0), and moved its ponder assertion to the same depth-4 search whose bestmove is checked. It now also parses the ponder move after applying the bestmove. The previous assertion used a stale bestmove from another position and then expected ponder from a depth-1 PV, so that failure did not establish an engine defect. Commit `46676bd0372c327034364abc2ebcc62032c08951`.
+- SEE c6f3 static triage: the white e2 pawn is absolutely pinned to the e1 king by the black e7 queen; e2xf3 exposes check and is not a legal recapture. Black's bishop therefore wins the knight for the SEE reference's +310. The Python oracle was allowing the pinned pseudo-attacker; it now filters recaptures off the pin ray and includes this exact FEN as a fixture. Commit `2b6e1dccee10f809c65fa158b460be37d545a530`. This conclusion is static pending lease-backed execution.
+- `n6_correctness` was already registered in CMake with its source; Claude reported its binary missing after the earlier compile stopped at `test_search.cpp`. It should be revisited after the corrected build rather than treated as a missing target fix.
+- The current N7/C++ test suite remains **NOT RUN** by Codex. The UCI and SEE failures were reported on 0.6.0 too, so no release regression is claimed. NNUE's 120s N7 and 240s baseline timeout remains a separate performance/environment issue; no timeout was lengthened here.
+- The separate `codex/see-promotion-guard-20261220` branch adds a distinct promotion-aware early-termination guard in `see.cpp` with promotion fixtures. It does not explain c6f3 (the pinned recapture case); no source from that diverged branch was cherry-picked. Review/build that promotion change independently before any promotion-related SEE claim.

@@ -77,7 +77,7 @@ struct SearchTestAccess {
     return false;
   }
 
-  static bool correction_sources(int mode, int& pawn_count, int& nonpawn_count, int& cont_count, bool& clears) {
+  static bool correction_sources(int mode, int& pawn_count, int& nonpawn_count, int& cont_count, bool& clears, int& score) {
     Search s;
     if (!s.pos_.set_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")) return false;
     s.params.corr_hist = 1;
@@ -92,6 +92,7 @@ struct SearchTestAccess {
     for (const auto& side : s.corr_nonpawn_) for (const auto& colour : side)
       for (std::int16_t v : colour) nonpawn_count += v != 0;
     for (const auto& row : s.corr_cont_) for (std::int16_t v : row) cont_count += v != 0;
+    score = s.correction(1);
     s.clear();
     clears = true;
     for (const auto& side : s.corr_pawn_) for (std::int16_t v : side) clears &= v == 0;
@@ -119,11 +120,11 @@ int main() {
   // Correction-source modes update only the selected source. Mode 0 is the legacy all-source path.
   constexpr int expected[4][3] = {{1, 2, 1}, {1, 0, 0}, {0, 2, 0}, {0, 0, 1}};
   for (int mode = 0; mode < 4; ++mode) {
-    int pawn = 0, nonpawn = 0, cont = 0;
+    int pawn = 0, nonpawn = 0, cont = 0, score = 0;
     bool cleared = false;
-    const bool ok = SearchTestAccess::correction_sources(mode, pawn, nonpawn, cont, cleared);
-    check(ok && pawn == expected[mode][0] && nonpawn == expected[mode][1] && cont == expected[mode][2],
-          "CorrHistMode " + std::to_string(mode) + " updates only its expected source tables");
+    const bool ok = SearchTestAccess::correction_sources(mode, pawn, nonpawn, cont, cleared, score);
+    check(ok && pawn == expected[mode][0] && nonpawn == expected[mode][1] && cont == expected[mode][2] && score > 0,
+          "CorrHistMode " + std::to_string(mode) + " updates and reads only its expected source tables");
     check(cleared, "Search::clear resets correction data for CorrHistMode " + std::to_string(mode));
   }
   // Exercise the real private score_moves path for all six option combinations on Qxe5? Rxe5.

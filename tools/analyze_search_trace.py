@@ -123,6 +123,12 @@ def first_divergence(left: list[dict[str, Any]], right: list[dict[str, Any]]) ->
     return None
 
 
+def unmatched_signature_count(left: list[dict[str, Any]], right: list[dict[str, Any]]) -> int:
+    left_counts = Counter(signature(event) for event in left)
+    right_counts = Counter(signature(event) for event in right)
+    return sum((left_counts - right_counts).values())
+
+
 def root_move_summary(events: list[dict[str, Any]], reference_move: str | None) -> dict[str, Any]:
     moves = [e for e in events if e["ply"] == 0 and e["event"] == "move" and e.get("move")]
     by_iteration: dict[int, list[dict[str, Any]]] = {}
@@ -172,8 +178,8 @@ def main() -> int:
               "baseline": summarize(left, args.baseline_budget, args.reference_move),
               "candidate": summarize(right, args.candidate_budget, args.reference_move),
               "first_common_divergence": first_divergence(left, right),
-              "unmatched_baseline_signatures": len({signature(e) for e in left} - {signature(e) for e in right}),
-              "unmatched_candidate_signatures": len({signature(e) for e in right} - {signature(e) for e in left}),
+              "unmatched_baseline_signatures": unmatched_signature_count(left, right),
+              "unmatched_candidate_signatures": unmatched_signature_count(right, left),
               "budgets_match": args.baseline_budget == args.candidate_budget,
               "causality_warning": "Trace divergence is not proof of cause. Require a controlled intervention and free-root result at the original budget; differing budgets are not a controlled comparison."}
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -54,6 +54,9 @@ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_
 constexpr int diagnostic_lmr_reduction(int reduction, bool no_lmr) noexcept {
   return no_lmr ? 0 : reduction;
 }
+constexpr bool correction_exclusion_allows_update(bool has_excl, bool excluded_line, bool corr_excl) noexcept {
+  return !has_excl && !(corr_excl && excluded_line);
+}
 }  // namespace detail
 
 struct SearchParams {
@@ -152,7 +155,7 @@ class Search {
 
  private:
   friend struct SearchTestAccess;
-  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
+  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1, bool excluded_line = false);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply

@@ -76,3 +76,12 @@ No candidate is promoted. Candidate rows represent research status, not approved
 - S02-M CorrCont2 remains lazily allocated only for CorrHist mode0 and the option on, then released when inactive. No behavior changes intended.
 - D02 Python tool/test is implemented with record-order/duplicate-aware structural comparison, 100,000-record cap and input overwrite protection. C++ inner trace emitter is still NOT IMPLEMENTED, so no engine trace can yet be generated from this branch.
 - Runtime/build/screen statuses remain NOT RUN. The next valid lease should spend its first 600 seconds on configure/build and targeted CTest (search, UCI, TT halfmove, trace comparer), with no match or benchmark.
+
+
+## Diagnostic accessibility candidate
+
+| ID | Hypothesis | Status/default | Regression | Build/runtime | Strength |
+|---|---|---|---|---|---|
+| D03 DiagNoLMR UCI | The diagnostic switch must be settable through the same UCI path used by experiment manifests; otherwise a requested no-LMR ablation can silently remain at default. | IMPLEMENTED on N7; default 0, range 0..1. | UCI advertisement plus 0→1→0 assignment assertions added in test_uci.cpp. | NOT RUN (no lease). | Diagnostic access only; no Elo claim. |
+
+Implementation: UCI test commit 589b15b12b9ec929c2cde7dfa700944309ae2be4; registration commit 13b696dbd530d8a8158e1d50616e4c7c11535bc4. Any older experimental conclusion that relied on this UCI name remains unclassified until its exact transcript/manifest is audited.

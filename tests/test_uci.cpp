@@ -37,6 +37,7 @@ struct UciTestAccess {
   static int diag_no_lmr(const Uci& uci) { return uci.search_.params.diag_no_lmr; }
   static int diag_no_nmp(const Uci& uci) { return uci.search_.params.diag_no_nmp; }
   static int diag_no_ttcut(const Uci& uci) { return uci.search_.params.diag_no_ttcut; }
+  static int cont4(const Uci& uci) { return uci.search_.params.cont4; }
   static int final_lmr_reduction(const Uci& uci) {
     return detail::finalize_lmr_reduction(3, false, false, false, false, uci.search_.params.diag_no_lmr);
   }
@@ -100,6 +101,7 @@ int main() {
             has(out, "option name DiagNoLMR type spin default 0") &&
             has(out, "option name DiagNoNMP type spin default 0") &&
             has(out, "option name DiagNoTTCut type spin default 0") &&
+            has(out, "option name ContHist4 type spin default 0") &&
             has(out, "option name LowPlyHist type spin default 0") &&
             has(out, "option name PawnHist type spin default 0") &&
             has(out, "option name PawnHistWeight type spin default 1"),
@@ -110,6 +112,10 @@ int main() {
   uci.command("setoption name Ponder value true");
   uci.command("ucinewgame");
   check(buf.take().empty(), "setoption / ucinewgame are silent");
+  uci.command("setoption name ContHist4 value 1");
+  check(UciTestAccess::cont4(uci) == 1, "ContHist4 UCI option enables four-ply context");
+  uci.command("setoption name ContHist4 value 0");
+  check(UciTestAccess::cont4(uci) == 0, "ContHist4 UCI option restores two-table mode");
   uci.command("setoption name DiagNoNMP value 1");
   uci.command("setoption name DiagNoTTCut value 1");
   check(UciTestAccess::diag_no_nmp(uci) == 1 && UciTestAccess::diag_no_ttcut(uci) == 1,

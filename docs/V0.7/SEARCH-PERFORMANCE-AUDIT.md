@@ -52,3 +52,8 @@ ContHist, LowPlyHist and PawnHist vectors now release storage when their UCI opt
 ## PawnHist lazy bucket computation
 
 PawnHist now computes its pawn bucket on first quiet move in score_moves, rather than at node entry. Tactical-only lists (common in QSearch) do not need a pawn-hash computation at all. The quiet scoring lookup remains the same. This is a source-level optimization hypothesis only; default-off behavior and active-mode speed are NOT RUN / NOT MEASURED.
+
+
+## ContHist4 optional memory
+
+The new default-off `ContHist4` mode increases the existing two-table continuation-history storage by one table of 12×64×12×64 int16 entries: +1,179,648 bytes (1.125 MiB) for each Search object where `ContHist=1`. No table is allocated when ContHist is off. This is a static byte count; RSS/cache effects and NPS are NOT MEASURED.

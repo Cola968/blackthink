@@ -53,6 +53,17 @@ static bool keys_consistent(Position& p, int depth) {
 // Test access is intentionally confined to the test translation unit.
 namespace bt {
 struct SearchTestAccess {
+  static bool max_ply_terminal(const std::string& fen, bool qsearch, int& score) {
+    Search s;
+    if (!s.pos_.set_fen(fen)) return false;
+    s.keys_.push_back(s.pos_.key());
+    s.root_index_ = 0;
+    s.stop = false;
+    score = qsearch ? s.qsearch(-VALUE_INF, VALUE_INF, MAX_PLY, -1)
+                    : s.negamax(1, -VALUE_INF, VALUE_INF, MAX_PLY, -1);
+    return true;
+  }
+
   static bool capture_score(int bad_order, int use_history, int stored_history,
                             int& result, bool& losing_see) {
     Search s;
@@ -289,6 +300,19 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
+  const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+  const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";
+  for (bool qsearch : {false, true}) {
+    int score = 0;
+    check(SearchTestAccess::max_ply_terminal(terminal_mate_100, qsearch, score) &&
+              score == -VALUE_MATE + MAX_PLY,
+          std::string(qsearch ? "qsearch" : "negamax") + " preserves mate precedence at MAX_PLY and rule-50 boundary");
+    check(SearchTestAccess::max_ply_terminal(terminal_stalemate, qsearch, score) && score == 0,
+          std::string(qsearch ? "qsearch" : "negamax") + " recognizes stalemate at MAX_PLY");
+    check(SearchTestAccess::max_ply_terminal(nonterminal_100, qsearch, score) && score == 0,
+          std::string(qsearch ? "qsearch" : "negamax") + " recognizes rule-50 draw at MAX_PLY");
+  }
   int cutoff_score = 0, learned_low = 0;
   check(SearchTestAccess::low_ply_cutoff_update(cutoff_score, learned_low) &&
             cutoff_score > -10000 && learned_low > 0,

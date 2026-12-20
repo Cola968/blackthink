@@ -212,6 +212,6 @@ Six non-diagnostic thresholds remain internal to SearchParams (qdelta/hist-prune
 
 ## Added integration regression — DiagNoLMR integer/fractional parity
 
-On 2026-12-20, commit `fdc7a96d53faed93f78051d82bea38360cb30ce0` added a full-search regression to `tests/test_search.cpp`. From the same start position and depth, it compares default integer LMR with `DiagNoLMR=1` against `LmrFrac=1,DiagNoLMR=1`; the two no-LMR runs must agree in best move, score, completed depth, node count and PV, while normal LMR must visit fewer nodes. This checks the actual negamax path after the LMR finalizer, not only the helper function.
+On 2026-12-20, commit `fdc7a96d53faed93f78051d82bea38360cb30ce0` added a full-search regression to `tests/test_search.cpp`. From the same start position and depth, it compares default integer LMR with `DiagNoLMR=1` against `LmrFrac=1,DiagNoLMR=1`; the two no-LMR runs must agree in best move, score, completed depth, node count and PV. The test intentionally avoids asserting that a normal LMR run must visit fewer nodes, since re-search behavior can reverse that count on a particular position. This checks the actual negamax path after the LMR finalizer, not only the helper function.
 
 Status: **IMPLEMENTED / NOT RUN**. The test deliberately uses a deterministic single-search invocation and creates fresh Search/TT objects for each arm. It is not evidence that the regression currently passes; execute only in a valid CPU lease with the project toolchain.

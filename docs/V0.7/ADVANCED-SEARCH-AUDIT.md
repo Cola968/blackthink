@@ -91,3 +91,8 @@ Baseline keyed effort by from*64+to, so underpromotions and queen promotion shar
 - MAX_PLY boundary arrays are dimensioned with at least MAX_PLY + 1 for the PV and MAX_PLY + 2 for associated stacks; this review found no out-of-bounds index from the guard at ply == MAX_PLY. The terminal-precedence behavior itself remains unbuilt/unrun.
 - The C++ inner-node trace emitter is still absent. The Python JSONL comparer and root UCI trace do not satisfy the requested end-to-end selective-search tracing.
 - No C++ build or test ran; statuses remain NOT RUN.
+
+
+## Diagnostic option reachability — 15:57 CET
+
+Static cross-check of SearchParams against UCI tunables found diag_no_lmr had a consumer in the final LMR path but was absent from the exposed UCI registry. The setting could be assigned by internal code/tests but not by a normal UCI manifest. Added a default-off DiagNoLMR UCI entry and a test-first UCI test for advertisement and 0→1→0 assignment. Commits: 589b15b12b9ec929c2cde7dfa700944309ae2be4 (test), 13b696dbd530d8a8158e1d50616e4c7c11535bc4 (registration). Both remain **NOT RUN**. This changes diagnostic accessibility only; it does not change default search. Previous experiment validity is unresolved until logs confirm whether this option was actually requested and applied.

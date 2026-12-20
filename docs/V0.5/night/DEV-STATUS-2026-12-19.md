@@ -1,25 +1,25 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 17:48:59 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 18:04:04 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 82% | GPU 91 %, 126.11 W, 76.88 | C: free 62 GB | flags none | ctl9/RUNNING False
+- CPU 40% | GPU 88 %, 125.04 W, 77.31 | C: free 62 GB | flags none | ctl9/RUNNING False
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-20 17:40:57 external calibration due (promotions since last external run: 4) but automatic trigger is OFF (auto/ext_calibration.json external_calibration=off); counter kept, request manually with auto/EXTERNAL_NOW
-2026-12-20 17:40:57 gen 14: teacher h512-a13c0 variant 0 {'epochs': 12, 'lr': 0.0003, 'prev': 1, 'games': 200000, 'nodes': 2500}
-2026-12-20 17:40:58 waiting for lease gpu_train held by pid 186344 (owner n7a_chain, note 'N7-A training h512-n7a-g13', cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" C:\\Users\\astad\\Documents\\Codex\\20') [requested selfplay units 12, waited 0s, stage selfplay-14]
-2026-12-20 17:42:59 orchestrator start pid 35064 champion h512-a13c0 (full), confirmed baseline h512-a13c0
 2026-12-20 17:42:59 waiting for lease gpu_train held by pid 186344 (owner n7a_chain, note 'N7-A training h512-n7a-g13', cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" C:\\Users\\astad\\Documents\\Codex\\20') [requested selfplay units 12, waited 0s, stage selfplay-14]
 2026-12-20 17:46:43 orchestrator start pid 200596 champion h512-a13c0 (full), confirmed baseline h512-a13c0
 2026-12-20 17:46:44 waiting for lease gpu_train held by pid 186344 (owner n7a_chain, note 'N7-A training h512-n7a-g13', cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" C:\\Users\\astad\\Documents\\Codex\\20') [requested selfplay units 12, waited 0s, stage selfplay-14]
 2026-12-20 17:48:58 orchestrator start pid 70756 champion h512-a13c0 (full), confirmed baseline h512-a13c0
+2026-12-20 17:49:01 waiting for lease three-way held by pid 0 (owner None, note 'pilot rule: no simultaneous selfplay + fixed-node/Codex tests + GPU training', cmd 'pilot rule: no simultaneous selfplay + fixed-node/Codex tests + GPU training') [requested selfplay units 8, waited 0s, stage selfplay-14]
+2026-12-20 17:54:06 waiting for lease three-way held by pid 0 (owner None, note 'pilot rule: no simultaneous selfplay + fixed-node/Codex tests + GPU training', cmd 'pilot rule: no simultaneous selfplay + fixed-node/Codex tests + GPU training') [requested selfplay units 8, waited 305s, stage selfplay-14]
+2026-12-20 17:59:11 waiting for lease three-way held by pid 0 (owner None, note 'pilot rule: no simultaneous selfplay + fixed-node/Codex tests + GPU training', cmd 'pilot rule: no simultaneous selfplay + fixed-node/Codex tests + GPU training') [requested selfplay units 8, waited 609s, stage selfplay-14]
+2026-12-20 18:01:37 lease selfplay granted to selfplay-14 after 756s
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 1039 samples, GPU idle 778 (778 min at 60 s sampling)
+idle-20261220.csv: 1054 samples, GPU idle 778 (778 min at 60 s sampling)
   tc_or_lock_holder                   499 min
   pause_hold                          238 min
   gpu_stage_not_gpu                    40 min
@@ -29,13 +29,13 @@ idle-20261220.csv: 1039 samples, GPU idle 778 (778 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 058f2e1d 15 minutes ago N6 dev status | 4 |
-| 2 King Mirroring | claude/n6-king-mirror | 1796ad27 28 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
-| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 31 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
-| 4 Correction History | claude/n6-corr-history | fb29b9f5 31 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 1731944f 2 minutes ago N6 Gen-2 auto: gen 14 - STATUS | 4 |
+| 2 King Mirroring | claude/n6-king-mirror | 1796ad27 29 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
+| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 32 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
+| 4 Correction History | claude/n6-corr-history | fb29b9f5 32 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |
 | 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a048 2 days ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI  | 0 |
-| 7 SPSA | claude/n6-spsa | be2001cb 31 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-r | 0 |
-| 6 H768/H1024 | claude/n6-big-nnue | 45212541 31 hours ago N6: runtime hidden size up to 1024 (H512 bit-ide | 3 |
+| 7 SPSA | claude/n6-spsa | be2001cb 32 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-r | 0 |
+| 6 H768/H1024 | claude/n6-big-nnue | 45212541 32 hours ago N6: runtime hidden size up to 1024 (H512 bit-ide | 3 |
 | 8 QA/Perf | claude/n6-qa-perf | 37596ed3 31 hours ago N6 QA/perf tooling: regression harness, profiler | 0 |
 | R Resource mgr | claude/n6-resource-mgr | aa44b066 23 hours ago Overlap pilot (24 h): lease policy window + 3-wa | 1 |
 

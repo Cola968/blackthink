@@ -239,6 +239,9 @@ static void test_king_bucket_incremental() {
   const Case cases[] = {
       {"white king bucket edge", "4k3/8/8/8/8/8/8/4K3 w - - 0 1", 3},
       {"black king bucket edge", "4k3/8/8/8/8/8/8/4K3 b - - 0 1", 3},
+      {"queenside castle crosses bucket", "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", 2},
+      {"promotion updates king-bucket features", "4k3/P7/8/8/8/8/8/4K3 w - - 0 1", 2},
+      {"en passant updates king-bucket features", "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", 2},
       {"occupied king-bucket updates", "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", 2},
   };
   std::uint64_t mismatches = 0, eval_checked = 0, simd_diff = 0;
@@ -266,7 +269,9 @@ static void test_king_bucket_incremental() {
       ev.pop();
     }
     check(branch_ok, std::string("BT-A2 accumulator matches refresh and refreshes only across king buckets: ") + c.name);
+    const std::string root_fen = p.fen();
     walk(p, ev, *net, c.depth, mismatches, eval_checked, simd_diff);
+    check(p.fen() == root_fen && ev.depth() == 0, std::string("BT-A2 make/unmake restores root and accumulator depth: ") + c.name);
   }
   check(mismatches == 0 && simd_diff == 0,
         "BT-A2 incremental == full refresh across king-bucket edges (" + std::to_string(eval_checked) + " positions, " +

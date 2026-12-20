@@ -77,6 +77,28 @@ struct SearchTestAccess {
     return false;
   }
 
+  static bool root_trace(bool enabled, int& lines, bool& fields_present) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    Search s;
+    s.params.diag_root_trace = enabled ? 1 : 0;
+    Limits lim;
+    lim.depth = 1;
+    std::vector<std::string> output;
+    s.run(p, {}, lim, [&](const std::string& line) { output.push_back(line); });
+    lines = 0;
+    fields_present = true;
+    for (const auto& line : output) if (line.find("info string btroot ") == 0) {
+      ++lines;
+      fields_present &= line.find(" rank ") != std::string::npos &&
+                        line.find(" hist ") != std::string::npos &&
+                        line.find(" firstdepth ") != std::string::npos &&
+                        line.find(" researches ") != std::string::npos &&
+                        line.find(" nodes ") != std::string::npos;
+    }
+    return true;
+  }
+
   static bool correction_sources(int mode, int& pawn_count, int& nonpawn_count, int& cont_count, bool& clears, int& score) {
     Search s;
     if (!s.pos_.set_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")) return false;
@@ -105,6 +127,13 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  int trace_off_lines = -1, trace_on_lines = -1;
+  bool trace_off_fields = false, trace_on_fields = false;
+  check(SearchTestAccess::root_trace(false, trace_off_lines, trace_off_fields) && trace_off_lines == 0,
+        "DiagRootTrace=0 emits no diagnostic lines");
+  check(SearchTestAccess::root_trace(true, trace_on_lines, trace_on_fields) &&
+            trace_on_lines > 0 && trace_on_fields,
+        "DiagRootTrace=1 records root rank, history, searched depth, research count and node effort");
   check(detail::correction_exclusion_allows_update(false, false, false),
         "CorrExcl leaves ordinary correction updates enabled");
   check(!detail::correction_exclusion_allows_update(true, false, false),

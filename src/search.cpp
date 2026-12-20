@@ -736,7 +736,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     ev_.pop();
     const std::uint64_t move_nodes = nodes_ - nodes_before_move;
     if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += move_nodes;
-    if (trace_root) {
+    if (trace_root && trace_records_ < 4096) {
+      ++trace_records_;
       const char* bound = s >= move_beta ? "lower" : s <= move_alpha ? "upper" : "inside";
       const std::string see = m.is_capture() ? (see_ge(pos_, m, 0) ? "ge0" : "lt0") : "na";
       trace_info_("info string btroot depth " + std::to_string(depth) +
@@ -859,6 +860,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   clock_check_mask_ = hard_ms_ <= 50 ? 63 : hard_ms_ <= 250 ? 255 : 1023;
 
   trace_info_ = {};
+  trace_records_ = 0;
   SearchResult res;
   MoveList root;
   generate_legal(pos_, root);

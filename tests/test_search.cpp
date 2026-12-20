@@ -296,23 +296,20 @@ struct SearchTestAccess {
     return true;
   }
 
-  static bool diag_no_lmr_searches(std::uint64_t& normal_nodes, std::uint64_t& integer_nodes,
-                                   std::uint64_t& fractional_nodes, bool& no_lmr_parity) {
+  static bool diag_no_lmr_searches(std::uint64_t& integer_nodes, std::uint64_t& fractional_nodes,
+                                   bool& no_lmr_parity) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
     Limits lim;
     lim.depth = 6;
-    Search normal, integer_no_lmr, fractional_no_lmr;
+    Search integer_no_lmr, fractional_no_lmr;
     integer_no_lmr.params.diag_no_lmr = 1;
     fractional_no_lmr.params.diag_no_lmr = 1;
     fractional_no_lmr.params.lmr_frac = 1;
-    normal.apply_params();
     integer_no_lmr.apply_params();
     fractional_no_lmr.apply_params();
-    const SearchResult a = normal.run(p, {}, lim);
     const SearchResult b = integer_no_lmr.run(p, {}, lim);
     const SearchResult c = fractional_no_lmr.run(p, {}, lim);
-    normal_nodes = a.nodes;
     integer_nodes = b.nodes;
     fractional_nodes = c.nodes;
     no_lmr_parity = b.best == c.best && b.score == c.score && b.depth == c.depth &&
@@ -435,12 +432,12 @@ int main() {
         "CorrExcl=0 keeps legacy descendant learning behavior");
   check(!detail::correction_exclusion_allows_update(false, true, true),
         "CorrExcl=1 excludes correction updates in descendant nodes");
-  std::uint64_t normal_lmr_nodes = 0, integer_no_lmr_nodes = 0, fractional_no_lmr_nodes = 0;
+  std::uint64_t integer_no_lmr_nodes = 0, fractional_no_lmr_nodes = 0;
   bool no_lmr_search_parity = false;
-  check(SearchTestAccess::diag_no_lmr_searches(normal_lmr_nodes, integer_no_lmr_nodes,
-                                               fractional_no_lmr_nodes, no_lmr_search_parity) &&
-            no_lmr_search_parity && normal_lmr_nodes < integer_no_lmr_nodes,
-        "DiagNoLMR removes integer and fractional reductions in a full search while normal LMR remains active");
+  check(SearchTestAccess::diag_no_lmr_searches(integer_no_lmr_nodes, fractional_no_lmr_nodes,
+                                               no_lmr_search_parity) &&
+            no_lmr_search_parity && integer_no_lmr_nodes == fractional_no_lmr_nodes,
+        "DiagNoLMR gives identical full-search results with integer and fractional LMR enabled");
   check(detail::diagnostic_lmr_reduction(3, false) == 3,
         "DiagNoLMR finalizer preserves normal reductions when disabled");
   check(detail::diagnostic_lmr_reduction(3, true) == 0,

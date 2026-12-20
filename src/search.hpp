@@ -173,6 +173,7 @@ class Search {
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
+  std::size_t pawn_history_base() const;
   std::size_t pawn_history_index(int piece_type, int to) const;
   void update_correction(int ply, int diff, int depth);
   void update_cont(int ply, int piece, int to, int bonus);

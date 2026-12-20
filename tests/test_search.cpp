@@ -102,8 +102,11 @@ int main() {
       }
     }
   }
-  check(SearchTestAccess::capture_score(0, 0, 0, target_mvv, *new bool(false)),
-        "default-off capture scoring is reachable");
+  int default_score = 0;
+  bool default_losing = false;
+  check(SearchTestAccess::capture_score(0, 0, 0, default_score, default_losing) &&
+            default_losing && default_score == (1 << 24) + target_mvv,
+        "default-off score_moves equals legacy MVV-LVA and its SEE classifies the capture as losing");
   // 3x2 option matrix: capture history adjusts scores without undoing BadCaptureOrder stages.
   constexpr int mvv = 12000;
   constexpr int hist_values[] = {-2048, 0, 2048};  // +/- HISTORY_MAX / 8

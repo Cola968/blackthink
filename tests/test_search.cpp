@@ -7,6 +7,7 @@
 #include <vector>
 #include "eval.hpp"
 #include "search.hpp"
+#include "see.hpp"
 using namespace bt;
 
 static int fails = 0;

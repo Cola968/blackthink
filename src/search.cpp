@@ -198,8 +198,9 @@ void Search::update_correction(int ply, int diff, int depth) {
 }
 
 void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
-  // The pawn structure is constant for this move list; hash it once per node, not once per quiet move.
-  const std::size_t pawn_base = params.pawn_hist && !pawn_history_.empty() ? pawn_history_base() : 0;
+  // The pawn structure is constant for this move list. Compute its bucket only if a quiet move actually needs it.
+  std::size_t pawn_base = 0;
+  bool pawn_base_ready = false;
   for (int i = 0; i < l.n; ++i) {
     Move m = l.m[i];
     int s;
@@ -222,8 +223,13 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
         const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + m.from()) * 64) + m.to();
         s += low_ply_history_[idx];
       }
-      if (params.pawn_hist && !pawn_history_.empty())
+      if (params.pawn_hist && !pawn_history_.empty()) {
+        if (!pawn_base_ready) {
+          pawn_base = pawn_history_base();
+          pawn_base_ready = true;
+        }
         s += pawn_history_[pawn_base + std::size_t(type_of(pos_.piece_on(m.from()))) * 64 + std::size_t(m.to())] * params.pawn_hist_weight / 4;
+      }
     }
     scores[i] = s;
   }

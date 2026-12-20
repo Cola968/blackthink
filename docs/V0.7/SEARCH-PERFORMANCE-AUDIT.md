@@ -62,3 +62,17 @@ The new default-off `ContHist4` mode increases the existing two-table continuati
 ## External Claude update reviewed — 2026-12-20
 
 Claude's `docs/V0.7/FASTCHECK-VALIDATION.md` (blob `cd7b07cb2d3325773931654ca701be8ea98a9aa1`) reports, as of 19:45, Windows builds for baseline/FastCheck/PGO/FastCheck+PGO (A–D) from the 0.6.0 source and matching fixed-node outputs on 20 positions at 1M nodes. Mirror-source variants MA/MB are built; PGO MC/MD were still in progress. No NPS or timed-strength result is reported. An exclusive `cpu_tc` window is planned for 2026-12-21 09:20. Codex will not duplicate FastCheck or PGO correctness/parity work; its remaining performance audit stays focused on independent search/TT/NNUE hot paths pending a separate lease.
+
+
+## SEE hot-path review — 2026-12-20 (static, not measured)
+
+Current `src/search.cpp` has distinct SEE consumers:
+- `score_moves()` classifies captures at threshold 0 only when `BadCaptOrder` is enabled (around current line 214).
+- Main-search late-move SEE pruning tests captures at a depth-dependent negative threshold and quiet moves at a separate negative threshold (around line 689).
+- ProbCut tests captures at `pcbeta - static_eval` (around line 628); null-move threat recognition uses threshold +1 (around line 601).
+- QSearch first keeps captures with `SEE>=0` or a mate exception before sorting (around line 348); optional bad-capture ordering can then evaluate surviving captures again.
+- Root trace computes an additional SEE class only under diagnostic tracing (around line 788), so this is not default overhead.
+
+A bounded reuse candidate exists only for option combinations that already perform the zero-threshold classification: carry a per-move `SEE>=0` fact into the later move loop and skip a redundant second SEE call when its threshold is <=0. A nonnegative exchange score necessarily passes any nonpositive threshold; negative-SEE captures still require the original threshold test. The cache must follow moves through selection swaps and must not affect quiet moves, promotions, ProbCut's positive thresholds, or the +1 threat check. QSearch's mate-exempt negative-SEE captures require preserving their original classification. This is a hypothesis for a small opt-in microbenchmark, not an implemented change or an NPS claim. The first screen should compare BadCaptOrder/SEE-prune combinations and verify identical move scores and node results before any speed test.
+
+Full staged move ordering remains a larger candidate: today all generated moves receive scores before iterative selection; a staged picker might defer some quiet scoring but adds state/control complexity. No evidence yet shows scoring rather than SEE/evaluation/search work is a material bottleneck. Do not start that rewrite without profiler evidence.

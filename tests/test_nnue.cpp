@@ -245,11 +245,10 @@ static void test_king_bucket_incremental() {
   for (const auto& c : cases) {
     Position p;
     check(p.set_fen(c.fen), std::string("BT-A2 test FEN parses: ") + c.name);
-    if (!p.set_fen(c.fen)) continue;
+    // The FEN was checked above; build this root state's accumulator once.
     Evaluator ev;
     ev.set_network(net);
     ev.reset(p);
-    const auto refreshes_before = ev.refreshes();
     MoveList moves;
     generate_legal(p, moves);
     bool branch_ok = true;

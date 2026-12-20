@@ -208,3 +208,10 @@ Six non-diagnostic thresholds remain internal to SearchParams (qdelta/hist-prune
 - Converted compile-time `cont4=0` to runtime default-off `ContHist4` (effective only with `ContHist=1`). Resizing the active table between two and three contexts clears storage; no change to default 1/2-ply behavior is intended.
 - Added UCI toggle coverage and a direct test of allocation, the fourth-ply slot lookup, and shrink/reset. Test/fix commits: `1fa1e27d8ccb487122105b17da87216026d2861e`, `52392896ccd70967eeb101b6cbe4df5ac9759db0`, `56f67396c2ab6e78874ea476c3650a3e91d078be`, `922cab4c159df7b69797ce5b689794a48df6b27b`, `d2c0b74336a78d4b8dcd3730933ecdfe8ee7b3e0`.
 - Static storage cost: +1.125 MiB per active Search; 16-thread upper increment 18 MiB. Compile, CTest, fixed-node and time-control status: **NOT RUN**. This is a prepared research arm, not an accepted strength change.
+
+
+## Added integration regression — DiagNoLMR integer/fractional parity
+
+On 2026-12-20, commit `fdc7a96d53faed93f78051d82bea38360cb30ce0` added a full-search regression to `tests/test_search.cpp`. From the same start position and depth, it compares default integer LMR with `DiagNoLMR=1` against `LmrFrac=1,DiagNoLMR=1`; the two no-LMR runs must agree in best move, score, completed depth, node count and PV, while normal LMR must visit fewer nodes. This checks the actual negamax path after the LMR finalizer, not only the helper function.
+
+Status: **IMPLEMENTED / NOT RUN**. The test deliberately uses a deterministic single-search invocation and creates fresh Search/TT objects for each arm. It is not evidence that the regression currently passes; execute only in a valid CPU lease with the project toolchain.

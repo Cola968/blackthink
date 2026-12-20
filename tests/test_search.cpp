@@ -89,6 +89,7 @@ struct SearchTestAccess {
     s.keys_.push_back(p.key());
     s.root_index_ = 0;
     s.params.low_ply_hist = 1;
+    s.apply_params();
     s.params.hist_gravity = 0;
     s.params.rfp_max_depth = 0;
     s.params.futility = 0;
@@ -97,7 +98,8 @@ struct SearchTestAccess {
     s.params.probcut = 0;
     s.stop = false;
     score = s.negamax(1, -10001, -10000, 1, 0);
-    learned = s.low_ply_history_[1][WHITE][first.from()][first.to()];
+    const std::size_t idx = (((std::size_t(1) * 2 + std::size_t(WHITE)) * 64 + first.from()) * 64) + first.to();
+    learned = s.low_ply_history_[idx];
     return true;
   }
 
@@ -105,10 +107,14 @@ struct SearchTestAccess {
     Search s;
     if (!s.pos_.set_fen(Position::START_FEN)) return false;
     s.params.low_ply_hist = enabled ? 1 : 0;
+    s.apply_params();
     const Move target = parse_uci_move(s.pos_, "g1f3");
     if (target == Move()) return false;
-    s.low_ply_history_[0][WHITE][target.from()][target.to()] = 4000;
-    s.low_ply_history_[1][WHITE][target.from()][target.to()] = 2000;
+    const std::size_t index = [&](int ply) {
+      return (((std::size_t(ply) * 2 + std::size_t(WHITE)) * 64 + target.from()) * 64) + target.to();
+    };
+    s.low_ply_history_[index(0)] = 4000;
+    s.low_ply_history_[index(1)] = 2000;
     MoveList moves;
     generate_legal(s.pos_, moves);
     int scores[256] = {};
@@ -116,8 +122,7 @@ struct SearchTestAccess {
     score = 0;
     for (int i = 0; i < moves.n; ++i) if (moves.m[i] == target) score = scores[i];
     s.clear();
-    clears = s.low_ply_history_[0][WHITE][target.from()][target.to()] == 0 &&
-             s.low_ply_history_[1][WHITE][target.from()][target.to()] == 0;
+    clears = s.low_ply_history_[index(0)] == 0 && s.low_ply_history_[index(1)] == 0;
     return true;
   }
 

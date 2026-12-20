@@ -1085,3 +1085,9 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 - Added test-first UCI coverage for advertisement and 0→1→0 assignment (`8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`), then registered both switches (`8551ee4ac3ec35d590e99dcc167de75292f54c8e`). These are diagnostic-access fixes only. NOT RUN; no toolchain/lease.
 - Six remaining unregistered members are thresholds (QDelta margin, HistPrune margin, singular depth/margin, ProbCut margin, hindsight margin). No changes made; their internal-only status needs historical-manifest review.
 - Current research branch head: `25e81a44b7a0557491aa6012d11446f4b2183182`; still on N7, no main/release edit. The requested exclusive build/CTest window has not been granted/read back.
+
+
+## N7 branch head refresh (commit timestamp is authoritative)
+
+- The experiment-plan index now also lists D04. Current N7 head is `d4af688102366c0655ad824338aeb80fe4f8abff`, with frozen merge-base `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; no runtime tests have changed.
+- Lease/toolchain status is unchanged: no grant/readback and no CMake/compiler/Python executable in this Codex workspace.

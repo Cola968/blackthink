@@ -167,10 +167,13 @@ int Search::correction(int ply) const {
   }
   return n ? sum / (n * CORR_GRAIN) : 0;
 }
-std::size_t Search::pawn_history_index(int piece_type, int to) const {
+std::size_t Search::pawn_history_base() const {
   const std::size_t side = std::size_t(pos_.side);
   const std::size_t pawn_bucket = std::size_t(pawn_index(pos_) & 255);
-  return (((side * 256 + pawn_bucket) * 6 + std::size_t(piece_type)) * 64) + std::size_t(to);
+  return (side * 256 + pawn_bucket) * 6 * 64;
+}
+std::size_t Search::pawn_history_index(int piece_type, int to) const {
+  return pawn_history_base() + std::size_t(piece_type) * 64 + std::size_t(to);
 }
 
 void Search::update_correction(int ply, int diff, int depth) {
@@ -195,6 +198,8 @@ void Search::update_correction(int ply, int diff, int depth) {
 }
 
 void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
+  // The pawn structure is constant for this move list; hash it once per node, not once per quiet move.
+  const std::size_t pawn_base = params.pawn_hist && !pawn_history_.empty() ? pawn_history_base() : 0;
   for (int i = 0; i < l.n; ++i) {
     Move m = l.m[i];
     int s;
@@ -218,7 +223,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
         s += low_ply_history_[idx];
       }
       if (params.pawn_hist && !pawn_history_.empty())
-        s += pawn_history_[pawn_history_index(type_of(pos_.piece_on(m.from())), m.to())] * params.pawn_hist_weight / 4;
+        s += pawn_history_[pawn_base + std::size_t(type_of(pos_.piece_on(m.from()))) * 64 + std::size_t(m.to())] * params.pawn_hist_weight / 4;
     }
     scores[i] = s;
   }
@@ -816,9 +821,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
               for (int q = 0; q < n_tried; ++q) update_low(tried_quiets[q], -bonus);
             }
             if (params.pawn_hist && !pawn_history_.empty()) {
+              const std::size_t pawn_base = pawn_history_base();
               auto update_pawn = [&](Move pm, int delta) {
                 const int pt = type_of(pos_.piece_on(pm.from()));
-                std::int16_t& entry = pawn_history_[pawn_history_index(pt, pm.to())];
+                std::int16_t& entry = pawn_history_[pawn_base + std::size_t(pt) * 64 + std::size_t(pm.to())];
                 entry = std::int16_t(detail::bounded_history_update(entry, delta, HISTORY_MAX));
               };
               const int bonus = history_bonus(depth);

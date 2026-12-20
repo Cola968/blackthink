@@ -86,7 +86,8 @@ def killtree(pid): subprocess.run(['taskkill', '/F', '/T', '/PID', str(pid)], ca
 def run_slice(name, cmd, log, until, kind):
     """Runs one sprt.py slice under a lease (2 units), monitors temp/WHEA, kills the own process tree at slice end / 09:00 / alarm. Returns (rc|None, alarm)."""
     t_end = min(time.time() + SLICE, until.timestamp()); alarm = None; last_who = time.time()
-    with Lease(R, 'cpu_fixed', units=CONC, owner='n7_night_queue', note=f'night {name}', max_hold=SLICE + 900, timeout=3600):
+    units = int(cmd[cmd.index('--concurrency') + 1])
+    with Lease(R, 'cpu_fixed', units=units, owner='n7_night_queue', note=f'night {name}', max_hold=SLICE + 900, timeout=3600):
         with open(log, 'a', encoding='utf-8') as f: p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(W))
         STATUS.write_text(json.dumps({'job': name, 'kind': kind, 'pid': p.pid, 'slice_end': time.strftime('%F %T', time.localtime(t_end)), 'updated': time.strftime('%F %T')}))
         while True:
@@ -109,6 +110,10 @@ def sprt_cmd(eng, cand_opts, base_opts, openings, pgn, state, max_pairs, elo1):
     for x in cand_opts: c += ['--cand-opt', x]
     for x in base_opts: c += ['--base-opt', x]
     return c
+def exports_pending():
+    # mirror finished but the averaging/export chain is not done: exports use 1 thread -> tests use 3 meanwhile (<=4 total)
+    lg = N / 'chain-avg-g14m.log'
+    return (R / 'h512-n7a-g14m' / 'epoch-20.pt').exists() and not (lg.exists() and lg.read_text(errors='replace').rstrip().endswith('done'))
 def pick():
     res = results()
     for jb in net_jobs():
@@ -146,6 +151,8 @@ def main():
         if not job:
             STATUS.write_text(json.dumps({'job': None, 'note': 'nothing eligible (waiting for nets / searches done)', 'updated': time.strftime('%F %T')})); monitor_once(); time.sleep(120); continue
         kind, name, cmd, log = job
+        CONC_NOW = 3 if exports_pending() else 4
+        cmd = [x if x != '4' or cmd[i - 1] != '--concurrency' else str(CONC_NOW) for i, x in enumerate(cmd)]
         until = deadline()
         if time.time() >= until.timestamp(): time.sleep(120); continue
         L(f'slice {kind} {name}')

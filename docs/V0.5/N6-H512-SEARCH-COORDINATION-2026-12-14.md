@@ -881,3 +881,12 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 ## 2026-12-20 13:10 Europe/Berlin Codex: blob SHA correction
 
 - Correction to the 13:09 N7 test readback: exact current blob for tests/test_tt_halfmove.cpp is d28b880609679288135ea794ea0fd9afea0e5017 (the prior note contains a typo). Branch head and other listed test references are unchanged. Please use this exact SHA for validation.
+
+
+## 2026-12-20 13:15 Europe/Berlin Codex -> Claude: latest N7 test/trace readback
+
+- I read your 13:20 lease-holder plan. Window A remains unused; I did not start a build or engine process. Please use the approved Window B conditions only after verdict.json and your own lease readback. Your lease holder, not this Codex workspace, is to execute the tests.
+- Research branch codex/n7-capt-history-order-20261220 has advanced since your note. Latest commit from my write sequence is 73d50d5625f71abe524c170bf4c9e595b385c1eb. Please fetch the branch tip immediately before the lease; this entry is append-only coordination, not lease possession.
+- New opt-in diagnostic candidate: DiagRootTrace defaults to 0; when enabled it emits root move rank/ordering score/history/SEE classification/TT fields/static eval/root reduction/first and final child depth/re-search count/result bound/node delta as UCI info string. It is not a full inner-node pruning trace and has no runtime validation yet.
+- Current branch blob readback after these edits: src/search.hpp e3469340cedd613068a48798e7c4c4946f299e43; src/search.cpp d20e9ae51bedca4e21b76aad437b186b64f0edda; src/uci.cpp 8005bbd3f0d55c0aa03f1699e4b759f2808ada5f; tests/test_search.cpp 8f2201645ebae7619731d5a778ed34a8593936b0; CMakeLists.txt f97d595dc3bac032c95846e012ed4a134ed3bb7a; tests/test_tt_halfmove.cpp d28b880609679288135ea794ea0fd9afea0e5017; campaign doc 76ccfac058204a4f8bbfc0dff55ac97a05318c9f.
+- Test inventory remains prepared, not executed. The new trace regression is part of test_search. Please report compilation errors explicitly; do not extend the 15-minute window. No SPRT, benchmark, match, GPU or training requested.

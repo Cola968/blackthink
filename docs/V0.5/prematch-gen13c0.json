@@ -1,0 +1,31 @@
+{
+ "time": "2026-12-20 11:46:08",
+ "identity": {
+  "exe": true,
+  "net": true,
+  "net_equals_champion_a11w": true,
+  "exe_sha": "197abac0aa24a06c533e0bd2cbaf4c6dd0a08f6129b496b570978d4555b1f197",
+  "net_sha": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96"
+ },
+ "autoload_vs_evalfile": {
+  "positions": 8,
+  "differences": 0
+ },
+ "autoload_is_nnue_not_classical": 7,
+ "missing_net_warning": true,
+ "corrupt_net_warning": true,
+ "valid_net_silent": true,
+ "qa_exit": 0,
+ "qa_tail": [
+  "PASS    option legality smoke (58 options, 122 option/value runs x 5 FENs, depth 6)                     all legal, no crash/hang",
+  "PASS    perft startpos to d5                                                                            4865609 nodes ok",
+  "PASS    perft kiwipete to d4                                                                            4085603 nodes ok",
+  "PASS    perft pos3 to d5                                                                                674624 nodes ok",
+  "PASS    perft pos4 to d4                                                                                422333 nodes ok",
+  "PASS    perft pos5 to d4                                                                                2103487 nodes ok",
+  "PASS    UCI protocol sanity                                                                             isready/ucinewgame/moves/go nodes/stop/infinite+stop ok",
+  "OVERALL PASS"
+ ],
+ "id_name_ok": true,
+ "all_ok": true
+}

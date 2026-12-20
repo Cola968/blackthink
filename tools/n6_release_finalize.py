@@ -63,7 +63,7 @@ def main():
         fens = json.load(open(T / 'equality-fens.json')) if (T / 'equality-fens.json').exists() else None
         if not fens: fail('equality-fens.json missing')
         def pos(exe):
-            cmds = ['setoption name Threads value 1', 'setoption name Hash value 64', 'isready']
+            cmds = ['setoption name Threads value 1', 'setoption name Hash value 64', 'setoption name EvalFile value ' + str(netf), 'isready']   # explicit net: the freshly built exe has no autoload file next to it
             for f in fens: cmds += ['ucinewgame', 'position fen ' + f, 'isready', 'go depth 11']
             out = uci_out(exe, cmds); r = []; cur = None
             for l in out.splitlines():

@@ -35,7 +35,18 @@ def stop_bot():
         if not supervisor_pids(): log('bot stopped'); return True
         time.sleep(2)
     log('WARNING: supervisor still alive 3 min after stop marker'); return False
+def single_instance():
+    import os
+    from n6_leases import pid_alive
+    lk = C / 'ctl.lock'
+    try:
+        old = int(lk.read_text().strip()) if lk.exists() else 0
+    except Exception: old = 0
+    if old and old != os.getpid() and pid_alive(old): log(f'another controller (pid {old}) is alive -> exit'); return False
+    lk.write_text(str(os.getpid())); return True
 def main():
+    if not single_instance(): return
+    # the supervisor has its own lock; start-blackthink.ps1 refuses a second client; a foreign supervisor (not ours) is never started again or touched
     log('controller start pid ' + str(__import__('os').getpid()))
     while not (C / 'STOP').exists():
         if (C / 'PAUSE').exists() or exclusive_pending(): time.sleep(15); continue

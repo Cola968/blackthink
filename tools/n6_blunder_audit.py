@@ -126,15 +126,29 @@ def analyze(a):
     for e in sorted({r['engine'] for r in rows}): agg([r for r in rows if r['engine'] == e and r['bt']], e + ' BT'); agg([r for r in rows if r['engine'] == e and not r['bt']], e + ' opp')
     for key in ('phase', 'mat'):
         md += ['', f'## Blackthink by {key}', hdr, sep]; [agg([r for r in rows if r['bt'] and r[key] == v], v) for v in sorted({r[key] for r in rows})]
+    def tc_of(e): return '3+0.03 (internal duel)' if ('stc' in e or e.startswith('confirm')) else ('fixed 25k nodes (internal duel)' if e.startswith('h512-') else '10+0.1 (external reference)')
+    def net_of(r):
+        e = r['engine']
+        if e.startswith('confirm-h512-a13c0-vs-h512-a11w'): return 'a13c0' if r['bt'] else 'a11w'
+        if e.startswith('h512-a13c0-vs-h512-a12c0'): return 'a13c0' if r['bt'] else 'a12c0'
+        return 'a11w' if r['bt'] else 'external'
+    md += ['', '## By time control (mover = candidate side)', hdr, sep]
+    for t in sorted({tc_of(r['engine']) for r in rows}): agg([r for r in rows if r['bt'] and tc_of(r['engine']) == t], t + ' cand'); agg([r for r in rows if not r['bt'] and tc_of(r['engine']) == t], t + ' other')
+    md += ['', '## By mover net', hdr, sep]
+    for n in sorted({net_of(r) for r in rows}): agg([r for r in rows if net_of(r) == n], n)
     md += ['', '## Blackthink by colour', hdr, sep]; agg([r for r in rows if r['bt'] and r['stm'] == 'w'], 'white'); agg([r for r in rows if r['bt'] and r['stm'] == 'b'], 'black')
     mm = [r for r in rows if r['bt'] and r['mate_before'] and r['cp_before'] > 0 and not r['mate_after']]; ma = [r for r in rows if r['bt'] and r['mate_after'] and r['cp_after'] < 0 and not (r['mate_before'] and r['cp_before'] < 0)]
     md += ['', f'Blackthink moves that gave up a forced mate for the mover (best had mate, played not): {len(mm)}; moves that allowed a forced mate against Blackthink (not already mated): {len(ma)} (single-budget results, unconfirmed)', '']
     # critical cases: re-search at higher budget
-    crit = [r for r in rows if r['loss_cp'] >= 100 and not r['already_lost'] and not r['already_won'] and r['bt']]; conf = []; sf = SFE(a.recheck_nodes) if crit and a.recheck_nodes else None
-    for r in crit:
-        if not sf: break
-        b = chess.Board(r['fen']); e0 = sf.eval(r['fen']); b.push_uci(r['played']); e1 = sf.eval(b.fen()); l2 = max(0, cpv(e0) - cpv(flip(e1))); r['recheck_loss_cp'] = l2; r['recheck_best'] = e0['best']; r['recheck_wdl_before'] = e0['wdl']; r['recheck_wdl_after'] = flip(e1)['wdl']; conf.append(r)
-    if sf: sf.close()
+    crit = [r for r in rows if r['loss_cp'] >= 100 and not r['already_lost'] and not r['already_won'] and r['bt']]; conf = []
+    if crit and a.recheck_nodes:
+        import concurrent.futures as cf; tl = threading.local(); allsf = []
+        def rc(r):
+            if not hasattr(tl, 'sf'): tl.sf = SFE(a.recheck_nodes); allsf.append(tl.sf)
+            sf = tl.sf; b = chess.Board(r['fen']); e0 = sf.eval(r['fen']); b.push_uci(r['played']); e1 = sf.eval(b.fen()); l2 = max(0, cpv(e0) - cpv(flip(e1)))
+            r['recheck_loss_cp'] = l2; r['recheck_best'] = e0['best']; r['recheck_wdl_before'] = e0['wdl']; r['recheck_wdl_after'] = flip(e1)['wdl']; return r
+        with cf.ThreadPoolExecutor(max(1, a.recheck_workers)) as ex: conf = list(ex.map(rc, crit))
+        for x in allsf: x.close()
     md += [f'## Critical Blackthink moves (loss >= 100 cp at base budget, position not decided): {len(crit)}; confirmed (>= 100 cp at {a.recheck_nodes} nodes): {sum(1 for r in conf if r["recheck_loss_cp"] >= 100)}', '',
            '| game | move | stm | played | SF best (recheck) | loss base | loss recheck | WDL before (W/D/L per mille, mover) | WDL after | FEN |', '|---|---|---|---|---|---|---|---|---|---|']
     for r in sorted(conf, key=lambda r: -r['recheck_loss_cp']): md.append(f"| {r['engine']} R{r['round']} | {r['movenr']} | {r['stm']} | {r['san']} ({r['played']}) | {r['recheck_best']} | {r['loss_cp']} | {r['recheck_loss_cp']} | {r['recheck_wdl_before']} | {r['recheck_wdl_after']} | `{r['fen']}` |")
@@ -148,7 +162,7 @@ def analyze(a):
         for r in sel: md.append(f"  - move {r['movenr']} {r['san']} (best {r['best']}): loss {r['loss_cp']} cp ({r['cp_before']} -> {r['cp_after']}), win-prob {None if r['wp_before'] is None else round(r['wp_before'],3)} -> {None if r['wp_after'] is None else round(r['wp_after'],3)}; FEN `{r['fen']}`")
     (src / 'analysis.md').write_text('\n'.join(md), encoding='utf-8'); (src / 'moves.jsonl').write_text('\n'.join(json.dumps(r) for r in rows)); print('\n'.join(md)[:2500])
 def _main2():
-    ap = argparse.ArgumentParser(); ap.add_argument('cmd'); ap.add_argument('--out', required=True); ap.add_argument('--recheck-nodes', type=int, default=5000000); a, _ = ap.parse_known_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('cmd'); ap.add_argument('--out', required=True); ap.add_argument('--recheck-nodes', type=int, default=5000000); ap.add_argument('--recheck-workers', type=int, default=1); a, _ = ap.parse_known_args()
     if a.cmd == 'analyze': analyze(a)
 if len(sys.argv) > 1 and sys.argv[1] == 'analyze': _main2(); sys.exit(0)
 

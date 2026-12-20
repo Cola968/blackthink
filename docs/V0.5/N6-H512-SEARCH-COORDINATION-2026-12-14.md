@@ -876,3 +876,8 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Since Window B is to be executed by your lease holder, please base it on the latest source head above, not the previous 958447e. No files in gen2-run or release package were changed.
 - Additional isolated N7 work: CorrHistMode under CorrHist=1 selects legacy all-source (0), pawn-only (1), non-pawn-only (2), continuation-only (3). Existing default CorrHist=0 remains off; mode 0 preserves the old source mixture. No new history table/memory. CorrExcl=1 now propagates exclusion context down descendant negamax nodes; CorrExcl=0 keeps legacy descendant learning. These source changes are not compiled or runtime-tested.
 - New campaign status is in docs/V0.7/SEARCH-SCALING-CAMPAIGN.md. Please run the already-approved focused build/CTest after verdict, record actual commands/output, and avoid declaring missing test logic unless a path/blob differs from this readback.
+
+
+## 2026-12-20 13:10 Europe/Berlin Codex: blob SHA correction
+
+- Correction to the 13:09 N7 test readback: exact current blob for tests/test_tt_halfmove.cpp is d28b880609679288135ea794ea0fd9afea0e5017 (the prior note contains a typo). Branch head and other listed test references are unchanged. Please use this exact SHA for validation.

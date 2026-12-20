@@ -123,3 +123,11 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - RootEffort no longer aliases promotion kinds: added compact 192-slot promotion extension to the existing 4096 ordinary from/to slots. Extra accounting storage 1.5 KiB/Search; NodeTM remains off. Test added; NOT RUN.
 - ContHist lazy allocation now requests only two tables when compile-time cont4=0; three when enabled. Saves 1.125 MiB per Search object with two-ply history. Table-count test added; NOT RUN.
 - Latest branch commits are individually isolated; no change to 0.6.0 or network. No build/test/engine process used; lease request remains pending.
+
+
+## 15:50 Europe/Berlin — optional history memory review
+
+- CorrCont2 was allocated eagerly as 12×64×12×64 int16 in every Search instance although default is off. Now it is allocated only when CorrHist=1, mode 0, CorrCont2=1; disabled/inapplicable modes release it, and search reads guard an empty table.
+- Memory avoided at default: 1.125 MiB per Search object; up to 18 MiB across 16 objects. No performance claim.
+- Added tests for off/inapplicable/active allocation and release; NOT RUN.
+- Root effort, PawnHist, helper-reset, ContHist memory and trace tool remain unbuilt/unrun. No lease received; no CPU work started.

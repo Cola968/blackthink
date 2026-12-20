@@ -133,6 +133,15 @@ struct SearchTestAccess {
     return s.cont_.size();
   }
 
+  static std::size_t corr_cont2_storage(bool corr, int mode, bool cont2) {
+    Search s;
+    s.params.corr_hist = corr ? 1 : 0;
+    s.params.corr_hist_mode = mode;
+    s.params.corr_cont2 = cont2 ? 1 : 0;
+    s.apply_params();
+    return s.corr_cont2_.size();
+  }
+
   static bool pawn_history_cutoff_update(int& score, int& learned) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -253,6 +262,13 @@ int main() {
   check(SearchTestAccess::cont_history_storage(true) ==
             std::size_t(SearchParams::cont4 ? 3 : 2) * cont_table,
         "ContHist allocates exactly the enabled 1/2/4-ply tables");
+  constexpr std::size_t corr_cont_table = std::size_t(12) * 64 * 12 * 64;
+  check(SearchTestAccess::corr_cont2_storage(false, 0, true) == 0 &&
+            SearchTestAccess::corr_cont2_storage(true, 1, true) == 0 &&
+            SearchTestAccess::corr_cont2_storage(true, 0, false) == 0,
+        "CorrCont2 storage is absent unless the source is active");
+  check(SearchTestAccess::corr_cont2_storage(true, 0, true) == corr_cont_table,
+        "active CorrCont2 allocates exactly one source table");
   int pawn_off = -1, pawn_quarter = -1, pawn_full = -1;
   bool pawn_cleared = false;
   check(SearchTestAccess::pawn_history_order(false, 1, pawn_off, pawn_cleared) &&

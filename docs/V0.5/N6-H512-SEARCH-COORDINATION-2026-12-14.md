@@ -1104,3 +1104,9 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 
 - S07-4 documentation now records the default-off ContHist4 experimental arm and its static memory cost. Current N7 head: `20ddd17520b58ea3f1d6ab771c07c2a9a809868a`; frozen merge-base unchanged.
 - The 4-ply option and regression are prepared only; all builds/search tests are NOT RUN. No lease has been read back.
+
+
+## N7 head and S07-4 controls
+
+- The ContHist4 experiment plan now fixes HistGravity=1 and LmrHist=0 in both first-screen arms, holds the net and search settings constant, and requires fresh paired openings for confirmation.
+- Current research branch head: `c33fd4da32560d0e99cecf11f13a0dcf75b4b237`; merge-base remains the frozen regression commit. No lease, toolchain, or runtime test has appeared.

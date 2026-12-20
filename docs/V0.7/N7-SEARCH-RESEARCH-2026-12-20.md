@@ -22,9 +22,11 @@ This is a demonstrated source-level interaction, not a measured playing-strength
 
 ## Regression prepared
 
-The existing `test_search` CTest executable now has a small 3 × 2 × 3 scoring matrix for BadCaptOrder 0/1/2, good/negative-SEE classification, and bounded Capture History values. It checks default-score parity and that the bounded history term does not cross the intended bad-capture ordering bands.
+- `test_search` now calls the actual private `Search::score_moves` through a test-only friend accessor. It checks the negative-SEE capture in all six `CaptHist`/ `BadCaptOrder` combinations, positive and negative history, stage placement, and default-off score parity.
+- `test_tt_halfmove` is registered with CMake/CTest. It checks both low-clock bucket directions, positive/negative node-relative mate values, and the 99/100 boundary. It seeds the real TT and directly invokes the non-PV `negamax` path to prove the mate guard blocks or permits cutoffs as intended.
+- The CTest runtime PATH includes the TT test for Windows compiler runtimes.
 
-Status: **prepared, not run**. Next runtime gate is a clean build plus `ctest -R search`; then a path-reachability check for CaptHist/BadCaptOrder combinations and fixed-node parity with both options off. Any strength test requires a separate coordinated window.
+Status: **prepared, not run**. The first lease gate is a clean build and `ctest -R "search|tt_halfmove"`; then verify negative-SEE path reachability and fixed-node default parity. A strength test requires a separate coordinated window. These tests are code additions only and have not yet compiled.
 
 ## Search-development priorities
 

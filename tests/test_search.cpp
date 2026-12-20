@@ -152,6 +152,24 @@ struct SearchTestAccess {
     return s.corr_cont2_.size();
   }
 
+  static bool optional_history_release(const std::string& kind, std::size_t& active, std::size_t& inactive) {
+    Search s;
+    if (kind == "cont") s.params.cont_hist = 1;
+    else if (kind == "low") s.params.low_ply_hist = 1;
+    else if (kind == "pawn") s.params.pawn_hist = 1;
+    else return false;
+    s.apply_params();
+    active = kind == "cont" ? s.cont_.size()
+           : kind == "low" ? s.low_ply_history_.size() : s.pawn_history_.size();
+    if (kind == "cont") s.params.cont_hist = 0;
+    else if (kind == "low") s.params.low_ply_hist = 0;
+    else s.params.pawn_hist = 0;
+    s.apply_params();
+    inactive = kind == "cont" ? s.cont_.size()
+             : kind == "low" ? s.low_ply_history_.size() : s.pawn_history_.size();
+    return true;
+  }
+
   static bool pawn_history_cutoff_update(int& score, int& learned) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -272,6 +290,11 @@ int main() {
   check(SearchTestAccess::cont_history_storage(true) ==
             std::size_t(SearchParams::cont4 ? 3 : 2) * cont_table,
         "ContHist allocates exactly the enabled 1/2/4-ply tables");
+  for (const std::string kind : {"cont", "low", "pawn"}) {
+    std::size_t active = 0, inactive = 99;
+    check(SearchTestAccess::optional_history_release(kind, active, inactive) && active > 0 && inactive == 0,
+          kind + " history storage is released when its option is disabled");
+  }
   constexpr std::size_t corr_cont_table = std::size_t(12) * 64 * 12 * 64;
   check(SearchTestAccess::corr_cont2_storage(false, 0, true) == 0 &&
             SearchTestAccess::corr_cont2_storage(true, 1, true) == 0 &&

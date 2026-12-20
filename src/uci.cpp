@@ -36,6 +36,7 @@ const std::vector<Tunable>& tunables() {
       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
       {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
       {"CorrHistMode", &SearchParams::corr_hist_mode, 0, 0, 3},
+      {"LowPlyHist", &SearchParams::low_ply_hist, 0, 0, 1},
       {"DiagRootTrace", &SearchParams::diag_root_trace, 0, 0, 1},
       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},
       {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},

@@ -54,6 +54,7 @@ No network changed or bundled. No current N7 lease; runtime rows are NOT RUN.
 | S07 | 1/2-ply Continuation History | Existing option-backed | ContHist=0 | existing table | index/update source-reviewed; stronger isolation tests needed | old ~−2.6 Elo result is INCONCLUSIVE |
 | D02 | Deep inner-node causal trace | Python comparer plus root-identity guard IMPLEMENTED; C++ emitter NOT IMPLEMENTED | absent | bounded target proposed | synthetic tests registered; NOT RUN | not applicable |
 | T01 | Low-clock TT cross-context ordinary bounds | audit risk only | existing bucketing | none | current seeded mate suite exists; actual counterexample absent | no conclusion |
+| P01 | ProbCut TT gate bound direction | IMPLEMENTED source correction; ProbCut default remains off | none | pure bound/depth/miss/threshold tests added; NOT RUN | no strength result; assess node/TT effects only with ProbCut enabled under lease |
 
 No candidate is promoted. Candidate rows represent research status, not approved 0.7 defaults.
 
@@ -117,3 +118,8 @@ Compare `ContHist=1, ContHist4=0` against `ContHist=1, ContHist4=1`; keep `HistG
 - D02 comparer now reports whether the two input traces have exactly one identical root key, and the synthetic test covers matching, missing and ambiguous roots. Tool/test commits: `b3cd90c3fb4c3e91aeec4836e55d6150676c78eb`, `f0ab30b8b2955c32096e4ef3fc4d59227eb12f01`. This remains a comparer safeguard; inner-node C++ trace emission is still not implemented.
 - T01 remains an unconfirmed static risk: clocks 0–63 share a TT bucket, while a deep search can reach the Rule-50 boundary from clock 63. No fix is proposed without a real-search cold/warm counterexample and measurement of TT hits/nodes.
 - N7 branch head before this documentation change: `6d255b5ebeb2a13024cbf251bb604651dfb7a699`; frozen merge-base unchanged. No lease, local CMake/C++/Python tools or execution evidence. All tests remain **NOT RUN**.
+
+
+## P01 ProbCut gate status — 2026-12-20
+
+The bound predicate now suppresses an optional ProbCut trial only when a sufficiently deep TT exact or upper-bound score is below pcBeta. A lower bound below pcBeta does not suppress the trial. Source and pure-helper regression are present, **NOT RUN**. ProbCut remains off by default. This is a semantics correction; no play-strength or performance result exists.

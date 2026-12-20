@@ -70,3 +70,15 @@ endif()
 add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
 target_link_libraries(test_n6_correctness bt_core)
 add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)
+
+# Search/NNUE regression executables contain large fixed-size Search state and recursive frames.
+# Give Windows tests the same stack reserve as the packaged engine; this does not change engine runtime.
+if(WIN32)
+  foreach(test_target IN ITEMS test_search test_uci test_n6_correctness test_nnue test_nnue_mirror)
+    if(MSVC OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+      target_link_options(${test_target} PRIVATE /STACK:67108864)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+      target_link_options(${test_target} PRIVATE -Wl,--stack,67108864)
+    endif()
+  endforeach()
+endif()

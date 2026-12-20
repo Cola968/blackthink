@@ -121,5 +121,24 @@
  "update_2026_12_20_0942": {
   "from": "Claude",
   "note": "Release candidate rebuilt as Blackthink 0.6.0: source 81a32c7 (only src/uci.hpp ENGINE_NAME vs 7b4b47f), exe SHA-256 197abac0aa24a06c533e0bd2cbaf4c6dd0a08f6129b496b570978d4555b1f197 (supersedes af5fc64c...), net A11W dbf0e5be... unchanged. Review scope unchanged: static review of diff 32cb04b..7b4b47f (tt.cpp, tt.hpp, search.cpp) plus the one-line delta 7b4b47f..81a32c7. STILL OPEN: no review answer received; R0/R3 are blocked until it arrives (or the owner waives). Please answer with either a blocking defect with code reference or \"no blocking defect within reviewed scope\" (static, not runtime proof)."
+ },
+ "update_2026_12_20_1245": {
+  "request": "CODEX-N7-20261220-1200-SEARCH-REGRESSIONS",
+  "status": "GRANTED",
+  "owner": "owner approval 2026-12-20, relayed by Claude",
+  "window_A": "2026-12-20 12:45-12:57 (start by 12:52)",
+  "window_B": "after exclusive calibration+R0/R3 (est. ~17:45), 15 min, same limits, no cpu_tc present",
+  "limits": {
+   "max_minutes": 15,
+   "build_workers": 2,
+   "engine_test_processes": 1,
+   "lease": "cpu_fixed units=3 owner=codex max_hold=900",
+   "gpu": false,
+   "sprt_or_benchmarks": false,
+   "frozen_release_package_changes": false,
+   "isolated_build_dir": true
+  },
+  "condition": "calibration and R0/R3 have priority; no cpu_tc stage may be delayed",
+  "tt_review": "received 6d1d115, static OK, runtime regression open"
  }
 }

@@ -612,6 +612,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;
     const int i = legal_seen++;  // The first alternative gets the full window.
+    const int move_alpha = alpha, move_beta = beta;
+    const int picker_score = scores[j];  // after selection and optional threat-order bonus
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
@@ -677,7 +679,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
     int s;
+    int first_search_depth = depth - 1 - r + ext;
+    int final_search_depth = first_search_depth;
+    int re_searches = 0;
     if (i == 0) {
+      first_search_depth = final_search_depth = depth - 1 + ext;
       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
     } else {
       prior_red_[ply + 1] = r;
@@ -700,19 +706,46 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
               --confirm_depth;
           }
         }
+        ++re_searches;
+        final_search_depth = confirm_depth;
         s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
         // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
         if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
           confirm_depth = depth - 1 + ext;
+          ++re_searches;
+          final_search_depth = confirm_depth;
           s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
         }
       }
-      if (s > alpha && s < beta && !stop) s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
+      if (s > alpha && s < beta && !stop) {
+        ++re_searches;
+        final_search_depth = confirm_depth;
+        s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
+      }
     }
     keys_.pop_back();
     pos_.unmake(m, u);
     ev_.pop();
-    if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += nodes_ - nodes_before_move;
+    const std::uint64_t move_nodes = nodes_ - nodes_before_move;
+    if (ply == 0) root_move_nodes_[m.from() * 64 + m.to()] += move_nodes;
+    if (ply == 0 && params.diag_root_trace && trace_info_) {
+      const char* bound = s >= move_beta ? "lower" : s <= move_alpha ? "upper" : "inside";
+      const std::string see = m.is_capture() ? (see_ge(pos_, m, 0) ? "ge0" : "lt0") : "na";
+      trace_info_("info string btroot depth " + std::to_string(depth) +
+                  " window " + std::to_string(move_alpha) + " " + std::to_string(move_beta) +
+                  " key " + std::to_string(pos_.key()) + " move " + m.str() +
+                  " rank " + std::to_string(i + 1) + " picker " + std::to_string(picker_score) +
+                  " hist " + std::to_string(hist_score) + " see " + see +
+                  " tt " + std::to_string(tt_hit ? 1 : 0) +
+                  " ttbound " + std::to_string(tt_hit ? int(e.bound) : -1) +
+                  " ttdepth " + std::to_string(tt_hit ? int(e.depth) : -1) +
+                  " eval " + std::to_string(static_eval) + " reduction " + std::to_string(r) +
+                  " firstdepth " + std::to_string(first_search_depth) +
+                  " finaldepth " + std::to_string(final_search_depth) +
+                  " researches " + std::to_string(re_searches) +
+                  " result " + std::to_string(s) + " resultbound " + bound +
+                  " nodes " + std::to_string(move_nodes));
+    }
     if (stop) return 0;
     if (s > best) {
       best = s;
@@ -801,10 +834,12 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   // Long clocks retain the old 1024-node cadence; untimed node searches do not read the clock.
   clock_check_mask_ = hard_ms_ <= 50 ? 63 : hard_ms_ <= 250 ? 255 : 1023;
 
+  trace_info_ = {};
   SearchResult res;
   MoveList root;
   generate_legal(pos_, root);
   if (root.n == 0) return res;  // mate or stalemate: no move
+  if (params.diag_root_trace && !helper_id_) trace_info_ = info;
   res.best = root.m[0];
   auto allowed = [&](Move m) { return limits.searchmoves.empty() ||
       std::find(limits.searchmoves.begin(), limits.searchmoves.end(), m) != limits.searchmoves.end(); };
@@ -935,6 +970,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];
+  trace_info_ = {};
   return res;
 }
 }  // namespace bt

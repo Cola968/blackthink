@@ -49,3 +49,6 @@ The existing CMake target `bench_nnue_a2` (`tests/bench_nnue_a2.cpp`, not a CTes
 
 ## 0.6.1 / CCRL compatibility note
 The frozen 0.6.0 source at `81a32c7644f8645c295ed02140101537baaea47a` contains BT-A2 king-bucket support (`ARCH_ID_2=2`, `FEATURE_SET_2=2`) but the inspected `src/nnue.hpp` has no mirrored-network field / BT-A3 feature-set declaration. Therefore a BT-A3 mirror NNUE cannot be assumed compatible with an unchanged 0.6.0 binary. A possible 0.6.1 candidate would need the separately reviewed BT-A3 loader/feature changes from Claude's mirror line as well as FastCheck/PGO and this push-cost patch, then full format, parity, UCI, stability and strength validation. This is a dependency observation only; no integration has been made and no CCRL build is recommended yet.
+
+## Test interpreter check
+Both existing Python 3.12.16 executables are accessible in the sibling work directory. The standalone interpreter does not have `python-chess`; the existing PyTorch venv does. For the later CMake/CTest run that includes the Python SEE oracle, configure with an explicit `Python3_EXECUTABLE` pointing to the existing venv interpreter. This was an import-availability check only; CMake and CTest were not run.

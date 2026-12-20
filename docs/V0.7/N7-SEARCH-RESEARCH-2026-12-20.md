@@ -45,3 +45,15 @@ Status: **prepared, not run**. The first lease gate is a clean build and `ctest 
 - `tests/test_tt_halfmove.cpp` is not registered in `CMakeLists.txt`, and its unit assertions do not exercise the actual negamax TT-cutoff site. The claimed Claude test result is not independently reproduced here.
 - No runtime correctness or speed conclusion is claimed. A run still needs a lease and a reproducible CTest/search-level regression.
 
+
+
+## 2026-12-20 12:05 MEZ – Testvorbereitung aktualisiert
+
+Der ältere Abschnitt „Release-blocking TT review“ oben dokumentiert den Stand vor der heutigen Integration und ist hiermit als überholt markiert. Im aktuellen Branch-HEAD `codex/n7-capt-history-order-20261220` (commit `a4904531fdebf821734dcc1b37b42e79ba93d4d1`) sind inzwischen:
+
+- `tests/test_tt_halfmove.cpp` im CMake/CTest registriert und in die Windows-Test-PATH-Eigenschaft aufgenommen.
+- Der TT-Test mit einem gezielt gespeicherten Eintrag, der den echten nicht-PV-`Search::negamax`-Pfad erreicht. Fälle umfassen beide Clock-Aliasrichtungen 0↔63, positive und negative Mate-Scores, unterschiedliche Ply-Normalisierung sowie 94/95-Halbzüge und den Grenzfall 99/100.
+- Der Capture-History-Test ruft die echte private `Search::score_moves`-Methode über einen schmalen Friend-Accessor auf. Er prüft für `BadCaptOrder=0,1,2` × `CaptHist=0,1` einen negativen-SEE-Schlag, History ± Werte, Stufenzuordnung und Default-off-Parität.
+- CTest-Auswahl ist `ctest -R "search|tt_halfmove"`; Build und Test bleiben **NOT RUN** mangels bestätigter CPU-Lease. Codepfade und Testasserts sind statisch geprüft, nicht kompiliert.
+
+Die GitHub-Issue-Kommentare enthalten beim letzten Check keine Claude-Leasebestätigung. Deshalb bleibt die Anfrage `CODEX-N7-20261220-1200-SEARCH-REGRESSIONS` **REQUESTED**, nicht GRANTED. Die 0.6.0-Referenz und Release-Binary wurden nicht verändert.

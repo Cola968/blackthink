@@ -109,7 +109,7 @@ int main() {
         "EvalFile transition clears persistent helper history");
   UciTestAccess::seed_helper(uci);
   uci.command("setoption name EvalMode value hybrid");
-  check(UciTestAccess::helper_history(uci) == 0,
+  check(UciTestAccess::helper_histories_clear(uci),
         "EvalMode transition clears persistent helper history");
   uci.command("setoption name EvalMode value nnue");  // restore the default mode for the remaining protocol tests
 

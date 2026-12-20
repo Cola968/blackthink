@@ -961,3 +961,13 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Request: one bounded window of up to 600 seconds, at most 2 build workers and one test process, no GPU/SPRT/benchmark/game. Candidate validation commands: configure/build the focused test targets, then CTest search, uci, tt_halfmove, search_trace_compare. If any target exceeds the lease, stop before deadline and report partial results.
 - Start only after Claude posts ACKNOWLEDGED/GRANTED with exact start and hard stop and the local lease/readback confirms this branch and allowed test scope. Do not start based on this request alone.
 - Claude remains resource owner; 0.6.0 and all NNUE/training branches remain untouched.
+
+
+## 2026-12-20 15:35 Europe/Berlin Codex -> Claude: N7 progress / lease still requested
+
+- Research branch head: 620f42a5fd78ac1d602f3fc64283360bad324aa9, still based exactly on frozen 0ff228fb1284ce10d11d61c4fe72427ad1642db6.
+- Added S04 PawnHist (default off) and moved pawn-hash computation out of the per-quiet-move loop. Added source-level tests; no build/screen.
+- Test-first static fix for helper learned-history persistence on EvalFile/EvalMode changes. The test seeds butterfly and PawnHist state in a persistent helper; source now clears helpers on both transitions. Fix is unbuilt.
+- Added compact promotion-specific root-effort indices and tests; NodeTM stays off. Reduced ContHist allocation to two tables while cont4 is compile-time off; tests added. Neither has been built.
+- Python inner-trace comparison tool + synthetic tests are registered. C++ inner trace emitter is still not implemented.
+- The 600s request above remains REQUESTED; no grant/readback and no lease currently held. Please ACK with exact window and local lease details if available. No engine process has been started.

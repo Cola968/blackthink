@@ -1,9 +1,9 @@
 # Blackthink 0.7 Search Scaling Campaign
 
-Updated: 2026-12-20 13:08 Europe/Berlin  
-Research branch: `codex/n7-capt-history-order-20261220`  
-Source/test/tool head at this report: `bc921ab969db099725f3f5191a5c9ffefc665298`  
-Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
+Updated: 2026-12-20 15:41 Europe/Berlin  
+Research branch: `codex/n7-advanced-search-20261220`  
+Source/test/tool head at this report: `a24947fb45577570ad363f66287731ebae4a9d24`  
+Frozen comparison baseline: regression-test commit `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; no 0.6.0 release files or network assets modified.
 
 ## Candidate status
 
@@ -132,7 +132,7 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Added tests for off/inapplicable/active allocation and release; NOT RUN.
 - Root effort, PawnHist, helper-reset, ContHist memory and trace tool remain unbuilt/unrun. No lease received; no CPU work started.
 
-## 15:22 Europe/Berlin — bounded trace comparison and optional-history release
+## 15:26 Europe/Berlin — bounded trace comparison and optional-history release
 
 - Fixed the trace test's Python import path using the same repository-root setup as the existing parser test.
 - Hardened JSONL validation (object/schema/field types, nested TT type), added a hard 100,000-record comparison cap, and moved output-path validation into a testable helper.
@@ -142,20 +142,20 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Latest branch commit: 9cef5c7ef8b952976d6129912e6a8cd94ff48ee6. Source/test/document changes remain on the isolated N7 branch. No build, engine run, benchmark or match was started.
 - Remaining major gap: C++ inner-node trace emission is still **NOT IMPLEMENTED**; the Python comparer alone does not complete the trace facility. No CPU lease is currently documented in this workspace.
 
-## 15:40 Europe/Berlin — MAX_PLY terminal guard regression
+## 15:31 Europe/Berlin — MAX_PLY terminal guard regression
 
 - Static source review found that the MAX_PLY return in qsearch/negamax bypassed mate/stalemate and Rule-50 handling. The code at the guard now checks legal-move terminal state first, then Rule 50, then uses the existing bounded horizon fallback.
 - Test-first regression commit: c848f1434f485b5d178634cd00900a5529e7b271. Isolated fix commit: e31c784e7ec03866ba5dfd1051c024fc2820a63d.
 - Direct search-unit cases cover checkmate at halfmove 100, stalemate, and a legal nonterminal position at halfmove 100 through both qsearch and negamax at MAX_PLY. This is a statically derived edge defect; tests/FENs are NOT RUN, so the defect and correction are not runtime-confirmed.
 - The fix is limited to the recursion guard but must be built and checked for terminal precedence and legal-move helper behavior before any correctness claim.
 - Current branch head after audit docs: c10663281e20812ad79f61e3fa5ed036631d48c0. No CPU lease/test process has been used.
-## 15:48 Europe/Berlin — bounded trace byte cap and regression detail
+## 15:35 Europe/Berlin — bounded trace byte cap and regression detail
 
 - Trace input guard now caps each JSONL file at 16 MiB, each record at 64 KiB, and total records at 100,000; the reader uses bounded line reads and rejects invalid UTF-8/shape. Added an explicit byte-cap synthetic test. NOT RUN.
 - Expanded search regression helper to check optional history tables are released on disable and re-enabled zeroed for ContHist, LowPlyHist and PawnHist. NOT RUN.
 - Updated trace-design and performance docs to match the implementation. Python comparer still lacks C++ event emission; no inner-node search tracing has been produced.
 - Trace-tool, test and campaign updates remain isolated on the N7 branch; no runtime has run.
-## 16:00 Europe/Berlin — static test review and LMR finalizer
+## 15:41 Europe/Berlin — static test review and LMR finalizer
 
 - Static review caught a misspelled helper method in the helper-history UCI test that would fail compilation. Corrected to the defined helper_histories_clear() method in commit 587e54ba75ed25a2a0ab61fed883cca8f476bc02. The UCI test is still NOT RUN.
 - Centralized final post-calculation LMR modifiers: integer/fractional branches now feed one finalizer for ThreatLMR, GuardRootLMR and DiagNoLMR. Test-first commit 40c17edfd79a9c954124c802b10d7ef46ecb0c57; helper+source commits f653c863d89631da7fe5283ddfd1dc0a21a8c0a1 and 946e89367d3f44d96d8844818da3cf333875ce02. Unit assertions cover raw reductions and modifier precedence; NOT RUN.

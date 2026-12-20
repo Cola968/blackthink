@@ -261,3 +261,8 @@ Static audit found the optional ProbCut suppression predicate treated a low lowe
 - Tool versions resolved in the sibling work directory: CMake 4.5.1, Ninja 1.13.2, Python 3.12.16 and clang 23.1.7 (x86_64-w64-windows-gnu). The PyTorch virtualenv has `pyvenv.cfg` and starts successfully. No startup log containing “No pyvenv.cfg file” was found in accessible project logs; Task Scheduler enumeration and access to the uv cache venv metadata are denied, so the exact failing startup invocation is unresolved.
 - No valid CPU lease was visible after restart. No configure, build, engine invocation, benchmark, match or training was started. Do not infer the run state of pre-reboot processes beyond the boot event and current process snapshot.
 - This session's code changes are limited to CMake test registration safety (`BT_ENABLE_RESOURCE_TESTS`, default OFF; commit `d363bc480f74ab7c99bafb82650b97bed7cc8429`) and its audit documentation (`f75e472cb2c3a52c0d38fd15736b976a521f48ee`). They remain unconfigured/uncompiled/unrun.
+
+
+## CMake opt-in guard follow-up — 2026-12-20
+
+Static review caught a follow-on configure defect in `d363bc4`: on Windows, `set_tests_properties` still named `sprt`, `nnue_train`, and `nnue_datagen_native` even when the default-off guard had not registered them. Updated the runtime-DLL test list to include only tests present in each configuration and included the C++ `futility_check`, `nnue_kb`, and `n6_correctness` tests. Fix: `ade208353f1a9d6b7b111069a61a25694297cf65`. This is based on CMake target/test registration semantics; **configure and `ctest -N` for both OFF and ON remain NOT RUN**. Do not treat the first CMake guard commit as ready until those configurations are checked in an approved window.

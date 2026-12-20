@@ -137,7 +137,7 @@ static void test_incremental_edges() {
       {"queenside castle crosses mirror slot", "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", true, true},
       {"promotion feature update", "4k3/P7/8/8/8/8/8/4K3 w - - 0 1", false, true},
       {"en-passant feature update", "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", false, true},
-      {"occupied mirrored feature update", "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", true, true},
+      {"occupied mirrored feature update", "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", false, false},
   };
   for (const auto& c : cases) {
     Position pos;

@@ -69,6 +69,12 @@ constexpr int bounded_history_update(int current, int bonus, int limit) noexcept
   const int next = current + bonus - current * magnitude / limit;
   return next > limit ? limit : next < -limit ? -limit : next;
 }
+constexpr bool probcut_tt_suppresses(bool hit, int entry_depth, int depth, Bound bound,
+                                     int tt_score, int pc_beta) noexcept {
+  // A low exact/upper value rules out this fail-high. A low lower bound does not.
+  return hit && entry_depth >= depth - 3 &&
+         (bound == BOUND_EXACT || bound == BOUND_UPPER) && tt_score < pc_beta;
+}
 constexpr std::size_t ROOT_EFFORT_BASE = 64 * 64;
 constexpr std::size_t ROOT_EFFORT_SIZE = ROOT_EFFORT_BASE + 2 * 8 * 3 * 4;
 // Normal move slot plus an exact per-color/file/destination-file-delta/promotion slot.

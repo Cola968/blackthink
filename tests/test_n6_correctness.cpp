@@ -44,6 +44,36 @@ int main(int argc, char** argv) {
   // 2. SEE: promotion by recapture inside the sequence (axb1=Q+ costs the rook exchange far more than a pawn)
   { Position p; p.set_fen("4k3/8/8/8/8/8/pR6/1r2K3 w - - 0 1"); Move m = parse_uci_move(p, "b2b1");
     CHECK(!see_ge(p, m, 0), "SEE: Rxb1 axb1=Q+ is losing"); }
+  // Check both sides of the SEE threshold, including a promotion on the third ply.
+  auto exchange = [](const char* fen, const char* uci, int expected) {
+    Position p;
+    const bool valid = p.set_fen(fen);
+    Move m = parse_uci_move(p, uci);
+    CHECK(valid && m != Move() && see_value(p, m) == expected &&
+          see_ge(p, m, expected) && !see_ge(p, m, expected + 1) &&
+          see_ge(p, m, 0) == (expected >= 0), std::string("SEE promotion: ") + uci + " " + std::to_string(expected));
+  };
+  // Qxa8 Nxa8 bxa8=Q gains 710, so Black prefers to stop at +500 for White.
+  exchange("r7/1Pn5/7k/8/8/8/8/Q6K w - - 0 1", "a1a8", 500);
+  exchange("q6k/8/8/8/8/7K/1pN5/R7 b - - 0 1", "a8a1", 500);
+  exchange("7k/8/8/8/8/8/1p5K/r6R w - - 0 1", "h1a1", -850);
+  exchange("R6r/1P5k/8/8/8/8/8/7K b - - 0 1", "h8a8", -850);
+  // Without a promoting pawn the same queen capture loses 450.
+  exchange("r7/2n5/7k/8/8/8/8/Q6K w - - 0 1", "a1a8", -450);
+  // A second rook keeps the pawn pinned throughout.
+  exchange("rr6/1Pn5/7k/8/8/8/8/QK6 w - - 0 1", "a1a8", -450);
+  // Qxb8 removes a bishop. ...Rxb8 releases the c7 pawn for cxb8=Q.
+  // Check that the real qsearch retains the winning capture, not just the SEE utility.
+  { const char* fen = "1br5/2P5/7k/8/8/8/8/1QK5 w - - 0 1";
+    exchange(fen, "b1b8", 330);
+    Position p; p.set_fen(fen);
+    Search s(16); s.apply_params(); s.pos_ = p; s.ev_.reset(p); s.keys_ = {p.key()};
+    s.root_index_ = 0; s.limits_.infinite = true; s.prepare_clock(false);
+    const int stand = s.ev_.evaluate(p);
+    const int score = s.qsearch(-VALUE_INF, VALUE_INF, 0);
+    TTEntry e;
+    CHECK(score > stand && s.tt.probe(p.key(), 0, e) && e.tt_move() == parse_uci_move(p, "b1b8"),
+          "qsearch retains Qxb8 when Rxb8 releases the promoting pawn"); }
   // 3. SEE sanity (unchanged classic): PxP defended by a pawn; knight takes defended pawn loses
   { Position p; p.set_fen("4k3/8/2p5/3p4/8/4N3/8/4K3 w - - 0 1"); Move m = parse_uci_move(p, "e3d5");
     CHECK(!see_ge(p, m, 0) && see_ge(p, m, -250), "SEE: Nxd5 cxd5 loses material (classic case unchanged)"); }

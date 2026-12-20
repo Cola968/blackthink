@@ -94,3 +94,8 @@ The current UCI reachability finding is version-specific. The frozen source comm
 At the tip of `codex/n6-h512-search-diagnostics` (`45e76511dfefe85106b665fadcd75cbbdeeda973`), `src/uci.cpp` does register the option (blob `a8b4ae8082b6cee0fad88bc20bf40dd690fd1a54`, line 46). Its `src/search.cpp` snapshot (blob `316cf72d0dcb80903a4b4a66770075635fa64314`) applies `diag_no_lmr` after the integer/fractional branch at line 715. That snapshot therefore does not support a fractional-path failure claim. The older failure report must be traced to its exact source commit and run manifest before any result is invalidated.
 
 N7 now registers the option and has a test for advertisement and 0→1→0 assignment; this remains static-only until the lease-backed UCI/CTest run. The shared LMR-finalizer refactor preserves its intended placement after both calculations, but has not been built or executed.
+
+
+| D04 DiagNoNMP / DiagNoTTCut UCI reachability | Existing internal switches must be reachable by UCI test manifests to isolate NMP and TT-cut effects. | IMPLEMENTED on N7; both default 0. | test_uci.cpp checks advertised defaults and 0→1→0 assignment. | NOT RUN (toolchain/lease unavailable). | Diagnostic access only; no Elo claim. |
+
+Implementation: UCI regression `8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`; registry fix `8551ee4ac3ec35d590e99dcc167de75292f54c8e`. Six unregistered non-diagnostic thresholds remain unclassified as intentional internal parameters; no change made.

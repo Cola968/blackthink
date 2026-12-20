@@ -104,6 +104,14 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  check(detail::correction_exclusion_allows_update(false, false, false),
+        "CorrExcl leaves ordinary correction updates enabled");
+  check(!detail::correction_exclusion_allows_update(true, false, false),
+        "the singular excluded node remains excluded for legacy parity");
+  check(detail::correction_exclusion_allows_update(false, true, false),
+        "CorrExcl=0 keeps legacy descendant learning behavior");
+  check(!detail::correction_exclusion_allows_update(false, true, true),
+        "CorrExcl=1 excludes correction updates in descendant nodes");
   check(detail::diagnostic_lmr_reduction(3, false) == 3,
         "DiagNoLMR finalizer preserves normal reductions when disabled");
   check(detail::diagnostic_lmr_reduction(3, true) == 0,

@@ -56,3 +56,11 @@ No network changed or bundled. No current N7 lease; runtime rows are NOT RUN.
 | T01 | Low-clock TT cross-context ordinary bounds | audit risk only | existing bucketing | none | current seeded mate suite exists; actual counterexample absent | no conclusion |
 
 No candidate is promoted. Candidate rows represent research status, not approved 0.7 defaults.
+
+
+## Additional isolated audit candidates
+
+| ID | Hypothesis | Status/default | Storage | Test | Strength |
+|---|---|---|---:|---|---|
+| S00a | Root effort must preserve promotion type because NodeTM uses per-move node share. | IMPLEMENTED; affects accounting only | +1.5 KiB/Search | all promotion kinds have unique index; test NOT RUN | no result; NodeTM remains off |
+| S07-M | Allocate only active 1/2-ply ContHist tables when cont4 is compile-time off. | IMPLEMENTED; no behavior change | saves 1.125 MiB per Search with ContHist on | table-count test added; NOT RUN | no result |

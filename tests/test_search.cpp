@@ -297,6 +297,7 @@ struct SearchTestAccess {
   }
 
   static bool diag_no_lmr_searches(std::uint64_t& integer_nodes, std::uint64_t& fractional_nodes,
+                                   bool& integer_reductions_available, bool& fractional_reductions_available,
                                    bool& no_lmr_parity) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -308,6 +309,10 @@ struct SearchTestAccess {
     fractional_no_lmr.params.lmr_frac = 1;
     integer_no_lmr.apply_params();
     fractional_no_lmr.apply_params();
+    // At depth 5 / move index 3 both formulas request a positive reduction.
+    // The full start-position search below has enough quiet moves to exercise these paths.
+    integer_reductions_available = integer_no_lmr.lmr_[5][3] > 0;
+    fractional_reductions_available = fractional_no_lmr.lmr16_[5][3] > 0;
     const SearchResult b = integer_no_lmr.run(p, {}, lim);
     const SearchResult c = fractional_no_lmr.run(p, {}, lim);
     integer_nodes = b.nodes;
@@ -433,11 +438,14 @@ int main() {
   check(!detail::correction_exclusion_allows_update(false, true, true),
         "CorrExcl=1 excludes correction updates in descendant nodes");
   std::uint64_t integer_no_lmr_nodes = 0, fractional_no_lmr_nodes = 0;
+  bool integer_reductions_available = false, fractional_reductions_available = false;
   bool no_lmr_search_parity = false;
   check(SearchTestAccess::diag_no_lmr_searches(integer_no_lmr_nodes, fractional_no_lmr_nodes,
+                                               integer_reductions_available, fractional_reductions_available,
                                                no_lmr_search_parity) &&
+            integer_reductions_available && fractional_reductions_available &&
             no_lmr_search_parity && integer_no_lmr_nodes == fractional_no_lmr_nodes,
-        "DiagNoLMR gives identical full-search results with integer and fractional LMR enabled");
+        "DiagNoLMR removes positive integer/fractional reductions and yields identical full-search results");
   check(detail::probcut_tt_suppresses(true, 5, 8, BOUND_UPPER, 199, 200) &&
             detail::probcut_tt_suppresses(true, 5, 8, BOUND_EXACT, 199, 200),
         "deep upper/exact TT values below ProbCut threshold can suppress the probe");

@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Compare bounded Blackthink inner-search JSONL traces.
+
+This tool reports structural divergences only. A changed cutoff or score is not
+called causal; causal claims require a controlled engine intervention and a
+free-root result at the original budget.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+REQUIRED = {"schema", "run_id", "iteration", "node_id", "position_key",
+            "path", "ply", "depth", "event"}
+
+
+def load_events(path: Path) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    with path.open("r", encoding="utf-8") as source:
+        for line_no, line in enumerate(source, 1):
+            if not line.strip():
+                continue
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{line_no}: invalid JSON: {exc}") from exc
+            missing = REQUIRED - event.keys()
+            if missing:
+                raise ValueError(f"{path}:{line_no}: missing {sorted(missing)}")
+            if event["schema"] != 1:
+                raise ValueError(f"{path}:{line_no}: unsupported schema {event['schema']}")
+            if not isinstance(event["path"], list) or not all(isinstance(m, str) for m in event["path"]):
+                raise ValueError(f"{path}:{line_no}: path must be a list of UCI moves")
+            if not isinstance(event["node_id"], int) or not isinstance(event["ply"], int):
+                raise ValueError(f"{path}:{line_no}: node_id and ply must be integers")
+            events.append(event)
+    return events
+
+
+def signature(e: dict[str, Any]) -> tuple[Any, ...]:
+    # IDs are local to a run and are intentionally not used for cross-run alignment.
+    return (e["iteration"], tuple(e["path"]), e["position_key"], e["ply"],
+            e["depth"], e["event"], e.get("move"))
+
+
+def comparable(e: dict[str, Any]) -> tuple[Any, ...]:
+    tt = e.get("tt") or {}
+    return (e.get("decision"), e.get("score"), e.get("bound"),
+            e.get("alpha"), e.get("beta"), e.get("reduction_initial"),
+            e.get("reduction_final"), e.get("searched_depth"),
+            tt.get("hit"), tt.get("depth"), tt.get("bound"),
+            tt.get("score"), e.get("nodes_delta"))
+
+
+def first_divergence(left: list[dict[str, Any]], right: list[dict[str, Any]]) -> dict[str, Any] | None:
+    a = {signature(e): e for e in left}
+    b = {signature(e): e for e in right}
+    common = sorted(a.keys() & b.keys(), key=lambda k: (k[0], k[1], k[3], -k[4], k[5], str(k[6])))
+    for key in common:
+        if comparable(a[key]) != comparable(b[key]):
+            return {"signature": {"iteration": key[0], "path": list(key[1]),
+                                  "position_key": key[2], "ply": key[3],
+                                  "depth": key[4], "event": key[5], "move": key[6]},
+                    "baseline": a[key], "candidate": b[key],
+                    "interpretation": "correlation only; intervention required"}
+    return None
+
+
+def root_move_summary(events: list[dict[str, Any]], reference_move: str | None) -> dict[str, Any]:
+    moves = [e for e in events if e["ply"] == 0 and e["event"] == "move" and e.get("move")]
+    by_iteration: dict[int, list[dict[str, Any]]] = {}
+    for event in moves:
+        by_iteration.setdefault(event["iteration"], []).append(event)
+    result: dict[str, Any] = {}
+    for iteration, records in sorted(by_iteration.items()):
+        records.sort(key=lambda e: (e.get("rank", 1 << 30), e.get("move", "")))
+        row: dict[str, Any] = {"ordered": [e["move"] for e in records]}
+        if reference_move:
+            match = next((e for e in records if e.get("move") == reference_move), None)
+            row["reference_move"] = match
+        result[str(iteration)] = row
+    return result
+
+
+def summarize(events: list[dict[str, Any]], budget: int, reference_move: str | None) -> dict[str, Any]:
+    prunes = Counter()
+    for event in events:
+        decision = str(event.get("decision", ""))
+        if decision.startswith("pruned:"):
+            prunes[decision.partition(":")[2]] += 1
+    return {"budget_nodes": budget, "records": len(events),
+            "event_counts": dict(Counter(e["event"] for e in events)),
+            "prune_counts": dict(sorted(prunes.items())),
+            "root_moves": root_move_summary(events, reference_move)}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("baseline", type=Path)
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("--baseline-budget", type=int, required=True)
+    parser.add_argument("--candidate-budget", type=int, required=True)
+    parser.add_argument("--reference-move", help="optional UCI move for root ordering summary")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.baseline.resolve() == args.output.resolve() or args.candidate.resolve() == args.output.resolve():
+        parser.error("output must not overwrite either input trace")
+    left, right = load_events(args.baseline), load_events(args.candidate)
+    report = {"schema": 1, "claim_level": "correlation_only",
+              "baseline": summarize(left, args.baseline_budget, args.reference_move),
+              "candidate": summarize(right, args.candidate_budget, args.reference_move),
+              "first_common_divergence": first_divergence(left, right),
+              "unmatched_baseline_signatures": len({signature(e) for e in left} - {signature(e) for e in right}),
+              "unmatched_candidate_signatures": len({signature(e) for e in right} - {signature(e) for e in left}),
+              "causality_warning": "Trace divergence is not proof of cause. Require a controlled intervention and free-root result at the original budget."}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"wrote {args.output} (correlation only)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

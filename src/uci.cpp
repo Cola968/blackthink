@@ -47,6 +47,8 @@ const std::vector<Tunable>& tunables() {
       {"ProbCut", &SearchParams::probcut, 0, 0, 1},
       {"HistPrune", &SearchParams::hist_prune, 0, 0, 1},
       {"QDelta", &SearchParams::qdelta, 0, 0, 1},
+      {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1},   {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1},   {"DiagNoTTCut", &SearchParams::diag_no_ttcut, 0, 0, 1},
+      {"DiagNoRFP", &SearchParams::diag_no_rfp, 0, 0, 1},   {"DiagNoQSEE", &SearchParams::diag_no_qsee, 0, 0, 1},
       {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
       {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},
       {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},

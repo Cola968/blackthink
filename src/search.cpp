@@ -276,7 +276,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
+    if (m.is_capture() && (params.diag_no_qsee || see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
@@ -474,7 +474,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
   const int rfp_d = depth - ((params.rfp_improving && improving) ? 1 : 0);  // RFPImp: smaller margin at improving nodes
-  if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+  if (!params.diag_no_rfp && !has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
       static_eval - RFP_MARGIN * rfp_d >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
     return (params.lite_legal || has_legal_move(pos_, in_check)) ? static_eval - RFP_MARGIN * rfp_d : 0;

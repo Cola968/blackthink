@@ -12,7 +12,7 @@ PY = str(W / 'pytorch-v05-cu132/Scripts/python.exe'); PACK = R / 'pack-auto-14-t
 def L(m): LOG.open('a').write(time.strftime('%F %T ') + m + '\n')
 def run(cmd, log):
     with open(log, 'a') as f: return subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(W)).returncode
-def busy(pat): return subprocess.run(['powershell', '-NoProfile', '-Command', f"(Get-CimInstance Win32_Process | ?{{$_.CommandLine -match '{pat}'}}).Count"], capture_output=True, text=True).stdout.strip() not in ('', '0')
+def busy(pat): return subprocess.run(['powershell', '-NoProfile', '-Command', f"(Get-CimInstance Win32_Process | ?{{$_.CommandLine -match '{pat}' -and $_.Name -match 'python'}}).Count"], capture_output=True, text=True).stdout.strip() not in ('', '0')
 if not BK.exists(): shutil.copytree(BASE, BK); L('state backup (checkpoints, optimizer state in checkpoint.pt, config, metrics) -> ' + str(BK))
 RUNS = [('m1', 10, '0.0001'), ('m2', 10, '0.00005'), ('m3', 20, '0.0001')]
 while datetime.datetime.now() < datetime.datetime(2026, 12, 21, 9, 20) or busy('n7_avg3_confirm_chain') or busy('n7_release_stability'): time.sleep(240)

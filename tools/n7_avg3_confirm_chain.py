@@ -7,7 +7,7 @@ W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\wor
 from n6_leases import Lease
 PY = str(W / 'pytorch-v05-cu132/Scripts/python.exe'); ENG = str(N / 'build/n7.exe'); AVG3 = str(N / 'h512-n7a-g14m-avg3.bnn'); G13 = str(R / 'champions/h512-a13c0.bnn')
 OP = (N / 'openings-avg3-confirm-2000.txt').read_text().split('\n'); (C / 'o1.txt').write_text('\n'.join(OP[:1000]) + '\n'); (C / 'o2.txt').write_text('\n'.join(OP[1000:1400]) + '\n')
-def stab_running(): return bool(subprocess.run(['powershell', '-NoProfile', '-Command', "(Get-CimInstance Win32_Process | ?{$_.CommandLine -match 'n7_release_stability'}).Count"], capture_output=True, text=True).stdout.strip() not in ('', '0'))
+def stab_running(): return bool(subprocess.run(['powershell', '-NoProfile', '-Command', "(Get-CimInstance Win32_Process | ?{$_.CommandLine -match 'n7_release_stability' -and $_.Name -match 'python'}).Count"], capture_output=True, text=True).stdout.strip() not in ('', '0'))
 while datetime.datetime.now() < datetime.datetime(2026, 12, 21, 9, 20) or stab_running(): time.sleep(180)
 def sprt(name, extra, openings, pairs, conc):
     return [PY, '-u', str(W / 'bt-nr/tools/sprt.py'), '--candidate', ENG, '--baseline', ENG, '--cand-opt', f'EvalFile={AVG3}', '--base-opt', f'EvalFile={G13}', '--cand-opt', 'Hash=64', '--base-opt', 'Hash=64',

@@ -13,7 +13,7 @@ def L(m): LOG.open('a').write(time.strftime('%F %T ') + m + '\n')
 def run(cmd, log):
     with open(log, 'a') as f: return subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(W)).returncode
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
-while not (RUN / 'epoch-20.pt').exists() or not CTL.exists(): time.sleep(60)   # mirror training finished and the Gen14 c0 control net exported
+while not (RUN / 'epoch-20.pt').exists(): time.sleep(60)   # mirror training finished and the Gen14 c0 control net exported
 L('g14m chain done; averaging')
 eps = {e: torch.load(RUN / f'epoch-{e:02d}.pt', map_location='cpu', weights_only=True) for e in range(16, 21)}
 def avg(es, name):

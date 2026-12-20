@@ -28,7 +28,7 @@ def overlap(a, b, name):
         out['label_diff_cp'] = {'mean': float(d.mean()), 'mean_abs': float(np.abs(d).mean()), 'median_abs': float(np.median(np.abs(d))), 'p90_abs': float(np.percentile(np.abs(d), 90))}
     return out
 import datetime
-while datetime.datetime.now() < datetime.datetime(2026, 12, 21, 9, 21): time.sleep(120)  # night rule: <=4 CPU threads until 09:00
+from bench_gate import wait_for_benchmarks; wait_for_benchmarks()
 with Lease(R, 'cpu_fixed', owner='claude-gen14-analysis', note='read-only data analysis, 1 thread', units=1, max_hold=2 * 3600, timeout=48 * 3600):
     t0 = time.time(); res = {}
     g14 = load(R / 'pack-auto-14/train.btd'); g13 = load(R / 'pack-auto-13/train.btd'); g12 = load(R / 'pack-auto-12/train.btd'); v14 = load(R / 'pack-auto-14/validation.btd')

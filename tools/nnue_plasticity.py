@@ -27,7 +27,7 @@ def stats(net, rec, arch):
             'mean_act': float(act.mean()), 'pairs_abs_corr>0.95': int((np.abs(c[iu]) > 0.95).sum()), 'effective_rank_exp_entropy': float(np.exp(-(p[p > 0] * np.log(p[p > 0])).sum())), 'participation_ratio': float(ev.sum() ** 2 / (ev ** 2).sum()),
             'king_bucket_positions_in_sample(stm persp.)': bucket_use}
 def main():
-    while datetime.datetime.now() < datetime.datetime(2026, 12, 21, 9, 21): time.sleep(120)
+    from bench_gate import wait_for_benchmarks; wait_for_benchmarks()
     torch.set_num_threads(1)
     with Lease(R, 'cpu_fixed', owner='claude-plasticity', note='plasticity diagnostics, read-only, 1 thread', units=1, max_hold=2 * 3600, timeout=48 * 3600):
         rec = T.load_split(R / 'pack-auto-14', 'validation'); idx = np.random.RandomState(1).choice(len(rec), 20000, replace=False); rec = torch.from_numpy(rec[np.sort(idx)])

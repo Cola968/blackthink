@@ -187,3 +187,10 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Added regression first: `6576c70a230a3f9fb46cbb57f213e739f57676f4`; strict fix: `9333c3ae4d18c48d2bf032d3ebb176b922ce0230`; audit record: `6651f4f5a20cc90b1572858fa3db9d0bd84e8489`.
 - Functional expectation is clear by static inspection; Python test remains **NOT RUN** because no Python interpreter is present in this workspace. No C++ build or engine process was started. This validator-only change has no measured search or Elo effect.
 - Also corrected the historical scope of DiagNoLMR: frozen 0ff lacks its UCI registry entry, whereas the older diagnostics-branch snapshot registered it and applied the switch after integer/fractional calculation. Exact prior manifests are required before invalidating earlier tests.
+
+
+## Lease preflight — toolchain unavailable in Codex workspace
+
+A non-mutating PATH check in this sandbox found no `cmake`, C++ compiler (`clang++`/`g++`), Ninja, or Python executable. `py -0p` reports no installed Python interpreter. This check is not a build and does not establish that the user's host lacks these tools; it only describes this Codex workspace.
+
+CMake currently requires Python3 at configure time. The next valid lease therefore needs a confirmed host/toolchain path before its 600-second window starts. With that path available, intended scope is configure a clean research build, compile only `test_search`, `test_uci`, and `test_tt_halfmove`, then run those CTests plus `search_trace_compare` serially if Python is available. Do not start a match, bench, fixed-node screen, or time-control test in that window. If toolchain readback fails, stop and release immediately rather than changing global configuration.

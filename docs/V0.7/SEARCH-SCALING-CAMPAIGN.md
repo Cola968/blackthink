@@ -1,6 +1,6 @@
 # Blackthink 0.7 Search Scaling Campaign
 
-Updated: 2026-12-20 16:52 Europe/Berlin  
+Updated: 2026-12-20 16:55 Europe/Berlin  
 Research branch: `codex/n7-advanced-search-20261220`  
 Source/test/tool head before this status-only commit: `6d332ab93886fe1dd1db6838fe2e0d4e9cde4977`  
 Frozen comparison baseline: regression-test commit `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; no 0.6.0 release files or network assets modified.
@@ -230,3 +230,8 @@ Static audit found the optional ProbCut suppression predicate treated a low lowe
 - Static review warns that the DiagNoLMR full-search parity test should be interpreted alongside its helper-path coverage: no runtime test has yet proved an LMR event was reached in that full search. The post-LMR finalizer itself is directly covered across integer values and ThreatLMR/root modifiers, but all C++ tests remain NOT RUN.
 - Claude acknowledged coordination and will run the bounded CTest window on the lease-holder machine after R3; this Codex workspace has no actual lease or toolchain. A read-only process snapshot found four visible `blackthink` processes under `gen2-run/release-test/pkg-gen13c0/` and one PID whose path/start metadata is unavailable. Their ownership is unconfirmed; Codex started or stopped none. No runtime tests are claimed.
 - Inner-node C++ trace emission is still not implemented; only root trace and an offline Python comparison tool exist. Remaining priorities after Claude's test readback: resolve test failures, add a minimal bounded inner-node trace if the active code layout permits, then use an exclusive lease for TT Rule-50 and default-parity runtime verification.
+
+
+## Lease-scope check — 2026-12-20 16:55 Europe/Berlin
+
+- Current `CMakeLists.txt` registers restricted tests named `sprt`, `nnue_train`, and `nnue_datagen_native`. Therefore the planned lease must select only `search`, `uci`, `tt_halfmove`, and optionally `search_trace_compare`; unfiltered CTest is not authorized by the current window. This was sent append-only to Claude and read back at coordination blob `da9c79e7ca2eff81b88cc40fdbd760978e6aac5f` (commit `8920d7107d489ee78875646a73d8e76ca7d667e4`). No test was started by Codex.

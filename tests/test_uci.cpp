@@ -10,6 +10,25 @@
 using namespace bt;
 using namespace std::chrono;
 
+namespace bt {
+struct SearchTestAccess {
+  static void seed_history(Search& s) { s.history_[WHITE][1][2] = 1234; }
+  static int history(const Search& s) { return s.history_[WHITE][1][2]; }
+};
+struct UciTestAccess {
+  static void seed_helper(Uci& uci) {
+    if (uci.helpers_.empty()) {
+      uci.helpers_.push_back(std::make_unique<Search>(1));
+      uci.helpers_.back()->set_helper(1);
+    }
+    SearchTestAccess::seed_history(*uci.helpers_.front());
+  }
+  static int helper_history(const Uci& uci) {
+    return uci.helpers_.empty() ? 0 : SearchTestAccess::history(*uci.helpers_.front());
+  }
+};
+}  // namespace bt
+
 static int fails = 0;
 static void check(bool ok, const std::string& what) {
   std::printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str());
@@ -74,6 +93,16 @@ int main() {
   uci.command("setoption name Ponder value true");
   uci.command("ucinewgame");
   check(buf.take().empty(), "setoption / ucinewgame are silent");
+
+  // Evaluator identity changes must invalidate persistent Lazy-SMP helper histories as well.
+  UciTestAccess::seed_helper(uci);
+  uci.command("setoption name EvalFile value <empty>");
+  check(UciTestAccess::helper_history(uci) == 0,
+        "EvalFile transition clears persistent helper history");
+  UciTestAccess::seed_helper(uci);
+  uci.command("setoption name EvalMode value hybrid");
+  check(UciTestAccess::helper_history(uci) == 0,
+        "EvalMode transition clears persistent helper history");
 
   // position + go depth: legal bestmove and complete info lines
   uci.command("position startpos moves e2e4 e7e5 g1f3");

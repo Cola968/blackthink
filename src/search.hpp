@@ -63,6 +63,21 @@ constexpr int bounded_history_update(int current, int bonus, int limit) noexcept
   const int next = current + bonus - current * magnitude / limit;
   return next > limit ? limit : next < -limit ? -limit : next;
 }
+constexpr std::size_t ROOT_EFFORT_BASE = 64 * 64;
+constexpr std::size_t ROOT_EFFORT_SIZE = ROOT_EFFORT_BASE + 2 * 8 * 3 * 4;
+// Normal move slot plus an exact per-color/file/destination-file-delta/promotion slot.
+constexpr std::size_t root_effort_index(Move m) noexcept {
+  const std::size_t from_to = std::size_t(m.from()) * 64 + std::size_t(m.to());
+  if (!m.is_promo()) return from_to;
+  const int rank = m.from() / 8;
+  const int file_delta = (m.to() % 8) - (m.from() % 8);
+  if ((rank != 1 && rank != 6) || file_delta < -1 || file_delta > 1) return from_to;
+  const std::size_t side = rank == 6 ? 0 : 1;
+  const std::size_t file = std::size_t(m.from() % 8);
+  const std::size_t lane = std::size_t(file_delta + 1);
+  const std::size_t promo = std::size_t(int(m.promo_type()) - int(KNIGHT));
+  return ROOT_EFFORT_BASE + (((side * 8 + file) * 3 + lane) * 4 + promo);
+}
 }  // namespace detail
 
 struct SearchParams {
@@ -213,7 +228,7 @@ class Search {
   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;
-  std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
+  std::uint64_t root_move_nodes_[detail::ROOT_EFFORT_SIZE] = {};  // exact move key, including promotion kind
   Move prev_best_;
   int stable_iters_ = 0;
   int threat_from_[MAX_PLY + 2] = {}, threat_to_[MAX_PLY + 2] = {};  // confirmed null-move threat at this ply (to = -1: none)

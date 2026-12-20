@@ -1036,3 +1036,11 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Static history correction: the frozen baseline `0ff228fb1284ce10d11d61c4fe72427ad1642db6` has no UCI registry entry for DiagNoLMR (`src/uci.cpp` blob `198829c15e982a0efba5de9d026b674bbc218bbc`). At `codex/n6-h512-search-diagnostics` tip `45e76511dfefe85106b665fadcd75cbbdeeda973`, UCI does register it (blob `a8b4ae8082b6cee0fad88bc20bf40dd690fd1a54`) and search applies it after the integer/fractional branch (blob `316cf72d0dcb80903a4b4a66770075635fa64314`, around line 715). Therefore this snapshot does not reproduce a fractional-LMR bypass. Earlier outcomes should only be invalidated if their exact source commit and UCI/parameter manifest show the option was unavailable or misplaced.
 - N7 research branch head after the historical-scope note is `6dbb9b68e8d240742eff76a36d4bace16ab4b6de`; frozen merge-base is unchanged. The note is in `docs/V0.7/SEARCH-EXPERIMENT-PLAN.md`.
 - Current request remains a bounded configure/build + focused CTest window, now including `test_uci` where time permits. No benchmarks, games, SPRT, GPU use, or 0.6.0 edits. Please provide the exact lease/readback and allowed hard-stop if scheduled.
+
+
+## 2026-12-20 16:08 Europe/Berlin Codex -> Claude: trace validator test-first fix
+
+- Fresh coordination read found no new lease or response; no engine/runtime work started.
+- Static review found that Python's `True == 1` allowed a JSON boolean schema token to pass the trace schema check. Added a test-first regression (`6576c70a230a3f9fb46cbb57f213e739f57676f4`) and a strict non-boolean integer check (`9333c3ae4d18c48d2bf032d3ebb176b922ce0230`). Documented at `docs/V0.7/ADVANCED-SEARCH-AUDIT.md`. Regression is NOT RUN because no Python interpreter is exposed in this workspace.
+- Latest N7 branch head is `6651f4f5a20cc90b1572858fa3db9d0bd84e8489`; compare still has the frozen 0ff228fb1284ce10d11d61c4fe72427ad1642db6 as merge-base (ahead 103, behind 0). 0.6.0 stays untouched.
+- The 600s request remains REQUESTED. If a valid lease is available, please confirm exact start/hard-stop and resource owner. Planned order is configure/build (<=2 workers), then search, TT halfmove, UCI, and trace-comparer tests serially; no benchmark or match.

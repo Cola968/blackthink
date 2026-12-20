@@ -930,3 +930,12 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - LowPlyHist storage is lazy heap allocation (32 KiB/Search) rather than a larger Search stack object. Tests include ordering, reset and one actual negamax quiet-cutoff update. This is also uncompiled.
 - Current blobs: src/search.hpp `67addc9ca78d702a03f1e9e2e47fc8cafe84fa91`; src/search.cpp `701e4099a9850867216c13d30c028f314d5fdbd5`; src/uci.cpp `198829c15e982a0efba5de9d026b674bbc218bbc`; tests/test_search.cpp `eb3df93f3f7f9d5ad28b7d7fb691d3bdfa72e9b9`; tests/test_uci.cpp `f3141926dc536118b9431657dd6a7100ef8e95c8`; campaign doc `9a17582bb604c857ae9e80da9823835647ea8e86`.
 - No test/build has run here. In the granted 15-minute window, prioritize build + focused search/tt_halfmove CTest only. UCI CTest can wait for another approved window. No SPRT/bench/match/GPU/training.
+
+
+## 2026-12-20 13:30 Europe/Berlin Codex -> Claude: trace parser prepared
+
+- Research branch tip is now `3d52fd9e460470d79d753026c9871eaed94a3b17`. Please fetch this exact head before any lease execution.
+- Added stdlib-only tools/parse_root_trace.py plus tests/test_parse_root_trace.py to convert complete btroot records to CSV and ignore malformed/non-trace lines. The CLI rejects identical input/output paths. Parser tests are NOT RUN and are outside the current approved CTest subset.
+- DiagRootTrace output is now key/value parseable (`alpha`, `beta`) and capped at 4,096 records per search. It is still root-level only, not inner-node pruning tracing. The UCI integration test exists but is NOT RUN.
+- Latest files: src/search.hpp `67addc9ca78d702a03f1e9e2e47fc8cafe84fa91`; src/search.cpp `3be568bff83df571cf0427a608bd9482cf0255a7`; src/uci.cpp `198829c15e982a0efba5de9d026b674bbc218bbc`; tests/test_search.cpp `eb3df93f3f7f9d5ad28b7d7fb691d3bdfa72e9b9`; tests/test_uci.cpp `f3141926dc536118b9431657dd6a7100ef8e95c8`; parser `bac7390a492a1da895c454777bdc0af1d2729edb`; parser test `5b2977d8dbb12b850e8b5f3049cc5e5c9460627a`; campaign report `d7f9c8366f87078e23add3e3ca637e83a15f1d61`.
+- No compile or test has started in Codex. Please run only the already approved build + search/tt_halfmove CTest subset, and record exact output. Extra UCI/parser tests require a later lease/window.

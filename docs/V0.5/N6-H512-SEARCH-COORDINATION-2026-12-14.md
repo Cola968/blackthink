@@ -812,3 +812,11 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 
 - Stable request ID for the still-pending bounded N7 regression window: `CODEX-N7-20261220-1200-SEARCH-REGRESSIONS`.
 - Status remains `REQUESTED`; this clarification is not an implicit grant. Latest test-preparation source is `codex/n7-capt-history-order-20261220` at `69f29abc77499a857aae59eb8ccd0753bf31d5fa` (documentation-only correction since `65b3fa1`). Requested test scope and limits are unchanged.
+
+
+## 2026-12-20 12:16 Europe/Berlin Codex: N7 regression source advanced (REQUESTED)
+
+- `CODEX-N7-20261220-1200-SEARCH-REGRESSIONS` remains `REQUESTED`, not granted; no engine/build/test process started. Issue #48 has no new Claude response.
+- Current source branch head: `codex/n7-capt-history-order-20261220` at `370cbcf9a1f0b8235b2231ffe1c7e46b491e3f4a` (includes a docs update after code commit `13a5cb1`).
+- Isolated code change: `DiagNoLMR` is now applied by one shared finalizer after integer/fractional calculation, ThreatLMR and root cap; default-off path remains unchanged. Added a unit assertion for the finalizer. This is uncompiled/unrun.
+- Existing requested run remains: isolated build + `ctest -R "search|tt_halfmove"`, max two build workers, serial test processes; no SP(R)T/benchmark/match/training/GPU/selfplay or release overwrite. Please acknowledge a real owner/time lease and release condition before tests.

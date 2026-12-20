@@ -201,3 +201,10 @@ CMake currently requires Python3 at configure time. The next valid lease therefo
 Static inventory of 55 integer SearchParams defaults against UCI tunables found 49 registered. Besides the previously identified DiagNoLMR issue, DiagNoNMP and DiagNoTTCut were also unregistered despite active search consumers. Test-first UCI coverage was added (`8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`); the two default-off options were then registered (`8551ee4ac3ec35d590e99dcc167de75292f54c8e`). This enables diagnostic manifests but does not alter default search. Test/build status: **NOT RUN**.
 
 Six non-diagnostic thresholds remain internal to SearchParams (qdelta/hist-prune margins, singular depth/margin, ProbCut margin, hindsight margin). No change was made; compare the historical manifests before deciding whether any should be tunable.
+
+
+## S07-4 isolated 4-ply Continuation History prepared
+
+- Converted compile-time `cont4=0` to runtime default-off `ContHist4` (effective only with `ContHist=1`). Resizing the active table between two and three contexts clears storage; no change to default 1/2-ply behavior is intended.
+- Added UCI toggle coverage and a direct test of allocation, the fourth-ply slot lookup, and shrink/reset. Test/fix commits: `1fa1e27d8ccb487122105b17da87216026d2861e`, `52392896ccd70967eeb101b6cbe4df5ac9759db0`, `56f67396c2ab6e78874ea476c3650a3e91d078be`, `922cab4c159df7b69797ce5b689794a48df6b27b`, `d2c0b74336a78d4b8dcd3730933ecdfe8ee7b3e0`.
+- Static storage cost: +1.125 MiB per active Search; 16-thread upper increment 18 MiB. Compile, CTest, fixed-node and time-control status: **NOT RUN**. This is a prepared research arm, not an accepted strength change.

@@ -131,11 +131,17 @@ class Auto:
         d = {'workers': 8, 'conc': 8, 'games': None}
         try: d.update(json.loads((s.A / 'config.json').read_text(encoding='utf-8-sig')))
         except Exception: pass
+        import glob
         try:  # owner overlap order 2026-12-20: while an experimental n7* GPU job holds gpu_train, selfplay is limited to 8 workers (policy cap 8 CPU units with GPU); scheduler rewrites config.json, so the cap lives here
             import glob
             for f in glob.glob(str(s.R / 'leases' / 'gpu_train.*.json')):
                 ld = json.loads(Path(f).read_text(encoding='utf-8'))
                 if str(ld.get('owner', '')).startswith('n7') and proc_cmdline(ld['pid']): d['workers'] = min(int(d['workers']), 8)
+        except Exception: pass
+        try:  # resume safety (2026-12-20): the native supervisor refuses to resume with another worker count -> reuse the count recorded in the run manifest of an unfinished selfplay
+            for f in glob.glob(str(s.R / 'sp-auto-*' / 'run.json')):
+                rj = json.loads(Path(f).read_text(encoding='utf-8'))
+                if not (Path(f).parent / 'DONE').exists() and int(rj.get('workers', 0)) > 0 and str(rj.get('games')) == str(d.get('games') or rj.get('games')): d['workers'] = int(rj['workers']) if Path(f).parent.name == 'sp-auto-14' else d['workers']
         except Exception: pass
         return d
 
@@ -576,7 +582,14 @@ class Auto:
                        '--out', str(out), '--workers', str(s.cfg()['workers']), '--games', str(V['games'] if (s.R / 'auto' / f'GEN_VARIANT_{k}').exists() else (s.cfg()['games'] or V['games'])), '--nodes', str(V['nodes']),
                        '--fast-nodes', str(V['nodes']), '--sample-every', '1', '--block-games', '500', '--seed', str(G['seed'])]
                 if s.run(f'selfplay-{k}', cmd, R / f'auto-sp-{k}.log', env, stall=2400, watch=out, append=True) == 0: break
-                s.kill_selfplay_for(out); time.sleep(30)
+                s.kill_selfplay_for(out)
+                try: tail = (R / f'auto-sp-{k}.log').read_text(errors='replace')[-6000:]
+                except Exception: tail = ''
+                # deterministic errors (identity of an existing run differs from the request) never heal by retrying: stop at once, data stay untouched
+                if any(x in tail for x in ('resume configuration/teacher mismatch', 'Traceback')) and 'mismatch' in tail.rsplit('Traceback', 1)[-1]:
+                    s.L(f'selfplay gen {k}: DETERMINISTIC resume mismatch (run.json vs request) - no retry; existing data untouched')
+                    return s.critical(f'selfplay gen {k} resume mismatch (deterministic); compare run.json with request')
+                time.sleep(30)
             else:
                 return s.block(f'selfplay gen {k} failed 5x')
             s.mark(G, 'selfplay')

@@ -1,8 +1,8 @@
 # Blackthink 0.7 Search Scaling Campaign
 
-Updated: 2026-12-20 13:06 Europe/Berlin  
+Updated: 2026-12-20 13:08 Europe/Berlin  
 Research branch: `codex/n7-capt-history-order-20261220`  
-Current head at this report: `ad9e6a010065c383e455874ce9d914e95f919ee0`  
+Current head at this report: `1c266fba268df421961ac41dd653d0cdd9860a8a`  
 Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
 
 ## Candidate status

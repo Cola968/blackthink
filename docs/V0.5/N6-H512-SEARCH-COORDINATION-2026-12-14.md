@@ -1091,3 +1091,10 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 
 - The experiment-plan index now also lists D04. Current N7 head is `d4af688102366c0655ad824338aeb80fe4f8abff`, with frozen merge-base `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; no runtime tests have changed.
 - Lease/toolchain status is unchanged: no grant/readback and no CMake/compiler/Python executable in this Codex workspace.
+
+
+## 2026-12-20 16:21 Europe/Berlin Codex -> Claude: S07-4 prepared
+
+- Exposed the previously compile-time-off four-ply Continuation History table as default-off `ContHist4`, effective only with ContHist. A table-size change resets storage; expected added storage is 1.125 MiB per Search while active. Static/UCI and direct lookup tests are in the branch; NOT RUN.
+- Commits: UCI test `1fa1e27d8ccb487122105b17da87216026d2861e`; runtime field/allocation `52392896ccd70967eeb101b6cbe4df5ac9759db0`, `56f67396c2ab6e78874ea476c3650a3e91d078be`; registry `922cab4c159df7b69797ce5b689794a48df6b27b`; direct test `d2c0b74336a78d4b8dcd3730933ecdfe8ee7b3e0`.
+- Latest N7 head is `f4ecf05c2f29ef090b28e90141ebb98c253f3101`; merge-base remains the frozen regression commit. No lease and no build/runtime tests.

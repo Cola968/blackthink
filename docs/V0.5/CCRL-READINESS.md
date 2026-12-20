@@ -11,7 +11,7 @@ Candidate (pre-rename, **to be superseded by the 0.6.0-named build**): `gen2-run
 | T3 | Warning when net missing / corrupt, silent when valid | PASS | prematch-check (RC2 fix) |
 | T4 | Perft, UCI protocol sanity, 58 options | PASS | `prematch-qa.txt` OVERALL PASS |
 | T5 | TT mate/halfmove patch (unit regression, impact) | PASS (unit) | `tests/test_tt_halfmove.cpp`; 20 searches identical nodes/score/bestmove vs RC2; **static, no game-level failure shown** |
-| T6 | Codex review of TT patch 32cb04b..7b4b47f (+1 line rename) | BLOCKED | requested; no Codex commit/answer on the remote as of 23:00. Done so far: logical/static analysis + unit test + 20-search equality (no runtime fault shown). **Runtime checks still missing:** (a) game-level reproduction of the old behaviour (long mate at halfmove 55–63 reused) — not achieved, KBNK depth too slow; (b) mate-in-N suite at halfmove 0/30/60/90 on the final binary (patch must not hide mates that fit before move 100) = part of the planned regression; (c) Threads>1 behaviour with the shared TT and the patched cutoff = part of the planned multi-thread test. Codex's alternative patch (separate halfmove clocks) stays deferred. R0/R3 do not start without the review result |
+| T6 | Codex review of TT patch 32cb04b..7b4b47f (+1 line rename) | RECEIVED (static), RUNTIME OPEN | Codex commit 6d1d115 (2026-12-20 11:50): static logic review of the mate-cutoff guard accepted (conservative, only extra searches possible, no wrong score); NO blocking defect named. Open gaps named by Codex: tests/test_tt_halfmove.cpp not registered in CMake/CTest, and no end-to-end test through the real Search::negamax TT-cutoff path. Runtime regression stays OPEN until Codex' window CODEX-N7-20261220-1200-SEARCH-REGRESSIONS has run and passed. |
 | T7 | Reproducible build (bit-identical twice) | PASS | af5fc64c both builds |
 | T8 | DLL dependencies | PASS (static) | imports only KERNEL32 + 12 `api-ms-win-crt-*` sets (13 DLL names); no vcruntime/libc++/winpthread DLL |
 | T9 | Clean Windows system without dev environment | NOT TESTED | needs a clean machine/VM; UCRT present on Windows 10/11 only by assumption |
@@ -63,3 +63,9 @@ E1 release combination (as frozen), E3 504/515 as precondition, E4 calibration a
 - Full prematch rerun on the new binary: all_ok = true (identity, autoload==EvalFile, autoload!=classical, missing/corrupt warnings, perft/UCI/options QA).
 - Staging folder rebuilt and verified (consistency PASS: version strings, hashes, placeholders; VERIFY PASS).
 - Frozen release candidate = exe 197abac0… + A11W + package defaults incl. Singular=1. **R0/R3 and all binary-bound tests (compat suite, regression, multi-thread, NPS) run on this hash only.** Not yet started: R0/R3 blocked by missing Codex TT review (T6); previous internal evidence (T1) was measured with the predecessor binary (identical search/net, differs only in the id string).
+
+
+## Update 2026-12-20 12:45 (owner orders)
+- Preferred net for 0.6.0: **Gen13 c0** (`134fc41c…`, exe 197abac0 unchanged); **A11W stays the fallback**. Package `release-test/pkg-gen13c0` prematch PASS (`docs/V0.5/prematch-gen13c0.json`).
+- R0/R3 run on this package without the written review (owner waiver 2026-12-20); criteria unchanged. Final release approval, Codex runtime regression and licence review stay open.
+- Gen14 is developed independent of the release; no postponement of 0.6.0 for a new generation.

@@ -33,6 +33,13 @@ class TraceCompareTests(unittest.TestCase):
         self.assertEqual(result["signature"]["move"], "g1f3")
         self.assertIn("correlation only", result["interpretation"])
 
+    def test_reports_move_rank_change(self):
+        left = [event(rank=4)]
+        right = [event(rank=2)]
+        result = first_divergence(left, right)
+        self.assertEqual(result["baseline"]["rank"], 4)
+        self.assertEqual(result["candidate"]["rank"], 2)
+
     def test_root_order_is_sorted_by_rank(self):
         records = [event(ply=0, path=[], rank=2, move="d2d4"),
                    event(ply=0, path=[], rank=1, move="e2e4")]

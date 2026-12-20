@@ -126,6 +126,13 @@ struct SearchTestAccess {
     return true;
   }
 
+  static std::size_t cont_history_storage(bool enabled) {
+    Search s;
+    s.params.cont_hist = enabled ? 1 : 0;
+    s.apply_params();
+    return s.cont_.size();
+  }
+
   static bool pawn_history_cutoff_update(int& score, int& learned) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -240,6 +247,12 @@ int main() {
   check(detail::bounded_history_update(16384, 1700, 16384) == 16384 &&
             detail::bounded_history_update(-16384, -1700, 16384) == -16384,
         "bounded history gravity update saturates without crossing its limit");
+  constexpr std::size_t cont_table = std::size_t(12) * 64 * 12 * 64;
+  check(SearchTestAccess::cont_history_storage(false) == 0,
+        "ContHist=0 allocates no continuation history");
+  check(SearchTestAccess::cont_history_storage(true) ==
+            std::size_t(SearchParams::cont4 ? 3 : 2) * cont_table,
+        "ContHist allocates exactly the enabled 1/2/4-ply tables");
   int pawn_off = -1, pawn_quarter = -1, pawn_full = -1;
   bool pawn_cleared = false;
   check(SearchTestAccess::pawn_history_order(false, 1, pawn_off, pawn_cleared) &&

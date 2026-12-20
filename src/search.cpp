@@ -19,6 +19,7 @@ std::string format_score(int s) {
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
   std::fill(low_ply_history_.begin(), low_ply_history_.end(), std::int16_t(0));
+  std::fill(pawn_history_.begin(), pawn_history_.end(), std::int16_t(0));
   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
@@ -166,6 +167,12 @@ int Search::correction(int ply) const {
   }
   return n ? sum / (n * CORR_GRAIN) : 0;
 }
+std::size_t Search::pawn_history_index(int piece_type, int to) const {
+  const std::size_t side = std::size_t(pos_.side);
+  const std::size_t pawn_bucket = std::size_t(pawn_index(pos_) & 255);
+  return (((side * 256 + pawn_bucket) * 6 + std::size_t(piece_type)) * 64) + std::size_t(to);
+}
+
 void Search::update_correction(int ply, int diff, int depth) {
   const int target = std::clamp(diff, -64, 64) * CORR_GRAIN;
   const int w = std::min(depth + 1, 16);
@@ -210,6 +217,8 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
         const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + m.from()) * 64) + m.to();
         s += low_ply_history_[idx];
       }
+      if (params.pawn_hist && !pawn_history_.empty())
+        s += pawn_history_[pawn_history_index(type_of(pos_.piece_on(m.from())), m.to())] * params.pawn_hist_weight / 4;
     }
     scores[i] = s;
   }
@@ -219,6 +228,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 void Search::apply_params() {
   if (params.cont_hist && cont_.empty()) cont_.resize(3 * 12 * 64 * 12 * 64, 0);
   if (params.low_ply_hist && low_ply_history_.empty()) low_ply_history_.assign(2 * 2 * 64 * 64, 0);
+  if (params.pawn_hist && pawn_history_.empty()) pawn_history_.assign(2 * 256 * 6 * 64, 0);
   const double base = params.lmr_base / 100.0, div = params.lmr_div / 100.0;
   for (int d = 0; d < 64; ++d)
     for (int m = 0; m < 64; ++m)
@@ -799,13 +809,21 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
               auto update_low = [&](Move lm, int delta) {
                 const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + lm.from()) * 64) + lm.to();
                 std::int16_t& entry = low_ply_history_[idx];
-                int value = entry;
-                update_history(value, delta);
-                entry = std::int16_t(std::clamp(value, -HISTORY_MAX, HISTORY_MAX));
+                entry = std::int16_t(detail::bounded_history_update(entry, delta, HISTORY_MAX));
               };
               const int bonus = history_bonus(depth);
               update_low(m, bonus);
               for (int q = 0; q < n_tried; ++q) update_low(tried_quiets[q], -bonus);
+            }
+            if (params.pawn_hist && !pawn_history_.empty()) {
+              auto update_pawn = [&](Move pm, int delta) {
+                const int pt = type_of(pos_.piece_on(pm.from()));
+                std::int16_t& entry = pawn_history_[pawn_history_index(pt, pm.to())];
+                entry = std::int16_t(detail::bounded_history_update(entry, delta, HISTORY_MAX));
+              };
+              const int bonus = history_bonus(depth);
+              update_pawn(m, bonus);
+              for (int q = 0; q < n_tried; ++q) update_pawn(tried_quiets[q], -bonus);
             }
           }
           break;

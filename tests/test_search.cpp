@@ -76,6 +76,24 @@ struct SearchTestAccess {
     }
     return false;
   }
+
+  static bool correction_sources(int mode, int& pawn_count, int& nonpawn_count, int& cont_count) {
+    Search s;
+    if (!s.pos_.set_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")) return false;
+    s.params.corr_hist = 1;
+    s.params.corr_hist_mode = mode;
+    const Move previous = parse_uci_move(s.pos_, "g1f3");
+    if (previous == Move()) return false;
+    s.stack_piece_[1] = s.pos_.piece_on(previous.from());
+    s.stack_to_[1] = previous.to();
+    s.update_correction(1, 32, 8);
+    pawn_count = nonpawn_count = cont_count = 0;
+    for (const auto& side : s.corr_pawn_) for (std::int16_t v : side) pawn_count += v != 0;
+    for (const auto& side : s.corr_nonpawn_) for (const auto& colour : side)
+      for (std::int16_t v : colour) nonpawn_count += v != 0;
+    for (const auto& row : s.corr_cont_) for (std::int16_t v : row) cont_count += v != 0;
+    return true;
+  }
 };
 }  // namespace bt
 
@@ -84,6 +102,14 @@ int main() {
         "DiagNoLMR finalizer preserves normal reductions when disabled");
   check(detail::diagnostic_lmr_reduction(3, true) == 0,
         "DiagNoLMR finalizer removes integer or fractional reduction when enabled");
+  // Correction-source modes update only the selected source. Mode 0 is the legacy all-source path.
+  constexpr int expected[4][3] = {{1, 2, 1}, {1, 0, 0}, {0, 2, 0}, {0, 0, 1}};
+  for (int mode = 0; mode < 4; ++mode) {
+    int pawn = 0, nonpawn = 0, cont = 0;
+    const bool ok = SearchTestAccess::correction_sources(mode, pawn, nonpawn, cont);
+    check(ok && pawn == expected[mode][0] && nonpawn == expected[mode][1] && cont == expected[mode][2],
+          "CorrHistMode " + std::to_string(mode) + " updates only its expected source tables");
+  }
   // Exercise the real private score_moves path for all six option combinations on Qxe5? Rxe5.
   // The target capture loses a queen to the rook on e8; history is supplied as its bounded table value.
   constexpr int target_mvv = PIECE_VALUE[PAWN] * 16 - PIECE_VALUE[QUEEN] / 16;

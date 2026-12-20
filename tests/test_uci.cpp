@@ -35,6 +35,8 @@ struct UciTestAccess {
     return uci.helpers_.empty() || SearchTestAccess::histories_clear(*uci.helpers_.front());
   }
   static int diag_no_lmr(const Uci& uci) { return uci.search_.params.diag_no_lmr; }
+  static int diag_no_nmp(const Uci& uci) { return uci.search_.params.diag_no_nmp; }
+  static int diag_no_ttcut(const Uci& uci) { return uci.search_.params.diag_no_ttcut; }
   static int final_lmr_reduction(const Uci& uci) {
     return detail::finalize_lmr_reduction(3, false, false, false, false, uci.search_.params.diag_no_lmr);
   }
@@ -96,6 +98,8 @@ int main() {
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
   check(has(out, "option name DiagRootTrace type spin default 0") &&
             has(out, "option name DiagNoLMR type spin default 0") &&
+            has(out, "option name DiagNoNMP type spin default 0") &&
+            has(out, "option name DiagNoTTCut type spin default 0") &&
             has(out, "option name LowPlyHist type spin default 0") &&
             has(out, "option name PawnHist type spin default 0") &&
             has(out, "option name PawnHistWeight type spin default 1"),
@@ -106,6 +110,14 @@ int main() {
   uci.command("setoption name Ponder value true");
   uci.command("ucinewgame");
   check(buf.take().empty(), "setoption / ucinewgame are silent");
+  uci.command("setoption name DiagNoNMP value 1");
+  uci.command("setoption name DiagNoTTCut value 1");
+  check(UciTestAccess::diag_no_nmp(uci) == 1 && UciTestAccess::diag_no_ttcut(uci) == 1,
+        "DiagNoNMP and DiagNoTTCut reach their search controls");
+  uci.command("setoption name DiagNoNMP value 0");
+  uci.command("setoption name DiagNoTTCut value 0");
+  check(UciTestAccess::diag_no_nmp(uci) == 0 && UciTestAccess::diag_no_ttcut(uci) == 0,
+        "DiagNoNMP and DiagNoTTCut restore to default");
   uci.command("setoption name DiagNoLMR value 1");
   check(UciTestAccess::diag_no_lmr(uci) == 1 && UciTestAccess::final_lmr_reduction(uci) == 0,
         "DiagNoLMR UCI option reaches the final no-reduction decision");

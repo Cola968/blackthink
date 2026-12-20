@@ -6,7 +6,6 @@
 - Test-first commit: `a44370cbcfa64b7a8ca7316151a219a6ab2fd611`
 - Test accounting/setup corrections: `44c1960e19ff6da9825ba04f6371083b649ffe15`, `0d99fc658b3bec57913d29712f82d4f935573d2d`, `f86e6e7b4e48b2ae7ccc5dcd6391268ef93cb658`
 - Implementation: `ac30e960ecdaf75c8274a538d60ac2c3a469c43f`
-- Current branch head: `7203f07dc28f8a8e1a077d039203dc094bcfbedb`
 - Current implementation file: `src/evaluator.cpp`
 - Release default/API: unchanged; no UCI option added.
 

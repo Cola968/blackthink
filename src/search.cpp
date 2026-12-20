@@ -232,7 +232,9 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
 void Search::apply_params() {
   if (params.cont_hist && cont_.empty()) cont_.resize(std::size_t(SearchParams::cont4 ? 3 : 2) * 12 * 64 * 12 * 64, 0);
-  if (params.corr_hist && params.corr_hist_mode == 0 && params.corr_cont2 && corr_cont2_.empty()) corr_cont2_.assign(12 * 64 * 12 * 64, 0);
+  const bool corr_cont2_active = params.corr_hist && params.corr_hist_mode == 0 && params.corr_cont2;
+  if (corr_cont2_active && corr_cont2_.empty()) corr_cont2_.assign(12 * 64 * 12 * 64, 0);
+  else if (!corr_cont2_active && !corr_cont2_.empty()) std::vector<std::int16_t>().swap(corr_cont2_);
   if (params.low_ply_hist && low_ply_history_.empty()) low_ply_history_.assign(2 * 2 * 64 * 64, 0);
   if (params.pawn_hist && pawn_history_.empty()) pawn_history_.assign(2 * 256 * 6 * 64, 0);
   const double base = params.lmr_base / 100.0, div = params.lmr_div / 100.0;

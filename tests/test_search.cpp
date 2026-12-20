@@ -1,6 +1,7 @@
 // Search, evaluation and draw-rule tests. Expected results for the tactical positions were
 // cross-checked with Stockfish 16 (depth 20) via python-chess; see docs/test-logs/v0.2.
 #include <chrono>
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <thread>

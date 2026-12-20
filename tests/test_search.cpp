@@ -77,6 +77,30 @@ struct SearchTestAccess {
     return false;
   }
 
+  static bool low_ply_cutoff_update(int& score, int& learned) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    MoveList moves;
+    generate_legal(p, moves);
+    if (!moves.n) return false;
+    const Move first = moves.m[0];
+    Search s;
+    s.pos_ = p;
+    s.keys_.push_back(p.key());
+    s.root_index_ = 0;
+    s.params.low_ply_hist = 1;
+    s.params.hist_gravity = 0;
+    s.params.rfp_max_depth = 0;
+    s.params.futility = 0;
+    s.params.see_prune = 0;
+    s.params.singular = 0;
+    s.params.probcut = 0;
+    s.stop = false;
+    score = s.negamax(1, -10001, -10000, 1, 0);
+    learned = s.low_ply_history_[1][WHITE][first.from()][first.to()];
+    return true;
+  }
+
   static bool low_ply_order(bool enabled, int ply, int& score, bool& clears) {
     Search s;
     if (!s.pos_.set_fen(Position::START_FEN)) return false;
@@ -151,6 +175,10 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  int cutoff_score = 0, learned_low = 0;
+  check(SearchTestAccess::low_ply_cutoff_update(cutoff_score, learned_low) &&
+            cutoff_score > -10000 && learned_low > 0,
+        "LowPlyHist learns a positive quiet cutoff through negamax");
   int low_off = -1, low_root = -1, low_ply1 = -1, low_deep = -1;
   bool low_cleared = false;
   check(SearchTestAccess::low_ply_order(false, 0, low_off, low_cleared) && low_off == 0 && low_cleared,

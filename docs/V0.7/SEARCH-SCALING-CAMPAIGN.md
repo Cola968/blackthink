@@ -2,7 +2,7 @@
 
 Updated: 2026-12-20 13:08 Europe/Berlin  
 Research branch: `codex/n7-capt-history-order-20261220`  
-Source/test head at this report: `798440d6163a0f6671ee572caa9eaf41726e7f73`  
+Source/test head at this report: `cc6d35bd3ae5c91833f52c4649f1153d4c1282e3`  
 Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
 
 ## Candidate status
@@ -74,3 +74,12 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - The trace counters are now gated at the root before being updated; non-root nodes do not format traces or maintain re-search/depth trace counters. This has not been measured. Normal search still incurs a boolean branch in the move loop; verify default parity and speed in the approved build.
 
 - The root trace now includes raw TT score and TT move, and the prepared test checks those fields too. Still NOT RUN.
+
+
+## S05 candidate update — LowPlyHist (13:25 Europe/Berlin)
+
+- Implemented an isolated UCI option LowPlyHist, default 0. When enabled it adds an independent history signal for quiet moves at root-relative plies 0 and 1 and updates the cutoff move plus previously searched quiets with bounded history-gravity updates. It does not alter the existing butterfly or continuation tables.
+- Storage is a 16,384-entry int16 vector (32 KiB per Search object) allocated only when the option is enabled. Search::clear zeroes it; helper searches allocate their own vector after copying parameters. No table is shared between Lazy-SMP workers.
+- Prepared direct score_moves checks for enabled/disabled parity, ply-0 and ply-1 indexing, no contribution from ply 2+, and clear behavior. A small negamax fixture checks that a quiet cutoff updates the table. These tests are prepared and **NOT RUN**.
+- This is a diagnostic/research candidate only. No fixed-node evidence, strength evidence or speed measurement exists. Candidate test order should keep LowPlyHist separate from CorrHistMode and CaptHist.
+- Pawn History as a move-ordering feature remains unimplemented; Pawn Correction History already exists in the engine and is exposed by CorrHistMode=1. A separate Pawn History table needs an explicit memory/collision design before implementation.

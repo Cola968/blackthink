@@ -94,6 +94,13 @@ class TraceCompareTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "exceeds byte limit"):
                 load_events(path, max_bytes=1)
 
+    def test_enforces_line_limit(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "trace.jsonl"
+            path.write_text(json.dumps(event()) + " " * 65536 + "\\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "record exceeds line limit"):
+                load_events(path)
+
     def test_refuses_to_overwrite_input_trace(self):
         with tempfile.TemporaryDirectory() as temp:
             baseline = Path(temp) / "base.jsonl"

@@ -96,3 +96,8 @@ Baseline keyed effort by from*64+to, so underpromotions and queen promotion shar
 ## Diagnostic option reachability — 15:57 CET
 
 Static cross-check of SearchParams against UCI tunables found diag_no_lmr had a consumer in the final LMR path but was absent from the exposed UCI registry. The setting could be assigned by internal code/tests but not by a normal UCI manifest. Added a default-off DiagNoLMR UCI entry and a test-first UCI test for advertisement and 0→1→0 assignment. Commits: 589b15b12b9ec929c2cde7dfa700944309ae2be4 (test), 13b696dbd530d8a8158e1d50616e4c7c11535bc4 (registration). Both remain **NOT RUN**. This changes diagnostic accessibility only; it does not change default search. Previous experiment validity is unresolved until logs confirm whether this option was actually requested and applied.
+
+
+## Trace validator finding (2026-12-20, static review)
+
+Found a validator edge case in `tools/analyze_search_trace.py`: Python considers `True == 1`, so the prior `schema != 1` check accepted JSON `true` as schema 1. Added a test-first regression and changed validation to require a non-boolean integer exactly equal to 1. Commits: test `6576c70a230a3f9fb46cbb57f213e739f57676f4`; fix `9333c3ae4d18c48d2bf032d3ebb176b922ce0230`. This is a confirmed static defect and a validator robustness fix; the Python test is **NOT RUN** because this workspace has no available Python interpreter. It has no engine-search or Elo implication.

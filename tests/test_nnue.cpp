@@ -220,6 +220,61 @@ static void test_incremental() {
   }
 }
 
+// BT-A2 regression: the king-bucket path must keep incremental accumulators equal to a full refresh.
+// This also verifies that only a king move crossing a bucket needs a Finny refresh.
+static std::shared_ptr<nnue::Network> make_king_bucket_test_network(int H, std::uint64_t seed) {
+  auto net = std::make_shared<nnue::Network>(make_network(H, seed));
+  net->arch = 2;
+  net->num_features = nnue::NUM_FEATURES_KB;
+  net->l0w = nnue::aligned_array<std::int16_t>(std::size_t(nnue::NUM_FEATURES_KB) * H);
+  Rng r(seed ^ 0xA2A2A2A2ULL);
+  for (std::size_t i = 0; i < std::size_t(nnue::NUM_FEATURES_KB) * H; ++i)
+    net->l0w[i] = std::int16_t(r.range(-120, 120));
+  return net;
+}
+
+static void test_king_bucket_incremental() {
+  auto net = make_king_bucket_test_network(16, 0xA2);
+  struct Case { const char* name; const char* fen; int depth; };
+  const Case cases[] = {
+      {"white king bucket edge", "4k3/8/8/8/8/8/8/4K3 w - - 0 1", 3},
+      {"black king bucket edge", "4k3/8/8/8/8/8/8/4K3 b - - 0 1", 3},
+      {"occupied king-bucket updates", "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", 2},
+  };
+  std::uint64_t mismatches = 0, eval_checked = 0, simd_diff = 0;
+  for (const auto& c : cases) {
+    Position p;
+    check(p.set_fen(c.fen), std::string("BT-A2 test FEN parses: ") + c.name);
+    if (!p.set_fen(c.fen)) continue;
+    Evaluator ev;
+    ev.set_network(net);
+    ev.reset(p);
+    const auto refreshes_before = ev.refreshes();
+    MoveList moves;
+    generate_legal(p, moves);
+    bool branch_ok = true;
+    for (Move m : moves) {
+      const bool king_moved = p.piece_on(m.from()) == make_piece(p.side, KING);
+      const int old_ks = nnue::king_state(p.side, p.king_sq(p.side)).slot();
+      const int new_ks = nnue::king_state(p.side, m.to()).slot();
+      const long old_refreshes = ev.refreshes();
+      Undo u;
+      ev.push(p, m);
+      p.make(m, u);
+      const long expected_refreshes = king_moved && old_ks != new_ks ? 1 : 0;
+      if (ev.refreshes() - old_refreshes != expected_refreshes || !ev.top_matches_refresh(p)) branch_ok = false;
+      p.unmake(m, u);
+      ev.pop();
+    }
+    check(branch_ok, std::string("BT-A2 accumulator matches refresh and refreshes only across king buckets: ") + c.name);
+    if (ev.refreshes() != refreshes_before) branch_ok = false;
+    mismatches += walk(p, ev, *net, c.depth, mismatches, eval_checked, simd_diff);
+  }
+  check(mismatches == 0 && simd_diff == 0,
+        "BT-A2 incremental == full refresh across king-bucket edges (" + std::to_string(eval_checked) + " positions, " +
+        std::to_string(mismatches) + " mismatches, " + std::to_string(simd_diff) + " SIMD differences)");
+}
+
 static void test_kernels() {
   if (!nnue::avx2_supported()) { std::printf("skip AVX2 kernel tests: not supported on this CPU\n"); return; }
   // random accumulators (full int16 range, also beyond the clamp) against random nets, incl. contract-maximum nets
@@ -458,6 +513,7 @@ int main(int argc, char** argv) {
   test_features();
   test_format();
   test_incremental();
+  test_king_bucket_incremental();
   test_kernels();
   test_uci(dir);
   test_node_limit_robustness();

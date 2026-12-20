@@ -73,3 +73,16 @@ endif()
 add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
 target_link_libraries(test_n6_correctness bt_core)
 add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)
+
+# Search/UCI tests contain large fixed-size Search state and recursive search frames.
+# Match the 64 MiB stack used by the Windows engine package, without changing engine runtime.
+if(WIN32)
+  foreach(test_target IN ITEMS test_search test_uci test_tt_halfmove test_n6_correctness)
+    if(MSVC OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+      target_link_options(${test_target} PRIVATE /STACK:67108864)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+      target_link_options(${test_target} PRIVATE -Wl,--stack,67108864)
+    endif()
+  endforeach()
+endif()
+

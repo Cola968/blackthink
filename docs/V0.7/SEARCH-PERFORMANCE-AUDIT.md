@@ -57,3 +57,8 @@ PawnHist now computes its pawn bucket on first quiet move in score_moves, rather
 ## ContHist4 optional memory
 
 The new default-off `ContHist4` mode increases the existing two-table continuation-history storage by one table of 12×64×12×64 int16 entries: +1,179,648 bytes (1.125 MiB) for each Search object where `ContHist=1`. No table is allocated when ContHist is off. This is a static byte count; RSS/cache effects and NPS are NOT MEASURED.
+
+
+## External Claude update reviewed — 2026-12-20
+
+Claude's `docs/V0.7/FASTCHECK-VALIDATION.md` (blob `cd7b07cb2d3325773931654ca701be8ea98a9aa1`) reports, as of 19:45, Windows builds for baseline/FastCheck/PGO/FastCheck+PGO (A–D) from the 0.6.0 source and matching fixed-node outputs on 20 positions at 1M nodes. Mirror-source variants MA/MB are built; PGO MC/MD were still in progress. No NPS or timed-strength result is reported. An exclusive `cpu_tc` window is planned for 2026-12-21 09:20. Codex will not duplicate FastCheck or PGO correctness/parity work; its remaining performance audit stays focused on independent search/TT/NNUE hot paths pending a separate lease.

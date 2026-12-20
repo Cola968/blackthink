@@ -28,3 +28,10 @@ Comparer should validate schema and bounds; align by canonical run/path/node sig
 
 Synthetic tests: schema validation, path matching, budget progression, missing events, event caps, truncation/drop counts and non-causal language. Trace-off parity, bounded memory, diagnostic-build compilation and overhead are NOT RUN until a lease is granted.
 
+
+
+## Tool implementation status — 2026-12-20
+
+- Added tools/analyze_search_trace.py. It validates schema v1 JSONL, aligns events by iteration + canonical path + position key + ply/depth/event/move, summarizes root ranks and prune counts, and reports the first shared-event divergence as correlation only. It refuses to overwrite either input trace.
+- Added tests/test_search_trace_compare.py with synthetic alignment, divergence, root ordering and invalid-schema tests; registered CTest search_trace_compare.
+- Synthetic tests are **NOT RUN**. The C++ inner-node emitter still does not exist; the tool consumes the schema specified above and should not be presented as a completed end-to-end diagnostic pipeline.

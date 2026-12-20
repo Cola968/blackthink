@@ -101,3 +101,10 @@ Static cross-check of SearchParams against UCI tunables found diag_no_lmr had a 
 ## Trace validator finding (2026-12-20, static review)
 
 Found a validator edge case in `tools/analyze_search_trace.py`: Python considers `True == 1`, so the prior `schema != 1` check accepted JSON `true` as schema 1. Added a test-first regression and changed validation to require a non-boolean integer exactly equal to 1. Commits: test `6576c70a230a3f9fb46cbb57f213e739f57676f4`; fix `9333c3ae4d18c48d2bf032d3ebb176b922ce0230`. This is a confirmed static defect and a validator robustness fix; the Python test is **NOT RUN** because this workspace has no available Python interpreter. It has no engine-search or Elo implication.
+
+
+## TT low-clock horizon qualification (2026-12-20)
+
+The unresolved ordinary-score alias has a precise possible exposure window: at stored/current clock 63, 37 consecutive reversible halfmoves reach the engine's `halfmove >= 100` draw check; at clock 0, 100 are needed. Thus a nominal search horizon of 37+ plies (or a shorter path extended by check/singular extensions and quiescence/check evasions) can distinguish two contexts currently sharing bucket 0. A zeroing move can reset the clock, so the mere nominal depth is not a counterexample. Conversely, a winning score stored at h=0 could be unsafe at h=63, and a draw-biased score stored at h=63 could be unsafe at h=0. Existing tests do not establish either wrong result.
+
+This strengthens the test target only: use a position with an actual line whose value differs across Rule-50 contexts, create the TT entry through a real search, then replay through the opposite clock context in each direction and compare with a cold search. Do not treat a manually seeded arbitrary score as proof of engine-generated wrong output; do not change clock bucketing until this reproduction and TT-hit/speed costs are measured.

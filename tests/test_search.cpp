@@ -296,6 +296,30 @@ struct SearchTestAccess {
     return true;
   }
 
+  static bool diag_no_lmr_searches(std::uint64_t& normal_nodes, std::uint64_t& integer_nodes,
+                                   std::uint64_t& fractional_nodes, bool& no_lmr_parity) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    Limits lim;
+    lim.depth = 6;
+    Search normal, integer_no_lmr, fractional_no_lmr;
+    integer_no_lmr.params.diag_no_lmr = 1;
+    fractional_no_lmr.params.diag_no_lmr = 1;
+    fractional_no_lmr.params.lmr_frac = 1;
+    normal.apply_params();
+    integer_no_lmr.apply_params();
+    fractional_no_lmr.apply_params();
+    const SearchResult a = normal.run(p, {}, lim);
+    const SearchResult b = integer_no_lmr.run(p, {}, lim);
+    const SearchResult c = fractional_no_lmr.run(p, {}, lim);
+    normal_nodes = a.nodes;
+    integer_nodes = b.nodes;
+    fractional_nodes = c.nodes;
+    no_lmr_parity = b.best == c.best && b.score == c.score && b.depth == c.depth &&
+                    b.nodes == c.nodes && b.pv == c.pv;
+    return true;
+  }
+
   static bool correction_sources(int mode, int& pawn_count, int& nonpawn_count, int& cont_count, bool& clears, int& score) {
     Search s;
     if (!s.pos_.set_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")) return false;

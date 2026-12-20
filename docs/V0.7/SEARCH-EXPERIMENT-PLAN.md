@@ -64,3 +64,6 @@ No candidate is promoted. Candidate rows represent research status, not approved
 |---|---|---|---:|---|---|
 | S00a | Root effort must preserve promotion type because NodeTM uses per-move node share. | IMPLEMENTED; affects accounting only | +1.5 KiB/Search | all promotion kinds have unique index; test NOT RUN | no result; NodeTM remains off |
 | S07-M | Allocate only active 1/2-ply ContHist tables when cont4 is compile-time off. | IMPLEMENTED; no behavior change | saves 1.125 MiB per Search with ContHist on | table-count test added; NOT RUN | no result |
+
+
+| S02-M | Eager CorrCont2 storage is unnecessary when mode/table are inactive; lazy allocation can reduce worker memory without changing search decisions. | IMPLEMENTED | CorrCont2 remains off unless CorrHist mode0 and option on | Saves 1.125 MiB/Search in default state | off/on/mode/release tests added | NOT RUN | no result; no source mode changed |

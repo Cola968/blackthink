@@ -737,6 +737,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
                   " tt " + std::to_string(tt_hit ? 1 : 0) +
                   " ttbound " + std::to_string(tt_hit ? int(e.bound) : -1) +
                   " ttdepth " + std::to_string(tt_hit ? int(e.depth) : -1) +
+                  " ttscore " + std::to_string(tt_hit ? tt_score : 0) +
+                  " ttmove " + (tt_move == Move() ? std::string("0000") : tt_move.str()) +
                   " eval " + std::to_string(static_eval) + " reduction " + std::to_string(r) +
                   " firstdepth " + std::to_string(first_search_depth) +
                   " finaldepth " + std::to_string(final_search_depth) +

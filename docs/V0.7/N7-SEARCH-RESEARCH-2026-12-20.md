@@ -49,7 +49,7 @@ Status: **prepared, not run**. The first lease gate is a clean build and `ctest 
 
 ## 2026-12-20 12:05 MEZ – Testvorbereitung aktualisiert
 
-Der ältere Abschnitt „Release-blocking TT review“ oben dokumentiert den Stand vor der heutigen Integration und ist hiermit als überholt markiert. Im aktuellen Branch-HEAD `codex/n7-capt-history-order-20261220` (commit `a4904531fdebf821734dcc1b37b42e79ba93d4d1`) sind inzwischen:
+Der ältere Abschnitt „Release-blocking TT review“ oben dokumentiert den Stand vor der heutigen Integration und ist hiermit als überholt markiert. Im aktuellen Branch-HEAD `codex/n7-capt-history-order-20261220` (commit `65b3fa1b34c2eca8278417a98b14f93b31bd761c`) sind inzwischen:
 
 - `tests/test_tt_halfmove.cpp` im CMake/CTest registriert und in die Windows-Test-PATH-Eigenschaft aufgenommen.
 - Der TT-Test mit einem gezielt gespeicherten Eintrag, der den echten nicht-PV-`Search::negamax`-Pfad erreicht. Fälle umfassen beide Clock-Aliasrichtungen 0↔63, positive und negative Mate-Scores, unterschiedliche Ply-Normalisierung sowie 94/95-Halbzüge und den Grenzfall 99/100.

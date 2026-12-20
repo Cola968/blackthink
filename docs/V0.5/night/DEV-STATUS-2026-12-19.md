@@ -1,9 +1,9 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 17:18:48 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 17:33:53 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 17% | GPU 36 %, 15.10 W, 53.25 | C: free 63 GB | flags ['PAUSE'] | ctl9/RUNNING True
-- no-progress checks in a row: 22 (alarm at 3)
+- CPU 65% | GPU 10 %, 17.61 W, 55.38 | C: free 63 GB | flags ['PAUSE'] | ctl9/RUNNING True
+- no-progress checks in a row: 23 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
@@ -19,7 +19,7 @@
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 1010 samples, GPU idle 778 (778 min at 60 s sampling)
+idle-20261220.csv: 1025 samples, GPU idle 778 (778 min at 60 s sampling)
   tc_or_lock_holder                   499 min
   pause_hold                          238 min
   gpu_stage_not_gpu                    40 min
@@ -29,7 +29,7 @@ idle-20261220.csv: 1010 samples, GPU idle 778 (778 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 2610b797 15 minutes ago N6 dev status | 2 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | c7fe8bf6 15 minutes ago Research package builder for ChatGPT, C++ pari | 1 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad27 28 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 31 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f5 31 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |

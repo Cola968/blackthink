@@ -124,7 +124,7 @@ struct SearchTestAccess {
     const Move target = parse_uci_move(s.pos_, "g1f3");
     if (target == Move()) return false;
     const int pt = type_of(s.pos_.piece_on(target.from()));
-    if (enabled) s.pawn_hist_[s.pawn_history_index(pt, target.to())] = 4000;
+    if (enabled) s.pawn_history_[s.pawn_history_index(pt, target.to())] = 4000;
     MoveList moves;
     generate_legal(s.pos_, moves);
     int scores[256] = {};
@@ -239,7 +239,7 @@ struct SearchTestAccess {
     s.stop = false;
     score = s.negamax(1, -10001, -10000, 1, 0);
     const int pt = type_of(p.piece_on(first.from()));
-    learned = s.pawn_hist_[s.pawn_history_index(pt, first.to())];
+    learned = s.pawn_history_[s.pawn_history_index(pt, first.to())];
     return true;
   }
 

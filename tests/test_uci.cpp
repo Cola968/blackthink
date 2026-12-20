@@ -103,6 +103,7 @@ int main() {
   uci.command("setoption name EvalMode value hybrid");
   check(UciTestAccess::helper_history(uci) == 0,
         "EvalMode transition clears persistent helper history");
+  uci.command("setoption name EvalMode value nnue");  // restore the default mode for the remaining protocol tests
 
   // position + go depth: legal bestmove and complete info lines
   uci.command("position startpos moves e2e4 e7e5 g1f3");

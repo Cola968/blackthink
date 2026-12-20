@@ -56,17 +56,17 @@ add_test(NAME nnue_train COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE
 add_test(NAME nnue_datagen_native COMMAND ${CMAKE_COMMAND} -E env BT_ENGINE=$<TARGET_FILE:blackthink> BT_SELFPLAY=$<TARGET_FILE:bt_selfplay>
          ${BT_PYTHON} ${CMAKE_SOURCE_DIR}/tests/test_nnue_datagen_native.py)
 
+add_executable(test_tt_halfmove tests/test_tt_halfmove.cpp)
+target_link_libraries(test_tt_halfmove bt_core)
+add_test(NAME tt_halfmove COMMAND test_tt_halfmove)
+
 # llvm-mingw executables need their runtime DLLs (libstdc++, libgcc, pthread)
 # when launched by CTest or by Python subprocesses on Windows.
 if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   get_filename_component(BT_CXX_RUNTIME_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
   set(BT_TEST_PATH "PATH=${BT_CXX_RUNTIME_DIR}\\;$ENV{PATH}")
-  set_tests_properties(perft search uci see sprt nnue nnue_train nnue_datagen_native PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
+  set_tests_properties(perft search uci see sprt nnue nnue_train nnue_datagen_native tt_halfmove PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
 endif()
-
-add_executable(test_tt_halfmove tests/test_tt_halfmove.cpp)
-target_link_libraries(test_tt_halfmove bt_core)
-add_test(NAME tt_halfmove COMMAND test_tt_halfmove)
 
 add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
 target_link_libraries(test_n6_correctness bt_core)

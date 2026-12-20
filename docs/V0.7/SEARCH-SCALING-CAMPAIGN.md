@@ -2,7 +2,7 @@
 
 Updated: 2026-12-20 15:41 Europe/Berlin  
 Research branch: `codex/n7-advanced-search-20261220`  
-Source/test/tool head at this report: `a24947fb45577570ad363f66287731ebae4a9d24`  
+Source/test/tool head at this report: `c198fce6eb04d1d06e843ed282a481131890f995`  
 Frozen comparison baseline: regression-test commit `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; no 0.6.0 release files or network assets modified.
 
 ## Candidate status
@@ -161,3 +161,13 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Centralized final post-calculation LMR modifiers: integer/fractional branches now feed one finalizer for ThreatLMR, GuardRootLMR and DiagNoLMR. Test-first commit 40c17edfd79a9c954124c802b10d7ef46ecb0c57; helper+source commits f653c863d89631da7fe5283ddfd1dc0a21a8c0a1 and 946e89367d3f44d96d8844818da3cf333875ce02. Unit assertions cover raw reductions and modifier precedence; NOT RUN.
 - Trace input validator now also checks optional move type; no parser or CTest execution.
 - MAX_PLY terminal-precedence patch remains statically derived, not reproduced. Source head is newer than prior entry; current branch contains changes only from this isolated research effort and is still unbuilt.
+
+## N7 status update — 2026-12-20 15:53:32 Europe/Berlin
+
+- Isolated branch head: c198fce6eb04d1d06e843ed282a481131890f995; latest source-code changes remain those in 2b90303511fb923556478999e1ed24401df29ab9, while the newest commits clarify audit/doc scope. Frozen merge-base remains 0ff228fb1284ce10d11d61c4fe72427ad1642db6.
+- Pinned upstream comparison refs recorded in ENGINE-COMPARISON.md: Stockfish a7af0dc, Berserk 3e3c96b, Ethereal 0e47e9b, Obsidian 720614a, Alexandria 5df088e, RubiChess 263f15d, Viridithas 9c1dc88. Detailed search-level observations are limited to pinned Stockfish/Berserk/Ethereal files; other projects remain source-review work.
+- TT audit clarification: mate-score end-to-end negamax cases exist; ordinary cross-clock 0↔63 currently tests only TT probe aliasing. Code permits ordinary cross-clock bounds to reach the cutoff predicate; this is a concrete path observation, not a confirmed wrong move/score. The end-to-end counterexample remains open.
+- MAX_PLY arrays have spare guard indices; static review found no OOB at ply==MAX_PLY. Terminal-precedence code/tests are still NOT RUN.
+- LMR review found one production reduction calculation site, with integer and fractional branches both reaching the shared post-modifier finalizer. DiagNoLMR finalizes ordinary LMR reduction; FutLMR is a separate futility-prune depth input and remains an independent option, so diagnostic manifests must record it explicitly.
+- The C++ inner-node trace emitter is still NOT IMPLEMENTED. The JSONL comparer is a prepared tool, not end-to-end engine tracing.
+- Lease/readback remains absent; local C++/CTest could not run. py.exe reports no installed Python interpreters. No build, engine run, benchmark, match, training or GPU work was performed.

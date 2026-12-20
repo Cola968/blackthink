@@ -83,6 +83,17 @@ static std::string bestmove(const std::string& out) {
     if (l.rfind("bestmove ", 0) == 0) return l.substr(9, l.find(' ', 9) == std::string::npos ? std::string::npos : l.find(' ', 9) - 9);
   return "";
 }
+static std::string pondermove(const std::string& out) {
+  for (auto& l : lines(out)) {
+    if (l.rfind("bestmove ", 0) != 0) continue;
+    const auto at = l.find(" ponder ");
+    if (at == std::string::npos) return "";
+    const auto start = at + 8;
+    const auto end = l.find(' ', start);
+    return l.substr(start, end == std::string::npos ? std::string::npos : end - start);
+  }
+  return "";
+}
 static bool has(const std::string& out, const std::string& needle) { return out.find(needle) != std::string::npos; }
 
 int main() {
@@ -93,7 +104,8 @@ int main() {
   uci.command("uci");
   std::string out = buf.take();
   check(has(out, "id name Blackthink") && has(out, "id author") && lines(out).back() == "uciok", "uci handshake");
-  check(has(out, "id name Blackthink 0.4"), "engine identifies itself as Blackthink 0.4");
+  check(has(out, std::string("id name ") + ENGINE_NAME),
+        std::string("engine identifies itself as ") + ENGINE_NAME);
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
@@ -148,11 +160,18 @@ int main() {
   uci.wait();
   out = buf.take();
   std::string bm = bestmove(out);
+  const std::string pm = pondermove(out);
+  check(!pm.empty(), "depth-4 bestmove includes a ponder move from the same search");
   {
     Position p;
     Undo u;
     for (const char* s : {"e2e4", "e7e5", "g1f3"}) p.make(parse_uci_move(p, s), u);
-    check(!(parse_uci_move(p, bm) == Move()), "bestmove after position/moves is legal for Black: " + bm);
+    const Move best = parse_uci_move(p, bm);
+    check(!(best == Move()), "bestmove after position/moves is legal for Black: " + bm);
+    if (!(best == Move()) && !pm.empty()) {
+      p.make(best, u);
+      check(!(parse_uci_move(p, pm) == Move()), "ponder move is legal after the reported bestmove: " + pm);
+    }
   }
   bool info_ok = false;
   for (auto& l : lines(out))
@@ -168,7 +187,7 @@ int main() {
   check(has(out, "info string btroot ") && has(out, " firstdepth ") && has(out, " researches "),
         "DiagRootTrace is reachable through UCI when explicitly enabled");
   uci.command("setoption name DiagRootTrace value 0");
-  check(has(out, "bestmove " + bm + " ponder "), "bestmove carries a ponder move");
+  // Depth-1 PVs need not contain a ponder move; this is checked on the depth-4 search above.
 
   // fen + mate score reporting
   uci.command("position fen 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1");

@@ -12,7 +12,7 @@ No network changed or bundled. No current N7 lease; runtime rows are NOT RUN.
 | S06-C | Modify LMR using separately measured continuation evidence. | PLANNED | none | NOT RUN | NOT RUN | NOT RUN | NOT RUN | validate ContHist in isolation first |
 | S07-1 | Validate current 1-ply continuation table and update policy. | AUDIT/PREP | existing table | test gaps listed below | NOT RUN | NOT RUN | NOT RUN | historical ~−2.6 Elo is INCONCLUSIVE; exact manifest required for reuse |
 | S07-2 | 2-ply context contribution independently. | Existing option-backed | existing table | component tests needed | NOT RUN | NOT RUN | NOT RUN | may correlate with butterfly and PawnHist |
-| S07-4 | 4-ply context. | compile-time disabled (cont4=0) | if enabled, additional table | NOT RUN | NOT RUN | NOT RUN | NOT RUN | defer until 1/2-ply are measured |
+| S07-4 | 4-ply context. | IMPLEMENTED as runtime default-off ContHist4; requires ContHist=1 | +1.125 MiB/Search when enabled | UCI/storage/lookup tests added, NOT RUN | NOT RUN | NOT RUN | NOT RUN | defer strength test until 1/2-ply baseline is independently established |
 
 ## Required sequence
 
@@ -52,7 +52,7 @@ No network changed or bundled. No current N7 lease; runtime rows are NOT RUN.
 | S05 | Low-ply quiet ordering history | Existing on frozen base | LowPlyHist=0 | +32 KiB/Search when enabled | tests present; NOT RUN | no screen |
 | S06 | Context-sensitive LMR | Existing modifiers; no new candidate | existing options off as configured | no new | integer/fractional interaction coverage incomplete; NOT RUN | no new result |
 | S07 | 1/2-ply Continuation History | Existing option-backed | ContHist=0 | existing table | index/update source-reviewed; stronger isolation tests needed | old ~−2.6 Elo result is INCONCLUSIVE |
-| D02 | Deep inner-node causal trace | Python comparer + schema IMPLEMENTED; C++ emitter NOT IMPLEMENTED | absent | bounded target proposed | synthetic tests registered; NOT RUN | not applicable |
+| D02 | Deep inner-node causal trace | Python comparer plus root-identity guard IMPLEMENTED; C++ emitter NOT IMPLEMENTED | absent | bounded target proposed | synthetic tests registered; NOT RUN | not applicable |
 | T01 | Low-clock TT cross-context ordinary bounds | audit risk only | existing bucketing | none | current seeded mate suite exists; actual counterexample absent | no conclusion |
 
 No candidate is promoted. Candidate rows represent research status, not approved 0.7 defaults.
@@ -109,3 +109,11 @@ Implementation sequence: UCI test `1fa1e27d8ccb487122105b17da87216026d2861e`; ru
 ### S07-4 first comparison controls
 
 Compare `ContHist=1, ContHist4=0` against `ContHist=1, ContHist4=1`; keep `HistGravity=1` and `LmrHist=0` in both arms. Use the same frozen network, binary except for this option, hash, thread count, opening pairs and time control. Clear learned histories at each game start and use fresh paired openings for confirmation. The option adds context only; it must not be combined with a change to the base ContHist update or LMR in the first screen.
+
+
+## Status correction — 2026-12-20 16:40–16:50 Europe/Berlin
+
+- The D01 regression now executes the full search path twice with fresh Search/TT objects: integer LMR + DiagNoLMR=1 versus fractional LMR + DiagNoLMR=1. It compares best move, score, depth, nodes and PV. Test commits: `fdc7a96d53faed93f78051d82bea38360cb30ce0`, refined in `ba3e595ebf41e06dfe602edd96cee53992335c5c`. **NOT RUN**.
+- D02 comparer now reports whether the two input traces have exactly one identical root key, and the synthetic test covers matching, missing and ambiguous roots. Tool/test commits: `b3cd90c3fb4c3e91aeec4836e55d6150676c78eb`, `f0ab30b8b2955c32096e4ef3fc4d59227eb12f01`. This remains a comparer safeguard; inner-node C++ trace emission is still not implemented.
+- T01 remains an unconfirmed static risk: clocks 0–63 share a TT bucket, while a deep search can reach the Rule-50 boundary from clock 63. No fix is proposed without a real-search cold/warm counterexample and measurement of TT hits/nodes.
+- N7 branch head before this documentation change: `6d255b5ebeb2a13024cbf251bb604651dfb7a699`; frozen merge-base unchanged. No lease, local CMake/C++/Python tools or execution evidence. All tests remain **NOT RUN**.

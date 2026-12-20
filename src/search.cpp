@@ -704,7 +704,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
         if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
           confirm_depth = depth - 1 + ext;
-          s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check);
+          s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
         }
       }
       if (s > alpha && s < beta && !stop) s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);

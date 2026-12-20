@@ -18,7 +18,7 @@ std::string format_score(int s) {
 
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
-  std::memset(low_ply_history_, 0, sizeof(low_ply_history_));
+  std::fill(low_ply_history_.begin(), low_ply_history_.end(), std::int16_t(0));
   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
   std::memset(corr_nonpawn_, 0, sizeof(corr_nonpawn_));
@@ -206,8 +206,10 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     else {
       s = history_[pos_.side][m.from()][m.to()];
       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
-      if (params.low_ply_hist && ply < 2)
-        s += low_ply_history_[ply][pos_.side][m.from()][m.to()];
+      if (params.low_ply_hist && ply < 2 && !low_ply_history_.empty()) {
+        const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + m.from()) * 64) + m.to();
+        s += low_ply_history_[idx];
+      }
     }
     scores[i] = s;
   }
@@ -216,6 +218,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
 void Search::apply_params() {
   if (params.cont_hist && cont_.empty()) cont_.resize(3 * 12 * 64 * 12 * 64, 0);
+  if (params.low_ply_hist && low_ply_history_.empty()) low_ply_history_.assign(2 * 2 * 64 * 64, 0);
   const double base = params.lmr_base / 100.0, div = params.lmr_div / 100.0;
   for (int d = 0; d < 64; ++d)
     for (int m = 0; m < 64; ++m)
@@ -791,9 +794,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
               int& h = history_[pos_.side][m.from()][m.to()];
               h = std::min(h + depth * depth, 1 << 20);
             }
-            if (params.low_ply_hist && ply < 2) {
+            if (params.low_ply_hist && ply < 2 && !low_ply_history_.empty()) {
               auto update_low = [&](Move lm, int delta) {
-                std::int16_t& entry = low_ply_history_[ply][pos_.side][lm.from()][lm.to()];
+                const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + lm.from()) * 64) + lm.to();
+                std::int16_t& entry = low_ply_history_[idx];
                 int value = entry;
                 update_history(value, delta);
                 entry = std::int16_t(std::clamp(value, -HISTORY_MAX, HISTORY_MAX));

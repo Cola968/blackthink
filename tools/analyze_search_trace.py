@@ -67,6 +67,8 @@ def load_events(path: Path, limit: int = MAX_TRACE_RECORDS,
             for field in ("run_id", "position_key", "event"):
                 if not isinstance(event[field], str):
                     raise ValueError(f"{path}:{line_no}: {field} must be a string")
+            if event.get("move") is not None and not isinstance(event["move"], str):
+                raise ValueError(f"{path}:{line_no}: move must be a UCI string or null")
             if event.get("tt") is not None and not isinstance(event["tt"], dict):
                 raise ValueError(f"{path}:{line_no}: tt must be an object or null")
             events.append(event)

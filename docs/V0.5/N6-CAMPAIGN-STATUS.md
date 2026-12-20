@@ -1,15 +1,15 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-20 18:20:46 local
+Updated 2026-12-20 18:35:51 local
 
-- CPU load now: 99 %; test/engine processes: blackthink#197364, bt_selfplay#47028, bt_selfplay#159992, bt_selfplay#168728, bt_selfplay#183504, bt_selfplay#191040, bt_selfplay#206752, bt_selfplay#213648, bt_selfplay#231360
-- free disk C: 62.0 GiB; GPU util/mem/temp: 46 %, 2650 MiB, 43.75
+- CPU load now: 96 %; test/engine processes: blackthink#197364, bt_selfplay#47028, bt_selfplay#159992, bt_selfplay#168728, bt_selfplay#183504, bt_selfplay#191040, bt_selfplay#206752, bt_selfplay#213648, bt_selfplay#231360
+- free disk C: 61.9 GiB; GPU util/mem/temp: 48 %, 2647 MiB, 52.51
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
   - 26796 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
-  - 82640 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe -u C:\Users\astad\Document
-  - 245308 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
+  - 212408 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe -u C:\Users\astad\Documen
+  - 116716 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
 - diagnosis: 28/28 positions analysed
 - positions.jsonl: last write 16:19:28
 - run.log: last write 16:19:28

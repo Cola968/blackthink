@@ -1,9 +1,9 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 19:34:43 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 19:49:50 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 96% | GPU 37 %, 23.32 W, 55.52 | C: free 62 GB | flags none | ctl9/RUNNING False
-- no-progress checks in a row: 6 (alarm at 3)
+- CPU 79% | GPU 9 %, 59.01 W, 56.74 | C: free 62 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 7 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
@@ -19,17 +19,17 @@
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 1142 samples, GPU idle 780 (780 min at 60 s sampling)
+idle-20261220.csv: 1157 samples, GPU idle 784 (784 min at 60 s sampling)
   tc_or_lock_holder                   499 min
   pause_hold                          238 min
-  gpu_stage_not_gpu                    42 min
+  gpu_stage_not_gpu                    46 min
   orch_between_stages_or_dead           1 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | ed4e1e95 15 minutes ago N6 dev status | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | b4484e82 6 minutes ago NPS benchmark runner (exclusive), mirror-source | 0 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad27 30 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 33 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f5 33 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |

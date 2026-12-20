@@ -152,6 +152,7 @@ struct SearchTestAccess {
                         line.find(" researches ") != std::string::npos &&
                         line.find(" nodes ") != std::string::npos;
     }
+    fields_present &= lines <= 4096;
     return true;
   }
 

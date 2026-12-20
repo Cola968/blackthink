@@ -1,0 +1,56 @@
+{
+ "blackthink": {
+  "name": "Blackthink A11W (exe af5fc64c, net dbf0e5be)",
+  "exe_sha256": "af5fc64c1bc429e48ba3198ec813bfa2ec00a8af1e6291ea941dd65210c3dbb6",
+  "net_sha256": "dbf0e5be384abd5a3a49522081229fffb179568844c9ac6e702e9939fe512734",
+  "note": "binary reports \"id name Blackthink 0.4\" (pre-rename build); search/net identical to 0.6.0"
+ },
+ "tc": "10+0.1",
+ "concurrency": 2,
+ "threads_per_engine": 1,
+ "hash_mb": 64,
+ "opponents": {
+  "Zangdar 2.30": {
+   "sha256": "ae1c5f19903d21429112ef860c922f9e0ffa7c3da316ef1a7c37285c8c0f97ee",
+   "file": "Zangdar-2.30-avx2.exe"
+  },
+  "Drofa 4.1.0": {
+   "sha256": "e9b05e2b28e21c3252d5d56189767f663589ad88632e361ef74e28463a849aab",
+   "file": "Drofa_popcnt.exe"
+  },
+  "Cadie 2.1": {
+   "sha256": "b28276281dc57ea9334cce326e8a4b8681ac79659415d277de2ad94b45aa3d51",
+   "file": "Cadie_2.1_avx2.exe"
+  },
+  "Black Marlin 5.0": {
+   "sha256": "18e54ac51266d7c52ded74de5bc7c69d42d67b49919a72024bcb02cdee1142b1",
+   "file": "blackmarlin-windows-popcnt-avx2.exe"
+  },
+  "Princhess 0.19.0": {
+   "sha256": "8821816d04916e987f3c9ae0ca3f9eadd4bbac4052402c75d9e067dc9c53a3d8",
+   "file": "princhess.exe"
+  }
+ },
+ "export_summary": {
+  "Black Marlin 5.0": {
+   "finished_pairs": 160,
+   "games": 320
+  },
+  "Cadie 2.1": {
+   "finished_pairs": 160,
+   "games": 320
+  },
+  "Drofa 4.1.0": {
+   "finished_pairs": 160,
+   "games": 320
+  },
+  "Princhess 0.19.0": {
+   "finished_pairs": 160,
+   "games": 320
+  },
+  "Zangdar 2.30": {
+   "finished_pairs": 160,
+   "games": 320
+  }
+ }
+}

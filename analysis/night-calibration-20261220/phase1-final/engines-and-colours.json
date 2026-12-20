@@ -32,9 +32,17 @@
   }
  },
  "export_summary": {
+  "Koivisto 8.0": {
+   "finished_pairs": 50,
+   "games": 100
+  },
+  "Stash 25.0": {
+   "finished_pairs": 50,
+   "games": 100
+  },
   "Stash 30.0": {
-   "finished_pairs": 23,
-   "games": 46
+   "finished_pairs": 50,
+   "games": 100
   },
   "Stash 33.0": {
    "finished_pairs": 50,

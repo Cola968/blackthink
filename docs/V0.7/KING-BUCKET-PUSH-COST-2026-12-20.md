@@ -52,3 +52,5 @@ The frozen 0.6.0 source at `81a32c7644f8645c295ed02140101537baaea47a` contains B
 
 ## Test interpreter check
 Both existing Python 3.12.16 executables are accessible in the sibling work directory. The standalone interpreter does not have `python-chess`; the existing PyTorch venv does. For the later CMake/CTest run that includes the Python SEE oracle, configure with an explicit `Python3_EXECUTABLE` pointing to the existing venv interpreter. This was an import-availability check only; CMake and CTest were not run.
+
+The specific BT-A2 `Evaluator::push` block in frozen source `81a32c7` matches the pre-change block used by this candidate: unconditional 12-piece snapshot, then a cross-slot Finny refresh or ordinary feature-delta update. A 0.6.1 port of only this optimization therefore appears source-local, but still requires a separate branch, exact baseline/candidate builds, BT-A2 tests, fixed-node parity and speed measurement. It does not by itself add BT-A3 support.

@@ -144,6 +144,30 @@ struct SearchTestAccess {
     return s.cont_.size();
   }
 
+  static bool cont4_history_storage(std::size_t& two, std::size_t& three,
+                                    std::size_t& shrunk, int& four_ply_score) {
+    Search s;
+    s.params.cont_hist = 1;
+    s.params.cont4 = 0;
+    s.apply_params();
+    two = s.cont_.size();
+    s.params.cont4 = 1;
+    s.apply_params();
+    three = s.cont_.size();
+    s.stack_piece_[1] = 1;
+    s.stack_to_[1] = 12;
+    s.stack_piece_[3] = NO_PIECE;
+    s.stack_piece_[4] = NO_PIECE;
+    const std::size_t idx = ((((std::size_t(2) * 12 + 1) * 64 + 12) * 12 + 2) * 64) + 20;
+    s.cont_[idx] = 1234;
+    four_ply_score = s.cont_score(4, 2, 20);
+    s.params.cont4 = 0;
+    s.apply_params();
+    shrunk = s.cont_.size();
+    return true;
+  }
+
+
   static std::size_t corr_cont2_storage(bool corr, int mode, bool cont2) {
     Search s;
     s.params.corr_hist = corr ? 1 : 0;
@@ -323,9 +347,14 @@ int main() {
   constexpr std::size_t cont_table = std::size_t(12) * 64 * 12 * 64;
   check(SearchTestAccess::cont_history_storage(false) == 0,
         "ContHist=0 allocates no continuation history");
-  check(SearchTestAccess::cont_history_storage(true) ==
-            std::size_t(SearchParams::cont4 ? 3 : 2) * cont_table,
-        "ContHist allocates exactly the enabled 1/2/4-ply tables");
+  check(SearchTestAccess::cont_history_storage(true) == 2 * cont_table,
+        "ContHist defaults to exactly the 1/2-ply tables");
+  std::size_t cont_two = 0, cont_three = 0, cont_shrunk = 0;
+  int cont_four_score = 0;
+  check(SearchTestAccess::cont4_history_storage(cont_two, cont_three, cont_shrunk, cont_four_score) &&
+            cont_two == 2 * cont_table && cont_three == 3 * cont_table &&
+            cont_shrunk == 2 * cont_table && cont_four_score == 1234,
+        "ContHist4 allocates, uses, and releases its optional four-ply table");
   for (const std::string kind : {"cont", "low", "pawn"}) {
     std::size_t active = 0, inactive = 99;
     bool reenabled_zero = false;

@@ -114,3 +114,12 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Fix: d00cace5ef9562d1d4c6bb3afa9b8907cc49443d. Regression commit: ccb648844857f9d89b0deab849efc59871947ae3. Functional intent is clear from source; runtime/build status remains NOT RUN.
 - Deep C++ inner-node trace emission remains NOT IMPLEMENTED. The Python comparer does not make the end-to-end trace feature complete.
 - No current lease/build/test/engine process used.
+
+
+## 15:40 Europe/Berlin — isolated performance/state fixes
+
+- S00 helper histories on EvalFile/EvalMode transitions: test-first UCI test now seeds butterfly plus PawnHist in a persistent helper; source clears helper state on both transitions. Fix commit d00cace5ef9562d1d4c6bb3afa9b8907cc49443d; expanded test commit 620f42a5fd78ac1d602f3fc64283360bad324aa9. NOT RUN.
+- S04 PawnHist now computes pawn context once per score_moves node and once per cutoff update, rather than rehashing the identical pawn structure for each quiet move. Existing score test crosses the cached-base/full-index path. No NPS claim; NOT RUN.
+- RootEffort no longer aliases promotion kinds: added compact 192-slot promotion extension to the existing 4096 ordinary from/to slots. Extra accounting storage 1.5 KiB/Search; NodeTM remains off. Test added; NOT RUN.
+- ContHist lazy allocation now requests only two tables when compile-time cont4=0; three when enabled. Saves 1.125 MiB per Search object with two-ply history. Table-count test added; NOT RUN.
+- Latest branch commits are individually isolated; no change to 0.6.0 or network. No build/test/engine process used; lease request remains pending.

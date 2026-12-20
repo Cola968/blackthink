@@ -231,7 +231,15 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
 void Search::apply_params() {
-  if (params.cont_hist && cont_.empty()) cont_.resize(std::size_t(SearchParams::cont4 ? 3 : 2) * 12 * 64 * 12 * 64, 0);
+  const bool cont_active = params.cont_hist != 0;
+  if (cont_active && cont_.empty())
+    cont_.resize(std::size_t(SearchParams::cont4 ? 3 : 2) * 12 * 64 * 12 * 64, 0);
+  else if (!cont_active && !cont_.empty())
+    std::vector<std::int16_t>().swap(cont_);
+  if (!params.low_ply_hist && !low_ply_history_.empty())
+    std::vector<std::int16_t>().swap(low_ply_history_);
+  if (!params.pawn_hist && !pawn_history_.empty())
+    std::vector<std::int16_t>().swap(pawn_history_);
   const bool corr_cont2_active = params.corr_hist && params.corr_hist_mode == 0 && params.corr_cont2;
   if (corr_cont2_active && corr_cont2_.empty()) corr_cont2_.assign(12 * 64 * 12 * 64, 0);
   else if (!corr_cont2_active && !corr_cont2_.empty()) std::vector<std::int16_t>().swap(corr_cont2_);

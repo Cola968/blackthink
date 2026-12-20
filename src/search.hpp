@@ -55,6 +55,12 @@ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_
 constexpr int diagnostic_lmr_reduction(int reduction, bool no_lmr) noexcept {
   return no_lmr ? 0 : reduction;
 }
+constexpr int finalize_lmr_reduction(int reduction, bool threat_lmr, bool threat_move,
+                                        bool guard_root_lmr, bool is_root, bool no_lmr) noexcept {
+  if (threat_lmr && threat_move && reduction >= 2) --reduction;
+  if (guard_root_lmr && is_root && reduction > 1) reduction = 1;
+  return diagnostic_lmr_reduction(reduction, no_lmr);
+}
 constexpr bool correction_exclusion_allows_update(bool has_excl, bool excluded_line, bool corr_excl) noexcept {
   return !has_excl && !(corr_excl && excluded_line);
 }

@@ -131,6 +131,12 @@ class Auto:
         d = {'workers': 8, 'conc': 8, 'games': None}
         try: d.update(json.loads((s.A / 'config.json').read_text(encoding='utf-8-sig')))
         except Exception: pass
+        try:  # owner overlap order 2026-12-20: while an experimental n7* GPU job holds gpu_train, selfplay is limited to 8 workers (policy cap 8 CPU units with GPU); scheduler rewrites config.json, so the cap lives here
+            import glob
+            for f in glob.glob(str(s.R / 'leases' / 'gpu_train.*.json')):
+                ld = json.loads(Path(f).read_text(encoding='utf-8'))
+                if str(ld.get('owner', '')).startswith('n7') and proc_cmdline(ld['pid']): d['workers'] = min(int(d['workers']), 8)
+        except Exception: pass
         return d
 
     def newest_mtime(s, path):

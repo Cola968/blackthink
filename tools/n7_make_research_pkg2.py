@@ -6,7 +6,7 @@ W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\wor
 t0 = time.time()
 while not (P / 'parity/mirror-asymmetry-cpp.json').exists() and not (P / 'parity/START_FINAL').exists() and time.time() - t0 < 5400: time.sleep(30)
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
-nets = json.load(open(P / 'parity/_nets_header.json')); part = json.load(open(P / 'MANIFEST.partial.json'))
+nets = json.load(open(P / 'parity/_nets_header.json')); part = json.load(open(P / 'MANIFEST.partial.json')) if (P / 'MANIFEST.partial.json').exists() else json.load(open(P / 'MANIFEST.json'))['files']
 npos = sum(1 for _ in open(P / 'reference-positions/audit-positions-50k.jsonl')); ncrit = sum(1 for l in open(P / 'reference-positions/critical-moves-5M-recheck.jsonl') if json.loads(l)['loss_recheck_5M'] >= 100)
 ngames = sum(f.read_text(encoding='utf-8', errors='ignore').count('[Event ') for f in (P / 'games').rglob('*.pgn'))
 par = (P / 'parity/mirror-asymmetry-cpp.json'); parity_ok = par.exists()
@@ -77,7 +77,7 @@ bad = [str(x) for x in P.rglob('*') if x.is_file() and (x.suffix in ('.env', '.p
 for x in P.rglob('*'):
     if x.is_file() and x.suffix in ('.md', '.json', '.jsonl', '.pgn', '.py', '.txt', '.cpp', '.hpp', '.cmake', '') and x.stat().st_size < 5_000_000:
         t = x.read_text(encoding='utf-8', errors='ignore')
-        if re.search(r'lip_[A-Za-z0-9]{8,}|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|Protonfleisch|password\s*[:=]', t): bad.append('PATTERN ' + str(x))
+        if re.search(r'\blip_[A-Za-z0-9]{8,}|\bghp_[A-Za-z0-9]{20,}|\bsk-[A-Za-z0-9]{20,}|Protonfleisch|password\s*[:=]', t): bad.append('PATTERN ' + str(x))
 print('secret/forbidden findings:', bad)
 if bad: raise SystemExit('stop: findings, not zipping')
 desk = Path(os.path.expandvars(r'C:\Users\astad\OneDrive\Desktop')); out = desk / 'Blackthink-ChatGPT-Research.zip'

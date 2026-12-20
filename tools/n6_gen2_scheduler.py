@@ -18,6 +18,19 @@ def phase(now):
     return 'compute' if (now >= START_DAY and DAY_START <= now.time() < DAY_END) else 'quiet'
 
 
+def _day_workers(A):
+    """Owner overlap order 2026-12-20: while an experimental n7* GPU job holds a gpu_train lease, selfplay gets 8 workers (policy cap 8 CPU units with GPU); otherwise 12."""
+    try:
+        import glob, json as _j, os
+        for f in glob.glob(str(A.parent / 'leases' / 'gpu_train.*.json')):
+            d = _j.load(open(f)); 
+            if str(d.get('owner', '')).startswith('n7'):
+                import ctypes; h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(d['pid']))
+                if h: ctypes.windll.kernel32.CloseHandle(h); return 8
+    except Exception: pass
+    return 12
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--root', required=True); ap.add_argument('--w', required=True)
     ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--now'); ap.add_argument('--once', action='store_true'); a = ap.parse_args()
@@ -68,7 +81,7 @@ def main():
                     if not own: continue
                 act.append(f'remove {f}'); (not a.dry_run) and (A / f).unlink()
             cfg = A / 'config.json'
-            if not a.dry_run: cfg.write_text(json.dumps({'workers': 12, 'conc': 8, 'games': 200000, 'note': 'day compute phase (set by scheduler); 12 workers = 94 % of the 16-worker selfplay throughput (overlap study A 2026-12-19)'}))
+            if not a.dry_run: cfg.write_text(json.dumps({'workers': _day_workers(A), 'conc': 8, 'games': 200000, 'note': 'day compute phase (set by scheduler); 12 workers = 94 % of the 16-worker selfplay throughput (overlap study A 2026-12-19)'}))
             try: o = int((A / 'orch.lock' / 'pid.txt').read_text()); oa = pid_alive(o)
             except Exception: oa = False
             if not oa:

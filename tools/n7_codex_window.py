@@ -18,7 +18,7 @@ def sh(cmd, log, to):
     return rc
 V = R / 'queue-gen13-rtests' / 'verdict.json'
 while not V.exists() and not (OUT / 'START_NOW').exists(): time.sleep(60)
-subprocess.run(['git', '-C', str(REPO), 'fetch', '-q', 'origin'], check=False)
+b_ = BR.split('/', 1)[1]; subprocess.run(['git', '-C', str(REPO), 'fetch', '-q', 'origin', f'+refs/heads/{b_}:refs/remotes/origin/{b_}'], check=True)
 sha = subprocess.check_output(['git', '-C', str(REPO), 'rev-parse', BR], text=True).strip(); D = OUT / sha[:12]; LOG = OUT / f'result-{sha[:12]}.log'
 if D.exists(): shutil.rmtree(D)
 D.mkdir(); data = subprocess.check_output(['git', '-C', str(REPO), 'archive', sha]); tarfile.open(fileobj=io.BytesIO(data)).extractall(D)

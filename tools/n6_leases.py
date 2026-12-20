@@ -307,6 +307,14 @@ def status(R):
                 queue=[{k: v for k, v in t.items() if k != '_p'} for t in _tickets(L)], state=st)
 
 
+def _pilot_active(R):
+    try:
+        import json, time
+        pol = json.loads((Path(R) / 'leases' / 'policy.json').read_text(encoding='utf-8')); pi = pol.get('pilot') or {}
+        return bool(pol.get('gpu_with_selfplay')) and time.strftime('%Y-%m-%d %H:%M') <= pi.get('valid_until', '')
+    except Exception: return False
+
+
 def ctl_holder(R):
     """Who keeps orchestrator heavy stages from starting: dict(pid, kind, owner, note) of a live cpu_tc holder, a non-orchestrator gpu_train holder, or
     the legacy ctl9/RUNNING pid (kind 'ctl9'). Orchestrator-owned leases (owner 'orch') never block the orchestrator. None if free."""
@@ -314,6 +322,7 @@ def ctl_holder(R):
         for d in _leases(Path(R) / 'leases'):
             if not pid_alive(d['pid']): continue
             if d.get('owner') == 'orch': continue
+            if d['kind'] == 'gpu_train' and str(d.get('owner', '')).startswith('n7') and _pilot_active(R): continue   # owner 2026-12-20: Gen14 selfplay runs in parallel with experimental GPU pilots (overlap pilot valid until 22:20)
             if d['kind'] == 'cpu_tc' or d['kind'] == 'gpu_train': return dict(pid=d['pid'], kind=d['kind'], owner=d.get('owner'), note=d.get('note', ''))
     except Exception: pass
     try:

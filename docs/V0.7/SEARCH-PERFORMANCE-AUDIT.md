@@ -1,0 +1,26 @@
+# Search Performance Audit (static)
+
+Target: Ryzen 7 5700X, 32 GB RAM, Windows, AVX2. Base source is 0ff228fb1284ce10d11d61c4fe72427ad1642db6 plus isolated S04 PawnHist. Benchmarks: NOT RUN (no lease).
+
+| Component | Source observation | Candidate measurement |
+|---|---|---|
+| Move sorting | score_moves scores the generated list; pick selection-sorts one best remaining move each time. | Count generated/scored moves and comparisons; staged picker only if it avoids enough work to repay stage transitions. |
+| Quiet history | Butterfly plus optional 1/2-ply continuation and optional low-ply; S04 adds one vector lookup only when enabled. | Default-off parity; warm/cold cache NPS and nodes-to-depth. |
+| Captures | MVV-LVA plus optional capture history; negative SEE stage has helper logic. | Measure duplicate SEE calls in ordering/pruning. |
+| LMR tables | Integer and 1/16-ply tables precomputed in apply_params; context modifies table result. | No logarithm in per-move path. Inspect signal lookup branches. |
+| NNUE / accumulator | Evaluator push/pop and eval are called through search; refresh/incremental rates are not profiled here. | Count refresh, incremental updates, evaluate calls, TT score reuse. |
+| TT | Shared by Lazy SMP, packed atomic operations; optional TTEval reuses a TT score, not raw static eval. | Measure hit/cutoff/bound utility and cache behavior before changing entry size. |
+| Allocations | Search owns vectors for optional tables; S04 allocates once on activation, not per node. | Count allocations over representative search after lease. |
+| Root effort | from*64+to conflates promotion types. | Add promotion identity and unit test before time-control experiment. |
+
+## Priority order
+
+1. Default parity and option correctness.
+2. NNUE eval-call and accumulator-refresh counts.
+3. Repeated SEE/legal generation work.
+4. TT probe/cutoff and cache locality.
+5. MovePicker comparisons and allocation count.
+6. AVX2 dispatch parity/performance under exact Release flags.
+7. Multi-thread scaling only in assigned window.
+
+No NPS gain is estimated. Isolated variants need identical flags, net, positions, hash, threads and repeated measurement. Playing strength is a separate time-control question.

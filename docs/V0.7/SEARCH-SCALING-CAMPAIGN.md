@@ -154,4 +154,4 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Trace input guard now caps each JSONL file at 16 MiB, each record at 64 KiB, and total records at 100,000; the reader uses bounded line reads and rejects invalid UTF-8/shape. Added an explicit byte-cap synthetic test. NOT RUN.
 - Expanded search regression helper to check optional history tables are released on disable and re-enabled zeroed for ContHist, LowPlyHist and PawnHist. NOT RUN.
 - Updated trace-design and performance docs to match the implementation. Python comparer still lacks C++ event emission; no inner-node search tracing has been produced.
-- Branch head before this update: af22a54efb494ea7f2a4efa392f7401f6a81417f (trace docs); subsequent test-tool and campaign commits follow it. All changes remain isolated, no runtime has run.
+- Trace-tool, test and campaign updates remain isolated on the N7 branch; no runtime has run.

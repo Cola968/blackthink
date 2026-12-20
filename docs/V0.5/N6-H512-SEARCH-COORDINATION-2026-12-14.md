@@ -1124,3 +1124,9 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 The earlier Codex note saying 55 SearchParams integer fields/49 registrations undercounted comma-separated members. A corrected static parser splits declarations: 65 integer members, 59 registered. The same six names remain missing: `qdelta_margin`, `hist_prune_margin`, `se_depth`, `se_margin`, `pc_margin`, and `hind_margin`. They are threshold parameters, not the three diagnosed switches. Audit and campaign docs were corrected. The finding/fix for missing `DiagNoNMP`, `DiagNoLMR`, `DiagNoTTCut` remains unchanged.
 
 Current N7 head after doc correction: `5b6a4e2de8db82e3567cf157bff25ec0bda0c7e1`; frozen merge-base unchanged. Runtime status remains NOT RUN and no lease is present.
+
+
+## Active process recheck (read-only)
+
+- The four visible `blackthink.exe` processes are still running from `gen2-run/release-test/pkg-gen13c0/` (PIDs 95520, 117560, 192532, 194632); cumulative CPU is now about 909–915 seconds per process, up from ~705–713 seconds in the prior sample. This strongly indicates active release-test computation, but exact owner/job remains unverified. PID 197364 remains inaccessible by path/start-time.
+- Codex has not started an engine process and will not take a CPU slot until those processes are confirmed done and a lease/toolchain is read back.

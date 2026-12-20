@@ -266,3 +266,8 @@ Static audit found the optional ProbCut suppression predicate treated a low lowe
 ## CMake opt-in guard follow-up — 2026-12-20
 
 Static review caught a follow-on configure defect in `d363bc4`: on Windows, `set_tests_properties` still named `sprt`, `nnue_train`, and `nnue_datagen_native` even when the default-off guard had not registered them. Updated the runtime-DLL test list to include only tests present in each configuration and included the C++ `futility_check`, `nnue_kb`, and `n6_correctness` tests. Fix: `ade208353f1a9d6b7b111069a61a25694297cf65`. This is based on CMake target/test registration semantics; **configure and `ctest -N` for both OFF and ON remain NOT RUN**. Do not treat the first CMake guard commit as ready until those configurations are checked in an approved window.
+
+
+### CMake target-order follow-up — 2026-12-20
+
+The Windows target-option loop also referenced `test_n6_correctness` before that target existed. Moved its executable/link/test registration above the Windows linker/runtime-property block so both `target_link_options` and `set_tests_properties` see a defined target/test. Commit `cb503e47e4a64ae53e60bec3d4ac345e781ff2c0`. A static order check confirms registration precedes the Windows block; CMake configure and CTest enumeration remain **NOT RUN**. The CMake guard is not considered validated until OFF and ON configurations both succeed.

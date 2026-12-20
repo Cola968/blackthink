@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.analyze_search_trace import (first_divergence, load_events,
-                                        root_move_summary, validate_output_path)
+                                        root_move_summary, unmatched_signature_count, validate_output_path)
 
 
 def event(**overrides):
@@ -51,6 +51,11 @@ class TraceCompareTests(unittest.TestCase):
         result = first_divergence([event(), event(path=["e2e4"], ply=1)],
                                   [event()])
         self.assertEqual(result["kind"], "missing_in_candidate")
+
+    def test_counts_duplicate_signature_multiplicity(self):
+        left = [event(), event(node_id=10)]
+        self.assertEqual(unmatched_signature_count(left, [event()]), 1)
+        self.assertEqual(unmatched_signature_count([event()], left), 0)
 
     def test_reports_move_rank_change(self):
         result = first_divergence([event(rank=4)], [event(rank=2)])

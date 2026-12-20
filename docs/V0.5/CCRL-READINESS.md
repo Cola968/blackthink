@@ -21,7 +21,7 @@ Candidate (pre-rename, **to be superseded by the 0.6.0-named build**): `gen2-run
 | T13 | Regression (mate/draw/bullet) on this binary | NOT TESTED | scheduled after R0/R3 |
 | T14 | Multi-thread test incl. helper-history invalidation after net/EvalMode change | NOT TESTED | scheduled after R0/R3; strength with Threads>1 never measured |
 | T15 | NPS / time-to-depth | NOT TESTED | diagnostic only, no threshold (owner) |
-| T16 | `id name` string | DECIDED, build pending | owner decided 2026-12-19 22:50: version name **Blackthink 0.6.0**. Source change only `src/uci.hpp` ENGINE_NAME (branch `claude/n6-v060-release`, 81a32c7, parent 7b4b47f). **The new binary gets a new hash; `af5fc64c…` is superseded as soon as the build exists** (build in a lease window tomorrow before R0/R3; two builds must be bit-identical). Binary-bound checks to repeat on the new hash: prematch (identity/autoload/warnings/perft/UCI/options), compat suite, R0, R3, regression, multi-thread, NPS. Carried over (search code identical, 1-line string change): T1 and net comparisons. |
+| T16 | `id name` string | **BUILT + PASS (2026-12-20 09:38)** (was: DECIDED, build pending) | owner decided 2026-12-19 22:50: version name **Blackthink 0.6.0**. Source change only `src/uci.hpp` ENGINE_NAME (branch `claude/n6-v060-release`, 81a32c7, parent 7b4b47f). **The new binary gets a new hash; `af5fc64c…` is superseded as soon as the build exists** (build in a lease window tomorrow before R0/R3; two builds must be bit-identical). Binary-bound checks to repeat on the new hash: prematch (identity/autoload/warnings/perft/UCI/options), compat suite, R0, R3, regression, multi-thread, NPS. Carried over (search code identical, 1-line string change): T1 and net comparisons. |
 | **Own quality goals** | | | |
 | Q1 | R0 package vs frozen A8F, 200 pairs, lower CI > 0, 0 candidate time losses | NOT TESTED | approved criteria; scheduled 2026-12-20 09:00 after Codex review |
 | Q2 | R3 package vs N5.1, 200 pairs, point ≥ 0, lower CI > −30, 0 time losses (non-inferiority, not a gain proof) | NOT TESTED | idem |
@@ -54,3 +54,12 @@ Suitable opponent range for future local checks: engines between Stash 30 and St
 
 ## 3. Open owner decisions
 E1 release combination (as frozen), E3 504/515 as precondition, E4 calibration as precondition, E7 version string `0.4` vs `0.6.0` (changes binary), L1–L4 licence items, final approval for any release step (none given).
+
+
+## Update 2026-12-20 09:42 — release candidate rebuilt as Blackthink 0.6.0
+- Source commit `81a32c7644f8645c295ed02140101537baaea47a` (branch `claude/n6-v060-release`; diff to 7b4b47f = one line `ENGINE_NAME`). Toolchain/flags identical to the frozen build. Two builds bit-identical.
+- **New exe SHA-256 `197abac0aa24a06c533e0bd2cbaf4c6dd0a08f6129b496b570978d4555b1f197`** (supersedes `af5fc64c1bc429e48ba3198ec813bfa2ec00a8af1e6291ea941dd65210c3dbb6`, kept in `release-test/pkg-a11w-superseded-af5fc64c/`). Net unchanged: A11W `dbf0e5be384abd5a3a49522081229fffb179568844c9ac6e702e9939fe512734`.
+- Equality to previous binary: `bench 10` with A11W: 9 output lines, all but timing identical (1,047,834 nodes); 20 positions depth 11 (Threads 1, Hash 64, explicit EvalFile): 0 differences in bestmove/score/nodes. `id name Blackthink 0.6.0` confirmed.
+- Full prematch rerun on the new binary: all_ok = true (identity, autoload==EvalFile, autoload!=classical, missing/corrupt warnings, perft/UCI/options QA).
+- Staging folder rebuilt and verified (consistency PASS: version strings, hashes, placeholders; VERIFY PASS).
+- Frozen release candidate = exe 197abac0… + A11W + package defaults incl. Singular=1. **R0/R3 and all binary-bound tests (compat suite, regression, multi-thread, NPS) run on this hash only.** Not yet started: R0/R3 blocked by missing Codex TT review (T6); previous internal evidence (T1) was measured with the predecessor binary (identical search/net, differs only in the id string).

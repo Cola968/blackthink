@@ -72,3 +72,5 @@ E1 Release-Kombination Binary 881f + A11W (Vorschlag) statt A10W. E2 Bestehenskr
 
 ## A0000. Versionsname (Eigentümer 2026-12-19 ~22:50): "Blackthink 0.6.0"
 Quelländerung `claude/n6-v060-release` 81a32c7 (nur `ENGINE_NAME`), Build **morgen** im Lease-Fenster (nachts keine Builds), zweimal bitgleich bauen, neuer Hash ersetzt `af5fc64c…` in: `release-test/pkg-a11w/`, `prematch_check.py` (EXPECT), `n6_package_ccrl.py` (EXPECT), README/CHANGELOG, Readiness; danach Paketprüfung erneut (alle Zeilen), Codex-Review-Umfang unverändert plus 1 Zeile, dann R0/R3 auf der neuen Binary. Die Netz- und Suchevidenz (T1, 0/20 Unterschiede) bleibt gültig, weil sich nur die ID-Zeichenkette ändert; das wird per Gleichheitsprüfung (Bestzug/Score/Knoten) bestätigt.
+
+**A0000 status 2026-12-20 09:42:** build done, PASS: exe `197abac0aa24a06c533e0bd2cbaf4c6dd0a08f6129b496b570978d4555b1f197` from commit 81a32c7 (bit-identical x2, bench/20-position equality with af5fc64c, prematch all_ok, package staged+verified). af5fc64c superseded. R0/R3 pending Codex TT review.

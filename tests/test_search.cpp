@@ -48,7 +48,62 @@ static bool keys_consistent(Position& p, int depth) {
   return true;
 }
 
+// Test access is intentionally confined to the test translation unit.
+namespace bt {
+struct SearchTestAccess {
+  static bool capture_score(int bad_order, int use_history, int stored_history,
+                            int& result, bool& losing_see) {
+    Search s;
+    if (!s.pos_.set_fen("4r1k1/8/8/4p3/3Q4/8/8/4K3 w - - 0 1")) return false;
+    s.params.bad_capt_order = bad_order;
+    s.params.capt_hist = use_history;
+    const Move target = parse_uci_move(s.pos_, "d4e5");
+    if (target == Move()) return false;
+    const int mover = s.pos_.piece_on(target.from());
+    const int victim = type_of(s.pos_.piece_on(target.to()));
+    s.capt_hist_[mover][target.to()][victim] = stored_history;
+    MoveList moves;
+    generate_legal(s.pos_, moves);
+    int scores[256] = {};
+    s.score_moves(moves, scores, 0, Move());
+    for (int i = 0; i < moves.n; ++i) {
+      if (moves.m[i] == target) {
+        result = scores[i];
+        losing_see = !see_ge(s.pos_, target, 0);
+        return true;
+      }
+    }
+    return false;
+  }
+};
+}  // namespace bt
+
 int main() {
+  // Exercise the real private score_moves path for all six option combinations on Qxe5? Rxe5.
+  // The target capture loses a queen to the rook on e8; history is supplied as its bounded table value.
+  constexpr int target_mvv = PIECE_VALUE[PAWN] * 16 - PIECE_VALUE[QUEEN] / 16;
+  for (int bad_order = 0; bad_order <= 2; ++bad_order) {
+    for (int use_history = 0; use_history <= 1; ++use_history) {
+      int base = 0, plus = 0, minus = 0;
+      bool losing_base = false, losing_plus = false, losing_minus = false;
+      const bool ok_base = SearchTestAccess::capture_score(bad_order, use_history, 0, base, losing_base);
+      const bool ok_plus = SearchTestAccess::capture_score(bad_order, use_history, 16384, plus, losing_plus);
+      const bool ok_minus = SearchTestAccess::capture_score(bad_order, use_history, -16384, minus, losing_minus);
+      check(ok_base && ok_plus && ok_minus && losing_base && losing_plus && losing_minus,
+            "score_moves sees a negative-SEE capture for all CaptHist/BadCaptOrder combinations");
+      const int stage = bad_order == 1 ? (1 << 21) : bad_order == 2 ? -(1 << 20) : (1 << 24);
+      check(base == stage + target_mvv, "score_moves keeps the intended bad-capture stage and MVV-LVA");
+      if (use_history) {
+        check(plus - base == 2048 && minus - base == -2048,
+              "score_moves preserves positive and negative Capture History inside the stage");
+      } else {
+        check(plus == base && minus == base,
+              "score_moves ignores Capture History when CaptHist is disabled");
+      }
+    }
+  }
+  check(SearchTestAccess::capture_score(0, 0, 0, target_mvv, *new bool(false)),
+        "default-off capture scoring is reachable");
   // 3x2 option matrix: capture history adjusts scores without undoing BadCaptureOrder stages.
   constexpr int mvv = 12000;
   constexpr int hist_values[] = {-2048, 0, 2048};  // +/- HISTORY_MAX / 8

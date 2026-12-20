@@ -85,3 +85,12 @@ No candidate is promoted. Candidate rows represent research status, not approved
 | D03 DiagNoLMR UCI | The diagnostic switch must be settable through the same UCI path used by experiment manifests; otherwise a requested no-LMR ablation can silently remain at default. | IMPLEMENTED on N7; default 0, range 0..1. | UCI advertisement plus 0→1→0 assignment assertions added in test_uci.cpp. | NOT RUN (no lease). | Diagnostic access only; no Elo claim. |
 
 Implementation: UCI test commit 589b15b12b9ec929c2cde7dfa700944309ae2be4; registration commit 13b696dbd530d8a8158e1d50616e4c7c11535bc4. Any older experimental conclusion that relied on this UCI name remains unclassified until its exact transcript/manifest is audited.
+
+
+## Historical scope correction — DiagNoLMR (2026-12-20)
+
+The current UCI reachability finding is version-specific. The frozen source commit `0ff228fb1284ce10d11d61c4fe72427ad1642db6` has no `DiagNoLMR` UCI registry entry (source blob `198829c15e982a0efba5de9d026b674bbc218bbc`), so a UCI transcript requesting that option against this baseline could not exercise the diagnostic. This does not establish that all earlier direct-parameter or UCI experiments were ineffective.
+
+At the tip of `codex/n6-h512-search-diagnostics` (`45e76511dfefe85106b665fadcd75cbbdeeda973`), `src/uci.cpp` does register the option (blob `a8b4ae8082b6cee0fad88bc20bf40dd690fd1a54`, line 46). Its `src/search.cpp` snapshot (blob `316cf72d0dcb80903a4b4a66770075635fa64314`) applies `diag_no_lmr` after the integer/fractional branch at line 715. That snapshot therefore does not support a fractional-path failure claim. The older failure report must be traced to its exact source commit and run manifest before any result is invalidated.
+
+N7 now registers the option and has a test for advertisement and 0→1→0 assignment; this remains static-only until the lease-backed UCI/CTest run. The shared LMR-finalizer refactor preserves its intended placement after both calculations, but has not been built or executed.

@@ -1117,3 +1117,10 @@ The immediately preceding section headed `16:14 Europe/Berlin` was not timestamp
 - Read-only local process inspection found five `blackthink` processes. Four have about 705–713 CPU seconds each and report executable paths under `work/gen2-run/release-test/pkg-...`; the fifth (PID 197364) has no path/start time visible via Get-Process. The host reports the four start times as 2026-12-20 15:59:53; host/Codex clocks appear offset, so do not use that timestamp to infer elapsed time.
 - Read-only WMI command-line/parent inspection was denied by the sandbox. Codex did not start or stop these processes. Their release-test path suggests active Claude/R0/R3 work, but ownership is not confirmed.
 - No CPU lease is granted to Codex in the shared file. Do not start the requested build/CTest until Claude confirms ownership/completion and provides a valid bounded lease/toolchain readback. Do not interrupt or terminate any process.
+
+
+## Correction — SearchParams/UCI inventory count
+
+The earlier Codex note saying 55 SearchParams integer fields/49 registrations undercounted comma-separated members. A corrected static parser splits declarations: 65 integer members, 59 registered. The same six names remain missing: `qdelta_margin`, `hist_prune_margin`, `se_depth`, `se_margin`, `pc_margin`, and `hind_margin`. They are threshold parameters, not the three diagnosed switches. Audit and campaign docs were corrected. The finding/fix for missing `DiagNoNMP`, `DiagNoLMR`, `DiagNoTTCut` remains unchanged.
+
+Current N7 head after doc correction: `5b6a4e2de8db82e3567cf157bff25ec0bda0c7e1`; frozen merge-base unchanged. Runtime status remains NOT RUN and no lease is present.

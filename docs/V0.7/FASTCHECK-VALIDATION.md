@@ -9,3 +9,9 @@ MEASURED (this machine):
 NOT YET MEASURED: NPS (needs an exclusive window), time-control strength, PGO (C) and combined (D), N7-A net, different game phases. ChatGPT's Linux numbers (+9.4 % / +17.2 % NPS, +43.7 Elo pilot) are NOT reproduced yet and must not be quoted.
 
 Plan: variants A (baseline) / B (FastCheck) / C (PGO) / D (both): NPS in exclusive window with alternating runs (Gen13 c0 and N7-A, early/mid/late positions, >=5 repetitions, worst case reported), PGO training positions (synthetic roots) separate from benchmark/confirmation positions; time-control test 10+0.1 exclusive, same net.
+
+## Stand 2026-12-20 19:45
+- Gebaut (Windows, clang, identische Flags): A Baseline, B FastCheck, C PGO, D FastCheck+PGO (0.6.0-Quelle); MA/MB (Mirror-Quelle, N7-A); MC/MD (PGO) in Arbeit.
+- PGO-Training: 160 synthetische Wurzeln (Seed 777, 100k Knoten, Gen13 c0), getrennt von den Benchmarkstellungen (Seed 4242, Audit-Set).
+- Suchparität bei 1.000.000 Knoten/20 Stellungen: A=B=C=D (0 Abweichungen).
+- NPS-Benchmark (tools/n7_nps_bench.py) wartet auf exklusives cpu_tc-Fenster ab 2026-12-21 09:20. Keine NPS-/Stärkezahlen gemessen.

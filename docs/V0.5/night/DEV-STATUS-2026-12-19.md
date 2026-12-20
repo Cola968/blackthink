@@ -1,35 +1,35 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 10:31:21 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 10:46:27 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 63% | GPU 0 %, 4.89 W, 42.02 | C: free 62 GB | flags none | ctl9/RUNNING False
+- CPU 35% | GPU 0 %, 4.46 W, 43.73 | C: free 62 GB | flags none | ctl9/RUNNING False
 - no-progress checks in a row: 0 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
-2026-12-19 22:20:29 orchestrator start pid 185408 champion h512-a12c0 (provisional), confirmed baseline h512-a11w
-2026-12-19 22:20:29 quiet night: train-h512-a13c0 deferred - GPU training off tonight (profile gpu_training=false / fallback)
-2026-12-20 09:20:40 quiet night over: train-h512-a13c0 proceeds
-2026-12-20 09:24:54 orphan child pid 234032 (train-h512-a13c0) verified by command line and killed
-2026-12-20 09:24:54 orchestrator start pid 27252 champion h512-a12c0 (provisional), confirmed baseline h512-a11w
 2026-12-20 10:15:56 train-h512-a13c0 exit 0
 2026-12-20 10:17:57 export-h512-a13c0 exit 0
 2026-12-20 10:17:57 waiting for lease gpu_train held by pid 171664 (owner n7a_chain, cmd '"C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\python\\cpython-3.12.16-windows-x86_64-none\\python.exe" -u C:\\Users\\astad\\Documents\\Codex') [orchestrator gate, waited 0s]
+2026-12-20 10:32:16 recorded child pid 127980 (sprt-fixed-h512-a13c0) is already gone
+2026-12-20 10:32:16 orchestrator start pid 182496 champion h512-a12c0 (provisional), confirmed baseline h512-a11w
+2026-12-20 10:32:57 sprt-fixed-h512-a13c0 exit 0
+2026-12-20 10:44:57 sprt-stc-h512-a13c0 exit 0
+2026-12-20 10:45:00 gen 13: PROMOTED (provisional) h512-a13c0 over h512-a12c0
 ```
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 613 samples, GPU idle 570 (570 min at 60 s sampling)
+idle-20261220.csv: 628 samples, GPU idle 585 (585 min at 60 s sampling)
   tc_or_lock_holder                   499 min
   pause_hold                           61 min
-  gpu_stage_not_gpu                     9 min
+  gpu_stage_not_gpu                    24 min
   orch_between_stages_or_dead           1 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | cc8086e2 9 minutes ago N6 Gen-2 auto: gen 13 - STATUS | 3 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 1058c806 89 seconds ago N6 Gen-2 auto: gen 13 h512-a13c0 PROMOTED-PROV | 3 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad27 21 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 24 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f5 24 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |

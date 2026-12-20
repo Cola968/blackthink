@@ -77,6 +77,26 @@ struct SearchTestAccess {
     return false;
   }
 
+  static bool low_ply_order(bool enabled, int ply, int& score, bool& clears) {
+    Search s;
+    if (!s.pos_.set_fen(Position::START_FEN)) return false;
+    s.params.low_ply_hist = enabled ? 1 : 0;
+    const Move target = parse_uci_move(s.pos_, "g1f3");
+    if (target == Move()) return false;
+    s.low_ply_history_[0][WHITE][target.from()][target.to()] = 4000;
+    s.low_ply_history_[1][WHITE][target.from()][target.to()] = 2000;
+    MoveList moves;
+    generate_legal(s.pos_, moves);
+    int scores[256] = {};
+    s.score_moves(moves, scores, ply, Move());
+    score = 0;
+    for (int i = 0; i < moves.n; ++i) if (moves.m[i] == target) score = scores[i];
+    s.clear();
+    clears = s.low_ply_history_[0][WHITE][target.from()][target.to()] == 0 &&
+             s.low_ply_history_[1][WHITE][target.from()][target.to()] == 0;
+    return true;
+  }
+
   static bool root_trace(bool enabled, int& lines, bool& fields_present) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -129,6 +149,16 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  int low_off = -1, low_root = -1, low_ply1 = -1, low_deep = -1;
+  bool low_cleared = false;
+  check(SearchTestAccess::low_ply_order(false, 0, low_off, low_cleared) && low_off == 0 && low_cleared,
+        "LowPlyHist=0 preserves quiet ordering and Search::clear resets its table");
+  check(SearchTestAccess::low_ply_order(true, 0, low_root, low_cleared) && low_root == 4000 && low_cleared,
+        "LowPlyHist adds the ply-0 entry to quiet ordering");
+  check(SearchTestAccess::low_ply_order(true, 1, low_ply1, low_cleared) && low_ply1 == 2000 && low_cleared,
+        "LowPlyHist uses the distinct ply-1 table");
+  check(SearchTestAccess::low_ply_order(true, 2, low_deep, low_cleared) && low_deep == 0 && low_cleared,
+        "LowPlyHist adds no table lookup from ply 2 onward");
   int trace_off_lines = -1, trace_on_lines = -1;
   bool trace_off_fields = false, trace_on_fields = false;
   check(SearchTestAccess::root_trace(false, trace_off_lines, trace_off_fields) && trace_off_lines == 0,

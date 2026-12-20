@@ -34,6 +34,24 @@ class TraceCompareTests(unittest.TestCase):
         self.assertEqual(result["signature"]["move"], "g1f3")
         self.assertIn("correlation only", result["interpretation"])
 
+    def test_reports_first_divergence_in_trace_order(self):
+        early = event(path=["e2e4"], ply=1, move="e7e5")
+        late = event(path=["d2d4"], ply=1, move="d7d5", score=3)
+        result = first_divergence([early, late], [early, event(path=["d2d4"], ply=1, move="d7d5", score=4)])
+        self.assertEqual(result["baseline"]["path"], ["d2d4"])
+
+    def test_preserves_duplicate_signature_occurrences(self):
+        left = [event(score=10), event(score=20)]
+        right = [event(score=10, node_id=99), event(score=21, node_id=100)]
+        result = first_divergence(left, right)
+        self.assertEqual(result["baseline"]["score"], 20)
+        self.assertEqual(result["candidate"]["score"], 21)
+
+    def test_reports_missing_candidate_event(self):
+        result = first_divergence([event(), event(path=["e2e4"], ply=1)],
+                                  [event()])
+        self.assertEqual(result["kind"], "missing_in_candidate")
+
     def test_reports_move_rank_change(self):
         result = first_divergence([event(rank=4)], [event(rank=2)])
         self.assertEqual(result["baseline"]["rank"], 4)

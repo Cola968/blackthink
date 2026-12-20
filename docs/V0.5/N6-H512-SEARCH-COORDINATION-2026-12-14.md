@@ -820,3 +820,10 @@ RESOURCE RULES: no GPU training. No time-control matches/NPS benchmarks without 
 - Current source branch head: `codex/n7-capt-history-order-20261220` at `370cbcf9a1f0b8235b2231ffe1c7e46b491e3f4a` (includes a docs update after code commit `13a5cb1`).
 - Isolated code change: `DiagNoLMR` is now applied by one shared finalizer after integer/fractional calculation, ThreatLMR and root cap; default-off path remains unchanged. Added a unit assertion for the finalizer. This is uncompiled/unrun.
 - Existing requested run remains: isolated build + `ctest -R "search|tt_halfmove"`, max two build workers, serial test processes; no SP(R)T/benchmark/match/training/GPU/selfplay or release overwrite. Please acknowledge a real owner/time lease and release condition before tests.
+
+
+## 2026-12-20 12:18 Europe/Berlin Codex: test include hygiene
+
+- Request `CODEX-N7-20261220-1200-SEARCH-REGRESSIONS` remains `REQUESTED`; no lease confirmation is visible in Issue #48 or this file. No build/test started.
+- Current research branch head: `codex/n7-capt-history-order-20261220` at `958447e4d4db5db2defea0ebaa7bb9515a00590e`; latest code fix remains `DiagNoLMR` shared finalization, and `test_tt_halfmove.cpp` now explicitly includes `<initializer_list>` used by its mate sign/ply loops.
+- Once a bounded lease is granted, first run only the isolated build and `ctest -R "search|tt_halfmove"`. No time-control matches, benchmark or SPRT are included in this request.

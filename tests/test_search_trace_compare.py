@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.analyze_search_trace import (first_divergence, load_events,
-                                        root_move_summary, unmatched_signature_count, validate_output_path)
+                                        root_move_summary, root_position_keys, unmatched_signature_count, validate_output_path)
 
 
 def event(**overrides):
@@ -61,6 +61,14 @@ class TraceCompareTests(unittest.TestCase):
         result = first_divergence([event(rank=4)], [event(rank=2)])
         self.assertEqual(result["baseline"]["rank"], 4)
         self.assertEqual(result["candidate"]["rank"], 2)
+
+    def test_root_identity_requires_unique_empty_path_event(self):
+        same = [event(ply=0, path=[], position_key="root-a", move="e2e4")]
+        self.assertEqual(root_position_keys(same), ["root-a"])
+        nested_only = [event(ply=1, path=["e2e4"], position_key="child")]
+        self.assertEqual(root_position_keys(nested_only), [])
+        ambiguous = same + [event(ply=0, path=[], position_key="root-b", move="d2d4")]
+        self.assertEqual(root_position_keys(ambiguous), ["root-a", "root-b"])
 
     def test_root_order_is_sorted_by_rank(self):
         records = [event(ply=0, path=[], rank=2, move="d2d4"),

@@ -48,3 +48,7 @@ CorrCont2 was constructed eagerly in every Search instance (12×64×12×64 int16
 ## Optional history storage lifecycle
 
 ContHist, LowPlyHist and PawnHist vectors now release storage when their UCI option is disabled, then allocate a zero-initialized table on re-enable. The allocation/release/reinitialization regression is added but NOT RUN. Approximate storage per active Search: ContHist 2.25 MiB with cont4=0; LowPlyHist 32 KiB; PawnHist 384 KiB. This only reduces memory for inactive optional features; no speed or strength claim is made.
+
+## PawnHist lazy bucket computation
+
+PawnHist now computes its pawn bucket on first quiet move in score_moves, rather than at node entry. Tactical-only lists (common in QSearch) do not need a pawn-hash computation at all. The quiet scoring lookup remains the same. This is a source-level optimization hypothesis only; default-off behavior and active-mode speed are NOT RUN / NOT MEASURED.

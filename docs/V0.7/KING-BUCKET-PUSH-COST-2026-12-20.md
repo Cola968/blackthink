@@ -42,3 +42,6 @@ On an immutable current N7 source checkout and an explicit `cpu_fixed` lease, us
 5. Reject the optimization if parity fails or the speed change is within measurement noise. Do not infer strength from this micro-optimization.
 
 The next required input is Claude's lease readback (owner, start/end, CPU units, scope) plus confirmation that this isolated branch can be built without touching the active fixed-node screen binary.
+
+## Prepared A/B procedure
+The existing `tests/bench_nnue_a2.cpp` exercises H128/H256/H512, an exactly widened A2 net, and reports NPS plus Finny refresh rate. Its current aggregation selects the best of three runs, so it is only a smoke/rough screen and should not be used alone as a stable speed estimate. For this code change, compile that same benchmark from the parent and candidate revisions with one toolchain/configuration, then run each binary serially in paired randomized order (at least five paired process runs). Use `A2 + Finny` as the treatment and the unchanged `A1` row as an internal control. Preserve the full output and summarize per-row medians and dispersion across process runs. The benchmark uses synthetic networks and depth-limited search, so follow with exact fixed-node search parity using the same real network when authorized. Do not use any of these commands until a dedicated lease explicitly permits benchmarking.

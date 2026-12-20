@@ -31,3 +31,10 @@ No NPS gain is estimated. Isolated variants need identical flags, net, positions
 Static inspection found that the first PawnHist implementation recomputed the pawn hash for each quiet move during score_moves. The pawn structure does not change while one move list is scored. Refactored to compute the side/pawn-bucket base once per node and reuse it for all quiet moves; the cutoff update computes the same base once for its winner and prior quiets.
 
 The table lookup and entry formula remain equivalent. Existing PawnHist score tests seed through the full-index helper and read through score_moves, so they check base/index agreement. Functional tests and any speed effect remain NOT RUN. This is a plausible avoided hash computation, not a measured NPS gain.
+
+
+## S07 continuation-history allocation refinement
+
+Static code showed ContHist allocates three full tables even though compile-time cont4=0 and the scorer/updater visit only the 1-ply and 2-ply contexts. Changed lazy allocation to use three tables only if cont4 is compiled on; otherwise two. One table is 1,179,648 bytes (1.125 MiB), so this reduces enabled ContHist storage by that amount per Search object; at 16 objects the saved allocation is 18 MiB. This is storage reduction only; no speed or Elo result is asserted.
+
+A test now checks no allocation with ContHist off and exact table count when on. Test/build NOT RUN. If cont4 is later enabled, the allocation expands to three tables and the test follows the compile-time value.

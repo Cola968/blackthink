@@ -1,0 +1,123 @@
+--- a/src/position.hpp
++++ b/src/position.hpp
+@@ -31,6 +31,7 @@
+     return (bb[make_piece(c, KNIGHT)] | bb[make_piece(c, BISHOP)] | bb[make_piece(c, ROOK)] | bb[make_piece(c, QUEEN)]) != 0;
+   }
+
++  bool gives_check(Move m) const; // exact, legal move, no board/hash mutation
+   bool legal_after(Move m) const;  // test own king safety without modifying board
+   bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
+   U64 absolute_pins(Color c) const;  // own blockers protecting the king from enemy sliders
+--- a/src/position.cpp
++++ b/src/position.cpp
+@@ -246,7 +246,7 @@
+ // Reverse attacks for leapers and one mask per sliding ray. A ray's first
+ // occupied square is selected by bit scan, not by walking the mailbox.
+ struct AttackMasks {
+-  U64 pawn[2][64]{}, knight[64]{}, king[64]{}, ray[8][64]{};
++  U64 pawn[2][64]{}, knight[64]{}, king[64]{}, ray[8][64]{}, diagonal[64]{}, straight[64]{};
+   constexpr AttackMasks() {
+     constexpr int dirs[8][2] = {{1,1},{-1,1},{1,-1},{-1,-1},{1,0},{-1,0},{0,1},{0,-1}};
+     for (int sq = 0; sq < 64; ++sq) {
+@@ -263,7 +263,9 @@
+       for (int d = 0; d < 8; ++d) {
+         int x = f + dirs[d][0], y = r + dirs[d][1];
+         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
+-          ray[d][sq] |= U64(1) << (y * 8 + x);
++          const U64 b=U64(1)<<(y*8+x);
++          ray[d][sq] |= b;
++          if(d<4)diagonal[sq]|=b;else straight[sq]|=b;
+           x += dirs[d][0]; y += dirs[d][1];
+         }
+       }
+@@ -288,6 +290,58 @@
+     const bool ascending = d == 0 || d == 1 || d == 4 || d == 6;
+     const int first = ascending ? __builtin_ctzll(blockers) : 63 - __builtin_clzll(blockers);
+     if ((U64(1) << first) & sliders) return true;
++  }
++  return false;
++}
++
++// Compute the attack state after a legal move, without mutating the board,
++// hash, counters or history. The opposing king stays on its square.
++bool Position::gives_check(Move m) const {
++  const Color us=side;
++  const int from=m.from(),to=m.to(),fl=m.flags(),ksq=king_sq(~us);
++  const PieceType before=type_of(piece_on(from)), after=m.is_promo()?m.promo_type():before;
++  const U64 f=U64(1)<<from,t=U64(1)<<to;
++  // A non-special move cannot expose a check unless its source lies on a
++  // king ray with an own relevant slider, or its destination directly attacks.
++  // Position::set_fen rejects an already-checked opponent; legal play preserves this.
++  if(fl!=EP_CAPTURE && fl!=KING_CASTLE && fl!=QUEEN_CASTLE){
++    const U64 diag=ATTACK_MASKS.diagonal[ksq],orth=ATTACK_MASKS.straight[ksq];
++    U64 direct=0;
++    switch(after){
++      case PAWN:direct=ATTACK_MASKS.pawn[us][ksq];break;
++      case KNIGHT:direct=ATTACK_MASKS.knight[ksq];break;
++      case BISHOP:direct=diag;break;
++      case ROOK:direct=orth;break;
++      case QUEEN:direct=diag|orth;break;
++      case KING:direct=ATTACK_MASKS.king[ksq];break;
++      default:break;
++    }
++    if(!(direct&t) &&
++        !((f&diag)&&(diag&(pieces(us,BISHOP)|pieces(us,QUEEN)))) &&
++        !((f&orth)&&(orth&(pieces(us,ROOK)|pieces(us,QUEEN))))) return false;
++  }
++  U64 occ=(occupied() & ~f)|t;
++  if(fl==EP_CAPTURE)occ &= ~(U64(1)<<(to+(us==WHITE?-8:8)));
++  U64 pawns=pieces(us,PAWN),knights=pieces(us,KNIGHT),bishops=pieces(us,BISHOP);
++  U64 rooks=pieces(us,ROOK),queens=pieces(us,QUEEN),kings=pieces(us,KING);
++  auto change=[&](PieceType pt,U64 b){
++    if(before==pt)b &= ~f;
++    if(after==pt)b |= t;
++    return b;
++  };
++  pawns=change(PAWN,pawns);knights=change(KNIGHT,knights);bishops=change(BISHOP,bishops);
++  rooks=change(ROOK,rooks);queens=change(QUEEN,queens);kings=change(KING,kings);
++  if(fl==KING_CASTLE){U64 rf=U64(1)<<(to+1),rt=U64(1)<<(to-1);occ=(occ&~rf)|rt;rooks=(rooks&~rf)|rt;}
++  else if(fl==QUEEN_CASTLE){U64 rf=U64(1)<<(to-2),rt=U64(1)<<(to+1);occ=(occ&~rf)|rt;rooks=(rooks&~rf)|rt;}
++  if((ATTACK_MASKS.pawn[us][ksq]&pawns)||(ATTACK_MASKS.knight[ksq]&knights)||(ATTACK_MASKS.king[ksq]&kings))return true;
++  const U64 diag=bishops|queens,orth=rooks|queens;
++  for(int d=0;d<8;++d){
++    const U64 ray=ATTACK_MASKS.ray[d][ksq],sliders=d<4?diag:orth;
++    if(!(ray&sliders))continue;
++    const U64 blockers=ray&occ;
++    const bool ascending=d==0||d==1||d==4||d==6;
++    const int first=ascending?__builtin_ctzll(blockers):63-__builtin_clzll(blockers);
++    if((U64(1)<<first)&sliders)return true;
+   }
+   return false;
+ }
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -272,7 +272,7 @@
+   // N6: a capture that gives check can mate (static exchange ignores check evasion: after Nxe3+ with a discovered check the "recapture" is illegal),
+   // so checking captures are never pruned by SEE or delta pruning. Evaluated lazily, only for captures that would otherwise be pruned.
+   // N6 (narrowed after measurement: exempting every checking capture cost +21 % nodes): only a capture that is checkmate is exempt.
+-  auto gives_mate = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
++  auto gives_mate = [&](Move m) { if(!pos_.gives_check(m))return false; Undo cu; pos_.make(m, cu); const bool c = !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
+   for (Move m : all) {
+     if (in_check || m.is_promo()) { l.add(m); continue; }
+     // Captures that lose material by static exchange are not worth searching at the horizon.
+@@ -325,10 +325,7 @@
+ static bool move_is_legal(const Position&, Move) { return true; }
+
+ bool Search::gives_check(Move m) const {
+-  Position c = pos_;
+-  Undo u;
+-  c.make(m, u);
+-  return c.in_check();
++  return pos_.gives_check(m);
+ }
+
+ // --- Threat awareness (N5.1): square geometry only, evaluated lazily when a threat is confirmed and a Threat* option is on ---
+@@ -377,7 +374,7 @@
+
+ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
+   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
+-  auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
++  auto cheap_gives_mate = [&](Move cm) { if(!pos_.gives_check(cm))return false; Undo cu; pos_.make(cm, cu); const bool c = !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
+   pv_len_[ply] = ply;
+   if (ply > 0) {
+     if (is_repetition() || pos_.insufficient_material()) return 0;

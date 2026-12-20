@@ -438,6 +438,15 @@ int main() {
                                                no_lmr_search_parity) &&
             no_lmr_search_parity && integer_no_lmr_nodes == fractional_no_lmr_nodes,
         "DiagNoLMR gives identical full-search results with integer and fractional LMR enabled");
+  check(detail::probcut_tt_suppresses(true, 5, 8, BOUND_UPPER, 199, 200) &&
+            detail::probcut_tt_suppresses(true, 5, 8, BOUND_EXACT, 199, 200),
+        "deep upper/exact TT values below ProbCut threshold can suppress the probe");
+  check(!detail::probcut_tt_suppresses(true, 5, 8, BOUND_LOWER, 199, 200),
+        "a low lower-bound TT value cannot suppress ProbCut");
+  check(!detail::probcut_tt_suppresses(true, 4, 8, BOUND_UPPER, 199, 200) &&
+            !detail::probcut_tt_suppresses(false, 5, 8, BOUND_EXACT, 199, 200) &&
+            !detail::probcut_tt_suppresses(true, 5, 8, BOUND_UPPER, 200, 200),
+        "ProbCut TT gate still runs for shallow, missing or threshold-reaching entries");
   check(detail::diagnostic_lmr_reduction(3, false) == 3,
         "DiagNoLMR finalizer preserves normal reductions when disabled");
   check(detail::diagnostic_lmr_reduction(3, true) == 0,

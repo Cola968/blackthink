@@ -70,6 +70,7 @@ struct SearchParams {
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   int corr_hist_mode = 0;  // 0=legacy all sources, 1=pawn-only, 2=non-pawn-only, 3=continuation-only; active only with CorrHist=1
+  int low_ply_hist = 0;    // add and update a compact ply-0/1 quiet history, default off
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
@@ -185,6 +186,7 @@ class Search {
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
+  std::int16_t low_ply_history_[2][2][64][64] = {};  // [root-relative ply][side][from][to], 32 KiB per Search
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]

@@ -93,6 +93,7 @@ struct SearchParams {
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
+  int diag_root_trace = 0;  // emit bounded root-move ordering/search effort records through UCI info string
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
@@ -169,6 +170,7 @@ class Search {
   std::int64_t elapsed_ms() const;
   std::uint64_t nps() const;
 
+  InfoFn trace_info_;  // active only for a search with DiagRootTrace=1; cleared before run() returns
   Position pos_;
   std::vector<U64> keys_;  // game history + search path, including the current position
   int root_index_ = 0;     // index of the root position in keys_

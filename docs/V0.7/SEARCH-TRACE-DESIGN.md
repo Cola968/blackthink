@@ -36,3 +36,10 @@ Synthetic tests: schema validation, path matching, budget progression, missing e
 - Alignment preserves baseline record order and repeated signatures (to retain re-search occurrences). Missing candidate records and changed aligned fields are structural/correlational differences only. Budget mismatch is surfaced as not controlled. The tool does not infer a root reference move's first appearance/preference, ancestor chains, drop counts, CSV, or Markdown reports yet.
 - Added tests/test_search_trace_compare.py for alignment, duplicate and missing records, divergence, root ordering, input protection, schema/object validation, record cap and byte cap; registered CTest search_trace_compare. All are **NOT RUN**.
 - The C++ inner-node emitter still does not exist; the tool consumes the schema specified above and must not be presented as a completed end-to-end diagnostic pipeline.
+
+
+## Comparer guard added 2026-12-20
+
+`tools/analyze_search_trace.py` now reports unambiguous root position keys for each input and marks `same_root_verified` only when both traces contain exactly one empty-path, ply-0 root event with the same key. The comparer continues to emit structural divergence data but explicitly warns that missing/multiple root identities or mismatched budgets/settings do not establish comparability. A small unit test covers single, missing, and ambiguous root identities.
+
+Commits: comparer `b3cd90c3fb4c3e91aeec4836e55d6150676c78eb`; tests `f0ab30b8b2955c32096e4ef3fc4d59227eb12f01`. Status: implementation present; Python test **NOT RUN** because Python is unavailable in the current sandbox. This does not implement the C++ inner-node trace emitter; the design remains **NOT YET IMPLEMENTED** end to end.

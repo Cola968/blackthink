@@ -1,9 +1,9 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 01:28:17 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 01:43:22 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 3% | GPU 0 %, 4.47 W, 42.77 | C: free 64 GB | flags none | ctl9/RUNNING False
-- no-progress checks in a row: 12 (alarm at 3)
+- CPU 69% | GPU 0 %, 4.48 W, 42.77 | C: free 64 GB | flags none | ctl9/RUNNING False
+- no-progress checks in a row: 13 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
@@ -19,18 +19,18 @@
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 86 samples, GPU idle 86 (86 min at 60 s sampling)
-  tc_or_lock_holder                    86 min
+idle-20261220.csv: 101 samples, GPU idle 101 (101 min at 60 s sampling)
+  tc_or_lock_holder                   101 min
 ```
 
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 5aea470 15 minutes ago N6 dev status | 2 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 2548253 15 minutes ago N6 dev status | 2 |
 | 2 King Mirroring | claude/n6-king-mirror | 1796ad2 12 hours ago N6: km train runner --use-leases (gpu_train/expor | 0 |
 | 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfc 15 hours ago Staged move picker (opt-in StagedPicker option, d | 0 |
 | 4 Correction History | claude/n6-corr-history | fb29b9f 15 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) co | 0 |
-| 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 34 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
+| 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a04 35 hours ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI | 0 |
 | 7 SPSA | claude/n6-spsa | be2001c 15 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-ru | 0 |
 | 6 H768/H1024 | claude/n6-big-nnue | 4521254 15 hours ago N6: runtime hidden size up to 1024 (H512 bit-iden | 3 |
 | 8 QA/Perf | claude/n6-qa-perf | 37596ed 15 hours ago N6 QA/perf tooling: regression harness, profiler, | 0 |

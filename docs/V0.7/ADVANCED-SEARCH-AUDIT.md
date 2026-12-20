@@ -54,3 +54,12 @@ Risks: pawn-bucket collisions; history may become stale after a network change i
 3. Build the separately compiled, bounded inner-node trace path; compare trace-off default parity.
 4. Validate PawnHist default parity and update/reset tests, then a small single-option screen.
 5. Keep PawnHist, ContHist, LMR and later candidates isolated until screen and independent confirmation.
+
+
+## Additional TT / Rule-50 review (static, unresolved)
+
+The 16-byte TT deliberately aliases halfmove clocks 0..63 to bucket 0. The current mate-usable predicate is applied before negamax TT cutoffs and protects a stored forced mate whose normalized distance would cross halfmove 100. RFP and NMP also have separate near-boundary guards.
+
+The existing seeded end-to-end TT test exercises positive and negative mate entries and clock 94/95, but ordinary non-mate exact/lower/upper entries can still be reused across h=0 and h=63 because the bucket aliases and mate-usable returns true for non-mates. A wrong result has not been demonstrated: it requires the stored bound/depth to depend on a Rule-50 crossing inside the relevant horizon. Therefore this remains a concrete audit risk, not a confirmed bug.
+
+Next test must compare an actual score from a cold search with a seeded cross-clock TT cutoff at sufficient depth and a position where zeroing moves / Rule-50 context can alter the value. Do not blanket-separate all low clocks or change the 16-byte TT absent an end-to-end counterexample and hit-rate/speed measurement.

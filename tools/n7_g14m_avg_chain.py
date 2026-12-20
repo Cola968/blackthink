@@ -21,7 +21,7 @@ def avg(es, name):
     for k in sd: sd[k] = sd[k].to(eps[es[0]]['model'][k].dtype)
     torch.save({'model': sd, 'step': eps[es[-1]]['step'], 'val_loss': float('nan'), 'config': eps[es[-1]]['config'], 'averaged_epochs': es}, RUN / name)
 avg([18, 19, 20], 'avg3.pt'); avg([16, 17, 18, 19, 20], 'avg5.pt'); L('val_loss per epoch: ' + json.dumps({e: round(eps[e]['val_loss'], 6) for e in eps}))
-cands = {'avg3': 'avg3.pt', 'avg5': 'avg5.pt', 'last20': 'epoch-20.pt', 'best': 'best.pt'}
+cands = {'avg3': 'avg3.pt', 'avg5': 'avg5.pt', 'last20': 'epoch-20.pt'}   # best = the exported mirror candidate of the main chain
 import datetime
 def night_wait():
     # owner rule: no further night exception - CPU work (export/screening) pauses 22:40-09:20 and resumes automatically
@@ -30,7 +30,6 @@ def night_wait():
         if not (m >= 22 * 60 + 40 or m < 9 * 60 + 20): return
         time.sleep(300)
 for name, ck in cands.items():
-    night_wait()
     out = N / f'h512-n7a-g14m-{name}.bnn'; rep = N / f'export-g14m-{name}.json'
     if not out.exists():
         with Lease(R, 'export', units=1, owner='n7_avg_chain', note=f'export {name}', max_hold=3600, timeout=3600):
@@ -38,10 +37,5 @@ for name, ck in cands.items():
         if rc != 0 or not out.exists(): L(f'FAIL export {name} rc {rc}'); continue
     d = json.loads(rep.read_text()); L(f'{name} sha {sha(out)[:16]} xcheck {d.get("engine_cross_check")} fid {d.get("fidelity_export_grid", {}).get("max_abs_cp")}')
     if d.get('engine_cross_check', {}).get('mismatches', 1) != 0: L(f'SKIP test {name}: cross-check mismatch'); continue
-    night_wait()
-    cmd = [PY, '-u', str(W / 'bt-nr/tools/sprt.py'), '--candidate', ENGINE, '--baseline', ENGINE, '--concurrency', '5', '--max-pairs', '300', '--no-sprt-stop', '--nodes', '25000', '--openings', OPEN,
-           '--pgn', str(N / f'screen-g14m-{name}.pgn'), '--state', str(N / f'screen-g14m-{name}.state.jsonl'), '--cand-opt', f'EvalFile={out}', '--base-opt', f'EvalFile={CTL}']
-    with Lease(R, 'cpu_fixed', units=5, owner='n7_avg_chain', note=f'screen {name}', max_hold=3 * 3600, timeout=6 * 3600):
-        run(cmd, N / f'screen-g14m-{name}.log')
-    L(f'{name}: ' + ' | '.join([l for l in (N / f'screen-g14m-{name}.log').read_text().splitlines() if l.startswith('final')][-1:]))
+    L(f'{name}: exported (screening is done by the night queue)')
 L('done')

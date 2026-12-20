@@ -45,16 +45,6 @@ def main():
             rc = run([PY, '-u', str(W / 'bt-nr/tools/nnue_export.py'), '--run', str(RUN), '--pack', str(PACK), '--checkpoint', 'best.pt', '--out', str(OUT), '--report', str(rep), '--engine', ENGINE, '--fast-validation'], N / 'export.log'); L(f'export exit {rc}')
         if rc != 0 or not OUT.exists(): L('FAIL export'); return 2
     L('exported ' + sha(OUT)); d = json.loads(rep.read_text()); L('engine_cross_check ' + json.dumps(d.get('engine_cross_check')))
-    t0 = time.time()
-    while not find_control14():
-        if time.time() - t0 > 6 * 3600: L('control net h512-a14c0.bnn not found within 6 h'); return 3
-        time.sleep(120)
-    ctl = find_control14(); L('control ' + str(ctl) + ' ' + sha(ctl)[:16])
-    OPEN = str(W / 'blackthink-n4-rapid-iteration' / 'tools' / 'openings' / 'balanced_8ply.txt')
-    cmd = [PY, '-u', str(W / 'bt-nr/tools/sprt.py'), '--candidate', ENGINE, '--baseline', ENGINE, '--concurrency', '5', '--max-pairs', '400', '--elo0', '0', '--elo1', '15', '--nodes', '25000', '--openings', OPEN,
-           '--pgn', str(N / 'fixed-g14m-vs-a14c0.pgn'), '--state', str(N / 'fixed-g14m-vs-a14c0.state.jsonl'), '--cand-opt', f'EvalFile={OUT}', '--base-opt', f'EvalFile={ctl}']
-    with Lease(R, 'cpu_fixed', units=5, owner='n7a_chain', note='N7-A fixed-node vs control', max_hold=4 * 3600, timeout=6 * 3600, on_wait=WaitReporter(L, who='n7a-fixed')):
-        rc = run(cmd, N / 'fixed-g14m.log'); L(f'fixed-node SPRT exit {rc}')
-    L('done: ' + ' | '.join([l for l in (N / 'fixed-g14m.log').read_text().splitlines() if l.startswith(('final', 'verdict'))][-2:]))
+    L('done: training + export finished; fixed-node tests are executed by the night queue (n7_night_queue.py, 2 threads, owner rule 4 threads at night)')
     return 0
 if __name__ == '__main__': sys.exit(main())

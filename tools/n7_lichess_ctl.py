@@ -13,7 +13,7 @@ from n6_leases import Lease, _dirs, _tickets, _leases
 LI = W / 'blackthink-publish' / 'lichess'; C = R / 'lichess'; C.mkdir(exist_ok=True); ENGDIR = 'lichess\\engines\\gen13-c0'
 def log(m): (C / 'ctl.log').open('a', encoding='utf-8').write(time.strftime('%F %T ') + m + '\n')
 def ps(cmd):
-    o = subprocess.run(['powershell', '-NoProfile', '-Command', cmd], capture_output=True, text=True, timeout=60); return o.stdout
+    o = subprocess.run(['powershell', '-NoProfile', '-Command', cmd], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60); return o.stdout
 def supervisor_pids():
     out = ps("Get-CimInstance Win32_Process | ? { $_.CommandLine -match 'supervise_bot\\.py' -and $_.Name -match 'python' } | % { $_.ProcessId }")
     return [int(x) for x in out.split() if x.strip().isdigit()]
@@ -23,7 +23,7 @@ def game_running():
 def exclusive_pending():
     L = _dirs(R); return any(t.get('kind') == 'cpu_tc' for t in _tickets(L)) or any(d.get('kind') == 'cpu_tc' for d in _leases(L))
 def start_bot():
-    o = subprocess.run(['powershell', '-NoProfile', '-File', str(LI / 'start-blackthink-secure.ps1')], capture_output=True, text=True, timeout=120, cwd=str(LI))
+    o = subprocess.run(['powershell', '-NoProfile', '-File', str(LI / 'start-blackthink-secure.ps1')], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120, cwd=str(LI))
     log('start: ' + (o.stdout.strip() or o.stderr.strip())[:300].replace('\n', ' | '))
     return o.returncode == 0
 def stop_bot():

@@ -2,7 +2,7 @@
 
 Updated: 2026-12-20 13:08 Europe/Berlin  
 Research branch: `codex/n7-capt-history-order-20261220`  
-Source/test/tool head at this report: `69904ec13c9403880ca3e2fa3cad657bd6f810a7`  
+Source/test/tool head at this report: `bc921ab969db099725f3f5191a5c9ffefc665298`  
 Frozen comparison baseline: Blackthink 0.6.0 source `81a32c7644f8645c295ed02140101537baaea47a`; no release files modified.
 
 ## Candidate status
@@ -92,3 +92,5 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 ## Trace conversion
 
 - Added tools/parse_root_trace.py and tests/test_parse_root_trace.py. The parser accepts only complete btroot key/value records, maps alpha/beta to CSV columns, ignores UCI/non-trace lines, and rejects input/output path equality to protect raw logs. It uses only Python's standard library. Parser tests are prepared and **NOT RUN**.
+
+- The parser test is registered as CTest `parse_root_trace`. It is not included in the currently approved focused lease subset (`search|tt_halfmove`); run separately under a later lease.

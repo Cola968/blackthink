@@ -71,6 +71,10 @@ add_executable(test_tt_halfmove tests/test_tt_halfmove.cpp)
 target_link_libraries(test_tt_halfmove bt_core)
 add_test(NAME tt_halfmove COMMAND test_tt_halfmove)
 
+add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
+target_link_libraries(test_n6_correctness bt_core)
+add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)
+
 # llvm-mingw executables need their runtime DLLs (libstdc++, libgcc, pthread)
 # when launched by CTest or by Python subprocesses on Windows.
 if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
@@ -83,9 +87,6 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
   set_tests_properties(${BT_TESTS_NEEDING_RUNTIME_PATH} PROPERTIES ENVIRONMENT "${BT_TEST_PATH}")
 endif()
 
-add_executable(test_n6_correctness tests/test_n6_correctness.cpp)
-target_link_libraries(test_n6_correctness bt_core)
-add_test(NAME n6_correctness COMMAND test_n6_correctness ${CMAKE_SOURCE_DIR}/tests/n6_see_mate_fixtures.txt)
 
 # Search/UCI tests contain large fixed-size Search state and recursive search frames.
 # Match the 64 MiB stack used by the Windows engine package, without changing engine runtime.

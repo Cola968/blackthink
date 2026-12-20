@@ -1,0 +1,9 @@
+DRAFT ONLY — not effective until approved by the rights holder.
+Blackthink 0.6.0 — private CCRL evaluation
+Copyright © 2026 Blackthink Team (project name).
+
+The rights holder grants designated CCRL testers a non-exclusive, royalty-free right to install, copy internally and run the supplied executable and accompanying Gen13 c0 network solely for CCRL compatibility checks, automated matches and rating analysis. Copies may be shared only among designated CCRL testers for these purposes, with all notices intact. CCRL may publish ratings, results, game records and test methodology.
+
+No public hosting or external redistribution of the executable or network is permitted. No source licence is granted. Mandatory statutory rights and separate third-party licence rights are unaffected. Provided without warranty to the extent permitted by law.
+
+Before issue: confirm legal licensor and contact, approved package hashes, Gen13 provenance, dependency notices and CCRL acceptance. Remove this checklist and draft label only upon explicit approval.

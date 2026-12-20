@@ -179,3 +179,11 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Added a test-first UCI regression (commit 589b15b12b9ec929c2cde7dfa700944309ae2be4) requiring advertisement with default 0 and checking 0→1→0 updates through setoption. Registered the existing field (default 0, range 0..1) in src/uci.cpp (commit 13b696dbd530d8a8158e1d50616e4c7c11535bc4).
 - This is a diagnostic-access fix; default search settings are unchanged. Static readback confirms source and test contain the registration and assertions. Build and UCI test are NOT RUN because no lease or Python runtime is available.
 - Do not infer this invalidates any named older experiment until its exact binary, UCI transcript and option manifest are checked.
+
+
+## 16:12 CET — trace-schema validator correction
+
+- Exact defect: JSON schema token `true` passed the previous Python condition `event["schema"] != 1` because `bool` subclasses `int` and `True == 1`.
+- Added regression first: `6576c70a230a3f9fb46cbb57f213e739f57676f4`; strict fix: `9333c3ae4d18c48d2bf032d3ebb176b922ce0230`; audit record: `6651f4f5a20cc90b1572858fa3db9d0bd84e8489`.
+- Functional expectation is clear by static inspection; Python test remains **NOT RUN** because no Python interpreter is present in this workspace. No C++ build or engine process was started. This validator-only change has no measured search or Elo effect.
+- Also corrected the historical scope of DiagNoLMR: frozen 0ff lacks its UCI registry entry, whereas the older diagnostics-branch snapshot registered it and applied the switch after integer/fractional calculation. Exact prior manifests are required before invalidating earlier tests.

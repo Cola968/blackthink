@@ -49,10 +49,13 @@ def signature(e: dict[str, Any]) -> tuple[Any, ...]:
 def comparable(e: dict[str, Any]) -> tuple[Any, ...]:
     tt = e.get("tt") or {}
     return (e.get("decision"), e.get("score"), e.get("bound"),
-            e.get("alpha"), e.get("beta"), e.get("reduction_initial"),
-            e.get("reduction_final"), e.get("searched_depth"),
+            e.get("alpha"), e.get("beta"), e.get("rank"),
+            e.get("reduction_initial"), e.get("reduction_final"),
+            e.get("searched_depth"), e.get("extension"), e.get("singular"),
+            json.dumps(e.get("history"), sort_keys=True),
+            json.dumps(e.get("see"), sort_keys=True),
             tt.get("hit"), tt.get("depth"), tt.get("bound"),
-            tt.get("score"), e.get("nodes_delta"))
+            tt.get("score"), tt.get("move"), e.get("nodes_delta"))
 
 
 def first_divergence(left: list[dict[str, Any]], right: list[dict[str, Any]]) -> dict[str, Any] | None:

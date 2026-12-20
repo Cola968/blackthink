@@ -49,6 +49,34 @@ static bool keys_consistent(Position& p, int depth) {
 }
 
 int main() {
+  // 3x2 option matrix: capture history adjusts scores without undoing BadCaptureOrder stages.
+  constexpr int mvv = 12000;
+  constexpr int hist_values[] = {-2048, 0, 2048};  // +/- HISTORY_MAX / 8
+  for (int bad_order = 0; bad_order <= 2; ++bad_order) {
+    for (bool losing_see : {false, true}) {
+      for (int hist : hist_values) {
+        const int score = detail::capture_order_score(mvv, hist, losing_see, bad_order);
+        const int stage = losing_see && bad_order == 1 ? (1 << 21)
+                        : losing_see && bad_order == 2 ? -(1 << 20)
+                        : (1 << 24);
+        check(score == stage + mvv + hist,
+              "capture ordering option matrix preserves MVV-LVA and history (bad order " +
+                  std::to_string(bad_order) + ", losing " + std::to_string(losing_see) +
+                  ", history " + std::to_string(hist) + ")");
+      }
+    }
+  }
+  check(detail::capture_order_score(mvv, 0, false, 0) == (1 << 24) + mvv,
+        "default-off capture ordering equals prior MVV-LVA score");
+  check(detail::capture_order_score(mvv, 0, true, 1) < (1 << 22) &&
+            detail::capture_order_score(mvv, 0, true, 1) > 16384,
+        "BadCaptOrder=1 remains between killers and quiet-history moves");
+  check(detail::capture_order_score(mvv, 2048, true, 1) < (1 << 22) &&
+            detail::capture_order_score(mvv, -2048, true, 1) > 16384,
+        "Capture History cannot cross BadCaptOrder=1 category boundaries");
+  check(detail::capture_order_score(mvv, 2048, true, 2) < -16384 &&
+            detail::capture_order_score(mvv, -2048, true, 2) < -16384,
+        "BadCaptOrder=2 stays below quiet-history moves with bounded Capture History");
   // --- hashing ---
   for (const char* f : {Position::START_FEN, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
                         "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",

@@ -41,6 +41,17 @@ struct SearchResult {
 // The frozen N5 defaults have a deterministic classical bench-5 signature of 34018 nodes.
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
+namespace detail {
+// Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+// Runtime callers pass the bounded history value divided by eight.
+constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
+  const int stage = losing_see && bad_order == 1 ? (1 << 21)
+                  : losing_see && bad_order >= 2 ? -(1 << 20)
+                  : (1 << 24);
+  return stage + mvv_score + history_bonus;
+}
+}  // namespace detail
+
 struct SearchParams {
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min

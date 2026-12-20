@@ -45,7 +45,7 @@ Risks: pawn-bucket collisions; history may become stale after a network change i
 - Not runtime confirmed: buildability, test behavior, default binary parity, memory behavior on Windows, UCI option application, NPS cost, fixed-node effect, time-control effect.
 - Confirmed state-reset defect and isolated fix: EvalFile/EvalMode transitions cleared the main Search histories but left persistent Lazy-SMP helper histories intact. Added test-first UCI regression and then clear each helper on both evaluator transitions. Commits: test ccb648844857f9d89b0deab849efc59871947ae3; fix d00cace5ef9562d1d4c6bb3afa9b8907cc49443d. Regression is **NOT RUN** pending an actual build lease.
 - Open algorithm hypothesis: pawn-structure-conditioned quiet history can make ordering more transferable than a from/to-only table; only paired searches can support that.
-- No search defect proven for TT/Rule-50, singular multi-cut, ProbCut, QSearch or PVS.
+- No search defect proven for TT/Rule-50 cross-clock bounds, singular multi-cut, ProbCut or ordinary-depth PVS. A new MAX_PLY terminal-precedence edge is statically identified below; its regression and fix are NOT RUN.
 
 ## Immediate ordered work
 
@@ -68,3 +68,10 @@ Next test must compare an actual score from a cold search with a seeded cross-cl
 ## Root-effort promotion-key correction (implemented, unvalidated)
 
 Baseline keyed effort by from*64+to, so underpromotions and queen promotion shared node totals. Added a compact 192-slot promotion extension indexed by side/rank, source file, file delta and resulting promotion type; ordinary moves retain their original 4096 slots. Added helper-level regression tests for all promotion types and capture-promotion identity. Additional storage is 1,536 bytes per Search object. NodeTM remains unchanged/default-off; tests and practical time-management effect are NOT RUN.
+
+## MAX_PLY terminal precedence (static finding, test-first fix unvalidated)
+
+- In the frozen base, both qsearch and negamax returned before their ordinary terminal checks at the recursion guard: qsearch returned zero if in check, otherwise static eval; negamax returned static eval unconditionally. Thus at exactly MAX_PLY, checkmate/stalemate and Rule-50 draw precedence could be skipped. This is reachable at the depth cap through a legal search path in principle; no actual engine reproduction has been run.
+- Added direct private-path regression cases for checkmate at halfmove 100, stalemate, and a non-terminal halfmove-100 position in both qsearch and negamax. Tests are registered in the existing search executable, but **NOT RUN**.
+- Minimal code change at src/search.cpp lines 297 and 457: at MAX_PLY, first check whether any legal move exists; return mate if checked with no moves, else stalemate draw; then apply halfmove>=100 draw; otherwise retain the safety-horizon evaluation (zero while checked).
+- This only changes behavior at the recursion guard. Functional correctness and absence of search-strength effect are not runtime-established. Validate the FENs and test at the next focused CTest lease before classifying as confirmed.

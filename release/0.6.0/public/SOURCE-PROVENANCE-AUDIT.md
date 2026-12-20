@@ -1,0 +1,4 @@
+# Own-source provenance audit (0.6.0, commit 81a32c7)
+Method: (1) list of tracked files under src/ (24); (2) grep for copyright/SPDX/licence text and for names of 20 other engines: none; (3) include list: project headers + std + Windows only; (4) magic constants: Zobrist from a splitmix64 generator with fixed seed (public-domain algorithm), correction-history hashing uses the same splitmix64; BTNN magic is project-specific; (5) author tally in git: Claude 161 commits, Cola968 135, Codex 1 + 3 (QA).
+Not done: tool-based similarity comparison with Stockfish/other open-source engines; manual review of every function. Algorithms (alpha-beta, PVS, null-move, LMR, SEE, TT, history heuristics) are standard techniques, implemented independently as far as the history shows.
+Status: PARTIAL - no indication of copied code, but no proof beyond the above.

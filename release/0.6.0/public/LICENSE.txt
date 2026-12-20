@@ -1,0 +1,13 @@
+Blackthink 0.6.0 - Freeware Licence (DRAFT FOR OWNER APPROVAL - not yet in effect)
+
+Copyright (c) 2026 [RIGHTS HOLDER - placeholder]. All rights reserved.
+Contact: [CONTACT - placeholder]
+
+1. Grant. The rights holder grants you a non-exclusive, worldwide, royalty-free licence to download, install, run and copy the unmodified Blackthink 0.6.0 program files (blackthink.exe and blackthink.bnn) for any purpose, including private use, analysis, engine tournaments, rating lists and testing by independent groups.
+2. Redistribution. You may redistribute the complete, unmodified archive Blackthink-0.6.0-Windows-x64.zip, free of charge, including all notices and licence files.
+3. Restrictions. You may not sell the software or charge for access to it, modify, decompile or reverse engineer it (except as mandatory law allows), remove notices, or use the name "Blackthink" for modified versions. You may not use the network file blackthink.bnn to train, initialise or distil other neural networks.
+4. No source code. The source code is not licensed and remains private. Nothing in this licence grants rights to it.
+5. Third-party components. Parts of the executable are covered by their own licences (see THIRD-PARTY-NOTICES.txt and the licenses folder). Those licences continue to apply to those parts.
+6. No warranty. The software is provided "as is", without warranty of any kind, express or implied. The rights holder is not liable for damages arising from its use, to the extent permitted by law.
+7. Termination. The licence ends automatically if you breach it.
+8. Governing law: [placeholder - owner to decide].

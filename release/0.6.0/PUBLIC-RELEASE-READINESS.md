@@ -3,9 +3,9 @@ Status: **local release candidate built; NOTHING published, sent or shared.** Te
 Source branches read: review/ccrl-private-060 (PUBLIC-060.md, GEN13-GATES.md, CCRL-LICENSE-REVIEW.md).
 
 ## Release path (local)
-`gen2-run/release-public-060/Blackthink-0.6.0-Windows-x64.zip` (4,497,556 bytes)
-ZIP SHA-256 `117d7fa500b1744ccaa2be5eea70512f945503a4962b5a952729be750edba06b` (candidate; changes if any file changes).
-Contents: blackthink.exe 1,751,552 B `197abac0aa24a06c533e0bd2cbaf4c6dd0a08f6129b496b570978d4555b1f197`; blackthink.bnn (Gen13 c0) `134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96`; README.txt; THIRD-PARTY-NOTICES.txt; licenses/ (5 files); SHA256SUMS.txt. **No LICENSE.txt (owner approval pending).**
+`gen2-run/release-public-060/Blackthink-0.6.0-Windows-x64.zip` (4,498,632 bytes; rebuilt 2026-12-20 with LICENSE.txt, forward-slash entries)
+ZIP SHA-256 `be876af71582a2ec965d8094b8db622bc8c7fbac21e81577238fd21e3124cd7d` (candidate; changes if any file changes).
+Contents: blackthink.exe 1,751,552 B `197abac0aa24a06c533e0bd2cbaf4c6dd0a08f6129b496b570978d4555b1f197`; blackthink.bnn (Gen13 c0) `134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96`; README.txt; THIRD-PARTY-NOTICES.txt; licenses/ (5 files); SHA256SUMS.txt. LICENSE.txt is a DRAFT with placeholders (rights holder, contact, governing law).
 Public docs drafts (not in the ZIP): `gen2-run/release-public-060/public-docs/` (10 English drafts).
 
 ## Checklist
@@ -42,3 +42,20 @@ Licence terms and name; publication location (separate binary-only repository, a
 
 ## Earliest realistic date (estimate, not a promise)
 After the 09:20 exclusive window on 2026-12-21: 2+1 stability run (~2-3 h), then owner decisions. Realistic earliest publication: 2026-12-21 evening if the owner approves terms that day; otherwise the day of approval.
+
+## Update 2026-12-20 night (owner decisions received: freeware closed source, "Blackthink Team", repo `blackthink-releases`)
+| Item | Result | Note |
+|---|---|---|
+| Final licence text | DRAFT READY | `release/0.6.0/public/LICENSE.txt` (freeware, redistribution of the unmodified archive allowed, no source, no reverse engineering, no use of the net for training other nets - **owner to confirm clause 3**); placeholders remain |
+| Package re-check with licence | PASS | ZIP extracted to a path with spaces, SHA256SUMS 0 mismatches, UCI from foreign cwd, NNUE loaded without warning |
+| GPL question | DONE, residual uncertainty | `public/GPL-ANALYSIS.md`: no code from Stockfish/python-chess, nothing linked; both were external dev tools |
+| Own-source provenance | PARTIAL | `public/SOURCE-PROVENANCE-AUDIT.md`: no copyright text or foreign names, no non-std includes; no similarity tool run |
+| Gen13 data provenance | DONE (reconstructed) | `public/GEN13-PROVENANCE.md` (gens 6-13, packs, hashes); lineage before h512-c only referenced to V0.5 docs |
+| Licence notices vs build | PASS | exe imports / static libs match the notices (LLVM, mingw-w64 rev 44440eaf, winpthreads); object-level check that no LGPL/BSD parts are linked was not done |
+| Scalar path | OPEN | no UCI switch in the release exe; `tests/test_nnue.cpp` compares SIMD and scalar (set_simd_enabled); to be run on the exact source in the morning window |
+| Final SEE/NNUE/stack regression on exact build | OPEN | queued for the morning (CPU quiet); known: `nnue` ctest fails only on a stale bench node-count reference (same on baseline) |
+| 2+1 stability | PREPARED | `tools/n7_release_stability_2p1.py` is waiting (pid in log); starts after the FastCheck/PGO TC matches, 150 pairs colour-swapped vs the A11W package, exclusive |
+| CCRL inquiry | DRAFT, NOT SENT | `gen2-run/release-public-060/CCRL-INQUIRY-DRAFT.md` |
+| Local public repo | PREPARED | `gen2-run/release-public-060/blackthink-releases` (git, no remote, no binaries committed; ZIP goes in as a release asset) |
+Note: git will convert the repo texts to CRLF on Windows checkouts; the ZIP keeps the original bytes and is the reference for the licence-file hashes.
+Evening target (2026-12-21): feasible only if the 2+1 run, scalar and regression tests pass and the owner confirms licence, rights holder, contact and the final ZIP digest.

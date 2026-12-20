@@ -16,7 +16,7 @@ def sh(c, log, cwd, t):
 with Lease(W / 'gen2-run', 'cpu_fixed', units=2, owner='codex-window-d', note=f'Window D {tag}: build -j2 + serial ctest', max_hold=1900, timeout=3 * 3600):
     t0 = time.time(); src = OUT / 'src'; shutil.copytree(wt, src, ignore=shutil.ignore_patterns('.git', 'build*'))
     if fix:
-        p = src / 'tests/test_search.cpp'; p.write_text(p.read_text(encoding='utf-8').replace('pawn_hist_', 'pawn_history_'), encoding='utf-8')
+        p = src / 'tests/test_search.cpp'; p.write_text(p.read_text(encoding='utf-8').replace('.pawn_hist_)', '.pawn_history_)') if False else __import__('re').sub(r'\bpawn_hist_\b', 'pawn_history_', p.read_text(encoding='utf-8')), encoding='utf-8')
     B = OUT / 'build'
     rc = sh([CM / 'cmake.exe', '-S', src, '-B', B, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', f'-DCMAKE_CXX_COMPILER={W / "llvm-mingw-20261202-ucrt-x86_64/bin/clang++.exe"}', f'-DCMAKE_MAKE_PROGRAM={W / "pytorch-v05-cu132/Scripts/ninja.exe"}',
              f'-DPython3_EXECUTABLE={W / "pytorch-v05-cu132/Scripts/python.exe"}', '-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG', '-DCMAKE_EXE_LINKER_FLAGS=-Wl,--stack,67108864'], 'configure.log', src, 300)

@@ -14,7 +14,7 @@ def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def run(cmd, log, **kw):
     with open(log, 'a') as f: return subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(W), **kw).returncode
 import datetime
-DEADLINE = datetime.datetime(2026, 12, 20, 22, 40)   # owner 2026-12-20: one-time GPU training extension until 22:40 at the latest, no further night exception
+DEADLINE = datetime.datetime(2026, 12, 20, 22, 50)   # owner 2026-12-20: one-time GPU training extension until 22:50 at the latest (owner extended once more), no further night exception
 def run_deadline(cmd, log):
     with open(log, 'a') as f:
         p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(W))
@@ -22,7 +22,7 @@ def run_deadline(cmd, log):
             try: return p.wait(timeout=20)
             except subprocess.TimeoutExpired:
                 if datetime.datetime.now() >= DEADLINE:
-                    L('DEADLINE 22:40 reached: stopping own training process (pid %d), run incomplete' % p.pid); p.kill(); p.wait(); return -9
+                    L('DEADLINE 22:50 reached: stopping own training process (pid %d), run incomplete' % p.pid); p.kill(); p.wait(); return -9
 def find_control14():
     for p in (R / 'h512-a14c0.bnn', R / 'champions' / 'h512-a14c0.bnn'):
         if p.exists(): return p

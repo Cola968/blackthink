@@ -741,7 +741,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       const char* bound = s >= move_beta ? "lower" : s <= move_alpha ? "upper" : "inside";
       const std::string see = m.is_capture() ? (see_ge(pos_, m, 0) ? "ge0" : "lt0") : "na";
       trace_info_("info string btroot depth " + std::to_string(depth) +
-                  " window " + std::to_string(move_alpha) + " " + std::to_string(move_beta) +
+                  " alpha " + std::to_string(move_alpha) + " beta " + std::to_string(move_beta) +
                   " key " + std::to_string(pos_.key()) + " move " + m.str() +
                   " rank " + std::to_string(i + 1) + " picker " + std::to_string(picker_score) +
                   " hist " + std::to_string(hist_score) + " see " + see +

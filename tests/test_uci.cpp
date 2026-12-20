@@ -35,6 +35,9 @@ struct UciTestAccess {
     return uci.helpers_.empty() || SearchTestAccess::histories_clear(*uci.helpers_.front());
   }
   static int diag_no_lmr(const Uci& uci) { return uci.search_.params.diag_no_lmr; }
+  static int final_lmr_reduction(const Uci& uci) {
+    return detail::finalize_lmr_reduction(3, false, false, false, false, uci.search_.params.diag_no_lmr);
+  }
 };
 }  // namespace bt
 
@@ -104,9 +107,11 @@ int main() {
   uci.command("ucinewgame");
   check(buf.take().empty(), "setoption / ucinewgame are silent");
   uci.command("setoption name DiagNoLMR value 1");
-  check(UciTestAccess::diag_no_lmr(uci) == 1, "DiagNoLMR UCI option actually enables the diagnostic");
+  check(UciTestAccess::diag_no_lmr(uci) == 1 && UciTestAccess::final_lmr_reduction(uci) == 0,
+        "DiagNoLMR UCI option reaches the final no-reduction decision");
   uci.command("setoption name DiagNoLMR value 0");
-  check(UciTestAccess::diag_no_lmr(uci) == 0, "DiagNoLMR can be restored to default");
+  check(UciTestAccess::diag_no_lmr(uci) == 0 && UciTestAccess::final_lmr_reduction(uci) == 3,
+        "DiagNoLMR can be restored to default reduction");
 
   // Evaluator identity changes must invalidate persistent Lazy-SMP helper histories as well.
   UciTestAccess::seed_helper(uci);

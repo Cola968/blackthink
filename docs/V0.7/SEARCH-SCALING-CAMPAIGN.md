@@ -198,7 +198,7 @@ CMake currently requires Python3 at configure time. The next valid lease therefo
 
 ## Diagnostic option cross-check (2026-12-20)
 
-Static inventory of 55 integer SearchParams defaults against UCI tunables found 49 registered. Besides the previously identified DiagNoLMR issue, DiagNoNMP and DiagNoTTCut were also unregistered despite active search consumers. Test-first UCI coverage was added (`8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`); the two default-off options were then registered (`8551ee4ac3ec35d590e99dcc167de75292f54c8e`). This enables diagnostic manifests but does not alter default search. Test/build status: **NOT RUN**.
+The corrected static inventory covered 65 integer SearchParams members, including comma-separated declarations, and found 59 UCI registrations. Besides the previously identified DiagNoLMR issue, DiagNoNMP and DiagNoTTCut were also unregistered despite active search consumers. Test-first UCI coverage was added (`8f5ef8ab58af57f5fab91ed5d9bc405c2a2a5faf`); the two default-off options were then registered (`8551ee4ac3ec35d590e99dcc167de75292f54c8e`). This enables diagnostic manifests but does not alter default search. Test/build status: **NOT RUN**.
 
 Six non-diagnostic thresholds remain internal to SearchParams (qdelta/hist-prune margins, singular depth/margin, ProbCut margin, hindsight margin). No change was made; compare the historical manifests before deciding whether any should be tunable.
 

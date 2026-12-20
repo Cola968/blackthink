@@ -43,7 +43,7 @@ Risks: pawn-bucket collisions; history may become stale after a network change i
 
 - Confirmed by source inspection: S04 is default-off and lazy allocated; option is advertised with bounded range; lookup is only in quiet score branch; updates are limited to quiet cutoff learning and gravity-bounded; each Search object owns a separate vector.
 - Not runtime confirmed: buildability, test behavior, default binary parity, memory behavior on Windows, UCI option application, NPS cost, fixed-node effect, time-control effect.
-- Open review issue: helper history reset after EvalFile/EvalMode transition. Needs a test before repair.
+- Confirmed state-reset defect and isolated fix: EvalFile/EvalMode transitions cleared the main Search histories but left persistent Lazy-SMP helper histories intact. Added test-first UCI regression and then clear each helper on both evaluator transitions. Commits: test ccb648844857f9d89b0deab849efc59871947ae3; fix d00cace5ef9562d1d4c6bb3afa9b8907cc49443d. Regression is **NOT RUN** pending an actual build lease.
 - Open algorithm hypothesis: pawn-structure-conditioned quiet history can make ordering more transferable than a from/to-only table; only paired searches can support that.
 - No search defect proven for TT/Rule-50, singular multi-cut, ProbCut, QSearch or PVS.
 

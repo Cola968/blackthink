@@ -92,6 +92,8 @@ struct SearchTestAccess {
       ++lines;
       fields_present &= line.find(" rank ") != std::string::npos &&
                         line.find(" hist ") != std::string::npos &&
+                        line.find(" ttscore ") != std::string::npos &&
+                        line.find(" ttmove ") != std::string::npos &&
                         line.find(" firstdepth ") != std::string::npos &&
                         line.find(" researches ") != std::string::npos &&
                         line.find(" nodes ") != std::string::npos;

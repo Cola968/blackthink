@@ -63,3 +63,8 @@ The 16-byte TT deliberately aliases halfmove clocks 0..63 to bucket 0. The curre
 The existing seeded end-to-end TT test exercises positive and negative mate entries and clock 94/95, but ordinary non-mate exact/lower/upper entries can still be reused across h=0 and h=63 because the bucket aliases and mate-usable returns true for non-mates. A wrong result has not been demonstrated: it requires the stored bound/depth to depend on a Rule-50 crossing inside the relevant horizon. Therefore this remains a concrete audit risk, not a confirmed bug.
 
 Next test must compare an actual score from a cold search with a seeded cross-clock TT cutoff at sufficient depth and a position where zeroing moves / Rule-50 context can alter the value. Do not blanket-separate all low clocks or change the 16-byte TT absent an end-to-end counterexample and hit-rate/speed measurement.
+
+
+## Root-effort promotion-key correction (implemented, unvalidated)
+
+Baseline keyed effort by from*64+to, so underpromotions and queen promotion shared node totals. Added a compact 192-slot promotion extension indexed by side/rank, source file, file delta and resulting promotion type; ordinary moves retain their original 4096 slots. Added helper-level regression tests for all promotion types and capture-promotion identity. Additional storage is 1,536 bytes per Search object. NodeTM remains unchanged/default-off; tests and practical time-management effect are NOT RUN.

@@ -158,3 +158,8 @@ Commits: `060011ce5cfda26f40f12509e876a6632cf758ab`, `e00b765c5e7830cfb4a0da7c2a
 ## Local QA snapshot provenance — 2026-12-20
 
 The adjacent `work/n7-local-qa-20261220` directory is not the authoritative branch worktree. Its older `tests/test_see.py` lacks the pin-aware recapture filter and its oracle-only function returns -20 on the c6f3 fixture. The current branch's test file (blob `60af0d554b877281d379e428f9b321cfb13d83b0`) contains the pin-ray check. A small python-chess-only geometry check confirmed the move c6f3 is legal, e2 is absolutely pinned, and f3 lies outside the e-file pin ray. This supports the test-oracle diagnosis, but does not execute or validate the current C++ SEE-vs-engine CTest, which remains NOT RUN by Codex. The configured sibling Python/CMake/Ninja/clang++ paths exist, but the authoritative N7 source worktree is not available in this local checkout; no build or engine process was started.
+
+
+## Resource-intensive CTest opt-in — 2026-12-20
+
+Static CMake review showed that unfiltered CTest could start `sprt`, `nnue_train`, and `nnue_datagen_native` alongside ordinary regression tests. Added `BT_ENABLE_RESOURCE_TESTS` (default OFF) so those three tests are registered only when explicitly configured ON; CMake prints the opt-in requirement. Commit `d363bc480f74ab7c99bafb82650b97bed7cc8429`. Intended authorized invocation is a separately configured build with `-DBT_ENABLE_RESOURCE_TESTS=ON`; no build/configure/CTest run has verified this change yet. This is a harness safety guard, not a change to an already-running binary or engine behavior.

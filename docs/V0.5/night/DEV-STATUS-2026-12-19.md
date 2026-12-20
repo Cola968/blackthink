@@ -1,9 +1,9 @@
 # Dev status (auto, 15 min)
 
-2026-12-20 14:47:57 local. Measurements are local/relative; nothing promoted/released.
+2026-12-20 15:03:02 local. Measurements are local/relative; nothing promoted/released.
 
-- CPU 52% | GPU 0 %, 4.87 W, 43.86 | C: free 63 GB | flags ['PAUSE'] | ctl9/RUNNING False
-- no-progress checks in a row: 12 (alarm at 3)
+- CPU 7% | GPU 1 %, 5.26 W, 44.79 | C: free 63 GB | flags ['PAUSE'] | ctl9/RUNNING False
+- no-progress checks in a row: 13 (alarm at 3)
 
 ## orchestrator (auto.log)
 ```
@@ -19,9 +19,9 @@
 
 ## Idle log (GPU idle <10% with cause; tools/n6_idle_log.py)
 ```
-idle-20261220.csv: 863 samples, GPU idle 729 (729 min at 60 s sampling)
+idle-20261220.csv: 878 samples, GPU idle 743 (743 min at 60 s sampling)
   tc_or_lock_holder                   499 min
-  pause_hold                          189 min
+  pause_hold                          203 min
   gpu_stage_not_gpu                    40 min
   orch_between_stages_or_dead           1 min
 ```
@@ -29,13 +29,13 @@ idle-20261220.csv: 863 samples, GPU idle 729 (729 min at 60 s sampling)
 ## Development areas
 | Area | Branch | Last commit | Uncommitted files |
 |---|---|---|---|
-| 1 NNUE (Gen11+) | claude/n6-nnue-repair | d8c9c299 15 minutes ago N6 dev status | 0 |
-| 2 King Mirroring | claude/n6-king-mirror | 1796ad27 25 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
-| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 28 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
-| 4 Correction History | claude/n6-corr-history | fb29b9f5 28 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |
+| 1 NNUE (Gen11+) | claude/n6-nnue-repair | 723cbc1f 15 minutes ago N6 dev status | 0 |
+| 2 King Mirroring | claude/n6-king-mirror | 1796ad27 26 hours ago N6: km train runner --use-leases (gpu_train/expo | 0 |
+| 3 Staged Move Picker | claude/n6-staged-picker | 7e12cfcb 29 hours ago Staged move picker (opt-in StagedPicker option,  | 0 |
+| 4 Correction History | claude/n6-corr-history | fb29b9f5 29 hours ago N6: CorrHist=2/3 (pawn / pawn+non-pawn(+minor) c | 0 |
 | 5 Search (LMRDiv/FutMargin queue3) | claude/n6-search-candidates | 4d00a048 2 days ago N6: expose FutMargin/SEEQ/SEEC/RazorMargin as UCI  | 0 |
-| 7 SPSA | claude/n6-spsa | be2001cb 28 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-r | 0 |
-| 6 H768/H1024 | claude/n6-big-nnue | 45212541 28 hours ago N6: runtime hidden size up to 1024 (H512 bit-ide | 3 |
+| 7 SPSA | claude/n6-spsa | be2001cb 29 hours ago N6: SPSA tuner (seeded, checkpoint/resume, dry-r | 0 |
+| 6 H768/H1024 | claude/n6-big-nnue | 45212541 29 hours ago N6: runtime hidden size up to 1024 (H512 bit-ide | 3 |
 | 8 QA/Perf | claude/n6-qa-perf | 37596ed3 28 hours ago N6 QA/perf tooling: regression harness, profiler | 0 |
 | R Resource mgr | claude/n6-resource-mgr | aa44b066 20 hours ago Overlap pilot (24 h): lease policy window + 3-wa | 1 |
 

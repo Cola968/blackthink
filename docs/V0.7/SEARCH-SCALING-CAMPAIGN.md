@@ -141,3 +141,11 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Search::apply_params() now frees ContHist, LowPlyHist and PawnHist vectors when their options are disabled. This avoids stale optional allocations after toggling features; active arrays still allocate lazily. Test checks active allocation followed by release; **NOT RUN**.
 - Latest branch commit: 9cef5c7ef8b952976d6129912e6a8cd94ff48ee6. Source/test/document changes remain on the isolated N7 branch. No build, engine run, benchmark or match was started.
 - Remaining major gap: C++ inner-node trace emission is still **NOT IMPLEMENTED**; the Python comparer alone does not complete the trace facility. No CPU lease is currently documented in this workspace.
+
+## 15:40 Europe/Berlin — MAX_PLY terminal guard regression
+
+- Static source review found that the MAX_PLY return in qsearch/negamax bypassed mate/stalemate and Rule-50 handling. The code at the guard now checks legal-move terminal state first, then Rule 50, then uses the existing bounded horizon fallback.
+- Test-first regression commit: c848f1434f485b5d178634cd00900a5529e7b271. Isolated fix commit: e31c784e7ec03866ba5dfd1051c024fc2820a63d.
+- Direct search-unit cases cover checkmate at halfmove 100, stalemate, and a legal nonterminal position at halfmove 100 through both qsearch and negamax at MAX_PLY. This is a statically derived edge defect; tests/FENs are NOT RUN, so the defect and correction are not runtime-confirmed.
+- The fix is limited to the recursion guard but must be built and checked for terminal precedence and legal-move helper behavior before any correctness claim.
+- Current branch head after audit docs: c10663281e20812ad79f61e3fa5ed036631d48c0. No CPU lease/test process has been used.

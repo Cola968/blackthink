@@ -74,3 +74,10 @@ Der alte Kontrollfluss setzte `diag_no_lmr` nur im Integer-Zweig. Der Fractional
 Die Änderung ist ein reproduzierbarer Quellcodebefund, aber noch **nicht kompiliert oder ausgeführt**. Ältere Ablationen, die `DiagNoLMR=1` mit `LMRFrac=1` verwendeten, deaktivierten LMR nicht vollständig und sind daher keine gültigen „No LMR“-Ergebnisse. Ohne vollständige Run-Manifeste sind keine konkreten früheren Resultate als betroffen markiert; vor jeder Nutzung ist die Optionenkonfiguration zu prüfen.
 
 Branch head nach dieser Ergänzung: `13a5cb15aa02d1d220d7119ba406ab72e11f724d`. Keine Änderung am Champion oder 0.6.0.
+
+
+## Window A preflight (2026-12-20 12:50 Europe/Berlin)
+
+The shared update `update_2026_12_20_1245` grants Window A, but this workspace cannot acquire or verify the required local lease: `gen2-run` here has only a `dna` subdirectory; no `gen2-run/leases`, `n6_leases.py`, or `gen2-run/auto/codex_grant.json` is mounted. A targeted search of the documented Desktop/Workspace locations found no lease manager. The expected JSON decision is embedded in the tracked `CPU-LEASE-CODEX-DECISION-2026-12-19.json` under key `update_2026_12_20_1245`; the requested separate filename is not present in this checkout/repo tree.
+
+This shell also has no `cmake`/ `ctest` command, and common CMake/VS installation paths plus the repo files contain no executable toolchain. Therefore **Window A tests have not started**; no lease was emulated, and no engine/build process was launched. The fallback holder was requested from Claude. If Window A expires, only the pre-granted Window B may be used, after confirming the no-`cpu_tc` condition, the actual lease/readback, and a usable CMake/compiler toolchain. Stop at the lease's hard deadline.

@@ -1,8 +1,8 @@
 # Blackthink 0.7 Search Scaling Campaign
 
-Updated: 2026-12-20 15:41 Europe/Berlin  
+Updated: 2026-12-20 16:52 Europe/Berlin  
 Research branch: `codex/n7-advanced-search-20261220`  
-Source/test/tool head at this report: `c198fce6eb04d1d06e843ed282a481131890f995`  
+Source/test/tool head before this status-only commit: `6d332ab93886fe1dd1db6838fe2e0d4e9cde4977`  
 Frozen comparison baseline: regression-test commit `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; no 0.6.0 release files or network assets modified.
 
 ## Candidate status
@@ -221,3 +221,12 @@ Status: **IMPLEMENTED / NOT RUN**. The test deliberately uses a deterministic si
 ## P01 — ProbCut TT bound semantics
 
 Static audit found the optional ProbCut suppression predicate treated a low lower-bound score as evidence that the node could not reach pcBeta. Lower bounds do not provide that evidence; low upper bounds and exact scores do. A test-first helper and call-site correction are present on the research branch (test `7afd28709987cdb51ee16346a322972571c1d80d`, helper `67663e6f83508792d29eb960061822e1e1d97e16`, call site `95a0bfa80d55f5da08469d06c8f674c25c76d8e0`). This corrects only the optional `ProbCut=1` path; default stays 0. Build/test/search behavior: **NOT RUN**. No Elo or speed claim.
+
+
+## 2026-12-20 16:52 Europe/Berlin — Codex session status
+
+- Read-only GitHub compare confirms N7 is 140 commits ahead of, and 0 behind, frozen baseline `0ff228fb1284ce10d11d61c4fe72427ad1642db6`; latest verified N7 source/docs head before this report edit is `6d332ab93886fe1dd1db6838fe2e0d4e9cde4977`. Release 0.6.0 and NNUE assets remain outside this branch's diff.
+- Newly recorded this session: full-search integer/fractional `DiagNoLMR` parity regression (NOT RUN); root-key identity guard and synthetic coverage for the offline trace comparer (NOT RUN); optional, default-off ProbCut TT-bound gate correction with a pure predicate regression (NOT RUN). The ProbCut finding is static bound-semantics evidence, not a reproduced playing defect.
+- Static review warns that the DiagNoLMR full-search parity test should be interpreted alongside its helper-path coverage: no runtime test has yet proved an LMR event was reached in that full search. The post-LMR finalizer itself is directly covered across integer values and ThreatLMR/root modifiers, but all C++ tests remain NOT RUN.
+- Claude acknowledged coordination and will run the bounded CTest window on the lease-holder machine after R3; this Codex workspace has no actual lease or toolchain. A read-only process snapshot found four visible `blackthink` processes under `gen2-run/release-test/pkg-gen13c0/` and one PID whose path/start metadata is unavailable. Their ownership is unconfirmed; Codex started or stopped none. No runtime tests are claimed.
+- Inner-node C++ trace emission is still not implemented; only root trace and an offline Python comparison tool exist. Remaining priorities after Claude's test readback: resolve test failures, add a minimal bounded inner-node trace if the active code layout permits, then use an exclusive lease for TT Rule-50 and default-parity runtime verification.

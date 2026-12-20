@@ -18,15 +18,15 @@ def find_control14():
         if p.exists(): return p
     return None
 def main():
-    while not find_control14() or not (R / 'h512-a14c0-q3.json').exists(): time.sleep(120)   # Gen14 pack built and the unchanged c0 control trained first (owner order)
-    L('gate open: pack + c0 control training done')
+    while not (R / 'h512-a14c0' / 'epoch-20.pt').exists(): time.sleep(60)   # c0 control training finished (GPU free); export/tests of c0 run in parallel on CPU   # Gen14 pack built and the unchanged c0 control trained first (owner order)
+    L('gate open: Gen14 c0 control training finished (epoch-20.pt)')
     L('start; engine sha ' + sha(ENGINE)[:16])
     if not (RUN / 'best.pt').exists():
         with Lease(R, 'gpu_train', units=2, owner='n7a_chain', note='N7-A training h512-n7a-g14m', max_hold=7200, timeout=4 * 3600, on_wait=WaitReporter(L, who='n7a')):
             L('gpu lease acquired; training')
             if RUN.exists(): RUN.rename(R / f'h512-n7a-g14m.old-{int(time.time())}')
             cmd = [PY, '-u', str(W / 'bt-nr/tools/nnue_train.py'), '--pack', str(PACK), '--out', str(RUN), '--hidden', '512', '--arch', '3', '--bucket-scheme', '1', '--qat', '--epochs', '20', '--batch', '16384',
-                   '--lr', '0.0002', '--lr-final-ratio', '0.1', '--wdl-lambda', '0.0', '--save-best', '--seed', '6', '--device', 'cuda', '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', str(INIT)]
+                   '--lr', '0.0002', '--lr-final-ratio', '0.1', '--wdl-lambda', '0.0', '--save-best', '--seed', '6', '--save-every-epoch', '--device', 'cuda', '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', str(INIT)]
             rc = run(cmd, N / 'train-g14m.log'); L(f'train exit {rc}')
             if rc != 0 or not (RUN / 'best.pt').exists(): L('FAIL train'); return 1
     rep = N / 'export-q3-g14m.json'

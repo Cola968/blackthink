@@ -161,7 +161,7 @@ int Search::correction(int ply) const {
   // experiments one-factor and preserving the existing CorrHist=1, CorrHistMode=0 path.
   if (mode == 0 && params.corr_minor) { sum += corr_minor_[pos_.side][minor_index(pos_)]; ++n; }
   if (mode == 0 && params.corr_major) { sum += corr_major_[pos_.side][major_index(pos_)]; ++n; }
-  if (mode == 0 && params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE) {
+  if (mode == 0 && params.corr_cont2 && !corr_cont2_.empty() && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE) {
     sum += corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])];
     ++n;
   }
@@ -193,7 +193,7 @@ void Search::update_correction(int ply, int diff, int depth) {
     upd(corr_cont_[stack_piece_[ply]][stack_to_[ply]]);
   if (mode == 0 && params.corr_minor) upd(corr_minor_[pos_.side][minor_index(pos_)]);
   if (mode == 0 && params.corr_major) upd(corr_major_[pos_.side][major_index(pos_)]);
-  if (mode == 0 && params.corr_cont2 && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE)
+  if (mode == 0 && params.corr_cont2 && !corr_cont2_.empty() && ply >= 2 && stack_piece_[ply] != NO_PIECE && stack_piece_[ply - 1] != NO_PIECE)
     upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 

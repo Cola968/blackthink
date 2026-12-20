@@ -41,8 +41,14 @@ def load_events(path: Path, limit: int = MAX_TRACE_RECORDS) -> list[dict[str, An
                 raise ValueError(f"{path}:{line_no}: unsupported schema {event['schema']}")
             if not isinstance(event["path"], list) or not all(isinstance(m, str) for m in event["path"]):
                 raise ValueError(f"{path}:{line_no}: path must be a list of UCI moves")
-            if not isinstance(event["node_id"], int) or not isinstance(event["ply"], int):
-                raise ValueError(f"{path}:{line_no}: node_id and ply must be integers")
+            for field in ("iteration", "node_id", "ply", "depth"):
+                if not isinstance(event[field], int) or isinstance(event[field], bool):
+                    raise ValueError(f"{path}:{line_no}: {field} must be an integer")
+            for field in ("run_id", "position_key", "event"):
+                if not isinstance(event[field], str):
+                    raise ValueError(f"{path}:{line_no}: {field} must be a string")
+            if event.get("tt") is not None and not isinstance(event["tt"], dict):
+                raise ValueError(f"{path}:{line_no}: tt must be an object or null")
             events.append(event)
     return events
 

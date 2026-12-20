@@ -38,3 +38,8 @@ The table lookup and entry formula remain equivalent. Existing PawnHist score te
 Static code showed ContHist allocates three full tables even though compile-time cont4=0 and the scorer/updater visit only the 1-ply and 2-ply contexts. Changed lazy allocation to use three tables only if cont4 is compiled on; otherwise two. One table is 1,179,648 bytes (1.125 MiB), so this reduces enabled ContHist storage by that amount per Search object; at 16 objects the saved allocation is 18 MiB. This is storage reduction only; no speed or Elo result is asserted.
 
 A test now checks no allocation with ContHist off and exact table count when on. Test/build NOT RUN. If cont4 is later enabled, the allocation expands to three tables and the test follows the compile-time value.
+
+
+## Correction History optional-storage review
+
+CorrCont2 was constructed eagerly in every Search instance (12×64×12×64 int16 = 1,179,648 bytes each), though the option defaults off. It is now allocated only when CorrHist=1, CorrHistMode=0 and CorrCont2=1; disabled/inapplicable modes release the optional vector. Guards prevent a read/write through an empty vector if optional allocation fails. At 16 Search objects, default state avoids 18 MiB of this table. One test checks inactive modes, active allocation and release; NOT RUN. This is a memory footprint reduction only, not a measured search-speed result.

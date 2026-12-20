@@ -50,6 +50,10 @@ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_
                   : (1 << 24);
   return stage + mvv_score + history_bonus;
 }
+// Applied after both integer and fractional LMR calculations and all modifiers.
+constexpr int diagnostic_lmr_reduction(int reduction, bool no_lmr) noexcept {
+  return no_lmr ? 0 : reduction;
+}
 }  // namespace detail
 
 struct SearchParams {

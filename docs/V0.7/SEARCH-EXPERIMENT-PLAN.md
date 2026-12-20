@@ -67,3 +67,12 @@ No candidate is promoted. Candidate rows represent research status, not approved
 
 
 | S02-M | Eager CorrCont2 storage is unnecessary when mode/table are inactive; lazy allocation can reduce worker memory without changing search decisions. | IMPLEMENTED | CorrCont2 remains off unless CorrHist mode0 and option on | Saves 1.125 MiB/Search in default state | off/on/mode/release tests added | NOT RUN | no result; no source mode changed |
+
+
+## 15:32 candidate status clarification
+
+- S04 PawnHist remains IMPLEMENTED/off and unmeasured. Its table is 384 KiB per Search while active; option-off now returns the vector memory on apply_params(), and re-enable starts with zeroed entries. Storage lifecycle regression is added, NOT RUN.
+- S07-M ContHist table count is two at current compile-time cont4=0. When disabled, the optional table vector is released; re-enable allocates fresh zero values. Regression added, NOT RUN.
+- S02-M CorrCont2 remains lazily allocated only for CorrHist mode0 and the option on, then released when inactive. No behavior changes intended.
+- D02 Python tool/test is implemented with record-order/duplicate-aware structural comparison, 100,000-record cap and input overwrite protection. C++ inner trace emitter is still NOT IMPLEMENTED, so no engine trace can yet be generated from this branch.
+- Runtime/build/screen statuses remain NOT RUN. The next valid lease should spend its first 600 seconds on configure/build and targeted CTest (search, UCI, TT halfmove, trace comparer), with no match or benchmark.

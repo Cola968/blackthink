@@ -1,15 +1,15 @@
 # N6 status (auto, 15 min)
 
-Updated 2026-12-20 10:32:21 local
+Updated 2026-12-20 10:47:26 local
 
-- CPU load now: 52 %; test/engine processes: blackthink#28624, blackthink#60524, blackthink#63200, blackthink#91692, blackthink#112288, blackthink#114940, blackthink#117308, blackthink#127836, blackthink#139880, blackthink#154988, blackthink#156260, blackthink#165436, blackthink#194032, blackthink#196568, blackthink#197364, blackthink#197780, blackthink#220248
-- free disk C: 61.7 GiB; GPU util/mem/temp: 0 %, 1902 MiB, 42.23
+- CPU load now: 56 %; test/engine processes: blackthink#34172, blackthink#69716, blackthink#81064, blackthink#103632, blackthink#132404, blackthink#146108, blackthink#161856, blackthink#162980, blackthink#164044, blackthink#178136, blackthink#184268, blackthink#194244, blackthink#197364, blackthink#215184, blackthink#251188, blackthink#257412, blackthink#259216
+- free disk C: 61.6 GiB; GPU util/mem/temp: 0 %, 1857 MiB, 43.67
 - python runners:
   - 25228 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\lichess-bot\.venv\Scripts\python.exe -u automation/lichess_gate
   - 20116 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
   - 26796 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u auto
-  - 183516 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe -u C:\Users\astad\Documen
-  - 216656 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
+  - 240120 C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\pytorch-v05-cu132\Scripts\python.exe -u C:\Users\astad\Documen
+  - 189020 "C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\python\cpython-3.12.16-windows-x86_64-none\python.exe" -u C:\
 - diagnosis: 28/28 positions analysed
 - positions.jsonl: last write 16:19:28
 - run.log: last write 16:19:28

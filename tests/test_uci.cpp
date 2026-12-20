@@ -64,7 +64,9 @@ int main() {
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
   check(has(out, "option name DiagRootTrace type spin default 0") &&
-            has(out, "option name LowPlyHist type spin default 0"),
+            has(out, "option name LowPlyHist type spin default 0") &&
+            has(out, "option name PawnHist type spin default 0") &&
+            has(out, "option name PawnHistWeight type spin default 1"),
         "new isolated search options are advertised disabled by default");
   uci.command("setoption name Hash value 32");
   uci.command("setoption name Clear Hash");

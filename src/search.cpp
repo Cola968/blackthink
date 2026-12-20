@@ -238,8 +238,10 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
 void Search::apply_params() {
   const bool cont_active = params.cont_hist != 0;
-  if (cont_active && cont_.empty())
-    cont_.resize(std::size_t(SearchParams::cont4 ? 3 : 2) * 12 * 64 * 12 * 64, 0);
+  const std::size_t cont_tables = params.cont4 ? 3 : 2;
+  const std::size_t cont_entries = cont_tables * 12 * 64 * 12 * 64;
+  if (cont_active && cont_.size() != cont_entries)
+    cont_.assign(cont_entries, 0);  // a table-count change starts a clean history
   else if (!cont_active && !cont_.empty())
     std::vector<std::int16_t>().swap(cont_);
   if (!params.low_ply_hist && !low_ply_history_.empty())

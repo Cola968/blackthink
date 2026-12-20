@@ -105,3 +105,12 @@ All work is on this 0.7.0 research branch. No merge to main, release package cha
 - Root-effort index still aliases promotion kinds. The ProbCut TT gate is a test candidate, not an established correctness bug.
 - Deep inner-node tracing is specified but not implemented; existing DiagRootTrace covers root moves only.
 - No build, test, engine search, benchmark, match, or training was run. No current lease was available. All runtime and strength statuses remain NOT RUN.
+
+
+## 15:18 Europe/Berlin — trace tool and SMP reset regression
+
+- Added tools/analyze_search_trace.py and tests/test_search_trace_compare.py. Synthetic tests cover alignment independent of local node ids, score/rank divergence, root ordering and invalid schema; test registered in CMake. NOT RUN.
+- Added a test-first UCI regression for helper histories retained across EvalFile and EvalMode changes, then cleared helpers in both paths.
+- Fix: d00cace5ef9562d1d4c6bb3afa9b8907cc49443d. Regression commit: ccb648844857f9d89b0deab849efc59871947ae3. Functional intent is clear from source; runtime/build status remains NOT RUN.
+- Deep C++ inner-node trace emission remains NOT IMPLEMENTED. The Python comparer does not make the end-to-end trace feature complete.
+- No current lease/build/test/engine process used.

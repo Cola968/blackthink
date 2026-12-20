@@ -13,6 +13,16 @@ def L(m): LOG.open('a').write(time.strftime('%F %T ') + m + '\n')
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def run(cmd, log, **kw):
     with open(log, 'a') as f: return subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(W), **kw).returncode
+import datetime
+DEADLINE = datetime.datetime(2026, 12, 20, 22, 40)   # owner 2026-12-20: one-time GPU training extension until 22:40 at the latest, no further night exception
+def run_deadline(cmd, log):
+    with open(log, 'a') as f:
+        p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=str(W))
+        while True:
+            try: return p.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                if datetime.datetime.now() >= DEADLINE:
+                    L('DEADLINE 22:40 reached: stopping own training process (pid %d), run incomplete' % p.pid); p.kill(); p.wait(); return -9
 def find_control14():
     for p in (R / 'h512-a14c0.bnn', R / 'champions' / 'h512-a14c0.bnn'):
         if p.exists(): return p
@@ -27,7 +37,7 @@ def main():
             if RUN.exists(): RUN.rename(R / f'h512-n7a-g14m.old-{int(time.time())}')
             cmd = [PY, '-u', str(W / 'bt-nr/tools/nnue_train.py'), '--pack', str(PACK), '--out', str(RUN), '--hidden', '512', '--arch', '3', '--bucket-scheme', '1', '--qat', '--epochs', '20', '--batch', '16384',
                    '--lr', '0.0002', '--lr-final-ratio', '0.1', '--wdl-lambda', '0.0', '--save-best', '--seed', '6', '--save-every-epoch', '--device', 'cuda', '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', str(INIT)]
-            rc = run(cmd, N / 'train-g14m.log'); L(f'train exit {rc}')
+            rc = run_deadline(cmd, N / 'train-g14m.log'); L(f'train exit {rc}')
             if rc != 0 or not (RUN / 'best.pt').exists(): L('FAIL train'); return 1
     rep = N / 'export-q3-g14m.json'
     if not OUT.exists():

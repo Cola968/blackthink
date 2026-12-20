@@ -152,21 +152,33 @@ struct SearchTestAccess {
     return s.corr_cont2_.size();
   }
 
-  static bool optional_history_release(const std::string& kind, std::size_t& active, std::size_t& inactive) {
+  static bool optional_history_release(const std::string& kind, std::size_t& active,
+                                       std::size_t& inactive, bool& reenabled_zero) {
     Search s;
-    if (kind == "cont") s.params.cont_hist = 1;
-    else if (kind == "low") s.params.low_ply_hist = 1;
-    else if (kind == "pawn") s.params.pawn_hist = 1;
-    else return false;
-    s.apply_params();
-    active = kind == "cont" ? s.cont_.size()
+    auto set_enabled = [&](bool enabled) {
+      if (kind == "cont") s.params.cont_hist = enabled ? 1 : 0;
+      else if (kind == "low") s.params.low_ply_hist = enabled ? 1 : 0;
+      else if (kind == "pawn") s.params.pawn_hist = enabled ? 1 : 0;
+    };
+    if (kind != "cont" && kind != "low" && kind != "pawn") return false;
+    auto size = [&]() {
+      return kind == "cont" ? s.cont_.size()
            : kind == "low" ? s.low_ply_history_.size() : s.pawn_history_.size();
-    if (kind == "cont") s.params.cont_hist = 0;
-    else if (kind == "low") s.params.low_ply_hist = 0;
-    else s.params.pawn_hist = 0;
+    };
+    auto all_zero = [&]() {
+      if (kind == "cont") return std::all_of(s.cont_.begin(), s.cont_.end(), [](std::int16_t v) { return v == 0; });
+      if (kind == "low") return std::all_of(s.low_ply_history_.begin(), s.low_ply_history_.end(), [](std::int16_t v) { return v == 0; });
+      return std::all_of(s.pawn_history_.begin(), s.pawn_history_.end(), [](std::int16_t v) { return v == 0; });
+    };
+    set_enabled(true);
     s.apply_params();
-    inactive = kind == "cont" ? s.cont_.size()
-             : kind == "low" ? s.low_ply_history_.size() : s.pawn_history_.size();
+    active = size();
+    set_enabled(false);
+    s.apply_params();
+    inactive = size();
+    set_enabled(true);
+    s.apply_params();
+    reenabled_zero = size() == active && all_zero();
     return true;
   }
 
@@ -292,8 +304,10 @@ int main() {
         "ContHist allocates exactly the enabled 1/2/4-ply tables");
   for (const std::string kind : {"cont", "low", "pawn"}) {
     std::size_t active = 0, inactive = 99;
-    check(SearchTestAccess::optional_history_release(kind, active, inactive) && active > 0 && inactive == 0,
-          kind + " history storage is released when its option is disabled");
+    bool reenabled_zero = false;
+    check(SearchTestAccess::optional_history_release(kind, active, inactive, reenabled_zero) &&
+              active > 0 && inactive == 0 && reenabled_zero,
+          kind + " history storage is released and reinitialized cleanly");
   }
   constexpr std::size_t corr_cont_table = std::size_t(12) * 64 * 12 * 64;
   check(SearchTestAccess::corr_cont2_storage(false, 0, true) == 0 &&

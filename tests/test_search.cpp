@@ -350,6 +350,11 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  check(detail::aspiration_half_width(25, 160, false) == 25 &&
+            detail::aspiration_half_width(25, 160, true) == 105 &&
+            detail::aspiration_half_width(25, -160, true) == 105 &&
+            detail::aspiration_half_width(25, 2000, true) == 125,
+        "AspDynamic preserves baseline, uses absolute prior swing, and caps initial widening");
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

@@ -548,6 +548,11 @@ class Auto:
         v = s.st['rejects'] % 4; ch = s.st['champion']
         vf = s.R / 'auto' / f'GEN_VARIANT_{k}'
         if vf.exists(): v = int(vf.read_text().strip())
+        tf = s.R / 'auto' / f'TEACHER_{k}'   # 2026-12-21: optional fixed teacher (name of a file champions/<name>.bnn), e.g. Gen15 control = same teacher as the Gen14 control (Gen13 c0) although the champion changed
+        if tf.exists():
+            tn = tf.read_text().strip(); tb = s.R / 'champions' / f'{tn}.bnn'
+            if not tb.exists(): s.critical(f'gen {k}: TEACHER_{k} names missing net {tn}'); return
+            ch = dict(ch, bnn=str(tb), name=tn)
         s.st['gens'][str(k)] = {'teacher': ch['bnn'], 'teacher_name': ch['name'], 'seed': 20261220 + k, 'variant': v, 'done': [],
                                 'pack': str(s.R / f'pack-auto-{k}')}
         s.L(f'gen {k}: teacher {ch["name"]} variant {v} {s.VARIANTS[v]}'); s.save()

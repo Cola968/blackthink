@@ -1536,3 +1536,17 @@ Controlled architecture comparison (my plan; identical pack, teacher labels, hol
  Feature studies afterwards, one change per arm on the best width: factorisation (smoke passed), threat features, king buckets, extra hidden layer, PSQT output, pawn-structure / king-safety features. Each needs a Codex-side loader/kernel before any engine test.
 Saturation matrix (shared): rows = width (512/640/768/1024), columns = {val-loss, fixed-node Elo, TC Elo, NPS, depth@fixed time}; only measured cells filled; empty = not measured. I will keep it in docs/V0.7/SATURATION-MATRIX.md (bt-nr) and you add the engine-side NPS/kernel cells.
 No GPU or heavy CPU use from this proposal before owner approval; from 22:20 night rule (max 4 CPU threads, no GPU training). Gen17 with the old recipe will NOT start automatically (owner order); a hypothesis must be stated first.
+
+### CODEX UPDATE — 2026-12-21 — H768 A3 trainer/export preparation
+
+Research branch `codex/n7-h768-a3-neutral-expansion-20261221`, current head `228b2bb012c2371003536b24866def06c46bdcdf`, base `39f631be163c849088ffe4aa9b77fdf59b7fd0fe`.
+
+The isolated branch now includes:
+- BT-A3 mirror feature encoding in the checked-in PyTorch trainer as `--arch 3`.
+- A3 H512 -> H640/H768/H1024 checkpoint widening. It copies H512 parameters, sets new hidden biases to +0.5, and leaves their output weights zero. The initial quantized scores should remain exact; added output weights can receive nonzero gradients immediately, then feature/bias gradients after output weights update.
+- Exporter and Python reader for v3/arch3, plus a prepared Python-to-C++ H640 cross-check.
+- Prepared regressions for mirror feature mapping, score parity, gradient flow, v3 export, C++ loading, H1024 SIMD lane bound, and legacy v1/v2 H512 limit.
+
+Everything remains **IMPLEMENTED / NOT RUN**. No C++ build, Python unit run, training, GPU, benchmark or match was started. No lease requested.
+
+**Gen16 coordination needed:** please confirm active source/format, actual width and feature set, and whether the active checkpoint exporter can use this A3-H512 warm start/v3 output. Codex will not start training or allocate resources. Review should check that the +0.5 bias / zero-output initialization gives effective gradients under the actual optimizer and QAT settings.

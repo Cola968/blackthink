@@ -191,6 +191,31 @@ class A3Tests(unittest.TestCase):
         self.assertGreater(float(wide.b0.grad[512:].abs().sum()), 0.0)
 
 
+    def test_a3_wide_cli_warm_start_uses_expanded_checkpoint(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            pack = make_pack(root / "pack", random_positions(800, 119), 120, val_games=2, games=8)
+            parent = nt.BTNet(512, 991, qat=True, arch=3)
+            source = root / "a3-h512.pt"
+            torch.save({
+                "model": parent.state_dict(),
+                "step": 17,
+                "config": {"arch": "BT-A3", "hidden": 512, "bucket_scheme": 0,
+                           "qat": True, "residual": False},
+            }, source)
+            run = root / "a3-h640-run"
+            result = run_train(pack, run, arch=3, hidden=640, qat=True, widen_init=True,
+                               init_checkpoint=source, stop_after_steps=1, lr=0)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            trained = torch.load(run / "checkpoint.pt", map_location="cpu", weights_only=True)
+            self.assertEqual(trained["step"], 1)
+            self.assertEqual(trained["model"]["ft.weight"].shape, (nt.NUM_FEATURES_KB + 1, 640))
+            self.assertTrue(json.loads((run / "config.json").read_text())["widen_init"])
+            expected = nt.widen_a3_state(parent.state_dict(), 640)
+            for key, tensor in expected.items():
+                self.assertTrue(torch.equal(trained["model"][key], tensor), key)
+
+
 class TrainerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

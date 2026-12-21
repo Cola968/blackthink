@@ -69,7 +69,8 @@ const std::vector<Tunable>& tunables() {
       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},
       {"TMStopPct", &SearchParams::tm_stop_pct, 50, 20, 100},
       {"TMMtg", &SearchParams::tm_mtg, 30, 10, 60},
-      {"NodeTM", &SearchParams::node_tm, 0, 0, 1}};
+      {"NodeTM", &SearchParams::node_tm, 0, 0, 1},
+      {"StagedPicker", &SearchParams::staged_picker, 0, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {
@@ -359,6 +360,9 @@ void Uci::cmd_go(std::istringstream& is) {
     SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); }, true);
     for (auto& h : helpers_) h->stop = true;  // main finished (time, depth, stop): every helper aborts at its next check
     for (auto& w : workers) w.join();
+    if (search_.params.staged_picker)
+      send("info string staged_quiet_scores_avoided " + std::to_string(r.staged_quiet_scores_avoided) +
+           " staged_picker_comparisons_avoided " + std::to_string(r.staged_picker_comparisons_avoided));
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));

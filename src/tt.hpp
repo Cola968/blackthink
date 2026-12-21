@@ -34,6 +34,7 @@ class TranspositionTable {
   void clear();
   void new_search() { s_->generation.fetch_add(1, std::memory_order_relaxed); }
   bool probe(U64 key, std::uint8_t halfmove, TTEntry& out) const;
+  void prefetch(U64 key) const noexcept;  // optional hint for the child node's upcoming probe
   void store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound);
   int hashfull() const;  // permille of sampled slots used in the current search
   std::size_t entries() const { return s_->slots.size(); }

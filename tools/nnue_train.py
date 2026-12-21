@@ -331,9 +331,11 @@ def train(args):
            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
            "qat": args.qat,
            **({"residual": True} if args.residual else {}),
-           **({"bucket_scheme": args.bucket_scheme} if args.arch == 2 else {}),
+           **({"bucket_scheme": args.bucket_scheme} if args.arch in (2, 3) else {}),
+           **({"widen_init": True} if args.widen_init else {}),
            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
-           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": "BT-A2" if args.arch == 2 else "BT-A1", "device_type": device.type, "torch": str(torch.__version__)}
+           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit,
+           "arch": {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch], "device_type": device.type, "torch": str(torch.__version__)}
     cfg_path = out / "config.json"
     if cfg_path.exists():
         if json.loads(cfg_path.read_text()) != cfg:
@@ -352,7 +354,9 @@ def train(args):
 
     torch.manual_seed(args.seed)
     if args.arch == 1 and args.bucket_scheme != 0:
-        raise SystemExit("bucket scheme 1 needs --arch 2")
+        raise SystemExit("bucket scheme 1 needs --arch 2 or --arch 3")
+    if args.widen_init and (args.arch != 3 or not args.init_checkpoint):
+        raise SystemExit("--widen-init requires an A3 --init-checkpoint")
     net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme).to(device)
     opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
     step = 0
@@ -367,17 +371,22 @@ def train(args):
         # Warm start (N3 from N2): weights only, fresh optimizer and schedule. Same checks as Codex' implementation.
         init_state = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
         init_cfg = init_state.get("config", {})
-        want = "BT-A2" if args.arch == 2 else "BT-A1"
-        # an A1 checkpoint may seed an A2 net (function-preserving, see widen_to_kb); everything else must match exactly
-        ok_arch = init_cfg.get("arch") == want or (want == "BT-A2" and init_cfg.get("arch") == "BT-A1" and args.bucket_scheme == 0)
-        if (not ok_arch or init_cfg.get("hidden") != args.hidden or init_cfg.get("qat") != args.qat
+        want = {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch]
+        source_arch = init_cfg.get("arch")
+        ok_arch = source_arch == want or (want == "BT-A2" and source_arch == "BT-A1" and args.bucket_scheme == 0)
+        can_widen = (args.widen_init and want == "BT-A3" and source_arch == "BT-A3" and
+                     init_cfg.get("hidden") == 512 and args.hidden > 512)
+        same_width = init_cfg.get("hidden") == args.hidden
+        if (not ok_arch or not (same_width or can_widen) or init_cfg.get("qat") != args.qat
                 or bool(init_cfg.get("residual")) != bool(args.residual)):
-            raise SystemExit("initial checkpoint rejected: arch, hidden size, QAT or residual mode differs")
+            raise SystemExit("initial checkpoint rejected: arch, width, QAT or residual mode differs")
         if "model" not in init_state or "ft.weight" not in init_state["model"]:
             raise SystemExit("initial checkpoint rejected: missing model weights")
         model_state = init_state["model"]
-        if want == "BT-A2" and init_cfg.get("arch") == "BT-A1":
+        if want == "BT-A2" and source_arch == "BT-A1":
             model_state = widen_to_kb(model_state)
+        elif can_widen:
+            model_state = widen_a3_state(model_state, args.hidden)
         net.load_state_dict(model_state, strict=True)
         print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
     metrics = out / "metrics.jsonl"
@@ -441,9 +450,10 @@ def main():
     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
     p.add_argument("--residual", action="store_true",
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
-    p.add_argument("--arch", type=int, choices=(1, 2), default=1, help="1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768; N4)")
+    p.add_argument("--arch", type=int, choices=(1, 2, 3), default=1, help="1 = BT-A1, 2 = BT-A2 king buckets, 3 = BT-A3 mirrored king buckets")
     p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2)")
     p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
+    p.add_argument("--widen-init", action="store_true", help="function-preserving A3 H512 -> wider H initialization; added output weights start at zero")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
     p.add_argument("--wdl-lambda", type=float, default=0.25, help="weight of the game result in the target (unknown results use 0)")
     p.add_argument("--seed", type=int, default=1)

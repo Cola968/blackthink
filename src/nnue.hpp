@@ -23,7 +23,7 @@ static_assert(std::endian::native == std::endian::little, "BTNN files are little
 constexpr int NUM_FEATURES = 768;            // BT-A1 (arch 1)
 constexpr int KING_BUCKETS = 8;              // BT-A2 (arch 2): 8 king buckets x 768 (4 rank pairs x 2 board halves, own side at the bottom)
 constexpr int NUM_FEATURES_KB = NUM_FEATURES * KING_BUCKETS;
-constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 512, HIDDEN_STEP = 16;
+constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 1024, HIDDEN_STEP = 16;  // experimental wider H768/H1024 runtime acceptance
 constexpr int BUCKETS = 8;
 constexpr int QA = 255, QB = 64, SCALE = 400;
 constexpr int EVAL_LIMIT = 20000;

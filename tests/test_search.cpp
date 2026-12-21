@@ -43,6 +43,9 @@ static bool candidate_fixed_node_parity_suite(int SearchParams::*toggle, bool ba
       Undo u;
       p.make(moves.m[pick(rng)], u);
     }
+    MoveList terminal_check;
+    generate_legal(p, terminal_check);
+    if (terminal_check.n == 0) continue;  // terminal cases do not count as searched parity samples
     const U64 key = p.key();
     if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
     seen.push_back(key);
@@ -64,9 +67,12 @@ static bool candidate_fixed_node_parity_suite(int SearchParams::*toggle, bool ba
   for (const Position& p : positions) {
     baseline.clear();
     candidate.clear();
+    baseline.stop = false;
+    candidate.stop = false;
     const SearchResult a = baseline.run(p, {}, lim);
     const SearchResult b = candidate.run(p, {}, lim);
-    if (a.best != b.best || a.score != b.score || a.depth != b.depth ||
+    if (a.nodes == 0 || b.nodes == 0 ||
+        a.best != b.best || a.score != b.score || a.depth != b.depth ||
         a.nodes != b.nodes || a.pv != b.pv)
       return false;
     ++compared;
@@ -954,8 +960,10 @@ int main() {
     Position p;
     check(p.set_fen(Position::START_FEN), "LmrDiag repeat-reset FEN parses");
     Limits lim; lim.depth = 5;
+    repeated.stop = false;
     const auto first = repeated.run(p, {}, lim);
     repeated.clear();
+    repeated.stop = false;
     const auto second = repeated.run(p, {}, lim);
     auto totals = [](const SearchResult& r) {
       std::uint64_t reduced = 0, researches = 0, fail_high = 0;
@@ -966,7 +974,7 @@ int main() {
       }
       return std::array<std::uint64_t, 3>{reduced, researches, fail_high};
     };
-    check(totals(first) == totals(second),
+    check(first.nodes > 0 && second.nodes > 0 && totals(first) == totals(second),
           "LmrDiag counters reset per search after TT/history clear");
   }
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);

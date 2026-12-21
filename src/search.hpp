@@ -63,6 +63,7 @@ struct SearchParams {
   int tm_stop_pct = 50;  // TMStopPct: an iteration is not started once elapsed >= soft * pct/100 * scale (50 = RC1 behaviour, i.e. half of the soft budget)
   int tm_mtg = 30;       // TMMtg: assumed moves to go without movestogo (30 = RC1)
   int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
+  int tt_prefetch = 0;   // experiment: prefetch the child TT slot after make; default off
   int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
   int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides

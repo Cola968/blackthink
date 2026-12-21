@@ -59,7 +59,7 @@ static void test_mapping() {
 
 static void test_format() {
   for (std::uint32_t scheme : {0u, 1u}) {
-    for (int H : {16, 256, 512, 768, 1024}) {
+    for (int H : {16, 256, 512, 640, 768, 1024}) {
       auto n = make_m(H, 7 + H, scheme);
       auto img = nnue::serialise(n);
       check(img.size() == nnue::HEADER_BYTES + nnue::payload_bytes(H, nnue::NUM_FEATURES_KB), "v2/fs3 file size");

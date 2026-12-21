@@ -33,8 +33,17 @@ const std::vector<Tunable>& tunables() {
       {"ThreatLMR", &SearchParams::threat_lmr, 0, 0, 1},
       {"ThreatOrdering", &SearchParams::threat_ordering, 0, 0, 1},
       {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
+      {"ContHist4", &SearchParams::cont4, 0, 0, 1},
       {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
       {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
+      {"CorrHistMode", &SearchParams::corr_hist_mode, 0, 0, 3},
+      {"LowPlyHist", &SearchParams::low_ply_hist, 0, 0, 1},
+      {"PawnHist", &SearchParams::pawn_hist, 0, 0, 1},
+      {"PawnHistWeight", &SearchParams::pawn_hist_weight, 1, 0, 4},
+      {"DiagRootTrace", &SearchParams::diag_root_trace, 0, 0, 1},
+      {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1},
+      {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1},
+      {"DiagNoTTCut", &SearchParams::diag_no_ttcut, 0, 0, 1},
       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},
       {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},
       {"CorrMajor", &SearchParams::corr_major, 0, 0, 1},
@@ -231,6 +240,7 @@ void Uci::cmd_setoption(std::istringstream& is) {
       if (search_.ev_.hybrid() != hybrid) {
         search_.ev_.set_hybrid(hybrid);
         search_.clear();  // old evaluator TT bounds and learned history are invalid
+        for (auto& h : helpers_) h->clear();  // persistent helpers retain private learned histories across searches
       }
     } else send("info string EvalMode: unknown value " + value);
   } else if (const Tunable* t = find_tunable(name)) {
@@ -257,6 +267,7 @@ void Uci::cmd_setoption(std::istringstream& is) {
     search_.ev_.set_network(net_);
     // Reloading the same path or falling back to classical changes score identity.
     search_.clear();
+    for (auto& h : helpers_) h->clear();  // discard private histories learned under the previous evaluator
   }
   // "Ponder" only tells us the GUI may send "go ponder"; nothing to store.
 }

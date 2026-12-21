@@ -18,8 +18,14 @@ def least_valuable(board, color, sq):
     mask = board.attackers_mask(color, sq)
     for pt in (chess.PAWN, chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN, chess.KING):
         m = mask & board.pieces_mask(pt, color)
-        if m:
-            return chess.lsb(m), pt
+        while m:
+            origin = chess.lsb(m)
+            m &= m - 1
+            # A recapture is unavailable if it leaves the king exposed along an
+            # absolute pin. Captures that stay on the pin ray remain candidates.
+            if board.is_pinned(color, origin) and not (board.pin(color, origin) & chess.BB_SQUARES[sq]):
+                continue
+            return origin, pt
     return None, None
 
 
@@ -53,6 +59,20 @@ def main():
     n_pos = int(sys.argv[2]) if len(sys.argv) > 2 else 400
     rng = random.Random(20261207)
     cases = []
+    # Regression: e2xf3 is a pseudo-recapture but illegal because the e2 pawn
+    # is absolutely pinned to the e1 king by the queen on e7. SEE is +310,
+    # not -20; this distinguishes the oracle's pin handling from engine logic.
+    pinned_fen = "1r6/p2pq3/2b3k1/8/2P2pPR/P4N2/3PP3/RNB1KB2 b Q - 1 23"
+    pinned_board = chess.Board(pinned_fen)
+    pinned_move = chess.Move.from_uci("c6f3")
+    if not pinned_board.is_legal(pinned_move) or not pinned_board.is_pinned(chess.WHITE, chess.E2):
+        print("FAIL: pinned-recapture fixture is invalid")
+        return 1
+    pinned_reference = reference_see(pinned_board, pinned_move)
+    if pinned_reference != 310:
+        print(f"FAIL: pinned-recapture reference expected +310, got {pinned_reference}")
+        return 1
+    cases.append((pinned_fen, pinned_move.uci(), pinned_reference))
     for _ in range(n_pos):
         b = chess.Board()
         for _ in range(rng.randint(8, 90)):

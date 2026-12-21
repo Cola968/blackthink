@@ -10,7 +10,10 @@
 namespace bt {
 constexpr const char* ENGINE_NAME = "Blackthink 0.6.0";
 
+struct UciTestAccess;  // test-only friend for persistent Lazy-SMP state regressions
+
 class Uci {
+  friend struct UciTestAccess;
  public:
   explicit Uci(std::ostream& out) : out_(out) {}
   ~Uci();

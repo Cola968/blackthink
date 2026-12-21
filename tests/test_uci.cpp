@@ -10,6 +10,40 @@
 using namespace bt;
 using namespace std::chrono;
 
+namespace bt {
+struct SearchTestAccess {
+  static void seed_history(Search& s) {
+    s.history_[WHITE][1][2] = 1234;
+    s.params.pawn_hist = 1;
+    s.apply_params();
+    s.pawn_history_[0] = 4321;
+  }
+  static bool histories_clear(const Search& s) {
+    return s.history_[WHITE][1][2] == 0 &&
+           (s.pawn_history_.empty() || s.pawn_history_[0] == 0);
+  }
+};
+struct UciTestAccess {
+  static void seed_helper(Uci& uci) {
+    if (uci.helpers_.empty()) {
+      uci.helpers_.push_back(std::make_unique<Search>(1));
+      uci.helpers_.back()->set_helper(1);
+    }
+    SearchTestAccess::seed_history(*uci.helpers_.front());
+  }
+  static bool helper_histories_clear(const Uci& uci) {
+    return uci.helpers_.empty() || SearchTestAccess::histories_clear(*uci.helpers_.front());
+  }
+  static int diag_no_lmr(const Uci& uci) { return uci.search_.params.diag_no_lmr; }
+  static int diag_no_nmp(const Uci& uci) { return uci.search_.params.diag_no_nmp; }
+  static int diag_no_ttcut(const Uci& uci) { return uci.search_.params.diag_no_ttcut; }
+  static int cont4(const Uci& uci) { return uci.search_.params.cont4; }
+  static int final_lmr_reduction(const Uci& uci) {
+    return detail::finalize_lmr_reduction(3, false, false, false, false, uci.search_.params.diag_no_lmr);
+  }
+};
+}  // namespace bt
+
 static int fails = 0;
 static void check(bool ok, const std::string& what) {
   std::printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str());
@@ -49,6 +83,17 @@ static std::string bestmove(const std::string& out) {
     if (l.rfind("bestmove ", 0) == 0) return l.substr(9, l.find(' ', 9) == std::string::npos ? std::string::npos : l.find(' ', 9) - 9);
   return "";
 }
+static std::string pondermove(const std::string& out) {
+  for (auto& l : lines(out)) {
+    if (l.rfind("bestmove ", 0) != 0) continue;
+    const auto at = l.find(" ponder ");
+    if (at == std::string::npos) return "";
+    const auto start = at + 8;
+    const auto end = l.find(' ', start);
+    return l.substr(start, end == std::string::npos ? std::string::npos : end - start);
+  }
+  return "";
+}
 static bool has(const std::string& out, const std::string& needle) { return out.find(needle) != std::string::npos; }
 
 int main() {
@@ -59,16 +104,55 @@ int main() {
   uci.command("uci");
   std::string out = buf.take();
   check(has(out, "id name Blackthink") && has(out, "id author") && lines(out).back() == "uciok", "uci handshake");
-  check(has(out, "id name Blackthink 0.4"), "engine identifies itself as Blackthink 0.4");
+  check(has(out, std::string("id name ") + ENGINE_NAME),
+        std::string("engine identifies itself as ") + ENGINE_NAME);
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
+  check(has(out, "option name DiagRootTrace type spin default 0") &&
+            has(out, "option name DiagNoLMR type spin default 0") &&
+            has(out, "option name DiagNoNMP type spin default 0") &&
+            has(out, "option name DiagNoTTCut type spin default 0") &&
+            has(out, "option name ContHist4 type spin default 0") &&
+            has(out, "option name LowPlyHist type spin default 0") &&
+            has(out, "option name PawnHist type spin default 0") &&
+            has(out, "option name PawnHistWeight type spin default 1"),
+        "new isolated search options are advertised disabled by default");
   uci.command("setoption name Hash value 32");
   uci.command("setoption name Clear Hash");
   uci.command("setoption name Move Overhead value 50");
   uci.command("setoption name Ponder value true");
   uci.command("ucinewgame");
   check(buf.take().empty(), "setoption / ucinewgame are silent");
+  uci.command("setoption name ContHist4 value 1");
+  check(UciTestAccess::cont4(uci) == 1, "ContHist4 UCI option enables four-ply context");
+  uci.command("setoption name ContHist4 value 0");
+  check(UciTestAccess::cont4(uci) == 0, "ContHist4 UCI option restores two-table mode");
+  uci.command("setoption name DiagNoNMP value 1");
+  uci.command("setoption name DiagNoTTCut value 1");
+  check(UciTestAccess::diag_no_nmp(uci) == 1 && UciTestAccess::diag_no_ttcut(uci) == 1,
+        "DiagNoNMP and DiagNoTTCut reach their search controls");
+  uci.command("setoption name DiagNoNMP value 0");
+  uci.command("setoption name DiagNoTTCut value 0");
+  check(UciTestAccess::diag_no_nmp(uci) == 0 && UciTestAccess::diag_no_ttcut(uci) == 0,
+        "DiagNoNMP and DiagNoTTCut restore to default");
+  uci.command("setoption name DiagNoLMR value 1");
+  check(UciTestAccess::diag_no_lmr(uci) == 1 && UciTestAccess::final_lmr_reduction(uci) == 0,
+        "DiagNoLMR UCI option reaches the final no-reduction decision");
+  uci.command("setoption name DiagNoLMR value 0");
+  check(UciTestAccess::diag_no_lmr(uci) == 0 && UciTestAccess::final_lmr_reduction(uci) == 3,
+        "DiagNoLMR can be restored to default reduction");
+
+  // Evaluator identity changes must invalidate persistent Lazy-SMP helper histories as well.
+  UciTestAccess::seed_helper(uci);
+  uci.command("setoption name EvalFile value <empty>");
+  check(UciTestAccess::helper_histories_clear(uci),
+        "EvalFile transition clears persistent helper history");
+  UciTestAccess::seed_helper(uci);
+  uci.command("setoption name EvalMode value hybrid");
+  check(UciTestAccess::helper_histories_clear(uci),
+        "EvalMode transition clears persistent helper history");
+  uci.command("setoption name EvalMode value nnue");  // restore the default mode for the remaining protocol tests
 
   // position + go depth: legal bestmove and complete info lines
   uci.command("position startpos moves e2e4 e7e5 g1f3");
@@ -76,18 +160,34 @@ int main() {
   uci.wait();
   out = buf.take();
   std::string bm = bestmove(out);
+  const std::string pm = pondermove(out);
+  check(!pm.empty(), "depth-4 bestmove includes a ponder move from the same search");
   {
     Position p;
     Undo u;
     for (const char* s : {"e2e4", "e7e5", "g1f3"}) p.make(parse_uci_move(p, s), u);
-    check(!(parse_uci_move(p, bm) == Move()), "bestmove after position/moves is legal for Black: " + bm);
+    const Move best = parse_uci_move(p, bm);
+    check(!(best == Move()), "bestmove after position/moves is legal for Black: " + bm);
+    if (!(best == Move()) && !pm.empty()) {
+      p.make(best, u);
+      check(!(parse_uci_move(p, pm) == Move()), "ponder move is legal after the reported bestmove: " + pm);
+    }
   }
   bool info_ok = false;
   for (auto& l : lines(out))
     if (l.rfind("info depth 4 ", 0) == 0 && has(l, " seldepth ") && has(l, " score cp ") && has(l, " nodes ") &&
         has(l, " nps ") && has(l, " time ") && has(l, " pv ")) info_ok = true;
   check(info_ok && has(out, " hashfull "), "info line has depth/seldepth/score/nodes/nps/hashfull/time/pv");
-  check(has(out, "bestmove " + bm + " ponder "), "bestmove carries a ponder move");
+  check(!has(out, "info string btroot "), "DiagRootTrace is silent in the default UCI search");
+  uci.command("setoption name DiagRootTrace value 1");
+  uci.command("position startpos");
+  uci.command("go depth 1");
+  uci.wait();
+  out = buf.take();
+  check(has(out, "info string btroot ") && has(out, " firstdepth ") && has(out, " researches "),
+        "DiagRootTrace is reachable through UCI when explicitly enabled");
+  uci.command("setoption name DiagRootTrace value 0");
+  // Depth-1 PVs need not contain a ponder move; this is checked on the depth-4 search above.
 
   // fen + mate score reporting
   uci.command("position fen 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1");

@@ -1,12 +1,14 @@
 // Search, evaluation and draw-rule tests. Expected results for the tactical positions were
 // cross-checked with Stockfish 16 (depth 20) via python-chess; see docs/test-logs/v0.2.
 #include <chrono>
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <thread>
 #include <vector>
 #include "eval.hpp"
 #include "search.hpp"
+#include "see.hpp"
 using namespace bt;
 
 static int fails = 0;
@@ -48,7 +50,505 @@ static bool keys_consistent(Position& p, int depth) {
   return true;
 }
 
+// Test access is intentionally confined to the test translation unit.
+namespace bt {
+struct SearchTestAccess {
+  static bool max_ply_terminal(const std::string& fen, bool qsearch, int& score) {
+    Search s;
+    if (!s.pos_.set_fen(fen)) return false;
+    s.keys_.push_back(s.pos_.key());
+    s.root_index_ = 0;
+    s.stop = false;
+    score = qsearch ? s.qsearch(-VALUE_INF, VALUE_INF, MAX_PLY, -1)
+                    : s.negamax(1, -VALUE_INF, VALUE_INF, MAX_PLY, -1);
+    return true;
+  }
+
+  static bool capture_score(int bad_order, int use_history, int stored_history,
+                            int& result, bool& losing_see) {
+    Search s;
+    if (!s.pos_.set_fen("4r1k1/8/8/4p3/3Q4/8/8/4K3 w - - 0 1")) return false;
+    s.params.bad_capt_order = bad_order;
+    s.params.capt_hist = use_history;
+    const Move target = parse_uci_move(s.pos_, "d4e5");
+    if (target == Move()) return false;
+    const int mover = s.pos_.piece_on(target.from());
+    const int victim = type_of(s.pos_.piece_on(target.to()));
+    s.capt_hist_[mover][target.to()][victim] = stored_history;
+    MoveList moves;
+    generate_legal(s.pos_, moves);
+    int scores[256] = {};
+    s.score_moves(moves, scores, 0, Move());
+    for (int i = 0; i < moves.n; ++i) {
+      if (moves.m[i] == target) {
+        result = scores[i];
+        losing_see = !see_ge(s.pos_, target, 0);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static bool low_ply_cutoff_update(int& score, int& learned) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    MoveList moves;
+    generate_legal(p, moves);
+    if (!moves.n) return false;
+    const Move first = moves.m[0];
+    Search s;
+    s.pos_ = p;
+    s.keys_.push_back(p.key());
+    s.root_index_ = 0;
+    s.params.low_ply_hist = 1;
+    s.apply_params();
+    s.params.hist_gravity = 0;
+    s.params.rfp_max_depth = 0;
+    s.params.futility = 0;
+    s.params.see_prune = 0;
+    s.params.singular = 0;
+    s.params.probcut = 0;
+    s.stop = false;
+    score = s.negamax(1, -10001, -10000, 1, 0);
+    const std::size_t idx = (((std::size_t(1) * 2 + std::size_t(WHITE)) * 64 + first.from()) * 64) + first.to();
+    learned = s.low_ply_history_[idx];
+    return true;
+  }
+
+  static bool pawn_history_order(bool enabled, int weight, int& score, bool& clears) {
+    Search s;
+    if (!s.pos_.set_fen(Position::START_FEN)) return false;
+    s.params.pawn_hist = enabled ? 1 : 0;
+    s.params.pawn_hist_weight = weight;
+    s.apply_params();
+    const Move target = parse_uci_move(s.pos_, "g1f3");
+    if (target == Move()) return false;
+    const int pt = type_of(s.pos_.piece_on(target.from()));
+    if (enabled) s.pawn_history_[s.pawn_history_index(pt, target.to())] = 4000;
+    MoveList moves;
+    generate_legal(s.pos_, moves);
+    int scores[256] = {};
+    s.score_moves(moves, scores, 4, Move());  // all plies: no LowPlyHist overlap
+    score = 0;
+    for (int i = 0; i < moves.n; ++i) if (moves.m[i] == target) score = scores[i];
+    s.clear();
+    clears = s.pawn_history_.empty() ||
+             std::all_of(s.pawn_history_.begin(), s.pawn_history_.end(), [](std::int16_t v) { return v == 0; });
+    return true;
+  }
+
+  static std::size_t cont_history_storage(bool enabled) {
+    Search s;
+    s.params.cont_hist = enabled ? 1 : 0;
+    s.apply_params();
+    return s.cont_.size();
+  }
+
+  static bool cont4_history_storage(std::size_t& two, std::size_t& three,
+                                    std::size_t& shrunk, int& four_ply_score) {
+    Search s;
+    s.params.cont_hist = 1;
+    s.params.cont4 = 0;
+    s.apply_params();
+    two = s.cont_.size();
+    s.params.cont4 = 1;
+    s.apply_params();
+    three = s.cont_.size();
+    s.stack_piece_[1] = 1;
+    s.stack_to_[1] = 12;
+    s.stack_piece_[3] = NO_PIECE;
+    s.stack_piece_[4] = NO_PIECE;
+    const std::size_t idx = ((((std::size_t(2) * 12 + 1) * 64 + 12) * 12 + 2) * 64) + 20;
+    s.cont_[idx] = 1234;
+    four_ply_score = s.cont_score(4, 2, 20);
+    s.params.cont4 = 0;
+    s.apply_params();
+    shrunk = s.cont_.size();
+    return true;
+  }
+
+
+  static std::size_t corr_cont2_storage(bool corr, int mode, bool cont2) {
+    Search s;
+    s.params.corr_hist = corr ? 1 : 0;
+    s.params.corr_hist_mode = mode;
+    s.params.corr_cont2 = cont2 ? 1 : 0;
+    s.apply_params();
+    return s.corr_cont2_.size();
+  }
+
+  static std::size_t corr_cont2_toggle_off_storage() {
+    Search s;
+    s.params.corr_hist = 1;
+    s.params.corr_cont2 = 1;
+    s.apply_params();
+    s.params.corr_cont2 = 0;
+    s.apply_params();
+    return s.corr_cont2_.size();
+  }
+
+  static bool optional_history_release(const std::string& kind, std::size_t& active,
+                                       std::size_t& inactive, bool& reenabled_zero) {
+    Search s;
+    auto set_enabled = [&](bool enabled) {
+      if (kind == "cont") s.params.cont_hist = enabled ? 1 : 0;
+      else if (kind == "low") s.params.low_ply_hist = enabled ? 1 : 0;
+      else if (kind == "pawn") s.params.pawn_hist = enabled ? 1 : 0;
+    };
+    if (kind != "cont" && kind != "low" && kind != "pawn") return false;
+    auto size = [&]() {
+      return kind == "cont" ? s.cont_.size()
+           : kind == "low" ? s.low_ply_history_.size() : s.pawn_history_.size();
+    };
+    auto all_zero = [&]() {
+      if (kind == "cont") return std::all_of(s.cont_.begin(), s.cont_.end(), [](std::int16_t v) { return v == 0; });
+      if (kind == "low") return std::all_of(s.low_ply_history_.begin(), s.low_ply_history_.end(), [](std::int16_t v) { return v == 0; });
+      return std::all_of(s.pawn_history_.begin(), s.pawn_history_.end(), [](std::int16_t v) { return v == 0; });
+    };
+    set_enabled(true);
+    s.apply_params();
+    active = size();
+    set_enabled(false);
+    s.apply_params();
+    inactive = size();
+    set_enabled(true);
+    s.apply_params();
+    reenabled_zero = size() == active && all_zero();
+    return true;
+  }
+
+  static bool pawn_history_cutoff_update(int& score, int& learned) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    MoveList moves;
+    generate_legal(p, moves);
+    if (!moves.n) return false;
+    const Move first = moves.m[0];
+    Search s;
+    s.pos_ = p;
+    s.keys_.push_back(p.key());
+    s.root_index_ = 0;
+    s.params.pawn_hist = 1;
+    s.apply_params();
+    s.params.hist_gravity = 0;
+    s.params.rfp_max_depth = 0;
+    s.params.futility = 0;
+    s.params.see_prune = 0;
+    s.params.singular = 0;
+    s.params.probcut = 0;
+    s.stop = false;
+    score = s.negamax(1, -10001, -10000, 1, 0);
+    const int pt = type_of(p.piece_on(first.from()));
+    learned = s.pawn_history_[s.pawn_history_index(pt, first.to())];
+    return true;
+  }
+
+  static bool low_ply_order(bool enabled, int ply, int& score, bool& clears) {
+    Search s;
+    if (!s.pos_.set_fen(Position::START_FEN)) return false;
+    s.params.low_ply_hist = enabled ? 1 : 0;
+    s.apply_params();
+    const Move target = parse_uci_move(s.pos_, "g1f3");
+    if (target == Move()) return false;
+    auto index = [&](int ply) {
+      return (((std::size_t(ply) * 2 + std::size_t(WHITE)) * 64 + target.from()) * 64) + target.to();
+    };
+    if (enabled) {
+      s.low_ply_history_[index(0)] = 4000;
+      s.low_ply_history_[index(1)] = 2000;
+    }
+    MoveList moves;
+    generate_legal(s.pos_, moves);
+    int scores[256] = {};
+    s.score_moves(moves, scores, ply, Move());
+    score = 0;
+    for (int i = 0; i < moves.n; ++i) if (moves.m[i] == target) score = scores[i];
+    s.clear();
+    clears = s.low_ply_history_.empty() ||
+             (s.low_ply_history_[index(0)] == 0 && s.low_ply_history_[index(1)] == 0);
+    return true;
+  }
+
+  static bool root_trace(bool enabled, int& lines, bool& fields_present) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    Search s;
+    s.params.diag_root_trace = enabled ? 1 : 0;
+    Limits lim;
+    lim.depth = 1;
+    std::vector<std::string> output;
+    s.run(p, {}, lim, [&](const std::string& line) { output.push_back(line); });
+    lines = 0;
+    fields_present = true;
+    for (const auto& line : output) if (line.find("info string btroot ") == 0) {
+      ++lines;
+      fields_present &= line.find(" rank ") != std::string::npos &&
+                        line.find(" hist ") != std::string::npos &&
+                        line.find(" raw_eval ") != std::string::npos &&
+                        line.find(" base_eval ") != std::string::npos &&
+                        line.find(" ttscore ") != std::string::npos &&
+                        line.find(" ttmove ") != std::string::npos &&
+                        line.find(" firstdepth ") != std::string::npos &&
+                        line.find(" researches ") != std::string::npos &&
+                        line.find(" nodes ") != std::string::npos;
+    }
+    fields_present &= lines <= 4096;
+    return true;
+  }
+
+  static bool diag_no_lmr_searches(std::uint64_t& integer_nodes, std::uint64_t& fractional_nodes,
+                                   bool& integer_reductions_available, bool& fractional_reductions_available,
+                                   bool& no_lmr_parity) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    Limits lim;
+    lim.depth = 6;
+    Search integer_no_lmr, fractional_no_lmr;
+    integer_no_lmr.params.diag_no_lmr = 1;
+    fractional_no_lmr.params.diag_no_lmr = 1;
+    fractional_no_lmr.params.lmr_frac = 1;
+    integer_no_lmr.apply_params();
+    fractional_no_lmr.apply_params();
+    // At depth 5 / move index 3 both formulas request a positive reduction.
+    // The full start-position search below has enough quiet moves to exercise these paths.
+    integer_reductions_available = integer_no_lmr.lmr_[5][3] > 0;
+    fractional_reductions_available = fractional_no_lmr.lmr16_[5][3] > 0;
+    const SearchResult b = integer_no_lmr.run(p, {}, lim);
+    const SearchResult c = fractional_no_lmr.run(p, {}, lim);
+    integer_nodes = b.nodes;
+    fractional_nodes = c.nodes;
+    no_lmr_parity = b.best == c.best && b.score == c.score && b.depth == c.depth &&
+                    b.nodes == c.nodes && b.pv == c.pv;
+    return true;
+  }
+
+  static bool correction_sources(int mode, int& pawn_count, int& nonpawn_count, int& cont_count, bool& clears, int& score) {
+    Search s;
+    if (!s.pos_.set_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")) return false;
+    s.params.corr_hist = 1;
+    s.params.corr_hist_mode = mode;
+    const Move previous = parse_uci_move(s.pos_, "g1f3");
+    if (previous == Move()) return false;
+    s.stack_piece_[1] = s.pos_.piece_on(previous.from());
+    s.stack_to_[1] = previous.to();
+    s.update_correction(1, 32, 8);
+    pawn_count = nonpawn_count = cont_count = 0;
+    for (const auto& side : s.corr_pawn_) for (std::int16_t v : side) pawn_count += v != 0;
+    for (const auto& side : s.corr_nonpawn_) for (const auto& colour : side)
+      for (std::int16_t v : colour) nonpawn_count += v != 0;
+    for (const auto& row : s.corr_cont_) for (std::int16_t v : row) cont_count += v != 0;
+    score = s.correction(1);
+    s.clear();
+    clears = true;
+    for (const auto& side : s.corr_pawn_) for (std::int16_t v : side) clears &= v == 0;
+    for (const auto& side : s.corr_nonpawn_) for (const auto& colour : side)
+      for (std::int16_t v : colour) clears &= v == 0;
+    for (const auto& row : s.corr_cont_) for (std::int16_t v : row) clears &= v == 0;
+    return true;
+  }
+};
+}  // namespace bt
+
 int main() {
+  const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
+  const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+  const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";
+  for (bool qsearch : {false, true}) {
+    int score = 0;
+    check(SearchTestAccess::max_ply_terminal(terminal_mate_100, qsearch, score) &&
+              score == -VALUE_MATE + MAX_PLY,
+          std::string(qsearch ? "qsearch" : "negamax") + " preserves mate precedence at MAX_PLY and rule-50 boundary");
+    check(SearchTestAccess::max_ply_terminal(terminal_stalemate, qsearch, score) && score == 0,
+          std::string(qsearch ? "qsearch" : "negamax") + " recognizes stalemate at MAX_PLY");
+    check(SearchTestAccess::max_ply_terminal(nonterminal_100, qsearch, score) && score == 0,
+          std::string(qsearch ? "qsearch" : "negamax") + " recognizes rule-50 draw at MAX_PLY");
+  }
+  int cutoff_score = 0, learned_low = 0;
+  check(SearchTestAccess::low_ply_cutoff_update(cutoff_score, learned_low) &&
+            cutoff_score > -10000 && learned_low > 0,
+        "LowPlyHist learns a positive quiet cutoff through negamax");
+  check(detail::bounded_history_update(16384, 1700, 16384) == 16384 &&
+            detail::bounded_history_update(-16384, -1700, 16384) == -16384,
+        "bounded history gravity update saturates without crossing its limit");
+  constexpr std::size_t cont_table = std::size_t(12) * 64 * 12 * 64;
+  check(SearchTestAccess::cont_history_storage(false) == 0,
+        "ContHist=0 allocates no continuation history");
+  check(SearchTestAccess::cont_history_storage(true) == 2 * cont_table,
+        "ContHist defaults to exactly the 1/2-ply tables");
+  std::size_t cont_two = 0, cont_three = 0, cont_shrunk = 0;
+  int cont_four_score = 0;
+  check(SearchTestAccess::cont4_history_storage(cont_two, cont_three, cont_shrunk, cont_four_score) &&
+            cont_two == 2 * cont_table && cont_three == 3 * cont_table &&
+            cont_shrunk == 2 * cont_table && cont_four_score == 1234,
+        "ContHist4 allocates, uses, and releases its optional four-ply table");
+  for (const std::string kind : {"cont", "low", "pawn"}) {
+    std::size_t active = 0, inactive = 99;
+    bool reenabled_zero = false;
+    check(SearchTestAccess::optional_history_release(kind, active, inactive, reenabled_zero) &&
+              active > 0 && inactive == 0 && reenabled_zero,
+          kind + " history storage is released and reinitialized cleanly");
+  }
+  constexpr std::size_t corr_cont_table = std::size_t(12) * 64 * 12 * 64;
+  check(SearchTestAccess::corr_cont2_storage(false, 0, true) == 0 &&
+            SearchTestAccess::corr_cont2_storage(true, 1, true) == 0 &&
+            SearchTestAccess::corr_cont2_storage(true, 0, false) == 0,
+        "CorrCont2 storage is absent unless the source is active");
+  check(SearchTestAccess::corr_cont2_storage(true, 0, true) == corr_cont_table,
+        "active CorrCont2 allocates exactly one source table");
+  check(SearchTestAccess::corr_cont2_toggle_off_storage() == 0,
+        "disabling CorrCont2 releases its optional table");
+  int pawn_off = -1, pawn_quarter = -1, pawn_full = -1;
+  bool pawn_cleared = false;
+  check(SearchTestAccess::pawn_history_order(false, 1, pawn_off, pawn_cleared) &&
+            pawn_off == 0 && pawn_cleared,
+        "PawnHist=0 preserves quiet ordering and clear behavior");
+  check(SearchTestAccess::pawn_history_order(true, 1, pawn_quarter, pawn_cleared) &&
+            pawn_quarter == 1000 && pawn_cleared,
+        "PawnHist uses pawn/side/piece/destination with quarter weight");
+  check(SearchTestAccess::pawn_history_order(true, 4, pawn_full, pawn_cleared) &&
+            pawn_full == 4000 && pawn_cleared,
+        "PawnHist weight is independently configurable");
+  int pawn_cut_score = 0, pawn_learned = 0;
+  check(SearchTestAccess::pawn_history_cutoff_update(pawn_cut_score, pawn_learned) &&
+            pawn_cut_score > -10000 && pawn_learned > 0 && pawn_learned <= 16384,
+        "PawnHist learns a bounded quiet cutoff through negamax");
+  int low_off = -1, low_root = -1, low_ply1 = -1, low_deep = -1;
+  bool low_cleared = false;
+  check(SearchTestAccess::low_ply_order(false, 0, low_off, low_cleared) && low_off == 0 && low_cleared,
+        "LowPlyHist=0 preserves quiet ordering and Search::clear resets its table");
+  check(SearchTestAccess::low_ply_order(true, 0, low_root, low_cleared) && low_root == 4000 && low_cleared,
+        "LowPlyHist adds the ply-0 entry to quiet ordering");
+  check(SearchTestAccess::low_ply_order(true, 1, low_ply1, low_cleared) && low_ply1 == 2000 && low_cleared,
+        "LowPlyHist uses the distinct ply-1 table");
+  check(SearchTestAccess::low_ply_order(true, 2, low_deep, low_cleared) && low_deep == 0 && low_cleared,
+        "LowPlyHist adds no table lookup from ply 2 onward");
+  int trace_off_lines = -1, trace_on_lines = -1;
+  bool trace_off_fields = false, trace_on_fields = false;
+  check(SearchTestAccess::root_trace(false, trace_off_lines, trace_off_fields) && trace_off_lines == 0,
+        "DiagRootTrace=0 emits no diagnostic lines");
+  check(SearchTestAccess::root_trace(true, trace_on_lines, trace_on_fields) &&
+            trace_on_lines > 0 && trace_on_fields,
+        "DiagRootTrace=1 records root rank, history, searched depth, research count and node effort");
+  check(detail::correction_exclusion_allows_update(false, false, false),
+        "CorrExcl leaves ordinary correction updates enabled");
+  check(!detail::correction_exclusion_allows_update(true, false, false),
+        "the singular excluded node remains excluded for legacy parity");
+  check(detail::correction_exclusion_allows_update(false, true, false),
+        "CorrExcl=0 keeps legacy descendant learning behavior");
+  check(!detail::correction_exclusion_allows_update(false, true, true),
+        "CorrExcl=1 excludes correction updates in descendant nodes");
+  std::uint64_t integer_no_lmr_nodes = 0, fractional_no_lmr_nodes = 0;
+  bool integer_reductions_available = false, fractional_reductions_available = false;
+  bool no_lmr_search_parity = false;
+  check(SearchTestAccess::diag_no_lmr_searches(integer_no_lmr_nodes, fractional_no_lmr_nodes,
+                                               integer_reductions_available, fractional_reductions_available,
+                                               no_lmr_search_parity) &&
+            integer_reductions_available && fractional_reductions_available &&
+            no_lmr_search_parity && integer_no_lmr_nodes == fractional_no_lmr_nodes,
+        "DiagNoLMR removes positive integer/fractional reductions and yields identical full-search results");
+  check(detail::probcut_tt_suppresses(true, 5, 8, BOUND_UPPER, 199, 200) &&
+            detail::probcut_tt_suppresses(true, 5, 8, BOUND_EXACT, 199, 200),
+        "deep upper/exact TT values below ProbCut threshold can suppress the probe");
+  check(!detail::probcut_tt_suppresses(true, 5, 8, BOUND_LOWER, 199, 200),
+        "a low lower-bound TT value cannot suppress ProbCut");
+  check(!detail::probcut_tt_suppresses(true, 4, 8, BOUND_UPPER, 199, 200) &&
+            !detail::probcut_tt_suppresses(false, 5, 8, BOUND_EXACT, 199, 200) &&
+            !detail::probcut_tt_suppresses(true, 5, 8, BOUND_UPPER, 200, 200),
+        "ProbCut TT gate still runs for shallow, missing or threshold-reaching entries");
+  check(detail::diagnostic_lmr_reduction(3, false) == 3,
+        "DiagNoLMR finalizer preserves normal reductions when disabled");
+  check(detail::diagnostic_lmr_reduction(3, true) == 0,
+        "DiagNoLMR finalizer removes integer or fractional reduction when enabled");
+  for (int raw : {0, 1, 2, 7}) {
+    for (bool threat_lmr : {false, true}) for (bool threat_move : {false, true})
+      for (bool root_cap : {false, true}) for (bool is_root : {false, true})
+        check(detail::finalize_lmr_reduction(raw, threat_lmr, threat_move, root_cap, is_root, true) == 0,
+              "DiagNoLMR clears every final reduction after threat/root modifiers");
+  }
+  check(detail::finalize_lmr_reduction(2, true, true, false, false, false) == 1 &&
+            detail::finalize_lmr_reduction(1, true, true, false, false, false) == 1,
+        "ThreatLMR reduces only a reduction of at least two");
+  check(detail::finalize_lmr_reduction(4, false, false, true, true, false) == 1 &&
+            detail::finalize_lmr_reduction(4, false, false, true, false, false) == 4,
+        "GuardRootLMR caps only root reductions");
+
+  // Root effort is keyed by the full promotion choice, not only from/to.
+  const Move promo_n(48, 56, PROMO_N), promo_b(48, 56, PROMO_B);
+  const Move promo_r(48, 56, PROMO_R), promo_q(48, 56, PROMO_Q);
+  check(detail::root_effort_index(Move(48, 56, QUIET)) != detail::root_effort_index(promo_n) &&
+            detail::root_effort_index(promo_n) != detail::root_effort_index(promo_b) &&
+            detail::root_effort_index(promo_b) != detail::root_effort_index(promo_r) &&
+            detail::root_effort_index(promo_r) != detail::root_effort_index(promo_q) &&
+            detail::root_effort_index(promo_q) < detail::ROOT_EFFORT_SIZE,
+        "root-effort indices distinguish a move from all four promotion types");
+  check(detail::root_effort_index(Move(48, 56, PROMO_CAP_Q)) == detail::root_effort_index(promo_q),
+        "quiet and capture promotions to the same piece share one root decision index");
+  // Correction-source modes update only the selected source. Mode 0 is the legacy all-source path.
+  constexpr int expected[4][3] = {{1, 2, 1}, {1, 0, 0}, {0, 2, 0}, {0, 0, 1}};
+  for (int mode = 0; mode < 4; ++mode) {
+    int pawn = 0, nonpawn = 0, cont = 0, score = 0;
+    bool cleared = false;
+    const bool ok = SearchTestAccess::correction_sources(mode, pawn, nonpawn, cont, cleared, score);
+    check(ok && pawn == expected[mode][0] && nonpawn == expected[mode][1] && cont == expected[mode][2] && score > 0,
+          "CorrHistMode " + std::to_string(mode) + " updates and reads only its expected source tables");
+    check(cleared, "Search::clear resets correction data for CorrHistMode " + std::to_string(mode));
+  }
+  // Exercise the real private score_moves path for all six option combinations on Qxe5? Rxe5.
+  // The target capture loses a queen to the rook on e8; history is supplied as its bounded table value.
+  constexpr int target_mvv = PIECE_VALUE[PAWN] * 16 - PIECE_VALUE[QUEEN] / 16;
+  for (int bad_order = 0; bad_order <= 2; ++bad_order) {
+    for (int use_history = 0; use_history <= 1; ++use_history) {
+      int base = 0, plus = 0, minus = 0;
+      bool losing_base = false, losing_plus = false, losing_minus = false;
+      const bool ok_base = SearchTestAccess::capture_score(bad_order, use_history, 0, base, losing_base);
+      const bool ok_plus = SearchTestAccess::capture_score(bad_order, use_history, 16384, plus, losing_plus);
+      const bool ok_minus = SearchTestAccess::capture_score(bad_order, use_history, -16384, minus, losing_minus);
+      check(ok_base && ok_plus && ok_minus && losing_base && losing_plus && losing_minus,
+            "score_moves sees a negative-SEE capture for all CaptHist/BadCaptOrder combinations");
+      const int stage = bad_order == 1 ? (1 << 21) : bad_order == 2 ? -(1 << 20) : (1 << 24);
+      check(base == stage + target_mvv, "score_moves keeps the intended bad-capture stage and MVV-LVA");
+      if (use_history) {
+        check(plus - base == 2048 && minus - base == -2048,
+              "score_moves preserves positive and negative Capture History inside the stage");
+      } else {
+        check(plus == base && minus == base,
+              "score_moves ignores Capture History when CaptHist is disabled");
+      }
+    }
+  }
+  int default_score = 0;
+  bool default_losing = false;
+  check(SearchTestAccess::capture_score(0, 0, 0, default_score, default_losing) &&
+            default_losing && default_score == (1 << 24) + target_mvv,
+        "default-off score_moves equals legacy MVV-LVA and its SEE classifies the capture as losing");
+  // 3x2 option matrix: capture history adjusts scores without undoing BadCaptureOrder stages.
+  constexpr int mvv = 12000;
+  constexpr int hist_values[] = {-2048, 0, 2048};  // +/- HISTORY_MAX / 8
+  for (int bad_order = 0; bad_order <= 2; ++bad_order) {
+    for (bool losing_see : {false, true}) {
+      for (int hist : hist_values) {
+        const int score = detail::capture_order_score(mvv, hist, losing_see, bad_order);
+        const int stage = losing_see && bad_order == 1 ? (1 << 21)
+                        : losing_see && bad_order == 2 ? -(1 << 20)
+                        : (1 << 24);
+        check(score == stage + mvv + hist,
+              "capture ordering option matrix preserves MVV-LVA and history (bad order " +
+                  std::to_string(bad_order) + ", losing " + std::to_string(losing_see) +
+                  ", history " + std::to_string(hist) + ")");
+      }
+    }
+  }
+  check(detail::capture_order_score(mvv, 0, false, 0) == (1 << 24) + mvv,
+        "default-off capture ordering equals prior MVV-LVA score");
+  check(detail::capture_order_score(mvv, 0, true, 1) < (1 << 22) &&
+            detail::capture_order_score(mvv, 0, true, 1) > 16384,
+        "BadCaptOrder=1 remains between killers and quiet-history moves");
+  check(detail::capture_order_score(mvv, 2048, true, 1) < (1 << 22) &&
+            detail::capture_order_score(mvv, -2048, true, 1) > 16384,
+        "Capture History cannot cross BadCaptOrder=1 category boundaries");
+  check(detail::capture_order_score(mvv, 2048, true, 2) < -16384 &&
+            detail::capture_order_score(mvv, -2048, true, 2) < -16384,
+        "BadCaptOrder=2 stays below quiet-history moves with bounded Capture History");
   // --- hashing ---
   for (const char* f : {Position::START_FEN, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
                         "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",

@@ -1,6 +1,7 @@
 #pragma once
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
@@ -41,6 +42,56 @@ struct SearchResult {
 // The frozen N5 defaults have a deterministic classical bench-5 signature of 34018 nodes.
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
+namespace detail {
+// Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+// Runtime callers pass the bounded history value divided by eight.
+constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
+  const int stage = losing_see && bad_order == 1 ? (1 << 21)
+                  : losing_see && bad_order >= 2 ? -(1 << 20)
+                  : (1 << 24);
+  return stage + mvv_score + history_bonus;
+}
+// Applied after both integer and fractional LMR calculations and all modifiers.
+constexpr int diagnostic_lmr_reduction(int reduction, bool no_lmr) noexcept {
+  return no_lmr ? 0 : reduction;
+}
+constexpr int finalize_lmr_reduction(int reduction, bool threat_lmr, bool threat_move,
+                                        bool guard_root_lmr, bool is_root, bool no_lmr) noexcept {
+  if (threat_lmr && threat_move && reduction >= 2) --reduction;
+  if (guard_root_lmr && is_root && reduction > 1) reduction = 1;
+  return diagnostic_lmr_reduction(reduction, no_lmr);
+}
+constexpr bool correction_exclusion_allows_update(bool has_excl, bool excluded_line, bool corr_excl) noexcept {
+  return !has_excl && !(corr_excl && excluded_line);
+}
+constexpr int bounded_history_update(int current, int bonus, int limit) noexcept {
+  const int magnitude = bonus < 0 ? -bonus : bonus;
+  const int next = current + bonus - current * magnitude / limit;
+  return next > limit ? limit : next < -limit ? -limit : next;
+}
+constexpr bool probcut_tt_suppresses(bool hit, int entry_depth, int depth, Bound bound,
+                                     int tt_score, int pc_beta) noexcept {
+  // A low exact/upper value rules out this fail-high. A low lower bound does not.
+  return hit && entry_depth >= depth - 3 &&
+         (bound == BOUND_EXACT || bound == BOUND_UPPER) && tt_score < pc_beta;
+}
+constexpr std::size_t ROOT_EFFORT_BASE = 64 * 64;
+constexpr std::size_t ROOT_EFFORT_SIZE = ROOT_EFFORT_BASE + 2 * 8 * 3 * 4;
+// Normal move slot plus an exact per-color/file/destination-file-delta/promotion slot.
+constexpr std::size_t root_effort_index(Move m) noexcept {
+  const std::size_t from_to = std::size_t(m.from()) * 64 + std::size_t(m.to());
+  if (!m.is_promo()) return from_to;
+  const int rank = m.from() / 8;
+  const int file_delta = (m.to() % 8) - (m.from() % 8);
+  if ((rank != 1 && rank != 6) || file_delta < -1 || file_delta > 1) return from_to;
+  const std::size_t side = rank == 6 ? 0 : 1;
+  const std::size_t file = std::size_t(m.from() % 8);
+  const std::size_t lane = std::size_t(file_delta + 1);
+  const std::size_t promo = std::size_t(int(m.promo_type()) - int(KNIGHT));
+  return ROOT_EFFORT_BASE + (((side * 8 + file) * 3 + lane) * 4 + promo);
+}
+}  // namespace detail
+
 struct SearchParams {
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
@@ -51,6 +102,10 @@ struct SearchParams {
   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+  int corr_hist_mode = 0;  // 0=legacy all sources, 1=pawn-only, 2=non-pawn-only, 3=continuation-only; active only with CorrHist=1
+  int low_ply_hist = 0;    // add and update a compact ply-0/1 quiet history, default off
+  int pawn_hist = 0;       // pawn-structure-conditioned quiet history, default off
+  int pawn_hist_weight = 1;  // additive weight / 4 (range 0..4), used only when PawnHist=1
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
@@ -67,13 +122,14 @@ struct SearchParams {
   int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
   int corr_cont2 = 0;    // continuation correction on the pair of the last two moves (not only the last one)
-  static constexpr int cont4 = 0;         // continuation history also on the move four plies back
+  int cont4 = 0;         // optional 4-ply continuation-history source, default off; requires ContHist
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
+  int diag_root_trace = 0;  // emit bounded root-move ordering/search effort records through UCI info string
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
@@ -135,7 +191,8 @@ class Search {
   Evaluator ev_;
 
  private:
-  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1);
+  friend struct SearchTestAccess;
+  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1, bool excluded_line = false);
   int qsearch(int alpha, int beta, int ply, int known_check = -1);
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
@@ -143,12 +200,16 @@ class Search {
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
+  std::size_t pawn_history_base() const;
+  std::size_t pawn_history_index(int piece_type, int to) const;
   void update_correction(int ply, int diff, int depth);
   void update_cont(int ply, int piece, int to, int bonus);
   void check_limits();
   std::int64_t elapsed_ms() const;
   std::uint64_t nps() const;
 
+  InfoFn trace_info_;  // active only for a search with DiagRootTrace=1; cleared before run() returns
+  std::uint32_t trace_records_ = 0;  // hard cap for opt-in root trace output per search
   Position pos_;
   std::vector<U64> keys_;  // game history + search path, including the current position
   int root_index_ = 0;     // index of the root position in keys_
@@ -163,13 +224,15 @@ class Search {
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
+  std::vector<std::int16_t> low_ply_history_;  // allocated only when enabled; [ply 0/1][side][from][to], 32 KiB per Search
+  std::vector<std::int16_t> pawn_history_;  // allocated only when enabled; [side][256 pawn buckets][piece type][to], 384 KiB/Search
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]
   std::int16_t corr_cont_[12][64] = {};
   std::int16_t corr_minor_[2][CORR_SIZE] = {};
   std::int16_t corr_major_[2][CORR_SIZE] = {};
-  std::vector<std::int16_t> corr_cont2_ = std::vector<std::int16_t>(12 * 64 * 12 * 64, 0);
+  std::vector<std::int16_t> corr_cont2_;  // allocated only when CorrCont2 is active in legacy CorrHist mode
   int stack_piece_[MAX_PLY + 2] = {};  // piece moved to reach each ply (NO_PIECE: root / null move)
   int stack_to_[MAX_PLY + 2] = {};
   bool cutnode_[MAX_PLY + 2] = {};     // expected cut node (parity of the null-window chain; false at the root and in PV nodes)
@@ -177,7 +240,7 @@ class Search {
   Move excluded_[MAX_PLY + 2];         // move excluded at this ply (singular-extension verification search)
   int stack_eval_[MAX_PLY + 2] = {};   // static evaluation per ply (-VALUE_INF in check)
   Move root_pv_move_;
-  std::uint64_t root_move_nodes_[64 * 64] = {};  // nodes spent below each root move in the current iteration
+  std::uint64_t root_move_nodes_[detail::ROOT_EFFORT_SIZE] = {};  // exact move key, including promotion kind
   Move prev_best_;
   int stable_iters_ = 0;
   int threat_from_[MAX_PLY + 2] = {}, threat_to_[MAX_PLY + 2] = {};  // confirmed null-move threat at this ply (to = -1: none)

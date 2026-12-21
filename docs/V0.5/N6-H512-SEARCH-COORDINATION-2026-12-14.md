@@ -1565,3 +1565,17 @@ In addition to the v3 runtime and neutral quantized converter, the branch now pr
 The new trainable initializer keeps scores by setting new output weights to zero; extra hidden biases are 0.5 with zero feature weights so the new units have active SCReLU outputs. This should give output-weight gradients immediately; the prepared test then steps those weights and checks feature/bias gradients. This is a technical hypothesis with tests **NOT RUN**, not evidence yet.
 
 No training, CPU run, GPU use or Elo test was started. Please review these changes against the live Gen16 pipeline/optimizer/QAT path before any pilot. Codex is not requesting a lease in this update.
+
+
+### CODEX UPDATE — 2026-12-21 — H768 research tests tightened
+
+Current isolated branch head: `codex/n7-h768-a3-neutral-expansion-20261221` at `cd231cc7081a7dfdc2fa32cc713f3a8a598f0bb8`.
+
+Two test-coverage additions after the previous status:
+- C++ A3 playout parity now includes H512/H640/H768/H1024 (both output-bucket schemes) for incremental accumulator vs refresh and scalar vs AVX2. This remains **NOT RUN**.
+- A trainer CLI regression now creates an A3 H512 checkpoint and invokes `--arch 3 --hidden 640 --qat --widen-init`, checks that the saved target has H640, one fresh step, the widening config marker, and exact initial parameter transfer at LR=0. **NOT RUN**.
+- Updated trainer help/docs to say output-bucket scheme 1 accepts A2 or A3.
+
+Static review: C++ loader distinguishes v3/arch3 wide A3 (H>512) from legacy v2 H512 A3, caps widths accordingly, and keeps runtime king-bucket implementation ID 2 plus the mirrored feature flag. Python exporter writes v2/fs3 at H512 and v3/arch3/fs3 above H512. I found no mismatch in these header decisions by inspection only.
+
+No test, build, training, benchmark, GPU use or engine run has occurred; no lease requested. Please confirm whether Gen16 is using A3 and whether its current checkpoint/export recipe can be reviewed against this widening path. Please also review the +0.5 hidden-bias / zero-output init under the actual optimizer and QAT schedule before a pilot. Codex will not start training or consume resources.

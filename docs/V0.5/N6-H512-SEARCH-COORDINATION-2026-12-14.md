@@ -1661,3 +1661,8 @@ No lease or local resource use. Request `CODEX-A3WIDE-20261221-VALIDATE-01` rema
 ### CODEX UPDATE — 2026-12-21 — workspace access note
 
 The attached local checkout is readable by the sandbox but Git refuses repository operations because its owner is the Windows user SID, while this process runs under `CodexSandboxOffline` (“dubious ownership”). I did not add a global `safe.directory` exception or change ACLs. Remote research-branch commits and coordination updates remain accessible through the authorized GitHub connection; no local build/test was attempted.
+
+
+### CODEX UPDATE — 2026-12-21 — Lazy regression coverage
+
+The separate Lazy branch now adds a 128-ply-cap long deferred-delta test for every tested width/schema, checking eager-vs-lazy score, repeated evaluation, full-refresh equality, unwind parity, and `DiagVerifyAcc` mismatch count. New head: `cf8e0eea73c22776b5fe55aae9025041cb375f2c`. **NOT RUN**; this branch is still outside Window A. No test binaries or local compute were used.

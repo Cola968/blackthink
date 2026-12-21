@@ -197,7 +197,7 @@ void Search::update_correction(int ply, int diff, int depth) {
     upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 
-void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
+void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool all_captures_see_ge0) const {
   // The pawn structure is constant for this move list. Compute its bucket only if a quiet move actually needs it.
   std::size_t pawn_base = 0;
   bool pawn_base_ready = false;
@@ -211,7 +211,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       const int mvv_score = PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 +
                             (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
       const int history_bonus = params.capt_hist ? capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8 : 0;
-      const bool losing_see = params.bad_capt_order && !m.is_promo() && !see_ge(pos_, m, 0);
+      const bool losing_see = params.bad_capt_order && !m.is_promo() && !all_captures_see_ge0 && !see_ge(pos_, m, 0);
       s = detail::capture_order_score(mvv_score, history_bonus, losing_see, params.bad_capt_order);
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
@@ -342,10 +342,14 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   // so checking captures are never pruned by SEE or delta pruning. Evaluated lazily, only for captures that would otherwise be pruned.
   // N6 (narrowed after measurement: exempting every checking capture cost +21 % nodes): only a capture that is checkmate is exempt.
   auto gives_mate = [&](Move m) { if(!pos_.gives_check(m))return false; Undo cu; pos_.make(m, cu); const bool c = !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
+  bool all_captures_see_ge0 = !in_check;
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
+    const bool see_non_losing = m.is_capture() && see_ge(pos_, m, 0);
+    const bool mate_escape = m.is_capture() && !see_non_losing && kQCheck && gives_mate(m);
+    if (m.is_capture() && (see_non_losing || mate_escape)) {
+      if (!see_non_losing) all_captures_see_ge0 = false;
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
@@ -357,7 +361,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   int scores[256];
-  score_moves(l, scores, ply, tt_move);
+  score_moves(l, scores, ply, tt_move, params.see_order_reuse && all_captures_see_ge0);
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Undo u;

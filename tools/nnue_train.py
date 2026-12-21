@@ -148,10 +148,19 @@ def decode(rec, arch=1, scheme=0):
         osq = sq ^ (56 * persp.unsqueeze(1))
         if arch == 1:
             return torch.where(valid, rel * 384 + typ * 64 + osq, torch.full_like(code, PAD))
+        if arch not in (2, 3):
+            raise ValueError("unsupported NNUE feature architecture")
         own_king = valid & (typ == 5) & (color == persp.unsqueeze(1))
         ksq = (own_king.long() * sq).sum(1)                       # exactly one own king in every legal position
         ko = ksq ^ (56 * persp)
-        bucket = ((ko >> 3) >> 1) * 2 + ((ko & 7) >> 2)           # 4 rank pairs x 2 board halves; no mirroring (exact A1 widening)
+        if arch == 3:                                              # BT-A3: horizontal mirror around the perspective king
+            mirror = (ko & 7) >= 4
+            file = ko & 7
+            folded_file = torch.where(mirror, 7 - file, file)
+            bucket = ((ko >> 3) >> 1) * 2 + (folded_file >> 1)
+            osq = torch.where(mirror.unsqueeze(1), osq ^ 7, osq)
+        else:
+            bucket = ((ko >> 3) >> 1) * 2 + ((ko & 7) >> 2)       # BT-A2: rank pair x board half
         f = bucket.unsqueeze(1) * 768 + rel * 384 + typ * 64 + osq
         return torch.where(valid, f, torch.full_like(code, PAD_KB))
 
@@ -172,7 +181,7 @@ class BTNet(torch.nn.Module):
         g = torch.Generator().manual_seed(seed)
         self.hidden = hidden
         self.arch, self.scheme = arch, scheme
-        nf = NUM_FEATURES_KB if arch == 2 else NUM_FEATURES
+        nf = NUM_FEATURES_KB if arch in (2, 3) else NUM_FEATURES
         self.nf = self.pad = nf
         self.qat = qat
         self.residual = residual  # prediction = classical evaluation + net (experiment H); the exported net is only the residual
@@ -224,6 +233,33 @@ def widen_to_kb(state):
     out = dict(state)
     out["ft.weight"] = torch.cat([w[:NUM_FEATURES].repeat(KING_BUCKETS, 1), w[NUM_FEATURES:]], dim=0)
     return out
+
+def widen_a3_state(state, target_hidden):
+    """Function-preserving H512 BT-A3 checkpoint widening.
+
+    Added feature rows and biases copy deterministic donor neurons so their SCReLU
+    activations are available. Their output weights are zero, so the exported
+    score is unchanged, while output-weight gradients can be nonzero immediately.
+    After those weights move, added feature-row/bias gradients can flow too.
+    """
+    old_ft, old_b0, old_w1, old_b1 = (state[k] for k in ("ft.weight", "b0", "w1", "b1"))
+    old_h = old_b0.shape[0]
+    if old_h != 512 or target_hidden <= old_h or target_hidden > 1024 or target_hidden % 16:
+        raise ValueError("A3 widening requires H512 source and a wider H<=1024 multiple of 16")
+    if old_ft.shape != (NUM_FEATURES_KB + 1, old_h) or old_w1.shape != (BUCKETS, 2 * old_h):
+        raise ValueError("source checkpoint is not a BT-A3 H512 model")
+    ft = old_ft.new_zeros((NUM_FEATURES_KB + 1, target_hidden))
+    ft[:, :old_h] = old_ft
+    b0 = old_b0.new_zeros((target_hidden,))
+    b0[:old_h] = old_b0
+    for i in range(old_h, target_hidden):
+        donor = (i - old_h) % old_h
+        ft[:NUM_FEATURES_KB, i] = old_ft[:NUM_FEATURES_KB, donor]
+        b0[i] = old_b0[donor]
+    w1 = old_w1.new_zeros((BUCKETS, 2 * target_hidden))
+    w1[:, :old_h] = old_w1[:, :old_h]
+    w1[:, target_hidden:target_hidden + old_h] = old_w1[:, old_h:]
+    return {"ft.weight": ft, "b0": b0, "w1": w1, "b1": old_b1.clone()}
 
 
 def targets(d, lam):

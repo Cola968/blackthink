@@ -361,7 +361,8 @@ void Uci::cmd_go(std::istringstream& is) {
     for (auto& h : helpers_) h->stop = true;  // main finished (time, depth, stop): every helper aborts at its next check
     for (auto& w : workers) w.join();
     if (search_.params.staged_picker)
-      send("info string staged_quiet_scores_avoided " + std::to_string(r.staged_quiet_scores_avoided));
+      send("info string staged_quiet_scores_avoided " + std::to_string(r.staged_quiet_scores_avoided) +
+           " staged_picker_comparisons_avoided " + std::to_string(r.staged_picker_comparisons_avoided));
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));

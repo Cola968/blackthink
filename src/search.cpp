@@ -284,18 +284,24 @@ void Search::apply_params() {
       lmr16_[d][m] = (d == 0 || m == 0) ? 0 : int(16.0 * (base + std::log(double(d)) * std::log(double(m)) / div));
 }
 
-// Selection sort step: moves the best remaining move to index i.
-static void partition_staged(MoveList& l, int* scores) {
-  // Stable partition keeps equal-score tie order while placing already-scored stages
-  // before ordinary quiets. Their score bands are disjoint: PV/capture/promotion/killer
-  // scores exceed the bounded quiet-history range.
+// Only TT/PV, promotions and killers have score bands that are guaranteed to
+// dominate every ordinary capture/quiet score. Captures must remain interleaved
+// with quiet history: MVV-LVA capture scores are not guaranteed to exceed history.
+static bool staged_priority(Move m, Move first, Move killer0, Move killer1) {
+  return m == first || m.is_promo() || m == killer0 || m == killer1;
+}
+
+// Stable partition preserves the original order within the provably dominant prefix
+// and the unsorted tail. Once that prefix is consumed, score all deferred quiets and
+// run the original full-range selection across captures and quiets together.
+static void partition_staged(MoveList& l, int* scores, Move first, Move killer0, Move killer1) {
   MoveList ordered;
   int ordered_scores[256];
   int out = 0;
   for (int pass = 0; pass < 2; ++pass) {
     for (int i = 0; i < l.n; ++i) {
-      const bool known = scores[i] != detail::STAGED_UNSCORED_QUIET;
-      if (known != (pass == 0)) continue;
+      const bool priority = staged_priority(l.m[i], first, killer0, killer1);
+      if (priority != (pass == 0)) continue;
       ordered.add(l.m[i]);
       ordered_scores[out++] = scores[i];
     }
@@ -403,12 +409,18 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   const bool staged = params.staged_picker && params.bad_capt_order == 0;
   score_moves(l, scores, ply, tt_move, staged);
   int known_scores = 0;
+  int deferred_quiets = 0;
   if (staged) for (int i = 0; i < l.n; ++i) {
-    if (scores[i] == detail::STAGED_UNSCORED_QUIET) ++staged_quiet_scores_deferred_;
-    else ++known_scores;
+    if (scores[i] == detail::STAGED_UNSCORED_QUIET) {
+      ++staged_quiet_scores_deferred_;
+      ++deferred_quiets;
+    } else if (staged_priority(l.m[i], tt_move, killers_[ply][0], killers_[ply][1])) {
+      ++known_scores;
+    }
   }
-  bool staged_quiets_ready = !staged || known_scores == l.n;
-  if (staged && known_scores > 0 && known_scores < l.n) partition_staged(l, scores);
+  bool staged_quiets_ready = !staged || deferred_quiets == 0;
+  if (staged && known_scores > 0 && known_scores < l.n)
+    partition_staged(l, scores, tt_move, killers_[ply][0], killers_[ply][1]);
   for (int i = 0; i < l.n; ++i) {
     if (!staged_quiets_ready && known_scores == 0) {
       score_staged_quiets(l, scores, i, ply, false);
@@ -709,12 +721,18 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   const bool staged = params.staged_picker && params.bad_capt_order == 0;
   score_moves(l, scores, ply, first, staged);
   int known_scores = 0;
+  int deferred_quiets = 0;
   if (staged) for (int q = 0; q < l.n; ++q) {
-    if (scores[q] == detail::STAGED_UNSCORED_QUIET) ++staged_quiet_scores_deferred_;
-    else ++known_scores;
+    if (scores[q] == detail::STAGED_UNSCORED_QUIET) {
+      ++staged_quiet_scores_deferred_;
+      ++deferred_quiets;
+    } else if (staged_priority(l.m[q], first, killers_[ply][0], killers_[ply][1])) {
+      ++known_scores;
+    }
   }
-  bool staged_quiets_ready = !staged || known_scores == l.n;
-  if (staged && known_scores > 0 && known_scores < l.n) partition_staged(l, scores);
+  bool staged_quiets_ready = !staged || deferred_quiets == 0;
+  if (staged && known_scores > 0 && known_scores < l.n)
+    partition_staged(l, scores, first, killers_[ply][0], killers_[ply][1]);
   if (params.threat_ordering && threat_to_[ply] >= 0)
     for (int q = 0; q < l.n; ++q) if (scores[q] != detail::STAGED_UNSCORED_QUIET && !(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 

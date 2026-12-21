@@ -237,6 +237,8 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
 void Search::apply_params() {
+  if (params.lmr_diag && lmr_diag_.size() != 16) lmr_diag_.assign(16, LmrDiagBucket{});
+  else if (!params.lmr_diag && !lmr_diag_.empty()) std::vector<LmrDiagBucket>().swap(lmr_diag_);
   const bool cont_active = params.cont_hist != 0;
   const std::size_t cont_tables = params.cont4 ? 3 : 2;
   const std::size_t cont_entries = cont_tables * 12 * 64 * 12 * 64;
@@ -727,8 +729,24 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       }
     }
     // Apply shared post-calculation modifiers once, after either integer or fractional LMR.
+    const int initial_lmr_reduction = r;
     r = detail::finalize_lmr_reduction(r, params.threat_lmr, threat_move,
                                        params.guard_root_lmr, ply == 0, params.diag_no_lmr);
+    int lmr_diag_index = -1;
+    if (params.lmr_diag && r > 0 && lmr_diag_.size() == 16) {
+      const int db = depth <= 3 ? 0 : depth <= 5 ? 1 : depth <= 8 ? 2 : 3;
+      const int mb = i <= 3 ? 0 : i <= 7 ? 1 : i <= 15 ? 2 : 3;
+      lmr_diag_index = db * 4 + mb;
+      auto& stats = lmr_diag_[std::size_t(lmr_diag_index)];
+      ++stats.reduced;
+      stats.initial_reduction_plies += std::uint64_t(initial_lmr_reduction);
+      stats.final_reduction_plies += std::uint64_t(r);
+      stats.pv += pv_node;
+      stats.cut += cutnode_[ply] && !pv_node;
+      stats.improving += improving;
+      stats.history_positive += hist_score > 0;
+      stats.history_negative += hist_score < 0;
+    }
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];
@@ -745,6 +763,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       prior_red_[ply + 1] = 0;
       int confirm_depth = depth - 1 + ext;
       if (s > alpha && r > 0 && !stop) {
+        if (lmr_diag_index >= 0) ++lmr_diag_[std::size_t(lmr_diag_index)].fail_high;
         // Only ordinary late quiet moves with a meaningful initial reduction.
         // Never change root, checks, singular extensions, low-material or near-mate searches.
         if (params.post_lmr && ply > 0 && !has_excl && !pv_node && depth >= 5 && r >= 2 &&
@@ -761,19 +780,24 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
           }
         }
         if (trace_root) { ++re_searches; final_search_depth = confirm_depth; }
+        if (lmr_diag_index >= 0) ++lmr_diag_[std::size_t(lmr_diag_index)].researches;
         s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
         // A shallow trial is not sufficient to accept a fail-high: confirm at normal depth.
         if (confirm_depth < depth - 1 + ext && s > alpha && !stop) {
           confirm_depth = depth - 1 + ext;
           if (trace_root) { ++re_searches; final_search_depth = confirm_depth; }
+          if (lmr_diag_index >= 0) ++lmr_diag_[std::size_t(lmr_diag_index)].researches;
           s = -negamax(confirm_depth, -alpha - 1, -alpha, ply + 1, gives_check, excluded_line || has_excl);
         }
       }
       if (s > alpha && s < beta && !stop) {
         if (trace_root) { ++re_searches; final_search_depth = confirm_depth; }
+        if (lmr_diag_index >= 0) ++lmr_diag_[std::size_t(lmr_diag_index)].researches;
         s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
       }
     }
+    if (lmr_diag_index >= 0 && s > alpha)
+      ++lmr_diag_[std::size_t(lmr_diag_index)].confirmed_fail_high;
     keys_.pop_back();
     pos_.unmake(m, u);
     ev_.pop();
@@ -1046,6 +1070,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
   }
   res.nodes = nodes_;
+  if (params.lmr_diag) res.lmr_diag = lmr_diag_;
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];
   trace_info_ = {};

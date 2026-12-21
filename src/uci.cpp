@@ -364,7 +364,8 @@ void Uci::cmd_go(std::istringstream& is) {
       for (std::size_t i = 0; i < r.lmr_diag.size(); ++i) {
         const auto& d = r.lmr_diag[i];
         if (!d.reduced) continue;
-        send("info string lmr_diag bucket " + std::to_string(i) +
+        send("info string lmr_diag depth_group " + std::to_string(i / 4) +
+             " move_group " + std::to_string(i % 4) +
              " reduced " + std::to_string(d.reduced) +
              " fail_high " + std::to_string(d.fail_high) +
              " researches " + std::to_string(d.researches) +

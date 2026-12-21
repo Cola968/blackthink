@@ -38,6 +38,7 @@ struct UciTestAccess {
   static int diag_no_nmp(const Uci& uci) { return uci.search_.params.diag_no_nmp; }
   static int diag_no_ttcut(const Uci& uci) { return uci.search_.params.diag_no_ttcut; }
   static int cont4(const Uci& uci) { return uci.search_.params.cont4; }
+  static int lmr_diag(const Uci& uci) { return uci.search_.params.lmr_diag; }
   static int final_lmr_reduction(const Uci& uci) {
     return detail::finalize_lmr_reduction(3, false, false, false, false, uci.search_.params.diag_no_lmr);
   }
@@ -116,7 +117,8 @@ int main() {
             has(out, "option name ContHist4 type spin default 0") &&
             has(out, "option name LowPlyHist type spin default 0") &&
             has(out, "option name PawnHist type spin default 0") &&
-            has(out, "option name PawnHistWeight type spin default 1"),
+            has(out, "option name PawnHistWeight type spin default 1") &&
+            has(out, "option name LmrDiag type spin default 0"),
         "new isolated search options are advertised disabled by default");
   uci.command("setoption name Hash value 32");
   uci.command("setoption name Clear Hash");
@@ -128,6 +130,11 @@ int main() {
   check(UciTestAccess::cont4(uci) == 1, "ContHist4 UCI option enables four-ply context");
   uci.command("setoption name ContHist4 value 0");
   check(UciTestAccess::cont4(uci) == 0, "ContHist4 UCI option restores two-table mode");
+  uci.command("setoption name LmrDiag value 1");
+  check(UciTestAccess::lmr_diag(uci) == 1, "LmrDiag UCI option reaches the search");
+  uci.command("setoption name LmrDiag value 0");
+  check(UciTestAccess::lmr_diag(uci) == 0, "LmrDiag restores the default");
+
   uci.command("setoption name DiagNoNMP value 1");
   uci.command("setoption name DiagNoTTCut value 1");
   check(UciTestAccess::diag_no_nmp(uci) == 1 && UciTestAccess::diag_no_ttcut(uci) == 1,

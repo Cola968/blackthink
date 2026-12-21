@@ -128,6 +128,44 @@ struct SearchTestAccess {
            a.depth == b.depth && a.nodes == b.nodes && a.pv == b.pv;
   }
 
+
+  static bool staged_qsearch_evasion_parity() {
+    Position p;
+    if (!p.set_fen("4r1k1/8/8/8/8/8/8/4K2R w - - 0 1") || !p.in_check()) return false;
+    MoveList legal;
+    generate_legal(p, legal);
+    if (legal.n < 2) return false;
+    Search eager(1), staged(1);
+    staged.params.staged_picker = 1;
+    staged.apply_params();
+    eager.pos_ = staged.pos_ = p;
+    eager.keys_.push_back(p.key());
+    staged.keys_.push_back(p.key());
+    eager.stop = staged.stop = false;
+    const int a = eager.qsearch(-VALUE_INF, VALUE_INF, 0, -1);
+    const int b = staged.qsearch(-VALUE_INF, VALUE_INF, 0, -1);
+    return a == b && eager.nodes_ == staged.nodes_ && eager.stop == false && staged.stop == false;
+  }
+
+  static bool staged_underpromotion_parity() {
+    Position p;
+    if (!p.set_fen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1")) return false;
+    MoveList legal;
+    generate_legal(p, legal);
+    int promotions = 0;
+    for (Move m : legal) promotions += m.is_promo();
+    if (promotions != 4) return false;
+    Search eager(1), staged(1);
+    staged.params.staged_picker = 1;
+    staged.apply_params();
+    Limits lim; lim.nodes = 12000;
+    eager.stop = staged.stop = false;
+    const SearchResult a = eager.run(p, {}, lim);
+    const SearchResult b = staged.run(p, {}, lim);
+    return a.nodes > 0 && b.nodes > 0 && a.best == b.best && a.score == b.score &&
+           a.depth == b.depth && a.nodes == b.nodes && a.pv == b.pv;
+  }
+
   static bool max_ply_terminal(const std::string& fen, bool qsearch, int& score) {
     Search s;
     if (!s.pos_.set_fen(fen)) return false;
@@ -481,6 +519,11 @@ int main() {
             std::to_string(staged_positions) + " compared)");
   check(SearchTestAccess::staged_capture_promotion_parity(),
         "StagedPicker preserves ordering when a high-history quiet competes with a capture-promotion");
+
+  check(SearchTestAccess::staged_qsearch_evasion_parity(),
+        "StagedPicker preserves QSearch ordering and result in a check-evasion node");
+  check(SearchTestAccess::staged_underpromotion_parity(),
+        "StagedPicker preserves all four quiet underpromotion candidates in the root list");
 
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";

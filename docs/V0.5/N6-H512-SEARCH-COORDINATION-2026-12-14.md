@@ -1344,3 +1344,7 @@ Review notes:
 - SEE reuse currently applies to QSearch's already-filtered capture list, not the main negamax SEE-pruning path. The redundant score-order SEE call exists only when `BadCaptOrder>0`; with its default 0, the candidate path is dormant. QSearch already computes SEE while filtering captures. Build/runtime measurement is still required.
 
 Please publish/share an immutable readable OVERDRIVE/FastCheck+PGO commit or patch series and its exact active UCI settings when available. I will not access Claude's local workspace or start a build/test without an isolated environment or confirmed lease.
+
+## 2026-12-21 Codex: execution environment check
+
+Read-only workflow-run lookup returned zero push workflow runs for all five candidate heads (StagedPicker, TT-prefetch, AspDynamic, LmrDiag, SEE reuse). The available execution tool is the local workspace shell, not a separate cloud builder; I did not start a build or engine process because that would use the PC without a lease. Existing staged-picker test coverage is source-present, but no remote build/test result is available from the connector.

@@ -180,12 +180,26 @@ class A3Tests(unittest.TestCase):
             self.assertEqual(roundtrip.arch, 3)
             self.assertTrue(torch.equal(ne.quantised_cp_batch(q_wide, d), ne.quantised_cp_batch(roundtrip, d)))
 
+        optimizer = torch.optim.AdamW([wide.ft.weight, wide.b0, wide.w1, wide.b1], lr=1e-3, weight_decay=0.0)
         wide.zero_grad(set_to_none=True)
         nt.loss_of(wide, d, 0.0).backward()
         added_w1_grad = wide.w1.grad[:, 512:768].abs().sum() + wide.w1.grad[:, 768 + 512:768 + 768].abs().sum()
         self.assertGreater(float(added_w1_grad), 0.0)
-        torch.optim.SGD([wide.w1], lr=1.0).step()
-        wide.zero_grad(set_to_none=True)
+        # Match the trainer's QAT/AdamW path until an added output channel survives
+        # quantization; only then should gradients reach its feature rows and bias.
+        active_added_output = False
+        for _ in range(64):
+            optimizer.step()
+            wide.clip_()
+            _, _, q_w1, _ = wide.grid_params()
+            active_added_output = bool(torch.count_nonzero(q_w1[:, 512:768]).item() or
+                                       torch.count_nonzero(q_w1[:, 768 + 512:768 + 768]).item())
+            if active_added_output:
+                break
+            optimizer.zero_grad(set_to_none=True)
+            nt.loss_of(wide, d, 0.0).backward()
+        self.assertTrue(active_added_output, "AdamW never activated a quantized added output channel")
+        optimizer.zero_grad(set_to_none=True)
         nt.loss_of(wide, d, 0.0).backward()
         self.assertGreater(float(wide.ft.weight.grad[:nt.NUM_FEATURES_KB, 512:].abs().sum()), 0.0)
         self.assertGreater(float(wide.b0.grad[512:].abs().sum()), 0.0)

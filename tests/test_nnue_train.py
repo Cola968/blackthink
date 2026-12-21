@@ -170,6 +170,14 @@ class A3Tests(unittest.TestCase):
         q_parent = ne.quantise({k: parent_state[k] for k in ("ft.weight", "b0", "w1", "b1")}, arch=3)
         q_wide = ne.quantise({k: wide_state[k] for k in ("ft.weight", "b0", "w1", "b1")}, arch=3)
         self.assertTrue(torch.equal(ne.quantised_cp_batch(q_parent, d), ne.quantised_cp_batch(q_wide, d)))
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "wide-a3.bnn"
+            ne.write_btnn(q_wide, p)
+            image = p.read_bytes()
+            self.assertEqual(struct.unpack_from("<III", image, 4), (3, 3, 3))
+            roundtrip = ne.read_btnn(p)
+            self.assertEqual(roundtrip.arch, 3)
+            self.assertTrue(torch.equal(ne.quantised_cp_batch(q_wide, d), ne.quantised_cp_batch(roundtrip, d)))
 
         wide.zero_grad(set_to_none=True)
         nt.loss_of(wide, d, 0.0).backward()

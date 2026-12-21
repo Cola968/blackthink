@@ -10,7 +10,7 @@
     "oriented_square": "square (a1 = 0, h8 = 63) for the white perspective, square ^ 56 (vertical mirror) for the black perspective",
     "max_active_features": 32
   },
-  "hidden": {"initial": 128, "multiple_of": 16, "max": 512},
+  "hidden": {"initial": 128, "multiple_of": 16, "max": 1024},
   "activation": {"id": 1, "name": "SCReLU", "float": "clamp(x, 0, 1)^2", "quantised": "clamp(x_q, 0, QA)^2"},
   "output_buckets": {"count": 8, "selector": "(popcount(all pieces) - 2) / 4", "range_of_piece_count": [2, 32]},
   "quantisation": {"QA": 255, "QB": 64, "SCALE": 400,

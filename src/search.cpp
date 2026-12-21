@@ -288,7 +288,9 @@ void Search::apply_params() {
 // dominate every ordinary capture/quiet score. Captures must remain interleaved
 // with quiet history: MVV-LVA capture scores are not guaranteed to exceed history.
 static bool staged_priority(Move m, Move first, Move killer0, Move killer1) {
-  return m == first || (m.is_promo() && !m.is_capture()) || (!m.is_capture() && (m == killer0 || m == killer1));
+  // Captures also have a guaranteed score band above quiet history, promotions and killers.
+  // Keep them in the scored prefix so eager selection cannot be overtaken by a deferred quiet stage.
+  return m == first || m.is_capture() || m.is_promo() || (m == killer0 || m == killer1);
 }
 
 // Stable partition preserves the original order within the provably dominant prefix

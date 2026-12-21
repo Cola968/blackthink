@@ -177,7 +177,7 @@ def decode(rec, arch=1, scheme=0, *, need_classical=True):
 
 # ------------------------------------------------------------------ model
 class BTNet(torch.nn.Module):
-    def __init__(self, hidden, seed, qat=False, residual=False, arch=1, scheme=0):
+    def __init__(self, hidden, seed, qat=False, residual=False, arch=1, scheme=0, virtual=False):
         super().__init__()
         g = torch.Generator().manual_seed(seed)
         self.hidden = hidden
@@ -192,6 +192,16 @@ class BTNet(torch.nn.Module):
         self.b0 = torch.nn.Parameter(torch.zeros(hidden))
         self.w1 = torch.nn.Parameter(torch.randn(BUCKETS, 2 * hidden, generator=g) * (0.5 / math.sqrt(hidden)))
         self.b1 = torch.nn.Parameter(torch.zeros(BUCKETS))
+        self.virtual = bool(virtual)
+        if self.virtual:
+            if arch not in (2, 3): raise ValueError("virtual (factorised) features need a king-bucket arch (2 or 3)")
+            # training-only shared rows: effective row (bucket b, feature f) = ft[b*768+f] + vft[f]; folded into ft at export (tools/n7_fold_virtual.py), so the engine/format never change
+            self.vft = torch.nn.Parameter(torch.zeros(NUM_FEATURES, hidden))
+
+    def ft_weight(self):
+        """Effective feature-transformer weight (folded view). Without virtual features this is exactly ft.weight."""
+        if not self.virtual: return self.ft.weight
+        return torch.cat([self.ft.weight[:self.nf] + self.vft.repeat(KING_BUCKETS, 1), self.ft.weight[self.nf:]], dim=0)
 
     def grid_params(self):
         """(ft.weight, b0, w1, b1) on the export grids with straight-through gradients. The rounding decision is taken in float64
@@ -201,7 +211,7 @@ class BTNet(torch.nn.Module):
             k = torch.round(x.detach().double() * scale)
             return x + (k.to(x.dtype) / scale - x).detach()
 
-        return (fake_quant(self.ft.weight, QA), fake_quant(self.b0, QA), fake_quant(self.w1, QB),
+        return (fake_quant(self.ft_weight(), QA), fake_quant(self.b0, QA), fake_quant(self.w1, QB),
                 fake_quant(self.b1, QA * QA * QB))
 
     def forward(self, f_stm, f_nstm, bucket, qat=None, grid=None, teacher_width=0):
@@ -224,8 +234,13 @@ class BTNet(torch.nn.Module):
             return out
         if teacher_width:
             raise ValueError("teacher anchor requires QAT")
-        a = torch.clamp(self.ft(f_stm) + self.b0, 0, 1) ** 2
-        b = torch.clamp(self.ft(f_nstm) + self.b0, 0, 1) ** 2
+        if self.virtual:
+            fw = self.ft_weight()
+            a = torch.clamp(torch.nn.functional.embedding_bag(f_stm, fw, None, mode="sum", padding_idx=self.pad) + self.b0, 0, 1) ** 2
+            b = torch.clamp(torch.nn.functional.embedding_bag(f_nstm, fw, None, mode="sum", padding_idx=self.pad) + self.b0, 0, 1) ** 2
+        else:
+            a = torch.clamp(self.ft(f_stm) + self.b0, 0, 1) ** 2
+            b = torch.clamp(self.ft(f_nstm) + self.b0, 0, 1) ** 2
         h = torch.cat([a, b], dim=1)
         return (h * self.w1[bucket]).sum(1) + self.b1[bucket]  # "out"; centipawns = out * SCALE
 
@@ -233,6 +248,7 @@ class BTNet(torch.nn.Module):
     def clip_(self):
         self.ft.weight.clamp_(-CLIP, CLIP)
         self.ft.weight[self.pad].zero_()
+        if self.virtual: self.vft.clamp_(-CLIP, CLIP)
         self.b0.clamp_(-CLIP, CLIP)
         self.w1.clamp_(-CLIP, CLIP)
 
@@ -470,6 +486,11 @@ def train(args):
         cfg["warmup_steps"] = args.warmup_steps
     if getattr(args, "load_init_optimizer", False):
         cfg["load_init_optimizer"] = True
+    if getattr(args, "virtual_features", False):
+        if args.arch not in (2, 3) or args.residual or args.freeze_teacher_hidden: raise SystemExit("--virtual-features: only plain king-bucket training (arch 2/3, no residual, no frozen teacher prefix)")
+        cfg["virtual_features"] = True
+    if getattr(args, "ema", 0.0) > 0:
+        cfg["ema"] = args.ema
     if frozen_width:
         cfg.update(freeze_teacher_hidden=frozen_width, teacher_bnn_sha256=teacher_sha,
                    teacher_anchor=args.teacher_anchor, teacher_drift_cp=args.teacher_drift_cp,
@@ -517,8 +538,8 @@ def train(args):
     torch.manual_seed(args.seed)
     if args.arch == 1 and args.bucket_scheme != 0:
         raise SystemExit("bucket scheme 1 needs --arch 2")
-    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme).to(device)
-    opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
+    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme, virtual=getattr(args, "virtual_features", False)).to(device)
+    opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1] + ([net.vft] if net.virtual else []), lr=args.lr, weight_decay=args.weight_decay)
     step = 0
     ck = out / "checkpoint.pt"
     if ck.exists():
@@ -547,6 +568,8 @@ def train(args):
             model_state = widen_to_kb(model_state)
         if want == "BT-A3" and init_cfg.get("arch") == "BT-A2":
             model_state = mirror_init_from_a2(model_state)   # approximate warm start, NOT function preserving (see docstring)
+        if net.virtual and "vft" not in model_state:
+            model_state = dict(model_state); model_state["vft"] = torch.zeros(NUM_FEATURES, args.hidden, device=model_state["ft.weight"].device)   # function-preserving start (virtual rows = 0)
         net.load_state_dict(model_state, strict=True)
         print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
         if getattr(args, "load_init_optimizer", False):
@@ -568,10 +591,24 @@ def train(args):
         with open(metrics, "a") as f:
             f.write(json.dumps(rec, sort_keys=True) + "\n")
 
+    ema = None
+    if getattr(args, "ema", 0.0) > 0:
+        ema = state["ema"] if (ck.exists() and "ema" in state) else {k: v.detach().clone() for k, v in net.state_dict().items()}
+        ema = {k: v.to(device) for k, v in ema.items()}
+
+    def ema_update():
+        d = args.ema
+        with torch.no_grad():
+            for k, v in net.state_dict().items(): ema[k].mul_(d).add_(v.detach(), alpha=1 - d)
+
+    def val_ema():
+        backup = {k: v.detach().clone() for k, v in net.state_dict().items()}
+        net.load_state_dict(ema); v = evaluate_split(net, val_data, args.wdl_lambda, device); net.load_state_dict(backup); return v
+
     def save():
         if frozen is not None:
             frozen.verify()
-        atomic_save({"model": net.state_dict(), "optimizer": opt.state_dict(), "step": step, "config": cfg}, ck)
+        atomic_save({"model": net.state_dict(), "optimizer": opt.state_dict(), "step": step, "config": cfg, **({"ema": ema} if ema is not None else {})}, ck)
 
     best_val = math.inf
     if args.save_best and (out / "best.pt").exists():
@@ -634,6 +671,7 @@ def train(args):
             frozen.mask_grads()
         opt.step()
         net.clip_()
+        if ema is not None: ema_update()
         if frozen is not None:
             frozen.restore()
         step += 1
@@ -656,6 +694,10 @@ def train(args):
             log({"step": step, "epoch": epoch + 1, "val_loss": vl,
                  **({"teacher_guard": guard} if guard is not None else {})})
             print(f"epoch {epoch + 1}/{args.epochs}: val_loss {vl:.6f} (step {step}, {time.time() - t0:.0f} s)", flush=True)
+            if ema is not None:
+                ve = val_ema(); log({"step": step, "epoch": epoch + 1, "val_loss_ema": ve}); print(f"  ema val_loss {ve:.6f}", flush=True)
+                atomic_save({"model": {k: v.detach().cpu() for k, v in ema.items()}, "step": step, "val_loss": ve, "config": cfg}, out / "ema-last.pt")
+                if getattr(args, "save_every_epoch", False): atomic_save({"model": {k: v.detach().cpu() for k, v in ema.items()}, "step": step, "val_loss": ve, "config": cfg}, out / f"epoch-{epoch + 1:02d}-ema.pt")
             save()
             if getattr(args, "save_every_epoch", False):
                 atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg}, out / f"epoch-{epoch + 1:02d}.pt")
@@ -711,6 +753,8 @@ def main():
     p.add_argument("--warmup-steps", type=int, default=0, help="linear lr warmup over the first N steps (0 = off, unchanged behaviour)")
     p.add_argument("--save-every-epoch", action="store_true", help="also keep epoch-XX.pt (model, step, val_loss) after every epoch for later fixed-node selection")
     p.add_argument("--load-init-optimizer", action="store_true", help="with --init-checkpoint: also load AdamW moments if the checkpoint has them (checkpoint.pt does, best.pt does not); schedule and step stay fresh")
+    p.add_argument("--virtual-features", action="store_true", help="BT-A2/A3 only: training-only shared feature rows (factorisation); fold with tools/n7_fold_virtual.py before export. Default off")
+    p.add_argument("--ema", type=float, default=0.0, help="exponential moving average of the weights with this decay per step (e.g. 0.9999); keeps ema-last.pt (+ epoch-XX-ema.pt with --save-every-epoch) and logs val_loss_ema. Default off")
     p.add_argument("--stop-after-steps", type=int, default=0, help="testing: stop (with checkpoint) after this global step")
     train(p.parse_args())
 

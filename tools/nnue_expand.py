@@ -39,6 +39,8 @@ def _parse(data: bytes):
         raise ValueError("unsupported BT-A3 dimensions or activation")
     if (qa, qb, scale) != (QA, QB, SCALE) or flags not in (0, 1):
         raise ValueError("unsupported quantisation constants or output bucket scheme")
+    if hidden < 16 or hidden % 16:
+        raise ValueError("hidden width must be a positive multiple of 16")
     if (version == OLD_VERSION and hidden > 512) or (version == WIDE_VERSION and not 512 < hidden <= MAX_HIDDEN):
         raise ValueError("hidden width is outside the range for this BT-A3 format version")
     if hidden != 512 and version == OLD_VERSION:

@@ -152,6 +152,7 @@ def _blockers(L, me, now, cap, fair_s):
     for t in _tickets(L):
         if t['seq'] >= me['seq']: break
         if fair_blocked and t['kind'] == 'cpu_tc': continue
+        if me.get('jump') and t['kind'] == 'cpu_tc': continue
         if _conflict(t, me, cap, pol): out.append(dict(what='ticket', kind=t['kind'], pid=t['pid'], owner=t.get('owner'), note=t.get('note', '')))  # strict FIFO among conflicting tickets
     if me['kind'] == 'cpu_tc':  # fairness: other work that queued during/after the last TC lease gets a window of fair_s - ONLY while such a ticket is still waiting (2026-12-21: a withdrawn Lichess request had blocked the idle machine for 20 min)
         st = _state(L); rel = st.get('last_tc_release', 0)
@@ -211,13 +212,13 @@ class WaitReporter:
         s.exceeded = False; s.last = None
 
 
-def acquire(R, kind, units=None, timeout=None, pid=None, owner='other', note='', max_hold=None, cap=None, poll=0.5, fair_s=FAIR_S, hb_ttl=None, on_wait=None, wait_every=10.0):
-    """Returns lease dict or None on timeout/cancel. pid defaults to own pid (heartbeat required, see heartbeat()); a foreign pid gives hb_ttl=0.
+def acquire(R, kind, units=None, timeout=None, pid=None, owner='other', note='', max_hold=None, cap=None, poll=0.5, fair_s=FAIR_S, hb_ttl=None, on_wait=None, wait_every=10.0, jump=False):
+    """jump=True (Lichess controller only): ignore WAITING cpu_tc tickets in the FIFO check (leases still conflict). Returns lease dict or None on timeout/cancel. pid defaults to own pid (heartbeat required, see heartbeat()); a foreign pid gives hb_ttl=0.
     on_wait(me, blockers, waited_s) is called (outside the mutex) at the first failed grant and then every wait_every s while waiting; a truthy return
     cancels the request (ticket removed, returns None) - used by the orchestrator to honour PAUSE/STOP and to keep its heartbeat while it waits."""
     L = _dirs(R); cap = cap or cap_default(); pid = pid or os.getpid(); now = time.time()
     me = dict(kind=kind, pid=pid, owner=owner, units=min(units_of(kind, units, cap), cap), start=now, hb=now, note=note, max_hold=max_hold,
-              hb_ttl=(HB_TTL if pid == os.getpid() else 0) if hb_ttl is None else hb_ttl, cap=cap)
+              hb_ttl=(HB_TTL if pid == os.getpid() else 0) if hb_ttl is None else hb_ttl, cap=cap, jump=bool(jump))
     lp = L / f'{kind}.{pid}.json'
     if me['units'] == 0:  # light: never blocks
         _write(lp, me); return me

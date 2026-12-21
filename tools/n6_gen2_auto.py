@@ -654,8 +654,11 @@ class Auto:
     # generation >= 12 recipes carry their own 'prev' (c0/v1/v3: 4, v2: 2) -> a second pool directory pack-auto-<k>-train-p2 is built for v2.
     def pool_packs(s, k, G, prev):
         packs = [G['pack']]
+        xf = s.R / 'auto' / f'POOL_EXCLUDE_{k}'   # optional (owner, e.g. Gen15 depth isolation): comma-separated earlier generations that must NOT enter this generation's pool
+        excl = {int(x) for x in xf.read_text().replace(',', ' ').split() if x.strip().isdigit()} if xf.exists() else set()
         for j in range(k - 1, 4, -1):
             if len(packs) > prev: break
+            if j in excl: continue
             pj = s.st['gens'].get(str(j), {}).get('pack')
             if pj and Path(pj, 'manifest.json').exists(): packs.append(pj)
         return packs
@@ -701,6 +704,12 @@ class Auto:
         recs = [dict(base, tag='c0'), dict(base, tag='v1', lr=1e-4), dict(base, tag='v2', prev=2, epochs=ep2), dict(base, tag='v3', lam=0.1)]
         recs = [{'tag': r['tag'], **{kk: r[kk] for kk in ('init', 'lam', 'lr', 'epochs', 'prev')}} for r in recs]
         if k % 4 == 0 and k >= 16: recs += [{'tag': '', 'init': 'p16', 'lam': 0.25}, {'tag': 'f', 'init': 'p16', 'lam': 0.0}]
+        steps_ref = s.st['gens'].get('14', {}).get('recipe_audit', {}).get('steps_c0', 69220)   # optional tag 'c0s': c0 with epochs scaled to the SAME number of optimizer steps as Gen14 c0 (rows/steps control for depth isolation)
+        recs.append({'tag': 'c0s', **{kk: base[kk] for kk in ('init', 'lam', 'lr', 'prev')}, 'epochs': max(1, round(steps_ref / max(1, math.ceil(rows4 / TRAIN_BATCH))))})
+        recs = [r for r in recs if r['tag'] != 'c0s' or (s.R / 'auto' / f'RECIPES_{k}').exists() and 'c0s' in (s.R / 'auto' / f'RECIPES_{k}').read_text()]   # never part of the default set
+        rf = s.R / 'auto' / f'RECIPES_{k}'   # optional (owner): comma-separated recipe tags to run (e.g. 'c0' only); default = all as before
+        if rf.exists():
+            keep = {x for x in rf.read_text().replace(',', ' ').split()}; recs = [r for r in recs if r['tag'] in keep] or recs
         return recs
 
     def close_gen(s, k, G):

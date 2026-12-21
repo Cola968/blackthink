@@ -179,6 +179,47 @@ static void test_lazy_deferred_chain(const std::shared_ptr<const nnue::Network>&
   check(acc_diff == 0, "lazy accumulator equals full refresh across deferred chain");
 }
 
+
+static void test_lazy_long_chain(const std::shared_ptr<const nnue::Network>& net, std::uint64_t seed) {
+  Evaluator eager, lazy;
+  eager.set_network(net); lazy.set_network(net);
+  lazy.set_lazy_accumulator(true);
+  Position pos;
+  eager.reset(pos); lazy.reset(pos);
+  testutil::Rng r(seed);
+  std::vector<Move> moves;
+  std::vector<Undo> undos(144);
+  Evaluator::set_verify(true);
+  int plies = 0;
+  for (; plies < 128; ++plies) {
+    MoveList ml;
+    generate_legal(pos, ml);
+    if (ml.n == 0) break;
+    Move m = ml.m[r.range(0, ml.n - 1)];
+    eager.push(pos, m); lazy.push(pos, m);
+    pos.make(m, undos[std::size_t(plies)]);
+    moves.push_back(m);
+  }
+  check(plies >= 64, "long lazy-delta chain reaches at least 64 plies");
+  const int eager_score = eager.evaluate(pos);
+  const int lazy_score = lazy.evaluate(pos);
+  check(eager_score == lazy_score && lazy_score == lazy.evaluate(pos),
+        "long lazy chain matches eager and repeated evaluation is stable");
+  check(eager.top_matches_refresh(pos) && lazy.top_matches_refresh(pos),
+        "long lazy chain matches full refresh");
+  while (!moves.empty()) {
+    pos.unmake(moves.back(), undos[moves.size() - 1]);
+    eager.pop(); lazy.pop();
+    moves.pop_back();
+    if (moves.size() % 16 == 0)
+      check(eager.evaluate(pos) == lazy.evaluate(pos) &&
+                eager.top_matches_refresh(pos) && lazy.top_matches_refresh(pos),
+            "long lazy chain unwind matches eager and full refresh");
+  }
+  Evaluator::set_verify(false);
+  check(Evaluator::verify_mismatches() == 0, "DiagVerifyAcc reports no lazy-chain mismatches");
+}
+
 static void test_lazy_special_moves(const std::shared_ptr<const nnue::Network>& net) {
   const std::pair<const char*, const char*> cases[] = {
       {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1g1"},
@@ -270,6 +311,7 @@ int main() {
       check(nnue::simd_enabled(), "SIMD test restores enabled state");
       test_lazy_deferred_chain(net, 5000 + H + scheme, true);
       test_lazy_deferred_chain(net, 6000 + H + scheme, false);
+      test_lazy_long_chain(net, 7000 + H + scheme);
       test_lazy_special_moves(net);
       std::printf("H=%d scheme=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences, finny\n", H, scheme, nodes, mism, simd_diff);
       check(mism == 0, "incremental accumulators equal full refresh");

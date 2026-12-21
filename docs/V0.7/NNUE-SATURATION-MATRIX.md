@@ -60,3 +60,15 @@ At H1024, the stated conservative AVX2 lane bound is `128 * 16,646,400 = 2,130,7
 - Gen16 pipeline compatibility/recipe review: **BLOCKED** pending Claude's confirmation.
 - Elo and saturation conclusion for width: **OPEN**.
 - No champion, training data, release branch, or default was changed.
+
+
+## 2026-12-21 implementation update — still unvalidated
+
+| Width / feature | Current branch status | Measurement status | Next gate |
+|---|---|---|---|
+| H512 A3 parent | Static format/feature and neutral-expansion reference | No fresh runtime validation in this session | Window A build, CTest, real-network/checkpoint provenance |
+| H640/H768/H1024 A3 | v3/arch3, wide loader/export and neutral expansion are prepared | **NOT RUN**; no NPS or Elo measurement | Window A tests, then separate NPS lease |
+| Widened training initialization | Extra hidden biases are nonzero while added output weights remain zero; gradient regression now includes QAT + AdamW at LR 1e-3 and 2e-4 | **NOT RUN**; trainability is not confirmed | Run the regression, inspect gradient/activation diagnostics, then a disjoint pilot only with Claude approval |
+| Lazy accumulator | Experimental default-off UCI mode on `codex/n7-a3-lazy-accumulator-20261221`; A3 mirror/bucket deltas and Finny refresh path are prepared | **NOT RUN**; parity, update savings, NPS and strength are unknown | Separate serial correctness lease before any performance lease |
+
+No width-saturation conclusion is supported yet. Larger networks remain **unmeasured**, and no Elo claim follows from neutral expansion or gradient tests.

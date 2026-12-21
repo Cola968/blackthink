@@ -63,6 +63,10 @@ int main() {
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
+  check(has(out, "option name SeeOrderReuse type spin default 0 min 0 max 1"), "SeeOrderReuse advertised default-off");
+  uci.command("setoption name SeeOrderReuse value 1");
+  uci.command("setoption name SeeOrderReuse value 0");
+  buf.take();
   uci.command("setoption name Hash value 32");
   uci.command("setoption name Clear Hash");
   uci.command("setoption name Move Overhead value 50");

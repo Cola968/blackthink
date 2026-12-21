@@ -7,16 +7,14 @@ Machine-readable constants: `docs/V0.5/arch_v1.json` (tests compare the engine's
 trainer's constants against it). Rationale and alternatives: `docs/V0.5/NNUE-CONCEPT.md`.
 No weights, no third-party networks, and no Elo claim are part of this contract.
 
-## Runtime width extension candidate (research only)
-
-H768 and H1024 are representable by the existing variable-H payload layout; this branch only widens the engine acceptance bound and adds technical tests. The overflow bound above remains conservative at H1024. No H768/H1024 trained network or playing-strength result is claimed.\n\n## 1. Network `BT-A1` (arch_id 1): `(768 -> H) x 2 -> 1`, SCReLU, 8 output buckets
+## 1. Network `BT-A1` (arch_id 1): `(768 -> H) x 2 -> 1`, SCReLU, 8 output buckets
 - **Features** (feature_set 1): 768 per perspective. For a piece of type `pt` (pawn 0 … king 5, order P N B R Q K) on square `sq`
   (a1 = 0 … h8 = 63) seen from perspective `p`:
   `index = rel * 384 + pt * 64 + (p == WHITE ? sq : sq ^ 56)`, `rel = 0` for the perspective's own pieces, `1` for the opponent's.
   This is identical to the reference encoder `tools/nnue_features.py` (Codex, `codex/nnue-data-pilot`) and to bullet's `Chess768`
   (checked in `docs/V0.5/PIPELINE-REVIEW.md`), so any of the three trainers/oracles can be used. At most 32 active features per perspective.
   Castling rights, en-passant square and the halfmove clock are **not** features.
-- **Hidden layer**: `H` neurons per perspective, `H` a multiple of 16, `16 <= H <= 1024 (runtime-extension candidate; no file-layout change)`. First net: `H = 128`.
+- **Hidden layer**: `H` neurons per perspective, `H` a multiple of 16, `16 <= H <= 512`. First net: `H = 128`.
   `acc[p][i] = b0[i] + sum over active features f of W0[f][i]` (int16, exact, no saturation).
 - **Activation**: SCReLU, `c = clamp(acc, 0, QA)`, contribution `c * c`.
 - **Output**: bucket `k = (popcount(all pieces) - 2) / 4` (0…7 for 2…32 pieces). Inputs of the dense layer are the side-to-move
@@ -62,7 +60,7 @@ Header, 128 bytes:
 
 Payload (`payload_bytes = 1570 * H + 32`; file size must be exactly `128 + payload_bytes`):
 `l0w int16[768][H]` (feature-major: one feature = one contiguous row), `l0b int16[H]`, `l1w int16[8][2H]`, `l1b int32[8]`.
-Loader rejection list (each has a test): short/long file, wrong magic/version/ids/constants, `H` not a multiple of 16 or outside 16…1024,
+Loader rejection list (each has a test): short/long file, wrong magic/version/ids/constants, `H` not a multiple of 16 or outside 16…512,
 flags/reserved non-zero, size mismatch, checksum mismatch, any bound of section 2 violated. A rejected file leaves the engine on the
 classical evaluation and prints one `info string` line. Nothing is read past the buffer, nothing is allocated from an unvalidated size.
 

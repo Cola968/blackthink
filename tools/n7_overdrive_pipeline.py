@@ -35,7 +35,7 @@ with Lease(R, 'cpu_fixed', units=2, owner='claude-overdrive-regr', note='OVERDRI
     L('regression ' + ('PASS' if ok else 'FAIL'))
 if not ok: L('ABORT: regression failed - no strength test of a broken build'); sys.exit(3)
 # 2 candidate options from the Mirror arms
-t_end = datetime.datetime.now().replace(hour=18, minute=30, second=0, microsecond=0)
+t_end = (datetime.datetime.now() + datetime.timedelta(days=1)).replace(hour=9, minute=20, second=0, microsecond=0)   # 2026-12-21: the Mirror arms now run in the night queue (4 threads); the option set is decided from their results, so wait until tomorrow 09:20 at the latest (never run with an undecided option set)
 need = ['m-pawnhist', 'm-capthist', 'm-conthist']
 while datetime.datetime.now() < t_end and not all(n in results() for n in need): time.sleep(120)
 def combos_pending():   # combination arms whose both parents are H1 must be finished before the option set is fixed
@@ -57,7 +57,6 @@ def cmd(name, extra, op, pairs, conc):
     return c + ['--concurrency', str(conc), '--max-pairs', str(pairs), '--min-pairs', str(pairs), '--no-sprt-stop', '--elo0', '0', '--elo1', '10', '--openings', op, '--pgn', str(O / f'{name}.pgn'), '--state', str(O / f'{name}.state.jsonl')] + extra
 def run(name, c):
     with open(O / f'{name}.log', 'a') as f: subprocess.run(c, stdout=f, stderr=subprocess.STDOUT, cwd=str(W))
-while in_night() and CONC_FIXED() == 4 and False: time.sleep(60)
 cn = CONC_FIXED()
 with Lease(R, 'cpu_fixed', owner='claude-overdrive-fixed', note=f'OVERDRIVE vs Gen13 reference fixed 25k, 1000 pairs ({cn} threads)', units=cn, max_hold=6 * 3600, timeout=48 * 3600): run('overdrive-vs-ref-fixed25k', cmd('overdrive-vs-ref-fixed25k', ['--nodes', '25000'], str(O / 'o1.txt'), 1000, cn))
 L('fixed-node comparison finished')

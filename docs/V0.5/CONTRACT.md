@@ -7,7 +7,9 @@ Machine-readable constants: `docs/V0.5/arch_v1.json` (tests compare the engine's
 trainer's constants against it). Rationale and alternatives: `docs/V0.5/NNUE-CONCEPT.md`.
 No weights, no third-party networks, and no Elo claim are part of this contract.
 
-## Runtime width extension candidate (research only)\n\nH768 and H1024 are representable by the existing variable-H payload layout; this branch only widens the engine acceptance bound and adds technical tests. The overflow bound above remains conservative at H1024. No H768/H1024 trained network or playing-strength result is claimed.\n\n## 1. Network `BT-A1` (arch_id 1): `(768 -> H) x 2 -> 1`, SCReLU, 8 output buckets
+## Runtime width extension candidate (research only)
+
+H768 and H1024 are representable by the existing variable-H payload layout; this branch only widens the engine acceptance bound and adds technical tests. The overflow bound above remains conservative at H1024. No H768/H1024 trained network or playing-strength result is claimed.\n\n## 1. Network `BT-A1` (arch_id 1): `(768 -> H) x 2 -> 1`, SCReLU, 8 output buckets
 - **Features** (feature_set 1): 768 per perspective. For a piece of type `pt` (pawn 0 … king 5, order P N B R Q K) on square `sq`
   (a1 = 0 … h8 = 63) seen from perspective `p`:
   `index = rel * 384 + pt * 64 + (p == WHITE ? sq : sq ^ 56)`, `rel = 0` for the perspective's own pieces, `1` for the opponent's.

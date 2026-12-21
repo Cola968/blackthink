@@ -178,6 +178,41 @@ static void test_lazy_deferred_chain(const std::shared_ptr<const nnue::Network>&
   check(score_diff == 0, "lazy/eager evaluation equality across deferred chain");
   check(acc_diff == 0, "lazy accumulator equals full refresh across deferred chain");
 }
+
+static void test_lazy_special_moves(const std::shared_ptr<const nnue::Network>& net) {
+  const std::pair<const char*, const char*> cases[] = {
+      {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1g1"},
+      {"r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1c1"},
+      {"r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "e8g8"},
+      {"r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "e8c8"},
+      {"4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "e5d6"},
+      {"4k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7a8q"},
+      {"4k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7a8r"},
+      {"4k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7a8b"},
+      {"4k3/P7/8/8/8/8/8/4K3 w - - 0 1", "a7a8n"},
+  };
+  for (const auto& test : cases) {
+    Position pos;
+    check(pos.set_fen(test.first), std::string("special-move FEN parses: ") + test.second);
+    if (!pos.set_fen(test.first)) continue;
+    Evaluator eager, lazy;
+    eager.set_network(net); lazy.set_network(net); lazy.set_lazy_accumulator(true);
+    eager.reset(pos); lazy.reset(pos);
+    MoveList ml; generate_legal(pos, ml);
+    Move selected;
+    for (int i = 0; i < ml.n; ++i) if (ml.m[i].str() == test.second) selected = ml.m[i];
+    check(selected.v != 0, std::string("special move is legal: ") + test.second);
+    if (!selected.v) continue;
+    Undo undo;
+    eager.push(pos, selected); lazy.push(pos, selected); pos.make(selected, undo);
+    check(eager.evaluate(pos) == lazy.evaluate(pos), std::string("lazy/eager special-move eval: ") + test.second);
+    check(eager.top_matches_refresh(pos) && lazy.top_matches_refresh(pos),
+          std::string("special-move accumulator refresh: ") + test.second);
+    pos.unmake(selected, undo); eager.pop(); lazy.pop();
+    check(eager.top_matches_refresh(pos) && lazy.top_matches_refresh(pos),
+          std::string("special-move unmake refresh: ") + test.second);
+  }
+}
 static void test_h1024_lane_bound() {
   auto net = make_m(1024, 123, 0);
   std::vector<std::int16_t> acc(std::size_t(net.hidden), std::int16_t(255));
@@ -235,6 +270,7 @@ int main() {
       check(nnue::simd_enabled(), "SIMD test restores enabled state");
       test_lazy_deferred_chain(net, 5000 + H + scheme, true);
       test_lazy_deferred_chain(net, 6000 + H + scheme, false);
+      test_lazy_special_moves(net);
       std::printf("H=%d scheme=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences, finny\n", H, scheme, nodes, mism, simd_diff);
       check(mism == 0, "incremental accumulators equal full refresh");
       check(simd_diff == 0, "scalar == AVX2");

@@ -367,6 +367,8 @@ void Uci::cmd_go(std::istringstream& is) {
         send("info string lmr_diag depth_group " + std::to_string(i / 4) +
              " move_group " + std::to_string(i % 4) +
              " reduced " + std::to_string(d.reduced) +
+             " initial_reduction_plies " + std::to_string(d.initial_reduction_plies) +
+             " final_reduction_plies " + std::to_string(d.final_reduction_plies) +
              " fail_high " + std::to_string(d.fail_high) +
              " researches " + std::to_string(d.researches) +
              " confirmed " + std::to_string(d.confirmed_fail_high) +

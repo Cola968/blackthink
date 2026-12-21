@@ -1,5 +1,6 @@
 // BT-A3 / N7-A (horizontal king mirroring, feature set 3): format round trip, feature mapping, mirror symmetry of the evaluation,
 // incremental == full refresh over random games incl. king crossing the d/e file boundary, scalar == AVX2. Random (untrained) networks only.
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <set>

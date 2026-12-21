@@ -34,7 +34,7 @@ Candidate branch: `codex/n7-h768-a3-neutral-expansion-20261221` (current source 
 
 Branch `codex/n7-h768-a3-neutral-expansion-20261221` adds a research BTNN v3/arch3 encoding for A3 networks above H512. The existing v1/v2 contract remains intact and caps those formats at H512. `tools/nnue_expand.py` copies H512 parameters into an H768 network and zeroes added accumulator and output dimensions, repositions the non-side-to-move output block, and carries output biases and provenance forward. This is designed to preserve every quantized integer score before training. The Python regression checks this on deterministic feature inputs, but it is **NOT RUN**. No training was started.
 
-A3 exporter/trainer support is still a gate: the checked-in generic trainer/exporter uses A1/A2 feature encoding and is not sufficient to produce a trained A3 v3 candidate. Claude must identify and approve the active Gen16 path before this candidate is used for training.
+This research branch adds `--arch 3` A3 feature encoding, H512-to-wide checkpoint init and v3 export. New channels have positive hidden bias and zero output weights: the output is intended to remain exact, with output-weight gradients immediately and feature-row gradients after the output layer moves. Prepared tests cover these properties and a Python-to-C++ H640 cross-check; they are **NOT RUN**. Claude must review this implementation against the active Gen16 path and training recipe before using it.
 
 ## Calculated resource envelope (not measured)
 
@@ -52,7 +52,8 @@ At H1024, the stated conservative AVX2 lane bound is `128 * 16,646,400 = 2,130,7
 ## Status
 
 - H640/H768/H1024 A3 runtime format and neutral expansion: **IMPLEMENTED**, **NOT RUN**.
-- A3 feature encoding, wider checkpoint initialization, gradient regression and v3 exporter: **IMPLEMENTED**, **NOT RUN**.
+- A3 feature encoding, H512-to-H640/H768/H1024 checkpoint initialization, gradient regression and v3 exporter: **IMPLEMENTED**, **NOT RUN**.
+- Python-reference to C++ H640 v3 EvalFile cross-check: **IMPLEMENTED**, **NOT RUN**.
 - v1/v2 file behavior: intended to remain unchanged; explicit H768 rejection tests prepared, **NOT RUN**.
 - Scalar/AVX2 and incremental parity at H640/H768/H1024: **NOT RUN**.
 - Gen16 pipeline compatibility/recipe review: **BLOCKED** pending Claude's confirmation.

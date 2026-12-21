@@ -21,6 +21,9 @@ class Evaluator {
   // label - classical. Off by default; without a network it has no effect.
   void set_hybrid(bool on) { hybrid_ = on; }
   bool hybrid() const { return hybrid_; }
+  // Experimental, default off. Defer feature-row updates until an accumulator is needed.
+  void set_lazy_accumulator(bool on) { lazy_accumulator_ = on; }
+  bool lazy_accumulator() const { return lazy_accumulator_; }
   // Test support: when on, every evaluate() compares the incremental accumulators with a full recomputation and counts mismatches.
   static void set_verify(bool on);
   // Benchmark switch: off = every king-bucket change recomputes from the bias (no Finny reuse). Process-wide, default on; results are identical either way.
@@ -39,9 +42,20 @@ class Evaluator {
   // BT-A2 statistics (tests/benchmarks): king moves that needed a refresh, and how many of them were answered by a Finny-table update.
   long refreshes() const { return refreshes_; }
   long finny_hits() const { return finny_hits_; }
-  const std::int16_t* top_acc(int perspective) const { return acc_ptr(top_, perspective); }
+  const std::int16_t* top_acc(int perspective) const { return accumulator_at(top_, perspective); }
 
  private:
+  struct Frame {
+    nnue::FeatureDelta delta[2];
+    int source[2] = {0, 0};
+    bool ready[2] = {false, false};
+    bool eval_ready[2] = {false, false};
+    int raw_eval[2] = {0, 0};
+  };
+  const std::int16_t* materialize(int idx, int perspective) const;
+  const std::int16_t* accumulator_at(int idx, int perspective) const {
+    return lazy_accumulator_ ? materialize(idx, perspective) : acc_ptr(idx, perspective);
+  }
   std::int16_t* acc_ptr(int idx, int persp) const {
     return const_cast<std::int16_t*>(stack_.get()) + (std::size_t(idx) * 2 + persp) * hidden_;
   }
@@ -58,6 +72,8 @@ class Evaluator {
   int hidden_ = 0;
   int top_ = 0;
   bool hybrid_ = false;
+  bool lazy_accumulator_ = false;
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
+  mutable Frame frames_[STACK_SIZE];
 };
 }  // namespace bt

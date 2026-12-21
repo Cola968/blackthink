@@ -363,6 +363,27 @@ int main() {
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
   }
 
+  check(detail::capture_order_proves_non_losing(1 << 24, 1), "good capture-order band proves SEE >= 0");
+  check(!detail::capture_order_proves_non_losing(1 << 21, 1) &&
+        !detail::capture_order_proves_non_losing(-(1 << 20), 2), "bad capture-order bands do not prove SEE >= 0");
+  check(!detail::capture_order_proves_non_losing(1 << 24, 0), "capture-order reuse requires BadCaptOrder");
+  {
+    Position tactical;
+    const bool parsed = tactical.set_fen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");
+    check(parsed, "SEE reuse tactical FEN parses");
+    if (parsed) {
+      Search baseline, reused;
+      baseline.params.bad_capt_order = 2;
+      reused.params.bad_capt_order = 2;
+      reused.params.see_order_reuse = 1;
+      baseline.apply_params(); reused.apply_params();
+      Limits fixed; fixed.nodes = 20000;
+      const SearchResult x = baseline.run(tactical, {}, fixed);
+      const SearchResult y = reused.run(tactical, {}, fixed);
+      check(x.best == y.best && x.score == y.score && x.depth == y.depth &&
+            x.nodes == y.nodes && x.pv == y.pv, "SEE order reuse preserves fixed-node result");
+    }
+  }
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

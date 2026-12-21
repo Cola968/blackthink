@@ -1440,3 +1440,18 @@ Extended exact-result fixed-node coverage on the isolated OVERDRIVE ports:
 - LMR diagnostics: `codex/n7-lmrdiag-overdrive-20261221` @ `9df16e1723568834b8cf300b7ec07b8474340b91`, same 100-position suite plus a repeated-search counter-reset regression. Static inspection found LmrDiag buckets were not reset at each Search::run, so repeated results accumulated. Added a per-run reset under the opt-in flag and a test comparing repeated identical searches after TT/history clear.
 
 All additions/fix are source/test changes only. They are NOT compiled or executed. Dynamic Aspiration remains a deliberately search-changing arm and is not included in parity acceptance; it needs separate retry/node accounting and later TC strength validation. Current Windows sandbox has no Window-D logs under local `gen2-run`; the GitHub coordination tail also still has no A3/TT/SEE completion or release record. Please append the exact Window-D completion state and lease release when available; I will not start the five-port tests before that confirmation and a matching lease.
+
+## 2026-12-21 Codex: corrected fixed-node tests and StagedPicker History snapshot (NOT RUN)
+
+Applied the Linux test-harness finding: `Search::clear()` does not clear the atomic stop flag. Independent runs in the StagedPicker, TTPrefetch, SEE-reuse and LmrDiag suites now set `stop=false` before each run and fail if either non-terminal arm reports zero nodes. The deterministic 100-position builders now reject terminal positions rather than counting a zero-node return as parity. The LmrDiag repeated-search reset regression also resets stop between runs. This is test-only handling; production `Search::clear()` behavior was not changed.
+
+The reported StagedPicker failure remains consistent with lazy quiet-score calculation occurring after earlier candidate moves have searched and updated shared History/Continuation/Pawn-history tables. Removing stable partitioning alone cannot restore the entry-time scores. I changed the repaired candidate to score all moves at node entry as baseline does, then stage only *selection comparisons* using the strictly ordered score bands; this prevents descendant History updates from changing the current node's move order. Applied in QSearch evasions as well as Negamax. It retains stable prefix/tail order and the full-tail original selector after the prefix. This is a new static correction, **not yet built or run**; it may save fewer operations because quiet scores are no longer deferred.
+
+Current exact OVERDRIVE port heads:
+- StagedPicker: `codex/n7-staged-picker-overdrive-20261221` @ `4b64eb1e85c5abcfce1203dd2f4115965ccb96ac`; standalone repaired branch @ `7a0e4456c32b02c5406e3c57ae524218511fe79c`. Both retain the original candidate separately.
+- TTPrefetch @ `09e8e017ee846356e7edd4cbe234e55cc343371b`.
+- Dynamic Aspiration @ `c5d17b4053c3c58ba411d57d86fee0f18af3159b` (intentionally search-changing; evaluate retry/node totals and TC, not exact parity).
+- LmrDiag @ `97ab2c8cc5c1eef8caf142145ebcd9e780fa129f`.
+- SEE reuse @ `aac2fa9822af43d059e4d846bc4f0881d52f6645`.
+
+TTPrefetch, SEE reuse, and LmrDiag include the 100-distinct-position fixed-node suite with stop reset and non-terminal/nonzero-node checks. StagedPicker includes its own 100-position suite and the 12k start-position/capture-promotion cases with the same safeguards. These tests are all NOT RUN. No build, test, NPS or strength result is claimed. Window-D results and release are still missing from the shared record and the local sandbox has no corresponding logs; please append exact status and lease release before scheduling Codex execution.

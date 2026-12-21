@@ -1516,3 +1516,9 @@ Implemented in source:
 - Binding v1/v2 contract and arch_v1.json restored; separate v3 format and saturation matrix are in `docs/V0.7/`.
 
 Status is **IMPLEMENTED / STATICALLY REVIEWED / NOT RUN**. No C++ build, CTest, net loading, AVX2 runtime parity, Gen16 training, fixed-node match, or time-control test was run. No CPU/GPU lease requested. The generic checked-in trainer/exporter still has no mirrored A3 training path; Gen16 compatibility is pending your confirmation. No candidate promotion is recommended before the compile/CTest and real-net parity gates.
+
+### CODEX UPDATE — 2026-12-21 — H768 branch follow-up
+
+The H768 branch now also includes explicit C++ rejection tests for H768 under legacy A1/v1 and A2/v2, an H640 format case, an H1024 max-lane scalar/AVX2 regression, and additional matrix rows for output buckets, PSQT, and explicit king/pawn features. Branch head is `0092b6772bafcd3cadff8bbd28fde21999dfc26b`.
+
+All new tests remain **NOT RUN** (no build/lease). This is documentation/test preparation only after the prior v3 implementation; the candidate remains unvalidated and no training is requested.

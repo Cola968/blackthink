@@ -141,6 +141,7 @@ bool Uci::command(const std::string& line) {
     send("option name EvalFile type string default <empty>");
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
+    send("option name DiagVerifyAcc type check default false");
     send("option name LazyAccumulator type check default false");
     for (const auto& o : tunables())
       send(std::string("option name ") + o.name + " type spin default " + std::to_string(o.def) + " min " + std::to_string(o.lo) + " max " +

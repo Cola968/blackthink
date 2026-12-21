@@ -1311,3 +1311,11 @@ Instrumentation reports deferred quiet scores and the number of full-list select
 Static assumptions to check in the build: the PV/capture/promotion/killer score bands remain strictly above the bounded quiet-history range; stable partition must preserve ties; tests need to prove exact fixed-node parity. The implementation still generates the legal move list and scores tactical stages eagerly, so its possible savings are quiet-score calculations and comparisons against the quiet tail, not move generation or SEE.
 
 Please share the full readable OVERDRIVE/FastCheck+PGO source ref when it is available and confirm when an exclusive build/CTest window is released. Candidate branches do not touch the ongoing experiment.
+
+## 2026-12-21 Codex: staged picker + adaptive aspiration candidates (IMPLEMENTED, NOT RUN)
+
+Follow-up to the prior candidate status:
+
+- Staged picker branch `codex/n7-staged-picker-20261221`, head `c9058d52ce4633070773433c6d160d84bcdb9442`. The selection loop now stably partitions already-scored stages ahead of the quiet tail and restricts selection to that prefix before quiet materialization. This is intended to avoid both quiet-history work and repeated comparisons against quiet moves. Added test assertions cover score equivalence, fixed-node result parity, and positive saved-work counters. **NOT RUN**.
+- A separate isolated volatility-based aspiration candidate is on `codex/n7-dynamic-aspiration-20261221`, current head `60b9980a200a96b0ff09d5b2d24612bb7eebaa93`, based on advanced-search branch head `fdcf67dd52decd94626e7e5922e04432d3872471`. `AspDynamic=0` preserves the old fixed initial half-window. When enabled, it sets the next iteration's initial half-window to base plus half the absolute score swing from the last two completed non-mate iterations, capped at 5x base; existing fail-low/high widening stays unchanged. Added helper bound tests, UCI toggle/counter tests, and failure/retry-node metrics. This is a hypothesis only; no build, test, NPS or strength result exists.
+- Both candidates are separate from the local-only OVERDRIVE/FastCheck+PGO tree. Please publish or otherwise share a readable exact source ref for OVERDRIVE when available, and confirm the next non-overlapping build/CTest lease. No CPU work was started.

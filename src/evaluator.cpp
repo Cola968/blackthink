@@ -75,12 +75,7 @@ void Evaluator::reset(const Position& root) {
   frames_[0].eval_ready[0] = frames_[0].eval_ready[1] = false;
   frames_[0].raw_eval[0] = frames_[0].raw_eval[1] = 0;
   if (!net_) return;
-  if (lazy_accumulator_) {
-    auto& frame = frames_[top_ + 1];
-    frame.source[0] = frame.source[1] = top_ + 1;
-    frame.ready[0] = frame.ready[1] = false;
-    frame.eval_ready[0] = frame.eval_ready[1] = false;
-    if (net_->king_buckets()) {
+  if (net_->king_buckets()) {
       for (int persp = 0; persp < 2; ++persp) {
         const int kb = before.king_sq(Color(persp));
         const bool king_moved = p == make_piece(Color(persp), KING);
@@ -147,6 +142,45 @@ void Evaluator::push(const Position& before, Move m) {
   } else if (fl == QUEEN_CASTLE) {
     sub_p[ns] = make_piece(us, ROOK); sub_s[ns++] = to - 2;
     add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
+  }
+
+  if (lazy_accumulator_) {
+    auto& frame = frames_[top_ + 1];
+    frame.source[0] = frame.source[1] = top_ + 1;
+    frame.ready[0] = frame.ready[1] = false;
+    frame.eval_ready[0] = frame.eval_ready[1] = false;
+    if (net_->king_buckets()) {
+      for (int persp = 0; persp < 2; ++persp) {
+        const int kb = before.king_sq(Color(persp));
+        const bool king_moved = p == make_piece(Color(persp), KING);
+        const int ka = king_moved ? to : kb;
+        const nnue::KingState ks_old = nnue::king_state(persp, kb, net_->mirrored);
+        const nnue::KingState ks_new = nnue::king_state(persp, ka, net_->mirrored);
+        if (king_moved && ks_old.slot() != ks_new.slot()) {
+          U64 bb[12];
+          for (int c = 0; c < 2; ++c)
+            for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
+          for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
+          for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
+          finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
+          frame.ready[persp] = true;
+          continue;
+        }
+        auto& d = frame.delta[persp];
+        d.n_sub = ns; d.n_add = na;
+        for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
+        for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
+      }
+    } else {
+      for (int persp = 0; persp < 2; ++persp) {
+        auto& d = frame.delta[persp];
+        d.n_sub = ns; d.n_add = na;
+        for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index(persp, sub_p[k], sub_s[k]);
+        for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index(persp, add_p[k], add_s[k]);
+      }
+    }
+    ++top_;
+    return;
   }
   if (net_->king_buckets()) {
     U64 bb[12];

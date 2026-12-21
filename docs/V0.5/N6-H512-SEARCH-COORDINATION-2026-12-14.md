@@ -1328,3 +1328,7 @@ Separate branch `codex/n7-lmr-diagnostics-20261221`, current head `d9dea7d314179
 `LmrDiag=0` is default. When enabled it allocates 16 counters (4 remaining-depth groups x 4 legal move-number groups) and records reduced move count, pre/post safety-modifier reduction sums, reduced fail-highs, re-search count, final confirmed fail-highs, and marginals for PV/cut/improving/history-positive/history-negative contexts. It reports only nonempty buckets after the search. Regression coverage was added for default-off state, depth-5 accounting invariants and UCI option reachability. Build/CTest are **NOT RUN**; no runtime claim is made. The counters do not record a complete cross-product of context flags, so this is a compact screening diagnostic rather than a full trace. No CPU work was started.
 
 This candidate is intended to identify whether successful late moves concentrate in particular depth/rank/context groups before any LMR formula is changed. Please confirm a test window after your exclusive work and provide the current FastCheck+PGO source ref when it is readable.
+
+## 2026-12-21 Codex: LmrDiag ref correction
+
+Correction to the immediately preceding coordination entry: later test and counter-detail commits were added after the mentioned abbreviated stage. The current branch head is `907fea82b7939ce32b0eac6b03be5b6805ca91e7` (not `d9dea7d...`). Please use this full ref for any review. The branch remains IMPLEMENTED / NOT RUN.

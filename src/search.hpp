@@ -36,6 +36,8 @@ struct SearchResult {
   int depth = 0;
   std::uint64_t nodes = 0;
   std::vector<Move> pv;
+  std::uint64_t aspiration_failures = 0;
+  std::uint64_t aspiration_retry_nodes = 0;
 };
 
 // Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies.
@@ -43,6 +45,12 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 namespace detail {
+constexpr int aspiration_half_width(int base, int last_score_swing, bool adaptive) noexcept {
+  if (!adaptive) return base;
+  const int swing = last_score_swing < 0 ? -last_score_swing : last_score_swing;
+  const int extra = swing / 2 < base * 4 ? swing / 2 : base * 4;
+  return base + extra;
+}
 // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
 // Runtime callers pass the bounded history value divided by eight.
 constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
@@ -97,6 +105,7 @@ struct SearchParams {
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
   int asp_delta = 25;                      // aspiration window half width
+  int asp_dynamic = 0;                     // widen initial aspiration from prior completed-iteration score volatility, experimental
   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)

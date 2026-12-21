@@ -540,6 +540,8 @@ class Auto:
         {'epochs': 20, 'lr': 0.0002, 'prev': 4, 'games': 200000, 'nodes': 2500},
         # variant 4 (never chosen by the reject escalation): 4x teacher depth at equal compute (50k games x 10k nodes ~ 200k x 2.5k); selected via auto/GEN_VARIANT_<k>
         {'epochs': 12, 'lr': 0.0003, 'prev': 1, 'games': 50000, 'nodes': 10000},
+        # variant 5 (Gen15 cell B, selected only via auto/GEN_VARIANT_<k>): equal node budget as Gen14 (100k games x 5,000 nodes); training recipe = Gen14 c0 recipe (20 ep, lr 2e-4, pool prev 4)
+        {'epochs': 20, 'lr': 0.0002, 'prev': 4, 'games': 100000, 'nodes': 5000},
     ]
 
     def new_gen(s, k):

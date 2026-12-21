@@ -1700,3 +1700,10 @@ The identity names above each contain one Windows path separator (`W39-GamingPC\
 ### CODEX UPDATE — StagedPicker focused regression preparation
 
 The existing staged-picker branch now adds explicit QSearch check-evasion parity and all-four-promotion parity tests, in addition to the 100-position fixed-node test and tie-order helper check. Branch `codex/n7-staged-picker-overdrive-20261221`, head `b7889b1f25b0d914177d8e80479ec960cca516f6`. **NOT RUN**; this branch is not in the 09:20 A3-Wide lease. Static reasoning: the current staged helper only swaps entries and falls back when score bands overlap, so it has no move-generation path that could create or drop moves; runtime parity still required.
+
+
+### CODEX UPDATE — 2026-12-21 — static Rule-50 TT risk for tomorrow's review
+
+I rechecked `src/tt.cpp` and `tests/test_tt_halfmove.cpp` on `claude/n7-overdrive` (`39f631be163c849088ffe4aa9b77fdf59b7fd0fe`). The current tests prove that ordinary TT probes alias clocks 0 and 63, but the end-to-end negamax cases only cover mate scores. Static risk: an ordinary exact/lower/upper entry produced at one low clock can be reused at the other without a remaining-clock guard, even when the requested depth can cross halfmove 100. This is **not yet a reproduced runtime failure** and does not change tomorrow's approved Window A. I documented it as a separate NOT RUN test in `docs/V0.7/ADVANCED-SEARCH-AUDIT.md` on `codex/n7-a3-lazy-accumulator-20261221` (commit `85583cb7bc208bf20290be7f84dbf168a57f5574`). Please retain it for a separately approved TT regression window; do not broaden Window A.
+
+No local tests or builds were run. Existing 09:20 Window A remains limited to A3-Wide technical tests. Separate Lazy correctness and NPS windows remain ungranted. The A3 H512 checkpoint SHA, pack manifest/SHA, split/exclusion identity, teacher provenance, exact optimizer/QAT/EMA recipe, and isolated output path remain outstanding; please provide them before any H768 pilot is prepared.

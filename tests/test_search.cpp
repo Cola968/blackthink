@@ -53,6 +53,24 @@ static bool keys_consistent(Position& p, int depth) {
 // Test access is intentionally confined to the test translation unit.
 namespace bt {
 struct SearchTestAccess {
+  static bool staged_score_parity(int& deferred) {
+    Search s;
+    if (!s.pos_.set_fen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1")) return false;
+    MoveList moves;
+    generate_legal(s.pos_, moves);
+    int eager[256] = {}, staged[256] = {};
+    s.score_moves(moves, eager, 0, Move(), false);
+    s.score_moves(moves, staged, 0, Move(), true);
+    deferred = 0;
+    for (int i = 0; i < moves.n; ++i)
+      if (staged[i] == detail::STAGED_UNSCORED_QUIET) ++deferred;
+      else if (staged[i] != eager[i]) return false;
+    s.score_staged_quiets(moves, staged, 0, 0, false);
+    for (int i = 0; i < moves.n; ++i)
+      if (staged[i] != eager[i]) return false;
+    return deferred > 0;
+  }
+
   static bool max_ply_terminal(const std::string& fen, bool qsearch, int& score) {
     Search s;
     if (!s.pos_.set_fen(fen)) return false;
@@ -350,6 +368,26 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  int staged_deferred = 0;
+  check(SearchTestAccess::staged_score_parity(staged_deferred),
+        "StagedPicker defers quiet scores and reproduces eager move scores exactly (" +
+            std::to_string(staged_deferred) + " quiet scores deferred)");
+  Position staged_pos;
+  check(staged_pos.set_fen(Position::START_FEN), "StagedPicker parity start position");
+  Search eager_search, staged_search;
+  staged_search.params.staged_picker = 1;
+  staged_search.apply_params();
+  Limits staged_limits;
+  staged_limits.nodes = 12000;
+  const auto eager_result = eager_search.run(staged_pos, {}, staged_limits);
+  const auto staged_result = staged_search.run(staged_pos, {}, staged_limits);
+  check(eager_result.best == staged_result.best && eager_result.score == staged_result.score &&
+            eager_result.depth == staged_result.depth && eager_result.nodes == staged_result.nodes &&
+            eager_result.pv == staged_result.pv,
+        "StagedPicker fixed-node search preserves best move, score, depth, nodes, and PV");
+  check(staged_result.staged_quiet_scores_avoided > 0,
+        "StagedPicker records quiet scores avoided after early cutoffs");
+
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

@@ -262,9 +262,9 @@ void Search::apply_params() {
       lmr16_[d][m] = (d == 0 || m == 0) ? 0 : int(16.0 * (base + std::log(double(d)) * std::log(double(m)) / div));
 }
 
-// Only TT/PV, promotions and killers have score bands that are guaranteed to
-// dominate every ordinary capture/quiet score. Captures must remain interleaved
-// with quiet history: MVV-LVA capture scores are not guaranteed to exceed history.
+// With BadCaptOrder disabled, the score bands are ordered TT/PV > captures >
+// non-capture promotions > killers > ordinary quiet-history scores. Stable partition
+// keeps original order within the prefix and tail, preserving tie behavior.
 static bool staged_priority(Move m, Move first, Move killer0, Move killer1) {
   // Captures also have a guaranteed score band above quiet history, promotions and killers.
   // Keep them in the scored prefix so eager selection cannot be overtaken by a deferred quiet stage.
@@ -387,30 +387,19 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   }
   int scores[256];
   const bool staged = params.staged_picker && params.bad_capt_order == 0;
-  score_moves(l, scores, ply, tt_move, staged);
+  // QSearch check evasions use the same entry-time History snapshot as the eager path.
+  score_moves(l, scores, ply, tt_move);
   int known_scores = 0;
-  int deferred_quiets = 0;
-  if (staged) for (int i = 0; i < l.n; ++i) {
-    if (scores[i] == detail::STAGED_UNSCORED_QUIET) {
-      ++staged_quiet_scores_deferred_;
-      ++deferred_quiets;
-    } else if (staged_priority(l.m[i], tt_move, killers_[ply][0], killers_[ply][1])) {
-      ++known_scores;
-    }
-  }
-  bool staged_quiets_ready = !staged || deferred_quiets == 0;
+  if (staged) for (int i = 0; i < l.n; ++i)
+    if (staged_priority(l.m[i], tt_move, killers_[ply][0], killers_[ply][1])) ++known_scores;
   if (staged && known_scores > 0 && known_scores < l.n)
     partition_staged(l, scores, tt_move, killers_[ply][0], killers_[ply][1]);
   for (int i = 0; i < l.n; ++i) {
-    if (!staged_quiets_ready && known_scores == 0) {
-      score_staged_quiets(l, scores, i, ply, false);
-      staged_quiets_ready = true;
-    }
-    if (!staged_quiets_ready) {
+    if (staged && known_scores > 0) {
       staged_picker_comparisons_avoided_ += std::uint64_t(l.n - i - known_scores);
       pick(l, scores, i, i + known_scores);
+      --known_scores;
     } else pick(l, scores, i, l.n);
-    if (!staged_quiets_ready && scores[i] != detail::STAGED_UNSCORED_QUIET) --known_scores;
     Undo u;
     if (params.cont_hist) {
       // Check evasions in the child can include quiet moves scored from this context.

@@ -1671,3 +1671,8 @@ The separate Lazy branch now adds a 128-ply-cap long deferred-delta test for eve
 ### CODEX UPDATE — 2026-12-21 — accumulator diagnostic protocol gap
 
 Static review found `DiagVerifyAcc` was accepted by `setoption` and `accmismatch` existed, but `DiagVerifyAcc` was absent from the UCI option handshake. The isolated Lazy branch now advertises it (commit `cae614672ade127810aea805dca6a86ac73f0c21`) and has a UCI regression for enable/query/disable (commit `cb4453b5217db0c4ee13d258fb4a05f02cc68bb9`). These are **IMPLEMENTED / NOT RUN**. Latest Lazy branch head: `cb4453b5217db0c4ee13d258fb4a05f02cc68bb9`; no Window A scope change requested.
+
+
+### CODEX UPDATE — 2026-12-21 — matrix head
+
+The Lazy branch now includes the status-only update to `docs/V0.7/NNUE-SATURATION-MATRIX.md` at `24162ae8f05a0f6c1b5c0d6996a03fa19f165cf5`. This is documentation only; Lazy source/test head remains represented by `cb4453b5217db0c4ee13d258fb4a05f02cc68bb9` immediately before that docs commit. No validation status changed.

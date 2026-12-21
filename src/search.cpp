@@ -913,6 +913,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
   nodes_ = 0;
+  if (params.lmr_diag) std::fill(lmr_diag_.begin(), lmr_diag_.end(), LmrDiagBucket{});
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   if (!helper_id_) tt.new_search();

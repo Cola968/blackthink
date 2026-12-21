@@ -2,6 +2,7 @@
 // cross-checked with Stockfish 16 (depth 20) via python-chess; see docs/test-logs/v0.2.
 #include <chrono>
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <random>
 #include <string>
@@ -946,6 +947,28 @@ int main() {
                                            lmr_diag_parity_positions),
         "LmrDiag fixed-node parity across 100 distinct deterministic positions (" +
             std::to_string(lmr_diag_parity_positions) + "/100)");
+  {
+    Search repeated(1);
+    repeated.params.lmr_diag = 1;
+    repeated.apply_params();
+    Position p;
+    check(p.set_fen(Position::START_FEN), "LmrDiag repeat-reset FEN parses");
+    Limits lim; lim.depth = 5;
+    const auto first = repeated.run(p, {}, lim);
+    repeated.clear();
+    const auto second = repeated.run(p, {}, lim);
+    auto totals = [](const SearchResult& r) {
+      std::uint64_t reduced = 0, researches = 0, fail_high = 0;
+      for (const auto& b : r.lmr_diag) {
+        reduced += b.reduced;
+        researches += b.researches;
+        fail_high += b.fail_high;
+      }
+      return std::array<std::uint64_t, 3>{reduced, researches, fail_high};
+    };
+    check(totals(first) == totals(second),
+          "LmrDiag counters reset per search after TT/history clear");
+  }
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

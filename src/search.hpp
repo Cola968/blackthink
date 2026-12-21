@@ -31,6 +31,8 @@ struct Limits {
 
 struct LmrDiagBucket {
   std::uint64_t reduced = 0;
+  std::uint64_t initial_reduction_plies = 0;
+  std::uint64_t final_reduction_plies = 0;
   std::uint64_t fail_high = 0;
   std::uint64_t researches = 0;
   std::uint64_t confirmed_fail_high = 0;

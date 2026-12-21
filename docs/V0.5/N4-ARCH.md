@@ -1,7 +1,7 @@
 # N4 architecture BT-A2 (implemented on branch `claude/n4-dev`; nothing here is a strength claim)
 
 N4 = BT-A1's idea with more context: king-bucketed input features, a choice of output-bucket scheme, Finny tables for cheap king-bucket refreshes,
-and hidden sizes up to 1024 (the engine and the exporter already accepted H = 16..512 in steps of 16; H256/H512 need no format change).
+and hidden sizes up to 512 (the engine and the exporter already accepted H = 16..512 in steps of 16; H256/H512 need no format change).
 
 ## Format BTNN version 2 (arch 2, feature set 2)
 | field | v1 (BT-A1) | v2 (BT-A2) |
@@ -28,7 +28,7 @@ bucket, the child accumulator is that cache entry updated by the bitboard differ
 verification path (`top_matches_refresh`) always recomputes from scratch with the scalar reference, so a cache bug shows up as a mismatch.
 
 ## Tests (all passing locally, see the run logs on the branch)
-- `tests/test_nnue_kb.cpp` (ctest `nnue_kb`): bucket mapping, v2 file round trip for H 16/128/256/512/768/1024 and both schemes, rejection of bad flags/corruption, v1 unchanged,
+- `tests/test_nnue_kb.cpp` (ctest `nnue_kb`): bucket mapping, v2 file round trip for H 16/128/256/512 and both schemes, rejection of bad flags/corruption, v1 unchanged,
   random games with null moves and unmake: incremental == full refresh at every node, scalar == AVX2, Finny cache hits.
 - `tests/test_nnue_kb_train.py`: Python decoder == C++ engine (bit-exact integer cp) for 4 (scheme, H) combinations, A1 -> A2 widening preserves the engine's output,
   A2 train + export + engine cross-check (Q3 fidelity <= 1.1 cp), warm start A1 -> A2.

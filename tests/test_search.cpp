@@ -3,6 +3,7 @@
 #include <chrono>
 #include <algorithm>
 #include <cstdio>
+#include <random>
 #include <string>
 #include <thread>
 #include <vector>
@@ -15,6 +16,61 @@ static int fails = 0;
 static void check(bool ok, const std::string& what) {
   std::printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str());
   if (!ok) ++fails;
+}
+
+
+// Deterministic paired fixed-node parity over 100 distinct positions, sampled from
+// legal walks spanning opening through endgame. This catches ordering/search drift
+// beyond a single tactical fixture. It is intentionally a test-only helper.
+static bool candidate_fixed_node_parity_suite(int SearchParams::*toggle, bool bad_capt_order,
+                                               int& compared) {
+  static constexpr int target_plies[] = {0, 4, 8, 16, 24, 32, 48, 64, 80, 100};
+  std::mt19937 rng(0xB7122026u);
+  std::vector<Position> positions;
+  std::vector<U64> seen;
+  positions.reserve(100);
+  seen.reserve(100);
+  for (int attempt = 0; positions.size() < 100 && attempt < 4000; ++attempt) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    const int target = target_plies[(attempt / 10) % 10];
+    for (int ply = 0; ply < target; ++ply) {
+      MoveList moves;
+      generate_legal(p, moves);
+      if (moves.n == 0) break;
+      std::uniform_int_distribution<int> pick(0, moves.n - 1);
+      Undo u;
+      p.make(moves.m[pick(rng)], u);
+    }
+    const U64 key = p.key();
+    if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
+    seen.push_back(key);
+    positions.push_back(p);
+  }
+  compared = 0;
+  if (positions.size() != 100) return false;
+
+  Search baseline(1), candidate(1);
+  if (bad_capt_order) {
+    baseline.params.bad_capt_order = 2;
+    candidate.params.bad_capt_order = 2;
+  }
+  candidate.params.*toggle = 1;
+  baseline.apply_params();
+  candidate.apply_params();
+  Limits lim;
+  lim.nodes = 12000;
+  for (const Position& p : positions) {
+    baseline.clear();
+    candidate.clear();
+    const SearchResult a = baseline.run(p, {}, lim);
+    const SearchResult b = candidate.run(p, {}, lim);
+    if (a.best != b.best || a.score != b.score || a.depth != b.depth ||
+        a.nodes != b.nodes || a.pv != b.pv)
+      return false;
+    ++compared;
+  }
+  return compared == 100;
 }
 
 static SearchResult search_fen(const std::string& fen, int depth, std::vector<std::string> moves = {}) {
@@ -890,6 +946,11 @@ int main() {
             x.nodes == y.nodes && x.pv == y.pv, "SEE order reuse preserves fixed-node result");
     }
   }
+  int see_order_reuse_parity_positions = 0;
+  check(candidate_fixed_node_parity_suite(&SearchParams::see_order_reuse, true,
+                                           see_order_reuse_parity_positions),
+        "SEE order reuse fixed-node parity across 100 distinct deterministic positions (" +
+            std::to_string(see_order_reuse_parity_positions) + "/100)");
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

@@ -732,6 +732,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       }
     }
     // Apply shared post-calculation modifiers once, after either integer or fractional LMR.
+    const int initial_lmr_reduction = r;
     r = detail::finalize_lmr_reduction(r, params.threat_lmr, threat_move,
                                        params.guard_root_lmr, ply == 0, params.diag_no_lmr);
     int lmr_diag_index = -1;
@@ -741,6 +742,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       lmr_diag_index = db * 4 + mb;
       auto& stats = lmr_diag_[std::size_t(lmr_diag_index)];
       ++stats.reduced;
+      stats.initial_reduction_plies += std::uint64_t(initial_lmr_reduction);
+      stats.final_reduction_plies += std::uint64_t(r);
       stats.pv += pv_node;
       stats.cut += cutnode_[ply] && !pv_node;
       stats.improving += improving;

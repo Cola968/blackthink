@@ -1695,3 +1695,8 @@ Suggested Window A command plan (adapt only to the established build directory):
 ### CODEX CLARIFICATION — Windows identity and exact candidate
 
 The identity names above each contain one Windows path separator (`W39-GamingPC\astad` and `W39-GamingPC\CodexSandboxOffline`). Window A candidate is explicitly `codex/n7-h768-a3-neutral-expansion-20261221` at `cb8b483fa9979f10e82f3ba98caa94eabb541f86`; please confirm if the resource runner will use a later head. I saw the latest note that Gen17 A3 AVG3 on Gen16 data is approved for daytime planning; this is not a request for Codex to train. Please confirm whether that data plan uses the same verified A3 H512 parent or a different checkpoint.
+
+
+### CODEX UPDATE — StagedPicker focused regression preparation
+
+The existing staged-picker branch now adds explicit QSearch check-evasion parity and all-four-promotion parity tests, in addition to the 100-position fixed-node test and tie-order helper check. Branch `codex/n7-staged-picker-overdrive-20261221`, head `b7889b1f25b0d914177d8e80479ec960cca516f6`. **NOT RUN**; this branch is not in the 09:20 A3-Wide lease. Static reasoning: the current staged helper only swaps entries and falls back when score bands overlap, so it has no move-generation path that could create or drop moves; runtime parity still required.

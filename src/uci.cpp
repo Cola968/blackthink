@@ -141,6 +141,7 @@ bool Uci::command(const std::string& line) {
     send("option name EvalFile type string default <empty>");
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
+    send("option name LazyAccumulator type check default false");
     for (const auto& o : tunables())
       send(std::string("option name ") + o.name + " type spin default " + std::to_string(o.def) + " min " + std::to_string(o.lo) + " max " +
            std::to_string(o.hi));
@@ -179,6 +180,7 @@ bool Uci::command(const std::string& line) {
     Evaluator e;
     e.set_network(net_);
     e.set_hybrid(search_.ev_.hybrid());
+    e.set_lazy_accumulator(search_.ev_.lazy_accumulator());
     e.reset(pos_);
     send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.hybrid() ? "NNUE+classical" : "NNUE") : "classical") + ")");
     if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
@@ -234,6 +236,20 @@ void Uci::cmd_setoption(std::istringstream& is) {
     try { threads_ = int(std::clamp(std::stoi(value), 1, 64)); } catch (...) {}
   } else if (name == "Clear Hash") {
     search_.tt.clear();
+  } else if (name == "LazyAccumulator") {
+    if (value != "true" && value != "false") {
+      send("info string LazyAccumulator expects true or false");
+    } else {
+      const bool on = value == "true";
+      if (search_.ev_.lazy_accumulator() != on) {
+        search_.ev_.set_lazy_accumulator(on);
+        search_.clear();
+        for (auto& h : helpers_) {
+          h->ev_.set_lazy_accumulator(on);
+          h->clear();
+        }
+      }
+    }
   } else if (name == "EvalMode") {
     if (value == "nnue" || value == "hybrid") {
       const bool hybrid = value == "hybrid";
@@ -342,6 +358,7 @@ void Uci::cmd_go(std::istringstream& is) {
       h.apply_params();
       h.ev_.set_network(net_);
       h.ev_.set_hybrid(search_.ev_.hybrid());
+      h.ev_.set_lazy_accumulator(search_.ev_.lazy_accumulator());
       h.tt = search_.tt.share();
       h.stop = false;
     }

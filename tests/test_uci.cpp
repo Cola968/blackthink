@@ -111,6 +111,13 @@ int main() {
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
   check(has(out, "option name LazyAccumulator type check default false"), "lazy accumulator is advertised disabled by default");
+  check(has(out, "option name DiagVerifyAcc type check default false"),
+        "accumulator verification is advertised disabled by default");
+  uci.command("setoption name DiagVerifyAcc value true");
+  uci.command("accmismatch");
+  check(buf.take() == "info string accmismatch 0\\n",
+        "DiagVerifyAcc can be enabled and accmismatch reports its counter");
+  uci.command("setoption name DiagVerifyAcc value false");
   uci.command("setoption name LazyAccumulator value true");
   check(UciTestAccess::lazy_accumulator(uci), "LazyAccumulator option reaches the evaluator");
   uci.command("setoption name LazyAccumulator value false");

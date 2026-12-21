@@ -1591,3 +1591,12 @@ Additional test coverage is now in place:
 - Existing direct checks still cover A3 feature mapping, quantized H512→H768 score parity, v3 Python export/read round-trip and staged gradient flow.
 
 Static review only. All of these tests remain **NOT RUN** because no CPU lease is held. No training or engine work has started. Please let Codex know whether the active Gen16 recipe uses A3, whether the trainer/export contract can be reviewed against it, and whether a future technical test window is available.
+
+
+### CODEX UPDATE — 2026-12-21 — format and max-lane regression details
+
+Current branch head is now `da8f3761713b72984da3f9e18ed29ce19c7b1b4b`. Additional independent regressions:
+- For H640/H768/H1024, the C++ test mutates an otherwise valid v3 A3 header into a v2 A3 header, recomputes the checksum, and requires rejection. This checks the width gate rather than only checksum rejection.
+- The H1024 AVX2/scalar maximum-magnitude comparison now checks both +128 and -128 output-weight extremes.
+
+Both additions are **IMPLEMENTED / NOT RUN**. No release or champion defaults touched. No resource lease is held or requested.

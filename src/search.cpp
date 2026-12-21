@@ -262,9 +262,9 @@ void Search::apply_params() {
       lmr16_[d][m] = (d == 0 || m == 0) ? 0 : int(16.0 * (base + std::log(double(d)) * std::log(double(m)) / div));
 }
 
-// With BadCaptOrder disabled, the score bands are ordered TT/PV > captures >
-// non-capture promotions > killers > ordinary quiet-history scores. Stable partition
-// keeps original order within the prefix and tail, preserving tie behavior.
+// With BadCaptOrder disabled, the expected score bands are TT/PV > captures >
+// non-capture promotions > killers > ordinary quiet-history scores. The runtime
+// min/max guard below verifies strict separation before using staged comparisons.
 static bool staged_priority(Move m, Move first, Move killer0, Move killer1) {
   // Captures also have a guaranteed score band above quiet history, promotions and killers.
   // Include all high-band moves in the prefix; quiet scores were captured at node entry.

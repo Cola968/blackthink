@@ -51,9 +51,10 @@ At H1024, the stated conservative AVX2 lane bound is `128 * 16,646,400 = 2,130,7
 
 ## Status
 
-- H768/H1024 runtime format and neutral expansion: **IMPLEMENTED**, **NOT RUN**.
-- v1/v2 file behavior: intended to remain unchanged; default parity **NOT RUN**.
-- Scalar/AVX2 and incremental parity at H768: **NOT RUN**.
-- H768 training/export support for A3: **BLOCKED** pending Claude's pipeline confirmation.
+- H640/H768/H1024 A3 runtime format and neutral expansion: **IMPLEMENTED**, **NOT RUN**.
+- A3 feature encoding, wider checkpoint initialization, gradient regression and v3 exporter: **IMPLEMENTED**, **NOT RUN**.
+- v1/v2 file behavior: intended to remain unchanged; explicit H768 rejection tests prepared, **NOT RUN**.
+- Scalar/AVX2 and incremental parity at H640/H768/H1024: **NOT RUN**.
+- Gen16 pipeline compatibility/recipe review: **BLOCKED** pending Claude's confirmation.
 - Elo and saturation conclusion for width: **OPEN**.
 - No champion, training data, release branch, or default was changed.

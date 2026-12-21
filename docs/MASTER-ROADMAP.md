@@ -1,0 +1,145 @@
+# Blackthink – Master-Roadmap (einziger zentraler Plan)
+
+Stand 2026-12-22, ca. 00:15. Branch `claude/n6-nnue-repair`. Gilt auch nach Sitzungswechsel und Kontextkomprimierung.
+Belege: `V0.7/DATAFORGE-AUDIT-2026-12-21.md` (Anhang, kein zweiter Plan), Koordination mit Codex: `bt-n51/docs/V0.5/N6-H512-SEARCH-COORDINATION-2026-12-14.md`.
+Status: geplant · implementiert · ungetestet · in Validierung · bestanden · verworfen · blockiert. Kennzeichnung: **M** gemessen, **A** abgeleitet, **H** Hypothese.
+
+## 0. Feste Regeln
+- Nacht 22:20–09:00: max. 4 CPU-Threads, keine GPU, keine Benchmarks, leise. WHEA/Instabilität → Stopp.
+- `main`, Release 0.6.0, Lichess-Token, Veröffentlichung, CCRL-Einreichung: nichts ohne ausdrückliche Freigabe des Besitzers.
+- Holdout-/Audit-Stellungen und Kalibrierungseröffnungen nie ins Training. Keine fremden Daten, Netze oder Code.
+- Keine Elo-Addition, keine Beförderung bei unklarem Ergebnis, keine Löschung von Daten ohne Freigabe.
+- Infrastruktur-Freeze: Neues läuft isoliert und ersetzt nichts ohne nachgewiesenen Vorteil. Codex-Branches nicht anfassen.
+- Ziel: 3.400 → 3.500 → 3.600 Elo (später 3.700+), gemessen. Leitkennzahl: nachgewiesener Elo-Gewinn je 100 Rechenstunden.
+
+## 1. Morgenablauf 2026-12-22 (Konflikte beachten)
+Ab 09:20 warten mehrere Ketten gleichzeitig: OVERDRIVE-Pipeline, `n7_morning_chain` (B-vs-A), `n7_release_stability_2p1`, dazu Codex-Fenster A (nicht per Lease geschützt). Dazu hält der angehaltene Gen16-v2-Trainer die GPU-Lease (blockiert alle Zeit-Tests).
+
+| Zeit | Schritt | Verantwortlich |
+|---|---|---|
+| 09:00 | Kalibrierung endet; Ergebnisse sichern; Morgenbericht | Claude |
+| 09:05 | Gen16-v2-Trainer (PIDs 19896/10628) **fortsetzen** (Auftrag „Gen16 auslaufen lassen"), ~35 min GPU + Tests; `auto/PAUSE` erst danach gezielt behandeln; kein Gen17-Autostart (Gen17-Wache) | Claude |
+| 09:20–09:40 | Codex-Fenster A (2 Threads, `-j2`); dafür vorher Lease setzen, damit kein Zeit-Test parallel läuft | Claude |
+| danach | nacheinander per Lease: Gen16-v2/v3-Tests → OVERDRIVE-Vergleiche → B-vs-A → 120+1-Stabilität | Claude |
+| danach | Gen17-Datenversuch, H768-Pilot, Audit-Experimente | nach Freigabe/Fenster |
+
+Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im Rezept. Sie gehören zu „Gen16 auslaufen lassen". v2 ist nur durch Fortsetzen des Prozesses erhaltbar; ein Neustart trainiert von vorn.
+
+## 2. Aufgabenliste
+
+| ID | Aufgabe / Ziel | Status | Wer | Abhängig von | Prio | Offene Tests / Ressourcen | Akzeptanz | Nächster Schritt |
+|---|---|---|---|---|---|---|---|---|
+| K1 | Externe Kalibrierung Mirror AVG3 | in Validierung | Claude | Nacht | 1 | 2 Partien bis 09:00 | ≥1000 Partien, gepaarter Bootstrap-KI, LOO, Vergleich A11W | stündlich prüfen, Bericht |
+| K2 | Mirror AVG3 vs Gen16 c0 | in Validierung | Claude | K1 | 1 | Teil von K1 | KI berichtet | auswerten |
+| G16 | Gen16: v2, v3, p16-Kontrollen (c0 bestanden/provisorisch, v1 verworfen) | blockiert (angehalten) | Claude | 09:00, GPU | 1 | GPU, fixed + STC | bisherige Beförderungsregeln | 09:05 fortsetzen |
+| G17 | Gen17 Mirror: A3 auf Gen16- statt Gen14-Daten, gleiche und volle Menge | geplant | Claude | G16 | 2 | GPU ~1–2 h, fixed + TC | TC-Gewinn mit KI > 0 | Packs/Rezept festlegen |
+| W1 | BTNN v3 / A3-Wide, neutrale Erweiterung | implementiert, ungetestet | Codex (Code), Claude (Tests) | Fenster A | 1 | 09:20, 2 Threads, 20 min | Build, Parität, Tests grün; Head `cb8b483f` | Fenster A |
+| W2 | H768-Pilot, danach H640/H1024 | geplant | beide | W1 | 2 | GPU, NPS-Fenster | gleiche Daten/Schritte, TC-Gewinn trotz NPS-Verlust | Gradiententest, Rezept (A3-Übergabe liegt vor) |
+| S1 | Lazy Accumulator | implementiert, ungetestet | Codex | eigenes Fenster | 3 | Korrektheit, dann NPS | Parität, NPS-Gewinn | Lease nach W1 |
+| S2 | Staged MovePicker | implementiert, ungetestet (Vorgänger durchgefallen) | Codex | OVERDRIVE | 3 | 100-Stellungs-Parität, NPS | bitgleich + schneller | Head `07d75703` prüfen |
+| S3 | TT / Rule50-Risiko (schriftliches Codex-Review offen) | geplant | Codex | – | 2 | Review vor finalem Release | Befund dokumentiert | Review anfordern |
+| S4 | Adaptive LMR, LMR 175 vs 225, weitere Suche | geplant | Codex/Claude | CPU-Fenster | 3 | SPRT + TC | H1 und TC nicht negativ | Testplan `N7-SEARCH-TEST-PLAN.md` |
+| S5 | History: PawnHist (fixed +8,5 H1), CaptHist/ContHist unklar, ProbCut unklar, LowPlyHist verworfen | in Validierung | Claude | OVERDRIVE | 2 | TC offen | Kombination als Ganzes gemessen | `n7_conthist_confirm` wartet auf Freigabedatei |
+| S6 | OVERDRIVE 0.7.0-Kandidat vs 0.6.0 (Regression bestanden) | in Validierung | Claude | S5 | 2 | perft, UCI, Determinismus, NNUE-Parität, Matt, Zeit; fixed, TC, 120+1, extern | alle Stufen bestanden; keine Veröffentlichung ohne Freigabe | direkte Vergleiche |
+| S7 | FastCheck/PGO der Engine: D vs A TC +13,9 [+0,4; +27,5], klassisch unklar; B vs A offen | in Validierung | Claude | 09:20 | 2 | B-vs-A | Bestätigung mit neuen Eröffnungen | Morgenkette |
+| S8 | Correction/Continuation History | implementiert, teils getestet | Codex | S5 | 3 | SPRT | H1 + TC | nach OVERDRIVE |
+| S9 | Threat Awareness, NNUE Threat Features (Prototyp ~−14 % NPS, kein Elo-Beleg) | geplant | beide | W1 | 4 | Pilot + TC | TC-Gewinn | Merkmalsmatrix |
+| S10 | Pawn-Pair-Features, mehrschichtige NNUE, PSQT | geplant | beide | Architekturtests | 4 | Pilot | TC-Gewinn | Sättigungsmatrix |
+| S11 | King-Bucket-Mirroring (BT-A3) | bestanden intern (+36,6 fixed, +40,1 TC vs Gen13 c0) | Claude | K1 | – | externe Bestätigung | K1 | – |
+| S12 | Zeitmanagement | geplant | ChatGPT/Codex | – | 4 | TC | TC-Gewinn | Inventar liegt vor |
+| S13 | SPSA-Parameter | geplant | Codex | S6 | 4 | CPU-Fenster | H1 | nach Kandidatenfixierung |
+| S14 | SIMD/Cache-Optimierungen | geplant | beide | Profil | 3 | NPS + Parität | bitgleich + schneller | Profil erstellen |
+| S15 | DNA-Spielstilanalyse | A11W-Bericht vorhanden | Claude | K1 | 5 | – | Bericht | für AVG3 wiederholen |
+| S16 | Endspielqualität, Syzygy (Download nur mit Freigabe) | geplant | Claude | K1 | 3 | Analyse | Befund | Endspielauswertung der Kalibrierung |
+| R1 | Release 0.6.0: 120+1, skalarer NNUE-Test, Ähnlichkeits-Audit, Lizenz, Paketintegrität | geplant/blockiert | Claude | Fenster, Besitzer | 2 | 120+1 | 0 Forfeits/Crashes | ab 09:20 |
+| R2 | CCRL-Einreichung | verschoben (Besitzer) | Besitzer | – | – | – | Freigabe | – |
+| Q1 | Bestätigungsläufe (a16c0/a13c0, AVG3/a16c0, a16c0/a14c0) | blockiert (`n7/night/HALT`) | Claude | CPU-Fenster | 3 | 3 × 3000 Paare | SPRT | neu einplanen |
+| Q2 | Uneinigkeits-Relabel-Pilot | implementiert bis Stufe 1; Training wartet auf Freigabe | Claude | GPU | 3 | 3 Arme | D besser als R | Labelanalyse prüfen |
+| Q3 | Faktorisierung, Gen15-Tiefe, ORACLE-Volatilitätskopf, REGRET, TIME MACHINE | geplant (ORACLE/REGRET: ChatGPT) | – | – | 5 | – | eigene Kriterien | Dokumente liegen vor |
+| Q4 | Lichess-Bot | pausiert (Besitzerwunsch) | Claude | – | – | – | – | nur auf Zuruf |
+| Q5 | Blackthink Policy / Adaptive Search / Confidence, Roadmap 0.7–1.0 | geplant | – | – | 5 | – | – | – |
+
+## 3. Forschung Trainingsdaten (kein Großlauf; 10 Mrd. bleibt Fernziel)
+**Zentrales Ziel: 30.000–35.000 hochwertige, möglichst unabhängige, nutzbare Positionen/s** (heute **M** 3.258; also 9–11×). Dafür gibt es noch **keinen belegten Weg**. Gewinne werden nie multipliziert, nur als Ganzes gemessen.
+
+### D1 Skalierungsexperiment (höchste Priorität der Datenforschung)
+- H512; 12,5 / 25 / 50 / 100 / 150 Mio. Verschachtelte Stichproben, gezogen **nach Partien**, gleiche Mischung der Generationen.
+- Arm „gleiches Budget": je 1,0 Mrd. gesehene Zeilen (~35 min je Lauf, ~3 h). Arm „gleiche Epochen" (20): 8/17/34/68/102 min, ~3,8 h. (**A** aus 0,49 Mio. Zeilen/s)
+- **Warmstart verfälscht:** `a13c0-best` hat bereits auf Daten der Gen 9–13 gelernt, kleine Arme erben sie. Lösung: gemeinsamer Start aus einem Netz, dessen Trainingsdaten nicht im Pool liegen (Herkunft erst prüfen), sonst Start von null mit genügend Budget, dann nur relative Aussagen.
+- Holdout: versiegelter, neu reservierter Block, in keinem Arm; dazu vorhandene Ausschlussschlüssel.
+- Spielstärke: alle Arme gegen dieselbe Referenz, fixed-node 3.000 Paare (≈ ±6 Elo, **A**), Endpunkte zusätzlich TC. Zweiter Seed für die beiden besten.
+- Danach H768 und H1024 (erst nach W1) auf 25/100/150 Mio. mit gleichem Budget.
+
+### D2 Search Tree Mining
+- Korrektur: TT-Einträge enthalten **keine Stellung** (nur Schlüssel). Ernten geht nur im Knoten während der Suche oder entlang der PV.
+- Nur **exakte** Werte; Upper/Lower-Bounds (die Mehrheit bei Nullfenster-Suche) sind keine Labels. Keine QSearch-Stand-pat-Knoten, kein Schach, kein Schlagzug als bester Zug.
+- PV-Stellungen sind stark mit den nächsten Spielstellungen korreliert (das Spiel folgt der PV). Unabhängiger sind Non-PV-Knoten, dort aber selten exakt.
+- Kein Spielergebnis für Nebenzweige; unsere Rezepte nutzen λ=0, daher vorerst nutzbar.
+
+| Zeilen/Partie | Zusatz je Suche (114/Partie, heute 63) | Zeilen/s bei 52 Partien/s |
+|---:|---:|---:|
+| 100 | 0,3 | 5.200 |
+| 200 | 1,2 | 10.400 |
+| 400 | 3,0 | 20.800 |
+| 600 | 4,7 | 31.200 |
+| 1.000 | 8,2 | 52.000 |
+
+Das sind Rechenbeispiele. Wie viele taugliche Knoten eine 2.500-Nodes-Suche liefert, ist unbekannt. Ein Knoten tief im Baum hat oft nur 50–300 Nodes Unterbaum, also viel schwächere Labels (**H**). Schreibaufwand ist klein, **QC in Python (46 µs/Zeile, max. ~22.000 Zeilen/s) wäre der Engpass**.
+Nachweis: (1) Zähler je Partie nach Typ/Tiefe/Unterbaumgröße, (2) Labelfehler gegen 50k-Referenz, (3) Duplikat- und Korrelationsquote, (4) gleich große Trainingsarme mit/ohne Baumzeilen.
+
+### D3 GPU-Teacher und Destillation
+- Nötige Labelrate für 10 Mrd. (24 h/Tag): 1 Tag 115.700/s · 3 Tage 38.600/s · 5 Tage 23.100/s · 10 Tage 11.600/s.
+- GPU-Durchsatz vorwärts ist vermutlich nicht der Engpass (**H**; H512 **trainiert** schon mit 490.000 Zeilen/s). Ungemessen für H2048/H4096; Datendekodierung dürfte begrenzen.
+- **Labeln ist nicht Erzeugen:** 10 Mrd. neue Stellungen in 1 Tag bräuchten 115.700 Stellungen/s aus der CPU.
+- Ein Teacher muss **nachweislich besser** sein als die heutigen 2.500-Nodes-Labels. Ein größeres Netz auf denselben Labels kann sie höchstens gut annähern (**H**). Deshalb: tieferer Relabel-Anteil (10k–25k), ggf. Ergebnisanteil, H1024–H4096 (H4096 ≈ 25 Mio. Parameter), Überanpassung bei 150 Mio. Zeilen beachten.
+- Kriterium vor jedem Masseneinsatz: statischer Fehler auf Holdout gegen 50k-Referenz kleiner als der der Suchlabels, danach Student-Training und TC.
+
+### D4 Spielen und Labeln trennen (voller Aufwand, A/H bei 15 Mio. Nodes/s)
+| Spiel-Nodes | Label | Zeilen/s (nur Suche) | Anmerkung |
+|---:|---|---:|---|
+| 100 | GPU-Teacher | ~83.000 | Spielqualität/Vielfalt fraglich |
+| 250 | GPU-Teacher | ~33.000 | einziger rechnerischer Weg ins Zielband ohne Baumernte |
+| 1.000 | GPU-Teacher | ~8.300 | |
+| 100 | + 10 % mit 5.000 | ~22.000 | |
+| 250 | + 10 % mit 5.000 | ~15.700 | |
+| 1.000 | + 10 % mit 5.000 | ~6.500 | |
+
+Zusätzlich anfallend: QC (nativ nötig), Eröffnungen (nativ), Dekodierung, GPU-Zeit in Konkurrenz zum Training (bisher negative Erfahrung mit Parallelbetrieb).
+Gegenbeleg: Incipit erzeugt laut Datensatzkarte mit **5.000–15.000** Nodes je Zug, nicht mit wenigen hundert.
+
+### D5 Bestehende Pipeline (bitgleich, isoliert)
+1. Eröffnungen vorab parallel erzeugen: 9,5–14 % Wandzeit (**A**). Nachweis: Jobdateien byte-gleich.
+2. QC parallel/nativ: ~10 min je 200k. Nachweis: Pack-SHA gleich.
+3. PGO für `bt_selfplay`: an der UCI-Engine **M** +9,5–11 % NPS (PGO), +9–15 % mit FastCheck (1 Thread, Gen13 c0). Für den Selfplay-Build ungemessen. Nachweis: Blöcke byte-gleich, dann Zeit.
+4. Worker 12 vs 16 im langen Lauf (kleine Probe: +5 %).
+Alles erst in Tagesfenstern (Kompilieren/Messen).
+
+### D6 Fast / Deep / Adaptive
+Fast 1.000–1.500 je Zug · Deep Relabel 10k–25k auf ausgewählten Stellungen · Adaptive 25 % der Züge mit 5.000 (gespeichert), Rest 1.000. Benchmarkmatrix: Audit Abschnitte 8 und 17 (50–15.000 Nodes; 50 und 10k/15k als Randarme). Jeder Arm: Elo bei **gleicher Rechenzeit**, sonst keine Skalierung.
+
+### D7 GPU-Architekturen
+| | Idee | Einschätzung | Stufe |
+|---|---|---|---|
+| A | CPU-Suche, gebündelte GPU-Eval | für Alpha-Beta schlecht (Latenz je Knoten) | nur PoC-Zahl |
+| B | viele asynchrone Partien | Batches möglich, großer Umbau (Coroutinen, winzige TT) | nach PoC |
+| C | komplettes CUDA-Selfplay | Divergenz, Neubau; fremde Selbstauskünfte uneinheitlich | zurückgestellt |
+| D | Policy-Value-Generator + Relabel | braucht Policy aus eigenen Daten | später |
+| E | GPU labelt, CPU spielt (D3/D4) | **aussichtsreichste** | zuerst |
+
+PoC (nach Freigabe, ~1 h, GPU frei): PyTorch-Vorwärtslauf unseres H512 und eines H2048, Batch 256–65.536, FP16/INT8, mit und ohne Transfer/Dekodierung; Ausgabe Labels/s, VRAM, Watt. CUDA-Graphs/Triton erst, wenn PyTorch nicht reicht.
+
+### D8 Fremde Engines (öffentliche Angaben, nicht nachgemessen)
+- **Incipit** ([Repo](https://github.com/adamtwiss/incipit), [Datensatzkarte](https://huggingface.co/datasets/adamtwiss/incipit-data)): 15.000 Nodes (frühe/n15a), 8.000, 5.000 je Zug; WDL je Datensatz an eigene Ergebnisse angepasst (Scores = 400·logit(E)), Rohsätze nicht mischen; Twin Games erwähnt, Nutzen nicht dokumentiert; DFRC 10–15 % der Daten; Relabel älterer Sätze mit 5-Steiner-Syzygy; Viriformat (4 B je Zug); ~78 Mrd. Stellungen / 654 Mio. Partien (~120 je Partie, abgeleitet; README nennt 67 Mrd.). Suchbaumdaten und Teacher-Netze: nicht dokumentiert.
+- **Stockfish** ([Wiki](https://github.com/official-stockfish/nnue-pytorch/wiki/Training-datasets)): u. a. 5.000 Nodes je Zug aus DFRC-Buch.
+- Noch offen: Coda, Reckless, PlentyChess, Stormphrax, Ethereal, Berserk, Lc0, Viridithas, Bullet, OpenBench im Detail; Lizenzprüfung öffentlicher Datensätze.
+
+Folgerung (**H**): WDL-/Skalenkalibrierung je Datensatz und DFRC sind billige, bisher ungenutzte Qualitätshebel; DFRC braucht Chess960-Rochade in unserer Engine (prüfen).
+
+### D9 Speicher, Skalierung, Betrieb
+- Frei **M** 66 GB (Untergrenze 15). 10 Mrd. roh 320 GB; spielbasiertes Format 40–80 GB (**H**). Rollierendes Fenster + Reserve, Prüfsummen, Manifeste; Löschen nur mit Freigabe. Schreibvolumen 10 Mrd. ≥ 320 GB (SSD-Verschleiß unkritisch, **H**).
+- Stufen 100 M / 300 M / 700 M / 1 Mrd / 1,5 / 3 / 5 / 7 / 10 Mrd nur bei Gewinn laut D1; je Stufe neuer Champion, Holdout, Elo-Gate. Warmstart, Mischung alt/neu, Relabel-Anteil je Stufe als eigener Test.
+- Ressourcenprofile (Entwurf, keine Änderung am Manager): Nacht 4 Threads/keine GPU · Abwesenheit 12–16 Threads oder GPU (nicht beides ohne Messung) · normale Nutzung ≤8 · Gaming 0 · Zeit-Tests exklusiv. Energie je Million Stellungen erst mit Messgerät (CPU) bzw. `nvidia-smi` (GPU).
+
+## 4. Hindernisse Richtung 3.600 und offene Entscheidungen
+Hindernisse (**H**): unbekannter externer Stand des AVG3 (K1 läuft), begrenzte Netzkapazität H512 (MAX 512 im Release-Format), Suchrückstand gegenüber Spitzenengines, ein PC für Daten+Tests, wenig SSD-Platz.
+Offen für den Besitzer (nicht vor morgen nötig): GPU-Fenster für D1 und den D7-PoC; 5-Steiner-Syzygy-Download (~1 GB) ja/nein; DFRC-Unterstützung als Ziel ja/nein.

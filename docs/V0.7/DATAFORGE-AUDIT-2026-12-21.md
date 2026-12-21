@@ -3,6 +3,8 @@
 Methode: Code gelesen, Manifeste, Ledger, Protokolle und Dateizeitstempel ausgewertet. Keine Benchmarks, keine Engine-Läufe.
 Kennzeichnung: **M** = gemessen (aus vorhandenen Dateien), **A** = daraus abgeleitet, **H** = Hypothese/Prognose, **?** = unbekannt.
 
+**Korrekturen (22.12., siehe `../MASTER-ROADMAP.md`):** PGO wurde an der UCI-Engine am 21.12. gemessen (+9,5–11 % NPS, 1 Thread); Einzelthread-NPS dort 1,45–2,17 Mio. Nur für `bt_selfplay` ist PGO ungemessen. TT-Einträge enthalten keine Stellungen, die „Baum-Ernte" muss im Suchknoten geschehen. Incipit-Zahlen: Datensatzkarte nennt inzwischen ~78 Mrd. Stellungen und 5.000–15.000 Nodes.
+
 ## 1. Kurzfazit
 - Aktuell **M**: 51,9 Partien/s (Gen16, 12 Worker, 200.000 Partien in 3.852 s), 39–42/s mit 8 Workern (Gen6/8/11/12).
 - Verschenkt **A**: 9,5–14 % der Selfplay-Wandzeit durch gestaffelten Worker-Start; dazu ~10 min serielles QC nach jedem Lauf (Gen16: 594 s).

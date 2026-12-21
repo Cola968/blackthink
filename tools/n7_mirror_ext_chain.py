@@ -15,7 +15,9 @@ def run(cmd, log):
 def busy(pat): return subprocess.run(['powershell', '-NoProfile', '-Command', f"(Get-CimInstance Win32_Process | ?{{$_.CommandLine -match '{pat}' -and $_.Name -match 'python'}}).Count"], capture_output=True, text=True).stdout.strip() not in ('', '0')
 if not BK.exists(): shutil.copytree(BASE, BK); L('state backup (checkpoints, optimizer state in checkpoint.pt, config, metrics) -> ' + str(BK))
 RUNS = [('m1', 10, '0.0001'), ('m2', 10, '0.00005'), ('m3', 20, '0.0001')]
-while datetime.datetime.now() < datetime.datetime(2026, 12, 21, 9, 20) or busy('n7_avg3_confirm_chain') or busy('n7_release_stability'): time.sleep(240)
+while datetime.datetime.now() < datetime.datetime(2026, 12, 21, 9, 20): time.sleep(120)   # 2026-12-21 owner: GPU work must not wait for the 4-5 h stability test; the lease manager keeps it exclusive-safe (gpu_train conflicts with cpu_tc)
+SMOKE = N / 'smoke/smoke.log'
+def ema_ok(): return SMOKE.exists() and 'SMOKE PASS' in SMOKE.read_text(errors='replace')   # --ema is only added after the real smoke test passed
 for tag, ep, lr in RUNS:
     RUN = R / f'h512-n7a-g14m-ext-{tag}'
     if not (RUN / f'epoch-{ep:02d}.pt').exists():
@@ -24,7 +26,7 @@ for tag, ep, lr in RUNS:
         with Lease(R, 'gpu_train', units=2, owner='n7_mirror_ext', note=f'Mirror extension {tag}', max_hold=ep * 400 + 1800, timeout=12 * 3600):
             cmd = [PY, '-u', str(W / 'bt-nr/tools/nnue_train.py'), '--pack', str(PACK), '--out', str(RUN), '--hidden', '512', '--arch', '3', '--bucket-scheme', '1', '--qat', '--epochs', str(ep), '--batch', '16384', '--lr', lr,
                    '--lr-final-ratio', '0.1', '--wdl-lambda', '0.0', '--save-best', '--seed', '6', '--save-every-epoch', '--device', 'cuda', '--owner-approved-gpu', '--stream-chunk-rows', '262144',
-                   '--init-checkpoint', str(BK / 'checkpoint.pt'), '--load-init-optimizer']
+                   '--init-checkpoint', str(BK / 'checkpoint.pt'), '--load-init-optimizer'] + (['--ema', '0.9999'] if ema_ok() else [])
             rc = run(cmd, N / f'train-ext-{tag}.log'); L(f'{tag} train exit {rc}')
         if rc != 0: L(f'{tag} FAIL (no restart loop)'); break
     eps = {e: torch.load(RUN / f'epoch-{e:02d}.pt', map_location='cpu', weights_only=True) for e in range(max(1, ep - 4), ep + 1)}
@@ -33,7 +35,7 @@ for tag, ep, lr in RUNS:
         torch.save({'model': sd, 'step': eps[es[-1]]['step'], 'val_loss': float('nan'), 'config': eps[es[-1]]['config'], 'averaged_epochs': es}, RUN / name)
     avg(list(range(ep - 2, ep + 1)), 'avg3.pt'); avg(list(range(ep - 4, ep + 1)), 'avg5.pt')
     L(f'{tag} val_loss per epoch: ' + json.dumps({e: round(eps[e]['val_loss'], 6) for e in eps}))
-    for kind, ck in (('last', f'epoch-{ep:02d}.pt'), ('avg3', 'avg3.pt'), ('avg5', 'avg5.pt')):
+    for kind, ck in (('last', f'epoch-{ep:02d}.pt'), ('avg3', 'avg3.pt'), ('avg5', 'avg5.pt')) + ((('ema', 'ema-last.pt'),) if (RUN / 'ema-last.pt').exists() else ()):
         out = N / f'h512-n7a-g14m-ext-{tag}-{kind}.bnn'
         if not out.exists():
             with Lease(R, 'export', units=1, owner='n7_mirror_ext', note=f'export {tag}-{kind}', max_hold=3600, timeout=6 * 3600):

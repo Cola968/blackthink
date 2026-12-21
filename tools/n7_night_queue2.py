@@ -12,7 +12,8 @@ import n7_night_queue as q
 from n6_leases import status as lease_status
 R, N, Q = q.R, q.N, q.Q
 MAN = Q / 'work-queue.json'; ST = Q / 'queue2-state.json'; IDLE = Q / 'idle.log'; FAIL = Q / 'failures.log'
-ENG = {k: str(R / 'fastcheck' / f'build-{k}' / 'blackthink.exe') for k in ('OA', 'OB', 'OD')}
+ENG = {k: str(R / 'fastcheck' / f'build-{k}' / 'blackthink.exe') for k in ('OA', 'OB', 'OD')}; ENG['N7'] = str(N / 'build/n7.exe')   # N7 = Mirror engine for pure net tests
+def P(x): return x if Path(x).is_absolute() else str(N / x)
 SEC_PER_PAIR = 1.2   # measured on the night queue at 4 threads (3000 pairs ~ 1 h incl. slice restarts); scaled by 4/conc below
 def L(m): q.L('[q2] ' + m)
 def load():
@@ -30,14 +31,17 @@ def eligible(jobs, res, st):
         if st.get(n, {}).get('fails', 0) >= 3: why.append(f'{n}: failed 3x (see failures.log)'); continue
         miss = [r for r in j.get('requires', []) if not (r in res and 'H1' in res[r].get('verdict', ''))]
         if miss: why.append(f'{n}: waits for H1 of {miss}'); continue
+        miss_f = [f for f in j.get('requires_file', []) if not Path(P(f)).exists()]
+        if miss_f: why.append(f'{n}: waits for file {miss_f}'); continue
         if not Path(ENG[j['engine']]).exists(): why.append(f'{n}: engine {j["engine"]} not built yet'); continue
         if running(j['name'] + '.state.jsonl'): why.append(f'{n}: already running'); continue
         ok.append(j)
     return ok, why
 def cmd(j, conc):
     net = str(N / 'h512-n7a-g14m-avg3.bnn') if j.get('net', 'avg3') == 'avg3' else str(R / 'champions/h512-a13c0.bnn')
+    cnet, bnet = (P(j['cand_net']), P(j['base_net'])) if 'cand_net' in j else (net, net)
     d = Q / 'q2'; d.mkdir(exist_ok=True)
-    c = q.sprt_cmd(ENG[j['engine']], [f'EvalFile={net}', 'Hash=64'] + j.get('cand', []), [f'EvalFile={net}', 'Hash=64'] + j.get('base', []), str(N / j['openings']), d / f'{j["name"]}.pgn', d / f'{j["name"]}.state.jsonl', j['max_pairs'], j.get('elo1', 5))
+    c = q.sprt_cmd(ENG[j['engine']], [f'EvalFile={cnet}', 'Hash=64'] + j.get('cand', []), [f'EvalFile={bnet}', 'Hash=64'] + j.get('base', []), str(N / j['openings']), d / f'{j["name"]}.pgn', d / f'{j["name"]}.state.jsonl', j['max_pairs'], j.get('elo1', 5))
     c[c.index('--concurrency') + 1] = str(conc); return c, d / f'{j["name"]}.log'
 def preflight(conc, until):
     jobs = load(); res = q.results(); st = state(); ok, why = eligible(jobs, res, st)
@@ -75,7 +79,9 @@ def main():
         j = ok[0]; c, log = cmd(j, conc)
         if time.time() >= until().timestamp(): time.sleep(120); continue
         L(f'slice {j["name"]} (prio {j["prio"]}{" fallback" if j.get("fallback") else ""})')
-        rc, alarm = q.run_slice(j['name'], c, log, until(), 'arm')
+        try: rc, alarm = q.run_slice(j['name'], c, log, until(), 'arm')
+        except Exception as e:   # e.g. lease wait timeout: log, keep the queue alive (no crash = no idle night)
+            L(f'{j["name"]}: slice not run ({type(e).__name__}: {str(e)[:150]}); retry in 60 s'); time.sleep(60); continue
         if alarm: (Q / 'HALT').write_text(time.strftime('%F %T ') + f'ALARM {alarm}: all productive tests stopped; states are resumable\n'); L(f'ALARM {alarm} -> HALT'); return 5
         if rc == 0:
             if not q.record(j['name'], log): L(f'{j["name"]}: rc 0 but no verdict line')

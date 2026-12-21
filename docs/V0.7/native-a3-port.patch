@@ -1,0 +1,122 @@
+--- gen2-native/src/nnue.hpp.pre-a3	2026-12-21 10:31:50.345806500 +0100
++++ gen2-native/src/nnue.hpp	2026-12-21 10:31:50.536448100 +0100
+@@ -35,7 +35,8 @@
+               "NNUE AVX2 dense lane overflow");
+ constexpr std::size_t HEADER_BYTES = 128;
+ constexpr std::uint32_t FILE_VERSION = 1, ARCH_ID = 1, FEATURE_SET = 1, ACTIVATION_SCRELU = 1;
+-constexpr std::uint32_t FILE_VERSION_2 = 2, ARCH_ID_2 = 2, FEATURE_SET_2 = 2;  // BT-A2: king buckets; header flags = output-bucket scheme
++constexpr std::uint32_t FILE_VERSION_2 = 2, ARCH_ID_2 = 2, FEATURE_SET_2 = 2, FEATURE_SET_3 = 3;  // FEATURE_SET_3 = BT-A3 (N7-A): same file size, horizontal king mirroring (ported from claude/n7-mirror 955ff5a2)
++//  // BT-A2: king buckets; header flags = output-bucket scheme
+ enum BucketScheme : std::uint32_t { BUCKETS_PIECE_COUNT = 0, BUCKETS_NON_PAWN_MATERIAL = 1 };
+ constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES) { return (std::size_t(2) * features + 34) * hidden + 32; }
+ constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB);
+@@ -57,6 +58,7 @@
+   int arch = 1;                  // 1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768)
+   int num_features = NUM_FEATURES;
+   std::uint32_t bucket_scheme = BUCKETS_PIECE_COUNT;
++  bool mirrored = false;         // feature set 3 (N7-A): horizontal king mirroring
+   bool king_buckets() const { return arch == 2; }
+   AlignedPtr<std::int16_t> l0w;  // [num_features][hidden], feature-major
+   AlignedPtr<std::int16_t> l0b;  // [hidden]
+@@ -79,9 +81,15 @@
+   return rel * 384 + type_of(piece) * 64 + oriented;
+ }
+ 
+-inline KingState king_state(int perspective, int ksq) {
++inline KingState king_state(int perspective, int ksq, bool mirrored = false) {
+   int o = perspective == WHITE ? ksq : (ksq ^ 56);  // own side at the bottom
+-  KingState ks;                                       // no mirroring: a BT-A1 net widens exactly (docs/V0.5/N4-ARCH.md)
++  KingState ks;                                       // BT-A2: no mirroring (a BT-A1 net widens exactly, docs/V0.5/N4-ARCH.md)
++  if (mirrored) {                                     // BT-A3 (N7-A): king on files e-h => mirror the whole board; file pair of the mirrored king
++    ks.mirror = (o & 7) >= 4;
++    const int f = ks.mirror ? 7 - (o & 7) : (o & 7);   // 0..3
++    ks.bucket = ((o >> 3) >> 1) * 2 + (f >> 1);        // 4 rank pairs x 2 file pairs (a-b | c-d)
++    return ks;
++  }
+   ks.mirror = false;
+   ks.bucket = ((o >> 3) >> 1) * 2 + ((o & 7) >> 2);   // 4 rank pairs x 2 board halves (files a-d / e-h)
+   return ks;
+@@ -96,7 +104,7 @@
+ 
+ int output_bucket(const Position& pos, std::uint32_t scheme = BUCKETS_PIECE_COUNT);
+ // Active feature indices of `pos` for `perspective` (ascending piece order of the board scan); returns the count.
+-int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false);
++int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false, bool mirrored = false);
+ // Adds (sign > 0) or subtracts the feature rows of `features` to/from `acc` (wrapping int16, order independent).
+ void add_rows(const Network&, std::int16_t* acc, const int* features, int n, bool subtract);
+ 
+--- gen2-native/src/nnue.cpp.pre-a3	2026-12-21 10:31:50.384851800 +0100
++++ gen2-native/src/nnue.cpp	2026-12-21 10:31:50.537448900 +0100
+@@ -47,9 +47,9 @@
+   return std::clamp((n - 2) / 4, 0, BUCKETS - 1);
+ }
+ 
+-int active_features(const Position& pos, int perspective, int* out, bool king_buckets) {
++int active_features(const Position& pos, int perspective, int* out, bool king_buckets, bool mirrored) {
+   int n = 0;
+-  const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective))) : KingState{};
++  const KingState ks = king_buckets ? king_state(perspective, pos.king_sq(Color(perspective)), mirrored) : KingState{};
+   U64 occupied = pos.occupied();
+   while (occupied) {
+     const int sq = __builtin_ctzll(occupied);
+@@ -89,7 +89,9 @@
+   if (version != FILE_VERSION && version != FILE_VERSION_2) return fail("BTNN: unsupported version");
+   const bool kb = version == FILE_VERSION_2;
+   if (rd<std::uint32_t>(data + 8) != (kb ? ARCH_ID_2 : ARCH_ID)) return fail("BTNN: unsupported architecture id");
+-  if (rd<std::uint32_t>(data + 12) != (kb ? FEATURE_SET_2 : FEATURE_SET)) return fail("BTNN: unsupported feature set");
++  const std::uint32_t fset = rd<std::uint32_t>(data + 12);
++  if (kb ? (fset != FEATURE_SET_2 && fset != FEATURE_SET_3) : fset != FEATURE_SET) return fail("BTNN: unsupported feature set");
++  const bool mir = kb && fset == FEATURE_SET_3;
+   const int NF = kb ? NUM_FEATURES_KB : NUM_FEATURES;
+   if (rd<std::uint32_t>(data + 16) != std::uint32_t(NF)) return fail("BTNN: wrong feature count");
+   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
+@@ -114,6 +116,7 @@
+   net->arch = kb ? 2 : 1;
+   net->num_features = NF;
+   net->bucket_scheme = kb ? flags : BUCKETS_PIECE_COUNT;
++  net->mirrored = mir;
+   net->l0w = aligned_array<std::int16_t>(std::size_t(NF) * H);
+   net->l0b = aligned_array<std::int16_t>(H);
+   net->l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * H);
+@@ -157,7 +160,7 @@
+   std::memcpy(out.data(), "BTNN", 4);
+   wr<std::uint32_t>(&out[4], kb ? FILE_VERSION_2 : FILE_VERSION);
+   wr<std::uint32_t>(&out[8], kb ? ARCH_ID_2 : ARCH_ID);
+-  wr<std::uint32_t>(&out[12], kb ? FEATURE_SET_2 : FEATURE_SET);
++  wr<std::uint32_t>(&out[12], kb ? (net.mirrored ? FEATURE_SET_3 : FEATURE_SET_2) : FEATURE_SET);
+   wr<std::uint32_t>(&out[16], std::uint32_t(NF));
+   if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme);
+   wr<std::uint32_t>(&out[20], std::uint32_t(H));
+--- gen2-native/src/evaluator.cpp.pre-a3	2026-12-21 10:31:50.428370300 +0100
++++ gen2-native/src/evaluator.cpp	2026-12-21 10:31:50.538448300 +0100
+@@ -29,7 +29,7 @@
+ }
+ 
+ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst) {
+-  const nnue::KingState ks = nnue::king_state(persp, ksq);
++  const nnue::KingState ks = nnue::king_state(persp, ksq, net_->mirrored);
+   const int slot = ks.slot();
+   std::int16_t* acc = finny_acc_.get() + (std::size_t(persp) * FINNY_SLOTS + slot) * hidden_;
+   U64* cached = finny_bb_[persp][slot];
+@@ -115,10 +115,10 @@
+       const int kb = before.king_sq(Color(persp));
+       const bool king_moved = p == make_piece(Color(persp), KING);
+       const int ka = king_moved ? to : kb;
+-      const nnue::KingState ks_new = nnue::king_state(persp, ka);
++      const nnue::KingState ks_new = nnue::king_state(persp, ka, net_->mirrored);
+       // Build the post-move board only for the rare changed king bucket,
+       // not for every move. At most one perspective changes its king.
+-      if (king_moved && nnue::king_state(persp,kb).slot() != ks_new.slot()) {
++      if (king_moved && nnue::king_state(persp, kb, net_->mirrored).slot() != ks_new.slot()) {
+         U64 bb[12];
+         for (int c = 0; c < 2; ++c)
+           for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
+@@ -181,7 +181,7 @@
+   std::vector<std::int16_t> ref(hidden_);
+   int f[64];
+   for (int persp = 0; persp < 2; ++persp) {
+-    int n = nnue::active_features(pos, persp, f, net_->king_buckets());
++    int n = nnue::active_features(pos, persp, f, net_->king_buckets(), net_->mirrored);
+     nnue::refresh_scalar(*net_, ref.data(), f, n);  // independent scalar reference
+     if (std::memcmp(ref.data(), materialize(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t)) != 0) return false;
+   }

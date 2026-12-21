@@ -38,6 +38,7 @@ struct UciTestAccess {
   static int diag_no_nmp(const Uci& uci) { return uci.search_.params.diag_no_nmp; }
   static int diag_no_ttcut(const Uci& uci) { return uci.search_.params.diag_no_ttcut; }
   static int cont4(const Uci& uci) { return uci.search_.params.cont4; }
+  static int staged_picker(const Uci& uci) { return uci.search_.params.staged_picker; }
   static int final_lmr_reduction(const Uci& uci) {
     return detail::finalize_lmr_reduction(3, false, false, false, false, uci.search_.params.diag_no_lmr);
   }
@@ -116,7 +117,8 @@ int main() {
             has(out, "option name ContHist4 type spin default 0") &&
             has(out, "option name LowPlyHist type spin default 0") &&
             has(out, "option name PawnHist type spin default 0") &&
-            has(out, "option name PawnHistWeight type spin default 1"),
+            has(out, "option name PawnHistWeight type spin default 1") &&
+            has(out, "option name StagedPicker type spin default 0"),
         "new isolated search options are advertised disabled by default");
   uci.command("setoption name Hash value 32");
   uci.command("setoption name Clear Hash");
@@ -142,6 +144,11 @@ int main() {
   uci.command("setoption name DiagNoLMR value 0");
   check(UciTestAccess::diag_no_lmr(uci) == 0 && UciTestAccess::final_lmr_reduction(uci) == 3,
         "DiagNoLMR can be restored to default reduction");
+
+  uci.command("setoption name StagedPicker value 1");
+  check(UciTestAccess::staged_picker(uci) == 1, "StagedPicker UCI option enables the experimental picker");
+  uci.command("setoption name StagedPicker value 0");
+  check(UciTestAccess::staged_picker(uci) == 0, "StagedPicker UCI option restores the default");
 
   // Evaluator identity changes must invalidate persistent Lazy-SMP helper histories as well.
   UciTestAccess::seed_helper(uci);

@@ -18,6 +18,7 @@ RUNS = [('m1', 10, '0.0001'), ('m2', 10, '0.00005'), ('m3', 20, '0.0001')]
 while datetime.datetime.now() < datetime.datetime(2026, 12, 21, 9, 20): time.sleep(120)   # 2026-12-21 owner: GPU work must not wait for the 4-5 h stability test; the lease manager keeps it exclusive-safe (gpu_train conflicts with cpu_tc)
 SMOKE = N / 'smoke/smoke.log'
 def ema_ok(): return SMOKE.exists() and 'SMOKE PASS' in SMOKE.read_text(errors='replace')   # --ema is only added after the real smoke test passed
+while not (SMOKE.exists() and 'SMOKE ' in SMOKE.read_text(errors='replace')) and datetime.datetime.now() < datetime.datetime.now().replace(hour=13, minute=0, second=0): time.sleep(60)   # wait for the smoke verdict (max until 13:00), then run with or without --ema
 for tag, ep, lr in RUNS:
     RUN = R / f'h512-n7a-g14m-ext-{tag}'
     if not (RUN / f'epoch-{ep:02d}.pt').exists():

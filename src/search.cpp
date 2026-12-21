@@ -197,7 +197,7 @@ void Search::update_correction(int ply, int diff, int depth) {
     upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 
-void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
+void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool defer_quiet_scores) const {
   // The pawn structure is constant for this move list. Compute its bucket only if a quiet move actually needs it.
   std::size_t pawn_base = 0;
   bool pawn_base_ready = false;
@@ -216,6 +216,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
+    else if (defer_quiet_scores) s = detail::STAGED_UNSCORED_QUIET;
     else {
       s = history_[pos_.side][m.from()][m.to()];
       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
@@ -236,6 +237,27 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
 }
 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
+void Search::score_staged_quiets(const MoveList& l, int* scores, int first, int ply, bool apply_threat_ordering) {
+  MoveList pending;
+  int destination[256];
+  for (int i = first; i < l.n; ++i) {
+    if (scores[i] == detail::STAGED_UNSCORED_QUIET) {
+      destination[pending.n] = i;
+      pending.add(l.m[i]);
+    }
+  }
+  if (pending.n == 0) return;
+  int pending_scores[256];
+  score_moves(pending, pending_scores, ply, Move());
+  for (int i = 0; i < pending.n; ++i) {
+    const int dst = destination[i];
+    scores[dst] = pending_scores[i];
+    if (apply_threat_ordering && params.threat_ordering && threat_to_[ply] >= 0 && addresses_threat(l.m[dst], ply))
+      scores[dst] += 4096;
+  }
+  staged_quiet_scores_materialized_ += std::uint64_t(pending.n);
+}
+
 void Search::apply_params() {
   const bool cont_active = params.cont_hist != 0;
   const std::size_t cont_tables = params.cont4 ? 3 : 2;
@@ -262,10 +284,37 @@ void Search::apply_params() {
       lmr16_[d][m] = (d == 0 || m == 0) ? 0 : int(16.0 * (base + std::log(double(d)) * std::log(double(m)) / div));
 }
 
-// Selection sort step: moves the best remaining move to index i.
-static void pick(MoveList& l, int* scores, int i) {
+// Only TT/PV, promotions and killers have score bands that are guaranteed to
+// dominate every ordinary capture/quiet score. Captures must remain interleaved
+// with quiet history: MVV-LVA capture scores are not guaranteed to exceed history.
+static bool staged_priority(Move m, Move first, Move killer0, Move killer1) {
+  return m == first || (m.is_promo() && !m.is_capture()) || (!m.is_capture() && (m == killer0 || m == killer1));
+}
+
+// Stable partition preserves the original order within the provably dominant prefix
+// and the unsorted tail. Once that prefix is consumed, score all deferred quiets and
+// run the original full-range selection across captures and quiets together.
+static void partition_staged(MoveList& l, int* scores, Move first, Move killer0, Move killer1) {
+  MoveList ordered;
+  int ordered_scores[256];
+  int out = 0;
+  for (int pass = 0; pass < 2; ++pass) {
+    for (int i = 0; i < l.n; ++i) {
+      const bool priority = staged_priority(l.m[i], first, killer0, killer1);
+      if (priority != (pass == 0)) continue;
+      ordered.add(l.m[i]);
+      ordered_scores[out++] = scores[i];
+    }
+  }
+  l = ordered;
+  std::copy(ordered_scores, ordered_scores + out, scores);
+}
+
+// Selection step restricted to [i, end); this avoids rescanning the quiet tail before
+// its history scores are materialized. Default/eager searches still pass l.n.
+static void pick(MoveList& l, int* scores, int i, int end) {
   int best = i;
-  for (int j = i + 1; j < l.n; ++j)
+  for (int j = i + 1; j < end; ++j)
     if (scores[j] > scores[best]) best = j;
   std::swap(l.m[i], l.m[best]);
   std::swap(scores[i], scores[best]);
@@ -357,9 +406,31 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   int scores[256];
-  score_moves(l, scores, ply, tt_move);
+  const bool staged = params.staged_picker && params.bad_capt_order == 0;
+  score_moves(l, scores, ply, tt_move, staged);
+  int known_scores = 0;
+  int deferred_quiets = 0;
+  if (staged) for (int i = 0; i < l.n; ++i) {
+    if (scores[i] == detail::STAGED_UNSCORED_QUIET) {
+      ++staged_quiet_scores_deferred_;
+      ++deferred_quiets;
+    } else if (staged_priority(l.m[i], tt_move, killers_[ply][0], killers_[ply][1])) {
+      ++known_scores;
+    }
+  }
+  bool staged_quiets_ready = !staged || deferred_quiets == 0;
+  if (staged && known_scores > 0 && known_scores < l.n)
+    partition_staged(l, scores, tt_move, killers_[ply][0], killers_[ply][1]);
   for (int i = 0; i < l.n; ++i) {
-    pick(l, scores, i);
+    if (!staged_quiets_ready && known_scores == 0) {
+      score_staged_quiets(l, scores, i, ply, false);
+      staged_quiets_ready = true;
+    }
+    if (!staged_quiets_ready) {
+      staged_picker_comparisons_avoided_ += std::uint64_t(l.n - i - known_scores);
+      pick(l, scores, i, i + known_scores);
+    } else pick(l, scores, i, l.n);
+    if (!staged_quiets_ready && scores[i] != detail::STAGED_UNSCORED_QUIET) --known_scores;
     Undo u;
     if (params.cont_hist) {
       // Check evasions in the child can include quiet moves scored from this context.
@@ -644,9 +715,23 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
-  score_moves(l, scores, ply, first);
+  const bool staged = params.staged_picker && params.bad_capt_order == 0;
+  score_moves(l, scores, ply, first, staged);
+  int known_scores = 0;
+  int deferred_quiets = 0;
+  if (staged) for (int q = 0; q < l.n; ++q) {
+    if (scores[q] == detail::STAGED_UNSCORED_QUIET) {
+      ++staged_quiet_scores_deferred_;
+      ++deferred_quiets;
+    } else if (staged_priority(l.m[q], first, killers_[ply][0], killers_[ply][1])) {
+      ++known_scores;
+    }
+  }
+  bool staged_quiets_ready = !staged || deferred_quiets == 0;
+  if (staged && known_scores > 0 && known_scores < l.n)
+    partition_staged(l, scores, first, killers_[ply][0], killers_[ply][1]);
   if (params.threat_ordering && threat_to_[ply] >= 0)
-    for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+    for (int q = 0; q < l.n; ++q) if (scores[q] != detail::STAGED_UNSCORED_QUIET && !(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 
   int best = -VALUE_INF;
   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
@@ -657,7 +742,15 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   int legal_seen = 0;
   const bool trace_root = ply == 0 && params.diag_root_trace && bool(trace_info_);
   for (int j = 0; j < l.n; ++j) {
-    pick(l, scores, j);
+    if (!staged_quiets_ready && known_scores == 0) {
+      score_staged_quiets(l, scores, j, ply, true);
+      staged_quiets_ready = true;
+    }
+    if (!staged_quiets_ready) {
+      staged_picker_comparisons_avoided_ += std::uint64_t(l.n - j - known_scores);
+      pick(l, scores, j, j + known_scores);
+    } else pick(l, scores, j, l.n);
+    if (!staged_quiets_ready && scores[j] != detail::STAGED_UNSCORED_QUIET) --known_scores;
     Move m = l.m[j];
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;
@@ -889,6 +982,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
   nodes_ = 0;
+  staged_quiet_scores_deferred_ = staged_quiet_scores_materialized_ = 0;
+  staged_picker_comparisons_avoided_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   if (!helper_id_) tt.new_search();
@@ -1046,6 +1141,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
   }
   res.nodes = nodes_;
+  res.staged_quiet_scores_avoided = staged_quiet_scores_deferred_ - staged_quiet_scores_materialized_;
+  res.staged_picker_comparisons_avoided = staged_picker_comparisons_avoided_;
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];
   trace_info_ = {};

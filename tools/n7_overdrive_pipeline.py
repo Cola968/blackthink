@@ -38,7 +38,10 @@ if not ok: L('ABORT: regression failed - no strength test of a broken build'); s
 t_end = datetime.datetime.now().replace(hour=18, minute=30, second=0, microsecond=0)
 need = ['m-pawnhist', 'm-capthist', 'm-conthist']
 while datetime.datetime.now() < t_end and not all(n in results() for n in need): time.sleep(120)
-time.sleep(1); res = results(); opts = []
+def combos_pending():   # combination arms whose both parents are H1 must be finished before the option set is fixed
+    r = results(); return [c for a_, b_, c in (('m-pawnhist', 'm-capthist', 'm-pawn+capt'), ('m-pawnhist', 'm-conthist', 'm-pawn+cont')) if h1(r, a_) and h1(r, b_) and c not in r]
+while datetime.datetime.now() < t_end and combos_pending(): time.sleep(120)
+res = results(); opts = []
 if h1(res, 'm-pawnhist'):
     opts.append('PawnHist=1')
     for arm, comb, o in (('m-capthist', 'm-pawn+capt', 'CaptHist=1'), ('m-conthist', 'm-pawn+cont', 'ContHist=1')):

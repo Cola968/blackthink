@@ -10,6 +10,7 @@
 #include "nnue.hpp"
 #include "nnue_testutil.hpp"
 #include "position.hpp"
+#include "sha256.hpp"
 
 using namespace bt;
 static int g_fail = 0;
@@ -73,6 +74,20 @@ static void test_format() {
       check((H > 512 ? (img[4] == 3 && img[8] == 3) : (img[4] == 2 && img[8] == 2)),
             "wide A3 uses version 3/arch 3; legacy-width A3 remains version 2");
       check(nnue::serialise(*back) == img, "serialise(load(x)) == x");
+      if (H > 512) {
+        auto legacy = img;
+        const std::uint32_t v2 = 2;
+        std::memcpy(legacy.data() + 4, &v2, sizeof(v2));
+        std::memcpy(legacy.data() + 8, &v2, sizeof(v2));
+        Sha256 sum;
+        sum.update(legacy.data(), 56);
+        sum.update(legacy.data() + 88, 32);
+        sum.update(legacy.data() + nnue::HEADER_BYTES, legacy.size() - nnue::HEADER_BYTES);
+        const auto digest = sum.finish();
+        std::memcpy(legacy.data() + 56, digest.data(), digest.size());
+        check(nnue::load_memory(legacy.data(), legacy.size(), err) == nullptr,
+              "legacy v2 A3 header cannot claim a wide network");
+      }
       auto bad = img; bad[12] = 4;
       check(nnue::load_memory(bad.data(), bad.size(), err) == nullptr, "unknown feature set rejected");
     }

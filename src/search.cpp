@@ -267,13 +267,13 @@ void Search::apply_params() {
 // keeps original order within the prefix and tail, preserving tie behavior.
 static bool staged_priority(Move m, Move first, Move killer0, Move killer1) {
   // Captures also have a guaranteed score band above quiet history, promotions and killers.
-  // Keep them in the scored prefix so eager selection cannot be overtaken by a deferred quiet stage.
+  // Include all high-band moves in the prefix; quiet scores were captured at node entry.
   return m == first || m.is_capture() || m.is_promo() || (m == killer0 || m == killer1);
 }
 
-// Stable partition preserves the original order within the provably dominant prefix
-// and the unsorted tail. Once that prefix is consumed, score all deferred quiets and
-// run the original full-range selection across captures and quiets together.
+// Stable partition preserves original order within the known higher-score prefix
+// and lower-score tail. Scores are already materialized, so history updates in searched
+// children cannot change the queued order.
 static void partition_staged(MoveList& l, int* scores, Move first, Move killer0, Move killer1) {
   MoveList ordered;
   int ordered_scores[256];
@@ -290,8 +290,8 @@ static void partition_staged(MoveList& l, int* scores, Move first, Move killer0,
   std::copy(ordered_scores, ordered_scores + out, scores);
 }
 
-// Selection step restricted to [i, end); this avoids rescanning the quiet tail before
-// its history scores are materialized. Default/eager searches still pass l.n.
+// Selection step restricted to [i, end); while the guaranteed high-score prefix remains,
+// comparisons against the lower-score tail are unnecessary. Afterward callers use l.n.
 static void pick(MoveList& l, int* scores, int i, int end) {
   int best = i;
   for (int j = i + 1; j < end; ++j)

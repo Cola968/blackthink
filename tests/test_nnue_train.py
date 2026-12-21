@@ -306,6 +306,15 @@ class TrainerTests(unittest.TestCase):
         z = lambda *s: np.zeros(s, dtype=np.int64)  # noqa: E731
         ok = ne.QNet(z(768, 16), z(16), z(8, 32), z(8))
         ok.check_bounds()
+        wide = ne.QNet(z(768, 1024), z(1024), z(8, 2048), z(8))
+        wide.check_bounds()
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "h1024.bnn"
+            ne.write_btnn(wide, p)
+            self.assertEqual(ne.read_btnn(p).hidden, 1024)
+        too_wide = ne.QNet(z(768, 1040), z(1040), z(8, 2080), z(8))
+        with self.assertRaises(ValueError):
+            too_wide.check_bounds()
         w0 = z(768, 16); w0[0, 0] = 900
         with self.assertRaises(ValueError):
             ne.QNet(w0, z(16), z(8, 32), z(8)).check_bounds()

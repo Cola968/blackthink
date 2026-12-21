@@ -42,6 +42,9 @@ static bool candidate_fixed_node_parity_suite(int SearchParams::*toggle, bool ba
       Undo u;
       p.make(moves.m[pick(rng)], u);
     }
+    MoveList terminal_check;
+    generate_legal(p, terminal_check);
+    if (terminal_check.n == 0) continue;  // terminal cases do not count as searched parity samples
     const U64 key = p.key();
     if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
     seen.push_back(key);
@@ -63,9 +66,12 @@ static bool candidate_fixed_node_parity_suite(int SearchParams::*toggle, bool ba
   for (const Position& p : positions) {
     baseline.clear();
     candidate.clear();
+    baseline.stop = false;
+    candidate.stop = false;
     const SearchResult a = baseline.run(p, {}, lim);
     const SearchResult b = candidate.run(p, {}, lim);
-    if (a.best != b.best || a.score != b.score || a.depth != b.depth ||
+    if (a.nodes == 0 || b.nodes == 0 ||
+        a.best != b.best || a.score != b.score || a.depth != b.depth ||
         a.nodes != b.nodes || a.pv != b.pv)
       return false;
     ++compared;
@@ -921,9 +927,12 @@ int main() {
     prefetch_on.params.tt_prefetch = 1;
     prefetch_on.apply_params();
     Limits ln; ln.nodes = 12000;
+    prefetch_off.stop = false;
+    prefetch_on.stop = false;
     const SearchResult no_prefetch = prefetch_off.run(p, {}, ln);
     const SearchResult with_prefetch = prefetch_on.run(p, {}, ln);
-    check(no_prefetch.best == with_prefetch.best && no_prefetch.score == with_prefetch.score &&
+    check(no_prefetch.nodes > 0 && with_prefetch.nodes > 0 &&
+          no_prefetch.best == with_prefetch.best && no_prefetch.score == with_prefetch.score &&
           no_prefetch.depth == with_prefetch.depth && no_prefetch.nodes == with_prefetch.nodes &&
           no_prefetch.pv == with_prefetch.pv, "TTPrefetch preserves fixed-node search result");
   }

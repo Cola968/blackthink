@@ -320,6 +320,9 @@ def train(args):
         torch.backends.cuda.matmul.allow_tf32 = False
     if device.type == "cpu":
         torch.set_num_threads(args.threads)
+    max_hidden = 1024 if args.arch == 3 else 512
+    if args.hidden < 16 or args.hidden > max_hidden or args.hidden % 16:
+        raise SystemExit(f"hidden size must be a multiple of 16 in 16..{max_hidden} for BT-A{args.arch}")
     torch.use_deterministic_algorithms(True)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

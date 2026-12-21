@@ -300,6 +300,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     ev_.push(pos_, l.m[i]);
     pos_.make(l.m[i], u);
     keys_.push_back(pos_.key());
+    if (params.tt_prefetch) tt.prefetch(pos_.key());
     int s = -qsearch(-beta, -alpha, ply + 1);
     keys_.pop_back();
     pos_.unmake(l.m[i], u);
@@ -512,6 +513,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     ev_.push_null();
     pos_.make_null(u);
     keys_.push_back(pos_.key());
+    if (params.tt_prefetch) tt.prefetch(pos_.key());
     stack_piece_[ply + 1] = NO_PIECE;
     after_null_[ply + 1] = true;
     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1);
@@ -558,6 +560,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
         ev_.push(pos_, m);
         pos_.make(m, u);
         keys_.push_back(pos_.key());
+        if (params.tt_prefetch) tt.prefetch(pos_.key());
         int v = -qsearch(-pcbeta, -pcbeta + 1, ply + 1);
         if (v >= pcbeta && !stop) v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1);
         keys_.pop_back();
@@ -627,6 +630,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
     ev_.push(pos_, m);
     pos_.make(m, u);
     keys_.push_back(pos_.key());
+    if (params.tt_prefetch) tt.prefetch(pos_.key());
     const std::uint64_t nodes_before_move = nodes_;
     bool gives_check = pos_.in_check();
     // Late move reductions: late quiet moves (well ordered after hash move, captures and
@@ -755,6 +759,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   keys_ = history;
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
+  if (params.tt_prefetch) tt.prefetch(pos_.key());
   nodes_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();

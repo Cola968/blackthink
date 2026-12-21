@@ -28,11 +28,13 @@ ACC_TERMS, L1_MAX = 40, 128
 class QNet:
     """Quantised network as integer numpy arrays: w0 (768+1 pad row, H) int16, b0 (H), w1 (8, 2H), b1 (8) int32."""
 
-    def __init__(self, w0, b0, w1, b1, provenance=b"\0" * 32, scheme=0):
-        self.nf = w0.shape[0]                                   # 768 (BT-A1) or 6144 (BT-A2, king buckets)
+    def __init__(self, w0, b0, w1, b1, provenance=b"\0" * 32, scheme=0, arch=None):
+        self.nf = w0.shape[0]                                   # 768 (A1) or 6144 (king-bucket A2/A3)
         if self.nf not in (nt.NUM_FEATURES, nt.NUM_FEATURES_KB):
             raise ValueError("unsupported feature count")
-        self.arch = 2 if self.nf == nt.NUM_FEATURES_KB else 1
+        self.arch = (2 if self.nf == nt.NUM_FEATURES_KB else 1) if arch is None else arch
+        if self.arch not in (1, 2, 3) or (self.arch == 1) != (self.nf == nt.NUM_FEATURES):
+            raise ValueError("architecture and feature count disagree")
         self.scheme = scheme                                    # output-bucket scheme (A2 only; stored in the header flags)
         self.w0 = np.zeros((self.nf + 1, w0.shape[1]), dtype=np.int64)
         self.w0[:self.nf] = w0

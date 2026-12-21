@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent supervisor for n7_night_calib_mirror.py. Single instance (file lock). Restarts the runner at most 3 times after a crash or
 a stall (no new finished pair for --stall seconds or no heartbeat for 120 s); kills only the process tree it started itself. Copies the
-state files to backup/ every 20 min, stops the run below 10 GB free disk, exits at DONE or 09:10."""
+state files to backup/ every 20 min, stops the run below 15 GB free disk, exits at DONE or 09:10."""
 import argparse, datetime as dt, msvcrt, shutil, subprocess, sys, time
 from pathlib import Path
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); NOWIN = 0x08000000
@@ -27,7 +27,7 @@ def main():
         if (D / 'DONE').exists() and p.poll() is not None: log(f'done; restarts {restarts}; unplanned idle s {idle:.0f}'); return 0
         now = dt.datetime.now()
         if dt.time(9, 10) <= now.time() < dt.time(12): kill(); log('09:10 hard stop'); return 0
-        if shutil.disk_usage(D).free < 10 * 2**30: (D / 'STOP').write_text('disk below 10 GB'); log('disk guard -> STOP')
+        if shutil.disk_usage(D).free < 15 * 2**30: (D / 'STOP').write_text('disk below 15 GB'); log('disk guard -> STOP')
         s = size()
         if s != seen: seen = s; t_prog = time.time()
         hb = D / 'heartbeat'

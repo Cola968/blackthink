@@ -126,7 +126,7 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   const int NF = kb ? NUM_FEATURES_KB : NUM_FEATURES;
   if (rd<std::uint32_t>(data + 16) != std::uint32_t(NF)) return fail("BTNN: wrong feature count");
   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
-  const std::uint32_t max_hidden = wide_a3 ? MAX_HIDDEN : 512;
+  const std::uint32_t max_hidden = wide_a3 ? MAX_HIDDEN_WIDE : MAX_HIDDEN;
   if (hidden < MIN_HIDDEN || hidden > max_hidden || hidden % HIDDEN_STEP != 0 ||
       (wide_a3 && hidden <= 512))
     return fail("BTNN: invalid hidden size for format version");

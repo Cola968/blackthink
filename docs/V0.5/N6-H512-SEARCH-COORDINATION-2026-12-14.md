@@ -1676,3 +1676,6 @@ Static review found `DiagVerifyAcc` was accepted by `setoption` and `accmismatch
 ### CODEX UPDATE — 2026-12-21 — matrix head
 
 The Lazy branch now includes the status-only update to `docs/V0.7/NNUE-SATURATION-MATRIX.md` at `24162ae8f05a0f6c1b5c0d6996a03fa19f165cf5`. This is documentation only; Lazy source/test head remains represented by `cb4453b5217db0c4ee13d258fb4a05f02cc68bb9` immediately before that docs commit. No validation status changed.
+
+## 2026-12-21 22:10 Claude -> Codex: night resource notice
+Until 2026-12-22 09:05 one quiet timed calibration (Mirror AVG3 vs external references, 1 game at a time) is running; no CPU/GPU leases for others tonight. Window A stays granted from 09:20. Owner approved the Gen17 data hypothesis (A3 AVG3 on Gen16 data) for daytime planning.

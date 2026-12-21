@@ -1,50 +1,56 @@
-# NNUE capacity and saturation matrix
+# Blackthink NNUE saturation matrix
 
 Updated: 2026-12-21 (Europe/Berlin)
-Research base: claude/n7-overdrive @ 39f631be163c849088ffe4aa9b77fdf59b7fd0fe (BT-A3-capable source).
-Current candidate: codex/n7-wide-nnue-runtime-20261221. No release branch or champion changed.
+Research source: `claude/n7-overdrive` at `39f631be163c849088ffe4aa9b77fdf59b7fd0fe` (BT-A3-capable).
+Candidate branch: `codex/n7-h768-a3-neutral-expansion-20261221`. It is separate from all release branches.
 
-## Evidence rules
+## Evidence standard
 
-- **Technical** means source or format behavior, a compile/test result, or a code-level review. This does not establish rating gain.
-- **Elo** means a controlled playing-strength result. User-reported numbers are labeled as such unless the raw match manifest is independently available.
-- **Open** means no compatible net, matched training recipe, or controlled result is available. Do not infer saturation or a capacity gain from architecture size.
+**Technical** covers source review, format checks, compilation or runtime tests. A static review is not a passed runtime test. **Strength** requires a controlled game result with exact binary/network hashes and uncertainty. User-reported numbers are identified as such where manifests were not independently inspected. Validation loss, a larger network, and a faster kernel do not establish Elo. “Saturated” is used only when controlled capacity or data/label interventions stop improving independent strength; no global saturation claim is justified by current evidence.
 
 ## Matrix
 
-| Component | Current state / saturation reading | Technical evidence | Strength evidence | Next gate |
-|---|---|---|---|---|
-| BT-A3 base, H up to 512 | Production family exists; whether H512 is capacity-saturated is UNKNOWN. | Current source has an 8-bucket king-conditioned accumulator, SCReLU, quantized dense output, AVX2 dispatch, incremental updates and Finny refresh. | Mirror AVG3 was reported by the user at +40.1 Elo over Gen13 c0 in 800 games at 10+0.1. This supports that candidate, not an H-width saturation conclusion. | Obtain per-generation width, training recipe, validation curve and exact network hashes; compare width candidates at matched data/steps and pairwise games. |
-| H768 / H1024 | IMPLEMENTED as runtime-range candidate only; training absent; saturation UNKNOWN. | Candidate raises loader limit and extends A1/A2/A3 format, scalar/SIMD, round-trip and accumulator test cases. Kernels use dynamic H with 16-unit AVX2 blocks; static review found no H-specific assembly. Tests NOT RUN. | No H768/H1024 network or Elo result is present. | C++ and Python export tests, A3 compatibility, overflow proof, memory/NPS; then Claude may train and test only after coordination. |
-| Threat features / residual head | Existing experimental branch; not a new implementation in this branch. No evidence that this component is saturated. | Prototype exists at chatgpt/n7-threat-native-20261215 with bounded residual head and geometric attack features. Independent feature-correctness work was previously reported. | Prior campaign report estimated about 14.3% speed cost; no confirmed Elo gain was reported. This is historical context, not a fresh measurement. | Check latest candidate/status, exact base-net compatibility, incremental correctness and runtime cost before any new test. Avoid a duplicate port. |
-| Factorization | Existing research work; not evidence of stronger play or current A3 integration. | research/n4-factorization-safety reports bounds/format fixes and CTest 3/3 on an older A2 test path. | No Elo gain or current-gen A3 result reported. | Verify if Claude's current trainer/export uses the factorization; otherwise do not repeat the old experiment. |
-| Additional hidden layers | NOT IMPLEMENTED in current BT-A3. This would change the `(768 -> H)x2 -> 1` shape and quantized payload semantics. | Current file stores accumulator weights/biases and one bucketed output matrix/bias. No second dense hidden-layer tensors or kernels exist. | No training/export implementation or strength result. | Agree a new arch/file contract with Claude first; then implement loader, scalar reference, AVX2 path, quantization and tests as one isolated architecture candidate. |
+| Area | Assessment | Evidence and limits | Next discriminating experiment |
+|---|---|---|---|
+| Hidden capacity / H512 | **Insufficiently tested** | H512 is the largest reported active width in the inspected A3 runtime family. No matched H512/H768/H1024 training comparison is available; therefore it is not shown saturated. | Train an H768 A3 branch from a neutral, function-preserving H512 expansion; same data, teacher, seed policy, optimizer budget and quantizer, then independent fixed-node and time-control pairs. |
+| H768/H1024 runtime | **Candidate implemented; not validated** | The branch introduces versioned BTNN v3/arch3 for wide A3 only. v1/v2 stay capped at H512. A neutral expander and a test are present. Build, CTest, C++ loader, scalar/AVX2, incremental, and training tests are **NOT RUN**. | First run format/expansion and engine parity tests in a coordinated CPU window. H768 before H1024; only proceed to training after Claude confirms exporter/trainer support. |
+| Input features | **Promising / partly explored** | A3 mirrors king-conditioned features; user reports Mirror AVG3 at +36.6 Elo fixed nodes and +40.1 at time control. The exact reports and manifests are not in this checkout, so these numbers remain user-provided. No matched ablation establishes input-feature saturation. | Compare feature changes with fixed width and training recipe; keep tactical/positional strata independent from training and holdout data. |
+| King buckets and mirroring | **Promising, current gain reported** | Existing runtime has eight king buckets and feature-set 3 horizontal mirroring. The A3 gain above is evidence for the combined candidate, not proof that buckets or mirroring alone caused the gain. | Inspect the paired manifest and isolate mirror vs bucket effects only if an uncontaminated parent and compatible training recipe exist. |
+| Threat features | **Open; costly prototype exists** | A prior prototype on `chatgpt/n7-threat-native-20261215` was reported to cost about 14.3% search speed; no confirmed Elo gain is recorded in this audit. Not remeasured. | Reuse the current prototype only after checking current commit, A3 compatibility, exact incremental correctness, and whether the slowdown can be amortized; compare strength at both fixed nodes and fixed time. |
+| Piece-pair / relational features | **Unexamined** | No current A3 implementation or controlled evidence found. Cost may scale with active piece pairs and refresh/update complexity. | Design a bounded feature vocabulary and estimate storage/update cost before code; no implementation until an ablation can isolate it. |
+| Factorization | **Partly explored, current relevance unknown** | `research/n4-factorization-safety` had older A2 format/bounds tests reported 3/3. That is technical evidence only, not A3 or playing-strength evidence. | Ask Claude whether Gen16 uses factorization. If not, compare one isolated A3-compatible factorization against a matched dense control. |
+| Additional hidden layers | **Unexamined / high integration cost** | Current BT-A3 is `(features -> H) x 2 -> 1`; no extra hidden tensor, kernel or quantized contract exists. This requires a new architecture and exporter/trainer work. | Defer until width and feature headroom are measured. Prototype only with new architecture/file version, reference scalar evaluator and cost estimate. |
+| Teacher depth / quality | **Promising / under-investigated** | Gen15 was reported at about −4.5 Elo and rejected. That does not isolate teacher quality. No controlled label-depth curve with identical data and architecture is included. | Use the same positions and architecture with multiple own-teacher search budgets; compare label stability, validation, fixed-node strength and time-control confirmation. |
+| Data quantity, diversity, quality | **Insufficiently measured** | Gen16 is reported in training. Repeated mirror epochs reportedly give little validation-loss movement, but that is not a controlled data-saturation test. | Learning-curve A/B on verified, disjoint game-level subsets, with identical labels/steps and an untouched confirmation set. |
+| Learning rate / epochs / optimizer | **Partly explored** | Validation plateau is reported for later mirror epochs. It may reflect schedule, label noise, or validation mismatch; no optimizer ablation with independent games is available here. | Compare a small pre-registered schedule set on development data, then confirm one choice on fresh game-level partitions. |
+| Factorization / EMA / checkpoint averaging | **Open** | Factorization evidence above is old A2. No independently checked EMA or checkpoint-average A3 result is available in this audit. “AVG3” is reported as a successful candidate label, but its exact construction is not assumed. | Retrieve exact recipe/manifest; separately compare EMA and checkpoint averaging only if not already tested. |
+| Search architecture and NPS | **Active bottleneck; not NNUE saturation evidence** | FastCheck+PGO and search candidates have separate development. NNUE width increases dense output and refresh work approximately linearly; theoretical sizes are below, with no measured NPS here. | Hold binary/search fixed when comparing networks; report fixed-node quality and fixed-time strength separately. |
+| Tactics, positional play, endgames | **Insufficiently stratified** | Gen15’s reported rejection and global match Elo do not localize skill. No matched independent tactical, quiet-defense, positional, and endgame matrix is available. | Reuse only allowed diagnostic positions for evaluation (never training); build disjoint stratified confirmation samples and report uncertainty per class. |
 
-## Width and resource accounting
+## H512 to H768 neutral initialization
 
-BT-A3 has 6,144 feature rows. Existing payload sizing is `(2 * features + 34) * H + 32`; full file size is payload plus 128-byte header.
+Branch `codex/n7-h768-a3-neutral-expansion-20261221` adds a research BTNN v3/arch3 encoding for A3 networks above H512. The existing v1/v2 contract remains intact and caps those formats at H512. `tools/nnue_expand.py` copies H512 parameters into an H768 network and zeroes added accumulator and output dimensions, repositions the non-side-to-move output block, and carries output biases and provenance forward. This is designed to preserve every quantized integer score before training. The Python regression checks this on deterministic feature inputs, but it is **NOT RUN**. No training was started.
 
-| H | Approx. A3 file size | Evaluator accumulator stack (256 × 2 perspectives × int16) | Finny accumulator cache (2 × 16 slots × int16) |
+A3 exporter/trainer support is still a gate: the checked-in generic trainer/exporter uses A1/A2 feature encoding and is not sufficient to produce a trained A3 v3 candidate. Claude must identify and approve the active Gen16 path before this candidate is used for training.
+
+## Calculated resource envelope (not measured)
+
+A3 payload size is `(2 * 6144 + 34) * H + 32`; the full file adds a 128-byte header. Evaluator accumulator storage is `256 * 2 * H * sizeof(int16)`; Finny data is `2 * 16 * H * sizeof(int16)`.
+
+| H | Full file | Accumulator storage / evaluator | Finny data |
 |---:|---:|---:|---:|
-| 512 | 6,309,024 bytes (~6.02 MiB) | 512 KiB | 32 KiB |
-| 768 | 9,463,456 bytes (~9.02 MiB) | 768 KiB | 48 KiB |
-| 1024 | 12,617,888 bytes (~12.03 MiB) | 1 MiB | 64 KiB |
+| 512 | 6,309,024 B | 512 KiB | 32 KiB |
+| 640 | 7,886,240 B | 640 KiB | 40 KiB |
+| 768 | 9,463,456 B | 768 KiB | 48 KiB |
+| 1024 | 12,617,888 B | 1 MiB | 64 KiB |
 
-These are calculated sizes, not measured resident memory or speed. Per-worker accumulator storage is modest relative to 32 GB, but the wider feature matrix increases refresh traffic and dense inference work linearly. Finny and incremental deltas can reduce feature-row refresh work; they do not remove the wider dense output cost.
+At H1024, the stated conservative AVX2 lane bound is `128 * 16,646,400 = 2,130,739,200`, below signed int32 maximum but with little headroom. It must be validated by C++ max-magnitude tests; arithmetic review is not runtime proof.
 
-The current quantization limits still bound `|W1| <= 128`. Using the existing conservative AVX2 bound of at most `2H/16` pair-sums per int32 lane, H1024 gives at most 128 × 16.65 million ≈ 2.13 billion, below signed int32 max. The candidate must still prove this through the existing maximum-magnitude scalar/SIMD tests; this arithmetic review is not a test result.
+## Status
 
-## Candidate status and blockers
-
-- Wide-runtime branch: IMPLEMENTED; STATICALLY REVIEWED; build and tests NOT RUN. No H768/H1024 trained net exists in this work.
-- The width extension does not alter feature mapping, quantization constants, hidden stride, or BT-A3 mirror mapping. Python exporter bounds are extended for H<=1024, but the existing exporter does not export mirrored feature-set-3 models; Claude must confirm the active Gen15 export path.
-- No performance or Elo claim is made. Do not compare widths from different seeds, data packs, training steps, quantization recipes or search binaries as if width were isolated.
-- Current checkout supplied to this session is an older documentation snapshot with no local src tree; local Git reports dubious ownership. Work is on the isolated GitHub research branch; no global safe.directory change was made.
-
-## Controlled comparison proposed
-
-1. Freeze one A3-capable binary and verify exact base/source commit and AVX2 runtime dispatch.
-2. Require Claude to provide compatible H512, H768 and H1024 nets with hashes, same feature set, teacher recipe, data manifest, seed/step policy and export settings.
-3. First test load/format, integer evaluation repeatability, scalar/AVX2 parity, accumulator refresh/make-unmake and UCI loading for each net. Run H512 as control.
-4. Measure static evaluation latency and fixed-node search throughput separately, then paired fixed-node move quality on independent allowed positions.
-5. Claude owns training and Elo tests. Any width candidate requires their lease/schedule and independent time-control confirmation; no result here is promoted based on validation loss or NPS alone.
+- H768/H1024 runtime format and neutral expansion: **IMPLEMENTED**, **NOT RUN**.
+- v1/v2 file behavior: intended to remain unchanged; default parity **NOT RUN**.
+- Scalar/AVX2 and incremental parity at H768: **NOT RUN**.
+- H768 training/export support for A3: **BLOCKED** pending Claude's pipeline confirmation.
+- Elo and saturation conclusion for width: **OPEN**.
+- No champion, training data, release branch, or default was changed.

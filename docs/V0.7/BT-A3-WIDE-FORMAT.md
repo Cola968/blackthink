@@ -37,6 +37,8 @@ The accumulator safety condition remains the existing loader check per hidden un
 
 Values include the 128-byte file header and are calculated from the payload formula. They are not measured RSS, latency, or throughput.
 
-## Training boundary
+## Trainer/export preparation
 
-The current checked-in trainer/export path does not encode BT-A3 mirrored feature set 3. This versioned converter only creates a neutral widened initialization; it does not train new neurons. Claude must identify the active Gen16 export/training path and confirm it can preserve A3 feature semantics and emit version 3 before training begins. No training or resource lease was requested by this branch.
+The research branch now adds `--arch 3` A3-mirror encoding to the generic trainer, an H512-to-wide checkpoint initializer (`--widen-init`), and exporter/reader support for v3/arch3. The checkpoint initializer copies the H512 function, gives new hidden units a positive bias with zero feature weights and zero output weights, so initial output scores are unchanged while added output weights can receive gradients. Once those output weights move, gradients can flow into the new feature rows and biases. A prepared test checks quantized score equality and both stages of gradient flow; it is **NOT RUN**.
+
+The standalone `tools/nnue_expand.py` remains useful for neutral expansion of an already quantized file; it zero-pads every new channel and cannot itself create trainable gradients. The code path is not yet validated. Claude must compare it with the active Gen16 pipeline, confirm data/teacher compatibility and review the training configuration before starting any pilot. No training was run or requested by this branch.

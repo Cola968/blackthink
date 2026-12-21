@@ -58,10 +58,10 @@ def _parse(data: bytes):
     b0_off = w0_bytes
     w1_off = b0_off + b0_bytes
     b1_off = w1_off + w1_bytes
-    b0 = struct.unpack_from("<512h", payload, b0_off)
+    b0 = struct.unpack_from("<%dh" % hidden, payload, b0_off)
     max_abs = [0] * hidden
     for row in range(nf):
-        vals = struct.unpack_from("<512h", payload, row * hidden * 2)
+        vals = struct.unpack_from("<%dh" % hidden, payload, row * hidden * 2)
         for i, v in enumerate(vals):
             av = abs(v)
             if av > max_abs[i]:

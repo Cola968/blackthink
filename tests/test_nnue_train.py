@@ -180,30 +180,40 @@ class A3Tests(unittest.TestCase):
             self.assertEqual(roundtrip.arch, 3)
             self.assertTrue(torch.equal(ne.quantised_cp_batch(q_wide, d), ne.quantised_cp_batch(roundtrip, d)))
 
-        optimizer = torch.optim.AdamW([wide.ft.weight, wide.b0, wide.w1, wide.b1], lr=1e-3, weight_decay=0.0)
-        wide.zero_grad(set_to_none=True)
-        nt.loss_of(wide, d, 0.0).backward()
-        added_w1_grad = wide.w1.grad[:, 512:768].abs().sum() + wide.w1.grad[:, 768 + 512:768 + 768].abs().sum()
-        self.assertGreater(float(added_w1_grad), 0.0)
-        # Match the trainer's QAT/AdamW path until an added output channel survives
-        # quantization; only then should gradients reach its feature rows and bias.
-        active_added_output = False
-        for _ in range(64):
-            optimizer.step()
-            wide.clip_()
-            _, _, q_w1, _ = wide.grid_params()
-            active_added_output = bool(torch.count_nonzero(q_w1[:, 512:768]).item() or
-                                       torch.count_nonzero(q_w1[:, 768 + 512:768 + 768]).item())
-            if active_added_output:
-                break
-            optimizer.zero_grad(set_to_none=True)
-            nt.loss_of(wide, d, 0.0).backward()
-        self.assertTrue(active_added_output, "AdamW never activated a quantized added output channel")
-        optimizer.zero_grad(set_to_none=True)
-        nt.loss_of(wide, d, 0.0).backward()
-        self.assertGreater(float(wide.ft.weight.grad[:nt.NUM_FEATURES_KB, 512:].abs().sum()), 0.0)
-        self.assertGreater(float(wide.b0.grad[512:].abs().sum()), 0.0)
+        # Match both the trainer default and Claude's Gen16 learning rate.
+        # Quantization can delay when a zero output channel becomes nonzero, so
+        # bound the test and report a deterministic failure if gradients stall.
+        for lr in (1e-3, 2e-4):
+            candidate = nt.BTNet(768, 991, qat=True, arch=3)
+            candidate.load_state_dict(wide_state, strict=True)
+            optimizer = torch.optim.AdamW(
+                [candidate.ft.weight, candidate.b0, candidate.w1, candidate.b1],
+                lr=lr, weight_decay=0.0)
+            candidate.zero_grad(set_to_none=True)
+            nt.loss_of(candidate, d, 0.0).backward()
+            added_w1_grad = (candidate.w1.grad[:, 512:768].abs().sum() +
+                             candidate.w1.grad[:, 768 + 512:768 + 768].abs().sum())
+            self.assertGreater(float(added_w1_grad), 0.0, f"no added output gradient at lr={lr}")
 
+            active_added_output = False
+            for _ in range(512):
+                optimizer.step()
+                candidate.clip_()
+                _, _, q_w1, _ = candidate.grid_params()
+                active_added_output = bool(torch.count_nonzero(q_w1[:, 512:768]).item() or
+                                           torch.count_nonzero(q_w1[:, 768 + 512:768 + 768]).item())
+                if active_added_output:
+                    break
+                optimizer.zero_grad(set_to_none=True)
+                nt.loss_of(candidate, d, 0.0).backward()
+            self.assertTrue(active_added_output,
+                            f"AdamW never activated a quantized added output channel at lr={lr}")
+            optimizer.zero_grad(set_to_none=True)
+            nt.loss_of(candidate, d, 0.0).backward()
+            self.assertGreater(float(candidate.ft.weight.grad[:nt.NUM_FEATURES_KB, 512:].abs().sum()), 0.0,
+                               f"no added feature-row gradient at lr={lr}")
+            self.assertGreater(float(candidate.b0.grad[512:].abs().sum()), 0.0,
+                               f"no added bias gradient at lr={lr}")
 
     def test_a3_wide_cli_warm_start_uses_expanded_checkpoint(self):
         with tempfile.TemporaryDirectory() as td:

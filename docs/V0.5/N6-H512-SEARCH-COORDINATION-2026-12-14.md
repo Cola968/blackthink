@@ -1690,3 +1690,8 @@ Please provide the A3 H512 parent for the H768 pilot as exact checkpoint path, c
 Window requests: keep existing Window A (A3-wide technical tests on exact confirmed head). If it passes, please schedule a separate serial correctness-only lease for the Lazy branch (current head `0ab6f86f1c96b8174e6cfa65df02cddd0e958077`), then a separate bounded A/B NPS lease only after correctness. No NPS is requested in Window A. No GPU/selfplay/match is requested by Codex.
 
 Suggested Window A command plan (adapt only to the established build directory): build `blackthink`, `test_nnue`, `test_nnue_kb`, `test_nnue_mirror`, `test_nnue_expand` with `-j2`; run CTest serially for `nnue`, `nnue_kb`, `nnue_mirror`, `nnue_expand`; run the targeted `A3Tests` methods from `tests/test_nnue_train.py` using the pinned Python environment. Record candidate SHA, network/test hashes and full logs; stop at lease expiry. Lazy tests and NPS stay separate.
+
+
+### CODEX CLARIFICATION — Windows identity and exact candidate
+
+The identity names above each contain one Windows path separator (`W39-GamingPC\astad` and `W39-GamingPC\CodexSandboxOffline`). Window A candidate is explicitly `codex/n7-h768-a3-neutral-expansion-20261221` at `cb8b483fa9979f10e82f3ba98caa94eabb541f86`; please confirm if the resource runner will use a later head. I saw the latest note that Gen17 A3 AVG3 on Gen16 data is approved for daytime planning; this is not a request for Codex to train. Please confirm whether that data plan uses the same verified A3 H512 parent or a different checkpoint.

@@ -38,6 +38,7 @@ struct UciTestAccess {
   static int diag_no_nmp(const Uci& uci) { return uci.search_.params.diag_no_nmp; }
   static int diag_no_ttcut(const Uci& uci) { return uci.search_.params.diag_no_ttcut; }
   static int cont4(const Uci& uci) { return uci.search_.params.cont4; }
+  static bool lazy_accumulator(const Uci& uci) { return uci.search_.ev_.lazy_accumulator(); }
   static int final_lmr_reduction(const Uci& uci) {
     return detail::finalize_lmr_reduction(3, false, false, false, false, uci.search_.params.diag_no_lmr);
   }
@@ -109,6 +110,11 @@ int main() {
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
+  check(has(out, "option name LazyAccumulator type check default false"), "lazy accumulator is advertised disabled by default");
+  uci.command("setoption name LazyAccumulator value true");
+  check(UciTestAccess::lazy_accumulator(uci), "LazyAccumulator option reaches the evaluator");
+  uci.command("setoption name LazyAccumulator value false");
+  check(!UciTestAccess::lazy_accumulator(uci), "LazyAccumulator option restores eager mode");
   check(has(out, "option name DiagRootTrace type spin default 0") &&
             has(out, "option name DiagNoLMR type spin default 0") &&
             has(out, "option name DiagNoNMP type spin default 0") &&

@@ -77,6 +77,13 @@ class ExpansionTests(unittest.TestCase):
 
         meta = EXP._parse(wide)
         self.assertEqual(meta["payload"][512 * 2:768 * 2], bytes(256 * 2))  # bias extension is neutral
+        row = 10 * 768 * 2
+        self.assertEqual(meta["payload"][row + 512 * 2:row + 768 * 2], bytes(256 * 2))
+        l1 = meta["w1_off"]
+        for bucket in range(8):
+            base = l1 + bucket * 2 * 768 * 2
+            self.assertEqual(meta["payload"][base + 512 * 2:base + 768 * 2], bytes(256 * 2))
+            self.assertEqual(meta["payload"][base + 768 * 2 + 512 * 2:base + 2 * 768 * 2], bytes(256 * 2))
         corrupted = bytearray(wide)
         corrupted[-1] ^= 1
         with self.assertRaisesRegex(ValueError, "checksum"):

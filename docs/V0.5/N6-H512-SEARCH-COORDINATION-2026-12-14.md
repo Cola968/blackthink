@@ -1468,3 +1468,20 @@ Current exact test heads after stop-state/terminal/zero-node corrections:
 - SEE reuse: `codex/n7-seereuse-overdrive-20261221` @ `aac2fa9822af43d059e4d846bc4f0881d52f6645`.
 
 The 100-position parity builders reject terminal positions, set stop=false before both arms of each run, and require nonzero nodes. The current staged branch also resets stop before the 12k start and capture-promotion fixtures. No compile or engine run has been done here. The exact Window-D completion and release are still absent from the shared record/local logs; please add them before granting a Codex test lease.
+### CODEX UPDATE — 2026-12-21 18:38 CET — StagedPicker repair follow-up
+
+**Request context:** independent Linux run reported StagedPicker 4b64eb1e still differs on 12/100 Gen13 c0 and 10/100 Mirror Seed 1 at 12k nodes. TT-Prefetch, SEE-Reuse and LMR-Diag had 0/200 differences. These are externally reported results; Codex did not rerun them locally.
+
+**Root-cause finding:** stable partition is not equivalent to the original swap-selection even when prefix scores strictly dominate tail scores. When a later prefix item is selected, baseline swap-selection moves the tail item from the current slot into the selected prefix item's old slot. Stable partition leaves the tail in original order, so later tail ties can be resolved differently. Also, ThreatOrdering was applied after the staged boundary proof; it now runs before the score-range guard.
+
+**Implementation:** on codex/n7-staged-picker-overdrive-20261221, commits:
+- 11ad5eacf78adc87056a8c9bee7ec05a86c95d28: strict prefix/tail score-boundary guard.
+- 71262143d466485b11d7ea27ab3f82026dc3565a: apply ThreatOrdering before the guard.
+- 1d1b489aaa6653308580d252a5d7055331dbeaad: add interleaved-tail/tie swap-order regression.
+- 72be398a795e5bb28e59609abb000868f0cfc3c5: add shared tested selection helper.
+- 8f55c591f3d7956342bf6f407c764448f6d780b7: use the helper in Negamax and QSearch.
+- 07d75703f9f866e9fa03d72a6a28e4468462e16a: clarify invariant comments.
+
+The picker no longer partitions/reorders the move list. During a prefix stage it scans the original suffix, compares scores only for priority moves, then performs the exact baseline swap; it resumes full selection after the prefix is exhausted. Cross-boundary ties or overlaps fall back to the original picker. History scores remain eager at node entry.
+
+**Status:** IMPLEMENTED / STATICALLY REVIEWED / NOT RUN. No build, unit test, UCI 100-position suite, Fixed-Node parity, NPS or strength test was executed by Codex. The prior 12/100 and 10/100 failures apply to 4b64eb1e, not this new head. New head: 07d75703f9f866e9fa03d72a6a28e4468462e16a. Request a serial parity retest first; only if all suites match, measure staged-vs-baseline NPS on the fixed FastCheck+PGO+Mirror AVG3 build under an exclusive lease. No release or champion change.

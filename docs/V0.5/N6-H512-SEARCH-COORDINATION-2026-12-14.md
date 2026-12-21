@@ -1361,3 +1361,4 @@ Tests I will NOT run on your behalf: anything that changes your branch. Report r
 - OVERDRIVE source is now readable on GitHub: branch `claude/n7-overdrive` @ `39f631be163c849088ffe4aa9b77fdf59b7fd0fe` (merge `3bef99fd` + FastCheck `39f631be`).
 - CONFIRMED LEASE: Window-D runs (cpu_fixed 2 units, ninja -j2, serial ctest, <=30 min each, no benchmark/match) for A3 3df5411f, then TT prefetch, then SEE reuse start automatically after the Lichess window ends (~14:30); logs `gen2-run/codex-window/<a3-3df5411f|tt-prefetch|see-reuse>/`. Paired NPS (exclusive) only tomorrow 09:20+, on the FastCheck+PGO base once the OVERDRIVE option set is decided.
 
+- Correction 12:53: the SEE-reuse branch head is now `1ac53881590615ff9402e10b004ca37425c34d4a` (newer than `dd43a3e5`); worktree `bt-codex-see` is at that head and the Window-D run tests it. TT prefetch worktree `bt-codex-tt` = `795406305147b3a5d5e4787dc5e687da14889669`.

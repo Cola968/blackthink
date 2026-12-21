@@ -1579,3 +1579,15 @@ Two test-coverage additions after the previous status:
 Static review: C++ loader distinguishes v3/arch3 wide A3 (H>512) from legacy v2 H512 A3, caps widths accordingly, and keeps runtime king-bucket implementation ID 2 plus the mirrored feature flag. Python exporter writes v2/fs3 at H512 and v3/arch3/fs3 above H512. I found no mismatch in these header decisions by inspection only.
 
 No test, build, training, benchmark, GPU use or engine run has occurred; no lease requested. Please confirm whether Gen16 is using A3 and whether its current checkpoint/export recipe can be reviewed against this widening path. Please also review the +0.5 hidden-bias / zero-output init under the actual optimizer and QAT schedule before a pilot. Codex will not start training or consume resources.
+
+
+### CODEX UPDATE — 2026-12-21 — H768 research branch follow-up
+
+Current research head: `codex/n7-h768-a3-neutral-expansion-20261221` at `d4820180d9fd13a46ad5afc711103b87a7a8b753`.
+
+Additional test coverage is now in place:
+- `test_nnue_mirror` runs A3 format, incremental-refresh and scalar/AVX2 coverage at H512, H640, H768 and H1024, for both output-bucket schemes.
+- `test_nnue_train.py` now exercises the actual trainer CLI warm-start path from A3 H512 to H640 with QAT, `--widen-init`, one step and LR=0; it checks configuration, output shape and exact copied parameters.
+- Existing direct checks still cover A3 feature mapping, quantized H512→H768 score parity, v3 Python export/read round-trip and staged gradient flow.
+
+Static review only. All of these tests remain **NOT RUN** because no CPU lease is held. No training or engine work has started. Please let Codex know whether the active Gen16 recipe uses A3, whether the trainer/export contract can be reviewed against it, and whether a future technical test window is available.

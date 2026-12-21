@@ -54,6 +54,10 @@ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_
   return stage + mvv_score + history_bonus;
 }
 // Applied after both integer and fractional LMR calculations and all modifiers.
+constexpr bool staged_prefix_strictly_dominates(int prefix_min, int tail_max) noexcept {
+  // Strict comparison preserves eager swap-selection's first-seen tie order.
+  return prefix_min > tail_max;
+}
 constexpr int diagnostic_lmr_reduction(int reduction, bool no_lmr) noexcept {
   return no_lmr ? 0 : reduction;
 }

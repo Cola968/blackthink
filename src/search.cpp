@@ -392,8 +392,23 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   int known_scores = 0;
   if (staged) for (int i = 0; i < l.n; ++i)
     if (staged_priority(l.m[i], tt_move, killers_[ply][0], killers_[ply][1])) ++known_scores;
-  if (staged && known_scores > 0 && known_scores < l.n)
-    partition_staged(l, scores, tt_move, killers_[ply][0], killers_[ply][1]);
+  if (staged && known_scores > 0 && known_scores < l.n) {
+    int prefix_min = 0, tail_max = 0;
+    bool have_prefix = false, have_tail = false;
+    for (int q = 0; q < l.n; ++q) {
+      if (staged_priority(l.m[q], tt_move, killers_[ply][0], killers_[ply][1])) {
+        if (!have_prefix || scores[q] < prefix_min) prefix_min = scores[q];
+        have_prefix = true;
+      } else {
+        if (!have_tail || scores[q] > tail_max) tail_max = scores[q];
+        have_tail = true;
+      }
+    }
+    if (!have_prefix || !have_tail || !detail::staged_prefix_strictly_dominates(prefix_min, tail_max))
+      known_scores = 0;
+    else
+      partition_staged(l, scores, tt_move, killers_[ply][0], killers_[ply][1]);
+  }
   for (int i = 0; i < l.n; ++i) {
     if (staged && known_scores > 0) {
       staged_picker_comparisons_avoided_ += std::uint64_t(l.n - i - known_scores);
@@ -694,8 +709,25 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   int known_scores = 0;
   if (staged) for (int q = 0; q < l.n; ++q)
     if (staged_priority(l.m[q], first, killers_[ply][0], killers_[ply][1])) ++known_scores;
-  if (staged && known_scores > 0 && known_scores < l.n)
-    partition_staged(l, scores, first, killers_[ply][0], killers_[ply][1]);
+  if (staged && known_scores > 0 && known_scores < l.n) {
+    int prefix_min = 0, tail_max = 0;
+    bool have_prefix = false, have_tail = false;
+    for (int q = 0; q < l.n; ++q) {
+      if (staged_priority(l.m[q], first, killers_[ply][0], killers_[ply][1])) {
+        if (!have_prefix || scores[q] < prefix_min) prefix_min = scores[q];
+        have_prefix = true;
+      } else {
+        if (!have_tail || scores[q] > tail_max) tail_max = scores[q];
+        have_tail = true;
+      }
+    }
+    // A cross-boundary tie (or overlap) can change the original swap-selection order.
+    // Fall back to the untouched full-range picker for this node.
+    if (!have_prefix || !have_tail || !detail::staged_prefix_strictly_dominates(prefix_min, tail_max))
+      known_scores = 0;
+    else
+      partition_staged(l, scores, first, killers_[ply][0], killers_[ply][1]);
+  }
   if (params.threat_ordering && threat_to_[ply] >= 0)
     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 

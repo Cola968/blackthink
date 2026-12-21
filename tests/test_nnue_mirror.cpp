@@ -120,6 +120,19 @@ static void playout(const std::shared_ptr<const nnue::Network>& net, std::uint64
   }
 }
 
+static void test_h1024_lane_bound() {
+  auto net = make_m(1024, 123, 0);
+  std::fill_n(net.l1w.get(), std::size_t(8) * 2 * net.hidden, std::int16_t(128));
+  std::vector<std::int16_t> acc(std::size_t(net.hidden), std::int16_t(255));
+  for (int bucket = 0; bucket < 8; ++bucket) {
+    const int scalar = nnue::evaluate_scalar(net, acc.data(), acc.data(), bucket);
+    if (nnue::avx2_supported()) {
+      const int avx2 = nnue::evaluate_avx2(net, acc.data(), acc.data(), bucket);
+      check(scalar == avx2, "H1024 max positive AVX2 lane bound equals scalar");
+    }
+  }
+}
+
 static std::string hmirror_fen(const std::string& fen) {   // board only; castling/ep dropped (the evaluation does not use them)
   const std::string board = fen.substr(0, fen.find(' ')), stm = fen.substr(fen.find(' ') + 1, 1);
   std::string out, row;
@@ -148,6 +161,7 @@ static void test_symmetry(const std::shared_ptr<const nnue::Network>& net) {
 
 int main() {
   test_mapping();
+  test_h1024_lane_bound();
   test_format();
   for (std::uint32_t scheme : {0u, 1u}) {
     for (int H : {32, 256, 1024}) {

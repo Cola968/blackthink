@@ -368,7 +368,7 @@ int main() {
     dynamic.stop = false;
     const auto a = baseline.run(p, {}, lim);
     const auto b = dynamic.run(p, {}, lim);
-    std::printf("AspDynamic diagnostic: baseline nodes=%llu depth=%d; dynamic nodes=%llu depth=%d retries=%llu retry_nodes=%llu\\n",
+    std::printf("AspDynamic diagnostic: baseline nodes=%llu depth=%d; dynamic nodes=%llu depth=%d retries=%llu retry_nodes=%llu\n",
                 static_cast<unsigned long long>(a.nodes), a.depth,
                 static_cast<unsigned long long>(b.nodes), b.depth,
                 static_cast<unsigned long long>(b.aspiration_failures),

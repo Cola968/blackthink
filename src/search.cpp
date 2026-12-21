@@ -941,6 +941,9 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   bool tm_have_prev = false, tm_changed_before = false;
   int tm_prev_score = 0;
   Move tm_prev_best;
+  int last_score_swing = 0;
+  bool have_score_swing = false;
+  std::uint64_t aspiration_failures = 0, aspiration_retry_nodes = 0;
 
   // Standard Lazy SMP iteration skipping: helper k skips iteration `depth` in blocks (size/phase tables of the usual scheme) so the threads spread over
   // neighbouring depths instead of repeating the main search.
@@ -959,25 +962,33 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     // Aspiration windows: from depth 5 search a narrow window around the previous score and
     // widen it (doubling) on a fail-low/high; mate scores always use the full window.
     int score;
-    int delta = params.asp_delta;
+    int delta = detail::aspiration_half_width(params.asp_delta, last_score_swing,
+                                               params.asp_dynamic && have_score_swing);
     bool fail_low_iter = false;  // TM07: this iteration failed low in its aspiration window
     int alpha = -VALUE_INF, beta = VALUE_INF;
     if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
       alpha = std::max(res.score - delta, -VALUE_INF);
       beta = std::min(res.score + delta, VALUE_INF);
     }
+    bool first_aspiration_search = true;
     while (true) {
+      const std::uint64_t retry_start_nodes = nodes_;
       score = negamax(depth, alpha, beta, 0);
+      if (params.asp_dynamic && !first_aspiration_search)
+        aspiration_retry_nodes += nodes_ - retry_start_nodes;
       if (stop) break;
       if (score <= alpha) {
+        if (params.asp_dynamic) ++aspiration_failures;
         fail_low_iter = true;
         beta = (alpha + beta) / 2;
         alpha = std::max(score - delta, -VALUE_INF);
       } else if (score >= beta) {
+        if (params.asp_dynamic) ++aspiration_failures;
         beta = std::min(score + delta, VALUE_INF);
       } else {
         break;
       }
+      first_aspiration_search = false;
       delta *= 2;
       if (delta > 500) alpha = -VALUE_INF, beta = VALUE_INF;
     }
@@ -992,6 +1003,13 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       completed_len = pv_len_[0];
       std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
       res.best = completed_pv[0];
+      if (depth > 1 && std::abs(score) < VALUE_MATE_BOUND && std::abs(res.score) < VALUE_MATE_BOUND) {
+        const int swing = score - res.score;
+        last_score_swing = swing;
+        have_score_swing = true;
+      } else if (std::abs(score) >= VALUE_MATE_BOUND || std::abs(res.score) >= VALUE_MATE_BOUND) {
+        have_score_swing = false;
+      }
       res.score = score;
       res.depth = depth;
       root_pv_move_ = res.best;
@@ -1046,6 +1064,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
   }
   res.nodes = nodes_;
+  res.aspiration_failures = aspiration_failures;
+  res.aspiration_retry_nodes = aspiration_retry_nodes;
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];
   trace_info_ = {};

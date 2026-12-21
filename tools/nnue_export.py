@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quantise a trained BT-A1 checkpoint into a BTNN file (docs/V0.5/CONTRACT.md sections 1-3) and report float-vs-quantised error.
+"""Quantise a trained BT-A1/A2/A3 checkpoint into a BTNN file (docs/V0.5/CONTRACT.md sections 1-3) and report float-vs-quantised error.
 
 Also contains the *Python reference implementation of the quantised network* (integer arithmetic exactly as in the contract).
 It is independent of the C++ engine: tests/test_nnue_train.py compares it with the engine's `eval` output for the same file, which
@@ -35,7 +35,7 @@ class QNet:
         self.arch = (2 if self.nf == nt.NUM_FEATURES_KB else 1) if arch is None else arch
         if self.arch not in (1, 2, 3) or (self.arch == 1) != (self.nf == nt.NUM_FEATURES):
             raise ValueError("architecture and feature count disagree")
-        self.scheme = scheme                                    # output-bucket scheme (A2 only; stored in the header flags)
+        self.scheme = scheme                                    # output-bucket scheme (A2/A3; stored in the header flags)
         self.w0 = np.zeros((self.nf + 1, w0.shape[1]), dtype=np.int64)
         self.w0[:self.nf] = w0
         self.b0, self.w1, self.b1 = b0.astype(np.int64), w1.astype(np.int64), b1.astype(np.int64)
@@ -124,7 +124,7 @@ def read_btnn(path):
 
 
 def ref_cp(q, f_stm, f_nstm, bucket):
-    """Integer reference of the contract: lists of feature indices (0..767) per perspective -> centipawns."""
+    """Integer reference of the quantised format: feature indices per perspective -> centipawns."""
     a = q.b0 + q.w0[list(f_stm)].sum(axis=0)
     b = q.b0 + q.w0[list(f_nstm)].sum(axis=0)
     ca, cb = np.clip(a, 0, QA), np.clip(b, 0, QA)

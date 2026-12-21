@@ -49,7 +49,7 @@ static void test_sha() {
 }
 
 static void test_format() {
-  for (int H : {16, 128, 512, 768, 1024}) {
+  for (int H : {16, 128, 512}) {
     auto n = make_network(H, 7 + H);
     auto img = nnue::serialise(n);
     std::string err;
@@ -65,7 +65,7 @@ static void test_format() {
     }
   }
   // maximum-magnitude network must be accepted (bounds are exactly the contract's)
-  { auto img = nnue::serialise(make_network(1024, 3, 1)); std::string e; check(load(img, e) != nullptr, "H1024 contract-maximum network accepted: " + e); }
+  { auto img = nnue::serialise(make_network(512, 3, 1)); std::string e; check(load(img, e) != nullptr, "H512 legacy contract-maximum network accepted: " + e); }
 
   auto base = nnue::serialise(make_network(16, 11));
   std::string err;

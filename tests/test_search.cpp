@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <string>
 #include <thread>
+#include <random>
 #include <vector>
 #include "eval.hpp"
 #include "search.hpp"
@@ -53,6 +54,90 @@ static bool keys_consistent(Position& p, int depth) {
 // Test access is intentionally confined to the test translation unit.
 namespace bt {
 struct SearchTestAccess {
+  static bool staged_score_parity(int& deferred) {
+    Search s;
+    if (!s.pos_.set_fen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1")) return false;
+    MoveList moves;
+    generate_legal(s.pos_, moves);
+    int eager[256] = {}, staged[256] = {};
+    s.score_moves(moves, eager, 0, Move(), false);
+    s.score_moves(moves, staged, 0, Move(), true);
+    deferred = 0;
+    for (int i = 0; i < moves.n; ++i)
+      if (staged[i] == detail::STAGED_UNSCORED_QUIET) ++deferred;
+      else if (staged[i] != eager[i]) return false;
+    s.score_staged_quiets(moves, staged, 0, 0, false);
+    for (int i = 0; i < moves.n; ++i)
+      if (staged[i] != eager[i]) return false;
+    return deferred > 0;
+  }
+
+  static bool staged_fixed_node_suite(int& compared) {
+    // Deterministic 100-position suite, stratified by random-walk length from the
+    // initial position to cover opening through late-game material distributions.
+    static constexpr int TARGET_PLIES[] = {0, 4, 8, 16, 24, 32, 48, 64, 80, 100};
+    std::mt19937 rng(0xB7122026u);
+    std::vector<Position> positions;
+    positions.reserve(100);
+    int attempts = 0;
+    while (positions.size() < 100 && attempts < 4000) {
+      const int target = TARGET_PLIES[(attempts / 10) % 10];
+      ++attempts;
+      Position p;
+      if (!p.set_fen(Position::START_FEN)) return false;
+      for (int ply = 0; ply < target; ++ply) {
+        MoveList legal;
+        generate_legal(p, legal);
+        if (legal.n == 0) break;
+        std::uniform_int_distribution<int> pick(0, legal.n - 1);
+        Undo u;
+        p.make(legal.m[pick(rng)], u);
+      }
+      const U64 key = p.key();
+      if (std::none_of(positions.begin(), positions.end(),
+                       [key](const Position& q) { return q.key() == key; }))
+        positions.push_back(p);
+    }
+    compared = 0;
+    if (positions.size() != 100) return false;
+
+    Search eager(1), staged(1);
+    staged.params.staged_picker = 1;
+    staged.apply_params();
+    Limits lim;
+    lim.nodes = 12000;
+    for (const Position& p : positions) {
+      eager.clear();
+      staged.clear();
+      const SearchResult a = eager.run(p, {}, lim);
+      const SearchResult b = staged.run(p, {}, lim);
+      if (a.best != b.best || a.score != b.score || a.depth != b.depth ||
+          a.nodes != b.nodes || a.pv != b.pv)
+        return false;
+      ++compared;
+    }
+    return compared == 100;
+  }
+
+  static bool staged_capture_promotion_parity() {
+    Position p;
+    if (!p.set_fen("1r5k/P7/8/8/8/8/7p/K7 w - - 0 1")) return false;
+    const Move quiet = parse_uci_move(p, "a1a2");
+    const Move capture_promotion = parse_uci_move(p, "a7b8q");
+    if (quiet == Move() || capture_promotion == Move()) return false;
+    Search eager(1), staged(1);
+    eager.history_[p.side][quiet.from()][quiet.to()] = 16000;
+    staged.history_[p.side][quiet.from()][quiet.to()] = 16000;
+    staged.params.staged_picker = 1;
+    staged.apply_params();
+    Limits lim;
+    lim.nodes = 12000;
+    const SearchResult a = eager.run(p, {}, lim);
+    const SearchResult b = staged.run(p, {}, lim);
+    return a.best == b.best && a.score == b.score && a.depth == b.depth &&
+           a.nodes == b.nodes && a.pv == b.pv;
+  }
+
   static bool max_ply_terminal(const std::string& fen, bool qsearch, int& score) {
     Search s;
     if (!s.pos_.set_fen(fen)) return false;
@@ -350,6 +435,34 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  int staged_deferred = 0;
+  check(SearchTestAccess::staged_score_parity(staged_deferred),
+        "StagedPicker defers quiet scores and reproduces eager move scores exactly (" +
+            std::to_string(staged_deferred) + " quiet scores deferred)");
+  Position staged_pos;
+  check(staged_pos.set_fen(Position::START_FEN), "StagedPicker parity start position");
+  Search eager_search, staged_search;
+  staged_search.params.staged_picker = 1;
+  staged_search.apply_params();
+  Limits staged_limits;
+  staged_limits.nodes = 12000;
+  const auto eager_result = eager_search.run(staged_pos, {}, staged_limits);
+  const auto staged_result = staged_search.run(staged_pos, {}, staged_limits);
+  check(eager_result.best == staged_result.best && eager_result.score == staged_result.score &&
+            eager_result.depth == staged_result.depth && eager_result.nodes == staged_result.nodes &&
+            eager_result.pv == staged_result.pv,
+        "StagedPicker fixed-node search preserves best move, score, depth, nodes, and PV");
+  check(staged_result.staged_quiet_scores_avoided > 0,
+        "StagedPicker records quiet scores avoided after early cutoffs");
+  check(staged_result.staged_picker_comparisons_avoided > 0,
+        "StagedPicker records selection comparisons avoided before quiet materialization");
+  int staged_positions = 0;
+  check(SearchTestAccess::staged_fixed_node_suite(staged_positions),
+        "StagedPicker fixed-node parity across 100 deterministic opening/middlegame/endgame positions (" +
+            std::to_string(staged_positions) + " compared)");
+  check(SearchTestAccess::staged_capture_promotion_parity(),
+        "StagedPicker preserves ordering when a high-history quiet competes with a capture-promotion");
+
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

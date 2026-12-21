@@ -367,6 +367,12 @@ int main() {
   check(!detail::capture_order_proves_non_losing(1 << 21, 1) &&
         !detail::capture_order_proves_non_losing(-(1 << 20), 2), "bad capture-order bands do not prove SEE >= 0");
   check(!detail::capture_order_proves_non_losing(1 << 24, 0), "capture-order reuse requires BadCaptOrder");
+  bool score_bands_separate = true;
+  for (int offset = -65535; offset <= 65535; ++offset)
+    if (!detail::capture_order_proves_non_losing((1 << 24) + offset, 1) ||
+        detail::capture_order_proves_non_losing((1 << 21) + offset, 1) ||
+        detail::capture_order_proves_non_losing(-(1 << 20) + offset, 2)) { score_bands_separate = false; break; }
+  check(score_bands_separate, "capture ordering score bands remain distinct across bounded MVV/history offsets");
   {
     Position tactical;
     const bool parsed = tactical.set_fen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1");

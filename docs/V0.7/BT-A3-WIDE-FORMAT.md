@@ -31,9 +31,9 @@ The accumulator safety condition remains the existing loader check per hidden un
 | H | Expected full A3 file size | Per-evaluator accumulator stack | Finny accumulator data |
 |---:|---:|---:|---:|
 | 512 | 6,309,024 B | 512 KiB | 32 KiB |
-| 640 | 7,887,168 B | 640 KiB | 40 KiB |
-| 768 | 9,465,312 B | 768 KiB | 48 KiB |
-| 1024 | 12,621,600 B | 1 MiB | 64 KiB |
+| 640 | 7,886,240 B | 640 KiB | 40 KiB |
+| 768 | 9,463,456 B | 768 KiB | 48 KiB |
+| 1024 | 12,617,888 B | 1 MiB | 64 KiB |
 
 Values include the 128-byte file header and are calculated from the payload formula. They are not measured RSS, latency, or throughput.
 

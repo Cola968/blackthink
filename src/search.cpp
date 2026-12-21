@@ -271,22 +271,7 @@ static bool staged_priority(Move m, Move first, Move killer0, Move killer1) {
   return m == first || m.is_capture() || m.is_promo() || (m == killer0 || m == killer1);
 }
 
-// Select the highest-scoring priority move without changing the baseline array
-// positions or swap semantics. Keeping the original indices is essential: the baseline
-// swap moves any intervening tail move to the selected move's old slot, which affects
-// tie order when the remaining tail is later selected.
-static void pick_staged_prefix(MoveList& l, int* scores, int i, Move first,
-                               Move killer0, Move killer1) {
-  int best = -1;
-  for (int j = i; j < l.n; ++j) {
-    if (!staged_priority(l.m[j], first, killer0, killer1)) continue;
-    if (best < 0 || scores[j] > scores[best]) best = j;
-  }
-  if (best >= 0) {
-    std::swap(l.m[i], l.m[best]);
-    std::swap(scores[i], scores[best]);
-  }
-}
+// The detail::pick_staged_prefix helper retains original array positions and swaps.
 
 // Selection step restricted to [i, end); while the guaranteed high-score prefix remains,
 // comparisons against the lower-score tail are unnecessary. Afterward callers use l.n.
@@ -408,7 +393,9 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   for (int i = 0; i < l.n; ++i) {
     if (staged && known_scores > 0) {
       staged_picker_comparisons_avoided_ += std::uint64_t(l.n - i - known_scores);
-      pick_staged_prefix(l, scores, i, tt_move, killers_[ply][0], killers_[ply][1]);
+      detail::pick_staged_prefix(l.m, scores, l.n, i, [&](Move m) {
+        return staged_priority(m, tt_move, killers_[ply][0], killers_[ply][1]);
+      });
       --known_scores;
     } else pick(l, scores, i, l.n);
     Undo u;
@@ -738,7 +725,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       // The score-band prefix strictly dominates the tail. Compare only within that
       // prefix until it is exhausted; then resume the original full-tail selection.
       staged_picker_comparisons_avoided_ += std::uint64_t(l.n - j - known_scores);
-      pick_staged_prefix(l, scores, j, first, killers_[ply][0], killers_[ply][1]);
+      detail::pick_staged_prefix(l.m, scores, l.n, j, [&](Move m) {
+        return staged_priority(m, first, killers_[ply][0], killers_[ply][1]);
+      });
       --known_scores;
     } else pick(l, scores, j, l.n);
     Move m = l.m[j];

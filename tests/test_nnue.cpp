@@ -64,6 +64,7 @@ static void test_format() {
       check(same, "round trip is exact (H=" + std::to_string(H) + ")");
     }
   }
+  { auto img = nnue::serialise(make_network(768, 17)); std::string e; check(load(img, e) == nullptr, "legacy BT-A1 v1 rejects H768"); }
   // maximum-magnitude network must be accepted (bounds are exactly the contract's)
   { auto img = nnue::serialise(make_network(512, 3, 1)); std::string e; check(load(img, e) != nullptr, "H512 legacy contract-maximum network accepted: " + e); }
 

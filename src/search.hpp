@@ -37,6 +37,7 @@ struct SearchResult {
   std::uint64_t nodes = 0;
   std::vector<Move> pv;
   std::uint64_t staged_quiet_scores_avoided = 0;  // populated only with StagedPicker=1
+  std::uint64_t staged_picker_comparisons_avoided = 0;  // baseline full-list selection comparisons avoided
 };
 
 // Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies.
@@ -224,6 +225,7 @@ class Search {
   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
   std::uint64_t staged_quiet_scores_deferred_ = 0, staged_quiet_scores_materialized_ = 0;
+  std::uint64_t staged_picker_comparisons_avoided_ = 0;
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};

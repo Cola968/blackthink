@@ -74,6 +74,8 @@ static void test_format() {
       check(nnue::load_memory(bad.data(), bad.size(), err) == nullptr, "corrupt payload rejected");
     }
   }
+  { auto a2wide = nnue::serialise(make_kb(768, 5, 0)); std::string e;
+    check(nnue::load_memory(a2wide.data(), a2wide.size(), e) == nullptr, "legacy BT-A2 v2 rejects H768"); }
   // v1 networks are unchanged
   auto v1 = testutil::make_network(32, 5);
   auto img = nnue::serialise(v1);

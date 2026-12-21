@@ -2,7 +2,7 @@
 
 Updated: 2026-12-21 (Europe/Berlin)
 Research source: `claude/n7-overdrive` at `39f631be163c849088ffe4aa9b77fdf59b7fd0fe` (BT-A3-capable).
-Candidate branch: `codex/n7-h768-a3-neutral-expansion-20261221` (current source head before this matrix refresh: `db1a89d5bca60997d9b684b43762962b3956e0b7`). It is separate from all release branches.
+Candidate branch: `codex/n7-h768-a3-neutral-expansion-20261221` (implementation snapshot reviewed: `228b2bb012c2371003536b24866def06c46bdcdf`). It is separate from all release branches.
 
 ## Evidence standard
 

@@ -387,6 +387,8 @@ int main() {
         "StagedPicker fixed-node search preserves best move, score, depth, nodes, and PV");
   check(staged_result.staged_quiet_scores_avoided > 0,
         "StagedPicker records quiet scores avoided after early cutoffs");
+  check(staged_result.staged_picker_comparisons_avoided > 0,
+        "StagedPicker records selection comparisons avoided before quiet materialization");
 
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";

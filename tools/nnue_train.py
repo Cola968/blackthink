@@ -126,8 +126,8 @@ def load_split(pack_dir, split, max_shards=0):
 
 def decode(rec, arch=1, scheme=0):
     """rec: uint8 tensor (B, 32) -> dict of tensors. Pure torch, runs on any device.
-    Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2): king-bucketed features
-    (pad = 6144) and, with scheme 1, output buckets by non-pawn material (src/nnue.cpp is the reference)."""
+    Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2) and arch 3 (BT-A3 mirror) use king-bucketed features
+    (pad = 6144); A3 additionally mirrors horizontally according to the perspective king. Scheme 1 selects output buckets by non-pawn material."""
     B = rec.shape[0]
     dev = rec.device
     r = rec.long()
@@ -453,7 +453,7 @@ def main():
     p.add_argument("--residual", action="store_true",
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
     p.add_argument("--arch", type=int, choices=(1, 2, 3), default=1, help="1 = BT-A1, 2 = BT-A2 king buckets, 3 = BT-A3 mirrored king buckets")
-    p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2)")
+    p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2 or 3)")
     p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
     p.add_argument("--widen-init", action="store_true", help="function-preserving A3 H512 -> wider H initialization; added output weights start at zero")
     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")

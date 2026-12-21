@@ -152,7 +152,7 @@ def _blockers(L, me, now, cap, fair_s):
     for t in _tickets(L):
         if t['seq'] >= me['seq']: break
         if fair_blocked and t['kind'] == 'cpu_tc': continue
-        if me.get('jump') and t['kind'] == 'cpu_tc': continue
+        if me.get('jump') and t['kind'] in ('cpu_tc', 'gpu_train'): continue
         if _conflict(t, me, cap, pol): out.append(dict(what='ticket', kind=t['kind'], pid=t['pid'], owner=t.get('owner'), note=t.get('note', '')))  # strict FIFO among conflicting tickets
     if me['kind'] == 'cpu_tc':  # fairness: other work that queued during/after the last TC lease gets a window of fair_s - ONLY while such a ticket is still waiting (2026-12-21: a withdrawn Lichess request had blocked the idle machine for 20 min)
         st = _state(L); rel = st.get('last_tc_release', 0)

@@ -37,7 +37,7 @@ constexpr std::uint32_t FILE_VERSION_3 = 3, ARCH_ID_3 = 3;  // research-only wid
 constexpr std::uint32_t FEATURE_SET_3 = 3;  // BT-A3 (N7-A): like BT-A2 (same file size) but with horizontal king mirroring: king on files e-h => board mirrored, buckets = 4 rank pairs x 2 file pairs (a-b | c-d)  // BT-A2: king buckets; header flags = output-bucket scheme
 enum BucketScheme : std::uint32_t { BUCKETS_PIECE_COUNT = 0, BUCKETS_NON_PAWN_MATERIAL = 1 };
 constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES) { return (std::size_t(2) * features + 34) * hidden + 32; }
-constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB);
+constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN_WIDE, NUM_FEATURES_KB);
 
 struct FreeDeleter {
   void operator()(void* p) const {

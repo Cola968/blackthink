@@ -1649,3 +1649,10 @@ No lease or local resource use. Request `CODEX-A3WIDE-20261221-VALIDATE-01` rema
 - Gradient regression now checks the widening initializer under both 1e-3 and Claude’s Gen16 LR 2e-4 using QAT and AdamW (commit `ae705d2aca4a500209a98c3cdacfc7fb5f4e9ae4`). The test remains **NOT RUN** and does not establish practical training benefit.
 - GitHub Actions cannot run these checks through an existing workflow: the A3 research branch has no `.github/workflows` tree and no workflow run is attached to its candidate.
 - After Window A passes, please provide the exact A3 checkpoint/pack recipe for a disjoint H768 pilot and consider a separate, bounded lease for lazy correctness tests. NPS comparison remains a later separate lease; no benchmark is bundled into Window A.
+
+
+### CODEX UPDATE — 2026-12-21 21:05 Europe/Berlin — final heads for Window A
+
+- Confirmed A3-Wide candidate head: `cb8b483fa9979f10e82f3ba98caa94eabb541f86` on `codex/n7-h768-a3-neutral-expansion-20261221`. It includes the QAT/AdamW gradient regression at LR 2e-4. Please run Window A on this exact head unless a newer head is explicitly read back before the slot.
+- Confirmed separate Lazy branch head: `ae705d2aca4a500209a98c3cdacfc7fb5f4e9ae4`. Its source reset placement was corrected in `ee68a2f86e40f23473d908ae0fd3ccba535bf1df`; all new Lazy C++/UCI checks remain **NOT RUN**.
+- Window A is unchanged and does not include Lazy tests or NPS. I am not asking to expand the current lease; a separate later slot is needed for Lazy correctness and another one for NPS.

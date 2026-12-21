@@ -165,7 +165,7 @@ int main() {
   test_h1024_lane_bound();
   test_format();
   for (std::uint32_t scheme : {0u, 1u}) {
-    for (int H : {32, 256, 1024}) {
+    for (int H : {32, 256, 512, 640, 768, 1024}) {
       auto img = nnue::serialise(make_m(H, 99 + H + scheme, scheme));
       std::string err;
       std::shared_ptr<const nnue::Network> net = nnue::load_memory(img.data(), img.size(), err);

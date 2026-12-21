@@ -186,6 +186,14 @@ int main() {
         has(l, " nps ") && has(l, " time ") && has(l, " pv ")) info_ok = true;
   check(info_ok && has(out, " hashfull "), "info line has depth/seldepth/score/nodes/nps/hashfull/time/pv");
   check(!has(out, "info string btroot "), "DiagRootTrace is silent in the default UCI search");
+  uci.command("setoption name StagedPicker value 1");
+  uci.command("position startpos");
+  uci.command("go depth 4");
+  uci.wait();
+  out = buf.take();
+  check(has(out, "info string staged_quiet_scores_avoided "),
+        "StagedPicker emits its opt-in avoided-score counter after a completed search");
+  uci.command("setoption name StagedPicker value 0");
   uci.command("setoption name DiagRootTrace value 1");
   uci.command("position startpos");
   uci.command("go depth 1");

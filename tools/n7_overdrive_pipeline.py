@@ -49,13 +49,18 @@ if h1(res, 'm-pawnhist'):
 L(f'candidate options fixed from data: {opts} (arms: ' + '; '.join(f'{n}: {res[n]["verdict"][:40]}' if n in res else f'{n}: missing' for n in need + ['m-pawn+capt', 'm-pawn+cont']) + ')')
 (O / 'candidate-options.json').write_text(json.dumps({'engine': OD, 'net': AVG3, 'options': opts, 'time': time.strftime('%F %T')}))
 OP = (N / 'openings-od-final-2000.txt').read_text().split('\n'); (O / 'o1.txt').write_text('\n'.join(OP[:1000]) + '\n'); (O / 'o2.txt').write_text('\n'.join(OP[1000:1400]) + '\n')
+def in_night(): t = datetime.datetime.now().time(); return t >= datetime.time(22, 20) or t < datetime.time(9, 20)
+CONC_FIXED = lambda: 4 if in_night() else 12   # night rule: at most 4 threads at night (owner standing order)
 def cmd(name, extra, op, pairs, conc):
     c = [PY, '-u', str(W / 'bt-nr/tools/sprt.py'), '--candidate', OD, '--baseline', REF, '--cand-opt', f'EvalFile={AVG3}', '--cand-opt', 'Hash=64', '--base-opt', f'EvalFile={G13}', '--base-opt', 'Hash=64']
     for o in opts: c += ['--cand-opt', o]
     return c + ['--concurrency', str(conc), '--max-pairs', str(pairs), '--min-pairs', str(pairs), '--no-sprt-stop', '--elo0', '0', '--elo1', '10', '--openings', op, '--pgn', str(O / f'{name}.pgn'), '--state', str(O / f'{name}.state.jsonl')] + extra
 def run(name, c):
     with open(O / f'{name}.log', 'a') as f: subprocess.run(c, stdout=f, stderr=subprocess.STDOUT, cwd=str(W))
-with Lease(R, 'cpu_fixed', owner='claude-overdrive-fixed', note='OVERDRIVE vs Gen13 reference fixed 25k, 1000 pairs', units=12, max_hold=4 * 3600, timeout=48 * 3600): run('overdrive-vs-ref-fixed25k', cmd('overdrive-vs-ref-fixed25k', ['--nodes', '25000'], str(O / 'o1.txt'), 1000, 12))
+while in_night() and CONC_FIXED() == 4 and False: time.sleep(60)
+cn = CONC_FIXED()
+with Lease(R, 'cpu_fixed', owner='claude-overdrive-fixed', note=f'OVERDRIVE vs Gen13 reference fixed 25k, 1000 pairs ({cn} threads)', units=cn, max_hold=6 * 3600, timeout=48 * 3600): run('overdrive-vs-ref-fixed25k', cmd('overdrive-vs-ref-fixed25k', ['--nodes', '25000'], str(O / 'o1.txt'), 1000, cn))
 L('fixed-node comparison finished')
+while in_night(): time.sleep(120)   # exclusive TC never at night: waits for the next day window (09:20)
 with Lease(R, 'cpu_tc', owner='claude-overdrive-tc', note='OVERDRIVE vs Gen13 reference TC 10+0.1 (exclusive)', max_hold=5 * 3600, timeout=48 * 3600): run('overdrive-vs-ref-tc10p0.1', cmd('overdrive-vs-ref-tc10p0.1', ['--tc', '10+0.1'], str(O / 'o2.txt'), 400, 8))
 L('TC comparison finished')

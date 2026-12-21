@@ -14,6 +14,13 @@ constexpr int MAX_PLY = 128;
 constexpr int VALUE_INF = 32001;
 constexpr int VALUE_MATE = 32000;
 constexpr int VALUE_MATE_BOUND = VALUE_MATE - MAX_PLY;  // |score| >= this means forced mate
+namespace detail {
+// Capture ordering reserves the upper stage band for captures already proven SEE >= 0.
+// With bounded move values/history this threshold is separated from both bad-capture bands.
+constexpr bool capture_order_proves_non_losing(int score, int bad_order) noexcept {
+  return bad_order > 0 && score >= (1 << 23);
+}
+}
 
 struct Limits {
   int depth = MAX_PLY - 1;
@@ -156,6 +163,7 @@ struct SearchParams {
   int pc_margin = 200;
   // Experiment S5: capture history in capture ordering/malus, and cut-node aware LMR.
   int bad_capt_order = 0;  // 1: captures with negative SEE are tried after the killer moves (before quiets); 2: after the quiet moves
+  int see_order_reuse = 0;  // avoid repeat SEE tests when BadCaptOrder already proved a capture non-losing; default off
   int capt_hist = 0;     // history[piece][to][victim] added to the MVV-LVA capture score; bonus for a cutting capture, malus for captures tried before it
   int lmr_frac = 0;      // fractional LMR: reductions kept in 1/16 ply (table not truncated, adjustments continuous), rounded once at the end
   static constexpr int hindsight = 0;     // hindsight depth adjustment: a node reached by a reduction >= 2 whose static evaluation plus the parent's exceeds hind_margin (the move lost ground for its mover) is searched one ply shallower
@@ -197,7 +205,7 @@ class Search {
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
-  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
+  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool all_captures_see_ge0 = false) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
   std::size_t pawn_history_base() const;

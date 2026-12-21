@@ -350,6 +350,24 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  Search lmr_diag_search;
+  check(lmr_diag_search.params.lmr_diag == 0,
+        "LmrDiag defaults off");
+  lmr_diag_search.params.lmr_diag = 1;
+  lmr_diag_search.apply_params();
+  Position lmr_diag_pos;
+  Limits lmr_diag_limits;
+  lmr_diag_limits.depth = 5;
+  const auto lmr_diag_result = lmr_diag_search.run(lmr_diag_pos, {}, lmr_diag_limits);
+  std::uint64_t reduced_total = 0, fail_high_total = 0, research_total = 0;
+  for (const auto& bucket : lmr_diag_result.lmr_diag) {
+    reduced_total += bucket.reduced;
+    fail_high_total += bucket.fail_high;
+    research_total += bucket.researches;
+  }
+  check(lmr_diag_result.lmr_diag.size() == 16 && reduced_total > 0 &&
+            fail_high_total <= reduced_total && research_total >= fail_high_total,
+        "LmrDiag reports reduced moves and consistent fail-high/re-search totals");
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

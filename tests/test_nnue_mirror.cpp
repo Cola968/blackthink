@@ -69,6 +69,8 @@ static void test_format() {
       check(back != nullptr, "fs3 loads: " + err);
       if (!back) continue;
       check(back->mirrored && back->arch == 2 && back->bucket_scheme == scheme && back->hidden == H, "fs3 fields round-trip");
+      check((H > 512 ? (img[4] == 3 && img[8] == 3) : (img[4] == 2 && img[8] == 2)),
+            "wide A3 uses version 3/arch 3; legacy-width A3 remains version 2");
       check(nnue::serialise(*back) == img, "serialise(load(x)) == x");
       auto bad = img; bad[12] = 4;
       check(nnue::load_memory(bad.data(), bad.size(), err) == nullptr, "unknown feature set rejected");

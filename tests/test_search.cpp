@@ -361,6 +361,15 @@ int main() {
     Limits ld;
     ld.depth = 5;
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
+    Search prefetch_off, prefetch_on;
+    prefetch_on.params.tt_prefetch = 1;
+    prefetch_on.apply_params();
+    Limits ln; ln.nodes = 12000;
+    const SearchResult no_prefetch = prefetch_off.run(p, {}, ln);
+    const SearchResult with_prefetch = prefetch_on.run(p, {}, ln);
+    check(no_prefetch.best == with_prefetch.best && no_prefetch.score == with_prefetch.score &&
+          no_prefetch.depth == with_prefetch.depth && no_prefetch.nodes == with_prefetch.nodes &&
+          no_prefetch.pv == with_prefetch.pv, "TTPrefetch preserves fixed-node search result");
   }
 
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);

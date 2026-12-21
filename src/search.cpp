@@ -341,7 +341,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   // N6: a capture that gives check can mate (static exchange ignores check evasion: after Nxe3+ with a discovered check the "recapture" is illegal),
   // so checking captures are never pruned by SEE or delta pruning. Evaluated lazily, only for captures that would otherwise be pruned.
   // N6 (narrowed after measurement: exempting every checking capture cost +21 % nodes): only a capture that is checkmate is exempt.
-  auto gives_mate = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
+  auto gives_mate = [&](Move m) { if(!pos_.gives_check(m))return false; Undo cu; pos_.make(m, cu); const bool c = !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
@@ -394,10 +394,7 @@ static int count_legal_up_to(const Position&, const MoveList& l, int) { return l
 static bool move_is_legal(const Position&, Move) { return true; }
 
 bool Search::gives_check(Move m) const {
-  Position c = pos_;
-  Undo u;
-  c.make(m, u);
-  return c.in_check();
+  return pos_.gives_check(m);
 }
 
 // --- Threat awareness (N5.1): square geometry only, evaluated lazily when a threat is confirmed and a Threat* option is on ---
@@ -446,7 +443,7 @@ bool Search::addresses_threat(Move m, int ply) const {
 
 int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bool excluded_line) {
   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
-  auto cheap_gives_mate = [&](Move cm) { Undo cu; pos_.make(cm, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
+  auto cheap_gives_mate = [&](Move cm) { if(!pos_.gives_check(cm))return false; Undo cu; pos_.make(cm, cu); const bool c = !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
   pv_len_[ply] = ply;
   if (ply > 0) {
     if (is_repetition() || pos_.insufficient_material()) return 0;

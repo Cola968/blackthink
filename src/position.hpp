@@ -31,6 +31,7 @@ class Position {
     return (bb[make_piece(c, KNIGHT)] | bb[make_piece(c, BISHOP)] | bb[make_piece(c, ROOK)] | bb[make_piece(c, QUEEN)]) != 0;
   }
 
+  bool gives_check(Move m) const; // exact, legal move, no board/hash mutation
   bool legal_after(Move m) const;  // test own king safety without modifying board
   bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
   U64 absolute_pins(Color c) const;  // own blockers protecting the king from enemy sliders

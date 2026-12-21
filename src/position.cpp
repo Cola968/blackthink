@@ -246,7 +246,7 @@ namespace {
 // Reverse attacks for leapers and one mask per sliding ray. A ray's first
 // occupied square is selected by bit scan, not by walking the mailbox.
 struct AttackMasks {
-  U64 pawn[2][64]{}, knight[64]{}, king[64]{}, ray[8][64]{};
+  U64 pawn[2][64]{}, knight[64]{}, king[64]{}, ray[8][64]{}, diagonal[64]{}, straight[64]{};
   constexpr AttackMasks() {
     constexpr int dirs[8][2] = {{1,1},{-1,1},{1,-1},{-1,-1},{1,0},{-1,0},{0,1},{0,-1}};
     for (int sq = 0; sq < 64; ++sq) {
@@ -263,7 +263,9 @@ struct AttackMasks {
       for (int d = 0; d < 8; ++d) {
         int x = f + dirs[d][0], y = r + dirs[d][1];
         while (x >= 0 && x < 8 && y >= 0 && y < 8) {
-          ray[d][sq] |= U64(1) << (y * 8 + x);
+          const U64 b=U64(1)<<(y*8+x);
+          ray[d][sq] |= b;
+          if(d<4)diagonal[sq]|=b;else straight[sq]|=b;
           x += dirs[d][0]; y += dirs[d][1];
         }
       }
@@ -288,6 +290,58 @@ bool Position::attacked(int sq, Color by) const {
     const bool ascending = d == 0 || d == 1 || d == 4 || d == 6;
     const int first = ascending ? __builtin_ctzll(blockers) : 63 - __builtin_clzll(blockers);
     if ((U64(1) << first) & sliders) return true;
+  }
+  return false;
+}
+
+// Compute the attack state after a legal move, without mutating the board,
+// hash, counters or history. The opposing king stays on its square.
+bool Position::gives_check(Move m) const {
+  const Color us=side;
+  const int from=m.from(),to=m.to(),fl=m.flags(),ksq=king_sq(~us);
+  const PieceType before=type_of(piece_on(from)), after=m.is_promo()?m.promo_type():before;
+  const U64 f=U64(1)<<from,t=U64(1)<<to;
+  // A non-special move cannot expose a check unless its source lies on a
+  // king ray with an own relevant slider, or its destination directly attacks.
+  // Position::set_fen rejects an already-checked opponent; legal play preserves this.
+  if(fl!=EP_CAPTURE && fl!=KING_CASTLE && fl!=QUEEN_CASTLE){
+    const U64 diag=ATTACK_MASKS.diagonal[ksq],orth=ATTACK_MASKS.straight[ksq];
+    U64 direct=0;
+    switch(after){
+      case PAWN:direct=ATTACK_MASKS.pawn[us][ksq];break;
+      case KNIGHT:direct=ATTACK_MASKS.knight[ksq];break;
+      case BISHOP:direct=diag;break;
+      case ROOK:direct=orth;break;
+      case QUEEN:direct=diag|orth;break;
+      case KING:direct=ATTACK_MASKS.king[ksq];break;
+      default:break;
+    }
+    if(!(direct&t) &&
+        !((f&diag)&&(diag&(pieces(us,BISHOP)|pieces(us,QUEEN)))) &&
+        !((f&orth)&&(orth&(pieces(us,ROOK)|pieces(us,QUEEN))))) return false;
+  }
+  U64 occ=(occupied() & ~f)|t;
+  if(fl==EP_CAPTURE)occ &= ~(U64(1)<<(to+(us==WHITE?-8:8)));
+  U64 pawns=pieces(us,PAWN),knights=pieces(us,KNIGHT),bishops=pieces(us,BISHOP);
+  U64 rooks=pieces(us,ROOK),queens=pieces(us,QUEEN),kings=pieces(us,KING);
+  auto change=[&](PieceType pt,U64 b){
+    if(before==pt)b &= ~f;
+    if(after==pt)b |= t;
+    return b;
+  };
+  pawns=change(PAWN,pawns);knights=change(KNIGHT,knights);bishops=change(BISHOP,bishops);
+  rooks=change(ROOK,rooks);queens=change(QUEEN,queens);kings=change(KING,kings);
+  if(fl==KING_CASTLE){U64 rf=U64(1)<<(to+1),rt=U64(1)<<(to-1);occ=(occ&~rf)|rt;rooks=(rooks&~rf)|rt;}
+  else if(fl==QUEEN_CASTLE){U64 rf=U64(1)<<(to-2),rt=U64(1)<<(to+1);occ=(occ&~rf)|rt;rooks=(rooks&~rf)|rt;}
+  if((ATTACK_MASKS.pawn[us][ksq]&pawns)||(ATTACK_MASKS.knight[ksq]&knights)||(ATTACK_MASKS.king[ksq]&kings))return true;
+  const U64 diag=bishops|queens,orth=rooks|queens;
+  for(int d=0;d<8;++d){
+    const U64 ray=ATTACK_MASKS.ray[d][ksq],sliders=d<4?diag:orth;
+    if(!(ray&sliders))continue;
+    const U64 blockers=ray&occ;
+    const bool ascending=d==0||d==1||d==4||d==6;
+    const int first=ascending?__builtin_ctzll(blockers):63-__builtin_clzll(blockers);
+    if((U64(1)<<first)&sliders)return true;
   }
   return false;
 }

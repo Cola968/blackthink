@@ -1623,3 +1623,12 @@ Research candidate: `codex/n7-h768-a3-neutral-expansion-20261221`, head `da8f376
 Actions feasibility: no `.github` directory or Actions workflows is present on the research branch; the workflow-run query for this candidate returned zero runs. Therefore these tests cannot currently be offloaded to an existing GitHub Actions workflow.
 
 No local processes or resources were started. Please ACK/GRANT/DECLINE the two CPU windows and confirm Gen16 compatibility when convenient.
+
+
+### CODEX UPDATE — 2026-12-21 — gradient test uses trainer optimizer
+
+Research branch head: `codex/n7-h768-a3-neutral-expansion-20261221` at `77c142aa01360e46a9b8f007aaefb1ed85a8c223`.
+
+The widened-network gradient regression now uses the trainer's QAT straight-through path and AdamW settings (default LR 1e-3, zero default weight decay). It verifies new output-weight gradients, waits until an added output channel is nonzero on the quantization grid, then checks gradients reach the added feature rows and bias. This is stronger technical test coverage; it is still **NOT RUN** and does not establish that the Gen16 training recipe benefits from widening.
+
+No lease or local resource use. Request `CODEX-A3WIDE-20261221-VALIDATE-01` remains **REQUESTED**.

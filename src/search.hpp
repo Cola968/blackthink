@@ -29,6 +29,18 @@ struct Limits {
   std::vector<Move> searchmoves;  // restrict root moves; empty = all
 };
 
+struct LmrDiagBucket {
+  std::uint64_t reduced = 0;
+  std::uint64_t fail_high = 0;
+  std::uint64_t researches = 0;
+  std::uint64_t confirmed_fail_high = 0;
+  std::uint64_t pv = 0;
+  std::uint64_t cut = 0;
+  std::uint64_t improving = 0;
+  std::uint64_t history_positive = 0;
+  std::uint64_t history_negative = 0;
+};
+
 struct SearchResult {
   Move best;
   Move ponder;  // second PV move, if any
@@ -36,6 +48,7 @@ struct SearchResult {
   int depth = 0;
   std::uint64_t nodes = 0;
   std::vector<Move> pv;
+  std::vector<LmrDiagBucket> lmr_diag;
 };
 
 // Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies.
@@ -131,6 +144,7 @@ struct SearchParams {
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
   int diag_root_trace = 0;  // emit bounded root-move ordering/search effort records through UCI info string
   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
+  int lmr_diag = 0;      // opt-in counts of LMR outcomes by depth/move-number bucket
   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
   int iir = 0;           // internal iterative reduction: one ply less at depth >= 4 when there is no hash move
   int lmp = 0;           // late move pruning: skip late quiet moves at shallow depth in non-PV nodes (count 3 + depth^2, halved when not improving)
@@ -226,6 +240,7 @@ class Search {
   int history_[2][64][64] = {};
   std::vector<std::int16_t> low_ply_history_;  // allocated only when enabled; [ply 0/1][side][from][to], 32 KiB per Search
   std::vector<std::int16_t> pawn_history_;  // allocated only when enabled; [side][256 pawn buckets][piece type][to], 384 KiB/Search
+  std::vector<LmrDiagBucket> lmr_diag_;
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};
   std::int16_t corr_nonpawn_[2][2][CORR_SIZE] = {};  // [side to move][colour of the pieces]

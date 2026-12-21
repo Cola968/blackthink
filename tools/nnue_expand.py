@@ -32,13 +32,16 @@ def _parse(data: bytes):
      qa, qb, scale, flags, payload_bytes) = struct.unpack_from(HEADER_FMT, data)
     if magic != b"BTNN":
         raise ValueError("wrong BTNN magic")
-    if version != OLD_VERSION or arch != OLD_ARCH or feature_set != A3_FEATURE_SET:
-        raise ValueError("input must be a legacy-width BT-A3 v2/arch2/feature-set3 file")
+    if (version, arch, feature_set) not in ((OLD_VERSION, OLD_ARCH, A3_FEATURE_SET),
+                                               (WIDE_VERSION, WIDE_ARCH, A3_FEATURE_SET)):
+        raise ValueError("expected BT-A3 feature-set 3 version 2 or 3 file")
     if nf != 6144 or buckets != BUCKETS or activation != ACTIVATION:
         raise ValueError("unsupported BT-A3 dimensions or activation")
     if (qa, qb, scale) != (QA, QB, SCALE) or flags not in (0, 1):
         raise ValueError("unsupported quantisation constants or output bucket scheme")
-    if hidden != 512:
+    if (version == OLD_VERSION and hidden > 512) or (version == WIDE_VERSION and not 512 < hidden <= MAX_HIDDEN):
+        raise ValueError("hidden width is outside the range for this BT-A3 format version")
+    if hidden != 512 and version == OLD_VERSION:
         raise ValueError("neutral widening currently requires an H512 parent")
     expected = (2 * nf + 34) * hidden + 32
     if payload_bytes != expected or len(data) != HEADER + expected:

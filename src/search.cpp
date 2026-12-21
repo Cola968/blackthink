@@ -285,9 +285,30 @@ void Search::apply_params() {
 }
 
 // Selection sort step: moves the best remaining move to index i.
-static void pick(MoveList& l, int* scores, int i) {
+static void partition_staged(MoveList& l, int* scores) {
+  // Stable partition keeps equal-score tie order while placing already-scored stages
+  // before ordinary quiets. Their score bands are disjoint: PV/capture/promotion/killer
+  // scores exceed the bounded quiet-history range.
+  MoveList ordered;
+  int ordered_scores[256];
+  int out = 0;
+  for (int pass = 0; pass < 2; ++pass) {
+    for (int i = 0; i < l.n; ++i) {
+      const bool known = scores[i] != detail::STAGED_UNSCORED_QUIET;
+      if (known != (pass == 0)) continue;
+      ordered.add(l.m[i]);
+      ordered_scores[out++] = scores[i];
+    }
+  }
+  l = ordered;
+  std::copy(ordered_scores, ordered_scores + out, scores);
+}
+
+// Selection step restricted to [i, end); this avoids rescanning the quiet tail before
+// its history scores are materialized. Default/eager searches still pass l.n.
+static void pick(MoveList& l, int* scores, int i, int end) {
   int best = i;
-  for (int j = i + 1; j < l.n; ++j)
+  for (int j = i + 1; j < end; ++j)
     if (scores[j] > scores[best]) best = j;
   std::swap(l.m[i], l.m[best]);
   std::swap(scores[i], scores[best]);
@@ -387,12 +408,16 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     else ++known_scores;
   }
   bool staged_quiets_ready = !staged || known_scores == l.n;
+  if (staged && known_scores > 0 && known_scores < l.n) partition_staged(l, scores);
   for (int i = 0; i < l.n; ++i) {
     if (!staged_quiets_ready && known_scores == 0) {
       score_staged_quiets(l, scores, i, ply, false);
       staged_quiets_ready = true;
     }
-    pick(l, scores, i);
+    if (!staged_quiets_ready) {
+      staged_picker_comparisons_avoided_ += std::uint64_t(l.n - i - known_scores);
+      pick(l, scores, i, i + known_scores);
+    } else pick(l, scores, i, l.n);
     if (!staged_quiets_ready && scores[i] != detail::STAGED_UNSCORED_QUIET) --known_scores;
     Undo u;
     if (params.cont_hist) {
@@ -689,6 +714,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     else ++known_scores;
   }
   bool staged_quiets_ready = !staged || known_scores == l.n;
+  if (staged && known_scores > 0 && known_scores < l.n) partition_staged(l, scores);
   if (params.threat_ordering && threat_to_[ply] >= 0)
     for (int q = 0; q < l.n; ++q) if (scores[q] != detail::STAGED_UNSCORED_QUIET && !(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 
@@ -705,7 +731,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       score_staged_quiets(l, scores, j, ply, true);
       staged_quiets_ready = true;
     }
-    pick(l, scores, j);
+    if (!staged_quiets_ready) {
+      staged_picker_comparisons_avoided_ += std::uint64_t(l.n - j - known_scores);
+      pick(l, scores, j, j + known_scores);
+    } else pick(l, scores, j, l.n);
     if (!staged_quiets_ready && scores[j] != detail::STAGED_UNSCORED_QUIET) --known_scores;
     Move m = l.m[j];
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
@@ -939,6 +968,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   keys_.push_back(pos_.key());
   nodes_ = 0;
   staged_quiet_scores_deferred_ = staged_quiet_scores_materialized_ = 0;
+  staged_picker_comparisons_avoided_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   if (!helper_id_) tt.new_search();
@@ -1097,6 +1127,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   }
   res.nodes = nodes_;
   res.staged_quiet_scores_avoided = staged_quiet_scores_deferred_ - staged_quiet_scores_materialized_;
+  res.staged_picker_comparisons_avoided = staged_picker_comparisons_avoided_;
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];
   trace_info_ = {};

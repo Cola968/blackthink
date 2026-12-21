@@ -33,6 +33,7 @@ constexpr int L1_MAX_ABS = 128;
 constexpr std::size_t HEADER_BYTES = 128;
 constexpr std::uint32_t FILE_VERSION = 1, ARCH_ID = 1, FEATURE_SET = 1, ACTIVATION_SCRELU = 1;
 constexpr std::uint32_t FILE_VERSION_2 = 2, ARCH_ID_2 = 2, FEATURE_SET_2 = 2;
+constexpr std::uint32_t FILE_VERSION_3 = 3, ARCH_ID_3 = 3;  // research-only wide BT-A3 payload
 constexpr std::uint32_t FEATURE_SET_3 = 3;  // BT-A3 (N7-A): like BT-A2 (same file size) but with horizontal king mirroring: king on files e-h => board mirrored, buckets = 4 rank pairs x 2 file pairs (a-b | c-d)  // BT-A2: king buckets; header flags = output-bucket scheme
 enum BucketScheme : std::uint32_t { BUCKETS_PIECE_COUNT = 0, BUCKETS_NON_PAWN_MATERIAL = 1 };
 constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES) { return (std::size_t(2) * features + 34) * hidden + 32; }

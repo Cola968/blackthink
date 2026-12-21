@@ -138,13 +138,15 @@ static void playout(const std::shared_ptr<const nnue::Network>& net, std::uint64
 
 static void test_h1024_lane_bound() {
   auto net = make_m(1024, 123, 0);
-  std::fill_n(net.l1w.get(), std::size_t(8) * 2 * net.hidden, std::int16_t(128));
   std::vector<std::int16_t> acc(std::size_t(net.hidden), std::int16_t(255));
-  for (int bucket = 0; bucket < 8; ++bucket) {
-    const int scalar = nnue::evaluate_scalar(net, acc.data(), acc.data(), bucket);
-    if (nnue::avx2_supported()) {
-      const int avx2 = nnue::evaluate_avx2(net, acc.data(), acc.data(), bucket);
-      check(scalar == avx2, "H1024 max positive AVX2 lane bound equals scalar");
+  for (const int sign : {-128, 128}) {
+    std::fill_n(net.l1w.get(), std::size_t(8) * 2 * net.hidden, std::int16_t(sign));
+    for (int bucket = 0; bucket < 8; ++bucket) {
+      const int scalar = nnue::evaluate_scalar(net, acc.data(), acc.data(), bucket);
+      if (nnue::avx2_supported()) {
+        const int avx2 = nnue::evaluate_avx2(net, acc.data(), acc.data(), bucket);
+        check(scalar == avx2, "H1024 max-magnitude AVX2 lane bound equals scalar");
+      }
     }
   }
 }

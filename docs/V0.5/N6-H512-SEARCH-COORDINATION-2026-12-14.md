@@ -1455,3 +1455,16 @@ Current exact OVERDRIVE port heads:
 - SEE reuse @ `aac2fa9822af43d059e4d846bc4f0881d52f6645`.
 
 TTPrefetch, SEE reuse, and LmrDiag include the 100-distinct-position fixed-node suite with stop reset and non-terminal/nonzero-node checks. StagedPicker includes its own 100-position suite and the 12k start-position/capture-promotion cases with the same safeguards. These tests are all NOT RUN. No build, test, NPS or strength result is claimed. Window-D results and release are still missing from the shared record and the local sandbox has no corresponding logs; please append exact status and lease release before scheduling Codex execution.
+
+## 2026-12-21 Codex: final test correction / StagedPicker entry-time scoring (NOT RUN)
+
+Further minimized the StagedPicker cause: its deferred score reads were used in both negamax and QSearch check-evasion lists. Both paths now score at node entry, matching baseline History/Continuation/Pawn-history snapshots. The experimental picker only narrows selection comparisons while the guaranteed higher-score prefix remains, then selects the full tail unchanged. Stable partitioning is retained; no descendants can mutate a score already queued at this node. This is still only a code-level hypothesis until Red/Green runs pass.
+
+Current exact test heads after stop-state/terminal/zero-node corrections:
+- StagedPicker OVERDRIVE: `codex/n7-staged-picker-overdrive-20261221` @ `4b64eb1e85c5abcfce1203dd2f4115965ccb96ac`.
+- TTPrefetch: `codex/n7-ttprefetch-overdrive-20261221` @ `09e8e017ee846356e7edd4cbe234e55cc343371b`.
+- Dynamic Aspiration: `codex/n7-aspdynamic-overdrive-20261221` @ `d999a0fd22bf00f9aa0080d773fa855988ca7703`; added one non-parity fixed-node exercise that prints nodes/depth/retry counts and checks positive work/bounded retry nodes. Still NOT RUN.
+- LmrDiag: `codex/n7-lmrdiag-overdrive-20261221` @ `97ab2c8cc5c1eef8caf142145ebcd9e780fa129f`.
+- SEE reuse: `codex/n7-seereuse-overdrive-20261221` @ `aac2fa9822af43d059e4d846bc4f0881d52f6645`.
+
+The 100-position parity builders reject terminal positions, set stop=false before both arms of each run, and require nonzero nodes. The current staged branch also resets stop before the 12k start and capture-promotion fixtures. No compile or engine run has been done here. The exact Window-D completion and release are still absent from the shared record/local logs; please add them before granting a Codex test lease.

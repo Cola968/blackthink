@@ -113,16 +113,23 @@ std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t
   if (!data || size < HEADER_BYTES) return fail("BTNN: file shorter than the 128-byte header");
   if (std::memcmp(data, "BTNN", 4) != 0) return fail("BTNN: wrong magic");
   const std::uint32_t version = rd<std::uint32_t>(data + 4);
-  if (version != FILE_VERSION && version != FILE_VERSION_2) return fail("BTNN: unsupported version");
-  const bool kb = version == FILE_VERSION_2;
-  if (rd<std::uint32_t>(data + 8) != (kb ? ARCH_ID_2 : ARCH_ID)) return fail("BTNN: unsupported architecture id");
+  if (version != FILE_VERSION && version != FILE_VERSION_2 && version != FILE_VERSION_3) return fail("BTNN: unsupported version");
+  const bool wide_a3 = version == FILE_VERSION_3;
+  const bool kb = version == FILE_VERSION_2 || wide_a3;
+  const std::uint32_t expected_arch = wide_a3 ? ARCH_ID_3 : (kb ? ARCH_ID_2 : ARCH_ID);
+  if (rd<std::uint32_t>(data + 8) != expected_arch) return fail("BTNN: unsupported architecture id");
   const std::uint32_t fset = rd<std::uint32_t>(data + 12);
-  if (kb ? (fset != FEATURE_SET_2 && fset != FEATURE_SET_3) : fset != FEATURE_SET) return fail("BTNN: unsupported feature set");
+  if (wide_a3 ? fset != FEATURE_SET_3 :
+      (kb ? (fset != FEATURE_SET_2 && fset != FEATURE_SET_3) : fset != FEATURE_SET))
+    return fail("BTNN: unsupported feature set");
   const bool mir = kb && fset == FEATURE_SET_3;
   const int NF = kb ? NUM_FEATURES_KB : NUM_FEATURES;
   if (rd<std::uint32_t>(data + 16) != std::uint32_t(NF)) return fail("BTNN: wrong feature count");
   const std::uint32_t hidden = rd<std::uint32_t>(data + 20);
-  if (hidden < MIN_HIDDEN || hidden > MAX_HIDDEN || hidden % HIDDEN_STEP != 0) return fail("BTNN: invalid hidden size");
+  const std::uint32_t max_hidden = wide_a3 ? MAX_HIDDEN : 512;
+  if (hidden < MIN_HIDDEN || hidden > max_hidden || hidden % HIDDEN_STEP != 0 ||
+      (wide_a3 && hidden <= 512))
+    return fail("BTNN: invalid hidden size for format version");
   if (rd<std::uint32_t>(data + 24) != BUCKETS) return fail("BTNN: wrong output bucket count");
   if (rd<std::uint32_t>(data + 28) != ACTIVATION_SCRELU) return fail("BTNN: unsupported activation");
   if (rd<std::int32_t>(data + 32) != QA || rd<std::int32_t>(data + 36) != QB || rd<std::int32_t>(data + 40) != SCALE)
@@ -185,8 +192,9 @@ std::vector<std::uint8_t> serialise(const Network& net) {
   const bool kb = net.king_buckets();
   std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H, NF), 0);
   std::memcpy(out.data(), "BTNN", 4);
-  wr<std::uint32_t>(&out[4], kb ? FILE_VERSION_2 : FILE_VERSION);
-  wr<std::uint32_t>(&out[8], kb ? ARCH_ID_2 : ARCH_ID);
+  const bool wide_a3 = kb && net.mirrored && H > 512;
+  wr<std::uint32_t>(&out[4], wide_a3 ? FILE_VERSION_3 : (kb ? FILE_VERSION_2 : FILE_VERSION));
+  wr<std::uint32_t>(&out[8], wide_a3 ? ARCH_ID_3 : (kb ? ARCH_ID_2 : ARCH_ID));
   wr<std::uint32_t>(&out[12], kb ? (net.mirrored ? FEATURE_SET_3 : FEATURE_SET_2) : FEATURE_SET);
   wr<std::uint32_t>(&out[16], std::uint32_t(NF));
   if (kb) wr<std::uint32_t>(&out[44], net.bucket_scheme);

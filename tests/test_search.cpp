@@ -93,6 +93,9 @@ struct SearchTestAccess {
         Undo u;
         p.make(legal.m[pick(rng)], u);
       }
+      MoveList terminal_check;
+      generate_legal(p, terminal_check);
+      if (terminal_check.n == 0) continue;  // terminal cases have separate tests, not a zero-node parity sample
       const U64 key = p.key();
       if (std::none_of(positions.begin(), positions.end(),
                        [key](const Position& q) { return q.key() == key; }))
@@ -109,9 +112,12 @@ struct SearchTestAccess {
     for (const Position& p : positions) {
       eager.clear();
       staged.clear();
+      eager.stop = false;
+      staged.stop = false;
       const SearchResult a = eager.run(p, {}, lim);
       const SearchResult b = staged.run(p, {}, lim);
-      if (a.best != b.best || a.score != b.score || a.depth != b.depth ||
+      if (a.nodes == 0 || b.nodes == 0 ||
+          a.best != b.best || a.score != b.score || a.depth != b.depth ||
           a.nodes != b.nodes || a.pv != b.pv)
         return false;
       ++compared;
@@ -132,10 +138,12 @@ struct SearchTestAccess {
     staged.apply_params();
     Limits lim;
     lim.nodes = 12000;
+    eager.stop = false;
+    staged.stop = false;
     const SearchResult a = eager.run(p, {}, lim);
     const SearchResult b = staged.run(p, {}, lim);
-    return a.best == b.best && a.score == b.score && a.depth == b.depth &&
-           a.nodes == b.nodes && a.pv == b.pv;
+    return a.nodes > 0 && b.nodes > 0 && a.best == b.best && a.score == b.score &&
+           a.depth == b.depth && a.nodes == b.nodes && a.pv == b.pv;
   }
 
   static bool max_ply_terminal(const std::string& fen, bool qsearch, int& score) {
@@ -446,9 +454,12 @@ int main() {
   staged_search.apply_params();
   Limits staged_limits;
   staged_limits.nodes = 12000;
+  eager_search.stop = false;
+  staged_search.stop = false;
   const auto eager_result = eager_search.run(staged_pos, {}, staged_limits);
   const auto staged_result = staged_search.run(staged_pos, {}, staged_limits);
-  check(eager_result.best == staged_result.best && eager_result.score == staged_result.score &&
+  check(eager_result.nodes > 0 && staged_result.nodes > 0 &&
+            eager_result.best == staged_result.best && eager_result.score == staged_result.score &&
             eager_result.depth == staged_result.depth && eager_result.nodes == staged_result.nodes &&
             eager_result.pv == staged_result.pv,
         "StagedPicker fixed-node search preserves best move, score, depth, nodes, and PV");

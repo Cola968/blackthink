@@ -425,6 +425,10 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  check(detail::staged_prefix_strictly_dominates(100, 99) &&
+            !detail::staged_prefix_strictly_dominates(100, 100) &&
+            !detail::staged_prefix_strictly_dominates(100, 101),
+        "StagedPicker uses eager full selection on boundary ties or score overlap");
   Position staged_pos;
   check(staged_pos.set_fen(Position::START_FEN), "StagedPicker parity start position");
   Search eager_search, staged_search;

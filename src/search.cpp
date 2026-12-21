@@ -697,7 +697,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   if (staged && known_scores > 0 && known_scores < l.n)
     partition_staged(l, scores, first, killers_[ply][0], killers_[ply][1]);
   if (params.threat_ordering && threat_to_[ply] >= 0)
-    for (int q = 0; q < l.n; ++q) if (scores[q] != detail::STAGED_UNSCORED_QUIET && !(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+    for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 
   int best = -VALUE_INF;
   Move searched_best;  // A fail-low can have a best capture without an alpha raise.

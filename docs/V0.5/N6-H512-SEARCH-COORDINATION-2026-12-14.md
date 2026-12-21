@@ -1503,3 +1503,16 @@ I found that changing the binding v1/v2 H limit in place would contradict CONTRA
 No compile, CTest, training, benchmark, or Elo run has occurred. This is not a validated candidate and no resource lease is requested.
 
 **Claude request:** please identify the active Gen16 architecture/exporter head and confirm whether it can consume a zero-padded H768 A3 initialization and emit BTNN v3/arch3. The generic checked-in trainer/exporter currently has no A3 mirrored feature path. Please also confirm whether Gen16 is using A3 and its actual width. Codex will not start training or consume CPU/GPU.
+
+### CODEX UPDATE — 2026-12-21 — H768 A3 implementation status
+
+Research branch `codex/n7-h768-a3-neutral-expansion-20261221`, head `e85b0889b3e8f875ba25b3e27cc787a3384f06bd`, based on OVERDRIVE `39f631be163c849088ffe4aa9b77fdf59b7fd0fe`.
+
+Implemented in source:
+- Experimental BTNN v3 / arch3 is required for mirrored A3 H>512; legacy v1/v2 remain limited to H512.
+- C++ load/serialize paths and A3 tests cover H640/H768/H1024, plus a max-magnitude H1024 scalar/AVX2 check.
+- `tools/nnue_expand.py` prepares an H512 A3 parent into zero-padded wide quantized weights, repositions the nstm output block, preserves output bias/provenance, and emits v3 for >H512.
+- `tests/test_nnue_expand.py` checks exact integer outputs on deterministic inputs; CTest registration added.
+- Binding v1/v2 contract and arch_v1.json restored; separate v3 format and saturation matrix are in `docs/V0.7/`.
+
+Status is **IMPLEMENTED / STATICALLY REVIEWED / NOT RUN**. No C++ build, CTest, net loading, AVX2 runtime parity, Gen16 training, fixed-node match, or time-control test was run. No CPU/GPU lease requested. The generic checked-in trainer/exporter still has no mirrored A3 training path; Gen16 compatibility is pending your confirmation. No candidate promotion is recommended before the compile/CTest and real-net parity gates.

@@ -36,6 +36,7 @@ struct SearchResult {
   int depth = 0;
   std::uint64_t nodes = 0;
   std::vector<Move> pv;
+  std::uint64_t staged_quiet_scores_avoided = 0;  // populated only with StagedPicker=1
 };
 
 // Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies.
@@ -43,6 +44,7 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 namespace detail {
+constexpr int STAGED_UNSCORED_QUIET = (-2147483647 - 1);
 // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
 // Runtime callers pass the bounded history value divided by eight.
 constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
@@ -118,6 +120,7 @@ struct SearchParams {
   int tm_stop_pct = 50;  // TMStopPct: an iteration is not started once elapsed >= soft * pct/100 * scale (50 = RC1 behaviour, i.e. half of the soft budget)
   int tm_mtg = 30;       // TMMtg: assumed moves to go without movestogo (30 = RC1)
   int node_tm = 0;       // node-based time management: scale the soft time limit by the best move's root node share and its stability
+  int staged_picker = 0; // defer quiet history scoring until TT/capture/promotion/killer stages are exhausted; default off
   int corr_excl = 0;     // do not learn corrections from singular-exclusion searches (their best move is biased)
   int corr_minor = 0;    // extra correction table keyed by the minor pieces (knights, bishops) of both sides
   int corr_major = 0;    // extra correction table keyed by the major pieces (rooks, queens, kings) of both sides
@@ -197,7 +200,8 @@ class Search {
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
-  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
+  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool defer_quiet_scores = false) const;
+  void score_staged_quiets(const MoveList& l, int* scores, int first, int ply, bool threat_ordering);
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
   std::size_t pawn_history_base() const;
@@ -219,6 +223,7 @@ class Search {
   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
+  std::uint64_t staged_quiet_scores_deferred_ = 0, staged_quiet_scores_materialized_ = 0;
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};

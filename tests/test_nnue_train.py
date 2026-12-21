@@ -124,6 +124,64 @@ class DataTests(unittest.TestCase):
                 npk.verify_pack(pack)
 
 
+class A3Tests(unittest.TestCase):
+    def test_a3_mirror_feature_mapping_matches_independent_board_oracle(self):
+        positions = random_positions(80, 313)
+        recs = [npk.pack_board(b, 0, npk.WDL_UNKNOWN, i) for i, b in enumerate(positions)]
+        d = nt.decode(torch.from_numpy(np.frombuffer(b"".join(recs), dtype=np.uint8).reshape(-1, 32).copy()), 3, 0)
+
+        def expected(board, perspective):
+            king = board.king(perspective)
+            ko = king if perspective == chess.WHITE else chess.square_mirror(king)
+            mirror = chess.square_file(ko) >= 4
+            file = chess.square_file(ko)
+            folded_file = 7 - file if mirror else file
+            bucket = (chess.square_rank(ko) // 2) * 2 + folded_file // 2
+            out = []
+            for sq, piece in board.piece_map().items():
+                rel = 0 if piece.color == perspective else 1
+                oriented = sq if perspective == chess.WHITE else chess.square_mirror(sq)
+                if mirror:
+                    oriented ^= 7
+                out.append(bucket * 768 + rel * 384 + (piece.piece_type - 1) * 64 + oriented)
+            return sorted(out)
+
+        for i, board in enumerate(positions):
+            got_stm = sorted(x for x in d["f_stm"][i].tolist() if x != nt.PAD_KB)
+            got_nstm = sorted(x for x in d["f_nstm"][i].tolist() if x != nt.PAD_KB)
+            self.assertEqual(got_stm, expected(board, board.turn))
+            self.assertEqual(got_nstm, expected(board, not board.turn))
+
+    def test_wide_a3_initialization_preserves_quantized_eval_and_has_gradients(self):
+        parent = nt.BTNet(512, 991, qat=True, arch=3)
+        with torch.no_grad():
+            parent.ft.weight.zero_()
+            parent.b0.fill_(0.5)
+            parent.w1.zero_()
+            parent.b1.fill_(0.1)
+        parent_state = parent.state_dict()
+        wide_state = nt.widen_a3_state(parent_state, 768)
+        wide = nt.BTNet(768, 991, qat=True, arch=3)
+        wide.load_state_dict(wide_state, strict=True)
+
+        boards = random_positions(20, 992)
+        recs = [npk.pack_board(b, 2000, 2, i) for i, b in enumerate(boards)]
+        d = nt.decode(torch.from_numpy(np.frombuffer(b"".join(recs), dtype=np.uint8).reshape(-1, 32).copy()), 3, 0)
+        q_parent = ne.quantise({k: parent_state[k] for k in ("ft.weight", "b0", "w1", "b1")}, arch=3)
+        q_wide = ne.quantise({k: wide_state[k] for k in ("ft.weight", "b0", "w1", "b1")}, arch=3)
+        self.assertTrue(torch.equal(ne.quantised_cp_batch(q_parent, d), ne.quantised_cp_batch(q_wide, d)))
+
+        wide.zero_grad(set_to_none=True)
+        nt.loss_of(wide, d, 0.0).backward()
+        added_w1_grad = wide.w1.grad[:, 512:768].abs().sum() + wide.w1.grad[:, 768 + 512:768 + 768].abs().sum()
+        self.assertGreater(float(added_w1_grad), 0.0)
+        torch.optim.SGD([wide.w1], lr=1.0).step()
+        wide.zero_grad(set_to_none=True)
+        nt.loss_of(wide, d, 0.0).backward()
+        self.assertGreater(float(wide.ft.weight.grad[:nt.NUM_FEATURES_KB, 512:].abs().sum()), 0.0)
+        self.assertGreater(float(wide.b0.grad[512:].abs().sum()), 0.0)
+
+
 class TrainerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

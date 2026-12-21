@@ -42,7 +42,7 @@ Realistisch mit normaler PC-Nutzung und leisem Nachtmodus: ~100 Mio./Tag (**H**;
 | 2 | QC läuft erst nach dem Selfplay, ein Python-Thread, SQLite je Zeile (`n6_native_qc.py` `run`/`validate_record`) | Blockweise parallel mitlaufen lassen, Dedup-Reihenfolge deterministisch halten | bis ~10 min je 200k (A) | keines bei gleicher Reihenfolge | mittel | +1 Thread | Pack-SHA gleich |
 | 3 | Build nur `-O3 -march=znver3 -flto`, kein PGO (`gen2-native/build.ps1`) | PGO mit eigenen Trainingspositionen | ? | keines, wenn bitgleich | klein | gleiche Watt, mehr Nodes (H) | Bench-Signatur + Spielzüge identisch, NPS |
 | 4 | Selfplay-Engine stammt aus altem Quellstand; spätere Hotpath-Arbeiten fehlen (`gen2-native/src`) | Ergebnisneutrale Optimierungen (FastCheck-Art) portieren | ? | mittel: Bitgleichheit prüfen | mittel | wie 3 | Parität auf ≥1.000 Partien |
-| 5 | Worker-Zahl nie isoliert gemessen (8→12: +24 % Netto-Wandzeit, aber anderer Lauf) | 10/12/14/16 messen, Partien/Wh vergleichen | ? | keines | klein | 16 Worker lauter (H) | Benchmark Abschnitt 8 |
+| 5 | Worker-Zahl: Probe vom 21.12. (128 Partien, 5.000 Nodes) 6/8/12/16 → 14,8/17,4/22,8/24,0 Partien/s (M, kleine Stichprobe inkl. Anlauf) | 16 Worker in langem Lauf prüfen | 12→16: +5 % (M, unsicher) | keines | klein | vermutlich lauter (H) | Benchmark Abschnitt 8 |
 | 6 | Neues `Search` je Partie: 16 MB TT + Historien neu allokiert (`selfplay_main.cpp:254`) | Objekt wiederverwenden, `enable_sparse_clear()` (`tt.cpp`) | wenige % (H) | nur bei vollständigem Reset neutral | klein | neutral | Züge/Scores bitgleich |
 | 7 | 4,5 % Partien ohne Zeile; entschiedene Partien laufen bis Matt, Scores >±1000 werden verworfen (`selfplay_main.cpp:289`) | Adjudikation nach stabilem \|Score\| | ? (Anteil der Züge unbekannt) | WDL-Labels leicht verändert | klein | neutral | erst Zuganteil messen, dann A/B-Training |
 | 8 | Abschlussprüfung liest alle Zeilen erneut (`scan_worker`) | mit #2 zusammenlegen | ~1 min (M: 32–72 s) | keines bei gleicher Prüfung | klein | neutral | Fehlerinjektion |
@@ -141,3 +141,75 @@ Interne Einzelbefunde (nicht addieren): Mirror-Umbau ~+37 bis +40 Elo bei einem 
 **Erster Schritt vor jedem Großlauf:** vorhandene Daten in 12,5 / 25 / 50 / 100 / 150 Mio. staffeln, gleiche Trainingsschritte, je fixed-node gegen denselben Gegner und TC für die Spitzenpunkte. Kein neues Selfplay, wenige GPU-Stunden.
 Flacht die Kurve ab, sind Architektur (Mirror, H768) und Labelqualität wirtschaftlicher als 10 Mrd.
 Kennzahl: Elo je 100 Rechenstunden mit KI, je Experiment getrennt ausgewiesen.
+
+---
+
+# Teil 2: Forschungsziel 400–600 (1.000) Partien/s
+
+## 12. Antwort vorab
+- **400–600 vollständige Partien/s mit Suchlabels in heutiger Qualität (2.500 Nodes) sind auf dieser Hardware nicht erreichbar.** Dafür wären rund 8–10× so viele Nodes/s nötig wie heute.
+- Engpass ist die Rechenleistung der CPU für die Suche, nicht UCI, Prozessstarts oder I/O.
+- Mit unveränderter Suche realistisch: ~60/s (A) bis 75/s (H); rund 100/s nur, wenn PGO und Hotpath-Arbeit viel bringen (H, unbewiesen).
+- Wichtiger: **Partien/s ist die falsche Zielgröße.** Für „10 Mrd. in wenigen Tagen" zählen akzeptierte Positionen × Labelqualität je Sekunde.
+
+## 13. Node-Budget je Zielrate
+Grundlage (A, nicht direkt gemessen): N = 15 Mio. Nodes/s gesamt (Spanne 13–20), S = 114 Suchen/Partie (M aus dem älteren N3-Lauf mit 2.000 Nodes; für das heutige Netz ?).
+Herleitung: 60,6 Partien/s × 114 × 2.500. 16 Worker: je Node 1,07 µs Worker-Zeit.
+
+| Partien/s | Nodes je Partie | max. Ø Nodes je Zug | Worker-Zeit je Partie | je Zug | Verwaltung je Zug bei 80 % des Budgets für Suche |
+|---:|---:|---:|---:|---:|---:|
+| 100 | 150.000 | 1.316 | 160 ms | 1,40 ms | 281 µs |
+| 200 | 75.000 | 658 | 80 ms | 702 µs | 140 µs |
+| 300 | 50.000 | 439 | 53 ms | 468 µs | 94 µs |
+| 400 | 37.500 | 329 | 40 ms | 351 µs | 70 µs |
+| 500 | 30.000 | 263 | 32 ms | 281 µs | 56 µs |
+| 600 | 25.000 | 219 | 27 ms | 234 µs | 47 µs |
+| 1.000 | 15.000 | 132 | 16 ms | 140 µs | 28 µs |
+
+„Max. Nodes" gilt ohne jede Verwaltung; mit 20 % Verwaltung sind es 80 % davon. Gemessener Verwaltungsanteil im alten N3-Lauf: 1,1 % (0,527 s je Partie, davon 0,521 s Suche).
+
+**Was bei hohen Raten zusätzlich bricht (A, aus heutigen Zeiten):** QC braucht ~46 µs je Zeile in einem Python-Thread; bei 500 Partien/s (~31.000 Zeilen/s) wären das 1,4 Kern-Sekunden je Sekunde. Eröffnungserzeugung (~2 ms/Partie) bräuchte einen ganzen Kern. Beides müsste nativ werden. Schreiben (~1 MB/s) und Training (0,49 Mio./s) sind unkritisch.
+
+## 14. Die zehn Ansätze
+| # | Ansatz | Einschätzung | Grenze / Risiko |
+|--:|---|---|---|
+| 1 | Turbo-Engine | `bt_selfplay` ist schon prozessintern ohne UCI; zu holen: PGO, Allokationen je Partie, Diagnosezweige, Ordnung/TT auf kleine Budgets | Gewinn ? (Profil fehlt) |
+| 2 | Dynamische Budgets 50–5.000 | sinnvoll für Qualität je Node, nicht für 500/s | Unser Linux-Versuch: +49 % Node-Effizienz im Replay, real nur +10 % Zeilen/s |
+| 3 | Schnell spielen, selektiv nachlabeln | bester Hebel mit Suchlabels, siehe 15 | schwaches Spiel: verrauschtes WDL, andere Stellungen |
+| 4 | Kleines Teacher-Netz H128/H256 | Gewinn höchstens 1/(1−s), s = NNUE-Anteil an der Node-Zeit (?) | schwächere Labels; H256 war früher deutlich schwächer |
+| 5 | GPU-Batch statt CPU-Inferenz | für Alpha-Beta nicht lohnend: je Partie nur eine offene Auswertung, CPU-Eval < 1 µs gegen Rundlauf von zig µs (H) | Gewinn ebenfalls durch 1/(1−s) begrenzt |
+| 6 | Asynchrone Pipeline, Tausende Spiele | löst die Batchgröße, braucht Coroutinen und winzige TT je Spiel | Umbau groß; Cache-Verluste (H) |
+| 7 | SIMD, Cache, Pools, Affinität | AVX2, Finny, Eval-Cache vorhanden; Rest im Profil suchen | einstellige bis niedrige zweistellige % (H) |
+| 8 | Vereinfachte Suche | weniger Erweiterungen/Heuristiken-Aufbau bei < 500 Nodes prüfen | Labelqualität, Nachweis per Referenz |
+| 9 | Policy-Vorauswahl | es gibt keine Policy; müsste erst auf eigenen Daten trainiert werden; bei Alpha-Beta nur Zugordnung | Nutzen ? |
+| 10 | Mehr Positionen je Partie | 62,8 akzeptiert bei ~114 Suchen (A); Filter (Schach, Schlagzug, >±1000) sind Qualitätsfilter | nicht aufweichen ohne A/B-Test |
+
+## 15. Entkoppelt: billig spielen, gezielt labeln (Rechenbeispiele, H)
+Zeilen/s = N / (Spiel-Nodes × 1,81 + Anteil × Deep-Nodes), N = 15 Mio.
+
+| Spiel | Nachlabel | Zeilen/s | Partien/s effektiv | 10 Mrd. |
+|---|---|---:|---:|---:|
+| 2.500, alle gespeichert (heute) | – | ~3.300 (M 3.258) | ~52–60 | 35 Tage |
+| 250 | 25 % mit 5.000 | ~8.800 | ~140 | 13 Tage |
+| 250 | 10 % mit 5.000 | ~15.800 | ~250 | 7 Tage |
+| 200 | GPU-Teacher, keine Such-Labels | ~41.000 (nur CPU-Seite) | ~580 roh | ~3 Tage |
+
+Die ersten beiden Zeilen „250" mischen Labelqualitäten: Die nicht nachgelabelten Zeilen tragen 250-Nodes-Labels. Ob das brauchbar ist, ist völlig offen.
+
+## 16. Was wir bisher übersehen haben
+1. **Eigener großer Offline-Teacher auf der GPU.** Ein deutlich größeres Netz, nur aus eigenen Daten trainiert, labelt Positionen statisch in Batches. Kein Transferproblem, weil nichts in einer Suche wartet. Offen: ob seine Bewertung an die von 2.500-Nodes-Suche heranreicht. Das ist der einzige gefundene Weg in Richtung „10 Mrd. in Tagen".
+2. **Positionen statt Partien erzeugen:** Spielen (Vielfalt, Ergebnis) und Labeln (Qualität) als getrennte Stufen mit eigenen Budgets.
+3. **Baum-Ernte** aus der ohnehin laufenden Suche (Abschnitt 3).
+4. **Verzweigen aus vorhandenen Partien** (Start an interessanten Mittelspielstellungen) statt immer neu ab Zug 1. Erhöht Positionsvielfalt; zählt nicht als „vollständige Partie".
+5. **Vorhandene 150 Mio. billig besser machen** (GPU-Relabel), bevor neue erzeugt werden.
+
+## 17. Benchmarkmatrix (vorbereitet, nicht ausgeführt)
+Nodes 100 / 200 / 300 / 500 / 750 / 1.000 / 2.500 × Worker 12 und 16; dazu adaptiv (25 % 5.000 + 75 % 1.000), Play-250+Relabel 10 %/25 %, H256-Teacher, GPU-Teacher-Labels.
+Getrennt berichten:
+1. rohe Partien/s; 2. akzeptierte Zeilen/s; 3. Gesamtdurchsatz inkl. Relabel und QC;
+4. Labelfehler und Vorzeichen-/Rangtreue gegen eine unabhängige 50k-Referenz auf Holdout;
+5. Elo trainierter Netze bei **identischer Rechenzeit** (gleiches Rezept, fixed-node und TC);
+6. Energie (Messgerät nötig), GPU-Temperatur/Leistung, Lautstärkeurteil des Besitzers.
+Abbruchregel: Ein Arm, dessen Netz bei gleicher Rechenzeit nicht mindestens gleichauf ist, wird nicht skaliert, egal wie hoch seine Partien/s sind.
+
+**Reihenfolge:** (a) NPS und Profil von `bt_selfplay` messen (entscheidet über N, S, s), (b) Lernkurve Datenmenge → Elo, (c) GPU-Teacher-Vorversuch auf Bestandsdaten, (d) erst dann Turbo-Engine.

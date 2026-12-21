@@ -186,6 +186,14 @@ int main() {
         has(l, " nps ") && has(l, " time ") && has(l, " pv ")) info_ok = true;
   check(info_ok && has(out, " hashfull "), "info line has depth/seldepth/score/nodes/nps/hashfull/time/pv");
   check(!has(out, "info string btroot "), "DiagRootTrace is silent in the default UCI search");
+  uci.command("setoption name AspDynamic value 1");
+  uci.command("position startpos");
+  uci.command("go depth 5");
+  uci.wait();
+  out = buf.take();
+  check(has(out, "info string aspiration_failures ") && has(out, " aspiration_retry_nodes "),
+        "AspDynamic emits retry counters only after opt-in search");
+  uci.command("setoption name AspDynamic value 0");
   uci.command("setoption name DiagRootTrace value 1");
   uci.command("position startpos");
   uci.command("go depth 1");

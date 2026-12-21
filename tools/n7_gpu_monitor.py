@@ -12,7 +12,7 @@ def sample():
 if '--summary' in sys.argv:
     rows = [r for r in csv.DictReader(CSV.open()) if r['trainer'] == '1']
     if not rows: print('no trainer samples'); sys.exit()
-    f = lambda k: sum(float(r[k]) for r in rows) / len(rows)
+    f = lambda k: (lambda v: sum(v) / max(1, len(v)))([float(r[k]) for r in rows if r[k] != ''])
     print(f"n={len(rows)} samples (15 s): GPU util {f('gpu_util'):.0f} %, power {f('power_w'):.0f} W, SM {f('sm_mhz'):.0f} MHz, temp {f('temp_c'):.0f} C, VRAM max {max(float(r['vram_mib']) for r in rows):.0f} MiB, trainer CPU {f('trainer_cpu_pct'):.0f} % of one core, system CPU {f('sys_cpu_pct'):.0f} %"); sys.exit()
 CSV.parent.mkdir(exist_ok=True); new = not CSV.exists(); last = None
 with CSV.open('a', newline='') as fh:

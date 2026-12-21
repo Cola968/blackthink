@@ -237,10 +237,10 @@ def widen_to_kb(state):
 def widen_a3_state(state, target_hidden):
     """Function-preserving H512 BT-A3 checkpoint widening.
 
-    Added feature rows and biases copy deterministic donor neurons so their SCReLU
-    activations are available. Their output weights are zero, so the exported
-    score is unchanged, while output-weight gradients can be nonzero immediately.
-    After those weights move, added feature-row/bias gradients can flow too.
+    Added feature rows and output weights start at zero, while added biases start
+    at 0.5. The extra SCReLU units therefore have a nonzero activation for every
+    position but contribute exactly zero to the output. New output weights receive
+    gradients immediately; after they move, added feature-row/bias gradients flow.
     """
     old_ft, old_b0, old_w1, old_b1 = (state[k] for k in ("ft.weight", "b0", "w1", "b1"))
     old_h = old_b0.shape[0]
@@ -252,10 +252,8 @@ def widen_a3_state(state, target_hidden):
     ft[:, :old_h] = old_ft
     b0 = old_b0.new_zeros((target_hidden,))
     b0[:old_h] = old_b0
-    for i in range(old_h, target_hidden):
-        donor = (i - old_h) % old_h
-        ft[:NUM_FEATURES_KB, i] = old_ft[:NUM_FEATURES_KB, donor]
-        b0[i] = old_b0[donor]
+    if target_hidden > old_h:
+        b0[old_h:] = 0.5
     w1 = old_w1.new_zeros((BUCKETS, 2 * target_hidden))
     w1[:, :old_h] = old_w1[:, :old_h]
     w1[:, target_hidden:target_hidden + old_h] = old_w1[:, old_h:]

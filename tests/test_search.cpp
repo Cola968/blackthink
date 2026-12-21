@@ -360,13 +360,17 @@ int main() {
   lmr_diag_limits.depth = 5;
   const auto lmr_diag_result = lmr_diag_search.run(lmr_diag_pos, {}, lmr_diag_limits);
   std::uint64_t reduced_total = 0, fail_high_total = 0, research_total = 0;
+  std::uint64_t initial_reduction_total = 0, final_reduction_total = 0;
   for (const auto& bucket : lmr_diag_result.lmr_diag) {
     reduced_total += bucket.reduced;
+    initial_reduction_total += bucket.initial_reduction_plies;
+    final_reduction_total += bucket.final_reduction_plies;
     fail_high_total += bucket.fail_high;
     research_total += bucket.researches;
   }
   check(lmr_diag_result.lmr_diag.size() == 16 && reduced_total > 0 &&
-            fail_high_total <= reduced_total && research_total >= fail_high_total,
+            initial_reduction_total >= final_reduction_total && fail_high_total <= reduced_total &&
+            research_total >= fail_high_total,
         "LmrDiag reports reduced moves and consistent fail-high/re-search totals");
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";

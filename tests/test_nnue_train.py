@@ -406,6 +406,24 @@ class EngineCrossCheck(unittest.TestCase):
                 bad = [x for x in bad if x[1] != x[2]]
                 self.assertEqual(bad, [], f"mode {mode} H {H}: Python reference and engine disagree")
 
+    def test_python_a3_wide_reference_equals_engine_v3(self):
+        rng = np.random.default_rng(771)
+        q = ne.QNet(rng.integers(-2, 3, size=(nt.NUM_FEATURES_KB, 640), dtype=np.int16).astype(np.int64),
+                    np.zeros(640, dtype=np.int64),
+                    rng.integers(-4, 5, size=(8, 1280), dtype=np.int16).astype(np.int64),
+                    np.zeros(8, dtype=np.int64), arch=3)
+        fens = [b.fen() for b in random_positions(12, 772)] + [
+            "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
+            "4k3/8/8/8/8/8/8/4K3 b - - 0 1"]
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "a3-h640-v3.bnn"
+            ne.write_btnn(q, p)
+            image = p.read_bytes()
+            self.assertEqual(struct.unpack_from("<III", image, 4), (3, 3, 3))
+            bad = [(fen, ne.ref_cp_fen(q, fen), ne.engine_eval(ENGINE, p, fen)) for fen in fens]
+            self.assertEqual([(fen, ref, got) for fen, ref, got in bad if ref != got], [])
+
+
 
 @unittest.skipUnless(ENGINE, "set BT_ENGINE for the real-engine pipeline test")
 class RealPipeline(unittest.TestCase):

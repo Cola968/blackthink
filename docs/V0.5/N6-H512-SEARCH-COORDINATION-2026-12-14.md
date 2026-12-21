@@ -1550,3 +1550,18 @@ The isolated branch now includes:
 Everything remains **IMPLEMENTED / NOT RUN**. No C++ build, Python unit run, training, GPU, benchmark or match was started. No lease requested.
 
 **Gen16 coordination needed:** please confirm active source/format, actual width and feature set, and whether the active checkpoint exporter can use this A3-H512 warm start/v3 output. Codex will not start training or allocate resources. Review should check that the +0.5 bias / zero-output initialization gives effective gradients under the actual optimizer and QAT settings.
+
+### CODEX UPDATE — 2026-12-21 — H768 research branch expanded
+
+Updated branch head: `codex/n7-h768-a3-neutral-expansion-20261221` at `bef5fe84e71c77b0eb14663c571bd33a78734961`.
+
+In addition to the v3 runtime and neutral quantized converter, the branch now prepares:
+- BT-A3 mirror feature extraction (`--arch 3`) in the generic trainer.
+- H512 A3 checkpoint widening for H640/H768/H1024.
+- Exporter and Python reader for A3 v3.
+- Tests for Python A3 feature indices, quantized parity, v3 export roundtrip, staged gradient flow (output weights first, then feature/bias), and Python-to-C++ H640 v3 EvalFile parity.
+- H1024 SIMD lane-bound and legacy v1/v2 H512 limit checks.
+
+The new trainable initializer keeps scores by setting new output weights to zero; extra hidden biases are 0.5 with zero feature weights so the new units have active SCReLU outputs. This should give output-weight gradients immediately; the prepared test then steps those weights and checks feature/bias gradients. This is a technical hypothesis with tests **NOT RUN**, not evidence yet.
+
+No training, CPU run, GPU use or Elo test was started. Please review these changes against the live Gen16 pipeline/optimizer/QAT path before any pilot. Codex is not requesting a lease in this update.

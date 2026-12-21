@@ -378,7 +378,8 @@ def train(args):
         can_widen = (args.widen_init and want == "BT-A3" and source_arch == "BT-A3" and
                      init_cfg.get("hidden") == 512 and args.hidden > 512)
         same_width = init_cfg.get("hidden") == args.hidden
-        if (not ok_arch or not (same_width or can_widen) or init_cfg.get("qat") != args.qat
+        same_scheme = args.arch == 1 or init_cfg.get("bucket_scheme", 0) == args.bucket_scheme
+        if (not ok_arch or not (same_width or can_widen) or not same_scheme or init_cfg.get("qat") != args.qat
                 or bool(init_cfg.get("residual")) != bool(args.residual)):
             raise SystemExit("initial checkpoint rejected: arch, width, QAT or residual mode differs")
         if "model" not in init_state or "ft.weight" not in init_state["model"]:

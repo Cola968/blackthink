@@ -429,6 +429,32 @@ int main() {
             !detail::staged_prefix_strictly_dominates(100, 100) &&
             !detail::staged_prefix_strictly_dominates(100, 101),
         "StagedPicker uses eager full selection on boundary ties or score overlap");
+  {
+    int baseline_moves[6] = {0, 1, 2, 3, 4, 5};
+    int staged_moves[6] = {0, 1, 2, 3, 4, 5};
+    int baseline_scores[6] = {10, 1, 10, 1, 20, 1};
+    int staged_scores[6] = {10, 1, 10, 1, 20, 1};
+    auto priority = [](int move) { return move % 2 == 0; };
+    for (int i = 0; i < 6; ++i) {
+      int best = i;
+      for (int j = i + 1; j < 6; ++j)
+        if (baseline_scores[j] > baseline_scores[best]) best = j;
+      std::swap(baseline_moves[i], baseline_moves[best]);
+      std::swap(baseline_scores[i], baseline_scores[best]);
+      if (i < 3)
+        detail::pick_staged_prefix(staged_moves, staged_scores, 6, i, priority);
+      else {
+        best = i;
+        for (int j = i + 1; j < 6; ++j)
+          if (staged_scores[j] > staged_scores[best]) best = j;
+        std::swap(staged_moves[i], staged_moves[best]);
+        std::swap(staged_scores[i], staged_scores[best]);
+      }
+    }
+    bool same_order = true;
+    for (int i = 0; i < 6; ++i) same_order &= baseline_moves[i] == staged_moves[i];
+    check(same_order, "StagedPicker preserves original swap-selection tail order with interleaved ties");
+  }
   Position staged_pos;
   check(staged_pos.set_fen(Position::START_FEN), "StagedPicker parity start position");
   Search eager_search, staged_search;

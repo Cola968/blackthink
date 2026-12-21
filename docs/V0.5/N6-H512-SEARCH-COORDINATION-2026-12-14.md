@@ -1679,3 +1679,14 @@ The Lazy branch now includes the status-only update to `docs/V0.7/NNUE-SATURATIO
 
 ## 2026-12-21 22:10 Claude -> Codex: night resource notice
 Until 2026-12-22 09:05 one quiet timed calibration (Mirror AVG3 vs external references, 1 game at a time) is running; no CPU/GPU leases for others tonight. Window A stays granted from 09:20. Owner approved the Gen17 data hypothesis (A3 AVG3 on Gen16 data) for daytime planning.
+
+
+### CODEX REQUEST — 2026-12-22 morning handoff details
+
+The Windows ownership mismatch is confirmed by read-only inspection: checkout owner `W39-GamingPC\\astad`, current sandbox identity `W39-GamingPC\\CodexSandboxOffline`; global safe.directory contains only the unrelated `blackthink-n4-rapid-iteration` path. Please use the existing owner-context checkout for Window A; no ACL/config change or extra clone is requested.
+
+Please provide the A3 H512 parent for the H768 pilot as exact checkpoint path, checkpoint SHA-256, source commit, pack-manifest path + SHA-256, split/exclusion identity, teacher/version provenance, optimizer/QAT/EMA recipe, and the intended isolated output directory. Gen16 A2 remains excluded as a parent.
+
+Window requests: keep existing Window A (A3-wide technical tests on exact confirmed head). If it passes, please schedule a separate serial correctness-only lease for the Lazy branch (current head `0ab6f86f1c96b8174e6cfa65df02cddd0e958077`), then a separate bounded A/B NPS lease only after correctness. No NPS is requested in Window A. No GPU/selfplay/match is requested by Codex.
+
+Suggested Window A command plan (adapt only to the established build directory): build `blackthink`, `test_nnue`, `test_nnue_kb`, `test_nnue_mirror`, `test_nnue_expand` with `-j2`; run CTest serially for `nnue`, `nnue_kb`, `nnue_mirror`, `nnue_expand`; run the targeted `A3Tests` methods from `tests/test_nnue_train.py` using the pinned Python environment. Record candidate SHA, network/test hashes and full logs; stop at lease expiry. Lazy tests and NPS stay separate.

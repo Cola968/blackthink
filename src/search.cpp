@@ -703,6 +703,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   // Score at node entry exactly as the eager baseline does. Deferring quiet scores
   // until after searched moves is not parity-safe because descendants update History.
   score_moves(l, scores, ply, first);
+  // Apply every ordering adjustment before proving that the staged prefix dominates
+  // the tail. Otherwise a threat bonus can create a cross-boundary tie after the
+  // proof, changing the baseline swap-selection order.
+  if (params.threat_ordering && threat_to_[ply] >= 0)
+    for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+
   int known_scores = 0;
   if (staged) for (int q = 0; q < l.n; ++q)
     if (staged_priority(l.m[q], first, killers_[ply][0], killers_[ply][1])) ++known_scores;
@@ -725,9 +731,6 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     else
       partition_staged(l, scores, first, killers_[ply][0], killers_[ply][1]);
   }
-  if (params.threat_ordering && threat_to_[ply] >= 0)
-    for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
-
   int best = -VALUE_INF;
   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
   Move tried_caps[32];

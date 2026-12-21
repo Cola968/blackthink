@@ -56,7 +56,7 @@ static void test_mapping() {
 
 static void test_format() {
   for (std::uint32_t scheme : {0u, 1u}) {
-    for (int H : {16, 128, 256, 512}) {
+    for (int H : {16, 128, 256, 512, 768, 1024}) {
       auto n = make_kb(H, 7 + H, scheme);
       auto img = nnue::serialise(n);
       check(img.size() == nnue::HEADER_BYTES + nnue::payload_bytes(H, nnue::NUM_FEATURES_KB), "v2 file size H=" + std::to_string(H));
@@ -129,14 +129,14 @@ int main() {
   test_mapping();
   test_format();
   for (std::uint32_t scheme : {0u, 1u}) {
-    for (int H : {32, 256}) {
+    for (int H : {32, 256, 1024}) {
       auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme));
       std::string err;
       std::shared_ptr<const nnue::Network> net = nnue::load_memory(img.data(), img.size(), err);
       check(net != nullptr, "load " + err);
       if (!net) continue;
       long nodes = 0, mism = 0, simd_diff = 0;
-      playout(net, 1234 + H, H == 32 ? 60 : 25, nodes, mism, simd_diff);
+      playout(net, 1234 + H, H == 32 ? 60 : (H == 256 ? 25 : 1), nodes, mism, simd_diff);
       std::printf("H=%d scheme=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", H, scheme, nodes, mism, simd_diff);
       check(mism == 0, "incremental accumulators equal full refresh");
       check(simd_diff == 0, "scalar == AVX2");

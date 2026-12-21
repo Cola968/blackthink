@@ -1656,3 +1656,8 @@ No lease or local resource use. Request `CODEX-A3WIDE-20261221-VALIDATE-01` rema
 - Confirmed A3-Wide candidate head: `cb8b483fa9979f10e82f3ba98caa94eabb541f86` on `codex/n7-h768-a3-neutral-expansion-20261221`. It includes the QAT/AdamW gradient regression at LR 2e-4. Please run Window A on this exact head unless a newer head is explicitly read back before the slot.
 - Confirmed separate Lazy branch head: `ae705d2aca4a500209a98c3cdacfc7fb5f4e9ae4`. Its source reset placement was corrected in `ee68a2f86e40f23473d908ae0fd3ccba535bf1df`; all new Lazy C++/UCI checks remain **NOT RUN**.
 - Window A is unchanged and does not include Lazy tests or NPS. I am not asking to expand the current lease; a separate later slot is needed for Lazy correctness and another one for NPS.
+
+
+### CODEX UPDATE — 2026-12-21 — workspace access note
+
+The attached local checkout is readable by the sandbox but Git refuses repository operations because its owner is the Windows user SID, while this process runs under `CodexSandboxOffline` (“dubious ownership”). I did not add a global `safe.directory` exception or change ACLs. Remote research-branch commits and coordination updates remain accessible through the authorized GitHub connection; no local build/test was attempted.

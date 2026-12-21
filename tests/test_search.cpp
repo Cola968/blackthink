@@ -119,6 +119,25 @@ struct SearchTestAccess {
     return compared == 100;
   }
 
+  static bool staged_capture_promotion_parity() {
+    Position p;
+    if (!p.set_fen("1r5k/P7/8/8/8/8/7p/K7 w - - 0 1")) return false;
+    const Move quiet = parse_uci_move(p, "a1a2");
+    const Move capture_promotion = parse_uci_move(p, "a7b8q");
+    if (quiet == Move() || capture_promotion == Move()) return false;
+    Search eager(1), staged(1);
+    eager.history_[p.side][quiet.from()][quiet.to()] = 16000;
+    staged.history_[p.side][quiet.from()][quiet.to()] = 16000;
+    staged.params.staged_picker = 1;
+    staged.apply_params();
+    Limits lim;
+    lim.nodes = 12000;
+    const SearchResult a = eager.run(p, {}, lim);
+    const SearchResult b = staged.run(p, {}, lim);
+    return a.best == b.best && a.score == b.score && a.depth == b.depth &&
+           a.nodes == b.nodes && a.pv == b.pv;
+  }
+
   static bool max_ply_terminal(const std::string& fen, bool qsearch, int& score) {
     Search s;
     if (!s.pos_.set_fen(fen)) return false;
@@ -441,6 +460,8 @@ int main() {
   check(SearchTestAccess::staged_fixed_node_suite(staged_positions),
         "StagedPicker fixed-node parity across 100 deterministic opening/middlegame/endgame positions (" +
             std::to_string(staged_positions) + " compared)");
+  check(SearchTestAccess::staged_capture_promotion_parity(),
+        "StagedPicker preserves ordering when a high-history quiet competes with a capture-promotion");
 
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";

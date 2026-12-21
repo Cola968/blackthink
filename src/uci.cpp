@@ -69,7 +69,8 @@ const std::vector<Tunable>& tunables() {
       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},
       {"TMStopPct", &SearchParams::tm_stop_pct, 50, 20, 100},
       {"TMMtg", &SearchParams::tm_mtg, 30, 10, 60},
-      {"NodeTM", &SearchParams::node_tm, 0, 0, 1}};
+      {"NodeTM", &SearchParams::node_tm, 0, 0, 1},
+      {"LmrDiag", &SearchParams::lmr_diag, 0, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {
@@ -359,6 +360,22 @@ void Uci::cmd_go(std::istringstream& is) {
     SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); }, true);
     for (auto& h : helpers_) h->stop = true;  // main finished (time, depth, stop): every helper aborts at its next check
     for (auto& w : workers) w.join();
+    if (search_.params.lmr_diag) {
+      for (std::size_t i = 0; i < r.lmr_diag.size(); ++i) {
+        const auto& d = r.lmr_diag[i];
+        if (!d.reduced) continue;
+        send("info string lmr_diag bucket " + std::to_string(i) +
+             " reduced " + std::to_string(d.reduced) +
+             " fail_high " + std::to_string(d.fail_high) +
+             " researches " + std::to_string(d.researches) +
+             " confirmed " + std::to_string(d.confirmed_fail_high) +
+             " pv " + std::to_string(d.pv) +
+             " cut " + std::to_string(d.cut) +
+             " improving " + std::to_string(d.improving) +
+             " hist_pos " + std::to_string(d.history_positive) +
+             " hist_neg " + std::to_string(d.history_negative));
+      }
+    }
     // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
     while (!search_.stop && (lim.infinite || search_.pondering))
       std::this_thread::sleep_for(std::chrono::milliseconds(1));

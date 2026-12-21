@@ -42,6 +42,9 @@ static bool candidate_fixed_node_parity_suite(int SearchParams::*toggle, bool ba
       Undo u;
       p.make(moves.m[pick(rng)], u);
     }
+    MoveList terminal_check;
+    generate_legal(p, terminal_check);
+    if (terminal_check.n == 0) continue;  // terminal cases do not count as searched parity samples
     const U64 key = p.key();
     if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
     seen.push_back(key);
@@ -63,9 +66,12 @@ static bool candidate_fixed_node_parity_suite(int SearchParams::*toggle, bool ba
   for (const Position& p : positions) {
     baseline.clear();
     candidate.clear();
+    baseline.stop = false;
+    candidate.stop = false;
     const SearchResult a = baseline.run(p, {}, lim);
     const SearchResult b = candidate.run(p, {}, lim);
-    if (a.best != b.best || a.score != b.score || a.depth != b.depth ||
+    if (a.nodes == 0 || b.nodes == 0 ||
+        a.best != b.best || a.score != b.score || a.depth != b.depth ||
         a.nodes != b.nodes || a.pv != b.pv)
       return false;
     ++compared;
@@ -940,9 +946,11 @@ int main() {
       reused.params.see_order_reuse = 1;
       baseline.apply_params(); reused.apply_params();
       Limits fixed; fixed.nodes = 20000;
+      baseline.stop = false;
+      reused.stop = false;
       const SearchResult x = baseline.run(tactical, {}, fixed);
       const SearchResult y = reused.run(tactical, {}, fixed);
-      check(x.best == y.best && x.score == y.score && x.depth == y.depth &&
+      check(x.nodes > 0 && y.nodes > 0 && x.best == y.best && x.score == y.score && x.depth == y.depth &&
             x.nodes == y.nodes && x.pv == y.pv, "SEE order reuse preserves fixed-node result");
     }
   }

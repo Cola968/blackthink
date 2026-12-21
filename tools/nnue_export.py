@@ -43,8 +43,9 @@ class QNet:
     def check_bounds(self):
         """Same conditions as the engine's loader (CONTRACT.md section 2). Raises ValueError."""
         H = self.hidden
-        if H % 16 or not 16 <= H <= 512:
-            raise ValueError("hidden size must be a multiple of 16 in 16..512")
+        max_hidden = 1024 if self.arch == 3 else 512
+        if H % 16 or not 16 <= H <= max_hidden:
+            raise ValueError(f"hidden size must be a multiple of 16 in 16..{max_hidden}")
         for name, a, lim in (("l0w", self.w0[:self.nf], 32767), ("l0b", self.b0, 32767), ("l1w", self.w1, 32767)):
             if np.abs(a).max() > lim:
                 raise ValueError(f"{name} does not fit int16")
@@ -57,12 +58,12 @@ class QNet:
             raise ValueError("output weight magnitude above 128")
 
 
-def quantise(state, scheme=0):
+def quantise(state, scheme=0, arch=None):
     """state: dict of float tensors (ft.weight, b0, w1, b1) -> QNet. Rounding: nearest, ties to even (numpy rint)."""
     rint = lambda t, q: np.rint(t.detach().cpu().double().numpy() * q)  # noqa: E731
     nf = state["ft.weight"].shape[0] - 1
     w0 = rint(state["ft.weight"][:nf], QA)
-    q = QNet(w0.astype(np.int64), rint(state["b0"], QA), rint(state["w1"], QB), rint(state["b1"], QA * QA * QB), scheme=scheme)
+    q = QNet(w0.astype(np.int64), rint(state["b0"], QA), rint(state["w1"], QB), rint(state["b1"], QA * QA * QB), scheme=scheme, arch=arch)
     q.check_bounds()
     return q
 
@@ -77,9 +78,13 @@ def write_btnn(q, path):
     payload = payload_of(q)
     assert len(payload) == (2 * q.nf + 34) * q.hidden + 32
     h = bytearray(HEADER)
-    a2 = q.arch == 2   # BT-A2: file version 2, arch 2, feature set 2, header flags = output-bucket scheme
-    struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", 2 if a2 else 1, 2 if a2 else 1, 2 if a2 else 1, q.nf, q.hidden, nt.BUCKETS, 1, QA, QB, SCALE,
-                     q.scheme if a2 else 0, len(payload))
+    kb = q.arch in (2, 3)
+    wide_a3 = q.arch == 3 and q.hidden > 512
+    version = 3 if wide_a3 else (2 if kb else 1)
+    arch_id = 3 if wide_a3 else (2 if kb else 1)
+    feature_set = 3 if q.arch == 3 else (2 if q.arch == 2 else 1)
+    struct.pack_into("<4sIIIIIIIiiiIQ", h, 0, b"BTNN", version, arch_id, feature_set, q.nf, q.hidden, nt.BUCKETS, 1, QA, QB, SCALE,
+                     q.scheme if kb else 0, len(payload))
     h[88:120] = q.provenance
     digest = hashlib.sha256(bytes(h[0:56]) + bytes(h[88:120]) + payload).digest()
     h[56:88] = digest
@@ -95,9 +100,12 @@ def read_btnn(path):
     (_, ver, arch, fset, nfeat, H, nb, act, qa, qb, scale, flags, plen) = struct.unpack_from("<4sIIIIIIIiiiIQ", data, 0)
     ok1 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale, flags) == (1, 1, 1, 768, 8, 1, QA, QB, SCALE, 0)
     ok2 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale) == (2, 2, 2, nt.NUM_FEATURES_KB, 8, 1, QA, QB, SCALE) and flags in (0, 1)
-    if not (ok1 or ok2):
+    ok2a3 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale) == (2, 2, 3, nt.NUM_FEATURES_KB, 8, 1, QA, QB, SCALE) and flags in (0, 1)
+    ok3 = (ver, arch, fset, nfeat, nb, act, qa, qb, scale) == (3, 3, 3, nt.NUM_FEATURES_KB, 8, 1, QA, QB, SCALE) and flags in (0, 1)
+    if not (ok1 or ok2 or ok2a3 or ok3):
         raise ValueError("unsupported header")
-    if H % 16 or not 16 <= H <= 512 or plen != (2 * nfeat + 34) * H + 32 or len(data) != HEADER + plen or any(data[120:128]):
+    max_hidden = 1024 if ok3 else 512
+    if H % 16 or not 16 <= H <= max_hidden or (ok3 and H <= 512) or plen != (2 * nfeat + 34) * H + 32 or len(data) != HEADER + plen or any(data[120:128]):
         raise ValueError("bad sizes")
     payload = data[HEADER:]
     if hashlib.sha256(data[0:56] + data[88:120] + payload).digest() != data[56:88]:
@@ -107,7 +115,8 @@ def read_btnn(path):
     b0 = np.frombuffer(payload, "<i2", H, o); o += H * 2
     w1 = np.frombuffer(payload, "<i2", nb * 2 * H, o).reshape(nb, 2 * H); o += nb * 2 * H * 2
     b1 = np.frombuffer(payload, "<i4", nb, o)
-    q = QNet(w0, b0, w1, b1, bytes(data[88:120]), scheme=flags if ver == 2 else 0)
+    q_arch = 3 if (ver == 3 or fset == 3) else (2 if ver == 2 else 1)
+    q = QNet(w0, b0, w1, b1, bytes(data[88:120]), scheme=flags if ver in (2, 3) else 0, arch=q_arch)
     q.check_bounds()
     return q
 
@@ -127,11 +136,11 @@ def ref_cp(q, f_stm, f_nstm, bucket):
 def ref_cp_fen(q, fen):
     """Reference evaluation of a FEN using Codex's independent feature oracle (tools/nnue_features.py)."""
     import chess
-    if q.arch == 2:  # BT-A2: reference through the trainer's own decoder on a one-record pack (independent of the C++ engine)
+    if q.arch in (2, 3):  # A2/A3: decode buckets and optional mirror from the own king
         import nnue_pack
         board = chess.Board(fen)
         rec = nnue_pack.pack_board(board, 0, nnue_pack.WDL_UNKNOWN, 0)
-        d = nt.decode(torch.from_numpy(np.frombuffer(rec, dtype=np.uint8).copy().reshape(1, 32)), 2, q.scheme)
+        d = nt.decode(torch.from_numpy(np.frombuffer(rec, dtype=np.uint8).copy().reshape(1, 32)), q.arch, q.scheme)
         return int(quantised_cp_batch(q, d)[0])
     from nnue_features import encode_fen
     f_stm, f_nstm = encode_fen(fen)
@@ -198,19 +207,21 @@ def export(args):
     cfg = json.loads((run / "config.json").read_text())
     state = torch.load(run / args.checkpoint, map_location="cpu", weights_only=True)
     sd = state["model"]
-    a2 = cfg.get("arch") == "BT-A2"
-    scheme = cfg.get("bucket_scheme", 0) if a2 else 0
-    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=2 if a2 else 1, scheme=scheme)
+    arch = {"BT-A1": 1, "BT-A2": 2, "BT-A3": 3}.get(cfg.get("arch"))
+    if arch is None:
+        raise SystemExit("unsupported checkpoint architecture")
+    scheme = cfg.get("bucket_scheme", 0) if arch in (2, 3) else 0
+    net = nt.BTNet(cfg["hidden"], cfg["seed"], qat=cfg.get("qat", False), residual=cfg.get("residual", False), arch=arch, scheme=scheme)
     resid = (lambda d: d["classical"].double()) if cfg.get("residual", False) else (lambda d: 0.0)  # hybrid: engine adds classical (EvalMode)
     net.load_state_dict(sd)
-    q = quantise({"ft.weight": sd["ft.weight"], "b0": sd["b0"], "w1": sd["w1"], "b1": sd["b1"]}, scheme=scheme)
+    q = quantise({"ft.weight": sd["ft.weight"], "b0": sd["b0"], "w1": sd["w1"], "b1": sd["b1"]}, scheme=scheme, arch=arch)
     q.provenance = bytes.fromhex(cfg["pack_manifest_sha256"])
     digest = write_btnn(q, args.out)
     again = read_btnn(args.out)  # the written file must pass the independent Python loader
     assert np.array_equal(again.w0, q.w0) and np.array_equal(again.w1, q.w1)
     report = {"btnn": str(args.out), "file_sha256": hashlib.sha256(Path(args.out).read_bytes()).hexdigest(), "checksum": digest,
               "hidden": q.hidden, "trained_steps": state["step"], "pack_manifest_sha256": cfg["pack_manifest_sha256"],
-              "arch": "BT-A2" if a2 else "BT-A1", "bucket_scheme": scheme,
+              "arch": {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[arch], "bucket_scheme": scheme,
               "weight_ranges_q": {"l0w": [int(q.w0[:q.nf].min()), int(q.w0[:q.nf].max())], "l0b": [int(q.b0.min()), int(q.b0.max())],
                                   "l1w": [int(q.w1.min()), int(q.w1.max())], "l1b": [int(q.b1.min()), int(q.b1.max())]}}
     val = nt.load_split(args.pack, "validation")

@@ -355,6 +355,28 @@ int main() {
             detail::aspiration_half_width(25, -160, true) == 105 &&
             detail::aspiration_half_width(25, 2000, true) == 125,
         "AspDynamic preserves baseline, uses absolute prior swing, and caps initial widening");
+  {
+    Position p;
+    check(p.set_fen(Position::START_FEN), "AspDynamic fixed-depth FEN parses");
+    Search baseline(1), dynamic(1);
+    dynamic.params.asp_dynamic = 1;
+    dynamic.apply_params();
+    Limits lim;
+    lim.nodes = 100000;
+    lim.depth = 7;
+    baseline.stop = false;
+    dynamic.stop = false;
+    const auto a = baseline.run(p, {}, lim);
+    const auto b = dynamic.run(p, {}, lim);
+    std::printf("AspDynamic diagnostic: baseline nodes=%llu depth=%d; dynamic nodes=%llu depth=%d retries=%llu retry_nodes=%llu\\n",
+                static_cast<unsigned long long>(a.nodes), a.depth,
+                static_cast<unsigned long long>(b.nodes), b.depth,
+                static_cast<unsigned long long>(b.aspiration_failures),
+                static_cast<unsigned long long>(b.aspiration_retry_nodes));
+    check(a.nodes > 0 && b.nodes > 0 && a.depth > 0 && b.depth > 0 &&
+              b.aspiration_retry_nodes <= b.nodes,
+          "AspDynamic runs a nonzero-node fixed-budget search and reports bounded retry work");
+  }
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

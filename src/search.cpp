@@ -165,7 +165,7 @@ void Search::update_correction(int ply, int diff, int depth) {
     upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 
-void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
+void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, bool all_captures_see_ge0) const {
   for (int i = 0; i < l.n; ++i) {
     Move m = l.m[i];
     int s;
@@ -175,7 +175,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       int attacker = type_of(pos_.piece_on(m.from()));
       s = (1 << 24) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16 + (m.is_promo() ? PIECE_VALUE[m.promo_type()] : 0);
       if (params.capt_hist) s += capt_hist_[pos_.piece_on(m.from())][m.to()][victim] / 8;
-      if (params.bad_capt_order && !m.is_promo() && !see_ge(pos_, m, 0)) s = (params.bad_capt_order == 1 ? (1 << 21) : -(1 << 20)) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16;
+      if (params.bad_capt_order && !m.is_promo() && !all_captures_see_ge0 && !see_ge(pos_, m, 0)) s = (params.bad_capt_order == 1 ? (1 << 21) : -(1 << 20)) + PIECE_VALUE[victim] * 16 - PIECE_VALUE[attacker] / 16;
     } else if (m.is_promo()) s = (1 << 23) + PIECE_VALUE[m.promo_type()];
     else if (m == killers_[ply][0]) s = (1 << 22);
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
@@ -273,10 +273,14 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   // so checking captures are never pruned by SEE or delta pruning. Evaluated lazily, only for captures that would otherwise be pruned.
   // N6 (narrowed after measurement: exempting every checking capture cost +21 % nodes): only a capture that is checkmate is exempt.
   auto gives_mate = [&](Move m) { Undo cu; pos_.make(m, cu); const bool c = pos_.in_check() && !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
+  bool all_captures_see_ge0 = !in_check;
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
+    const bool see_non_losing = m.is_capture() && see_ge(pos_, m, 0);
+    const bool mate_escape = m.is_capture() && !see_non_losing && kQCheck && gives_mate(m);
+    if (m.is_capture() && (see_non_losing || mate_escape)) {
+      if (!see_non_losing) all_captures_see_ge0 = false;
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
@@ -288,7 +292,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   int scores[256];
-  score_moves(l, scores, ply, tt_move);
+  score_moves(l, scores, ply, tt_move, params.see_order_reuse && all_captures_see_ge0);
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Undo u;
@@ -604,7 +608,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check) {
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
       // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
-      if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m))) continue;
+      const bool see_order_proves_good = params.see_order_reuse && m.is_capture() && !m.is_promo() &&
+          detail::capture_order_proves_non_losing(scores[j], params.bad_capt_order);
+      if (params.see_prune && !see_order_proves_good &&
+          !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m))) continue;
     }
     const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.

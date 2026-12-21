@@ -1,7 +1,7 @@
 # N4 architecture BT-A2 (implemented on branch `claude/n4-dev`; nothing here is a strength claim)
 
 N4 = BT-A1's idea with more context: king-bucketed input features, a choice of output-bucket scheme, Finny tables for cheap king-bucket refreshes,
-and hidden sizes up to 512 (the engine and the exporter already accepted H = 16..512 in steps of 16; H256/H512 need no format change).
+and hidden sizes up to 1024 (the engine and the exporter already accepted H = 16..512 in steps of 16; H256/H512 need no format change).
 
 ## Format BTNN version 2 (arch 2, feature set 2)
 | field | v1 (BT-A1) | v2 (BT-A2) |

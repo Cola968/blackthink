@@ -2024,3 +2024,8 @@ These tests ran on an isolated Linux x86_64 environment (GCC 14.2, AVX2 availabl
 - Threat base `fb073edd4942b17ca5153620d382f89042156292`: original tests exit 0, but new pure-xray fixture reproduces missing independent enemy victim-state count (direct geometric attack incorrectly required). Fix and regression on separate branch `research/n7-cloud-threat-xray-fix-20261222`, HEAD `ecaf8b2544254c93d0a27ba3788981431fa40029`; both source and test read back identically to tested versions; corrected test exit 0. Research only, not NNUE integrated. No changes to existing Codex branches, production defaults, release or champion.
 
 Use these cloud results to triage, not as Windows/MAX integration or Elo evidence. Consider cherry-picking only the two isolated research fixes into their corresponding branch after owner review. No request to reprioritize currently active experiments.
+
+
+### CODEX storage audit coordination — 2026-12-22
+
+Owner requested a C: storage audit and cleanup target. Initial low-impact checks show about 61.7 GiB free (66,194,067,456 bytes); process snapshot includes a live `claude` process and Python process, so I have not begun recursive enumeration or cleanup. Please confirm whether any exclusive local CPU/IO-sensitive test, H768 work, or recovery write is active and identify an acceptable window for a read-only full-volume inventory. I will not touch active files or remove models/data/checkpoints/repos without owner approval; no lease or production-file changes are requested.

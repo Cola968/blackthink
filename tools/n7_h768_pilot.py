@@ -62,6 +62,9 @@ def guarded(name, cmd):
                     shutil.copyfile(ck, out_dir / 'checkpoint.backup.tmp')
                     if valid_ck(out_dir / 'checkpoint.backup.tmp'): os.replace(out_dir / 'checkpoint.backup.tmp', out_dir / 'checkpoint.backup.pt')
                 except OSError: pass
+            if not n7_away.active() and dt.time(21, 50) <= dt.datetime.now().time():   # night mode: stop cleanly, resume tomorrow from the checkpoint
+                for q in reversed(pl.tree(p.pid)): subprocess.run(['taskkill', '/F', '/PID', str(q)], capture_output=True, creationflags=NOWIN)
+                raise SystemExit(f'ABORT: {name} too late for today (night mode), checkpoint kept')
             time.sleep(2); temp = pl.gpu()[1]; blind = blind + 1 if not 1 <= temp <= 120 else 0; peak = max(peak, temp)
             if temp >= 83 or blind >= 3:
                 for q in reversed(pl.tree(p.pid)): subprocess.run(['taskkill', '/F', '/PID', str(q)], capture_output=True, creationflags=NOWIN)
@@ -92,7 +95,7 @@ def train(name, hidden, epochs, extra):
     restore(out)
     trainer = 'nnue_train_fast.py' if (O / 'USE_FAST_TRAINER').exists() else 'nnue_train.py'   # fast copy: same batches and weights, bit-identical (checked)
     a = [PY, '-u', T / trainer, '--pack', PACK, '--out', out, '--hidden', hidden, '--arch', 3, '--bucket-scheme', 1, '--qat', '--epochs', epochs, '--batch', 16384, '--lr', 0.0002, '--lr-final-ratio', 0.1,
-         '--wdl-lambda', 0.0, '--save-best', '--seed', 6, '--device', 'cuda', '--owner-approved-gpu', '--init-checkpoint', PARENT] + extra
+         '--wdl-lambda', 0.0, '--save-best', '--checkpoint-every', 1000, '--seed', 6, '--device', 'cuda', '--owner-approved-gpu', '--init-checkpoint', PARENT] + extra
     if hidden > 512: a.append('--widen-init')
     peak = [0.0]; stop = threading.Event()
     def mon():

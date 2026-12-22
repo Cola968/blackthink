@@ -23,6 +23,10 @@ enable_testing()
 
 add_test(NAME nnue_expand COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_nnue_expand.py)
 
+add_executable(test_threat_features tests/test_threat_features.cpp research/threat_features.cpp)
+target_link_libraries(test_threat_features bt_core)
+add_test(NAME threat_features COMMAND test_threat_features)
+
 # These tests can launch matches, training, or data generation. Enable only under a valid resource lease.
 option(BT_ENABLE_RESOURCE_TESTS "Register SPRT, NNUE-training, and native-datagen CTests" OFF)
 add_executable(test_perft tests/test_perft.cpp)

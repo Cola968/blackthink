@@ -201,3 +201,66 @@ Weitere Gen16-Rezepte **zurückgestellt, nicht gestrichen** (`gen2-run/auto/PAUS
 
 ### Leistungslimit und Thermik (Besitzer 22.12. ~17:08)
 Fünf-Tage-Trainingsplan mit **100 W** (vom Besitzer gesetzt, Lüfterkurve optimiert). `tools/n7_power.py` prüft vor jedem GPU-Training das gesetzte **und** wirksame Limit (`gen2-run/auto/POWER_LIMIT.json`); Abweichung = kein Start (nach Neustart gilt wieder 200 W). Stabilitätsnachweis >= 30 min mit Sekundenprotokoll, Ziel dauerhaft < 75 °C, im H768-Training; Pause ab 80 °C, Abbruch ab 83 °C. Autonomiebetrieb erst nach vollständig bestandenem Supervisor-Test inkl. Trainingswiederaufnahme.
+
+## Autonomieplan 23.–27.12., Fassung 2 (22.12. ~18:15; ersetzt die Tagesfolge im Abschnitt davor)
+
+Ziel: möglichst viel **nachgewiesener** Elo-Gewinn je Rechenstunde. Ausgang: Mirror AVG3 3341 (externer Schnelltest, kein CCRL-Rating); MAX-A2 +69,7 gegen die eigene Vorversion bei 10+0,1. 3500/3600 sind Ziele, keine Zusage.
+
+### Ressourcen (Fenster 23.12. 09:00 – 28.12. 08:00, ~119 h)
+| Ressource | Messwert / Schätzung |
+|---|---|
+| GPU RTX 4070, 100 W | H512-Training 482.000 Positionen/s; H512 20 Epochen auf 51 Mio. ~35 min; H768 ~50 min, H1024 ~70 min (geschätzt) |
+| CPU 8C/16T | Selfplay ~3.260 akzeptierte Positionen/s (25 Mio. ~2,2 h); Fixed 25k 1.200 Partien ~6 min; 10+0,1 ~1.000 Partien/h (8 parallel) |
+| Externe Kalibrierung | ~10 h (Protokoll wie 3341: 10+0,1, 2 parallel, 1.800 externe Partien) |
+| Platte | 62 GB frei; Paket 1–1,7 GB, 25 Mio. neue Positionen ~3–4 GB |
+
+Aufteilung je 24 h: ~12 h exklusive Zeitkontrolle (keine Nebenlast), ~12 h Training, Datenerzeugung, Fixed-Node, Label-Arbeit. Training und CPU-Matches gleichzeitig nur mit überwachter Überlappung (<= 15 % Trainingsverlust). CCRL-Partien nie neben Training (Test 22.12. nicht bestanden).
+
+### Experimente, Kriterien, automatische Folge
+| Nr. | Experiment | Kriterium (vorab) | bei Erfolg | bei Misserfolg | Skript |
+|---|---|---|---|---|---|
+| E1 | MAX-A2 vs Champion 30+0,3 (heute Nacht) | SPRT [0,+5] | MAX-A2 = Suchbasis für E2–E7 | 10+0,1-Basis behalten, Optionen mit Ablationsbeleg (HistPrune, FutLmr) einzeln prüfen | bereit (Nachtläufer) |
+| E2 | Externe Kalibrierung MAX-A2 (23.) | Bericht mit 95-%-KI, gleiches Protokoll | neue externe Bezugszahl | – | Läufer vorhanden, anzupassen |
+| E3 | MAX-A2 ohne LmrAdapt und Razor | Fixed 25k 1.200 Paare: Untergrenze > 0 | TC 10+0,1 SPRT [0,+5] | verworfen | zu schreiben (klein) |
+| E4 | H768 vs H512-Kontrolle (heute) | Fixed 25k 1.000 Paare, NPS, TC SPRT [0,+5] | H768 erzeugt Daten (G1); E6 | Fixed >= +10, TC negativ: Tempoarbeit (E5); Fixed <= 0: Labels/Daten zuerst (E8), breitere Netze hinten | bereit (Pilot) |
+| E5 | Lazy auf H768, später H1024 | NPS >= +3 %, Ergebnisse identisch | TC zusammen mit H768 | zurückgestellt | zu schreiben (klein) |
+| E6 | H1024 vs H512, gleiche Daten | wie E4 | Kandidat für G2 | zurückgestellt | Pilot anzupassen |
+| E7 | Neue Suchoptionen einzeln auf MAX-A2 | Tempo: identisch und NPS >= +1 %. Stärke: Fixed 25k 600 Paare Punkt > +5, dann 1.200 Paare, dann TC | Sammelkandidat MAX-C, Bestätigung mit neuen Eröffnungen | verworfen (vermerkt) | Build-/Screen-Läufer zu schreiben |
+| E8 | Label-Studie 250–10.000 Knoten (Entwicklungsset), dann Trainingsarme bei gleicher Rechenzeit (1k×viel, 2,5k, 5k×wenig) | Arm-Sieger nach Fixed + TC | Rezept für G1/G2 | 2.500 Knoten bleiben | zu schreiben |
+| E9 | Adaptive Suchbudgets, selektives Relabeln, hybrider Teacher | nur falls E8 Label-Empfindlichkeit zeigt | kleiner Trainingsarm | entfällt | Analyse |
+| E10 | Trainiertes H1024 als statischer Teacher | Fehler gegen H512 statisch -20 % | H2048-Vorversuch | entfällt | vorhanden (Label-Prüfung) |
+| E11 | DataForge: akzeptierte Positionen/s | gemessener Gewinn bei gleicher Label-Qualität | neue Erzeugungseinstellung | unverändert | zu schreiben |
+| E12 | Pawn-Pair, Threat, Pairwise vorbereiten | Windows-Tests, Formatentwurf, Parität | Prototyp nach dem 27. | – | Codex-/Forschungszweige |
+
+### Trainingsgenerationen und Architekturen
+- **G0** (vorhanden): Datenpool `pack-auto-16-train-p4` (51 Mio.) für H768/H512-Kontrolle und H1024.
+- **G1** (25.): 25 Mio. neue Positionen mit dem besten Netz aus E1/E4; Rezept aus E8. Trainiert: H512 und die in E4/E6 überlebende Breite.
+- **G2** (26.): nur wenn G1 gegen G0 in Fixed **und** TC gewinnt; sonst Ursache suchen (Labels, Datenmenge).
+- Architekturvarianten im Fenster: H512, H768, H1024 (alle BT-A3); H2048/Pairwise/Pawn-Pair/Threat nur Vorbereitung.
+- Gen16-Rezepte zurückgestellt. Keine automatische Übernahme in Release oder öffentlichen Champion.
+
+### Ablauf
+| Tag | Exklusiv (Zeitkontrolle/NPS) | Training/Fixed/Daten |
+|---|---|---|
+| 22./23. Nacht (4 Threads) | E1 | – |
+| 23. | E2 (~10 h) | E3 Fixed, E7 Builds und Screens, E8 Entwicklungsset |
+| 24. | E3/E4 TC, E5 | E6 H1024, E8 Knotenstufen |
+| 25. | E6/E7 TC | G1-Daten, E8 Trainingsarme, E11 |
+| 26. | Arm-Sieger TC | G1-Training, G2-Entscheidung, E9/E10 |
+| 27. | Bestätigung des besten Kandidaten, externe Kalibrierung, einmaliger finaler Holdout | Bericht |
+
+Fällt etwas aus, rückt die nächste bereite Aufgabe nach (Reihenfolge E-Nummern innerhalb derselben Ressource).
+
+### Absicherung (Stand 22.12.)
+| Gefahr | Schutz | geprüft |
+|---|---|---|
+| Speicher | < 20 GB keine Datenerzeugung, < 10 GB Halt; nichts wird gelöscht | Attrappen |
+| Prozessabsturz | 1 Wiederholung, Übernahme laufender Aufträge, 3 Fehler = Halt | echt (Match, Training) |
+| Beschädigter Checkpoint | wird umbenannt aufbewahrt, Training startet vom Ausgangsnetz | echt (Attrappendatei) |
+| Blockierender Prozess | Stillstand > 90 min ohne Ausgabe oder Zeitgrenze = Stopp; Leases verfallen ohne Lebenszeichen | Attrappen |
+| Neustart / 200 W | keine GPU-Reservierung und kein CUDA-Training ohne 100 W gesetzt und wirksam | Attrappen; echter Neustart nicht geprüft |
+| Temperatur | Pause ab 80 °C, Abbruch ab 83 °C oder unlesbar | Attrappen |
+| Hardwarefehler | neuer WHEA-Eintrag = alles stoppen | Attrappen |
+| Fehlerdialoge | unterdrückt, Fehlercode statt Klick | echt |
+
+**Offen:** (1) Zwei alte N4-Anmeldeaufgaben würden nach einem Neustart eigene Jobs ohne diese Prüfungen starten (Entscheidung des Besitzers). (2) Nach einem Neustart läuft nichts bis zur Anmeldung. (3) Skripte für E2, E3, E5–E8, E11 fehlen noch.

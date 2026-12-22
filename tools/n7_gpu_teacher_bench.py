@@ -26,7 +26,7 @@ WARN_C, ABORT_C = 80.0, 83.0; HOLD_LOW, HOLD_HIGH = 72.0, 75.0; STALE_S = 4.0
 class HeatAbort(Exception): pass
 class Governor:
     """software duty cycle: after each batch sleep busy*(1-duty)/duty. Holds HOLD_LOW..HOLD_HIGH, cuts hard from WARN_C, aborts at ABORT_C. No driver setting is touched."""
-    def __init__(self): self.duty = 0.5; self.temp = 0.0; self.at = time.time()
+    def __init__(self): self.duty = 0.5; self.temp = 0.0; self.at = time.time(); self.run_dir = None
     def update(self, temp):
         self.temp = temp; self.at = time.time()
         if temp >= WARN_C: self.duty = min(self.duty * 0.5, 0.25)
@@ -34,6 +34,11 @@ class Governor:
         elif temp < HOLD_LOW: self.duty += 0.02
         self.duty = min(1.0, max(0.10, self.duty))
     def check(self):
+        d = self.run_dir   # sweep only: stop on request of the administrator script, or when a script that was there has gone silent
+        if d is not None:
+            if (d / 'admin-abort').exists(): raise HeatAbort('administrator script requested a stop')
+            beat = d / 'admin'
+            if beat.exists() and time.time() - beat.stat().st_mtime > 20: raise HeatAbort('administrator script is silent')
         if self.temp >= ABORT_C: raise HeatAbort(f'GPU {self.temp:.0f} C >= {ABORT_C:.0f} C')
         if not SMOKE and time.time() - self.at > STALE_S: raise HeatAbort('temperature telemetry stopped')
     def pace(self, busy):
@@ -159,13 +164,16 @@ def bench(results, meta):
         c = [r for r in results if r.get('h') == h and r.get('mode') == 'screen' and r.get('per_joule')]
         if not c or time.time() > deadline - 330: continue
         b = max(c, key=lambda r: r['per_joule'])
-        settle(); measure(h, b['prec'], make_net(h, b['prec']), b['batch'], 'e2e-pipe', 300.0, 'sustained-300s', 180.0)
+        if h == 512 and not SMOKE:
+            cur['tag'] = 'pause'; r = {'h': h, 'mode': 'sustained-300s', **hold(make_net(h, b['prec']), pool, f'sustained-{h}', b['prec'], b['batch'], strict=False)}
+            results.append(r); save(); log(json.dumps(r, default=float))
+        else: settle(); measure(h, b['prec'], make_net(h, b['prec']), b['batch'], 'e2e-pipe', 300.0, 'sustained-300s', 120.0)
         if not SMOKE: torch.cuda.empty_cache()
     return pool
 def report(results, meta):
     md = ['# GPU teacher throughput test (temperature governed)', '', f"{meta['start']}, {meta['gpu']}, torch {meta['torch']}. H512 = champion a16c0; wider nets = random weights (throughput only).",
           f"Software pacing holds {meta['hold_band_c'][0]:.0f}-{meta['hold_band_c'][1]:.0f} C, hard cut from {meta['reduce_from_c']:.0f} C, abort at {meta['abort_at_c']:.0f} C. No driver setting changed. Hotspot: not exposed by nvidia-smi.",
-          f"Ended: {meta.get('stopped', 'complete')}. Rates are end to end and already include the pacing pauses. 'sustained' statistics = last 180 s of 300 s.", '',
+          f"Ended: {meta.get('stopped', 'complete')}. Rates are end to end and already include the pacing pauses. 'sustained' statistics = last 120 s of 300 s.", '',
           '| H | precision | batch | run | positions/s | per joule | duty | temp mean/max C | fan mean % | power W | limit W | SM MHz | VRAM MiB |', '|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in results:
         if 'per_s' in r: md.append(f"| {r['h']} | {r['prec']} | {r['batch']} | {r['mode']} | {r['per_s']:,.0f} | {r.get('per_joule', 0):,.0f} | {r.get('duty_mean','-')} | {r.get('temp_mean','-')}/{r.get('temp_max','-')} | {r.get('fan_mean','-')} | {r.get('power_w','-')} | {r.get('power_limit_w','-')} | {r.get('sm_mhz','-')} | {r.get('vram_mib','-')} |")
@@ -178,12 +186,14 @@ def report(results, meta):
            '- Accepted training position: generated, filtered, deduplicated, with a label of proven quality. The 30,000-35,000 goal refers to these.',
            '- CPU selfplay today: about 3,258 accepted positions/s at 2,500 nodes.']
     (O / 'REPORT.md').write_text('\n'.join(md), encoding='utf-8')
-LIMITS = [100, 110, 120]; START_C = 52.0; HOLD_S = 300.0; LAST_S = 120.0
-def cool_to_start(max_wait=600):
-    """same starting point for every limit; one bounded wait, never a retry"""
+LIMITS = [100, 110, 120]; START_C = 52.0; HOLD_S = 300.0; LAST_S = 120.0; METHOD = 'hold-v1'
+def cool_to_start(max_wait=600, strict=True):
+    """same starting point for every endurance run; one bounded wait, never a retry"""
     a = time.time(); cur['tag'] = 'cooldown'
     while GOV.temp > START_C:
-        if time.time() - a > max_wait: raise HeatAbort(f'did not cool to {START_C:.0f} C within {max_wait} s (now {GOV.temp:.0f} C)')
+        if time.time() - a > max_wait:
+            if strict: raise HeatAbort(f'did not cool to {START_C:.0f} C within {max_wait} s (now {GOV.temp:.0f} C)')
+            break
         GOV.check(); time.sleep(1.0)
     GOV.duty = 0.5; return time.time() - a
 def trend(tag, since):
@@ -192,19 +202,30 @@ def trend(tag, since):
     t = np.array([x[0] for x in a]); c = np.array([x[1]['temp'] for x in a])
     return dict(last120_temp_mean=round(float(c.mean()), 1), last120_temp_max=float(c.max()), last120_slope_c_per_min=round(float(np.polyfit(t, c, 1)[0] * 60), 2),
                 last120_temp_per_20s=[round(float(c[(t >= k) & (t < k + 20)].mean()), 1) for k in range(0, int(LAST_S), 20) if ((t >= k) & (t < k + 20)).any()])
+def hold(net, pool, tag, prec, batch, strict=True):
+    """one endurance run, the same code for run 2 and for every power limit"""
+    waited = cool_to_start(strict=strict); cur['tag'] = tag; began = time.time(); start_c = GOV.temp; limit = samples[-1][3]['power_limit_w']
+    rate, _ = run(net, pool, batch, 'e2e-pipe', HOLD_S); st = stats(tag, began + HOLD_S - LAST_S); whole = stats(tag, began); cur['tag'] = 'idle'
+    return {'method': METHOD, 'hold_s': HOLD_S, 'limit_w': limit, 'prec': prec, 'batch': batch, 'per_s': rate, 'start_temp_c': start_c, 'cooldown_s': round(waited), **st,
+            'temp_max_whole_run': whole['temp_max'], 'per_joule': rate / whole['power_w'], 'per_s_per_watt': rate / whole['power_w'], **trend(tag, began + HOLD_S - LAST_S)}
+def comparable_reference(base, limit):
+    return bool(base.get('method') == METHOD and base.get('hold_s') == HOLD_S and base.get('start_temp_c', 99) <= START_C and abs(base.get('limit_w', 0) - limit) < 0.5 and 'per_s_per_watt' in base)
 def sweep():
-    """power-limit comparison: reference at the current limit, then LIMITS ascending, identical workload, start temperature and duration.
-    The limits are set by tools/n7_power_limit_sweep.ps1 (run by the owner as administrator); this side only reads them.
-    Handshake: files 'ready' (heartbeat), 'done-<name>' and 'done-abort' in the output directory."""
-    for f in list(O.glob('done-*')) + list(O.glob('ready')): f.unlink()
+    """power-limit comparison: LIMITS ascending, identical workload, start temperature and duration. The reference is the H512 endurance run of
+    run 2 when it is methodically identical, otherwise it is measured first at the current limit. The limits are set by
+    tools/n7_power_limit_sweep.ps1 (owner, administrator); this side never changes a GPU setting.
+    Handshake per run id: current.json (run id, pid; rewritten every second) and, in run-<id>/: done-<name>, done-abort, admin, admin-abort."""
     prev = json.loads((R / 'n7/gpu-teacher/results.json').read_text())['results']
     c = [r for r in prev if r.get('h') == 512 and r.get('mode') == 'sustained-300s']
     if not c: log('run 2 has no finished H512 sustained result: sweep not started'); return 1
-    prec, batch = c[0]['prec'], c[0]['batch']
+    base = c[0]; prec, batch = base['prec'], base['batch']
+    runid = time.strftime('%Y%m%d-%H%M%S') + '-' + os.urandom(3).hex(); D = O / f'run-{runid}'; D.mkdir(parents=True)
     pool = np.fromfile(sorted((R / 'pack-auto-16-train-p2').glob('*validation*.btd'))[0], dtype=np.uint8).reshape(-1, 32)[:4_000_000]
-    results = []; alive = threading.Event()
+    results = []; over = threading.Event(); info = {'run_id': runid, 'pid': os.getpid()}
     def beat():
-        while not alive.wait(2.0): (O / 'ready').write_text(str(time.time()))
+        while not over.wait(1.0):
+            try: (O / 'current.tmp').write_text(json.dumps(info)); os.replace(O / 'current.tmp', O / 'current.json')
+            except OSError: pass   # the reader has the file open; next second
     try:
         with Lease(R, 'cpu_tc', owner='claude-gpu-teacher', note='power limit comparison (about 25 min)', max_hold=3600, timeout=3600):
             torch.set_num_threads(2); torch.cuda.set_per_process_memory_fraction(0.85); net = make_net(512, prec)
@@ -212,35 +233,36 @@ def sweep():
             for _ in range(50):
                 if samples: break
                 time.sleep(0.2)
-            original = samples[-1][3]['power_limit_w']; log(f'reference limit {original:.0f} W, {prec} batch {batch}'); threading.Thread(target=beat, daemon=True).start()
-            for name, want in [('reference', original)] + [(str(w), w) for w in LIMITS]:
+            original = samples[-1][3]['power_limit_w']; GOV.run_dir = D
+            reuse = comparable_reference(base, original); info.update(need_reference=not reuse, original_w=original)
+            log(f'run {runid}: limit {original:.0f} W, {prec} batch {batch}, reference ' + ('taken from run 2' if reuse else 'is measured now'))
+            if reuse: results.append({'run': 'reference (run 2)', **base})
+            threading.Thread(target=beat, daemon=True).start()
+            for name, want in ([] if reuse else [('reference', original)]) + [(str(w), w) for w in LIMITS]:
                 until = time.time() + 600
                 while not (abs(samples[-1][3]['power_limit_w'] - want) < 0.5 and abs(samples[-1][3]['enforced_limit_w'] - want) < 0.5):
                     if time.time() > until: log(f'limit {want:.0f} W not active after 600 s, sweep ends'); return 1
                     GOV.check(); time.sleep(1.0)
-                waited = cool_to_start(); tag = f'sweep-{name}'; cur['tag'] = tag; began = time.time(); start_c = GOV.temp
-                rate, _ = run(net, pool, batch, 'e2e-pipe', HOLD_S); st = stats(tag, began + HOLD_S - LAST_S); whole = stats(tag, began); cur['tag'] = 'idle'
+                r = hold(net, pool, f'sweep-{name}', prec, batch)
                 if abs(samples[-1][3]['enforced_limit_w'] - want) >= 0.5: log(f'limit changed during the {name} run, sweep ends'); return 1
-                r = {'run': name, 'limit_w': want, 'prec': prec, 'batch': batch, 'per_s': rate, 'start_temp_c': start_c, 'cooldown_s': round(waited), **st, 'temp_max_whole_run': whole['temp_max'],
-                     'per_s_per_watt': rate / whole['power_w'], **trend(tag, began + HOLD_S - LAST_S)}
-                results.append(r); log(json.dumps(r, default=float))
-                (O / 'results.json').write_text(json.dumps({'results': results}, indent=1, default=float)); sweep_report(results)
-                (O / f'done-{name}').write_text('ok')
+                r = {'run': name, **r}; results.append(r); log(json.dumps(r, default=float))
+                (D / 'results.json').write_text(json.dumps({'run_id': runid, 'results': results}, indent=1, default=float)); sweep_report(results, D)
+                (D / f'done-{name}').write_text('ok')
         return 0
     except HeatAbort as e:
         log(f'ABORTED: {e} (no automatic retry)'); return 1
     finally:
-        alive.set(); (O / 'done-abort').write_text('end'); stop.set()
+        over.set(); (D / 'done-abort').write_text('end'); stop.set()
         if TEL.get('proc'): TEL['proc'].kill()
-def sweep_report(results):
+def sweep_report(results, D):
     md = ['# Power limit comparison, H512, end to end, temperature governor active', '', f'Each run {HOLD_S:.0f} s from <= {START_C:.0f} C. Temperature/clock/fan columns: last {LAST_S:.0f} s.', '',
           '| limit W | positions/s | per s per W | duty | power W | temp mean/max C (last 120 s) | slope C/min | max whole run | fan % | SM MHz | mem MHz |', '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in results:
-        md.append(f"| {r['limit_w']:.0f}{' (reference)' if r['run']=='reference' else ''} | {r['per_s']:,.0f} | {r['per_s_per_watt']:,.0f} | {r.get('duty_mean')} | {r.get('power_w')} | {r.get('last120_temp_mean')}/{r.get('last120_temp_max')} | {r.get('last120_slope_c_per_min')} | {r.get('temp_max_whole_run')} | {r.get('fan_mean')} | {r.get('sm_mhz')} | {r.get('mem_mhz')} |")
+        md.append(f"| {r['limit_w']:.0f}{' (' + r['run'] + ')' if r['run'].startswith('reference') else ''} | {r['per_s']:,.0f} | {r['per_s_per_watt']:,.0f} | {r.get('duty_mean')} | {r.get('power_w')} | {r.get('last120_temp_mean')}/{r.get('last120_temp_max')} | {r.get('last120_slope_c_per_min')} | {r.get('temp_max_whole_run')} | {r.get('fan_mean')} | {r.get('sm_mhz')} | {r.get('mem_mhz')} |")
     stable = [r for r in results if r.get('last120_temp_max', 99) <= 76 and abs(r.get('last120_slope_c_per_min', 9)) <= 1.0]
     best = max(stable, key=lambda r: r['per_s_per_watt']) if stable else None
     md += ['', f"Candidate for a longer endurance run (stable = max <= 76 C and |slope| <= 1 C/min, then best per watt): {best['limit_w']:.0f} W" if best else 'No run met the stability rule (max <= 76 C and |slope| <= 1 C/min).']
-    (O / 'REPORT.md').write_text('\n'.join(md), encoding='utf-8')
+    (D / 'REPORT.md').write_text('\n'.join(md), encoding='utf-8')
 def main():
     def go():
         results, meta = [], {'start': time.strftime('%F %T')}

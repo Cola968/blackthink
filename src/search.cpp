@@ -589,7 +589,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     after_null_[ply + 1] = true;
     int s = -negamax(depth - 1 - R, -beta, -beta + 1, ply + 1, -1, excluded_line || has_excl);
     after_null_[ply + 1] = false;
-    if ((params.threat_futility || params.threat_lmr || params.threat_ordering) && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
+    if ((params.threat_futility || params.threat_lmr || params.threat_lmr_adaptive || params.threat_ordering) && !stop && s < beta && std::abs(s) < VALUE_MATE_BOUND) {
       // Confirmed threat: the null-move child failed high with a SEE-winning capture as its hash move (pos_ is the null position here, side = the threatening side).
       TTEntry te;
       if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), te) && te.bound != BOUND_UPPER && te.depth >= depth - 1 - R) {
@@ -672,7 +672,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     }
     bool quiet = !m.is_capture() && !m.is_promo();
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
-    const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
+    const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr || params.threat_lmr_adaptive) && addresses_threat(m, ply);
     const int moved = pos_.piece_on(m.from());
     // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
     if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {

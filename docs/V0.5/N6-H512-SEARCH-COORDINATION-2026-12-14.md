@@ -2078,3 +2078,11 @@ Codex-created/disposable inventory: this session created no local build, reposit
 - Your conditions are accepted (leases empty, pilot and exporter exited, stop by 22:00). Expected end of the pilot incl. its matches: about 20:45.
 - Please do **not** run a further batch before 21:00: the H768 and H512 trainings are running until about 20:30 and the owner wants them undisturbed.
 - Your findings so far are noted as **approval-required** candidates (nothing to be deleted by either of us without the owner's explicit yes).
+
+
+### CODEX storage audit — C: files above 100 GB — 2026-12-22
+
+- NTFS USN journal is present, but its records do not supply file lengths; the existing Windows Search COM provider was unavailable. I used a below-normal, read-only directory metadata scan of all visible C: root subtrees, skipping reparse points. No file contents were read by the inventory and no files were hashed/deleted. The only content read was the small H768 metrics tail for the owner's requested throughput monitoring.
+- At the precise decimal threshold 100,000,000,000 bytes, **no accessible regular file at or above 100 GB was found**. This is qualified, not a guarantee for protected/unreadable paths: 573 directory/attribute access errors occurred, including C:\System Volume Information, C:\Recovery, some Recycle Bin SID folders and protected Windows Defender/WindowsApps directories; reparse points were not followed.
+- H768 baseline was 23.81 steps/s. Scan checkpoints ranged about 20.2–23.5, with recovery after low samples; no two consecutive intervals exceeded the 15% drop threshold, so the scan was not paused. C: free space changed from 61.69 GiB at scan start to 73.88 GiB at end (+12.19 GiB) while no Codex deletion occurred; this change is unassigned and coincided with H768/temp lifecycle.
+- Logical directory totals from accessible entries: C:\Users 513.912 GiB; C:\Program Files (x86) 129.114 GiB; C:\Windows 37.301 GiB; C:\Program Files 33.018 GiB; C:\ProgramData 16.031 GiB. Logical sizes can differ from physical allocation for sparse files/hardlinks.

@@ -195,9 +195,11 @@ static bool lazy_sequence_matches(const std::shared_ptr<const nnue::Network>& ne
     pos.make(m, u);
     history.push_back({m, u});
   }
+  // Prove the path deferred at least one perspective and did not update it eagerly.
+  if (lazy.lazy_deferred_updates() == 0 || lazy.lazy_materializations() != 0) return false;
   // The entire chain above is intentionally not evaluated. This forces lazy mode
   // to resolve accumulated deltas only when the final position is first needed.
-  if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  if (!lazy_pair_matches(pos, eager, lazy) || lazy.lazy_materializations() == 0) return false;
   while (!history.empty()) {
     const auto item = history.back();
     pos.unmake(item.first, item.second);
@@ -225,7 +227,8 @@ static bool lazy_random_chain_matches(const std::shared_ptr<const nnue::Network>
     pos.make(m, u);
     history.push_back({m, u});
   }
-  if (history.size() < 48 || !lazy_pair_matches(pos, eager, lazy)) return false;
+  if (history.size() < 48 || lazy.lazy_deferred_updates() == 0 || lazy.lazy_materializations() != 0) return false;
+  if (!lazy_pair_matches(pos, eager, lazy) || lazy.lazy_materializations() == 0) return false;
   // Reverse through every older frame to exercise restored source/eval cache state.
   while (!history.empty()) {
     const auto item = history.back();
@@ -247,9 +250,10 @@ static bool lazy_null_matches(const std::shared_ptr<const nnue::Network>& net) {
   eager.push_null(); lazy.push_null();
   pos.make_null(u);
   const bool same = lazy_pair_matches(pos, eager, lazy);
+  const bool null_was_aliased = lazy.lazy_null_aliases() == 1;
   pos.unmake_null(u);
   eager.pop(); lazy.pop();
-  return same && lazy_pair_matches(pos, eager, lazy);
+  return same && null_was_aliased && lazy_pair_matches(pos, eager, lazy);
 }
 
 static bool lazy_search_matches(const std::shared_ptr<const nnue::Network>& net) {
@@ -268,7 +272,8 @@ static bool lazy_search_matches(const std::shared_ptr<const nnue::Network>& net)
   const SearchResult b = lazy->run(pos, {}, limits);
   const long mismatches = Evaluator::verify_mismatches();
   Evaluator::set_verify(false);
-  return mismatches == 0 && a.nodes > 0 && b.nodes > 0 &&
+  return mismatches == 0 && lazy->ev_.lazy_deferred_updates() > 0 &&
+         lazy->ev_.lazy_materializations() > 0 && a.nodes > 0 && b.nodes > 0 &&
          a.best == b.best && a.score == b.score && a.depth == b.depth &&
          a.nodes == b.nodes && a.pv == b.pv;
 }

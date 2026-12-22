@@ -93,10 +93,12 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
 endif()
 
 
-# Search/UCI tests contain large fixed-size Search state and recursive search frames.
-# Match the 64 MiB stack used by the Windows engine package, without changing engine runtime.
+# NNUE test includes UCI/Search stack objects and runs real recursive searches. Its 248 s
+# crash is not proven to be stack exhaustion, but the test must receive the same scoped
+# Windows stack allowance as the other Search tests while other causes are investigated.
+# This changes test executable link settings only, never the engine/runtime package.
 if(WIN32)
-  foreach(test_target IN ITEMS test_search test_uci test_tt_halfmove test_n6_correctness)
+  foreach(test_target IN ITEMS test_search test_uci test_tt_halfmove test_n6_correctness test_nnue)
     if(MSVC OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
       target_link_options(${test_target} PRIVATE /STACK:67108864)
     elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")

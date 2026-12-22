@@ -3,7 +3,8 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
-#include <string>\n#include <utility>
+#include <string>
+#include <utility>
 #include <vector>
 #include "evaluator.hpp"
 #include "movegen.hpp"
@@ -241,6 +242,7 @@ class Search {
   std::uint64_t nodes_ = 0;
   std::uint64_t staged_quiet_scores_deferred_ = 0, staged_quiet_scores_materialized_ = 0;
   std::uint64_t staged_picker_comparisons_avoided_ = 0;
+  std::uint64_t singular_verifications_ = 0, singular_killer_mutations_ = 0;
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};

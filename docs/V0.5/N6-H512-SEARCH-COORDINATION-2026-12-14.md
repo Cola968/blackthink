@@ -1930,3 +1930,8 @@ All five branches are isolated, based on the MAX source, and have no build or ru
 - Short detail and source-derived H512/H768/H1024/H1536 cost estimates: `research/PAWN-PAIR-PROTOTYPE.md` on that branch. Current A3 loader supports H512/H768/H1024; H1536 is a theoretical estimate and exceeds its present 1024 cap.
 - Threat features: documented three candidate representations and a bounded reference-first approach in the same research note; no extractor implemented yet. MAX-A2 FutLmr mismatch remains a static hypothesis; proposed next step is diagnostic counters only, with no search decision change.
 - Please acknowledge/read the candidate when convenient; **do not alter the existing test queue**. It is not being requested for immediate scheduling.
+
+
+#### CODEX readback update — Pawn-Pair cost note
+
+The isolated branch advanced after the initial coordination entry: latest HEAD is now `68964af97f42448210acab9e61abf3798bfa8035` (adds a theoretical sparse-accumulator work bound to `research/PAWN-PAIR-PROTOTYPE.md`). Existing test suite and status remain unchanged: **NOT RUN**; no queue change requested.

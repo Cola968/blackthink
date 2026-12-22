@@ -266,6 +266,59 @@ def sweep_report(results, D):
     best = max(stable, key=lambda r: r['per_s_per_watt']) if stable else None
     md += ['', f"Candidate for a longer endurance run (stable = max <= 76 C and |slope| <= 1 C/min, then best per watt): {best['limit_w']:.0f} W" if best else 'No run met the stability rule (max <= 76 C and |slope| <= 1 C/min).']
     (D / 'REPORT.md').write_text('\n'.join(md), encoding='utf-8')
+def sweep_train():
+    """power-limit comparison for the real TRAINING (owner 2026-12-22): the trainer runs inside this process (so the administrator script's
+    stop/watchdog applies to it unchanged), reference at the current limit, then 100 W. Run: n7_power_limit_sweep.ps1 -targets 100"""
+    runid = time.strftime('%Y%m%d-%H%M%S') + '-' + os.urandom(3).hex(); D = O / f'run-{runid}'; D.mkdir(parents=True)
+    out = R / 'n7/power-train' / runid; metrics = out / 'metrics.jsonl'; over = threading.Event(); info = {'run_id': runid, 'pid': os.getpid(), 'need_reference': True}
+    def beat():
+        while not over.wait(1.0):
+            try: (O / 'current.tmp').write_text(json.dumps(info)); os.replace(O / 'current.tmp', O / 'current.json')
+            except OSError: pass
+    def step():
+        for l in reversed(metrics.read_text().splitlines()):
+            x = json.loads(l)
+            if 'step' in x: return x['step']
+        return 0
+    def idle(seconds):
+        end = time.time() + seconds
+        while time.time() < end: GOV.check(); time.sleep(1.0)
+    lease = Lease(R, 'cpu_tc', owner='claude-power-train', note='training at 200 W and 100 W (about 20 min)', max_hold=3600, timeout=4 * 3600); lease.__enter__()
+    threading.Thread(target=monitor, daemon=True).start()
+    for _ in range(50):
+        if samples: break
+        time.sleep(0.2)
+    original = samples[-1][3]['power_limit_w']; info['original_w'] = original; GOV.run_dir = D
+    threading.Thread(target=beat, daemon=True).start(); log(f'run {runid}: training test, limit {original:.0f} W')
+    def control():
+        rc = 1; results = []
+        try:
+            t0 = time.time()
+            while not (metrics.exists() and step() >= 500):
+                if time.time() - t0 > 600: raise HeatAbort('trainer did not start')
+                GOV.check(); time.sleep(2.0)
+            for name, want in (('reference', original), ('100', 100)):
+                until = time.time() + 900
+                while not (abs(samples[-1][3]['power_limit_w'] - want) < 0.5 and abs(samples[-1][3]['enforced_limit_w'] - want) < 0.5):
+                    if time.time() > until: raise HeatAbort(f'limit {want:.0f} W not active after 900 s')
+                    GOV.check(); time.sleep(1.0)
+                cur['tag'] = 'settle'; idle(90); tag = f'train-{name}'; cur['tag'] = tag; s0, a = step(), time.time(); idle(360); s1, b = step(), time.time(); cur['tag'] = 'idle'
+                st = stats(tag); rate = (s1 - s0) * 16384 / (b - a)
+                r = {'run': name, 'limit_w': want, 'train_positions_per_s': rate, 'steps_per_s': (s1 - s0) / (b - a), 'per_joule': rate / st['power_w'], **st}
+                results.append(r); log(json.dumps(r, default=float))
+                (D / 'results.json').write_text(json.dumps({'run_id': runid, 'results': results}, indent=1, default=float)); (D / f'done-{name}').write_text('ok')
+            rc = 0
+        except Exception as e: log(f'ABORTED: {e!r} (no automatic retry)')
+        finally:
+            over.set(); (D / 'done-abort').write_text('end'); stop.set()
+            if TEL.get('proc'): TEL['proc'].kill()
+            try: lease.__exit__(None, None, None)
+            finally: os._exit(rc)
+    threading.Thread(target=control, daemon=True).start()
+    sys.argv = ['nnue_train', '--pack', str(R / 'pack-auto-16-train'), '--out', str(out), '--hidden', '512', '--arch', '2', '--bucket-scheme', '1', '--qat', '--epochs', '200', '--batch', '16384', '--lr', '0.0003',
+                '--lr-final-ratio', '0.1', '--wdl-lambda', '0.25', '--seed', '6', '--device', 'cuda', '--owner-approved-gpu', '--stream-chunk-rows', '262144', '--init-checkpoint', str(R / 'h512-p16/best.pt')]
+    try: nt.main()
+    finally: log('trainer ended'); os._exit(1)
 def main():
     def go():
         results, meta = [], {'start': time.strftime('%F %T')}
@@ -299,4 +352,4 @@ def main():
         except TimeoutError: log('approval window of today expired, not run'); return 1
         time.sleep(5)
     log('done'); return 0
-if __name__ == '__main__': sys.exit(sweep() if SWEEP else main())
+if __name__ == '__main__': sys.exit(sweep_train() if SWEEP and '--train' in sys.argv else sweep() if SWEEP else main())

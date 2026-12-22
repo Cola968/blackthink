@@ -2,10 +2,10 @@
 # The only GPU setting changed is the power limit of GPU 0 (nvidia-smi -pl). No clocks, voltage, fan or temperature limit.
 # The measurement runs without administrator rights (n7_gpu_teacher_bench.py --sweep). This script watches the
 # temperature itself, and it restores the original limit only after the measurement process is confirmed gone.
+param([int[]]$targets = @(100, 110, 120))
 $ErrorActionPreference = 'Stop'
 $base = 'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work\gen2-run\n7\gpu-teacher-sweep'
 $smi = 'C:\Windows\System32\nvidia-smi.exe'
-$targets = 100, 110, 120
 $abortC = 83
 $script:loadPid = 0; $script:runDir = $null; $changed = $false; $completed = $false; $hot = $false
 

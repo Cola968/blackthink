@@ -15,6 +15,7 @@ class Fake:
     def pin(s, p): s.pinned.append(p)
     def spawn_runner(s): s.spawned += 1; return 1000 + s.spawned
     def disk_gb(s): return s.disk
+    def suspend(s, p): s.held = p
 def setup(jobs=('a', 'b')):
     R = Path(tempfile.mkdtemp(prefix='mon-'))
     for d in ('pipeline', 'leases', 'auto'): (R / d).mkdir()
@@ -71,4 +72,14 @@ check('the GPU ban file is never touched', (R / 'auto/GPU_SAFETY_PAUSE.json').ex
 R, f, m = setup(); n = [0]
 for _ in range(6): nm.watchdog(R, spawn=lambda: n.__setitem__(0, n[0] + 1), pid_is_alive=lambda p: False, once=True)
 check('watchdog restarts a dead monitor at most three times', n[0] == 3)
+def ext():
+    R, f, m = setup(); (R / 'pipeline/night_end.json').write_text('{"until":"2026-12-23T09:15:00"}'); return R, f, m
+R, f, m = ext(); f.t = dt.datetime(2026, 12, 23, 8, 36); run(m, f, 2, cpu=30)
+check('08:35: runner suspended, match not touched', getattr(f, 'held', None) == 10 and not f.killed and not f.spawned)
+f.P = {10: f.P[10]}; f.spawn_runner = lambda: (setattr(f, 'spawned', f.spawned + 1), f.P.__setitem__(1001, (1, 'pythonw.exe', 0.0, 0x55)), 1001)[2]; run(m, f, 1)
+check('match ended: old runner replaced by a new one', 10 in f.killed and f.spawned == 1)
+R, f, m = ext(); f.t = dt.datetime(2026, 12, 23, 8, 36); run(m, f, 1, cpu=30); f.t = dt.datetime(2026, 12, 23, 9, 15); run(m, f, 2)
+check('09:15: night run ended, no restart', {10, 11, 12, 13} <= set(f.killed) and f.spawned == 0)
+R, f, m = setup(); f.t = dt.datetime(2026, 12, 23, 8, 36); run(m, f, 2, cpu=30)
+check('without extension nothing is suspended', not hasattr(f, 'held'))
 print('FAILED' if bad else 'ALL PASSED')

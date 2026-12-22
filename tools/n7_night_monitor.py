@@ -42,6 +42,9 @@ class Win:
     def spawn_runner(s):
         env = dict(os.environ, CUDA_VISIBLE_DEVICES='-1', OMP_NUM_THREADS='4')
         return subprocess.Popen([PYW, 'bt-nr\\tools\\n7_pipeline.py', 'night'], cwd=str(W), env=env, creationflags=0x00000208, close_fds=True).pid
+    def suspend(s, pid):
+        h = k32.OpenProcess(0x0800, False, pid)
+        if h: ctypes.windll.ntdll.NtSuspendProcess(ctypes.c_void_p(h)); k32.CloseHandle(ctypes.c_void_p(h))
     def disk_gb(s): return shutil.disk_usage(str(ROOT)).free / 2**30
 
 def jr(p, d=None):
@@ -77,7 +80,46 @@ class Monitor:
         logs = [(s.Q / i / 'tc.log') for i in s.jobs() if not s.verdict(i)]
         logs = [p for p in logs if p.exists()]
         return max(logs, key=lambda p: p.stat().st_mtime).parent.name if logs else None
-    def night(s): t = s.sys.now().time(); return t >= dt.time(22, 20) or t < dt.time(8, 30)
+    def until(s):
+        """end of a one-night extension (pipeline/night_end.json), if it belongs to this night"""
+        v = (jr(s.Q / 'night_end.json') or {}).get('until')
+        if not v: return None
+        v = dt.datetime.fromisoformat(v)
+        return v if dt.timedelta(hours=-3) < v - s.sys.now() < dt.timedelta(hours=14) else None
+    def night(s):
+        now = s.sys.now(); t = now.time(); u = s.until()
+        if u and now >= u - dt.timedelta(minutes=5) and t < dt.time(12, 0): return False
+        return t >= dt.time(22, 20) or t < dt.time(8, 30) or bool(u and now < u)
+
+    def handover(s):
+        """The running night runner kills its match at 08:40. From 08:35 it is only SUSPENDED (the match keeps running); when the match
+        has ended, a new runner that knows the extension takes over. At the end of the extension everything of the night run is ended."""
+        u = s.until()
+        if not u: return
+        now = s.sys.now(); P = s.sys.procs()
+        try: runner = int(text(s.Q / 'night.pid'))
+        except ValueError: runner = 0
+        held = s.st.get('held')
+        if now >= u:
+            if not s.st.get('ended'):
+                for p in reversed(descendants(P, held or runner)): s.sys.kill(p)
+                if (held or runner) in P: s.sys.kill(held or runner)
+                s.st['ended'] = True; s.st['held'] = None; s.st['tree'] = []; s.event('extension over: night run ended (finished pairs are kept)'); s.save()
+            return
+        if s.st.get('handed') or now.time() < dt.time(8, 35) or now.time() >= dt.time(12, 0): return
+        if not held:
+            if runner in P and P[runner][1].startswith('python'):
+                s.sys.suspend(runner); s.st['held'] = runner; s.event(f'08:35 handover: night runner {runner} suspended, its match keeps running'); s.save()
+            return
+        work = [p for p in descendants(P, held) if P[p][1] != 'conhost.exe']
+        if work: s.beat(held); return
+        if held in P: s.sys.kill(held)
+        pid = s.sys.spawn_runner(); (s.Q / 'night.pid').write_text(str(pid)); s.st.update(held=None, handed=True, tree=[]); s.event(f'handover done: new night runner {pid}, runs until {u:%H:%M}'); s.save()
+
+    def beat(s, pid):
+        p = s.R / f'leases/cpu_tc.{pid}.json'; d = jr(p)
+        if d:
+            d['hb'] = time.time(); t = p.with_suffix('.mon'); t.write_text(json.dumps(d)); os.replace(t, p)
 
     def block(s, i, why):
         s.st['blocked'][i] = why; (s.Q / i).mkdir(parents=True, exist_ok=True)
@@ -111,6 +153,7 @@ class Monitor:
         s.save()
 
     def full_check(s, step=60):
+        s.handover()
         P = s.sys.procs()
         try: runner = int(text(s.Q / 'night.pid'))
         except ValueError: runner = 0
@@ -173,7 +216,7 @@ def monitor():
     while not (m.D / 'STOP').exists():
         try:
             now = m.sys.now(); t = now.time(); (m.D / 'heartbeat').write_text(str(time.time()))
-            m.check_jobs()
+            m.check_jobs(); m.handover()
             if time.time() - last_full >= 60:
                 last_full = time.time(); m.full_check()
                 c = pl.cpu_times(); load = 100 * (1 - (c[0] - cpu0[0]) / max(c[1] - cpu0[1], 1)); cpu0 = c
@@ -183,16 +226,17 @@ def monitor():
                 import n7_night_prep
                 n7_night_prep.nps(); (m.D / 'nps-clean').write_text(now.strftime('%F %T'))
                 with open(m.D / 'testset-select.log', 'a') as f: m.event(f"test-set selection rc={subprocess.run([str(W / 'pytorch-v05-cu132/Scripts/python.exe'), 'bt-nr/tools/n7_testset_job.py', 'select'], cwd=str(W), stdout=f, stderr=subprocess.STDOUT, creationflags=NOWIN, timeout=1800).returncode}")
-            if dt.time(8, 41) <= t < dt.time(9, 0) and 'end' not in done:
+            if not m.until() and dt.time(8, 41) <= t < dt.time(9, 0) and 'end' not in done:
                 done.add('end'); P = m.sys.procs()
                 for p, name in m.st['tree']:
                     if p in P and P[p][1] == name: m.sys.kill(p); m.event(f'08:41: ended leftover {name} {p}')
-            for key, at, name in (('report', dt.time(8, 45), 'MORGENBERICHT-lokal.md'), ('status', dt.time(9, 0), 'STATUS-0900.md')):
+            rep = (m.until() + dt.timedelta(minutes=5)).time() if m.until() else dt.time(8, 45)
+            for key, at, name in (('report', rep, 'MORGENBERICHT-lokal.md'), ('status', dt.time(9, 0), 'STATUS-0900.md')):
                 if at <= t < dt.time(10, 0) and key not in done:
                     done.add(key)
                     import n7_night_keeper
                     n7_night_keeper.report(name); m.event(f'{name} written')
-            if dt.time(9, 5) <= t < dt.time(12, 0) and 'status' in done: m.event('monitor finished'); (m.D / 'STOP').write_text('finished'); break
+            if dt.time(9, 25) <= t < dt.time(12, 0) and {'status', 'report'} <= done: m.event('monitor finished'); (m.D / 'STOP').write_text('finished'); break
         except Exception as e: m.event(f'monitor error: {e!r}')
         time.sleep(15)
 

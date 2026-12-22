@@ -214,9 +214,12 @@ def night():
     while True:
         now = dt.datetime.now(); t = now.time()
         if (Q / 'STOP').exists(): return
-        if n7_away.active() or not (t >= dt.time(22, 20) or t < dt.time(8, 30)): time.sleep(60); continue   # away window: the autopilot owns the nights
+        ov = jr(Q / 'night_end.json', {}).get('until'); ov = dt.datetime.fromisoformat(ov) if ov else None   # owner: one-night extension
+        ov = ov if ov and dt.timedelta(0) < ov - now < dt.timedelta(hours=14) else None
+        if n7_away.active() or not (t >= dt.time(22, 20) or t < dt.time(8, 30) or ov): time.sleep(60); continue   # away window: the autopilot owns the nights
         end = now.replace(hour=8, minute=40, second=0, microsecond=0)
         if end <= now: end += dt.timedelta(days=1)
+        if ov: end = ov
         if shutil.disk_usage(str(R)).free < 75 * 2**30: L('night: less than 75 GB free, no new job'); time.sleep(600); continue
         j = night_pick(jl(Q / 'night.jsonl'))
         if not j: night_extras(end); time.sleep(600); continue

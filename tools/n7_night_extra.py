@@ -55,7 +55,7 @@ def night_accounting():
     D2 = R / 'n7/night-monitor'; rows = [l.split(',') for l in lines(D2 / 'activity.csv')]
     out = ['', '## Nachtzeit, Leerlauf, Wiederherstellung', '']
     if rows:
-        ts = [dt.datetime.fromisoformat(r[0]) for r in rows]; night = [(t, r) for t, r in zip(ts, rows) if t.hour >= 22 or (t.hour, t.minute) < (8, 40)]
+        ts = [dt.datetime.fromisoformat(r[0]) for r in rows]; night = [(t, r) for t, r in zip(ts, rows) if t.hour >= 22 or (t.hour, t.minute) < (9, 15)]
         n = len(night); prod = sum(r[1] == 'productive' for _, r in night); longest = run = 0; causes = {}
         for _, r in night:
             run = run + 1 if r[1] == 'idle' else 0; longest = max(longest, run)

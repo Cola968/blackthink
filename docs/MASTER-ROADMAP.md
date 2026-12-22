@@ -274,3 +274,18 @@ Fällt etwas aus, rückt die nächste bereite Aufgabe nach (Reihenfolge E-Nummer
 | PGN + Spielstände | ~1,2 MB je 1.000 Partien | 200.000 Partien: ~0,5 GB |
 | **Summe** | | **~19 GB → rund 40 GB frei am Ende** |
 Ungünstiger Fall (bisherige Tagesrate 5,9 GB, alle Tage): ~30 GB → ~30 GB frei. Schwellen bleiben 20 GB (keine Datenerzeugung) und 10 GB (Halt). `tools/n7_cleanup.py` entfernt nur eindeutige Reste (ckpt-tmp, profraw, Lease-tmp; älter 24 h); derzeit 0,2 MB, also kein nennenswerter Gewinn.
+
+### H768-Ursachenanalyse (22.12. 20:55; H768 weder befördert noch verworfen; H1024 zurückgestellt; H512 bleibt Hauptarchitektur)
+**Befund: Der Pilot hat die Breite nicht getestet. Die 256 zusätzlichen Neuronen sind tot.**
+- Aufweitung: neue Eingangsgewichte 0, Bias 0,5, neue Ausgangsgewichte 0. Aktivierung konstant → alle 256 Neuronen erhalten identische Gradienten (Spannweite exakt 0 = Symmetrie).
+- Ihr Ausgangsgewicht erreichte maximal 0,0040; das QAT-Gitter (QB 64) rundet bis 0,0078 auf 0. Damit ist der Gradient auf die neuen Eingangsgewichte exakt 0: sie sind nach 62.560 Schritten unverändert 0. Quantisiert: 0 von 4.096 neuen Ausgangsgewichten ≠ 0. H768 rechnet also wie H512.
+- Verlust über 20 Epochen: Training und Validierung beider Breiten innerhalb ±0,2 %. Fixed 25k: −2,6 [−13,1; +7,9].
+- Quantisierung: H512 Val-MSE float 0,003071 / int 0,003075 (mittlere Abweichung 7 cp). H768 float 0,007771 / int 0,003074 (117 cp): die toten Neuronen wirken nur im Float-Netz als gemeinsamer Versatz (33–101 cp je Bucket), den die Quantisierung entfernt. Export-Gittertreue je 1,0 cp.
+- NPS H768 gegen H512: −5,9 % (Pilot-Engine ohne PGO), −10,3 % (MAX-Build mit PGO). Lazy auf H768: +0,4 % (H512 −1,9 %), Ergebnisse identisch: kein messbarer Gewinn.
+- Die Abnahmeprüfungen (Gleichheit, Gradiententest, Smoke) haben das nicht erkannt: keine prüfte, ob sich die neuen Gewichte im QAT-Training bewegen.
+
+**Rezept „H768 v2“ (nicht vor morgen, erst CPU-Kleinversuch):**
+1. Neue Neuronen paarweise: gleiche zufällige Eingangsgewichte je Paar, Ausgangsgewichte +1/64 und −1/64. Zu Beginn exakt funktionserhaltend (auch ganzzahlig), Gradienten ab Schritt 1, Paare unterschiedlich, innerhalb des Paars laufen sie auseinander.
+2. Vorab-Gate nach Kleinversuch und nach Epoche 1: ≥ 90 % der neuen Neuronen mit Ausgangsgewicht ≠ 0 im Gitter, Eingangsgewichte verändert, Aktivierungen positionsabhängig und nicht paarweise gleich.
+3. Lernrate 2e-4 beibehalten; Dauer nicht verlängern (bester Val-Verlust in Epoche 3–5, danach steigend, Lücke Val/Train 38 %). Beste und letzte Epoche exportieren.
+4. Größeren/vielfältigeren Pool erst als zweiten Schritt, für H512 und H768 gleich (die Überanpassungslücke betrifft beide).

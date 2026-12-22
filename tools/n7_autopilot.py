@@ -53,11 +53,15 @@ def tree_cpu_s(pid):
         if k.GetProcessTimes(ctypes.c_void_p(h), *map(ctypes.byref, v)): total += (v[2].value + v[3].value) / 1e7
         k.CloseHandle(ctypes.c_void_p(h))
     return total
+def free_commit_gb():
+    """what can still be allocated (RAM + page file); physical free memory alone missed a nearly full commit limit on 2026-12-22"""
+    class M(ctypes.Structure): _fields_ = [('l', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [(x, ctypes.c_ulonglong) for x in ('tp', 'ap', 'tpf', 'apf', 'tv', 'av', 'ex')]
+    m = M(); m.l = ctypes.sizeof(M); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.apf / 2**30
 class Pilot:
     def __init__(s, root, env=None):
         s.Q = Path(root); s.Q.mkdir(parents=True, exist_ok=True); env = env or {}
         s.temp = env.get('temp', gpu_temp); s.disk = env.get('disk', lambda: shutil.disk_usage(str(s.Q)).free / 2**30); s.ram = env.get('ram', free_ram_gb)
-        s.whea = env.get('whea', whea_since); s.holders = env.get('holders', lambda: [d for d in nl._leases(nl._dirs(str(R))) if d['kind'] == 'gpu_train'])
+        s.commit = env.get('commit', free_commit_gb); s.whea = env.get('whea', whea_since); s.holders = env.get('holders', lambda: [d for d in nl._leases(nl._dirs(str(R))) if d['kind'] == 'gpu_train'])
         s.procs = {}; s.suspended = []; s.bad_temp = 0; s.waiting = env.get('waiting', waiting_for_lease); s.cpu = env.get('cpu', tree_cpu_s); s.seen = {}; s.last_step = time.time(); s.power = env.get('power', n7_power.check); s.power_every = env.get('power_every', 30); s.last_power = 0.0; s.power_frozen = []; s.started = dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'); s.last_whea = 0.0
         try: s.st = json.loads((s.Q / 'state.json').read_text())
         except Exception: s.st = {'jobs': {}, 'fails_in_row': 0, 'gpu_strikes': 0, 'halted': None}
@@ -174,7 +178,7 @@ class Pilot:
                 if len(s.procs) >= MAX_RUNNING: break
                 if x['status'] != 'queued' or i in s.procs: continue
                 if any(s.job_state(n)['status'] != 'done' for n in j.get('needs', [])): continue
-                if ram < RAM_GB or (j.get('writes_data') and disk < DISK_DATA_GB) or (j.get('gpu') and (s.st['gpu_strikes'] >= 2 or s.suspended)): continue
+                if ram < RAM_GB or s.commit() < j.get('commit_gb', 4) or (j.get('writes_data') and disk < DISK_DATA_GB) or (j.get('gpu') and (s.st['gpu_strikes'] >= 2 or s.suspended)): continue
                 if j.get('gpu'):
                     ok, msg = n7_power.check()
                     if not ok:

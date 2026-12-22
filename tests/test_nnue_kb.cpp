@@ -4,6 +4,9 @@
 #include <cstring>
 #include <set>
 #include <string>
+#include <vector>
+#include <memory>
+#include "search.hpp"
 #include "evaluator.hpp"
 #include "movegen.hpp"
 #include "nnue.hpp"
@@ -16,11 +19,11 @@ static void check(bool ok, const std::string& what) {
   if (!ok) { ++g_fail; std::printf("FAIL: %s\n", what.c_str()); }
 }
 
-static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme) {
+static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme, bool mirrored = false) {
   using namespace nnue;
   testutil::Rng r(seed);
   Network n;
-  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme;
+  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme; n.mirrored = mirrored;
   n.l0w = aligned_array<std::int16_t>(std::size_t(NUM_FEATURES_KB) * hidden);
   n.l0b = aligned_array<std::int16_t>(hidden);
   n.l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * hidden);
@@ -74,8 +77,46 @@ static void test_format() {
       check(nnue::load_memory(bad.data(), bad.size(), err) == nullptr, "corrupt payload rejected");
     }
   }
-  { auto a2wide = nnue::serialise(make_kb(768, 5, 0)); std::string e;
-    check(nnue::load_memory(a2wide.data(), a2wide.size(), e) == nullptr, "legacy BT-A2 v2 rejects H768"); }
+  for (int H : {768, 1024}) {
+    auto legacy_wide = nnue::serialise(make_kb(H, 5 + H, 0));
+    std::string e;
+    const bool rejected = nnue::load_memory(legacy_wide.data(), legacy_wide.size(), e) == nullptr;
+    check(rejected && e.find("invalid hidden size for format version") != std::string::npos,
+          "legacy BT-A2 v2 rejects H" + std::to_string(H) + " at the version-width check");
+  }
+  // BT-A3 v3 supports widths above H512; test its lower, intermediate and upper boundaries
+  // with both output-bucket schemes instead of constructing unsupported wide v2 fixtures.
+  for (std::uint32_t scheme : {0u, 1u}) {
+    for (int H : {528, 768, 1024}) {
+      auto a3 = nnue::serialise(make_kb(H, 5 + H + scheme, scheme, true));
+      check(a3[4] == 3 && a3[8] == 3, "wide mirrored H" + std::to_string(H) + " uses BTNN-v3/arch3");
+      std::string e;
+      auto back = nnue::load_memory(a3.data(), a3.size(), e);
+      check(back != nullptr, "BT-A3 v3 H" + std::to_string(H) + " loads: " + e);
+      if (back) {
+        check(back->hidden == H && back->bucket_scheme == scheme && back->mirrored,
+              "BT-A3 v3 fields round-trip H" + std::to_string(H));
+        check(nnue::serialise(*back) == a3, "BT-A3 v3 serialise(load(x)) == x H" + std::to_string(H));
+      }
+    }
+  }
+  // Mutate only hidden-size header fields to prove the v3 lower and upper limits are enforced.
+  {
+    auto wide = nnue::serialise(make_kb(528, 91, 0, true));
+    wide[20] = 0; wide[21] = 2; wide[22] = 0; wide[23] = 0;  // 512
+    std::string e;
+    const bool rejected = nnue::load_memory(wide.data(), wide.size(), e) == nullptr;
+    check(rejected && e.find("invalid hidden size for format version") != std::string::npos,
+          "BT-A3 v3 rejects H512 at the lower format boundary");
+  }
+  {
+    auto wide = nnue::serialise(make_kb(1024, 92, 0, true));
+    wide[20] = 0x10; wide[21] = 0x04; wide[22] = 0; wide[23] = 0;  // 1040
+    std::string e;
+    const bool rejected = nnue::load_memory(wide.data(), wide.size(), e) == nullptr;
+    check(rejected && e.find("invalid hidden size for format version") != std::string::npos,
+          "BT-A3 v3 rejects H1040 above the supported maximum");
+  }
   // v1 networks are unchanged
   auto v1 = testutil::make_network(32, 5);
   auto img = nnue::serialise(v1);
@@ -127,23 +168,164 @@ static void playout(const std::shared_ptr<const nnue::Network>& net, std::uint64
   }
 }
 
+static bool lazy_pair_matches(const Position& pos, Evaluator& eager, Evaluator& lazy) {
+  const int a = eager.evaluate(pos), b = lazy.evaluate(pos);
+  return a == b && eager.top_matches_refresh(pos) && lazy.top_matches_refresh(pos) &&
+         eager.evaluate(pos) == lazy.evaluate(pos);
+}
+
+static bool lazy_sequence_matches(const std::shared_ptr<const nnue::Network>& net, const char* fen,
+                                  const std::vector<std::string>& moves) {
+  Position pos;
+  if (!pos.set_fen(fen)) return false;
+  Evaluator eager, lazy;
+  eager.set_network(net); lazy.set_network(net); lazy.set_lazy_accumulator(true);
+  eager.reset(pos); lazy.reset(pos);
+  if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  std::vector<std::pair<Move, Undo>> history;
+  for (const std::string& uci : moves) {
+    const Move m = parse_uci_move(pos, uci);
+    MoveList legal;
+    generate_legal(pos, legal);
+    bool found = false;
+    for (Move candidate : legal) found |= candidate == m;
+    if (m == Move() || !found) return false;
+    Undo u;
+    eager.push(pos, m); lazy.push(pos, m);
+    pos.make(m, u);
+    history.push_back({m, u});
+  }
+  // The entire chain above is intentionally not evaluated. This forces lazy mode
+  // to resolve accumulated deltas only when the final position is first needed.
+  if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  while (!history.empty()) {
+    const auto item = history.back();
+    pos.unmake(item.first, item.second);
+    eager.pop(); lazy.pop();
+    history.pop_back();
+    if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  }
+  return true;
+}
+
+static bool lazy_random_chain_matches(const std::shared_ptr<const nnue::Network>& net, std::uint64_t seed) {
+  Position pos;
+  Evaluator eager, lazy;
+  eager.set_network(net); lazy.set_network(net); lazy.set_lazy_accumulator(true);
+  eager.reset(pos); lazy.reset(pos);
+  testutil::Rng rng(seed);
+  std::vector<std::pair<Move, Undo>> history;
+  for (int ply = 0; ply < 128; ++ply) {
+    MoveList legal;
+    generate_legal(pos, legal);
+    if (legal.n == 0) break;
+    const Move m = legal.m[rng.range(0, legal.n - 1)];
+    Undo u;
+    eager.push(pos, m); lazy.push(pos, m);
+    pos.make(m, u);
+    history.push_back({m, u});
+  }
+  if (history.size() < 48 || !lazy_pair_matches(pos, eager, lazy)) return false;
+  // Reverse through every older frame to exercise restored source/eval cache state.
+  while (!history.empty()) {
+    const auto item = history.back();
+    pos.unmake(item.first, item.second);
+    eager.pop(); lazy.pop();
+    history.pop_back();
+    if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  }
+  return true;
+}
+
+static bool lazy_null_matches(const std::shared_ptr<const nnue::Network>& net) {
+  Position pos;
+  Evaluator eager, lazy;
+  eager.set_network(net); lazy.set_network(net); lazy.set_lazy_accumulator(true);
+  eager.reset(pos); lazy.reset(pos);
+  if (pos.in_check()) return false;
+  Undo u;
+  eager.push_null(); lazy.push_null();
+  pos.make_null(u);
+  const bool same = lazy_pair_matches(pos, eager, lazy);
+  pos.unmake_null(u);
+  eager.pop(); lazy.pop();
+  return same && lazy_pair_matches(pos, eager, lazy);
+}
+
+static bool lazy_search_matches(const std::shared_ptr<const nnue::Network>& net) {
+  Position pos;
+  if (!pos.set_fen("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1") || !pos.in_check()) return false;
+  auto eager = std::make_unique<Search>(1);
+  auto lazy = std::make_unique<Search>(1);
+  eager->ev_.set_network(net);
+  lazy->ev_.set_network(net);
+  lazy->ev_.set_lazy_accumulator(true);
+  Limits limits;
+  limits.nodes = 6000;
+  Evaluator::set_verify(true);
+  eager->stop = lazy->stop = false;
+  const SearchResult a = eager->run(pos, {}, limits);
+  const SearchResult b = lazy->run(pos, {}, limits);
+  const long mismatches = Evaluator::verify_mismatches();
+  Evaluator::set_verify(false);
+  return mismatches == 0 && a.nodes > 0 && b.nodes > 0 &&
+         a.best == b.best && a.score == b.score && a.depth == b.depth &&
+         a.nodes == b.nodes && a.pv == b.pv;
+}
+
+static void test_lazy_parity() {
+  const char* castle_fen = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
+  const char* ep_fen = "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1";
+  const char* promo_fen = "4k3/P7/8/8/8/8/8/4K3 w - - 0 1";
+  const char* mirror_fen = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
+  for (std::uint32_t scheme : {0u, 1u}) {
+    for (int H : {512, 768, 1024}) {
+      auto image = nnue::serialise(make_kb(H, 717 + H + scheme, scheme, true));
+      std::string err;
+      auto net = nnue::load_memory(image.data(), image.size(), err);
+      check(net != nullptr, "lazy parity A3 network loads H" + std::to_string(H) + ": " + err);
+      if (!net) continue;
+      check(lazy_sequence_matches(net, castle_fen, {"e1g1"}), "lazy/eager castling parity H" + std::to_string(H));
+      check(lazy_sequence_matches(net, ep_fen, {"e5d6"}), "lazy/eager en-passant parity H" + std::to_string(H));
+      for (const char* suffix : {"q", "r", "b", "n"})
+        check(lazy_sequence_matches(net, promo_fen, {std::string("a7a8") + suffix}),
+              std::string("lazy/eager promotion ") + suffix + " parity H" + std::to_string(H));
+      check(lazy_sequence_matches(net, mirror_fen,
+             {"e1d1", "e8d8", "d1c1", "d8c8", "c1d1", "c8d8", "d1e1", "d8e8"}),
+            "lazy/eager king mirror and bucket transition parity H" + std::to_string(H));
+      check(lazy_random_chain_matches(net, 0xA30000ULL + H + scheme),
+            "lazy/eager long deferred random chain and unwind H" + std::to_string(H));
+      check(lazy_null_matches(net), "lazy/eager null-move parity H" + std::to_string(H));
+      check(lazy_search_matches(net), "lazy/eager real search and check-evasion parity H" + std::to_string(H));
+    }
+  }
+}
+
 int main() {
   test_mapping();
   test_format();
   for (std::uint32_t scheme : {0u, 1u}) {
-    for (int H : {32, 256, 1024}) {
-      auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme));
+    struct WidthCase { int hidden; bool mirrored; };
+    const WidthCase cases[] = {{32, false}, {256, false}, {512, false}, {528, true}, {768, true}, {1024, true}};
+    for (const auto& test : cases) {
+      const int H = test.hidden;
+      auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme, test.mirrored));
       std::string err;
       std::shared_ptr<const nnue::Network> net = nnue::load_memory(img.data(), img.size(), err);
-      check(net != nullptr, "load " + err);
+      check(net != nullptr, "load H" + std::to_string(H) + ": " + err);
       if (!net) continue;
+      check(net->hidden == H && net->mirrored == test.mirrored,
+            "loaded architecture matches requested width/mirror H" + std::to_string(H));
       long nodes = 0, mism = 0, simd_diff = 0;
-      playout(net, 1234 + H, H == 32 ? 60 : (H == 256 ? 25 : 1), nodes, mism, simd_diff);
-      std::printf("H=%d scheme=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", H, scheme, nodes, mism, simd_diff);
-      check(mism == 0, "incremental accumulators equal full refresh");
-      check(simd_diff == 0, "scalar == AVX2");
+      const int games = H == 32 ? 60 : (H == 256 ? 25 : 1);
+      playout(net, 1234 + H + scheme, games, nodes, mism, simd_diff);
+      std::printf("H=%d scheme=%u mirror=%d: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n",
+                  H, scheme, int(test.mirrored), nodes, mism, simd_diff);
+      check(mism == 0, "incremental accumulators equal full refresh H" + std::to_string(H));
+      check(simd_diff == 0, "scalar == AVX2 H" + std::to_string(H));
     }
   }
+  test_lazy_parity();
   // Finny statistics: king walks must hit the cache
   {
     auto img = nnue::serialise(make_kb(32, 3, 0));

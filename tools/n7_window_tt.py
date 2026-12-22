@@ -5,7 +5,7 @@ import os, subprocess, sys, time
 from pathlib import Path
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; sys.path.insert(0, str(W / 'bt-nr/tools'))
 from n6_leases import Lease
-S = W / 'bt-windowTT'; B = R / 'n7/window-tt/build'; O = R / 'n7/window-tt'; O.mkdir(parents=True, exist_ok=True)
+S = W / 'bt-windowTT'; B = R / 'n7/window-tt2/build'; O = R / 'n7/window-tt2'; O.mkdir(parents=True, exist_ok=True)
 LL = W / 'llvm-mingw-20261202-ucrt-x86_64/bin'; PY = str(W / 'pytorch-v05-cu132/Scripts/python.exe'); SC = W / 'pytorch-v05-cu132/Scripts'
 env = dict(os.environ, PATH=f'{LL};{SC};' + os.environ['PATH'], CUDA_VISIBLE_DEVICES='-1', OMP_NUM_THREADS='2', MKL_NUM_THREADS='2', PYTHONDONTWRITEBYTECODE='1')
 T_END = None

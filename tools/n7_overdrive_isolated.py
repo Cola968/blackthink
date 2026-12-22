@@ -24,9 +24,4 @@ def run(name, extra, openings, pairs, conc):
 while not has(N / 'overdrive/overdrive-vs-ref-tc10p0.1.log', 'final:'): time.sleep(120)
 with Lease(R, 'cpu_fixed', units=12, owner='claude-od-isolated-fixed', note='OD vs MD, same net, fixed 25k, 600 pairs', max_hold=3600, timeout=72 * 3600):
     run('od-vs-md-fixed25k', ['--nodes', '25000'], O / 'fixed.txt', 600, 12)
-while True:
-    t = dt.datetime.now().time()
-    if has(R / 'auto/auto.log', ' gen 17') and dt.time(9, 0) <= t < dt.time(20, 30): break
-    time.sleep(300)
-with Lease(R, 'cpu_tc', owner='claude-od-isolated-tc', note='OD vs MD, same net, TC 10+0.1, 400 pairs (exclusive)', max_hold=2 * 3600, timeout=72 * 3600):
-    run('od-vs-md-tc10p0.1', ['--tc', '10+0.1'], O / 'tc.txt', 400, 8)
+# TC part moved to the night queue (owner 2026-12-22: timed tests at night)

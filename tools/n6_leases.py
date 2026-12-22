@@ -122,10 +122,19 @@ def _policy(L):
         except Exception: ok = False
         if not ok: pol = dict(pol, gpu_with_selfplay=False, gpu_with_fixed=False, max_cpu_units_with_gpu=0, pilot_inactive=True)
     return pol
+def _match_overlap(o, pol):
+    """Owner approval 2026-12-22: fixed-node MATCHES (owner 'match-...') may run next to GPU training, after the reproducibility check enabled it.
+    policy.json 'match_overlap': {enabled, max_units, day_start, day_end}. Nothing else (builds, selfplay, timed tests, benchmarks) is covered."""
+    m = (pol or {}).get('match_overlap') or {}
+    if not (m.get('enabled') and o['kind'] == 'cpu_fixed' and str(o.get('owner', '')).startswith('match-') and o['units'] <= m.get('max_units', 0)): return False
+    import datetime as _dt
+    hm = lambda s: _dt.time(*[int(x) for x in s.split(':')])
+    return hm(m.get('day_start', '09:00')) <= _dt.datetime.now().time() < hm(m.get('day_end', '22:00'))
 def _conflict(a, b, cap, pol=None):
     if (a['kind'] == b['kind'] and a['kind'] in SINGLETON) or a['units'] + b['units'] > cap: return True
     if 'gpu_train' in (a['kind'], b['kind']):
         o = b if a['kind'] == 'gpu_train' else a
+        if _match_overlap(o, pol): return False
         if o['kind'] in OVERLAP_KEY:
             pol = pol or {}
             if not pol.get(OVERLAP_KEY[o['kind']], False) or o['units'] > pol.get('max_cpu_units_with_gpu', 0): return True

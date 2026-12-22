@@ -167,7 +167,7 @@ def main():
         left = (limit - dt.datetime.now()).total_seconds()
         if left < 60: log('approval window of today expired, not run'); return 1
         try:
-            with Lease(R, 'gpu_train', owner='claude-gpu-teacher', note='isolated GPU teacher throughput test (owner: max 1 h)', max_hold=3600, timeout=left):
+            with Lease(R, 'cpu_tc', owner='claude-gpu-teacher', note='isolated GPU teacher throughput test (owner: max 1 h)', max_hold=3600, timeout=left):
                 if v2_done():
                     log('lease granted, Gen16 v2 complete: benchmark starts'); torch.set_num_threads(2); go(); break
                 log('lease granted but Gen16 v2 not complete: releasing')

@@ -37,3 +37,16 @@ If the 385 pair features were appended naïvely to the existing input table, the
 - Feature collision/aliasing is deliberate binning. Feature counts need an explicit maximum and integer update policy before NNUE integration.
 - The current incremental transition is checked against an independent full recomputation in tests, but that test is NOT RUN.
 - No training-gradient, quantization, AVX2, NPS, or Elo claim is made.
+
+## Threat-feature representation proposal (not implemented)
+
+Keep threat extraction separate from NNUE input until a measured profile exists. Three candidate representations:
+1. **Victim-state bins (recommended first reference):** for each perspective and victim piece type, count attacked / defended / attacked-and-undefended instances, with attacker side implicit in perspective. A small fixed vector (6 victim types × 3 states) limits feature count, but loses attacker identity, multiplicity and target-square context.
+2. **Attacker-victim relation bins:** attacker type × victim type × defended bit, optionally grouped by relative king-zone. More information (up to 6×6×2 bins per perspective) but attack enumeration and feature churn are higher.
+3. **Square-resolved attack map:** per target square and attacker class. Highest spatial detail and largest input/update cost; unsuitable as a first prototype without evidence that coarser bins miss important signals.
+
+A correctness-first reference can enumerate occupied targets and call the existing `Position::attacked(square, color)` for attack/defence booleans. It cannot infer attacker multiplicity/type from that API alone. A later incremental design should recompute attackers only on changed occupancy squares and slider rays intersecting those squares, plus source/destination squares and king-zone targets; EP and promotions require the same occupancy-delta handling as ordinary captures. This is a proposal, not an implemented or tested extractor. Do not copy a full attack map into the training representation by assumption.
+
+## MAX-A2 FutLmr diagnostic (static hypothesis)
+
+The current reported concern is a signal mismatch: the FutLmr margin reads the raw reduction table, whereas the move's final reduction can include adaptive/history/threat/PV/cut/root modifiers. A diagnostic-only follow-up should count (a) raw table reduction, (b) final clamped reduction, (c) their signed delta and histogram, and (d) whether the corresponding futility decision pruned that move. Counters should be compile-time or option gated and must not affect search decisions. This is not yet a new search candidate and has no runtime result.

@@ -200,6 +200,7 @@ def main():
         if old != os.getpid() and alive(old, Path(__file__).name): print('already running'); return 0
     except Exception: pass
     lock.write_text(str(os.getpid()))
+    subprocess.Popen([sys.executable, str(Path(__file__).with_name('n7_resources.py'))], creationflags=NOWIN)   # single instance by its own lock
     p = Pilot(Q); p.log(f'start pid {os.getpid()}'); p.recover(); last = 0.0
     while True:
         try:

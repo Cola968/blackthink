@@ -6,7 +6,7 @@
  G5 1-epoch smoke run -> export -> reload -> engine cross-check (H768, and H1024 as technical preparation)
 Then: H768 and the H512 control arm with identical parent (avg3.pt), data (full Gen16 pool), seed and recipe (parent's config);
 export both, fixed-node 25k H768 vs H512 in ONE engine (NPS alongside), time control queued for the night. No release."""
-import datetime as dt, hashlib, json, subprocess, sys, threading, time
+import datetime as dt, hashlib, json, os, shutil, subprocess, sys, threading, time
 from pathlib import Path
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; N = R / 'n7'; O = N / 'h768'; O.mkdir(exist_ok=True)
 sys.path.insert(0, str(W / 'bt-nr/tools')); from n6_leases import Lease
@@ -29,6 +29,8 @@ def ev(net, fen):
     if not l: raise SystemExit('ABORT: engine gave no NNUE eval for ' + str(net))
     return l[-1]
 def export(run, net, ckpt='checkpoint.pt', pack=None):
+    src = run / ckpt
+    if net.exists() and net.with_suffix('.json').exists() and src.exists() and net.stat().st_mtime >= src.stat().st_mtime: return L(f'export-{net.stem}: already done, kept')
     sh(f'export-{net.stem}', [PY, '-u', T / 'nnue_export.py', '--run', run, '--pack', pack or PACK, '--out', net, '--report', net.with_suffix('.json'), '--engine', ENGINE, '--checkpoint', ckpt])
 def same(a, b, what):
     bad = sum(ev(a, f) != ev(b, f) for f in FENS); L(f'{what}: {bad} eval differences in {len(FENS)} positions')
@@ -51,7 +53,15 @@ def guarded(name, cmd):
     tel = subprocess.Popen(q, stdout=open(O / f'{name}.telemetry.csv', 'a'), creationflags=NOWIN)   # 1 s samples: stability evidence
     with open(O / f'{name}.log', 'a') as f:
         p = subprocess.Popen(list(map(str, cmd)), stdout=f, stderr=subprocess.STDOUT, cwd=str(W), creationflags=BELOW | NOWIN); frozen = False; blind = 0; peak = 0.0
+        backup_t = [time.time()]
         while p.poll() is None:
+            out_dir = Path(str(cmd[cmd.index('--out') + 1])); ck = out_dir / 'checkpoint.pt'
+            if ck.exists() and time.time() - backup_t[0] > 600:
+                backup_t[0] = time.time()
+                try:
+                    shutil.copyfile(ck, out_dir / 'checkpoint.backup.tmp')
+                    if valid_ck(out_dir / 'checkpoint.backup.tmp'): os.replace(out_dir / 'checkpoint.backup.tmp', out_dir / 'checkpoint.backup.pt')
+                except OSError: pass
             time.sleep(2); temp = pl.gpu()[1]; blind = blind + 1 if not 1 <= temp <= 120 else 0; peak = max(peak, temp)
             if temp >= 83 or blind >= 3:
                 for q in reversed(pl.tree(p.pid)): subprocess.run(['taskkill', '/F', '/PID', str(q)], capture_output=True, creationflags=NOWIN)
@@ -61,8 +71,25 @@ def guarded(name, cmd):
     tel.kill(); stability(name)
     L(f'{name} rc={p.returncode} GPU peak {peak:.0f} C')
     if p.returncode: raise SystemExit(f'ABORT: {name} failed, see {name}.log (not forced)')
+def valid_ck(p):
+    import torch
+    try:
+        s = torch.load(p, map_location='cpu', weights_only=True); s['model'], s['optimizer'], int(s['step']); return True
+    except Exception: return False
+def restore(out):
+    """damaged checkpoint: continue from the newest valid one (previous save or the 10-min copy); damaged files are kept under another name"""
+    for n in ('checkpoint.pt', 'checkpoint.prev.pt', 'checkpoint.backup.pt'):
+        ck = out / n
+        if not ck.exists(): continue
+        if valid_ck(ck):
+            if n != 'checkpoint.pt': shutil.copyfile(ck, out / 'checkpoint.pt'); L(f'{out.name}: resume from {n}')
+            return
+        ck.rename(ck.with_name(f'{ck.stem}.corrupt-{time.time_ns()}.pt')); L(f'{out.name}: damaged {n} moved aside')
 def train(name, hidden, epochs, extra):
     out = O / name
+    log_file = O / f'train-{name}.log'
+    if log_file.exists() and 'training finished' in log_file.read_text(errors='replace'): L(f'train-{name}: already finished, kept'); return out
+    restore(out)
     a = [PY, '-u', T / 'nnue_train.py', '--pack', PACK, '--out', out, '--hidden', hidden, '--arch', 3, '--bucket-scheme', 1, '--qat', '--epochs', epochs, '--batch', 16384, '--lr', 0.0002, '--lr-final-ratio', 0.1,
          '--wdl-lambda', 0.0, '--save-best', '--seed', 6, '--device', 'cuda', '--owner-approved-gpu', '--init-checkpoint', PARENT] + extra
     if hidden > 512: a.append('--widen-init')

@@ -121,6 +121,89 @@ PawnPairCounts extract_pawn_pair_features(const Position& pos) {
   extract_one(pos, BLACK, out[BLACK]);
   return out;
 }
+
+PawnPairCounts encode_pawn_pair_features(const PawnPairCounts& raw, PawnPairEncoding encoding) {
+  PawnPairCounts out = raw;
+  if (encoding == PawnPairEncoding::Count) return out;
+  for (auto& perspective : out)
+    for (auto& value : perspective) {
+      const int nonnegative = std::max(0, int(value));
+      value = std::int16_t(encoding == PawnPairEncoding::Binary ? (nonnegative != 0) : std::min(2, nonnegative));
+    }
+  return out;
+}
+
+bool compact_pawn_pair_features(const PawnPairCounts& full, CompactPawnPairCounts& compact) {
+  compact = {};
+  for (int p = 0; p < 2; ++p) {
+    // Same-side pairs are canonicalized by relative rank then file: same-rank df is 1..7;
+    // higher-rank pairs have dr=1..5 and any signed file displacement.
+    for (int df = -7; df <= 7; ++df) {
+      for (int dr = 0; dr <= 7; ++dr) {
+        const int old_id = (df + 7) * 8 + dr;
+        int new_id = -1;
+        if (dr == 0 && df > 0) new_id = df - 1;
+        else if (dr >= 1 && dr <= 5) new_id = 7 + (dr - 1) * 15 + (df + 7);
+        if (new_id < 0) {
+          if (full[p][old_id] != 0) return false;
+        } else compact[p][new_id] = full[p][old_id];
+      }
+    }
+    // Own-to-enemy relative rank difference is -5..5 for legal pawns on relative ranks 1..6.
+    for (int df = -7; df <= 7; ++df) {
+      for (int dr = -7; dr <= 7; ++dr) {
+        const int old_id = PAWN_SAME_RELATIONS + (df + 7) * 15 + (dr + 7);
+        if (dr < -5 || dr > 5) {
+          if (full[p][old_id] != 0) return false;
+        } else compact[p][82 + (df + 7) * 11 + (dr + 5)] = full[p][old_id];
+      }
+    }
+    for (int tag = 0; tag < 5; ++tag) {
+      for (int rank = 0; rank < 8; ++rank) {
+        const int old_id = PAWN_TAG_BASE + tag * 8 + rank;
+        if (rank == 0 || rank == 7) {
+          if (full[p][old_id] != 0) return false;
+        } else compact[p][247 + tag * 6 + rank - 1] = full[p][old_id];
+      }
+    }
+  }
+  return true;
+}
+
+PawnPairCounts expand_compact_pawn_pair_features(const CompactPawnPairCounts& compact) {
+  PawnPairCounts full{};
+  for (int p = 0; p < 2; ++p) {
+    for (int df = 1; df <= 7; ++df)
+      full[p][(df + 7) * 8] = compact[p][df - 1];
+    for (int dr = 1; dr <= 5; ++dr)
+      for (int df = -7; df <= 7; ++df)
+        full[p][(df + 7) * 8 + dr] = compact[p][7 + (dr - 1) * 15 + (df + 7)];
+    for (int df = -7; df <= 7; ++df)
+      for (int dr = -5; dr <= 5; ++dr)
+        full[p][PAWN_SAME_RELATIONS + (df + 7) * 15 + (dr + 7)] =
+            compact[p][82 + (df + 7) * 11 + (dr + 5)];
+    for (int tag = 0; tag < 5; ++tag)
+      for (int rank = 1; rank <= 6; ++rank)
+        full[p][PAWN_TAG_BASE + tag * 8 + rank] = compact[p][247 + tag * 6 + rank - 1];
+  }
+  return full;
+}
+
+void record_pawn_feature_delta(const Position& before, const Position& after, PawnTransitionKind kind,
+                               PawnPairEncoding encoding, PawnDeltaStatsByKind& stats) {
+  const int k = static_cast<int>(kind);
+  if (k < 0 || k >= static_cast<int>(PawnTransitionKind::Count)) return;
+  const PawnPairCounts a = encode_pawn_pair_features(extract_pawn_pair_features(before), encoding);
+  const PawnPairCounts b = encode_pawn_pair_features(extract_pawn_pair_features(after), encoding);
+  std::uint16_t changed = 0;
+  for (int p = 0; p < 2; ++p)
+    for (int i = 0; i < PAWN_PAIR_FEATURES; ++i)
+      if (a[p][i] != b[p][i]) ++changed;
+  PawnDeltaStats& dst = stats[k];
+  ++dst.transitions;
+  dst.changed_bins += changed;
+  dst.max_changed_bins = std::max(dst.max_changed_bins, changed);
+}
 void PawnPairAccumulator::reset(const Position& pos) {
   position_ = pos;
   counts_ = extract_pawn_pair_features(pos);

@@ -154,55 +154,58 @@ class A3Tests(unittest.TestCase):
             self.assertEqual(got_nstm, expected(board, not board.turn))
 
     def test_wide_a3_initialization_preserves_quantized_eval_and_has_gradients(self):
-        parent = nt.BTNet(512, 991, qat=True, arch=3)
-        with torch.no_grad():
-            parent.ft.weight.zero_()
-            parent.b0.fill_(0.5)
-            parent.w1.zero_()
-            parent.b1.fill_(0.1)
-        parent_state = parent.state_dict()
-        wide_state = nt.widen_a3_state(parent_state, 768)
-        wide = nt.BTNet(768, 991, qat=True, arch=3)
-        wide.load_state_dict(wide_state, strict=True)
+        for target_hidden in (768, 1024):
+            with self.subTest(hidden=target_hidden):
+                parent = nt.BTNet(512, 991, qat=True, arch=3)
+                with torch.no_grad():
+                    parent.ft.weight.zero_()
+                    parent.b0.fill_(0.5)
+                    parent.w1.zero_()
+                    parent.b1.fill_(0.1)
+                parent_state = parent.state_dict()
+                wide_state = nt.widen_a3_state(parent_state, target_hidden)
+                wide = nt.BTNet(target_hidden, 991, qat=True, arch=3)
+                wide.load_state_dict(wide_state, strict=True)
 
-        boards = random_positions(20, 992)
-        recs = [npk.pack_board(b, 2000, 2, i) for i, b in enumerate(boards)]
-        d = nt.decode(torch.from_numpy(np.frombuffer(b"".join(recs), dtype=np.uint8).reshape(-1, 32).copy()), 3, 0)
-        q_parent = ne.quantise({k: parent_state[k] for k in ("ft.weight", "b0", "w1", "b1")}, arch=3)
-        q_wide = ne.quantise({k: wide_state[k] for k in ("ft.weight", "b0", "w1", "b1")}, arch=3)
-        self.assertTrue(torch.equal(ne.quantised_cp_batch(q_parent, d), ne.quantised_cp_batch(q_wide, d)))
-        with tempfile.TemporaryDirectory() as td:
-            p = Path(td) / "wide-a3.bnn"
-            ne.write_btnn(q_wide, p)
-            image = p.read_bytes()
-            self.assertEqual(struct.unpack_from("<III", image, 4), (3, 3, 3))
-            roundtrip = ne.read_btnn(p)
-            self.assertEqual(roundtrip.arch, 3)
-            self.assertTrue(torch.equal(ne.quantised_cp_batch(q_wide, d), ne.quantised_cp_batch(roundtrip, d)))
+                boards = random_positions(20, 992)
+                recs = [npk.pack_board(b, 2000, 2, i) for i, b in enumerate(boards)]
+                d = nt.decode(torch.from_numpy(np.frombuffer(b"".join(recs), dtype=np.uint8).reshape(-1, 32).copy()), 3, 0)
+                q_parent = ne.quantise({k: parent_state[k] for k in ("ft.weight", "b0", "w1", "b1")}, arch=3)
+                q_wide = ne.quantise({k: wide_state[k] for k in ("ft.weight", "b0", "w1", "b1")}, arch=3)
+                self.assertTrue(torch.equal(ne.quantised_cp_batch(q_parent, d), ne.quantised_cp_batch(q_wide, d)))
+                with tempfile.TemporaryDirectory() as td:
+                    p = Path(td) / "wide-a3.bnn"
+                    ne.write_btnn(q_wide, p)
+                    image = p.read_bytes()
+                    self.assertEqual(struct.unpack_from("<III", image, 4), (3, 3, 3))
+                    roundtrip = ne.read_btnn(p)
+                    self.assertEqual(roundtrip.arch, 3)
+                    self.assertTrue(torch.equal(ne.quantised_cp_batch(q_wide, d), ne.quantised_cp_batch(roundtrip, d)))
 
-        optimizer = torch.optim.AdamW([wide.ft.weight, wide.b0, wide.w1, wide.b1], lr=2e-4, weight_decay=0.0)
-        wide.zero_grad(set_to_none=True)
-        nt.loss_of(wide, d, 0.0).backward()
-        added_w1_grad = wide.w1.grad[:, 512:768].abs().sum() + wide.w1.grad[:, 768 + 512:768 + 768].abs().sum()
-        self.assertGreater(float(added_w1_grad), 0.0)
-        # Match the trainer's QAT/AdamW path until an added output channel survives
-        # quantization; only then should gradients reach its feature rows and bias.
-        active_added_output = False
-        for _ in range(128):
-            optimizer.step()
-            wide.clip_()
-            _, _, q_w1, _ = wide.grid_params()
-            active_added_output = bool(torch.count_nonzero(q_w1[:, 512:768]).item() or
-                                       torch.count_nonzero(q_w1[:, 768 + 512:768 + 768]).item())
-            if active_added_output:
-                break
-            optimizer.zero_grad(set_to_none=True)
-            nt.loss_of(wide, d, 0.0).backward()
-        self.assertTrue(active_added_output, "AdamW never activated a quantized added output channel")
-        optimizer.zero_grad(set_to_none=True)
-        nt.loss_of(wide, d, 0.0).backward()
-        self.assertGreater(float(wide.ft.weight.grad[:nt.NUM_FEATURES_KB, 512:].abs().sum()), 0.0)
-        self.assertGreater(float(wide.b0.grad[512:].abs().sum()), 0.0)
+                optimizer = torch.optim.AdamW([wide.ft.weight, wide.b0, wide.w1, wide.b1], lr=2e-4, weight_decay=0.0)
+                wide.zero_grad(set_to_none=True)
+                nt.loss_of(wide, d, 0.0).backward()
+                added_w1_grad = (wide.w1.grad[:, 512:target_hidden].abs().sum() +
+                                 wide.w1.grad[:, target_hidden + 512:2 * target_hidden].abs().sum())
+                self.assertGreater(float(added_w1_grad), 0.0)
+                # Match the trainer's QAT/AdamW path until an added output channel survives
+                # quantization; only then should gradients reach its feature rows and bias.
+                active_added_output = False
+                for _ in range(128):
+                    optimizer.step()
+                    wide.clip_()
+                    _, _, q_w1, _ = wide.grid_params()
+                    active_added_output = bool(torch.count_nonzero(q_w1[:, 512:target_hidden]).item() or
+                                               torch.count_nonzero(q_w1[:, target_hidden + 512:2 * target_hidden]).item())
+                    if active_added_output:
+                        break
+                    optimizer.zero_grad(set_to_none=True)
+                    nt.loss_of(wide, d, 0.0).backward()
+                self.assertTrue(active_added_output, "AdamW never activated a quantized added output channel")
+                optimizer.zero_grad(set_to_none=True)
+                nt.loss_of(wide, d, 0.0).backward()
+                self.assertGreater(float(wide.ft.weight.grad[:nt.NUM_FEATURES_KB, 512:].abs().sum()), 0.0)
+                self.assertGreater(float(wide.b0.grad[512:].abs().sum()), 0.0)
 
 
     def test_a3_wide_cli_warm_start_uses_expanded_checkpoint(self):

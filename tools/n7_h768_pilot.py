@@ -88,6 +88,7 @@ def main():
         for h in (768, 1024):
             d = O / f'init-h{h}'; d.mkdir(exist_ok=True)
             torch.save({'model': nt.widen_a3_state(s['model'], h), 'config': dict(s['config'], hidden=h), 'step': 0, 'val_loss': s.get('val_loss')}, d / 'checkpoint.pt')
+            (d / 'config.json').write_text(json.dumps(dict(s['config'], hidden=h)))   # the exporter reads the run's config.json
         export(PARENT.parent, O / 'parent-reexport.bnn', 'avg3.pt', PARENT_PACK); same(PNET, O / 'parent-reexport.bnn', 'G4 avg3.pt export vs avg3.bnn')
         for h in (768, 1024):
             export(O / f'init-h{h}', O / f'init-h{h}.bnn', pack=PARENT_PACK); same(PNET, O / f'init-h{h}.bnn', f'G4 untrained H{h} vs parent')

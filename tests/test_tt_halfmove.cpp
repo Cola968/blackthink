@@ -50,7 +50,7 @@ struct SearchTestAccess {
 
     Search low(1);
     configure(low, low_pos);
-    low_score = low.negamax(depth, -VALUE_INF, VALUE_INF, 1, 0);
+    low_score = low.negamax(depth, -VALUE_INF, VALUE_INF, 1, -1);
     low_nodes = low.nodes_;
     TTEntry low_root;
     if (low.stop || std::abs(low_score) >= VALUE_MATE_BOUND ||
@@ -63,12 +63,12 @@ struct SearchTestAccess {
     configure(warm, high_pos);
     warm.tt.store(high_pos.key(), 0, low_root.tt_move(), low_root.score, low_root.depth,
                   static_cast<Bound>(low_root.bound));
-    warm_score = warm.negamax(depth, low_score - 1, low_score, 1, 0);
+    warm_score = warm.negamax(depth, low_score - 1, low_score, 1, -1);
     warm_nodes = warm.nodes_;
 
     Search cold(1);
     configure(cold, high_pos);
-    cold_score = cold.negamax(depth, low_score - 1, low_score, 1, 0);  // same query window as the warm cutoff
+    cold_score = cold.negamax(depth, low_score - 1, low_score, 1, -1);  // same query window as the warm cutoff
     cold_nodes = cold.nodes_;
     return !cold.stop && !warm.stop && warm_nodes == 1 && cold_nodes > 0 &&
            std::abs(cold_score) < VALUE_MATE_BOUND;

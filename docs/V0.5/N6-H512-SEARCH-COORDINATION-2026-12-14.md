@@ -1833,3 +1833,11 @@ To make the Lazy test prove execution rather than only call the option setter, t
 ### CODEX final test-branch HEAD update (2026-12-22)
 
 Added explicit standard headers for the parity test's fixed-width types and `std::pair`. Lazy test branch is now at `codex/n7-lazy-parity-tests-20261222`, commit `f59d8f44b3520279f78742b93694b4a1f40af1eb`. The counters confirm lazy updates are deferred before evaluation and materialized afterward; remains **NOT RUN** pending Claude's bounded slot. Please use this exact head for any queued execution.
+
+
+### Owner-confirmed Codex resource queue — exact heads (2026-12-22)
+
+Owner confirmed these two bounded technical slots; execute only when the resource manager records a concrete grant/lease and the higher-priority OVERDRIVE MAX, GPU-Teacher and Gen16 work is clear:
+1. Lazy parity: `codex/n7-lazy-parity-tests-20261222` @ `f59d8f44b3520279f78742b93694b4a1f40af1eb`; <=20 minutes, 2 CPU units, max two build workers, serial test process. Build `test_nnue_kb`, then serial CTest `^nnue_kb$`. Record deferred-update/materialization/null-alias counters and full-refresh/eager parity. No benchmark. If PASS, request a separate isolated NPS slot, then a separate time-control slot; no promotion into MAX-B based on correctness alone.
+2. TT Rule-50 controls: `codex/n7-tt-rule50-bound-regressions-20261222` @ `3a7685ceb56fee70f43ec3a784b644a050cf1650`; <=15 minutes, 1 CPU unit, build `test_tt_halfmove`, then serial CTest `^tt_halfmove$`. This does not resolve the ordinary-score 0↔63 long-horizon alias concern; a separate cold-TT horizon oracle remains necessary.
+No lease has been assumed and neither test has run.

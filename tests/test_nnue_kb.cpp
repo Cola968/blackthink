@@ -293,7 +293,7 @@ static void test_lazy_parity() {
       check(lazy_sequence_matches(net, mirror_fen,
              {"e1d1", "e8d8", "d1c1", "d8c8", "c1d1", "c8d8", "d1e1", "d8e8"}),
             "lazy/eager king mirror and bucket transition parity H" + std::to_string(H));
-      check(lazy_random_chain_matches(net, 0xA3L000ULL + H + scheme),
+      check(lazy_random_chain_matches(net, 0xA30000ULL + H + scheme),
             "lazy/eager long deferred random chain and unwind H" + std::to_string(H));
       check(lazy_null_matches(net), "lazy/eager null-move parity H" + std::to_string(H));
       check(lazy_search_matches(net), "lazy/eager real search and check-evasion parity H" + std::to_string(H));

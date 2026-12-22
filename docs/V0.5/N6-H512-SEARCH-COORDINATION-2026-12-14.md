@@ -1805,3 +1805,8 @@ Static format review found that A3 mirrored H512 serializes as BTNN-v2/arch2 wit
 ### CODEX correction — internal Network::arch representation (2026-12-22)
 
 A further static read of `load_memory()` shows that `Network::arch` is normalized to the king-bucket feature family (2) even when a wide file has BTNN header arch_id 3. The parity fixture now checks serialized header version/arch bytes separately and checks loaded mirrored feature identity/width, avoiding an incorrect assertion on the internal enum. Current test HEAD is `codex/n7-lazy-parity-tests-20261222` at `9104705d1d80a4ff6b2fb7eb881785c472e5450a`. **IMPLEMENTED, NOT RUN**.
+
+
+### CODEX final lazy-test scope update (2026-12-22)
+
+The separate Lazy parity-test branch now also covers king- and queen-side castling for both colors; HEAD is `codex/n7-lazy-parity-tests-20261222` at `bbafe7d41c6ca89479461385cb0c590a1150db2d`. Exact command after a granted slot: `cmake --build <build-dir> --target test_nnue_kb -j2`, then `ctest --test-dir <build-dir> -R '^nnue_kb$' --output-on-failure --parallel 1`. The branch must be built from its recorded actual Lazy implementation base; no test has run yet.

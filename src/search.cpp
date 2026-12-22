@@ -494,6 +494,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   if (params.iir && depth >= 4 && tt_move == Move()) --depth;  // IIR: without a hash move this node's ordering is poor, search it a ply shallower
   const int orig_alpha = alpha;
   threat_to_[ply] = -1;
+  threat_severity_[ply] = 0;
   Move best_move;
 
   // Static evaluation, computed once per node (not meaningful in check).
@@ -597,6 +598,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
             color_of(pos_.piece_on(tm.from())) == pos_.side && pos_.piece_on(tm.to()) != NO_PIECE && color_of(pos_.piece_on(tm.to())) != pos_.side &&
             see_ge(pos_, tm, 1)) {
           threat_from_[ply] = tm.from(); threat_to_[ply] = tm.to();
+          threat_severity_[ply] = PIECE_VALUE[type_of(pos_.piece_on(tm.to()))];
         }
       }
     }
@@ -692,9 +694,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         e.bound != BOUND_UPPER && std::abs(tt_score) < VALUE_MATE_BOUND) {
       const int sbeta = tt_score - params.se_margin * depth;
       excluded_[ply] = m;
-      const int sv_f = threat_from_[ply], sv_t = threat_to_[ply];
+      const int sv_f = threat_from_[ply], sv_t = threat_to_[ply], sv_severity = threat_severity_[ply];
       const int v = negamax((depth - 1) / 2, sbeta - 1, sbeta, ply, -1, true);
-      threat_from_[ply] = sv_f; threat_to_[ply] = sv_t;
+      threat_from_[ply] = sv_f; threat_to_[ply] = sv_t; threat_severity_[ply] = sv_severity;
       excluded_[ply] = Move();
       if (stop) return 0;
       if (v < sbeta) ext = 1;
@@ -727,8 +729,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       }
     }
     // Apply shared post-calculation modifiers once, after either integer or fractional LMR.
-    r = detail::finalize_lmr_reduction(r, params.threat_lmr, threat_move,
+    r = detail::finalize_lmr_reduction(r, params.threat_lmr && !params.threat_lmr_adaptive, threat_move,
                                        params.guard_root_lmr, ply == 0, params.diag_no_lmr);
+    if (params.threat_lmr_adaptive)
+      r = detail::threat_severity_lmr_reduction(r, threat_move, threat_severity_[ply]);
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];

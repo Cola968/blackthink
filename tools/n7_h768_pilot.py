@@ -34,7 +34,7 @@ def same(a, b, what):
 def train(name, hidden, epochs, extra):
     out = O / name
     a = [PY, '-u', T / 'nnue_train.py', '--pack', PACK, '--out', out, '--hidden', hidden, '--arch', 3, '--bucket-scheme', 1, '--qat', '--epochs', epochs, '--batch', 16384, '--lr', 0.0002, '--lr-final-ratio', 0.1,
-         '--wdl-lambda', 0.0, '--save-best', '--save-every-epoch', '--seed', 6, '--device', 'cuda', '--owner-approved-gpu', '--stream-chunk-rows', 262144, '--init-checkpoint', PARENT] + extra
+         '--wdl-lambda', 0.0, '--save-best', '--seed', 6, '--device', 'cuda', '--owner-approved-gpu', '--init-checkpoint', PARENT] + extra
     if hidden > 512: a.append('--widen-init')
     peak = [0.0]; stop = threading.Event()
     def mon():

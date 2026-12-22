@@ -289,3 +289,9 @@ Ungünstiger Fall (bisherige Tagesrate 5,9 GB, alle Tage): ~30 GB → ~30 GB fre
 2. Vorab-Gate nach Kleinversuch und nach Epoche 1: ≥ 90 % der neuen Neuronen mit Ausgangsgewicht ≠ 0 im Gitter, Eingangsgewichte verändert, Aktivierungen positionsabhängig und nicht paarweise gleich.
 3. Lernrate 2e-4 beibehalten; Dauer nicht verlängern (bester Val-Verlust in Epoche 3–5, danach steigend, Lücke Val/Train 38 %). Beste und letzte Epoche exportieren.
 4. Größeren/vielfältigeren Pool erst als zweiten Schritt, für H512 und H768 gleich (die Überanpassungslücke betrifft beide).
+
+### Besitzerentscheidung 22.12. ~20:56
+- **H768 v1 = fehlgeschlagener Architekturversuch** (tote Neuronen); **kein** negatives Ergebnis über die Breite. Sein TC-Test ist aus der Nachtwarteschlange entfernt.
+- Kurztest MAX-A2 gegen Champion MD, gleiches Netz, 1+0,01, 200 Paare: **+41,0 [+17,0; +65,4]**, 123/201/76, 0 Forfeits; NPS 1,78 gegen 1,98 Mio. (10+0,1, 500 Paare: +69,7 [+57,7; +81,9]).
+- Nacht (2 Partien parallel, max. 4 Threads): MAX-A2 30+0,3 (max. 500 Paare) → ohne LmrAdapt → ohne Razor → ohne beide (je 200 Paare, 10+0,1, gegen volles MAX-A2; Genauigkeit etwa ±25 Elo) → ältere Vergleiche. Externe Kalibrierung: nicht vorbereitet, 23.12.
+- **H768 v2** morgen erster Trainingsauftrag, wenn alle Vorprüfungen bestehen. Die Prüfungen (Parität, Gradient durch QAT, Unterschiedlichkeit, inaktive Neuronen nach Epoche 1/5/10/20, Float gegen quantisiert) gelten dauerhaft für jede Architekturerweiterung, insbesondere H1024.

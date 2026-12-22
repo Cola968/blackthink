@@ -1,0 +1,39 @@
+# Research: Pawn-pair prototype and A3-wide cost model
+
+Status: prototype implemented; C++ build and runtime tests are **NOT RUN** (no CPU lease).
+Scope: isolated research branch only; no BTNN format, evaluator, champion, or release-default change.
+
+## Pawn-pair extractor
+
+`research/pawn_pair_features.{hpp,cpp}` contains a full reference extractor and a stateful incremental accumulator. It encodes:
+- 120 unordered same-side pawn displacement bins;
+- 225 ordered own-to-opponent displacement bins;
+- 40 tags (isolated, doubled, chained, passed, directly pawn-blocked) by relative rank.
+
+Both perspectives orient ranks to their own side and apply the existing A3 horizontal king mirroring. The incremental path removes/adds pair features touching changed pawn squares and recomputes tags on affected and adjacent files. A king mirror-boundary transition refreshes only that perspective even if no pawn moved. Null moves retain counts but update stored position; make and unmake use the same transition API.
+
+The dedicated CTest covers EP, promotions and capture-promotion, castling, both king-mirror boundary directions, null move, a fixed-seed make/unmake sequence, and explicit semantic checks for isolated/passed/doubled/chained/blocked tags. CTest registration is present. This remains an extractor prototype: it is not connected to NNUE accumulators or training.
+
+## A3-wide parameter and storage estimates
+
+The current A3 input uses 768 base features × 8 king buckets = 6,144 input features. From `nnue::payload_bytes`, serialized payload is `(2*6144 + 34)*H + 32 = 12,322H + 32` bytes. Parameter count is `6144H + H + 16H + 8 = 6,161H + 8` scalar parameters. “Parameters” count stored scalar values, not bytes.
+
+| H | Parameters | Serialized payload | Accumulator stack (256 frames × 2 perspectives × int16) | Current loader |
+|---:|---:|---:|---:|---|
+| 512 | 3,154,440 | 6,308,896 B (6.02 MiB) | 512 KiB | supported |
+| 768 | 4,731,656 | 9,463,328 B (9.02 MiB) | 768 KiB | supported in v3 |
+| 1,024 | 6,308,872 | 12,617,760 B (12.03 MiB) | 1,024 KiB | supported in v3 |
+| 1,536 | 9,463,304 | 18,926,592 B (18.05 MiB) | 1,536 KiB | **not supported by current loader cap (1,024)** |
+
+These are payload/stack estimates, not measured resident memory or speed. Loader allocations also include aligned arrays, metadata and temporary validation memory. The loader currently scans the full feature matrix for overflow validation, so load time and temporary memory scale with H.
+
+For a selected output bucket, dense evaluation performs approximately 2H output multiply-accumulates plus 2H clamp/square operations. A full accumulator refresh adds up to 32 active piece rows per perspective (at most 64H scalar additions across both perspectives); a normal incremental piece move changes a small number of rows, while a king-bucket switch can invoke Finny refresh. These are operation-count bounds/inferences from the current source, not benchmark results.
+
+If the 385 pair features were appended naïvely to the existing input table, they would add 385H int16 weights = 770H bytes: 394,240 / 591,360 / 788,480 / 1,182,720 bytes for H512/H768/H1024/H1536. The corresponding payload would be `(2*(6144+385)+34)*H+32 = 13,092H+32`. This is a storage estimate only; the current extractor's counts require an explicit encoding policy (binary versus count/multiplicity) before trainer/exporter or operation costs can be fixed.
+
+## Static risks and unresolved evidence
+
+- The tag definitions are intentionally simple: “blocked” means an enemy pawn immediately ahead on the same file; it does not encode piece blockades. “Passed” uses the standard enemy-pawn same/adjacent-file-ahead test.
+- Feature collision/aliasing is deliberate binning. Feature counts need an explicit maximum and integer update policy before NNUE integration.
+- The current incremental transition is checked against an independent full recomputation in tests, but that test is NOT RUN.
+- No training-gradient, quantization, AVX2, NPS, or Elo claim is made.

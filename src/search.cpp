@@ -370,12 +370,12 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   score_moves(l, scores, ply, tt_move);
   int known_scores = 0;
   if (staged) for (int i = 0; i < l.n; ++i)
-    if (staged_priority(l.m[i], tt_move, killers_[ply][0], killers_[ply][1])) ++known_scores;
+    if (detail::staged_priority(l.m[i], tt_move, killer0_at_entry, killer1_at_entry)) ++known_scores;
   if (staged && known_scores > 0 && known_scores < l.n) {
     int prefix_min = 0, tail_max = 0;
     bool have_prefix = false, have_tail = false;
     for (int q = 0; q < l.n; ++q) {
-      if (staged_priority(l.m[q], tt_move, killer0_at_entry, killer1_at_entry)) {
+      if (detail::staged_priority(l.m[q], tt_move, killer0_at_entry, killer1_at_entry)) {
         if (!have_prefix || scores[q] < prefix_min) prefix_min = scores[q];
         have_prefix = true;
       } else {
@@ -390,7 +390,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     if (staged && known_scores > 0) {
       staged_picker_comparisons_avoided_ += std::uint64_t(l.n - i - known_scores);
       detail::pick_staged_prefix(l.m, scores, l.n, i, [&](Move m) {
-        return staged_priority(m, tt_move, killer0_at_entry, killer1_at_entry);
+        return detail::staged_priority(m, tt_move, killer0_at_entry, killer1_at_entry);
       });
       --known_scores;
     } else pick(l, scores, i, l.n);

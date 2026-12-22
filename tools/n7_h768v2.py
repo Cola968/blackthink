@@ -3,7 +3,7 @@
 n7/h768v2/PRETEST_PASSED. Without argument: wait until 23.12. 09:00 (after the night matches), then train H768 v2 on the same data, seed and
 settings as today's H512 control (reused), check after epochs 1, 5, 10, 20 (a failed gate stops the training), export, fixed 25k match and,
 if the fixed result is not clearly negative (lower bound > -10), a time-control SPRT [0,+5] up to 600 pairs. No promotion."""
-import datetime as dt, hashlib, json, os, shutil, subprocess, sys, threading, time
+import ctypes, datetime as dt, hashlib, json, os, shutil, subprocess, sys, threading, time
 from pathlib import Path
 import numpy as np, torch
 sys.path.insert(0, str(Path(__file__).parent))
@@ -29,7 +29,11 @@ def init_checks(parent, child, tag):
     L(f'{tag}: parity {bad}/{n} differences | gradient {g} | dead {r["dead_new"]:.3f} | failed: {fails}')
     return not fails
 def trained_check(ck, init, tag):
-    r = ac.report(torch.load(ck, map_location='cpu', weights_only=True)['model'], init); fails = ac.gate(r, 'trained')
+    st = torch.load(ck, map_location='cpu', weights_only=True)['model']; r = ac.report(st, init); fails = ac.gate(r, 'trained')
+    g = ac.gradient_check(st); A = ac.activations(ac.make_net(st), ac.sample())[:, ac.OLD:]
+    q = torch.quantile(A.mean(0), torch.tensor([0.05, 0.5, 0.95])).tolist()
+    r.update(gradient=g, activation_mean_p05_p50_p95=[round(x, 4) for x in q], activation_saturated_share=float((A >= 1).float().mean()))
+    if g['ft_grad_columns_nonzero'] < 0.9: fails.append('gradient reaches less than 90 % of the new input columns')
     L(f'{tag}: ' + ', '.join(f'{k} {v:.3f}' if isinstance(v, float) else f'{k} {v}' for k, v in r.items()) + f' | failed: {fails}')
     (O / f'check-{tag}.json').write_text(json.dumps(r, indent=1)); return not fails
 def trainer_cmd(pack, out, init_dir, epochs, batch, device):
@@ -52,43 +56,84 @@ def pretest():
     ok = trained_check(D / 'run/epoch-03.pt', child, 'pretest-epoch03')   # the decision: end of the pretest (291 steps), thresholds unchanged
     if ok: (O / 'PRETEST_PASSED').write_text(time.strftime('%F %T') + ' CPU pretest: parity, gradient flow, distinctness, activity and float/quantised gates passed\n')
     L('PRETEST ' + ('PASSED' if ok else 'FAILED')); return 0 if ok else 1
+def preflight():
+    """power, memory, VRAM, disk, no engine processes"""
+    ok, msg = n7_power.check()
+    g = subprocess.run(['nvidia-smi', '--query-gpu=memory.used', '--format=csv,noheader,nounits'], capture_output=True, text=True, creationflags=0x08000000).stdout.strip()
+    ram, disk = pl.free_ram_gb(), shutil.disk_usage(str(O)).free / 2**30
+    engines = subprocess.run(['powershell', '-NoProfile', '-Command', '@(Get-Process blackthink,engine,stash* -ErrorAction SilentlyContinue).Count'], capture_output=True, text=True, creationflags=0x08000000).stdout.strip()
+    L(f'preflight: {msg} | VRAM used {g} MiB | free RAM {ram:.1f} GB | free disk {disk:.0f} GB | engine processes {engines}')
+    return ok and float(g) < 3000 and ram >= 6 and disk >= 20 and engines == '0'
+def queue_night():
+    q = R / 'pipeline/night.jsonl'; rows = [json.loads(l) for l in q.read_text(encoding='utf-8').splitlines() if l.strip() and 'h768v2' not in l]
+    base = dict(cand=str(P.ENGINE), base=str(P.ENGINE), net=str(O / 'h768v2.bnn'), cand_opts=[], base_opts=[f'EvalFile={CTRL}'], elo0=0, elo1=5)
+    jobs = [dict(base, id='h768v2-vs-h512-fixed', nodes=25000, max_pairs=1000, why='owner 2026-12-22: fixed 25k, no early stop'),
+            dict(base, id='h768v2-vs-h512-tc', tc='10+0.1', max_pairs=600, requires={'job': 'h768v2-vs-h512-fixed', 'lower_bound_above': -10}, why='owner 2026-12-22: time control if the fixed lower bound is above -10')]
+    q.write_text(''.join(json.dumps(r) + '\n' for r in rows[:1] + jobs + rows[1:]), encoding='utf-8')
+    L('night queue: ' + ', '.join(r['id'] for r in rows[:1] + jobs + rows[1:]))
+def finish(run):
+    P.export(run, O / 'h768v2.bnn'); P.export(run, O / 'h768v2-best.bnn', 'best.pt')
+    bad = [P.ev(O / 'h768v2.bnn', f) is None for f in P.FENS[:5]]
+    best = torch.load(run / 'best.pt', map_location='cpu', weights_only=True)
+    L(f'exported final and best-validation net (best val {best["val_loss"]:.6f} at step {best["step"]}); engine loads the net: {not any(bad)}')
+    (O / 'TRAINED').write_text(time.strftime('%F %T')); queue_night()
+def same_control(cfg):
+    """the H512 control of this evening may only be reused if everything but the width and its initialisation is identical"""
+    c = json.loads((R / 'n7/h768/h512-control/config.json').read_text()); ignore = {'hidden', 'init_checkpoint_sha256', 'init_checkpoint', 'widen_init', 'init_sha256'}
+    diff = sorted(k for k in (set(c) | set(cfg)) - ignore if c.get(k) != cfg.get(k)); L(f'H512 control comparison, differing settings: {diff}'); return not diff
 def main():
-    L('waiting for 23.12. 09:00')
-    while dt.datetime.now() < dt.datetime(2026, 12, 23, 9, 0): time.sleep(300)
+    tonight = '--now' in sys.argv; lock = O / 'h768v2.pid'
+    try:
+        old = int(lock.read_text()); h = ctypes.windll.kernel32.OpenProcess(0x1000, False, old)
+        if h and old != os.getpid(): ctypes.windll.kernel32.CloseHandle(h); L(f'another H768 v2 runner is alive (pid {old}); exit'); return 0
+    except (OSError, ValueError): pass
+    lock.write_text(str(os.getpid()))
+    if (O / 'TRAINED').exists(): L('already trained: nothing to do'); return 0
+    if not tonight:
+        L('waiting for 23.12. 09:00')
+        while dt.datetime.now() < dt.datetime(2026, 12, 23, 9, 0): time.sleep(120)
+        if (O / 'TRAINED').exists(): return 0
     if not (O / 'PRETEST_PASSED').exists(): L('ABORT: no passed pretest'); return 1
-    P.ENGINE = O / 'engine.exe'; P.ENGINE.write_bytes(ac.ENGINE.read_bytes())
+    P.STOP_AT = dt.time(22, 5) if tonight else dt.time(21, 50)   # owner 2026-12-22 ~21:10: one more hour of active training tonight
+    P.ENGINE = O / 'engine.exe'
+    if not P.ENGINE.exists(): P.ENGINE.write_bytes(ac.ENGINE.read_bytes())
     run = O / 'h768'
-    with Lease(R, 'gpu_train', owner='claude-h768v2', note='H768 v2 training (first job of the day)', max_hold=3 * 3600, timeout=12 * 3600):
-        parent, child = build_init(O / 'init', sha(P.PACK / 'manifest.json'))
-        if not init_checks(parent, child, 'init'): L('ABORT: init gate'); return 1
+    with Lease(R, 'gpu_train', owner='claude-h768v2', note='H768 v2 training', max_hold=3 * 3600, timeout=600 if tonight else 12 * 3600):
+        if not preflight(): L('ABORT: preflight'); return 1
+        if not (O / 'init/checkpoint.pt').exists() or not (run / 'checkpoint.pt').exists():
+            parent, child = build_init(O / 'init', sha(P.PACK / 'manifest.json'))
+            if not init_checks(parent, child, 'init'): L('ABORT: init gate'); return 1
+        else: child = torch.load(O / 'init/checkpoint.pt', map_location='cpu', weights_only=False)['model']; L('resuming from the saved checkpoint')
         stop = threading.Event(); failed = []
         def watch():
             for e in (1, 5, 10, 20):
                 ck = run / f'epoch-{e:02d}.pt'
+                if (O / f'check-epoch{e:02d}.json').exists(): continue
                 while not ck.exists():
                     if stop.wait(10): return
                 time.sleep(5); torch.set_num_threads(1)
                 if not trained_check(ck, child, f'epoch{e:02d}'):
-                    failed.append(e)
+                    failed.append(e); (O / 'GATE_FAILED').write_text(str(e))
                     q = "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object { $_.CommandLine -match 'h768v2' -and $_.CommandLine -match 'nnue_train_fast' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
                     subprocess.run(['powershell', '-NoProfile', '-Command', q], capture_output=True, creationflags=0x08000000); return
-        t = threading.Thread(target=watch); t.start()
+        if (O / 'GATE_FAILED').exists(): L('ABORT: an earlier gate failed; needs investigation'); return 1
+        t = threading.Thread(target=watch); t.start(); L('training starts')
         try: P.guarded('train-h768v2', trainer_cmd(P.PACK, run, O / 'init', 20, 16384, 'cuda') + ['--owner-approved-gpu', '--checkpoint-every', '1000'])
         except SystemExit as e: L(str(e))
         finally:
-            time.sleep(20); stop.set(); t.join(timeout=300)
-        if failed or not (run / 'epoch-20.pt').exists(): L(f'H768 v2 stopped: gate failed at epoch {failed}' if failed else 'H768 v2 did not finish'); return 1
-        P.export(run, O / 'h768v2.bnn')
-    spec = dict(id='h768v2-vs-h512', cand=str(P.ENGINE), base=str(P.ENGINE), net=str(O / 'h768v2.bnn'), cand_opts=[], base_opts=[f'EvalFile={CTRL}'])
-    with Lease(R, 'cpu_fixed', units=pl.CONC, owner='match-h768v2', note='H768 v2 vs H512 control, fixed 25k', max_hold=2 * 3600, timeout=12 * 3600):
-        op = (R / 'n7/openings-rand8-6000.txt').read_text().split('\n'); (O / 'open.txt').write_text('\n'.join(op[1000:2000]) + '\n')
-        r = pl.sprt(O, 'fixed25k', spec, ['--nodes', '25000', '--min-pairs', '1000', '--no-sprt-stop'], O / 'open.txt', 1000, pl.CONC, guard=False)
-    L('fixed: ' + (r['line'] if r else 'no final line'))
-    import re
-    m = re.search(r'\[([+-][\d.]+), ', r['line']) if r else None
-    if not m or float(m[1]) <= -10: L('done: no time-control test (fixed result clearly negative or missing)'); return 0
-    with Lease(R, 'cpu_tc', owner='claude-h768v2-tc', note='H768 v2 vs H512 control TC', max_hold=8 * 3600, timeout=24 * 3600):
-        op = (R / 'n7/openings-final-3000.txt').read_text().split('\n'); (O / 'open-tc.txt').write_text('\n'.join(op[1400:2000]) + '\n')
-        r = pl.sprt(O, 'tc10', spec, ['--tc', '10+0.1', '--elo0', '0', '--elo1', '5'], O / 'open-tc.txt', 600, 8, guard=False)
-    L('tc: ' + (r['line'] if r else 'no final line')); L('done'); return 0
+            time.sleep(8)
+            done = (run / 'epoch-20.pt').exists()
+            if done:
+                for _ in range(60):
+                    if (O / 'check-epoch20.json').exists() or failed: break
+                    time.sleep(3)
+            stop.set(); t.join(timeout=120)
+    if (run / 'config.json').exists(): same_control(json.loads((run / 'config.json').read_text()))
+    if failed: L(f'stopped: gate failed at epoch {failed}'); return 1
+    if done: finish(run); return 0
+    L('not finished: checkpoint saved, the 09:00 runner continues')
+    if tonight:
+        lock.unlink(missing_ok=True)
+        subprocess.Popen([str(W / 'pytorch-v05-cu132/Scripts/pythonw.exe'), str(Path(__file__))], cwd=str(W), creationflags=0x08000000)
+    return 0
 if __name__ == '__main__': sys.exit(pretest() if '--pretest' in sys.argv else main())

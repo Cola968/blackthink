@@ -177,36 +177,60 @@ def day():
             else: time.sleep(600)
         except TimeoutError: time.sleep(60)
         except Exception as e: L(f'ERROR {e!r}'); time.sleep(600)
+def pid_runs(pid):
+    h = ctypes.windll.kernel32.OpenProcess(0x1000, False, int(pid))
+    if not h: return False
+    code = ctypes.c_ulong(); ctypes.windll.kernel32.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code)); ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(h)); return code.value == 259
+def done_job(i): f = Q / i / 'status.json'; return f.exists() and 'verdict' in jr(f)
+def night_pick(jobs):
+    """first job that is not finished and whose entry condition is decided; a job with a failed condition is closed as skipped"""
+    for j in jobs:
+        if done_job(j['id']): continue
+        req = j.get('requires')
+        if req:
+            if not done_job(req['job']): continue
+            m = re.search(r'\[([+-][\d.]+), ', jr(Q / req['job'] / 'status.json').get('line', ''))
+            if not m or float(m[1]) <= req['lower_bound_above']:
+                (Q / j['id']).mkdir(exist_ok=True); jw(Q / j['id'] / 'status.json', dict(verdict='skipped', line=f"entry condition not met ({req['job']} lower bound {m[1] if m else 'missing'})")); L(f"night {j['id']}: skipped, entry condition not met"); continue
+        return j
+    return None
 def night():
-    L('night runner started')
+    L('night runner started'); (Q / 'night.pid').write_text(str(os.getpid()))
     while True:
         now = dt.datetime.now(); t = now.time()
         if (Q / 'STOP').exists(): return
-        if n7_away.active() or not (t >= dt.time(22, 20) or t < dt.time(8, 30)): time.sleep(300); continue   # away window: the autopilot owns the nights
+        if n7_away.active() or not (t >= dt.time(22, 20) or t < dt.time(8, 30)): time.sleep(60); continue   # away window: the autopilot owns the nights
         end = now.replace(hour=8, minute=40, second=0, microsecond=0)
         if end <= now: end += dt.timedelta(days=1)
-        jobs = [j for j in jl(Q / 'night.jsonl') if not (Q / j['id'] / 'status.json').exists() or 'verdict' not in jr(Q / j['id'] / 'status.json')]
-        if not jobs: time.sleep(600); continue
-        j = jobs[0]; d = Q / j['id']; d.mkdir(exist_ok=True)
+        j = night_pick(jl(Q / 'night.jsonl'))
+        if not j: time.sleep(600); continue
+        d = Q / j['id']; d.mkdir(exist_ok=True)
+        if ps("@(Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | Where-Object { $_.CommandLine -match 'sprt\\.py' }).Count") not in ('0', ''): L('night: another match process is still running, waiting'); time.sleep(120); continue
         lk = nl.acquire(str(R), 'cpu_tc', owner='night-tc', note=j['id'], timeout=60, pid=os.getpid())
         if not lk:
             # a night-suspended trainer keeps its gpu_train lease: then run without a lease, but only if nothing else is active
             other = [x for x in nl._leases(nl._dirs(str(R))) if x['kind'] != 'gpu_train']
-            if other or gpu()[0] >= 10 or ps("@(Get-Process blackthink,bt_selfplay -ErrorAction SilentlyContinue).Count") != '0': time.sleep(300); continue
+            if other or gpu()[0] >= 10 or ps("@(Get-Process blackthink,engine,bt_selfplay -ErrorAction SilentlyContinue).Count") != '0': time.sleep(120); continue
+        r = None; err = None
         try:
-            sh = lambda p: subprocess.run(['git', '-C', str(W / p), 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+            sh = lambda p: subprocess.run(['git', '-C', str(W / p), 'rev-parse', 'HEAD'], capture_output=True, text=True, creationflags=NOWIN).stdout.strip()
             jw(d / 'manifest.json', dict(job=j, started=time.strftime('%F %T'), sha={k: sha(j[k]) for k in ('cand', 'base', 'net')}, tools_commit=sh('bt-nr'), concurrency=2))
             op = NIGHT_OPEN.read_text().split('\n'); (d / 'openings.txt').write_text('\n'.join(x for x in op if x) + '\n')
-            hb = None
             if lk:
                 import threading
                 stop = threading.Event()
                 def beat():
                     while not stop.wait(20): nl.heartbeat(str(R), 'cpu_tc', os.getpid())
                 threading.Thread(target=beat, daemon=True).start()
-            r = sprt(d, 'tc', j, ['--tc', j['tc'], '--elo0', str(j['elo0']), '--elo1', str(j['elo1'])], d / 'openings.txt', j['max_pairs'], 2, guard=False, deadline=end)
+            extra = ['--nodes', str(j['nodes']), '--no-sprt-stop', '--min-pairs', str(j['max_pairs']), '--elo0', str(j['elo0']), '--elo1', str(j['elo1'])] if 'nodes' in j else ['--tc', j['tc'], '--elo0', str(j['elo0']), '--elo1', str(j['elo1'])]
+            r = sprt(d, 'tc', j, extra, d / 'openings.txt', j['max_pairs'], 2, guard=False, deadline=end)
             if lk: stop.set()
             if r: jw(d / 'status.json', dict(r, verdict='H1' if 'H1' in r['line'] else 'H0' if 'H0' in r['line'] else 'undecided', finished=time.strftime('%F %T'))); L(f"night {j['id']}: {r['line']}")
+        except Exception as e: err = repr(e)
         finally:
             if lk: nl.release(str(R), 'cpu_tc', os.getpid())
+        if not r and dt.datetime.now() < end:   # not the morning deadline: a crash or a missing result; bounded retry, the sprt state file keeps finished pairs
+            f = d / 'attempts'; n = int(f.read_text()) + 1 if f.exists() else 1; f.write_text(str(n)); L(f"night {j['id']}: attempt {n} ended without result ({err})")
+            if n >= 2: jw(d / 'status.json', dict(verdict='failed', line=f'two attempts without result: {err}'))
+            time.sleep(60)
 if __name__ == '__main__': {'day': day, 'night': night}[sys.argv[1]]()

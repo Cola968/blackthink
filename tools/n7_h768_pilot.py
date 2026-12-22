@@ -45,6 +45,7 @@ def stability(name):
         L(f'{name} stability: {len(rows)} s, after warm-up mean {sum(t) / len(t):.1f} C, max {max(t):.0f} C, {over} s at >= 75 C, power {sum(r[1] for r in hot) / len(hot):.0f} W, limit {max(r[2] for r in hot):.0f} W; '
           + ('PASS (>= 30 min, always below 75 C)' if len(rows) >= 1800 and not over else 'below 30 min' if len(rows) < 1800 else 'target 75 C NOT held'))
     except Exception as e: L(f'{name} stability: not evaluated {e!r}')
+STOP_AT = dt.time(21, 50)
 def guarded(name, cmd):
     """trainer with GPU protection: >= 80 C suspended until < 72 C, >= 83 C or unreadable temperature = stopped"""
     ok, msg = n7_power.check(); L(f'{name}: {msg}')
@@ -62,7 +63,7 @@ def guarded(name, cmd):
                     shutil.copyfile(ck, out_dir / 'checkpoint.backup.tmp')
                     if valid_ck(out_dir / 'checkpoint.backup.tmp'): os.replace(out_dir / 'checkpoint.backup.tmp', out_dir / 'checkpoint.backup.pt')
                 except OSError: pass
-            if not n7_away.active() and dt.time(21, 50) <= dt.datetime.now().time():   # night mode: stop cleanly, resume tomorrow from the checkpoint
+            if not n7_away.active() and STOP_AT <= dt.datetime.now().time():   # night mode: stop cleanly, resume tomorrow from the checkpoint
                 for q in reversed(pl.tree(p.pid)): subprocess.run(['taskkill', '/F', '/PID', str(q)], capture_output=True, creationflags=NOWIN)
                 raise SystemExit(f'ABORT: {name} too late for today (night mode), checkpoint kept')
             time.sleep(2); temp = pl.gpu()[1]; blind = blind + 1 if not 1 <= temp <= 120 else 0; peak = max(peak, temp)

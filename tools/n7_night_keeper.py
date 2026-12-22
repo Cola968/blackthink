@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Night keeper (owner 2026-12-22): restarts the night runner if it dies (at most 3 times, only when no match process is left) and writes
+MORGENBERICHT-lokal.md at 08:45 from the result files - without Claude. Quiet: one cheap process check every 2 min."""
+import ctypes, datetime as dt, json, os, subprocess, sys, time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+import n7_pipeline as pl
+W, R, Q = pl.W, pl.R, pl.Q; NOWIN = 0x08000000
+def L(m): open(Q / 'keeper.log', 'a', encoding='utf-8').write(time.strftime('%F %T ') + m + '\n')
+def read(p, d=''):
+    try: return p.read_text(encoding='utf-8', errors='replace')
+    except OSError: return d
+def report():
+    out = [f"# Morgenbericht (lokal erzeugt, ohne Deutung) {time.strftime('%F %T')}", '', '## Nachtwarteschlange', '', '| Auftrag | Stand | Ergebniszeile (W/D/L, Elo, 95-%-KI, Forfeits) |', '|---|---|---|']
+    for l in read(Q / 'night.jsonl').splitlines():
+        if not l.strip(): continue
+        j = json.loads(l); d = Q / j['id']; s = json.loads(read(d / 'status.json', '{}') or '{}')
+        last = [x for x in read(d / 'tc.log').splitlines() if x.startswith(('pairs', 'final:'))]
+        out.append(f"| {j['id']} | {s.get('verdict', 'offen (Zwischenstand gesichert)' if last else 'nicht begonnen')} | {s.get('line') or (last[-1] if last else '')} |")
+    v = R / 'n7/h768v2'; out += ['', '## H768 v2', '', f"Training abgeschlossen: {(v / 'TRAINED').exists()} | Gate fehlgeschlagen: {(v / 'GATE_FAILED').exists()}", '', '```'] + [x[:400] for x in read(v / 'run.log').splitlines() if 'pretest' not in x][-25:] + ['```']
+    rows = [x.split(',') for x in read(R / 'resources.csv').splitlines()[1:] if x[:10] >= time.strftime('%F', time.localtime(time.time() - 14 * 3600))]
+    if rows:
+        f = lambda i: [float(r[i]) for r in rows if len(r) > i and r[i].replace('.', '', 1).isdigit()]
+        out += ['', '## Ressourcen (letzte Aufzeichnungen)', '', f"RAM frei min {min(f(1)):.1f} GB | zugesichert max {max(f(2)):.1f} GB | Platte frei min {min(f(4)):.0f} GB | VRAM max {max(f(5)):.0f} MiB | GPU max {max(f(6)):.0f} C"]
+    out += ['', '## Probleme (Protokolle)', '', '```'] + [x[:250] for x in (read(Q / 'keeper.log') + '\n' + read(Q / 'pipeline.log')).splitlines() if any(k in x for k in ('attempt', 'skipped', 'restart', 'waiting', 'ERROR'))][-12:] + ['```']
+    (W / 'gen2-run/MORGENBERICHT-lokal.md').write_text('\n'.join(out) + '\n', encoding='utf-8')
+def main():
+    lock = Q / 'keeper.pid'
+    try:
+        old = int(lock.read_text())
+        if old != os.getpid() and pl.pid_runs(old): return 0
+    except (OSError, ValueError): pass
+    lock.write_text(str(os.getpid())); L('keeper started'); restarts = 0; reported = None
+    while not (Q / 'STOP').exists():
+        now = dt.datetime.now(); t = now.time()
+        if t >= dt.time(22, 20) or t < dt.time(8, 30):
+            try: alive = pl.pid_runs(int((Q / 'night.pid').read_text()))
+            except (OSError, ValueError): alive = False
+            if not alive and pl.night_pick(pl.jl(Q / 'night.jsonl')):
+                left = pl.ps("@(Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | Where-Object { $_.CommandLine -match 'sprt\\.py' }).Count")
+                if left == '0' and restarts < 3:
+                    restarts += 1; L(f'night runner not alive: restart {restarts} of 3'); subprocess.Popen([str(W / 'pytorch-v05-cu132/Scripts/pythonw.exe'), str(W / 'bt-nr/tools/n7_pipeline.py'), 'night'], cwd=str(W), creationflags=NOWIN)
+        if dt.time(8, 45) <= t < dt.time(9, 30) and reported != now.date(): report(); reported = now.date(); L('morning report written')
+        time.sleep(120)
+    return 0
+if __name__ == '__main__':
+    if '--report' in sys.argv: report()
+    else: sys.exit(main())

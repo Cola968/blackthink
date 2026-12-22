@@ -37,7 +37,7 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 | W2 | H768-Pilot, danach H640/H1024 | geplant | beide | W1 | 2 | GPU, NPS-Fenster | gleiche Daten/Schritte, TC-Gewinn trotz NPS-Verlust | Gradiententest, Rezept (A3-Übergabe liegt vor) |
 | S1 | Lazy Accumulator | implementiert, ungetestet | Codex | eigenes Fenster | 3 | Korrektheit, dann NPS | Parität, NPS-Gewinn | Lease nach W1 |
 | S2 | Staged MovePicker | implementiert, ungetestet (Vorgänger durchgefallen) | Codex | OVERDRIVE | 3 | 100-Stellungs-Parität, NPS | bitgleich + schneller | Head `07d75703` prüfen |
-| S3 | TT / Rule50-Risiko (schriftliches Codex-Review offen) | geplant | Codex | – | 2 | Review vor finalem Release | Befund dokumentiert | Review anfordern |
+| S3 | TT / Rule50-Risiko: Codex-Befund 21.12. 22:21 (normale Einträge bei niedriger Uhr ohne Restuhr-Schutz wiederverwendbar; statisch, **nicht reproduziert**) | geplant, Test NOT RUN | Codex (Befund), Claude (Test) | eigenes TT-Regressionsfenster, Freigabe | 2 | Regressionstest; `ADVANCED-SEARCH-AUDIT.md` im Lazy-Branch (`85583cb7`), Branch-Stand `test_tt_halfmove.cpp` | Befund reproduziert oder widerlegt, vor finalem Release | Fenster anfragen; Fenster A nicht erweitern |
 | S4 | Adaptive LMR, LMR 175 vs 225, weitere Suche | geplant | Codex/Claude | CPU-Fenster | 3 | SPRT + TC | H1 und TC nicht negativ | Testplan `N7-SEARCH-TEST-PLAN.md` |
 | S5 | History: PawnHist (fixed +8,5 H1), CaptHist/ContHist unklar, ProbCut unklar, LowPlyHist verworfen | in Validierung | Claude | OVERDRIVE | 2 | TC offen | Kombination als Ganzes gemessen | `n7_conthist_confirm` wartet auf Freigabedatei |
 | S6 | OVERDRIVE 0.7.0-Kandidat vs 0.6.0 (Regression bestanden) | in Validierung | Claude | S5 | 2 | perft, UCI, Determinismus, NNUE-Parität, Matt, Zeit; fixed, TC, 120+1, extern | alle Stufen bestanden; keine Veröffentlichung ohne Freigabe | direkte Vergleiche |
@@ -51,6 +51,8 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 | S14 | SIMD/Cache-Optimierungen | geplant | beide | Profil | 3 | NPS + Parität | bitgleich + schneller | Profil erstellen |
 | S15 | DNA-Spielstilanalyse | A11W-Bericht vorhanden | Claude | K1 | 5 | – | Bericht | für AVG3 wiederholen |
 | S16 | Endspielqualität, Syzygy (Download nur mit Freigabe) | geplant | Claude | K1 | 3 | Analyse | Befund | Endspielauswertung der Kalibrierung |
+| S17 | Ältere Suchkandidaten: CorrHist (+1,3, unklar), CorrExcl, BadCaptOrder, LmrHist + HistGravity, RootEffortOrder, SEE-Umwandlungs-Guard; Codex-Dokumente Search-Scaling-Campaign und Search-Trace | Stand je Kandidat zu klären | Codex/Claude | OVERDRIVE | 4 | SPRT + TC | H1 und TC nicht negativ | Bestandsaufnahme je Branch |
+| S18 | Sättigungsmatrix (`docs/V0.7/NNUE-SATURATION-MATRIX.md`, Codex-Branch) mit Nachtergebnissen nachführen | geplant | Claude | K1, G16 | 4 | – | Matrix aktuell | nach Gen16 |
 | R1 | Release 0.6.0: 120+1, skalarer NNUE-Test, Ähnlichkeits-Audit, Lizenz, Paketintegrität | geplant/blockiert | Claude | Fenster, Besitzer | 2 | 120+1 | 0 Forfeits/Crashes | ab 09:20 |
 | R2 | CCRL-Einreichung | verschoben (Besitzer) | Besitzer | – | – | – | Freigabe | – |
 | Q1 | Bestätigungsläufe (a16c0/a13c0, AVG3/a16c0, a16c0/a14c0) | blockiert (`n7/night/HALT`) | Claude | CPU-Fenster | 3 | 3 × 3000 Paare | SPRT | neu einplanen |
@@ -61,6 +63,8 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 
 ## 3. Forschung Trainingsdaten (kein Großlauf; 10 Mrd. bleibt Fernziel)
 **Zentrales Ziel: 30.000–35.000 hochwertige, möglichst unabhängige, nutzbare Positionen/s** (heute **M** 3.258; also 9–11×). Dafür gibt es noch **keinen belegten Weg**. Gewinne werden nie multipliziert, nur als Ganzes gemessen.
+
+Das frühere Turbo-Ziel (400–600 Partien/s, Theorie bis 1.000/2.000) ist durch das Positionsziel abgelöst, aber nicht gestrichen: Analyse und Benchmarkmatrix stehen im Audit, Teil 2.
 
 ### D1 Skalierungsexperiment (höchste Priorität der Datenforschung)
 - H512; 12,5 / 25 / 50 / 100 / 150 Mio. Verschachtelte Stichproben, gezogen **nach Partien**, gleiche Mischung der Generationen.

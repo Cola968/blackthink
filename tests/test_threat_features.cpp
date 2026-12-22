@@ -49,6 +49,8 @@ int main() {
   t = extract_threat_reference(p);
   check(t.legal_capture_victims[WHITE] == 0 && t.legal_capture_victims[BLACK] == 0,
         "start position has no legal capture target");
+  check(t.square_flags[19] & ThreatWhiteGeometric,
+        "compact field map retains a geometric attack on empty d3");
   check(t.enemy_attacked_king_ring[WHITE] <= 8 && t.enemy_attacked_king_ring[BLACK] <= 8,
         "king-ring attack counts are bounded");
 

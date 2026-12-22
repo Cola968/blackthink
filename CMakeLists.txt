@@ -23,6 +23,9 @@ enable_testing()
 
 add_test(NAME nnue_expand COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_nnue_expand.py)
 
+add_executable(test_pairwise_multiply tests/test_pairwise_multiply.cpp research/pairwise_multiply.cpp)
+add_test(NAME pairwise_multiply COMMAND test_pairwise_multiply)
+
 # These tests can launch matches, training, or data generation. Enable only under a valid resource lease.
 option(BT_ENABLE_RESOURCE_TESTS "Register SPRT, NNUE-training, and native-datagen CTests" OFF)
 add_executable(test_perft tests/test_perft.cpp)

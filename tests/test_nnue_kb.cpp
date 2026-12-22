@@ -289,7 +289,11 @@ static void test_lazy_parity() {
             "lazy parity fixture serializes with the compatible BT-A3 header H" + std::to_string(H));
       check(net->mirrored && net->num_features == nnue::NUM_FEATURES_KB && net->hidden == H,
             "lazy parity fixture loads as mirrored king-bucket network H" + std::to_string(H));
-      check(lazy_sequence_matches(net, castle_fen, {"e1g1"}), "lazy/eager castling parity H" + std::to_string(H));
+      check(lazy_sequence_matches(net, castle_fen, {"e1g1"}), "lazy/eager white king-side castling parity H" + std::to_string(H));
+      check(lazy_sequence_matches(net, castle_fen, {"e1c1"}), "lazy/eager white queen-side castling parity H" + std::to_string(H));
+      const char* black_castle_fen = "r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1";
+      check(lazy_sequence_matches(net, black_castle_fen, {"e8g8"}), "lazy/eager black king-side castling parity H" + std::to_string(H));
+      check(lazy_sequence_matches(net, black_castle_fen, {"e8c8"}), "lazy/eager black queen-side castling parity H" + std::to_string(H));
       check(lazy_sequence_matches(net, ep_fen, {"e5d6"}), "lazy/eager en-passant parity H" + std::to_string(H));
       for (const char* suffix : {"q", "r", "b", "n"})
         check(lazy_sequence_matches(net, promo_fen, {std::string("a7a8") + suffix}),

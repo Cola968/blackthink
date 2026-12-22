@@ -6,6 +6,7 @@
 using namespace bt;
 using namespace bt::research;
 static int failures = 0;
+static PawnDeltaStatsByKind all_delta_stats{};
 static void check(bool ok, const char* message) {
   if (!ok) { ++failures; std::printf("FAIL: %s\n", message); }
 }
@@ -31,9 +32,8 @@ static bool one_move_roundtrip(const char* fen, const char* move_text) {
   Undo u;
   p.make(m, u);
   const PawnTransitionKind kind = classify_pawn_transition(before, p, m);
-  PawnDeltaStatsByKind stats{};
-  record_pawn_feature_delta(before, p, kind, PawnPairEncoding::Count, stats);
-  const bool diagnostic_ok = stats[static_cast<int>(kind)].transitions == 1;
+  record_pawn_feature_delta(before, p, kind, PawnPairEncoding::Count, all_delta_stats);
+  const bool diagnostic_ok = all_delta_stats[static_cast<int>(kind)].transitions > 0;
   acc.apply(p);
   if (!diagnostic_ok || !parity(acc, p) || !compact_parity(p)) return false;
   p.unmake(m, u);
@@ -43,15 +43,19 @@ static bool one_move_roundtrip(const char* fen, const char* move_text) {
 int main() {
   Position semantic;
   check(semantic.set_fen("7k/8/8/8/8/8/P1P5/K7 w - - 0 1"), "isolated/passed pawn FEN accepted");
+  check(compact_parity(semantic), "isolated/passed position compacts losslessly");
   check(tag_count(semantic, WHITE, PAWN_ISOLATED, 1) == 2, "isolated tag distinguishes both isolated pawns");
   check(tag_count(semantic, WHITE, PAWN_PASSED, 1) == 2, "passed tag distinguishes unobstructed pawns");
   check(semantic.set_fen("7k/8/8/8/8/P7/P7/K7 w - - 0 1"), "doubled pawn FEN accepted");
+  check(compact_parity(semantic), "doubled position compacts losslessly");
   check(tag_count(semantic, WHITE, PAWN_DOUBLED, 1) == 1 && tag_count(semantic, WHITE, PAWN_DOUBLED, 2) == 1,
         "doubled tag marks both pawns on the file");
   check(semantic.set_fen("7k/8/8/8/8/1P6/P7/K7 w - - 0 1"), "pawn chain FEN accepted");
+  check(compact_parity(semantic), "chain position compacts losslessly");
   check(tag_count(semantic, WHITE, PAWN_CHAINED, 1) == 1 && tag_count(semantic, WHITE, PAWN_CHAINED, 2) == 1,
         "chain tag marks both connected pawns");
   check(semantic.set_fen("7k/8/8/8/8/p7/P7/K7 w - - 0 1"), "blocked pawn FEN accepted");
+  check(compact_parity(semantic), "blocked position compacts losslessly");
   check(tag_count(semantic, WHITE, PAWN_BLOCKED, 1) == 1 && tag_count(semantic, WHITE, PAWN_PASSED, 1) == 0,
         "enemy pawn directly ahead marks blockade and prevents passed status");
 
@@ -95,8 +99,8 @@ int main() {
   p.make_null(null_undo);
   acc.apply(p);
   PawnDeltaStatsByKind null_stats{};
-  record_pawn_feature_delta(p, p, PawnTransitionKind::NullMove, PawnPairEncoding::Count, null_stats);
-  check(null_stats[static_cast<int>(PawnTransitionKind::NullMove)].transitions == 1,
+  record_pawn_feature_delta(p, p, PawnTransitionKind::NullMove, PawnPairEncoding::Count, all_delta_stats);
+  check(all_delta_stats[static_cast<int>(PawnTransitionKind::NullMove)].transitions == 1,
         "diagnostic can record a null move separately");
   check(parity(acc, p) && compact_parity(p), "null move preserves color-relative pawn features");
   p.unmake_null(null_undo);
@@ -114,7 +118,10 @@ int main() {
     if (!legal.n) break;
     const Move m = legal.m[next() % std::uint64_t(legal.n)];
     moves[made] = m;
-    p.make(m, undos[made++]);
+    const Position before = p;
+    p.make(m, undos[made]);
+    record_pawn_feature_delta(before, p, classify_pawn_transition(before, p, m), PawnPairEncoding::Count, all_delta_stats);
+    ++made;
     acc.apply(p);
     if (!parity(acc, p) || !compact_parity(p)) { check(false, "incremental and compact features match reference after fixed-seed make"); break; }
   }
@@ -123,6 +130,11 @@ int main() {
     p.unmake(m, undos[made]);
     acc.apply(p);
     if (!parity(acc, p) || !compact_parity(p)) { check(false, "incremental and compact features match reference after fixed-seed unmake"); break; }
+  }
+  for (int k = 0; k < static_cast<int>(PawnTransitionKind::Count); ++k) {
+    const PawnDeltaStats& s = all_delta_stats[k];
+    if (s.transitions) std::printf("delta kind %d: transitions=%llu mean_bins=%.3f max_bins=%u\n", k,
+      static_cast<unsigned long long>(s.transitions), s.average_changed_bins(), unsigned(s.max_changed_bins));
   }
   std::printf(failures ? "%d pawn-pair checks failed\n" : "all pawn-pair checks passed\n", failures);
   return failures ? 1 : 0;

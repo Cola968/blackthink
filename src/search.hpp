@@ -52,6 +52,9 @@ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_
   return stage + mvv_score + history_bonus;
 }
 // Applied after both integer and fractional LMR calculations and all modifiers.
+constexpr int complexity_lmr_reduction(int reduction, int tactical_moves, int threshold) noexcept {
+  return reduction > 0 && tactical_moves >= threshold ? reduction - 1 : reduction;
+}
 constexpr int diagnostic_lmr_reduction(int reduction, bool no_lmr) noexcept {
   return no_lmr ? 0 : reduction;
 }
@@ -125,6 +128,8 @@ struct SearchParams {
   int cont4 = 0;         // optional 4-ply continuation-history source, default off; requires ContHist
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
+  int complexity_lmr = 0;          // reduce one ply less in nodes with multiple tactical alternatives, default off
+  int complexity_lmr_threshold = 3;
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.

@@ -86,7 +86,6 @@ int relation_feature(Color attacker, Color pov, PieceType attacker_type, PieceTy
 ThreatReference extract_threat_reference(Position pos) {
   ThreatReference out;
   const U64 white_pins = pos.absolute_pins(WHITE), black_pins = pos.absolute_pins(BLACK);
-  const U64 pinned[2] = {white_pins, black_pins};
   for (int target = 0; target < 64; ++target) {
     const int victim = pos.piece_on(target);
     if (victim == NO_PIECE) continue;

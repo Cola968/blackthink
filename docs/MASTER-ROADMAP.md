@@ -59,10 +59,11 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 | S16 | Endspielqualität, Syzygy (Download nur mit Freigabe) | geplant | Claude | K1 | 3 | Analyse | Befund | Endspielauswertung der Kalibrierung |
 | S17 | Ältere Suchkandidaten: CorrHist (+1,3, unklar), CorrExcl, BadCaptOrder, LmrHist + HistGravity, RootEffortOrder, SEE-Umwandlungs-Guard; Codex-Dokumente Search-Scaling-Campaign und Search-Trace | Stand je Kandidat zu klären | Codex/Claude | OVERDRIVE | 4 | SPRT + TC | H1 und TC nicht negativ | Bestandsaufnahme je Branch |
 | S18 | Sättigungsmatrix (`docs/V0.7/NNUE-SATURATION-MATRIX.md`, Codex-Branch) mit Nachtergebnissen nachführen | geplant | Claude | K1, G16 | 4 | – | Matrix aktuell | nach Gen16 |
-| S19 | **Sättigungsfrage H512 (Besitzer 22.12.):** Grenze durch Netzgröße, Rezept oder Datenqualität? Stufe 1: vorhandene Verlustkurven und Gen-Ergebnisse auswerten; Stufe 2: D1 (Datenmenge) und W2 (Netzgröße) bei gleichen Daten; Stufe 3: Labelqualität (tieferer Relabel) als eigener Arm | geplant, Stufe 1 offen | Claude | G16 | 1 | Stufe 1 nur Analyse | Aussage mit Belegen und Grenzen | Stufe 1 heute |
+| S19 | Sättigungsfrage H512: Stufe 1 fertig (`V0.7/H512-SATURATION-STAGE1-2026-12-22.md`): **weder belegt noch ausgeschlossen**, Val-Loss taugt nicht zur Auswahl | in Validierung | Claude | G16 | 1 | Stufe 2/3 | Ursache mit Belegen getrennt | siehe 2b |
 | S20 | GPU-Teacher Durchsatztest (Freigabe 22.12.: 1 h, **nach vollständigem Test Gen16 v2, vor v3**, kein Großlauf); bei vielversprechendem Durchsatz danach kleiner Qualitätsvergleich GPU-Teacher vs Suchlabels | wartet in der Lease-Schlange | Claude | Gen16 v2 | 1 | bis 21:30 | Bericht mit 1e8/1e9/1e10, Bewertungen ≠ akzeptierte Positionen | auswerten |
 | S21 | Suchänderungen getrennt vom Netz: OD vs MD (gleiche FastCheck+PGO-Behandlung, beide Mirror AVG3) | eingereiht: fixed 25k nach OVERDRIVE-TC, TC nach Gen16 (Tagfenster) | Claude | S6 | 2 | 600 Paare fixed, 400 Paare TC | Elo mit KI | abwarten |
 | S22 | H1024 eigenständig untersuchen (nach H768) | geplant | beide | W1, W2 | 2 | GPU, NPS | gleiche Daten/Schritte | – |
+| S23 | Versiegeltes Mess-Set mit tiefen Referenzlabels (nie Training, keine Kalibrierungsdaten) | geplant | Claude | CPU-Fenster | 1 | Labeln | ordnet bekannte SPRT-Ergebnisse richtig | Auswahlregel festlegen |
 | R1 | Release 0.6.0: 120+1, skalarer NNUE-Test, Ähnlichkeits-Audit, Lizenz, Paketintegrität | geplant/blockiert | Claude | Fenster, Besitzer | 2 | 120+1 | 0 Forfeits/Crashes | ab 09:20 |
 | R2 | CCRL-Einreichung | verschoben (Besitzer) | Besitzer | – | – | – | Freigabe | – |
 | Q1 | Bestätigungsläufe (a16c0/a13c0, AVG3/a16c0, a16c0/a14c0) | blockiert (`n7/night/HALT`) | Claude | CPU-Fenster | 3 | 3 × 3000 Paare | SPRT | neu einplanen |
@@ -70,6 +71,15 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 | Q3 | Faktorisierung, Gen15-Tiefe, ORACLE-Volatilitätskopf, REGRET, TIME MACHINE | geplant (ORACLE/REGRET: ChatGPT) | – | – | 5 | – | eigene Kriterien | Dokumente liegen vor |
 | Q4 | Lichess-Bot | pausiert (Besitzerwunsch) | Claude | – | – | – | – | nur auf Zuruf |
 | Q5 | Blackthink Policy / Adaptive Search / Confidence, Roadmap 0.7–1.0 | geplant | – | – | 5 | – | – | – |
+
+## 2b. Zusammengeführte Subagent-Empfehlungen (22.12.), Reihenfolge; keine neuen Freigaben
+1. **S23 Versiegeltes Mess-Set** (für S19, D1, Label-Arm, GPU-Teacher-Qualität, Netzauswahl; ~½ Tag + Labeln). Zuerst.
+2. **Vorhandenes ausreizen** (S19): 12 Mirror-ext-Netze und AVG3 von a16c0 testen; zweiter Seed als Rauschmaß. Kaum GPU.
+3. **W1 → W2/D1:** nach bestandenem A3-Wide 2×2 {H512,H768}×{25,100 Mio}; Label-Arm 2,5k vs 10k (~11 Mio; der 200k-Pilot ist dafür zu klein).
+4. **Ziele verbessern, je eine Änderung** (H): Score/Ergebnis-Kalibrierung je Generation, Verlustexponent 2,0 vs ~2,5; GPU-Teacher erst, wenn sein Fehler gegen die tiefe Referenz kleiner ist als der der 2,5k-Labels.
+5. **Tempo** (mit Codex): Lazy Accumulator (S1; `push` aktualisiert heute immer beide Akkumulatoren), Finny-Refresh bündeln.
+Datenpipeline (D5, je bitgleich prüfen; Angaben des Subagents, noch nicht nachgeprüft): Zugfolgen/Scores je Halbzug mitschreiben (BTD hat keine Rochade-/EP-/Uhrfelder); Zählung verworfener Suchen (Schach, |Score|>1000) vor billigerem Budget; Trainer profilieren (0,49 Mio Zeilen/s); TT je Partie wiederverwenden; Deduplizierung vor >1 Mrd. neu entwerfen (SQLite würde ≥80 GB brauchen, A).
+Zurückgestellt: H2048, Mehrschicht/Pairwise/Sparse, Pawn-Pairs, neue Buckets, neue Optimierer, GPU-Massenlabeling. Threat-Features nur als kleiner Vorversuch nach H768 (S9).
 
 ## 3. Forschung Trainingsdaten (kein Großlauf; 10 Mrd. bleibt Fernziel)
 **Zentrales Ziel: 30.000–35.000 hochwertige, möglichst unabhängige, nutzbare Positionen/s** (heute **M** 3.258; also 9–11×). Dafür gibt es noch **keinen belegten Weg**. Gewinne werden nie multipliziert, nur als Ganzes gemessen.

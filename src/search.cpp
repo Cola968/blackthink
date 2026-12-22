@@ -560,7 +560,9 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       if (std::find(limits_.searchmoves.begin(), limits_.searchmoves.end(), m) != limits_.searchmoves.end()) f.add(m);
     if (f.n) l = f;
   }
-
+  int tactical_alternatives = 0;
+  if (params.complexity_lmr)
+    for (Move m : l) if (m.is_capture() || m.is_promo()) ++tactical_alternatives;
 
   // Razoring: hopeless at the horizon -> confirm with quiescence search.
   if (params.razor && !has_excl && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
@@ -729,6 +731,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     // Apply shared post-calculation modifiers once, after either integer or fractional LMR.
     r = detail::finalize_lmr_reduction(r, params.threat_lmr, threat_move,
                                        params.guard_root_lmr, ply == 0, params.diag_no_lmr);
+    if (params.complexity_lmr)
+      r = detail::complexity_lmr_reduction(r, tactical_alternatives, params.complexity_lmr_threshold);
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];

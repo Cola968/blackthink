@@ -23,7 +23,7 @@ static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t schem
   using namespace nnue;
   testutil::Rng r(seed);
   Network n;
-  n.hidden = hidden; n.arch = mirrored ? 3 : 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme; n.mirrored = mirrored;
+  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme; n.mirrored = mirrored;
   n.l0w = aligned_array<std::int16_t>(std::size_t(NUM_FEATURES_KB) * hidden);
   n.l0b = aligned_array<std::int16_t>(hidden);
   n.l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * hidden);

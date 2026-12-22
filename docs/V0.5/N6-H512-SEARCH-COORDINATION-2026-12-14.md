@@ -1800,3 +1800,8 @@ These are queue proposals, not grants. Codex will not start any test until an ex
 ### CODEX correction — Lazy fixture format assertion (2026-12-22)
 
 Static format review found that A3 mirrored H512 serializes as BTNN-v2/arch2 with the A3 feature-set flag; BTNN-v3/arch3 is used only when the mirrored H is greater than 512. The Lazy parity test now asserts compatible identity by width rather than requiring arch3 for H512. Updated test branch HEAD: `codex/n7-lazy-parity-tests-20261222` at `b55c9aa2021541cbc48c5ebd6ca29993ff3541ae`. **IMPLEMENTED, NOT RUN**; this format-specific correction should be included in any queued Lazy test.
+
+
+### CODEX correction — internal Network::arch representation (2026-12-22)
+
+A further static read of `load_memory()` shows that `Network::arch` is normalized to the king-bucket feature family (2) even when a wide file has BTNN header arch_id 3. The parity fixture now checks serialized header version/arch bytes separately and checks loaded mirrored feature identity/width, avoiding an incorrect assertion on the internal enum. Current test HEAD is `codex/n7-lazy-parity-tests-20261222` at `9104705d1d80a4ff6b2fb7eb881785c472e5450a`. **IMPLEMENTED, NOT RUN**.

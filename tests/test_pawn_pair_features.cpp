@@ -31,27 +31,45 @@ static bool one_move_roundtrip(const char* fen, const char* move_text) {
   const Position before = p;
   Undo u;
   p.make(m, u);
-  const PawnTransitionKind kind = classify_pawn_transition(before, p, m);
-  record_pawn_feature_delta(before, p, kind, PawnPairEncoding::Count, all_delta_stats);
-  const bool diagnostic_ok = all_delta_stats[static_cast<int>(kind)].transitions > 0;
-  const CompactPawnDelta delta = build_compact_pawn_delta(before, p, PawnPairEncoding::Count);
-  bool unique_delta = delta.valid && delta.size <= 2 * PAWN_PAIR_FEATURES_COMPACT;
-  for (int i = 0; i < delta.size; ++i)
-    for (int j = i + 1; j < delta.size; ++j)
-      if (delta.entries[i].perspective == delta.entries[j].perspective && delta.entries[i].bin == delta.entries[j].bin)
-        unique_delta = false;
-  acc.apply(p);
-  if (!diagnostic_ok || !parity(acc, p) || !compact_parity(p)) return false;
+  const Position after = p;
+  const PawnTransitionKind kind = classify_pawn_transition(before, after, m);
+  auto& stats = all_delta_stats[static_cast<int>(kind)];
+  const auto transitions_before = stats.transitions;
+  record_pawn_feature_delta(before, after, kind, PawnPairEncoding::Count, all_delta_stats);
+  const bool diagnostic_ok = stats.transitions == transitions_before + 1;
+  acc.apply(after);
+  if (!diagnostic_ok || !parity(acc, after) || !compact_parity(after)) return false;
   p.unmake(m, u);
-  const CompactPawnDelta reverse = build_compact_pawn_delta(p, before, PawnPairEncoding::Count);
-  bool reversible_delta = unique_delta && reverse.valid && reverse.size == delta.size;
-  if (reversible_delta)
-    for (int i = 0; i < delta.size; ++i)
-      reversible_delta = reversible_delta && reverse.entries[i].perspective == delta.entries[i].perspective &&
-                         reverse.entries[i].bin == delta.entries[i].bin &&
-                         reverse.entries[i].count_delta == -delta.entries[i].count_delta;
+  for (auto encoding : {PawnPairEncoding::Count, PawnPairEncoding::Binary, PawnPairEncoding::Saturated2}) {
+    CompactPawnPairCounts expected_before{}, expected_after{};
+    if (!compact_pawn_pair_features(encode_pawn_pair_features(extract_pawn_pair_features(before), encoding), expected_before) ||
+        !compact_pawn_pair_features(encode_pawn_pair_features(extract_pawn_pair_features(after), encoding), expected_after))
+      return false;
+    const auto delta = build_compact_pawn_delta(before, after, encoding);
+    const auto reverse = build_compact_pawn_delta(after, p, encoding);
+    if (!delta.valid || !reverse.valid || reverse.size != delta.size ||
+        delta.size > 2 * PAWN_PAIR_FEATURES_COMPACT) return false;
+    auto reconstructed = expected_before;
+    for (int i = 0; i < delta.size; ++i) {
+      const auto& d = delta.entries[i];
+      const auto& r = reverse.entries[i];
+      if (d.perspective >= 2 || d.bin >= PAWN_PAIR_FEATURES_COMPACT || !d.count_delta ||
+          r.perspective != d.perspective || r.bin != d.bin || r.count_delta != -d.count_delta)
+        return false;
+      for (int j = i + 1; j < delta.size; ++j)
+        if (d.perspective == delta.entries[j].perspective && d.bin == delta.entries[j].bin)
+          return false;
+      reconstructed[d.perspective][d.bin] += d.count_delta;
+    }
+    if (reconstructed != expected_after) return false;
+    for (int i = 0; i < reverse.size; ++i) {
+      const auto& r = reverse.entries[i];
+      reconstructed[r.perspective][r.bin] += r.count_delta;
+    }
+    if (reconstructed != expected_before) return false;
+  }
   acc.apply(p);
-  return diagnostic_ok && reversible_delta && parity(acc, p) && compact_parity(p) && p.key() == before.key();
+  return parity(acc, p) && compact_parity(p) && p.key() == before.key();
 }
 int main() {
   Position semantic;
@@ -78,7 +96,8 @@ int main() {
   check(one_move_roundtrip("7k/P7/8/8/8/8/8/K7 w - - 0 1", "a7a8b"), "bishop underpromotion");
   check(one_move_roundtrip("7k/P7/8/8/8/8/8/K7 w - - 0 1", "a7a8r"), "rook underpromotion");
   check(one_move_roundtrip("1r5k/P7/8/8/8/8/8/K7 w - - 0 1", "a7b8q"), "capture-promotion updates both pawn sides");
-  check(one_move_roundtrip("1r5k/8/8/8/8/8/8/KR6 w - - 0 1", "b1b8"), "ordinary capture updates pair counts");
+  check(one_move_roundtrip("7k/1p6/8/8/8/8/8/KR6 w - - 0 1", "b1b7"), "ordinary capture of a pawn updates pair counts");
+  check(one_move_roundtrip("1r5k/8/8/8/8/8/8/KR6 w - - 0 1", "b1b8"), "ordinary non-pawn capture preserves pawn counts");
   check(one_move_roundtrip("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1g1"), "kingside castling");
   check(one_move_roundtrip("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1c1"), "queenside castling");
   check(one_move_roundtrip("7k/8/8/8/3K4/8/8/8 w - - 0 1", "d4e4"), "White king crossing d/e mirror boundary");
@@ -108,13 +127,14 @@ int main() {
         delta_stats[static_cast<int>(PawnTransitionKind::PawnMove)].max_changed_bins > 0,
         "diagnostic records changed-bin count for a pawn move");
   check(compact_parity(moved), "277-bin compaction roundtrips after a pawn move");
+  const Position before_null = p;
   Undo null_undo;
   p.make_null(null_undo);
   acc.apply(p);
-  PawnDeltaStatsByKind null_stats{};
-  record_pawn_feature_delta(p, p, PawnTransitionKind::NullMove, PawnPairEncoding::Count, all_delta_stats);
-  check(all_delta_stats[static_cast<int>(PawnTransitionKind::NullMove)].transitions == 1,
-        "diagnostic can record a null move separately");
+  record_pawn_feature_delta(before_null, p, PawnTransitionKind::NullMove, PawnPairEncoding::Count, all_delta_stats);
+  check(all_delta_stats[static_cast<int>(PawnTransitionKind::NullMove)].transitions == 1 &&
+        all_delta_stats[static_cast<int>(PawnTransitionKind::NullMove)].max_changed_bins == 0,
+        "diagnostic can record a real null move with zero changed bins");
   check(parity(acc, p) && compact_parity(p), "null move preserves color-relative pawn features");
   p.unmake_null(null_undo);
   acc.apply(p);

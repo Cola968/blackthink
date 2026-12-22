@@ -60,7 +60,7 @@ def sprt(job_dir, name, spec, extra, openings, pairs, conc, guard=True, deadline
     for side, key in (('--cand-opt', 'cand_opts'), ('--base-opt', 'base_opts')):
         for o in [f"EvalFile={spec['net']}", 'Hash=64'] + spec.get(key, []): c += [side, o]
     c += extra + ['--concurrency', str(conc), '--max-pairs', str(pairs), '--openings', str(openings), '--pgn', str(job_dir / f'{name}.pgn'), '--state', str(job_dir / f'{name}.state.jsonl')]
-    log = job_dir / f'{name}.log'
+    log = job_dir / f'{name}.log'; before = log.stat().st_size if log.exists() else 0   # only this run's output counts
     with open(log, 'a') as f: p = subprocess.Popen(c, stdout=f, stderr=subprocess.STDOUT, cwd=str(W), creationflags=BELOW | NOWIN)
     ref = None; bad = 0; paused = False; idle, total = cpu_times()
     while p.poll() is None:
@@ -77,10 +77,11 @@ def sprt(job_dir, name, spec, extra, openings, pairs, conc, guard=True, deadline
         open(Q / 'monitor.csv', 'a').write(f'{time.strftime("%F %T")},{name},{load:.0f},{g[0]:.0f},{g[1]:.0f},{g[2]:.0f},{ram:.1f},{now_rate or ""},{ref or ""},{int(paused)}\n')
         if not paused and held and (bad >= 4 or g[1] > 82 or ram < 2.5): suspend(p.pid, True); paused = True; L(f'PAUSED {name}: trainer {now_rate} vs {ref} steps/s, GPU {g[1]} C, RAM {ram:.1f} GB')
         elif paused and not held: suspend(p.pid, False); paused = False; bad = 0; L(f'RESUMED {name}')
-    finals = [l for l in log.read_text(errors='replace').splitlines() if l.startswith('final:')]
+    new = log.read_bytes()[before:].decode(errors='replace').splitlines()
+    finals = [l for l in new if l.startswith('final:')]
     if not finals: return None
     x = re.search(r'pairs\s+(\d+) games.*?Elo ([+-][\d.]+) \[([+-][\d.]+), ([+-][\d.]+)\].*forfeits c/b (\d+)/(\d+)', finals[-1])
-    said = [l for l in log.read_text(errors='replace').splitlines() if l.startswith('verdict:')]   # the SPRT decision is not part of the 'final:' line
+    said = [l for l in new if l.startswith('verdict:')]   # the SPRT decision is not part of the 'final:' line
     v = 'H1' if said and 'H1' in said[-1] else 'H0' if said and 'H0' in said[-1] else 'undecided'
     return dict(verdict=v, line=finals[-1], pairs=int(x[1]), elo=float(x[2]), lo=float(x[3]), hi=float(x[4]), forf=int(x[5]))
 def lease(owner, note):   # jump: while a training holds the GPU the queued timed tests cannot run anyway, so a match need not queue behind them

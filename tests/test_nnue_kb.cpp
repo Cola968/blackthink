@@ -77,8 +77,9 @@ static void test_format() {
   for (int H : {768, 1024}) {
     auto legacy_wide = nnue::serialise(make_kb(H, 5 + H, 0));
     std::string e;
-    check(nnue::load_memory(legacy_wide.data(), legacy_wide.size(), e) == nullptr,
-          "legacy BT-A2 v2 rejects H" + std::to_string(H));
+    const bool rejected = nnue::load_memory(legacy_wide.data(), legacy_wide.size(), e) == nullptr;
+    check(rejected && e.find("invalid hidden size for format version") != std::string::npos,
+          "legacy BT-A2 v2 rejects H" + std::to_string(H) + " at the version-width check");
   }
   // BT-A3 v3 supports widths above H512; test its lower, intermediate and upper boundaries
   // with both output-bucket schemes instead of constructing unsupported wide v2 fixtures.
@@ -101,13 +102,17 @@ static void test_format() {
     auto wide = nnue::serialise(make_kb(528, 91, 0, true));
     wide[20] = 0; wide[21] = 2; wide[22] = 0; wide[23] = 0;  // 512
     std::string e;
-    check(nnue::load_memory(wide.data(), wide.size(), e) == nullptr, "BT-A3 v3 rejects H512 at the lower format boundary");
+    const bool rejected = nnue::load_memory(wide.data(), wide.size(), e) == nullptr;
+    check(rejected && e.find("invalid hidden size for format version") != std::string::npos,
+          "BT-A3 v3 rejects H512 at the lower format boundary");
   }
   {
     auto wide = nnue::serialise(make_kb(1024, 92, 0, true));
     wide[20] = 0x10; wide[21] = 0x04; wide[22] = 0; wide[23] = 0;  // 1040
     std::string e;
-    check(nnue::load_memory(wide.data(), wide.size(), e) == nullptr, "BT-A3 v3 rejects H1040 above the supported maximum");
+    const bool rejected = nnue::load_memory(wide.data(), wide.size(), e) == nullptr;
+    check(rejected && e.find("invalid hidden size for format version") != std::string::npos,
+          "BT-A3 v3 rejects H1040 above the supported maximum");
   }
   // v1 networks are unchanged
   auto v1 = testutil::make_network(32, 5);

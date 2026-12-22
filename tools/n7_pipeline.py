@@ -80,7 +80,8 @@ def sprt(job_dir, name, spec, extra, openings, pairs, conc, guard=True, deadline
     if not finals: return None
     x = re.search(r'pairs\s+(\d+) games.*?Elo ([+-][\d.]+) \[([+-][\d.]+), ([+-][\d.]+)\].*forfeits c/b (\d+)/(\d+)', finals[-1])
     return dict(line=finals[-1], pairs=int(x[1]), elo=float(x[2]), lo=float(x[3]), hi=float(x[4]), forf=int(x[5]))
-def lease(owner, note): return nl.Lease(str(R), 'cpu_fixed', units=CONC, owner=owner, note=note, max_hold=2 * 3600, timeout=24 * 3600)
+def lease(owner, note):   # jump: while a training holds the GPU the queued timed tests cannot run anyway, so a match need not queue behind them
+    return nl.Lease(str(R), 'cpu_fixed', units=CONC, owner=owner, note=note, max_hold=2 * 3600, timeout=24 * 3600, jump=bool(training()[0]))
 def engine(exe, opts, net, fen, nodes=100000):
     p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, creationflags=NOWIN)
     def tx(s): p.stdin.write(s + '\n'); p.stdin.flush()
@@ -169,6 +170,7 @@ def day():
             if dt.time(9, 0) <= now < dt.time(21, 40):
                 waiting = [x for x in nl._tickets(nl._dirs(str(R))) if x['pid'] != os.getpid()]
                 repro()
+                if training()[0] and jr(Q / 'repro.json', {}).get('verdict') != 'pass': time.sleep(60); continue
                 if not day_step(long_ok=not waiting or bool(training()[0])): time.sleep(120)
                 else: time.sleep(5)
             else: time.sleep(600)

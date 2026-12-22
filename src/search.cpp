@@ -265,12 +265,6 @@ void Search::apply_params() {
 // With BadCaptOrder disabled, the expected score bands are TT/PV > captures >
 // non-capture promotions > killers > ordinary quiet-history scores. The runtime
 // min/max guard below verifies strict separation before using staged comparisons.
-static bool staged_priority(Move m, Move first, Move killer0, Move killer1) {
-  // Captures also have a guaranteed score band above quiet history, promotions and killers.
-  // Include all high-band moves in the prefix; quiet scores were captured at node entry.
-  return m == first || m.is_capture() || m.is_promo() || (m == killer0 || m == killer1);
-}
-
 // The detail::pick_staged_prefix helper retains original array positions and swaps.
 
 // Selection step restricted to [i, end); while the guaranteed high-score prefix remains,
@@ -698,12 +692,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
 
   int known_scores = 0;
   if (staged) for (int q = 0; q < l.n; ++q)
-    if (staged_priority(l.m[q], first, killer0_at_entry, killer1_at_entry)) ++known_scores;
+    if (detail::staged_priority(l.m[q], first, killer0_at_entry, killer1_at_entry)) ++known_scores;
   if (staged && known_scores > 0 && known_scores < l.n) {
     int prefix_min = 0, tail_max = 0;
     bool have_prefix = false, have_tail = false;
     for (int q = 0; q < l.n; ++q) {
-      if (staged_priority(l.m[q], first, killer0_at_entry, killer1_at_entry)) {
+      if (detail::staged_priority(l.m[q], first, killer0_at_entry, killer1_at_entry)) {
         if (!have_prefix || scores[q] < prefix_min) prefix_min = scores[q];
         have_prefix = true;
       } else {
@@ -730,7 +724,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       // prefix until it is exhausted; then resume the original full-tail selection.
       staged_picker_comparisons_avoided_ += std::uint64_t(l.n - j - known_scores);
       detail::pick_staged_prefix(l.m, scores, l.n, j, [&](Move m) {
-        return staged_priority(m, first, killer0_at_entry, killer1_at_entry);
+        return detail::staged_priority(m, first, killer0_at_entry, killer1_at_entry);
       });
       --known_scores;
     } else pick(l, scores, j, l.n);

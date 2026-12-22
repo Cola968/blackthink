@@ -624,6 +624,12 @@ def train(args):
                 raise RuntimeError("previous best checkpoint was not guarded")
         best_val = previous_best["val_loss"]
         del previous_best
+    from n7_overfit import OverfitMonitor   # owner 2026-12-22: warn / stop / lower the rate when validation gets worse
+    overfit = OverfitMonitor(patience=args.early_stop_patience, warn=args.overfit_warn, min_delta=args.min_delta, lr_patience=args.lr_plateau_patience)
+    if metrics.exists():   # resumed run: rebuild the state from the recorded validation losses
+        for line in metrics.read_text().splitlines():
+            rec_ = json.loads(line)
+            if "val_loss" in rec_ and rec_["step"] <= step: overfit.update(rec_["epoch"], rec_["val_loss"])
     t0 = time.time()
     # The permutation depends only on seed and epoch, not the batch index.
     # Cache it instead of rebuilding N indices for every optimizer step.
@@ -666,7 +672,7 @@ def train(args):
             rec = train_data[batch_idx.to(train_data.device)].to(device)
         d = decode(rec, args.arch, args.bucket_scheme, need_classical=args.residual)
         for grp in opt.param_groups:
-            grp["lr"] = lr_scaled(step, total_steps, args.lr, args.lr_final_ratio, getattr(args, "warmup_steps", 0))
+            grp["lr"] = overfit.lr_scale * lr_scaled(step, total_steps, args.lr, args.lr_final_ratio, getattr(args, "warmup_steps", 0))
         opt.zero_grad(set_to_none=True)
         loss = (teacher_anchored_loss(net, d, args.wdl_lambda, frozen_width, args.teacher_anchor)
                 if frozen is not None else loss_of(net, d, args.wdl_lambda))
@@ -711,6 +717,11 @@ def train(args):
                 best_val = vl
                 atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg,
                              **({"teacher_guard": guard} if guard is not None else {})}, out / "best.pt")
+            verdict = overfit.update(epoch + 1, vl)
+            log({"step": step, "overfit": verdict})
+            for message in verdict["messages"]: print(message, flush=True)
+            if verdict["stop"]:
+                break
         elif args.checkpoint_every and step % args.checkpoint_every == 0:
             save()
         if args.stop_after_steps and step >= args.stop_after_steps:
@@ -764,6 +775,10 @@ def main():
     p.add_argument("--stream-chunk-rows", type=int, default=0, help="experimental mmap chunk shuffle; multiple of batch; 0 = original exact shuffle")
     p.add_argument("--resident-chunk-shuffle", action="store_true", help="optional CUDA raw-pack cache; preserves chunk-v1 batch order and resumption")
     p.add_argument("--warmup-steps", type=int, default=0, help="linear lr warmup over the first N steps (0 = off, unchanged behaviour)")
+    p.add_argument("--early-stop-patience", type=int, default=0, help="stop after this many epochs without a real validation improvement (0 = never)")
+    p.add_argument("--overfit-warn", type=int, default=3, help="warn after this many such epochs")
+    p.add_argument("--min-delta", type=float, default=0.001, help="relative change of the validation loss that counts (noise band)")
+    p.add_argument("--lr-plateau-patience", type=int, default=0, help="halve the learning rate every N such epochs (0 = off)")
     p.add_argument("--save-every-epoch", action="store_true", help="also keep epoch-XX.pt (model, step, val_loss) after every epoch for later fixed-node selection")
     p.add_argument("--load-init-optimizer", action="store_true", help="with --init-checkpoint: also load AdamW moments if the checkpoint has them (checkpoint.pt does, best.pt does not); schedule and step stay fresh")
     p.add_argument("--virtual-features", action="store_true", help="BT-A2/A3 only: training-only shared feature rows (factorisation); fold with tools/n7_fold_virtual.py before export. Default off")

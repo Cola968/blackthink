@@ -52,6 +52,11 @@ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_
   return stage + mvv_score + history_bonus;
 }
 // Applied after both integer and fractional LMR calculations and all modifiers.
+constexpr int threat_severity_lmr_reduction(int reduction, bool threat, int severity) noexcept {
+  if (!threat || reduction < 2) return reduction;
+  const int protected_plies = severity >= 500 ? 2 : 1;
+  return reduction > protected_plies ? reduction - protected_plies : 0;
+}
 constexpr int diagnostic_lmr_reduction(int reduction, bool no_lmr) noexcept {
   return no_lmr ? 0 : reduction;
 }
@@ -125,6 +130,7 @@ struct SearchParams {
   int cont4 = 0;         // optional 4-ply continuation-history source, default off; requires ContHist
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
+  int threat_lmr_adaptive = 0;  // replace the binary ThreatLMR adjustment with severity-scaled protection, default off
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
@@ -243,7 +249,8 @@ class Search {
   std::uint64_t root_move_nodes_[detail::ROOT_EFFORT_SIZE] = {};  // exact move key, including promotion kind
   Move prev_best_;
   int stable_iters_ = 0;
-  int threat_from_[MAX_PLY + 2] = {}, threat_to_[MAX_PLY + 2] = {};  // confirmed null-move threat at this ply (to = -1: none)
+  int threat_from_[MAX_PLY + 2] = {}, threat_to_[MAX_PLY + 2] = {};
+  int threat_severity_[MAX_PLY + 2] = {};  // confirmed null-move threat at this ply (to = -1: none)
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
   bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed
   int lmr_[64][64] = {};

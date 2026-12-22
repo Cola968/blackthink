@@ -125,6 +125,7 @@ struct SearchParams {
   int cont4 = 0;         // optional 4-ply continuation-history source, default off; requires ContHist
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
+  int gain_hist = 0;  // add bounded backed-up-score gain to quiet ordering, default off
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
@@ -224,6 +225,7 @@ class Search {
   int pv_len_[MAX_PLY + 1] = {};
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
+  int gain_history_[2][64][64] = {};  // [side][from][to], updated only from completed quiet searches
   std::vector<std::int16_t> low_ply_history_;  // allocated only when enabled; [ply 0/1][side][from][to], 32 KiB per Search
   std::vector<std::int16_t> pawn_history_;  // allocated only when enabled; [side][256 pawn buckets][piece type][to], 384 KiB/Search
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]

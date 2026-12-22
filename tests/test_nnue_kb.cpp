@@ -1,10 +1,12 @@
 // BT-A2 (king buckets, Finny tables, material output buckets): format round trip, feature mapping, incremental == full refresh over random
 // games, scalar == AVX2, Finny statistics. Random (untrained) networks only.
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <set>
 #include <string>
 #include <vector>
+#include <utility>
 #include <memory>
 #include "search.hpp"
 #include "evaluator.hpp"

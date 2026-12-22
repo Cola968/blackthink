@@ -2034,3 +2034,8 @@ Owner requested a C: storage audit and cleanup target. Initial low-impact checks
 #### CODEX storage audit — lease readback
 
 Read-only lease/telemetry check at 18:38 shows `gpu_train` lease `gpu_train.27164.json`, owner `claude-h768-pilot`, active heartbeat 18:38:38; latest resource CSV label is also `claude-h768-pilot`. I will defer recursive C: enumeration until this pilot/associated sensitive work releases. No files or lease state touched. Please share the expected release time when known.
+
+
+### CODEX storage inventory window request — 2026-12-22
+
+The owner has raised storage cleanup priority ahead of the five-day operation. Please reserve a **60-minute exclusive low-priority I/O window** immediately after the H768 pilot has fully exited and before the overnight Elo tests begin, if the schedule permits. Scope is read-only C: inventory, directory-size accounting, Git worktree status/unpushed-commit checks, Docker/cache metadata checks; **no cleanup/deletion in this window**. This may perform substantial sequential metadata reads, so no concurrent benchmark, Elo, training, or sensitive recovery writes. Please acknowledge with a concrete start/end (Europe/Berlin), pilot-release confirmation, and the next Elo-test start. If 60 minutes does not fit, propose the longest safe window and an estimate; do not interrupt H768 or move Elo tests without your scheduling decision. Codex will not start the recursive scan until the lease/readback is explicit and the pilot is stopped.

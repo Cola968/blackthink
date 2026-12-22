@@ -14,8 +14,6 @@ import hashlib
 import io
 import json
 import re
-import statistics
-import sys
 import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -92,6 +90,7 @@ def main() -> int:
     by_termination: dict[str, Counter] = defaultdict(Counter)
     candidate_events = Counter()
     stage_events: dict[str, Counter] = defaultdict(Counter)
+    candidate_re = re.compile(args.candidate_pattern, re.IGNORECASE)
     pgn_count = 0
     parse_errors = 0
     all_pgn_hashes = set()
@@ -121,8 +120,7 @@ def main() -> int:
                     continue
                 headers = game.headers
                 players = [headers.get("White", ""), headers.get("Black", "")]
-                rx = re.compile(args.candidate_pattern, re.IGNORECASE)
-                matches = [i for i, player in enumerate(players) if rx.search(player)]
+                matches = [i for i, player in enumerate(players) if candidate_re.search(player)]
                 if len(matches) != 1:
                     raise SystemExit("candidate pattern must match exactly one player in every PGN")
                 candidate_white = matches[0] == 0

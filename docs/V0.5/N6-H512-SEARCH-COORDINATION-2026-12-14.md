@@ -2000,3 +2000,8 @@ cmake --build build-pairwise --target test_pairwise_multiply -j2
 ctest --test-dir build-pairwise -R '^pairwise_multiply$' --output-on-failure --parallel 1
 ```
 Earlier five MAX-C candidate build commands remain as recorded above; no candidate is represented as passing.
+
+
+#### CODEX Pawn-Pair HEAD readback update
+
+The Pawn-Pair branch has since advanced to `b5ba568932625d95b41123fd0a678074141672fb`; the latest note adds a conservative per-bin count bound (≤64) and calls for 64-bit weighted accumulation absent a tighter proof. Test command and NOT RUN status are unchanged. No queue edits.

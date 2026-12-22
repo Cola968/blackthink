@@ -52,13 +52,17 @@ struct SearchTestAccess {
     configure(low, low_pos);
     low_score = low.negamax(depth, -VALUE_INF, VALUE_INF, 1, 0);
     low_nodes = low.nodes_;
-    if (low.stop || std::abs(low_score) >= VALUE_MATE_BOUND) return false;
+    TTEntry low_root;
+    if (low.stop || std::abs(low_score) >= VALUE_MATE_BOUND ||
+        !low.tt.probe(low_pos.key(), 0, low_root) || low_root.depth < depth ||
+        low_root.bound != BOUND_EXACT || score_from_tt(low_root.score, 1) != low_score) return false;
 
-    // Model reuse of the exact root result actually produced at clock 0, with no descendant
-    // entries that could alter the cold reference's move ordering.
+    // Reuse the verified deep exact root value produced by the actual clock-0 search.
+    // Do not copy descendants, so the cold reference gets independent ordering state.
     Search warm(1);
     configure(warm, high_pos);
-    warm.tt.store(high_pos.key(), 0, Move(), score_to_tt(low_score, 1), depth, BOUND_EXACT);
+    warm.tt.store(high_pos.key(), 0, low_root.tt_move(), low_root.score, low_root.depth,
+                  static_cast<Bound>(low_root.bound));
     warm_score = warm.negamax(depth, low_score - 1, low_score, 1, 0);
     warm_nodes = warm.nodes_;
 

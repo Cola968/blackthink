@@ -102,9 +102,31 @@ def early_stopping():
         out.append(f"| {name} | {len(v)} | {true['epoch']} | {stop} | {100 * (1 - stop / len(v)):.0f} % |")
     return out + ['', 'Val-Verlust ist kein Spielstärkebeleg; ob das beste Netz besser spielt, zeigen die Vergleiche bestes gegen finales Netz.']
 
+def quick_calib():
+    import math
+    rows = []
+    for l in lines(Q / 'night.jsonl'):
+        j = json.loads(l)
+        if not j['id'].startswith('calib-quick-'): continue
+        g = [p for x in lines(Q / j['id'] / 'tc.state.jsonl') if x.startswith('{') and x.endswith('}') for p in json.loads(x)['game_points']]
+        rows.append((j['id'][12:], j['ccrl_blitz'], g))
+    out = ['', '## Externer Schnelltest MAX-A2 (10+0.1, intern, kein CCRL-Ergebnis)', '', '| Gegner | CCRL-Blitz 22.12.2026 | Partien | S/R/N | Punkte |', '|---|---:|---:|---|---:|']
+    for n, r, g in rows: out.append(f"| {n} | {r} | {len(g)} | {g.count(1)}/{g.count(0.5)}/{g.count(0)} | {100 * sum(g) / len(g):.1f} % |" if g else f'| {n} | {r} | 0 | | |')
+    N = sum(len(g) for *_, g in rows); P = sum(sum(g) for *_, g in rows)
+    if not N or P <= 0 or P >= N: return out
+    lo, hi = 2000.0, 4500.0
+    for _ in range(60):
+        m = (lo + hi) / 2; e = sum(len(g) / (1 + 10 ** ((r - m) / 400)) for _, r, g in rows)
+        lo, hi = (m, hi) if e < P else (lo, m)
+    var = sum(sum((x - sum(g) / len(g)) ** 2 for x in g) for *_, g in rows if g)
+    slope = sum(len(g) * math.log(10) / 400 * (q := 1 / (1 + 10 ** ((r - lo) / 400))) * (1 - q) for _, r, g in rows)
+    return out + ['', f'Gemeinsame Schätzung: {lo:.0f}, 95 % nur Stichprobe ±{1.96 * math.sqrt(var) / slope:.0f} ({N} Partien). Ohne Fehler der Referenzwerte und ohne Unterschied zu CCRL-Hardware und -Zeitkontrolle (2\'+1\").']
+
 def report():
     n = json.loads(read(D / 'nps.json', '{}') or '{}')
     out = games()
+    try: out += quick_calib()
+    except Exception as e: out += ['', f'Schnelltest-Auswertung fehlgeschlagen: {e!r}']
     out += ['', '## Geschwindigkeit H768 v2', '', f"NPS H512 {n.get('h512')}, H768 v2 {n.get('h768v2')}, Unterschied {n.get('h768v2_vs_h512_pct')} % (gleiche Engine, 1 Thread, 16 Stellungen)." if n else 'keine Messung']
     out += dataforge()
     for f in (night_accounting, incidents, early_stopping):

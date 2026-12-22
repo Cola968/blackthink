@@ -304,8 +304,9 @@ def main():
         if not hasattr(local, "eng"):
             c = chess.engine.SimpleEngine.popen_uci(a.candidate)
             b = chess.engine.SimpleEngine.popen_uci(a.baseline)
-            c.configure(parse_opts(a.cand_opt))
-            b.configure(parse_opts(a.base_opt))
+            # EvalFile=__none__: an external reference engine keeps its own network (a later value overrides the queue's common EvalFile)
+            c.configure({k: v for k, v in parse_opts(a.cand_opt).items() if (k, v) != ('EvalFile', '__none__')})
+            b.configure({k: v for k, v in parse_opts(a.base_opt).items() if (k, v) != ('EvalFile', '__none__')})
             local.eng = {"candidate": c, "baseline": b}
             with pgn_lock:
                 all_engines.extend([c, b])

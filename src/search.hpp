@@ -43,6 +43,12 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 namespace detail {
+template <typename Probe>
+inline bool memoized_probe(bool& known, bool& result, Probe&& probe) {
+  if (!known) { result = probe(); known = true; }
+  return result;
+}
+
 // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
 // Runtime callers pass the bounded history value divided by eight.
 constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
@@ -125,6 +131,7 @@ struct SearchParams {
   int cont4 = 0;         // optional 4-ply continuation-history source, default off; requires ContHist
   int qdelta = 0;        // quiescence delta pruning (captures that cannot reach alpha even with margin), off in endgames
   int qdelta_margin = 200;
+  int qmate_reuse = 0;     // reuse an already computed checking-mate probe within one QSearch capture
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.

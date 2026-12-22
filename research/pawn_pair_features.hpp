@@ -34,6 +34,7 @@ PawnPairCounts encode_pawn_pair_features(const PawnPairCounts& raw, PawnPairEnco
 bool compact_pawn_pair_features(const PawnPairCounts& full, CompactPawnPairCounts& compact);
 PawnPairCounts expand_compact_pawn_pair_features(const CompactPawnPairCounts& compact);
 // Diagnostic-only helper: performs independent full extractions; it is not intended for a search hot path.
+PawnTransitionKind classify_pawn_transition(const Position& before, const Position& after, Move move);
 void record_pawn_feature_delta(const Position& before, const Position& after, PawnTransitionKind kind,
                                PawnPairEncoding encoding, PawnDeltaStatsByKind& stats);
 

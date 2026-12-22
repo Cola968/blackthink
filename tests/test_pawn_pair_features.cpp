@@ -12,6 +12,9 @@ static void check(bool ok, const char* message) {
 static bool parity(const PawnPairAccumulator& acc, const Position& p) {
   return acc.initialized() && acc.counts() == extract_pawn_pair_features(p);
 }
+static int tag_count(const Position& p, Color perspective, PawnStructureTag tag, int relative_rank) {
+  return extract_pawn_pair_features(p)[perspective][pawn_tag_feature(tag, relative_rank)];
+}
 static bool one_move_roundtrip(const char* fen, const char* move_text) {
   Position p;
   if (!p.set_fen(fen)) return false;
@@ -29,6 +32,20 @@ static bool one_move_roundtrip(const char* fen, const char* move_text) {
   return parity(acc, p) && p.key() == before.key();
 }
 int main() {
+  Position semantic;
+  check(semantic.set_fen("7k/8/8/8/8/8/P1P5/K7 w - - 0 1"), "isolated/passed pawn FEN accepted");
+  check(tag_count(semantic, WHITE, PAWN_ISOLATED, 1) == 2, "isolated tag distinguishes both isolated pawns");
+  check(tag_count(semantic, WHITE, PAWN_PASSED, 1) == 2, "passed tag distinguishes unobstructed pawns");
+  check(semantic.set_fen("7k/8/8/8/8/P7/P7/K7 w - - 0 1"), "doubled pawn FEN accepted");
+  check(tag_count(semantic, WHITE, PAWN_DOUBLED, 1) == 1 && tag_count(semantic, WHITE, PAWN_DOUBLED, 2) == 1,
+        "doubled tag marks both pawns on the file");
+  check(semantic.set_fen("7k/8/8/8/8/1P6/P7/K7 w - - 0 1"), "pawn chain FEN accepted");
+  check(tag_count(semantic, WHITE, PAWN_CHAINED, 1) == 1 && tag_count(semantic, WHITE, PAWN_CHAINED, 2) == 1,
+        "chain tag marks both connected pawns");
+  check(semantic.set_fen("7k/8/8/8/8/p7/P7/K7 w - - 0 1"), "blocked pawn FEN accepted");
+  check(tag_count(semantic, WHITE, PAWN_BLOCKED, 1) == 1 && tag_count(semantic, WHITE, PAWN_PASSED, 1) == 0,
+        "enemy pawn directly ahead marks blockade and prevents passed status");
+
   check(one_move_roundtrip("7k/8/8/3pP3/8/8/8/K7 w - d6 0 1", "e5d6"), "en passant updates pairs and tags");
   check(one_move_roundtrip("7k/P7/8/8/8/8/8/K7 w - - 0 1", "a7a8q"), "queen promotion removes the pawn feature");
   check(one_move_roundtrip("7k/P7/8/8/8/8/8/K7 w - - 0 1", "a7a8n"), "knight underpromotion");

@@ -14,12 +14,11 @@ static int fails = 0;
 namespace bt {
 struct SearchTestAccess {
   static int seeded_mate_search(int current_clock, int stored_clock, int stored_score, Bound bound,
-                                 int alpha, int beta) {
+                                 int alpha, int beta,
+                                 const char* board = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -") {
     Search s(1);
     Position p;
-    const std::string fen =
-        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - " +
-        std::to_string(current_clock) + " 1";
+    const std::string fen = std::string(board) + " " + std::to_string(current_clock) + " 1";
     if (!p.set_fen(fen)) return VALUE_INF;
 
     s.pos_ = p;
@@ -136,6 +135,20 @@ int main() {
   CHECK(score > -VALUE_MATE_BOUND && score < VALUE_MATE_BOUND, "positive mate reaching clock 100 is re-searched");
   score = SearchTestAccess::seeded_mate_search(95, 95, five_from_node_negative, BOUND_EXACT, neg_alpha, neg_beta);
   CHECK(score > -VALUE_MATE_BOUND && score < VALUE_MATE_BOUND, "negative mate reaching clock 100 is re-searched");
+
+  // At the draw threshold, Rule-50 is resolved before any TT bound can return
+  // a stale non-zero score. Check all bound types and mate precedence.
+  for (Bound bound : {BOUND_EXACT, BOUND_LOWER, BOUND_UPPER}) {
+    int alpha = 90, beta = 110;
+    if (bound == BOUND_LOWER) beta = 100;
+    if (bound == BOUND_UPPER) alpha = 100;
+    score = SearchTestAccess::seeded_mate_search(100, 100, 100, bound, alpha, beta);
+    CHECK(score == 0, "halfmove 100 draw takes precedence over ordinary TT bound");
+  }
+  score = SearchTestAccess::seeded_mate_search(
+      100, 100, 123, BOUND_EXACT, -VALUE_INF, VALUE_INF,
+      "7k/6Q1/5K2/8/8/8/8/8 b - -");
+  CHECK(score == -VALUE_MATE + 1, "checkmate at halfmove 100 takes precedence over Rule-50 draw and TT");
 
   std::printf(fails ? "FAILED %d\n" : "ALL PASSED\n", fails);
   return fails != 0;

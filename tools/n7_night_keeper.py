@@ -10,7 +10,7 @@ def L(m): open(Q / 'keeper.log', 'a', encoding='utf-8').write(time.strftime('%F 
 def read(p, d=''):
     try: return p.read_text(encoding='utf-8', errors='replace')
     except OSError: return d
-def report():
+def report(name='MORGENBERICHT-lokal.md'):
     out = [f"# Morgenbericht (lokal erzeugt, ohne Deutung) {time.strftime('%F %T')}", '', '## Nachtwarteschlange', '', '| Auftrag | Stand | Ergebniszeile (W/D/L, Elo, 95-%-KI, Forfeits) |', '|---|---|---|']
     for l in read(Q / 'night.jsonl').splitlines():
         if not l.strip(): continue
@@ -24,8 +24,11 @@ def report():
         out += ['', '## Ressourcen (letzte Aufzeichnungen)', '', f"RAM frei min {min(f(1)):.1f} GB | zugesichert max {max(f(2)):.1f} GB | Platte frei min {min(f(4)):.0f} GB | VRAM max {max(f(5)):.0f} MiB | GPU max {max(f(6)):.0f} C"]
     out += ['', '## Probleme (Protokolle)', '', '```'] + [x[:250] for x in (read(Q / 'keeper.log') + '\n' + read(Q / 'pipeline.log')).splitlines() if any(k in x for k in ('attempt', 'skipped', 'restart', 'waiting', 'ERROR'))][-12:] + ['```']
     out += audit_section()
+    try:
+        import n7_night_extra; out += n7_night_extra.report()
+    except Exception as e: out += ['', f'Zusatzabschnitte fehlgeschlagen: {e!r}']
     out += ['', read(R / 'n7/dataforge/PLAN.md'), '', '## Autonomie', '', 'Warteschlange vorbereitet (autopilot/queue.pending.jsonl, nicht aktiv). Aktivierung: Prüfungen, queue.pending -> queue.jsonl, AWAY_24H, n7_autopilot starten.']
-    (W / 'gen2-run/MORGENBERICHT-lokal.md').write_text('\n'.join(out) + '\n', encoding='utf-8')
+    (W / 'gen2-run' / name).write_text('\n'.join(out) + '\n', encoding='utf-8')
 def audit_section():
     """data audit results with rule-based (not interpretive) recommendations"""
     D = R / 'n7/data-audit'; out = ['', '## Datenaudit (nur lesend)', '']
@@ -47,7 +50,7 @@ def main():
         old = int(lock.read_text())
         if old != os.getpid() and pl.pid_runs(old): return 0
     except (OSError, ValueError): pass
-    lock.write_text(str(os.getpid())); L('keeper started'); restarts = 0; reported = None
+    lock.write_text(str(os.getpid())); L('keeper started'); restarts = 0; reported = None; second = None; cpu = pl.cpu_times()
     while not (Q / 'STOP').exists():
         now = dt.datetime.now(); t = now.time()
         if t >= dt.time(22, 20) or t < dt.time(8, 30):
@@ -58,7 +61,10 @@ def main():
                 if left == '0' and restarts < 3:
                     restarts += 1; L(f'night runner not alive: restart {restarts} of 3'); subprocess.Popen([str(W / 'pytorch-v05-cu132/Scripts/pythonw.exe'), str(W / 'bt-nr/tools/n7_pipeline.py'), 'night'], cwd=str(W), creationflags=NOWIN)
         if dt.time(8, 45) <= t < dt.time(9, 30) and reported != now.date(): report(); reported = now.date(); L('morning report written')
-        time.sleep(120)
+        if dt.time(9, 0) <= t < dt.time(9, 40) and second != now.date(): report('STATUS-0900.md'); second = now.date(); L('09:00 status written')
+        now_cpu = pl.cpu_times(); d = max(now_cpu[1] - cpu[1], 1)
+        with open(R / 'n7/night-prep/cpu.csv', 'a') as f: f.write(f"{time.strftime('%F %T')},{100 * (1 - (now_cpu[0] - cpu[0]) / d):.0f}\n")
+        cpu = now_cpu; time.sleep(120)
     return 0
 if __name__ == '__main__':
     if '--report' in sys.argv: report()

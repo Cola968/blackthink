@@ -38,12 +38,20 @@ def _dirs(R): L = Path(R) / 'leases'; (L / 'queue').mkdir(parents=True, exist_ok
 
 
 def _write(p, obj):  # atomic: unique tmp + os.replace
-    t = Path(str(p) + f'.{os.getpid()}.{threading.get_ident()}.tmp'); t.write_text(json.dumps(obj)); os.replace(t, p)
+    t = Path(str(p) + f'.{os.getpid()}.{threading.get_ident()}.tmp'); t.write_text(json.dumps(obj))
+    for i in range(200):   # Windows refuses the replace while a reader has the target open
+        try: os.replace(t, p); return
+        except PermissionError:
+            if i == 199: raise
+            time.sleep(0.01)
 
 
 def _read(p):
-    try: return json.loads(Path(p).read_text())
-    except Exception: return None
+    for i in range(100):   # a read that collides with a replace fails on Windows: retry, a missing file is final
+        try: return json.loads(Path(p).read_text())
+        except FileNotFoundError: return None
+        except Exception: time.sleep(0.01)
+    return None
 
 
 class _Mutex:  # os.mkdir is atomic; a crashed holder is overridden after 10 s
@@ -70,6 +78,9 @@ def _leases(L):
     for p in L.glob('*.*.json'):
         if p.name == 'state.json': continue
         d = _read(p)
+        if d is None and p.exists():   # unreadable lease: count it as held, never as free
+            k, pid = p.name.split('.')[:2]
+            if k in ORDER and pid.isdigit(): d = dict(kind=k, pid=int(pid), units=DEFAULT_UNITS.get(k, 1), owner='unreadable', start=time.time(), hb=time.time(), hb_ttl=0)
         if d and 'kind' in d: d['_p'] = p; out.append(d)
     return out
 
@@ -121,6 +132,7 @@ def _policy(L):
             hm = lambda t: _dt.time(*[int(x) for x in t.split(':')]); ok = ok and hm(pi.get('day_start', '09:00')) <= now.time() < hm(pi.get('day_end', '21:40'))
         except Exception: ok = False
         if not ok: pol = dict(pol, gpu_with_selfplay=False, gpu_with_fixed=False, max_cpu_units_with_gpu=0, pilot_inactive=True)
+    if (Path(L).parent / 'auto/GPU_GUARD.json').exists(): pol = dict(pol, gpu_exclusive=True)   # owner 2026-12-22: four CPU threads and silence
     return pol
 def _match_overlap(o, pol):
     """Owner approval 2026-12-22: fixed-node MATCHES (owner 'match-...') may run next to GPU training, after the reproducibility check enabled it.
@@ -135,6 +147,7 @@ def _conflict(a, b, cap, pol=None):
     if (a['kind'] == b['kind'] and a['kind'] in SINGLETON) or a['units'] + b['units'] > cap: return True
     if 'gpu_train' in (a['kind'], b['kind']):
         o = b if a['kind'] == 'gpu_train' else a
+        if (pol or {}).get('gpu_exclusive'): return True
         if _match_overlap(o, pol): return False
         if o['kind'] in OVERLAP_KEY:
             pol = pol or {}
@@ -231,10 +244,11 @@ def acquire(R, kind, units=None, timeout=None, pid=None, owner='other', note='',
               hb_ttl=(HB_TTL if pid == os.getpid() else 0) if hb_ttl is None else hb_ttl, cap=cap, jump=bool(jump))
     lp = L / f'{kind}.{pid}.json'
     if kind == 'gpu_train':   # owner 2026-12-22: no GPU training unless the actual power limit is the required one (a reboot restores 200 W)
-        import n7_power
+        import n7_power, n7_gpu_guard
         waited = time.time(); told = None
         while True:
             ok, msg = n7_power.check()
+            if ok: ok, msg = n7_gpu_guard.gate(R)
             if ok: break
             if timeout is not None and time.time() - waited >= timeout: return None
             if on_wait is not None and (told is None or time.time() - told >= wait_every):

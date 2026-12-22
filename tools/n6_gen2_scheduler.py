@@ -114,11 +114,11 @@ def main():
             def alive_of(f):
                 try: return pid_alive(int(f.read_text()))
                 except Exception: return False
-            keep = [('n7_night_keeper.py', R / 'pipeline/keeper.pid', True),
+            keep = [('n7_night_monitor.py', R / 'n7/night-monitor/watchdog.pid', not (R / 'n7/night-monitor/STOP').exists(), ['watchdog']),   # replaces the old night keeper
                     ('n7_h768v2.py', R / 'n7/h768v2/h768v2.pid', now >= dt.datetime(2026, 12, 23, 9, 0) and dt.time(9, 0) <= now.time() < dt.time(20, 0)
-                     and not (R / 'n7/h768v2/TRAINED').exists() and not (R / 'n7/h768v2/GATE_FAILED').exists())]
-            for script, pidfile, wanted in keep:
-                if wanted and not alive_of(pidfile): act.append('start ' + script); spawn_detached(py, ['-u', str(W / 'bt-nr/tools' / script)], str(R / ('boot_' + script[:-3])))
+                     and not (R / 'n7/h768v2/TRAINED').exists() and not (R / 'n7/h768v2/GATE_FAILED').exists(), [])]
+            for script, pidfile, wanted, extra in keep:
+                if wanted and not alive_of(pidfile): act.append('start ' + script); spawn_detached(py, ['-u', str(W / 'bt-nr/tools' / script)] + extra, str(R / ('boot_' + script[:-3])))
         import n7_away
         if n7_away.active(now) and not a.dry_run and not (R / 'autopilot/EXIT').exists():   # away window: keep the local supervisor alive (it has its own single-instance lock)
             try: ap_alive = pid_alive(int((R / 'autopilot/autopilot.pid').read_text()))

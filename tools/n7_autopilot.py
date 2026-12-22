@@ -85,6 +85,7 @@ class Pilot:
         s.save()
     def finish(s, i, rc):
         x = s.job_state(i); x.update(rc=rc, ended=time.strftime('%F %T'))
+        if rc == 75 and (Path(R) / 'auto/GPU_GUARD.json').exists(): x['status'] = 'queued'; x['tries'] -= 1; s.log(f'{i}: GPU safety pause, waits for the owner'); s.save(); return
         if rc == 0: x['status'] = 'done'; s.st['fails_in_row'] = 0
         else:
             x['status'] = 'queued' if x['tries'] < MAX_TRIES else 'failed'; s.st['fails_in_row'] += 1
@@ -178,7 +179,7 @@ class Pilot:
                 if len(s.procs) >= MAX_RUNNING: break
                 if x['status'] != 'queued' or i in s.procs: continue
                 if any(s.job_state(n)['status'] != 'done' for n in j.get('needs', [])): continue
-                if ram < RAM_GB or s.commit() < j.get('commit_gb', 4) or (j.get('writes_data') and disk < DISK_DATA_GB) or (j.get('gpu') and (s.st['gpu_strikes'] >= 2 or s.suspended)): continue
+                if ram < RAM_GB or s.commit() < j.get('commit_gb', 4) or (j.get('writes_data') and disk < DISK_DATA_GB) or (j.get('gpu') and (s.st['gpu_strikes'] >= 2 or s.suspended or (Path(R) / 'auto/GPU_SAFETY_PAUSE.json').exists())): continue
                 if j.get('gpu'):
                     ok, msg = n7_power.check()
                     if not ok:

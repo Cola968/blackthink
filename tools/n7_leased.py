@@ -37,6 +37,9 @@ def backups(stop, every=600):
                 shutil.copyfile(d / 'checkpoint.pt', d / 'checkpoint.backup.tmp')
                 if valid(d / 'checkpoint.backup.tmp'): (d / 'checkpoint.backup.tmp').replace(d / 'checkpoint.backup.pt')
         except OSError: pass
+import os, n7_gpu_guard
+guarded = kind == 'gpu_train' and n7_gpu_guard.required(R)
+if guarded: os.environ['BT_GPU_GUARD'] = '1'
 with Lease(R, kind, units=units, owner=owner, note='autopilot job', max_hold=12 * 3600, timeout=24 * 3600, on_wait=waiting, wait_every=300.0):
     checkpoint_ok()
     stop = threading.Event(); threading.Thread(target=backups, args=(stop,), daemon=True).start()
@@ -44,4 +47,5 @@ with Lease(R, kind, units=units, owner=owner, note='autopilot job', max_hold=12 
         import n7_power
         ok, msg = n7_power.check(); print(msg, flush=True)
         if not ok: sys.exit(3)
+    if guarded: sys.exit(n7_gpu_guard.supervise(cmd, R))
     sys.exit(subprocess.call(cmd, stdout=sys.stdout, stderr=sys.stderr, creationflags=0x4000 | 0x08000000))

@@ -9,6 +9,7 @@ DAY (09:00-22:00, fixed 25k nodes):
   Next to GPU training only after the reproducibility check passed; trainer loss > 15 % (2 windows), GPU > 82 C or free RAM < 2.5 GB
   SUSPENDS the match (never the training); it resumes when the training is over.
 NIGHT (22:20-08:40): night.jsonl, 2 concurrent games, 1 thread per engine, no GPU, exclusive; resumable; manifest with hashes per job."""
+import shutil
 import ctypes, datetime as dt, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; Q = R / 'pipeline'; Q.mkdir(exist_ok=True)
@@ -194,6 +195,20 @@ def night_pick(jobs):
                 (Q / j['id']).mkdir(exist_ok=True); jw(Q / j['id'] / 'status.json', dict(verdict='skipped', line=f"entry condition not met ({req['job']} lower bound {m[1] if m else 'missing'})")); L(f"night {j['id']}: skipped, entry condition not met"); continue
         return j
     return None
+def night_extras(end):
+    """after the last match: independent test-set games on four CPU threads (auto/SILENT), stopped at the morning deadline, resumable"""
+    O = R / 'n7/testset'; tries = O / 'night-tries'
+    if (O / 'games-done').exists() or (tries.exists() and int(tries.read_text()) >= 3) or dt.datetime.now() + dt.timedelta(minutes=20) > end: return
+    if any(not done_job(x['id']) for x in jl(Q / 'night.jsonl')): return
+    O.mkdir(parents=True, exist_ok=True); tries.write_text(str(int(tries.read_text()) + 1 if tries.exists() else 1)); L('night: test-set generation started')
+    with open(O / 'generate.log', 'a') as f: p = subprocess.Popen([PY, '-u', str(W / 'bt-nr/tools/n7_testset_job.py'), 'generate'], stdout=f, stderr=subprocess.STDOUT, cwd=str(W), creationflags=BELOW | NOWIN)
+    while p.poll() is None and dt.datetime.now() < end: time.sleep(30)
+    if p.poll() is None:
+        for q in reversed(tree(p.pid)): subprocess.run(['taskkill', '/F', '/PID', str(q)], capture_output=True, creationflags=NOWIN)
+        L('night: test-set generation stopped at the morning deadline (finished blocks are kept)')
+    else:
+        L(f'night: test-set generation ended rc={p.returncode}')
+        if p.returncode == 0: (O / 'games-done').write_text(time.strftime('%F %T'))
 def night():
     L('night runner started'); (Q / 'night.pid').write_text(str(os.getpid()))
     while True:
@@ -202,15 +217,17 @@ def night():
         if n7_away.active() or not (t >= dt.time(22, 20) or t < dt.time(8, 30)): time.sleep(60); continue   # away window: the autopilot owns the nights
         end = now.replace(hour=8, minute=40, second=0, microsecond=0)
         if end <= now: end += dt.timedelta(days=1)
+        if shutil.disk_usage(str(R)).free < 75 * 2**30: L('night: less than 75 GB free, no new job'); time.sleep(600); continue
         j = night_pick(jl(Q / 'night.jsonl'))
-        if not j: time.sleep(600); continue
+        if not j: night_extras(end); time.sleep(600); continue
         d = Q / j['id']; d.mkdir(exist_ok=True)
         if ps("@(Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | Where-Object { $_.CommandLine -match 'sprt\\.py' }).Count") not in ('0', ''): L('night: another match process is still running, waiting'); time.sleep(120); continue
         lk = nl.acquire(str(R), 'cpu_tc', owner='night-tc', note=j['id'], timeout=60, pid=os.getpid())
         if not lk:
             # a night-suspended trainer keeps its gpu_train lease: then run without a lease, but only if nothing else is active
             other = [x for x in nl._leases(nl._dirs(str(R))) if x['kind'] != 'gpu_train']
-            if other or gpu()[0] >= 10 or ps("@(Get-Process blackthink,engine,bt_selfplay -ErrorAction SilentlyContinue).Count") != '0': time.sleep(120); continue
+            guard_train = (R / 'auto/GPU_GUARD.json').exists() and len(other) < len(nl._leases(nl._dirs(str(R))))
+            if other or guard_train or gpu()[0] >= 10 or ps("@(Get-Process blackthink,engine,bt_selfplay -ErrorAction SilentlyContinue).Count") != '0': time.sleep(120); continue
         r = None; err = None
         try:
             sh = lambda p: subprocess.run(['git', '-C', str(W / p), 'rev-parse', 'HEAD'], capture_output=True, text=True, creationflags=NOWIN).stdout.strip()

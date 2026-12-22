@@ -14,9 +14,13 @@ int main() {
     for (std::size_t i = 0; i < n; ++i) {
       rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17;
       a[i] = edge[i % (sizeof(edge) / sizeof(edge[0]))];
-      b[i] = std::int16_t(rng >> 48);
+      b[i] = i < sizeof(edge) / sizeof(edge[0]) ? edge[i] : std::int16_t(rng >> 48);
     }
     pairwise_multiply_scalar(a.data(), b.data(), scalar.data(), n);
+    if (n >= sizeof(edge) / sizeof(edge[0])) {
+      check(scalar[0] == 0 && scalar[4] == 63 && scalar[7] == 254 && scalar[8] == 254,
+            "scalar reference covers clamp and maximum-product boundaries");
+    }
     if (pairwise_multiply_avx2_supported()) {
       check(pairwise_multiply_avx2(a.data(), b.data(), vector.data(), n), "AVX2 path reports execution");
       check(vector == scalar, "AVX2 equals scalar on edge and fixed-seed inputs");

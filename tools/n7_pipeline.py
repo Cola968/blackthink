@@ -80,7 +80,9 @@ def sprt(job_dir, name, spec, extra, openings, pairs, conc, guard=True, deadline
     finals = [l for l in log.read_text(errors='replace').splitlines() if l.startswith('final:')]
     if not finals: return None
     x = re.search(r'pairs\s+(\d+) games.*?Elo ([+-][\d.]+) \[([+-][\d.]+), ([+-][\d.]+)\].*forfeits c/b (\d+)/(\d+)', finals[-1])
-    return dict(line=finals[-1], pairs=int(x[1]), elo=float(x[2]), lo=float(x[3]), hi=float(x[4]), forf=int(x[5]))
+    said = [l for l in log.read_text(errors='replace').splitlines() if l.startswith('verdict:')]   # the SPRT decision is not part of the 'final:' line
+    v = 'H1' if said and 'H1' in said[-1] else 'H0' if said and 'H0' in said[-1] else 'undecided'
+    return dict(verdict=v, line=finals[-1], pairs=int(x[1]), elo=float(x[2]), lo=float(x[3]), hi=float(x[4]), forf=int(x[5]))
 def lease(owner, note):   # jump: while a training holds the GPU the queued timed tests cannot run anyway, so a match need not queue behind them
     return nl.Lease(str(R), 'cpu_fixed', units=CONC, owner=owner, note=note, max_hold=2 * 3600, timeout=24 * 3600, jump=bool(training()[0]))
 def engine(exe, opts, net, fen, nodes=100000):
@@ -133,8 +135,8 @@ def day_step(long_ok=True):
             elif stage == 1: st['stage'] = 2; st.update({'verdict': 'dropped-s1'} if r['elo'] < -25 else {})
             elif stage == 2: st['stage'] = 3; st.update({'verdict': 'dropped-s2'} if r['elo'] < -12 else {})
             else:
-                if 'H1' in r['line']: st['verdict'] = 'H1-fixed'
-                elif 'H0' in r['line']: st['verdict'] = 'H0-fixed'
+                if r['verdict'] == 'H1': st['verdict'] = 'H1-fixed'
+                elif r['verdict'] == 'H0': st['verdict'] = 'H0-fixed'
                 elif r['pairs'] >= total: st['verdict'] = 'undecided-fixed'
                 if st['verdict'] == 'H1-fixed': to_night(spec, 'passed fixed-node SPRT')
     jw(d / 'status.json', st); L(f"{spec['id']} stage {stage}: {st.get('verdict') or 'continues'} {st.get(f's{stage}', {}).get('line', '') if stage else st.get('s0')}")
@@ -245,7 +247,7 @@ def night():
             extra = ['--nodes', str(j['nodes']), '--no-sprt-stop', '--min-pairs', str(j['max_pairs']), '--elo0', str(j['elo0']), '--elo1', str(j['elo1'])] if 'nodes' in j else ['--tc', j['tc'], '--elo0', str(j['elo0']), '--elo1', str(j['elo1'])]
             r = sprt(d, 'tc', j, extra, d / 'openings.txt', j['max_pairs'], 2, guard=False, deadline=end)
             if lk: stop.set()
-            if r: jw(d / 'status.json', dict(r, verdict='H1' if 'H1' in r['line'] else 'H0' if 'H0' in r['line'] else 'undecided', finished=time.strftime('%F %T'))); L(f"night {j['id']}: {r['line']}")
+            if r: jw(d / 'status.json', dict(r, finished=time.strftime('%F %T'))); L(f"night {j['id']}: {r['line']}")
         except Exception as e: err = repr(e)
         finally:
             if lk: nl.release(str(R), 'cpu_tc', os.getpid())

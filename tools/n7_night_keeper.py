@@ -16,6 +16,8 @@ def report(name='MORGENBERICHT-lokal.md'):
         if not l.strip(): continue
         j = json.loads(l); d = Q / j['id']; s = json.loads(read(d / 'status.json', '{}') or '{}')
         last = [x for x in read(d / 'tc.log').splitlines() if x.startswith(('pairs', 'final:'))]
+        said = [x for x in read(d / 'tc.log').splitlines() if x.startswith('verdict:')]
+        if said and s.get('verdict') == 'undecided': s['verdict'] = said[-1][9:].split('   ')[0]   # older runner: decision only in the log
         out.append(f"| {j['id']} | {s.get('verdict', 'offen (Zwischenstand gesichert)' if last else 'nicht begonnen')} | {s.get('line') or (last[-1] if last else '')} |")
     v = R / 'n7/h768v2'; out += ['', '## H768 v2', '', f"Training abgeschlossen: {(v / 'TRAINED').exists()} | Gate fehlgeschlagen: {(v / 'GATE_FAILED').exists()}", '', '```'] + [x[:400] for x in read(v / 'run.log').splitlines() if 'pretest' not in x][-25:] + ['```']
     rows = [x.split(',') for x in read(R / 'resources.csv').splitlines()[1:] if x[:10] >= time.strftime('%F', time.localtime(time.time() - 14 * 3600))]

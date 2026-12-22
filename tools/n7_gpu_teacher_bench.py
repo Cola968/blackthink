@@ -9,7 +9,7 @@ import numpy as np, torch
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; sys.path.insert(0, str(W / 'bt-nr/tools'))
 import nnue_train as nt
 from n6_leases import Lease
-SMOKE = '--smoke' in sys.argv; O = R / 'n7' / ('gpu-teacher-smoke' if SMOKE else 'gpu-teacher'); O.mkdir(parents=True, exist_ok=True)
+SMOKE = '--smoke' in sys.argv; SWEEP = '--sweep' in sys.argv; O = R / 'n7' / ('gpu-teacher-smoke' if SMOKE else 'gpu-teacher-sweep' if SWEEP else 'gpu-teacher'); O.mkdir(parents=True, exist_ok=True)
 DEV = torch.device('cpu' if SMOKE else 'cuda'); NOWIN = 0x08000000; SCALE = 400
 def log(m):
     with open(O / 'run.log', 'a', encoding='utf-8') as f: f.write(time.strftime('%F %T ') + m + '\n')
@@ -178,6 +178,34 @@ def report(results, meta):
            '- Accepted training position: generated, filtered, deduplicated, with a label of proven quality. The 30,000-35,000 goal refers to these.',
            '- CPU selfplay today: about 3,258 accepted positions/s at 2,500 nodes.']
     (O / 'REPORT.md').write_text('\n'.join(md), encoding='utf-8')
+LIMITS = [120, 110, 100]
+def sweep():
+    """power-limit comparison. The owner sets the limits with tools/n7_power_limit_sweep.ps1 (administrator); this side only reads them,
+    measures 300 s of H512 end to end at each limit and writes a done flag so the admin script moves on. Run 2 gives the 200 W baseline."""
+    for f in O.glob('done-*'): f.unlink()
+    prev = json.loads((R / 'n7/gpu-teacher/results.json').read_text())['results']
+    base = next(r for r in prev if r.get('h') == 512 and r.get('mode') == 'sustained-300s')
+    pool = np.fromfile(sorted((R / 'pack-auto-16-train-p2').glob('*validation*.btd'))[0], dtype=np.uint8).reshape(-1, 32)[:4_000_000]
+    results = []; torch.set_num_threads(2); torch.cuda.set_per_process_memory_fraction(0.85)
+    threading.Thread(target=monitor, daemon=True).start()
+    try:
+        for w in LIMITS:
+            log(f'waiting for power limit {w} W'); until = time.time() + 45 * 60
+            while not (samples and abs(samples[-1][3]['power_limit_w'] - w) < 0.5):
+                if time.time() > until: log(f'limit {w} W never set, sweep ends'); return 1
+                time.sleep(2)
+            with Lease(R, 'cpu_tc', owner='claude-gpu-teacher', note=f'power limit comparison {w} W (6 min)', max_hold=1200, timeout=2400):
+                net = make_net(512, base['prec']); GOV.duty = 0.5; settle(); tag = f'sweep-{w}'; cur['tag'] = tag; began = time.time()
+                rate, _ = run(net, pool, base['batch'], 'e2e-pipe', 300.0); st = stats(tag, began + 120); cur['tag'] = 'idle'
+            r = {'limit_w': w, 'per_s': rate, **st, 'per_joule': rate / st['power_w']}; results.append(r); log(json.dumps(r, default=float))
+            (O / 'results.json').write_text(json.dumps({'baseline_200w': base, 'results': results}, indent=1, default=float))
+            (O / f'done-{w}').write_text('ok')
+        return 0
+    except HeatAbort as e:
+        log(f'ABORTED: {e} (no automatic retry)'); return 1
+    finally:
+        (O / 'done-abort').write_text('end'); stop.set()
+        if TEL.get('proc'): TEL['proc'].kill()
 def main():
     def go():
         results, meta = [], {'start': time.strftime('%F %T')}
@@ -211,4 +239,4 @@ def main():
         except TimeoutError: log('approval window of today expired, not run'); return 1
         time.sleep(5)
     log('done'); return 0
-if __name__ == '__main__': sys.exit(main())
+if __name__ == '__main__': sys.exit(sweep() if SWEEP else main())

@@ -44,7 +44,7 @@ class Pilot:
         s.Q = Path(root); s.Q.mkdir(parents=True, exist_ok=True); env = env or {}
         s.temp = env.get('temp', gpu_temp); s.disk = env.get('disk', lambda: shutil.disk_usage(str(s.Q)).free / 2**30); s.ram = env.get('ram', free_ram_gb)
         s.whea = env.get('whea', whea_since); s.holders = env.get('holders', lambda: [d for d in nl._leases(nl._dirs(str(R))) if d['kind'] == 'gpu_train'])
-        s.procs = {}; s.suspended = []; s.bad_temp = 0; s.started = dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'); s.last_whea = 0.0
+        s.procs = {}; s.suspended = []; s.bad_temp = 0; s.power = env.get('power', n7_power.check); s.power_every = env.get('power_every', 30); s.last_power = 0.0; s.power_frozen = []; s.started = dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'); s.last_whea = 0.0
         try: s.st = json.loads((s.Q / 'state.json').read_text())
         except Exception: s.st = {'jobs': {}, 'fails_in_row': 0, 'gpu_strikes': 0, 'halted': None}
     def log(s, m):
@@ -72,6 +72,15 @@ class Pilot:
             x['status'] = 'queued' if x['tries'] < MAX_TRIES else 'failed'; s.st['fails_in_row'] += 1
             if s.st['fails_in_row'] >= MAX_FAILS: s.halt(f'{MAX_FAILS} failures in a row')
         s.log(f"{i}: rc={rc} -> {x['status']}"); s.save()
+    def activity(s, i, j, x):
+        """newest sign of life: the job log, the files or directories listed under 'watch', or the start"""
+        t = [x.get('started_epoch', time.time())]
+        for p in [s.Q / 'jobs' / f'{i}.log'] + [W / q for q in j.get('watch', [])]:
+            try:
+                t.append(p.stat().st_mtime)
+                if p.is_dir(): t += [c.stat().st_mtime for c in p.iterdir()]
+            except OSError: pass
+        return max(t)
     def rc_of(s, x):
         try: return int(Path(x['rcfile']).read_text())
         except Exception: return 'gone'
@@ -85,6 +94,16 @@ class Pilot:
         with open(d / f"{j['id']}.log", 'a') as f: p = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '--wrap', str(rcfile)] + j['cmd'], stdout=f, stderr=subprocess.STDOUT, cwd=str(W), creationflags=BELOW | NOWIN)
         x.update(rcfile=str(rcfile), status='running', tries=x['tries'] + 1, pid=p.pid, started=time.strftime('%F %T'), started_epoch=time.time()); s.procs[j['id']] = (p, p.pid); s.log(f"{j['id']}: started pid {p.pid} (try {x['tries']})"); s.save()
     def guard_gpu(s):
+        if time.time() - s.last_power >= s.power_every:
+            s.last_power = time.time(); ok, msg = s.power()
+            if not ok and s.holders() and not s.power_frozen:
+                s.power_frozen = s.holders()
+                for h in s.power_frozen: suspend(h['pid'], True)
+                s.log(f'GPU training suspended: {msg}')
+            elif ok and s.power_frozen:
+                for h in s.power_frozen: suspend(h['pid'], False)
+                s.power_frozen = []; s.log(f'GPU training resumed: {msg}')
+        for h in s.power_frozen: nl.heartbeat(str(R), 'gpu_train', h['pid'])
         t = s.temp()
         s.bad_temp = 0 if t is not None else s.bad_temp + 1
         hot = (t is not None and t >= ABORT_C) or s.bad_temp >= 3
@@ -118,6 +137,7 @@ class Pilot:
             rc = p.poll() if p else (None if alive(pid, Path(x['rcfile']).name) else s.rc_of(x))
             if rc is not None: s.procs.pop(i); s.finish(i, rc)
             elif time.time() - x.get('started_epoch', time.time()) > 3600 * j.get('timeout_h', 12): s.stop_job(i, 'timeout')
+            elif not s.suspended and not s.power_frozen and time.time() - s.activity(i, j, x) > 60 * j.get('stall_min', 90): s.stop_job(i, 'stalled: no output')
         if not s.st['halted'] and not (s.Q / 'STOP').exists():
             for i, j in jobs.items():
                 x = s.job_state(i)

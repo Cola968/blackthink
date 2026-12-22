@@ -230,6 +230,17 @@ def acquire(R, kind, units=None, timeout=None, pid=None, owner='other', note='',
     me = dict(kind=kind, pid=pid, owner=owner, units=min(units_of(kind, units, cap), cap), start=now, hb=now, note=note, max_hold=max_hold,
               hb_ttl=(HB_TTL if pid == os.getpid() else 0) if hb_ttl is None else hb_ttl, cap=cap, jump=bool(jump))
     lp = L / f'{kind}.{pid}.json'
+    if kind == 'gpu_train':   # owner 2026-12-22: no GPU training unless the actual power limit is the required one (a reboot restores 200 W)
+        import n7_power
+        waited = time.time(); told = None
+        while True:
+            ok, msg = n7_power.check()
+            if ok: break
+            if timeout is not None and time.time() - waited >= timeout: return None
+            if on_wait is not None and (told is None or time.time() - told >= wait_every):
+                told = time.time()
+                if on_wait(me, [dict(kind='power', pid=0, owner=msg, note=msg)], told - waited): return None
+            time.sleep(min(10.0, max(poll, 0.5)))   # no queue ticket yet: other work is not blocked meanwhile
     if me['units'] == 0:  # light: never blocks
         _write(lp, me); return me
     with _Mutex(L):

@@ -717,6 +717,13 @@ def train(args):
     print("training finished", flush=True)
 
 
+def require_power_limit(device):
+    """owner 2026-12-22: defence in depth for direct calls - a CUDA training only starts at the required power limit"""
+    if str(device).startswith("cuda"):
+        import n7_power
+        ok, msg = n7_power.check()
+        if not ok:
+            raise SystemExit(f"GPU training not started: {msg}")
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--pack", required=True, type=Path)
@@ -756,7 +763,9 @@ def main():
     p.add_argument("--virtual-features", action="store_true", help="BT-A2/A3 only: training-only shared feature rows (factorisation); fold with tools/n7_fold_virtual.py before export. Default off")
     p.add_argument("--ema", type=float, default=0.0, help="exponential moving average of the weights with this decay per step (e.g. 0.9999); keeps ema-last.pt (+ epoch-XX-ema.pt with --save-every-epoch) and logs val_loss_ema. Default off")
     p.add_argument("--stop-after-steps", type=int, default=0, help="testing: stop (with checkpoint) after this global step")
-    train(p.parse_args())
+    args = p.parse_args()
+    require_power_limit(args.device)
+    train(args)
 
 
 if __name__ == "__main__":

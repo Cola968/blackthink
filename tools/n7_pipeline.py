@@ -104,12 +104,12 @@ def stage0(spec):
     return None
 def to_night(spec, why):
     with open(Q / 'night.jsonl', 'a', encoding='utf-8') as f: f.write(json.dumps(dict(spec, id=spec['id'] + '-tc', tc='10+0.1', max_pairs=3000, elo0=0, elo1=5, why=why)) + '\n')
-def day_step():
+def day_step(long_ok=True):
     """one stage of one candidate; breadth first (lowest stage first). Returns False if nothing is left."""
     todo = []
     for spec in jl(Q / 'queue.jsonl'):
         st = jr(Q / spec['id'] / 'status.json', {'stage': 0})
-        if 'verdict' not in st: todo.append((st['stage'], spec, st))
+        if 'verdict' not in st and (long_ok or st['stage'] < 3): todo.append((st['stage'], spec, st))   # long SPRT chunks yield to waiting planned work
     if not todo: return False
     stage, spec, st = min(todo, key=lambda t: t[0]); d = Q / spec['id']; d.mkdir(exist_ok=True)
     op = OPEN.read_text().split('\n'); (Q / 'screen.txt').write_text('\n'.join(op[:300]) + '\n'); (Q / 'main.txt').write_text('\n'.join(x for x in op[300:] if x) + '\n')
@@ -168,9 +168,8 @@ def day():
             if (Q / 'STOP').exists(): return
             if dt.time(9, 0) <= now < dt.time(21, 40):
                 waiting = [x for x in nl._tickets(nl._dirs(str(R))) if x['pid'] != os.getpid()]
-                if waiting and not training()[0]: time.sleep(60); continue   # planned work first
                 repro()
-                if not day_step(): time.sleep(300)
+                if not day_step(long_ok=not waiting or bool(training()[0])): time.sleep(120)
                 else: time.sleep(5)
             else: time.sleep(600)
         except TimeoutError: time.sleep(60)

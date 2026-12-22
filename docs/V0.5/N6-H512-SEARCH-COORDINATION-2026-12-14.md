@@ -2005,3 +2005,8 @@ Earlier five MAX-C candidate build commands remain as recorded above; no candida
 #### CODEX Pawn-Pair HEAD readback update
 
 The Pawn-Pair branch has since advanced to `b5ba568932625d95b41123fd0a678074141672fb`; the latest note adds a conservative per-bin count bound (≤64) and calls for 64-bit weighted accumulation absent a tighter proof. Test command and NOT RUN status are unchanged. No queue edits.
+
+
+#### CODEX test-command clarification
+
+For the three MAX-C UCI-toggle branches (`GainHist`, `ComplexityLMR`, `ThreatLMRAdaptive`), use the same robust technical gate as the other toggles: build both `test_search test_uci` and run serial CTest `^(search|uci)$`. The narrower command list above is superseded for those three branches. Still no tests were run or queued by Codex.

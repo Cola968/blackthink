@@ -11,7 +11,7 @@ from pathlib import Path
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; N = R / 'n7'; O = N / 'h768'; O.mkdir(exist_ok=True)
 sys.path.insert(0, str(W / 'bt-nr/tools')); from n6_leases import Lease
 import n7_pipeline as pl
-import n7_away
+import n7_away, n7_power
 PY = str(W / 'pytorch-v05-cu132/Scripts/python.exe'); NOWIN = 0x08000000; BELOW = 0x4000
 T = W / 'bt-windowA2/tools'; ENGINE = O / 'engine.exe'; PACK = R / 'pack-auto-16-train-p4'; PARENT = R / 'h512-n7a-g14m/avg3.pt'; PARENT_PACK = R / 'pack-auto-14-train-p4';   # the pack the parent run was trained on (manifest d7e890e1)
 PNET = N / 'h512-n7a-g14m-avg3.bnn'
@@ -33,8 +33,22 @@ def export(run, net, ckpt='checkpoint.pt', pack=None):
 def same(a, b, what):
     bad = sum(ev(a, f) != ev(b, f) for f in FENS); L(f'{what}: {bad} eval differences in {len(FENS)} positions')
     if bad: raise SystemExit(f'ABORT: {what} - evaluations differ (not forced)')
+def stability(name):
+    """thermal evidence per training; owner target: permanently below 75 C (after a 5 min warm-up)"""
+    try:
+        rows = [[float(x) for x in l.split(',')] for l in (O / f'{name}.telemetry.csv').read_text().splitlines() if l.count(',') == 5]
+        hot = [r for r in rows[300:]]
+        if not hot: return L(f'{name} stability: run shorter than the warm-up ({len(rows)} s)')
+        t = [r[0] for r in hot]; over = sum(x >= 75 for x in t)
+        L(f'{name} stability: {len(rows)} s, after warm-up mean {sum(t) / len(t):.1f} C, max {max(t):.0f} C, {over} s at >= 75 C, power {sum(r[1] for r in hot) / len(hot):.0f} W, limit {max(r[2] for r in hot):.0f} W; '
+          + ('PASS (>= 30 min, always below 75 C)' if len(rows) >= 1800 and not over else 'below 30 min' if len(rows) < 1800 else 'target 75 C NOT held'))
+    except Exception as e: L(f'{name} stability: not evaluated {e!r}')
 def guarded(name, cmd):
     """trainer with GPU protection: >= 80 C suspended until < 72 C, >= 83 C or unreadable temperature = stopped"""
+    ok, msg = n7_power.check(); L(f'{name}: {msg}')
+    if not ok: raise SystemExit(f'ABORT: {name} not started, {msg}')
+    q = ['nvidia-smi', '--query-gpu=temperature.gpu,power.draw,power.limit,fan.speed,clocks.sm,utilization.gpu', '--format=csv,noheader,nounits', '-l', '1']
+    tel = subprocess.Popen(q, stdout=open(O / f'{name}.telemetry.csv', 'a'), creationflags=NOWIN)   # 1 s samples: stability evidence
     with open(O / f'{name}.log', 'a') as f:
         p = subprocess.Popen(list(map(str, cmd)), stdout=f, stderr=subprocess.STDOUT, cwd=str(W), creationflags=BELOW | NOWIN); frozen = False; blind = 0; peak = 0.0
         while p.poll() is None:
@@ -44,6 +58,7 @@ def guarded(name, cmd):
                 raise SystemExit(f'ABORT: {name} stopped, GPU {temp:.0f} C')
             if temp >= 80 and not frozen: pl.suspend(p.pid, True); frozen = True; L(f'{name}: GPU {temp:.0f} C, suspended')
             elif frozen and blind == 0 and temp < 72: pl.suspend(p.pid, False); frozen = False; L(f'{name}: GPU {temp:.0f} C, resumed')
+    tel.kill(); stability(name)
     L(f'{name} rc={p.returncode} GPU peak {peak:.0f} C')
     if p.returncode: raise SystemExit(f'ABORT: {name} failed, see {name}.log (not forced)')
 def train(name, hidden, epochs, extra):

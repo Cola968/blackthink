@@ -94,6 +94,9 @@ def measure(tag, seconds):
     return {str(c): dict(n=len(v['sf']), sf=st.median(v['sf']), sf_ms=st.median(v['sf_ms']), sf_cv=100 * st.pstdev(v['sf']) / st.mean(v['sf']), bt=st.median(v['bt']), bt_cv=100 * st.pstdev(v['bt']) / st.mean(v['bt'])) for c, v in res.items()}
 # ---- trainer (throwaway copy of the campaign training; reads the pack, writes only to O)
 def start_trainer():
+    import n7_power
+    ok, msg = n7_power.check(); log(msg)
+    if not ok: raise RuntimeError(msg)
     out = O / f'train-{time.strftime("%H%M%S")}'
     cmd = [PY, '-u', str(W / 'bt-nr/tools/nnue_train.py'), '--pack', str(R / 'pack-auto-16-train'), '--out', str(out), '--hidden', '512', '--arch', '2', '--bucket-scheme', '1', '--qat', '--epochs', '200',
            '--batch', '16384', '--lr', '0.0003', '--lr-final-ratio', '0.1', '--wdl-lambda', '0.25', '--seed', '6', '--device', 'cuda', '--owner-approved-gpu', '--stream-chunk-rows', '262144',

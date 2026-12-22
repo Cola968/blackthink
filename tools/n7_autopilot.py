@@ -12,6 +12,7 @@ import ctypes, datetime as dt, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import n6_leases as nl
+import n7_power
 from n7_pipeline import suspend, tree, free_ram_gb
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'
 NOWIN, BELOW = 0x08000000, 0x4000
@@ -124,6 +125,11 @@ class Pilot:
                 if x['status'] != 'queued' or i in s.procs: continue
                 if any(s.job_state(n)['status'] != 'done' for n in j.get('needs', [])): continue
                 if ram < RAM_GB or (j.get('writes_data') and disk < DISK_DATA_GB) or (j.get('gpu') and (s.st['gpu_strikes'] >= 2 or s.suspended)): continue
+                if j.get('gpu'):
+                    ok, msg = n7_power.check()
+                    if not ok:
+                        if x.get('blocked') != msg: x['blocked'] = msg; s.log(f'{i}: not started, {msg}'); s.save()
+                        continue
                 s.start(j)
         return t, disk, ram
     def status(s, t, disk, ram):

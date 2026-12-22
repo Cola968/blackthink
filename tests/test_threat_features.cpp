@@ -13,7 +13,7 @@ static int victim(const ThreatReference& t, Color pov, PieceType pt, ThreatVicti
 }
 int main() {
   Position p;
-  check(p.set_fen("7k/q7/8/8/8/8/8/R6K w - - 0 1"), "direct legal capture FEN accepted");
+  check(p.set_fen("7k/q7/8/8/8/8/8/R3K3 w - - 0 1"), "direct legal capture FEN accepted");
   ThreatReference t = extract_threat_reference(p);
   const int a7 = 48;
   check(t.square_flags[a7] & ThreatWhiteGeometric, "rook geometric attack reaches queen on a7");
@@ -34,7 +34,7 @@ int main() {
   const int a8 = 56;
   check((t.square_flags[a8] & ThreatWhiteGeometric) == 0, "own pawn blocks the rook's direct attack");
   check(t.square_flags[a8] & ThreatWhiteXray, "rook behind one blocker is recorded as an x-ray");
-  check(t.legal_capture_victims[WHITE] & (U64(1) << a8) ? false : true,
+  check((t.legal_capture_victims[WHITE] & (U64(1) << a8)) == 0,
         "x-ray does not imply immediate legal capture");
 
   check(p.set_fen("7k/8/8/3q4/8/2N1N3/8/K7 w - - 0 1"), "multiple-attacker FEN accepted");

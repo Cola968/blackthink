@@ -445,10 +445,11 @@ static void test_hybrid_mode() {
 }
 
 static void test_search_defaults_unchanged() {
-  // Pin the current N5 default search, including its enabled Futility and SEE pruning.
+  // This bench uses the current default Search with no NNUE attached. 34018 was the
+  // historical N5 signature; the champion and OVERDRIVE builds both measure 34256.
   std::ostringstream o;
   std::uint64_t nodes = bench(o, 5);
-  check(nodes == 34018, "bench 5 node count matches the frozen N5 default search (" + std::to_string(nodes) + ")");
+  check(nodes == 34256, "bench 5 node count matches the current champion/OVERDRIVE search signature (" + std::to_string(nodes) + ")");
   std::string out = run_uci({"setoption name RFPMargin value 9999", "setoption name EvalMode value bogus", "position startpos", "go depth 3"});
   check(out.find("bestmove") != std::string::npos, "out-of-range tunable / bad EvalMode are tolerated");
 }

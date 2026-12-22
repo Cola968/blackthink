@@ -1,4 +1,5 @@
 #include "pawn_pair_features.hpp"
+#include <algorithm>
 #include <bit>
 #include <cstdlib>
 

@@ -18,24 +18,53 @@ def v2_done():
     s = (R / 'auto/auto.log').read_text(encoding='utf-8', errors='replace')
     if re.search(r'gen 16: (REJECTED) h512-a16v2', s): return True
     return bool(re.search(r'gen 16: PROMOTED[^\n]*h512-a16v2', s)) and 'long-confirm-h512-a16v2 exit' in s
-# ---- GPU telemetry
+# ---- GPU telemetry (one persistent nvidia-smi stream, 1 line per second; hotspot is not exposed by nvidia-smi on this card)
 samples, stop = [], threading.Event(); cur = {'tag': ''}
-FIELDS = 'utilization.gpu,memory.used,temperature.gpu,fan.speed,power.draw,clocks.sm'
+FIELDS = 'utilization.gpu,memory.used,temperature.gpu,fan.speed,power.draw,clocks.sm,clocks.mem,utilization.memory,power.limit,clocks_event_reasons.active'
+NAMES = ['util', 'vram_mib', 'temp', 'fan', 'power_w', 'sm_mhz', 'mem_mhz', 'mem_util', 'power_limit_w', 'throttle']
+WARN_C, ABORT_C = 80.0, 83.0; HOLD_LOW, HOLD_HIGH = 72.0, 75.0; STALE_S = 4.0
+class HeatAbort(Exception): pass
+class Governor:
+    """software duty cycle: after each batch sleep busy*(1-duty)/duty. Holds HOLD_LOW..HOLD_HIGH, cuts hard from WARN_C, aborts at ABORT_C. No driver setting is touched."""
+    def __init__(self): self.duty = 0.5; self.temp = 0.0; self.at = time.time()
+    def update(self, temp):
+        self.temp = temp; self.at = time.time()
+        if temp >= WARN_C: self.duty = min(self.duty * 0.5, 0.25)
+        elif temp > HOLD_HIGH: self.duty -= 0.02 * min(temp - HOLD_HIGH, 4)
+        elif temp < HOLD_LOW: self.duty += 0.02
+        self.duty = min(1.0, max(0.10, self.duty))
+    def check(self):
+        if self.temp >= ABORT_C: raise HeatAbort(f'GPU {self.temp:.0f} C >= {ABORT_C:.0f} C')
+        if not SMOKE and time.time() - self.at > STALE_S: raise HeatAbort('temperature telemetry stopped')
+    def pace(self, busy):
+        self.check()
+        if not SMOKE and self.duty < 1.0: time.sleep(min(busy * (1 - self.duty) / self.duty, 0.5))
+GOV = Governor(); TEL = {}
 def monitor():
-    while not stop.wait(1.0):
-        try:
-            v = subprocess.run(['nvidia-smi', f'--query-gpu={FIELDS}', '--format=csv,noheader,nounits'], capture_output=True, text=True, creationflags=NOWIN, timeout=10).stdout.strip().split(', ')
-            samples.append([cur['tag']] + [float(x) for x in v])
-        except Exception: pass
-def stats(tag):
-    a = [s[1:] for s in samples if s[0] == tag]
+    p = subprocess.Popen(['nvidia-smi', f'--query-gpu={FIELDS}', '--format=csv,noheader,nounits', '-l', '1'], stdout=subprocess.PIPE, text=True, creationflags=NOWIN); TEL['proc'] = p
+    with open(O / 'telemetry.csv', 'a', encoding='utf-8') as f:
+        f.write('time,tag,duty,' + ','.join(NAMES) + ',hotspot_c\n')
+        for line in p.stdout:
+            v = [x.strip() for x in line.split(',')]
+            if len(v) != len(NAMES): continue
+            try: row = dict(zip(NAMES, [float(x) for x in v[:-1]] + [v[-1]]))
+            except ValueError: continue
+            GOV.update(row['temp']); samples.append((time.time(), cur['tag'], GOV.duty, row))
+            f.write(f"{time.strftime('%F %T')},{cur['tag']},{GOV.duty:.2f}," + ','.join(v) + ',n/a\n'); f.flush()
+            if stop.is_set(): break
+def stats(tag, since=0.0):
+    a = [s for s in samples if s[1] == tag and s[0] >= since]
     if not a: return {}
-    a = np.array(a); return dict(util=round(a[:, 0].mean(), 1), vram_mib=int(a[:, 1].max()), temp_max=a[:, 2].max(), fan_max=a[:, 3].max(), power_w=round(a[:, 4].mean(), 1), sm_mhz=int(a[:, 5].mean()))
-def too_hot(): return bool(samples) and samples[-1][3] >= 83
-def cool(limit=65, max_wait=120):
-    """idle until the GPU is below `limit` C, so one measurement does not inherit the heat of the previous one; returns seconds waited"""
-    a = time.time(); cur['tag'] = 'cooldown'; time.sleep(0 if SMOKE else 1.2)
-    while not SMOKE and samples and samples[-1][3] >= limit and time.time() - a < max_wait: time.sleep(1.0)
+    c = lambda k: np.array([s[3][k] for s in a])
+    return dict(util=round(c('util').mean(), 1), vram_mib=int(c('vram_mib').max()), temp_mean=round(c('temp').mean(), 1), temp_max=c('temp').max(), fan_mean=round(c('fan').mean(), 1), fan_max=c('fan').max(),
+                power_w=round(c('power_w').mean(), 1), power_limit_w=c('power_limit_w').max(), sm_mhz=int(c('sm_mhz').mean()), mem_mhz=int(c('mem_mhz').mean()), duty_mean=round(float(np.mean([s[2] for s in a])), 2), samples=len(a))
+def settle(limit=70, max_wait=60):
+    """one bounded pause between measurements; if the card is still above the hold band afterwards the run is aborted (no retry loop)"""
+    if SMOKE: return 0.0
+    a = time.time(); cur['tag'] = 'pause'; time.sleep(1.5)
+    while GOV.temp >= limit and time.time() - a < max_wait: GOV.check(); time.sleep(1.0)
+    if GOV.temp > HOLD_HIGH: raise HeatAbort(f'still {GOV.temp:.0f} C after {max_wait} s pause')
+    GOV.duty = 0.5
     return time.time() - a
 # ---- nets and data
 def make_net(h, prec):
@@ -64,7 +93,7 @@ def run(net, pool, batch, mode, seconds):
                 if not SMOKE: torch.cuda.synchronize()
                 t0 = time.time(); n = 0; xfer_s = 0.0
             if t0 is not None and now - t0 >= seconds: break
-            if t0 is not None and n and too_hot(): LAST['heat_stop_after_s'] = round(now - t0, 1); break   # keep the partial rate, stop loading
+            b0 = time.perf_counter()
             if mode == 'forward':
                 d = ds[k % len(ds)]; net(d['f_stm'], d['f_nstm'], d['bucket'], qat=False)
             elif mode == 'decode':
@@ -85,87 +114,86 @@ def run(net, pool, batch, mode, seconds):
                 out.copy_(forward(net, x))   # synchronising copy back to the host
                 a = time.perf_counter(); sink[:] = chunk; sink[:, 24:26] = out.numpy().view(np.uint8).reshape(batch, 2); xfer_s += time.perf_counter() - a
             n += batch; k += 1
-            if not mode.startswith('e2e') and k % 16 == 0 and not SMOKE: torch.cuda.synchronize()
+            if not SMOKE: torch.cuda.synchronize()   # no queued work may run past the pause or the abort
+            GOV.pace(time.perf_counter() - b0)
         if not SMOKE: torch.cuda.synchronize()
     LAST['cpu_cores'] = round((time.process_time() - cpu0) / max(time.time() - wall0, 1e-9), 2)
     return n / (time.time() - t0), xfer_s / max(time.time() - t0, 1e-9)
-def bench():
+def bench(results, meta):
     if not SMOKE: torch.cuda.set_per_process_memory_fraction(0.85)
     pack = R / 'pack-auto-16-train-p2'; f = sorted(pack.glob('*validation*.btd'))[0]
     a = time.perf_counter(); raw = np.fromfile(f, dtype=np.uint8).reshape(-1, 32); load_s = time.perf_counter() - a
     pool = raw[:min(len(raw), 4096 if SMOKE else 4_000_000)]
-    widths = [512] if SMOKE else [512, 1024, 2048, 4096]; batches = [256] if SMOKE else [1024, 4096, 16384, 65536]
-    secs = 0.3 if SMOKE else 5.0; results = []; meta = {'start': time.strftime('%F %T'), 'file': f.name, 'rows': len(pool), 'disk_load_rows_per_s': len(raw) / max(load_s, 1e-9), 'torch': torch.__version__,
-                                                      'gpu': 'cpu-smoke' if SMOKE else torch.cuda.get_device_name(0)}
+    widths = [512] if SMOKE else [512, 1024, 2048, 4096]; batches = [256] if SMOKE else [4096, 16384, 65536]
+    meta.update(file=f.name, rows=len(pool), disk_load_rows_per_s=len(raw) / max(load_s, 1e-9), torch=torch.__version__, gpu='cpu-smoke' if SMOKE else torch.cuda.get_device_name(0),
+                hold_band_c=[HOLD_LOW, HOLD_HIGH], reduce_from_c=WARN_C, abort_at_c=ABORT_C)
     def save(): (O / 'results.json').write_text(json.dumps({'meta': meta, 'results': results}, indent=1, default=float))
-    deadline = time.time() + 50 * 60
-    for prec in (['fp32'] if SMOKE else ['fp32', 'fp16', 'bf16']):   # every width in fp32 first: a truncated run still covers all net sizes
+    deadline = time.time() + 55 * 60
+    def measure(h, prec, net, batch, mode, seconds, label, tail):
+        tag = f'{h}-{prec}-{batch}-{label}'; cur['tag'] = tag; began = time.time()
+        if not SMOKE: torch.cuda.reset_peak_memory_stats()
+        rate, hostfrac = run(net, pool, batch, mode, seconds)
+        st = stats(tag, began + max(0.0, seconds - tail))
+        r = {'h': h, 'prec': prec, 'batch': batch, 'mode': label, 'per_s': rate, 'host_copy_fraction': hostfrac, 'cpu_cores': LAST.get('cpu_cores'), **st}
+        if st.get('power_w'): r['per_joule'] = rate / st['power_w']
+        if not SMOKE: r['torch_peak_mib'] = torch.cuda.max_memory_allocated() // 2**20
+        results.append(r); save(); log(json.dumps(r, default=float)); return r
+    # phase 1: short paced screen (end to end); phase 2: 300 s runs of the best configuration per width decide about stability
+    for prec in (['fp32'] if SMOKE else ['fp32', 'fp16', 'bf16']):
         for h in widths:
-            try: net = make_net(h, prec)
-            except Exception as e: results.append({'h': h, 'prec': prec, 'error': repr(e)[:300]}); save(); continue
-            if prec != 'fp32':
-                try:
+            try:
+                net = make_net(h, prec)
+                if prec != 'fp32':
                     with torch.inference_mode():
-                        x = torch.from_numpy(np.array(pool[:4096])).to(DEV); ref = make_net(h, 'fp32'); dd = (forward(net, x).int() - forward(ref, x).int()).abs().float(); del ref
-                    results.append({'h': h, 'prec': prec, 'mode': 'accuracy-vs-fp32', 'batch': len(x), 'per_s_na': None, 'max_abs_cp': float(dd.max()), 'mean_abs_cp': float(dd.mean())})
-                except Exception as e: results.append({'h': h, 'prec': prec, 'mode': 'accuracy-vs-fp32', 'error': repr(e)[:300]})
-                save()
-            for batch in batches:
-                for mode in ('forward', 'decode', 'e2e', 'e2e-pipe'):
-                    if time.time() > deadline: meta['stopped'] = 'deadline'; save(); return results, meta, pool
-                    waited = cool()
-                    if too_hot(): meta['stopped'] = 'temperature (no cooldown)'; save(); return results, meta, pool
-                    tag = f'{h}-{prec}-{batch}-{mode}'; cur['tag'] = tag; LAST.pop('heat_stop_after_s', None)
-                    try:
-                        if not SMOKE: torch.cuda.reset_peak_memory_stats()
-                        rate, hostfrac = run(net, pool, batch, mode, secs)
-                        r = {'h': h, 'prec': prec, 'batch': batch, 'mode': mode, 'per_s': rate, 'host_copy_fraction': hostfrac, 'cpu_cores': LAST.get('cpu_cores'), **stats(tag), 'cooldown_s': round(waited, 1), 'heat_stop_after_s': LAST.get('heat_stop_after_s')}
-                        if not SMOKE: r['torch_peak_mib'] = torch.cuda.max_memory_allocated() // 2**20
-                    except Exception as e:
-                        r = {'h': h, 'prec': prec, 'batch': batch, 'mode': mode, 'error': repr(e)[:300]}
-                        if not SMOKE: torch.cuda.empty_cache()
-                    results.append(r); save(); log(json.dumps(r, default=float))
-            del net
+                        x = torch.from_numpy(np.array(pool[:65536])).to(DEV); ref = make_net(h, 'fp32'); dd = (forward(net, x).int() - forward(ref, x).int()).abs().float(); del ref
+                    results.append({'h': h, 'prec': prec, 'mode': 'accuracy-vs-fp32', 'batch': len(x), 'max_abs_cp': float(dd.max()), 'mean_abs_cp': float(dd.mean())}); save()
+                for batch in batches:
+                    if time.time() > deadline: meta['stopped'] = 'deadline'; save(); return pool
+                    settle(); measure(h, prec, net, batch, 'e2e-pipe', 0.3 if SMOKE else 10.0, 'screen', 8.0)
+                del net
+            except HeatAbort: raise
+            except Exception as e:
+                results.append({'h': h, 'prec': prec, 'error': repr(e)[:300]}); save()
             if not SMOKE: torch.cuda.empty_cache()
-    # sustained end-to-end runs for thermals/power: best e2e config of H512 and H2048
-    for h in ([] if SMOKE else [512, 2048]):
-        c = [r for r in results if r.get('h') == h and r.get('mode') in ('e2e', 'e2e-pipe') and 'per_s' in r]
-        if not c or time.time() > deadline: continue
-        cool(60, 240); LAST.pop('heat_stop_after_s', None)
-        b = max(c, key=lambda r: r['per_s']); tag = f'sustained-{h}'; cur['tag'] = tag
-        try:
-            rate, hostfrac = run(make_net(h, b['prec']), pool, b['batch'], b['mode'], 180.0)
-            results.append({'h': h, 'prec': b['prec'], 'batch': b['batch'], 'mode': 'sustained-e2e-180s', 'per_s': rate, 'host_copy_fraction': hostfrac, 'cpu_cores': LAST.get('cpu_cores'), **stats(tag), 'heat_stop_after_s': LAST.get('heat_stop_after_s')})
-        except Exception as e: results.append({'h': h, 'mode': 'sustained-e2e-180s', 'error': repr(e)[:300]})
-        save()
-    return results, meta, pool
+    for h in ([] if SMOKE else widths):
+        c = [r for r in results if r.get('h') == h and r.get('mode') == 'screen' and r.get('per_joule')]
+        if not c or time.time() > deadline - 330: continue
+        b = max(c, key=lambda r: r['per_joule'])
+        settle(); measure(h, b['prec'], make_net(h, b['prec']), b['batch'], 'e2e-pipe', 300.0, 'sustained-300s', 180.0)
+        if not SMOKE: torch.cuda.empty_cache()
+    return pool
 def report(results, meta):
-    md = ['# GPU teacher throughput test', '', f"{meta['start']}, {meta['gpu']}, torch {meta['torch']}. H512 = champion a16c0; H1024-H4096 = random weights (throughput only, no quality statement).",
-          'Positions: validation shard of the Gen16 pack (read only). Single process, no torch.compile, no custom kernels.', '',
-          '| H | precision | batch | mode | positions/s | util % | VRAM MiB | temp max C | fan max % | power W | host copy share |', '|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---:|']
+    md = ['# GPU teacher throughput test (temperature governed)', '', f"{meta['start']}, {meta['gpu']}, torch {meta['torch']}. H512 = champion a16c0; wider nets = random weights (throughput only).",
+          f"Software pacing holds {meta['hold_band_c'][0]:.0f}-{meta['hold_band_c'][1]:.0f} C, hard cut from {meta['reduce_from_c']:.0f} C, abort at {meta['abort_at_c']:.0f} C. No driver setting changed. Hotspot: not exposed by nvidia-smi.",
+          f"Ended: {meta.get('stopped', 'complete')}. Rates are end to end and already include the pacing pauses. 'sustained' statistics = last 180 s of 300 s.", '',
+          '| H | precision | batch | run | positions/s | per joule | duty | temp mean/max C | fan mean % | power W | limit W | SM MHz | VRAM MiB |', '|---:|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in results:
-        if 'per_s' in r: md.append(f"| {r['h']} | {r['prec']} | {r['batch']} | {r['mode']} | {r['per_s']:,.0f} | {r.get('util','-')} | {r.get('vram_mib','-')} | {r.get('temp_max','-')} | {r.get('fan_max','-')} | {r.get('power_w','-')} | {r['host_copy_fraction']:.2f} |")
-        elif r.get('mode') == 'accuracy-vs-fp32' and 'error' not in r: md.append(f"| {r['h']} | {r['prec']} | {r['batch']} | accuracy vs fp32: max {r['max_abs_cp']:.0f} cp, mean {r['mean_abs_cp']:.2f} cp | | | | | | | |")
-        else: md.append(f"| {r['h']} | {r['prec']} | {r.get('batch','-')} | {r.get('mode','-')} | ERROR {r['error'][:80]} | | | | | | |")
-    md += ['', '## Projection from the best end-to-end rate per width (labelling only, extrapolated, not measured)', '', '| H | best e2e /s | 1e8 | 1e9 | 1e10 |', '|---:|---:|---:|---:|---:|']
-    for h in sorted({r['h'] for r in results}):
-        c = [r['per_s'] for r in results if r['h'] == h and r.get('mode') in ('e2e', 'e2e-pipe', 'sustained-e2e-180s') and 'per_s' in r]
-        if c:
-            s = [r for r in results if r['h'] == h and r.get('mode') == 'sustained-e2e-180s']; best = s[0]['per_s'] if s and 'per_s' in s[0] else max(c)
-            md.append(f"| {h} | {best:,.0f} | {1e8/best/3600:.2f} h | {1e9/best/3600:.1f} h | {1e10/best/3600:.1f} h |")
-    md += ['', '## DRAM-only reference (arithmetic, NOT an upper bound: H512/H1024 fit in the GPU L2 cache)', '', 'Reading up to 64 active feature rows per position from a 504 GB/s memory (nominal RTX 4070), ignoring cache and all other work:', '', '| H | fp32 /s | 16 bit /s |', '|---:|---:|---:|']
-    md += [f"| {h} | {504e9/(64*h*4):,.0f} | {504e9/(64*h*2):,.0f} |" for h in (512, 1024, 2048, 4096)]
-    md += ['', '## Terms', '', '- Evaluation: one static network score of one position (measured here).', '- Generated position: a position produced by play or search (not measured here).', '- Accepted training position: generated, filtered and deduplicated, with a label of proven quality. - Selfplay game: a complete game (about 63 accepted positions today). The 30,000-35,000 goal refers to ACCEPTED positions, not evaluations.']
-    md += ['', '## Comparison with CPU data generation', '', '- Today (measured): about 3,258 accepted positions/s from selfplay at 2,500 nodes (search produces position AND label). 1e9 = 85 h, 1e10 = 852 h.',
-           '- The GPU rates above only RE-LABEL existing positions with a static evaluation; they do not generate positions and are not search labels.',
-           f"- Disk read of the pack: {meta['disk_load_rows_per_s']:,.0f} rows/s (may be served from the OS cache)."]
+        if 'per_s' in r: md.append(f"| {r['h']} | {r['prec']} | {r['batch']} | {r['mode']} | {r['per_s']:,.0f} | {r.get('per_joule', 0):,.0f} | {r.get('duty_mean','-')} | {r.get('temp_mean','-')}/{r.get('temp_max','-')} | {r.get('fan_mean','-')} | {r.get('power_w','-')} | {r.get('power_limit_w','-')} | {r.get('sm_mhz','-')} | {r.get('vram_mib','-')} |")
+        elif r.get('mode') == 'accuracy-vs-fp32': md.append(f"| {r['h']} | {r['prec']} | {r['batch']} | accuracy vs fp32: max {r['max_abs_cp']:.0f} cp, mean {r['mean_abs_cp']:.2f} cp | | | | | | | | | |")
+        else: md.append(f"| {r['h']} | {r['prec']} | - | ERROR {r['error'][:80]} | | | | | | | | | |")
+    md += ['', '## Projection from the sustained rate (extrapolated, labelling only)', '', '| H | sustained /s | 1e8 | 1e9 | 1e10 |', '|---:|---:|---:|---:|---:|']
+    for r in results:
+        if r.get('mode') == 'sustained-300s': md.append(f"| {r['h']} | {r['per_s']:,.0f} | {1e8/r['per_s']/3600:.2f} h | {1e9/r['per_s']/3600:.1f} h | {1e10/r['per_s']/3600:.1f} h |")
+    md += ['', '## Terms', '', '- Evaluation: one static network score of one position (measured here). Not a search label and not a new position.',
+           '- Accepted training position: generated, filtered, deduplicated, with a label of proven quality. The 30,000-35,000 goal refers to these.',
+           '- CPU selfplay today: about 3,258 accepted positions/s at 2,500 nodes.']
     (O / 'REPORT.md').write_text('\n'.join(md), encoding='utf-8')
 def main():
     def go():
-        th = threading.Thread(target=monitor, daemon=True)
-        if not SMOKE: th.start()
-        try: results, meta, _ = bench(); report(results, meta)
-        finally: stop.set()
+        results, meta = [], {'start': time.strftime('%F %T')}
+        if not SMOKE:
+            threading.Thread(target=monitor, daemon=True).start()
+            for _ in range(50):
+                if samples: break
+                time.sleep(0.2)
+        try: bench(results, meta)
+        except HeatAbort as e:
+            meta['stopped'] = f'ABORTED: {e}'; log(meta['stopped'] + ' (no automatic retry)')
+        finally:
+            stop.set()
+            if TEL.get('proc'): TEL['proc'].kill()
+            (O / 'results.json').write_text(json.dumps({'meta': meta, 'results': results}, indent=1, default=float))
+            if 'torch' in meta: report(results, meta)
     if SMOKE: torch.set_num_threads(1); go(); log('smoke done'); return 0
     limit = dt.datetime.now().replace(hour=21, minute=15, second=0)
     # A gpu_train ticket is kept in the FIFO queue so that it sits ahead of the later v3 training request. If it is granted before v2 is

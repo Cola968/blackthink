@@ -35,7 +35,7 @@ def alive(pid, marker):
     return marker in subprocess.run(['powershell', '-NoProfile', '-Command', q], capture_output=True, text=True, creationflags=NOWIN).stdout
 def wrap(rcfile, cmd):
     """runs the job and records its exit code, so that a supervisor started later knows how it ended"""
-    rc = subprocess.call(cmd, creationflags=BELOW | NOWIN)
+    rc = subprocess.call(cmd, stdout=sys.stdout, stderr=sys.stderr, creationflags=BELOW | NOWIN)   # explicit: without it the output is lost on Windows
     Path(rcfile).write_text(str(rc)); return rc
 
 class Pilot:

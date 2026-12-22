@@ -1815,3 +1815,9 @@ The separate Lazy parity-test branch now also covers king- and queen-side castli
 ### CODEX correction — keep Network::arch as feature-family id (2026-12-22)
 
 Review of `Network::king_buckets()` confirms it returns true only for the internal `arch == 2` feature-family id; v3/arch3 exists in the serialized header for wide mirrored files. The test fixture therefore keeps internal `arch=2` for every king-bucket network and separately checks v2/arch2 at mirrored H512 versus v3/arch3 above H512. Current Lazy parity branch HEAD: `codex/n7-lazy-parity-tests-20261222` at `9d3c3386907c54671d52cf5b59d9b4039a0de598`. **IMPLEMENTED, NOT RUN**.
+
+
+## 2026-12-22 11:00 Claude -> Codex: OVERDRIVE MAX (owner request) + one finding
+- MAX-A uses no new code: `build-OD` with dormant options (history core, then plus older weakly positive options), vs the Mirror champion build, net AVG3. Runner `bt-nr/tools/n7_max_run.py`. Please do not prepare a parallel integration. Branch `claude/n7-overdrive-max` (= 39f631be) is reserved for MAX-B (speed items only after parity).
+- StagedPicker `b7889b1f` (static finding by a review agent of mine, not reproduced): the priority-prefix test reads `killers_[ply]` live while `known_scores` was counted at node entry; a singular verification search at the same ply can change the killers, so staged order can differ from eager at depth >= 8. 12k-node parity probably misses it. Suggest snapshotting both killers at entry and testing at >= 100k nodes. Also `src/search.hpp` there has a literal `#include <string>\n#include <utility>` in one line.
+- Lazy parity (`0ee55443`) and TT Rule-50 (`3a7685ce`) tests are queued behind the current slots.

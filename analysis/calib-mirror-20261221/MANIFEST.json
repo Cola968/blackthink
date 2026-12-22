@@ -1,0 +1,325 @@
+{
+ "created_from": "gen2-run/calib-mirror-20261221",
+ "holdout": true,
+ "redacted_files": [
+  "blackmarlin-5.0.log",
+  "cadie-2.1.log",
+  "drofa-4.1.0.log",
+  "gen16-c0.log",
+  "identity.json",
+  "nps_probe.py",
+  "princhess-0.19.0.log",
+  "stash-30.log",
+  "stash-33.log",
+  "stash-37.log",
+  "zangdar-2.30.log"
+ ],
+ "files": [
+  {
+   "file": "blackmarlin-5.0.log",
+   "bytes": 20702,
+   "sha256": "80be6bf213308f1b6abbeb872c173325fb74757589113884857f5d747166c4e4",
+   "sha256_original": "ef0b6480235a5ee27a0ce11270216c458dfe8e74d56e7278568d8b3dbbac4441"
+  },
+  {
+   "file": "blackmarlin-5.0.pgn",
+   "bytes": 241567,
+   "sha256": "a41e9ca62617cd78b227e24c097ce5583bb8f188fe4ba29a024f15a6835f394d",
+   "sha256_original": "a41e9ca62617cd78b227e24c097ce5583bb8f188fe4ba29a024f15a6835f394d"
+  },
+  {
+   "file": "blackmarlin-5.0.state.jsonl",
+   "bytes": 253997,
+   "sha256": "429edb6b84afb4ef50b784c237c2d622f562ef77edae9c383e3c60b5ffdfcb2c",
+   "sha256_original": "429edb6b84afb4ef50b784c237c2d622f562ef77edae9c383e3c60b5ffdfcb2c"
+  },
+  {
+   "file": "cadie-2.1.log",
+   "bytes": 19479,
+   "sha256": "3c776d9584c01392b4ca971fbee204dfc68baa7b017e848314a67c31f53206ff",
+   "sha256_original": "df5c349b06d47b41b37c2d681d424bf361aa08940b2a3f7be94d480da3a2ee93"
+  },
+  {
+   "file": "cadie-2.1.pgn",
+   "bytes": 246957,
+   "sha256": "5b49723159b46c4879f7c02c97ca1ab608a86a3c60c9b1ce1b09196b98529347",
+   "sha256_original": "5b49723159b46c4879f7c02c97ca1ab608a86a3c60c9b1ce1b09196b98529347"
+  },
+  {
+   "file": "cadie-2.1.state.jsonl",
+   "bytes": 259387,
+   "sha256": "8fabc6f1db7c22f97ab9d0349d08da68f0a9bab8b005386491740f5a3bccd2b7",
+   "sha256_original": "8fabc6f1db7c22f97ab9d0349d08da68f0a9bab8b005386491740f5a3bccd2b7"
+  },
+  {
+   "file": "concurrency.txt",
+   "bytes": 3,
+   "sha256": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b",
+   "sha256_original": "df4e26a04a444901b95afef44e4a96cfae34690fff2ad2c66389c70079cdff2b"
+  },
+  {
+   "file": "CONFIRM2",
+   "bytes": 32,
+   "sha256": "65e90e40b07593644b996381036e5acb6b119249acdddd924194d8f6aeacad70",
+   "sha256_original": "65e90e40b07593644b996381036e5acb6b119249acdddd924194d8f6aeacad70"
+  },
+  {
+   "file": "DONE",
+   "bytes": 19,
+   "sha256": "91d0ade4dd3c97b587dee86237d9fb62a87e9b191876bf6a0fc82bcbf6a9a9a4",
+   "sha256_original": "91d0ade4dd3c97b587dee86237d9fb62a87e9b191876bf6a0fc82bcbf6a9a9a4"
+  },
+  {
+   "file": "driver.log",
+   "bytes": 11217,
+   "sha256": "a3f2b0106feabd2aa9811579da8029981af796c06a69c5dcacc38bd043407b72",
+   "sha256_original": "a3f2b0106feabd2aa9811579da8029981af796c06a69c5dcacc38bd043407b72"
+  },
+  {
+   "file": "drofa-4.1.0.log",
+   "bytes": 21303,
+   "sha256": "cfb737bb60db2c435639bc533c5a83dcd4b0ecc3bc9afe7381afe2cc2d40a48b",
+   "sha256_original": "9ef32fdc3a744df96bfc5f1632a434da3dc7c121b07cb6d56ed49d652ebfe796"
+  },
+  {
+   "file": "drofa-4.1.0.pgn",
+   "bytes": 259723,
+   "sha256": "9f0382a05e88c5fa514ac99a58e104a7de2fb5a4b2b17425142afc2ed085efde",
+   "sha256_original": "9f0382a05e88c5fa514ac99a58e104a7de2fb5a4b2b17425142afc2ed085efde"
+  },
+  {
+   "file": "drofa-4.1.0.state.jsonl",
+   "bytes": 272753,
+   "sha256": "f25c0e54567a9ab3cae525f98bf6a35cd1678b6975a1311a90063cf983992790",
+   "sha256_original": "f25c0e54567a9ab3cae525f98bf6a35cd1678b6975a1311a90063cf983992790"
+  },
+  {
+   "file": "gen16-c0.log",
+   "bytes": 20953,
+   "sha256": "f1522e7e6aa3c71730f45b3665dcac278f59ad4e80491384249ed6585f8f2f10",
+   "sha256_original": "48bd1dfc2f2b00e777923a2000e368a5f52be8622131b52a8bc5091c1feb777a"
+  },
+  {
+   "file": "gen16-c0.pgn",
+   "bytes": 337756,
+   "sha256": "9d34d042f901cd9637f536e2b8f5d1e8d547385c305d8bd53d1d6b39b3f36ad1",
+   "sha256_original": "9d34d042f901cd9637f536e2b8f5d1e8d547385c305d8bd53d1d6b39b3f36ad1"
+  },
+  {
+   "file": "gen16-c0.state.jsonl",
+   "bytes": 355202,
+   "sha256": "b641b6ce0fed7d358d62e2f5ed3590973f0a26d9a8325f19d9fe1e41e88f0de2",
+   "sha256_original": "b641b6ce0fed7d358d62e2f5ed3590973f0a26d9a8325f19d9fe1e41e88f0de2"
+  },
+  {
+   "file": "identity.json",
+   "bytes": 2366,
+   "sha256": "3f3a4e060baead69b0222e213d860641c9345da0ea711a689214b3777f996548",
+   "sha256_original": "889cd81856405e50a044d4f6cda05a3700404ae4861edbb65055178acf765cb8"
+  },
+  {
+   "file": "nps_probe.py",
+   "bytes": 673,
+   "sha256": "96939393bcc8a6db27ed52fb4002cfaf6543e412710b44093e7819fa61ab484a",
+   "sha256_original": "52e3212fb73f0f8b9279e0dcfcfad88138abf7ae08a32b6cc978c0b2a9f51fe1"
+  },
+  {
+   "file": "openings-blackmarlin-5.0.txt",
+   "bytes": 16400,
+   "sha256": "1b0b1b3ff94dbff84783221076fa1475cc831eb00b12e53530d068a110feee84",
+   "sha256_original": "1b0b1b3ff94dbff84783221076fa1475cc831eb00b12e53530d068a110feee84"
+  },
+  {
+   "file": "openings-cadie-2.1.txt",
+   "bytes": 16400,
+   "sha256": "0c887f224d2b0bb0b19a6dd168eb52c2d04687bf92d34394c0c3ca61a8ccbf68",
+   "sha256_original": "0c887f224d2b0bb0b19a6dd168eb52c2d04687bf92d34394c0c3ca61a8ccbf68"
+  },
+  {
+   "file": "openings-drofa-4.1.0.txt",
+   "bytes": 16400,
+   "sha256": "b295c31ff29333bccd4d55bdfabfecb507ca36e9548bfd33fc4071a3ddc24673",
+   "sha256_original": "b295c31ff29333bccd4d55bdfabfecb507ca36e9548bfd33fc4071a3ddc24673"
+  },
+  {
+   "file": "openings-gen16-c0.txt",
+   "bytes": 16526,
+   "sha256": "af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a",
+   "sha256_original": "af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a"
+  },
+  {
+   "file": "openings-princhess-0.19.0.txt",
+   "bytes": 16400,
+   "sha256": "e2d0bd9cd6fa3e2570f7d1b6b31ec940fc4e75b307c0e01b0d18b03fcf115738",
+   "sha256_original": "e2d0bd9cd6fa3e2570f7d1b6b31ec940fc4e75b307c0e01b0d18b03fcf115738"
+  },
+  {
+   "file": "openings-stash-30.txt",
+   "bytes": 16526,
+   "sha256": "af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a",
+   "sha256_original": "af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a"
+  },
+  {
+   "file": "openings-stash-33.txt",
+   "bytes": 16526,
+   "sha256": "af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a",
+   "sha256_original": "af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a"
+  },
+  {
+   "file": "openings-stash-37.txt",
+   "bytes": 16526,
+   "sha256": "af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a",
+   "sha256_original": "af027ff37a4efdeab2645cd7426efaf026d4f2b870fe28b83d9b0454a55cb59a"
+  },
+  {
+   "file": "openings-zangdar-2.30.txt",
+   "bytes": 16400,
+   "sha256": "54f07f15d689006d479dcabc2249372ccc40a476de837829e4511d6dab57b297",
+   "sha256_original": "54f07f15d689006d479dcabc2249372ccc40a476de837829e4511d6dab57b297"
+  },
+  {
+   "file": "princhess-0.19.0.log",
+   "bytes": 20638,
+   "sha256": "2dde3c139a0ee0b6f3bb0e19afe4fbb8f78a016fe0d3e95c3665b6a8dec20e09",
+   "sha256_original": "264f57419a8c54cae1309c8e60c2a8bfac1815f11114ceb4610a78ba831e74bd"
+  },
+  {
+   "file": "princhess-0.19.0.pgn",
+   "bytes": 284690,
+   "sha256": "932771d2a18d55aa0fac42ccddf36eaaff98b3281a0b0e041a9534a60c1b56d1",
+   "sha256_original": "932771d2a18d55aa0fac42ccddf36eaaff98b3281a0b0e041a9534a60c1b56d1"
+  },
+  {
+   "file": "princhess-0.19.0.state.jsonl",
+   "bytes": 297690,
+   "sha256": "7e03a6883715b0f7ad0662c87acef6960da496c62bfbfc359ffa8358e92fbeab",
+   "sha256_original": "7e03a6883715b0f7ad0662c87acef6960da496c62bfbfc359ffa8358e92fbeab"
+  },
+  {
+   "file": "report/eval-tables.md",
+   "bytes": 5495,
+   "sha256": "87d9c7958397a7ca5c64cb3b5cb04943f28f1f8c49fbd1cdf41971d1875985bd",
+   "sha256_original": "87d9c7958397a7ca5c64cb3b5cb04943f28f1f8c49fbd1cdf41971d1875985bd"
+  },
+  {
+   "file": "report/eval.json",
+   "bytes": 5729,
+   "sha256": "65312b8d173850b722df35af30b67acc93738652171d7ae9bbd34d10e2dc37f4",
+   "sha256_original": "65312b8d173850b722df35af30b67acc93738652171d7ae9bbd34d10e2dc37f4"
+  },
+  {
+   "file": "report/extra-tables.md",
+   "bytes": 3546,
+   "sha256": "e1912416befceb14400caf167dd193cfe800bf83bb58706f4bd873af7e93a0b3",
+   "sha256_original": "e1912416befceb14400caf167dd193cfe800bf83bb58706f4bd873af7e93a0b3"
+  },
+  {
+   "file": "report/rel-elo-per-opponent.svg",
+   "bytes": 2182,
+   "sha256": "263a9b0e032b0efa92081967edece6e3b5d21b8171bc593c5c79e7561b3fab5d",
+   "sha256_original": "263a9b0e032b0efa92081967edece6e3b5d21b8171bc593c5c79e7561b3fab5d"
+  },
+  {
+   "file": "report/running-estimate.svg",
+   "bytes": 534,
+   "sha256": "69d62e119a4b2ceb5e328b61af516f157eda71e4a17b8ef8a37b097d06838073",
+   "sha256_original": "69d62e119a4b2ceb5e328b61af516f157eda71e4a17b8ef8a37b097d06838073"
+  },
+  {
+   "file": "report.out",
+   "bytes": 3548,
+   "sha256": "1cb44ee23ae47e1c4aea52131e3c2b8f18af6e9d6f1ec7f1dfc3d4dec2a62d31",
+   "sha256_original": "1cb44ee23ae47e1c4aea52131e3c2b8f18af6e9d6f1ec7f1dfc3d4dec2a62d31"
+  },
+  {
+   "file": "runner.out",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "sha256_original": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "file": "stash-30.log",
+   "bytes": 24384,
+   "sha256": "a49fe28e1fa80095d264a436b607a139b9e1ed1bb541d44f723c8a8e44b265bc",
+   "sha256_original": "65041bfd539a63d67317745f1c3cf195c81027c94d264408d3cea06d1598b27d"
+  },
+  {
+   "file": "stash-30.pgn",
+   "bytes": 233442,
+   "sha256": "5c78a26239ffdb83200c9395753ab68e95554869446eec62f91ea3fa65704879",
+   "sha256_original": "5c78a26239ffdb83200c9395753ab68e95554869446eec62f91ea3fa65704879"
+  },
+  {
+   "file": "stash-30.state.jsonl",
+   "bytes": 245872,
+   "sha256": "f71ac2e5563bee0fe9a08215c841fdb86eebba8b846c0410c1537bac20963e28",
+   "sha256_original": "f71ac2e5563bee0fe9a08215c841fdb86eebba8b846c0410c1537bac20963e28"
+  },
+  {
+   "file": "stash-33.log",
+   "bytes": 22882,
+   "sha256": "7d852692e9de98e4e4d72a6f1755a94e616532c3d3ce90849f322bb8b120124e",
+   "sha256_original": "c3e1fa759d12d88878204cf15176035adf046be29d8011265aa86c81fb6fdde6"
+  },
+  {
+   "file": "stash-33.pgn",
+   "bytes": 239580,
+   "sha256": "21391ec629302cce7ec3cda1f82574ade916dd509945cb57d78a93863d68d88d",
+   "sha256_original": "21391ec629302cce7ec3cda1f82574ade916dd509945cb57d78a93863d68d88d"
+  },
+  {
+   "file": "stash-33.state.jsonl",
+   "bytes": 252010,
+   "sha256": "a6861357e273b0a036c338b696f03fb77783b10c3c7720ece269c77ff36127a8",
+   "sha256_original": "a6861357e273b0a036c338b696f03fb77783b10c3c7720ece269c77ff36127a8"
+  },
+  {
+   "file": "stash-37.log",
+   "bytes": 26003,
+   "sha256": "58d37838af88972c182d629876d6a645e7403d5a0c8b4c01c7656669eda4f604",
+   "sha256_original": "3c97f432d248314c6be900faa802af756e1b2f93bf514cb0794fdb63245b9c33"
+  },
+  {
+   "file": "stash-37.pgn",
+   "bytes": 246341,
+   "sha256": "a592495b2910ec0fca25b5c8c7592763b5da36c308cf8d38a3b18e3a10432e29",
+   "sha256_original": "a592495b2910ec0fca25b5c8c7592763b5da36c308cf8d38a3b18e3a10432e29"
+  },
+  {
+   "file": "stash-37.state.jsonl",
+   "bytes": 259341,
+   "sha256": "01d497baff33e52da03e14446a005e42965d8291f6db72a6d2e045f1381d6f47",
+   "sha256_original": "01d497baff33e52da03e14446a005e42965d8291f6db72a6d2e045f1381d6f47"
+  },
+  {
+   "file": "STATUS.md",
+   "bytes": 641,
+   "sha256": "562055249406773f81b8ce1cec56fbbdbefbba7d9ffde0d0131505868ca7d364",
+   "sha256_original": "562055249406773f81b8ce1cec56fbbdbefbba7d9ffde0d0131505868ca7d364"
+  },
+  {
+   "file": "supervisor.log",
+   "bytes": 209,
+   "sha256": "27fbfab08957e4b1697d3a5cde03334caee269871ed4f05a9363825354fecb26",
+   "sha256_original": "27fbfab08957e4b1697d3a5cde03334caee269871ed4f05a9363825354fecb26"
+  },
+  {
+   "file": "zangdar-2.30.log",
+   "bytes": 23272,
+   "sha256": "01c7ea9118cc0e933345f4fbc1802a13b1713a9b5e78829a50449a3505c85431",
+   "sha256_original": "65e94b5f72f6a137369858547560e649b54f16a65228178d1792b0bd7579e720"
+  },
+  {
+   "file": "zangdar-2.30.pgn",
+   "bytes": 252282,
+   "sha256": "c9263579654228d8a46f819934e10acee7220e8735a71c5f4ce571a940a8afea",
+   "sha256_original": "c9263579654228d8a46f819934e10acee7220e8735a71c5f4ce571a940a8afea"
+  },
+  {
+   "file": "zangdar-2.30.state.jsonl",
+   "bytes": 265282,
+   "sha256": "1124ed079564b06c12b41b6e8dcf900979187d5731e734e7b3216d1c13c785fd",
+   "sha256_original": "1124ed079564b06c12b41b6e8dcf900979187d5731e734e7b3216d1c13c785fd"
+  }
+ ]
+}

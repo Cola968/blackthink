@@ -206,7 +206,7 @@ PawnTransitionKind classify_pawn_transition(const Position& before, const Positi
 
 CompactPawnDelta build_compact_pawn_delta(const Position& before, const Position& after, PawnPairEncoding encoding) {
   CompactPawnDelta delta;
-  CompactPawnCounts before_compact{}, after_compact{};
+  CompactPawnPairCounts before_compact{}, after_compact{};
   if (!compact_pawn_pair_features(encode_pawn_pair_features(extract_pawn_pair_features(before), encoding), before_compact) ||
       !compact_pawn_pair_features(encode_pawn_pair_features(extract_pawn_pair_features(after), encoding), after_compact)) {
     delta.valid = false;

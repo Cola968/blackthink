@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+"""H768 pilot (owner's conditional approval 2026-12-22). Starts only when ALL gates hold; never forces on a failure.
+ G1 gen2-run/n7/h768/W1_PASSED exists (A3-Wide suite fully green; written by hand with the evidence)
+ G2 Gen16 finished (' gen 17' logged) and the GPU teacher test finished          G3 window: 09:00 <= now < 20:00
+ G4 widened, untrained H768 evaluates exactly like the AVG3 parent in the engine (and the export of avg3.pt like the .bnn)
+ G5 1-epoch smoke run -> export -> reload -> engine cross-check (H768, and H1024 as technical preparation)
+Then: H768 and the H512 control arm with identical parent (avg3.pt), data (full Gen16 pool), seed and recipe (parent's config);
+export both, fixed-node 25k H768 vs H512 in ONE engine (NPS alongside), time control queued for the night. No release."""
+import datetime as dt, hashlib, json, subprocess, sys, threading, time
+from pathlib import Path
+W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; N = R / 'n7'; O = N / 'h768'; O.mkdir(exist_ok=True)
+sys.path.insert(0, str(W / 'bt-nr/tools')); from n6_leases import Lease
+import n7_pipeline as pl
+PY = str(W / 'pytorch-v05-cu132/Scripts/python.exe'); NOWIN = 0x08000000; BELOW = 0x4000
+T = W / 'bt-windowA2/tools'; ENGINE = O / 'engine.exe'; PACK = R / 'pack-auto-16-train-p4'; PARENT = R / 'h512-n7a-g14m/avg3.pt'; PNET = N / 'h512-n7a-g14m-avg3.bnn'
+FENS = [f if isinstance(f, str) else f.get('fen') for f in (lambda d: d if isinstance(d, list) else list(d.values()))(json.load(open(R / 'release-test/equality-fens.json')))][:30]
+def L(m): open(O / 'run.log', 'a', encoding='utf-8').write(time.strftime('%F %T ') + m + '\n')
+def sh(name, cmd):
+    t = time.time()
+    with open(O / f'{name}.log', 'a') as f: rc = subprocess.run(list(map(str, cmd)), stdout=f, stderr=subprocess.STDOUT, cwd=str(W), creationflags=BELOW | NOWIN).returncode
+    L(f'{name} rc={rc} {time.time() - t:.0f}s')
+    if rc: raise SystemExit(f'ABORT: {name} failed, see {name}.log (not forced)')
+def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def ev(net, fen):
+    r = subprocess.run([str(ENGINE)], input=f'setoption name EvalFile value {net}\nposition fen {fen}\neval\nquit\n', capture_output=True, text=True, creationflags=NOWIN)
+    l = [x for x in r.stdout.splitlines() if x.startswith('info string eval ') and 'NNUE' in x]
+    if not l: raise SystemExit('ABORT: engine gave no NNUE eval for ' + str(net))
+    return l[-1]
+def export(run, net, ckpt='checkpoint.pt'):
+    sh(f'export-{net.stem}', [PY, '-u', T / 'nnue_export.py', '--run', run, '--pack', PACK, '--out', net, '--report', net.with_suffix('.json'), '--engine', ENGINE, '--checkpoint', ckpt])
+def same(a, b, what):
+    bad = sum(ev(a, f) != ev(b, f) for f in FENS); L(f'{what}: {bad} eval differences in {len(FENS)} positions')
+    if bad: raise SystemExit(f'ABORT: {what} - evaluations differ (not forced)')
+def train(name, hidden, epochs, extra):
+    out = O / name
+    a = [PY, '-u', T / 'nnue_train.py', '--pack', PACK, '--out', out, '--hidden', hidden, '--arch', 3, '--bucket-scheme', 1, '--qat', '--epochs', epochs, '--batch', 16384, '--lr', 0.0002, '--lr-final-ratio', 0.1,
+         '--wdl-lambda', 0.0, '--save-best', '--save-every-epoch', '--seed', 6, '--device', 'cuda', '--owner-approved-gpu', '--stream-chunk-rows', 262144, '--init-checkpoint', PARENT] + extra
+    if hidden > 512: a.append('--widen-init')
+    peak = [0.0]; stop = threading.Event()
+    def mon():
+        while not stop.wait(5): g = pl.gpu(); peak[0] = max(peak[0], g[2])
+    threading.Thread(target=mon, daemon=True).start()
+    try: t = time.time(); sh(f'train-{name}', a); L(f'train-{name}: {time.time() - t:.0f}s, peak VRAM {peak[0]:.0f} MiB')
+    finally: stop.set()
+    return out
+def main():
+    L('waiting for the gates')
+    while True:
+        now = dt.datetime.now().time(); t = (R / 'auto/auto.log').read_text(encoding='utf-8', errors='replace'); g = R / 'n7/gpu-teacher/run.log'
+        if (O / 'W1_PASSED').exists() and ' gen 17' in t and g.exists() and g.read_text().rstrip().endswith('done') and dt.time(9, 0) <= now < dt.time(20, 0): break
+        time.sleep(300)
+    if not ENGINE.exists(): ENGINE.write_bytes((N / 'window-a2/build/blackthink.exe').read_bytes())
+    with Lease(R, 'gpu_train', owner='claude-h768-pilot', note='train-h768-pilot', max_hold=3 * 3600, timeout=6 * 3600):
+        L(f'gates open; parent {sha(PARENT)[:16]} net {sha(PNET)[:16]} pack manifest {sha(PACK / "manifest.json")[:16]} engine {sha(ENGINE)[:16]}')
+        sys.path.insert(0, str(T)); import torch, nnue_train as nt
+        s = torch.load(PARENT, map_location='cpu', weights_only=False)
+        for h in (768, 1024):
+            d = O / f'init-h{h}'; d.mkdir(exist_ok=True)
+            torch.save({'model': nt.widen_a3_state(s['model'], h), 'config': dict(s['config'], hidden=h), 'step': 0, 'val_loss': s.get('val_loss')}, d / 'checkpoint.pt')
+        export(PARENT.parent, O / 'parent-reexport.bnn', 'avg3.pt'); same(PNET, O / 'parent-reexport.bnn', 'G4 avg3.pt export vs avg3.bnn')
+        for h in (768, 1024):
+            export(O / f'init-h{h}', O / f'init-h{h}.bnn'); same(PNET, O / f'init-h{h}.bnn', f'G4 untrained H{h} vs parent')
+        for h in (768, 1024):
+            run = train(f'smoke-h{h}', h, 1, ['--train-shard-limit', 1]); export(run, O / f'smoke-h{h}.bnn'); ev(O / f'smoke-h{h}.bnn', FENS[0]); L(f'G5 smoke H{h} passed')
+        if dt.datetime.now().time() >= dt.time(20, 15): raise SystemExit('ABORT: too late to finish training before the night; restart tomorrow')
+        b = train('h768', 768, 20, []); a = train('h512-control', 512, 20, [])
+        export(b, O / 'h768.bnn'); export(a, O / 'h512-control.bnn')
+    spec = dict(id='h768-vs-h512', cand=str(ENGINE), base=str(ENGINE), net=str(O / 'h768.bnn'), cand_opts=[], base_opts=[f'EvalFile={O / "h512-control.bnn"}'])
+    with Lease(R, 'cpu_fixed', units=pl.CONC, owner='match-h768', note='H768 vs H512 fixed 25k', max_hold=2 * 3600, timeout=12 * 3600):
+        op = pl.OPEN.read_text().split('\n'); (O / 'open.txt').write_text('\n'.join(op[:1000]) + '\n')
+        r = pl.sprt(O, 'fixed25k', spec, ['--nodes', '25000', '--min-pairs', '1000', '--no-sprt-stop'], O / 'open.txt', 1000, pl.CONC, guard=False); L('fixed: ' + (r['line'] if r else 'no final line'))
+    with Lease(R, 'cpu_tc', owner='claude-h768-nps', note='H768 NPS', max_hold=1800, timeout=12 * 3600):
+        for name, net in (('h512-control', O / 'h512-control.bnn'), ('h768', O / 'h768.bnn'), ('smoke-h1024', O / 'smoke-h1024.bnn')):
+            v = []
+            for f in FENS[:20]:
+                q = subprocess.Popen([str(ENGINE)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1, creationflags=NOWIN)
+                q.stdin.write(f'setoption name EvalFile value {net}\nposition fen {f}\ngo movetime 1000\n'); q.stdin.flush(); last = ''
+                while True:
+                    l = q.stdout.readline()
+                    if not l or l.startswith('bestmove'): break
+                    if ' nps ' in l: last = l
+                q.stdin.write('quit\n'); q.stdin.flush(); q.wait(10)
+                if ' nps ' in last: v.append(int(last.split(' nps ')[1].split()[0]))
+            L(f'NPS {name}: {sum(v) / max(len(v), 1):,.0f} (mean of {len(v)}, 1 s per position)')
+    pl.to_night(spec, 'H768 pilot: time control'); L('done; TC queued for the night')
+if __name__ == '__main__': main()

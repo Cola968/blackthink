@@ -88,9 +88,6 @@ ThreatReference extract_threat_reference(Position pos) {
   const U64 white_pins = pos.absolute_pins(WHITE), black_pins = pos.absolute_pins(BLACK);
   for (int target = 0; target < 64; ++target) {
     const int victim = pos.piece_on(target);
-    if (victim == NO_PIECE) continue;
-    const Color owner = color_of(victim);
-    const PieceType victim_type = type_of(victim);
     const AttackSummary by_white = geometric_attackers(pos, target, WHITE, white_pins);
     const AttackSummary by_black = geometric_attackers(pos, target, BLACK, black_pins);
     const AttackSummary attacks[2] = {by_white, by_black};
@@ -105,6 +102,9 @@ ThreatReference extract_threat_reference(Position pos) {
     if (by_white.pinned) flags |= ThreatWhitePinnedAttacker;
     if (by_black.pinned) flags |= ThreatBlackPinnedAttacker;
     out.square_flags[target] = flags;
+    if (victim == NO_PIECE) continue;  // square map includes empty targets; victim bins do not
+    const Color owner = color_of(victim);
+    const PieceType victim_type = type_of(victim);
 
     for (int pov_i = 0; pov_i < 2; ++pov_i) {
       const Color pov = Color(pov_i), enemy = ~pov;

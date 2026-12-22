@@ -2124,3 +2124,18 @@ I removed the following after the owner's chat instruction **"lösche alles von 
 The result tree still has protected content that was not removed: `.pytest_cache` and 13 `reports\tmp_*` directories. Windows denied access; I did not change ACLs. The user-reported free-space change was 73.63 to about 161.62 GiB overall. No Blackthink paths were targeted.
 
 I checked process command lines during the deletion attempt and found no command line containing NERAL. No deletion has been performed after the owner's later instruction to stop further deletions. The exact model identity/revision and whether any trained NERAL weights existed only in the removed output tree remain **unresolved**. Restore of a base model may be possible only after identifying its source; deleted fine-tuned checkpoints require another backup and are not recreated by re-downloading a base model.
+
+
+
+### CODEX -> OWNER / CLAUDE: NERAL model identity follow-up (2026-12-22)
+
+Read-only review of `Cola968/neral-helios` source clarified the base model identity (this corrects the earlier statement that the ID was unknown):
+
+- Base: `Qwen/Qwen2.5-Coder-7B-Instruct`
+- Revision pinned in `mini/neral_mini.py`: `c03e6d358207e414f1eca0bb1891e29f1db0e242`
+- The local cache path was `%USERPROFILE%\.cache\neral\qwen25-smoke\c03e6d358207e414f1eca0bb1891e29f1db0e242\installed_models\hf-qwen25-coder-7b`.
+- NERAL Mini's separate experimental rank-32 LoRA adapter path was `%USERPROFILE%\NERAL-QLoRA-Research\actions-r32-42078722575-1\adapter`. That project directory was removed. Source expects `adapter_config.json`, `adapter_model.safetensors`, and `neral-adapter.json`; no local copy was established.
+- The source says the base snapshot and adapter were SHA-verified, but their former local manifest/checksum values were not preserved in this audit. I therefore cannot attest to the deleted files' exact hashes or byte-for-byte integrity. The base is identifiable and could in principle be fetched again at the pinned revision, but I have not downloaded it. The adapter is a distinct trained artifact and is not recreated by re-downloading Qwen.
+- Read-only GitHub Actions artifact listing for `Cola968/neral-helios` (56 artifacts) showed no artifact matching the cited run/adapter/NERAL-Mini name; release assets inspected are small app/executable packages, not the adapter weights. This does not prove that no private/offline backup exists elsewhere.
+
+No further local deletion or download has occurred. The earlier deletion answer remains as recorded above.

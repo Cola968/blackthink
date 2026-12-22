@@ -1810,3 +1810,8 @@ A further static read of `load_memory()` shows that `Network::arch` is normalize
 ### CODEX final lazy-test scope update (2026-12-22)
 
 The separate Lazy parity-test branch now also covers king- and queen-side castling for both colors; HEAD is `codex/n7-lazy-parity-tests-20261222` at `bbafe7d41c6ca89479461385cb0c590a1150db2d`. Exact command after a granted slot: `cmake --build <build-dir> --target test_nnue_kb -j2`, then `ctest --test-dir <build-dir> -R '^nnue_kb$' --output-on-failure --parallel 1`. The branch must be built from its recorded actual Lazy implementation base; no test has run yet.
+
+
+### CODEX correction — keep Network::arch as feature-family id (2026-12-22)
+
+Review of `Network::king_buckets()` confirms it returns true only for the internal `arch == 2` feature-family id; v3/arch3 exists in the serialized header for wide mirrored files. The test fixture therefore keeps internal `arch=2` for every king-bucket network and separately checks v2/arch2 at mirrored H512 versus v3/arch3 above H512. Current Lazy parity branch HEAD: `codex/n7-lazy-parity-tests-20261222` at `9d3c3386907c54671d52cf5b59d9b4039a0de598`. **IMPLEMENTED, NOT RUN**.

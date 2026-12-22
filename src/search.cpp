@@ -344,14 +344,22 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   auto gives_mate = [&](Move m) { if(!pos_.gives_check(m))return false; Undo cu; pos_.make(m, cu); const bool c = !has_legal_move(pos_, 1); pos_.unmake(m, cu); return c; };
   for (Move m : all) {
     if (in_check || m.is_promo()) { l.add(m); continue; }
+    bool mate_probe_known = false;
+    bool mate_probe_value = false;
+    auto mate_capture = [&]() {
+      if (!kQCheck) return false;
+      if (params.qmate_reuse)
+        return detail::memoized_probe(mate_probe_known, mate_probe_value, [&]() { return gives_mate(m); });
+      return gives_mate(m);
+    };
     // Captures that lose material by static exchange are not worth searching at the horizon.
-    if (m.is_capture() && (see_ge(pos_, m, 0) || (kQCheck && gives_mate(m)))) {
+    if (m.is_capture() && (see_ge(pos_, m, 0) || mate_capture())) {
       // Delta pruning (QDelta): even winning the victim plus a margin cannot lift the stand-pat score to alpha. Not in check, not for
       // promotions (already kept above), and never in endgames (a side without pieces: zugzwang/pawn races need every capture).
       if (params.qdelta && !in_check && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK)) {
         const int p = pos_.piece_on(m.to());
         const int victim = p == NO_PIECE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(p)];  // en passant: empty target square
-        if (best + victim + params.qdelta_margin <= alpha && !(kQCheck && gives_mate(m))) continue;
+        if (best + victim + params.qdelta_margin <= alpha && !mate_capture()) continue;
       }
       l.add(m);
     }

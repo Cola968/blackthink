@@ -346,10 +346,35 @@ struct SearchTestAccess {
     for (const auto& row : s.corr_cont_) for (std::int16_t v : row) clears &= v == 0;
     return true;
   }
+  static bool gain_history_ordering_integration() {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    Search s;
+    s.pos_ = p;
+    MoveList moves;
+    generate_legal(s.pos_, moves, false);
+    Move target;
+    for (Move m : moves) if (!m.is_capture() && !m.is_promo()) { target = m; break; }
+    if (target == Move()) return false;
+    int scores[256];
+    s.params.gain_hist = 0;
+    s.score_moves(moves, scores, 0, Move());
+    int baseline = 0;
+    for (int i = 0; i < moves.n; ++i) if (moves.m[i] == target) baseline = scores[i];
+    s.gain_history_[p.side][target.from()][target.to()] = 120;
+    s.params.gain_hist = 1;
+    s.score_moves(moves, scores, 0, Move());
+    int candidate = 0;
+    for (int i = 0; i < moves.n; ++i) if (moves.m[i] == target) candidate = scores[i];
+    return candidate - baseline == 30;
+  }
 };
 }  // namespace bt
 
 int main() {
+  check(SearchParams{}.gain_hist == 0, "GainHist is disabled by default");
+  check(SearchTestAccess::gain_history_ordering_integration(),
+        "GainHist contributes to actual score_moves quiet ordering");
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

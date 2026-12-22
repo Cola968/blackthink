@@ -34,11 +34,24 @@ static bool one_move_roundtrip(const char* fen, const char* move_text) {
   const PawnTransitionKind kind = classify_pawn_transition(before, p, m);
   record_pawn_feature_delta(before, p, kind, PawnPairEncoding::Count, all_delta_stats);
   const bool diagnostic_ok = all_delta_stats[static_cast<int>(kind)].transitions > 0;
+  const CompactPawnDelta delta = build_compact_pawn_delta(before, p, PawnPairEncoding::Count);
+  bool unique_delta = delta.valid && delta.size <= 2 * PAWN_PAIR_FEATURES_COMPACT;
+  for (int i = 0; i < delta.size; ++i)
+    for (int j = i + 1; j < delta.size; ++j)
+      if (delta.entries[i].perspective == delta.entries[j].perspective && delta.entries[i].bin == delta.entries[j].bin)
+        unique_delta = false;
   acc.apply(p);
   if (!diagnostic_ok || !parity(acc, p) || !compact_parity(p)) return false;
   p.unmake(m, u);
+  const CompactPawnDelta reverse = build_compact_pawn_delta(p, before, PawnPairEncoding::Count);
+  bool reversible_delta = unique_delta && reverse.valid && reverse.size == delta.size;
+  if (reversible_delta)
+    for (int i = 0; i < delta.size; ++i)
+      reversible_delta = reversible_delta && reverse.entries[i].perspective == delta.entries[i].perspective &&
+                         reverse.entries[i].bin == delta.entries[i].bin &&
+                         reverse.entries[i].count_delta == -delta.entries[i].count_delta;
   acc.apply(p);
-  return parity(acc, p) && compact_parity(p) && p.key() == before.key();
+  return diagnostic_ok && reversible_delta && parity(acc, p) && compact_parity(p) && p.key() == before.key();
 }
 int main() {
   Position semantic;

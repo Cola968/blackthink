@@ -62,3 +62,5 @@ A reversible compact representation is also implemented. On legal positions, sam
 Commands after lease:
 `cmake --build <build-dir> --target test_pawn_pair_features -j2`
 `ctest --test-dir <build-dir> -R '^pawn_pair_features$' --output-on-failure --parallel 1`
+
+Additional classification tests now exercise pawn moves, ordinary captures, all promotions, EP, castling/mirror transitions, and explicit null-move accounting. The full-field compaction check also runs after all special-move roundtrips and each fixed-seed make/unmake state. These remain source-prepared, not executed.

@@ -39,12 +39,26 @@ def wrap(rcfile, cmd):
     rc = subprocess.call(cmd, stdout=sys.stdout, stderr=sys.stderr, creationflags=BELOW | NOWIN)   # explicit: without it the output is lost on Windows
     Path(rcfile).write_text(str(rc)); return rc
 
+def waiting_for_lease(pid):
+    """is this job (or one of its children) currently queued for a resource lease?"""
+    try: queued = {t['pid'] for t in nl._tickets(nl._dirs(str(R)))}
+    except Exception: return False
+    return bool(queued) and bool(queued & set(tree(pid)))
+def tree_cpu_s(pid):
+    total = 0.0; k = ctypes.windll.kernel32
+    for p in tree(pid):
+        h = k.OpenProcess(0x1000, False, p)
+        if not h: continue
+        v = [ctypes.c_ulonglong() for _ in range(4)]
+        if k.GetProcessTimes(ctypes.c_void_p(h), *map(ctypes.byref, v)): total += (v[2].value + v[3].value) / 1e7
+        k.CloseHandle(ctypes.c_void_p(h))
+    return total
 class Pilot:
     def __init__(s, root, env=None):
         s.Q = Path(root); s.Q.mkdir(parents=True, exist_ok=True); env = env or {}
         s.temp = env.get('temp', gpu_temp); s.disk = env.get('disk', lambda: shutil.disk_usage(str(s.Q)).free / 2**30); s.ram = env.get('ram', free_ram_gb)
         s.whea = env.get('whea', whea_since); s.holders = env.get('holders', lambda: [d for d in nl._leases(nl._dirs(str(R))) if d['kind'] == 'gpu_train'])
-        s.procs = {}; s.suspended = []; s.bad_temp = 0; s.power = env.get('power', n7_power.check); s.power_every = env.get('power_every', 30); s.last_power = 0.0; s.power_frozen = []; s.started = dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'); s.last_whea = 0.0
+        s.procs = {}; s.suspended = []; s.bad_temp = 0; s.waiting = env.get('waiting', waiting_for_lease); s.cpu = env.get('cpu', tree_cpu_s); s.seen = {}; s.last_step = time.time(); s.power = env.get('power', n7_power.check); s.power_every = env.get('power_every', 30); s.last_power = 0.0; s.power_frozen = []; s.started = dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'); s.last_whea = 0.0
         try: s.st = json.loads((s.Q / 'state.json').read_text())
         except Exception: s.st = {'jobs': {}, 'fails_in_row': 0, 'gpu_strikes': 0, 'halted': None}
     def log(s, m):
@@ -81,6 +95,22 @@ class Pilot:
                 if p.is_dir(): t += [c.stat().st_mtime for c in p.iterdir()]
             except OSError: pass
         return max(t)
+    def supervise(s, i, j, x, pid, dt_step):
+        """Waiting is not a stall: a job with a ticket in the lease queue, or one the guards suspended, is neither stalled nor does that
+        time count towards its limit. A stall needs all of: not waiting, no output, no CPU time used by its process tree."""
+        now = time.time()
+        if s.suspended or s.power_frozen or s.waiting(pid):
+            x['waited'] = x.get('waited', 0.0) + dt_step; x['alive_epoch'] = now
+            if x['waited'] > 6 * 3600 and not x.get('warned'): x['warned'] = True; s.log(f'{i}: waiting for more than 6 h'); s.save()
+            return
+        if now - x.get('started_epoch', now) - x.get('waited', 0.0) > 3600 * j.get('timeout_h', 12): return s.stop_job(i, 'timeout')
+        limit = 60 * j.get('stall_min', 90); quiet = now - max(s.activity(i, j, x), x.get('alive_epoch', 0.0))
+        if quiet <= limit / 2: s.seen.pop(i, None); return
+        used = s.cpu(pid)
+        if i not in s.seen: s.seen[i] = (now, used); return
+        since, before = s.seen[i]
+        if used - before > max(1.0, 0.02 * (now - since)): x['alive_epoch'] = now; s.seen.pop(i); return      # working, just not printing
+        if quiet > limit: s.stop_job(i, 'stalled: no output and no CPU time')
     def rc_of(s, x):
         try: return int(Path(x['rcfile']).read_text())
         except Exception: return 'gone'
@@ -132,12 +162,12 @@ class Pilot:
             for i in list(s.procs): s.stop_job(i, 'disk')
             s.halt(f'free disk {disk:.1f} GB < {DISK_HALT_GB} GB')
         jobs = {j['id']: j for j in s.jobs()}
+        dt_step = max(0.0, time.time() - s.last_step); s.last_step = time.time()
         for i, (p, pid) in list(s.procs.items()):
             j = jobs.get(i, {}); x = s.job_state(i)
             rc = p.poll() if p else (None if alive(pid, Path(x['rcfile']).name) else s.rc_of(x))
             if rc is not None: s.procs.pop(i); s.finish(i, rc)
-            elif time.time() - x.get('started_epoch', time.time()) > 3600 * j.get('timeout_h', 12): s.stop_job(i, 'timeout')
-            elif not s.suspended and not s.power_frozen and time.time() - s.activity(i, j, x) > 60 * j.get('stall_min', 90): s.stop_job(i, 'stalled: no output')
+            else: s.supervise(i, j, x, pid, dt_step)
         if not s.st['halted'] and not (s.Q / 'STOP').exists():
             for i, j in jobs.items():
                 x = s.job_state(i)

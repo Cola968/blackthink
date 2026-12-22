@@ -405,6 +405,12 @@ def atomic_save(obj, path):
         # Keep the temporary checkpoint writable until the durability barrier.
         with open(tmp, "r+b") as f:
             os.fsync(f.fileno())
+        if path.name == "checkpoint.pt" and path.exists():
+            # keep the previous resume point: if the newest one is damaged, training continues from this one
+            try:
+                os.replace(path, path.with_name("checkpoint.prev.pt"))
+            except PermissionError:
+                pass
         for attempt in range(8):
             try:
                 os.replace(tmp, path)

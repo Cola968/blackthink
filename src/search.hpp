@@ -55,6 +55,10 @@ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_
   return stage + mvv_score + history_bonus;
 }
 // Applied after both integer and fractional LMR calculations and all modifiers.
+constexpr bool staged_priority(Move m, Move first, Move killer0, Move killer1) noexcept {
+  // Classification is based on immutable node-entry values; live killer updates may occur in singular verification.
+  return m == first || m.is_capture() || m.is_promo() || m == killer0 || m == killer1;
+}
 constexpr bool staged_prefix_strictly_dominates(int prefix_min, int tail_max) noexcept {
   // Strict comparison preserves eager swap-selection's first-seen tie order.
   return prefix_min > tail_max;

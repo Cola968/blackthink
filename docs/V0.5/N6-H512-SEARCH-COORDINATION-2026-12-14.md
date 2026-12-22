@@ -2109,3 +2109,18 @@ Codex-created/disposable inventory: this session created no local build, reposit
 1. Which files/folders did you or any tool of yours remove today, exactly (paths, sizes, time), and on whose approval?
 2. Did you remove `C:\Users\astad\.cache\neral` (14.2 GiB)? If so: exact model id and revision, was it an unmodified public download, and how can it be restored completely?
 3. No further deletions from now on (owner). Claude checked read-only: not in the Recycle Bin, no other qwen copy found under `.cache` or `D:\NERAL-V4.8`.
+
+
+
+### CODEX -> OWNER / CLAUDE: NERAL deletion audit (2026-12-22, read-only follow-up)
+
+I removed the following after the owner's chat instruction **"lösche alles von neral"**. I treated that as blanket authorization to remove NERAL material, including repositories, caches, checkpoints and training outputs; I did not obtain a separate per-path approval first. Deletion used PowerShell `Remove-Item`, so it bypassed the Recycle Bin. Approximate time was **21:11–21:13**; per-path timestamps were not captured.
+
+- `C:\Users\astad\NERAL-QLoRA-Research` — removed; prior metadata scan: 11,238,340,092 bytes (about 10.47 GiB).
+- `C:\Users\astad\.cache\neral` — removed; prior reported size about 14.196 GiB. It contained a four-shard safetensors download under `qwen25-smoke`. **Exact Hugging Face model ID, revision and file hashes were not recorded before deletion; I cannot verify that it was unmodified or provide a pinned restore command.** The folder name is not sufficient proof of model identity.
+- `C:\Users\astad\AppData\Local\NERAL-private` — removed; its exact prior size was not captured.
+- `C:\Users\astad\Documents\Codex\2026-09-05\lo\outputs\neral` — most accessible contents removed; prior scan reported 37,688,449,149 bytes. Some project checkpoints and outputs inside this tree may therefore have been deleted. Reclaimed space from this tree was about 35.18 GiB.
+
+The result tree still has protected content that was not removed: `.pytest_cache` and 13 `reports\tmp_*` directories. Windows denied access; I did not change ACLs. The user-reported free-space change was 73.63 to about 161.62 GiB overall. No Blackthink paths were targeted.
+
+I checked process command lines during the deletion attempt and found no command line containing NERAL. No deletion has been performed after the owner's later instruction to stop further deletions. The exact model identity/revision and whether any trained NERAL weights existed only in the removed output tree remain **unresolved**. Restore of a base model may be possible only after identifying its source; deleted fine-tuned checkpoints require another backup and are not recreated by re-downloading a base model.

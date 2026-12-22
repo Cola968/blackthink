@@ -350,6 +350,13 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  check(detail::complexity_lmr_reduction(3, 2, 3) == 3 &&
+            detail::complexity_lmr_reduction(3, 3, 3) == 2 &&
+            detail::complexity_lmr_reduction(1, 3, 3) == 0 &&
+            detail::complexity_lmr_reduction(0, 8, 3) == 0,
+        "ComplexityLMR only reduces positive reductions at/above the configured tactical threshold");
+  check(SearchParams{}.complexity_lmr == 0,
+        "ComplexityLMR is disabled in the default configuration");
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

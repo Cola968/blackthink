@@ -205,3 +205,25 @@ Note: grouping by length/phase is descriptive (selection effects: decisive games
 - drofa-4.1.0 pair 42: candidate Black, candidate points 1.0
 - drofa-4.1.0 pair 66: candidate Black, candidate points 1.0
 - drofa-4.1.0 pair 80: candidate Black, candidate points 1.0
+
+# Methodik: Referenzwerte, Stash 37, Konfidenzintervall
+
+**Referenzwerte.** CCRL Blitz, Liste vom 12.12.2026 (computerchess.org.uk/ccrl/404), abgelesen am 20.12.; unbezeichnete Zeile = 1 CPU angenommen (Annahme). Stash 33 3273±14, Stash 30 3153±16, Zangdar 2.30 3288±16, Drofa 4.1.0 3287±10, Princhess 0.19.0 3285±14, Blackmarlin 5.0 3283±14, Cadie 2.1 3283±11. Feste Auswahl wie bei A11W, vor der Nacht festgelegt.
+
+**Stash 37 (3419±11)** liegt außerhalb des für die Referenzen festgelegten Bandes 2950–3400 und zählt deshalb nur als Sensitivität. Regel und Auswahl stehen seit der A11W-Kalibrierung fest; der Ausschluss folgt nicht aus dem Ergebnis. Mit Stash 37: 3339,3 statt 3341,0.
+
+**Berechnung.** Maximum-Likelihood über die Logistik-Gleichung (Remis = 1/2). Das berichtete KI zieht Eröffnungspaare je Gegner gemeinsam neu (beide Farben zusammen) und jeden Referenzwert unabhängig aus N(Wert, (±/1,96)²); dass die CCRL-Angabe ein 95-%-Intervall ist, ist eine Annahme.
+
+**Nachprüfung** (`tools/n7_calib_ci_check.py`, 4000 Wiederholungen). Dieselbe Eröffnung wurde gegen mehrere Gegner gespielt; das berücksichtigt das berichtete KI nicht.
+
+| Variante | 95-%-KI |
+|---|---|
+| Paare je Gegner, ohne Referenzunsicherheit | 3328,9 – 3352,6 |
+| Paare je Gegner, mit Referenzunsicherheit (berichtet) | 3327,3 – 3353,8 |
+| Cluster über Eröffnungen (400), ohne Referenz | 3328,1 – 3353,6 |
+| Cluster über Eröffnungen, mit Referenz | 3327,1 – 3354,7 |
+| Cluster, gemeinsamer (voll korrelierter) Referenzfehler | 3322,5 – 3359,4 |
+
+**Nicht im KI enthalten:** systematischer Unterschied zwischen unseren Bedingungen (10+0.1, dieser PC, 2 parallele Partien) und CCRL Blitz (Zeitkontrolle, Hardware, Eröffnungsbuch), und die gegnerabhängige Streuung (Zangdar +66). Diese Fehler sind vermutlich größer als das KI. Die Zahl ist eine Schnelltest-Leistung, kein CCRL-Rating. Auch der Vergleich mit A11W (+29,4) nutzt gepaarte Ziehungen je Gegner und Eröffnung, keine Cluster über Gegner.
+
+**Holdout.** Partien und Eröffnungen dieser Kalibrierung werden nicht für Training, Datenerzeugung, Relabel oder direktes Tuning verwendet. Rohdaten: Branch `claude/analysis-calib-mirror-20261222`.

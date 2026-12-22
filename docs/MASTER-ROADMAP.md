@@ -29,7 +29,7 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 
 | ID | Aufgabe / Ziel | Status | Wer | Abhängig von | Prio | Offene Tests / Ressourcen | Akzeptanz | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
-| K1 | Externe Kalibrierung Mirror AVG3 | bestanden (Messung): 3341, 95 %-KI 3328–3354, kein CCRL-Rating; +29,4 [+10,6; +48,5] vs A11W bei gleichen Gegnern/Eröffnungen | Claude | – | 1 | 2108 Partien | erfüllt | Bericht `V0.7/CALIB-MIRROR-AVG3-2026-12-22.md` |
+| K1 | Externe Kalibrierung Mirror AVG3 | bestanden (Messung): 3341, 95 %-KI 3328–3354, kein CCRL-Rating; +29,4 [+10,6; +48,5] vs A11W bei gleichen Gegnern/Eröffnungen | Claude | – | 1 | 2108 Partien | erfüllt | Bericht `V0.7/CALIB-MIRROR-AVG3-2026-12-22.md` (inkl. Methodik); Rohdaten-Branch `claude/analysis-calib-mirror-20261222` (539df5b2, Holdout) |
 | K2 | Mirror AVG3 vs Gen16 c0 | bestanden (Messung): −6,8 [−30,5; +15,8], 308 Partien, kein Unterschied belegt | Claude | K1 | 1 | – | erfüllt | ggf. mehr Partien, externe Kalibrierung Gen16 c0 |
 | G16 | Gen16: v2, v3, p16-Kontrollen (c0 bestanden/provisorisch, v1 verworfen) | in Validierung (v2 seit 09:02 fortgesetzt) | Claude | GPU | 1 | GPU, fixed + STC | bisherige Beförderungsregeln | auslaufen lassen; Gen17-Wache aktiv |
 | G17 | Gen17 Mirror: A3 auf Gen16- statt Gen14-Daten, gleiche und volle Menge | geplant | Claude | G16 | 2 | GPU ~1–2 h, fixed + TC | TC-Gewinn mit KI > 0 | Packs/Rezept festlegen |
@@ -53,6 +53,8 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 | S16 | Endspielqualität, Syzygy (Download nur mit Freigabe) | geplant | Claude | K1 | 3 | Analyse | Befund | Endspielauswertung der Kalibrierung |
 | S17 | Ältere Suchkandidaten: CorrHist (+1,3, unklar), CorrExcl, BadCaptOrder, LmrHist + HistGravity, RootEffortOrder, SEE-Umwandlungs-Guard; Codex-Dokumente Search-Scaling-Campaign und Search-Trace | Stand je Kandidat zu klären | Codex/Claude | OVERDRIVE | 4 | SPRT + TC | H1 und TC nicht negativ | Bestandsaufnahme je Branch |
 | S18 | Sättigungsmatrix (`docs/V0.7/NNUE-SATURATION-MATRIX.md`, Codex-Branch) mit Nachtergebnissen nachführen | geplant | Claude | K1, G16 | 4 | – | Matrix aktuell | nach Gen16 |
+| S19 | **Sättigungsfrage H512 (Besitzer 22.12.):** Grenze durch Netzgröße, Rezept oder Datenqualität? Stufe 1: vorhandene Verlustkurven und Gen-Ergebnisse auswerten; Stufe 2: D1 (Datenmenge) und W2 (Netzgröße) bei gleichen Daten; Stufe 3: Labelqualität (tieferer Relabel) als eigener Arm | geplant, Stufe 1 offen | Claude | G16 | 1 | Stufe 1 nur Analyse | Aussage mit Belegen und Grenzen | Stufe 1 heute |
+| S20 | GPU-Teacher Durchsatztest (Freigabe 22.12.: 1 h nach Gen16, kein Großlauf) | wartet auf Gen16-Ende (Skript läuft) | Claude | G16 | 1 | `gpu_train`-Lease, nur heute bis 21:30 | Bericht `gen2-run/n7/gpu-teacher/REPORT.md` | auswerten |
 | R1 | Release 0.6.0: 120+1, skalarer NNUE-Test, Ähnlichkeits-Audit, Lizenz, Paketintegrität | geplant/blockiert | Claude | Fenster, Besitzer | 2 | 120+1 | 0 Forfeits/Crashes | ab 09:20 |
 | R2 | CCRL-Einreichung | verschoben (Besitzer) | Besitzer | – | – | – | Freigabe | – |
 | Q1 | Bestätigungsläufe (a16c0/a13c0, AVG3/a16c0, a16c0/a14c0) | blockiert (`n7/night/HALT`) | Claude | CPU-Fenster | 3 | 3 × 3000 Paare | SPRT | neu einplanen |
@@ -146,4 +148,4 @@ Folgerung (**H**): WDL-/Skalenkalibrierung je Datensatz und DFRC sind billige, b
 
 ## 4. Hindernisse Richtung 3.600 und offene Entscheidungen
 Hindernisse (**H**): unbekannter externer Stand des AVG3 (K1 läuft), begrenzte Netzkapazität H512 (MAX 512 im Release-Format), Suchrückstand gegenüber Spitzenengines, ein PC für Daten+Tests, wenig SSD-Platz.
-Offen für den Besitzer (nicht vor morgen nötig): GPU-Fenster für D1 und den D7-PoC; 5-Steiner-Syzygy-Download (~1 GB) ja/nein; DFRC-Unterstützung als Ziel ja/nein.
+Offen für den Besitzer (nicht vor morgen nötig): GPU-Fenster für D1 (D7-Durchsatztest ist freigegeben); 5-Steiner-Syzygy-Download (~1 GB) ja/nein; DFRC-Unterstützung als Ziel ja/nein.

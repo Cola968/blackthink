@@ -64,3 +64,9 @@ Commands after lease:
 `ctest --test-dir <build-dir> -R '^pawn_pair_features$' --output-on-failure --parallel 1`
 
 Additional classification tests now exercise pawn moves, ordinary captures, all promotions, EP, castling/mirror transitions, and explicit null-move accounting. The full-field compaction check also runs after all special-move roundtrips and each fixed-seed make/unmake state. These remain source-prepared, not executed.
+
+## Independent architecture hypothesis: sparse pawn-pair residual head
+
+A low-cost alternative to appending 277 pawn bins to every H-dimensional feature-transform row is a direct sparse output residual: two perspective vectors × eight existing output buckets × 277 compact bins. This is 4,432 int16 weights (8,864 bytes, 8.66 KiB), independent of H. Evaluation costs one integer multiply-accumulate per nonzero bin (at most 264 contributions from the current positional bound, although a dense scan reads 554 bins); no new H-wide accumulator rows are needed. A per-ply compact count stack would cost about 277 KiB if stored as 256×2×277 int16 counts, or a smaller delta stack if coalesced deltas are reversible. The output accumulation must use int64 or a proven tighter bound.
+
+Hypothesis: explicitly learned pawn relations can add structural signal while avoiding the H-scaled weight and update cost of a full feature-transform expansion, especially for H768/H1024. This is a linear residual and has lower representational power than hidden-layer integration; it may be redundant with NNUE activations. It requires a training/export extension, a non-production payload/version, quantization proof and controlled equal-time testing. No code integration or Elo claim is made.

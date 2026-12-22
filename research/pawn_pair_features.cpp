@@ -204,6 +204,23 @@ PawnTransitionKind classify_pawn_transition(const Position& before, const Positi
   return PawnTransitionKind::NonPawnMove;
 }
 
+CompactPawnDelta build_compact_pawn_delta(const Position& before, const Position& after, PawnPairEncoding encoding) {
+  CompactPawnDelta delta;
+  CompactPawnCounts before_compact{}, after_compact{};
+  if (!compact_pawn_pair_features(encode_pawn_pair_features(extract_pawn_pair_features(before), encoding), before_compact) ||
+      !compact_pawn_pair_features(encode_pawn_pair_features(extract_pawn_pair_features(after), encoding), after_compact)) {
+    delta.valid = false;
+    return delta;
+  }
+  for (int p = 0; p < 2; ++p)
+    for (int bin = 0; bin < PAWN_PAIR_FEATURES_COMPACT; ++bin) {
+      const int change = int(after_compact[p][bin]) - int(before_compact[p][bin]);
+      if (!change) continue;
+      delta.entries[delta.size++] = {std::uint8_t(p), std::uint16_t(bin), std::int16_t(change)};
+    }
+  return delta;
+}
+
 void record_pawn_feature_delta(const Position& before, const Position& after, PawnTransitionKind kind,
                                PawnPairEncoding encoding, PawnDeltaStatsByKind& stats) {
   const int k = static_cast<int>(kind);

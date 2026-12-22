@@ -1,7 +1,7 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """MAX-A2 leave-one-out (owner 2026-12-22: after a clear win, ablate). Same binary (build-OD) and net on both sides, fixed 25k, 600 pairs per arm:
 candidate = A2 without one option, baseline = full A2. A negative result means the removed option contributes. Screen only, no strength claim;
-single-arm intervals are wide and the arms are not additive. Lease cpu_fixed 12, owner 'match-' so it may run beside a training."""
+single-arm intervals are wide and the arms are not additive. Lease cpu_fixed 12, deliberately not owner 'match-': no throughput monitor here, so it never runs beside a training."""
 import re, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -19,7 +19,7 @@ for arm in ARMS:
         for o in [f'EvalFile={m.NET}', 'Hash=64'] + opts: c += [side, o]
     c += ['--nodes', '25000', '--concurrency', '12', '--max-pairs', '600', '--min-pairs', '600', '--no-sprt-stop', '--elo0', '0', '--elo1', '10',
           '--openings', str(O / 'openings.txt'), '--pgn', str(O / f'{arm}.pgn'), '--state', str(O / f'{arm}.state.jsonl')]
-    with Lease(m.R, 'cpu_fixed', units=12, owner='match-max-loo', note=f'MAX-A2 without {arm}, fixed 25k', max_hold=3600, timeout=24 * 3600):
+    with Lease(m.R, 'cpu_fixed', units=12, owner='claude-max-loo', note=f'MAX-A2 without {arm}, fixed 25k', max_hold=3600, timeout=24 * 3600):
         L(f'start without {arm}')
         with open(O / f'{arm}.log', 'a') as f: subprocess.run(c, stdout=f, stderr=subprocess.STDOUT, cwd=str(m.W), creationflags=m.BELOW | m.NOWIN)
     last = [l for l in (O / f'{arm}.log').read_text(errors='replace').splitlines() if l.startswith('final:')]

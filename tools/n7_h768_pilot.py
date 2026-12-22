@@ -90,7 +90,8 @@ def train(name, hidden, epochs, extra):
     log_file = O / f'train-{name}.log'
     if log_file.exists() and 'training finished' in log_file.read_text(errors='replace'): L(f'train-{name}: already finished, kept'); return out
     restore(out)
-    a = [PY, '-u', T / 'nnue_train.py', '--pack', PACK, '--out', out, '--hidden', hidden, '--arch', 3, '--bucket-scheme', 1, '--qat', '--epochs', epochs, '--batch', 16384, '--lr', 0.0002, '--lr-final-ratio', 0.1,
+    trainer = 'nnue_train_fast.py' if (O / 'USE_FAST_TRAINER').exists() else 'nnue_train.py'   # fast copy: same batches and weights, bit-identical (checked)
+    a = [PY, '-u', T / trainer, '--pack', PACK, '--out', out, '--hidden', hidden, '--arch', 3, '--bucket-scheme', 1, '--qat', '--epochs', epochs, '--batch', 16384, '--lr', 0.0002, '--lr-final-ratio', 0.1,
          '--wdl-lambda', 0.0, '--save-best', '--seed', 6, '--device', 'cuda', '--owner-approved-gpu', '--init-checkpoint', PARENT] + extra
     if hidden > 512: a.append('--widen-init')
     peak = [0.0]; stop = threading.Event()

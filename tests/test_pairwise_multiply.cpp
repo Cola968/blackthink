@@ -3,12 +3,13 @@
 #include <cstdint>
 #include <cstdio>
 #include <vector>
+#include <array>
 using namespace bt::research;
 int main() {
   int failures = 0;
   auto check = [&](bool ok, const char* text) { if (!ok) { ++failures; std::printf("FAIL: %s\n", text); } };
   constexpr std::int16_t edge[] = {-32768, -1, 0, 1, 127, 128, 254, 255, 256, 32767};
-  for (std::size_t n : {std::size_t(0),1,15,16,17,512,768,1024,1536}) {
+  for (std::size_t n : std::array<std::size_t, 9>{0,1,15,16,17,512,768,1024,1536}) {
     std::vector<std::int16_t> a(n), b(n), scalar(n), vector(n, -1);
     std::uint64_t rng = 0x243f6a8885a308d3ULL + n;
     for (std::size_t i = 0; i < n; ++i) {

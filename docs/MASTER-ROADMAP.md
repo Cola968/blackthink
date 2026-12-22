@@ -295,3 +295,18 @@ Ungünstiger Fall (bisherige Tagesrate 5,9 GB, alle Tage): ~30 GB → ~30 GB fre
 - Kurztest MAX-A2 gegen Champion MD, gleiches Netz, 1+0,01, 200 Paare: **+41,0 [+17,0; +65,4]**, 123/201/76, 0 Forfeits; NPS 1,78 gegen 1,98 Mio. (10+0,1, 500 Paare: +69,7 [+57,7; +81,9]).
 - Nacht (2 Partien parallel, max. 4 Threads): MAX-A2 30+0,3 (max. 500 Paare) → ohne LmrAdapt → ohne Razor → ohne beide (je 200 Paare, 10+0,1, gegen volles MAX-A2; Genauigkeit etwa ±25 Elo) → ältere Vergleiche. Externe Kalibrierung: nicht vorbereitet, 23.12.
 - **H768 v2** morgen erster Trainingsauftrag, wenn alle Vorprüfungen bestehen. Die Prüfungen (Parität, Gradient durch QAT, Unterschiedlichkeit, inaktive Neuronen nach Epoche 1/5/10/20, Float gegen quantisiert) gelten dauerhaft für jede Architekturerweiterung, insbesondere H1024.
+
+### Untersuchung „Woran liegt die Leistungsgrenze?“ (Besitzerauftrag 22.12. ~21:40; Durchführung ab 23.12., nichts neben laufenden Tests)
+| Frage | Vorgehen | Aufwand/Stand |
+|---|---|---|
+| Duplikate, effektive Stellungszahl, Nachbarähnlichkeit, Phasen, Label-Verteilung, Train/Val-Überschneidung | `tools/n7_data_audit.py PACK OUT` je Paket (Gen14–16, Pool p4) | fertig; Stichprobe 400k: 97,8 % Nachbarn aus derselben Partie, Duplikate 0,02 %, Val in Train 0,06 % (Stichprobe, Vollauswertung offen) |
+| Effektive Datenmenge | Trainingsarm mit 1/4, 1/2, voller Menge und Arm mit jeder 4. Stellung (weniger verwandt) bei gleicher Schrittzahl | GPU, nach H768 v2 |
+| Label-Qualität/Suchtiefe | Label-Studie E8 (Entwicklungsset, 250–10.000 Knoten) | vorbereitet (`n7_label_quality.py`) |
+| Taktisch/strategisch/schwer | Stichprobe 20k: Schach/Schlagzug vorhanden, |statisch − tiefe Suche| als Schwierigkeitsmaß; Verlust je Klasse | CPU |
+| Val-Verlust gegen Elo | alle vorhandenen Netze mit SPRT-Ergebnis: Val-Verlust und Elo in einer Tabelle, Rangkorrelation | klein |
+| Lernrate/Rezept H768 | erst nach v2-Spieltests: LR 1e-4/2e-4/4e-4, Early Stop (Geduld 3) gegen 20 Epochen, gleiches Raster für H512 | GPU |
+| Unabhängiger Testsatz | **neu erzeugte** Selfplay-Partien (neuer Seed), `--testset` schließt jede Stellung aller Pakete aus, 200k-Knoten-Referenz; nie zur Checkpoint-Wahl. Das versiegelte Set vom 22.12. stammt aus Validierungsteilen und gilt dafür **nicht** | Erzeugung 23.12. |
+
+**Entscheidungslogik:** Gewinnt mehr/vielfältigere Daten bei gleicher Architektur (Elo unter Zeitkontrolle) → Datenmenge; gewinnen bessere Labels bei gleicher Menge → Datenqualität; gewinnt ein Rezept bei gleichen Daten → Trainingsverfahren; erst wenn H768 bei gleichem Vorgehen unter Zeitkontrolle vor H512 liegt → Architektur.
+
+**Overfitting-Überwachung:** `tools/n7_overfit.py` in Haupt- und schnellem Trainer; Warnung immer, Early Stop/LR-Halbierung nur auf Wunsch. Geprüft: Einheit, Nachspiel der echten Kurven, früher Stopp, LR-Senkung, Abbruch und Wiederaufnahme bit-identisch (beide Trainer, CPU); ohne Optionen Gewichte unverändert. Nicht geprüft: auf der GPU in einem echten Lauf.

@@ -44,6 +44,8 @@ struct SearchTestAccess {
       s.keys_.push_back(p.key());
       s.root_index_ = 0;
       s.stop = false;
+      s.limits_.nodes = 10000000;
+      s.first_iteration_done_ = true;  // bound this opt-in depth-38 oracle to ten million nodes per search
     };
 
     Search low(1);

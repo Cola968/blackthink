@@ -30,11 +30,15 @@ static bool one_move_roundtrip(const char* fen, const char* move_text) {
   const Position before = p;
   Undo u;
   p.make(m, u);
+  const PawnTransitionKind kind = classify_pawn_transition(before, p, m);
+  PawnDeltaStatsByKind stats{};
+  record_pawn_feature_delta(before, p, kind, PawnPairEncoding::Count, stats);
+  const bool diagnostic_ok = stats[static_cast<int>(kind)].transitions == 1;
   acc.apply(p);
-  if (!parity(acc, p)) return false;
+  if (!diagnostic_ok || !parity(acc, p) || !compact_parity(p)) return false;
   p.unmake(m, u);
   acc.apply(p);
-  return parity(acc, p) && p.key() == before.key();
+  return parity(acc, p) && compact_parity(p) && p.key() == before.key();
 }
 int main() {
   Position semantic;
@@ -57,6 +61,7 @@ int main() {
   check(one_move_roundtrip("7k/P7/8/8/8/8/8/K7 w - - 0 1", "a7a8b"), "bishop underpromotion");
   check(one_move_roundtrip("7k/P7/8/8/8/8/8/K7 w - - 0 1", "a7a8r"), "rook underpromotion");
   check(one_move_roundtrip("1r5k/P7/8/8/8/8/8/K7 w - - 0 1", "a7b8q"), "capture-promotion updates both pawn sides");
+  check(one_move_roundtrip("1r5k/8/8/8/8/8/8/KR6 w - - 0 1", "b1b8"), "ordinary capture updates pair counts");
   check(one_move_roundtrip("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1g1"), "kingside castling");
   check(one_move_roundtrip("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1c1"), "queenside castling");
   check(one_move_roundtrip("7k/8/8/8/3K4/8/8/8 w - - 0 1", "d4e4"), "White king crossing d/e mirror boundary");
@@ -89,7 +94,11 @@ int main() {
   Undo null_undo;
   p.make_null(null_undo);
   acc.apply(p);
-  check(parity(acc, p), "null move preserves color-relative pawn features");
+  PawnDeltaStatsByKind null_stats{};
+  record_pawn_feature_delta(p, p, PawnTransitionKind::NullMove, PawnPairEncoding::Count, null_stats);
+  check(null_stats[static_cast<int>(PawnTransitionKind::NullMove)].transitions == 1,
+        "diagnostic can record a null move separately");
+  check(parity(acc, p) && compact_parity(p), "null move preserves color-relative pawn features");
   p.unmake_null(null_undo);
   acc.apply(p);
   check(parity(acc, p), "null unmake restores pawn-pair features");

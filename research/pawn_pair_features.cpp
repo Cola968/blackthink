@@ -7,8 +7,6 @@
 namespace bt::research {
 namespace {
 constexpr int CROSS_BASE = PAWN_SAME_RELATIONS;
-constexpr int TAG_BASE = PAWN_SAME_RELATIONS + PAWN_CROSS_RELATIONS;
-enum Tag : int { ISOLATED = 0, DOUBLED = 1, CHAINED = 2, PASSED = 3, PAWN_BLOCKED = 4 };
 struct Coord { int file; int rank; };
 
 Coord view_coord(const Position& p, Color perspective, int sq) {
@@ -65,9 +63,9 @@ void emit_tags_for_pawn(const Position& p, Color perspective, int sq, int sign, 
   const int file = sq % 8, raw_rank = sq / 8;
   const int relative_rank = perspective == WHITE ? raw_rank : 7 - raw_rank;
   const U64 own = p.pieces(perspective, PAWN), enemy = p.pieces(~perspective, PAWN);
-  auto tag = [&](Tag t) { emit(TAG_BASE + int(t) * 8 + relative_rank, sign); };
-  if (!own_on_adjacent_file(own, file, sq)) tag(ISOLATED);
-  if (own_on_file(own, file, sq)) tag(DOUBLED);
+  auto tag = [&](PawnStructureTag t) { emit(pawn_tag_feature(t, relative_rank), sign); };
+  if (!own_on_adjacent_file(own, file, sq)) tag(PAWN_ISOLATED);
+  if (own_on_file(own, file, sq)) tag(PAWN_DOUBLED);
 
   bool chained = false;
   for (U64 bits = own; bits && !chained; bits &= bits - 1) {
@@ -76,7 +74,7 @@ void emit_tags_for_pawn(const Position& p, Color perspective, int sq, int sign, 
     const int other_rank = perspective == WHITE ? other / 8 : 7 - other / 8;
     if (std::abs(other_rank - relative_rank) == 1) chained = true;
   }
-  if (chained) tag(CHAINED);
+  if (chained) tag(PAWN_CHAINED);
 
   bool enemy_ahead = false, directly_blocked = false;
   for (U64 bits = enemy; bits; bits &= bits - 1) {
@@ -86,7 +84,7 @@ void emit_tags_for_pawn(const Position& p, Color perspective, int sq, int sign, 
     enemy_ahead = true;
     if (other_file == file && other_rank == relative_rank + 1) directly_blocked = true;
   }
-  if (!enemy_ahead) tag(PASSED);
+  if (!enemy_ahead) tag(PAWN_PASSED);
   if (directly_blocked) tag(PAWN_BLOCKED);
 }
 

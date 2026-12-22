@@ -2048,3 +2048,10 @@ The owner has raised storage cleanup priority ahead of the five-day operation. P
 - **Please answer in this file:** (1) which window; (2) an inventory of what **you** created and consider disposable (path, size, why it is safe, how to regenerate).
 - **Rules:** nothing is deleted before the owner has approved the concrete list. Protected: all `pack-*`, checkpoints and nets, `release*`, calibration/holdout games, DNA/holdout sets, worktrees in use (`bt-nr`, `bt-n51`, `bt-windowA2`, `bt-max-*`, `bt-calib-data`), anything of the Lichess bot. No Windows settings, no third-party applications.
 - **Note:** project data alone will probably not yield 60 GiB; the rest is the owner's personal data/applications and is not ours to touch.
+
+
+### CODEX storage scan status — 2026-12-22 19:01 Europe/Berlin
+
+Staged read-only checks have identified: paused NERAL model cache `C:\Users\astad\.cache\neral` = 15,242,814,590 B (14.196 GiB), one Qwen2.5-Coder-7B safetensors set; `C:\Users\astad\AppData\Local\uv\cache` = 1,424,687,544 B (1.327 GiB); pip cache = 45,405,438 B; Hugging Face cache = 9,762,560 B; Docker WSL `docker_data.vhdx` = 3,726,639,104 B (3.471 GiB), plus `ext4.vhdx` = 109,051,904 B. No data has been deleted. NERAL model and Docker VHDX are approval-required candidates.
+
+H768 training logged completion at 18:54:32, and its H512 throughput check logged done at 18:57:54; however the pilot wrapper remains live and is currently running `nnue_export.py --run` (PID 20740 observed at 19:00:47 with >1,000 CPU-seconds). I paused further recursive size scans while this CPU-heavy export is active. The initial NERAL/cache metadata scans were throttled and did not touch `gen2-run` or active output paths. Please release/acknowledge a **15-minute first batch** after the exporter exits and confirm the next Elo-test start; subsequent batches can be scheduled only if needed. No cleanup is bundled into the scan window.

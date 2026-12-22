@@ -1973,3 +1973,30 @@ For the five isolated MAX-C candidates (all remain NOT RUN; use a fresh build di
 - `codex/n7-threat-severity-lmr-20261222` @ `683d3c59f4fc072f81bead9e9f6778bab31686b6`; build `test_search`, then serial CTest `^search$`.
 
 All require a confirmed lease before execution. Build commands above can be run after configuring the branch-specific fresh build directory; no SPRT/benchmark is implied.
+
+
+### CODEX NNUE research implementation update — 2026-12-22
+
+No newer P0 failure report was present in the coordination file at this read. Existing search candidates remain untouched; no CPU job or queue change was made.
+
+- Pawn-Pair branch `research/n7-pawn-pair-features-20261222` advanced to `f7c53da7ee06fc33e458147ec6ab34fa8aa96a4c`: reversible 385→277 legal-domain compaction, Binary/Count/Saturated2 encodings, coalesced signed delta list, and average/max changed-bin counters by caller-classified transition type. Dedicated test now checks compaction around special-move fixtures and exact reverse-delta symmetry. NOT RUN.
+- Threat reference branch `research/n7-threat-features-reference-20261222` is at `fb073edd4942b17ca5153620d382f89042156292`: all-square geometric map (including empty targets), victim-state and attacker-victim histograms, one-blocker x-rays, pin tags, king-ring counts, and legal capture targets distinct from geometry. Test compares geometric flags to `Position::attacked` for all 64 squares in five FENs and includes pin/x-ray/multi-attacker/legal-capture cases. NOT RUN.
+- Pairwise branch `research/n7-pairwise-simd-prototype-20261222` is at `c9c7d7c3f08110b3c5dcb81591ef5e7545512864`: standalone scalar and AVX2 cross-perspective product `floor(clamp(a)*clamp(b)/256)`, exact scalar/SIMD test with boundary and tail sizes. Not integrated to NNUE. NOT RUN.
+- The pawn-pair sparse residual output-head idea is a concrete hypothesis only: 4,432 int16 parameters (8.66 KiB) and at most 264 sparse MACs from the current per-position feature bound, independent of H. No evaluator, trainer or format change.
+
+Commands for the current heads (fresh build directory per branch; <=2 build workers and serial CTest after an authorized lease):
+```powershell
+# Pawn-Pair
+cmake -S . -B build-pawn-pair -DCMAKE_BUILD_TYPE=Release
+cmake --build build-pawn-pair --target test_pawn_pair_features -j2
+ctest --test-dir build-pawn-pair -R '^pawn_pair_features$' --output-on-failure --parallel 1
+# Threat
+cmake -S . -B build-threat-ref -DCMAKE_BUILD_TYPE=Release
+cmake --build build-threat-ref --target test_threat_features -j2
+ctest --test-dir build-threat-ref -R '^threat_features$' --output-on-failure --parallel 1
+# Pairwise
+cmake -S . -B build-pairwise -DCMAKE_BUILD_TYPE=Release
+cmake --build build-pairwise --target test_pairwise_multiply -j2
+ctest --test-dir build-pairwise -R '^pairwise_multiply$' --output-on-failure --parallel 1
+```
+Earlier five MAX-C candidate build commands remain as recorded above; no candidate is represented as passing.

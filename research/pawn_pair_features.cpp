@@ -131,7 +131,21 @@ void PawnPairAccumulator::reset(const Position& pos) {
 void PawnPairAccumulator::apply(const Position& after) {
   if (!initialized_) { reset(after); return; }
   const U64 changed = changed_pawns(position_, after);
-  if (!changed) { position_ = after; return; }
+  if (!changed) {
+    // A king crossing the A3 file-mirror boundary changes the pair coordinates even when
+    // no pawn moved; refresh only the affected perspective in that case.
+    for (int p = WHITE; p <= BLACK; ++p) {
+      const Color perspective = Color(p);
+      const bool old_mirror = nnue::king_state(p, position_.king_sq(perspective), true).mirror;
+      const bool new_mirror = nnue::king_state(p, after.king_sq(perspective), true).mirror;
+      if (old_mirror != new_mirror) {
+        counts_[p].fill(0);
+        extract_one(after, perspective, counts_[p]);
+      }
+    }
+    position_ = after;
+    return;
+  }
   const U64 files = affected_files(changed);
   for (int p = WHITE; p <= BLACK; ++p) {
     const Color perspective = Color(p);

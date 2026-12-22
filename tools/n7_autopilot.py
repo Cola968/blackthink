@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Local supervisor for unattended research (owner order 2026-12-22). Needs no Claude: it works through a pre-registered job queue,
+guards the machine and writes a status file. It never changes system settings, deletes no data and publishes nothing.
+
+gen2-run/autopilot/queue.jsonl, one job per line:
+  {"id": "...", "cmd": ["exe", "arg", ...], "needs": ["id", ...], "timeout_h": 12, "gpu": false, "writes_data": false}
+The command must be resumable (rerun continues) and takes its own resource lease. State: state.json; summary: STATUS.md; stop file: STOP.
+Rules: at most 1 retry per job; 3 failures in a row halt the queue; GPU >= 80 C suspends the GPU lease holders until < 72 C, >= 83 C or
+unreadable temperature kills them (second time: no more GPU jobs); free disk < 20 GB: no jobs that write data, < 10 GB: halt; free RAM
+< 2.5 GB: no new jobs; a new WHEA hardware error: stop everything."""
+import ctypes, datetime as dt, json, os, shutil, subprocess, sys, time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+import n6_leases as nl
+from n7_pipeline import suspend, tree, free_ram_gb
+W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'
+NOWIN, BELOW = 0x08000000, 0x4000
+WARN_C, RESUME_C, ABORT_C = 80.0, 72.0, 83.0; MAX_RUNNING, MAX_TRIES, MAX_FAILS = 4, 2, 3; DISK_DATA_GB, DISK_HALT_GB, RAM_GB = 20, 10, 2.5
+
+def gpu_temp():
+    try:
+        s = subprocess.run(['nvidia-smi', '--query-gpu=temperature.gpu', '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=10, creationflags=NOWIN).stdout.strip()
+        v = float(s) if s.replace('.', '', 1).isdigit() else None
+        return v if v is not None and 1 <= v <= 120 else None
+    except Exception: return None
+def whea_since(start):
+    q = f"@(Get-WinEvent -FilterHashtable @{{LogName='System'; ProviderName='Microsoft-Windows-WHEA-Logger'; StartTime='{start}'}} -ErrorAction SilentlyContinue).Count"
+    try: return int(subprocess.run(['powershell', '-NoProfile', '-Command', q], capture_output=True, text=True, timeout=60, creationflags=NOWIN).stdout.strip() or 0)
+    except Exception: return 0
+def kill(pid):
+    for p in reversed(tree(pid)): subprocess.run(['taskkill', '/F', '/PID', str(p)], capture_output=True, creationflags=NOWIN)
+def alive(pid, marker):
+    """the pid must still carry our marker on its command line: a reused pid is not our job"""
+    q = f"(Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}').CommandLine"
+    return marker in subprocess.run(['powershell', '-NoProfile', '-Command', q], capture_output=True, text=True, creationflags=NOWIN).stdout
+def wrap(rcfile, cmd):
+    """runs the job and records its exit code, so that a supervisor started later knows how it ended"""
+    rc = subprocess.call(cmd, creationflags=BELOW | NOWIN)
+    Path(rcfile).write_text(str(rc)); return rc
+
+class Pilot:
+    def __init__(s, root, env=None):
+        s.Q = Path(root); s.Q.mkdir(parents=True, exist_ok=True); env = env or {}
+        s.temp = env.get('temp', gpu_temp); s.disk = env.get('disk', lambda: shutil.disk_usage(str(s.Q)).free / 2**30); s.ram = env.get('ram', free_ram_gb)
+        s.whea = env.get('whea', whea_since); s.holders = env.get('holders', lambda: [d for d in nl._leases(nl._dirs(str(R))) if d['kind'] == 'gpu_train'])
+        s.procs = {}; s.suspended = []; s.bad_temp = 0; s.started = dt.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'); s.last_whea = 0.0
+        try: s.st = json.loads((s.Q / 'state.json').read_text())
+        except Exception: s.st = {'jobs': {}, 'fails_in_row': 0, 'gpu_strikes': 0, 'halted': None}
+    def log(s, m):
+        with open(s.Q / 'autopilot.log', 'a', encoding='utf-8') as f: f.write(time.strftime('%F %T ') + m + '\n')
+    def save(s):
+        (s.Q / 'state.tmp').write_text(json.dumps(s.st, indent=1)); os.replace(s.Q / 'state.tmp', s.Q / 'state.json')
+    def jobs(s):
+        try: return [json.loads(l) for l in (s.Q / 'queue.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
+        except FileNotFoundError: return []
+    def job_state(s, i): return s.st['jobs'].setdefault(i, {'status': 'queued', 'tries': 0})
+    def recover(s):
+        """after a crash or restart: a job marked running is picked up if its process still lives, else queued again (the try counts)"""
+        for j in s.jobs():
+            x = s.job_state(j['id'])
+            if x['status'] != 'running': continue
+            if x.get('pid') and alive(x['pid'], Path(x['rcfile']).name): s.procs[j['id']] = (None, x['pid']); s.log(f"{j['id']}: still running (pid {x['pid']}), watching")
+            elif Path(x.get('rcfile', 'none')).exists(): s.finish(j['id'], s.rc_of(x))
+            else:
+                x['status'] = 'queued' if x['tries'] < MAX_TRIES else 'failed'; s.log(f"{j['id']}: process gone after restart -> {x['status']}")
+        s.save()
+    def finish(s, i, rc):
+        x = s.job_state(i); x.update(rc=rc, ended=time.strftime('%F %T'))
+        if rc == 0: x['status'] = 'done'; s.st['fails_in_row'] = 0
+        else:
+            x['status'] = 'queued' if x['tries'] < MAX_TRIES else 'failed'; s.st['fails_in_row'] += 1
+            if s.st['fails_in_row'] >= MAX_FAILS: s.halt(f'{MAX_FAILS} failures in a row')
+        s.log(f"{i}: rc={rc} -> {x['status']}"); s.save()
+    def rc_of(s, x):
+        try: return int(Path(x['rcfile']).read_text())
+        except Exception: return 'gone'
+    def stop_job(s, i, why):
+        p, pid = s.procs.pop(i); kill(pid); s.log(f'{i}: stopped ({why})'); s.finish(i, f'killed: {why}')
+    def halt(s, why):
+        s.st['halted'] = why; s.log(f'HALT: {why}'); s.save()
+    def start(s, j):
+        x = s.job_state(j['id']); d = s.Q / 'jobs'; d.mkdir(exist_ok=True)
+        rcfile = d / f"{j['id']}.{x['tries'] + 1}.{int(time.time())}.rc"
+        with open(d / f"{j['id']}.log", 'a') as f: p = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '--wrap', str(rcfile)] + j['cmd'], stdout=f, stderr=subprocess.STDOUT, cwd=str(W), creationflags=BELOW | NOWIN)
+        x.update(rcfile=str(rcfile), status='running', tries=x['tries'] + 1, pid=p.pid, started=time.strftime('%F %T'), started_epoch=time.time()); s.procs[j['id']] = (p, p.pid); s.log(f"{j['id']}: started pid {p.pid} (try {x['tries']})"); s.save()
+    def guard_gpu(s):
+        t = s.temp()
+        s.bad_temp = 0 if t is not None else s.bad_temp + 1
+        hot = (t is not None and t >= ABORT_C) or s.bad_temp >= 3
+        holders = s.holders()
+        if hot and holders:
+            for h in holders: kill(h['pid'])
+            s.st['gpu_strikes'] += 1; s.suspended = []; s.log(f'GPU {t} C: killed GPU lease holders (strike {s.st["gpu_strikes"]})'); s.save()
+        elif t is not None and t >= WARN_C and holders and not s.suspended:
+            s.suspended = holders
+            for h in holders: suspend(h['pid'], True)
+            s.log(f'GPU {t:.0f} C: suspended GPU lease holders')
+        elif s.suspended and t is not None and t < RESUME_C:
+            for h in s.suspended: suspend(h['pid'], False)
+            s.suspended = []; s.log(f'GPU {t:.0f} C: resumed')
+        for h in s.suspended: nl.heartbeat(str(R), 'gpu_train', h['pid'])    # a frozen holder cannot refresh its own lease
+        return t
+    def step(s):
+        t = s.guard_gpu()
+        if time.time() - s.last_whea > 60:
+            s.last_whea = time.time()
+            if s.whea(s.started):
+                for i in list(s.procs): s.stop_job(i, 'WHEA')
+                s.halt('WHEA hardware error')
+        disk, ram = s.disk(), s.ram()
+        if disk < DISK_HALT_GB and not s.st['halted']:
+            for i in list(s.procs): s.stop_job(i, 'disk')
+            s.halt(f'free disk {disk:.1f} GB < {DISK_HALT_GB} GB')
+        jobs = {j['id']: j for j in s.jobs()}
+        for i, (p, pid) in list(s.procs.items()):
+            j = jobs.get(i, {}); x = s.job_state(i)
+            rc = p.poll() if p else (None if alive(pid, Path(x['rcfile']).name) else s.rc_of(x))
+            if rc is not None: s.procs.pop(i); s.finish(i, rc)
+            elif time.time() - x.get('started_epoch', time.time()) > 3600 * j.get('timeout_h', 12): s.stop_job(i, 'timeout')
+        if not s.st['halted'] and not (s.Q / 'STOP').exists():
+            for i, j in jobs.items():
+                x = s.job_state(i)
+                if len(s.procs) >= MAX_RUNNING: break
+                if x['status'] != 'queued' or i in s.procs: continue
+                if any(s.job_state(n)['status'] != 'done' for n in j.get('needs', [])): continue
+                if ram < RAM_GB or (j.get('writes_data') and disk < DISK_DATA_GB) or (j.get('gpu') and (s.st['gpu_strikes'] >= 2 or s.suspended)): continue
+                s.start(j)
+        return t, disk, ram
+    def status(s, t, disk, ram):
+        rows = [f"| {j['id']} | {s.job_state(j['id'])['status']} | {s.job_state(j['id'])['tries']} | {s.job_state(j['id']).get('started', '')} | {s.job_state(j['id']).get('rc', '')} |" for j in s.jobs()]
+        (s.Q / 'STATUS.md').write_text('\n'.join([f"# Autopilot {time.strftime('%F %T')}", '', f"halted: {s.st['halted'] or 'no'} | GPU {t} C, strikes {s.st['gpu_strikes']}, suspended {bool(s.suspended)} | disk {disk:.0f} GB | RAM {ram:.1f} GB", '',
+                                                 '| job | status | tries | started | rc |', '|---|---|---:|---|---|'] + rows), encoding='utf-8')
+
+def main():
+    Q = R / 'autopilot'
+    lock = Q / 'autopilot.pid'; Q.mkdir(exist_ok=True)
+    try:
+        old = int(lock.read_text())
+        if old != os.getpid() and alive(old, Path(__file__).name): print('already running'); return 0
+    except Exception: pass
+    lock.write_text(str(os.getpid()))
+    p = Pilot(Q); p.log(f'start pid {os.getpid()}'); p.recover(); last = 0.0
+    while True:
+        try:
+            v = p.step()
+            if time.time() - last > 60: p.status(*v); last = time.time()
+        except Exception as e: p.log(f'ERROR {e!r}'); time.sleep(30)
+        if (Q / 'EXIT').exists(): p.log('exit requested'); return 0
+        time.sleep(5)
+if __name__ == '__main__': sys.exit(wrap(sys.argv[2], sys.argv[3:]) if sys.argv[1:2] == ['--wrap'] else main())

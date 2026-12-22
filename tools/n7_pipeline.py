@@ -161,13 +161,14 @@ def repro():
         overlap(st['verdict'] == 'pass'); L(f'overlap check: {st["verdict"]} identical={same} trainer loss={loss}')
         if st['verdict'] == 'inconclusive': del st['verdict']
     jw(Q / 'repro.json', st)
+import n7_away
 def day():
     L('day runner started')
     while True:
         try:
             now = dt.datetime.now().time()
             if (Q / 'STOP').exists(): return
-            if dt.time(9, 0) <= now < dt.time(21, 40):
+            if n7_away.active() or dt.time(9, 0) <= now < dt.time(21, 40):
                 waiting = [x for x in nl._tickets(nl._dirs(str(R))) if x['pid'] != os.getpid()]
                 repro()
                 if training()[0] and jr(Q / 'repro.json', {}).get('verdict') != 'pass': time.sleep(60); continue
@@ -181,7 +182,7 @@ def night():
     while True:
         now = dt.datetime.now(); t = now.time()
         if (Q / 'STOP').exists(): return
-        if not (t >= dt.time(22, 20) or t < dt.time(8, 30)): time.sleep(300); continue
+        if n7_away.active() or not (t >= dt.time(22, 20) or t < dt.time(8, 30)): time.sleep(300); continue   # away window: the autopilot owns the nights
         end = now.replace(hour=8, minute=40, second=0, microsecond=0)
         if end <= now: end += dt.timedelta(days=1)
         jobs = [j for j in jl(Q / 'night.jsonl') if not (Q / j['id'] / 'status.json').exists() or 'verdict' not in jr(Q / j['id'] / 'status.json')]

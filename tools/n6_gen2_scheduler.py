@@ -15,6 +15,8 @@ GRACE_KILL_MIN = 45                           # after 22:00: orchestrator may fi
 
 
 def phase(now):
+    import n7_away   # owner 2026-12-22: night restrictions lifted only inside auto/AWAY_24H (expires by itself)
+    if n7_away.active(now): return 'compute'
     return 'compute' if (now >= START_DAY and DAY_START <= now.time() < DAY_END) else 'quiet'
 
 
@@ -106,6 +108,11 @@ def main():
                         pid = int((A / f'{f}.lock' / 'pid.txt').read_text())
                         if pid_alive(pid): act.append(f'stop {f}'); not a.dry_run and subprocess.run(['taskkill', '/T', '/F', '/PID', str(pid)], stdin=subprocess.DEVNULL, capture_output=True)
                     except Exception: pass
+        import n7_away
+        if n7_away.active(now) and not a.dry_run and not (R / 'autopilot/EXIT').exists():   # away window: keep the local supervisor alive (it has its own single-instance lock)
+            try: ap_alive = pid_alive(int((R / 'autopilot/autopilot.pid').read_text()))
+            except Exception: ap_alive = False
+            if not ap_alive: act.append('start autopilot'); spawn_detached(py, ['-u', str(W / 'bt-nr/tools/n7_autopilot.py')], str(R / 'autopilot_boot'))
         if not a.dry_run: (A / 'SCHEDULE.json').write_text(json.dumps(sched, indent=1))
         if act or a.once: L(f'{now:%Y-%m-%d %H:%M} phase={ph} actions={act}')
         if a.once: print(ph, act); return

@@ -11,6 +11,7 @@ from pathlib import Path
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; N = R / 'n7'; O = N / 'h768'; O.mkdir(exist_ok=True)
 sys.path.insert(0, str(W / 'bt-nr/tools')); from n6_leases import Lease
 import n7_pipeline as pl
+import n7_away
 PY = str(W / 'pytorch-v05-cu132/Scripts/python.exe'); NOWIN = 0x08000000; BELOW = 0x4000
 T = W / 'bt-windowA2/tools'; ENGINE = O / 'engine.exe'; PACK = R / 'pack-auto-16-train-p4'; PARENT = R / 'h512-n7a-g14m/avg3.pt'; PNET = N / 'h512-n7a-g14m-avg3.bnn'
 FENS = [f if isinstance(f, str) else f.get('fen') for f in (lambda d: d if isinstance(d, list) else list(d.values()))(json.load(open(R / 'release-test/equality-fens.json')))][:30]
@@ -47,7 +48,7 @@ def main():
     L('waiting for the gates')
     while True:
         now = dt.datetime.now().time(); t = (R / 'auto/auto.log').read_text(encoding='utf-8', errors='replace'); g = R / 'n7/gpu-teacher/run.log'
-        if (O / 'W1_PASSED').exists() and ' gen 17' in t and g.exists() and g.read_text().rstrip().endswith('done') and dt.time(9, 0) <= now < dt.time(20, 0): break
+        if (O / 'W1_PASSED').exists() and ' gen 17' in t and g.exists() and g.read_text().rstrip().endswith('done') and (n7_away.active() or dt.time(9, 0) <= now < dt.time(20, 0)): break
         time.sleep(300)
     if not ENGINE.exists(): ENGINE.write_bytes((N / 'window-a2/build/blackthink.exe').read_bytes())
     with Lease(R, 'gpu_train', owner='claude-h768-pilot', note='train-h768-pilot', max_hold=3 * 3600, timeout=6 * 3600):
@@ -62,7 +63,7 @@ def main():
             export(O / f'init-h{h}', O / f'init-h{h}.bnn'); same(PNET, O / f'init-h{h}.bnn', f'G4 untrained H{h} vs parent')
         for h in (768, 1024):
             run = train(f'smoke-h{h}', h, 1, ['--train-shard-limit', 1]); export(run, O / f'smoke-h{h}.bnn'); ev(O / f'smoke-h{h}.bnn', FENS[0]); L(f'G5 smoke H{h} passed')
-        if dt.datetime.now().time() >= dt.time(20, 15): raise SystemExit('ABORT: too late to finish training before the night; restart tomorrow')
+        if not n7_away.active() and dt.datetime.now().time() >= dt.time(20, 15): raise SystemExit('ABORT: too late to finish training before the night; restart tomorrow')
         b = train('h768', 768, 20, []); a = train('h512-control', 512, 20, [])
         export(b, O / 'h768.bnn'); export(a, O / 'h512-control.bnn')
     spec = dict(id='h768-vs-h512', cand=str(ENGINE), base=str(ENGINE), net=str(O / 'h768.bnn'), cand_opts=[], base_opts=[f'EvalFile={O / "h512-control.bnn"}'])

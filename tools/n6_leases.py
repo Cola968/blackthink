@@ -129,7 +129,8 @@ def _match_overlap(o, pol):
     if not (m.get('enabled') and o['kind'] == 'cpu_fixed' and str(o.get('owner', '')).startswith('match-') and o['units'] <= m.get('max_units', 0)): return False
     import datetime as _dt
     hm = lambda s: _dt.time(*[int(x) for x in s.split(':')])
-    return hm(m.get('day_start', '09:00')) <= _dt.datetime.now().time() < hm(m.get('day_end', '22:00'))
+    import n7_away   # owner 2026-12-22: no day window while auto/AWAY_24H is valid
+    return n7_away.active() or hm(m.get('day_start', '09:00')) <= _dt.datetime.now().time() < hm(m.get('day_end', '22:00'))
 def _conflict(a, b, cap, pol=None):
     if (a['kind'] == b['kind'] and a['kind'] in SINGLETON) or a['units'] + b['units'] > cap: return True
     if 'gpu_train' in (a['kind'], b['kind']):

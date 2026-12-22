@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <vector>
-#include <array>
 using namespace bt::research;
 int main() {
   int failures = 0;

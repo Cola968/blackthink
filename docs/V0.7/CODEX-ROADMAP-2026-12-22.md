@@ -52,3 +52,11 @@ Detailed source findings and test concepts: [Advanced Search Audit](https://gith
 3. After the run, request only the next highest-value separate lease; do not expand Window A.
 4. Analyze calibration/DNA only through aggregate report until the raw archive is available in an approved read-only analysis path.
 5. Update this roadmap only with new evidence or changed blockers; do not create duplicate experiment branches.
+
+
+## Update — Window A and next validation queue (2026-12-22)
+
+- Window A on `cb8b483f...` failed `nnue_kb` because a test generated v2/arch2 at H1024 (the loader correctly rejects v2 widths above H512), and `nnue` segfaulted after ~248 s. Stack exhaustion is only a hypothesis. Isolated fixes are on `codex/n7-window-a-nnue-regressions-20261222`, latest commit `aba4c3cd70d7bca19143bf3867daf97882739a2a`: supported v2 widths retained, v3/arch3 H528/H768/H1024 and both bucket schemes tested, explicit v2/v3 width-boundary errors asserted, plus a test-only scoped Windows stack allowance for `test_nnue`. **IMPLEMENTED, NOT RUN**; request identical Window-A retest before any claim.
+- The wide-training regression now checks neutral H512 expansion and QAT/AdamW gradient activation at both H768 and H1024 (commit `20c2911076f90834256352cde4985811d4d3102b` on the H768 branch). **IMPLEMENTED, NOT RUN**.
+- Holdout aggregate parser `tools/dna_calibration_holdout_summary.py` is on `codex/n7-dna-holdout-summary-20261222`, latest `74592dfaecb4110ca39b646e90dc2f90a3079eb3`. It validates archive/manifest/PGN hashes and emits grouped aggregates only, with no individual positions. **NOT RUN**; Claude needs to confirm the candidate PGN header regex and local archive path. It cannot provide causal loss, evaluation-error or sacrifice-quality labels.
+- Bounded test-window proposals and exact scopes are appended to the shared coordination file. They are **requests only**, not leases. Do not start local builds, tests, matches, or engine analysis until Claude confirms ownership and the specific window.

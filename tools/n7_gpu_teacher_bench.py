@@ -32,6 +32,11 @@ def stats(tag):
     if not a: return {}
     a = np.array(a); return dict(util=round(a[:, 0].mean(), 1), vram_mib=int(a[:, 1].max()), temp_max=a[:, 2].max(), fan_max=a[:, 3].max(), power_w=round(a[:, 4].mean(), 1), sm_mhz=int(a[:, 5].mean()))
 def too_hot(): return bool(samples) and samples[-1][3] >= 83
+def cool(limit=65, max_wait=120):
+    """idle until the GPU is below `limit` C, so one measurement does not inherit the heat of the previous one; returns seconds waited"""
+    a = time.time(); cur['tag'] = 'cooldown'; time.sleep(0 if SMOKE else 1.2)
+    while not SMOKE and samples and samples[-1][3] >= limit and time.time() - a < max_wait: time.sleep(1.0)
+    return time.time() - a
 # ---- nets and data
 def make_net(h, prec):
     net = nt.BTNet(h, 6, qat=False, arch=2, scheme=1)
@@ -59,6 +64,7 @@ def run(net, pool, batch, mode, seconds):
                 if not SMOKE: torch.cuda.synchronize()
                 t0 = time.time(); n = 0; xfer_s = 0.0
             if t0 is not None and now - t0 >= seconds: break
+            if t0 is not None and n and too_hot(): LAST['heat_stop_after_s'] = round(now - t0, 1); break   # keep the partial rate, stop loading
             if mode == 'forward':
                 d = ds[k % len(ds)]; net(d['f_stm'], d['f_nstm'], d['bucket'], qat=False)
             elif mode == 'decode':
@@ -88,13 +94,13 @@ def bench():
     pack = R / 'pack-auto-16-train-p2'; f = sorted(pack.glob('*validation*.btd'))[0]
     a = time.perf_counter(); raw = np.fromfile(f, dtype=np.uint8).reshape(-1, 32); load_s = time.perf_counter() - a
     pool = raw[:min(len(raw), 4096 if SMOKE else 4_000_000)]
-    widths = [512] if SMOKE else [512, 1024, 2048, 4096]; batches = [256] if SMOKE else [1024, 4096, 16384, 65536, 262144]
+    widths = [512] if SMOKE else [512, 1024, 2048, 4096]; batches = [256] if SMOKE else [1024, 4096, 16384, 65536]
     secs = 0.3 if SMOKE else 5.0; results = []; meta = {'start': time.strftime('%F %T'), 'file': f.name, 'rows': len(pool), 'disk_load_rows_per_s': len(raw) / max(load_s, 1e-9), 'torch': torch.__version__,
                                                       'gpu': 'cpu-smoke' if SMOKE else torch.cuda.get_device_name(0)}
     def save(): (O / 'results.json').write_text(json.dumps({'meta': meta, 'results': results}, indent=1, default=float))
     deadline = time.time() + 50 * 60
-    for h in widths:
-        for prec in (['fp32'] if SMOKE else ['fp32', 'fp16', 'bf16']):
+    for prec in (['fp32'] if SMOKE else ['fp32', 'fp16', 'bf16']):   # every width in fp32 first: a truncated run still covers all net sizes
+        for h in widths:
             try: net = make_net(h, prec)
             except Exception as e: results.append({'h': h, 'prec': prec, 'error': repr(e)[:300]}); save(); continue
             if prec != 'fp32':
@@ -106,12 +112,14 @@ def bench():
                 save()
             for batch in batches:
                 for mode in ('forward', 'decode', 'e2e', 'e2e-pipe'):
-                    if time.time() > deadline or too_hot(): meta['stopped'] = 'deadline' if not too_hot() else 'temperature'; save(); return results, meta, pool
-                    tag = f'{h}-{prec}-{batch}-{mode}'; cur['tag'] = tag
+                    if time.time() > deadline: meta['stopped'] = 'deadline'; save(); return results, meta, pool
+                    waited = cool()
+                    if too_hot(): meta['stopped'] = 'temperature (no cooldown)'; save(); return results, meta, pool
+                    tag = f'{h}-{prec}-{batch}-{mode}'; cur['tag'] = tag; LAST.pop('heat_stop_after_s', None)
                     try:
                         if not SMOKE: torch.cuda.reset_peak_memory_stats()
                         rate, hostfrac = run(net, pool, batch, mode, secs)
-                        r = {'h': h, 'prec': prec, 'batch': batch, 'mode': mode, 'per_s': rate, 'host_copy_fraction': hostfrac, 'cpu_cores': LAST.get('cpu_cores'), **stats(tag)}
+                        r = {'h': h, 'prec': prec, 'batch': batch, 'mode': mode, 'per_s': rate, 'host_copy_fraction': hostfrac, 'cpu_cores': LAST.get('cpu_cores'), **stats(tag), 'cooldown_s': round(waited, 1), 'heat_stop_after_s': LAST.get('heat_stop_after_s')}
                         if not SMOKE: r['torch_peak_mib'] = torch.cuda.max_memory_allocated() // 2**20
                     except Exception as e:
                         r = {'h': h, 'prec': prec, 'batch': batch, 'mode': mode, 'error': repr(e)[:300]}
@@ -122,11 +130,12 @@ def bench():
     # sustained end-to-end runs for thermals/power: best e2e config of H512 and H2048
     for h in ([] if SMOKE else [512, 2048]):
         c = [r for r in results if r.get('h') == h and r.get('mode') in ('e2e', 'e2e-pipe') and 'per_s' in r]
-        if not c or time.time() > deadline or too_hot(): continue
+        if not c or time.time() > deadline: continue
+        cool(60, 240); LAST.pop('heat_stop_after_s', None)
         b = max(c, key=lambda r: r['per_s']); tag = f'sustained-{h}'; cur['tag'] = tag
         try:
             rate, hostfrac = run(make_net(h, b['prec']), pool, b['batch'], b['mode'], 180.0)
-            results.append({'h': h, 'prec': b['prec'], 'batch': b['batch'], 'mode': 'sustained-e2e-180s', 'per_s': rate, 'host_copy_fraction': hostfrac, 'cpu_cores': LAST.get('cpu_cores'), **stats(tag)})
+            results.append({'h': h, 'prec': b['prec'], 'batch': b['batch'], 'mode': 'sustained-e2e-180s', 'per_s': rate, 'host_copy_fraction': hostfrac, 'cpu_cores': LAST.get('cpu_cores'), **stats(tag), 'heat_stop_after_s': LAST.get('heat_stop_after_s')})
         except Exception as e: results.append({'h': h, 'mode': 'sustained-e2e-180s', 'error': repr(e)[:300]})
         save()
     return results, meta, pool

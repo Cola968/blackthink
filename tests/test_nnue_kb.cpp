@@ -16,11 +16,11 @@ static void check(bool ok, const std::string& what) {
   if (!ok) { ++g_fail; std::printf("FAIL: %s\n", what.c_str()); }
 }
 
-static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme) {
+static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme, bool mirrored = false) {
   using namespace nnue;
   testutil::Rng r(seed);
   Network n;
-  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme;
+  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme; n.mirrored = mirrored;
   n.l0w = aligned_array<std::int16_t>(std::size_t(NUM_FEATURES_KB) * hidden);
   n.l0b = aligned_array<std::int16_t>(hidden);
   n.l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * hidden);
@@ -74,8 +74,41 @@ static void test_format() {
       check(nnue::load_memory(bad.data(), bad.size(), err) == nullptr, "corrupt payload rejected");
     }
   }
-  { auto a2wide = nnue::serialise(make_kb(768, 5, 0)); std::string e;
-    check(nnue::load_memory(a2wide.data(), a2wide.size(), e) == nullptr, "legacy BT-A2 v2 rejects H768"); }
+  for (int H : {768, 1024}) {
+    auto legacy_wide = nnue::serialise(make_kb(H, 5 + H, 0));
+    std::string e;
+    check(nnue::load_memory(legacy_wide.data(), legacy_wide.size(), e) == nullptr,
+          "legacy BT-A2 v2 rejects H" + std::to_string(H));
+  }
+  // BT-A3 v3 supports widths above H512; test its lower, intermediate and upper boundaries
+  // with both output-bucket schemes instead of constructing unsupported wide v2 fixtures.
+  for (std::uint32_t scheme : {0u, 1u}) {
+    for (int H : {528, 768, 1024}) {
+      auto a3 = nnue::serialise(make_kb(H, 5 + H + scheme, scheme, true));
+      check(a3[4] == 3 && a3[8] == 3, "wide mirrored H" + std::to_string(H) + " uses BTNN-v3/arch3");
+      std::string e;
+      auto back = nnue::load_memory(a3.data(), a3.size(), e);
+      check(back != nullptr, "BT-A3 v3 H" + std::to_string(H) + " loads: " + e);
+      if (back) {
+        check(back->hidden == H && back->bucket_scheme == scheme && back->mirrored,
+              "BT-A3 v3 fields round-trip H" + std::to_string(H));
+        check(nnue::serialise(*back) == a3, "BT-A3 v3 serialise(load(x)) == x H" + std::to_string(H));
+      }
+    }
+  }
+  // Mutate only hidden-size header fields to prove the v3 lower and upper limits are enforced.
+  {
+    auto wide = nnue::serialise(make_kb(528, 91, 0, true));
+    wide[20] = 0; wide[21] = 2; wide[22] = 0; wide[23] = 0;  // 512
+    std::string e;
+    check(nnue::load_memory(wide.data(), wide.size(), e) == nullptr, "BT-A3 v3 rejects H512 at the lower format boundary");
+  }
+  {
+    auto wide = nnue::serialise(make_kb(1024, 92, 0, true));
+    wide[20] = 0x10; wide[21] = 0x04; wide[22] = 0; wide[23] = 0;  // 1040
+    std::string e;
+    check(nnue::load_memory(wide.data(), wide.size(), e) == nullptr, "BT-A3 v3 rejects H1040 above the supported maximum");
+  }
   // v1 networks are unchanged
   auto v1 = testutil::make_network(32, 5);
   auto img = nnue::serialise(v1);
@@ -131,17 +164,24 @@ int main() {
   test_mapping();
   test_format();
   for (std::uint32_t scheme : {0u, 1u}) {
-    for (int H : {32, 256, 1024}) {
-      auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme));
+    struct WidthCase { int hidden; bool mirrored; };
+    const WidthCase cases[] = {{32, false}, {256, false}, {512, false}, {528, true}, {768, true}, {1024, true}};
+    for (const auto& test : cases) {
+      const int H = test.hidden;
+      auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme, test.mirrored));
       std::string err;
       std::shared_ptr<const nnue::Network> net = nnue::load_memory(img.data(), img.size(), err);
-      check(net != nullptr, "load " + err);
+      check(net != nullptr, "load H" + std::to_string(H) + ": " + err);
       if (!net) continue;
+      check(net->hidden == H && net->mirrored == test.mirrored,
+            "loaded architecture matches requested width/mirror H" + std::to_string(H));
       long nodes = 0, mism = 0, simd_diff = 0;
-      playout(net, 1234 + H, H == 32 ? 60 : (H == 256 ? 25 : 1), nodes, mism, simd_diff);
-      std::printf("H=%d scheme=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", H, scheme, nodes, mism, simd_diff);
-      check(mism == 0, "incremental accumulators equal full refresh");
-      check(simd_diff == 0, "scalar == AVX2");
+      const int games = H == 32 ? 60 : (H == 256 ? 25 : 1);
+      playout(net, 1234 + H + scheme, games, nodes, mism, simd_diff);
+      std::printf("H=%d scheme=%u mirror=%d: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n",
+                  H, scheme, int(test.mirrored), nodes, mism, simd_diff);
+      check(mism == 0, "incremental accumulators equal full refresh H" + std::to_string(H));
+      check(simd_diff == 0, "scalar == AVX2 H" + std::to_string(H));
     }
   }
   // Finny statistics: king walks must hit the cache

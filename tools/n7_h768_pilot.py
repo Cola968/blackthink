@@ -80,7 +80,7 @@ def main():
         now = dt.datetime.now().time(); t = (R / 'auto/auto.log').read_text(encoding='utf-8', errors='replace'); g = R / 'n7/gpu-teacher/run.log'
         if (O / 'W1_PASSED').exists() and (' gen 17' in t or (R / 'auto/PAUSE').exists()) and g.exists() and g.read_text().rstrip().endswith('done') and (n7_away.active() or dt.time(9, 0) <= now < dt.time(20, 0)): break
         time.sleep(300)
-    if not ENGINE.exists(): ENGINE.write_bytes((N / 'window-a2/build/blackthink.exe').read_bytes())
+    ENGINE.write_bytes((O / 'build-static/blackthink.exe').read_bytes())   # static build of bt-windowA2 (the Window-A build needs the llvm runtime on PATH)
     with Lease(R, 'gpu_train', owner='claude-h768-pilot', note='train-h768-pilot', max_hold=3 * 3600, timeout=6 * 3600):
         L(f'gates open; parent {sha(PARENT)[:16]} net {sha(PNET)[:16]} pack manifest {sha(PACK / "manifest.json")[:16]} engine {sha(ENGINE)[:16]}')
         sys.path.insert(0, str(T)); import torch, nnue_train as nt

@@ -39,6 +39,10 @@ class Evaluator {
   // Test support: recompute the top accumulators from `pos` and compare bit for bit.
   bool top_matches_refresh(const Position& pos) const;
   int depth() const { return top_; }
+  // Experimental lazy-path counters: nonzero only when the opt-in lazy path actually defers/materializes work.
+  long lazy_deferred_updates() const { return lazy_deferred_updates_; }
+  long lazy_materializations() const { return lazy_materializations_; }
+  long lazy_null_aliases() const { return lazy_null_aliases_; }
   // BT-A2 statistics (tests/benchmarks): king moves that needed a refresh, and how many of them were answered by a Finny-table update.
   long refreshes() const { return refreshes_; }
   long finny_hits() const { return finny_hits_; }
@@ -67,6 +71,8 @@ class Evaluator {
   U64 finny_bb_[2][FINNY_SLOTS][12]{};
   bool finny_valid_[2][FINNY_SLOTS]{};
   long refreshes_ = 0, finny_hits_ = 0;
+  long lazy_deferred_updates_ = 0, lazy_null_aliases_ = 0;
+  mutable long lazy_materializations_ = 0;
   std::shared_ptr<const nnue::Network> net_;
   nnue::AlignedPtr<std::int16_t> stack_;
   int hidden_ = 0;

@@ -25,6 +25,12 @@ Ab 09:20 warten mehrere Ketten gleichzeitig: OVERDRIVE-Pipeline, `n7_morning_cha
 
 Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im Rezept. Sie gehören zu „Gen16 auslaufen lassen". v2 ist nur durch Fortsetzen des Prozesses erhaltbar; ein Neustart trainiert von vorn.
 
+## 1a. Ressourcen und Reservierungen (Stand 22.12. 10:20)
+- Automatisches Codex-Fenster (`gen2-run/codex_window.py`, Aufgabentext noch aus Gen 6): seit 22.12. nur noch mit aktueller Anforderung `auto/CODEX_WINDOW_REQUEST` (Datum + Aufgabe); Sicherung `codex_window.py.bak-20261222`. Lease-Regeln unverändert.
+- Unwirksam, weil abgelaufen: `auto/night_quiet.json` (bis 20.12.), Pilot in `leases/policy.json` (bis 20.12.). Nachtschutz heute: Scheduler/`night_enforce` und Kontrolle durch Claude.
+- Bewusst aktiv: `n7/night/HALT`, Gen17-Wache, `lichess/PAUSE`, Freigabedateien für `conthist_confirm` und `disagree_train_chain`.
+- Alte Windows-Aufgaben `Blackthink-N4-Campaign-Resume` und `-Milestone-Pipeline` (ohne nächste Laufzeit, zuletzt 20.12.): nicht geändert, Löschen nur auf Zuruf.
+
 ## 2. Aufgabenliste
 
 | ID | Aufgabe / Ziel | Status | Wer | Abhängig von | Prio | Offene Tests / Ressourcen | Akzeptanz | Nächster Schritt |
@@ -40,7 +46,7 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 | S3 | TT / Rule50-Risiko: Codex-Befund 21.12. 22:21 (normale Einträge bei niedriger Uhr ohne Restuhr-Schutz wiederverwendbar; statisch, **nicht reproduziert**) | geplant, Test NOT RUN | Codex (Befund), Claude (Test) | eigenes TT-Regressionsfenster, Freigabe | 2 | Regressionstest; `ADVANCED-SEARCH-AUDIT.md` im Lazy-Branch (`85583cb7`), Branch-Stand `test_tt_halfmove.cpp` | Befund reproduziert oder widerlegt, vor finalem Release | Fenster anfragen; Fenster A nicht erweitern |
 | S4 | Adaptive LMR, LMR 175 vs 225, weitere Suche | geplant | Codex/Claude | CPU-Fenster | 3 | SPRT + TC | H1 und TC nicht negativ | Testplan `N7-SEARCH-TEST-PLAN.md` |
 | S5 | History: PawnHist (fixed +8,5 H1), CaptHist/ContHist unklar, ProbCut unklar, LowPlyHist verworfen | in Validierung | Claude | OVERDRIVE | 2 | TC offen | Kombination als Ganzes gemessen | `n7_conthist_confirm` wartet auf Freigabedatei |
-| S6 | OVERDRIVE 0.7.0-Kandidat vs 0.6.0 (Regression bestanden) | in Validierung: fixed 25k **+25,6 [+15,8; +35,4]**, 1000 Paare, H1 (Suche + Netz zusammen vs 0.6.0; nicht trennbar); TC offen | Claude | S5 | 2 | perft, UCI, Determinismus, NNUE-Parität, Matt, Zeit; fixed, TC, 120+1, extern | alle Stufen bestanden; keine Veröffentlichung ohne Freigabe | direkte Vergleiche |
+| S6 | OVERDRIVE 0.7.0-Kandidat vs 0.6.0 (Regression bestanden) | in Validierung: fixed 25k **+25,6 [+15,8; +35,4]**, 1000 Paare, H1 (Suche + Netz zusammen vs 0.6.0; nicht trennbar); TC offen; **ohne History-Optionen** (Mirror-Arme fehlten am 22.12. 09:20) | Claude | S5 | 2 | perft, UCI, Determinismus, NNUE-Parität, Matt, Zeit; fixed, TC, 120+1, extern | alle Stufen bestanden; keine Veröffentlichung ohne Freigabe | direkte Vergleiche |
 | S7 | FastCheck/PGO der Engine: D vs A TC +13,9 [+0,4; +27,5], klassisch unklar; B vs A offen | in Validierung | Claude | 09:20 | 2 | B-vs-A | Bestätigung mit neuen Eröffnungen | Morgenkette |
 | S8 | Correction/Continuation History | implementiert, teils getestet | Codex | S5 | 3 | SPRT | H1 + TC | nach OVERDRIVE |
 | S9 | Threat Awareness, NNUE Threat Features (Prototyp ~−14 % NPS, kein Elo-Beleg) | geplant | beide | W1 | 4 | Pilot + TC | TC-Gewinn | Merkmalsmatrix |
@@ -54,7 +60,9 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 | S17 | Ältere Suchkandidaten: CorrHist (+1,3, unklar), CorrExcl, BadCaptOrder, LmrHist + HistGravity, RootEffortOrder, SEE-Umwandlungs-Guard; Codex-Dokumente Search-Scaling-Campaign und Search-Trace | Stand je Kandidat zu klären | Codex/Claude | OVERDRIVE | 4 | SPRT + TC | H1 und TC nicht negativ | Bestandsaufnahme je Branch |
 | S18 | Sättigungsmatrix (`docs/V0.7/NNUE-SATURATION-MATRIX.md`, Codex-Branch) mit Nachtergebnissen nachführen | geplant | Claude | K1, G16 | 4 | – | Matrix aktuell | nach Gen16 |
 | S19 | **Sättigungsfrage H512 (Besitzer 22.12.):** Grenze durch Netzgröße, Rezept oder Datenqualität? Stufe 1: vorhandene Verlustkurven und Gen-Ergebnisse auswerten; Stufe 2: D1 (Datenmenge) und W2 (Netzgröße) bei gleichen Daten; Stufe 3: Labelqualität (tieferer Relabel) als eigener Arm | geplant, Stufe 1 offen | Claude | G16 | 1 | Stufe 1 nur Analyse | Aussage mit Belegen und Grenzen | Stufe 1 heute |
-| S20 | GPU-Teacher Durchsatztest (Freigabe 22.12.: 1 h nach Gen16, kein Großlauf) | wartet auf Gen16-Ende (Skript läuft) | Claude | G16 | 1 | `gpu_train`-Lease, nur heute bis 21:30 | Bericht `gen2-run/n7/gpu-teacher/REPORT.md` | auswerten |
+| S20 | GPU-Teacher Durchsatztest (Freigabe 22.12.: 1 h, **nach vollständigem Test Gen16 v2, vor v3**, kein Großlauf); bei vielversprechendem Durchsatz danach kleiner Qualitätsvergleich GPU-Teacher vs Suchlabels | wartet in der Lease-Schlange | Claude | Gen16 v2 | 1 | bis 21:30 | Bericht mit 1e8/1e9/1e10, Bewertungen ≠ akzeptierte Positionen | auswerten |
+| S21 | Suchänderungen getrennt vom Netz: OD vs MD (gleiche FastCheck+PGO-Behandlung, beide Mirror AVG3) | eingereiht: fixed 25k nach OVERDRIVE-TC, TC nach Gen16 (Tagfenster) | Claude | S6 | 2 | 600 Paare fixed, 400 Paare TC | Elo mit KI | abwarten |
+| S22 | H1024 eigenständig untersuchen (nach H768) | geplant | beide | W1, W2 | 2 | GPU, NPS | gleiche Daten/Schritte | – |
 | R1 | Release 0.6.0: 120+1, skalarer NNUE-Test, Ähnlichkeits-Audit, Lizenz, Paketintegrität | geplant/blockiert | Claude | Fenster, Besitzer | 2 | 120+1 | 0 Forfeits/Crashes | ab 09:20 |
 | R2 | CCRL-Einreichung | verschoben (Besitzer) | Besitzer | – | – | – | Freigabe | – |
 | Q1 | Bestätigungsläufe (a16c0/a13c0, AVG3/a16c0, a16c0/a14c0) | blockiert (`n7/night/HALT`) | Claude | CPU-Fenster | 3 | 3 × 3000 Paare | SPRT | neu einplanen |

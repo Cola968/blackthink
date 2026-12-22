@@ -23,7 +23,23 @@ def report():
         f = lambda i: [float(r[i]) for r in rows if len(r) > i and r[i].replace('.', '', 1).isdigit()]
         out += ['', '## Ressourcen (letzte Aufzeichnungen)', '', f"RAM frei min {min(f(1)):.1f} GB | zugesichert max {max(f(2)):.1f} GB | Platte frei min {min(f(4)):.0f} GB | VRAM max {max(f(5)):.0f} MiB | GPU max {max(f(6)):.0f} C"]
     out += ['', '## Probleme (Protokolle)', '', '```'] + [x[:250] for x in (read(Q / 'keeper.log') + '\n' + read(Q / 'pipeline.log')).splitlines() if any(k in x for k in ('attempt', 'skipped', 'restart', 'waiting', 'ERROR'))][-12:] + ['```']
+    out += audit_section()
     (W / 'gen2-run/MORGENBERICHT-lokal.md').write_text('\n'.join(out) + '\n', encoding='utf-8')
+def audit_section():
+    """data audit results with rule-based (not interpretive) recommendations"""
+    D = R / 'n7/data-audit'; out = ['', '## Datenaudit (nur lesend)', '']
+    pools = sorted(D.glob('pool-*.json'))
+    if not pools: return out + ['noch keine Ergebnisse']
+    out += ['| Pool | Trainingsstellungen | Duplikate | Nachbarn derselben Partie | Val auch im Training | je Partie |', '|---|---:|---:|---:|---:|---:|']
+    for f in pools:
+        d = json.loads(read(f)); tr = [s for s in d['files'].values() if s['split'] == 'train']; n = sum(s['rows'] for s in tr)
+        out.append(f"| {d['pack']} | {n:,} | {100 * d['train_total']['duplicate_share']:.2f} % | {100 * sum(s['neighbours_related_share'] * s['rows'] for s in tr) / n:.1f} % | {', '.join(f'{100 * v:.2f} %' for v in d['validation_rows_also_in_train'].values())} | {sum(s['estimated_samples_per_game'] * s['rows'] for s in tr) / n:.0f} |")
+    h = json.loads(read(D / 'overfit-history.json', '{}') or '{}')
+    if h:
+        out += ['', f"Overfitting-Rückblick: {len(h)} Läufe, {sum(v['worsening_pct'] > 0.5 for v in h.values())} mit mehr als 0,5 % Verschlechterung nach der besten Epoche, {sum(v['worsening_pct'] > 2 for v in h.values())} mit mehr als 2 %."]
+    out += ['', 'Offen: Testsatz aus neu erzeugten Partien, Val-Verlust gegen Elo, Stellungsklassen (taktisch/schwer), Vergleich Datenmenge/Labels/Rezept (GPU, nur mit Freigabe), externe Kalibrierung, Autonomie-Warteschlange.',
+            '', 'Ableitbar (Regeln, keine Elo-Belege): Duplikate unter 1 % sind kein Engpass; sehr verwandte Nachbarstellungen sprechen dafür, weniger Stellungen je Partie und mehr Partien als Trainingsarm zu vergleichen; Verschlechterung nach der besten Epoche spricht für Early Stopping bzw. Auswahl der besten Epoche, mit Spielnachweis.']
+    return out
 def main():
     lock = Q / 'keeper.pid'
     try:

@@ -264,3 +264,13 @@ Fällt etwas aus, rückt die nächste bereite Aufgabe nach (Reihenfolge E-Nummer
 | Fehlerdialoge | unterdrückt, Fehlercode statt Klick | echt |
 
 **Offen:** (1) Zwei alte N4-Anmeldeaufgaben würden nach einem Neustart eigene Jobs ohne diese Prüfungen starten (Entscheidung des Besitzers). (2) Nach einem Neustart läuft nichts bis zur Anmeldung. (3) Skripte für E2, E3, E5–E8, E11 fehlen noch.
+
+### Speicherplatz-Prognose 23.–27.12. (Stand 22.12. 18:45, gemessen 60 GB frei auf C:)
+| Posten | Grundlage (gemessen) | 5 Tage |
+|---|---|---:|
+| Selfplay-Pakete (roh, Q, Train, Pool) | Gen16 = 3,5 GB je 25 Mio. | 2 Generationen + 1 Reserve: 10,5 GB |
+| Trainingsläufe/Checkpoints | H512 0,28 GB je Lauf | ~20 Läufe: 6 GB |
+| Netze, Builds, Protokolle | fastcheck 0,4 GB, .bnn 0,7 GB gesamt | ~1,5 GB |
+| PGN + Spielstände | ~1,2 MB je 1.000 Partien | 200.000 Partien: ~0,5 GB |
+| **Summe** | | **~19 GB → rund 40 GB frei am Ende** |
+Ungünstiger Fall (bisherige Tagesrate 5,9 GB, alle Tage): ~30 GB → ~30 GB frei. Schwellen bleiben 20 GB (keine Datenerzeugung) und 10 GB (Halt). `tools/n7_cleanup.py` entfernt nur eindeutige Reste (ckpt-tmp, profraw, Lease-tmp; älter 24 h); derzeit 0,2 MB, also kein nennenswerter Gewinn.

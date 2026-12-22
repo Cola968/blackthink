@@ -1,6 +1,7 @@
 // TT halfmove and mate-cutoff regressions. The end-to-end fixture seeds the public TT
 // and invokes the real non-PV negamax cutoff path through a narrow friend test accessor.
 #include <cstdint>
+#include <cstdlib>
 #include <initializer_list>
 #include <cstdio>
 #include <string>
@@ -13,6 +14,60 @@ static int fails = 0;
 
 namespace bt {
 struct SearchTestAccess {
+  static bool cold_ordinary_clock_comparison(int depth, std::uint64_t& low_nodes,
+                                              std::uint64_t& warm_nodes, std::uint64_t& cold_nodes,
+                                              int& low_score, int& warm_score, int& cold_score) {
+    // K+2N vs K is deliberately non-insufficient under the engine's material shortcut.
+    // The full board is unchanged across the clock transition; only reversible king/knight
+    // moves can carry the halfmove clock from 63 to the Rule-50 boundary.
+    const char* board = "6k1/8/8/8/8/8/4NN2/4K3 w - -";
+    auto make_position = [&](int clock, Position& p) {
+      return p.set_fen(std::string(board) + " " + std::to_string(clock) + " 1");
+    };
+    Position low_pos, high_pos;
+    if (depth < 38 || !make_position(0, low_pos) || !make_position(63, high_pos) ||
+        low_pos.key() != high_pos.key()) return false;
+
+    auto configure = [&](Search& s, const Position& p) {
+      s.params.rfp_max_depth = 0;
+      s.params.futility = 0;
+      s.params.see_prune = 0;
+      s.params.singular = 0;
+      s.params.probcut = 0;
+      s.params.lmp = 0;
+      s.params.iir = 0;
+      s.params.razor = 0;
+      s.apply_params();
+      s.pos_ = p;
+      s.ev_.reset(p);
+      s.keys_.clear();
+      s.keys_.push_back(p.key());
+      s.root_index_ = 0;
+      s.stop = false;
+    };
+
+    Search low(1);
+    configure(low, low_pos);
+    low_score = low.negamax(depth, -VALUE_INF, VALUE_INF, 1, 0);
+    low_nodes = low.nodes_;
+    if (low.stop || std::abs(low_score) >= VALUE_MATE_BOUND) return false;
+
+    // Model reuse of the exact root result actually produced at clock 0, with no descendant
+    // entries that could alter the cold reference's move ordering.
+    Search warm(1);
+    configure(warm, high_pos);
+    warm.tt.store(high_pos.key(), 0, Move(), score_to_tt(low_score, 1), depth, BOUND_EXACT);
+    warm_score = warm.negamax(depth, low_score - 1, low_score, 1, 0);
+    warm_nodes = warm.nodes_;
+
+    Search cold(1);
+    configure(cold, high_pos);
+    cold_score = cold.negamax(depth, -VALUE_INF, VALUE_INF, 1, 0);
+    cold_nodes = cold.nodes_;
+    return !cold.stop && !warm.stop && warm_nodes == 1 && cold_nodes > 0 &&
+           std::abs(cold_score) < VALUE_MATE_BOUND;
+  }
+
   static int seeded_mate_search(int current_clock, int stored_clock, int stored_score, Bound bound,
                                  int alpha, int beta,
                                  const char* board = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -") {
@@ -45,6 +100,24 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  if (const char* long_run = std::getenv("BLACKTHINK_TT_COLD_LONG_HORIZON"); long_run && std::string(long_run) == "1") {
+    std::uint64_t low_nodes = 0, warm_nodes = 0, cold_nodes = 0;
+    int low_score = 0, warm_score = 0, cold_score = 0;
+    const bool completed = SearchTestAccess::cold_ordinary_clock_comparison(
+        38, low_nodes, warm_nodes, cold_nodes, low_score, warm_score, cold_score);
+    if (!completed) {
+      std::printf("FAIL: cold ordinary TT clock comparison did not complete as a bounded ordinary-score case\\n");
+      return 2;
+    }
+    const bool same = warm_score == cold_score;
+    std::printf("%s: ordinary score clock 0->63, depth 38; low=%d warm-cutoff=%d cold=%d; nodes low=%llu warm=%llu cold=%llu\\n",
+                same ? "PASS (no discrepancy reproduced on fixture)" : "FAIL (ordinary-score discrepancy reproduced)",
+                low_score, warm_score, cold_score,
+                static_cast<unsigned long long>(low_nodes), static_cast<unsigned long long>(warm_nodes),
+                static_cast<unsigned long long>(cold_nodes));
+    return same ? 0 : 1;
+  }
+  std::printf("NOT RUN: set BLACKTHINK_TT_COLD_LONG_HORIZON=1 for the opt-in depth-38 cold-TT oracle\\n");
   TranspositionTable tt(1);
   TTEntry e;
   const U64 key = 0x123456789abcdef1ULL;

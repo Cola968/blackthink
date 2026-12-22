@@ -170,3 +170,24 @@ Folgerung (**H**): WDL-/Skalenkalibrierung je Datensatz und DFRC sind billige, b
 ## 4. Hindernisse Richtung 3.600 und offene Entscheidungen
 Hindernisse (**H**): unbekannter externer Stand des AVG3 (K1 läuft), begrenzte Netzkapazität H512 (MAX 512 im Release-Format), Suchrückstand gegenüber Spitzenengines, ein PC für Daten+Tests, wenig SSD-Platz.
 Offen für den Besitzer (nicht vor morgen nötig): GPU-Fenster für D1 (D7-Durchsatztest ist freigegeben); 5-Steiner-Syzygy-Download (~1 GB) ja/nein; DFRC-Unterstützung als Ziel ja/nein.
+
+## Autonomiebetrieb 23.–27.12.2026 (120 h; Plan, Start erst nach Freigabe des Besitzers)
+
+**Rahmen (Besitzer 2026-12-22):** kein Codex; Eingriffe nur über Claude; Nachtmodus aufgehoben bis 28.12. 08:00 (Annahme), danach automatisch wieder normal. Temperatur-, Stabilitäts- und Ressourcenschutz unverändert. Keine Adminaktionen, keine Löschung von Trainingsdaten, keine Veröffentlichung, keine kostenpflichtigen Ressourcen, keine automatische Release-Übernahme. Codex-Branches werden nicht geändert; Korrekturen nur auf eigenen `claude/…`-Branches.
+
+**Lokaler Betrieb ohne Claude:** deklarative Warteschlange mit Supervisor (vorab festgelegte Gates, max. 1 Wiederholung, 3 Fehler in Folge = Halt, Statusdatei, Wiederaufnahme nach Prozessabbruch). Regeln für Folgeentscheidungen stehen vorab in der Queue; keine Ad-hoc-Promotion.
+
+| Tag | Exklusiv (Zeitkontrolle, NPS) | Parallel (Training, Fixed-Node, Daten) |
+|---|---|---|
+| 22./23. Nacht | P1 MAX-A2 gegen Champion 30+0.3 | – |
+| 23. | P1 externe Neukalibrierung MAX-A2, Protokoll wie 21./22. (~10 h) | P2 Ablation fertig; P3 Bau/Tests/Parität Lazy, StagedPicker; P5 Entwicklungsset bauen |
+| 24. | P3 Lazy/Staged mit MAX-A2 (NPS, dann SPRT); P2 beste Kombination | P4 H512-Kontrolle + H768; P5 8 Knotenstufen |
+| 25. | P4 H768 gegen H512 (gleiche Knoten, gleiche Zeit) | P4 H1024; P8 DataForge-Durchsatz; neue Daten |
+| 26. | P4 H1024-Test | P5 Trainingsarme bei gleicher Rechenzeit (Knoten gegen Menge); P6 adaptive Budgets/selektives Relabel |
+| 27. | Bestätigung der besten Kombination (lange TC), externe Kalibrierung | P7 H1024-Teacher statisch prüfen; einmalig finaler Holdout; Bericht |
+
+- **Label-Studie:** neues Entwicklungsset (20k, andere Validierungs-Shards); das versiegelte Set vom 22.12. bleibt finaler Holdout.
+- **P7:** nur trainierte Netze. H2048-Training erst, wenn statisches H1024 den Fehler gegenüber H512 um mindestens 20 % senkt.
+- **Abbruch/Schutz:** GPU ≥80 °C Training anhalten (fortsetzen <72 °C), ≥83 °C GPU-Auftrag beenden, nach zweitem Mal keine GPU-Arbeit mehr; WHEA-Fehler = alles stoppen; frei <20 GB keine neue Datenerzeugung, <10 GB Halt; RAM <2,5 GB jüngsten Auftrag anhalten; Kandidaten-Forfeit = Test ungültig; SPRT H0 = Kandidat verwerfen.
+- **Ausweichaufgaben:** GPU blockiert → Label-Studie, Ablationen, Einzeloptions-SPRTs. CPU blockiert → Training. Platte knapp → nur Tests. Technische Abnahme scheitert → Kandidat zurückstellen, mit MAX-A2 weiter.
+- **Risiken:** Platte 62 GB frei, bisher ~6 GB/Tag (24-h-Betrieb: bis ~15 GB/Tag möglich); Neustart durch Windows Update stoppt alles bis zur Anmeldung; 3500/3600 Elo sind Ziele, kein Versprechen (gemessen 3341, Schnelltest).

@@ -126,8 +126,23 @@ class Monitor:
         (s.Q / i / 'status.json').write_text(json.dumps(dict(verdict='blocked', line=f'BLOCKED: {why}')))
         s.event(f'BLOCKED {i}: {why}')
 
+    def extend_close(s):
+        """owner: with spare capacity, more games against Stockfish versions scoring 35-65 % (same job, new openings, once)"""
+        if s.st.get('extended') or s.verdict('h768v2-vs-h512-fixed') is None: return
+        jobs = [json.loads(l) for l in text(s.Q / 'night.jsonl').splitlines() if l.strip()]
+        sf = [j for j in jobs if j['id'].startswith('bench-stockfish')]
+        if not sf or any(s.verdict(j['id']) is None for j in sf): return
+        chosen = []
+        for j in sf:
+            g = [p for x in text(s.Q / j['id'] / 'tc.state.jsonl').splitlines() if x.startswith('{') for p in json.loads(x)['game_points']]
+            if g and 0.35 <= sum(g) / len(g) <= 0.65: j['max_pairs'] += 20; chosen.append(j['id'])
+        t = s.Q / 'night.tmp'; t.write_text(''.join(json.dumps(j) + '\n' for j in jobs), encoding='utf-8'); os.replace(t, s.Q / 'night.jsonl')
+        for i in chosen: (s.Q / i / 'status.json').unlink()
+        s.st['extended'] = True; s.event(f'extended by 40 games: {chosen or "none in the 35-65 % range"}'); s.save()
+
     def check_jobs(s):
         """engine faults and broken state files block at once; infrastructure failures get at most two retries"""
+        s.extend_close()
         for i in s.jobs():
             d = s.Q / i
             if i in s.st['blocked']:

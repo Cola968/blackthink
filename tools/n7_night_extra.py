@@ -125,8 +125,9 @@ def quick_calib():
 def report():
     n = json.loads(read(D / 'nps.json', '{}') or '{}')
     out = games()
-    try: out += quick_calib()
-    except Exception as e: out += ['', f'Schnelltest-Auswertung fehlgeschlagen: {e!r}']
+    try:
+        import n7_bench_report; out += n7_bench_report.report()
+    except Exception as e: out += ['', f'Benchmark-Auswertung fehlgeschlagen: {e!r}']
     out += ['', '## Geschwindigkeit H768 v2', '', f"NPS H512 {n.get('h512')}, H768 v2 {n.get('h768v2')}, Unterschied {n.get('h768v2_vs_h512_pct')} % (gleiche Engine, 1 Thread, 16 Stellungen)." if n else 'keine Messung']
     out += dataforge()
     for f in (night_accounting, incidents, early_stopping):

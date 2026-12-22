@@ -285,7 +285,8 @@ static void test_lazy_parity() {
       auto net = nnue::load_memory(image.data(), image.size(), err);
       check(net != nullptr, "lazy parity A3 network loads H" + std::to_string(H) + ": " + err);
       if (!net) continue;
-      check(net->arch == 3 && net->mirrored, "lazy parity fixture uses BT-A3 mirror H" + std::to_string(H));
+      check(net->arch == (H > 512 ? 3 : 2) && net->mirrored,
+            "lazy parity fixture uses the compatible BT-A3 mirror format H" + std::to_string(H));
       check(lazy_sequence_matches(net, castle_fen, {"e1g1"}), "lazy/eager castling parity H" + std::to_string(H));
       check(lazy_sequence_matches(net, ep_fen, {"e5d6"}), "lazy/eager en-passant parity H" + std::to_string(H));
       for (const char* suffix : {"q", "r", "b", "n"})

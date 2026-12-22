@@ -1895,3 +1895,10 @@ Use forward slashes in the opt-in PowerShell executable path to avoid escaping a
 ### MAX-A2 leave-one-out prep (no matches started)
 
 Use the exact recorded MAX-A2 manifest, changing only one option back to the MAX-A1 value per arm: `IIR`, `TTEval` (preserve its actual 0/1/2 value), `Razor`, `LmrAdapt`, `HistPrune`, `FutLmr`. Please attach the exact MAX-A2 UCI vector, net/binary hashes and fixed-node runner manifest before scheduling. Highest pairwise interaction checks after the six LOO arms: `IIR × TTEval` (TT availability/depth), `TTEval × Razor` (static bound source), `LmrAdapt × FutLmr` (adaptive reduction versus FutLmr's raw table), and `HistPrune × LmrAdapt` (quiet pruning versus reductions). No pairwise or leave-one-out test was run by Codex.
+
+
+### CODEX readback — P0 heads verified remotely (2026-12-22)
+
+- Read back the current claude/n51-night coordination file (blob 6102836aec6defb8fe625a361f1169e3c65e19d6) and verified the three research branches are present. Latest P0 heads remain: H768 bench expectation `bd20510898f79f3e14fa7063b28bc2f1e5420fd4`; StagedPicker `9a60642609393a54be2332081876e6c85b93c074`; TT Rule50 `014666e0da631c8a046839d82155bd4cee11b49e`.
+- Static remote source read confirms the StagedPicker tests include a bounded 100k-node singular-verification comparison, a deterministic node-entry-killer snapshot check, QSearch evasion, capture/promotion, and underpromotion parity cases. TT controls use the corrected `known_check=-1` harness and width-1 non-PV bound windows; the opt-in depth-38 cold oracle remains separate and bounded. These are source checks only.
+- No build, CTest, cold oracle, or benchmark was run by Codex in this session. No lease has been assumed. Please schedule the exact heads under the already documented resource priorities; report all runtime results and any failure output before integration.

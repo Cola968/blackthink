@@ -14,12 +14,20 @@ function Get-Gpu($field) {
     if ($LASTEXITCODE -ne 0) { throw "nvidia-smi could not read $field" }
     return "$v".Trim()
 }
+function Get-Number($field, $low, $high) {
+    # an empty, non-numeric or implausible answer is an error, never a number ([double]'' would be 0)
+    $s = Get-Gpu $field
+    if ($s -notmatch '^\d+(\.\d+)?$') { throw "invalid $field value '$s'" }
+    $v = [double]$s
+    if ($v -lt $low -or $v -gt $high) { throw "implausible $field value '$s'" }
+    return $v
+}
 function Set-Limit($watts) {
     $o = & $smi -i 0 -pl $watts
     Write-Host "$o"
     if ($LASTEXITCODE -ne 0) { throw "could not set $watts W" }
     Start-Sleep -Seconds 2
-    $set = [double](Get-Gpu 'power.limit'); $enforced = [double](Get-Gpu 'enforced.power.limit')
+    $set = Get-Number 'power.limit' 30 1000; $enforced = Get-Number 'enforced.power.limit' 30 1000
     if ([math]::Abs($set - [double]$watts) -gt 0.5 -or [math]::Abs($enforced - [double]$watts) -gt 0.5) {
         throw "asked for $watts W, active is $set W (enforced $enforced W)"
     }
@@ -62,7 +70,7 @@ function Read-Current {
 }
 function Watch-Once {
     # one second of supervision: temperature, liveness of the measurement, our own heartbeat
-    $t = [double](Get-Gpu 'temperature.gpu')
+    try { $t = Get-Number 'temperature.gpu' 1 120 } catch { $script:hot = $true; throw }   # unreadable = stop the load at once
     if ($t -ge $abortC) { $script:hot = $true; throw "GPU $t C >= $abortC C" }
     Set-Content -Path (Join-Path $script:runDir 'admin') -Value $t
     Start-Sleep -Seconds 1
@@ -86,8 +94,9 @@ $me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'not an administrator PowerShell, nothing changed' }
 if ((Get-AuthenticodeSignature $smi).Status -ne 'Valid') { throw "signature of $smi is not valid, nothing changed" }
 
-$original = Get-Gpu 'power.limit'
-$min = [double](Get-Gpu 'power.min_limit'); $max = [double](Get-Gpu 'power.max_limit')
+$null = Get-Number 'temperature.gpu' 1 120
+$null = Get-Number 'power.limit' 30 1000; $original = Get-Gpu 'power.limit'
+$min = Get-Number 'power.min_limit' 30 1000; $max = Get-Number 'power.max_limit' 30 1000
 Write-Host "current limit $original W, supported $min to $max W"
 foreach ($w in $targets) { if ($w -lt $min -or $w -gt $max) { throw "$w W is outside the supported range, nothing changed" } }
 

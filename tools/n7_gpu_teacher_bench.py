@@ -54,6 +54,8 @@ def monitor():
             if len(v) != len(NAMES): continue
             try: row = dict(zip(NAMES, [float(x) for x in v[:-1]] + [v[-1]]))
             except ValueError: continue
+            # empty, N/A, NaN or implausible readings are dropped; without a valid one for STALE_S the run aborts
+            if not (1.0 <= row['temp'] <= 120.0 and 30.0 <= row['power_limit_w'] <= 1000.0 and 30.0 <= row['enforced_limit_w'] <= 1000.0): continue
             GOV.update(row['temp']); samples.append((time.time(), cur['tag'], GOV.duty, row))
             f.write(f"{time.strftime('%F %T')},{cur['tag']},{GOV.duty:.2f}," + ','.join(v) + ',n/a\n'); f.flush()
             if stop.is_set(): break
@@ -227,7 +229,8 @@ def sweep():
             try: (O / 'current.tmp').write_text(json.dumps(info)); os.replace(O / 'current.tmp', O / 'current.json')
             except OSError: pass   # the reader has the file open; next second
     try:
-        with Lease(R, 'cpu_tc', owner='claude-gpu-teacher', note='power limit comparison (about 25 min)', max_hold=3600, timeout=3600):
+        with Lease(R, 'cpu_tc', owner='claude-gpu-teacher', note='power limit comparison (about 25 min)', max_hold=4500, timeout=8 * 3600):
+            if dt.datetime.now().time() >= dt.time(21, 15): log('too late today (night protection), sweep not started'); return 1
             torch.set_num_threads(2); torch.cuda.set_per_process_memory_fraction(0.85); net = make_net(512, prec)
             threading.Thread(target=monitor, daemon=True).start()
             for _ in range(50):
@@ -239,9 +242,9 @@ def sweep():
             if reuse: results.append({'run': 'reference (run 2)', **base})
             threading.Thread(target=beat, daemon=True).start()
             for name, want in ([] if reuse else [('reference', original)]) + [(str(w), w) for w in LIMITS]:
-                until = time.time() + 600
+                until = time.time() + 1800
                 while not (abs(samples[-1][3]['power_limit_w'] - want) < 0.5 and abs(samples[-1][3]['enforced_limit_w'] - want) < 0.5):
-                    if time.time() > until: log(f'limit {want:.0f} W not active after 600 s, sweep ends'); return 1
+                    if time.time() > until: log(f'limit {want:.0f} W not active after 1800 s, sweep ends'); return 1
                     GOV.check(); time.sleep(1.0)
                 r = hold(net, pool, f'sweep-{name}', prec, batch)
                 if abs(samples[-1][3]['enforced_limit_w'] - want) >= 0.5: log(f'limit changed during the {name} run, sweep ends'); return 1

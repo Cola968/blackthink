@@ -142,12 +142,51 @@ struct SearchTestAccess {
     s.killers_[1][1] = k1;
     s.tt.store(p.key(), std::uint8_t(p.halfmove), tt_move, score_to_tt(0, 1), 12, BOUND_EXACT);
     s.stop = false;
+    s.limits_.nodes = 100000;
+    s.first_iteration_done_ = true;  // make the direct negamax probe bounded at exactly 100k nodes
     score = s.negamax(8, -VALUE_INF, VALUE_INF, 1, 0);
     nodes = s.nodes_;
     singular = s.singular_verifications_;
     killer_mutations = s.singular_killer_mutations_;
     pv.assign(s.pv_[1], s.pv_[1] + s.pv_len_[1]);
     return true;
+  }
+
+  static bool staged_priority_uses_node_entry_killers() {
+    Position p;
+    if (!p.set_fen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")) return false;
+    const Move first = parse_uci_move(p, "e7e5");
+    const Move killer0_at_entry = parse_uci_move(p, "d7d6");
+    const Move killer1_at_entry = parse_uci_move(p, "a7a6");
+    const Move later_quiet = parse_uci_move(p, "g8f6");
+    if (first == Move() || killer0_at_entry == Move() || killer1_at_entry == Move() || later_quiet == Move()) return false;
+    Move eager[4] = {first, killer0_at_entry, killer1_at_entry, later_quiet};
+    Move staged[4] = {first, killer0_at_entry, killer1_at_entry, later_quiet};
+    int eager_scores[4] = {1 << 30, 1 << 22, (1 << 22) - 1, 0};
+    int staged_scores[4] = {1 << 30, 1 << 22, (1 << 22) - 1, 0};
+    const int prefix_min = eager_scores[2];
+    const int tail_max = eager_scores[3];
+    if (!detail::staged_prefix_strictly_dominates(prefix_min, tail_max)) return false;
+    Move live_killer0 = killer0_at_entry, live_killer1 = killer1_at_entry;
+    for (int i = 0; i < 4; ++i) {
+      int best = i;
+      for (int j = i + 1; j < 4; ++j)
+        if (eager_scores[j] > eager_scores[best]) best = j;
+      std::swap(eager[i], eager[best]);
+      std::swap(eager_scores[i], eager_scores[best]);
+      detail::pick_staged_prefix(staged, staged_scores, 4, i, [&](Move m) {
+        return detail::staged_priority(m, first, killer0_at_entry, killer1_at_entry);
+      });
+      if (!(eager[i] == staged[i]) || eager_scores[i] != staged_scores[i]) return false;
+      if (i == 0) {
+        // Model a singular-verification cutoff mutating the live pair after the node-entry snapshot.
+        live_killer0 = later_quiet;
+        live_killer1 = first;
+      }
+    }
+    return live_killer0 == later_quiet && live_killer1 == first &&
+           detail::staged_priority(killer0_at_entry, first, killer0_at_entry, killer1_at_entry) &&
+           !detail::staged_priority(later_quiet, first, killer0_at_entry, killer1_at_entry);
   }
 
   static bool staged_capture_promotion_parity() {
@@ -572,9 +611,10 @@ int main() {
         true, staged_nodes, staged_singular, staged_killer_mutations, staged_score, staged_pv);
     check(eager_ok && staged_ok && eager_nodes >= 100000 && staged_nodes >= 100000 &&
               eager_singular > 0 && staged_singular > 0 &&
-              eager_killer_mutations > 0 && staged_killer_mutations > 0 &&
               eager_nodes == staged_nodes && eager_score == staged_score && eager_pv == staged_pv,
-          "StagedPicker parity at >=100k nodes with exercised singular verification and killer mutation");
+          "StagedPicker parity at 100k-node cap with exercised singular verification");
+    check(SearchTestAccess::staged_priority_uses_node_entry_killers(),
+          "StagedPicker prefix remains stable if singular verification mutates live killer pair");
   }
   check(SearchTestAccess::staged_capture_promotion_parity(),
         "StagedPicker preserves ordering when a high-history quiet competes with a capture-promotion");

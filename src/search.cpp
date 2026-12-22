@@ -370,6 +370,8 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   }
   int scores[256];
   const bool staged = params.staged_picker && params.bad_capt_order == 0;
+  const Move killer0_at_entry = killers_[ply][0];
+  const Move killer1_at_entry = killers_[ply][1];
   // QSearch check evasions use the same entry-time History snapshot as the eager path.
   score_moves(l, scores, ply, tt_move);
   int known_scores = 0;
@@ -379,7 +381,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     int prefix_min = 0, tail_max = 0;
     bool have_prefix = false, have_tail = false;
     for (int q = 0; q < l.n; ++q) {
-      if (staged_priority(l.m[q], tt_move, killers_[ply][0], killers_[ply][1])) {
+      if (staged_priority(l.m[q], tt_move, killer0_at_entry, killer1_at_entry)) {
         if (!have_prefix || scores[q] < prefix_min) prefix_min = scores[q];
         have_prefix = true;
       } else {
@@ -394,7 +396,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     if (staged && known_scores > 0) {
       staged_picker_comparisons_avoided_ += std::uint64_t(l.n - i - known_scores);
       detail::pick_staged_prefix(l.m, scores, l.n, i, [&](Move m) {
-        return staged_priority(m, tt_move, killers_[ply][0], killers_[ply][1]);
+        return staged_priority(m, tt_move, killer0_at_entry, killer1_at_entry);
       });
       --known_scores;
     } else pick(l, scores, i, l.n);
@@ -683,6 +685,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
   const bool staged = params.staged_picker && params.bad_capt_order == 0;
+  const Move killer0_at_entry = killers_[ply][0];
+  const Move killer1_at_entry = killers_[ply][1];
   // Score at node entry exactly as the eager baseline does. Deferring quiet scores
   // until after searched moves is not parity-safe because descendants update History.
   score_moves(l, scores, ply, first);
@@ -694,12 +698,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
 
   int known_scores = 0;
   if (staged) for (int q = 0; q < l.n; ++q)
-    if (staged_priority(l.m[q], first, killers_[ply][0], killers_[ply][1])) ++known_scores;
+    if (staged_priority(l.m[q], first, killer0_at_entry, killer1_at_entry)) ++known_scores;
   if (staged && known_scores > 0 && known_scores < l.n) {
     int prefix_min = 0, tail_max = 0;
     bool have_prefix = false, have_tail = false;
     for (int q = 0; q < l.n; ++q) {
-      if (staged_priority(l.m[q], first, killers_[ply][0], killers_[ply][1])) {
+      if (staged_priority(l.m[q], first, killer0_at_entry, killer1_at_entry)) {
         if (!have_prefix || scores[q] < prefix_min) prefix_min = scores[q];
         have_prefix = true;
       } else {
@@ -726,7 +730,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       // prefix until it is exhausted; then resume the original full-tail selection.
       staged_picker_comparisons_avoided_ += std::uint64_t(l.n - j - known_scores);
       detail::pick_staged_prefix(l.m, scores, l.n, j, [&](Move m) {
-        return staged_priority(m, first, killers_[ply][0], killers_[ply][1]);
+        return staged_priority(m, first, killer0_at_entry, killer1_at_entry);
       });
       --known_scores;
     } else pick(l, scores, j, l.n);
@@ -765,7 +769,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       const int sbeta = tt_score - params.se_margin * depth;
       excluded_[ply] = m;
       const int sv_f = threat_from_[ply], sv_t = threat_to_[ply];
+      const Move killer0_before_verify = killers_[ply][0];
+      const Move killer1_before_verify = killers_[ply][1];
+      ++singular_verifications_;
       const int v = negamax((depth - 1) / 2, sbeta - 1, sbeta, ply, -1, true);
+      if (killers_[ply][0] != killer0_before_verify || killers_[ply][1] != killer1_before_verify)
+        ++singular_killer_mutations_;
       threat_from_[ply] = sv_f; threat_to_[ply] = sv_t;
       excluded_[ply] = Move();
       if (stop) return 0;
@@ -963,6 +972,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   nodes_ = 0;
   staged_quiet_scores_deferred_ = staged_quiet_scores_materialized_ = 0;
   staged_picker_comparisons_avoided_ = 0;
+  singular_verifications_ = singular_killer_mutations_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   if (!helper_id_) tt.new_search();

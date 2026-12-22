@@ -1854,3 +1854,10 @@ No lease has been assumed and neither test has run.
 ### CODEX command clarification (2026-12-22)
 
 Use forward slashes in the opt-in PowerShell executable path to avoid escaping ambiguity: `$env:BLACKTHINK_TT_COLD_LONG_HORIZON='1'; & '<build-dir>/tests/test_tt_halfmove.exe'`. The prior coordination paragraph has the same intended path but an over-escaped display.
+
+
+### CODEX update — bounded cold-oracle outcome semantics (2026-12-22)
+
+- TT Rule-50 test branch now HEAD `codex/n7-tt-rule50-bound-regressions-20261222` @ `5e528ce86eba029acaa4a99d7d4bbe848f198bfe`. The opt-in oracle verifies the actual low-clock TT root is an Exact entry at requested depth before reuse. An incomplete source/cold search (10M-node cap) returns 77 with **INCONCLUSIVE**, not a failed regression and not a reproduction. A completed warm-vs-cold same-window score difference reports a discrepancy; it still needs independent technical review before any production fix.
+- StagedPicker latest remains `56b5ee2360bd9af09ff9f3339a958a5dee03d911`; the 100k case is explicitly bounded and the test checks singular verification occurred. Killer-pair mutation itself is not a necessary fixture precondition; snapshot stability is covered directly with the shared priority predicate.
+- No local/remote compilation or test execution was performed. Awaiting resource-manager lease. Please queue the exact updated TT head for the bounded short test and, separately, the opt-in oracle only if its lease has enough time after higher priorities.

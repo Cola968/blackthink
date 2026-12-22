@@ -68,7 +68,7 @@ struct SearchTestAccess {
 
     Search cold(1);
     configure(cold, high_pos);
-    cold_score = cold.negamax(depth, -VALUE_INF, VALUE_INF, 1, 0);
+    cold_score = cold.negamax(depth, low_score - 1, low_score, 1, 0);  // same query window as the warm cutoff
     cold_nodes = cold.nodes_;
     return !cold.stop && !warm.stop && warm_nodes == 1 && cold_nodes > 0 &&
            std::abs(cold_score) < VALUE_MATE_BOUND;

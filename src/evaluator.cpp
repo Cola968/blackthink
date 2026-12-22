@@ -64,12 +64,14 @@ const std::int16_t* Evaluator::materialize(int idx, int persp) const {
     if (!parent) return nullptr;
     nnue::update(*net_, acc_ptr(real, persp), parent, frame.delta[persp]);
     frame.ready[persp] = true;
+    ++lazy_materializations_;
   }
   return acc_ptr(real, persp);
 }
 
 void Evaluator::reset(const Position& root) {
   top_ = 0;
+  lazy_deferred_updates_ = lazy_null_aliases_ = lazy_materializations_ = 0;
   frames_[0].source[0] = frames_[0].source[1] = 0;
   frames_[0].ready[0] = frames_[0].ready[1] = true;
   frames_[0].eval_ready[0] = frames_[0].eval_ready[1] = false;
@@ -141,6 +143,7 @@ void Evaluator::push(const Position& before, Move m) {
         d.n_sub = ns; d.n_add = na;
         for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
         for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
+        ++lazy_deferred_updates_;
       }
     } else {
       for (int persp = 0; persp < 2; ++persp) {
@@ -148,6 +151,7 @@ void Evaluator::push(const Position& before, Move m) {
         d.n_sub = ns; d.n_add = na;
         for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index(persp, sub_p[k], sub_s[k]);
         for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index(persp, add_p[k], add_s[k]);
+        ++lazy_deferred_updates_;
       }
     }
     ++top_;
@@ -190,6 +194,7 @@ void Evaluator::push(const Position& before, Move m) {
 void Evaluator::push_null() {
   if (!net_) return;
   if (lazy_accumulator_) {
+    ++lazy_null_aliases_;
     frames_[top_ + 1].source[0] = frames_[top_].source[0];
     frames_[top_ + 1].source[1] = frames_[top_].source[1];
     ++top_;

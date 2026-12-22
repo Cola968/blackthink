@@ -13,7 +13,8 @@ sys.path.insert(0, str(W / 'bt-nr/tools')); from n6_leases import Lease
 import n7_pipeline as pl
 import n7_away
 PY = str(W / 'pytorch-v05-cu132/Scripts/python.exe'); NOWIN = 0x08000000; BELOW = 0x4000
-T = W / 'bt-windowA2/tools'; ENGINE = O / 'engine.exe'; PACK = R / 'pack-auto-16-train-p4'; PARENT = R / 'h512-n7a-g14m/avg3.pt'; PNET = N / 'h512-n7a-g14m-avg3.bnn'
+T = W / 'bt-windowA2/tools'; ENGINE = O / 'engine.exe'; PACK = R / 'pack-auto-16-train-p4'; PARENT = R / 'h512-n7a-g14m/avg3.pt'; PARENT_PACK = R / 'pack-auto-14-train-p4';   # the pack the parent run was trained on (manifest d7e890e1)
+PNET = N / 'h512-n7a-g14m-avg3.bnn'
 FENS = [f if isinstance(f, str) else f.get('fen') for f in (lambda d: d if isinstance(d, list) else list(d.values()))(json.load(open(R / 'release-test/equality-fens.json')))][:30]
 def L(m): open(O / 'run.log', 'a', encoding='utf-8').write(time.strftime('%F %T ') + m + '\n')
 def sh(name, cmd):
@@ -27,11 +28,24 @@ def ev(net, fen):
     l = [x for x in r.stdout.splitlines() if x.startswith('info string eval ') and 'NNUE' in x]
     if not l: raise SystemExit('ABORT: engine gave no NNUE eval for ' + str(net))
     return l[-1]
-def export(run, net, ckpt='checkpoint.pt'):
-    sh(f'export-{net.stem}', [PY, '-u', T / 'nnue_export.py', '--run', run, '--pack', PACK, '--out', net, '--report', net.with_suffix('.json'), '--engine', ENGINE, '--checkpoint', ckpt])
+def export(run, net, ckpt='checkpoint.pt', pack=None):
+    sh(f'export-{net.stem}', [PY, '-u', T / 'nnue_export.py', '--run', run, '--pack', pack or PACK, '--out', net, '--report', net.with_suffix('.json'), '--engine', ENGINE, '--checkpoint', ckpt])
 def same(a, b, what):
     bad = sum(ev(a, f) != ev(b, f) for f in FENS); L(f'{what}: {bad} eval differences in {len(FENS)} positions')
     if bad: raise SystemExit(f'ABORT: {what} - evaluations differ (not forced)')
+def guarded(name, cmd):
+    """trainer with GPU protection: >= 80 C suspended until < 72 C, >= 83 C or unreadable temperature = stopped"""
+    with open(O / f'{name}.log', 'a') as f:
+        p = subprocess.Popen(list(map(str, cmd)), stdout=f, stderr=subprocess.STDOUT, cwd=str(W), creationflags=BELOW | NOWIN); frozen = False; blind = 0; peak = 0.0
+        while p.poll() is None:
+            time.sleep(2); temp = pl.gpu()[1]; blind = blind + 1 if not 1 <= temp <= 120 else 0; peak = max(peak, temp)
+            if temp >= 83 or blind >= 3:
+                for q in reversed(pl.tree(p.pid)): subprocess.run(['taskkill', '/F', '/PID', str(q)], capture_output=True, creationflags=NOWIN)
+                raise SystemExit(f'ABORT: {name} stopped, GPU {temp:.0f} C')
+            if temp >= 80 and not frozen: pl.suspend(p.pid, True); frozen = True; L(f'{name}: GPU {temp:.0f} C, suspended')
+            elif frozen and blind == 0 and temp < 72: pl.suspend(p.pid, False); frozen = False; L(f'{name}: GPU {temp:.0f} C, resumed')
+    L(f'{name} rc={p.returncode} GPU peak {peak:.0f} C')
+    if p.returncode: raise SystemExit(f'ABORT: {name} failed, see {name}.log (not forced)')
 def train(name, hidden, epochs, extra):
     out = O / name
     a = [PY, '-u', T / 'nnue_train.py', '--pack', PACK, '--out', out, '--hidden', hidden, '--arch', 3, '--bucket-scheme', 1, '--qat', '--epochs', epochs, '--batch', 16384, '--lr', 0.0002, '--lr-final-ratio', 0.1,
@@ -41,7 +55,8 @@ def train(name, hidden, epochs, extra):
     def mon():
         while not stop.wait(5): g = pl.gpu(); peak[0] = max(peak[0], g[2])
     threading.Thread(target=mon, daemon=True).start()
-    try: t = time.time(); sh(f'train-{name}', a); L(f'train-{name}: {time.time() - t:.0f}s, peak VRAM {peak[0]:.0f} MiB')
+    try:
+        t = time.time(); guarded(f'train-{name}', a); L(f'train-{name}: {time.time() - t:.0f}s, peak VRAM {peak[0]:.0f} MiB')
     finally: stop.set()
     return out
 def main():
@@ -58,9 +73,9 @@ def main():
         for h in (768, 1024):
             d = O / f'init-h{h}'; d.mkdir(exist_ok=True)
             torch.save({'model': nt.widen_a3_state(s['model'], h), 'config': dict(s['config'], hidden=h), 'step': 0, 'val_loss': s.get('val_loss')}, d / 'checkpoint.pt')
-        export(PARENT.parent, O / 'parent-reexport.bnn', 'avg3.pt'); same(PNET, O / 'parent-reexport.bnn', 'G4 avg3.pt export vs avg3.bnn')
+        export(PARENT.parent, O / 'parent-reexport.bnn', 'avg3.pt', PARENT_PACK); same(PNET, O / 'parent-reexport.bnn', 'G4 avg3.pt export vs avg3.bnn')
         for h in (768, 1024):
-            export(O / f'init-h{h}', O / f'init-h{h}.bnn'); same(PNET, O / f'init-h{h}.bnn', f'G4 untrained H{h} vs parent')
+            export(O / f'init-h{h}', O / f'init-h{h}.bnn', pack=PARENT_PACK); same(PNET, O / f'init-h{h}.bnn', f'G4 untrained H{h} vs parent')
         for h in (768, 1024):
             run = train(f'smoke-h{h}', h, 1, ['--train-shard-limit', 1]); export(run, O / f'smoke-h{h}.bnn'); ev(O / f'smoke-h{h}.bnn', FENS[0]); L(f'G5 smoke H{h} passed')
         if not n7_away.active() and dt.datetime.now().time() >= dt.time(20, 15): raise SystemExit('ABORT: too late to finish training before the night; restart tomorrow')

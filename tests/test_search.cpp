@@ -107,6 +107,49 @@ struct SearchTestAccess {
     return compared == 100;
   }
 
+  static bool staged_singular_case(bool staged, std::uint64_t& nodes, std::uint64_t& singular,
+                                    std::uint64_t& killer_mutations, int& score, std::vector<Move>& pv) {
+    Position p;
+    if (!p.set_fen("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")) return false;
+    const Move tt_move = parse_uci_move(p, "e7e5");
+    const Move k0 = parse_uci_move(p, "d7d6");
+    const Move k1 = parse_uci_move(p, "a7a6");
+    if (tt_move == Move() || k0 == Move() || k1 == Move()) return false;
+    MoveList legal;
+    generate_legal(p, legal);
+    auto is_legal = [&](Move m) {
+      for (Move x : legal) if (x == m) return true;
+      return false;
+    };
+    if (!is_legal(tt_move) || !is_legal(k0) || !is_legal(k1)) return false;
+
+    Search s(1);
+    s.params.staged_picker = staged ? 1 : 0;
+    s.params.singular = 1;
+    s.params.se_depth = 4;
+    s.params.rfp_max_depth = 0;
+    s.params.futility = 0;
+    s.params.see_prune = 0;
+    s.params.probcut = 0;
+    s.params.lmp = 0;
+    s.params.iir = 0;
+    s.params.nmp_min_depth = 99;
+    s.apply_params();
+    s.pos_ = p;
+    s.keys_.push_back(p.key());
+    s.root_index_ = 0;
+    s.killers_[1][0] = k0;
+    s.killers_[1][1] = k1;
+    s.tt.store(p.key(), std::uint8_t(p.halfmove), tt_move, score_to_tt(0, 1), 12, BOUND_EXACT);
+    s.stop = false;
+    score = s.negamax(8, -VALUE_INF, VALUE_INF, 1, 0);
+    nodes = s.nodes_;
+    singular = s.singular_verifications_;
+    killer_mutations = s.singular_killer_mutations_;
+    pv.assign(s.pv_[1], s.pv_[1] + s.pv_len_[1]);
+    return true;
+  }
+
   static bool staged_capture_promotion_parity() {
     Position p;
     if (!p.set_fen("1r5k/P7/8/8/8/8/7p/K7 w - - 0 1")) return false;
@@ -517,6 +560,22 @@ int main() {
   check(SearchTestAccess::staged_fixed_node_suite(staged_positions),
         "StagedPicker fixed-node parity across 100 deterministic opening/middlegame/endgame positions (" +
             std::to_string(staged_positions) + " compared)");
+  {
+    std::uint64_t eager_nodes = 0, staged_nodes = 0;
+    std::uint64_t eager_singular = 0, staged_singular = 0;
+    std::uint64_t eager_killer_mutations = 0, staged_killer_mutations = 0;
+    int eager_score = 0, staged_score = 0;
+    std::vector<Move> eager_pv, staged_pv;
+    const bool eager_ok = SearchTestAccess::staged_singular_case(
+        false, eager_nodes, eager_singular, eager_killer_mutations, eager_score, eager_pv);
+    const bool staged_ok = SearchTestAccess::staged_singular_case(
+        true, staged_nodes, staged_singular, staged_killer_mutations, staged_score, staged_pv);
+    check(eager_ok && staged_ok && eager_nodes >= 100000 && staged_nodes >= 100000 &&
+              eager_singular > 0 && staged_singular > 0 &&
+              eager_killer_mutations > 0 && staged_killer_mutations > 0 &&
+              eager_nodes == staged_nodes && eager_score == staged_score && eager_pv == staged_pv,
+          "StagedPicker parity at >=100k nodes with exercised singular verification and killer mutation");
+  }
   check(SearchTestAccess::staged_capture_promotion_parity(),
         "StagedPicker preserves ordering when a high-history quiet competes with a capture-promotion");
 

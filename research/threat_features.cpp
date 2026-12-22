@@ -118,12 +118,14 @@ ThreatReference extract_threat_reference(Position pos) {
           ++out.relations[pov_i][relation_feature(attacker, pov, type_of(piece), victim_type)];
         }
       }
+      // A one-blocker x-ray is an independent feature, even without a direct attack.
+      if (owner == enemy && xrays[pov])
+        ++out.victim_state[pov_i][victim_feature(victim_type, ThreatEnemyXray)];
       if (owner == enemy && ours.count) {
         ++out.victim_state[pov_i][victim_feature(victim_type, ThreatAttackedEnemy)];
         if (theirs.count) ++out.victim_state[pov_i][victim_feature(victim_type, ThreatEnemyDefended)];
         else ++out.victim_state[pov_i][victim_feature(victim_type, ThreatEnemyLoose)];
         if (ours.count >= 2) ++out.victim_state[pov_i][victim_feature(victim_type, ThreatEnemyMultiAttacked)];
-        if (xrays[pov]) ++out.victim_state[pov_i][victim_feature(victim_type, ThreatEnemyXray)];
         if (ours.pinned) ++out.victim_state[pov_i][victim_feature(victim_type, ThreatEnemyPinnedAttacker)];
       } else if (owner == pov && theirs.count) {
         ++out.victim_state[pov_i][victim_feature(victim_type, ThreatOwnUnderAttack)];

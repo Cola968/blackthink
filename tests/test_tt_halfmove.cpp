@@ -13,7 +13,8 @@ static int fails = 0;
 
 namespace bt {
 struct SearchTestAccess {
-  static int seeded_mate_search(int current_clock, int stored_clock, int stored_score, int alpha, int beta) {
+  static int seeded_mate_search(int current_clock, int stored_clock, int stored_score, Bound bound,
+                                 int alpha, int beta) {
     Search s(1);
     Position p;
     const std::string fen =
@@ -38,7 +39,7 @@ struct SearchTestAccess {
 
     s.tt.clear();
     s.tt.store(p.key(), static_cast<std::uint8_t>(stored_clock), Move(),
-               stored_score, 8, BOUND_EXACT);
+               stored_score, 8, bound);
     return s.negamax(1, alpha, beta, 1, 0);
   }
 };
@@ -77,30 +78,63 @@ int main() {
   const int pos_alpha = VALUE_MATE_BOUND - 1, pos_beta = VALUE_MATE_BOUND;
   const int neg_alpha = -VALUE_MATE_BOUND, neg_beta = -VALUE_MATE_BOUND + 1;
 
-  int score = SearchTestAccess::seeded_mate_search(63, 0, long_positive, pos_alpha, pos_beta);
+  int score = SearchTestAccess::seeded_mate_search(63, 0, long_positive, BOUND_EXACT, pos_alpha, pos_beta);
   CHECK(score > -VALUE_MATE_BOUND && score < VALUE_MATE_BOUND,
         "0->63 positive long-mate TT entry does not cut off negamax");
-  score = SearchTestAccess::seeded_mate_search(63, 0, long_negative, neg_alpha, neg_beta);
+  score = SearchTestAccess::seeded_mate_search(63, 0, long_negative, BOUND_EXACT, neg_alpha, neg_beta);
   CHECK(score > -VALUE_MATE_BOUND && score < VALUE_MATE_BOUND,
         "0->63 negative long-mate TT entry does not cut off negamax");
 
-  score = SearchTestAccess::seeded_mate_search(62, 0, long_positive, pos_alpha, pos_beta);
+  score = SearchTestAccess::seeded_mate_search(62, 0, long_positive, BOUND_EXACT, pos_alpha, pos_beta);
   CHECK(score == score_from_tt(long_positive, 1), "long positive mate remains reusable at clock 62");
-  score = SearchTestAccess::seeded_mate_search(62, 0, long_negative, neg_alpha, neg_beta);
+  score = SearchTestAccess::seeded_mate_search(62, 0, long_negative, BOUND_EXACT, neg_alpha, neg_beta);
   CHECK(score == score_from_tt(long_negative, 1), "long negative mate remains reusable at clock 62");
 
-  score = SearchTestAccess::seeded_mate_search(0, 63, long_positive, pos_alpha, pos_beta);
+  score = SearchTestAccess::seeded_mate_search(0, 63, long_positive, BOUND_EXACT, pos_alpha, pos_beta);
   CHECK(score == score_from_tt(long_positive, 1), "63->0 positive mate is reusable with more Rule-50 headroom");
-  score = SearchTestAccess::seeded_mate_search(0, 63, long_negative, neg_alpha, neg_beta);
+  score = SearchTestAccess::seeded_mate_search(0, 63, long_negative, BOUND_EXACT, neg_alpha, neg_beta);
   CHECK(score == score_from_tt(long_negative, 1), "63->0 negative mate is reusable with more Rule-50 headroom");
+
+  // Each TT bound must apply the same Rule-50 mate-safety guard after score normalization.
+  // This is a path regression only; ordinary cross-clock reuse below the 64 bucket is still
+  // a static risk unless a cold-search oracle demonstrates a wrong result.
+  for (const int sign : {1, -1}) {
+    const int stored = sign > 0 ? long_positive : long_negative;
+    const int node_score = score_from_tt(stored, 1);
+    for (Bound bound : {BOUND_EXACT, BOUND_LOWER, BOUND_UPPER}) {
+      int alpha = node_score - 1, beta = node_score + 1;
+      if (bound == BOUND_LOWER) beta = node_score;
+      if (bound == BOUND_UPPER) alpha = node_score;
+      int near_cut = SearchTestAccess::seeded_mate_search(62, 0, stored, bound, alpha, beta);
+      CHECK(near_cut == node_score, "positive/negative mate TT bound remains reusable before Rule-50 boundary");
+      int crossing = SearchTestAccess::seeded_mate_search(63, 0, stored, bound, alpha, beta);
+      CHECK(crossing > -VALUE_MATE_BOUND && crossing < VALUE_MATE_BOUND,
+            "positive/negative mate TT bound is rejected when it reaches Rule-50 boundary");
+      int more_headroom = SearchTestAccess::seeded_mate_search(0, 63, stored, bound, alpha, beta);
+      CHECK(more_headroom == node_score, "positive/negative mate TT bound is reusable with greater Rule-50 headroom");
+    }
+  }
+
+  // Ordinary scores are safe to reuse across 0↔63 when the requested search is
+  // far short of the draw horizon; this guards against overbroad clock rejection.
+  for (Bound bound : {BOUND_EXACT, BOUND_LOWER, BOUND_UPPER}) {
+    const int ordinary = 73;
+    int alpha = ordinary - 1, beta = ordinary + 1;
+    if (bound == BOUND_LOWER) beta = ordinary;
+    if (bound == BOUND_UPPER) alpha = ordinary;
+    score = SearchTestAccess::seeded_mate_search(63, 0, ordinary, bound, alpha, beta);
+    CHECK(score == ordinary, "ordinary TT bound 0->63 is reusable when horizon is safely below 100");
+    score = SearchTestAccess::seeded_mate_search(0, 63, ordinary, bound, alpha, beta);
+    CHECK(score == ordinary, "ordinary TT bound 63->0 is reusable when horizon is safely below 100");
+  }
 
   const int five_from_node_positive = score_to_tt(VALUE_MATE - 8, 3);  // five plies from this node
   const int five_from_node_negative = score_to_tt(-VALUE_MATE + 8, 3);
-  score = SearchTestAccess::seeded_mate_search(94, 94, five_from_node_positive, pos_alpha, pos_beta);
+  score = SearchTestAccess::seeded_mate_search(94, 94, five_from_node_positive, BOUND_EXACT, pos_alpha, pos_beta);
   CHECK(score == score_from_tt(five_from_node_positive, 1), "five-ply mate is reusable at clock 94 (99)");
-  score = SearchTestAccess::seeded_mate_search(95, 95, five_from_node_positive, pos_alpha, pos_beta);
+  score = SearchTestAccess::seeded_mate_search(95, 95, five_from_node_positive, BOUND_EXACT, pos_alpha, pos_beta);
   CHECK(score > -VALUE_MATE_BOUND && score < VALUE_MATE_BOUND, "positive mate reaching clock 100 is re-searched");
-  score = SearchTestAccess::seeded_mate_search(95, 95, five_from_node_negative, neg_alpha, neg_beta);
+  score = SearchTestAccess::seeded_mate_search(95, 95, five_from_node_negative, BOUND_EXACT, neg_alpha, neg_beta);
   CHECK(score > -VALUE_MATE_BOUND && score < VALUE_MATE_BOUND, "negative mate reaching clock 100 is re-searched");
 
   std::printf(fails ? "FAILED %d\n" : "ALL PASSED\n", fails);

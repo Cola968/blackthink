@@ -14,7 +14,7 @@ Status: reference code and independent fixture suite **IMPLEMENTED, NOT RUN**. T
 
 1. **Victim-state bins**: 6 victim types × 8 overlapping states per perspective (48 bins): attacked enemy, defended enemy, loose enemy, multiply attacked enemy, x-rayed enemy, enemy attacked by a pinned source, own piece under attack, own loose piece.
 2. **Attacker-victim relation bins**: relative attacker side × 6 attacker types × 6 victim types (72 bins per perspective). Counts retain multiple attackers and attacker identity.
-3. **Compact square map**: 8 uint16 flag bits per occupied target square (geometric, multiple, x-ray and pinned-source flags for White/Black), 128 bytes; legal capture victims are separate two bitboards. This is diagnostic and retains square location, but is not yet a proposed neural input layout.
+3. **Compact square map**: 8 uint16 flag bits per square (occupied or empty) (geometric, multiple, x-ray and pinned-source flags for White/Black), 128 bytes; legal capture victims are separate two bitboards. This is diagnostic and retains square location, but is not yet a proposed neural input layout.
 
 The returned reference struct is roughly 626 bytes of payload before alignment/padding (192 B victim states + 288 B relations + 128 B square flags + 16 B legal masks + 2 B king-ring counts); this is a source-derived estimate. The current reference scans source squares for each occupied target and perspective and runs one legal tactical generation. It is deliberately correctness-oriented, not an inference hot path. The smaller victim bins cost less input space but discard source identity/location; relations are a compromise; square flags retain location and are the largest binary expansion (512 map bits).
 

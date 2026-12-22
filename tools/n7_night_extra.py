@@ -137,7 +137,7 @@ def report():
     except Exception as e: out += ['', f'Partie-Diagnostik fehlgeschlagen: {e!r}']
     T = R / 'n7/testset'; blocks = list((T / 'games').rglob('*.btd')) if (T / 'games').exists() else []
     out += ['', '## Unabhängiger Testsatz', '', f"Partie-Erzeugung abgeschlossen: {(T / 'games-done').exists()} | Datendateien: {len(blocks)}, {sum(p.stat().st_size for p in blocks) // 32} Datensätze | Auswahl und Überschneidungsprüfung: noch nicht ausgeführt.",
-            'Einschränkung: Das Datensatzformat enthält keine Partie-IDs; die Herkunft ist über Seed und Block dokumentiert.']
+            'Partie-Kennung: Bytes 28-31 jedes Datensatzes sind ein game_index (eindeutig nur je Kampagne/Seed). Korrektur: eine frühere Aussage, es gebe keine Partie-IDs, war falsch.']
     out += ['', read(D / 'calib-prep.md', '## Externe Kalibrierung\n\nPrüfung fehlt.')]
     out += ['', '## Fünf-Tage-Autonomie', '', 'Nicht aktiviert (deine Abnahme steht aus). Warteschlange: gen2-run/autopilot/queue.pending.jsonl.',
             f"GPU-Sperre aktiv: {(R / 'auto/GPU_SAFETY_PAUSE.json').exists()} {read(R / 'auto/GPU_SAFETY_PAUSE.json')[:300]}"]

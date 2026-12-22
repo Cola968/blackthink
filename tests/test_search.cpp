@@ -350,6 +350,16 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  {
+    bool known = false, result = false;
+    int calls = 0;
+    auto probe = [&]() { ++calls; return true; };
+    check(detail::memoized_probe(known, result, probe) &&
+              detail::memoized_probe(known, result, probe) && calls == 1,
+          "QMateReuse memoizes one checking-mate probe within a capture");
+    check(!detail::memoized_probe(known, result, [&]() { ++calls; return false; }) && calls == 1,
+          "QMateReuse reuses the first result rather than probing again");
+  }
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

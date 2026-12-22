@@ -1,6 +1,6 @@
 # Blackthink – Master-Roadmap (einziger zentraler Plan)
 
-Stand 2026-12-22, ca. 00:15. Branch `claude/n6-nnue-repair`. Gilt auch nach Sitzungswechsel und Kontextkomprimierung.
+Stand 2026-12-22, 09:10. Branch `claude/n6-nnue-repair`. Gilt auch nach Sitzungswechsel und Kontextkomprimierung.
 Belege: `V0.7/DATAFORGE-AUDIT-2026-12-21.md` (Anhang, kein zweiter Plan), Koordination mit Codex: `bt-n51/docs/V0.5/N6-H512-SEARCH-COORDINATION-2026-12-14.md`.
 Status: geplant · implementiert · ungetestet · in Validierung · bestanden · verworfen · blockiert. Kennzeichnung: **M** gemessen, **A** abgeleitet, **H** Hypothese.
 
@@ -29,9 +29,9 @@ Hinweis: Gen16 hat laut Zustand noch v3 sowie die p16-Kontrollen `''` und `f` im
 
 | ID | Aufgabe / Ziel | Status | Wer | Abhängig von | Prio | Offene Tests / Ressourcen | Akzeptanz | Nächster Schritt |
 |---|---|---|---|---|---|---|---|---|
-| K1 | Externe Kalibrierung Mirror AVG3 | in Validierung | Claude | Nacht | 1 | 2 Partien bis 09:00 | ≥1000 Partien, gepaarter Bootstrap-KI, LOO, Vergleich A11W | stündlich prüfen, Bericht |
-| K2 | Mirror AVG3 vs Gen16 c0 | in Validierung | Claude | K1 | 1 | Teil von K1 | KI berichtet | auswerten |
-| G16 | Gen16: v2, v3, p16-Kontrollen (c0 bestanden/provisorisch, v1 verworfen) | blockiert (angehalten) | Claude | 09:00, GPU | 1 | GPU, fixed + STC | bisherige Beförderungsregeln | 09:05 fortsetzen |
+| K1 | Externe Kalibrierung Mirror AVG3 | bestanden (Messung): 3341, 95 %-KI 3328–3354, kein CCRL-Rating; +29,4 [+10,6; +48,5] vs A11W bei gleichen Gegnern/Eröffnungen | Claude | – | 1 | 2108 Partien | erfüllt | Bericht `V0.7/CALIB-MIRROR-AVG3-2026-12-22.md` |
+| K2 | Mirror AVG3 vs Gen16 c0 | bestanden (Messung): −6,8 [−30,5; +15,8], 308 Partien, kein Unterschied belegt | Claude | K1 | 1 | – | erfüllt | ggf. mehr Partien, externe Kalibrierung Gen16 c0 |
+| G16 | Gen16: v2, v3, p16-Kontrollen (c0 bestanden/provisorisch, v1 verworfen) | in Validierung (v2 seit 09:02 fortgesetzt) | Claude | GPU | 1 | GPU, fixed + STC | bisherige Beförderungsregeln | auslaufen lassen; Gen17-Wache aktiv |
 | G17 | Gen17 Mirror: A3 auf Gen16- statt Gen14-Daten, gleiche und volle Menge | geplant | Claude | G16 | 2 | GPU ~1–2 h, fixed + TC | TC-Gewinn mit KI > 0 | Packs/Rezept festlegen |
 | W1 | BTNN v3 / A3-Wide, neutrale Erweiterung | implementiert, ungetestet | Codex (Code), Claude (Tests) | Fenster A | 1 | 09:20, 2 Threads, 20 min | Build, Parität, Tests grün; Head `cb8b483f` | Fenster A |
 | W2 | H768-Pilot, danach H640/H1024 | geplant | beide | W1 | 2 | GPU, NPS-Fenster | gleiche Daten/Schritte, TC-Gewinn trotz NPS-Verlust | Gradiententest, Rezept (A3-Übergabe liegt vor) |

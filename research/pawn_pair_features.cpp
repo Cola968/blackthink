@@ -189,6 +189,20 @@ PawnPairCounts expand_compact_pawn_pair_features(const CompactPawnPairCounts& co
   return full;
 }
 
+PawnTransitionKind classify_pawn_transition(const Position& before, const Position& after, Move move) {
+  if (move.flags() == EP_CAPTURE) return PawnTransitionKind::EnPassant;
+  if (move.is_promo()) return PawnTransitionKind::Promotion;
+  if (move.is_capture()) return PawnTransitionKind::Capture;
+  if (before.piece_on(move.from()) != NO_PIECE && type_of(before.piece_on(move.from())) == PAWN)
+    return PawnTransitionKind::PawnMove;
+  for (int p = 0; p < 2; ++p) {
+    const Color side = Color(p);
+    if (nnue::king_state(p, before.king_sq(side), true).mirror !=
+        nnue::king_state(p, after.king_sq(side), true).mirror) return PawnTransitionKind::MirrorChange;
+  }
+  return PawnTransitionKind::NonPawnMove;
+}
+
 void record_pawn_feature_delta(const Position& before, const Position& after, PawnTransitionKind kind,
                                PawnPairEncoding encoding, PawnDeltaStatsByKind& stats) {
   const int k = static_cast<int>(kind);

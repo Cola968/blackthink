@@ -45,6 +45,10 @@ int main() {
   const int a8 = 56;
   check((t.square_flags[a8] & ThreatWhiteGeometric) == 0, "own pawn blocks the rook's direct attack");
   check(t.square_flags[a8] & ThreatWhiteXray, "rook behind one blocker is recorded as an x-ray");
+  check(victim(t, WHITE, QUEEN, ThreatEnemyXray) == 1,
+        "pure x-ray contributes to the independent enemy victim-state bin");
+  check(victim(t, WHITE, QUEEN, ThreatAttackedEnemy) == 0,
+        "pure x-ray does not pretend to be a direct attack");
   check((t.legal_capture_victims[WHITE] & (U64(1) << a8)) == 0,
         "x-ray does not imply immediate legal capture");
 

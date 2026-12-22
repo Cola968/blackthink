@@ -18,6 +18,7 @@ std::string format_score(int s) {
 
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
+  std::memset(gain_history_, 0, sizeof(gain_history_));
   std::fill(low_ply_history_.begin(), low_ply_history_.end(), std::int16_t(0));
   std::fill(pawn_history_.begin(), pawn_history_.end(), std::int16_t(0));
   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
@@ -218,6 +219,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
     else {
       s = history_[pos_.side][m.from()][m.to()];
+      if (params.gain_hist) s += gain_history_[pos_.side][m.from()][m.to()] / 4;
       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
       if (params.low_ply_hist && ply < 2 && !low_ply_history_.empty()) {
         const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + m.from()) * 64) + m.to();
@@ -374,6 +376,11 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     pos_.unmake(l.m[i], u);
     ev_.pop();
     if (stop) return 0;
+    if (params.gain_hist && quiet && std::abs(s) < VALUE_MATE_BOUND && std::abs(static_eval) < VALUE_MATE_BOUND) {
+      // The backed-up search/eval residual is already available; do not trigger another NNUE call.
+      const int gain_bonus = std::clamp((s - static_eval) / 4, -500, 500);
+      if (gain_bonus) update_history(gain_history_[pos_.side][m.from()][m.to()], gain_bonus);
+    }
     if (s > best) {
       best = s;
       if (s > alpha) {

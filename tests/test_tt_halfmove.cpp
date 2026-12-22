@@ -100,7 +100,7 @@ struct SearchTestAccess {
     s.tt.clear();
     s.tt.store(p.key(), static_cast<std::uint8_t>(stored_clock), Move(),
                stored_score, 8, bound);
-    return s.negamax(1, alpha, beta, 1, 0);
+    return s.negamax(1, alpha, beta, 1, -1);
   }
 };
 }  // namespace bt
@@ -180,9 +180,9 @@ int main() {
     const int stored = sign > 0 ? long_positive : long_negative;
     const int node_score = score_from_tt(stored, 1);
     for (Bound bound : {BOUND_EXACT, BOUND_LOWER, BOUND_UPPER}) {
-      int alpha = node_score - 1, beta = node_score + 1;
+      int alpha = node_score - 1, beta = node_score;
       if (bound == BOUND_LOWER) beta = node_score;
-      if (bound == BOUND_UPPER) alpha = node_score;
+      if (bound == BOUND_UPPER) { alpha = node_score; beta = node_score + 1; }
       int near_cut = SearchTestAccess::seeded_mate_search(62, 0, stored, bound, alpha, beta);
       CHECK(near_cut == node_score, "positive/negative mate TT bound remains reusable before Rule-50 boundary");
       int crossing = SearchTestAccess::seeded_mate_search(63, 0, stored, bound, alpha, beta);
@@ -197,9 +197,9 @@ int main() {
   // far short of the draw horizon; this guards against overbroad clock rejection.
   for (Bound bound : {BOUND_EXACT, BOUND_LOWER, BOUND_UPPER}) {
     const int ordinary = 73;
-    int alpha = ordinary - 1, beta = ordinary + 1;
+    int alpha = ordinary - 1, beta = ordinary;
     if (bound == BOUND_LOWER) beta = ordinary;
-    if (bound == BOUND_UPPER) alpha = ordinary;
+    if (bound == BOUND_UPPER) { alpha = ordinary; beta = ordinary + 1; }
     score = SearchTestAccess::seeded_mate_search(63, 0, ordinary, bound, alpha, beta);
     CHECK(score == ordinary, "ordinary TT bound 0->63 is reusable when horizon is safely below 100");
     score = SearchTestAccess::seeded_mate_search(0, 63, ordinary, bound, alpha, beta);

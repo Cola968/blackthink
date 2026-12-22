@@ -4,8 +4,9 @@ PRE-REGISTERED per feature: (1) ctest perft/search/uci/nnue_kb/nnue_mirror/tt_ha
 (2) PGO build, option OFF identical to build-OD and option ON identical to OFF at 200k nodes on 20 positions (bm, nodes, score, pv), A2 options;
 (3) exclusive NPS, option off/on alternating, same binary; (4) only if (1)+(2) pass: TC SPRT option on vs off appended to the night queue.
 A failure is reported, nothing is fixed on Codex branches. No strength claim from parity or NPS."""
-import json, shutil, statistics as st, subprocess, sys, time
+import json, random, shutil, statistics as st, subprocess, sys, time
 from pathlib import Path
+import chess
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work'); R = W / 'gen2-run'; F = R / 'fastcheck'; O = R / 'n7/max-features'; O.mkdir(exist_ok=True)
 sys.path.insert(0, str(F)); sys.path.insert(0, str(W / 'bt-nr/tools'))
 from build_variant import env, CM
@@ -22,12 +23,23 @@ def sh(name, cmd, timeout=1800):
 def configure(src, B, cxx='', ld=''):
     return [CM / 'cmake.exe', '-S', W / src, '-B', B, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', f'-DCMAKE_CXX_COMPILER={CXX}', f'-DCMAKE_MAKE_PROGRAM={NINJA}', f'-DPython3_EXECUTABLE={PY}', f'-DBT_PYTHON={PY}',
             f'-DCMAKE_CXX_FLAGS_RELEASE=-O3 -DNDEBUG {cxx}', f'-DCMAKE_EXE_LINKER_FLAGS=-static -Wl,--stack,67108864 {ld}']
+def profile_roots(n):
+    rnd = random.Random(777); out = []
+    while len(out) < n:
+        b = chess.Board()
+        for _ in range(rnd.randint(10, 40)):
+            moves = list(b.legal_moves)
+            if not moves: break
+            b.push(rnd.choice(moves))
+        if not b.is_game_over(): out.append(b.fen())
+    return out
 def pgo(name, src, option, value):
     prof = F / f'pgo/prof-{name}'; shutil.rmtree(prof, ignore_errors=True); prof.mkdir(parents=True); Bi, Bf = F / f'build-{name}-inst', F / f'build-{name}'
     if sh(f'{name}-cfg-inst', configure(src, Bi, f'-fprofile-instr-generate={prof}/p%p.profraw', '-fprofile-instr-generate')) or sh(f'{name}-build-inst', [CM / 'cmake.exe', '--build', Bi, '-j', '2', '--target', 'blackthink']): return None
-    for i, fen in enumerate(m.fens()[20:140]):   # positions not used by the parity check; half with the feature on
+    roots = profile_roots(120)
+    for i, fen in enumerate(roots):   # not the parity positions; half with the feature on
         m.search(str(Bi / 'blackthink.exe'), m.A2 + ([f'{option}={value}'] if i % 2 else []), fen, 'nodes 100000')
-    raws = list(prof.glob('*.profraw'))
+    raws = list(prof.glob('*.profraw')); L(f'{name}: {len(roots)} profile positions, {len(raws)} profraw files')
     if not raws or sh(f'{name}-profdata', [CXX.parent / 'llvm-profdata.exe', 'merge', '-o', prof / 'merged.profdata', *raws]): return None
     if sh(f'{name}-cfg', configure(src, Bf, f'-fprofile-instr-use={prof}/merged.profdata -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date')) or sh(f'{name}-build', [CM / 'cmake.exe', '--build', Bf, '-j', '2', '--target', 'blackthink']): return None
     return str(Bf / 'blackthink.exe')

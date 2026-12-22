@@ -4,6 +4,9 @@
 #include <cstring>
 #include <set>
 #include <string>
+#include <vector>
+#include <memory>
+#include "search.hpp"
 #include "evaluator.hpp"
 #include "movegen.hpp"
 #include "nnue.hpp"
@@ -165,6 +168,139 @@ static void playout(const std::shared_ptr<const nnue::Network>& net, std::uint64
   }
 }
 
+static bool lazy_pair_matches(const Position& pos, Evaluator& eager, Evaluator& lazy) {
+  const int a = eager.evaluate(pos), b = lazy.evaluate(pos);
+  return a == b && eager.top_matches_refresh(pos) && lazy.top_matches_refresh(pos) &&
+         eager.evaluate(pos) == lazy.evaluate(pos);
+}
+
+static bool lazy_sequence_matches(const std::shared_ptr<const nnue::Network>& net, const char* fen,
+                                  const std::vector<std::string>& moves) {
+  Position pos;
+  if (!pos.set_fen(fen)) return false;
+  Evaluator eager, lazy;
+  eager.set_network(net); lazy.set_network(net); lazy.set_lazy_accumulator(true);
+  eager.reset(pos); lazy.reset(pos);
+  if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  std::vector<std::pair<Move, Undo>> history;
+  for (const std::string& uci : moves) {
+    const Move m = parse_uci_move(pos, uci);
+    MoveList legal;
+    generate_legal(pos, legal);
+    bool found = false;
+    for (Move candidate : legal) found |= candidate == m;
+    if (m == Move() || !found) return false;
+    Undo u;
+    eager.push(pos, m); lazy.push(pos, m);
+    pos.make(m, u);
+    history.push_back({m, u});
+  }
+  // The entire chain above is intentionally not evaluated. This forces lazy mode
+  // to resolve accumulated deltas only when the final position is first needed.
+  if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  while (!history.empty()) {
+    const auto item = history.back();
+    pos.unmake(item.first, item.second);
+    eager.pop(); lazy.pop();
+    history.pop_back();
+    if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  }
+  return true;
+}
+
+static bool lazy_random_chain_matches(const std::shared_ptr<const nnue::Network>& net, std::uint64_t seed) {
+  Position pos;
+  Evaluator eager, lazy;
+  eager.set_network(net); lazy.set_network(net); lazy.set_lazy_accumulator(true);
+  eager.reset(pos); lazy.reset(pos);
+  testutil::Rng rng(seed);
+  std::vector<std::pair<Move, Undo>> history;
+  for (int ply = 0; ply < 128; ++ply) {
+    MoveList legal;
+    generate_legal(pos, legal);
+    if (legal.n == 0) break;
+    const Move m = legal.m[rng.range(0, legal.n - 1)];
+    Undo u;
+    eager.push(pos, m); lazy.push(pos, m);
+    pos.make(m, u);
+    history.push_back({m, u});
+  }
+  if (history.size() < 48 || !lazy_pair_matches(pos, eager, lazy)) return false;
+  // Reverse through every older frame to exercise restored source/eval cache state.
+  while (!history.empty()) {
+    const auto item = history.back();
+    pos.unmake(item.first, item.second);
+    eager.pop(); lazy.pop();
+    history.pop_back();
+    if (!lazy_pair_matches(pos, eager, lazy)) return false;
+  }
+  return true;
+}
+
+static bool lazy_null_matches(const std::shared_ptr<const nnue::Network>& net) {
+  Position pos;
+  Evaluator eager, lazy;
+  eager.set_network(net); lazy.set_network(net); lazy.set_lazy_accumulator(true);
+  eager.reset(pos); lazy.reset(pos);
+  if (pos.in_check()) return false;
+  Undo u;
+  eager.push_null(); lazy.push_null();
+  pos.make_null(u);
+  const bool same = lazy_pair_matches(pos, eager, lazy);
+  pos.unmake_null(u);
+  eager.pop(); lazy.pop();
+  return same && lazy_pair_matches(pos, eager, lazy);
+}
+
+static bool lazy_search_matches(const std::shared_ptr<const nnue::Network>& net) {
+  Position pos;
+  if (!pos.set_fen("4k3/8/8/8/8/8/4r3/4K3 w - - 0 1") || !pos.in_check()) return false;
+  auto eager = std::make_unique<Search>(1);
+  auto lazy = std::make_unique<Search>(1);
+  eager->ev_.set_network(net);
+  lazy->ev_.set_network(net);
+  lazy->ev_.set_lazy_accumulator(true);
+  Limits limits;
+  limits.nodes = 6000;
+  Evaluator::set_verify(true);
+  eager->stop = lazy->stop = false;
+  const SearchResult a = eager->run(pos, {}, limits);
+  const SearchResult b = lazy->run(pos, {}, limits);
+  const long mismatches = Evaluator::verify_mismatches();
+  Evaluator::set_verify(false);
+  return mismatches == 0 && a.nodes > 0 && b.nodes > 0 &&
+         a.best == b.best && a.score == b.score && a.depth == b.depth &&
+         a.nodes == b.nodes && a.pv == b.pv;
+}
+
+static void test_lazy_parity() {
+  const char* castle_fen = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
+  const char* ep_fen = "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1";
+  const char* promo_fen = "4k3/P7/8/8/8/8/8/4K3 w - - 0 1";
+  const char* mirror_fen = "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1";
+  for (std::uint32_t scheme : {0u, 1u}) {
+    for (int H : {512, 768, 1024}) {
+      auto image = nnue::serialise(make_kb(H, 717 + H + scheme, scheme, true));
+      std::string err;
+      auto net = nnue::load_memory(image.data(), image.size(), err);
+      check(net != nullptr, "lazy parity A3 network loads H" + std::to_string(H) + ": " + err);
+      if (!net) continue;
+      check(lazy_sequence_matches(net, castle_fen, {"e1g1"}), "lazy/eager castling parity H" + std::to_string(H));
+      check(lazy_sequence_matches(net, ep_fen, {"e5d6"}), "lazy/eager en-passant parity H" + std::to_string(H));
+      for (const char* suffix : {"q", "r", "b", "n"})
+        check(lazy_sequence_matches(net, promo_fen, {std::string("a7a8") + suffix}),
+              std::string("lazy/eager promotion ") + suffix + " parity H" + std::to_string(H));
+      check(lazy_sequence_matches(net, mirror_fen,
+             {"e1d1", "e8d8", "d1c1", "d8c8", "c1d1", "c8d8", "d1e1", "d8e8"}),
+            "lazy/eager king mirror and bucket transition parity H" + std::to_string(H));
+      check(lazy_random_chain_matches(net, 0xA3L000ULL + H + scheme),
+            "lazy/eager long deferred random chain and unwind H" + std::to_string(H));
+      check(lazy_null_matches(net), "lazy/eager null-move parity H" + std::to_string(H));
+      check(lazy_search_matches(net), "lazy/eager real search and check-evasion parity H" + std::to_string(H));
+    }
+  }
+}
+
 int main() {
   test_mapping();
   test_format();
@@ -189,6 +325,7 @@ int main() {
       check(simd_diff == 0, "scalar == AVX2 H" + std::to_string(H));
     }
   }
+  test_lazy_parity();
   // Finny statistics: king walks must hit the cache
   {
     auto img = nnue::serialise(make_kb(32, 3, 0));

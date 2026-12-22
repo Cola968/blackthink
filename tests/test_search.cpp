@@ -350,6 +350,13 @@ struct SearchTestAccess {
 }  // namespace bt
 
 int main() {
+  check(detail::threat_severity_lmr_reduction(3, false, 900) == 3 &&
+            detail::threat_severity_lmr_reduction(3, true, 100) == 2 &&
+            detail::threat_severity_lmr_reduction(3, true, 500) == 1 &&
+            detail::threat_severity_lmr_reduction(1, true, 900) == 1,
+        "ThreatLMRAdaptive applies one bounded severity-scaled adjustment without double-reducing");
+  check(SearchParams{}.threat_lmr_adaptive == 0,
+        "ThreatLMRAdaptive is disabled by default");
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

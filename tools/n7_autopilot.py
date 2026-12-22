@@ -138,6 +138,7 @@ class Pilot:
                                                  '| job | status | tries | started | rc |', '|---|---|---:|---|---|'] + rows), encoding='utf-8')
 
 def main():
+    ctypes.windll.kernel32.SetErrorMode(0x8003)   # no error dialogs (nobody there to click them); inherited by all child processes
     Q = Path(sys.argv[2]) if sys.argv[1:2] == ['--root'] else R / 'autopilot'
     lock = Q / 'autopilot.pid'; Q.mkdir(exist_ok=True)
     try:

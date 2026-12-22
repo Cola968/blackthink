@@ -24,6 +24,7 @@ def report():
         out += ['', '## Ressourcen (letzte Aufzeichnungen)', '', f"RAM frei min {min(f(1)):.1f} GB | zugesichert max {max(f(2)):.1f} GB | Platte frei min {min(f(4)):.0f} GB | VRAM max {max(f(5)):.0f} MiB | GPU max {max(f(6)):.0f} C"]
     out += ['', '## Probleme (Protokolle)', '', '```'] + [x[:250] for x in (read(Q / 'keeper.log') + '\n' + read(Q / 'pipeline.log')).splitlines() if any(k in x for k in ('attempt', 'skipped', 'restart', 'waiting', 'ERROR'))][-12:] + ['```']
     out += audit_section()
+    out += ['', read(R / 'n7/dataforge/PLAN.md'), '', '## Autonomie', '', 'Warteschlange vorbereitet (autopilot/queue.pending.jsonl, nicht aktiv). Aktivierung: Prüfungen, queue.pending -> queue.jsonl, AWAY_24H, n7_autopilot starten.']
     (W / 'gen2-run/MORGENBERICHT-lokal.md').write_text('\n'.join(out) + '\n', encoding='utf-8')
 def audit_section():
     """data audit results with rule-based (not interpretive) recommendations"""

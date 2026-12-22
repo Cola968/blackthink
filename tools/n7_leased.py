@@ -10,7 +10,7 @@ kind, units, owner = sys.argv[1], int(sys.argv[2]), sys.argv[3]; cmd = sys.argv[
 def waiting(me, blockers, waited):   # keeps the job log alive, so that the supervisor does not mistake waiting for a stall
     print(f'waiting {waited / 60:.0f} min for {kind}: ' + ', '.join(str(b.get('owner')) for b in blockers)[:200], flush=True)
 def out_dir():
-    return Path(cmd[cmd.index('--out') + 1]) if any('nnue_train.py' in c for c in cmd) and '--out' in cmd else None
+    return Path(cmd[cmd.index('--out') + 1]) if any('nnue_train' in c for c in cmd) and '--out' in cmd else None
 def valid(ck):
     """loadable the way the trainer resumes it (checked in a separate process)"""
     test = "import sys,torch; s=torch.load(sys.argv[1], map_location='cpu', weights_only=True); s['model']; s['optimizer']; int(s['step'])"

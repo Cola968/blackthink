@@ -310,3 +310,6 @@ Ungünstiger Fall (bisherige Tagesrate 5,9 GB, alle Tage): ~30 GB → ~30 GB fre
 **Entscheidungslogik:** Gewinnt mehr/vielfältigere Daten bei gleicher Architektur (Elo unter Zeitkontrolle) → Datenmenge; gewinnen bessere Labels bei gleicher Menge → Datenqualität; gewinnt ein Rezept bei gleichen Daten → Trainingsverfahren; erst wenn H768 bei gleichem Vorgehen unter Zeitkontrolle vor H512 liegt → Architektur.
 
 **Overfitting-Überwachung:** `tools/n7_overfit.py` in Haupt- und schnellem Trainer; Warnung immer, Early Stop/LR-Halbierung nur auf Wunsch. Geprüft: Einheit, Nachspiel der echten Kurven, früher Stopp, LR-Senkung, Abbruch und Wiederaufnahme bit-identisch (beide Trainer, CPU); ohne Optionen Gewichte unverändert. Nicht geprüft: auf der GPU in einem echten Lauf.
+
+### DataForge-Pilot (Besitzerfreigabe 22.12. ~22:00) und Autonomie-Vorbereitung
+Datensätze A–D, Qualitätsanalyse und Versuchsplan: `gen2-run/n7/dataforge/PLAN.md` (auch im Morgenbericht). Aufträge vorbereitet in `gen2-run/autopilot/queue.pending.jsonl` (4 Trainings, 3 Matches, neuer Testsatz, externe Kalibrierung MAX-A2); **nicht aktiv**. Aktivierung 23.12. nach Prüfung.

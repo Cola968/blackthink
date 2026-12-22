@@ -12,6 +12,11 @@ static void check(bool ok, const char* message) {
 static bool parity(const PawnPairAccumulator& acc, const Position& p) {
   return acc.initialized() && acc.counts() == extract_pawn_pair_features(p);
 }
+static bool compact_parity(const Position& p) {
+  const PawnPairCounts full = extract_pawn_pair_features(p);
+  CompactPawnPairCounts compact{};
+  return compact_pawn_pair_features(full, compact) && expand_compact_pawn_pair_features(compact) == full;
+}
 static int tag_count(const Position& p, Color perspective, PawnStructureTag tag, int relative_rank) {
   return extract_pawn_pair_features(p)[perspective][pawn_tag_feature(tag, relative_rank)];
 }
@@ -62,6 +67,25 @@ int main() {
   PawnPairAccumulator acc;
   acc.reset(p);
   check(parity(acc, p), "reset agrees with full reference extractor");
+  check(compact_parity(p), "277-bin compaction roundtrips the legal start position");
+  const PawnPairCounts raw = extract_pawn_pair_features(p);
+  const PawnPairCounts binary = encode_pawn_pair_features(raw, PawnPairEncoding::Binary);
+  const PawnPairCounts capped = encode_pawn_pair_features(raw, PawnPairEncoding::Saturated2);
+  for (int side = 0; side < 2; ++side)
+    for (int i = 0; i < PAWN_PAIR_FEATURES; ++i) {
+      check(binary[side][i] == 0 || binary[side][i] == 1, "binary encoding is bounded to 0/1");
+      check(capped[side][i] >= 0 && capped[side][i] <= 2, "saturated count encoding is bounded to 0/2");
+    }
+  Position moved = p;
+  const Move e4 = parse_uci_move(moved, "e2e4");
+  Undo e4_undo;
+  moved.make(e4, e4_undo);
+  PawnDeltaStatsByKind delta_stats{};
+  record_pawn_feature_delta(p, moved, PawnTransitionKind::PawnMove, PawnPairEncoding::Count, delta_stats);
+  check(delta_stats[static_cast<int>(PawnTransitionKind::PawnMove)].transitions == 1 &&
+        delta_stats[static_cast<int>(PawnTransitionKind::PawnMove)].max_changed_bins > 0,
+        "diagnostic records changed-bin count for a pawn move");
+  check(compact_parity(moved), "277-bin compaction roundtrips after a pawn move");
   Undo null_undo;
   p.make_null(null_undo);
   acc.apply(p);
@@ -83,13 +107,13 @@ int main() {
     moves[made] = m;
     p.make(m, undos[made++]);
     acc.apply(p);
-    if (!parity(acc, p)) { check(false, "incremental counts match reference after fixed-seed make"); break; }
+    if (!parity(acc, p) || !compact_parity(p)) { check(false, "incremental and compact features match reference after fixed-seed make"); break; }
   }
   while (made) {
     const Move m = moves[--made];
     p.unmake(m, undos[made]);
     acc.apply(p);
-    if (!parity(acc, p)) { check(false, "incremental counts match reference after fixed-seed unmake"); break; }
+    if (!parity(acc, p) || !compact_parity(p)) { check(false, "incremental and compact features match reference after fixed-seed unmake"); break; }
   }
   std::printf(failures ? "%d pawn-pair checks failed\n" : "all pawn-pair checks passed\n", failures);
   return failures ? 1 : 0;

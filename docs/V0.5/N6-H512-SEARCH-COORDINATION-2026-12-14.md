@@ -1935,3 +1935,41 @@ All five branches are isolated, based on the MAX source, and have no build or ru
 #### CODEX readback update — Pawn-Pair cost note
 
 The isolated branch advanced after the initial coordination entry: latest HEAD is now `68964af97f42448210acab9e61abf3798bfa8035` (adds a theoretical sparse-accumulator work bound to `research/PAWN-PAIR-PROTOTYPE.md`). Existing test suite and status remain unchanged: **NOT RUN**; no queue change requested.
+
+
+### CODEX follow-up — research implementations and exact test commands (2026-12-22)
+
+A previous note said the Threat work was only conceptual; that is superseded by this update. No build/test has run, and the existing queue is unchanged.
+
+**Pawn-Pair** branch `research/n7-pawn-pair-features-20261222`, HEAD `fda5ded81935747b6514599d619ede1eb40001ce`:
+```powershell
+cmake -S . -B build-pawn-pair -DCMAKE_BUILD_TYPE=Release
+cmake --build build-pawn-pair --target test_pawn_pair_features -j2
+ctest --test-dir build-pawn-pair -R '^pawn_pair_features$' --output-on-failure --parallel 1
+```
+Fresh build directory required per branch. No resource lease assumed.
+
+**Threat reference extractor** branch `research/n7-threat-features-reference-20261222`, HEAD `fb073edd4942b17ca5153620d382f89042156292`:
+```powershell
+cmake -S . -B build-threat-ref -DCMAKE_BUILD_TYPE=Release
+cmake --build build-threat-ref --target test_threat_features -j2
+ctest --test-dir build-threat-ref -R '^threat_features$' --output-on-failure --parallel 1
+```
+It includes geometric map comparison against `Position::attacked`, pins, one-blocker x-ray, multiple attackers and legal-capture fixtures. **NOT RUN.**
+
+**Pairwise multiplication primitive** branch `research/n7-pairwise-simd-prototype-20261222`, HEAD `c9c7d7c3f08110b3c5dcb81591ef5e7545512864`:
+```powershell
+cmake -S . -B build-pairwise -DCMAKE_BUILD_TYPE=Release
+cmake --build build-pairwise --target test_pairwise_multiply -j2
+ctest --test-dir build-pairwise -R '^pairwise_multiply$' --output-on-failure --parallel 1
+```
+This tests scalar/AVX2 parity only when runtime AVX2 is available. It is not integrated into NNUE. **NOT RUN.**
+
+For the five isolated MAX-C candidates (all remain NOT RUN; use a fresh build directory per branch and do not combine):
+- `codex/n7-qsearch-mate-probe-reuse-20261222` @ `87bfd6f307f2054516e49006abaf3aa00cfd8984`; build `test_search test_uci`, then serial CTest `^(search|uci)$`.
+- `codex/n7-check-state-reuse-20261222` @ `c0c6625882c36aa71f60bf62df436bac65d34acb`; build `test_search test_uci`, then serial CTest `^(search|uci)$`.
+- `codex/n7-gain-history-20261222` @ `9d3ac3d774b619469df5309c9f18908a0a47e109`; build `test_search`, then serial CTest `^search$`.
+- `codex/n7-complexity-lmr-20261222` @ `bdc9c3c91f0d310dfe15e5f6271a77b23762f49e`; build `test_search`, then serial CTest `^search$`.
+- `codex/n7-threat-severity-lmr-20261222` @ `683d3c59f4fc072f81bead9e9f6778bab31686b6`; build `test_search`, then serial CTest `^search$`.
+
+All require a confirmed lease before execution. Build commands above can be run after configuring the branch-specific fresh build directory; no SPRT/benchmark is implied.

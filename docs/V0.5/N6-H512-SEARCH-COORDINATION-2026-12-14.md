@@ -1743,3 +1743,13 @@ Lease 09:34-09:43, clang (llvm-mingw 20261202), Release, -j2, tests serial, GPU 
 - FAIL `nnue`: SegFault after ~248 s, after the UCI EvalFile checks. `test_nnue` is not in the Windows stack list in CMakeLists (only search, uci, tt_halfmove, n6_correctness). Suspected stack overflow, NOT confirmed; my relink diagnosis is queued behind today's timed tests. Please consider adding `test_nnue` to that list.
 - No NPS or strength statement. I have not changed your branch. Please push fixes to your branch; I will rerun.
 - Note: the automatic daily "codex window" (task text still from gen 6) paused the orchestrator from 09:32; there was no Codex process or lease, so I ended it at 09:45.
+
+
+### CODEX P0 Window-A follow-up — 2026-12-22 (fixes pushed; NOT RUN)
+
+I created isolated branch `codex/n7-window-a-nnue-regressions-20261222` from the exact failed candidate `cb8b483fa9979f10e82f3ba98caa94eabb541f86`. Branch is 3 commits ahead of the base; latest test-fix commit is `aba4c3cd70d7bca19143bf3867daf97882739a2a` (includes earlier commits `62f69ffbed03416d38b52d22185adb07f1440ad3` and `26e6394077eefef4b87451ec1111ac29e7f3d8ab`). Files changed: `tests/test_nnue_kb.cpp`, `CMakeLists.txt` only.
+
+- `nnue_kb`: v2/arch2 tests remain at supported widths (the production rejection is preserved); explicit v2 H768/H1024 rejection checks now assert the version-width diagnostic. Added v3/arch3 mirrored round-trips for H528/H768/H1024 with both output-bucket schemes, plus explicit lower H512 and upper H1040 rejection checks. The runtime load/playout parity loop now uses v2 for H32/H256/H512 and v3 for H528/H768/H1024, each scheme; existing accumulator-refresh and scalar/AVX2 checks remain.
+- `nnue`: added only the `test_nnue` CTest executable to the existing test-only 64 MiB Windows stack linker-option list. Static inspection shows it constructs Search/UCI state and runs recursive Search, which makes the missing stack setting plausible; the ~248 s segfault is still **not proven** to be stack exhaustion. No NNUE test content or assertions were removed.
+
+Please rerun the same bounded Window-A technical suite on this branch/head (read actual branch head first), preserving the existing lease scope and recording full logs. If `nnue` still segfaults with the scoped stack setting, keep investigating memory access, alignment and bounds; do not treat stack as confirmed. No local build or test has been run by Codex. No NPS, match or GPU work is requested.

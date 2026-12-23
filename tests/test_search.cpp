@@ -89,6 +89,31 @@ struct SearchTestAccess {
     return false;
   }
 
+  static bool capture_lmr_activity(std::uint64_t& disabled_hits, std::uint64_t& enabled_hits) {
+    auto run = [](bool enabled, std::uint64_t& hits) {
+      Search s;
+      if (!s.pos_.set_fen("4r1k1/8/8/4p3/3Q4/8/8/4K3 w - - 0 1")) return false;
+      s.keys_.push_back(s.pos_.key());
+      s.root_index_ = 0;
+      s.params.bad_capt_order = 2;
+      s.params.capt_hist = 1;
+      s.params.capture_lmr = enabled ? 1 : 0;
+      s.params.diag_no_nmp = 1;
+      s.params.rfp_max_depth = 0;
+      s.params.futility = 0;
+      s.params.see_prune = 0;
+      s.params.probcut = 0;
+      s.params.singular = 0;
+      s.params.razor = 0;
+      s.params.lmp = 0;
+      s.stop = false;
+      (void)s.negamax(5, 28000, 28001, 1, -1);
+      hits = s.capture_lmr_uses_;
+      return true;
+    };
+    return run(false, disabled_hits) && run(true, enabled_hits);
+  }
+
   static bool low_ply_cutoff_update(int& score, int& learned) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -863,6 +888,10 @@ int main() {
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
   }
 
+  std::uint64_t capture_lmr_off = 0, capture_lmr_on = 0;
+  check(SearchTestAccess::capture_lmr_activity(capture_lmr_off, capture_lmr_on) &&
+        capture_lmr_off == 0 && capture_lmr_on > 0,
+        "CaptureLMR remains off by default and reaches late losing-capture nodes when enabled");
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

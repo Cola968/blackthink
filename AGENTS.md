@@ -9,3 +9,6 @@
 - Do not start overlapping GPU-heavy jobs, terminate unknown processes, reboot, use paid cloud compute, or upload proprietary data without explicit authorization.
 - Document third-party code, datasets, weights and their licenses. Do not copy existing engine code or weights without checking applicable terms. Project license remains undecided.
 - Never use Blackthink to assist a player in a live rated human chess game.
+
+## Project memory (read first)
+The development state is **not** on `main`. Before doing any work, read the central project memory on branch `claude/project-memory`: `git fetch origin claude/project-memory && git show origin/claude/project-memory:docs/coordination/PROJECT-MEMORY.md`

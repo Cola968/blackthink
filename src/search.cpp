@@ -364,7 +364,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   int scores[256];
-  score_moves(l, scores, ply, tt_move, known_see_nonnegative);
+  score_moves(l, scores, ply, tt_move, params.bad_capt_order ? known_see_nonnegative : nullptr);
   for (int i = 0; i < l.n; ++i) {
     pick(l, scores, i);
     Undo u;

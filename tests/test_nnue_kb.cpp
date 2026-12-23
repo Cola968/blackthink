@@ -16,11 +16,11 @@ static void check(bool ok, const std::string& what) {
   if (!ok) { ++g_fail; std::printf("FAIL: %s\n", what.c_str()); }
 }
 
-static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme) {
+static nnue::Network make_kb(int hidden, std::uint64_t seed, std::uint32_t scheme, bool mirrored = false) {
   using namespace nnue;
   testutil::Rng r(seed);
   Network n;
-  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme;
+  n.hidden = hidden; n.arch = 2; n.num_features = NUM_FEATURES_KB; n.bucket_scheme = scheme; n.mirrored = mirrored;
   n.l0w = aligned_array<std::int16_t>(std::size_t(NUM_FEATURES_KB) * hidden);
   n.l0b = aligned_array<std::int16_t>(hidden);
   n.l1w = aligned_array<std::int16_t>(std::size_t(BUCKETS) * 2 * hidden);
@@ -125,9 +125,46 @@ static void playout(const std::shared_ptr<const nnue::Network>& net, std::uint64
   }
 }
 
+static void test_bucket_snapshot_guard() {
+  auto run = [](bool mirrored, const char* fen, const char* uci, bool expect_refresh, const char* label) {
+    auto img = nnue::serialise(make_kb(32, 711 + std::uint64_t(mirrored), 0, mirrored));
+    std::string err;
+    auto net = nnue::load_memory(img.data(), img.size(), err);
+    check(net != nullptr, std::string(label) + " network loads: " + err);
+    if (!net) return;
+    Position pos;
+    check(pos.set_fen(fen), std::string(label) + " FEN loads");
+    Evaluator ev;
+    ev.set_network(net);
+    ev.reset(pos);
+    Move m = parse_uci_move(pos, uci);
+    check(m.v != 0, std::string(label) + " move parses");
+    if (m.v == 0) return;
+    const long before = ev.refreshes();
+    Undo u;
+    ev.push(pos, m);
+    pos.make(m, u);
+    check(ev.refreshes() == before + (expect_refresh ? 1 : 0),
+          std::string(label) + (expect_refresh ? " refreshes on bucket transition" : " avoids Finny refresh"));
+    check(ev.top_matches_refresh(pos), std::string(label) + " incremental equals full refresh");
+    pos.unmake(m, u);
+    ev.pop();
+    check(ev.top_matches_refresh(pos), std::string(label) + " make/unmake restores accumulator");
+  };
+  const char* white_fen = "4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1";
+  const char* black_fen = "4k3/8/8/8/8/8/8/R3K2R b KQ - 0 1";
+  for (bool mirrored : {false, true}) {
+    run(mirrored, white_fen, "a1a2", false, mirrored ? "A3 non-king" : "A2 non-king");
+    run(mirrored, white_fen, "e1e2", false, mirrored ? "A3 same-bucket king" : "A2 same-bucket king");
+    run(mirrored, white_fen, "e1d1", true, mirrored ? "A3 white bucket crossing" : "A2 white bucket crossing");
+    run(mirrored, black_fen, "e8d8", true, mirrored ? "A3 black bucket crossing" : "A2 black bucket crossing");
+  }
+}
+
 int main() {
   test_mapping();
   test_format();
+  test_bucket_snapshot_guard();
   for (std::uint32_t scheme : {0u, 1u}) {
     for (int H : {32, 256}) {
       auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme));

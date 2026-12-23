@@ -112,6 +112,18 @@ struct SearchTestAccess {
     return true;
   }
 
+  static bool qsearch_see_reuse_activity(std::uint64_t& hits) {
+    Search s;
+    if (!s.pos_.set_fen("4k3/8/8/3p4/3R4/8/8/4K3 w - - 0 1")) return false;
+    s.keys_.push_back(s.pos_.key());
+    s.params.bad_capt_order = 2;
+    s.params.diag_see_reuse = 1;
+    s.stop = false;
+    (void)s.qsearch(-VALUE_INF, VALUE_INF, 0, -1);
+    hits = s.see_reuse_hits_;
+    return hits > 0;
+  }
+
   static bool low_ply_cutoff_update(int& score, int& learned) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -890,6 +902,9 @@ int main() {
   check(SearchTestAccess::see_reuse_score_parity(see_reuse_hit, see_reuse_same) &&
         see_reuse_hit && see_reuse_same,
         "QSearch SEE reuse preserves capture scores when prior SEE>=0 is known");
+  std::uint64_t see_qsearch_hits = 0;
+  check(SearchTestAccess::qsearch_see_reuse_activity(see_qsearch_hits) && see_qsearch_hits > 0,
+        "QSearch SEE reuse diagnostic proves a previously checked capture was reused");
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

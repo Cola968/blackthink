@@ -15,8 +15,8 @@ def L(m):
 
 
 L('waiting for the H768 chain to end')
-while 'chain ended' not in (R / 'n7/h768-priority/chain.log').read_text(encoding='utf-8'):
-    time.sleep(60)
+while 'chain ended' not in (R / 'n7/h768-priority/chain.log').read_text(encoding='utf-8'):   # exclusive measurements first
+    time.sleep(20)
 jobs = {j['id']: j for j in map(json.loads, (R / 'autopilot/queue.pending.before-ab-removal.jsonl').read_text(encoding='utf-8').splitlines())}
 trained = ['B']
 for arm in (('C', 'D') if '--train' in sys.argv else ()):   # GPU training only with the owner's explicit go
@@ -29,6 +29,8 @@ for arm in (('C', 'D') if '--train' in sys.argv else ()):   # GPU training only 
     if rc:
         L('training stopped (rc 75 = GPU safety pause, see gen2-run/n7/gpu-guard/guard.log)'); break
     trained.append(arm)
+while '--train' in sys.argv and not (R / 'n7/agents/h768v3/tests-done').exists():   # no CPU tests beside a time-control match
+    time.sleep(60)
 for arm in trained:
     L(f'match {arm} vs A')
     with open(O / f'match-{arm}.console.log', 'a') as f:

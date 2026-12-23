@@ -14,6 +14,22 @@ NOWIN = 0x08000000; SUSPENDED = 0x4; BELOW = 0x4000
 CPUS = 0x55                                  # four logical CPUs on four cores, inherited by all children of the trainer
 MAX_SM, MAX_W, MAX_TEMP, MAX_FAN, FAN_SAMPLES, SOFT_FAN, SOFT_TEMP, PERIOD = 900, 100, 70, 38, 5, 35, 66, 2.0
 PAUSED_RC = 75
+# Owner 2026-12-23: GPU day operation. Valid only while <root>/auto/GPU_PROFILE.json says day and has not expired;
+# otherwise the night values above apply unchanged. No fan rule by day: the owner's own fan curve does the cooling.
+DAY = dict(max_sm=100000, max_w=100, max_temp=82, max_fan=101, soft_fan=101, soft_temp=78, warn_temp=75, cpus=0xFFFF)
+
+
+def profile(root=ROOT):
+    night = dict(name='night', max_sm=MAX_SM, max_w=MAX_W, max_temp=MAX_TEMP, max_fan=MAX_FAN, soft_fan=SOFT_FAN, soft_temp=SOFT_TEMP,
+                 warn_temp=SOFT_TEMP, cpus=CPUS)
+    try:
+        p = json.loads((Path(root) / 'auto/GPU_PROFILE.json').read_text())
+        if p.get('profile') == 'day' and time.strftime('%Y-%m-%dT%H:%M') < p['until']:
+            return dict(DAY, name='day')
+    except (OSError, ValueError, KeyError):
+        pass
+    return night
+
 k32 = ctypes.windll.kernel32; ntdll = ctypes.windll.ntdll
 k32.CreateJobObjectW.restype = ctypes.c_void_p; k32.OpenProcess.restype = ctypes.c_void_p
 LOAD = "import torch,time\nx=torch.randn(4096,4096,device='cuda')\nt=time.time()\nwhile time.time()-t<60:\n    y=x@x\n    torch.cuda.synchronize()\n"
@@ -57,24 +73,26 @@ def sample():
     except Exception:
         return None
 
-def trigger(s, fan_run, max_temp=MAX_TEMP):
+def trigger(s, fan_run, max_temp=None, prof=None):
+    prof = prof or profile()
+    max_temp = prof['max_temp'] if max_temp is None else max_temp
     if s is None: return 'monitoring failed (no valid GPU reading)'
     if s['temp'] >= max_temp: return f"temperature {s['temp']:.0f} C"
-    if fan_run >= FAN_SAMPLES: return f"fan above {MAX_FAN} % for 10 s (now {s['fan']:.0f} %)"
-    if s['sm'] > MAX_SM: return f"SM clock {s['sm']:.0f} MHz above {MAX_SM}"
-    if s['limit'] > MAX_W + 0.5: return f"power limit {s['limit']:.0f} W above {MAX_W}"
+    if fan_run >= FAN_SAMPLES: return f"fan above {prof['max_fan']} % for 10 s (now {s['fan']:.0f} %)"
+    if s['sm'] > prof['max_sm']: return f"SM clock {s['sm']:.0f} MHz above {prof['max_sm']}"
+    if s['limit'] > prof['max_w'] + 0.5: return f"power limit {s['limit']:.0f} W above {prof['max_w']}"
     return None
 
 class Job:
     """kill-on-close job object with a four-CPU affinity: if the guard dies, the trainer dies with it"""
-    def __init__(self):
+    def __init__(self, cpus=CPUS):
         class BASIC(ctypes.Structure):
             _fields_ = [('pt', ctypes.c_int64), ('jt', ctypes.c_int64), ('flags', ctypes.c_uint32), ('mn', ctypes.c_size_t), ('mx', ctypes.c_size_t),
                         ('active', ctypes.c_uint32), ('affinity', ctypes.c_size_t), ('prio', ctypes.c_uint32), ('sched', ctypes.c_uint32)]
         class EXT(ctypes.Structure):
             _fields_ = [('basic', BASIC), ('io', ctypes.c_uint64 * 6), ('pm', ctypes.c_size_t), ('jm', ctypes.c_size_t), ('ppm', ctypes.c_size_t), ('pjm', ctypes.c_size_t)]
         self.h = ctypes.c_void_p(k32.CreateJobObjectW(None, None))
-        e = EXT(); e.basic.flags = 0x2000 | 0x10; e.basic.affinity = CPUS & ((1 << os.cpu_count()) - 1)
+        e = EXT(); e.basic.flags = 0x2000 | 0x10; e.basic.affinity = cpus & ((1 << os.cpu_count()) - 1)
         if not k32.SetInformationJobObject(self.h, 9, ctypes.byref(e), ctypes.sizeof(e)): raise OSError('job object limits not set')
     def start(self, cmd, out):
         p = subprocess.Popen(cmd, stdout=out, stderr=out, creationflags=SUSPENDED | BELOW | NOWIN)
@@ -92,9 +110,9 @@ class Job:
     def kill(self): k32.TerminateJobObject(self.h, PAUSED_RC)
     def close(self): k32.CloseHandle(self.h)
 
-def watch(cmd, root, out=None, seconds=None, max_temp=MAX_TEMP, sampler=sample, period=PERIOD):
+def watch(cmd, root, out=None, seconds=None, max_temp=None, sampler=sample, period=PERIOD):
     """run cmd under supervision; returns (pause reason or None, return code, peaks)"""
-    job = Job(); peaks = dict(temp=0, fan=0, watt=0, sm=0); fan_run = 0; reason = None; t0 = time.time(); held = 0
+    prof = profile(root); job = Job(prof['cpus']); peaks = dict(temp=0, fan=0, watt=0, sm=0); fan_run = 0; reason = None; t0 = time.time(); held = 0; warned = False
     tick = [time.time()]; done = threading.Event()
     def deadman():   # the loop itself hangs: stop the GPU work
         while not done.wait(1):
@@ -106,19 +124,20 @@ def watch(cmd, root, out=None, seconds=None, max_temp=MAX_TEMP, sampler=sample, 
         while p.poll() is None:
             tick[0] = time.time(); s = sampler()
             if s:
-                fan_run = fan_run + 1 if s['fan'] > MAX_FAN else 0
+                fan_run = fan_run + 1 if s['fan'] > prof['max_fan'] else 0
                 for k in peaks: peaks[k] = max(peaks[k], s[k])
-            reason = trigger(s, fan_run, max_temp)
+                if s['temp'] >= prof['warn_temp'] and not warned: warned = True; log(root, f"WARNING: temperature {s['temp']:.0f} C (target below {prof['warn_temp']} C)")
+            reason = trigger(s, fan_run, max_temp, prof)
             if reason:
                 job.each(ntdll.NtSuspendProcess); latch(root, reason); job.kill(); break
             if seconds and time.time() - t0 >= seconds: job.kill(); break
-            if not seconds and (s['fan'] > SOFT_FAN or s['temp'] >= SOFT_TEMP):
+            if not seconds and (s['fan'] > prof['soft_fan'] or s['temp'] >= prof['soft_temp']):
                 held += 1; job.each(ntdll.NtSuspendProcess); time.sleep(period / 2); job.each(ntdll.NtResumeProcess)
             nxt = max(nxt + period, time.time()); time.sleep(max(0, nxt - time.time()))
         rc = p.wait(timeout=60)
     finally:
         done.set(); job.close()
-    if held: log(root, f'load reduced {held} times (fan > {SOFT_FAN} % or >= {SOFT_TEMP} C)')
+    if held: log(root, f"load reduced {held} times ({prof['name']} profile: >= {prof['soft_temp']} C or fan > {prof['soft_fan']} %)")
     return reason, rc, peaks
 
 def precheck(root):
@@ -128,14 +147,15 @@ def precheck(root):
     import n7_power
     ok, msg = n7_power.check()
     if not ok: return False, msg
-    bad = trigger(s, 0) or (f"fan already at {s['fan']:.0f} %" if s['fan'] > MAX_FAN else None)
+    prof = profile(root)
+    bad = trigger(s, 0, prof=prof) or (f"fan already at {s['fan']:.0f} %" if s['fan'] > prof['max_fan'] else None)
     if bad: return False, bad
     reason, _, peaks = watch([PY, '-c', LOAD], root, out=subprocess.DEVNULL, seconds=12)
     if reason: return False, reason
     if peaks['sm'] < 300: return False, f'clock check gave no load (peak {peaks["sm"]:.0f} MHz)'
-    return True, f"limit {s['limit']:.0f} W; under load SM max {peaks['sm']:.0f} MHz, {peaks['temp']:.0f} C, fan {peaks['fan']:.0f} %"
+    return True, f"{prof['name']} profile; limit {s['limit']:.0f} W; under load SM max {peaks['sm']:.0f} MHz, {peaks['temp']:.0f} C, fan {peaks['fan']:.0f} %"
 
-def supervise(cmd, root=ROOT, max_temp=MAX_TEMP):
+def supervise(cmd, root=ROOT, max_temp=None):
     """precheck + supervised training; returns the trainer's code or 75 (safety pause)"""
     marker(root).write_text(json.dumps(dict(pid=os.getpid(), time=time.strftime('%F %T'))))
     try:

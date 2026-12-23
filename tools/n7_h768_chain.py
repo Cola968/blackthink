@@ -212,6 +212,14 @@ def nps():
     return res
 
 
+def by_time(pairs):
+    """speed of b relative to a in percent from run times (equal node budget), with 95 % t interval"""
+    x = [math.log(q['a']['seconds'] / q['b']['seconds']) for q in pairs]
+    m, h = statistics.mean(x), {30: 2.045, 20: 2.093}[len(x)] * statistics.stdev(x) / math.sqrt(len(x))
+    pc = lambda v: round(100 * (math.exp(v) - 1), 2)
+    return pc(m), [pc(m - h), pc(m + h)]
+
+
 def report(results, speed, note):
     t = [f'# H768 priority chain, {time.strftime("%F %T")}', '', note, '',
          'Both sides: h768v2/engine.exe with the MAX-A2 options (same move, nodes and score as the MAX-A2 build with the H512 AVG3 net on 20 positions), Hash 64, 1 thread per engine; fixed nodes 12 concurrent games (the first pairs ran with 2; identical games either way), time control 4 concurrent games on 4 physical cores. Fresh openings. Internal measurement, no champion change.',
@@ -221,9 +229,11 @@ def report(results, speed, note):
     for name, *_ in JOBS:
         t.append(f"| {name} | {results[name]['line'] if name in results else 'not run'}{' - SPRT ' + results[name]['verdict'] if name in results and name.endswith('-tc') else ''} |")
     if speed:
-        t += ['', '## Speed', '', f"A/A noise: {speed['aa']['b_vs_a_pct']} % {speed['aa']['ci95_pct']}",
-              f"H768 vs H512 NPS: {speed['h768_vs_h512']['b_vs_a_pct']} % {speed['h768_vs_h512']['ci95_pct']} (95 %, {speed['h768_vs_h512']['pairs']} pairs)",
-              f"NPS H512 {speed['h768_vs_h512']['a']['nps_mean']}, H768 {speed['h768_vs_h512']['b']['nps_mean']}; seconds per run {speed['h768_vs_h512']['a']['seconds_mean']} / {speed['h768_vs_h512']['b']['seconds_mean']}",
+        aa, ab = by_time(speed['raw']['aa']), by_time(speed['raw']['ab'])
+        t += ['', '## Speed', '', 'Measured as run time for the same node budget (hard node limit). An earlier version of this report gave +5.5 % NPS for H768: wrong, it divided the nodes of the last completed iteration by the run time.',
+              f"A/A noise (H512 vs H512, 20 pairs): {aa[0]} % {aa[1]}",
+              f"H768 vs H512 speed: {ab[0]} % {ab[1]} (95 %, {speed['h768_vs_h512']['pairs']} alternating pairs)",
+              f"Seconds per run H512 {speed['h768_vs_h512']['a']['seconds_mean']}, H768 {speed['h768_vs_h512']['b']['seconds_mean']}",
               f"System CPU load during measurement: {speed['system_cpu_load_pct']} % (16 logical CPUs)"]
     (D / 'H768-BERICHT.md').write_text('\n'.join(t) + '\n', encoding='utf-8')
 
@@ -260,7 +270,7 @@ def publish(results, speed, final):
                '- Folder: `analysis/h768-20261223/`', '- Read: `H768-BERICHT.md`', '']
         sec += [f"- {k}: {v['line'].replace('final:', '').strip()}" for k, v in results.items()]
         if speed:
-            sec.append(f"- NPS H768 vs H512: {speed['h768_vs_h512']['b_vs_a_pct']} % {speed['h768_vs_h512']['ci95_pct']}")
+            sec.append(f"- Speed H768 vs H512 (run time, equal nodes): {by_time(speed['raw']['ab'])[0]} % {by_time(speed['raw']['ab'])[1]}")
         old = re.sub(r'## H768 priority tests.*?(?=^## |\Z)', '', old, flags=re.S | re.M)
         at = old.index('## Night')
         (wt / 'LATEST.md').write_text(old[:at] + '\n'.join(sec) + '\n\n' + old[at:], encoding='utf-8', newline='\n')

@@ -10,11 +10,14 @@ def check(name, ok):
 def root():
     d = Path(tempfile.mkdtemp(prefix='guard-')); (d / 'auto').mkdir(); g.cfg(d).write_text('{}'); return d
 ok = dict(temp=60, fan=33, watt=55, limit=100, sm=900)
-check('normal reading passes', g.trigger(ok, 0) is None)
-check('no reading pauses', g.trigger(None, 0) is not None)
-check('70 C pauses', g.trigger(dict(ok, temp=70), 0) is not None and g.trigger(dict(ok, temp=69), 0) is None)
-check('fan run of 5 samples pauses, 4 do not', g.trigger(dict(ok, fan=39), 5) is not None and g.trigger(dict(ok, fan=39), 4) is None)
-check('clock 915 and limit 200 pause', all(g.trigger(dict(ok, **k), 0) for k in (dict(sm=915), dict(limit=200))))
+NIGHT = g.profile(root())   # a root without GPU_PROFILE.json: the night values
+DAY = dict(g.DAY, name='day')
+check('day profile: 80 C and 2700 MHz run, 82 C, 120 W and no reading pause', g.trigger(dict(ok, temp=80, sm=2700, fan=60), 0, prof=DAY) is None and all(g.trigger(x, 0, prof=DAY) for x in (dict(ok, temp=82), dict(ok, limit=120), None)))
+check('normal reading passes', g.trigger(ok, 0, prof=NIGHT) is None)
+check('no reading pauses', g.trigger(None, 0, prof=NIGHT) is not None)
+check('70 C pauses', g.trigger(dict(ok, temp=70), 0, prof=NIGHT) is not None and g.trigger(dict(ok, temp=69), 0, prof=NIGHT) is None)
+check('fan run of 5 samples pauses, 4 do not', g.trigger(dict(ok, fan=39), 5, prof=NIGHT) is not None and g.trigger(dict(ok, fan=39), 4, prof=NIGHT) is None)
+check('clock 915 and limit 200 pause', all(g.trigger(dict(ok, **k), 0, prof=NIGHT) for k in (dict(sm=915), dict(limit=200))))
 sleeper = [sys.executable, '-c', 'import time; time.sleep(60)']
 for name, seq in (('fan above 38 % over 10 s', [dict(ok, fan=39)] * 20), ('monitor failure', [ok, None]), ('70 C', [ok, dict(ok, temp=70)])):
     d = root(); it = iter(seq); t = time.time()

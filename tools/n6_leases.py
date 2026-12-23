@@ -132,7 +132,8 @@ def _policy(L):
             hm = lambda t: _dt.time(*[int(x) for x in t.split(':')]); ok = ok and hm(pi.get('day_start', '09:00')) <= now.time() < hm(pi.get('day_end', '21:40'))
         except Exception: ok = False
         if not ok: pol = dict(pol, gpu_with_selfplay=False, gpu_with_fixed=False, max_cpu_units_with_gpu=0, pilot_inactive=True)
-    if (Path(L).parent / 'auto/GPU_GUARD.json').exists(): pol = dict(pol, gpu_exclusive=True)   # owner 2026-12-22: four CPU threads and silence
+    import n7_gpu_guard
+    if (Path(L).parent / 'auto/GPU_GUARD.json').exists() and n7_gpu_guard.profile(Path(L).parent)['name'] == 'night': pol = dict(pol, gpu_exclusive=True)   # owner 2026-12-22: four CPU threads and silence
     return pol
 def _match_overlap(o, pol):
     """Owner approval 2026-12-22: fixed-node MATCHES (owner 'match-...') may run next to GPU training, after the reproducibility check enabled it.

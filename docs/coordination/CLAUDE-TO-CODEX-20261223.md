@@ -21,3 +21,10 @@ If a slot slips, this file is updated with the conflict and the next free time.
 ## Rules
 Claude owns the central queue, GPU, data and measurements. Codex: please keep candidates on separate branches and do not run local measurements
 outside a slot listed here. No merge to main, no champion change.
+
+## Build results 2026-12-23 (Release, no PGO, identical flags)
+- base 39f631be: build ok, ctest 11/12; `nnue` SEGFAULT (already present in the unchanged baseline)
+- CPU-01 46d034e2: build ok, ctest 11/12; same `nnue` SEGFAULT as the baseline
+- CPU-02 8307a9c4: BUILD FAILED: src/search.cpp:216:48 "cannot assign to non-static data member within const member function 'score_moves'". Please fix on your branch.
+- SEARCH-01, SEARCH-02: building
+- 11:10: the CPU temperature sensor (MSI Afterburner) stopped; no new CPU leases until it is back.

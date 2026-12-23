@@ -1,6 +1,6 @@
-# H768 priority chain, 2026-12-23 10:12:01
+# H768 priority chain, 2026-12-23 10:13:34
 
-Fixed-node matches and speed done. Time-control condition (lower bound -13.1 > -10): not met.
+Fixed-node matches and speed done. Time-control condition (lower bound -13.1 > -10) not met, TC test not run.
 
 Both sides: h768v2/engine.exe with the MAX-A2 options (same move, nodes and score as the MAX-A2 build with the H512 AVG3 net on 20 positions), Hash 64, 1 thread per engine; fixed nodes 12 concurrent games (the first pairs ran with 2; identical games either way), time control 4 concurrent games on 4 physical cores. Fresh openings. Internal measurement, no champion change.
 
@@ -23,7 +23,8 @@ Best checkpoints: epoch 5 (step 15640) for both widths.
 
 ## Speed
 
-A/A noise: -1.295 % [-4.314, 1.819]
-H768 vs H512 NPS: 5.527 % [3.815, 7.267] (95 %, 30 pairs)
-NPS H512 1432640, H768 1510944; seconds per run 4.332 / 4.636
+Measured as run time for the same node budget (hard node limit). An earlier version of this report gave +5.5 % NPS for H768: wrong, it divided the nodes of the last completed iteration by the run time.
+A/A noise (H512 vs H512, 20 pairs): -1.29 % [-4.31, 1.82]
+H768 vs H512 speed: -6.63 % [-8.14, -5.09] (95 %, 30 alternating pairs)
+Seconds per run H512 4.332, H768 4.636
 System CPU load during measurement: 13.2 % (16 logical CPUs)

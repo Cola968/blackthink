@@ -60,6 +60,7 @@ def main():
     if not csv.exists():
         csv.write_text('time,ram_free_gb,disk_free_gb,cpu_load_pct,gpu_temp,gpu_sm,gpu_watt,gpu_fan\n')
     gpu_done, last_whea, warned = False, 0.0, False
+    started = time.time()
     L(f'guard of the campaign started; GPU trainings end {GPU_END}, everything ends {END}')
     while dt.datetime.now() < END:
         ram, disk, load, g = health()
@@ -70,7 +71,7 @@ def main():
         if not gpu_done and dt.datetime.now() >= GPU_END:
             L(f'GPU day profile ended, stopped trainings: {stop(GPU_JOBS)}'); gpu_done = True
         th = R / 'n7/thermal.csv'
-        if gpu_done and th.exists() and time.time() - th.stat().st_mtime > 180:   # unattended night: no load without thermal control
+        if time.time() - started > 180 and (not th.exists() or time.time() - th.stat().st_mtime > 180):   # owner: temperature watched all the time
             L(f'THERMAL GUARD SILENT; campaign stopped: {stop(OWN)}'); return
         if time.time() - last_whea > 600:
             last_whea = time.time()

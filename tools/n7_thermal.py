@@ -23,8 +23,30 @@ def mask(n):
     return sum(1 << c for c in ORDER[:n])
 
 
+def lhm_temp():
+    """Tctl from the LibreHardwareMonitor web server on this PC; login from the environment, never printed"""
+    import base64, json, os, urllib.request
+    try:
+        auth = base64.b64encode(f"{os.environ['LHM_USER']}:{os.environ['LHM_PASS']}".encode()).decode()
+        req = urllib.request.Request('http://127.0.0.1:8085/data.json', headers={'Authorization': 'Basic ' + auth})
+        stack = [json.load(urllib.request.urlopen(req, timeout=4))]
+        while stack:
+            n = stack.pop(); stack += n.get('Children', [])
+            if n.get('SensorId') == '/amdcpu/0/temperature/2':
+                v = float(str(n['Value']).split()[0].replace(',', '.'))
+                return v if 10 < v < 120 else None
+    except Exception:
+        return None
+    return None
+
+
 def cpu_temp():
-    """degrees C, or None if the sensor cannot be trusted"""
+    """degrees C, or None if no sensor can be trusted: LibreHardwareMonitor first, MSI Afterburner as the second source"""
+    v = lhm_temp()
+    return v if v is not None else mahm_temp()
+
+
+def mahm_temp():
     h = k.OpenFileMappingW(0x0004, False, 'MAHMSharedMemory')
     if not h:
         return None
@@ -106,7 +128,7 @@ def apply(pids, m=None, suspend=None):
 def decide(level, temp, hot_s, cool_s, paused):
     """(new step index, paused) from one reading; pure function for the tests"""
     if temp is None:
-        return 0, False
+        return 0, True                     # owner 2026-12-23: sensor lost -> compute stops
     if paused:
         return level, temp >= RESUME
     if temp >= PAUSE:
@@ -130,8 +152,15 @@ def main(once=False):
             hot_s = hot_s + dt if t is not None and t >= HOT else 0.0
             cool_s = cool_s + dt if t is not None and t < COOL else 0.0
             new, p = decide(level, t, hot_s, cool_s, paused)
-            if p and any((R / 'leases').glob('cpu_tc.*.json')):
-                p = False                     # never suspend inside a time-controlled measurement (it would lose on time): limit CPUs only
+            cap = R / 'n7/load-test/cap.json'      # highest thread count the load test found sustainably cool
+            if cap.exists():
+                import json
+                new = min(new, STEPS.index(json.loads(cap.read_text())['threads']))
+            if p and not paused and any((R / 'leases').glob('cpu_tc.*.json')):
+                import subprocess             # a suspended timed game would be lost on time: end the engines, finished pairs are kept
+                for pid in own_processes():
+                    if image(pid).lower().endswith(('blackthink.exe', 'engine.exe')):
+                        subprocess.run(['taskkill', '/F', '/PID', str(pid)], capture_output=True, creationflags=0x08000000)
             changed = new != level or p != paused
             if new != level:
                 hot_s = cool_s = 0.0

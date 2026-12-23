@@ -54,12 +54,13 @@ def check():
     return limit <= 100
 
 
-def go():
+def go(thermal=True):
     pyw = W / 'pytorch-v05-cu132/Scripts/pythonw.exe'
-    subprocess.Popen([str(pyw), str(T / 'n7_thermal.py')], cwd=str(W)); print('started thermal guard')
+    if thermal:
+        subprocess.Popen([str(pyw), str(T / 'n7_thermal.py')], cwd=str(W)); print('started thermal guard')
     start(T / 'n7_dayclose.py', R / 'n7/resume/dayclose')
     start(T / 'n7_v3_arms.py', R / 'n7/h768v3/chain')                      # resumes the running arm from its checkpoint
-    start(W / 'bt-dfqs/tools/dfqs/relabel.py', R / 'n7/dfqs/relabel-10k-1m/run', '--after-training')
+    start(W / 'bt-dfqs/tools/dfqs/relabel.py', R / 'n7/dfqs/relabel-10k-1m/run', '--after-training', '--workers', '14')
     start(T / 'n7_q_campaign.py', R / 'n7/q-campaign/run')
     start(T / 'n7_codex_builds.py', R / 'n7/codex/builds')
     start(Path(__file__), R / 'n7/resume/late', '--late')

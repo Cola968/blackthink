@@ -17,7 +17,7 @@ template <class F> static double ns_per_call(F f, long iters) {
 
 int main() {
   std::printf("AVX2 supported: %s\n", nnue::avx2_supported() ? "yes" : "no");
-  for (int H : {64, 128, 256, 512}) {
+  for (int H : {64, 128, 256, 512, 768, 1024}) {
     auto net = testutil::make_network(H, 5);
     std::vector<std::int16_t> a(H), b(H), c(H);
     for (int i = 0; i < H; ++i) { a[i] = std::int16_t((i * 37) % 600 - 100); b[i] = std::int16_t((i * 91) % 700 - 50); }

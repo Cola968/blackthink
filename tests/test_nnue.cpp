@@ -248,6 +248,25 @@ static void test_kernels() {
     int s = nnue::evaluate_scalar(net, a.data(), a.data(), 3), v = nnue::evaluate_avx2(net, a.data(), a.data(), 3);
     check(s == v, "saturated worst case: scalar == AVX2 (" + std::to_string(s) + ")");
   }
+  // add_rows (BT-A3 finny cache): tiled AVX2 == scalar for every width, including the 16-lane remainder
+  {
+    bool rows = true;
+    for (int H : {16, 48, 128, 144, 512, 768, 1024}) {
+      auto net = make_network(H, 11);
+      for (int n : {0, 1, 2, 7, 32}) {
+        std::vector<int> f(n);
+        for (int k = 0; k < n; ++k) f[k] = (k * 97 + 3) % 768;
+        for (bool sub : {false, true}) {
+          std::vector<std::int16_t> a(H), b(H);
+          for (int i = 0; i < H; ++i) a[i] = b[i] = std::int16_t((i * 2311) % 65536 - 32768);  // wraps
+          nnue::set_simd_enabled(false); nnue::add_rows(net, a.data(), f.data(), n, sub);
+          nnue::set_simd_enabled(true);  nnue::add_rows(net, b.data(), f.data(), n, sub);
+          rows &= a == b;
+        }
+      }
+    }
+    check(rows, "add_rows: scalar == AVX2 for all widths, row counts and signs");
+  }
   // refresh / update kernels
   bool ku = true;
   for (int H : {16, 64, 512, 768, 1024}) {

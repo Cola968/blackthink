@@ -257,21 +257,6 @@ int evaluate_scalar(const Network& net, const std::int16_t* stm_acc, const std::
 
 // ------------------------------------------------------------------ AVX2 kernels
 #ifdef BT_AVX2_KERNELS
-BT_TARGET_AVX2 void refresh_avx2(const Network& net, std::int16_t* acc, const int* features, int n) {
-  const int H = net.hidden;
-  for (int i = 0; i < H; i += 16)
-    _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i),
-                        _mm256_loadu_si256(reinterpret_cast<const __m256i*>(net.l0b.get() + i)));
-  for (int k = 0; k < n; ++k) {
-    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
-    for (int i = 0; i < H; i += 16) {
-      __m256i a = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
-      a = _mm256_add_epi16(a, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i)));
-      _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i), a);
-    }
-  }
-}
-
 // Specialize the common quiet/capture/castling deltas once, not for every
 // 16-lane vector. All operations remain wrapping int16 as in the reference.
 template<int NS, int NA>
@@ -298,17 +283,40 @@ BT_TARGET_AVX2 void update_avx2(const Network& net, std::int16_t* child, const s
   update_scalar(net,child,parent,d);
 }
 
-BT_TARGET_AVX2 static void add_rows_avx2(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
+// Tiled: the accumulator stays in registers while all rows are applied, instead of one load/store per row and vector.
+// Same wrapping int16 arithmetic as the scalar reference.
+template<int T, bool SUB>
+BT_TARGET_AVX2 static void add_rows_tile(const Network& net, std::int16_t* acc, const int* features, int n, int from) {
   const int H = net.hidden;
+  __m256i v[T];
+  for (int j = 0; j < T; ++j) v[j] = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + from + 16 * j));
   for (int k = 0; k < n; ++k) {
-    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
-    for (int i = 0; i < H; i += 16) {
-      __m256i a = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
-      const __m256i r = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i));
-      a = subtract ? _mm256_sub_epi16(a, r) : _mm256_add_epi16(a, r);
-      _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i), a);
+    const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H + from;
+    for (int j = 0; j < T; ++j) {
+      const __m256i r = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + 16 * j));
+      v[j] = SUB ? _mm256_sub_epi16(v[j], r) : _mm256_add_epi16(v[j], r);
     }
   }
+  for (int j = 0; j < T; ++j) _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + from + 16 * j), v[j]);
+}
+
+template<bool SUB>
+BT_TARGET_AVX2 static void add_rows_tiled(const Network& net, std::int16_t* acc, const int* features, int n) {
+  const int H = net.hidden;
+  int i = 0;
+  for (; i + 128 <= H; i += 128) add_rows_tile<8, SUB>(net, acc, features, n, i);
+  for (; i < H; i += 16) add_rows_tile<1, SUB>(net, acc, features, n, i);
+}
+
+BT_TARGET_AVX2 static void add_rows_avx2(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
+  if (n == 0) return;
+  if (subtract) add_rows_tiled<true>(net, acc, features, n);
+  else add_rows_tiled<false>(net, acc, features, n);
+}
+
+BT_TARGET_AVX2 void refresh_avx2(const Network& net, std::int16_t* acc, const int* features, int n) {
+  std::memcpy(acc, net.l0b.get(), std::size_t(net.hidden) * sizeof(std::int16_t));
+  add_rows_tiled<false>(net, acc, features, n);
 }
 
 namespace {

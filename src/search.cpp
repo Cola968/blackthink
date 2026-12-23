@@ -674,6 +674,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
     const int moved = pos_.piece_on(m.from());
+    const int captured = m.is_capture() ? (m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()))) : NO_PIECE;
     // Shallow-depth move pruning (S3): only after a move has been searched and never near a mate score; the first move is never pruned.
     if (i > 0 && !pv_node && !in_check && depth <= 6 && best > -VALUE_MATE_BOUND && !m.is_promo()) {
       if (quiet && !killer) {
@@ -718,8 +719,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         i >= 3 && !in_check && !gives_check && scores[j] < 0;
     int r = 0;
     if (capture_lmr_move) {
-      const int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
-      const int cap_hist = capt_hist_[moved][m.to()][victim];
+      const int cap_hist = capt_hist_[moved][m.to()][captured];
       if (params.lmr_frac) {
         int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)];
         r16 += std::clamp(-cap_hist * 16 / LMR_HISTORY_DIVISOR, -16, 16);

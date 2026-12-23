@@ -18,6 +18,7 @@ std::string format_score(int s) {
 
 void Search::clear() {
   capture_lmr_uses_ = 0;
+  capture_lmr_uses_ = 0;
   std::memset(history_, 0, sizeof(history_));
   std::fill(low_ply_history_.begin(), low_ply_history_.end(), std::int16_t(0));
   std::fill(pawn_history_.begin(), pawn_history_.end(), std::int16_t(0));

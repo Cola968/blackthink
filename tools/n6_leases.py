@@ -253,6 +253,15 @@ def acquire(R, kind, units=None, timeout=None, pid=None, owner='other', note='',
                 told = time.time()
                 if on_wait(me, [dict(kind='memory', pid=0, owner=None, note=f'{n7_ram.free_gb():.1f} GB RAM available')], told - waited): return None
             time.sleep(min(10.0, max(poll, 0.5)))
+    if me['units'] and not jump and kind != 'gpu_train':   # owner 2026-12-23: no new CPU load while the CPU temperature cannot be read
+        import n7_thermal
+        waited = time.time(); told = None
+        while n7_thermal.cpu_temp() is None:
+            if timeout is not None and time.time() - waited >= timeout: return None
+            if on_wait is not None and (told is None or time.time() - told >= wait_every):
+                told = time.time()
+                if on_wait(me, [dict(kind='thermal', pid=0, owner=None, note='no CPU temperature reading')], told - waited): return None
+            time.sleep(min(10.0, max(poll, 0.5)))
     if kind == 'gpu_train':   # owner 2026-12-22: no GPU training unless the actual power limit is the required one (a reboot restores 200 W)
         import n7_power, n7_gpu_guard
         waited = time.time(); told = None

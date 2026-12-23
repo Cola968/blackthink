@@ -1,0 +1,609 @@
+{
+  "schema_version": 2,
+  "base_source_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "private_only": true,
+  "budget_eur": 0,
+  "champion_weights_available": false,
+  "notes": [
+    "All rows are technical gates or classical/synthetic screens, no confirmed production Elo.",
+    "Null means not measured or unavailable.",
+    "No test/training/holdout separation claim beyond each recorded screen checks.",
+    "Fixture/performance results from different lineages are not head-to-head comparable.",
+    "Provisional Elo-equivalent is a monotone logistic transformation 400*log10(p/(1-p)) of the observed paired score range or its previously calculated confidence bounds, not a confirmed engine Elo measurement.",
+    "Incomplete games contribute loss/win extremes to score bounds; no statistical CI is invented for 4-pair smoke screens.",
+    "The Codespaces baseline is reported separately by project coordination; never count it as any feature-specific test."
+  ],
+  "features": [
+    {
+      "id": "codex-lazy",
+      "feature": "LazyAccumulator",
+      "source_ref": "f59d8f44b3520279f78742b93694b4a1f40af1eb",
+      "cpu_test_suites_passed": 7,
+      "cpu_test_suites_total": 7,
+      "activation_evidence": "synthetic NNUE fixture requires deferred updates and later materialization",
+      "parity_evidence": "synthetic eager/lazy score/full-refresh and special move parity",
+      "max_compatibility": "candidate against MAX-derived sources, not authenticated production binary/weights",
+      "screen": null,
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "identical real NNUE, exclusive TC/NPS; local speed concerns",
+      "evidence": [
+        {
+          "path": "lazy-result.log",
+          "sha256": "594123918ab8c23dd2823ed1e1b7003c9ddd2de72fc83f4e89899c5ed5f696a1"
+        },
+        {
+          "path": "lazy/tests/test_nnue_kb.cpp",
+          "sha256": "b676f14605f496d0cdcb5f7eab279eceb7c7a8e9e20f8cac7542e3d28da1d291"
+        },
+        {
+          "path": "lazy/build/test_nnue_kb.log",
+          "sha256": "d0363c9eaa42342c70f595cf639e9372ca53cb57233f3394c2f674b1283e0d71"
+        }
+      ],
+      "implementation_status": "implemented on existing experimental branch; technically tested",
+      "decision": "DEFER_SPEED_GATE",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci",
+          "test_n6_correctness",
+          "test_nnue_kb",
+          "test_nnue_mirror",
+          "test_tt_halfmove"
+        ],
+        "passed": 7,
+        "total": 7,
+        "activation": "synthetic NNUE fixture requires deferred updates and later materialization",
+        "parity": "synthetic eager/lazy score/full-refresh and special move parity"
+      },
+      "nps_measurements": null,
+      "provisional_elo_equivalent": null
+    },
+    {
+      "id": "codex-staged",
+      "feature": "StagedPicker",
+      "source_ref": "9a60642609393a54be2332081876e6c85b93c074",
+      "cpu_test_suites_passed": 7,
+      "cpu_test_suites_total": 7,
+      "activation_evidence": "avoided comparisons counter with compatible configuration",
+      "parity_evidence": "100 fixed-node fixture comparisons (sequenced test-report evaluation)",
+      "max_compatibility": "blocked: BadCaptOrder=2 disables this picker",
+      "screen": null,
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "resolve incompatibility with BadCaptOrder=2 before true MAX test",
+      "evidence": [
+        {
+          "path": "staged-result.log",
+          "sha256": "dbe34c511e698ea6d3780177bb886508a0445506ae0b784909fb95802109bbbe"
+        },
+        {
+          "path": "staged/build/test_search_report_order.log",
+          "sha256": "9511849648e928a8fb293d2d573a5e06bd78c2e3f2cfc569bbc9611f2c33dde2"
+        },
+        {
+          "path": "staged/build/test_uci.log",
+          "sha256": "39aeabd91e678345e65c9937b7d8d64651baed98efbed1b556e9c24c67de30c1"
+        }
+      ],
+      "implementation_status": "implemented on existing experimental branch; technically tested; MAX configuration blocks activation",
+      "decision": "BLOCKED_MAX_COMPATIBILITY",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci",
+          "test_n6_correctness",
+          "test_nnue_kb",
+          "test_nnue_mirror",
+          "test_tt_halfmove"
+        ],
+        "passed": 7,
+        "total": 7,
+        "activation": "avoided comparisons counter with compatible configuration",
+        "parity": "100 fixed-node fixture comparisons (sequenced test-report evaluation)"
+      },
+      "nps_measurements": null,
+      "provisional_elo_equivalent": null
+    },
+    {
+      "id": "codex-bucket",
+      "feature": "NNUE Push Bucket Guard",
+      "source_ref": "46d034e26abd55d5cb9bc61fc87293ffc8556acf",
+      "cpu_test_suites_passed": 7,
+      "cpu_test_suites_total": 7,
+      "activation_evidence": "synthetic NNUE correctness tests passed; distinct runtime gate count not recorded",
+      "parity_evidence": "synthetic incremental/refresh and mirror checks, no mismatch",
+      "max_compatibility": "candidate against MAX-derived sources, not authenticated production binary/weights",
+      "screen": null,
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "identical real NNUE, instrument push guard, exclusive TC/NPS",
+      "evidence": [
+        {
+          "path": "bucket-result.log",
+          "sha256": "a358611e538621023fd920bac27de0fbcc229c99f83eaf3150d517cd8456ca5d"
+        },
+        {
+          "path": "bucket/build/test_nnue_kb.log",
+          "sha256": "c3e95a7ecbb64739e2ce5caa3677c0840adc34a6db853e0ff249e65c8ac340b0"
+        },
+        {
+          "path": "bucket/build/test_nnue_mirror.log",
+          "sha256": "2d1a584ce61da3ac1dcdc8f5cda9b586921aec5c39fbf5ea0542219bacf9eecf"
+        }
+      ],
+      "implementation_status": "implemented on existing experimental branch; technically tested",
+      "decision": "DEFER_REAL_NNUE",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci",
+          "test_n6_correctness",
+          "test_nnue_kb",
+          "test_nnue_mirror",
+          "test_tt_halfmove"
+        ],
+        "passed": 7,
+        "total": 7,
+        "activation": "synthetic NNUE correctness tests passed; distinct runtime gate count not recorded",
+        "parity": "synthetic incremental/refresh and mirror checks, no mismatch"
+      },
+      "nps_measurements": null,
+      "provisional_elo_equivalent": null
+    },
+    {
+      "id": "codex-see",
+      "feature": "QSearch SEE Reuse",
+      "source_ref": "09e10b821dccef7f7b9fe1550bcf2bda27f10be7",
+      "cpu_test_suites_passed": 7,
+      "cpu_test_suites_total": 7,
+      "activation_evidence": "564620 hits/1.8M nodes classical; 1443169 hits/1.8M nodes synthetic A3 H512; targeted qsearch fixture reuse hits >0",
+      "parity_evidence": "168 measured matched searches exact score, best move, depth, principal variation and nodes; 24 additional activation comparisons exact",
+      "max_compatibility": "candidate against MAX-derived sources, not authenticated production binary/weights",
+      "screen": null,
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "defer time-controlled games; repeat controlled NPS with actual identical champion weights on stable dedicated hardware, if available; measure wall and thread CPU times",
+      "evidence": [
+        {
+          "path": "see-result.log",
+          "sha256": "7490ac0e6053fee9bf7bc16c19c251e93eb33face5fead3a8a052e57d7c36e6f"
+        },
+        {
+          "path": "see/build/test_search.log",
+          "sha256": "04fa28249212d12753a2397e7e6f70b118b6b06573563c07b3ba6aea51d82cb4"
+        },
+        {
+          "path": "see-perf/README.md",
+          "sha256": "946f3c74110d73c335fe56b8073a9e9994e69248411131fb2738e26afb5dcf50"
+        },
+        {
+          "path": "see-perf/analysis.log",
+          "sha256": "a584e8ea3e15992babceadf89a01abbadbad28e006626ea7f8cfe1cb07df0cfe"
+        },
+        {
+          "path": "see-perf/SHA256SUMS",
+          "sha256": "ab62d090bc6b66ff09e81cf2c63dbc2915de44e3754fc136263e4d90d7035234"
+        }
+      ],
+      "implementation_status": "implemented on existing experimental branch; technically tested; paired NPS repetition complete",
+      "decision": "DEFER_SPEED_GAIN_NOT_ESTABLISHED",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci",
+          "test_n6_correctness",
+          "test_nnue_kb",
+          "test_nnue_mirror",
+          "test_tt_halfmove"
+        ],
+        "passed": 7,
+        "total": 7,
+        "activation": "564620 hits/1.8M nodes classical; 1443169 hits/1.8M nodes synthetic A3 H512; targeted qsearch fixture reuse hits >0",
+        "parity": "168 measured matched searches exact score, best move, depth, principal variation and nodes; 24 additional activation comparisons exact"
+      },
+      "nps_measurements": {
+        "unit": "percent of paired control NPS",
+        "method": "median of 7 paired ratios; 100000 pair bootstrap resamples; 12 positions per batch, 150000 nodes/position; shared host; captures repeated run noise, not workload distribution",
+        "champion_weights": false,
+        "measured_matched_searches": 168,
+        "activation_comparisons": 24,
+        "classical": {
+          "median_paired_delta_pct": -5.092,
+          "ci95_pct": [
+            -17.853,
+            3.154
+          ],
+          "max_nps_median": 1730105,
+          "candidate_nps_median": 1786298,
+          "activation_hits": 564620
+        },
+        "synthetic_a3_h512": {
+          "median_paired_delta_pct": 5.755,
+          "ci95_pct": [
+            -7.662,
+            11.88
+          ],
+          "max_nps_median": 1307254,
+          "candidate_nps_median": 1359719,
+          "activation_hits": 1443169
+        },
+        "conclusion": "both approximate intervals include zero; no established speed gain; no timed games or release recommendation"
+      },
+      "provisional_elo_equivalent": null
+    },
+    {
+      "id": "codex-pawn",
+      "feature": "PawnHistSearch",
+      "source_ref": "7b303a8e428b998b795f2d344d64f77225c114e2",
+      "cpu_test_suites_passed": 7,
+      "cpu_test_suites_total": 7,
+      "activation_evidence": "116186 LMR contributions, 318246 HistPrune contributions; controls 0 in smoke",
+      "parity_evidence": "default-off gate and deterministic repeat smoke",
+      "max_compatibility": "candidate against MAX-derived sources, not authenticated production binary/weights",
+      "screen": {
+        "games": 8,
+        "pairs": 4,
+        "wins": 2,
+        "draws": 1,
+        "losses": 3,
+        "unfinished": 2,
+        "score_bounds": [
+          0.3125,
+          0.5625
+        ],
+        "pair_ci95": null,
+        "eval": "classical"
+      },
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "better representative paired openings and real NNUE, screened only",
+      "evidence": [
+        {
+          "path": "pawn-result.log",
+          "sha256": "1ff46d5c149105cd227f265d6ac328eec80f4bb75cf814a7469f8b35eef7e57a"
+        },
+        {
+          "path": "pawn/build/test_search.log",
+          "sha256": "bc000fa6356948263bad5a57d37702f06458e61d2f04229cd9a3e0ced2e3d9ca"
+        },
+        {
+          "path": "screen/pawn-repeat.games.tsv",
+          "sha256": "0dc851c8e318373e6dc6261310e12404d605c4b37f34d1bcf0a6f9c6a9b0f14e"
+        },
+        {
+          "path": "screen/replay.log",
+          "sha256": "423c4a427c71770f38eda2603c775884952378d93e459195f63bd7d6f5bea1e9"
+        }
+      ],
+      "implementation_status": "implemented on existing experimental branch; technically tested; paired smoke completed",
+      "decision": "DEFER_INSUFFICIENT_EVIDENCE",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci",
+          "test_n6_correctness",
+          "test_nnue_kb",
+          "test_nnue_mirror",
+          "test_tt_halfmove"
+        ],
+        "passed": 7,
+        "total": 7,
+        "activation": "116186 LMR contributions, 318246 HistPrune contributions; controls 0 in smoke",
+        "parity": "default-off gate and deterministic repeat smoke"
+      },
+      "nps_measurements": null,
+      "provisional_elo_equivalent": {
+        "metric": "logistic score equivalent; NOT confirmed Elo; classical evaluator",
+        "score_bound_mapping_elo": [
+          -136.97,
+          43.66
+        ],
+        "pair_ci95_mapping_elo": null,
+        "point_estimate_elo": null,
+        "censored_games": 2
+      }
+    },
+    {
+      "id": "codex-capture",
+      "feature": "CaptureLMR",
+      "source_ref": "a44054adfdde90ab01ade242a54ba242d6c1a28c",
+      "cpu_test_suites_passed": 7,
+      "cpu_test_suites_total": 7,
+      "activation_evidence": "45 visits to late losing capture-LMR gate, controls 0 (not proof positive reduction)",
+      "parity_evidence": "default-off gate and deterministic repeat smoke",
+      "max_compatibility": "candidate against MAX-derived sources, not authenticated production binary/weights",
+      "screen": {
+        "games": 8,
+        "pairs": 4,
+        "wins": 2,
+        "draws": 0,
+        "losses": 4,
+        "unfinished": 2,
+        "score_bounds": [
+          0.25,
+          0.5
+        ],
+        "pair_ci95": null,
+        "eval": "classical"
+      },
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "verify positive reduction counts, broader screen using real NNUE",
+      "evidence": [
+        {
+          "path": "capture-result.log",
+          "sha256": "78a49926adf02b551b754030fd0037edfaa8a1b813707a61d1d7f20cd0adc341"
+        },
+        {
+          "path": "capture/build/test_search.log",
+          "sha256": "822f0ebabd3b24cd1ff0e1e62cf55d9a87768fb033482c68bc17b9faf39925da"
+        },
+        {
+          "path": "screen/capture-repeat.games.tsv",
+          "sha256": "5c6c2d866f92157a5735fdeb5be3d3144ec65dec78f4009abe122593ff9dd820"
+        },
+        {
+          "path": "screen/replay.log",
+          "sha256": "423c4a427c71770f38eda2603c775884952378d93e459195f63bd7d6f5bea1e9"
+        }
+      ],
+      "implementation_status": "implemented on existing experimental branch; technically tested; paired smoke completed",
+      "decision": "DEFER_INSUFFICIENT_EVIDENCE",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci",
+          "test_n6_correctness",
+          "test_nnue_kb",
+          "test_nnue_mirror",
+          "test_tt_halfmove"
+        ],
+        "passed": 7,
+        "total": 7,
+        "activation": "45 visits to late losing capture-LMR gate, controls 0 (not proof positive reduction)",
+        "parity": "default-off gate and deterministic repeat smoke"
+      },
+      "nps_measurements": null,
+      "provisional_elo_equivalent": {
+        "metric": "logistic score equivalent; NOT confirmed Elo; classical evaluator",
+        "score_bound_mapping_elo": [
+          -190.85,
+          0.0
+        ],
+        "pair_ci95_mapping_elo": null,
+        "point_estimate_elo": null,
+        "censored_games": 2
+      }
+    },
+    {
+      "id": "ram-asp",
+      "feature": "AdaptiveAspiration",
+      "source_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe + private patch",
+      "cpu_test_suites_passed": 3,
+      "cpu_test_suites_total": 3,
+      "activation_evidence": "24 adjusted parity windows; 2101/5073 adjusted in screen",
+      "parity_evidence": "12 opt-off exact score/PV/nodes parity, interrupted iteration not completed",
+      "max_compatibility": "candidate against MAX-derived sources, not authenticated production binary/weights",
+      "screen": {
+        "games": 32,
+        "pairs": 16,
+        "wins": 13,
+        "draws": 6,
+        "losses": 13,
+        "unfinished": 0,
+        "score_bounds": [
+          0.5,
+          0.5
+        ],
+        "pair_ci95": [
+          0.390625,
+          0.609375
+        ],
+        "eval": "classical"
+      },
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "neutral screen; real NNUE fixed nodes and TC",
+      "evidence": [
+        {
+          "path": "adaptive-aspiration/build/test_search.log",
+          "sha256": "a142d8ccbafbe11f7aa7d7d69457fc96029f14f5df25fa4df6dd0cd507ba916d"
+        },
+        {
+          "path": "adaptive-aspiration/build/test_perft.log",
+          "sha256": "f01a3f0cae341a7fa5e36209927fb0c2c0d61206e562c197141f3072afc71e2b"
+        },
+        {
+          "path": "adaptive-aspiration/build/test_uci.log",
+          "sha256": "ca503e8443df66604373c76cd3048fd3a2fa2a0fc7e3ae705c58487c67fcd68a"
+        },
+        {
+          "path": "adaptive-aspiration/build/adaptive-parity.log",
+          "sha256": "419b96b1c0f128c13c81b9b138efb4cf341c70006c2576363c66d8fc44b67a49"
+        },
+        {
+          "path": "aspiration-screen/README.md",
+          "sha256": "6246b8d194f964af0caf6e117dd236dbbd8ef2830cc970a71099334366535680"
+        },
+        {
+          "path": "aspiration-screen/validation.log",
+          "sha256": "79c00ff60b43e1c69f59b3186123950d58435c7430a80325f67fe6b7b208152b"
+        }
+      ],
+      "implementation_status": "implemented isolated default-off prototype; technically tested; classical paired screen completed",
+      "decision": "DEFER_NEUTRAL_SCREEN",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci"
+        ],
+        "passed": 3,
+        "total": 3,
+        "activation": "24 adjusted parity windows; 2101/5073 adjusted in screen",
+        "parity": "12 opt-off exact score/PV/nodes parity, interrupted iteration not completed"
+      },
+      "nps_measurements": null,
+      "provisional_elo_equivalent": {
+        "metric": "logistic score equivalent; NOT confirmed Elo; classical evaluator",
+        "score_bound_mapping_elo": [
+          0.0,
+          0.0
+        ],
+        "pair_ci95_mapping_elo": [
+          -77.25,
+          77.25
+        ],
+        "point_estimate_elo": 0.0,
+        "censored_games": 0
+      }
+    },
+    {
+      "id": "ram-histcheck",
+      "feature": "HistPruneCheck",
+      "source_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe + private patch",
+      "cpu_test_suites_passed": 7,
+      "cpu_test_suites_total": 7,
+      "activation_evidence": "seeded history fixture 14 candidates/14 probes/1 exemption; unseeded fixture 0 candidates",
+      "parity_evidence": "16 opt-off fixture parity",
+      "max_compatibility": "candidate against MAX-derived sources, not authenticated production binary/weights",
+      "screen": null,
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "establish real activation rate on representative search before investing in Elo games",
+      "evidence": [
+        {
+          "path": "history-check-exemption-result.log",
+          "sha256": "114a202bcc2614b15e31b38669507e303a45f7db0c5c1782ea2b9279efaaaa2b"
+        },
+        {
+          "path": "history-check-parity.log",
+          "sha256": "f32b13b27957bba8df99e7de6dfd9c39ec8b3a410e16adcd8d617f7d1aac8e0e"
+        },
+        {
+          "path": "history-check-diagnostic.log",
+          "sha256": "27bde5bbe37f7fd836323f354e395cbe1b5dc5c429cf23cac30c4de8dd9cc9e2"
+        }
+      ],
+      "implementation_status": "implemented isolated default-off prototype; technically tested",
+      "decision": "DEFER_REAL_ACTIVATION_GATE",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci",
+          "test_n6_correctness",
+          "test_nnue_kb",
+          "test_nnue_mirror",
+          "test_tt_halfmove"
+        ],
+        "passed": 7,
+        "total": 7,
+        "activation": "seeded history fixture 14 candidates/14 probes/1 exemption; unseeded fixture 0 candidates",
+        "parity": "16 opt-off fixture parity"
+      },
+      "nps_measurements": null,
+      "provisional_elo_equivalent": null
+    },
+    {
+      "id": "ram-ttquiet",
+      "feature": "TTQuietHist",
+      "source_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe + private patch",
+      "cpu_test_suites_passed": 7,
+      "cpu_test_suites_total": 7,
+      "activation_evidence": "2373924 eligible legal TT rewards in 126/128 games, control zero",
+      "parity_evidence": "8 fixtures opt-off exact nodes/score/bestmove; 13 targeted tests in existing result",
+      "max_compatibility": "candidate against MAX-derived sources, not authenticated production binary/weights",
+      "screen": {
+        "games": 128,
+        "pairs": 64,
+        "wins": 47,
+        "draws": 30,
+        "losses": 46,
+        "unfinished": 5,
+        "score_bounds": [
+          0.484375,
+          0.5234375
+        ],
+        "pair_ci95": [
+          0.41796875,
+          0.58984375
+        ],
+        "eval": "classical"
+      },
+      "confirmed_production_elo_delta": null,
+      "confirmed_elo": false,
+      "admission": "research only; no champion change",
+      "next_gate": "neutral 128-game screen; do not scale without production weights or clear mechanism",
+      "evidence": [
+        {
+          "path": "tt-quiet-history/RESULT.log",
+          "sha256": "f0aa32c842a1141ca9d68085547661be20d169a4f9884e79bcab7973da7794cd"
+        },
+        {
+          "path": "tt-screen/result.json",
+          "sha256": "399e765af084f04f46bde0b511aaa2e70fc543e9978161b0a0321209d6f234d6"
+        },
+        {
+          "path": "tt-screen/validation.log",
+          "sha256": "b2c3fda3d844effa8149794a0a44f54f80316dd3ae282ce74dea0a26d18926b6"
+        }
+      ],
+      "implementation_status": "implemented isolated default-off prototype; technically tested; classical paired screen completed",
+      "decision": "DEFER_NEUTRAL_SCREEN",
+      "technical_tests": {
+        "suite_names": [
+          "test_search",
+          "test_perft",
+          "test_uci",
+          "test_n6_correctness",
+          "test_nnue_kb",
+          "test_nnue_mirror",
+          "test_tt_halfmove"
+        ],
+        "passed": 7,
+        "total": 7,
+        "activation": "2373924 eligible legal TT rewards in 126/128 games, control zero",
+        "parity": "8 fixtures opt-off exact nodes/score/bestmove; 13 targeted tests in existing result"
+      },
+      "nps_measurements": null,
+      "provisional_elo_equivalent": {
+        "metric": "logistic score equivalent; NOT confirmed Elo; classical evaluator",
+        "score_bound_mapping_elo": [
+          -10.86,
+          16.3
+        ],
+        "pair_ci95_mapping_elo": [
+          -57.52,
+          63.12
+        ],
+        "point_estimate_elo": null,
+        "censored_games": 5
+      }
+    }
+  ],
+  "codespaces_baseline": {
+    "scope": "separate baseline only; not feature-specific",
+    "test_suites_passed": 19,
+    "test_suites_total": 19,
+    "runtime_seconds": 280.94,
+    "evidence_status": "reported by project coordination; raw log not present in the central matrix workspace",
+    "source_ref": null
+  }
+}

@@ -1,0 +1,144 @@
+# DRAFT: create/use only the private, isolated branch named below.
+# No automatic triggers, paid features, uploads of source/weights, training or deployment.
+version: 2.1
+
+parameters:
+  run_cloud_tests:
+    type: boolean
+    default: false
+  expected_sha:
+    type: string
+    default: ""
+
+jobs:
+  bounded-cpp-regression:
+    docker:
+      # First run must confirm tool availability; no apt/pip/network fallback.
+      - image: mcr.microsoft.com/devcontainers/cpp:ubuntu24.04
+    resource_class: medium
+    working_directory: ~/blackthink-ci
+    environment:
+      EXPECTED_SHA: << pipeline.parameters.expected_sha >>
+      MAX_BASE_SHA: "39f631be163c849088ffe4aa9b77fdf59b7fd0fe"
+      GIT_TERMINAL_PROMPT: "0"
+      CMAKE_BUILD_PARALLEL_LEVEL: "2"
+      LC_ALL: C
+    steps:
+      - checkout:
+          method: blobless
+      - run:
+          name: Pinned C++20 build and bounded regression (aggregate output only)
+          no_output_timeout: 15m
+          shell: /bin/bash -eo pipefail
+          command: |
+            set -u
+            umask 077
+            # Only this fresh, external summary directory becomes an artifact.
+            report=/tmp/bt-ci-summary
+            mkdir -m 700 "$report"
+            receipt="$report/results.txt"
+            printf 'kind=bounded-cpp-regression\n' > "$receipt"
+            printf 'resource_class=medium\nmodel_weights=none_external\n' >> "$receipt"
+            trap 'rc=$?; printf "exit_code=%s\n" "$rc" >> "$receipt"; cat "$receipt"; exit "$rc"' EXIT
+            stage() { printf '%s\n' "$1" >> "$receipt"; }
+            actual="$(git rev-parse HEAD)"
+            [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+            [[ "$actual" == "$EXPECTED_SHA" && "$actual" == "$CIRCLE_SHA1" ]]
+            git merge-base --is-ancestor "$MAX_BASE_SHA" "$actual"
+            [[ -z "$(git status --porcelain --untracked-files=normal)" ]]
+            printf 'source_sha=%s\nmax_ancestor_sha=%s\n' "$actual" "$MAX_BASE_SHA" >> "$receipt"
+            stage source_pin=PASS
+
+            for tool in git cmake ctest c++ python3 timeout sha256sum; do
+              if ! command -v "$tool" >/dev/null 2>&1; then
+                stage "preflight=FAIL_missing_$tool"
+                exit 2
+              fi
+            done
+            printf 'arch=%s\n' "$(uname -m)" >> "$receipt"
+            [[ "$(uname -m)" == x86_64 ]] || { stage preflight=FAIL_arch; exit 2; }
+            if grep -q -w avx2 /proc/cpuinfo; then stage avx2=present; else stage avx2=absent; fi
+            cmake --version | sed -n '1p' >> "$receipt"
+            c++ --version | sed -n '1p' >> "$receipt"
+            python3 --version >> "$receipt"
+            stage preflight=PASS
+
+            # Build outside checkout, ephemeral and not uploaded. No remote dependencies.
+            scratch="$(mktemp -d /tmp/bt-ci-build.XXXXXX)"
+            build="$scratch/build"
+            targets=(blackthink test_perft test_search test_uci test_futility_check test_n6_correctness test_nnue_kb test_nnue_mirror test_tt_halfmove)
+            tests='^(perft|search|uci|futility_check|n6_correctness|nnue_kb|nnue_mirror|tt_halfmove)$'
+            stage configure=START
+            if ! timeout -k 10s 120s cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release -DBT_ENABLE_RESOURCE_TESTS=OFF -DFETCHCONTENT_FULLY_DISCONNECTED=ON >"$scratch/configure.log" 2>&1; then
+              stage configure=FAIL
+              exit 3
+            fi
+            stage configure=PASS
+            stage build=START
+            if ! timeout -k 10s 420s cmake --build "$build" --parallel 2 --target "${targets[@]}" >"$scratch/build.log" 2>&1; then
+              stage build=FAIL
+              exit 4
+            fi
+            stage build=PASS
+            printf 'engine_sha256=%s\n' "$(sha256sum "$build/blackthink" | awk '{print $1}')" >> "$receipt"
+            # Verify selected tests exist, and run sequentially for isolation.
+            ctest --test-dir "$build" -N --show-only=json-v1 -R "$tests" >"$scratch/selected.json"
+            if ! python3 - "$scratch/selected.json" >> "$receipt" <<'PY'
+            import json,sys
+            wanted={"perft","search","uci","futility_check","n6_correctness","nnue_kb","nnue_mirror","tt_halfmove"}
+            actual=[x["name"] for x in json.load(open(sys.argv[1]))["tests"]]
+            assert len(actual)==len(wanted) and set(actual)==wanted, "Test inventory mismatch"
+            print("selected_test_count="+str(len(actual)))
+            PY
+            then
+              stage select=FAIL
+              exit 5
+            fi
+            stage select=PASS
+            stage tests=START
+            set +e
+            timeout -k 10s 240s ctest --test-dir "$build" --parallel 1 --timeout 90 -R "$tests" --output-junit "$scratch/test-results.xml" >"$scratch/ctest.log" 2>&1
+            test_rc=$?
+            set -e
+            # Parse names/status/duration only. No raw stdout, fixtures, stack traces or XML uploaded.
+            if ! python3 - "$scratch/test-results.xml" >> "$receipt" <<'PY'
+            import sys,xml.etree.ElementTree as ET
+            wanted={"perft","search","uci","futility_check","n6_correctness","nnue_kb","nnue_mirror","tt_halfmove"}
+            if not __import__("os").path.isfile(sys.argv[1]):
+                print("test_report=missing")
+                sys.exit(1)
+            rows=ET.parse(sys.argv[1]).getroot().findall(".//testcase")
+            names=[r.get("name") for r in rows]
+            assert len(names)==len(wanted) and set(names)==wanted, "Incomplete/unexpected test inventory"
+            failed=0
+            for r in sorted(rows,key=lambda a:a.get("name")):
+                status="FAIL" if any(r.find(x) is not None for x in ("failure","error","skipped")) or r.get("status")=="notrun" else "PASS"
+                failed+=status=="FAIL"
+                print("test="+r.get("name")+" status="+status+" seconds="+str(round(float(r.get("time","0")),3)))
+            print("test_passed="+str(len(rows)-failed))
+            print("test_failed="+str(failed))
+            sys.exit(bool(failed))
+            PY
+            then
+              stage tests=FAIL
+              exit 6
+            fi
+            [[ "$test_rc" -eq 0 ]] || { stage tests=FAIL; exit 6; }
+            stage tests=PASS
+            stage result=PASS
+      - store_artifacts:
+          path: /tmp/bt-ci-summary/results.txt
+          destination: regression-summary.txt
+
+workflows:
+  cloud-tests-explicit-only:
+    when:
+      and:
+        - << pipeline.parameters.run_cloud_tests >>
+        - equal: [ "api", << pipeline.trigger.type >> ]
+        - equal: [ "dot/cloud-ci-regression-20261223", << pipeline.git.branch >> ]
+        - not:
+            equal: [ "", << pipeline.parameters.expected_sha >> ]
+        - equal: [ << pipeline.parameters.expected_sha >>, << pipeline.git.revision >> ]
+    jobs:
+      - bounded-cpp-regression

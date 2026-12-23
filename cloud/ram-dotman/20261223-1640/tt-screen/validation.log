@@ -1,0 +1,42 @@
+python-chess 1.11.2: 17609 moves validated, 128 games, 64 unique pair FENs, all termination claims consistent, overruns=0, terms=Counter({'mate': 93, 'threefold': 20, 'insufficient': 6, 'cap': 5, '50move': 4})
+{
+  "games": 128,
+  "pairs": 64,
+  "wins": 47,
+  "draws": 30,
+  "losses": 46,
+  "unfinished": 5,
+  "pair_score_bounds": [
+    0.484375,
+    0.5234375
+  ],
+  "pair_bootstrap_95_ci_conservative": [
+    0.41796875,
+    0.58984375
+  ],
+  "pair_bootstrap_seed": 2026122320,
+  "pair_bootstrap_resamples": 100000,
+  "opening_seed": 2026122319,
+  "moves_verified": 17609,
+  "node_budget": 5000,
+  "max_post_opening_plies": 300,
+  "candidate_rewards": 2373924,
+  "control_rewards": 0,
+  "candidate_reward_games": 126,
+  "candidate_nodes": 43585582,
+  "control_nodes": 43566660,
+  "termination_counts": {
+    "mate": 93,
+    "threefold": 20,
+    "insufficient": 6,
+    "50move": 4,
+    "cap": 5
+  },
+  "node_overruns": 0,
+  "other_screen_exact_opening_overlap": 0,
+  "historical_train_holdout_overlap": "unknown; inventories inaccessible",
+  "evaluator": "same classical evaluation; no champion weights",
+  "inference": "screen only; no confirmed Elo gain",
+  "significant_positive_screen": false,
+  "significant_negative_screen": false
+}

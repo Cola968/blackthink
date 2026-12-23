@@ -1,0 +1,16 @@
+classical pair=1 max_nps=1393635 reuse_nps=1144824 change_pct=-17.85
+classical pair=2 max_nps=1730105 reuse_nps=1408835 change_pct=-18.57
+classical pair=3 max_nps=1571856 reuse_nps=1814694 change_pct=15.45
+classical pair=4 max_nps=2287104 reuse_nps=1919085 change_pct=-16.09
+classical pair=5 max_nps=1935842 reuse_nps=1920806 change_pct=-0.78
+classical pair=6 max_nps=1882133 reuse_nps=1786298 change_pct=-5.09
+classical pair=7 max_nps=1476948 reuse_nps=1523527 change_pct=3.15
+classical aggregate: paired_median_change=-5.092% percentile_bootstrap95=[-17.853%,3.154%]; median max NPS=1730105 reuse NPS=1786298; activation=564620 hits/1800000 nodes; 7*12/12 parity all.
+synthetic pair=1 max_nps=1307254 reuse_nps=1404258 change_pct=7.42
+synthetic pair=2 max_nps=1086050 reuse_nps=1359719 change_pct=25.20
+synthetic pair=3 max_nps=1336566 reuse_nps=1495349 change_pct=11.88
+synthetic pair=4 max_nps=1440240 reuse_nps=1354450 change_pct=-5.96
+synthetic pair=5 max_nps=1429934 reuse_nps=1241578 change_pct=-13.17
+synthetic pair=6 max_nps=1201366 reuse_nps=1109323 change_pct=-7.66
+synthetic pair=7 max_nps=1293323 reuse_nps=1367757 change_pct=5.76
+synthetic aggregate: paired_median_change=5.755% percentile_bootstrap95=[-7.662%,11.880%]; median max NPS=1307254 reuse NPS=1359719; activation=1443169 hits/1800000 nodes; 7*12/12 parity all.

@@ -1,0 +1,1 @@
+python-chess 1.11.2: 3893 moves validated, 32 games, 16 unique pair FENs, all termination claims consistent, overruns=0, terms=Counter({'mate': 26, '50move': 3, 'threefold': 2, 'insufficient': 1})

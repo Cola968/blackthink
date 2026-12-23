@@ -81,7 +81,7 @@ The candidates are on distinct branches and should be built and tested separatel
 
 ## MAX-A2 Search Synergy Campaign — staged, resource-gated
 
-MAX-A2 remains the frozen baseline for this campaign. The current source exposes the relevant controls in `SearchParams` / UCI (including `PawnHist`, `LmrHist`, `HistPrune`, `CorrHist`, `RFPImproving`, `NmpEvalR`, `ContHist`, `Singular`, `IIR`, `TM07`, and `NodeTM`). The **exact MAX-A2 UCI configuration has not yet been supplied in the current record**, so no candidate manifest should be run until Claude provides it and confirms which factors are already active.
+MAX-A2 remains the frozen baseline. Claude's handoff now gives the exact active UCI state: `PawnHist=1 ContHist=1 CaptHist=1 BadCaptOrder=2 IIR=1 TTEval=2 Razor=1 LmrAdapt=1 LmrHist=1 HistPrune=1 FutLmr=1 Threads=1 Hash=64`; all other options stay at the frozen binary defaults unless one declared factor is toggled. Network SHA-256: `49aef5912e8801ee738cb8a99f809ff11500dcd597244f4df16d8ccd036cdd22`; source `39f631be`; binary SHA-256 `ee56e54bbe76c1f968a939f89897ab787de0a01bb2d3ae6f026f0f01dc4af02e`. This fixes the previous missing-config blocker. A candidate manifest can now be frozen, but no run is allowed until temperature monitoring and the CPU lease are restored.
 
 ### Staged experiments
 
@@ -99,7 +99,7 @@ MAX-A2 remains the frozen baseline for this campaign. The current source exposes
 - Each screen uses a fresh development opening set, paired color reversal, identical network/binary conditions except the declared factor, fixed-node budget and explicit activity evidence.
 - A successful screen only queues an independent time-control confirmation. Do not add Elo estimates from separate arms. Record pair/game counts, pentanomial, Elo/CI or SPRT/LLR, forfeits, NPS, nodes, completed depth, compiler/flags, network SHA and resource lease.
 - The calibration/Holdout set remains excluded from tuning and opening selection.
-- CPU resources requested in Issue #48 remain sequential: NNUE-Push, SEE-Reuse, PawnHistSearch. No slot has been granted in the available record; all local jobs remain NOT RUN.
+- CPU requests remain sequential: NNUE-Push, SEE-Reuse, PawnHistSearch. The restart report voided prior slots; MSI temperature telemetry was lost, so no slot is active or safe. See latest `docs/coordination/RESUME-20261223.md`.
 
 
 

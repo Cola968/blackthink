@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """End-to-end CPU smoke of tools/kaggle_h512_ab.py on synthetic packs: filtering, common validation, equal rows, train, export."""
-import hashlib, json, random, sys, tempfile, unittest
+import hashlib, json, os, random, sys, tempfile, unittest
 from pathlib import Path
 import chess
 import numpy as np
@@ -33,6 +33,10 @@ def pack(path, boards, split):
         files=[dict(file='x.btd', split=split, rows=len(boards), sha256=hashlib.sha256(data).hexdigest())])))
 
 
+# BT_DEVICE=cuda runs the same checks on a GPU (Kaggle); the default is CPU
+DEVICE = ['--device', 'cuda', '--owner-approved-gpu'] if os.environ.get('BT_DEVICE') == 'cuda' else []
+
+
 class AB(unittest.TestCase):
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as t:
@@ -50,7 +54,7 @@ class AB(unittest.TestCase):
             (h / 'manifest.json').write_text(json.dumps(dict(version=hm.VERSION, tiers=files)))
             args = ['--arm', f'A={t / "a"}', '--arm', f'B={t / "b"}', '--eval-pack', str(t / 'eval'), '--holdout', str(h),
                     '--out', str(t / 'out'), '--epochs', '1', '--hidden', '32', '--batch', '64']
-            ab.main(args)
+            ab.main(args + DEVICE)
             s = json.loads((t / 'out/summary.json').read_text())
             self.assertEqual(s['data']['arms']['A']['removed_holdout'], 10)
             self.assertEqual(s['data']['arms']['A']['removed_validation_overlap'], 1)
@@ -64,7 +68,7 @@ class AB(unittest.TestCase):
             parent = t / 'out/run-A-s6/checkpoint.pt'
             v4.main(['--parent', str(parent), '--out', str(t / 'init/checkpoint.pt'), '--hidden', '48'])
             ab.main(args[:1] + [f'ctl={t / "a"}', '--arm', f'wide={t / "a"}'] + args[4:-4] + ['--epochs', '1', '--batch', '64',
-                    '--out', str(t / 'out2'), '--arm-model', f'ctl=32:{parent}', '--arm-model', f'wide=48:{t / "init/checkpoint.pt"}'])
+                    '--out', str(t / 'out2'), '--arm-model', f'ctl=32:{parent}', '--arm-model', f'wide=48:{t / "init/checkpoint.pt"}'] + DEVICE)
             s2 = json.loads((t / 'out2/summary.json').read_text())
             self.assertEqual([s2['recipe']['models'][k]['hidden'] for k in ('ctl', 'wide')], [32, 48])
             self.assertEqual(s2['status'], 'RESEARCH_ONLY')

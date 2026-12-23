@@ -36,6 +36,8 @@ Im Repo liegen ältere, teils abweichende Zahlen (`ram-dotman/…` @ `a192b5a2`,
 | H512-A/B-Läufer für Kaggle (nur CPU-Smoke mit synthetischen Daten) | ebd.: `tools/kaggle_h512_ab.py` |
 
 Neu erkannt: `tools/nnue_train_fast.py` (Trainer von H768 v2/V3) liegt **auf keinem Branch** → nur lokal, Ergänzung zu Abschnitt 9.
+**Freigabe des Besitzers (23.12.):** Mit gegen Stufe A+B geprüften Daten darf Ram trainieren, vergleichen und testen. Alles ist `RESEARCH_ONLY`, keine Beförderung; nach Rückkehr des PCs Vollprüfung mit `tools/holdout_recheck.py`, bei Überschneidung bereinigen und wiederholen. An Ram gemeldet (Issue #57, 8002297231; GPU-Anfrage 8002802210, Antwort offen).
+Stand der Cloud-Arbeit: Nachprüfwerkzeug, H768-v4-Weg, F2/F6/F7-Korrekturen auf `claude/research-nnue-20261223`; MAX-A2 bis H1024 und schnellerer Zeilenkern auf `claude/research-max-h1024-20261223`. A/B mit echten kleinen Daten läuft in der Cloud (noch ohne Ergebnis).
 Manifest fertig und an Ram gemeldet (Issue #57, Kommentar 8002053515): Stufe A 1 716 696, Stufe B 766 983 kanonische Stellungen; **Teilabdeckung**. Ob teilgeprüfte Packs produktiv trainiert werden dürfen, entscheidet der Besitzer (offen).
 F5 offen (im A/B-Läufer abgefangen), F6 behoben (Forschungsbranch), F7 offen.
 

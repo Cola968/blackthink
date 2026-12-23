@@ -130,7 +130,7 @@ def main(argv=None):
     p.add_argument('recipe', type=Path); p.add_argument('work', type=Path)
     p.add_argument('--only', nargs='*'); p.add_argument('--no-match', action='store_true'); p.add_argument('--threads', type=int, default=4)
     a = p.parse_args(argv)
-    recipe = json.loads(a.recipe.read_text())
+    recipe = json.loads(os.path.expandvars(a.recipe.read_text()))   # $VARS in the recipe: data locations
     work = a.work
     for d in ('packs', 'runs', 'nets', 'match'):
         (work / d).mkdir(parents=True, exist_ok=True)

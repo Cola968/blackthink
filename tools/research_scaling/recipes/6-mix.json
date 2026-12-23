@@ -1,0 +1,96 @@
+{
+ "engine": "$ENGINE",
+ "validation": "$VAL",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "visits": 16000000
+ },
+ "arms": {
+  "old": {
+   "sources": [
+    [
+     "$OLD_N2/train-*.btd",
+     900000
+    ],
+    [
+     "$OLD_N3/train-*.btd",
+     700000
+    ]
+   ]
+  },
+  "new": {
+   "sources": [
+    [
+     "$R40/part-*.btd",
+     500000
+    ]
+   ]
+  },
+  "mix": {
+   "sources": [
+    [
+     "$OLD_N2/train-*.btd",
+     900000
+    ],
+    [
+     "$OLD_N3/train-*.btd",
+     700000
+    ],
+    [
+     "$R40/part-*.btd",
+     500000
+    ]
+   ]
+  },
+  "pre-old-ft-new": {
+   "sources": [
+    [
+     "$R40/part-*.btd",
+     500000
+    ]
+   ],
+   "init": "old",
+   "lr": 0.0002,
+   "visits": 4000000
+  }
+ },
+ "matches": [
+  [
+   "mix",
+   "new",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "pre-old-ft-new",
+   "new",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "pre-old-ft-new",
+   "mix",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "new",
+   "old",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ]
+ ]
+}

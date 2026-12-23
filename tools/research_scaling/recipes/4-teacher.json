@@ -1,0 +1,81 @@
+{
+ "engine": "$ENGINE",
+ "validation": "$VAL",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "visits": 16000000
+ },
+ "arms": {
+  "t2k": {
+   "sources": [
+    [
+     "$R40/old-*.btd",
+     500000
+    ]
+   ]
+  },
+  "t10k": {
+   "sources": [
+    [
+     "$R10/part-*.btd",
+     500000
+    ]
+   ]
+  },
+  "t40k": {
+   "sources": [
+    [
+     "$R40/part-*.btd",
+     500000
+    ]
+   ]
+  },
+  "n4000": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     4000000
+    ]
+   ]
+  }
+ },
+ "matches": [
+  [
+   "t10k",
+   "t2k",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "t40k",
+   "t10k",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "t40k",
+   "t2k",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "n4000",
+   "t40k",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ]
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "engine": "$ENGINE",
+ "validation": "$VAL",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "visits": 16000000
+ },
+ "arms": {
+  "h512-n500": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     500000
+    ]
+   ],
+   "hidden": 512
+  },
+  "h512-n4000": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     4000000
+    ]
+   ],
+   "hidden": 512
+  },
+  "h768-n500": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     500000
+    ]
+   ],
+   "hidden": 768
+  },
+  "h768-n4000": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     4000000
+    ]
+   ],
+   "hidden": 768
+  }
+ },
+ "matches": [
+  [
+   "h768-n500",
+   "h512-n500",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "h768-n4000",
+   "h512-n4000",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "h768-n500",
+   "h512-n500",
+   {
+    "nodes": 5000,
+    "pairs": 600,
+    "tc": "10+0.1"
+   }
+  ],
+  [
+   "h768-n4000",
+   "h512-n4000",
+   {
+    "nodes": 5000,
+    "pairs": 600,
+    "tc": "10+0.1"
+   }
+  ]
+ ]
+}

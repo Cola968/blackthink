@@ -1,0 +1,84 @@
+{
+ "engine": "$ENGINE",
+ "validation": "$VAL",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "visits": 16000000
+ },
+ "arms": {
+  "n1000": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ]
+  },
+  "n1000-e4": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "visits": 4000000
+  },
+  "n1000-e64": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "visits": 64000000
+  },
+  "n500": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     500000
+    ]
+   ]
+  },
+  "dense500": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     500000
+    ]
+   ],
+   "select": "dense"
+  }
+ },
+ "matches": [
+  [
+   "n1000",
+   "n1000-e4",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "n1000-e64",
+   "n1000",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ],
+  [
+   "n500",
+   "dense500",
+   {
+    "nodes": 5000,
+    "pairs": 1000
+   }
+  ]
+ ]
+}

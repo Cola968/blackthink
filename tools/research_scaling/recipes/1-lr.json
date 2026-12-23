@@ -1,0 +1,41 @@
+{
+ "engine": "$ENGINE",
+ "validation": "$VAL",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "seeds": [
+   1
+  ],
+  "visits": 16000000
+ },
+ "arms": {
+  "lr05": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "lr": 0.0005
+  },
+  "lr10": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "lr": 0.001
+  },
+  "lr20": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "lr": 0.002
+  }
+ },
+ "matches": []
+}

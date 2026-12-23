@@ -18,6 +18,7 @@ with Lease(R, 'cpu_fixed', units=conc, owner='match-df', note=f'DataForge {arm} 
 if not r: raise SystemExit(1)
 P.L(f'{arm} vs A fixed: {r["line"]}'); m = re.search(r'\[([+-][\d.]+), ', r['line'])
 if m and float(m[1]) > 0:
+    while pl.ps("@(Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python' -and $_.CommandLine -match 'n7_v3_tests' }).Count") not in ('0', ''): time.sleep(60)   # no CPU load beside a time-control match
     with Lease(R, 'cpu_tc', owner='claude-df-tc', note=f'DataForge {arm} vs A TC', max_hold=10 * 3600, timeout=24 * 3600):
         r = pl.sprt(D, 'tc10', spec, ['--tc', '10+0.1', '--elo0', '0', '--elo1', '5'], D / 'open-tc.txt', 1000, 2 if silent else 8, guard=False)
     if not r: raise SystemExit(1)

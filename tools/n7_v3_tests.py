@@ -262,7 +262,7 @@ def test_h512():
         with torch.no_grad():
             tgt = nt.targets(d, 0.0)
             base = float(((torch.sigmoid(net(d['f_stm'], d['f_nstm'], d['bucket'])) - tgt) ** 2).mean())
-            fl = net(d['f_stm'], d['f_nstm'], d['bucket'], qat=False); qu = net(d['f_stm'], d['f_nstm'], d['bucket'], qat=True)
+            raw = net_of(s); fl = raw(d['f_stm'], d['f_nstm'], d['bucket'], qat=False); qu = raw(d['f_stm'], d['f_nstm'], d['bucket'], qat=True)
         ablation = {}
         order = torch.argsort(var)
         for k in (8, 32, 64, 128):

@@ -1,0 +1,60 @@
+name: Blackthink private CPU acceptance (bounded pilot)
+# No run on workflow installation. Only an explicit START file commit on this branch.
+on:
+  push:
+    branches: [codex/cloud-cpu-pilot-20261223]
+    paths: ['.github/cloud-run/START']
+permissions:
+  contents: read
+concurrency:
+  group: blackthink-private-cloud-pilot
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - name: max-a2
+            sha: 39f631be163c849088ffe4aa9b77fdf59b7fd0fe
+          - name: nnue-push
+            sha: 46d034e26abd55d5cb9bc61fc87293ffc8556acf
+          - name: see-reuse
+            sha: 09e10b821dccef7f7b9fe1550bcf2bda27f10be7
+          - name: pawn-history
+            sha: 7b303a8e428b998b795f2d344d64f77225c114e2
+          - name: capture-lmr
+            sha: a44054adfdde90ab01ade242a54ba242d6c1a28c
+    steps:
+      - name: Checkout pinned candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Record environment
+        run: |
+          git rev-parse HEAD
+          g++ --version
+          lscpu
+      - name: Build (resource tests disabled)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBT_ENABLE_RESOURCE_TESTS=OFF -DCMAKE_CXX_FLAGS=-march=native
+          cmake --build build --parallel 2
+      - name: Acceptance (no matches, data production or training)
+        run: |
+          ulimit -s 65536
+          ctest --test-dir build -N
+          ctest --test-dir build --output-on-failure --timeout 120 -E '^see$'
+      - name: Smoke bench (synthetic network, not strength)
+        if: success()
+        run: |
+          ulimit -s 65536
+          build/gen_testnet build/synthetic.bnn 512 123
+          sha256sum build/blackthink build/synthetic.bnn
+          build/blackthink bench 5 build/synthetic.bnn
+          echo 'Acceptance only; no Elo or CCRL estimate. NPS is not comparable across runner hosts.' >> "$GITHUB_STEP_SUMMARY"

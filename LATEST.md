@@ -2,13 +2,13 @@
 
 This file is the entry point for the newest measurements. The results are NOT on `main`.
 
-## STOPPED for a PC restart (2026-12-23, about 11:15)
+## PAUSED since 2026-12-23 about 12:30 (continues in about 5 days)
 
-- State, open points and resume steps: branch `claude/n6-nnue-repair`, `docs/coordination/RESUME-20261223.md` (commit `df6bf1f1`)
-- Codex: `docs/coordination/CLAUDE-TO-CODEX-20261223.md`; no local jobs until the user releases them again.
+- State and resume steps: branch `claude/n6-nnue-repair`, `docs/coordination/RESUME-20261223.md` (commit `d7a15bb0`)
 - DataForge B vs A (fixed 25k, 2000 games): +1.9 Elo [-8.2, +12.0], no advantage shown. C interrupted, D not started.
-- Label pilot (error vs 200k-node search, 20,000 positions): stored 2.5k labels 0.00318, 10k 0.00202, 40k 0.00089. Not playing strength.
-- CPU ran at 88-93 C under load: check cooling first.
+- H768 best vs H512 best (fixed 25k, 2000 games): -3.1 Elo [-13.1, +6.8]; H768 about 6.6 % slower.
+- Label pilot (error vs 200k-node search): stored 2.5k labels 0.00318, 10k 0.00202, 40k 0.00089. Not playing strength.
+- No Elo gain from the work of 2026-12-23 is demonstrated.
 
 ## H768 priority tests 2026-12-23
 

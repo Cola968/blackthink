@@ -1,0 +1,17 @@
+{
+ "arms": {
+  "lr05-s1": {
+   "last": "epoch 16/16: val_loss 0.002678 (step 1952, 623 s)",
+   "run": "lr05-s1"
+  },
+  "lr10-s1": {
+   "last": "epoch 16/16: val_loss 0.002579 (step 1952, 623 s)",
+   "run": "lr10-s1"
+  },
+  "lr20-s1": {
+   "last": "epoch 16/16: val_loss 0.002669 (step 1952, 408 s)",
+   "run": "lr20-s1"
+  }
+ },
+ "matches": []
+}

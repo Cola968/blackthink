@@ -220,7 +220,7 @@ class Search {
   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
-  std::uint64_t see_reuse_hits_ = 0;
+  mutable std::uint64_t see_reuse_hits_ = 0;  // opt-in diagnostic counter touched by const score_moves
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};

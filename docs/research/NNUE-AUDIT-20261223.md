@@ -5,7 +5,8 @@ Branch `claude/research-nnue-20261223` (Basis `claude/n6-nnue-repair` @ d7a15bb0
 ## Umfang
 
 - **Gelesen:** `src/nnue.{hpp,cpp}`, `src/evaluator.cpp` (beide Linien, als Diff), EvalFile-Pfad in `src/uci.cpp`, `tools/nnue_train.py`, Teile von `tools/nnue_export.py` und `tools/nnue_pack.py`, `n6_stream_data.py`, `n6_wdl_policy.py`, `n7_overfit.py`, `n6_widen_nnue.py`, `n7_fold_virtual.py`, `n7_arch_check.py`, `n7_h768v2.py`, `n7_v3_tests.py`, `n7_autopilot.py`.
-- **Nicht geprüft:** `nnue_data.py`, `nnue_rescore.py`, C++-Selbstspiel-Datenerzeugung, C++-NNUE-Tests, Suchcode. Die C++-Engine wurde hier weder gebaut noch ausgeführt.
+- **Nicht geprüft:** `nnue_data.py`, `nnue_rescore.py`, C++-Selbstspiel-Datenerzeugung, C++-NNUE-Tests, Suchcode. Such- und übrige C++-Tests liefen nicht.
+- **Ausgeführt (Linux, dieser Branch):** CTest `nnue`, `nnue_kb`, `nnue_train` (mit Engine), `uci`, `n6_widen`, `n6_stream_data` 6/6 bestanden; dazu die neuen Python-Tests.
 - **Nicht prüfbar:** `tools/nnue_train_fast.py` liegt auf keinem Branch. Mit ihm liefen H768 v2 und die V3-Planung. Ob er sich im Rechenweg von `nnue_train.py` unterscheidet, ist offen.
 
 ## Befunde
@@ -21,7 +22,7 @@ Branch `claude/research-nnue-20261223` (Basis `claude/n6-nnue-repair` @ d7a15bb0
 | A7 | `ChunkShuffle` mischt zusammenhängende Blöcke. In einem nach Generationen geordneten Pool sind aufeinanderfolgende Batches dadurch gleichartig. | `n6_stream_data.py` | Beobachtung; Wirkung ungemessen |
 | A8 | Resume zählt doppelte Val-Zeilen in `metrics.jsonl` (Abbruch zwischen Log und Checkpoint) im Overfit-Monitor doppelt. | `nnue_train.py` | gering, offen |
 
-Beim Lesen von Lader, Quantisierung und Inferenzkernen in `nnue.cpp` fiel kein Rechenfehler auf. Das ersetzt nicht die C++-Tests, die hier nicht liefen.
+Beim Lesen von Lader, Quantisierung und Inferenzkernen in `nnue.cpp` fiel kein Rechenfehler auf. Die NNUE-C++-Tests bestehen.
 
 ## H768
 

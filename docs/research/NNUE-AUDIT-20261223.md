@@ -76,3 +76,10 @@ Getestet wurde der Ablauf nur auf der CPU mit synthetischen Mini-Packs, nicht au
 | 5 | Zeilenkern (neu) | klein (erwartet, ungemessen) | keine | Kern 2,3-fach, gesamt offen |
 | 6 | H768/H1024 (A1, V4) | unbekannt; v2 ohne gezeigten Vorteil | keine | H768-Kerne rund 1,5-mal so teuer wie H512 |
 | 7 | A3, A5, A8 | keine | gering | keine |
+
+## Nachtrag 2: Messungen in der Cloud (alles technisch, keine Stärkeaussage)
+
+- **Neuer Befund A9, behoben:** `nnue_data.py generate` hatte als Standard `--sample-every 4`; dann steht in jeder Zeile dieselbe Seite am Zug (schon in `docs/V0.5/N1-RESULTS.md` notiert). Standard jetzt 5. Die neueren Pipelines übergeben 1 oder 3 und waren nicht betroffen.
+- **A/B-Probelauf** (31 135 Trainingszeilen je Arm, 2 782 Val.-Zeilen mit 100k-Knoten-Label, klassischer Lehrer, nur Weiß am Zug, 10 Epochen): Val-Verlust 1000 Knoten 0,01836 / 0,01898, 16000 Knoten 0,01846 / 0,01940 (Seed 6 / 7). Kein Unterschied erkennbar; die Seed-Streuung ist größer als der Armunterschied. Der Lauf belegt nur, dass der Ablauf mit echten Daten funktioniert.
+- **H768-V4-Weg:** Aufweitung des eben trainierten H512-Netzes, Training, Export; MAX-Research-Engine lädt das Netz, Bewertung auf 5 Stellungen identisch zu Python (13, 83, 41, 81, −4).
+- **Tempo (Korrektur zu Rang 5):** Bei H512 mit 1,5 Mio. Knoten sind Knotenzahl und Züge identisch zur Basis. Median kNPS in 9 Durchgängen: Basis 1311, nur breit 1224, breit + gekachelt 1231 (Streuung je rund ±15 %). Der schnellere Kern bringt **in der Suche nichts Messbares**. Ob die Breitenerweiterung einige Prozent kostet, ist auf dieser Maschine nicht entscheidbar und vor Matches nachzumessen.

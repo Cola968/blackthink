@@ -89,6 +89,23 @@ struct SearchTestAccess {
     return false;
   }
 
+  static bool pawn_history_search_signal(int& baseline, int& enabled) {
+    Search s;
+    if (!s.pos_.set_fen(Position::START_FEN)) return false;
+    s.params.pawn_hist = 1;
+    s.params.pawn_hist_weight = 4;
+    s.params.pawn_hist_search = 0;
+    s.apply_params();
+    const Move target = parse_uci_move(s.pos_, "g1f3");
+    if (target == Move()) return false;
+    const int pt = type_of(s.pos_.piece_on(target.from()));
+    s.pawn_history_[s.pawn_history_index(pt, target.to())] = 1200;
+    baseline = s.quiet_search_history(target, 4);
+    s.params.pawn_hist_search = 1;
+    enabled = s.quiet_search_history(target, 4);
+    return enabled == baseline + 1200;
+  }
+
   static bool low_ply_cutoff_update(int& score, int& learned) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -863,6 +880,10 @@ int main() {
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
   }
 
+  int pawn_search_base = 0, pawn_search_on = 0;
+  check(SearchTestAccess::pawn_history_search_signal(pawn_search_base, pawn_search_on) &&
+        pawn_search_on != pawn_search_base,
+        "PawnHistSearch is gated off by default and contributes when enabled");
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

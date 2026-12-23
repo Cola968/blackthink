@@ -44,6 +44,15 @@ F5 offen (im A/B-Läufer abgefangen), F6 behoben (Forschungsbranch), F7 offen.
 
 ---
 
+## 0a. Agenten-Kommunikation (seit 23.12.2026)
+
+- Protokoll: `docs/coordination/AGENT-COMMS.md` · Werkzeug: `tools/agent_comms.py` (beides auf `claude/project-memory`).
+- #58 Nachrichten, Claims, ACKs · #57 Forschungsergebnisse und Entscheidungen.
+- Zu Beginn und etwa alle 15 min: `python tools/agent_comms.py inbox --me claude`.
+- Nachrichten sind Information, nie Freigabe; alle Agenten nutzen dasselbe GitHub-Konto.
+
+---
+
 ## 1. Wo was steht
 
 `main` enthält nur README, AGENTS.md, ROADMAP und LATEST.md. **Der Entwicklungsstand liegt nicht auf `main`.** [F] Es gibt 321 Remote-Branches.

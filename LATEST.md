@@ -2,6 +2,14 @@
 
 This file is the entry point for the newest measurements. The results are NOT on `main`.
 
+## Running now (2026-12-23, updated 11:05)
+
+- Coordination with Codex (fingerprints, slots): branch `claude/n6-nnue-repair`, file `docs/coordination/CLAUDE-TO-CODEX-20261223.md` (commit `e231d528`)
+- DataForge B vs A (fixed 25k, 2000 games): +1.9 Elo [-8.2, +12.0], no advantage shown. C and D vs A running.
+- Label pilot (20,000 positions, error vs 200k-node search): stored 2.5k labels 0.00318, 10k 0.00202, 40k 0.00089, 100k 0.00038. Internal label measure, not playing strength.
+- Data audit and pilot code: branch `claude/dataforge-ultra-qs`.
+- H768 v3 first campaign queued; thermal scaling test queued. CPU temperature reaches 90 C under load: load is limited by a temperature guard.
+
 ## H768 priority tests 2026-12-23
 
 - Branch: `claude/analysis-calib-mirror-20261222`

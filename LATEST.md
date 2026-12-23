@@ -2,6 +2,18 @@
 
 This file is the entry point for the newest measurements. The results are NOT on `main`.
 
+## H768 priority tests 2026-12-23
+
+- Branch: `claude/analysis-calib-mirror-20261222`
+- Commit: `518b592eb3c457f1cdf78812e0d9c5b9bac6b547`
+- Folder: `analysis/h768-20261223/`
+- Read: `H768-BERICHT.md`
+
+- best768-vs-best512-fixed: pairs 1000 games 2000  W/D/L 452/1078/470  penta [41, 261, 427, 217, 54]  Elo -3.1 [-13.1, +6.8]  LLR -1.09 (-2.94, 2.94)  forfeits c/b 0/0
+- best768-vs-final768: pairs  600 games 1200  W/D/L 299/621/280  penta [34, 124, 256, 161, 25]  Elo +5.5 [-7.4, +18.5]  LLR +0.34 (-2.94, 2.94)  forfeits c/b 0/0
+- best512-vs-final512: pairs  600 games 1200  W/D/L 306/609/285  penta [28, 141, 237, 170, 24]  Elo +6.1 [-6.8, +19.0]  LLR +0.41 (-2.94, 2.94)  forfeits c/b 0/0
+- NPS H768 vs H512: 5.527 % [3.815, 7.267]
+
 ## Night 2026-12-22/23
 
 - Branch: `claude/analysis-calib-mirror-20261222`

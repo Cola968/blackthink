@@ -189,7 +189,13 @@ def test_symmetry(steps=1000, batch=16384):
     res = dict(units=units, steps=steps, batch=batch, lr=LR, note='all variants start with fresh AdamW moments except warm_original_state', variants={})
     H, N, n = 512, 528, 16
     orig, copy = torch.tensor(units), torch.arange(H, N)
+    f = OUT / 'test-symmetry.json'
+    if f.exists():                                   # resume: finished variants are kept
+        old = json.loads(f.read_text(encoding='utf-8'))
+        res['variants'] = {k: v for k, v in old['variants'].items() if str(steps) in {str(x) for x in v}}
     for name, o in variants:
+        if name in res['variants']:
+            say(name, 'already done'); continue
         child = widen_dup(s, units, name.split('+')[0])
         net = net_of(child)
         params = [net.ft.weight, net.b0, net.w1, net.b1]

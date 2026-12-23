@@ -116,7 +116,7 @@ def main():
             def alive_of(f):
                 try: return pid_alive(int(f.read_text()))
                 except Exception: return False
-            keep = [('n7_night_monitor.py', R / 'n7/night-monitor/watchdog.pid', not (R / 'n7/night-monitor/STOP').exists(), ['watchdog']),   # replaces the old night keeper
+            keep = [('n7_night_monitor.py', R / 'n7/night-monitor/watchdog.pid', not (R / 'n7/night-monitor/STOP').exists() and not n7_dayext.active(now), ['watchdog']),   # replaces the old night keeper
                     ('n7_h768v2.py', R / 'n7/h768v2/h768v2.pid', now >= dt.datetime(2026, 12, 23, 9, 0) and dt.time(9, 0) <= now.time() < dt.time(20, 0)
                      and not (R / 'n7/h768v2/TRAINED').exists() and not (R / 'n7/h768v2/GATE_FAILED').exists(), [])]
             for script, pidfile, wanted, extra in keep:

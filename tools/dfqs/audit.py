@@ -8,8 +8,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import common as c
 
-W = Path(c.W_DIR); R = W / 'gen2-run'; OUT = R / 'n7/dfqs'
-CHUNK = 1_000_000
+W = Path(c.W_DIR); R = W / 'gen2-run'; OUT = R / 'n7/dfqs'; CACHE = OUT / 'cache'
+CHUNK = 500_000
 
 
 def L(*a):
@@ -80,55 +80,87 @@ def stats(path, keep):
     return out
 
 
-def shares(values, top=20):
-    u, n = np.unique(values, return_counts=True)
-    order = np.argsort(n)[::-1]
-    total = n.sum()
-    return dict(distinct=int(len(u)), singletons=int((n == 1).sum()), top_share={str(k): round(float(n[order[:k]].sum() / total), 4) for k in (1, 10, 100, 1000)},
+PARTS = 16
+
+
+def load(files, key, part=None, by=None):
+    """one partition of a key column, shard by shard from the cache files (memory mapped)"""
+    out = []
+    for f in files:
+        v = np.load(CACHE / f'{f}.{key}.npy', mmap_mode='r')
+        if part is None:
+            out.append(np.array(v)); continue
+        sel = np.load(CACHE / f'{f}.{by or key}.npy', mmap_mode='r')
+        m = (np.asarray(sel).astype(np.uint64) * np.uint64(0x9E3779B97F4A7C15)) >> np.uint64(60) == np.uint64(part)
+        out.append(np.asarray(v)[m])
+    return np.concatenate(out)
+
+
+def count_keys(files, key):
+    counts = []
+    for part in range(PARTS):
+        counts.append(np.unique(load(files, key, part), return_counts=True)[1])
+    n = np.concatenate(counts)
+    n.sort(); n = n[::-1]; total = n.sum()
+    return dict(distinct=int(len(n)), singletons=int((n == 1).sum()), top_share={str(k): round(float(n[:k].sum() / total), 4) for k in (1, 10, 100, 1000)},
                 rows_in_keys_seen_under_100_times=round(float(n[n < 100].sum() / total), 4))
 
 
 def main(pool):
-    OUT.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True); CACHE.mkdir(exist_ok=True)
     res = dict(pool=pool, provenance=provenance(pool), shards={})
     L('provenance done')
-    keep = {k: [] for k in ('h', 'hm', 'sig', 'pawn', 'score')}
-    train_files, val_files = [], []
     for e in res['provenance']:
-        k = {x: [] for x in keep}
-        res['shards'][e['file']] = stats(R / pool / e['file'], k)
-        (train_files if e['split'] == 'train' else val_files).append(k)
-        L('scanned', e['file'])
-    train = {x: np.concatenate([k[x][0] for k in train_files]) for x in keep}
-    val_h = np.concatenate([k['h'][0] for k in val_files])
-    rows = len(train['h'])
-    order = np.argsort(train['h'], kind='stable'); h = train['h'][order]; s = train['score'][order].astype(np.float64)
-    start = np.flatnonzero(np.r_[True, h[1:] != h[:-1]]); size = np.diff(np.r_[start, rows])
-    dup = size > 1
-    res['train_rows'] = rows
-    res['exact'] = dict(unique=int(len(start)), duplicate_share=round(1 - len(start) / rows, 5), largest_group=int(size.max()))
-    # consistency of labels for identical positions (different games / generations): spread inside each duplicate group
-    mean = np.add.reduceat(s, start) / size
-    var = np.maximum(np.add.reduceat(s * s, start) / size - mean ** 2, 0)
-    quiet = dup & (np.abs(mean) <= 400)
-    res['label_consistency_duplicates'] = dict(groups=int(dup.sum()), rows=int(size[dup].sum()),
-                                               sd_cp_median=float(np.median(np.sqrt(var[dup]))) if dup.any() else None,
-                                               sd_cp_p90=float(np.quantile(np.sqrt(var[dup]), 0.9)) if dup.any() else None,
-                                               groups_below_400cp=int(quiet.sum()), sd_cp_median_below_400cp=float(np.median(np.sqrt(var[quiet]))) if quiet.any() else None,
-                                               note='duplicates are mostly openings and basic endgames: not representative of all positions')
-    L('exact duplicates done')
-    uniq_exact = h[start]
-    um = len(np.unique(train['hm']))
-    res['colour_mirror'] = dict(unique=int(um), additional_duplicate_share=round((len(start) - um) / rows, 5))
-    res['overlap'] = dict(validation_rows=int(len(val_h)), validation_rows_seen_in_train=int(np.isin(val_h, uniq_exact).sum()))
+        name = e['file']; done = CACHE / f'{name}.stats.json'
+        if not done.exists():                                   # resumable per shard
+            k = {x: [] for x in ('h', 'hm', 'sig', 'pawn', 'score')}
+            st = stats(R / pool / name, k)
+            for x, v in k.items():
+                np.save(CACHE / f'{name}.{x}.npy', v[0])
+            done.write_text(json.dumps(st))
+        res['shards'][name] = json.loads(done.read_text())
+        L('scanned', name)
+    train = [e['file'] for e in res['provenance'] if e['split'] == 'train']
+    val = [e['file'] for e in res['provenance'] if e['split'] != 'train']
+    val_h = load(val, 'h')
     sealed = R / 'n7/label-quality/set.npy'
+    sealed_h = None
     if sealed.exists():
-        x = np.load(sealed)
-        res['overlap']['sealed_label_set_rows_in_train'] = int(np.isin(c.hash_boards(c.boards(x), x[:, 27]), uniq_exact).sum())
-        res['overlap']['sealed_label_set_rows'] = int(len(x))
-    res['overlap']['external_benchmark_games'] = 'not checked here (holdout); test set generation has not run'
-    res['material'] = shares(train['sig']); L('material done')
-    res['pawn_structures'] = shares(train['pawn']); L('pawns done')
+        x = np.load(sealed); sealed_h = c.hash_boards(c.boards(x), x[:, 27])
+    rows = unique = largest = groups = dup_rows = quiet_groups = val_seen = sealed_seen = 0
+    sds, quiet_sds = [], []
+    for part in range(PARTS):
+        h = load(train, 'h', part); s = load(train, 'score', part, by='h').astype(np.float64)
+        order = np.argsort(h, kind='stable'); h = h[order]; s = s[order]
+        start = np.flatnonzero(np.r_[True, h[1:] != h[:-1]]); size = np.diff(np.r_[start, len(h)])
+        dup = size > 1
+        mean = np.add.reduceat(s, start) / size
+        sd = np.sqrt(np.maximum(np.add.reduceat(s * s, start) / size - mean ** 2, 0))
+        rows += len(h); unique += len(start); largest = max(largest, int(size.max())); groups += int(dup.sum()); dup_rows += int(size[dup].sum())
+        quiet = dup & (np.abs(mean) <= 400); quiet_groups += int(quiet.sum())
+        sds.append(sd[dup].astype(np.float32)); quiet_sds.append(sd[quiet].astype(np.float32))
+        u = h[start]
+        val_seen += int(np.isin(val_h, u).sum())
+        if sealed_h is not None:
+            sealed_seen += int(np.isin(sealed_h, u).sum())
+        L('duplicates part', part)
+    sds, quiet_sds = np.concatenate(sds), np.concatenate(quiet_sds)
+    res['train_rows'] = rows
+    res['exact'] = dict(unique=unique, duplicate_share=round(1 - unique / rows, 5), largest_group=largest)
+    res['label_consistency_duplicates'] = dict(groups=groups, rows=dup_rows, sd_cp_median=float(np.median(sds)), sd_cp_p90=float(np.quantile(sds, 0.9)),
+                                               groups_below_400cp=quiet_groups, sd_cp_median_below_400cp=float(np.median(quiet_sds)),
+                                               note='duplicates are mostly openings and basic endgames: not representative of all positions')
+    res['overlap'] = dict(validation_rows=int(len(val_h)), validation_rows_seen_in_train=val_seen,
+                          external_benchmark_games='not checked here (holdout); test set generation has not run')
+    if sealed_h is not None:
+        res['overlap'].update(sealed_label_set_rows_in_train=sealed_seen, sealed_label_set_rows=int(len(sealed_h)))
+    um = 0
+    for part in range(PARTS):
+        um += len(np.unique(load(train, 'hm', part)))
+    res['colour_mirror'] = dict(unique=um, additional_duplicate_share=round((unique - um) / rows, 5))
+    L('mirror done')
+    res['material'] = count_keys(train, 'sig'); L('material done')
+    res['pawn_structures'] = count_keys(train, 'pawn'); L('pawns done')
     res['not_available'] = ['search depth per position', 'actual nodes per position', 'castling rights, en passant, half-move clock', 'tactical instability (needs re-search: see pilot)']
     (OUT / 'audit.json').write_text(json.dumps(res, indent=1), encoding='utf-8')
     L('audit written')

@@ -4,6 +4,7 @@
   v2pair    H768 from the v2 paired init
   roletop   H768 by exact duplication of the 256 units with the largest contribution, side-to-move roles split
   rolerand  as roletop with 256 random units (selection control)
+  k512lr2   H512 with twice the learning rate (audit: duplication acts like a higher rate for the split units under Adam)
 Then each H768 arm against k512, fixed 25k, 600 pairs, the same so-far unused openings, MAX-A2 options (screening stage T1 only).
 Starts after the DataForge run ended. Trainings go through the guarded GPU lease. Nothing is promoted."""
 import ctypes, json, shutil, subprocess, sys, time
@@ -15,7 +16,8 @@ sys.path.insert(0, str(W / 'bt-nr/tools')); sys.path.insert(0, str(T))
 PY = str(W / 'pytorch-v05-cu132/Scripts/python.exe'); NOWIN = 0x08000000
 PACK = R / 'pack-auto-16-train-p4'; AVG3 = R / 'h512-n7a-g14m/avg3.pt'; V2INIT = R / 'n7/h768v2/init/checkpoint.pt'
 ENGINE = R / 'n7/h768v2/engine.exe'
-ARMS = {'k512': (512, AVG3), 'v2pair': (768, V2INIT), 'roletop': (768, D / 'init-roletop.pt'), 'rolerand': (768, D / 'init-rolerand.pt')}
+LR = {'k512lr2': '0.0004'}
+ARMS = {'k512': (512, AVG3), 'k512lr2': (512, AVG3), 'v2pair': (768, V2INIT), 'roletop': (768, D / 'init-roletop.pt'), 'rolerand': (768, D / 'init-rolerand.pt')}
 
 
 def L(m):
@@ -56,7 +58,7 @@ def train(arm):
         L(f'train {arm}: waiting for memory ({free_gb():.1f} GB free)'); time.sleep(120)
     cmd = [PY, str(W / 'bt-nr/tools/n7_leased.py'), 'gpu_train', '2', f'claude-v3-{arm}', '--', PY, '-u', str(T / 'nnue_train_fast.py'),
            '--pack', str(PACK), '--out', str(out), '--hidden', str(hidden), '--arch', '3', '--bucket-scheme', '1', '--qat', '--epochs', '6',
-           '--batch', '16384', '--lr', '0.0002', '--lr-final-ratio', '0.1', '--wdl-lambda', '0.0', '--save-best', '--save-every-epoch',
+           '--batch', '16384', '--lr', LR.get(arm, '0.0002'), '--lr-final-ratio', '0.1', '--wdl-lambda', '0.0', '--save-best', '--save-every-epoch',
            '--checkpoint-every', '1000', '--seed', '6', '--device', 'cuda', '--owner-approved-gpu', '--init-checkpoint', str(init)]
     L(f'train {arm}: start')
     with open(D / f'train-{arm}.console.log', 'a') as f:
@@ -68,7 +70,7 @@ def train(arm):
 
 def export(arm):
     net = D / f'net-{arm}.bnn'
-    if net.exists():
+    if net.exists() and net.with_suffix('.json').exists():   # the report is written only after the engine cross-check
         return net
     cmd = [PY, '-u', str(T / 'nnue_export.py'), '--run', str(D / f'train-{arm}'), '--pack', str(PACK), '--out', str(net),
            '--report', str(net.with_suffix('.json')), '--engine', str(ENGINE), '--checkpoint', 'best.pt']
@@ -95,9 +97,10 @@ def main():
     import n7_h768_chain as c
     c.D = D
     c.NETS = {a: (nets[a], ARMS[a][0], c.sha(nets[a])[:12]) for a in ARMS}
+    assert c.A2 and len(c.A2) == 11, 'MAX-A2 options missing'
     c.check_nets()
     shutil.copy(R / 'n7/h768-priority/open-tc.txt', D / 'open-screen.txt')   # 600 openings, never played
-    for arm in ('v2pair', 'roletop', 'rolerand'):
+    for arm in ('v2pair', 'roletop', 'rolerand', 'k512lr2'):
         with nl.Lease(str(R), 'cpu_fixed', units=12, owner='claude-v3', note=f'{arm} vs k512 screening', max_hold=3600, timeout=12 * 3600):
             res = c.match(f'{arm}-vs-k512-fixed', arm, 'k512', 600, 'open-screen')
         L(f'{arm} vs k512: {res["line"]}')

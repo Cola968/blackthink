@@ -474,7 +474,8 @@ def main():
     g.add_argument("--hash-mb", type=int, default=16)
     g.add_argument("--random-plies", type=int, default=8)
     g.add_argument("--max-plies", type=int, default=300)
-    g.add_argument("--sample-every", type=int, default=4)
+    g.add_argument("--sample-every", type=int, default=5,
+                   help="keep it odd: an even step samples only one side to move")
     e = sub.add_parser("export")
     e.add_argument("--source", required=True, type=Path)
     e.add_argument("--out", required=True, type=Path)

@@ -62,3 +62,17 @@ Claude owns GPU/NNUE/H768/DataForge and the central queue. Codex will keep sourc
 - Confirm exact MAX-A2 binary/build-script SHA, compiler, PGO profile source and active UCI configuration from the owner of the run.
 - Confirm an exclusive CPU slot for sequential builds and tests. No slot has been requested/used in this report.
 - Clarify priority if the compact external calibration or MAX-A2 time-control series competes for resources.
+
+
+## Codex implementation update — 2026-12-23
+
+The three selected candidates now have isolated source branches. All are **IMPLEMENTED / NOT RUN**; no build, unit test, benchmark, or match was started.
+
+| Candidate | Branch and latest commit | Change | Test evidence | Status |
+|---|---|---|---|---|
+| CPU-01 | `codex/nnue-push-bucket-guard-20261223` — `46d034e26abd55d5cb9bc61fc87293ffc8556acf` (includes implementation `b47df6dfff925e297439ba166f0e34f7cd387579)) | Guard the 12-piece-bitboard snapshot in evaluator push so it is constructed only when a king actually crosses a bucket; test non-king, same-bucket and crossing moves on both sides, mirrored and unmirrored. | Static review only. Existing refresh counter is asserted by the new test; not run. | IMPLEMENTED / NOT RUN |
+| CPU-02 | `codex/see-reuse-qsearch-20261223` — `3279b9208af853a05781bc20aa246748cbe0e2cc` | Reuse the QSearch filter's known nonnegative SEE result in capture ordering. Negative SEE retained only for mate-check still recomputes; in-check evasions remain unknown. | New score parity regression for a known nonnegative capture. It demonstrates the cached score path, not runtime savings. Not run. | IMPLEMENTED / NOT RUN |
+| SEARCH-01 | `codex/pawnhist-lmr-signal-20261223` — `a47d4f35e5d7ecdf47858616cd9fade82d01e59c` | Add default-off UCI `PawnHistSearch`; when combined with existing `PawnHist=1`, its signal contributes to HistPrune and LMR. Move ordering is unchanged by this option. | Test checks option-off versus option-on signal through the same helper used by search. It does not prove a real LMR/HistPrune node was visited; this remains a limitation. Not run. | IMPLEMENTED / NOT RUN |
+
+The candidates are on distinct branches and should be built and tested separately. CPU-01 and CPU-02 are intended to preserve behavior. SEARCH-01 intentionally changes selective search only when explicitly enabled. The last candidate needs a follow-up activity trace or a targeted search integration test before being considered test-ready for a strength screen.
+

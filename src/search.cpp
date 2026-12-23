@@ -17,6 +17,7 @@ std::string format_score(int s) {
 }
 
 void Search::clear() {
+  capture_lmr_uses_ = 0;
   std::memset(history_, 0, sizeof(history_));
   std::fill(low_ply_history_.begin(), low_ply_history_.end(), std::int16_t(0));
   std::fill(pawn_history_.begin(), pawn_history_.end(), std::int16_t(0));
@@ -708,10 +709,27 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     keys_.push_back(pos_.key());
     const std::uint64_t nodes_before_move = nodes_;
     bool gives_check = pos_.in_check();
-    // Late move reductions: late quiet moves (well ordered after hash move, captures and
-    // killers) are first searched at reduced depth; tactical moves are never reduced.
+    // Quiet LMR is the baseline. The isolated CaptureLMR experiment may also reduce
+    // late negative-SEE captures, but only when BadCaptOrder=2 has placed them after quiets.
+    const bool capture_lmr_move =
+        params.capture_lmr && params.capt_hist && params.bad_capt_order >= 2 &&
+        m.is_capture() && !m.is_promo() && !pv_node && !has_excl && depth >= 5 &&
+        i >= 3 && !in_check && !gives_check && scores[j] < 0;
     int r = 0;
-    if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
+    if (capture_lmr_move) {
+      const int victim = m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()));
+      const int cap_hist = capt_hist_[moved][m.to()][victim];
+      if (params.lmr_frac) {
+        int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)];
+        r16 += std::clamp(-cap_hist * 16 / LMR_HISTORY_DIVISOR, -16, 16);
+        r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
+      } else {
+        r = lmr_[std::min(depth, 63)][std::min(i, 63)];
+        r += std::clamp(-cap_hist / LMR_HISTORY_DIVISOR, -1, 1);
+        r = std::clamp(r, 0, depth - 2);
+      }
+      ++capture_lmr_uses_;
+    } else if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
       if (params.lmr_frac) {
         int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 : 0);
         if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);

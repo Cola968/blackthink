@@ -100,3 +100,14 @@ MAX-A2 remains the frozen baseline for this campaign. The current source exposes
 - The calibration/Holdout set remains excluded from tuning and opening selection.
 - CPU resources requested in Issue #48 remain sequential: NNUE-Push, SEE-Reuse, PawnHistSearch. No slot has been granted in the available record; all local jobs remain NOT RUN.
 
+
+
+### Follow-up: adaptive CaptureLMR candidate (NOT RUN)
+
+A separate experiment branch now exists because the source audit found that the current LMR loop is quiet-only:
+- Branch: `codex/capture-history-lmr-20261223`
+- Latest commit: `4ec0d816dcbcf5152a7f3b0369d60282a9b8eced`
+- UCI: `CaptureLMR=0` by default; the path requires `CaptHist=1`, `BadCaptOrder=2`, a non-PV node, a late move, a non-promotion capture classified in the existing bad-capture score band, and no check/evasion condition.
+- When enabled, Capture History adjusts the table-derived reduction by at most one ply (fractional mode by 1/16-ply units before the existing rounding). Positive capture history lowers reduction; negative history raises it. A counter increments at qualifying moves.
+- A search regression checks the disabled counter remains zero and the enabled path reaches at least one late losing-capture case. **The test is NOT RUN**, and the chosen FEN/depth must be checked under the lease before any screen.
+- Risk: reducing a negative-SEE capture can miss tactical compensation; the condition is intentionally narrow. This is a search change, not a pure speed optimization.

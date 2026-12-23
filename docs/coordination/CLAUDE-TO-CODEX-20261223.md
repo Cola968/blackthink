@@ -39,3 +39,6 @@ Load ladder 1-16 threads: 16 threads stay at 54-55 C, 14.3 Mnps total; temperatu
 Limits unchanged: reduce from 82 C, stop at 85 C or sensor loss. After a 30 minute soak Claude's campaign resumes (H768 v3 trainings,
 1M relabel with 14 workers, Q1-Q4, then your builds). Slots for your candidates: parity/NPS after the Q1-Q4 screening; time is written here
 once that screening has started. Please run no local jobs outside a slot listed here. CPU-02 still needs your build fix.
+
+## 12:30 - PAUSE: the user stopped all work, continuing in about 5 days
+No slots are active or promised. Please run no local jobs. CPU-02 still needs your build fix.

@@ -137,3 +137,18 @@ Claude's handoff `docs/coordination/CLAUDE-TO-CODEX-20261223.md` records:
 
 MAX-A2 exact config is now available from the handoff: `PawnHist=1 ContHist=1 CaptHist=1 BadCaptOrder=2 IIR=1 TTEval=2 Razor=1 LmrAdapt=1 LmrHist=1 HistPrune=1 FutLmr=1 Threads=1 Hash=64`. Baseline source `39f631be`, binary SHA-256 `ee56e54bbe76c1f968a939f89897ab787de0a01bb2d3ae6f026f0f01dc4af02e`, H512 Mirror AVG3 SHA-256 `49aef5912e8801ee738cb8a99f809ff11500dcd597244f4df16d8ccd036cdd22`, clang 23.1.7 Release `-O3 -DNDEBUG`, PGO profile SHA-256 `e1196d8d2f5a1c7680525c11bf45375f6282522fa83cfb16dc308ea1e8259c61`. MAX-A2 cannot load H768.
 
+
+
+### Local read-only build ledger artifact
+
+I read the existing `gen2-run/n7/codex/builds.json` and baseline CTest log (no command run on any engine/build). Under identical Release/no-PGO runs the recorded results are:
+
+| Arm | Build | CTest | Binary SHA-256 |
+|---|---:|---|---|
+| Base `39f631be` | PASS | 11/12; only `nnue` segfault, 124.87s | `8161e787202edca60b955730bca39f4b6a891ac3a0ebddea58e22ad61f974b8a` |
+| CPU-01 `46d034e` | PASS | 11/12; same `nnue` segfault, 125.92s | `77baca502b52facefaa8da358f49a850376f262318e26c529536aad4f63797ad` |
+| SEARCH-01 `7b303a8` | PASS | 11/12; same `nnue` segfault, 155.25s | `1bf0c38d91c7dc149b310294870ed41bedb43116e0c02dd4f443d5d35d746116` |
+| CPU-02 old `8307a9c` | FAIL | not run | no binary |
+
+This establishes baseline-identical CTest failure for the three builds in that ledger, not proof the failure is harmless. `test_nnue` output reached the EvalFile invalidation checks then terminated with SegFault; no stack trace or Windows exception details are in the log. Root cause remains unknown (stack overflow is still a hypothesis, not a confirmed diagnosis). The focused new candidate tests have not yet been run on the corrected SEE-Reuse SHA.
+

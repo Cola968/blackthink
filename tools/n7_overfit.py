@@ -14,12 +14,13 @@ class OverfitMonitor:
         s.best = s.ref = float('inf'); s.best_epoch = 0; s.stale = 0; s.lr_scale = 1.0; s.history = []
     def update(s, epoch, val, train=None):
         improved = val < s.best
+        before = s.stale
         if improved: s.best, s.best_epoch = val, epoch
         if val < s.ref * (1 - s.min_delta): s.ref, s.stale = val, 0          # a real improvement
         elif val > s.best * (1 + s.min_delta): s.stale += 1                   # really worse than the best
         msg = []
         if s.warn and s.stale >= s.warn: msg.append(f'overfitting warning: {s.stale} epochs without improvement, val {val:.6f} is {100 * (val / s.best - 1):+.2f} % above the best (epoch {s.best_epoch})')
-        if s.lr_patience and s.stale and s.stale % s.lr_patience == 0: s.lr_scale *= s.factor; msg.append(f'learning rate scaled to {s.lr_scale:g}')
+        if s.lr_patience and s.stale > before and s.stale % s.lr_patience == 0: s.lr_scale *= s.factor; msg.append(f'learning rate scaled to {s.lr_scale:g}')
         stop = bool(s.patience and s.stale >= s.patience)
         if stop: msg.append(f'early stop: patience {s.patience} reached, best epoch {s.best_epoch}')
         r = dict(epoch=epoch, val=val, train=train, best=s.best, best_epoch=s.best_epoch, improved=improved, stale=s.stale, lr_scale=s.lr_scale, stop=stop, messages=msg)

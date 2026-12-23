@@ -106,6 +106,31 @@ struct SearchTestAccess {
     return enabled == baseline + 1200;
   }
 
+  static bool pawn_history_search_activity(std::uint64_t& lmr_uses, std::uint64_t& prune_uses) {
+    Search s;
+    if (!s.pos_.set_fen(Position::START_FEN)) return false;
+    s.keys_.push_back(s.pos_.key());
+    s.root_index_ = 0;
+    s.params.pawn_hist = 1;
+    s.params.pawn_hist_weight = 4;
+    s.params.pawn_hist_search = 1;
+    s.params.lmr_hist = 1;
+    s.params.hist_prune = 1;
+    s.params.hist_gravity = 0;
+    s.params.rfp_max_depth = 0;
+    s.params.futility = 0;
+    s.params.see_prune = 0;
+    s.params.singular = 0;
+    s.params.probcut = 0;
+    s.apply_params();
+    std::fill(s.pawn_history_.begin(), s.pawn_history_.end(), std::int16_t(1200));
+    s.stop = false;
+    (void)s.negamax(6, -VALUE_INF, VALUE_INF, 0, -1);
+    lmr_uses = s.pawn_hist_lmr_uses_;
+    prune_uses = s.pawn_hist_prune_uses_;
+    return true;
+  }
+
   static bool low_ply_cutoff_update(int& score, int& learned) {
     Position p;
     if (!p.set_fen(Position::START_FEN)) return false;
@@ -884,6 +909,10 @@ int main() {
   check(SearchTestAccess::pawn_history_search_signal(pawn_search_base, pawn_search_on) &&
         pawn_search_on != pawn_search_base,
         "PawnHistSearch is gated off by default and contributes when enabled");
+  std::uint64_t pawn_lmr_hits = 0, pawn_prune_hits = 0;
+  check(SearchTestAccess::pawn_history_search_activity(pawn_lmr_hits, pawn_prune_hits) &&
+        pawn_lmr_hits > 0 && pawn_prune_hits > 0,
+        "PawnHistSearch contributes at real LMR and HistPrune search nodes");
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

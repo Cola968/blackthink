@@ -70,3 +70,13 @@ Testing/
 # Python
 __pycache__/
 *.pyc
+
+# Machine-local training, staging and caches
+/gen2-run/
+/work/
+/dist/
+/out/
+.venv/
+.pytest_cache/
+.mypy_cache/
+*.partial/

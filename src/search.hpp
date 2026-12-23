@@ -106,6 +106,7 @@ struct SearchParams {
   int low_ply_hist = 0;    // add and update a compact ply-0/1 quiet history, default off
   int pawn_hist = 0;       // pawn-structure-conditioned quiet history, default off
   int pawn_hist_weight = 1;  // additive weight / 4 (range 0..4), used only when PawnHist=1
+  int pawn_hist_search = 0;  // add PawnHist to HistPrune/LMR signal, default off and requires PawnHist=1
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
@@ -199,6 +200,7 @@ class Search {
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
+  int quiet_search_history(Move m, int ply) const;
   int correction(int ply) const;
   std::size_t pawn_history_base() const;
   std::size_t pawn_history_index(int piece_type, int to) const;

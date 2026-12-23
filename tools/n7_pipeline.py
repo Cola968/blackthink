@@ -219,7 +219,8 @@ def night():
         if (Q / 'STOP').exists(): return
         ov = jr(Q / 'night_end.json', {}).get('until'); ov = dt.datetime.fromisoformat(ov) if ov else None   # owner: one-night extension
         ov = ov if ov and dt.timedelta(0) < ov - now < dt.timedelta(hours=14) else None
-        if n7_away.active() or not (t >= dt.time(22, 20) or t < dt.time(8, 30) or ov): time.sleep(60); continue   # away window: the autopilot owns the nights
+        import n7_dayext
+        if n7_dayext.active() or n7_away.active() or not (t >= dt.time(22, 20) or t < dt.time(8, 30) or ov): time.sleep(60); continue   # away window: the autopilot owns the nights
         end = now.replace(hour=8, minute=40, second=0, microsecond=0)
         if end <= now: end += dt.timedelta(days=1)
         if ov: end = ov

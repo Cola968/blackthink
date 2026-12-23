@@ -54,6 +54,8 @@ def main():
             if until is not None and now >= until and not a.dry_run: oq.unlink(); L(f'OWNER_QUIET expired ({until}) -> normal schedule')
         if oq.exists() and (A / 'OWNER_QUIET').exists(): ph = 'quiet'
         qcfg = nqm.load_cfg(A); qgrace = GRACE_KILL_MIN
+        import n7_dayext
+        if n7_dayext.active(now) and not oq.exists(): ph = 'compute'; qcfg = None   # owner 2026-12-23: full day operation until 23:59
         if not oq.exists() and qcfg is not None:
             if nqm.profile_active(now, qcfg) or (A / 'NIGHT_QUIET').exists(): ph = 'nightquiet'   # NIGHT_QUIET also exists during the owner's listening test (governor --force-until)
             elif nqm.in_night(now, qcfg): ph = 'quiet'; qgrace = 5   # fallback during the night: back to the old quiet phase immediately (grace 5 min)

@@ -43,7 +43,7 @@ jobs:
           lscpu
       - name: Build (resource tests disabled)
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBT_ENABLE_RESOURCE_TESTS=OFF -DCMAKE_CXX_FLAGS=-march=native
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBT_ENABLE_RESOURCE_TESTS=OFF '-DCMAKE_CXX_FLAGS=-march=native -include sstream'
           cmake --build build --parallel 2
       - name: Acceptance (no matches, data production or training)
         run: |

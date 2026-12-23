@@ -246,9 +246,17 @@ class BTNet(torch.nn.Module):
 
     @torch.no_grad()
     def clip_(self):
-        self.ft.weight.clamp_(-CLIP, CLIP)
+        if self.virtual:
+            # F6: the exported row is ft + vft, so the limit applies to the SUM (the loader's accumulator bound assumes |w| <= CLIP).
+            # ft alone may leave the range when vft has the opposite sign; clamping it first would change the network.
+            self.vft.clamp_(-CLIP, CLIP)
+            shared = self.vft.repeat(KING_BUCKETS, 1)
+            body = self.ft.weight[:self.nf]
+            total = body + shared
+            body.copy_(torch.where(total.abs() > CLIP, total.clamp(-CLIP, CLIP) - shared, body))
+        else:
+            self.ft.weight.clamp_(-CLIP, CLIP)
         self.ft.weight[self.pad].zero_()
-        if self.virtual: self.vft.clamp_(-CLIP, CLIP)
         self.b0.clamp_(-CLIP, CLIP)
         self.w1.clamp_(-CLIP, CLIP)
 

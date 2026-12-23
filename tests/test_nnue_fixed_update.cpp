@@ -9,7 +9,7 @@ int main() {
   testutil::Rng rng(421);
   unsigned count=0;
   if (!nnue::avx2_supported()) return 2;
-  for (int h : {16,32,64,128,256,512}) {
+  for (int h : {16,32,64,128,256,512,768,1024}) {
     auto net=testutil::make_network(h,77+h);
     auto parent=nnue::aligned_array<std::int16_t>(h);
     auto scalar=nnue::aligned_array<std::int16_t>(h);

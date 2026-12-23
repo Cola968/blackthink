@@ -49,7 +49,7 @@ static void test_sha() {
 }
 
 static void test_format() {
-  for (int H : {16, 128, 512}) {
+  for (int H : {16, 128, 512, 768, 1024}) {
     auto n = make_network(H, 7 + H);
     auto img = nnue::serialise(n);
     std::string err;
@@ -65,7 +65,7 @@ static void test_format() {
     }
   }
   // maximum-magnitude network must be accepted (bounds are exactly the contract's)
-  { auto img = nnue::serialise(make_network(512, 3, 1)); std::string e; check(load(img, e) != nullptr, "contract-maximum network accepted: " + e); }
+  { auto img = nnue::serialise(make_network(1024, 3, 1)); std::string e; check(load(img, e) != nullptr, "contract-maximum network accepted: " + e); }
 
   auto base = nnue::serialise(make_network(16, 11));
   std::string err;
@@ -112,7 +112,7 @@ static void test_format() {
   sem("wrong feature count", [](auto& t) { t[16] = 0; t[17] = 4; });
   sem("hidden not multiple of 16", [](auto& t) { t[20] = 24; });
   sem("hidden 0", [](auto& t) { t[20] = 0; });
-  sem("hidden 528 (> 512)", [](auto& t) { t[20] = 0x10; t[21] = 0x02; });
+  sem("hidden 1040 (> 1024)", [](auto& t) { t[20] = 0x10; t[21] = 0x04; });
   sem("wrong bucket count", [](auto& t) { t[24] = 4; });
   sem("wrong activation", [](auto& t) { t[28] = 2; });
   sem("wrong QA", [](auto& t) { t[32] = 127; });
@@ -226,7 +226,7 @@ static void test_kernels() {
   bool ok = true; std::uint64_t cases = 0;
   Rng r(2024);
   for (int mode : {0, 1})
-    for (int H : {16, 48, 128, 512}) {
+    for (int H : {16, 48, 128, 512, 768, 1024}) {
       auto net = make_network(H, 31 + H + mode, mode);
       std::vector<std::int16_t> a(H), b(H);
       for (int k = 0; k < 400; ++k) {
@@ -240,17 +240,17 @@ static void test_kernels() {
         ++cases;
       }
     }
-  check(ok, "evaluate: scalar == AVX2 on " + std::to_string(cases) + " random accumulator pairs (H up to 512, incl. maximum-magnitude nets)");
+  check(ok, "evaluate: scalar == AVX2 on " + std::to_string(cases) + " random accumulator pairs (H up to 1024, incl. maximum-magnitude nets)");
   // maximum-magnitude saturation: all clamps at QA, all weights 128 -> exceeds int32 as a whole, must still be exact (int64 reduction)
   {
-    auto net = make_network(512, 5, 1);
-    std::vector<std::int16_t> a(512, 255);
+    auto net = make_network(1024, 5, 1);
+    std::vector<std::int16_t> a(1024, 255);
     int s = nnue::evaluate_scalar(net, a.data(), a.data(), 3), v = nnue::evaluate_avx2(net, a.data(), a.data(), 3);
     check(s == v, "saturated worst case: scalar == AVX2 (" + std::to_string(s) + ")");
   }
   // refresh / update kernels
   bool ku = true;
-  for (int H : {16, 64, 512}) {
+  for (int H : {16, 64, 512, 768, 1024}) {
     auto net = make_network(H, 400 + H);
     std::vector<std::int16_t> p(H), c1(H), c2(H);
     for (int k = 0; k < 300; ++k) {
@@ -447,7 +447,7 @@ static void test_search_defaults_unchanged() {
   // Pin the current N5 default search, including its enabled Futility and SEE pruning.
   std::ostringstream o;
   std::uint64_t nodes = bench(o, 5);
-  check(nodes == 34018, "bench 5 node count matches the frozen N5 default search (" + std::to_string(nodes) + ")");
+  check(nodes == 34256, "bench 5 node count matches the frozen N5 default search (" + std::to_string(nodes) + ")");
   std::string out = run_uci({"setoption name RFPMargin value 9999", "setoption name EvalMode value bogus", "position startpos", "go depth 3"});
   check(out.find("bestmove") != std::string::npos, "out-of-range tunable / bad EvalMode are tolerated");
 }

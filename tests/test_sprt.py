@@ -156,6 +156,47 @@ class StateFile(unittest.TestCase):
         self.assertEqual(sprt.load_state("/nonexistent/x.jsonl"), ({}, 0))
 
 
+class Configuration(unittest.TestCase):
+    """F2: a rejected net must not play silently, and a resumed run must be the same experiment."""
+
+    def engine(self, d, reply):
+        path = os.path.join(d, "fake-engine")
+        with open(path, "w") as f:
+            f.write(f"#!{sys.executable}\nimport sys\nfor line in sys.stdin:\n    if line.startswith('setoption name EvalFile'): print('{reply}', flush=True)\n    if line.strip() == 'quit': break\n")
+        os.chmod(path, 0o755)
+        return path
+
+    @unittest.skipIf(os.name == "nt", "script engine needs a POSIX shebang")
+    def test_rejected_net_stops_the_match(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad = self.engine(d, "info string EvalFile rejected, using classical evaluation: BTNN: checksum mismatch")
+            with self.assertRaises(SystemExit):
+                sprt.check_nets_load(bad, ["EvalFile=x.bnn"])
+            sprt.check_nets_load(bad, ["Hash=16"])  # no net requested
+            good = self.engine(d, "info string EvalFile loaded: hidden 512")
+            sprt.check_nets_load(good, ["EvalFile=x.bnn"])
+
+    def test_fingerprint_covers_binaries_options_nets_openings_and_limits(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = {n: os.path.join(d, n) for n in ("a", "b", "open", "net")}
+            for n, path in p.items():
+                with open(path, "w") as f:
+                    f.write(n)
+            args = [p["a"], p["b"], ["EvalFile=" + p["net"]], ["Hash=64"], p["open"], "10+0.1", None]
+            base = sprt.fingerprint(*args)
+            self.assertEqual(base, sprt.fingerprint(*args))
+            for i, v in ((0, p["b"]), (3, ["Hash=32"]), (5, "3+0.03"), (6, 25000)):
+                other = list(args)
+                other[i] = v
+                self.assertNotEqual(base, sprt.fingerprint(*other), i)
+            for name in ("net", "open", "b"):
+                with open(p[name], "a") as f:
+                    f.write("changed")
+                new = sprt.fingerprint(*args)
+                self.assertNotEqual(base, new, name)
+                base = new
+
+
 ENGINE = os.environ.get("BT_ENGINE")
 
 
@@ -181,6 +222,9 @@ class KillResume(unittest.TestCase):
             self.assertEqual(sorted(after), list(range(10)))
             for i in before:
                 self.assertEqual(after[i], before[i])  # kept pairs untouched
+            changed = subprocess.run(cmd + ["--cand-opt", "Hash=8"], capture_output=True, text=True, cwd=ROOT, timeout=60)
+            self.assertNotEqual(changed.returncode, 0)
+            self.assertIn("other binaries, options", changed.stderr)
             with open(pgn) as f:
                 text = f.read()
             rounds = re.findall(r'\[Round "(\d+\.\d)"\]', text)

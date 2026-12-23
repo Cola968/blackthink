@@ -25,3 +25,10 @@ class OverfitMonitor:
         if stop: msg.append(f'early stop: patience {s.patience} reached, best epoch {s.best_epoch}')
         r = dict(epoch=epoch, val=val, train=train, best=s.best, best_epoch=s.best_epoch, improved=improved, stale=s.stale, lr_scale=s.lr_scale, stop=stop, messages=msg)
         s.history.append(r); return r
+
+def replay(monitor, records, step):
+    """Rebuild the monitor of a resumed run from metrics records up to `step`. One value per epoch: a run killed between
+    logging and checkpointing writes the same epoch twice, and only the later value belongs to the continued run."""
+    by_epoch = {r['epoch']: r['val_loss'] for r in records if 'val_loss' in r and r['step'] <= step}
+    for epoch in sorted(by_epoch):
+        monitor.update(epoch, by_epoch[epoch])

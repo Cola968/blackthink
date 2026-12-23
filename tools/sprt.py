@@ -13,7 +13,7 @@ A run that hits --max-pairs without crossing a bound is reported as INCONCLUSIVE
 
 Restart safety (--state): every finished pair is appended as ONE json line (pair result and both
 games as PGN text) with fsync. A truncated last line (kill during write) is dropped on resume,
-duplicate pair indices are ignored, and the PGN file is regenerated from the state records, so a
+duplicate pair indices are ignored, resuming with other binaries, options, nets, openings or limits is refused, and the PGN file is regenerated from the state records, so a
 restart can neither lose nor double-count games. Pairs that were in flight are replayed from scratch.
 
 Decision rule (SeqTest): pairs are fed to the SPRT in opening order 0,1,2,... (a pair only after all lower
@@ -25,9 +25,11 @@ The old value is still printed as 'classic-verdict:' for information.
 """
 import argparse
 import concurrent.futures as cf
+import hashlib
 import json
 import math
 import os
+import subprocess
 import sys
 import threading
 import time
@@ -46,6 +48,41 @@ def parse_opts(items):
         else:
             opts[k] = int(v) if v.lstrip("-").isdigit() else v
     return opts
+
+
+def file_sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fingerprint(candidate, baseline, cand_opts, base_opts, openings, tc, nodes):
+    """Identity of everything that decides a game: binaries, options, net files named by EvalFile, openings, time/node limit."""
+    nets = {}
+    for side, opts in (("candidate", cand_opts), ("baseline", base_opts)):
+        net = parse_opts(opts).get("EvalFile")
+        if isinstance(net, str) and os.path.isfile(net):
+            nets[side] = file_sha256(net)
+    what = {"candidate": file_sha256(candidate), "baseline": file_sha256(baseline), "cand_opts": sorted(cand_opts or []),
+            "base_opts": sorted(base_opts or []), "nets": nets, "openings": file_sha256(openings),
+            "tc": None if nodes is not None else tc, "nodes": nodes}
+    return hashlib.sha256(json.dumps(what, sort_keys=True).encode()).hexdigest()
+
+
+def check_nets_load(engine, opts, cwd=None):
+    """A Blackthink engine that rejects its net keeps playing with the classical evaluation and only says so in an info string.
+    Ask once before the match and refuse to start in that case."""
+    opts = parse_opts(opts)
+    net = opts.get("EvalFile")
+    if not net or net in ("__none__", "<empty>"):
+        return
+    cmds = "uci\n" + "".join(f"setoption name {k} value {str(v).lower() if isinstance(v, bool) else v}\n" for k, v in opts.items()) + "isready\nquit\n"
+    out = subprocess.run([engine], input=cmds, capture_output=True, text=True, timeout=120, cwd=cwd).stdout
+    for line in out.splitlines():
+        if "EvalFile rejected" in line:
+            raise SystemExit(f"{engine}: {line.strip()}")
 
 
 def expected_score(elo):
@@ -257,6 +294,9 @@ def main():
     base, inc = (float(x) for x in a.tc.split("+"))
     openings = [l.strip() for l in open(a.openings) if l.strip() and not l.startswith("#")]
     stats = Stats(a.elo0, a.elo1, a.alpha, a.beta)
+    for binary, opts in ((a.candidate, a.cand_opt), (a.baseline, a.base_opt)):
+        check_nets_load(binary, opts)
+    fp = fingerprint(a.candidate, a.baseline, a.cand_opt, a.base_opt, a.openings, a.tc, a.nodes)
     pgn_lock = threading.Lock()
     done_idx = set()
     records = {}
@@ -265,6 +305,10 @@ def main():
         records, dropped = load_state(a.state)
         if any(r.get("nodes") != a.nodes for r in records.values()):
             ap.error("state belongs to a different node/time mode; use a separate --state file")
+        if any(r.get("fp", fp) != fp for r in records.values()):
+            ap.error("state was written with other binaries, options, nets, openings or limits; use a separate --state file")
+        if any("fp" not in r for r in records.values()):
+            print("warning: state has records without a fingerprint (older format); their configuration cannot be checked", flush=True)
         for idx, r in sorted(records.items()):
             done_idx.add(idx)
             stats.penta[r["penta"]] += 1
@@ -337,7 +381,7 @@ def main():
                 g.headers["NodeLimit"] = str(a.nodes)
             pgns.append(str(g))
         rec = {"idx": idx, "penta": int(round(pts * 2)), "game_points": game_points, "forfeits": forfeits,
-               "pgn": pgns}
+               "pgn": pgns, "fp": fp}
         if a.nodes is not None:
             rec["nodes"] = a.nodes
         with stats.lock:  # one atomic update per finished pair

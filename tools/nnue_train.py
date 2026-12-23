@@ -632,12 +632,10 @@ def train(args):
                 raise RuntimeError("previous best checkpoint was not guarded")
         best_val = previous_best["val_loss"]
         del previous_best
-    from n7_overfit import OverfitMonitor   # owner 2026-12-22: warn / stop / lower the rate when validation gets worse
+    from n7_overfit import OverfitMonitor, replay   # owner 2026-12-22: warn / stop / lower the rate when validation gets worse
     overfit = OverfitMonitor(patience=args.early_stop_patience, warn=args.overfit_warn, min_delta=args.min_delta, lr_patience=args.lr_plateau_patience)
     if metrics.exists():   # resumed run: rebuild the state from the recorded validation losses
-        for line in metrics.read_text().splitlines():
-            rec_ = json.loads(line)
-            if "val_loss" in rec_ and rec_["step"] <= step: overfit.update(rec_["epoch"], rec_["val_loss"])
+        replay(overfit, [json.loads(line) for line in metrics.read_text().splitlines()], step)
     t0 = time.time()
     # The permutation depends only on seed and epoch, not the batch index.
     # Cache it instead of rebuilding N indices for every optimizer step.

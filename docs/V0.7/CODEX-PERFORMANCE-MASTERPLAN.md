@@ -43,6 +43,7 @@ Build flags remain a separate later matrix: baseline, x86-64-v3, znver3, with/wi
 | CPU-01 | A3/A2 evaluator incremental vs full refresh; non-king, same-bucket king, crossing king; mirror; castling, EP, promotion; scalar/AVX2 parity | Existing refresh counter stays unchanged for non-transition moves and increments on a real bucket transition | Repeated paired fixed-work wall-time/NPS after parity; no match unless search differs | NOT RUN |
 | CPU-02 | Compare cached and uncached SEE predicates over all legal captures on fixed positions, including EP, promotions and check evasions; protect threshold <= 0 implication | Count direct SEE calls vs safely reused answers in diagnostic/test build only | Fixed-node bestmove/score/PV/nodes parity; paired runtime timing after lease | NOT RUN |
 | SEARCH-01 | Default-off tree parity; unit/integration test shows nonzero PawnHist reaches both history-prune and LMR calculations when enabled; verify reduction bounds and history reset | Candidate counters for PawnHist contribution / reductions changed, diagnostic build only | Fixed-node screen, then fresh-opening TC-SPRT if useful | NOT RUN |
+| SEARCH-02 | Verify default-off parity; only late bad-band non-promotion captures at non-PV nodes may receive a bounded reduction; compare integer/fractional caps and `DiagNoLMR` | `capture_lmr_uses_` must be zero with `CaptureLMR=0` and nonzero in the targeted regression when enabled | Separate fixed-node screen; if promising, fresh-opening TC confirmation | IMPLEMENTED / NOT RUN |
 
 ## Common acceptance protocol
 

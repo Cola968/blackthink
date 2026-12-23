@@ -1,5 +1,18 @@
 {
  "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
  "validation": "$VAL",
  "holdout": "$HOLDOUT",
  "defaults": {
@@ -11,6 +24,14 @@
   "visits": 16000000
  },
  "arms": {
+  "n1000": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ]
+  },
   "n250": {
    "sources": [
     [
@@ -24,14 +45,6 @@
     [
      "$POOL/pool*.btd",
      500000
-    ]
-   ]
-  },
-  "n1000": {
-   "sources": [
-    [
-     "$POOL/pool*.btd",
-     1000000
     ]
    ]
   },
@@ -58,7 +71,7 @@
    "n1000",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -66,7 +79,7 @@
    "n1000",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -74,7 +87,7 @@
    "n1000",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -82,7 +95,7 @@
    "n1000",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -90,7 +103,15 @@
    "n2000",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
+   }
+  ],
+  [
+   "n500",
+   "n250",
+   {
+    "nodes": 5000,
+    "pairs": 1200
    }
   ]
  ]

@@ -1,5 +1,18 @@
 {
  "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
  "validation": "$VAL",
  "holdout": "$HOLDOUT",
  "defaults": {
@@ -15,14 +28,6 @@
    "sources": [
     [
      "$R40/old-*.btd",
-     500000
-    ]
-   ]
-  },
-  "t10k": {
-   "sources": [
-    [
-     "$R10/part-*.btd",
      500000
     ]
    ]
@@ -46,27 +51,11 @@
  },
  "matches": [
   [
-   "t10k",
-   "t2k",
-   {
-    "nodes": 5000,
-    "pairs": 1000
-   }
-  ],
-  [
-   "t40k",
-   "t10k",
-   {
-    "nodes": 5000,
-    "pairs": 1000
-   }
-  ],
-  [
    "t40k",
    "t2k",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -74,7 +63,7 @@
    "t40k",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ]
  ]

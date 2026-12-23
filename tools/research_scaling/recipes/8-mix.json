@@ -1,5 +1,18 @@
 {
  "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
  "validation": "$VAL",
  "holdout": "$HOLDOUT",
  "defaults": {
@@ -65,7 +78,7 @@
    "new",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -73,7 +86,7 @@
    "new",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -81,7 +94,7 @@
    "mix",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -89,7 +102,7 @@
    "old",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ]
  ]

@@ -1,5 +1,18 @@
 {
  "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
  "validation": "$VAL",
  "holdout": "$HOLDOUT",
  "defaults": {
@@ -11,75 +24,61 @@
   "visits": 16000000
  },
  "arms": {
-  "h512-n500": {
-   "sources": [
-    [
-     "$POOL/pool*.btd",
-     500000
-    ]
-   ],
-   "hidden": 512
-  },
-  "h512-n4000": {
+  "n4000": {
    "sources": [
     [
      "$POOL/pool*.btd",
      4000000
     ]
-   ],
-   "hidden": 512
+   ]
   },
-  "h768-n500": {
+  "ctl": {
    "sources": [
     [
      "$POOL/pool*.btd",
-     500000
+     2000000
     ]
    ],
-   "hidden": 768
+   "seed_data": 7,
+   "init": "n4000",
+   "lr": 0.0004
   },
-  "h768-n4000": {
+  "v4": {
    "sources": [
     [
      "$POOL/pool*.btd",
-     4000000
+     2000000
     ]
    ],
-   "hidden": 768
+   "seed_data": 7,
+   "hidden": 768,
+   "widen_from": "n4000",
+   "lr": 0.0004
   }
  },
  "matches": [
   [
-   "h768-n500",
-   "h512-n500",
+   "v4",
+   "ctl",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
-   "h768-n4000",
-   "h512-n4000",
+   "ctl",
+   "n4000",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
-   "h768-n500",
-   "h512-n500",
+   "v4",
+   "ctl",
    {
     "nodes": 5000,
-    "pairs": 600,
-    "tc": "10+0.1"
-   }
-  ],
-  [
-   "h768-n4000",
-   "h512-n4000",
-   {
-    "nodes": 5000,
-    "pairs": 600,
+    "pairs": 900,
     "tc": "10+0.1"
    }
   ]

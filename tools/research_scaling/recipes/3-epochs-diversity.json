@@ -1,5 +1,18 @@
 {
  "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
  "validation": "$VAL",
  "holdout": "$HOLDOUT",
  "defaults": {
@@ -19,7 +32,7 @@
     ]
    ]
   },
-  "n1000-e4": {
+  "n1000-v4m": {
    "sources": [
     [
      "$POOL/pool*.btd",
@@ -28,7 +41,7 @@
    ],
    "visits": 4000000
   },
-  "n1000-e64": {
+  "n1000-v64m": {
    "sources": [
     [
      "$POOL/pool*.btd",
@@ -58,18 +71,18 @@
  "matches": [
   [
    "n1000",
-   "n1000-e4",
+   "n1000-v4m",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
-   "n1000-e64",
+   "n1000-v64m",
    "n1000",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ],
   [
@@ -77,7 +90,7 @@
    "dense500",
    {
     "nodes": 5000,
-    "pairs": 1000
+    "pairs": 1200
    }
   ]
  ]

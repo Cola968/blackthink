@@ -4,14 +4,16 @@ usage: run.py RECIPE.json WORKDIR [--only NAME...] [--no-match]
 Recipe: {"engine", "validation" (btd), "holdout" (dir), "defaults": {...}, "arms": {name: {...}}, "matches": [[cand, base, {"nodes"|"tc", "pairs"}]]}
 Arm keys: sources [[glob, rows]] ; select "spread" (random over all games) | "dense" (whole games) ; visits (training positions seen, the fixed
 budget; epochs = visits/rows) ; hidden, seeds, batch, lr ; init (arm name whose checkpoint starts this arm, same seed)."""
-import argparse, glob, hashlib, json, math, os, subprocess, sys
+import argparse, glob, hashlib, json, math, os, subprocess, sys, time
 from pathlib import Path
 import numpy as np
+from concurrent.futures import ThreadPoolExecutor
 T = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(T))
 import data_audit, holdout_manifest as hm  # noqa: E402,E401
 
-DEFAULTS = dict(hidden=512, seeds=[1, 2], batch=8192, lr=1e-3, select='spread', visits=8_000_000, init=None, seed_data=1)
+DEFAULTS = dict(hidden=512, seeds=[1, 2], batch=8192, lr=1e-3, select='spread', visits=8_000_000, init=None, seed_data=1,
+                arch=3, bucket_scheme=1, widen_from=None, exclude=None)
 
 
 def load(pattern):
@@ -36,6 +38,9 @@ def take(data, rows, select, seed):
 def build_pack(path, arm, val, held):
     if (path / 'manifest.json').exists():
         return
+    if arm['exclude']:   # rows disjoint (bt-canon-1) from another arm's training rows
+        other = np.fromfile(path.parent / arm['exclude'] / 'train-000.btd', np.uint8).reshape(-1, 32)
+        held = np.union1d(held, data_audit.canon(other))
     parts = []
     for pattern, rows in arm['sources']:
         data = load(pattern)
@@ -59,33 +64,49 @@ def train(work, name, arm, seed, threads):
     net = work / 'nets' / f'{name}-s{seed}.bnn'
     if net.exists():
         return
+    started = time.time()
     run, pack, log = work / 'runs' / f'{name}-s{seed}', work / 'packs' / name, work / 'runs' / f'{name}-s{seed}.log'
     rows = json.loads((pack / 'manifest.json').read_text())['files'][0]['rows']
     epochs = max(1, round(arm['visits'] / rows))
     env = dict(os.environ, OMP_NUM_THREADS=str(threads), MKL_NUM_THREADS=str(threads))
     subprocess.run(['rm', '-rf', str(run)], check=True)
-    cmd = [sys.executable, str(T / 'nnue_train.py'), '--pack', str(pack), '--out', str(run), '--hidden', str(arm['hidden']), '--arch', '1', '--qat',
+    cmd = [sys.executable, str(T / 'nnue_train.py'), '--pack', str(pack), '--out', str(run), '--hidden', str(arm['hidden']), '--arch', str(arm['arch']), '--bucket-scheme', str(arm['bucket_scheme']), '--qat',
            '--wdl-lambda', '0', '--seed', str(seed), '--epochs', str(epochs), '--batch', str(arm['batch']), '--lr', str(arm['lr']), '--lr-final-ratio', '0.1']
     if arm['init']:
         cmd += ['--init-checkpoint', str(work / 'runs' / f'{arm["init"]}-s{seed}' / 'checkpoint.pt')]
+    if arm['widen_from']:   # H768 v4: function-preserving widening of the narrower parent of the same seed
+        init = work / 'init' / f'{name}-s{seed}.pt'
+        subprocess.run([sys.executable, str(T / 'n7_h768v4_init.py'), '--parent', str(work / 'runs' / f'{arm["widen_from"]}-s{seed}' / 'checkpoint.pt'),
+                        '--out', str(init), '--hidden', str(arm['hidden']), '--seed', str(seed)], check=True, env=env)
+        cmd += ['--init-checkpoint', str(init)]
     with log.open('w') as o:
         subprocess.run(cmd, check=True, env=env, stdout=o, stderr=subprocess.STDOUT)
         subprocess.run([sys.executable, str(T / 'nnue_export.py'), '--run', str(run), '--pack', str(pack), '--out', str(net), '--report',
                         str(net.with_suffix('.json')), '--fast-validation'], check=True, env=env, stdout=o, stderr=subprocess.STDOUT)
+    timing(work, 'train', f'{name}-s{seed}', started, rows=rows, epochs=epochs, visits=rows * epochs, hidden=arm['hidden'])
 
 
-def match(work, engine, cand, base, seed, opt):
+def timing(work, kind, name, started, **info):
+    with (work / 'timing.jsonl').open('a') as o:
+        o.write(json.dumps(dict(kind=kind, name=name, seconds=round(time.time() - started, 1), **info)) + '\n')
+
+
+def match(work, engine, cand, base, seed, opt, options=()):
     tag = f'{cand}-vs-{base}-{opt.get("tc") or opt.get("nodes")}-s{seed}'.replace('/', '_')
     log = work / 'match' / f'{tag}.log'
     if log.exists() and '\nfinal:' in '\n' + log.read_text():
         return
     budget = ['--tc', opt['tc']] if opt.get('tc') else ['--nodes', str(opt.get('nodes', 5000))]
     seeds = len(opt['seeds'])
+    started = time.time()
+    stop = ['--elo0', '0', '--elo1', '10'] if opt.get('sprt') else ['--no-sprt-stop']
+    extra = [x for o in options for x in ('--cand-opt', o, '--base-opt', o)]
     with log.open('w') as o:
         subprocess.run([sys.executable, str(T / 'sprt.py'), '--candidate', engine, '--baseline', engine, '--cand-opt', f'EvalFile={work}/nets/{cand}-s{seed}.bnn',
                         '--base-opt', f'EvalFile={work}/nets/{base}-s{seed}.bnn', '--openings', str(T / 'openings/balanced_8ply.txt'), *budget,
-                        '--concurrency', str(2 if opt.get('tc') else 4), '--max-pairs', str(opt.get('pairs', 500) // seeds), '--no-sprt-stop',
+                        '--concurrency', str(2 if opt.get('tc') else 4), '--max-pairs', str(opt.get('pairs', 500) // seeds), *stop, *extra,
                         '--state', str(work / 'match' / f'{tag}.jsonl')], check=True, stdout=o, stderr=subprocess.STDOUT)
+    timing(work, 'match', tag, started)
 
 
 def elo(score):
@@ -120,7 +141,7 @@ def summary(work, recipe):
         states = sorted((work / 'match').glob(f'{cand}-vs-{base}-{key}-s*.jsonl'.replace('/', '_')))
         if states:
             out['matches'].append(dict(cand=cand, base=base, budget=key, **pooled(states)))
-    (work / 'summary.json').write_text(json.dumps(out, indent=1))
+    (work / f'summary-{recipe["name"]}.json').write_text(json.dumps(out, indent=1))
     for m in out['matches']:
         print(f"{m['cand']:>14} vs {m['base']:<14} [{m['budget']}] {m['elo']:+.1f} {m['ci']} pairs {m['pairs']} per seed {m['per_seed']}")
 
@@ -128,29 +149,33 @@ def summary(work, recipe):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('recipe', type=Path); p.add_argument('work', type=Path)
-    p.add_argument('--only', nargs='*'); p.add_argument('--no-match', action='store_true'); p.add_argument('--threads', type=int, default=4)
+    p.add_argument('--only', nargs='*'); p.add_argument('--no-match', action='store_true'); p.add_argument('--threads', type=int, default=2); p.add_argument('--jobs', type=int, default=2, help='parallel trainings'); p.add_argument('--lr', type=float, help='default learning rate (arms with their own lr keep it)')
     a = p.parse_args(argv)
     recipe = json.loads(os.path.expandvars(a.recipe.read_text()))   # $VARS in the recipe: data locations
+    recipe['name'] = a.recipe.stem
     work = a.work
-    for d in ('packs', 'runs', 'nets', 'match'):
+    for d in ('packs', 'runs', 'nets', 'match', 'init'):
         (work / d).mkdir(parents=True, exist_ok=True)
     val = load(recipe['validation'])
     held = hm.load(recipe['holdout'], 'AB') if recipe.get('holdout') else np.empty(0, np.uint64)
     val = val[~hm.excluded_mask(val, held)]
     held = np.union1d(held, data_audit.canon(val))
-    arms = {n: {**DEFAULTS, **recipe.get('defaults', {}), **v} for n, v in recipe['arms'].items() if not a.only or n in a.only}
+    arms = {n: {**DEFAULTS, **({'lr': a.lr} if a.lr else {}), **recipe.get('defaults', {}), **v} for n, v in recipe['arms'].items() if not a.only or n in a.only}
     for name, arm in arms.items():
         build_pack(work / 'packs' / name, arm, val, held)
-        for seed in arm['seeds']:
-            print(f'train {name} s{seed}', flush=True)
-            train(work, name, arm, seed, a.threads)
+    # arms that start from another arm's checkpoint wait for the first wave
+    for wave in (False, True):
+        jobs = [(n, m, s) for n, m in arms.items() for s in m['seeds'] if bool(m['init'] or m['widen_from']) == wave]
+        with ThreadPoolExecutor(a.jobs) as pool:
+            for _ in pool.map(lambda j: (print(f'train {j[0]} s{j[2]}', flush=True), train(work, j[0], j[1], j[2], a.threads)), jobs):
+                pass
     for cand, base, opt in recipe['matches']:
         if a.no_match or (a.only and not (cand in a.only and base in a.only)):
             continue
         opt = dict(opt, seeds=[s for s in arms.get(cand, DEFAULTS)['seeds'] if (work / 'nets' / f'{base}-s{s}.bnn').exists()])
         for seed in opt['seeds']:
             print(f'match {cand} vs {base} s{seed}', flush=True)
-            match(work, recipe['engine'], cand, base, seed, opt)
+            match(work, recipe['engine'], cand, base, seed, opt, recipe.get('options', ()))
     summary(work, recipe)
 
 

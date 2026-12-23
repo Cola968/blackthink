@@ -53,3 +53,26 @@ python tools/kaggle_h512_ab.py --arm A=<pack_a> --arm B=<pack_b> --eval-pack <re
 ```
 
 Getestet wurde der Ablauf nur auf der CPU mit synthetischen Mini-Packs, nicht auf Kaggle und nicht auf CUDA.
+
+## Nachtrag, gleicher Tag
+
+| Befund | Stand |
+|---|---|
+| A1 (BT-A3 über H512) | auf `claude/research-max-h1024-20261223` gelöst (MAX-A2-Suche, Lader/Exporter bis 1024, CTest 12/12); auf den Hauptlinien unverändert |
+| A5 (F7) | behoben: unerfüllbare Abhängigkeit steht in Log und `STATUS.md`; getestet nur die Entscheidungsfunktion |
+| A6 (abgelehntes Netz) | `tools/sprt.py` bricht vor dem Match ab und lehnt Resume mit anderer Konfiguration ab (F2); die Engine selbst meldet weiter nur `info string` |
+| A8 (doppelte Val-Zeile) | behoben, mit Test |
+| neu: zwei veraltete Tests der MAX-Linie | `bench 5` erwartete 34018 statt 34256 (auch ohne Änderung); `test_futility_check` kompilierte mit GCC 13 nicht; beide auf dem Research-Branch repariert |
+| neu: AVX2-Zeilenkern langsam | gekachelt, bitgleich; H512, 32 Zeilen: rund 644 → 285 ns. Gesamtwirkung in der Suche noch nicht gemessen |
+
+### Priorität nach Wirkung
+
+| Rang | Punkt | Spielstärke | Trainingsqualität | Tempo |
+|---|---|---|---|---|
+| 1 | Mehr und besser gelabelte Daten, gemeinsamer unabhängiger Validierungssatz (A4) | hoch (erwartet, ungemessen) | hoch | keine |
+| 2 | Messsicherheit: abgelehntes Netz, falsches Resume (A6/F2) | verhindert falsche Entscheidungen | keine | keine |
+| 3 | Virtuelle Features über dem Clip (A2/F6) | nur bei virtuellem Training | mittel | keine |
+| 4 | Batch-Mischung über Generationen (A7) | unbekannt | unbekannt | keine |
+| 5 | Zeilenkern (neu) | klein (erwartet, ungemessen) | keine | Kern 2,3-fach, gesamt offen |
+| 6 | H768/H1024 (A1, V4) | unbekannt; v2 ohne gezeigten Vorteil | keine | H768-Kerne rund 1,5-mal so teuer wie H512 |
+| 7 | A3, A5, A8 | keine | gering | keine |

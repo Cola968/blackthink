@@ -40,6 +40,7 @@ const std::vector<Tunable>& tunables() {
       {"LowPlyHist", &SearchParams::low_ply_hist, 0, 0, 1},
       {"PawnHist", &SearchParams::pawn_hist, 0, 0, 1},
       {"PawnHistWeight", &SearchParams::pawn_hist_weight, 1, 0, 4},
+      {"PawnHistSearch", &SearchParams::pawn_hist_search, 0, 0, 1},
       {"DiagRootTrace", &SearchParams::diag_root_trace, 0, 0, 1},
       {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1},
       {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1},

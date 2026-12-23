@@ -39,9 +39,9 @@ SOURCES = [
     ('B', NNR, 'docs/V0.5/artifacts/n6-a8f-games/', 'tree'),
     ('B', NNR, 'docs/V0.5/artifacts/n6-a8f-analysis/', 'tree'),
     ('B', NNR, 'docs/V0.5/artifacts/n6-tm-tests/', 'tree'),
-    ('B', NNR, 'docs/V0.5/artifacts/n6-midgame-themes/', 'tree'),
+    # n6-midgame-themes is not a source: aggregates and move lists without positions; its games are n6-a8f-games (checked 2026-12-23)
     ('B', NNR, 'docs/V0.5/artifacts/n6-personality/a8f-top10-games.pgn', 'file'),
-    ('B', NNR, 'docs/V0.5/night/blunder-pilot/', 'tree'),
+    # docs/V0.5/night/blunder-pilot is not a source: its cases are game ids of the night calibration (tier A), no position files
     ('B', NNR, 'tests/data/n6-soft-pilot-fresh-games.tsv', 'file'),
     ('B', NNR, 'tests/data/n6-soft-pilot-games.tsv', 'file'),
     ('B', 'origin/codex/n4-supervisor-repair', 'tests/data/n5_lichess_regression.json', 'file'),
@@ -50,7 +50,7 @@ SOURCES = [
 # Known protected sets that are NOT on GitHub. The manifest does not cover them.
 MISSING = [
     {'name': 'sealed_human_holdout_600.csv', 'where': 'n51-night-2026-12-12/n6pilot/nnue-repair (owner PC)', 'sha256_prefix_recorded': 'docs/V0.5/artifacts/n6-nnue-repair/SHA256SUMS.txt'},
-    {'name': 'exclude-keys.hex (historic exclusion list used by n6_native_qc)', 'where': 'gen2-run (owner PC)'},
+    {'name': 'exclude-keys.hex (historic exclusion list used by n6_native_qc; 103,790 keys per PAWN-BREAK-SAMPLER-AND-PROBE.md)', 'where': 'gen2-run (owner PC)'},
     {'name': 'positions512.csv (frozen suite named in pack25m-suite-scan.json)', 'where': 'owner PC'},
     {'name': 'sealed label measurement set n7/label-quality/set.npy', 'where': 'gen2-run (owner PC)'},
     {'name': 'independent test set of 2026-12-23 (unfinished)', 'where': 'owner PC'},

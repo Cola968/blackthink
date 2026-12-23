@@ -110,6 +110,11 @@ def spec_of(cand, base):
     return dict(cand=str(ENG), base=str(ENG), net=str(NETS[cand][0]), cand_opts=A2, base_opts=A2 + [f'EvalFile={NETS[base][0]}'])
 
 
+def affinity(mask):   # engines inherit it
+    k = ctypes.windll.kernel32
+    k.SetProcessAffinityMask(ctypes.c_void_p(k.GetCurrentProcess()), ctypes.c_size_t(mask))
+
+
 def match(name, cand, base, pairs, fn):
     d = D / name; d.mkdir(exist_ok=True)
     if (d / 'status.json').exists():
@@ -117,16 +122,21 @@ def match(name, cand, base, pairs, fn):
     spec = spec_of(cand, base)
     tc = name.endswith('-tc')
     fp = dict(engine=sha(ENG), cand_net=sha(NETS[cand][0]), base_net=sha(NETS[base][0]), options=A2, hash=64,
-              mode='10+0.1' if tc else 'nodes 25000', openings=sha(D / f'{fn}.txt'), pairs=pairs, concurrency=2, affinity='0x55')
+              mode='10+0.1' if tc else 'nodes 25000', openings=sha(D / f'{fn}.txt'), pairs=pairs)
+    conc, mask = (4, 0x5555) if tc else (12, 0xFFFF)   # owner 2026-12-23: CPU released; fixed-node games do not depend on either
+    if tc:
+        fp.update(concurrency=conc, affinity=hex(mask))
+    affinity(mask)
     if (d / 'fingerprint.json').exists():
-        assert p.jr(d / 'fingerprint.json') == fp, f'{name}: configuration changed, not resuming'
+        old = p.jr(d / 'fingerprint.json')
+        assert all(old.get(k) == v for k, v in fp.items()), f'{name}: configuration changed, not resuming'
     else:
         p.jw(d / 'fingerprint.json', fp)
     extra = ['--tc', '10+0.1', '--elo0', '0', '--elo1', '5'] if tc else ['--nodes', '25000', '--no-sprt-stop', '--min-pairs', str(pairs), '--elo0', '0', '--elo1', '5']
     r = None
     for attempt in (1, 2):
         L(f'{name}: start (attempt {attempt})')
-        r = p.sprt(d, 'match', spec, extra, D / f'{fn}.txt', pairs, 2, guard=False)
+        r = p.sprt(d, 'match', spec, extra, D / f'{fn}.txt', pairs, conc, guard=False)
         if r:
             break
     assert r, f'{name}: no result after two attempts, see {d}'
@@ -204,7 +214,7 @@ def nps():
 
 def report(results, speed, note):
     t = [f'# H768 priority chain, {time.strftime("%F %T")}', '', note, '',
-         'Both sides: h768v2/engine.exe with the MAX-A2 options (same move, nodes and score as the MAX-A2 build with the H512 AVG3 net on 20 positions), Hash 64, 1 thread, 2 concurrent games, four logical CPUs. Fresh openings. Internal measurement, no champion change.',
+         'Both sides: h768v2/engine.exe with the MAX-A2 options (same move, nodes and score as the MAX-A2 build with the H512 AVG3 net on 20 positions), Hash 64, 1 thread per engine; fixed nodes 12 concurrent games (the first pairs ran with 2; identical games either way), time control 4 concurrent games on 4 physical cores. Fresh openings. Internal measurement, no champion change.',
          '', '| Net | Width | SHA-256 |', '|---|---:|---|']
     t += [f'| {n} | {w} | {sha(f)} |' for n, (f, w, _) in NETS.items()]
     t += [f'', f'Engine SHA-256: {sha(ENG)}', 'Best checkpoints: epoch 5 (step 15640) for both widths.', '', '| Test | Result |', '|---|---|']
@@ -265,8 +275,7 @@ def publish(results, speed, final):
 
 def main():
     D.mkdir(exist_ok=True)
-    k = ctypes.windll.kernel32
-    k.SetProcessAffinityMask(ctypes.c_void_p(k.GetCurrentProcess()), ctypes.c_size_t(0x55))   # engines inherit it
+    affinity(0xFFFF)
     assert A2 and len(A2) == 11, 'MAX-A2 options missing'
     evals = check_nets()
     openings()

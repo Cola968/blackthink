@@ -36,6 +36,7 @@ Im Repo liegen ältere, teils abweichende Zahlen (`ram-dotman/…` @ `a192b5a2`,
 | H512-A/B-Läufer für Kaggle (nur CPU-Smoke mit synthetischen Daten) | ebd.: `tools/kaggle_h512_ab.py` |
 
 Neu erkannt: `tools/nnue_train_fast.py` (Trainer von H768 v2/V3) liegt **auf keinem Branch** → nur lokal, Ergänzung zu Abschnitt 9.
+Manifest fertig und an Ram gemeldet (Issue #57, Kommentar 8002053515): Stufe A 1 716 696, Stufe B 766 983 kanonische Stellungen; **Teilabdeckung**. Ob teilgeprüfte Packs produktiv trainiert werden dürfen, entscheidet der Besitzer (offen).
 F5 offen (im A/B-Läufer abgefangen), F6 behoben (Forschungsbranch), F7 offen.
 
 ---
@@ -215,7 +216,7 @@ Letzter Kaggle-Lauf (Issue #57): 40k-Labels MAE 41,5 cp, 10k 68,2, Original 77,7
 | 9 | Autonomie-Warteschlange blockiert sich (5 Blocker) | nicht aktivieren |
 | 10 | NPS-Messung streut 2,7 % bei gleichen Varianten | A/B-Protokoll nötig |
 | 11 | SEE-Reuse-Buildfehler (`const`) | auf `09e10b82` behoben; Linux-Test `search` bestanden |
-| 12 | Kein historisches Holdout-Ausschlussmanifest in der Cloud | von Ram angefragt (Issue #57); 220 102 Kandidatenpositionen in Quarantäne |
+| 12 | Holdout-Ausschlussmanifest nur teilweise | committete Holdouts abgedeckt (`claude/research-holdout-20261223`); lokale Sets fehlen |
 | 13 | CCRL/Release: Lizenztext, mingw-w64-Hinweise, Test auf sauberem Windows/ohne AVX2 | Besitzerentscheidungen |
 | 14 | Lieferumfang-Konflikt: Roadmap nennt 60–66 GB frei, Audit ~150 GB | vor Datenerzeugung messen |
 

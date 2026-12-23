@@ -200,7 +200,7 @@ class Search {
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
   void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
-  int quiet_search_history(Move m, int ply) const;
+  int quiet_search_history(Move m, int ply, int* pawn_component = nullptr) const;
   int correction(int ply) const;
   std::size_t pawn_history_base() const;
   std::size_t pawn_history_index(int piece_type, int to) const;
@@ -221,6 +221,7 @@ class Search {
   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
+  std::uint64_t pawn_hist_lmr_uses_ = 0, pawn_hist_prune_uses_ = 0;  // nonzero PawnHist contributions actually consumed
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};

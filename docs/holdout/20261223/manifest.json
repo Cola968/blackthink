@@ -1,0 +1,299 @@
+{
+ "version": "bt-canon-1",
+ "digest": "first 8 bytes of SHA-256(canonical key25), little-endian u64, file sorted ascending",
+ "symmetries": [
+  "identity",
+  "colour flip",
+  "file mirror",
+  "colour flip + file mirror"
+ ],
+ "ignored_state": [
+  "castling rights",
+  "en passant",
+  "halfmove clock",
+  "fullmove number"
+ ],
+ "coverage": "PARTIAL: only committed data; see missing_local_holdouts",
+ "sources": [
+  {
+   "tier": "A",
+   "ref": "origin/claude/analysis-calib-mirror-20261222",
+   "commit": "bc4b04eb28084701d69a2eaa0b28276fc7ddc289",
+   "path": "analysis/calib-mirror-20261221/calib-mirror-20261221-raw.zip",
+   "git_object": "0ab6cd82083775b6251f8dd1270a1d8c7158dd3e",
+   "files": 46,
+   "new_distinct_boards": 287442,
+   "pgn": 9,
+   "jsonl_pgn": 2108,
+   "fen": 0,
+   "lines": 3600
+  },
+  {
+   "tier": "A",
+   "ref": "origin/claude/analysis-calib-mirror-20261222",
+   "commit": "bc4b04eb28084701d69a2eaa0b28276fc7ddc289",
+   "path": "analysis/night-20261222/night-20261222-raw.zip",
+   "git_object": "2ed7a4ff997e475c840cae71e4ed5c7ed6a9bc1e",
+   "files": 178,
+   "new_distinct_boards": 547326,
+   "pgn": 29,
+   "jsonl_pgn": 4162,
+   "fen": 0,
+   "lines": 87000
+  },
+  {
+   "tier": "A",
+   "ref": "origin/claude/analysis-calib-mirror-20261222",
+   "commit": "bc4b04eb28084701d69a2eaa0b28276fc7ddc289",
+   "path": "analysis/night-20261222/BENCHMARK-PARTIEN.pgn",
+   "git_object": "cf833708a4bd9252cb53925971720ea278967725",
+   "files": 1,
+   "new_distinct_boards": 0,
+   "pgn": 1,
+   "jsonl_pgn": 0,
+   "fen": 0,
+   "lines": 0
+  },
+  {
+   "tier": "A",
+   "ref": "origin/claude/analysis-calib-mirror-20261222",
+   "commit": "bc4b04eb28084701d69a2eaa0b28276fc7ddc289",
+   "path": "analysis/h768-20261223/h768-raw.zip",
+   "git_object": "3805d1a5e3cb2d4fb968bd015ab45d18a0932e22",
+   "files": 21,
+   "new_distinct_boards": 601230,
+   "pgn": 3,
+   "jsonl_pgn": 4400,
+   "fen": 0,
+   "lines": 2800
+  },
+  {
+   "tier": "A",
+   "ref": "origin/analysis/night-calibration-20261220",
+   "commit": "7ccd17c67fd725057f4c4294ec7934f7ecfd5c39",
+   "path": "analysis/night-calibration-20261220/",
+   "git_object": "d3116e8faf30fc6ccb28e0864da018cdf0ff16cc",
+   "files": 27,
+   "new_distinct_boards": 287955,
+   "pgn": 10,
+   "jsonl_pgn": 2100,
+   "fen": 0,
+   "lines": 0
+  },
+  {
+   "tier": "A",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "tests/data/n51_prospective_515.csv",
+   "git_object": "0e766e9df42d136fe1ee37e1f91de0647584a152",
+   "files": 1,
+   "new_distinct_boards": 514,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 515,
+   "lines": 0
+  },
+  {
+   "tier": "A",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "tests/data/n5_recovery_504.csv",
+   "git_object": "745e10ef0db6925ba8cc784ba023760d68df5a18",
+   "files": 1,
+   "new_distinct_boards": 502,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 504,
+   "lines": 0
+  },
+  {
+   "tier": "A",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "tests/data/n5-recovery-504.csv",
+   "git_object": "fa936575b484d12c6dc7c46ecb986586c5e547d2",
+   "files": 1,
+   "new_distinct_boards": 0,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 504,
+   "lines": 0
+  },
+  {
+   "tier": "A",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "tests/data/n5-critical.txt",
+   "git_object": "075cd0cd16687404961fc7abb47a631867a8ccbe",
+   "files": 1,
+   "new_distinct_boards": 226,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 28,
+   "lines": 28
+  },
+  {
+   "tier": "B",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "docs/V0.5/artifacts/n6-a8f-games/",
+   "git_object": "75f406c78913f0da20b5171a8921e5ff867333c8",
+   "files": 18,
+   "new_distinct_boards": 264272,
+   "pgn": 18,
+   "jsonl_pgn": 0,
+   "fen": 0,
+   "lines": 0
+  },
+  {
+   "tier": "B",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "docs/V0.5/artifacts/n6-a8f-analysis/",
+   "git_object": "e3007505e63c222d78ca32c092b701666b39c451",
+   "files": 22,
+   "new_distinct_boards": 0,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 103790,
+   "lines": 0
+  },
+  {
+   "tier": "B",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "docs/V0.5/artifacts/n6-tm-tests/",
+   "git_object": "3c7eaa332e8fdaa4ca510a6551ee1bf7651a479d",
+   "files": 9,
+   "new_distinct_boards": 503460,
+   "pgn": 9,
+   "jsonl_pgn": 0,
+   "fen": 0,
+   "lines": 0
+  },
+  {
+   "tier": "B",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "docs/V0.5/artifacts/n6-personality/a8f-top10-games.pgn",
+   "git_object": "a60e81c61fe1acea79576516124f21537aafce7d",
+   "files": 1,
+   "new_distinct_boards": 0,
+   "pgn": 1,
+   "jsonl_pgn": 0,
+   "fen": 0,
+   "lines": 0
+  },
+  {
+   "tier": "B",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "tests/data/n6-soft-pilot-fresh-games.tsv",
+   "git_object": "683f9bc234f468c5fc9b26d6e851b23b0ebb4343",
+   "files": 1,
+   "new_distinct_boards": 1791,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 0,
+   "lines": 20
+  },
+  {
+   "tier": "B",
+   "ref": "origin/claude/n6-nnue-repair",
+   "commit": "d7a15bb0a03279136178206ba18f0e20d4b10e6b",
+   "path": "tests/data/n6-soft-pilot-games.tsv",
+   "git_object": "bb665feb0effeb561ba6450767db80bc3a3a118d",
+   "files": 1,
+   "new_distinct_boards": 808,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 0,
+   "lines": 12
+  },
+  {
+   "tier": "B",
+   "ref": "origin/codex/n4-supervisor-repair",
+   "commit": "1c51ca38dda44bb2dc2a5e964b719d204f949fff",
+   "path": "tests/data/n5_lichess_regression.json",
+   "git_object": "638c0d355ab52f9a89b8a9c1449edea2622964b7",
+   "files": 1,
+   "new_distinct_boards": 8,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 8,
+   "lines": 0
+  },
+  {
+   "tier": "B",
+   "ref": "origin/codex/n4-supervisor-repair",
+   "commit": "1c51ca38dda44bb2dc2a5e964b719d204f949fff",
+   "path": "tests/data/n5_blunder_db.json",
+   "git_object": "d70730749cb5fe363b5e8d9e0970a3960bfa0d91",
+   "files": 1,
+   "new_distinct_boards": 3,
+   "pgn": 0,
+   "jsonl_pgn": 0,
+   "fen": 11,
+   "lines": 0
+  }
+ ],
+ "missing_local_holdouts": [
+  {
+   "name": "sealed_human_holdout_600.csv",
+   "where": "n51-night-2026-12-12/n6pilot/nnue-repair (owner PC)",
+   "sha256_prefix_recorded": "docs/V0.5/artifacts/n6-nnue-repair/SHA256SUMS.txt"
+  },
+  {
+   "name": "exclude-keys.hex (historic exclusion list used by n6_native_qc; 103,790 keys per PAWN-BREAK-SAMPLER-AND-PROBE.md)",
+   "where": "gen2-run (owner PC)"
+  },
+  {
+   "name": "positions512.csv (frozen suite named in pack25m-suite-scan.json)",
+   "where": "owner PC"
+  },
+  {
+   "name": "sealed label measurement set n7/label-quality/set.npy",
+   "where": "gen2-run (owner PC)"
+  },
+  {
+   "name": "independent test set of 2026-12-23 (unfinished)",
+   "where": "owner PC"
+  },
+  {
+   "name": "opening files gen2-run/n7/openings-*.txt that no committed match used",
+   "where": "owner PC"
+  },
+  {
+   "name": "Gen16 / R0 / R3 release and SPRT game files not uploaded",
+   "where": "owner PC"
+  },
+  {
+   "name": "any uncommitted or local-branch evaluation data",
+   "where": "owner PC (unknown)"
+  }
+ ],
+ "tiers": {
+  "A": {
+   "distinct_boards": 1725195,
+   "canonical_positions": 1716696,
+   "opening_end_positions": 6200,
+   "games": 12753,
+   "files": {
+    "tierA-positions.u64": "aa570a3fcead1bb4e840c22bc51b206ea96760f83a545959d202ddbd9791f1cd",
+    "tierA-opening-ends.u64": "a3fb6994e1180a50e499516f2dae21faa303638db248c4376286028b65fc69e3",
+    "tierA-games.sha256": "2139bf8ff2598c82911ed39a51eab8c588f4400bc268fb04f38d63c4870921cc"
+   }
+  },
+  "B": {
+   "distinct_boards": 770342,
+   "canonical_positions": 766983,
+   "opening_end_positions": 0,
+   "games": 6177,
+   "files": {
+    "tierB-positions.u64": "0025f1363cdf438bdc59ae8429572ce80eecfb11824d92db676a89f03613bfd8",
+    "tierB-opening-ends.u64": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tierB-games.sha256": "8d40b8f05b72d6b002ee6936692ffb5a683a9ab79a304782ce68fd6c833f9db6"
+   }
+  }
+ }
+}

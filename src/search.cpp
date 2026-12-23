@@ -17,6 +17,7 @@ std::string format_score(int s) {
 }
 
 void Search::clear() {
+  pawn_hist_lmr_uses_ = pawn_hist_prune_uses_ = 0;
   std::memset(history_, 0, sizeof(history_));
   std::fill(low_ply_history_.begin(), low_ply_history_.end(), std::int16_t(0));
   std::fill(pawn_history_.begin(), pawn_history_.end(), std::int16_t(0));
@@ -100,15 +101,18 @@ int Search::cont_score(int ply, int piece, int to) const {
   return sum;
 }
 
-int Search::quiet_search_history(Move m, int ply) const {
+int Search::quiet_search_history(Move m, int ply, int* pawn_component) const {
   const int piece = pos_.piece_on(m.from());
   int score = history_[pos_.side][m.from()][m.to()];
   if (params.cont_hist) score += cont_score(ply, piece, m.to());
+  int pawn_signal = 0;
   if (params.pawn_hist_search && params.pawn_hist && !pawn_history_.empty()) {
-    score += pawn_history_[pawn_history_base() +
-             std::size_t(type_of(piece)) * 64 + std::size_t(m.to())] *
-             params.pawn_hist_weight / 4;
+    pawn_signal = pawn_history_[pawn_history_base() +
+                   std::size_t(type_of(piece)) * 64 + std::size_t(m.to())] *
+                   params.pawn_hist_weight / 4;
+    score += pawn_signal;
   }
+  if (pawn_component) *pawn_component = pawn_signal;
   return score;
 }
 
@@ -691,13 +695,18 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
             static_eval + params.fut_margin * (params.fut_lmr ? std::max(1, depth - lmr_[std::min(depth, 63)][std::min(i, 63)]) : depth) * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
-        if (params.hist_prune && depth <= 4 &&
-            quiet_search_history(m, ply) < -params.hist_prune_margin * depth) { continue; }
+        if (params.hist_prune && depth <= 4) {
+          int pawn_signal = 0;
+          const int history_signal = quiet_search_history(m, ply, &pawn_signal);
+          if (pawn_signal != 0) ++pawn_hist_prune_uses_;
+          if (history_signal < -params.hist_prune_margin * depth) continue;
+        }
       }
       // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
       if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m))) continue;
     }
-    const int hist_score = quiet ? quiet_search_history(m, ply) : 0;
+    int pawn_signal = 0;
+    const int hist_score = quiet ? quiet_search_history(m, ply, &pawn_signal) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.
     int ext = 0;
     if (params.singular && l.n > 1 && ply > 0 && !has_excl && depth >= params.se_depth && tt_hit && m == tt_move && e.depth >= depth - 3 &&
@@ -726,13 +735,19 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
       if (params.lmr_frac) {
         int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 : 0);
-        if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
+        if (params.lmr_hist) {
+          r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
+          if (pawn_signal != 0) ++pawn_hist_lmr_uses_;
+        }
         if (params.lmr_adapt) r16 += improving ? -16 : 16;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
         r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
       } else {
         r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
-        if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+        if (params.lmr_hist) {
+          r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+          if (pawn_signal != 0) ++pawn_hist_lmr_uses_;
+        }
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
         r = std::clamp(r, 0, depth - 2);

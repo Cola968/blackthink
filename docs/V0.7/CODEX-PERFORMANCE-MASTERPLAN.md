@@ -76,3 +76,27 @@ The three selected candidates now have isolated source branches. All are **IMPLE
 
 The candidates are on distinct branches and should be built and tested separately. CPU-01 and CPU-02 are intended to preserve behavior. SEARCH-01 intentionally changes selective search only when explicitly enabled. The last candidate needs a follow-up activity trace or a targeted search integration test before being considered test-ready for a strength screen.
 
+
+
+## MAX-A2 Search Synergy Campaign — staged, resource-gated
+
+MAX-A2 remains the frozen baseline for this campaign. The current source exposes the relevant controls in `SearchParams` / UCI (including `PawnHist`, `LmrHist`, `HistPrune`, `CorrHist`, `RFPImproving`, `NmpEvalR`, `ContHist`, `Singular`, `IIR`, `TM07`, and `NodeTM`). The **exact MAX-A2 UCI configuration has not yet been supplied in the current record**, so no candidate manifest should be run until Claude provides it and confirms which factors are already active.
+
+### Staged experiments
+
+1. **PawnHistSearch × LmrHist × HistPrune (2³)** — first interaction, after PawnHistSearch build/regression and actual-path activity counters pass. Keep the 8 arms paired by opening and color. The value of PawnHistSearch is gated off by default; no effect should be attributed to it unless nonzero contribution counters fire.
+2. **TM07 × NodeTM (2²)** — separate clock-focused screen; compare node count, completed depth, time, forfeits, and score stability. Fixed-node results alone do not evaluate time-management quality.
+3. **ContHist × LmrHist × HistPrune (2³)** — only if the frozen baseline shows a change in these factors and previous results support testing their interaction.
+4. **CorrHist × RFP × NMP (2³)** — freeze correction mode, table resets, RFP/Improving and NMP options. Record correction activation and each prune/cutoff class.
+5. **Singular × IIR × LMR (2³)** — freeze singular depth/margin and verify excluded-search behavior; inspect depth distribution and re-searches, not only WDL.
+6. **Capture malus × adaptive capture-LMR** — blocked as a combination: the MAX-A2 LMR block currently reduces quiet moves only, so no capture-LMR factor is present in the inspected source. Treat this as a future isolated implementation with targeted tactical regressions before testing the interaction.
+7. **Validated speed bundle** — no arm until Lazy Accumulator, NNUE-Push and SEE-Reuse pass technical and parity gates. StagedPicker remains blocked: its earlier speed test did not prove activation, and its interaction with `BadCaptOrder=2` must be resolved. Do not combine a dormant stage.
+
+### Decision discipline
+
+- No cross-product across all groups. Run one bounded 2²/2³ group at a time, retain only screens meeting a predeclared threshold, and use leave-one-out ablations on the retained configuration.
+- Each screen uses a fresh development opening set, paired color reversal, identical network/binary conditions except the declared factor, fixed-node budget and explicit activity evidence.
+- A successful screen only queues an independent time-control confirmation. Do not add Elo estimates from separate arms. Record pair/game counts, pentanomial, Elo/CI or SPRT/LLR, forfeits, NPS, nodes, completed depth, compiler/flags, network SHA and resource lease.
+- The calibration/Holdout set remains excluded from tuning and opening selection.
+- CPU resources requested in Issue #48 remain sequential: NNUE-Push, SEE-Reuse, PawnHistSearch. No slot has been granted in the available record; all local jobs remain NOT RUN.
+

@@ -103,3 +103,6 @@ if(WIN32)
   endforeach()
 endif()
 
+
+add_executable(parity_dump tests/parity_dump.cpp)
+target_link_libraries(parity_dump bt_core)

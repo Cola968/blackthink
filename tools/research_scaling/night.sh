@@ -26,12 +26,12 @@ late || gen 200000
 pilot
 stage 2-curve
 stage 3-epochs-diversity
-late || gen 350000
-stage 9-big
 stage 5-warm
 stage 7-v4
-stage 6-width
 relabel 40k; stage 8-mix
+late || gen 350000
+stage 9-big
+stage 6-width
 stage 4-teacher
 late || gen 600000
 log NIGHT-DONE

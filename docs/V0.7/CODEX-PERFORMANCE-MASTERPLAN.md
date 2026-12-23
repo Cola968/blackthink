@@ -123,3 +123,17 @@ A separate experiment branch now exists because the source audit found that the 
 - **Capture malus × CaptureLMR:** the new CaptureLMR arm uses the current bad-capture score band (`BadCaptOrder=2`) to select late negative-SEE captures; Capture History moves their ordering score and modulates reduction. The order and reduction effects may reinforce one another. Keep BadCaptOrder fixed at 2 in a first 2² screen, then use a separate ordering ablation if warranted.
 - **Lazy/Push/SEE/Picker bundle:** only consider after each is separately validated. StagedPicker remains blocked by prior non-activation under MAX-A2 options; an activity counter must prove the stage runs before any speed comparison.
 
+
+
+## Restart and first lease handoff (latest owner report; 2026-12-23)
+
+The restart handoff `docs/coordination/RESUME-20261223.md` says no campaign resumes by itself; the prior lease slots are void. Temperature telemetry stopped before restart and CPU had reached 88–93°C under load. No further CPU lease is valid until the owner checks the cooler and the sensor is restored. Local process command-line inspection failed with access denied; two Blackthink processes and multiple Python processes were visible by name/start time only. None were stopped or modified.
+
+Claude's handoff `docs/coordination/CLAUDE-TO-CODEX-20261223.md` records:
+- CPU-01 build PASS; CTest 11/12, with the same `nnue` segfault on unchanged baseline.
+- SEARCH-01 build PASS; CTest 11/12, same baseline-identical `nnue` segfault.
+- CPU-02 build FAIL at `score_moves() const` due to writing its diagnostic counter. A source-only correction makes that counter `mutable`: branch `codex/see-reuse-qsearch-20261223` @ `09e10b821dccef7f7b9fe1550bcf2bda27f10be7`. **Rebuild not run.**
+- SEARCH-02 build was interrupted and remains NOT RUN.
+
+MAX-A2 exact config is now available from the handoff: `PawnHist=1 ContHist=1 CaptHist=1 BadCaptOrder=2 IIR=1 TTEval=2 Razor=1 LmrAdapt=1 LmrHist=1 HistPrune=1 FutLmr=1 Threads=1 Hash=64`. Baseline source `39f631be`, binary SHA-256 `ee56e54bbe76c1f968a939f89897ab787de0a01bb2d3ae6f026f0f01dc4af02e`, H512 Mirror AVG3 SHA-256 `49aef5912e8801ee738cb8a99f809ff11500dcd597244f4df16d8ccd036cdd22`, clang 23.1.7 Release `-O3 -DNDEBUG`, PGO profile SHA-256 `e1196d8d2f5a1c7680525c11bf45375f6282522fa83cfb16dc308ea1e8259c61`. MAX-A2 cannot load H768.
+

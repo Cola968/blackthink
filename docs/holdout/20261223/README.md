@@ -50,3 +50,19 @@ Primary performance reference per owner, no formal champion promotion: **MAX-A2*
 - BT-A3, H512, output-bucket scheme 1; export QA 255, QB 64, SCALE 400 (`docs/V0.5/CONTRACT.md`, `tools/nnue_export.py` on `claude/n6-nnue-repair`)
 - Recipe: batch 16384, 20 epochs, lr 2e-4 (final ratio 0.1), lambda 0 (search score only), weight decay 0, seed 6, QAT, chunk shuffle 262144; mean of epochs 18-20
 - **The weight files are only on the owner's PC (switched off); they cannot be transferred now.**
+
+## Full re-check on the owner's PC
+
+Owner decision 2026-12-23: packs and nets are `RESEARCH_ONLY` until this returns `PASS`. Run from a checkout of `claude/research-nnue-20261223` with the research packs and run directories copied under one folder:
+
+```
+py -I tools\holdout_recheck.py --scan D:\research --out recheck.json ^
+  --local sealed600=<...\sealed_human_holdout_600.csv> ^
+  --local exclude-keys=<...\gen2-run\exclude-keys.hex> ^
+  --local positions512=<...\positions512.csv> ^
+  --local label-set=<...\n7\label-quality\set.npy> ^
+  --local testset-1223=<folder> --local openings=<folder> --local release-games=<folder> ^
+  --absent unknown-local="<what was looked at>"
+```
+
+`PASS` (exit 0): no overlap and every required set covered. `OVERLAP` (2): clean the named packs with `holdout_manifest.py filter` against the local sets, retrain and re-evaluate the listed runs. `INCOMPLETE` (3): a set, pack or shard is missing; nothing is cleared. The report contains counts and hashes, no positions.

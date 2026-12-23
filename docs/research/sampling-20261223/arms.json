@@ -1,0 +1,25 @@
+{
+ "all_positions": 691765,
+ "validation": 38176,
+ "rows_per_arm": 139929,
+ "A": {
+  "black_to_move": 0.0,
+  "mean_score": 61.7,
+  "verdict": "FAIL",
+  "fail": {
+   "side_to_move": "train: black to move 0.000 (allowed 0.40..0.60)"
+  }
+ },
+ "B": {
+  "black_to_move": 0.4938,
+  "mean_score": 0.0,
+  "verdict": "PASS",
+  "fail": {}
+ },
+ "C": {
+  "black_to_move": 0.4992,
+  "mean_score": -0.1,
+  "verdict": "PASS",
+  "fail": {}
+ }
+}

@@ -2,6 +2,7 @@
 """Randomised sampling independent of the generator: generate with --sample-every 1, then keep each position with probability p.
 
   python thin_pack.py --pack DIR --out DIR --keep 0.2 [--seed 1]
+Note (2026-12-23): in the cloud experiment random thinning was not better than a fixed odd step (docs/research/SAMPLING-BUG-20261223.md).
 The decision is a hash of (position, game, seed): deterministic, no periodic pattern, both sides to move in expectation."""
 import argparse, hashlib, json
 from pathlib import Path

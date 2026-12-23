@@ -48,16 +48,43 @@ Ram: self-play configuration with step 3, reserve selection `ply % 5`. Not affec
 
 ## Does perspective handling compensate?
 
-Partly. The inputs are side-to-move relative, so a colour-mirrored position is the same input: no part of the input space is missing.
-The **labels** are not compensated. In balanced packs the mean score for the side to move is about +60 to +72 cp with White to move and -52 to -60 cp with Black
-to move (N2: +60.5 / -59.7; N3: +65.8 / -52.2). A White-only pack therefore teaches "the side to move is about 60-70 cp better".
-`N1-RESULTS.md` ("does not bias the loss") is not correct in that general form.
+In the experiment below, yes. The inputs are side-to-move relative, so a colour-mirrored position is the same input. The label means do differ
+(side to move about +62 cp with White to move, about -55 cp with Black), and I first concluded that a White-only pack would teach a tempo bias of
+that size. **That was wrong:** the White-only net's mean error on Black-to-move positions is +9.6 cp against +8.0 cp for the balanced net. The net reads
+the difference from the placement.
+
+## Controlled experiment (cloud, CPU)
+
+One set of 10,000 self-play games (every position, 2,000 nodes, classical teacher), BT-A1 H128, 139,929 rows per arm, 20 epochs, three seeds; common
+validation of 38,176 positions from separate games searched at 30,000 nodes; matches at 5,000 nodes per move, 900 pairs per comparison.
+Numbers: `sampling-20261223/summary.txt`; scripts: `tools/research_sampling/`.
+
+| Arm | Sampling | val MSE x1000 (White / Black to move) |
+|---|---|---|
+| A | step 4, White only (old default) | 2.769 / 2.885 |
+| B | step 5 | 2.744 / 2.811 |
+| C | random keep (same row count) | 2.781 / 2.859 |
+
+| Match | Elo (95 % CI over game pairs) | per training seed |
+|---|---|---|
+| A vs B | +0.4 [-13.0, +13.8] | -20.9, +24.4, -2.3 |
+| C vs B | -21.8 [-35.3, -8.5] | -32.5, 0.0, -33.1 |
+| D (start from A, then B data) vs F (start from C, then B data) | +12.6 [-0.6, +25.8] | +33.1, -7.5, +12.2 |
+| D vs E (start from B, then B data again) | +53.7 [+41.0, +66.5] | +71.0, +40.7, +49.6 |
+
+- **A vs B:** no difference demonstrable. The interval over pairs does not include training-seed variance, which is large here; differences below
+  roughly 25 Elo cannot be excluded.
+- **Warm start (D vs F):** no lasting harm from a White-only origin.
+- **D vs E is not about colour:** E trains twice on the same rows, D sees two different selections. It shows that at this size the amount of distinct
+  data matters far more than the colour question.
+- **C vs B:** pure random thinning did not beat a fixed odd step. Likely reason (not tested): random selection keeps neighbouring plies, which are
+  nearly redundant. Three seeds are too few to call the gap certain.
+- **Limits:** tiny net, about 0.14 M rows, classical labels, fixed nodes. The later generations used 8 M rows and more; this does not measure them.
 
 ## Sampling method
 
-A fixed step is fragile (parity and periodicity). Recommended: record every position (`--sample-every 1`) and thin with `tools/thin_pack.py`
-(hash of position, game and seed). It balances colours in expectation, has no period and needs no generator change. An odd fixed step is acceptable;
-a random per-game phase with an even step balances the total but not the single game.
+Use an **odd fixed step** (3 or 5) or record every position. `tools/thin_pack.py` (random thinning) stays available but is **not** the recommendation
+after the result above. A variant with one random ply per window (keeps spacing) would need generator support and is untested.
 
 ## Guards
 

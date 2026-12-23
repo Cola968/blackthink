@@ -20,7 +20,7 @@ mkdir -p $R/runs $R/nets
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 for s in 1 2 3; do train A A $s --allow-single-colour; train B B $s; train C C $s; done
 # lineage (N1 -> N2 pattern): warm start from a single-colour net (D) against warm start from a balanced net of the same age (E)
-for s in 1 2 3; do o=$((s % 3 + 1)); train D B $s --init-checkpoint $R/runs/A-s$o/checkpoint.pt; train E B $s --init-checkpoint $R/runs/B-s$o/checkpoint.pt; done
+for s in 1 2 3; do o=$((s % 3 + 1)); train D B $s --init-checkpoint $R/runs/A-s$o/checkpoint.pt; train E B $s --init-checkpoint $R/runs/B-s$o/checkpoint.pt; train F B $s --init-checkpoint $R/runs/C-s$o/checkpoint.pt; done
 [ -f $R/eval.json ] || { stamp eval; $PY $T/research_sampling/eval_by_side.py $R/packs/B/validation-000.btd $R/eval.json $R/nets/*.bnn; }
 export OMP_NUM_THREADS=1
 match(){ # cand base seed
@@ -30,5 +30,5 @@ match(){ # cand base seed
   $PY $T/sprt.py --candidate $E --baseline $E --cand-opt EvalFile=$R/nets/$1-s$3.bnn --base-opt EvalFile=$R/nets/$2-s$3.bnn --openings $T/openings/balanced_8ply.txt --nodes 5000 --concurrency 4 --max-pairs 300 --no-sprt-stop --state $R/match/$n.jsonl > $R/match/$n.log 2>&1
 }
 mkdir -p $R/match
-for s in 1 2 3; do match A B $s; match C B $s; match D E $s; done
+for s in 1 2 3; do match A B $s; match C B $s; match D E $s; match D F $s; done
 stamp DONE

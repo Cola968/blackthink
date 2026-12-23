@@ -1,0 +1,12 @@
+A-vs-B-s1 final: pairs  300 games  600  W/D/L 192/180/228  penta [39, 75, 102, 51, 33]  Elo -20.9 [-44.1, +2.1]  LLR -4.48 (-2.94, 2.94)  forfeits c/b 0/0
+A-vs-B-s2 final: pairs  300 games  600  W/D/L 235/172/193  penta [28, 57, 108, 59, 48]  Elo +24.4 [+1.2, +47.7]  LLR +2.06 (-2.94, 2.94)  forfeits c/b 0/0
+A-vs-B-s3 final: pairs  300 games  600  W/D/L 194/208/198  penta [35, 67, 102, 59, 37]  Elo -2.3 [-25.5, +20.8]  LLR -1.77 (-2.94, 2.94)  forfeits c/b 0/0
+C-vs-B-s1 final: pairs  300 games  600  W/D/L 174/196/230  penta [42, 76, 102, 56, 24]  Elo -32.5 [-55.2, -10.1]  LLR -6.55 (-2.94, 2.94)  forfeits c/b 0/0
+C-vs-B-s2 final: pairs  300 games  600  W/D/L 195/210/195  penta [36, 64, 93, 78, 29]  Elo -0.0 [-22.8, +22.8]  LLR -1.48 (-2.94, 2.94)  forfeits c/b 0/0
+C-vs-B-s3 final: pairs  300 games  600  W/D/L 191/161/248  penta [54, 65, 97, 52, 32]  Elo -33.1 [-57.6, -8.9]  LLR -5.69 (-2.94, 2.94)  forfeits c/b 0/0
+D-vs-E-s1 final: pairs  300 games  600  W/D/L 258/205/137  penta [16, 40, 98, 99, 47]  Elo +71.0 [+49.4, +93.2]  LLR +10.46 (-2.94, 2.94)  forfeits c/b 0/0
+D-vs-E-s2 final: pairs  300 games  600  W/D/L 235/200/165  penta [20, 50, 116, 68, 46]  Elo +40.7 [+18.8, +62.9]  LLR +4.98 (-2.94, 2.94)  forfeits c/b 0/0
+D-vs-E-s3 final: pairs  300 games  600  W/D/L 251/183/166  penta [18, 54, 98, 85, 45]  Elo +49.6 [+27.5, +72.0]  LLR +6.37 (-2.94, 2.94)  forfeits c/b 0/0
+D-vs-F-s1 final: pairs  300 games  600  W/D/L 237/183/180  penta [31, 42, 106, 81, 40]  Elo +33.1 [+10.4, +56.1]  LLR +3.46 (-2.94, 2.94)  forfeits c/b 0/0
+D-vs-F-s2 final: pairs  300 games  600  W/D/L 190/207/203  penta [37, 74, 86, 71, 32]  Elo -7.5 [-30.9, +15.8]  LLR -2.48 (-2.94, 2.94)  forfeits c/b 0/0
+D-vs-F-s3 final: pairs  300 games  600  W/D/L 221/179/200  penta [30, 57, 114, 60, 39]  Elo +12.2 [-10.3, +34.7]  LLR +0.33 (-2.94, 2.94)  forfeits c/b 0/0

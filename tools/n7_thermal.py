@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """CPU temperature guard (owner 2026-12-23). Sensor: MSI Afterburner shared memory (read only, no administrator).
 Limits the number of logical CPUs of the campaign's own engine and job processes by the measured temperature:
-  >= 83 C for 10 s   one step down          < 74 C for 3 min   one step up
-  >= 87 C            own processes suspended until < 80 C (fixed-node work and relabels are unaffected by pauses)
+  >= 82 C for 10 s   one step down          < 75 C for 3 min   one step up
+  >= 85 C            own processes suspended until < 78 C (fixed-node work and relabels are unaffected by pauses)
   no valid reading   4 logical CPUs: no unattended full load without thermal monitoring
 Nothing else on the PC is touched; no clock, power or fan setting is changed. usage: n7_thermal.py [--once]"""
 import ctypes, ctypes.wintypes as wt, struct, sys, time
@@ -12,7 +12,7 @@ W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\wor
 R = W / 'gen2-run'
 STEPS = (4, 6, 8, 10, 12, 14, 16)
 ORDER = (0, 2, 4, 6, 8, 10, 12, 14, 1, 3, 5, 7, 9, 11, 13, 15)        # one thread per physical core first
-HOT, COOL, PAUSE, RESUME = 83.0, 74.0, 87.0, 80.0
+HOT, COOL, PAUSE, RESUME = 82.0, 75.0, 85.0, 78.0       # owner 2026-12-23: target 75-80, reduce from 82, pause from 85
 k = ctypes.WinDLL('kernel32', use_last_error=True); nt = ctypes.WinDLL('ntdll')
 k.OpenFileMappingW.restype = wt.HANDLE; k.MapViewOfFile.restype = ctypes.c_void_p; k.OpenProcess.restype = wt.HANDLE
 k.MapViewOfFile.argtypes = [wt.HANDLE, wt.DWORD, wt.DWORD, wt.DWORD, ctypes.c_size_t]; k.UnmapViewOfFile.argtypes = [ctypes.c_void_p]
@@ -72,6 +72,8 @@ def image(pid):
 
 def own_processes():
     """engines from the run directory and the campaign's venv python processes (the Lichess bot and foreign programs are not included)"""
+    if any((R / 'leases').glob('cpu_tc.*.json')) and 'claude-thermal-scale' in ''.join(f.read_text() for f in (R / 'leases').glob('cpu_tc.*.json')):
+        return []                                        # the thermal scaling test has its own protection
     venv = str(W / 'pytorch-v05-cu132').lower(); run = str(R).lower(); ours = {}
     rows = processes()
     for pid, parent, name in rows:

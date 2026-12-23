@@ -1,0 +1,64 @@
+# Codex CPU Performance Masterplan
+
+Status: 2026-12-23  
+Baseline: claude/n7-overdrive-max at 39f631be163c849088ffe4aa9b77fdf59b7fd0fe  
+Scope: CPU performance and search quality on Ryzen 7 5700X. No builds, matches, benchmarks, GPU work, champion changes, or Holdout tuning are authorized by this report.
+
+## Current evidence
+
+- LATEST.md points to the 2026-12-22/23 night report. MAX-A2 vs champion passed at 30+0.3: 222 games, W/D/L 55/157/10, +71.4 Elo [ +49.8, +93.6 ], zero forfeits. Internal comparison, not a CCRL rating.
+- Fixed-node MAX-A2 had +68.6 Elo in the earlier report; do not add it to the time-control result.
+- H768 v2 vs H512 fixed nodes: 2,000 games, -6.8 Elo [ -17.0, +3.4 ]; no advantage established. This result is not a tuning target.
+- Night games/openings are explicitly Holdout and excluded from training, data generation, relabelling, and direct tuning.
+- StagedPicker NPS result is withdrawn: in MAX-A2 the path is gated on BadCaptOrder == 0, while MAX-A2 sets BadCaptOrder=2. Even when entered, score_moves still scores all moves. The former test did not establish activation or performance. Do not schedule that test under current MAX-A2.
+- Lazy accumulator: reported NPS values are below measurement resolution and the old run lacked activity counts. No speed gain is established; inspect deferred/materialized counters before spending benchmark time.
+- Existing build scripts measured in the audit use optimization/PGO, but committed CMake has no Zen 3 -march or LTO profile. MAX runner/profile scripts are outside this source branch; obtain their exact hashes and PGO provenance before comparing.
+
+## MAX-A2 implementation snapshot
+
+MAX-A2 reported configuration includes PawnHist, ContHist, CaptHist, BadCaptOrder=2, IIR, TTEval=2, Razor, LmrAdapt, LmrHist, HistPrune, and FutLmr. These values are not all CMake defaults.
+
+- src/search.cpp:200-236: score_moves fully walks the generated list; captures may run see_ge(pos_, m, 0). Pawn History contributes to quiet ordering.
+- src/search.cpp:676-688: History pruning and hist_score use butterfly + optional continuation history but omit Pawn History; this is a concrete, isolated candidate, not a confirmed strength defect.
+- src/search.cpp:686: SEE pruning can run another SEE with a depth-scaled threshold after the ordering SEE. Reuse is safe only where the threshold implication is proven; never substitute a 0-threshold false result for a negative-threshold query.
+- src/evaluator.cpp:95-115: with king buckets enabled, every push copies 12 piece bitboards and applies deltas before checking whether the moving king actually changes bucket. The bitboards are only consumed by finny_refresh on a bucket-changing king move. This is a plausible semantics-preserving optimization.
+- src/nnue.cpp: AVX2 kernels are target-attributed for GCC/Clang x86-64 and runtime-dispatched. Scalar functions are the reference. Do not infer Windows/MSVC SIMD activation from the source annotation alone; confirm compiler and binary dispatch in the later test window.
+- src/tt.hpp: 16-byte single-entry slots, full-key verification and lock-free XOR-key/data storage. src/tt.cpp has no prefetch in this branch; an eval cache would affect table density and remains lower priority.
+- The MAX-A2 source branch caps MAX_HIDDEN=512; H768 inference comparisons require the separate wide-compatible engine source and its exact net hash.
+
+## Three selected candidates
+
+| ID | Candidate | Hypothesis | Type | Status | Risk |
+|---|---|---|---|---|---|
+| CPU-01 | Build snapshot only on king-bucket transition | Avoid 12 bitboard loads plus delta work for non-king moves and within-bucket king moves; preserve accumulator output bit-for-bit | Exact performance | Static review only; implementation/test commit pending | Low, but make/unmake and mirror bucket crossings require regression |
+| CPU-02 | Reuse threshold-0 SEE result when logically sufficient | Avoid repeated SEE in qsearch and main search where a previously proven SEE >= 0 implies the later non-positive threshold. Recompute for unknown/false cases | Exact performance | Static review only; implementation/test commit pending | Medium: threshold sign, promotions, checkmate exemptions, pick-array swaps |
+| SEARCH-01 | Pawn History in LMR and History Pruning behind a new default-off gate | Apply an already-computed ordering signal to reductions/pruning that currently omit it; test whether this improves node allocation | Search change | Static review only; implementation/test commit pending | Medium: interaction with HistPrune, LmrHist, saturation and order history |
+
+Build flags remain a separate later matrix: baseline, x86-64-v3, znver3, with/without LTO, with the current PGO profile rebuilt per exact binary. Do not mix it into the three source candidates or reuse stale PGO data.
+
+## Candidate regression and activity matrix
+
+| Candidate | Functional checks | Activity proof | Performance/strength test | Current state |
+|---|---|---|---|---|
+| CPU-01 | A3/A2 evaluator incremental vs full refresh; non-king, same-bucket king, crossing king; mirror; castling, EP, promotion; scalar/AVX2 parity | Existing refresh counter stays unchanged for non-transition moves and increments on a real bucket transition | Repeated paired fixed-work wall-time/NPS after parity; no match unless search differs | NOT RUN |
+| CPU-02 | Compare cached and uncached SEE predicates over all legal captures on fixed positions, including EP, promotions and check evasions; protect threshold <= 0 implication | Count direct SEE calls vs safely reused answers in diagnostic/test build only | Fixed-node bestmove/score/PV/nodes parity; paired runtime timing after lease | NOT RUN |
+| SEARCH-01 | Default-off tree parity; unit/integration test shows nonzero PawnHist reaches both history-prune and LMR calculations when enabled; verify reduction bounds and history reset | Candidate counters for PawnHist contribution / reductions changed, diagnostic build only | Fixed-node screen, then fresh-opening TC-SPRT if useful | NOT RUN |
+
+## Common acceptance protocol
+
+1. Freeze exact baseline and candidate source, binary, network SHA-256, compiler/version/flags, UCI options, hash, threads, and position manifest.
+2. Run the relevant functional regression tests. No green status until executed.
+3. For CPU-only candidates, establish deterministic parity on at least 100 positions at 200k nodes and compare bestmove, score, PV and nodes. Then run alternating paired fixed-work wall-time measurements with warm-up, exclusive lease, fixed affinity, at least 20 pairs, and report median/dispersion plus paired bootstrap CI. Include an A/A control because previous nominally equivalent builds differed 2.7%.
+4. For SEARCH-01, parity is not expected when enabled. Use fresh paired openings and the agreed staged fixed-node screen; only a useful screen can proceed to exclusive TC SPRT.
+5. Do not pool or directly tune on the 22/23 December Holdout. Do not sum isolated Elo changes.
+6. No candidate is integrated into MAX-A2 or a champion based solely on code review, NPS, or diagnostic suite.
+
+## Resource and ownership boundaries
+
+Claude owns GPU/NNUE/H768/DataForge and the central queue. Codex will keep source candidates and this report on isolated branches. Builds and measurements require a slot recorded by Claude/resource manager. No parallel benchmarks, GPU work, trainer changes, release-default changes, or merges.
+
+## Open coordination items
+
+- Confirm exact MAX-A2 binary/build-script SHA, compiler, PGO profile source and active UCI configuration from the owner of the run.
+- Confirm an exclusive CPU slot for sequential builds and tests. No slot has been requested/used in this report.
+- Clarify priority if the compact external calibration or MAX-A2 time-control series competes for resources.

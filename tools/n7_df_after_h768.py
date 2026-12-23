@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Owner 2026-12-23 (CPU and GPU released): after the H768 chain ended, train DataForge C and D (guarded GPU lease, 900 MHz / 100 W
 guard unchanged), then play B, C, D against A (n7_df_match.py). A and B are not retrained. A safety pause (rc 75) ends the training."""
-import json, subprocess, time
+import json, subprocess, sys, time
 from pathlib import Path
 
 W = Path(r'C:\Users\astad\Documents\Codex\2026-12-06\du-bist-f-r-unabh-ngige\work')
@@ -19,7 +19,7 @@ while 'chain ended' not in (R / 'n7/h768-priority/chain.log').read_text(encoding
     time.sleep(60)
 jobs = {j['id']: j for j in map(json.loads, (R / 'autopilot/queue.pending.before-ab-removal.jsonl').read_text(encoding='utf-8').splitlines())}
 trained = ['B']
-for arm in ('C', 'D'):
+for arm in (('C', 'D') if '--train' in sys.argv else ()):   # GPU training only with the owner's explicit go
     if (O / f'train-{arm}/best.pt').exists():
         L(f'train-{arm} already exists, not touched'); continue
     L(f'train DataForge {arm}')

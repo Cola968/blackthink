@@ -1,0 +1,18 @@
+PawnHistSearch 0 0 result=0 reason=mate nodes=486634
+PawnHistSearch 0 1 result=* reason=cap nodes=720000
+PawnHistSearch 1 0 result=0 reason=mate nodes=414634
+PawnHistSearch 1 1 result=0.5 reason=threefold nodes=333000
+PawnHistSearch 2 0 result=* reason=cap nodes=720000
+PawnHistSearch 2 1 result=1 reason=mate nodes=372635
+PawnHistSearch 3 0 result=0 reason=mate nodes=349262
+PawnHistSearch 3 1 result=1 reason=mate nodes=349262
+pawn exit=0
+CaptureLMR 0 0 result=0 reason=mate nodes=702634
+CaptureLMR 0 1 result=1 reason=mate nodes=606445
+CaptureLMR 1 0 result=0 reason=mate nodes=402634
+CaptureLMR 1 1 result=0 reason=mate nodes=315634
+CaptureLMR 2 0 result=1 reason=mate nodes=507634
+CaptureLMR 2 1 result=0 reason=mate nodes=489634
+CaptureLMR 3 0 result=* reason=cap nodes=720000
+CaptureLMR 3 1 result=* reason=cap nodes=720000
+capture exit=0

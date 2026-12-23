@@ -1,0 +1,9 @@
+feature	seed	pair	candidate_color	opening	opening_fen	result_candidate	termination	plies	control_nodes	candidate_nodes	max_node_overrun	candidate_uses1	candidate_uses2	control_uses1	control_uses2
+CaptureLMR	20261223	0	white	b2b4 b7b6 b4b5 e7e6 g2g4 d8h4	rnb1kbnr/p1pp1ppp/1p2p3/1P6/6Pq/8/P1PPPP1P/RNBQKBNR w KQkq - 1 4	0	mate	236	351254	351380	0	10	0	0	0
+CaptureLMR	20261223	0	black	b2b4 b7b6 b4b5 e7e6 g2g4 d8h4	rnb1kbnr/p1pp1ppp/1p2p3/1P6/6Pq/8/P1PPPP1P/RNBQKBNR w KQkq - 1 4	1	mate	204	303380	303065	0	2	0	0	0
+CaptureLMR	20261223	1	white	b1a3 h7h6 h2h3 b7b6 g2g4 a7a5	rnbqkbnr/2ppppp1/1p5p/p7/6P1/N6P/PPPPPP2/R1BQKBNR w KQkq a6 0 4	0	mate	136	201254	201380	0	1	0	0	0
+CaptureLMR	20261223	1	black	b1a3 h7h6 h2h3 b7b6 g2g4 a7a5	rnbqkbnr/2ppppp1/1p5p/p7/6P1/N6P/PPPPPP2/R1BQKBNR w KQkq a6 0 4	0	mate	107	159254	156380	0	0	0	0	0
+CaptureLMR	20261223	2	white	g1h3 g8f6 d2d4 f6g4 h1g1 f7f5	rnbqkb1r/ppppp1pp/8/5p2/3P2n1/7N/PPP1PPPP/RNBQKBR1 w Qkq f6 0 4	1	mate	171	252380	255254	0	9	0	0	0
+CaptureLMR	20261223	2	black	g1h3 g8f6 d2d4 f6g4 h1g1 f7f5	rnbqkb1r/ppppp1pp/8/5p2/3P2n1/7N/PPP1PPPP/RNBQKBR1 w Qkq f6 0 4	0	mate	165	246254	243380	0	9	0	0	0
+CaptureLMR	20261223	3	white	a2a4 c7c6 g1f3 d8c7 b2b3 e8d8	rnbk1bnr/ppqppppp/2p5/8/P7/1P3N2/2PPPPPP/RNBQKB1R w KQ - 1 4	*	cap	240	360000	360000	0	5	0	0	0
+CaptureLMR	20261223	3	black	a2a4 c7c6 g1f3 d8c7 b2b3 e8d8	rnbk1bnr/ppqppppp/2p5/8/P7/1P3N2/2PPPPPP/RNBQKB1R w KQ - 1 4	*	cap	240	360000	360000	0	9	0	0	0

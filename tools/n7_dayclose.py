@@ -69,6 +69,9 @@ def main():
             warned = True; L(f'WARNING: only {disk:.0f} GB free, start no new data jobs')
         if not gpu_done and dt.datetime.now() >= GPU_END:
             L(f'GPU day profile ended, stopped trainings: {stop(GPU_JOBS)}'); gpu_done = True
+        th = R / 'n7/thermal.csv'
+        if gpu_done and th.exists() and time.time() - th.stat().st_mtime > 180:   # unattended night: no load without thermal control
+            L(f'THERMAL GUARD SILENT; campaign stopped: {stop(OWN)}'); return
         if time.time() - last_whea > 600:
             last_whea = time.time()
             n = whea(since)

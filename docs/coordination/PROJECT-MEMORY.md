@@ -10,6 +10,36 @@ Pflege: nach jeder Sitzung Abschnitte 4–7 und 9 anpassen, Datum oben ändern. 
 
 ---
 
+## 0. Nachtrag 23.12.2026 (Besitzerantworten und Cloud-Arbeit)
+
+Geht den Abschnitten darunter vor, wo sie sich widersprechen.
+
+### Vom Besitzer [F]
+- **Ram Dotman** ist sein autonomer KI-Agent in ChatGPT: Cloud-Infrastruktur, Kaggle, externe Rechenressourcen, Trainingsdaten, unabhängige Experimente, Server-Sponsoring.
+- Private Uploads zu Kaggle sind genehmigt; Code, Daten, Gewichte bleiben vollständig privat.
+- Budget **0 €**, keine Zahlungsdaten.
+- **MAX-A2 + Mirror AVG3 H512 ist die primäre Leistungsreferenz.** Keine förmliche Champion-Beförderung; bisherige Champion-Konfiguration getrennt aufbewahren.
+- PC bleibt ab 23.12. etwa fünf Tage aus. Weitere lokale Arbeitsstände können existieren; nichts unkontrolliert überschreiben oder rekonstruieren.
+- Keine Änderung an produktiven Engine-Defaults. Forschung auf eigenen Branches. Priorität: konkrete Fehler und das anstehende Training vor neuen Architekturideen.
+
+### Von Ram extern gemeldet (nicht von Claude nachgeprüft)
+Dual-T4-Profil 488 188 Positionsverarbeitungen/s, Skalierung +98,4 %; End-to-End-Benchmark eingereiht; 40k-Teacher −46,6 % Abweichung; adaptiver Teacher −18,7 % Fehler bei praktisch gleichem Knotenbudget (928 Stellungen); Null-Move-Verifikation verhindert drei falsche Abbrüche; adaptive Aspiration vorläufig +33,2 Elo (klassisch, unbestätigt); 40 000 Trainings- (40k) und 4 000 Validierungskandidaten (200k) eingereiht, später 140 000; danach H512-A/B.
+Im Repo liegen ältere, teils abweichende Zahlen (`ram-dotman/…` @ `a192b5a2`, z. B. Dual-T4 +9,4 %).
+
+### Cloud-Arbeit von Claude
+| Was | Wo |
+|---|---|
+| Holdout-Ausschlussmanifest + BTDATA1-Filter (nur committete Holdouts, **Teilabdeckung**) | `claude/research-holdout-20261223`: `tools/holdout_manifest.py`, `docs/holdout/20261223/` |
+| NNUE-Audit (Befunde A1–A8, Umfang, Lücken) | `claude/research-nnue-20261223`: `docs/research/NNUE-AUDIT-20261223.md` |
+| F6 behoben; Fehler in der Lernraten-Plateauregel behoben | ebd., mit Tests |
+| H768-V4-Initialisierung (Hypothese, untrainiert) | ebd.: `tools/n7_h768v4_init.py` |
+| H512-A/B-Läufer für Kaggle (nur CPU-Smoke mit synthetischen Daten) | ebd.: `tools/kaggle_h512_ab.py` |
+
+Neu erkannt: `tools/nnue_train_fast.py` (Trainer von H768 v2/V3) liegt **auf keinem Branch** → nur lokal, Ergänzung zu Abschnitt 9.
+F5 offen (im A/B-Läufer abgefangen), F6 behoben (Forschungsbranch), F7 offen.
+
+---
+
 ## 1. Wo was steht
 
 `main` enthält nur README, AGENTS.md, ROADMAP und LATEST.md. **Der Entwicklungsstand liegt nicht auf `main`.** [F] Es gibt 321 Remote-Branches.
@@ -181,7 +211,7 @@ Letzter Kaggle-Lauf (Issue #57): 40k-Labels MAE 41,5 cp, 10k 68,2, Original 77,7
 | 5 | A3-Wide-Test: veraltete Bench-Zahl (34018 erwartet, 34256 gemessen) | Codex-Fix offen (Stand 22.12.) |
 | 6 | `sprt.py`: kein voller Konfigurations-Fingerabdruck; abgelehntes Netz spielt still klassisch weiter | Audit F2, offen |
 | 7 | Val/Train-Überschneidung 1,6 %; nur eine Val-Datei zur Epochenwahl | unabhängiger Testsatz fehlt |
-| 8 | Virtuelle Features können die Loader-Grenze verletzen | vor Nutzung klemmen |
+| 8 | Virtuelle Features können die Loader-Grenze verletzen | behoben auf `claude/research-nnue-20261223` |
 | 9 | Autonomie-Warteschlange blockiert sich (5 Blocker) | nicht aktivieren |
 | 10 | NPS-Messung streut 2,7 % bei gleichen Varianten | A/B-Protokoll nötig |
 | 11 | SEE-Reuse-Buildfehler (`const`) | auf `09e10b82` behoben; Linux-Test `search` bestanden |

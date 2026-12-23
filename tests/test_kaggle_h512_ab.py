@@ -59,6 +59,17 @@ class AB(unittest.TestCase):
             self.assertEqual(len(s['results']), 2)
             self.assertTrue((t / 'out/A-s6-final.bnn').exists() and (t / 'out/B-s6-best.bnn').exists())
 
+            # H768 v4 route (technical check only, on a tiny stand-in parent): widen the trained net, then train control and wide arm
+            import n7_h768v4_init as v4
+            parent = t / 'out/run-A-s6/checkpoint.pt'
+            v4.main(['--parent', str(parent), '--out', str(t / 'init/checkpoint.pt'), '--hidden', '48'])
+            ab.main(args[:1] + [f'ctl={t / "a"}', '--arm', f'wide={t / "a"}'] + args[4:-4] + ['--epochs', '1', '--batch', '64',
+                    '--out', str(t / 'out2'), '--arm-model', f'ctl=32:{parent}', '--arm-model', f'wide=48:{t / "init/checkpoint.pt"}'])
+            s2 = json.loads((t / 'out2/summary.json').read_text())
+            self.assertEqual([s2['recipe']['models'][k]['hidden'] for k in ('ctl', 'wide')], [32, 48])
+            self.assertEqual(s2['status'], 'RESEARCH_ONLY')
+            self.assertTrue((t / 'out2/wide-s6-final.bnn').exists())
+
 
 if __name__ == '__main__':
     unittest.main()

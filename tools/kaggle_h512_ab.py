@@ -89,7 +89,7 @@ def prepare(a, arms):
         if not a.keep_all_rows and len(rows) > n:
             rows = rows[np.sort(np.random.default_rng(20261223).permutation(len(rows))[:n])]
         info['arms'][name]['train_rows'] = len(rows)
-        write_pack(packs / name, rows, val, dict(source_manifest_sha256=info['inputs'][name], eval_manifest_sha256=eval_sha))
+        write_pack(packs / name, rows, val, dict(status='RESEARCH_ONLY', source_manifest_sha256=info['inputs'][name], eval_manifest_sha256=eval_sha))
     (a.out / 'data.json').write_text(json.dumps(info, indent=1))
     return info
 
@@ -110,25 +110,37 @@ def main(argv=None):
     p.add_argument('--seeds', type=int, nargs='+', default=[6]); p.add_argument('--epochs', type=int, default=20)
     p.add_argument('--hidden', type=int, default=512); p.add_argument('--batch', type=int, default=0, help='0 = 16384, smaller for small data')
     p.add_argument('--lr', type=float, default=0.0, help='0 = 2e-4 with --init-checkpoint (AVG3 recipe), else 1e-3 (untested choice)')
-    p.add_argument('--init-checkpoint', type=Path); p.add_argument('--device', default='cpu'); p.add_argument('--owner-approved-gpu', action='store_true')
+    p.add_argument('--init-checkpoint', type=Path)
+    p.add_argument('--arm-model', action='append', default=[], help='NAME=HIDDEN[:CHECKPOINT], overrides --hidden / --init-checkpoint for one arm (H768 v4 against H512)')
+    p.add_argument('--device', default='cpu'); p.add_argument('--owner-approved-gpu', action='store_true')
     a = p.parse_args(argv)
     arms = {k: Path(v) for k, v in (x.split('=', 1) for x in a.arm)}
     if len(arms) < 2 or len(arms) != len(a.arm):
         raise SystemExit('need at least two arms with different names')
+    models = {k: (a.hidden, a.init_checkpoint) for k in arms}
+    for item in a.arm_model:
+        name, spec = item.split('=', 1)
+        if name not in models:
+            raise SystemExit(f'--arm-model for unknown arm {name}')
+        width, _, ck = spec.partition(':')
+        models[name] = (int(width), Path(ck) if ck else None)
+    if len({ck is None for _, ck in models.values()}) > 1:
+        raise SystemExit('either every arm or no arm starts from a checkpoint')
     a.out.mkdir(parents=True, exist_ok=True)
     info = prepare(a, arms)
     rows = min(x['train_rows'] for x in info['arms'].values())
     batch = a.batch or max(256, min(16384, 1 << max(0, (rows // 64).bit_length() - 1)))
-    lr = a.lr or (2e-4 if a.init_checkpoint else 1e-3)
+    lr = a.lr or (2e-4 if next(iter(models.values()))[1] else 1e-3)
     results = []
     for seed in a.seeds:
         for name in arms:
             run_dir = a.out / f'run-{name}-s{seed}'; pack = a.out / 'packs' / name; log = a.out / f'run-{name}-s{seed}.log'
-            cmd = [sys.executable, '-u', HERE / 'nnue_train.py', '--pack', pack, '--out', run_dir, '--hidden', a.hidden, '--arch', 3,
+            hidden, init = models[name]
+            cmd = [sys.executable, '-u', HERE / 'nnue_train.py', '--pack', pack, '--out', run_dir, '--hidden', hidden, '--arch', 3,
                    '--bucket-scheme', 1, '--qat', '--wdl-lambda', 0.0, '--seed', seed, '--epochs', a.epochs, '--batch', batch,
                    '--lr', lr, '--lr-final-ratio', 0.1, '--save-best', '--checkpoint-every', 1000, '--device', a.device]
-            if a.init_checkpoint:
-                cmd += ['--init-checkpoint', a.init_checkpoint]
+            if init:
+                cmd += ['--init-checkpoint', init]
             if a.owner_approved_gpu:
                 cmd += ['--owner-approved-gpu']
             run(cmd, log)
@@ -139,8 +151,9 @@ def main(argv=None):
                      '--report', net.with_suffix('.json'), '--fast-validation'], log)
                 res[tag] = dict(net=net.name, sha256=sha(net))
             results.append(res)
-            (a.out / 'summary.json').write_text(json.dumps(dict(data=info, recipe=dict(batch=batch, lr=lr, epochs=a.epochs, hidden=a.hidden,
-                init=sha(a.init_checkpoint) if a.init_checkpoint else None), results=results, strength_claim='none'), indent=1))
+            (a.out / 'summary.json').write_text(json.dumps(dict(data=info, recipe=dict(batch=batch, lr=lr, epochs=a.epochs,
+                models={k: dict(hidden=h, init_sha256=sha(c) if c else None) for k, (h, c) in models.items()}), results=results,
+                status='RESEARCH_ONLY', strength_claim='none'), indent=1))
             print(f'{name} seed {seed}: final val {res["val_by_epoch"][-1]:.6f} best {min(res["val_by_epoch"]):.6f}', flush=True)
 
 

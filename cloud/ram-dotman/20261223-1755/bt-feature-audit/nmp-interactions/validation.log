@@ -1,0 +1,4 @@
+0 d8 pairs 12 median change% 0.023962948276823326 range% 0.0 1.631628490743653 attempts 28 rejects 0 incomplete []
+1 d8 pairs 11 median change% 0.08078523245951263 range% 0.0 1.2847044910903938 attempts 68 rejects 0 incomplete [('5', '7', '7')]
+2 d8 pairs 11 median change% 0.08888230501444827 range% -8.413793103448274 9.903282931480728 attempts 56 rejects 0 incomplete [('5', '7', '7')]
+72 legal choices checked independently; zero node overruns

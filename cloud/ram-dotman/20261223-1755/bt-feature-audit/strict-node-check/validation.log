@@ -1,0 +1,9 @@
+classical-base.tsv rows 152 nonterminal depth0 0 node overshoots 65
+classical-off.tsv rows 152 nonterminal depth0 0 node overshoots 65
+classical-on.tsv rows 152 nonterminal depth0 65 node overshoots 0
+synthetic-base.tsv rows 152 nonterminal depth0 0 node overshoots 70
+synthetic-off.tsv rows 152 nonterminal depth0 0 node overshoots 70
+synthetic-on.tsv rows 152 nonterminal depth0 68 node overshoots 0
+stress-on.tsv rows 32 nonterminal depth0 30 node overshoots 0
+stress 5000 unrestricted [('0', '5000', '0', 'g4e6'), ('1', '5000', '0', 'd4c6'), ('2', '5000', '0', 'd3e5'), ('3', '5000', '0', 'e2f1')]
+python-chess 1.11.2 independent bestmove/PV checks PASS

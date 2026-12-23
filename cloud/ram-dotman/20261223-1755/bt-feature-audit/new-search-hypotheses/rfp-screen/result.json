@@ -1,0 +1,40 @@
+{
+  "games": 48,
+  "pairs": 24,
+  "wins": 16,
+  "draws": 11,
+  "losses": 21,
+  "unfinished": 0,
+  "pair_score_bounds": [
+    0.4479166666666667,
+    0.4479166666666667
+  ],
+  "pair_bootstrap_95_ci_conservative": [
+    0.3229166666666667,
+    0.5729166666666666
+  ],
+  "pair_bootstrap_seed": 2026122325,
+  "pair_bootstrap_resamples": 100000,
+  "opening_seed": 2026122324,
+  "moves_verified": 6204,
+  "node_budget": 8000,
+  "max_post_opening_plies": 300,
+  "candidate_blocked": 91665,
+  "control_blocked": 0,
+  "candidate_blocked_games": 46,
+  "candidate_nodes": 24459020,
+  "control_nodes": 24480659,
+  "termination_counts": {
+    "mate": 37,
+    "threefold": 7,
+    "50move": 2,
+    "insufficient": 2
+  },
+  "node_overruns": 0,
+  "other_screen_exact_opening_overlap": 0,
+  "historical_train_holdout_overlap": "unknown; inventories inaccessible",
+  "evaluator": "same classical evaluation; no champion weights",
+  "inference": "screen only; no confirmed Elo gain",
+  "significant_positive_screen": false,
+  "significant_negative_screen": false
+}

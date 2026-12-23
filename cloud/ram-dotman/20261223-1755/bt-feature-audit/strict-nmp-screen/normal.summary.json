@@ -1,0 +1,41 @@
+{
+  "mode": "normal",
+  "games_recorded": 256,
+  "complete_pairs": 128,
+  "interrupted": false,
+  "validated_moves": 34202,
+  "unrecorded_partial_games": 0,
+  "overruns": 0,
+  "wdlc": {
+    "1": 85,
+    "0": 89,
+    "0.5": 82
+  },
+  "terms": {
+    "mate": 174,
+    "threefold": 51,
+    "insufficient": 12,
+    "50move": 19
+  },
+  "score_lower": 0.4921875,
+  "score_upper": 0.4921875,
+  "paired_bootstrap95_lower": 0.478515625,
+  "paired_bootstrap95_upper": 0.50390625,
+  "control_nodes": 84658796,
+  "candidate_nodes": 84648618,
+  "control_depth_mean": 8.621623201964683,
+  "candidate_depth_mean": 8.611345029239766,
+  "control_moves": 17102,
+  "candidate_moves": 17100,
+  "candidate_activation_games": 188,
+  "candidate_rejection_games": 63,
+  "game_seconds": 77.784753043,
+  "candidate_attempts": 45885,
+  "candidate_confirmed": 45417,
+  "candidate_rejected": 380,
+  "candidate_depth0": 0,
+  "control_attempts": 0,
+  "control_confirmed": 0,
+  "control_rejected": 0,
+  "control_depth0": 0
+}

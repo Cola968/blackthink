@@ -1,0 +1,94 @@
+{
+  "schema": "BT-H512-AB-RELEASE-2",
+  "issue": 57,
+  "status": "BLOCKED_TEMPLATE_NOT_APPROVED",
+  "train_authorization": false,
+  "production_promotion": false,
+  "source_commit": "723c1744992f3df3c0a618033aadab7ba8546b12",
+  "source_manifest_sha256": "495ca7fac9427c15b4e44b779d6ef79635c1e402cf2813097b1b18d992e55855",
+  "base_pack_manifest_sha256": "c7b48b0e8a8f3c603d077d14f2e8227ffbe39c9db2100fb251259d12a1a3ba1d",
+  "teacher_binary_sha256": "81a3447776aee0b1e0bba18cc981d71ff0cc5a92aec5f750544e85c08a975ded",
+  "training_label_depth": 40000,
+  "validation_label_depth": 200000,
+  "approval": {
+    "owner_confirmed": false,
+    "independent_local_review": false,
+    "receipt_id": null,
+    "reviewer": null,
+    "budget_eur": 0,
+    "private_only": true
+  },
+  "champion": {
+    "active_confirmed": false,
+    "active_bnn_sha256": null,
+    "checkpoint_sha256": null,
+    "active_engine_commit": null
+  },
+  "artifacts": {
+    "original_pack_manifest": {
+      "file": null,
+      "sha256": null
+    },
+    "uniform40k_pack_manifest": {
+      "file": null,
+      "sha256": null
+    },
+    "matched_label_ledger": {
+      "file": null,
+      "sha256": null
+    },
+    "exclusion_inventory": {
+      "file": null,
+      "sha256": null
+    },
+    "teacher_quality_audit": {
+      "file": null,
+      "sha256": null
+    },
+    "champion_checkpoint": {
+      "file": null,
+      "sha256": null
+    },
+    "champion_bnn": {
+      "file": null,
+      "sha256": null
+    },
+    "engine_binary": {
+      "file": null,
+      "sha256": null
+    },
+    "validation_source_manifest": {
+      "file": null,
+      "sha256": null
+    },
+    "validation_source_rows": {
+      "file": null,
+      "sha256": null
+    },
+    "validation_source_games": {
+      "file": null,
+      "sha256": null
+    },
+    "matched_source_manifest": {
+      "file": null,
+      "sha256": null
+    }
+  },
+  "config": {
+    "hidden": 512,
+    "arch": "BT-A3",
+    "bucket_scheme": 1,
+    "qat": true,
+    "residual": false,
+    "virtual_features": false,
+    "seed": 61,
+    "batch": 4096,
+    "epochs": 12,
+    "lr": 0.0001,
+    "lr_final_ratio": 0.1,
+    "weight_decay": 0.0,
+    "wdl_lambda": 0.0,
+    "checkpoint_every": 100
+  },
+  "comparison_engine_sha256": "81a3447776aee0b1e0bba18cc981d71ff0cc5a92aec5f750544e85c08a975ded"
+}

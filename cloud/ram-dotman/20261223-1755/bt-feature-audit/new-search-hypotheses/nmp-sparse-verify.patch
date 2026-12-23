@@ -1,0 +1,146 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -43,6 +43,9 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ namespace detail {
++constexpr bool nmp_sparse_verification(int depth, int verification_depth, int nonpawns) noexcept {
++  return depth >= 6 && depth < 10 && verification_depth >= 2 && nonpawns <= 3;
++}
+ // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+ // Runtime callers pass the bounded history value divided by eight.
+ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
+@@ -96,6 +99,8 @@
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
++  int nmp_sparse_verify = 0; // extend NMP reduced verification to selected sparse positions at depth 6-9
++  int diag_nmp_sparse_verify = 0; // optional main-search counters
+   int asp_delta = 25;                      // aspiration window half width
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+@@ -192,7 +197,7 @@
+ 
+  private:
+   friend struct SearchTestAccess;
+-  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1, bool excluded_line = false);
++  int negamax(int depth, int alpha, int beta, int ply, int known_check = -1, bool excluded_line = false, bool sparse_verify_root = false);
+   int qsearch(int alpha, int beta, int ply, int known_check = -1);
+   bool is_repetition() const;
+   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
+@@ -219,6 +224,7 @@
+   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
+   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
+   std::uint64_t nodes_ = 0;
++  std::uint64_t nmp_sparse_attempts_ = 0, nmp_sparse_confirmed_ = 0, nmp_sparse_rejected_ = 0;
+   int seldepth_ = 0;
+   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
+   int pv_len_[MAX_PLY + 1] = {};
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -441,7 +441,7 @@
+   return false;
+ }
+ 
+-int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bool excluded_line) {
++int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bool excluded_line, bool sparse_verify_root) {
+   // checkmate test for a move that SEE would prune (make/unmake, no position copy); a mating move is never pruned.
+   auto cheap_gives_mate = [&](Move cm) { if(!pos_.gives_check(cm))return false; Undo cu; pos_.make(cm, cu); const bool c = !has_legal_move(pos_, 1); pos_.unmake(cm, cu); return c; };
+   pv_len_[ply] = ply;
+@@ -487,7 +487,7 @@
+     tt_move = e.tt_move();
+     int ts = score_from_tt(e.score, ply);
+     tt_score = ts;
+-    if (!params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth && tt_mate_usable(e.score, pos_.halfmove) &&
++    if (!sparse_verify_root && !params.diag_no_ttcut && !has_excl && !pv_node && e.depth >= depth && tt_mate_usable(e.score, pos_.halfmove) &&
+         (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
+       return (params.lite_legal || has_legal_move(pos_, in_check)) ? ts : in_check ? -VALUE_MATE + ply : 0;
+   }
+@@ -546,7 +546,7 @@
+   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
+   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+   const int rfp_d = depth - ((params.rfp_improving && improving) ? 1 : 0);  // RFPImp: smaller margin at improving nodes
+-  if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
++  if (!sparse_verify_root && !has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
+       static_eval - RFP_MARGIN * rfp_d >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+     return (params.lite_legal || has_legal_move(pos_, in_check)) ? static_eval - RFP_MARGIN * rfp_d : 0;
+@@ -606,18 +606,32 @@
+     if (stop) return 0;
+     if (s >= beta) {
+       if (s >= VALUE_MATE_BOUND) s = beta;  // a mate found after passing is not proven
+-      if (depth < 10) return s;
++      bool early_verify = false;
++      if (params.nmp_sparse_verify && depth < 10 && depth >= 6 && depth - R >= 2) {
++        const U64 nonpawns = pos_.occupied() & ~(pos_.pieces(WHITE, PAWN) | pos_.pieces(BLACK, PAWN) |
++                                                pos_.pieces(WHITE, KING) | pos_.pieces(BLACK, KING));
++        early_verify = detail::nmp_sparse_verification(depth, depth - R, std::popcount(nonpawns));
++      }
++      if (depth < 10 && !early_verify) return s;
++      if (early_verify && params.diag_nmp_sparse_verify) ++nmp_sparse_attempts_;
+       int saved = nmp_min_ply_;
+       nmp_min_ply_ = ply + 3 * (depth - R) / 4;
+-      int v = negamax(depth - R, beta - 1, beta, ply, -1, excluded_line || has_excl);
++      // Preserve the outer verification guard and at least disable null at this
++      // node. The extra verification is strictly shallower than depth.
++      if (early_verify) nmp_min_ply_ = std::max(saved, std::max(nmp_min_ply_, ply + 1));
++      int v = negamax(depth - R, beta - 1, beta, ply, -1, excluded_line || has_excl, early_verify);
+       nmp_min_ply_ = saved;
+       if (stop) return 0;
++      if (early_verify && params.diag_nmp_sparse_verify) {
++        if (v >= beta) ++nmp_sparse_confirmed_;
++        else ++nmp_sparse_rejected_;
++      }
+       if (v >= beta) return s;
+     }
+   }
+ 
+   // ProbCut: a capture that survives a qsearch and a reduced search above beta + margin is assumed to refute the node.
+-  if (params.probcut && !has_excl && !pv_node && !in_check && ply > 0 && depth >= 5 && std::abs(beta) < VALUE_MATE_BOUND) {
++  if (!sparse_verify_root && params.probcut && !has_excl && !pv_node && !in_check && ply > 0 && depth >= 5 && std::abs(beta) < VALUE_MATE_BOUND) {
+     const int pcbeta = beta + params.pc_margin;
+     if (!detail::probcut_tt_suppresses(tt_hit, e.depth, depth, static_cast<Bound>(e.bound), tt_score, pcbeta)) {
+       for (int i = 0; i < l.n; ++i) {
+@@ -889,6 +903,7 @@
+   root_index_ = int(keys_.size());
+   keys_.push_back(pos_.key());
+   nodes_ = 0;
++  nmp_sparse_attempts_ = nmp_sparse_confirmed_ = nmp_sparse_rejected_ = 0;
+   for (auto& k : killers_) k[0] = k[1] = Move();
+   for (auto& x : excluded_) x = Move();
+   if (!helper_id_) tt.new_search();
+@@ -1045,6 +1060,8 @@
+     }
+     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
+   }
++  if (params.diag_nmp_sparse_verify && info && !helper_id_)
++    info("info string nmp-sparse attempts " + std::to_string(nmp_sparse_attempts_) + " confirmed " + std::to_string(nmp_sparse_confirmed_) + " rejected " + std::to_string(nmp_sparse_rejected_));
+   res.nodes = nodes_;
+   res.pv.assign(completed_pv, completed_pv + completed_len);
+   if (completed_len > 1) res.ponder = completed_pv[1];
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -19,6 +19,8 @@
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
++      {"NMPSparseVerify", &SearchParams::nmp_sparse_verify, 0, 0, 1},
++      {"DiagNMPSparseVerify", &SearchParams::diag_nmp_sparse_verify, 0, 0, 1},
+       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
+       {"Futility", &SearchParams::futility, 1, 0, 1},
+       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
+--- a/tests/test_search.cpp
++++ b/tests/test_search.cpp
+@@ -350,6 +350,12 @@
+ }  // namespace bt
+ 
+ int main() {
++  check(detail::nmp_sparse_verification(6, 2, 3), "sparse NMP starts at d6 with two verification plies");
++  check(detail::nmp_sparse_verification(9, 4, 1), "sparse NMP accepts d9 low material");
++  check(!detail::nmp_sparse_verification(5, 2, 3) && !detail::nmp_sparse_verification(10, 4, 2),
++        "sparse NMP leaves shallow/deep existing cases alone");
++  check(!detail::nmp_sparse_verification(7, 1, 2) && !detail::nmp_sparse_verification(7, 3, 4),
++        "sparse NMP requires enough reduced depth and at most three nonpawns");
+   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
+   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

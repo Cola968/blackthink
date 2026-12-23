@@ -1,0 +1,101 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -43,6 +43,18 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ namespace detail {
++constexpr bool advanced_passed_pawn(Color mover, int sq, U64 enemy_pawns) noexcept {
++  if (sq < 0 || sq >= 64) return false;
++  const int rank = sq / 8, file = sq % 8;
++  const int relative_rank = mover == WHITE ? rank : 7 - rank;
++  if (relative_rank < 5 || relative_rank > 6) return false;
++  // Same and neighbouring files, strictly ahead; only enemy pawns count.
++  const int step = mover == WHITE ? 1 : -1;
++  for (int r = rank + step; r >= 0 && r < 8; r += step)
++    for (int f = file - 1; f <= file + 1; ++f)
++      if (f >= 0 && f < 8 && (enemy_pawns & (U64(1) << (8*r+f)))) return false;
++  return true;
++}
+ // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+ // Runtime callers pass the bounded history value divided by eight.
+ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
+@@ -96,6 +108,8 @@
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
++  int lmr_advanced_passed = 0; // protect late quiet advanced passed pawns by one ply of existing reduction
++  int diag_lmr_advanced_passed = 0; // optional main-search counters
+   int asp_delta = 25;                      // aspiration window half width
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+@@ -219,6 +233,7 @@
+   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
+   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
+   std::uint64_t nodes_ = 0;
++  std::uint64_t lmr_advanced_passed_hits_ = 0;
+   int seldepth_ = 0;
+   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
+   int pv_len_[MAX_PLY + 1] = {};
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -725,6 +725,14 @@
+         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
+         r = std::clamp(r, 0, depth - 2);
+       }
++    }
++    // Intentionally after the existing reduction calculation; never extend
++    // moves. The child position now has the opponent to move.
++    if (params.lmr_advanced_passed && !params.diag_no_lmr && ply > 0 && !has_excl && !excluded_line &&
++        ext == 0 && r > 0 && quiet && type_of(moved) == PAWN &&
++        detail::advanced_passed_pawn(~pos_.side, m.to(), pos_.pieces(pos_.side, PAWN))) {
++      --r;
++      if (params.diag_lmr_advanced_passed) ++lmr_advanced_passed_hits_;
+     }
+     // Apply shared post-calculation modifiers once, after either integer or fractional LMR.
+     r = detail::finalize_lmr_reduction(r, params.threat_lmr, threat_move,
+@@ -889,6 +897,7 @@
+   root_index_ = int(keys_.size());
+   keys_.push_back(pos_.key());
+   nodes_ = 0;
++  lmr_advanced_passed_hits_ = 0;
+   for (auto& k : killers_) k[0] = k[1] = Move();
+   for (auto& x : excluded_) x = Move();
+   if (!helper_id_) tt.new_search();
+@@ -1045,6 +1054,8 @@
+     }
+     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
+   }
++  if (params.diag_lmr_advanced_passed && info && !helper_id_)
++    info("info string lmr-advanced-passed reductions " + std::to_string(lmr_advanced_passed_hits_));
+   res.nodes = nodes_;
+   res.pv.assign(completed_pv, completed_pv + completed_len);
+   if (completed_len > 1) res.ponder = completed_pv[1];
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -19,6 +19,8 @@
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
++      {"LMRAdvancedPassed", &SearchParams::lmr_advanced_passed, 0, 0, 1},
++      {"DiagLMRAdvancedPassed", &SearchParams::diag_lmr_advanced_passed, 0, 0, 1},
+       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
+       {"Futility", &SearchParams::futility, 1, 0, 1},
+       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
+--- a/tests/test_search.cpp
++++ b/tests/test_search.cpp
+@@ -350,6 +350,15 @@
+ }  // namespace bt
+ 
+ int main() {
++  check(detail::advanced_passed_pawn(WHITE, 40, 0) && detail::advanced_passed_pawn(BLACK, 15, 0),
++        "advanced passed pawn is mirrored for both colors");
++  check(!detail::advanced_passed_pawn(WHITE, 32, 0) && !detail::advanced_passed_pawn(BLACK, 24, 0),
++        "ordinary pawn advances do not trigger LMR protection");
++  check(!detail::advanced_passed_pawn(WHITE, 40, U64(1)<<49) &&
++        !detail::advanced_passed_pawn(BLACK, 15, U64(1)<<6), "enemy adjacent pawn ahead disqualifies passer");
++  check(detail::advanced_passed_pawn(WHITE, 40, U64(1)<<39) &&
++        detail::advanced_passed_pawn(BLACK, 15, U64(1)<<16), "enemy pawn behind/wrapped file is ignored");
++  check(!detail::advanced_passed_pawn(WHITE, 56, 0), "promotion square not eligible");
+   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
+   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

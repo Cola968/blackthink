@@ -1,0 +1,10 @@
+mode 0 root -31998 internal -1009
+mode 1 root -31998 internal -31995
+mode 2 root -31998 internal -31993
+mode 0 root -31998 internal -1018
+mode 1 root -31998 internal -31997
+mode 2 root -31998 internal -31995
+mode 0 root -31998 internal -1008
+mode 1 root -31998 internal -31995
+mode 2 root -31998 internal -31991
+3/3 independent oracle counterexamples retained; 9/9 mode-fixtures PASS

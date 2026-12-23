@@ -1,0 +1,53 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -129,6 +129,7 @@
+   int hist_prune_margin = 2500;
+   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
+   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
++  int strict_nodes = 0;  // benchmark-only: hard visited-node cap, including incomplete depth one
+   int diag_root_trace = 0;  // emit bounded root-move ordering/search effort records through UCI info string
+   int lmr_adapt = 0;     // adaptive LMR: one ply more when the static evaluation is not improving, one less when it is
+   // Experiment S3 (N3 re-test, docs/V0.5/N3-SEARCH.md): pruning/reduction techniques the V0.4 search does not have. All off = the V0.4 search (bench unchanged).
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -59,7 +59,7 @@
+ void Search::check_limits() {
+   // A node limit never cuts the depth-1 iteration: without it a tiny limit yields no 'info' line and an unsearched move
+   // (found by the NNUE data generator, docs/V0.5/PIPELINE-REVIEW.md item 10). Time limits remain independent of the node-limit exception.
+-  if (limits_.nodes && nodes_ >= limits_.nodes && first_iteration_done_) stop = true;
++  if (!params.strict_nodes && limits_.nodes && nodes_ >= limits_.nodes && first_iteration_done_) stop = true;
+   if (hard_ms_ >= 0 && (nodes_ == 1 || (nodes_ & clock_check_mask_) == 0) &&
+       !pondering && elapsed_ms() >= hard_ms_) stop = true;
+ }
+@@ -294,6 +294,10 @@
+ #endif
+ 
+ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
++  // Strict benchmark visits consume one unit before expansion. Do not enter
++  // a counted node when the budget is exhausted, even during depth one.
++  // Legacy mode still guarantees completion of the first iteration.
++  if (params.strict_nodes && limits_.nodes && nodes_ >= limits_.nodes) { stop = true; return 0; }
+   ++nodes_;
+   check_limits();
+   if (stop) return 0;
+@@ -455,6 +459,10 @@
+   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
+   if (in_check && ply < MAX_PLY / 2) ++depth;  // check extension (bounded)
+   if (depth <= 0) return qsearch(alpha, beta, ply, in_check);
++  // Strict benchmark visits consume one unit before expansion. Do not enter
++  // a counted node when the budget is exhausted, even during depth one.
++  // Legacy mode still guarantees completion of the first iteration.
++  if (params.strict_nodes && limits_.nodes && nodes_ >= limits_.nodes) { stop = true; return 0; }
+   ++nodes_;
+   check_limits();
+   if (stop) return 0;
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -42,6 +42,7 @@
+       {"PawnHistWeight", &SearchParams::pawn_hist_weight, 1, 0, 4},
+       {"DiagRootTrace", &SearchParams::diag_root_trace, 0, 0, 1},
+       {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1},
++      {"StrictNodes", &SearchParams::strict_nodes, 0, 0, 1},
+       {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1},
+       {"DiagNoTTCut", &SearchParams::diag_no_ttcut, 0, 0, 1},
+       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},

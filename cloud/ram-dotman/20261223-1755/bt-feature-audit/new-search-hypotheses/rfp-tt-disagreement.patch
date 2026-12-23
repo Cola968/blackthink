@@ -1,0 +1,95 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -43,6 +43,11 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ namespace detail {
++constexpr int rfp_tt_disagreement_penalty(int base_eval, int static_eval) noexcept {
++  if (static_eval <= base_eval) return 0;
++  const int half = (static_eval - base_eval) / 2;
++  return half < 80 ? half : 80;
++}
+ // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+ // Runtime callers pass the bounded history value divided by eight.
+ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
+@@ -96,6 +101,8 @@
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
++  int rfp_tt_disagreement = 0; // add conservative RFP margin when accepted TTEval raises the raw/corrected estimate
++  int diag_rfp_tt_disagreement = 0; // optional main-search counters
+   int asp_delta = 25;                      // aspiration window half width
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+@@ -219,6 +226,7 @@
+   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
+   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
+   std::uint64_t nodes_ = 0;
++  std::uint64_t rfp_tt_penalties_ = 0, rfp_tt_blocked_ = 0;
+   int seldepth_ = 0;
+   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
+   int pv_len_[MAX_PLY + 1] = {};
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -549,7 +549,19 @@
+   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
+       static_eval - RFP_MARGIN * rfp_d >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+-    return (params.lite_legal || has_legal_move(pos_, in_check)) ? static_eval - RFP_MARGIN * rfp_d : 0;
++    {
++      const int ordinary_bound = static_eval - RFP_MARGIN * rfp_d;
++      // This block is reached only if the existing RFP condition would cut.
++      const int penalty = params.rfp_tt_disagreement ? detail::rfp_tt_disagreement_penalty(base_eval, static_eval) : 0;
++      if (penalty && params.diag_rfp_tt_disagreement) ++rfp_tt_penalties_;
++      // Do not change TTEval, qsearch, singular or NMP decisions. Merely
++      // confirm more uncertain would-be RFP cuts through ordinary search.
++      const bool guarded = ordinary_bound - penalty >= beta &&
++          (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 - penalty >= beta);
++      if (guarded)
++        return (params.lite_legal || has_legal_move(pos_, in_check)) ? ordinary_bound - penalty : 0;
++      if (params.diag_rfp_tt_disagreement) ++rfp_tt_blocked_;
++    }
+ 
+   MoveList l;
+   generate_legal(pos_, l, in_check);
+@@ -889,6 +901,7 @@
+   root_index_ = int(keys_.size());
+   keys_.push_back(pos_.key());
+   nodes_ = 0;
++  rfp_tt_penalties_ = rfp_tt_blocked_ = 0;
+   for (auto& k : killers_) k[0] = k[1] = Move();
+   for (auto& x : excluded_) x = Move();
+   if (!helper_id_) tt.new_search();
+@@ -1045,6 +1058,8 @@
+     }
+     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
+   }
++  if (params.diag_rfp_tt_disagreement && info && !helper_id_)
++    info("info string rfp-tt-disagreement penalties " + std::to_string(rfp_tt_penalties_) + " blocked " + std::to_string(rfp_tt_blocked_));
+   res.nodes = nodes_;
+   res.pv.assign(completed_pv, completed_pv + completed_len);
+   if (completed_len > 1) res.ponder = completed_pv[1];
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -19,6 +19,8 @@
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
++      {"RFPTTDisagreement", &SearchParams::rfp_tt_disagreement, 0, 0, 1},
++      {"DiagRFPTTDisagreement", &SearchParams::diag_rfp_tt_disagreement, 0, 0, 1},
+       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
+       {"Futility", &SearchParams::futility, 1, 0, 1},
+       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
+--- a/tests/test_search.cpp
++++ b/tests/test_search.cpp
+@@ -350,6 +350,10 @@
+ }  // namespace bt
+ 
+ int main() {
++  check(detail::rfp_tt_disagreement_penalty(20, 20) == 0 &&
++        detail::rfp_tt_disagreement_penalty(50, 20) == 0, "RFP disagreement does not react to equal/lower TTEval");
++  check(detail::rfp_tt_disagreement_penalty(20, 80) == 30, "positive disagreement contributes half");
++  check(detail::rfp_tt_disagreement_penalty(-150, 1000) == 80, "RFP disagreement margin is capped");
+   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
+   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
+   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

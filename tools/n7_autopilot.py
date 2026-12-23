@@ -57,6 +57,14 @@ def free_commit_gb():
     """what can still be allocated (RAM + page file); physical free memory alone missed a nearly full commit limit on 2026-12-22"""
     class M(ctypes.Structure): _fields_ = [('l', ctypes.c_ulong), ('load', ctypes.c_ulong)] + [(x, ctypes.c_ulonglong) for x in ('tp', 'ap', 'tpf', 'apf', 'tv', 'av', 'ex')]
     m = M(); m.l = ctypes.sizeof(M); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.apf / 2**30
+def dependency_problem(needs, job_ids, states):
+    """why a job can never start with the queue as it is (F7), or None if waiting can still help"""
+    for n in needs:
+        status = states.get(n, {}).get('status')
+        if status == 'done': continue
+        if n not in job_ids: return f'needs unknown job {n!r}'
+        if status == 'failed': return f'needs failed job {n!r}'
+    return None
 class Pilot:
     def __init__(s, root, env=None):
         s.Q = Path(root); s.Q.mkdir(parents=True, exist_ok=True); env = env or {}
@@ -178,6 +186,9 @@ class Pilot:
                 x = s.job_state(i)
                 if len(s.procs) >= MAX_RUNNING: break
                 if x['status'] != 'queued' or i in s.procs: continue
+                why = dependency_problem(j.get('needs', []), jobs, s.st['jobs'])
+                if why != x.get('dependency'):
+                    x['dependency'] = why; s.log(f'{i}: {why or "dependencies can be met again"}'); s.save()
                 if any(s.job_state(n)['status'] != 'done' for n in j.get('needs', [])): continue
                 if ram < RAM_GB or s.commit() < j.get('commit_gb', 4) or (j.get('writes_data') and disk < DISK_DATA_GB) or (j.get('gpu') and (s.st['gpu_strikes'] >= 2 or s.suspended or (Path(R) / 'auto/GPU_SAFETY_PAUSE.json').exists())): continue
                 if j.get('gpu'):
@@ -189,6 +200,7 @@ class Pilot:
         return t, disk, ram
     def status(s, t, disk, ram):
         rows = [f"| {j['id']} | {s.job_state(j['id'])['status']} | {s.job_state(j['id'])['tries']} | {s.job_state(j['id']).get('started', '')} | {s.job_state(j['id']).get('rc', '')} |" for j in s.jobs()]
+        rows += [f"BLOCKED {j['id']}: {s.job_state(j['id'])['dependency']}" for j in s.jobs() if s.job_state(j['id']).get('dependency') and s.job_state(j['id'])['status'] == 'queued']
         (s.Q / 'STATUS.md').write_text('\n'.join([f"# Autopilot {time.strftime('%F %T')}", '', f"halted: {s.st['halted'] or 'no'} | GPU {t} C, strikes {s.st['gpu_strikes']}, suspended {bool(s.suspended)} | disk {disk:.0f} GB | RAM {ram:.1f} GB", '',
                                                  '| job | status | tries | started | rc |', '|---|---|---:|---|---|'] + rows), encoding='utf-8')
 

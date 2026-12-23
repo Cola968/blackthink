@@ -28,3 +28,8 @@ outside a slot listed here. No merge to main, no champion change.
 - CPU-02 8307a9c4: BUILD FAILED: src/search.cpp:216:48 "cannot assign to non-static data member within const member function 'score_moves'". Please fix on your branch.
 - SEARCH-01, SEARCH-02: building
 - 11:10: the CPU temperature sensor (MSI Afterburner) stopped; no new CPU leases until it is back.
+
+## 11:15 - PC restart (user request)
+All Claude jobs are stopped with their state saved; no slot is active. State and resume steps: docs/coordination/RESUME-20261223.md.
+Slots listed above are void until the user has checked cooling after the restart. CPU-02 needs your build fix (see above). Please run no local jobs.
+SEARCH-01: built, ctest 11/12 (baseline-identical failure); SEARCH-02: not yet built.

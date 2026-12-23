@@ -100,6 +100,18 @@ int Search::cont_score(int ply, int piece, int to) const {
   return sum;
 }
 
+int Search::quiet_search_history(Move m, int ply) const {
+  const int piece = pos_.piece_on(m.from());
+  int score = history_[pos_.side][m.from()][m.to()];
+  if (params.cont_hist) score += cont_score(ply, piece, m.to());
+  if (params.pawn_hist_search && params.pawn_hist && !pawn_history_.empty()) {
+    score += pawn_history_[pawn_history_base() +
+             std::size_t(type_of(piece)) * 64 + std::size_t(m.to())] *
+             params.pawn_hist_weight / 4;
+  }
+  return score;
+}
+
 void Search::update_cont(int ply, int piece, int to, int bonus) {
   for (int t = 0; t < (params.cont4 ? 3 : 2); ++t) {
     int back = ply - (t == 2 ? 3 : t);
@@ -680,12 +692,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
             static_eval + params.fut_margin * (params.fut_lmr ? std::max(1, depth - lmr_[std::min(depth, 63)][std::min(i, 63)]) : depth) * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
         if (params.hist_prune && depth <= 4 &&
-            history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
+            quiet_search_history(m, ply) < -params.hist_prune_margin * depth) { continue; }
       }
       // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
       if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m))) continue;
     }
-    const int hist_score = quiet ? history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) : 0;
+    const int hist_score = quiet ? quiet_search_history(m, ply) : 0;
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is "singular" and is searched deeper.
     int ext = 0;
     if (params.singular && l.n > 1 && ply > 0 && !has_excl && depth >= params.se_depth && tt_hit && m == tt_move && e.depth >= depth - 3 &&

@@ -20,6 +20,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import holdout_manifest as hm  # noqa: E402
+import data_audit  # noqa: E402
 
 
 def sha(p):
@@ -90,6 +91,12 @@ def prepare(a, arms):
             rows = rows[np.sort(np.random.default_rng(20261223).permutation(len(rows))[:n])]
         info['arms'][name]['train_rows'] = len(rows)
         write_pack(packs / name, rows, val, dict(status='RESEARCH_ONLY', source_manifest_sha256=info['inputs'][name], eval_manifest_sha256=eval_sha))
+        audit = data_audit.audit(packs / name, waive=a.waive_audit)
+        info['arms'][name]['audit'] = dict(verdict=audit['verdict'], fail=audit['fail'], warnings=audit['warnings'])
+        (a.out / f'audit-{name}.json').write_text(json.dumps(audit, indent=1))
+    failed = {k: v['audit']['fail'] for k, v in info['arms'].items() if v['audit']['fail']}
+    if failed:
+        raise SystemExit(f'data audit failed, nothing trained (remove {packs} before retrying): {failed}')
     (a.out / 'data.json').write_text(json.dumps(info, indent=1))
     return info
 
@@ -111,6 +118,7 @@ def main(argv=None):
     p.add_argument('--hidden', type=int, default=512); p.add_argument('--batch', type=int, default=0, help='0 = 16384, smaller for small data')
     p.add_argument('--lr', type=float, default=0.0, help='0 = 2e-4 with --init-checkpoint (AVG3 recipe), else 1e-3 (untested choice)')
     p.add_argument('--init-checkpoint', type=Path)
+    p.add_argument('--waive-audit', nargs='*', default=[], help='data_audit criteria to downgrade to warnings, for deliberate experiments')
     p.add_argument('--arm-model', action='append', default=[], help='NAME=HIDDEN[:CHECKPOINT], overrides --hidden / --init-checkpoint for one arm (H768 v4 against H512)')
     p.add_argument('--device', default='cpu'); p.add_argument('--owner-approved-gpu', action='store_true')
     a = p.parse_args(argv)
@@ -138,7 +146,7 @@ def main(argv=None):
             hidden, init = models[name]
             cmd = [sys.executable, '-u', HERE / 'nnue_train.py', '--pack', pack, '--out', run_dir, '--hidden', hidden, '--arch', 3,
                    '--bucket-scheme', 1, '--qat', '--wdl-lambda', 0.0, '--seed', seed, '--epochs', a.epochs, '--batch', batch,
-                   '--lr', lr, '--lr-final-ratio', 0.1, '--save-best', '--checkpoint-every', 1000, '--device', a.device]
+                   *(['--allow-single-colour'] if 'side_to_move' in a.waive_audit else []), '--lr', lr, '--lr-final-ratio', 0.1, '--save-best', '--checkpoint-every', 1000, '--device', a.device]
             if init:
                 cmd += ['--init-checkpoint', init]
             if a.owner_approved_gpu:

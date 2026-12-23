@@ -61,7 +61,7 @@ def params(values):
 
 def campaign(a):
     if not (1<=a.workers<=64 and 0<a.games<=2**32 and a.nodes>0 and a.fast_nodes>0 and 0<=a.random_plies<=a.max_plies
-            and a.max_plies>0 and a.sample_every>0 and a.hash>0 and a.block_games>0 and 0<a.validation_percent<100 and a.seed>=0):
+            and a.max_plies>0 and a.sample_every>0 and a.sample_every%2==1 and a.hash>0 and a.block_games>0 and 0<a.validation_percent<100 and a.seed>=0):
         raise ValueError('invalid campaign configuration')
     if a.eval_file is None and not a.smoke_classical: raise ValueError('teacher network required (or explicit --smoke-classical)')
     if a.eval_file is not None and a.smoke_classical: raise ValueError('choose one teacher mode')

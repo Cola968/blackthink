@@ -126,6 +126,29 @@ def load_split(pack_dir, split, max_shards=0):
     return np.concatenate(parts, axis=0)
 
 
+def check_side_to_move(pack_dir, allow_single_colour=False, blocks=64, block=4096):
+    """Refuse a pack whose train or validation rows are (nearly) all one side to move (N1 bug: even sampling step).
+    Reads evenly spaced blocks only; packs under 1000 rows are not judged. Full audit: tools/data_audit.py."""
+    manifest = json.loads((Path(pack_dir) / "manifest.json").read_text())
+    for split in ("train", "validation"):
+        parts = [np.memmap(Path(pack_dir) / f["file"], np.uint8, "r").reshape(-1, 32) for f in manifest["files"] if f["split"] == split and f["rows"]]
+        rows = sum(map(len, parts))
+        if rows < 1000:
+            continue
+        seen = black = 0
+        for a in parts:
+            want = max(1, blocks * len(a) // rows)
+            for start in np.linspace(0, max(0, len(a) - block), want).astype(np.int64):
+                column = np.asarray(a[start:start + block, 27])
+                seen += len(column); black += int(column.sum())
+        share = black / seen
+        if not 0.4 <= share <= 0.6:
+            text = f"{split}: black-to-move share {share:.3f} (expected 0.4..0.6)"
+            if not allow_single_colour:
+                raise ValueError(text + "; audit the pack with tools/data_audit.py, or pass --allow-single-colour for a deliberate experiment")
+            print("WARNING " + text, flush=True)
+
+
 def decode(rec, arch=1, scheme=0, *, need_classical=True):
     """rec: uint8 tensor (B, 32) -> dict of tensors. Pure torch, runs on any device.
     Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2): king-bucketed features
@@ -486,6 +509,7 @@ def train(args):
     torch.use_deterministic_algorithms(True)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    check_side_to_move(args.pack, getattr(args, "allow_single_colour", False))
     pack_manifest = sha256_file(Path(args.pack) / "manifest.json")
     init_sha = sha256_file(args.init_checkpoint) if args.init_checkpoint else None
     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
@@ -757,6 +781,7 @@ def main():
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--lr-final-ratio", type=float, default=0.01)
     p.add_argument("--weight-decay", type=float, default=0.0)
+    p.add_argument("--allow-single-colour", action="store_true", help="train although one side to move dominates the pack")
     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
     p.add_argument("--residual", action="store_true",
                    help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")

@@ -14,3 +14,6 @@ info = dict(rows=int(ok.sum()), dropped_mate_or_none=int((~ok).sum()), black_to_
             decided_over_500cp=float((abs(new) > 500).mean()), balanced_under_100cp=float((abs(new) < 100).mean()), corr_with_old_2k_classical=float(np.corrcoef(new, np.clip(old[ok], -2000, 2000))[0, 1]),
             wdl_known=float((d[ok, 26] != 255).mean()), sha256=hashlib.sha256(d[ok].tobytes()).hexdigest())
 a.out.with_suffix('.json').write_text(json.dumps(info, indent=1)); print(info)
+if a.out.name == 'b20.btd':   # copy without results from claim-ended games, for the result-weight arm
+    import subprocess, sys
+    subprocess.run([sys.executable, str(Path(__file__).parent / 'mask_claims.py'), str(a.out), str(Path(a.rows).parents[2] / 'scale'), str(a.out.with_name('b20w.btd'))], check=True)

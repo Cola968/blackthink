@@ -52,6 +52,21 @@ def check_inputs(a, arms):
     return got
 
 
+def preflight(a, arms):
+    """Engine loads the champion net; optional Python/engine parity; no duplicate training positions inside a pack."""
+    from sprt import check_nets_load
+    import data_audit
+    check_nets_load(str(a.engine), ['EvalFile=' + str(a.champion_net.resolve())])
+    if a.parity_dump:
+        subprocess.run([sys.executable, str(a.parity_test), str(a.parity_dump), str(T), str(a.champion_net)], check=True)
+    for name, pack in arms.items():
+        rec = np.concatenate([np.fromfile(f, np.uint8) for f in sorted(pack.glob('train-*.btd'))]).reshape(-1, 32)
+        share = 1 - len(np.unique(data_audit.canon(rec))) / len(rec)
+        print(f'preflight {name}: {len(rec)} rows, canonical duplicate share {share:.2%}')
+        if share > a.max_duplicates:
+            raise SystemExit(f'{name}: duplicate share {share:.2%} above the limit')
+
+
 def run(cmd, log):
     with log.open('w') as o:
         subprocess.run([str(c) for c in cmd], check=True, stdout=o, stderr=subprocess.STDOUT)
@@ -70,11 +85,15 @@ def main():
     p.add_argument('--owner-approved-gpu', action='store_true')
     p.add_argument('--pairs', type=int, default=1000); p.add_argument('--nodes', type=int, default=25000); p.add_argument('--tc', default='10+0.1')
     p.add_argument('--concurrency', type=int, default=4); p.add_argument('--option', action='append', help='engine option (default: MAX-A2 set)')
+    p.add_argument('--parity-dump', type=Path, help='parity_dump binary: also require zero Python/engine mismatches')
+    p.add_argument('--parity-test', type=Path, help='tests/test_parity_games.py of the engine source')
+    p.add_argument('--max-duplicates', type=float, default=0.02)
     p.add_argument('--test-stand-in', action='store_true', help='dry run with any net as stand-in; the result is marked as not about the champion')
     a = p.parse_args()
     arms = {n: Path(d) for n, d in (x.split('=', 1) for x in a.arm)}
     inits = dict(x.split('=', 1) for x in a.arm_init)
     before = check_inputs(a, arms)
+    preflight(a, arms)
     a.out.mkdir(parents=True, exist_ok=True)
     options = a.option or OPTIONS
     options = options + [f'Hash={a.hash}', 'Threads=1']

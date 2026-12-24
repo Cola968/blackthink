@@ -1,0 +1,93 @@
+{
+  "cohort_sha256": "f1469fdf5965c5d41d27e8ba1cdac1b5d5b900cef13cfe94a9d8293e0874a533",
+  "devval_count": 5000,
+  "devval_sha256": "eb14d17a4a9d502dc93bd138f5a1de922bd73831a903004b9a106f8b752e3386",
+  "eligible": 15107,
+  "excluded": {
+    "frozen_train_or_reference_position_or_game": 6290
+  },
+  "holdout_and_cross_cloud_pending": true,
+  "reference_game_overlap": 0,
+  "research_only": true,
+  "sources": [
+    {
+      "audit_sha256": "5d846e135d51fcd8097141eb0f2d0265d6a97b71e4e43175c64c35b959171d85",
+      "candidate_sha256": "f20d7d1fdddabe59727b6422f42fdfb48c538ed014dadab693d8314c4a4cea76",
+      "classic_pack_sha256": "bfbbece33f62c06088b3dce027730e8fbd1f1844dca661aaae10467c00007f35",
+      "report_sha256": "e48d26260da0255ea14cd986ed40dab5d56308bf2571f887c35ef99e9be55507",
+      "rows": {
+        "train": 31672,
+        "validation": 3470
+      },
+      "shard": 235
+    },
+    {
+      "audit_sha256": "22a12350fb0acfdf449d76b9cd56f10c21fcec3e441a1964e31d8fbcec9bf537",
+      "candidate_sha256": "3dbedb129b45caaeb486068c9c85205618734c2feebac6395dfa258607c967f9",
+      "classic_pack_sha256": "2834e307af42debb5933fd5aff53172f80e55fb981d327db3b32c78d0ef72b2b",
+      "report_sha256": "30e3becea2a7329fb63c47af280796acc6e7b9e9cf66c3989446de28465f9072",
+      "rows": {
+        "train": 31632,
+        "validation": 3582
+      },
+      "shard": 236
+    },
+    {
+      "audit_sha256": "c7a9551e28bed8adc9e8d596214f70309e6899532d1058d93123cd0a3f71b2bb",
+      "candidate_sha256": "efb8673926c0bdb380c25d82b82ac7caee87de970409a626b905b3a362151aeb",
+      "classic_pack_sha256": "0b1aa4a748ca1f8737f119ed0c48f6fa802f196428b46c79c7dda297aa744004",
+      "report_sha256": "3b2e523477b5efb5808747de47f013a6c6476ad2fe78d4a56c676ea2878cb26a",
+      "rows": {
+        "train": 31574,
+        "validation": 3802
+      },
+      "shard": 237
+    },
+    {
+      "audit_sha256": "43b4f50b88c0fa6df60e47d55f31921199a80b05ff6fe824420977fbdd9d4516",
+      "candidate_sha256": "117f03cc98559b4bd90f8bcd02113ce2715d39bf73b3e7c924b35c8e8548928c",
+      "classic_pack_sha256": "f67ae1750051befe56664c8011ad314170ab8b1aff9ea7573343791d574a8330",
+      "report_sha256": "f819f335ec413c00c04c02a664eefec5aa47f39484cd881dc99db6684a0771ef",
+      "rows": {
+        "train": 31536,
+        "validation": 3541
+      },
+      "shard": 238
+    },
+    {
+      "audit_sha256": "14903374b6c742710231a4574e38e3ed5c1e1604cf1ab34b380fd43253fd5b7b",
+      "candidate_sha256": "c6b6e232622d386538f327aa96ff116babd9f7120defc462d737b3a316497586",
+      "classic_pack_sha256": "a62b8578c18f52127b06642cbd104606bd8e7f64c76fa72b67f5e6b71fa6dd43",
+      "report_sha256": "63d55213ac7d209d1dd48794463e0eb83ded3dcd3882fc6b37b4e9ff711c1fa7",
+      "rows": {
+        "train": 31659,
+        "validation": 3501
+      },
+      "shard": 239
+    },
+    {
+      "audit_sha256": "1176bd537910e0e9b48f94c92a7a809d5dc7ebd0f0ab5a0ae75bc8cb4c56cdc5",
+      "candidate_sha256": "affaabc7f9c5d7797fad059a11889b6b85a4716d653ab2fef846b2f1ecbb7890",
+      "classic_pack_sha256": "7468653aa22beeee13618f4752c45d302518b607732c361e3abca532c09d83e1",
+      "report_sha256": "1e0ac68fcf4d4b7aa964ac369d0a7e0101facb24e6c4f9ef747cbf17ebd1d8e7",
+      "rows": {
+        "train": 31530,
+        "validation": 3501
+      },
+      "shard": 240
+    }
+  ],
+  "status": "FROZEN_RESEARCH_DEVVAL_ONLY",
+  "strata": {
+    "('endgame', 'black')": 581,
+    "('endgame', 'white')": 566,
+    "('middlegame', 'black')": 1134,
+    "('middlegame', 'white')": 1113,
+    "('opening', 'black')": 872,
+    "('opening', 'white')": 734
+  },
+  "target_policy": "common fixed SF19 20k; raw CP and WDL preserved, not sealed reference",
+  "train_authorization": false,
+  "train_game_overlap": 0,
+  "unique_games": 1977
+}

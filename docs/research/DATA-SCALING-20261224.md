@@ -86,3 +86,10 @@ Summaries and logs: `docs/research/scaling-20261223/`.
 - Primary: B vs A. Secondary: C vs B, C vs A. 5,000 nodes, 800 colour-swapped pairs, two seeds pooled, paired 95 %
   interval, no early stop. Time control 4+0.04 for B vs A and C vs A, 200 pairs.
 - Training wall time is recorded per run (2 parallel runs x 2 threads, as for A).
+
+### Amendment ~14:05 UTC, before any 4M/8M match (finding by Ram, BT-RAM-20261224T134026Z-QC)
+Until now every seed played the same 400 opening lines, so "1200 pairs" were 400 distinct starts. Re-analysis with the
+opening as sampling unit (`tools/research_scaling/cluster_ci.py`, output `scaling-20261223/cluster-ci.txt`) changes the
+interval widths by a factor of 0.93 to 1.05; no conclusion changes. From now on seed 1 plays balanced_8ply (400 lines)
+and seed 2 the 386 lines of balanced_8ply_confirm not in it: 786 distinct pairs instead of 800 for the 8M comparisons.
+Openings are not deduplicated against the training rows.

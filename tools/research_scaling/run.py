@@ -122,6 +122,31 @@ def timing(work, kind, name, started, **info):
         o.write(json.dumps(dict(kind=kind, name=name, seconds=round(time.time() - started, 1), **info)) + '\n')
 
 
+def panel(work, seed):
+    """Opening panel of one seed. Seeds get disjoint start positions, so that pooled pairs never share an opening."""
+    if seed not in (1, 2):
+        raise SystemExit('opening panels exist for seeds 1 and 2 only')
+    path = work / 'openings' / f's{seed}.txt'
+    if not path.exists():
+        import chess
+        seen, books = set(), []
+        for name in ('balanced_8ply.txt', 'balanced_8ply_confirm.txt'):
+            lines = []
+            for line in (T / 'openings' / name).read_text().splitlines():
+                if not line.strip() or line.startswith('#'):
+                    continue
+                board = chess.Board()
+                for move in line.split():
+                    board.push_uci(move)
+                if board.epd() not in seen:
+                    seen.add(board.epd()); lines.append(line.strip())
+            books.append(lines)
+        path.parent.mkdir(exist_ok=True)
+        for i, lines in enumerate(books, 1):
+            (path.parent / f's{i}.txt').write_text('\n'.join(lines) + '\n')
+    return path, len(path.read_text().splitlines())
+
+
 def match(work, engine, cand, base, seed, opt, options=()):
     tag = f'{cand}-vs-{base}-{opt.get("tc") or opt.get("nodes")}-s{seed}'.replace('/', '_')
     log = work / 'match' / f'{tag}.log'
@@ -130,12 +155,13 @@ def match(work, engine, cand, base, seed, opt, options=()):
     budget = ['--tc', opt['tc']] if opt.get('tc') else ['--nodes', str(opt.get('nodes', 5000))]
     seeds = len(opt['seeds'])
     started = time.time()
+    book, distinct = panel(work, seed)
     stop = ['--elo0', '0', '--elo1', '10'] if opt.get('sprt') else ['--no-sprt-stop']
     extra = [x for o in options for x in ('--cand-opt', o, '--base-opt', o)]
     with log.open('w') as o:
         subprocess.run([sys.executable, str(T / 'sprt.py'), '--candidate', engine, '--baseline', engine, '--cand-opt', f'EvalFile={work}/nets/{cand}-s{seed}.bnn',
-                        '--base-opt', f'EvalFile={work}/nets/{base}-s{seed}.bnn', '--openings', str(T / 'openings/balanced_8ply.txt'), *budget,
-                        '--concurrency', str(2 if opt.get('tc') else 4), '--max-pairs', str(opt.get('pairs', 500) // seeds), *stop, *extra,
+                        '--base-opt', f'EvalFile={work}/nets/{base}-s{seed}.bnn', '--openings', str(book), *budget,
+                        '--concurrency', str(2 if opt.get('tc') else 4), '--max-pairs', str(min(opt.get('pairs', 500) // seeds, distinct)), *stop, *extra,
                         '--state', str(work / 'match' / f'{tag}.jsonl')], check=True, stdout=o, stderr=subprocess.STDOUT)
     timing(work, 'match', tag, started)
 

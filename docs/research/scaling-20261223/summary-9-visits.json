@@ -1,0 +1,41 @@
+{
+ "arms": {
+  "n4000-s1": {
+   "last": "epoch 4/4: val_loss 0.002206 (step 1952, 742 s)",
+   "run": "n4000-s1"
+  },
+  "n4000-s2": {
+   "last": "epoch 4/4: val_loss 0.002196 (step 1952, 740 s)",
+   "run": "n4000-s2"
+  },
+  "n4000-s3": {
+   "last": "epoch 4/4: val_loss 0.002199 (step 1952, 436 s)",
+   "run": "n4000-s3"
+  },
+  "n4000-v64m-s1": {
+   "last": "epoch 16/16: val_loss 0.002177 (step 7808, 2604 s)",
+   "run": "n4000-v64m-s1"
+  },
+  "n4000-v64m-s2": {
+   "last": "epoch 16/16: val_loss 0.002163 (step 7808, 2604 s)",
+   "run": "n4000-v64m-s2"
+  }
+ },
+ "matches": [
+  {
+   "cand": "n4000-v64m",
+   "base": "n4000",
+   "budget": "5000",
+   "pairs": 800,
+   "elo": 56.5,
+   "ci": [
+    41.8,
+    71.4
+   ],
+   "per_seed": [
+    46.7,
+    66.4
+   ]
+  }
+ ]
+}

@@ -52,3 +52,7 @@
 {"kind": "match", "name": "n500-vs-dense500-5000-s1", "seconds": 153.8}
 {"kind": "match", "name": "n500-vs-dense500-5000-s2", "seconds": 167.2}
 {"kind": "match", "name": "n500-vs-dense500-5000-s3", "seconds": 12.9}
+{"kind": "train", "name": "n4000-v64m-s1", "seconds": 2615.6, "rows": 4000000, "epochs": 16, "visits": 64000000, "hidden": 512}
+{"kind": "train", "name": "n4000-v64m-s2", "seconds": 2615.9, "rows": 4000000, "epochs": 16, "visits": 64000000, "hidden": 512}
+{"kind": "match", "name": "n4000-v64m-vs-n4000-5000-s1", "seconds": 158.1}
+{"kind": "match", "name": "n4000-v64m-vs-n4000-5000-s2", "seconds": 183.3}

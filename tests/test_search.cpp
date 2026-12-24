@@ -381,10 +381,24 @@ struct SearchTestAccess {
     for (const auto& row : s.corr_cont_) for (std::int16_t v : row) clears &= v == 0;
     return true;
   }
+  static bool check_state_reuse_parity() {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    Search base, cached;
+    cached.params.check_state_reuse = 1;
+    Limits limits;
+    limits.depth = 6;
+    const SearchResult a = base.run(p, {}, limits);
+    const SearchResult b = cached.run(p, {}, limits);
+    return a.nodes > 0 && b.nodes > 0 && cached.check_state_reuse_hits_ > 0 &&
+           a.best == b.best && a.score == b.score && a.depth == b.depth && a.nodes == b.nodes && a.pv == b.pv;
+  }
 };
 }  // namespace bt
 
 int main() {
+  check(SearchTestAccess::check_state_reuse_parity(),
+        "CheckStateReuse preserves fixed-depth result and actually reuses a pre-move check result");
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";

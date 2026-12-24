@@ -666,6 +666,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   for (int j = 0; j < l.n; ++j) {
     pick(l, scores, j);
     Move m = l.m[j];
+    bool check_probe_known = false;
+    bool check_probe_value = false;
+    auto move_gives_check = [&]() {
+      if (!params.check_state_reuse) return gives_check(m);
+      return detail::memoized_probe(check_probe_known, check_probe_value, [&]() { return gives_check(m); });
+    };
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;
     const int i = legal_seen++;  // The first alternative gets the full window.
@@ -685,7 +691,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         if (params.lmp && i >= (3 + depth * depth) / (improving ? 1 : 2)) { continue; }
         // A checking move may mate (or win by force) however bad the static evaluation is: it is never futility-pruned (FUTILITY-CHECK-001).
         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
-            static_eval + params.fut_margin * (params.fut_lmr ? std::max(1, depth - lmr_[std::min(depth, 63)][std::min(i, 63)]) : depth) * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
+            static_eval + params.fut_margin * (params.fut_lmr ? std::max(1, depth - lmr_[std::min(depth, 63)][std::min(i, 63)]) : depth) * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !move_gives_check()) { continue; }
         if (params.hist_prune && depth <= 4 &&
             history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
       }
@@ -714,7 +720,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     pos_.make(m, u);
     keys_.push_back(pos_.key());
     const std::uint64_t nodes_before_move = nodes_;
-    bool gives_check = pos_.in_check();
+    bool gives_check = params.check_state_reuse && check_probe_known ? check_probe_value : pos_.in_check();
+    if (params.check_state_reuse && check_probe_known) ++check_state_reuse_hits_;
     // Late move reductions: late quiet moves (well ordered after hash move, captures and
     // killers) are first searched at reduced depth; tactical moves are never reduced.
     int r = 0;

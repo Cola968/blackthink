@@ -74,7 +74,7 @@ for path in nets:
     rows = [l.split(';') for l in out.stdout.splitlines()]
     q = ex.read_btnn(path)
     rec = np.frombuffer(b''.join(nnue_pack.pack_board(chess.Board(f), 0, 255, 0) for f, _, _ in rows), np.uint8).reshape(-1, 32).copy()
-    d = nt.decode(torch.from_numpy(rec), getattr(q, 'arch', 3), q.scheme, need_classical=False)
+    d = nt.decode(torch.from_numpy(rec), (3 if q.mirrored else q.arch), q.scheme, need_classical=False)
     python = np.concatenate([np.asarray(ex.quantised_cp_batch(q, {k: d[k][i:i + 4096] for k in ('f_stm', 'f_nstm', 'bucket')})) for i in range(0, len(rec), 4096)])
     engine = np.array([int(e) for _, e, _ in rows])
     wrong = int((engine != python).sum())

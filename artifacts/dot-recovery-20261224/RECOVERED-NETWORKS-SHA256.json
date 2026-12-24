@@ -1,0 +1,121 @@
+{
+  "exact_original_training_checkpoint": false,
+  "files": {
+    "a10w.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 6309024,
+      "feature_set": 2,
+      "format_version": 2,
+      "git_blob_sha1": "8542ea336a3a370815202e67ad281ac9bc614ef4",
+      "hidden": 512,
+      "inference_payload_checksum": "db4b028ac6a3695be1f3e2cfff561c776f11de65617f5051cf89cbdc062f7f65",
+      "original_pack_provenance": "051934a0cfe1a522de90a1041b99a5146ffbaa3bb4ff4cd77a58ad3f56f18cd9",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 512",
+      "sha256": "7bba17ce3bacee802fc81a84745efeb7240405ad581ce93fbb2245603938dcc3"
+    },
+    "a11w.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 6309024,
+      "feature_set": 2,
+      "format_version": 2,
+      "git_blob_sha1": "fedb43b21ffca7a4d9b3ca5bdaa23129dd2438c4",
+      "hidden": 512,
+      "inference_payload_checksum": "1b3650bdcfd4aa16c45f0db11aa85a47ce38424918219e413940f071bc284898",
+      "original_pack_provenance": "8eb6eb11f31c875856b75332b88db43a425b858e44bebec80f06caa3e8a456ee",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 512",
+      "sha256": "dbf0e5be384abd5a3a49522081229fffb179568844c9ac6e702e9939fe512734"
+    },
+    "a12-c0.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 6309024,
+      "feature_set": 2,
+      "format_version": 2,
+      "git_blob_sha1": "c4fe94f27ae76bff9c258b24056254390e13b0b2",
+      "hidden": 512,
+      "inference_payload_checksum": "df8be398cc04ff4b14bf2a1b26e08ef386def2ff3713b07b28359f99dbe307fe",
+      "original_pack_provenance": "8e70a53a821f04aee3c41af0136182b8d52e3708445dbdd955a0c0e05670a2dd",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 512",
+      "sha256": "5bec482b2f0fa3947e8c8d66f49cdd499beb351e9f28ed95884e6ddee329109b"
+    },
+    "a8f.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 6309024,
+      "feature_set": 2,
+      "format_version": 2,
+      "git_blob_sha1": "e4c2dacc76c9d18e3fe7a6729eb8b69bee3a8ae4",
+      "hidden": 512,
+      "inference_payload_checksum": "933b79f3fd0590fd14ff32ee0d8f92ba70f4887c53289e0000056ee75bc90de4",
+      "original_pack_provenance": "0cf9583920c86efb11c30c28d8d08537d05d3b91870d3f732f39a107a3d49c4d",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 512",
+      "sha256": "5816a0123d8b59fc594de201cd51d911c6790a8ae1fb0a8e1102db563e9c9a47"
+    },
+    "gen13-c0.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 6309024,
+      "feature_set": 2,
+      "format_version": 2,
+      "git_blob_sha1": "e37c8297bebd1432ba22144621fb5e962a498693",
+      "hidden": 512,
+      "inference_payload_checksum": "388c865ca91683ee4be52cb855d79c91b988d4f685d67d164f3ba3a023ba0300",
+      "original_pack_provenance": "e1b8260c9cf81b4ee434d0d1be25b02a16523cdfdf103c0f6ccb5d3f8cc4351a",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 512",
+      "sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96"
+    },
+    "h512-c4.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 6309024,
+      "feature_set": 2,
+      "format_version": 2,
+      "git_blob_sha1": "ce32067804cbaed053b505d4449e3898b692a074",
+      "hidden": 512,
+      "inference_payload_checksum": "0b8f6fdda60c91b8ff2044a7e112682067b1f8b8bb0d01b8e6c324295dd0348e",
+      "original_pack_provenance": "85f591b82a5b08aedfaf29378f936b33382111ef85b8f940fea6b021512e7da3",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 512",
+      "sha256": "94824f5d7e8322acb3deed78493249f14282961e67a72bb67243c117df7796a7"
+    },
+    "h512-scratch-25m.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 6309024,
+      "feature_set": 2,
+      "format_version": 2,
+      "git_blob_sha1": "e4423eb03009d4bed50225ca9fbb8b8d7da8f6fd",
+      "hidden": 512,
+      "inference_payload_checksum": "41b95d447c41db95db9d8475c63a3778978520b3ae353dcd5967517bf05e7e06",
+      "original_pack_provenance": "d98ff8ffc709a694f76441ad072941676abcbee8fa02f97d62c9fc0036c9b02f",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 512",
+      "sha256": "38f96fade3a34fc59a6ddb3173727b22fd9e2035401c39cd9730e1f184f767f9"
+    },
+    "n51-c_r2.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 3154592,
+      "feature_set": 2,
+      "format_version": 2,
+      "git_blob_sha1": "14a73c50e4e23892825f65050bf370bbf100c723",
+      "hidden": 256,
+      "inference_payload_checksum": "9bd51846b02c69488c8c812285d6b6cf2db49173224eebf5f52ae02d0cd173af",
+      "original_pack_provenance": "5fa445beee043423877e444fb0f469178e0703ebcb71cb88e8ae6163ac92fece",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 256",
+      "sha256": "43ee459a3707ca1514bb5b161385e5ee569449c6a7e4eb3fb2f74651d8d923d5"
+    },
+    "n7a-mirror-seed1.bnn": {
+      "bucket_scheme": 1,
+      "bytes": 6309024,
+      "feature_set": 3,
+      "format_version": 2,
+      "git_blob_sha1": "816be8eff9fa186bd265c4e86a72ec289d5fd6ee",
+      "hidden": 512,
+      "inference_payload_checksum": "72512cc497525c8c36d7d64d1e91c31fa0e227b51520cf50e4edecfe002726a4",
+      "original_pack_provenance": "e1b8260c9cf81b4ee434d0d1be25b02a16523cdfdf103c0f6ccb5d3f8cc4351a",
+      "prior_load_check_ack": "info string EvalFile loaded: hidden 512",
+      "sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9"
+    }
+  },
+  "not_avg3_or_current_champion": true,
+  "optimizer_state_included": false,
+  "previous_local_verification_engine_sha256": "c25055fd7a34a350e1d3a0bb806cfea860b9560f99e62466d0713284b82374bb",
+  "prior_verification_scope": "Successful network load on original recovered BNNs, not an Elo measurement or new release; current upload revalidates exact SHA-256, Git blob SHA-1 and internal BTN checksum.",
+  "production_promotion": false,
+  "schema": "BLACKTHINK_RECOVERED_INFERENCE_NETS_V1",
+  "source": "Private Blackthink research backups provided by owner, previously verified against archived model manifests; original inference bytes unchanged",
+  "status": "HISTORICAL_INFERENCE_EXPORTS_ONLY"
+}

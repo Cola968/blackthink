@@ -1,0 +1,234 @@
+{
+  "master_sha256": "c1c2e564fb4321cb6d428d15d4146166d05a870f715f83a6cd03f1ecebbf5272",
+  "note": "Strict pathway source pins and realized parity proof pass up to real receipt check; no training pack emitted, no missing receipt fabricated.",
+  "records": [
+    {
+      "cohort": "COHORT-shard-244700000-480-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 3443,
+      "sha256": "53f295bf1c6d92a5ba8fa1ab4b981d36d9eab94e6ade6455b589172ff9a718bc"
+    },
+    {
+      "cohort": "COHORT-shard-244700480-2400-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 18039,
+      "sha256": "676f374f2d0973185381eb527e6457e6e3eb6d5333211eff4d6ba622a584094e"
+    },
+    {
+      "cohort": "COHORT-shard-244702880-2400-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 17292,
+      "sha256": "f5ec878d984cfc9f507b5f4d4fcf60228e15be0a9571e7c12a0fa085b9fa8dab"
+    },
+    {
+      "cohort": "COHORT-shard-244707680-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8836,
+      "sha256": "8db3befa648b546e84d082477ecf7be22f756219943dd5f38b1d1282caa5dfa6"
+    },
+    {
+      "cohort": "COHORT-shard-244708880-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8600,
+      "sha256": "c214a07ba6bcc050e86976adaca01dcc1737a0ca78cfe280f5e859f0fe1d89e3"
+    },
+    {
+      "cohort": "COHORT-shard-244710080-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8544,
+      "sha256": "4c4f5de8e80b4e5821327aac87119a3752afdd48663b7dbd8cf382ac02f5b9fa"
+    },
+    {
+      "cohort": "COHORT-shard-244711280-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 9102,
+      "sha256": "bbedff7886e9f6968d93b64e992505c38e4c17ad7c9038579ffa813ebb654429"
+    },
+    {
+      "cohort": "COHORT-shard-244712480-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 9058,
+      "sha256": "9a7e5c50af2a14548fb6223c749aaeba567bd0c06d451706047b6a8c46737fa9"
+    },
+    {
+      "cohort": "COHORT-shard-244713680-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8662,
+      "sha256": "1e1e1c3ff6f7826dda29f9a6fa99325b62b3ab12b29570fcba0a63a5068ba9c1"
+    },
+    {
+      "cohort": "COHORT-shard-244714880-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8485,
+      "sha256": "24477a2f4a51d60c0620ee1de3514e3f9ca3ac8f770e30fa8fc2ea3d5ee0034b"
+    },
+    {
+      "cohort": "COHORT-shard-244716080-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8334,
+      "sha256": "a2beaad5cd2b79183552ede0113e4bced329fb8d3a583fdc6e601682929e51f6"
+    },
+    {
+      "cohort": "COHORT-shard-244717280-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8379,
+      "sha256": "8df6129513271db4b90d34f1975933e79cabca6611e2d96a42f2cd28c7e78a29"
+    },
+    {
+      "cohort": "COHORT-shard-244718480-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 7762,
+      "sha256": "cc9636ac8eb070d49632c5d2865f309abf27f326b3965d765ee5367165149118"
+    },
+    {
+      "cohort": "COHORT-shard-244719680-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8966,
+      "sha256": "e4402e303e6eb3cbfc4f90c3c0ca8ac41a4e4d16c466a7366c632f92cd34850f"
+    },
+    {
+      "cohort": "COHORT-shard-244720880-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8471,
+      "sha256": "ce87eee145ea3236bc51a84939f48abfc100755aefe0d45ef4804c5ed481147a"
+    },
+    {
+      "cohort": "COHORT-shard-244722080-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8529,
+      "sha256": "a52d992e0bce1859471c4341db20b893c52bf4e7f38fcaa81d0621cc5623b84b"
+    },
+    {
+      "cohort": "COHORT-shard-244723280-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8758,
+      "sha256": "ac546b5c2fe08443c183995fe79a3d035d3b3ba1fea7b596c80babfcaa412a74"
+    },
+    {
+      "cohort": "COHORT-shard-244724480-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 9147,
+      "sha256": "7846bf58c447d07a17fca6784d65ed05b33b8701e02c22136989c30bd77f06ac"
+    },
+    {
+      "cohort": "COHORT-shard-244725680-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8570,
+      "sha256": "4635fedade0be3fdeb504816bdf80e31b38120e4b3ae1fac0511942d081efa0f"
+    },
+    {
+      "cohort": "COHORT-shard-244726880-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 9436,
+      "sha256": "8a98b1743331524301932344513c12a921ad5e469db231493c7a3e398c9cb1bd"
+    },
+    {
+      "cohort": "COHORT-shard-244728080-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8763,
+      "sha256": "9c2e3a380f7c706c3ad99c05898e6e719114aaffe5590f43f5f1f78267f439c0"
+    },
+    {
+      "cohort": "COHORT-shard-244729280-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8813,
+      "sha256": "40b4ae8e9d5ad9c705b072f78d2024bdc390a85ef54cb82450c347e938b4a35e"
+    },
+    {
+      "cohort": "COHORT-shard-244730480-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8679,
+      "sha256": "515c0827f662c2df172abc74a96ae7e4420e4e3d90ccb48d962eeb451c5e4aaa"
+    },
+    {
+      "cohort": "COHORT-shard-244731680-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8806,
+      "sha256": "85532b724ed56b0e6ea73a74692d05573576bb99a2ce6874d3691064925a36e2"
+    },
+    {
+      "cohort": "COHORT-shard-244732880-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8539,
+      "sha256": "fecadfa71181bf642f7a0c7ad0fbe92fb6e2381af1b46a9c4c3108a18d703bd1"
+    },
+    {
+      "cohort": "COHORT-shard-244734080-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8703,
+      "sha256": "f57677c3bdc8af36fbc8e483a6e75f3e97440d5d7a70fb80f98eb9b07aa44fc0"
+    },
+    {
+      "cohort": "COHORT-shard-244735280-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8695,
+      "sha256": "72b13ef5decb0009f10e172f5933251f9d42636401bb1448d45e46c68cfdd66d"
+    },
+    {
+      "cohort": "COHORT-shard-244736480-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8886,
+      "sha256": "f76887fb6298d46efb9e7612ef034c26af26c62576b740830a36c1c315615b2a"
+    }
+  ],
+  "status": "TECHNICAL_PREFLIGHT_PASS_STRICT_GATE_BLOCKED",
+  "total_rows": 256297,
+  "training_authorized": false,
+  "wrapper_sha256": "445b7aac403a20794ceabc3bed042700c1ec70a793edb0433ebae43812cb5559"
+}

@@ -1,0 +1,74 @@
+{
+  "master_sha256": "5ee4dd309212a6ee23f6701b9c7ab5540908a748e86d15a1138a42dce56eb41a",
+  "note": "Strict pathway source pins and realized parity proof pass up to real receipt check; no training pack emitted, no missing receipt fabricated.",
+  "records": [
+    {
+      "cohort": "COHORT-shard-244700000-480-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 3443,
+      "sha256": "53f295bf1c6d92a5ba8fa1ab4b981d36d9eab94e6ade6455b589172ff9a718bc"
+    },
+    {
+      "cohort": "COHORT-shard-244700480-2400-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 18039,
+      "sha256": "676f374f2d0973185381eb527e6457e6e3eb6d5333211eff4d6ba622a584094e"
+    },
+    {
+      "cohort": "COHORT-shard-244702880-2400-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 17292,
+      "sha256": "f5ec878d984cfc9f507b5f4d4fcf60228e15be0a9571e7c12a0fa085b9fa8dab"
+    },
+    {
+      "cohort": "COHORT-shard-244707680-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8836,
+      "sha256": "8db3befa648b546e84d082477ecf7be22f756219943dd5f38b1d1282caa5dfa6"
+    },
+    {
+      "cohort": "COHORT-shard-244708880-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8600,
+      "sha256": "c214a07ba6bcc050e86976adaca01dcc1737a0ca78cfe280f5e859f0fe1d89e3"
+    },
+    {
+      "cohort": "COHORT-shard-244710080-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 8544,
+      "sha256": "4c4f5de8e80b4e5821327aac87119a3752afdd48663b7dbd8cf382ac02f5b9fa"
+    },
+    {
+      "cohort": "COHORT-shard-244711280-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 9102,
+      "sha256": "bbedff7886e9f6968d93b64e992505c38e4c17ad7c9038579ffa813ebb654429"
+    },
+    {
+      "cohort": "COHORT-shard-244712480-1200-40000.json",
+      "exit_code": 1,
+      "expected_block": "newer match receipt gates required",
+      "output_created": false,
+      "retained": 9058,
+      "sha256": "9a7e5c50af2a14548fb6223c749aaeba567bd0c06d451706047b6a8c46737fa9"
+    }
+  ],
+  "status": "TECHNICAL_PREFLIGHT_PASS_STRICT_GATE_BLOCKED",
+  "total_rows": 82914,
+  "training_authorized": false,
+  "wrapper_sha256": "445b7aac403a20794ceabc3bed042700c1ec70a793edb0433ebae43812cb5559"
+}

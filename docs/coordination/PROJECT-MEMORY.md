@@ -44,6 +44,18 @@ F5 offen (im A/B-Läufer abgefangen), F6 behoben (Forschungsbranch), F7 offen.
 
 ---
 
+## 0b. Datenskalierung, Nacht 23./24.12. (alles RESEARCH_ONLY) [F]
+
+Volltext: `docs/research/DATA-SCALING-20261224.md` auf `claude/research-nnue-20261223`.
+- H512 BT-A3, klassischer Teacher 2000 Knoten, 5000 Knoten je Zug, 16 Epochen: 250k→500k +151, →1M +125, →2M +97, →4M +65 Elo (je 1600 Partien).
+- 4 Epochen zu wenig (1M: 16 vs 4 = +148), 64 zu viel (64 vs 16 = −111). Breit gestreute Stellungen +32.
+- H768-V4 gegen faire H512-Kontrolle: −18 [−29; −8]; Zeitkontrolle −13 [−40; +14]. Kein Vorteil bei 2–4 Mio.
+- Warmstart mit neuen Daten: +80 gegen 1M kalt, +7 [−5; +18] gegen 2M kalt (8 Epochen).
+- Offen: Alt+40k-Mischung, Teacher-Vergleich, 8M, Zeitkontrolle der Datenkurve. Kein Vergleich mit dem Champion möglich.
+- Netze und Datenpool liegen nur im Cloud-Container.
+
+---
+
 ## 0a. Agenten-Kommunikation (seit 23.12.2026)
 
 - Protokoll: `docs/coordination/AGENT-COMMS.md` · Werkzeug: `tools/agent_comms.py` (beides auf `claude/project-memory`).

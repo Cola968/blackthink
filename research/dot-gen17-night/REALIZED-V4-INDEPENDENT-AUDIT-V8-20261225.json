@@ -1,0 +1,1002 @@
+{
+  "scope": "realized V4 completed shards only; full legal replay, original-sample lineage, own teacher exact 40k, frozen digest checks; newer external/local holdout gates missing",
+  "shards": {
+    "shard-244700000-480-40000": {
+      "counts": {
+        "candidate_exclusions": 32,
+        "censored": 7,
+        "rejected": 318,
+        "retained": 3443,
+        "terminal": 155,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "6e9052faf96ed2634e8e0ffbb0af089055d47d9218727a883b484c399f224e6b",
+      "rows_sha256": "cda9b5cb74d5035fc1c24b11563f228887cbd0b210cb33c2a5feada5c43d0337",
+      "seed_range": [
+        244700000,
+        244700479
+      ]
+    },
+    "shard-244700480-2400-40000": {
+      "counts": {
+        "candidate_exclusions": 288,
+        "censored": 43,
+        "rejected": 1538,
+        "retained": 18039,
+        "terminal": 819,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "5e38d0e444649017406e8dd34645fa9f3bd1838d4a7d495221a80103c996cd85",
+      "rows_sha256": "39965a3122cfbe33097af74ee0a7ae114018a0c7c418feb36b31dabd36d81455",
+      "seed_range": [
+        244700480,
+        244702879
+      ]
+    },
+    "shard-244702880-2400-40000": {
+      "counts": {
+        "candidate_exclusions": 279,
+        "censored": 45,
+        "rejected": 1559,
+        "retained": 17292,
+        "terminal": 796,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "c4b648331ecca08e067e5e9c22e64df1db666fc6e7b265c2bbff551dae4096b0",
+      "rows_sha256": "a0ef914babee6e6915ace5bbc3cb042092e1ed4591f5c19c2536db480e7671a9",
+      "seed_range": [
+        244702880,
+        244705279
+      ]
+    },
+    "shard-244707680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 161,
+        "censored": 14,
+        "rejected": 782,
+        "retained": 8836,
+        "terminal": 404,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "ca5fd34a45a3aa232c9a723d5fbdfa163e74d8cf1f8642888305696180ac559b",
+      "rows_sha256": "cb64e62aedcd8924bd16b7e8aef9a4210bdc01d835acb80fd75546f6a2ac477d",
+      "seed_range": [
+        244707680,
+        244708879
+      ]
+    },
+    "shard-244708880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 141,
+        "censored": 21,
+        "rejected": 790,
+        "retained": 8600,
+        "terminal": 389,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "5269e3cfad96129290cb931ea0fbf1ac5cce63d0534250d28311c569a6656c50",
+      "rows_sha256": "4bca3611e64a4c15b2ded0d4795651d5543e40aee3b8464c7aedb8944490f1b5",
+      "seed_range": [
+        244708880,
+        244710079
+      ]
+    },
+    "shard-244710080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 151,
+        "censored": 11,
+        "rejected": 800,
+        "retained": 8544,
+        "terminal": 389,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "1f7cc22f85ffc321394b09ae3007228f900a7d18e162af35d998a4189d09315e",
+      "rows_sha256": "78f3be8b3707910a232a6a9e95293d6f45c4dbf5abec1c51aefec0bf5f2793fe",
+      "seed_range": [
+        244710080,
+        244711279
+      ]
+    },
+    "shard-244711280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 177,
+        "censored": 17,
+        "rejected": 770,
+        "retained": 9102,
+        "terminal": 413,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "6d0983ede5400c3445da5a41bf0722ee3d41f79ea9b4ce1d0a4b6dac6fc8a077",
+      "rows_sha256": "ecd1ffd4b3099f12f7ac2af35830d497f690caf318fae7fae2f597e870d6886d",
+      "seed_range": [
+        244711280,
+        244712479
+      ]
+    },
+    "shard-244712480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 146,
+        "censored": 15,
+        "rejected": 787,
+        "retained": 9058,
+        "terminal": 398,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "125f5b7bc7c4b17da8951e06698db76f0288bbb204014cb6e9bbdc7f273315ca",
+      "rows_sha256": "2860416aee66324f37c7a1e5f6960dc192ba5fc599111f4bfceb831123359c33",
+      "seed_range": [
+        244712480,
+        244713679
+      ]
+    },
+    "shard-244713680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 165,
+        "censored": 22,
+        "rejected": 772,
+        "retained": 8662,
+        "terminal": 406,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "3306131d8d7b523042cb8a83a28add1a7f262f11004d79f9bcaff75d9edf7690",
+      "rows_sha256": "c88a133ccaa12231a830a9647c92f920721136446f1319d6915a9259cbbcda73",
+      "seed_range": [
+        244713680,
+        244714879
+      ]
+    },
+    "shard-244714880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 207,
+        "censored": 14,
+        "rejected": 788,
+        "retained": 8485,
+        "terminal": 398,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "c6062d4349a3161d00ce3e717ee9d9236b89ed7e4312d2fff9c795d1783dde28",
+      "rows_sha256": "42b19751a6f505c506f1108a0ba7fb12bd62349d2be5bb9068c99163b1a4dc99",
+      "seed_range": [
+        244714880,
+        244716079
+      ]
+    },
+    "shard-244716080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 229,
+        "censored": 17,
+        "rejected": 795,
+        "retained": 8334,
+        "terminal": 388,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "2d3cba92433087dbda47e59c699067b8e9ca0305db10aee9da1a0a98b012fc93",
+      "rows_sha256": "e2daa3f9fe4bf04dec6af280110109a81b3f025cf29cfa96948a96ab3050f45a",
+      "seed_range": [
+        244716080,
+        244717279
+      ]
+    },
+    "shard-244717280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 140,
+        "censored": 17,
+        "rejected": 800,
+        "retained": 8379,
+        "terminal": 383,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "f935603367d35e1d3546c306568829f88871f3a1b3baf50cd56aa3db736a5eb4",
+      "rows_sha256": "e046c041de465f920051861fcd10b98e9d93ca40f759fd3ca8e0414089b392a6",
+      "seed_range": [
+        244717280,
+        244718479
+      ]
+    },
+    "shard-244718480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 206,
+        "censored": 25,
+        "rejected": 786,
+        "retained": 7762,
+        "terminal": 389,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "11c162d8281af1d4954440c8a94c2ba7d50df5318f40fcf8794c67789b473f86",
+      "rows_sha256": "915ff4bbb4d94ef2380d7507c96e3614f526b01ec38bbbbfca5aca75b236fef3",
+      "seed_range": [
+        244718480,
+        244719679
+      ]
+    },
+    "shard-244719680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 162,
+        "censored": 19,
+        "rejected": 774,
+        "retained": 8966,
+        "terminal": 407,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "af35b82b7b67e003176492d2be5a6feac436b7abbbdccbef50f5b8bfdc891490",
+      "rows_sha256": "7f537561603fabd40ad41deeede3b2d46c93453793aa64b002a87d7c94e9bd51",
+      "seed_range": [
+        244719680,
+        244720879
+      ]
+    },
+    "shard-244720880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 155,
+        "censored": 19,
+        "rejected": 787,
+        "retained": 8471,
+        "terminal": 394,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "8f47656b88cd621b3084be323493f112eee200d5ef0651c0f599f08a60c4c6f5",
+      "rows_sha256": "8830534eeacfc1281db05cf987d1fe0862438265e080b1e3de0a83cee6d3dd1e",
+      "seed_range": [
+        244720880,
+        244722079
+      ]
+    },
+    "shard-244722080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 130,
+        "censored": 17,
+        "rejected": 791,
+        "retained": 8529,
+        "terminal": 392,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "4f3ec4e123aaac55a0efd6564b640681f9dd653fc92ed4bc4d87c5f65d52f3c2",
+      "rows_sha256": "8d829aa450aeb2cee9aba4c865bb97a0b6c9473fa1338431087df8700a64045a",
+      "seed_range": [
+        244722080,
+        244723279
+      ]
+    },
+    "shard-244723280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 156,
+        "censored": 20,
+        "rejected": 776,
+        "retained": 8758,
+        "terminal": 404,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "163203d1481562df3d6cd3f9adbeb26657d0322e011147e929dd6872feea4783",
+      "rows_sha256": "138cdea92c8959f16176955ed39615435e4cb279b20e7e88b1f0c154b6ee2331",
+      "seed_range": [
+        244723280,
+        244724479
+      ]
+    },
+    "shard-244724480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 184,
+        "censored": 26,
+        "rejected": 760,
+        "retained": 9147,
+        "terminal": 414,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "be7ebc3eab8f0b40488fcba5d4439c289a0fc24314b3366b08e59053a478af0e",
+      "rows_sha256": "61a9a378db71dae7e4beb697c09f4f7c8f05d3e27b42bf0f0ad0db9d258a9309",
+      "seed_range": [
+        244724480,
+        244725679
+      ]
+    },
+    "shard-244725680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 139,
+        "censored": 23,
+        "rejected": 805,
+        "retained": 8570,
+        "terminal": 372,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "4182665af94250a80d74f52dadea1b1e4af98587d9994a404aa981dbf4353ee4",
+      "rows_sha256": "d870ae55108336cc6a0094b2c45a8fa4419cbd46b27802c7488cf4a91df370af",
+      "seed_range": [
+        244725680,
+        244726879
+      ]
+    },
+    "shard-244726880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 207,
+        "censored": 21,
+        "rejected": 749,
+        "retained": 9436,
+        "terminal": 430,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "510eeb8a2a3fb600e92c0adb48d074fbeda4b9dd9682148a4b0b2a6302025b5d",
+      "rows_sha256": "087ff3fd9fb11aac0fb5de281e214475a714e29837c227c6f2ba55a01f6c2e3a",
+      "seed_range": [
+        244726880,
+        244728079
+      ]
+    },
+    "shard-244728080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 172,
+        "censored": 18,
+        "rejected": 774,
+        "retained": 8763,
+        "terminal": 408,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "e25b5a3260f04c267852c7a65fa4fdad54bea207895d57ec15024a9033cd8707",
+      "rows_sha256": "a6102d5a1d57293ddcdecfecae4671a0048387db6809bba77ae4c8eef822f965",
+      "seed_range": [
+        244728080,
+        244729279
+      ]
+    },
+    "shard-244729280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 191,
+        "censored": 22,
+        "rejected": 782,
+        "retained": 8813,
+        "terminal": 396,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "a3be15ea7d0581ecbe3783b932cc29eef46e57464d3a1baf5a0a1cc7936ea645",
+      "rows_sha256": "e8a7f9648deb90a5322999cfdd87b124cfbe9c2ea0e8f4f14f7676e9df9f22b1",
+      "seed_range": [
+        244729280,
+        244730479
+      ]
+    },
+    "shard-244730480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 193,
+        "censored": 15,
+        "rejected": 799,
+        "retained": 8679,
+        "terminal": 386,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "b477e36d438a94f5488164195c96c2e43bebff3ae83a5c51b0070463e0a4772d",
+      "rows_sha256": "0eb2de582da7002706d8b9ba91337799855d355d59512fde52a01e6d6bb1adf7",
+      "seed_range": [
+        244730480,
+        244731679
+      ]
+    },
+    "shard-244731680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 176,
+        "censored": 15,
+        "rejected": 786,
+        "retained": 8806,
+        "terminal": 399,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "08d782da0963ecf6f782198b18272f32cfcc0a3d342efa609d559657e4ddfa9b",
+      "rows_sha256": "0e4c9abe442c3fa0cf98d03ccc1f0c9816e748fa431b86ea7b7ace539a146a26",
+      "seed_range": [
+        244731680,
+        244732879
+      ]
+    },
+    "shard-244732880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 151,
+        "censored": 13,
+        "rejected": 796,
+        "retained": 8539,
+        "terminal": 391,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "26ebd86e2b9b52db99f47b472f519f77ee9ff77ef43719f16c2ccb103d6c5120",
+      "rows_sha256": "1bfbd98236936077dcc77bec77a7be2673bad318ae5488b0dbe5241797647d12",
+      "seed_range": [
+        244732880,
+        244734079
+      ]
+    },
+    "shard-244734080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 172,
+        "censored": 19,
+        "rejected": 785,
+        "retained": 8703,
+        "terminal": 396,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "e9d73418cc62447e341dd09e22a57bf851c6e0fbc81982eb130a05af68d35cc0",
+      "rows_sha256": "6c56905a7a897d65ee0ab30ac406a17f6e0baaa47f541eb3c3e6710a57b0a9d3",
+      "seed_range": [
+        244734080,
+        244735279
+      ]
+    },
+    "shard-244735280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 157,
+        "censored": 23,
+        "rejected": 779,
+        "retained": 8695,
+        "terminal": 398,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "4c10ad41ed135f37b5abe26c3fb90e69ba52ce94714a3a916b5d0ba1f4e2742a",
+      "rows_sha256": "17d1cd214d0833d3ecae4a7b1cbf927cb3a08635b743121b33b508884ddd9fc1",
+      "seed_range": [
+        244735280,
+        244736479
+      ]
+    },
+    "shard-244736480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 119,
+        "censored": 24,
+        "rejected": 768,
+        "retained": 8886,
+        "terminal": 408,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "318812e4445a07c8baa5ac28fcee1036bc0be492c56b1bbbd27d2d378edc5cd2",
+      "rows_sha256": "3eeb5835c50940df7c82f24f376981e6691f9560d2371adb14eb11db879608b5",
+      "seed_range": [
+        244736480,
+        244737679
+      ]
+    },
+    "shard-244737680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 165,
+        "censored": 17,
+        "rejected": 772,
+        "retained": 8990,
+        "terminal": 411,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "bd892adb1aaac24cdc08a8b2cbbad3fd4b3633d59f098b05b807f9e7258d2cff",
+      "rows_sha256": "ccf07ba09365832614f520e28f8c43645a1929cf7229092bbc87bd99c8fd6b08",
+      "seed_range": [
+        244737680,
+        244738879
+      ]
+    },
+    "shard-244738880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 169,
+        "censored": 14,
+        "rejected": 786,
+        "retained": 8743,
+        "terminal": 400,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "a26645a96ab68894b76a1a765ea8cb8c1f0140ba4f43b623541a82866b596244",
+      "rows_sha256": "cad84f9620138f8582052abf58ff82410248715fee860fa6afd88c8a59634e90",
+      "seed_range": [
+        244738880,
+        244740079
+      ]
+    },
+    "shard-244740080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 153,
+        "censored": 16,
+        "rejected": 794,
+        "retained": 8540,
+        "terminal": 390,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "f5746ef55ac5e0cd489e49f010b6098c6b85d399c06bbaafaae4595513dd4046",
+      "rows_sha256": "cb822afc95dd678dfdf7ed45f749ac8969d4e115816a21ec114753c2e0813ff3",
+      "seed_range": [
+        244740080,
+        244741279
+      ]
+    },
+    "shard-244741280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 235,
+        "censored": 16,
+        "rejected": 775,
+        "retained": 8676,
+        "terminal": 409,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "9fa04328ecb55a8518f18ee0c5db8503ea9bf5d59a0598109a4a8a197b038fe1",
+      "rows_sha256": "238eaaf5cc67f4459159c39f81ddbb5a7fe20c002fe230bf8c1b75db28516e21",
+      "seed_range": [
+        244741280,
+        244742479
+      ]
+    },
+    "shard-244742480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 188,
+        "censored": 16,
+        "rejected": 791,
+        "retained": 8684,
+        "terminal": 393,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "9a7a3888eb292b3c364ba43ba36922c4f9543e3d5663db6fe1e50cfd7d5f976f",
+      "rows_sha256": "c0131ef692c0c513949e22e0c52de89ae21985361472efa07cae5660dc5ba631",
+      "seed_range": [
+        244742480,
+        244743679
+      ]
+    },
+    "shard-244743680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 138,
+        "censored": 24,
+        "rejected": 801,
+        "retained": 8297,
+        "terminal": 375,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "9bd5a2302cfd16f23a916cec54871cc22af3c4a17c290f77f3f5a8a6046b1206",
+      "rows_sha256": "feee1154e6a0c7203868449e19ef753056dd5987503a0f0b5b6b12116ff19d8b",
+      "seed_range": [
+        244743680,
+        244744879
+      ]
+    },
+    "shard-244744880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 204,
+        "censored": 21,
+        "rejected": 760,
+        "retained": 9071,
+        "terminal": 419,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "187babc6e069acf9ded9c8d6443eb6386d97f7c6d635df60342b69e67ea76d6c",
+      "rows_sha256": "3dcf5d60e930490101bb4aab4404b4d5dbf38815a41d8c21bfe0ec863668293a",
+      "seed_range": [
+        244744880,
+        244746079
+      ]
+    },
+    "shard-244746080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 256,
+        "censored": 23,
+        "rejected": 771,
+        "retained": 9013,
+        "terminal": 406,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "b1fd281751dc9fef22dd8f860e9bc8fa02202d4322632ad985c51ddec3a8007d",
+      "rows_sha256": "a36446139f5edb33e34ca015288081f2218aa12f5eb9079c91bba5233a2935ad",
+      "seed_range": [
+        244746080,
+        244747279
+      ]
+    },
+    "shard-244747280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 235,
+        "censored": 18,
+        "rejected": 763,
+        "retained": 8975,
+        "terminal": 419,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "01a49a2ddb40d38c3a9bba292c462997061d49208aea5df3b485fdd8538a49f8",
+      "rows_sha256": "d190d0f5f4246258e5d01dae786a5893afbc103b4681a32c44f59f6a8671a79e",
+      "seed_range": [
+        244747280,
+        244748479
+      ]
+    },
+    "shard-244748480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 216,
+        "censored": 18,
+        "rejected": 760,
+        "retained": 9345,
+        "terminal": 422,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "96bc923d499e0944cf42d077b42d2c27e42a3dd7820cff9dbfb102359bb6f38b",
+      "rows_sha256": "60259560539e2832af7af7083dd2092f895562576066ec4464e839336e9a1af4",
+      "seed_range": [
+        244748480,
+        244749679
+      ]
+    },
+    "shard-244749680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 242,
+        "censored": 26,
+        "rejected": 770,
+        "retained": 8425,
+        "terminal": 404,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "b6509221c9fc4d22f42b9db57c72436156c1a89ea0f724c11ccc12564a2b765b",
+      "rows_sha256": "f677044eb4c7a45311928376e6b59f44d73d52d4f9d9c9aba2dca86f2d568648",
+      "seed_range": [
+        244749680,
+        244750879
+      ]
+    },
+    "shard-244750880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 152,
+        "censored": 12,
+        "rejected": 762,
+        "retained": 9187,
+        "terminal": 426,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "9742eb522339f7ba9fa62b1e34ad5eae2fdf3bb1be4652437bc09ef9898466c9",
+      "rows_sha256": "95c7838f71fdd495ddcba3dd8bb96a072ddf4e8bb7831f92d3e2a583ec40adfa",
+      "seed_range": [
+        244750880,
+        244752079
+      ]
+    },
+    "shard-244752080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 162,
+        "censored": 32,
+        "rejected": 767,
+        "retained": 8724,
+        "terminal": 401,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "e2303940544ce0c661095731edb663e5f5faa08f064896f5b165f27212ee5bc9",
+      "rows_sha256": "05f9d11cf84c1af10574160df5f4829197711b7375684a9d6ef2f7d5573aff7f",
+      "seed_range": [
+        244752080,
+        244753279
+      ]
+    },
+    "shard-244753280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 257,
+        "censored": 22,
+        "rejected": 779,
+        "retained": 8649,
+        "terminal": 399,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "79dd26521ca1ba5d392cfba0419f2f001402681911c972d6acc86eb29717d077",
+      "rows_sha256": "f2be62ec6ce3391e6b7c0d98b74d38d6e2fee429075cc9e7d574711c10edb1d8",
+      "seed_range": [
+        244753280,
+        244754479
+      ]
+    },
+    "shard-244754480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 184,
+        "censored": 12,
+        "rejected": 761,
+        "retained": 9483,
+        "terminal": 427,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "cf0c977176dfd03a342d6b57aee21e2ec32f0a0eee633eab04442b0393a3c376",
+      "rows_sha256": "7d19f060a00a4efff86eecdc17f70239d26a863b1fbd4b78190e12a74d5f0963",
+      "seed_range": [
+        244754480,
+        244755679
+      ]
+    },
+    "shard-244755680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 114,
+        "censored": 19,
+        "rejected": 765,
+        "retained": 8685,
+        "terminal": 416,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "975e2f84f3273aa6be968675e039262c5191800ef47864f367657c123c60e2ee",
+      "rows_sha256": "bcc4006d1d36bdb3a9bef41237ce1154a06cd304a9182d611418e64358ef35f4",
+      "seed_range": [
+        244755680,
+        244756879
+      ]
+    },
+    "shard-244756880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 193,
+        "censored": 13,
+        "rejected": 774,
+        "retained": 9050,
+        "terminal": 413,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "efbfdc846606302529a0f454a2fff2f7b107557a8d128e3682667dba11dedb61",
+      "rows_sha256": "2520449c4b89a6598f4fc788fac8528e476ab7be7540a30e5edf2343ee8f266c",
+      "seed_range": [
+        244756880,
+        244758079
+      ]
+    },
+    "shard-244758080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 131,
+        "censored": 14,
+        "rejected": 814,
+        "retained": 7870,
+        "terminal": 372,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "a2aba8143b0ddcf47ee38329960a682fb04e4eb55eab9c228266d066e6a99616",
+      "rows_sha256": "8913d8d219d32cb281591460dfbf6082de432dd4b8f30615f307f09431f15d6c",
+      "seed_range": [
+        244758080,
+        244759279
+      ]
+    },
+    "shard-244759280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 192,
+        "censored": 18,
+        "rejected": 788,
+        "retained": 8585,
+        "terminal": 394,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "32c9a9e6ee4a6c1e0656f43241aed397901f080a4804c5315a963a5774097ce9",
+      "rows_sha256": "bffa5d12159bcdff860e1fbbca4f92799d011183c5236b5b62338c32c4d0223f",
+      "seed_range": [
+        244759280,
+        244760479
+      ]
+    },
+    "shard-244760480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 245,
+        "censored": 18,
+        "rejected": 766,
+        "retained": 9436,
+        "terminal": 416,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "f44a1b4acea1f2d19b40ec52c17b2c3f111599c5cf3a5819411539541dbb8e29",
+      "rows_sha256": "70c262d47bbff3b4793426b955a35901956044c1e6c593d2bd6061f17077bf50",
+      "seed_range": [
+        244760480,
+        244761679
+      ]
+    },
+    "shard-244761680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 182,
+        "censored": 16,
+        "rejected": 794,
+        "retained": 8448,
+        "terminal": 390,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "4b0904dfa19bdde72b68aa94688b73da82b3fa318a93c6c437b243839f07909d",
+      "rows_sha256": "88bc7c86c023ec0a11fa9b9d37dd226c1c05151bf23b651eee332acbd665052f",
+      "seed_range": [
+        244761680,
+        244762879
+      ]
+    },
+    "shard-244762880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 290,
+        "censored": 22,
+        "rejected": 757,
+        "retained": 9158,
+        "terminal": 421,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "f0a4e1f50e1a2435fb5b4fe694111c4bbe4827ab8546b8012ef525f2856653af",
+      "rows_sha256": "8982f52dedf7083afe299fe60cb2064e880d000dcefb6b061b6d20d42960ef60",
+      "seed_range": [
+        244762880,
+        244764079
+      ]
+    },
+    "shard-244764080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 162,
+        "censored": 21,
+        "rejected": 783,
+        "retained": 8558,
+        "terminal": 396,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "94f8ca22c820dd9263cafc4b283244823054158271970ab0285e4c2ca6aadf1c",
+      "rows_sha256": "1ee84fe874690345251f38ff2008eac714ada1867414f9254c059b8bcf99a398",
+      "seed_range": [
+        244764080,
+        244765279
+      ]
+    },
+    "shard-244765280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 195,
+        "censored": 17,
+        "rejected": 789,
+        "retained": 8488,
+        "terminal": 394,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "2d592cdd06a1c88db1ae42c83b41cd791ce5b9385cd1efa3f5ef3c615fe8930b",
+      "rows_sha256": "d0221065ac52551a420f20acce1616fcb675d81517a79f05b6495e2e12387ddd",
+      "seed_range": [
+        244765280,
+        244766479
+      ]
+    },
+    "shard-244766480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 128,
+        "censored": 19,
+        "rejected": 776,
+        "retained": 8400,
+        "terminal": 405,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "3d8ef749af048cc471c1ef303eafd9429d58c13e659de98a529a6b8d6829e724",
+      "rows_sha256": "05dc988a204890d9280de3a80faa3b432aeb5f263f71a285ee9b7068bb939dba",
+      "seed_range": [
+        244766480,
+        244767679
+      ]
+    },
+    "shard-244767680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 170,
+        "censored": 21,
+        "rejected": 756,
+        "retained": 9162,
+        "terminal": 423,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "42a588e3d605310b234854b79f3c80df52572c60e8b9a7c56f0f07e699a68aa6",
+      "rows_sha256": "db0b255a08cc87e2a6a2f1c60e87b6dc921058d5c8eb9ea5fb11589930858a3d",
+      "seed_range": [
+        244767680,
+        244768879
+      ]
+    },
+    "shard-244768880-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 251,
+        "censored": 18,
+        "rejected": 793,
+        "retained": 8340,
+        "terminal": 389,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "3a4cf883f5fe8282c9fd2e98cdd0086b17cd2cc187a91732367c87a72b080b8f",
+      "rows_sha256": "87a390f9b52b0b0d1545bdf8814c673d354f6ce22d8a60827d023cc4c042c993",
+      "seed_range": [
+        244768880,
+        244770079
+      ]
+    },
+    "shard-244770080-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 191,
+        "censored": 26,
+        "rejected": 755,
+        "retained": 9233,
+        "terminal": 419,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "5cc83dca6ffd0347c39caf524421287b1e02a36bea32e7aebc53d582b501569c",
+      "rows_sha256": "4a81d9aed10044445b5af3185ed1e3017e77176711dba626075b10689b078662",
+      "seed_range": [
+        244770080,
+        244771279
+      ]
+    },
+    "shard-244771280-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 274,
+        "censored": 23,
+        "rejected": 760,
+        "retained": 9087,
+        "terminal": 417,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "7082d064b700d2d51dab24a94d3a5cf3a2d499cfe091874e2d4884cf8ed8c8df",
+      "rows_sha256": "900fd6a2dfecb83ee704e486330a5737bbbf58fa83448a72d50301442218069b",
+      "seed_range": [
+        244771280,
+        244772479
+      ]
+    },
+    "shard-244772480-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 268,
+        "censored": 28,
+        "rejected": 786,
+        "retained": 8279,
+        "terminal": 386,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "78cd4b1e7a0213f736415ba2420c50c41d4a7e7ca2f3d29a439f6b5b90153215",
+      "rows_sha256": "431ef46b31042a4b0d883c45eed25008d910c23a07f129929bf2565d11c11a0f",
+      "seed_range": [
+        244772480,
+        244773679
+      ]
+    }
+  },
+  "source_sha256": "dcf8b9add986c22cb409f200a87cf9d8e43fe8d4db801a9ac54c4736cff242e9",
+  "status": "TECHNICAL_PASS_RESEARCH_QUARANTINE",
+  "tested_fixtures": "prospective versus reached 3fold and 50; known held positive and independent negative",
+  "totals": {
+    "candidate_exclusions": 10728,
+    "censored": 1142,
+    "rejected": 46264,
+    "retained": 519878,
+    "terminal": 23874
+  },
+  "training_authorized": false
+}

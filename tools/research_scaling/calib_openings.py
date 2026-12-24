@@ -35,7 +35,7 @@ with chess.engine.SimpleEngine.popen_uci(engine) as e:
         if abs(score) <= 60:
             candidates.append((' '.join(moves), b.copy()))
 
-rec = np.frombuffer(b''.join(nnue_pack.pack_board(b, 0, 1) for _, b in candidates), np.uint8).reshape(-1, 32)
+rec = np.frombuffer(b''.join(nnue_pack.pack_board(b, 0, 1, 0) for _, b in candidates), np.uint8).reshape(-1, 32)
 keys = data_audit.canon(rec)
 bad = hm.excluded_mask(rec, hm.load(holdout, 'AB'))
 for f in sorted(glob.glob(pool)):

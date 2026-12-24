@@ -108,3 +108,7 @@
 {"kind": "match", "name": "n8000-e8-vs-n4000-v64m-4+0.04-s2", "seconds": 1120.9}
 {"kind": "match", "name": "n8000-e16-vs-n4000-v64m-4+0.04-s1", "seconds": 1152.7}
 {"kind": "match", "name": "n8000-e16-vs-n4000-v64m-4+0.04-s2", "seconds": 1081.8}
+{"kind": "match", "name": "n500-vs-n500-e16-5000-s1", "seconds": 144.1}
+{"kind": "match", "name": "n500-vs-n500-e16-5000-s2", "seconds": 137.2}
+{"kind": "match", "name": "n250-vs-n250-e16-5000-s1", "seconds": 153.8}
+{"kind": "match", "name": "n250-vs-n250-e16-5000-s2", "seconds": 148.4}

@@ -39,3 +39,7 @@ the AVG3 net, which is not available in the cloud.
   classical teacher cannot be expected to reach the champion.
 - Cloud path without the champion net: further generations with our own net as teacher (n8000-e8 -> gen 2 labels), measured
   externally each time.
+
+## Final result (20:28 UTC, 800 games, 0 time forfeits)
+n8000-e8-s1: **2808 [95 % 2755..2849]** on the three main references (600 games, W/D/L 18/38/544); against Stash 37 alone
+2743 [2560..2849] (200 games, 1/6/193). Data: `calibration-n8000e8-20261224/`.

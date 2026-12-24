@@ -1,0 +1,6 @@
+drofa-4.1.0 (ref 3287): games 200, pair score 13.5/200, candidate W/D/L 9/9/182, time forfeits candidate 0 opponent 0
+cadie-2.1 (ref 3283): games 200, pair score 12.5/200, candidate W/D/L 5/15/180, time forfeits candidate 0 opponent 0
+stash-33.0 (ref 3273): games 200, pair score 11.0/200, candidate W/D/L 4/14/182, time forfeits candidate 0 opponent 0
+stash-37.0 (ref 3419): games 200, pair score 4.0/200, candidate W/D/L 1/6/193, time forfeits candidate 0 opponent 0
+MAIN (3 references): 2808 [95 % 2755 .. 2849] games 600
+extra, stronger reference only: 2743 [95 % 2560 .. 2849] games 200

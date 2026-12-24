@@ -1,0 +1,23 @@
+{
+  "status": "TECHNICAL_PASS",
+  "attempted": 48,
+  "accepted": 14,
+  "terminal": 10,
+  "censored": 4,
+  "teacher_on_off_identical": 48,
+  "prospective_claims": 0,
+  "raw_sha256": "2e09a70299b51983c20c033271280f1167639e49660043eddbd8d0c12d7e30ba",
+  "keys_count": 2842,
+  "keys_sha256": "19339a5d0a0454f387cecfa4ac366d11f6e0a735e93b040ea5364a60d79b48b2",
+  "source_sha256": "15ff4768c44d046ea2fcd977d33136f37f46e1de9d225f3fddbe1d5c550ed078",
+  "binary_sha256": "ef25cb8b0b184db19437f38871e0df24a0fb028f8b6c7a3e972e0d3bf4b946fb",
+  "control_sha256": "d86341dc967c8f95a1456eff9b616e7911c482f93ba4f85925d90c6354404920",
+  "game_budget": 2500,
+  "teacher_budget": 40000,
+  "scout_nodes": 960000,
+  "seed_range": [
+    244549100,
+    244549147
+  ],
+  "training_authorized": false
+}

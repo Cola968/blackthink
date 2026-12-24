@@ -1,0 +1,4 @@
+export ENGINE=/tmp/claude-0/s/641662051033/scratchpad/build-nnue/blackthink VAL=/tmp/claude-0/s/641662051033/scratchpad/exp/packs/B/validation-000.btd HOLDOUT=/tmp/claude-0/s/641662051033/scratchpad/wt-nnue/docs/holdout/20261223 POOL=/tmp/claude-0/s/641662051033/scratchpad/scale
+export R10=/tmp/claude-0/s/641662051033/scratchpad/scale/re10k R40=/tmp/claude-0/s/641662051033/scratchpad/scale/re40k OLD_N2=/tmp/claude-0/s/641662051033/scratchpad/hist/n2pack OLD_N3=/tmp/claude-0/s/641662051033/scratchpad/hist/n3pack
+export ENGINE=/tmp/claude-0/s/641662051033/scratchpad/build-wide/blackthink GENENGINE=/tmp/claude-0/s/641662051033/scratchpad/build-nnue/blackthink SELFPLAY=/tmp/claude-0/s/641662051033/scratchpad/build-nnue/bt_selfplay PY=/tmp/claude-0/s/641662051033/scratchpad/venv/bin/python
+export DEADLINE=1798097400

@@ -1,0 +1,17 @@
+{
+ "arch": "BT-A3",
+ "batch": 8192,
+ "bucket_scheme": 1,
+ "device_type": "cpu",
+ "epochs": 16,
+ "hidden": 512,
+ "lambda": 0.0,
+ "lr": 0.001,
+ "lr_final_ratio": 0.1,
+ "pack_manifest_sha256": "e62f2a59e6c6ee5d977454536a9608d2e161fa8e137d328a8f4043915fccfc41",
+ "qat": true,
+ "seed": 2,
+ "torch": "2.16.0+cu132",
+ "train_shard_limit": 0,
+ "weight_decay": 0.0
+}

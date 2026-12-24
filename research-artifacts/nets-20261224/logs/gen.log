@@ -1,0 +1,57 @@
+20:36:56 gen 0
+20:53:16 pack 0
+581255 rows
+20:57:11 chunk 0 done
+20:57:11 gen 1
+21:11:37 pack 1
+584809 rows
+21:15:01 chunk 1 done
+21:15:01 gen 2
+21:32:31 chunk 0 done
+21:32:31 chunk 1 done
+21:32:31 gen 2
+21:33:01 chunk 0 done
+21:33:01 chunk 1 done
+21:33:01 gen 2
+21:43:45 pack 2
+580363 rows
+21:47:55 chunk 2 done
+21:47:55 gen 3
+22:03:41 pack 3
+582408 rows
+22:07:30 chunk 3 done
+22:07:30 gen 4
+22:23:13 pack 4
+583892 rows
+22:27:24 chunk 4 done
+22:27:24 gen 5
+22:43:07 pack 5
+582475 rows
+22:47:05 chunk 5 done
+22:47:05 gen 6
+23:02:38 pack 6
+581775 rows
+23:06:44 chunk 6 done
+23:06:44 gen 7
+23:22:10 pack 7
+583216 rows
+23:25:34 chunk 7 done
+GEN-DONE
+04:16:52 chunk 0 done
+04:16:52 chunk 1 done
+04:16:52 chunk 2 done
+04:16:52 chunk 3 done
+04:16:52 chunk 4 done
+04:16:52 chunk 5 done
+04:16:52 chunk 6 done
+04:16:52 chunk 7 done
+GEN-DONE
+04:18:01 chunk 0 done
+04:18:01 chunk 1 done
+04:18:01 chunk 2 done
+04:18:01 chunk 3 done
+04:18:01 chunk 4 done
+04:18:01 chunk 5 done
+04:18:01 chunk 6 done
+04:18:01 chunk 7 done
+GEN-DONE

@@ -1,0 +1,28 @@
+candidate /tmp/claude-0/s/641662051033/scratchpad/build-wide/blackthink ['EvalFile=/tmp/claude-0/s/641662051033/scratchpad/scale/w/nets/n4000-v64m-s1.bnn', 'PawnHist=1', 'ContHist=1', 'CaptHist=1', 'BadCaptOrder=2', 'IIR=1', 'TTEval=2', 'Razor=1', 'LmrAdapt=1', 'LmrHist=1', 'HistPrune=1', 'FutLmr=1']
+baseline  /tmp/claude-0/s/641662051033/scratchpad/build-wide/blackthink ['EvalFile=/tmp/claude-0/s/641662051033/scratchpad/scale/w/nets/n2000-e16-s1.bnn', 'PawnHist=1', 'ContHist=1', 'CaptHist=1', 'BadCaptOrder=2', 'IIR=1', 'TTEval=2', 'Razor=1', 'LmrAdapt=1', 'LmrHist=1', 'HistPrune=1', 'FutLmr=1']
+nodes 5000 per move (no chess clocks), concurrency 4, openings /tmp/claude-0/s/641662051033/scratchpad/wt-nnue/tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 24/11/5  penta [0, 3, 4, 4, 9]  Elo +179.5 [+81.5, +315.2]  LLR +1.65 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 43/23/14  penta [0, 5, 13, 10, 12]  Elo +131.9 [+71.8, +200.8]  LLR +2.93 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 66/35/19  penta [0, 6, 19, 17, 18]  Elo +143.8 [+95.1, +198.5]  LLR +5.16 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 85/49/26  penta [0, 6, 30, 23, 21]  Elo +134.4 [+94.9, +177.6]  LLR +7.20 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 100/62/38  penta [1, 9, 41, 25, 24]  Elo +111.4 [+75.6, +149.6]  LLR +6.77 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  120 games  240  W/D/L 114/78/48  penta [2, 14, 46, 32, 26]  Elo +98.1 [+65.0, +133.0]  LLR +6.70 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  140 games  280  W/D/L 129/94/57  penta [3, 18, 52, 38, 29]  Elo +91.4 [+60.5, +123.8]  LLR +7.01 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  160 games  320  W/D/L 151/107/62  penta [3, 20, 56, 47, 34]  Elo +99.2 [+70.2, +129.7]  LLR +8.87 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  180 games  360  W/D/L 169/118/73  penta [6, 23, 60, 51, 40]  Elo +94.9 [+66.2, +125.0]  LLR +8.57 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  200 games  400  W/D/L 181/133/86  penta [10, 27, 62, 60, 41]  Elo +84.1 [+56.3, +113.0]  LLR +7.81 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  220 games  440  W/D/L 196/144/100  penta [13, 31, 68, 63, 45]  Elo +77.0 [+50.1, +105.0]  LLR +7.42 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  240 games  480  W/D/L 210/159/111  penta [16, 33, 74, 70, 47]  Elo +72.7 [+46.8, +99.4]  LLR +7.49 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  260 games  520  W/D/L 225/171/124  penta [18, 36, 82, 75, 49]  Elo +68.4 [+43.6, +93.8]  LLR +7.57 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  280 games  560  W/D/L 241/183/136  penta [21, 38, 89, 79, 53]  Elo +65.9 [+41.8, +90.7]  LLR +7.66 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  300 games  600  W/D/L 260/193/147  penta [22, 40, 97, 85, 56]  Elo +66.2 [+43.1, +89.9]  LLR +8.38 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  320 games  640  W/D/L 277/204/159  penta [25, 41, 104, 91, 59]  Elo +64.8 [+42.3, +87.8]  LLR +8.63 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  340 games  680  W/D/L 295/214/171  penta [26, 43, 114, 95, 62]  Elo +64.1 [+42.4, +86.2]  LLR +9.18 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  360 games  720  W/D/L 317/223/180  penta [27, 44, 120, 103, 66]  Elo +66.9 [+45.9, +88.4]  LLR +10.31 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  380 games  760  W/D/L 333/238/189  penta [29, 46, 125, 112, 68]  Elo +66.6 [+46.2, +87.5]  LLR +10.86 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  400 games  800  W/D/L 354/248/198  penta [29, 50, 131, 116, 74]  Elo +68.6 [+48.7, +89.0]  LLR +11.83 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  400 games  800  W/D/L 354/248/198  penta [29, 50, 131, 116, 74]  Elo +68.6 [+48.7, +89.0]  LLR +11.83 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs   41 games   82  penta [0, 5, 13, 11, 12]  Elo +133.3 [+74.4, +200.6]  LLR +3.10 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 41 (LLR +3.10); contiguous pairs 400, finished pairs 400
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 137 s

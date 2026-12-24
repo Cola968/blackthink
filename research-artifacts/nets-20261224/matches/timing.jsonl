@@ -1,0 +1,96 @@
+{"kind": "train", "name": "lr05-s1", "seconds": 634.8, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "lr10-s1", "seconds": 635.6, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "lr20-s1", "seconds": 420.0, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n1000-s1", "seconds": 737.3, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n1000-s2", "seconds": 739.3, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n1000-s3", "seconds": 626.2, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n250-s1", "seconds": 643.0, "rows": 250000, "epochs": 64, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n250-s2", "seconds": 655.2, "rows": 250000, "epochs": 64, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n250-s3", "seconds": 658.9, "rows": 250000, "epochs": 64, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n500-s1", "seconds": 738.0, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n500-s2", "seconds": 740.0, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n500-s3", "seconds": 752.8, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n2000-s1", "seconds": 737.6, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n2000-s2", "seconds": 734.4, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n2000-s3", "seconds": 733.7, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n4000-s1", "seconds": 756.4, "rows": 4000000, "epochs": 4, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n4000-s2", "seconds": 753.7, "rows": 4000000, "epochs": 4, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n4000-s3", "seconds": 449.2, "rows": 4000000, "epochs": 4, "visits": 16000000, "hidden": 512}
+{"kind": "match", "name": "n250-vs-n1000-5000-s1", "seconds": 170.6}
+{"kind": "match", "name": "n250-vs-n1000-5000-s2", "seconds": 179.2}
+{"kind": "match", "name": "n250-vs-n1000-5000-s3", "seconds": 170.1}
+{"kind": "match", "name": "n500-vs-n1000-5000-s1", "seconds": 170.1}
+{"kind": "match", "name": "n500-vs-n1000-5000-s2", "seconds": 172.0}
+{"kind": "match", "name": "n500-vs-n1000-5000-s3", "seconds": 165.1}
+{"kind": "match", "name": "n2000-vs-n1000-5000-s1", "seconds": 185.0}
+{"kind": "match", "name": "n2000-vs-n1000-5000-s2", "seconds": 185.1}
+{"kind": "match", "name": "n2000-vs-n1000-5000-s3", "seconds": 190.2}
+{"kind": "match", "name": "n4000-vs-n1000-5000-s1", "seconds": 180.4}
+{"kind": "match", "name": "n4000-vs-n1000-5000-s2", "seconds": 175.8}
+{"kind": "match", "name": "n4000-vs-n1000-5000-s3", "seconds": 178.3}
+{"kind": "match", "name": "n4000-vs-n2000-5000-s1", "seconds": 187.8}
+{"kind": "match", "name": "n4000-vs-n2000-5000-s2", "seconds": 186.2}
+{"kind": "match", "name": "n4000-vs-n2000-5000-s3", "seconds": 189.7}
+{"kind": "match", "name": "n500-vs-n250-5000-s1", "seconds": 176.5}
+{"kind": "match", "name": "n500-vs-n250-5000-s2", "seconds": 164.1}
+{"kind": "match", "name": "n500-vs-n250-5000-s3", "seconds": 168.9}
+{"kind": "train", "name": "n1000-v4m-s1", "seconds": 172.4, "rows": 1000000, "epochs": 4, "visits": 4000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v4m-s2", "seconds": 173.3, "rows": 1000000, "epochs": 4, "visits": 4000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v4m-s3", "seconds": 182.1, "rows": 1000000, "epochs": 4, "visits": 4000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v64m-s1", "seconds": 2812.1, "rows": 1000000, "epochs": 64, "visits": 64000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v64m-s2", "seconds": 2851.2, "rows": 1000000, "epochs": 64, "visits": 64000000, "hidden": 512}
+{"kind": "train", "name": "dense500-s1", "seconds": 777.8, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "dense500-s2", "seconds": 642.8, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "dense500-s3", "seconds": 731.4, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v64m-s3", "seconds": 2646.4, "rows": 1000000, "epochs": 64, "visits": 64000000, "hidden": 512}
+{"kind": "match", "name": "n1000-vs-n1000-v4m-5000-s1", "seconds": 174.4}
+{"kind": "match", "name": "n1000-vs-n1000-v4m-5000-s2", "seconds": 168.9}
+{"kind": "match", "name": "n1000-vs-n1000-v4m-5000-s3", "seconds": 160.5}
+{"kind": "match", "name": "n1000-v64m-vs-n1000-5000-s1", "seconds": 182.4}
+{"kind": "match", "name": "n1000-v64m-vs-n1000-5000-s2", "seconds": 180.0}
+{"kind": "match", "name": "n1000-v64m-vs-n1000-5000-s3", "seconds": 167.7}
+{"kind": "match", "name": "n500-vs-dense500-5000-s1", "seconds": 153.8}
+{"kind": "match", "name": "n500-vs-dense500-5000-s2", "seconds": 167.2}
+{"kind": "match", "name": "n500-vs-dense500-5000-s3", "seconds": 12.9}
+{"kind": "train", "name": "n4000-v64m-s1", "seconds": 2615.6, "rows": 4000000, "epochs": 16, "visits": 64000000, "hidden": 512}
+{"kind": "train", "name": "n4000-v64m-s2", "seconds": 2615.9, "rows": 4000000, "epochs": 16, "visits": 64000000, "hidden": 512}
+{"kind": "match", "name": "n4000-v64m-vs-n4000-5000-s1", "seconds": 158.1}
+{"kind": "match", "name": "n4000-v64m-vs-n4000-5000-s2", "seconds": 183.3}
+{"kind": "train", "name": "n250-e16-s2", "seconds": 176.3, "rows": 250000, "epochs": 16, "visits": 4000000, "hidden": 512}
+{"kind": "train", "name": "n250-e16-s1", "seconds": 176.4, "rows": 250000, "epochs": 16, "visits": 4000000, "hidden": 512}
+{"kind": "train", "name": "n500-e16-s1", "seconds": 325.0, "rows": 500000, "epochs": 16, "visits": 8000000, "hidden": 512}
+{"kind": "train", "name": "n500-e16-s2", "seconds": 325.1, "rows": 500000, "epochs": 16, "visits": 8000000, "hidden": 512}
+{"kind": "train", "name": "n2000-e16-s2", "seconds": 1220.0, "rows": 2000000, "epochs": 16, "visits": 32000000, "hidden": 512}
+{"kind": "train", "name": "n2000-e16-s1", "seconds": 1220.5, "rows": 2000000, "epochs": 16, "visits": 32000000, "hidden": 512}
+{"kind": "match", "name": "n500-e16-vs-n250-e16-5000-s1", "seconds": 146.6}
+{"kind": "match", "name": "n500-e16-vs-n250-e16-5000-s2", "seconds": 149.1}
+{"kind": "match", "name": "n1000-vs-n500-e16-5000-s1", "seconds": 144.0}
+{"kind": "match", "name": "n1000-vs-n500-e16-5000-s2", "seconds": 141.1}
+{"kind": "match", "name": "n2000-e16-vs-n1000-5000-s1", "seconds": 135.6}
+{"kind": "match", "name": "n2000-e16-vs-n1000-5000-s2", "seconds": 130.6}
+{"kind": "match", "name": "n4000-v64m-vs-n2000-e16-5000-s1", "seconds": 137.5}
+{"kind": "match", "name": "n4000-v64m-vs-n2000-e16-5000-s2", "seconds": 138.1}
+{"kind": "train", "name": "ctl-s2", "seconds": 591.4, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "ctl-s1", "seconds": 592.0, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "ctl-s3", "seconds": 602.8, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "v4-s1", "seconds": 751.2, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 768}
+{"kind": "train", "name": "v4-s2", "seconds": 762.2, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 768}
+{"kind": "train", "name": "v4-s3", "seconds": 709.7, "rows": 2000000, "epochs": 8, "visits": 16000000, "hidden": 768}
+{"kind": "match", "name": "v4-vs-ctl-5000-s1", "seconds": 149.4}
+{"kind": "match", "name": "v4-vs-ctl-5000-s2", "seconds": 140.9}
+{"kind": "match", "name": "v4-vs-ctl-5000-s3", "seconds": 139.2}
+{"kind": "match", "name": "ctl-vs-n4000-5000-s1", "seconds": 136.5}
+{"kind": "match", "name": "ctl-vs-n4000-5000-s2", "seconds": 137.9}
+{"kind": "match", "name": "ctl-vs-n4000-5000-s3", "seconds": 135.8}
+{"kind": "match", "name": "v4-vs-ctl-4+0.04-s1", "seconds": 545.5}
+{"kind": "match", "name": "v4-vs-ctl-4+0.04-s2", "seconds": 546.1}
+{"kind": "match", "name": "v4-vs-ctl-4+0.04-s3", "seconds": 542.3}
+{"kind": "train", "name": "warm-s2", "seconds": 694.9, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "warm-s1", "seconds": 695.0, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "warm-s3", "seconds": 453.6, "rows": 1000000, "epochs": 16, "visits": 16000000, "hidden": 512}
+{"kind": "match", "name": "warm-vs-n1000-5000-s1", "seconds": 185.4}
+{"kind": "match", "name": "warm-vs-n1000-5000-s2", "seconds": 184.7}
+{"kind": "match", "name": "warm-vs-n1000-5000-s3", "seconds": 189.8}
+{"kind": "match", "name": "warm-vs-n2000-5000-s1", "seconds": 194.8}
+{"kind": "match", "name": "warm-vs-n2000-5000-s2", "seconds": 194.3}
+{"kind": "match", "name": "warm-vs-n2000-5000-s3", "seconds": 195.5}

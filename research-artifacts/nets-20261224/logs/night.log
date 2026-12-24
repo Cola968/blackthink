@@ -1,0 +1,31 @@
+21:32:31 gen to 200000 games
+21:32:31 FAIL gen
+21:33:01 gen to 200000 games
+23:45:53 pilot lr 1e-3
+23:45:55 stage 2-curve (lr 1e-3)
+02:15:11 done 2-curve
+02:15:11 stage 3-epochs-diversity (lr 1e-3)
+04:16:52 gen to 200000 games
+04:16:52 stage 2-curve (lr 1e-3)
+04:16:58 done 2-curve
+04:16:58 stage 3-epochs-diversity (lr 1e-3)
+04:17:16 done 3-epochs-diversity
+04:17:16 stage 9-visits (lr 1e-3)
+04:18:00 gen to 200000 games
+04:18:01 stage 2-curve (lr 1e-3)
+On branch claude/research-nnue-20261223
+nothing to commit, working tree clean
+04:18:05 done 2-curve
+04:18:05 stage 3-epochs-diversity (lr 1e-3)
+On branch claude/research-nnue-20261223
+nothing to commit, working tree clean
+04:18:09 done 3-epochs-diversity
+04:18:09 stage 9-visits (lr 1e-3)
+05:08:54 done 9-visits
+05:08:54 stage 10-equal-epochs (lr 1e-3)
+05:59:12 done 10-equal-epochs
+05:59:12 stage 7-v4 (lr 1e-3)
+07:16:41 done 7-v4
+07:16:41 stage 5-warm (lr 1e-3)
+07:56:17 done 5-warm
+07:56:17 NIGHT-DONE

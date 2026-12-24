@@ -1,0 +1,114 @@
+{
+ "arms": {
+  "n1000-s1": {
+   "last": "epoch 16/16: val_loss 0.002579 (step 1952, 725 s)",
+   "run": "n1000-s1"
+  },
+  "n1000-s2": {
+   "last": "epoch 16/16: val_loss 0.002544 (step 1952, 727 s)",
+   "run": "n1000-s2"
+  },
+  "n1000-s3": {
+   "last": "epoch 16/16: val_loss 0.002536 (step 1952, 614 s)",
+   "run": "n1000-s3"
+  },
+  "n1000-v4m-s1": {
+   "last": "epoch 4/4: val_loss 0.003113 (step 488, 160 s)",
+   "run": "n1000-v4m-s1"
+  },
+  "n1000-v4m-s2": {
+   "last": "epoch 4/4: val_loss 0.003106 (step 488, 160 s)",
+   "run": "n1000-v4m-s2"
+  },
+  "n1000-v4m-s3": {
+   "last": "epoch 4/4: val_loss 0.003104 (step 488, 169 s)",
+   "run": "n1000-v4m-s3"
+  },
+  "n1000-v64m-s1": {
+   "last": "epoch 64/64: val_loss 0.003226 (step 7808, 2797 s)",
+   "run": "n1000-v64m-s1"
+  },
+  "n1000-v64m-s2": {
+   "last": "epoch 64/64: val_loss 0.003186 (step 7808, 2835 s)",
+   "run": "n1000-v64m-s2"
+  },
+  "n1000-v64m-s3": {
+   "last": "epoch 64/64: val_loss 0.003147 (step 7808, 2634 s)",
+   "run": "n1000-v64m-s3"
+  },
+  "n500-s1": {
+   "last": "epoch 32/32: val_loss 0.002986 (step 1952, 725 s)",
+   "run": "n500-s1"
+  },
+  "n500-s2": {
+   "last": "epoch 32/32: val_loss 0.002961 (step 1952, 726 s)",
+   "run": "n500-s2"
+  },
+  "n500-s3": {
+   "last": "epoch 32/32: val_loss 0.002966 (step 1952, 739 s)",
+   "run": "n500-s3"
+  },
+  "dense500-s1": {
+   "last": "epoch 32/32: val_loss 0.003079 (step 1952, 764 s)",
+   "run": "dense500-s1"
+  },
+  "dense500-s2": {
+   "last": "epoch 32/32: val_loss 0.003148 (step 1952, 632 s)",
+   "run": "dense500-s2"
+  },
+  "dense500-s3": {
+   "last": "epoch 32/32: val_loss 0.003138 (step 1952, 718 s)",
+   "run": "dense500-s3"
+  }
+ },
+ "matches": [
+  {
+   "cand": "n1000",
+   "base": "n1000-v4m",
+   "budget": "5000",
+   "pairs": 1200,
+   "elo": 147.9,
+   "ci": [
+    135.4,
+    160.7
+   ],
+   "per_seed": [
+    145.1,
+    134.4,
+    164.6
+   ]
+  },
+  {
+   "cand": "n1000-v64m",
+   "base": "n1000",
+   "budget": "5000",
+   "pairs": 1200,
+   "elo": -110.6,
+   "ci": [
+    -123.1,
+    -98.3
+   ],
+   "per_seed": [
+    -104.7,
+    -92.5,
+    -135.5
+   ]
+  },
+  {
+   "cand": "n500",
+   "base": "dense500",
+   "budget": "5000",
+   "pairs": 1200,
+   "elo": 32.1,
+   "ci": [
+    20.0,
+    44.3
+   ],
+   "per_seed": [
+    27.9,
+    27.9,
+    40.6
+   ]
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+  "classic_saturations_at_abs_1000": 0,
+  "nonmate_rows": 992,
+  "raw_sf_normalized_cp_vs_classic_cp_mae": 194.63104838709677,
+  "reference_metrics_sha256": "a75764109de6d40347554626861726f97d75140131dd4b046e89b82a3bfbaf78",
+  "reserve_size": 1000,
+  "sf_target_saturations_at_abs_1000": 760,
+  "sign_agreements": 867,
+  "sign_disagreements": 77,
+  "sign_nonzero_both": 944,
+  "status": "DIAGNOSTIC_SCALE_SENSITIVITY_NOT_ELO",
+  "warning": "Raw CP scales are also not guaranteed equivalent across engines; different saturation and WDL confidence can substantially inflate apparent classic-vs-SF target-scale delta. Same-engine SF reference is correlated; use external strength tests before claiming improved labels."
+}

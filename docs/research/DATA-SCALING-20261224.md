@@ -77,3 +77,12 @@ positions spread over as many games as possible.
 ## Reproduce
 `tools/research_scaling/`: `gen.sh`, `pool.py`, `run.py`, `recipes/*.json`, `night.sh`.
 Summaries and logs: `docs/research/scaling-20261223/`.
+
+## Preregistration: 4M vs 8M (written 2026-12-24 ~12:15 UTC, before any 8M training)
+- A: 4M x 16 epochs (existing nets n4000-v64m, seeds 1,2). B: 8M x 8 epochs. C: 8M x 16 epochs.
+- 8M = the exact 4M rows of A plus 4M further rows (canonical-position disjoint) from the enlarged pool.
+- A and B: 7,808 updates each, batch 8192, same per-step LR schedule, same seed (identical initial weights), same
+  teacher and validation set. C: 15,616 updates.
+- Primary: B vs A. Secondary: C vs B, C vs A. 5,000 nodes, 800 colour-swapped pairs, two seeds pooled, paired 95 %
+  interval, no early stop. Time control 4+0.04 for B vs A and C vs A, 200 pairs.
+- Training wall time is recorded per run (2 parallel runs x 2 threads, as for A).

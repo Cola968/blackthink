@@ -14,7 +14,7 @@ import data_audit, holdout_manifest as hm  # noqa: E402,E401
 
 DEFAULTS = dict(hidden=512, seeds=[1, 2], batch=8192, lr=1e-3, select='spread', visits=8_000_000, init=None, seed_data=1,
                 arch=3, bucket_scheme=1, widen_from=None, exclude=None,
-                extra=[], reuse=None, checkpoint='checkpoint.pt', average=None)
+                extra=[], reuse=None, checkpoint='checkpoint.pt', average=None, extend=None)
 
 
 def load(pattern):
@@ -58,6 +58,12 @@ def build_pack(path, arm, val, held):
         data = data[~hm.excluded_mask(data, held)]
         parts.append(take(data, rows, arm['select'], arm['seed_data']))
     train = np.concatenate(parts)
+    if arm['extend']:   # nested data: all rows of the parent pack plus further rows not in it
+        parent = np.fromfile(path.parent / arm['extend'] / 'train-000.btd', np.uint8).reshape(-1, 32)
+        rest = np.concatenate([load(pattern) for pattern, _ in arm['sources']])
+        rest = rest[~hm.excluded_mask(rest, np.union1d(held, data_audit.canon(parent)))]
+        total = sum(rows for _, rows in arm['sources'])
+        train = np.concatenate([parent, take(rest, total - len(parent), arm['select'], arm['seed_data'])])
     path.mkdir(parents=True, exist_ok=True)
     files = []
     for name, split, a in (('train-000.btd', 'train', train), ('validation-000.btd', 'validation', val)):

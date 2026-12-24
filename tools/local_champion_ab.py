@@ -63,10 +63,11 @@ def main():
         p.add_argument('--' + name, required=True, type=Path)
     p.add_argument('--arm', action='append', required=True, help='NAME=PACK_DIR')
     p.add_argument('--seeds', type=int, nargs='+', default=[6, 7])
-    p.add_argument('--epochs', type=int, default=4); p.add_argument('--lr', type=float, default=5e-5)
+    p.add_argument('--epochs', type=int, default=16); p.add_argument('--checkpoints', type=int, nargs='+', default=[4, 8, 16])
+    p.add_argument('--openings', type=Path, default=T / 'openings/balanced_8ply.txt', help='fresh openings for the primary test'); p.add_argument('--hash', type=int, default=64); p.add_argument('--lr', type=float, default=5e-5)
     p.add_argument('--batch', type=int, default=16384); p.add_argument('--device', default='cpu')
     p.add_argument('--owner-approved-gpu', action='store_true')
-    p.add_argument('--pairs', type=int, default=800); p.add_argument('--nodes', type=int, default=25000); p.add_argument('--tc', default='10+0.1')
+    p.add_argument('--pairs', type=int, default=1000); p.add_argument('--nodes', type=int, default=25000); p.add_argument('--tc', default='10+0.1')
     p.add_argument('--concurrency', type=int, default=4); p.add_argument('--option', action='append', help='engine option (default: MAX-A2 set)')
     p.add_argument('--test-stand-in', action='store_true', help='dry run with any net as stand-in; the result is marked as not about the champion')
     a = p.parse_args()
@@ -74,32 +75,49 @@ def main():
     before = check_inputs(a, arms)
     a.out.mkdir(parents=True, exist_ok=True)
     options = a.option or OPTIONS
-    results = []
+    options = options + [f'Hash={a.hash}', 'Threads=1']
+    results, selected = [], {}
+
+    def match(label, cand, base, kind, seed):
+        budget = ['--nodes', a.nodes] if kind == 'nodes' else ['--tc', a.tc]
+        log, state = a.out / f'match-{label}-{kind}-s{seed}.log', a.out / f'match-{label}-{kind}-s{seed}.jsonl'
+        if not (log.exists() and '\nfinal:' in '\n' + log.read_text()):
+            extra = [x for o in options for x in ('--cand-opt', o, '--base-opt', o)]
+            run([sys.executable, T / 'sprt.py', '--candidate', a.engine, '--baseline', a.engine, '--cand-opt', f'EvalFile={cand}',
+                 '--base-opt', f'EvalFile={base}', '--openings', a.openings, *budget, '--concurrency', a.concurrency if kind == 'nodes' else max(1, a.concurrency // 2),
+                 '--max-pairs', a.pairs // len(a.seeds), '--no-sprt-stop', *extra, '--state', state], log)
+        return state
+
     for name, pack in arms.items():
-        for seed in a.seeds:
+        dev = {}
+        for seed in a.seeds:   # one run per seed with one common learning-rate schedule; the checkpoints are points on it
             tag = f'{name}-s{seed}'
-            run_dir, net = a.out / tag, a.out / f'{tag}.bnn'
-            if not net.exists():
+            run_dir = a.out / tag
+            if not (run_dir / f'epoch-{a.epochs:02d}.pt').exists():
                 cmd = [sys.executable, T / 'nnue_train.py', '--pack', pack, '--out', run_dir, '--hidden', 512, '--arch', 3, '--bucket-scheme', 1, '--qat',
-                       '--wdl-lambda', 0, '--seed', seed, '--epochs', a.epochs, '--batch', a.batch, '--lr', a.lr, '--lr-final-ratio', 0.1,
+                       '--wdl-lambda', 0, '--seed', seed, '--epochs', a.epochs, '--batch', a.batch, '--lr', a.lr, '--lr-final-ratio', 0.1, '--save-every-epoch',
                        '--init-checkpoint', a.champion_pt, '--device', a.device] + (['--owner-approved-gpu'] if a.owner_approved_gpu else [])
-                if not (run_dir / 'checkpoint.pt').exists():
-                    run(cmd, a.out / f'train-{tag}.log')
-                else:
-                    run(cmd, a.out / f'train-{tag}-resume.log')
-                run([sys.executable, T / 'nnue_export.py', '--run', run_dir, '--pack', pack, '--out', net, '--report', a.out / f'{tag}.json', '--fast-validation'], a.out / f'export-{tag}.log')
-            for kind, budget in (('nodes', ['--nodes', a.nodes]), ('tc', ['--tc', a.tc])):
-                log, state = a.out / f'match-{tag}-{kind}.log', a.out / f'match-{tag}-{kind}.jsonl'
-                if not (log.exists() and '\nfinal:' in '\n' + log.read_text()):
-                    extra = [x for o in options for x in ('--cand-opt', o, '--base-opt', o)]
-                    run([sys.executable, T / 'sprt.py', '--candidate', a.engine, '--baseline', a.engine, '--cand-opt', f'EvalFile={net}',
-                         '--base-opt', f'EvalFile={a.champion_net}', '--openings', T / 'openings/balanced_8ply.txt', *budget,
-                         '--concurrency', a.concurrency if kind == 'nodes' else max(1, a.concurrency // 2), '--max-pairs', a.pairs, '--no-sprt-stop', *extra, '--state', state], log)
-        for kind in ('nodes', 'tc'):
-            r = pooled([a.out / f'match-{name}-s{s}-{kind}.jsonl' for s in a.seeds])
-            results.append(dict(arm=name, budget=kind, **r))
+                run(cmd, a.out / f'train-{tag}.log')
+            metrics = [json.loads(line) for line in (run_dir / 'metrics.jsonl').read_text().splitlines()]
+            for e in a.checkpoints:
+                dev.setdefault(e, []).append([m['val_loss'] for m in metrics if m.get('epoch') == e and 'val_loss' in m][-1])
+                net = a.out / f'{tag}-e{e}.bnn'
+                if not net.exists():
+                    run([sys.executable, T / 'nnue_export.py', '--run', run_dir, '--pack', pack, '--out', net, '--report', a.out / f'{tag}-e{e}.json',
+                         '--checkpoint', f'epoch-{e:02d}.pt', '--fast-validation'], a.out / f'export-{tag}-e{e}.log')
+        best = min(dev, key=lambda e: sum(dev[e]))   # chosen on validation loss only, then frozen
+        selected[name] = dict(epoch=best, dev_loss={e: v for e, v in dev.items()})
+        (a.out / 'selection.json').write_text(json.dumps(selected, indent=1))
+    low, high = min(a.checkpoints), max(a.checkpoints)
+    for name in arms:
+        e = selected[name]['epoch']
+        for kind in ('tc', 'nodes'):   # primary: selected candidate against the unchanged champion under time control
+            states = [match(f'{name}-e{e}', a.out / f'{name}-s{s}-e{e}.bnn', a.champion_net, kind, s) for s in a.seeds]
+            results.append(dict(arm=name, epoch=e, comparison='vs champion', budget=kind, **pooled(states)))
+        states = [match(f'{name}-e{high}-vs-e{low}', a.out / f'{name}-s{s}-e{high}.bnn', a.out / f'{name}-s{s}-e{low}.bnn', 'nodes', s) for s in a.seeds]
+        results.append(dict(arm=name, comparison=f'epoch {high} vs {low}', budget='nodes', **pooled(states)))
     after = {'net': sha(a.champion_net), 'pt': sha(a.champion_pt)}
-    verdict = {n: ('CANDIDATE_FOR_OWNER_REVIEW' if all(r['ci'][0] > 0 for r in results if r['arm'] == n) else 'KEEP_CHAMPION') for n in arms}
+    verdict = {n: ('CANDIDATE_FOR_OWNER_REVIEW' if all(r['ci'][0] > 0 for r in results if r['arm'] == n and r['comparison'] == 'vs champion') else 'KEEP_CHAMPION') for n in arms}
     out = dict(status='RESEARCH_ONLY', about_champion=not a.test_stand_in, champion_unchanged=before == after, champion=after,
                engine_sha256=sha(a.engine), results=results, verdict=verdict,
                note='Intervals are per arm and not corrected for testing several arms; confirm a candidate with fresh openings and a new seed.')

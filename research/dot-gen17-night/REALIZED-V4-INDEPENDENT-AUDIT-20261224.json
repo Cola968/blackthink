@@ -1,0 +1,84 @@
+{
+  "scope": "realized V4 completed shards only; full legal replay, original-sample lineage, own teacher exact 40k, frozen digest checks; newer external/local holdout gates missing",
+  "shards": {
+    "shard-244700000-480-40000": {
+      "counts": {
+        "candidate_exclusions": 32,
+        "censored": 7,
+        "rejected": 318,
+        "retained": 3443,
+        "terminal": 155,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "6e9052faf96ed2634e8e0ffbb0af089055d47d9218727a883b484c399f224e6b",
+      "rows_sha256": "cda9b5cb74d5035fc1c24b11563f228887cbd0b210cb33c2a5feada5c43d0337",
+      "seed_range": [
+        244700000,
+        244700479
+      ]
+    },
+    "shard-244700480-2400-40000": {
+      "counts": {
+        "candidate_exclusions": 288,
+        "censored": 43,
+        "rejected": 1538,
+        "retained": 18039,
+        "terminal": 819,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "5e38d0e444649017406e8dd34645fa9f3bd1838d4a7d495221a80103c996cd85",
+      "rows_sha256": "39965a3122cfbe33097af74ee0a7ae114018a0c7c418feb36b31dabd36d81455",
+      "seed_range": [
+        244700480,
+        244702879
+      ]
+    },
+    "shard-244702880-2400-40000": {
+      "counts": {
+        "candidate_exclusions": 279,
+        "censored": 45,
+        "rejected": 1559,
+        "retained": 17292,
+        "terminal": 796,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "c4b648331ecca08e067e5e9c22e64df1db666fc6e7b265c2bbff551dae4096b0",
+      "rows_sha256": "a0ef914babee6e6915ace5bbc3cb042092e1ed4591f5c19c2536db480e7671a9",
+      "seed_range": [
+        244702880,
+        244705279
+      ]
+    },
+    "shard-244707680-1200-40000": {
+      "counts": {
+        "candidate_exclusions": 161,
+        "censored": 14,
+        "rejected": 782,
+        "retained": 8836,
+        "terminal": 404,
+        "zero_historical_frozen_hits": true,
+        "zero_prospective_claims": true
+      },
+      "report_sha256": "ca5fd34a45a3aa232c9a723d5fbdfa163e74d8cf1f8642888305696180ac559b",
+      "rows_sha256": "cb64e62aedcd8924bd16b7e8aef9a4210bdc01d835acb80fd75546f6a2ac477d",
+      "seed_range": [
+        244707680,
+        244708879
+      ]
+    }
+  },
+  "source_sha256": "dcf8b9add986c22cb409f200a87cf9d8e43fe8d4db801a9ac54c4736cff242e9",
+  "status": "TECHNICAL_PASS_RESEARCH_QUARANTINE",
+  "tested_fixtures": "prospective versus reached 3fold and 50; known held positive and independent negative",
+  "totals": {
+    "candidate_exclusions": 760,
+    "censored": 109,
+    "rejected": 4197,
+    "retained": 47610,
+    "terminal": 2174
+  },
+  "training_authorized": false
+}

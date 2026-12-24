@@ -1,0 +1,25 @@
+{
+  "accepted_games": 36,
+  "driver_sha256": "d86341dc967c8f95a1456eff9b616e7911c482f93ba4f85925d90c6354404920",
+  "full_path_key_count": 6023,
+  "full_path_keys_sha256": "5c9b474b58e4c2070298f7042ac7ce71b0f35b9a79f21d082e57dad914981a50",
+  "known_existing_rows_and_frozen_holdouts_excluded": true,
+  "latest_external_paths_unavailable": true,
+  "network_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "phase": {
+    "endgame": 54,
+    "middlegame": 64,
+    "opening": 10
+  },
+  "proposals": 120,
+  "raw_sha256": "04c56f167cea8052807df256864f5ac35640aa74c617fcee504d361224c4cab4",
+  "seed_range": [
+    244610000,
+    244610119
+  ],
+  "selected": 128,
+  "selected_games": 36,
+  "selected_sha256": "c08e9d195d5268787d5e2df8c8824e4c8ef9103d1f986374733108687cf503bc",
+  "status": "TECHNICAL_ONLY_PERMANENT_EXCLUSION",
+  "training_authorized": false
+}

@@ -1,0 +1,60 @@
+{
+  "adaptive": {
+    "actual_nodes": 5047930,
+    "calls": 128,
+    "caps_max": 69981,
+    "caps_median": 40423.0,
+    "caps_min": 20211,
+    "matched": true,
+    "relative_mismatch": 0.0,
+    "target_nodes": 5047930
+  },
+  "bestmove_reference_agreement": {
+    "adaptive": 0.6991869918699187,
+    "random": 0.7398373983739838,
+    "uniform": 0.7317073170731707
+  },
+  "common_games": 36,
+  "common_nonmate": 123,
+  "elapsed": 26.84531762900042,
+  "latest_external_paths_not_available": true,
+  "mae_cp": {
+    "adaptive": 76.44715447154472,
+    "random": 82.1219512195122,
+    "uniform": 75.869918699187
+  },
+  "n": 128,
+  "paired_deltas": {
+    "adaptive-random": {
+      "delta_cp": -5.67479674796748,
+      "game_cluster_bootstrap95": [
+        -16.60455357142857,
+        1.9921370967741943
+      ]
+    },
+    "adaptive-uniform": {
+      "delta_cp": 0.5772357723577236,
+      "game_cluster_bootstrap95": [
+        -2.791422035836828,
+        3.872022033898305
+      ]
+    }
+  },
+  "random": {
+    "actual_nodes": 5047930,
+    "calls": 128,
+    "caps_max": 69015,
+    "caps_median": 39437.0,
+    "caps_min": 19718,
+    "matched": true,
+    "relative_mismatch": 0.0,
+    "target_nodes": 5047930
+  },
+  "reference_nodes_separate": 25207930,
+  "same_teacher_reference_not_independent_elo": true,
+  "static_eval_calls": 256,
+  "static_eval_wall_seconds": 0.15248998400056735,
+  "status": "TECHNICAL_BUDGET_MATCHED_ONLY",
+  "training_authorized": false,
+  "uniform_actual_nodes": 5047930
+}

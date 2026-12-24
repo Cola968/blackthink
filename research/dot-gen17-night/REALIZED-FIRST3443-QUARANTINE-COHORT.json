@@ -1,0 +1,54 @@
+{
+  "budgets": [
+    40000
+  ],
+  "cohort_id": "realized-first3443",
+  "driver_sha256": "ef25cb8b0b184db19437f38871e0df24a0fb028f8b6c7a3e972e0d3bf4b946fb",
+  "games": {
+    "file": "games-complete.jsonl",
+    "sha256": "21a1c23f4e3da4e474c5604075d0a947d4a862cdbb89329f593c7966dde8440f"
+  },
+  "producer_report": {
+    "file": "REPORT.json",
+    "sha256": "6e9052faf96ed2634e8e0ffbb0af089055d47d9218727a883b484c399f224e6b"
+  },
+  "raw": [
+    {
+      "file": "worker0.jsonl",
+      "sha256": "6325f7849535cb48796c84c5e1d5b245e4a5a151fe1f7b38e206fef0aff5c856"
+    },
+    {
+      "file": "worker1.jsonl",
+      "sha256": "289b064ecbbe84a22c449318a794c1a59d7df3900e0faedff80cb949cd23eea9"
+    },
+    {
+      "file": "worker2.jsonl",
+      "sha256": "8be2acb78d6812ad869e04696f3b965dc083fb49026e2d5e77001df6a0d40a92"
+    },
+    {
+      "file": "worker3.jsonl",
+      "sha256": "bd6127c92964375922f71f84d641e71287c3c2d443a6f623c3c396fecdf7feb4"
+    },
+    {
+      "file": "worker4.jsonl",
+      "sha256": "5b1ccb386d218408bb1ad44eacd182e92b45e3996e50099b72b4d61250ae0216"
+    },
+    {
+      "file": "worker5.jsonl",
+      "sha256": "cc549e8c18090b269da7e9e9e133fe8de7bcc7e8d4e8a0ba17cdadf5e2abcb66"
+    }
+  ],
+  "research_only": true,
+  "rows": {
+    "file": "retained.jsonl",
+    "sha256": "cda9b5cb74d5035fc1c24b11563f228887cbd0b210cb33c2a5feada5c43d0337"
+  },
+  "sampling_stride": 5,
+  "schema": "GEN17_OWN_NATIVE_RESEARCH_V1",
+  "separation_proof": {
+    "file": "realized-parity-receipt.json",
+    "sha256": "6168316e945afa34dfc98b0c00e79de849d3b814abf1b146557b387f02c44000"
+  },
+  "teacher_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "training_authorized": false
+}

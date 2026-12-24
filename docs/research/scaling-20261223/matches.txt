@@ -4,12 +4,18 @@ n1000-v64m-vs-n1000-5000-s3 final: pairs  400 games  800  W/D/L 156/191/453  pen
 n1000-vs-n1000-v4m-5000-s1 final: pairs  400 games  800  W/D/L 451/214/135  penta [10, 48, 93, 114, 135]  Elo +145.1 [+123.3, +168.1]  LLR +27.37 (-2.94, 2.94)  forfeits c/b 0/0
 n1000-vs-n1000-v4m-5000-s2 final: pairs  400 games  800  W/D/L 442/211/147  penta [17, 32, 112, 117, 122]  Elo +134.4 [+113.2, +156.7]  LLR +25.67 (-2.94, 2.94)  forfeits c/b 0/0
 n1000-vs-n1000-v4m-5000-s3 final: pairs  400 games  800  W/D/L 470/213/117  penta [7, 34, 90, 137, 132]  Elo +164.6 [+143.6, +186.8]  LLR +36.54 (-2.94, 2.94)  forfeits c/b 0/0
+n1000-vs-n500-e16-5000-s1 final: pairs  400 games  800  W/D/L 439/207/154  penta [14, 44, 105, 117, 120]  Elo +129.4 [+108.2, +151.6]  LLR +24.40 (-2.94, 2.94)  forfeits c/b 0/0
+n1000-vs-n500-e16-5000-s2 final: pairs  400 games  800  W/D/L 412/241/147  penta [13, 38, 126, 117, 106]  Elo +119.6 [+99.6, +140.4]  LLR +24.44 (-2.94, 2.94)  forfeits c/b 0/0
+n2000-e16-vs-n1000-5000-s1 final: pairs  400 games  800  W/D/L 385/222/193  penta [20, 52, 135, 102, 91]  Elo +85.0 [+65.0, +105.7]  LLR +15.37 (-2.94, 2.94)  forfeits c/b 0/0
+n2000-e16-vs-n1000-5000-s2 final: pairs  400 games  800  W/D/L 416/211/173  penta [19, 47, 115, 110, 109]  Elo +109.0 [+87.9, +130.8]  LLR +19.41 (-2.94, 2.94)  forfeits c/b 0/0
 n2000-vs-n1000-5000-s1 final: pairs  400 games  800  W/D/L 339/230/231  penta [31, 67, 130, 107, 65]  Elo +47.2 [+27.4, +67.3]  LLR +7.39 (-2.94, 2.94)  forfeits c/b 0/0
 n2000-vs-n1000-5000-s2 final: pairs  400 games  800  W/D/L 387/248/165  penta [11, 48, 131, 128, 82]  Elo +99.0 [+80.3, +118.3]  LLR +21.55 (-2.94, 2.94)  forfeits c/b 0/0
 n2000-vs-n1000-5000-s3 final: pairs  400 games  800  W/D/L 328/246/226  penta [35, 63, 129, 111, 62]  Elo +44.5 [+24.6, +64.7]  LLR +6.78 (-2.94, 2.94)  forfeits c/b 0/0
 n250-vs-n1000-5000-s1 final: pairs  400 games  800  W/D/L 89/136/575  penta [202, 101, 80, 15, 2]  Elo -244.9 [-271.0, -221.0]  LLR -68.56 (-2.94, 2.94)  forfeits c/b 0/0
 n250-vs-n1000-5000-s2 final: pairs  400 games  800  W/D/L 94/165/541  penta [181, 114, 81, 19, 5]  Elo -219.2 [-244.3, -196.1]  LLR -57.28 (-2.94, 2.94)  forfeits c/b 0/0
 n250-vs-n1000-5000-s3 final: pairs  400 games  800  W/D/L 84/165/551  penta [193, 108, 76, 19, 4]  Elo -232.1 [-258.1, -208.3]  LLR -60.96 (-2.94, 2.94)  forfeits c/b 0/0
+n4000-v64m-vs-n2000-e16-5000-s1 final: pairs  400 games  800  W/D/L 354/248/198  penta [29, 50, 131, 116, 74]  Elo +68.6 [+48.7, +89.0]  LLR +11.83 (-2.94, 2.94)  forfeits c/b 0/0
+n4000-v64m-vs-n2000-e16-5000-s2 final: pairs  400 games  800  W/D/L 360/221/219  penta [39, 50, 126, 101, 84]  Elo +61.9 [+40.7, +83.5]  LLR +9.15 (-2.94, 2.94)  forfeits c/b 0/0
 n4000-v64m-vs-n4000-5000-s1 final: pairs  400 games  800  W/D/L 336/235/229  penta [27, 79, 129, 90, 75]  Elo +46.7 [+26.6, +67.2]  LLR +7.05 (-2.94, 2.94)  forfeits c/b 0/0
 n4000-v64m-vs-n4000-5000-s2 final: pairs  400 games  800  W/D/L 369/213/218  penta [36, 53, 125, 96, 90]  Elo +66.4 [+45.0, +88.2]  LLR +9.88 (-2.94, 2.94)  forfeits c/b 0/0
 n4000-vs-n1000-5000-s1 final: pairs  400 games  800  W/D/L 401/218/181  penta [20, 44, 130, 108, 98]  Elo +98.1 [+77.7, +119.1]  LLR +18.02 (-2.94, 2.94)  forfeits c/b 0/0
@@ -18,6 +24,8 @@ n4000-vs-n1000-5000-s3 final: pairs  400 games  800  W/D/L 428/216/156  penta [1
 n4000-vs-n2000-5000-s1 final: pairs  400 games  800  W/D/L 309/256/235  penta [31, 79, 136, 93, 61]  Elo +32.2 [+12.6, +52.1]  LLR +4.46 (-2.94, 2.94)  forfeits c/b 0/0
 n4000-vs-n2000-5000-s2 final: pairs  400 games  800  W/D/L 298/259/243  penta [29, 76, 157, 87, 51]  Elo +23.9 [+5.3, +42.7]  LLR +3.10 (-2.94, 2.94)  forfeits c/b 0/0
 n4000-vs-n2000-5000-s3 final: pairs  400 games  800  W/D/L 315/256/229  penta [32, 73, 135, 97, 63]  Elo +37.5 [+17.7, +57.5]  LLR +5.45 (-2.94, 2.94)  forfeits c/b 0/0
+n500-e16-vs-n250-e16-5000-s1 final: pairs  400 games  800  W/D/L 469/205/126  penta [6, 33, 101, 132, 128]  Elo +159.3 [+138.7, +180.9]  LLR +36.18 (-2.94, 2.94)  forfeits c/b 0/0
+n500-e16-vs-n250-e16-5000-s2 final: pairs  400 games  800  W/D/L 457/199/144  penta [11, 32, 110, 127, 120]  Elo +143.6 [+123.0, +165.2]  LLR +30.45 (-2.94, 2.94)  forfeits c/b 0/0
 n500-vs-dense500-5000-s1 final: pairs  400 games  800  W/D/L 331/202/267  penta [47, 68, 129, 86, 70]  Elo +27.9 [+6.7, +49.2]  LLR +3.08 (-2.94, 2.94)  forfeits c/b 0/0
 n500-vs-dense500-5000-s2 final: pairs  400 games  800  W/D/L 333/198/269  penta [40, 68, 143, 86, 63]  Elo +27.9 [+7.7, +48.2]  LLR +3.39 (-2.94, 2.94)  forfeits c/b 0/0
 n500-vs-dense500-5000-s3 final: pairs  400 games  800  W/D/L 344/205/251  penta [47, 63, 117, 96, 77]  Elo +40.6 [+19.0, +62.5]  LLR +5.08 (-2.94, 2.94)  forfeits c/b 0/0

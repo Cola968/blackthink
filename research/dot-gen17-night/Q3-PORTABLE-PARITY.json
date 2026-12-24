@@ -1,0 +1,33 @@
+{
+  "build_command": "g++ -std=c++20 -O3 -DNDEBUG -mavx2 -mbmi2 -pthread -static -I MAX/src MAX/src/main.cpp MAX/build/libbt.a -o q3-max-portable",
+  "existing_lib_sha256": "c98e78c17fe8a79808ebc0c1f2655be1c4f71e823da63c6315dbaabc0b83433e",
+  "main_source_sha256": "4db31938d0ac3928131ca626a3c2700f1b52e4fbbd996adb83879c4877ee49a7",
+  "note": "Exact existing lib object archive and main source. No source, network, search, training gate or Champion change; final Kaggle runtime smoke still required.",
+  "original_engine_sha256": "c25055fd7a34a350e1d3a0bb806cfea860b9560f99e62466d0713284b82374bb",
+  "portable_engine_sha256": "bf23ec7e6afdf4158c24f68d0a710e08f1f0a2108740eb3d12da6fc5ab0b72ac",
+  "records": [
+    {
+      "accumulator_mismatch": 0,
+      "eval_values_sha256": "6a86a18a616bf77242f6ab9e8bab4fa43669a1b178229578fc15a3a80fc43a3b",
+      "fixed_node_search_positions": 24,
+      "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "node_last_info_caveat": "comparison of last completed info, not final nodes",
+      "search_output_mismatch": 0,
+      "static_eval_positions": 144,
+      "static_mismatch": 0
+    },
+    {
+      "accumulator_mismatch": 0,
+      "eval_values_sha256": "9fc44862ce3dc5518dfdde85b83010f4aae560a1e9d4a0240732844f2a8a02b0",
+      "fixed_node_search_positions": 24,
+      "net_sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+      "node_last_info_caveat": "comparison of last completed info, not final nodes",
+      "search_output_mismatch": 0,
+      "static_eval_positions": 144,
+      "static_mismatch": 0
+    }
+  ],
+  "statically_linked": true,
+  "status": "TECHNICAL_PARITY_PASS_NO_TRAINING_AUTHORIZATION",
+  "technical_fens_sha256": "d3b66b1bdb48d773f8f6d7a1b5cdc44a970e336fd7fc202415a9d73581f4d3ed"
+}

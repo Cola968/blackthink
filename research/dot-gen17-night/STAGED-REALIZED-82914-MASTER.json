@@ -1,0 +1,182 @@
+{
+  "counts": {
+    "devval": 9675,
+    "retained": 82914,
+    "train_candidate": 73239
+  },
+  "instruction": "Only after real receipts pin per-shard strict gate, then combine verified pack receipts and train matched recipes. No technical flag or forged receipts.",
+  "missing_gate": "external600 + 15 prior match paths and latest accessible Claude paths, local eight unavailable; strict V5/V6 gate not run",
+  "source_independent_replay_audit_sha256": "79cb8719969413a4abbb2ebc64aeacb1e8ef57f766155620c960b4d6f3032cff",
+  "specifications": [
+    {
+      "cohort": {
+        "file": "COHORT-shard-244700000-480-40000.json",
+        "sha256": "53f295bf1c6d92a5ba8fa1ab4b981d36d9eab94e6ade6455b589172ff9a718bc"
+      },
+      "retained": 3443,
+      "source_archive": "GEN17-Independent-shard-244700000-480-40000.zip",
+      "source_receipt": {
+        "id": "libfile_faf3dd9bfb148191929dad0d435ad64c",
+        "remote_readback": true,
+        "sha256": "ef6190f304fe3fa11ea61696c85e14156c4331341f0756cb4d8ced264e1f398f"
+      },
+      "source_seed_range": [
+        244700000,
+        244700479
+      ],
+      "split_counts": {
+        "devval": 618,
+        "train_candidate": 2825
+      }
+    },
+    {
+      "cohort": {
+        "file": "COHORT-shard-244700480-2400-40000.json",
+        "sha256": "676f374f2d0973185381eb527e6457e6e3eb6d5333211eff4d6ba622a584094e"
+      },
+      "retained": 18039,
+      "source_archive": "GEN17-Independent-shard-244700480-2400-40000.zip",
+      "source_receipt": {
+        "id": "libfile_d72e14ba886c81918f5e6711859a955d",
+        "remote_readback": true,
+        "sha256": "d96f201396635092d05c89e547f448fc9066f26a4a2e3867b18c03b5a7023f6c"
+      },
+      "source_seed_range": [
+        244700480,
+        244702879
+      ],
+      "split_counts": {
+        "devval": 2119,
+        "train_candidate": 15920
+      }
+    },
+    {
+      "cohort": {
+        "file": "COHORT-shard-244702880-2400-40000.json",
+        "sha256": "f5ec878d984cfc9f507b5f4d4fcf60228e15be0a9571e7c12a0fa085b9fa8dab"
+      },
+      "retained": 17292,
+      "source_archive": "GEN17-Independent-shard-244702880-2400-40000.zip",
+      "source_receipt": {
+        "id": "libfile_584e7fa8cdfc81919437eb862f128b2d",
+        "remote_readback": true,
+        "sha256": "f06b1679425b9458974ba5d61a1f4f077cb150290026fda34faa850c2229cf08"
+      },
+      "source_seed_range": [
+        244702880,
+        244705279
+      ],
+      "split_counts": {
+        "devval": 1907,
+        "train_candidate": 15385
+      }
+    },
+    {
+      "cohort": {
+        "file": "COHORT-shard-244707680-1200-40000.json",
+        "sha256": "8db3befa648b546e84d082477ecf7be22f756219943dd5f38b1d1282caa5dfa6"
+      },
+      "retained": 8836,
+      "source_archive": "GEN17-Independent-shard-244707680-1200-40000.zip",
+      "source_receipt": {
+        "id": "libfile_3090fd99f4f08191a615438c9c866671",
+        "remote_readback": true,
+        "sha256": "bcb7cd3db2545f24846dc7c4617026f62e2cb1c1cd631ce91cc10487126b2783"
+      },
+      "source_seed_range": [
+        244707680,
+        244708879
+      ],
+      "split_counts": {
+        "devval": 991,
+        "train_candidate": 7845
+      }
+    },
+    {
+      "cohort": {
+        "file": "COHORT-shard-244708880-1200-40000.json",
+        "sha256": "c214a07ba6bcc050e86976adaca01dcc1737a0ca78cfe280f5e859f0fe1d89e3"
+      },
+      "retained": 8600,
+      "source_archive": "GEN17-Independent-shard-244708880-1200-40000.zip",
+      "source_receipt": {
+        "id": "libfile_487a07b00fb481918e077ec5432a971e",
+        "remote_readback": true,
+        "sha256": "b0323a8f0620ccab6a7a6fcfb5224b88f54da573f8759586e67a7761f4c5baf8"
+      },
+      "source_seed_range": [
+        244708880,
+        244710079
+      ],
+      "split_counts": {
+        "devval": 1114,
+        "train_candidate": 7486
+      }
+    },
+    {
+      "cohort": {
+        "file": "COHORT-shard-244710080-1200-40000.json",
+        "sha256": "4c4f5de8e80b4e5821327aac87119a3752afdd48663b7dbd8cf382ac02f5b9fa"
+      },
+      "retained": 8544,
+      "source_archive": "GEN17-Independent-shard-244710080-1200-40000.zip",
+      "source_receipt": {
+        "id": "libfile_917abe71ac148191923e209ba9966b22",
+        "remote_readback": true,
+        "sha256": "68db443253f3e55a1ac8ae6b43b404e7d62a16c2d337d20f00d3bb22a70f24a7"
+      },
+      "source_seed_range": [
+        244710080,
+        244711279
+      ],
+      "split_counts": {
+        "devval": 983,
+        "train_candidate": 7561
+      }
+    },
+    {
+      "cohort": {
+        "file": "COHORT-shard-244711280-1200-40000.json",
+        "sha256": "bbedff7886e9f6968d93b64e992505c38e4c17ad7c9038579ffa813ebb654429"
+      },
+      "retained": 9102,
+      "source_archive": "GEN17-Independent-shard-244711280-1200-40000.zip",
+      "source_receipt": {
+        "id": "libfile_79ebff3cdaa4819196fc39a93ad351d1",
+        "remote_readback": true,
+        "sha256": "19eb182bb9cc3698fbf92b06728358ca9504d15ace6d3fc1f28d5270b3c611e2"
+      },
+      "source_seed_range": [
+        244711280,
+        244712479
+      ],
+      "split_counts": {
+        "devval": 946,
+        "train_candidate": 8156
+      }
+    },
+    {
+      "cohort": {
+        "file": "COHORT-shard-244712480-1200-40000.json",
+        "sha256": "9a7e5c50af2a14548fb6223c749aaeba567bd0c06d451706047b6a8c46737fa9"
+      },
+      "retained": 9058,
+      "source_archive": "GEN17-Independent-shard-244712480-1200-40000.zip",
+      "source_receipt": {
+        "id": "libfile_395ef10e9a84819195fb3579371a2d2e",
+        "remote_readback": true,
+        "sha256": "4b0b3d43211a43ea83d7b5dc5d407cdb9b9eb4e5aa99407c98c1de9e41a13b17"
+      },
+      "source_seed_range": [
+        244712480,
+        244713679
+      ],
+      "split_counts": {
+        "devval": 997,
+        "train_candidate": 8061
+      }
+    }
+  ],
+  "status": "STAGED_QUARANTINE_ONLY_NO_TRAINING_AUTHORIZATION",
+  "training_authorized": false
+}

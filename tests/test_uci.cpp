@@ -109,6 +109,10 @@ int main() {
   uci.command("isready");
   check(buf.take() == "readyok\n", "isready -> readyok");
   check(has(out, "option name Hash type spin default 16") && has(out, "option name Clear Hash type button"), "Hash options advertised");
+  check(has(out, "option name TTPrefetch type spin default 0 min 0 max 1"), "TTPrefetch advertised default-off");
+  uci.command("setoption name TTPrefetch value 1");
+  uci.command("setoption name TTPrefetch value 0");
+
   check(has(out, "option name DiagRootTrace type spin default 0") &&
             has(out, "option name DiagNoLMR type spin default 0") &&
             has(out, "option name DiagNoNMP type spin default 0") &&

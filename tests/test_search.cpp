@@ -3,6 +3,7 @@
 #include <chrono>
 #include <algorithm>
 #include <cstdio>
+#include <random>
 #include <string>
 #include <thread>
 #include <vector>
@@ -15,6 +16,67 @@ static int fails = 0;
 static void check(bool ok, const std::string& what) {
   std::printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str());
   if (!ok) ++fails;
+}
+
+
+// Deterministic paired fixed-node parity over 100 distinct positions, sampled from
+// legal walks spanning opening through endgame. This catches ordering/search drift
+// beyond a single tactical fixture. It is intentionally a test-only helper.
+static bool candidate_fixed_node_parity_suite(int SearchParams::*toggle, bool bad_capt_order,
+                                               int& compared) {
+  static constexpr int target_plies[] = {0, 4, 8, 16, 24, 32, 48, 64, 80, 100};
+  std::mt19937 rng(0xB7122026u);
+  std::vector<Position> positions;
+  std::vector<U64> seen;
+  positions.reserve(100);
+  seen.reserve(100);
+  for (int attempt = 0; positions.size() < 100 && attempt < 4000; ++attempt) {
+    Position p;
+    if (!p.set_fen(Position::START_FEN)) return false;
+    const int target = target_plies[(attempt / 10) % 10];
+    for (int ply = 0; ply < target; ++ply) {
+      MoveList moves;
+      generate_legal(p, moves);
+      if (moves.n == 0) break;
+      std::uniform_int_distribution<int> pick(0, moves.n - 1);
+      Undo u;
+      p.make(moves.m[pick(rng)], u);
+    }
+    MoveList terminal_check;
+    generate_legal(p, terminal_check);
+    if (terminal_check.n == 0) continue;  // terminal cases do not count as searched parity samples
+    const U64 key = p.key();
+    if (std::find(seen.begin(), seen.end(), key) != seen.end()) continue;
+    seen.push_back(key);
+    positions.push_back(p);
+  }
+  compared = 0;
+  if (positions.size() != 100) return false;
+
+  Search baseline(1), candidate(1);
+  if (bad_capt_order) {
+    baseline.params.bad_capt_order = 2;
+    candidate.params.bad_capt_order = 2;
+  }
+  candidate.params.*toggle = 1;
+  baseline.apply_params();
+  candidate.apply_params();
+  Limits lim;
+  lim.nodes = 12000;
+  for (const Position& p : positions) {
+    baseline.clear();
+    candidate.clear();
+    baseline.stop = false;
+    candidate.stop = false;
+    const SearchResult a = baseline.run(p, {}, lim);
+    const SearchResult b = candidate.run(p, {}, lim);
+    if (a.nodes == 0 || b.nodes == 0 ||
+        a.best != b.best || a.score != b.score || a.depth != b.depth ||
+        a.nodes != b.nodes || a.pv != b.pv)
+      return false;
+    ++compared;
+  }
+  return compared == 100;
 }
 
 static SearchResult search_fen(const std::string& fen, int depth, std::vector<std::string> moves = {}) {
@@ -910,6 +972,18 @@ int main() {
     Limits ld;
     ld.depth = 5;
     check(a.run(p, {}, ld).nodes == b.run(p, {}, ld).nodes, "fixed-depth search is deterministic");
+    Search prefetch_off, prefetch_on;
+    prefetch_on.params.tt_prefetch = 1;
+    prefetch_on.apply_params();
+    Limits ln; ln.nodes = 12000;
+    prefetch_off.stop = false;
+    prefetch_on.stop = false;
+    const SearchResult no_prefetch = prefetch_off.run(p, {}, ln);
+    const SearchResult with_prefetch = prefetch_on.run(p, {}, ln);
+    check(no_prefetch.nodes > 0 && with_prefetch.nodes > 0 &&
+          no_prefetch.best == with_prefetch.best && no_prefetch.score == with_prefetch.score &&
+          no_prefetch.depth == with_prefetch.depth && no_prefetch.nodes == with_prefetch.nodes &&
+          no_prefetch.pv == with_prefetch.pv, "TTPrefetch preserves fixed-node search result");
   }
 
   bool see_reuse_hit = false, see_reuse_same = false;
@@ -919,6 +993,11 @@ int main() {
   std::uint64_t see_qsearch_hits = 0;
   check(SearchTestAccess::qsearch_see_reuse_activity(see_qsearch_hits) && see_qsearch_hits > 0,
         "QSearch SEE reuse diagnostic proves a previously checked capture was reused");
+  int tt_prefetch_parity_positions = 0;
+  check(candidate_fixed_node_parity_suite(&SearchParams::tt_prefetch, false,
+                                           tt_prefetch_parity_positions),
+        "TTPrefetch fixed-node parity across 100 distinct deterministic positions (" +
+            std::to_string(tt_prefetch_parity_positions) + "/100)");
   std::printf(fails ? "%d FAILED\n" : "all passed\n", fails);
   return fails ? 1 : 0;
 }

@@ -1,6 +1,9 @@
 #include "tt.hpp"
 #include <algorithm>
 #include "search.hpp"
+#if defined(_MSC_VER)
+#include <xmmintrin.h>
+#endif
 
 namespace bt {
 
@@ -39,6 +42,17 @@ void TranspositionTable::clear() {
 // bucket (full transposition sharing, no search-efficiency loss), from the threshold on the exact halfmove clock separates entries. The bucket is
 // part of the 64-bit data word that the XOR key protects, so a reader can never combine a score with another thread's clock context.
 static inline std::uint8_t hm_bucket(std::uint8_t h) { return h < 64 ? std::uint8_t(0) : h; }
+
+void TranspositionTable::prefetch(U64 key) const noexcept {
+  const Slot* slot = &s_->slots[key & mask_];
+#if defined(_MSC_VER)
+  _mm_prefetch(reinterpret_cast<const char*>(slot), _MM_HINT_T0);
+#elif defined(__GNUC__) || defined(__clang__)
+  __builtin_prefetch(static_cast<const void*>(slot), 0, 1);
+#else
+  (void)slot;
+#endif
+}
 
 bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) const {
   halfmove = hm_bucket(halfmove);

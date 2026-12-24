@@ -1,0 +1,68 @@
+{
+ "format": "BTDATA1",
+ "record_bytes": 32,
+ "status": "RESEARCH_ONLY",
+ "teacher": "classical, 2000 nodes",
+ "sample_step": 3,
+ "holdout_filter": "committed holdouts, classes A and B, PARTIAL coverage (local sealed lists missing)",
+ "notes": "game_index is offset by chunk*25000; no cross-chunk dedup; split by game_index; validation used for my runs is not in here",
+ "rows": 4643604,
+ "files": [
+  {
+   "file": "pool0.btd",
+   "rows": 579220,
+   "removed_by_holdout_filter": 2035,
+   "sha256": "f637223f1a5f4c6d8e8e1da07fa84a5ad35c64fb12d7b3806499003c0b1da472",
+   "gen_config": "gen/chunk0.json"
+  },
+  {
+   "file": "pool1.btd",
+   "rows": 582694,
+   "removed_by_holdout_filter": 2115,
+   "sha256": "dff0fefebaed6cc74255d362b56fd5c9e5c52fa0f73ed608518bc54ba9554713",
+   "gen_config": "gen/chunk1.json"
+  },
+  {
+   "file": "pool2.btd",
+   "rows": 578311,
+   "removed_by_holdout_filter": 2052,
+   "sha256": "48aa948ae1fba302131a4772a9e4c2301d6bdad4b340ec445f51533b13a62da1",
+   "gen_config": "gen/chunk2.json"
+  },
+  {
+   "file": "pool3.btd",
+   "rows": 580371,
+   "removed_by_holdout_filter": 2037,
+   "sha256": "5348f2a4dd7fb04c54dd03503de7d82f6d46920e92713a26782c1bf55f42cb9d",
+   "gen_config": "gen/chunk3.json"
+  },
+  {
+   "file": "pool4.btd",
+   "rows": 581871,
+   "removed_by_holdout_filter": 2021,
+   "sha256": "e3f3d0beedd7d2acbb1ae5f0f53047d058555fa7fe4448ffd4fe436008839871",
+   "gen_config": "gen/chunk4.json"
+  },
+  {
+   "file": "pool5.btd",
+   "rows": 580356,
+   "removed_by_holdout_filter": 2119,
+   "sha256": "0996cbea30448bc9fd0f03083b4daf25213005acc0532568bbde9055f90ece76",
+   "gen_config": "gen/chunk5.json"
+  },
+  {
+   "file": "pool6.btd",
+   "rows": 579656,
+   "removed_by_holdout_filter": 2119,
+   "sha256": "e1c8c149ac6f670235649964733e20bc2c7cf278fe60e6ef30fd27f1e08480a8",
+   "gen_config": "gen/chunk6.json"
+  },
+  {
+   "file": "pool7.btd",
+   "rows": 581125,
+   "removed_by_holdout_filter": 2091,
+   "sha256": "5058e061eaa7ab7cc27d6477aa57f2c05a2fa6803a67f75e74e638e4d659406e",
+   "gen_config": "gen/chunk7.json"
+  }
+ ]
+}

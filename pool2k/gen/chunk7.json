@@ -1,0 +1,1 @@
+{"engine_sha256":"be2b4339a864b022ebd4cfbba49642219011a5b8d56c8c647035704a4de606f7","generator_sha256":"181f2bbf03bdd7394153148459a3d6b96d649d36655953ba701aa31c809d533f","hash_mb":16,"max_plies":300,"nodes":2000,"python":"3.13.18","python_chess":"1.11.2","random_plies":8,"sample_every":3,"schema":1,"seed":2026122407,"source_commit":"dfa4766ed70b2d3905318951ed11e86af302d1c5"}

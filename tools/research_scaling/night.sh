@@ -26,12 +26,8 @@ late || gen 200000
 pilot
 stage 2-curve
 stage 3-epochs-diversity
-stage 5-warm
+# 2026-12-24 04:20: reordered after the training-length result; the other stages do not fit before the deadline
+stage 9-visits
 stage 7-v4
-relabel 40k; stage 8-mix
-late || gen 350000
-stage 9-big
-stage 6-width
-stage 4-teacher
-late || gen 600000
+stage 5-warm
 log NIGHT-DONE

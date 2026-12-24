@@ -1,0 +1,59 @@
+{
+ "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
+ "validation": "$VAL",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "visits": 16000000
+ },
+ "arms": {
+  "n4000": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     4000000
+    ]
+   ]
+  },
+  "n4000-v64m": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     4000000
+    ]
+   ],
+   "visits": 64000000,
+   "seeds": [
+    1,
+    2
+   ]
+  }
+ },
+ "matches": [
+  [
+   "n4000-v64m",
+   "n4000",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ]
+ ]
+}

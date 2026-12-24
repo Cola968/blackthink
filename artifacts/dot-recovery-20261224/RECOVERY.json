@@ -1,0 +1,40 @@
+{
+  "status": "RECOVERED_HISTORICAL_INFERENCE_ONLY_NO_CHAMPION_PROMOTION",
+  "date": "2026-12-24",
+  "source": "Private Blackthink-ChatGPT-Research 3-part backup from 2026-12-20 and identical personal Library blackthink.bnn",
+  "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "networks": [
+    {
+      "filename": "gen13-c0.bnn",
+      "sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "git_blob": "e37c8297bebd1432ba22144621fb5e962a498693",
+      "bytes": 6309024,
+      "arch": "BT-A2 H512 feature_set 2",
+      "origin": "Earlier Gen13 c0 champion, identical original archived SHA; old Lichess 0.6.0 net",
+      "historical": "calib-gen13c0-eval.md joint 3332.14 95% 3309.67..3355.03 on 600 games 10+0.1. Heading A11W is inconsistent with filename; report identity should be cross-checked before an absolute claim. No new Elo test."
+    },
+    {
+      "filename": "n7a-mirror-seed1.bnn",
+      "sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+      "git_blob": "816be8eff9fa186bd265c4e86a72ec289d5fd6ee",
+      "bytes": 6309024,
+      "arch": "BT-A3 H512 feature_set 3",
+      "origin": "Early N7-A Gen13 mirroring, seed6, not AVG3",
+      "historical": "Archive NETWORKS.md +31.3 [+9.5,+53.3] fixed-node 25k vs Gen13 c0, 195 pairs, no timed confirmation"
+    }
+  ],
+  "verification": {
+    "all_nine_archived_bnn_manifest_hashes_match": true,
+    "all_nine_load_ack_and_legal_smoke": true,
+    "engine_test_sha256": "c25055fd7a34a350e1d3a0bb806cfea860b9560f99e62466d0713284b82374bb",
+    "verification_report_sha256": "5ae365ee3b844171d06eac325747da090f816f17039f8b9da748937dcd8ecd15"
+  },
+  "missing": {
+    "avg3_bnn": "49aef5912e8801ee738cb8a99f809ff11500dcd597244f4df16d8ccd036cdd22",
+    "avg3_pt": "6848393f71e8fb7eb8db2d39cce7796a29751ea42fa979f5eff3a4535bd03e1f",
+    "epoch18": "eaf0cba694783cc6490d50f18626ea8cf2e7e6ceafb82638d37b55cf203e27be",
+    "epoch19": "c0334cbdfd048196ca005ef1918b47f03f7c986cc61f570c4c3f98437b2a5f82",
+    "epoch20": "a34e88d08ea5b1f4d74d00452f8a4d6c351a65549c1379c1248e443201c5b4a0"
+  },
+  "limitations": "Quantized inference BNN only; no float training checkpoint or AdamW state. No exact resume; no Champion promotion. Preserve independent holdouts; do not train on archived PGNs or reference positions."
+}

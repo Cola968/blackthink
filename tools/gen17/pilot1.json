@@ -1,0 +1,18 @@
+{"engine": "$ENGINE",
+ "options": ["PawnHist=1","ContHist=1","CaptHist=1","BadCaptOrder=2","IIR=1","TTEval=2","Razor=1","LmrAdapt=1","LmrHist=1","HistPrune=1","FutLmr=1"],
+ "validation": "$G17/t-val/fit.btd", "holdout": "$HOLDOUT",
+ "defaults": {"seeds": [1,2], "visits": 4000000, "lr": 0.0002, "arch": 2, "init": "gen13"},
+ "arms": {
+  "g17-raw":   {"sources": [["$G17/t-train/raw.btd", 900000]]},
+  "g17-map":   {"sources": [["$G17/t-train/map.btd", 900000]]},
+  "g17-fit":   {"sources": [["$G17/t-train/fit.btd", 900000]]},
+  "g17-old":   {"sources": [["$G17/t-train/old.btd", 900000]]},
+  "g17-lo":    {"sources": [["$G17/t-train/fit.btd", 900000]], "lr": 0.00005},
+  "g17-quiet": {"sources": [["$G17/t-train/quiet.btd", 500000]]},
+  "g17-n7a":   {"sources": [["$G17/t-train/fit.btd", 900000]], "arch": 3, "init": "n7a"}
+ },
+ "matches": [
+  ["g17-map","gen13",{"nodes":5000,"pairs":786}], ["g17-fit","gen13",{"nodes":5000,"pairs":786}], ["g17-raw","gen13",{"nodes":5000,"pairs":786}],
+  ["g17-old","gen13",{"nodes":5000,"pairs":786}], ["g17-lo","gen13",{"nodes":5000,"pairs":786}],
+  ["g17-quiet","gen13",{"nodes":5000,"pairs":786}], ["g17-n7a","n7a",{"nodes":5000,"pairs":786}]
+ ]}

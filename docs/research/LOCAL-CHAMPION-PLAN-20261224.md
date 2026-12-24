@@ -17,6 +17,18 @@ Tool: `tools/local_champion_ab.py` (dry-run in the cloud with a stand-in net; ne
 
 No rollback step is needed: champion files are only read (hashes checked before and after), nothing is installed.
 
+## Arms requested for the next champion generation (one change at a time)
+| arm | data | initial weights | isolates |
+|---|---|---|---|
+| reference | - | unchanged MAX-A2 | |
+| A-old | more data with original-type labels | AVG3 | continuation itself |
+| B-40k | the same positions, 40k labels | AVG3 | label depth |
+| C-diverse | many games, few rows per game, few epochs | AVG3 | diversity and less repetition (compare with A-old at equal rows) |
+| D-pre | large pretraining, then the 40k set: `--arm-init D-pre=pretrained.pt` | pretrained | two-stage recipe (compare with B-40k) |
+| E-cold | as B-40k: `--arm-init E-cold=none` | random | value of the warm start (needs its own lr, ~1e-3) |
+
+A cold arm should not share `--lr` with the warm arms; run it as a second invocation with `--lr 1e-3`.
+
 ## Open before running
 - Which positions form A/B (Ram's same-position 40k sets are the natural choice) and their local holdout check.
 - Learning rate 5e-5 and 16 epochs are a starting proposal, not measured: the champion was trained with lr 2e-4,

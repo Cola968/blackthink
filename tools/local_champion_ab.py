@@ -62,6 +62,7 @@ def main():
     for name in ('champion-net', 'champion-pt', 'engine', 'holdout-report', 'out'):
         p.add_argument('--' + name, required=True, type=Path)
     p.add_argument('--arm', action='append', required=True, help='NAME=PACK_DIR')
+    p.add_argument('--arm-init', action='append', default=[], help='NAME=none (train from scratch) or NAME=checkpoint.pt (e.g. a pretrained net); default: the champion checkpoint')
     p.add_argument('--seeds', type=int, nargs='+', default=[6, 7])
     p.add_argument('--epochs', type=int, default=16); p.add_argument('--checkpoints', type=int, nargs='+', default=[4, 8, 16])
     p.add_argument('--openings', type=Path, default=T / 'openings/balanced_8ply.txt', help='fresh openings for the primary test'); p.add_argument('--hash', type=int, default=64); p.add_argument('--lr', type=float, default=5e-5)
@@ -72,6 +73,7 @@ def main():
     p.add_argument('--test-stand-in', action='store_true', help='dry run with any net as stand-in; the result is marked as not about the champion')
     a = p.parse_args()
     arms = {n: Path(d) for n, d in (x.split('=', 1) for x in a.arm)}
+    inits = dict(x.split('=', 1) for x in a.arm_init)
     before = check_inputs(a, arms)
     a.out.mkdir(parents=True, exist_ok=True)
     options = a.option or OPTIONS
@@ -96,7 +98,10 @@ def main():
             if not (run_dir / f'epoch-{a.epochs:02d}.pt').exists():
                 cmd = [sys.executable, T / 'nnue_train.py', '--pack', pack, '--out', run_dir, '--hidden', 512, '--arch', 3, '--bucket-scheme', 1, '--qat',
                        '--wdl-lambda', 0, '--seed', seed, '--epochs', a.epochs, '--batch', a.batch, '--lr', a.lr, '--lr-final-ratio', 0.1, '--save-every-epoch',
-                       '--init-checkpoint', a.champion_pt, '--device', a.device] + (['--owner-approved-gpu'] if a.owner_approved_gpu else [])
+                       '--device', a.device] + (['--owner-approved-gpu'] if a.owner_approved_gpu else [])
+                init = inits.get(name, a.champion_pt)
+                if str(init) != 'none':
+                    cmd += ['--init-checkpoint', init]
                 run(cmd, a.out / f'train-{tag}.log')
             metrics = [json.loads(line) for line in (run_dir / 'metrics.jsonl').read_text().splitlines()]
             for e in a.checkpoints:
@@ -119,7 +124,7 @@ def main():
     after = {'net': sha(a.champion_net), 'pt': sha(a.champion_pt)}
     verdict = {n: ('CANDIDATE_FOR_OWNER_REVIEW' if all(r['ci'][0] > 0 for r in results if r['arm'] == n and r['comparison'] == 'vs champion') else 'KEEP_CHAMPION') for n in arms}
     out = dict(status='RESEARCH_ONLY', about_champion=not a.test_stand_in, champion_unchanged=before == after, champion=after,
-               engine_sha256=sha(a.engine), results=results, verdict=verdict,
+               engine_sha256=sha(a.engine), arm_init={n: str(inits.get(n, 'champion')) for n in arms}, results=results, verdict=verdict,
                note='Intervals are per arm and not corrected for testing several arms; confirm a candidate with fresh openings and a new seed.')
     (a.out / 'report.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))

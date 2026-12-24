@@ -1,0 +1,20 @@
+{
+ "n4000-v64m": {
+  "rows": 4000000,
+  "canonical_unique": 3952227,
+  "duplicates": 47773,
+  "train_val_overlap": 0
+ },
+ "n8000-e8": {
+  "rows": 8000000,
+  "canonical_unique": 7940753,
+  "duplicates": 59247,
+  "train_val_overlap": 0
+ },
+ "nested": true,
+ "additions": {
+  "rows": 4000000,
+  "canonical_unique": 3988526,
+  "overlap_with_4m": 0
+ }
+}

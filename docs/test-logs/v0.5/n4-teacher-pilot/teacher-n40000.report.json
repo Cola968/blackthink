@@ -1,0 +1,37 @@
+{
+  "bestmove_agreement": 0.4584,
+  "by_phase": {
+    "endgame": {
+      "abs_p90": 309,
+      "agreement": 0.4472,
+      "mean_delta": 10.56,
+      "n": 5367
+    },
+    "middlegame": {
+      "abs_p90": 152,
+      "agreement": 0.457,
+      "mean_delta": 15.53,
+      "n": 7158
+    },
+    "opening": {
+      "abs_p90": 50,
+      "agreement": 0.469,
+      "mean_delta": 5.75,
+      "n": 6764
+    }
+  },
+  "compared": 19289,
+  "labels_sha256": "ef6cd065d337444d6d24e25368e4150b0387e188f0b31780686eafd4766c555f",
+  "mate_rows": 37,
+  "rows": 19326,
+  "score_delta_cp": {
+    "abs_p50": 28,
+    "abs_p90": 158,
+    "abs_p99": 641,
+    "mean": 10.72,
+    "median": 3,
+    "stdev": 133.11
+  },
+  "teacher_depth_mean": 7.42,
+  "teacher_nodes_mean": 28801.1
+}

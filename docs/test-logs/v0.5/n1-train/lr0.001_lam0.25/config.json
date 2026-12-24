@@ -1,0 +1,15 @@
+{
+ "arch": "BT-A1",
+ "batch": 1024,
+ "device_type": "cpu",
+ "epochs": 60,
+ "hidden": 128,
+ "lambda": 0.25,
+ "lr": 0.001,
+ "lr_final_ratio": 0.01,
+ "pack_manifest_sha256": "c6f13684e34f3840fbce356c33721820ccc2a4d0baad368c129543890c5c3037",
+ "seed": 1,
+ "torch": "2.15.0+cu132",
+ "train_shard_limit": 0,
+ "weight_decay": 0.0
+}

@@ -1,0 +1,6 @@
+date:     2026-12-06T20:57:11Z
+commit:   06121e6 (claude/search-v03)
+compiler: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cmake:    cmake version 3.28.3
+cpu:      Intel(R) Xeon(R) Processor @ 2.30GHz (4 threads)
+os:       Linux 6.18.44-fc-v1252

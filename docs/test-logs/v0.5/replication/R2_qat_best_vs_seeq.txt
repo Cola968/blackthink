@@ -1,0 +1,19 @@
+--- (re)start 2026-12-08T08:10:42Z
+candidate /home/user/nnue-data/bins/blackthink-nnueqat ['EvalFile=/home/user/bt-nnue/nets/n1-replication/qat-best.bnn']
+baseline  /home/user/nnue-data/bins/blackthink-seeq 
+tc 3+0.03, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 10/11/19  penta [4, 6, 6, 3, 1]  Elo -79.5 [-177.1, +6.9]  LLR -0.44 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 22/22/36  penta [7, 11, 13, 7, 2]  Elo -61.4 [-125.7, -1.2]  LLR -0.71 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 33/32/55  penta [12, 15, 19, 11, 3]  Elo -64.4 [-118.1, -13.6]  LLR -1.05 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 46/42/72  penta [14, 21, 26, 15, 4]  Elo -57.0 [-101.7, -14.0]  LLR -1.31 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 56/52/92  penta [18, 28, 31, 18, 5]  Elo -63.2 [-103.6, -24.5]  LLR -1.79 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  120 games  240  W/D/L 67/67/106  penta [19, 34, 39, 23, 5]  Elo -57.0 [-92.2, -22.9]  LLR -2.09 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  140 games  280  W/D/L 78/74/128  penta [26, 37, 44, 27, 6]  Elo -62.7 [-96.5, -30.0]  LLR -2.50 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  160 games  320  W/D/L 93/87/140  penta [27, 41, 50, 36, 6]  Elo -51.4 [-82.3, -21.3]  LLR -2.43 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  180 games  360  W/D/L 107/94/159  penta [32, 45, 55, 39, 9]  Elo -50.5 [-80.5, -21.3]  LLR -2.54 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  200 games  400  W/D/L 119/107/174  penta [35, 49, 63, 42, 11]  Elo -48.1 [-76.4, -20.4]  LLR -2.69 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  210 games  420  W/D/L 123/111/186  penta [40, 50, 65, 43, 12]  Elo -52.5 [-80.8, -24.9]  LLR -2.96 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs  208 games  416  penta [40, 50, 64, 42, 12]  Elo -53.9 [-82.4, -26.1]  LLR -2.99 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H0 accepted (FAIL) at pair 208 (LLR -2.99); contiguous pairs 210, finished pairs 210
+classic-verdict: H0 accepted (FAIL) (LLR of all finished pairs; informational, not the decision)
+verdict: H0 accepted (FAIL)   wall time 1137 s

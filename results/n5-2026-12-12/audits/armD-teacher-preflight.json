@@ -1,0 +1,122 @@
+{
+ "teacher_network": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\n4b-night-2026-12-11\\N4b-B1.bnn",
+ "teacher_network_sha256": "0f7ad3eade462c1653f29bdbb3442bb36fdb9da8e8f82446bbc65d668702de2f",
+ "teacher_engine": "C:\\Users\\astad\\Documents\\Codex\\2026-12-06\\du-bist-f-r-unabh-ngige\\work\\n4-fastgen-ryzen-2026-12-09\\branch-builds\\candidate-v5\\blackthink.exe",
+ "teacher_engine_sha256": "355ab3378d43cd4c82b55919cd34fc4a0d1b65784c317c83fe4281b538fe5fa3",
+ "nodes": 40000,
+ "hash_mb": 16,
+ "eval_mode": "nnue",
+ "node_limit_check": "last info nodes <= limit+2000 and 10x limit searches >= 2x more",
+ "engine_options_has_Threads": false,
+ "threads": 1,
+ "evalfile_loaded_line": "info string EvalFile loaded: hidden 256",
+ "probes": [
+  {
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "B1": {
+    "score_cp": 7,
+    "mate": null,
+    "bestmove": "d2d4",
+    "nodes": 32567,
+    "bound": false
+   },
+   "N4": {
+    "score_cp": 6,
+    "mate": null,
+    "bestmove": "e2e4",
+    "nodes": 25472,
+    "bound": false
+   }
+  },
+  {
+   "fen": "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+   "B1": {
+    "score_cp": -25,
+    "mate": null,
+    "bestmove": "e2a6",
+    "nodes": 25610,
+    "bound": false
+   },
+   "N4": {
+    "score_cp": -17,
+    "mate": null,
+    "bestmove": "e2a6",
+    "nodes": 23059,
+    "bound": false
+   }
+  },
+  {
+   "fen": "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+   "B1": {
+    "score_cp": 186,
+    "mate": null,
+    "bestmove": "b4f4",
+    "nodes": 27808,
+    "bound": false
+   },
+   "N4": {
+    "score_cp": 134,
+    "mate": null,
+    "bestmove": "b4f4",
+    "nodes": 36572,
+    "bound": false
+   }
+  },
+  {
+   "fen": "r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N1PN2/PP2BPPP/R1BQ1RK1 w - - 0 9",
+   "B1": {
+    "score_cp": 114,
+    "mate": null,
+    "bestmove": "c4d5",
+    "nodes": 14776,
+    "bound": false
+   },
+   "N4": {
+    "score_cp": 111,
+    "mate": null,
+    "bestmove": "f3e5",
+    "nodes": 19612,
+    "bound": false
+   }
+  },
+  {
+   "fen": "2r3k1/pp3ppp/3q4/3p4/3P4/2P2Q2/PP3PPP/2R3K1 w - - 0 1",
+   "B1": {
+    "score_cp": 187,
+    "mate": null,
+    "bestmove": "c1e1",
+    "nodes": 37869,
+    "bound": false
+   },
+   "N4": {
+    "score_cp": 168,
+    "mate": null,
+    "bestmove": "c1e1",
+    "nodes": 33848,
+    "bound": false
+   }
+  },
+  {
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+   "B1": {
+    "score_cp": null,
+    "mate": 1,
+    "bestmove": "d1d8",
+    "nodes": 268,
+    "bound": false
+   },
+   "N4": {
+    "score_cp": null,
+    "mate": 1,
+    "bestmove": "d1d8",
+    "nodes": 270,
+    "bound": false
+   }
+  }
+ ],
+ "probes_with_identical_score": 1,
+ "parity_vs_arm_B_existing_labels": {
+  "positions": 100,
+  "different": 0
+ }
+}

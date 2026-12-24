@@ -1,0 +1,98 @@
+[
+ {
+  "game": "zN9EYhzS",
+  "ply": 88,
+  "fen": "r2b1k1r/8/p1p2p2/2N1pN1p/2R5/1P3R1P/1PP1n1PK/8 b - - 10 44",
+  "played": "f8e8",
+  "best_20M": "f8f7",
+  "best_score_20M": -249,
+  "played_score_20M": -418,
+  "tc": "180+2",
+  "engine_sha": "ae2d213b",
+  "engine_src": "c75c056"
+ },
+ {
+  "game": "COS8ys26",
+  "ply": 43,
+  "fen": "4r1k1/2pp2pp/1pp1r3/2q5/P4P2/2P3P1/2PQ3P/R4K1R w - - 7 22",
+  "played": "d2d4",
+  "best_20M": "h2h4",
+  "best_score_20M": -591,
+  "played_score_20M": -775,
+  "tc": "60+3",
+  "engine_sha": "",
+  "engine_src": ""
+ },
+ {
+  "game": "kI66MTDr",
+  "ply": 43,
+  "fen": "5rk1/2p2ppp/p2P4/1QP3q1/5r2/8/P1K3PP/3R1B1R w - - 0 22",
+  "played": "b5b7",
+  "best_20M": "h2h4",
+  "best_score_20M": 0,
+  "played_score_20M": -707,
+  "tc": "120+1",
+  "engine_sha": "",
+  "engine_src": ""
+ },
+ {
+  "game": "OckKOuPh",
+  "ply": 25,
+  "fen": "3q1rk1/NQpb1ppp/5n2/2bP4/8/3n4/PP1P1PPP/R1B2KNR w - - 1 13",
+  "played": "g1e2",
+  "best_20M": "g1f3",
+  "best_score_20M": -102,
+  "played_score_20M": -512,
+  "tc": "600+0",
+  "engine_sha": "ae2d213b",
+  "engine_src": "c75c056"
+ },
+ {
+  "game": "i78VH6mF",
+  "ply": 45,
+  "fen": "4rrk1/1p1n2p1/p5p1/3pqnP1/7P/P2BB3/P4P2/RQ1K3R w - - 3 23",
+  "played": "h1h3",
+  "best_20M": "d3f5",
+  "best_score_20M": -431,
+  "played_score_20M": -721,
+  "tc": "90+0",
+  "engine_sha": "",
+  "engine_src": ""
+ },
+ {
+  "game": "1c3lPnAF",
+  "ply": 36,
+  "fen": "5b1r/1k1r1p1p/p2pqp2/1p1RpN1Q/4P3/8/PPP2PPP/1K1R4 b - - 4 18",
+  "played": "b7c7",
+  "best_20M": "h8g8",
+  "best_score_20M": -171,
+  "played_score_20M": -331,
+  "tc": "300+3",
+  "engine_sha": "ae2d213b",
+  "engine_src": "c75c056"
+ },
+ {
+  "game": "bhydP8vE",
+  "ply": 50,
+  "fen": "4rkq1/r2bbp1R/2p1p3/1p6/p7/P3PN2/BPQ2PP1/3RK3 b - - 10 25",
+  "played": "e8c8",
+  "best_20M": "f7f5",
+  "best_score_20M": -119,
+  "played_score_20M": -357,
+  "tc": "120+1",
+  "engine_sha": "ae2d213b",
+  "engine_src": "c75c056"
+ },
+ {
+  "game": "fpByi9Uz",
+  "ply": 38,
+  "fen": "r1bn2kr/1pq2ppp/3Np3/p2pP3/7Q/P2B1R2/1P3PPP/R5K1 b - - 8 19",
+  "played": "h7h6",
+  "best_20M": "d8c6",
+  "best_score_20M": -397,
+  "played_score_20M": -612,
+  "tc": "120+1",
+  "engine_sha": "",
+  "engine_src": ""
+ }
+]

@@ -1,0 +1,7 @@
+candidate /home/user/bt-bins/blackthink-s4 
+baseline  /home/user/bt-bins/blackthink-s3 
+tc 3+0.03, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=20.0 alpha=0.05 beta=0.05
+pairs   20 games   42  W/D/L 18/10/14  penta [1, 3, 11, 2, 3]  Elo +26.1 [-51.5, +106.4]  LLR +0.21 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   82  W/D/L 33/19/30  penta [4, 5, 21, 3, 7]  Elo +17.4 [-44.0, +79.9]  LLR +0.15 (-2.94, 2.94)  forfeits c/b 0/0
+
+[interrupted: cloud environment restarted at about 00:40 UTC after 40 pairs; run discarded]

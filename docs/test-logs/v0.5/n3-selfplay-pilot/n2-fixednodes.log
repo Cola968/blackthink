@@ -1,0 +1,12 @@
+candidate /workspace/scratch/f8271ec89835/bt-n3/build/blackthink ['EvalFile=/workspace/scratch/f8271ec89835/bt-n3/outputs/n2-2026-12-08/n2-v0.5-h128-qat.bnn']
+baseline  /workspace/scratch/f8271ec89835/bt-n3/build/blackthink 
+nodes 2000 per move (no chess clocks), concurrency 4, openings reports/n2-fresh-openings.txt (100), max pairs 100, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 18/10/12  penta [0, 5, 7, 5, 3]  Elo +52.5 [-24.4, +135.0]  LLR +0.31 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 34/20/26  penta [3, 6, 17, 8, 6]  Elo +34.9 [-24.5, +96.4]  LLR +0.33 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 50/27/43  penta [6, 9, 26, 10, 9]  Elo +20.3 [-30.0, +71.4]  LLR +0.23 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 68/29/63  penta [10, 10, 37, 11, 12]  Elo +10.9 [-33.6, +55.7]  LLR +0.11 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 90/36/74  penta [10, 11, 48, 15, 16]  Elo +27.9 [-10.6, +67.1]  LLR +0.59 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  100 games  200  W/D/L 90/36/74  penta [10, 11, 48, 15, 16]  Elo +27.9 [-10.6, +67.1]  LLR +0.59 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: INCONCLUSIVE; contiguous pairs 100, finished pairs 100
+classic-verdict: INCONCLUSIVE (LLR of all finished pairs; informational, not the decision)
+verdict: INCONCLUSIVE   wall time 35 s

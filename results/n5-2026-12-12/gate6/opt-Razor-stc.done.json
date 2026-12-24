@@ -1,0 +1,6 @@
+{
+  "verdict": "verdict: H1 accepted (PASS)   wall time 1526 s",
+  "last": "pairs  240 games  480  W/D/L 154/244/82  penta [11, 31, 92, 87, 19]  Elo +52.5 [+31.3, +74.1]  LLR +2.60 (-2.94, 2.94)  forfeits c/b 0/0",
+  "preliminary": false,
+  "timed_out": false
+}

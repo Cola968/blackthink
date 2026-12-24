@@ -1,0 +1,30 @@
+{
+  "_comment": "R3: clean QAT-vs-PTQ ablation (QAT, wd 0, 25 epochs = same recipe as the R1 net except --qat). Same protocol as R1/R2. See docs/V0.5/QAT-REVIEW.md section 4.",
+  "common": [
+    "--tc",
+    "3+0.03",
+    "--concurrency",
+    "3",
+    "--min-pairs",
+    "30",
+    "--openings",
+    "tools/openings/balanced_8ply.txt"
+  ],
+  "runs": [
+    {
+      "name": "R3_qat_wd0_ep25_vs_seeq",
+      "candidate": "nnueqat",
+      "baseline": "seeq",
+      "args": [
+        "--cand-opt",
+        "EvalFile=/home/user/bt-nnue/nets/n1-replication/qat-wd0-ep25-best.bnn",
+        "--max-pairs",
+        "400",
+        "--elo0",
+        "0",
+        "--elo1",
+        "10"
+      ]
+    }
+  ]
+}

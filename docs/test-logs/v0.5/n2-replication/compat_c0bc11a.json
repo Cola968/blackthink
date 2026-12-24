@@ -1,0 +1,17 @@
+{
+ "net_sha256": "9fe615fa94f1223695732da05c576895a416fb277692ac3a7d6e3cd286982b22",
+ "hidden": 128,
+ "bytes": 201120,
+ "engine": "/home/user/nnue-data/bins/blackthink-datagen-c0bc11a",
+ "engine_load_lines": [
+  "info string EvalFile loaded: hidden 128"
+ ],
+ "positions": 3000,
+ "engine_values": 3000,
+ "mismatches": 0,
+ "first_mismatches": [],
+ "ref_abs_cp_mean": 365.037,
+ "ref_abs_cp_max": 1845,
+ "seed": 20261208,
+ "openings": "tools/openings/balanced_8ply_confirm.txt"
+}

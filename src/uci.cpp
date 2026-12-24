@@ -1,0 +1,277 @@
+#include "uci.hpp"
+#include <algorithm>
+#include <chrono>
+#include <iostream>
+#include <sstream>
+#include "eval.hpp"
+#include "see.hpp"
+
+namespace bt {
+namespace {
+struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
+const std::vector<Tunable>& tunables() {
+  static const std::vector<Tunable> t = {
+      {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
+      {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+      {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+      {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
+      {"HistGravity", &SearchParams::hist_gravity, 0, 0, 1},     {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
+      {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},             {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
+      {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1}};
+  return t;
+}
+const Tunable* find_tunable(const std::string& n) {
+  for (const auto& t : tunables())
+    if (n == t.name) return &t;
+  return nullptr;
+}
+}  // namespace
+
+
+Uci::~Uci() { stop_search(); }
+
+void Uci::send(const std::string& s) {
+  std::lock_guard<std::mutex> lk(out_mtx_);
+  out_ << s << '\n' << std::flush;
+}
+
+void Uci::wait() {
+  if (thread_.joinable()) thread_.join();
+}
+
+void Uci::stop_search() {
+  search_.stop = true;
+  wait();
+}
+
+void Uci::loop(std::istream& in) {
+  // std::cin is tied to std::cout by default: every read would flush cout from this thread WITHOUT out_mtx_ while the
+  // search thread writes info/bestmove lines. With sync_with_stdio(false) the stream buffer is not thread-safe, so that
+  // race duplicated or dropped output lines (observed: a duplicated "bestmove" line, about 1 in 1e5 searches; see
+  // docs/V0.5/PIPELINE-REVIEW.md item 11). Output is flushed by send() under the mutex, so the tie is not needed.
+  in.tie(nullptr);
+  std::string line;
+  while (std::getline(in, line))
+    if (!command(line)) return;
+  stop_search();  // EOF: behave like quit
+}
+
+bool Uci::command(const std::string& line) {
+  std::istringstream is(line);
+  std::string tok;
+  if (!(is >> tok)) return true;
+  if (tok == "uci") {
+    send(std::string("id name ") + ENGINE_NAME);
+    send("id author Blackthink contributors");
+    send("option name Hash type spin default " + std::to_string(TranspositionTable::DEFAULT_MB) + " min 1 max " +
+         std::to_string(TranspositionTable::MAX_MB));
+    send("option name Clear Hash type button");
+    send("option name Move Overhead type spin default 30 min 0 max 5000");
+    send("option name Ponder type check default false");
+    send("option name EvalFile type string default <empty>");
+    // Experiment options (docs/V0.5/STRENGTH-PLAN.md); the defaults are the V0.4 behaviour.
+    send("option name EvalMode type combo default nnue var nnue var hybrid");
+    for (const auto& o : tunables())
+      send(std::string("option name ") + o.name + " type spin default " + std::to_string(o.def) + " min " + std::to_string(o.lo) + " max " +
+           std::to_string(o.hi));
+    send("uciok");
+  } else if (tok == "isready") {
+    send("readyok");
+  } else if (tok == "ucinewgame") {
+    stop_search();
+    search_.clear();
+    pos_ = Position();
+    history_.clear();
+  } else if (tok == "setoption") {
+    stop_search();  // options (e.g. Hash) must not change under a running search
+    cmd_setoption(is);
+  } else if (tok == "position") {
+    stop_search();
+    cmd_position(is);
+  } else if (tok == "go") {
+    stop_search();
+    cmd_go(is);
+  } else if (tok == "stop") {
+    stop_search();
+  } else if (tok == "ponderhit") {
+    search_.ponderhit();
+  } else if (tok == "quit") {
+    stop_search();
+    return false;
+  } else if (tok == "debug" || tok == "register") {
+    // accepted, no effect
+  } else if (tok == "d") {  // non-standard helpers below
+    send("info string fen " + pos_.fen());
+  } else if (tok == "eval") {
+    Evaluator e;
+    e.set_network(net_);
+    e.set_hybrid(search_.ev_.hybrid());
+    e.reset(pos_);
+    send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.hybrid() ? "NNUE+classical" : "NNUE") : "classical") + ")");
+    if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
+  } else if (tok == "see") {  // diagnostic: exact static exchange value of a legal move
+    std::string mv;
+    is >> mv;
+    Position p = pos_;
+    Move m = parse_uci_move(p, mv);
+    send(m == Move() ? "info string see illegal move" : "info string see " + std::to_string(see_value(p, m)));
+  } else if (tok == "perft") {
+    int d = 1;
+    is >> d;
+    Position p = pos_;
+    send("info string perft " + std::to_string(d) + " " + std::to_string(perft(p, d)));
+  } else if (tok == "bench") {
+    int d = 5;
+    is >> d;
+    std::ostringstream o;
+    bench(o, d);
+    std::lock_guard<std::mutex> lk(out_mtx_);
+    out_ << o.str() << std::flush;
+  } else {
+    send("info string unknown command: " + line);
+  }
+  return true;
+}
+
+void Uci::cmd_setoption(std::istringstream& is) {
+  std::string tok, name, value;
+  bool in_value = false;
+  is >> tok;  // "name"
+  while (is >> tok) {
+    if (tok == "value") { in_value = true; continue; }
+    std::string& dst = in_value ? value : name;
+    dst += (dst.empty() ? "" : " ") + tok;
+  }
+  if (name == "Move Overhead") {
+    try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
+  } else if (name == "Hash") {
+    try {
+      search_.tt.resize(std::size_t(std::clamp(std::stoll(value), 1LL, (long long)TranspositionTable::MAX_MB)));
+    } catch (const std::bad_alloc&) {
+      search_.tt.resize(TranspositionTable::DEFAULT_MB);
+      send("info string Hash allocation failed, using default size");
+    } catch (...) {}
+  } else if (name == "Clear Hash") {
+    search_.tt.clear();
+  } else if (name == "EvalMode") {
+    if (value == "nnue" || value == "hybrid") search_.ev_.set_hybrid(value == "hybrid");
+    else send("info string EvalMode: unknown value " + value);
+  } else if (const Tunable* t = find_tunable(name)) {
+    try {
+      search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
+      search_.apply_params();
+    } catch (...) {}
+  } else if (name == "EvalFile") {
+    // Empty (or "<empty>") selects the classical evaluation. A file that fails validation is rejected and the
+    // engine stays on the classical evaluation: never a crash, never a half-loaded network.
+    net_.reset();
+    if (!value.empty() && value != "<empty>") {
+      std::string err;
+      net_ = nnue::load_file(value, err);
+      if (!net_) send("info string EvalFile rejected, using classical evaluation: " + err);
+      else send("info string EvalFile loaded: hidden " + std::to_string(net_->hidden));
+    }
+    search_.ev_.set_network(net_);
+  }
+  // "Ponder" only tells us the GUI may send "go ponder"; nothing to store.
+}
+
+void Uci::cmd_position(std::istringstream& is) {
+  std::string tok, fen;
+  is >> tok;
+  Position p;
+  if (tok == "fen") {
+    while (is >> tok && tok != "moves") fen += (fen.empty() ? "" : " ") + tok;
+    if (!p.set_fen(fen)) { send("info string invalid fen: " + fen); return; }
+  } else if (tok == "startpos") {
+    is >> tok;  // optional "moves"
+  } else {
+    send("info string invalid position command");
+    return;
+  }
+  std::vector<U64> hist;
+  if (tok == "moves") {
+    while (is >> tok) {
+      Move m = parse_uci_move(p, tok);
+      if (m == Move()) { send("info string illegal move ignored (and rest): " + tok); break; }
+      hist.push_back(p.key());
+      Undo u;
+      p.make(m, u);
+    }
+  }
+  pos_ = p;
+  history_ = std::move(hist);
+}
+
+void Uci::cmd_go(std::istringstream& is) {
+  Limits lim;
+  lim.move_overhead = move_overhead_;
+  std::string tok;
+  auto num = [&] { long long v = 0; is >> v; return v; };
+  while (is >> tok) {
+    if (tok == "wtime") lim.time[WHITE] = int(std::max(0LL, num()));
+    else if (tok == "btime") lim.time[BLACK] = int(std::max(0LL, num()));
+    else if (tok == "winc") lim.inc[WHITE] = int(std::max(0LL, num()));
+    else if (tok == "binc") lim.inc[BLACK] = int(std::max(0LL, num()));
+    else if (tok == "movestogo") lim.movestogo = int(num());
+    else if (tok == "depth") lim.depth = int(std::max(1LL, num()));
+    else if (tok == "nodes") lim.nodes = std::uint64_t(std::max(1LL, num()));
+    else if (tok == "movetime") lim.movetime = int(std::max(0LL, num()));
+    else if (tok == "mate") lim.mate = int(num());
+    else if (tok == "infinite") lim.infinite = true;
+    else if (tok == "ponder") lim.ponder = true;
+    else if (tok == "searchmoves") {
+      // move tokens continue until the next keyword
+      std::streampos p;
+      while (p = is.tellg(), is >> tok) {
+        Move m = parse_uci_move(pos_, tok);
+        if (m == Move()) { is.clear(); is.seekg(p); break; }
+        lim.searchmoves.push_back(m);
+      }
+    }
+  }
+  search_.stop = false;
+  search_.pondering = lim.ponder;
+  Position pos = pos_;
+  std::vector<U64> hist = history_;
+  thread_ = std::thread([this, pos, hist, lim] {
+    SearchResult r = search_.run(pos, hist, lim, [this](const std::string& s) { send(s); });
+    // UCI: in infinite/ponder mode bestmove may only be sent after stop (or ponderhit).
+    while (!search_.stop && (lim.infinite || search_.pondering))
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    if (r.best == Move()) { send("bestmove 0000"); return; }
+    std::string s = "bestmove " + r.best.str();
+    if (!(r.ponder == Move())) s += " ponder " + r.ponder.str();
+    send(s);
+  });
+}
+
+std::uint64_t bench(std::ostream& out, int depth, std::shared_ptr<const nnue::Network> net) {
+  static const char* FENS[] = {
+      Position::START_FEN,
+      "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1",
+      "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1",
+      "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1",
+      "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8",
+      "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10",
+      "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+  };
+  std::uint64_t total = 0;
+  auto t0 = std::chrono::steady_clock::now();
+  for (const char* f : FENS) {
+    Position p;
+    p.set_fen(f);
+    Search s;
+    s.ev_.set_network(net);
+    Limits lim;
+    lim.depth = depth;
+    SearchResult r = s.run(p, {}, lim);
+    out << f << " -> bestmove " << r.best.str() << " score " << format_score(r.score) << " nodes " << r.nodes << '\n';
+    total += r.nodes;
+  }
+  auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+  out << "Nodes searched: " << total << "\nTime (ms): " << ms << "\nNPS: " << (ms ? total * 1000 / ms : 0) << '\n';
+  return total;
+}
+}  // namespace bt

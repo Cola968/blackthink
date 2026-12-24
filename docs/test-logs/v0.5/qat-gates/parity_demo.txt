@@ -1,0 +1,1 @@
+stride 3 default, 24 games: white-to-move 463, black-to-move 449, black fraction 0.492

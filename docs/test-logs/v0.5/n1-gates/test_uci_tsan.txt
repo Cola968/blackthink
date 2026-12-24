@@ -1,0 +1,31 @@
+ok   uci handshake
+ok   engine identifies itself as Blackthink 0.4
+ok   isready -> readyok
+ok   Hash options advertised
+ok   setoption / ucinewgame are silent
+ok   bestmove after position/moves is legal for Black: b8c6
+ok   info line has depth/seldepth/score/nodes/nps/hashfull/time/pv
+ok   bestmove carries a ponder move
+ok   mate in 1 reported as 'score mate 1'
+ok   being mated reported as 'score mate -1'
+ok   stalemate: bestmove 0000
+ok   threefold repetition found via move history
+ok   searchmoves respected: a2a3
+ok   go movetime 300 took 252 ms
+ok   go wtime 3000 returns in 102 ms
+ok   go movestogo 2 stays within ~1/3 of the clock (725 ms)
+ok   go nodes
+ok   go infinite: readyok during search, no bestmove before stop
+ok   stop produces bestmove
+ok   go ponder: no bestmove before ponderhit
+ok   ponderhit releases bestmove
+ok   stop during ponder produces bestmove
+ok   go during search: one bestmove per go (2)
+ok   invalid fen reported
+ok   illegal move in list reported
+ok   illegal move: legal prefix kept
+ok   unknown command reported
+ok   empty line ignored
+ok   quit ends loop
+ok   loop: quit during search
+all passed

@@ -1,0 +1,12 @@
+{
+  "_comment": "TEMPLATE, nothing here has been run. Replace NET with the real BTNN path and build the binaries: blackthink-v04 from the independently ACCEPTED V0.4 source, blackthink-nnue from claude/nnue-v05 rebased onto it (check: bench 5 of nnue with EvalFile empty == bench 5 of v04). Usage: python tools/run_campaign.py docs/V0.5/sprt_manifest.template.json --bins BINDIR --out docs/test-logs/v0.5/matches",
+  "common": ["--tc", "3+0.03", "--concurrency", "3", "--min-pairs", "30", "--openings", "tools/openings/balanced_8ply.txt"],
+  "runs": [
+    {"name": "N1_nnue_vs_v04", "candidate": "nnue", "baseline": "v04",
+     "args": ["--cand-opt", "EvalFile=NET", "--max-pairs", "400", "--elo0", "0", "--elo1", "10"]},
+    {"name": "N2_nnue_vs_v04_fresh_openings", "candidate": "nnue", "baseline": "v04",
+     "args": ["--cand-opt", "EvalFile=NET", "--openings", "tools/openings/balanced_8ply_confirm.txt", "--max-pairs", "400", "--elo0", "0", "--elo1", "10"]},
+    {"name": "N3_nnue_vs_v04_long_tc", "candidate": "nnue", "baseline": "v04",
+     "args": ["--cand-opt", "EvalFile=NET", "--tc", "10+0.1", "--openings", "tools/openings/balanced_8ply_confirm.txt", "--max-pairs", "200", "--elo0", "0", "--elo1", "10"]}
+  ]
+}

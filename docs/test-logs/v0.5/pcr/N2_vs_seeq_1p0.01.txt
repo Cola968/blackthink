@@ -1,0 +1,18 @@
+--- (re)start 2026-12-08T13:46:14Z
+candidate /home/user/nnue-data/bins/blackthink-datagen-c0bc11a ['EvalFile=/home/user/nnue-data/pcr/nets/N2.bnn']
+baseline  /home/user/nnue-data/bins/blackthink-seeq 
+tc 1+0.01, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 20/6/14  penta [3, 0, 9, 4, 4]  Elo +52.5 [-41.6, +155.2]  LLR +0.21 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 42/14/24  penta [4, 1, 18, 7, 10]  Elo +79.5 [+14.5, +150.6]  LLR +0.69 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 58/26/36  penta [6, 3, 27, 11, 13]  Elo +64.4 [+12.3, +119.6]  LLR +0.85 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 76/36/48  penta [7, 5, 36, 17, 15]  Elo +61.4 [+18.2, +106.6]  LLR +1.18 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 91/48/61  penta [11, 9, 38, 23, 19]  Elo +52.5 [+11.4, +95.1]  LLR +1.09 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  120 games  240  W/D/L 112/61/67  penta [11, 10, 47, 27, 25]  Elo +65.9 [+28.9, +104.5]  LLR +1.75 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  140 games  280  W/D/L 128/71/81  penta [15, 11, 54, 32, 28]  Elo +58.9 [+24.0, +94.9]  LLR +1.74 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  160 games  320  W/D/L 148/84/88  penta [15, 12, 65, 34, 34]  Elo +65.9 [+33.7, +99.3]  LLR +2.32 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  180 games  360  W/D/L 170/91/99  penta [17, 14, 70, 39, 40]  Elo +69.4 [+38.6, +101.4]  LLR +2.70 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  190 games  380  W/D/L 182/96/102  penta [17, 17, 70, 41, 45]  Elo +74.3 [+43.8, +105.9]  LLR +2.99 (-2.94, 2.94)  forfeits c/b 0/0
+decision-point: pairs  188 games  376  penta [17, 16, 70, 41, 44]  Elo +74.1 [+43.6, +105.8]  LLR +2.97 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: H1 accepted (PASS) at pair 188 (LLR +2.97); contiguous pairs 190, finished pairs 190
+classic-verdict: H1 accepted (PASS) (LLR of all finished pairs; informational, not the decision)
+verdict: H1 accepted (PASS)   wall time 349 s

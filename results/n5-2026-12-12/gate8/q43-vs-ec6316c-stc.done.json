@@ -1,0 +1,6 @@
+{
+  "verdict": "verdict: H0 accepted (FAIL)   wall time 1596 s",
+  "last": "pairs  240 games  480  W/D/L 88/238/154  penta [22, 85, 82, 39, 12]  Elo -48.1 [-70.8, -25.8]  LLR -2.76 (-2.94, 2.94)  forfeits c/b 0/0",
+  "preliminary": false,
+  "timed_out": false
+}

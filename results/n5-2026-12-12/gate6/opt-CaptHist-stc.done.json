@@ -1,0 +1,6 @@
+{
+  "verdict": "verdict: INCONCLUSIVE   wall time 3619 s",
+  "last": "pairs  600 games 1200  W/D/L 291/617/292  penta [36, 138, 249, 145, 32]  Elo -0.3 [-13.7, +13.1]  LLR -0.42 (-2.94, 2.94)  forfeits c/b 0/0",
+  "preliminary": false,
+  "timed_out": false
+}

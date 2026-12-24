@@ -1,0 +1,32 @@
+{
+ "Blackthink": {
+  "path": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/blackthink-publish/lichess/engines/n4b-v5a/blackthink.exe",
+  "sha256": "3140311fe04f69dc06d307ea93eaf0735984a55d3817d84a36e63a15a3c6bf73",
+  "uci_id": "Blackthink 0.4"
+ },
+ "Supernova 2.4 64-bit": {
+  "path": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/calibration-v12-strong/dl/supernova/Supernova_2.4.exe",
+  "sha256": "98312ef10d8ddfee04539f8c1d8bdde2baa2348f19f988ff0f577ba71202beb5",
+  "uci_id": "Supernova 2.4"
+ },
+ "CT800 1.46 64-bit": {
+  "path": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/calibration-v12-strong/dl/ct800/CT800_V1.46_x64.exe",
+  "sha256": "dc0c1f6e49c56898815c5232b0d05db39412428597b66c14fc1b6c7b43d9405c",
+  "uci_id": "CT800 V1.46 64 bit"
+ },
+ "MadChess 3.3 64-bit": {
+  "path": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/calibration-v12-strong/dl/madchess/x/MadChess/x64/MadChess.Engine.exe",
+  "sha256": "df5cf2ba067575803b954a2f42427acf5852ee046d3a62d96a6c552eceeac53c",
+  "uci_id": "MadChess 3.3 x64"
+ },
+ "Zurichess Neuchatel 64-bit": {
+  "path": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/calibration-v12-strong/dl/zurichess/zurichess-neuchatel-win64.exe",
+  "sha256": "d95800a0fddf2c5a878cd2b4ee3b7704d7011d3b01bdfc84a975b2d7cdd2deb2",
+  "uci_id": "zurichess neuchatel"
+ },
+ "DiscoCheck 5.2.1 64-bit": {
+  "path": "C:/Users/astad/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/calibration-v12-strong/dl/disco/discocheck-5.2.1-x64-local.exe",
+  "sha256": "0c5bbe41596de017f34674d084098bd79cc475993aaa6e403ac3a784614ab543",
+  "uci_id": "DiscoCheck 5.2.1"
+ }
+}

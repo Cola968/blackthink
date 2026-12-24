@@ -1,0 +1,120 @@
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "Blackthink 0.2"]
+[Black "Stockfish 16"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. d4 Bb4 5. Nxe5 O-O 6. Nxc6 bxc6 7. e5 Bxc3+ 8. bxc3 Ne4 9. Qf3 Qh4 10. g3 Ng5 11. Qxf7+ Rxf7 12. gxh4 Ne4 13. Bc4 d5 14. exd6 Kf8 15. Bxf7 cxd6 16. Bb3 Bh3 17. c4 Re8 18. Be3 Bf5 19. Ba4 Bd7 20. d5 Nf6 21. dxc6 Bc8 22. O-O-O Kf7 23. Rxd6 Ne4 24. Rd3 a6 25. f3 Nd6 26. c7 Bf5 27. Rxd6 Ke7 28. Rd8 Kf7 29. Bxe8+ Kf6 30. Bg5+ Ke6 31. Re1+ Be4 32. Rxe4+ Kf5 33. c8=Q# 1-0
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "Stockfish 16"]
+[Black "Blackthink 0.2"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nd4 4. Bc4 d6 5. d3 Nf6 6. Nxd4 exd4 7. a4 d5 8. exd5 Nxd5 9. Nd2 Be7 10. Qf3 Be6 11. a5 O-O 12. h3 b6 13. axb6 axb6 14. Rxa8 Qxa8 15. O-O Qb7 16. Qe4 b5 17. Ba2 Bf6 18. Nf3 Qa8 19. Bb3 Nb4 20. Bxe6 Qxe4 21. dxe4 fxe6 22. e5 Nxc2 23. exf6 gxf6 24. Bh6 Ra8 25. Rb1 c5 26. Rc1 d3 27. b4 cxb4 28. Bd2 e5 29. Rb1 e4 30. Ne1 Ra4 31. g3 f5 32. f3 e3 33. Bxe3 Nxe3 34. Kf2 d2 35. Kxe3 dxe1=Q+ 36. Rxe1 b3 37. Rd1 b2 38. Kd3 Ra1 39. Rb1 Rxb1 40. Kc3 Rg1 41. Kxb2 Rxg3 42. Kb1 Rxf3 43. h4 h5 44. Kc1 Rh3 45. Kd2 Kf7 46. Ke2 b4 47. Kf1 b3 48. Kg2 Rxh4 49. Kg3 Rg4+ 50. Kh2 b2 51. Kh1 b1=Q+ 52. Kh2 Qg1+ 53. Kh3 Qg2# 0-1
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "Blackthink 0.2"]
+[Black "Stockfish 16"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. c4 e6 3. Nc3 dxc4 4. e3 Nf6 5. Bxc4 Be7 6. Nf3 c5 7. Bd2 a6 8. dxc5 O-O 9. b4 a5 10. a3 axb4 11. axb4 Rxa1 12. Qxa1 h6 13. e4 b6 14. Qa7 Nc6 15. Qxb6 Qd7 16. Bb5 Rd8 17. Qxc6 Qa7 18. O-O Bd7 19. Qa6 Qb8 20. c6 Bxb4 21. cxd7 Bxc3 22. Bxc3 Nxe4 23. Ba5 Nc5 24. Qb6 Nxd7 25. Qxd8+ Qxd8 26. Bxd8 Nb8 27. Bc7 g5 28. Bxb8 f6 29. Bc4 h5 30. Bxe6+ Kf8 31. Bd6+ Kg7 32. Nd4 Kg6 33. h3 Kh6 34. Bf7 Kh7 35. Nf5 g4 36. h4 Kh8 37. Bg6 Kg8 38. Re1 g3 39. Re8# 1-0
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "Stockfish 16"]
+[Black "Blackthink 0.2"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Nf3 Nc6 5. a3 Bd6 6. e3 O-O 7. c5 Be7 8. Qc2 Bd7 9. b4 a6 10. h4 b6 11. Bb2 bxc5 12. bxc5 h5 13. Bd3 Ng4 14. e4 dxe4 15. Nxe4 f5 16. Ned2 Nf6 17. O-O Nd5 18. Rae1 Bxh4 19. Bc4 Be7 20. Re2 g5 21. Rfe1 Re8 22. Rxe6 Bxe6 23. Rxe6 Na5 24. Ba2 Rb8 25. Rg6+ Kh8 26. Qxf5 Bf6 27. Rh6+ Kg7 28. Rh7+ Kf8 29. Bxd5 Re1+ 30. Nxe1 Qd6 31. Rh8+ Ke7 32. Qh7+ Bg7 33. Qxg7# 1-0
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "Blackthink 0.2"]
+[Black "Stockfish 16"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 c5 2. Nf3 d6 3. Bb5+ Nc6 4. d4 cxd4 5. Nxd4 Bd7 6. Nc3 Qa5 7. Nb3 Qc7 8. Nd5 Qd8 9. O-O e6 10. Nc3 Be7 11. g4 Nf6 12. g5 Ng8 13. h4 h6 14. Be3 e5 15. Nd5 hxg5 16. Nxe7 Qxe7 17. hxg5 Nb4 18. Bxd7+ Qxd7 19. f3 Ne7 20. Qd2 Nbc6 21. Na5 Ng6 22. Nc4 Nd4 23. Bxd4 Rc8 24. Qb4 Rc6 25. Be3 d5 26. exd5 Qh3 27. Qd2 Rxc4 28. Bxa7 Nh4 29. Rf2 Nxf3+ 30. Rxf3 Qxf3 31. Qg2 Rg4 32. Qxg4 Rh1# 0-1
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "Stockfish 16"]
+[Black "Blackthink 0.2"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 e5 5. Nb5 Nf6 6. N5c3 Nc6 7. Bd3 d5 8. O-O d4 9. Nd5 Nxd5 10. Bc4 Nb6 11. Bb5 Bd6 12. f4 a6 13. Bxc6+ bxc6 14. Nd2 O-O 15. f5 Bd7 16. a4 a5 17. Rf3 h5 18. f6 Bg4 19. fxg7 Kxg7 20. Rg3 Kh8 21. Nf3 f5 22. Bh6 Rg8 23. h3 h4 24. Rxg4 fxg4 25. hxg4 Rg6 26. Qd2 Rxg4 27. Nh2 Rg6 28. Nf3 Nc4 29. Qe2 Nxb2 30. Qd2 Nc4 31. Qd3 Rxh6 32. Qxc4 Qg8 33. Qe2 h3 34. Rb1 Bc5 35. Rb7 d3+ 36. Kf1 dxe2+ 37. Kxe2 Qxg2+ 38. Kd3 Qxf3+ 39. Kd2 Qe3+ 40. Kd1 Rd6# 0-1
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "Blackthink 0.2"]
+[Black "Stockfish 16"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. c4 g6 3. Nf3 c6 4. Nc3 d6 5. e4 Nbd7 6. Bd3 e5 7. O-O Bg7 8. Be3 O-O 9. h3 Re8 10. b4 exd4 11. Nxd4 Ne5 12. Be2 a5 13. a3 axb4 14. axb4 Bd7 15. Rxa8 Qxa8 16. f4 Qa3 17. Qd2 c5 18. bxc5 Nxc4 19. Bxc4 dxc5 20. Nc2 Qa5 21. e5 Rd8 22. Ra1 Qxa1+ 23. Nxa1 Ng4 24. hxg4 h5 25. Bxf7+ Kh8 26. e6 Bxc3 27. Qxc3+ Kh7 28. Qf6 Rg8 29. Bxg8+ Kxg8 30. Qxg6+ Kh8 31. exd7 b5 32. d8=Q# 1-0
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "Stockfish 16"]
+[Black "Blackthink 0.2"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. d4 Nf6 2. c4 g6 3. g3 Nc6 4. Nf3 e6 5. Nc3 d5 6. Ne5 Nxe5 7. dxe5 Ne4 8. Nxe4 dxe4 9. Qb3 f5 10. Bd2 a5 11. O-O-O a4 12. Qb5+ c6 13. Qb4 Bxb4 14. Rg1 Bxd2+ 15. Rxd2 Qa5 16. a3 Qxe5 17. Rh1 Bd7 18. Rg1 b5 19. h3 e3 20. Rc2 exf2 21. Rg2 Qe3+ 22. Kd1 O-O-O 23. c5 Be8+ 24. Rd2 Qxd2# 0-1
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "Blackthink 0.2"]
+[Black "Stockfish 16"]
+[Result "1-0"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. c4 e5 2. Nc3 Nf6 3. Nf3 d6 4. d4 Qe7 5. Bg5 e4 6. Nd2 a6 7. Nd5 Qd7 8. Bxf6 e3 9. fxe3 b5 10. cxb5 axb5 11. Qc2 Ra7 12. Rc1 Qc6 13. Qe4+ Be6 14. Rxc6 Nxc6 15. Bg5 Ne7 16. Nxe7 Rxa2 17. Nd5 Ra1+ 18. Kf2 Kd7 19. Nf4 Be7 20. Nxe6 Rxf1+ 21. Kxf1 Bf6 22. Qg4 Bxg5 23. Nxg5+ f5 24. Qxf5+ Kc6 25. Nxh7 Re8 26. Qf7 Rxe3 27. Kf2 Re5 28. dxe5 Kb6 29. e6 d5 30. e7 c6 31. e8=Q d4 32. Qd8+ Kc5 33. Qff8# 1-0
+
+[Event "Blackthink functional match"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "Stockfish 16"]
+[Black "Blackthink 0.2"]
+[Result "0-1"]
+[Termination "checkmate"]
+[TimeControl "10+0.1"]
+
+1. c4 e5 2. Nc3 Nf6 3. e3 Nc6 4. a3 d5 5. cxd5 Nxd5 6. Nf3 Nxc3 7. Qc2 Nd5 8. d4 exd4 9. Qe4+ Be7 10. Be2 dxe3 11. Bxe3 Nxe3 12. fxe3 f5 13. Qc2 O-O 14. O-O Kh8 15. Bb5 Bd7 16. Rad1 Bd6 17. e4 fxe4 18. Rd5 exf3 19. Rh5 h6 20. Qc3 Nd4 21. Qxd4 Bxb5 22. Qxd6 Qxd6 23. Rxb5 Qd4+ 24. Kh1 fxg2+ 25. Kxg2 Qg4+ 26. Kh1 Rxf1# 0-1
+

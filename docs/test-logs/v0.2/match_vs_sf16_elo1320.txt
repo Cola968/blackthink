@@ -1,0 +1,15 @@
+Blackthink 0.2 vs Stockfish 16, 10 games, tc 10+0.1, ponder=False
+game   1: Blackthink 0.2 - Stockfish 16  1-0     checkmate              plies 69  [e2e4 e7e5 g1f3 b8c6]
+game   2: Stockfish 16 - Blackthink 0.2  0-1     checkmate              plies 64  [e2e4 e7e5 g1f3 b8c6]
+game   3: Blackthink 0.2 - Stockfish 16  1-0     checkmate              plies 75  [d2d4 d7d5 c2c4 e7e6]
+game   4: Stockfish 16 - Blackthink 0.2  0-1     checkmate              plies 76  [d2d4 d7d5 c2c4 e7e6]
+game   5: Blackthink 0.2 - Stockfish 16  1-0     checkmate              plies 59  [e2e4 c7c5 g1f3 d7d6]
+game   6: Stockfish 16 - Blackthink 0.2  0-1     checkmate              plies 64  [e2e4 c7c5 g1f3 d7d6]
+game   7: Blackthink 0.2 - Stockfish 16  1-0     checkmate              plies 63  [d2d4 g8f6 c2c4 g7g6]
+game   8: Stockfish 16 - Blackthink 0.2  0-1     checkmate              plies 80  [d2d4 g8f6 c2c4 g7g6]
+game   9: Blackthink 0.2 - Stockfish 16  1-0     checkmate              plies 77  [c2c4 e7e5 b1c3 g8f6]
+game  10: Stockfish 16 - Blackthink 0.2  0-1     checkmate              plies 100  [c2c4 e7e5 b1c3 g8f6]
+
+Blackthink 0.2: +10 =0 -0  (W/D/L from engine1's view)
+terminations: checkmate=10
+note: functional test only; game count too small for a strength estimate

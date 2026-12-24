@@ -1,0 +1,6 @@
+date:     2026-12-07T20:18:32Z
+commit:   5f81736 (claude/nnue-v05)
+compiler: c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cmake:    cmake version 3.28.3
+cpu:      Intel(R) Xeon(R) Processor @ 2.10GHz (4 threads)
+os:       Linux 6.18.44-fc-v1300

@@ -1,0 +1,15 @@
+Test project /home/user/bt-seeq-rc/build-asan
+    Start 1: perft
+1/5 Test #1: perft ............................   Passed   23.04 sec
+    Start 2: search
+2/5 Test #2: search ...........................   Passed  254.58 sec
+    Start 3: uci
+3/5 Test #3: uci ..............................   Passed    2.38 sec
+    Start 4: see
+4/5 Test #4: see ..............................   Passed    0.92 sec
+    Start 5: sprt
+5/5 Test #5: sprt .............................   Passed    0.55 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) = 281.47 sec

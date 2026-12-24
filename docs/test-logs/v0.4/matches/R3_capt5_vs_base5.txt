@@ -1,0 +1,28 @@
+--- (re)start 2026-12-07T13:18:13Z
+candidate /home/user/bt-bins-v04/blackthink-capt5 
+baseline  /home/user/bt-bins-v04/blackthink-base5 
+tc 3+0.03, concurrency 3, openings tools/openings/balanced_8ply.txt (400), max pairs 400, SPRT elo0=0.0 elo1=10.0 alpha=0.05 beta=0.05 min_pairs=30
+pairs   20 games   40  W/D/L 14/14/12  penta [1, 4, 10, 2, 3]  Elo +17.4 [-62.8, +99.5]  LLR +0.08 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   40 games   80  W/D/L 31/24/25  penta [3, 7, 17, 7, 6]  Elo +26.1 [-33.7, +87.5]  LLR +0.23 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   60 games  120  W/D/L 42/41/37  penta [4, 12, 25, 13, 6]  Elo +14.5 [-31.2, +60.7]  LLR +0.18 (-2.94, 2.94)  forfeits c/b 0/0
+pairs   80 games  160  W/D/L 52/55/53  penta [7, 16, 34, 17, 6]  Elo -2.2 [-41.6, +37.2]  LLR -0.18 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  100 games  200  W/D/L 61/72/67  penta [7, 24, 43, 20, 6]  Elo -10.4 [-44.0, +22.9]  LLR -0.53 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  120 games  240  W/D/L 74/89/77  penta [7, 28, 53, 25, 7]  Elo -4.3 [-34.1, +25.3]  LLR -0.41 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  140 games  280  W/D/L 81/108/91  penta [10, 34, 59, 30, 7]  Elo -12.4 [-40.5, +15.5]  LLR -0.86 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  160 games  320  W/D/L 93/126/101  penta [11, 38, 67, 36, 8]  Elo -8.7 [-34.8, +17.4]  LLR -0.78 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  180 games  360  W/D/L 104/147/109  penta [11, 42, 78, 39, 10]  Elo -4.8 [-29.2, +19.5]  LLR -0.64 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  200 games  400  W/D/L 116/161/123  penta [14, 46, 83, 47, 10]  Elo -6.1 [-29.5, +17.3]  LLR -0.78 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  220 games  440  W/D/L 124/177/139  penta [16, 54, 89, 51, 10]  Elo -11.8 [-34.3, +10.5]  LLR -1.30 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  240 games  480  W/D/L 130/199/151  penta [17, 60, 100, 53, 10]  Elo -15.2 [-36.3, +5.8]  LLR -1.76 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  260 games  520  W/D/L 140/214/166  penta [20, 65, 107, 57, 11]  Elo -17.4 [-38.0, +3.1]  LLR -2.06 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  280 games  560  W/D/L 156/227/177  penta [21, 68, 115, 63, 13]  Elo -13.0 [-32.9, +6.8]  LLR -1.76 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  300 games  600  W/D/L 170/243/187  penta [21, 73, 122, 70, 14]  Elo -9.8 [-29.0, +9.2]  LLR -1.57 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  320 games  640  W/D/L 185/253/202  penta [24, 78, 126, 75, 17]  Elo -9.2 [-28.2, +9.7]  LLR -1.53 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  340 games  680  W/D/L 194/271/215  penta [25, 84, 136, 77, 18]  Elo -10.7 [-29.0, +7.5]  LLR -1.82 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  360 games  720  W/D/L 207/289/224  penta [25, 88, 145, 83, 19]  Elo -8.2 [-25.8, +9.4]  LLR -1.64 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  380 games  760  W/D/L 215/310/235  penta [26, 94, 153, 88, 19]  Elo -9.1 [-26.2, +7.9]  LLR -1.87 (-2.94, 2.94)  forfeits c/b 0/0
+pairs  400 games  800  W/D/L 234/325/241  penta [26, 98, 156, 97, 23]  Elo -3.0 [-19.9, +13.8]  LLR -1.09 (-2.94, 2.94)  forfeits c/b 0/0
+final: pairs  400 games  800  W/D/L 234/325/241  penta [26, 98, 156, 97, 23]  Elo -3.0 [-19.9, +13.8]  LLR -1.09 (-2.94, 2.94)  forfeits c/b 0/0
+ordered-replay: INCONCLUSIVE; contiguous pairs 400, finished pairs 400
+classic-verdict: INCONCLUSIVE (LLR of all finished pairs; informational, not the decision)
+verdict: INCONCLUSIVE   wall time 2152 s

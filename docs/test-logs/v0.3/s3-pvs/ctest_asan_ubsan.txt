@@ -1,0 +1,11 @@
+Test project /home/user/blackthink/build-asan
+    Start 1: perft
+1/3 Test #1: perft ............................   Passed   16.57 sec
+    Start 2: search
+2/3 Test #2: search ...........................   Passed   45.76 sec
+    Start 3: uci
+3/3 Test #3: uci ..............................   Passed    3.06 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =  65.40 sec

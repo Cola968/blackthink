@@ -1,0 +1,200 @@
+[
+ {
+  "best": "f2e1",
+  "score": "mate 16",
+  "depth": 68,
+  "pos": "zugzwang16",
+  "net": "N4",
+  "nodes": 4000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 1.7
+ },
+ {
+  "best": "f2e1",
+  "score": "mate 16",
+  "depth": 127,
+  "pos": "zugzwang16",
+  "net": "N4",
+  "nodes": 16000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 4.7
+ },
+ {
+  "best": "f2e1",
+  "score": "mate 16",
+  "depth": 127,
+  "pos": "zugzwang16",
+  "net": "N4",
+  "nodes": 64000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 5.4
+ },
+ {
+  "best": "f2e1",
+  "score": "cp 0",
+  "depth": 41,
+  "pos": "zugzwang16",
+  "net": "B1",
+  "nodes": 4000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 2.3
+ },
+ {
+  "best": "f2e1",
+  "score": "mate 16",
+  "depth": 45,
+  "pos": "zugzwang16",
+  "net": "B1",
+  "nodes": 16000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 8.6
+ },
+ {
+  "best": "f2e1",
+  "score": "mate 16",
+  "depth": 65,
+  "pos": "zugzwang16",
+  "net": "B1",
+  "nodes": 64000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 32.5
+ },
+ {
+  "best": "f2e1",
+  "score": "cp 0",
+  "depth": 41,
+  "pos": "zugzwang16",
+  "net": "B2",
+  "nodes": 4000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 1.9
+ },
+ {
+  "best": "f2e1",
+  "score": "mate 16",
+  "depth": 45,
+  "pos": "zugzwang16",
+  "net": "B2",
+  "nodes": 16000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 7.8
+ },
+ {
+  "best": "f2e1",
+  "score": "mate 16",
+  "depth": 65,
+  "pos": "zugzwang16",
+  "net": "B2",
+  "nodes": 64000000,
+  "want": "f2e1",
+  "ok": true,
+  "secs": 28.0
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 345",
+  "depth": 27,
+  "pos": "fine70",
+  "net": "N4",
+  "nodes": 4000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 1.5
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 422",
+  "depth": 30,
+  "pos": "fine70",
+  "net": "N4",
+  "nodes": 16000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 5.6
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 476",
+  "depth": 35,
+  "pos": "fine70",
+  "net": "N4",
+  "nodes": 64000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 21.3
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 456",
+  "depth": 31,
+  "pos": "fine70",
+  "net": "B1",
+  "nodes": 4000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 1.5
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 547",
+  "depth": 32,
+  "pos": "fine70",
+  "net": "B1",
+  "nodes": 16000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 5.4
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 547",
+  "depth": 36,
+  "pos": "fine70",
+  "net": "B1",
+  "nodes": 64000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 21.0
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 536",
+  "depth": 29,
+  "pos": "fine70",
+  "net": "B2",
+  "nodes": 4000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 1.5
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 571",
+  "depth": 37,
+  "pos": "fine70",
+  "net": "B2",
+  "nodes": 16000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 5.3
+ },
+ {
+  "best": "a1b1",
+  "score": "cp 570",
+  "depth": 38,
+  "pos": "fine70",
+  "net": "B2",
+  "nodes": 64000000,
+  "want": "a1b1",
+  "ok": true,
+  "secs": 21.3
+ }
+]

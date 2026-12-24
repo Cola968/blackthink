@@ -1,0 +1,46 @@
+{
+  "status": "PARTIAL_FILTERED_QUARANTINE_ONLY",
+  "training_authorized": false,
+  "archive_name": "Blackthink-GEN17-NearEqual-first10k-quarantine-20261224.zip",
+  "archive_bytes": 2577118,
+  "archive_sha256": "8449028196af0a6bf0686d50ba7ed6c7cd8714e6d17a9b8d4f28600ee93871df",
+  "cohort_sha256": "0a301db32724408613b04ad7cd95bcccc559f0d6305c0c642aa138c33ffa7386",
+  "member_manifest_sha256": "5db2b6f1fd91b4dda6cdd3142045a2f0dedbc999fcf55f81a4eedf188c9f3a79",
+  "parts": [
+    {
+      "name": "Blackthink-GEN17-NearEqual-first10k-quarantine-20261224.zip.part-00",
+      "bytes": 600000,
+      "sha256": "97bccbb65fb865012c2b106f6ecc36d69450ccd5ae4f5c4a64e96983f1eb83b2",
+      "git_blob_sha1": "b7d0ba273178af6ddadbaa1a0664c0244f06d69e"
+    },
+    {
+      "name": "Blackthink-GEN17-NearEqual-first10k-quarantine-20261224.zip.part-01",
+      "bytes": 600000,
+      "sha256": "0238b482f569f969857d5724e864298fb1a183729ff1bbf54faa3798fefa9b97",
+      "git_blob_sha1": "2bf3ac25361eccd3efb8ad0840e3b4eca579f9fb"
+    },
+    {
+      "name": "Blackthink-GEN17-NearEqual-first10k-quarantine-20261224.zip.part-02",
+      "bytes": 600000,
+      "sha256": "e2cf17f24ee6e4851c4dbbe373123ffd4b694957a36eb417fae3864e05d6283e",
+      "git_blob_sha1": "69e8010bf1d9ecafc25f5d8b34af6ee305612a65"
+    },
+    {
+      "name": "Blackthink-GEN17-NearEqual-first10k-quarantine-20261224.zip.part-03",
+      "bytes": 600000,
+      "sha256": "227f7850faaae328f7ced4863acaef6269bad928bfc58a6718385ef736b19728",
+      "git_blob_sha1": "e68a6050d088d08e85a240b2b764de275a620c07"
+    },
+    {
+      "name": "Blackthink-GEN17-NearEqual-first10k-quarantine-20261224.zip.part-04",
+      "bytes": 177118,
+      "sha256": "8d25fc58db13d01449ad2f01374492d914fb723b02769b68389e03b0aefa04bb",
+      "git_blob_sha1": "503cd15a6bfe4e3e45a2c6a89825763c81f5a524"
+    }
+  ],
+  "rows": 10000,
+  "games": 479,
+  "train_candidate": 7848,
+  "devval": 2152,
+  "retrieval": "Concatenate parts in listed order, verify whole archive sha256 and each member SHA256 before reading; all newer match path and missing sealed holdout gates still pending."
+}

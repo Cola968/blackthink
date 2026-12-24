@@ -1,0 +1,83 @@
+{
+  "status": "TECHNICAL_ONLY_NOT_TRAIN_OR_BENCHMARK",
+  "unique_fens": 144,
+  "fresh_selfplay_games": 48,
+  "source_nets": {
+    "Gen13": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+    "N7A": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9"
+  },
+  "fens_sha256": "d3b66b1bdb48d773f8f6d7a1b5cdc44a970e336fd7fc202415a9d73581f4d3ed",
+  "technical_full_path_keys_sha256": "f75a4a1748a0a9fc071f27719ad7a249d6e69acdd9f8c3acdb9141b88daddb6f",
+  "comparisons": {
+    "Gen1310000vs20000": {
+      "nonmate_pairs": 139,
+      "mae_cp": 28.784172661870503,
+      "median_abs_cp": 17.0,
+      "bestmove_disagreement": 22,
+      "sign_opposition": 5
+    },
+    "Gen1320000vs40000": {
+      "nonmate_pairs": 139,
+      "mae_cp": 31.43884892086331,
+      "median_abs_cp": 10.0,
+      "bestmove_disagreement": 17,
+      "sign_opposition": 6
+    },
+    "N7A10000vs20000": {
+      "nonmate_pairs": 139,
+      "mae_cp": 27.705035971223023,
+      "median_abs_cp": 10.0,
+      "bestmove_disagreement": 17,
+      "sign_opposition": 3
+    },
+    "N7A20000vs40000": {
+      "nonmate_pairs": 139,
+      "mae_cp": 40.92086330935252,
+      "median_abs_cp": 10.0,
+      "bestmove_disagreement": 12,
+      "sign_opposition": 5
+    },
+    "net10000": {
+      "nonmate_pairs": 139,
+      "mae_cp": 39.985611510791365,
+      "median_abs_cp": 19.0,
+      "bestmove_disagreement": 42,
+      "sign_opposition": 11
+    },
+    "net20000": {
+      "nonmate_pairs": 139,
+      "mae_cp": 44.92086330935252,
+      "median_abs_cp": 20.0,
+      "bestmove_disagreement": 38,
+      "sign_opposition": 9
+    },
+    "net40000": {
+      "nonmate_pairs": 139,
+      "mae_cp": 53.510791366906474,
+      "median_abs_cp": 20.0,
+      "bestmove_disagreement": 39,
+      "sign_opposition": 6
+    },
+    "hard_net80k": {
+      "nonmate_pairs": 32,
+      "mae_cp": 159.9375,
+      "median_abs_cp": 72.5,
+      "bestmove_disagreement": 15,
+      "sign_opposition": 2
+    }
+  },
+  "actual_total_nodes": 24911828,
+  "hard_positions": 32,
+  "technical_seed_range": [
+    244549000,
+    244549047
+  ],
+  "technical_full_path_unique_keys": 6903,
+  "actual_game_nodes": 16535504,
+  "source_sha256": {
+    "teacher_compare.cpp": "567ba7fd70c49e2d6b85e2b66730a835762474e696c204f40ace8cf17ede871b",
+    "teacher_compare.py": "c50293c72f0d5d6a8b5232b9c6525fce0cb90342a0807d9c3f83bd24bdfd8c8a",
+    "produce_scout_v3.py": "26468ebd72806bef511b35eebfe187b2a63e7bbcce2b11b58aef8e81076c37e9"
+  },
+  "scope": "Technical teacher disagreements, not objective label accuracy nor strength evidence. Reserved FENs and game paths not published; future production excludes all reserve keys."
+}

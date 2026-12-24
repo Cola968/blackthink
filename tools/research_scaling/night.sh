@@ -28,6 +28,7 @@ stage 2-curve
 stage 3-epochs-diversity
 # 2026-12-24 04:20: reordered after the training-length result; the other stages do not fit before the deadline
 stage 9-visits
+stage 10-equal-epochs
 stage 7-v4
 stage 5-warm
 log NIGHT-DONE

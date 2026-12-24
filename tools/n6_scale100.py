@@ -12,6 +12,17 @@ REASONS={'checkmate','stalemate','insufficient','75','50','50claim','threefold',
 STAGES=(3_000_000,5_000_000,10_000_000,25_000_000,50_000_000,100_000_000)
 BITS=np.array([i.bit_count() for i in range(256)],dtype=np.uint8)
 BLOCK=re.compile(r'chunk-(\d{9})$')
+FIXED_PROFILES=('warm40','fixed-low')
+
+def node_budget(a):
+    """Keep legacy campaign receipts identical; low-budget runs must use a new root."""
+    nodes=getattr(a,'nodes',40000)
+    if a.profile=='fixed-low':
+        if not 2000<=nodes<=8000 or a.deep_percent!=0:
+            raise ValueError('fixed-low needs 2000-8000 nodes and no deep sampling')
+    elif nodes!=40000:
+        raise ValueError('non-40k node budgets require the explicit fixed-low profile')
+    return nodes
 
 def save(path,data):
     with path.open('x',encoding='utf-8') as f:
@@ -41,7 +52,7 @@ def cfg(a):
     c=dict(schema='n6-scale100-v1',engine_sha256=sha(a.engine),net_sha256=sha(a.net),
                 seed=a.seed,hash=a.hash,block_games=a.block_games,opening_plies=a.opening,
                 max_plies=a.max_plies,sample_every=a.sample_every,profile=a.profile,
-                deep_percent=a.deep_percent,validation_percent=10,nodes=40000)
+                deep_percent=a.deep_percent,validation_percent=10,nodes=node_budget(a))
     params=teacher_params(getattr(a,'teacher_param',[]))
     if params:c['teacher_params']=params
     return c
@@ -106,8 +117,8 @@ def one(a,c,index):
     cmd=[str(a.engine),'--eval-file',str(a.net),'--btd-dir',str(tmp),'--native-openings',
          '--split-seed',str(c['seed']),'--block-games',str(c['block_games']),
          '--hash',str(c['hash']),'--random-plies',str(c['opening_plies']),'--max-plies',str(c['max_plies']),
-         '--sample-every',str(c['sample_every']),'--nodes','40000']
-    if c['profile']!='warm40':cmd+=['--experimental-soft-profile',c['profile'],'--deep-sample-percent',str(c['deep_percent'])]
+         '--sample-every',str(c['sample_every']),'--nodes',str(c['nodes'])]
+    if c['profile'] not in FIXED_PROFILES:cmd+=['--experimental-soft-profile',c['profile'],'--deep-sample-percent',str(c['deep_percent'])]
     for name,value in c.get('teacher_params',{}).items():cmd+=['--param',f'{name}={value}']
     with (tmp/'worker.log').open('wb') as log:
         subprocess.run(cmd,input=''.join(f'{g}\n' for g in range(first,first+c['block_games'])).encode(),
@@ -124,6 +135,7 @@ def run(a):
     if not(a.execute and a.exclusive_cpu_confirmed and a.owner_approved_datagen):raise ValueError('explicit exclusive execution approval required')
     if a.profile!='warm40' and not a.experimental_profile_confirmed:raise ValueError('experimental profile must be explicitly confirmed, never default')
     if a.raw_train_target>5_000_000 and not a.scale_approved:raise ValueError('above pilot scale requires separate approval after quality/strength gate')
+    node_budget(a)  # Reject incompatible profiles before creating output/locks.
     if not (1<=a.workers<=16 and 1<=a.block_games<=500 and 1<=a.hash<=256 and 0<=a.opening<=24 and 40<=a.max_plies<=512 and 1<=a.sample_every<=20 and 0<=a.deep_percent<=100 and (a.profile not in ('warm40','target40') or a.deep_percent==0) and 0<=a.seed<2**64 and 0<a.raw_train_target<=200_000_000 and a.max_games%a.block_games==0 and 0<a.max_games<=2**32):
         raise ValueError('invalid campaign limits')
     a.root.mkdir(parents=True,exist_ok=True)
@@ -330,10 +342,11 @@ def main():
     q.add_argument('--retention',type=float,default=.65,help='train unique / raw train rows')
     r=sub.add_parser('run')
     for s in ('engine','net','root'):r.add_argument('--'+s,type=lambda x:Path(x).resolve(),required=True)
-    for k,v in [('workers',12),('hash',32),('seed',7),('block-games',64),('opening',8),('max-plies',400),('sample-every',1),('deep-percent',0),('max-games',1000000),('raw-train-target',3000000),('timeout',1800)]:
+    for k,v in [('workers',12),('hash',32),('seed',7),('block-games',64),('opening',8),('max-plies',400),('sample-every',1),('deep-percent',0),('nodes',40000),('max-games',1000000),('raw-train-target',3000000),('timeout',1800)]:
         r.add_argument('--'+k,type=int,default=v)
     r.add_argument('--teacher-param',action='append',default=[])
-    r.add_argument('--profile',choices=('warm40','spike-narrow','spike-predict','spike-yield','spike-rapid','spike-forced','spike-rapid-forced','target40'),default='warm40')
+    r.add_argument('--profile',choices=('warm40','fixed-low','spike-narrow','spike-predict','spike-yield','spike-rapid','spike-forced','spike-rapid-forced','target40'),default='warm40',
+                   help='fixed-low: explicit --nodes 2000..8000, no soft profile/deep sampling; separate campaign root')
     for k in ('execute','exclusive-cpu-confirmed','owner-approved-datagen','experimental-profile-confirmed','scale-approved'):
         r.add_argument('--'+k,action='store_true')
     s=sub.add_parser('pack')
@@ -359,3 +372,4 @@ def main():
         try:replay(a)
         finally:lock.rmdir()
 if __name__=='__main__':main()
+

@@ -1,0 +1,805 @@
+{
+  "digest_u64_sha256": "5aaf9dca2cea2ec742a07c3b606a3ce9b46a4d7a97c0bc8f7a9f09eb27e567a4",
+  "full_path_hits": [
+    {
+      "game_id": "GEN17-SELF-NNUE-244513545",
+      "key": "677b7e3ba2a2fc3b56773c37eb26942d57bb164ffba7aa2f62b099a287739c2b",
+      "ply": 206,
+      "shard": "shard-244512400-1200-20000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244513706",
+      "key": "a616f1b95b52a33c10e1e2e6c2df1b6638afe2d93f491fe861ffbcf3985615c8",
+      "ply": 126,
+      "shard": "shard-244513600-1200-20000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244513728",
+      "key": "69e65c93ef1ea41fb7e67b70b6a1f9e6d493de5abd5d95c395995f35e64a2b0b",
+      "ply": 11,
+      "shard": "shard-244513600-1200-20000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244515746",
+      "key": "583affd31516b31cd2e90fdaf11bc5345fd09466d4fe16d18cd0667c63bac5b2",
+      "ply": 11,
+      "shard": "shard-244514800-1200-20000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244528370",
+      "key": "8ba63ff8fdcfe7524f744269fcaef5aedaa49ea9c7cbd9e7bf815ff0718cf656",
+      "ply": 11,
+      "shard": "shard-244526000-2400-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244530005",
+      "key": "12e73cd10b10a76c0ea348f500986e5b8d5d1092740d2fbe7baaeddbd9121929",
+      "ply": 176,
+      "shard": "shard-244528400-2400-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244548593",
+      "key": "f5998ddd12c30b6b2c007a737a8b5028cbf63229626587c748be4f6863a68734",
+      "ply": 192,
+      "shard": "shard-244547600-1400-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244709944",
+      "key": "8e238188f20dd108bc7ecf19d49b95381ce1135d667354caba0fa3d306e7fbf0",
+      "ply": 12,
+      "shard": "shard-244708880-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244715360",
+      "key": "f50247583c6a1747db5dc65b6c7378f287cffd98cd3dcfcdd56ebc2944b3624b",
+      "ply": 171,
+      "shard": "shard-244714880-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244715360",
+      "key": "653d3832fb97c8e5f664163adccbe4feff63404d3dff8edd14c232c2ab056d2f",
+      "ply": 176,
+      "shard": "shard-244714880-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244719629",
+      "key": "5952be7c3dd878deab9c2d62eca9626d07a91684ef7cc7fbc8ccf1ef6eadb46a",
+      "ply": 11,
+      "shard": "shard-244718480-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244720300",
+      "key": "201a6fc42bf13c264163590a0c00fcce11f212486cc08f07a12e6dc3219508c8",
+      "ply": 206,
+      "shard": "shard-244719680-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244720615",
+      "key": "6756232159df9fa8d45bcef2dc98ca1059b73cf8794cd76ba71fed566008ce1b",
+      "ply": 11,
+      "shard": "shard-244719680-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244723635",
+      "key": "c06315b3994fe60daa2f3cad03a0edf64493d02d5ffe3358c6fdd5ea0a6dc750",
+      "ply": 211,
+      "shard": "shard-244723280-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244723835",
+      "key": "736b7cea7e5f729ca932b9f5a9d6fdcf7c4bd777f556b1b76b704b19279685c9",
+      "ply": 11,
+      "shard": "shard-244723280-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244724724",
+      "key": "d80443014e5024a65bbe0d2a8e92c1f6ed89da05ea7e518c3e7c3df83d0a851f",
+      "ply": 217,
+      "shard": "shard-244724480-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244731342",
+      "key": "4b6ee4396fe6c335a964b1c5183b4ed0a073adfa2646170b6cb58a8064751985",
+      "ply": 111,
+      "shard": "shard-244730480-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244737026",
+      "key": "a62224c2873d638413854dfdb9e9c903e97aac1f8e015c77e895e192cf714c0e",
+      "ply": 116,
+      "shard": "shard-244736480-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244742959",
+      "key": "2cc79e0ff3505c76ea88347227f6237d44501b9d26afbfa13ef9c80a39572727",
+      "ply": 11,
+      "shard": "shard-244742480-1200-40000"
+    },
+    {
+      "game_id": "GEN17-SELF-NNUE-244743502",
+      "key": "369b25d06951d4e84af620248643b0b2294d4a0e12282f3a5b0bb8e1e3f4f7b2",
+      "ply": 12,
+      "shard": "shard-244742480-1200-40000"
+    }
+  ],
+  "note": "Known prior full-path hits must be excluded in V7 strict gate; no immutable source changed. Selected diagnostic positions never intersect known candidate rows.",
+  "reserve_keys_sha256": "5c9b474b58e4c2070298f7042ac7ce71b0f35b9a79f21d082e57dad914981a50",
+  "rows": 1017714,
+  "selected_position_hits": 0,
+  "source": [
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "4f763ddecc77534706e3abae0ab68dc1388dae300494473a5c2297d763ca794d",
+      "rows": 8571,
+      "shard": "shard-244501000-480-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "9a7d49b39c72cb88901f462b4110ae6037d27cec532b32e8bfcebc26f1d2768a",
+      "rows": 8698,
+      "shard": "shard-244501480-480-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "7455dc4925bf7e1d49b2f5920c9189b6a4e170fa8d9facb305f905a0f0ddfdcd",
+      "rows": 8913,
+      "shard": "shard-244501960-480-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "981bad09c9ff294cf4f29fdcba860a16ecacbceb57edb9f5403666d4a91d9fd5",
+      "rows": 21645,
+      "shard": "shard-244502440-1200-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "7cf4c5015e238fb345f6efb1d40ed8cc5b0edba863b28913214302341938fc0a",
+      "rows": 21398,
+      "shard": "shard-244503640-1200-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "b2db24b4553ff56dddcf5d2db62b9762de2ffdb1189befede78876a5536fdbd1",
+      "rows": 20226,
+      "shard": "shard-244510000-1200-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "72c57c311598f4c4f7fe6d22556904493084dc9d4b059bb6f3fda11bc5b414a7",
+      "rows": 20759,
+      "shard": "shard-244511200-1200-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "f0becf0b462e2eaa5237e589b7d805b550f3b7261e1e63f2f28307450729fcbd",
+      "rows": 20855,
+      "shard": "shard-244512400-1200-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 2,
+      "report_sha256": "c49425b3ebea2b210d0bb936bffb9e3fc20e93ccdf3bb1d92b3662c3bf3749cc",
+      "rows": 20418,
+      "shard": "shard-244513600-1200-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "83a4c7b24004fab4f8ada19ff3765b21982d2db60dd712def9f1e582e6daa84c",
+      "rows": 20810,
+      "shard": "shard-244514800-1200-20000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "6f230919cf516f88b056e6a3ad7f304eb67df6ba582dc80421628a9e49c47120",
+      "rows": 9256,
+      "shard": "shard-244520000-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "7e4e1b0a384d8d48126ea4f12a97e3ca565cd5b32a85c8ac63e2aee7c48be58b",
+      "rows": 17008,
+      "shard": "shard-244521200-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "5565b2af6352d0863e43c8979d2ae28715412e42b74a4c6561f6896e3974938e",
+      "rows": 17744,
+      "shard": "shard-244523600-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "77786907110b4571152483c562818788134fd6695f241a5f53f3894795a9e8b0",
+      "rows": 16808,
+      "shard": "shard-244526000-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "3e6807c68dd8e4634507bc32cc26af25af2f69a4c5588e56e0f1e39214611394",
+      "rows": 18006,
+      "shard": "shard-244528400-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "33b0aa2679307d835a4427182ab45eda5341582e9863bf443e8834fdb2df413f",
+      "rows": 17342,
+      "shard": "shard-244530800-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "7a4d60484980d0d63ec741b78f0971d3f8033a2a416976c9459efc5871f903b4",
+      "rows": 17608,
+      "shard": "shard-244533200-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "11b2154b25d930772ffedcb5cda387c0f9458597c369bfc13ff3f0b3b19fce04",
+      "rows": 17893,
+      "shard": "shard-244538000-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "388b91c0427690c20a2619db4af74ddf7ac5a9666dc4a007c34321df61c57b3d",
+      "rows": 17448,
+      "shard": "shard-244542800-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "64883f5c6890d5b490fb2f3ba251525c500ac093e66699b52d589ecd6808e65c",
+      "rows": 17602,
+      "shard": "shard-244545200-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "1f6f8d53cf5c814f62b25c2c8ddecf3e5f62f7c1aa45773514189273f0746ae2",
+      "rows": 10735,
+      "shard": "shard-244547600-1400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "6e9052faf96ed2634e8e0ffbb0af089055d47d9218727a883b484c399f224e6b",
+      "rows": 3443,
+      "shard": "shard-244700000-480-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "5e38d0e444649017406e8dd34645fa9f3bd1838d4a7d495221a80103c996cd85",
+      "rows": 18039,
+      "shard": "shard-244700480-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "c4b648331ecca08e067e5e9c22e64df1db666fc6e7b265c2bbff551dae4096b0",
+      "rows": 17292,
+      "shard": "shard-244702880-2400-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "ca5fd34a45a3aa232c9a723d5fbdfa163e74d8cf1f8642888305696180ac559b",
+      "rows": 8836,
+      "shard": "shard-244707680-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "5269e3cfad96129290cb931ea0fbf1ac5cce63d0534250d28311c569a6656c50",
+      "rows": 8600,
+      "shard": "shard-244708880-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "1f7cc22f85ffc321394b09ae3007228f900a7d18e162af35d998a4189d09315e",
+      "rows": 8544,
+      "shard": "shard-244710080-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "6d0983ede5400c3445da5a41bf0722ee3d41f79ea9b4ce1d0a4b6dac6fc8a077",
+      "rows": 9102,
+      "shard": "shard-244711280-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "125f5b7bc7c4b17da8951e06698db76f0288bbb204014cb6e9bbdc7f273315ca",
+      "rows": 9058,
+      "shard": "shard-244712480-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "3306131d8d7b523042cb8a83a28add1a7f262f11004d79f9bcaff75d9edf7690",
+      "rows": 8662,
+      "shard": "shard-244713680-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 2,
+      "report_sha256": "c6062d4349a3161d00ce3e717ee9d9236b89ed7e4312d2fff9c795d1783dde28",
+      "rows": 8485,
+      "shard": "shard-244714880-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "2d3cba92433087dbda47e59c699067b8e9ca0305db10aee9da1a0a98b012fc93",
+      "rows": 8334,
+      "shard": "shard-244716080-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "f935603367d35e1d3546c306568829f88871f3a1b3baf50cd56aa3db736a5eb4",
+      "rows": 8379,
+      "shard": "shard-244717280-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "11c162d8281af1d4954440c8a94c2ba7d50df5318f40fcf8794c67789b473f86",
+      "rows": 7762,
+      "shard": "shard-244718480-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 2,
+      "report_sha256": "af35b82b7b67e003176492d2be5a6feac436b7abbbdccbef50f5b8bfdc891490",
+      "rows": 8966,
+      "shard": "shard-244719680-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "8f47656b88cd621b3084be323493f112eee200d5ef0651c0f599f08a60c4c6f5",
+      "rows": 8471,
+      "shard": "shard-244720880-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "4f3ec4e123aaac55a0efd6564b640681f9dd653fc92ed4bc4d87c5f65d52f3c2",
+      "rows": 8529,
+      "shard": "shard-244722080-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 2,
+      "report_sha256": "163203d1481562df3d6cd3f9adbeb26657d0322e011147e929dd6872feea4783",
+      "rows": 8758,
+      "shard": "shard-244723280-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "be7ebc3eab8f0b40488fcba5d4439c289a0fc24314b3366b08e59053a478af0e",
+      "rows": 9147,
+      "shard": "shard-244724480-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "4182665af94250a80d74f52dadea1b1e4af98587d9994a404aa981dbf4353ee4",
+      "rows": 8570,
+      "shard": "shard-244725680-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "510eeb8a2a3fb600e92c0adb48d074fbeda4b9dd9682148a4b0b2a6302025b5d",
+      "rows": 9436,
+      "shard": "shard-244726880-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "e25b5a3260f04c267852c7a65fa4fdad54bea207895d57ec15024a9033cd8707",
+      "rows": 8763,
+      "shard": "shard-244728080-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "a3be15ea7d0581ecbe3783b932cc29eef46e57464d3a1baf5a0a1cc7936ea645",
+      "rows": 8813,
+      "shard": "shard-244729280-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "b477e36d438a94f5488164195c96c2e43bebff3ae83a5c51b0070463e0a4772d",
+      "rows": 8679,
+      "shard": "shard-244730480-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "08d782da0963ecf6f782198b18272f32cfcc0a3d342efa609d559657e4ddfa9b",
+      "rows": 8806,
+      "shard": "shard-244731680-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "26ebd86e2b9b52db99f47b472f519f77ee9ff77ef43719f16c2ccb103d6c5120",
+      "rows": 8539,
+      "shard": "shard-244732880-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "e9d73418cc62447e341dd09e22a57bf851c6e0fbc81982eb130a05af68d35cc0",
+      "rows": 8703,
+      "shard": "shard-244734080-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "4c10ad41ed135f37b5abe26c3fb90e69ba52ce94714a3a916b5d0ba1f4e2742a",
+      "rows": 8695,
+      "shard": "shard-244735280-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 1,
+      "report_sha256": "318812e4445a07c8baa5ac28fcee1036bc0be492c56b1bbbd27d2d378edc5cd2",
+      "rows": 8886,
+      "shard": "shard-244736480-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "bd892adb1aaac24cdc08a8b2cbbad3fd4b3633d59f098b05b807f9e7258d2cff",
+      "rows": 8990,
+      "shard": "shard-244737680-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "a26645a96ab68894b76a1a765ea8cb8c1f0140ba4f43b623541a82866b596244",
+      "rows": 8743,
+      "shard": "shard-244738880-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "f5746ef55ac5e0cd489e49f010b6098c6b85d399c06bbaafaae4595513dd4046",
+      "rows": 8540,
+      "shard": "shard-244740080-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "9fa04328ecb55a8518f18ee0c5db8503ea9bf5d59a0598109a4a8a197b038fe1",
+      "rows": 8676,
+      "shard": "shard-244741280-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 2,
+      "report_sha256": "9a7a3888eb292b3c364ba43ba36922c4f9543e3d5663db6fe1e50cfd7d5f976f",
+      "rows": 8684,
+      "shard": "shard-244742480-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "9bd5a2302cfd16f23a916cec54871cc22af3c4a17c290f77f3f5a8a6046b1206",
+      "rows": 8297,
+      "shard": "shard-244743680-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "187babc6e069acf9ded9c8d6443eb6386d97f7c6d635df60342b69e67ea76d6c",
+      "rows": 9071,
+      "shard": "shard-244744880-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "b1fd281751dc9fef22dd8f860e9bc8fa02202d4322632ad985c51ddec3a8007d",
+      "rows": 9013,
+      "shard": "shard-244746080-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "01a49a2ddb40d38c3a9bba292c462997061d49208aea5df3b485fdd8538a49f8",
+      "rows": 8975,
+      "shard": "shard-244747280-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "96bc923d499e0944cf42d077b42d2c27e42a3dd7820cff9dbfb102359bb6f38b",
+      "rows": 9345,
+      "shard": "shard-244748480-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "b6509221c9fc4d22f42b9db57c72436156c1a89ea0f724c11ccc12564a2b765b",
+      "rows": 8425,
+      "shard": "shard-244749680-1200-40000"
+    },
+    {
+      "after_pin": false,
+      "hits": 0,
+      "report_sha256": "9742eb522339f7ba9fa62b1e34ad5eae2fdf3bb1be4652437bc09ef9898466c9",
+      "rows": 9187,
+      "shard": "shard-244750880-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "e2303940544ce0c661095731edb663e5f5faa08f064896f5b165f27212ee5bc9",
+      "rows": 8724,
+      "shard": "shard-244752080-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "79dd26521ca1ba5d392cfba0419f2f001402681911c972d6acc86eb29717d077",
+      "rows": 8649,
+      "shard": "shard-244753280-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "cf0c977176dfd03a342d6b57aee21e2ec32f0a0eee633eab04442b0393a3c376",
+      "rows": 9483,
+      "shard": "shard-244754480-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "975e2f84f3273aa6be968675e039262c5191800ef47864f367657c123c60e2ee",
+      "rows": 8685,
+      "shard": "shard-244755680-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "efbfdc846606302529a0f454a2fff2f7b107557a8d128e3682667dba11dedb61",
+      "rows": 9050,
+      "shard": "shard-244756880-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "a2aba8143b0ddcf47ee38329960a682fb04e4eb55eab9c228266d066e6a99616",
+      "rows": 7870,
+      "shard": "shard-244758080-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "32c9a9e6ee4a6c1e0656f43241aed397901f080a4804c5315a963a5774097ce9",
+      "rows": 8585,
+      "shard": "shard-244759280-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "f44a1b4acea1f2d19b40ec52c17b2c3f111599c5cf3a5819411539541dbb8e29",
+      "rows": 9436,
+      "shard": "shard-244760480-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "4b0904dfa19bdde72b68aa94688b73da82b3fa318a93c6c437b243839f07909d",
+      "rows": 8448,
+      "shard": "shard-244761680-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "f0a4e1f50e1a2435fb5b4fe694111c4bbe4827ab8546b8012ef525f2856653af",
+      "rows": 9158,
+      "shard": "shard-244762880-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "94f8ca22c820dd9263cafc4b283244823054158271970ab0285e4c2ca6aadf1c",
+      "rows": 8558,
+      "shard": "shard-244764080-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "2d592cdd06a1c88db1ae42c83b41cd791ce5b9385cd1efa3f5ef3c615fe8930b",
+      "rows": 8488,
+      "shard": "shard-244765280-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "3d8ef749af048cc471c1ef303eafd9429d58c13e659de98a529a6b8d6829e724",
+      "rows": 8400,
+      "shard": "shard-244766480-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "42a588e3d605310b234854b79f3c80df52572c60e8b9a7c56f0f07e699a68aa6",
+      "rows": 9162,
+      "shard": "shard-244767680-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "3a4cf883f5fe8282c9fd2e98cdd0086b17cd2cc187a91732367c87a72b080b8f",
+      "rows": 8340,
+      "shard": "shard-244768880-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "5cc83dca6ffd0347c39caf524421287b1e02a36bea32e7aebc53d582b501569c",
+      "rows": 9233,
+      "shard": "shard-244770080-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "7082d064b700d2d51dab24a94d3a5cf3a2d499cfe091874e2d4884cf8ed8c8df",
+      "rows": 9087,
+      "shard": "shard-244771280-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "78cd4b1e7a0213f736415ba2420c50c41d4a7e7ca2f3d29a439f6b5b90153215",
+      "rows": 8279,
+      "shard": "shard-244772480-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "3c21c8cc7fb4db81d94e8b4d732666f4aef6f85fc2d33b523947abab300f8e28",
+      "rows": 8850,
+      "shard": "shard-244773680-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "894265bf3e7194f77254c1db7019cee6feb8a660e3005b715dfddc1a2b7c81c6",
+      "rows": 8928,
+      "shard": "shard-244774880-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "03de71517cbaddd83724b0f1791ca6c2b878993212fd5f45880dfceeb8385b1d",
+      "rows": 9005,
+      "shard": "shard-244776080-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "8dd11ad40e86d419c36186ec68ada3e7225c4bf51b85dce69363d94919d92a23",
+      "rows": 8454,
+      "shard": "shard-244777280-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "9037c58214c8035e7691de731b84510720afbe3015ef50bee75d8fa8562770c6",
+      "rows": 8884,
+      "shard": "shard-244778480-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "f1f4968df576b77471405b60ca293b0978e6d0496e40348d5c26c9a4d0dd083f",
+      "rows": 8370,
+      "shard": "shard-244779680-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "470395e0fda9c194585bf8f17caaae59624bfde8f8f5c84068c326155c288bfb",
+      "rows": 8997,
+      "shard": "shard-244780880-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "9c386cbb23b2f34bdf3299c9dec456262ba659d1c126ed6fff17cc33dc1c0d4f",
+      "rows": 8159,
+      "shard": "shard-244782080-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "d2a2444c947948c46d072449408b042612576e37e70d9b591558b04626766bdb",
+      "rows": 8562,
+      "shard": "shard-244783280-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "8a354d814338f73161dbd943487df989ec42f3955b6c25d8673524ad116916e3",
+      "rows": 9143,
+      "shard": "shard-244784480-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "2d8b094fadb843fa4afd8d36d3653bc49e467751376ea272865b325f05d26470",
+      "rows": 9297,
+      "shard": "shard-244785680-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "1673b18c6c2497465cbd1edd0e5ad51aff74a8f4686509e7a5c0b28a3615adc7",
+      "rows": 8406,
+      "shard": "shard-244786880-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "023354c003dde3b3db65f5157345ca7ea694bc2a4c5f1d746a352d1320d50e67",
+      "rows": 8615,
+      "shard": "shard-244788080-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "8acd52c489db744fac07ddc885f4006e2c5dc8bb33599b81f1550646e63109b3",
+      "rows": 8468,
+      "shard": "shard-244789280-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "b1030d8c6b8682253713a6ba629e62c27cc3ccf131feabcac6f45ab83905f566",
+      "rows": 8070,
+      "shard": "shard-244790480-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "b177bf151f8d68f17543e0cffb1486e35bc227ab841362201384a95653c77e85",
+      "rows": 9276,
+      "shard": "shard-244791680-1200-40000"
+    },
+    {
+      "after_pin": true,
+      "hits": 0,
+      "report_sha256": "25f55f3293db81c79489b8f7408cf9f1d85e84d3be14094893079b0b1995e2da",
+      "rows": 8609,
+      "shard": "shard-244792880-1200-40000"
+    }
+  ],
+  "status": "TECHNICAL_RESERVE_AUDIT_ONLY",
+  "training_authorized": false
+}

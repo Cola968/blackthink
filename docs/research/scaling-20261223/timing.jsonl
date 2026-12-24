@@ -34,3 +34,20 @@
 {"kind": "match", "name": "n500-vs-n250-5000-s1", "seconds": 176.5}
 {"kind": "match", "name": "n500-vs-n250-5000-s2", "seconds": 164.1}
 {"kind": "match", "name": "n500-vs-n250-5000-s3", "seconds": 168.9}
+{"kind": "train", "name": "n1000-v4m-s1", "seconds": 172.4, "rows": 1000000, "epochs": 4, "visits": 4000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v4m-s2", "seconds": 173.3, "rows": 1000000, "epochs": 4, "visits": 4000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v4m-s3", "seconds": 182.1, "rows": 1000000, "epochs": 4, "visits": 4000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v64m-s1", "seconds": 2812.1, "rows": 1000000, "epochs": 64, "visits": 64000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v64m-s2", "seconds": 2851.2, "rows": 1000000, "epochs": 64, "visits": 64000000, "hidden": 512}
+{"kind": "train", "name": "dense500-s1", "seconds": 777.8, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "dense500-s2", "seconds": 642.8, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "dense500-s3", "seconds": 731.4, "rows": 500000, "epochs": 32, "visits": 16000000, "hidden": 512}
+{"kind": "train", "name": "n1000-v64m-s3", "seconds": 2646.4, "rows": 1000000, "epochs": 64, "visits": 64000000, "hidden": 512}
+{"kind": "match", "name": "n1000-vs-n1000-v4m-5000-s1", "seconds": 174.4}
+{"kind": "match", "name": "n1000-vs-n1000-v4m-5000-s2", "seconds": 168.9}
+{"kind": "match", "name": "n1000-vs-n1000-v4m-5000-s3", "seconds": 160.5}
+{"kind": "match", "name": "n1000-v64m-vs-n1000-5000-s1", "seconds": 182.4}
+{"kind": "match", "name": "n1000-v64m-vs-n1000-5000-s2", "seconds": 180.0}
+{"kind": "match", "name": "n1000-v64m-vs-n1000-5000-s3", "seconds": 167.7}
+{"kind": "match", "name": "n500-vs-dense500-5000-s1", "seconds": 153.8}
+{"kind": "match", "name": "n500-vs-dense500-5000-s2", "seconds": 167.2}

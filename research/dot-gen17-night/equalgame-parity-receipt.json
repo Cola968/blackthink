@@ -1,0 +1,236 @@
+{
+  "status": "INDEPENDENT_TEACHER_GAME_MOVE_SEPARATION",
+  "identical_transcripts": true,
+  "games": 24,
+  "driver_source_sha256": "4af2f7f7088887ba66b6fac512d8c77bf235202a9011f09ac0d55bfbfd2523bc",
+  "driver_binary_sha256": "ad4b2bb1d72fb16ba1832d981d36f94f24fc1a1d2bda9f8101e93316867e0ba1",
+  "control_source_sha256": "02dad26f32e4f43951934761a3cdd8f88e713218de0ffdfecbc30b2be8f051bd",
+  "control_binary_sha256": "eab7d1d3b5b8b2530b15bfa41bcb3a0db5288a37431ce37272b52da470388991",
+  "network_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "equal_game_nodes": 2500,
+  "teacher_nodes": 20000,
+  "raw_teacher_sha256": "21cd1eff2f73fa922e1fb8f2d1c40f861d41552fa87ee83b9285ee7c5bed5f8a",
+  "raw_control_sha256": "83e9a5f69dd0774efd4fcd5dc83d7dacb696a1d99e1733d42ead945656165e7a",
+  "technical_paths_sha256": "dece011c52766e895139791df890adcd089d708dba9948cc56238298bfc89ba8",
+  "technical_seeds": [
+    244503648,
+    244503649,
+    244503650,
+    244503651,
+    244503652,
+    244503653,
+    244503654,
+    244503655,
+    244503656,
+    244503657,
+    244503658,
+    244503659,
+    244503640,
+    244503641,
+    244503642,
+    244503643,
+    244503644,
+    244503645,
+    244503646,
+    244503647,
+    244503660,
+    244503661,
+    244503662,
+    244503663
+  ],
+  "teacher_chosen_move_disagreements": 235,
+  "rows": [
+    {
+      "seed": 244503648,
+      "length": 11,
+      "plies": 186,
+      "game_nodes": 433134,
+      "teacher_nodes": 700000,
+      "sample_disagrees": 14
+    },
+    {
+      "seed": 244503649,
+      "length": 11,
+      "plies": 166,
+      "game_nodes": 383136,
+      "teacher_nodes": 620000,
+      "sample_disagrees": 9
+    },
+    {
+      "seed": 244503650,
+      "length": 11,
+      "plies": 156,
+      "game_nodes": 358135,
+      "teacher_nodes": 580000,
+      "sample_disagrees": 11
+    },
+    {
+      "seed": 244503651,
+      "length": 11,
+      "plies": 73,
+      "game_nodes": 155000,
+      "teacher_nodes": 260000,
+      "sample_disagrees": 4
+    },
+    {
+      "seed": 244503652,
+      "length": 11,
+      "plies": 146,
+      "game_nodes": 333333,
+      "teacher_nodes": 540000,
+      "sample_disagrees": 10
+    },
+    {
+      "seed": 244503653,
+      "length": 11,
+      "plies": 158,
+      "game_nodes": 363134,
+      "teacher_nodes": 580386,
+      "sample_disagrees": 9
+    },
+    {
+      "seed": 244503654,
+      "length": 11,
+      "plies": 186,
+      "game_nodes": 437500,
+      "teacher_nodes": 700000,
+      "sample_disagrees": 14
+    },
+    {
+      "seed": 244503655,
+      "length": 11,
+      "plies": 184,
+      "game_nodes": 428134,
+      "teacher_nodes": 687301,
+      "sample_disagrees": 15
+    },
+    {
+      "seed": 244503656,
+      "length": 11,
+      "plies": 12,
+      "game_nodes": 275,
+      "teacher_nodes": 275,
+      "sample_disagrees": 0
+    },
+    {
+      "seed": 244503657,
+      "length": 11,
+      "plies": 132,
+      "game_nodes": 298331,
+      "teacher_nodes": 480271,
+      "sample_disagrees": 8
+    },
+    {
+      "seed": 244503658,
+      "length": 11,
+      "plies": 90,
+      "game_nodes": 194172,
+      "teacher_nodes": 317805,
+      "sample_disagrees": 6
+    },
+    {
+      "seed": 244503659,
+      "length": 11,
+      "plies": 142,
+      "game_nodes": 327500,
+      "teacher_nodes": 540000,
+      "sample_disagrees": 7
+    },
+    {
+      "seed": 244503640,
+      "length": 12,
+      "plies": 182,
+      "game_nodes": 420831,
+      "teacher_nodes": 680000,
+      "sample_disagrees": 11
+    },
+    {
+      "seed": 244503641,
+      "length": 12,
+      "plies": 186,
+      "game_nodes": 430634,
+      "teacher_nodes": 700000,
+      "sample_disagrees": 8
+    },
+    {
+      "seed": 244503642,
+      "length": 12,
+      "plies": 175,
+      "game_nodes": 403350,
+      "teacher_nodes": 648221,
+      "sample_disagrees": 8
+    },
+    {
+      "seed": 244503643,
+      "length": 12,
+      "plies": 218,
+      "game_nodes": 510634,
+      "teacher_nodes": 820259,
+      "sample_disagrees": 10
+    },
+    {
+      "seed": 244503644,
+      "length": 12,
+      "plies": 122,
+      "game_nodes": 271075,
+      "teacher_nodes": 440000,
+      "sample_disagrees": 11
+    },
+    {
+      "seed": 244503645,
+      "length": 12,
+      "plies": 147,
+      "game_nodes": 333135,
+      "teacher_nodes": 540000,
+      "sample_disagrees": 8
+    },
+    {
+      "seed": 244503646,
+      "length": 12,
+      "plies": 208,
+      "game_nodes": 485635,
+      "teacher_nodes": 780254,
+      "sample_disagrees": 17
+    },
+    {
+      "seed": 244503647,
+      "length": 12,
+      "plies": 127,
+      "game_nodes": 285219,
+      "teacher_nodes": 460000,
+      "sample_disagrees": 10
+    },
+    {
+      "seed": 244503660,
+      "length": 12,
+      "plies": 127,
+      "game_nodes": 283555,
+      "teacher_nodes": 460000,
+      "sample_disagrees": 9
+    },
+    {
+      "seed": 244503661,
+      "length": 12,
+      "plies": 223,
+      "game_nodes": 527500,
+      "teacher_nodes": 860000,
+      "sample_disagrees": 17
+    },
+    {
+      "seed": 244503662,
+      "length": 12,
+      "plies": 156,
+      "game_nodes": 360000,
+      "teacher_nodes": 580000,
+      "sample_disagrees": 10
+    },
+    {
+      "seed": 244503663,
+      "length": 12,
+      "plies": 161,
+      "game_nodes": 368350,
+      "teacher_nodes": 600000,
+      "sample_disagrees": 9
+    }
+  ]
+}

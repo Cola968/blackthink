@@ -1,0 +1,91 @@
+def gate(z):
+ global hm
+ import train_dot_autoextract as dot,train_night as core,holdout_manifest as hm
+ need(not list(Path('/dev').glob('nvidia[0-9]*')) and chess.__version__=='1.11.2' and sha(HERE/'holdout_manifest.py')==HM,'CPU/source prerequisite')
+ ss=[p.parent for p in ROOT.rglob('SOURCE_MANIFEST.json') if p.is_file() and sha(p)==SM and all((p.parent/f).is_file() and sha(p.parent/f)==h for f,h in read(p)['sha256'].items())];need(bool(ss) and all(read(p/'SOURCE_MANIFEST.json')['ref']==C for p in ss),'source missing')
+ sys.path.insert(0,str(ss[0]/'tools'));import nnue_pack as pk,nnue_data as nd
+ T,G,S,A,B='4d10d7a44606566270f8cad1f99a906ffc5acb316b322c93e145ba6262d5a252','13f79d688333c99667d94ec595c27062a62f642e4175f3d05011dac90ee0c619','5ec4adb10d305158c99e422b2f1d91f9f9f92ae75ab72755c0331c862fded17e','ba945a58ab977109bfe08e98af5c759dad0e8a58833b5f13f30ec0ea41326ef9','92de2e045449a3ffd6de4af83fc950351b28c2e7a5b339d05b5065fa8f0082fe'
+ need(z.training_sha==T and z.seed==244410069 and z.nodes==5000 and not z.movetime_ms,'frozen comparison settings')
+ t=one('TRAINING_RECEIPT.json',T);d=t.parent;r=read(t);q=read(d/'GATE_RECEIPT.json');b=read(d/'SOURCE_BUNDLE.json');counts={'train':1000000,'validation':3612};cfg=q['config'];sel=b['selection']
+ need(sha(d/'GATE_RECEIPT.json')==r['gate_sha256']==G and sha(d/'SOURCE_BUNDLE.json')==q['source_bundle_sha256']==S and q['pack_A_sha256']==A and q['pack_B_sha256']==B and q['selection']==sel and q['row_counts']==counts and q['input_kind']=='DOT_COMPACT_ARCHIVE_PAIR_HASH_NESTED' and q['status']=='GATE_PASS_RESEARCH_NOT_TRAINED' and q['research_only'] and not q['production_promotion'] and q['no_champion'] and q['local_holdout_missing']==8 and q['cross_cloud_join_pending'] and q['source_commit']==C and q['source_manifest_sha256']==SM and q['known_overlap']==q['global_canonical_duplicates']==0 and q['game_disjoint'],'frozen gate')
+ need(r['status']=='RESEARCH_PAIR_Q3_PASSED_NO_ELO' and r['research_only'] and not r['champion_promotion'] and r['comparison_engine_commit']==MAX and r['engine_source_archive_sha256']==MAXZIP and r['engine_source_manifest_sha256']==MAXMAN and r['fixture_count']==70 and cfg==r['config'] and all(cfg[k]==v for k,v in dict(hidden=512,arch='BT-A3',seed=69,epochs=12,batch=4096,lr=.001,lr_final_ratio=.1,weight_decay=0,wdl_lambda=0,qat=True).items()) and r['steps_per_arm']==2928,'frozen train recipe')
+ def mat(path,m):
+  need(pk.verify_pack(path)['rows']==m['rows'],'pack verification');a={}
+  for f in m['files']:
+   p=path/f['file'];need(sha(p)==f['sha256'] and p.stat().st_size==32*f['rows'],'shard hash');a[f['file']]=np.fromfile(p,np.uint8).reshape(-1,32)
+  return a
+ def keys(a):return np.concatenate([hm.canon_digests(*hm.record_boards(a[i:i+32768])) for i in range(0,len(a),32768)])
+ def full(a):return sum((dot.full_keys(hm,a[i:i+32768]) for i in range(0,len(a),32768)),[])
+ nets=[];ms=[];packs=[]
+ for name,pdir,h in [('A_original','pack-original',A),('B_uniform40k','pack-uniform40k',B)]:
+  a=r['arms'][name];run=d/name;net=run/'candidate-final.bnn';rep=run/'export-report.json';m=d/pdir/'manifest.json'
+  need(sha(m)==h and a['q3_pass'] and a['export_returncode']==0 and a['steps']==2928 and a['crosscheck']=={'positions':70,'mismatches':0} and a['fidelity_max_abs_cp']<=1.1 and sha(net)==a['candidate_bnn_sha256'] and sha(rep)==a['export_report_sha256'] and sha(run/'checkpoint.pt')==a['checkpoint_sha256'],'Q3 arm')
+  e=read(rep);need(e['file_sha256']==sha(net) and e['trained_steps']==2928 and e['pack_manifest_sha256']==h and e['q3_gates']['Q3_FID_max_abs_cp_le_1.1'] and e['engine_cross_check']=={'positions':70,'mismatches':0},'export parity')
+  m=read(m);need(m['rows']==counts and m['source_manifest_sha256']==S,'pack source');ms.append(m);packs.append(mat(d/pdir,m));nets.append(net)
+ need(sha(nets[0])!=sha(nets[1]),'different nets');need([(f['file'],f['split'],f['rows']) for f in ms[0]['files']]==[(f['file'],f['split'],f['rows']) for f in ms[1]['files']],'file layout')
+ splitkeys={s:[] for s in counts};games={s:set() for s in counts};fkeys={}
+ for f in ms[0]['files']:
+  n=f['file'];s=f['split'];a,c=packs[0][n],packs[1][n];need(np.array_equal(a[:,:24],c[:,:24]) and np.array_equal(a[:,26:],c[:,26:]) and (s=='train' or np.array_equal(a,c)),'A/B byte parity');k=keys(a);splitkeys[s].append(k);games[s].update(map(int,np.frombuffer(a[:,28:].copy().tobytes(),'<u4')))
+  if s=='train':fkeys[n]=full(a)
+ train,val=(np.sort(np.concatenate(splitkeys[s])) for s in ('train','validation'));used=np.union1d(train,val);need(len(train)==1000000 and len(val)==3612 and len(used)==1003612 and not games['train']&games['validation'],'canonical/game split')
+ arcs=b['dot_archives'];need(arcs==q['dot_archives'] and len(arcs)==3 and [x['report_sha256'] for x in arcs]==['645ba0c9a2a3709b097587215b3aad7ee55bacfebf7b461ca70222408d181368','dad6401676ba30343b9ee83bce48203e6aa6f072759b18be8ce0668aba40df02','ea505fa1bb42888e0e335ccc6192facbf76a945d54e9e047bc956c3b9fbcb7df'],'source pins')
+ raw={};shards={};incoming=[];valgames=set();rawval=[]
+ for i,h in enumerate(arcs):
+  hits=[p for p in ROOT.rglob('REPORT.json') if p.is_file() and sha(p)==h['report_sha256']];need(len(hits)<=1,'raw report ambiguous')
+  if hits:a=hits[0].parent
+  else:a=TEMP/f'raw-archive-{i}';dot.safe_extract(one(h['name'],h['sha256']),a)
+  p=a/'REPORT.json';need(sha(p)==h['report_sha256'],'raw report exact');x=read(p);need(sha(a/'SOURCE.json')==h['source_sha256'] and sha(a/'rows-ledger.jsonl')==x['rows_ledger_sha256']==h['ledger_sha256'] and x['status']=='PARTIALLY_FILTERED_RESEARCH_ONLY' and not x['train_authorization'],'raw source hashes')
+  need(sha(a/'pack-A/manifest.json')==x['pack_A_sha256']==h['pack_A_sha256'] and sha(a/'pack-B/manifest.json')==x['pack_B_sha256']==h['pack_B_sha256'],'raw manifest hashes');m=read(a/'pack-A/manifest.json');mm=read(a/'pack-B/manifest.json');need(m['rows']==mm['rows']==x['rows'] and m['source_manifest_sha256']==mm['source_manifest_sha256']==h['source_sha256'],'raw source relation')
+  u,v=mat(a/'pack-A',m),mat(a/'pack-B',mm);raw[i]=(u,v)
+  for sr in x['sources']:need(sr['shard_id'] not in shards,'duplicate source');shards[sr['shard_id']]=i
+  for f in m['files']:
+   n=f['file'];k=keys(u[n]);incoming.append(k)
+   if f['split']=='validation':rawval.append(k);valgames.update(map(int,np.frombuffer(u[n][:,28:].copy().tobytes(),'<u4')))
+ incoming=np.unique(np.concatenate(incoming));rv=np.unique(np.concatenate(rawval));need(len(incoming)==1525729 and not sorted_has(train,rv) and not games['train']&valgames,'raw canonical/split guard')
+ lp=d/'MERGED_TRAIN_LEDGER.jsonl';need(sha(lp)==q['retained_train_ledger_sha256']==b['retained_ledger_sha256'],'merged ledger pin');seen=set();ranks=[]
+ for x in jsonlines(lp):
+  f,j=x['file'],x['row'];k=x['network_symmetry_sha256'];need((f,j) not in seen and f in fkeys and 0<=j<len(fkeys[f]) and fkeys[f][j]==k and x['split']=='train','ledger coverage');seen.add((f,j))
+  u,v=raw[shards[x['source_shard']]];a,c=packs[0][f][j],packs[1][f][j];sf,sj=x['source_file'],x['source_row'];need(np.array_equal(a,u[sf][sj]) and np.array_equal(c,v[sf][sj]) and int.from_bytes(a[28:32],'little')==x['game_id'] and int.from_bytes(a[24:26],'little',signed=True)==x['original_score_cp'] and int.from_bytes(c[24:26],'little',signed=True)==x['teacher_score_cp'] and int.from_bytes(bytes.fromhex(k)[:8],'little')==int(x['canonical_u64']),'exact raw A/B row')
+  ranks.append((hashlib.sha256(b'BT-SCALE-20261224-v1:'+bytes.fromhex(k)).digest(),bytes.fromhex(k)))
+ need(len(seen)==1000000,'ledger full coverage');ranks.sort();need(hashlib.sha256(b''.join(k for _,k in ranks)).hexdigest()==sel['target_rank_order_sha256'] and hashlib.sha256(b''.join(k for _,k in ranks[:500000])).hexdigest()==sel['nested500k_rank_order_sha256'] and ranks[-1][0].hex()==sel['rank_cutoff'],'selection rank commitment')
+ historical,prior=core.known(np,hm);need(not sorted_has(used,historical) and not sorted_has(train,prior),'historical/prior overlap')
+ prior9=sel['prior_match_sha256s'];need(prior9==q['common_validation']['all_prior_match_pins'] and len(prior9)==9,'frozen prior list');old=set(map(int,dot.old_match_keys()))
+ def paths(h):
+  p=one('SUMMARY.json',h);su=read(p);pl=su['plan'];need(su['status']=='COMPLETE' and su['research_only'] and not su['production_promotion'] and pl['opening_seed']!=244420069,'earlier test')
+  out=set();buffers=[];sides=[]
+  def drain():
+   if buffers:out.update(map(int,hm.canon_digests(np.array(buffers,np.uint8),np.array(sides,np.uint8))));buffers.clear();sides.clear()
+  def add(b):
+   c,t=hm.fen_board(b.board_fen(),'w' if b.turn else 'b');buffers.append(c);sides.append(t)
+   if len(buffers)>=8192:drain()
+  op=p.parent/'openings.tsv';need(sha(op)==pl['opening_sha256'],'opening hash')
+  for l in op.read_text().splitlines():
+   f,o=l.split('\t',1);b=chess.Board();add(b)
+   for u in o.split():b.push_uci(u);add(b)
+   need(b.board_fen()==chess.Board(f).board_fen(),'opening replay')
+  for w in range(pl['workers']):
+   f=p.parent/f'worker-{w}.moves.tsv';need(sha(f)==su['raw_artifact_sha256'][f.name],'move hash')
+   with f.open() as fd:
+    for row in csv.DictReader(fd,delimiter='\t'):
+     b=chess.Board(row['fen']);add(b);seq=row['pv'].split() if row['pv'] else [row['move']];need(seq[0]==row['move'],'PV root')
+     for u in seq:b.push_uci(u);add(b)
+  drain();return out
+ # Producer includes initial board in each opening path, unlike legacy helper.
+ old.add(h64(chess.Board()))
+ for h in prior9:old.update(paths(h))
+ mk=np.array(sorted(old),dtype='<u8');need(len(mk)==q['known_previous_match_union'] and not sorted_has(used,mk),'pretraining test overlap');vf,vk,vg,vb,vr=dot.verify_common_val(pk,nd,hm)
+ va=[]
+ for p,f in vf:
+  a=np.fromfile(p,np.uint8).reshape(-1,32);k=keys(a);va.append(a[~np.isin(k,mk)])
+ need(np.array_equal(np.concatenate(va),np.concatenate([packs[0][f['file']] for f in ms[0]['files'] if f['split']=='validation'])) and len(np.concatenate(va))==3612,'exact common validation filtered')
+ post=set()
+ for h in z.prior_match_sha:need(h not in prior9,'duplicate postfreeze');post.update(paths(h))
+ post=np.array(sorted(post-old),dtype='<u8');pt=int(np.intersect1d(train,post).size);pv=int(np.intersect1d(val,post).size)
+ # Complete old campaign inventory as start exclusion (not a claim of full cross-cloud dedup).
+ p=one('CAMPAIGN_STATUS.json','67faaac7e99a50812e1c6993765421aa1320a732db8693ae66f3e20f5bc2eb23');kg=[]
+ for mm in p.parent.rglob('manifest.json'):
+  if mm.parent.name!='pack-original' or not mm.parent.parent.name.startswith('shard-'):continue
+  rr=mm.parent.parent/'RECEIPT.json';need(sha(rr) in json.dumps(read(p)) and sha(mm)==read(rr)['sha256'][str(mm.relative_to(rr.parent))],'campaign shard pin');kg.extend(keys_pack(mm.parent,read(mm),hm).values())
+ kg=np.unique(np.concatenate(kg));need(len(kg)==102054,'campaign count')
+ prior_dot=np.fromfile(HERE/'dot-prior.u64','<u8');need(len(prior_dot)==14126,'prior Dot keys');ex=np.unique(np.concatenate([historical,prior,incoming,kg,mk,post,prior_dot,used,vk]))
+ return nets,train,val,ex,{'train_receipt_sha256':T,'gate_receipt_sha256':G,'training_networks':[sha(n) for n in nets],'pack_manifest_hashes':[A,B],'row_counts':counts,'source_rows_independently_mapped':1003612,'frozen_prior_match_keys':len(mk),'previous_match_train_overlap':0,'previous_match_devval_overlap':0,'postfreeze_match_train_overlap_diagnostic':pt,'postfreeze_match_validation_overlap_diagnostic':pv,'source_bundle_sha256':S,'selection':sel,'missing_local_holdouts':8,'cross_cloud_join_pending':True,'research_only':True,'production_promotion':False}

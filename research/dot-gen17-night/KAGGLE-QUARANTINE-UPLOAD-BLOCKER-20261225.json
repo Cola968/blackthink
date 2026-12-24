@@ -1,0 +1,16 @@
+{
+  "bytes": 42509534,
+  "intended_destination": "owner-only private Kaggle dataset; no sharing or training",
+  "library_readback_exact": true,
+  "next": "Hold in private Library. Seek explicit owner permission for this precise payload and destination when awake, after actual strict match path receipts are available if still needed. Do not retry until approved; continue unaffected CPU research.",
+  "payload": [
+    "256297 realized-only quarantine source package",
+    "V7 exact trainer and portable Q3 code/engine with static technical reserve digests",
+    "exact recovered Gen13-c0 BNN"
+  ],
+  "private_library_file_id": "libfile_b84530f797708191a0fff878379a2dee",
+  "review_rejection": "External Kaggle upload of this specific private research data/code/weights payload requires explicit owner authorization. File chooser action rejected; no retry or alternate execution.",
+  "status": "UPLOAD_BLOCKED_NO_KAGGLE_DATASET_CREATED",
+  "training_authorized": false,
+  "zip_sha256": "166667a85420c6cd3f105d3a4e400e74a556ca7170df165883b4dccbf94b89d7"
+}

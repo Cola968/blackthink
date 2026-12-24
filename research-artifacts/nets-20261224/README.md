@@ -14,3 +14,5 @@ Owner approved this backup to the private repository. Do not publish.
   - against 2M rows at 16 epochs: +65.2 [+50.7, +80.1], 800 pairs
   - no time-control test and no test against the champion net yet.
 - Caveat: paths inside manifests and reports point to the temporary cloud container.
+
+Added 2026-12-24 18:30 UTC: n8000-e8 seeds 1,2 (8 M rows, 8 epochs, classical 2k teacher, cold start; +83 [+69,+97] against n4000-v64m at 5000 nodes; external interim about 2830, see CALIBRATION-GAP). checkpoint.pt is the training checkpoint. RESEARCH_ONLY.

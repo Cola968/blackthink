@@ -1,0 +1,45 @@
+{
+  "metrics": {
+    "2500": {
+      "WDLsat_pct": 72.93,
+      "classic_abs_ge800_pct": 7.91,
+      "mate": 5,
+      "mean_abs_WDL": 778.8,
+      "mean_abs_classic": 296.4,
+      "mean_abs_raw_CP": 402.3,
+      "rawsat_pct": 0.91,
+      "rows": 32628
+    },
+    "5000": {
+      "WDLsat_pct": 73.29,
+      "classic_abs_ge800_pct": 7.91,
+      "mate": 15,
+      "mean_abs_WDL": 780.6,
+      "mean_abs_classic": 296.4,
+      "mean_abs_raw_CP": 406.6,
+      "rawsat_pct": 0.94,
+      "rows": 32628
+    },
+    "10000": {
+      "WDLsat_pct": 73.53,
+      "classic_abs_ge800_pct": 7.91,
+      "mate": 29,
+      "mean_abs_WDL": 782.4,
+      "mean_abs_classic": 296.4,
+      "mean_abs_raw_CP": 411.9,
+      "rawsat_pct": 1.0,
+      "rows": 32628
+    },
+    "20000": {
+      "WDLsat_pct": 73.72,
+      "classic_abs_ge800_pct": 7.91,
+      "mate": 55,
+      "mean_abs_WDL": 784.3,
+      "mean_abs_classic": 296.4,
+      "mean_abs_raw_CP": 418.0,
+      "rawsat_pct": 1.16,
+      "rows": 32628
+    }
+  },
+  "status": "TRAIN_ONLY_DESCRIPTIVE_NO_REFERENCE_TUNING"
+}

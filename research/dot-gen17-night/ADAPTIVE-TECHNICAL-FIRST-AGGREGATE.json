@@ -1,0 +1,66 @@
+{
+  "adaptive": {
+    "actual_nodes": 5608658,
+    "cap_histogram": {
+      "10000": 124,
+      "13692": 1,
+      "80000": 1,
+      "200000": 17
+    },
+    "matched": true,
+    "relative_mismatch": 0.0,
+    "scout_nodes": 2114966,
+    "target_actual_nodes": 5608658,
+    "upgrade_nodes": 3493692
+  },
+  "bestmove_reference_agreement": {
+    "adaptive": 0.7372262773722628,
+    "random": 0.7372262773722628,
+    "uniform": 0.7956204379562044
+  },
+  "common_source_games": 44,
+  "elapsed": 30.063217941999937,
+  "excluded_before_search": 1,
+  "mae_cp": {
+    "adaptive": 91.81021897810218,
+    "random": 95.21167883211679,
+    "uniform": 69.77372262773723
+  },
+  "n": 143,
+  "not_independent_reference": true,
+  "paired_deltas": {
+    "adaptive-random": {
+      "delta_cp": -3.4014598540145986,
+      "game_cluster_bootstrap95": [
+        -16.152536231884056,
+        12.1184375
+      ]
+    },
+    "adaptive-uniform": {
+      "delta_cp": 22.036496350364963,
+      "game_cluster_bootstrap95": [
+        9.310921902524958,
+        35.9839624724062
+      ]
+    }
+  },
+  "random": {
+    "actual_nodes": 5608658,
+    "cap_histogram": {
+      "10000": 124,
+      "13692": 1,
+      "80000": 1,
+      "200000": 17
+    },
+    "matched": true,
+    "relative_mismatch": 0.0,
+    "scout_nodes": 2114966,
+    "target_actual_nodes": 5608658,
+    "upgrade_nodes": 3493692
+  },
+  "reference_nodes_separate": 27896318,
+  "same_nonmate": 137,
+  "status": "TECHNICAL_BUDGET_MATCHED_ONLY",
+  "training_authorized": false,
+  "uniform_actual_nodes": 5608658
+}

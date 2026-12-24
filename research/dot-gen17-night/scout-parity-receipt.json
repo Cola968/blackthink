@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "attempted": 24,
+  "accepted_identical_transcripts": 9,
+  "rejected_before_gameplay": 15,
+  "scout_nodes": 460275,
+  "teacher_budget": 40000,
+  "game_budget": 2500,
+  "scout_budget": 20000,
+  "rule": "exact 20k depth>=2 abs(cp)<=100, not check, legal move available",
+  "source_sha256": "eb0d3be0c0a92d2545754cb947235e9373dd398e09c83d07756eff70cf7de815",
+  "driver_sha256": "419c380b2346399470806920cddebe4db7789072bf4968f15010eb6fad380ce2",
+  "raw_sha256": "0b831c51937a96fcf60f61ac1f86d18f08aee8d7de9373e95075865d2abafe2a",
+  "control_sha256": "dece011c52766e895139791df890adcd089d708dba9948cc56238298bfc89ba8"
+}

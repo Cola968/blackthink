@@ -1,0 +1,157 @@
+{
+  "cohorts": {
+    "all_corrected_20k": {
+      "counts": {
+        "excluded_devval": 2,
+        "excluded_train_candidate": 14,
+        "retained_devval": 12929,
+        "retained_train_candidate": 90123
+      },
+      "exclusion_keys_sha256": "b598c049ad551ea4a16bad27d43af4e891cb90a49bd5c6c2e450c7243ed5ea90",
+      "output_sha256": "dd6deaaab3f85d5ad0167b3a4cef62f964fbdfa312d4c077d68d24c2b5dbd218",
+      "size_bytes": 40346186,
+      "source_files": [
+        {
+          "name": "gen17-night/shard-244510000-1200-20000/retained.jsonl",
+          "sha256": "54a535a3c865ffe7baa53d86f648aa31187b4fdb0b08dbed81f90170f66eb721"
+        },
+        {
+          "name": "gen17-night/shard-244511200-1200-20000/retained.jsonl",
+          "sha256": "0b3736215cd8d906e49818c7390df74faa593e8d5f3b2ad969354734724eb5f4"
+        },
+        {
+          "name": "gen17-night/shard-244512400-1200-20000/retained.jsonl",
+          "sha256": "aba57c9ea60d07ba3e1dd9c310011887fb80b391335c4b75ef17d2c45433a79d"
+        },
+        {
+          "name": "gen17-night/shard-244513600-1200-20000/retained.jsonl",
+          "sha256": "26d5b5b017cf4242e59f4c3c5c6ff575439c679d3fd44a6937127fab2495a7ca"
+        },
+        {
+          "name": "gen17-night/shard-244514800-1200-20000/retained.jsonl",
+          "sha256": "12eb364c24f79c8f178495a343ec4adfdef124c43b69e4d02b38709fd4a7d810"
+        }
+      ]
+    },
+    "first10k": {
+      "counts": {
+        "retained_devval": 2152,
+        "retained_train_candidate": 7848
+      },
+      "exclusion_keys_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": "70f3b773aecc3ca97b4de2afaf54308836d40b117b8b4e60f8ec4f761c985d59",
+      "size_bytes": 4218698,
+      "source_files": [
+        {
+          "name": "gen17-quality/Blackthink-GEN17-NearEqual-first10k-quarantine-20261224/retained.jsonl",
+          "sha256": "70f3b773aecc3ca97b4de2afaf54308836d40b117b8b4e60f8ec4f761c985d59"
+        }
+      ]
+    },
+    "near_equal_full": {
+      "counts": {
+        "excluded_devval": 2,
+        "excluded_train_candidate": 7,
+        "retained_devval": 10173,
+        "retained_train_candidate": 33741
+      },
+      "exclusion_keys_sha256": "60fec94cc6417c0e8c427915d649124129b320319f7d8f561bbe6b7dfec2c9ab",
+      "output_sha256": "eae6294f61c703bb0f6e40f602cb3992a701a8552e74862797da2502f09af596",
+      "size_bytes": 18515451,
+      "source_files": [
+        {
+          "name": "gen17-quality/Blackthink-GEN17-NearEqual-full-quarantine-20261224/retained.jsonl",
+          "sha256": "4d72c3698b113c7978d600946a0c68ab81e7b4c0816c081effdf8e8cde259d6c"
+        }
+      ]
+    },
+    "premium_40k": {
+      "counts": {
+        "excluded_devval": 6,
+        "excluded_train_candidate": 29,
+        "retained_devval": 30541,
+        "retained_train_candidate": 220730
+      },
+      "exclusion_keys_sha256": "1ee58687918790b9562cb8a407f0dca9a87dc0f4daa6d2b8a80b4b6624f6bdfa",
+      "output_sha256": "e238c7ff09d0ed8ab2bbd06ece7ef2ff61e0fdc1844deb89cb96fd63a524153b",
+      "size_bytes": 98182309,
+      "source_files": [
+        {
+          "name": "gen17-night/shard-244520000-1200-40000/retained.jsonl",
+          "sha256": "ed148aabb169e983cbb9006e6dd25bd88c9cb3ff6226d191ac3e7950c3055b28"
+        },
+        {
+          "name": "gen17-night/shard-244521200-2400-40000/retained.jsonl",
+          "sha256": "6bc2c110ce6d3cf9c202274ab9ccfe810836c2a352b875e84b548baa2f82f113"
+        },
+        {
+          "name": "gen17-night/shard-244523600-2400-40000/retained.jsonl",
+          "sha256": "1d3f9076c242142e47ef29c74fc5e66965913d5198ab92d7cf907dc6edb48905"
+        },
+        {
+          "name": "gen17-night/shard-244526000-2400-40000/retained.jsonl",
+          "sha256": "fdca3e74c65b99322e6bff2082a203dccdd880fed2cae2c3159876a562cd0abf"
+        },
+        {
+          "name": "gen17-night/shard-244528400-2400-40000/retained.jsonl",
+          "sha256": "ec72c59fe86375fe4b51f2c710ddda71ac9ad18b02b4da3dec9e327092ab11e0"
+        },
+        {
+          "name": "gen17-night/shard-244530800-2400-40000/retained.jsonl",
+          "sha256": "62cf94e53e03bd7ffafcdace86245d1677ebbed142d57675772d3190330c8d4f"
+        },
+        {
+          "name": "gen17-night/shard-244533200-2400-40000/retained.jsonl",
+          "sha256": "fc1bcb301620239a7d2ff08e4885120a11391eaaf5d81b621bbb3105f7e7cb59"
+        },
+        {
+          "name": "gen17-night/shard-244538000-2400-40000/retained.jsonl",
+          "sha256": "1e5768ea92b0e43401083253a7ec9cc3b348b9dee8b50f5b99827be73f9e9210"
+        },
+        {
+          "name": "gen17-night/shard-244542800-2400-40000/retained.jsonl",
+          "sha256": "864e0460f46172b2c0b7a4f46d99b220334353c41ff7b20a4539a1cde06efe49"
+        },
+        {
+          "name": "gen17-night/shard-244545200-2400-40000/retained.jsonl",
+          "sha256": "a396cb1bf3c83a05ffac02e0fb9caf4613bba88efc7437fe5fbd78994c63f64b"
+        },
+        {
+          "name": "gen17-night/shard-244547600-1400-40000/retained.jsonl",
+          "sha256": "8c661c8c7eef7ee2af6dae80cb818f99a6fd639091aa31896aabdad0d0d1bb4e"
+        },
+        {
+          "name": "gen17-night/shard-244700000-480-40000/retained.jsonl",
+          "sha256": "cda9b5cb74d5035fc1c24b11563f228887cbd0b210cb33c2a5feada5c43d0337"
+        },
+        {
+          "name": "gen17-night/shard-244700480-2400-40000/retained.jsonl",
+          "sha256": "39965a3122cfbe33097af74ee0a7ae114018a0c7c418feb36b31dabd36d81455"
+        },
+        {
+          "name": "gen17-night/shard-244702880-2400-40000/retained.jsonl",
+          "sha256": "a0ef914babee6e6915ace5bbc3cb042092e1ed4591f5c19c2536db480e7671a9"
+        },
+        {
+          "name": "gen17-night/shard-244707680-1200-40000/retained.jsonl",
+          "sha256": "cb64e62aedcd8924bd16b7e8aef9a4210bdc01d835acb80fd75546f6a2ac477d"
+        },
+        {
+          "name": "gen17-night/shard-244708880-1200-40000/retained.jsonl",
+          "sha256": "4bca3611e64a4c15b2ded0d4795651d5543e40aee3b8464c7aedb8944490f1b5"
+        },
+        {
+          "name": "gen17-night/shard-244710080-1200-40000/retained.jsonl",
+          "sha256": "78f3be8b3707910a232a6a9e95293d6f45c4dbf5abec1c51aefec0bf5f2793fe"
+        },
+        {
+          "name": "gen17-night/shard-244711280-1200-40000/retained.jsonl",
+          "sha256": "ecd1ffd4b3099f12f7ac2af35830d497f690caf318fae7fae2f597e870d6886d"
+        }
+      ]
+    }
+  },
+  "report_sha256": "92f36729f2c1420310e5a6832c19434e866f663008a87cf3b56010ca5bcfd018",
+  "status": "QUARANTINE_ONLY",
+  "training_authorized": false
+}

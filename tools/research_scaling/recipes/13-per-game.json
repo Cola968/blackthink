@@ -1,0 +1,93 @@
+{
+ "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
+ "validation": "$VAL",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "seeds": [
+   1,
+   2
+  ],
+  "visits": 16000000
+ },
+ "arms": {
+  "cap2": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     500000
+    ]
+   ],
+   "select": "cap:2",
+   "visits": 8000000
+  },
+  "cap5": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     500000
+    ]
+   ],
+   "select": "cap:5",
+   "visits": 8000000
+  },
+  "cap12": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     500000
+    ]
+   ],
+   "select": "cap:12",
+   "visits": 8000000
+  },
+  "cap40": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     500000
+    ]
+   ],
+   "select": "cap:40",
+   "visits": 8000000
+  }
+ },
+ "matches": [
+  [
+   "cap2",
+   "cap5",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ],
+  [
+   "cap5",
+   "cap12",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ],
+  [
+   "cap12",
+   "cap40",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ]
+ ]
+}

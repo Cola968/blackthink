@@ -1,0 +1,175 @@
+{
+ "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
+ "validation": "$VAL",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "seeds": [
+   1,
+   2
+  ],
+  "visits": 16000000
+ },
+ "arms": {
+  "r-ctl": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "extra": [
+    "--save-every-epoch",
+    "--ema",
+    "0.999"
+   ]
+  },
+  "r-warmup": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "extra": [
+    "--warmup-steps",
+    "150"
+   ]
+  },
+  "r-wd": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "extra": [
+    "--weight-decay",
+    "0.01"
+   ]
+  },
+  "r-b4k": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "batch": 4096
+  },
+  "r-b16k": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "batch": 16384
+  },
+  "r-lr2": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "lr": 0.002
+  },
+  "r-ema": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "reuse": "r-ctl",
+   "checkpoint": "ema-last.pt"
+  },
+  "r-avg": {
+   "sources": [
+    [
+     "$POOL/pool*.btd",
+     1000000
+    ]
+   ],
+   "reuse": "r-ctl",
+   "average": [
+    12,
+    13,
+    14,
+    15,
+    16
+   ]
+  }
+ },
+ "matches": [
+  [
+   "r-warmup",
+   "r-ctl",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ],
+  [
+   "r-wd",
+   "r-ctl",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ],
+  [
+   "r-b4k",
+   "r-ctl",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ],
+  [
+   "r-b16k",
+   "r-ctl",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ],
+  [
+   "r-lr2",
+   "r-ctl",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ],
+  [
+   "r-ema",
+   "r-ctl",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ],
+  [
+   "r-avg",
+   "r-ctl",
+   {
+    "nodes": 5000,
+    "pairs": 800
+   }
+  ]
+ ]
+}

@@ -13,7 +13,8 @@ sys.path.insert(0, str(T))
 import data_audit, holdout_manifest as hm  # noqa: E402,E401
 
 DEFAULTS = dict(hidden=512, seeds=[1, 2], batch=8192, lr=1e-3, select='spread', visits=8_000_000, init=None, seed_data=1,
-                arch=3, bucket_scheme=1, widen_from=None, exclude=None)
+                arch=3, bucket_scheme=1, widen_from=None, exclude=None,
+                extra=[], reuse=None, checkpoint='checkpoint.pt', average=None)
 
 
 def load(pattern):
@@ -30,6 +31,16 @@ def take(data, rows, select, seed):
     if select == 'spread':
         return data[np.sort(rng.choice(len(data), rows, replace=False))]
     game = data[:, 28:32].copy().view('<u4').reshape(-1)
+    if select.startswith('cap:'):   # at most K positions per game, games and positions at random
+        k = int(select[4:])
+        order = np.lexsort((rng.random(len(data)), game))
+        g = game[order]
+        start = np.flatnonzero(np.r_[True, g[1:] != g[:-1]])
+        rank = np.arange(len(g)) - np.repeat(start, np.diff(np.r_[start, len(g)]))
+        keep = order[rank < k]
+        if rows > len(keep):
+            raise SystemExit(f'need {rows} rows, only {len(keep)} with at most {k} per game')
+        return data[np.sort(rng.choice(keep, rows, replace=False))]
     ids = rng.permutation(np.unique(game))
     order = np.empty(int(ids.max()) + 1, np.int64); order[ids] = np.arange(len(ids))
     return data[np.argsort(order[game], kind='stable')[:rows]]
@@ -65,13 +76,27 @@ def train(work, name, arm, seed, threads):
     if net.exists():
         return
     started = time.time()
+    if arm['reuse']:   # another net from a finished run: a different checkpoint (EMA, earlier epoch) or an average of epochs
+        src, pack = work / 'runs' / f'{arm["reuse"]}-s{seed}', work / 'packs' / arm['reuse']
+        ck = arm['checkpoint']
+        if arm['average']:
+            import torch
+            states = [torch.load(src / f'epoch-{e:02d}.pt', map_location='cpu', weights_only=True) for e in arm['average']]
+            mean = {k: sum(x['model'][k] for x in states) / len(states) if states[0]['model'][k].is_floating_point() else states[-1]['model'][k] for k in states[0]['model']}
+            ck = f'avg-{name}.pt'
+            torch.save(dict(states[-1], model=mean), src / ck)
+        (work / 'runs' / f'{name}-s{seed}').mkdir(exist_ok=True)
+        with (work / 'runs' / f'{name}-s{seed}.log').open('w') as o:
+            subprocess.run([sys.executable, str(T / 'nnue_export.py'), '--run', str(src), '--pack', str(pack), '--out', str(net), '--report', str(net.with_suffix('.json')),
+                            '--checkpoint', ck, '--fast-validation'], check=True, stdout=o, stderr=subprocess.STDOUT)
+        return
     run, pack, log = work / 'runs' / f'{name}-s{seed}', work / 'packs' / name, work / 'runs' / f'{name}-s{seed}.log'
     rows = json.loads((pack / 'manifest.json').read_text())['files'][0]['rows']
     epochs = max(1, round(arm['visits'] / rows))
     env = dict(os.environ, OMP_NUM_THREADS=str(threads), MKL_NUM_THREADS=str(threads))
     subprocess.run(['rm', '-rf', str(run)], check=True)
     cmd = [sys.executable, str(T / 'nnue_train.py'), '--pack', str(pack), '--out', str(run), '--hidden', str(arm['hidden']), '--arch', str(arm['arch']), '--bucket-scheme', str(arm['bucket_scheme']), '--qat',
-           '--wdl-lambda', '0', '--seed', str(seed), '--epochs', str(epochs), '--batch', str(arm['batch']), '--lr', str(arm['lr']), '--lr-final-ratio', '0.1']
+           '--wdl-lambda', '0', '--seed', str(seed), '--epochs', str(epochs), '--batch', str(arm['batch']), '--lr', str(arm['lr']), '--lr-final-ratio', '0.1', *arm['extra']]
     if arm['init']:
         cmd += ['--init-checkpoint', str(work / 'runs' / f'{arm["init"]}-s{seed}' / 'checkpoint.pt')]
     if arm['widen_from']:   # H768 v4: function-preserving widening of the narrower parent of the same seed
@@ -162,10 +187,11 @@ def main(argv=None):
     held = np.union1d(held, data_audit.canon(val))
     arms = {n: {**DEFAULTS, **({'lr': a.lr} if a.lr else {}), **recipe.get('defaults', {}), **v} for n, v in recipe['arms'].items() if not a.only or n in a.only}
     for name, arm in arms.items():
-        build_pack(work / 'packs' / name, arm, val, held)
+        if not arm['reuse']:
+            build_pack(work / 'packs' / name, arm, val, held)
     # arms that start from another arm's checkpoint wait for the first wave
-    for wave in (False, True):
-        jobs = [(n, m, s) for n, m in arms.items() for s in m['seeds'] if bool(m['init'] or m['widen_from']) == wave]
+    for wave in (0, 1, 2):
+        jobs = [(n, m, s) for n, m in arms.items() for s in m['seeds'] if (2 if m['reuse'] else int(bool(m['init'] or m['widen_from']))) == wave]
         with ThreadPoolExecutor(a.jobs) as pool:
             for _ in pool.map(lambda j: (print(f'train {j[0]} s{j[2]}', flush=True), train(work, j[0], j[1], j[2], a.threads)), jobs):
                 pass

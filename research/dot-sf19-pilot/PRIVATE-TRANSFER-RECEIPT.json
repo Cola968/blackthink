@@ -1,0 +1,9 @@
+{
+  "archive_bytes": 30863277,
+  "archive_sha256": "b5b8a80f86966ad970569a861ee7b81ca52bcfc11264195c9feed080eca2850f",
+  "crosscloud_pending": true,
+  "file_count": 24,
+  "local_readback_verified": true,
+  "manifest_sha256": "7d8fc988f35ed2376ced64568eea8ec17ef290592a69082eddc23669d791000e",
+  "status": "PRIVATE_TRANSFER_RESEARCH_ONLY_NOT_TRAIN_AUTHORIZED"
+}

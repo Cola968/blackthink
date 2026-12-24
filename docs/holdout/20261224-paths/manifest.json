@@ -1,0 +1,37 @@
+{
+ "version": "bt-canon-1",
+ "digest": "first 8 bytes of SHA-256(canonical key25), little-endian u64, sorted ascending",
+ "coverage": "PARTIAL: opening lines and recorded PGNs only; node-limited pilot matches kept no move lists (their openings are in test-openings); external stage still growing",
+ "sets": {
+  "external-games.u64": {
+   "canonical_positions": 85305,
+   "sha256": "c6f01488e19332ecf2cddf2c14e1f2f45320106e8a3e367fa78c906324f5f09e",
+   "games": 800,
+   "files": 4
+  },
+  "n7a-gen13-games.u64": {
+   "canonical_positions": 107331,
+   "sha256": "ddae60677c1f2b47c7b461b07e08a9829695a2907d9ee9784837a36517f2575c",
+   "games": 800,
+   "files": 1
+  },
+  "test-openings.u64": {
+   "canonical_positions": 3855,
+   "sha256": "d86f656c03c582696bb999fa78fe03e6a95ae64c4a717effb370eded6b987691",
+   "books": [
+    "balanced_8ply.txt",
+    "balanced_8ply_confirm.txt",
+    "openings.txt"
+   ]
+  },
+  "claude-devval.u64": {
+   "canonical_positions": 20000,
+   "sha256": "074cf0e8978b7177870d91effe27c1af71992ad860886b8d5c914378a4311e2a",
+   "rows": 20000
+  },
+  "union.u64": {
+   "canonical_positions": 213946,
+   "sha256": "81960cd5bc05c95cb37183fcc403d585d2bf406d259c2b09481aed8ed4164453"
+  }
+ }
+}

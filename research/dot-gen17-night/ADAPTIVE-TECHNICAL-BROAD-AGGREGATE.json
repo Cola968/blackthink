@@ -1,0 +1,75 @@
+{
+  "adaptive": {
+    "actual_nodes": 5608658,
+    "cap_histogram": {
+      "2500": 10,
+      "4347": 1,
+      "4731": 1,
+      "6845": 1,
+      "10000": 22,
+      "25000": 36,
+      "40000": 36,
+      "50000": 18,
+      "80000": 18
+    },
+    "matched": true,
+    "relative_mismatch": 0.0,
+    "scout_nodes": 706308,
+    "target_actual_nodes": 5608658,
+    "upgrade_nodes": 4902350
+  },
+  "bestmove_reference_agreement": {
+    "adaptive": 0.781021897810219,
+    "random": 0.8029197080291971,
+    "uniform": 0.7956204379562044
+  },
+  "common_source_games": 44,
+  "elapsed": 22.706074516000626,
+  "excluded_before_search": 1,
+  "mae_cp": {
+    "adaptive": 88.68613138686132,
+    "random": 86.06569343065694,
+    "uniform": 69.77372262773723
+  },
+  "n": 143,
+  "not_independent_reference": true,
+  "paired_deltas": {
+    "adaptive-random": {
+      "delta_cp": 2.6204379562043796,
+      "game_cluster_bootstrap95": [
+        -13.444429687499998,
+        17.882007575757576
+      ]
+    },
+    "adaptive-uniform": {
+      "delta_cp": 18.912408759124087,
+      "game_cluster_bootstrap95": [
+        4.0228515625000005,
+        37.14067672458107
+      ]
+    }
+  },
+  "posthoc_same_cohort_method_iteration": true,
+  "random": {
+    "actual_nodes": 5608658,
+    "cap_histogram": {
+      "2500": 6,
+      "8692": 1,
+      "10000": 28,
+      "25000": 36,
+      "40000": 36,
+      "50000": 18,
+      "80000": 18
+    },
+    "matched": true,
+    "relative_mismatch": 0.0,
+    "scout_nodes": 706308,
+    "target_actual_nodes": 5608658,
+    "upgrade_nodes": 4902350
+  },
+  "reference_nodes_separate": 27896318,
+  "same_nonmate": 137,
+  "status": "TECHNICAL_BUDGET_MATCHED_ONLY",
+  "training_authorized": false,
+  "uniform_actual_nodes": 5608658
+}

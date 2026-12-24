@@ -14,7 +14,7 @@ import data_audit, holdout_manifest as hm  # noqa: E402,E401
 
 DEFAULTS = dict(hidden=512, seeds=[1, 2], batch=8192, lr=1e-3, select='spread', visits=8_000_000, init=None, seed_data=1,
                 arch=3, bucket_scheme=1, widen_from=None, exclude=None,
-                extra=[], reuse=None, checkpoint='checkpoint.pt', average=None, extend=None)
+                extra=[], reuse=None, checkpoint='checkpoint.pt', average=None, extend=None, waive=[])
 
 
 def load(pattern):
@@ -70,7 +70,7 @@ def build_pack(path, arm, val, held):
         a.tofile(path / name)
         files.append(dict(file=name, split=split, rows=len(a), sha256=hashlib.sha256(a.tobytes()).hexdigest()))
     (path / 'manifest.json').write_text(json.dumps(dict(format='BTDATA1', record_bytes=32, files=files, status='RESEARCH_ONLY', recipe=arm), indent=1))
-    report = data_audit.audit(path, limit=200_000)
+    report = data_audit.audit(path, limit=200_000, waive=arm['waive'])   # waived criteria stay recorded in audit.json
     (path / 'audit.json').write_text(json.dumps(report, indent=1))
     if report['fail']:
         (path / 'manifest.json').unlink()

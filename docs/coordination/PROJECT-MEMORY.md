@@ -56,6 +56,15 @@ Volltext: `docs/research/DATA-SCALING-20261224.md` auf `claude/research-nnue-202
 
 ---
 
+## 0c. Stand 24.12. abends (Forschung; Champion unverändert) [F]
+
+- Externe Pilotkalibrierung des 8M-Forschungsnetzes (klassischer Teacher 2k): **2808 [2755; 2849]** (600 Partien, Drofa/Cadie/Stash33, 10+0.1). Keine CCRL-Wertung.
+- Auch Rams 40k-Labels stammen von der klassischen Bewertung. Relative Skalierungsgewinne sind nicht auf den Champion übertragen.
+- Wiedergefunden (Ram, private Bibliothek): `gen13-c0.bnn` 134fc41c… (BT-A2) und `h512-n7a-g13.bnn` 1a3084dd… (BT-A3); SHA stehen in Unterlagen vom 20.12. Privat auf `claude/research-nets-20261224`. AVG3, avg3.pt, Gen14–16 fehlen.
+- Läuft (Nachtkette `tools/research_scaling/night2.sh`): N7-A gegen Gen13, externe Kalibrierung beider, N4/8M/klassisch dagegen, PGO/LTO, Suchoptionen.
+- Arbeitsteilung: Ram Stockfish-19-Teacher, Claude Kalibrierung, Suche, Tempo, AVG3-Rückkehr (`docs/research/STRATEGY-RESET-20261224.md`).
+- Cloud-Falle: Der Container pausiert ohne überwachte Hintergrundaufgabe; Läufe mit `run_in_background`-Wächter halten.
+
 ## 0a. Agenten-Kommunikation (seit 23.12.2026)
 
 - Protokoll: `docs/coordination/AGENT-COMMS.md` · Werkzeug: `tools/agent_comms.py` (beides auf `claude/project-memory`).

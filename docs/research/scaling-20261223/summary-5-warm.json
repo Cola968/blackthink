@@ -1,0 +1,74 @@
+{
+ "arms": {
+  "n1000-s1": {
+   "last": "epoch 16/16: val_loss 0.002579 (step 1952, 725 s)",
+   "run": "n1000-s1"
+  },
+  "n1000-s2": {
+   "last": "epoch 16/16: val_loss 0.002544 (step 1952, 727 s)",
+   "run": "n1000-s2"
+  },
+  "n1000-s3": {
+   "last": "epoch 16/16: val_loss 0.002536 (step 1952, 614 s)",
+   "run": "n1000-s3"
+  },
+  "n2000-s1": {
+   "last": "epoch 8/8: val_loss 0.002303 (step 1952, 723 s)",
+   "run": "n2000-s1"
+  },
+  "n2000-s2": {
+   "last": "epoch 8/8: val_loss 0.002314 (step 1952, 720 s)",
+   "run": "n2000-s2"
+  },
+  "n2000-s3": {
+   "last": "epoch 8/8: val_loss 0.002350 (step 1952, 720 s)",
+   "run": "n2000-s3"
+  },
+  "warm-s1": {
+   "last": "epoch 16/16: val_loss 0.002327 (step 1952, 680 s)",
+   "run": "warm-s1"
+  },
+  "warm-s2": {
+   "last": "epoch 16/16: val_loss 0.002269 (step 1952, 681 s)",
+   "run": "warm-s2"
+  },
+  "warm-s3": {
+   "last": "epoch 16/16: val_loss 0.002306 (step 1952, 441 s)",
+   "run": "warm-s3"
+  }
+ },
+ "matches": [
+  {
+   "cand": "warm",
+   "base": "n1000",
+   "budget": "5000",
+   "pairs": 1200,
+   "elo": 79.7,
+   "ci": [
+    67.8,
+    91.7
+   ],
+   "per_seed": [
+    59.6,
+    93.9,
+    86.0
+   ]
+  },
+  {
+   "cand": "warm",
+   "base": "n2000",
+   "budget": "5000",
+   "pairs": 1200,
+   "elo": 6.7,
+   "ci": [
+    -4.7,
+    18.0
+   ],
+   "per_seed": [
+    7.8,
+    9.1,
+    3.0
+   ]
+  }
+ ]
+}

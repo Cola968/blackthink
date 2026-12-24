@@ -15,6 +15,8 @@ game n7a-vs-gen13-tc --candidate $WIDE --baseline $WIDE --cand-opt EvalFile=$R7 
 BEST=$R13; grep -q 'Elo +' $N/match/n7a-vs-gen13-tc.log && BEST=$R7
 # 2: external calibration of the stronger one (same references and openings as the 8M net)
 log "external $(basename $BEST)"; bash $H/calib.sh $S $BEST $N/calib-best >> $N/calib-best.log 2>&1
+OTHER=$R7; [ $BEST = $R7 ] && OTHER=$R13
+log "external $(basename $OTHER)"; bash $H/calib.sh $S $OTHER $N/calib-other >> $N/calib-other.log 2>&1
 # 3: how far the research nets, N4 and the classical evaluation are from it
 for pair in "n4 $N4" "n8000 $NEW" "classical __none__"; do set -- $pair
   game $1-vs-best --candidate $WIDE --baseline $WIDE --cand-opt EvalFile=$2 --base-opt EvalFile=$BEST --tc 4+0.04 --concurrency 3 --max-pairs 150 --no-sprt-stop

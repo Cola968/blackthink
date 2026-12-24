@@ -1,10 +1,277 @@
-{"engine": "$ENGINE", "options": ["PawnHist=1","ContHist=1","CaptHist=1","BadCaptOrder=2","IIR=1","TTEval=2","Razor=1","LmrAdapt=1","LmrHist=1","HistPrune=1","FutLmr=1"], "validation": "$G17/elite/t/val20k.btd", "holdout": "$HOLDOUT",
- "defaults": {"waive": ["scores"], "seeds": [1,2], "arch": 2, "init": "gen13", "visits": 4000000, "batch": 8192, "lr": 0.00005, "extra": ["--save-every-epoch"]},
- "arms": {"b500":      {"sources": [["$G17/elite/t/b20.btd", 495000]]},
-          "b500-d5k":  {"sources": [["$G17/elite/t/b5.btd", 495000]]},
-          "b500-wdl":  {"sources": [["$G17/elite/t/b20w.btd", 495000]], "extra": ["--save-every-epoch","--wdl-lambda","0.2"]},
-          "b500-lr2e5":{"sources": [["$G17/elite/t/b20.btd", 495000]], "lr": 0.00002},
-          "b500-n7a":  {"sources": [["$G17/elite/t/b20.btd", 495000]], "arch": 3, "init": "n7a"},
-          "b500-avg3": {"reuse": "b500", "average": [6,7,8]}},
- "matches": [["b500","gen13",{"nodes":5000,"pairs":786}], ["b500-d5k","gen13",{"nodes":5000,"pairs":786}], ["b500-wdl","gen13",{"nodes":5000,"pairs":786}],
-             ["b500-lr2e5","gen13",{"nodes":5000,"pairs":786}], ["b500-n7a","n7a",{"nodes":5000,"pairs":786}], ["b500-avg3","b500",{"nodes":5000,"pairs":786}]]}
+{
+ "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
+ "validation": "$G17/elite/t/val20k.btd",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "waive": [
+   "scores"
+  ],
+  "seeds": [
+   1,
+   2
+  ],
+  "arch": 2,
+  "init": "gen13",
+  "visits": 4000000,
+  "batch": 8192,
+  "lr": 5e-05,
+  "extra": [
+   "--save-every-epoch"
+  ]
+ },
+ "arms": {
+  "b500": {
+   "sources": [
+    [
+     "$G17/elite/t/b20.btd",
+     495000
+    ]
+   ],
+   "extra": [
+    "--save-every-epoch",
+    "--ema",
+    "0.99"
+   ]
+  },
+  "b500-lr3e5": {
+   "sources": [
+    [
+     "$G17/elite/t/b20.btd",
+     495000
+    ]
+   ],
+   "lr": 3e-05
+  },
+  "b500-lr2e5": {
+   "sources": [
+    [
+     "$G17/elite/t/b20.btd",
+     495000
+    ]
+   ],
+   "lr": 2e-05
+  },
+  "b500-lr1e5": {
+   "sources": [
+    [
+     "$G17/elite/t/b20.btd",
+     495000
+    ]
+   ],
+   "lr": 1e-05
+  },
+  "b500-wu": {
+   "sources": [
+    [
+     "$G17/elite/t/b20.btd",
+     495000
+    ]
+   ],
+   "extra": [
+    "--save-every-epoch",
+    "--warmup-steps",
+    "60"
+   ]
+  },
+  "b500-wdl": {
+   "sources": [
+    [
+     "$G17/elite/t/b20w.btd",
+     495000
+    ]
+   ],
+   "extra": [
+    "--save-every-epoch",
+    "--wdl-lambda",
+    "0.2"
+   ]
+  },
+  "b500-d5k": {
+   "sources": [
+    [
+     "$G17/elite/t/b5.btd",
+     495000
+    ]
+   ]
+  },
+  "b500-n7a": {
+   "sources": [
+    [
+     "$G17/elite/t/b20.btd",
+     495000
+    ]
+   ],
+   "arch": 3,
+   "init": "n7a"
+  },
+  "b500-e1": {
+   "reuse": "b500",
+   "checkpoint": "epoch-01.pt"
+  },
+  "b500-e2": {
+   "reuse": "b500",
+   "checkpoint": "epoch-02.pt"
+  },
+  "b500-e4": {
+   "reuse": "b500",
+   "checkpoint": "epoch-04.pt"
+  },
+  "b500-ema": {
+   "reuse": "b500",
+   "checkpoint": "ema-last.pt"
+  },
+  "b500-avg3": {
+   "reuse": "b500",
+   "average": [
+    6,
+    7,
+    8
+   ]
+  },
+  "b500-avg5": {
+   "reuse": "b500",
+   "average": [
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  }
+ },
+ "matches": [
+  [
+   "b500",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-lr3e5",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-lr2e5",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-lr1e5",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-wu",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-wdl",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-d5k",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-n7a",
+   "n7a",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-e1",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-e2",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-e4",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-ema",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-avg3",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-avg5",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ],
+  [
+   "b500-avg3",
+   "b500",
+   {
+    "nodes": 5000,
+    "pairs": 400
+   }
+  ]
+ ]
+}

@@ -5,6 +5,16 @@ log(){ echo "$(date -u +%T) $*"; }
 . $S/scale/env.sh; export G17=$G OMP_NUM_THREADS=1
 TE=$S/build-wide/blackthink; [ -x $S/speed/pgolto/blackthink ] && grep -q 'repeats: True' $G/speed-max.log && TE=$S/speed/pgolto/blackthink
 until grep -q NIGHT4-DONE $S/night4.log; do grep -q 'FAILED' <(tail -1 $S/night4.log) && { log 'night4 failed'; exit 1; }; sleep 30; done
+pilot(){ OMP_NUM_THREADS=4 $PY $T/research_scaling/run.py $D/$1.json $W --jobs 1 --threads 4 > $G/$1.log 2>&1 || { log "PILOT-FAILED $1 $(tail -1 $G/$1.log)"; return 1; }; log "$1 $(grep ' vs ' $G/$1.log | tr '\n' ';')"; }
+# data scaling first: 1M rows at the learning rate of the best 500k arm, then 2.5M
+LR=$($PY -c "import json;r=json.load(open('$D/elite-b.json'))['arms'];m=[x for x in json.load(open('$W/summary-elite-b.json'))['matches'] if x['base']=='gen13' and x['cand'] in ('b500','b500-lr3e5','b500-lr2e5','b500-lr1e5','b500-wu')];best=max(m,key=lambda x:x['elo'])['cand'];print(r[best].get('lr',5e-5))")
+mk(){ python3 - $D "$@" <<'PY'
+import json,sys; d,name,rows,lr,btd=sys.argv[1:6]; r=json.load(open(d+'/elite-b.json'))
+r['arms']={name:{'sources':[['$G17/elite/t/'+btd,int(rows)]],'lr':float(lr),'visits':max(4000000,int(rows)*4),'extra':['--save-every-epoch']}}
+r['matches']=[[name,'gen13',{'nodes':5000,'pairs':786}]]; json.dump(r,open(d+'/elite-'+name+'.json','w'))
+PY
+}
+log "1M arm lr $LR"; mk b1000 990000 $LR c20.btd; OMP_NUM_THREADS=4; pilot elite-b1000; export OMP_NUM_THREADS=1
 H=$E/hard; mkdir -p $H/pool; for i in $(seq -w 0 9); do cp -n $E/d20/part-0000$i.npy $H/pool/; done
 log "hard selection (200k pool)"; $PY $D/hard_select.py $G/rows/train.btd $H/pool $H/sel --nets $G/warm/gen13-c0.pt $G/warm/n7a-mirror-seed1.pt > $H/sel.log 2>&1 || { log "SELECT-FAILED $(tail -2 $H/sel.log)"; exit 1; }
 ENGINE_=$TE; $PY - $H/sel/mixture.json > $H/cmds.sh <<PY
@@ -25,8 +35,9 @@ import json,sys; d,n=sys.argv[1],int(sys.argv[2]); r=json.load(open(d+'/elite-b.
 r['arms']={'b500':r['arms']['b500'],'b500-tb':{'sources':[['$G17/elite/t/b20.btd',495000],['$G17/elite/t/tb4.btd',n]]}}
 r['matches']=[['b500-tb','b500',{'nodes':5000,'pairs':786}],['b500-tb','gen13',{'nodes':5000,'pairs':786}]]; json.dump(r,open(d+'/elite-f.json','w'))
 PY
-pilot(){ OMP_NUM_THREADS=4 $PY $T/research_scaling/run.py $D/$1.json $W --jobs 1 --threads 4 > $G/$1.log 2>&1 || { log "PILOT-FAILED $1 $(tail -1 $G/$1.log)"; return 1; }; log "$1 $(grep ' vs ' $G/$1.log | tr '\n' ';')"; }
 pilot elite-h; pilot elite-f
+# 2.5M rows: more labels (about two hours), one arm
+log "label up to 2.5M"; $PY $D/own_label.py $TE $G/nets/gen13-c0.bnn $G/rows/train.btd $E/d20 --nodes 20000 --parts 0:128 --workers 4 > $G/lab25.log 2>&1 && $PY $D/own_targets.py $G/rows/train.btd $E/d20 $E/t/d20full.btd > $G/t25.log 2>&1 && { mk b2500 2500000 $LR d20full.btd; pilot elite-b2500; } || log "2.5M-FAILED"
 # independent confirmation: best candidate against Gen13, fresh openings, time control; only if a pilot interval lies above zero
 BEST=$($PY - <<PY
 import json,glob

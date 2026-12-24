@@ -44,6 +44,7 @@ const std::vector<Tunable>& tunables() {
       {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1},
       {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1},
       {"DiagNoTTCut", &SearchParams::diag_no_ttcut, 0, 0, 1},
+      {"DiagSEEReuse", &SearchParams::diag_see_reuse, 0, 0, 1},
       {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},
       {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},
       {"CorrMajor", &SearchParams::corr_major, 0, 0, 1},

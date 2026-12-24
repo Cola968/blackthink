@@ -1,0 +1,2 @@
+Recovered 2026-12-24 by Ram from a private library backup dated 2026-12-20; copied from dot/recovered-gen13-mirror-20261224. Historical inference nets, no training state. Both SHA-256 values also appear in project documents committed 2026-12-20.
+gen13-c0.bnn: BT-A2 H512 (= h512-a13c0, Gen13 champion). n7a-mirror-seed1.bnn: BT-A3 H512 (= h512-n7a-g13; manifest seed 6 despite the file name). Not AVG3.

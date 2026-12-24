@@ -1,0 +1,5 @@
+{"engine": "$ENGINE", "options": ["PawnHist=1","ContHist=1","CaptHist=1","BadCaptOrder=2","IIR=1","TTEval=2","Razor=1","LmrAdapt=1","LmrHist=1","HistPrune=1","FutLmr=1"], "validation": "$G17/elite/t/val20k.btd", "holdout": "$HOLDOUT",
+ "defaults": {"seeds": [1,2], "arch": 2, "init": "gen13", "visits": 800000, "batch": 4096},
+ "arms": {"e100-lr5e5": {"sources": [["$G17/elite/t/a.btd", 99000]], "lr": 0.00005},
+          "e100-lr2e4": {"sources": [["$G17/elite/t/a.btd", 99000]], "lr": 0.0002}},
+ "matches": [["e100-lr5e5","gen13",{"nodes":5000,"pairs":400}], ["e100-lr2e4","gen13",{"nodes":5000,"pairs":400}]]}

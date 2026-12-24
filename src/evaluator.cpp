@@ -93,20 +93,28 @@ void Evaluator::push(const Position& before, Move m) {
     add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
   }
   if (net_->king_buckets()) {
-    U64 bb[12];
-    for (int c = 0; c < 2; ++c)
-      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
-    for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
-    for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
+    // Only a move of the moving side's king can change a perspective bucket.
+    // Avoid copying/applying all twelve piece bitboards on the common path.
+    const bool king_moved = p == make_piece(us, KING);
+    bool bucket_changed = false;
+    if (king_moved) {
+      const int ksq = before.king_sq(us);
+      bucket_changed = nnue::king_state(us, ksq, net_->mirrored).slot() !=
+                       nnue::king_state(us, to, net_->mirrored).slot();
+    }
+    if (bucket_changed) {
+      U64 bb[12];
+      for (int c = 0; c < 2; ++c)
+        for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
+      for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
+      for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
+      finny_refresh(int(us), bb, to, acc_ptr(top_ + 1, int(us)));
+    }
     for (int persp = 0; persp < 2; ++persp) {
+      if (bucket_changed && persp == int(us)) continue;
       const int kb = before.king_sq(Color(persp));
-      const bool king_moved = p == make_piece(Color(persp), KING);
-      const int ka = king_moved ? to : kb;
-      const nnue::KingState ks_old = nnue::king_state(persp, kb, net_->mirrored), ks_new = nnue::king_state(persp, ka, net_->mirrored);
-      if (king_moved && ks_old.slot() != ks_new.slot()) {
-        finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
-        continue;
-      }
+      const int ka = king_moved && persp == int(us) ? to : kb;
+      const nnue::KingState ks_new = nnue::king_state(persp, ka, net_->mirrored);
       nnue::FeatureDelta d;
       d.n_sub = ns; d.n_add = na;
       for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);

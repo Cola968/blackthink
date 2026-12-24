@@ -1,0 +1,132 @@
+{
+  "GEN17-Independent-shard-244501000-480-20000.zip": {
+    "id": "libfile_e13f5dcd8a508191bf3857b57cb88b3f",
+    "sha256": "4ec1a0cd8205e0dbf8710cc65c1ba15770f607711ccb45193794decb392ccf3e",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244501480-480-20000.zip": {
+    "id": "libfile_f09b946334148191bb47dd0f9ac2512f",
+    "sha256": "576efa805e2c15b73a52c29715915757598f2c361409c149b4047c5e98354923",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244501960-480-20000.zip": {
+    "id": "libfile_1015346ea8808191b3f3a353715c86f0",
+    "sha256": "b0a24b86779df43e4d3d20ca454c7b22e3acd6e2fe43e37913cf83574c9d540d",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244502440-1200-20000.zip": {
+    "id": "libfile_96842d7d3da08191b0da8ab45411d1b3",
+    "sha256": "171ec84cd68b02d7d49a52b5e5ba45b8e2fc483a151846ca2da6a075dea84af5",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244503640-1200-20000.zip": {
+    "id": "libfile_05c130d8aba48191bd78370cd9b01f30",
+    "sha256": "74f5002df468a99edfdb37f168ee2c64d674362a5a5f228c32df2b5784186b12",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244510000-1200-20000.zip": {
+    "id": "libfile_0f7c48afaa508191b2649b0c7281bced",
+    "sha256": "24f8883a045b32432fd5659365513bd02dac465bc0a68df51982255bf0878a10",
+    "remote_readback": true
+  },
+  "GEN17-Equalgame-Teacher-Parity-24.zip": {
+    "id": "libfile_aae8349e03cc8191982bc8e9b029ed9b",
+    "sha256": "c8dd8c641d27303277e7eaf3f4562d8dfa4733283784d9fb6f9204596f5e13bb",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244511200-1200-20000.zip": {
+    "id": "libfile_84f9e09a03d081918d0f601282a803ad",
+    "sha256": "a9e63742b65171d3d74e72b5fa21985beff40c616dab4f068103ff172b3a47f8",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244512400-1200-20000.zip": {
+    "id": "libfile_2c09ac13723c8191926f83d443182927",
+    "sha256": "0630dada52054b0e37f7d3d37fd5609a029cd0969e2b2aa89f4f9c7e0ae5de2b",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244513600-1200-20000.zip": {
+    "id": "libfile_653bc2c3e4a08191aaba44a3641db41e",
+    "sha256": "946d8e1b104f19813a37c04d0b63aa802f7febae17b06a5b1c6c2e828bd4d8ec",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244514800-1200-20000.zip": {
+    "id": "libfile_f3eec28871ec8191a7b684e674954227",
+    "sha256": "97a9d77d41398cb42cb22c1ab5897fd10d389328613f8a260f9ce907bdb8d77e",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244520000-1200-40000.zip": {
+    "id": "libfile_0a24cceb22688191b7a5d26ad2eb0572",
+    "sha256": "470650fc45a5f08164f6ebcc6f1ad375d02a959f3f3b4f809c608511fe989e29",
+    "remote_readback": true
+  },
+  "GEN17-Premium-Scout-Parity.zip": {
+    "id": "libfile_bd0fc09213e48191a24efad137390363",
+    "sha256": "2efc13a8e5e0e8c63fb3622cd62f4340b651c4c36a9ecfef35c52bfab733ac02",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244521200-2400-40000.zip": {
+    "id": "libfile_c57cfdfeb1488191bd16713352dab2ef",
+    "sha256": "fae3f7da92a095958f1e93578df52cec34856510e73bbfb7e10c47069b45ebd9",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244523600-2400-40000.zip": {
+    "id": "libfile_5ca86aa9660c81918c7a1ce068635068",
+    "sha256": "c6d1695c9f81649ac51dffd6dbc30e906e1dbab5ea1ba35a33b29ec7f0afaaa6",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244526000-2400-40000.zip": {
+    "id": "libfile_f954d678563c8191ab571655a539d29a",
+    "sha256": "fa527d0487fd6e205a84e14fcb008442996031762b13484647843a7053324cab",
+    "remote_readback": true
+  },
+  "GEN17-Technical-Own-Teacher-Disagreement.zip": {
+    "id": "libfile_507c9c0f7cb881919363b24923ee7e4d",
+    "sha256": "f5fb8b55e355bd136eea59e30d4a0e01a72eaa6b8993aa49614a7f1957b6df5a",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244528400-2400-40000.zip": {
+    "id": "libfile_b8f16321556c8191a50d47213967d6c9",
+    "sha256": "0f3e82627b3857f3f3217420838b24c46296e66b63ca142ef711f3ebbd6c4cc3",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244530800-2400-40000.zip": {
+    "id": "libfile_d478b57d5e0481918cbb83cc1bcfa79e",
+    "sha256": "b7abe047b9d7623fd75822587d3a1acb99afce96f6c7a5d53734d3fa675c5f97",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244533200-2400-40000.zip": {
+    "id": "libfile_0ac964c9c04481918088e9c921204dda",
+    "sha256": "0dc3d2d699addf889287c89c2b9a02060672962af40017961adb4a56c96ccac8",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244538000-2400-40000.zip": {
+    "id": "libfile_0769ea2b660881919ce9e7f5f2df0f63",
+    "sha256": "71e52b986770cf5b020a0ff6f68a84fb1611df4fc8a66256bd6e515f2d58ba96",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244542800-2400-40000.zip": {
+    "id": "libfile_306ee375aa0c8191a99d3e210aa7b2a0",
+    "sha256": "e7f176a4803b97585747b087b520f51ef27c505b038b6a1ee5baa36a826a835a",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244545200-2400-40000.zip": {
+    "id": "libfile_fcfd3432533481919ff4d72e47dc66da",
+    "sha256": "9e02efa9415542a079119012ed554735e54ab0ee8777c1b1908983be46348d49",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244547600-1400-40000.zip": {
+    "id": "libfile_1cabfd5d611c8191ac04be08422cbdee",
+    "sha256": "a5aa8b67c6d5be2724438a959224c63f865c0a4e122a314c72365379443f4398",
+    "remote_readback": true
+  },
+  "GEN17-Independent-shard-244700000-480-40000.zip": {
+    "id": "libfile_faf3dd9bfb148191929dad0d435ad64c",
+    "sha256": "ef6190f304fe3fa11ea61696c85e14156c4331341f0756cb4d8ced264e1f398f",
+    "remote_readback": true
+  },
+  "GEN17-Technical-Realized-Claim-Parity.zip": {
+    "id": "libfile_3423167e1bc8819189446dda59ed36ad",
+    "sha256": "cf0f5fb3e605829e962ded733346ff47f77b53ae1ffe80bed1ae22e26a05ec95",
+    "remote_readback": true
+  }
+}

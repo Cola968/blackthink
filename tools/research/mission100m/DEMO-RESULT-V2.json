@@ -1,0 +1,52 @@
+{
+  "all_fixture_rows_present": true,
+  "build_seconds": 0.45108051199349575,
+  "compression": {
+    "audit_sha256": "cb49cff852a9d99aa7bf9921909f5bff7aa59640c2a8ddae8dc9aaa3e7f44d62",
+    "format": "gzip-jsonl-lossless-v1",
+    "gzip_bytes": 4721428,
+    "gzip_sha256": "f2fe1d879d2d16e640face8c18811c6661cc4c24897e35060f66ceb7b8a001f1",
+    "lossless_verified": true,
+    "report_sha256": "4e07e644f52666a07e6ee3a29104e401b2221a5334b7befcddd4c26b045c7b77",
+    "research_only": true,
+    "row_count": 35077,
+    "seconds": 0.6473526600020705,
+    "source_bytes": 17897452,
+    "source_sha256": "2008323bc93c8e79af1badde81179731821318063a9b16de57ac3d828426235a",
+    "train_authorization": false
+  },
+  "index": {
+    "bytes": 1785856,
+    "games": 4890,
+    "positions": 35077,
+    "positions_by_kind": {
+      "retained": {
+        "input_rows": 35077,
+        "inserted": 35077
+      }
+    },
+    "research_only": true,
+    "sources": 1,
+    "sqlite_sha256": "4bb3f246a064095c0e8accd1d93848bf76a0ff9969cc2ba4f9cbd3a833eed759",
+    "train_authorization": false
+  },
+  "lookup_seconds": 0.13571484699787106,
+  "positive_queries": 35077,
+  "research_only": true,
+  "source_metadata": {
+    "audit_sha256": "cb49cff852a9d99aa7bf9921909f5bff7aa59640c2a8ddae8dc9aaa3e7f44d62",
+    "finished_sha256": "7cca7debfd7f02aa244a9f0529d1303f3d73797c95217715653b8edad17830d9",
+    "game_count": 5000,
+    "game_namespace": "provider=dot|seed=244100148|shard=148",
+    "game_seed": 244100148,
+    "provider": "dot",
+    "report_sha256": "4e07e644f52666a07e6ee3a29104e401b2221a5334b7befcddd4c26b045c7b77",
+    "row_count": 35077,
+    "selection_sha256": "24174b105a553452dd210dbaab7b091bd74f7dc069b8abbee43faeaba20a8689",
+    "shard": 148,
+    "source_sha256": "2008323bc93c8e79af1badde81179731821318063a9b16de57ac3d828426235a"
+  },
+  "source_shard": 148,
+  "source_untouched": true,
+  "train_authorization": false
+}

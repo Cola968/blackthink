@@ -1,0 +1,1 @@
+PASS: lossless compressed raw parity, full SHA mirror duplicate, atomic rollback, cross split, canonical proof, inventory gap/later shard, gzip corruption, historical64 distinction, independent snapshot, provider+seed+shard namespaces, abrupt process crash rollback, missing retained source

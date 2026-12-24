@@ -1,0 +1,47 @@
+{
+ "format": "BTDATA1",
+ "record_bytes": 32,
+ "files": [
+  {
+   "file": "train-000.btd",
+   "split": "train",
+   "rows": 8000000,
+   "sha256": "76e27e05426691bcf15a7a026bbbc5581f06ab640efb5eca75334c78e4f7de62"
+  },
+  {
+   "file": "validation-000.btd",
+   "split": "validation",
+   "rows": 38176,
+   "sha256": "5640a7d57fce9edf34f074ab8eb99f64eb840dedb357e9134f7d205bb859186d"
+  }
+ ],
+ "status": "RESEARCH_ONLY",
+ "recipe": {
+  "hidden": 512,
+  "seeds": [
+   1,
+   2
+  ],
+  "batch": 8192,
+  "lr": 0.001,
+  "select": "spread",
+  "visits": 128000000,
+  "init": null,
+  "seed_data": 1,
+  "arch": 3,
+  "bucket_scheme": 1,
+  "widen_from": null,
+  "exclude": null,
+  "extra": [],
+  "reuse": null,
+  "checkpoint": "checkpoint.pt",
+  "average": null,
+  "extend": "n4000-v64m",
+  "sources": [
+   [
+    "/tmp/claude-0/s/641662051033/scratchpad/scale/pool*.btd",
+    8000000
+   ]
+  ]
+ }
+}

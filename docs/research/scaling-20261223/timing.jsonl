@@ -94,3 +94,17 @@
 {"kind": "match", "name": "warm-vs-n2000-5000-s1", "seconds": 194.8}
 {"kind": "match", "name": "warm-vs-n2000-5000-s2", "seconds": 194.3}
 {"kind": "match", "name": "warm-vs-n2000-5000-s3", "seconds": 195.5}
+{"kind": "train", "name": "n8000-e8-s2", "seconds": 2317.8, "rows": 8000000, "epochs": 8, "visits": 64000000, "hidden": 512}
+{"kind": "train", "name": "n8000-e8-s1", "seconds": 2323.4, "rows": 8000000, "epochs": 8, "visits": 64000000, "hidden": 512}
+{"kind": "train", "name": "n8000-e16-s1", "seconds": 4520.2, "rows": 8000000, "epochs": 16, "visits": 128000000, "hidden": 512}
+{"kind": "train", "name": "n8000-e16-s2", "seconds": 4521.1, "rows": 8000000, "epochs": 16, "visits": 128000000, "hidden": 512}
+{"kind": "match", "name": "n8000-e16-vs-n4000-v64m-5000-s1", "seconds": 158.0}
+{"kind": "match", "name": "n8000-e16-vs-n4000-v64m-5000-s2", "seconds": 146.9}
+{"kind": "match", "name": "n8000-e8-vs-n4000-v64m-5000-s1", "seconds": 155.4}
+{"kind": "match", "name": "n8000-e8-vs-n4000-v64m-5000-s2", "seconds": 135.6}
+{"kind": "match", "name": "n8000-e16-vs-n8000-e8-5000-s1", "seconds": 147.6}
+{"kind": "match", "name": "n8000-e16-vs-n8000-e8-5000-s2", "seconds": 143.1}
+{"kind": "match", "name": "n8000-e8-vs-n4000-v64m-4+0.04-s1", "seconds": 1079.7}
+{"kind": "match", "name": "n8000-e8-vs-n4000-v64m-4+0.04-s2", "seconds": 1120.9}
+{"kind": "match", "name": "n8000-e16-vs-n4000-v64m-4+0.04-s1", "seconds": 1152.7}
+{"kind": "match", "name": "n8000-e16-vs-n4000-v64m-4+0.04-s2", "seconds": 1081.8}

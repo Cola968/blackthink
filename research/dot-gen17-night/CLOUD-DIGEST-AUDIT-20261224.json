@@ -1,0 +1,698 @@
+{
+  "all_four_symmetry_parity": true,
+  "claude_commit": "d910e3b1",
+  "cohorts": {
+    "all_corrected_20k": {
+      "canonical_duplicate_rows": 0,
+      "counts": {
+        "before_devval": 12931,
+        "before_train_candidate": 90137,
+        "excluded_devval": 2,
+        "excluded_train_candidate": 14,
+        "retained_devval": 12929,
+        "retained_train_candidate": 90123
+      },
+      "files": [
+        {
+          "name": "gen17-night/shard-244510000-1200-20000/retained.jsonl",
+          "sha256": "54a535a3c865ffe7baa53d86f648aa31187b4fdb0b08dbed81f90170f66eb721"
+        },
+        {
+          "name": "gen17-night/shard-244511200-1200-20000/retained.jsonl",
+          "sha256": "0b3736215cd8d906e49818c7390df74faa593e8d5f3b2ad969354734724eb5f4"
+        },
+        {
+          "name": "gen17-night/shard-244512400-1200-20000/retained.jsonl",
+          "sha256": "aba57c9ea60d07ba3e1dd9c310011887fb80b391335c4b75ef17d2c45433a79d"
+        },
+        {
+          "name": "gen17-night/shard-244513600-1200-20000/retained.jsonl",
+          "sha256": "26d5b5b017cf4242e59f4c3c5c6ff575439c679d3fd44a6937127fab2495a7ca"
+        },
+        {
+          "name": "gen17-night/shard-244514800-1200-20000/retained.jsonl",
+          "sha256": "12eb364c24f79c8f178495a343ec4adfdef124c43b69e4d02b38709fd4a7d810"
+        }
+      ],
+      "per_list_hits": {
+        "external-games.u64": 1,
+        "n7a-gen13-games.u64": 15,
+        "union.u64": 16
+      },
+      "removed": 16,
+      "source_union_sha256": "39fabf0cfe5dca4fce68f1f6ddd7b8b59e397784a6583ac988d975bfe700e949",
+      "train_dev_game_overlap": 0,
+      "unique_source_games": 5866
+    },
+    "first10k": {
+      "canonical_duplicate_rows": 0,
+      "counts": {
+        "before_devval": 2152,
+        "before_train_candidate": 7848,
+        "retained_devval": 2152,
+        "retained_train_candidate": 7848
+      },
+      "files": [
+        {
+          "name": "gen17-quality/Blackthink-GEN17-NearEqual-first10k-quarantine-20261224/retained.jsonl",
+          "sha256": "70f3b773aecc3ca97b4de2afaf54308836d40b117b8b4e60f8ec4f761c985d59"
+        }
+      ],
+      "per_list_hits": {},
+      "removed": 0,
+      "source_union_sha256": "989dc663bc494c196004f8481232132304ccae086a4137fd39cbd6e78936637a",
+      "train_dev_game_overlap": 0,
+      "unique_source_games": 479
+    },
+    "near_equal_full": {
+      "canonical_duplicate_rows": 0,
+      "counts": {
+        "before_devval": 10175,
+        "before_train_candidate": 33748,
+        "excluded_devval": 2,
+        "excluded_train_candidate": 7,
+        "retained_devval": 10173,
+        "retained_train_candidate": 33741
+      },
+      "files": [
+        {
+          "name": "gen17-quality/Blackthink-GEN17-NearEqual-full-quarantine-20261224/retained.jsonl",
+          "sha256": "4d72c3698b113c7978d600946a0c68ab81e7b4c0816c081effdf8e8cde259d6c"
+        }
+      ],
+      "per_list_hits": {
+        "external-games.u64": 1,
+        "n7a-gen13-games.u64": 8,
+        "union.u64": 9
+      },
+      "removed": 9,
+      "source_union_sha256": "f205297373dab559a86c3c3a83b0e93e18cb098bd7de2ba5eb4000c8e62e5367",
+      "train_dev_game_overlap": 0,
+      "unique_source_games": 2104
+    },
+    "premium_40k": {
+      "canonical_duplicate_rows": 0,
+      "counts": {
+        "before_devval": 16019,
+        "before_train_candidate": 115646,
+        "excluded_devval": 6,
+        "excluded_train_candidate": 21,
+        "retained_devval": 16013,
+        "retained_train_candidate": 115625
+      },
+      "files": [
+        {
+          "name": "gen17-night/shard-244520000-1200-40000/retained.jsonl",
+          "sha256": "ed148aabb169e983cbb9006e6dd25bd88c9cb3ff6226d191ac3e7950c3055b28"
+        },
+        {
+          "name": "gen17-night/shard-244521200-2400-40000/retained.jsonl",
+          "sha256": "6bc2c110ce6d3cf9c202274ab9ccfe810836c2a352b875e84b548baa2f82f113"
+        },
+        {
+          "name": "gen17-night/shard-244523600-2400-40000/retained.jsonl",
+          "sha256": "1d3f9076c242142e47ef29c74fc5e66965913d5198ab92d7cf907dc6edb48905"
+        },
+        {
+          "name": "gen17-night/shard-244526000-2400-40000/retained.jsonl",
+          "sha256": "fdca3e74c65b99322e6bff2082a203dccdd880fed2cae2c3159876a562cd0abf"
+        },
+        {
+          "name": "gen17-night/shard-244528400-2400-40000/retained.jsonl",
+          "sha256": "ec72c59fe86375fe4b51f2c710ddda71ac9ad18b02b4da3dec9e327092ab11e0"
+        },
+        {
+          "name": "gen17-night/shard-244530800-2400-40000/retained.jsonl",
+          "sha256": "62cf94e53e03bd7ffafcdace86245d1677ebbed142d57675772d3190330c8d4f"
+        },
+        {
+          "name": "gen17-night/shard-244533200-2400-40000/retained.jsonl",
+          "sha256": "fc1bcb301620239a7d2ff08e4885120a11391eaaf5d81b621bbb3105f7e7cb59"
+        },
+        {
+          "name": "gen17-night/shard-244538000-2400-40000/retained.jsonl",
+          "sha256": "1e5768ea92b0e43401083253a7ec9cc3b348b9dee8b50f5b99827be73f9e9210"
+        }
+      ],
+      "per_list_hits": {
+        "n7a-gen13-games.u64": 27,
+        "union.u64": 27
+      },
+      "removed": 27,
+      "source_union_sha256": "5394347e380811a6a1bf4da3897f4d9e5060c7b0367ac8721471ac3330b3dc35",
+      "train_dev_game_overlap": 0,
+      "unique_source_games": 6382
+    }
+  },
+  "excluded_keys": {
+    "all_corrected_20k": [
+      {
+        "game_id": "GEN17-SELF-NNUE-244510114",
+        "key_sha256": "4987b72ba596bd500930daf1ef2963655f30f357fc65d116254a571d144d1303",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 161,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244510137",
+        "key_sha256": "39d4c190b2961745146e92ef11adee3d8f94ecee1bf716e1ed72adc65975d009",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 141,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244510479",
+        "key_sha256": "4ad76899460af7c73bbcec24b0b2152dc35eb65017e3b1c01ff7f183167d58bb",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 237,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244511825",
+        "key_sha256": "f9f9ccd2c2a217a3c450b6ec66d7834adf9d1b2da61b6ba2824b1fea3ba9a2b2",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 152,
+        "split": "devval"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244511946",
+        "key_sha256": "0e6cf08bf07cfadc3cb43ea6ebed1285facaa94ab7c4e7156a151652526744fe",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 137,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244511964",
+        "key_sha256": "4e9b7a571576aa3b05be3ecdbf010b066d71a820e01324208f7559779a83885b",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 247,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244511964",
+        "key_sha256": "fdb90d60b1479a1c5547fd68671c2992e6cfcad5f542795c910de1e5cdf0147f",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 252,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244511964",
+        "key_sha256": "2d6577c361641131273bba5126544987c08ff1c4187efcfec60ba04db350c263",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 257,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244511964",
+        "key_sha256": "bf314744a5a7104e70cdf3b83a984a0cdfd821b6e06ebaa1ae1e413c54ded561",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 262,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244512005",
+        "key_sha256": "c69c3e13375518b1d97f9f21ac7d4d3bb31cda778b0a85be52cd05c627b7c1aa",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 171,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244512140",
+        "key_sha256": "f832ef425bcd8bc70c70c49725769f64a8a7e12cfe7dda5fe9d9890d5384f06b",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 147,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244514655",
+        "key_sha256": "a5b1c53a282533bb5610a364aa0164080379b19380288a36d8b5db03767136fa",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 177,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244514872",
+        "key_sha256": "10a43af592c293abfc0fa1e46eb974cc28b46eb48faa4a6f903e5a6645624ebf",
+        "lists": [
+          "external-games.u64",
+          "union.u64"
+        ],
+        "ply": 157,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244515123",
+        "key_sha256": "326c10e6b01667a0a783412301cd1136f25b0d260e9958d58b467546e4a7dbfe",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 181,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244515628",
+        "key_sha256": "082db35ff95c73e66f7eb5a9298d3f2a725d786f0ef3b20c04c84dc10eb5510a",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 141,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244515729",
+        "key_sha256": "7e322fec00ca9c0a225b8c57ce08d698df8e575f5ef9223882015d692eb443a5",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 146,
+        "split": "devval"
+      }
+    ],
+    "first10k": [],
+    "near_equal_full": [
+      {
+        "game_id": "GEN17-SELF-NNUE-244510114",
+        "key_sha256": "4987b72ba596bd500930daf1ef2963655f30f357fc65d116254a571d144d1303",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 161,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244510137",
+        "key_sha256": "39d4c190b2961745146e92ef11adee3d8f94ecee1bf716e1ed72adc65975d009",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 141,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244511825",
+        "key_sha256": "f9f9ccd2c2a217a3c450b6ec66d7834adf9d1b2da61b6ba2824b1fea3ba9a2b2",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 152,
+        "split": "devval"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244511946",
+        "key_sha256": "0e6cf08bf07cfadc3cb43ea6ebed1285facaa94ab7c4e7156a151652526744fe",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 137,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244512005",
+        "key_sha256": "c69c3e13375518b1d97f9f21ac7d4d3bb31cda778b0a85be52cd05c627b7c1aa",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 171,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244512140",
+        "key_sha256": "f832ef425bcd8bc70c70c49725769f64a8a7e12cfe7dda5fe9d9890d5384f06b",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 147,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244514655",
+        "key_sha256": "a5b1c53a282533bb5610a364aa0164080379b19380288a36d8b5db03767136fa",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 177,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244514872",
+        "key_sha256": "10a43af592c293abfc0fa1e46eb974cc28b46eb48faa4a6f903e5a6645624ebf",
+        "lists": [
+          "external-games.u64",
+          "union.u64"
+        ],
+        "ply": 157,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244515729",
+        "key_sha256": "7e322fec00ca9c0a225b8c57ce08d698df8e575f5ef9223882015d692eb443a5",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 146,
+        "split": "devval"
+      }
+    ],
+    "premium_40k": [
+      {
+        "game_id": "GEN17-SELF-NNUE-244520074",
+        "key_sha256": "7ece5f13c2628a91523b940b7a967710901814af718307d230d54716491e86d2",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 276,
+        "split": "devval"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244520074",
+        "key_sha256": "49e3865307aed904c763ea52e99eb833249aad4a4900349c37940718c69b01bc",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 281,
+        "split": "devval"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244520404",
+        "key_sha256": "52c34b81b2f1901c88c1f038c56ae8f2c0c8f63612ede530d6bf44439616a1d1",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 156,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244520714",
+        "key_sha256": "5969c261483bc8479d667d3b6c71e148f230344a60fb847362f23e04b202d1d5",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 131,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244520714",
+        "key_sha256": "fd102ff824dacb7a1d6b4db2f55517150eb730e37e55f0850c8ba9f35dd69f46",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 146,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244520730",
+        "key_sha256": "20a45d0ec67d43789df651aa2f8a15c9f9fa19a681a5c14d5e2e99419f8f3047",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 207,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244522223",
+        "key_sha256": "18497ea33295776bfdba9567dcfb8801ec45117bb7fd868702a30cf228422b51",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 157,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244523460",
+        "key_sha256": "c1d7c6f343d17294075d55c6fcb40932585a8381c683280a55b05c788c3dbfc3",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 167,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244523460",
+        "key_sha256": "1b527071b4a3441c0a35c6a6d0f8f1e52969063f6745e12f403758d2c38a3832",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 182,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244524414",
+        "key_sha256": "536d1ffc00485c2797a3a593c373ccd628d75d174bfaee29d13ab2b75d370411",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 131,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244524607",
+        "key_sha256": "ea692d3fe372edf68d7c61812dae78138b727795fb14cdd642afe1c5def3943e",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 126,
+        "split": "devval"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244524607",
+        "key_sha256": "aeaa2bdf22b5000f5549153a487b8bf0202288f9e656b9dc4cf51ee5dc79d68f",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 136,
+        "split": "devval"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244524607",
+        "key_sha256": "c1726676dfa720d0484f063bed86f3faa16dc15b6dd7e4a3bf5d8d2843019310",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 141,
+        "split": "devval"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244525303",
+        "key_sha256": "d22ee0c749f091388ff8586556606a866fd0fbdfbce536d411632cb76f893b79",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 166,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244526023",
+        "key_sha256": "ffd5e31a6c881e1353e89e75261273d034401c90d549692a7ebea967a3d243a1",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 116,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244526441",
+        "key_sha256": "0e94e14f09ed3c52352454499910a969e63647205bb38ecf42fecb9170bcee90",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 242,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244527866",
+        "key_sha256": "e4047127eef8aaf61125d64e71dc12499853ded3f96af16cfafcbb9102bcc1af",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 131,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244528413",
+        "key_sha256": "d35cd62784c6632c39eba690d03a140514a8856d726516af1400c3a79926da8f",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 112,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244529057",
+        "key_sha256": "f68cca4c0fe7902427ec06226de2c4343a9cbc5fb2bdf80975526f30d37bab3a",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 107,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244529535",
+        "key_sha256": "b63e44e6ba3e12ebf65a024afabf7fc6cd8d23c9cc02f9e0ca15f44d17ef19e6",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 197,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244531599",
+        "key_sha256": "8884faa7003862bf41ba66a8efd3785c945e1f1dd4a6350e7f10c11f7f45f0d3",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 162,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244533422",
+        "key_sha256": "a3c4fc83530e5b0fc82395bcefc3b2763e0e451a53ebbc6aa21ea7090eeb5bac",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 152,
+        "split": "devval"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244533780",
+        "key_sha256": "6499511a405f986d07956ef9de4ef12dc5623fb1fb44f71b8a3a61bdb9130ec8",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 182,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244534087",
+        "key_sha256": "f8a04f048fddf28018a445e3a69915a5936a7f6afafd68363caffbe4865ddec1",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 16,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244534974",
+        "key_sha256": "7d198648ae01f800881bda2c559b521c1a21eb49034be79b6980c515dbefd3d6",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 131,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244538003",
+        "key_sha256": "2499e834236d5857924e3c8141c6722737b075c3224f6654c3349aeaa15cfa00",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 216,
+        "split": "train_candidate"
+      },
+      {
+        "game_id": "GEN17-SELF-NNUE-244539404",
+        "key_sha256": "5f84c3cf457f0e46617275c8a98119d96b892b5a414089974fb4bf37721a78ea",
+        "lists": [
+          "n7a-gen13-games.u64",
+          "union.u64"
+        ],
+        "ply": 132,
+        "split": "train_candidate"
+      }
+    ]
+  },
+  "independent_claude_canonical_parity": true,
+  "manifest_sha256": "59e2135981a4df44878a9dee40fef1a79ca7bd4e01a16a2e09d5a67a09ab3186",
+  "missing": [
+    "Ram external stage600 plus 15 prior-match paths (not yet verified after restart)",
+    "8 owner-local holdout categories",
+    "node-limited Claude pilot unrecorded paths",
+    "cross-cloud union beyond frozen manifest"
+  ],
+  "negative_control": true,
+  "positive_known_opening_hit": true,
+  "research_only": true,
+  "schema": "bt-canon-1",
+  "sha256s": {
+    "claude-devval.u64": "074cf0e8978b7177870d91effe27c1af71992ad860886b8d5c914378a4311e2a",
+    "external-games.u64": "c6f01488e19332ecf2cddf2c14e1f2f45320106e8a3e367fa78c906324f5f09e",
+    "n7a-gen13-games.u64": "ddae60677c1f2b47c7b461b07e08a9829695a2907d9ee9784837a36517f2575c",
+    "test-openings.u64": "d86f656c03c582696bb999fa78fe03e6a95ae64c4a717effb370eded6b987691",
+    "union.u64": "81960cd5bc05c95cb37183fcc403d585d2bf406d259c2b09481aed8ed4164453"
+  },
+  "source_coverage": "PARTIAL: opening lines and recorded PGNs only; node-limited pilot matches kept no move lists (their openings are in test-openings); external stage still growing",
+  "status": "AVAILABLE_CLAUDE_AND_HISTORICAL_LISTS_VERIFIED_ONLY",
+  "training_authorized": false
+}

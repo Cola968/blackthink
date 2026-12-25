@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 57,
-  "updated_utc": "2026-12-25T15:50:00Z",
+  "revision": 58,
+  "updated_utc": "2026-12-25T15:52:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1568,7 +1568,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1579,14 +1579,41 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions, no labels or training",
       "run_id": "DOT-E020-20261225T1547Z",
-      "last_progress_utc": "2026-12-25T15:50:00Z",
+      "last_progress_utc": "2026-12-25T15:52:30Z",
       "checkpoints": [
         "E019 exact cost screen substantial duplicate existence proof count; safe semantics preserving new mechanism distinct from QStaleLazy unsafe skip and earlier SEE reuse.",
-        "Actual 7/7 full normal tests including 48 new synthetic edge tests,24/24 real Default OFF 50k,24/24 real candidate1M exact parity, actual skip_exists2961977 in24M nodes,tt guard1110603,standpat guard5464835,empty tactical673603,131 terminal findings. Actual session42028 exit0. Separate release build counters disabled, baseline same exact original A, B release QExistReuse=1, actual session38999 crossed timed 120×2M nodes, cheap screen6/6 exact. No other heavy Dot workloads during timing, small archival only."
+        "Actual 7/7 full normal tests including 48 new synthetic edge tests,24/24 real Default OFF 50k,24/24 real candidate1M exact parity, actual skip_exists2961977 in24M nodes,tt guard1110603,standpat guard5464835,empty tactical673603,131 terminal findings. Actual session42028 exit0. Separate release build counters disabled, baseline same exact original A, B release QExistReuse=1, actual session38999 crossed timed 120×2M nodes, cheap screen6/6 exact. No other heavy Dot workloads during timing, small archival only.",
+        "Actual 120 crossed-release timing searches ×2M,240M actual,exact parity,6/6 cheap screen. CPU NPS +0.46%[-2.16,+3.39], wall+0.49%[-2.18,+3.45], AA6.46/6.97%, no robust gain despite actual skipped probes. Archive, no timing Elo."
       ],
       "result_evidence": [
-        "Technical private aec7f5ed81cb6fb686f869c40f3648f26798311c 19/19 exact, archive SHA0e8759c4c7a980e94ff3363489ffd3b2c7fa861de7cae9fea89cab4a8010224f; release candidate UCI SHA bf9f133cd156083e34569d4eda9ac1ab8aa2a935a2fe2362d642829204173323. Timing actual in progress."
+        "Technical private aec7f5ed81cb6fb686f869c40f3648f26798311c 19/19 exact, archive SHA0e8759c4c7a980e94ff3363489ffd3b2c7fa861de7cae9fea89cab4a8010224f; release candidate UCI SHA bf9f133cd156083e34569d4eda9ac1ab8aa2a935a2fe2362d642829204173323. Timing actual in progress.",
+        "Private final a85bfe7210635df8d17dc61e2970aa5b37787815 10/10 exact final timing/normal release binary; report SHA bed0032ad7bc3eeac55cfbcc8599711542c161cd1bb9abd6d7090d7cbfaec5b5, release UCI bf9f133cd156083e34569d4eda9ac1ab8aa2a935a2fe2362d642829204173323."
       ],
+      "stop_evidence": "Actual tests/parity42028 exit0, actual crossed timing38999 exit0, verified private technical and final receipts; no remaining heavy Dot workload.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-021",
+      "task": "Conservative dynamic reverse-futility margin on actual Gen13",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "new_hypothesis": "Existing broad RFPImp option reduces depth margin by one whenever improving including depth1 and TT-substituted eval; original RFP disagreement variant already negative, not repeated. Conservative default-off extra discount only depth>=3, improving, static_eval==base_eval (no TT override), both sides nonpawn material, original guards unchanged, and existing RFPImp=0; confirm true actual Gen13 eligibility/cuts by counters.",
+        "proof": "7 full regressions + edge checks,24 actual OFF50k parity,24 200k node/arm cost/activation. If meaningful activations then fresh 64 paired fixed-node 10k or deeper, no blind promotion"
+      },
+      "budget": "0 EUR bounded technical build/cost then only justified match",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
+      "run_id": "DOT-E021-20261225T1552Z",
+      "last_progress_utc": "2026-12-25T15:52:30Z",
+      "checkpoints": [
+        "E020 timing actual terminal, no proved CPU gain. RFPImp default off, previous RFP TTDisagreement negative separate; new narrower hypothesis avoids TT optimism and depth1 overaggression."
+      ],
+      "result_evidence": [],
       "stop_evidence": null,
       "private_only": true
     }

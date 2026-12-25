@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
+#include <utility>
 #include "types.hpp"
 
 namespace bt {
@@ -30,6 +31,20 @@ class TranspositionTable {
   static constexpr std::size_t DEFAULT_MB = 16;
   static constexpr std::size_t MAX_MB = 4096;
   explicit TranspositionTable(std::size_t mb = DEFAULT_MB) { resize(mb); }
+  TranspositionTable(const TranspositionTable&) = default;
+  TranspositionTable& operator=(const TranspositionTable&) = default;
+  // The alias is valid only while this handle owns the storage.
+  TranspositionTable(TranspositionTable&& other) noexcept
+      : s_(std::move(other.s_)), slots_(std::exchange(other.slots_, nullptr)),
+        mask_(std::exchange(other.mask_, 0)) {}
+  TranspositionTable& operator=(TranspositionTable&& other) noexcept {
+    if (this != &other) {
+      s_ = std::move(other.s_);
+      slots_ = std::exchange(other.slots_, nullptr);
+      mask_ = std::exchange(other.mask_, 0);
+    }
+    return *this;
+  }
   void resize(std::size_t mb);  // rounds down to a power-of-two entry count; clears the table (detaches from any sharing copy)
   void clear();
   void new_search() { s_->generation.fetch_add(1, std::memory_order_relaxed); }
@@ -48,6 +63,9 @@ class TranspositionTable {
   };
   static_assert(sizeof(Slot) == 16, "a TT slot (key XOR data + data) must stay 16 bytes");
   std::shared_ptr<Storage> s_;
+  // Storage::slots is allocated exactly once, in resize(), and never resized
+  // afterward. Copies share the owner and the immutable base address.
+  Slot* slots_ = nullptr;
   std::size_t mask_ = 0;
   static U64 pack(Move m, int score, int depth, Bound b, std::uint8_t gen);
   static TTEntry unpack(U64 key, U64 data);

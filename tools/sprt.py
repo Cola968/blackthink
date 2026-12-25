@@ -350,8 +350,13 @@ def main():
             ext = parse_opts(a.base_opt).get('EvalFile') == '__none__'
             b = chess.engine.SimpleEngine.popen_uci(a.baseline, **({'cwd': os.path.dirname(a.baseline)} if ext else {}))
             # EvalFile=__none__: an external reference engine keeps its own network (a later value overrides the queue's common EvalFile)
-            c.configure({k: v for k, v in parse_opts(a.cand_opt).items() if (k, v) != ('EvalFile', '__none__')})
-            b.configure({k: v for k, v in parse_opts(a.base_opt).items() if (k, v) != ('EvalFile', '__none__')})
+            try:
+                c.configure({k: v for k, v in parse_opts(a.cand_opt).items() if (k, v) != ('EvalFile', '__none__')})
+                b.configure({k: v for k, v in parse_opts(a.base_opt).items() if (k, v) != ('EvalFile', '__none__')})
+            except Exception:
+                stop.set()  # a wrong option fails every pair: do not leave one engine pair behind per queued pair
+                c.quit(); b.quit()
+                raise
             local.eng = {"candidate": c, "baseline": b}
             with pgn_lock:
                 all_engines.extend([c, b])

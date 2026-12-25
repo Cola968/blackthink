@@ -1,5 +1,6 @@
 """Distinct quarantine stage schema/helpers. No actual lease/review creation or source."""
 import datetime as dt
+import collections
 import json
 import re
 from pathlib import Path
@@ -17,6 +18,12 @@ E098_REPORT_SHA='752cd098d0079fb30590c265f279e8ceb7987224325bd25615955dfd4af1145
 SEED_RESERVATION_SHA='1354585a87fe1c99ae2d3b506c3995573f6b02f91a4721ef7d758fa2fd29f3ee'
 METADATA_FLOOR='day25-expansion/agent05-quarantine-remaining-scopes/OTHER-SCOPES-METADATA.json'
 METADATA_FLOOR_SHA='ae8cfd6ed843a938ea370f03d6103e3b5786c6ef403e2339c9c7fa2306211ee4'
+AG04_PARTIAL_COMMIT='2b7de479eeb9d95e10c363d080e9427baa6b2999';AG04_PARTIAL_DIR='day25-expansion/agent04-fullpath-join'
+AG04_PARTITION_PINS={AG04_PARTIAL_DIR+'/partial_pathjoin.py':'49f902d4b63b3138221e63152872afebdf803cf1f3b97312965df3e7b50368d2',AG04_PARTIAL_DIR+'/pathjoin_stream.py':'3e35ff2cb1298e510567f07c276cc681d9ade17a184e36d42c6779174d419031',AG04_PARTIAL_DIR+'/pathjoin.cpp':'ac70f2327d4f8f7e9ba451809ce897f393270ea1c2577beba3cd562af03ee190','gen17-night/selfplay_equalgame_scout_realized_noteacher.cpp':'ccc4a5ccbd82bc8aba98d6682d668bf9d6546b59d514fa1b0e9a3d0054403517'}
+COMPLETE_SCOPE='gen17-night/shard-*';PARTIAL_SCOPE='gen17-night/reportless-3-available-raw'
+PARTIAL_DIRS={'gen17-night/shard-244535600-2400-40000':(244535600,244538000),'gen17-night/shard-244540400-2400-40000':(244540400,244542800),'gen17-night/shard-244705280-2400-40000':(244705280,244707680)}
+PARTIAL_STDERR={f'gen17-night/shard-244535600-2400-40000/worker{i}.stderr'for i in (0,2,4,6)}
+MISSING_PARTIAL_ARTIFACTS=sorted(f'{d}/{n}'for d in PARTIAL_DIRS for n in ('REPORT.json','games-complete.jsonl'))
 SOURCE_CAP=24*2**20;JOIN_CAP=16*2**20;LABEL_CAP=8*2**20;CUSHION=16*2**20;TRAIN_FLOOR=3017867264
 INITIAL_MIN=TRAIN_FLOOR+SOURCE_CAP+JOIN_CAP+LABEL_CAP+CUSHION
 STAGES={'prior_plan','raw_generate','raw_reconstruct','freeze_after_join'}
@@ -26,7 +33,8 @@ def pins(root):
  new={PACKAGE+'/'+n:p.sha(p.safe_rel(root,PACKAGE+'/'+n))for n in ('CONTRACT.json','quarantine_common.py','quarantine_raw_source.py','quarantine_freeze_guard.py')}
  p.need(new[PACKAGE+'/CONTRACT.json']==CONTRACT_SHA,'distinct prereg changed')
  floor=p.safe_rel(root,METADATA_FLOOR);p.need(p.sha(floor)==METADATA_FLOOR_SHA,'other-scope metadata floor changed');new[METADATA_FLOOR]=METADATA_FLOOR_SHA
- return dict(sorted({**old,**new}.items()))
+ for rel,h in AG04_PARTITION_PINS.items():p.need(p.sha(p.safe_rel(root,rel))==h,'immutable AG04 partition/source pin '+rel)
+ return dict(sorted({**old,**new,**AG04_PARTITION_PINS}.items()))
 def review(stage,code,bind):
  p.need(stage in ('pipeline_static','known_plan','freeze_join') and all(p.hexdigest(v)for v in code.values())and all(p.hexdigest(v)for v in bind.values()),'review stage/pins')
  return dict(schema='AG05_AG07_DIFF_QUARANTINE_REVIEW_V1',run=RUN,stage=stage,reviewed_by='AG07',substantive_independent_review_pass=True,pins=code,bindings=bind,quarantine_source_distribution_distinct=True,original_pre_generation_contract_remains_blocked=True,training_authorized=False,global_historical_clearance=False)
@@ -58,9 +66,72 @@ def validate_seed_reservation(doc,registry,registry_sha):
 def seed_reservation(root,path):
  receipt=p.safe_rel(root,path);p.need(p.sha(receipt)==SEED_RESERVATION_SHA,'exact root Rev143 draft reservation receipt pin');doc=p.json_file(root,receipt);f=p.safe_rel(root,doc.get('registry_artifact_path'));reg=p.json_file(root,f);validate_seed_reservation(doc,reg,p.sha(f));return dict(seed_reservation_sha256=p.sha(receipt),registry_artifact_sha256=p.sha(f),registry_revision=reg['revision'],registry_commit_sha=doc['registry_commit_sha'],reservation_job_id=doc['reservation_job_id'],scope='DRAFT_ONLY_RAW_QUARANTINE')
 
-def required_historical_candidates(root):
+def validate_partition_metadata(meta):
+ p.need(meta.get('complete_report_files')==4494 and meta.get('partial_path_files')==27 and meta.get('partial_nonpath_files')==4 and meta.get('complete_report_counts')==dict(shards=432,worker_files=3198,attempts=528440,complete=184819) and meta.get('partial_planned_jobs')==7200 and meta.get('all_gen17_relative_path_partition_metadata_valid')is True and meta.get('full_complete_report_replay')is False and meta.get('alias_classification',{}).get('alias_dedupe_authorized')is False and meta.get('alias_classification',{}).get('partial_path_aliases_no_dedupe')is True,'exact complete+partial metadata partition; no actual replay or dedupe')
+ return meta
+
+def partition_metadata(root,complete,partial):
+ """Pinned AG04 metadata-only adapter. Called only under eventual prior-plan lease.
+ Never runs native historical replay. Original standalone complete/full-prior gate unchanged.
+ """
+ for rel,h in AG04_PARTITION_PINS.items():p.need(p.sha(p.safe_rel(root,rel))==h,'immutable partition/source pin '+rel)
+ sys.path.insert(0,str(root/AG04_PARTIAL_DIR));import partial_pathjoin as adapter
+ p.need(Path(adapter.__file__).resolve()==root/AG04_PARTIAL_DIR/'partial_pathjoin.py' and Path(adapter.base.__file__).resolve()==root/AG04_PARTIAL_DIR/'pathjoin_stream.py','exact partial and complete metadata adapter import')
+ return validate_partition_metadata(adapter.partition_metadata(root,complete,partial,SEED,ATTEMPTS,True))
+
+def partial_policy_document(bind):
+ keys={'historical_inventory_sha256','complete_gen17_manifest_sha256','partial_gen17_manifest_sha256','gen17_partition_metadata_sha256'}
+ p.need(set(bind)==keys and all(p.hexdigest(v)for v in bind.values()),'partial policy exact prior inventory/partition bindings')
+ return dict(schema='AG05_DIFF_QUARANTINE_ROOT_PARTIAL_SCOPE_POLICY_V1',source_run=RUN,reviewed_by='Ram Dotman',scope='DRAFT_RAW_QUARANTINE_ONLY',bindings=bind,missing_report_and_complete_paths=MISSING_PARTIAL_ARTIFACTS,planned_job_openings=7200,all_planned_job_prefixes_pre_source_exclusion_required=True,partial_extant_worker_paths_join_before_first_freeze=True,missing_worker_suffixes_unknown=True,planned_attempts_are_not_actual_attempts=True,planned_attempts_terminal_complete=False,all_available_scope_join_required_before_freeze=True,original_pre_generation_contract_remains_blocked=True,source_generation_authorized=False,labels_authorized=False,training_authorized=False,global_historical_clearance=False)
+
+def validate_partial_policy(doc,bind):p.need(doc==partial_policy_document(bind),'exact root partial available-only scope policy; no source or historical completion')
+
+def replay_planned_prefixes(jobs,lo,hi,expected_balance,digest):
+ """Actual future planned opening proof only, no raw worker history, no missing-game inference.
+ Synthetic fixtures may use a tiny range; production wrapper below fixes all 3 x 2400.
+ """
+ import chess
+ p.need(type(lo)is int and type(hi)is int and lo<hi and isinstance(jobs,list)and len(jobs)==hi-lo,'exact planned job count/range')
+ seen=set();keys=set();plies=occ=0;lens=collections.Counter()
+ for row in jobs:
+  p.need(isinstance(row,list)and len(row)==2,'planned job schema');idx,moves=row
+  p.need(type(idx)is int and lo<=idx<hi and idx not in seen and isinstance(moves,list)and len(moves)in (11,12)and all(isinstance(u,str)for u in moves),'planned seed/prefix length/schema');seen.add(idx);lens[len(moves)]+=1
+  board=chess.Board()
+  for ply,u in enumerate(moves,1):
+   p.need(not board.is_game_over(claim_draw=False),'planned opening continues after automatic terminal');board.push_uci(u);plies+=1
+   if ply>=10:
+    k=digest(board);p.need(p.hexdigest(k),'planned prefix canonical SHA');keys.add(k);occ+=1
+ p.need(seen==set(range(lo,hi))and dict(lens)==expected_balance,'exact planned seed and opening balance')
+ return keys,dict(planned_jobs=len(jobs),planned_opening_plies=plies,suffix_occurrences=occ,length_counts={str(k):v for k,v in sorted(lens.items())})
+
+def partial_planned_prefixes(root,inventory_path,summary,digest):
+ inv=p.json_file(root,inventory_path);ref=[x for x in inv['scope_manifests']if x['scope']==PARTIAL_SCOPE];p.need(len(ref)==1,'exact one partial scope');ref=ref[0]
+ f=p.safe_rel(root,ref['path']);p.need(p.sha(f)==ref['sha256']==summary['gen17_partition']['partial_gen17_manifest_sha256'],'exact partial manifest bytes')
+ partial=p.json_file(root,f);raw={x['path']:x for x in partial['files']};keys=set();stats=[];total_jobs=total_plies=total_occ=0
+ p.need({x['directory']for x in partial['shards']}==set(PARTIAL_DIRS),'exact three declared partial directories')
+ for d,(lo,hi)in sorted(PARTIAL_DIRS.items()):
+  ref_j=raw[d+'/jobs.json'];j=p.safe_rel(root,ref_j['path']);p.need(j.stat().st_size==ref_j['bytes']and p.sha(j)==ref_j['sha256'],'exact planned job file bytes')
+  k,r=replay_planned_prefixes(p.json_file(root,j),lo,hi,{11:1200,12:1200},digest);keys.update(k);total_jobs+=r['planned_jobs'];total_plies+=r['planned_opening_plies'];total_occ+=r['suffix_occurrences']
+  stats.append(dict(directory=d,jobs_path=ref_j['path'],jobs_sha256=ref_j['sha256'],jobs_bytes=ref_j['bytes'],seed_start=lo,seed_end_exclusive=hi,unique_suffix_keys=len(k),**r))
+ p.need((total_jobs,total_plies,total_occ)==(7200,82800,18000),'exact aggregate planned opening-prefix proof')
+ proof=dict(schema='AG05_QUARANTINE_PARTIAL_PLANNED_PREFIX_PROOF_V1',source_run=RUN,partial_gen17_manifest_sha256=ref['sha256'],shards=stats,planned_job_openings_replayed=total_jobs,planned_opening_plies_replayed=total_plies,planned_suffix_occurrences=total_occ,unique_suffix_keys=len(keys),suffix_keys_sha256=p.digest(p.canon(sorted(keys))+b'\n'),suffix_min_ply=10,all_planned_job_prefixes_including_missing_worker_cases=True,planned_attempts_are_not_actual_attempts=True,actual_missing_worker_ids_unknown_before_join=True,partial_worker_raw_paths_replayed=False,missing_worker_suffixes_unknown=True,global_historical_clearance=False)
+ return keys,proof
+
+def required_historical_candidates(root,partition_refs=None):
  floor=p.json_file(root,p.safe_rel(root,METADATA_FLOOR));p.need(p.sha(root/METADATA_FLOOR)==METADATA_FLOOR_SHA and floor.get('full_scope_complete')is False,'metadata floor not pass')
- expected={};mandatory=set(p.mandatory_raw_inventory(root))
+ expected={}
+ if partition_refs is None:
+  # Preserve strict old behavior whenever the exact separate partition is not provided.
+  mandatory=set(p.mandatory_raw_inventory(root))
+ else:
+  # Production caller obtains this exact partition only via pinned AG04 metadata and the independent review below.
+  mandatory=set(partition_refs)
+  for dirname in ('gen17-night','day25-expansion'):
+   for pat in ('*worker*.jsonl','games-complete.jsonl','COMPLETE-GAMES.jsonl'):
+    for f in (root/dirname).rglob(pat):p.need(f.is_file()and not f.is_symlink(),'historical candidate path');mandatory.add(str(f.relative_to(root)))
+  # No wildcard omissions: only the six specifically absent partial REPORT/complete paths are exempt,
+  # and none can appear without invalidating the exact AG04 partition metadata.
+  p.need(all(not(root/x).exists()for x in MISSING_PARTIAL_ARTIFACTS),'unexpected partial completion artifact; new exact refreeze required')
  for s in floor['scopes'].values():
   for x in s['files']:
    old=expected.setdefault(x['path'],x.get('existing_manifest_sha256'));p.need(old==x.get('existing_manifest_sha256'),'metadata floor pin conflict')
@@ -80,33 +151,48 @@ def required_historical_candidates(root):
  for rel in required:p.need(p.safe_rel(root,rel).is_file(),'available metadata floor file missing '+rel)
  return required,mandatory,expected
 
-def validate_inventory_classifications(classifications,required,raw,scopes,mandatory):
+def validate_inventory_classifications(classifications,required,raw,scopes,mandatory,strict_replay=frozenset(),strict_support=frozenset(),path_required=frozenset()):
  p.need(isinstance(classifications,dict)and set(classifications)==set(required),'independent inventory must classify every exact required path')
  for rel,c in classifications.items():
   p.need(isinstance(c,dict)and p.hexdigest(c.get('sha256'))and type(c.get('bytes'))is int and c['bytes']>=0,'classification actual byte identity')
   role=c.get('role')
+  if rel in strict_replay:p.need(role=='REPLAY_REQUIRED','exact GEN17 raw/job/complete path must replay, not support/alias')
+  if rel in strict_support:p.need(role=='SUPPORT_METADATA','known GEN17 report/stderr is exact nonpath support')
+  if rel in path_required:p.need(role in ('REPLAY_REQUIRED','ALIAS_PROOF_REQUIRED','PREFIX_PROOF_REQUIRED'),'path-bearing history cannot be arbitrary support metadata')
   if role=='NON_CHESS_METADATA':p.need(set(c)=={'role','scope','sha256','bytes','reason'} and c['scope']is None and rel not in mandatory and rel not in raw and isinstance(c['reason'],str)and bool(c['reason'].strip()),'mandatory/known history cannot be omitted as metadata')
   else:p.need(role in ('REPLAY_REQUIRED','ALIAS_PROOF_REQUIRED','PREFIX_PROOF_REQUIRED','SUPPORT_METADATA')and set(c)=={'role','scope','sha256','bytes'}and c['scope']in scopes and rel in scopes[c['scope']]and raw.get(rel)==(c['sha256'],c['bytes']),'classification must bind exact actual scoped bytes')
  p.need(mandatory.issubset(raw),'mandatory prior path coverage scope omitted')
 
-def frozen_inventory(root,path,review_path):
- """Inventory byte identity only, NOT full legal path membership/coverage proof."""
+def frozen_inventory(root,path,review_path,policy_path):
+ """Inventory byte identity only, NOT full legal path membership/coverage proof.
+ Distinct partial available-only scope is explicitly authorized for prospective quarantine only.
+ """
  doc=p.json_file(root,path);p.need(doc.get('schema')=='AG04_QUARANTINE_HISTORICAL_INVENTORY_V1' and doc.get('source_run')==RUN and doc.get('available_scopes_inventory_complete')is True and doc.get('independent_inventory_review_agent')=='AG07' and doc.get('unknown_historical_gaps_retained')is True and doc.get('global_historical_clearance')is False and doc.get('full_path_join_completed')is False,'independent pre-source raw inventory only required')
- scopes=doc.get('scope_manifests');p.need(isinstance(scopes,list)and scopes,'inventory scope manifests');raw={};names=set();scope_files={};gen=0
+ scopes=doc.get('scope_manifests');p.need(isinstance(scopes,list)and scopes,'inventory scope manifests');raw={};names=set();scope_files={};docs={};scope_hashes={}
  for x in scopes:
-  p.need(set(x)=={'scope','path','sha256','bytes'}and x['scope']not in names,'scope manifest identity');names.add(x['scope']);scope_files[x['scope']]=set();f=p.safe_rel(root,x['path']);p.need(f.stat().st_size==x['bytes']and p.sha(f)==x['sha256'],'scope manifest bytes');s=p.json_file(root,f);refs=s.get('files');p.need(isinstance(refs,list)and refs,'scope refs')
-  if x['scope']=='gen17-night/shard-*':
-   p.need(s.get('schema')=='AG04_GEN17_WHOLEPATH_SCOPE_V1'and s.get('scope')==x['scope']and s.get('historical_clearance')is False and len(refs)==4494,'GEN17 exact metadata inventory');gen+=1
+  p.need(set(x)=={'scope','path','sha256','bytes'}and x['scope']not in names,'scope manifest identity');scope=x['scope'];names.add(scope);scope_files[scope]=set();f=p.safe_rel(root,x['path']);p.need(f.stat().st_size==x['bytes']and p.sha(f)==x['sha256'],'scope manifest bytes');s=p.json_file(root,f);docs[scope]=s;scope_hashes[scope]=x['sha256'];refs=s.get('files');p.need(isinstance(refs,list)and refs,'scope refs')
+  if scope==COMPLETE_SCOPE:p.need(s.get('schema')=='AG04_GEN17_WHOLEPATH_SCOPE_V1'and s.get('scope')==scope and s.get('historical_clearance')is False and len(refs)==4494,'GEN17 exact metadata inventory')
+  if scope==PARTIAL_SCOPE:
+   p.need(s.get('schema')=='AG04_GEN17_PARTIAL_WHOLEPATH_SCOPE_V1'and s.get('scope')==scope and s.get('planned_attempts_are_not_actual_attempts')is True and s.get('unknown_historical_gaps_retained')is True and s.get('global_historical_clearance')is False and len(refs)==27 and isinstance(s.get('nonpath_files'),list)and len(s['nonpath_files'])==4,'exact distinct partial available-only manifest')
+   p.need({r['path']for r in s['nonpath_files']}==PARTIAL_STDERR and all(r['bytes']==0 and r['sha256']==p.digest(b'')for r in s['nonpath_files']),'exact empty nonpath stderr refs');refs=refs+s['nonpath_files']
   for r in refs:
-   p.need(set(r)=={'path','sha256','bytes'}and p.hexdigest(r['sha256']) and type(r['bytes'])is int and r['bytes']>=0,'historic raw file ref')
-   f=p.safe_rel(root,r['path']);scope_files[x['scope']].add(r['path']);p.need(raw.setdefault(r['path'],(r['sha256'],r['bytes']))==(r['sha256'],r['bytes']),'conflicting raw alias ref');p.need(f.is_file()and f.stat().st_size==r['bytes']and p.sha(f)==r['sha256'],'historic file changed')
- required,mandatory,pinned_floor=required_historical_candidates(root);required|=set(raw)
- p.need(gen==1,'one exact GEN17 scope required')
- inv_sha=p.sha(p.safe_rel(root,path));review_doc=p.json_file(root,review_path)
- p.need(review_doc.get('schema')=='AG07_QUARANTINE_HISTORICAL_INVENTORY_REVIEW_V1' and review_doc.get('agent')=='AG07'and review_doc.get('source_run')==RUN and review_doc.get('historical_inventory_sha256')==inv_sha and review_doc.get('metadata_floor_sha256')==METADATA_FLOOR_SHA and review_doc.get('required_candidate_paths_sha256')==p.digest(p.canon(sorted(required))+b'\n')and review_doc.get('all_actual_available_scope_inventory_reviewed')is True and review_doc.get('unknown_historical_gaps_retained')is True and review_doc.get('full_path_join_completed')is False and review_doc.get('global_historical_clearance')is False and review_doc.get('training_authorized')is False and p.hexdigest(review_doc.get('independent_reviewer_sha256')),'exact independent AG07 umbrella inventory review required; no one scoped join')
- classifications=review_doc.get('classifications');validate_inventory_classifications(classifications,required,raw,scope_files,mandatory)
+   p.need(set(r)=={'path','sha256','bytes'}and p.hexdigest(r['sha256']) and type(r['bytes'])is int and r['bytes']>=0 and r['path']not in scope_files[scope],'historic raw file ref')
+   f=p.safe_rel(root,r['path']);scope_files[scope].add(r['path']);p.need(raw.setdefault(r['path'],(r['sha256'],r['bytes']))==(r['sha256'],r['bytes']),'conflicting raw alias ref');p.need(f.is_file()and f.stat().st_size==r['bytes'],'historic file size changed')
+ p.need(COMPLETE_SCOPE in docs and PARTIAL_SCOPE in docs,'exact complete AND partial GEN17 scopes required; no missing report bypass')
+ complete,partial=docs[COMPLETE_SCOPE],docs[PARTIAL_SCOPE];meta=partition_metadata(root,complete,partial)
+ partition_refs=scope_files[COMPLETE_SCOPE]|scope_files[PARTIAL_SCOPE]
+ inv_sha=p.sha(p.safe_rel(root,path));partition_sha=p.digest(p.canon(meta)+b'\n')
+ policy_bind=dict(historical_inventory_sha256=inv_sha,complete_gen17_manifest_sha256=scope_hashes[COMPLETE_SCOPE],partial_gen17_manifest_sha256=scope_hashes[PARTIAL_SCOPE],gen17_partition_metadata_sha256=partition_sha)
+ policy=p.json_file(root,policy_path);validate_partial_policy(policy,policy_bind);policy_sha=p.sha(p.safe_rel(root,policy_path))
+ required,mandatory,pinned_floor=required_historical_candidates(root,partition_refs);required|=set(raw)
+ review_doc=p.json_file(root,review_path);required_sha=p.digest(p.canon(sorted(required))+b'\n')
+ p.need(review_doc.get('schema')=='AG07_QUARANTINE_HISTORICAL_INVENTORY_REVIEW_V1' and review_doc.get('agent')=='AG07'and review_doc.get('source_run')==RUN and review_doc.get('historical_inventory_sha256')==inv_sha and review_doc.get('metadata_floor_sha256')==METADATA_FLOOR_SHA and review_doc.get('required_candidate_paths_sha256')==required_sha and review_doc.get('all_actual_available_scope_inventory_reviewed')is True and review_doc.get('unknown_historical_gaps_retained')is True and review_doc.get('full_path_join_completed')is False and review_doc.get('global_historical_clearance')is False and review_doc.get('training_authorized')is False and p.hexdigest(review_doc.get('independent_reviewer_sha256')),'exact independent AG07 umbrella inventory review required; no one scoped join')
+ p.need(all(review_doc.get(k)==v for k,v in policy_bind.items())and review_doc.get('partial_scope_policy_sha256')==policy_sha and review_doc.get('partial_available_only_scope_reviewed')is True and review_doc.get('all_planned_prefixes_pre_source_exclusion_required')is True and review_doc.get('missing_worker_suffixes_unknown')is True and review_doc.get('planned_attempts_terminal_complete')is False,'independent AG07 distinct partial scope/partition/policy binding')
+ strict_support={x for x in scope_files[COMPLETE_SCOPE]if x.endswith('/REPORT.json')}|PARTIAL_STDERR
+ strict_replay=partition_refs-strict_support;path_required={x for x in mandatory if x not in strict_support and (x.lower().endswith(('.pgn','.jsonl','.tsv','.gz'))or x.endswith('/jobs.json')or any(x.startswith('day25-expansion/'+d+'/RAW-')for d in ('agent05-fresh-source-small','agent05-v3-normal','agent05-v3-special')))}
+ classifications=review_doc.get('classifications');validate_inventory_classifications(classifications,required,raw,scope_files,mandatory,strict_replay,strict_support,path_required)
  for rel,c in classifications.items():
   old=pinned_floor.get(rel);p.need(old is None or old==c['sha256'],'existing historical manifest pin changed '+rel)
-  if c['role']=='NON_CHESS_METADATA':
-   f=p.safe_rel(root,rel);p.need(f.stat().st_size==c['bytes']and p.sha(f)==c['sha256'],'nonhistory classification byte identity')
- return dict(inventory_sha256=inv_sha,inventory_review_sha256=p.sha(p.safe_rel(root,review_path)),metadata_floor_sha256=METADATA_FLOOR_SHA,required_candidate_paths_sha256=review_doc['required_candidate_paths_sha256'],classified_path_count=len(classifications),scope_count=len(scopes),raw_file_count=len(raw),raw_identity_sha256=p.digest(p.canon(raw)),full_path_join_completed=False)
+  f=p.safe_rel(root,rel);p.need(f.stat().st_size==c['bytes']and p.sha(f)==c['sha256'],'actual classified file byte identity '+rel)
+ gen17_partition=dict(**policy_bind,partial_scope_policy_sha256=policy_sha,ag04_partial_adapter_private_commit=AG04_PARTIAL_COMMIT,partition_metadata=meta,partial_missing_report_and_complete_paths=MISSING_PARTIAL_ARTIFACTS,partial_planned_jobs=7200,partial_extant_worker_files=24,partial_nonpath_stderr_files=4,partial_actual_worker_rows_known=False,partial_actual_missing_worker_seed_count_known=False,partial_worker_raw_paths_replayed=False,planned_attempts_terminal_complete=False,missing_worker_suffixes_unknown=True,planned_attempts_are_not_actual_attempts=True,global_historical_clearance=False)
+ return dict(inventory_sha256=inv_sha,inventory_review_sha256=p.sha(p.safe_rel(root,review_path)),metadata_floor_sha256=METADATA_FLOOR_SHA,required_candidate_paths_sha256=required_sha,classified_path_count=len(classifications),scope_count=len(scopes),raw_file_count=len(raw),raw_identity_sha256=p.digest(p.canon(raw)),gen17_partition=gen17_partition,full_path_join_completed=False)

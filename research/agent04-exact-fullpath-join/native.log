@@ -1,0 +1,3 @@
+canonical_exact 7712 SHA256 parity; ignored EP/clock/castling explicit; color+H checked via canonical
+join files 2 candidate 18 historic rows 7 blocked [0, 3, 5] late whole-game witness candidate0 ply 15
+negative protocol 4/4; synthetic throughput 19968 legal historical plies 0.0175 wall s 1142164 plies/s (not corpus rate)

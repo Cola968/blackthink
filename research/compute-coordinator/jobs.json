@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 157,
-  "updated_utc": "2026-12-25T23:49:30.975Z",
+  "revision": 158,
+  "updated_utc": "2026-12-25T23:52:27.209Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4414,6 +4414,40 @@
         "Actual producer receipt232095b9cdddaea6adf80c4fb3bc34fc94023aad1b6d73987620dfa097a7fcef 37/132272191B, all37 prior pins matched; third independent RETRY2 actual EXIT0 23:48:54Z receipt8cf13950b9b4fe26d364119ccb4e4c53b77cadc8cfbde56e86d05fabc04e8df7,37/37 exact digest/bytes, ledger8ef9b21e3877a040c7bc7817416106611d57190abb7d59c11dfad59ebc32f150, wall0.218364, true retained-copy digest equality and no alias dedupe. Prior first+second EXIT1 preserved. No replay/source/labels/train/global."
       ],
       "stop_evidence": "Producer and actual third independent exit0, lease released; no further retry/role clearance.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-113",
+      "task": "E104 ZIP1 representative streaming exact member digest proof",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "members": 17,
+        "decoded_bytes": 5600395,
+        "container_paths": 3,
+        "plan_sha256": "b56c21ef964ed7e80380922e31a5629d7beacdc75cd265131d5d540531d7ce11",
+        "runner_sha256": "a2a8ffcd07014b4d0aa9ec4afb7c7320ba418180e4002a208b5dcb14f98b8ea6",
+        "verifier_sha256": "b033ec4fb56478566ef0cb4a1569c1e7081fb3a17e01f976ce402497ea5a3b8f",
+        "decoded_cap": 8388608,
+        "max_sec": 300,
+        "receipt_cap_bytes": 65536,
+        "source_generation_authorized": false,
+        "raw_replay_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "One fixed representative member-stream proof only (three exact container references retained). Exact bytes/manifest/local alias/source doc verified independently; no extraction/legal replay/alias dedupe/blanket role/source/global.",
+      "run_id": "ZIP1_GEN17_244501000_480_20000",
+      "last_progress_utc": "2026-12-25T23:52:27.209Z",
+      "checkpoints": [
+        "AG07 actual static doc94e3c18074fce9fb163ef193e6b8b4a05885fd1cd3086309616adae9223a45c8, root lease38158dade399517202f7ab839cdfb976d888e07528f2f7a6b4693accebe246f3 issued23:50:58Z. Independent checker4/4 synthetic, separate lease5678b1b835e1bd631f105ea70c3e05ddad8bb4f149996a156e74f745ac6c54c8 issued23:51:34Z."
+      ],
+      "result_evidence": [
+        "Actual producer exit0 receipt00f3b8a71d78ff475767b2395cbc8eaf5512055f0a801b73362dce4eb868160b,17 members/5600395 decoded bytes/unresolved0. Independent AG07 actual exit0 23:51:50Z exact all17 member-row equality including typed manifest, receipt ed6190baaf4c982c8d2dce5799fd648fb972bbc8d68062e66a115e3d52143ca8. No extraction/legal replay/source."
+      ],
+      "stop_evidence": "Both actual EXIT0, leases released, narrow byte proof only.",
       "private_only": true
     }
   ]

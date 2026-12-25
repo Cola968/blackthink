@@ -1,0 +1,18 @@
+{
+ "arch": "BT-A2",
+ "batch": 8192,
+ "bucket_scheme": 1,
+ "device_type": "cpu",
+ "epochs": 4,
+ "hidden": 512,
+ "init_checkpoint_sha256": "bc5b3ea4bc573cb014db8a1be793d2c9ec6b35a1ebfa67ac91ae9313d18107b3",
+ "lambda": 0.0,
+ "lr": 3e-05,
+ "lr_final_ratio": 0.1,
+ "pack_manifest_sha256": "6229bd080cb050826b51399aebe12f3100a4b64c499b770ee2b2323578703ec0",
+ "qat": true,
+ "seed": 2,
+ "torch": "2.16.0+cu132",
+ "train_shard_limit": 0,
+ "weight_decay": 0.0
+}

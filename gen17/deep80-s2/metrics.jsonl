@@ -1,0 +1,10 @@
+{"epoch": 1, "step": 31, "val_loss": 0.0056989118456840515}
+{"overfit": {"best": 0.0056989118456840515, "best_epoch": 1, "epoch": 1, "improved": true, "lr_scale": 1.0, "messages": [], "stale": 0, "stop": false, "train": null, "val": 0.0056989118456840515}, "step": 31}
+{"elapsed_s": 10.3, "epoch": 1, "lr": 2.0866412826514713e-05, "step": 50, "train_loss": 0.006846935488283634}
+{"epoch": 2, "step": 62, "val_loss": 0.005695938598364592}
+{"overfit": {"best": 0.005695938598364592, "best_epoch": 2, "epoch": 2, "improved": true, "lr_scale": 1.0, "messages": [], "stale": 0, "stop": false, "train": null, "val": 0.005695938598364592}, "step": 62}
+{"epoch": 3, "step": 93, "val_loss": 0.005694362334907055}
+{"overfit": {"best": 0.005694362334907055, "best_epoch": 3, "epoch": 3, "improved": true, "lr_scale": 1.0, "messages": [], "stale": 0, "stop": false, "train": null, "val": 0.005694362334907055}, "step": 93}
+{"elapsed_s": 19.6, "epoch": 3, "lr": 5.618618443370931e-06, "step": 100, "train_loss": 0.006549727637320757}
+{"epoch": 4, "step": 124, "val_loss": 0.005685210227966309}
+{"overfit": {"best": 0.005685210227966309, "best_epoch": 4, "epoch": 4, "improved": true, "lr_scale": 1.0, "messages": [], "stale": 0, "stop": false, "train": null, "val": 0.005685210227966309}, "step": 124}

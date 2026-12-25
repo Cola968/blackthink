@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 46,
-  "updated_utc": "2026-12-25T15:08:30Z",
+  "revision": 47,
+  "updated_utc": "2026-12-25T15:17:33Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1376,13 +1376,15 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13, fresh known-excluded opening panel, local sealed unknown; research only no training",
       "run_id": "DOT-E013-20261225T1506Z",
-      "last_progress_utc": "2026-12-25T15:08:30Z",
+      "last_progress_utc": "2026-12-25T15:17:33Z",
       "checkpoints": [
         "E012 direct fixed-node positive point +21.74 but CI crosses0; new independent clock comparison appropriate. Actual previous fixed-node process stopped.",
-        "Actual live session96575, frozen 64 unique panel SHA3b764da279d134e8ec45c47e9cc19f9da558e41bfdab628cbce1a6f0629add2b, plan SHA82e176eae9e77cddfbff5151694bb75d7496a7b9d5b26d9395e9733606f67bcb, 4 completed atomic per-game records of128 observed; no outcome stopping; no other heavy Dot work."
+        "Actual live session96575, frozen 64 unique panel SHA3b764da279d134e8ec45c47e9cc19f9da558e41bfdab628cbce1a6f0629add2b, plan SHA82e176eae9e77cddfbff5151694bb75d7496a7b9d5b26d9395e9733606f67bcb, 4 completed atomic per-game records of128 observed; no outcome stopping; no other heavy Dot work.",
+        "Actual live session96575 returned running on 15:16 wake, completed game count progressed from60 to61, then68/128 at15:17:33Z. Plan/panel hashes unchanged, no final report; no interim outcome selection. First60 complete records secured (first4 previous commit, next56 exact readback). No other heavy Dot workload."
       ],
       "result_evidence": [
-        "Private predeclared plan/script/panel commit17670f3c7f2aaadab7e40629c021ddb2582f87d8 5/5 exact readbacks; actual RUN.log and games/ per-game json with raw clocks, validation. In case interruption confirm actual session stopped before resuming existing plan — never rerun completed game IDs."
+        "Private predeclared plan/script/panel commit17670f3c7f2aaadab7e40629c021ddb2582f87d8 5/5 exact readbacks; actual RUN.log and games/ per-game json with raw clocks, validation. In case interruption confirm actual session stopped before resuming existing plan — never rerun completed game IDs.",
+        "Private running checkpoint 82829c9993e198a57f431c144a18ec507ed165f7: 56/56 new exact Git blob readbacks, cumulative60/128 durable game JSONs."
       ],
       "stop_evidence": null,
       "private_only": true

@@ -9,6 +9,12 @@
 #include "see.hpp"
 
 namespace bt {
+#ifndef BT_RESEARCH_NMP_DIAG
+#define BT_RESEARCH_NMP_DIAG 0
+#endif
+static constexpr bool nmp_diag = BT_RESEARCH_NMP_DIAG != 0;
+thread_local std::uint64_t diag_nmp_extra=0,diag_nmp_failhigh=0,diag_nmp_vpass=0,diag_nmp_vreject=0,diag_nmp_abort=0;
+
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -580,6 +586,13 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
       static_eval >= beta && !kp_block()) {
     int R = params.nmp_base + depth / params.nmp_div + (params.nmp_eval_r > 0 ? std::min((static_eval - beta) / params.nmp_eval_r, 3) : 0);
+    const int verification_R = R;
+    bool extra = false;
+    if (params.verified_material_nmp && depth>=10 && static_eval-beta>=250 && params.nmp_eval_r==0) {
+      auto pieces = [&](Color c) { return std::popcount(pos_.pieces(c,KNIGHT)|pos_.pieces(c,BISHOP)|pos_.pieces(c,ROOK)|pos_.pieces(c,QUEEN)); };
+      extra = detail::verified_material_nmp_extra(depth,static_eval-beta,pieces(pos_.side),pieces(~pos_.side),params.nmp_eval_r,R);
+      if(extra) { ++R; if constexpr(nmp_diag) ++diag_nmp_extra; }
+    }
     Undo u;
     ev_.push_null();
     pos_.make_null(u);
@@ -603,16 +616,18 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     keys_.pop_back();
     pos_.unmake_null(u);
     ev_.pop();
-    if (stop) return 0;
+    if (stop) { if constexpr(nmp_diag) if(extra) ++diag_nmp_abort; return 0; }
     if (s >= beta) {
+      if constexpr(nmp_diag) if(extra) ++diag_nmp_failhigh;
       if (s >= VALUE_MATE_BOUND) s = beta;  // a mate found after passing is not proven
       if (depth < 10) return s;
       int saved = nmp_min_ply_;
-      nmp_min_ply_ = ply + 3 * (depth - R) / 4;
-      int v = negamax(depth - R, beta - 1, beta, ply, -1, excluded_line || has_excl);
+      nmp_min_ply_ = ply + 3 * (depth - verification_R) / 4;
+      int v = negamax(depth - verification_R, beta - 1, beta, ply, -1, excluded_line || has_excl);
       nmp_min_ply_ = saved;
-      if (stop) return 0;
-      if (v >= beta) return s;
+      if (stop) { if constexpr(nmp_diag) if(extra) ++diag_nmp_abort; return 0; }
+      if (v >= beta) { if constexpr(nmp_diag) if(extra) ++diag_nmp_vpass; return s; }
+      if constexpr(nmp_diag) if(extra) ++diag_nmp_vreject;
     }
   }
 

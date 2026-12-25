@@ -61,6 +61,7 @@ const std::vector<Tunable>& tunables() {
       {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
       {"LiteLegal", &SearchParams::lite_legal, 0, 0, 1},
+      {"VerifiedMaterialNMP", &SearchParams::verified_material_nmp, 0, 0, 1},
       {"NMPEvalR", &SearchParams::nmp_eval_r, 0, 0, 1000},
       {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
       {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},

@@ -43,6 +43,18 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 namespace detail {
+// Additional null-child reduction only where original depth requires verification.
+constexpr bool verified_material_nmp_extra(int depth,int gap,int own_nonpawn,int opp_nonpawn,int existing_dynamic,int base_r) noexcept {
+  return depth>=10 && gap>=250 && own_nonpawn>=2 && opp_nonpawn>=2 && existing_dynamic==0 && depth-2-base_r>=1;
+}
+static_assert(verified_material_nmp_extra(10,250,2,2,0,4));
+static_assert(!verified_material_nmp_extra(9,250,2,2,0,4));
+static_assert(!verified_material_nmp_extra(10,249,2,2,0,4));
+static_assert(!verified_material_nmp_extra(10,250,1,2,0,4));
+static_assert(!verified_material_nmp_extra(10,250,2,1,0,4));
+static_assert(!verified_material_nmp_extra(10,250,2,2,200,4));
+static_assert(!verified_material_nmp_extra(10,250,2,2,0,8));
+
 // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
 // Runtime callers pass the bounded history value divided by eight.
 constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
@@ -109,6 +121,7 @@ struct SearchParams {
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
+  int verified_material_nmp = 0; // research default off: additional null-child reduction only with original verification preserved
   int nmp_eval_r = 0;    // >0: null-move reduction grows by (static_eval - beta) / nmp_eval_r plies (max +3)
   int fut_lmr = 0;       // 1: quiet futility uses the LMR-reduced depth (depth - lmr_[depth][i], >=1) instead of the raw depth
   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving

@@ -1,0 +1,10 @@
+PASS test_perft
+PASS test_search
+PASS test_uci
+PASS test_n6_correctness
+PASS test_nnue_kb
+PASS test_nnue_mirror
+PASS test_tt_halfmove
+050b049915e8b678712126e8c27737b59e5f3a8cd4e22cbc92d7d749b865dec2  build/blackthink
+83892353641e5fb3142690d48891c5f2171307ced9f5e655fcb9cb01321796ed  build/driver
+c184535a3259980cfdd084355f03f695bee9bbd27ad715670852b46febaf75b7  build/base_driver

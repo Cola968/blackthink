@@ -1,0 +1,92 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -9,6 +9,12 @@
+ #include "see.hpp"
+ 
+ namespace bt {
++#ifndef BT_RESEARCH_NMP_DIAG
++#define BT_RESEARCH_NMP_DIAG 0
++#endif
++static constexpr bool nmp_diag = BT_RESEARCH_NMP_DIAG != 0;
++thread_local std::uint64_t diag_nmp_extra=0,diag_nmp_failhigh=0,diag_nmp_vpass=0,diag_nmp_vreject=0,diag_nmp_abort=0;
++
+ 
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+@@ -580,6 +586,13 @@
+       std::abs(beta) < VALUE_MATE_BOUND && (lazy ? count_legal_up_to(pos_, l, NMP_MIN_MOVES) >= NMP_MIN_MOVES : l.n >= NMP_MIN_MOVES) && pos_.has_non_pawn_material(pos_.side) &&
+       static_eval >= beta && !kp_block()) {
+     int R = params.nmp_base + depth / params.nmp_div + (params.nmp_eval_r > 0 ? std::min((static_eval - beta) / params.nmp_eval_r, 3) : 0);
++    const int verification_R = R;
++    bool extra = false;
++    if (params.verified_material_nmp && depth>=10 && static_eval-beta>=250 && params.nmp_eval_r==0) {
++      auto pieces = [&](Color c) { return std::popcount(pos_.pieces(c,KNIGHT)|pos_.pieces(c,BISHOP)|pos_.pieces(c,ROOK)|pos_.pieces(c,QUEEN)); };
++      extra = detail::verified_material_nmp_extra(depth,static_eval-beta,pieces(pos_.side),pieces(~pos_.side),params.nmp_eval_r,R);
++      if(extra) { ++R; if constexpr(nmp_diag) ++diag_nmp_extra; }
++    }
+     Undo u;
+     ev_.push_null();
+     pos_.make_null(u);
+@@ -603,16 +616,18 @@
+     keys_.pop_back();
+     pos_.unmake_null(u);
+     ev_.pop();
+-    if (stop) return 0;
++    if (stop) { if constexpr(nmp_diag) if(extra) ++diag_nmp_abort; return 0; }
+     if (s >= beta) {
++      if constexpr(nmp_diag) if(extra) ++diag_nmp_failhigh;
+       if (s >= VALUE_MATE_BOUND) s = beta;  // a mate found after passing is not proven
+       if (depth < 10) return s;
+       int saved = nmp_min_ply_;
+-      nmp_min_ply_ = ply + 3 * (depth - R) / 4;
+-      int v = negamax(depth - R, beta - 1, beta, ply, -1, excluded_line || has_excl);
++      nmp_min_ply_ = ply + 3 * (depth - verification_R) / 4;
++      int v = negamax(depth - verification_R, beta - 1, beta, ply, -1, excluded_line || has_excl);
+       nmp_min_ply_ = saved;
+-      if (stop) return 0;
+-      if (v >= beta) return s;
++      if (stop) { if constexpr(nmp_diag) if(extra) ++diag_nmp_abort; return 0; }
++      if (v >= beta) { if constexpr(nmp_diag) if(extra) ++diag_nmp_vpass; return s; }
++      if constexpr(nmp_diag) if(extra) ++diag_nmp_vreject;
+     }
+   }
+ 
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -43,6 +43,18 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ namespace detail {
++// Additional null-child reduction only where original depth requires verification.
++constexpr bool verified_material_nmp_extra(int depth,int gap,int own_nonpawn,int opp_nonpawn,int existing_dynamic,int base_r) noexcept {
++  return depth>=10 && gap>=250 && own_nonpawn>=2 && opp_nonpawn>=2 && existing_dynamic==0 && depth-2-base_r>=1;
++}
++static_assert(verified_material_nmp_extra(10,250,2,2,0,4));
++static_assert(!verified_material_nmp_extra(9,250,2,2,0,4));
++static_assert(!verified_material_nmp_extra(10,249,2,2,0,4));
++static_assert(!verified_material_nmp_extra(10,250,1,2,0,4));
++static_assert(!verified_material_nmp_extra(10,250,2,1,0,4));
++static_assert(!verified_material_nmp_extra(10,250,2,2,200,4));
++static_assert(!verified_material_nmp_extra(10,250,2,2,0,8));
++
+ // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+ // Runtime callers pass the bounded history value divided by eight.
+ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
+@@ -109,6 +121,7 @@
+   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
+   // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
+   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
++  int verified_material_nmp = 0; // research default off: additional null-child reduction only with original verification preserved
+   int nmp_eval_r = 0;    // >0: null-move reduction grows by (static_eval - beta) / nmp_eval_r plies (max +3)
+   int fut_lmr = 0;       // 1: quiet futility uses the LMR-reduced depth (depth - lmr_[depth][i], >=1) instead of the raw depth
+   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -61,6 +61,7 @@
+       {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
+       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
+       {"LiteLegal", &SearchParams::lite_legal, 0, 0, 1},
++      {"VerifiedMaterialNMP", &SearchParams::verified_material_nmp, 0, 0, 1},
+       {"NMPEvalR", &SearchParams::nmp_eval_r, 0, 0, 1000},
+       {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
+       {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},

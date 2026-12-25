@@ -193,7 +193,7 @@ def validate_broad_role_proofs(root,review_doc,classifications,roles,strict):
  needed=set()
  for rel,role in roles.items():
   c=classifications[rel];final=c['role']
-  if rel in strict:p.need(final=='REPLAY_REQUIRED','exact corrected mandatory PGN/TSV/opening must replay')
+  if rel in strict or role=='REPLAY_REQUIRED':p.need(final=='REPLAY_REQUIRED','effective explicit raw/game/opening replay role must remain exact replay; false path candidate requires separate reviewed prereg correction')
   if role=='PREFIX_PROOF_REQUIRED':p.need(final in ('PREFIX_PROOF_REQUIRED','ALIAS_PROOF_REQUIRED','REPLAY_REQUIRED'),'position identity cannot become arbitrary metadata')
   # Every changed/unresolved role or non-GEN17 support requires concrete independent proof.
   if role!=final or role=='REVIEW_REQUIRED' or role=='SUPPORT_METADATA' and not(rel.startswith('gen17-night/shard-')and (rel.endswith('/REPORT.json')or rel in PARTIAL_STDERR)):
@@ -203,6 +203,16 @@ def validate_broad_role_proofs(root,review_doc,classifications,roles,strict):
   c=classifications[rel];p.need(set(ref)=={'path','sha256','bytes'}and p.hexdigest(ref['sha256'])and type(ref['bytes'])is int and ref['bytes']>=0,'typed role proof ref')
   f=p.safe_rel(root,ref['path']);p.need(f.is_file()and f.stat().st_size==ref['bytes']and p.sha(f)==ref['sha256'],'immutable independent role proof bytes')
   doc=p.json_file(root,f);p.need(doc.get('schema')=='AG07_QUARANTINE_ROLE_PROOF_V1'and doc.get('agent')=='AG07'and doc.get('source_run')==RUN and doc.get('path')==rel and doc.get('actual_file_sha256')==c['sha256']and doc.get('actual_file_bytes')==c['bytes']and doc.get('proposed_role')==roles[rel] and doc.get('final_role')==c['role'] and isinstance(doc.get('reason'),str)and doc['reason'].strip()and doc.get('substantive_schema_or_provenance_reviewed')is True and doc.get('underlying_path_references_or_unknowns_retained')is True and doc.get('global_historical_clearance')is False,'actual per-path independent role proof')
+  evidence=doc.get('evidence');unknown=doc.get('unknown_path_gaps');summary=doc.get('schema_summary')
+  p.need(isinstance(summary,str)and summary.strip()and isinstance(evidence,list)and isinstance(unknown,list)and all(isinstance(z,str)and z.strip()for z in unknown)and len(set(unknown))==len(unknown)and (evidence or unknown),'typed actual role proof evidence or explicit unknown path gaps')
+  relations={'UNDERLYING_PATH_ARTIFACT','ALIASED_FULL_PATH_ARTIFACT','PREFIX_SOURCE_ARTIFACT','TYPED_SCHEMA_EVIDENCE','NONCHESS_PROVENANCE','SCOPE_SUPPORT_ARTIFACT'}
+  seen=set();rels=set()
+  for e in evidence:
+   p.need(set(e)=={'path','sha256','bytes','relation'}and e['relation']in relations and p.hexdigest(e['sha256'])and type(e['bytes'])is int and e['bytes']>=0 and (e['path'],e['relation'])not in seen,'typed role evidence ref')
+   ef=p.safe_rel(root,e['path']);p.need(ef.is_file()and ef.stat().st_size==e['bytes']and p.sha(ef)==e['sha256'],'exact actual role evidence bytes')
+   if e['path'] in classifications:p.need(classifications[e['path']]['sha256']==e['sha256']and classifications[e['path']]['bytes']==e['bytes'],'role evidence classified byte mismatch')
+   seen.add((e['path'],e['relation']));rels.add(e['relation'])
+  if c['role']=='NON_CHESS_METADATA':p.need(bool(rels&{'NONCHESS_PROVENANCE','TYPED_SCHEMA_EVIDENCE'}) and not unknown,'nonchess exclusion needs actual substantive provenance, not missing paths')
 
 def frozen_inventory(root,path,review_path,policy_path):
  """Inventory byte identity only, NOT full legal path membership/coverage proof.

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 34,
-  "updated_utc": "2026-12-25T13:23:00Z",
+  "revision": 35,
+  "updated_utc": "2026-12-25T14:19:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -96,14 +96,16 @@
       "private_only": true,
       "checkpoints": [
         "Claude #8065974639 reports 540/1000 pairs, not complete, no actual stop/PGN proof yet",
-        "Claude #8067290456 reported finished 13:18Z, 1000 pairs W/D/L443/1175/382 penta19/209/491/254/27, no timeouts. Recomputed 51.525%,+10.600 Elo paired CI+1.96,+19.26; raw actual PGNs/state/log/exit SHA not yet provided. Hold machine lease until stop evidence."
+        "Claude #8067290456 reported finished 13:18Z, 1000 pairs W/D/L443/1175/382 penta19/209/491/254/27, no timeouts. Recomputed 51.525%,+10.600 Elo paired CI+1.96,+19.26; raw actual PGNs/state/log/exit SHA not yet provided. Hold machine lease until stop evidence.",
+        "Claude #8068221905 reports later night11 results; actual A005 states corroborate later activity, but no B001 PGN/state/exit receipt or host stop evidence. Exclusive placeholder retained; no restart."
       ],
       "result_evidence": [
         "#8064416626",
         "#8065974639 reported heartbeat 12:23Z; keep exclusive",
-        "#8067290456 reported result; 6b5cae34 contains night12 script only. Positive reported result, not independently verified raw; #8067404721 requested actual stop receipt."
+        "#8067290456 reported result; 6b5cae34 contains night12 script only. Positive reported result, not independently verified raw; #8067404721 requested actual stop receipt.",
+        "#8068543705 requests actual B001 and B003 run/exit evidence, no duplicate."
       ],
-      "last_progress_utc": "2026-12-25T13:18:28Z",
+      "last_progress_utc": "2026-12-25T14:19:00Z",
       "stop_evidence": null,
       "id": "BT-B-001",
       "task": "NodeTM=1 vs 0 isolated timed MAX-A2 test (Claude active; PawnHist reserved for later, not started)",
@@ -463,14 +465,15 @@
       "budget_eur": 0,
       "private_only": true,
       "run_id": null,
-      "last_progress_utc": "2026-12-25T13:23:00Z",
+      "last_progress_utc": "2026-12-25T14:19:00Z",
       "checkpoints": [
-        "B001 reported finished #8067290456 at13:18Z; no actual stop receipt or actual night11/new job active evidence, do not duplicate or assume running."
+        "B001 reported finished #8067290456 at13:18Z; no actual stop receipt or actual night11/new job active evidence, do not duplicate or assume running.",
+        "Actual six 786-pair JSONL Git blobs from 33095d29 verified; 9432 legal PGNs/1372913 plies, zero forfeits. 400/386 distinct 8-ply panels, no cross-seed EPD overlap; every repeat identical penta. Unique-opening CIs offset-only -28.29[-45.37,-11.35]/-22.53[-39.65,-5.52]; affine -38.81[-55.63,-22.17]/-18.92[-36.19,-1.74]; B500ra -20.87[-38.01,-3.84]/-9.90[-26.73,+6.88]. Actual child exit still missing."
       ],
       "stop_evidence": null,
       "id": "BT-A-005",
       "task": "Existing b500/Gen13 output-scale counterfactual diagnostic after NodeTM",
-      "status": "reserved",
+      "status": "waiting_evidence",
       "config": {
         "source_ref": "a645eb3c",
         "script": "tools/gen17/night11.sh",
@@ -482,7 +485,8 @@
       "result_evidence": [
         "#8064645684 reported queued, not actually started",
         "#8065974639 updated A005 planned content; queued not actual started",
-        "#8067404721 request actual night11/A005/A013 status"
+        "#8067404721 request actual night11/A005/A013 status",
+        "33095d29 raw states; 10535117eb758d2b85e82e80aa21e6c1e4e21981/research/compute-coordinator/BT-A-019; #8068543705"
       ],
       "reservation": "Do not duplicate on Dot; wait until BT-B-001 actual verified stop"
     },
@@ -493,8 +497,10 @@
       "budget_eur": 0,
       "private_only": true,
       "run_id": null,
-      "last_progress_utc": "2026-12-25T12:32:45Z",
-      "checkpoints": [],
+      "last_progress_utc": "2026-12-25T14:19:00Z",
+      "checkpoints": [
+        "Claude reported norm pilot completed despite blocked status; actual two BNNs recovered, verified SHA256+BTNN and technical UCI: both legal e2e4, no strength claim. data-audit explicitly holdout overlap NOT checked, scores waived; training_release remains false, quarantine actual nets. No new training/continuation."
+      ],
       "stop_evidence": null,
       "id": "BT-A-006",
       "task": "B500 normalized-label pilot as separately proposed by Claude",
@@ -511,7 +517,8 @@
       "training_release": false,
       "result_evidence": [
         "#8064645684 proposed, no start evidence",
-        "#8065974639 revised label plan, actual gate still missing"
+        "#8065974639 revised label plan, actual gate still missing",
+        "33095d29 norm-s1/s2 actual backups, #8068221905, #8068543705, 10535117.../BT-A-019 NET-RECEIPT. norm results report -9.3[-21.6,+3.0]; raw norm states/exit missing."
       ],
       "reservation": "Do not automatically start after A005; check actual gate and policy first"
     },
@@ -777,7 +784,7 @@
       "owner": "Claude",
       "machine": "Claude Cloud",
       "priority": "P0",
-      "status": "reserved",
+      "status": "waiting_evidence",
       "config": {
         "trigger": "#8065201938,#8065974639",
         "source_ref": "a645eb3c",
@@ -789,14 +796,16 @@
       "private_only": true,
       "data_gate": "Read-only already available true Float checkpoints and admissible dev rows, actual provenance/holdout evidence required",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T13:23:00Z",
+      "last_progress_utc": "2026-12-25T14:19:00Z",
       "checkpoints": [
         "Claude reported first deep80-s1 FT mean .058 Qsteps and L1w .092; loss .005680/.005683/.005686. Printed changed fraction .4f rounds 29/3.145M to0.0000; exact count needed.",
-        "B001 reported finished #8067290456 at13:18Z; no actual stop receipt or actual night11/new job active evidence, do not duplicate or assume running."
+        "B001 reported finished #8067290456 at13:18Z; no actual stop receipt or actual night11/new job active evidence, do not duplicate or assume running.",
+        "Actual full float-diag.json 19 rows, blob 6e3a24db...; original Float checkpoint path reports but actual input/dev hashes, guard and stop receipts not verified. Norm integer affine residual loss .0047616, raw .0057667 vs start .0057064; no strength gain."
       ],
       "result_evidence": [
         "#8065974639 partial reported results, genuine float files reported present, full table not yet verified",
-        "#8067404721 request actual night11/A005/A013 status"
+        "#8067404721 request actual night11/A005/A013 status",
+        "33095d29 gen17/scale-states/float-diag.json; #8068221905, #8068543705"
       ],
       "stop_evidence": null,
       "reservation": "Claude full diagnostic only after real B001 stop; no duplicate on Dot"
@@ -1034,15 +1043,79 @@
       "private_only": true,
       "data_gate": "Existing own net; no training; actual fresh opening/holdout evidence needed",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T13:23:00Z",
+      "last_progress_utc": "2026-12-25T14:19:00Z",
       "checkpoints": [
-        "Claude reported queue, no actual start #8067290456"
+        "Claude reported queue, no actual start #8067290456",
+        "Claude #8068221905 reports night13 planned after NodeTM 10+0.1; no actual night12 start/stop receipt. B001 actual stop absent and lease held. No duplicate."
       ],
       "result_evidence": [
-        "6b5cae34 only script; #8067290456"
+        "6b5cae34 only script; #8067290456",
+        "ddc0d26d night13.sh script only; #8068543705 requests actual state/exit/panel evidence."
       ],
       "stop_evidence": null,
       "reservation": "Reserved only, Claude separate; after night11 actual allowed jobs stop and actual machine availability verified; no duplication."
+    },
+    {
+      "id": "BT-A-020",
+      "task": "Claude night13 Gen13 offset/scale screen (reported plan only)",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P1",
+      "status": "reserved",
+      "config": {
+        "source_ref": "ddc0d26d",
+        "script": "tools/gen17/night13.sh",
+        "arms": [
+          "offset -25",
+          "offset -12",
+          "offset +12",
+          "scale .90",
+          "scale 1.11"
+        ],
+        "pairs_per_seed": 786,
+        "notes": "Research only; no duplicate, reused panels must be grouped by actual unique opening. Quantized scale controls have rounding residual; no automatic continuation to training."
+      },
+      "budget": "Only after actual exclusive prior stop; existing free host, no new training",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Existing own Gen13 net; no training",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T14:19:00Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "#8068221905 reported next plan, #8068543705 requests hold until prior stop"
+      ],
+      "stop_evidence": null,
+      "reservation": "Planned only, no evidence of acceptance/start; do not duplicate."
+    },
+    {
+      "id": "BT-A-021",
+      "task": "Claude normbig 2.5M-label proposed training (hold)",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "source_ref": "ddc0d26d",
+        "script": "tools/gen17/night13.sh",
+        "rows": 2500000,
+        "visits": 20000000,
+        "notes": "Script auto-launch risk; explicit hold requested. Existing norm audit has no actual holdout check, teacher provenance unresolved. Do not start."
+      },
+      "budget": "0 EUR, no new training before actual research gate + permitted source/separate transfer",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Unfulfilled, actual holdout and provenance proof required",
+      "requires_training_release": true,
+      "training_release": false,
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T14:19:00Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "#8068221905 reported proposed normbig; #8068543705 explicit hold"
+      ],
+      "stop_evidence": null,
+      "reservation": "Blocked; not an authorized assignment."
     }
   ]
 }

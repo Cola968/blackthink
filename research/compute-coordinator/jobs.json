@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 151,
-  "updated_utc": "2026-12-25T23:27:26.167Z",
+  "revision": 152,
+  "updated_utc": "2026-12-25T23:31:27.286Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4274,6 +4274,39 @@
         "AG07 actual independently verified B3 verifier d6b97a38…, separate lease c1d0851cbd39defbb468173b5ff1e5b2af618a59cbe80b81ba4ef2a1284093dc, independent EXIT0 23:26:57Z receipt4887a2888732fb176ab2c028d1a86e4eb92f4178d461dc5776f0fc25468f9b65; 4368/4368 file_digest equality,5369375955B,1044 prior+3324 new, ledger0836b9dfc0da9fd77015263310ff11eb442766be7777b01e21fae7ed4916df82, wall7.97367s. No legal path replay/global."
       ],
       "stop_evidence": "Actual producer+independent exit0, lease released. 8869 broad scoped all bytes verified, role classification/aliases/archives/unknown coverage not accepted.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-109",
+      "task": "E104 B4 omitted linkage addendum hash-only audit",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "paths": 261,
+        "bytes": 380134854,
+        "prior_pins": 13,
+        "new_hashes": 248,
+        "plan_sha256": "b0188f2a22ba75f1d5ed229048f09cd73b03f37c725931e676a897aa89e92b4a",
+        "runner_sha256": "fc2a43ad7a0ce80ffa800c5c780c4d970af1413d0a3676593c051fc76de024ef",
+        "max_sec": 300,
+        "receipt_cap_bytes": 1048576,
+        "source_generation_authorized": false,
+        "raw_replay_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate narrow addendum; no claim complete all-available. New numbered raw paths separate B5. No replay/source/labels/train/global.",
+      "run_id": "E104_HASH_B4_ADDITIONAL_PREFIX_LINKS",
+      "last_progress_utc": "2026-12-25T23:31:27.286Z",
+      "checkpoints": [
+        "AG07 actual static narrow PASS 261 exact paths, 18 static producer evidence docs exact, 231 finite names+30 direct code paths, root separate actual lease b00662509e7095ae4865b1759d9dea464f01d78d6c99493ef7af7091fd3b3368 issued23:31:04Z."
+      ],
+      "result_evidence": [
+        "Actual producer exit0 23:31:06Z receipt c6e7bc6e011007531ece0e22607f23d1487adc621ba27d73a2f2b6691569168a,261 refs/380134854B,13 expected SHA+248 new, wall2.013s CPU1.890s. No replay or role acceptance."
+      ],
+      "stop_evidence": "Producer exited0, independent terminal pending.",
       "private_only": true
     }
   ]

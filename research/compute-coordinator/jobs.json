@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 82,
-  "updated_utc": "2026-12-25T17:43:15Z",
+  "revision": 83,
+  "updated_utc": "2026-12-25T17:43:55Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2301,7 +2301,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "hypothesis": "E043 actual input aliasing: before considering state-aware architecture, test actual Position and TT context aliasing on same true pairs. Existing position key encodes castle/legal EP but not halfmove/history, TT buckets <64 pool, so avoid unsafe state-dependent eval caching.",
@@ -2311,12 +2311,16 @@
       "budget_eur": 0,
       "data_gate": "Existing technical FENs local only, no training or new transfer",
       "run_id": "DOT-E044-20261225T1743Z",
-      "last_progress_utc": "2026-12-25T17:43:15Z",
+      "last_progress_utc": "2026-12-25T17:43:55Z",
       "checkpoints": [
-        "E043 terminal; source prepared, actual contract test next."
+        "E043 terminal; source prepared, actual contract test next.",
+        "Actual original position key/recompute and sentinel TT 71/71 own hits. Castle6/EP1 all distinct keys/zero cross hits. Reversible64 same key different halfmove,57 actual cross-context TT hits (<64 pooled); 7 distinct context. Expected current semantics not bug claim; future state-aware NNUE needs separate cache context or safe context-independent term, do not change repetition identity. Initial compile iterator and analyzer path corrected; actual probe once, analyzer re-run only."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "558195be45cd8cb15fa89254c2c0ec0718723ff0 (5/5 exact aggregate code receipts)",
+        "REPORT SHA256 c31e60e53cdc24aca5eba7dc23ac0a6562433b4f64e63eeaf36cc76c2d23415d"
+      ],
+      "stop_evidence": "Actual probe and corrected analysis exit0, archive exact; no active Dot compute.",
       "private_only": true
     }
   ]

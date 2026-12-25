@@ -1,0 +1,47 @@
+{
+  "run_id": "BT-AG08-KXK-20261225T1940Z",
+  "scope": "technical independently implemented KRK/KQK retrograde, no actual engine integration, no match/Elo, no external TB or weights",
+  "runtime": "functions JS one isolate; 13.626s combined run",
+  "KRK": {
+    "legal": 399112,
+    "verified": 399112,
+    "edges": 4469208,
+    "wins": 376868,
+    "draws": 22244,
+    "mates": 216,
+    "stalemates": 68,
+    "drawExits": 22176,
+    "maxDTMPlies": 32,
+    "checksum": "cfe9ae45",
+    "guardFixture": {
+      "fen": "8/8/8/8/8/2k5/1R6/K7 w - - 0 1",
+      "move": "a1a2",
+      "dtmPlies": 31
+    }
+  },
+  "KQK": {
+    "legal": 368452,
+    "verified": 368452,
+    "edges": 4891672,
+    "wins": 345404,
+    "draws": 23048,
+    "mates": 364,
+    "stalemates": 872,
+    "drawExits": 22176,
+    "maxDTMPlies": 20,
+    "checksum": "8a583ca5",
+    "guardFixture": {
+      "fen": "8/8/8/5k2/8/8/1Q6/K7 w - - 0 1",
+      "move": "a1a2",
+      "dtmPlies": 19
+    }
+  },
+  "independentPythonChess": {
+    "total": 1024,
+    "edges": 12600,
+    "python_chess": "1.11.2"
+  },
+  "rootGuardRejectedPolicies": 16,
+  "rule50RiskUnderZeroHalfmove": 0,
+  "resource": "no new local files; in-memory typed arrays <4MiB/solve; private code/aggregate only; 0 EUR"
+}

@@ -1,0 +1,63 @@
+exact wide/scalar/AVX2/evaluator parity 512 positions
+exact wide/scalar/AVX2/evaluator parity 704 positions
+{
+  "cross": {
+    "game_overlap": 0,
+    "symmetry_overlap": 0,
+    "units_never_positive_old": 0,
+    "units_never_positive_new": 0,
+    "units_never_positive_both": 0,
+    "units_active_lt1pct_both": 0,
+    "unit_active_rate_pearson": 0.9923031208108448
+  },
+  "all": {
+    "old": {
+      "n": 512,
+      "nonpositive": 0.6005630493164062,
+      "interior": 0.3977470397949219,
+      "upper_clip": 0.001689910888671875,
+      "strict_over": 0.0016307830810546875,
+      "near_zero_fraction": 0.017728805541992188,
+      "min": -1396,
+      "max": 501,
+      "units_never_positive": 0,
+      "units_active_lt1pct": 0,
+      "unit_active_quantiles": [
+        0.0234375,
+        0.11044921875,
+        0.197265625,
+        0.380859375,
+        0.608642578125,
+        0.7263671875000001,
+        0.9287109375
+      ],
+      "median_top16_abs_contribution_share": 0.2281311058959894,
+      "positive_zero_output_weight_fraction": 0.0029032566135039632,
+      "score_mae_reconstruction": 0
+    },
+    "new": {
+      "n": 704,
+      "nonpositive": 0.5948333740234375,
+      "interior": 0.4028861305930398,
+      "upper_clip": 0.0022804953835227275,
+      "strict_over": 0.002222234552556818,
+      "near_zero_fraction": 0.01754205877130682,
+      "min": -1271,
+      "max": 562,
+      "units_never_positive": 0,
+      "units_active_lt1pct": 0,
+      "unit_active_quantiles": [
+        0.030539772727272728,
+        0.13849431818181818,
+        0.21946022727272727,
+        0.38707386363636365,
+        0.5822088068181819,
+        0.699502840909091,
+        0.9289772727272727
+      ],
+      "median_top16_abs_contribution_share": 0.23187865175286101,
+      "positive_zero_output_weight_fraction": 0.0033723290982357753,
+      "score_mae_reconstruction": 0
+    }
+  }
+}

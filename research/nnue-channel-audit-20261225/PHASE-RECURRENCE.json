@@ -1,0 +1,20 @@
+{
+  "endgame": {
+    "never_positive_old": 0,
+    "never_positive_new": 0,
+    "never_positive_both": 0,
+    "active_rate_pearson": 0.9812670692990163
+  },
+  "middlegame": {
+    "never_positive_old": 0,
+    "never_positive_new": 0,
+    "never_positive_both": 0,
+    "active_rate_pearson": 0.9942251207452291
+  },
+  "opening": {
+    "never_positive_old": 44,
+    "never_positive_new": 38,
+    "never_positive_both": 30,
+    "active_rate_pearson": 0.9912648674503548
+  }
+}

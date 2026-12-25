@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 73,
-  "updated_utc": "2026-12-25T17:20:30Z",
+  "revision": 74,
+  "updated_utc": "2026-12-25T17:24:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2026,7 +2026,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -2037,9 +2037,41 @@
       "budget_eur": 0,
       "data_gate": "Own already authorized full game data; partial exclusions verified only; diagnostic labels quarantined not training; explicit P0 request",
       "run_id": "DOT-E035-20261225T1720Z",
-      "last_progress_utc": "2026-12-25T17:20:30Z",
+      "last_progress_utc": "2026-12-25T17:24:30Z",
       "checkpoints": [
-        "User P0 directive #8071982115; Claude normbig remains blocked; E034 all-row script delivered. KBNK history follow-up deferred for P0. Selection/probe/replay analysis source prepared syntax only."
+        "User P0 directive #8071982115; Claude normbig remains blocked; E034 all-row script delivered. KBNK history follow-up deferred for P0. Selection/probe/replay analysis source prepared syntax only.",
+        "Actual 272805 rows scanned,6×48=288 selected original full-game/symmetry-disjoint technical FENs, 32 original report SHA/complete-game/retained hashes match historical receipts, 288 canonical digests independently recomputed. 864 actual exact20k=17280000 nodes. A/C 70 changed moves,61 changed legal sets,3 recon best illegal true,12 true best illegal recon,15.89cp MAE[11.01,21.41],9>=100 max370. A/B exact history-only33 changed moves,3.03cp overall, repetition9.27cp/13, HM50 8.65cp/20. Reconstructed state is non-exact; no prevalence claim. Actual true20k 288 WDL unknown quarantine rows saved local, only aggregate/source/checksums shared private GitHub, no new raw transfer."
+      ],
+      "result_evidence": [
+        "ee7ace7d2ca3115b052506b824c425b1c10bef06 (9/9 exact aggregate code receipts)",
+        "932d5c0213e37352651ee457f123762286c72c9a additional original report/complete-game hash proof exact",
+        "REPORT SHA256 83e9c32f6f9741785c22a19dc903c7b84298eec9aefe291bb15ea5f1a1a369fe",
+        "local archive SHA62708fc73cee93bdd6a91a126a1ce52a491ae52c7f6e78d784e8d60da1e478d4, local true20k quarantine SHAe28b81df2216009829f5ee158d65b2243657d66eea2d6b0114804d69e3bc3835",
+        "#8072169735"
+      ],
+      "stop_evidence": "Actual selection/build/864 searches/legal analysis session53051 exit0; additional source/canonical checks exit0; no competing compute.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-036",
+      "task": "P0 small own true-state replacement quarantine with matched reconstructed20k comparison",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "E035 stress pilot actual state loss. Prepare bounded usable-sized true-state replacement *candidate*, separate matched reconstructed comparison and original game split, no training or new transfer until gate.",
+        "screen": "64 evenly spaced own verified shards, phase/colour quotas 8192 train-candidate/1024 devval (if eligible), one row per full game, exclude known four digest lists and earlier technical games/keys and E035, independently recompute full canonical digest and exact six-field legal prefix, pin historic report/game/row hashes. Freeze before search. 2 actual 20k A full history/true FEN and C reconstructed, same original own_label profile fresh2MB TT, bounded 6 workers fixed nodes; matched exact nonmate retained only and WDL unknown. All local raw and candidate data quarantine; aggregate report/code/SHA only to GitHub. No training pack/permission. No claim sealed coverage."
+      },
+      "budget": "0 EUR bounded 9216 positions ×2 ×20k maximum actual node probes",
+      "budget_eur": 0,
+      "data_gate": "Own locally present verified full games and own Gen13, partial available exclusion only, no training or transfer; P0 small replacement request",
+      "run_id": "DOT-E036-20261225T1724Z",
+      "last_progress_utc": "2026-12-25T17:24:30Z",
+      "checkpoints": [
+        "E035 actual diagnostic completed and reported. Selection/probe/launch/validator prepared; no new model training; only technical candidate data."
       ],
       "result_evidence": [],
       "stop_evidence": null,

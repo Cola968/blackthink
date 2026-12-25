@@ -1,0 +1,18 @@
+{
+  "scope": "observed actual own E036 source/game/row/producer/worker binding sealed after completed run, no historical Claude data or training gate, local raw only",
+  "training_authorized": false,
+  "release_approved": false,
+  "producer_manifest_sha256": "7a7a7867d287d25a3b9dcbdfe907f9c502d22834b03d37d82681ba807aae1979",
+  "verified_source_rows": 9216,
+  "verified_exact_label_pairs": 9216,
+  "actual_worker_parts": 6,
+  "actual_total_nodes": 368640000,
+  "source_index_ordered_sha256": "60beb2d3a89ff25d853f5aa0653959ce336c8d106ad1eebc9409871485585253",
+  "reuse_contract_checks": 7,
+  "missing_exclusions": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ]
+}

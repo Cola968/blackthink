@@ -1,0 +1,56 @@
+{
+  "schema": "AG07_GEN17_PARTITION_UNION_STATIC_REVIEW_ONLY_V1",
+  "agent": "AG07",
+  "reviewed_commit": "9e67e17d31940fd7bc7150393b04214e00210c0f",
+  "source_run": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+  "actual_independent_readbacks": 6,
+  "exact_blobs": {
+    "partitioned_complete.py": "c20365c90eb812ceb4d699dd12de60b79ddf6731",
+    "partition_union.py": "9c47bdb533fccfb036068138e12727e778d5a8b2",
+    "test_partitioned.py": "faab6a2cdde93b12451572b750a9e54d87499318",
+    "partitioned.log": "1bb3403697212315f21366685c04214817e7777d",
+    "PARTITION-README.md": "43d07149dc26ba850ef206ebddc7e9b665530616",
+    "PARTITION-RECEIPT.json": "b5f52cef3fa848fb8582e53446987d6f5d9e872d"
+  },
+  "sha256": {
+    "partitioned_complete.py": "0d0cea3e1848f79d9c123d6e720341f375086badd5a6524ad20f6ad8634b750e",
+    "partition_union.py": "97a8d2ea3218c50972cdeeba8bc2db20bd4adbbb09fcfa881925f6814c160131",
+    "test_partitioned.py": "424deb3a0d119ffbd620697fcc7de11bc8efcbced36be07ef15088ddd91ed4f5"
+  },
+  "actual_synthetic_independent_reexecution": {
+    "exit": 0,
+    "positive": 3,
+    "negative": 30,
+    "typed_union_blocked_ordinals": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "original_standalone_partial_discovery_blocks": true,
+    "invalid_bool_ordinals_block": true,
+    "same_size_history_mutation_blocks": true,
+    "wrong_outer_source_contract_or_prior_binding_blocks": true,
+    "expired_hash_lease_blocks": true
+  },
+  "static_review": "SCOPED_CODE_STATIC_SOUND_OPERATIONAL_GATES_UNMET",
+  "findings": [
+    "Separate complete sibling retains original worker/job prefix, full terminal subset, strict ranges and complete+partial metadata partition; original standalone gate unchanged, no partial replay or global release.",
+    "Typed scope receipts parsed with exact manifest/candidate/ledger path coverage, count/ordinal/whole-game mapping/full canonical witness consistency; independent scoped receipts exact typed root exit0 and distinct leases, actual independent verifier source hashes reviewed, actual collision equality still requires genuine independent verifier execution.",
+    "Production union validates actual raw candidate terminal triplet and actual source CONTRACT and known plan outer byte binding, exact both scoped manifest refs and code/source hashes, separate reviewed current hash-only lease, final streamed actual SHA revalidation against all scoped refs+nonpath, candidate readback and metadata drift checks.",
+    "This union covers only available scoped GEN17 paths. Other historical sources and unavailable suffixes are unresolved; no labels/training/release."
+  ],
+  "remaining_operational": [
+    "Actual pre-source all-scope byte inventory classification, root partial scope policy and concept/static review, actual prior plan and independent plan review under separate current leases, exclusive source generation lease.",
+    "Actual raw source terminal and independent terminal verification; exact genuine independent complete and partial collision replays and source-pinned verifier code needed, actual typed root exit0 receipts. Independent scope verifier implementation not established by this static review.",
+    "Actual union current hash-only lease after both scoped independent proofs, all other required historical joins and exclusions, independent score-blind freeze; original stronger pre-generation contract remains BLOCK."
+  ],
+  "actual_source_generation": false,
+  "actual_historical_replay": false,
+  "actual_historical_hash_revalidation": false,
+  "scope_join_authorized": false,
+  "source_gate_approved": false,
+  "labels_authorized": false,
+  "training_authorized": false,
+  "global_historical_clearance": false
+}

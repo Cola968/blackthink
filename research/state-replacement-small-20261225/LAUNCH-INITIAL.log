@@ -1,0 +1,88 @@
+scanned shard-244700000-480-40000 3443
+scanned shard-244711280-1200-40000 12545
+scanned shard-244719680-1200-40000 21511
+scanned shard-244726880-1200-40000 30947
+scanned shard-244735280-1200-40000 39642
+scanned shard-244742480-1200-40000 48326
+scanned shard-244750880-1200-40000 57513
+scanned shard-244758080-1200-40000 65383
+scanned shard-244766480-1200-40000 73783
+scanned shard-244773680-1200-40000 82633
+scanned shard-244782080-1200-40000 90792
+scanned shard-244789280-1200-40000 99260
+scanned shard-244797680-1200-40000 108401
+scanned shard-244804880-1200-40000 116794
+scanned shard-244813280-1200-40000 126075
+scanned shard-244820480-1200-40000 135131
+scanned shard-244828880-1200-40000 143799
+scanned shard-244836080-1200-40000 152965
+scanned shard-244844480-1200-40000 161479
+scanned shard-244851680-1200-40000 169989
+scanned shard-244860080-1200-40000 178695
+scanned shard-244867280-1200-40000 187670
+scanned shard-244875680-1200-40000 196250
+scanned shard-244882880-1200-40000 204193
+scanned shard-244891280-1200-40000 212698
+scanned shard-244898480-1200-40000 221815
+scanned shard-244906880-1200-40000 229738
+scanned shard-244914080-1200-40000 238764
+scanned shard-244922480-1200-40000 247462
+scanned shard-244929680-1200-40000 255728
+scanned shard-244938080-1200-40000 264324
+scanned shard-244945280-1200-40000 272339
+scanned shard-244953680-1200-40000 281279
+scanned shard-244960880-1200-40000 290213
+scanned shard-244969280-1200-40000 299229
+scanned shard-244976480-1200-40000 308297
+scanned shard-244984880-1200-40000 317207
+scanned shard-244992080-1200-40000 325933
+scanned shard-245100000-1200-40000 333963
+scanned shard-245107200-1200-40000 342559
+scanned shard-245115600-1200-40000 351454
+scanned shard-245122800-1200-40000 361219
+scanned shard-245131200-1200-40000 370695
+scanned shard-245138400-1200-40000 379241
+scanned shard-245146800-1200-40000 388419
+scanned shard-245154000-1200-40000 397162
+scanned shard-245162400-1200-40000 405338
+scanned shard-245169600-1200-40000 414308
+scanned shard-245178000-1200-40000 422693
+scanned shard-245185200-1200-40000 431814
+scanned shard-245193600-1200-40000 440249
+scanned shard-245200800-1200-40000 448607
+scanned shard-245209200-1200-40000 457046
+scanned shard-245216400-1200-40000 465329
+scanned shard-245224800-1200-40000 473677
+scanned shard-245232000-1200-40000 482761
+scanned shard-245240400-1200-40000 491646
+scanned shard-245247600-1200-40000 499722
+scanned shard-245256000-1200-40000 507460
+scanned shard-245263200-1200-40000 516217
+scanned shard-245271600-1200-40000 525410
+scanned shard-245278800-1200-40000 533216
+scanned shard-245287200-1200-40000 541469
+scanned shard-245295600-1200-40000 550079
+selected ('train_candidate', 'endgame', 'white') 1024 / 1024
+selected ('train_candidate', 'endgame', 'black') 1024 / 1024
+selected ('train_candidate', 'opening', 'white') 1024 / 1024
+selected ('train_candidate', 'opening', 'black') 1024 / 1024
+selected ('train_candidate', 'middlegame', 'white') 2048 / 2048
+selected ('train_candidate', 'middlegame', 'black') 2048 / 2048
+selected ('devval', 'endgame', 'white') 128 / 128
+selected ('devval', 'endgame', 'black') 128 / 128
+selected ('devval', 'opening', 'white') 128 / 128
+selected ('devval', 'opening', 'black') 128 / 128
+selected ('devval', 'middlegame', 'white') 256 / 256
+selected ('devval', 'middlegame', 'black') 256 / 256
+selected total 9216
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/day25-expansion/state-replacement-small/launch.py", line 2, in <module>
+    import concurrent.futures,subprocess,json,time,hashlib
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 119, in <module>
+    import selectors
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/selectors.py", line 290, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/selectors.py", line 317, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select'

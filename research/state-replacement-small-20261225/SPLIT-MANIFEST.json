@@ -1,0 +1,27 @@
+{
+  "status": "QUARANTINE_ONLY",
+  "training_authorized": false,
+  "release_approved": false,
+  "frozen_sha256": "eba42b5248de73044436a2c98ca3732a5ba218826989e0b19e5a760c8af0767b",
+  "complete_true20k_sha256": "add8798318c71d5809e59522f2d1654fa4d3939810e83f83a5843cde9d6ed3c4",
+  "game_overlap": 0,
+  "symmetry_overlap": 0,
+  "splits": {
+    "train_candidate": {
+      "count": 8192,
+      "ordered_game_ids_sha256": "3cf94b7d2ca80cdebe2b7917b51ebb26b15e572c129c2dda3f86bad03fce2459",
+      "ordered_network_symmetry_sha256": "f06052848cb6c964123ee55726bbbc92665a6fc8e80a95a2dfbfe2539d82fef1",
+      "ordered_pilot_ids_sha256": "f758e1b528194cc7a79e07945faf56404346899bb7ba83d4970c909ad8532005",
+      "ordered_true_teacher_cp_sha256": "fa97c05b0a62ce61e016b9882de1d08087a5f7f0638d0538ac1d226382bf55a5",
+      "split_file_sha256": "3a192b88792a4795aad840662442e716578d8b82f8d05ee1eb4b9bb85930b7e9"
+    },
+    "devval": {
+      "count": 1024,
+      "ordered_game_ids_sha256": "8b6cf53d42485102f5da1c861bd955fcf9da6dcec392b178e5ef403bcb853db0",
+      "ordered_network_symmetry_sha256": "49e8327833186e0c9c42c898691f3ba06670e70401d9112236e57ea36bd43bc9",
+      "ordered_pilot_ids_sha256": "1d3291a3b514d6e785faffd0c8d246cc76c286fa9fe60d2cce57b016ddee29f7",
+      "ordered_true_teacher_cp_sha256": "1d41cab57d60d9a5f7a4a2b7e33d3cbb78ebe188226fff7623dd7e6daf2eb9be",
+      "split_file_sha256": "7a1f83439b2bd8bcf0c4c57ed1d2e4e80dde1480d5f4f074d0c2b46680ef7c59"
+    }
+  }
+}

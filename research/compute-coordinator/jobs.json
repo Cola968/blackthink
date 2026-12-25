@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 38,
-  "updated_utc": "2026-12-25T14:37:30Z",
+  "revision": 39,
+  "updated_utc": "2026-12-25T14:46:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1123,7 +1123,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1163,18 +1163,20 @@
       "private_only": true,
       "data_gate": "Only existing private Gen13 and unsealed research data, no training or new data transfers without actual gate and permission; no protected/foreign weights",
       "run_id": "DOT-E001-20261225T1423Z",
-      "last_progress_utc": "2026-12-25T14:37:30Z",
+      "last_progress_utc": "2026-12-25T14:46:30Z",
       "checkpoints": [
         "Source branch inventory enumerated 339 branches, old features/evidence being reconciled. Dot visible 9 logical CPUs, 9.7GiB RAM 13GiB free disk, no dedicated CPU quota guarantee. Actual StrongSingular 7/7 regressions, 16/16 OFF parity and 64 unique paired 30k screen running; actual gprof 36M nodes profiled. Other agents implementing/diagnosing concurrently bounded.",
         "StrongSingular 64 unique pairs/128 games 33W49D37L9 caps, no gain, branch e755666d. Score-row-hoist 144/144 exact, 72 searches timing +1.71% CPU CI cross0, branch 9d6f0ca4. KPK exact draw-only 662704 checks/neutral64 games e00d6be0. NNUE cohort transfer inverse worse, loss 48 games/96 deep+6 400k probes. Follow-ons TT probe alias, targeted late quiet tactical ordering, rook race horizon, no duplicate; one real shared Dot lease.",
-        "TT slot alias 96/96 actual parity, 7/7 regression, 1.2M colliding atomic operations zero failures; exclusive 72×2M ABBA+AA CPU −1.80% [−4.31,+1.36], wall −1.94% [−4.55,+1.59], neutral/negative point archive. RootShelterOrder fixed one selected fixture with original full history, 24/24 OFF parity, fresh32-pair 5k screen now assigned. Rook race candidate 16 paired synthetic games neutral, no generalized gain. Loss/NNUE ZIP exact 15/15 remote parts e7be94a2…; 381115B SHA99261e0…; no new training."
+        "TT slot alias 96/96 actual parity, 7/7 regression, 1.2M colliding atomic operations zero failures; exclusive 72×2M ABBA+AA CPU −1.80% [−4.31,+1.36], wall −1.94% [−4.55,+1.59], neutral/negative point archive. RootShelterOrder fixed one selected fixture with original full history, 24/24 OFF parity, fresh32-pair 5k screen now assigned. Rook race candidate 16 paired synthetic games neutral, no generalized gain. Loss/NNUE ZIP exact 15/15 remote parts e7be94a2…; 381115B SHA99261e0…; no new training.",
+        "RootShelterOrder 32 unique pairs64 games19W28D17L, 0 caps, +10.86[-37.48,+59.63] at5k fixed nodes. RookRace 16 synthetic paired openings32 games4W24D4L. LazyAccumulator opt-in default off: 7 main+2 diag suites pass, 96 real parity/24 activation 4331717 deferred,3816394 materialized,71827 null aliases. 72x2M exclusive ABBA/AA CPU −2.94%[-7.61,+1.82], wall −2.56%[-7.97,+1.69], no reliable speed gain. No wide-format change, pinned MAX supports <=H512 only. Archive all, no integration."
       ],
       "result_evidence": [
         "Max direct task 15:23 MEZ; latest Claude #8068221905, prior A019 #8068543705; no duplicates.",
         "#8068796103 initial results; agent actual stop evidence on first five tracks, new permitted bounded follow-ons continue under same lease.",
-        "TT branch 7610ef8b7512ab1b445051040b6b0e47a48bf265, state receipts. Loss+NNUE archive branch e7be94a2a5e177ea24340d3cef2f47e4117132d2."
+        "TT branch 7610ef8b7512ab1b445051040b6b0e47a48bf265, state receipts. Loss+NNUE archive branch e7be94a2a5e177ea24340d3cef2f47e4117132d2.",
+        "RootShelterOrder e672522d0c1434bbb716ac66968783ab6bdccfc9 25/26 direct blob readback, known existing Gen13 blob reused but large content fetch transport closed. RookRace e0556294ceb853d13c8212b1c9cf7f88d41cdcc7. Lazy 5e5170019970074f24f260148233a3ef08886128 27/27 exact Git readback, receipts SHA539c25fb52b4ecf39a7b6e879f45a7e1562f216363c9cd4f6b28a32a123510b7."
       ],
-      "stop_evidence": null,
+      "stop_evidence": "All bounded tasks completed; last Lazy build+parity+144M timing actual session64899 exit0. No Dot timing or match process still running; archive complete. No new training.",
       "reservation": "One real shared machine, five bounded independent subtasks; not five pretend machines. No reassignment before actual terminal evidence."
     },
     {
@@ -1183,7 +1185,7 @@
       "owner": "Ram",
       "machine": "GitHub Codespaces 2core",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source": "e9ec7bef249f2a8760136064e024abd0be9c9461",
         "base": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
@@ -1202,16 +1204,18 @@
       "private_only": true,
       "data_gate": "Private same repo existing Gen13 recovery and fresh known-excluded opening panel, local sealed unknown; research only, no training or outside transfer",
       "run_id": "CS-E007-20261225T1433Z",
-      "last_progress_utc": "2026-12-25T14:37:30Z",
+      "last_progress_utc": "2026-12-25T14:46:30Z",
       "checkpoints": [
         "Existing authenticated Codespace clean working tree 7f048d27, 2 vCPU/7.8GiB RAM/17GiB free. GitHub Billing Codespaces $0.25 gross fully discounted, $0 usage hardstop. Private Gen13 recovery fetched, source branch ready, script local red/green helper/2 source files compile; full native gate pending.",
-        "Actual separate detached worktree e9ec7bef in authenticated Codespace, exact private Gen13 verified by script; 7/7 C++ regression suites and 16/16 OFF parity visibly completed; match children launched in bounded timeout600 command, still running as seen terminal. No result or stop yet."
+        "Actual separate detached worktree e9ec7bef in authenticated Codespace, exact private Gen13 verified by script; 7/7 C++ regression suites and 16/16 OFF parity visibly completed; match children launched in bounded timeout600 command, still running as seen terminal. No result or stop yet.",
+        "Actual Codespaces E007_EXIT=0, 7 C++ regression tests and 16/16 OFF parity, both match children exit0; 128 games; remote archive SHA verified. Remote validation blocked only by missing python-chess, not a match failure; Dot replay of exact archived bytes exit0 20127 legal moves, 398014193 nodes, 0 overruns,2393 candidate reductions; 34W53D37L4 caps, paired censor-inclusive midpoint -8.14 Elo[-38.15,+19.02]. No improvement proven; archive."
       ],
       "result_evidence": [
         "#8068796103; private e9ec7bef 15/15 readback, actual independent host activated.",
-        "Actual Codespace terminal 14:36Z screenshot readout PASS test_perft/search/uci/n6/nnue kb/mirror/tt halfmove, OFF PARITY 16/16."
+        "Actual Codespace terminal 14:36Z screenshot readout PASS test_perft/search/uci/n6/nnue kb/mirror/tt halfmove, OFF PARITY 16/16.",
+        "Remote raw commit 9fe0f6af0d23ee842fd45ede2e4ea71cbf4fecb3, 4/4 exact SHA and Git blobs. Dot validated report/PGN/digests 8214cd9d45f0d1fb254b3a0899cbd74fc8751238 4/4 exact, REPORT SHA a77783f7632b8c59fbfc4897fee0b3ab09e4a985ef838f463b6bc3d2f6bb7657."
       ],
-      "stop_evidence": null,
+      "stop_evidence": "E007_EXIT=0 and MATCH CHILDREN ALL EXIT 0 actual logs, process listing empty of match children; archive committed and pushed at 14:44Z, Codespace stopped confirmed in GitHub UI. Dot validation session82224 exited, actual report complete. No remaining Codespace running charge.",
       "reservation": "Start pending actual run log; no duplicate, Codespace hard cost stop confirmed."
     }
   ]

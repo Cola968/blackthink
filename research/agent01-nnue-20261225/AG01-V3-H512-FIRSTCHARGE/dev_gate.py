@@ -3,7 +3,7 @@ import argparse,json,sys,statistics,random,math
 from pathlib import Path
 from collections import defaultdict
 from night_plan import sha,need,validate_contract,GEN13,SEEDS
-from run_night_train import check_live
+from run_night_train import check_live,verify_pack_meta
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'e077-data-scale'))
 from bnn_adapter import load_tools
 
@@ -25,14 +25,22 @@ def assess(base,arms,refs,games):
  return dict(overall_pass=all(x['gate'] for x in result) and ci[1]<0,seed_results=result,pooled_game_cluster_95ci=ci,dev_rows=n,dev_games=len(bygame),scope='correlated own Gen13-200k dev proxy only; no Elo')
 def main():
  p=argparse.ArgumentParser();
- for name in ('plan','gate','dev-reference-receipt','dev-reference','gen13','bnns','receipts','trainer','exporter','packer','lease'):
+ for name in ('plan','gate','rows','pack','dev-reference-receipt','dev-reference','gen13','bnns','receipts','trainer','exporter','packer','lease'):
   p.add_argument('--'+name,type=Path,required=True,nargs=2 if name in ('bnns','receipts') else None)
  p.add_argument('--lease-sha',required=True);a=p.parse_args();L=json.loads(a.lease.read_text());check=lambda:check_live(L,a.lease,a.lease_sha);check()
  G=json.loads(a.gate.read_text());validate_contract(G,False);P=json.loads(a.plan.read_text());need(P['gate_sha256']==sha(a.gate),'plan/gate mismatch')
- required=dict(schema='BT-NIGHT-H512-DEV-LEASE-v1',agent_id='BT-AG01',coordinator='Ram Dotman',budget_eur=0,local_only=True,research_dev_authorized=True,champion_approved=False,production_approved=False,plan_sha256=sha(a.plan),gate_sha256=sha(a.gate),dev_reference_sha256=sha(a.dev_reference),bnns=[sha(b) for b in a.bnns],export_receipts=[sha(r)for r in a.receipts]);need(all(L.get(k)==v for k,v in required.items()),'actual independent dev lease mismatch')
+ required=dict(schema='BT-NIGHT-H512-DEV-LEASE-v1',agent_id='BT-AG01',coordinator='Ram Dotman',budget_eur=0,local_only=True,research_dev_authorized=True,champion_approved=False,production_approved=False,plan_sha256=sha(a.plan),gate_sha256=sha(a.gate),dev_reference_sha256=sha(a.dev_reference),pack_manifest_sha256=sha(a.pack/'manifest.json'),bnns=[sha(b) for b in a.bnns],export_receipts=[sha(r)for r in a.receipts]);need(all(L.get(k)==v for k,v in required.items()),'actual independent dev lease mismatch')
  need(sha(a.dev_reference_receipt)==G['new_dev_reference_receipt_sha256'] and sha(a.gen13)==GEN13,'reference pin mismatch');ref=json.loads(a.dev_reference_receipt.read_text());need(ref.get('data_sha256')==sha(a.dev_reference) and ref.get('teacher_nodes')==200000 and ref.get('teacher_gen13_sha256')==GEN13 and ref.get('scope')=='independent_dev_reference' and ref.get('whole_game_disjoint') is True,'reference receipt not independent/frozen')
  rows=[json.loads(l)for l in a.dev_reference.open()];need([r['id']for r in rows]==P['common_dev']['ordered_ids'],'reference order differs');need(all(r['actual_nodes']==200000 and r['label_exact'] is True and type(r['cp']) is int and abs(r['cp'])<30000 and r['game_id'] and r['fen'].count(' ')==5 for r in rows),'nonexact/mate/invalid dev reference');need(len(set(r['id']for r in rows))==len(rows),'duplicate dev identity')
- nt,ex,pk=load_tools(a.trainer,a.exporter,a.packer);nets=[ex.read_btnn(a.gen13)]
+ need(sha(a.rows)==G['rows_sha256']==P['rows_sha256'],'admitted row metadata changed')
+ meta={r['id']:r for r in (json.loads(l)for l in a.rows.open()) if r['split']=='validation'}
+ need(all(meta[r['id']]['game_id']==r['game_id'] for r in rows),'dev game identity mismatch')
+ verify_pack_meta(a.pack,P['full'],P['common_dev'],G,sha(a.plan),L['pack_manifest_sha256'])
+ nt,ex,pk=load_tools(a.trainer,a.exporter,a.packer);val=nt.load_split(a.pack,'validation')
+ import chess
+ for r,record in zip(rows,val):
+  b=bytes(record);board=chess.Board(r['fen']);need(board.is_valid() and pk.pack_board(board,int.from_bytes(b[24:26],'little',signed=True),b[26],int.from_bytes(b[28:32],'little'))==b,'dev reference FEN does not match exact frozen record')
+ need(len(val)==len(rows),'dev record count mismatch');nets=[ex.read_btnn(a.gen13)]
  for seed,b,r in zip(SEEDS,a.bnns,a.receipts):
   x=json.loads(r.read_text());need(x['seed']==seed and x['plan_sha256']==sha(a.plan) and x['file_sha256']==sha(b) and x['trained_steps']==P['steps'] and x['fidelity_export_grid']['max_abs_cp']<=1.1 and x['engine_cross_check']['positions']==16 and x['engine_cross_check']['mismatches']==0,'fixed final export gate missing');nets.append(ex.read_btnn(b))
  scores=[]

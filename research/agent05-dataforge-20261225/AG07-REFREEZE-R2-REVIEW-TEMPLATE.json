@@ -1,0 +1,23 @@
+{
+  "schema": "AG05_AG07_EXCLUSION_REFREEZE_V1",
+  "source_run": "AG05-RARE-FRESH-SOURCE-V2-R2-20261225T2014Z",
+  "old_E077_status": "BLOCK",
+  "additional_test_refs": {
+    "compute-coordinator-20261225/BT-A-019/raw/b500ra-s1.jsonl": "97461f9774b77a224d68eb44189c4bcc89cefdbc61b4471e88d562738c435ff4",
+    "compute-coordinator-20261225/BT-A-019/raw/b500ra-s2.jsonl": "cb2897990751d3935fbbbe9ae9428e85ec50987dae66e219bae563cf01269b39",
+    "compute-coordinator-20261225/BT-A-019/raw/gen13aff-s1.jsonl": "cfbda099188b5165c8b622d319fc5c32739a7f7cca8ff23d02bbcfd0c3cf5e13",
+    "compute-coordinator-20261225/BT-A-019/raw/gen13aff-s2.jsonl": "19b928f9457c6f3251d672b9f887f6b4c87c772e36ef2ae51c43fe948dc78706",
+    "compute-coordinator-20261225/BT-A-019/raw/gen13off-s1.jsonl": "40e0d48dd8947961781ba929de570795c9f27e04e82ddf184894c895d65321f8",
+    "compute-coordinator-20261225/BT-A-019/raw/gen13off-s2.jsonl": "9c8385465817dcf5a1653516241c15ada984ee7c840140f4db4e5838538f9371",
+    "compute-coordinator-20261225/BT-B-002/games.pgn": "59ac48ab944d69fe18c2c7f0b23e891e316143abb6c21204e35f6fee6ef7ae18"
+  },
+  "whole_game_u64_refs": {
+    "gen17-night/day25-crosscloud/claude-0932/realized40k-ordered.u64": "c87cb585d5ca93acaebe221c995f0b4c292b60f70dac19adf92420da5ae4b273",
+    "gen17-night/day25-crosscloud/claude-1114/available-claude-union-v4.u64": "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f",
+    "kaggle-partial-holdout/tierA-positions.u64": "aa570a3fcead1bb4e840c22bc51b206ea96760f83a545959d202ddbd9791f1cd",
+    "kaggle-partial-holdout/tierB-positions.u64": "0025f1363cdf438bdc59ae8429572ce80eecfb11824d92db676a89f03613bfd8",
+    "gen17-night/static-tech-fresh-20261225/full-path-digests.u64": "5aaf9dca2cea2ec742a07c3b606a3ce9b46a4d7a97c0bc8f7a9f09eb27e567a4"
+  },
+  "historical_unknowns_still_block": true,
+  "reviewed_by": "REQUIRES ACTUAL COORDINATOR REVIEW; TEMPLATE NOT APPROVAL"
+}

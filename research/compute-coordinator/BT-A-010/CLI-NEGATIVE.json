@@ -1,0 +1,12 @@
+[
+  {
+    "case": "wrong_sha",
+    "rc": 2,
+    "stderr": "PREFLIGHT REJECTED: checkpoint bytes do not match pin"
+  },
+  {
+    "case": "correct_sha_but_no_torch",
+    "rc": 2,
+    "stderr": "PREFLIGHT REJECTED: PyTorch absent: actual genuine Float checkpoint not validated"
+  }
+]

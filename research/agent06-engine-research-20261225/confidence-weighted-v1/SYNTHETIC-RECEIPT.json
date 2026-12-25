@@ -1,0 +1,20 @@
+{
+  "scope": "synthetic-only, no data, no training or launch",
+  "tests_passed": 13,
+  "tests_failed": 0,
+  "files": {
+    "CONTRACT.json": {
+      "sha256": "9de55aafdaa1238a9e77e94d26f22449e1c89d49d74c054feba16d8773f7c4e9",
+      "bytes": 7219
+    },
+    "confidence_weights.py": {
+      "sha256": "8c20ab1920a40e7466e204ca54bdb92333e5314b36cbfa72c5a278122bf375e1",
+      "bytes": 4730
+    },
+    "test_confidence_weights.py": {
+      "sha256": "58b0b4531301de506ba2874616985a9e132f053722c8c0e44bbae01d2bdb410f",
+      "bytes": 3802
+    }
+  },
+  "synthetic_log": "test_equal_input (__main__.TestSyntheticWeights.test_equal_input) ... ok\ntest_ess_failure (__main__.TestSyntheticWeights.test_ess_failure) ... ok\ntest_exact_weight_receipt (__main__.TestSyntheticWeights.test_exact_weight_receipt) ... ok\ntest_kernel_endpoints_and_symmetry (__main__.TestSyntheticWeights.test_kernel_endpoints_and_symmetry) ... ok\ntest_monotonic_raw (__main__.TestSyntheticWeights.test_monotonic_raw) ... ok\ntest_normalization_monotonic_and_permutation (__main__.TestSyntheticWeights.test_normalization_monotonic_and_permutation) ... ok\ntest_preflight_minimums (__main__.TestSyntheticWeights.test_preflight_minimums) ... ok\ntest_reject_duplicate_and_noninteger (__main__.TestSyntheticWeights.test_reject_duplicate_and_noninteger) ... ok\ntest_reject_reference_or_dev_fields (__main__.TestSyntheticWeights.test_reject_reference_or_dev_fields) ... ok\ntest_sparse_stratum (__main__.TestSyntheticWeights.test_sparse_stratum) ... ok\ntest_stated_scale_and_boundary_strata (__main__.TestSyntheticWeights.test_stated_scale_and_boundary_strata) ... ok\ntest_stratum_and_total_mass (__main__.TestSyntheticWeights.test_stratum_and_total_mass) ... ok\ntest_target_mean_shift_failure (__main__.TestSyntheticWeights.test_target_mean_shift_failure) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.003s\n\nOK\n"
+}

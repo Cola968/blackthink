@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 91,
-  "updated_utc": "2026-12-25T18:26:22.497519+00:00",
+  "revision": 92,
+  "updated_utc": "2026-12-25T18:32:05.634236+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2555,12 +2555,16 @@
       "budget_eur": 0,
       "data_gate": "Fresh generation permitted, training only upon actual new-data contract audit PASS; no old data or raw transfers, no official/Champion claim",
       "run_id": "DOT-E050-FRESH-20261225T1824Z",
-      "last_progress_utc": "2026-12-25T18:26:22.497519+00:00",
+      "last_progress_utc": "2026-12-25T18:32:05.634236+00:00",
       "checkpoints": [
-        "Owner #8073358449 expressly requests distinct fresh pilot. Panel session78803 exit0 128+256 starts, 1152 suffix unique, 0 known hits/19,589,882 digests/366806 prior keys. Node SHA6c535e... timed52c2ed... E050 data session95103 actually started."
+        "Owner #8073358449 expressly requests distinct fresh pilot. Panel session78803 exit0 128+256 starts, 1152 suffix unique, 0 known hits/19,589,882 digests/366806 prior keys. Node SHA6c535e... timed52c2ed... E050 data session95103 actually started.",
+        "Actual generation95103 exit0 3600 attempted,1335 full legal new games,531275983 game nodes,71881684 scout,80149804 teacher. 3584 frozen,73 joint rejects,3012 train+499 devval exact matched labels. Actual independent gate37115 exit0 in119s:201099 legal plies,19589882 known union zero, prior/test/split0, exact paired packs same IDs and only CP differs. FRESH_RESEARCH_ONLY_E050_PASS separate explicit new-data owner scope only, not V10/production/Champion. Actual CPU train67380 started, PIDs16/17 seed79 both arms,4 threads each, batch128, LR3e-5,4 epochs,23 steps/epoch, WDL0, exact Gen13 start, later seed83."
       ],
       "result_evidence": [
-        "#8073379287"
+        "#8073379287",
+        "FRESH_GATE SHA6f84457a69642d58bf7f2a8abf437f30c608bf2a364a8b971cdbe0c282653bf4",
+        "DATA_REPORT SHAae4b4295a071cbe9b50e50920853d80d0c431a09019553e6d58e747911626cc2",
+        "#8073517681 actual CPU optimizer run start"
       ],
       "stop_evidence": null,
       "private_only": true

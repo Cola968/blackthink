@@ -1,0 +1,43 @@
+{
+  "schema": "GEN17_CLAUDE_AVAILABLE_PATH_DIGESTS_V2",
+  "status": "PARTIAL_RECEIPT_ONLY",
+  "file": "claude-known-union-v2.u64",
+  "sha256": "9c5ac10c78124952324cdd150fbb990ea470d57193ac7e2d84917e1d7d3d9108",
+  "count": 3582677,
+  "sources": [
+    {
+      "file": "../claude-exclusions/union.u64",
+      "sha256": "81960cd5bc05c95cb37183fcc403d585d2bf406d259c2b09481aed8ed4164453",
+      "count": 213946
+    },
+    {
+      "file": "claude-20261225/gen13-calibration-games.u64",
+      "sha256": "d4c901213b15bd7570b2df2f80155096a9fa0f142c28d11bb818080125eab030",
+      "count": 106075
+    },
+    {
+      "file": "claude-20261225/maxb-games.u64",
+      "sha256": "49c37f0268290ed31aa522c9b3ead78f0356f1bbcf3790974c1c42941db30e6b",
+      "count": 157835
+    },
+    {
+      "file": "claude-20261225/gen17-screen-games.u64",
+      "sha256": "3c9d97ed671e52fd9df84a92cdab69ce5b6a7aa55ad7c616ae90ecb9557cf716",
+      "count": 3118568
+    }
+  ],
+  "new_union_count": 3378096,
+  "old_union_count": 213946,
+  "coverage": {
+    "all_four_available_digest_files_sha_verified": true,
+    "raw_PGN_PV_replay_verified_locally": false,
+    "screen_game_count_discrepancy_open": true,
+    "maxb_four_paths_missing": true
+  },
+  "all_accessible_claude_played_opening_and_legal_pv_paths_covered": false,
+  "completed_frozen_paths": false,
+  "research_only": true,
+  "training_authorized": false,
+  "release_approved": false,
+  "notes": "Do not use as passing V9 gate; current bytes included exactly, missing coverage remains explicit."
+}

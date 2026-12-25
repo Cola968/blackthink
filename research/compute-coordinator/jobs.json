@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 24,
-  "updated_utc": "2026-12-25T12:24:45Z",
+  "revision": 25,
+  "updated_utc": "2026-12-25T12:31:50Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -726,7 +726,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "trigger": "#8065201938 quantization diagnosis, A011 first-L1q-step finding",
         "source_ref": "8776d10f510123a02a2afa69a54e878eaa8a95d8",
@@ -748,13 +748,18 @@
       "private_only": true,
       "data_gate": "Read-only already-authorized exported nets and quarantined technical inference only; no new transfer/training, true Float analysis Claude separately",
       "run_id": "BT-A-012 lease-1224Z",
-      "last_progress_utc": "2026-12-25T12:24:45Z",
-      "checkpoints": [],
-      "result_evidence": [
-        "A011 actual first L1w changes at240 steps. All six existing LR-arm exports 480 steps, per-arm seeds same pack manifest, across arms different manifest"
+      "last_progress_utc": "2026-12-25T12:31:50Z",
+      "checkpoints": [
+        "Report SHA3f093a8e6f752b8032497d09928a0471f906ae647f94c7502fe1192a3235e7f7",
+        "LR3 actual identical data manifest SHA61a7ffb2... both seeds; LR1/LR2 backup data manifests 404"
       ],
-      "stop_evidence": null,
-      "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched"
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/6cb383a48493b4fdb752d136460500e28b0c5958/research/compute-coordinator/BT-A-012",
+        "#8066203191"
+      ],
+      "stop_evidence": "Actual six existing BNN SHA-256 verified; 4224 new C++ scalar/AVX2/Python reference and Claude/MAX exact cases; LR audit exit0; 6/6 aggregate artifacts remote exact",
+      "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched",
+      "outcome": "L0 changed0.029%,0.68%,3.50% at 1e-5/2e-5/3e-5 (480 steps) both seeds, L1w unchanged all. Affine offset+2.2,+5,+7.4cp vs5e-5 +27cp. Across-arm pack manifests differ, actual file hashes only LR3 available; no causal ablation/training."
     }
   ]
 }

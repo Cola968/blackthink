@@ -1,0 +1,23 @@
+{
+  "actual_extra_PGN_fixture_parse": 2,
+  "actual_storage": {
+    "floor": 2147483648,
+    "free": 2989428736,
+    "full_two_arm_cap": 206766080,
+    "margin": 16777216,
+    "ok": false,
+    "required": 3042115584,
+    "reserve": 671088640,
+    "source_cap": 50331648,
+    "total": 20957446144
+  },
+  "generation_started": false,
+  "pins_verified": 33,
+  "tests": 7,
+  "run_id": "AG05-RARE-FRESH-SOURCE-V2-20261225T2011Z",
+  "independent_refreeze_pending": true,
+  "old_E077_status": "BLOCK",
+  "latest_storage_free": 2989408256,
+  "required_free": 3042115584,
+  "storage_status": "BLOCK"
+}

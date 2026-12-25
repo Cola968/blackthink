@@ -1,0 +1,537 @@
+{
+  "comparisons": {
+    "deep20-s1_vs_gen13": {
+      "l0b": {
+        "base_range": [
+          -113,
+          79
+        ],
+        "candidate_range": [
+          -113,
+          79
+        ],
+        "changed": 17,
+        "changed_pct": 3.3203125,
+        "exactly_1_qstep": 17,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.001111765090576156,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 0.033203125,
+        "n": 512,
+        "rms_delta_qstep": 0.18221724671391565,
+        "signed_delta": null
+      },
+      "l0w": {
+        "base_range": [
+          -428,
+          289
+        ],
+        "candidate_range": [
+          -428,
+          289
+        ],
+        "changed": 2,
+        "changed_pct": 6.357828776041666e-05,
+        "exactly_1_qstep": 2,
+        "feature_rows_with_change": 2,
+        "ge_2_qsteps": 0,
+        "hidden_units_with_change": 2,
+        "king_bucket_changed_pct": [
+          0.0,
+          0.0005086263020833333,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "l1_delta_over_base_l1": 1.8389819748871563e-08,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 6.357828776041666e-07,
+        "n": 3145728,
+        "rms_delta_qstep": 0.0007973599423122325
+      },
+      "l1b": {
+        "base_range": [
+          4773,
+          259287
+        ],
+        "candidate_range": [
+          11575,
+          267817
+        ],
+        "changed": 8,
+        "changed_pct": 100.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 8,
+        "l1_delta_over_base_l1": 0.048023271500594544,
+        "max_abs_qstep": 8530,
+        "mean_abs_qstep": 8143.0,
+        "n": 8,
+        "rms_delta_qstep": 8159.278230946657,
+        "signed_delta": [
+          6802,
+          8233,
+          8259,
+          8274,
+          8270,
+          8384,
+          8530,
+          8392
+        ]
+      },
+      "l1w": {
+        "base_range": [
+          -68,
+          100
+        ],
+        "candidate_range": [
+          -68,
+          100
+        ],
+        "changed": 0,
+        "changed_pct": 0.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.0,
+        "max_abs_qstep": 0,
+        "mean_abs_qstep": 0.0,
+        "n": 8192,
+        "rms_delta_qstep": 0.0
+      }
+    },
+    "deep80-s1_vs_deep20-s1": {
+      "l0b": {
+        "base_range": [
+          -113,
+          79
+        ],
+        "candidate_range": [
+          -113,
+          79
+        ],
+        "changed": 31,
+        "changed_pct": 6.0546875,
+        "exactly_1_qstep": 31,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.002025614218504966,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 0.060546875,
+        "n": 512,
+        "rms_delta_qstep": 0.2460627460628691,
+        "signed_delta": null
+      },
+      "l0w": {
+        "base_range": [
+          -428,
+          289
+        ],
+        "candidate_range": [
+          -428,
+          289
+        ],
+        "changed": 29,
+        "changed_pct": 0.0009218851725260416,
+        "exactly_1_qstep": 29,
+        "feature_rows_with_change": 11,
+        "ge_2_qsteps": 0,
+        "hidden_units_with_change": 19,
+        "king_bucket_changed_pct": [
+          0.0,
+          0.007375081380208333,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "l1_delta_over_base_l1": 2.6665238145494847e-07,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 9.218851725260416e-06,
+        "n": 3145728,
+        "rms_delta_qstep": 0.0030362562021773484
+      },
+      "l1b": {
+        "base_range": [
+          11575,
+          267817
+        ],
+        "candidate_range": [
+          10699,
+          267690
+        ],
+        "changed": 8,
+        "changed_pct": 100.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 8,
+        "l1_delta_over_base_l1": 0.001109975500350648,
+        "max_abs_qstep": 876,
+        "mean_abs_qstep": 197.25,
+        "n": 8,
+        "rms_delta_qstep": 327.76592257280197,
+        "signed_delta": [
+          -876,
+          -74,
+          36,
+          99,
+          169,
+          -174,
+          -127,
+          23
+        ]
+      },
+      "l1w": {
+        "base_range": [
+          -68,
+          100
+        ],
+        "candidate_range": [
+          -68,
+          100
+        ],
+        "changed": 0,
+        "changed_pct": 0.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.0,
+        "max_abs_qstep": 0,
+        "mean_abs_qstep": 0.0,
+        "n": 8192,
+        "rms_delta_qstep": 0.0
+      }
+    },
+    "deep80-s1_vs_gen13": {
+      "l0b": {
+        "base_range": [
+          -113,
+          79
+        ],
+        "candidate_range": [
+          -113,
+          79
+        ],
+        "changed": 40,
+        "changed_pct": 7.8125,
+        "exactly_1_qstep": 40,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.00261591786017919,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 0.078125,
+        "n": 512,
+        "rms_delta_qstep": 0.2795084971874737,
+        "signed_delta": null
+      },
+      "l0w": {
+        "base_range": [
+          -428,
+          289
+        ],
+        "candidate_range": [
+          -428,
+          289
+        ],
+        "changed": 29,
+        "changed_pct": 0.0009218851725260416,
+        "exactly_1_qstep": 29,
+        "feature_rows_with_change": 11,
+        "ge_2_qsteps": 0,
+        "hidden_units_with_change": 20,
+        "king_bucket_changed_pct": [
+          0.0,
+          0.007375081380208333,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "l1_delta_over_base_l1": 2.6665238635863766e-07,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 9.218851725260416e-06,
+        "n": 3145728,
+        "rms_delta_qstep": 0.0030362562021773484
+      },
+      "l1b": {
+        "base_range": [
+          4773,
+          259287
+        ],
+        "candidate_range": [
+          10699,
+          267690
+        ],
+        "changed": 8,
+        "changed_pct": 100.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 8,
+        "l1_delta_over_base_l1": 0.04734211125764739,
+        "max_abs_qstep": 8439,
+        "mean_abs_qstep": 8027.5,
+        "n": 8,
+        "rms_delta_qstep": 8067.251437137682,
+        "signed_delta": [
+          5926,
+          8159,
+          8295,
+          8373,
+          8439,
+          8210,
+          8403,
+          8415
+        ]
+      },
+      "l1w": {
+        "base_range": [
+          -68,
+          100
+        ],
+        "candidate_range": [
+          -68,
+          100
+        ],
+        "changed": 0,
+        "changed_pct": 0.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.0,
+        "max_abs_qstep": 0,
+        "mean_abs_qstep": 0.0,
+        "n": 8192,
+        "rms_delta_qstep": 0.0
+      }
+    },
+    "deep80-s2_vs_deep80-s1": {
+      "l0b": {
+        "base_range": [
+          -113,
+          79
+        ],
+        "candidate_range": [
+          -113,
+          79
+        ],
+        "changed": 27,
+        "changed_pct": 5.2734375,
+        "exactly_1_qstep": 27,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.001762977473065622,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 0.052734375,
+        "n": 512,
+        "rms_delta_qstep": 0.22963966338592295,
+        "signed_delta": null
+      },
+      "l0w": {
+        "base_range": [
+          -428,
+          289
+        ],
+        "candidate_range": [
+          -428,
+          289
+        ],
+        "changed": 42,
+        "changed_pct": 0.00133514404296875,
+        "exactly_1_qstep": 42,
+        "feature_rows_with_change": 16,
+        "ge_2_qsteps": 0,
+        "hidden_units_with_change": 28,
+        "king_bucket_changed_pct": [
+          0.0,
+          0.01068115234375,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "l1_delta_over_base_l1": 3.8618616856399166e-07,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 1.33514404296875e-05,
+        "n": 3145728,
+        "rms_delta_qstep": 0.003653962291771427
+      },
+      "l1b": {
+        "base_range": [
+          10699,
+          267690
+        ],
+        "candidate_range": [
+          10998,
+          267633
+        ],
+        "changed": 8,
+        "changed_pct": 100.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 8,
+        "l1_delta_over_base_l1": 0.0006707823941089398,
+        "max_abs_qstep": 299,
+        "mean_abs_qstep": 119.125,
+        "n": 8,
+        "rms_delta_qstep": 142.8281309826604,
+        "signed_delta": [
+          299,
+          -111,
+          59,
+          37,
+          -155,
+          147,
+          -57,
+          88
+        ]
+      },
+      "l1w": {
+        "base_range": [
+          -68,
+          100
+        ],
+        "candidate_range": [
+          -68,
+          100
+        ],
+        "changed": 0,
+        "changed_pct": 0.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.0,
+        "max_abs_qstep": 0,
+        "mean_abs_qstep": 0.0,
+        "n": 8192,
+        "rms_delta_qstep": 0.0
+      }
+    },
+    "deep80-s2_vs_gen13": {
+      "l0b": {
+        "base_range": [
+          -113,
+          79
+        ],
+        "candidate_range": [
+          -113,
+          79
+        ],
+        "changed": 31,
+        "changed_pct": 6.0546875,
+        "exactly_1_qstep": 31,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.0020273363416388724,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 0.060546875,
+        "n": 512,
+        "rms_delta_qstep": 0.2460627460628691,
+        "signed_delta": null
+      },
+      "l0w": {
+        "base_range": [
+          -428,
+          289
+        ],
+        "candidate_range": [
+          -428,
+          289
+        ],
+        "changed": 25,
+        "changed_pct": 0.0007947285970052084,
+        "exactly_1_qstep": 25,
+        "feature_rows_with_change": 7,
+        "ge_2_qsteps": 0,
+        "hidden_units_with_change": 19,
+        "king_bucket_changed_pct": [
+          0.0,
+          0.006357828776041667,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "l1_delta_over_base_l1": 2.2987274686089455e-07,
+        "max_abs_qstep": 1,
+        "mean_abs_qstep": 7.947285970052084e-06,
+        "n": 3145728,
+        "rms_delta_qstep": 0.00281909311127747
+      },
+      "l1b": {
+        "base_range": [
+          4773,
+          259287
+        ],
+        "candidate_range": [
+          10998,
+          267633
+        ],
+        "changed": 8,
+        "changed_pct": 100.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 8,
+        "l1_delta_over_base_l1": 0.04756842748555299,
+        "max_abs_qstep": 8503,
+        "mean_abs_qstep": 8065.875,
+        "n": 8,
+        "rms_delta_qstep": 8096.752242411769,
+        "signed_delta": [
+          6225,
+          8048,
+          8354,
+          8410,
+          8284,
+          8357,
+          8346,
+          8503
+        ]
+      },
+      "l1w": {
+        "base_range": [
+          -68,
+          100
+        ],
+        "candidate_range": [
+          -68,
+          100
+        ],
+        "changed": 0,
+        "changed_pct": 0.0,
+        "exactly_1_qstep": 0,
+        "ge_2_qsteps": 0,
+        "l1_delta_over_base_l1": 0.0,
+        "max_abs_qstep": 0,
+        "mean_abs_qstep": 0.0,
+        "n": 8192,
+        "rms_delta_qstep": 0.0
+      }
+    }
+  },
+  "job_id": "BT-A-004",
+  "meta": {
+    "deep20-s1": {
+      "git_blob_sha1": "b5c838f38ebf681b339253462eb0a29beec3decd",
+      "internal_checksum": "c8841ccaafdd019b2299c6c7475d6d9d2d0f210152ef1b8b9245ae003fce0e8b",
+      "provenance": "b9858fce490430c57381f24181fe253d5f32fd6f3dc56f771e498cc42f255d2f",
+      "sha256": "9a06205d24136a9257c7a8076f134b3f619b4ec0ef5b5e0682ffedb5a22a8e2d"
+    },
+    "deep80-s1": {
+      "git_blob_sha1": "e5a52a55d827487379bb11746b5221c043ef529c",
+      "internal_checksum": "65053b1a88c4eaa09a3deb91bf7baeb5f23e369097ddb62f9056c1c3ef4487f1",
+      "provenance": "6229bd080cb050826b51399aebe12f3100a4b64c499b770ee2b2323578703ec0",
+      "sha256": "41f472945cad25096c271de7c03477673f536efe568b20c58cacc16b99acc4d3"
+    },
+    "deep80-s2": {
+      "git_blob_sha1": "5b4aeedb8e5cb5fbacc0cd5ce0565adb2e14e3ce",
+      "internal_checksum": "8d012c8c9f3c151309ee80ad39aa25009215a375b4bb62013bd0863ecd991815",
+      "provenance": "6229bd080cb050826b51399aebe12f3100a4b64c499b770ee2b2323578703ec0",
+      "sha256": "d08ff3f1dbf4091d2e91322450bacbffa9c02df756c59886bf43f1703e8b7946"
+    },
+    "gen13": {
+      "git_blob_sha1": "e37c8297bebd1432ba22144621fb5e962a498693",
+      "internal_checksum": "388c865ca91683ee4be52cb855d79c91b988d4f685d67d164f3ba3a023ba0300",
+      "provenance": "e1b8260c9cf81b4ee434d0d1be25b02a16523cdfdf103c0f6ccb5d3f8cc4351a",
+      "sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96"
+    }
+  },
+  "scope": "actual exported integer weights only, no float optimizer checkpoint reconstructed; QAT plain/quantized discrepancy from previous export reports separate; no Elo or training release"
+}

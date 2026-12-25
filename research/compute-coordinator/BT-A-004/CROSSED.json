@@ -1,0 +1,149 @@
+{
+  "crossed": {
+    "deep20-s1/clock4s+40ms": {
+      "base_mean_depth": 13.416666666666666,
+      "base_mean_nodes": 249688.91666666666,
+      "base_mean_wall_ms": 117.61269875,
+      "bestmove_disagreements": 4,
+      "cand_mean_depth": 13.375,
+      "cand_mean_nodes": 218589.16666666666,
+      "cand_mean_wall_ms": 102.96972916666667,
+      "clock_headroom_min_ms": 3692.121,
+      "nonmate_score_pairs": 23,
+      "search_mae_cp": 49.608695652173914
+    },
+    "deep20-s1/fixed100k": {
+      "base_mean_depth": 11.625,
+      "base_mean_nodes": 100000,
+      "base_mean_wall_ms": 48.38390416666667,
+      "bestmove_disagreements": 5,
+      "cand_mean_depth": 11.458333333333334,
+      "cand_mean_nodes": 100000,
+      "cand_mean_wall_ms": 53.246379166666664,
+      "clock_headroom_min_ms": null,
+      "nonmate_score_pairs": 23,
+      "search_mae_cp": 28.565217391304348
+    },
+    "deep20-s1/fixed5k": {
+      "base_mean_depth": 6.375,
+      "base_mean_nodes": 5000,
+      "base_mean_wall_ms": 2.39294,
+      "bestmove_disagreements": 3,
+      "cand_mean_depth": 6.416666666666667,
+      "cand_mean_nodes": 5000,
+      "cand_mean_wall_ms": 2.2848454166666667,
+      "clock_headroom_min_ms": null,
+      "nonmate_score_pairs": 24,
+      "search_mae_cp": 16.75
+    },
+    "deep80-s1/clock4s+40ms": {
+      "base_mean_depth": 13.416666666666666,
+      "base_mean_nodes": 249688.91666666666,
+      "base_mean_wall_ms": 117.61269875,
+      "bestmove_disagreements": 5,
+      "cand_mean_depth": 13.583333333333334,
+      "cand_mean_nodes": 220188.125,
+      "cand_mean_wall_ms": 106.84705,
+      "clock_headroom_min_ms": 3692.121,
+      "nonmate_score_pairs": 23,
+      "search_mae_cp": 52.869565217391305
+    },
+    "deep80-s1/fixed100k": {
+      "base_mean_depth": 11.625,
+      "base_mean_nodes": 100000,
+      "base_mean_wall_ms": 48.38390416666667,
+      "bestmove_disagreements": 7,
+      "cand_mean_depth": 11.75,
+      "cand_mean_nodes": 100000,
+      "cand_mean_wall_ms": 53.5750625,
+      "clock_headroom_min_ms": null,
+      "nonmate_score_pairs": 23,
+      "search_mae_cp": 35
+    },
+    "deep80-s1/fixed5k": {
+      "base_mean_depth": 6.375,
+      "base_mean_nodes": 5000,
+      "base_mean_wall_ms": 2.39294,
+      "bestmove_disagreements": 1,
+      "cand_mean_depth": 6.375,
+      "cand_mean_nodes": 5000,
+      "cand_mean_wall_ms": 2.3259358333333333,
+      "clock_headroom_min_ms": null,
+      "nonmate_score_pairs": 24,
+      "search_mae_cp": 15.166666666666666
+    },
+    "deep80-s2/clock4s+40ms": {
+      "base_mean_depth": 13.416666666666666,
+      "base_mean_nodes": 249688.91666666666,
+      "base_mean_wall_ms": 117.61269875,
+      "bestmove_disagreements": 5,
+      "cand_mean_depth": 13.583333333333334,
+      "cand_mean_nodes": 222239.04166666666,
+      "cand_mean_wall_ms": 111.999575,
+      "clock_headroom_min_ms": 3692.121,
+      "nonmate_score_pairs": 23,
+      "search_mae_cp": 33.08695652173913
+    },
+    "deep80-s2/fixed100k": {
+      "base_mean_depth": 11.625,
+      "base_mean_nodes": 100000,
+      "base_mean_wall_ms": 48.38390416666667,
+      "bestmove_disagreements": 5,
+      "cand_mean_depth": 11.583333333333334,
+      "cand_mean_nodes": 100000,
+      "cand_mean_wall_ms": 49.901379166666665,
+      "clock_headroom_min_ms": null,
+      "nonmate_score_pairs": 23,
+      "search_mae_cp": 36
+    },
+    "deep80-s2/fixed5k": {
+      "base_mean_depth": 6.375,
+      "base_mean_nodes": 5000,
+      "base_mean_wall_ms": 2.39294,
+      "bestmove_disagreements": 1,
+      "cand_mean_depth": 6.416666666666667,
+      "cand_mean_nodes": 5000,
+      "cand_mean_wall_ms": 2.2865416666666665,
+      "clock_headroom_min_ms": null,
+      "nonmate_score_pairs": 24,
+      "search_mae_cp": 13.416666666666666
+    }
+  },
+  "crossed_sha256": "7295849ccc053aa3463777d887f6ee9fb5c86fadcdba93c307a2774db5d8cf35",
+  "deep80_s1_component_decomposition": {
+    "bias_only_vs_base_mae_cp": 1.25,
+    "hidden_bias_effect_mae_cp": 0.6666666666666666,
+    "l0w_impact_changed_positions": 10,
+    "l0w_impact_max_cp": 3,
+    "l0w_impact_real_vs_bias_only_mae_cp": 0.5416666666666666,
+    "output_bias_only_vs_base_mae_cp": 0.75
+  },
+  "driver_sha256": "c9f094deb0d04e867d7bee45b1c4a2ff38b4e08936b9fc66e30d673eca04c657",
+  "fixture_sha256": "c23256c8a08e8aeeca386d33703f4e088f5e257d755689fb5983241532073584",
+  "job_id": "BT-A-004",
+  "legal_results": 288,
+  "scope": "24 preexisting technical non-terminal fixtures x four actual integer NNUE nets x three modes; same FEN and empty history, no match or Elo; direct API excludes GUI overhead and uses full 4s clock per fixture, no real game clock trajectory; bias-only networks in memory only, never exported or played",
+  "static": {
+    "deep20-s1": {
+      "changed_positions": 17,
+      "mae_cp": 0.875,
+      "max_abs_cp": 3,
+      "mean_signed_cp": 0.875
+    },
+    "deep80-s1": {
+      "changed_positions": 18,
+      "mae_cp": 1.375,
+      "max_abs_cp": 4,
+      "mean_signed_cp": 1.2083333333333333
+    },
+    "deep80-s2": {
+      "changed_positions": 23,
+      "mae_cp": 1.4583333333333333,
+      "max_abs_cp": 3,
+      "mean_signed_cp": 1.2916666666666667
+    }
+  },
+  "training_authorized": false,
+  "weights_code_sha256": "6b0e9fc3320592b4dd4957e28276b4cbd4d5c99b24949b4292c4810e41770956",
+  "weights_report_sha256": "87b13865b2f07e293b6d7a8c87585cfa7b4594e4b0e8a97264849794c1111f52"
+}

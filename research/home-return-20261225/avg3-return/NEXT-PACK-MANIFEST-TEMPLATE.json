@@ -1,0 +1,11 @@
+{
+  "schema": "BT-AVG3-NEXT-RESEARCH-PACK-PLAN-V1",
+  "status": "TEMPLATE_ONLY_NOT_RELEASED",
+  "scope": "separate future research data; never modify historical pack-auto-14-train-p4",
+  "reference": {"name": "exact-Mirror-AVG3", "bnn_sha256": "49aef5912e8801ee738cb8a99f809ff11500dcd597244f4df16d8ccd036cdd22", "pt_sha256": "6848393f71e8fb7eb8db2d39cce7796a29751ea42fa979f5eff3a4535bd03e1f", "optimizer_resume_verified": false},
+  "source": {"immutable_manifest_sha256": null, "full_legal_game_history_receipt_sha256": null, "unique_game_ids_receipt_sha256": null, "actual_teacher_binary_sha256": null, "actual_teacher_bnn_sha256": null, "source_engine_commit": null, "label_node_arms": [20000, 40000], "actual_node_telemetry_sha256": null, "wdl_receipt_sha256": null},
+  "exclusions": {"historical_and_current_full_path_union_sha256": null, "independent_exact_receipt_sha256": null, "whole_game_test_overlap": null, "canonical_duplicate_rows": null, "train_dev_test_overlap": null, "unknown_historic_exclusion": null},
+  "splits": {"train": {"rows": null, "unique_games": null, "phase_stm_counts": null, "shards": []}, "dev": {"rows": null, "unique_games": null, "phase_stm_counts": null, "shards": []}, "test": {"rows": null, "unique_games": null, "phase_stm_counts": null, "shards": []}},
+  "matched_experiment": {"same_pack_required": true, "same_seed_and_initial_state_required": true, "new_optimizer_schedule": true, "seed_plan": null, "lr_plan": null, "not_authorized_to_resume_optimizer": true, "independent_dev_label_quality_reference_receipt_sha256": null, "engine_integer_parity_receipt_sha256": null, "new_paired_openings_sha256": null},
+  "release": {"training_authorized": false, "champion_approved": false, "independent_review_sha256": null, "coordinator_approval_sha256": null, "reason": "placeholder; actual data/exclusions and evidence unavailable"}
+}

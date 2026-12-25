@@ -1,0 +1,24 @@
+{
+  "off": {
+    "draws": 32,
+    "wins": 32,
+    "draw_over100": 8,
+    "draw_score_exact0": 24,
+    "draw_abs_median": 0.0,
+    "draw_wdl_errors": 0,
+    "winning_wdl_errors": 0,
+    "median_depth": 16.0,
+    "actual_nodes": 248392
+  },
+  "on": {
+    "draws": 32,
+    "wins": 32,
+    "draw_over100": 0,
+    "draw_score_exact0": 32,
+    "draw_abs_median": 0.0,
+    "draw_wdl_errors": 0,
+    "winning_wdl_errors": 0,
+    "median_depth": 127.0,
+    "actual_nodes": 192751
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "scope": "Actual exact private current code branch synthetic-only local CPU v3 A3 compatibility, no project data or model weights, no strength claim",
+  "source_commit": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
+  "source_manifest_sha256": "ae90f0026bb78655d6c5956ace30642bffff3fe2d825bd0d3295aabcaf5e07aa",
+  "actual_engine_sha256": "ff341b49ecd0dc217660427c080728639f8fb0492476b67ce81de584886eb838",
+  "synthetic_pack_sha256": "fa17147be98cbe8facf22e899426f384da726fd366135418cbd3370d86851f19",
+  "base": {
+    "width": 512,
+    "actual_steps": 4,
+    "actual_synthetic_exposures": 256,
+    "checkpoint_sha256": "81d2adf9c0bc7ba41fd1b0f421665d7a3e7b855f5efbd228c3a8e7e1dbccb328",
+    "bnn_sha256": "97c2d4330dbe90265d2b21019c34075db38355535f34b7a50dfe49566c919027",
+    "header_version": 2,
+    "arch_id": 2,
+    "feature_set": 3,
+    "q3_max_cp": 0.896099328994751,
+    "engine_parity": {
+      "mismatches": 0,
+      "positions": 16
+    },
+    "wall_s": 7.445137811999302
+  },
+  "neutral": {
+    "768": {
+      "synthetic_neutral_sha256": "84937bd7270ff9b5cd81a88b29869078e73b3e9db79ff245c2660d978b60174a",
+      "exact_integer_start_parity": 16,
+      "engine_parity": 16,
+      "added_output_weights_zero": true
+    },
+    "1024": {
+      "synthetic_neutral_sha256": "3d0bc2b41d8189d17808119ecbe2d6e13f177f0386bf8c3296b0b299006ff59d",
+      "exact_integer_start_parity": 16,
+      "engine_parity": 16,
+      "added_output_weights_zero": true
+    }
+  },
+  "wide": [
+    {
+      "width": 768,
+      "actual_steps": 32,
+      "actual_synthetic_exposures": 2048,
+      "checkpoint_sha256": "5acf1918f65c030f606f0c986bd91f0b4db0964b81196845ca55324e257567b7",
+      "bnn_sha256": "fcf3471804d1a60d8ec1c422fcac462ad39bd06bda5ec0a0e83565b23bf49247",
+      "header_version": 3,
+      "arch_id": 3,
+      "feature_set": 3,
+      "q3_max_cp": 0.9796230122447014,
+      "engine_parity": {
+        "mismatches": 0,
+        "positions": 16
+      },
+      "wall_s": 13.42456533999939
+    },
+    {
+      "width": 1024,
+      "actual_steps": 32,
+      "actual_synthetic_exposures": 2048,
+      "checkpoint_sha256": "3b7f88652e88defae671c5a4742ac43b6169eb022e410a7a63f43c59beb8bb8a",
+      "bnn_sha256": "e778580a81f08be3773ccb275b75b1075b52fcea3bf51e1468a07f86fd7fbc30",
+      "header_version": 3,
+      "arch_id": 3,
+      "feature_set": 3,
+      "q3_max_cp": 0.9796236641705036,
+      "engine_parity": {
+        "mismatches": 0,
+        "positions": 16
+      },
+      "wall_s": 14.128643418996944
+    }
+  ],
+  "production_candidate": false,
+  "champion_approved": false
+}

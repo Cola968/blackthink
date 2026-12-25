@@ -1,0 +1,80 @@
+{
+  "interpretation": "realized40k is same corpus membership, not proof of test contamination; unresolved under conservative R2 whole-game mixed membership policy; all E045 endpoints hit",
+  "membership": {
+    "gen17-night/day25-crosscloud/claude-0932/realized40k-ordered.u64": {
+      "hits": {
+        "devval": 1024,
+        "train_candidate": 100000
+      },
+      "sha256": "c87cb585d5ca93acaebe221c995f0b4c292b60f70dac19adf92420da5ae4b273"
+    },
+    "gen17-night/day25-crosscloud/claude-1114/available-claude-union-v4.u64": {
+      "hits": {
+        "devval": 0,
+        "train_candidate": 0
+      },
+      "sha256": "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f"
+    },
+    "gen17-night/static-tech-fresh-20261225/full-path-digests.u64": {
+      "hits": {
+        "devval": 0,
+        "train_candidate": 0
+      },
+      "sha256": "5aaf9dca2cea2ec742a07c3b606a3ce9b46a4d7a97c0bc8f7a9f09eb27e567a4"
+    },
+    "kaggle-partial-holdout/tierA-positions.u64": {
+      "hits": {
+        "devval": 0,
+        "train_candidate": 0
+      },
+      "sha256": "aa570a3fcead1bb4e840c22bc51b206ea96760f83a545959d202ddbd9791f1cd"
+    },
+    "kaggle-partial-holdout/tierB-positions.u64": {
+      "hits": {
+        "devval": 0,
+        "train_candidate": 0
+      },
+      "sha256": "0025f1363cdf438bdc59ae8429572ce80eecfb11824d92db676a89f03613bfd8"
+    }
+  },
+  "missing_receipts": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "pack_plan_sha256": "ef7940c0bc62fda8e9c7bf4e3c89b3055fea1fac1cf54766b5add71061a172ff",
+  "prior_final_audit_sha256": "d89a0d081a0d9c324b01d5297e48fa77a980c893fab34f316b62fd2f8af9a26c",
+  "release_approved": false,
+  "released_dev": 0,
+  "released_train": 0,
+  "review_sha256": "24205ff7e6821bf5fa3ae397a601b6ab93d639ba07a1e6075401d34182be4b0c",
+  "scope": "independent E045 exact endpoint-membership recheck only; not full path replay or clearance",
+  "source_counts": {
+    "devval": 1024,
+    "train_candidate": 100000
+  },
+  "training_authorized": false,
+  "union_endpoint_hits": {
+    "devval": 1024,
+    "train_candidate": 100000
+  },
+  "unique_canonical_u64": 101024,
+  "unique_game_ids": 101024,
+  "verified_source_file_sha256": {
+    "day25-expansion/state-replacement-small/devval-TRUE20K-QUARANTINE.jsonl": "7a1f83439b2bd8bcf0c4c57ed1d2e4e80dde1480d5f4f074d0c2b46680ef7c59",
+    "day25-expansion/state-replacement-small/train_candidate-TRUE20K-QUARANTINE.jsonl": "3a192b88792a4795aad840662442e716578d8b82f8d05ee1eb4b9bb85930b7e9",
+    "day25-expansion/true20k-scale/part-000/TRUE20K-QUARANTINE.jsonl": "a882c8c1fd7837611bd31bf112419fb3664c3f3a873f3a9666a2096bc49b6204",
+    "day25-expansion/true20k-scale/part-001/TRUE20K-QUARANTINE.jsonl": "b78692140a12a93acb9a37e5c156d7f8154ae67b108885e4c2d850749b3ee22a",
+    "day25-expansion/true20k-scale/part-002/TRUE20K-QUARANTINE.jsonl": "65e44d68ba56fabf2aa6858205a96f3c7e43e1b580f92bedd19d8b44b0861db0",
+    "day25-expansion/true20k-scale/part-003/TRUE20K-QUARANTINE.jsonl": "90fb144d0f0ee12513ad165696dfbc1f7bb405762734d1ffaa53b7cb74fcb623",
+    "day25-expansion/true20k-scale/part-004/TRUE20K-QUARANTINE.jsonl": "0b324a5bfdc3306c88ef706eef8c746aabc7e74d475155d8deb5e869b05aed76",
+    "day25-expansion/true20k-scale/part-005/TRUE20K-QUARANTINE.jsonl": "bc1b9676575be8ed072e0196ecb484314de28ce06ac71c66faf13e80df857e7c",
+    "day25-expansion/true20k-scale/part-006/TRUE20K-QUARANTINE.jsonl": "d07c5dc6bb1e4f76cfee84e33a9e4f2d8d2752b7eb51507cf6e85a27b30ac160",
+    "day25-expansion/true20k-scale/part-007/TRUE20K-QUARANTINE.jsonl": "8f32542fc6795977f3da07c2aac7b2fac7af1dfe1a7e62ea18c7c5332893e3ed",
+    "day25-expansion/true20k-scale/part-008/TRUE20K-QUARANTINE.jsonl": "19d6539d4ae5c7ed57ffe4503c73f6a0cdc5e5d8040850378d3d9ab85c46c10b",
+    "day25-expansion/true20k-scale/part-009/TRUE20K-QUARANTINE.jsonl": "cc625a710fefcd57782d7ea9e2970d6df998c442071bb7d299fd7ccb37ac9f93",
+    "day25-expansion/true20k-scale/part-010/TRUE20K-QUARANTINE.jsonl": "c2e2d9251dcc9721ce9b227df46b5dd5e8f910ee1130414183dfd3e1f8436a83",
+    "day25-expansion/true20k-scale/part-011/TRUE20K-QUARANTINE.jsonl": "59f84da1044386c8ea6bb6c8fc571ba2dbdef81b6dc3955ff6497aa7f200e0c8"
+  }
+}

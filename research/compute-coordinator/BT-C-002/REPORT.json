@@ -1,0 +1,43 @@
+{
+  "job_id": "BT-C-002",
+  "status": "FAILED_INCOMPLETE",
+  "completed_pairs": 13,
+  "planned_pairs": 16,
+  "failure": "zero CPU tick delta, likely immediate short/terminal search, unverified; assertion aborted; no valid complete experiment",
+  "source_sha": "85f6b684770691a87f9f01d85ec27e1e492f06b14e4bdb6c5bbde597f38bc430",
+  "raw_sha": "e7d4d23b50ed1d69006e68cbb17408aa7aea7c290216074d2f32fe4e2c77772d",
+  "log_sha": "3020fcc6f9383a23bf63989664df0cde58f206acd52af7fcbf45701ff507ff64",
+  "adopt": false,
+  "cpu_ticks_ab_exploratory_partial": {
+    "pairs": 13,
+    "geomean_pct": 2.1841111965533755,
+    "ci95_pct": [
+      -0.6553874746755532,
+      5.106031118114744
+    ]
+  },
+  "cpu_ticks_aa_exploratory_partial": {
+    "pairs": 13,
+    "geomean_pct": 0.9309144995829136,
+    "ci95_pct": [
+      -1.4367067284225936,
+      3.195123352318891
+    ]
+  },
+  "wall_ns_ab_exploratory_partial": {
+    "pairs": 13,
+    "geomean_pct": 2.1131779317541506,
+    "ci95_pct": [
+      -0.9053539909444847,
+      5.332540407408634
+    ]
+  },
+  "wall_ns_aa_exploratory_partial": {
+    "pairs": 13,
+    "geomean_pct": 1.2111520034909613,
+    "ci95_pct": [
+      -1.1415885875134824,
+      3.460487319348586
+    ]
+  }
+}

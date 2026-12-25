@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 139,
-  "updated_utc": "2026-12-25T22:32:29.004Z",
+  "revision": 140,
+  "updated_utc": "2026-12-25T22:35:57.480Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4011,7 +4011,7 @@
       "owner": "Ram/BT-AG07",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Independent pinned verifier acb1b71d… previously 8/8 synth; verifies all normal/special raw histories and byte-exact strict rare selection/results, source BLOCK still no training or labels. One exclusive Dot lease, 5400s timeout, actual prior source exit0, no concurrent source/archive/train."
       },
@@ -4019,14 +4019,40 @@
       "budget_eur": 0,
       "data_gate": "Verify SOURCE_GATE_BLOCK exact, no historical/production/Champion clearance",
       "run_id": "DOT-E100-SPECIAL-INDEPENDENT-20261225T2229Z",
-      "last_progress_utc": "2026-12-25T22:32:29.004Z",
+      "last_progress_utc": "2026-12-25T22:35:57.480Z",
       "checkpoints": [
-        "Actual AG07 verifier command session23969 started22:29:07Z, lease receipt JSON SHA7c52c8225f42e875c14110ea111890dc46e4c577ddc88ed1b6556c7c455f8c18, source SHA752cd098… 188 RAW; 3,016,122,368 B free pre-run."
+        "Actual AG07 verifier command session23969 started22:29:07Z, lease receipt JSON SHA7c52c8225f42e875c14110ea111890dc46e4c577ddc88ed1b6556c7c455f8c18, source SHA752cd098… 188 RAW; 3,016,122,368 B free pre-run.",
+        "Actual independent session23969 EXIT0 22:32:59Z: 193 source artifacts+PRESELECTION-SUPPLY, 6000 attempts/404099 legal plies/944374691 nodes, strict identical source BLOCK 8 rare quota failures, 4000+1000, all phase/STM exact. Prior normal full18k games/1,225,321 plies and 1,010,956 whole-path keys independently verified, exact pinned R2 proof retained. Scope not all accessible old worker histories; separate historical full-coverage blocker remains. No labels/train."
       ],
       "result_evidence": [
-        "Actual log day25-expansion/agent07-v3-verify/ACTUAL-SPECIAL-VERIFY-RUN.log, no terminal yet."
+        "Actual log day25-expansion/agent07-v3-verify/ACTUAL-SPECIAL-VERIFY-RUN.log, no terminal yet.",
+        "Local actual independent receipt SHA8ed704a8ffa57456f5902b0f0a77a3379d7305e12271897c15a747bb2c53d739, log7630c98b…; private aggregate-only commit3c4f0989842afd604941abf212ff0498b725f8eb readback exact."
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual session23969 exit0, no active source or verifier.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-101",
+      "task": "E090 owner-authorized single redundant full-model archive safety transaction",
+      "owner": "Ram/BT-AG09/AG07",
+      "machine": "Dot Cloud + private ChatGPT Library",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "scope": "Owner #8075143551 conditional only own complete model/optimizer archive, no raw training data; per-object original manifest, private native upload, pinned download, actual extraction SHA/size, independent originals, remove only named redundant local archive and own temporary readback. No current/final/optimizer/raw originals or PC/GitHub data deletion."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Private archive only, no training or production release",
+      "run_id": "E090-ARCHIVE-TRANSACTION-20261225T2235Z",
+      "last_progress_utc": "2026-12-25T22:35:57.480Z",
+      "checkpoints": [
+        "Actual quota checked, native upload success 156164740B to authorized private model archive folder, exact file/version pinned materialization; actual complete extraction20/20 SHA and size PASS, independent guard20/20 independent original mappings exact; original full archive SHAad2f4012… and restored SHA same. Both archive & temporary readback unlinked ONLY after repeated full PASS. Originals retained, actual measured redundant archive reclaimed156,168,192B, free3,172,036,608B after receipts. No private Library IDs in repo."
+      ],
+      "result_evidence": [
+        "Local transaction SHA355b3f88d51a3e58f0bedf3fa465400302dde743ab8df6dc0293be36d62e07ee; restore receipt cbe3c4e8… guard4dd74237…; actual native upload/download and restored extraction all verified."
+      ],
+      "stop_evidence": "Actual E090 final transaction PASS22:35:17Z. No external transfer ongoing.",
       "private_only": true
     }
   ]

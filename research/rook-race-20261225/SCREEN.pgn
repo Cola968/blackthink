@@ -1,0 +1,416 @@
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "candidate"]
+[Black "reference"]
+[Result "0-1"]
+[FEN "5R2/3r1P2/1K6/8/8/1p6/8/4k3 b - - 0 1"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+1... b2 2. Re8+ Kd1 3. f8=Q b1=Q+ 4. Kc5 Qc1+ 5. Kb6 Qc7+ 6. Ka6 Qc6+ 7. Ka5 Ra7+ 8. Kb4 Rb7+ 9. Ka5 Qb5# 0-1
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "reference"]
+[Black "candidate"]
+[Result "0-1"]
+[FEN "5R2/3r1P2/1K6/8/8/1p6/8/4k3 b - - 0 1"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+1... b2 2. Re8+ Kd1 3. f8=Q b1=Q+ 4. Kc5 Qc2+ 5. Kb6 Qb3+ 6. Ka6 Qb7+ 7. Ka5 Rd5+ 8. Qc5 Rxc5+ 9. Ka4 Qa6+ 10. Kb3 Qb6+ 11. Ka3 Ra5# 0-1
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "5R2/2K2P2/8/4r3/8/7p/8/2k5 w - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1. Rc8 Rc5+ 2. Kd7 Rxc8 3. Kxc8 h2 4. f8=Q h1=Q 5. Qf4+ Kc2 6. Qc4+ Kd2 7. Qd4+ Ke2 8. Qe5+ Kd3 9. Qb5+ Kc3 10. Qa5+ Kc4 11. Qa6+ Kc5 12. Qa3+ Kc4 13. Qa6+ Kc5 14. Qa3+ Kc4 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "reference"]
+[Black "candidate"]
+[Result "1-0"]
+[FEN "5R2/2K2P2/8/4r3/8/7p/8/2k5 w - - 0 1"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+1. Kd6 Rf5 2. Ke6 h2 3. Rc8+ Kd1 4. Kxf5 h1=Q 5. f8=Q Qf3+ 6. Kg6 Qg4+ 7. Kf7 Qf5+ 8. Ke7 Qe4+ 9. Kd6 Qd4+ 10. Kc6 Qa4+ 11. Kb6 Qb3+ 12. Ka5 Qa2+ 13. Kb5 Qe2+ 14. Rc4 Ke1 15. Qc5 Qe8+ 16. Kb4 Qb8+ 17. Ka3 Qa8+ 18. Kb2 Qh8+ 19. Qd4 Qb8+ 20. Rb4 Qh2+ 21. Kb1 Qh7+ 22. Qe4+ Qxe4+ 23. Rxe4+ Kd2 24. Rd4+ Ke3 25. Rd7 Ke4 26. Kc2 Ke5 27. Kd3 Ke6 28. Rd8 Ke5 29. Ke3 Kf6 30. Kd4 Ke7 31. Rd5 Ke6 32. Ke4 Kf6 33. Rd6+ Ke7 34. Ke5 Kf7 35. Rd7+ Kg6 36. Rc7 Kg5 37. Rg7+ Kh6 38. Kf6 Kh5 39. Rg5+ Kh4 40. Kf5 Kh3 41. Kf4 Kh4 42. Rd5 Kh3 43. Rd2 Kh4 44. Rh2# 1-0
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "R4K2/P7/8/k7/8/2p5/4r3/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "INSUFFICIENT_MATERIAL"]
+
+1... Rf2+ 2. Ke7 Re2+ 3. Kf6 Kb6 4. Rc8 Kxa7 5. Rxc3 Kb6 6. Rf3 Kc5 7. Rf5+ Kb4 8. Re5 Rxe5 9. Kxe5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "R4K2/P7/8/k7/8/2p5/4r3/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... Ka6 2. Rc8 Kxa7 3. Rxc3 Kb6 4. Rb3+ Kc5 5. Rf3 Rb2 6. Rf6 Kd4 7. Rh6 Kc3 8. Kg8 Kd3 9. Kf7 Kc4 10. Rh4+ Kd3 11. Rh6 Rb7+ 12. Ke8 Rb4 13. Rh3+ Ke2 14. Rh2+ Kd3 15. Rh3+ Ke2 16. Ra3 Re4+ 17. Kd7 Rd4+ 18. Ke6 Re4+ 19. Kd5 Rh4 20. Ke6 Kd2 21. Ra1 Kc2 22. Re1 Rh6+ 23. Ke7 Kd2 24. Ra1 Rh4 25. Ke6 Rh3 26. Kf6 Rc3 27. Ra2+ Kd1 28. Ra1+ Kd2 29. Ra2+ Kd1 30. Ra1+ 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "candidate"]
+[Black "reference"]
+[Result "1-0"]
+[FEN "1R6/1P6/8/4k3/8/5p2/6r1/2K5 w - - 0 1"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+1. Re8+ Kf5 2. b8=Q Rg1+ 3. Kd2 Rg2+ 4. Kd3 Kg4 5. Qe5 Kh3 6. Rh8+ Kg4 7. Rg8+ Kh3 8. Qh5# 1-0
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "reference"]
+[Black "candidate"]
+[Result "1-0"]
+[FEN "1R6/1P6/8/4k3/8/5p2/6r1/2K5 w - - 0 1"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+1. Re8+ Kf5 2. b8=Q Rg1+ 3. Kd2 Rg2+ 4. Kd3 Kg4 5. Re4+ Kg5 6. Qf4+ Kg6 7. Re6+ Kg7 8. Qf6+ Kh7 9. Re7+ Kg8 10. Re8+ Kh7 11. Rh8# 1-0
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "8/8/Pk6/8/5R2/8/1K1p4/3r4 w - - 0 1"]
+[SetUp "1"]
+[Termination "FIFTY_MOVES"]
+
+1. Rf6+ Ka7 2. Kc2 Ra1 3. Kxd2 Rxa6 4. Rf1 Rd6+ 5. Ke3 Kb6 6. Rb1+ Kc5 7. Rc1+ Kb4 8. Kf4 Rd8 9. Rb1+ Kc3 10. Rh1 Kd2 11. Ke5 Ra8 12. Rh2+ Kd3 13. Rh1 Ke2 14. Kd6 Kf2 15. Kc6 Rc8+ 16. Kd7 Ra8 17. Rh5 Rg8 18. Kc6 Ke3 19. Rh3+ Kf2 20. Rh5 Ke2 21. Ra5 Kd3 22. Ra3+ Kc4 23. Ra4+ Kb3 24. Rh4 Kc2 25. Kd6 Kd3 26. Rh3+ Kd4 27. Rh6 Ke3 28. Ke6 Re8+ 29. Kd5 Rd8+ 30. Kc5 Rf8 31. Re6+ Kd3 32. Rd6+ Kc2 33. Rc6 Rh8 34. Kb4+ Kb2 35. Rg6 Rh4+ 36. Kc5 Rh3 37. Rg2+ Kc3 38. Kd6 Rh6+ 39. Ke5 Rh7 40. Kf6 Ra7 41. Rg3+ Kd4 42. Rh3 Kc4 43. Rh5 Ra3 44. Rh1 Ra7 45. Rh4+ Kc5 46. Rh5+ Kc4 47. Rf5 Ra1 48. Ke6 Ra3 49. Ke7 Ra7+ 50. Kd8 Rh7 51. Rg5 Rh8+ 52. Ke7 Rh7+ 53. Kf8 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "8/8/Pk6/8/5R2/8/1K1p4/3r4 w - - 0 1"]
+[SetUp "1"]
+[Termination "INSUFFICIENT_MATERIAL"]
+
+1. Rf6+ Ka7 2. Rd6 Re1 3. Rxd2 Kxa6 4. Kb3 Kb5 5. Kb2 Kc4 6. Rc2+ Kd3 7. Rc3+ Kd2 8. Rc2+ Kd3 9. Rc3+ Kd4 10. Rh3 Re8 11. Rh4+ Ke3 12. Kc3 Kf3 13. Kd4 Rd8+ 14. Kc5 Rc8+ 15. Kd6 Rg8 16. Ke7 Ra8 17. Rc4 Ra7+ 18. Ke8 Kf2 19. Kd8 Ra8+ 20. Kc7 Rh8 21. Rb4 Rh7+ 22. Kd6 Rh6+ 23. Kc5 Ke3 24. Rb7 Kd2 25. Rb2+ Kc3 26. Rf2 Rh3 27. Rg2 Rh5+ 28. Kc6 Kd3 29. Ra2 Kc4 30. Rc2+ Kd4 31. Re2 Rh3 32. Kd6 Ra3 33. Rd2+ Ke3 34. Rd5 Ra6+ 35. Kc5 Ra5+ 36. Kc4 Rxd5 37. Kxd5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "8/8/4PR2/8/8/K6k/7p/7r b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... Kg4 2. e7 Ra1+ 3. Kb4 Re1 4. Rh6 Kg3 5. Rg6+ Kh3 6. Rh6+ Kg2 7. Rg6+ Kh3 8. Rh6+ Kg3 9. Rg6+ 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "reference"]
+[Black "candidate"]
+[Result "0-1"]
+[FEN "8/8/4PR2/8/8/K6k/7p/7r b - - 0 1"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+1... Ra1+ 2. Kb3 h1=Q 3. Rh6+ Kg4 4. Rxh1 Rxh1 5. Kc4 Re1 6. Kd5 Kf5 7. Kd6 Rxe6+ 8. Kd5 Re5+ 9. Kd6 Kf6 10. Kd7 Rd5+ 11. Kc7 Ke7 12. Kc6 Rh5 13. Kb7 Kd6 14. Kb6 Rc5 15. Kb7 Rb5+ 16. Ka6 Kc6 17. Ka7 Rb2 18. Ka8 Kc7 19. Ka7 Ra2# 0-1
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "4R3/4Pr2/K7/7k/8/p7/8/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... a2 2. Rh8+ Kg5 3. Rg8+ Kf6 4. e8=Q a1=Q+ 5. Kb6 Qa7+ 6. Kb5 Rb7+ 7. Kc4 Qa2+ 8. Kc5 Qc2+ 9. Kd5 Qb3+ 10. Kc5 Qb4+ 11. Kd5 Rb5+ 12. Qxb5 Qxb5+ 13. Kd6 Qb6+ 14. Kd7 Qe6+ 15. Kc7 Qxg8 16. Kc6 Ke7 17. Kc5 Qc8+ 18. Kb5 Kd6 19. Kb4 Qc5+ 20. Kb3 Ke7 21. Kb2 Qc4 22. Ka3 Qb5 23. Ka2 Qb4 24. Ka1 Qa3+ 25. Kb1 Qb3+ 26. Ka1 Qb4 27. Ka2 Kf8 28. Ka1 Kg7 29. Ka2 Kf7 30. Ka1 Qa3+ 31. Kb1 Qb3+ 32. Ka1 Qb4 33. Ka2 Kg7 34. Ka1 Qd2 35. Kb1 Qh2 36. Ka1 Qd2 37. Kb1 Qg2 38. Ka1 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "4R3/4Pr2/K7/7k/8/p7/8/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... a2 2. Rh8+ Kg5 3. Rg8+ Kf6 4. e8=Q a1=Q+ 5. Kb6 Qa7+ 6. Kb5 Rb7+ 7. Kc4 Rc7+ 8. Kd3 Qa3+ 9. Kd2 Qd6+ 10. Ke3 Re7+ 11. Qxe7+ Qxe7+ 12. Kf3 Qb7+ 13. Kf2 Qb2+ 14. Ke3 Qc3+ 15. Kf2 Qc5+ 16. Ke2 Qc4+ 17. Ke3 Qxg8 18. Kd4 Qg5 19. Kc4 Ke7 20. Kd4 Qb5 21. Ke4 Qc5 22. Kf4 Qd5 23. Ke3 Qc4 24. Kf3 Qd4 25. Ke2 Qc3 26. Kf2 Qd3 27. Kg2 Qe3 28. Kh2 Qf3 29. Kg1 Qe2 30. Kh1 Qe4+ 31. Kh2 Qg4 32. Kh1 Ke8 33. Kh2 Kf7 34. Kh1 Ke8 35. Kh2 Ke7 36. Kh1 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "7R/4k2P/8/4r3/1K6/2p5/8/8 w - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1. Re8+ Kd6 2. Rxe5 Kxe5 3. h8=Q+ Kf4 4. Qh6+ Kf3 5. Kb3 c2 6. Kxc2 Ke4 7. Qh7+ Kd4 8. Qd3+ Kc5 9. Qc3+ Kb5 10. Qd4 Ka5 11. Kd3 Kb5 12. Qc4+ Ka5 13. Kd2 Kb6 14. Ke2 Ka5 15. Qb3 Ka6 16. Qb4 Ka7 17. Qb5 Ka8 18. Qb3 Ka7 19. Qe6 Kb7 20. Qg6 Kc7 21. Kf2 Kd7 22. Kg2 Kc7 23. Qh6 Kd7 24. Qb6 Kc8 25. Qa7 Kd8 26. Qb7 Ke8 27. Qc7 Kf8 28. Qd7 Kg8 29. Kh1 Kh8 30. Qe7 Kg8 31. Kh2 Kh8 32. Qg5 Kh7 33. Kh1 Kh8 34. Kg2 Kh7 35. Kf1 Kh8 36. Ke1 Kh7 37. Ke2 Kh8 38. Kf2 Kh7 39. Kg2 Kh8 40. Kf1 Kh7 41. Ke2 Kh8 42. Kf2 Kh7 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "7R/4k2P/8/4r3/1K6/2p5/8/8 w - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1. Re8+ Kd6 2. Rxe5 Kxe5 3. h8=Q+ Kf4 4. Qh6+ Kf3 5. Kb3 c2 6. Kxc2 Ke4 7. Qh7+ Kd4 8. Qd3+ Kc5 9. Qc3+ Kb5 10. Qd4 Ka5 11. Kd3 Kb5 12. Qc4+ Ka5 13. Kd2 Kb6 14. Ke2 Ka5 15. Qb3 Ka6 16. Qb4 Ka7 17. Qb5 Ka8 18. Qb3 Ka7 19. Qe6 Kb7 20. Qg6 Kc7 21. Kf2 Kd7 22. Kg2 Kc7 23. Qh6 Kd7 24. Qb6 Kc8 25. Qa7 Kd8 26. Qb7 Ke8 27. Qc7 Kf8 28. Qd7 Kg8 29. Kh1 Kh8 30. Qe7 Kg8 31. Kh2 Kh8 32. Qg5 Kh7 33. Kh1 Kh8 34. Kg2 Kh7 35. Kf1 Kh8 36. Ke1 Kh7 37. Ke2 Kh8 38. Kf2 Kh7 39. Kg2 Kh8 40. Kf1 Kh7 41. Ke2 Kh8 42. Kf2 Kh7 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "K1R2r2/2P5/8/8/8/4k2p/8/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... Rxc8+ 2. Kb7 Rxc7+ 3. Kxc7 h2 4. Kd6 Ke4 5. Ke6 Kf4 6. Kd5 Kg4 7. Ke5 Kf3 8. Kf5 Kg3 9. Ke6 Kf4 10. Kd5 Kf3 11. Ke6 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "K1R2r2/2P5/8/8/8/4k2p/8/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... Rxc8+ 2. Kb7 Rxc7+ 3. Kxc7 h2 4. Kd6 Ke4 5. Ke6 Kf4 6. Kd5 Kg4 7. Ke5 Kf3 8. Kf5 Kg3 9. Ke6 Kf4 10. Kd5 Kf3 11. Ke6 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "8/8/k5P1/8/8/2R5/p6K/r7 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... Rh1+ 2. Kxh1 a1=Q+ 3. Kh2 Qxc3 4. Kg2 Kb7 5. g7 Qxg7+ 6. Kf3 Qd4 7. Ke2 Qc3 8. Kd1 Qb2 9. Ke1 Qc2 10. Kf1 Qd2 11. Kg1 Kc7 12. Kf1 Kd7 13. Kg1 Qe2 14. Kh1 Ke7 15. Kg1 Qf3 16. Kh2 Qg4 17. Kh1 Kf7 18. Kh2 Kg7 19. Kh1 Kf8 20. Kh2 Kf7 21. Kh1 Qe2 22. Kg1 Ke7 23. Kh1 Qg4 24. Kh2 Kf7 25. Kh1 Qe2 26. Kg1 Ke7 27. Kh1 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "8/8/k5P1/8/8/2R5/p6K/r7 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... Rh1+ 2. Kxh1 a1=Q+ 3. Kh2 Qxc3 4. Kg2 Kb7 5. g7 Qxg7+ 6. Kf3 Qd4 7. Ke2 Qc3 8. Kd1 Qb2 9. Ke1 Qc2 10. Kf1 Qd2 11. Kg1 Kc7 12. Kf1 Kd7 13. Kg1 Qe2 14. Kh1 Ke7 15. Kg1 Qf3 16. Kh2 Qg4 17. Kh1 Kf7 18. Kh2 Kg7 19. Kh1 Kf8 20. Kh2 Kf7 21. Kh1 Qe2 22. Kg1 Ke7 23. Kh1 Qg4 24. Kh2 Kf7 25. Kh1 Qe2 26. Kg1 Ke7 27. Kh1 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "11"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "5R2/5P2/r7/8/5k2/1p6/6K1/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "INSUFFICIENT_MATERIAL"]
+
+1... Ra2+ 2. Kg1 Ra7 3. Rb8 Rxf7 4. Rxb3 Ke4 5. Ra3 Kd4 6. Kg2 Kc4 7. Kg3 Rf8 8. Ra4+ Kb3 9. Rh4 Rc8 10. Rh1 Ra8 11. Kf4 Kc4 12. Kf5 Kd3 13. Rh3+ Ke2 14. Rh2+ Kf1 15. Ke6 Ra6+ 16. Kd5 Ra5+ 17. Kc6 Ra6+ 18. Kd5 Ra4 19. Rh7 Rg4 20. Rb7 Ke2 21. Rb2+ Kd3 22. Ra2 Rd4+ 23. Kc5 Rc4+ 24. Kd6 Kc3 25. Ra5 Kb3 26. Rb5+ Kc2 27. Rc5 Rxc5 28. Kxc5 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "11"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "5R2/5P2/r7/8/5k2/1p6/6K1/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... Ra2+ 2. Kg1 Ra7 3. Rb8 Rxf7 4. Rxb3 Ke4 5. Kg2 Ra7 6. Kg3 Ra8 7. Kg4 Rg8+ 8. Kh5 Kd5 9. Rd3+ Kc5 10. Rf3 Kd4 11. Rf1 Ke3 12. Ra1 Rb8 13. Kg6 Rd8 14. Kf6 Rd4 15. Ke6 Rf4 16. Ra3+ Kd2 17. Kd5 Ke2 18. Ra2+ Ke3 19. Kc5 Re4 20. Ra3+ Kd2 21. Ra2+ Ke3 22. Ra3+ Ke2 23. Ra2+ 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "12"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "5R2/3k1P2/5r2/8/8/3p4/K7/8 w - - 0 1"]
+[SetUp "1"]
+[Termination "INSUFFICIENT_MATERIAL"]
+
+1. Kb3 Ke7 2. Re8+ Kxf7 3. Rd8 Rf3 4. Kc3 Kg6 5. Rxd3 Rxd3+ 6. Kxd3 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "12"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "5R2/3k1P2/5r2/8/8/3p4/K7/8 w - - 0 1"]
+[SetUp "1"]
+[Termination "INSUFFICIENT_MATERIAL"]
+
+1. Kb2 Ke7 2. Re8+ Kxf7 3. Rd8 Ke6 4. Kc3 Ke5 5. Kxd3 Rd6+ 6. Rxd6 Kxd6 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "13"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "7R/7P/8/1k6/4K3/2p5/8/r7 b - - 0 1"]
+[SetUp "1"]
+[Termination "FIFTY_MOVES"]
+
+1... c2 2. Rb8+ Kc4 3. Rc8+ Kb3 4. Rc3+ Ka4 5. h8=Q Re1+ 6. Kf3 c1=Q 7. Qd4+ Ka5 8. Qc5+ Ka4 9. Rxc1 Rxc1 10. Qxc1 Kb3 11. Ke4 Kb4 12. Kd3 Ka5 13. Qc4 Kb6 14. Qd4+ Kb5 15. Qc4+ Kb6 16. Ke2 Kb7 17. Qc5 Kb8 18. Qe5+ Ka7 19. Qb5 Ka8 20. Qd7 Kb8 21. Qg7 Ka8 22. Qf7 Kb8 23. Qh7 Ka8 24. Qe7 Kb8 25. Qd6+ Kb7 26. Kf2 Ka7 27. Qc6 Kb8 28. Qb6+ Ka8 29. Qb1 Ka7 30. Qb5 Ka8 31. Qd7 Kb8 32. Qf7 Ka8 33. Qg7 Kb8 34. Kg2 Ka8 35. Qe7 Kb8 36. Qf7 Kc8 37. Qa7 Kd8 38. Qb7 Ke8 39. Kf1 Kd8 40. Ke2 Ke8 41. Qc7 Kf8 42. Qd7 Kg8 43. Qe7 Kh8 44. Qf6+ Kg8 45. Kf2 Kh7 46. Qg5 Kh8 47. Kg2 Kh7 48. Kh2 Kh8 49. Qh6+ Kg8 50. Qg5+ Kf7 51. Qf5+ Ke7 52. Qg6 Kd7 53. Kg2 Kc7 54. Qe6 Kb7 55. Qd6 Kc8 56. Qc6+ Kb8 57. Qb6+ Ka8 58. Qh6 Kb7 59. Kh2 Kc7 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "13"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "7R/7P/8/1k6/4K3/2p5/8/r7 b - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1... c2 2. Rb8+ Kc4 3. Rc8+ Kb3 4. Rc3+ Ka4 5. h8=Q Re1+ 6. Kf3 c1=Q 7. Qd4+ Kb5 8. Qc5+ Ka4 9. Rxc1 Rxc1 10. Qxc1 Kb3 11. Ke3 Kb4 12. Kd3 Kb5 13. Qc4+ Kb6 14. Ke2 Kb7 15. Qc5 Kb8 16. Qe7 Ka8 17. Qg7 Kb8 18. Qh7 Ka8 19. Kf2 Kb8 20. Qd7 Ka8 21. Qg7 Kb8 22. Kg2 Ka8 23. Kf1 Kb8 24. Kg2 Ka8 25. Qf7 Kb8 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "14"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "1R6/1P6/2k5/8/8/5p2/4r3/1K6 w - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1. Rf8 Kxb7 2. Rxf3 Kc6 3. Rh3 Kd5 4. Rh5+ Kd4 5. Rh6 Re8 6. Kc2 Rf8 7. Kb3 Ke5 8. Kc3 Kf4 9. Kd4 Rd8+ 10. Kc5 Rc8+ 11. Kd4 Rd8+ 12. Kc5 Rc8+ 13. Kd4 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "14"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "1R6/1P6/2k5/8/8/5p2/4r3/1K6 w - - 0 1"]
+[SetUp "1"]
+[Termination "THREEFOLD_REPETITION"]
+
+1. Rf8 Kxb7 2. Rxf3 Kc6 3. Rh3 Kd5 4. Kc1 Re8 5. Kc2 Ra8 6. Rh5+ Ke4 7. Rh4+ Kf3 8. Kc3 Kg3 9. Rh7 Kf3 10. Kd4 Kg2 11. Rg7+ Kf3 12. Kc5 Rc8+ 13. Kb6 Rh8 14. Rc7 Ke4 15. Kc5 Kd3 16. Re7 Kd2 17. Rd7+ Kc3 18. Re7 Rh5+ 19. Kd6 Rh2 20. Rc7+ Kd3 21. Kc5 Rh8 22. Re7 Rh5+ 23. Kb4 Rh4+ 24. Kb5 Rh3 25. Rd7+ Ke2 26. Kc4 Rh1 27. Kc3 Rh3+ 28. Kc4 Re3 29. Rc7 Re8 30. Rh7 Rf8 31. Kd5 Rf1 32. Ke6 Ra1 33. Ke5 Ra5+ 34. Kd6 Ra6+ 35. Kc5 Ra5+ 36. Kb4 Rg5 37. Re7+ Kf1 38. Rb7 Rd5 39. Ra7 Rd4+ 40. Kc3 Rd5 41. Ra1+ Kf2 42. Kc4 Rd7 43. Ra5 Ke2 44. Re5+ Kf1 45. Rf5+ Ke2 46. Re5+ Kf1 47. Rf5+ Ke2 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "15"]
+[White "candidate"]
+[Black "reference"]
+[Result "1/2-1/2"]
+[FEN "5R2/5P2/7K/5k2/8/3p4/4r3/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "INSUFFICIENT_MATERIAL"]
+
+1... Kf6 2. Kh5 Re5+ 3. Kg4 Rd5 4. Rc8 Kxf7 5. Rc1 d2 6. Rd1 Rd3 7. Kf4 Ke7 8. Ke4 Rd8 9. Ke3 Rf8 10. Rxd2 Ra8 11. Kd4 Rd8+ 12. Ke3 Rxd2 13. Kxd2 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "15"]
+[White "reference"]
+[Black "candidate"]
+[Result "1/2-1/2"]
+[FEN "5R2/5P2/7K/5k2/8/3p4/4r3/8 b - - 0 1"]
+[SetUp "1"]
+[Termination "INSUFFICIENT_MATERIAL"]
+
+1... Kf6 2. Kh5 Re5+ 3. Kg4 Rd5 4. Rc8 Kxf7 5. Rc1 d2 6. Rd1 Rd3 7. Kf4 Ke7 8. Ke4 Rd6 9. Ke3 Rd8 10. Rxd2 Rxd2 11. Kxd2 1/2-1/2
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "16"]
+[White "candidate"]
+[Black "reference"]
+[Result "0-1"]
+[FEN "5k2/8/6P1/2K5/8/8/1p6/Rr6 b - - 0 1"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+1... bxa1=Q 2. g7+ Kg8 3. Kd6 Qa6+ 4. Kc5 Rb5+ 5. Kc4 Qa4+ 6. Kc3 Rb3+ 7. Kc2 Qa2+ 8. Kd1 Rb1# 0-1
+
+[Event "?"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "16"]
+[White "reference"]
+[Black "candidate"]
+[Result "0-1"]
+[FEN "5k2/8/6P1/2K5/8/8/1p6/Rr6 b - - 0 1"]
+[SetUp "1"]
+[Termination "CHECKMATE"]
+
+1... bxa1=Q 2. g7+ Kg8 3. Kd6 Qa6+ 4. Kc5 Rb5+ 5. Kc4 Qa4+ 6. Kc3 Rb3+ 7. Kc2 Qa2+ 8. Kd1 Rb1# 0-1
+

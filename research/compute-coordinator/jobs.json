@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 53,
-  "updated_utc": "2026-12-25T15:43:00Z",
+  "revision": 54,
+  "updated_utc": "2026-12-25T15:45:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1512,7 +1512,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1523,12 +1523,15 @@
       "budget_eur": 0,
       "data_gate": "Only own existing unsealed research PGN, own Gen13, no train/holdout access or transfer",
       "run_id": "DOT-E018-20261225T1543Z",
-      "last_progress_utc": "2026-12-25T15:43:00Z",
+      "last_progress_utc": "2026-12-25T15:45:00Z",
       "checkpoints": [
-        "E017 terminal, no pending heavy Dot. New actual timed game cohort not previous 48 selected historical losses, compare two correction arms and matched draws, attempt actionable weakness."
+        "E017 terminal, no pending heavy Dot. New actual timed game cohort not previous 48 selected historical losses, compare two correction arms and matched draws, attempt actionable weakness.",
+        "Actual balanced 24 distinct opening-pair games,16 losses/8 draws;288 shallow,48 selected actual 100k-deep forced-root comparisons,4 400k confirmation. A losses2 gaps>=100 both arms, B losses1 each, draws0. 400k A/B confirmed gaps −61/−64,503/503,16/0,54/87. Only retained gap both arms same B-loss position at ply101, king+pawns vs rook/multiple pawns already hopeless −6196 vs alternate −5693cp. No correction-specific demonstrated error or new credible fix; no training or prevalence inference."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "Private eff52f87c8b0ee50262ee826ff1194f9268506d2 9/9 exact remote readbacks; report SHA dd130757efe018cdbcae8e2f6794633fc83532b740c55b577da40379139cd264, raw selected deep SHA5013196195a0b21c77c0281df6d47f67ad284bfbc8bdb5d23ebf4562a41d9b3b."
+      ],
+      "stop_evidence": "Actual session82763 exit0, all 24 sample games/48 deep cases/4 confirmed probes complete, exact private archive. No active heavy Dot process.",
       "private_only": true
     }
   ]

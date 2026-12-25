@@ -64,5 +64,83 @@
     "Lightning/Deepnote/Saturn": "no verified currently accessible permitted free session"
   },
   "raw_data_transferred": false,
-  "champion_approved": false
+  "champion_approved": false,
+  "codespaces_second": {
+    "run_id": "CS-HOME-E051-20261225T1850Z",
+    "host": "codespaces-41ae6c",
+    "observed_shell_pid": 2054,
+    "actual_pinned_engine_sha256": "7d8c4f5df7c8ee6b9e7a16d137ab33e3ecd99c7870a38db9f287c1af855e3219",
+    "actual_restored_model_count": 4,
+    "uci_10k_pass": "4/4 NNUE H512 loaded, readyok, bestmoves legal, both20k g1f3 both2500 d2d4",
+    "home_compare_sha256": "052aa2d1c9e0cec661d0ef0b77ce8e384b60cf9d9b185b600d3b1d40f1edb4dc",
+    "empty_panel_dry_run_exit": 0,
+    "original_ctest": {
+      "registered": 12,
+      "pass": 5,
+      "missing_dependency_fail": 1,
+      "not_run_unbuilt": 1,
+      "interrupted_NNUE": 1,
+      "untouched": 4,
+      "timeout_exit": 124,
+      "log_sha256": "e696797671ccbf295ddffff46843881d137a1a4ebf046bae74d92f534eac47e9"
+    },
+    "targeted_ctest": {
+      "pass": 6,
+      "all": 6,
+      "exit": 0,
+      "seconds": 2.07,
+      "log_sha256": "ba8f77ce3a337344258af26251ab13b41431962b9eb232e9ed766e3b0cc70e17",
+      "tests": [
+        "futility",
+        "nnue_kb",
+        "SEE",
+        "tt_halfmove",
+        "n6_correctness",
+        "nnue_mirror"
+      ],
+      "log_sha256_observed_from_screenshot_not_recomputed": true
+    },
+    "test_only_fix": "one #include <sstream> before private macro, original a9b321c8, agent observed new git blob prefix1015730d; temporary python-chess==1.999 + chess==1.11.2 dependency for SEE, no production source change.",
+    "combined_distinct_pass": 11,
+    "main_nnue_timeout_unresolved": true,
+    "original_git_clean": true,
+    "stop_state": "Shutdown verified API18:56:18Z",
+    "net_billing_observed_usd": 0,
+    "posting_lag_noted": true
+  },
+  "kaggle_actual_width": {
+    "run_id": "KAGGLE-ACTUAL-SYNTH-WIDTH-20261225-B",
+    "version": 388074551,
+    "pid": 23,
+    "notebook": "https://www.kaggle.com/code/maxsedel/notebook533b84d1f6?scriptVersionId=388074551",
+    "output": "https://www.kaggle.com/code/maxsedel/notebook533b84d1f6/output?scriptVersionId=388074551",
+    "exact_source_ref": "723c1744992f3df3c0a618033aadab7ba8546b12",
+    "source_manifest_sha256": "495ca7fac9427c15b4e44b779d6ef79635c1e402cf2813097b1b18d992e55855",
+    "source_files_verified": 40,
+    "synthetic_train": 4096,
+    "synthetic_val": 256,
+    "free_quota_before": "27h14m",
+    "distinct_gpu": "Tesla T4 x2",
+    "actual_wall_s": 66,
+    "steps": 32,
+    "resume_from": 8,
+    "format": "BTNN v2 feature-set3",
+    "models": {
+      "H768": {
+        "q3_max_cp": 0.988469,
+        "checkpoint_sha256": "8b61a2a9ae1b912c07c2de97c0e9d88425c35c939d83389db50810e458447e22",
+        "bnn_sha256": "da640e6088bc8a6163e8d9b089187fa089e03afd9d806dae30ca8367099e7d33"
+      },
+      "H1024": {
+        "q3_max_cp": 0.996058,
+        "checkpoint_sha256": "e37fe4b280da3decb911adcb58e5aaf447d40f7790d25d1ea0f3da09038b51c4",
+        "bnn_sha256": "02c7b4ff78af6bbb2885b0d12b872aa11457b624853d385e60cffaad46791110"
+      }
+    },
+    "actual_Cpp_loader_error": "BTNN: unsupported feature set; classical fallback",
+    "engine_parity_clearance": false,
+    "run_terminated": true,
+    "source_only_existing_input": true,
+    "actual_project_data_or_weights": false
+  }
 }

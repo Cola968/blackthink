@@ -42,7 +42,7 @@ if ($LASTEXITCODE -ne 0 -or "$target" -notmatch 'x86_64.*mingw') {throw 'Need ex
 New-Item -ItemType Directory -Path $BuildDir | Out-Null
 $core=@('position.cpp','movegen.cpp','eval.cpp','search.cpp','see.cpp','tt.cpp','nnue.cpp','sha256.cpp','uci.cpp') | ForEach-Object {Join-Path $src $_}
 $exe=Join-Path $BuildDir 'blackthink-research.exe'
-$flags=@('-std=c++20','-O3','-DNDEBUG','-mavx2','-mbmi2','-pthread','-static-libgcc','-static-libstdc++',('-I'+$src))
+$flags=@('-std=c++20','-O3','-DNDEBUG','-mavx2','-mbmi2','-pthread','-static-libgcc','-static-libstdc++','-Wl,--stack,67108864',('-I'+$src))
 & $compilerPath @flags @core (Join-Path $src 'main.cpp') '-o' $exe
 if ($LASTEXITCODE -ne 0) {throw 'Windows compile failed; no result claim.'}
 $restored=Join-Path $BuildDir 'research-bnns'

@@ -23,6 +23,30 @@ BROAD_METADATA_SHA='bdcd10f2e25b0b31b7f299d0adaf3cc877d02e075cd672d5992138216807
 BROAD_ROLE_DELTA='day25-expansion/agent05-quarantine-outer-inventory/OUTER-ROLE-DELTA.json'
 BROAD_ROLE_DELTA_SHA='425d6976230f504dc320d595a564dcbd3a41d2899df06a0dccffa5b96d404d9b'
 BROAD_PATHS_SHA='a18993bfd6015b083d5d1d25b4728c68ad3ca90273e0d614d66453dd2904205d'
+ADD_ROOT='day25-expansion/agent05-quarantine-outer-inventory'
+ORIGINAL_HASH_LEDGER=ADD_ROOT+'/OUTER-HASH-COMPOSITION-INDEPENDENT.json'
+ORIGINAL_HASH_LEDGER_SHA='f53c84f82b5f3ccd4807643dedb222b8bc1ae52608946da2e00fb787759ebdf5'
+ADD_LEDGER=ADD_ROOT+'/OUTER-ADDITIVE-MANDATORY-LEDGER.json'
+ADD_LEDGER_SHA='83f8bc1b9486f91ff3c1e34bbeff9aa15ab1a4f0b34aa64fb9d67005bcfc5eac'
+ADD_PATHS_SHA='3fb9cf937ceed7404df934229e7c6944381308f9fda61c07b2b816d427df541d'
+ADD_FILES_SHA='1f9e22e36658debf6f8c717f4487aad99356561215ba8df73ae6973f35cb0805'
+ADD_META_PINS={
+ 'HASH-B4-PLAN.json':'b0188f2a22ba75f1d5ed229048f09cd73b03f37c725931e676a897aa89e92b4a',
+ 'hash_b4.py':'fc2a43ad7a0ce80ffa800c5c780c4d970af1413d0a3676593c051fc76de024ef',
+ 'HASH-B5-PLAN.json':'1bc897f02f3bb30b1c16445794a1636288f2e6875cce1c94f04be2053f41d8fe',
+ 'hash_b5.py':'09a3f4d77c9faace2610b918f2f52d7e68d646ac549f46b7c697d44f4eb82b4f',
+ 'HASH-B6-PLAN.json':'e9fb1836384aeab9a99ec58267a1bcad1c3ed8a4076794ddcb2f39af42a53f65',
+ 'hash_b6.py':'ce7f318cfee95ee64db4df5230946b9e575c4462809244556403e092f3ec61da',
+ 'HASH-B7-PLAN.json':'b65a02aa31ac919f4ea2153483debf3e079f46f0c7d8783ca288c6625ddd855c',
+ 'hash_b7.py':'fae0ce4c9a02e67a23c2c7a12ef186f4425162c2abfdf85140c8f1569c43818e',
+ 'OUTER-157-ROLE-EVIDENCE-DRAFT.json':'a4c74cc146a592156a4268d9a526d8da5cbb4678498c8809efd42f56ef40c039',
+ 'B4-REVIEW-97-ROLE-DRAFT.json':'d754be485c12a0a02bf1ba5a746d3db4bc674a65c72bcc582b4b64c7ac18a8f5',
+ 'B7-DIRECT-COPY-BYTE-LINK-PROOF.json':'ccbcb1a865c2fac01f816a9ea8005ec8741ad9323eeef86d2661256d6d716d9d',
+ 'E112-B7-AG07-RETRY2-ACTUAL.json':'8cf13950b9b4fe26d364119ccb4e4c53b77cadc8cfbde56e86d05fabc04e8df7',
+ 'E110-TELEMETRY-AG07-RETRY-ACTUAL.json':'c30f1612330bc6f9695d21e152dc356d26fabd8c6fb2d7cad13c15a375484915',
+ 'E110-EARLY-MANIFEST-AG07-ACTUAL.json':'733e0aae16f71477aee962be839b5d917ab96066047060a26a2a5a21851cb46f',
+}
+
 AG04_PARTIAL_COMMIT='a0e607a0bb83233c10382a95d79578564e8b36cf';AG04_PARTIAL_DIR='day25-expansion/agent04-fullpath-join'
 AG04_PARTITION_PINS={AG04_PARTIAL_DIR+'/partial_pathjoin.py':'a16fbbf125e3775da1acb5686f9ca5f6dec8254a01eed37d5dc11131b1a5d742',AG04_PARTIAL_DIR+'/pathjoin_stream.py':'2e0cd349df2dee0946bf1fc271b33e9e5901278b35c5d0be7c833778a8e509e2',AG04_PARTIAL_DIR+'/pathjoin.cpp':'ac70f2327d4f8f7e9ba451809ce897f393270ea1c2577beba3cd562af03ee190','gen17-night/selfplay_equalgame_scout_realized_noteacher.cpp':'ccc4a5ccbd82bc8aba98d6682d668bf9d6546b59d514fa1b0e9a3d0054403517'}
 COMPLETE_SCOPE='gen17-night/shard-*';PARTIAL_SCOPE='gen17-night/reportless-3-available-raw'
@@ -38,7 +62,7 @@ def pins(root):
  new={PACKAGE+'/'+n:p.sha(p.safe_rel(root,PACKAGE+'/'+n))for n in ('CONTRACT.json','quarantine_common.py','quarantine_raw_source.py','quarantine_freeze_guard.py')}
  p.need(new[PACKAGE+'/CONTRACT.json']==CONTRACT_SHA,'distinct prereg changed')
  floor=p.safe_rel(root,METADATA_FLOOR);p.need(p.sha(floor)==METADATA_FLOOR_SHA,'other-scope metadata floor changed');new[METADATA_FLOOR]=METADATA_FLOOR_SHA
- for rel,h in {BROAD_METADATA:BROAD_METADATA_SHA,BROAD_ROLE_DELTA:BROAD_ROLE_DELTA_SHA}.items():p.need(p.sha(p.safe_rel(root,rel))==h,'immutable broader metadata floor '+rel);new[rel]=h
+ for rel,h in {BROAD_METADATA:BROAD_METADATA_SHA,BROAD_ROLE_DELTA:BROAD_ROLE_DELTA_SHA,ORIGINAL_HASH_LEDGER:ORIGINAL_HASH_LEDGER_SHA,ADD_LEDGER:ADD_LEDGER_SHA,**{ADD_ROOT+'/'+k:v for k,v in ADD_META_PINS.items()}}.items():p.need(p.sha(p.safe_rel(root,rel))==h,'immutable broader metadata floor '+rel);new[rel]=h
  for rel,h in AG04_PARTITION_PINS.items():p.need(p.sha(p.safe_rel(root,rel))==h,'immutable AG04 partition/source pin '+rel)
  return dict(sorted({**old,**new,**AG04_PARTITION_PINS}.items()))
 def review(stage,code,bind):
@@ -170,6 +194,23 @@ def validate_inventory_classifications(classifications,required,raw,scopes,manda
  p.need(mandatory.issubset(raw),'mandatory prior path coverage scope omitted')
 
 
+def discover_broad_candidates(root,required):
+ """Re-run the exact V2 stat/name discovery without reading ZIP members or raw content."""
+ out=set(required)
+ for d in sorted(root.iterdir()):
+  if not d.is_dir()or not d.name.startswith(('blackthink','gen17','kaggle','bt-feature','compute-coord','day25')):continue
+  for f in d.rglob('*'):
+   if not f.is_file():continue
+   rel=str(f.relative_to(root));n=f.name.lower();ext=f.suffix.lower()
+   if rel in out or rel.startswith(OUT+'/')or rel.startswith('day25-expansion/agent05-quarantine-outer-inventory/')or rel.startswith('day25-expansion/agent05-quarantine-remaining-scopes/')or rel.startswith('day25-expansion/agent05-differential-quarantine-prereg/'):continue
+   if rel.startswith('gen17-night/shard-'):
+    if n in ('retained.jsonl','excluded.jsonl'):out.add(rel)
+    continue
+   if ext in ('.zip','.gz','.tgz','.tar','.7z','.xz','.zst','.btd','.epd','.pgn','.u64')or (ext in ('.json','.jsonl','.tsv','.txt','.csv')and any(v in n for v in ('fen','moves','positions','keys','holdout','path','openings','raw','games','sample'))):out.add(rel)
+ for f in root.glob('*.zip'):
+  if f.name.startswith(('GEN17','blackthink-')):out.add(f.name)
+ return out
+
 def broad_metadata_floor(root):
  """Exact metadata-only candidate floor and proposed role correction; not a clearance."""
  m=p.json_file(root,BROAD_METADATA);d=p.json_file(root,BROAD_ROLE_DELTA)
@@ -186,17 +227,68 @@ def broad_metadata_floor(root):
   roles[rel]=corrected.get(rel,x)['proposed_role'];pins[rel]=x.get('existing_sha256')
  return roles,pins,strict
 
-def validate_broad_role_proofs(root,review_doc,classifications,roles,strict):
+def additive_floor(root,broad_roles):
+ # Actual independent byte evidence only. Role and legal replay remain blocked.
+ import importlib.util
+ for rel,h in {ORIGINAL_HASH_LEDGER:ORIGINAL_HASH_LEDGER_SHA,ADD_LEDGER:ADD_LEDGER_SHA,**{ADD_ROOT+'/'+k:v for k,v in ADD_META_PINS.items()}}.items():
+  p.need(p.sha(p.safe_rel(root,rel))==h,'exact additive metadata/code pin '+rel)
+ orig=p.json_file(root,ORIGINAL_HASH_LEDGER);doc=p.json_file(root,ADD_LEDGER)
+ p.need(orig.get('schema')=='AG05_OUTER_HASH_COMPOSITION_DRAFT_V1'and orig.get('actual_file_count')==8869 and orig.get('all_8869_independent_hashes_verified')is True and orig.get('all_prior_coverage_complete')is False and orig.get('files_sha256')==p.digest(p.canon(orig['files'])+b'\n'),'original8869 immutable independent hash ledger')
+ o={z['path']:z for z in orig['files']};p.need(set(o)==set(broad_roles)and len(o)==8869 and all(z['independent_exact_file_digest_equality']is True for z in o.values()),'original candidate floor exact independently hashed paths')
+ p.need(doc.get('schema')=='AG05_OUTER_ADDITIVE_MANDATORY_LEDGER_V1'and doc.get('source_run')==RUN and doc.get('status')=='INDEPENDENT_SCOPED_BYTE_EQUALITY_ROLE_AND_LEGAL_HISTORY_BLOCK'and doc.get('original_8869_composition_sha256')==ORIGINAL_HASH_LEDGER_SHA and doc.get('original_8869_files_sha256')==orig['files_sha256'] and doc.get('addendum_count')==5077 and doc.get('addendum_bytes')==546217563 and doc.get('addendum_ordered_paths_sha256')==ADD_PATHS_SHA and doc.get('addendum_files_sha256')==ADD_FILES_SHA==p.digest(p.canon(doc['files'])+b'\n')and doc.get('all_original_plus_addenda_count')==13946 and doc.get('all_original_plus_addenda_bytes')==7099006932 and doc.get('all_scoped_byte_digests_independently_verified')is True and doc.get('all_scoped_roles_independently_reviewed')is False and doc.get('all_prior_coverage_complete')is False and doc.get('global_historical_clearance')is False,'additive independent byte-only ledger; no role or history gate')
+ a={z['path']:z for z in doc['files']};p.need(len(a)==5077 and not(set(a)&set(o))and p.digest(p.canon(sorted(a))+b'\n')==ADD_PATHS_SHA,'exact disjoint addendum paths')
+ for rel,z in {**o,**a}.items():
+  f=p.safe_rel(root,rel);p.need(z['independent_exact_file_digest_equality']is True and p.hexdigest(z['sha256'])and type(z['bytes'])is int and f.is_file()and f.stat().st_size==z['bytes'],'actual scoped byte ref size/identity '+rel)
+ def module(name):
+  f=p.safe_rel(root,ADD_ROOT+'/'+name+'.py');spec=importlib.util.spec_from_file_location('_ag05_additive_'+name,f);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+ plans={n:p.json_file(root,ADD_ROOT+'/HASH-B'+str(n)+'-PLAN.json')for n in (4,5,6,7)}
+ expected={n:{z['path']for z in plans[n]['files']}for n in plans}
+ bybatch={n:{rel for rel,z in a.items()if z['batch']==label}for n,label in ((4,'E109-B4'),(5,'E110-B5'),(6,'E111-B6'),(7,'E112-B7'))}
+ p.need(expected==bybatch and tuple(len(expected[n])for n in (4,5,6,7))==(261,2384,11,37),'exact typed disjoint addendum batch plan refs')
+ for n in plans:
+  for x in plans[n]['files']:
+   z=a[x['path']];p.need(z['bytes']==x['bytes']and (x.get('expected_sha256')is None or z['sha256']==x['expected_sha256']),'prior exact addendum plan byte pins')
+ p.need(module('hash_b4').discover(root,set(o))==expected[4],'B4 exact finite linkage scope drift')
+ p.need(module('hash_b5').discover(root,plans[5],set(o)|expected[4])==expected[5],'B5 exact numeric full raw scope drift')
+ p.need(module('hash_b6').discover(root)==expected[6],'B6 exact finite sampled/label linkage scope drift')
+ known={**o,**{k:a[k]for k in expected[4]|expected[5]|expected[6]}}
+ p.need(module('hash_b7').discover(root,plans[7],known)==expected[7],'B7 exact direct cohort refs drift')
+ stats={rel for rel,z in a.items()if z['batch']=='E110-TELEMETRY'};actual_stats=set()
+ for x in plans[5]['scopes']:
+  d=root/x['directory']/'stats';names={f.name for f in d.iterdir()if f.is_file()};p.need(d.is_dir()and not d.is_symlink()and names=={f'{i:09d}.json'for i in range(x['raw_count'])},'B5 exact companion stats namespace drift')
+  actual_stats|={str((d/n).relative_to(root))for n in names}
+ p.need(stats==actual_stats and len(stats)==2384 and set(a)==set.union(*expected.values(),stats),'all addenda exact finite discovery')
+ telemetry=p.json_file(root,ADD_ROOT+'/E110-TELEMETRY-AG07-RETRY-ACTUAL.json');al=p.json_file(root,ADD_ROOT+'/E110-EARLY-MANIFEST-AG07-ACTUAL.json');copies=p.json_file(root,ADD_ROOT+'/B7-DIRECT-COPY-BYTE-LINK-PROOF.json')
+ p.need(telemetry.get('schema')=='AG07_B5_COMPANION_TELEMETRY_INDEPENDENT_SUPPORT_V1'and telemetry.get('stats_files')==2384 and telemetry.get('all_stats_byte_sha_equal')is True and telemetry.get('all_raw_game_digest_links_exact')is True and telemetry.get('no_raw_move_fen_pgn_history_fields')is True and telemetry.get('actual_legal_history_replayed')is False,'actual independently verified telemetry support only')
+ p.need(al.get('schema')=='AG07_EARLY_GAME_MANIFEST_INDEPENDENT_ALIAS_LINK_V1'and al.get('manifest_rows')==1999 and al.get('all_manifest_game_stats_digest_index_equal')is True and al.get('absent_fallback_raw_index')==1938 and al.get('absent_fallback_raw_retained')is True and al.get('no_alias_dedupe_authorized')is True and al.get('actual_legal_history_replayed')is False,'actual independent early manifest digest-link, all raw retained')
+ p.need(copies.get('all_37_expected_cohort_digest_matches')is True and copies.get('retained_copy_source_sha_size_exact_matches')==36 and copies.get('all_original_and_copy_paths_retained')is True and copies.get('no_alias_dedupe_authorized')is True and copies.get('actual_prefix_identity_replayed')is False,'B7 copy byte links only, no prefix clearance')
+ for z in copies['refs']:
+  p.need(z['path']in expected[7]and a[z['path']]['sha256']==z['sha256']and a[z['path']]['bytes']==z['bytes'],'B7 exact copied/source ref')
+  v=z.get('original_verified_sample_copy_alias')
+  if v is not None:p.need(v['path']in o and o[v['path']]['sha256']==v['sha256']==z['sha256']and o[v['path']]['bytes']==v['bytes']==z['bytes'],'B7 exact source copy byte equality')
+ roles={k:z.get('conditional_role_draft',z['proposed_role'])for k,z in a.items()};forced={k for k,z in a.items()if 'conditional_role_draft'in z}
+ p.need(len(forced)==97 and set(roles.values())<= {'REPLAY_REQUIRED','PREFIX_PROOF_REQUIRED','ALIAS_PROOF_REQUIRED','SUPPORT_METADATA','REVIEW_REQUIRED'},'exact addendum role proposals only')
+ strict_replay={k for k,v in roles.items()if v=='REPLAY_REQUIRED'};strict_support=stats|{k for k in expected[6]|expected[7]if roles[k]=='SUPPORT_METADATA'}
+ strict_prefix={k for k in expected[7]if roles[k]=='PREFIX_PROOF_REQUIRED'}
+ mandatory={k for k,v in roles.items()if v in ('REPLAY_REQUIRED','PREFIX_PROOF_REQUIRED')}|strict_support
+ pins={k:z['sha256']for k,z in {**o,**a}.items()}
+ return roles,pins,forced,strict_replay,strict_support,strict_prefix,mandatory,stats
+
+def validate_additive_review(review_doc):
+ expected=dict(original_8869_composition_sha256=ORIGINAL_HASH_LEDGER_SHA,additive_mandatory_ledger_sha256=ADD_LEDGER_SHA,addendum_candidate_paths_sha256=ADD_PATHS_SHA,roles_157_evidence_draft_sha256=ADD_META_PINS['OUTER-157-ROLE-EVIDENCE-DRAFT.json'],roles_97_evidence_draft_sha256=ADD_META_PINS['B4-REVIEW-97-ROLE-DRAFT.json'],early_manifest_independent_receipt_sha256=ADD_META_PINS['E110-EARLY-MANIFEST-AG07-ACTUAL.json'],telemetry_independent_receipt_sha256=ADD_META_PINS['E110-TELEMETRY-AG07-RETRY-ACTUAL.json'],b7_independent_retry2_receipt_sha256=ADD_META_PINS['E112-B7-AG07-RETRY2-ACTUAL.json'],all_addendum_paths_independently_reviewed=True,known_role_link_gaps_retained=True,roles_157_explicit_gap_count=17)
+ p.need(all(review_doc.get(k)==v and (type(v)is not bool or review_doc.get(k)is v)and(type(v)is not int or type(review_doc.get(k))is int)for k,v in expected.items()),'explicit independent additive role inventory review and unknown gaps retained')
+
+def validate_broad_role_proofs(root,review_doc,classifications,roles,strict,forced=frozenset(),verified_support=frozenset(),verified_bytes=None,prior_gaps=None):
  """No candidate can disappear. Nonpath/changed/unresolved roles require explicit AG07 evidence."""
  p.need(review_doc.get('broad_metadata_floor_sha256')==BROAD_METADATA_SHA and review_doc.get('role_delta_sha256')==BROAD_ROLE_DELTA_SHA and review_doc.get('broad_candidate_paths_sha256')==BROAD_PATHS_SHA and review_doc.get('broad_metadata_roles_reviewed')is True,'exact independent broad inventory review required')
- proofs=review_doc.get('role_reclassification_proofs');p.need(isinstance(proofs,dict),'independent typed role proof ledger')
+ proofs=review_doc.get('role_reclassification_proofs');p.need(isinstance(proofs,dict),'independent typed role proof ledger');prior_gaps=prior_gaps or {}
  needed=set()
  for rel,role in roles.items():
   c=classifications[rel];final=c['role']
   if rel in strict or role=='REPLAY_REQUIRED':p.need(final=='REPLAY_REQUIRED','effective explicit raw/game/opening replay role must remain exact replay; false path candidate requires separate reviewed prereg correction')
   if role=='PREFIX_PROOF_REQUIRED':p.need(final in ('PREFIX_PROOF_REQUIRED','ALIAS_PROOF_REQUIRED','REPLAY_REQUIRED'),'position identity cannot become arbitrary metadata')
   # Every changed/unresolved role or non-GEN17 support requires concrete independent proof.
-  if role!=final or role=='REVIEW_REQUIRED' or role=='SUPPORT_METADATA' and not(rel.startswith('gen17-night/shard-')and (rel.endswith('/REPORT.json')or rel in PARTIAL_STDERR)):
+  if role!=final or role=='REVIEW_REQUIRED' or rel in forced or rel in prior_gaps or role=='SUPPORT_METADATA' and rel not in verified_support and not(rel.startswith('gen17-night/shard-')and (rel.endswith('/REPORT.json')or rel in PARTIAL_STDERR)):
    needed.add(rel)
  p.need(set(proofs)==needed,'exact broad role proof coverage')
  for rel,ref in proofs.items():
@@ -209,9 +301,18 @@ def validate_broad_role_proofs(root,review_doc,classifications,roles,strict):
   seen=set();rels=set()
   for e in evidence:
    p.need(set(e)=={'path','sha256','bytes','relation'}and e['relation']in relations and p.hexdigest(e['sha256'])and type(e['bytes'])is int and e['bytes']>=0 and (e['path'],e['relation'])not in seen,'typed role evidence ref')
-   ef=p.safe_rel(root,e['path']);p.need(ef.is_file()and ef.stat().st_size==e['bytes']and p.sha(ef)==e['sha256'],'exact actual role evidence bytes')
+   ef=p.safe_rel(root,e['path']);p.need(ef.is_file()and ef.stat().st_size==e['bytes'],'exact role evidence size')
+   if verified_bytes is not None and e['path']in verified_bytes:p.need(verified_bytes[e['path']]==(e['sha256'],e['bytes']),'role evidence verified byte mismatch')
+   else:p.need(p.sha(ef)==e['sha256'],'exact actual role evidence bytes')
    if e['path'] in classifications:p.need(classifications[e['path']]['sha256']==e['sha256']and classifications[e['path']]['bytes']==e['bytes'],'role evidence classified byte mismatch')
    seen.add((e['path'],e['relation']));rels.add(e['relation'])
+  if rel in prior_gaps:
+   p.need(doc.get('prior_gap_obligations')==prior_gaps[rel],'explicit prior link gaps cannot disappear')
+   resolved=doc.get('prior_gap_disposition');p.need(isinstance(resolved,dict)and set(resolved)==set(prior_gaps[rel]),'exact per-prior-gap disposition')
+   for gap,status in resolved.items():
+    p.need(status in ('UNKNOWN_RETAINED','BYTE_LINK_VERIFIED_LEGAL_REPLAY_PENDING'),'no actual history clearance from metadata role proof')
+    if status=='UNKNOWN_RETAINED':p.need(gap in unknown,'unknown prior gap explicitly retained')
+    else:p.need(bool(rels&{'UNDERLYING_PATH_ARTIFACT','ALIASED_FULL_PATH_ARTIFACT','PREFIX_SOURCE_ARTIFACT','SCOPE_SUPPORT_ARTIFACT'}),'byte-link disposition needs actual independently reviewed underlying ref')
   if c['role']=='NON_CHESS_METADATA':p.need(bool(rels&{'NONCHESS_PROVENANCE','TYPED_SCHEMA_EVIDENCE'}) and not unknown,'nonchess exclusion needs actual substantive provenance, not missing paths')
 
 def frozen_inventory(root,path,review_path,policy_path):
@@ -236,18 +337,26 @@ def frozen_inventory(root,path,review_path,policy_path):
  policy_bind=dict(historical_inventory_sha256=inv_sha,complete_gen17_manifest_sha256=scope_hashes[COMPLETE_SCOPE],partial_gen17_manifest_sha256=scope_hashes[PARTIAL_SCOPE],gen17_partition_metadata_sha256=partition_sha)
  policy=p.json_file(root,policy_path);validate_partial_policy(policy,policy_bind);policy_sha=p.sha(p.safe_rel(root,policy_path))
  required,mandatory,pinned_floor=required_historical_candidates(root,partition_refs)
- broad_roles,broad_pins,broad_strict=broad_metadata_floor(root);required|=set(raw)|set(broad_roles)
+ broad_roles,broad_pins,broad_strict=broad_metadata_floor(root)
+ fresh_broad=discover_broad_candidates(root,required);p.need(fresh_broad==set(broad_roles),'broader metadata discovery changed; exact independent refreeze required; added='+str(sorted(fresh_broad-set(broad_roles))[:10])+' removed='+str(sorted(set(broad_roles)-fresh_broad)[:10]))
+ add_roles,actual_pins,forced,add_strict_replay,add_strict_support,add_strict_prefix,add_mandatory,verified_support=additive_floor(root,broad_roles)
+ required|=set(raw)|set(broad_roles)|set(add_roles);mandatory|=add_mandatory
+ for rel,h in actual_pins.items():p.need(pinned_floor.get(rel) in (None,h),'conflicting actual independent historical pin '+rel);pinned_floor[rel]=h
  for rel,h in broad_pins.items():
   if h is not None:p.need(pinned_floor.get(rel) in (None,h),'conflicting broad historical pin '+rel);pinned_floor[rel]=h
  review_doc=p.json_file(root,review_path);required_sha=p.digest(p.canon(sorted(required))+b'\n')
  p.need(review_doc.get('schema')=='AG07_QUARANTINE_HISTORICAL_INVENTORY_REVIEW_V1' and review_doc.get('agent')=='AG07'and review_doc.get('source_run')==RUN and review_doc.get('historical_inventory_sha256')==inv_sha and review_doc.get('metadata_floor_sha256')==METADATA_FLOOR_SHA and review_doc.get('required_candidate_paths_sha256')==required_sha and review_doc.get('all_actual_available_scope_inventory_reviewed')is True and review_doc.get('unknown_historical_gaps_retained')is True and review_doc.get('full_path_join_completed')is False and review_doc.get('global_historical_clearance')is False and review_doc.get('training_authorized')is False and p.hexdigest(review_doc.get('independent_reviewer_sha256')),'exact independent AG07 umbrella inventory review required; no one scoped join')
  p.need(all(review_doc.get(k)==v for k,v in policy_bind.items())and review_doc.get('partial_scope_policy_sha256')==policy_sha and review_doc.get('partial_available_only_scope_reviewed')is True and review_doc.get('all_planned_prefixes_pre_source_exclusion_required')is True and review_doc.get('missing_worker_suffixes_unknown')is True and review_doc.get('planned_attempts_terminal_complete')is False,'independent AG07 distinct partial scope/partition/policy binding')
- strict_support={x for x in scope_files[COMPLETE_SCOPE]if x.endswith('/REPORT.json')}|PARTIAL_STDERR
- strict_replay=(partition_refs-strict_support)|broad_strict;path_required={x for x in mandatory if x not in strict_support and (x.lower().endswith(('.pgn','.jsonl','.tsv','.gz'))or x.endswith('/jobs.json')or any(x.startswith('day25-expansion/'+d+'/RAW-')for d in ('agent05-fresh-source-small','agent05-v3-normal','agent05-v3-special')))}
+ validate_additive_review(review_doc)
+ strict_support={x for x in scope_files[COMPLETE_SCOPE]if x.endswith('/REPORT.json')}|PARTIAL_STDERR|add_strict_support
+ strict_replay=(partition_refs-strict_support)|broad_strict|add_strict_replay;path_required={x for x in mandatory if x not in strict_support and (x.lower().endswith(('.pgn','.jsonl','.tsv','.gz'))or x.endswith('/jobs.json')or any(x.startswith('day25-expansion/'+d+'/RAW-')for d in ('agent05-fresh-source-small','agent05-v3-normal','agent05-v3-special')))}
  classifications=review_doc.get('classifications');validate_inventory_classifications(classifications,required,raw,scope_files,mandatory,strict_replay,strict_support,path_required)
- validate_broad_role_proofs(root,review_doc,classifications,broad_roles,broad_strict)
+ p.need(all(classifications[x]['role']=='PREFIX_PROOF_REQUIRED'for x in add_strict_prefix),'B7 exact retained copy prefix identity, no alias dedupe')
+ verified_bytes={}
  for rel,c in classifications.items():
   old=pinned_floor.get(rel);p.need(old is None or old==c['sha256'],'existing historical manifest pin changed '+rel)
-  f=p.safe_rel(root,rel);p.need(f.stat().st_size==c['bytes']and p.sha(f)==c['sha256'],'actual classified file byte identity '+rel)
+  f=p.safe_rel(root,rel);p.need(f.stat().st_size==c['bytes']and p.sha(f)==c['sha256'],'actual classified file byte identity '+rel);verified_bytes[rel]=(c['sha256'],c['bytes'])
+ role157=p.json_file(root,ADD_ROOT+'/OUTER-157-ROLE-EVIDENCE-DRAFT.json');prior_gaps={k:v['unknown_path_gaps']for k,v in role157['proofs'].items()if v.get('unknown_path_gaps')};p.need(len(prior_gaps)==17 and role157['explicit_unknown_path_gaps_count']==17,'exact17 previous link-gap paths')
+ validate_broad_role_proofs(root,review_doc,classifications,{**broad_roles,**add_roles},broad_strict|add_strict_replay,forced,verified_support,verified_bytes,prior_gaps)
  gen17_partition=dict(**policy_bind,partial_scope_policy_sha256=policy_sha,ag04_partial_adapter_private_commit=AG04_PARTIAL_COMMIT,partition_metadata=meta,partial_missing_report_and_complete_paths=MISSING_PARTIAL_ARTIFACTS,partial_planned_jobs=7200,partial_extant_worker_files=24,partial_nonpath_stderr_files=4,partial_actual_worker_rows_known=False,partial_actual_missing_worker_seed_count_known=False,partial_worker_raw_paths_replayed=False,planned_attempts_terminal_complete=False,missing_worker_suffixes_unknown=True,planned_attempts_are_not_actual_attempts=True,global_historical_clearance=False)
- return dict(inventory_sha256=inv_sha,inventory_review_sha256=p.sha(p.safe_rel(root,review_path)),metadata_floor_sha256=METADATA_FLOOR_SHA,broad_metadata_floor_sha256=BROAD_METADATA_SHA,role_delta_sha256=BROAD_ROLE_DELTA_SHA,broad_candidate_paths_sha256=BROAD_PATHS_SHA,required_candidate_paths_sha256=required_sha,classified_path_count=len(classifications),scope_count=len(scopes),raw_file_count=len(raw),raw_identity_sha256=p.digest(p.canon(raw)),gen17_partition=gen17_partition,full_path_join_completed=False)
+ return dict(inventory_sha256=inv_sha,inventory_review_sha256=p.sha(p.safe_rel(root,review_path)),metadata_floor_sha256=METADATA_FLOOR_SHA,broad_metadata_floor_sha256=BROAD_METADATA_SHA,role_delta_sha256=BROAD_ROLE_DELTA_SHA,broad_candidate_paths_sha256=BROAD_PATHS_SHA,original_8869_composition_sha256=ORIGINAL_HASH_LEDGER_SHA,additive_mandatory_ledger_sha256=ADD_LEDGER_SHA,addendum_candidate_paths_sha256=ADD_PATHS_SHA,addendum_file_count=5077,all_original_plus_addenda_count=13946,required_candidate_paths_sha256=required_sha,classified_path_count=len(classifications),scope_count=len(scopes),raw_file_count=len(raw),raw_identity_sha256=p.digest(p.canon(raw)),gen17_partition=gen17_partition,full_path_join_completed=False)

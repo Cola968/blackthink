@@ -1,0 +1,21 @@
+# BT-A-017 – teacher provenance, source-only audit (25.12.2026)
+
+**Actual cause of misleading RESTORE metadata confirmed.** Three pinned source references (a645eb3c, f4e06e25, 94503db7) contain the identical `tools/gen17/secure.py` Git blob `dfb1f7e00c0d093521171c56ffbc2161ba99634b`, SHA fcb64419... . Line30 hardcodes `Teacher: Stockfish 19 labels` for every tag, regardless of recipe, source or actual labeler. We executed only that f-string expression on 4 different tags (not the backup script); all 4 produce the same Stockfish sentence. Thus this metadata is **not evidence** that B500/Deep80 trained on SF. Pinned night3 actually intended SF19 in separate work `$G/w`; night4/8 explicitly invoke own_label with own Gen13 net and own engine under `$G/e`, generating b20/d80 with own separate `$G/elite`. Night4 and night3 use the same bad secure.py. However **actual historical raw label producer/binding is still unverified**: a source script and its intended inputs do not prove which files were loaded/reused.
+
+## New concrete resume/binding hazard (synthetic only)
+
+`own_label.py` lines 25–27 returns without opening or validating `.npy` if path exists. Actual function AST called only on temporary synthetic existing parts (Popen deliberately poisoned): 6/6 changed/missing engine, net, rows, requested nodes, index and malformed NPY file accepted as skipped, unchanged bytes; 0 engine invocations. Not evidence this occurred historically.
+
+`own_targets.py` contiguous *file-name* test doesn't check each part has expected length, then concatenates labels and attaches first N rows. Actual pinned script executed on invalid-chess sentinel 32-byte arrays solely for indexing: complete 20,000+2 parts correct; short first part 1+2 exits0, writes output report with internally valid SHA but attaches part1 label rows 20,000/20,001 to source rows1/2. Same silent mismatch with reverse `--index`. Actual prior data wasn't read. Generated temporary synthetic files are not training material and were not retained.
+
+Night4 intentionally may switch to PGO Teacher after first 100k (`d20` parts0:5, then conditionally TE=speed/pgolto, then parts0:25); path-only reuse can mix binaries **even on an intended own-only run**. Must verify actual producer binary/NNUE/config/actual nodes and part-to-row membership per part, not just one nominal recipe or combined SHA. Night8 d20s also symlinks earlier parts by name; confirm actual source and matching order. A combined BTNN/pack SHA is integrity of recorded bytes, not correctness of label provenance/binding. Previous gate stays closed until actual evidence.
+
+## Nonwriting structural helper
+
+`check_parts_readonly.py` validates present raw row width, explicit expected count, part count/order/full lengths, dtype/flag range, optional actual ordered index bounds/uniqueness, existing part hashes and claimed source segment ordered SHA; tests 8/8 synthetic (2 structural passes/6 rejections). It **cannot** verify historical producer, actual node budget or match the label to the source ID retroactively. Always reports `STRUCTURAL_ONLY_PRESENT_BYTES`, producer/binding/actual nodes false and `training_authorized=false`. No write, no new labeler or trainer, no repair or retry. A01 data gate/authorization unchanged.
+
+Example on already-authorized host and existing files only, **after NodeTM timing stop**, not now:
+```
+python check_parts_readonly.py --rows <existing rows/train.btd> --labels <existing elite/d20> --expected-rows <actual count> > structural-receipt.json
+```
+Set actual count (do not assume 500k if 1M label stage extended), optional `--index` for val. For d20/d80 comparison explicitly validate same ordered source IDs independently and exact common retained rows, including flags/mate exclusions (A009 independent-filter concerns), and match raw label part SHA, original run engine SHA, actual loaded own Gen13 BNN SHA, actual node budget/logs, row/index manifest, source chain and raw targets. Distinguish current observation vs original runtime evidence, do not manufacture retrospective receipts. Remove inaccurate universal template wording in a private future backup-tool correction; do not silently relabel or edit previous checksummed backup manifests. Existing A006/norm training remains blocked; no SF training, no new transfer, no Main/Champion, 0€.

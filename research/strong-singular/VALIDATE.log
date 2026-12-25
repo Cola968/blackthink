@@ -1,0 +1,71 @@
+{
+  "job_id": "StrongSingular",
+  "scope": "one fixed-node research screen, no time control confirmation; no Champion",
+  "status": "COMPLETE",
+  "pairs": 64,
+  "games": 128,
+  "wdlc": {
+    "0": 37,
+    "1": 33,
+    "0.5": 49,
+    "*": 9
+  },
+  "termination": {
+    "mate": 70,
+    "threefold": 33,
+    "cap": 9,
+    "insufficient": 9,
+    "50move": 7
+  },
+  "independent_legal_moves": 19878,
+  "actual_nodes_control_candidate": [
+    294462448,
+    294611348
+  ],
+  "moves_control_candidate": [
+    9938,
+    9940
+  ],
+  "overrun_counts_control_candidate": [
+    0,
+    0
+  ],
+  "max_overrun_control_candidate": [
+    0,
+    0
+  ],
+  "strong_singular_extra_extensions_and_path_leak": [
+    102873,
+    0
+  ],
+  "censor_score_bounds": [
+    0.44921875,
+    0.51953125
+  ],
+  "paired_bootstrap95_conservative_score": [
+    0.39453125,
+    0.58203125
+  ],
+  "paired_elo_equivalent_mid_and_conservative_interval": [
+    -10.86089841744591,
+    -74.40412975505956,
+    57.52099629082576
+  ],
+  "training_authorized": false,
+  "adopt": false,
+  "raw_sha256": {
+    "worker-0.games.tsv": "10d5239fa0ad2b6502af52ec882e1fcfcea347a05f46346de39b95a3d66658e7",
+    "worker-0.moves.tsv": "8725b068b76e7b787ed5e170763ce1e6274e4bf87d83e3fcd906fbb8397d8dac",
+    "worker-1.games.tsv": "63924aa3d425b29fa2414714556bb494a08030ef9802026135dffb9055db870d",
+    "worker-1.moves.tsv": "5fad18aafc051d1cd34d3b4f6a3ae03b9cbcd540392c2f227051e1a2488ec7b3",
+    "worker-2.games.tsv": "c5645ce1842b55cbef97b23182babef7c9d40b775e27a217c8d20bd71a582dc4",
+    "worker-2.moves.tsv": "30e96dfe1c1113aa62b453dd211fcf513ad4a4187449caec9bc783499315b78a"
+  },
+  "pgn_sha256": "71c876299de9fb3469bb80f9b5a53251ff98c7baee6cb482f743d66fdb209391",
+  "played_path_digest_count": 18284,
+  "played_path_digest_sha256": "825f9dc569347abe3d8bbabe25776c99303ed8194e64c41c98979ba190916232",
+  "driver_sha256": "ba98513b49f03e3801cc6baa48dc7887fd13afd9019ba3a62c0251a4a0c68010",
+  "binary_sha256": "6334031b7e7b468700b92dcb9bd881ed5e6d400e3385ff2c09e1e0ca5302f1e3",
+  "opening_sha256": "c2d1a5157135477be06489c1503d29735ddab6952dca413bcc71bb5365de5ffc",
+  "proof_parity_sha256": "e67ec498bfe2fdd01e555f6eacd4b4e3aae394c0c05332a1072e4a841a328186"
+}

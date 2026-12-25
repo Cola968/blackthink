@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 150,
-  "updated_utc": "2026-12-25T23:26:04.228Z",
+  "revision": 151,
+  "updated_utc": "2026-12-25T23:27:26.167Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4124,12 +4124,13 @@
       "budget_eur": 0,
       "data_gate": "DRAFT only; no source/labels/train/Champion",
       "run_id": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
-      "last_progress_utc": "2026-12-25T23:23:06.551Z",
+      "last_progress_utc": "2026-12-25T23:27:26.167Z",
       "checkpoints": [
         "Root checked Rev142 register absence of range conflict and narrow source-code metadata scan; AG07 432 GEN17 metadata shard seed ranges show zero overlap within scoped inventory, but full other-scope historical coverage remains BLOCK. Namespace reservation does not certify external all-scope coverage. Owner continues Blackthink overnight distinct from Stonefish; no heavy job until actual gate.",
         "Actual 435 shards/432 complete,3174 complete workers +24 partial=3198; 4470 complete refs+31 partial, AG04 corrected pins a0e607a0… independently 8/8. Actual 8869 path stat inventory independent, 157 unresolved after role delta; source=false.",
         "E105 actual B1 hash-only 871/871 independent equality. No raw workers; remaining B2 and outer scope roles/replay still BLOCK.",
-        "E105+E107 actual independent SHA equality all 4501 GEN17 scoped refs, total1,183,413,414B, no native replay; other 4368 broad paths unverified, strict role proof pending."
+        "E105+E107 actual independent SHA equality all 4501 GEN17 scoped refs, total1,183,413,414B, no native replay; other 4368 broad paths unverified, strict role proof pending.",
+        "All E105/E107/E108 actual independent hash terminal: 8869 scoped broad paths/6552789369B, no legal replay, typed role proofs and prior plan pending."
       ],
       "result_evidence": [
         "Private AG05 draft b6c0d282… and other scope ledger f37c03a9…, AG07 static BLOCK c8d1c180… all unchanged.",
@@ -4247,7 +4248,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "planned_paths": 4368,
         "planned_bytes": 5369375955,
@@ -4263,15 +4264,16 @@
       "budget_eur": 0,
       "data_gate": "B3 exact metadata plan and code independently reviewed before separate actual lease. No decompression/replay/source/labels/train or global clearance.",
       "run_id": "E104_HASH_B3_OUTER_REMAINING",
-      "last_progress_utc": "2026-12-25T23:26:04.228Z",
+      "last_progress_utc": "2026-12-25T23:27:26.167Z",
       "checkpoints": [
         "Requested AG05 separate exact plan; independent AG07 review before actual execution.",
         "AG07 independent 4368/4368 full stat metadata and 1044 prior pins, root exact runner+transitive pins, actual lease1cdc34b4bdbd498120d404a17aacf34d4ef1761aaf6726c94a950737a882cab8 start23:25:28Z exit0 23:25:43Z."
       ],
       "result_evidence": [
-        "Actual B3 producer receipt6da09b07d40abcba58496bca9d9e3ef027a805320c2155f219ef2926c282a830, 4368 refs 5369375955 bytes, 1044 known prior pins matched and 3324 new actual digest, wall14.081s CPU12.131s. Scoped bytes only, independent terminal pending, no decompression/replay/role admission/source/train."
+        "Actual B3 producer receipt6da09b07d40abcba58496bca9d9e3ef027a805320c2155f219ef2926c282a830, 4368 refs 5369375955 bytes, 1044 known prior pins matched and 3324 new actual digest, wall14.081s CPU12.131s. Scoped bytes only, independent terminal pending, no decompression/replay/role admission/source/train.",
+        "AG07 actual independently verified B3 verifier d6b97a38…, separate lease c1d0851cbd39defbb468173b5ff1e5b2af618a59cbe80b81ba4ef2a1284093dc, independent EXIT0 23:26:57Z receipt4887a2888732fb176ab2c028d1a86e4eb92f4178d461dc5776f0fc25468f9b65; 4368/4368 file_digest equality,5369375955B,1044 prior+3324 new, ledger0836b9dfc0da9fd77015263310ff11eb442766be7777b01e21fae7ed4916df82, wall7.97367s. No legal path replay/global."
       ],
-      "stop_evidence": "Actual producer exit0, no active producer; independent checker preparation.",
+      "stop_evidence": "Actual producer+independent exit0, lease released. 8869 broad scoped all bytes verified, role classification/aliases/archives/unknown coverage not accepted.",
       "private_only": true
     }
   ]

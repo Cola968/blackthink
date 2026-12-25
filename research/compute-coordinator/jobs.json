@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 121,
-  "updated_utc": "2026-12-25T20:49:08.719060+00:00",
+  "revision": 122,
+  "updated_utc": "2026-12-25T20:50:08.364778+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3541,6 +3541,30 @@
       ],
       "result_evidence": [
         "Root pending R2-REFREEZE-PROOF.json, independent pending proof; E045 separate audit 0 released due unresolved membership and historic missing refs."
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-082",
+      "task": "AG04 compact FT actual isolated fresh reconstructed Codespace dev/test",
+      "owner": "Ram/BT-AG04",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "scope": "E079 unrelated baseline compiler test-only STL preinclude, E080 temporary expired; new strict fail-fast reconstruction exact private assets/checksum before build, same test-only preinclude REF/OFF/ON, complete regression, exact searches before crossed A/A. No training/production, no new transfer, hard paid zero blocked, stop by21:05Z."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical no new/raw/protected data, no production or Champion",
+      "run_id": "CS-AG04-FT-COMPACT-E082-20261225",
+      "last_progress_utc": "2026-12-25T20:50:08.364778+00:00",
+      "checkpoints": [
+        "AG09 actual 20:48Z provider stopped, 2core8GB32GB, included usage $0.41 net$0 and hard$0.00 usage blocked. E082 actual resumed existing host codespaces-41ae6c shell PID1697 at20:49:57Z; clean workspace and three pinned commits present; fresh isolated /tmp reconstruction and SHA before build."
+      ],
+      "result_evidence": [
+        "Prior patch6f8ef1d66582866d9bba613cc9911b1514d9e1b7, previous unrelated blockers16829dad3.../9502bbf...; no current parity/speed result."
       ],
       "stop_evidence": null,
       "private_only": true

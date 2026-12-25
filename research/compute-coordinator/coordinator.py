@@ -9,19 +9,24 @@ def stamp(s):return dt.datetime.fromisoformat(s.replace('Z','+00:00'))
 def fail(m):raise ValueError(m)
 def validate(d):
  if d.get('schema')!=1 or d.get('dispatcher')!='Ram Dotman' or not isinstance(d.get('revision'),int):fail('invalid schema, revision or dispatcher')
- ids=set();occupied={}
+ ids=set();run_ids=set();occupied={}
  for j in d['jobs']:
   if not KEYS<=j.keys():fail('missing fields '+str(KEYS-j.keys()))
   if j['id'] in ids:fail('duplicate job ID '+j['id'])
   ids.add(j['id'])
   if j['status'] not in STATUSES or j['budget_eur']!=0 or j['private_only'] is not True:fail('invalid status, cost or privacy '+j['id'])
   stamp(j['last_progress_utc'])
-  if j['status'] in {'running','starting'} and not j['run_id']:fail('active job lacks run/lease ID '+j['id'])
+  run=j['run_id']
+  if run is not None:
+   if not isinstance(run,str) or not run.strip():fail('invalid blank run/lease ID '+j['id'])
+   if run in run_ids:fail('duplicate run/lease ID '+run)
+   run_ids.add(run)
+  if j['status'] in {'running','starting'} and run is None:fail('active job lacks run/lease ID '+j['id'])
   if j['status'] in ACTIVE:
    if j['machine'] in {'unassigned','unknown',''}:fail('active job has no assigned machine')
    if j['machine'] in occupied:fail('machine already reserved by '+occupied[j['machine']])
    occupied[j['machine']]=j['id']
-  if j['status'] in TERMINAL and not j['stop_evidence']:fail('terminal job lacks stop evidence '+j['id'])
+  if j['status'] in TERMINAL and (not isinstance(j['stop_evidence'],str) or not j['stop_evidence'].strip()):fail('terminal job lacks stop evidence '+j['id'])
   if j.get('requires_training_release') and j['status'] in ACTIVE and j.get('training_release') is not True:fail('training gate not passed '+j['id'])
   if j.get('requires_transfer_approval') and j['status'] in ACTIVE and j.get('transfer_approved') is not True:fail('transfer not authorized '+j['id'])
  return occupied
@@ -45,6 +50,9 @@ def audit_transition(old,new):
   if p['status'] in ACTIVE:
    if q['machine']!=p['machine'] or q['owner']!=p['owner'] or q['run_id']!=p['run_id'] and p['run_id'] is not None:fail('active job identity changed; record stop first '+k)
    if q['status'] not in ACTIVE|TERMINAL:fail('active job lost reservation without stop '+k)
+   # The planned experiment is immutable once leased; append actual runtime details to result_evidence/checkpoints instead.
+   for field in ('task','config','budget','budget_eur','data_gate','private_only','requires_training_release','training_release','requires_transfer_approval','transfer_approved'):
+    if q.get(field)!=p.get(field):fail('active job plan edited; stop and issue new ID: '+k+' '+field)
   if p['status'] in TERMINAL and q['status']!=p['status']:fail('terminal job cannot restart; use a new ID '+k)
   if stamp(q['last_progress_utc'])<stamp(p['last_progress_utc']):fail('progress timestamp reversed '+k)
  return True

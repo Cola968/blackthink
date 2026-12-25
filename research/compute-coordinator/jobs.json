@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 4,
-  "updated_utc": "2026-12-25T11:16:57.710Z",
+  "revision": 5,
+  "updated_utc": "2026-12-25T11:18:11.173Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -266,6 +266,35 @@
       "result_evidence": [
         "Observed live Codespace shell Intel Xeon Platinum 8370C @2.80GHz, 2 CPU AVX2, 7.8GiB RAM 5.4 available, 17GiB disk free, base commit object available; budget $0 stop verified"
       ],
+      "stop_evidence": null
+    },
+    {
+      "id": "BT-D-003",
+      "task": "Matched full-history vs FEN-only teacher sensitivity on old own endgame rows",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "budget_eur": 0,
+      "private_only": true,
+      "budget": "384 preselected game-disjoint existing rows, 2x40k nodes =30.72M maximum nominal; 3 workers, 600s timeout, no new training labels or pack",
+      "config": {
+        "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "groups": [
+          "endgame halfmove≥99",
+          "endgame halfmove 80–98",
+          "endgame halfmove<10"
+        ],
+        "per_group": 128,
+        "source_manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
+        "same_position_and_driver": true
+      },
+      "data_gate": "Read-only diagnostic on quarantined material; no training authorization; do not share raw FEN/score/path",
+      "run_id": "BT-D-003 lease-1117Z",
+      "last_progress_utc": "2026-12-25T11:18:11.173Z",
+      "checkpoints": [],
+      "result_evidence": [],
       "stop_evidence": null
     }
   ]

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 112,
-  "updated_utc": "2026-12-25T19:45:31.490442+00:00",
+  "revision": 113,
+  "updated_utc": "2026-12-25T19:50:08.105180+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3334,7 +3334,7 @@
       "owner": "Ram/BT-AG04",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Private exact AG04 opt-in source6b90f2..., original pinned own MAX-A2/Gen13, actual build/parity, baseline-only exact500k preflight on12 generic FENs, crossed ABBA+BAAB+AA within each, 120 measurements nominal60M nodes, pinned core, full exact parity. No Elo, NPS not claim unless AA/CI credible. Max8min, deadline19:52:30Z, current hard$0 rechecked. No external data or concurrent host jobs."
       },
@@ -3342,12 +3342,43 @@
       "budget_eur": 0,
       "data_gate": "Technical no raw/protected/production/Champion",
       "run_id": "CS-AG04-SEE-RAY-20261225",
-      "last_progress_utc": "2026-12-25T19:45:31.490442+00:00",
+      "last_progress_utc": "2026-12-25T19:50:08.105180+00:00",
       "checkpoints": [
-        "AG04 actual private6b90f2b14956cd074992a1abc846fb8e383f40aa,15/15 exact readback, 8/8 real Gen13 parity, >2.26M SEE checks and3.49M pin geom. AG03 prior remote STOP19:43:09Z verified. AG04 current hard$0 usage blocked and gross.33 fully discounted,120coreh/15GB included; actual codespaces-41ae6c shell PID918 start19:45:06Z, pinned source/recovery fetch started, tracked clean."
+        "AG04 actual private6b90f2b14956cd074992a1abc846fb8e383f40aa,15/15 exact readback, 8/8 real Gen13 parity, >2.26M SEE checks and3.49M pin geom. AG03 prior remote STOP19:43:09Z verified. AG04 current hard$0 usage blocked and gross.33 fully discounted,120coreh/15GB included; actual codespaces-41ae6c shell PID918 start19:45:06Z, pinned source/recovery fetch started, tracked clean.",
+        "Actual timing19:45:47\u201319:46:49Z PID2164, status0/0, exact120 searches60M nodes, 12 FEN, crossed ABBA+BAAB+AA, pinned CPU with no competing compiler. Full parity. CPU median +1.337% bootstrap95[-.680,+2.936], AA abs median3.836/max21.535/order -2.074. Wall +1.646% CI[-.707,+4.209], AA abs3.120/max24.714/order -2.968. No reliable NPS gain, archive only."
       ],
       "result_evidence": [
-        "AG04 actual direct reports, final receipt pending"
+        "AG04 actual direct reports, final receipt pending",
+        "AG04 remote receipt branch4f3bb0d34070bfbe136c6ef87ef87f6aedb84856",
+        "REPORT SHA10824b56c8d4d677d2a00c79d034e85e301adabe944aa99532008bbd013708c6",
+        "TIMING SHA6b89fedc055eb981f1514a76850a2758debbaac8a296bb8efd88777b90f774f2"
+      ],
+      "stop_evidence": "Actual Codespace expert-space-waffle stopped after19:47:20Z, no active state/changes; net billable$0 observed gross.33 fully discounted.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-075",
+      "task": "AG01 actual fresh E070 same-bucket Rank-QAT matched CPU1 arms",
+      "owner": "Ram/BT-AG01",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "scope": "Owner cleanup direct authorized 42 duplicate snapshots and actual per-file extraction complete; >3.489GB free. Exact isolated fresh E070-80k pack e5f14c54..., exact Gen13 A2 H512 init864a4da..., pinned trainer ae53b728..., guard receipt for each seed79/83 rank0/.25. Identical pack/batch128/LR3e-5/QAT/WDL0/16epochs368steps47104exposures; CPU1 each arm, max2 concurrently per seed, no other heavy local job. Actual rank objective only change. Fixed final; Q3 and16/16 engine parity, actual rank sign vs matched0+Gen13 >=.25pp both seeds, pair MSE nonworse, raw reference MAE<=Gen13+2cp, >=50/496 actual diff and >=1cp. No match until gate and separate new panel/lease. Disk guard >=1.5GiB, new storage <=1GiB, stop before reserve lost. No old data, no V10/normbig/Champion."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Actual isolated fresh E070 quality gate f2c741c... and direct owner instruction #8073358449, no historical/production/Champion clearance",
+      "run_id": "DOT-E075-RANK-QAT-20261225T1948Z",
+      "last_progress_utc": "2026-12-25T19:50:08.105180+00:00",
+      "checkpoints": [
+        "Owner clear consent Sentinel_02526d57bb9c81918d60a36ee5aa9240 19:47:23Z. Actual cleanup3296 exit0 42/42 source+whole archive+actual extracted tmp file SHA exact, removed2,499,117,056B (measured free delta2,499,112,960B), free990670848\u21923489783808. All archives/current/final/best/optimizer in archives retained; no GitHub files or PC changed in cleanup. Local receipt SHA56e286616dcb46e5a67dead50ce59075571e31ef736cfd3d7159e6b58de86a0e.",
+        "Actual four coordinator-issued lease receipts in day25-expansion/agent01-nnue/rank-leases-r2. Actual agent01 session14083 Seed79 rank0 PID11 and rank025 PID18 started19:49:20Z, CPU1 each, exact five source hashes verified, initial3.489697GB free, subsequent Seed83 queued under same exclusive lease. Local result RESEARCH-ONLY-E075-runs."
+      ],
+      "result_evidence": [
+        "AG01 prior rank prototype private43d65c1900fbddff000a682fd2113633759d4b82",
+        "Actual user-approved duplicate cleanup local receipt only",
+        "Actual run agent report; per-arm results pending"
       ],
       "stop_evidence": null,
       "private_only": true

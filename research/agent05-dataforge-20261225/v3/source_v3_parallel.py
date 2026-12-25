@@ -6,6 +6,8 @@ import argparse,collections,hashlib,importlib.util,json,math,os,signal,subproces
 from pathlib import Path
 BASE_SHA='550f71713dc8d22be004478dece06dceddb399277c684e52d7061e011e483280'
 BASE_REL='day25-expansion/agent05-source-driver/rare_fresh_source_v2_r2_verifyfix.py'
+TECH_REL='day25-expansion/agent05-v3/TECHNICAL-PATH-EXCLUSION.json'
+TECH_SHA='cb7652a9187bfce87b46ec751a77803b7ac36d7b285e8bef87f953fcfdc08679'
 CFG={'normal':(2600450000,18000,12000,3000,48*1024**2),'special':(2600550000,6000,4000,1000,24*1024**2)}
 def load(root):
  p=root/BASE_REL; assert not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest()==BASE_SHA,'R2 pinned base mismatch'; spec=importlib.util.spec_from_file_location('r2_pinned',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.need(m.sha(p)==BASE_SHA,'R2 source mismatch');return m
@@ -61,6 +63,7 @@ def parallel_wave(cmd, inputs, timeout=90):
 def run(root,stream,mode,lease,review,proof,indep,v3review,normal_receipt):
  m=load(root);freeze=m.refreeze(root,review,indep);digest,known,test,path_hit,actual=m.load_exclusions(root,freeze)
  m.need(m.h(m.canon(actual))==freeze['expected_proof_sha256'],'R2 full proof mismatch');m.need(json.loads(proof.read_text())['exclusion_proof_sha256']==freeze['expected_proof_sha256'],'R2 proof file mismatch')
+ tech=root/TECH_REL;m.need(not tech.is_symlink() and m.sha(tech)==TECH_SHA,'technical full-path exact pin');tj=json.loads(tech.read_text());m.need(tj['schema']=='V3_TECHNICAL_ONLY_EXCLUSION_V1' and tj['reserved_seeds']==[2600999000,2600999015] and tj['source_training_test_eligible'] is False and [x['seed']for x in tj['paths']]==list(range(2600999000,2600999008)) and sum(len(x['path_keys'])for x in tj['paths'])==607,'technical fixture manifest schema/count');technical_keys={k for x in tj['paths']for k in x['path_keys']};m.need(all(isinstance(k,str)and len(k)==64 and all(t in '0123456789abcdef'for t in k)for k in technical_keys),'technical canonical path key');base_known=known;known=lambda k:k in technical_keys or base_known(k);test=set(test)|technical_keys
  configure(m,stream);out=root/'day25-expansion'/('agent05-v3-'+stream)
  expected={'schema':'AG05_AG07_V3_STATIC_REVIEW_V1','stream':stream,'source_run':m.RUN,'driver_sha256':m.sha(Path(__file__)),'base_sha256':BASE_SHA,'r2_exclusion_proof_sha256':freeze['expected_proof_sha256'],'substantive_independent_review_pass':True,'normal_receipt_sha256':m.sha(normal_receipt)if normal_receipt else None}
  m.need(json.loads(v3review.read_text())==expected,'separate exact V3 review required')
@@ -87,7 +90,7 @@ def run(root,stream,mode,lease,review,proof,indep,v3review,normal_receipt):
  holdout=m.PathExclusions(seen|test,path_hit);jobs=[];seen=set()
  for i in range(m.SEED,m.SEED+m.ATTEMPTS):
   op=m.opening(i,fam[(i-m.SEED)%len(fam)],digest,lambda k:known(k)or k in holdout,seen,True);jobs.append(dict(index=i,moves_uci=op['moves_uci'],opening_key=op['opening_key'],suffix_keys=op['suffix_keys']))
- contract=dict(parallel_workers=4,parallel_batch_pending_cap=8*1024**2,schema='AG05_V3_SOURCE_ONLY_V1',run=m.RUN,stream=stream,seed=m.SEED,attempts=m.ATTEMPTS,train=m.TRAIN,dev=m.DEV,source_only=True,training_authorized=False,labels_authorized=False,historical_clearance=False,exclusions=actual,normal_refs=normal_refs,normal_paths_sha256=m.h(m.canon(sorted(normal_keys))),self_sha256=m.sha(Path(__file__)),review_sha256=m.sha(v3review),independent_refreeze_receipt_sha256=freeze['independent_receipt_sha256'],holdout_sha256=m.h(m.jl(hold)),jobs_sha256=m.h(m.jl(jobs)))
+ contract=dict(technical_exclusion_sha256=TECH_SHA,technical_exclusion_unique_keys=len(technical_keys),technical_reserved_seeds=tj['reserved_seeds'],parallel_workers=4,parallel_batch_pending_cap=8*1024**2,schema='AG05_V3_SOURCE_ONLY_V1',run=m.RUN,stream=stream,seed=m.SEED,attempts=m.ATTEMPTS,train=m.TRAIN,dev=m.DEV,source_only=True,training_authorized=False,labels_authorized=False,historical_clearance=False,exclusions=actual,normal_refs=normal_refs,normal_paths_sha256=m.h(m.canon(sorted(normal_keys))),self_sha256=m.sha(Path(__file__)),review_sha256=m.sha(v3review),independent_refreeze_receipt_sha256=freeze['independent_receipt_sha256'],holdout_sha256=m.h(m.jl(hold)),jobs_sha256=m.h(m.jl(jobs)))
  if mode=='execute' and not out.exists():out.mkdir(mode=0o700)
  m.need(out.is_dir()and not out.is_symlink() and not any(p.name.startswith('.pending-')for p in out.iterdir()),'isolated/no partial path')
  def immutable(name,buf):

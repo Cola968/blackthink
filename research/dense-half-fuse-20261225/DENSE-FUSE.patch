@@ -1,0 +1,32 @@
+--- a/src/nnue.cpp
++++ b/src/nnue.cpp
+@@ -332,7 +332,29 @@
+ BT_TARGET_AVX2 int evaluate_avx2(const Network& net, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket) {
+   const int H = net.hidden;
+   const std::int16_t* w = net.l1w.get() + std::size_t(bucket) * 2 * H;
++#ifdef BT_DENSE_FUSE_HALVES
++  // Each int32 lane accumulates two products per 16-wide chunk, for each perspective.
++  // With H<=512, QA=255, |w|<=128, both halves summed in one lane cannot overflow.
++  static_assert(2LL * (MAX_HIDDEN / 16) * 2 * QA * QA * 128 <= INT32_MAX);
++  const __m256i z = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
++  __m256i sum0 = z, sum1 = z;
++  for (int i = 0; i < H; i += 16) {
++    __m256i a = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(stm_acc + i));
++    __m256i b = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(nstm_acc + i));
++    a = _mm256_min_epi16(_mm256_max_epi16(a, z), qa);
++    b = _mm256_min_epi16(_mm256_max_epi16(b, z), qa);
++    const __m256i ta = _mm256_mullo_epi16(a, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i)));
++    const __m256i tb = _mm256_mullo_epi16(b, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + H + i)));
++    sum0 = _mm256_add_epi32(sum0, _mm256_madd_epi16(ta, a));
++    sum1 = _mm256_add_epi32(sum1, _mm256_madd_epi16(tb, b));
++  }
++  alignas(32) std::int32_t lanes[8];
++  _mm256_store_si256(reinterpret_cast<__m256i*>(lanes), _mm256_add_epi32(sum0, sum1));
++  std::int64_t S = 0;
++  for (int k = 0; k < 8; ++k) S += lanes[k];
++#else
+   const std::int64_t S = dense_half_avx2(stm_acc, w, H) + dense_half_avx2(nstm_acc, w + H, H);
++#endif
+   return int(finalize(net, S, bucket));
+ }
+ 

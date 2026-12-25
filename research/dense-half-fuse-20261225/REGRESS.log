@@ -1,0 +1,15 @@
+PASS test_perft
+PASS test_search
+PASS test_uci
+PASS test_n6_correctness
+PASS test_nnue_kb
+PASS test_nnue_mirror
+PASS test_tt_halfmove
+{
+  "status": "TECHNICAL_UCI_SMOKE_PASS",
+  "weight_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "engine_sha256": "b451a58de642428e94882bb9ad0c7e4cc96bae621285ca7106a96b802563f7e7",
+  "legal_startpos_bestmove": "d2d4",
+  "official_rating_claim": false,
+  "champion_approved": false
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 159,
-  "updated_utc": "2026-12-25T23:56:57.796Z",
+  "revision": 160,
+  "updated_utc": "2026-12-25T23:58:43.839Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4456,7 +4456,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "groups": 8,
         "container_path_refs": 17,
@@ -4474,14 +4474,49 @@
       "budget_eur": 0,
       "data_gate": "8 earliest same-schema bound only, exact member stream no extraction or legal replay. No alias dedupe, role blanket/global/source/labels/train.",
       "run_id": "ZIP_BATCH2_FIRST8_REPORT_BACKED_TYPED_GROUPS",
-      "last_progress_utc": "2026-12-25T23:56:57.796Z",
+      "last_progress_utc": "2026-12-25T23:58:43.839Z",
       "checkpoints": [
         "AG07 static review actual40370129aa3592ca5a98436af43e21886c762fc130d8396e98cd1b53ed942253, exact candidate order no skip,102 aliases/62 expected empty/24 source docs/8 manifest. Actual root lease1a0409989f5806a0ca93c78c26ba69363fe032a76b8d6c2183c1ab04088adc1e start23:56:29Z."
       ],
       "result_evidence": [
-        "Actual producer EXIT0 23:56:30Z receipt ea4cf517b00e4f624cfbdc46946eb4c17b0ff81e7c9c906a446a9d2f637f848c,8 scopes/196 members/93672182 decoded bytes/unresolved0,wall0.606s; independent terminal pending."
+        "Actual producer EXIT0 23:56:30Z receipt ea4cf517b00e4f624cfbdc46946eb4c17b0ff81e7c9c906a446a9d2f637f848c,8 scopes/196 members/93672182 decoded bytes/unresolved0,wall0.606s; independent terminal pending.",
+        "Actual independent AG07 terminal EXIT0 23:57:37Z, separate leasec8c8732c1ae99b0beac6ed60c65624d1d6983ae68a1a818dab593fa19e614ab6, receipt7472a9615059b4faa0003ab52eaa96d1b3583a5f4299105b3e77671a1e76005e,8/8 groups 196/196 member exact rows/93672182 decoded B. No extraction/legal replay/alias dedupe/blanket roles/source/train/global."
       ],
-      "stop_evidence": "Producer EXIT0, no active producer; independent pending.",
+      "stop_evidence": "Both actual exits0, separate leases released; cumulative with ZIP1 9 groups/213 members/99,272,577 decoded B narrow byte proof only.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-115",
+      "task": "Early candidate 2000-game exact full legal replay and sample identity proof",
+      "owner": "Ram/BT-AG04/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "historical_games": 2000,
+        "expected_plies": 241257,
+        "expected_raw_samples": 74401,
+        "expected_selected": 15258,
+        "expected_retained": 14176,
+        "source_refs": 2013,
+        "old_checker_sha256": "b2a59b66c41f74bee33f274d467e205236dc8998afc8cad6cce8f4706adc1a60",
+        "maximum_cpu_threads": 1,
+        "max_sec": 900,
+        "memory_cap_bytes": 536870912,
+        "receipt_cap_bytes": 2097152,
+        "labels_recompute": false,
+        "source_generation_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "One early known scope legal replay/identity only; fallback1938 retained. Protected selection policy not claimed; 384 hardware games separate. Exact current final guard correction+independent review, root lease, independent actual terminal; no candidate intersection/global/source/labels/train.",
+      "run_id": "E104_EARLY_2000_PREFIX_LEGAL_PROOF",
+      "last_progress_utc": "2026-12-25T23:58:43.839Z",
+      "checkpoints": [
+        "AG04 private bf1e4432c65e6e5df68fdffc401f36719d476e22 6/6 synthetic, actual metadata-only 2013 refs, 18 pins, no raw body. AG07 static narrow PASS and AG05 independent provenance review, final post-fsync guard hardening required before lease."
+      ],
+      "result_evidence": [],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

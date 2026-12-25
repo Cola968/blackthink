@@ -1,0 +1,18 @@
+{
+  "scope": "synthetic manifest/plan only; dummy zero records not legal chess or actual BTDATA1 pack; no weights or training",
+  "passed": 12,
+  "checks": [
+    "exact synthetic shard byte and row counts",
+    "schedule drops tail, all epochs exact",
+    "cosine start/half/final",
+    "manifest identity mismatch",
+    "mutated shard cannot pass",
+    "extra shard rejected",
+    "synthetic admission schema",
+    "blocked E077 rejected",
+    "split leakage gate blocked",
+    "missing BNN not recovered",
+    "no actual GPU authorization token in command",
+    "seed6 arch batch LR exact"
+  ]
+}

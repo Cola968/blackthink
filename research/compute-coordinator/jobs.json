@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 136,
-  "updated_utc": "2026-12-25T21:53:40.633706+00:00",
+  "revision": 137,
+  "updated_utc": "2026-12-25T22:17:31.450Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3964,12 +3964,14 @@
       "budget_eur": 0,
       "data_gate": "Fresh source-only rare stream, no historical/production/Champion clearance",
       "run_id": "DOT-E098-V3-SPECIAL-PAR4-20261225T2152Z",
-      "last_progress_utc": "2026-12-25T21:53:40.633706+00:00",
+      "last_progress_utc": "2026-12-25T22:17:31.450Z",
       "checkpoints": [
-        "E096/E097 actual completed FAIL; no active train/time. Actual AG07 special static review SHA9142d2ac4bbb477c1917b97387ad80b759396a181d37967c8e3754441fa248c4 binds normal source receipt03fba88c..., all568 artifacts rehashed and whole-path exclusions. Actual root special execute session21037 started~21:52Z, free3038269440 >2960195584+8MiB, exact ACTUAL-SPECIAL-LAUNCH JSON. Full historic proof recomputation before jobs/games, no source results claimed."
+        "E096/E097 actual completed FAIL; no active train/time. Actual AG07 special static review SHA9142d2ac4bbb477c1917b97387ad80b759396a181d37967c8e3754441fa248c4 binds normal source receipt03fba88c..., all568 artifacts rehashed and whole-path exclusions. Actual root special execute session21037 started~21:52Z, free3038269440 >2960195584+8MiB, exact ACTUAL-SPECIAL-LAUNCH JSON. Full historic proof recomputation before jobs/games, no source results claimed.",
+        "Maintenance interrupted session21037; 149 contiguous RAW immutable batches/4768 attempts preserved. Same pinned E098 source resumed actual session26758 22:11:54Z, same driver/recipe; write_stdin 22:16Z confirms session still running, proof/replay before any remaining raw. No source terminal report. 3,029,766,144 B actual free snapshot. Six actual distinct bounded micro-agents observed running: AG01 metric, AG03 search audit, AG05 alternative dev-only source plan, AG07 independent verifier, AG08 endgame audit, AG09 storage audit, no heavy compute/duplicate runs. #57 recovery 8077649963 and review 8077701528. No training release."
       ],
       "result_evidence": [
-        "Actual special launch/log, output pending; independent postmortem other light agents no new train."
+        "Actual special launch/log, output pending; independent postmortem other light agents no new train.",
+        "Actual 149 immutable RAW batches preserved; latest recovery log ACTUAL-SPECIAL-RECOVERY.log, prior original unmodified. Current terminal unavailable; no labels or Elo. AG09 projected exact redundant archive reclaim, no transfer or deletion while source active."
       ],
       "stop_evidence": null,
       "private_only": true

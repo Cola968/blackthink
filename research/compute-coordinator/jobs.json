@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 22,
-  "updated_utc": "2026-12-25T12:11:25Z",
+  "revision": 23,
+  "updated_utc": "2026-12-25T12:15:45Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -675,6 +675,45 @@
       "stop_evidence": "Actual Python unittest exit0 12/12, 16 synthetic nonfinite/overscale rejection subtests, 6 actual integer roundtrip checks; CLI negative exit2 for wrong SHA and missing Torch; 6/6 exact remote readbacks",
       "reservation": "Dot exclusive during guard test; no overlap Claude B001",
       "outcome": "External pre-cast finite, shape, pad, range and full-array post-export verification guard shipped as separate read-only utility, original trainer unchanged; no genuine Float CLI run (Torch absent), no training."
+    },
+    {
+      "id": "BT-A-011",
+      "task": "Read-only same-run exported integer checkpoint trajectory B500 steps 0/60/120/240/480 both seeds",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "trigger": "#8065201938 quantization diagnosis",
+        "source_ref": "8776d10f510123a02a2afa69a54e878eaa8a95d8",
+        "recipe_ref": "f4e06e25/tools/gen17/elite-b.json",
+        "source_pack_manifest_sha256": "2e30b48131c77708cf8a9805f8c10759bd5ca663b8ddf2d71578a252d0eb2faa",
+        "baseline_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "existing_bnns": {
+          "b500-e1-s1": "ec79236db5858f5cffb6493b8200d8a768cb90943b4a64222e184dde47ae3057",
+          "b500-e1-s2": "78705e11afe75abc3d55013e978984cf50ff8f52fd725aeac115ce61143bf40c",
+          "b500-e2-s1": "4967bc154a254b0012cec12886cee3ef67ae6d3dcd52ab3b73e26f6de6a9f273",
+          "b500-e2-s2": "6c81954a658c58392c4e3c479486a1da92dbeee20abd3bc0d55b9a46b1955191",
+          "b500-e4-s1": "5e433b1a6372421ad486847f7c2c8b74b3489a5395b23e0e16d983e041bf6798",
+          "b500-e4-s2": "c7ff5e636a0147c72daaf31912706ad851d6d40f398a0a170292b8054513b7aa",
+          "b500-s1": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
+          "b500-s2": "5449b19cbcdd5f7e9a3f0412c61a8901ce47bf17bcecfbd76f6fed7caec3acf5"
+        },
+        "cohort_sha256": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+        "predeclared": "Compare actual existing exported early checkpoint integer arrays both seeds, turnover between steps, actual static same 704 previously used technical fixtures, per-phase saturation/score MSE/affine scale vs Gen13 and reported genuine export Float-grid gap (not rerunning Float). Match source manifest across these reused checkpoints; no match/game/training/gate."
+      },
+      "budget": "Restore six existing BNNs max from private pinned GitHub; 6*704 static evals, local single CPU diagnostic <600s, no new data generation",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only already-authorized existing exported nets and quarantined technical inference only, historical b500 training membership unknown; no actual Float reconstruction or training, Claude separately owns true Float analysis",
+      "run_id": "BT-A-011 lease-1215Z",
+      "last_progress_utc": "2026-12-25T12:15:45Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "All eight exported report JSON pin same data-manifest SHA and steps 60/120/240/480; recipe reuse epoch01/02/04, prior final actual bytes verified A007/009"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched"
     }
   ]
 }

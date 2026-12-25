@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 16,
-  "updated_utc": "2026-12-25T11:52:15Z",
+  "revision": 17,
+  "updated_utc": "2026-12-25T11:54:20Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -547,7 +547,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "base_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "b500_s1_sha256": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
@@ -560,13 +560,19 @@
       "private_only": true,
       "data_gate": "Read-only local technical diagnostic; no new training/label change/transfer; unknown historical B500 training membership",
       "run_id": "BT-A-008 lease-1152Z",
-      "last_progress_utc": "2026-12-25T11:52:15Z",
-      "checkpoints": [],
-      "result_evidence": [
-        "A007 result #8065193716; affine 27cp offset not explained by one global multiplier"
+      "last_progress_utc": "2026-12-25T11:54:20Z",
+      "checkpoints": [
+        "Report SHA d5b964636afee8a470e9faf3233f57f816a54802f838c85f1dd858750cd10377",
+        "factorial.local.tsv SHA8836d8e8459d76002e2ab78c9b6aa58dba9cbbfcd3d59be2f20c9b365cdbf656",
+        "Actual BNN refs and previous cohort verified; hybrids memory only"
       ],
-      "stop_evidence": null,
-      "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched"
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/9065111c4f1c229a97285a47dc7b3fca397b872f/research/compute-coordinator/BT-A-008",
+        "#8065256682"
+      ],
+      "stop_evidence": "Actual factorial session 64165 exit0; attribution session 99010 exit0; 22528 static evals, exact 2816 endpoints and 1408 additive Shapley identities; 5/5 private result readbacks",
+      "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched",
+      "outcome": "B500 affine slope increase ~93% L0w/L0b; +27cp STM offset ~69% L1w. Both seeds near identical, material-specific offsets; no Elo or training."
     }
   ]
 }

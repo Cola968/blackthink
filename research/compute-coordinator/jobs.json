@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 7,
-  "updated_utc": "2026-12-25T11:20:33.007Z",
+  "revision": 8,
+  "updated_utc": "2026-12-25T11:24:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -10,16 +10,17 @@
       "checkpoints": [],
       "result_evidence": [
         "#8062364986",
-        "#8063327211"
+        "#8063327211",
+        "#8064416626"
       ],
-      "last_progress_utc": "2026-12-25T11:09:42.364Z",
-      "stop_evidence": null,
+      "last_progress_utc": "2026-12-25T11:24:00Z",
+      "stop_evidence": "Claude #8064416626 reported ended 11:11:59Z; actual PGN/receipt still pending independent audit",
       "id": "BT-A-001",
       "task": "GEN17 deep80 existing research umbrella",
       "owner": "Claude",
       "machine": "Claude Cloud",
       "priority": "P0",
-      "status": "waiting_evidence",
+      "status": "complete",
       "config": {
         "child": "BT-E-001",
         "net_hashes": [
@@ -31,23 +32,25 @@
       },
       "budget": "Via BT-E-001",
       "data_gate": "Claude's own prior research only, no Ram training authorization",
-      "run_id": null
+      "run_id": null,
+      "outcome": "NOT CONFIRMED: seed1 +0.4 [-13.4,+14.3], seed2 -13.5 [-27.3,+0.3], combined -6.5 [-16.3,+3.3], 800 pairs, zero forfeits (Claude report)"
     },
     {
       "budget_eur": 0,
       "private_only": true,
       "checkpoints": [],
       "result_evidence": [
-        "#8062364986"
+        "#8062364986",
+        "#8064416626"
       ],
-      "last_progress_utc": "2026-12-25T09:32:16Z",
-      "stop_evidence": null,
+      "last_progress_utc": "2026-12-25T11:24:00Z",
+      "stop_evidence": "Claude #8064416626 reported ended 11:11:59Z; actual PGN/receipt still pending independent audit",
       "id": "BT-E-001",
       "task": "Already-started deep80 independent time confirmation",
       "owner": "Claude",
       "machine": "Claude Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "script": "tools/gen17/night9.sh",
         "tc": "4+0.04",
@@ -60,16 +63,18 @@
       "budget": "800 pairs total; actual run ID/PID and quota unknown",
       "data_gate": "Existing Claude experiment, no new data release",
       "run_id": null,
-      "reservation": "exclusive machine until verified stop"
+      "reservation": "exclusive machine until verified stop",
+      "outcome": "NOT CONFIRMED: seed1 +0.4 [-13.4,+14.3], seed2 -13.5 [-27.3,+0.3], combined -6.5 [-16.3,+3.3], 800 pairs, zero forfeits (Claude report)"
     },
     {
       "budget_eur": 0,
       "private_only": true,
       "checkpoints": [],
       "result_evidence": [
-        "#8064273405"
+        "#8064273405",
+        "#8064416626 partial membership report; digest paths already delivered 8062837853 and 8063897828"
       ],
-      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "last_progress_utc": "2026-12-25T11:24:00Z",
       "stop_evidence": null,
       "id": "BT-D-002",
       "task": "Claude independent overlap and membership receipt",
@@ -90,25 +95,33 @@
       "budget_eur": 0,
       "private_only": true,
       "checkpoints": [],
-      "result_evidence": [],
-      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "result_evidence": [
+        "#8064416626"
+      ],
+      "last_progress_utc": "2026-12-25T11:24:00Z",
       "stop_evidence": null,
       "id": "BT-B-001",
-      "task": "Isolated PawnHistSearch candidate pending Claude availability",
+      "task": "NodeTM=1 vs 0 isolated timed MAX-A2 test (Claude active; PawnHist reserved for later, not started)",
       "owner": "Claude",
-      "machine": "unassigned",
+      "machine": "Claude Cloud",
       "priority": "P1",
-      "status": "reserved",
+      "status": "reported_running",
       "config": {
-        "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "source_ref": "9496dbbb",
+        "script": "tools/gen17/night10.sh",
+        "base": "MAX-A2 PGO+LTO binary caf02bc7...",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
-        "candidate_ref": "7b303a8e428b998b795f2d344d64f77225c114e2",
-        "feature": "PawnHistSearch off vs on; verify existing parity before strength"
+        "control": "NodeTM=0",
+        "candidate": "NodeTM=1",
+        "tc": "4+0.04",
+        "pairs": 1000,
+        "parity": "40/40 fixed 60k nodes",
+        "exclusive": true
       },
-      "budget": "Bounded correctness then fixed nodes then independent time test; exact budget to approve in registry",
+      "budget": "1000 pairs, no early stop, no concurrent load",
       "data_gate": "Existing own net; no training",
       "run_id": null,
-      "reservation": "No launch until confirmed separate idle CPU or E001 stop"
+      "reservation": "Claude reports actual run since E001 ended; raw run ID/current heartbeat pending"
     },
     {
       "budget_eur": 0,
@@ -242,7 +255,7 @@
       "owner": "Ram Dotman",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "budget_eur": 0,
       "private_only": true,
       "budget": "existing 2-core free Codespace, max 20 wall minutes/40 core-min; no paid usage, no long matches, no training",
@@ -259,14 +272,16 @@
       },
       "data_gate": "No dataset, no external transfer; project build/regression only",
       "run_id": "Codespace existing expert-space-waffle-5vx94r4x5v963pr7 /tmp/bt-ci-001.XXAv04",
-      "last_progress_utc": "2026-12-25T11:15:12.050Z",
+      "last_progress_utc": "2026-12-25T11:24:00Z",
       "checkpoints": [
         "/tmp/bt-ci-001.XXAv04/run.log; terminal observed running timeout"
       ],
       "result_evidence": [
-        "Observed live Codespace shell Intel Xeon Platinum 8370C @2.80GHz, 2 CPU AVX2, 7.8GiB RAM 5.4 available, 17GiB disk free, base commit object available; budget $0 stop verified"
+        "Observed live Codespace shell Intel Xeon Platinum 8370C @2.80GHz, 2 CPU AVX2, 7.8GiB RAM 5.4 available, 17GiB disk free, base commit object available; budget $0 stop verified",
+        "Observed stopped UI 11:23Z"
       ],
-      "stop_evidence": null
+      "stop_evidence": "Existing github.dev editor explicitly displayed 'Codespace is stopped' during 11:23Z recovery check; no restart",
+      "outcome": "Stopped; build/test terminal exit code and logs unavailable on recovery; no pass claim"
     },
     {
       "id": "BT-D-003",
@@ -308,7 +323,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "failed",
       "budget_eur": 0,
       "private_only": true,
       "budget": "Single pinned CPU, 16 A/B plus 16 A/A pairs each across 4 runs x 2M nodes =128M nominal nodes, max 300s; stop if inconclusive",
@@ -322,10 +337,13 @@
       },
       "data_gate": "Read-only technical reserved FENs, no training or new Elo",
       "run_id": "BT-C-002 lease-1120Z",
-      "last_progress_utc": "2026-12-25T11:20:33.007Z",
+      "last_progress_utc": "2026-12-25T11:24:00Z",
       "checkpoints": [],
-      "result_evidence": [],
-      "stop_evidence": null
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/09704f89dea43c7fe5d86c56cfec6f8b471954c1/research/compute-coordinator/BT-C-002"
+      ],
+      "stop_evidence": "Local run.log records AssertionError after pair44; 13/16 completed; no active process visible after interruption",
+      "outcome": "Incomplete CPU tick A/B +2.18% [-0.66,+5.11], A/A +0.93% [-1.44,+3.20]; exploratory only, no adoption"
     }
   ]
 }

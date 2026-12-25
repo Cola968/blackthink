@@ -1,0 +1,75 @@
+{
+  "schema": "AG07_QUARANTINE_JOIN_STAGE_A_STATIC_REVIEW_V1",
+  "run": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+  "scope": "Code-only independent review; actual stage execution and all-scope coverage remain gated",
+  "status": "BLOCK_ACTUAL_SOURCE_JOIN_FREEZE_PENDING_FIXES_AND_COMPLETE_INDEPENDENT_SCOPE",
+  "substantive_static_review_completed": true,
+  "substantive_independent_review_pass_for_launch": false,
+  "original_pre_generation_contract_remains_blocked": true,
+  "prospective_quarantine_contract_conceptually_distinct": true,
+  "ag04_reviewed_private_commit": "d538fa2783fefb75b37ad232d3a2db70fbe11268",
+  "ag04_remote_local_exact_readbacks": 9,
+  "ag04_reviewed_sha256": {
+    "pathjoin.cpp": "ac70f2327d4f8f7e9ba451809ce897f393270ea1c2577beba3cd562af03ee190",
+    "pathjoin_stream.py": "ece79601539b1de3ef073464089984f92ee44bcbe4d266d2115a81a63b5a0f45",
+    "pathjoin_native_binary": "eaa5f21a652f68bdb4def03a3abf7b12ae5c31975c8e99647a283231585cd13b",
+    "test_native.py": "de080dc26d19f9c02affb7b91889a950db4e73991ee82a5577adad2123de63d2",
+    "test_stream.py": "e75aa3093c527e050c9cb46ac2e1ff335f6877407226d64b935bdc9b6b3a86f0"
+  },
+  "ag04_actual_synthetic_rerun": {
+    "canonical_25b_and_sha_parity": 7712,
+    "native_candidate_games": 18,
+    "native_historical_rows": 7,
+    "synthetic_blocked_ordinals": [0, 3, 5],
+    "first_late_witness_ply": 15,
+    "native_negative_passed": 4,
+    "wrapper_scoped_positive_passed": 1,
+    "wrapper_negative_passed": 10,
+    "actual_gen17_historical_paths_replayed": 0
+  },
+  "ag04_static_positive_findings": [
+    "Five pinned MAX-A2 build-source files byte hash exact in local bt-feature-audit/lazy/src. Native Position constructs standard START_FEN; parse_uci_move explicitly enumerates generate_legal and matches exact UCI.",
+    "25-byte canonical key matches pinned opening_keys.py occupancy/nibble/turn encoding and transformation/color semantics. Lexicographic minimum full key necessarily shares minimum first-eight occupancy bytes; exact projection cannot reject equal canonical keys. All candidates equal-key matched against full 25-byte vectors; no 64-bit approximate identity.",
+    "Whole candidate game blocked by ordinal at any historical key match, even on a later candidate ply; first exact historical witness binds row/old game seed/ply and candidate ordinal/seed/ply/key/SHA.",
+    "Scoped GEN17 worker/job/report/complete file inventory, exact report-worker file hashes, full seed union and prefix, per-shard terminal complete subset consistency, immutable raw size/SHA/stamps, per-file raw rows/plies and aggregate native exit0; all declared raw workers including rejected and censored plus duplicated terminal records replayed. Metadata counts remain unverified actual full replay."
+  ],
+  "ag04_required_before_actual_join": [
+    "Enforce exact candidate source directory and same support file directory membership; require actual producer and independent terminal receipt schema/status/full artifact map equality, not merely opaque receipt digest fields. No untracked source/selection artifacts. Verify batch input SHA, source binary, stderr/exit and recorded generation lease provenance from exact terminal files, alongside separate actual AG07 terminal replay.",
+    "Preserve exact code/binary build identity, independently reviewed frozen GEN17 manifest/path inventory, current bounded exclusive root lease; precheck report range metadata and candidate seed collision before heavy replay and final lease deadline before publishing receipt.",
+    "Require separate actual independently implemented collision set verification and exact witness equality across all scopes. Repeating same native binary alone is not independent proof. Scoped GEN17 success is not whole-prior-history coverage or global historical clearance; additional actual raw/PGN/TSV/technical/prior heldout scopes mandatory."
+  ],
+  "ag05_reviewed_local_sha256": {
+    "CONTRACT.json": "90da048895424549166f82becab7d19b907a4d91fb0f51378f7e096f490fa231",
+    "quarantine_common.py": "27b11b3f6bb951d2ddabea87b6a95d42d4f471ae79ad055948706c8d479c75af",
+    "quarantine_raw_source.py": "5829da203a4d5cec73a0677dc1013d70fd5a46522db979e4fadc0c67d78cb927",
+    "quarantine_freeze_guard.py": "9de8a88f99323ee884ac65a6b06bc11b7cea4279adc05fbb9876087c3baaa10d",
+    "test_quarantine_static.py": "73e5b796e882e83fa27b52ba000164d58ccd755db9910fc207f4cbb431e3bfad"
+  },
+  "ag05_actual_synthetic_rerun": {
+    "passes": 4,
+    "exit": 0,
+    "scope": "Pure legal rejected raw fixture, distinct stage lease, whole-collision-game exclusion before rank, scoped partial join and altered ordinal digest rejection; no real source"
+  },
+  "ag05_static_positive_findings": [
+    "Distinct prospective raw-only Stage A fixed seeds/attempts, existing known R2 and normal/E098/technical exclusions preserved before generation, explicitly no claim unindexed full-history paths excluded pregame. No source candidate feature/position selection or labels in Stage A; immutable all 188 raw batches and actual node limits.",
+    "Stage C pure guard requires independent all-scope exact collision ordinal set, no scoped GEN17-only promotion; entire colliding game filtered before score-blind rank. Original raw receipt hash integrity-only, not ranking; one game and full-moves/canonical identity per row, fixed representative quotas and fail-closed shortage.",
+    "Root concept reviewed before source, exact code and prior-plan bindings, current root exclusive lease with time/resource constraints, independent frozen raw inventory identity, no self-issued reviews."
+  ],
+  "ag05_required_before_actual_source_or_freeze": [
+    "Enforce exact pinned E098 independent strict BLOCK SHA in prereg, actual report/count/rare failure binding. Require explicitly validated root seed namespace reservation and exact registry evidence before generating jobs, not later historical join.",
+    "Require exact rejected opening length 12, actual bool scout_accepted and accepted scouts int depth>=2, exact nodes and legal state/score bound; independently bind concrete terminal kind, not only result vs ply-limit. Exact independent terminal verifier must replay all immutable raw histories and known prior path gates, validate full raw-only artifact manifest and actual producer receipt before any join.",
+    "Complete independently reviewed all available historical raw inventory beyond mandatory filename-pattern floor; exact separate scoped joins for every included provenance. Do not claim pre-generation full-history exclusion for this separate source distribution.",
+    "Actual Stage C reconstruction runner is absent: must project all eligible rows reproducibly from immutable complete quarantined attempts after full independent all-scoped collision union, enforce exact 768 quota/one-game freeze (no synthetic quota override), never replace failed rows; independent source receipt and separate label lease required."
+  ],
+  "actual_source_games": 0,
+  "actual_historical_join_plies": 0,
+  "actual_reference_created": false,
+  "source_generation_authorized": false,
+  "join_authorized": false,
+  "freeze_authorized": false,
+  "labels_authorized": false,
+  "training_authorized": false,
+  "global_historical_clearance": false,
+  "production_approved": false,
+  "champion_approved": false
+}

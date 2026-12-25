@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 105,
-  "updated_utc": "2026-12-25T19:21:56.259710+00:00",
+  "revision": 106,
+  "updated_utc": "2026-12-25T19:25:40.958002+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3110,7 +3110,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "scope": "E065 exact same width768 active-init, seed79/83, original E050 fresh20k only, same LR5e-5/16ep/368steps/47104 exposures/QAT/WDL0, only actual AdamW update 2x of newly added output columns (old parts default). Synthetic default/one-step/optimizer/resume parity gate, two real arms. Export gate both seeds >=50/499 actual cp changed and >=1cp MAE, Q3+C++ parity, both loss <=control+.0002 and >=one improves .0001. If pass 64 independent node pairs/seed vs paired H512 from E062, new excluded E062 all paths,64 time reserve only if both strict seed points >50%. No protected test/official Elo."
       },
@@ -3118,16 +3118,71 @@
       "budget_eur": 0,
       "data_gate": "Explicit fresh isolated research #8073358449/#8074294227; no V10/E045/normbig/Champion",
       "run_id": "DOT-E066-NEW-OUTPUT-LR2-20261225T1919Z",
-      "last_progress_utc": "2026-12-25T19:21:56.259710+00:00",
+      "last_progress_utc": "2026-12-25T19:25:40.958002+00:00",
       "checkpoints": [
-        "Synthetic actual69165 exit0 default exact checkpoint/moments/config, one-step old parts and all moments exact; extra output2\u00d7 exact (1536 nonzero) and resumed4 exact uninterrupted. Actual CPU42357 exit0 both real arms368 steps, new w1 integers234/236, new FT10291/8365, contribution461/499 each, MAE38.737/39.836cp. Integer val 0.01628183\u2192.01572763 (-3.40%) and .01633880\u2192.01581868 (-3.18%), export Q3 and16/16 each, matched effect gates pass. Actual88974 frozen fresh128 node +64 time,576 unique suffix, known union19589882 +629412 local prior (all actual E062 PGNs+192 old starts), known hits0. Actual29958 fixed-node screen started."
+        "Synthetic actual69165 exit0 default exact checkpoint/moments/config, one-step old parts and all moments exact; extra output2\u00d7 exact (1536 nonzero) and resumed4 exact uninterrupted. Actual CPU42357 exit0 both real arms368 steps, new w1 integers234/236, new FT10291/8365, contribution461/499 each, MAE38.737/39.836cp. Integer val 0.01628183\u2192.01572763 (-3.40%) and .01633880\u2192.01581868 (-3.18%), export Q3 and16/16 each, matched effect gates pass. Actual88974 frozen fresh128 node +64 time,576 unique suffix, known union19589882 +629412 local prior (all actual E062 PGNs+192 old starts), known hits0. Actual29958 fixed-node screen started.",
+        "256 actual games/651,988,271 nodes,0 overrun. Seed79 raw -29.93[-63.12,+2.71], strict -40.27[-72.29,-13.37]; seed83 raw -46.42[-88.74,-5.43], strict -29.02[-71.30,+8.27]. No strength gain. Actual portable two exact BNNs recovered, full checkpoint archive196440039B SHA a34cb99dde097149a6b8d7181132cee3aec75668ce32b742f8f2a3a3a150c695 61 members."
       ],
       "result_evidence": [
         "PLAN SHA0dc704ff1a454c4c085141de786460d97aff5066bbbea1cfd725e472aac5e943",
         "synthetic receipt b36008723dde6cfa235baa770b45f51721c893bbe2ab9f6b6f52e5fcfbd40797",
         "RESULT SHA1e986baeb7174a6ccc9dd3f1607cb57bbc1a37c0f30e8f0ba4126590c5941895",
         "BNN203510ffb981de35a5215af1df6af47c07c08b767003471ec4e753ac4a420176/66d58abdb847ad69679577876f9ebf506e275c38b021785d781b75f31aadea2e",
-        "#8074464134"
+        "#8074464134",
+        "SCREEN SHA05bcd021d74034ae4c64fb701087e5cab50b4a274f056b772293179a10541718",
+        "10ad7f0fb5c1d66dde315e3d81e883a0a2cb167b 26/26 exact private",
+        "#8074506137"
+      ],
+      "stop_evidence": "Actual42357 train exit0;29958 fixed node exit0 all256;18320 backup exit0 61/61 members. No time confirm because both strict seeds negative.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-067",
+      "task": "Actual E066 new-channel ablation and train-only bucket calibration diagnostic",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "scope": "Fresh 3012 train only fit per material bucket \u00b1200 CP, current exact BNN ablation, 499 existing dev rows and493 existing 200k Gen13 correlated dev references with actual receipts; no new model or training labels."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Fresh E050 isolated research only; no protected/production/Champion",
+      "run_id": "DOT-E067-CONTRIBUTION-20261225T1922Z",
+      "last_progress_utc": "2026-12-25T19:25:40.958002+00:00",
+      "checkpoints": [
+        "Actual82245 exit0, train means explain 98.17%/98.37% of new-channel dev contribution variance, center residual MAE1.894/1.757cp, correlation with H512 20k residual -0.0278/-0.0211. H512 trainfit bias reaches ~same val MSE and E066 bucketmean-only proxy reproduces almost exact val improvement. Same-Gen13 200k MAE proxy small but actual E066 weaker; no strength."
+      ],
+      "result_evidence": [
+        "DIAGNOSIS SHA2ed79b1ff830af574d72255901e38d3aca01ef086f62fc845afe19e7420d3482",
+        "10ad7f0fb5c1d66dde315e3d81e883a0a2cb167b",
+        "#8074506137"
+      ],
+      "stop_evidence": "Actual82245 exit0. No candidate/export or new match.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-068",
+      "task": "Actual projected extra-channel output research isolating position-dependent signal",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "running",
+      "config": {
+        "scope": "E066 exact active H768 start, seeds79/83, LR5e-5 extra update2x/QAT WDL0/16 epochs368 steps47104 exposures, only project extra output gradient and post-Adam weights onto orthogonal complement of fixed train-only init activation mean per output bucket (both perspectives combined); source current A3 V3. Synthetic default one-step old moment and exact resume tests, then actual fresh only. Two-seed export gate >=50/499 affected and centered mean abs>=2cp, centered residual vs H512 teacher MAE <=0 both seeds and at least one improves .25cp, full integer val <=E065+.0002. No match unless pass."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Fresh E050 isolated research only; no protected/production/Champion",
+      "run_id": "DOT-E068-PROJECTED-WIDTH-20261225T1925Z",
+      "last_progress_utc": "2026-12-25T19:25:40.958002+00:00",
+      "checkpoints": [
+        "Actual synthetic38268 exit0 default parity exact, old moments/parts first step exact, new gradients nonzero, projected train mean dot2.75e-10 vs original .277278, independent computed centerSHA exact, resumed4 exact. Actual16295 real training started both seeds PID12/13 ep4."
+      ],
+      "result_evidence": [
+        "PLAN SHA470bb712be45fa0ce5701e182b484547c1b61239cd7e93a6270c582fe7b59678",
+        "synthetic receipt b901c5bf7ee29f0e01eb1076d9bfabef21a902ac70394519b84ee0d8e15bd559"
       ],
       "stop_evidence": null,
       "private_only": true

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 149,
-  "updated_utc": "2026-12-25T23:23:06.551Z",
+  "revision": 150,
+  "updated_utc": "2026-12-25T23:26:04.228Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4247,7 +4247,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "blocked",
+      "status": "running",
       "config": {
         "planned_paths": 4368,
         "planned_bytes": 5369375955,
@@ -4255,18 +4255,23 @@
         "max_sec": 600,
         "receipt_cap_bytes": 2097152,
         "source_generation_authorized": false,
-        "raw_replay_authorized": false
+        "raw_replay_authorized": false,
+        "plan_sha256": "0e7c86bd67b609bb3af266a79c2cfeffd2362870ad0da418e7de1138e87390e1",
+        "runner_sha256": "a8fa475110cf1bc8d812f06f7213825580406ca5a0ea92ca9694a8ee3498fdb5"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "B3 exact metadata plan and code independently reviewed before separate actual lease. No decompression/replay/source/labels/train or global clearance.",
       "run_id": "E104_HASH_B3_OUTER_REMAINING",
-      "last_progress_utc": "2026-12-25T23:23:06.551Z",
+      "last_progress_utc": "2026-12-25T23:26:04.228Z",
       "checkpoints": [
-        "Requested AG05 separate exact plan; independent AG07 review before actual execution."
+        "Requested AG05 separate exact plan; independent AG07 review before actual execution.",
+        "AG07 independent 4368/4368 full stat metadata and 1044 prior pins, root exact runner+transitive pins, actual lease1cdc34b4bdbd498120d404a17aacf34d4ef1761aaf6726c94a950737a882cab8 start23:25:28Z exit0 23:25:43Z."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "Actual B3 producer receipt6da09b07d40abcba58496bca9d9e3ef027a805320c2155f219ef2926c282a830, 4368 refs 5369375955 bytes, 1044 known prior pins matched and 3324 new actual digest, wall14.081s CPU12.131s. Scoped bytes only, independent terminal pending, no decompression/replay/role admission/source/train."
+      ],
+      "stop_evidence": "Actual producer exit0, no active producer; independent checker preparation.",
       "private_only": true
     }
   ]

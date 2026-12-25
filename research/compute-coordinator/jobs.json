@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 117,
-  "updated_utc": "2026-12-25T20:04:17.835647+00:00",
+  "revision": 118,
+  "updated_utc": "2026-12-25T20:06:18.773646+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3466,6 +3466,30 @@
         "82-line remote log SHA551b717144f923311517024e442e072006e08a0814c9143247fa8e4aad81dbc4; controller SHA3760373d3d36213b0ecd453a8d2fe0b01b5c95bc055842ca7dbf16a24c0e3cc0"
       ],
       "stop_evidence": "All processes gone/Git clean20:02:32Z; provider explicitly stopped ~20:02:55Z/$0 blocked usage verified. Gate FAIL.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-079",
+      "task": "AG04 compact FT actual exclusive remote identical-output development regression / speed gate",
+      "owner": "Ram/BT-AG04",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact private default-OFF compact FT A2 5696/A3 5632 instead of 6144, parser-safe rank pawns; baseline/candidate pinned, actual regression and identical-search-output gate before timing, paired crossed A/A, no competing job, no claim if deadline or mismatch. Hard $0 personal usage blocked and existing free included allowance verified. Stop before 20:12Z regardless."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical no new/raw/protected data, no production or Champion",
+      "run_id": "CS-AG04-FT-COMPACT-20261225",
+      "last_progress_utc": "2026-12-25T20:06:18.773646+00:00",
+      "checkpoints": [
+        "E078 actual remote STOP at20:02:55Z/$0. New actual codespaces-41ae6c shell PID909 20:05:10Z, release build PID2772 20:06:02Z timeout230s. Pinned BNN A2 SHA134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96, recovered A3 SHA1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9. Paid usage blocked, included usage only. No outside transfer."
+      ],
+      "result_evidence": [
+        "Prior private actual compact patch6f8ef1d66582866d9bba613cc9911b1514d9e1b7 9/9 exact, 19,555 moves each REFOFFON; actual full test pending"
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

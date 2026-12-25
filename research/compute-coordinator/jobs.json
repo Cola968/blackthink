@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 88,
-  "updated_utc": "2026-12-25T17:56:04.864316+00:00",
+  "revision": 89,
+  "updated_utc": "2026-12-25T17:56:31.818486+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2363,7 +2363,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "parent": "BT-E-045",
         "source_audit_sha": "d89a0d081a0d9c324b01d5297e48fa77a980c893fab34f316b62fd2f8af9a26c",
@@ -2373,12 +2373,16 @@
       "budget_eur": 0,
       "data_gate": "Quarantine descriptive audit only; no new data production/transfer, no training release",
       "run_id": "DOT-E046-20261225T1755Z",
-      "last_progress_utc": "2026-12-25T17:56:04.864316+00:00",
+      "last_progress_utc": "2026-12-25T17:56:31.818486+00:00",
       "checkpoints": [
-        "E045 terminal exact100000; actual quality audit process86132 started."
+        "E045 terminal exact100000; actual quality audit process86132 started.",
+        "Actual 100000 full selected-prefix replay and exact original source row binding from 388 shards, all old source40k; true20k 46742 |cp|<100,26619>=300,14849>=500,121>1000; 593 castle recon mismatches,146 legal EP,1713 HM>=50,595>=80,1726 repetition2,296 legal move set changed,55 actual true best illegal recon. Old source delta MAE20.8887cp,10540>=50,2750>=100,14554 different best,2551 nonzero sign disagreement out94316. Weak selfplay outcomes sign not oracle; no Elo/fit/training or new search."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "REPORT SHA338ddab1919cfed5fc9868f47812663e997a08697a725b3a69bf993ec4cbac62",
+        "private f4432111d1631d78d77c34c04d72e46ad1cc8d5b 3/3 exact"
+      ],
+      "stop_evidence": "Actual standalone audit86132 exit0; 13.12s. No active Dot workload.",
       "private_only": true
     }
   ]

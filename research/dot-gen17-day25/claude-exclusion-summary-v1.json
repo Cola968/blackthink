@@ -1,0 +1,39 @@
+{
+  "status": "PARTIAL actual-byte digest exclusion, quarantine only",
+  "training_authorized": false,
+  "champion_authorized": false,
+  "source_manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
+  "schema": "bt-canon-1 uint64 LE SHA256 prefix",
+  "checked": 3549490,
+  "sources": {
+    "gen13-calibration-games.u64": {
+      "rows": 106075,
+      "sha256": "d4c901213b15bd7570b2df2f80155096a9fa0f142c28d11bb818080125eab030"
+    },
+    "maxb-games.u64": {
+      "rows": 157835,
+      "sha256": "49c37f0268290ed31aa522c9b3ead78f0356f1bbcf3790974c1c42941db30e6b"
+    }
+  },
+  "union_count": 262449,
+  "raw_new_hits": 1068,
+  "hit_by_list": {
+    "gen13-calibration-games.u64": 189,
+    "maxb-games.u64": 882
+  },
+  "hit_by_split": {
+    "train_candidate": 905,
+    "devval": 163
+  },
+  "also_known_static": 1,
+  "candidate_count_before_other_missing_gates": 3548410,
+  "missing": [
+    "Kaggle external600 exact digests",
+    "Kaggle prior15 exact digests",
+    "local sealed holdouts",
+    "cross-cloud global training intersection",
+    "Claude screen-game paths"
+  ],
+  "notes": "No actual raw PGN verification for Claude; four missing MAX-B paths and screen count discrepancy still unresolved; SHA-verified digest lists only. No training pack generated.",
+  "full_receipt_sha256": "e72e9e0e5eb6f207a052b8c2e2c4884fea6e03d34d27d221d57853c367e76c33"
+}

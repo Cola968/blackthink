@@ -1,0 +1,60 @@
+{
+ "version": "bt-canon-1",
+ "coverage": "PARTIAL: matches of this cloud session; matches on the owner PC and Ram runs not included",
+ "sets": {
+  "earlier-session-games.u64": {
+   "canonical_positions": 6858490,
+   "sha256": "14f4aa641a0d2fa4c61d3571b908c33b0abfb2d8ce11e871b1194b86ec4b666c",
+   "files": 91,
+   "games_in_files": 56936,
+   "distinct_paths": 56920,
+   "identical_repeats": 16,
+   "files_counted": 91,
+   "parts": {
+    "earlier-session-games.part1of3.u64": {
+     "entries": 2286163,
+     "sha256": "355f7e240cb36406ae4f81a88af5bbf955730e82571b8c7ee4c19657fee287b8"
+    },
+    "earlier-session-games.part2of3.u64": {
+     "entries": 2286163,
+     "sha256": "b45bee6ee228d3f6d90c2d7e2c551f4aefbef6f6f488945e8351be9868a8e2a2"
+    },
+    "earlier-session-games.part3of3.u64": {
+     "entries": 2286164,
+     "sha256": "c08ba87c6a1697f3ab307be9de27292dc3371808c494d2c1f81499d86f5c08bb"
+    }
+   }
+  },
+  "gen17-screen-games.u64": {
+   "games_in_files": 30752,
+   "distinct_paths": 30495,
+   "identical_repeats": 257,
+   "files_counted": 56
+  },
+  "maxb-games.u64": {
+   "games_in_files": 1200,
+   "distinct_paths": 1196,
+   "identical_repeats": 4,
+   "files_counted": 1
+  },
+  "union-all.u64": {
+   "canonical_positions": 10883791,
+   "sha256": "c085afd52dbfb58f1ba96f4b5783eff97cf60dab8aa18d2786450b99044c0949",
+   "of": [
+    "20261224-paths/union.u64",
+    "20261225-paths/earlier-session-games.u64",
+    "20261225-paths/gen13-calibration-games.u64",
+    "20261225-paths/gen17-screen-games.u64",
+    "20261225-paths/maxb-games.u64",
+    "earlier-session-games.u64",
+    "depth-games.u64"
+   ]
+  },
+  "check-night-union-of-three": 3378096,
+  "depth-games.u64": {
+   "canonical_positions": 549408,
+   "distinct_paths": 4658,
+   "sha256": "759f6b29afdb7736bc5221ad312f23e84faebe10a739d2a964c7d8de9989288b"
+  }
+ }
+}

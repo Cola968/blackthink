@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fresh balanced openings for an external match: 8 random plies, kept if a short search of ENGINE says |score| <= 60 cp,
 and if the start position is not in the books used so far, not in the committed holdouts and not in the training pool.
-usage: calib_openings.py ENGINE HOLDOUT_DIR COUNT OUT.txt POOL_GLOB"""
+usage: calib_openings.py ENGINE HOLDOUT_DIR COUNT OUT.txt POOL_GLOB [SEED]"""
 import glob, random, sys
 from pathlib import Path
 import chess, chess.engine
@@ -20,7 +20,7 @@ for book in (T / 'openings').glob('*.txt'):
                 b.push_uci(m)
             used.add(b.epd())
 
-rng = random.Random(2026122451)
+rng = random.Random(int(sys.argv[6]) if len(sys.argv) > 6 else 2026122451)
 candidates, seen = [], set()
 with chess.engine.SimpleEngine.popen_uci(engine) as e:
     while len(candidates) < count * 3 // 2:

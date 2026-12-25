@@ -1,0 +1,2 @@
+COPY_MOVE_RESIZE_CLEAR passed
+ATOMIC_SMOKE operations 1200000 hits 409786 bad 0

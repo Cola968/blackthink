@@ -1,0 +1,13 @@
+test_budget_intersection_no_replacement (__main__.ContractTests.test_budget_intersection_no_replacement) ... ok
+test_duplicate_row_and_conflicting_game_fail (__main__.ContractTests.test_duplicate_row_and_conflicting_game_fail) ... ok
+test_floor_math (__main__.ContractTests.test_floor_math) ... ok
+test_no_score_fields (__main__.ContractTests.test_no_score_fields) ... ok
+test_omitted_or_reordered_label_rejected (__main__.ContractTests.test_omitted_or_reordered_label_rejected) ... ok
+test_one_per_game_selected_and_stable (__main__.ContractTests.test_one_per_game_selected_and_stable) ... ok
+test_rank_invariant_under_raw_game_score_receipt_hash (__main__.ContractTests.test_rank_invariant_under_raw_game_score_receipt_hash) ... ok
+test_same_full_moves_or_canonical_not_reused (__main__.ContractTests.test_same_full_moves_or_canonical_not_reused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK

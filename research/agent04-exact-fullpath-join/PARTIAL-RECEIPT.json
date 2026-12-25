@@ -1,0 +1,62 @@
+{
+  "actual_candidate_generation": false,
+  "actual_full_memory_or_throughput_measured": false,
+  "actual_metadata_only": {
+    "actual_missing_worker_seed_count": null,
+    "actual_raw_file_sha_frozen": false,
+    "actual_worker_rows": null,
+    "declared_seed_overlap_complete_scope": 0,
+    "final_byte_lf_files": 24,
+    "job_bytes": 770400,
+    "job_files": 3,
+    "nonpath_empty_stderr_files": 4,
+    "partial_dirs": [
+      "shard-244535600-2400-40000",
+      "shard-244540400-2400-40000",
+      "shard-244705280-2400-40000"
+    ],
+    "planned_job_plies_metadata": 82800,
+    "planned_job_post_ply9_paths_metadata": 18000,
+    "planned_jobs": 7200,
+    "worker_bytes": 4159641,
+    "worker_files": 24
+  },
+  "actual_partial_historical_replay": false,
+  "actual_synthetic": {
+    "actual_available_worker_rows": 2,
+    "blocked_candidate_ordinals": [
+      0,
+      1,
+      2
+    ],
+    "complete_only_candidate_ordinal_3_not_blocked_in_partial": true,
+    "independent_canonical_exact": true,
+    "late_worker_witness_candidate_ply": 15,
+    "missing_worker_game_indices": [
+      100,
+      103
+    ],
+    "missing_worker_opening_witness_seed": 100,
+    "negative": 20,
+    "planned_job_openings": 4,
+    "positive": 1
+  },
+  "global_historical_clearance": false,
+  "hardened_stream_commit": "f28ef536906838c574bc36caef783354e8118fc9",
+  "independent_ag07_review_pending": true,
+  "labels_authorized": false,
+  "original_native_commit": "d538fa2783fefb75b37ad232d3a2db70fbe11268",
+  "planned_attempts_terminal_complete": false,
+  "schema": "AG04_PARTIAL_AVAILABLE_PATH_JOIN_SYNTHETIC_RECEIPT_V1",
+  "sha256": {
+    "PARTIAL-README.md": "890823d075d97361adeb3882115cb0f83a8d450ee407c1158a52695102844e2e",
+    "partial.log": "cbf7a50ea2a080bcb9b26536ab7d46c2525cae888381ea97ac8e9487a5ad8ea6",
+    "partial_pathjoin.py": "49f902d4b63b3138221e63152872afebdf803cf1f3b97312965df3e7b50368d2",
+    "pathjoin": "eaa5f21a652f68bdb4def03a3abf7b12ae5c31975c8e99647a283231585cd13b",
+    "pathjoin.cpp": "ac70f2327d4f8f7e9ba451809ce897f393270ea1c2577beba3cd562af03ee190",
+    "pathjoin_stream.py": "3e35ff2cb1298e510567f07c276cc681d9ade17a184e36d42c6779174d419031",
+    "test_partial.py": "44fbc2b3d57f1f94ad6ed845a7cf74cdbb907de5fd30f041d968c57c87bafa73"
+  },
+  "source_gate_approved": false,
+  "training_authorized": false
+}

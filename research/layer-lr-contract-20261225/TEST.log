@@ -1,0 +1,8 @@
+{
+  "checks_passed": 63,
+  "torch_imported": false,
+  "trainer_executed": false,
+  "real_training": false,
+  "data_gate_passed": false,
+  "proposal_only": true
+}

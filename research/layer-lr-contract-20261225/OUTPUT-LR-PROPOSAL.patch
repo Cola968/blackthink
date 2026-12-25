@@ -1,0 +1,101 @@
+--- a/tools/nnue_train.py
++++ b/tools/nnue_train.py
+@@ -437,7 +437,43 @@
+     return lr
+ 
+ 
++def output_weight_multiplier(args):
++    """Default-only backward compatibility; nondefault is isolated QAT warmstart research."""
++    m = float(getattr(args, "output_weight_lr_multiplier", 1.0))
++    if not math.isfinite(m) or not 1.0 <= m <= 4.0:
++        raise ValueError("output weight LR multiplier must be finite in [1,4]")
++    if m != 1.0 and (not args.qat or not args.init_checkpoint
++                     or getattr(args, "load_init_optimizer", False)
++                     or getattr(args, "freeze_teacher_hidden", 0)
++                     or getattr(args, "virtual_features", False)
++                     or args.residual or args.arch != 2 or args.hidden != 512):
++        raise ValueError("nondefault output LR requires isolated H512 BT-A2 QAT warmstart, fresh moments, no other experiments")
++    return m
++
++
++def layer_optimizer_params(net, multiplier):
++    """Preserve exactly the original parameter sequence/group shape on default."""
++    if multiplier == 1.0:
++        return [net.ft.weight, net.b0, net.w1, net.b1] + ([net.vft] if net.virtual else [])
++    return [{"params": [net.ft.weight, net.b0, net.b1], "bt_output_lr_multiplier": 1.0},
++            {"params": [net.w1], "bt_output_lr_multiplier": multiplier}]
++
++
++def validate_layer_optimizer_state(state, multiplier):
++    if multiplier != 1.0:
++        groups = state["param_groups"]
++        got = [(len(g["params"]), g.get("bt_output_lr_multiplier")) for g in groups]
++        if got != [(3, 1.0), (1, multiplier)]:
++            raise RuntimeError("grouped LR optimizer checkpoint does not match exact multiplier and group layout")
++
++
++def set_layer_lr(groups, base_lr):
++    for grp in groups:
++        grp["lr"] = base_lr * grp.get("bt_output_lr_multiplier", 1.0)
++
++
+ def train(args):
++    output_lr = output_weight_multiplier(args)
+     if args.hidden % 16 or not 16 <= args.hidden <= 1024:
+         raise ValueError("hidden size must be a multiple of 16 in 16..1024")
+     if args.device.startswith("cuda") and not args.owner_approved_gpu:
+@@ -488,6 +524,8 @@
+            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
+            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch], "device_type": device.type, "torch": str(torch.__version__)}
+     # optional, default-off knobs: keys are added only when used so existing run directories keep an identical config
++    if output_lr != 1.0:
++        cfg["output_weight_lr_multiplier"] = output_lr
+     if getattr(args, "warmup_steps", 0) > 0:
+         cfg["warmup_steps"] = args.warmup_steps
+     if getattr(args, "load_init_optimizer", False):
+@@ -545,15 +583,17 @@
+     if args.arch == 1 and args.bucket_scheme != 0:
+         raise SystemExit("bucket scheme 1 needs --arch 2")
+     net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme, virtual=getattr(args, "virtual_features", False)).to(device)
+-    opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1] + ([net.vft] if net.virtual else []), lr=args.lr, weight_decay=args.weight_decay)
++    opt = torch.optim.AdamW(layer_optimizer_params(net, output_lr), lr=args.lr, weight_decay=args.weight_decay)
+     step = 0
+     ck = out / "checkpoint.pt"
+     if ck.exists():
+         state = torch.load(ck, map_location=device, weights_only=True)
+-        if frozen_width and (state.get("config") != cfg or not 0 <= state.get("step", -1) <= total_steps):
++        if (frozen_width or output_lr != 1.0) and (state.get("config") != cfg or not 0 <= state.get("step", -1) <= total_steps):
+             raise RuntimeError("guarded resume checkpoint config/step mismatch")
+         net.load_state_dict(state["model"])
++        validate_layer_optimizer_state(state["optimizer"], output_lr)
+         opt.load_state_dict(state["optimizer"])
++        validate_layer_optimizer_state(opt.state_dict(), output_lr)
+         step = state["step"]
+         print(f"resumed at step {step}/{total_steps}", flush=True)
+     elif args.init_checkpoint:
+@@ -671,8 +711,7 @@
+             batch_idx = perm[k * args.batch:(k + 1) * args.batch]
+             rec = train_data[batch_idx.to(train_data.device)].to(device)
+         d = decode(rec, args.arch, args.bucket_scheme, need_classical=args.residual)
+-        for grp in opt.param_groups:
+-            grp["lr"] = overfit.lr_scale * lr_scaled(step, total_steps, args.lr, args.lr_final_ratio, getattr(args, "warmup_steps", 0))
++        set_layer_lr(opt.param_groups, overfit.lr_scale * lr_scaled(step, total_steps, args.lr, args.lr_final_ratio, getattr(args, "warmup_steps", 0)))
+         opt.zero_grad(set_to_none=True)
+         loss = (teacher_anchored_loss(net, d, args.wdl_lambda, frozen_width, args.teacher_anchor)
+                 if frozen is not None else loss_of(net, d, args.wdl_lambda))
+@@ -692,6 +731,7 @@
+             time.sleep(max(0.0, (time.perf_counter() - _ts) * (1.0 / duty - 1.0)))
+         if step % args.log_every == 0:
+             log({"step": step, "epoch": epoch, "train_loss": loss.item(), "lr": opt.param_groups[0]["lr"],
++                 **({"output_weight_lr": opt.param_groups[1]["lr"]} if output_lr != 1.0 else {}),
+                  "elapsed_s": round(time.time() - t0, 1)})
+         if step % steps_per_epoch == 0:
+             guard = None
+@@ -750,6 +790,7 @@
+     p.add_argument("--batch", type=int, default=16384)
+     p.add_argument("--lr", type=float, default=1e-3)
+     p.add_argument("--lr-final-ratio", type=float, default=0.01)
++    p.add_argument("--output-weight-lr-multiplier", type=float, default=1.0, help="research only: isolate output matrix learning rate; default preserves original group and config")
+     p.add_argument("--weight-decay", type=float, default=0.0)
+     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
+     p.add_argument("--residual", action="store_true",

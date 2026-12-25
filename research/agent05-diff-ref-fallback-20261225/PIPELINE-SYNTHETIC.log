@@ -1,0 +1,26 @@
+test_200k_bound_blocks_whole_retained_reference_not_filter (__main__.ContractTests.test_200k_bound_blocks_whole_retained_reference_not_filter) ... ok
+test_budget_intersection_no_replacement (__main__.ContractTests.test_budget_intersection_no_replacement) ... ok
+test_duplicate_row_and_conflicting_game_fail (__main__.ContractTests.test_duplicate_row_and_conflicting_game_fail) ... ok
+test_floor_math (__main__.ContractTests.test_floor_math) ... ok
+test_no_score_fields (__main__.ContractTests.test_no_score_fields) ... ok
+test_omitted_or_reordered_label_rejected (__main__.ContractTests.test_omitted_or_reordered_label_rejected) ... ok
+test_one_per_game_selected_and_stable (__main__.ContractTests.test_one_per_game_selected_and_stable) ... ok
+test_rank_invariant_under_raw_game_score_receipt_hash (__main__.ContractTests.test_rank_invariant_under_raw_game_score_receipt_hash) ... ok
+test_raw_game_hash_collision_blocks (__main__.ContractTests.test_raw_game_hash_collision_blocks) ... ok
+test_same_full_moves_or_canonical_not_reused (__main__.ContractTests.test_same_full_moves_or_canonical_not_reused) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.001s
+
+OK
+test_common_matrix_keeps_all_three_arms_and_no_static (__main__.PipelineTests.test_common_matrix_keeps_all_three_arms_and_no_static) ... ok
+test_immutable_gzip (__main__.PipelineTests.test_immutable_gzip) ... ok
+test_label_parser_exact_order_and_schema (__main__.PipelineTests.test_label_parser_exact_order_and_schema) ... ok
+test_review_schema_exact_and_lease_stage_time (__main__.PipelineTests.test_review_schema_exact_and_lease_stage_time) ... ok
+test_source_projection_receipt_not_rank (__main__.PipelineTests.test_source_projection_receipt_not_rank) ... ok
+test_whole_path_coverage_cannot_omit_available_raw (__main__.PipelineTests.test_whole_path_coverage_cannot_omit_available_raw) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

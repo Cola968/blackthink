@@ -59,7 +59,8 @@ const std::vector<Tunable>& tunables() {
       {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},
       {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
-      {"NodeTM", &SearchParams::node_tm, 0, 0, 1}};
+      {"NodeTM", &SearchParams::node_tm, 0, 0, 1},
+      {"LmrCutoffCnt", &SearchParams::lmr_cutoff_cnt, 0, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {

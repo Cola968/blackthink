@@ -488,6 +488,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
   if (stop) return 0;
   seldepth_ = std::max(seldepth_, ply);
   if (ply >= MAX_PLY) return ev_.evaluate(pos_);
+  if (params.lmr_cutoff_cnt) cutoff_cnt_[ply + 2] = 0;
 
   // The full move list is not needed for a hash or reverse-futility cutoff.
   // Keep terminal precedence explicit: a hash entry or static score may not
@@ -781,12 +782,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
         if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
         if (params.lmr_adapt) r16 += improving ? -16 : 16;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
+        if (params.lmr_cutoff_cnt && cutoff_cnt_[ply + 1] > LMR_CUTOFF_LIMIT) r16 += 16;
         r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
       } else {
         r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
         if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
+        if (params.lmr_cutoff_cnt && cutoff_cnt_[ply + 1] > LMR_CUTOFF_LIMIT) r += 1;
         r = std::clamp(r, 0, depth - 2);
       }
       if (params.diag_no_lmr) r = 0;
@@ -848,6 +851,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, Cu
         pv_len_[ply] = pv_len_[ply + 1];
         if (s >= beta) {
           if (evidence) *evidence = {m, CutoffSource::SearchedMove};
+          if (params.lmr_cutoff_cnt) ++cutoff_cnt_[ply];
           if (params.capt_hist && m.is_capture() && !m.is_promo()) {
             const int bonus = history_bonus(depth);
             auto cap_idx = [&](Move c) -> int& {
@@ -908,6 +912,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   double_extensions_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
+  std::fill(std::begin(cutoff_cnt_), std::end(cutoff_cnt_), 0);
   if (!helper_id_) tt.new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).

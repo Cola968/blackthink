@@ -40,6 +40,7 @@ struct SearchResult {
 // Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies.
 // The frozen N5 defaults have a deterministic classical bench-5 signature of 34018 nodes.
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+constexpr int LMR_CUTOFF_LIMIT = 3;  // LmrCutoffCnt: child-ply cutoffs tolerated before the extra reduction
 
 struct SearchParams {
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
@@ -103,6 +104,7 @@ struct SearchParams {
   int hind_margin = 180;
   int post_lmr = 0;     // 0 baseline, 1 deeper confirmation, 2 shallower trial (separate arms)
   int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
+  int lmr_cutoff_cnt = 0;  // one ply more LMR when the child ply already produced more than LMR_CUTOFF_LIMIT searched beta cutoffs
 };
 
 class Search {
@@ -205,6 +207,9 @@ class Search {
   int lmr_[64][64] = {};
   int lmr16_[64][64] = {};            // fractional table, 1/16 ply
   int prior_red_[MAX_PLY + 2] = {};  // reduction (plies) the parent applied to the move leading to this ply
+  // LmrCutoffCnt: searched beta cutoffs per ply. A node at ply p clears slot p + 2 on entry, so while its parent's
+  // later siblings are searched, slot p + 1 keeps collecting the cutoffs of the nodes below them. Untouched when off.
+  int cutoff_cnt_[MAX_PLY + 3] = {};
   int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)
   int applied_corr_keys_v2_ = 0; // clear only affected history when changing key schema
   int double_extensions_ = 0; // active double extensions on this recursive path

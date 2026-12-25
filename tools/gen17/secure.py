@@ -24,10 +24,12 @@ if 'optimizer' not in c: raise SystemExit('checkpoint has no optimizer state')
 cfg = c.get('config') or json.loads((out / 'config.json').read_text()); m = c['model'] if used == 'checkpoint.pt' else torch.load(out / 'net-checkpoint.pt', map_location='cpu', weights_only=True)['model']; q = X.quantise(m, cfg.get('bucket_scheme', 0))
 if X.payload_of(q) != (out / 'net.bnn').read_bytes()[128:]: raise SystemExit('RESTORE CHECK FAILED: checkpoint does not reproduce the net')
 (out / 'uci-profile.txt').write_text('\n'.join(f'setoption name {o} value {v}' for o, v in (x.split('=') for x in 'EvalFile=net.bnn Hash=64 Threads=1 PawnHist=1 ContHist=1 CaptHist=1 BadCaptOrder=2 IIR=1 TTEval=2 Razor=1 LmrAdapt=1 LmrHist=1 HistPrune=1 FutLmr=1'.split())) + '\n')
+own = '/elite/t/' in (out / 'data-manifest.json').read_text()
+teacher = 'own labels (Blackthink MAX-A2 search with Gen13, tools/gen17/own_label.py); no external engine.' if own else 'see data-manifest.json (not determined automatically).'
 (out / 'RESTORE.md').write_text(f'''# {tag} (RESEARCH_ONLY, no champion)
 Play: Blackthink MAX-A2 sources (39f631be or claude/max-b-20261224), send uci-profile.txt.
 Continue training: tools/nnue_train.py with the settings of config.json and --init-checkpoint checkpoint.pt (add --load-init-optimizer to keep the AdamW state).
-Tools commit: {commit}. Seed {seed}. Teacher: Stockfish 19 labels (external, GPL program used as a separate process; no code or net of it is included).
+Tools commit: {commit}. Seed {seed}. Teacher: {teacher}
 Checked at backup time: this checkpoint.pt exports to exactly the payload of net.bnn.
 ''')
 (out / 'SHA256SUMS').write_text(''.join(f'{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n' for f in sorted(out.iterdir()) if f.name != 'SHA256SUMS'))

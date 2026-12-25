@@ -1,0 +1,30 @@
+{
+  "scope": "reserved technical fixtures only; no raw paths or games transferred",
+  "seeds_reserved": [
+    2600999000,
+    2600999015
+  ],
+  "actual_seeds": [
+    2600999000,
+    2600999007
+  ],
+  "games": 8,
+  "legal_plies": 599,
+  "actual_nodes_per_arm": 1413543,
+  "actual_non_timing_serial_parallel_parity": true,
+  "raw_byte_parity": false,
+  "excluded_timing_fields": [
+    "game_seconds",
+    "seconds_fast",
+    "seconds_sampled"
+  ],
+  "actual_full_path_entries": 607,
+  "unique_canonical_path_keys": 559,
+  "local_manifest_sha256": "cb7652a9187bfce87b46ec751a77803b7ac36d7b285e8bef87f953fcfdc08679",
+  "parallel_driver_sha256": "699c0d262aac11fe404f89a64e549553bc26a57dc66bbb52fed5c4e6c394c6f7",
+  "known_and_whole_game_exclusion": true,
+  "r2_proof_unchanged": true,
+  "all_processes_exited": true,
+  "source_launched": false,
+  "training_authorized": false
+}

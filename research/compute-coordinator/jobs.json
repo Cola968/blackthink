@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 119,
-  "updated_utc": "2026-12-25T20:07:18.013018+00:00",
+  "revision": 120,
+  "updated_utc": "2026-12-25T20:11:43.543583+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3420,7 +3420,7 @@
       "owner": "Ram/BT-AG05",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact private agent05 source acc367e... blob6cc40b... SHA f6930..., fresh namespace2600250000+ 6000 attempts source-only, 4000/1000 exact phase×STM target, 32-game batches, actual one CPU, complete history/actual scout/fast nodes and exact known digest union, fresh distinct 128+256 holdout pre-freeze before generation, 4 per game≥12 plies distinct; rare quota gate, fixed 16MiB output hard cap, conservative full-two-arm budget threshold2960195584, 2GiB floor+640MiB reserves+16MiB margin, disk check each write/batch, source phase timeout1200s. Previous E075 panel not materialized. No label/training or old historical gate. Independent exact replay before any label/quality decision, no mathematical/official claim."
       },
@@ -3428,18 +3428,21 @@
       "budget_eur": 0,
       "data_gate": "Separate fresh-only own generated source research #8073358449 and direct owner data scaling; known exclusion and historic unverified explicit. Source-only no labels/training/release",
       "run_id": "DOT-E077-FRESH-SOURCE-SMALL-20261225T1956Z",
-      "last_progress_utc": "2026-12-25T20:07:18.013018+00:00",
+      "last_progress_utc": "2026-12-25T20:11:43.543583+00:00",
       "checkpoints": [
         "AG05 actual source artifact acc367e316f40588917e359e74b2773131ce0ca2, 3/3 exact readback, 4/4 fixtures/16 pinned. Actual root OS smoke fsync/fdatasync/renameat2 and 3 real negatives PASS SHA86c50b4d00d14db2c5cde22e6a0c72da59acb9d9ff114caaf74172ceb1a8470. Actual preflight free2972020736 vs required2960195584, ok. Actual session66017 launched19:56Z, preflight replay/exclusion stage; no rows claimed until actual output.",
         "Actual local log 2592 completed attempts 20:04Z, 714 complete, 47 censored,1661 opening_rejected,170 test_overlap; no final source selection/labels. Independent AG07 private9a87813691440ac2f84c49e1a787630edc8ab1fe 384 legal frozen holdout, all6000 unique endpoint jobs, two source job full-game exclusion 2600253143,2600253713; final replay pending.",
-        "Actual source4512/6000 at20:07Z,1258 terminal/79 censored/2879 opening-rejected/296 test_overlap; no selected pack/labels yet. AG07 final validator private315bec4661861f57e6e3691476315e1800560596 2/2 exact, waits terminal; AG01 BNN adapter privatec2cd3b5a515d786241b722083f5aab1e5bdcc4d9 13/13 synthetic, 16/16 engine parity, no project model train/export."
+        "Actual source4512/6000 at20:07Z,1258 terminal/79 censored/2879 opening-rejected/296 test_overlap; no selected pack/labels yet. AG07 final validator private315bec4661861f57e6e3691476315e1800560596 2/2 exact, waits terminal; AG01 BNN adapter privatec2cd3b5a515d786241b722083f5aab1e5bdcc4d9 13/13 synthetic, 16/16 engine parity, no project model train/export.",
+        "Actual session66017 exit0, 6000 attempts 949985615 actual nodes 591.399s,1697 accepted games/3800 opening rejected/113 censored/390 terminal full-game test overlaps excluded. Exact 4000/1000 12 phase×STM target, nine rare failed train EP6/8,repeat61/80,halfmove52/120,promo78/120,pawnonly24/40; dev EP0/2,repeat12/20,halfmove14/30,promo12/30. SOURCE_GATE_BLOCK. AG07 independent intermediate 5000 rows1661 games242255 legal plies exact full states/current holdout; historical final pending. AG05 raw upper-bound only no eligible supply proof; prospective separate rare-first new namespace/contract under unchanged gates. No labels/training.",
+        "AG07 FINAL independent actual exit0:188 raw SHA,6000 attempts,nodes949985615,5000 unique rows/1661 completed games/242255 plies exact full state/history/terminal/spacing/phase-STM/known fresh holdout; nine rare FAIL. Additional actual historical contamination:104 pinned prior refs +7 previously unlisted B002/A019 actual refs,15743 historic games/2297532 plies;1 unique selected endpoint overlap extra historic PGN (4 hits),196 selected games intersect known historical test full paths (extra PGN1568 occurrences, prior PGN2,test u64 742; nonexclusive);300 selected games hit mixed Claude membership (2556 unresolved, not automatically test). Whole-game exclude all known historical test paths and conservatively unresolved Claude membership before new refreeze; E077 NO LABEL/TRAIN."
       ],
       "result_evidence": [
         "Source SHA f6930115253d74925a74f61b3740077c66010b1b66cb7ae1fd12778ee4c44335",
         "ACTUAL-SOURCE-RUN.log waiting first outputs",
-        "Frozen HOLDOUT SHA67a7f7dec40359976549045cc130800893858c68977d54a0ef516ddd65900c68; AG01 scale protocol private2484041c83c107e1166e1faa0afca60df363bd3a synthetic40/40 no train."
+        "Frozen HOLDOUT SHA67a7f7dec40359976549045cc130800893858c68977d54a0ef516ddd65900c68; AG01 scale protocol private2484041c83c107e1166e1faa0afca60df363bd3a synthetic40/40 no train.",
+        "SOURCE-REPORT SHA998fe109cef4e6fd9b4c6a2d10fa55c0fa81015848ecedaf45881ce962140f8c; FROZEN SHAef3a3a42dda3e5ce8b52d3ff12dcddbfca349c61ffd90f68281c0cf73892d208"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Source-only process exit0, all188 batches sealed terminal; actual source gate FAIL; no labels or training. Local CPU lease released after audit.",
       "private_only": true
     },
     {
@@ -3492,6 +3495,30 @@
         "Prior private actual compact patch6f8ef1d66582866d9bba613cc9911b1514d9e1b7 9/9 exact, 19,555 moves each REFOFFON; actual full test pending"
       ],
       "stop_evidence": "Provider UI explicitly stopped20:06:50Z; no changes, paid $0.00 blocked, net $0 after included usage discounts. Lease released.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-080",
+      "task": "AG04 exclusive bounded test-only baseline portability retry",
+      "owner": "Ram/BT-AG04",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "scope": "E079 baseline compile blocked due GCC13 private/public std header; approved only deterministic identical test translation-unit standard header preinclude REF/OFF/ON, no production changes; stop if another failure; hard0 paid block and exclusive lease."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical no new/raw/protected data, no production or Champion",
+      "run_id": "CS-AG04-FT-COMPACT-E080-20261225",
+      "last_progress_utc": "2026-12-25T20:11:43.543583+00:00",
+      "checkpoints": [
+        "E079 actual stop20:06:50Z. E080 resume existing provider identity but prior temporary workspace removed; prep cd failed and unconditional separator started unintended configure job PID2148/PGID2146. Immediate exact process group terminated, confirmed gone20:09:20, only E080 untracked ignored generated files isolated after tracked-file verification; Git clean, no candidate applied. No further retries."
+      ],
+      "result_evidence": [
+        "Private E080 receipt9502bbf46ba9c9fafb3d4f8f788166565e9765e3 exact readback; previous E079 private16829dad3ba9ccaf725d7c1506aaa820a1383919"
+      ],
+      "stop_evidence": "Actual provider UI stopped20:09:40Z, no changes, paid $0.00 usage blocked; no pinned build/parity/NPS/Elo result.",
       "private_only": true
     }
   ]

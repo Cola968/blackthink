@@ -1,0 +1,35 @@
+{
+  "actual_float_checkpoints_not_recovered_by_ram": true,
+  "b500_restore_tool_commit": "94503db79c4634e67d8152d28a023be09a5fc1b4",
+  "claude_tool_source_commit": "f4e06e25543043abf298c5b48f777d839c94b54e",
+  "current_claude_ref": "e3dee06c",
+  "matching_actual_blob_for_nnue_train_export_pack_across_three": true,
+  "pinned_files": {
+    "pinned-claude/nnue.cpp": "e6b226c42b5f8cffae0c9c633be34774b5bdb555fcd539cbc89887dc9dce96cd",
+    "pinned-claude/nnue.hpp": "6e3e026490c00d27c6aba3d02ea8dd1cd668950a523aa72338687a5ff7dec958",
+    "pinned-claude/nnue_export.py": "67a866f29b597d46b31ee6644d28d1d4f9406b7d2a793845b2fd868f9927dde0",
+    "pinned-claude/nnue_pack.py": "26bcb373825c06a922416d7607b8913109126fb4b74288adf60acb6bdef97553",
+    "pinned-claude/nnue_train.py": "3b4ba30955bb822cf3dd9b87b9f273dfc2bfad942845b3d77e8d81e316939f32",
+    "pinned-claude/position.cpp": "37a03af9bf642c9e6aa3d3c2c72e71eb998dd3294d2ecb7a256578927379aa3f",
+    "pinned-claude/position.hpp": "65af8c5997f01181cd433a77b469364c44adf4f5fcff97402fead1ac8ca770b0",
+    "pinned-claude/sha256.cpp": "a2a75b8a611859b025ec3f15ab09085a8d2a0137c7f2e62697a9fd50d5f8bb0b",
+    "pinned-claude/sha256.hpp": "684e143bf635e6bd28a4020e395fe972c58ae4646fccb068e163e36f1d571feb",
+    "pinned-claude/sliding.hpp": "5449533504193d074c73d2588904ca334be3b6b6315d9e52f0d534a8f3f17c43",
+    "pinned-claude/types.hpp": "0667a98b09760ed574628df8c18f7fc9697f1f2808538f20ba456c8abb39d6a3"
+  },
+  "raw_cpp_result_files_local_hashes": {
+    "CLAUDE-b500-s1.local.tsv": "6facb666f7d5fd79ad4e65b944ec5328cfb9d0aeeb220cb09a245c107a534d2d",
+    "CLAUDE-b500-s2.local.tsv": "60ff9d533ee35cc101e5ed250c36a0b732c1f72feeceaa1e6c7a6db7a163e102",
+    "CLAUDE-deep80-s1.local.tsv": "57ddf8bcb5fbc6f97c22082494a4d3948220ad301f619a5f4160474617d53e59",
+    "CLAUDE-deep80-s2.local.tsv": "12a328ab546a41b270e5d8fb2a14e564f97ff3717922cbc8422624fa543c56ef",
+    "CLAUDE-gen13.local.tsv": "f6befc41b675d084db683cb5cb8156c335350cbddb4e28eea9fa5f15bdb18983",
+    "MAX-b500-s1.local.tsv": "6facb666f7d5fd79ad4e65b944ec5328cfb9d0aeeb220cb09a245c107a534d2d",
+    "MAX-b500-s2.local.tsv": "60ff9d533ee35cc101e5ed250c36a0b732c1f72feeceaa1e6c7a6db7a163e102",
+    "MAX-deep80-s1.local.tsv": "57ddf8bcb5fbc6f97c22082494a4d3948220ad301f619a5f4160474617d53e59",
+    "MAX-deep80-s2.local.tsv": "12a328ab546a41b270e5d8fb2a14e564f97ff3717922cbc8422624fa543c56ef",
+    "MAX-gen13.local.tsv": "f6befc41b675d084db683cb5cb8156c335350cbddb4e28eea9fa5f15bdb18983",
+    "MAX-n7a.local.tsv": "384c5525e6f26c371d130c5e4e7b5d9c08798c904507a27b44e9e20b10a8e510"
+  },
+  "same_cpp_nnue_header_and_impl_across_three": true,
+  "source_report_statement": "Retained private source metrics hashes in REPORT, no actual float evidence re-run on Dot."
+}

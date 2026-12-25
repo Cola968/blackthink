@@ -1,0 +1,3 @@
+mode=0 roots=36 moves=6553 ep=8 castle=37 promo=276 null=407 refresh=0 finny=0 digest=8483127489667932948 parity=PASS
+mode=1 roots=36 moves=6605 ep=8 castle=41 promo=228 null=409 refresh=1052 finny=504 digest=9811000171243333209 parity=PASS
+mode=2 roots=36 moves=6397 ep=8 castle=58 promo=284 null=418 refresh=1277 finny=596 digest=13930921136559587589 parity=PASS

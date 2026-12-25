@@ -1,0 +1,27 @@
+{
+  "actual_storage": {
+    "floor": 2147483648,
+    "free": 3434999808,
+    "full_two_arm_cap": 206766080,
+    "margin": 16777216,
+    "ok": true,
+    "required": 3042115584,
+    "reserve": 671088640,
+    "source_cap": 50331648,
+    "total": 20957446144
+  },
+  "generation_started": false,
+  "pins_verified": 33,
+  "tests": 5,
+  "scope": "code+tiny synthetic only",
+  "run_id": "AG05-RARE-FRESH-SOURCE-V2-R2-20261225T2014Z",
+  "previous_blob": "09efe0954cdd97c0a22e7adf94367bce03b5e9da",
+  "ag07_hold_ref": "3c4f87cd75c88a15a372695f3da2170f1b45cdbc",
+  "fixes": [
+    "E077 all raw path ply>=10 added to test AND prior",
+    "all source job ply10/11/12 uniqueness and known/holdout rejection, persisted and independently checked",
+    "nonstandard prior PGN start and every played ply whole-game test exclusion"
+  ],
+  "independent_refreeze_pending": true,
+  "old_E077_status": "BLOCK"
+}

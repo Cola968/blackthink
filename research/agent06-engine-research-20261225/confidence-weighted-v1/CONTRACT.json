@@ -1,0 +1,80 @@
+{
+  "version": "AG06-CONFIDENCE-WEIGHT-V1",
+  "status": "PROPOSED_SYNTHETIC_ONLY_NO_LEASE",
+  "purpose": "Test whether unresolved own-search volatility harms H512 distillation: reweight fixed 80k label rows by matched 20k/80k disagreement. No changes to target scores, offset/slope, network width, Rank-QAT, search, NodeTM, learning-rate or adaptive node allocation.",
+  "prerequisite_order": [
+    "Complete and evaluate existing E077 scale-only experiment first; no concurrent competing objective.",
+    "Fresh exact isolated research admission with at least 12000 train-source and 3000 development positions. No E070 or E077-small reuse, historical/production/Champion clearance inferred, no outside labels, no protected test data.",
+    "At 12k tier freeze actual 11776 selected train rows from source before weighting; 128-divisible, all eight phase/output buckets and original phase/STM/rare/game-spacing quality gates retained. Prefer 100k tier once attainable and separately budgeted.",
+    "All own Gen13 matched 20k/80k labels from full legal history; identical membership and common mate/nonexact exclusions; original score clipping and score side unchanged. New game/path-disjoint dev and unused node/time panels.",
+    "Freeze train IDs/order, independent source and label receipts and weight SHA before access to dev reference. No outcome/200k/test field in weight input."
+  ],
+  "weights": {
+    "clip_cp": [-1000,1000],
+    "d": "abs(clip(cp80) - clip(cp20))",
+    "raw": "1/4 + (3/4)/(1+(d/100)^2)",
+    "raw_range": [0.25,1.0],
+    "q": 1048576,
+    "fixed_point_rule": "Raw nearest half-up Q20, normalized by Hamilton largest-remainder to exact n*Q20 mass per stratum, stable unique ID breaks ties. Integer weights converted to exact dyadic float32 factors. No dynamic batch normalization.",
+    "strata": "Train-only output bucket0..7 × signed clipped cp80 band, bisect_right cuts [-300,-100,-30,30,100,300]",
+    "sparse_n_below_16": "all weights exactly one",
+    "exact_total_epoch_weight": "N selected positions, every row once, full frozen ordered batches; loss sum(w_i * per_row_mse_i)/batch_length",
+    "minimum_effective_sample_fraction": 0.75,
+    "max_abs_within_bucket_probability_target_mean_shift": 0.003,
+    "probability_target": "sigmoid(clip(cp80)/400), pinned A2 trainer SCALE400; verify actual pinned trainer before future launch",
+    "no_offset_refit_on_failure": true
+  },
+  "dev_reference_falsification": {
+    "timing": "Before training; independent fresh development-only own Gen13 200k reference, actual exact legal searches, same-state/nonmate membership. Correlated search proxy, never truth or Elo. Weights already frozen; no tuning.",
+    "low_disagreement_d_le": 50,
+    "high_disagreement_d_ge": 150,
+    "common_strata": "Same bucket×signed cp80 bands; intersect strata with at least 16 distinct source games in each arm, fixed standardization mass proportional to min(n_low,n_high).",
+    "minimum_rows_each_after_common_strata": 300,
+    "minimum_distinct_games_each_after_common_strata": 100,
+    "required_high_minus_low_clipped_mae_cp_ge": 10.0,
+    "required_game_cluster_lower95_gt": 0.0,
+    "bootstrap": "10000 replicates seed 260025006, resample entire game clusters jointly, fixed common-support mixture masses, preserve all rows from each sampled game; if any invalid replicate fraction exceeds 1%, block. No replacement strata/thresholds.",
+    "fail": "Stop hypothesis if disagreement cannot be shown to mark larger residual 80k error, or evidence inadequate. Do not tune cutoff, labels, weight kernel, or data."
+  },
+  "matched_training": {
+    "arms": ["uniform_80k_weights_1","confidence_80k_fixed_Q20"],
+    "seeds": [79,83],
+    "init": "exact private Gen13 A2 H512, same pinned original trainer, source/BNN/checkpoint SHAs",
+    "batch": 128,
+    "selected_positions_12k_tier": 11776,
+    "epochs": 8,
+    "steps": 736,
+    "exposures_each": 94208,
+    "lr": 0.00003,
+    "lr_final_ratio": 0.1,
+    "qat": true,
+    "wdl_lambda": 0,
+    "control": "same fresh source, scored row bytes, seed/order/steps/exposures, QAT, optimizer, LR schedule, exporter; weight is only changed training input.",
+    "storage": "Strict coordinator lease, 1.5GiB hard training floor, full optimizer current/prev+selected scope, no deletion/independent data transfers/PC/main/Champion, 0 EUR.",
+    "estimate_not_measurement": "Four CPU1 arms around 2-3 CPU-min extrapolated from E071 47104 visits ~16s per arm; shared label costs excluded. New dev reference up to 600M nodes at 3k positions, only with separate admission and no duplication."
+  },
+  "export_and_strength_gates": {
+    "all_arms_q3_integer_cp_max": 1.0,
+    "engine_parity": "16/16 each, no mismatches",
+    "each_seed_changed_dev_int_fraction_ge": 0.10,
+    "each_seed_mean_abs_dev_control_delta_cp_ge": 1.0,
+    "each_seed_mean_abs_within_bucket_centered_control_delta_cp_ge": 1.0,
+    "each_seed_unweighted_raw_mae_delta_cp_le": 0.0,
+    "each_seed_unweighted_centered_mae_delta_cp_le": -1.0,
+    "pooled_centered_mae_delta_game_cluster_upper95_lt": 0.0,
+    "each_seed_unweighted_high_disagreement_mae_delta_cp_le": 2.0,
+    "centered_definition": "Dev-only diagnostic: subtract within-output-bucket mean residual of each score stream relative to fixed 200k reference. Never modifies exported scores.",
+    "bootstrap": "Paired game-cluster bootstrap 10000 replicates seed 260025006; both seeds' paired residuals attached to same sampled game; average seed effects, no duplicate game-level independence claims.",
+    "elo": "Only after all gates: separate new paired color-swapped fixed-node screen versus original Gen13 and matched uniform-control; independent fresh time controls only if consistent positive direction, CI/censor disclosure and no deterministic duplicate counts.",
+    "fail": "Abort on any failed gate without another tiny-cohort sweep; no promotion or strength claim."
+  },
+  "existing_evidence": {
+    "E070": "493 common dev/232 games; teacher MAE20k74.3489→80k36.6471 cp; delta -37.7018 CI[-46.934,-29.413]; bestmoves368→430 of493, correlated own200k.",
+    "E071": "4 arms 2987 train×16 epochs 47104 visits/368 steps each, w1 integer0/8192 all arms, actual seed79/83 80k-vs20k exports differed455/460 dev positions by mean5.5867/5.4839cp; raw +.5436/+.5943cp centered +.0802/+.1649; fails match gate, no Elo.",
+    "E075": "Teacher pair-sign20k92.1293% vs80k94.3868% (existing AG01 audit); trained scores ~78.97% below original Gen13 79.8109%; rank .25 vs0 +.0122/-.0305 pp; both gates fail, no Elo.",
+    "E067_E068": "New-wide output contribution explained by bucket mean98.17%/98.37%; projected93.25%/93.79%; not quality improvement.",
+    "E058_E069": "Output LR2x previously weak/negative; mean anchored target E069 worse than matched E051; no repetition.",
+    "distinctness": "Issue57 actual earlier adaptive instability node allocation lost to uniform185k, not fixed label confidence weights. No matching confidence-weight training found in current registry and 274 issue comments."
+  },
+  "authorization": "No actual data/teacher/model/train or external compute initiated. Synthetic-only implementation; no launch without explicit source and run lease."
+}

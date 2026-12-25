@@ -1,0 +1,9 @@
+PASS contiguous 20002 structural only
+PASS indexed structural only
+REJECT short nonfinal part part-00000.npy: shape (1, 6) != (20000, 6)
+REJECT misnumbered part noncontiguous part names
+REJECT wrong dtype part-00001.npy: dtype not int16 LE
+REJECT corrupt npy This file contains pickled (object) data. If you trust the file you can load it unsafely using the `allow_pickle=` keyword argument or `pickle.load()`.
+REJECT duplicate index duplicate ordered indices
+REJECT out-of-range index index out of range
+PASS 8/8 checks; all synthetic, no engine/training/actual labels

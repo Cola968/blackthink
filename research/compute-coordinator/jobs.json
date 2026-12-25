@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "updated_utc": "2026-12-25T11:09:42.364Z",
+  "dispatcher": "Ram Dotman",
+  "jobs": [
+    {
+      "budget_eur": 0,
+      "private_only": true,
+      "checkpoints": [],
+      "result_evidence": [
+        "#8062364986",
+        "#8063327211"
+      ],
+      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "stop_evidence": null,
+      "id": "BT-A-001",
+      "task": "GEN17 deep80 existing research umbrella",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P0",
+      "status": "waiting_evidence",
+      "config": {
+        "child": "BT-E-001",
+        "net_hashes": [
+          "41f47294…",
+          "d08ff3f1…"
+        ],
+        "source_ref": "8776d10f",
+        "note": "No independent execution; existing confirmation only"
+      },
+      "budget": "Via BT-E-001",
+      "data_gate": "Claude's own prior research only, no Ram training authorization",
+      "run_id": null
+    },
+    {
+      "budget_eur": 0,
+      "private_only": true,
+      "checkpoints": [],
+      "result_evidence": [
+        "#8062364986"
+      ],
+      "last_progress_utc": "2026-12-25T09:32:16Z",
+      "stop_evidence": null,
+      "id": "BT-E-001",
+      "task": "Already-started deep80 independent time confirmation",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "script": "tools/gen17/night9.sh",
+        "tc": "4+0.04",
+        "pairs_per_seed": 400,
+        "seeds": 2,
+        "source_ref": "8776d10f",
+        "baseline_net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "exclusive": true
+      },
+      "budget": "800 pairs total; actual run ID/PID and quota unknown",
+      "data_gate": "Existing Claude experiment, no new data release",
+      "run_id": null,
+      "reservation": "exclusive machine until verified stop"
+    },
+    {
+      "budget_eur": 0,
+      "private_only": true,
+      "checkpoints": [],
+      "result_evidence": [
+        "#8064273405"
+      ],
+      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "stop_evidence": null,
+      "id": "BT-D-002",
+      "task": "Claude independent overlap and membership receipt",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P0",
+      "status": "assigned",
+      "config": {
+        "source_commit": "efe5f9ca79861d9783a7778853a6fc25dc4097e8",
+        "digest_sha256": "c87cb585d5ca93acaebe221c995f0b4c292b60f70dac19adf92420da5ae4b273",
+        "first10k_commit": "e927b10f1a9e58380b6f1fee2408f9aac442b9f8"
+      },
+      "budget": "Light verification only outside timed tests",
+      "data_gate": "Read-only digest evidence, no training",
+      "run_id": null
+    },
+    {
+      "budget_eur": 0,
+      "private_only": true,
+      "checkpoints": [],
+      "result_evidence": [],
+      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "stop_evidence": null,
+      "id": "BT-B-001",
+      "task": "Isolated PawnHistSearch candidate pending Claude availability",
+      "owner": "Claude",
+      "machine": "unassigned",
+      "priority": "P1",
+      "status": "reserved",
+      "config": {
+        "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "candidate_ref": "7b303a8e428b998b795f2d344d64f77225c114e2",
+        "feature": "PawnHistSearch off vs on; verify existing parity before strength"
+      },
+      "budget": "Bounded correctness then fixed nodes then independent time test; exact budget to approve in registry",
+      "data_gate": "Existing own net; no training",
+      "run_id": null,
+      "reservation": "No launch until confirmed separate idle CPU or E001 stop"
+    },
+    {
+      "budget_eur": 0,
+      "private_only": true,
+      "checkpoints": [
+        "Per-shard JSONL fsync, current launch receipt"
+      ],
+      "result_evidence": [],
+      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "stop_evidence": null,
+      "id": "BT-D-001",
+      "task": "Full realized40k rule-state loss audit; existing missing gates",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "source_manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
+        "legal_audit_sha256": "e6f62347d6c84d687ba1e6d471feb4846a7ce228acf3b4a678b163fbec5df4a4",
+        "script_sha256": "3afe41307cccc48555685a093c92ba61cb1b3a2c9b33d175755db9e6a6195ab6",
+        "rows": 3549490,
+        "workers": 3,
+        "read_only": true
+      },
+      "budget": "3 workers, 900 s hard timeout, no new labels",
+      "data_gate": "Quarantine read-only, strict gate FAIL",
+      "run_id": "dot session 2214",
+      "reservation": "No same-machine time tests"
+    },
+    {
+      "budget_eur": 0,
+      "private_only": true,
+      "checkpoints": [],
+      "result_evidence": [],
+      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "stop_evidence": null,
+      "id": "BT-C-001",
+      "task": "Continuation-history row-base hoist (new hypothesis)",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "reserved",
+      "config": {
+        "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "feature": "quiet score_moves ContHist row pointers; exact same scoring/order"
+      },
+      "budget": "Parity first, then exclusive alternating fixed-work timings; exact budget before launch",
+      "data_gate": "Own Gen13 net; technical tests only",
+      "run_id": null,
+      "reservation": "Timing only after BT-D-001 stop, no concurrent CPU jobs"
+    },
+    {
+      "budget_eur": 0,
+      "private_only": true,
+      "checkpoints": [],
+      "result_evidence": [],
+      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "stop_evidence": null,
+      "id": "BT-A-002",
+      "task": "H512 V10 matched warmstart LR 1e-5",
+      "owner": "Ram Dotman",
+      "machine": "Kaggle T4-0",
+      "priority": "P1",
+      "status": "blocked",
+      "config": {
+        "source_ref": "43cacd6e18e305c9ac1464194acb7c5d3f636439",
+        "init_net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "lr": "1e-5",
+        "batch": 4096,
+        "lambda": 0,
+        "seed": "same predeclared seed",
+        "epochs": 1
+      },
+      "budget": "Small pilot; GPU quota unknown; must verify first",
+      "data_gate": "FAIL: actual external600/Prior15/local and crosscloud receipts missing; private Kaggle upload denied; no retry",
+      "run_id": null,
+      "reservation": "No launch or transfer until actual gate and valid authorization"
+    },
+    {
+      "budget_eur": 0,
+      "private_only": true,
+      "checkpoints": [],
+      "result_evidence": [],
+      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "stop_evidence": null,
+      "id": "BT-A-003",
+      "task": "H512 V10 matched warmstart LR 2e-5",
+      "owner": "Ram Dotman",
+      "machine": "Kaggle T4-1",
+      "priority": "P1",
+      "status": "blocked",
+      "config": {
+        "source_ref": "43cacd6e18e305c9ac1464194acb7c5d3f636439",
+        "init_net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "lr": "2e-5",
+        "batch": 4096,
+        "lambda": 0,
+        "seed": "same predeclared seed",
+        "epochs": 1
+      },
+      "budget": "Small pilot; GPU quota unknown; must verify first",
+      "data_gate": "FAIL: actual external600/Prior15/local and crosscloud receipts missing; private Kaggle upload denied; no retry",
+      "run_id": null,
+      "reservation": "No launch or transfer until actual gate and valid authorization"
+    }
+  ]
+}

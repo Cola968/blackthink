@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 1,
-  "updated_utc": "2026-12-25T11:09:42.364Z",
+  "revision": 2,
+  "updated_utc": "2026-12-25T11:12:48.298Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -114,17 +114,19 @@
       "budget_eur": 0,
       "private_only": true,
       "checkpoints": [
-        "Per-shard JSONL fsync, current launch receipt"
+        "4b5954937f704d99332a10bd82fa5942ebae2154/research/compute-coordinator/BT-D-001/checkpoints.jsonl.gz.b64"
       ],
-      "result_evidence": [],
-      "last_progress_utc": "2026-12-25T11:09:42.364Z",
-      "stop_evidence": null,
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/4b5954937f704d99332a10bd82fa5942ebae2154/research/compute-coordinator/BT-D-001"
+      ],
+      "last_progress_utc": "2026-12-25T11:12:48.298Z",
+      "stop_evidence": "Dot command session 2214 exit 0; 411/411 checkpoint rows, report SHA bcc63e11b7197633d5324d64e6a02eb70696e4755ffafb24380c71474e16110c",
       "id": "BT-D-001",
       "task": "Full realized40k rule-state loss audit; existing missing gates",
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source_manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
         "legal_audit_sha256": "e6f62347d6c84d687ba1e6d471feb4846a7ce228acf3b4a678b163fbec5df4a4",
@@ -141,25 +143,32 @@
     {
       "budget_eur": 0,
       "private_only": true,
-      "checkpoints": [],
+      "checkpoints": [
+        "feature.patch, build/run.log; guarded parity.jsonl then timing.jsonl"
+      ],
       "result_evidence": [],
-      "last_progress_utc": "2026-12-25T11:09:42.364Z",
+      "last_progress_utc": "2026-12-25T11:12:48.298Z",
       "stop_evidence": null,
       "id": "BT-C-001",
       "task": "Continuation-history row-base hoist (new hypothesis)",
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "reserved",
+      "status": "running",
       "config": {
         "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
-        "feature": "quiet score_moves ContHist row pointers; exact same scoring/order"
+        "feature": "quiet score_moves ContHist row pointers; exact same scoring/order",
+        "base_src_24_files_exact": true,
+        "patch_sha256": "9e76cbe34d9ac28513f61a8db76d4d65043efa429758208cd9e14c44be856ed1",
+        "compiler": "GCC14.2 -O3 -DNDEBUG -mavx2 -mbmi2 (no AVX512)",
+        "hash_mb": 64,
+        "threads": 1
       },
-      "budget": "Parity first, then exclusive alternating fixed-work timings; exact budget before launch",
+      "budget": "1 CPU process at measurement, bounded 1000s, 14 test suites, 148 parity positions (100x200k, 48x100k), 24 paired 400k node A/B + A/A; no Elo game until speed resolved",
       "data_gate": "Own Gen13 net; technical tests only",
-      "run_id": null,
-      "reservation": "Timing only after BT-D-001 stop, no concurrent CPU jobs"
+      "run_id": "dot session 31547",
+      "reservation": "exclusive Dot CPU during measurement; D001 stopped"
     },
     {
       "budget_eur": 0,
@@ -214,6 +223,29 @@
       "data_gate": "FAIL: actual external600/Prior15/local and crosscloud receipts missing; private Kaggle upload denied; no retry",
       "run_id": null,
       "reservation": "No launch or transfer until actual gate and valid authorization"
+    },
+    {
+      "id": "BT-CI-001",
+      "task": "Existing Codespace bounded deterministic project build/regression",
+      "owner": "Ram Dotman",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "reserved",
+      "budget_eur": 0,
+      "private_only": true,
+      "budget": "existing 2-core free Codespace, max 20 wall minutes/40 core-min; no paid usage, no long matches, no training",
+      "config": {
+        "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_hash": "none; correctness fixtures",
+        "machine_name": "expert-space-waffle-5vx94r4x5v963pr7",
+        "hard_stop": "GitHub account Codespaces $0.00 usage blocked; free included remaining 119.33394 core-hours at usage snapshot; don't change limit"
+      },
+      "data_gate": "No dataset, no external transfer; project build/regression only",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T11:12:48.298Z",
+      "checkpoints": [],
+      "result_evidence": [],
+      "stop_evidence": null
     }
   ]
 }

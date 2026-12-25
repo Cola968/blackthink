@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 61,
-  "updated_utc": "2026-12-25T16:02:30Z",
+  "revision": 62,
+  "updated_utc": "2026-12-25T16:18:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1657,7 +1657,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1668,9 +1668,40 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
       "run_id": "DOT-E023-20261225T1602Z",
-      "last_progress_utc": "2026-12-25T16:02:30Z",
+      "last_progress_utc": "2026-12-25T16:18:00Z",
       "checkpoints": [
-        "Own source instrumented, no decision change. New natural opening families and prior E022 panel excluded before any game; panel generation in session54649. Initial Python missing chess, retried using existing local dependency (no installation)."
+        "Own source instrumented, no decision change. New natural opening families and prior E022 panel excluded before any game; panel generation in session54649. Initial Python missing chess, retried using existing local dependency (no installation).",
+        "Actual 128 games 45W45D35L 3 unresolved caps; +27.20 Elo-equivalent [-19.02,+77.25]; 0 overruns; 193846811 real nodes; 19594 legal plies; 128 unique paths. ON 20311952 eligible,84374 lower,5744102 higher; OFF zero. 7 regressions,24 actual original/OFF50k exact. Independent timed confirmation justified by directional point, not yet proven."
+      ],
+      "result_evidence": [
+        "fe7faba30f02b7c8682275878cd1ce543e344717 (28/28 exact remote blob readback)",
+        "REPORT SHA256 9bfd2748068e86c902faa4e3564c03b5742ef932da59f3961a5be88818b5d880",
+        "archive SHA256 cd6e0d7ebfb1fa6c04506fb6e4fe6db1af64c5e7a6b2d513586e31b5f6a1f090"
+      ],
+      "stop_evidence": "Actual build/parity/match/validator session8673 exit0 collected 16:16Z; archive exact.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-024",
+      "task": "Independent actual timed Gen13 fractional LMR validation",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+        "hypothesis": "E023 +27.2 Elo-equivalent actual fixed-node screen; independent actual wall-clock confirmation using original release binary (no diagnostics) and only LmrFrac0/1",
+        "screen": "64 fresh known-excluded paired opening FENs 3+0.03 actual wall clock, same MAX opts/64MB/one thread, serial, move overhead 30ms equal, 300 post-opening plies cap not draw, atomic each PGN+clock record. No outcome stopping or competing heavy jobs."
+      },
+      "budget": "0 EUR bounded 128 actual timed games",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
+      "run_id": "DOT-E024-20261225T1618Z",
+      "last_progress_utc": "2026-12-25T16:18:00Z",
+      "checkpoints": [
+        "E023 complete and archive exact; independent panel excludes E023 and all prior known panels; generation session67748. Planned follow-up after real timed run: own NNUE activation/quantization saturation diagnostic, no unauthorized training."
       ],
       "result_evidence": [],
       "stop_evidence": null,

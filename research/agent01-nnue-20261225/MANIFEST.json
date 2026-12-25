@@ -8,8 +8,8 @@
   "real_training_gate": "BLOCK no current lease and disk below 1.5GiB",
   "files": {
     "README-DE.md": {
-      "sha256": "0dea0b31e9b4a750b2edca1c5e1839b17a2aec2b407dde1058305b86a6032f7f",
-      "bytes": 4972
+      "sha256": "f669b616392769fee104b5f3fac5213e44f79aa9d2bf41bea1b74f99c5875180",
+      "bytes": 5634
     },
     "rank_objective.py": {
       "sha256": "d35e32e7166b4d614ac78c1b616f07fede9650155fbd9569236204bb18591ffa",
@@ -62,6 +62,14 @@
     "CLI-FINAL-RECEIPT.json": {
       "sha256": "3621f1ac22c2099a511f70810f94adbfde866832b69860f93e32b0221cecfa76",
       "bytes": 516
+    },
+    "GRADIENT-SIGNAL.json": {
+      "sha256": "804d9e53cc3c279f9297d95500095908261dc27200f5a4eab137ada02fadc68f",
+      "bytes": 683
+    },
+    "audit_gradient_signal.py": {
+      "sha256": "123f7dc15934f2c95a9e6bf4b20871723caeb883120200f764cb0b58f5858699",
+      "bytes": 2557
     }
   }
 }

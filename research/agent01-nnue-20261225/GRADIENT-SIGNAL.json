@@ -1,0 +1,22 @@
+{
+  "scope": "Actual integer original Gen13 predictions, fixed E070 train rows; output-logit gradients ONLY, no model gradients/pytorch optimizer/checkpoint changes",
+  "batches": 46,
+  "seeds": [
+    79,
+    83
+  ],
+  "rank_weight": 0.25,
+  "norm_ratio_rank_to_pointwise_median": 0.40951248865075596,
+  "ratio_minmax": [
+    0.36995342524005964,
+    0.48129437122939533
+  ],
+  "gradient_cosine_median": 0.8848546786916596,
+  "gradient_cosine_minmax": [
+    0.7888662869046625,
+    0.9398177954465562
+  ],
+  "max_rank_bucket_gradient_sum_abs": 3.2526065174565133e-19,
+  "pointwise_mean_abs_grad_median": 0.00019784883863797233,
+  "rank_mean_abs_grad_median": 9.022728062916548e-05
+}

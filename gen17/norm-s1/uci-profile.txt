@@ -1,0 +1,14 @@
+setoption name EvalFile value net.bnn
+setoption name Hash value 64
+setoption name Threads value 1
+setoption name PawnHist value 1
+setoption name ContHist value 1
+setoption name CaptHist value 1
+setoption name BadCaptOrder value 2
+setoption name IIR value 1
+setoption name TTEval value 2
+setoption name Razor value 1
+setoption name LmrAdapt value 1
+setoption name LmrHist value 1
+setoption name HistPrune value 1
+setoption name FutLmr value 1

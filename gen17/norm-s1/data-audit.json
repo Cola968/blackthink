@@ -1,0 +1,160 @@
+{
+ "pack": "norm",
+ "manifest_sha256": "cf8a9ff53399bf05c0b42f62517e91b7006c52e6e9571f8370868975d3683e98",
+ "splits": {
+  "train": {
+   "rows": 495000,
+   "black_to_move": 0.4976,
+   "phase": {
+    "opening (20-24)": 0.3683,
+    "middlegame (9-19)": 0.2916,
+    "endgame (0-8)": 0.3401
+   },
+   "pieces": {
+    "<=7": 0.1029,
+    "8-15": 0.2581,
+    "16-23": 0.2532,
+    "24-32": 0.3858
+   },
+   "material": {
+    "equal": 0.3179,
+    "|1-2|": 0.3851,
+    "|>=3|": 0.2969
+   },
+   "score": {
+    "mean": 2.3,
+    "std": 710.8,
+    "le50": 0.1303,
+    "le200": 0.2504,
+    "le600": 0.3067,
+    "gt600": 0.3126,
+    "extreme_ge1000": 0.1715
+   },
+   "results": {
+    "loss": 0.3272,
+    "draw": 0.3512,
+    "win": 0.3217,
+    "none": 0.0
+   },
+   "perspective": {
+    "white": {
+     "rows": 248673,
+     "mean_score": 117.3,
+     "corr_material_score": 0.885,
+     "sign_agrees_with_result": 0.8783,
+     "decisive": 129346
+    },
+    "black": {
+     "rows": 246327,
+     "mean_score": -113.8,
+     "corr_material_score": 0.885,
+     "sign_agrees_with_result": 0.8769,
+     "decisive": 130713
+    }
+   },
+   "games": {
+    "ids": 259237,
+    "single_colour_share_of_games_with_4_rows": 0.0827
+   },
+   "exact_duplicate_share": 0.0,
+   "mirrored_duplicate_share": 0.0,
+   "symmetry_rows_checked": 200000,
+   "positions": {
+    "checked": 20000,
+    "invalid": 0,
+    "in_check": 0,
+    "checkmate": 0
+   }
+  },
+  "validation": {
+   "rows": 19971,
+   "black_to_move": 0.4924,
+   "phase": {
+    "opening (20-24)": 0.3675,
+    "middlegame (9-19)": 0.2928,
+    "endgame (0-8)": 0.3397
+   },
+   "pieces": {
+    "<=7": 0.1054,
+    "8-15": 0.254,
+    "16-23": 0.2578,
+    "24-32": 0.3829
+   },
+   "material": {
+    "equal": 0.32,
+    "|1-2|": 0.3702,
+    "|>=3|": 0.3098
+   },
+   "score": {
+    "mean": 35.9,
+    "std": 806.9,
+    "le50": 0.1127,
+    "le200": 0.232,
+    "le600": 0.3009,
+    "gt600": 0.3544,
+    "extreme_ge1000": 0.2059
+   },
+   "results": {
+    "loss": 0.33,
+    "draw": 0.3448,
+    "win": 0.3252,
+    "none": 0.0
+   },
+   "perspective": {
+    "white": {
+     "rows": 10138,
+     "mean_score": 158.6,
+     "corr_material_score": 0.879,
+     "sign_agrees_with_result": 0.8679,
+     "decisive": 5497
+    },
+    "black": {
+     "rows": 9833,
+     "mean_score": -90.6,
+     "corr_material_score": 0.883,
+     "sign_agrees_with_result": 0.8746,
+     "decisive": 5374
+    }
+   },
+   "games": {
+    "ids": 3631,
+    "single_colour_share_of_games_with_4_rows": 0.0311
+   },
+   "exact_duplicate_share": 0.0,
+   "mirrored_duplicate_share": 0.0,
+   "symmetry_rows_checked": 19971,
+   "positions": {
+    "checked": 19971,
+    "invalid": 0,
+    "in_check": 0,
+    "checkmate": 0
+   }
+  }
+ },
+ "features": {
+  "rows": 200000,
+  "king_bucket_share": [
+   0.2911,
+   0.5473,
+   0.0296,
+   0.1051,
+   0.0067,
+   0.0184,
+   0.0008,
+   0.001
+  ],
+  "active_feature_share": 0.7892
+ },
+ "train_validation_overlap": 0.0,
+ "fail": {},
+ "warnings": [
+  "train: share |cp| >= 1000 0.1715",
+  "king buckets with < 0.5 % of perspectives: [6, 7]",
+  "holdout overlap NOT checked (--holdout missing)",
+  "WAIVED scores: validation: score std 806.9, share |cp| >= 1000 0.2059"
+ ],
+ "waived": [
+  "scores"
+ ],
+ "verdict": "PASS"
+}

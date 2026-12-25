@@ -1,0 +1,157 @@
+{
+  "gate_sha256": "f2c741c5085365c2d9d2206b5a3d78cbe5556b629103ca00feddee88bf692d5b",
+  "historical_gate": "BLOCK",
+  "historical_missing": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "label_dependent_strata": "diagnostics only; never choose test rows based on these",
+  "metrics": {
+    "train": {
+      "counts": {
+        "abs_label_delta100": 420,
+        "any_castle_right": 500,
+        "best20_tactical": 969,
+        "best80_tactical": 964,
+        "bestmove_changed": 630,
+        "cp_sign_change": 94,
+        "forcing_options_ge2": 2222,
+        "halfmove50": 53,
+        "label_clipped20": 385,
+        "label_clipped80": 416,
+        "legal_capture": 2341,
+        "legal_castle": 195,
+        "legal_check_option": 1772,
+        "legal_ep": 2,
+        "legal_moves_le8": 70,
+        "legal_promotion": 56,
+        "passed_pawn": 1462,
+        "pawn_endgame": 14,
+        "phase_stm:endgame/black": 351,
+        "phase_stm:endgame/white": 347,
+        "phase_stm:middlegame/black": 761,
+        "phase_stm:middlegame/white": 761,
+        "phase_stm:opening/black": 383,
+        "phase_stm:opening/white": 384,
+        "repetition2": 33,
+        "rook_endgame": 221,
+        "rows": 2987
+      },
+      "games": 1033,
+      "n": 2987
+    },
+    "validation": {
+      "counts": {
+        "abs_label_delta100": 57,
+        "any_castle_right": 90,
+        "best20_tactical": 170,
+        "best80_tactical": 162,
+        "bestmove_changed": 99,
+        "cp_sign_change": 15,
+        "forcing_options_ge2": 371,
+        "halfmove50": 13,
+        "label_clipped20": 48,
+        "label_clipped80": 58,
+        "legal_capture": 391,
+        "legal_castle": 42,
+        "legal_check_option": 299,
+        "legal_ep": 1,
+        "legal_moves_le8": 9,
+        "legal_promotion": 11,
+        "passed_pawn": 235,
+        "pawn_endgame": 3,
+        "phase_stm:endgame/black": 56,
+        "phase_stm:endgame/white": 57,
+        "phase_stm:middlegame/black": 127,
+        "phase_stm:middlegame/white": 128,
+        "phase_stm:opening/black": 64,
+        "phase_stm:opening/white": 64,
+        "repetition2": 11,
+        "rook_endgame": 31,
+        "rows": 496
+      },
+      "games": 232,
+      "n": 496
+    }
+  },
+  "quality_limit": "counts not evidence of strength",
+  "rows_sha256": "9d4efa6243594dfaedd9f982388a8fce059ff9f314563b75d26a021d2cbf9106",
+  "status": "AUDIT_PASS_NOT_RELEASE",
+  "training_authorized": false,
+  "synthetic_tests": {
+    "replay_positive": 2,
+    "replay_negative": 11,
+    "storage": 10,
+    "quota": 7
+  },
+  "in_check_static_eval": {
+    "source_sha256": "0057957dad4cad53a765b4407e325345ba63223dd4ba315b09436a79740ee979",
+    "sources": [
+      "MAX-A2 exact local source",
+      "current V3"
+    ],
+    "call_sites": [
+      310,
+      334,
+      467,
+      502
+    ],
+    "decision": "static NNUE scoring omitted when side-to-move in check in these search callsites; no forced in-check training quota"
+  },
+  "candidate_supply_sample": {
+    "scope": "ceiling only, before exclusions, no new labels; 300 existing complete fresh games selected by hash",
+    "games": 300,
+    "plies": 46275,
+    "counts": {
+      "candidate": 13922,
+      "check": 1401,
+      "halfmove50": 776,
+      "legal_ep": 17,
+      "moves_le8": 2241,
+      "promotion": 468,
+      "repetition2": 393
+    },
+    "distinct_games": {
+      "check": 287,
+      "halfmove50": 55,
+      "legal_ep": 15,
+      "moves_le8": 292,
+      "promotion": 134,
+      "repetition2": 146
+    }
+  },
+  "storage_observed": {
+    "local_free_bytes_last_check": 994263040,
+    "total_bytes": 20957446144,
+    "floor_bytes": 2147483648,
+    "preflight_status": "BLOCK_STORAGE",
+    "pilot_required_free_2arms": 2354249728,
+    "pilot_required_free_3arms": 2425495552,
+    "proof_bytes_E050": 14792695,
+    "proof_E050_rows": 3511,
+    "E050_wall_s": 120.30054394400213,
+    "E070_additional_proof_bytes": 5537918,
+    "E070_rows": 3483,
+    "E070_wall_s": 27.720452359004412,
+    "E045_max_observed_bytes_per_row_with_local_archive": 4572.77
+  },
+  "e045": {
+    "audit_sha256": "d89a0d081a0d9c324b01d5297e48fa77a980c893fab34f316b62fd2f8af9a26c",
+    "verified_train": 100000,
+    "separate_dev": 1024,
+    "status": "BLOCK",
+    "new_label_nodes": 1836160000,
+    "unknown_exclusions": [
+      "latest Claude actual full path replay",
+      "Kaggle external600/prior15 combined actual receipt",
+      "8 local sealed holdouts",
+      "global cross-cloud join"
+    ]
+  },
+  "latest_issue_seen": {
+    "comment_id": 8074656481,
+    "owner_new_direct_message": "2026-12-25 20:33:57 CET, supersedes earlier agent limit; no change to safety/transfer gates"
+  }
+}

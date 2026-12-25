@@ -1,0 +1,40 @@
+{
+  "archive_bytes": 59197,
+  "archive_sha256": "02c2932cdeaccea9e38bc3c1c3f6e5bb815a4dc6be760169d3b97c3ffc4bea4e",
+  "parts": [
+    {
+      "name": "archive.part00.zip.b64",
+      "decoded_bytes": 59197,
+      "decoded_sha256": "02c2932cdeaccea9e38bc3c1c3f6e5bb815a4dc6be760169d3b97c3ffc4bea4e",
+      "encoded_sha256": "87b85e1d8d152a5720da0b6d8930e2987365f8cff8e3174d01bac29c40a1c2c6"
+    }
+  ],
+  "members": {
+    "BUILD.log": "74abeb896a7ca1af1bc76ef309be1ef12cdb98f9445543bce5d45f50e70b6e51",
+    "PREPREFLIGHT-FAILED.log": "c2446f4f080edb81f32334e9b0868d534f557e84089515cbd038d645f70e786f",
+    "REPORT.json": "fec4130c3b53aafd6dc27bdb120467b4489079388e4820e44afe30dbdd64357b",
+    "RUN.log": "799028bcd011c484d432750b3e51353a4e9978467c2c6f68a88df645c90035ee",
+    "activation.json": "50e296d5219da8b905e3fe744624195a6d772b12c1efb8fc67bf700d375fbe69",
+    "bench.py": "4d6e2035f6c3c1e4c58dedea7b353c477bb8a1c868917cef2a5b389bfe216447",
+    "build/evaluator.candidate.cpp": "089680861bef3ae8fea7a56bf149673c40b2dbd62f565f94b01dfd459e57713a",
+    "build/evaluator.diagnostic.cpp": "4e3097cbb4dc95bc55686867d1fd211b023d072a420653045fd731677f6cf234",
+    "build/test_n6_correctness.log": "b8ae1a05d0580c51e6439c33135fde276df92b1d46b1ae8578ce97dd303db633",
+    "build/test_nnue_kb.log": "c3e95a7ecbb64739e2ce5caa3677c0840adc34a6db853e0ff249e65c8ac340b0",
+    "build/test_nnue_mirror.log": "2d1a584ce61da3ac1dcdc8f5cda9b586921aec5c39fbf5ea0542219bacf9eecf",
+    "build/test_perft.log": "f01a3f0cae341a7fa5e36209927fb0c2c0d61206e562c197141f3072afc71e2b",
+    "build/test_search.log": "518290a370f599ac637634b8e7d2bb53a512560679a8d33b7876175bceeafa69",
+    "build/test_tt_halfmove.log": "da0cb7f01ad8d30da42aac75d7da156b3ae38847219aa7373615d99105057109",
+    "build/test_uci.log": "fd1139c1bc31633636438b64a8916cf68a3110a1cdd58927e6fbde093e5ebe2a",
+    "build.sh": "6e6302ec4d1117ceab0ce85499932c5942baef4e3f2cd363c2c12180e9752195",
+    "driver.cpp": "7c5599894c8f8846d168802eea66dd9c809fea9c3fa88d5c9d62fae0599a6a41",
+    "parity.jsonl": "41a21af9a3bd3161e68cd20fa98b818046db1758a5dd50525233a1ac2a6f313c",
+    "preflight.jsonl": "3cc9cc09d1b98736ac66d85e58b01161387618ea728ab20d3d523f9fc66dbf23",
+    "timing.jsonl": "782c1818ec76a06fa46ee1f4acfd081b10e1988885ee798192c7685b44a360dd",
+    "verify.jsonl": "7652f583862cbe68f37e1bb42501735550a630250b9fb5e19b360025199a1c59"
+  },
+  "fixture_manifest_local_sha256": "d32e56af28738e786acb2aeb75724dc28da5b983b20f0512f015cae9069ead28",
+  "fixture_policy": "fixture FENs remain local; deterministic reconstruction by pinned source and bench.py",
+  "source_ref": "46d034e26abd55d5cb9bc61fc87293ffc8556acf",
+  "base_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "training_authorized": false
+}

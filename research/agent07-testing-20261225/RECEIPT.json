@@ -1,0 +1,140 @@
+{
+  "run_id": "AG07-PAIR-GATE-20261225T1940Z",
+  "mode": "read-only, no engine searches, 0 EUR; local filesystem read-only, source executed stdin with one CPU thread and private branch storage only",
+  "actual_exit": 0,
+  "actual_replays": [
+    {
+      "raw": {
+        "pairs": 64,
+        "games": 128,
+        "WDL": [
+          44,
+          27,
+          55
+        ],
+        "caps": 2,
+        "score_mid": 0.45703125,
+        "score_bounds": [
+          0.44921875,
+          0.46484375
+        ],
+        "score_interval95": [
+          0.41015625,
+          0.50390625
+        ]
+      },
+      "strict_historical": {
+        "pairs": 39,
+        "games": 78,
+        "WDL": [
+          30,
+          9,
+          39
+        ],
+        "caps": 0,
+        "score_mid": 0.4423076923076923,
+        "score_bounds": [
+          0.4423076923076923,
+          0.4423076923076923
+        ],
+        "score_interval95": [
+          0.3974358974358974,
+          0.4807692307692308
+        ]
+      },
+      "independence_strict": {
+        "pairs": 39,
+        "games": 78,
+        "WDL": [
+          30,
+          9,
+          39
+        ],
+        "caps": 0,
+        "score_mid": 0.4423076923076923,
+        "score_bounds": [
+          0.4423076923076923,
+          0.4423076923076923
+        ],
+        "score_interval95": [
+          0.3974358974358974,
+          0.4807692307692308
+        ]
+      },
+      "duplicate_path_pairs": 0,
+      "known_or_overrun_pairs": 25,
+      "all_strict_excluded_pairs": 25,
+      "unique_paths": 128,
+      "total_nodes": 326363228,
+      "record_receipt_sha256": "6bd58ec971bdedea6bbb4e4ce41c32a2c47152424a0e84c7e86062868c1d574b",
+      "panel_sha256": "993d4e59b3af6a68d266d984ff048cd1c1da4ae1ba548ba2fe6b402190449d77",
+      "base": "active-width-lr",
+      "seed": 79,
+      "contrast": "H768-LR2-vs-H512",
+      "scope": "read-only fixed-node screen; historical known list only, not global holdout clearance; no rating/Champion claim"
+    },
+    {
+      "raw": {
+        "pairs": 64,
+        "games": 128,
+        "WDL": [
+          46,
+          34,
+          46
+        ],
+        "caps": 2,
+        "score_mid": 0.5,
+        "score_bounds": [
+          0.4921875,
+          0.5078125
+        ],
+        "score_interval95": [
+          0.4765625,
+          0.5234375
+        ]
+      },
+      "strict_historical": {
+        "pairs": 48,
+        "games": 96,
+        "WDL": [
+          38,
+          18,
+          38
+        ],
+        "caps": 2,
+        "score_mid": 0.5,
+        "score_bounds": [
+          0.4895833333333333,
+          0.5104166666666666
+        ],
+        "score_interval95": [
+          0.46875,
+          0.53125
+        ]
+      },
+      "independence_strict": {
+        "pairs": 0
+      },
+      "duplicate_path_pairs": 64,
+      "known_or_overrun_pairs": 16,
+      "all_strict_excluded_pairs": 64,
+      "unique_paths": 64,
+      "total_nodes": 331701652,
+      "record_receipt_sha256": "7ddf0e7e310883b63cd61f39eff3f9833dca2d8a6d6cea9ef041427e7fe07eec",
+      "panel_sha256": "507a887a7694dcb34d94386804d03643a4f7bfb72926f95eb6d3de0f383e0ab6",
+      "base": "real-pilot",
+      "seed": 83,
+      "contrast": "H768-vs-H512",
+      "scope": "read-only fixed-node screen; historical known list only, not global holdout clearance; no rating/Champion claim"
+    }
+  ],
+  "synthetic": {
+    "synthetic_positive": 2,
+    "negative_rejected": 3,
+    "power_6elo_pairs": 3850,
+    "timed_positive": 2,
+    "timed_negative_rejected": 4,
+    "scope": "synthetic only; actual E066/E062 fixed node; no timed engine run"
+  },
+  "scope": "fixed-node actual audit; future timed score helper only synthetic. No rating/general playing-strength/holdout clearance. Not NodeTM."
+}

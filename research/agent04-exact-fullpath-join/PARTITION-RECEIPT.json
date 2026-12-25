@@ -1,0 +1,58 @@
+{
+  "actual_candidate_generation": false,
+  "actual_complete_historical_replay": false,
+  "actual_full_memory_or_throughput_measured": false,
+  "actual_historical_sha_revalidation": false,
+  "actual_partial_historical_replay": false,
+  "actual_synthetic": {
+    "complete_scope_blocked": [
+      3
+    ],
+    "final_historical_same_size_sha_drift_reject": true,
+    "independent_canonical_exact": true,
+    "independent_ordinal_integer_type_gate": true,
+    "independent_verifier_sha_byte_binding_prepared": true,
+    "negative": 30,
+    "original_strict_standalone_block_preserved": true,
+    "partial_missing_worker_seed_indices": [
+      100,
+      103
+    ],
+    "partial_scope_blocked": [
+      0,
+      1,
+      2
+    ],
+    "positive": 3,
+    "separate_hash_lease_gate": true,
+    "source_contract_outer_binding_gate": true,
+    "typed_pair_union_blocked": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "typed_receipts_root_terminal_and_independent_equality_gate": true
+  },
+  "all_prior_coverage_complete": false,
+  "global_historical_clearance": false,
+  "hardened_stream_commit": "f28ef536906838c574bc36caef783354e8118fc9",
+  "independent_ag07_review_pending": true,
+  "labels_authorized": false,
+  "original_native_commit": "d538fa2783fefb75b37ad232d3a2db70fbe11268",
+  "partial_scope_commit": "2b7de479eeb9d95e10c363d080e9427baa6b2999",
+  "schema": "AG04_PARTITIONED_COMPLETE_TYPED_UNION_SYNTHETIC_RECEIPT_V1",
+  "sha256": {
+    "PARTITION-README.md": "ff5e2f3b1a71cc12e97406a3f68229ebe6685856bcc843140e79cf790b92bf00",
+    "partial_pathjoin.py": "49f902d4b63b3138221e63152872afebdf803cf1f3b97312965df3e7b50368d2",
+    "partition_union.py": "97a8d2ea3218c50972cdeeba8bc2db20bd4adbbb09fcfa881925f6814c160131",
+    "partitioned.log": "eeb3c368f8099c995e7e32b59a0b6895b7ffda2edd99ea5eecdba3d3df07e05a",
+    "partitioned_complete.py": "0d0cea3e1848f79d9c123d6e720341f375086badd5a6524ad20f6ad8634b750e",
+    "pathjoin": "eaa5f21a652f68bdb4def03a3abf7b12ae5c31975c8e99647a283231585cd13b",
+    "pathjoin.cpp": "ac70f2327d4f8f7e9ba451809ce897f393270ea1c2577beba3cd562af03ee190",
+    "pathjoin_stream.py": "3e35ff2cb1298e510567f07c276cc681d9ade17a184e36d42c6779174d419031",
+    "test_partitioned.py": "424deb3a0d119ffbd620697fcc7de11bc8efcbced36be07ef15088ddd91ed4f5"
+  },
+  "source_gate_approved": false,
+  "training_authorized": false
+}

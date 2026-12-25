@@ -1,0 +1,208 @@
+{
+  "1": {
+    "n": 701,
+    "full_shift_mean_cp": 21.980860152106725,
+    "full_origin_slope": 1.0511712532598965,
+    "full_affine_slope": 1.0645939602228633,
+    "full_affine_offset_cp": 27.35128799615172,
+    "nonadditivity_vs_single_layer_mae_cp": 1.841577821986516,
+    "nonadditivity_max_abs_cp": 7,
+    "layer": {
+      "l0w": {
+        "mean_signed_cp": 1.6396217506990982,
+        "mean_abs_cp": 20.041942213336384,
+        "origin_slope_change": 0.03681532626025339,
+        "affine_slope_change": 0.03922023028469351,
+        "affine_offset_cp": 4.900443908746951,
+        "origin_slope_change_ci95": [
+          0.03140945612879959,
+          0.041964371953047946
+        ],
+        "affine_slope_change_ci95": [
+          0.03370236839924294,
+          0.044517794501436926
+        ],
+        "affine_offset_cp_ci95": [
+          3.3439199962858486,
+          6.554493573916893
+        ],
+        "mean_signed_cp_ci95": [
+          -0.3695984274202233,
+          3.6590564521330227
+        ]
+      },
+      "l0b": {
+        "mean_signed_cp": -1.161447196741563,
+        "mean_abs_cp": 5.99894535700761,
+        "origin_slope_change": 0.02073883425273766,
+        "affine_slope_change": 0.021026781898220992,
+        "affine_offset_cp": 0.5867474423122832,
+        "origin_slope_change_ci95": [
+          0.01991689490118242,
+          0.02167956660848303
+        ],
+        "affine_slope_change_ci95": [
+          0.02020734911040201,
+          0.0219428058221714
+        ],
+        "affine_offset_cp_ci95": [
+          0.40739633403613557,
+          0.774002430547426
+        ],
+        "mean_signed_cp_ci95": [
+          -1.8178716097217327,
+          -0.523451750186455
+        ]
+      },
+      "l1w": {
+        "mean_signed_cp": 18.60423767212881,
+        "mean_abs_cp": 18.60423767212882,
+        "origin_slope_change": -0.004953953635546443,
+        "affine_slope_change": 0.004353759653523042,
+        "affine_offset_cp": 18.96621504569266,
+        "origin_slope_change_ci95": [
+          -0.008623157245898082,
+          -0.001190990491795247
+        ],
+        "affine_slope_change_ci95": [
+          0.002433591067728881,
+          0.006299494427501219
+        ],
+        "affine_offset_cp_ci95": [
+          18.070807234092356,
+          19.842834380213276
+        ],
+        "mean_signed_cp_ci95": [
+          17.751509698085165,
+          19.445406494384887
+        ]
+      },
+      "l1b": {
+        "mean_signed_cp": 2.898447926020356,
+        "mean_abs_cp": 2.8984479260203706,
+        "origin_slope_change": -0.001428953617548121,
+        "affine_slope_change": -6.811613574100778e-06,
+        "affine_offset_cp": 2.8978815993998017,
+        "origin_slope_change_ci95": [
+          -0.0018479861060598957,
+          -0.0009879259984767273
+        ],
+        "affine_slope_change_ci95": [
+          -4.62706813717929e-05,
+          3.433983120698511e-05
+        ],
+        "affine_offset_cp_ci95": [
+          2.8763000416214344,
+          2.9191142108055406
+        ],
+        "mean_signed_cp_ci95": [
+          2.8775328175463386,
+          2.9197868761234633
+        ]
+      }
+    }
+  },
+  "2": {
+    "n": 701,
+    "full_shift_mean_cp": 21.95261176073702,
+    "full_origin_slope": 1.0508589183681212,
+    "full_affine_slope": 1.0642538867598805,
+    "full_affine_offset_cp": 27.29476544434467,
+    "nonadditivity_vs_single_layer_mae_cp": 1.818950334624868,
+    "nonadditivity_max_abs_cp": 6,
+    "layer": {
+      "l0w": {
+        "mean_signed_cp": 1.716313024324179,
+        "mean_abs_cp": 20.161871782532703,
+        "origin_slope_change": 0.0366930015434905,
+        "affine_slope_change": 0.03913193956527566,
+        "affine_offset_cp": 4.969794574422055,
+        "origin_slope_change_ci95": [
+          0.031240204632754252,
+          0.04197065644574975
+        ],
+        "affine_slope_change_ci95": [
+          0.03355110611157368,
+          0.04447296702591687
+        ],
+        "affine_offset_cp_ci95": [
+          3.3785676514357026,
+          6.63596776157239
+        ],
+        "mean_signed_cp_ci95": [
+          -0.29412057202909786,
+          3.747118924950431
+        ]
+      },
+      "l0b": {
+        "mean_signed_cp": -1.1655363671993197,
+        "mean_abs_cp": 6.005062782471512,
+        "origin_slope_change": 0.02072820189404351,
+        "affine_slope_change": 0.021013605134132998,
+        "affine_offset_cp": 0.5815627381466004,
+        "origin_slope_change_ci95": [
+          0.01990268208891276,
+          0.021671797877495323
+        ],
+        "affine_slope_change_ci95": [
+          0.020185122553795468,
+          0.021940548649651018
+        ],
+        "affine_offset_cp_ci95": [
+          0.4018973973146615,
+          0.7700638107616756
+        ],
+        "mean_signed_cp_ci95": [
+          -1.8249382965634606,
+          -0.5285075871455095
+        ]
+      },
+      "l1w": {
+        "mean_signed_cp": 18.514008437143936,
+        "mean_abs_cp": 18.514008437143943,
+        "origin_slope_change": -0.00511885480159679,
+        "affine_slope_change": 0.004135680252988642,
+        "affine_offset_cp": 18.85785439902778,
+        "origin_slope_change_ci95": [
+          -0.008860325177307964,
+          -0.0013037897564524084
+        ],
+        "affine_slope_change_ci95": [
+          0.0022871884635045046,
+          0.006071195477637883
+        ],
+        "affine_offset_cp_ci95": [
+          17.97140793608919,
+          19.663661703548183
+        ],
+        "mean_signed_cp_ci95": [
+          17.665739947197572,
+          19.310370838687163
+        ]
+      },
+      "l1b": {
+        "mean_signed_cp": 2.8878266664682135,
+        "mean_abs_cp": 2.887826666468224,
+        "origin_slope_change": -0.001443430267815977,
+        "affine_slope_change": -2.7338192516834002e-05,
+        "affine_offset_cp": 2.8855537327482232,
+        "origin_slope_change_ci95": [
+          -0.0018614873049700804,
+          -0.0009969529595095174
+        ],
+        "affine_slope_change_ci95": [
+          -6.879405826783242e-05,
+          1.5586643780034916e-05
+        ],
+        "affine_offset_cp_ci95": [
+          2.8629807503078895,
+          2.9081008379915017
+        ],
+        "mean_signed_cp_ci95": [
+          2.8656229070442287,
+          2.9096975580735664
+        ]
+      }
+    }
+  }
+}

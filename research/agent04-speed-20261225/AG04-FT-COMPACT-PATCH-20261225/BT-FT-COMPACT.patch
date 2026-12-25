@@ -1,0 +1,233 @@
+--- a/src/nnue.hpp
++++ b/src/nnue.hpp
+@@ -14,6 +14,10 @@
+ #include <memory>
+ #include <string>
+ #include "types.hpp"
++
++#ifndef BT_FT_COMPACT_ROWS
++#define BT_FT_COMPACT_ROWS 0
++#endif
+ 
+ namespace bt {
+ class Position;
+@@ -64,11 +68,20 @@
+   AlignedPtr<std::int32_t> l1b;  // [8]
+   std::array<std::uint8_t, 32> provenance{};  // SHA-256 of the training-data manifest (zero = unknown)
+   std::array<std::uint8_t, 32> checksum{};    // checksum stored in (and verified against) the file
++#if BT_FT_COMPACT_ROWS
++  // Canonical feature count stays on disk; l0w uses packed row IDs only when this map is present.
++  std::vector<std::uint16_t> ft_remap;
++  int ft_stored_rows = 0;
++#endif
+ };
+ 
+ // Validates and loads a BTNN image. On any problem returns nullptr and sets `error` (one line); never throws for bad
+ // input, never reads outside [data, data+size).
+-std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error);
++std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error
++#if BT_FT_COMPACT_ROWS
++                                          , bool compact = false
++#endif
++                                          );
+ std::shared_ptr<const Network> load_file(const std::string& path, std::string& error);
+ 
+ // ---- features ----
+@@ -103,7 +116,8 @@
+ void update(const Network&, std::int16_t* child, const std::int16_t* parent, const FeatureDelta&);
+ int evaluate(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket);
+ 
+-// Serialises a network (used by tests and by the C++ side of the format cross-check).
++// Serialises a full network (used by tests and by the C++ side of the format cross-check).
++// Compact inference-only instances cannot reproduce discarded original bytes and throw logic_error.
+ std::vector<std::uint8_t> serialise(const Network&);
+ }  // namespace nnue
+ }  // namespace bt
+--- a/src/nnue.cpp
++++ b/src/nnue.cpp
+@@ -4,6 +4,9 @@
+ #include <cstring>
+ #include <fstream>
+ #include <new>
++#if BT_FT_COMPACT_ROWS
++#include <stdexcept>
++#endif
+ #if defined(_WIN32)
+ #include <malloc.h>
+ #endif
+@@ -105,7 +108,55 @@
+ }
+ }  // namespace
+ 
+-std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error) {
++#if BT_FT_COMPACT_ROWS
++namespace {
++constexpr std::uint16_t FT_INVALID = 0xffff;
++bool keep_ft_row(int f, bool mirrored) {
++  const int b = f / NUM_FEATURES, local = f % NUM_FEATURES;
++  const int rel = local / 384, pt = (local % 384) / 64, sq = local % 64;
++  if (pt != KING) return true; // Includes rank 1/8 pawns accepted by Position::set_fen.
++  bool own_in = false, enemy_far = false;
++  const int width = mirrored ? 2 : 4;
++  for (int r = (b / 2) * 2; r < (b / 2) * 2 + 2; ++r)
++    for (int file = (b % 2) * width; file < (b % 2 + 1) * width; ++file) {
++      own_in |= r * 8 + file == sq;
++      enemy_far |= std::max(std::abs(r - sq / 8), std::abs(file - sq % 8)) > 1;
++    }
++  return rel ? enemy_far : own_in;
++}
++void compact_ft(Network& net) {
++  if (!net.king_buckets()) return; // A1 untouched.
++  const int NF = net.num_features, H = net.hidden;
++  std::vector<std::uint16_t> remap(NF, FT_INVALID);
++  int count = 0;
++  for (int f = 0; f < NF; ++f)
++    if (keep_ft_row(f, net.mirrored)) remap[f] = std::uint16_t(count++);
++  if (count != (net.mirrored ? 5632 : 5696))
++    throw std::logic_error("BTNN: unexpected compact FT geometry");
++  auto packed = aligned_array<std::int16_t>(std::size_t(count) * H);
++  for (int f = 0; f < NF; ++f) if (remap[f] != FT_INVALID)
++    std::memcpy(packed.get() + std::size_t(remap[f]) * H,
++                net.l0w.get() + std::size_t(f) * H, std::size_t(H) * sizeof(std::int16_t));
++  net.l0w = std::move(packed);
++  net.ft_remap = std::move(remap);
++  net.ft_stored_rows = count;
++}
++inline const std::int16_t* feature_row(const Network& net, int raw) {
++  if (raw < 0 || raw >= net.num_features)
++    throw std::logic_error("BTNN: feature id outside canonical range");
++  const int row = net.ft_remap.empty() ? raw : net.ft_remap[raw];
++  if (row == FT_INVALID)
++    throw std::logic_error("BTNN: unreachable feature in compact FT");
++  return net.l0w.get() + std::size_t(row) * net.hidden;
++}
++}  // namespace
++#endif
++
++std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error
++#if BT_FT_COMPACT_ROWS
++                                          , bool compact
++#endif
++                                          ) {
+   auto fail = [&](const std::string& m) -> std::shared_ptr<const Network> {
+     error = m;
+     return nullptr;
+@@ -172,6 +223,10 @@
+       return fail("BTNN: accumulator overflow bound violated (hidden unit " + std::to_string(i) + ")");
+   for (std::size_t i = 0; i < std::size_t(BUCKETS) * 2 * H; ++i)
+     if (std::abs(int(net->l1w[i])) > L1_MAX_ABS) return fail("BTNN: output weight magnitude above 128");
++#if BT_FT_COMPACT_ROWS
++  // Compact only AFTER validating every canonical original row, including discarded rows.
++  if (compact) compact_ft(*net);
++#endif
+   return net;
+ }
+ 
+@@ -184,10 +239,19 @@
+   f.seekg(0, std::ios::beg);
+   std::vector<std::uint8_t> buf(static_cast<std::size_t>(len));
+   if (len > 0 && !f.read(reinterpret_cast<char*>(buf.data()), len)) { error = "BTNN: read error"; return nullptr; }
++#if BT_FT_COMPACT_ROWS
++  return load_memory(buf.data(), buf.size(), error, true);
++#else
+   return load_memory(buf.data(), buf.size(), error);
++#endif
+ }
+ 
+ std::vector<std::uint8_t> serialise(const Network& net) {
++#if BT_FT_COMPACT_ROWS
++  // Never synthesize missing bytes or read past the packed buffer. Keep canonical BNN on disk.
++  if (!net.ft_remap.empty())
++    throw std::logic_error("BTNN: compact inference-only network cannot be serialized");
++#endif
+   const int H = net.hidden, NF = net.num_features;
+   const bool kb = net.king_buckets();
+   std::vector<std::uint8_t> out(HEADER_BYTES + payload_bytes(H, NF), 0);
+@@ -225,19 +289,37 @@
+   const int H = net.hidden;
+   for (int i = 0; i < H; ++i) acc[i] = net.l0b[i];
+   for (int k = 0; k < n; ++k) {
++#if BT_FT_COMPACT_ROWS
++    const std::int16_t* w = feature_row(net, features[k]);
++#else
+     const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
++#endif
+     for (int i = 0; i < H; ++i) acc[i] = wrap16(int(acc[i]) + int(w[i]));
+   }
+ }
+ 
+ void update_scalar(const Network& net, std::int16_t* child, const std::int16_t* parent, const FeatureDelta& d) {
+   const int H = net.hidden;
++#if BT_FT_COMPACT_ROWS
++  const std::int16_t* sub[2] = {}, *add[2] = {};
++  if (d.n_sub < 0 || d.n_sub > 2 || d.n_add < 0 || d.n_add > 2)
++    throw std::logic_error("BTNN: invalid feature delta");
++  for (int k = 0; k < d.n_sub; ++k) sub[k] = feature_row(net, d.sub[k]);
++  for (int k = 0; k < d.n_add; ++k) add[k] = feature_row(net, d.add[k]);
++  for (int i = 0; i < H; ++i) {
++    int v = parent[i];
++    for (int k = 0; k < d.n_sub; ++k) v -= sub[k][i];
++    for (int k = 0; k < d.n_add; ++k) v += add[k][i];
++    child[i] = wrap16(v);
++  }
++#else
+   for (int i = 0; i < H; ++i) {
+     int v = parent[i];
+     for (int k = 0; k < d.n_sub; ++k) v -= net.l0w[std::size_t(d.sub[k]) * H + i];
+     for (int k = 0; k < d.n_add; ++k) v += net.l0w[std::size_t(d.add[k]) * H + i];
+     child[i] = wrap16(v);
+   }
++#endif
+ }
+ 
+ namespace {
+@@ -271,7 +353,11 @@
+     _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i),
+                         _mm256_loadu_si256(reinterpret_cast<const __m256i*>(net.l0b.get() + i)));
+   for (int k = 0; k < n; ++k) {
++#if BT_FT_COMPACT_ROWS
++    const std::int16_t* w = feature_row(net, features[k]);
++#else
+     const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
++#endif
+     for (int i = 0; i < H; i += 16) {
+       __m256i a = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
+       a = _mm256_add_epi16(a, _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i)));
+@@ -287,8 +373,13 @@
+                                         const std::int16_t* parent, const FeatureDelta& d) {
+   const int H = net.hidden;
+   const std::int16_t* sub[2] = {}, *add[2] = {};
++#if BT_FT_COMPACT_ROWS
++  for (int k = 0; k < NS; ++k) sub[k] = feature_row(net, d.sub[k]);
++  for (int k = 0; k < NA; ++k) add[k] = feature_row(net, d.add[k]);
++#else
+   for (int k = 0; k < NS; ++k) sub[k] = net.l0w.get() + std::size_t(d.sub[k]) * H;
+   for (int k = 0; k < NA; ++k) add[k] = net.l0w.get() + std::size_t(d.add[k]) * H;
++#endif
+   for (int i = 0; i < H; i += 16) {
+     __m256i v = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(parent + i));
+     for (int k = 0; k < NS; ++k)
+@@ -309,7 +400,11 @@
+ BT_TARGET_AVX2 static void add_rows_avx2(const Network& net, std::int16_t* acc, const int* features, int n, bool subtract) {
+   const int H = net.hidden;
+   for (int k = 0; k < n; ++k) {
++#if BT_FT_COMPACT_ROWS
++    const std::int16_t* w = feature_row(net, features[k]);
++#else
+     const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
++#endif
+     for (int i = 0; i < H; i += 16) {
+       __m256i a = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i));
+       const __m256i r = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(w + i));
+@@ -367,7 +462,11 @@
+   if (simd_enabled()) { add_rows_avx2(net, acc, features, n, subtract); return; }
+   const int H = net.hidden;
+   for (int k = 0; k < n; ++k) {
++#if BT_FT_COMPACT_ROWS
++    const std::int16_t* w = feature_row(net, features[k]);
++#else
+     const std::int16_t* w = net.l0w.get() + std::size_t(features[k]) * H;
++#endif
+     for (int i = 0; i < H; ++i) acc[i] = wrap16(int(acc[i]) + (subtract ? -int(w[i]) : int(w[i])));
+   }
+ }

@@ -1,0 +1,43 @@
+{
+  "actual_candidate_dir_schema_hardened": true,
+  "actual_final_deadline_tests": true,
+  "actual_full_memory_or_throughput_measured": false,
+  "actual_historical_replay": false,
+  "actual_metadata_before_native_tests": true,
+  "actual_production_scope": false,
+  "actual_raw_batch_binding_tests": true,
+  "actual_receipt_schema_tests": true,
+  "actual_source_generation": false,
+  "actual_synthetic": {
+    "canonical_original_parity": 7712,
+    "hardening_negative": 23,
+    "hardening_positive": 2,
+    "native_original_unchanged": true,
+    "prior_wrapper_negative": 10,
+    "prior_wrapper_positive": 1
+  },
+  "ag07_original_static_review": "c8d1c1809d1f7242928b23009d3ab7d8f8142234",
+  "global_historical_clearance": false,
+  "independent_ag07_review_of_hardened_code_pending": true,
+  "known_scope_blockers": [
+    "shard-244535600-2400-40000",
+    "shard-244540400-2400-40000",
+    "shard-244705280-2400-40000"
+  ],
+  "labels_authorized": false,
+  "original_commit": "d538fa2783fefb75b37ad232d3a2db70fbe11268",
+  "schema": "AG04_EXACT_PATH_JOIN_WRAPPER_HARDENING_V1",
+  "sha256": {
+    "README.md": "ff2a75d57b5d72da53b042860f10a980d09c3615fd87a53a48911259ebc677c8",
+    "RECEIPT.json": "d7787457dc2f84a179647ba21d0ddbf44724fc66437a1d1fffa3b86c4bdaa58b",
+    "hardening.log": "8063b4f4f26b85907b128afec6cfbe3bf429a70be5e5257f0d67c0ec4de83434",
+    "pathjoin": "eaa5f21a652f68bdb4def03a3abf7b12ae5c31975c8e99647a283231585cd13b",
+    "pathjoin.cpp": "ac70f2327d4f8f7e9ba451809ce897f393270ea1c2577beba3cd562af03ee190",
+    "pathjoin_stream.py": "3e35ff2cb1298e510567f07c276cc681d9ade17a184e36d42c6779174d419031",
+    "stream-hardened.log": "7b90d346067b6eeb86528ad529c2f14582548f3a4a27c82f8cccba196842c481",
+    "test_hardening.py": "d81f8401c2d6d18ad1fd961b029496e4aa7c2436f2773782d9987f4178d167a7",
+    "test_stream.py": "e75aa3093c527e050c9cb46ac2e1ff335f6877407226d64b935bdc9b6b3a86f0"
+  },
+  "source_gate_approved": false,
+  "training_authorized": false
+}

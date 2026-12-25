@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 55,
-  "updated_utc": "2026-12-25T15:46:00Z",
+  "revision": 56,
+  "updated_utc": "2026-12-25T15:47:20Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1540,7 +1540,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1551,9 +1551,37 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
       "run_id": "DOT-E019-20261225T1546Z",
-      "last_progress_utc": "2026-12-25T15:46:00Z",
+      "last_progress_utc": "2026-12-25T15:47:20Z",
       "checkpoints": [
-        "E018 complete, actual fresh loss audit no correction-specific outcome mechanism. Dot free. QSearch legal-existence reuse cost-first based on existing exact movegen/terminal contract."
+        "E018 complete, actual fresh loss audit no correction-specific outcome mechanism. Dot free. QSearch legal-existence reuse cost-first based on existing exact movegen/terminal contract.",
+        "Actual 24/24 real Gen13 200k search parity;4.8M nodes/arm,2107432 q visits,2068792 exact existence probes,658418 tactical lists,518390 positive legal lists after prior existence proof,2 noncheck terminals. Real duplicate proof opportunity 25.06% of exists probes or 10.80% whole node count, not measured speed. Actual substantial action justified."
+      ],
+      "result_evidence": [
+        "Private f9eca1c445a9655c07f14fb2b9fd66b7295d32de 10/10 exact remote, Report SHAab4e9dedb5bd511e1465a05d9648d2684878f86aa941c793ccb99f533da33835."
+      ],
+      "stop_evidence": "Actual cost baseline/counter session15484 exit0, no heavy Dot workload active.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-020",
+      "task": "Exact QSearch legal existence reuse default-off optimization",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "new_hypothesis": "E019 518390 redundant prior existence checks/4.8M nodes. Defer exact noncheck existence proof only with QExistReuse=1 and QStaleLazy OFF; retain existence check before TT cutoff, stand-pat cutoff, empty legal tactical list; rule50 same terminal result, in-check/guard unchanged. Nonempty generated legal tactical list itself proves existence, no elimination of stalemate proof. Default false.",
+        "proof": "terminal/stalemate/mate/rule50/TT-cut/quiet-only tactical fixtures,7 full regressions,24 actual OFF50k parity,24 actual candidate1M parity plus counter activation then crossed same FEN ABBA/BAAB+AA 12×2M each if exact; no timed Elo or integration without evidence"
+      },
+      "budget": "0 EUR bounded technical build/parity and240M timing if justified",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions, no labels or training",
+      "run_id": "DOT-E020-20261225T1547Z",
+      "last_progress_utc": "2026-12-25T15:47:20Z",
+      "checkpoints": [
+        "E019 exact cost screen substantial duplicate existence proof count; safe semantics preserving new mechanism distinct from QStaleLazy unsafe skip and earlier SEE reuse."
       ],
       "result_evidence": [],
       "stop_evidence": null,

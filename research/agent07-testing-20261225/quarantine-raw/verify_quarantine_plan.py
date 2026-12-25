@@ -5,7 +5,7 @@ from pathlib import Path
 import verify_quarantine_raw as q
 
 PLAN_KEYS=q.EXPECTED_BINDINGS-{'known_plan','known_plan_review'}
-VERIFIER_SHA='ec886a9362eecb038ac74320c4eccf3ebb945374b8a8ffe6f6772a69346e83e2'
+VERIFIER_SHA='3ef5e9eac9e838536fef7a020cf1d43153242fa1e567cc082a8988bb2ce7edfb'
 
 def check_producer_lease(doc,bind):
  expected=dict(schema='AG05_DIFF_QUARANTINE_ROOT_LEASE_V1',run=q.RUN,stage='prior_plan',lease_id=doc.get('lease_id'),issued_utc=doc.get('issued_utc'),expires_utc=doc.get('expires_utc'),coordinator='Ram Dotman',exclusive_heavy=True,no_other_heavy_jobs=True,bindings=bind,raw_quarantine_only=True,labels_authorized=False,training_authorized=False,global_historical_clearance=False,pc_off=True,budget_eur=0)
@@ -29,8 +29,8 @@ def verify(root,plan,producer_lease,lease,mapfile,out):
  q.need(doc['exclusive_verify_lease']!=q.read(producer_lease)['lease_id'],'separate verification lease')
  q.need(not(root/q.OUT).exists(),'raw source already present before prior-plan review')
  static=q.read(paths['static_review']);pins=static['pins'];q.need(type(pins)is dict and pins and all(q.issha(h)and q.sha(q.rel(root,p))==h for p,h in pins.items()),'actual static review code pins')
- q.need(all(pins.get(k)==h for k,h in q.PARTITION_PINS.items())and pins.get(q.PACKAGE+'/quarantine_common.py')=='380d79c9dfcb28bd9a7f7a9debeb3e9d944b24211c3f5baa8a26c30a47e8bc7c'and pins.get(q.PACKAGE+'/quarantine_raw_source.py')=='5b03c9ac3fc9fa6fd71d927f55c46f72c12f5d02504d09af1a4b64f5158a9b10'and pins.get('day25-expansion/agent05-v3/source_scale_v3.py')==q.SCALE_SHA,'actual reviewed exact producer and partition pins')
- q.need(q.digest(q.canon(pins))=='f5176b2dbc0da7b07d317c0e76c7d0267c5552e375c75ec43764ce56eb08d680' and static==review_doc('pipeline_static',pins,{}),'exact reviewed 39 producer/static pins')
+ q.need(all(pins.get(k)==h for k,h in q.PARTITION_PINS.items())and pins.get(q.PACKAGE+'/quarantine_common.py')=='4231c4ea1163b9890e287ecbba840a45697de3898967b7e8779a6173635efecc'and pins.get(q.PACKAGE+'/quarantine_raw_source.py')=='5b03c9ac3fc9fa6fd71d927f55c46f72c12f5d02504d09af1a4b64f5158a9b10'and pins.get('day25-expansion/agent05-v3/source_scale_v3.py')==q.SCALE_SHA,'actual reviewed exact producer and partition pins')
+ q.need(q.digest(q.canon(pins))=='0df52e0934a5c0051ce7d5cdddcefc4003c8afe89e84b56db05e9b32234c7d0d' and static==review_doc('pipeline_static',pins,{}),'exact reviewed 41 producer/static pins')
  concept=q.read(paths['concept_review']);q.need(concept==dict(schema='AG05_DIFF_QUARANTINE_ROOT_CONCEPTUAL_REVIEW_V1',run=q.RUN,repository='Cola968/blackthink',issue=57,claude_comment_id=concept.get('claude_comment_id'),reviewed_by='Ram Dotman',root_decision='PROCEED_QUARANTINE_REFERENCE_ONLY',original_pre_generation_contract_remains_blocked=True,quarantine_source_distribution_distinct=True,ag04_ag07_concept_review_sound=True,training_authorized=False)and type(concept['claude_comment_id'])is int and concept['claude_comment_id']>0,'exact root conceptual review')
  seed=q.check_seed(root,paths['seed_reservation']);inventory=q.known_inventory(root,paths['historical_inventory'],paths['historical_inventory_review'],paths['partial_scope_policy']);proof,_=q.prior_known(root,paths);_,partial=q.planned_prefix_proof(root,paths['historical_inventory'],inventory)
  expected=dict(schema='AG05_DIFF_QUARANTINE_KNOWN_PLAN_V1',run=q.RUN,code_pins_sha256=q.digest(q.canon(pins)),known_prior_proof=proof,inventory=inventory,partial_planned_prefix_proof=partial,seed_reservation=seed,normal_receipt_sha256=q.sha(paths['normal_receipt']),special_receipt_sha256=q.sha(paths['special_receipt']),concept_review_sha256=q.sha(paths['concept_review']),seed_start=q.SEED,seed_end_exclusive=q.SEED+q.ATTEMPTS,attempts=q.ATTEMPTS,unindexed_historic_membership_not_prechecked=True,global_historical_clearance=False,source_generation_authorized=False,labels_authorized=False,training_authorized=False)

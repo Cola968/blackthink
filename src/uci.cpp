@@ -38,6 +38,7 @@ const std::vector<Tunable>& tunables() {
       {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
       {"CorrHistMode", &SearchParams::corr_hist_mode, 0, 0, 3},
       {"LowPlyHist", &SearchParams::low_ply_hist, 0, 0, 1},
+      {"QuietAttackContext", &SearchParams::quiet_attack_context, 0, 0, 1},
       {"PawnHist", &SearchParams::pawn_hist, 0, 0, 1},
       {"PawnHistWeight", &SearchParams::pawn_hist_weight, 1, 0, 4},
       {"DiagRootTrace", &SearchParams::diag_root_trace, 0, 0, 1},

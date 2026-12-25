@@ -1,0 +1,28 @@
+{
+  "overall_pass": false,
+  "seed_results": [
+    {
+      "mae_delta_vs_Gen13": 2.7681564245810057,
+      "changed": 708,
+      "mean_abs_eval_change": 27.634078212290504,
+      "gate": false
+    },
+    {
+      "mae_delta_vs_Gen13": 2.7053072625698324,
+      "changed": 704,
+      "mean_abs_eval_change": 27.34776536312849,
+      "gate": false
+    }
+  ],
+  "pooled_game_cluster_95ci": [
+    -0.23743016759776536,
+    5.6110335195530725
+  ],
+  "dev_rows": 716,
+  "dev_games": 716,
+  "scope": "correlated own Gen13-200k dev proxy only; no Elo",
+  "full_training_dev_rows": 2893,
+  "reference_data_sha256": "b15199f98c45dc4ab7ab43bbd9eb7fac4dd434b28bc0ef687bac35d90a7fcb7f",
+  "reference_plan_sha256": "dce5eeb9e40477555aa38242600a2fab3609225c59f8c7afdcf291e9d41e9441",
+  "before_training_amendment": "V3 E087 whole exact one/game fixed subset; all thresholds unchanged except minimum reference 512"
+}

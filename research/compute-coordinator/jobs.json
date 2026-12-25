@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 143,
-  "updated_utc": "2026-12-25T22:51:22.856Z",
+  "revision": 144,
+  "updated_utc": "2026-12-25T23:17:49.860Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4124,13 +4124,46 @@
       "budget_eur": 0,
       "data_gate": "DRAFT only; no source/labels/train/Champion",
       "run_id": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
-      "last_progress_utc": "2026-12-25T22:51:22.856Z",
+      "last_progress_utc": "2026-12-25T23:17:49.860Z",
       "checkpoints": [
-        "Root checked Rev142 register absence of range conflict and narrow source-code metadata scan; AG07 432 GEN17 metadata shard seed ranges show zero overlap within scoped inventory, but full other-scope historical coverage remains BLOCK. Namespace reservation does not certify external all-scope coverage. Owner continues Blackthink overnight distinct from Stonefish; no heavy job until actual gate."
+        "Root checked Rev142 register absence of range conflict and narrow source-code metadata scan; AG07 432 GEN17 metadata shard seed ranges show zero overlap within scoped inventory, but full other-scope historical coverage remains BLOCK. Namespace reservation does not certify external all-scope coverage. Owner continues Blackthink overnight distinct from Stonefish; no heavy job until actual gate.",
+        "Actual 435 shards/432 complete,3174 complete workers +24 partial=3198; 4470 complete refs+31 partial, AG04 corrected pins a0e607a0… independently 8/8. Actual 8869 path stat inventory independent, 157 unresolved after role delta; source=false."
       ],
       "result_evidence": [
-        "Private AG05 draft b6c0d282… and other scope ledger f37c03a9…, AG07 static BLOCK c8d1c180… all unchanged."
+        "Private AG05 draft b6c0d282… and other scope ledger f37c03a9…, AG07 static BLOCK c8d1c180… all unchanged.",
+        "AG07 metadata exact72a3cbf…; independent outer draft2a91243…; no raw worker replay."
       ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-105",
+      "task": "E104 B1 immutable GEN17 report/jobs/stderr hash audit only",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "files": 871,
+        "bytes": 59568807,
+        "previous_pin_count": 868,
+        "novel_hashes": 3,
+        "plan_sha256": "788987cc7c23be4f42c5d493b38c5d66b127fd5538cef98e8af3dd4a0783425a",
+        "runner_sha256": "07f3255f8308a1eb24ea821057463d580b3d184c59935d61bba96f35d2e669ea",
+        "maximum_seconds": 300,
+        "receipt_cap_bytes": 1048576,
+        "actual_source_authorized": false,
+        "raw_workers_hashed": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "B1 hash-only; independent code review then separate exact root lease; no raw worker/replay/source/labels/train/global clearance",
+      "run_id": "E104_HASH_B1_GEN17_REPORT_JOBS_EMPTY_STDERR",
+      "last_progress_utc": "2026-12-25T23:17:49.860Z",
+      "checkpoints": [
+        "Independently verified 871/871 current file size/mtime against exact plan; actual hash code review pending."
+      ],
+      "result_evidence": [],
       "stop_evidence": null,
       "private_only": true
     }

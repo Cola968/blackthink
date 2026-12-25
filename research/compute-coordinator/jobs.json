@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 44,
-  "updated_utc": "2026-12-25T15:02:50Z",
+  "revision": 45,
+  "updated_utc": "2026-12-25T15:06:40Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1335,7 +1335,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1347,9 +1347,38 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13, fresh known-excluded opening panel, local sealed unknown; research only no training",
       "run_id": "DOT-E012-20261225T1502Z",
-      "last_progress_utc": "2026-12-25T15:02:50Z",
+      "last_progress_utc": "2026-12-25T15:06:40Z",
       "checkpoints": [
-        "E011 actual terminal, no Dot job active. New separate selection before any B-v-A games."
+        "E011 actual terminal, no Dot job active. New separate selection before any B-v-A games.",
+        "Actual direct same-mode0 binary, A CorrHist=0 vs B CorrHist=1 mode1, fresh 64 unique paired openings @10k, 128 games 39W58D31L, 0 caps/overruns, 169464673 actual nodes,18157 independently legal plies,128 unique full paths. Descriptive +21.74[-13.58,+57.52] Elo, positive point not established. Larger independent real time confirmation justified; no Champion promotion."
+      ],
+      "result_evidence": [
+        "Private 968f337eaf8581c6defe36970433586461e75063 17/17 exact readbacks; BA report SHA c43e68d672a04e556fd9aa3ebede2a9662bf23c8dc5f300c32fc1c1e8bbaab5e, PGN SHA4115bf12a9e787e2bc5ad8580a39cf243fd71b05d4cbba7e24f105bda5381626."
+      ],
+      "stop_evidence": "Actual generation/match/validator session58803 exit0, archive exact; no remaining fixed-node process.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-013",
+      "task": "Independent real-time confirmation isolated pawn-only correction vs Gen13 MAX",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "engine_binary": "2eccf584fc3b18be572bcf5dd7c01eab38fad4e0473161e2dc2c338a87c83b1a same ordinary original mode0 for both",
+        "control": "A CorrHist=0, B CorrHist=1 mode1, all other MAX profile identical",
+        "screen": "64 new paired openings independent from E011/E012; 3+0.03 actual wall clock, same 30ms engine overhead, 1 thread/64MB; exclusive host, no outcome stopping; per-game atomic resume checkpoint and actual elapsed logging; no direct Elo claim until evidence"
+      },
+      "budget": "0 EUR 128 real clock games; bounded 300 plies, no other heavy Dot workloads",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13, fresh known-excluded opening panel, local sealed unknown; research only no training",
+      "run_id": "DOT-E013-20261225T1506Z",
+      "last_progress_utc": "2026-12-25T15:06:40Z",
+      "checkpoints": [
+        "E012 direct fixed-node positive point +21.74 but CI crosses0; new independent clock comparison appropriate. Actual previous fixed-node process stopped."
       ],
       "result_evidence": [],
       "stop_evidence": null,

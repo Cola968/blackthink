@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 110,
-  "updated_utc": "2026-12-25T19:41:20.362050+00:00",
+  "revision": 111,
+  "updated_utc": "2026-12-25T19:43:51.704326+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3306,7 +3306,7 @@
       "owner": "Ram/BT-AG03",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Actual private AG03 patch 0d1b6fc2 and exact MAX-A2 Gen13, own BNN. Full clean build/regression/OFF24x50k parity then limited <=24x200k natural QSearch overwrite activation if time, no new game/Elo. Actual previous synthetic proof 8260 logical checks, 4 actual deep bound overwrites retained. Remote budget hard$0 verified current; max6min and deadline19:45Z; stop receipt mandatory; no NodeTM overlap."
       },
@@ -3314,15 +3314,18 @@
       "budget_eur": 0,
       "data_gate": "Technical no raw/protected/production/Champion",
       "run_id": "CS-AG03-QTT-20261225",
-      "last_progress_utc": "2026-12-25T19:41:20.362050+00:00",
+      "last_progress_utc": "2026-12-25T19:43:51.704326+00:00",
       "checkpoints": [
-        "AG03 private branch0d1b6fc2c101ec1ef21edcdcc8b03522afb74f67 17/17 exact. Actual remote current personal $0 budget usage blocked, free120 coreh /15GB, $0 billable. Actual codespaces-41ae6c shell PID1375 start19:40:01Z; fetch pinned candidate/base/recovery running, clean tracked state;2core/8GB."
+        "AG03 private branch0d1b6fc2c101ec1ef21edcdcc8b03522afb74f67 17/17 exact. Actual remote current personal $0 budget usage blocked, free120 coreh /15GB, $0 billable. Actual codespaces-41ae6c shell PID1375 start19:40:01Z; fetch pinned candidate/base/recovery running, clean tracked state;2core/8GB.",
+        "Remote 8260 checks pass, OFF TT digest exact, Gen13 exact, full CMake Release diagnostic build PASS, test_search and test_perft PASS. Full original suite blocked by unchanged GCC13 private-macro/sstream test_futility_check fixture; do not claim all regressions. 6/6 real 50k original vs patch OFF full parity. 6\u00d7200k ON=1,200,000 actual nodes only 1 protected overwrite in1/6 and exact search fullPV/score/depth/nodes/best vs OFF all6. No meaningful activation; no game/time scaled, archive; zero Elo."
       ],
       "result_evidence": [
         "AG03 receipt c435bd7f8b7789e94cf3b6827dda37140b30297f891fcb38eba0e7ba3b764299",
-        "Actual remote agent report, terminal pending"
+        "Actual remote agent report, terminal pending",
+        "AG03 actual remote receipt pending private commit",
+        "Direct reported actual stop and 0$ at19:43:09"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual Codespace expert-space-waffle stopped after19:43:09 UTC before deadline; no active menu/tracked clean. Hard$0 usage blocked and net$0 confirmed, no process left.",
       "private_only": true
     }
   ]

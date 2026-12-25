@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 79,
-  "updated_utc": "2026-12-25T17:37:00Z",
+  "revision": 80,
+  "updated_utc": "2026-12-25T17:40:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2240,7 +2240,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -2251,9 +2251,39 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions, no labels/training",
       "run_id": "DOT-E042-20261225T1737Z",
-      "last_progress_utc": "2026-12-25T17:37:00Z",
+      "last_progress_utc": "2026-12-25T17:40:00Z",
       "checkpoints": [
-        "Own source prepared; panel generation2530 exit0, 64 fresh FENs pre-result. E041 actual P0 local receipt complete. No duplicate Claude or competing heavy jobs."
+        "Own source prepared; panel generation2530 exit0, 64 fresh FENs pre-result. E041 actual P0 local receipt complete. No duplicate Claude or competing heavy jobs.",
+        "Actual LowPlyHist 128 games 37W37D47L7 caps,0 overruns,180114397 nodes,18228 legal plies,128 unique, midpoint -27.20[-88.74,+29.93], even optimistic score48.83%. ON12535260 probes,4033350 nonzero,330385 updates OFF0. 7 regressions,24 actual OFF50k parity exact. Negative, no timed."
+      ],
+      "result_evidence": [
+        "1743f229e517334c0617f62a0ddf21aa99ebc693 (28/28 exact private source/binary/proof)",
+        "REPORT SHA256 a5b0c5a8e4d96dcea46779fd0da418d852380b9f3a3cbdfb9517f7d61855ce5a",
+        "archive SHA256 08294d4fb72dbea23c9e9dd54a591648dfd5c802c1f5ee259575eb29a171947e"
+      ],
+      "stop_evidence": "Actual panel2530 and build/parity/match45611 exit0, archive exact; no active heavy compute.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-043",
+      "task": "Actual true-vs-true exact network-visible state aliasing diagnostic",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "P0 true-vs-reconstructed proves loss, but network input also aliases actual different legal histories on identical board+STM; quantify irreducible target diversity with two actual states not invented recon. Technical architecture evidence, no feature/model modification.",
+        "screen": "16 independently spaced existing verified own complete game shards outside prior64, exact legal replay, candidate pairs from actual earlier/later same network key, castle-right/EP/reversible history groups, fixed seed pre-result, up to32/24/64 pairs, one game/key each, known partial exclusion union and prior technical games/keys excluded, no new holdout claim. Actual own Gen13 true histories 20k and100k per state same fresh2MB TT profile, independent exact board digest/legal sets/replay, differences grouped. No training/data transfer."
+      },
+      "budget": "0 EUR bounded technical reference only",
+      "budget_eur": 0,
+      "data_gate": "Existing authorized own full game histories, diagnostic only and local raw. No training or new transfer, no normbig release.",
+      "run_id": "DOT-E043-20261225T1740Z",
+      "last_progress_utc": "2026-12-25T17:40:00Z",
+      "checkpoints": [
+        "E042 actual negative terminal. New aliasing paired actual state source prepared syntax only. Source selection from completed games, no outcome-based selection, no competing timing."
       ],
       "result_evidence": [],
       "stop_evidence": null,

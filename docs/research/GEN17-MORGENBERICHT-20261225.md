@@ -39,7 +39,7 @@ Rezepte: tools/gen17/elite-{a,b,q,b1000,h,f,b2500}.json. Partien: 13811 gepaarte
 
 ## 6. Geschwindigkeit (VERIFIED Knotenidentität; NPS vorläufig, unter Last)
 - PGO+LTO: MAX-A2 +11,9 %, x86-64-v3 +10,2 %; MAX-B x86-64-v3 +9,8 % (je gegen eigenen Normalbuild).
-- MAX-B technisch geprüft (CTest 12/12, Akkumulator-Parität, identische Suche). Stärke: RUNNING (Zeitkontroll-Test).
+- MAX-B technisch geprüft (CTest 12/12, Akkumulator-Parität, identische Suche). Stärke: INCONCLUSIVE (siehe Nachtrag).
 
 ## 7. Behobene Fehler
 Ergebnis-Maskierung bei reklamierbarem Remis; Daten-Audit-Schwelle für Suchlabels (dokumentiert ausgenommen); Sicherung abgeleiteter Netze (EMA/Epoche/Mittel).
@@ -57,11 +57,11 @@ Ergebnis-Maskierung bei reklamierbarem Remis; Daten-Audit-Schwelle für Suchlabe
 - MAX-A2-Profil mit Gen13, 10+0,1, 1 Thread, 64 MB: **3383 [95 % 3361 .. 3408]**, 600 Partien gegen Drofa 4.1.0, Cadie 2.1, Stash 33.0 (Referenzwerte dieser Engines). Gegen Stash 37.0 (stärker): 3402 [3360 .. 3443], 200 Partien. 0 Zeitüberschreitungen.
 - Die Unsicherheit der Referenzwerte selbst steckt nicht im Intervall. Kein CCRL-Anspruch.
 - Zum Vergleich: das klassisch gelabelte Forschungsnetz n8000-e8 erreichte unter gleichem Aufbau 2808.
-- MAX-B-Zeittest: erster Versuch nicht gelaufen (Fehler im Eröffnungsgenerator, behoben), läuft seit 07:37 MEZ.
+- MAX-B-Zeittest: erster Versuch nicht gelaufen (Fehler im Eröffnungsgenerator, behoben), Ergebnis (09:00 MEZ): **MAX-B gegen MAX-A2, beide PGO+LTO, 4+0,04, 1.200 Partien: -0,6 [-11,4, +10,2]**. Kein belegter Spielstärkegewinn; MAX-B wird nicht übernommen.
 
 ## Läuft / geplant
-- RUNNING: MAX-B gegen MAX-A2 (4+0,04, bis 1.200 Partien).
-- PLANNED: Pfad-Digests aller Match-PGNs für Ram (nach dem Zeitkontroll-Test, um ihn nicht zu stören).
+- Alle Testketten beendet.
+- DONE: Pfad-Digests der Match-Partien in docs/holdout/20261225-paths.
 
 ## 10. Empfehlung für die nächsten vier Tage
 1. Lehrer verbessern statt nur mehr Zeilen: tiefere Labels (80k–160k) auf 250k–500k, gegen 20k bei gleichem Rechenaufwand.

@@ -1,0 +1,25 @@
+{
+ "version": "bt-canon-1",
+ "digest": "first 8 bytes of SHA-256(canonical key25), little-endian u64, sorted ascending",
+ "coverage": "PARTIAL: matches of this session only; local holdouts missing",
+ "sets": {
+  "gen17-screen-games.u64": {
+   "canonical_positions": 3118568,
+   "games": 27408,
+   "files": 52,
+   "sha256": "3c9d97ed671e52fd9df84a92cdab69ce5b6a7aa55ad7c616ae90ecb9557cf716"
+  },
+  "gen13-calibration-games.u64": {
+   "canonical_positions": 106075,
+   "games": 800,
+   "files": 4,
+   "sha256": "d4c901213b15bd7570b2df2f80155096a9fa0f142c28d11bb818080125eab030"
+  },
+  "maxb-games.u64": {
+   "canonical_positions": 157835,
+   "games": 1196,
+   "files": 1,
+   "sha256": "49c37f0268290ed31aa522c9b3ead78f0356f1bbcf3790974c1c42941db30e6b"
+  }
+ }
+}

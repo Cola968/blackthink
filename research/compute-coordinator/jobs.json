@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 35,
-  "updated_utc": "2026-12-25T14:19:00Z",
+  "revision": 36,
+  "updated_utc": "2026-12-25T14:27:17Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1116,6 +1116,62 @@
       ],
       "stop_evidence": null,
       "reservation": "Blocked; not an authorized assignment."
+    },
+    {
+      "id": "BT-E-006",
+      "task": "Max independent multi-track strength campaign: shared Dot Cloud CPU, five bounded workers",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "tracks": [
+          {
+            "id": "E001-search",
+            "actual": "StrongSingular bounded double extension; 64 unique pairs 30k-node screen, 3 workers max",
+            "cpu": 3
+          },
+          {
+            "id": "E001-speed",
+            "actual": "gprof single-thread Gen13 cpu profile; TT probe 30.27%, score_moves 7.07%; exact continuation-row hoisting, gated NPS after shared load stops",
+            "cpu": 1
+          },
+          {
+            "id": "E001-endgame",
+            "actual": "draw-only exact own KPK recognizer technical + fixed-node screen; one worker",
+            "cpu": 1
+          },
+          {
+            "id": "E001-nnue",
+            "actual": "read-only game-disjoint cross-cohort phase normalization; no train until gate",
+            "cpu": 1
+          },
+          {
+            "id": "E001-loss",
+            "actual": "real unique baseline loss PGN deeper own-engine diagnostic; one worker",
+            "cpu": 1
+          }
+        ],
+        "cpu_slots": 7,
+        "build": "stagger or <=2 jobs, no wall speed tests with concurrent load",
+        "exclusive_timing": "Only after agents report stopped, no concurrent Dot load; separate source branches."
+      },
+      "budget": "0 EUR, bounded fixed node screens, actual stop and evidence, no blind repeats",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Only existing private Gen13 and unsealed research data, no training or new data transfers without actual gate and permission; no protected/foreign weights",
+      "run_id": "DOT-E001-20261225T1423Z",
+      "last_progress_utc": "2026-12-25T14:27:17Z",
+      "checkpoints": [
+        "Source branch inventory enumerated 339 branches, old features/evidence being reconciled. Dot visible 9 logical CPUs, 9.7GiB RAM 13GiB free disk, no dedicated CPU quota guarantee. Actual StrongSingular 7/7 regressions, 16/16 OFF parity and 64 unique paired 30k screen running; actual gprof 36M nodes profiled. Other agents implementing/diagnosing concurrently bounded."
+      ],
+      "result_evidence": [
+        "Max direct task 15:23 MEZ; latest Claude #8068221905, prior A019 #8068543705; no duplicates."
+      ],
+      "stop_evidence": null,
+      "reservation": "One real shared machine, five bounded independent subtasks; not five pretend machines. No reassignment before actual terminal evidence."
     }
   ]
 }

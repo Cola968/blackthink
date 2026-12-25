@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 50,
-  "updated_utc": "2026-12-25T15:35:10Z",
+  "revision": 51,
+  "updated_utc": "2026-12-25T15:37:40Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1455,7 +1455,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1466,9 +1466,37 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
       "run_id": "DOT-E016-20261225T1535Z",
-      "last_progress_utc": "2026-12-25T15:35:10Z",
+      "last_progress_utc": "2026-12-25T15:37:40Z",
       "checkpoints": [
-        "E015 actual terminal; prior sparse NMP verification fixed selected errors without Elo gain, new hypothesis extra reduction only where original verification already mandatory and unchanged."
+        "E015 actual terminal; prior sparse NMP verification fixed selected errors without Elo gain, new hypothesis extra reduction only where original verification already mandatory and unchanged.",
+        "Actual 7/7 full normal tests, synthetic constexpr gate boundaries,24/24 real Gen13 OFF50k parity twice, genuine Gen13 UCI smoke e2e4 exit0. 24x200k per arm:145 extra/4.8M nodes,29 fail-highs all original verification passes,0 rejection/abort,0 differing best,1 differing score. Same24 deeper sensitivity1M each:3611 extra/24M (0.0150%),1750 failhigh all verified,0 reject/abort,2 differing best,13 different scores; mean completed depths opening15.125→14.75 mid15.75→15.625 end17→17. No robust depth/strength gain; no blind match, archive."
+      ],
+      "result_evidence": [
+        "Private 408957d74e5db6591ee9c9445f2f57b4e756c9e7 20/20 exact, archive SHAa7f31ec53b13bec4a373576e58386f2fe90589f7dff9664d9f0265f2497fb0d3, report 011400de379574d2c9efa054f17ab02f77c531d5799e6faacdedb0dba02b85e6, deeper23029b2aed94f45d931c6a25917451fd47f2ac1be6a8ef13d16625ccdd8e9ea4."
+      ],
+      "stop_evidence": "Actual cost session23965 and deeper43289 exit0, UCI smoke exit0. All archived. No heavy Dot workload active.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-017",
+      "task": "Actual Gen13 tactical quiet-check history-pruning exemption activation",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "Prior own default-off HistPruneCheck prototype seeded fixture proves exact quiet-check exemption; earlier unseeded classical single fixture 0 candidates. Main MAX Gen13 HistPrune=1 actual history learns; current history gate can discard quiet checks even when other pruning guards exempt them. Genuine deeper activation screen first, no tuning threshold.",
+        "screen": "7 regression suites including actual seeded gate,24 real Default OFF 50k parity,24 same technical FENs 1M actual nodes/arm with real candidate/probe/exemption counts. If zero/tiny activation no match; if plausible screen fresh 64 paired actual Gen13 later."
+      },
+      "budget": "0 EUR bounded technical build and48M total activation nodes",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
+      "run_id": "DOT-E017-20261225T1537Z",
+      "last_progress_utc": "2026-12-25T15:37:40Z",
+      "checkpoints": [
+        "E016 actual complete, no active Dot test. Prior own exact history-check prototype exists; unseeded classical no activation, no actual Gen13 deeper screen found. No retune or duplicated result."
       ],
       "result_evidence": [],
       "stop_evidence": null,

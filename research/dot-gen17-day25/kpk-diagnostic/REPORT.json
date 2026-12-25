@@ -1,0 +1,87 @@
+{
+  "contrasts_oracle_move_loss": {
+    "160000-40000": {
+      "delta_pp": 0.0,
+      "paired95": [
+        0.0,
+        0.0
+      ]
+    },
+    "400000-160000": {
+      "delta_pp": 0.0,
+      "paired95": [
+        0.0,
+        0.0
+      ]
+    },
+    "400000-40000": {
+      "delta_pp": 0.0,
+      "paired95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "design_sha256": "9f2dd6de49b1d56ec62e4c6c690ba208578a07f47120ad86394d60028c975ef4",
+  "files": {
+    "DESIGN.json": "9f2dd6de49b1d56ec62e4c6c690ba208578a07f47120ad86394d60028c975ef4",
+    "FROZEN-COHORT.jsonl": "5aafadd7091b777cef6de5c61fd014c2f5c8a5df4b01bf461b8f253879dd2c36",
+    "ORACLE-TECHNICAL-ROWS.jsonl": "070f7ae3a1a2a39cb59e5646fff5721f34f9a945a999207d3c05299339747403",
+    "RAW-160000.jsonl": "36bfac9486f8c5ed6c0b2350861b620ea18c857927ab702f7ba3f80860e39f68",
+    "RAW-40000.jsonl": "15e8db5b4a5581579ab2f539d09066b0d711cf368fd37ee16306be305f19b5d3",
+    "RAW-400000.jsonl": "7c8a2dfedb891ab8510d52a6e6361008b726f99101c29d49cdc8ad29ad550dc2",
+    "audit.py": "65f5622ea31a46ee79707e4fe087d44c42a2f56974994f03d66f1b2fc9321f82",
+    "kpk": "c45be038053e5c523909add286f8eed312c26a86018f6dea9df52cd1cbe50623",
+    "kpk.cpp": "248e38472a0e8e5d9904ba7852ba6fa82afa660a1bab93492e1b0e0b7f2ccd76",
+    "table.bin": "fbfefcfc97cef31eef95c331ddcadc54a9bc163173842482344946348ae0efe2"
+  },
+  "limitations": "Theoretical KPK ignoring fifty-move/repetition; halfmove<=10 and real histories are used for engine calls, but oracle does not account for claim history. No fremde weights/labels, no conversions to train pack. CP thresholds diagnostic only; WDL-preserving move is not proof of optimal distance or general engine strength.",
+  "metrics": {
+    "160000": {
+      "actual_nodes": 11040000,
+      "counts": {
+        "draw_abs_atleast_100": 12,
+        "draw_abs_atleast_200": 10,
+        "draw_abs_atleast_25": 12,
+        "draw_abs_atleast_50": 12,
+        "exact": 69,
+        "oracle_draw": 64,
+        "oracle_win": 5
+      },
+      "median_abs_cp_draws": 0.0,
+      "median_cp_wins": 1189.0
+    },
+    "40000": {
+      "actual_nodes": 2760000,
+      "counts": {
+        "draw_abs_atleast_100": 18,
+        "draw_abs_atleast_200": 14,
+        "draw_abs_atleast_25": 18,
+        "draw_abs_atleast_50": 18,
+        "exact": 69,
+        "oracle_draw": 64,
+        "oracle_win": 5,
+        "win_below_500": 1
+      },
+      "median_abs_cp_draws": 0.0,
+      "median_cp_wins": 859.0
+    },
+    "400000": {
+      "actual_nodes": 27551922,
+      "counts": {
+        "draw_abs_atleast_100": 9,
+        "draw_abs_atleast_200": 6,
+        "draw_abs_atleast_25": 9,
+        "draw_abs_atleast_50": 9,
+        "exact": 68,
+        "oracle_draw": 64,
+        "oracle_win": 5
+      },
+      "median_abs_cp_draws": 0.0,
+      "median_cp_wins": 1243.0
+    }
+  },
+  "n": 69,
+  "status": "TECHNICAL_OBJECTIVE_KPK_WDL_DIAGNOSTIC_NO_TRAINING",
+  "training_authorized": false
+}

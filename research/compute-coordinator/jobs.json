@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 78,
-  "updated_utc": "2026-12-25T17:34:45Z",
+  "revision": 79,
+  "updated_utc": "2026-12-25T17:37:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2209,7 +2209,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "frozen_sha256": "eba42b5248de73044436a2c98ca3732a5ba218826989e0b19e5a760c8af0767b",
@@ -2220,9 +2220,40 @@
       "budget_eur": 0,
       "data_gate": "Existing actual own E036 source/probe receipts, no new label/model/transfer",
       "run_id": "DOT-E041-20261225T1734Z",
-      "last_progress_utc": "2026-12-25T17:34:45Z",
+      "last_progress_utc": "2026-12-25T17:37:00Z",
       "checkpoints": [
-        "E036 actual local data saved, new source index/receipt verifier prepared syntax-only. Normbig separate BLOCK; Claude night13 source confirmed hold."
+        "E036 actual local data saved, new source index/receipt verifier prepared syntax-only. Normbig separate BLOCK; Claude night13 source confirmed hold.",
+        "Actual all 9216 original source row indices found and bound by exact historical reports/row/game SHA, exact game prefix and canonical replay, all 6 worker panels/20k each A/C actual label output, exact nodes368640000. Producer manifest executable/lib/pinned source/net/hash/profile/flags and ordered source/output hashes per part;7 cache-match contract checks. Actual own observed E036 only, no historical normbig proof. Aggregate only private, raw local."
+      ],
+      "result_evidence": [
+        "948d291870fc8400f52536d0f73cf2e033dfac58 (5/5 exact aggregate source/receipt)",
+        "PART-RECEIPTS SHA256 9dd8211dab1dd289b2de1f292eb844bb121a16d42e262f869dc4a65642100d27",
+        "producer manifestSHA7a7a7867d287d25a3b9dcbdfe907f9c502d22834b03d37d82681ba807aae1979",
+        "local SOURCE-INDEX-LOCAL SHA60beb2d3a89ff25d853f5aa0653959ce336c8d106ad1eebc9409871485585253"
+      ],
+      "stop_evidence": "Actual local seal receipts session21458 exit0, archive exact; no compute active.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-042",
+      "task": "Actual isolated near-root LowPlyHist move ordering screen on own Gen13",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "Existing default-off LowPlyHist separate ply0/1 quiet-move history may improve near-root ordering, unlike global extra cont4, low memory overhead. No actual direct Gen13 evidence located. Same MAX profile only option0/1 counter probes/nonzero/updates, no changed formula.",
+        "screen": "7 regressions,24 actual Original/OFF50k parity;64 fresh known excluded paired openings incl E040 at10k actual SearchResult nodes each, equal1 thread/64MB,128 games, actual legal replay and probes/nonzero/updates. No adoption on weak uncertain result."
+      },
+      "budget": "0 EUR bounded technical search",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions, no labels/training",
+      "run_id": "DOT-E042-20261225T1737Z",
+      "last_progress_utc": "2026-12-25T17:37:00Z",
+      "checkpoints": [
+        "Own source prepared; panel generation2530 exit0, 64 fresh FENs pre-result. E041 actual P0 local receipt complete. No duplicate Claude or competing heavy jobs."
       ],
       "result_evidence": [],
       "stop_evidence": null,

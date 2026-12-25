@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 39,
-  "updated_utc": "2026-12-25T14:46:30Z",
+  "revision": 40,
+  "updated_utc": "2026-12-25T14:50:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1217,6 +1217,56 @@
       ],
       "stop_evidence": "E007_EXIT=0 and MATCH CHILDREN ALL EXIT 0 actual logs, process listing empty of match children; archive committed and pushed at 14:44Z, Codespace stopped confirmed in GitHub UI. Dot validation session82224 exited, actual report complete. No remaining Codespace running charge.",
       "reservation": "Start pending actual run log; no duplicate, Codespace hard cost stop confirmed."
+    },
+    {
+      "id": "BT-E-008",
+      "task": "Independent direct teacher-to-Gen13 target-space phase shrinkage and Razor TT-probe cost screen",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "actual": "diagnostic on unchanged MAX-A2/Gen13, 512/704 cohorts direct fit and reciprocal confirmation, 24 technical FENs 200k actual nodes each with counter-only instrumentation"
+      },
+      "budget": "0 EUR bounded diagnostics only",
+      "budget_eur": 0,
+      "data_gate": "Existing unsealed diagnostic cohorts only, no training or new data transfers",
+      "run_id": "DOT-E008-20261225T1446Z",
+      "last_progress_utc": "2026-12-25T14:50:00Z",
+      "checkpoints": [
+        "24/24 real search parity 4.8M nodes, 84233 of4798888 TT probes Razor→QS, estimated 0.52% CPU proxy, no code optimization. Direct shrinkage sigmoid-MSE smaller than fixed but suppresses tactical-tail magnitudes; no adoption."
+      ],
+      "result_evidence": [
+        "#8069115090, ebfe261596db8af6c93ad4bb319ae3616374b9f7 14/14 private exact readbacks; both raw report hashes in #57"
+      ],
+      "stop_evidence": "Actual sessions50541 and33834 exit0, no ongoing jobs, no training",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-009",
+      "task": "LTO-only optimization on pinned MAX-A2 with real Gen13, independent test",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "compiler": "same g++ -O3 -DNDEBUG -mavx2 -mbmi2 -pthread (no tuning other than -flto)",
+        "screen": "six distinct technical FENs 200k each exact parity then 12 disjoint FENs 2M nodes x ABBA+BAAB+AA, randomized block order per FEN, no concurrent CPU test",
+        "gate": "only larger time-controlled tests if meaningful reproducible NPS and parity, no elo claims from speed"
+      },
+      "budget": "0 EUR bounded 240M search nodes and compile",
+      "budget_eur": 0,
+      "data_gate": "Existing private Gen13 and unsealed technical search FENs only, no training or external transfers",
+      "run_id": "DOT-E009-20261225T1450Z",
+      "last_progress_utc": "2026-12-25T14:50:00Z",
+      "checkpoints": [
+        "Prior E006/E008 ended; Dot no match or benchmark process. Actual prior PGO branch is Windows, this LTO-only Linux comparison does not duplicate Claude NodeTM or normbig."
+      ],
+      "result_evidence": [],
+      "stop_evidence": null,
+      "private_only": true
     }
   ]
 }

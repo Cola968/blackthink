@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 120,
-  "updated_utc": "2026-12-25T20:11:43.543583+00:00",
+  "revision": 121,
+  "updated_utc": "2026-12-25T20:49:08.719060+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3519,6 +3519,30 @@
         "Private E080 receipt9502bbf46ba9c9fafb3d4f8f788166565e9765e3 exact readback; previous E079 private16829dad3ba9ccaf725d7c1506aaa820a1383919"
       ],
       "stop_evidence": "Actual provider UI stopped20:09:40Z, no changes, paid $0.00 usage blocked; no pinned build/parity/NPS/Elo result.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-081",
+      "task": "Actual R2 full historical conservative exclusion refreeze for overnight V3 normal/special",
+      "owner": "Ram/BT-AG07",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Root actual read-only audit exact R2 plus verify-only fix c2e099a3->90fa2c20; independent AG07 implementation compares canonical/path sets/array membership, complete proof and actual receipt required; no source games/labels/old E077 reuse. Owner overnight #8075735668 distinct normal and rare streams. Exclusive data lease after proof and V3 review. Known PC historical gaps still blocked."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Actual source proof only; no label/research release until source+independent gate, no historical/Champion",
+      "run_id": "DOT-E081-R2-REFREEZE-20261225T2046Z",
+      "last_progress_utc": "2026-12-25T20:49:08.719060+00:00",
+      "checkpoints": [
+        "Root actual session26264 since20:46:59Z exact R2 review SHA24205ff7e6821bf5fa3ae397a601b6ab93d639ba07a1e6075401d34182be4b0c; corrected verify-only private97a513ae1e6ac8b44b3874eb4528b2eb07fa5cc7 readback exact90fa2c20. Independent AG07 own actual session33222, 500 canonical parity checks, at20:49Z 21743 games2703815 plies. Proof pending. AG05 V3 wrapper private86bd1ec25b4ceb511bd9d1704dd956c50e5ff17f (3/3 tests), static review pass conditional actual proof; no generation."
+      ],
+      "result_evidence": [
+        "Root pending R2-REFREEZE-PROOF.json, independent pending proof; E045 separate audit 0 released due unresolved membership and historic missing refs."
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

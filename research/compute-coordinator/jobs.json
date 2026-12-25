@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 29,
-  "updated_utc": "2026-12-25T12:47:00Z",
+  "revision": 30,
+  "updated_utc": "2026-12-25T12:51:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -880,7 +880,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "trigger": "#8065201938 and A014 quantified rounding confound",
         "base_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
@@ -915,13 +915,20 @@
       "private_only": true,
       "data_gate": "Already available network/technical fixtures; no gated training, data generation, transfer or new external artifacts besides permitted private code/report",
       "run_id": "BT-A-016 lease-1247Z",
-      "last_progress_utc": "2026-12-25T12:47:00Z",
-      "checkpoints": [],
-      "result_evidence": [
-        "A014 #8066304234 identified 10cp MAE rounding confound"
+      "last_progress_utc": "2026-12-25T12:51:00Z",
+      "checkpoints": [
+        "Report SHA6bd3e4d23218d35ae0314571905a36b3dda5dfba4c796567f6a9e916888b23ec",
+        "Patch SHAe961c428354372817bbcaa328adea0f69783e72930b7a9be8b62697cc137ffad",
+        "Strip-debug identity object SHAbe5ede7c24f2bb9795266bc9c31cb521ee7293e2ceb1a137a516ae56b3452615"
       ],
-      "stop_evidence": null,
-      "reservation": "Dot exclusive during diagnostics, Claude B001 unaffected"
+      "result_evidence": [
+        "A014 #8066304234 identified 10cp MAE rounding confound",
+        "https://github.com/Cola968/blackthink/tree/33c381c41081d2a7e024112449f5159118783ca0/research/compute-coordinator/BT-A-016",
+        "#8066724009"
+      ],
+      "stop_evidence": "Actual build63803 exit0, initial Python missing local chess import exit1; existing project dependency used, run86519 exit0; object-proof exit0. 12/12 exact remote readbacks; 5632 real exact static,3072 synthetic edge,7 regressions,24 OFF-search parity with 120k nodes each, zero mismatch. No transformed search or matches, no training.",
+      "reservation": "Dot exclusive during diagnostics, Claude B001 unaffected",
+      "outcome": "Pure fixed-mode affine runtime untruncated NNUE output isolated; 4 BNN identity static byte equal, OFF strip-debug identical/exact instructions and relocations, real affine max1cp pretrunc vs postinteger only. No quantized BNN changes, no new trainer, no Elo/strength result."
     }
   ]
 }

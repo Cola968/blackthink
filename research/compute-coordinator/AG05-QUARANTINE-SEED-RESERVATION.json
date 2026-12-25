@@ -1,0 +1,16 @@
+{
+  "schema": "AG05_DIFF_QUARANTINE_ROOT_SEED_RESERVATION_V1",
+  "run": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+  "registry_artifact_path": "day25-expansion/coordinator/r143next.json",
+  "registry_artifact_sha256": "9957a948e8287f4b3fbc7c0d3c1eb26c14082d05da54ed95d06519b6b11dfd04",
+  "registry_commit_sha": "e583af29585942659b25d7ec00dd000704218e92",
+  "registry_revision": 143,
+  "reservation_job_id": "BT-E-104",
+  "seed_start": 2600950000,
+  "seed_end_exclusive": 2600956000,
+  "reviewed_by": "Ram Dotman",
+  "no_overlap_confirmed": true,
+  "scope": "DRAFT_ONLY_RAW_QUARANTINE",
+  "source_generation_authorized": false,
+  "original_pre_generation_contract_remains_blocked": true
+}

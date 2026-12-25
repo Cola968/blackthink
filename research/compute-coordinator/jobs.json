@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 94,
-  "updated_utc": "2026-12-25T18:37:58.050125+00:00",
+  "revision": 95,
+  "updated_utc": "2026-12-25T18:44:12.106036+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2543,7 +2543,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "owner_instruction": "#8073358449",
         "completely_new_seed_namespace": "2600150000-2600153599",
@@ -2555,12 +2555,13 @@
       "budget_eur": 0,
       "data_gate": "Fresh generation permitted, training only upon actual new-data contract audit PASS; no old data or raw transfers, no official/Champion claim",
       "run_id": "DOT-E050-FRESH-20261225T1824Z",
-      "last_progress_utc": "2026-12-25T18:37:58.050125+00:00",
+      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
       "checkpoints": [
         "Owner #8073358449 expressly requests distinct fresh pilot. Panel session78803 exit0 128+256 starts, 1152 suffix unique, 0 known hits/19,589,882 digests/366806 prior keys. Node SHA6c535e... timed52c2ed... E050 data session95103 actually started.",
         "Actual generation95103 exit0 3600 attempted,1335 full legal new games,531275983 game nodes,71881684 scout,80149804 teacher. 3584 frozen,73 joint rejects,3012 train+499 devval exact matched labels. Actual independent gate37115 exit0 in119s:201099 legal plies,19589882 known union zero, prior/test/split0, exact paired packs same IDs and only CP differs. FRESH_RESEARCH_ONLY_E050_PASS separate explicit new-data owner scope only, not V10/production/Champion. Actual CPU train67380 started, PIDs16/17 seed79 both arms,4 threads each, batch128, LR3e-5,4 epochs,23 steps/epoch, WDL0, exact Gen13 start, later seed83.",
         "Actual training67380 exit0, two seeds79/83 both matched2500/20000, each92 steps11776 exposures, no early stops, four actual BNN Q3 max.995-.999cp all16/16 engine parity. Distinct actual integer output biases 8/8 per model; other integer FT/affine arrays unchanged (not meaningful new feature learning). Exact BNN lossless Gen13 delta81 bytes changed each incl header, independent reconstructed byte parity; local 122327741B model+optimizer archive full readback after fixing closed-tar count-only check. Fixed-node session11773 running six paired contrasts; first seed79 control-vs-base64 pairs42W36D46L4 caps raw\u221210.86[-51.96,24.47], strict43 +4.04[-12.12,20.22].",
-        "Fixed-node session11773 exit0 768 actual games 6x64 paired starts, 2017620134 actual nodes,0 node overruns. Raw aggregated per contrast across disjoint seeds: control-vs-Gen13 256 games85W77D87L7 caps score49.61%; teacher-vs-Gen13 87W72D90L7 caps49.41%; teacher-vs-control 88W78D85L5 caps50.59%. Strict known full-path whole pair excl 150/164/146 games, scores50.33/49.70/49.66%; all per-seed CIs overlap0. Actual independent timed session71206 started, 32 independent pairs10+0.1 16 each seed teacher vs Gen13 exclusively (no other compute), per-game wallclock/receipt."
+        "Fixed-node session11773 exit0 768 actual games 6x64 paired starts, 2017620134 actual nodes,0 node overruns. Raw aggregated per contrast across disjoint seeds: control-vs-Gen13 256 games85W77D87L7 caps score49.61%; teacher-vs-Gen13 87W72D90L7 caps49.41%; teacher-vs-control 88W78D85L5 caps50.59%. Strict known full-path whole pair excl 150/164/146 games, scores50.33/49.70/49.66%; all per-seed CIs overlap0. Actual independent timed session71206 started, 32 independent pairs10+0.1 16 each seed teacher vs Gen13 exclusively (no other compute), per-game wallclock/receipt.",
+        "Actual independent time session71206 exit0 32 pairs64 games10+0.1, 27W13D24L,0 timeout/cap, raw+16.30[0,+38.15], strict25 pairs50 games23W6D21L +13.90[0,+34.86]. Both seeds positive point, no statistically confirmed gain. Actual wall280.0s, move elapsed1573.4s."
       ],
       "result_evidence": [
         "#8073379287",
@@ -2572,7 +2573,134 @@
         "private 9d627e8e12e09d4e6710c07cbb91dae1ec00101c 37/37 exact",
         "MODEL backup SHA569254735dd0caf5bee3f925d644e1c66f2f707ee9ceececeadeb82c7fea4c8c",
         "#8073549864 #8073579982",
-        "SCREEN SUMMARY SHAfb9122af470dcd89401d5a0329f321770401cee40e490abb7397e8ad2ad49a88"
+        "SCREEN SUMMARY SHAfb9122af470dcd89401d5a0329f321770401cee40e490abb7397e8ad2ad49a88",
+        "a9da1cc8d033712e3e7c29fb1abc73affa0f4f27 2/2 time reports exact",
+        "TIME SUMMARY SHAd523d19bbf91a9f078fe9001208cc35ae9f79bc906f5292ad3fb76c4663118c5"
+      ],
+      "stop_evidence": "Actual data95103/gate37115/train67380/fixed11773/time71206 exit0. E050 fulfilled. No active timed work.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-051",
+      "task": "Matched budget-only quantization-floor follow-up on previously authorized fresh E050 data",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "running",
+      "config": {
+        "scope": "Same actual fresh E050 gate and matched 3012/499, unchanged LR3e-5,batch128,Gen13 start,seeds79/83,16 epochs vs4, same early-stop patience2 and common epoch; no new data or historical gate change. E051 prospective separate unused time reserve indices16..79/144..207, no E050 test reuse."
+      },
+      "budget": "0 EUR existing authorized free resources only",
+      "budget_eur": 0,
+      "data_gate": "E050 fresh-only actual gate, no historical/Champion claim",
+      "run_id": "DOT-E051-GRID-20261225",
+      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "checkpoints": [
+        "Actual session92701 started after E050 time exited, no competing timing on Dot."
+      ],
+      "result_evidence": [
+        "E050 actual weight diff only b1, owner wants measurable improvement."
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-052",
+      "task": "HOME RETURN shared private manifest Windows test/build/dry-run and actual Linux validation",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "owner_instruction": "#8073631174",
+        "scope": "Pinned MAX-A2 source, exact Gen13 and E050 deltas, exact missing AVG3 identity, Windows PowerShell dry-run/build/UCI/optional fresh paired match; local CPU only, no PC wake, local temp/power policies preserved"
+      },
+      "budget": "0 EUR existing authorized free resources only",
+      "budget_eur": 0,
+      "data_gate": "No training or protected tests; Windows execution unverified, AVG3 missing",
+      "run_id": "DOT-E052-HOME-RETURN-20261225T1841Z",
+      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "checkpoints": [
+        "Actual 24/24 source pin dry-run, missing AVG3 BLOCK, Gen13+delta+restorer exact, Linux compare driver compiled; original Gen13 and4 reconstructed E050 actual UCI startpos legal d2d4, Windows not tested."
+      ],
+      "result_evidence": [
+        "990a9481f85be543f4ae8df1d975d8e695fd4dbf private 10/10 readbacks",
+        "manifestSHA56b3fe00e8819b27dfe0773ea2e8b91a4427d2ca7c31e23ef473b9492dcec853",
+        "dry-runSHA92693af6210170671c371cd245631250fc609b80665154070d663a2a4caba270"
+      ],
+      "stop_evidence": "Actual local dry run and UCI/compile exit0, no PC movement.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-053",
+      "task": "Codespaces independent HOME RETURN remote restore/build/UCI",
+      "owner": "Ram",
+      "machine": "GitHub Codespaces",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "owner_instruction": "#8073631174",
+        "scope": "Existing private 2vCPU8GB32GB space, free prior hard stop, current Dec net0/1.30299 two-core hours. Remote agent restoration/build, no raw data, stop after tests."
+      },
+      "budget": "0 EUR existing authorized free resources only",
+      "budget_eur": 0,
+      "data_gate": "Existing private code and BNN delta only",
+      "run_id": "CS-HOME-20261225T1841Z",
+      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "checkpoints": [
+        "Remote agent actual terminal reopened and4 E050 restored SHA exact, detached source39f631b build started two cores, UCI next/stop."
+      ],
+      "result_evidence": [
+        "Actual authenticated Codespaces list/billing receipt; remote agent live progress."
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-A-024",
+      "task": "Kaggle private synthetic H768/H1024 independent GPU trainer/export microtest",
+      "owner": "Ram",
+      "machine": "Kaggle dual T4",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "owner_instruction": "#8073631174",
+        "scope": "Fresh private synthetic-only notebook, no input dataset, generic QAT/NPZ export/optimizer test, 32x256 each separate GPU, no real BNN or Elo claim, no denied copy or raw transfer."
+      },
+      "budget": "0 EUR existing authorized free resources only",
+      "budget_eur": 0,
+      "data_gate": "Synthetic data only, no real project data",
+      "run_id": "KAGGLE-SYNTH-WIDTH-20261225-A",
+      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "checkpoints": [
+        "Remote agent actual signed-in quota27h15/30h, private new version1 status Running GPU T4x2, no input attached; auto terminates."
+      ],
+      "result_evidence": [
+        "https://www.kaggle.com/code/maxsedel/private-synthetic-h768-h1024-gpu-smoke-20261225"
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-054",
+      "task": "CircleCI HOME RETURN regression access check",
+      "owner": "Ram",
+      "machine": "CircleCI",
+      "priority": "P1",
+      "status": "blocked",
+      "config": {
+        "scope": "Existing project/current free credits must be confirmed, no new connection"
+      },
+      "budget": "0 EUR existing authorized free resources only",
+      "budget_eur": 0,
+      "data_gate": "No current signed-in session or active connector",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "checkpoints": [
+        "Remote agent verified CircleCI app redirects to login, no active Composio connector; no verified free quota/project, no new login or job. Camber login too."
+      ],
+      "result_evidence": [
+        "Current browser login wall and connection status."
       ],
       "stop_evidence": null,
       "private_only": true

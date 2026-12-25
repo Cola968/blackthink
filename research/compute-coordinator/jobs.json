@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 158,
-  "updated_utc": "2026-12-25T23:52:27.209Z",
+  "revision": 159,
+  "updated_utc": "2026-12-25T23:56:57.796Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4448,6 +4448,40 @@
         "Actual producer exit0 receipt00f3b8a71d78ff475767b2395cbc8eaf5512055f0a801b73362dce4eb868160b,17 members/5600395 decoded bytes/unresolved0. Independent AG07 actual exit0 23:51:50Z exact all17 member-row equality including typed manifest, receipt ed6190baaf4c982c8d2dce5799fd648fb972bbc8d68062e66a115e3d52143ca8. No extraction/legal replay/source."
       ],
       "stop_evidence": "Both actual EXIT0, leases released, narrow byte proof only.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-114",
+      "task": "E104 next eight same-schema report-backed ZIP member-byte proofs",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "groups": 8,
+        "container_path_refs": 17,
+        "members": 196,
+        "decoded_bytes": 93672182,
+        "plan_sha256": "842201c73c1487199420f9c10e355b774839e44274ffdc630b7b556d96902455",
+        "runner_sha256": "da93f461c8d4f795073e8b40c369246d65184aa6589398a4ef452aa9296e5b94",
+        "decoded_cap": 134217728,
+        "receipt_cap_bytes": 262144,
+        "max_sec": 300,
+        "source_generation_authorized": false,
+        "raw_replay_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "8 earliest same-schema bound only, exact member stream no extraction or legal replay. No alias dedupe, role blanket/global/source/labels/train.",
+      "run_id": "ZIP_BATCH2_FIRST8_REPORT_BACKED_TYPED_GROUPS",
+      "last_progress_utc": "2026-12-25T23:56:57.796Z",
+      "checkpoints": [
+        "AG07 static review actual40370129aa3592ca5a98436af43e21886c762fc130d8396e98cd1b53ed942253, exact candidate order no skip,102 aliases/62 expected empty/24 source docs/8 manifest. Actual root lease1a0409989f5806a0ca93c78c26ba69363fe032a76b8d6c2183c1ab04088adc1e start23:56:29Z."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 23:56:30Z receipt ea4cf517b00e4f624cfbdc46946eb4c17b0ff81e7c9c906a446a9d2f637f848c,8 scopes/196 members/93672182 decoded bytes/unresolved0,wall0.606s; independent terminal pending."
+      ],
+      "stop_evidence": "Producer EXIT0, no active producer; independent pending.",
       "private_only": true
     }
   ]

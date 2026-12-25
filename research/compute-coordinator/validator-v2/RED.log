@@ -1,0 +1,76 @@
+======================================================================
+FAIL: test_active_budget_immutable (test_coordinator.Tests.test_active_budget_immutable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/coordinator-v2/test_coordinator.py", line 56, in test_active_budget_immutable
+    with self.assertRaises(ValueError):audit_transition(a,b)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_active_config_immutable (test_coordinator.Tests.test_active_config_immutable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/coordinator-v2/test_coordinator.py", line 53, in test_active_config_immutable
+    with self.assertRaises(ValueError):audit_transition(a,b)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_active_gate_immutable (test_coordinator.Tests.test_active_gate_immutable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/coordinator-v2/test_coordinator.py", line 59, in test_active_gate_immutable
+    with self.assertRaises(ValueError):audit_transition(a,b)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_blank_run_id (test_coordinator.Tests.test_blank_run_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/coordinator-v2/test_coordinator.py", line 47, in test_blank_run_id
+    with self.assertRaises(ValueError):validate(reg(j))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_blank_stop_evidence (test_coordinator.Tests.test_blank_stop_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/coordinator-v2/test_coordinator.py", line 50, in test_blank_stop_evidence
+    with self.assertRaises(ValueError):validate(reg(j))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_completion_cannot_rewrite_planned_config (test_coordinator.Tests.test_completion_cannot_rewrite_planned_config)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/coordinator-v2/test_coordinator.py", line 62, in test_completion_cannot_rewrite_planned_config
+    with self.assertRaises(ValueError):audit_transition(a,b)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_duplicate_run_identity_different_machines (test_coordinator.Tests.test_duplicate_run_identity_different_machines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/coordinator-v2/test_coordinator.py", line 41, in test_duplicate_run_identity_different_machines
+    with self.assertRaises(ValueError):validate(reg(job('a','running','dot'),job('b','running','claude')))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_no_reuse_of_terminal_run_id (test_coordinator.Tests.test_no_reuse_of_terminal_run_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/coordinator-v2/test_coordinator.py", line 44, in test_no_reuse_of_terminal_run_id
+    with self.assertRaises(ValueError):validate(reg(j,job('b','running','claude')))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.001s
+
+FAILED (failures=8)

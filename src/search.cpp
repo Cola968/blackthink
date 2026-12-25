@@ -7,6 +7,7 @@
 #include "eval.hpp"
 #include "evaluator.hpp"
 #include "see.hpp"
+#include "fortress_draw.hpp"
 
 namespace bt {
 
@@ -293,7 +294,36 @@ static constexpr bool kRootHm = false;
 static constexpr bool kRootHm = true;
 #endif
 
-int Search::qsearch(int alpha, int beta, int ply, int known_check) {
+// Exact whole-position draw; no direct TT write, no reported best move. The
+// default-OFF callers short-circuit before reaching this function. Do not apply
+// to the root, root restrictions, mate-limited or any counterfactual search path.
+bool Search::try_wrong_bishop_draw(int ply, bool in_check, bool excluded_line,
+                                   [[maybe_unused]] bool qnode, int& score) {
+  if (!research::wrong_bishop_rook_pawn_draw(pos_, true)) return false;
+  if (!research::fortress_path_allows(ply, !limits_.searchmoves.empty(), limits_.mate > 0,
+                                     excluded_line, after_null_, excluded_)) {
+#ifdef BT_WRONG_BISHOP_DIAGNOSTICS
+    ++wrong_bishop_path_rejects_;
+#endif
+    return false;
+  }
+  // Retain genuine terminal precedence; qsearch may have skipped a stalemate
+  // probe under QStaleLazy. Do not count terminal draws as fortress events.
+  if (!has_legal_move(pos_, in_check)) {
+    score = in_check ? -VALUE_MATE + ply : 0;
+#ifdef BT_WRONG_BISHOP_DIAGNOSTICS
+    ++wrong_bishop_terminals_;
+#endif
+    return true;
+  }
+  score = 0;
+#ifdef BT_WRONG_BISHOP_DIAGNOSTICS
+  if (qnode) ++wrong_bishop_q_hits_; else ++wrong_bishop_main_hits_;
+#endif
+  return true;
+}
+
+int Search::qsearch(int alpha, int beta, int ply, int known_check, bool excluded_line) {
   ++nodes_;
   check_limits();
   if (stop) return 0;
@@ -316,6 +346,10 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     if (all.n == 0) return -VALUE_MATE + ply;
   } else if (!(params.qstale_lazy && pos_.has_non_pawn_material(pos_.side)) && !has_legal_move(pos_, in_check)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
+  if (params.wrong_bishop_rook_draw) {
+    int exact;
+    if (try_wrong_bishop_draw(ply, in_check, excluded_line, true, exact)) return exact;
+  }
 
   TTEntry e;
   Move tt_move;
@@ -369,7 +403,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     ev_.push(pos_, l.m[i]);
     pos_.make(l.m[i], u);
     keys_.push_back(pos_.key());
-    int s = -qsearch(-beta, -alpha, ply + 1);
+    int s = -qsearch(-beta, -alpha, ply + 1, -1, excluded_line);
     keys_.pop_back();
     pos_.unmake(l.m[i], u);
     ev_.pop();
@@ -454,7 +488,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   }
   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
   if (in_check && ply < MAX_PLY / 2) ++depth;  // check extension (bounded)
-  if (depth <= 0) return qsearch(alpha, beta, ply, in_check);
+  if (depth <= 0) return qsearch(alpha, beta, ply, in_check, excluded_line);
   ++nodes_;
   check_limits();
   if (stop) return 0;
@@ -474,6 +508,10 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   if ((!kRootHm || ply > 0) && pos_.halfmove >= 100)
     return in_check && !has_legal_move(pos_, in_check) ? -VALUE_MATE + ply : 0;
   const bool root_restricted = ply == 0 && !limits_.searchmoves.empty();
+  if (params.wrong_bishop_rook_draw) {
+    int exact;
+    if (try_wrong_bishop_draw(ply, in_check, excluded_line, false, exact)) return exact;
+  }
 
   // PV nodes (open window) take no hash cutoffs, so the principal variation stays intact.
   const bool pv_node = beta - alpha > 1;
@@ -565,7 +603,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   // Razoring: hopeless at the horizon -> confirm with quiescence search.
   if (params.razor && !has_excl && !pv_node && !in_check && ply > 0 && depth <= 2 && std::abs(alpha) < VALUE_MATE_BOUND &&
       static_eval + params.razor_margin * depth <= alpha) {
-    const int q = qsearch(alpha, alpha + 1, ply);
+    const int q = qsearch(alpha, alpha + 1, ply, -1, excluded_line || has_excl);
     if (stop) return 0;
     if (q <= alpha) return q;
   }
@@ -630,7 +668,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         ev_.push(pos_, m);
         pos_.make(m, u);
         keys_.push_back(pos_.key());
-        int v = -qsearch(-pcbeta, -pcbeta + 1, ply + 1);
+        int v = -qsearch(-pcbeta, -pcbeta + 1, ply + 1, -1, excluded_line || has_excl);
         if (v >= pcbeta && !stop) v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1, -1, excluded_line || has_excl);
         keys_.pop_back();
         pos_.unmake(m, u);
@@ -891,6 +929,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   nodes_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
+#ifdef BT_WRONG_BISHOP_DIAGNOSTICS
+  wrong_bishop_main_hits_ = wrong_bishop_q_hits_ = 0;
+  wrong_bishop_path_rejects_ = wrong_bishop_terminals_ = 0;
+#endif
   if (!helper_id_) tt.new_search();
 
   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).
@@ -1049,6 +1091,13 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];
   trace_info_ = {};
+#ifdef BT_WRONG_BISHOP_DIAGNOSTICS
+  if (info && params.wrong_bishop_rook_draw)
+    info("info string wrongbishop_draw main " + std::to_string(wrong_bishop_main_hits_) +
+         " q " + std::to_string(wrong_bishop_q_hits_) +
+         " rejected_path " + std::to_string(wrong_bishop_path_rejects_) +
+         " terminals " + std::to_string(wrong_bishop_terminals_));
+#endif
   return res;
 }
 }  // namespace bt

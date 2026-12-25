@@ -1,0 +1,66 @@
+{
+  "scope": "Mathematical quantized function identity when active channel and output weights+bias match, additional output weights zero. Does not imply time-search equivalence or speed gain.",
+  "result_sha256": "c9f5baebc10e1c12b5b1b120ceff53c7329936f7c233de27be7efb0f8c4f95a4",
+  "comparisons": [
+    {
+      "seed": 79,
+      "width": 768,
+      "base_grid_differences": {
+        "w0": 5,
+        "b0": 0,
+        "w1-stm": 0,
+        "w1-nstm": 0,
+        "b1": 0
+      },
+      "extra_output_nonzero": 0,
+      "active_channel_ft_bias_differences": 5,
+      "exact_integer_function_identity": false,
+      "q3": "actual export gates passed"
+    },
+    {
+      "seed": 79,
+      "width": 1024,
+      "base_grid_differences": {
+        "w0": 0,
+        "b0": 0,
+        "w1-stm": 0,
+        "w1-nstm": 0,
+        "b1": 0
+      },
+      "extra_output_nonzero": 0,
+      "active_channel_ft_bias_differences": 0,
+      "exact_integer_function_identity": true,
+      "q3": "actual export gates passed"
+    },
+    {
+      "seed": 83,
+      "width": 768,
+      "base_grid_differences": {
+        "w0": 0,
+        "b0": 0,
+        "w1-stm": 0,
+        "w1-nstm": 0,
+        "b1": 0
+      },
+      "extra_output_nonzero": 0,
+      "active_channel_ft_bias_differences": 0,
+      "exact_integer_function_identity": true,
+      "q3": "actual export gates passed"
+    },
+    {
+      "seed": 83,
+      "width": 1024,
+      "base_grid_differences": {
+        "w0": 0,
+        "b0": 0,
+        "w1-stm": 0,
+        "w1-nstm": 0,
+        "b1": 0
+      },
+      "extra_output_nonzero": 0,
+      "active_channel_ft_bias_differences": 0,
+      "exact_integer_function_identity": true,
+      "q3": "actual export gates passed"
+    }
+  ]
+}

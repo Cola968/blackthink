@@ -1,0 +1,60 @@
+{
+  "original_sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+  "scope": "Private research only",
+  "recipes": [
+    {
+      "seed": 79,
+      "width": 512,
+      "base": "original",
+      "delta": "seed79-H512.xor.gz",
+      "delta_sha256": "7805a10544cd4fa540d70590bab0824ed3589d1037167286c5c029f7a1c4a928",
+      "delta_bytes": 319515,
+      "bnn_sha256": "115f7843aabae08283dedf1f45fbddbe6b6b3b63a5fe0fc0434b08c332eb8624"
+    },
+    {
+      "seed": 79,
+      "width": 768,
+      "base": "seed79-H512-neutral-widen",
+      "delta": "seed79-H768.xor.gz",
+      "delta_sha256": "cd1f6672dac18775a8f086217e508a193c907f64c12dacd5592f7da311883b33",
+      "delta_bytes": 9311,
+      "bnn_sha256": "6be499f5ca91bea2b6529ecce19df644a55d2bea7cfbadae9dae4c23d1cb27cd"
+    },
+    {
+      "seed": 79,
+      "width": 1024,
+      "base": "seed79-H512-neutral-widen",
+      "delta": "seed79-H1024.xor.gz",
+      "delta_sha256": "0d86d29a11e1ad88764fe952278add92d58b0ebbf07bc7cc9c93648c55da032d",
+      "delta_bytes": 12287,
+      "bnn_sha256": "d157c1c74ce83cac8f7530a35a198667efcb99cbeeb11d566793f65ca9a7c2f4"
+    },
+    {
+      "seed": 83,
+      "width": 512,
+      "base": "seed79-H512",
+      "delta": "seed83-H512.xor.gz",
+      "delta_sha256": "a350599cbdce54c091f61f7f8e7310ba737bdffdabcd03c297a59502bbf35fd3",
+      "delta_bytes": 126073,
+      "bnn_sha256": "f8f770ca1784d5a62c3ca3a30596e84dbae6b7dc3beeb5b974d54b2acca97436"
+    },
+    {
+      "seed": 83,
+      "width": 768,
+      "base": "seed83-H512-neutral-widen",
+      "delta": "seed83-H768.xor.gz",
+      "delta_sha256": "aeaf24d62ed9e0501d727ea8afeb06c7763a6b6cb382d50436b1e99898fceafe",
+      "delta_bytes": 9230,
+      "bnn_sha256": "7525b389f36c57d864e0a7d2a25f9df3e1784bfeeb945a6821edb170d9a7b81b"
+    },
+    {
+      "seed": 83,
+      "width": 1024,
+      "base": "seed83-H512-neutral-widen",
+      "delta": "seed83-H1024.xor.gz",
+      "delta_sha256": "0d86d29a11e1ad88764fe952278add92d58b0ebbf07bc7cc9c93648c55da032d",
+      "delta_bytes": 12287,
+      "bnn_sha256": "c0752728dc4e976a3d565df1cbb153240260ed9e95d6466b5dfb7c338846093f"
+    }
+  ]
+}

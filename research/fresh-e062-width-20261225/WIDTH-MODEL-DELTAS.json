@@ -1,0 +1,66 @@
+{
+  "scope": "Research only; reproduce neutral bases from exact own A3 original; no raw data",
+  "original_A3_sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+  "results": [
+    {
+      "width": 512,
+      "seed": 79,
+      "base_sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+      "bnn_sha256": "115f7843aabae08283dedf1f45fbddbe6b6b3b63a5fe0fc0434b08c332eb8624",
+      "delta": "H512-seed79-epoch16.xor.gz",
+      "delta_sha256": "7805a10544cd4fa540d70590bab0824ed3589d1037167286c5c029f7a1c4a928",
+      "delta_bytes": 319515,
+      "exact_restore": true
+    },
+    {
+      "width": 768,
+      "seed": 79,
+      "base_sha256": "c0d66feb1e600f1db2d6283e25607148c4999f946453236ae15ae72cf52c2c1f",
+      "bnn_sha256": "6be499f5ca91bea2b6529ecce19df644a55d2bea7cfbadae9dae4c23d1cb27cd",
+      "delta": "H768-seed79-epoch16.xor.gz",
+      "delta_sha256": "4a32afcae31f830b349e70807f79fad27437f9cff861bb50629e775a4772d075",
+      "delta_bytes": 339431,
+      "exact_restore": true
+    },
+    {
+      "width": 1024,
+      "seed": 79,
+      "base_sha256": "eb2bdc96f7167d25caa12b4eebf5378d17b7ff00ef9fdbc249a946fe8daa7102",
+      "bnn_sha256": "d157c1c74ce83cac8f7530a35a198667efcb99cbeeb11d566793f65ca9a7c2f4",
+      "delta": "H1024-seed79-epoch16.xor.gz",
+      "delta_sha256": "c763986d60fd7b87f9de6d154be4931134a86252681cd287db0171644f024a95",
+      "delta_bytes": 353586,
+      "exact_restore": true
+    },
+    {
+      "width": 512,
+      "seed": 83,
+      "base_sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+      "bnn_sha256": "f8f770ca1784d5a62c3ca3a30596e84dbae6b7dc3beeb5b974d54b2acca97436",
+      "delta": "H512-seed83-epoch16.xor.gz",
+      "delta_sha256": "f966060a0c5c0fb3d645f0ebc53290feee628bee04b2adadfb7668ea03af3b69",
+      "delta_bytes": 316599,
+      "exact_restore": true
+    },
+    {
+      "width": 768,
+      "seed": 83,
+      "base_sha256": "c0d66feb1e600f1db2d6283e25607148c4999f946453236ae15ae72cf52c2c1f",
+      "bnn_sha256": "7525b389f36c57d864e0a7d2a25f9df3e1784bfeeb945a6821edb170d9a7b81b",
+      "delta": "H768-seed83-epoch16.xor.gz",
+      "delta_sha256": "7309efbe00c96c844cfe10ea4bde6bda81bb1120ed9abd0f7da88eb2fa5d095b",
+      "delta_bytes": 336345,
+      "exact_restore": true
+    },
+    {
+      "width": 1024,
+      "seed": 83,
+      "base_sha256": "eb2bdc96f7167d25caa12b4eebf5378d17b7ff00ef9fdbc249a946fe8daa7102",
+      "bnn_sha256": "c0752728dc4e976a3d565df1cbb153240260ed9e95d6466b5dfb7c338846093f",
+      "delta": "H1024-seed83-epoch16.xor.gz",
+      "delta_sha256": "60db317df1471bc66d493dfa9c2ba84128401bfbcda95ff498b0d44e02266553",
+      "delta_bytes": 350297,
+      "exact_restore": true
+    }
+  ]
+}

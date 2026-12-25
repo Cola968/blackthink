@@ -1,0 +1,13 @@
+{
+  "run_id": "DOT-AG02-REL-HEAD-FRESH-E070-20261225T1937Z",
+  "scope": "small isolated 32-feature research head fit; exact own Gen13 frozen; no engine integration, no BNN, no games",
+  "owner_gate": "exact FRESH80K-GATE f2c741c5085365c2d9d2206b5a3d78cbe5556b629103ca00feddee88bf692d5b",
+  "rows": {"train":2987,"dev":496,"dev200k_reference":493},
+  "arms": [20000,80000],
+  "labels": "CP clipped +/-1000 as actual matching E070 BTDATA records; WDL unknown and unused",
+  "recipe": "For each arm, r=teacher_cp-actual frozen integer Gen13 static; per output bucket remove arithmetic train-only residual mean. Form signed STM 32 relation features; fixed constraints mean_X_bucket*w=0 using SVD nullspace rank tolerance max(shape)*max_singular*machine_eps. Ridge solve in nullspace: minimize mean squared residual error + lambda=0.25*sum(w_j^2) in cp units. No intercept, no phase/output bucket weights, no hyperparameter sweep. Export ties-to-even round(w*8) int16 little endian; require |wq|<=512, fail closed; actual C++ trunc-toward-zero and clamp +/-128cp. Evaluate uncentered inference head exactly (projection only during fit), no inference bucket offset.",
+  "train_cv": "5 folds disjoint by game, SHA256('AG02-FOLD-V1:'+game_id) low 64bits mod 5; each fit gets own train-only bucket means/nullspace; heldout predictions from its fold not involved in fit",
+  "dev_reference": "493 existing exact nonmate 200k same-Gen13 dev-only correlated labels, never fit. Report paired raw MAE and centered within-bucket residual MAE (dev centering for metric only), bootstrap by actual source game 2000 fixed seed",
+  "gate": "Both arms report actual C++ parity on all source rows, effect nonzero >=50/496 dev, MAE head contribution >=2cp after removing train bucket mean, paired OOF center-residual MAE no worse than zero and at least one improves >=0.25cp, dev same arm centered target MAE no worse than zero, dev200k centered MAE directional better in both arms (at least one >=0.25cp). If failed no match. Even if pass must await coordinator lease and independently frozen new panel; no Elo or Champion claim.",
+  "resources": "one CPU thread, <=32MiB new files, no raw export, no local PC, 0EUR"
+}

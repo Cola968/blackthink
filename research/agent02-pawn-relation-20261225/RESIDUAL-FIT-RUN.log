@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/day25-expansion/agent02-arch/fit_fresh_residual.py", line 98, in <module>
+    take=fold!=f;hold=~take;wq,rm,rk=fit(train['x'][take],train['bucket'][take],r[take])
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/972cfbcc380e/day25-expansion/agent02-arch/fit_fresh_residual.py", line 67, in fit
+    wq=np.rint(w*8).astype(int);assert np.max(np.abs(wq))<=512
+                                       ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

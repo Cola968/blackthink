@@ -1,0 +1,88 @@
+{
+  "actual_executable_sha256": "7ec446e60bc06de13224ccd92c160c67d72d2108a12f29945ad7459dccb7665c",
+  "contracts": {
+    "actual_games": 0,
+    "base_engine_unmodified": true,
+    "exact_key_cache_entries": 16,
+    "integer_grid_per_cp": 8,
+    "max_cp_residual": 128,
+    "production_format_change": false,
+    "projects_trained": 0,
+    "residual_default_off": true
+  },
+  "run_id": "DOT-AG02-ARCH-PROTOTYPE-20261225T1934Z",
+  "scope": "synthetic-only, no project data/weights, no Elo/NPS claim",
+  "seed": 202612251934,
+  "source_sha256": {
+    "oracle.py": "c9d678909d25bfc38a61adafe4aa474d37dda25cbdb1281a109dc7a33b54fcef",
+    "pawn_relation.hpp": "8fba1838904b3ca31fbc9f768f0721c1d2281e162289d5c25bb96616ad3204ef",
+    "prototype.cpp": "7c2aefa2fe0a2d0b3e2b6f37d387fc344bd25749f56c80c569cac752374ad9d5",
+    "test_prototype.py": "f54c02c52f7a1e67ebbcc032344cea3cc7a4ecbd72f14efd319753cea12972b2"
+  },
+  "synthetic_fit": {
+    "additive_control_features": 97,
+    "additive_heldout_mae_cp": 10.159506571758076,
+    "additive_matrix_rank": 95,
+    "analytic_max_round_error_bound_cp": 2.3125,
+    "caveat": "Synthetic target deliberately expressed by the head. This only tests capacity/learnability, not superiority over SCReLU or chess playing strength.",
+    "fixed_black_pawns": 4,
+    "fixed_white_pawns": 4,
+    "heldout": 1024,
+    "quantized_relation_heldout_mae_cp": 0.0,
+    "quantized_round_error_max_cp": 8.171241461241152e-14,
+    "relation_features": 32,
+    "relation_initial_gradient_nonzero": 29,
+    "relation_matrix_rank": 27,
+    "relation_nonzero_columns": 29,
+    "train": 3072
+  },
+  "tests": {
+    "actual_cache_hits": 2824,
+    "actual_cache_misses": 7720,
+    "actual_cache_replacements": 7704,
+    "color_rank_antisymmetry": 2500,
+    "default_disabled_no_cache": 10544,
+    "explicit_relation_difference_cp": 24,
+    "finite_difference_quartet_cp": [
+      12,
+      0,
+      0,
+      12
+    ],
+    "horizontal_mirror": 2500,
+    "invalid_rejected": 4,
+    "oracle_cpp_valid_pawn_masks": 10544,
+    "stm_sign_parity": 2500,
+    "synthetic_legal_move_histories": {
+      "black_promotion": {
+        "moves": 1,
+        "pawn_key_changes": 1
+      },
+      "castle": {
+        "moves": 2,
+        "pawn_key_changes": 0
+      },
+      "double_push_quiet_and_null": {
+        "moves": 5,
+        "pawn_key_changes": 2
+      },
+      "en_passant": {
+        "moves": 5,
+        "pawn_key_changes": 5
+      },
+      "pawn_capture": {
+        "moves": 3,
+        "pawn_key_changes": 3
+      },
+      "promotion": {
+        "moves": 1,
+        "pawn_key_changes": 1
+      },
+      "promotion_capture": {
+        "moves": 1,
+        "pawn_key_changes": 1
+      }
+    },
+    "zero_output_identity": 10544
+  }
+}

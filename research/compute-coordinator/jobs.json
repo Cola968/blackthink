@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 40,
-  "updated_utc": "2026-12-25T14:50:00Z",
+  "revision": 41,
+  "updated_utc": "2026-12-25T14:54:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1248,7 +1248,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1260,9 +1260,37 @@
       "budget_eur": 0,
       "data_gate": "Existing private Gen13 and unsealed technical search FENs only, no training or external transfers",
       "run_id": "DOT-E009-20261225T1450Z",
-      "last_progress_utc": "2026-12-25T14:50:00Z",
+      "last_progress_utc": "2026-12-25T14:54:30Z",
       "checkpoints": [
-        "Prior E006/E008 ended; Dot no match or benchmark process. Actual prior PGO branch is Windows, this LTO-only Linux comparison does not duplicate Claude NodeTM or normbig."
+        "Prior E006/E008 ended; Dot no match or benchmark process. Actual prior PGO branch is Windows, this LTO-only Linux comparison does not duplicate Claude NodeTM or normbig.",
+        "6/6 cheap screen and 120/120 timed 2M real searches, 240M nodes, exact parity. Within-FEN ABBA and BAAB and randomized AA block; CPU +1.61%[-2.21,+3.58], wall +1.51%[-2.30,+3.63]; AA median abs 6.70/7.08%, crossed order delta +3.03/+3.01pp. No proven speed gain. Actual LTO UCI binary and 7/7 regression + genuine Gen13 legal smoke, archive only."
+      ],
+      "result_evidence": [
+        "Private commit ad8243e6611dff2d8752f999793978b1ec6afdce 18/18 exact readback, LTO receipt SHA6250d2dbcf00ba615283ec836cba0447c613319fb00f6c5298806131c4ce0db0, UCI binary SHA374764dec1f8f3f767ded898a1da668917d8c70ca2cc90fbbc41e9fc9237e190."
+      ],
+      "stop_evidence": "Actual timing session78242 exit0, candidate UCI and tests session9810 exit0, legal actual Gen13 smoke exit0. No active heavy job.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-010",
+      "task": "FirstPickFuse exact first maximum candidate informed by staged picker tie counterexample",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "source_only": "compile default off; no stable partition; record first strict maximum while scores computed, swap exactly once as original; fallback on post-scoring ThreatOrdering",
+        "tests": "7 normal regressions, actual base/OFF/ON 96×50k across MAX, ThreatOrdering, BadCaptOrder=0, Cont4; then cost/timing screen only after passes"
+      },
+      "budget": "0 EUR bounded technical build/search parity; no timing claim without crossed isolated test",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training or new private data transfer",
+      "run_id": "DOT-E010-20261225T1454Z",
+      "last_progress_utc": "2026-12-25T14:54:30Z",
+      "checkpoints": [
+        "Previous staged implementation can differ under strict cross-band dominance: 556/864 synthetic permutations changed tie order, not actual historical match evidence; first-pick equivalence 864/864. Actual counterexample in 45e2971ba0e86cee3d9519af85b5a04bcd24ae9f; new candidate source prepared while E009 exclusive timing; timing and UCI test now stopped."
       ],
       "result_evidence": [],
       "stop_evidence": null,

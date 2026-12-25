@@ -1,0 +1,259 @@
+{
+  "arms": {
+    "79_20000": {
+      "bounds": [
+        {
+          "abs_fine_step_max": 1,
+          "coarse_residual_crossing_threshold": 0.25,
+          "negative_crossings_upper": 85,
+          "negative_residual_l1_mass": 21.157836417667568,
+          "new_QB": 128,
+          "positive_crossings_lower": 325,
+          "positive_fraction_lower": 0.7926829268292683,
+          "total_crossings_lower": 410
+        },
+        {
+          "abs_fine_step_max": 2,
+          "coarse_residual_crossing_threshold": 0.125,
+          "negative_crossings_upper": 170,
+          "negative_residual_l1_mass": 21.157836417667568,
+          "new_QB": 256,
+          "positive_crossings_lower": 3926,
+          "positive_fraction_lower": 0.95849609375,
+          "total_crossings_lower": 4096
+        }
+      ],
+      "coarse_integer_changes": 0,
+      "grid_residual": {
+        "max_abs": 0.4823765754699707,
+        "mean": 0.18252433025293158,
+        "mean_abs": 0.1876898176595887,
+        "p50": 0.18529629707336426,
+        "p95": 0.3584376573562622,
+        "rms": 0.2152278915315679,
+        "std": 0.11405224311184381
+      },
+      "plain_vs_integer_mean_abs_cp": 71.3820129595114,
+      "plain_vs_integer_signed_mean_cp": 71.3435137453314,
+      "qat_grid_vs_integer_max_cp": 0.9994027614593506
+    },
+    "79_40000": {
+      "bounds": [
+        {
+          "abs_fine_step_max": 1,
+          "coarse_residual_crossing_threshold": 0.25,
+          "negative_crossings_upper": 74,
+          "negative_residual_l1_mass": 18.360933322517667,
+          "new_QB": 128,
+          "positive_crossings_lower": 336,
+          "positive_fraction_lower": 0.8195121951219513,
+          "total_crossings_lower": 410
+        },
+        {
+          "abs_fine_step_max": 2,
+          "coarse_residual_crossing_threshold": 0.125,
+          "negative_crossings_upper": 147,
+          "negative_residual_l1_mass": 18.360933322517667,
+          "new_QB": 256,
+          "positive_crossings_lower": 3949,
+          "positive_fraction_lower": 0.964111328125,
+          "total_crossings_lower": 4096
+        }
+      ],
+      "coarse_integer_changes": 0,
+      "grid_residual": {
+        "max_abs": 0.48799800872802734,
+        "mean": 0.18693258355278175,
+        "mean_abs": 0.19141523328972454,
+        "p50": 0.1899404525756836,
+        "p95": 0.36166374683380126,
+        "rms": 0.2184803560468327,
+        "std": 0.11309233035282741
+      },
+      "plain_vs_integer_mean_abs_cp": 73.84620812388398,
+      "plain_vs_integer_signed_mean_cp": 73.82949036100986,
+      "qat_grid_vs_integer_max_cp": 1.0000343322753906
+    },
+    "83_20000": {
+      "bounds": [
+        {
+          "abs_fine_step_max": 1,
+          "coarse_residual_crossing_threshold": 0.25,
+          "negative_crossings_upper": 82,
+          "negative_residual_l1_mass": 20.25755614414811,
+          "new_QB": 128,
+          "positive_crossings_lower": 328,
+          "positive_fraction_lower": 0.8,
+          "total_crossings_lower": 410
+        },
+        {
+          "abs_fine_step_max": 2,
+          "coarse_residual_crossing_threshold": 0.125,
+          "negative_crossings_upper": 163,
+          "negative_residual_l1_mass": 20.25755614414811,
+          "new_QB": 256,
+          "positive_crossings_lower": 3933,
+          "positive_fraction_lower": 0.960205078125,
+          "total_crossings_lower": 4096
+        }
+      ],
+      "coarse_integer_changes": 0,
+      "grid_residual": {
+        "max_abs": 0.46864986419677734,
+        "mean": 0.1841133483923727,
+        "mean_abs": 0.1890590408103776,
+        "p50": 0.18540024757385254,
+        "p95": 0.3606574058532715,
+        "rms": 0.21667495877389448,
+        "std": 0.11423796524543695
+      },
+      "plain_vs_integer_mean_abs_cp": 71.67772657639232,
+      "plain_vs_integer_signed_mean_cp": 71.64092897828435,
+      "qat_grid_vs_integer_max_cp": 0.9994914531707764
+    },
+    "83_40000": {
+      "bounds": [
+        {
+          "abs_fine_step_max": 1,
+          "coarse_residual_crossing_threshold": 0.25,
+          "negative_crossings_upper": 72,
+          "negative_residual_l1_mass": 17.751489941962063,
+          "new_QB": 128,
+          "positive_crossings_lower": 338,
+          "positive_fraction_lower": 0.8243902439024391,
+          "total_crossings_lower": 410
+        },
+        {
+          "abs_fine_step_max": 2,
+          "coarse_residual_crossing_threshold": 0.125,
+          "negative_crossings_upper": 143,
+          "negative_residual_l1_mass": 17.751489941962063,
+          "new_QB": 256,
+          "positive_crossings_lower": 3953,
+          "positive_fraction_lower": 0.965087890625,
+          "total_crossings_lower": 4096
+        }
+      ],
+      "coarse_integer_changes": 0,
+      "grid_residual": {
+        "max_abs": 0.4643440246582031,
+        "mean": 0.18838502458856965,
+        "mean_abs": 0.19271888443768148,
+        "p50": 0.1904134750366211,
+        "p95": 0.36281960010528563,
+        "rms": 0.21957392356359753,
+        "std": 0.11279978022973532
+      },
+      "plain_vs_integer_mean_abs_cp": 74.11555676020537,
+      "plain_vs_integer_signed_mean_cp": 74.09595822510005,
+      "qat_grid_vs_integer_max_cp": 0.99957275390625
+    }
+  },
+  "decision": "DEFER QB128/QB256 format or training; already tested virtual inference E071, negative E058, no new position-specific evidence; no new run",
+  "pins": {
+    "day25-expansion/agent01-nnue/e081-night-h512/E096-DIAGNOSTIC-AGGREGATE.json": "864f5c647b59d576b452332513cb01ab55e956f4a2c6e67e0639f0ca8dd5b605",
+    "day25-expansion/agent06-research/QB128-VIRTUAL-INFERENCE.json": "2354d8e393a6086dad2b8628e30cac5057c2ab43f41d229a0503b5fd022ca337",
+    "day25-expansion/fresh-pilot/RESEARCH-ONLY-E058-SCREEN/SUMMARY.json": "f3330e898ae0e5178f8cda9bebcdb2d5a9bfd294773f8b8680a9c654350401b5"
+  },
+  "prior_AG06_virtual_reference_rows": 493,
+  "prior_AG06_virtual_rows": 496,
+  "prior_E058_match_screens": [
+    {
+      "contrast": "output2x-vs-Gen13",
+      "seed": 79,
+      "strict": {
+        "WDL": [
+          19,
+          7,
+          18
+        ],
+        "caps": 0,
+        "elo_conservative95": [
+          -47.67456308768343,
+          63.88033714700478
+        ],
+        "elo_mid": 7.897623278302837,
+        "games": 44,
+        "pairs": 22,
+        "score_interval95": [
+          0.4318181818181818,
+          0.5909090909090909
+        ],
+        "score_mid": 0.5113636363636364
+      }
+    },
+    {
+      "contrast": "output2x-vs-uniform",
+      "seed": 79,
+      "strict": {
+        "WDL": [
+          18,
+          11,
+          21
+        ],
+        "caps": 0,
+        "elo_conservative95": [
+          -70.43650362227247,
+          20.87120466602866
+        ],
+        "elo_mid": -20.871204666028646,
+        "games": 50,
+        "pairs": 25,
+        "score_interval95": [
+          0.4,
+          0.53
+        ],
+        "score_mid": 0.47
+      }
+    },
+    {
+      "contrast": "output2x-vs-Gen13",
+      "seed": 83,
+      "strict": {
+        "WDL": [
+          29,
+          11,
+          30
+        ],
+        "caps": 0,
+        "elo_conservative95": [
+          -39.88116527689062,
+          29.85344731876164
+        ],
+        "elo_mid": -4.963703192727961,
+        "games": 70,
+        "pairs": 35,
+        "score_interval95": [
+          0.44285714285714284,
+          0.5428571428571428
+        ],
+        "score_mid": 0.4928571428571429
+      }
+    },
+    {
+      "contrast": "output2x-vs-uniform",
+      "seed": 83,
+      "strict": {
+        "WDL": [
+          25,
+          8,
+          31
+        ],
+        "caps": 0,
+        "elo_conservative95": [
+          -65.92409945839687,
+          -10.86089841744591
+        ],
+        "elo_mid": -32.66801858052781,
+        "games": 64,
+        "pairs": 32,
+        "score_interval95": [
+          0.40625,
+          0.484375
+        ],
+        "score_mid": 0.453125
+      }
+    }
+  ],
+  "scope": "E096 summary-only deterministic bounds on hypothetical weight crossings, NO actual new fine export/eval or project tensors; old diagnostic not strength"
+}

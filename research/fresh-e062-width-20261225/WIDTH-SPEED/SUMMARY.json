@@ -1,0 +1,78 @@
+{
+  "scope": "Actual exclusive A3 width cost only; identical quantized function seed83; no playing strength claim",
+  "actual_nodes": 48000000,
+  "actual_searches": 48,
+  "full_parity": 6,
+  "results": [
+    {
+      "fen_index": 0,
+      "parity": true,
+      "768_cpu_ns_nps_percent": -41.74415771556655,
+      "1024_cpu_ns_nps_percent": -11.216137063914488,
+      "AA_cpu_ns_percent": 71.97109440008916,
+      "768_wall_ns_nps_percent": -42.890281946283395,
+      "1024_wall_ns_nps_percent": -11.167699440763734,
+      "AA_wall_ns_percent": 76.90972587065998
+    },
+    {
+      "fen_index": 1,
+      "parity": true,
+      "768_cpu_ns_nps_percent": 21.232662566474247,
+      "1024_cpu_ns_nps_percent": -8.323294418769667,
+      "AA_cpu_ns_percent": -1.829373638476306,
+      "768_wall_ns_nps_percent": 22.916485897472818,
+      "1024_wall_ns_nps_percent": -8.027208411572829,
+      "AA_wall_ns_percent": -1.873339210554259
+    },
+    {
+      "fen_index": 2,
+      "parity": true,
+      "768_cpu_ns_nps_percent": 19.45253735104022,
+      "1024_cpu_ns_nps_percent": -15.715168442172722,
+      "AA_cpu_ns_percent": -30.848856597503506,
+      "768_wall_ns_nps_percent": 20.712719395642544,
+      "1024_wall_ns_nps_percent": -16.41863296147299,
+      "AA_wall_ns_percent": -31.986478188142996
+    },
+    {
+      "fen_index": 3,
+      "parity": true,
+      "768_cpu_ns_nps_percent": -39.74713290937265,
+      "1024_cpu_ns_nps_percent": -17.1985180386238,
+      "AA_cpu_ns_percent": 49.73146443666192,
+      "768_wall_ns_nps_percent": -41.03514698385315,
+      "1024_wall_ns_nps_percent": -17.201167691029827,
+      "AA_wall_ns_percent": 54.34232465770068
+    },
+    {
+      "fen_index": 4,
+      "parity": true,
+      "768_cpu_ns_nps_percent": -13.643212243916292,
+      "1024_cpu_ns_nps_percent": -29.53218364074607,
+      "AA_cpu_ns_percent": 10.957706759961727,
+      "768_wall_ns_nps_percent": -13.65136627436241,
+      "1024_wall_ns_nps_percent": -31.72776446060136,
+      "AA_wall_ns_percent": 21.420953615607008
+    },
+    {
+      "fen_index": 5,
+      "parity": true,
+      "768_cpu_ns_nps_percent": -5.80001045417422,
+      "1024_cpu_ns_nps_percent": -12.496680275130679,
+      "AA_cpu_ns_percent": -0.00339394488143574,
+      "768_wall_ns_nps_percent": -7.080352661530542,
+      "1024_wall_ns_nps_percent": -12.495583678218114,
+      "AA_wall_ns_percent": -0.0164729885926862
+    }
+  ],
+  "median": {
+    "768_cpu_ns_nps_percent": -9.721611349045256,
+    "1024_cpu_ns_nps_percent": -14.1059243586517,
+    "AA_cpu_ns_percent": 5.4771564075401455,
+    "768_wall_ns_nps_percent": -10.365859467946475,
+    "1024_wall_ns_nps_percent": -14.457108319845553,
+    "AA_wall_ns_percent": 10.702240313507161
+  },
+  "raw_sha256": "444a0d768b013ed5cba934676809e555ee8f7d049f024809e7fbf256cb70f0fc",
+  "production_candidate": false
+}

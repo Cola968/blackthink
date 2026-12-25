@@ -19,6 +19,7 @@ std::string format_score(int s) {
 void Search::clear() {
   std::memset(history_, 0, sizeof(history_));
   std::fill(low_ply_history_.begin(), low_ply_history_.end(), std::int16_t(0));
+  std::fill(quiet_attack_history_.begin(), quiet_attack_history_.end(), std::int16_t(0));
   std::fill(pawn_history_.begin(), pawn_history_.end(), std::int16_t(0));
   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
   std::memset(corr_pawn_, 0, sizeof(corr_pawn_));
@@ -197,7 +198,7 @@ void Search::update_correction(int ply, int diff, int depth) {
     upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 
-void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
+void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move, detail::QuietAttackCache* attack_cache) const {
   // The pawn structure is constant for this move list. Compute its bucket only if a quiet move actually needs it.
   std::size_t pawn_base = 0;
   bool pawn_base_ready = false;
@@ -218,6 +219,15 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
     else {
       s = history_[pos_.side][m.from()][m.to()];
+      if (attack_cache && params.quiet_attack_context && !quiet_attack_history_.empty()) {
+        const int c = attack_cache->context(pos_, m);
+        const int residual = quiet_attack_history_[detail::quiet_attack_index(pos_.side, c, m)] / 4;
+        s += residual;
+#ifdef BT_AG03_QAC_DIAG
+        ++detail::quiet_attack_diag.probes[c];
+        if (residual != 0) ++detail::quiet_attack_diag.nonzero[c];
+#endif
+      }
       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
       if (params.low_ply_hist && ply < 2 && !low_ply_history_.empty()) {
         const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + m.from()) * 64) + m.to();
@@ -246,6 +256,10 @@ void Search::apply_params() {
     std::vector<std::int16_t>().swap(cont_);
   if (!params.low_ply_hist && !low_ply_history_.empty())
     std::vector<std::int16_t>().swap(low_ply_history_);
+  if (params.quiet_attack_context && quiet_attack_history_.empty())
+    quiet_attack_history_.assign(detail::QUIET_ATTACK_HISTORY_SIZE, 0);
+  else if (!params.quiet_attack_context && !quiet_attack_history_.empty())
+    std::vector<std::int16_t>().swap(quiet_attack_history_);
   if (!params.pawn_hist && !pawn_history_.empty())
     std::vector<std::int16_t>().swap(pawn_history_);
   const bool corr_cont2_active = params.corr_hist && params.corr_hist_mode == 0 && params.corr_cont2;
@@ -644,7 +658,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
-  score_moves(l, scores, ply, first);
+  detail::QuietAttackCache quiet_attack_cache;
+  score_moves(l, scores, ply, first, params.quiet_attack_context ? &quiet_attack_cache : nullptr);
   if (params.threat_ordering && threat_to_[ply] >= 0)
     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
 
@@ -837,6 +852,21 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
             } else {
               int& h = history_[pos_.side][m.from()][m.to()];
               h = std::min(h + depth * depth, 1 << 20);
+            }
+            // The child has been unmade; reuse exactly the parent-position cache.
+            // Match baseline cutoff/failed-quiet events, even for TT/killer quiets.
+            if (params.quiet_attack_context && !quiet_attack_history_.empty()) {
+              auto update_attack = [&](Move qm, int delta) {
+                const int c = quiet_attack_cache.context(pos_, qm);
+                auto& entry = quiet_attack_history_[detail::quiet_attack_index(pos_.side, c, qm)];
+                entry = std::int16_t(detail::bounded_history_update(entry, delta, HISTORY_MAX));
+#ifdef BT_AG03_QAC_DIAG
+                ++detail::quiet_attack_diag.updates[c];
+#endif
+              };
+              const int bonus = history_bonus(depth);
+              update_attack(m, bonus);
+              for (int q = 0; q < n_tried; ++q) update_attack(tried_quiets[q], -bonus);
             }
             if (params.low_ply_hist && ply < 2 && !low_ply_history_.empty()) {
               auto update_low = [&](Move lm, int delta) {

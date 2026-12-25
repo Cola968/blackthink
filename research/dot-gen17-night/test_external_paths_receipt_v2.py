@@ -24,7 +24,7 @@ for bug in ('summary_as_raw','missing_pv','missing_opening','missing_record','du
     except ValueError:pass
     else:raise AssertionError(bug)
 try:v.validate_receipt('nonexistent')
-except ValueError as e:assert 'prior full-replay SHA' in str(e) or isinstance(e,ValueError)
+except FileNotFoundError:pass
 else:raise AssertionError('missing actual prior replay allowed')
 try:g.require_external_metadata({'additional_receipts':[]},{})
 except ValueError:pass

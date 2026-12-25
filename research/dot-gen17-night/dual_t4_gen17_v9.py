@@ -3,7 +3,7 @@
 Refuses absent full available-path receipts; planning selftest runs no training."""
 import argparse,hashlib,json,os,pathlib,subprocess,sys,time
 import gen17_warmtrain_v9 as g
-V9='2980e5e71ece7d9c59b5e21402ad181af16f523db6179b1f385558a7e5067d27'
+V9='ca313058199d5706a2d0bd582bac9ca22b97376bf73f9ebab885a067eec1195d'
 STATIC_RESERVE='5c9b474b58e4c2070298f7042ac7ce71b0f35b9a79f21d082e57dad914981a50'
 N13='134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96'
 def need(ok,msg):

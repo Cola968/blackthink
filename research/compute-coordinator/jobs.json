@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 18,
-  "updated_utc": "2026-12-25T11:55:45Z",
+  "revision": 19,
+  "updated_utc": "2026-12-25T11:58:10Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -580,7 +580,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "running",
       "config": {
         "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "candidate_ref": "46d034e26abd55d5cb9bc61fc87293ffc8556acf",
@@ -594,10 +594,15 @@
       "private_only": true,
       "data_gate": "Own recovered Gen13 and previous technical fixtures only; no training or external transfer",
       "run_id": "BT-C-003 lease-1155Z",
-      "last_progress_utc": "2026-12-25T11:55:45Z",
-      "checkpoints": [],
+      "last_progress_utc": "2026-12-25T11:58:10Z",
+      "checkpoints": [
+        "Actual build session 92500 exit0 seven regression suites; candidate direct driver SHA c8d1262f695657827bf9da2745b12d660e77250140a5e662cef7ff8f8c551424",
+        "Dot session 23767 actual running; observed 52 completed exact parity rows",
+        "Initial fixture precheck failed before candidate runs because static file 36 distinct game IDs; augmented pre-existing 704 technical cohort, same predeclared targets, no new data"
+      ],
       "result_evidence": [
-        "#8046297107 composite MAX-B unrelated isolation; feature-results.csv DEFER_REAL_NNUE; candidate actual evaluator source SHA checked"
+        "#8046297107 composite MAX-B unrelated isolation; feature-results.csv DEFER_REAL_NNUE; candidate actual evaluator source SHA checked",
+        "Actual 7 fresh regressions passed, currently 52/108 parity rows observed"
       ],
       "stop_evidence": null,
       "reservation": "Dot exclusive during timed benchmark; Claude B001 separate untouched"

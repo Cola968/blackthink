@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 77,
-  "updated_utc": "2026-12-25T17:31:45Z",
+  "revision": 78,
+  "updated_utc": "2026-12-25T17:34:45Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1084,13 +1084,16 @@
       "private_only": true,
       "data_gate": "Existing own Gen13 net; no training",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T17:20:30Z",
+      "last_progress_utc": "2026-12-25T17:34:45Z",
       "checkpoints": [
-        "Claude #8071790537 reports night13 offset/scale fixed5k 786 pairs/seed active since17:02Z, about1h, training stage removed. No raw run telemetry independently mounted; do not interrupt or duplicate."
+        "Claude #8071790537 reports night13 offset/scale fixed5k 786 pairs/seed active since17:02Z, about1h, training stage removed. No raw run telemetry independently mounted; do not interrupt or duplicate.",
+        "Read actual Claude branch head 27b75f6e5c2ace3533fc3dfad1cdd8c7f9d02008, night13.sh blob fee169f9c25e0262fa112ea674bfded9b2677669 explicitly removes training stage and holds 2.5M until gate. Project memory 8b43d50d6add67b9e0f22df550fe2fb675b559c1 corroborates NodeTM timed confirmation not met. Host runtime still reported only; do not interrupt."
       ],
       "result_evidence": [
         "#8068221905 reported next plan, #8068543705 requests hold until prior stop",
-        "#8071790537 reported running night13"
+        "#8071790537 reported running night13",
+        "27b75f6e5c2ace3533fc3dfad1cdd8c7f9d02008 actual source no training stage",
+        "project memory8b43d50d6add67b9e0f22df550fe2fb675b559c1"
       ],
       "stop_evidence": null,
       "reservation": "Planned only, no evidence of acceptance/start; do not duplicate."
@@ -2176,7 +2179,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -2187,9 +2190,39 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
       "run_id": "DOT-E040-20261225T1731Z",
-      "last_progress_utc": "2026-12-25T17:31:45Z",
+      "last_progress_utc": "2026-12-25T17:34:45Z",
       "checkpoints": [
-        "Own source prepared; opening panel generation session55236 pre-result. P0 replacement complete; Claude A020 still reported running; no duplication."
+        "Own source prepared; opening panel generation session55236 pre-result. P0 replacement complete; Claude A020 still reported running; no duplication.",
+        "Actual 128 games 41W48D37L2 caps,0 overruns,187413952 real nodes,18940 legal played plies,128 unique paths. Midpoint +10.86[-27.20,+51.96], weak direction not demonstrated +20–50, no immediate time followup. ON372085815 probes,203869796 nonzero,10710618 updates, OFF0. 7 regressions,24 actual OFF50k parity exact."
+      ],
+      "result_evidence": [
+        "525a05c343e61a56e3a71ec2f5a9855409cf9242 (29/29 exact private blobs)",
+        "REPORT SHA256 e029f530aab5bd92b19f460816ff87b1605e170dfaaf8225e869bf2eeddc6649",
+        "archive SHA256 a57f0342bb51b749a07357a50ca0a96c974f3e863fb2b4633e07a9acc1e8422b"
+      ],
+      "stop_evidence": "Actual panel55236 and build/parity/match20396 exit0; archive exact. No active heavy compute.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-041",
+      "task": "P0 seal actual local E036 full provenance/part-receipt reproducible cache contract",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "frozen_sha256": "eba42b5248de73044436a2c98ca3732a5ba218826989e0b19e5a760c8af0767b",
+        "hypothesis": "A017 path-only resume hazard requires exact producer, row, ordered source and output binding. Produce actual immutable local receipts for E036 now from pinned original game and raw executed probes, not retroactive guesses for normbig.",
+        "screen": "Recheck actual E036 6 worker panels/output/exit, original source retained row index, original complete-game prefix, canonical digest and exact output A/B each 20k; prove typed source/producer executable/lib/source/net/flags + ordered input/output and actual nodes hashes, check cache reuse contract mismatched source/producer/raw/count/exit/nodes fails. All local raw, aggregate only to issue. No training release, no Claude data transfer."
+      },
+      "budget": "0 EUR read-only local computation and receipt",
+      "budget_eur": 0,
+      "data_gate": "Existing actual own E036 source/probe receipts, no new label/model/transfer",
+      "run_id": "DOT-E041-20261225T1734Z",
+      "last_progress_utc": "2026-12-25T17:34:45Z",
+      "checkpoints": [
+        "E036 actual local data saved, new source index/receipt verifier prepared syntax-only. Normbig separate BLOCK; Claude night13 source confirmed hold."
       ],
       "result_evidence": [],
       "stop_evidence": null,

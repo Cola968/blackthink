@@ -1,0 +1,38 @@
+{
+  "scope": "Research only portable E071 exact from original Gen13 BNN",
+  "original_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "recipes": [
+    {
+      "seed": 79,
+      "arm": 20000,
+      "bnn_sha256": "568be36cba9528fc1baeb3e4ebd1ed2943cc5a42c3537d38d8e90ddb563e7435",
+      "delta": "seed79-arm20000.xor.gz",
+      "delta_sha256": "c3cb4e59210c1511148d12fc21e9b61206328544d0ef04452ab1cd931a9b4a6f",
+      "delta_bytes": 62755
+    },
+    {
+      "seed": 79,
+      "arm": 80000,
+      "bnn_sha256": "a871ba4bd5ba072b9525d4b5910b57f2c34c92c7e8e9148eaac65b117d662d72",
+      "delta": "seed79-arm80000.xor.gz",
+      "delta_sha256": "da5250713116c9518d716a82313c472412c2a68e7bee905c17aaff39c5ae9fa4",
+      "delta_bytes": 63064
+    },
+    {
+      "seed": 83,
+      "arm": 20000,
+      "bnn_sha256": "5661c9fe7f071d55e674ff46ca43013d7d92404f5e320b5aaccd9c74b77c6673",
+      "delta": "seed83-arm20000.xor.gz",
+      "delta_sha256": "9342269d36ed357745d75f621957d042ed2c92e0ac83d91e3beae2896ffc49f0",
+      "delta_bytes": 62942
+    },
+    {
+      "seed": 83,
+      "arm": 80000,
+      "bnn_sha256": "12f9e7cb0a84a5e57d0e63671580e1ab72151527bfe2a21e5cef528dfd0b46f3",
+      "delta": "seed83-arm80000.xor.gz",
+      "delta_sha256": "12e433c623ceaa4790723f892a8ec2278c2db0d26e52560d9e45340516cb5ac6",
+      "delta_bytes": 63510
+    }
+  ]
+}

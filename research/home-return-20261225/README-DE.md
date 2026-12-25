@@ -32,7 +32,7 @@ Alle Belege sind privat im Manifest verlinkbar; E050-Delta/Restorer liegen im se
 
 ## Optional: E051-Budgetfolge
 
-Die vier E051-Netze stammen ausschließlich aus der separaten autorisierten frischen E050-Forschungsmenge, 16 statt4 Epochen (368 statt92 tatsächliche Steps, LR unverändert 3e-5). Integer-Featureänderungen sind jetzt tatsächlich vorhanden (34.191–35.616 FT-Werte je Modell), Outputmatrix weiterhin unverändert. Q3 bestanden; unabhängige Spielstärkebestätigung steht noch aus. Vier exakt wiederherstellbare BNNs (kompakte gzip-Deltas gegen dasselbe Gen13) und Reports unter `research/fresh-e051-20261225/`. Optional beim bewussten Windows-Smoke `-IncludeE051` ergänzen; **nicht** Standard oder Champion. Die separat bereitgestellten E051-Netze ersetzen AVG3 nicht. Die Remote-Receipts stehen in `REMOTE-RECEIPTS.json`: Codespaces tatsächlicher gepinnter Build/5 UCI, verifiziert gestoppt; Kaggle ausschließlich synthetische dual-T4-H768/H1024-Pipeline-Technik, kein Blackthink-BNN/Elo.
+Die vier E051-Netze stammen ausschließlich aus der separaten autorisierten frischen E050-Forschungsmenge, 16 statt4 Epochen (368 statt92 tatsächliche Steps, LR unverändert 3e-5). Integer-Featureänderungen sind jetzt tatsächlich vorhanden (34.191–35.616 FT-Werte je Modell), Outputmatrix weiterhin unverändert. Q3 bestanden; der abgeschlossene unabhängige Fixed-Node-Screen zeigte keinen bestätigten Gewinn (768 Partien). Vier exakt wiederherstellbare BNNs (kompakte gzip-Deltas gegen dasselbe Gen13) und Reports unter `research/fresh-e051-20261225/`. Optional beim bewussten Windows-Smoke `-IncludeE051` ergänzen; **nicht** Standard oder Champion. Die separat bereitgestellten E051-Netze ersetzen AVG3 nicht. Die Remote-Receipts stehen in `REMOTE-RECEIPTS.json`: Codespaces tatsächlicher gepinnter Build/5 UCI, verifiziert gestoppt; Kaggle ausschließlich synthetische dual-T4-H768/H1024-Pipeline-Technik, kein Blackthink-BNN/Elo.
 
 ### Nachtrag: zweite unabhängige Codespaces-Regression und E058
 
@@ -42,5 +42,31 @@ E058 w1-LR2× tatsächlich trainiert: 117/106 Integer-Outputmatrixwerte ändern 
 
 ### Aktuelle V3-Wide-Kompatibilität
 
-Der getrennte private Quellstand bd20510898f79f3e14fa7063b28bc2f1e5420fd4 wurde auf Dot lokal exakt gebaut: synthetische A3 H768/H1024, neutraler Start 16/16 parity, je32 Schritte mit Resume, gültiges V3/arch3/feature3 und Q3/C++ 16/16 PASS. **Kein echtes breites trainiertes Projektmodell und kein Elo-Beleg.** Codespaces Original V3-Regression6/7, alter nicht-mirrored v2/H1024-Test erwartet fälschlich gültige Datei. Separater test-only Patch TEST-ONLY-V2-WIDE-REJECTION.patch bewahrt H32/256/512-Parität und verlangt explizite Ablehnung von H768/H1024 v2-A2, gezielter CTest PASS. Keine Änderung des Loaders. Der originale MAX-A2-Home-Return-Build wird davon nicht verändert; v3 wide engine bleibt getrennt.
+Der getrennte private Quellstand bd20510898f79f3e14fa7063b28bc2f1e5420fd4 wurde auf Dot lokal exakt gebaut: synthetische A3 H768/H1024, neutraler Start 16/16 parity, je32 Schritte mit Resume, gültiges V3/arch3/feature3 und Q3/C++ 16/16 PASS. **Dieser synthetische Lauf war rein technisch; danach wurden echte breite Forschungsmodelle exportiert, siehe Nachtrag. Kein bestätigter Elo-Beleg.** Codespaces Original V3-Regression6/7, alter nicht-mirrored v2/H1024-Test erwartet fälschlich gültige Datei. Separater test-only Patch TEST-ONLY-V2-WIDE-REJECTION.patch bewahrt H32/256/512-Parität und verlangt explizite Ablehnung von H768/H1024 v2-A2, gezielter CTest PASS. Keine Änderung des Loaders. Der originale MAX-A2-Home-Return-Build wird davon nicht verändert; v3 wide engine bleibt getrennt.
 
+
+### Abschlussstand 20:33 MEZ: welche Versuche du **nicht** erneut ausführen musst
+
+- E062 H512/H768/H1024 (own A3-N7-A, nicht AVG3): 6 echte BNNs, 512 gepaarte Spiele, kein Gewinn. Drei breite Funktionen mathematisch identisch; H768/H1024 tendenziell langsamer. E064: 48M tatsächliche Knoten, starke A/A-VM-Schwankung, kein präziser Breitenkostenbeweis.
+- E065 unterschiedliche aktive Eingänge: Gradient vorhanden; trotz Float-Deltas kein neuer Integer-Ausgang (Quantisierungsgrenze). Keine weiteren Spiele.
+- E066 zusätzliche Output-Updates 2×: tatsächliche neue Funktion, 234/236 neue Integergewichte; **256 Spiele gegen H512 zeigen negative Punktwerte in beiden Seeds**, kein Zeit-Nachtest. 98% Zusatzfunktion durch Materialbucket-Mittelwert erklärbar. Niedrigerer Loss ist hier kein Elo-Beleg.
+- E068 Output-Projektion: gemeinsame Verschiebung reduziert; verbleibender echter positionsabhängiger Beitrag nicht groß genug für ein weiteres Spiel. E069 schmaler Gen13 mit bucketweise train-only Wahrscheinlichkeitsanker: keine Verbesserung gegen E051-20k-Kontrolle.
+- E070/E071: tatsächliche zusätzliche eigene 80k-Labels aus den exakt geprüften frischen Zugfolgen. 80k-Teacher liegt deutlich näher am Gen13-200k-Referenzproxy; **trotzdem kein besserer trainierter Kandidat im matched 20k/80k-Export-Gate**. Kein Spieltest, keine Wiederholung identischer/toter Funktionen.
+
+**Stand heute:** kein allgemein nachgewiesener Elo-Gewinn seit ausgeschaltetem PC; MAX-A2/Gen13 bleibt der exakt wiederherstellbare Vergleich. Die exakten AVG3-Dateien müssen lokal bereitgestellt werden. NodeTM bleibt Claudes eigener separater Bestätigungstest, keine Beförderung aus einem Zwischenstand. Normbig/E045 und Champion-Holdouts bleiben gesperrt.
+
+#### Optionale forensische Modellrekonstruktion (kein Standardtest, keine GPU)
+
+Nur wenn du einen der bereits verworfenen Forschungsversuche reproduzieren willst: Die folgenden Python-Restorer benötigen NumPy und die exakten privaten Originaldateien; sie laden nichts aus dem Internet. E062→E065→E066/E068 ist die vollständige BNN-Kette. Verifizierte SHA-Pfade im Manifest, Ordner vorher anlegen, keine vorhandenen Modelle überschreiben.
+
+```powershell
+$R = "C:\Blackthink\repro-research"
+python .\research\fresh-e062-width-20261225\portable_width_models.py --original "C:\Blackthink\n7a-mirror-seed1.bnn" --deltas .\research\fresh-e062-width-20261225\PORTABLE-GITHUB --out "$R\E062"
+python .\research\fresh-e065-active-width-20261225\portable_active_models.py --e062-dir "$R\E062" --deltas .\research\fresh-e065-active-width-20261225\PORTABLE-DELTAS --out "$R\E065"
+python .\research\fresh-e066-new-output-lr-20261225\portable_e066_models.py --e065-dir "$R\E065" --deltas .\research\fresh-e066-new-output-lr-20261225\PORTABLE-DELTAS --out "$R\E066"
+python .\research\fresh-e068-projected-output-20261225\portable_e068_models.py --e065-dir "$R\E065" --deltas .\research\fresh-e068-projected-output-20261225\PORTABLE-DELTAS --out "$R\E068"
+python .\research\fresh-e069-bucket-anchor-20261225\portable_e069_models.py --original "C:\Blackthink\gen13-c0.bnn" --deltas .\research\fresh-e069-bucket-anchor-20261225\PORTABLE-DELTAS --out "$R\E069"
+python .\research\fresh-e070-e071-depth-20261225\portable_e071_models.py --original "C:\Blackthink\gen13-c0.bnn" --deltas .\research\fresh-e070-e071-depth-20261225\PORTABLE-DELTAS --out "$R\E071"
+```
+
+Die A3-Wide-Modelle ausschließlich mit dem gepinnten, getrennten v3-Research-Loader testen. Die MAX-A2-Home-Return-Scripts aktivieren sie nicht. Die lokalen vollständigen Checkpoint-/Optimizer-Archive sind zusätzlich per SHA gesichert; auf GitHub liegen reproduzierbare BNN-Deltas, keine neue Rohdatenübertragung. Keine automatische Champion-/Windows-/GPU-Integration.

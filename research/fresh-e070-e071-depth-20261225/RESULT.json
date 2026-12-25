@@ -1,0 +1,157 @@
+{
+  "champion_approved": false,
+  "comparisons": [
+    {
+      "actual_dev_changed": 455,
+      "actual_dev_mae": 5.586693548387097,
+      "centered_ci": [
+        -0.5544298509307586,
+        0.781753018280373
+      ],
+      "centered_delta_80k_minus20k": 0.08022382584441913,
+      "raw_ci": [
+        -0.10103261918548542,
+        1.1907832479342657
+      ],
+      "raw_delta_80k_minus20k": 0.5436105476673428,
+      "seed": 79
+    },
+    {
+      "actual_dev_changed": 460,
+      "actual_dev_mae": 5.483870967741935,
+      "centered_ci": [
+        -0.47775146791379913,
+        0.8536115550162653
+      ],
+      "centered_delta_80k_minus20k": 0.1648769977729657,
+      "raw_ci": [
+        -0.0139861502606176,
+        1.2474897030938226
+      ],
+      "raw_delta_80k_minus20k": 0.5943204868154158,
+      "seed": 83
+    }
+  ],
+  "match_gate": false,
+  "official_rating_claim": false,
+  "plan_sha256": "7f99e8a0b47964b2faee210be2396945527bf131778f4bea145a4cd56caa651d",
+  "production_gate_approved": false,
+  "results": [
+    {
+      "arm": 20000,
+      "bnn": "seed79-arm20000/RESEARCH-ONLY-E071-Gen13-seed79-arm20000.bnn",
+      "bnn_sha256": "568be36cba9528fc1baeb3e4ebd1ed2943cc5a42c3537d38d8e90ddb563e7435",
+      "centered_200k_mae": 256.18076524193174,
+      "checkpoint_sha256": "d6fb59820262fce2e7a5e728dff2b90ad1b1a07d967bbf383ffe22d441e4766f",
+      "config_sha256": "1cb9bc437ac542e33b53627a5e6f68e55080d22cd45fdf9902ad6780cfb258df",
+      "dev_eval_changed_vs_Gen13": 487,
+      "dev_eval_mae_vs_Gen13": 20.697580645161292,
+      "engine_parity": {
+        "mismatches": 0,
+        "positions": 16
+      },
+      "exit": 0,
+      "integer_weight_changes": {
+        "b0": 185,
+        "b1": 8,
+        "w0": 35808,
+        "w1": 0
+      },
+      "q3_max_cp": 0.9996423721313477,
+      "raw_200k_mae": 236.96754563894524,
+      "seed": 79,
+      "step": 368,
+      "visits": 47104,
+      "wall_s": 16.63380955500179
+    },
+    {
+      "arm": 80000,
+      "bnn": "seed79-arm80000/RESEARCH-ONLY-E071-Gen13-seed79-arm80000.bnn",
+      "bnn_sha256": "a871ba4bd5ba072b9525d4b5910b57f2c34c92c7e8e9148eaac65b117d662d72",
+      "centered_200k_mae": 256.26098906777617,
+      "checkpoint_sha256": "876d403457ec7eb175e951b26d6297866e6851eaf09a3e9d28799ca41fc588e9",
+      "config_sha256": "408966a2467e3845d1841c973e110cbf03acf01e5cb217143d02eafdeebbe9cb",
+      "dev_eval_changed_vs_Gen13": 481,
+      "dev_eval_mae_vs_Gen13": 20.60282258064516,
+      "engine_parity": {
+        "mismatches": 0,
+        "positions": 16
+      },
+      "exit": 0,
+      "integer_weight_changes": {
+        "b0": 163,
+        "b1": 8,
+        "w0": 35972,
+        "w1": 0
+      },
+      "q3_max_cp": 0.9986190795898438,
+      "raw_200k_mae": 237.51115618661257,
+      "seed": 79,
+      "step": 368,
+      "visits": 47104,
+      "wall_s": 17.193131672989693
+    },
+    {
+      "arm": 20000,
+      "bnn": "seed83-arm20000/RESEARCH-ONLY-E071-Gen13-seed83-arm20000.bnn",
+      "bnn_sha256": "5661c9fe7f071d55e674ff46ca43013d7d92404f5e320b5aaccd9c74b77c6673",
+      "centered_200k_mae": 256.0589375287727,
+      "checkpoint_sha256": "312e736c1c5dfd322fbc48fa1ec9b633a3840dd07284f2559f80909f2d70602f",
+      "config_sha256": "54f6632212484d918a6f97e12bee10ba0f6a0e315962a37c9d413269a3e8d175",
+      "dev_eval_changed_vs_Gen13": 483,
+      "dev_eval_mae_vs_Gen13": 20.889112903225808,
+      "engine_parity": {
+        "mismatches": 0,
+        "positions": 16
+      },
+      "exit": 0,
+      "integer_weight_changes": {
+        "b0": 190,
+        "b1": 8,
+        "w0": 36081,
+        "w1": 0
+      },
+      "q3_max_cp": 0.9984889030456543,
+      "raw_200k_mae": 236.97160243407708,
+      "seed": 83,
+      "step": 368,
+      "visits": 47104,
+      "wall_s": 14.285073518010904
+    },
+    {
+      "arm": 80000,
+      "bnn": "seed83-arm80000/RESEARCH-ONLY-E071-Gen13-seed83-arm80000.bnn",
+      "bnn_sha256": "12f9e7cb0a84a5e57d0e63671580e1ab72151527bfe2a21e5cef528dfd0b46f3",
+      "centered_200k_mae": 256.2238145265456,
+      "checkpoint_sha256": "27e8b2e870c5b365b582cea723cc044caab6d1e83f213c01d1edf0b944cc2023",
+      "config_sha256": "92cdec2ae5ec7f7c7c8bc05eca3537554d0deb152146ed67bc77ade0571dea5d",
+      "dev_eval_changed_vs_Gen13": 486,
+      "dev_eval_mae_vs_Gen13": 20.764112903225808,
+      "engine_parity": {
+        "mismatches": 0,
+        "positions": 16
+      },
+      "exit": 0,
+      "integer_weight_changes": {
+        "b0": 165,
+        "b1": 8,
+        "w0": 36379,
+        "w1": 0
+      },
+      "q3_max_cp": 0.9956378936767578,
+      "raw_200k_mae": 237.5659229208925,
+      "seed": 83,
+      "step": 368,
+      "visits": 47104,
+      "wall_s": 14.029946387992823
+    }
+  ],
+  "status": "FRESH_ONLY_MATCHED_TEACHER_DEPTH_EXPORTED",
+  "steps": 368,
+  "unknown_historical_overlap": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ]
+}

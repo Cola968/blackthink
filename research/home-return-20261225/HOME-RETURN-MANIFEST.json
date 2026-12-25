@@ -194,7 +194,65 @@
     "private_source_commit": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
     "local_actual_synthetic_report_sha256": "a191000a76bca7608f26a551045c822fb837caa6ebcb36ab7a2911800139de35",
     "actual_engine_sha256": "ff341b49ecd0dc217660427c080728639f8fb0492476b67ce81de584886eb838",
-    "scope": "Isolated compatible v3 A3 branch, no production integration; 32 synthetic CPU steps/resume at8 both H768/H1024 plus neutral start and Q3/16 C++ parity both; remote original6/7 then stale test-only v2-negative fixture fix targeted PASS, no weakened loader.",
+    "scope": "Isolated compatible v3 A3 branch, no production integration; actual synthetic and subsequent real E062/E065/E066/E068 width models exported with Q3 and16/16 C++ parity. No confirmed strength gain. Remote stale V2 fixture test-only fix, no weakened loader.",
     "test_only_patch_sha256": "6d4c290079f72bdca9736bfea6fb648cffb86f6c6faa75f213dc3719b521237c"
+  },
+  "last_research_update_utc": "2026-12-25T19:33:00Z",
+  "decision": "No new verified general playing-strength gain; do not promote or repeat rejected experiments by default. Windows untested; AVG3 still missing. NodeTM independent time confirmation stays Claude owner.",
+  "dense_fuse": {
+    "scope": "Opt-in speed candidate only; two independent CPU timing panels show directional +2.33%/+2.85% median CPU with A/A noise larger; no adoption.",
+    "remote_receipt_sha256": "29ed5d5eae045d322d2e4cead15b8a7e146e23ef9fa8a24664caa7a08191d84f",
+    "path": "research/dense-half-fuse-20261225"
+  },
+  "a3_original": {
+    "sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+    "scope": "Exact own recovered N7-A A3 H512, NOT AVG3. Required only for optional wide research reproduction. No automatic download."
+  },
+  "e062": {
+    "path": "research/fresh-e062-width-20261225",
+    "scope": "Six actual H512/768/1024 BNNs restore exactly. Three wide comparisons exact function identity, H768 seed79 only five old active FT diffs; 512 games no gain. Wide cost 48M exact nodes directional slower (A/A noise high); no adoption.",
+    "result_sha256": "c9f5baebc10e1c12b5b1b120ceff53c7329936f7c233de27be7efb0f8c4f95a4",
+    "models_manifest_sha256": "38e68f22a0644a49629e4b9f900b5de98deb7ee5c425ecb1377f24a32a8b0c4f",
+    "local_full_backup_receipt_sha256": "53bbdadc7843c78b963b32c5a439b9ef5079d2def27f83a910bf93776a7543dd",
+    "screen_sha256": "bcfdb2de95fd9138657563eaadaa25ebb928f418640dc919813e89043b71516a",
+    "width_speed_sha256": "f6ae47aa1b356e2886feb2d134947aae34e0adabef154581e1faf241aa9bc0a3"
+  },
+  "e065": {
+    "path": "research/fresh-e065-active-width-20261225",
+    "scope": "Four actual active different input, zero output models; actual new w1 integer0, exact dev eval equality, no matches.",
+    "result_sha256": "c1281e28ee3cf76c366263413e6094c232d2cae6558c86756eb2dd424e146a7a",
+    "models_manifest_sha256": "af3dd7891ddb8a2644d565ab84a927f1689652461f343500a3c161aed3729cd4",
+    "local_full_backup_receipt_sha256": "a04a230919c6160314731146921b5ebe3d5f92688f52f79c284d31d5961cacea"
+  },
+  "e066": {
+    "path": "research/fresh-e066-new-output-lr-20261225",
+    "scope": "Actual extra-only output update LR2, 234/236 new w1, genuine effect but 256 games both seeds weaker, no time confirm.",
+    "result_sha256": "1e986baeb7174a6ccc9dd3f1607cb57bbc1a37c0f30e8f0ba4126590c5941895",
+    "models_manifest_sha256": "38e1036f10d076b92569cc5756c78e86956670f15a79c2f76c9cab8b69c64dbd",
+    "local_full_backup_receipt_sha256": "d3a5511a4d02be2ea950c1aecbb72923e9d15ef24ced6f6cd96593bc3ac0357f",
+    "screen_sha256": "05bcd021d74034ae4c64fb701087e5cab50b4a274f056b772293179a10541718",
+    "diagnostic_sha256": "2ed79b1ff830af574d72255901e38d3aca01ef086f62fc845afe19e7420d3482"
+  },
+  "e068": {
+    "path": "research/fresh-e068-projected-output-20261225",
+    "scope": "Two actual projected wide arms; reduced common-mode off-grid but insufficient new positional integer contribution, effect gate FAIL, no matches.",
+    "result_sha256": "155d4acec7bf6df03322af213fb29875cd18841e30e4787aaff366d41e0475f5",
+    "models_manifest_sha256": "071d1b795dc8ad8176e27df19a75a028b873c97e87ec3f4991292c0423fda5b1",
+    "local_full_backup_receipt_sha256": "9052360b28275a03b66135776172e3fb9f6f723d5abd9670f96930fe90ab5ab8"
+  },
+  "e069": {
+    "path": "research/fresh-e069-bucket-anchor-20261225",
+    "scope": "Two actual Gen13 target probability bucket anchored BNNs, centered dev proxy worse than matched E051, match gate FAIL.",
+    "result_sha256": "608f6f5b47398a68987ecc4220455ebba6b7a9219744341443eef1245a8e39ea",
+    "models_manifest_sha256": "b8552f70891aa06a9e8e6eada671eca3145ff9b867d4b808a5ceab7d1dccaf22",
+    "local_full_backup_receipt_sha256": "3e2140e01b9d64a8c1e768102cffb02ba446e1367489b068aa115d7615f765e0"
+  },
+  "e070_e071": {
+    "path": "research/fresh-e070-e071-depth-20261225",
+    "scope": "Actual 80k label MAE lower by37.70cp vs20k at same-engine 200k reference; but 4 actual matched H512 BNNs, 80k worse raw/centered prev proxy in both seeds, gate FAIL. No matches.",
+    "label_gate_sha256": "f2c741c5085365c2d9d2206b5a3d78cbe5556b629103ca00feddee88bf692d5b",
+    "result_sha256": "267c87adccd73f28c0218a237cf1d9bb145caab1a37c5d627d5117e735f9b4ea",
+    "models_manifest_sha256": "79beb5e6af158b0be272d04c54051917945f462c31581fea210b4fdfd5024e27",
+    "local_full_backup_receipt_sha256": "1fcf7ca478099de35d4e48e9ecd83922d86ab6f56e9a4b99714a579856e7fe8d"
   }
 }

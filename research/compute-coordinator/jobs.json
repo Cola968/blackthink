@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 156,
-  "updated_utc": "2026-12-25T23:40:42.752Z",
+  "revision": 157,
+  "updated_utc": "2026-12-25T23:49:30.975Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4124,7 +4124,7 @@
       "budget_eur": 0,
       "data_gate": "DRAFT only; no source/labels/train/Champion",
       "run_id": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
-      "last_progress_utc": "2026-12-25T23:40:42.752Z",
+      "last_progress_utc": "2026-12-25T23:49:30.975Z",
       "checkpoints": [
         "Root checked Rev142 register absence of range conflict and narrow source-code metadata scan; AG07 432 GEN17 metadata shard seed ranges show zero overlap within scoped inventory, but full other-scope historical coverage remains BLOCK. Namespace reservation does not certify external all-scope coverage. Owner continues Blackthink overnight distinct from Stonefish; no heavy job until actual gate.",
         "Actual 435 shards/432 complete,3174 complete workers +24 partial=3198; 4470 complete refs+31 partial, AG04 corrected pins a0e607a0… independently 8/8. Actual 8869 path stat inventory independent, 157 unresolved after role delta; source=false.",
@@ -4133,7 +4133,8 @@
         "All E105/E107/E108 actual independent hash terminal: 8869 scoped broad paths/6552789369B, no legal replay, typed role proofs and prior plan pending.",
         "B1-B4 actual independent byte hashes 9130 distinct/6932924223B; B5 separately discovered 2384 numbered raw path identities not included, no global clearance.",
         "B1–B5 actual independent 11514 distinct exact scoped file refs /6953067876B, no legal replay, typed support/replay/aliases and finite companions still open. No source authorization.",
-        "B1–B6 actual independent 11525 scoped refs/6966077216B plus support telemetry2384/657525B =13909 exact scoped byte refs/6966734741B; other 37 direct cohort metadata links B7 pending, role/alias/legal coverage not complete. Source false."
+        "B1–B6 actual independent 11525 scoped refs/6966077216B plus support telemetry2384/657525B =13909 exact scoped byte refs/6966734741B; other 37 direct cohort metadata links B7 pending, role/alias/legal coverage not complete. Source false.",
+        "Scoped B1-B7 + separate support telemetry now 13946 independently exact byte refs/7099006932B. Additive ledger/typed role/alias/archive-member/legal path prereg pending, no global completeness/source."
       ],
       "result_evidence": [
         "Private AG05 draft b6c0d282… and other scope ledger f37c03a9…, AG07 static BLOCK c8d1c180… all unchanged.",
@@ -4387,7 +4388,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "blocked",
+      "status": "complete",
       "config": {
         "paths": 37,
         "bytes": 132272191,
@@ -4404,12 +4405,15 @@
       "budget_eur": 0,
       "data_gate": "37 exact manifest refs from cohort metadata; 36 retained expected alias digests already equal original source, actual copy byte equality pending. Separate independent, no alias dedupe/legal replay/decomp/source/labels/train/global.",
       "run_id": "E104_HASH_B7_DIRECT_COHORT_REFS",
-      "last_progress_utc": "2026-12-25T23:40:42.752Z",
+      "last_progress_utc": "2026-12-25T23:49:30.975Z",
       "checkpoints": [
-        "AG05 exact plan/runner code-only, AG07 independent static review pending."
+        "AG05 exact plan/runner code-only, AG07 independent static review pending.",
+        "AG07 initial static PASS exact plan, root producer lease3341dfaf16dbe94f970fc408efb4d77a64ba73fff44b57991f28b6dbabc3a80a start23:41:25Z exit0. Independent first+second attempts both EXIT1 prehash undefined parser/set-dict, logs retained; corrected full end-to-end synthetic 5/5 + negatives and AG04 independently static PASS, third root lease36f384bcac289a26dca2f3f9b226fc3d9076b75bfed23f48b121830a42d33f03 23:46:44Z."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "Actual producer receipt232095b9cdddaea6adf80c4fb3bc34fc94023aad1b6d73987620dfa097a7fcef 37/132272191B, all37 prior pins matched; third independent RETRY2 actual EXIT0 23:48:54Z receipt8cf13950b9b4fe26d364119ccb4e4c53b77cadc8cfbde56e86d05fabc04e8df7,37/37 exact digest/bytes, ledger8ef9b21e3877a040c7bc7817416106611d57190abb7d59c11dfad59ebc32f150, wall0.218364, true retained-copy digest equality and no alias dedupe. Prior first+second EXIT1 preserved. No replay/source/labels/train/global."
+      ],
+      "stop_evidence": "Producer and actual third independent exit0, lease released; no further retry/role clearance.",
       "private_only": true
     }
   ]

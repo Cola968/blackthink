@@ -1,0 +1,36 @@
+{
+  "scope": "actual original position and TT contract on true-state aliasing pairs; sentinel TT storage/probe only, not a bug assertion or search change",
+  "training_authorized": false,
+  "groups": {
+    "all": {
+      "pairs": 71,
+      "position_key_equal": 64,
+      "tt_cross_context_hit": 57,
+      "different_halfmove_same_key": 64,
+      "different_halfmove_cross_hit": 57
+    },
+    "castle": {
+      "pairs": 6,
+      "position_key_equal": 0,
+      "tt_cross_context_hit": 0,
+      "different_halfmove_same_key": 0,
+      "different_halfmove_cross_hit": 0
+    },
+    "ep": {
+      "pairs": 1,
+      "position_key_equal": 0,
+      "tt_cross_context_hit": 0,
+      "different_halfmove_same_key": 0,
+      "different_halfmove_cross_hit": 0
+    },
+    "reversible": {
+      "pairs": 64,
+      "position_key_equal": 64,
+      "tt_cross_context_hit": 57,
+      "different_halfmove_same_key": 64,
+      "different_halfmove_cross_hit": 57
+    }
+  },
+  "key_receipt_sha256": "ca13ce94f7d6481f1d518f39620c588995b80a5dfce529770dfecbb62503ac99",
+  "architecture_conclusion": "Castle and legal EP encoded in Position key (use legal rather than raw EP). Halfmove <64 pooled by TT and history absent; adding raw halfmove/repetition as NNUE static features must explicitly address cross-context cached eval/bounds/correction behavior. Do not silently change position repetition key; keep rule hash and separate context identity if later architecture experiments authorized."
+}

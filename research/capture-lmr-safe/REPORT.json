@@ -1,0 +1,69 @@
+{
+  "actual_nodes_control_candidate": [
+    198991177,
+    199023016
+  ],
+  "adopt": false,
+  "binary_sha256": "c9724af68216e54ac879bb729e7e9400438a9d3203fd7a4d35d7b113222acce5",
+  "capture_lmr_actual_reductions_and_reserved_zero": [
+    2393,
+    0
+  ],
+  "censor_score_bounds": [
+    0.47265625,
+    0.50390625
+  ],
+  "driver_sha256": "87021e167d8249e2590d2b61825b0d98b92f84b550c9e4a3dedaeff254e5a7bf",
+  "games": 128,
+  "independent_legal_moves": 20127,
+  "job_id": "CaptureLMRSafe",
+  "max_overrun_control_candidate": [
+    0,
+    0
+  ],
+  "moves_control_candidate": [
+    10064,
+    10063
+  ],
+  "opening_sha256": "f1a4c8feb5ec99c68444df2b4f82b5e647fe2cfc96208a995ca9ee1b5ce371f5",
+  "overrun_counts_control_candidate": [
+    0,
+    0
+  ],
+  "paired_bootstrap95_conservative_score": [
+    0.4453125,
+    0.52734375
+  ],
+  "paired_elo_equivalent_mid_and_conservative_interval": [
+    -8.144513059083131,
+    -38.15339721863354,
+    19.019359271422424
+  ],
+  "pairs": 64,
+  "pgn_sha256": "6582ebcdcef819b65ec3360be36e1ee2e73c97d447fcd479127baad95460c4da",
+  "played_path_digest_count": 13503,
+  "played_path_digest_sha256": "f5dc297ad7399f1eb77e08c6668867d4ad5af2df240d8a79249fc234e66578ef",
+  "proof_parity_sha256": "9547bf9c20a8ed249bd05b97605b75c70a350a842174b3b86e3bb137c5821850",
+  "raw_sha256": {
+    "worker-0.games.tsv": "4007a7720fa3d2b9ad390c7057fa3a18444a3262ec46089a25cfaa676ba05698",
+    "worker-0.moves.tsv": "8a3a59d8e3170a6818b367d5416067a0cf5e63785c8b9700a7cfb38160052ec1",
+    "worker-1.games.tsv": "ba9fcee956c664c90750678c0d9b97dfdb3212271a5d1973d322f463442a39c0",
+    "worker-1.moves.tsv": "567eaf23221c253de7ca77f69a82aca1f5f8cd08ed81d082ce1526d12cb48e6d"
+  },
+  "scope": "one fixed-node research screen, no time control confirmation; no Champion",
+  "status": "COMPLETE",
+  "termination": {
+    "50move": 14,
+    "cap": 4,
+    "insufficient": 5,
+    "mate": 71,
+    "threefold": 34
+  },
+  "training_authorized": false,
+  "wdlc": {
+    "*": 4,
+    "0": 37,
+    "0.5": 53,
+    "1": 34
+  }
+}

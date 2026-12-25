@@ -1,0 +1,51 @@
+{
+  "schema": "AG07_ORIGINAL_DIFF_WRAPPER_STATIC_REVIEW_V1",
+  "reviewed_private_commit": "8e7220016df37338eba7e796508b0ecb8040da5e",
+  "review_scope": "Exact original five-stage wrapper code and bounded synthetic tests; no actual panel, no model/checkpoint tensor loads, no training or launch",
+  "status": "BLOCK_ACTUAL_EXECUTION_PENDING_DISTINCT_SOURCE_CONTRACT_AND_FIXES",
+  "substantive_independent_static_review_completed": true,
+  "substantive_independent_review_pass_for_launch": false,
+  "remote_local_exact_readbacks": 4,
+  "reviewed_sha256": {
+    "diff_guard.py": "29ca056e054d1ff4148bbbeb1cb1a6cb251c19cceef984986465ade61e103fab",
+    "diff_run.py": "2345dda809dd2662cb7995910df8268301c869f1273d07d0c4ee6863b8fc246a",
+    "train_adapter.py": "19dac4645b56ea0bb6d55d7ba1b2e37694a7a6de1a0ea543d27282100d7cbfa8",
+    "test_diff_guard.py": "18261ee42cd0744a5bdc771e65f8197d554599d14207f2f74f76384580dd1943"
+  },
+  "bounded_synthetic_checks_actually_rerun": {
+    "wrapper_tests_passed": 53,
+    "wrapper_tests_exit": 0,
+    "metric_tests_passed": 17,
+    "metric_tests_exit": 0,
+    "additional_original_scope_limitation_reproduction": "The original local fresh receipt guard accepts fabricated synthetic evidence with label-aware field at excluded frozen ordinal 700 and duplicated raw game ID across excluded ordinals 701/702; resealed synthetic receipt and 512 valid-shaped retained records still accepted. This demonstrates that all 768 frozen records must be checked, not evidence of actual label-aware data."
+  },
+  "positive_static_findings": [
+    "Train cache uses exact original E096 11392 ordered train rows only, binds original 20k/40k raw scores, both record hashes, true-state/history and clipped BTDATA1 bytes, and exact Gen13 integer FEN versus packed static parity.",
+    "Direct float32 differential probability sidecar attached only to admitted train record permutation indices; actual minibatch raw bytes and one exposure per row per epoch checked; no inverse-logit score rounding, no validation-sidecar use, WDL zero, no fake labels.",
+    "Same pinned A2 H512 QAT 79/83 recipe, AdamW fresh moments, 712 steps and 91136 exposures per seed; fixed final-only checkpoint, exact original order and per-epoch permutation digest.",
+    "Feasibility requires raw MAE gain at least 1cp, CI upper below zero, and prospective sigmoid MSE nonworse; post-training gate requires both seeds independently meet changes/magnitude/raw and MSE criteria vs both same-seed absolute40k E096 and Gen13, pooled paired-game CI per contrast; retrospective AG06 transform diagnostic only.",
+    "Export calls existing full 2876-row Q3 grid test, integer quantised parameter readback, 16 exact dev FEN C++ parity with explicit NNUE load, and final full optimizer roundtrip; no actual Elo or match/promotion authorization.",
+    "Original wrapper deliberately pins original source run and 2600650000..2600655999 namespace, so separate prospective quarantine source in 2600950000 namespace cannot silently reuse it."
+  ],
+  "required_before_actual_stage": [
+    "Original source remains BLOCKED on complete available raw prior-path pregame exclusion; do not modify it into a weaker contract. Separate prospective quarantine-first source/admission and guard package only after root-reviewed exact new source contracts; no reference unless independently verified whole candidate-game join over all available historical raw scopes and fixed 768 request freeze.",
+    "Validate exact identity-only schema for ALL 768 frozen requested rows, not just retained common >=512 subset; unique ordinals/IDs/games/whole moves/canonical/history identities and correct namespace, no label/score/result/outcome fields in any row, exact old disjointness and independent legal full history proof.",
+    "Pin transitively used night_plan.py and e077-data-scale/scale_plan.py in reviewed code bundle; existing code_pins output omits both despite imported SHA/need/constants/lease provenance behavior. Verify exact imported module paths and already named trainer helper SHAs too.",
+    "Inherited trainer duty-file loop can wait before guarded batch/lease checks indefinitely (duty <= 0) or call CUDA synchronize on CPU if duty <1. Bind explicitly inert CPU duty handling plus externally enforced bounded wall deadline, without changing optimizer recipe; require current issued/expiry bounds for lease.",
+    "Require exact source-run-specific conceptual review schema and root decision, not just arbitrary supplied file whose hash is in an otherwise valid lease. Verify feasibility ordered_common_ids_sha256 against normalized frozen-common order and require exactly two finite ordered CI endpoints; independent exact static/math review remains mandatory.",
+    "Maintain independent whole-run provenance/metric/optimizer/Q3 evidence and explicit no-match/no-promotion status throughout."
+  ],
+  "observed_omitted_dependency_sha256": {
+    "night_plan.py": "40c7091f88e3826998e02a6109b5acfa56012955716b2b83931e079e0799f694",
+    "scale_plan.py": "bd194344efcfd4fe618548a307fa3cdf9a997300558ccb90ad3714dd5c872b87"
+  },
+  "train_or_export_authorized": false,
+  "labels_authorized": false,
+  "champion_approved": false,
+  "production_approved": false,
+  "global_historical_clearance": false,
+  "actual_reference_created": false,
+  "actual_project_tensor_loads": 0,
+  "actual_training_updates": 0,
+  "budget_eur": 0
+}

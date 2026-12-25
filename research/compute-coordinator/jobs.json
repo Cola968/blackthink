@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 96,
-  "updated_utc": "2026-12-25T18:45:30.727064+00:00",
+  "revision": 97,
+  "updated_utc": "2026-12-25T18:48:11.856544+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2398,7 +2398,7 @@
       "owner": "Claude",
       "machine": "Claude Cloud",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "script": "tools/gen17/night14.sh",
         "arms": [
@@ -2415,15 +2415,17 @@
       "budget_eur": 0,
       "data_gate": "Own gen13 research only, no training",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T18:22:41.662174+00:00",
+      "last_progress_utc": "2026-12-25T18:48:11.856544+00:00",
       "checkpoints": [
-        "Claude #8073109723 reports start18:11Z; #8073131295 corrected duplicate panels and restart with1572 new unique openings. Raw telemetry not mounted yet."
+        "Claude #8073109723 reports start18:11Z; #8073131295 corrected duplicate panels and restart with1572 new unique openings. Raw telemetry not mounted yet.",
+        "Claude #8073783466 reports ProbCut only2x786 pairs +2.0[-9,+13]/-0.2[-11,+11] not confirmed; CounterMove/ContSkipNull/Cont4 NOT measured absent options in MAX-A2 binary. sprt.py leaked process pairs until OOM, claimed fixed. Raw PGN/PID not independently mounted. Night15 new reported active."
       ],
       "result_evidence": [
         "#8073109723",
-        "#8073131295"
+        "#8073131295",
+        "#8073783466"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Reported night14 terminal/aborted missing-option arms, prior machine now reported night15 running. No independent raw telemetry.",
       "private_only": true
     },
     {
@@ -2594,16 +2596,18 @@
       "budget_eur": 0,
       "data_gate": "E050 fresh-only actual gate, no historical/Champion claim",
       "run_id": "DOT-E051-GRID-20261225",
-      "last_progress_utc": "2026-12-25T18:45:30.727064+00:00",
+      "last_progress_utc": "2026-12-25T18:48:11.856544+00:00",
       "checkpoints": [
         "Actual session92701 started after E050 time exited, no competing timing on Dot.",
-        "Actual followup92701 exit0 four matched H512 BNNs both seeds/arms each368 steps47104 exposures, actual FT integer changes seed79 ctrl34376/teacher35616, seed83 ctrl34191/teacher35387; FT biases224/192/228/195, output matrix0 and bias8 each; all Q3/engine parity. New disjoint E051 screen pending."
+        "Actual followup92701 exit0 four matched H512 BNNs both seeds/arms each368 steps47104 exposures, actual FT integer changes seed79 ctrl34376/teacher35616, seed83 ctrl34191/teacher35387; FT biases224/192/228/195, output matrix0 and bias8 each; all Q3/engine parity. New disjoint E051 screen pending.",
+        "Actual independent screen session6670 running, E051 prospective separate unused reserve64/64, checked E050 full actual paths and zero prior-start collisions. First 79 control vs Gen13 128 games raw -13.58[-46.42,21.74], strict84 games -4.14[-24.86,24.86] uncertain. Local full model checkpoint backup123098464B SHA0cfd05d90afafb3de1ba91d35360166812e1d3942918991595a8e226cf4588f6 full readback, four compact delta5.gz files actually restored exact SHA. Four more E051 actual UCI smokes using restored weights pass, home return branch optional IncludeE051."
       ],
       "result_evidence": [
         "E050 actual weight diff only b1, owner wants measurable improvement.",
         "RESULT SHAd00b7b3dadadfb29b96f250b39d6964a43350a4f7b03c65a38c44aafab50a0d0",
         "weight diffSHAfea3ca82c9f959dfb973c3791315a5461766d1c8456fc7855e9de2d377f68c29",
-        "#8073772962"
+        "#8073772962",
+        "a0bddc20da134406951982067239d8fa0df3938a 37/37 exact private E051 code/reports/deltas plus home return remote receipt"
       ],
       "stop_evidence": null,
       "private_only": true
@@ -2711,6 +2715,38 @@
       ],
       "result_evidence": [
         "Current browser login wall and connection status."
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-A-025",
+      "task": "Claude night15 corrected search option screen",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "script": "night15",
+        "arms": [
+          "LowPlyHist",
+          "ContHist4",
+          "LmrCut",
+          "NMPEvalR=200"
+        ],
+        "reported_budget": "same fixed20k 2x786 distinct openings",
+        "note": "No duplicate. Prior E040/E042 own shallow ContHist4/LowPlyHist results separate; Claude deeper independent screen now active."
+      },
+      "budget": "0 EUR existing authorized Claude Cloud",
+      "budget_eur": 0,
+      "data_gate": "Own Gen13/MAX-A2 research no training",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T18:48:11.856544+00:00",
+      "checkpoints": [
+        "Claude #8073783466 night15 reported active, missing-option process leak night14 claimed fixed. Verify actual binary options/source/PID before considering result, no duplicate."
+      ],
+      "result_evidence": [
+        "#8073783466"
       ],
       "stop_evidence": null,
       "private_only": true

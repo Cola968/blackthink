@@ -43,6 +43,15 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 namespace detail {
+constexpr bool safe_rfp_discount(int depth,bool improving,bool unshifted_eval,bool own_material,bool opp_material,int broad_rfp) noexcept {return depth>=3 && improving && unshifted_eval && own_material && opp_material && broad_rfp==0;}
+static_assert(safe_rfp_discount(3,true,true,true,true,0));
+static_assert(!safe_rfp_discount(2,true,true,true,true,0));
+static_assert(!safe_rfp_discount(3,false,true,true,true,0));
+static_assert(!safe_rfp_discount(3,true,false,true,true,0));
+static_assert(!safe_rfp_discount(3,true,true,false,true,0));
+static_assert(!safe_rfp_discount(3,true,true,true,false,0));
+static_assert(!safe_rfp_discount(3,true,true,true,true,1));
+
 // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
 // Runtime callers pass the bounded history value divided by eight.
 constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
@@ -111,6 +120,7 @@ struct SearchParams {
   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
   int nmp_eval_r = 0;    // >0: null-move reduction grows by (static_eval - beta) / nmp_eval_r plies (max +3)
   int fut_lmr = 0;       // 1: quiet futility uses the LMR-reduced depth (depth - lmr_[depth][i], >=1) instead of the raw depth
+  int rfp_safe_discount = 0; // research default off: conservative margin discount, no TT substitution
   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
   int tt_eval = 0;       // 1: a non-mate hash score with a bound pointing beyond the static eval replaces it for pruning decisions (TT layout unchanged, score only)
   int improving_fallback = 0; // 1: improving compares with the node four plies back when the node two plies back was in check

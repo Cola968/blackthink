@@ -9,6 +9,12 @@
 #include "see.hpp"
 
 namespace bt {
+#ifndef BT_RESEARCH_RFP_DIAG
+#define BT_RESEARCH_RFP_DIAG 0
+#endif
+static constexpr bool rfp_diag=BT_RESEARCH_RFP_DIAG!=0;
+thread_local std::uint64_t diag_rfp_eligible=0,diag_rfp_extra=0,diag_rfp_stale=0;
+
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -545,11 +551,18 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
-  const int rfp_d = depth - ((params.rfp_improving && improving) ? 1 : 0);  // RFPImp: smaller margin at improving nodes
+  const bool safe_discount=params.rfp_safe_discount && depth>=3 && improving && static_eval==base_eval && !params.rfp_improving &&
+    detail::safe_rfp_discount(depth,improving,static_eval==base_eval,pos_.has_non_pawn_material(WHITE),pos_.has_non_pawn_material(BLACK),params.rfp_improving);
+  const int rfp_d = depth - ((params.rfp_improving && improving) || safe_discount ? 1 : 0);
+  if constexpr(rfp_diag) if(safe_discount) ++diag_rfp_eligible;
   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
       static_eval - RFP_MARGIN * rfp_d >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
-    return (params.lite_legal || has_legal_move(pos_, in_check)) ? static_eval - RFP_MARGIN * rfp_d : 0;
+    {
+      const bool legal=params.lite_legal || has_legal_move(pos_,in_check);
+      if constexpr(rfp_diag) if(safe_discount && static_eval-RFP_MARGIN*depth<beta) { if(legal) ++diag_rfp_extra;else ++diag_rfp_stale; }
+      return legal ? static_eval-RFP_MARGIN*rfp_d : 0;
+    }
 
   MoveList l;
   generate_legal(pos_, l, in_check);

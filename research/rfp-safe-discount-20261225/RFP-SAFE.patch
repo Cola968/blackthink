@@ -1,0 +1,72 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -9,6 +9,12 @@
+ #include "see.hpp"
+ 
+ namespace bt {
++#ifndef BT_RESEARCH_RFP_DIAG
++#define BT_RESEARCH_RFP_DIAG 0
++#endif
++static constexpr bool rfp_diag=BT_RESEARCH_RFP_DIAG!=0;
++thread_local std::uint64_t diag_rfp_eligible=0,diag_rfp_extra=0,diag_rfp_stale=0;
++
+ 
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+@@ -545,11 +551,18 @@
+   // evaluation exceeds beta by a depth-scaled margin is assumed to hold beta without searching.
+   // Never in check, never near mate scores (a pruned node must not hide a forced mate).
+   const int RFP_MAX_DEPTH = params.rfp_max_depth, RFP_MARGIN = params.rfp_margin;
+-  const int rfp_d = depth - ((params.rfp_improving && improving) ? 1 : 0);  // RFPImp: smaller margin at improving nodes
++  const bool safe_discount=params.rfp_safe_discount && depth>=3 && improving && static_eval==base_eval && !params.rfp_improving &&
++    detail::safe_rfp_discount(depth,improving,static_eval==base_eval,pos_.has_non_pawn_material(WHITE),pos_.has_non_pawn_material(BLACK),params.rfp_improving);
++  const int rfp_d = depth - ((params.rfp_improving && improving) || safe_discount ? 1 : 0);
++  if constexpr(rfp_diag) if(safe_discount) ++diag_rfp_eligible;
+   if (!has_excl && !pv_node && !in_check && ply > 0 && depth <= RFP_MAX_DEPTH && std::abs(beta) < VALUE_MATE_BOUND &&
+       (!kRule50 || pos_.halfmove + depth + 2 < 100) &&  // N6: near the 50-move boundary a static bound is invalid (any non-zeroing move draws)
+       static_eval - RFP_MARGIN * rfp_d >= beta && !kp_block() && (params.guard_king_pressure != 2 || static_eval - RFP_MARGIN * depth * kp_margin_pct() / 100 >= beta))
+-    return (params.lite_legal || has_legal_move(pos_, in_check)) ? static_eval - RFP_MARGIN * rfp_d : 0;
++    {
++      const bool legal=params.lite_legal || has_legal_move(pos_,in_check);
++      if constexpr(rfp_diag) if(safe_discount && static_eval-RFP_MARGIN*depth<beta) { if(legal) ++diag_rfp_extra;else ++diag_rfp_stale; }
++      return legal ? static_eval-RFP_MARGIN*rfp_d : 0;
++    }
+ 
+   MoveList l;
+   generate_legal(pos_, l, in_check);
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -43,6 +43,15 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ namespace detail {
++constexpr bool safe_rfp_discount(int depth,bool improving,bool unshifted_eval,bool own_material,bool opp_material,int broad_rfp) noexcept {return depth>=3 && improving && unshifted_eval && own_material && opp_material && broad_rfp==0;}
++static_assert(safe_rfp_discount(3,true,true,true,true,0));
++static_assert(!safe_rfp_discount(2,true,true,true,true,0));
++static_assert(!safe_rfp_discount(3,false,true,true,true,0));
++static_assert(!safe_rfp_discount(3,true,false,true,true,0));
++static_assert(!safe_rfp_discount(3,true,true,false,true,0));
++static_assert(!safe_rfp_discount(3,true,true,true,false,0));
++static_assert(!safe_rfp_discount(3,true,true,true,true,1));
++
+ // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+ // Runtime callers pass the bounded history value divided by eight.
+ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
+@@ -111,6 +120,7 @@
+   int lite_legal = 0;    // skip the redundant has_legal_move() call on hash cutoffs and on the reverse-futility return (nodes where a legal move is implied)
+   int nmp_eval_r = 0;    // >0: null-move reduction grows by (static_eval - beta) / nmp_eval_r plies (max +3)
+   int fut_lmr = 0;       // 1: quiet futility uses the LMR-reduced depth (depth - lmr_[depth][i], >=1) instead of the raw depth
++  int rfp_safe_discount = 0; // research default off: conservative margin discount, no TT substitution
+   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
+   int tt_eval = 0;       // 1: a non-mate hash score with a bound pointing beyond the static eval replaces it for pruning decisions (TT layout unchanged, score only)
+   int improving_fallback = 0; // 1: improving compares with the node four plies back when the node two plies back was in check
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -62,6 +62,7 @@
+       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
+       {"LiteLegal", &SearchParams::lite_legal, 0, 0, 1},
+       {"NMPEvalR", &SearchParams::nmp_eval_r, 0, 0, 1000},
++      {"RFPSafeDiscount", &SearchParams::rfp_safe_discount, 0, 0, 1},
+       {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
+       {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},
+       {"QStaleLazy", &SearchParams::qstale_lazy, 0, 0, 1},

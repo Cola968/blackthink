@@ -1,0 +1,64 @@
+{
+  "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+  "actual_games": 128,
+  "actual_pairs": 64,
+  "WDL": [
+    38,
+    42,
+    47
+  ],
+  "censored": 1,
+  "termination": {
+    "mate": 85,
+    "threefold": 33,
+    "50move": 6,
+    "insufficient": 3,
+    "cap": 1
+  },
+  "actual_nodes_control_candidate": [
+    90653294,
+    90595681
+  ],
+  "moves_control_candidate": [
+    9175,
+    9169
+  ],
+  "overruns_control_candidate": [
+    0,
+    0
+  ],
+  "max_overrun_control_candidate": [
+    0,
+    0
+  ],
+  "legal_played_plies": 18344,
+  "unique_full_paths": 128,
+  "rfp_control_candidate": [
+    {
+      "rfp_eligible": 0,
+      "rfp_extra": 0,
+      "rfp_stale": 0
+    },
+    {
+      "rfp_eligible": 1643531,
+      "rfp_extra": 193879,
+      "rfp_stale": 0
+    }
+  ],
+  "candidate_elo_mid": -24.469442305550395,
+  "paired_bootstrap95": [
+    -63.11505928929254,
+    13.578611811075142
+  ],
+  "score_bounds": [
+    0.4609375,
+    0.46875
+  ],
+  "panel_sha256": "058cfafefe805cc94c839dc2330774c7673840abde0e83b4e8d8b6c892c72948",
+  "pgn_sha256": "a8d80f639daf7efa5ac3a65855c67aa48f862ea51b371c1810b3792d73305827",
+  "games_sha256": "df4fe05b5b971632dd0e8dc45a9c8578b25bf6939aa7d3891c7a5afbd75ebb31",
+  "moves_sha256": "4fff2ca1a7ea306b5ea351a4235f070dc389621aa537c37b2e652467932d2e0d",
+  "engine_binary_sha256": "26666b0eec912e618c1b0c89c106e26e7e5908a2dc36533e34fdb813df970b87",
+  "driver_sha256": "b5520ea56446b7f6dbf9f9de1ca45032966e39d24e4ac3d7c0fc880e4979ead6",
+  "training_authorized": false
+}

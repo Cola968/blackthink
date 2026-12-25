@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 56,
-  "updated_utc": "2026-12-25T15:47:20Z",
+  "revision": 57,
+  "updated_utc": "2026-12-25T15:50:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1568,7 +1568,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "running",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1579,11 +1579,14 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions, no labels or training",
       "run_id": "DOT-E020-20261225T1547Z",
-      "last_progress_utc": "2026-12-25T15:47:20Z",
+      "last_progress_utc": "2026-12-25T15:50:00Z",
       "checkpoints": [
-        "E019 exact cost screen substantial duplicate existence proof count; safe semantics preserving new mechanism distinct from QStaleLazy unsafe skip and earlier SEE reuse."
+        "E019 exact cost screen substantial duplicate existence proof count; safe semantics preserving new mechanism distinct from QStaleLazy unsafe skip and earlier SEE reuse.",
+        "Actual 7/7 full normal tests including 48 new synthetic edge tests,24/24 real Default OFF 50k,24/24 real candidate1M exact parity, actual skip_exists2961977 in24M nodes,tt guard1110603,standpat guard5464835,empty tactical673603,131 terminal findings. Actual session42028 exit0. Separate release build counters disabled, baseline same exact original A, B release QExistReuse=1, actual session38999 crossed timed 120×2M nodes, cheap screen6/6 exact. No other heavy Dot workloads during timing, small archival only."
       ],
-      "result_evidence": [],
+      "result_evidence": [
+        "Technical private aec7f5ed81cb6fb686f869c40f3648f26798311c 19/19 exact, archive SHA0e8759c4c7a980e94ff3363489ffd3b2c7fa861de7cae9fea89cab4a8010224f; release candidate UCI SHA bf9f133cd156083e34569d4eda9ac1ab8aa2a935a2fe2362d642829204173323. Timing actual in progress."
+      ],
       "stop_evidence": null,
       "private_only": true
     }

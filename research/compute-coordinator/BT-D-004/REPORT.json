@@ -1,0 +1,41 @@
+{
+  "additional_exclusions": {
+    "all": 767,
+    "devval": 102,
+    "train_candidate": 665
+  },
+  "combined_exclusions": {
+    "all": 34984,
+    "devval": 4431,
+    "train_candidate": 30553
+  },
+  "confirmation_count": 218413,
+  "confirmation_hits": {
+    "all": 1287,
+    "devval": 168,
+    "train_candidate": 1119
+  },
+  "confirmation_sha256": "ab144220b3065acfd7d80bcd6867fb7113820274497687c79e43c27d0f72142f",
+  "missing": [
+    "external600 actual bytes",
+    "Kaggle prior15 bytes",
+    "8 local sealed holdouts",
+    "global cross-cloud join",
+    "confirmation PGNs independent replay and PV paths"
+  ],
+  "new_union_digests": 213489,
+  "previous_exclusions": {
+    "all": 34217,
+    "devval": 4329,
+    "train_candidate": 29888
+  },
+  "remaining": {
+    "all": 3514506,
+    "devval": 436935,
+    "train_candidate": 3077571
+  },
+  "scope": "actual-byte SHA-validated new confirmation digest union, prior 411-shard independent digest order verified; not independently replayed PGNs; historical/static prior counts unchanged; not a Research Gate",
+  "training_authorized": false,
+  "union_count": 11097280,
+  "union_sha256": "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f"
+}

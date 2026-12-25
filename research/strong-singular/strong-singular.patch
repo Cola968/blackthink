@@ -1,0 +1,79 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -90,6 +90,13 @@
+   const std::size_t promo = std::size_t(int(m.promo_type()) - int(KNIGHT));
+   return ROOT_EFFORT_BASE + (((side * 8 + file) * 3 + lane) * 4 + promo);
+ }
++// A second ply is reserved for a strongly singular non-PV TT move.
++// Parent has independently established v < sbeta. Only one extra ply per line.
++constexpr int strong_singular_extension(bool enabled, bool special_line, bool in_check,
++                                      bool extra_on_path, int depth, int ply, int sbeta, int v) noexcept {
++  return enabled && !special_line && !in_check && !extra_on_path &&
++         depth >= 8 && ply > 0 && ply <= 12 && v < sbeta - 5 * depth ? 2 : 1;
++}
+ }  // namespace detail
+ 
+ struct SearchParams {
+@@ -101,6 +108,7 @@
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
+   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
++  int strong_singular = 0; // research-only bounded second singular extension
+   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
+   int corr_hist_mode = 0;  // 0=legacy all sources, 1=pawn-only, 2=non-pawn-only, 3=continuation-only; active only with CorrHist=1
+   int low_ply_hist = 0;    // add and update a compact ply-0/1 quiet history, default off
+@@ -219,6 +227,8 @@
+   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
+   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
+   std::uint64_t nodes_ = 0;
++  bool strong_singular_on_path_ = false;
++  std::uint64_t strong_singular_uses_ = 0;
+   int seldepth_ = 0;
+   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
+   int pv_len_[MAX_PLY + 1] = {};
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -697,7 +697,8 @@
+       threat_from_[ply] = sv_f; threat_to_[ply] = sv_t;
+       excluded_[ply] = Move();
+       if (stop) return 0;
+-      if (v < sbeta) ext = 1;
++      if (v < sbeta) ext = detail::strong_singular_extension(params.strong_singular,
++          pv_node || excluded_line, in_check, strong_singular_on_path_, depth, ply, sbeta, v);
+       else if (sbeta >= beta) return sbeta;  // multi-cut: even without the hash move the node fails high
+     }
+     stack_piece_[ply + 1] = moved;
+@@ -736,6 +737,7 @@
+     int first_search_depth = trace_root ? depth - 1 - r + ext : 0;
+     int final_search_depth = first_search_depth;
+     int re_searches = 0;
++    if (ext == 2) { strong_singular_on_path_ = true; ++strong_singular_uses_; }
+     if (i == 0) {
+       if (trace_root) first_search_depth = final_search_depth = depth - 1 + ext;
+       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
+@@ -774,6 +776,7 @@
+         s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
+       }
+     }
++    if (ext == 2) strong_singular_on_path_ = false;
+     keys_.pop_back();
+     pos_.unmake(m, u);
+     ev_.pop();
+@@ -889,6 +892,7 @@
+   root_index_ = int(keys_.size());
+   keys_.push_back(pos_.key());
+   nodes_ = 0;
++  strong_singular_on_path_ = false;
+   for (auto& k : killers_) k[0] = k[1] = Move();
+   for (auto& x : excluded_) x = Move();
+   if (!helper_id_) tt.new_search();
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -50,6 +50,7 @@
+       {"CorrCont2", &SearchParams::corr_cont2, 0, 0, 1},
+       {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},
+       {"Singular", &SearchParams::singular, 1, 0, 1},
++      {"StrongSingular", &SearchParams::strong_singular, 0, 0, 1},
+       {"IIR", &SearchParams::iir, 0, 0, 1},
+       {"LMP", &SearchParams::lmp, 0, 0, 1},
+       {"Razor", &SearchParams::razor, 0, 0, 1},

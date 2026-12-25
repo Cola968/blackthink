@@ -1,0 +1,112 @@
+{
+  "actual_nodes": 949985615,
+  "all_source_attempts": 6000,
+  "blocked_source_ids_absent": true,
+  "cells": {
+    "train|endgame|black": 500,
+    "train|endgame|white": 500,
+    "train|middlegame|black": 1000,
+    "train|middlegame|white": 1000,
+    "train|opening|black": 500,
+    "train|opening|white": 500,
+    "validation|endgame|black": 125,
+    "validation|endgame|white": 125,
+    "validation|middlegame|black": 250,
+    "validation|middlegame|white": 250,
+    "validation|opening|black": 125,
+    "validation|opening|white": 125
+  },
+  "champion_approved": false,
+  "contract_sha256": "47cd5276b6f31c5c17ae0a7cded31fc3e67ec6c961f7dafbb7565456da29ee96",
+  "counts": {
+    "train": 4000,
+    "validation": 1000
+  },
+  "extra_historical_path_refs": {
+    "compute-coordinator-20261225/BT-A-019/raw/b500ra-s1.jsonl": "97461f9774b77a224d68eb44189c4bcc89cefdbc61b4471e88d562738c435ff4",
+    "compute-coordinator-20261225/BT-A-019/raw/b500ra-s2.jsonl": "cb2897990751d3935fbbbe9ae9428e85ec50987dae66e219bae563cf01269b39",
+    "compute-coordinator-20261225/BT-A-019/raw/gen13aff-s1.jsonl": "cfbda099188b5165c8b622d319fc5c32739a7f7cca8ff23d02bbcfd0c3cf5e13",
+    "compute-coordinator-20261225/BT-A-019/raw/gen13aff-s2.jsonl": "19b928f9457c6f3251d672b9f887f6b4c87c772e36ef2ae51c43fe948dc78706",
+    "compute-coordinator-20261225/BT-A-019/raw/gen13off-s1.jsonl": "40e0d48dd8947961781ba929de570795c9f27e04e82ddf184894c895d65321f8",
+    "compute-coordinator-20261225/BT-A-019/raw/gen13off-s2.jsonl": "9c8385465817dcf5a1653516241c15ada984ee7c840140f4db4e5838538f9371",
+    "compute-coordinator-20261225/BT-B-002/games.pgn": "59ac48ab944d69fe18c2c7f0b23e891e316143abb6c21204e35f6fee6ef7ae18"
+  },
+  "historical_endpoint_overlap_unique": 1,
+  "historical_games_replayed": 15743,
+  "historical_hits_nonexclusive": {
+    "endpoint:extra-prior-PGN": 4,
+    "fullpath:extra-prior-PGN": 1568,
+    "fullpath:prior-PGN": 2,
+    "fullpath:u64-claude-mixed": 2556,
+    "fullpath:u64-test": 742
+  },
+  "historical_inputs_verified": 104,
+  "historical_known_test_overlap_games": 196,
+  "historical_mixed_claude_overlap_games_unresolved": 300,
+  "historical_plies_replayed": 2297532,
+  "holdout_sha256": "67a7f7dec40359976549045cc130800893858c68977d54a0ef516ddd65900c68",
+  "jobs_sha256": "f03d184f05cdfe1b114b2c40cd58beee2a0fcde558bd1266e4688504d049cdc5",
+  "known_missing_exclusions": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "labels_authorized": false,
+  "new_holdout_overlap": 0,
+  "phase_stm_count_pass": true,
+  "rare_gate_failures": [
+    "train:legal_ep",
+    "train:repetition2",
+    "train:halfmove50",
+    "train:promo",
+    "train:pawnonly",
+    "validation:legal_ep",
+    "validation:repetition2",
+    "validation:halfmove50",
+    "validation:promo"
+  ],
+  "rare_stats": {
+    "train": {
+      "forcing2": 2984,
+      "halfmove50": 52,
+      "legal_ep": 6,
+      "passed_pawn": 2053,
+      "pawnonly": 24,
+      "promo": 78,
+      "reciprocal_rook": 3072,
+      "repetition2": 61
+    },
+    "validation": {
+      "forcing2": 743,
+      "halfmove50": 14,
+      "legal_ep": 0,
+      "passed_pawn": 496,
+      "pawnonly": 13,
+      "promo": 12,
+      "reciprocal_rook": 775,
+      "repetition2": 12
+    }
+  },
+  "raw_batches_verified": 188,
+  "read_only": true,
+  "report_sha256": "998fe109cef4e6fd9b4c6a2d10fa55c0fa81015848ecedaf45881ce962140f8c",
+  "run": "AG07-E077-FINAL-SOURCE-AUDIT-20261225T2005Z",
+  "selected_full_path_keys": 221874,
+  "selected_game_count": 1661,
+  "selected_game_plies": 242255,
+  "selected_manifest_sha256": "ef3a3a42dda3e5ce8b52d3ff12dcddbfca349c61ffd90f68281c0cf73892d208",
+  "selected_rows_verified": 5000,
+  "selected_termination_counts": {
+    "50": 78,
+    "checkmate": 1045,
+    "insufficient": 104,
+    "stalemate": 4,
+    "threefold": 430
+  },
+  "status": "INDEPENDENT_SOURCE_GATE_BLOCK",
+  "training_authorized": false,
+  "unique_selected_ids": 5000,
+  "unique_selected_keys": 5000,
+  "verdict": "BLOCK: exact state/game integrity and phase/STM quotas pass; nine rare quotas fail, one selected historical endpoint overlap, 196 selected games intersect known historical test paths, 300 selected games intersect mixed Claude list (unresolved, not automatically test). No training or label release."
+}

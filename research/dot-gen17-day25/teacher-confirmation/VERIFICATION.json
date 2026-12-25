@@ -1,0 +1,26 @@
+{
+  "actual_policy_nodes": {
+    "control": 130240000,
+    "instability": 130240000,
+    "n7a_disagreement": 130240000
+  },
+  "exact_40k_parity": 704,
+  "exact_member_hashes": 13,
+  "no_prior_technical_game_or_key_overlap": true,
+  "note": "All 64 source shard files and prior known technical exclusions rehashed; all selection and allocation rules replayed independently. No claim beyond known exclusions, no training or new unique rows.",
+  "report_sha256": "36321c57e48a3962d4c968c2d0d9a5ff39bce4d1d63ece7515150186ba0f95a6",
+  "source_population_counts": {
+    "king_risk": 400,
+    "normal": 2680,
+    "pawn_endgame": 81
+  },
+  "source_population_games_regenerated": 3161,
+  "source_rows_verified": 704,
+  "status": "TECHNICAL_READBACK_INDEPENDENT_SAMPLE_REGENERATION_PASS_NO_TRAINING",
+  "weighted_MAE_cp": {
+    "control": 42.9904302435938,
+    "instability": 39.10509925656439,
+    "n7a_disagreement": 44.39159878203101
+  },
+  "weighted_primary_delta_cp": -3.8853309870294126
+}

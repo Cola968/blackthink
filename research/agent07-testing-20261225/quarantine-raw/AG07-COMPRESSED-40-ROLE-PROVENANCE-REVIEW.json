@@ -1,0 +1,36 @@
+{
+  "schema": "AG07_COMPRESSED_40_ROLE_PROVENANCE_REVIEW_ONLY_V1",
+  "agent": "AG07",
+  "source_run": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+  "provenance_draft_sha256": "321ac5d431c91bff19b473e35ecf4f5f2116cb6f6db62ca216906399e0853e19",
+  "producer_comparison_sha256": "17cc4b2297bb9e777807fda0ff6e32bc61a1baec8f4199f6179ebd988befc033",
+  "b3_independent_receipt_sha256": "4887a2888732fb176ab2c028d1a86e4eb92f4178d461dc5776f0fc25468f9b65",
+  "b3_file_ledger_sha256": "0836b9dfc0da9fd77015263310ff11eb442766be7777b01e21fae7ed4916df82",
+  "actual_compressed_hash_matches_independently_verified": 40,
+  "actual_metadata_evidence_documents_independently_reviewed_and_sha_checked": 16,
+  "actual_metadata_evidence_bytes": 135700,
+  "role_counts": {
+    "SUPPORT_METADATA": 39,
+    "NON_CHESS_METADATA": 1
+  },
+  "typed_artifact_counts": {
+    "OWN_NNUE_MODEL_DELTA": 36,
+    "OWN_EXECUTABLE_RECOVERY_GZIP": 2,
+    "OWN_DTM_NUMERIC_TABLE": 1,
+    "THIRD_PARTY_CODE_DEPENDENCY_GRAPH_ATLAS": 1
+  },
+  "review_findings": [
+    "36 unique manifest delta entries exact compressed SHA and byte count (when declared), exact target BNN SHA and typed research model reconstruction scope, no old game/label admission.",
+    "2 exact recovery checksum rows with report binary/driver SHA and research-only scope, no binary execution.",
+    "1 numeric DTM table checksum and report table hash + proof source code, actual separate GAMES.pgn digest retains path-bearing replay requirement; no table decompression.",
+    "1 installed networkx graph atlas wheel RECORD exact base64 SHA converted to actual B3 digest and size plus package metadata. Nonchess dependency, no raw archive dropped."
+  ],
+  "actual_compressed_body_rehashed_for_role_review": false,
+  "archive_members_decompressed": false,
+  "actual_legal_paths_replayed": false,
+  "all_prior_coverage_complete": false,
+  "source_generation_authorized": false,
+  "labels_authorized": false,
+  "training_authorized": false,
+  "global_historical_clearance": false
+}

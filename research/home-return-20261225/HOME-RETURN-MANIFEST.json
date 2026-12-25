@@ -1,0 +1,114 @@
+{
+  "schema": "BLACKTHINK-HOME-RETURN-V1",
+  "scope": "PRIVATE RESEARCH ONLY; no main or Champion change; local AVG3 supplied by owner, not recovered in cloud; no raw data",
+  "owner_instruction": "#8073631174",
+  "pinned_source_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "pinned_source_sha256": {
+    "eval.cpp": "38f5d79d3ac2faf5534ccf006fd6582618ab162474a05156db7680b7017110e3",
+    "eval.hpp": "51f3682f86a4c84378d9d749e8f1eabbfe541628bf8c122e8764f37573fba22d",
+    "evaluator.cpp": "5c76167f6f6cc998956c9c78a9765e2c2b2a20f689318a6633132e6dbd6e8baf",
+    "evaluator.hpp": "9ebc4f91c5b7890e1e66f1d0c19425b30405df0a4103ab2b0a849eec32771dfb",
+    "main.cpp": "4db31938d0ac3928131ca626a3c2700f1b52e4fbbd996adb83879c4877ee49a7",
+    "movegen.cpp": "fade8c8b212bf2106f31cfbfcaa4dc0db2cb4328b751043bb2473f34540a4add",
+    "movegen.hpp": "374e5e60d205d3b43a7882e2f74d134b9fa1775ebd8fc5d39f3610c40b908bf2",
+    "nnue.cpp": "382b1337279250241d0f28ed111196a8b98bd60dc90c10374db898dc58b152ba",
+    "nnue.hpp": "b2856ad2acd50c41f158e8cb3424876403d97729b65cf84e3bbc092a18b0eb2c",
+    "perft_main.cpp": "50f293cf0220bc261aa445b76d2f65b67dbbedaa0c45bb806377d4e5d481e6bb",
+    "position.cpp": "8cd2dd4a6061acce4c95849b496830962c57eefdc62194ab5b47dabfd0e633aa",
+    "position.hpp": "e62d9e524dc8dd959aa49689c6f74fa707fddb19a7639506c07e548e6e2cd5bd",
+    "search.cpp": "0057957dad4cad53a765b4407e325345ba63223dd4ba315b09436a79740ee979",
+    "search.hpp": "28bab79e02f5ea7f53b13eb93c561da2f17c4a5258c465581848e68b2abef0c6",
+    "see.cpp": "e3aa276e87c4a05572494e186d79c32f29621fef8fe3bb8c20767befb1dd7e98",
+    "see.hpp": "e56f9285348394445dbb4ff79c72c60d7e2dd2677f9982cb5ba0d23d6e49e45c",
+    "selfplay_main.cpp": "6dfbcac3dcfd3731761079a73e96593bf913952ac8d2e12faf7fa6742ecdfe9e",
+    "sha256.cpp": "a2a75b8a611859b025ec3f15ab09085a8d2a0137c7f2e62697a9fd50d5f8bb0b",
+    "sha256.hpp": "684e143bf635e6bd28a4020e395fe972c58ae4646fccb068e163e36f1d571feb",
+    "tt.cpp": "237607e4c50f9ce6c0120bc098d0e53139effdd910f274cb5aaab2b9490d4efa",
+    "tt.hpp": "560ed38f0590d89b32b268cb06dc6b41bafefa57a19743c387f0b759484cf8f1",
+    "types.hpp": "0667a98b09760ed574628df8c18f7fc9697f1f2808538f20ba456c8abb39d6a3",
+    "uci.cpp": "35671ab66714575d981dcdcac738873762d27840e1a3596da4ef11b135b2c10f",
+    "uci.hpp": "ba8d43591a3e2d6b21a9a77fefc949f473a46765ceecf3cc911f7b347c4197bd"
+  },
+  "compiler": "x86_64-w64-mingw32 g++ C++20 AVX2 BMI2 (Windows runtime NOT tested)",
+  "linux_reference_engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "gen13": {
+    "sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+    "git_blob": "e37c8297bebd1432ba22144621fb5e962a498693",
+    "private_commit": "cb5dd1d2ac8a6a1b344435c5b70192291a6a405a",
+    "path": "artifacts/dot-recovery-20261224/gen13-c0.bnn"
+  },
+  "avg3": {
+    "name": "h512-n7a-g14m-avg3.bnn",
+    "sha256": "49aef5912e8801ee738cb8a99f809ff11500dcd597244f4df16d8ccd036cdd22",
+    "status": "MISSING Cloud; must supply local original exact bytes",
+    "avg_pt_sha256": "6848393f71e8fb7eb8db2d39cce7796a29751ea42fa979f5eff3a4535bd03e1f",
+    "epochs_sha256": {
+      "18": "eaf0cba694783cc6490d50f18626ea8cf2e7e6ceafb82638d37b55cf203e27be",
+      "19": "c0334cbdfd048196ca005ef1918b47f03f7c986cc61f570c4c3f98437b2a5f82",
+      "20": "a34e88d08ea5b1f4d74d00452f8a4d6c351a65549c1379c1248e443201c5b4a0"
+    }
+  },
+  "e050": {
+    "private_commit": "a9da1cc8d033712e3e7c29fb1abc73affa0f4f27",
+    "delta_sha256": "718f48b9419bd73317c1d431a503dee67fbeea39f27e402cb40b834f486632aa",
+    "restore_sha256": "2e41b8fdbef033d6c4f8cf460b629b6c4a44d8d5f6da7f9d76fc9797084b28a0",
+    "result_sha256": "cd5927b05094f5faaaf0a3c372e8a625329e6e94130c9c3370722fd8742d7122",
+    "screen_sha256": "fb9122af470dcd89401d5a0329f321770401cee40e490abb7397e8ad2ad49a88",
+    "models": [
+      {
+        "name": "RESEARCH-ONLY-E050-seed79-arm2500-epoch4.bnn",
+        "seed": 79,
+        "arm": 2500,
+        "bnn_sha256": "14d4dd8a46519493145a3e0b5d7ca8712d6bcb2d84a8779b964633b3017eb551",
+        "checkpoint_sha256": "8542eadd8fb92e4392939b1617fe22cc532c3af36bb6957c76b89f82014888c8",
+        "matched_steps": 92,
+        "changed_bytes": 81
+      },
+      {
+        "name": "RESEARCH-ONLY-E050-seed79-arm20000-epoch4.bnn",
+        "seed": 79,
+        "arm": 20000,
+        "bnn_sha256": "8c6e4a01b88d9bae5bc23e5361a8075ee3b7e6764cb900062475571ab131b5ef",
+        "checkpoint_sha256": "f9fc7ca1758053b7bd4c1080304b0505c14d58c457b0ce7857a8a9905cc97edc",
+        "matched_steps": 92,
+        "changed_bytes": 81
+      },
+      {
+        "name": "RESEARCH-ONLY-E050-seed83-arm2500-epoch4.bnn",
+        "seed": 83,
+        "arm": 2500,
+        "bnn_sha256": "5e3ba2885c14c84ab748706790d82099df06a03cc91d3c1aa6d79e6c768a47bd",
+        "checkpoint_sha256": "3ec73591cf5bdea177802b0506ff1d435d5f2b163bb558e0849222cf044b64e8",
+        "matched_steps": 92,
+        "changed_bytes": 81
+      },
+      {
+        "name": "RESEARCH-ONLY-E050-seed83-arm20000-epoch4.bnn",
+        "seed": 83,
+        "arm": 20000,
+        "bnn_sha256": "e04f0f8ce47fe187a0b1ba68bb9935d6e82f7b28aee94640ad2b39d40c723a51",
+        "checkpoint_sha256": "ffa58ea98a43a6e1b85bb3a4a83b19dacfe656dfec7850793133a2eed3ec1a30",
+        "matched_steps": 92,
+        "changed_bytes": 81
+      }
+    ],
+    "research_scope": "isolated fresh-only; historical unknown; only8 integer output bias changes after92 steps; no verified Elo gain",
+    "time_summary_sha256": "d523d19bbf91a9f078fe9001208cc35ae9f79bc906f5292ad3fb76c4663118c5",
+    "time_summary": "Independent 32 paired starts, 64 games,27W13D24L, raw +16.30[0,+38.15], strict25 pairs +13.90[0,+34.86], zero timeouts/caps. Not confirmed."
+  },
+  "claude": {
+    "night14_status": "reported_running as of18:11Z; no new accepted patch or actual raw receipt yet",
+    "search_patch_policy": "each separate opt-in against exact pinned MAX-A2, actual regressions, independent screen and time; nothing integrated here"
+  },
+  "local_gpu_safety": {
+    "training_power_limit_w": 100,
+    "pause_temperature_c": 80,
+    "abort_temperature_c": 83,
+    "policy": "No GPU commands or GPU work in this pack. Do not change settings/disable protection; leave local NERAL jobs untouched. CPU-only build/smoke optional user explicit execute."
+  },
+  "production_approved": false,
+  "champion_approved": false,
+  "windows_runtime_verified": false,
+  "linux_home_compare_sha256": "3ec3f68bfe04d7b894507d8695e2c349e178602cf233cc76f70cfb606f3995d6",
+  "dry_run_receipt_sha256": "92693af6210170671c371cd245631250fc609b80665154070d663a2a4caba270"
+}

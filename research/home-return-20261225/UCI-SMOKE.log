@@ -1,0 +1,8 @@
+{
+  "status": "TECHNICAL_UCI_SMOKE_PASS",
+  "weight_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "legal_startpos_bestmove": "d2d4",
+  "official_rating_claim": false,
+  "champion_approved": false
+}

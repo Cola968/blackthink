@@ -1,0 +1,149 @@
+{
+  "scope": "read-only dry-run; no engine/test/PC action",
+  "source_files": {
+    "eval.cpp": {
+      "status": "PASS",
+      "actual_sha256": "38f5d79d3ac2faf5534ccf006fd6582618ab162474a05156db7680b7017110e3",
+      "expected_sha256": "38f5d79d3ac2faf5534ccf006fd6582618ab162474a05156db7680b7017110e3"
+    },
+    "eval.hpp": {
+      "status": "PASS",
+      "actual_sha256": "51f3682f86a4c84378d9d749e8f1eabbfe541628bf8c122e8764f37573fba22d",
+      "expected_sha256": "51f3682f86a4c84378d9d749e8f1eabbfe541628bf8c122e8764f37573fba22d"
+    },
+    "evaluator.cpp": {
+      "status": "PASS",
+      "actual_sha256": "5c76167f6f6cc998956c9c78a9765e2c2b2a20f689318a6633132e6dbd6e8baf",
+      "expected_sha256": "5c76167f6f6cc998956c9c78a9765e2c2b2a20f689318a6633132e6dbd6e8baf"
+    },
+    "evaluator.hpp": {
+      "status": "PASS",
+      "actual_sha256": "9ebc4f91c5b7890e1e66f1d0c19425b30405df0a4103ab2b0a849eec32771dfb",
+      "expected_sha256": "9ebc4f91c5b7890e1e66f1d0c19425b30405df0a4103ab2b0a849eec32771dfb"
+    },
+    "main.cpp": {
+      "status": "PASS",
+      "actual_sha256": "4db31938d0ac3928131ca626a3c2700f1b52e4fbbd996adb83879c4877ee49a7",
+      "expected_sha256": "4db31938d0ac3928131ca626a3c2700f1b52e4fbbd996adb83879c4877ee49a7"
+    },
+    "movegen.cpp": {
+      "status": "PASS",
+      "actual_sha256": "fade8c8b212bf2106f31cfbfcaa4dc0db2cb4328b751043bb2473f34540a4add",
+      "expected_sha256": "fade8c8b212bf2106f31cfbfcaa4dc0db2cb4328b751043bb2473f34540a4add"
+    },
+    "movegen.hpp": {
+      "status": "PASS",
+      "actual_sha256": "374e5e60d205d3b43a7882e2f74d134b9fa1775ebd8fc5d39f3610c40b908bf2",
+      "expected_sha256": "374e5e60d205d3b43a7882e2f74d134b9fa1775ebd8fc5d39f3610c40b908bf2"
+    },
+    "nnue.cpp": {
+      "status": "PASS",
+      "actual_sha256": "382b1337279250241d0f28ed111196a8b98bd60dc90c10374db898dc58b152ba",
+      "expected_sha256": "382b1337279250241d0f28ed111196a8b98bd60dc90c10374db898dc58b152ba"
+    },
+    "nnue.hpp": {
+      "status": "PASS",
+      "actual_sha256": "b2856ad2acd50c41f158e8cb3424876403d97729b65cf84e3bbc092a18b0eb2c",
+      "expected_sha256": "b2856ad2acd50c41f158e8cb3424876403d97729b65cf84e3bbc092a18b0eb2c"
+    },
+    "perft_main.cpp": {
+      "status": "PASS",
+      "actual_sha256": "50f293cf0220bc261aa445b76d2f65b67dbbedaa0c45bb806377d4e5d481e6bb",
+      "expected_sha256": "50f293cf0220bc261aa445b76d2f65b67dbbedaa0c45bb806377d4e5d481e6bb"
+    },
+    "position.cpp": {
+      "status": "PASS",
+      "actual_sha256": "8cd2dd4a6061acce4c95849b496830962c57eefdc62194ab5b47dabfd0e633aa",
+      "expected_sha256": "8cd2dd4a6061acce4c95849b496830962c57eefdc62194ab5b47dabfd0e633aa"
+    },
+    "position.hpp": {
+      "status": "PASS",
+      "actual_sha256": "e62d9e524dc8dd959aa49689c6f74fa707fddb19a7639506c07e548e6e2cd5bd",
+      "expected_sha256": "e62d9e524dc8dd959aa49689c6f74fa707fddb19a7639506c07e548e6e2cd5bd"
+    },
+    "search.cpp": {
+      "status": "PASS",
+      "actual_sha256": "0057957dad4cad53a765b4407e325345ba63223dd4ba315b09436a79740ee979",
+      "expected_sha256": "0057957dad4cad53a765b4407e325345ba63223dd4ba315b09436a79740ee979"
+    },
+    "search.hpp": {
+      "status": "PASS",
+      "actual_sha256": "28bab79e02f5ea7f53b13eb93c561da2f17c4a5258c465581848e68b2abef0c6",
+      "expected_sha256": "28bab79e02f5ea7f53b13eb93c561da2f17c4a5258c465581848e68b2abef0c6"
+    },
+    "see.cpp": {
+      "status": "PASS",
+      "actual_sha256": "e3aa276e87c4a05572494e186d79c32f29621fef8fe3bb8c20767befb1dd7e98",
+      "expected_sha256": "e3aa276e87c4a05572494e186d79c32f29621fef8fe3bb8c20767befb1dd7e98"
+    },
+    "see.hpp": {
+      "status": "PASS",
+      "actual_sha256": "e56f9285348394445dbb4ff79c72c60d7e2dd2677f9982cb5ba0d23d6e49e45c",
+      "expected_sha256": "e56f9285348394445dbb4ff79c72c60d7e2dd2677f9982cb5ba0d23d6e49e45c"
+    },
+    "selfplay_main.cpp": {
+      "status": "PASS",
+      "actual_sha256": "6dfbcac3dcfd3731761079a73e96593bf913952ac8d2e12faf7fa6742ecdfe9e",
+      "expected_sha256": "6dfbcac3dcfd3731761079a73e96593bf913952ac8d2e12faf7fa6742ecdfe9e"
+    },
+    "sha256.cpp": {
+      "status": "PASS",
+      "actual_sha256": "a2a75b8a611859b025ec3f15ab09085a8d2a0137c7f2e62697a9fd50d5f8bb0b",
+      "expected_sha256": "a2a75b8a611859b025ec3f15ab09085a8d2a0137c7f2e62697a9fd50d5f8bb0b"
+    },
+    "sha256.hpp": {
+      "status": "PASS",
+      "actual_sha256": "684e143bf635e6bd28a4020e395fe972c58ae4646fccb068e163e36f1d571feb",
+      "expected_sha256": "684e143bf635e6bd28a4020e395fe972c58ae4646fccb068e163e36f1d571feb"
+    },
+    "tt.cpp": {
+      "status": "PASS",
+      "actual_sha256": "237607e4c50f9ce6c0120bc098d0e53139effdd910f274cb5aaab2b9490d4efa",
+      "expected_sha256": "237607e4c50f9ce6c0120bc098d0e53139effdd910f274cb5aaab2b9490d4efa"
+    },
+    "tt.hpp": {
+      "status": "PASS",
+      "actual_sha256": "560ed38f0590d89b32b268cb06dc6b41bafefa57a19743c387f0b759484cf8f1",
+      "expected_sha256": "560ed38f0590d89b32b268cb06dc6b41bafefa57a19743c387f0b759484cf8f1"
+    },
+    "types.hpp": {
+      "status": "PASS",
+      "actual_sha256": "0667a98b09760ed574628df8c18f7fc9697f1f2808538f20ba456c8abb39d6a3",
+      "expected_sha256": "0667a98b09760ed574628df8c18f7fc9697f1f2808538f20ba456c8abb39d6a3"
+    },
+    "uci.cpp": {
+      "status": "PASS",
+      "actual_sha256": "35671ab66714575d981dcdcac738873762d27840e1a3596da4ef11b135b2c10f",
+      "expected_sha256": "35671ab66714575d981dcdcac738873762d27840e1a3596da4ef11b135b2c10f"
+    },
+    "uci.hpp": {
+      "status": "PASS",
+      "actual_sha256": "ba8d43591a3e2d6b21a9a77fefc949f473a46765ceecf3cc911f7b347c4197bd",
+      "expected_sha256": "ba8d43591a3e2d6b21a9a77fefc949f473a46765ceecf3cc911f7b347c4197bd"
+    }
+  },
+  "source_pass": 24,
+  "source_total": 24,
+  "Gen13": {
+    "status": "PASS",
+    "actual_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+    "expected_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96"
+  },
+  "AVG3": {
+    "status": "BLOCK_MISSING_LOCAL_FILE",
+    "expected_sha256": "49aef5912e8801ee738cb8a99f809ff11500dcd597244f4df16d8ccd036cdd22"
+  },
+  "E050_delta": {
+    "status": "PASS",
+    "actual_sha256": "718f48b9419bd73317c1d431a503dee67fbeea39f27e402cb40b834f486632aa",
+    "expected_sha256": "718f48b9419bd73317c1d431a503dee67fbeea39f27e402cb40b834f486632aa"
+  },
+  "restore_script": {
+    "status": "PASS",
+    "actual_sha256": "2e41b8fdbef033d6c4f8cf460b629b6c4a44d8d5f6da7f9d76fc9797084b28a0",
+    "expected_sha256": "2e41b8fdbef033d6c4f8cf460b629b6c4a44d8d5f6da7f9d76fc9797084b28a0"
+  },
+  "windows_runtime_verified": false,
+  "official_rating_claim": false,
+  "champion_approved": false
+}

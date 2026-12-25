@@ -1,0 +1,32 @@
+{
+  "status": "TECHNICAL_UCI_SMOKE_PASS",
+  "weight_sha256": "8c6e4a01b88d9bae5bc23e5361a8075ee3b7e6764cb900062475571ab131b5ef",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "legal_startpos_bestmove": "d2d4",
+  "official_rating_claim": false,
+  "champion_approved": false
+}
+{
+  "status": "TECHNICAL_UCI_SMOKE_PASS",
+  "weight_sha256": "14d4dd8a46519493145a3e0b5d7ca8712d6bcb2d84a8779b964633b3017eb551",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "legal_startpos_bestmove": "d2d4",
+  "official_rating_claim": false,
+  "champion_approved": false
+}
+{
+  "status": "TECHNICAL_UCI_SMOKE_PASS",
+  "weight_sha256": "e04f0f8ce47fe187a0b1ba68bb9935d6e82f7b28aee94640ad2b39d40c723a51",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "legal_startpos_bestmove": "d2d4",
+  "official_rating_claim": false,
+  "champion_approved": false
+}
+{
+  "status": "TECHNICAL_UCI_SMOKE_PASS",
+  "weight_sha256": "5e3ba2885c14c84ab748706790d82099df06a03cc91d3c1aa6d79e6c768a47bd",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "legal_startpos_bestmove": "d2d4",
+  "official_rating_claim": false,
+  "champion_approved": false
+}

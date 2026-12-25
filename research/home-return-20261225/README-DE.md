@@ -1,0 +1,31 @@
+# HOME RETURN – Blackthink (privat, Research Only)
+
+**Keine Champion-/Main-/Bot-Änderung.** Ausgangspunkt ist exakt MAX-A2 Commit `39f631be163c849088ffe4aa9b77fdf59b7fd0fe`, nicht ein ungesicherter neuer Suchstand. Das Manifest enthält Quell-SHAs, Gen13, die vier echten E050-Modelle (2.5k und 20k, zwei Seeds), den fehlenden AVG3 und die bisher belegten Ergebnisse. Night14-Patches bleiben separate, einzeln schaltbare Forschungsartefakte bis echte Receipts vorliegen.
+
+## Vor der Rückkehr: was ist wirklich vorhanden?
+- Original Gen13: `134fc41c…`, aus dem privaten Wiederherstellungsbranch; die E050-BNNs sind anhand der **exakt verifizierten Deltas** byteidentisch rekonstruierbar. Der kurze Lauf veränderte nur 8 Integer-Biaswerte, keine nachgewiesene Spielstärkeverbesserung. Nie als Champion einsetzen.
+- AVG3: **nicht in der Cloud gefunden**. Erwarteter Original-BNN SHA256 `49aef5912e8801ee738cb8a99f809ff11500dcd597244f4df16d8ccd036cdd22`. Die Original-PT-/18,19,20-SHAs stehen im Manifest. Hashes sind keine Gewichte. Lokal die exakte vorhandene Datei angeben; keine Rekonstruktion aus Hashes.
+- Mehrere frühere stärkere Such-/Netz-Experimente bleiben separat. Die noch ausstehenden Gate-/Holdout-Nachweise sind ausdrücklich nicht bestanden.
+
+## Windows-PC: erst Dry-Run, danach bewusst ausführen
+
+1. Privaten HOME-RETURN-Branch in einem separaten Research-Worktree bereitstellen (kein Main/Champion-Checkout überschreiben). Die vorhandenen beiden BNNs aus dem lokalen Bestand nutzen; alternativ das exakte Gen13-BNN aus dem bereits autorisierten privaten Recovery-Commit. **Kein automatischer Download** in den Scripts.
+2. In PowerShell, aus dem Repo-Root, zunächst **nur**:
+   ```powershell
+   .\research\home-return-20261225\HOME-RETURN.ps1 -Gen13Path "C:\Blackthink\gen13-c0.bnn" -Avg3Path "C:\Blackthink\h512-n7a-g14m-avg3.bnn"
+   ```
+   Der Dry-Run prüft die Source-/BNN-/Delta-SHAs. Fehlendes AVG3 wird als BLOCK gemeldet; keine Dateien geschrieben, kein Prozess gestartet, keine GPU- oder Power-Einstellungen geändert.
+3. Erst wenn die Pfade stimmen und der PC frei ist, mit vorhandenem Windows x64 MinGW-w64 GCC (z.B. MSYS2 UCRT64) und Python:
+   ```powershell
+   .\research\home-return-20261225\HOME-RETURN.ps1 -Gen13Path "C:\Blackthink\gen13-c0.bnn" -Avg3Path "C:\Blackthink\h512-n7a-g14m-avg3.bnn" -BuildDir "C:\Blackthink\home-return-research" -Execute
+   ```
+   Baut einen eigenen Windows-x64-AVX2/BMI2-Binary, rekonstruiert alle vier echten Modelle byteidentisch und startet 1-Thread/64MB/5000-Knoten-UCI-Legality-Smokes. Falls AVG3 fehlt, laufen Gen13/E050-Smokes getrennt weiter. Windows-Runtime bisher nicht getestet; kein Linux-Binary wird als .exe ausgegeben.
+4. Optional erst nach erfolgreichem Smoke: `-RunMatch -OpeningsTsv <fresh, lokal auf Ausschlüsse geprüfte TSV>` (Spalten: eindeutige ID, exakte Start-FEN nach 12 Halbzügen, 12 legale UCI-Züge, TAB-getrennt; max.64 Paare pro Netz standardmäßig, mit `-MaxPairs` begrenzt). Der separate native Driver prüft eindeutige Starts, vollständigen Replay und meldet tatsächliche 20k-Knotenarbeit, beide Farben, Caps/Overruns in Rohlogs. Keine geschützten Tests, keine Zeitmessung neben anderer Last; keine automatische Elo- oder Champion-Freigabe. Ein fehlender oder falscher AVG3-SHA stoppt den Vergleich.
+
+## Schutzregeln
+
+Der Home-PC bleibt bis zu deiner Rückkehr aus. Das Paket führt **keine GPU-Arbeit** aus, ändert keine Power-Limits oder vorhandenen Supervisors und startet nichts automatisch. Vor jedem künftigen GPU-Training bestehende 100-W-Grenze, Pause ab80°C, Abbruch ab83°C und lokale NERAL-Koordination bewahren; außer diesem Paket. Kein gleichzeitiges Training und Gaming/zeitkritischer Strength-Test. Windows-Scripts melden jeden Build-/Runtime-Fehler, statt ihn als Erfolg zu zählen.
+
+## Reproduzierbarkeit
+
+Alle Belege sind privat im Manifest verlinkbar; E050-Delta/Restorer liegen im selben Branch unter `research/fresh-e050-20261225/`. Genau die SHA-gepinnten Grundlagen und keine unbekannten Modelle benutzen. Die portable `home_return_check.py` dient als unabhängige read-only Dry-Run-Prüfung; lokaler Windows-Test wird vor der Rückkehr ausdrücklich nicht behauptet.

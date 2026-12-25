@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 111,
-  "updated_utc": "2026-12-25T19:43:51.704326+00:00",
+  "revision": 112,
+  "updated_utc": "2026-12-25T19:45:31.490442+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3326,6 +3326,30 @@
         "Direct reported actual stop and 0$ at19:43:09"
       ],
       "stop_evidence": "Actual Codespace expert-space-waffle stopped after19:43:09 UTC before deadline; no active menu/tracked clean. Hard$0 usage blocked and net$0 confirmed, no process left.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-074",
+      "task": "AG04 independent SEE-PinRay actual remote crossed speed bench",
+      "owner": "Ram/BT-AG04",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "scope": "Private exact AG04 opt-in source6b90f2..., original pinned own MAX-A2/Gen13, actual build/parity, baseline-only exact500k preflight on12 generic FENs, crossed ABBA+BAAB+AA within each, 120 measurements nominal60M nodes, pinned core, full exact parity. No Elo, NPS not claim unless AA/CI credible. Max8min, deadline19:52:30Z, current hard$0 rechecked. No external data or concurrent host jobs."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical no raw/protected/production/Champion",
+      "run_id": "CS-AG04-SEE-RAY-20261225",
+      "last_progress_utc": "2026-12-25T19:45:31.490442+00:00",
+      "checkpoints": [
+        "AG04 actual private6b90f2b14956cd074992a1abc846fb8e383f40aa,15/15 exact readback, 8/8 real Gen13 parity, >2.26M SEE checks and3.49M pin geom. AG03 prior remote STOP19:43:09Z verified. AG04 current hard$0 usage blocked and gross.33 fully discounted,120coreh/15GB included; actual codespaces-41ae6c shell PID918 start19:45:06Z, pinned source/recovery fetch started, tracked clean."
+      ],
+      "result_evidence": [
+        "AG04 actual direct reports, final receipt pending"
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

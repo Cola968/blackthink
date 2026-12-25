@@ -1,0 +1,107 @@
+{
+  "run_id": "DOT-E077-AG01-TORCH-SYNTHETIC-20261225T2003Z",
+  "scope": "actual tiny synthetic QAT and AdamW; no Blackthink model/data; simulated low-space and process interruption via destroying in-memory instances; tiny export not BNN format",
+  "checks": [
+    "actual torch checkpoint bytes",
+    "rolling prior actual step1 optimizer",
+    "actual full milestone step2",
+    "simulated low-space rejects actual Torch save",
+    "low-space preserves all actual Torch files",
+    "disk restore step2 selected",
+    "restored optimizer tensors exact",
+    "actual uninterrupted vs resumed full exact",
+    "exact losses",
+    "resumed optimizer step count all four",
+    "rolling prev step3",
+    "actual synthetic export truncated rejected",
+    "truncated export leaves actual Torch files intact",
+    "actual tiny quantized export exact",
+    "immutable export prevents later checkpoint"
+  ],
+  "passed": 15,
+  "total": 15,
+  "steps": 4,
+  "losses": [
+    1.5540393590927124,
+    0.6268779039382935,
+    1.5353370904922485,
+    0.6014039516448975
+  ],
+  "reference_final_signature": "57523ac3518cf1d3edf1e462318733e8e733fdb197e69e829874fc1add855bdf",
+  "resumed_final_signature": "57523ac3518cf1d3edf1e462318733e8e733fdb197e69e829874fc1add855bdf",
+  "checkpoint_receipts": [
+    {
+      "free": 2971742208,
+      "required": 2148081664,
+      "floor": 2147483648,
+      "slot_sizes": {
+        "checkpoint.prev.pt": 0,
+        "checkpoint.pt": 0,
+        "milestone-2.pt": 0
+      },
+      "max_temp_bytes": 131072,
+      "reserved_export_bytes": 4096,
+      "other_reserved_bytes": 4096,
+      "name": "checkpoint.pt",
+      "actual_bytes": 6131,
+      "free_after": 2971734016,
+      "sha256": "8a4cfee50d66d38a724ce41f8331ac1f2ae2e2b353b095f4183cf7614450aedf"
+    },
+    {
+      "free": 2971734016,
+      "required": 2148073472,
+      "floor": 2147483648,
+      "slot_sizes": {
+        "checkpoint.prev.pt": 0,
+        "checkpoint.pt": 6131,
+        "milestone-2.pt": 0
+      },
+      "max_temp_bytes": 131072,
+      "reserved_export_bytes": 4096,
+      "other_reserved_bytes": 4096,
+      "name": "checkpoint.pt",
+      "actual_bytes": 6131,
+      "free_after": 2971725824,
+      "sha256": "5b9d680a15d842dfc598002d6c7f42d5164a2b4a1a0e97cd10a8c72a471cb021"
+    },
+    {
+      "free": 2971725824,
+      "required": 2148065280,
+      "floor": 2147483648,
+      "slot_sizes": {
+        "checkpoint.prev.pt": 6131,
+        "checkpoint.pt": 6131,
+        "milestone-2.pt": 0
+      },
+      "max_temp_bytes": 131072,
+      "reserved_export_bytes": 4096,
+      "other_reserved_bytes": 4096,
+      "name": "milestone-2.pt",
+      "actual_bytes": 6131,
+      "free_after": 2971717632,
+      "sha256": "5b9d680a15d842dfc598002d6c7f42d5164a2b4a1a0e97cd10a8c72a471cb021"
+    },
+    {
+      "free": 2971717632,
+      "required": 2148057088,
+      "floor": 2147483648,
+      "slot_sizes": {
+        "checkpoint.prev.pt": 6131,
+        "checkpoint.pt": 6131,
+        "milestone-2.pt": 6131
+      },
+      "max_temp_bytes": 131072,
+      "reserved_export_bytes": 4096,
+      "other_reserved_bytes": 4096,
+      "name": "checkpoint.pt",
+      "actual_bytes": 6131,
+      "free_after": 2971717632,
+      "sha256": "3fa1185c87743fe7435a66801ebc91a45079465f1f9951e952fbadc14a550210"
+    }
+  ],
+  "synthetic_export_bytes": 79,
+  "synthetic_export_sha256": "dac9dac8525a4df16b0c628821398737ba98c0a5c0d1f83b295702e57855c94a",
+  "low_space_simulated_error": "insufficient free storage: 2147483647 < 2148057088 bytes",
+  "max_actual_output_bytes": 18472,
+  "torch_version": "2.7.1+cpu"
+}

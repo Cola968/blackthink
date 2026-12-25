@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 113,
-  "updated_utc": "2026-12-25T19:50:08.105180+00:00",
+  "revision": 114,
+  "updated_utc": "2026-12-25T19:53:24.863552+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3362,7 +3362,7 @@
       "owner": "Ram/BT-AG01",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "scope": "Owner cleanup direct authorized 42 duplicate snapshots and actual per-file extraction complete; >3.489GB free. Exact isolated fresh E070-80k pack e5f14c54..., exact Gen13 A2 H512 init864a4da..., pinned trainer ae53b728..., guard receipt for each seed79/83 rank0/.25. Identical pack/batch128/LR3e-5/QAT/WDL0/16epochs368steps47104exposures; CPU1 each arm, max2 concurrently per seed, no other heavy local job. Actual rank objective only change. Fixed final; Q3 and16/16 engine parity, actual rank sign vs matched0+Gen13 >=.25pp both seeds, pair MSE nonworse, raw reference MAE<=Gen13+2cp, >=50/496 actual diff and >=1cp. No match until gate and separate new panel/lease. Disk guard >=1.5GiB, new storage <=1GiB, stop before reserve lost. No old data, no V10/normbig/Champion."
       },
@@ -3370,15 +3370,44 @@
       "budget_eur": 0,
       "data_gate": "Actual isolated fresh E070 quality gate f2c741c... and direct owner instruction #8073358449, no historical/production/Champion clearance",
       "run_id": "DOT-E075-RANK-QAT-20261225T1948Z",
-      "last_progress_utc": "2026-12-25T19:50:08.105180+00:00",
+      "last_progress_utc": "2026-12-25T19:53:24.863552+00:00",
       "checkpoints": [
         "Owner clear consent Sentinel_02526d57bb9c81918d60a36ee5aa9240 19:47:23Z. Actual cleanup3296 exit0 42/42 source+whole archive+actual extracted tmp file SHA exact, removed2,499,117,056B (measured free delta2,499,112,960B), free990670848\u21923489783808. All archives/current/final/best/optimizer in archives retained; no GitHub files or PC changed in cleanup. Local receipt SHA56e286616dcb46e5a67dead50ce59075571e31ef736cfd3d7159e6b58de86a0e.",
-        "Actual four coordinator-issued lease receipts in day25-expansion/agent01-nnue/rank-leases-r2. Actual agent01 session14083 Seed79 rank0 PID11 and rank025 PID18 started19:49:20Z, CPU1 each, exact five source hashes verified, initial3.489697GB free, subsequent Seed83 queued under same exclusive lease. Local result RESEARCH-ONLY-E075-runs."
+        "Actual four coordinator-issued lease receipts in day25-expansion/agent01-nnue/rank-leases-r2. Actual agent01 session14083 Seed79 rank0 PID11 and rank025 PID18 started19:49:20Z, CPU1 each, exact five source hashes verified, initial3.489697GB free, subsequent Seed83 queued under same exclusive lease. Local result RESEARCH-ONLY-E075-runs.",
+        "Actual 4\u00d7368=1472 steps, each47104 exposures. Rank.25 vs0 actual integer eval delta407/496 mean2.133cp seed79 and402/496 mean2.067cp seed83, but rank sign vs control +.0122/-.0305pp, vs Gen13 -.8237/-.8664pp, pairMSE -.00000244/+.00000369, raw MAE vsGen13 -.028/+.051cp; prereg gate FAIL both. All 4 Q3 .9956\u2013.9988cp and16/16 engine, w1 int unchanged. No matches or Elo.",
+        "Four true BNNs and eight full checkpoints incl optimizer, exact full archive161251638B SHA3533504f07bfffd51deb1eaee79dc86a7eecbdb3695ed1c63a526eda266d3767;49/49 extracted exact,4 portable BNN restore exact. Private agent01 commit7626a863117bbdaad8ccd2283f0071846c94ecee,16/16 exact readback. Disk free remained~2.97GB."
       ],
       "result_evidence": [
         "AG01 prior rank prototype private43d65c1900fbddff000a682fd2113633759d4b82",
         "Actual user-approved duplicate cleanup local receipt only",
-        "Actual run agent report; per-arm results pending"
+        "Actual run agent report; per-arm results pending",
+        "RESULT SHA34d46d46f5763eca4ea9d62339886eed6f1ce8e510965f774c845149be9dd001",
+        "private7626a863117bbdaad8ccd2283f0071846c94ecee"
+      ],
+      "stop_evidence": "All 4 actual CPU1 arms exit0, final export and gate complete. Full local archive verified49 members; CPU lease released. Gate FAIL; no games.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-076",
+      "task": "AG03 second-wave QAC actual remote technical scope and natural activation",
+      "owner": "Ram/BT-AG03",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact original MAX-A2 source39f631b and own Gen13 SHA, private new QuietAttackContext default-off218b6f..., already 36,809 synthetic checks; actual full rebuild and regressions/OFF24x50k, natural 24x200k >=1% nonzero eligible and >=6/24 changed observed tree outputs; if enough activation optional bounded cost gate <=3% penalty and crossed-AA no if time, no new game/Elo. Current hard$0 verified existing private Codespace, max10min deadline20:00Z; no other remote jobs or NodeTM."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical no raw/protected/production/Champion",
+      "run_id": "CS-AG03-QAC-20261225",
+      "last_progress_utc": "2026-12-25T19:53:24.863552+00:00",
+      "checkpoints": [
+        "AG04 prior remote STOP verified after19:47:20Z. AG03 actual personal hard$0 Usage blocked, 0 billable and prior stopped, actual host codespaces-41ae6c shell PID1772 start19:50:24Z; build worker PID3176 actual clean base and candidate Release+diag, regressions. Exact previously used MAX-A2 profile sent. Deadline20:00Z."
+      ],
+      "result_evidence": [
+        "AG03 private218b6f510bc993aff941ba52a3150d7bfe32f885 8/8",
+        "Actual remote agent report, results pending"
       ],
       "stop_evidence": null,
       "private_only": true

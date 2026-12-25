@@ -384,7 +384,7 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   Bound b = best >= beta ? BOUND_LOWER : best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
-  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b);
+  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), 0, b, params.qtt_keep_deep != 0);
   return best;
 }
 

@@ -1,0 +1,14 @@
+OFF_stream_digest c46b6a73b401e401 writes 8192
+PASS min-depth lower qscore=56 nodes=1 old_depth=4 off_depth=0 on_depth=4
+PASS deep upper qscore=56 nodes=1 old_depth=9 off_depth=0 on_depth=9
+PASS shallow depth3 qscore=56 nodes=1 old_depth=3 off_depth=0 on_depth=0
+PASS previous generation qscore=56 nodes=1 old_depth=7 off_depth=0 on_depth=0
+PASS different halfmove bucket qscore=56 nodes=1 old_depth=7 off_depth=0 on_depth=0
+PASS existing low-clock alias qscore=56 nodes=1 old_depth=7 off_depth=0 on_depth=7
+PASS same high-clock bucket qscore=56 nodes=1 old_depth=7 off_depth=0 on_depth=7
+PASS different high-clock bucket qscore=56 nodes=1 old_depth=7 off_depth=0 on_depth=0
+PASS mate bound unchanged qscore=56 nodes=1 old_depth=8 off_depth=0 on_depth=0
+PASS exact old hit unchanged qscore=35 nodes=1 old_depth=8 off_depth=8 on_depth=8
+actual_qsearch_protected_seeded 4
+PASS normal main store and collision
+PASS_TOTAL 8260 checks; synthetic only; no games/timing/Elo

@@ -51,7 +51,13 @@ bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) con
   return true;
 }
 
-void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound) {
+#ifdef BT_AG03_QTT_DIAG
+static thread_local std::uint64_t qkeep_rejections = 0;
+std::uint64_t tt_qkeep_rejections() { return qkeep_rejections; }
+void tt_qkeep_reset() { qkeep_rejections = 0; }
+#endif
+
+void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound, bool keep_deep_qexact) {
   halfmove = hm_bucket(halfmove);
   Slot& s = s_->slots[key & mask_];
   const std::uint8_t gen = s_->generation.load(std::memory_order_relaxed);
@@ -61,6 +67,18 @@ void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score
   // Replace entries from older searches, other positions or clock contexts, shallower results or with an
   // exact bound; otherwise keep the deeper information already stored.
   if (same && old.generation == gen && bound != BOUND_EXACT && depth < old.depth - 2) return;
+  // Unlike nonexact depth-zero writes, an EXACT horizon value previously could
+  // displace any deeper same-generation bound. Preserve only a depth>=4 nonmate
+  // LOWER/UPPER entry in the exact same clock bucket, not old generations,
+  // collisions, EXACT entries or main-search stores. Search itself is unchanged.
+  if (keep_deep_qexact && depth == 0 && bound == BOUND_EXACT && same && old.generation == gen &&
+      old.depth >= 4 && (old.bound == BOUND_LOWER || old.bound == BOUND_UPPER) &&
+      std::abs(int(old.score)) < VALUE_MATE_BOUND) {
+#ifdef BT_AG03_QTT_DIAG
+    ++qkeep_rejections;
+#endif
+    return;
+  }
   Move keep;
   keep.v = (!same || !(m == Move())) ? m.v : old.move;  // keep a known best move if none is given
   const U64 nd = pack(keep, score, depth, bound, gen) | (U64(halfmove) << 56);

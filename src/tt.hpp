@@ -34,7 +34,8 @@ class TranspositionTable {
   void clear();
   void new_search() { s_->generation.fetch_add(1, std::memory_order_relaxed); }
   bool probe(U64 key, std::uint8_t halfmove, TTEntry& out) const;
-  void store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound);
+  // Optional narrow qsearch research policy. All existing callers retain baseline replacement.
+  void store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound, bool keep_deep_qexact = false);
   int hashfull() const;  // permille of sampled slots used in the current search
   std::size_t entries() const { return s_->slots.size(); }
   // Lazy SMP helper threads search through a copy that shares this table's storage (and generation counter).
@@ -52,6 +53,11 @@ class TranspositionTable {
   static U64 pack(Move m, int score, int depth, Bound b, std::uint8_t gen);
   static TTEntry unpack(U64 key, U64 data);
 };
+
+#ifdef BT_AG03_QTT_DIAG
+std::uint64_t tt_qkeep_rejections();
+void tt_qkeep_reset();
+#endif
 
 // Mate scores are path dependent: convert "mate in N from the root" <-> "from this node".
 int score_to_tt(int score, int ply);

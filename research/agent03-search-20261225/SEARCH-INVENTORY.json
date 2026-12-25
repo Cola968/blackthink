@@ -1,0 +1,686 @@
+{
+  "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "exact_source_sha256": {
+    "search.cpp": "0057957dad4cad53a765b4407e325345ba63223dd4ba315b09436a79740ee979",
+    "search.hpp": "28bab79e02f5ea7f53b13eb93c561da2f17c4a5258c465581848e68b2abef0c6",
+    "tt.cpp": "237607e4c50f9ce6c0120bc098d0e53139effdd910f274cb5aaab2b9490d4efa",
+    "tt.hpp": "560ed38f0590d89b32b268cb06dc6b41bafefa57a19743c387f0b759484cf8f1",
+    "uci.cpp": "35671ab66714575d981dcdcac738873762d27840e1a3596da4ef11b135b2c10f",
+    "uci.hpp": "ba8d43591a3e2d6b21a9a77fefc949f473a46765ceecf3cc911f7b347c4197bd"
+  },
+  "historical_reports": [
+    {
+      "known_metrics": {
+        "adopt": false,
+        "games": 128,
+        "paired_elo_equivalent_mid_and_conservative_interval": [
+          -10.86089841744591,
+          -74.40412975505956,
+          57.52099629082576
+        ],
+        "pairs": 64,
+        "wdlc": {
+          "*": 9,
+          "0": 37,
+          "0.5": 49,
+          "1": 33
+        }
+      },
+      "path": "search/REPORT.json",
+      "sha256": "23cb9dbd8a3406caff7a2bf9f272d8c5cbff6d6b2b7d60eb5fcccdc7eb9557d4"
+    },
+    {
+      "known_metrics": {
+        "adopt": false,
+        "games": 128,
+        "paired_elo_equivalent_mid_and_conservative_interval": [
+          -8.144513059083131,
+          -38.15339721863354,
+          19.019359271422424
+        ],
+        "pairs": 64,
+        "wdlc": {
+          "*": 4,
+          "0": 37,
+          "0.5": 53,
+          "1": 34
+        }
+      },
+      "path": "capture-safe/research/REPORT.json",
+      "sha256": "a77783f7632b8c59fbfc4897fee0b3ab09e4a985ef838f463b6bc3d2f6bb7657"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          38,
+          38,
+          45
+        ],
+        "actual_games": 128,
+        "candidate_elo_mid": -19.01935927142242,
+        "censored": 7,
+        "paired_bootstrap95": [
+          -85.85015602168265,
+          49.18406825048483
+        ]
+      },
+      "path": "aspiration-gen13/REPORT.json",
+      "sha256": "8ff7300235aea8e6a023968d0e7ec9733ec35e82866fad40af6fba60914daee5"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          29,
+          67,
+          32
+        ],
+        "candidate_elo_mid": -8.144513059083131,
+        "caps": 0,
+        "games": 128,
+        "paired_bootstrap95": [
+          -35.40850892070729,
+          19.019359271422424
+        ],
+        "pairs": 64
+      },
+      "path": "corr-pawn-timed/REPORT.json",
+      "sha256": "6c48259788a92f6cceced8280569a2e0d7043722853eea92ad7cedf8adb65f20"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          50,
+          28,
+          48
+        ],
+        "actual_games": 128,
+        "candidate_elo_mid": 5.429122875709566,
+        "censored": 2,
+        "paired_bootstrap95": [
+          -38.15339721863354,
+          49.18406825048483
+        ]
+      },
+      "path": "probcut-gen13/REPORT.json",
+      "sha256": "f6db05b8118c465c38faf4dd150800bf03b76fbef16b6421524466dd42238c69"
+    },
+    {
+      "known_metrics": {
+        "activation_share": 3.0208333333333334e-05
+      },
+      "path": "nmp-verified-extra/REPORT.json",
+      "sha256": "011400de379574d2c9efa054f17ab02f77c531d5799e6faacdedb0dba02b85e6"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          38,
+          42,
+          47
+        ],
+        "actual_games": 128,
+        "candidate_elo_mid": -24.469442305550395,
+        "censored": 1,
+        "paired_bootstrap95": [
+          -63.11505928929254,
+          13.578611811075142
+        ]
+      },
+      "path": "rfp-safe-discount/REPORT.json",
+      "sha256": "c0dbb8ec8aff6e13884df3f51696c44b6a962f933a14f2838403cab44e2c17b5"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          30,
+          56,
+          37
+        ],
+        "actual_games": 128,
+        "candidate_elo_mid": -19.01935927142242,
+        "censored": 5,
+        "paired_bootstrap95": [
+          -71.5682196298182,
+          32.668018580527814
+        ]
+      },
+      "path": "histcheck-gen13/REPORT.json",
+      "sha256": "b6a9b3ddab6bb38229fbdf0f14479b63d913073efdcee7955d21e82505b58519"
+    },
+    {
+      "known_metrics": {
+        "nodes_total_timing": 240000000,
+        "parity": true,
+        "positions": 12
+      },
+      "path": "qsearch-existence-reuse/build/REPORT.json",
+      "sha256": "bed0032ad7bc3eeac55cfbcc8599711542c161cd1bb9abd6d7090d7cbfaec5b5"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          36,
+          54,
+          35
+        ],
+        "actual_games": 128,
+        "candidate_elo_mid": 2.714395737316835,
+        "censored": 3,
+        "paired_bootstrap95": [
+          -38.15339721863354,
+          46.41800937932698
+        ]
+      },
+      "path": "improving-fallback-gen13/REPORT.json",
+      "sha256": "fb85bfc5dcf5180e1b532cb7013f1a725f1663d37b0f8c0c86750208b01be0ca"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          45,
+          45,
+          35
+        ],
+        "actual_games": 128,
+        "candidate_elo_mid": 27.198831638044446,
+        "censored": 3,
+        "paired_bootstrap95": [
+          -19.01935927142242,
+          77.24983934178465
+        ]
+      },
+      "path": "lmr-frac-gen13/REPORT.json",
+      "sha256": "9bfd2748068e86c902faa4e3564c03b5742ef932da59f3961a5be88818b5d880"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          25,
+          75,
+          26
+        ],
+        "candidate_elo_mid": -2.7143957373168446,
+        "caps": 2,
+        "games": 128,
+        "paired_bootstrap95": [
+          -38.15339721863354,
+          29.931575403173373
+        ],
+        "pairs": 64
+      },
+      "path": "lmr-frac-timed/REPORT.json",
+      "sha256": "30a119625b536954f168eee4d0ab0ee8649e97ed9825a3fdcf18a32e1b52eaa4"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          41,
+          48,
+          37
+        ],
+        "actual_games": 128,
+        "candidate_elo_mid": 10.86089841744591,
+        "censored": 2,
+        "paired_bootstrap95": [
+          -27.198831638044446,
+          51.95633472302097
+        ]
+      },
+      "path": "cont4-gen13/REPORT.json",
+      "sha256": "e029f530aab5bd92b19f460816ff87b1605e170dfaaf8225e869bf2eeddc6649"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          37,
+          37,
+          47
+        ],
+        "actual_games": 128,
+        "candidate_elo_mid": -27.198831638044446,
+        "censored": 7,
+        "paired_bootstrap95": [
+          -88.73949984654254,
+          29.931575403173373
+        ]
+      },
+      "path": "lowply-gen13/REPORT.json",
+      "sha256": "a5b0c5a8e4d96dcea46779fd0da418d852380b9f3a3cbdfb9517f7d61855ce5a"
+    },
+    {
+      "known_metrics": {
+        "WDL": [
+          19,
+          28,
+          17
+        ],
+        "censored": 0,
+        "games": 64,
+        "paired_95_ci": [
+          -37.48194456989163,
+          59.63062934943017
+        ],
+        "screen_elo": 10.86089841744591
+      },
+      "path": "loss-tactical/SCREEN-REPORT.json",
+      "sha256": "06a7064b604138b198ba3ed7e6c20f6a9784e903a79946fdb8262f46127b93e2"
+    }
+  ],
+  "note": "No adoption claimed. Claude Night15 and 10+0.1 NodeTM reserved, no duplicate; earlier neutral or negative/unconfirmed patches not repeated. The new candidate is a replacement-policy experiment, not previous TT prefetch, TT slot alias, TTQuietHist or QExistReuse.",
+  "run_id": "AG03-SEARCH-AUDIT-20261225T1935Z",
+  "uci_tunables": [
+    {
+      "default": 80,
+      "field": "rfp_margin",
+      "maximum": 400,
+      "minimum": 0,
+      "name": "RFPMargin"
+    },
+    {
+      "default": 6,
+      "field": "rfp_max_depth",
+      "maximum": 12,
+      "minimum": 0,
+      "name": "RFPDepth"
+    },
+    {
+      "default": 3,
+      "field": "nmp_base",
+      "maximum": 8,
+      "minimum": 1,
+      "name": "NMPBase"
+    },
+    {
+      "default": 6,
+      "field": "nmp_div",
+      "maximum": 32,
+      "minimum": 1,
+      "name": "NMPDiv"
+    },
+    {
+      "default": 3,
+      "field": "nmp_min_depth",
+      "maximum": 12,
+      "minimum": 2,
+      "name": "NMPMinDepth"
+    },
+    {
+      "default": 75,
+      "field": "lmr_base",
+      "maximum": 300,
+      "minimum": 0,
+      "name": "LMRBase"
+    },
+    {
+      "default": 225,
+      "field": "lmr_div",
+      "maximum": 600,
+      "minimum": 50,
+      "name": "LMRDiv"
+    },
+    {
+      "default": 25,
+      "field": "asp_delta",
+      "maximum": 200,
+      "minimum": 5,
+      "name": "AspDelta"
+    },
+    {
+      "default": 1,
+      "field": "hist_gravity",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "HistGravity"
+    },
+    {
+      "default": 1,
+      "field": "futility",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Futility"
+    },
+    {
+      "default": 1,
+      "field": "see_prune",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "SEEPrune"
+    },
+    {
+      "default": 110,
+      "field": "fut_margin",
+      "maximum": 600,
+      "minimum": 0,
+      "name": "FutMargin"
+    },
+    {
+      "default": 60,
+      "field": "see_q",
+      "maximum": 300,
+      "minimum": 0,
+      "name": "SEEQ"
+    },
+    {
+      "default": 100,
+      "field": "see_c",
+      "maximum": 400,
+      "minimum": 0,
+      "name": "SEEC"
+    },
+    {
+      "default": 250,
+      "field": "razor_margin",
+      "maximum": 800,
+      "minimum": 0,
+      "name": "RazorMargin"
+    },
+    {
+      "default": 0,
+      "field": "tm07",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "TM07"
+    },
+    {
+      "default": 0,
+      "field": "guard_king_pressure",
+      "maximum": 2,
+      "minimum": 0,
+      "name": "GuardKingPressure"
+    },
+    {
+      "default": 0,
+      "field": "guard_root_lmr",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "GuardRootLMR"
+    },
+    {
+      "default": 0,
+      "field": "threat_futility",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "ThreatFutility"
+    },
+    {
+      "default": 0,
+      "field": "threat_lmr",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "ThreatLMR"
+    },
+    {
+      "default": 0,
+      "field": "threat_ordering",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "ThreatOrdering"
+    },
+    {
+      "default": 0,
+      "field": "cont_hist",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "ContHist"
+    },
+    {
+      "default": 0,
+      "field": "cont4",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "ContHist4"
+    },
+    {
+      "default": 0,
+      "field": "lmr_hist",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "LmrHist"
+    },
+    {
+      "default": 0,
+      "field": "corr_hist",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "CorrHist"
+    },
+    {
+      "default": 0,
+      "field": "corr_hist_mode",
+      "maximum": 3,
+      "minimum": 0,
+      "name": "CorrHistMode"
+    },
+    {
+      "default": 0,
+      "field": "low_ply_hist",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "LowPlyHist"
+    },
+    {
+      "default": 0,
+      "field": "pawn_hist",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "PawnHist"
+    },
+    {
+      "default": 1,
+      "field": "pawn_hist_weight",
+      "maximum": 4,
+      "minimum": 0,
+      "name": "PawnHistWeight"
+    },
+    {
+      "default": 0,
+      "field": "diag_root_trace",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "DiagRootTrace"
+    },
+    {
+      "default": 0,
+      "field": "diag_no_nmp",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "DiagNoNMP"
+    },
+    {
+      "default": 0,
+      "field": "diag_no_lmr",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "DiagNoLMR"
+    },
+    {
+      "default": 0,
+      "field": "diag_no_ttcut",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "DiagNoTTCut"
+    },
+    {
+      "default": 0,
+      "field": "corr_excl",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "CorrExcl"
+    },
+    {
+      "default": 0,
+      "field": "corr_minor",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "CorrMinor"
+    },
+    {
+      "default": 0,
+      "field": "corr_major",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "CorrMajor"
+    },
+    {
+      "default": 0,
+      "field": "corr_cont2",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "CorrCont2"
+    },
+    {
+      "default": 0,
+      "field": "lmr_adapt",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "LmrAdapt"
+    },
+    {
+      "default": 1,
+      "field": "singular",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Singular"
+    },
+    {
+      "default": 0,
+      "field": "iir",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "IIR"
+    },
+    {
+      "default": 0,
+      "field": "lmp",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "LMP"
+    },
+    {
+      "default": 0,
+      "field": "razor",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "Razor"
+    },
+    {
+      "default": 0,
+      "field": "probcut",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "ProbCut"
+    },
+    {
+      "default": 0,
+      "field": "hist_prune",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "HistPrune"
+    },
+    {
+      "default": 0,
+      "field": "qdelta",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "QDelta"
+    },
+    {
+      "default": 0,
+      "field": "capt_hist",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "CaptHist"
+    },
+    {
+      "default": 0,
+      "field": "bad_capt_order",
+      "maximum": 2,
+      "minimum": 0,
+      "name": "BadCaptOrder"
+    },
+    {
+      "default": 0,
+      "field": "lmr_cut",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "LmrCut"
+    },
+    {
+      "default": 0,
+      "field": "lmr_frac",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "LmrFrac"
+    },
+    {
+      "default": 0,
+      "field": "lite_legal",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "LiteLegal"
+    },
+    {
+      "default": 0,
+      "field": "nmp_eval_r",
+      "maximum": 1000,
+      "minimum": 0,
+      "name": "NMPEvalR"
+    },
+    {
+      "default": 0,
+      "field": "rfp_improving",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "RFPImp"
+    },
+    {
+      "default": 0,
+      "field": "fut_lmr",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "FutLmr"
+    },
+    {
+      "default": 0,
+      "field": "qstale_lazy",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "QStaleLazy"
+    },
+    {
+      "default": 0,
+      "field": "tt_eval",
+      "maximum": 2,
+      "minimum": 0,
+      "name": "TTEval"
+    },
+    {
+      "default": 0,
+      "field": "improving_fallback",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "ImprovingFallback"
+    },
+    {
+      "default": 50,
+      "field": "tm_stop_pct",
+      "maximum": 100,
+      "minimum": 20,
+      "name": "TMStopPct"
+    },
+    {
+      "default": 30,
+      "field": "tm_mtg",
+      "maximum": 60,
+      "minimum": 10,
+      "name": "TMMtg"
+    },
+    {
+      "default": 0,
+      "field": "node_tm",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "NodeTM"
+    }
+  ]
+}

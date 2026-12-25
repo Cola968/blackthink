@@ -7,7 +7,7 @@ This file is the entry point for the newest measurements. The results are NOT on
 - No net is confirmed stronger than Gen13. deep80 screen (+16) was NOT confirmed (-6.5 [-16.3, +3.3]).
 - Root cause found: search-score labels carry a side-to-move offset (+28.5 cp) and scale (1.134) against Gen13 static; Gen13 with only +25.6 cp added loses about 26 Elo (screen). Normalise labels (s-28.5)/1.134 before training.
 - Short low-LR fine-tunes changed no quantised weights except some biases: check the share of changed integers before any match.
-- NodeTM=1: +10.6 [+2.0, +19.3] at 4+0.04; 10+0.1 confirmation running. Not adopted.
+- NodeTM=1: +10.6 [+2.0, +19.3] at 4+0.04; independent 10+0.1 run +5.5 [-5.1, +16.1], criterion (interval above zero) NOT met. Not adopted.
 
 ## PAUSED since 2026-12-23 about 12:30 (continues in about 5 days)
 

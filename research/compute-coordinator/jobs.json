@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 62,
-  "updated_utc": "2026-12-25T16:18:00Z",
+  "revision": 63,
+  "updated_utc": "2026-12-25T16:46:35Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1687,7 +1687,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "running",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1699,9 +1699,10 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
       "run_id": "DOT-E024-20261225T1618Z",
-      "last_progress_utc": "2026-12-25T16:18:00Z",
+      "last_progress_utc": "2026-12-25T16:46:35Z",
       "checkpoints": [
-        "E023 complete and archive exact; independent panel excludes E023 and all prior known panels; generation session67748. Planned follow-up after real timed run: own NNUE activation/quantization saturation diagnostic, no unauthorized training."
+        "E023 complete and archive exact; independent panel excludes E023 and all prior known panels; generation session67748. Planned follow-up after real timed run: own NNUE activation/quantization saturation diagnostic, no unauthorized training.",
+        "16:46Z first 82/128 atomic game records preserved; original session18463 unknown process ID, no old runtime/process evidence, last log write 15+min ago, no completed report. Same immutable PLAN SHA694d036e1ede1e7572fe5d9d87743a787c3c2d74099d838de571fdbfa9c52b8a, panel SHA2efd3270873f1e48870b807bc01e5222a8255dd6ab5a4a580ca7410392edeabe. 82 record SHA manifest f9b7c19f18d3b109e40772c1f570903f3bf74e5546d2760d210aeba7437779a2; resumed missing IDs only session11924, new game83 actually completed. No concurrent heavy jobs, previous exit code unavailable; not terminal or new lease."
       ],
       "result_evidence": [],
       "stop_evidence": null,

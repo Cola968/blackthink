@@ -1,0 +1,21 @@
+{
+  "scope": "Preflight only, no match workers, no training or production claims",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "requested": {
+    "CounterMove": "1",
+    "ContSkipNull": "1",
+    "Cont4": "1"
+  },
+  "available_option_count": 67,
+  "requested_option_info": {},
+  "errors": [
+    "CounterMove: absent",
+    "ContSkipNull: absent",
+    "Cont4: absent"
+  ],
+  "uci_exit": 0,
+  "match_worker_started": false,
+  "process_reaped": true,
+  "status": "BLOCK"
+}

@@ -1,0 +1,25 @@
+{
+  "scope": "Preflight only, no match workers, no training or production claims",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "requested": {
+    "NMPEvalR": "1001"
+  },
+  "available_option_count": 67,
+  "requested_option_info": {
+    "NMPEvalR": {
+      "type": "spin",
+      "raw": "option name NMPEvalR type spin default 0 min 0 max 1000",
+      "min": 0,
+      "max": 1000,
+      "default": 0
+    }
+  },
+  "errors": [
+    "NMPEvalR: outside 0..1000"
+  ],
+  "uci_exit": 0,
+  "match_worker_started": false,
+  "process_reaped": true,
+  "status": "BLOCK"
+}

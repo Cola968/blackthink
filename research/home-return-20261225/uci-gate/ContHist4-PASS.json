@@ -1,0 +1,35 @@
+{
+  "scope": "Preflight only, no match workers, no training or production claims",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "requested": {
+    "ContHist4": "1"
+  },
+  "available_option_count": 67,
+  "requested_option_info": {
+    "ContHist4": {
+      "type": "spin",
+      "raw": "option name ContHist4 type spin default 0 min 0 max 1",
+      "min": 0,
+      "max": 1,
+      "default": 0
+    }
+  },
+  "errors": [],
+  "uci_exit": 0,
+  "match_worker_started": false,
+  "process_reaped": true,
+  "config_exit": 0,
+  "readyok": true,
+  "config_output_tail": [
+    "option name TTEval type spin default 0 min 0 max 2",
+    "option name ImprovingFallback type spin default 0 min 0 max 1",
+    "option name TMStopPct type spin default 50 min 20 max 100",
+    "option name TMMtg type spin default 30 min 10 max 60",
+    "option name NodeTM type spin default 0 min 0 max 1",
+    "uciok",
+    "info string EvalFile loaded: hidden 512",
+    "readyok"
+  ],
+  "status": "PASS"
+}

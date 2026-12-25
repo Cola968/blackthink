@@ -1,0 +1,111 @@
+{
+  "scope": "fresh canonical KBNK 48 FEN + color mirrors actual opt-in UCI finite-time advisor vs exact defense; actual capture history fix; no Elo or training claim",
+  "actual_games": 96,
+  "mate_count": 96,
+  "play_plies": 3404,
+  "table_sha256": "6dd5951878141e2902a28a357bbdcbd442dd49a2c489ded2c6a66ed256e475df",
+  "fresh_panel_sha256": "17d5e262ea1677df113f9b58377f7de233cba4a3287928fff86953d6e7d459a7",
+  "guards": [
+    {
+      "case": "default_off_nodes",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "result": [
+        "e2e4",
+        40899,
+        9,
+        "PovScore(Cp(+32), WHITE)",
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "d2d4",
+          "e5d4",
+          "f3d4",
+          "g8f6",
+          "d4c6"
+        ]
+      ]
+    },
+    {
+      "case": "default_off_nodes",
+      "fen": "8/8/8/1NB5/8/8/3K4/1k6 w - - 0 1",
+      "result": [
+        "c5a3",
+        38407,
+        11,
+        "PovScore(Mate(+5), WHITE)",
+        [
+          "c5a3",
+          "b1a1",
+          "d2c2",
+          "a1a2",
+          "a3c1",
+          "a2a1",
+          "c1b2",
+          "a1a2",
+          "b5c3"
+        ]
+      ]
+    },
+    {
+      "case": "loaded_explicit_nodes",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "result": [
+        "e2e4",
+        40899,
+        9,
+        "PovScore(Cp(+32), WHITE)",
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "d2d4",
+          "e5d4",
+          "f3d4",
+          "g8f6",
+          "d4c6"
+        ]
+      ]
+    },
+    {
+      "case": "loaded_explicit_nodes",
+      "fen": "8/8/8/1NB5/8/8/3K4/1k6 w - - 0 1",
+      "result": [
+        "c5a3",
+        38407,
+        11,
+        "PovScore(Mate(+5), WHITE)",
+        [
+          "c5a3",
+          "b1a1",
+          "d2c2",
+          "a1a2",
+          "a3c1",
+          "a2a1",
+          "c1b2",
+          "a1a2",
+          "b5c3"
+        ]
+      ]
+    },
+    {
+      "case": "real_capture_after_duplicate_history",
+      "start_fen": "8/8/8/1NB5/8/8/3K4/kR6 b - - 0 1",
+      "history": [
+        "a1a2",
+        "b1b4",
+        "a2a1",
+        "b4b1",
+        "a1b1"
+      ],
+      "final_fen": "8/8/8/1NB5/8/8/3K4/1k6 w - - 0 4",
+      "old_advised": false,
+      "new_advised": true,
+      "new_bestmove": "c5a3"
+    }
+  ],
+  "default_off": true,
+  "training_authorized": false
+}

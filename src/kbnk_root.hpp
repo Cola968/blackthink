@@ -50,12 +50,15 @@ class KbnkRoot {
   dtm=-1;if(!loaded()||p.castling||p.ep!=NO_SQ||p.halfmove<0||p.halfmove>=100)return Move();
   const Color strong=p.side;
   if(bits(p.occupied())!=4||bits(p.occupied(strong))!=3||bits(p.pieces(strong,BISHOP))!=1||bits(p.pieces(strong,KNIGHT))!=1)return Move();
-  // Conservatively decline if any historical key already repeated; strict DTM descent on future
-  // advisory moves then cannot itself introduce a third occurrence on this known history.
-  std::unordered_set<U64> seen;for(U64 k:hist)if(!seen.insert(k).second)return Move();
+  // Only positions since the last capture/pawn move can repeat in the current reversible
+  // segment. The halfmove clock counts those plies; an older duplicate cannot cause a
+  // current-position repetition. Keep the conservative guard within the known reversible tail.
+  const std::size_t reversible=std::min(hist.size(),std::size_t(p.halfmove));
+  const auto begin=hist.end()-reversible;
+  std::unordered_set<U64> seen;for(auto it=begin;it!=hist.end();++it)if(!seen.insert(*it).second)return Move();
   const int cur=probe(p,strong);if(cur<=0||cur>100-p.halfmove)return Move();
   Position q=p;MoveList legal;generate_legal(q,legal);Move chosen;
-  for(auto m:legal){Undo u;q.make(m,u);int child=probe(q,strong);bool safe=child==cur-1&&std::count(hist.begin(),hist.end(),q.key())<2;q.unmake(m,u);
+  for(auto m:legal){Undo u;q.make(m,u);int child=probe(q,strong);bool safe=child==cur-1&&std::count(begin,hist.end(),q.key())<2;q.unmake(m,u);
    if(safe&&(chosen==Move()||m.str()<chosen.str()))chosen=m;
   }
   if(chosen!=Move())dtm=cur;return chosen;

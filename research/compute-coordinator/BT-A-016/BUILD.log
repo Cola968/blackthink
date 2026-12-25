@@ -1,0 +1,16 @@
+base 382b1337279250241d0f28ed111196a8b98bd60dc90c10374db898dc58b152ba candidate dabf0488e049a6a235605b3d79ba2fc7f6fa1032011f66ff14b254c10ed0eee4 patch e961c428354372817bbcaa328adea0f69783e72930b7a9be8b62697cc137ffad
+EDGE 0 768 lower_clip 276 upper_clip 294 inside 198 avx2 1
+EDGE 1 768 lower_clip 274 upper_clip 290 inside 204 avx2 1
+EDGE 2 768 lower_clip 279 upper_clip 296 inside 193 avx2 1
+EDGE 3 768 lower_clip 276 upper_clip 294 inside 198 avx2 1
+REGRESSION PASS test_perft
+REGRESSION PASS test_search
+REGRESSION PASS test_uci
+REGRESSION PASS test_n6_correctness
+REGRESSION PASS test_nnue_kb
+REGRESSION PASS test_nnue_mirror
+REGRESSION PASS test_tt_halfmove
+aa52c64cc7e36ebd9735eb425b0547dc9a9161dff5b5e26f15c23c2e65f68b43  build/base_nnue.o
+83c97c19ddc17a81efd6f8d59593adec3842212ccdfdd1d7ae06cd1efff79473  build/m0/nnue.o
+c184535a3259980cfdd084355f03f695bee9bbd27ad715670852b46febaf75b7  build/base_driver
+c203a0ac97d417869d7265b0b63ac1616c930bf51d833076e15152dfdeae7ce5  build/m0/search_driver

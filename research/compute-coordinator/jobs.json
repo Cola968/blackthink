@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 155,
-  "updated_utc": "2026-12-25T23:38:10.274Z",
+  "revision": 156,
+  "updated_utc": "2026-12-25T23:40:42.752Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4124,7 +4124,7 @@
       "budget_eur": 0,
       "data_gate": "DRAFT only; no source/labels/train/Champion",
       "run_id": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
-      "last_progress_utc": "2026-12-25T23:34:30.083Z",
+      "last_progress_utc": "2026-12-25T23:40:42.752Z",
       "checkpoints": [
         "Root checked Rev142 register absence of range conflict and narrow source-code metadata scan; AG07 432 GEN17 metadata shard seed ranges show zero overlap within scoped inventory, but full other-scope historical coverage remains BLOCK. Namespace reservation does not certify external all-scope coverage. Owner continues Blackthink overnight distinct from Stonefish; no heavy job until actual gate.",
         "Actual 435 shards/432 complete,3174 complete workers +24 partial=3198; 4470 complete refs+31 partial, AG04 corrected pins a0e607a0… independently 8/8. Actual 8869 path stat inventory independent, 157 unresolved after role delta; source=false.",
@@ -4132,7 +4132,8 @@
         "E105+E107 actual independent SHA equality all 4501 GEN17 scoped refs, total1,183,413,414B, no native replay; other 4368 broad paths unverified, strict role proof pending.",
         "All E105/E107/E108 actual independent hash terminal: 8869 scoped broad paths/6552789369B, no legal replay, typed role proofs and prior plan pending.",
         "B1-B4 actual independent byte hashes 9130 distinct/6932924223B; B5 separately discovered 2384 numbered raw path identities not included, no global clearance.",
-        "B1–B5 actual independent 11514 distinct exact scoped file refs /6953067876B, no legal replay, typed support/replay/aliases and finite companions still open. No source authorization."
+        "B1–B5 actual independent 11514 distinct exact scoped file refs /6953067876B, no legal replay, typed support/replay/aliases and finite companions still open. No source authorization.",
+        "B1–B6 actual independent 11525 scoped refs/6966077216B plus support telemetry2384/657525B =13909 exact scoped byte refs/6966734741B; other 37 direct cohort metadata links B7 pending, role/alias/legal coverage not complete. Source false."
       ],
       "result_evidence": [
         "Private AG05 draft b6c0d282… and other scope ledger f37c03a9…, AG07 static BLOCK c8d1c180… all unchanged.",
@@ -4352,7 +4353,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "paths": 11,
         "bytes": 13009340,
@@ -4369,14 +4370,46 @@
       "budget_eur": 0,
       "data_gate": "Separate 2 sampled files +6 existing label worker +3 support docs hash only; no source/label generation, replay, role/global clearance.",
       "run_id": "E104_HASH_B6_EARLY_SAMPLE_LINKAGE",
-      "last_progress_utc": "2026-12-25T23:38:10.274Z",
+      "last_progress_utc": "2026-12-25T23:40:42.752Z",
       "checkpoints": [
         "AG07 narrow static PASS exact scope,11 existing SHA pins,4 exact producer metadata refs. Root separate actual lease52591f2fcffbca1793db0950d344c4aca056aa56a855d0dddbb87b61e3ca7e89."
       ],
       "result_evidence": [
-        "Actual B6 producer EXIT0 23:37:47Z receipt8c2174047c884e5a256d2e5524ea6c53634a0e5048389731feda18589231637a,11 refs13009340B all11 prior pins matched,0.054s CPU0.051s; independent terminal pending."
+        "Actual B6 producer EXIT0 23:37:47Z receipt8c2174047c884e5a256d2e5524ea6c53634a0e5048389731feda18589231637a,11 refs13009340B all11 prior pins matched,0.054s CPU0.051s; independent terminal pending.",
+        "Actual independent AG07 terminal exit0 23:38:41Z separate lease1d856e56a7e80994136d6cb9acab9d4323299bf6557c70ba001662011aa8c1a0; receipt d8493695c7089282edd386aa1ed86bad614e07d41415796eebb16799c9ab54ab,11/11 digest equality13009340B all11 prior pins, ledger4e24a0d1e3e99975841e5d0c5fbfde05295025d8f33a79364da350988d51c686, wall0.009s. Private independent aggregate1f0c9f6200b1df0eedf8d5989b55ba260bb06631 exact readback."
       ],
-      "stop_evidence": "Producer EXIT0, no active producer; independent review pending.",
+      "stop_evidence": "Both actual exits0, leases released; no legal replay, labeling or generation.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-112",
+      "task": "E104 B7 direct cohort manifest-linked retained/status file hash-only audit",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "paths": 37,
+        "bytes": 132272191,
+        "previous_pins": 37,
+        "new_hashes": 0,
+        "plan_sha256": "b65a02aa31ac919f4ea2153483debf3e079f46f0c7d8783ca288c6625ddd855c",
+        "runner_sha256": "fae0ce4c9a02e67a23c2c7a12ef186f4425162c2abfdf85140c8f1569c43818e",
+        "max_sec": 300,
+        "receipt_cap_bytes": 1048576,
+        "source_generation_authorized": false,
+        "raw_replay_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "37 exact manifest refs from cohort metadata; 36 retained expected alias digests already equal original source, actual copy byte equality pending. Separate independent, no alias dedupe/legal replay/decomp/source/labels/train/global.",
+      "run_id": "E104_HASH_B7_DIRECT_COHORT_REFS",
+      "last_progress_utc": "2026-12-25T23:40:42.752Z",
+      "checkpoints": [
+        "AG05 exact plan/runner code-only, AG07 independent static review pending."
+      ],
+      "result_evidence": [],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

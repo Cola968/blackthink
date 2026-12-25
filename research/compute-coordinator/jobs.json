@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 43,
-  "updated_utc": "2026-12-25T14:59:00Z",
+  "revision": 44,
+  "updated_utc": "2026-12-25T15:02:50Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1307,7 +1307,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1318,9 +1318,38 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and fresh known-excluded technical opening panel, local sealed unknown; no training",
       "run_id": "DOT-E011-20261225T1459Z",
-      "last_progress_utc": "2026-12-25T14:59:00Z",
+      "last_progress_utc": "2026-12-25T15:02:50Z",
       "checkpoints": [
-        "Prior old A8F CorrHist neutral/negative, branch fb29b9f508bb50419e7df16f2019d0f41447ce57 analysis states stack_eval shifts improving/hindsight. CR07 older read 60fc06c4; no duplication of reliability weighted updates."
+        "Prior old A8F CorrHist neutral/negative, branch fb29b9f508bb50419e7df16f2019d0f41447ce57 analysis states stack_eval shifts improving/hindsight. CR07 older read 60fc06c4; no duplication of reliability weighted updates.",
+        "Actual 7/7 full suites, initially 31/32 fresh panel and last-completed-iteration node-count parity assertion failed before games; one London family added before play and identical diagnostic final actual UCI node reporting. 24/24 genuine CorrHist0 parity. 128 games on same 32 paired openings, zero caps/overruns, 83,727,783 actual nodes, 17,938 legal plies replayed, CA64 unique full paths CB63. C vs A 24W21D19L +27.20[-38.15,+100.42], C vs B 19W18D27L -43.66[-100.42,+16.30]. No isolated raw trend gain; B-v-A not inferred by subtraction. Archive C, test B directly on fresh independent panel."
+      ],
+      "result_evidence": [
+        "Private fad1f9775fbc74f4f644d9b774325bee04916687 25/25 exact readback, archive SHA7534e0f098a504582b6af05870c59531dbb22f232d0da53148f1b4e88bd65c33. Ordinary UCI ON SHA0c77284ddb90f39cd71487cb815ef50840ec0a65b0f2201a9b5c29452df8a290. Reports CA f188d858... CB3171f7bf..., legal audit a982bdc3..."
+      ],
+      "stop_evidence": "Initial setup failures before games preserved, actual final build/parity/2 screens session74518 exit0, independent validator exit0. No unfinished game.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-012",
+      "task": "Direct isolated existing pawn-only correction B-v-A fresh screen following E011",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "E011 C-v-A positive point but C-v-B negative point; B strength must be measured directly, not inferred. Old A8F CorrHist broad average with continuation different; pawn-only Gen13 own option no known direct fresh actual test.",
+        "control": "same original mode0 instrumentation binary exact; A CorrHist=0, B CorrHist=1 mode1, isolated only correction flag",
+        "screen": "64 unique fresh paired opening positions, exclude full known union and E011 panel, 10k nodes, no claim external strength, validate replay and actual final node caps"
+      },
+      "budget": "0 EUR bounded 128 games at10k actual fixed-node request",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13, fresh known-excluded opening panel, local sealed unknown; research only no training",
+      "run_id": "DOT-E012-20261225T1502Z",
+      "last_progress_utc": "2026-12-25T15:02:50Z",
+      "checkpoints": [
+        "E011 actual terminal, no Dot job active. New separate selection before any B-v-A games."
       ],
       "result_evidence": [],
       "stop_evidence": null,

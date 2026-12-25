@@ -1,0 +1,461 @@
+{
+  "actual_games": 4688,
+  "combined": {
+    "deep20-vs-gen13-5000": {
+      "cluster_bootstrap95_elo": [
+        -6.4677765370112255,
+        17.85578534623708
+      ],
+      "cross_seed_or_repeated_clusters": 0,
+      "elo": 5.798564782755836,
+      "note": "16-ply common prefix inferred from PGNs, not authoritative opening book; conservative cluster grouping if equal.",
+      "opening_clusters_16ply": 779,
+      "score": 0.5083440308087291,
+      "short_common_prefix_pairs": 384,
+      "total_complete_pairs": 779
+    },
+    "deep80-vs-deep20-5000": {
+      "cluster_bootstrap95_elo": [
+        -7.294566763764837,
+        15.924221659340155
+      ],
+      "cross_seed_or_repeated_clusters": 0,
+      "elo": 4.199489567209196,
+      "note": "16-ply common prefix inferred from PGNs, not authoritative opening book; conservative cluster grouping if equal.",
+      "opening_clusters_16ply": 786,
+      "score": 0.5060432569974554,
+      "short_common_prefix_pairs": 335,
+      "total_complete_pairs": 786
+    },
+    "deep80-vs-gen13-5000": {
+      "cluster_bootstrap95_elo": [
+        4.906348503571796,
+        27.491934945693654
+      ],
+      "cross_seed_or_repeated_clusters": 0,
+      "elo": 16.067517991760504,
+      "note": "16-ply common prefix inferred from PGNs, not authoritative opening book; conservative cluster grouping if equal.",
+      "opening_clusters_16ply": 779,
+      "score": 0.5231065468549422,
+      "short_common_prefix_pairs": 424,
+      "total_complete_pairs": 779
+    }
+  },
+  "depth_digest_count": 549408,
+  "digest_not_observed_in_played_mainlines": 0,
+  "files": {
+    "deep20-vs-gen13-5000-s1.pgn.gz": {
+      "bootstrap95_elo": [
+        -17.253338693810534,
+        17.696487939085376
+      ],
+      "complete_pairs": 393,
+      "elo": 0.4420302455248067,
+      "games": 786,
+      "incomplete_pair_ids": [],
+      "pair_common_prefix_length": {
+        "8": 18,
+        "9": 19,
+        "10": 22,
+        "11": 23,
+        "12": 28,
+        "13": 29,
+        "14": 29,
+        "15": 20,
+        "16": 29,
+        "17": 25,
+        "18": 17,
+        "19": 19,
+        "20": 16,
+        "21": 14,
+        "22": 8,
+        "23": 9,
+        "24": 10,
+        "25": 11,
+        "26": 7,
+        "27": 5,
+        "28": 5,
+        "29": 3,
+        "30": 2,
+        "31": 3,
+        "32": 2,
+        "33": 5,
+        "34": 2,
+        "36": 1,
+        "38": 1,
+        "39": 1,
+        "40": 2,
+        "42": 1,
+        "43": 1,
+        "45": 1,
+        "46": 1,
+        "47": 1,
+        "49": 2,
+        "60": 1
+      },
+      "paired_score": 0.5006361323155216,
+      "sha256": "df8a761a599400771496c2af61b080cd6f0b26efd3fe25d07ab49d3f66b37b29",
+      "termination": {
+        "checkmate": 387,
+        "fifty_moves": 17,
+        "insufficient_material": 36,
+        "threefold_repetition": 346
+      },
+      "termination_mismatches": {
+        "threefold_not_realized": 346
+      },
+      "unique_played_positions": 104991,
+      "wdl": [
+        194,
+        399,
+        193
+      ]
+    },
+    "deep20-vs-gen13-5000-s2.pgn.gz": {
+      "bootstrap95_elo": [
+        -5.8511523399088725,
+        27.963080767465403
+      ],
+      "complete_pairs": 386,
+      "elo": 11.255087832285382,
+      "games": 772,
+      "incomplete_pair_ids": [],
+      "pair_common_prefix_length": {
+        "8": 20,
+        "9": 23,
+        "10": 32,
+        "11": 26,
+        "12": 27,
+        "13": 23,
+        "14": 25,
+        "15": 20,
+        "16": 28,
+        "17": 13,
+        "18": 18,
+        "19": 15,
+        "20": 12,
+        "21": 14,
+        "22": 10,
+        "23": 6,
+        "24": 6,
+        "25": 4,
+        "26": 12,
+        "27": 6,
+        "28": 7,
+        "29": 9,
+        "30": 2,
+        "31": 3,
+        "32": 4,
+        "34": 2,
+        "35": 4,
+        "36": 3,
+        "37": 3,
+        "38": 2,
+        "40": 1,
+        "41": 3,
+        "45": 1,
+        "48": 1,
+        "52": 1
+      },
+      "paired_score": 0.5161917098445595,
+      "sha256": "e1983766e548cd99bbac3f333ef6507e4dfb9311405381c706ee18bdc70a09db",
+      "termination": {
+        "checkmate": 389,
+        "fifty_moves": 9,
+        "insufficient_material": 30,
+        "threefold_repetition": 344
+      },
+      "termination_mismatches": {
+        "threefold_not_realized": 344
+      },
+      "unique_played_positions": 100778,
+      "wdl": [
+        207,
+        383,
+        182
+      ]
+    },
+    "deep80-vs-deep20-5000-s1.pgn.gz": {
+      "bootstrap95_elo": [
+        -17.386277512436145,
+        15.210016131993772
+      ],
+      "complete_pairs": 400,
+      "elo": -0.8685907733736153,
+      "games": 800,
+      "incomplete_pair_ids": [],
+      "pair_common_prefix_length": {
+        "8": 16,
+        "9": 15,
+        "10": 24,
+        "11": 13,
+        "12": 24,
+        "13": 27,
+        "14": 29,
+        "15": 26,
+        "16": 31,
+        "17": 18,
+        "18": 13,
+        "19": 15,
+        "20": 22,
+        "21": 11,
+        "22": 13,
+        "23": 15,
+        "24": 12,
+        "25": 11,
+        "26": 10,
+        "27": 4,
+        "28": 8,
+        "29": 5,
+        "30": 7,
+        "31": 5,
+        "33": 6,
+        "34": 4,
+        "35": 1,
+        "36": 2,
+        "38": 1,
+        "41": 2,
+        "44": 2,
+        "45": 1,
+        "46": 1,
+        "47": 1,
+        "49": 2,
+        "50": 2,
+        "59": 1
+      },
+      "paired_score": 0.49875,
+      "sha256": "5b3f3789422418f614725b007e124e00506bb72c9d982aa619c5407d9d068990",
+      "termination": {
+        "checkmate": 364,
+        "fifty_moves": 9,
+        "insufficient_material": 49,
+        "threefold_repetition": 378
+      },
+      "termination_mismatches": {
+        "threefold_not_realized": 378
+      },
+      "unique_played_positions": 103993,
+      "wdl": [
+        181,
+        436,
+        183
+      ]
+    },
+    "deep80-vs-deep20-5000-s2.pgn.gz": {
+      "bootstrap95_elo": [
+        -6.751541143596729,
+        26.15195223995982
+      ],
+      "complete_pairs": 386,
+      "elo": 9.45330012537418,
+      "games": 772,
+      "incomplete_pair_ids": [],
+      "pair_common_prefix_length": {
+        "8": 17,
+        "9": 20,
+        "10": 24,
+        "11": 15,
+        "12": 23,
+        "13": 23,
+        "14": 22,
+        "15": 17,
+        "16": 23,
+        "17": 21,
+        "18": 21,
+        "19": 17,
+        "20": 12,
+        "21": 12,
+        "22": 13,
+        "23": 22,
+        "24": 8,
+        "25": 6,
+        "26": 11,
+        "27": 8,
+        "28": 6,
+        "29": 7,
+        "30": 5,
+        "31": 6,
+        "32": 1,
+        "34": 4,
+        "35": 3,
+        "36": 3,
+        "37": 4,
+        "38": 3,
+        "40": 1,
+        "41": 2,
+        "43": 1,
+        "47": 1,
+        "48": 1,
+        "49": 1,
+        "61": 1,
+        "64": 1
+      },
+      "paired_score": 0.5136010362694301,
+      "sha256": "eebab8cd5ec1a5520233599796d6230f09322c4851a43611e7e1f4b237fdea3a",
+      "termination": {
+        "checkmate": 369,
+        "fifty_moves": 11,
+        "insufficient_material": 35,
+        "stalemate": 1,
+        "threefold_repetition": 356
+      },
+      "termination_mismatches": {
+        "threefold_not_realized": 356
+      },
+      "unique_played_positions": 98585,
+      "wdl": [
+        195,
+        403,
+        174
+      ]
+    },
+    "deep80-vs-gen13-5000-s1.pgn.gz": {
+      "bootstrap95_elo": [
+        5.746914158266595,
+        37.720054816401785
+      ],
+      "complete_pairs": 393,
+      "elo": 21.68759504982029,
+      "games": 786,
+      "incomplete_pair_ids": [],
+      "pair_common_prefix_length": {
+        "8": 28,
+        "9": 22,
+        "10": 26,
+        "11": 26,
+        "12": 35,
+        "13": 34,
+        "14": 33,
+        "15": 26,
+        "16": 24,
+        "17": 17,
+        "18": 9,
+        "19": 17,
+        "20": 16,
+        "21": 10,
+        "22": 8,
+        "23": 11,
+        "24": 4,
+        "25": 9,
+        "26": 2,
+        "27": 2,
+        "28": 4,
+        "29": 3,
+        "30": 5,
+        "31": 2,
+        "32": 2,
+        "33": 4,
+        "34": 3,
+        "36": 1,
+        "37": 3,
+        "38": 1,
+        "40": 1,
+        "41": 2,
+        "42": 1,
+        "47": 1,
+        "50": 1
+      },
+      "paired_score": 0.5311704834605598,
+      "sha256": "1a1136593b8f0ee10f99185d1ea1a1b6cd2c17a9da317ef7e52336cbe6d74ac0",
+      "termination": {
+        "checkmate": 395,
+        "fifty_moves": 16,
+        "insufficient_material": 27,
+        "threefold_repetition": 348
+      },
+      "termination_mismatches": {
+        "threefold_not_realized": 348
+      },
+      "unique_played_positions": 103651,
+      "wdl": [
+        222,
+        391,
+        173
+      ]
+    },
+    "deep80-vs-gen13-5000-s2.pgn.gz": {
+      "bootstrap95_elo": [
+        -5.400988161458862,
+        27.057333061547055
+      ],
+      "complete_pairs": 386,
+      "elo": 10.354124382801574,
+      "games": 772,
+      "incomplete_pair_ids": [],
+      "pair_common_prefix_length": {
+        "8": 19,
+        "9": 22,
+        "10": 28,
+        "11": 21,
+        "12": 31,
+        "13": 17,
+        "14": 38,
+        "15": 18,
+        "16": 30,
+        "17": 20,
+        "18": 16,
+        "19": 11,
+        "20": 13,
+        "21": 15,
+        "22": 8,
+        "23": 9,
+        "24": 9,
+        "25": 7,
+        "26": 11,
+        "27": 6,
+        "28": 2,
+        "30": 6,
+        "31": 3,
+        "32": 4,
+        "33": 2,
+        "34": 2,
+        "35": 5,
+        "36": 1,
+        "37": 2,
+        "40": 1,
+        "41": 4,
+        "45": 1,
+        "47": 2,
+        "54": 1,
+        "62": 1
+      },
+      "paired_score": 0.5148963730569949,
+      "sha256": "d36867ba39626a0652c59ceab75d3bbfa8cddf811793baa0bb92967f5b942722",
+      "termination": {
+        "checkmate": 367,
+        "fifty_moves": 15,
+        "insufficient_material": 37,
+        "stalemate": 1,
+        "threefold_repetition": 352
+      },
+      "termination_mismatches": {
+        "threefold_not_realized": 352
+      },
+      "unique_played_positions": 101579,
+      "wdl": [
+        195,
+        405,
+        172
+      ]
+    }
+  },
+  "identical_repeated_move_paths": 30,
+  "limitations": "No UCI raw logs or PV moves in PGNs, no evidence of exact node count per move, no independent time-control confirmation; no certification of training- or Champion-gate. Cluster interval exploratory for screened candidates.",
+  "played_position_missing_from_depth_digest": 0,
+  "played_union_count": 549408,
+  "played_union_sha256": "759f6b29afdb7736bc5221ad312f23e84faebe10a739d2a964c7d8de9989288b",
+  "source_commit": "8776d10f",
+  "source_sha256s": {
+    "deep20-vs-gen13-5000-s1.pgn.gz": "df8a761a599400771496c2af61b080cd6f0b26efd3fe25d07ab49d3f66b37b29",
+    "deep20-vs-gen13-5000-s2.pgn.gz": "e1983766e548cd99bbac3f333ef6507e4dfb9311405381c706ee18bdc70a09db",
+    "deep80-vs-deep20-5000-s1.pgn.gz": "5b3f3789422418f614725b007e124e00506bb72c9d982aa619c5407d9d068990",
+    "deep80-vs-deep20-5000-s2.pgn.gz": "eebab8cd5ec1a5520233599796d6230f09322c4851a43611e7e1f4b237fdea3a",
+    "deep80-vs-gen13-5000-s1.pgn.gz": "1a1136593b8f0ee10f99185d1ea1a1b6cd2c17a9da317ef7e52336cbe6d74ac0",
+    "deep80-vs-gen13-5000-s2.pgn.gz": "d36867ba39626a0652c59ceab75d3bbfa8cddf811793baa0bb92967f5b942722",
+    "elite-d.json": "41e2502baeea455d9f2186611766c57633588abc69caf9005a92cfaa72d1e01d",
+    "summary-elite-d.json": "5cd617ac316d73b2b609becad8df566d8d60026034676a7517278af54f6e686d"
+  },
+  "status": "TECHNICAL_READONLY_PGN_AUDIT_NO_TRAIN_OR_CHAMPION_AUTHORIZATION",
+  "training_authorized": false,
+  "unique_move_paths": 4658
+}

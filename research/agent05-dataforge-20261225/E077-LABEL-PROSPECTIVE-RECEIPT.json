@@ -1,0 +1,36 @@
+{
+  "scope": "read-only existing fixture and abstract synthetic tests only",
+  "label": {
+    "label_generation_started": false,
+    "pins_verified": 3,
+    "read_only_original_label_fixture": true,
+    "tests": 4
+  },
+  "rare_selector": {
+    "active_E077_unchanged": true,
+    "actual_source_selection": false,
+    "status": "PASS",
+    "tests": 5
+  },
+  "source_actual": {
+    "run": "AG05-FRESH-SOURCE-20261225T2002Z",
+    "pinned_refs": 104,
+    "prior_replayed_games": 6183,
+    "prior_replayed_plies": 905714,
+    "known_union": 19589882,
+    "prior_keys": 311043,
+    "test_keys": 534269,
+    "holdout_counts": {
+      "node": 128,
+      "time": 256
+    },
+    "holdout_unique": 1152,
+    "jobs_count": 6000,
+    "seed_first": 2600250000,
+    "seed_last": 2600255999,
+    "zero_holdout_endpoint_overlap": true,
+    "last_seen_sealed_batches": 3,
+    "final_report_available": false
+  },
+  "training_authorized": false
+}

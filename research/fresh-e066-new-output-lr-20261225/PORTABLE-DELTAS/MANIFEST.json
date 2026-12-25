@@ -1,0 +1,75 @@
+{
+  "scope": "Research only portable E066 exact from matched E065 BNN",
+  "recipes": [
+    {
+      "seed": 79,
+      "width": 768,
+      "base_sha256": "3b7df20ddad55670543f382f74661a72ea70254fbae5b1d787f7026455bede76",
+      "bnn_sha256": "203510ffb981de35a5215af1df6af47c07c08b767003471ec4e753ac4a420176",
+      "delta_sha256": "ff49814d1186532640ea941a95cb600c54769b41627d12d5b1d7effc714597af",
+      "delta_bytes": 198529,
+      "pieces": [
+        {
+          "name": "seed79-H768.xor.gz.part00",
+          "sha256": "7438f1a1bb3f409ce3636c850d496fd3350b1e0212709208316aea924b31e4e5",
+          "bytes": 48000
+        },
+        {
+          "name": "seed79-H768.xor.gz.part01",
+          "sha256": "0d2d1f499a0f21e8bcee35e56ca2b3eddf1f24434ebc2904d787f103c2395360",
+          "bytes": 48000
+        },
+        {
+          "name": "seed79-H768.xor.gz.part02",
+          "sha256": "f89d042cb478510df3dabca70bf78535b71a25c82ef950fac29be67647e4b94b",
+          "bytes": 48000
+        },
+        {
+          "name": "seed79-H768.xor.gz.part03",
+          "sha256": "4ec80badc43b9ad340ec76a156ccffada7bb5b5c0464488d044216c63e5ecb20",
+          "bytes": 48000
+        },
+        {
+          "name": "seed79-H768.xor.gz.part04",
+          "sha256": "423a6d24bba15ff4a093907ab79a0fcd77a15723f2efb722c846304c224a192c",
+          "bytes": 6529
+        }
+      ]
+    },
+    {
+      "seed": 83,
+      "width": 768,
+      "base_sha256": "9cea249db93610292e4e49c051a56b4d83dbd18544688e0c02cc775faeb46bad",
+      "bnn_sha256": "66d58abdb847ad69679577876f9ebf506e275c38b021785d781b75f31aadea2e",
+      "delta_sha256": "00417986f7907c39ca52d2048509e91e9e73f2e001caf066560b4e25b1c55a30",
+      "delta_bytes": 193234,
+      "pieces": [
+        {
+          "name": "seed83-H768.xor.gz.part00",
+          "sha256": "341653a8d33635b2b3f0019fbb3f2c7334b8cf9ef13cddabbcb620a88c814a39",
+          "bytes": 48000
+        },
+        {
+          "name": "seed83-H768.xor.gz.part01",
+          "sha256": "7c71be6af237fa60faead8e00f8c02ae756201c5540b8ccaad443673a78c6635",
+          "bytes": 48000
+        },
+        {
+          "name": "seed83-H768.xor.gz.part02",
+          "sha256": "8fb6419c918fd785571417786f49a60e71baa38ec9ee2e62b848d984e33e55b3",
+          "bytes": 48000
+        },
+        {
+          "name": "seed83-H768.xor.gz.part03",
+          "sha256": "b7b8504764b3ec45aacdd285b4dc168d1280ce37f7767de5615822141300a660",
+          "bytes": 48000
+        },
+        {
+          "name": "seed83-H768.xor.gz.part04",
+          "sha256": "999ee8376caeffde8a36ac6b542dfbdb234831f3f53ea23a272dbe1eaa819743",
+          "bytes": 1234
+        }
+      ]
+    }
+  ]
+}

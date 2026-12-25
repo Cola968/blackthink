@@ -1,0 +1,7 @@
+{
+  "archive": "RESEARCH-ONLY-E066-LOCAL-MODEL-CHECKPOINT-BACKUP.tar.gz",
+  "bytes": 196440039,
+  "sha256": "a34cb99dde097149a6b8d7181132cee3aec75668ce32b742f8f2a3a3a150c695",
+  "readback_members": 61,
+  "scope": "Private local cloud full original research checkpoints and BNNs, no raw data, no production approval"
+}

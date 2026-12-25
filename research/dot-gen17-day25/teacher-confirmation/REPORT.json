@@ -1,0 +1,404 @@
+{
+  "cohort_sha256": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+  "covered_population_weight": 1.0,
+  "exact_40k_source_provenance_parity": 704,
+  "files": {
+    "ADDITIONAL-KNOWN-TECHNICAl-EXCLUSIONS.json": "2bef3a50fce962111e2e5cf249c65e44207cefb1871ed198327045dcbe428561",
+    "DESIGN.json": "26cf8bcc4f0603ad92a3f01c8359c5b0b92132775c2a2a77e906d8445b3a851e",
+    "FROZEN-ALLOCATIONS.json": "8e17f85bea94b41b6554e625a18f4bcfc21cdb15b58b3dfd2ad80a789cc2f513",
+    "FROZEN-COHORT.jsonl": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+    "FROZEN-POPULATION.json": "7b52bf3e4349ececd25198be3378016af252eb1154b31dbf95bbb4628138f484",
+    "RAW-G13-160K.jsonl": "13a56c4ca9a6d0332c843d5c0a1ae0c4d8717dfc55c80c1968d1c80a4cce939d",
+    "RAW-G13-400K.jsonl": "7391e0f057744b2102b3a64e34e894398a798205febece3ba324eb1c9cdd19bd",
+    "RAW-G13-40K.jsonl": "df0ac33f0dc063d0ba4596195e49b16e5bc6536ec9ae78c04aa8464edf007f89",
+    "RAW-G13-800K.jsonl": "0b7e6951fbd072bcf40d332eaed71788a06c04aaa955c3b18265b5a5e8d712d0",
+    "RAW-G13-80K.jsonl": "d81a5db2c0bd5eeb419f90f3ffd025f5111db448e615fbbe30090971d809bc5e",
+    "RAW-N7A-40K.jsonl": "50a4f2e4fbca74695807739109d5ce145c4bcb30f78952dc6f20e92f5a5f6080",
+    "confirm.py": "b45d50d4c5d1f5b6fda2322e32c4d33720bb3638e099cad6b891a7aa4392eb80",
+    "verify.py": "2c1bef95dc186c0651293f88ac58886740fb69210586764f3e9a5b551f7360d6"
+  },
+  "frozen_alloc_sha256": "8e17f85bea94b41b6554e625a18f4bcfc21cdb15b58b3dfd2ad80a789cc2f513",
+  "frozen_population_sha256": "7b52bf3e4349ececd25198be3378016af252eb1154b31dbf95bbb4628138f484",
+  "note": "One predeclared primary comparison; all other contrasts and strata descriptive without familywise correction. Weighted estimand is late-game-balanced rare-aware source population; NOT raw all-position distribution or independent sealed holdout. Actual policy reruns charged, separate 40k verification and 800k reference not policy cost. No new unique rows, independent strength or training approval.",
+  "population": {
+    "king_risk": 400,
+    "normal": 2680,
+    "pawn_endgame": 81
+  },
+  "population_weights": {
+    "king_risk": 0.12654223347042076,
+    "normal": 0.8478329642518191,
+    "pawn_endgame": 0.025624802277760202
+  },
+  "primary_instability_vs_control": {
+    "strata": {
+      "king_risk": {
+        "95": [
+          -12.383203125,
+          22.328515624999994
+        ],
+        "delta": 2.59375,
+        "n": 128
+      },
+      "normal": {
+        "95": [
+          -8.0646484375,
+          -0.9745117187500014
+        ],
+        "delta": -4.28125,
+        "n": 512
+      },
+      "pawn_endgame": {
+        "95": [
+          -42.314453125,
+          -3.6078125000000227
+        ],
+        "delta": -22.78125,
+        "n": 64
+      }
+    },
+    "weighted95": [
+      -7.66843698097912,
+      -0.0926899616418856
+    ],
+    "weighted_delta": -3.8853309870294215
+  },
+  "rows": 704,
+  "sample": {
+    "king_risk": 128,
+    "normal": 512,
+    "pawn_endgame": 64
+  },
+  "secondary_n7a_vs_instability": {
+    "strata": {
+      "king_risk": {
+        "95": [
+          -23.7814453125,
+          10.6640625
+        ],
+        "delta": -3.6640625,
+        "n": 128
+      },
+      "normal": {
+        "95": [
+          1.89833984375,
+          11.791064453125
+        ],
+        "delta": 6.234375,
+        "n": 512
+      },
+      "pawn_endgame": {
+        "95": [
+          -3.6097656249999996,
+          40.937890624999994
+        ],
+        "delta": 18.125,
+        "n": 64
+      }
+    },
+    "weighted95": [
+      0.8131291274517561,
+      10.402095732165451
+    ],
+    "weighted_delta": 5.286499525466625
+  },
+  "status": "FRESH_GAME_DISJOINT_TECHNICAL_STRATIFIED_CONFIRMATION_ONLY_NO_TRAINING",
+  "strategies": {
+    "control": {
+      "actual_nodes_by_stratum": {
+        "king_risk": 23680000,
+        "normal": 94720000,
+        "pawn_endgame": 11840000
+      },
+      "actual_nodes_total": 130240000,
+      "budget_mismatch_pct_vs_control": 0.0,
+      "paired_move_vs_control": {
+        "strata": {
+          "king_risk": {
+            "95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "n": 128
+          },
+          "normal": {
+            "95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "n": 512
+          },
+          "pawn_endgame": {
+            "95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "n": 64
+          }
+        },
+        "weighted95": [
+          0.0,
+          0.0
+        ],
+        "weighted_delta": 0.0
+      },
+      "paired_vs_control": {
+        "strata": {
+          "king_risk": {
+            "95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "n": 128
+          },
+          "normal": {
+            "95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "n": 512
+          },
+          "pawn_endgame": {
+            "95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "n": 64
+          }
+        },
+        "weighted95": [
+          0.0,
+          0.0
+        ],
+        "weighted_delta": 0.0
+      },
+      "strata_MAE": {
+        "king_risk": 71.171875,
+        "normal": 37.828125,
+        "pawn_endgame": 74.625
+      },
+      "weighted_MAE_cp": 42.9904302435938,
+      "weighted_move_disagreement_pct": 22.814674944637776
+    },
+    "instability": {
+      "actual_nodes_by_stratum": {
+        "king_risk": 23680000,
+        "normal": 94720000,
+        "pawn_endgame": 11840000
+      },
+      "actual_nodes_total": 130240000,
+      "budget_mismatch_pct_vs_control": 0.0,
+      "paired_move_vs_control": {
+        "strata": {
+          "king_risk": {
+            "95": [
+              0.0078125,
+              0.078125
+            ],
+            "delta": 0.0390625,
+            "n": 128
+          },
+          "normal": {
+            "95": [
+              -0.03125,
+              0.01171875
+            ],
+            "delta": -0.009765625,
+            "n": 512
+          },
+          "pawn_endgame": {
+            "95": [
+              -0.046875,
+              0.0
+            ],
+            "delta": -0.015625,
+            "n": 64
+          }
+        },
+        "weighted95": [
+          -0.02301981176842771,
+          0.015199897184435306
+        ],
+        "weighted_delta": -0.0037369503321733628
+      },
+      "paired_vs_control": {
+        "strata": {
+          "king_risk": {
+            "95": [
+              -12.383203125,
+              22.328515624999994
+            ],
+            "delta": 2.59375,
+            "n": 128
+          },
+          "normal": {
+            "95": [
+              -8.0646484375,
+              -0.9745117187500014
+            ],
+            "delta": -4.28125,
+            "n": 512
+          },
+          "pawn_endgame": {
+            "95": [
+              -42.314453125,
+              -3.6078125000000227
+            ],
+            "delta": -22.78125,
+            "n": 64
+          }
+        },
+        "weighted95": [
+          -7.66843698097912,
+          -0.0926899616418856
+        ],
+        "weighted_delta": -3.8853309870294215
+      },
+      "strata_MAE": {
+        "king_risk": 73.765625,
+        "normal": 33.546875,
+        "pawn_endgame": 51.84375
+      },
+      "weighted_MAE_cp": 39.10509925656438,
+      "weighted_move_disagreement_pct": 22.44097991142044
+    },
+    "n7a_disagreement": {
+      "actual_nodes_by_stratum": {
+        "king_risk": 23680000,
+        "normal": 94720000,
+        "pawn_endgame": 11840000
+      },
+      "actual_nodes_total": 130240000,
+      "budget_mismatch_pct_vs_control": 0.0,
+      "paired_move_vs_control": {
+        "strata": {
+          "king_risk": {
+            "95": [
+              -0.0078125,
+              0.0625
+            ],
+            "delta": 0.0234375,
+            "n": 128
+          },
+          "normal": {
+            "95": [
+              -0.03125,
+              0.01953125
+            ],
+            "delta": -0.005859375,
+            "n": 512
+          },
+          "pawn_endgame": {
+            "95": [
+              0.0,
+              0.046875
+            ],
+            "delta": 0.015625,
+            "n": 64
+          }
+        },
+        "weighted95": [
+          -0.023049470104397344,
+          0.01960416007592534
+        ],
+        "weighted_delta": -0.0016015501423600124
+      },
+      "paired_vs_control": {
+        "strata": {
+          "king_risk": {
+            "95": [
+              -10.2265625,
+              7.5625
+            ],
+            "delta": -1.0703125,
+            "n": 128
+          },
+          "normal": {
+            "95": [
+              -2.494140625,
+              7.57421875
+            ],
+            "delta": 1.953125,
+            "n": 512
+          },
+          "pawn_endgame": {
+            "95": [
+              -18.1875,
+              11.3125
+            ],
+            "delta": -4.65625,
+            "n": 64
+          }
+        },
+        "weighted95": [
+          -2.608450895681746,
+          6.291955052791828
+        ],
+        "weighted_delta": 1.4011685384372035
+      },
+      "strata_MAE": {
+        "king_risk": 70.1015625,
+        "normal": 39.78125,
+        "pawn_endgame": 69.96875
+      },
+      "weighted_MAE_cp": 44.39159878203101,
+      "weighted_move_disagreement_pct": 22.654519930401772
+    }
+  },
+  "telemetry": {
+    "RAW-G13-160K": {
+      "actual_nodes": 112640000,
+      "cap": 160000,
+      "exact_requested_nodes": 704,
+      "sha256": "13a56c4ca9a6d0332c843d5c0a1ae0c4d8717dfc55c80c1968d1c80a4cce939d",
+      "wall_s": 14.567742995001026
+    },
+    "RAW-G13-400K": {
+      "actual_nodes": 281371709,
+      "cap": 400000,
+      "exact_requested_nodes": 703,
+      "sha256": "7391e0f057744b2102b3a64e34e894398a798205febece3ba324eb1c9cdd19bd",
+      "wall_s": 33.681830186003936
+    },
+    "RAW-G13-40K": {
+      "actual_nodes": 28160000,
+      "cap": 40000,
+      "exact_requested_nodes": 704,
+      "sha256": "df0ac33f0dc063d0ba4596195e49b16e5bc6536ec9ae78c04aa8464edf007f89",
+      "wall_s": 3.513827028000378
+    },
+    "RAW-G13-800K": {
+      "actual_nodes": 562571709,
+      "cap": 800000,
+      "exact_requested_nodes": 703,
+      "sha256": "0b7e6951fbd072bcf40d332eaed71788a06c04aaa955c3b18265b5a5e8d712d0",
+      "wall_s": 68.47493575700355
+    },
+    "RAW-G13-80K": {
+      "actual_nodes": 56320000,
+      "cap": 80000,
+      "exact_requested_nodes": 704,
+      "sha256": "d81a5db2c0bd5eeb419f90f3ffd025f5111db448e615fbbe30090971d809bc5e",
+      "wall_s": 6.644230158999562
+    },
+    "RAW-N7A-40K": {
+      "actual_nodes": 28160000,
+      "cap": 40000,
+      "exact_requested_nodes": 704,
+      "sha256": "50a4f2e4fbca74695807739109d5ce145c4bcb30f78952dc6f20e92f5a5f6080",
+      "wall_s": 3.474195750000945
+    }
+  },
+  "training_authorized": false,
+  "uniform_depth_weighted_mae": {
+    "160000": 39.01088955235685,
+    "400000": 20.27573354950965,
+    "80000": 51.73742980860488
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 59,
-  "updated_utc": "2026-12-25T15:54:10Z",
+  "revision": 60,
+  "updated_utc": "2026-12-25T15:56:40Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1598,7 +1598,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1609,10 +1609,38 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
       "run_id": "DOT-E021-20261225T1552Z",
-      "last_progress_utc": "2026-12-25T15:54:10Z",
+      "last_progress_utc": "2026-12-25T15:56:40Z",
       "checkpoints": [
         "E020 timing actual terminal, no proved CPU gain. RFPImp default off, previous RFP TTDisagreement negative separate; new narrower hypothesis avoids TT optimism and depth1 overaggression.",
-        "Actual 7/7 full normal tests, constexpr boundary tests,24/24 real Gen13 default OFF50k parity. Real 24x200k each cost screen 131266 eligible,12260 extra cuts,0 stale,0.2554% whole search nodes,1 differing best/16 scores, session33634 exit0. Meaningful activation; bounded fresh64 paired @10k actual SearchResult screen started session91730, preserve cost report SHA d590c7197e4b7fea8e104bef4975b9e7015ae7df49ac179b25994378c8e78dda."
+        "Actual 7/7 full normal tests, constexpr boundary tests,24/24 real Gen13 default OFF50k parity. Real 24x200k each cost screen 131266 eligible,12260 extra cuts,0 stale,0.2554% whole search nodes,1 differing best/16 scores, session33634 exit0. Meaningful activation; bounded fresh64 paired @10k actual SearchResult screen started session91730, preserve cost report SHA d590c7197e4b7fea8e104bef4975b9e7015ae7df49ac179b25994378c8e78dda.",
+        "Actual fresh64 paired @10k,128 games38W42D47L1 cap,0 actual overruns,181248975 nodes,18344 independently legal moves,128 full unique paths. Censor-paired midpoint -24.47[-63.12,+13.58], score bounds46.09–46.88%. Candidate1643531 eligible/193879 extra cuts/0 stale,OFF0. No gain, archive without timed scaling."
+      ],
+      "result_evidence": [
+        "Private be63ce3eb7362314be08219fa3274508570a4430 25/25 exact, archive SHA913c1ffa212813635faf8eecfddcb2d40b5429f275d21407fc3842842f0994e1, Report SHA c0dbb8ec8aff6e13884df3f51696c44b6a962f933a14f2838403cab44e2c17b5."
+      ],
+      "stop_evidence": "Actual cost33634 and 128-game/validator91730 exit0, archive exact, no heavy Dot workload active.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-022",
+      "task": "Actual Gen13 improving-fallback search stability isolated screen",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "Existing default OFF ImprovingFallback compares raw stack eval four plies back when two-back was in check instead of always treating position as non-improving. May avoid excess reduction/pruning in forcing sequences; independent actual direct Gen13 test not identified. No changing existing decision or margin formula, only option OFF/ON and counter diagnostics. Not prior raw correction decoupling or RFP discount.",
+        "screen": "64 fresh known-excluded paired opening FENs @10k actual SearchResult nodes each, same MAX opts/64MB/one thread, actual fallback eligible/useful/improving counters, legal replay, zero unequal overruns or explicitly report. 7 regressions,24 actual OFF50k parity."
+      },
+      "budget": "0 EUR bounded technical build+128 games",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
+      "run_id": "DOT-E022-20261225T1556Z",
+      "last_progress_utc": "2026-12-25T15:56:40Z",
+      "checkpoints": [
+        "E021 actual terminal negative point; broad improving-fallback existing option not direct actual Gen13 test in current inventory. New stable isolated actual reference test."
       ],
       "result_evidence": [],
       "stop_evidence": null,

@@ -1,0 +1,52 @@
+{
+  "active_v3_unchanged": true,
+  "candidate_rows": 3549490,
+  "claude_manifest_limits": [
+    "20261224 coverage PARTIAL: node-limited pilots kept no movelists; only openings",
+    "20261225 earlier coverage PARTIAL: owner PC and Ram runs omitted; 91 earlier files and 56,920 distinct paths, 30,495 screen paths and 1,196 MAX-B distinct paths are manifest counts, not independent full raw-path coverage.",
+    "confirm-deep80 1600 paths/218413 digests, actual full PGN/PV independent replay missing"
+  ],
+  "claude_manifest_pins": {
+    "9496dbbb:docs/holdout/20261225-paths/manifest-members.json": "75f83a0acebd1a6631e9f7c5b281cb9926423c1a",
+    "d910e3b1:docs/holdout/20261224-paths/manifest.json": "b90dc87f556a3e242a1c7ca7881b0df877ea23a1",
+    "f4e06e25:docs/holdout/20261225-paths/manifest-earlier.json": "575bcd08551e626b38e3c23ca919d2309b9c5f08"
+  },
+  "e045_exact_binding": {
+    "devval_excluded": 0,
+    "digest_only_legacy": 9216,
+    "indexed": 91808,
+    "legacy_without_per_row_shard_sha": 9216,
+    "shard_sha_pinned": 91808,
+    "train_candidate_excluded": 0
+  },
+  "e045_rows": {
+    "devval": 1024,
+    "train_candidate": 100000
+  },
+  "excluded_all": 34984,
+  "excluded_dev": 4431,
+  "excluded_train": 30553,
+  "github_handoff_commit": "efe5f9ca79861d9783a7778853a6fc25dc4097e8",
+  "github_manifest_blob": "4af9ccfd13488faddcaa5aa16e73a6d462b2533c",
+  "handoff_manifest_sha256": "83318c62ba06e15d8918d80fd0754bcb14f191484394f34c35269fabb0d9f74e",
+  "missing": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "new_training_authorized": false,
+  "ordered_candidate_digest_sha256": "c87cb585d5ca93acaebe221c995f0b4c292b60f70dac19adf92420da5ae4b273",
+  "parts_exact": 48,
+  "primary_comments": [
+    8062837853,
+    8076185050
+  ],
+  "release_approved": false,
+  "released_dev": 0,
+  "released_train": 0,
+  "scope": "candidate membership and known endpoint exclusion only, not full-path coverage",
+  "source_shards_in_e045": 388,
+  "unique_games": 101024,
+  "unique_global_ordinals": 101024
+}

@@ -77,6 +77,6 @@ Ergebnis-Maskierung bei reklamierbarem Remis; Daten-Audit-Schwelle für Suchlabe
 ## Nachtrag 16:00 MEZ: Ursache Trainingsziel-Offset
 - Viele kurze Feintunings (lr <= 3e-5, um 124 Schritte; darunter deep80, deep20, b1000) änderten die quantisierten FT- und Ausgabegewichte gar nicht (nur einen kleinen Teil der FT-Biases). Diese Spieltests haben praktisch nichts gemessen.
 - Trainierte Netze übernehmen aus den Such-Labels eine Skala von etwa 1,07 und etwa +25 cp für die Seite am Zug (Labels gegen Gen13 statisch: Steigung 1,134, Offset +28,5 cp).
-- Gen13 mit **nur** +25,6 cp Offset: -28 / -23 Elo (5.000 Knoten, 786 Paare je Seed). Das erklärt den b500-Verlust (-25) weitgehend.
+- Gen13 mit **nur** +25,6 cp Offset: -28 / -23 Elo (5.000 Knoten; 786 Paare je Seed auf nur 400/386 verschiedenen Eröffnungen, je Eröffnung einmal gewichtet: -28 [-45,-11] / -23 [-40,-6], Rams Auswertung). Das erklärt den b500-Verlust (-25) weitgehend.
 - Mit normierten Labels (s-28,5)/1,134: -9,3 [-21,6, +3,0] gegen Gen13, Offset weg; noch nicht stärker.
 - NodeTM=1: +10,6 [+2,0, +19,3] bei 4+0,04 (1.000 Paare); unabhängige Bestätigung 10+0,1 (600 Paare): +5,5 [-5,1, +16,1], **Kriterium nicht erfüllt**. Keine Übernahme.

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 100,
-  "updated_utc": "2026-12-25T19:03:35.547958+00:00",
+  "revision": 101,
+  "updated_utc": "2026-12-25T19:09:36.074420+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2927,7 +2927,7 @@
       "owner": "Ram",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "source": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
         "scope": "Bounded actual detached private source quick 7 C++ regressions, resource tests OFF no training; no paid or protected data. test-only negative contract fix if needed."
@@ -2936,16 +2936,20 @@
       "budget_eur": 0,
       "data_gate": "No project data or training",
       "run_id": "CS-WIDE-20261225T1858Z",
-      "last_progress_utc": "2026-12-25T19:03:35.547958+00:00",
+      "last_progress_utc": "2026-12-25T19:09:36.074420+00:00",
       "checkpoints": [
-        "Actual remote PID1191 host codespaces-41ae6c, build pass six of7 tests, nnue_kb original stale H1024 v2 nonmirror fixtures rejected by v3 loader as intended. Actual remote test-only correction added H512 and explicit H768/H1024 v2 reject (4 negative assertions), targeted nnue_kb PASS, no loader/source change. Stop underway, terminal verification awaited."
+        "Actual remote PID1191 host codespaces-41ae6c, build pass six of7 tests, nnue_kb original stale H1024 v2 nonmirror fixtures rejected by v3 loader as intended. Actual remote test-only correction added H512 and explicit H768/H1024 v2 reject (4 negative assertions), targeted nnue_kb PASS, no loader/source change. Stop underway, terminal verification awaited.",
+        "Remote test-only correction preserving narrow v2 widths and explicitly rejecting wide v2; targeted nnue_kb PASS, no loader change. Actual stop verified."
       ],
       "result_evidence": [
         "Agent remote actual build SHA06475cdbbc7ab06c1c8a58d23157732f1f314b087364f83ddb41c6c72acf3b1f",
         "original6/7 log a7f961c215307e5899f512abc427b2cd064747bcfe5eda8017696eb5fcb01cbf",
-        "targeted log e481e55af91a9e79ce68ddb2add1642e351b73293f72a0cbc61e09b772a8d6de"
+        "targeted log e481e55af91a9e79ce68ddb2add1642e351b73293f72a0cbc61e09b772a8d6de",
+        "f1f75940142d41ea0b7824a1afe11f5a2506e7fe 4/4 exact",
+        "patchSHA6d4c290079f72bdca9736bfea6fb648cffb86f6c6faa75f213dc3719b521237c",
+        "#8074177437"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Remote Shutdown19:03:33Z/net0 verified.",
       "private_only": true
     },
     {
@@ -2954,7 +2958,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -2964,12 +2968,68 @@
       "budget_eur": 0,
       "data_gate": "Existing technical FENs only no data or training",
       "run_id": "DOT-E061-DENSE-FUSE-20261225T1902Z",
-      "last_progress_utc": "2026-12-25T19:03:35.547958+00:00",
+      "last_progress_utc": "2026-12-25T19:09:36.074420+00:00",
       "checkpoints": [
-        "Actual session20451 started, build A/B exact own source; kernel2048 parity, checksum exact, micro median CPU+7.675% on own Gen13, full search timing independently ongoing."
+        "Actual session20451 started, build A/B exact own source; kernel2048 parity, checksum exact, micro median CPU+7.675% on own Gen13, full search timing independently ongoing.",
+        "Actual2048 kernel parity, micro median CPU+7.675%; crossed 120M exact nodes, CPU+2.333%[-2.358,+8.114], wall+1.843[-2.827,+8.403], AA11.37%, 7/7 regression and actual UCI. No supported gain or integration."
       ],
       "result_evidence": [
-        "BUILD.log A574759... B3d1451...; actual MICRO-REPORT."
+        "BUILD.log A574759... B3d1451...; actual MICRO-REPORT.",
+        "05a133e2d9dc7a2dad688667fde992d7f1ed3e05 14/14 private exact",
+        "#8074177437"
+      ],
+      "stop_evidence": "Actual local sessions20451+50736 exit0.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-062",
+      "task": "Actual isolated fresh A3 width-only matched two-seed CPU research",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "running",
+      "config": {
+        "scope": "Exact recovered N7-A A3 H512 SHA1a3084dd... (not AVG3); source bd20510898..., own 3012+499 E050 isolated fresh20k pack only, exact neutral H512/768/1024, two seeds79/83, batch128, LR5e-5, WDL0 QAT, 16epochs target with matched shared stop, milestone4/8/12/16, no production; pre-frozen 128 node pairs and64 time pairs, known intersections excluded. No E045/normbig."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Actual fresh research gate6f84457a... owner#8073358449/#8073631174; 4 historical gaps disclosed; no V10 or production",
+      "run_id": "DOT-E062-WIDTH-20261225T1909Z",
+      "last_progress_utc": "2026-12-25T19:09:36.074420+00:00",
+      "checkpoints": [
+        "Actual54335 exit0 pre-frozen 192 starts,576 unique suffix keys at plies10..12, known union19589882 +604573 prior local keys, no hits. Actual local session9018 started; exact recovered H512 roundtrip SHA and neutral H768/H1024 16/16 integer and C++ parity each. Real CPU training started, first epoch4 H512/H768 matched actual 0.01730095595 val."
+      ],
+      "result_evidence": [
+        "WIDTH-PLAN SHA729adafd9916bb0e0a4490c29dca2e1661d4d29e6b938606197df695c0ac46c3",
+        "START-NEUTRAL receipt SHA550e79d03b040e2f0adcf5e01ca4f393e16efef54ea31ddddf3acdcb0c0aaaae",
+        "WIDTH-OPENINGS SHA6fb7f480abadcc837807df175946299eff9d796eea065cedfdf4ae7bd622d447"
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-063",
+      "task": "Independent Codespaces AVX2 dense-fuse speed confirmation",
+      "owner": "Ram",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact39f631b and original Gen13, identical Release source opt-in OFF/ON, six fixed generic FENs,36 sequential pinned 1M node searches ABBAAA/BAABAA, parity incl PV/refresh/hits, no compile overlap. Net0 verified before start, bounded."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical positions only",
+      "run_id": "CS-DENSE-20261225",
+      "last_progress_utc": "2026-12-25T19:09:36.074420+00:00",
+      "checkpoints": [
+        "Actual codespaces-41ae6c PID1191; 36 exact 1M searches,6/6 deterministic parity, CPU median+2.847%,wall+3.347%, AA max 11.546%/13.485%;5/6 CPU positive; directional only. Actual remote exit0/tee0. STOP verification pending."
+      ],
+      "result_evidence": [
+        "A e577786473cc525d67ed60b07d5626eab896d8b4d7adeec78d2aa49371897ce2",
+        "B c8b521eb20fc5a139b4052522001706d753742c0d184679cd8f2bcfe35c6893f",
+        "raw SHA8fe432634b766b3e7a13326c35599032dc84dc5cee5b3eeee74b314250f98ec2",
+        "timing SHA b982172618f90518c3ed29a6f42e5391ac76f1bd5197809e6bedb52949b04577"
       ],
       "stop_evidence": null,
       "private_only": true

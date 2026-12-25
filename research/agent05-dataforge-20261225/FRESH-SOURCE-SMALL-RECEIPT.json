@@ -1,0 +1,29 @@
+{
+  "generation_started": false,
+  "labels_started": false,
+  "pins_verified": 16,
+  "preflight": {
+    "floor": 2147483648,
+    "free": 2973519872,
+    "full_two_arm_cap": 124846080,
+    "margin": 16777216,
+    "ok": true,
+    "required": 2960195584,
+    "reserve": 671088640,
+    "source_cap": 16777216,
+    "total": 20957446144
+  },
+  "read_only_original_fixture_rows": 20,
+  "tests": 4,
+  "scope": "read-only existing legal source fixture only",
+  "run_id": "AG05-FRESH-SOURCE-20261225T2002Z",
+  "required_substantive_review": true,
+  "source_only": true,
+  "known_historical_missing": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "e075_prospective_materialized": false
+}

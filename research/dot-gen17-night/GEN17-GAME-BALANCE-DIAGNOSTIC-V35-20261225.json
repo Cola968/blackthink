@@ -1,0 +1,184 @@
+{
+  "status": "TECHNICAL_READ_ONLY_GAME_BALANCE_DIAGNOSTIC_NO_TRAIN_AUTHORIZATION",
+  "training_authorized": false,
+  "source_manifest_sha256": "edc1ff303b6040936e4243b0a33e4c7924ed86cb95ae6ab7a57bb8cbfc693b3f",
+  "source_audit_sha256": "dea77438a74160e9f39cd9d23006b0a7f6bb45501b26cb67ab7c34607ebd45b6",
+  "available_rows": 1619080,
+  "available_train_candidates": 1417795,
+  "available_train_games": 64907,
+  "devval_games_excluded": 9333,
+  "selection": "deterministic position hash vs round-robin deterministic game hash; no WDL/phase/teacher-value selection, both nested 100k/250k prefixes; source original devval never selected",
+  "result": {
+    "100000": {
+      "uniform_hash": {
+        "rows": 100000,
+        "games": 48395,
+        "mean_rows_per_game": 2.0663291662361813,
+        "max_rows_per_game": 12,
+        "game_weight_ESS": 35627.50728582524,
+        "games_ge8_rows": 94,
+        "opening_family_counts": {
+          "0": 7666,
+          "1": 7638,
+          "2": 7361,
+          "3": 6331,
+          "4": 6908,
+          "5": 9217,
+          "6": 9687,
+          "7": 8383,
+          "8": 6163,
+          "9": 9209,
+          "10": 11322,
+          "11": 10115
+        },
+        "family_max_min_ratio": 1.8370923251663152,
+        "phase": {
+          "middlegame": 53169,
+          "endgame": 33145,
+          "opening": 13686
+        },
+        "side": {
+          "white": 50002,
+          "black": 49998
+        },
+        "wdl": {
+          "1.0": 26495,
+          "0.0": 26848,
+          "0.5": 46657
+        },
+        "abs_cp_ge300": 30101,
+        "abs_cp_ge500": 16280,
+        "pieces_le4": 2841,
+        "membership_sha256": "46aaaff39cc26dcc247440c2382bdfbd6d947f71d677bcec909e11afd1312b7e"
+      },
+      "game_round_robin": {
+        "rows": 100000,
+        "games": 64907,
+        "mean_rows_per_game": 1.540665875791517,
+        "max_rows_per_game": 2,
+        "game_weight_ESS": 58759.239890472774,
+        "games_ge8_rows": 0,
+        "opening_family_counts": {
+          "0": 7662,
+          "1": 7652,
+          "2": 7263,
+          "3": 6524,
+          "4": 7079,
+          "5": 8917,
+          "6": 9700,
+          "7": 8305,
+          "8": 6363,
+          "9": 9289,
+          "10": 11127,
+          "11": 10119
+        },
+        "family_max_min_ratio": 1.7487034417727487,
+        "phase": {
+          "endgame": 24076,
+          "middlegame": 58930,
+          "opening": 16994
+        },
+        "side": {
+          "white": 49984,
+          "black": 50016
+        },
+        "wdl": {
+          "0.5": 38086,
+          "1.0": 30667,
+          "0.0": 31247
+        },
+        "abs_cp_ge300": 29661,
+        "abs_cp_ge500": 17143,
+        "pieces_le4": 1752,
+        "membership_sha256": "61c4e2d470a3f2f4c640b05bba4abb95b14137362962051c1c375858c219491f"
+      },
+      "overlap_rows": 63529
+    },
+    "250000": {
+      "uniform_hash": {
+        "rows": 250000,
+        "games": 61801,
+        "mean_rows_per_game": 4.045241986375625,
+        "max_rows_per_game": 19,
+        "game_weight_ESS": 45338.74206390659,
+        "games_ge8_rows": 5853,
+        "opening_family_counts": {
+          "0": 19110,
+          "1": 18933,
+          "2": 18192,
+          "3": 15790,
+          "4": 17276,
+          "5": 22742,
+          "6": 24325,
+          "7": 20922,
+          "8": 15392,
+          "9": 23026,
+          "10": 28703,
+          "11": 25589
+        },
+        "family_max_min_ratio": 1.8647998960498962,
+        "phase": {
+          "middlegame": 132583,
+          "endgame": 83417,
+          "opening": 34000
+        },
+        "side": {
+          "white": 124782,
+          "black": 125218
+        },
+        "wdl": {
+          "1.0": 65896,
+          "0.0": 67013,
+          "0.5": 117091
+        },
+        "abs_cp_ge300": 75055,
+        "abs_cp_ge500": 40609,
+        "pieces_le4": 7251,
+        "membership_sha256": "5d7c7e1d00d544d6730c17a4c30dff3f9bf84462bfa7fe52e9342bb270f92f75"
+      },
+      "game_round_robin": {
+        "rows": 250000,
+        "games": 64907,
+        "mean_rows_per_game": 3.8516646894787927,
+        "max_rows_per_game": 4,
+        "game_weight_ESS": 64350.32937072585,
+        "games_ge8_rows": 0,
+        "opening_family_counts": {
+          "0": 19200,
+          "1": 19018,
+          "2": 18265,
+          "3": 16371,
+          "4": 17689,
+          "5": 22347,
+          "6": 24144,
+          "7": 20841,
+          "8": 15939,
+          "9": 23146,
+          "10": 27771,
+          "11": 25269
+        },
+        "family_max_min_ratio": 1.7423301336344814,
+        "phase": {
+          "endgame": 60413,
+          "middlegame": 146842,
+          "opening": 42745
+        },
+        "side": {
+          "white": 125024,
+          "black": 124976
+        },
+        "wdl": {
+          "0.5": 95407,
+          "1.0": 76436,
+          "0.0": 78157
+        },
+        "abs_cp_ge300": 74193,
+        "abs_cp_ge500": 42619,
+        "pieces_le4": 4401,
+        "membership_sha256": "bc1a24c36d4b67918fb8b2b63ddd783d866adad14ad2b18922b59187f79d5277"
+      },
+      "overlap_rows": 185858
+    }
+  },
+  "warning": "Effective number of games by concentration is descriptive, not statistical independence. Source quarantine not full current holdout-clean, no pack or actual training membership authorization. Rebuild any actual selection after real strict gate."
+}

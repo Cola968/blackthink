@@ -1,0 +1,696 @@
+{
+  "status": "TECHNICAL_DEVVAL_TARGET_ONLY_NO_TRAIN_OR_ELO",
+  "training_authorized": false,
+  "source_report_sha256": "08be2fb4bd94ea4e2d5b35b31dc3dbd61057126783ef4e697542017069377204",
+  "source_matched_teacher_sha256": "9befff9cda81fe238ccc572dfad5d827f15dce3724027232c5abd3fc57697d0c",
+  "scale_cp": 400,
+  "rows": 1250,
+  "one_position_per_game": true,
+  "results": {
+    "40000/all": {
+      "games": 1250,
+      "teacher_reference_MSE": 0.001346111015517481,
+      "wdl_reference_MSE": 0.09802873561143455,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.001346111015517481,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 42
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0013229173917736303,
+          "paired_delta": -2.3193623743850403e-05,
+          "paired95": [
+            -6.0697886861784855e-05,
+            1.230952213313449e-05
+          ],
+          "mean_abs_target_shift": 0.006322171089324957,
+          "direction_disagreement_to_400k": 50
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0014248652674473073,
+          "paired_delta": 7.875425192982634e-05,
+          "paired95": [
+            3.017676421167481e-06,
+            0.00015299102729847587
+          ],
+          "mean_abs_target_shift": 0.012644342178649895,
+          "direction_disagreement_to_400k": 66
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.002004185517047241,
+          "paired_delta": 0.0006580745015297601,
+          "paired95": [
+            0.0004935408476936326,
+            0.0008177514083280317
+          ],
+          "mean_abs_target_shift": 0.025288684357299758,
+          "direction_disagreement_to_400k": 102
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.004664524009257434,
+          "paired_delta": 0.0033184129937399534,
+          "paired95": [
+            0.0029384211769493246,
+            0.0037107912597720933
+          ],
+          "mean_abs_target_shift": 0.05057736871459954,
+          "direction_disagreement_to_400k": 137
+        }
+      }
+    },
+    "40000/opening": {
+      "games": 211,
+      "teacher_reference_MSE": 0.0004993060672792125,
+      "wdl_reference_MSE": 0.1672342679553027,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.0004993060672792125,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 15
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.000569335557663218,
+          "paired_delta": 7.002949038400547e-05,
+          "paired95": [
+            1.014230728363425e-05,
+            0.00013296375442703389
+          ],
+          "mean_abs_target_shift": 0.008857611011180003,
+          "direction_disagreement_to_400k": 24
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0008495365637814074,
+          "paired_delta": 0.00035023049650219476,
+          "paired95": [
+            0.00022127478694178475,
+            0.0004869223611998902
+          ],
+          "mean_abs_target_shift": 0.01771522202235999,
+          "direction_disagreement_to_400k": 32
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.0020404531232203356,
+          "paired_delta": 0.0015411470559411231,
+          "paired95": [
+            0.0012527530089067396,
+            0.0018322852956904367
+          ],
+          "mean_abs_target_shift": 0.03543044404471995,
+          "direction_disagreement_to_400k": 49
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.006944344430908398,
+          "paired_delta": 0.006445038363629185,
+          "paired95": [
+            0.005633570526885058,
+            0.007266353840928368
+          ],
+          "mean_abs_target_shift": 0.07086088808943992,
+          "direction_disagreement_to_400k": 57
+        }
+      }
+    },
+    "40000/middlegame": {
+      "games": 740,
+      "teacher_reference_MSE": 0.001594322624021205,
+      "wdl_reference_MSE": 0.10405810753005106,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.001594322624021205,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 27
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0015676956194203184,
+          "paired_delta": -2.6627004600886222e-05,
+          "paired95": [
+            -8.386627908842532e-05,
+            2.7129827120741842e-05
+          ],
+          "mean_abs_target_shift": 0.00664081155250842,
+          "direction_disagreement_to_400k": 25
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0016737979290374649,
+          "paired_delta": 7.947530501626011e-05,
+          "paired95": [
+            -3.4555541911121144e-05,
+            0.00019259500520520906
+          ],
+          "mean_abs_target_shift": 0.013281623105016821,
+          "direction_disagreement_to_400k": 33
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.002284190490925854,
+          "paired_delta": 0.0006898678669046491,
+          "paired95": [
+            0.0004536234322968232,
+            0.0009282786812636881
+          ],
+          "mean_abs_target_shift": 0.026563246210033614,
+          "direction_disagreement_to_400k": 52
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.005097727385319023,
+          "paired_delta": 0.0035034047612978176,
+          "paired95": [
+            0.0029656412523596768,
+            0.004060564396551693
+          ],
+          "mean_abs_target_shift": 0.05312649242006724,
+          "direction_disagreement_to_400k": 79
+        }
+      }
+    },
+    "40000/endgame": {
+      "games": 299,
+      "teacher_reference_MSE": 0.0013293861117901192,
+      "wdl_reference_MSE": 0.034269195329386444,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.0013293861117901192,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 0
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0012489036076222854,
+          "paired_delta": -8.048250416783398e-05,
+          "paired95": [
+            -0.00012810798983783173,
+            -3.1306795479326034e-05
+          ],
+          "mean_abs_target_shift": 0.0037443390951203493,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0012147789359984382,
+          "paired_delta": -0.00011460717579168116,
+          "paired95": [
+            -0.00021161388870115746,
+            -1.2289293808763237e-05
+          ],
+          "mean_abs_target_shift": 0.007488678190240675,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.001285603090382704,
+          "paired_delta": -4.378302140741537e-05,
+          "paired95": [
+            -0.00024413298038217097,
+            0.00016970023681137116
+          ],
+          "mean_abs_target_shift": 0.014977356380481324,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.001983545389679078,
+          "paired_delta": 0.0006541592778889583,
+          "paired95": [
+            0.00021654387471891896,
+            0.0011546415801504024
+          ],
+          "mean_abs_target_shift": 0.029954712760962683,
+          "direction_disagreement_to_400k": 1
+        }
+      }
+    },
+    "80000/all": {
+      "games": 1250,
+      "teacher_reference_MSE": 0.000774946720090032,
+      "wdl_reference_MSE": 0.09802873561143455,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.000774946720090032,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 37
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0007865052938151782,
+          "paired_delta": 1.1558573725146154e-05,
+          "paired95": [
+            -1.3401348585655903e-05,
+            3.7324303900997524e-05
+          ],
+          "mean_abs_target_shift": 0.006257196115603719,
+          "direction_disagreement_to_400k": 47
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0009221554649022971,
+          "paired_delta": 0.0001472087448122652,
+          "paired95": [
+            9.375244527077117e-05,
+            0.00019851443761296676
+          ],
+          "mean_abs_target_shift": 0.01251439223120742,
+          "direction_disagreement_to_400k": 62
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.0015657305991624523,
+          "paired_delta": 0.0007907838790724202,
+          "paired95": [
+            0.0006693034030333658,
+            0.0009123180399033582
+          ],
+          "mean_abs_target_shift": 0.025028784462414813,
+          "direction_disagreement_to_400k": 94
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.004341980036026436,
+          "paired_delta": 0.0035670333159364036,
+          "paired95": [
+            0.003239354677679297,
+            0.003914520424364332
+          ],
+          "mean_abs_target_shift": 0.05005756892482965,
+          "direction_disagreement_to_400k": 131
+        }
+      }
+    },
+    "80000/opening": {
+      "games": 211,
+      "teacher_reference_MSE": 0.0003110359902265427,
+      "wdl_reference_MSE": 0.1672342679553027,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.0003110359902265427,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 14
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.00040576247612963083,
+          "paired_delta": 9.472648590308812e-05,
+          "paired95": [
+            4.523875810796952e-05,
+            0.00014623745028729567
+          ],
+          "mean_abs_target_shift": 0.008831647897523935,
+          "direction_disagreement_to_400k": 20
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.000709635337069838,
+          "paired_delta": 0.0003985993468432952,
+          "paired95": [
+            0.0002912097917981862,
+            0.0005068605316087394
+          ],
+          "mean_abs_target_shift": 0.01766329579504786,
+          "direction_disagreement_to_400k": 30
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.001944820184061607,
+          "paired_delta": 0.001633784193835064,
+          "paired95": [
+            0.0013852678674647373,
+            0.0018941531579319518
+          ],
+          "mean_abs_target_shift": 0.03532659159009569,
+          "direction_disagreement_to_400k": 48
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.006924946378490571,
+          "paired_delta": 0.006613910388264028,
+          "paired95": [
+            0.005874707790905643,
+            0.007350933744842934
+          ],
+          "mean_abs_target_shift": 0.0706531831801914,
+          "direction_disagreement_to_400k": 57
+        }
+      }
+    },
+    "80000/middlegame": {
+      "games": 740,
+      "teacher_reference_MSE": 0.0009238441141650597,
+      "wdl_reference_MSE": 0.10405810753005106,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.0009238441141650597,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 23
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0009283450751803245,
+          "paired_delta": 4.500961015264742e-06,
+          "paired95": [
+            -3.317296818775014e-05,
+            4.1994636668968615e-05
+          ],
+          "mean_abs_target_shift": 0.006591843516388421,
+          "direction_disagreement_to_400k": 26
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0010648386323177377,
+          "paired_delta": 0.00014099451815267766,
+          "paired95": [
+            6.170043115862621e-05,
+            0.00022101402165377966
+          ],
+          "mean_abs_target_shift": 0.013183687032776822,
+          "direction_disagreement_to_400k": 31
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.0017338035349590063,
+          "paired_delta": 0.0008099594207939464,
+          "paired95": [
+            0.0006437912806121233,
+            0.0009869023584677806
+          ],
+          "mean_abs_target_shift": 0.026367374065553617,
+          "direction_disagreement_to_400k": 45
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.00465564449370732,
+          "paired_delta": 0.0037318003795422604,
+          "paired95": [
+            0.003290906944401612,
+            0.004185058866297461
+          ],
+          "mean_abs_target_shift": 0.05273474813110726,
+          "direction_disagreement_to_400k": 73
+        }
+      }
+    },
+    "80000/endgame": {
+      "games": 299,
+      "teacher_reference_MSE": 0.0007338132498080108,
+      "wdl_reference_MSE": 0.034269195329386444,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.0007338132498080108,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 0
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0007041484253250182,
+          "paired_delta": -2.966482448299267e-05,
+          "paired95": [
+            -6.608968766221346e-05,
+            7.81869623056093e-06
+          ],
+          "mean_abs_target_shift": 0.003612218180600894,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0007189989534816386,
+          "paired_delta": -1.4814296326372229e-05,
+          "paired95": [
+            -9.101653349393731e-05,
+            6.094064624382411e-05
+          ],
+          "mean_abs_target_shift": 0.007224436361201767,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.0008822460677137177,
+          "paired_delta": 0.00014843281790570697,
+          "paired95": [
+            -1.2398715245914044e-05,
+            0.0003154944980862539
+          ],
+          "mean_abs_target_shift": 0.01444887272240351,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.0017429245278532332,
+          "paired_delta": 0.0010091112780452225,
+          "paired95": [
+            0.0006177504865163934,
+            0.0014427524766698402
+          ],
+          "mean_abs_target_shift": 0.028897745444807058,
+          "direction_disagreement_to_400k": 1
+        }
+      }
+    },
+    "160000/all": {
+      "games": 1250,
+      "teacher_reference_MSE": 0.0004514192083239635,
+      "wdl_reference_MSE": 0.09802873561143455,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.0004514192083239635,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 31
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0004850204514821234,
+          "paired_delta": 3.360124315815982e-05,
+          "paired95": [
+            1.2337399002857503e-05,
+            5.538126311199242e-05
+          ],
+          "mean_abs_target_shift": 0.006215513542174012,
+          "direction_disagreement_to_400k": 41
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0006419976775592374,
+          "paired_delta": 0.00019057846923527377,
+          "paired95": [
+            0.000147329537629603,
+            0.00023601133603617385
+          ],
+          "mean_abs_target_shift": 0.012431027084348008,
+          "direction_disagreement_to_400k": 57
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.0013260800784703267,
+          "paired_delta": 0.0008746608701463633,
+          "paired95": [
+            0.0007677249424097836,
+            0.0009851570035681724
+          ],
+          "mean_abs_target_shift": 0.024862054168695986,
+          "direction_disagreement_to_400k": 93
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.004174756675319956,
+          "paired_delta": 0.003723337466995993,
+          "paired95": [
+            0.0034174672189679887,
+            0.004036949103106202
+          ],
+          "mean_abs_target_shift": 0.049724108337392,
+          "direction_disagreement_to_400k": 131
+        }
+      }
+    },
+    "160000/opening": {
+      "games": 211,
+      "teacher_reference_MSE": 0.00021551496324928135,
+      "wdl_reference_MSE": 0.1672342679553027,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.00021551496324928135,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 13
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.000319754040431002,
+          "paired_delta": 0.00010423907718172068,
+          "paired95": [
+            6.602974075829891e-05,
+            0.00014345353419032816
+          ],
+          "mean_abs_target_shift": 0.00882704273403085,
+          "direction_disagreement_to_400k": 19
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0006327741303111649,
+          "paired_delta": 0.0004172591670618835,
+          "paired95": [
+            0.00033269926408591106,
+            0.0005028671838808943
+          ],
+          "mean_abs_target_shift": 0.017654085468061687,
+          "direction_disagreement_to_400k": 29
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.0018851573481668139,
+          "paired_delta": 0.0016696423849175324,
+          "paired95": [
+            0.0014577358987642713,
+            0.0018821327692821702
+          ],
+          "mean_abs_target_shift": 0.035308170936123345,
+          "direction_disagreement_to_400k": 45
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.006895295936259415,
+          "paired_delta": 0.006679780973010132,
+          "paired95": [
+            0.005988701146884298,
+            0.007360237714589486
+          ],
+          "mean_abs_target_shift": 0.07061634187224669,
+          "direction_disagreement_to_400k": 56
+        }
+      }
+    },
+    "160000/middlegame": {
+      "games": 740,
+      "teacher_reference_MSE": 0.0005567494569765543,
+      "wdl_reference_MSE": 0.10405810753005106,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.0005567494569765543,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 18
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0005872707265991888,
+          "paired_delta": 3.0521269622634537e-05,
+          "paired95": [
+            -5.141102894839573e-07,
+            6.478401829078076e-05
+          ],
+          "mean_abs_target_shift": 0.006556132194730432,
+          "direction_disagreement_to_400k": 21
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.0007489208517194761,
+          "paired_delta": 0.00019217139474292182,
+          "paired95": [
+            0.00012546420808937493,
+            0.0002592969008606719
+          ],
+          "mean_abs_target_shift": 0.013112264389460846,
+          "direction_disagreement_to_400k": 27
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.001465607668453008,
+          "paired_delta": 0.0009088582114764539,
+          "paired95": [
+            0.0007556914718558923,
+            0.001068829450505467
+          ],
+          "mean_abs_target_shift": 0.02622452877892166,
+          "direction_disagreement_to_400k": 47
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.004472527567891906,
+          "paired_delta": 0.003915778110915352,
+          "paired95": [
+            0.0034766564386411905,
+            0.004351297968092373
+          ],
+          "mean_abs_target_shift": 0.05244905755784334,
+          "direction_disagreement_to_400k": 74
+        }
+      }
+    },
+    "160000/endgame": {
+      "games": 299,
+      "teacher_reference_MSE": 0.0003572098829321271,
+      "wdl_reference_MSE": 0.034269195329386444,
+      "lambda": {
+        "0.0": {
+          "MSE_to_deeper_teacher": 0.0003572098829321271,
+          "paired_delta": 0.0,
+          "paired95": [
+            0.0,
+            0.0
+          ],
+          "mean_abs_target_shift": 0.0,
+          "direction_disagreement_to_400k": 0
+        },
+        "0.025": {
+          "MSE_to_deeper_teacher": 0.0003485856994592413,
+          "paired_delta": -8.624183472885773e-06,
+          "paired95": [
+            -3.442667624844991e-05,
+            1.5862402673623054e-05
+          ],
+          "mean_abs_target_shift": 0.0035295922633327304,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.05": {
+          "MSE_to_deeper_teacher": 0.00038388068622400884,
+          "paired_delta": 2.6670803291881737e-05,
+          "paired95": [
+            -2.8342338614624896e-05,
+            7.995381019877923e-05
+          ],
+          "mean_abs_target_shift": 0.007059184526665442,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.1": {
+          "MSE_to_deeper_teacher": 0.0005862281704665044,
+          "paired_delta": 0.00022901828753437727,
+          "paired95": [
+            0.00010496088132585294,
+            0.0003548047606011984
+          ],
+          "mean_abs_target_shift": 0.014118369053330856,
+          "direction_disagreement_to_400k": 1
+        },
+        "0.2": {
+          "MSE_to_deeper_teacher": 0.0015179531818033394,
+          "paired_delta": 0.0011607432988712124,
+          "paired95": [
+            0.0008337348153914338,
+            0.0015133240999264683
+          ],
+          "mean_abs_target_shift": 0.02823673810666176,
+          "direction_disagreement_to_400k": 1
+        }
+      }
+    }
+  },
+  "warning": "This reuses prior development rows; fixed illustrative lambdas, no fit or NNUE training. Same-engine 400k reference is correlated and NOT truth. Realized own 2500-node WDL is weak and noisier. Do not select or promote a model from this surrogate."
+}

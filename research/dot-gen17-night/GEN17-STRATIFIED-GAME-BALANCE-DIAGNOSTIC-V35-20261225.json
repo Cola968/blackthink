@@ -1,0 +1,188 @@
+{
+  "status": "TECHNICAL_READ_ONLY_STRATIFIED_GAME_BALANCE_NO_TRAIN_AUTHORIZATION",
+  "training_authorized": false,
+  "source_manifest_sha256": "edc1ff303b6040936e4243b0a33e4c7924ed86cb95ae6ab7a57bb8cbfc693b3f",
+  "source_audit_sha256": "dea77438a74160e9f39cd9d23006b0a7f6bb45501b26cb67ab7c34607ebd45b6",
+  "available_rows": 1619080,
+  "available_train_candidates": 1417795,
+  "available_train_games": 64907,
+  "devval_games_excluded": 9333,
+  "selection": "deterministic row hash comparator; stratified greedy minimum global game count, exact match phase x STM x absCP bins(0-99,100-299,300-499,500+) x WDL x <=4piece flag; nested 100k/250k",
+  "result": {
+    "100000": {
+      "uniform_hash": {
+        "rows": 100000,
+        "games": 48395,
+        "mean_rows_per_game": 2.0663291662361813,
+        "max_rows_per_game": 12,
+        "game_weight_ESS": 35627.50728582524,
+        "games_ge8_rows": 94,
+        "opening_family_counts": {
+          "0": 7666,
+          "1": 7638,
+          "2": 7361,
+          "3": 6331,
+          "4": 6908,
+          "5": 9217,
+          "6": 9687,
+          "7": 8383,
+          "8": 6163,
+          "9": 9209,
+          "10": 11322,
+          "11": 10115
+        },
+        "family_max_min_ratio": 1.8370923251663152,
+        "phase": {
+          "middlegame": 53169,
+          "endgame": 33145,
+          "opening": 13686
+        },
+        "side": {
+          "white": 50002,
+          "black": 49998
+        },
+        "wdl": {
+          "1.0": 26495,
+          "0.0": 26848,
+          "0.5": 46657
+        },
+        "abs_cp_ge300": 30101,
+        "abs_cp_ge500": 16280,
+        "pieces_le4": 2841,
+        "membership_sha256": "46aaaff39cc26dcc247440c2382bdfbd6d947f71d677bcec909e11afd1312b7e"
+      },
+      "stratified_game_balanced": {
+        "rows": 100000,
+        "games": 64900,
+        "mean_rows_per_game": 1.5408320493066257,
+        "max_rows_per_game": 2,
+        "game_weight_ESS": 58754.40658049354,
+        "games_ge8_rows": 0,
+        "opening_family_counts": {
+          "0": 7569,
+          "1": 7609,
+          "2": 7321,
+          "3": 6497,
+          "4": 7031,
+          "5": 9025,
+          "6": 9649,
+          "7": 8315,
+          "8": 6345,
+          "9": 9237,
+          "10": 11232,
+          "11": 10170
+        },
+        "family_max_min_ratio": 1.7702127659574467,
+        "phase": {
+          "endgame": 33145,
+          "opening": 13686,
+          "middlegame": 53169
+        },
+        "side": {
+          "white": 50002,
+          "black": 49998
+        },
+        "wdl": {
+          "0.0": 26848,
+          "0.5": 46657,
+          "1.0": 26495
+        },
+        "abs_cp_ge300": 30101,
+        "abs_cp_ge500": 16280,
+        "pieces_le4": 2841,
+        "membership_sha256": "102ddc68f111f916f07cad0116154f1e8f50d02d4698c4ebed83200f98f2f53f"
+      },
+      "overlap_rows": 15564,
+      "exact_matched_strata": 90,
+      "strata_sha256": "06e3708b2f00fcf05f6bd7893741d02ba6f3457b742314a71c8c78de28e409dc"
+    },
+    "250000": {
+      "uniform_hash": {
+        "rows": 250000,
+        "games": 61801,
+        "mean_rows_per_game": 4.045241986375625,
+        "max_rows_per_game": 19,
+        "game_weight_ESS": 45338.74206390659,
+        "games_ge8_rows": 5853,
+        "opening_family_counts": {
+          "0": 19110,
+          "1": 18933,
+          "2": 18192,
+          "3": 15790,
+          "4": 17276,
+          "5": 22742,
+          "6": 24325,
+          "7": 20922,
+          "8": 15392,
+          "9": 23026,
+          "10": 28703,
+          "11": 25589
+        },
+        "family_max_min_ratio": 1.8647998960498962,
+        "phase": {
+          "middlegame": 132583,
+          "endgame": 83417,
+          "opening": 34000
+        },
+        "side": {
+          "white": 124782,
+          "black": 125218
+        },
+        "wdl": {
+          "1.0": 65896,
+          "0.0": 67013,
+          "0.5": 117091
+        },
+        "abs_cp_ge300": 75055,
+        "abs_cp_ge500": 40609,
+        "pieces_le4": 7251,
+        "membership_sha256": "5d7c7e1d00d544d6730c17a4c30dff3f9bf84462bfa7fe52e9342bb270f92f75"
+      },
+      "stratified_game_balanced": {
+        "rows": 250000,
+        "games": 64907,
+        "mean_rows_per_game": 3.8516646894787927,
+        "max_rows_per_game": 5,
+        "game_weight_ESS": 62025.751107035605,
+        "games_ge8_rows": 0,
+        "opening_family_counts": {
+          "0": 19044,
+          "1": 18986,
+          "2": 18254,
+          "3": 16222,
+          "4": 17586,
+          "5": 22519,
+          "6": 24120,
+          "7": 20798,
+          "8": 15857,
+          "9": 23055,
+          "10": 28142,
+          "11": 25417
+        },
+        "family_max_min_ratio": 1.7747367093397237,
+        "phase": {
+          "endgame": 83417,
+          "opening": 34000,
+          "middlegame": 132583
+        },
+        "side": {
+          "white": 124782,
+          "black": 125218
+        },
+        "wdl": {
+          "0.0": 67013,
+          "0.5": 117091,
+          "1.0": 65896
+        },
+        "abs_cp_ge300": 75055,
+        "abs_cp_ge500": 40609,
+        "pieces_le4": 7251,
+        "membership_sha256": "acaca79d410c94ce46133eaa873deb2668b927a7ca39adb8dea32dec7ec76531"
+      },
+      "overlap_rows": 78727,
+      "exact_matched_strata": 92,
+      "strata_sha256": "de71e97353e2e4100ae1431bf88efef098373bc71aa133b34e7c446bc59ac2a9"
+    }
+  },
+  "note": "This is controlled distribution design, not NNUE training or actual authorized membership. Recompute from strict real gate. Greedy is not guaranteed optimal, remaining correlations unknown."
+}

@@ -1,0 +1,70 @@
+{
+  "lease": "CS-AG04-SEE-RAY-20261225",
+  "core": 0,
+  "n": 500000,
+  "selected": [
+    8,
+    7,
+    14,
+    0,
+    12,
+    3,
+    6,
+    2,
+    9,
+    1,
+    15,
+    13
+  ],
+  "baseline_preflight": [
+    {
+      "id": 0,
+      "nodes": 500000
+    },
+    {
+      "id": 1,
+      "nodes": 500000
+    },
+    {
+      "id": 2,
+      "nodes": 500000
+    },
+    {
+      "id": 3,
+      "nodes": 500000
+    },
+    {
+      "id": 6,
+      "nodes": 500000
+    },
+    {
+      "id": 7,
+      "nodes": 500000
+    },
+    {
+      "id": 8,
+      "nodes": 500000
+    },
+    {
+      "id": 9,
+      "nodes": 500000
+    },
+    {
+      "id": 12,
+      "nodes": 500000
+    },
+    {
+      "id": 13,
+      "nodes": 500000
+    },
+    {
+      "id": 14,
+      "nodes": 500000
+    },
+    {
+      "id": 15,
+      "nodes": 500000
+    }
+  ],
+  "design": "both ABBA and BAAB, AA within each FEN in randomized order; no repeated analysis until full completion"
+}

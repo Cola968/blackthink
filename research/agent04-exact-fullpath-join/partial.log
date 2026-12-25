@@ -1,0 +1,24 @@
+BLOCK illegal UCI
+BLOCK illegal UCI
+PASS partial scoped native exact + independent canonical join; planned openings 4 actual worker 2 missing [100,103]; job-missing witness100 and late raw ply15; complete-only candidate3 correctly not blocked in partial receipt
+BLOCK duplicate_worker partial worker out-of-range/duplicate seed/job opening mismatch
+BLOCK out_of_range partial worker out-of-range/duplicate seed/job opening mismatch
+BLOCK wrong_prefix partial worker out-of-range/duplicate seed/job opening mismatch
+BLOCK illegal_worker native receipt missing/wrong E
+BLOCK truncated old JSONL truncated/oversize gen17-night/shard-partial-fixture/worker0.jsonl
+BLOCK malformed Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+BLOCK missing_job partial exact planned job count
+BLOCK duplicate_job partial job seed/prefix length
+BLOCK illegal_job native receipt missing/wrong E
+BLOCK extra_worker partial unexpected/missing artifact: REPORT/complete or unclassified file blocks
+BLOCK extra_report partial unexpected/missing artifact: REPORT/complete or unclassified file blocks
+BLOCK extra_nonpath partial unexpected/missing artifact: REPORT/complete or unclassified file blocks
+BLOCK missing_worker missing file gen17-night/shard-partial-fixture/worker1.jsonl
+BLOCK changed_worker raw SHA/size/change mismatch gen17-night/shard-partial-fixture/worker0.jsonl
+BLOCK changed_stderr partial file size mismatch
+BLOCK cross_scope_overlap planned scope seed overlap or candidate overlap
+BLOCK jobs_only complete+partial partition unclassified raw/report/jobs path
+BLOCK candidate_overlap planned scope seed overlap or candidate overlap
+BLOCK false_complete partial manifest exact available-only scope
+BLOCK expired partial deadline
+Synthetic partial exact positive 1; negatives 20/20

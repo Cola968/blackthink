@@ -1,0 +1,129 @@
+{
+  "a016_evidence_commit": "33c381c41081d2a7e024112449f5159118783ca0",
+  "archive_private_for_user": true,
+  "build_log_sha256": "4990107c7e6419b0f296d98e9e341506745051dfbe2168807c11fa564704da81",
+  "bytes": 20356516,
+  "champion_upgrade": false,
+  "distributed_uci_smoke_pass": 5,
+  "elo_claim": false,
+  "exact_extracted_members": 48,
+  "extracted_smoke_log_sha256": "6fc2841e1d1514169b059ce37777a0b3d112b677b6b3b8cbcb7f70ba786bc3f3",
+  "extracted_smoke_receipt_sha256": "eec0359f42aecf01eec34aa30120e00645a8872f2e37b432bbbc2606106a32d6",
+  "extracted_uci_smoke_pass": 5,
+  "initial_unsupported_diag_option_removed": true,
+  "linux_dynamic_abi_requirements": {
+    "00-REFERENCE-MAX-A2-Gen13": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    },
+    "01-RESEARCH-A016-B500-S1-inverse": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    },
+    "02-RESEARCH-A016-B500-S2-inverse": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    },
+    "03-RESEARCH-A016-Gen13-scale-offset": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    },
+    "04-RESEARCH-A016-Gen13-offset-only": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    }
+  },
+  "linux_source_rebuild_smoke_pass": 5,
+  "manifest_sha256": "6940249e106109f8cf0a813f0e634356bdffc8e22463b60bfca8838d72e1849b",
+  "members": 48,
+  "net_and_binary_receipt": [
+    {
+      "binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+      "expected_startpos_nnue_cp": 56,
+      "factor": "1",
+      "folder": "00-REFERENCE-MAX-A2-Gen13",
+      "mode": 0,
+      "net": "gen13",
+      "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "offset_cp": "0",
+      "role": "UNCHANGED_REFERENCE",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    },
+    {
+      "binary_sha256": "c461750694dff3d88ab4dc37b32ff398ec3986edcf335506d60c36058220105f",
+      "expected_startpos_nnue_cp": 37,
+      "factor": "4667/5000",
+      "folder": "01-RESEARCH-A016-B500-S1-inverse",
+      "mode": 1,
+      "net": "b500-s1",
+      "net_sha256": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
+      "offset_cp": "-239/10",
+      "role": "RESEARCH_ONLY_A016_CONTROL",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    },
+    {
+      "binary_sha256": "c461750694dff3d88ab4dc37b32ff398ec3986edcf335506d60c36058220105f",
+      "expected_startpos_nnue_cp": 38,
+      "factor": "4667/5000",
+      "folder": "02-RESEARCH-A016-B500-S2-inverse",
+      "mode": 1,
+      "net": "b500-s2",
+      "net_sha256": "5449b19cbcdd5f7e9a3f0412c61a8901ce47bf17bcecfbd76f6fed7caec3acf5",
+      "offset_cp": "-239/10",
+      "role": "RESEARCH_ONLY_A016_CONTROL",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    },
+    {
+      "binary_sha256": "55a4cfeabee48517c6b9258aa5ce10999003aa1825313388e7b3a81dcd90f9d7",
+      "expected_startpos_nnue_cp": 85,
+      "factor": "10713/10000",
+      "folder": "03-RESEARCH-A016-Gen13-scale-offset",
+      "mode": 2,
+      "net": "gen13",
+      "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "offset_cp": "128/5",
+      "role": "RESEARCH_ONLY_A016_CONTROL",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    },
+    {
+      "binary_sha256": "291bcfaf01eeaf3af3c8bf9daf3584e12d579aa8a2dc9348b096d3fd60d5e6f0",
+      "expected_startpos_nnue_cp": 81,
+      "factor": "1",
+      "folder": "04-RESEARCH-A016-Gen13-offset-only",
+      "mode": 3,
+      "net": "gen13",
+      "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "offset_cp": "128/5",
+      "role": "RESEARCH_ONLY_A016_CONTROL",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    }
+  ],
+  "package_name": "BLACKTHINK-A016-PRIVATE-PLAYABLE-20261225.zip",
+  "private_library_delivery": {
+    "external_connectors_accessed": false,
+    "file_id": "file_0000000095f491f895497f304f50d5d9",
+    "library_file_id": "libfile_0d6870ceed788191983173ae43ca2a66",
+    "owner_download_url": "https://chatgpt.com/api/library/files/libfile_0d6870ceed788191983173ae43ca2a66/download",
+    "readback_sha256": "91e3833010227b739b198b5c9a1f6c0240c8f8e0d9833f4279bff726d3c4c9ff",
+    "recipient": "Max user Library, not public",
+    "status": "created, exact byte-for-byte readback verified",
+    "version": 0
+  },
+  "rebuild_linux_log_sha256": "a85937cbad3141300a94676a4d5aadc6b979539d7a73f94e5330ff3813f9dd20",
+  "sha256": "91e3833010227b739b198b5c9a1f6c0240c8f8e0d9833f4279bff726d3c4c9ff",
+  "sha256sums_verified": 47,
+  "source_blob_matches": 22,
+  "source_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "training": false,
+  "windows_binary_available": false,
+  "windows_build_instructions_included": true,
+  "windows_build_script_syntax_checked": true,
+  "windows_platform_guard_verified": true,
+  "windows_runtime_verified": false,
+  "zip_crc_ok": true
+}

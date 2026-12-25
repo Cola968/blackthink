@@ -1,0 +1,36 @@
+BLOCK illegal UCI
+PASS complete+partial exact independent canonical scopes, original standalone BLOCK, both typed receipts union [0,1,2,3]; missing suffix unknown retained
+BLOCK typed authority bad_independent
+BLOCK typed authority bad_ordinal_proof
+BLOCK typed authority bool_ordinal
+BLOCK typed authority bad_exit
+BLOCK typed authority same_lease
+BLOCK typed receipt complete schema
+BLOCK typed receipt partial schema
+BLOCK typed receipt complete global_historical_clearance
+BLOCK typed receipt complete candidate_terminal_receipt_sha256
+BLOCK typed receipt complete historical_raw_files
+BLOCK typed receipt partial missing_worker_game_count
+BLOCK typed receipt partial first_exact_witnesses
+BLOCK typed receipt partial collision_set_sha256
+BLOCK typed receipt complete complete_pair_union_authorized
+BLOCK typed receipt complete actual_production_scope
+BLOCK complete scope missing_worker old worker missing/duplicate seed
+BLOCK complete scope duplicate_worker old worker seed/prefix/cap mismatch
+BLOCK complete scope wrong_prefix old worker seed/prefix/cap mismatch
+BLOCK complete scope illegal_worker native receipt missing/wrong E
+BLOCK complete scope missing_complete historical terminal complete set/count mismatch
+BLOCK complete scope wrong_complete old complete not exact worker terminal subset
+BLOCK complete scope extra_unclassified complete+partial partition unclassified raw/report/jobs path
+BLOCK complete scope changed_worker raw SHA/size/change mismatch gen17-night/shard-complete-fixture/worker0.jsonl
+BLOCK expired complete deadline
+Synthetic partitioned complete + typed pair union positive 1; negatives 24/24
+BLOCK actual outer/input binding wrong_outer
+BLOCK actual outer/input binding wrong_prior
+BLOCK actual outer/input binding wrong_scope_sha
+BLOCK actual outer/input binding different_scoped_input
+BLOCK union same-size historical bytes changed
+PASS synthetic source CONTRACT+prior outer inventory binding and hash-only scope revalidation
+BLOCK expired union hash lease
+PASS exact typed union hash-only separate lease helper
+Synthetic typed partition scope + proof helpers total positives 3; negatives 30/30

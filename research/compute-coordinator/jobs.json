@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 12,
-  "updated_utc": "2026-12-25T11:38:00Z",
+  "revision": 13,
+  "updated_utc": "2026-12-25T11:42:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -450,6 +450,60 @@
       "stop_evidence": "Actual three BNN SHA and internal checksums pass; Dot command session 9632 exit0; 288/288 independently legal responses",
       "reservation": "Dot exclusive during timed diagnosis; Claude NodeTM continues separately",
       "outcome": "L0 29/25 changed out of 3,145,728 for deep80 seeds, L1 weights unchanged 8,192/8,192; static MAE1.375/1.458cp, 288 crossed nodes/clock legal; no Elo/no training"
+    },
+    {
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P1",
+      "budget_eur": 0,
+      "private_only": true,
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T11:42:00Z",
+      "checkpoints": [],
+      "stop_evidence": null,
+      "id": "BT-A-005",
+      "task": "Existing b500/Gen13 output-scale counterfactual diagnostic after NodeTM",
+      "status": "reserved",
+      "config": {
+        "source_ref": "e3dee06c",
+        "script": "tools/gen17/night11.sh",
+        "planned_controls": "b500 rescale 0.9332, Gen13 upscale1.0716; 2 seeds; 786 pairs per arm/seed fixed 5000 nodes; screen only reused opening panels",
+        "requires": "actual NodeTM stop evidence; child exit checks, PGNs, complete path exclusion evidence"
+      },
+      "budget": "No concurrent Claude load, exact bounded predeclared screen only, require actual receipt before active",
+      "data_gate": "Own existing research nets, no new training or Ram transfer",
+      "result_evidence": [
+        "#8064645684 reported queued, not actually started"
+      ],
+      "reservation": "Do not duplicate on Dot; wait until BT-B-001 actual verified stop"
+    },
+    {
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P1",
+      "budget_eur": 0,
+      "private_only": true,
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T11:42:00Z",
+      "checkpoints": [],
+      "stop_evidence": null,
+      "id": "BT-A-006",
+      "task": "B500 normalized-label pilot as separately proposed by Claude",
+      "status": "blocked",
+      "config": {
+        "source_ref": "e3dee06c",
+        "script": "tools/gen17/night11.sh",
+        "planned": "same recipe b500, labels divided by1.134, 495k source rows; require exact same ordered rows+audit, early exported quantized deltas",
+        "note": "Not authorized by this queue alone; previous known path contamination and unavailable complete local sets remain"
+      },
+      "budget": "Only after gate and permitted source; no concurrent timing; actual recipe/budget to pin",
+      "data_gate": "Actual own-cohort research gate pending. No new Ram-data training, no known holdout overlaps, no transfer; current queue does not provide authorization",
+      "requires_training_release": true,
+      "training_release": false,
+      "result_evidence": [
+        "#8064645684 proposed, no start evidence"
+      ],
+      "reservation": "Do not automatically start after A005; check actual gate and policy first"
     }
   ]
 }

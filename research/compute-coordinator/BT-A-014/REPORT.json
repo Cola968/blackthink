@@ -1,0 +1,2191 @@
+{
+  "float_diag_source_sha256": "e803a20c08b54aadb7f1ed0022b6f7ecb8a323023aab473fee327554d34eee43",
+  "job_id": "BT-A-014",
+  "night11_source_sha256": "1b947af3d40e8f383911c469ec3bc7f865ed333b50de15b76d2a2a9a704fcdad",
+  "results": {
+    "b500ra-s1": {
+      "bounds_pass": true,
+      "by_actual_material_bucket": {
+        "0": {
+          "actual_affine_to_gen13": [
+            0.9932036755171414,
+            -7.247761548826503
+          ],
+          "actual_affine_to_old": [
+            0.921747565988477,
+            -25.631526375065704
+          ],
+          "actual_equals_ideal_count": 2,
+          "actual_vs_gen13_mae_cp": 19.902692528030116,
+          "actual_vs_ideal_gt20cp_count": 3,
+          "actual_vs_ideal_gt5cp_count": 40,
+          "actual_vs_ideal_mae_cp": 6.55110892871757,
+          "actual_vs_ideal_max_abs_cp": 31,
+          "actual_vs_ideal_mean_signed_cp": -2.786643751534495,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 17.799999999999997,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0058125234428583,
+            -5.3989285942156755
+          ],
+          "ideal_affine_to_old": [
+            0.9334735396181577,
+            -24.01850681289943
+          ],
+          "ideal_vs_gen13_mae_cp": 19.40036009493412,
+          "mse40_old_ideal_actual": [
+            0.012014041204478318,
+            0.012503026594831549,
+            0.012561542789798983
+          ],
+          "mse800_old_ideal_actual": [
+            0.0214730733107643,
+            0.022204556576521886,
+            0.022302860483491636
+          ],
+          "n": 85,
+          "old_vs_gen13_mae_cp": 32.24445535641214
+        },
+        "1": {
+          "actual_affine_to_gen13": [
+            0.9982697753094706,
+            -3.1792757701866776
+          ],
+          "actual_affine_to_old": [
+            0.9395387285315309,
+            -29.787415167409037
+          ],
+          "actual_equals_ideal_count": 5,
+          "actual_vs_gen13_mae_cp": 19.48254414125201,
+          "actual_vs_ideal_gt20cp_count": 5,
+          "actual_vs_ideal_gt5cp_count": 48,
+          "actual_vs_ideal_mae_cp": 8.894662921348317,
+          "actual_vs_ideal_max_abs_cp": 31,
+          "actual_vs_ideal_mean_signed_cp": -6.599719101123596,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 21.25,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9916166386782848,
+            2.4263346990748857
+          ],
+          "ideal_affine_to_old": [
+            0.9333674106184556,
+            -23.992679109718253
+          ],
+          "ideal_vs_gen13_mae_cp": 19.28130016051364,
+          "mse40_old_ideal_actual": [
+            0.012935363090782706,
+            0.012818318074441604,
+            0.012908665917049332
+          ],
+          "mse800_old_ideal_actual": [
+            0.014763532381459507,
+            0.014776709189857967,
+            0.014758163458488125
+          ],
+          "n": 76,
+          "old_vs_gen13_mae_cp": 35.109751203852326
+        },
+        "2": {
+          "actual_affine_to_gen13": [
+            1.007010744286992,
+            -2.3126814275950665
+          ],
+          "actual_affine_to_old": [
+            0.9451570219301652,
+            -29.91828137031756
+          ],
+          "actual_equals_ideal_count": 1,
+          "actual_vs_gen13_mae_cp": 19.022186751795683,
+          "actual_vs_ideal_gt20cp_count": 18,
+          "actual_vs_ideal_gt5cp_count": 73,
+          "actual_vs_ideal_mae_cp": 11.563926576217074,
+          "actual_vs_ideal_max_abs_cp": 38,
+          "actual_vs_ideal_mean_signed_cp": -7.462410215482839,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 28.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9942659776113726,
+            3.373026942090661
+          ],
+          "ideal_affine_to_old": [
+            0.9334010257873363,
+            -23.858621383814764
+          ],
+          "ideal_vs_gen13_mae_cp": 18.941101356743815,
+          "mse40_old_ideal_actual": [
+            0.016581232049440453,
+            0.016445420075650627,
+            0.016472434366547148
+          ],
+          "mse800_old_ideal_actual": [
+            0.019638391547261345,
+            0.019803594798919407,
+            0.019783765819460772
+          ],
+          "n": 106,
+          "old_vs_gen13_mae_cp": 38.1509976057462
+        },
+        "3": {
+          "actual_affine_to_gen13": [
+            1.0145133596938045,
+            0.5533228977824365
+          ],
+          "actual_affine_to_old": [
+            0.9520250307137188,
+            -30.831690937828768
+          ],
+          "actual_equals_ideal_count": 4,
+          "actual_vs_gen13_mae_cp": 19.734668593846795,
+          "actual_vs_ideal_gt20cp_count": 20,
+          "actual_vs_ideal_gt5cp_count": 60,
+          "actual_vs_ideal_mae_cp": 13.58517447862895,
+          "actual_vs_ideal_max_abs_cp": 53,
+          "actual_vs_ideal_mean_signed_cp": -8.936816023126163,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 33.949999999999974,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9945366638257684,
+            6.831984413089643
+          ],
+          "ideal_affine_to_old": [
+            0.933281930266327,
+            -23.934687736136397
+          ],
+          "ideal_vs_gen13_mae_cp": 17.246334916374153,
+          "mse40_old_ideal_actual": [
+            0.017577308026934187,
+            0.016937930632624755,
+            0.01744015855652745
+          ],
+          "mse800_old_ideal_actual": [
+            0.022260899178262544,
+            0.02229116675982271,
+            0.022913245253445878
+          ],
+          "n": 88,
+          "old_vs_gen13_mae_cp": 37.17674994837911
+        },
+        "4": {
+          "actual_affine_to_gen13": [
+            1.0140282097021853,
+            3.143990950437228
+          ],
+          "actual_affine_to_old": [
+            0.9595512578602301,
+            -32.118011781992664
+          ],
+          "actual_equals_ideal_count": 3,
+          "actual_vs_gen13_mae_cp": 21.895988469853478,
+          "actual_vs_ideal_gt20cp_count": 16,
+          "actual_vs_ideal_gt5cp_count": 57,
+          "actual_vs_ideal_mae_cp": 14.706701897669953,
+          "actual_vs_ideal_max_abs_cp": 63,
+          "actual_vs_ideal_mean_signed_cp": -9.766994955560898,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 41.5,
+          "actual_wrong_sign_vs_ideal_count": 1,
+          "ideal_affine_to_gen13": [
+            0.9860734423110197,
+            10.481466148213187
+          ],
+          "ideal_affine_to_old": [
+            0.9334375538602703,
+            -23.789742033188176
+          ],
+          "ideal_vs_gen13_mae_cp": 22.585875570502044,
+          "mse40_old_ideal_actual": [
+            0.018560774052243413,
+            0.017980741429556406,
+            0.018287210400922665
+          ],
+          "mse800_old_ideal_actual": [
+            0.024549906091022703,
+            0.02428444750760444,
+            0.02446268151198078
+          ],
+          "n": 71,
+          "old_vs_gen13_mae_cp": 38.781407638722094
+        },
+        "5": {
+          "actual_affine_to_gen13": [
+            1.0399338113528072,
+            -0.10096221990964693
+          ],
+          "actual_affine_to_old": [
+            0.958979755995971,
+            -28.101828245912507
+          ],
+          "actual_equals_ideal_count": 0,
+          "actual_vs_gen13_mae_cp": 19.640529801324508,
+          "actual_vs_ideal_gt20cp_count": 8,
+          "actual_vs_ideal_gt5cp_count": 39,
+          "actual_vs_ideal_mae_cp": 11.121854304635765,
+          "actual_vs_ideal_max_abs_cp": 61,
+          "actual_vs_ideal_mean_signed_cp": -5.717350993377485,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 26.0,
+          "actual_wrong_sign_vs_ideal_count": 2,
+          "ideal_affine_to_gen13": [
+            1.0119309465756847,
+            3.382501961995928
+          ],
+          "ideal_affine_to_old": [
+            0.9334268741057776,
+            -23.848890914492138
+          ],
+          "ideal_vs_gen13_mae_cp": 16.46887417218543,
+          "mse40_old_ideal_actual": [
+            0.02566186409777206,
+            0.02511216976944001,
+            0.02571761034458725
+          ],
+          "mse800_old_ideal_actual": [
+            0.03652006400535706,
+            0.036584433642787025,
+            0.03748407464363781
+          ],
+          "n": 64,
+          "old_vs_gen13_mae_cp": 36.30119205298014
+        },
+        "6": {
+          "actual_affine_to_gen13": [
+            1.0141169290268295,
+            7.511956492145927
+          ],
+          "actual_affine_to_old": [
+            0.9495780048726911,
+            -25.32468158860307
+          ],
+          "actual_equals_ideal_count": 5,
+          "actual_vs_gen13_mae_cp": 18.531266846361188,
+          "actual_vs_ideal_gt20cp_count": 3,
+          "actual_vs_ideal_gt5cp_count": 32,
+          "actual_vs_ideal_mae_cp": 7.507816711590296,
+          "actual_vs_ideal_max_abs_cp": 27,
+          "actual_vs_ideal_mean_signed_cp": -2.266307277628032,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 20.099999999999994,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9958363126816051,
+            8.492968909449765
+          ],
+          "ideal_affine_to_old": [
+            0.9332680177747378,
+            -23.71905188268439
+          ],
+          "ideal_vs_gen13_mae_cp": 19.28544474393531,
+          "mse40_old_ideal_actual": [
+            0.02275203417513581,
+            0.022840162770101494,
+            0.02314690757340554
+          ],
+          "mse800_old_ideal_actual": [
+            0.025165485557083905,
+            0.02544745355611674,
+            0.02571224494350784
+          ],
+          "n": 59,
+          "old_vs_gen13_mae_cp": 35.51698113207547
+        },
+        "7": {
+          "actual_affine_to_gen13": [
+            1.0085228880149402,
+            -13.64440718246049
+          ],
+          "actual_affine_to_old": [
+            0.9537200462047308,
+            -30.370560075467
+          ],
+          "actual_equals_ideal_count": 4,
+          "actual_vs_gen13_mae_cp": 18.64412635735439,
+          "actual_vs_ideal_gt20cp_count": 7,
+          "actual_vs_ideal_gt5cp_count": 87,
+          "actual_vs_ideal_mae_cp": 7.954689042448172,
+          "actual_vs_ideal_max_abs_cp": 30,
+          "actual_vs_ideal_mean_signed_cp": -6.922902270483711,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 19.44999999999999,
+          "actual_wrong_sign_vs_ideal_count": 7,
+          "ideal_affine_to_gen13": [
+            0.9865765029251273,
+            -7.473706970176984
+          ],
+          "ideal_affine_to_old": [
+            0.9335751893194568,
+            -23.824491912645495
+          ],
+          "ideal_vs_gen13_mae_cp": 14.90523198420533,
+          "mse40_old_ideal_actual": [
+            0.005766917548337998,
+            0.0057497962583094074,
+            0.005987799191294293
+          ],
+          "mse800_old_ideal_actual": [
+            0.007228928281060035,
+            0.007471956410679653,
+            0.00774421696875917
+          ],
+          "n": 152,
+          "old_vs_gen13_mae_cp": 19.761599210266528
+        }
+      },
+      "by_phase": {
+        "endgame": {
+          "actual_affine_to_gen13": [
+            0.9978020739467196,
+            -7.201774323392172
+          ],
+          "actual_affine_to_old": [
+            0.9438226253404288,
+            -29.28469108084873
+          ],
+          "actual_equals_ideal_count": 8,
+          "actual_vs_gen13_mae_cp": 18.74531721481032,
+          "actual_vs_ideal_gt20cp_count": 21,
+          "actual_vs_ideal_gt5cp_count": 129,
+          "actual_vs_ideal_mae_cp": 9.611105839485324,
+          "actual_vs_ideal_max_abs_cp": 53,
+          "actual_vs_ideal_mean_signed_cp": -6.149925037481261,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 25.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9866360770349464,
+            -2.138422652938715
+          ],
+          "ideal_affine_to_old": [
+            0.9333384243494305,
+            -23.968040262411577
+          ],
+          "ideal_vs_gen13_mae_cp": 17.674472890137213,
+          "mse40_old_ideal_actual": [
+            0.015981613844903476,
+            0.015853999590231028,
+            0.015965035315732363
+          ],
+          "mse800_old_ideal_actual": [
+            0.021620428353614964,
+            0.021711331883673895,
+            0.02181120606760104
+          ],
+          "n": 219,
+          "old_vs_gen13_mae_cp": 32.715218340197005
+        },
+        "middlegame": {
+          "actual_affine_to_gen13": [
+            1.0211022469188376,
+            1.3130353509665866
+          ],
+          "actual_affine_to_old": [
+            0.9518980077362015,
+            -29.607700821521007
+          ],
+          "actual_equals_ideal_count": 14,
+          "actual_vs_gen13_mae_cp": 19.788324017242388,
+          "actual_vs_ideal_gt20cp_count": 56,
+          "actual_vs_ideal_gt5cp_count": 259,
+          "actual_vs_ideal_mae_cp": 11.054393235936583,
+          "actual_vs_ideal_max_abs_cp": 63,
+          "actual_vs_ideal_mean_signed_cp": -7.012167673025974,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 28.0,
+          "actual_wrong_sign_vs_ideal_count": 5,
+          "ideal_affine_to_gen13": [
+            1.0009376301683086,
+            6.454046638357738
+          ],
+          "ideal_affine_to_old": [
+            0.9334059848300706,
+            -23.835553671996117
+          ],
+          "ideal_vs_gen13_mae_cp": 18.776438733897567,
+          "mse40_old_ideal_actual": [
+            0.016778124592354327,
+            0.016491130049630813,
+            0.016823494795943774
+          ],
+          "mse800_old_ideal_actual": [
+            0.02091461716000236,
+            0.021058089372528326,
+            0.021411833963651063
+          ],
+          "n": 397,
+          "old_vs_gen13_mae_cp": 35.96815641066105
+        },
+        "opening": {
+          "actual_affine_to_gen13": [
+            0.9723855625353578,
+            -16.774166645754057
+          ],
+          "actual_affine_to_old": [
+            0.9564324166806198,
+            -30.20736919408514
+          ],
+          "actual_equals_ideal_count": 2,
+          "actual_vs_gen13_mae_cp": 19.199999999999996,
+          "actual_vs_ideal_gt20cp_count": 3,
+          "actual_vs_ideal_gt5cp_count": 48,
+          "actual_vs_ideal_mae_cp": 7.5058823529411764,
+          "actual_vs_ideal_max_abs_cp": 29,
+          "actual_vs_ideal_mean_signed_cp": -6.470588235294116,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 17.0,
+          "actual_wrong_sign_vs_ideal_count": 5,
+          "ideal_affine_to_gen13": [
+            0.948129960279984,
+            -10.69423628678473
+          ],
+          "ideal_affine_to_old": [
+            0.9338511963552342,
+            -23.789381919078398
+          ],
+          "ideal_vs_gen13_mae_cp": 15.105882352941174,
+          "mse40_old_ideal_actual": [
+            0.004805024500867099,
+            0.004907530469731494,
+            0.005106234712433075
+          ],
+          "mse800_old_ideal_actual": [
+            0.005633307270822185,
+            0.00585593910595646,
+            0.006091941671737401
+          ],
+          "n": 85,
+          "old_vs_gen13_mae_cp": 16.2235294117647
+        }
+      },
+      "clean_exact": {
+        "actual_affine_to_gen13": [
+          1.010262025132764,
+          -3.63345868657656
+        ],
+        "actual_affine_to_old": [
+          0.9488739455997472,
+          -29.67758808042455
+        ],
+        "actual_equals_ideal_count": 24,
+        "actual_vs_gen13_mae_cp": 19.483054957031236,
+        "actual_vs_ideal_gt20cp_count": 80,
+        "actual_vs_ideal_gt5cp_count": 433,
+        "actual_vs_ideal_mae_cp": 10.188562658414535,
+        "actual_vs_ideal_max_abs_cp": 63,
+        "actual_vs_ideal_mean_signed_cp": -6.709727089572014,
+        "actual_vs_ideal_p95_abs_cp_unweighted": 27.0,
+        "actual_wrong_sign_vs_ideal_count": 10,
+        "ideal_affine_to_gen13": [
+          0.9935645815683931,
+          1.7402396049023423
+        ],
+        "ideal_affine_to_old": [
+          0.9333860663919511,
+          -23.86217957072749
+        ],
+        "ideal_vs_gen13_mae_cp": 18.037874508196317,
+        "mse40_old_ideal_actual": [
+          0.014424557169669705,
+          0.014242165134473912,
+          0.01449483591934918
+        ],
+        "mse800_old_ideal_actual": [
+          0.0185152194743766,
+          0.018666278174466228,
+          0.0189339347724343
+        ],
+        "n": 696,
+        "old_vs_gen13_mae_cp": 32.35618335341376
+      },
+      "integer_b1_changed_vs_source": [
+        -251048,
+        -252647,
+        -257858,
+        -265964,
+        -268033,
+        -267534,
+        -268006,
+        -264948
+      ],
+      "integer_w1_changed_vs_source": 3779,
+      "integer_w1_max_abs_change": 7,
+      "integer_w1_negative": 1963,
+      "integer_w1_positive": 1816,
+      "primary": {
+        "actual_affine_to_gen13": [
+          1.0100558977892493,
+          -3.68282362308112
+        ],
+        "actual_affine_to_old": [
+          0.948577857258978,
+          -29.64474697959094
+        ],
+        "actual_equals_ideal_count": 24,
+        "actual_vs_gen13_mae_cp": 19.43255659352381,
+        "actual_vs_ideal_gt20cp_count": 80,
+        "actual_vs_ideal_gt5cp_count": 436,
+        "actual_vs_ideal_mae_cp": 10.175810764552091,
+        "actual_vs_ideal_max_abs_cp": 63,
+        "actual_vs_ideal_mean_signed_cp": -6.710258025787698,
+        "actual_vs_ideal_p95_abs_cp_unweighted": 27.0,
+        "actual_wrong_sign_vs_ideal_count": 10,
+        "ideal_affine_to_gen13": [
+          0.9936764031626398,
+          1.6656214141449368
+        ],
+        "ideal_affine_to_old": [
+          0.9333877063845734,
+          -23.863525737425526
+        ],
+        "ideal_vs_gen13_mae_cp": 17.96984159270523,
+        "mse40_old_ideal_actual": [
+          0.014878504284070183,
+          0.01468819748889585,
+          0.014943821898480638
+        ],
+        "mse800_old_ideal_actual": [
+          0.018940385061468477,
+          0.019081297697216937,
+          0.019352043922827297
+        ],
+        "n": 701,
+        "old_vs_gen13_mae_cp": 32.32853266127233
+      },
+      "requested_factor": 0.9334,
+      "requested_offset_cp": -23.9,
+      "source": "b500-s1"
+    },
+    "b500ra-s2": {
+      "bounds_pass": true,
+      "by_actual_material_bucket": {
+        "0": {
+          "actual_affine_to_gen13": [
+            0.9962100069441049,
+            -6.852491812824837
+          ],
+          "actual_affine_to_old": [
+            0.9216171292500561,
+            -25.493330574270544
+          ],
+          "actual_equals_ideal_count": 3,
+          "actual_vs_gen13_mae_cp": 20.104509370652263,
+          "actual_vs_ideal_gt20cp_count": 3,
+          "actual_vs_ideal_gt5cp_count": 42,
+          "actual_vs_ideal_mae_cp": 6.54447990833947,
+          "actual_vs_ideal_max_abs_cp": 32,
+          "actual_vs_ideal_mean_signed_cp": -2.7119240527048043,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 17.799999999999997,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0085534633452933,
+            -5.058639478693252
+          ],
+          "ideal_affine_to_old": [
+            0.9331281360984581,
+            -23.939681920225198
+          ],
+          "ideal_vs_gen13_mae_cp": 19.47082412636058,
+          "mse40_old_ideal_actual": [
+            0.011913732909922144,
+            0.012397389603756474,
+            0.012446063472713452
+          ],
+          "mse800_old_ideal_actual": [
+            0.021372178421223954,
+            0.02210175721794198,
+            0.022182558280987665
+          ],
+          "n": 85,
+          "old_vs_gen13_mae_cp": 32.91144938210983
+        },
+        "1": {
+          "actual_affine_to_gen13": [
+            0.9985278695741798,
+            -2.7103342361600085
+          ],
+          "actual_affine_to_old": [
+            0.9394784486964085,
+            -29.940953422390507
+          ],
+          "actual_equals_ideal_count": 5,
+          "actual_vs_gen13_mae_cp": 19.455457463884432,
+          "actual_vs_ideal_gt20cp_count": 5,
+          "actual_vs_ideal_gt5cp_count": 50,
+          "actual_vs_ideal_mae_cp": 9.069422150882827,
+          "actual_vs_ideal_max_abs_cp": 33,
+          "actual_vs_ideal_mean_signed_cp": -6.7905296950240785,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 21.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9917667511656929,
+            3.069952239235448
+          ],
+          "ideal_affine_to_old": [
+            0.9332211594847389,
+            -23.96278408321868
+          ],
+          "ideal_vs_gen13_mae_cp": 19.515248796147674,
+          "mse40_old_ideal_actual": [
+            0.012942728356690528,
+            0.012819387480865628,
+            0.012920586490782824
+          ],
+          "mse800_old_ideal_actual": [
+            0.014769739114032038,
+            0.01477648753815835,
+            0.014766332462738617
+          ],
+          "n": 76,
+          "old_vs_gen13_mae_cp": 35.394662921348306
+        },
+        "2": {
+          "actual_affine_to_gen13": [
+            1.0071060163363208,
+            -2.964044747991693
+          ],
+          "actual_affine_to_old": [
+            0.9446433485340663,
+            -31.239804006388297
+          ],
+          "actual_equals_ideal_count": 6,
+          "actual_vs_gen13_mae_cp": 18.483639265762168,
+          "actual_vs_ideal_gt20cp_count": 22,
+          "actual_vs_ideal_gt5cp_count": 78,
+          "actual_vs_ideal_mae_cp": 12.096089385474858,
+          "actual_vs_ideal_max_abs_cp": 39,
+          "actual_vs_ideal_mean_signed_cp": -8.7169992019154,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 29.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9949944024012736,
+            4.064518142637894
+          ],
+          "ideal_affine_to_old": [
+            0.9335098256570201,
+            -23.844260672300564
+          ],
+          "ideal_vs_gen13_mae_cp": 18.476935355147642,
+          "mse40_old_ideal_actual": [
+            0.016603830913975225,
+            0.01645305745160351,
+            0.016522046594079475
+          ],
+          "mse800_old_ideal_actual": [
+            0.019633453044130337,
+            0.019781745559231293,
+            0.019813305942683757
+          ],
+          "n": 106,
+          "old_vs_gen13_mae_cp": 38.17940941739823
+        },
+        "3": {
+          "actual_affine_to_gen13": [
+            1.0125867493906715,
+            0.5437106757349852
+          ],
+          "actual_affine_to_old": [
+            0.9520620584001018,
+            -29.711023878378782
+          ],
+          "actual_equals_ideal_count": 1,
+          "actual_vs_gen13_mae_cp": 19.6919264918439,
+          "actual_vs_ideal_gt20cp_count": 18,
+          "actual_vs_ideal_gt5cp_count": 59,
+          "actual_vs_ideal_mae_cp": 13.026429898823045,
+          "actual_vs_ideal_max_abs_cp": 50,
+          "actual_vs_ideal_mean_signed_cp": -7.870121825314889,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 33.29999999999998,
+          "actual_wrong_sign_vs_ideal_count": 1,
+          "ideal_affine_to_gen13": [
+            0.9926603976572013,
+            5.762376923280314
+          ],
+          "ideal_affine_to_old": [
+            0.9332936944967021,
+            -23.90061276185058
+          ],
+          "ideal_vs_gen13_mae_cp": 17.468304769770803,
+          "mse40_old_ideal_actual": [
+            0.017476004226383967,
+            0.016857437771575595,
+            0.017355936000975774
+          ],
+          "mse800_old_ideal_actual": [
+            0.022189049323130088,
+            0.022237683392115015,
+            0.02282457827964547
+          ],
+          "n": 88,
+          "old_vs_gen13_mae_cp": 36.10241585793929
+        },
+        "4": {
+          "actual_affine_to_gen13": [
+            1.0119348769306418,
+            2.4153404619889614
+          ],
+          "actual_affine_to_old": [
+            0.9595646362194719,
+            -31.88952136047103
+          ],
+          "actual_equals_ideal_count": 3,
+          "actual_vs_gen13_mae_cp": 21.631275522459774,
+          "actual_vs_ideal_gt20cp_count": 16,
+          "actual_vs_ideal_gt5cp_count": 57,
+          "actual_vs_ideal_mae_cp": 14.58443430218593,
+          "actual_vs_ideal_max_abs_cp": 62,
+          "actual_vs_ideal_mean_signed_cp": -9.50348306509729,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 40.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9840866557090701,
+            9.49856358608045
+          ],
+          "ideal_affine_to_old": [
+            0.9334272918482897,
+            -23.84716167868317
+          ],
+          "ideal_vs_gen13_mae_cp": 22.411722315637764,
+          "mse40_old_ideal_actual": [
+            0.01863602280204042,
+            0.01807986636012619,
+            0.0183889186859139
+          ],
+          "mse800_old_ideal_actual": [
+            0.024679034189007677,
+            0.024438898182201033,
+            0.024623646766141895
+          ],
+          "n": 71,
+          "old_vs_gen13_mae_cp": 37.64040355512853
+        },
+        "5": {
+          "actual_affine_to_gen13": [
+            1.0404453721264189,
+            0.917065321592176
+          ],
+          "actual_affine_to_old": [
+            0.9598118337892043,
+            -26.038293222078686
+          ],
+          "actual_equals_ideal_count": 5,
+          "actual_vs_gen13_mae_cp": 20.06516556291391,
+          "actual_vs_ideal_gt20cp_count": 9,
+          "actual_vs_ideal_gt5cp_count": 40,
+          "actual_vs_ideal_mae_cp": 10.64609271523179,
+          "actual_vs_ideal_max_abs_cp": 61,
+          "actual_vs_ideal_mean_signed_cp": -3.8174834437086096,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 28.549999999999983,
+          "actual_wrong_sign_vs_ideal_count": 2,
+          "ideal_affine_to_gen13": [
+            1.0115882010444808,
+            2.4325109413351527
+          ],
+          "ideal_affine_to_old": [
+            0.9334234998396305,
+            -23.761657801549617
+          ],
+          "ideal_vs_gen13_mae_cp": 16.60317880794702,
+          "mse40_old_ideal_actual": [
+            0.0255399917614058,
+            0.02500544195491359,
+            0.02562142784258532
+          ],
+          "mse800_old_ideal_actual": [
+            0.036430977853337224,
+            0.036507109964390834,
+            0.03737685520500773
+          ],
+          "n": 64,
+          "old_vs_gen13_mae_cp": 35.63761589403975
+        },
+        "6": {
+          "actual_affine_to_gen13": [
+            1.0142635680300756,
+            5.413910762787353
+          ],
+          "actual_affine_to_old": [
+            0.9494457436796024,
+            -25.26465044630291
+          ],
+          "actual_equals_ideal_count": 3,
+          "actual_vs_gen13_mae_cp": 17.297304582210245,
+          "actual_vs_ideal_gt20cp_count": 5,
+          "actual_vs_ideal_gt5cp_count": 29,
+          "actual_vs_ideal_mae_cp": 7.669811320754718,
+          "actual_vs_ideal_max_abs_cp": 26,
+          "actual_vs_ideal_mean_signed_cp": -2.139353099730459,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 22.099999999999994,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9952808137640969,
+            6.218602271677447
+          ],
+          "ideal_affine_to_old": [
+            0.9329255378678546,
+            -23.832313173572963
+          ],
+          "ideal_vs_gen13_mae_cp": 18.753638814016174,
+          "mse40_old_ideal_actual": [
+            0.022882409529824344,
+            0.022992209905884665,
+            0.023248667356509017
+          ],
+          "mse800_old_ideal_actual": [
+            0.02532282829288249,
+            0.02562253519089417,
+            0.025833615230448734
+          ],
+          "n": 59,
+          "old_vs_gen13_mae_cp": 33.53800539083558
+        },
+        "7": {
+          "actual_affine_to_gen13": [
+            1.0060860224675674,
+            -12.38646859952992
+          ],
+          "actual_affine_to_old": [
+            0.952574872227351,
+            -30.076443140982295
+          ],
+          "actual_equals_ideal_count": 7,
+          "actual_vs_gen13_mae_cp": 18.0675222112537,
+          "actual_vs_ideal_gt20cp_count": 7,
+          "actual_vs_ideal_gt5cp_count": 84,
+          "actual_vs_ideal_mae_cp": 7.601579466929911,
+          "actual_vs_ideal_max_abs_cp": 30,
+          "actual_vs_ideal_mean_signed_cp": -6.556564659427442,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 18.899999999999977,
+          "actual_wrong_sign_vs_ideal_count": 8,
+          "ideal_affine_to_gen13": [
+            0.9852029385694527,
+            -6.5456618485436735
+          ],
+          "ideal_affine_to_old": [
+            0.9334798216105952,
+            -23.856509332427784
+          ],
+          "ideal_vs_gen13_mae_cp": 14.7030602171767,
+          "mse40_old_ideal_actual": [
+            0.005763273322105565,
+            0.005732359266975681,
+            0.005959196543280545
+          ],
+          "mse800_old_ideal_actual": [
+            0.0072222893994721435,
+            0.007452970081574643,
+            0.007710789257252559
+          ],
+          "n": 152,
+          "old_vs_gen13_mae_cp": 20.58726554787759
+        }
+      },
+      "by_phase": {
+        "endgame": {
+          "actual_affine_to_gen13": [
+            0.9981617713218994,
+            -6.706331177248259
+          ],
+          "actual_affine_to_old": [
+            0.943708455747267,
+            -29.519278569962523
+          ],
+          "actual_equals_ideal_count": 12,
+          "actual_vs_gen13_mae_cp": 18.81526958039968,
+          "actual_vs_ideal_gt20cp_count": 23,
+          "actual_vs_ideal_gt5cp_count": 134,
+          "actual_vs_ideal_mae_cp": 9.707000929914791,
+          "actual_vs_ideal_max_abs_cp": 50,
+          "actual_vs_ideal_mean_signed_cp": -6.415026663883251,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 24.19999999999999,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9870815533350982,
+            -1.36953065478788
+          ],
+          "ideal_affine_to_old": [
+            0.93333517872268,
+            -23.921169963308998
+          ],
+          "ideal_vs_gen13_mae_cp": 17.87725124779383,
+          "mse40_old_ideal_actual": [
+            0.015942238934605817,
+            0.01580557560250466,
+            0.01592140088999887
+          ],
+          "mse800_old_ideal_actual": [
+            0.021578002237722566,
+            0.021659131059647688,
+            0.02175739625144008
+          ],
+          "n": 219,
+          "old_vs_gen13_mae_cp": 33.210749055851835
+        },
+        "middlegame": {
+          "actual_affine_to_gen13": [
+            1.0201030308342716,
+            1.0895842358766004
+          ],
+          "actual_affine_to_old": [
+            0.9518852305400349,
+            -29.158397181142107
+          ],
+          "actual_equals_ideal_count": 14,
+          "actual_vs_gen13_mae_cp": 19.37894203536516,
+          "actual_vs_ideal_gt20cp_count": 59,
+          "actual_vs_ideal_gt5cp_count": 259,
+          "actual_vs_ideal_mae_cp": 10.896429431649242,
+          "actual_vs_ideal_max_abs_cp": 62,
+          "actual_vs_ideal_mean_signed_cp": -6.570169682976058,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 29.0,
+          "actual_wrong_sign_vs_ideal_count": 5,
+          "ideal_affine_to_gen13": [
+            0.9999188653585982,
+            5.7867835279065645
+          ],
+          "ideal_affine_to_old": [
+            0.933371439258122,
+            -23.8410058304366
+          ],
+          "ideal_vs_gen13_mae_cp": 18.54953862509448,
+          "mse40_old_ideal_actual": [
+            0.016776881883041543,
+            0.01649847428859235,
+            0.016833179428865096
+          ],
+          "mse800_old_ideal_actual": [
+            0.020927882273381278,
+            0.02107959634247653,
+            0.02142536060330095
+          ],
+          "n": 397,
+          "old_vs_gen13_mae_cp": 35.21009792277474
+        },
+        "opening": {
+          "actual_affine_to_gen13": [
+            0.9720198005134517,
+            -15.697704624671568
+          ],
+          "actual_affine_to_old": [
+            0.9559037315762136,
+            -30.115889288548413
+          ],
+          "actual_equals_ideal_count": 7,
+          "actual_vs_gen13_mae_cp": 18.494117647058815,
+          "actual_vs_ideal_gt20cp_count": 3,
+          "actual_vs_ideal_gt5cp_count": 46,
+          "actual_vs_ideal_mae_cp": 7.329411764705882,
+          "actual_vs_ideal_max_abs_cp": 28,
+          "actual_vs_ideal_mean_signed_cp": -6.270588235294116,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 17.0,
+          "actual_wrong_sign_vs_ideal_count": 6,
+          "ideal_affine_to_gen13": [
+            0.9479306326106336,
+            -9.815093693600497
+          ],
+          "ideal_affine_to_old": [
+            0.934003425324133,
+            -23.87364262605112
+          ],
+          "ideal_vs_gen13_mae_cp": 14.858823529411763,
+          "mse40_old_ideal_actual": [
+            0.004837929295166096,
+            0.004931390611749589,
+            0.0051158710655509485
+          ],
+          "mse800_old_ideal_actual": [
+            0.0056773623827943,
+            0.005889706071523342,
+            0.006113142105857085
+          ],
+          "n": 85,
+          "old_vs_gen13_mae_cp": 17.070588235294114
+        }
+      },
+      "clean_exact": {
+        "actual_affine_to_gen13": [
+          1.0098666904499247,
+          -3.4620604246362063
+        ],
+        "actual_affine_to_old": [
+          0.9487908963235941,
+          -29.456779838513363
+        ],
+        "actual_equals_ideal_count": 33,
+        "actual_vs_gen13_mae_cp": 19.148233506141615,
+        "actual_vs_ideal_gt20cp_count": 85,
+        "actual_vs_ideal_gt5cp_count": 436,
+        "actual_vs_ideal_mae_cp": 10.087597298391735,
+        "actual_vs_ideal_max_abs_cp": 62,
+        "actual_vs_ideal_mean_signed_cp": -6.479020542021409,
+        "actual_vs_ideal_p95_abs_cp_unweighted": 27.0,
+        "actual_wrong_sign_vs_ideal_count": 11,
+        "ideal_affine_to_gen13": [
+          0.993218995423736,
+          1.6849118974817117
+        ],
+        "ideal_affine_to_old": [
+          0.9333655338105601,
+          -23.868834960193198
+        ],
+        "ideal_vs_gen13_mae_cp": 17.919871618615307,
+        "mse40_old_ideal_actual": [
+          0.014417505953839262,
+          0.014236933286309112,
+          0.014489820896091353
+        ],
+        "mse800_old_ideal_actual": [
+          0.01851768357505543,
+          0.018670002133332305,
+          0.01893018974964718
+        ],
+        "n": 696,
+        "old_vs_gen13_mae_cp": 32.142989266556356
+      },
+      "integer_b1_changed_vs_source": [
+        -251020,
+        -252655,
+        -257857,
+        -265955,
+        -268047,
+        -267534,
+        -268007,
+        -264931
+      ],
+      "integer_w1_changed_vs_source": 3781,
+      "integer_w1_max_abs_change": 7,
+      "integer_w1_negative": 1963,
+      "integer_w1_positive": 1818,
+      "primary": {
+        "actual_affine_to_gen13": [
+          1.0096903420048797,
+          -3.5180375955017524
+        ],
+        "actual_affine_to_old": [
+          0.9485146997061921,
+          -29.426636888675624
+        ],
+        "actual_equals_ideal_count": 33,
+        "actual_vs_gen13_mae_cp": 19.10659377185976,
+        "actual_vs_ideal_gt20cp_count": 85,
+        "actual_vs_ideal_gt5cp_count": 439,
+        "actual_vs_ideal_mae_cp": 10.081594888102837,
+        "actual_vs_ideal_max_abs_cp": 62,
+        "actual_vs_ideal_mean_signed_cp": -6.487292192747894,
+        "actual_vs_ideal_p95_abs_cp_unweighted": 27.0,
+        "actual_wrong_sign_vs_ideal_count": 11,
+        "ideal_affine_to_gen13": [
+          0.9933350539256794,
+          1.609454173261227
+        ],
+        "ideal_affine_to_old": [
+          0.9333627547173557,
+          -23.866472807661758
+        ],
+        "ideal_vs_gen13_mae_cp": 17.85241778249632,
+        "mse40_old_ideal_actual": [
+          0.014872117183004943,
+          0.014683296269332857,
+          0.014939561351711124
+        ],
+        "mse800_old_ideal_actual": [
+          0.018943441299801862,
+          0.019085268332646184,
+          0.019349051908475263
+        ],
+        "n": 701,
+        "old_vs_gen13_mae_cp": 32.12492992474042
+      },
+      "requested_factor": 0.9334,
+      "requested_offset_cp": -23.9,
+      "source": "b500-s2"
+    },
+    "gen13aff": {
+      "bounds_pass": true,
+      "by_actual_material_bucket": {
+        "0": {
+          "actual_affine_to_gen13": [
+            1.0773372177038334,
+            26.18272988726497
+          ],
+          "actual_affine_to_old": [
+            1.0773372177038334,
+            26.18272988726497
+          ],
+          "actual_equals_ideal_count": 4,
+          "actual_vs_gen13_mae_cp": 34.4797446599558,
+          "actual_vs_ideal_gt20cp_count": 1,
+          "actual_vs_ideal_gt5cp_count": 34,
+          "actual_vs_ideal_mae_cp": 5.079302725263933,
+          "actual_vs_ideal_max_abs_cp": 21,
+          "actual_vs_ideal_mean_signed_cp": 1.0876503805548734,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 14.599999999999994,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0711619718932968,
+            25.55437699597293
+          ],
+          "ideal_affine_to_old": [
+            1.0711619718932968,
+            25.55437699597293
+          ],
+          "ideal_vs_gen13_mae_cp": 32.412799738112774,
+          "mse40_old_ideal_actual": [
+            0.012441003256271264,
+            0.012008190928165338,
+            0.012119168409270017
+          ],
+          "mse800_old_ideal_actual": [
+            0.02212963202557567,
+            0.02145069073670253,
+            0.021549388365435587
+          ],
+          "n": 85,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "1": {
+          "actual_affine_to_gen13": [
+            1.0583858955980667,
+            27.661794773906394
+          ],
+          "actual_affine_to_old": [
+            1.0583858955980667,
+            27.661794773906394
+          ],
+          "actual_equals_ideal_count": 3,
+          "actual_vs_gen13_mae_cp": 27.908507223113965,
+          "actual_vs_ideal_gt20cp_count": 7,
+          "actual_vs_ideal_gt5cp_count": 48,
+          "actual_vs_ideal_mae_cp": 8.797351524879614,
+          "actual_vs_ideal_max_abs_cp": 31,
+          "actual_vs_ideal_mean_signed_cp": 3.9646869983948636,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 21.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.071437828082986,
+            25.647321556620398
+          ],
+          "ideal_affine_to_old": [
+            1.071437828082986,
+            25.647321556620398
+          ],
+          "ideal_vs_gen13_mae_cp": 30.387640449438205,
+          "mse40_old_ideal_actual": [
+            0.012827825190617072,
+            0.012910981520164276,
+            0.012862576902182737
+          ],
+          "mse800_old_ideal_actual": [
+            0.014687332151924271,
+            0.014637552438958593,
+            0.014701084646901872
+          ],
+          "n": 76,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "2": {
+          "actual_affine_to_gen13": [
+            1.0534581838672472,
+            28.579626829075764
+          ],
+          "actual_affine_to_old": [
+            1.0534581838672472,
+            28.579626829075764
+          ],
+          "actual_equals_ideal_count": 5,
+          "actual_vs_gen13_mae_cp": 30.31316839584996,
+          "actual_vs_ideal_gt20cp_count": 19,
+          "actual_vs_ideal_gt5cp_count": 71,
+          "actual_vs_ideal_mae_cp": 11.562968874700717,
+          "actual_vs_ideal_max_abs_cp": 44,
+          "actual_vs_ideal_mean_signed_cp": 5.495291300877891,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 29.5,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0712234074650826,
+            25.560921122946695
+          ],
+          "ideal_affine_to_old": [
+            1.0712234074650826,
+            25.560921122946695
+          ],
+          "ideal_vs_gen13_mae_cp": 32.94972067039106,
+          "mse40_old_ideal_actual": [
+            0.01654487470350202,
+            0.01665508200881063,
+            0.01665719864166379
+          ],
+          "mse800_old_ideal_actual": [
+            0.01989789276484808,
+            0.019711614274399544,
+            0.01978724910627346
+          ],
+          "n": 106,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "3": {
+          "actual_affine_to_gen13": [
+            1.0446093251322035,
+            24.21810347505057
+          ],
+          "actual_affine_to_old": [
+            1.0446093251322035,
+            24.21810347505057
+          ],
+          "actual_equals_ideal_count": 4,
+          "actual_vs_gen13_mae_cp": 25.581870741276074,
+          "actual_vs_ideal_gt20cp_count": 22,
+          "actual_vs_ideal_gt5cp_count": 57,
+          "actual_vs_ideal_mae_cp": 13.084864753252116,
+          "actual_vs_ideal_max_abs_cp": 54,
+          "actual_vs_ideal_mean_signed_cp": 2.161470163122032,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 36.29999999999998,
+          "actual_wrong_sign_vs_ideal_count": 1,
+          "ideal_affine_to_gen13": [
+            1.0714167271194663,
+            25.62370050392481
+          ],
+          "ideal_affine_to_old": [
+            1.0714167271194663,
+            25.62370050392481
+          ],
+          "ideal_vs_gen13_mae_cp": 32.24261821185216,
+          "mse40_old_ideal_actual": [
+            0.01714582537038259,
+            0.017740791094577556,
+            0.017277293863178167
+          ],
+          "mse800_old_ideal_actual": [
+            0.022597219546180207,
+            0.02254337539396012,
+            0.02213754434456521
+          ],
+          "n": 88,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "4": {
+          "actual_affine_to_gen13": [
+            1.037611525979967,
+            27.12032796603507
+          ],
+          "actual_affine_to_old": [
+            1.037611525979967,
+            27.12032796603507
+          ],
+          "actual_equals_ideal_count": 3,
+          "actual_vs_gen13_mae_cp": 27.366322363680048,
+          "actual_vs_ideal_gt20cp_count": 15,
+          "actual_vs_ideal_gt5cp_count": 49,
+          "actual_vs_ideal_mae_cp": 13.407398510689411,
+          "actual_vs_ideal_max_abs_cp": 63,
+          "actual_vs_ideal_mean_signed_cp": 4.593562334854673,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 41.5,
+          "actual_wrong_sign_vs_ideal_count": 1,
+          "ideal_affine_to_gen13": [
+            1.0714574761302225,
+            25.468281955048468
+          ],
+          "ideal_affine_to_old": [
+            1.0714574761302225,
+            25.468281955048468
+          ],
+          "ideal_vs_gen13_mae_cp": 28.633917847705995,
+          "mse40_old_ideal_actual": [
+            0.018258676467308638,
+            0.018720830176699767,
+            0.018478786098725095
+          ],
+          "mse800_old_ideal_actual": [
+            0.024619270378570705,
+            0.02476330017165455,
+            0.024624305251305243
+          ],
+          "n": 71,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "5": {
+          "actual_affine_to_gen13": [
+            1.0404161109100103,
+            25.80559197880664
+          ],
+          "actual_affine_to_old": [
+            1.0404161109100103,
+            25.80559197880664
+          ],
+          "actual_equals_ideal_count": 3,
+          "actual_vs_gen13_mae_cp": 26.44900662251656,
+          "actual_vs_ideal_gt20cp_count": 8,
+          "actual_vs_ideal_gt5cp_count": 39,
+          "actual_vs_ideal_mae_cp": 11.09562913907285,
+          "actual_vs_ideal_max_abs_cp": 61,
+          "actual_vs_ideal_mean_signed_cp": 2.8561589403973513,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 29.24999999999997,
+          "actual_wrong_sign_vs_ideal_count": 1,
+          "ideal_affine_to_gen13": [
+            1.071232654775358,
+            25.40777690657621
+          ],
+          "ideal_affine_to_old": [
+            1.071232654775358,
+            25.40777690657621
+          ],
+          "ideal_vs_gen13_mae_cp": 29.72635761589405,
+          "mse40_old_ideal_actual": [
+            0.025399602807339907,
+            0.025924069793105978,
+            0.025274323932044464
+          ],
+          "mse800_old_ideal_actual": [
+            0.037171350598359305,
+            0.03710019074485609,
+            0.03625688044151778
+          ],
+          "n": 64,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "6": {
+          "actual_affine_to_gen13": [
+            1.04949405022847,
+            24.48015485712822
+          ],
+          "actual_affine_to_old": [
+            1.04949405022847,
+            24.48015485712822
+          ],
+          "actual_equals_ideal_count": 4,
+          "actual_vs_gen13_mae_cp": 22.730188679245288,
+          "actual_vs_ideal_gt20cp_count": 3,
+          "actual_vs_ideal_gt5cp_count": 30,
+          "actual_vs_ideal_mae_cp": 7.042587601078167,
+          "actual_vs_ideal_max_abs_cp": 26,
+          "actual_vs_ideal_mean_signed_cp": 0.4501347708894878,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 20.299999999999983,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.071228944940665,
+            25.558182372220372
+          ],
+          "ideal_affine_to_old": [
+            1.071228944940665,
+            25.558182372220372
+          ],
+          "ideal_vs_gen13_mae_cp": 24.15714285714286,
+          "mse40_old_ideal_actual": [
+            0.022553058978861885,
+            0.02228375482004857,
+            0.02199873695645781
+          ],
+          "mse800_old_ideal_actual": [
+            0.025038286348608007,
+            0.02457682930203791,
+            0.024342485014810945
+          ],
+          "n": 59,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "7": {
+          "actual_affine_to_gen13": [
+            1.0465020532381757,
+            30.27478374988626
+          ],
+          "actual_affine_to_old": [
+            1.0465020532381757,
+            30.27478374988626
+          ],
+          "actual_equals_ideal_count": 8,
+          "actual_vs_gen13_mae_cp": 28.932280355380055,
+          "actual_vs_ideal_gt20cp_count": 6,
+          "actual_vs_ideal_gt5cp_count": 83,
+          "actual_vs_ideal_mae_cp": 6.879368213228035,
+          "actual_vs_ideal_max_abs_cp": 32,
+          "actual_vs_ideal_mean_signed_cp": 5.635932872655478,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 18.44999999999999,
+          "actual_wrong_sign_vs_ideal_count": 5,
+          "ideal_affine_to_gen13": [
+            1.0713420132475422,
+            25.49022885898913
+          ],
+          "ideal_affine_to_old": [
+            1.0713420132475422,
+            25.49022885898913
+          ],
+          "ideal_vs_gen13_mae_cp": 24.513326752221126,
+          "mse40_old_ideal_actual": [
+            0.005594262734642831,
+            0.005744180899007159,
+            0.005663371306399491
+          ],
+          "mse800_old_ideal_actual": [
+            0.0074212794423759295,
+            0.007322347797452122,
+            0.007222442558702293
+          ],
+          "n": 152,
+          "old_vs_gen13_mae_cp": 0.0
+        }
+      },
+      "by_phase": {
+        "endgame": {
+          "actual_affine_to_gen13": [
+            1.0542518715672085,
+            27.759685606351994
+          ],
+          "actual_affine_to_old": [
+            1.0542518715672085,
+            27.759685606351994
+          ],
+          "actual_equals_ideal_count": 10,
+          "actual_vs_gen13_mae_cp": 30.182320232288923,
+          "actual_vs_ideal_gt20cp_count": 24,
+          "actual_vs_ideal_gt5cp_count": 126,
+          "actual_vs_ideal_mae_cp": 9.638775548934396,
+          "actual_vs_ideal_max_abs_cp": 54,
+          "actual_vs_ideal_mean_signed_cp": 3.8500370068130505,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 25.099999999999994,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0713633608796647,
+            25.574783267227403
+          ],
+          "ideal_affine_to_old": [
+            1.0713633608796647,
+            25.574783267227403
+          ],
+          "ideal_vs_gen13_mae_cp": 32.97096388514605,
+          "mse40_old_ideal_actual": [
+            0.015778194624288512,
+            0.015947146416887364,
+            0.015876466449121888
+          ],
+          "mse800_old_ideal_actual": [
+            0.02160505360932839,
+            0.02155877540639262,
+            0.021515682951397302
+          ],
+          "n": 219,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "middlegame": {
+          "actual_affine_to_gen13": [
+            1.046616214260714,
+            26.807729731173097
+          ],
+          "actual_affine_to_old": [
+            1.046616214260714,
+            26.807729731173097
+          ],
+          "actual_equals_ideal_count": 18,
+          "actual_vs_gen13_mae_cp": 26.670509381151327,
+          "actual_vs_ideal_gt20cp_count": 54,
+          "actual_vs_ideal_gt5cp_count": 243,
+          "actual_vs_ideal_mae_cp": 10.277888057408166,
+          "actual_vs_ideal_max_abs_cp": 63,
+          "actual_vs_ideal_mean_signed_cp": 3.565585003446817,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 30.0,
+          "actual_wrong_sign_vs_ideal_count": 5,
+          "ideal_affine_to_gen13": [
+            1.0712951879756658,
+            25.532206563711085
+          ],
+          "ideal_affine_to_old": [
+            1.0712951879756658,
+            25.532206563711085
+          ],
+          "ideal_vs_gen13_mae_cp": 28.021926728183328,
+          "mse40_old_ideal_actual": [
+            0.016657460732726673,
+            0.016867914293777483,
+            0.0165913561020377
+          ],
+          "mse800_old_ideal_actual": [
+            0.02132162434830577,
+            0.021110707903610797,
+            0.02087021049522766
+          ],
+          "n": 397,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "opening": {
+          "actual_affine_to_gen13": [
+            1.0420593164647305,
+            30.183284755767247
+          ],
+          "actual_affine_to_old": [
+            1.0420593164647305,
+            30.183284755767247
+          ],
+          "actual_equals_ideal_count": 6,
+          "actual_vs_gen13_mae_cp": 29.505882352941168,
+          "actual_vs_ideal_gt20cp_count": 3,
+          "actual_vs_ideal_gt5cp_count": 42,
+          "actual_vs_ideal_mae_cp": 6.411764705882353,
+          "actual_vs_ideal_max_abs_cp": 29,
+          "actual_vs_ideal_mean_signed_cp": 5.188235294117647,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 17.0,
+          "actual_wrong_sign_vs_ideal_count": 3,
+          "ideal_affine_to_gen13": [
+            1.0712837287378052,
+            25.46573440755359
+          ],
+          "ideal_affine_to_old": [
+            1.0712837287378052,
+            25.46573440755359
+          ],
+          "ideal_vs_gen13_mae_cp": 24.647058823529406,
+          "mse40_old_ideal_actual": [
+            0.00454242494026447,
+            0.004630869942204781,
+            0.004607429849726098
+          ],
+          "mse800_old_ideal_actual": [
+            0.005469037440434737,
+            0.005442400255843332,
+            0.005384107798574649
+          ],
+          "n": 85,
+          "old_vs_gen13_mae_cp": 0.0
+        }
+      },
+      "clean_exact": {
+        "actual_affine_to_gen13": [
+          1.049678275142148,
+          27.638110007307546
+        ],
+        "actual_affine_to_old": [
+          1.049678275142148,
+          27.638110007307546
+        ],
+        "actual_equals_ideal_count": 34,
+        "actual_vs_gen13_mae_cp": 27.944763009363648,
+        "actual_vs_ideal_gt20cp_count": 80,
+        "actual_vs_ideal_gt5cp_count": 408,
+        "actual_vs_ideal_mae_cp": 9.55865899444581,
+        "actual_vs_ideal_max_abs_cp": 63,
+        "actual_vs_ideal_mean_signed_cp": 3.8327192557079233,
+        "actual_vs_ideal_p95_abs_cp_unweighted": 28.25,
+        "actual_wrong_sign_vs_ideal_count": 8,
+        "ideal_affine_to_gen13": [
+          1.0713059830839822,
+          25.535909590345348
+        ],
+        "ideal_affine_to_old": [
+          1.0713059830839822,
+          25.535909590345348
+        ],
+        "ideal_vs_gen13_mae_cp": 28.765039069334957,
+        "mse40_old_ideal_actual": [
+          0.014270511017428463,
+          0.014443725377868307,
+          0.014260686174246915
+        ],
+        "mse800_old_ideal_actual": [
+          0.01874204091577196,
+          0.018588860685603135,
+          0.018430064176074398
+        ],
+        "n": 696,
+        "old_vs_gen13_mae_cp": 0.0
+      },
+      "integer_b1_changed_vs_source": [
+        266683,
+        268535,
+        273935,
+        282535,
+        284791,
+        284228,
+        284830,
+        281922
+      ],
+      "integer_w1_changed_vs_source": 3737,
+      "integer_w1_max_abs_change": 7,
+      "integer_w1_negative": 1829,
+      "integer_w1_positive": 1908,
+      "primary": {
+        "actual_affine_to_gen13": [
+          1.0499453753998138,
+          27.626357782662467
+        ],
+        "actual_affine_to_old": [
+          1.0499453753998138,
+          27.626357782662467
+        ],
+        "actual_equals_ideal_count": 34,
+        "actual_vs_gen13_mae_cp": 27.989090584365655,
+        "actual_vs_ideal_gt20cp_count": 81,
+        "actual_vs_ideal_gt5cp_count": 411,
+        "actual_vs_ideal_mae_cp": 9.564660240413954,
+        "actual_vs_ideal_max_abs_cp": 63,
+        "actual_vs_ideal_mean_signed_cp": 3.8691713507533407,
+        "actual_vs_ideal_p95_abs_cp_unweighted": 28.0,
+        "actual_wrong_sign_vs_ideal_count": 8,
+        "ideal_affine_to_gen13": [
+          1.0713187668631259,
+          25.534198651630817
+        ],
+        "ideal_affine_to_old": [
+          1.0713187668631259,
+          25.534198651630817
+        ],
+        "ideal_vs_gen13_mae_cp": 28.838918682932402,
+        "mse40_old_ideal_actual": [
+          0.014716156200569973,
+          0.014898524855679343,
+          0.014711543330650898
+        ],
+        "mse800_old_ideal_actual": [
+          0.0191562731576437,
+          0.019014428022547256,
+          0.018851274576736982
+        ],
+        "n": 701,
+        "old_vs_gen13_mae_cp": 0.0
+      },
+      "requested_factor": 1.0713,
+      "requested_offset_cp": 25.6,
+      "source": "gen13"
+    },
+    "gen13off": {
+      "bounds_pass": true,
+      "by_actual_material_bucket": {
+        "0": {
+          "actual_affine_to_gen13": [
+            1.0000726946643343,
+            25.47908454035786
+          ],
+          "actual_affine_to_old": [
+            1.0000726946643343,
+            25.47908454035786
+          ],
+          "actual_equals_ideal_count": 85,
+          "actual_vs_gen13_mae_cp": 25.484491365905548,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0000726946643343,
+            25.47908454035786
+          ],
+          "ideal_affine_to_old": [
+            1.0000726946643343,
+            25.47908454035786
+          ],
+          "ideal_vs_gen13_mae_cp": 25.484491365905548,
+          "mse40_old_ideal_actual": [
+            0.012441003256271264,
+            0.012023065862352876,
+            0.012023065862352876
+          ],
+          "mse800_old_ideal_actual": [
+            0.02212963202557567,
+            0.02173808685951358,
+            0.02173808685951358
+          ],
+          "n": 85,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "1": {
+          "actual_affine_to_gen13": [
+            1.0000548505566242,
+            25.588853851017646
+          ],
+          "actual_affine_to_old": [
+            1.0000548505566242,
+            25.588853851017646
+          ],
+          "actual_equals_ideal_count": 76,
+          "actual_vs_gen13_mae_cp": 25.58065810593901,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0000548505566242,
+            25.588853851017646
+          ],
+          "ideal_affine_to_old": [
+            1.0000548505566242,
+            25.588853851017646
+          ],
+          "ideal_vs_gen13_mae_cp": 25.58065810593901,
+          "mse40_old_ideal_actual": [
+            0.012827825190617072,
+            0.012526184533664584,
+            0.012526184533664584
+          ],
+          "mse800_old_ideal_actual": [
+            0.014687332151924271,
+            0.014651328712789388,
+            0.014651328712789388
+          ],
+          "n": 76,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "2": {
+          "actual_affine_to_gen13": [
+            1.0000068097849655,
+            25.58434916788545
+          ],
+          "actual_affine_to_old": [
+            1.0000068097849655,
+            25.58434916788545
+          ],
+          "actual_equals_ideal_count": 106,
+          "actual_vs_gen13_mae_cp": 25.583399840383077,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0000068097849655,
+            25.58434916788545
+          ],
+          "ideal_affine_to_old": [
+            1.0000068097849655,
+            25.58434916788545
+          ],
+          "ideal_vs_gen13_mae_cp": 25.583399840383077,
+          "mse40_old_ideal_actual": [
+            0.01654487470350202,
+            0.016491417632299468,
+            0.016491417632299468
+          ],
+          "mse800_old_ideal_actual": [
+            0.01989789276484808,
+            0.019881419434791395,
+            0.019881419434791395
+          ],
+          "n": 106,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "3": {
+          "actual_affine_to_gen13": [
+            0.9999893127564482,
+            25.592424714938815
+          ],
+          "actual_affine_to_old": [
+            0.9999893127564482,
+            25.592424714938815
+          ],
+          "actual_equals_ideal_count": 88,
+          "actual_vs_gen13_mae_cp": 25.593846789180265,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9999893127564482,
+            25.592424714938815
+          ],
+          "ideal_affine_to_old": [
+            0.9999893127564482,
+            25.592424714938815
+          ],
+          "ideal_vs_gen13_mae_cp": 25.593846789180265,
+          "mse40_old_ideal_actual": [
+            0.01714582537038259,
+            0.016973707403114775,
+            0.016973707403114775
+          ],
+          "mse800_old_ideal_actual": [
+            0.022597219546180207,
+            0.022017420154573374,
+            0.022017420154573374
+          ],
+          "n": 88,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "4": {
+          "actual_affine_to_gen13": [
+            1.0001004374585891,
+            25.491073378187004
+          ],
+          "actual_affine_to_old": [
+            1.0001004374585891,
+            25.491073378187004
+          ],
+          "actual_equals_ideal_count": 71,
+          "actual_vs_gen13_mae_cp": 25.482344463127554,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0001004374585891,
+            25.491073378187004
+          ],
+          "ideal_affine_to_old": [
+            1.0001004374585891,
+            25.491073378187004
+          ],
+          "ideal_vs_gen13_mae_cp": 25.482344463127554,
+          "mse40_old_ideal_actual": [
+            0.018258676467308638,
+            0.018015587297160643,
+            0.018015587297160643
+          ],
+          "mse800_old_ideal_actual": [
+            0.024619270378570705,
+            0.024504676672029387,
+            0.024504676672029387
+          ],
+          "n": 71,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "5": {
+          "actual_affine_to_gen13": [
+            0.9996214362097618,
+            25.388078783414258
+          ],
+          "actual_affine_to_old": [
+            0.9996214362097618,
+            25.388078783414258
+          ],
+          "actual_equals_ideal_count": 64,
+          "actual_vs_gen13_mae_cp": 25.418278145695375,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9996214362097618,
+            25.388078783414258
+          ],
+          "ideal_affine_to_old": [
+            0.9996214362097618,
+            25.388078783414258
+          ],
+          "ideal_vs_gen13_mae_cp": 25.418278145695375,
+          "mse40_old_ideal_actual": [
+            0.025399602807339907,
+            0.024862992766644332,
+            0.024862992766644332
+          ],
+          "mse800_old_ideal_actual": [
+            0.037171350598359305,
+            0.036019265013853,
+            0.036019265013853
+          ],
+          "n": 64,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "6": {
+          "actual_affine_to_gen13": [
+            0.9998836892162603,
+            25.57672794635952
+          ],
+          "actual_affine_to_old": [
+            0.9998836892162603,
+            25.57672794635952
+          ],
+          "actual_equals_ideal_count": 59,
+          "actual_vs_gen13_mae_cp": 25.584905660377366,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9998836892162603,
+            25.57672794635952
+          ],
+          "ideal_affine_to_old": [
+            0.9998836892162603,
+            25.57672794635952
+          ],
+          "ideal_vs_gen13_mae_cp": 25.584905660377366,
+          "mse40_old_ideal_actual": [
+            0.022553058978861885,
+            0.021238880070587336,
+            0.021238880070587336
+          ],
+          "mse800_old_ideal_actual": [
+            0.025038286348608007,
+            0.023619253328748882,
+            0.023619253328748882
+          ],
+          "n": 59,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "7": {
+          "actual_affine_to_gen13": [
+            0.999970421295332,
+            25.50293487109186
+          ],
+          "actual_affine_to_old": [
+            0.999970421295332,
+            25.50293487109186
+          ],
+          "actual_equals_ideal_count": 152,
+          "actual_vs_gen13_mae_cp": 25.503948667324774,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.999970421295332,
+            25.50293487109186
+          ],
+          "ideal_affine_to_old": [
+            0.999970421295332,
+            25.50293487109186
+          ],
+          "ideal_vs_gen13_mae_cp": 25.503948667324774,
+          "mse40_old_ideal_actual": [
+            0.005594262734642831,
+            0.005437622020004943,
+            0.005437622020004943
+          ],
+          "mse800_old_ideal_actual": [
+            0.0074212794423759295,
+            0.007086351893876015,
+            0.007086351893876015
+          ],
+          "n": 152,
+          "old_vs_gen13_mae_cp": 0.0
+        }
+      },
+      "by_phase": {
+        "endgame": {
+          "actual_affine_to_gen13": [
+            1.0000468140426058,
+            25.56269416947454
+          ],
+          "actual_affine_to_old": [
+            1.0000468140426058,
+            25.56269416947454
+          ],
+          "actual_equals_ideal_count": 219,
+          "actual_vs_gen13_mae_cp": 25.5581386521929,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            1.0000468140426058,
+            25.56269416947454
+          ],
+          "ideal_affine_to_old": [
+            1.0000468140426058,
+            25.56269416947454
+          ],
+          "ideal_vs_gen13_mae_cp": 25.5581386521929,
+          "mse40_old_ideal_actual": [
+            0.015778194624288512,
+            0.015613701937956222,
+            0.015613701937956222
+          ],
+          "mse800_old_ideal_actual": [
+            0.02160505360932839,
+            0.021583788437914062,
+            0.021583788437914062
+          ],
+          "n": 219,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "middlegame": {
+          "actual_affine_to_gen13": [
+            0.9999067789673173,
+            25.510739016995217
+          ],
+          "actual_affine_to_old": [
+            0.9999067789673173,
+            25.510739016995217
+          ],
+          "actual_equals_ideal_count": 397,
+          "actual_vs_gen13_mae_cp": 25.51938937384242,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9999067789673173,
+            25.510739016995217
+          ],
+          "ideal_affine_to_old": [
+            0.9999067789673173,
+            25.510739016995217
+          ],
+          "ideal_vs_gen13_mae_cp": 25.51938937384242,
+          "mse40_old_ideal_actual": [
+            0.016657460732726673,
+            0.016218178553680934,
+            0.016218178553680934
+          ],
+          "mse800_old_ideal_actual": [
+            0.02132162434830577,
+            0.020669035048683993,
+            0.020669035048683993
+          ],
+          "n": 397,
+          "old_vs_gen13_mae_cp": 0.0
+        },
+        "opening": {
+          "actual_affine_to_gen13": [
+            0.9997469109495075,
+            25.537100248116186
+          ],
+          "actual_affine_to_old": [
+            0.9997469109495075,
+            25.537100248116186
+          ],
+          "actual_equals_ideal_count": 85,
+          "actual_vs_gen13_mae_cp": 25.541176470588237,
+          "actual_vs_ideal_gt20cp_count": 0,
+          "actual_vs_ideal_gt5cp_count": 0,
+          "actual_vs_ideal_mae_cp": 0.0,
+          "actual_vs_ideal_max_abs_cp": 0,
+          "actual_vs_ideal_mean_signed_cp": 0.0,
+          "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+          "actual_wrong_sign_vs_ideal_count": 0,
+          "ideal_affine_to_gen13": [
+            0.9997469109495075,
+            25.537100248116186
+          ],
+          "ideal_affine_to_old": [
+            0.9997469109495075,
+            25.537100248116186
+          ],
+          "ideal_vs_gen13_mae_cp": 25.541176470588237,
+          "mse40_old_ideal_actual": [
+            0.00454242494026447,
+            0.004387597853352333,
+            0.004387597853352333
+          ],
+          "mse800_old_ideal_actual": [
+            0.005469037440434737,
+            0.0051894075286818345,
+            0.0051894075286818345
+          ],
+          "n": 85,
+          "old_vs_gen13_mae_cp": 0.0
+        }
+      },
+      "clean_exact": {
+        "actual_affine_to_gen13": [
+          0.9999523702798141,
+          25.529536621444926
+        ],
+        "actual_affine_to_old": [
+          0.9999523702798141,
+          25.529536621444926
+        ],
+        "actual_equals_ideal_count": 696,
+        "actual_vs_gen13_mae_cp": 25.53334766458864,
+        "actual_vs_ideal_gt20cp_count": 0,
+        "actual_vs_ideal_gt5cp_count": 0,
+        "actual_vs_ideal_mae_cp": 0.0,
+        "actual_vs_ideal_max_abs_cp": 0,
+        "actual_vs_ideal_mean_signed_cp": 0.0,
+        "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+        "actual_wrong_sign_vs_ideal_count": 0,
+        "ideal_affine_to_gen13": [
+          0.9999523702798141,
+          25.529536621444926
+        ],
+        "ideal_affine_to_old": [
+          0.9999523702798141,
+          25.529536621444926
+        ],
+        "ideal_vs_gen13_mae_cp": 25.53334766458864,
+        "mse40_old_ideal_actual": [
+          0.014270511017428463,
+          0.013950520015365321,
+          0.013950520015365321
+        ],
+        "mse800_old_ideal_actual": [
+          0.01874204091577196,
+          0.018314151994462367,
+          0.018314151994462367
+        ],
+        "n": 696,
+        "old_vs_gen13_mae_cp": 0.0
+      },
+      "integer_b1_changed_vs_source": [
+        266342,
+        266342,
+        266342,
+        266342,
+        266342,
+        266342,
+        266342,
+        266342
+      ],
+      "integer_w1_changed_vs_source": 0,
+      "integer_w1_max_abs_change": 0,
+      "integer_w1_negative": 0,
+      "integer_w1_positive": 0,
+      "primary": {
+        "actual_affine_to_gen13": [
+          0.9999642926647864,
+          25.529628022889163
+        ],
+        "actual_affine_to_old": [
+          0.9999642926647864,
+          25.529628022889163
+        ],
+        "actual_equals_ideal_count": 701,
+        "actual_vs_gen13_mae_cp": 25.532596778274442,
+        "actual_vs_ideal_gt20cp_count": 0,
+        "actual_vs_ideal_gt5cp_count": 0,
+        "actual_vs_ideal_mae_cp": 0.0,
+        "actual_vs_ideal_max_abs_cp": 0,
+        "actual_vs_ideal_mean_signed_cp": 0.0,
+        "actual_vs_ideal_p95_abs_cp_unweighted": 0.0,
+        "actual_wrong_sign_vs_ideal_count": 0,
+        "ideal_affine_to_gen13": [
+          0.9999642926647864,
+          25.529628022889163
+        ],
+        "ideal_affine_to_old": [
+          0.9999642926647864,
+          25.529628022889163
+        ],
+        "ideal_vs_gen13_mae_cp": 25.532596778274442,
+        "mse40_old_ideal_actual": [
+          0.014716156200569973,
+          0.014388891948328725,
+          0.014388891948328725
+        ],
+        "mse800_old_ideal_actual": [
+          0.0191562731576437,
+          0.018721407718621526,
+          0.018721407718621526
+        ],
+        "n": 701,
+        "old_vs_gen13_mae_cp": 0.0
+      },
+      "requested_factor": 1.0,
+      "requested_offset_cp": 25.6,
+      "source": "gen13"
+    }
+  },
+  "scale_source_sha256": "cc3c8b6a28a53e8dbdc05bd98fd4074af4f5d33c668d5e452c0ef27696344913",
+  "scope": "In-memory exact pinned scale_net.py arithmetic only; no new BNN export, training, game or duplicate night11 match. Actual integer output vs ideal affine of untruncated original numerator, exact toward-zero truncation and output clip. Same preexisting technical 704 FENs 701 nonmate,696 known-clean/exact; unknown prior historical training overlap. Static fidelity not Elo.",
+  "source_nets": {
+    "b500-s1": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
+    "b500-s2": "5449b19cbcdd5f7e9a3f0412c61a8901ce47bf17bcecfbd76f6fed7caec3acf5",
+    "gen13": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96"
+  },
+  "training_authorized": false
+}

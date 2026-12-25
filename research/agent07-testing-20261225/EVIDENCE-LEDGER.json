@@ -1,0 +1,504 @@
+{
+  "run_id": "AG07-EVIDENCE-LEDGER-20261225T1944Z",
+  "actual_reports": 16,
+  "actual_games": 1856,
+  "actual_pairs": 928,
+  "results": [
+    {
+      "id": "E006-StrongSingular",
+      "report": "search/REPORT.json",
+      "report_sha256": "23cb9dbd8a3406caff7a2bf9f272d8c5cbff6d6b2b7d60eb5fcccdc7eb9557d4",
+      "pgn_sha256": "71c876299de9fb3469bb80f9b5a53251ff98c7baee6cb482f743d66fdb209391",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        33,
+        49,
+        37
+      ],
+      "caps": 9,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": -10.86089841744591,
+      "censor_paired_95": [
+        -74.40412975505956,
+        57.52099629082576
+      ],
+      "condition": "fixed30k",
+      "decision": "archive",
+      "raw_clock_time_verify": false,
+      "scope": "one fixed-node research screen, no time control confirmation; no Champion",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E007-CaptureLMRSafe",
+      "report": "capture-safe/research/REPORT.json",
+      "report_sha256": "a77783f7632b8c59fbfc4897fee0b3ab09e4a985ef838f463b6bc3d2f6bb7657",
+      "pgn_sha256": "6582ebcdcef819b65ec3360be36e1ee2e73c97d447fcd479127baad95460c4da",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        34,
+        53,
+        37
+      ],
+      "caps": 4,
+      "unique_paths": 98,
+      "duplicate_path_pairs": 30,
+      "candidate_elo_mid": -8.144513059083131,
+      "censor_paired_95": [
+        -38.15339721863354,
+        19.019359271422424
+      ],
+      "condition": "fixed20k",
+      "decision": "archive",
+      "raw_clock_time_verify": false,
+      "scope": "one fixed-node research screen, no time control confirmation; no Champion",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E011-trend-CA",
+      "report": "corr-trend/CA-REPORT.json",
+      "report_sha256": "f188d858cb9d18fbd4652c77755da930a6db3922e070bd89f1ae200f1c7355ea",
+      "pgn_sha256": "33f50d1fc3f19c9957d9a3ddf9cbb97d73f8811268b9898156b8f4f2cc504d69",
+      "actual_games": 64,
+      "actual_pairs": 32,
+      "WDL": [
+        24,
+        21,
+        19
+      ],
+      "caps": 0,
+      "unique_paths": 64,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": 27.198831638044446,
+      "censor_paired_95": [
+        -38.15339721863354,
+        100.42240828085703
+      ],
+      "condition": "fixed5k",
+      "decision": "archive; C-v-A correlated with C-v-B",
+      "raw_clock_time_verify": false,
+      "scope": "research screen; correlated same openings in both comparisons, no external Elo, no training or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E011-trend-CB",
+      "report": "corr-trend/CB-REPORT.json",
+      "report_sha256": "3171f7bf1f11866f42c66c5c6888a3a0b3c33efb8cda2ce0cec8c70ebe056cfd",
+      "pgn_sha256": "b61bcfc31c7226a4d811b988dc5fbef02e5f0d0a527a9fc99e16e0730d232ba8",
+      "actual_games": 64,
+      "actual_pairs": 32,
+      "WDL": [
+        19,
+        18,
+        27
+      ],
+      "caps": 0,
+      "unique_paths": 63,
+      "duplicate_path_pairs": 1,
+      "candidate_elo_mid": -43.65778777002721,
+      "censor_paired_95": [
+        -100.42240828085703,
+        16.297987076023777
+      ],
+      "condition": "fixed5k",
+      "decision": "archive; C-v-B not exact original Gen13 control",
+      "raw_clock_time_verify": false,
+      "scope": "research screen; correlated same openings in both comparisons, no external Elo, no training or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E012-CorrPawn",
+      "report": "corr-pawn-direct/BA-REPORT.json",
+      "report_sha256": "c43e68d672a04e556fd9aa3ebede2a9662bf23c8dc5f300c32fc1c1e8bbaab5e",
+      "pgn_sha256": "4115bf12a9e787e2bc5ad8580a39cf243fd71b05d4cbba7e24f105bda5381626",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        39,
+        58,
+        31
+      ],
+      "caps": 0,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": 21.74306492903707,
+      "censor_paired_95": [
+        -13.578611811075142,
+        57.52099629082576
+      ],
+      "condition": "fixed10k",
+      "decision": "paired independent E013 timed failed",
+      "raw_clock_time_verify": false,
+      "scope": "research screen; independent from E011 opening panel, no external Elo, no training or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E013-CorrPawn",
+      "report": "corr-pawn-timed/REPORT.json",
+      "report_sha256": "6c48259788a92f6cceced8280569a2e0d7043722853eea92ad7cedf8adb65f20",
+      "pgn_sha256": "bb7e9493a12d610347de9cac6bcde3df60396f77114581f1a33067f47523bb70",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        29,
+        67,
+        32
+      ],
+      "caps": 0,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": -8.144513059083131,
+      "censor_paired_95": [
+        -35.40850892070729,
+        19.019359271422424
+      ],
+      "condition": "time3+0.03",
+      "decision": "timed confirmation failed",
+      "raw_clock_time_verify": false,
+      "scope": "research only; no external Elo or champion, known-excluded opening panel, local sealed unknown",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E014-AdaptiveAspiration",
+      "report": "aspiration-gen13/REPORT.json",
+      "report_sha256": "8ff7300235aea8e6a023968d0e7ec9733ec35e82866fad40af6fba60914daee5",
+      "pgn_sha256": "f48628cf1ba9e6355dcef35dce2109d0d25f73fd5ae7bc5233b668c06b3dc227",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        38,
+        38,
+        45
+      ],
+      "caps": 7,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": -19.01935927142242,
+      "censor_paired_95": [
+        -85.85015602168265,
+        49.18406825048483
+      ],
+      "condition": "fixed10k",
+      "decision": "archive",
+      "raw_clock_time_verify": false,
+      "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E015-ProbCut",
+      "report": "probcut-gen13/REPORT.json",
+      "report_sha256": "f6db05b8118c465c38faf4dd150800bf03b76fbef16b6421524466dd42238c69",
+      "pgn_sha256": "b6c09a0fea2ab74e50be9796282fffae59902251efb20967a6de2dec2eae6b01",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        50,
+        28,
+        48
+      ],
+      "caps": 2,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": 5.429122875709566,
+      "censor_paired_95": [
+        -38.15339721863354,
+        49.18406825048483
+      ],
+      "condition": "fixed10k",
+      "decision": "weak; Claude Night14 deeper non-confirmation",
+      "raw_clock_time_verify": false,
+      "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E017-HistCheck",
+      "report": "histcheck-gen13/REPORT.json",
+      "report_sha256": "b6a9b3ddab6bb38229fbdf0f14479b63d913073efdcee7955d21e82505b58519",
+      "pgn_sha256": "3e1cabbaef01795ff0d66757845b36b9f443fea1395ec558e97f1c54f8a33722",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        30,
+        56,
+        37
+      ],
+      "caps": 5,
+      "unique_paths": 127,
+      "duplicate_path_pairs": 1,
+      "candidate_elo_mid": -19.01935927142242,
+      "censor_paired_95": [
+        -71.5682196298182,
+        32.668018580527814
+      ],
+      "condition": "fixed10k",
+      "decision": "archive",
+      "raw_clock_time_verify": false,
+      "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E021-RFPSafeDiscount",
+      "report": "rfp-safe-discount/REPORT.json",
+      "report_sha256": "c0dbb8ec8aff6e13884df3f51696c44b6a962f933a14f2838403cab44e2c17b5",
+      "pgn_sha256": "a8d80f639daf7efa5ac3a65855c67aa48f862ea51b371c1810b3792d73305827",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        38,
+        42,
+        47
+      ],
+      "caps": 1,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": -24.469442305550395,
+      "censor_paired_95": [
+        -63.11505928929254,
+        13.578611811075142
+      ],
+      "condition": "fixed10k",
+      "decision": "archive",
+      "raw_clock_time_verify": false,
+      "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E022-ImprovingFallback",
+      "report": "improving-fallback-gen13/REPORT.json",
+      "report_sha256": "fb85bfc5dcf5180e1b532cb7013f1a725f1663d37b0f8c0c86750208b01be0ca",
+      "pgn_sha256": "b9510fbc2b1b1f90b41ec57cb9b4121f74e5e58f6a0756360b6d01bd7662e3c5",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        36,
+        54,
+        35
+      ],
+      "caps": 3,
+      "unique_paths": 126,
+      "duplicate_path_pairs": 2,
+      "candidate_elo_mid": 2.714395737316835,
+      "censor_paired_95": [
+        -38.15339721863354,
+        46.41800937932698
+      ],
+      "condition": "fixed10k",
+      "decision": "archive weak",
+      "raw_clock_time_verify": false,
+      "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E023-LmrFrac",
+      "report": "lmr-frac-gen13/REPORT.json",
+      "report_sha256": "9bfd2748068e86c902faa4e3564c03b5742ef932da59f3961a5be88818b5d880",
+      "pgn_sha256": "4b1e1913f3372f8e6dac8a439f60cfd5b0baeeac86a81e634fa82ebd78927c9d",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        45,
+        45,
+        35
+      ],
+      "caps": 3,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": 27.198831638044446,
+      "censor_paired_95": [
+        -19.01935927142242,
+        77.24983934178465
+      ],
+      "condition": "fixed10k",
+      "decision": "paired independent E024 timed failed",
+      "raw_clock_time_verify": false,
+      "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E024-LmrFrac",
+      "report": "lmr-frac-timed/REPORT.json",
+      "report_sha256": "30a119625b536954f168eee4d0ab0ee8649e97ed9825a3fdcf18a32e1b52eaa4",
+      "pgn_sha256": "6a60443ab3d389aa6ee4169a6e45f8e3123d121248e5a819382633394d6631a5",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        25,
+        75,
+        26
+      ],
+      "caps": 2,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": -2.7143957373168446,
+      "censor_paired_95": [
+        -38.15339721863354,
+        29.931575403173373
+      ],
+      "condition": "time3+0.03",
+      "decision": "timed confirmation failed",
+      "raw_clock_time_verify": false,
+      "scope": "research only; no external Elo or champion, known-excluded opening panel, local sealed unknown",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E040-ContHist4",
+      "report": "cont4-gen13/REPORT.json",
+      "report_sha256": "e029f530aab5bd92b19f460816ff87b1605e170dfaaf8225e869bf2eeddc6649",
+      "pgn_sha256": "1b9c9a7584ad09bcaac93294fa92039c8d74a3fc445c03aeb4c8277801e2e596",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        41,
+        48,
+        37
+      ],
+      "caps": 2,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": 10.86089841744591,
+      "censor_paired_95": [
+        -27.198831638044446,
+        51.95633472302097
+      ],
+      "condition": "fixed10k",
+      "decision": "weak; Claude Night15 assigned",
+      "raw_clock_time_verify": false,
+      "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E042-LowPlyHist",
+      "report": "lowply-gen13/REPORT.json",
+      "report_sha256": "a5b0c5a8e4d96dcea46779fd0da418d852380b9f3a3cbdfb9517f7d61855ce5a",
+      "pgn_sha256": "e337b479c497e0967aa3745810aa2f12635dc401c4a014328f1a043e9995538d",
+      "actual_games": 128,
+      "actual_pairs": 64,
+      "WDL": [
+        37,
+        37,
+        47
+      ],
+      "caps": 7,
+      "unique_paths": 128,
+      "duplicate_path_pairs": 0,
+      "candidate_elo_mid": -27.198831638044446,
+      "censor_paired_95": [
+        -88.73949984654254,
+        29.931575403173373
+      ],
+      "condition": "fixed10k",
+      "decision": "archive; Claude Night15 assigned",
+      "raw_clock_time_verify": false,
+      "scope": "real Gen13 fixed-node paired research screen; no time control or Champion claim",
+      "strict_E050": null,
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    },
+    {
+      "id": "E050-teacher20k",
+      "report": "fresh-pilot/RESEARCH-ONLY-TIME/SUMMARY.json",
+      "report_sha256": "d523d19bbf91a9f078fe9001208cc35ae9f79bc906f5292ad3fb76c4663118c5",
+      "pgn_sha256": "9a26ce93b84eba3a22f22a7183f422cb281fcb0eafd4447c9de8c2a06d9c45f4",
+      "actual_games": 64,
+      "actual_pairs": 32,
+      "WDL": [
+        27,
+        13,
+        24
+      ],
+      "caps": 0,
+      "unique_paths": 63,
+      "duplicate_path_pairs": 1,
+      "candidate_elo_mid": 16.297987076023777,
+      "censor_paired_95": [
+        0,
+        38.153397218633565
+      ],
+      "condition": "time10+0.1",
+      "decision": "already time-tested; lower interval0, no confirmation",
+      "raw_clock_time_verify": false,
+      "scope": "E050 fresh research time test on fixed independent subset, raw/strict outcomes, no Champion/official claim",
+      "strict_E050": {
+        "WDL": [
+          23,
+          6,
+          21
+        ],
+        "caps": 0,
+        "elo_conservative95": [
+          0,
+          34.860070287560106
+        ],
+        "elo_mid": 13.904842503684801,
+        "games": 50,
+        "pairs": 25,
+        "score_mid": 0.52,
+        "timeouts": 0
+      },
+      "raw_sha_validation": "PGN + report + existing opening panel, legal replay, candidate color/outcome; not raw clock/complete historical global exclusion re-audit"
+    }
+  ],
+  "readback_research_scope": "E001–E071 inventory/Issue #57 and local available reports. 16 local report+PGN replays, other IDs not represented are not independently replayed. First-wave E062/E066 separate receipt. No games or clock benchmarks run. 271 recent #57 comments read; latest at audit #8074879389.",
+  "other_findings": [
+    {
+      "id": "RootShelter",
+      "evidence": "Issue57 comment 8069076059; reported archive; PGN unavailable",
+      "fixed_nodes": 5000,
+      "pairs": 32,
+      "WDL": [
+        19,
+        28,
+        17
+      ],
+      "mid": 10.86,
+      "CI": [
+        -37.48,
+        59.63
+      ]
+    },
+    {
+      "id": "ProbCut Claude Night14",
+      "evidence": "Issue57 reported 2x786 pairs, no independent revalidation by AG07",
+      "timed": [
+        {
+          "mid": 2,
+          "CI": [
+            -9,
+            13
+          ]
+        },
+        {
+          "mid": -0.2,
+          "CI": [
+            -11,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NodeTM",
+      "decision": "Claude assigned, excluded"
+    },
+    {
+      "id": "E062/E066",
+      "decision": "see prior AG07 receipt exact strict audit; not re-pooled"
+    }
+  ],
+  "decision": "No positively confirmed or genuinely eligible prior direction; avoid duplicate/archive reruns. AG03 and AG04 gate preregistered pending lease."
+}

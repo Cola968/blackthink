@@ -25,8 +25,9 @@ def pairs(xs):
  for k,v in xs:need(k not in d,'duplicate JSON field '+k);d[k]=v
  return d
 def bad(x):raise ValueError('invalid JSON '+x)
+def parse(b):return json.loads(b,object_pairs_hook=pairs,parse_constant=bad)
 def read(f,cap=2*2**20):
- need(f.is_file()and not f.is_symlink()and f.stat().st_size<=cap,'bounded actual regular input');b=f.read_bytes();return b,json.loads(b,object_pairs_hook=pairs,parse_constant=bad)
+ need(f.is_file()and not f.is_symlink()and f.stat().st_size<=cap,'bounded actual regular input');b=f.read_bytes();return b,parse(b)
 def rel(root,path):
  f=P(path);need(type(path)is str and not f.is_absolute()and '..'not in f.parts and f.as_posix()==path,'exact relative path')
  x=root

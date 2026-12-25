@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 76,
-  "updated_utc": "2026-12-25T17:29:30Z",
+  "revision": 77,
+  "updated_utc": "2026-12-25T17:31:45Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2145,7 +2145,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "parent": "899de8a677aabce3999672aea9d47f3a97d925dd",
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
@@ -2157,9 +2157,39 @@
       "budget_eur": 0,
       "data_gate": "Own self-generated exact diagnostic table, no training or new data transfers",
       "run_id": "DOT-E039-20261225T1729Z",
-      "last_progress_utc": "2026-12-25T17:29:30Z",
+      "last_progress_utc": "2026-12-25T17:31:45Z",
       "checkpoints": [
-        "P0 diagnostics and helpers complete awaiting actual normbig host evidence. Return to previously deferred narrow practical history guard one followup; separate private branch with no Champion changes, no actual training. Source and tests prepared."
+        "P0 diagnostics and helpers complete awaiting actual normbig host evidence. Return to previously deferred narrow practical history guard one followup; separate private branch with no Champion changes, no actual training. Source and tests prepared.",
+        "Actual 7 regressions, expanded direct guard checks; 4 original UCI 50k-limit parity comparisons exact. Legal actual history with repeated reversible cycle before opponent captures extra rook (halfmove0) old advisor declines/new exact c5a3. 48 fresh canonical FENs stratified DTM, exclude prior E031 IDs, both colors 96/96 actual finite-time opt-in UCI mates vs exact defense,3404 legal plies and strict DTM descent. No search/Elo claim. Default off, same exact table."
+      ],
+      "result_evidence": [
+        "1dcf89a04f7de22303ac75639d699f7e8dc64393 (16/16 exact private source/binary/proof)",
+        "REPORT SHA256 04fbee8b349cbfdf756882d506a2ef9f0d7f04dd1929f794f293f3d5d26c107c",
+        "archive SHA256 61380cd1da90d11a55aaa43287961f52623d772db69ea29349f7c6a673bfcd41"
+      ],
+      "stop_evidence": "Actual build/tests/96 games session66812 exit0, archive exact. No active heavy compute.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-040",
+      "task": "Actual isolated ContHist4 four-ply continuation-history screen on Gen13",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "Existing ContHist4 optional third continuation table captures four-ply dependency; more context may improve move ordering and history-adapted search, memory cost. Search inventory no direct actual Gen13 result located. Same ContHist1 and MAX opts, only option0/1, counters only (4-ply probes/nonzero/updates).",
+        "screen": "7 regressions,24 actual original vs candidate OFF50k parity; 64 fresh known excluded paired openings incl E024 at10k actual SearchResult nodes each, equal1 thread/64MB, independent legal replay/move trace and actual counters; 128 games; no adoption from null result."
+      },
+      "budget": "0 EUR bounded technical search screen",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
+      "run_id": "DOT-E040-20261225T1731Z",
+      "last_progress_utc": "2026-12-25T17:31:45Z",
+      "checkpoints": [
+        "Own source prepared; opening panel generation session55236 pre-result. P0 replacement complete; Claude A020 still reported running; no duplication."
       ],
       "result_evidence": [],
       "stop_evidence": null,

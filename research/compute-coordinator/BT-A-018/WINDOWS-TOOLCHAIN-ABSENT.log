@@ -1,0 +1,3 @@
+Compiler target: x86_64-linux-gnu
+g++ (Debian 14.2.0-19) 14.2.0
+Windows x64 MinGW-w64 compiler required; open MSYS2 UCRT64, not Linux/WSL.

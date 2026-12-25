@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 128,
-  "updated_utc": "2026-12-25T21:31:02.833701+00:00",
+  "revision": 129,
+  "updated_utc": "2026-12-25T21:32:34.531180+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3685,7 +3685,7 @@
       "owner": "Ram/BT-AG05",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact independently verified 20k pack receipt; prelabel fixed max768 one/game dev-only reference plan with no replacing dropped rows, full legal history, disjoint train/test; own exact Gen13 200k each, reject nonexact/mates. Actual separate AG07 devref review and lease, separate actual independent devref verification and research admission before H512. No train labels or Champion."
       },
@@ -3693,14 +3693,39 @@
       "budget_eur": 0,
       "data_gate": "Dev-reference only; independent actual pack passed, no historical/production/Champion clearance",
       "run_id": "DOT-E087-V3-NORMAL-DEVREF200K-20261225T2130Z",
-      "last_progress_utc": "2026-12-25T21:31:02.833701+00:00",
+      "last_progress_utc": "2026-12-25T21:32:34.531180+00:00",
       "checkpoints": [
-        "E086 actual exit0. Conditional guard actual GATE_PASS21:30:53.089329Z session47236, free3488624640B, exact label receipt7aaa81f8... and devref-only review6d821918..., driver cbb9f685...; ACTUAL-DEVREF200K-LAUNCH.json and log. Actual dev-only execute start; no reference output claimed yet."
+        "E086 actual exit0. Conditional guard actual GATE_PASS21:30:53.089329Z session47236, free3488624640B, exact label receipt7aaa81f8... and devref-only review6d821918..., driver cbb9f685...; ACTUAL-DEVREF200K-LAUNCH.json and log. Actual dev-only execute start; no reference output claimed yet.",
+        "Actual devref producer session47236 exit0 21:32:10Z, 736 fixed prelabel plan IDs after accepted 20k intersection, 147200000 actual nodes exactly 200k, 20 mate excluded, 716 exact game-disjoint dev-only records, no replacement, status DEV_REFERENCE_REVIEW_PENDING. Actual report SHA906622b5b1e822d6e3f579ce942baddcbb2a7ca1174d8fbb95ae017d599ac65d; dataSHA b15199f98c45dc4ab7ab43bbd9eb7fac4dd434b28bc0ef687bac35d90a7fcb7f."
       ],
       "result_evidence": [
         "Actual devref launch JSON; independent devref verifier5ed5f43e... ready."
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual write_stdin47236 exit0,23 raw batches and sealed dev reference receipt, no active process. Separate independent verify E088.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-088",
+      "task": "AG07 independent actual terminal 200k dev-only reference verification",
+      "owner": "Ram/BT-AG07",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "scope": "Exact independent AG07 verifier5ed5f43e SHA3793f499... full plan/history/game separation/raw nodes/legality and exact receipt, separate terminal lease actual E087 exit0. No training until joint independent source/label/devref admission and separate H512 recipe/lease."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Independent actual dev-only reference pass, no historical/production/Champion clearance",
+      "run_id": "DOT-E088-AG07-V3-DEVREF-TERMINAL-20261225T2132Z",
+      "last_progress_utc": "2026-12-25T21:32:34.531180+00:00",
+      "checkpoints": [
+        "E087 actual terminal exit0, exact dev reference receipt. Root actual independent verifier session72574 start21:32:16Z, exit0 21:32:18Z, exact independently verified 716 records,147200000 nodes, DEV_REFERENCE_REVIEW_PENDING. Actual independent receipt SHA bf37b3964d21a71301ac... (full below), no training authorization. AG07 joint admission review and pre-training dev fixed sample compatibility amendment review pending."
+      ],
+      "result_evidence": [
+        "Actual independent AG07-DEVREF200K-RECEIPT SHA bf37b3964d21a71301b17c9da234246977bc6ae6b23f95db8493cca1555176b1; source+label actual prior receipts."
+      ],
+      "stop_evidence": "Actual write_stdin72574 exit0 and shell ACTUAL_DEVREF_VERIFY_EXIT0 21:32:18Z. No active devref process.",
       "private_only": true
     }
   ]

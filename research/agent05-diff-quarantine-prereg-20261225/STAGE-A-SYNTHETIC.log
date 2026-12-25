@@ -1,0 +1,9 @@
+test_entire_collision_game_excluded_before_any_rank (__main__.Test.test_entire_collision_game_excluded_before_any_rank) ... ok
+test_new_stage_lease_not_old_run (__main__.Test.test_new_stage_lease_not_old_run) ... ok
+test_raw_only_legal_rejected_no_selection (__main__.Test.test_raw_only_legal_rejected_no_selection) ... ok
+test_scoped_partial_join_and_changed_ordinals_cannot_freeze (__main__.Test.test_scoped_partial_join_and_changed_ordinals_cannot_freeze) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.018s
+
+OK

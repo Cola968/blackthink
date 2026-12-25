@@ -1,0 +1,22 @@
+{
+  "run": "AG07-V2-REFREEZE-AUDIT-20261225T2013Z",
+  "reviewed_commit": "cc1a3894f667f29646f41be3ef6b9c43ff64bbcb",
+  "reviewed_driver_blob": "09efe0954cdd97c0a22e7adf94367bce03b5e9da",
+  "status": "REVIEW_BLOCK",
+  "five_whole_game_u64_hash_pins_match": true,
+  "seven_extra_refs_hash_pins_match": true,
+  "five_E077_manifest_hash_pins_match": true,
+  "refreeze_review_schema_guard_present": true,
+  "independent_proof_gate_present": true,
+  "blocking_findings": [
+    "E077 RAW paths inserted into prior only, not whole-game PathExclusions; V2 selected full game can overlap E077 path at nonselected ply.",
+    "source opening calls suffix=False default; only endpoint known exclusion checked, earlier ply10/11 can intersect holdout.",
+    "historical nonstandard PGN starts checked but subsequent first 9 moves not checked; exact full path of nonstandard start should be excluded"
+  ],
+  "review_template_schema_observed_in_driver": true,
+  "template_file_readback_pending": true,
+  "actual_refreeze_not_run": true,
+  "actual_new_contract_absent_at_review": true,
+  "no_generation": true,
+  "no_labels": true
+}

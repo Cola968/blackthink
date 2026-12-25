@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 15,
-  "updated_utc": "2026-12-25T11:51:50Z",
+  "revision": 16,
+  "updated_utc": "2026-12-25T11:52:15Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -540,6 +540,33 @@
       "stop_evidence": "Actual static evaluation session 87585 exit0, 704/704 legal FEN replay and 2112 integer evals; scale audit session 23123 exit0; 6/6 aggregate/code exact remote readbacks; no new search/training",
       "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched",
       "outcome": "B500 slope1.0512/1.0509 through origin; affine1.0646/1.0643 +27.35/+27.29cp; phase dependence. 14.47% L0 weights and4.22%-4.25% L1 weights changed. Own selected teacher slopes0.661 (40k),0.796 (800k); 1.134 not transferable; no Elo/training."
+    },
+    {
+      "id": "BT-A-008",
+      "task": "Read-only factorial layer attribution of B500 affine score shift, separate from Claude rescale matches",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "base_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "b500_s1_sha256": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
+        "b500_s2_sha256": "5449b19cbcdd5f7e9a3f0412c61a8901ce47bf17bcecfbd76f6fed7caec3acf5",
+        "cohort_sha256": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+        "predeclared": "16 layer combinations per seed (l0w,l0b,l1w,l1b), in-memory inference only. Same 704 FEN; verify endpoints mask0 and15 byte-derived exact eval, Shapley contributions to STM offset and origin/affine slope, additive identity; 701 common nonmate descriptive + 696 clean exact sensitivity. No exporting hybrids/playing or training."
+      },
+      "budget": "single CPU <=22,528 static evals, 32 in-memory networks max, 90s hard timeout, no new data generation",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only local technical diagnostic; no new training/label change/transfer; unknown historical B500 training membership",
+      "run_id": "BT-A-008 lease-1152Z",
+      "last_progress_utc": "2026-12-25T11:52:15Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "A007 result #8065193716; affine 27cp offset not explained by one global multiplier"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched"
     }
   ]
 }

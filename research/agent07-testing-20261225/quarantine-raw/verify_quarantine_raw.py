@@ -1,0 +1,352 @@
+#!/usr/bin/env python3
+"""Independent Stage-A RAW quarantine terminal verifier, read-only on all inputs.
+
+No producer import, no source engine/teacher/training/selection. Review-only code:
+requires exact terminal exit0 receipt and separate exclusive verification lease.
+AG07 verifies the OLD KNOWN path exclusion, not the unindexed historical join.
+"""
+import argparse,ast,collections as C,csv,datetime as dt,gzip,hashlib,io,json,math,os,random,re,runpy,signal,stat,sys,tempfile
+from pathlib import Path
+import chess,chess.pgn
+import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import verify_special as v
+
+RUN='AG05-V3-DIFF-QUARANTINE-DEVREF-20261225'; SEED=2600950000; ATTEMPTS=6000; BATCH=32
+OUT='day25-expansion/agent05-v3-diff-quarantine-raw'
+SOURCE='day25-expansion/agent05-v3'
+PACKAGE='day25-expansion/agent05-differential-quarantine-prereg'
+NORMAL_SHA='03fba88c65f6aeee8a4bdaca20ceef551659709268b41230bd729373fdacaa23'
+SPECIAL_SHA='8ed704a8ffa57456f5902b0f0a77a3379d7305e12271897c15a747bb2c53d739'
+SPECIAL_VERIFIER_SHA='acb1b71dbe7597a8b28b6402dd358431b0a6c95ad8002990faa4669b3c57edc6'
+REFREEZE_SHA='c579c24298c96308fdb0efa719ef29cc763854b10f232180617d38fd6adb1935'
+PRODUCE_SHA='292c52f28f69bfc9682ecb4d0fe5e913575110a7d0d0dd8395de1b722993803b'
+SCALE_SHA='398d97a8a1656262ee53865f3a4bb4de6a634559f8123dae24cdbfac8122a5de'
+METADATA_FLOOR='day25-expansion/agent05-quarantine-remaining-scopes/OTHER-SCOPES-METADATA.json'; METADATA_FLOOR_SHA='ae8cfd6ed843a938ea370f03d6103e3b5786c6ef403e2339c9c7fa2306211ee4'
+SEED_SHA='1354585a87fe1c99ae2d3b506c3995573f6b02f91a4721ef7d758fa2fd29f3ee'
+HEX=re.compile(r'[0-9a-f]{64}\Z')
+UCI=re.compile(r'[a-h][1-8][a-h][1-8][qrbn]?\Z')
+LEASE_RE=re.compile(r'LEASE-([0-9a-f]{64})\.json\Z')
+BASE_FILES={'CONTRACT.json','JOBS.jsonl','PRIOR-KNOWN-MANIFEST.json','RAW-REPORT.json'}
+EXPECTED_BINDINGS={'r2_review','r2_receipt','r2_proof','normal_receipt','special_receipt','historical_inventory','historical_inventory_review','concept_review','static_review','seed_reservation','known_plan','known_plan_review'}
+canon=lambda x:json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=True,allow_nan=False).encode()
+digest=lambda b:hashlib.sha256(b).hexdigest()
+jl=lambda xs:b''.join(canon(x)+b'\n'for x in xs)
+def need(x,msg):
+ if not x:raise ValueError(msg)
+def issha(x):return isinstance(x,str)and HEX.fullmatch(x)is not None
+def sha(f):
+ before=f.lstat();need(stat.S_ISREG(before.st_mode)and not f.is_symlink(),'regular immutable input')
+ sig=lambda x:(x.st_dev,x.st_ino,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
+ with f.open('rb')as h:
+  need(sig(os.fstat(h.fileno()))==sig(before),'opened input changed')
+  got=hashlib.file_digest(h,'sha256').hexdigest()
+  need(sig(os.fstat(h.fileno()))==sig(before)and sig(f.lstat())==sig(before),'input changed while hashing')
+ return got
+def pairs(xs):
+ d={}
+ for k,x in xs:need(k not in d,'duplicate JSON field '+k);d[k]=x
+ return d
+def bad_const(x):raise ValueError('invalid JSON constant '+x)
+def decode(b):return json.loads(b,object_pairs_hook=pairs,parse_constant=bad_const)
+def read(f):
+ need(f.stat().st_size<=32*2**20,'bounded metadata file');return decode(f.read_bytes())
+def readj(f):
+ with f.open('rb') as fd:
+  while True:
+   b=fd.readline(4*2**20+1)
+   if not b:break
+   need(len(b)<=4*2**20 and b.endswith(b'\n'),'oversize/unterminated JSONL');yield decode(b)
+def rel(root,name):
+ p=Path(name);need(not p.is_absolute()and '..'not in p.parts and p.as_posix()==str(name),'unsafe relative path')
+ q=root
+ for part in p.parts:q=q/part;need(not q.is_symlink(),'symlink '+str(q))
+ need(q.is_file(),'missing regular file '+str(q));return q
+def exact_raw(b):
+ with gzip.GzipFile(fileobj=io.BytesIO(b),mode='rb')as f:raw=f.read(4*2**20+1)
+ need(len(raw)<=4*2**20,'oversized gzip envelope');r=decode(raw)
+ need(raw==canon(r)+b'\n'and gzip.compress(raw,compresslevel=1,mtime=0)==b,'gzip exact lossless canonical bytes');return r
+def file_refs(root,out,n=ATTEMPTS):
+ expected=BASE_FILES|{f'RAW-{b:06d}.json.gz'for b in range(0,n,BATCH)}
+ need(out.is_dir()and not out.is_symlink(),'isolated raw directory')
+ files=list(out.iterdir());leases={x.name for x in files if LEASE_RE.fullmatch(x.name)}
+ need(1<=len(leases)<=8 and {x.name for x in files}==expected|leases and all(x.is_file()and not x.is_symlink()for x in files),'exact raw-only terminal artifact set')
+ return [dict(path=str(x.relative_to(root)),sha256=sha(x),bytes=x.stat().st_size)for x in sorted(files)]
+def binding_paths(root,contract,mapping):
+ # The binding-file map is supplied by the coordinator solely to locate immutable
+ # bytes originally content-bound in the actual source contract. No opaque grant.
+ need(set(mapping)==EXPECTED_BINDINGS,'exact prerequisite binding file keys')
+ keys={k+'_sha256'for k in mapping};need(set(contract['bindings'])==keys,'exact source contract binding keys')
+ out={}
+ for k,name in mapping.items():
+  f=rel(root,name);need(sha(f)==contract['bindings'][k+'_sha256'],'source binding mismatch '+k);out[k]=f
+ return out
+def utc(s):
+ x=dt.datetime.fromisoformat(s);need(x.tzinfo is not None and x.utcoffset()==dt.timedelta(0),'UTC timestamp');return x
+def check_gen_lease(doc,bind):
+ expected=dict(schema='AG05_DIFF_QUARANTINE_ROOT_LEASE_V1',run=RUN,stage='raw_generate',lease_id=doc.get('lease_id'),issued_utc=doc.get('issued_utc'),expires_utc=doc.get('expires_utc'),coordinator='Ram Dotman',exclusive_heavy=True,no_other_heavy_jobs=True,bindings=bind,raw_quarantine_only=True,labels_authorized=False,training_authorized=False,global_historical_clearance=False,pc_off=True,budget_eur=0)
+ need(doc==expected and isinstance(doc['lease_id'],str)and doc['lease_id'].startswith('DOT-') and 0<(utc(doc['expires_utc'])-utc(doc['issued_utc'])).total_seconds()<=5400,'historical generation lease mismatch')
+def check_seed(root,path):
+ need(sha(path)==SEED_SHA,'root exact draft Rev143 seed receipt');x=read(path)
+ expected=dict(schema='AG05_DIFF_QUARANTINE_ROOT_SEED_RESERVATION_V1',run=RUN,registry_artifact_path=x.get('registry_artifact_path'),registry_artifact_sha256=x.get('registry_artifact_sha256'),registry_commit_sha=x.get('registry_commit_sha'),registry_revision=x.get('registry_revision'),reservation_job_id=x.get('reservation_job_id'),seed_start=SEED,seed_end_exclusive=SEED+ATTEMPTS,reviewed_by='Ram Dotman',no_overlap_confirmed=True,scope='DRAFT_ONLY_RAW_QUARANTINE',source_generation_authorized=False,original_pre_generation_contract_remains_blocked=True)
+ need(x==expected and issha(x['registry_artifact_sha256'])and isinstance(x['registry_commit_sha'],str)and re.fullmatch('[a-f0-9]{40}',x['registry_commit_sha']) and type(x['registry_revision'])is int and x['registry_revision']>=143 and isinstance(x['reservation_job_id'],str),'exact draft root seed reservation')
+ f=rel(root,x['registry_artifact_path']);need(sha(f)==x['registry_artifact_sha256'],'seed registry exact bytes');registry=read(f)
+ need(registry.get('schema')==1 and registry.get('revision')==x['registry_revision'] and registry.get('dispatcher')=='Ram Dotman' and isinstance(registry.get('jobs'),list),'coordinator registry actual')
+ matches=[j for j in registry['jobs']if j.get('id')==x['reservation_job_id']];need(len(matches)==1,'unique actual namespace reservation');job=matches[0];cfg=job.get('config',{})
+ need(job.get('status')in('blocked','queued','planned','reserved','draft')and(job.get('run_id')==RUN or cfg.get('source_run')==RUN)and cfg.get('seed_start')==SEED and cfg.get('seed_end_exclusive')==SEED+ATTEMPTS and cfg.get('seed_scope')=='DRAFT_ONLY_RAW_QUARANTINE'and cfg.get('source_generation_authorized')is False,'registry reservation not source authority')
+ for j in registry['jobs']:
+  if j is job:continue
+  lo=j.get('config',{}).get('seed_start');hi=j.get('config',{}).get('seed_end_exclusive')
+  if type(lo)is int and type(hi)is int:need(lo<hi and (hi<=SEED or lo>=SEED+ATTEMPTS),'registry typed seed overlap')
+ return dict(seed_reservation_sha256=sha(path),registry_artifact_sha256=sha(f),registry_revision=registry['revision'],registry_commit_sha=x['registry_commit_sha'],reservation_job_id=x['reservation_job_id'],scope='DRAFT_ONLY_RAW_QUARANTINE')
+def check_reviews(root,paths):
+ plan=read(paths['known_plan']);static=read(paths['static_review']);code=static.get('pins')
+ need(isinstance(code,dict)and code and all(issha(h)and sha(rel(root,p))==h for p,h in code.items()),'reviewed exact source dependencies drift')
+ need(all(code.get(k)==h for k,h in {
+  'day25-expansion/agent05-v3/source_scale_v3.py':SCALE_SHA,
+  'day25-expansion/agent05-v3/source_v3_parallel.py':v.DRIVER,
+  'day25-expansion/agent05-source-driver/rare_fresh_source_v2_r2_verifyfix.py':v.BASE,
+  'gen17-night/selfplay_equalgame_scout_realized_noteacher':v.BINARY,
+  'gen17-recovery/gen13-c0.bnn':v.NET,
+ }.items())and all(PACKAGE+'/'+name in code for name in ('CONTRACT.json','quarantine_common.py','quarantine_raw_source.py','quarantine_freeze_guard.py')),'mandatory independent code pins')
+ def rv(stage,bind):return dict(schema='AG05_AG07_DIFF_QUARANTINE_REVIEW_V1',run=RUN,stage=stage,reviewed_by='AG07',substantive_independent_review_pass=True,pins=code,bindings=bind,quarantine_source_distribution_distinct=True,original_pre_generation_contract_remains_blocked=True,training_authorized=False,global_historical_clearance=False)
+ need(static==rv('pipeline_static',{}),'static exact review')
+ bound={k+'_sha256':sha(f)for k,f in paths.items()if k!='known_plan_review'}
+ need(read(paths['known_plan_review'])==rv('known_plan',bound),'actual known-plan exact independent review')
+ con=read(paths['concept_review']);need(con==dict(schema='AG05_DIFF_QUARANTINE_ROOT_CONCEPTUAL_REVIEW_V1',run=RUN,repository='Cola968/blackthink',issue=57,claude_comment_id=con.get('claude_comment_id'),reviewed_by='Ram Dotman',root_decision='PROCEED_QUARANTINE_REFERENCE_ONLY',original_pre_generation_contract_remains_blocked=True,quarantine_source_distribution_distinct=True,ag04_ag07_concept_review_sound=True,training_authorized=False)and type(con['claude_comment_id'])is int and con['claude_comment_id']>0,'exact prospective conceptual review')
+ need(plan['code_pins_sha256']==digest(canon(code)) and plan['schema']=='AG05_DIFF_QUARANTINE_KNOWN_PLAN_V1' and plan['run']==RUN and plan['seed_start']==SEED and plan['seed_end_exclusive']==SEED+ATTEMPTS and plan['attempts']==ATTEMPTS and plan['unindexed_historic_membership_not_prechecked'] is True and not any(plan[k]for k in ('global_historical_clearance','source_generation_authorized','labels_authorized','training_authorized')),'known-only plan scope')
+ need(check_seed(root,paths['seed_reservation'])==plan['seed_reservation'],'known plan exact reservation summary')
+ return plan,code
+
+def mandatory_inventory(root):
+ mandatory=set()
+ for d in (root/'gen17-night').glob('shard-*'):
+  need(d.is_dir()and not d.is_symlink(),'historical shard scope')
+  fs=[d/'REPORT.json',d/'jobs.json',d/'games-complete.jsonl']+sorted(d.glob('worker*.jsonl'));need(len(fs)>3,'missing scoped worker file')
+  for f in fs:mandatory.add(str(f.relative_to(root)))
+ for dirname in ('gen17-night','day25-expansion'):
+  for pattern in ('*worker*.jsonl','games-complete.jsonl','COMPLETE-GAMES.jsonl'):
+   for f in (root/dirname).rglob(pattern):mandatory.add(str(f.relative_to(root)))
+ return mandatory
+
+def required_inventory(root):
+ floorfile=rel(root,METADATA_FLOOR);need(sha(floorfile)==METADATA_FLOOR_SHA,'other-scope metadata floor pin')
+ floor=read(floorfile);need(floor.get('full_scope_complete')is False,'metadata floor not pass')
+ expected={};mandatory=mandatory_inventory(root)
+ for s in floor['scopes'].values():
+  for x in s['files']:
+   old=expected.setdefault(x['path'],x.get('existing_manifest_sha256'));need(old==x.get('existing_manifest_sha256'),'metadata floor pin conflict')
+ required=set(expected)|mandatory
+ for dirname in ('gen17-night','gen17-gpu-prep','gen17-quality','gen17-recovery','day25-expansion','compute-coordinator-20261225','bt-feature-audit','blackthink-audit'):
+  d=root/dirname
+  if not d.exists():continue
+  for f in d.rglob('*'):
+   if not f.is_file():continue
+   name=str(f.relative_to(root));n=f.name.lower()
+   if name.startswith(OUT+'/'):continue
+   suffix=f.suffix
+   hard=(n.endswith('.pgn')or n.endswith('games.tsv')or n.endswith('moves.tsv')or n=='openings.tsv'or ('openings'in n and suffix=='.jsonl')or n in ('games-complete.jsonl','complete-games.jsonl')or ('worker'in n and suffix=='.jsonl')or ('/gworker'in name and n=='raw.jsonl')or ('shard-'in name and n=='jobs.json')or any(name.startswith('day25-expansion/'+x+'/')and n.startswith('raw-')for x in ('agent05-fresh-source-small','agent05-v3-normal','agent05-v3-special')))
+   candidate=hard or n in ('raw.jsonl','jobs.jsonl','jobs.json','holdout.jsonl')or suffix.lower()=='.epd'or('game'in n and suffix in ('.jsonl','.tsv','.json'))or('opening'in n and suffix in ('.jsonl','.tsv','.json'))
+   if candidate:required.add(name)
+   if hard:mandatory.add(name)
+ for name in required:rel(root,name)
+ return required,mandatory,expected
+
+def known_inventory(root,path,review_path):
+ # Reconstruct the frozen available-byte inventory, not claim historical path membership.
+ inv=read(path);need(inv.get('schema')=='AG04_QUARANTINE_HISTORICAL_INVENTORY_V1'and inv.get('source_run')==RUN and inv.get('available_scopes_inventory_complete')is True and inv.get('independent_inventory_review_agent')=='AG07'and inv.get('unknown_historical_gaps_retained')is True and inv.get('global_historical_clearance')is False and inv.get('full_path_join_completed')is False,'independent frozen byte inventory scope')
+ raw={};scopes={};gen=0
+ for ref in inv['scope_manifests']:
+  need(set(ref)=={'scope','path','sha256','bytes'}and ref['scope']not in scopes,'scope manifest identity');scopes[ref['scope']]=set()
+  f=rel(root,ref['path']);need(f.stat().st_size==ref['bytes']and sha(f)==ref['sha256'],'scope manifest changed');m=read(f)
+  refs=m['files'];need(isinstance(refs,list)and refs,'scope file refs')
+  if ref['scope']=='gen17-night/shard-*':
+   need(m['schema']=='AG04_GEN17_WHOLEPATH_SCOPE_V1'and m['scope']==ref['scope']and m['historical_clearance']is False and len(refs)==4494,'scoped GEN17 exact inventory');gen+=1
+  for x in refs:
+   need(set(x)=={'path','sha256','bytes'}and issha(x['sha256'])and type(x['bytes'])is int and x['bytes']>=0 and x['path']not in scopes[ref['scope']],'scope file ref')
+   f=rel(root,x['path']);pair=(x['sha256'],x['bytes']);scopes[ref['scope']].add(x['path']);need(raw.setdefault(x['path'],pair)==pair and f.stat().st_size==pair[1]and sha(f)==pair[0],'scope raw byte identity')
+ required,mandatory,expected=required_inventory(root);required.update(raw)
+ need(gen==1 and mandatory and mandatory.issubset(raw),'available prior inventory floor missing')
+ r=read(review_path);required_sha=digest(canon(sorted(required))+b'\n')
+ need(r.get('schema')=='AG07_QUARANTINE_HISTORICAL_INVENTORY_REVIEW_V1' and r.get('agent')=='AG07' and r.get('source_run')==RUN and r.get('historical_inventory_sha256')==sha(path) and r.get('metadata_floor_sha256')==METADATA_FLOOR_SHA and r.get('required_candidate_paths_sha256')==required_sha and r.get('all_actual_available_scope_inventory_reviewed')is True and r.get('unknown_historical_gaps_retained')is True and r.get('full_path_join_completed')is False and r.get('global_historical_clearance')is False and r.get('training_authorized')is False and issha(r.get('independent_reviewer_sha256')),'exact independent frozen inventory review')
+ cls=r['classifications'];need(isinstance(cls,dict)and set(cls)==required,'exact classified available path set')
+ for name,c in cls.items():
+  need(isinstance(c,dict)and issha(c.get('sha256'))and type(c.get('bytes'))is int and c['bytes']>=0 and (expected.get(name) is None or expected[name]==c['sha256']),'classification file identity')
+  role=c.get('role')
+  if role=='NON_CHESS_METADATA':
+   need(set(c)=={'role','scope','sha256','bytes','reason'}and c['scope']is None and name not in mandatory and name not in raw and isinstance(c['reason'],str)and c['reason'].strip(),'mandatory prior history cannot be metadata')
+   f=rel(root,name);need(f.stat().st_size==c['bytes']and sha(f)==c['sha256'],'nonhistory classification bytes')
+  else:
+   need(role in ('REPLAY_REQUIRED','ALIAS_PROOF_REQUIRED','PREFIX_PROOF_REQUIRED','SUPPORT_METADATA')and set(c)=={'role','scope','sha256','bytes'}and c['scope']in scopes and name in scopes[c['scope']]and raw.get(name)==(c['sha256'],c['bytes']),'classification source scope identity')
+ return dict(inventory_sha256=sha(path),inventory_review_sha256=sha(review_path),metadata_floor_sha256=METADATA_FLOOR_SHA,required_candidate_paths_sha256=required_sha,classified_path_count=len(cls),scope_count=len(scopes),raw_file_count=len(raw),raw_identity_sha256=digest(canon(raw)),full_path_join_completed=False)
+
+def replay_keys(moves,keys,b=None,allplies=False):
+ b=b if b is not None else chess.Board();n=0
+ if allplies:keys.add(v.key(b))
+ for n,u in enumerate(moves,1):
+  move=chess.Move.from_uci(u)if isinstance(u,str)else u;need(move in b.legal_moves,'illegal prior path');b.push(move)
+  if allplies or n>=10:keys.add(v.key(b))
+ return n,b
+
+def prior_known(root,paths):
+ # Exact independent R2 proof recomputation (no AG05 producer execution).
+ review=paths['r2_review'];base=root/'day25-expansion/agent05-source-driver/rare_fresh_source_v2_r2_verifyfix.py';script=Path(__file__).resolve().parents[1]/'refreeze_independent.py'
+ need(sha(script)==REFREEZE_SHA and sha(base)==v.BASE and read(paths['r2_receipt'])['exclusion_proof_sha256']==v.PROOF,'independent R2 pins')
+ with tempfile.TemporaryDirectory(prefix='ag07-q-')as d:
+  old=sys.argv;tmp=Path(d)/'proof.json';sys.argv=[str(script),str(root),str(base),str(review),str(tmp)]
+  try:g=runpy.run_path(str(script),run_name='__main__')
+  finally:sys.argv=old
+  rp=read(tmp);need(rp['proof']==read(paths['r2_proof'])['proof'] and rp['exclusion_proof_sha256']==v.PROOF,'independent exact prior R2 proof')
+ prior,test,un,wu=g['prior'],g['test'],g['un'],g['wu']
+ refs={};keys=set();counts={};receipts={}
+ def stamp(f):
+  name=str(f.relative_to(root));need(rel(root,name)==f,'prior path');refs[name]=sha(f);return refs[name]
+ for stream,seed,n,want in [('normal',2600450000,18000,NORMAL_SHA),('special',2600550000,6000,SPECIAL_SHA)]:
+  receipt=paths[stream+'_receipt'];need(sha(receipt)==want,'exact previous source receipt');r=read(receipt);receipts[stream]=want
+  d=root/'day25-expansion'/('agent05-v3-'+stream);need(r['independent_replay']is True and r['source_run']=='AG05-FRESH-V3-'+stream.upper()+'-20261225T2050Z'and r['status']==('SOURCE_GATE_REVIEW_PENDING'if stream=='normal'else 'SOURCE_GATE_BLOCK') and r.get('labels_authorized')is False and r.get('training_authorized')is False,'prior scope')
+  names={'CONTRACT.json','HOLDOUT.jsonl','JOBS.jsonl','FROZEN-SOURCE-ROWS.jsonl','SOURCE-REPORT.json'}|{f'RAW-{b:06d}.json'for b in range(0,n,BATCH)}
+  need({f.name for f in d.iterdir()}==names|{'PRESELECTION-SUPPLY.json'}and sha(d/'PRESELECTION-SUPPLY.json')==r['supply_sha256'] and {x:stamp(d/x)for x in names}==r['source_artifact_hashes'],'prior signed complete artifact set')
+  c=read(d/'CONTRACT.json');rr=read(d/'SOURCE-REPORT.json');need(c['source_only']is True and c['seed']==seed and c['attempts']==n and c['stream']==stream and not(c['training_authorized']or c['labels_authorized']) and rr['status']==r['status'] and rr['counts']==r['counts'] and rr['supply_sha256']==r['supply_sha256'] and rr.get('failed_quotas')==r.get('failed_quotas'),'prior contract/report')
+  hold=list(readj(d/'HOLDOUT.jsonl'));jobs=list(readj(d/'JOBS.jsonl'));need(len(hold)==384 and len(jobs)==n and [x['index']for x in jobs]==list(range(seed,seed+n)),'prior known opening sets')
+  for row in hold+jobs:
+   board,kk=v.legal_path(row['moves_uci']);need(len(row['moves_uci'])==12 and kk==row['suffix_keys'] and row['opening_key']==kk[-1],'prior opening legal suffix');keys.update(kk)
+  for row in readj(d/'FROZEN-SOURCE-ROWS.jsonl'):keys.add(row['canonical_sha256'])
+  ids=[];plies=0
+  for b in range(0,n,BATCH):
+   raw=read(d/f'RAW-{b:06d}.json');buf=raw['stdout_utf8'].encode();need(digest(buf)==raw['raw_stdout_sha256'],'prior raw SHA')
+   rrs=list(map(decode,buf.splitlines()));sub=jobs[b:b+BATCH];need([z['index']for z in rrs]==[z['index']for z in sub],'prior raw batch exact ids')
+   for row,j in zip(rrs,sub):
+    need(row['index']==j['index'] and row['moves'][:12]==j['moves_uci'],'prior raw job index');ids.append(row['index']);k,_=replay_keys(row['moves'],keys);plies+=k
+  need(ids==list(range(seed,seed+n)) and plies==r['independent_legal_plies'],'prior exact raw history totals');counts[stream]=dict(games=n,plies=plies,status=r['status'])
+ need(not(root/'day25-expansion/agent05-rare-fresh-source-v2').exists(),'dormant source V2 appeared')
+ for x in ('agent05-v3-diff-devref-source','agent05-v3-normal-scale24','agent05-v3-normal-scale30'):
+  need(not(root/'day25-expansion'/x).exists(),'new source scope requires refreeze '+x)
+ tech=root/SOURCE/'TECHNICAL-PATH-EXCLUSION.json';need(stamp(tech)==v.TECH and read(tech)['source_training_test_eligible']is False,'technical paths pin');keys.update(k for row in read(tech)['paths']for k in row['path_keys'])
+ pg=ts=plies=0
+ for folder in ('day25-expansion','compute-coordinator-20261225','gen17-night','bt-feature-audit'):
+  for f in sorted((root/folder).rglob('*.pgn')):
+   stamp(f)
+   with f.open()as fd:
+    while (game:=chess.pgn.read_game(fd))is not None:
+     need(not game.errors,'prior PGN invalid');b=game.board();n,_=replay_keys(game.mainline_moves(),keys,b,b.fen()!=chess.STARTING_FEN);pg+=1;plies+=n
+  for f in sorted((root/folder).rglob('*games.tsv')):
+   stamp(f);mp=f.with_name(f.name.replace('games.tsv','moves.tsv'));stamp(mp);groups=C.defaultdict(list)
+   with mp.open()as fd:
+    for row in csv.DictReader(fd,delimiter='\t'):groups[int(row['pair']),int(row['candidate_color'])].append(row)
+   with f.open()as fd:
+    for game in csv.DictReader(fd,delimiter='\t'):
+     _,b=replay_keys(game['opening'].split(),keys);need(b.fen(en_passant='fen')==game['opening_fen'],'prior TSV opening FEN');keys.add(v.key(b))
+     color={'white':0,'black':1}[game['candidate_color']];rr=groups.pop((int(game['pair']),color),[]);need(len(rr)==int(game['plies']),'prior TSV full path incomplete');ts+=1
+     for i,z in enumerate(rr):
+      move=chess.Move.from_uci(z['move']);need(int(z['ply'])==i and b.fen(en_passant='fen')==z['fen']and move in b.legal_moves,'prior TSV state/legal move');b.push(move);keys.add(v.key(b));plies+=1
+   need(not groups,'orphan TSV paths')
+  for f in sorted((root/folder).rglob('openings.tsv')):
+   stamp(f)
+   with f.open()as fd:
+    for line in fd:
+     z=line.rstrip('\n').split('\t');need(len(z)in(2,3),'opening TSV');fen,ms=z[-2:];_,b=replay_keys(ms.split(),keys);need(b.fen(en_passant='fen')==fen,'opening TSV FEN');keys.add(v.key(b))
+ for f in sorted((root/'day25-expansion').rglob('*openings*.jsonl')):
+  stamp(f)
+  for row in readj(f):replay_keys(row['moves_uci'],keys);keys.update(row.get('suffix_keys',[]))
+ need(all(issha(k)for k in keys),'prior key format')
+ proof=dict(schema='AG05_V3_SCALE_EXCLUSION_V1',r2_proof_sha256=v.PROOF,r2_receipt_sha256=sha(paths['r2_receipt']),prior_source_receipts=receipts,prior_source_counts=counts,local_refs=refs,additional_keys=len(keys),additional_keys_sha256=digest(canon(sorted(keys))),prior_pgn_games=pg,prior_tsv_games=ts,prior_test_plies=plies,historical_unknowns=rp['proof']['missing'],global_historical_clearance=False)
+ def known(k):return k in keys or k in test or k in prior or v.belongs(wu,k)or v.belongs(un,k)
+ return proof,known
+def exact_open(seed,family,known,seen):
+ rng=random.Random(seed)
+ for _ in range(500):
+  b=chess.Board();moves=[];keys=[]
+  for san in family.split():
+   m=b.parse_san(san);b.push(m);moves.append(m.uci())
+  while len(moves)<12:
+   pool=sorted(b.legal_moves,key=lambda m:m.uci())
+   if not pool:break
+   quiet=[m for m in pool if not b.gives_check(m)and not b.is_capture(m)and b.piece_type_at(m.from_square)in(chess.PAWN,chess.KNIGHT,chess.BISHOP)]
+   m=rng.choice(quiet or pool);b.push(m);moves.append(m.uci())
+   if len(moves)>=10:keys.append(v.key(b))
+  if len(moves)!=12 or b.is_check()or b.is_game_over():continue
+  if len(set(keys))!=len(keys)or any(known(k)or k in seen for k in keys):continue
+  seen.update(keys);return dict(index=seed,moves_uci=moves,opening_key=keys[-1],suffix_keys=keys)
+ raise ValueError('independent opening exhaustion')
+def book(root):
+ f=root/'day25-expansion/fresh-pilot/produce.py';need(sha(f)==PRODUCE_SHA,'opening family source pin')
+ for n in ast.parse(f.read_text()).body:
+  if isinstance(n,ast.Assign)and any(isinstance(vv,ast.Name)and vv.id=='book'for vv in n.targets):
+   b=ast.literal_eval(n.value);need(isinstance(b,list)and b and all(isinstance(s,str)for s in b),'opening book literal');return b
+ raise ValueError('opening book missing')
+def native_kind(board):
+ # Independently reproduce the documented native terminal precedence, not claims.
+ if board.is_checkmate():return 'checkmate'
+ if board.is_stalemate():return 'stalemate'
+ if board.is_insufficient_material():return 'insufficient'
+ if board.halfmove_clock>=150:return '75'
+ if board.halfmove_clock>=100:return '50'
+ if board.is_repetition(3):return 'threefold'
+ return None
+def replay_raw(raw,job,known):
+ need(set(raw)=={'engine','index','moves','over','samples','stats'}and type(raw['index'])is int and raw['index']==job['index']and isinstance(raw['engine'],str)and bool(raw['engine'])and isinstance(raw['over'],str),'raw exact identity')
+ ms=raw['moves'];s=raw['stats'];need(isinstance(ms,list)and len(job['moves_uci'])==12 and 12<=len(ms)<=300 and ms[:12]==job['moves_uci']and all(isinstance(x,str)and UCI.fullmatch(x)for x in ms) and raw['samples']==[],'raw full prefix/paths')
+ expected={'nodes_scout','scout_cp','scout_depth','scout_accepted','nodes_sampled','nodes_fast','searches_sampled','searches_fast','seconds_sampled','seconds_fast','game_seconds','nodes_are_real'}
+ need(set(s)==expected and all(type(s[k])is int for k in ('nodes_scout','scout_cp','scout_depth','nodes_sampled','nodes_fast','searches_sampled','searches_fast')) and 0<=s['scout_depth']<=128 and -32000<=s['scout_cp']<=32000 and 0<=s['nodes_scout']<=20000 and 0<=s['searches_fast']<=288 and 0<=s['nodes_fast']<=2500*s['searches_fast'] and s['nodes_sampled']==s['searches_sampled']==0 and s['nodes_are_real']is True and type(s['scout_accepted'])is bool,'raw node/scout telemetry')
+ need(all(type(s[k])in(int,float)and math.isfinite(s[k])and s[k]>=0 for k in ('seconds_sampled','seconds_fast','game_seconds'))and s['seconds_sampled']==0,'raw finite seconds')
+ board=chess.Board();hit=False;opening=False
+ for i,u in enumerate(ms,1):
+  move=chess.Move.from_uci(u);need(move in board.legal_moves and not board.is_game_over(claim_draw=False)and(i<=12 or native_kind(board)is None),'illegal/continued past terminal raw history');board.push(move)
+  if i==12:opening=not board.is_check()and bool(list(board.legal_moves))and not board.is_game_over(claim_draw=False)
+  if i>=10 and known(v.key(board)):hit=True
+ need(opening,'legal noncheck nonterminal fixed opening')
+ visible=s['nodes_scout']==20000 and s['scout_depth']>=2 and abs(s['scout_cp'])<=100
+ if raw['over']=='opening_rejected':
+  need(len(ms)==12 and s['scout_accepted']is False and s['nodes_fast']==s['searches_fast']==s['seconds_fast']==0 and not visible,'rejected opening telemetry');return 'opening_rejected',len(ms)
+ need(s['scout_accepted']is True and visible and s['searches_fast']==len(ms)-12,'accepted scout/depth/played moves contract')
+ reason=native_kind(board)
+ if reason is None:need(len(ms)==300 and raw['over']=='ply-limit','only true 300-ply cap censored');return 'censored',len(ms)
+ need(raw['over']==reason,'concrete native terminal kind')
+ return ('known_path_overlap'if hit else 'complete_quarantined'),len(ms)
+
+def raw_batch(blob,offset,jobs,cmd,leases):
+ a=exact_raw(blob);r=a['stdout_utf8'].encode();err=a['stderr_utf8'].encode();inp=''.join(str(j['index'])+' '+' '.join(j['moves_uci'])+'\n'for j in jobs).encode()
+ expect=dict(batch=offset,cmd=cmd,input_sha256=digest(inp),raw_stdout_sha256=digest(r),stderr_sha256=digest(err),stdout_utf8=r.decode(),stderr_utf8=err.decode(),source_binary_sha256=v.BINARY,exit=0,lease_sha256=a.get('lease_sha256'))
+ need(a==expect and len(r)<=2**20 and len(err)<=65536 and a['lease_sha256']in leases and (not r or r.endswith(b'\n')),'exact raw batch receipt/input/binary/lease')
+ rows=list(map(decode,r.splitlines()));need([z['index']for z in rows]==[x['index']for x in jobs],'exact raw batch order/count');return rows
+
+def actual(root,producer,terminal,receipt,lease,bindingmap):
+ need(bool(lease)and not receipt.exists()and not receipt.is_symlink(),'new receipt and actual exclusive verification lease')
+ common=Path(v.__file__).resolve();need(common==Path(__file__).resolve().parents[1]/'verify_special.py' and sha(common)==SPECIAL_VERIFIER_SHA,'independent common verifier source pin')
+ out=root/OUT;before=file_refs(root,out);by={Path(x['path']).name:x for x in before};prod=read(producer);report=read(out/'RAW-REPORT.json');contract=read(out/'CONTRACT.json')
+ need(prod==dict(report,files=before,producer_reconstruction=False,independent_replay=False),'actual producer terminal exact report/files')
+ expected=dict(schema='AG07_QUARANTINE_RAW_TERMINAL_VERIFICATION_LEASE_V1',source_run=RUN,producer_terminal_receipt_sha256=sha(producer),raw_report_sha256=by['RAW-REPORT.json']['sha256'],producer_exit=0,no_active_source_process=True,exclusive_verify_lease=lease);need(read(terminal)==expected,'actual terminal verification lease')
+ need(contract['schema']=='AG05_DIFF_QUARANTINE_RAW_CONTRACT_V1'and contract['run']==RUN and contract['scope']=='RAW_QUARANTINE_ONLY' and contract['seed_start']==SEED and contract['seed_end_exclusive']==SEED+ATTEMPTS and contract['attempts']==ATTEMPTS and contract['unindexed_historic_membership_not_prechecked']is True and contract['no_selection']is True and contract['no_labels']is True and not any(contract[k]for k in ('source_gate_approved','global_historical_clearance','training_authorized')),'distinct raw-only source contract')
+ need(contract['jobs_sha256']==by['JOBS.jsonl']['sha256'] and contract['prior_known_manifest_sha256']==by['PRIOR-KNOWN-MANIFEST.json']['sha256'],'raw scope artifact identity')
+ paths=binding_paths(root,contract,read(bindingmap));plan,code=check_reviews(root,paths);need((out/'PRIOR-KNOWN-MANIFEST.json').read_bytes()==canon(plan)+b'\n','known plan frozen bytes')
+ inventory=known_inventory(root,paths['historical_inventory'],paths['historical_inventory_review']);need(inventory==plan['inventory'],'exact prior byte inventory')
+ proof,known=prior_known(root,paths);need(proof==plan['known_prior_proof'],'exact independently recomputed known-only path manifest')
+ leases={}
+ for name,x in by.items():
+  if LEASE_RE.fullmatch(name):
+   raw=(out/name).read_bytes();doc=decode(raw);h=digest(raw);need(name=='LEASE-'+h+'.json' and raw==canon(doc)+b'\n','generation lease bytes');check_gen_lease(doc,contract['bindings']);leases[h]=doc
+ jobs=list(readj(out/'JOBS.jsonl'));need(len(jobs)==ATTEMPTS,'fixed jobs count');families=book(root);seen=set()
+ for i,j in enumerate(jobs):need(j==exact_open(SEED+i,families[i%len(families)],known,seen),'independent seeded opening chronology/path exclusion mismatch')
+ binary=root/'gen17-night/selfplay_equalgame_scout_realized_noteacher';net=root/'gen17-recovery/gen13-c0.bnn'
+ cmd=[str(binary),'--eval-file',str(net),'--hash','16','--nodes','20000','--fast-nodes','2500','--random-plies','12','--max-plies','300','--sample-every','5']
+ cnt=C.Counter();nodes=plies=0
+ for b in range(0,ATTEMPTS,BATCH):
+  sub=jobs[b:b+BATCH];rows=raw_batch((out/f'RAW-{b:06d}.json.gz').read_bytes(),b,sub,cmd,leases)
+  for raw,j in zip(rows,sub):
+   status,p=replay_raw(raw,j,known);cnt[status]+=1;plies+=p;nodes+=raw['stats']['nodes_fast']+raw['stats']['nodes_scout'];need(0<=nodes<=ATTEMPTS*770000,'actual raw node cap')
+  if b%640==0:print('independent quarantine raw',b+len(sub),plies,nodes,flush=True)
+ need(sum(cnt.values())==ATTEMPTS,'all raw attempts accounted')
+ expected_report=dict(schema='AG05_DIFF_QUARANTINE_RAW_REPORT_V1',run=RUN,status='QUARANTINE_RAW_REVIEW_PENDING',attempts=ATTEMPTS,actual_nodes=nodes,actual_legal_plies=plies,game_counts=dict(cnt),contract_sha256=sha(out/'CONTRACT.json'),jobs_sha256=sha(out/'JOBS.jsonl'),prior_known_manifest_sha256=sha(out/'PRIOR-KNOWN-MANIFEST.json'),raw_paths_all_attempted_including_rejected_censored=True,no_selection=True,no_labels=True,source_gate_approved=False,full_history_join_completed=False,global_historical_clearance=False,training_authorized=False)
+ need(report==expected_report and file_refs(root,out)==before and sha(producer)==expected['producer_terminal_receipt_sha256'] and read(terminal)==expected and all(sha(f)==contract['bindings'][k+'_sha256']for k,f in paths.items()),'terminal source/report/bindings changed')
+ result=dict(schema='AG07_QUARANTINE_RAW_TERMINAL_V1',agent='AG07',source_run=RUN,status=report['status'],raw_contract_sha256=report['contract_sha256'],raw_report_sha256=sha(out/'RAW-REPORT.json'),jobs_sha256=report['jobs_sha256'],prior_known_manifest_sha256=report['prior_known_manifest_sha256'],producer_terminal_receipt_sha256=sha(producer),coordinator_terminal_receipt_sha256=sha(terminal),files=before,attempts=ATTEMPTS,seed_start=SEED,seed_end_exclusive=SEED+ATTEMPTS,actual_nodes=nodes,actual_legal_plies=plies,game_counts=dict(cnt),independent_replay=True,full_legal_history_replay=True,known_prior_path_gate_replay=True,raw_paths_all_attempted_including_rejected_censored=True,no_selection=True,no_labels=True,source_gate_approved=False,full_history_join_completed=False,global_historical_clearance=False,training_authorized=False,verifier_sha256=sha(Path(__file__)),exclusive_verification_lease=lease)
+ with receipt.open('xb')as fd:fd.write(canon(result)+b'\n');fd.flush();os.fsync(fd.fileno())
+ print('AG07 independently verified RAW quarantine terminal, join not performed',ATTEMPTS,plies,nodes,sha(receipt),flush=True)
+def main():
+ ap=argparse.ArgumentParser()
+ for k in ('root','producer-terminal','terminal-receipt','receipt','binding-files'):ap.add_argument('--'+k,type=Path,required=True)
+ ap.add_argument('--lease',required=True);a=ap.parse_args()
+ def stop(*_):raise KeyboardInterrupt('independent source verification wall deadline')
+ signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGALRM,stop);signal.alarm(5400)
+ try:actual(a.root.resolve(strict=True),a.producer_terminal,a.terminal_receipt,a.receipt,a.lease,a.binding_files)
+ finally:signal.alarm(0)
+if __name__=='__main__':main()

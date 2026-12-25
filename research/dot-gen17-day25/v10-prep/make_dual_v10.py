@@ -1,0 +1,12 @@
+from pathlib import Path
+import hashlib
+P=Path(__file__).resolve().parent;V=P.parent/'gen17-gpu-prep';src=V/'dual_t4_gen17_v9.py';sha=lambda p: hashlib.file_digest(p.open('rb'),'sha256').hexdigest();assert sha(src)=='e56991fa1ac6a0d3a6aeb441025c0ecbc8045235e0d69f4362e97ab7b13a561d'
+s=src.read_text().replace('import gen17_warmtrain_v9 as g','import gen17_warmtrain_v10 as g').replace("V9='ca313058199d5706a2d0bd582bac9ca22b97376bf73f9ebab885a067eec1195d'",f"V10='{sha(P/'gen17_warmtrain_v10.py')}'").replace('sha(z.wrapper)==V9','sha(z.wrapper)==V10')
+old="def arms(indices,seed):\n need(len(indices)==2 and len(set(indices))==2,'two distinct physical devices required')\n return [{'id':'lr3e-5-s'+str(seed),'gpu':indices[0],'lr':'0.00003','seed':seed},{'id':'lr1e-5-s'+str(seed),'gpu':indices[1],'lr':'0.00001','seed':seed}]"
+new="def arms(indices,seed,lrs=(3e-5,1e-5)):\n need(len(indices)==2 and len(set(indices))==2,'two distinct physical devices required')\n need(len(lrs)==2 and len(set(lrs))==2 and all(v in (1e-5,2e-5,3e-5,5e-5) for v in lrs),'matched distinct supported learning rates')\n return [{'id':f'lr{v:.0e}-s{seed}','gpu':i,'lr':str(v),'seed':seed} for i,v in zip(indices,lrs)]"
+assert old in s;s=s.replace(old,new)
+old="p.add_argument('--epochs',type=int,choices=(1,),default=1);p.add_argument('--batch'";new="p.add_argument('--epochs',type=int,choices=(1,2,4,8),default=1);p.add_argument('--lr-a',type=float,choices=(1e-5,2e-5,3e-5,5e-5),default=3e-5);p.add_argument('--lr-b',type=float,choices=(1e-5,2e-5,3e-5,5e-5),default=1e-5);p.add_argument('--warmup',action='store_true');p.add_argument('--ema',type=float,choices=(0.,.95,.99,.999),default=0.);p.add_argument('--early-stop-patience',type=int,choices=(0,2,3),default=0);p.add_argument('--batch'";assert old in s;s=s.replace(old,new)
+s=s.replace('aa=arms([d[0] for d in devices],z.seed);','aa=arms([d[0] for d in devices],z.seed,(z.lr_a,z.lr_b));')
+s=s.replace("'batch_request':z.batch,'source_bnn_sha256'","'batch_request':z.batch,'warmup':z.warmup,'ema':z.ema,'early_stop_patience':z.early_stop_patience,'source_bnn_sha256'")
+s=s.replace("if z.portable_parity:cmd+=['--portable-parity',str(z.portable_parity)]","if z.portable_parity:cmd+=['--portable-parity',str(z.portable_parity)]\n   if z.warmup:cmd+=['--warmup']\n   if z.ema:cmd+=['--ema',str(z.ema)]\n   if z.early_stop_patience:cmd+=['--early-stop-patience',str(z.early_stop_patience)]")
+(P/'dual_t4_gen17_v10.py').write_text(s);print(sha(P/'dual_t4_gen17_v10.py'))

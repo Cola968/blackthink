@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 81,
-  "updated_utc": "2026-12-25T17:42:15Z",
+  "revision": 82,
+  "updated_utc": "2026-12-25T17:43:15Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2293,6 +2293,30 @@
         "local archive SHA17ccf4f8023d6839eefbed45ac9188a3f777832bcc424362978c01b84ba2481d"
       ],
       "stop_evidence": "Actual full replay/284 searches/validator session90136 exit0; additional actual static evaluator parity exit0; private aggregate exact. No active Dot workload.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-044",
+      "task": "Actual position-key/TT context contract on genuine NNUE state aliases",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "hypothesis": "E043 actual input aliasing: before considering state-aware architecture, test actual Position and TT context aliasing on same true pairs. Existing position key encodes castle/legal EP but not halfmove/history, TT buckets <64 pool, so avoid unsafe state-dependent eval caching.",
+        "screen": "71 earlier/later same network-visible real true FEN pairs direct original Position key and computed-key exact, sentinel TT store+probe original/pair context, check expected current semantics and report per group. No search/eval/model changes or training; sentinel only."
+      },
+      "budget": "0 EUR bounded technical contract",
+      "budget_eur": 0,
+      "data_gate": "Existing technical FENs local only, no training or new transfer",
+      "run_id": "DOT-E044-20261225T1743Z",
+      "last_progress_utc": "2026-12-25T17:43:15Z",
+      "checkpoints": [
+        "E043 terminal; source prepared, actual contract test next."
+      ],
+      "result_evidence": [],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

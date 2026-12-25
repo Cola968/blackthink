@@ -697,7 +697,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       threat_from_[ply] = sv_f; threat_to_[ply] = sv_t;
       excluded_[ply] = Move();
       if (stop) return 0;
-      if (v < sbeta) ext = 1;
+      if (v < sbeta) ext = detail::strong_singular_extension(params.strong_singular,
+          pv_node || excluded_line, in_check, strong_singular_on_path_, depth, ply, sbeta, v);
       else if (sbeta >= beta) return sbeta;  // multi-cut: even without the hash move the node fails high
     }
     stack_piece_[ply + 1] = moved;
@@ -736,6 +737,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     int first_search_depth = trace_root ? depth - 1 - r + ext : 0;
     int final_search_depth = first_search_depth;
     int re_searches = 0;
+    if (ext == 2) { strong_singular_on_path_ = true; ++strong_singular_uses_; }
     if (i == 0) {
       if (trace_root) first_search_depth = final_search_depth = depth - 1 + ext;
       s = -negamax(depth - 1 + ext, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
@@ -774,6 +776,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         s = -negamax(confirm_depth, -beta, -alpha, ply + 1, gives_check, excluded_line || has_excl);
       }
     }
+    if (ext == 2) strong_singular_on_path_ = false;
     keys_.pop_back();
     pos_.unmake(m, u);
     ev_.pop();
@@ -889,6 +892,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
   nodes_ = 0;
+  strong_singular_on_path_ = false;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   if (!helper_id_) tt.new_search();

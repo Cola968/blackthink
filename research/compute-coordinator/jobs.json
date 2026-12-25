@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 131,
-  "updated_utc": "2026-12-25T21:36:43.026190+00:00",
+  "revision": 132,
+  "updated_utc": "2026-12-25T21:38:58.608029+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3800,6 +3800,54 @@
         "Actual ACTUAL-DEV-GATE-RESULT.json; separate 40k matched teacher proxy planned (not train)."
       ],
       "stop_evidence": "Actual exit0, dev gate FAIL, no matches or adoption. No repeated recipe.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-092",
+      "task": "Actual fixed 716 matched own Gen13 40k dev-only teacher proxy",
+      "owner": "Ram/BT-AG05",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "scope": "Owner #8076401161 matched20k/40k; exact independently reviewed admitted fixed dev cohort716 only, no train/test or prior 20k/200k relabel. 40k exact own teacher full legal histories. Proxy not Elo; no training approval. Optional80k requires separate >=32 each disagreement/control."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Research dev-only proxy comparison, no global/historical/production/Champion clearance",
+      "run_id": "DOT-E092-V3-MATCHED-40K-20261225T2136Z",
+      "last_progress_utc": "2026-12-25T21:38:58.608029+00:00",
+      "checkpoints": [
+        "Actual root 40k-only review SHA f3ec5506393305e41f106f289dd3dcd1bd8efd5d1aef36a1d0d23e850b92f83f, session38415 actual terminal exit0 21:37:21Z; 716 matched/28640000 actual nodes,0 exclusions. Raw MAE100.4888268→73.9804469 Δ−26.5083799 paired95[-35.0181564,-19.6480447], clipped−9.0083799, sign .92039→.93715, soft MSE .001253→.000831; all prereg strata raw improvement. Optional80 plan empty only22 high disagreement <32, no relaxation."
+      ],
+      "result_evidence": [
+        "Actual REPORT SHA9e70731eea47337b542bffa37c4c51a7c4a82430834623a031e35f2ae693a6a2."
+      ],
+      "stop_evidence": "Actual write_stdin38415 exit0 and shell ACTUAL_40K_EXIT0 at21:37:21Z, no active teacher process, separate verification.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-093",
+      "task": "AG07 independent actual terminal matched 40k proxy verification",
+      "owner": "Ram/BT-AG07",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "scope": "Actual independent 716 legal histories, 28 exact artifact SHAs, node telemetry, metric parity and paired bootstrap, no new searches/games/training. Exact optional80 block."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Dev proxy only; no training or 80k approval, no Elo/Champion",
+      "run_id": "DOT-E093-AG07-MATCHED40K-VERIFY-20261225T2137Z",
+      "last_progress_utc": "2026-12-25T21:38:58.608029+00:00",
+      "checkpoints": [
+        "AG07 actual full verifier exit0, receipt SHA8dc99fd26e44ca863915d07a57b431e9b2678649434c1de7538808c2302c2cf0. Exact all716/28.64M, zero exclusions, paired metric parity and all prereg strata raw improvement. Optional80 under unchanged min32 high group has22, stable573, middle121, BLOCK."
+      ],
+      "result_evidence": [
+        "Actual independent code/tests/receipt private5c7514b5300c14da28af124d439d7a9eda4f39de."
+      ],
+      "stop_evidence": "Agent actual independent verifier exit0, no teacher or matches active.",
       "private_only": true
     }
   ]

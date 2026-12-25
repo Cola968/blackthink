@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 60,
-  "updated_utc": "2026-12-25T15:56:40Z",
+  "revision": 61,
+  "updated_utc": "2026-12-25T16:02:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1627,7 +1627,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1638,9 +1638,39 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
       "run_id": "DOT-E022-20261225T1556Z",
-      "last_progress_utc": "2026-12-25T15:56:40Z",
+      "last_progress_utc": "2026-12-25T16:02:30Z",
       "checkpoints": [
-        "E021 actual terminal negative point; broad improving-fallback existing option not direct actual Gen13 test in current inventory. New stable isolated actual reference test."
+        "E021 actual terminal negative point; broad improving-fallback existing option not direct actual Gen13 test in current inventory. New stable isolated actual reference test.",
+        "Actual 128 games 36W54D35L 3 unresolved caps; +2.71 Elo-equivalent [-38.15,+46.42]; 0 overruns; 194654802 real nodes; 19642 legal plies; 126 unique full paths. On 4807516 eligible fallback,3334455 valid,2529148 improving, OFF zero. 7 regressions and 24 original/OFF real50k search parity exact. No evidence of benefit; archive without timed test."
+      ],
+      "result_evidence": [
+        "50dda0ed0fed4b5df32e7c07843efd75fa722ae3 (28/28 exact remote blob readback)",
+        "REPORT SHA256 fb85bfc5dcf5180e1b532cb7013f1a725f1663d37b0f8c0c86750208b01be0ca",
+        "archive SHA256 5272b763b009a5d0867bf4a893ecf4522711b75e11f687135ca55785a2b5bed3"
+      ],
+      "stop_evidence": "Actual match/validator session98282 exit0 and OFF parity session61822 exit0; archive exact. No timed confirmation.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-023",
+      "task": "Actual Gen13 fractional LMR rounding isolated screen",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "Existing LmrFrac option OFF/ON keeps reduction and history adjustments at 1/16-ply then rounds once; on exact same state may be more or less selective without new tactical exclusions. Counterfactual integer reduction counts only; no new search decision. No previous actual direct Gen13 result located in current inventory; different from rejected passed-pawn and capture LMR modifications.",
+        "screen": "64 fresh known-excluded paired opening FENs @10k actual SearchResult nodes each, same MAX opts/64MB/one thread, actual eligible and lower/higher before shared post modifiers, legal replay, zero unequal overruns or explicitly report. 7 regressions and 24 actual OFF50k parity."
+      },
+      "budget": "0 EUR bounded technical build+128 games",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
+      "run_id": "DOT-E023-20261225T1602Z",
+      "last_progress_utc": "2026-12-25T16:02:30Z",
+      "checkpoints": [
+        "Own source instrumented, no decision change. New natural opening families and prior E022 panel excluded before any game; panel generation in session54649. Initial Python missing chess, retried using existing local dependency (no installation)."
       ],
       "result_evidence": [],
       "stop_evidence": null,

@@ -90,6 +90,13 @@ constexpr std::size_t root_effort_index(Move m) noexcept {
   const std::size_t promo = std::size_t(int(m.promo_type()) - int(KNIGHT));
   return ROOT_EFFORT_BASE + (((side * 8 + file) * 3 + lane) * 4 + promo);
 }
+// A second ply is reserved for a strongly singular non-PV TT move.
+// Parent has independently established v < sbeta. Only one extra ply per line.
+constexpr int strong_singular_extension(bool enabled, bool special_line, bool in_check,
+                                      bool extra_on_path, int depth, int ply, int sbeta, int v) noexcept {
+  return enabled && !special_line && !in_check && !extra_on_path &&
+         depth >= 8 && ply > 0 && ply <= 12 && v < sbeta - 5 * depth ? 2 : 1;
+}
 }  // namespace detail
 
 struct SearchParams {
@@ -101,6 +108,7 @@ struct SearchParams {
   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
   int cont_hist = 0;     // continuation history (1 and 2 plies back) in ordering (V0.4 `cont`; needs hist_gravity)
   int lmr_hist = 0;      // history-dependent LMR (V0.4 `lmrh`; needs hist_gravity)
+  int strong_singular = 0; // research-only bounded second singular extension
   int corr_hist = 0;     // correction history of the static evaluation used for pruning decisions (V0.4 `corr`)
   int corr_hist_mode = 0;  // 0=legacy all sources, 1=pawn-only, 2=non-pawn-only, 3=continuation-only; active only with CorrHist=1
   int low_ply_hist = 0;    // add and update a compact ply-0/1 quiet history, default off
@@ -219,6 +227,8 @@ class Search {
   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
+  bool strong_singular_on_path_ = false;
+  std::uint64_t strong_singular_uses_ = 0;
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};

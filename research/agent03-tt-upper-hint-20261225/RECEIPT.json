@@ -1,0 +1,47 @@
+{
+  "actual_natural_activation": false,
+  "actual_real_tt_fixture_cases": 4,
+  "actual_search_run": false,
+  "adopt": false,
+  "base": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "base_source_sha256": {
+    "search.cpp": "0057957dad4cad53a765b4407e325345ba63223dd4ba315b09436a79740ee979",
+    "search.hpp": "28bab79e02f5ea7f53b13eb93c561da2f17c4a5258c465581848e68b2abef0c6",
+    "tt.cpp": "237607e4c50f9ce6c0120bc098d0e53139effdd910f274cb5aaab2b9490d4efa",
+    "tt.hpp": "560ed38f0590d89b32b268cb06dc6b41bafefa57a19743c387f0b759484cf8f1",
+    "uci.cpp": "35671ab66714575d981dcdcac738873762d27840e1a3596da4ef11b135b2c10f",
+    "uci.hpp": "ba8d43591a3e2d6b21a9a77fefc949f473a46765ceecf3cc911f7b347c4197bd"
+  },
+  "baseline_fixture_expected_exit": 1,
+  "baseline_witness_meaning": "actual TT upper no-move storage witness; caller emulated, not actual search",
+  "candidate_changed_sha256": {
+    "search.cpp": "94ea0672b91cea3ce2bd013c5d0f41439773ffab95e46d39f26adbcb2824511f",
+    "search.hpp": "75fc7cfaa3c9919dced09a8a866efa3220e26f730204ca43e7156c2546bb1d64",
+    "uci.cpp": "cb4e510b4948bf3e815e1cfb1d8e4499a03eaff8a6d60497eedce976af8aab3c"
+  },
+  "default": 0,
+  "elo": null,
+  "files_sha256": {
+    "BASELINE-WITNESS.log": "346cb7e595fc86770681d7dc87186c5704294e5e42dc16e5fd1d4658271b8283",
+    "GREEN.log": "b055d20dd743928b63631ce7fa0a7c2540a9c193b8c622c5c2fcf8b070a7e9fd",
+    "README.md": "391accc0e7e72a371e8eaf5511fa60bc34b2b68b6c2d4191ff461f04a7c8c918",
+    "RED.log": "941bbd86f78b9c625f770bcefd088244777bb6aebce5c2f23e39573d41b9b97c",
+    "SYNTAX.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "TT-UPPER-HINT.patch": "7318c492df956bc8f5452d4e7c1ddba3487c48aee4c0c363bc4ed2f910aaa249",
+    "tests/baseline_witness.cpp": "e45f1816c875e4df5b152d34cbd2e52ef65d321f018d35ed52ec9c09e1ec2c11",
+    "tests/test_upper_hint.cpp": "1e88005bc8a249c334c4a71665019eefc9094867ef860dc4b4b0a6059499e48e"
+  },
+  "full_engine_rebuild": false,
+  "games": 0,
+  "schema": "BT_AG03_TT_UPPER_HINT_RESEARCH_V1",
+  "scope": "Lightweight isolated code and real TT fixtures only; E098 and Claude untouched.",
+  "status": "STATIC_AND_SYNTHETIC_PASS_ONLY",
+  "syntax_checks": [
+    "search.cpp",
+    "uci.cpp"
+  ],
+  "syntax_exit": 0,
+  "synthetic_checks": 5788,
+  "timing": false,
+  "utc": "2026-12-25T22:19:45Z"
+}

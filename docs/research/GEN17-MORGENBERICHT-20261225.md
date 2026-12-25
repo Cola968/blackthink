@@ -1,0 +1,65 @@
+# GEN17 Independent – Morgenbericht 25.12. (Teil Claude, Stand 05:20 MEZ)
+
+**Ergebnis: Kein Kandidat ist nachweislich stärker als Gen13. Keine Champion-Änderung.** Alle Netze RESEARCH_ONLY.
+
+## 1. Trainingsstellungen (IMPLEMENTED, VERIFIED)
+- Eigener Lehrer Gen13, 20.000 Knoten: 2.556.279 eindeutige Stellungen (3.721 Matt/ohne Wert verworfen). Zusätzlich 499.801 mit 5.000 Knoten, 470.914 ruhige (aus 500k).
+- Pool nach Holdout-Ausschluss und Deduplizierung: 8.559.812. Keine Stockfish-Labels im Training.
+- Schwarz am Zug 49,7 %; 25–32 / 13–24 / 2–12 Steine: 35 / 39 / 27 %; |cp|>500: 40 %; |cp|<100: 20 %.
+
+## 2. Datenqualität und Ausschlüsse
+- Ausschluss: eingefrorene Holdout-Digests (Tier A/B). 8 lokale Holdouts fehlen: Abdeckung PARTIAL.
+- Fehler gefunden: Partien mit nur reklamierbarem Remis (threefold-next, 50claim; 26,5 % des Pools) haben unzuverlässige Ergebnisse. Für den Ergebnis-Arm maskiert (tools/gen17/mask_claims.py). Die Selfplay-Regel selbst ist unverändert.
+- Lehrertiefe gegen 200k (1.986 Stellungen, MSE): statisch 0,0074; 5k 0,0019; 20k 0,0010; 50k 0,0006.
+- Rams 10k-Paket geprüft (Quarantäne, nicht trainiert).
+
+## 3. Trainingsläufe (50 Läufe, 2 Seeds je Arm, Warmstart Gen13)
+Rezepte: tools/gen17/elite-{a,b,q,b1000,h,f,b2500}.json. Partien: 13811 gepaarte Eröffnungen (Paare), 5.000 Knoten.
+
+## 4./5. Elo gegen unverändertes Gen13 (SCREEN, 95-%-Intervalle, nicht bestätigt; viele Kandidaten = Auswahlverzerrung)
+| Arm | Elo |
+|---|---|
+| 100k, lr 5e-5 | +5 [-12, +22] |
+| 100k, lr 2e-4 | -50 [-68, -33] |
+| 500k, lr 5e-5, 4M Visits | -25 [-42, -9] |
+| 500k, lr 3e-5 / 2e-5 / 1e-5, 4M Visits | +5 [-12,+21] / -1 [-18,+16] / -10 [-26,+7] |
+| 500k Warmup / Ergebnis 0,2 / 5k-Labels | -17 / -15 / -24 |
+| 500k Epoche 1 / 2 / 4, EMA | -5 / +2 / -17 / -3 |
+| 500k AVG3 / AVG5 | -21 / -24 |
+| Start N7-A (gegen N7-A) | -22 [-39, -4] |
+| 500k kurz (1M Visits, 3e-5) | +3 [-8, +15] |
+| 500k nur ruhige Stellungen | +5 [-8, +16] (gegen ungefiltert +7 [-4, +18]) |
+| 1M | -0 [-12, +12] |
+| schwierige Mischung gegen gleich teure Kontrolle | +4 [-8, +16] |
+| 3–4-Steine-Tablebase dazu (gegen Kontrolle) | +3 [-9, +15] |
+| 2,5M | +8 [-5, +20] |
+- N7-A gegen Gen13, 800 Partien 4+0,04: -10 [-24, +4].
+- Folgerung: langes Feintuning entfernt das Netz von Gen13 und schwächt es; kurze Pläne verhindern das. Mehr Gen13-20k-Daten allein brachten bisher keinen belegten Gewinn.
+- Bestätigungslauf: nicht gestartet (kein Intervall über null).
+
+## 6. Geschwindigkeit (VERIFIED Knotenidentität; NPS vorläufig, unter Last)
+- PGO+LTO: MAX-A2 +11,9 %, x86-64-v3 +10,2 %; MAX-B x86-64-v3 +9,8 % (je gegen eigenen Normalbuild).
+- MAX-B technisch geprüft (CTest 12/12, Akkumulator-Parität, identische Suche). Stärke: RUNNING (Zeitkontroll-Test).
+
+## 7. Behobene Fehler
+Ergebnis-Maskierung bei reklamierbarem Remis; Daten-Audit-Schwelle für Suchlabels (dokumentiert ausgenommen); Sicherung abgeleiteter Netze (EMA/Epoche/Mittel).
+
+## 8. Ressourcen
+4 CPU-Kerne im Container, keine GPU, 0 Euro. Kaggle nutzt nur Ram.
+
+## 9. Branches und Artefakte (privat)
+- claude/research-nnue-20261223 (Werkzeuge, Rezepte, dieser Bericht)
+- claude/research-nets-20261224 (alle GEN17-Inferenznetze; volle Optimizer-Stände nur für b500-lr3e5)
+- claude/max-b-20261224, claude/data-pool-20261224
+- Die Labeldateien liegen nur im Container (reproduzierbar mit own_label.py).
+
+## Läuft / geplant
+- RUNNING: MAX-B gegen MAX-A2 (4+0,04, bis 1.200 Partien), danach externe Kalibrierung Gen13 (10+0,1).
+- PLANNED: Pfad-Digests aller Match-PGNs für Ram (nach dem Zeitkontroll-Test, um ihn nicht zu stören).
+
+## 10. Empfehlung für die nächsten vier Tage
+1. Lehrer verbessern statt nur mehr Zeilen: tiefere Labels (80k–160k) auf 250k–500k, gegen 20k bei gleichem Rechenaufwand.
+2. Trainingsziel prüfen: echte Ergebnisse aus Rams realized-only-Partien mit kleinem Gewicht (nach bestandenem Gate).
+3. Prüfen, warum Feintuning driftet (Zielskala, Verlust, Quantisierung) bevor weiter skaliert wird.
+4. PGO+LTO-Build und MAX-B erst nach Zeitkontroll-Nachweis und deiner Zustimmung übernehmen.
+5. GEN18 erst, wenn ein GEN17 bestätigt besser ist.

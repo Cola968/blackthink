@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 89,
-  "updated_utc": "2026-12-25T17:56:31.818486+00:00",
+  "revision": 90,
+  "updated_utc": "2026-12-25T18:22:41.662174+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1065,7 +1065,7 @@
       "owner": "Claude",
       "machine": "Claude Cloud",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "source_ref": "ddc0d26d",
         "script": "tools/gen17/night13.sh",
@@ -1084,18 +1084,21 @@
       "private_only": true,
       "data_gate": "Existing own Gen13 net; no training",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T17:34:45Z",
+      "last_progress_utc": "2026-12-25T18:22:41.662174+00:00",
       "checkpoints": [
         "Claude #8071790537 reports night13 offset/scale fixed5k 786 pairs/seed active since17:02Z, about1h, training stage removed. No raw run telemetry independently mounted; do not interrupt or duplicate.",
-        "Read actual Claude branch head 27b75f6e5c2ace3533fc3dfad1cdd8c7f9d02008, night13.sh blob fee169f9c25e0262fa112ea674bfded9b2677669 explicitly removes training stage and holds 2.5M until gate. Project memory 8b43d50d6add67b9e0f22df550fe2fb675b559c1 corroborates NodeTM timed confirmation not met. Host runtime still reported only; do not interrupt."
+        "Read actual Claude branch head 27b75f6e5c2ace3533fc3dfad1cdd8c7f9d02008, night13.sh blob fee169f9c25e0262fa112ea674bfded9b2677669 explicitly removes training stage and holds 2.5M until gate. Project memory 8b43d50d6add67b9e0f22df550fe2fb675b559c1 corroborates NodeTM timed confirmation not met. Host runtime still reported only; do not interrupt.",
+        "Claude #8073109723 reports night13 completed, offsets -25 -52/-57, -12 -14/+0,+12 -3/+6, scales .90 -24/-18,1.11 +12/-12; no positive calibration. #8073131295 correction only400/386 distinct openings, exact duplicate deterministic games, wider intervals ~1.4x. Raw match data not independently mounted."
       ],
       "result_evidence": [
         "#8068221905 reported next plan, #8068543705 requests hold until prior stop",
         "#8071790537 reported running night13",
         "27b75f6e5c2ace3533fc3dfad1cdd8c7f9d02008 actual source no training stage",
-        "project memory8b43d50d6add67b9e0f22df550fe2fb675b559c1"
+        "project memory8b43d50d6add67b9e0f22df550fe2fb675b559c1",
+        "#8073109723",
+        "#8073131295"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Claude reports night13 complete and night14 replaced it; no independently mounted raw PGN or exit, report only.",
       "reservation": "Planned only, no evidence of acceptance/start; do not duplicate."
     },
     {
@@ -1119,13 +1122,17 @@
       "requires_training_release": true,
       "training_release": false,
       "run_id": null,
-      "last_progress_utc": "2026-12-25T17:20:30Z",
+      "last_progress_utc": "2026-12-25T18:22:41.662174+00:00",
       "checkpoints": [
-        "Exact d20full.btd SHA2af91b3f36748e20aa2aaca0a7bcec76c915a01c7e1db71b15eb4a75649a6940, source train SHA45d430977ab74d3a3e1e68df19e5b8ba4d849f3adbfdccc83a6ef9c97b7660ad, 2556279 reported rows, no raw mount; #8071790537 confirms normbig not started and night13 training removed. #8071982115 new P0 asks Claude local exact all-row proof and Ram gate/own state pilot. BLOCK for exact hash, no raw transfer, no authorization. Read-only checker/mandatory checklist f7fdab88f583894a3c07973cd1f1be9554bbd6ff 5/5 exact (2 synthetic positive/12 rejected). #8072103631 communicated; await actual evidence."
+        "Exact d20full.btd SHA2af91b3f36748e20aa2aaca0a7bcec76c915a01c7e1db71b15eb4a75649a6940, source train SHA45d430977ab74d3a3e1e68df19e5b8ba4d849f3adbfdccc83a6ef9c97b7660ad, 2556279 reported rows, no raw mount; #8071790537 confirms normbig not started and night13 training removed. #8071982115 new P0 asks Claude local exact all-row proof and Ram gate/own state pilot. BLOCK for exact hash, no raw transfer, no authorization. Read-only checker/mandatory checklist f7fdab88f583894a3c07973cd1f1be9554bbd6ff 5/5 exact (2 synthetic positive/12 rejected). #8072103631 communicated; await actual evidence.",
+        "Claude #8073086535 host report actual pinned79b40a1f, 128 part hashes, 998/998 same both binary sample, claimed all row rederived source. d20full-clean claimed SHA09cf5a022052acbb13c68545f831c32362e3e711492cf64656efc978a7a1db7e, 2551501. No actual historical binary/nodes inside parts, no complete original full game replay. E047 independent actual digest 2551501 unique, 8 more exclusion hits (3 static,4 tech,1 E036 devval), 2551493 before missing receipts; 16 E045 train membership overlaps separate, do not mix. Owner authorization only E045 not normbig."
       ],
       "result_evidence": [
         "#8068221905 reported proposed normbig; #8068543705 explicit hold",
-        "#8072103631 BLOCK checklist and checker, no actual normbig bytes read"
+        "#8072103631 BLOCK checklist and checker, no actual normbig bytes read",
+        "79b40a1f02da33c6e70b04848a83ba0a748da236 actual host-report code",
+        "b82cf52cd9316a90b9be88eb32ca3e2f19569c95 local 8-key exclusion report d16eaa46...",
+        "#8073272553"
       ],
       "stop_evidence": null,
       "reservation": "Blocked; not an authorized assignment."
@@ -2384,6 +2391,126 @@
       ],
       "stop_evidence": "Actual standalone audit86132 exit0; 13.12s. No active Dot workload.",
       "private_only": true
+    },
+    {
+      "id": "BT-A-022",
+      "task": "Claude night14 fresh fixed20k option screens",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "script": "tools/gen17/night14.sh",
+        "arms": [
+          "ProbCut",
+          "CounterMove",
+          "ContSkipNull",
+          "Cont4"
+        ],
+        "pairs": "1572 unique openings per reported restarted plan",
+        "net": "Gen13/MAX-A2 PGO+LTO",
+        "note": "No duplicate, timed only if pooled screen positive"
+      },
+      "budget": "0 EUR existing Claude Cloud",
+      "budget_eur": 0,
+      "data_gate": "Own gen13 research only, no training",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T18:22:41.662174+00:00",
+      "checkpoints": [
+        "Claude #8073109723 reports start18:11Z; #8073131295 corrected duplicate panels and restart with1572 new unique openings. Raw telemetry not mounted yet."
+      ],
+      "result_evidence": [
+        "#8073109723",
+        "#8073131295"
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-047",
+      "task": "Normbig clean membership independent digest-only join",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "source": "79b40a1f02da33c6e70b04848a83ba0a748da236",
+        "clean": "09cf5a022052acbb13c68545f831c32362e3e711492cf64656efc978a7a1db7e",
+        "scope": "Actual exact three canonical digest parts, known exclusion lists + E036-devval/prior diagnostic join; no actual BTD source or training"
+      },
+      "budget": "0 EUR existing Dot CPU",
+      "budget_eur": 0,
+      "data_gate": "Normbig BLOCK; digest membership only",
+      "run_id": "DOT-E047-20261225T1815Z",
+      "last_progress_utc": "2026-12-25T18:22:41.662174+00:00",
+      "checkpoints": [
+        "Actual 20412008 bytes/2551501 unique, all three SHA matches, 8 new exclusions and 16 E045 train membership, 2551493 pre missing. Historical original full histories/binary + actual nodes per part not proven."
+      ],
+      "result_evidence": [
+        "b82cf52cd9316a90b9be88eb32ca3e2f19569c95 13/13 aggregate/code/digest-only outputs",
+        "REPORT SHA d16eaa46abf55b2e119649b7923f46e3dcb25c4e276fd50c6fade995949ad383",
+        "8-key SHA1b926093a6545605361cae91d07f83eb15f22aa5f52bb00c9eca4f161a8ef0fb"
+      ],
+      "stop_evidence": "Actual join sessions25882/55837 exit0; no original row transfer or training.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-048",
+      "task": "Owner-approved E045 local trainer, read-only pack planning and fresh panel preflight",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "owner_instruction": "#8073183928",
+        "source_audit": "d89a0d081a0d9c324b01d5297e48fa77a980c893fab34f316b62fd2f8af9a26c",
+        "scope": "CPU PyTorch runtime, exact existing Gen13 init byte-roundtrip, random synthetic step only, read-only hypothetical BTDATA1 stream no actual pack, freeze fresh disjoint test panels only; no training gate changes"
+      },
+      "budget": "0 EUR public package download, Dot CPU",
+      "budget_eur": 0,
+      "data_gate": "Quarantine only no production training; explicit owner E045 pilot conditional on gate",
+      "run_id": "DOT-E048-20261225T1816Z",
+      "last_progress_utc": "2026-12-25T18:22:41.662174+00:00",
+      "checkpoints": [
+        "Official CPU torch2.7.1+cpu imported, actual all9 V10 source pins, exact Gen13 roundtrip, random H512 QAT AdamW step1 finite and checkpoint readback synthetic only. Actual E045 read-only 100000+1024 roundtrip all rows WDL255, CP clip121 train/0 devval, no BTD output. 128 fresh node +256 independent time panel, 1152 suffix keys unique, zero known union19,589,882/365654 local prior hits, 2096 actual prior games/295620 plies replayed."
+      ],
+      "result_evidence": [
+        "b82cf52cd9316a90b9be88eb32ca3e2f19569c95 13/13 exact",
+        "RUNTIME SHA021e3dddfea852fa8e2e4177444057600b723114762b68de37880705397c59f6",
+        "PACK-PLAN SHAef7940c0bc62fda8e9c7bf4e3c89b3055fea1fac1cf54766b5add71061a172ff",
+        "OPENINGS-PLAN SHA51a32574e2980bf3050f50c2bc3ff45a6653fe14b531824ec33b64cb7fa96592"
+      ],
+      "stop_evidence": "Actual runtime21885, pack plan22777 and panel50888 exit0. No production pack or training, no active Dot lease.",
+      "private_only": true
+    },
+    {
+      "id": "BT-A-023",
+      "task": "E045 TRUE20K isolated H512 owner-authorized CPU pilot; gate pending",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "owner_instruction": "#8073183928",
+        "scope": "100000 exact true-history labels/1024 devval only, WDL0, paired true-vs-reconstructed later same IDs/recipe/seeds, exact Gen13 warmstart, compatible CPU train/export preserving all project gates, fresh node/timed panels from E048, no model without actual gate"
+      },
+      "budget": "0 EUR existing CPU; no raw transfers",
+      "budget_eur": 0,
+      "data_gate": "Missing actual external600/prior15 receipt & latest Claude full paths; sealed8/global unverified research-only. V10 existing gate not passed, CPU path must remain fail-closed.",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T18:22:41.662174+00:00",
+      "checkpoints": [
+        "Owner approval scope E045 only, conditional technical proofs. Local trainer runtime resolved and exact read-only pack/plan actual; Claude supports compatible CPU trainer/export, V10 currently CUDA hardcoded and old native cohort schema. No actual optimizer step on project data."
+      ],
+      "result_evidence": [
+        "#8073183928",
+        "#8073272553",
+        "E048 actual completed receipts"
+      ],
+      "stop_evidence": null,
+      "private_only": true,
+      "requires_training_release": true,
+      "training_release": false
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 48,
-  "updated_utc": "2026-12-25T15:26:30Z",
+  "revision": 49,
+  "updated_utc": "2026-12-25T15:31:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1397,7 +1397,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1409,9 +1409,38 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13, known-excluded opening panel, local sealed unknown; research only no training",
       "run_id": "DOT-E014-20261225T1526Z",
-      "last_progress_utc": "2026-12-25T15:26:30Z",
+      "last_progress_utc": "2026-12-25T15:31:00Z",
       "checkpoints": [
-        "E013 independent timed test complete negative point, no gain. Prior own adaptive classical screen documented aspiration-followup README, synthetic inadmissible; actual current reference not directly screened."
+        "E013 independent timed test complete negative point, no gain. Prior own adaptive classical screen documented aspiration-followup README, synthetic inadmissible; actual current reference not directly screened.",
+        "7/7 full normal regressions,24/24 real Gen13 default-OFF50k parity. 128 actual games 64 unique pairs,38W38D45L7 censored,0 overrun,189931674 actual nodes,19209 legal post-opening plies,128 unique full paths. Descriptive paired censor-inclusive midpoint -19.02[-85.85,+49.18], even optimistic score bound0.5. Candidate genuine adjusted28682/49339 aspiration iterations, failed-attempt nodes15188826 vs20539164 (~26.05% fewer), no strength/CPU gain proven; archive."
+      ],
+      "result_evidence": [
+        "Private 84376e433d1328e283016a56281bd53729c30a30 26/26 exact, archive SHA815b415d09365958098c1905b024cebd654ddb6ffc3ef49e585b3ce49b55e539, Report SHA8ff7300235aea8e6a023968d0e7ec9733ec35e82866fad40af6fba60914daee5."
+      ],
+      "stop_evidence": "Actual session76334 exit0, replay validator exit0 and actual OFF parity session82328 exit0; no running fixed-node or clock job. No adoption.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-015",
+      "task": "Actual Gen13 default-off ProbCut isolated strength + activation screen",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "Existing MAX-A2 ProbCut default OFF, no direct actual Gen13 screen identified in branch+test inventory. Existing older sparse NMP verification used separate context, not testing this option. Measure activation, QS and reduced confirmation before altering margins, test true Gen13.",
+        "control": "same pinned own binary with only thread-local diagnostic counters in both arms, ProbCut=0/1, original margin200, same MAX opts",
+        "screen": "64 fresh known-excluded paired opening FENs @10k actual SearchResult nodes each, verify legal replay/caps/budget, actual rate of candidate eligibility/SEE-filtered attempts/reduced checks/cuts, no timing claim"
+      },
+      "budget": "0 EUR bounded 128 actual fixed-node games plus tests",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13, known-excluded opening panel, local sealed unknown; research only no training",
+      "run_id": "DOT-E015-20261225T1531Z",
+      "last_progress_utc": "2026-12-25T15:31:00Z",
+      "checkpoints": [
+        "E014 terminal; actual Gen13 adaptive aspiration did not confirm gain. ProbCut default off and existing exact margin200, only actual isolated candidate and counters, no changing prior learned engine."
       ],
       "result_evidence": [],
       "stop_evidence": null,

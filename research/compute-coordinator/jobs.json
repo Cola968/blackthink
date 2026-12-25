@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 142,
-  "updated_utc": "2026-12-25T22:44:43.667Z",
+  "revision": 143,
+  "updated_utc": "2026-12-25T22:51:22.856Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4103,6 +4103,35 @@
         "Local durable exact START/dependencies/all12 normal logs/runner and summary day25-expansion/coordinator/E103-DOT-BASELINE-RECEIPTS/TERMINAL-AGGREGATE.json SHA7c91351fdf4b1c5657a054bbe225a44b1854191a89e6e38256fc6ab14325ae77. Actual NNUE logSHA eb385b3330c26355cc4c42e0dca92545e9d7d124f6f294e33ab7e46c27136dd5. No baseline PASS receipt."
       ],
       "stop_evidence": "Actual session16559 exit1, no active heavy job at22:44Z.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-104",
+      "task": "Draft-only quarantine reference namespace reservation",
+      "owner": "Ram/BT-AG05",
+      "machine": "unassigned",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "seed_start": 2600950000,
+        "seed_end_exclusive": 2600956000,
+        "seed_scope": "DRAFT_ONLY_RAW_QUARANTINE",
+        "source_generation_authorized": false,
+        "source_run": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+        "scope": "Reserve namespace only; existing stricter pre-generation reference stays BLOCK, actual Stage A/other scopes/full history exact independent gates mandatory."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "DRAFT only; no source/labels/train/Champion",
+      "run_id": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+      "last_progress_utc": "2026-12-25T22:51:22.856Z",
+      "checkpoints": [
+        "Root checked Rev142 register absence of range conflict and narrow source-code metadata scan; AG07 432 GEN17 metadata shard seed ranges show zero overlap within scoped inventory, but full other-scope historical coverage remains BLOCK. Namespace reservation does not certify external all-scope coverage. Owner continues Blackthink overnight distinct from Stonefish; no heavy job until actual gate."
+      ],
+      "result_evidence": [
+        "Private AG05 draft b6c0d282… and other scope ledger f37c03a9…, AG07 static BLOCK c8d1c180… all unchanged."
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

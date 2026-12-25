@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 146,
-  "updated_utc": "2026-12-25T23:20:21.921Z",
+  "revision": 147,
+  "updated_utc": "2026-12-25T23:21:16.192Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4178,7 +4178,7 @@
       "owner": "Ram/BT-AG03/BT-AG04",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "blocked",
+      "status": "running",
       "config": {
         "runner_sha256": "170461f6bc70964d1143980e933172699d77f3f2d4f3c3e68b2da5ba2d539aa8",
         "part1_sha256": "940dfd84023be65264538bd905f69f3e5fac98dbae1b872d2fd94811a89bfd50",
@@ -4194,9 +4194,10 @@
       "budget_eur": 0,
       "data_gate": "Strict original E103 FAIL unchanged. Independent code review mandatory, diagnostic only no candidate/matches/test edit/rebaseline authority.",
       "run_id": "AG03-N5-MAX-DIAG-20261225",
-      "last_progress_utc": "2026-12-25T23:20:21.921Z",
+      "last_progress_utc": "2026-12-25T23:21:16.192Z",
       "checkpoints": [
-        "Source exact private commit6446d0eb11dc4fb6f28b8b38a1fa69fa8b27fc06; 3/3 exact readbacks and local script/part SHAs matched. AG04 independent static review pending."
+        "Source exact private commit6446d0eb11dc4fb6f28b8b38a1fa69fa8b27fc06; 3/3 exact readbacks and local script/part SHAs matched. AG04 independent static review pending.",
+        "AG04 independent static PASS (22/22 old remote exact, MAX source receipts 22/22 each, bound 150s inner/180s outer); root actual lease d5b863228c823e2104a5cd4ed53edfd213219cb959506f6323ba898c3861083d start23:21:05Z CPU0 session72675. Actual MAX pre-check exit0, matched historical all eight before old compile; no candidate/games."
       ],
       "result_evidence": [],
       "stop_evidence": null,
@@ -4214,18 +4215,20 @@
         "bytes": 1123844607,
         "previous_pins": 3606,
         "new_partial_worker_hashes": 24,
-        "plan_sha256": "c435beb98d9af0a2aa8199811ebb847467da005a79fb64c43841b1baaf1029d5",
+        "plan_sha256": "9199aabd66d7fb5c07826e9d16078343b18c83ceee507b9e4cc970da0262bdb3",
         "path_list_sha256": "089377e73fb524b14b1e04366b0281de80a36ab82fbb7d78d8c9cc4094723b5e",
         "source_generation_authorized": false,
-        "raw_replay_authorized": false
+        "raw_replay_authorized": false,
+        "runner_sha256": "aa6f3faa3161d01c5d8f252950e7fb822e75023c93d3e3d595506a02b260966c"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "Hash only; B1 independent terminal exists, B2 driver exact review and separate actual lease required. No replay/source/labels/train/global clearance.",
       "run_id": "E104_HASH_B2_GEN17_WORKERS_COMPLETE",
-      "last_progress_utc": "2026-12-25T23:20:21.921Z",
+      "last_progress_utc": "2026-12-25T23:21:16.192Z",
       "checkpoints": [
-        "AG05 exact scoped B2 metadata plan, runner code and independent review pending."
+        "AG05 exact scoped B2 metadata plan, runner code and independent review pending.",
+        "AG07 narrow static PASS exact plan and runner after B1 producer+independent receipt binding, 3630/3630 size+mtime, 3606 prior hashes vs report metadata,24 new partial; wait E106 terminal before separate root lease."
       ],
       "result_evidence": [],
       "stop_evidence": null,

@@ -1,0 +1,137 @@
+{
+  "ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "actual_git_blob_matches": [
+    {
+      "sha": "fc5d3aa0369041b42136df1d6da038c40bb2237e",
+      "p": "src/eval.cpp",
+      "remote": "fc5d3aa0369041b42136df1d6da038c40bb2237e",
+      "match": true
+    },
+    {
+      "sha": "8392af7e52d6a35ffacbcf2b2073379f136b03da",
+      "p": "src/eval.hpp",
+      "remote": "8392af7e52d6a35ffacbcf2b2073379f136b03da",
+      "match": true
+    },
+    {
+      "sha": "0881dac596b82d3259899de53d920e10bafc9c84",
+      "p": "src/evaluator.cpp",
+      "remote": "0881dac596b82d3259899de53d920e10bafc9c84",
+      "match": true
+    },
+    {
+      "sha": "36eab06abc3ebc3e690c866806fcf6efaa33bb62",
+      "p": "src/evaluator.hpp",
+      "remote": "36eab06abc3ebc3e690c866806fcf6efaa33bb62",
+      "match": true
+    },
+    {
+      "sha": "c8b5a3d49d911fbd67b82a14b651a943942f035a",
+      "p": "src/main.cpp",
+      "remote": "c8b5a3d49d911fbd67b82a14b651a943942f035a",
+      "match": true
+    },
+    {
+      "sha": "fc178b020629f75178f8aca98d639a09d62ed39a",
+      "p": "src/movegen.cpp",
+      "remote": "fc178b020629f75178f8aca98d639a09d62ed39a",
+      "match": true
+    },
+    {
+      "sha": "9670269838fbe9d4ff0242642b6b875afe14d82a",
+      "p": "src/movegen.hpp",
+      "remote": "9670269838fbe9d4ff0242642b6b875afe14d82a",
+      "match": true
+    },
+    {
+      "sha": "e68d6c0b6873acb14fb1a822d1393644e17bf6b2",
+      "p": "src/nnue.cpp",
+      "remote": "e68d6c0b6873acb14fb1a822d1393644e17bf6b2",
+      "match": true
+    },
+    {
+      "sha": "4faf0a374a7f88339db067184e71f21e5eaab150",
+      "p": "src/nnue.hpp",
+      "remote": "4faf0a374a7f88339db067184e71f21e5eaab150",
+      "match": true
+    },
+    {
+      "sha": "799f41d66ed70bc42eb953a1415ab175af8ae354",
+      "p": "src/position.cpp",
+      "remote": "799f41d66ed70bc42eb953a1415ab175af8ae354",
+      "match": true
+    },
+    {
+      "sha": "cd2732eb9f7988045b360666329c8729bdb5e601",
+      "p": "src/position.hpp",
+      "remote": "cd2732eb9f7988045b360666329c8729bdb5e601",
+      "match": true
+    },
+    {
+      "sha": "7e9122e9050ee0d5e5fd5570529cf31062dd484c",
+      "p": "src/search.cpp",
+      "remote": "7e9122e9050ee0d5e5fd5570529cf31062dd484c",
+      "match": true
+    },
+    {
+      "sha": "d4e0a15b5ea676a5039b6e142a69e1ea04b884a2",
+      "p": "src/search.hpp",
+      "remote": "d4e0a15b5ea676a5039b6e142a69e1ea04b884a2",
+      "match": true
+    },
+    {
+      "sha": "98b1f2ea04089c7f0b5a41204b7ecdce87b23b2a",
+      "p": "src/see.cpp",
+      "remote": "98b1f2ea04089c7f0b5a41204b7ecdce87b23b2a",
+      "match": true
+    },
+    {
+      "sha": "d3489acb517825f93ce175caba1c6ffb293b888d",
+      "p": "src/see.hpp",
+      "remote": "d3489acb517825f93ce175caba1c6ffb293b888d",
+      "match": true
+    },
+    {
+      "sha": "4afda58c16df07f9dca77107cb3c37e965989c5b",
+      "p": "src/sha256.cpp",
+      "remote": "4afda58c16df07f9dca77107cb3c37e965989c5b",
+      "match": true
+    },
+    {
+      "sha": "f7b3e9acb3edc2f23c31f7d3653840700d4cd86b",
+      "p": "src/sha256.hpp",
+      "remote": "f7b3e9acb3edc2f23c31f7d3653840700d4cd86b",
+      "match": true
+    },
+    {
+      "sha": "bc9cef6de3e90f0c5a8364684219ed9d3a0ab877",
+      "p": "src/tt.cpp",
+      "remote": "bc9cef6de3e90f0c5a8364684219ed9d3a0ab877",
+      "match": true
+    },
+    {
+      "sha": "a14fe27b13259850ccf2db3ed233c698bbb807f3",
+      "p": "src/tt.hpp",
+      "remote": "a14fe27b13259850ccf2db3ed233c698bbb807f3",
+      "match": true
+    },
+    {
+      "sha": "0fad9a4c2723bc25c797067afbbb008ad88c7fd6",
+      "p": "src/types.hpp",
+      "remote": "0fad9a4c2723bc25c797067afbbb008ad88c7fd6",
+      "match": true
+    },
+    {
+      "sha": "aba9e562184ad896feb1cd0ac6339af0861c3add",
+      "p": "src/uci.cpp",
+      "remote": "aba9e562184ad896feb1cd0ac6339af0861c3add",
+      "match": true
+    },
+    {
+      "sha": "5d0cb2a53bbed5650fe3f1b6aec05070c5474b9c",
+      "p": "src/uci.hpp",
+      "remote": "5d0cb2a53bbed5650fe3f1b6aec05070c5474b9c",
+      "match": true
+    }
+  ]
+}

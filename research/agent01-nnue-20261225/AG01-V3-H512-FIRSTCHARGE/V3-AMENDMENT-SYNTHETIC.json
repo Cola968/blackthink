@@ -1,0 +1,18 @@
+{
+  "scope": "synthetic only dummy 32-byte records no project pack/training/weights",
+  "passed": 12,
+  "checks": [
+    "source immutable byte hashes exact",
+    "exact plan bytes reorder with no label change",
+    "wrong game index",
+    "cross split byte",
+    "missing row",
+    "duplicate plan digest",
+    "mutated source bytes",
+    "V3 complete 512 unique game reference pass",
+    "both seeds required",
+    "511 insufficient reference",
+    "duplicate game prohibited",
+    "reference cannot extend predeclared 768 cap"
+  ]
+}

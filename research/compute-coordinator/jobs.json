@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 33,
-  "updated_utc": "2026-12-25T13:16:00Z",
+  "revision": 34,
+  "updated_utc": "2026-12-25T13:23:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -95,13 +95,15 @@
       "budget_eur": 0,
       "private_only": true,
       "checkpoints": [
-        "Claude #8065974639 reports 540/1000 pairs, not complete, no actual stop/PGN proof yet"
+        "Claude #8065974639 reports 540/1000 pairs, not complete, no actual stop/PGN proof yet",
+        "Claude #8067290456 reported finished 13:18Z, 1000 pairs W/D/L443/1175/382 penta19/209/491/254/27, no timeouts. Recomputed 51.525%,+10.600 Elo paired CI+1.96,+19.26; raw actual PGNs/state/log/exit SHA not yet provided. Hold machine lease until stop evidence."
       ],
       "result_evidence": [
         "#8064416626",
-        "#8065974639 reported heartbeat 12:23Z; keep exclusive"
+        "#8065974639 reported heartbeat 12:23Z; keep exclusive",
+        "#8067290456 reported result; 6b5cae34 contains night12 script only. Positive reported result, not independently verified raw; #8067404721 requested actual stop receipt."
       ],
-      "last_progress_utc": "2026-12-25T12:23:13Z",
+      "last_progress_utc": "2026-12-25T13:18:28Z",
       "stop_evidence": null,
       "id": "BT-B-001",
       "task": "NodeTM=1 vs 0 isolated timed MAX-A2 test (Claude active; PawnHist reserved for later, not started)",
@@ -124,7 +126,7 @@
       "budget": "1000 pairs, no early stop, no concurrent load",
       "data_gate": "Existing own net; no training",
       "run_id": null,
-      "reservation": "Claude reports actual run since E001 ended; raw run ID/current heartbeat pending"
+      "reservation": "Reported complete, actual stop receipt pending; preserve exclusive lease, no reassignment or duplicate."
     },
     {
       "budget_eur": 0,
@@ -461,8 +463,10 @@
       "budget_eur": 0,
       "private_only": true,
       "run_id": null,
-      "last_progress_utc": "2026-12-25T12:32:45Z",
-      "checkpoints": [],
+      "last_progress_utc": "2026-12-25T13:23:00Z",
+      "checkpoints": [
+        "B001 reported finished #8067290456 at13:18Z; no actual stop receipt or actual night11/new job active evidence, do not duplicate or assume running."
+      ],
       "stop_evidence": null,
       "id": "BT-A-005",
       "task": "Existing b500/Gen13 output-scale counterfactual diagnostic after NodeTM",
@@ -477,7 +481,8 @@
       "data_gate": "Own existing research nets, no new training or Ram transfer",
       "result_evidence": [
         "#8064645684 reported queued, not actually started",
-        "#8065974639 updated A005 planned content; queued not actual started"
+        "#8065974639 updated A005 planned content; queued not actual started",
+        "#8067404721 request actual night11/A005/A013 status"
       ],
       "reservation": "Do not duplicate on Dot; wait until BT-B-001 actual verified stop"
     },
@@ -784,12 +789,14 @@
       "private_only": true,
       "data_gate": "Read-only already available true Float checkpoints and admissible dev rows, actual provenance/holdout evidence required",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T12:32:45Z",
+      "last_progress_utc": "2026-12-25T13:23:00Z",
       "checkpoints": [
-        "Claude reported first deep80-s1 FT mean .058 Qsteps and L1w .092; loss .005680/.005683/.005686. Printed changed fraction .4f rounds 29/3.145M to0.0000; exact count needed."
+        "Claude reported first deep80-s1 FT mean .058 Qsteps and L1w .092; loss .005680/.005683/.005686. Printed changed fraction .4f rounds 29/3.145M to0.0000; exact count needed.",
+        "B001 reported finished #8067290456 at13:18Z; no actual stop receipt or actual night11/new job active evidence, do not duplicate or assume running."
       ],
       "result_evidence": [
-        "#8065974639 partial reported results, genuine float files reported present, full table not yet verified"
+        "#8065974639 partial reported results, genuine float files reported present, full table not yet verified",
+        "#8067404721 request actual night11/A005/A013 status"
       ],
       "stop_evidence": null,
       "reservation": "Claude full diagnostic only after real B001 stop; no duplicate on Dot"
@@ -970,7 +977,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "trigger": "#8067079507 owner asks useful playable package today",
         "base_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
@@ -987,13 +994,55 @@
       "private_only": true,
       "data_gate": "User explicitly authorized packaging existing own nets and controls to private owner; no new data/label/training/third-party transfers or any Kaggle gate bypass",
       "run_id": "BT-A-018 lease-1316Z",
-      "last_progress_utc": "2026-12-25T13:16:00Z",
-      "checkpoints": [],
+      "last_progress_utc": "2026-12-25T13:23:00Z",
+      "checkpoints": [
+        "Archive 20356516 bytes SHA91e3833010227b739b198b5c9a1f6c0240c8f8e0d9833f4279bff726d3c4c9ff",
+        "Library ID libfile_0d6870ceed788191983173ae43ca2a66 original version0 exact byte readback; owner only",
+        "Report SHA7b0eac1c213ba91fa7ad3ca7d34d97934e14300553c4555689a8017170a73c8a"
+      ],
       "result_evidence": [
-        "#8067079507 latest owner priority"
+        "#8067079507 latest owner priority",
+        "https://chatgpt.com/api/library/files/libfile_0d6870ceed788191983173ae43ca2a66/download",
+        "https://github.com/Cola968/blackthink/tree/643ce07d67e5a7666fd148e1c1f4f53d34d24e18/research/compute-coordinator/BT-A-018",
+        "#8067404721"
+      ],
+      "stop_evidence": "Actual g++ builds, five distributed smoke tests legal NNUE exit0, five Linux source rebuild tests exit0, five extracted-archive tests exit0, 48/48 members SHA/CRC exact; 22/22 pinned source blobs, Library exact 20356516-byte readback; 12/12 private Github receipt readbacks; Windows compiler absent and guarded build refused Linux target",
+      "reservation": "Dot exclusive for package; Claude NodeTM untouched, no duplicate A005 or training",
+      "outcome": "Private playable Linux AVX2/BMI2 ZIP with 5 separate self-contained engines and exact BNNs (reference unchanged plus 4 A016 controls). Windows build recipe included, no Windows runtime claim. No new training, strength test or adoption."
+    },
+    {
+      "id": "BT-B-003",
+      "task": "Claude independent NodeTM longer time-control confirmation after night11 (reported queued only)",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P1",
+      "status": "reserved",
+      "config": {
+        "trigger": "#8067290456 positive B001 report",
+        "source_ref": "6b5cae34",
+        "script": "tools/gen17/night12.sh",
+        "candidate": "NodeTM=1",
+        "baseline": "NodeTM=0",
+        "net": "same original Gen13, actual SHA required",
+        "tc": "10+0.1",
+        "pairs": 600,
+        "openings": "new seed 2026122592, actual fresh IDs required",
+        "notes": "Actual script --pgn and --state, no early stop; only after actual B001/other allowed jobs stop; must preserve child exit/log/provenance, do not force or duplicate."
+      },
+      "budget": "600 paired games existing free authorized Claude environment only; actual resource release after night11",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Existing own net; no training; actual fresh opening/holdout evidence needed",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T13:23:00Z",
+      "checkpoints": [
+        "Claude reported queue, no actual start #8067290456"
+      ],
+      "result_evidence": [
+        "6b5cae34 only script; #8067290456"
       ],
       "stop_evidence": null,
-      "reservation": "Dot exclusive for package; Claude NodeTM untouched, no duplicate A005 or training"
+      "reservation": "Reserved only, Claude separate; after night11 actual allowed jobs stop and actual machine availability verified; no duplication."
     }
   ]
 }

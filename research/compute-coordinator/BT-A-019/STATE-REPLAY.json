@@ -1,0 +1,308 @@
+{
+  "source": "33095d29",
+  "states": {
+    "b500ra-s1": {
+      "sha256": "97461f9774b77a224d68eb44189c4bcc89cefdbc61b4471e88d562738c435ff4",
+      "git_blob": "c3c5cd7abe36f3c45e9eacd11e04ea6fc8365596",
+      "state_bytes": 1891576,
+      "fingerprint": "687e928c73ea04fec8e435a2e9f69ca17af3185cc332fb01c5857f1ca9cc426b",
+      "pairs": 786,
+      "games": 1572,
+      "legal_plies": 227931,
+      "penta": [
+        62,
+        225,
+        278,
+        187,
+        34
+      ],
+      "wdl": [
+        338,
+        802,
+        432
+      ],
+      "unique_paths": 799,
+      "termination": {
+        "checkmate": 770,
+        "threefold_repetition": 713,
+        "insufficient_material": 61,
+        "fifty_moves": 24,
+        "stalemate": 4
+      },
+      "unique_8ply_moves": 400,
+      "unique_8ply_epd": 400,
+      "elo": -20.800225204784724,
+      "ci": [
+        -33.01734026475909,
+        -8.63429285900972
+      ],
+      "unique_opening_sensitivity": {
+        "opening_groups": 400,
+        "group_sizes": {
+          "2": 386,
+          "1": 14
+        },
+        "discordant_repeats": 0,
+        "unique_opening_mean_elo": -20.871204666028646,
+        "ci": [
+          -38.00512049700644,
+          -3.838168957709435
+        ]
+      }
+    },
+    "b500ra-s2": {
+      "sha256": "cb2897990751d3935fbbbe9ae9428e85ec50987dae66e219bae563cf01269b39",
+      "git_blob": "972fadefd5c6c0f80199c3a42fe396bb2091f589",
+      "state_bytes": 1898538,
+      "fingerprint": "9512c5e227df85fa19e29e7c2d8a7dfecdf52b1e6e24d49bb3a7cf89b62f450b",
+      "pairs": 786,
+      "games": 1572,
+      "legal_plies": 228876,
+      "penta": [
+        41,
+        226,
+        305,
+        169,
+        45
+      ],
+      "wdl": [
+        347,
+        829,
+        396
+      ],
+      "unique_paths": 772,
+      "termination": {
+        "checkmate": 743,
+        "threefold_repetition": 720,
+        "insufficient_material": 73,
+        "fifty_moves": 36
+      },
+      "unique_8ply_moves": 386,
+      "unique_8ply_epd": 386,
+      "elo": -10.83324460498897,
+      "ci": [
+        -22.620824655159417,
+        0.9294470508383208
+      ],
+      "unique_opening_sensitivity": {
+        "opening_groups": 386,
+        "group_sizes": {
+          "3": 14,
+          "2": 372
+        },
+        "discordant_repeats": 0,
+        "unique_opening_mean_elo": -9.903695614158499,
+        "ci": [
+          -26.7291893786109,
+          6.875449480775419
+        ]
+      }
+    },
+    "gen13aff-s1": {
+      "sha256": "cfbda099188b5165c8b622d319fc5c32739a7f7cca8ff23d02bbcfd0c3cf5e13",
+      "git_blob": "7b8cb00c0e27b06f44dc1a1ab59e047fa2938b2d",
+      "state_bytes": 1894546,
+      "fingerprint": "22ff5e7a9c5aadbd41078f0a04a1733bca5f69266ce2e980fcecec2a402a46b8",
+      "pairs": 786,
+      "games": 1572,
+      "legal_plies": 228095,
+      "penta": [
+        70,
+        235,
+        312,
+        139,
+        30
+      ],
+      "wdl": [
+        276,
+        844,
+        452
+      ],
+      "unique_paths": 800,
+      "termination": {
+        "checkmate": 728,
+        "threefold_repetition": 729,
+        "insufficient_material": 79,
+        "fifty_moves": 36
+      },
+      "unique_8ply_moves": 400,
+      "unique_8ply_epd": 400,
+      "elo": -39.062404004496756,
+      "ci": [
+        -51.01038458515925,
+        -27.205759429989186
+      ],
+      "unique_opening_sensitivity": {
+        "opening_groups": 400,
+        "group_sizes": {
+          "2": 386,
+          "1": 14
+        },
+        "discordant_repeats": 0,
+        "unique_opening_mean_elo": -38.812864096178956,
+        "ci": [
+          -55.63156000359424,
+          -22.173525745209737
+        ]
+      }
+    },
+    "gen13aff-s2": {
+      "sha256": "19b928f9457c6f3251d672b9f887f6b4c87c772e36ef2ae51c43fe948dc78706",
+      "git_blob": "c7b8f6621f5b8f76cc0b819591dddc680f209f0a",
+      "state_bytes": 1902218,
+      "fingerprint": "a0adeb93e35c442294ba431e1a7fbab687736e7a0eff914cae3aa5a8f06b1748",
+      "pairs": 786,
+      "games": 1572,
+      "legal_plies": 229623,
+      "penta": [
+        65,
+        207,
+        290,
+        196,
+        28
+      ],
+      "wdl": [
+        353,
+        781,
+        438
+      ],
+      "unique_paths": 772,
+      "termination": {
+        "checkmate": 791,
+        "threefold_repetition": 687,
+        "insufficient_material": 68,
+        "fifty_moves": 22,
+        "stalemate": 4
+      },
+      "unique_8ply_moves": 386,
+      "unique_8ply_epd": 386,
+      "elo": -18.80461595895299,
+      "ci": [
+        -30.862580720654453,
+        -6.791755319713906
+      ],
+      "unique_opening_sensitivity": {
+        "opening_groups": 386,
+        "group_sizes": {
+          "3": 14,
+          "2": 372
+        },
+        "discordant_repeats": 0,
+        "unique_opening_mean_elo": -18.920617907498126,
+        "ci": [
+          -36.19137562590136,
+          -1.7428470622440844
+        ]
+      }
+    },
+    "gen13off-s1": {
+      "sha256": "40e0d48dd8947961781ba929de570795c9f27e04e82ddf184894c895d65321f8",
+      "git_blob": "e3b1d36c74276fcbf8531825b637e4a2c7807790",
+      "state_bytes": 1916715,
+      "fingerprint": "f34dbf40d31055fceb8194b27641124f6b35a38bffaea99b231ec9c20f4f24e7",
+      "pairs": 786,
+      "games": 1572,
+      "legal_plies": 231918,
+      "penta": [
+        73,
+        201,
+        332,
+        141,
+        39
+      ],
+      "wdl": [
+        328,
+        788,
+        456
+      ],
+      "unique_paths": 800,
+      "termination": {
+        "threefold_repetition": 692,
+        "checkmate": 784,
+        "insufficient_material": 60,
+        "fifty_moves": 36
+      },
+      "unique_8ply_moves": 400,
+      "unique_8ply_epd": 400,
+      "elo": -28.352691257861412,
+      "ci": [
+        -40.493858820497465,
+        -16.280253376626575
+      ],
+      "unique_opening_sensitivity": {
+        "opening_groups": 400,
+        "group_sizes": {
+          "2": 386,
+          "1": 14
+        },
+        "discordant_repeats": 0,
+        "unique_opening_mean_elo": -28.29150735224773,
+        "ci": [
+          -45.369029529904836,
+          -11.349416115267227
+        ]
+      }
+    },
+    "gen13off-s2": {
+      "sha256": "9c8385465817dcf5a1653516241c15ada984ee7c840140f4db4e5838538f9371",
+      "git_blob": "028c50833f03d375735d2d7179def6eae9dcb961",
+      "state_bytes": 1883415,
+      "fingerprint": "ce4b53923c572cc491a9fb8448cc27b3b87ca2568a5bcbd8af32cb3e004ad718",
+      "pairs": 786,
+      "games": 1572,
+      "legal_plies": 226470,
+      "penta": [
+        56,
+        228,
+        307,
+        154,
+        41
+      ],
+      "wdl": [
+        326,
+        816,
+        430
+      ],
+      "unique_paths": 772,
+      "termination": {
+        "threefold_repetition": 717,
+        "checkmate": 756,
+        "fifty_moves": 30,
+        "insufficient_material": 67,
+        "stalemate": 2
+      },
+      "unique_8ply_moves": 386,
+      "unique_8ply_epd": 386,
+      "elo": -23.019183485682397,
+      "ci": [
+        -35.02392708838637,
+        -11.069095214613062
+      ],
+      "unique_opening_sensitivity": {
+        "opening_groups": 386,
+        "group_sizes": {
+          "3": 14,
+          "2": 372
+        },
+        "discordant_repeats": 0,
+        "unique_opening_mean_elo": -22.533847988164503,
+        "ci": [
+          -39.65198998278341,
+          -5.524349978120342
+        ]
+      }
+    }
+  },
+  "same_seed_8ply_index_match": {
+    "b500ra-s1": 786,
+    "gen13aff-s1": 786,
+    "gen13off-s1": 786,
+    "b500ra-s2": 786,
+    "gen13aff-s2": 786,
+    "gen13off-s2": 786
+  },
+  "cross_seed_epd_overlap": 0,
+  "total_games": 9432,
+  "total_legal_plies": 1372913,
+  "note": "actual state and PGNs only, no exit evidence, nodes headers not runtime node telemetry; first 8 plies not full-panel provenance"
+}

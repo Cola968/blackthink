@@ -1,0 +1,117 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -937,6 +937,8 @@
+   first_iteration_done_ = false;
+   int completed_len = 0;
+   Move completed_pv[MAX_PLY + 1];
++  detail::AspirationVolatility aspiration;
++  const bool trace_asp = params.diag_adaptive_asp && !helper_id_ && bool(info);
+   // TM07 state (read only when params.tm07 is set): previous completed iteration's score and best move, and whether the best move changed one iteration earlier.
+   bool tm_have_prev = false, tm_changed_before = false;
+   int tm_prev_score = 0;
+@@ -963,17 +965,25 @@
+     bool fail_low_iter = false;  // TM07: this iteration failed low in its aspiration window
+     int alpha = -VALUE_INF, beta = VALUE_INF;
+     if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
++      if (params.adaptive_aspiration) delta = aspiration.width(delta);
+       alpha = std::max(res.score - delta, -VALUE_INF);
+       beta = std::min(res.score + delta, VALUE_INF);
+     }
++    const bool asp_active = alpha != -VALUE_INF || beta != VALUE_INF;
++    const int initial_delta = delta;
++    int asp_low = 0, asp_high = 0;
++    std::uint64_t retry_nodes = 0;
+     while (true) {
++      const std::uint64_t before = trace_asp ? std::uint64_t(nodes_) : 0;
+       score = negamax(depth, alpha, beta, 0);
+       if (stop) break;
+       if (score <= alpha) {
++        if (trace_asp) { ++asp_low; retry_nodes += std::uint64_t(nodes_) - before; }
+         fail_low_iter = true;
+         beta = (alpha + beta) / 2;
+         alpha = std::max(score - delta, -VALUE_INF);
+       } else if (score >= beta) {
++        if (trace_asp) { ++asp_high; retry_nodes += std::uint64_t(nodes_) - before; }
+         beta = std::min(score + delta, VALUE_INF);
+       } else {
+         break;
+@@ -981,6 +991,15 @@
+       delta *= 2;
+       if (delta > 500) alpha = -VALUE_INF, beta = VALUE_INF;
+     }
++    if (trace_asp && asp_active)
++      info("info string adaptive-asp depth " + std::to_string(depth) +
++           " width " + std::to_string(initial_delta) +
++           " adjusted " + std::to_string(initial_delta != params.asp_delta) +
++           " swing " + std::to_string(aspiration.swing) +
++           " fail_low " + std::to_string(asp_low) +
++           " fail_high " + std::to_string(asp_high) +
++           " failed_attempt_nodes " + std::to_string(retry_nodes) +
++           " completed " + std::to_string(!stop && pv_len_[0] > 0));
+     first_iteration_done_ = first_iteration_done_ || !stop;
+     if (stop) {
+       // Incomplete iteration: keep the last completed result. If even depth 1 was cut short,
+@@ -992,6 +1011,7 @@
+       completed_len = pv_len_[0];
+       std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
+       res.best = completed_pv[0];
++      if (params.adaptive_aspiration || trace_asp) aspiration.completed(score);
+       res.score = score;
+       res.depth = depth;
+       root_pv_move_ = res.best;
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -43,6 +43,33 @@
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
+ 
+ namespace detail {
++// Local per-root-run volatility tracker; only completed PV iterations are observed.
++struct AspirationVolatility {
++  int previous = 0, swing = 0;
++  bool have_previous = false, have_swing = false;
++  constexpr void completed(int score) noexcept {
++    if (score <= -VALUE_MATE_BOUND || score >= VALUE_MATE_BOUND) {
++      have_previous = have_swing = false;
++      swing = 0;
++      return;
++    }
++    if (have_previous) {
++      const int change = score - previous;
++      swing = change < 0 ? -change : change;
++      have_swing = true;
++    }
++    previous = score;
++    have_previous = true;
++  }
++  constexpr int width(int base) const noexcept {
++    if (!have_swing) return base;
++    // Keep the configured base as the floor; cap adaptation at four times the
++    // base and at 200 cp. Only widen when the prior completed score moved.
++    const int cap = base * 4 < 200 ? base * 4 : 200;
++    const int candidate = base + swing / 2;
++    return candidate < cap ? candidate : cap;
++  }
++};
+ // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+ // Runtime callers pass the bounded history value divided by eight.
+ constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
+@@ -96,6 +123,8 @@
+   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
+   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
+   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
++  int adaptive_aspiration = 0; // 1: widen initial window from completed score volatility
++  int diag_adaptive_asp = 0; // root-only bounded per-iteration traces
+   int asp_delta = 25;                      // aspiration window half width
+   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
+   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -19,6 +19,8 @@
+       {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
+       {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
+       {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
++      {"AdaptiveAspiration", &SearchParams::adaptive_aspiration, 0, 0, 1},
++      {"DiagAdaptiveAsp", &SearchParams::diag_adaptive_asp, 0, 0, 1},
+       {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
+       {"Futility", &SearchParams::futility, 1, 0, 1},
+       {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},

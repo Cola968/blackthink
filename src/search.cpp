@@ -937,6 +937,8 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   first_iteration_done_ = false;
   int completed_len = 0;
   Move completed_pv[MAX_PLY + 1];
+  detail::AspirationVolatility aspiration;
+  const bool trace_asp = params.diag_adaptive_asp && !helper_id_ && bool(info);
   // TM07 state (read only when params.tm07 is set): previous completed iteration's score and best move, and whether the best move changed one iteration earlier.
   bool tm_have_prev = false, tm_changed_before = false;
   int tm_prev_score = 0;
@@ -963,17 +965,25 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     bool fail_low_iter = false;  // TM07: this iteration failed low in its aspiration window
     int alpha = -VALUE_INF, beta = VALUE_INF;
     if (depth >= 5 && std::abs(res.score) < VALUE_MATE_BOUND) {
+      if (params.adaptive_aspiration) delta = aspiration.width(delta);
       alpha = std::max(res.score - delta, -VALUE_INF);
       beta = std::min(res.score + delta, VALUE_INF);
     }
+    const bool asp_active = alpha != -VALUE_INF || beta != VALUE_INF;
+    const int initial_delta = delta;
+    int asp_low = 0, asp_high = 0;
+    std::uint64_t retry_nodes = 0;
     while (true) {
+      const std::uint64_t before = trace_asp ? std::uint64_t(nodes_) : 0;
       score = negamax(depth, alpha, beta, 0);
       if (stop) break;
       if (score <= alpha) {
+        if (trace_asp) { ++asp_low; retry_nodes += std::uint64_t(nodes_) - before; }
         fail_low_iter = true;
         beta = (alpha + beta) / 2;
         alpha = std::max(score - delta, -VALUE_INF);
       } else if (score >= beta) {
+        if (trace_asp) { ++asp_high; retry_nodes += std::uint64_t(nodes_) - before; }
         beta = std::min(score + delta, VALUE_INF);
       } else {
         break;
@@ -981,6 +991,15 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       delta *= 2;
       if (delta > 500) alpha = -VALUE_INF, beta = VALUE_INF;
     }
+    if (trace_asp && asp_active)
+      info("info string adaptive-asp depth " + std::to_string(depth) +
+           " width " + std::to_string(initial_delta) +
+           " adjusted " + std::to_string(initial_delta != params.asp_delta) +
+           " swing " + std::to_string(aspiration.swing) +
+           " fail_low " + std::to_string(asp_low) +
+           " fail_high " + std::to_string(asp_high) +
+           " failed_attempt_nodes " + std::to_string(retry_nodes) +
+           " completed " + std::to_string(!stop && pv_len_[0] > 0));
     first_iteration_done_ = first_iteration_done_ || !stop;
     if (stop) {
       // Incomplete iteration: keep the last completed result. If even depth 1 was cut short,
@@ -992,6 +1011,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       completed_len = pv_len_[0];
       std::copy(pv_[0], pv_[0] + completed_len, completed_pv);
       res.best = completed_pv[0];
+      if (params.adaptive_aspiration || trace_asp) aspiration.completed(score);
       res.score = score;
       res.depth = depth;
       root_pv_move_ = res.best;

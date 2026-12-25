@@ -43,6 +43,33 @@ struct SearchResult {
 constexpr int CORR_SIZE = 16384;  // entries per correction-history table
 
 namespace detail {
+// Local per-root-run volatility tracker; only completed PV iterations are observed.
+struct AspirationVolatility {
+  int previous = 0, swing = 0;
+  bool have_previous = false, have_swing = false;
+  constexpr void completed(int score) noexcept {
+    if (score <= -VALUE_MATE_BOUND || score >= VALUE_MATE_BOUND) {
+      have_previous = have_swing = false;
+      swing = 0;
+      return;
+    }
+    if (have_previous) {
+      const int change = score - previous;
+      swing = change < 0 ? -change : change;
+      have_swing = true;
+    }
+    previous = score;
+    have_previous = true;
+  }
+  constexpr int width(int base) const noexcept {
+    if (!have_swing) return base;
+    // Keep the configured base as the floor; cap adaptation at four times the
+    // base and at 200 cp. Only widen when the prior completed score moved.
+    const int cap = base * 4 < 200 ? base * 4 : 200;
+    const int candidate = base + swing / 2;
+    return candidate < cap ? candidate : cap;
+  }
+};
 // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
 // Runtime callers pass the bounded history value divided by eight.
 constexpr int capture_order_score(int mvv_score, int history_bonus, bool losing_see, int bad_order) noexcept {
@@ -96,6 +123,8 @@ struct SearchParams {
   int rfp_margin = 80, rfp_max_depth = 6;  // reverse futility: static_eval - margin*depth >= beta, depth <= max
   int nmp_base = 3, nmp_div = 6, nmp_min_depth = 3;  // null move: R = base + depth/div, from depth min
   int lmr_base = 75, lmr_div = 225;        // LMR reduction = base/100 + ln(depth)*ln(move)/(div/100)
+  int adaptive_aspiration = 0; // 1: widen initial window from completed score volatility
+  int diag_adaptive_asp = 0; // root-only bounded per-iteration traces
   int asp_delta = 25;                      // aspiration window half width
   // Experiment S2 (re-test of the V0.4 techniques under NNUE, docs/V0.5/STRENGTH-PLAN.md): all off = the accepted V0.4 search.
   int hist_gravity = 1;  // history with gravity + malus for quiets tried before a cutoff (V0.4 `hist`)

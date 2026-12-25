@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 102,
-  "updated_utc": "2026-12-25T19:10:22.137652+00:00",
+  "revision": 103,
+  "updated_utc": "2026-12-25T19:14:34.679153+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2987,7 +2987,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "scope": "Exact recovered N7-A A3 H512 SHA1a3084dd... (not AVG3); source bd20510898..., own 3012+499 E050 isolated fresh20k pack only, exact neutral H512/768/1024, two seeds79/83, batch128, LR5e-5, WDL0 QAT, 16epochs target with matched shared stop, milestone4/8/12/16, no production; pre-frozen 128 node pairs and64 time pairs, known intersections excluded. No E045/normbig."
       },
@@ -2995,16 +2995,24 @@
       "budget_eur": 0,
       "data_gate": "Actual fresh research gate6f84457a... owner#8073358449/#8073631174; 4 historical gaps disclosed; no V10 or production",
       "run_id": "DOT-E062-WIDTH-20261225T1909Z",
-      "last_progress_utc": "2026-12-25T19:09:36.074420+00:00",
+      "last_progress_utc": "2026-12-25T19:14:34.679153+00:00",
       "checkpoints": [
-        "Actual54335 exit0 pre-frozen 192 starts,576 unique suffix keys at plies10..12, known union19589882 +604573 prior local keys, no hits. Actual local session9018 started; exact recovered H512 roundtrip SHA and neutral H768/H1024 16/16 integer and C++ parity each. Real CPU training started, first epoch4 H512/H768 matched actual 0.01730095595 val."
+        "Actual54335 exit0 pre-frozen 192 starts,576 unique suffix keys at plies10..12, known union19589882 +604573 prior local keys, no hits. Actual local session9018 started; exact recovered H512 roundtrip SHA and neutral H768/H1024 16/16 integer and C++ parity each. Real CPU training started, first epoch4 H512/H768 matched actual 0.01730095595 val.",
+        "Actual 6 matched BNNs,368steps/47104 exposures each,16/16 engine parity and Q3; all 4 wide extra output integer zero; three exact same functions, H768 seed79 only five active old FT differences. All six restored from compact private BNN deltas; local archive496850173B verified131 members.",
+        "Actual 512 fixed20k games completed,1,396,439,580 nodes,0 overruns. H768 seed79 raw -13.58[-38.15,+5.43], strict -10.22[-25.59,0]. Remaining three exact function identities have raw and strict score50% with each64 unique paths across128 color swap games. No wide strength improvement; do not time-confirm Elo."
       ],
       "result_evidence": [
         "WIDTH-PLAN SHA729adafd9916bb0e0a4490c29dca2e1661d4d29e6b938606197df695c0ac46c3",
         "START-NEUTRAL receipt SHA550e79d03b040e2f0adcf5e01ca4f393e16efef54ea31ddddf3acdcb0c0aaaae",
-        "WIDTH-OPENINGS SHA6fb7f480abadcc837807df175946299eff9d796eea065cedfdf4ae7bd622d447"
+        "WIDTH-OPENINGS SHA6fb7f480abadcc837807df175946299eff9d796eea065cedfdf4ae7bd622d447",
+        "RESULT SHA c9f5baebc10e1c12b5b1b120ceff53c7329936f7c233de27be7efb0f8c4f95a4",
+        "integer function SHA5e2b66589d34f8d13b92e7eedabafe09b70e66e3d52a280f880d22fa4266d809",
+        "private adabda3dca0bcc371e8a5f78660617141f85f135 23/23, 8081f5ed052b15a9b2f92ac34b51da85b10fdca8 4/4",
+        "local archive SHA6143fc559a0852feda1acaa4997bb7faad04cb31a32e79775aa55ccf2e18e1dc",
+        "screen SHA bcfdb2de95fd9138657563eaadaa25ebb928f418640dc919813e89043b71516a",
+        "#8074285151"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual CPU training9018 exit0, screen64015 exit0, full backup80776 verified131 members; no timed strength confirmation.",
       "private_only": true
     },
     {
@@ -3033,6 +3041,30 @@
         "timing SHA b982172618f90518c3ed29a6f42e5391ac76f1bd5197809e6bedb52949b04577"
       ],
       "stop_evidence": "Actual remote Stop verified Shutdown19:09:34Z and net0.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-064",
+      "task": "Actual A3 width same-function exclusive speed cost and parity",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "running",
+      "config": {
+        "scope": "Current v3 exact source, seed83 trained H512/H768/H1024 mathematically exact integer function identity. Frozen first six exact1M-node preflight positions of fresh E050 devval16, pin core, ABC CBA AA/ CBA ABC AA,48 actual sequential1M searches; same code, compare median CPU/wall width cost and AA, no Elo."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Fresh devval only, no protected/production/Champion",
+      "run_id": "DOT-E064-WIDTH-SPEED-20261225T1914Z",
+      "last_progress_utc": "2026-12-25T19:14:34.679153+00:00",
+      "checkpoints": [
+        "Actual build13421 exit0; actual session46691 started after E062 screen and all other local sessions completed."
+      ],
+      "result_evidence": [
+        "E062 exact function proof 5e2b6658..."
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

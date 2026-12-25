@@ -1,0 +1,27 @@
+PASS parsed producer/AG07/coordinator exact files, generation lease, strict batch/node telemetry
+BLOCK raw input_sha256
+BLOCK raw source_binary_sha256
+BLOCK raw stderr_sha256
+BLOCK raw lease_sha256
+BLOCK raw exit
+BLOCK raw cmd
+BLOCK raw batch
+BLOCK noncanonical gzip
+BLOCK parsed receipt producer no_selection
+BLOCK parsed receipt producer files
+BLOCK parsed receipt ind independent_replay
+BLOCK parsed receipt ind full_history_join_completed
+BLOCK parsed receipt ind files
+BLOCK parsed receipt coord producer_exit
+BLOCK parsed receipt coord no_active_source_process
+BLOCK extra nonraw candidate file
+BLOCK mixed candidate directory
+BLOCK final monotonic expiry
+BLOCK final UTC expiry
+Synthetic hardening strict positive 1; negative 19/19
+PASS historic preflight metadata-only scope/counts
+BLOCK historic preflight overlap
+BLOCK historic preflight candidate_overlap
+BLOCK historic preflight cap
+BLOCK historic preflight seed_count
+Synthetic hardening total strict positives 2; negatives 23/23

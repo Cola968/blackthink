@@ -61,22 +61,23 @@ def known_plan(root,paths,code):
  norm=p.json_file(root,paths['normal_receipt'])
  p.need(p.sha(paths['normal_receipt'])=='03fba88c65f6aeee8a4bdaca20ceef551659709268b41230bd729373fdacaa23'and norm['independent_replay']is True and norm['status']=='SOURCE_GATE_REVIEW_PENDING','normal terminal')
  special=exact_special_block(root,paths['special_receipt'])
- reservation=q.seed_reservation(root,paths['seed_reservation']);inventory=q.frozen_inventory(root,paths['historical_inventory'],paths['historical_inventory_review'])
+ reservation=q.seed_reservation(root,paths['seed_reservation']);inventory=q.frozen_inventory(root,paths['historical_inventory'],paths['historical_inventory_review'],paths['partial_scope_policy'])
  m,digest,base_known,test,path_hit,proof=scale.prior(root,paths['r2_review'],paths['r2_receipt'],paths['r2_proof'],paths['normal_receipt'],paths['special_receipt'])
  p.need(proof['global_historical_clearance']is False,'global clearance BLOCK retained')
  for scope,receipt in (('normal',norm),('special',special)):
   d=root/'day25-expansion'/('agent05-v3-'+scope);p.need({f.name for f in d.iterdir()}==set(receipt['source_artifact_hashes'])|{'PRESELECTION-SUPPLY.json'}and p.sha(d/'PRESELECTION-SUPPLY.json')==receipt['supply_sha256'],'prior exact scope+supply')
   rr=p.json_file(root,d/'SOURCE-REPORT.json');p.need(rr['status']==receipt['status'] and rr['counts']==receipt['counts'],'prior status/counts')
- # Preserve original pre-generation KNOWN path union only. Unindexed full history must join later.
- known=lambda k:base_known(k)or k in test or path_hit(k);hold=m.PathExclusions(set(test),known)
+ # Preserve original pre-generation KNOWN path union and conservatively include every available planned partial job prefix before opening generation. Unindexed worker history still joins later.
+ partial_keys,partial_prefix_proof=q.partial_planned_prefixes(root,paths['historical_inventory'],inventory,digest)
+ known=lambda k:base_known(k)or k in test or path_hit(k)or k in partial_keys;hold=m.PathExclusions(set(test)|partial_keys,known)
  for x in ('agent05-v3-diff-devref-source','agent05-v3-normal-scale24','agent05-v3-normal-scale30'):
   p.need(not (root/'day25-expansion'/x).exists(),'new source scope requires refreeze '+x)
  m.SEED,m.ATTEMPTS,m.TRAIN,m.DEV,m.CAP=q.SEED,q.ATTEMPTS,0,768,q.SOURCE_CAP;m.RUN=q.RUN;m.FULL_CAP=(768+2*4096)*8192+16*2**20
- plan=dict(schema='AG05_DIFF_QUARANTINE_KNOWN_PLAN_V1',run=q.RUN,code_pins_sha256=p.digest(p.canon(code)),known_prior_proof=proof,inventory=inventory,seed_reservation=reservation,normal_receipt_sha256=p.sha(paths['normal_receipt']),special_receipt_sha256=p.sha(paths['special_receipt']),concept_review_sha256=p.sha(paths['concept_review']),seed_start=q.SEED,seed_end_exclusive=q.SEED+q.ATTEMPTS,attempts=q.ATTEMPTS,unindexed_historic_membership_not_prechecked=True,global_historical_clearance=False,source_generation_authorized=False,labels_authorized=False,training_authorized=False)
+ plan=dict(schema='AG05_DIFF_QUARANTINE_KNOWN_PLAN_V1',run=q.RUN,code_pins_sha256=p.digest(p.canon(code)),known_prior_proof=proof,inventory=inventory,partial_planned_prefix_proof=partial_prefix_proof,seed_reservation=reservation,normal_receipt_sha256=p.sha(paths['normal_receipt']),special_receipt_sha256=p.sha(paths['special_receipt']),concept_review_sha256=p.sha(paths['concept_review']),seed_start=q.SEED,seed_end_exclusive=q.SEED+q.ATTEMPTS,attempts=q.ATTEMPTS,unindexed_historic_membership_not_prechecked=True,global_historical_clearance=False,source_generation_authorized=False,labels_authorized=False,training_authorized=False)
  return m,parallel,digest,known,hold,plan
 
 def produce(root,a,m,parallel,digest,known,hold,plan,lease,bind):
- p.need(plan.get('seed_reservation',{}).get('seed_reservation_sha256')==bind.get('seed_reservation_sha256')==q.SEED_RESERVATION_SHA and plan.get('inventory',{}).get('inventory_review_sha256')==bind.get('historical_inventory_review_sha256') and plan['inventory'].get('full_path_join_completed')is False,'explicit seed reservation and independent all-scope inventory bind before job generation')
+ p.need(plan.get('seed_reservation',{}).get('seed_reservation_sha256')==bind.get('seed_reservation_sha256')==q.SEED_RESERVATION_SHA and plan.get('inventory',{}).get('inventory_review_sha256')==bind.get('historical_inventory_review_sha256') and plan['inventory'].get('gen17_partition',{}).get('partial_scope_policy_sha256')==bind.get('partial_scope_policy_sha256') and plan.get('partial_planned_prefix_proof',{}).get('planned_job_openings_replayed')==7200 and plan['partial_planned_prefix_proof'].get('all_planned_job_prefixes_including_missing_worker_cases')is True and plan['partial_planned_prefix_proof'].get('partial_worker_raw_paths_replayed')is False and plan['partial_planned_prefix_proof'].get('missing_worker_suffixes_unknown')is True and plan['inventory'].get('full_path_join_completed')is False,'explicit seed reservation and independent all-scope inventory bind before job generation')
  mode=a.mode;out=p.out_dir(root,q.OUT,mode);expected={f'RAW-{b:06d}.json.gz'for b in range(0,q.ATTEMPTS,BATCH)};p.need(all(f.name in expected|FIXED or f.name.startswith('LEASE-')for f in out.iterdir()),'unexpected quarantine artifacts/FROZEN forbidden')
  p.need(mode!='execute'or(not (out/'RAW-REPORT.json').exists()and q.space(out,p.used_bytes(out),0,True)),'terminal immutable/storage')
  leases={};key=None
@@ -112,7 +113,7 @@ def produce(root,a,m,parallel,digest,known,hold,plan,lease,bind):
 def run(a):
  root=a.root.resolve(strict=True)
  if a.mode=='preflight':print(json.dumps(dict(free=p.storage_snapshot(root)['free'],required=q.INITIAL_MIN,arithmetic_storage_ok=q.space(root,initial=True),source_authorized=False),sort_keys=True));return
- code=q.pins(root);keys=('r2_review','r2_receipt','r2_proof','normal_receipt','special_receipt','historical_inventory','historical_inventory_review','concept_review','seed_reservation','static_review','lease');paths={k:p.safe_rel(root,getattr(a,k))for k in keys};q.concept(p.json_file(root,paths['concept_review']));q.check_review(p.json_file(root,paths['static_review']),'pipeline_static',code,{})
+ code=q.pins(root);keys=('r2_review','r2_receipt','r2_proof','normal_receipt','special_receipt','historical_inventory','historical_inventory_review','partial_scope_policy','concept_review','seed_reservation','static_review','lease');paths={k:p.safe_rel(root,getattr(a,k))for k in keys};q.concept(p.json_file(root,paths['concept_review']));q.check_review(p.json_file(root,paths['static_review']),'pipeline_static',code,{})
  bind={k+'_sha256':p.sha(paths[k])for k in keys if k!='lease'}
  stage='prior_plan'if a.mode=='plan'else 'raw_generate'if a.mode=='execute'else 'raw_reconstruct';lease=p.json_file(root,paths['lease'])
  if a.mode!='plan':
@@ -123,8 +124,8 @@ def run(a):
  p.need(p.json_file(root,a.plan)==plan,'known plan changed');produce(root,a,m,parallel,digest,known,hold,plan,lease,bind)
 if __name__=='__main__':
  a=argparse.ArgumentParser(description=__doc__);a.add_argument('--root',required=True,type=Path);a.add_argument('--mode',choices=('preflight','plan','execute','verify'),required=True)
- for k in ('r2-review','r2-receipt','r2-proof','normal-receipt','special-receipt','historical-inventory','historical-inventory-review','concept-review','seed-reservation','static-review','lease','plan','plan-review'):a.add_argument('--'+k,type=Path)
- x=a.parse_args();p.need(x.mode=='preflight'or all(getattr(x,k)for k in ('r2_review','r2_receipt','r2_proof','normal_receipt','special_receipt','historical_inventory','historical_inventory_review','concept_review','seed_reservation','static_review','lease')),'exact independent reviews/root lease required')
+ for k in ('r2-review','r2-receipt','r2-proof','normal-receipt','special-receipt','historical-inventory','historical-inventory-review','partial-scope-policy','concept-review','seed-reservation','static-review','lease','plan','plan-review'):a.add_argument('--'+k,type=Path)
+ x=a.parse_args();p.need(x.mode=='preflight'or all(getattr(x,k)for k in ('r2_review','r2_receipt','r2_proof','normal_receipt','special_receipt','historical_inventory','historical_inventory_review','partial_scope_policy','concept_review','seed_reservation','static_review','lease')),'exact independent reviews/root lease required')
  def stop(*_):raise KeyboardInterrupt('deadline')
  signal.signal(signal.SIGTERM,stop);signal.signal(signal.SIGALRM,stop);signal.alarm(5400)
  try:run(x)

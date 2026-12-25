@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 63,
-  "updated_utc": "2026-12-25T16:46:35Z",
+  "revision": 64,
+  "updated_utc": "2026-12-25T16:54:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1687,7 +1687,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1699,10 +1699,40 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training",
       "run_id": "DOT-E024-20261225T1618Z",
-      "last_progress_utc": "2026-12-25T16:46:35Z",
+      "last_progress_utc": "2026-12-25T16:54:00Z",
       "checkpoints": [
         "E023 complete and archive exact; independent panel excludes E023 and all prior known panels; generation session67748. Planned follow-up after real timed run: own NNUE activation/quantization saturation diagnostic, no unauthorized training.",
-        "16:46Z first 82/128 atomic game records preserved; original session18463 unknown process ID, no old runtime/process evidence, last log write 15+min ago, no completed report. Same immutable PLAN SHA694d036e1ede1e7572fe5d9d87743a787c3c2d74099d838de571fdbfa9c52b8a, panel SHA2efd3270873f1e48870b807bc01e5222a8255dd6ab5a4a580ca7410392edeabe. 82 record SHA manifest f9b7c19f18d3b109e40772c1f570903f3bf74e5546d2760d210aeba7437779a2; resumed missing IDs only session11924, new game83 actually completed. No concurrent heavy jobs, previous exit code unavailable; not terminal or new lease."
+        "16:46Z first 82/128 atomic game records preserved; original session18463 unknown process ID, no old runtime/process evidence, last log write 15+min ago, no completed report. Same immutable PLAN SHA694d036e1ede1e7572fe5d9d87743a787c3c2d74099d838de571fdbfa9c52b8a, panel SHA2efd3270873f1e48870b807bc01e5222a8255dd6ab5a4a580ca7410392edeabe. 82 record SHA manifest f9b7c19f18d3b109e40772c1f570903f3bf74e5546d2760d210aeba7437779a2; resumed missing IDs only session11924, new game83 actually completed. No concurrent heavy jobs, previous exit code unavailable; not terminal or new lease.",
+        "Actual 128 timed games 25W75D26L 2 caps no time forfeits, 128 unique paths, 18752 legal plies incl opening,17728 actual clock records,1057.910716096s actual move elapsed. Pair-cluster censor-bound midpoint -2.71 [-38.15,+29.93]; prior +27.20 fixed-node not confirmed. All 82 pre-resume records exact after missing-only resume."
+      ],
+      "result_evidence": [
+        "e468f71fcd6010bd21c65d948908df0172185885 (22/22 exact private blobs, archive includes all 128 raw JSON records)",
+        "REPORT SHA256 30a119625b536954f168eee4d0ab0ee8649e97ed9825a3fdcf18a32e1b52eaa4",
+        "archive SHA256 8919bcc2950044fd156961de2d2f544b8d3d2d206f587a9ba25d4fda9247c640"
+      ],
+      "stop_evidence": "Resume11924 exit0, final validator 128 games; sha256sum -c confirms 82/82 original records unchanged. Archive exact. First session ended without exit status, no concurrent games.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-025",
+      "task": "Actual own Gen13 NNUE channel recurrence and quantized activation audit",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "Aggregate activations previously measured; channel recurrence across two game/symmetry-disjoint technical cohorts and bucket-specific output weight/contribution concentration quantify capacity use and quantization risk. No weight alteration or search change.",
+        "screen": "Existing own 512+704 unsealed technical devval FEN cohort, actual wide integer/scalar/AVX2/Evaluator parity per lane, independent integer score reconstruction, same earlier static eval receipts, no representative or sealed holdout claim; compare inactive/near-zero/upperclip per unit across cohorts and per phase/bucket; no training."
+      },
+      "budget": "0 EUR bounded technical diagnostic",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical devval previously examined, no labels/training",
+      "run_id": "DOT-E025-20261225T1654Z",
+      "last_progress_utc": "2026-12-25T16:54:00Z",
+      "checkpoints": [
+        "E024 exact final result, no timed gain; E025 source and audit prepared syntax-only while timed run live, now available to execute independently."
       ],
       "result_evidence": [],
       "stop_evidence": null,

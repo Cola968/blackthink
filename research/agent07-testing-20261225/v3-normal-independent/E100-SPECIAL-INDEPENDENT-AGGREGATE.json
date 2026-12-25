@@ -1,0 +1,149 @@
+{
+  "actual_end_utc": "2026-12-25T22:32:59Z",
+  "actual_nodes": 944374691,
+  "actual_session_exit": 0,
+  "actual_start_utc": "2026-12-25T22:29:07Z",
+  "cells": {
+    "train|endgame|black": 500,
+    "train|endgame|white": 500,
+    "train|middlegame|black": 1000,
+    "train|middlegame|white": 1000,
+    "train|opening|black": 500,
+    "train|opening|white": 500,
+    "validation|endgame|black": 125,
+    "validation|endgame|white": 125,
+    "validation|middlegame|black": 250,
+    "validation|middlegame|white": 250,
+    "validation|opening|black": 125,
+    "validation|opening|white": 125
+  },
+  "champion_approved": false,
+  "contains_raw_game_or_row_maps": false,
+  "contract_sha256": "a49cee5b847e92ffda0dda5fff601b3c72318c30c174956d725aaa2bb711007c",
+  "coordinator_terminal_receipt_sha256": "7c52c8225f42e875c14110ea111890dc46e4c577ddc88ed1b6556c7c455f8c18",
+  "counts": {
+    "train": 4000,
+    "validation": 1000
+  },
+  "exclusive_verification_lease": "DOT-E100-SPECIAL-INDEPENDENT-20261225T2229Z",
+  "failed_quotas": [
+    "train:legal_ep",
+    "train:halfmove50",
+    "train:promo",
+    "train:pawnonly",
+    "validation:repetition2",
+    "validation:halfmove50",
+    "validation:promo",
+    "validation:pawnonly"
+  ],
+  "game_counts": {
+    "censored": 102,
+    "complete": 1323,
+    "opening_rejected": 3805,
+    "test_overlap": 770
+  },
+  "global_historical_clearance": false,
+  "independent_full_receipt_sha256": "8ed704a8ffa57456f5902b0f0a77a3379d7305e12271897c15a747bb2c53d739",
+  "independent_holdout_suffix_keys": 1152,
+  "independent_jobs_suffix_keys": 18000,
+  "independent_legal_plies": 404099,
+  "independent_normal_raw_games": 18000,
+  "independent_normal_raw_plies": 1225321,
+  "independent_normal_receipt_sha256": "03fba88c65f6aeee8a4bdaca20ceef551659709268b41230bd729373fdacaa23",
+  "independent_normal_whole_path_keys": 1010956,
+  "independent_refreeze_proof_sha256": "8081faba1c9adfeb0ce5ba809b6a1ce657ca947e57bf87a6173399cda29d862a",
+  "independent_replay": true,
+  "labels_authorized": false,
+  "production_approved": false,
+  "quota_minima": {
+    "forcing2": 0.5,
+    "halfmove50": 0.03,
+    "legal_ep": 0.002,
+    "passed_pawn": 0.2,
+    "pawnonly": 0.01,
+    "promo": 0.03,
+    "reciprocal_rook": 0.05,
+    "repetition2": 0.02
+  },
+  "raw_batch_count": 188,
+  "result": "INDEPENDENT_VERIFICATION_PASS_OF_STRICT_SOURCE_GATE_BLOCK",
+  "schema": "AG07_E100_SPECIAL_INDEPENDENT_AGGREGATE_V1",
+  "scope_limit": "Exact historical refreeze proof identified inputs and normal full paths, not all available historical raw game paths; next stricter differential prior-whole-path claim remains blocked pending separate coverage.",
+  "selection": {
+    "train": {
+      "quota_shortfalls": {
+        "halfmove50": 19,
+        "legal_ep": 1,
+        "pawnonly": 8,
+        "promo": 13
+      },
+      "representative": 3000,
+      "short_cells": {},
+      "supply": {
+        "forcing2": 27070,
+        "halfmove50": 489,
+        "legal_ep": 32,
+        "passed_pawn": 20509,
+        "pawnonly": 220,
+        "promo": 1180,
+        "reciprocal_rook": 26147,
+        "repetition2": 552
+      },
+      "targeted": 1000
+    },
+    "validation": {
+      "quota_shortfalls": {
+        "halfmove50": 4,
+        "pawnonly": 1,
+        "promo": 5,
+        "repetition2": 1
+      },
+      "representative": 750,
+      "short_cells": {},
+      "supply": {
+        "forcing2": 6983,
+        "halfmove50": 123,
+        "legal_ep": 13,
+        "passed_pawn": 5602,
+        "pawnonly": 41,
+        "promo": 327,
+        "reciprocal_rook": 6796,
+        "repetition2": 143
+      },
+      "targeted": 250
+    }
+  },
+  "source_artifact_count": 193,
+  "source_count_pass": true,
+  "source_only": true,
+  "source_report_sha256": "752cd098d0079fb30590c265f279e8ceb7987224325bd25615955dfd4af11451",
+  "source_rows_sha256": "0dfaf81d8db9f2ea9723e25ebfba29a0e2c678ebcb018aeb1ba94107dd653622",
+  "source_run": "AG05-FRESH-V3-SPECIAL-20261225T2050Z",
+  "stats": {
+    "train": {
+      "forcing2": 3039,
+      "halfmove50": 101,
+      "legal_ep": 7,
+      "passed_pawn": 2043,
+      "pawnonly": 32,
+      "promo": 107,
+      "reciprocal_rook": 3073,
+      "repetition2": 93
+    },
+    "validation": {
+      "forcing2": 768,
+      "halfmove50": 26,
+      "legal_ep": 2,
+      "passed_pawn": 539,
+      "pawnonly": 9,
+      "promo": 25,
+      "reciprocal_rook": 749,
+      "repetition2": 19
+    }
+  },
+  "status": "SOURCE_GATE_BLOCK",
+  "supply_sha256": "6afcea86f6721b23524e7824e299643f50d2b34816b3c5d95b258c8de3cc891f",
+  "training_authorized": false,
+  "verifier_log_sha256": "7630c98b8c0ee1b203b2a65e2e5e0e7f9cc01a1e39b095a7d8bb29ea7c75d53f",
+  "verifier_sha256": "acb1b71dbe7597a8b28b6402dd358431b0a6c95ad8002990faa4669b3c57edc6"
+}

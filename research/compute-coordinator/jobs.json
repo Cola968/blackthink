@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 19,
-  "updated_utc": "2026-12-25T11:58:10Z",
+  "revision": 20,
+  "updated_utc": "2026-12-25T12:00:35Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -580,7 +580,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "candidate_ref": "46d034e26abd55d5cb9bc61fc87293ffc8556acf",
@@ -594,18 +594,52 @@
       "private_only": true,
       "data_gate": "Own recovered Gen13 and previous technical fixtures only; no training or external transfer",
       "run_id": "BT-C-003 lease-1155Z",
-      "last_progress_utc": "2026-12-25T11:58:10Z",
+      "last_progress_utc": "2026-12-25T12:00:35Z",
       "checkpoints": [
         "Actual build session 92500 exit0 seven regression suites; candidate direct driver SHA c8d1262f695657827bf9da2745b12d660e77250140a5e662cef7ff8f8c551424",
         "Dot session 23767 actual running; observed 52 completed exact parity rows",
-        "Initial fixture precheck failed before candidate runs because static file 36 distinct game IDs; augmented pre-existing 704 technical cohort, same predeclared targets, no new data"
+        "Initial fixture precheck failed before candidate runs because static file 36 distinct game IDs; augmented pre-existing 704 technical cohort, same predeclared targets, no new data",
+        "21-member ZIP SHA02c2932cdeaccea9e38bc3c1c3f6e5bb815a4dc6be760169d3b97c3ffc4bea4e; 3/3 exact readbacks"
       ],
       "result_evidence": [
-        "#8046297107 composite MAX-B unrelated isolation; feature-results.csv DEFER_REAL_NNUE; candidate actual evaluator source SHA checked",
-        "Actual 7 fresh regressions passed, currently 52/108 parity rows observed"
+        "https://github.com/Cola968/blackthink/tree/2cc856681eb732009ca4dd3b5be69077181049e5/research/compute-coordinator/BT-C-003",
+        "#8065421127"
+      ],
+      "stop_evidence": "Actual build session 92500 exit0 seven suites; benchmark session 23767 exit0; 108 full parity, 24 actual Gen13 accumulator verifications, 48 exact 1M A/B+A/A matched CPU nanosecond timing",
+      "reservation": "Dot exclusive during timed benchmark; Claude B001 separate untouched",
+      "outcome": "Guard skipped91.25075% of 857525 pushes; CPU A/B -0.54%[-1.91,+0.88], AA -0.009%[-1.29,+1.26], Wall -0.87%[-2.65,+1.00]; no gain/adoption/Elo."
+    },
+    {
+      "id": "BT-A-009",
+      "task": "Owner requested priority QAT/export path audit of exact V10 and Claude trainer versions",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "trigger": "#8065201938",
+        "v10_pinned_train_sha256": "9124618d4aef50fb2e74b1912df9ebd114775e4d8b9f0b0c3e5777fe6c6e9505",
+        "v10_export_sha256": "67a866f29b597d46b31ee6644d28d1d4f9406b7d2a793845b2fd868f9927dde0",
+        "claude_restore_refs": [
+          "f4e06e25543043abf298c5b48f777d839c94b54e",
+          "94503db79c4634e67d8152d28a023be09a5fc1b4"
+        ],
+        "claude_train_blob": "50a1c8c5055e6b8c2bd34f3c3fe0bc00f65ed420",
+        "claude_export_blob": "c5be78f872336386fedd6ea45893185020f77e9f",
+        "plan": "Source AST comparison; extract actual pure NumPy export reference/functions, finite/round/tie/clip/bounds synthetic tests; independently implement BTDATA1 feature decoder via Python chess; 704 technical FENs x actual BNNs Gen13/B500s1/s2/deep80s1/s2 and own N7A A3; compare integer Python vs actual C++ static exact, grid pretrunc and accumulator saturation and weighted score MSE by material phase. Analytical STE/optimizer scales and actual prior export report metrics. No true float checkpoint reconstruction, no Torch claim if unavailable, no trainer change, no training or new transfer."
+      },
+      "budget": "single Dot CPU, source and read-only static eval/diagnosis; max 600s, 0 new search, no games/training",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Only previously local authorized own research BNNs and frozen technical cohort, no training, no internet transfer; genuine Float checkpoint diagnostics delegated by owner to Claude, not duplicated",
+      "run_id": "BT-A-009 lease-1200Z",
+      "last_progress_utc": "2026-12-25T12:00:35Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "#8065201938 owner priority, actual pinned source files f4e06e25 and 94503db7 identical Git blobs; #8065421127 provenance ambiguity flagged"
       ],
       "stop_evidence": null,
-      "reservation": "Dot exclusive during timed benchmark; Claude B001 separate untouched"
+      "reservation": "Dot exclusive during diagnostics, Claude B001 separate untouched"
     }
   ]
 }

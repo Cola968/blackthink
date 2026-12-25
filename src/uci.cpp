@@ -50,6 +50,7 @@ const std::vector<Tunable>& tunables() {
       {"CorrCont2", &SearchParams::corr_cont2, 0, 0, 1},
       {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},
       {"Singular", &SearchParams::singular, 1, 0, 1},
+      {"StrongSingular", &SearchParams::strong_singular, 0, 0, 1},
       {"IIR", &SearchParams::iir, 0, 0, 1},
       {"LMP", &SearchParams::lmp, 0, 0, 1},
       {"Razor", &SearchParams::razor, 0, 0, 1},

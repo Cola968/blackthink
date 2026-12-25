@@ -1,0 +1,19 @@
+{
+  "status": "TECHNICAL_SEED_NAMESPACE_ONLY_PENDING_ACTUAL_USE",
+  "old_range": [
+    244700000,
+    244999999
+  ],
+  "reserved_range": [
+    245100000,
+    245399999
+  ],
+  "old_sha256": "10813273c32f9be445e5f51335dd53d29cc4cf93ea911b9be3a4cd8ff57cac20",
+  "new_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+  "exact_range_only": true,
+  "out_of_range_negative_pass": true,
+  "upper_boundary_negative_pass": true,
+  "new_range_existing_local_shards": 0,
+  "no_training_authorization": true,
+  "note": "No new range production yet; continue v2 old block to exhaustion and check coordination/unique source manifest before use. Engine, params, filters, parity, static reserve, and package code unchanged."
+}

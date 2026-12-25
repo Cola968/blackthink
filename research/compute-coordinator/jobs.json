@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 154,
-  "updated_utc": "2026-12-25T23:34:30.083Z",
+  "revision": 155,
+  "updated_utc": "2026-12-25T23:38:10.274Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4334,15 +4334,49 @@
       "budget_eur": 0,
       "data_gate": "Separate numbered exact genuine raw addendum. Actual plan/runner independent static review, root lease, and separate independent terminal. No raw legal replay/source/labels/train/global.",
       "run_id": "E104_HASH_B5_NUMBERED_RAW_GAMES",
-      "last_progress_utc": "2026-12-25T23:34:30.083Z",
+      "last_progress_utc": "2026-12-25T23:38:10.274Z",
       "checkpoints": [
         "AG05 initial 2000 numbered per-game raw +384 hardware bench numbered games, exact 9 source dirs and pins, no game byte bodies read. B4 actual independent terminal now complete.",
-        "AG07 narrow static PASS exact scope 9 dirs, 24 static producer/config evidence docs exact. Actual producer lease31031122ae875b20f6b0a662a8819f6be7810b229d55b9b807e8b58b1d4ee5b4 and independent8790569a55604958f007ce9df4381985e47fc482733dddf5ab80ed0e55f54e0e."
+        "AG07 narrow static PASS exact scope 9 dirs, 24 static producer/config evidence docs exact. Actual producer lease31031122ae875b20f6b0a662a8819f6be7810b229d55b9b807e8b58b1d4ee5b4 and independent8790569a55604958f007ce9df4381985e47fc482733dddf5ab80ed0e55f54e0e.",
+        "Separate companion telemetry metadata review first actual EXIT1 missing nodes_sampled due sole fallback schema, then new explicit corrected lease and actual independent EXIT0 23:36:57Z receiptc30f1612330bc6f9695d21e152dc356d26fabd8c6fb2d7cad13c15a375484915,2384/2384 stats SHA/bytes657525B, native14 fields2383 +fallback6 fields index1938 raw retained,2000 old+384 new, ledger49e5c7e1…, support-only, no raw body/replay."
       ],
       "result_evidence": [
         "Actual producer exit0 23:33:13Z receipt1b6bc6e4b7c778f90050691c80f5df01891976e06a73b234c271fd06b9844e10,2384 refs20,143,653B/2096 prior+288 new, wall0.767s CPU0.549s. Independent AG07 actual exit0 23:34:10Z receipt339cd764d45a6f1efc14f1acd73756c7b981cda80e9c2e4331eeca86134c0ac2,2384/2384 file_digest, same scope/bytes, ledger05b920add31d84a35f57822b2fdefa49fa0e9c3b5e07d0e4167392285962cb3a, wall0.3923s."
       ],
       "stop_evidence": "Both actual exits0, leases released; no legal replay or role/global clearance.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-111",
+      "task": "E104 B6 finite early sample/linkage hash-only audit",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "paths": 11,
+        "bytes": 13009340,
+        "prior_pins": 11,
+        "new_hashes": 0,
+        "plan_sha256": "e9fb1836384aeab9a99ec58267a1bcad1c3ed8a4076794ddcb2f39af42a53f65",
+        "runner_sha256": "ce7f318cfee95ee64db4df5230946b9e575c4462809244556403e092f3ec61da",
+        "max_sec": 300,
+        "receipt_cap_bytes": 1048576,
+        "source_generation_authorized": false,
+        "raw_replay_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate 2 sampled files +6 existing label worker +3 support docs hash only; no source/label generation, replay, role/global clearance.",
+      "run_id": "E104_HASH_B6_EARLY_SAMPLE_LINKAGE",
+      "last_progress_utc": "2026-12-25T23:38:10.274Z",
+      "checkpoints": [
+        "AG07 narrow static PASS exact scope,11 existing SHA pins,4 exact producer metadata refs. Root separate actual lease52591f2fcffbca1793db0950d344c4aca056aa56a855d0dddbb87b61e3ca7e89."
+      ],
+      "result_evidence": [
+        "Actual B6 producer EXIT0 23:37:47Z receipt8c2174047c884e5a256d2e5524ea6c53634a0e5048389731feda18589231637a,11 refs13009340B all11 prior pins matched,0.054s CPU0.051s; independent terminal pending."
+      ],
+      "stop_evidence": "Producer EXIT0, no active producer; independent review pending.",
       "private_only": true
     }
   ]

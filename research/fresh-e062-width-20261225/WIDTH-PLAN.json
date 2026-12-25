@@ -1,0 +1,61 @@
+{
+  "batch": 128,
+  "champion_approved": false,
+  "common_stop": "At milestone12 or16 stop only if all six arms val_loss >= value two milestones back (shared epoch); otherwise16. Select last exact common milestone; no match data used.",
+  "engine": "ff341b49ecd0dc217660427c080728639f8fb0492476b67ce81de584886eb838",
+  "epochs": 16,
+  "gate": "6f84457a69642d58bf7f2a8abf437f30c608bf2a364a8b971cdbe0c282653bf4",
+  "lr": 5e-05,
+  "lr_final_ratio": 0.1,
+  "milestones": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "neutral": {
+    "1024": {
+      "exact_integer_and_engine_parity": 16,
+      "sha256": "eb2bdc96f7167d25caa12b4eebf5378d17b7ff00ef9fdbc249a946fe8daa7102",
+      "width": 1024
+    },
+    "512": {
+      "exact_integer_and_engine_parity": 16,
+      "sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+      "width": 512
+    },
+    "768": {
+      "exact_integer_and_engine_parity": 16,
+      "sha256": "c0d66feb1e600f1db2d6283e25607148c4999f946453236ae15ae72cf52c2c1f",
+      "width": 768
+    }
+  },
+  "opening_plan": "6fb7f480abadcc837807df175946299eff9d796eea065cedfdf4ae7bd622d447",
+  "owner": [
+    "#8073358449",
+    "#8073631174"
+  ],
+  "pack": "c83e5df96b5418b421e5dfb499f5238ba859e5ec4ee328459f595d072e583234",
+  "planned_steps": 368,
+  "planned_visits": 47104,
+  "production_gate_approved": false,
+  "qat": true,
+  "scope": "E062 FRESH ONLY A3 width variable; N7-A recovered exact own H512 start, not AVG3; no production",
+  "seeds": [
+    79,
+    83
+  ],
+  "source_commit": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
+  "unknown_historical_overlap": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "wdl_lambda": 0,
+  "widths": [
+    512,
+    768,
+    1024
+  ]
+}

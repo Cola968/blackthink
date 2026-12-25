@@ -1,0 +1,41 @@
+{
+  "scope": "Independent A3 H512/H768/H1024 width-only research, new disjoint openings versus prior E050/E051/E058 and available known; no protected tests or official claims",
+  "node_pairs": 128,
+  "time_pairs": 64,
+  "all_suffix_unique": 576,
+  "known_overlap": 0,
+  "known_union": 19589882,
+  "known_lists": {
+    "kaggle-partial-holdout/tierA-positions.u64": "aa570a3fcead1bb4e840c22bc51b206ea96760f83a545959d202ddbd9791f1cd",
+    "kaggle-partial-holdout/tierB-positions.u64": "0025f1363cdf438bdc59ae8429572ce80eecfb11824d92db676a89f03613bfd8",
+    "gen17-night/day25-crosscloud/claude-1114/available-claude-union-v4.u64": "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f",
+    "gen17-night/static-tech-fresh-20261225/full-path-digests.u64": "5aaf9dca2cea2ec742a07c3b606a3ce9b46a4d7a97c0bc8f7a9f09eb27e567a4",
+    "gen17-night/day25-crosscloud/claude-0932/realized40k-ordered.u64": "c87cb585d5ca93acaebe221c995f0b4c292b60f70dac19adf92420da5ae4b273",
+    "day25-expansion/normbig-clean-crosscheck/d20full-clean-keys.part1of3.u64": "f60570495366d304b5ae3315d70f945e4a394b65a51be6745de4fb389f9cb3be",
+    "day25-expansion/normbig-clean-crosscheck/d20full-clean-keys.part2of3.u64": "2cbde76624a3cbe8df692c8c320df44ef786eb4a092ba9ad99faa09fe63b5035",
+    "day25-expansion/normbig-clean-crosscheck/d20full-clean-keys.part3of3.u64": "449e119e505c2a4b4b6579a4076fd65af8b8d9e99db5e72f29e5710e6a34948b"
+  },
+  "local_prior_keys": 604573,
+  "local_prior_sha256": "50e90fd0ff7a8c4eb8d11876279728d895d891f2992e8f16b8ed92ca35d8d377",
+  "previous_played_hashes": {
+    "day25-expansion/fresh-pilot/RESEARCH-ONLY-E058-SCREEN/seed79-output2x-vs-Gen13/ACTUAL.pgn": "cfab503428a634c427fe0ea3c4ba5f5d530df94981889d2cc307bc307b7edf3d",
+    "day25-expansion/fresh-pilot/RESEARCH-ONLY-E058-SCREEN/seed79-output2x-vs-uniform/ACTUAL.pgn": "f6fd0a1fa107928418944e4219d865f9daf91d5df60f66c0a12f792badaa6562",
+    "day25-expansion/fresh-pilot/RESEARCH-ONLY-E058-SCREEN/seed83-output2x-vs-Gen13/ACTUAL.pgn": "3a2b89196d47766427bdcfdd593f41f858d97184af3351eab252b10d83ba083e",
+    "day25-expansion/fresh-pilot/RESEARCH-ONLY-E058-SCREEN/seed83-output2x-vs-uniform/ACTUAL.pgn": "7daeb02414c5edd739311d68ca00ac59a710dafe680795e3f9669e3db454140d",
+    "day25-expansion/fresh-pilot/node-screen-openings.jsonl": "6c535eb317c63d7041d27e50f7e9ab8c5b1ff5671fa69d91f5661ea3dfe4a906",
+    "day25-expansion/fresh-pilot/time-confirm-openings.jsonl": "52c2edf7fc55cda7df74d895f84fcf97bad256c253ac0a87973113e98bf01a09"
+  },
+  "rejected": 2,
+  "opening_sha256": {
+    "node-screen": "507a887a7694dcb34d94386804d03643a4f7bfb72926f95eb6d3de0f383e0ab6",
+    "time-confirm": "e6be368a8e553b7efb7722136cf7cab61f2abaa967bbe082178969b2a1eb2a33"
+  },
+  "unknown_historical_overlap": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "production_approved": false,
+  "champion_approved": false
+}

@@ -1,0 +1,24 @@
+{
+  "engine": "ff341b49ecd0dc217660427c080728639f8fb0492476b67ce81de584886eb838",
+  "init_pt": "e2ed0599c390e8dd53119398058ef1c08a2fd0f1ad10b55a228516be3cbc4375",
+  "neutral": {
+    "1024": {
+      "exact_integer_and_engine_parity": 16,
+      "sha256": "eb2bdc96f7167d25caa12b4eebf5378d17b7ff00ef9fdbc249a946fe8daa7102",
+      "width": 1024
+    },
+    "512": {
+      "exact_integer_and_engine_parity": 16,
+      "sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+      "width": 512
+    },
+    "768": {
+      "exact_integer_and_engine_parity": 16,
+      "sha256": "c0d66feb1e600f1db2d6283e25607148c4999f946453236ae15ae72cf52c2c1f",
+      "width": 768
+    }
+  },
+  "scope": "Fresh research only; actual own recovered N7-A; no Champion",
+  "source": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+  "source_not_avg3": true
+}

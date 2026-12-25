@@ -1,0 +1,149 @@
+{
+  "scope": "Independent actual remote Codespaces technical speed screen; raw timings transcribed directly from agent observed remote output; no local raw artifact download, no official strength or integration claim",
+  "run_id": "CS-DENSE-20261225",
+  "host": "codespaces-41ae6c",
+  "pid": 1191,
+  "cpu": "Intel Xeon Platinum 8370C @2.80GHz; 2 visible",
+  "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "binary_A_sha256": "e577786473cc525d67ed60b07d5626eab896d8b4d7adeec78d2aa49371897ce2",
+  "binary_B_sha256": "c8b521eb20fc5a139b4052522001706d753742c0d184679cd8f2bcfe35c6893f",
+  "harness_sha256": "8174df80e9221fa8030a31b4fee2d26e98b43e3b74ffeec8dd948559f0ef9f87",
+  "remote_raw_sha256": "8fe432634b766b3e7a13326c35599032dc84dc5cee5b3eeee74b314250f98ec2",
+  "remote_log_sha256": "b982172618f90518c3ed29a6f42e5391ac76f1bd5197809e6bedb52949b04577",
+  "actual_exit": 0,
+  "actual_searches": 36,
+  "actual_nodes": 36000000,
+  "full_parity_positions": 6,
+  "cpu_gain_median_percent": 2.847,
+  "wall_gain_median_percent": 3.347,
+  "cpu_max_AA_percent": 11.546,
+  "wall_max_AA_percent": 13.485,
+  "cpu_positive": 5,
+  "rows": [
+    {
+      "order": "ABBAAA",
+      "cpu_ns": [
+        711683595,
+        708536347,
+        678471622,
+        738633434,
+        694709449,
+        743547790
+      ],
+      "wall_ns": [
+        714039077,
+        710777865,
+        678534089,
+        750213866,
+        695089447,
+        750600795
+      ]
+    },
+    {
+      "order": "BAABAA",
+      "cpu_ns": [
+        798258261,
+        786742714,
+        870887032,
+        793323658,
+        860453316,
+        842601031
+      ],
+      "wall_ns": [
+        800549452,
+        786804900,
+        885715689,
+        818507242,
+        867552886,
+        848804249
+      ]
+    },
+    {
+      "order": "ABBAAA",
+      "cpu_ns": [
+        698338964,
+        704276520,
+        684482159,
+        725578287,
+        733227797,
+        764307557
+      ],
+      "wall_ns": [
+        698413134,
+        707811415,
+        684921800,
+        741573797,
+        740485012,
+        770592973
+      ]
+    },
+    {
+      "order": "BAABAA",
+      "cpu_ns": [
+        763220214,
+        747848608,
+        823113626,
+        760535550,
+        765484322,
+        853865109
+      ],
+      "wall_ns": [
+        765410440,
+        747919985,
+        848484576,
+        762585142,
+        765660171,
+        868908756
+      ]
+    },
+    {
+      "order": "ABBAAA",
+      "cpu_ns": [
+        663779509,
+        641019551,
+        629610019,
+        639826123,
+        689877427,
+        651353140
+      ],
+      "wall_ns": [
+        666265455,
+        644994960,
+        629685951,
+        639975649,
+        706032867,
+        651706300
+      ]
+    },
+    {
+      "order": "BAABAA",
+      "cpu_ns": [
+        936311070,
+        834516483,
+        887441715,
+        850101516,
+        837322877,
+        897416041
+      ],
+      "wall_ns": [
+        959088580,
+        872085098,
+        910787124,
+        854948520,
+        837429247,
+        909262272
+      ]
+    }
+  ],
+  "stop_utc": "2026-12-25T19:09:34Z",
+  "status": "Shutdown",
+  "pending": false,
+  "billing_observed": {
+    "compute_h": 1.46635,
+    "storage_gb_month": 0.905626917,
+    "net_usd": 0,
+    "fully_discounted": true
+  },
+  "decision": "Directional only; A/A noise exceeds candidate; no adoption"
+}

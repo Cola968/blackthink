@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 17,
-  "updated_utc": "2026-12-25T11:54:20Z",
+  "revision": 18,
+  "updated_utc": "2026-12-25T11:55:45Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -573,6 +573,34 @@
       "stop_evidence": "Actual factorial session 64165 exit0; attribution session 99010 exit0; 22528 static evals, exact 2816 endpoints and 1408 additive Shapley identities; 5/5 private result readbacks",
       "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched",
       "outcome": "B500 affine slope increase ~93% L0w/L0b; +27cp STM offset ~69% L1w. Both seeds near identical, material-specific offsets; no Elo or training."
+    },
+    {
+      "id": "BT-C-003",
+      "task": "Isolated actual Gen13 NNUE push bucket guard speed plus exact parity; existing experiment never independently timed with strong NNUE",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "candidate_ref": "46d034e26abd55d5cb9bc61fc87293ffc8556acf",
+        "candidate_evaluator_sha256": "089680861bef3ae8fea7a56bf149673c40b2dbd62f565f94b01dfd459e57713a",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "strategy": "One changed evaluator.cpp, same pinned MAX library all other objects. 7 regression suites, 100 matched fixed100k parity (including legal EP/rights/promo/mirror if present), 24 DiagVerifyAcc fixtures. Preflight baseline only 1M nodes, select first16 each phase of deterministic fresh technical panel exact completed nodes; record exclusions. Direct Search::run internally CLOCK_PROCESS_CPUTIME_ID + wall, no jiffy issue. 48 paired AB and AA fixed1M, deterministic alternating order; single pinned CPU, no competitor load. No Elo if speed unconfirmed.",
+        "prior": "46d034e synthetic regression only; composite MAX-B timed not isolated, no claim of benefit; avoids repeating C001/C002"
+      },
+      "budget": "single pinned CPU, 480s hard timeout, no new game generation or training; candidate speed benchmark then separately decide evidence",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Own recovered Gen13 and previous technical fixtures only; no training or external transfer",
+      "run_id": "BT-C-003 lease-1155Z",
+      "last_progress_utc": "2026-12-25T11:55:45Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "#8046297107 composite MAX-B unrelated isolation; feature-results.csv DEFER_REAL_NNUE; candidate actual evaluator source SHA checked"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during timed benchmark; Claude B001 separate untouched"
     }
   ]
 }

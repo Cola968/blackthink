@@ -1,0 +1,32 @@
+{
+  "scope": "synthetic-only plan; no project data, training, or export",
+  "passed": 26,
+  "checks": [
+    "V3_NORMAL deterministic full bytes",
+    "V3_NORMAL fixed exposures",
+    "V3_NORMAL two seed common plan",
+    "V3_NORMAL synthetic cannot authorize real",
+    "E045_INDEPENDENT_SUBSET deterministic full bytes",
+    "E045_INDEPENDENT_SUBSET fixed exposures",
+    "E045_INDEPENDENT_SUBSET two seed common plan",
+    "E045_INDEPENDENT_SUBSET synthetic cannot authorize real",
+    "minimum full charge",
+    "insufficient train after floor",
+    "insufficient dev",
+    "gate reject source_run",
+    "gate reject independent_source_release",
+    "gate reject global_historical_clearance",
+    "gate reject labels_quality_pass",
+    "gate reject new_test_frozen",
+    "row reject source_scope",
+    "row reject source_run",
+    "row reject independently_released",
+    "row reject fresh",
+    "row reject protected",
+    "row reject actual_nodes",
+    "row reject canonical_id",
+    "row reject record_sha256",
+    "row reject game_index",
+    "test score forbidden"
+  ]
+}

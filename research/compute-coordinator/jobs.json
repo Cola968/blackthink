@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 122,
-  "updated_utc": "2026-12-25T20:50:08.364778+00:00",
+  "revision": 123,
+  "updated_utc": "2026-12-25T20:53:34.579410+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3535,12 +3535,14 @@
       "budget_eur": 0,
       "data_gate": "Actual source proof only; no label/research release until source+independent gate, no historical/Champion",
       "run_id": "DOT-E081-R2-REFREEZE-20261225T2046Z",
-      "last_progress_utc": "2026-12-25T20:49:08.719060+00:00",
+      "last_progress_utc": "2026-12-25T20:53:34.579410+00:00",
       "checkpoints": [
-        "Root actual session26264 since20:46:59Z exact R2 review SHA24205ff7e6821bf5fa3ae397a601b6ab93d639ba07a1e6075401d34182be4b0c; corrected verify-only private97a513ae1e6ac8b44b3874eb4528b2eb07fa5cc7 readback exact90fa2c20. Independent AG07 own actual session33222, 500 canonical parity checks, at20:49Z 21743 games2703815 plies. Proof pending. AG05 V3 wrapper private86bd1ec25b4ceb511bd9d1704dd956c50e5ff17f (3/3 tests), static review pass conditional actual proof; no generation."
+        "Root actual session26264 since20:46:59Z exact R2 review SHA24205ff7e6821bf5fa3ae397a601b6ab93d639ba07a1e6075401d34182be4b0c; corrected verify-only private97a513ae1e6ac8b44b3874eb4528b2eb07fa5cc7 readback exact90fa2c20. Independent AG07 own actual session33222, 500 canonical parity checks, at20:49Z 21743 games2703815 plies. Proof pending. AG05 V3 wrapper private86bd1ec25b4ceb511bd9d1704dd956c50e5ff17f (3/3 tests), static review pass conditional actual proof; no generation.",
+        "Independent actual full R2 audit exit0,304 exact refs,21743 games2703815 legal plies,646564 prior/1476154 test,17039141 whole u64,19589882 known union,500/500 canonical parity. Independent proof SHA8081faba1c9adfeb0ce5ba809b6a1ce657ca947e57bf87a6173399cda29d862a; root original actual session still active 20:53Z, no release until matching full proof. V3 separate parallel fixture 8 games/599 legal plies/1413543 nodes each actual non-timing parity; 559 canonical paths excluded in exact updated parallel driver SHA699c0d26..., independent static review pending. E045 0 released."
       ],
       "result_evidence": [
-        "Root pending R2-REFREEZE-PROOF.json, independent pending proof; E045 separate audit 0 released due unresolved membership and historic missing refs."
+        "Root pending R2-REFREEZE-PROOF.json, independent pending proof; E045 separate audit 0 released due unresolved membership and historic missing refs.",
+        "V3 private b472cb2f05da3189297376ba559c2cd5c20ac43e; label chain af53e944...; H512 first-charge ca64cb57...; E045 actual aggregate c58465b3..."
       ],
       "stop_evidence": null,
       "private_only": true
@@ -3551,7 +3553,7 @@
       "owner": "Ram/BT-AG04",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "E079 unrelated baseline compiler test-only STL preinclude, E080 temporary expired; new strict fail-fast reconstruction exact private assets/checksum before build, same test-only preinclude REF/OFF/ON, complete regression, exact searches before crossed A/A. No training/production, no new transfer, hard paid zero blocked, stop by21:05Z."
       },
@@ -3559,14 +3561,16 @@
       "budget_eur": 0,
       "data_gate": "Technical no new/raw/protected data, no production or Champion",
       "run_id": "CS-AG04-FT-COMPACT-E082-20261225",
-      "last_progress_utc": "2026-12-25T20:50:08.364778+00:00",
+      "last_progress_utc": "2026-12-25T20:53:34.579410+00:00",
       "checkpoints": [
-        "AG09 actual 20:48Z provider stopped, 2core8GB32GB, included usage $0.41 net$0 and hard$0.00 usage blocked. E082 actual resumed existing host codespaces-41ae6c shell PID1697 at20:49:57Z; clean workspace and three pinned commits present; fresh isolated /tmp reconstruction and SHA before build."
+        "AG09 actual 20:48Z provider stopped, 2core8GB32GB, included usage $0.41 net$0 and hard$0.00 usage blocked. E082 actual resumed existing host codespaces-41ae6c shell PID1697 at20:49:57Z; clean workspace and three pinned commits present; fresh isolated /tmp reconstruction and SHA before build.",
+        "Actual isolated fresh reconstruction 4 pinned SHA, exact test-only portability preinclude, full baseline build PASS. CTest 11 passed, SEE ModuleNotFoundError chess, NNUE ongoing terminated after gate failure. No candidate OFF/ON/timing."
       ],
       "result_evidence": [
-        "Prior patch6f8ef1d66582866d9bba613cc9911b1514d9e1b7, previous unrelated blockers16829dad3.../9502bbf...; no current parity/speed result."
+        "Prior patch6f8ef1d66582866d9bba613cc9911b1514d9e1b7, previous unrelated blockers16829dad3.../9502bbf...; no current parity/speed result.",
+        "Private actual receipt cf36ea41b5377d7f9ac788392ebd210ee5aabe3d byte readback a8998e013a74e8dca95179bc5b657a53aeda703d"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual exact PGID2335 and PIDs2324/2335/2336/3170 gone20:51:56Z, Git clean, provider refresh explicitly Codespace stopped, net$0 with hard$0 usage blocked. No retry tonight.",
       "private_only": true
     }
   ]

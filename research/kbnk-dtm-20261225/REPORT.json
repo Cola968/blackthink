@@ -1,0 +1,62 @@
+{
+  "scope": "exact self-generated 4-piece KBNK DTM oracle, theoretical technical fixtures not Elo or training; 50-move counter initially zero",
+  "groups": {
+    "BN-0-10000": {
+      "positions": 36,
+      "optimal": 13,
+      "draw_moves": 0,
+      "mean_delay": 5.722222222222222,
+      "max_delay": 32,
+      "actual_nodes": 360000,
+      "mate_reported": 1
+    },
+    "BN-0-100000": {
+      "positions": 36,
+      "optimal": 17,
+      "draw_moves": 0,
+      "mean_delay": 3.2222222222222223,
+      "max_delay": 30,
+      "actual_nodes": 3600000,
+      "mate_reported": 4
+    },
+    "BN-0-400000": {
+      "positions": 36,
+      "optimal": 20,
+      "draw_moves": 0,
+      "mean_delay": 2.2777777777777777,
+      "max_delay": 20,
+      "actual_nodes": 14400000,
+      "mate_reported": 6
+    },
+    "BN-1-10000": {
+      "positions": 36,
+      "optimal": 34,
+      "draw_moves": 0,
+      "mean_delay": 0.3888888888888889,
+      "max_delay": 12,
+      "actual_nodes": 360000,
+      "mate_reported": 3
+    },
+    "BN-1-100000": {
+      "positions": 36,
+      "optimal": 32,
+      "draw_moves": 0,
+      "mean_delay": 0.5,
+      "max_delay": 12,
+      "actual_nodes": 3600000,
+      "mate_reported": 5
+    },
+    "BN-1-400000": {
+      "positions": 36,
+      "optimal": 32,
+      "draw_moves": 0,
+      "mean_delay": 0.5,
+      "max_delay": 12,
+      "actual_nodes": 14400000,
+      "mate_reported": 8
+    }
+  },
+  "positions": 72,
+  "searches": 216,
+  "oracle_sha256": "43fb797f09ed6afa20b112c921f0a17269360ef4e34f9438008e63b157286e1a"
+}

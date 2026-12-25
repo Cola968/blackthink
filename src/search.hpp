@@ -114,6 +114,7 @@ struct SearchParams {
   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
   int tt_eval = 0;       // 1: a non-mate hash score with a bound pointing beyond the static eval replaces it for pruning decisions (TT layout unchanged, score only)
   int improving_fallback = 0; // 1: improving compares with the node four plies back when the node two plies back was in check
+  int qexist_reuse = 0; // research default off: legal tactical list proves noncheck existence, never skips terminal check
   int qstale_lazy = 0;  // 1: quiescence skips the per-node stalemate probe while the side to move still has non-pawn material
   int tm_stop_pct = 50;  // TMStopPct: an iteration is not started once elapsed >= soft * pct/100 * scale (50 = RC1 behaviour, i.e. half of the soft budget)
   int tm_mtg = 30;       // TMMtg: assumed moves to go without movestogo (30 = RC1)

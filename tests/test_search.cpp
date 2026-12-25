@@ -53,6 +53,11 @@ static bool keys_consistent(Position& p, int depth) {
 // Test access is intentionally confined to the test translation unit.
 namespace bt {
 struct SearchTestAccess {
+  static bool qexist_edge(const std::string& fen,bool enabled,bool legacy_lazy,bool seed_tt,int alpha,int beta,int& score,std::uint64_t& nodes) {
+    Search s; if(!s.pos_.set_fen(fen))return false; s.ev_.reset(s.pos_); s.keys_.push_back(s.pos_.key());s.root_index_=0; s.stop=false; s.params.qexist_reuse=enabled;s.params.qstale_lazy=legacy_lazy;
+    if(seed_tt)s.tt.store(s.pos_.key(),std::uint8_t(s.pos_.halfmove),Move(),1234,0,BOUND_EXACT);
+    score=s.qsearch(alpha,beta,1,-1);nodes=s.nodes_;return !s.stop;
+  }
   static bool max_ply_terminal(const std::string& fen, bool qsearch, int& score) {
     Search s;
     if (!s.pos_.set_fen(fen)) return false;
@@ -351,6 +356,17 @@ struct SearchTestAccess {
 
 int main() {
   const std::string terminal_mate_100 = "7k/6Q1/5K2/8/8/8/8/8 b - - 100 1";
+  {
+    const std::string fens[]={"R5nk/5K2/6Q1/8/8/8/8/8 b - - 0 1","7k/5Q2/6K1/8/8/8/8/8 b - - 0 1","7k/6Q1/6K1/8/8/8/8/8 b - - 100 1","8/8/8/8/8/2k5/5R2/2K5 w - - 100 1","4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1","4k3/8/8/8/8/8/5R2/4K3 w - - 0 1"};
+    int cases=0;for(int f=0;f<6;++f)for(int lazy=0;lazy<2;++lazy)for(int seeded=0;seeded<2;++seeded)for(int window=0;window<2;++window){
+      int alpha=window?-10001:-VALUE_INF,beta=window?-10000:VALUE_INF,a=0,b=0;std::uint64_t na=0,nb=0;
+      bool ok=SearchTestAccess::qexist_edge(fens[f],false,lazy,seeded,alpha,beta,a,na)&&SearchTestAccess::qexist_edge(fens[f],true,lazy,seeded,alpha,beta,b,nb);
+      check(ok && a==b && na==nb,"QExistReuse exact parity including seeded TT/stalemate/mate/rule50/quiet-only/tactical");
+      if(!lazy && f<2)check(b==0,"QExistReuse retains stalemate even with seed TT and standpat cutoff");
+      if(f==2)check(b==-VALUE_MATE+1,"QExistReuse retains mate precedence at rule50");
+      if(f==3)check(b==0,"QExistReuse retains rule50 draw");++cases;
+    }std::printf("QExistReuse edge cases=%d\n",cases);
+  }
   const std::string terminal_stalemate = "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1";
   const std::string nonterminal_100 = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 100 51";
   for (bool qsearch : {false, true}) {

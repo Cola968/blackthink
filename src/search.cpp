@@ -9,6 +9,12 @@
 #include "see.hpp"
 
 namespace bt {
+#ifndef BT_RESEARCH_QEXIST_DIAG
+#define BT_RESEARCH_QEXIST_DIAG 0
+#endif
+static constexpr bool qexist_diag=BT_RESEARCH_QEXIST_DIAG!=0;
+thread_local std::uint64_t diag_qexist_skip=0,diag_qexist_tt=0,diag_qexist_stand=0,diag_qexist_empty=0,diag_qexist_terminal=0;
+
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -311,10 +317,12 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   }
 
   MoveList all;
+  // Preserve legacy QStaleLazy semantics by never combining the two modes.
+  const bool defer_exists = params.qexist_reuse && !in_check && !params.qstale_lazy;
   if (in_check) {
     generate_legal(pos_, all, in_check);
     if (all.n == 0) return -VALUE_MATE + ply;
-  } else if (!(params.qstale_lazy && pos_.has_non_pawn_material(pos_.side)) && !has_legal_move(pos_, in_check)) return 0;
+  } else if (!defer_exists && !(params.qstale_lazy && pos_.has_non_pawn_material(pos_.side)) && !has_legal_move(pos_, in_check)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
 
   TTEntry e;
@@ -323,8 +331,10 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     tt_move = e.tt_move();
     int ts = score_from_tt(e.score, ply);
     if ((pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
-        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
+        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))) {
+      if(defer_exists) { if constexpr(qexist_diag) ++diag_qexist_tt; if(!has_legal_move(pos_,in_check)) { if constexpr(qexist_diag) ++diag_qexist_terminal; return 0; } }
       return ts;
+    }
   }
   const int orig_alpha = alpha;
   Move best_move;
@@ -332,10 +342,19 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
   int best = -VALUE_INF;
   if (!in_check) {
     best = ev_.evaluate(pos_);  // stand pat
-    if (best >= beta) return best;
+    if (best >= beta) {
+      if(defer_exists) { if constexpr(qexist_diag) ++diag_qexist_stand; if(!has_legal_move(pos_,in_check)) { if constexpr(qexist_diag) ++diag_qexist_terminal; return 0; } }
+      return best;
+    }
     alpha = std::max(alpha, best);
   }
-  if (!in_check) generate_legal_tactical(pos_, all, in_check);
+  if (!in_check) {
+    generate_legal_tactical(pos_, all, in_check);
+    if(defer_exists) {
+      if(all.n>0) { if constexpr(qexist_diag) ++diag_qexist_skip; }
+      else { if constexpr(qexist_diag) ++diag_qexist_empty; if(!has_legal_move(pos_,in_check)) { if constexpr(qexist_diag) ++diag_qexist_terminal; return 0; } }
+    }
+  }
   // In check every evasion is searched; otherwise only captures and promotions.
   MoveList l;
   // N6: a capture that gives check can mate (static exchange ignores check evasion: after Nxe3+ with a discovered check the "recapture" is illegal),

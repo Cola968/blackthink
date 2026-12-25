@@ -1,0 +1,333 @@
+{
+  "scope": "real Gen13 exact 24\u00d71M candidate parity and diagnostic activation; no timing claim",
+  "nodes_each_arm": 24000000,
+  "cases": 24,
+  "counts_keys": [
+    "skip_exists",
+    "tt_check",
+    "standpat_check",
+    "empty_tactical_check",
+    "terminal"
+  ],
+  "counts": [
+    2961977,
+    1110603,
+    5464835,
+    673603,
+    131
+  ],
+  "rows": [
+    {
+      "id": 88,
+      "phase": "opening",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        303628,
+        35563,
+        333679,
+        5116,
+        0
+      ]
+    },
+    {
+      "id": 92,
+      "phase": "opening",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        173485,
+        32970,
+        268282,
+        9637,
+        0
+      ]
+    },
+    {
+      "id": 95,
+      "phase": "opening",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        179500,
+        30979,
+        215033,
+        10246,
+        0
+      ]
+    },
+    {
+      "id": 97,
+      "phase": "opening",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        163294,
+        38400,
+        266221,
+        6388,
+        0
+      ]
+    },
+    {
+      "id": 98,
+      "phase": "opening",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        181101,
+        34715,
+        294102,
+        9029,
+        0
+      ]
+    },
+    {
+      "id": 100,
+      "phase": "opening",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        161839,
+        26968,
+        280929,
+        3252,
+        0
+      ]
+    },
+    {
+      "id": 102,
+      "phase": "opening",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        248396,
+        39821,
+        234381,
+        14330,
+        0
+      ]
+    },
+    {
+      "id": 109,
+      "phase": "opening",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        167823,
+        24757,
+        274802,
+        9586,
+        0
+      ]
+    },
+    {
+      "id": 39,
+      "phase": "mid",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        182264,
+        38150,
+        210520,
+        10831,
+        0
+      ]
+    },
+    {
+      "id": 42,
+      "phase": "mid",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        125217,
+        32266,
+        243695,
+        21774,
+        0
+      ]
+    },
+    {
+      "id": 43,
+      "phase": "mid",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        125828,
+        67848,
+        191488,
+        26165,
+        0
+      ]
+    },
+    {
+      "id": 44,
+      "phase": "mid",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        124690,
+        40926,
+        198949,
+        33532,
+        0
+      ]
+    },
+    {
+      "id": 48,
+      "phase": "mid",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        160389,
+        29698,
+        291033,
+        18876,
+        0
+      ]
+    },
+    {
+      "id": 52,
+      "phase": "mid",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        147383,
+        34723,
+        246895,
+        2899,
+        0
+      ]
+    },
+    {
+      "id": 53,
+      "phase": "mid",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        151436,
+        35236,
+        212082,
+        49500,
+        0
+      ]
+    },
+    {
+      "id": 54,
+      "phase": "mid",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        80738,
+        59193,
+        168250,
+        64705,
+        0
+      ]
+    },
+    {
+      "id": 35,
+      "phase": "end",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        73249,
+        67939,
+        248365,
+        49360,
+        0
+      ]
+    },
+    {
+      "id": 36,
+      "phase": "end",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        36025,
+        90362,
+        198788,
+        53883,
+        8
+      ]
+    },
+    {
+      "id": 47,
+      "phase": "end",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        18456,
+        37820,
+        61362,
+        24093,
+        2
+      ]
+    },
+    {
+      "id": 49,
+      "phase": "end",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        6689,
+        33402,
+        58606,
+        22602,
+        11
+      ]
+    },
+    {
+      "id": 51,
+      "phase": "end",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        39809,
+        75980,
+        208922,
+        56099,
+        25
+      ]
+    },
+    {
+      "id": 56,
+      "phase": "end",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        57734,
+        45161,
+        161602,
+        36459,
+        27
+      ]
+    },
+    {
+      "id": 57,
+      "phase": "end",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        36845,
+        72464,
+        283382,
+        67576,
+        26
+      ]
+    },
+    {
+      "id": 58,
+      "phase": "end",
+      "off_parity": true,
+      "on_parity": true,
+      "counts": [
+        16159,
+        85262,
+        313467,
+        67665,
+        32
+      ]
+    }
+  ]
+}

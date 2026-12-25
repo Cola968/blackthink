@@ -1,0 +1,83 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -9,6 +9,12 @@
+ #include "see.hpp"
+ 
+ namespace bt {
++#ifndef BT_RESEARCH_QEXIST_DIAG
++#define BT_RESEARCH_QEXIST_DIAG 0
++#endif
++static constexpr bool qexist_diag=BT_RESEARCH_QEXIST_DIAG!=0;
++thread_local std::uint64_t diag_qexist_skip=0,diag_qexist_tt=0,diag_qexist_stand=0,diag_qexist_empty=0,diag_qexist_terminal=0;
++
+ 
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+@@ -311,10 +317,12 @@
+   }
+ 
+   MoveList all;
++  // Preserve legacy QStaleLazy semantics by never combining the two modes.
++  const bool defer_exists = params.qexist_reuse && !in_check && !params.qstale_lazy;
+   if (in_check) {
+     generate_legal(pos_, all, in_check);
+     if (all.n == 0) return -VALUE_MATE + ply;
+-  } else if (!(params.qstale_lazy && pos_.has_non_pawn_material(pos_.side)) && !has_legal_move(pos_, in_check)) return 0;
++  } else if (!defer_exists && !(params.qstale_lazy && pos_.has_non_pawn_material(pos_.side)) && !has_legal_move(pos_, in_check)) return 0;
+   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
+ 
+   TTEntry e;
+@@ -323,8 +331,10 @@
+     tt_move = e.tt_move();
+     int ts = score_from_tt(e.score, ply);
+     if ((pos_.halfmove == 0 || std::abs(ts) < VALUE_MATE_BOUND) &&
+-        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha)))
++        (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && ts >= beta) || (e.bound == BOUND_UPPER && ts <= alpha))) {
++      if(defer_exists) { if constexpr(qexist_diag) ++diag_qexist_tt; if(!has_legal_move(pos_,in_check)) { if constexpr(qexist_diag) ++diag_qexist_terminal; return 0; } }
+       return ts;
++    }
+   }
+   const int orig_alpha = alpha;
+   Move best_move;
+@@ -332,10 +342,19 @@
+   int best = -VALUE_INF;
+   if (!in_check) {
+     best = ev_.evaluate(pos_);  // stand pat
+-    if (best >= beta) return best;
++    if (best >= beta) {
++      if(defer_exists) { if constexpr(qexist_diag) ++diag_qexist_stand; if(!has_legal_move(pos_,in_check)) { if constexpr(qexist_diag) ++diag_qexist_terminal; return 0; } }
++      return best;
++    }
+     alpha = std::max(alpha, best);
+   }
+-  if (!in_check) generate_legal_tactical(pos_, all, in_check);
++  if (!in_check) {
++    generate_legal_tactical(pos_, all, in_check);
++    if(defer_exists) {
++      if(all.n>0) { if constexpr(qexist_diag) ++diag_qexist_skip; }
++      else { if constexpr(qexist_diag) ++diag_qexist_empty; if(!has_legal_move(pos_,in_check)) { if constexpr(qexist_diag) ++diag_qexist_terminal; return 0; } }
++    }
++  }
+   // In check every evasion is searched; otherwise only captures and promotions.
+   MoveList l;
+   // N6: a capture that gives check can mate (static exchange ignores check evasion: after Nxe3+ with a discovered check the "recapture" is illegal),
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -114,6 +114,7 @@
+   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
+   int tt_eval = 0;       // 1: a non-mate hash score with a bound pointing beyond the static eval replaces it for pruning decisions (TT layout unchanged, score only)
+   int improving_fallback = 0; // 1: improving compares with the node four plies back when the node two plies back was in check
++  int qexist_reuse = 0; // research default off: legal tactical list proves noncheck existence, never skips terminal check
+   int qstale_lazy = 0;  // 1: quiescence skips the per-node stalemate probe while the side to move still has non-pawn material
+   int tm_stop_pct = 50;  // TMStopPct: an iteration is not started once elapsed >= soft * pct/100 * scale (50 = RC1 behaviour, i.e. half of the soft budget)
+   int tm_mtg = 30;       // TMMtg: assumed moves to go without movestogo (30 = RC1)
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -64,6 +64,7 @@
+       {"NMPEvalR", &SearchParams::nmp_eval_r, 0, 0, 1000},
+       {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
+       {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},
++      {"QExistReuse", &SearchParams::qexist_reuse, 0, 0, 1},
+       {"QStaleLazy", &SearchParams::qstale_lazy, 0, 0, 1},
+       {"TTEval", &SearchParams::tt_eval, 0, 0, 2},
+       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},

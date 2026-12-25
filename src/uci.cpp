@@ -64,6 +64,7 @@ const std::vector<Tunable>& tunables() {
       {"NMPEvalR", &SearchParams::nmp_eval_r, 0, 0, 1000},
       {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
       {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},
+      {"QExistReuse", &SearchParams::qexist_reuse, 0, 0, 1},
       {"QStaleLazy", &SearchParams::qstale_lazy, 0, 0, 1},
       {"TTEval", &SearchParams::tt_eval, 0, 0, 2},
       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},

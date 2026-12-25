@@ -1,0 +1,93 @@
+{
+  "bucket_stats": {
+    "0": {
+      "centered_target_mean_prob": 0.558930757333216,
+      "n": 167,
+      "offset_cp": 4.112636780315555,
+      "original_static_mean_prob": 0.5589307573332158,
+      "original_teacher_mean_prob": 0.5604441180223765,
+      "raw_teacher_minus_static_cp": -162.5688622754491
+    },
+    "1": {
+      "centered_target_mean_prob": 0.5093994415669948,
+      "n": 489,
+      "offset_cp": 27.59105821491343,
+      "original_static_mean_prob": 0.5093994415669948,
+      "original_teacher_mean_prob": 0.5199936449827489,
+      "raw_teacher_minus_static_cp": -42.06543967280164
+    },
+    "2": {
+      "centered_target_mean_prob": 0.5026170699678635,
+      "n": 511,
+      "offset_cp": 73.27220141403382,
+      "original_static_mean_prob": 0.5026170699678635,
+      "original_teacher_mean_prob": 0.5372783381161544,
+      "raw_teacher_minus_static_cp": 58.68297455968689
+    },
+    "3": {
+      "centered_target_mean_prob": 0.4606738340834361,
+      "n": 318,
+      "offset_cp": 94.5602175679048,
+      "original_static_mean_prob": 0.4606738340834361,
+      "original_teacher_mean_prob": 0.507117379559537,
+      "raw_teacher_minus_static_cp": 129.79559748427673
+    },
+    "4": {
+      "centered_target_mean_prob": 0.4813173821538716,
+      "n": 369,
+      "offset_cp": 61.131518814731365,
+      "original_static_mean_prob": 0.4813173821538716,
+      "original_teacher_mean_prob": 0.5131035657462572,
+      "raw_teacher_minus_static_cp": 84.27371273712737
+    },
+    "5": {
+      "centered_target_mean_prob": 0.4570050505050732,
+      "n": 247,
+      "offset_cp": 125.23760174155501,
+      "original_static_mean_prob": 0.4570050505050731,
+      "original_teacher_mean_prob": 0.5253893177191509,
+      "raw_teacher_minus_static_cp": 174.7085020242915
+    },
+    "6": {
+      "centered_target_mean_prob": 0.476896900167704,
+      "n": 291,
+      "offset_cp": 69.28453236893168,
+      "original_static_mean_prob": 0.4768969001677039,
+      "original_teacher_mean_prob": 0.517037695399649,
+      "raw_teacher_minus_static_cp": 79.24398625429554
+    },
+    "7": {
+      "centered_target_mean_prob": 0.49327776619777314,
+      "n": 620,
+      "offset_cp": 24.855117967915568,
+      "original_static_mean_prob": 0.493277766197773,
+      "original_teacher_mean_prob": 0.5084310883854591,
+      "raw_teacher_minus_static_cp": 26.782258064516128
+    }
+  },
+  "champion_approved": false,
+  "fit_rule": "For each bucket with>=20 train rows bisection fixed \u00b1300cp to match mean sigmoid((teacher-offset)/400) to exact original Gen13 mean sigmoid(static/400), no slope; fit train only, freeze offsets; unchanged if <20.",
+  "gate_sha256": "6f84457a69642d58bf7f2a8abf437f30c608bf2a364a8b971cdbe0c282653bf4",
+  "init_checkpoint_sha256": "864a4da005f1c06396519f22e6cbaa62f48cb6e0744cc6c6ab987c6ebc23893a",
+  "offsets_cp": {
+    "0": 4.112636780315555,
+    "1": 27.59105821491343,
+    "2": 73.27220141403382,
+    "3": 94.5602175679048,
+    "4": 61.131518814731365,
+    "5": 125.23760174155501,
+    "6": 69.28453236893168,
+    "7": 24.855117967915568
+  },
+  "original_gen13_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "owner_fresh_gate": "#8073358449",
+  "pack_manifest_sha256": "c83e5df96b5418b421e5dfb499f5238ba859e5ec4ee328459f595d072e583234",
+  "production_gate_approved": false,
+  "scope": "Fresh research only, exact original Gen13 static probability anchor per material bucket, train set3012 only, no global affine scaling and not normbig, no dev fitting",
+  "unknown_historical_overlap": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ]
+}

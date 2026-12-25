@@ -1,0 +1,38 @@
+{
+  "E070_actual_label_gate_sha": "f2c741c5085365c2d9d2206b5a3d78cbe5556b629103ca00feddee88bf692d5b",
+  "arms": [
+    20000,
+    80000
+  ],
+  "batch": 128,
+  "champion_approved": false,
+  "engine_sha": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "epochs": 16,
+  "export_gate": "All 4 actual Q3 and16/16 C++ parity. Each 80k vs matched20k >=50/496 actual integer eval differences, >=1cp mean abs; actual deeper Gen13 200k reference proxy raw or within-bucket centered MAE nonworse both seeds and at least one improves .25cp in same metric. If pass, separate new paired20k-node screens vs actual Gen13 and matched20k, no previous paths or protected tests; time confirmation only consistent positive direction, no Champion.",
+  "exposures": 47104,
+  "init_sha": "864a4da005f1c06396519f22e6cbaa62f48cb6e0744cc6c6ab987c6ebc23893a",
+  "lr": 3e-05,
+  "lr_final_ratio": 0.1,
+  "matched_sha": "9d4efa6243594dfaedd9f982388a8fce059ff9f314563b75d26a021d2cbf9106",
+  "original_gen13": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "packs": {
+    "20000": "040f1ae5ddde858a26eb24790e54741b366bc2d5e524b3bfceba705ba49b58b0",
+    "80000": "e5f14c54fea5d9b60267939b05a348a581395e359eb32fc57ffdbe98781e9852"
+  },
+  "production_gate_approved": false,
+  "qat": true,
+  "scope": "E071 actual matched fresh-only label depth 20k/80k; exact same Gen13 init, original trainer and equal budget, two seeds and all 4 arms newly trained due 28 matched exclusions; WDL0, no old data or official claim.",
+  "seeds": [
+    79,
+    83
+  ],
+  "source_E050_gate_sha": "6f84457a69642d58bf7f2a8abf437f30c608bf2a364a8b971cdbe0c282653bf4",
+  "steps": 368,
+  "unknown_historical_overlap": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "wdl_lambda": 0
+}

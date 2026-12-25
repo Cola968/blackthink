@@ -1,0 +1,50 @@
+--- ../../gen17-pipeline-audit-20261225/tools/nnue_train.py	2026-12-25 02:37:36.000000000 +0100
++++ nnue_train_anchor.py	2026-12-25 20:27:44.158440469 +0100
+@@ -317,8 +317,13 @@
+     return out
+ 
+ 
++_BUCKET_ANCHOR_CP = None
+ def targets(d, lam):
+-    soft = torch.sigmoid(d["score"] / SCALE)
++    scores = d["score"]
++    if _BUCKET_ANCHOR_CP is not None:
++        shift = torch.tensor(_BUCKET_ANCHOR_CP, dtype=scores.dtype,device=scores.device)
++        scores = scores - shift[d["bucket"]]
++    soft = torch.sigmoid(scores / SCALE)
+     if lam == 0.0:
+         return soft
+     known = d["wdl"] != WDL_UNKNOWN
+@@ -480,9 +485,24 @@
+     out.mkdir(parents=True, exist_ok=True)
+     pack_manifest = sha256_file(Path(args.pack) / "manifest.json")
+     init_sha = sha256_file(args.init_checkpoint) if args.init_checkpoint else None
++    global _BUCKET_ANCHOR_CP
++    _BUCKET_ANCHOR_CP = None
++    anchor_sha = None
++    if args.bucket_anchor_receipt:
++        if args.arch not in (2,3) or args.bucket_scheme!=1 or args.wdl_lambda!=0 or not args.qat or args.residual or frozen_width or not init_sha:
++            raise SystemExit("bucket anchor requires non-residual king-bucket QAT, WDL0, explicit start")
++        receipt=json.loads(Path(args.bucket_anchor_receipt).read_text())
++        if receipt.get("pack_manifest_sha256")!=pack_manifest or receipt.get("init_checkpoint_sha256")!=init_sha or receipt.get("production_gate_approved") is not False or receipt.get("champion_approved") is not False:
++            raise SystemExit("anchor receipt pack/init/privacy mismatch")
++        offsets=receipt.get("offsets_cp",{})
++        if set(offsets)!=set(map(str,range(BUCKETS))) or any(not math.isfinite(float(x)) or abs(float(x))>300 for x in offsets.values()):
++            raise SystemExit("anchor receipt invalid bucket offsets")
++        _BUCKET_ANCHOR_CP = [float(offsets[str(i)]) for i in range(BUCKETS)]
++        anchor_sha=sha256_file(args.bucket_anchor_receipt)
+     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
+            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
+            "qat": args.qat,
++           **({"bucket_anchor_receipt_sha256": anchor_sha} if anchor_sha else {}),
+            **({"residual": True} if args.residual else {}),
+            **({"bucket_scheme": args.bucket_scheme} if args.arch in (2, 3) else {}),
+            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
+@@ -765,6 +785,7 @@
+     p.add_argument("--teacher-max-drift-cp", type=float, default=500, help="validation: maximum allowed single-position drift")
+     p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
+     p.add_argument("--wdl-lambda", type=float, default=None, help="game-result target weight; defaults to 0 for guarded residual, legacy .25 otherwise. Explicit .25 is a matched-experiment control.")
++    p.add_argument("--bucket-anchor-receipt",type=Path,help="research-only: frozen train-derived per-bucket target offsets, bound to exact pack/init; no raw pack rewrite")
+     p.add_argument("--seed", type=int, default=1)
+     p.add_argument("--device", default="cpu")
+     p.add_argument("--owner-approved-gpu", action="store_true", help="only after the owner's explicit go-ahead")

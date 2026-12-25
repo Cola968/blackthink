@@ -1,0 +1,8 @@
+{
+  "scope": "Synthetic-only exact default parity and actual distinct anchored target update; no project data or model",
+  "original_sha256": "9124618d4aef50fb2e74b1912df9ebd114775e4d8b9f0b0c3e5777fe6c6e9505",
+  "candidate_sha256": "5d58d74bb9a45d9d434b8b8512144c2dbfc38a8159a50e2a3cc8a87136c27ae9",
+  "default_model_optimizer_config_step_exact": true,
+  "actual_nondefault_different": true,
+  "resume4_exact_uninterrupted": true
+}

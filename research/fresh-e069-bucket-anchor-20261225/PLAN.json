@@ -1,0 +1,33 @@
+{
+  "anchor_receipt_sha": "34e7f7659d0ee9645d58969f9d193197c620283beb05c45207561ad7f3f108b3",
+  "batch": 128,
+  "champion_approved": false,
+  "engine_sha": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "epochs": 16,
+  "export_gate": "Both seeds real Q3/16 C++ parity, >=50/499 actual dev integer changes; centered 200k reference residual (subtract within-bucket mean purely diagnostic) MAE <=Gen13 both seeds and at least one improves .25cp, average centered MAE delta vs matched E051 <=0; no matched game before gate, new panel excludes all E062/E066 paths. No raw target MSE promotion.",
+  "exposures": 47104,
+  "gate_sha": "6f84457a69642d58bf7f2a8abf437f30c608bf2a364a8b971cdbe0c282653bf4",
+  "init_sha": "864a4da005f1c06396519f22e6cbaa62f48cb6e0744cc6c6ab987c6ebc23893a",
+  "lr": 3e-05,
+  "lr_final_ratio": 0.1,
+  "matched_control_sha": "d00b7b3dadadfb29b96f250b39d6964a43350a4f7b03c65a38c44aafab50a0d0",
+  "original_gen13": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "owner_fresh_gate": "#8073358449",
+  "pack_sha": "c83e5df96b5418b421e5dfb499f5238ba859e5ec4ee328459f595d072e583234",
+  "production_gate_approved": false,
+  "qat": true,
+  "scope": "E069 distinct fresh-only Gen13 A2 H512 training research, train-only bucket sigmoid probability mean anchored to exact original Gen13 static, not Claude normbig or global affine. Same E051 control and pack/weights/LR/order/seed/368 actual steps; only targets differ.",
+  "seeds": [
+    79,
+    83
+  ],
+  "steps": 368,
+  "synthetic_gate_sha": "11587a28a94c36e63eecff7c4a9fd2ba44eeefc0d25d105a6b2093a32b3c99fa",
+  "unknown_historical_overlap": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "wdl_lambda": 0
+}

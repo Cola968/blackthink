@@ -1,0 +1,20 @@
+{
+  "scope": "Research only portable E069 exact from original Gen13 BNN",
+  "original_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "recipes": [
+    {
+      "seed": 79,
+      "bnn_sha256": "29eab6087efff702728b07dc2d6f006830829762270cda06bdca73b8e339306f",
+      "delta": "seed79.xor.gz",
+      "delta_sha256": "b11214b6eaeb971d30a4d37b0c80563f0189821c186670b057f910e9c5a3d692",
+      "delta_bytes": 62669
+    },
+    {
+      "seed": 83,
+      "bnn_sha256": "4081e0e36759c3f3efe86a0f678419bd386e573c81607ff7998e38cb2a0d1515",
+      "delta": "seed83.xor.gz",
+      "delta_sha256": "20959ce98653cc28e43484162d78b1ca759b30571965f224bb625a0a3eac380d",
+      "delta_bytes": 62671
+    }
+  ]
+}

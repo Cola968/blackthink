@@ -1,0 +1,193 @@
+{
+  "audit_log_sha256": "3a675c8a9c1e08cd0b4bed352f89d7f7a9e294f6096a5e21205061b535260644",
+  "audit_script_sha256": "91e3b7fae332e53d1910ca2dc40767c5b61d450cfa4ad4139fa7a3cb2180309d",
+  "conclusion": "RESTORE Stockfish wording is a false universal metadata template; not independent evidence that the actual GEN17 own-teacher runs used SF. Actual raw producer provenance remains unverified. Existing part path alone can skip even missing source/engine/net or corrupt NPY; own_targets short non-final part silently misattaches subsequent labels with valid output SHA. Cannot infer this happened historically; require actual per-part lengths, source/order/index/engine/net/recipe/actual-node metadata+hashes, complete coverage and explicit matching before release.",
+  "engine_invocations": 0,
+  "job_id": "BT-A-017",
+  "new_train_authorized": false,
+  "scope": "Byte-pinned source audit; actual AST template and existing-part early return and actual target conversion executed only on synthetic invalid-chess sentinel arrays. No real labeling, engine, user dataset, training, or checkpoint access.",
+  "secure_template_hardcodes_stockfish_for_all_tags": true,
+  "secure_template_test_tags": [
+    "deep80-s1",
+    "deep80-s2",
+    "b500-lr3e5-s1",
+    "synthetic-unrelated-arm"
+  ],
+  "source_intended_provenance": {
+    "actual_historical_label_bytes_verified": false,
+    "legacy_night3": "SF19 in $G/w and $G/lab; calls same secure.py",
+    "night4": "Own Gen13 teacher for b20.btd and val20k; $G/e and $G/elite; calls same secure.py",
+    "night8": "Own Gen13 PGO teacher for d80.btd; reused d20 parts in d20s; $G/e; intended shared own validation",
+    "potential_by_design_mixed_binary_in_b20": "night4 first labels d20 parts0:5 with build-wide, then conditionally sets TE=speed/pgolto after repeats=True and reruns 0:25 with path-only skip; if both phases executed, old 5 parts retained and later parts may use PGO binary. Exact actual per-part binary hashes and label receipts required; no assertion it occurred."
+  },
+  "sources": {
+    "elite-b.json": {
+      "blob": "bf57c6563dc97276bf71c5dbcb34341080f79bc1",
+      "ref": "a645eb3c",
+      "sha256": "cecbe6bc891d68eaf9c807bc9780b226af8a476eac9cba1ab89d83839a9e89a9"
+    },
+    "night3.sh": {
+      "blob": "43c8e6dc747cc19e0bcf81314fbd888ae09fee29",
+      "ref": "a645eb3c",
+      "sha256": "2b79342a1ddc3ca5f4872aeb5a1807ab9844f981219e0099665911982c97e2d7"
+    },
+    "night4.sh": {
+      "blob": "adb5444f53c6e614e201a7219125ef5a393bb316",
+      "ref": "a645eb3c",
+      "sha256": "aff1a49d800575cd2fe9fb5fea5df86e913bb1bc72fed744f6e0d0d430e63a66"
+    },
+    "night8.sh": {
+      "blob": "a5ef89eca6f4c54488e330d43c8b044e611a8834",
+      "ref": "a645eb3c",
+      "sha256": "031cb067ee19a1576fbe978a5386c63ca2162e70cc25df22b0846d873b8a5976"
+    },
+    "own_label.py": {
+      "blob": "5c03dedca5f393558b84ae29a8996c8f8fd7d79e",
+      "ref": "a645eb3c",
+      "sha256": "897c072800b5896662d079e821c1d8205b5ccb567825d05ddfb86049b7c831a5"
+    },
+    "own_targets.py": {
+      "blob": "97dac0cd4b70d5bd390ef61ef1415d9b6f75ac56",
+      "ref": "a645eb3c",
+      "sha256": "be5c8f7956788090b8b1b85c12b65d03d6951587bbbea61dc13b68b156d001a9"
+    },
+    "secure.py": {
+      "blob": "dfb1f7e00c0d093521171c56ffbc2161ba99634b",
+      "matching_refs": [
+        "f4e06e25543043abf298c5b48f777d839c94b54e",
+        "94503db79c4634e67d8152d28a023be09a5fc1b4"
+      ],
+      "ref": "a645eb3c",
+      "sha256": "fcb64419853f31dd28f74ddb9a7b26cc09cab3f0f126805503d9c340e45024f5"
+    }
+  },
+  "stale_part_reuse": [
+    {
+      "case": "changed_engine",
+      "existing_part_silently_skipped": true,
+      "file_unchanged": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "case": "changed_net",
+      "existing_part_silently_skipped": true,
+      "file_unchanged": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "case": "changed_source",
+      "existing_part_silently_skipped": true,
+      "file_unchanged": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "case": "changed_nodes",
+      "existing_part_silently_skipped": true,
+      "file_unchanged": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "case": "changed_row_index",
+      "existing_part_silently_skipped": true,
+      "file_unchanged": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    {
+      "case": "corrupt_npy",
+      "existing_part_silently_skipped": true,
+      "file_unchanged": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ]
+    }
+  ],
+  "structural_helper": {
+    "actual_real_parts_checked": false,
+    "script_sha256": "e719c30bcf6d943d115741ab85982dd2676a59cc35343941aae840d700ccec6e",
+    "structural_only_no_producer_binding_or_training_release": true,
+    "test_log_sha256": "19ddd149a18c012caa87137a17441c7ec9925ce4ab2cabf9592c49e76cb85750",
+    "test_sha256": "1f39c1daab4bc11d0374adfe9e8f06e7e3f33e405f5871458d46ea67719d9464",
+    "tests_passed": 8
+  },
+  "synthetic_target_tests": [
+    {
+      "actual_part0_rows": 20000,
+      "exitcode": 0,
+      "expected_part0_rows": 20000,
+      "last_two_actual_row_ids": [
+        20000,
+        20001
+      ],
+      "last_two_intended_row_ids": [
+        20000,
+        20001
+      ],
+      "misattached_row_ids": 0,
+      "output_report_generated": true,
+      "output_rows": 20002,
+      "part1_rows": 2,
+      "reported_hash_matches_bytes": true,
+      "test": "synthetic_complete"
+    },
+    {
+      "actual_part0_rows": 1,
+      "exitcode": 0,
+      "expected_part0_rows": 20000,
+      "last_two_actual_row_ids": [
+        1,
+        2
+      ],
+      "last_two_intended_row_ids": [
+        20000,
+        20001
+      ],
+      "misattached_row_ids": 2,
+      "output_report_generated": true,
+      "output_rows": 3,
+      "part1_rows": 2,
+      "reported_hash_matches_bytes": true,
+      "test": "synthetic_short_first"
+    },
+    {
+      "actual_part0_rows": 1,
+      "exitcode": 0,
+      "expected_part0_rows": 20000,
+      "last_two_actual_row_ids": [
+        20000,
+        19999
+      ],
+      "last_two_intended_row_ids": [
+        1,
+        0
+      ],
+      "misattached_row_ids": 2,
+      "output_report_generated": true,
+      "output_rows": 3,
+      "part1_rows": 2,
+      "reported_hash_matches_bytes": true,
+      "test": "synthetic_short_first_indexed"
+    }
+  ]
+}

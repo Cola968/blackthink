@@ -1,0 +1,18 @@
+{
+  "scope": "synthetic bytes/score gate/storage only; no actual label, pack, model or train",
+  "passed": 12,
+  "checks": [
+    "paired bytes only cp differs",
+    "wrong ordered IDs",
+    "wrong game index",
+    "game split leak",
+    "nonlabel byte altered even if manifest and pair SHA mutated",
+    "both contrasts both seeds pass",
+    "matched control gate blocks comparator",
+    "Gen13 gate blocks",
+    "one seed cannot pass",
+    "incomplete fixed reference",
+    "full 4 arm floor budget includes preserved 1.125GiB reserve",
+    "fixed staged requirement monotonic"
+  ]
+}

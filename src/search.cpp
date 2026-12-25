@@ -700,6 +700,12 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       if (v < sbeta) ext = 1;
       else if (sbeta >= beta) return sbeta;  // multi-cut: even without the hash move the node fails high
     }
+    const bool cap_reduction_candidate = params.capture_lmr_safe && params.capt_hist && params.bad_capt_order == 2 &&
+        m.is_capture() && !m.is_promo() && m != tt_move && !pv_node && !has_excl && !excluded_line &&
+        ply > 0 && !in_check && ext == 0 && std::abs(alpha) < VALUE_MATE_BOUND &&
+        std::abs(best) < VALUE_MATE_BOUND &&
+        detail::capture_lmr_safe(true, true, depth, i, scores[j],
+          capt_hist_[moved][m.to()][m.flags() == EP_CAPTURE ? PAWN : type_of(pos_.piece_on(m.to()))]);
     stack_piece_[ply + 1] = moved;
     stack_to_[ply + 1] = m.to();
     Undo u;
@@ -711,7 +717,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     // Late move reductions: late quiet moves (well ordered after hash move, captures and
     // killers) are first searched at reduced depth; tactical moves are never reduced.
     int r = 0;
-    if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
+    const bool cap_reduction = cap_reduction_candidate && !gives_check &&
+        pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
+    if (cap_reduction) {
+      r = 1;
+    } else if (depth >= 3 && i >= (pv_node ? 3 : 2) && quiet && !killer && !in_check && !gives_check) {
       if (params.lmr_frac) {
         int r16 = lmr16_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 16 : 0);
         if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
@@ -729,6 +739,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
     // Apply shared post-calculation modifiers once, after either integer or fractional LMR.
     r = detail::finalize_lmr_reduction(r, params.threat_lmr, threat_move,
                                        params.guard_root_lmr, ply == 0, params.diag_no_lmr);
+    if (cap_reduction && r == 1) ++capture_lmr_safe_uses_;
     // Principal variation search: the first move gets the full window; later moves are
     // only proven worse with a null window and re-searched if they unexpectedly beat alpha.
     cutnode_[ply + 1] = pv_node ? false : !cutnode_[ply];

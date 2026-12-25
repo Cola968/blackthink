@@ -1,0 +1,4 @@
+# Exclusive timing verdict
+18-position profile: exact 54M visited; targeted pure arithmetic hoist correct but not confirmed faster.
+Predeclared 12 phase-balanced technical FENs (distinct from profile; each 1M exactly, ABBA plus AA controls; 72 searches). Root granted exclusive slot after other CPU jobs stopped; run exit0. Every result exact across 6 runs/FEN (depth, score, PV, legal best move, nodes, counters).
+CPU NPS median +1.706%, grouped bootstrap 95% CI [-2.385%, +3.711%]. Wall +1.472% [-2.649%, +3.441%]. Identical-baseline AA median absolute noise 4.190% CPU and 4.134% wall. The signal is smaller than observed A/A variability, CI crosses zero. No confirmed quality/speed gain, no Elo estimate, no replacement of baseline or timed Elo match. Archive only; retry only with dedicated stable hardware or new stronger mechanism.

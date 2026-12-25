@@ -4,7 +4,7 @@ Requires new coordinator-issued export lease and exact admitted source/label/pla
 from pathlib import Path
 import argparse,sys,json,datetime,os,tempfile
 from night_plan import sha,need,validate_contract,plan,GEN13,INIT,TRAINER,ENGINE,BATCH,SEEDS
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"e077-data-scale"))
+sys.path.insert(0,str(next(d for d in (Path(__file__).resolve().parents[1]/"e077-data-scale", Path(__file__).resolve().parents[1]/"E077-SCALE") if d.is_dir())))
 from bnn_adapter import load_tools,export_verified,EXPORTER,PACKER
 from run_night_train import check_live,verify_pack_meta
 def read(p):return json.loads(Path(p).read_text())
@@ -33,7 +33,7 @@ def main():
  need(read(q.run/"config.json")==cfg,"fixed final config differs")
  need((q.run/f'milestone-{P["milestone_step"]}.pt').is_file(),"required checkpoint milestone absent")
  fens=read(q.fens);need(isinstance(fens,list),"invalid FEN proof receipt")
- sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"e077-storage-guard"))
+ sys.path.insert(0,str(next(d for d in (Path(__file__).resolve().parents[1]/"e077-storage-guard", Path(__file__).resolve().parents[1]/"E077-STORAGE") if d.is_dir())))
  from checkpoint_store import Store
  cap=L["checkpoint_cap_bytes"];need(type(cap)is int and 40*1024**2<=cap<=96*1024**2,"invalid checkpoint cap")
  extra=L["other_reserved_bytes"];need(type(extra)is int and extra>=8*1024**2,"invalid log/engine/backup reserve")

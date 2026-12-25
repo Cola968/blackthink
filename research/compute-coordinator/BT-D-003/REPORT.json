@@ -1,0 +1,86 @@
+{
+  "actual_nodes_both_arms": 30720000,
+  "driver_sha256": "5e7c6453a970dbe675fa693f5312c7980f3c6920cd3c6ea8a84748abcd84fe63",
+  "driver_source_sha256": "e46d5141ccbc73f3d2f62c3646fa69e2c328a9f9b9f1feb576de179e834f0e3d",
+  "eligible_group_rows": {
+    "0": 561,
+    "1": 38157,
+    "2": 764872
+  },
+  "groups": {
+    "halfmove_80_98": {
+      "MAE_cp": 6.296875,
+      "abs_ge100": 0,
+      "abs_ge25": 12,
+      "can_claim_fifty": 0,
+      "can_claim_threefold": 11,
+      "cp_sign_diff": 0,
+      "history_legal": 128,
+      "max_cp": 72,
+      "mean_ci95": [
+        4.2578125,
+        8.515625
+      ],
+      "median_cp": 0.0,
+      "move_diff": 38,
+      "nohistory_legal": 128,
+      "origin_history_exact_match": 128,
+      "rep2": 15,
+      "rep3": 0,
+      "rows": 128,
+      "strict_pair": 128
+    },
+    "halfmove_ge99": {
+      "MAE_cp": 0.0,
+      "abs_ge100": 0,
+      "abs_ge25": 0,
+      "can_claim_fifty": 128,
+      "can_claim_threefold": 15,
+      "cp_sign_diff": 0,
+      "history_legal": 128,
+      "max_cp": 0,
+      "mean_ci95": [
+        0.0,
+        0.0
+      ],
+      "median_cp": 0.0,
+      "move_diff": 0,
+      "nohistory_legal": 128,
+      "origin_history_exact_match": 128,
+      "rep2": 22,
+      "rep3": 0,
+      "rows": 128,
+      "strict_pair": 128
+    },
+    "halfmove_lt10": {
+      "MAE_cp": 0.125,
+      "abs_ge100": 0,
+      "abs_ge25": 0,
+      "can_claim_fifty": 0,
+      "can_claim_threefold": 0,
+      "cp_sign_diff": 0,
+      "history_legal": 128,
+      "max_cp": 10,
+      "mean_ci95": [
+        0.0,
+        0.328125
+      ],
+      "median_cp": 0.0,
+      "move_diff": 1,
+      "nohistory_legal": 128,
+      "origin_history_exact_match": 128,
+      "rep2": 4,
+      "rep3": 0,
+      "rows": 128,
+      "strict_pair": 128
+    }
+  },
+  "job_id": "BT-D-003",
+  "legal_audit_sha256": "e6f62347d6c84d687ba1e6d471feb4846a7ce228acf3b4a678b163fbec5df4a4",
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "rows": 384,
+  "scope": "selected quarantined own endgames, true FEN and actual path, same driver/profile, only history argument differs (no reconstituted castling/EP effect); not independent Elo or new training",
+  "selection_digest_order_sha256": "9b01a02d37598011ecf1f8e3e59e064152ec466955454733fbf39a21ee8dbea3",
+  "source_manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
+  "training_authorized": false
+}

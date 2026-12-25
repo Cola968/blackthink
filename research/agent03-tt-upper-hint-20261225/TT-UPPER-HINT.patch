@@ -1,0 +1,74 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -75,6 +75,21 @@
+   return hit && entry_depth >= depth - 3 &&
+          (bound == BOUND_EXACT || bound == BOUND_UPPER) && tt_score < pc_beta;
+ }
++// A fail-low upper bound may carry a legal ordering hint, never a proven PV or score upgrade.
++constexpr bool tt_upper_hint_eligible(bool enabled, int ply, bool pv_node,
++                                     bool has_excl, bool excluded_line, Move old_hint) noexcept {
++  return enabled && ply > 0 && !pv_node && !has_excl && !excluded_line && old_hint == Move();
++}
++constexpr Move tt_upper_ordering_move(bool eligible, Bound bound, int score,
++                                     Move original, Move searched) noexcept {
++  return eligible && bound == BOUND_UPPER && score > -VALUE_MATE_BOUND &&
++         score < VALUE_MATE_BOUND && original == Move() ? searched : original;
++}
++constexpr Move tt_upper_searched_hint(bool eligible, int i, int reduction, Move m) noexcept {
++  // Reduced fail-low results are less useful ordering evidence. If that move
++  // became the highest returned score, do not resurrect an earlier inferior one.
++  return eligible && (i == 0 || reduction == 0) ? m : Move();
++}
+ constexpr std::size_t ROOT_EFFORT_BASE = 64 * 64;
+ constexpr std::size_t ROOT_EFFORT_SIZE = ROOT_EFFORT_BASE + 2 * 8 * 3 * 4;
+ // Normal move slot plus an exact per-color/file/destination-file-delta/promotion slot.
+@@ -112,6 +127,7 @@
+   int nmp_eval_r = 0;    // >0: null-move reduction grows by (static_eval - beta) / nmp_eval_r plies (max +3)
+   int fut_lmr = 0;       // 1: quiet futility uses the LMR-reduced depth (depth - lmr_[depth][i], >=1) instead of the raw depth
+   int rfp_improving = 0; // 1: reverse futility margin uses depth-1 when the node is improving
++  int tt_upper_hint = 0; // store a fully-searched fail-low move as a missing hash ordering hint only
+   int tt_eval = 0;       // 1: a non-mate hash score with a bound pointing beyond the static eval replaces it for pruning decisions (TT layout unchanged, score only)
+   int improving_fallback = 0; // 1: improving compares with the node four plies back when the node two plies back was in check
+   int qstale_lazy = 0;  // 1: quiescence skips the per-node stalemate probe while the side to move still has non-pawn material
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -650,6 +650,9 @@
+ 
+   int best = -VALUE_INF;
+   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
++  const bool upper_hint_eligible = detail::tt_upper_hint_eligible(params.tt_upper_hint != 0, ply, pv_node,
++                                                                  has_excl, excluded_line, tt_move);
++  Move upper_hint;
+   Move tried_caps[32];
+   int n_caps = 0;
+   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
+@@ -806,6 +809,7 @@
+     if (s > best) {
+       best = s;
+       if (params.corr_hist) searched_best = m;
++      if (upper_hint_eligible) upper_hint = detail::tt_upper_searched_hint(true, i, r, m);
+       if (s > alpha) {
+         alpha = s;
+         best_move = m;
+@@ -874,7 +878,10 @@
+       !(b == BOUND_LOWER && best <= raw_eval) && !(b == BOUND_UPPER && best >= raw_eval))
+     update_correction(ply, best - raw_eval, depth);
+   // A restricted root is a different move set, not a bound for the full position.
+-  if (!has_excl && !root_restricted) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), depth, b);
++  if (!has_excl && !root_restricted) {
++    const Move stored_move = detail::tt_upper_ordering_move(upper_hint_eligible, b, best, best_move, upper_hint);
++    tt.store(pos_.key(), std::uint8_t(pos_.halfmove), stored_move, score_to_tt(best, ply), depth, b);
++  }
+   return best;
+ }
+ 
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -66,6 +66,7 @@
+       {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},
+       {"QStaleLazy", &SearchParams::qstale_lazy, 0, 0, 1},
+       {"TTEval", &SearchParams::tt_eval, 0, 0, 2},
++      {"TTUpperHint", &SearchParams::tt_upper_hint, 0, 0, 1},
+       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},
+       {"TMStopPct", &SearchParams::tm_stop_pct, 50, 20, 100},
+       {"TMMtg", &SearchParams::tm_mtg, 30, 10, 60},

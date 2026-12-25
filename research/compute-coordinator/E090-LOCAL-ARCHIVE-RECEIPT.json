@@ -1,0 +1,115 @@
+{
+  "actual_full_extraction_members": 20,
+  "actual_member_sha_and_size_match": true,
+  "archive": "day25-expansion/agent01-nnue/RESEARCH-ONLY-E090-FULL-MODEL-CHECKPOINT-BACKUP.tar.gz",
+  "archive_bytes": 156164740,
+  "archive_sha256": "ad2f40125a4740d7206a3beb536ea75bd3d9212e7036a6b03cf5c5fb9014e857",
+  "free_after_bytes": 3077677056,
+  "manifest": {
+    "receipts/ACTUAL-ADMISSION.json": {
+      "sha256": "9a26c43c3ed3ff3724688906aef70ad698cab34bfae78c4e93789065e77cb0b0",
+      "size": 1371,
+      "source": "day25-expansion/agent05-v3/ACTUAL-ADMISSION.json"
+    },
+    "receipts/ACTUAL-DEV-GATE-RESULT.json": {
+      "sha256": "a519dc066508ea4ab04ca4488e9458b02592ef46078008acaa0de727c3036de3",
+      "size": 900,
+      "source": "day25-expansion/agent01-nnue/e081-night-h512/ACTUAL-DEV-GATE-RESULT.json"
+    },
+    "receipts/AG07-V3-ADMISSION-EVIDENCE.json": {
+      "sha256": "12a38f0a3ab3cd502336f1898a883fc2a5d1d124760d413c39d2be091910723b",
+      "size": 1968,
+      "source": "day25-expansion/agent07-v3-verify/AG07-V3-ADMISSION-EVIDENCE.json"
+    },
+    "receipts/PACK-RECEIPT.json": {
+      "sha256": "374fa092b3c7112c1db81bfcd30d8dea1fc5acc66c550494f57018a561ba45b3",
+      "size": 608,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-PACK/PACK-RECEIPT.json"
+    },
+    "seed79/FINAL-EXPORT-RECEIPT.json": {
+      "sha256": "d990aeb208676dcf66efeddf865a2fe210391f39a9339731a8ad00b45497190c",
+      "size": 2059,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed79/FINAL-EXPORT-RECEIPT.json"
+    },
+    "seed79/checkpoint.prev.pt": {
+      "sha256": "4d220eed59db0737eddbb6ec528a47a75348e28337c45d7dce07d97062613129",
+      "size": 37865139,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed79/checkpoint.prev.pt"
+    },
+    "seed79/checkpoint.pt": {
+      "sha256": "c47c801a0fa963696db99058b0b05fe6221ac51dee54c65c73bc61a59eaf53df",
+      "size": 37865139,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed79/checkpoint.pt"
+    },
+    "seed79/config.json": {
+      "sha256": "f36738e8163a948539f5842bc14e29a8ad5cd5e9191fd0b6e84a85c40291243b",
+      "size": 448,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed79/config.json"
+    },
+    "seed79/final-research.bnn": {
+      "sha256": "91b2be3f5dc2af8b729edbf2390951ffbcbb4c45bd1ad8bc1763b13146cb50ed",
+      "size": 6309024,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed79/final-research.bnn"
+    },
+    "seed79/guard-receipts.jsonl": {
+      "sha256": "24705deedd9b54a200cec6e19dee9e76db3b1f752d3ce37dd56f27c956e2976a",
+      "size": 1881,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed79/guard-receipts.jsonl"
+    },
+    "seed79/metrics.jsonl": {
+      "sha256": "1df266d1f6320ce9186cd36165ed6e10ffdabd11437ddb0fe157655abba928a0",
+      "size": 2575,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed79/metrics.jsonl"
+    },
+    "seed79/milestone-360.pt": {
+      "sha256": "53ad3d94da8ce0cf65c9a0fd5e5c465c02b1166f5b4f60b1b43e6bed9e0f89cc",
+      "size": 37865139,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed79/milestone-360.pt"
+    },
+    "seed83/FINAL-EXPORT-RECEIPT.json": {
+      "sha256": "c7767123846146162cbc2e67053bea3d22f69417b39ea3fe163f57a4ca001345",
+      "size": 2062,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed83/FINAL-EXPORT-RECEIPT.json"
+    },
+    "seed83/checkpoint.prev.pt": {
+      "sha256": "7f68aa389a7101a1751171e338fa5625380031ac587801ffd8ab14743f252f3e",
+      "size": 37865139,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed83/checkpoint.prev.pt"
+    },
+    "seed83/checkpoint.pt": {
+      "sha256": "c01511f453f787852f7c7929762ce64d20e0d944c552972492bb8b486acfc50a",
+      "size": 37865139,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed83/checkpoint.pt"
+    },
+    "seed83/config.json": {
+      "sha256": "c84c013331ee345b03ace0016c33daa2b9041fef1c83bd91e3c77805154f6802",
+      "size": 448,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed83/config.json"
+    },
+    "seed83/final-research.bnn": {
+      "sha256": "e8c0f7faebe5c51449903f5bdc2c8b4e5ca70505d5e9bd7aaef807d8f33708af",
+      "size": 6309024,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed83/final-research.bnn"
+    },
+    "seed83/guard-receipts.jsonl": {
+      "sha256": "b1342abfeb6a048365d0f17323d10f9424f54605d680a9ee197ce20559f609f4",
+      "size": 1881,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed83/guard-receipts.jsonl"
+    },
+    "seed83/metrics.jsonl": {
+      "sha256": "1123108784eff010787f1a18fce9346dff9f7fa985dabe07ae7a763fa81ac807",
+      "size": 2581,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed83/metrics.jsonl"
+    },
+    "seed83/milestone-360.pt": {
+      "sha256": "a91230f5e0c7a59064d5fb48c63eacf28f2be9f0d7e6fcee3c8f47acf9c38bec",
+      "size": 37865139,
+      "source": "day25-expansion/agent01-nnue/AG01-V3-H512-FIRSTCHARGE-seed83/milestone-360.pt"
+    }
+  },
+  "originals_retained": true,
+  "raw_data_in_archive": false,
+  "regular_members": 20,
+  "research_only": true,
+  "scope": "local model/optimizer archive; no external transfer/deletion"
+}

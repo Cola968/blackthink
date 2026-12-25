@@ -1,0 +1,90 @@
+{
+  "scope": "Research only portable E075 exact from original Gen13 BNN",
+  "original_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "recipes": [
+    {
+      "seed": 79,
+      "arm": "rank0",
+      "bnn_sha256": "a871ba4bd5ba072b9525d4b5910b57f2c34c92c7e8e9148eaac65b117d662d72",
+      "delta": "seed79-rank0.xor.gz",
+      "delta_sha256": "da5250713116c9518d716a82313c472412c2a68e7bee905c17aaff39c5ae9fa4",
+      "delta_bytes": 63064,
+      "restore_sha_verified": true,
+      "chunks": [
+        {
+          "name": "seed79-rank0.xor.gz.part00",
+          "bytes": 40000,
+          "sha256": "798b1d85a99d916f11699d53b54cd4a28f01bf15e4fbe39a3bbfe6ee0d08d817"
+        },
+        {
+          "name": "seed79-rank0.xor.gz.part01",
+          "bytes": 23064,
+          "sha256": "11eec16e683fca05a09e5a073cbfa3d50a37281b889b87100e9c9e6c9d7c2768"
+        }
+      ]
+    },
+    {
+      "seed": 79,
+      "arm": "rank025",
+      "bnn_sha256": "54ddfa716ebcb73df0355c656a164b51d6e115cac5b24669bcdd9fb5775667fc",
+      "delta": "seed79-rank025.xor.gz",
+      "delta_sha256": "d2dd0f644a41891b364d512efdb2415f52275011481efcbfffa75b15c3490d6d",
+      "delta_bytes": 59914,
+      "restore_sha_verified": true,
+      "chunks": [
+        {
+          "name": "seed79-rank025.xor.gz.part00",
+          "bytes": 40000,
+          "sha256": "73c0f9f153ec25d022f3368272ba2127e5d7ab25c8333170334bfa46d8d30876"
+        },
+        {
+          "name": "seed79-rank025.xor.gz.part01",
+          "bytes": 19914,
+          "sha256": "55f6d3014bb07c15a95b0a3d134a697896ec1cf089ec1a70cbde68575a603aa0"
+        }
+      ]
+    },
+    {
+      "seed": 83,
+      "arm": "rank0",
+      "bnn_sha256": "12f9e7cb0a84a5e57d0e63671580e1ab72151527bfe2a21e5cef528dfd0b46f3",
+      "delta": "seed83-rank0.xor.gz",
+      "delta_sha256": "12e433c623ceaa4790723f892a8ec2278c2db0d26e52560d9e45340516cb5ac6",
+      "delta_bytes": 63510,
+      "restore_sha_verified": true,
+      "chunks": [
+        {
+          "name": "seed83-rank0.xor.gz.part00",
+          "bytes": 40000,
+          "sha256": "5d1d6db9d06e8d5147b79ef4389d4f320eece5bfdf60ce7a41ce91906dabb51d"
+        },
+        {
+          "name": "seed83-rank0.xor.gz.part01",
+          "bytes": 23510,
+          "sha256": "4d537b55fb39ef75c1115e1f7af8362da9a2ef962dbad4f35a08c4d12b967f7f"
+        }
+      ]
+    },
+    {
+      "seed": 83,
+      "arm": "rank025",
+      "bnn_sha256": "6e4fc7e0cf7a5a825f8086683b4a058c46fc93503c819dbf0e10a3c8a5aa7550",
+      "delta": "seed83-rank025.xor.gz",
+      "delta_sha256": "9b92c8944ca00134907a488435ed98ed771f6836d45cddc8630949c9d2bc1d65",
+      "delta_bytes": 60467,
+      "restore_sha_verified": true,
+      "chunks": [
+        {
+          "name": "seed83-rank025.xor.gz.part00",
+          "bytes": 40000,
+          "sha256": "0355c74f63308ede18e9b7caa7378d676368e156eca4b42c157259fc3c122773"
+        },
+        {
+          "name": "seed83-rank025.xor.gz.part01",
+          "bytes": 20467,
+          "sha256": "1cd0e8ef56aead5d1be86892b3f2f43718365e7b2cfa26624ed1b9cd55fd3f56"
+        }
+      ]
+    }
+  ]
+}

@@ -18,6 +18,8 @@ t=time.monotonic();sr=[]
 for b in batches:
  p=subprocess.run(cmd,input=b,capture_output=True,check=True,timeout=90,env={**__import__('os').environ,'OMP_NUM_THREADS':'1'});sr.append((p.stdout,p.stderr))
 serial_s=time.monotonic()-t;t=time.monotonic();pr=v.parallel_wave(cmd,batches);parallel_s=time.monotonic()-t
+sys.path.insert(0,str(root/'bt-feature-audit/h512-ab-match'));from opening_keys import digest
+paths=[]
 strip={'seconds_sampled','seconds_fast','game_seconds'};results=[];legal=0;nodes=0;over={};timediff=0;fullbyte=[]
 for k,(s,p) in enumerate(zip(sr,pr)):
  a=list(map(json.loads,s[0].splitlines()));b=list(map(json.loads,p[0].splitlines()));assert len(a)==len(b)==4;fullbyte.append(s==p)
@@ -26,10 +28,10 @@ for k,(s,p) in enumerate(zip(sr,pr)):
   xc=copy.deepcopy(x);yc=copy.deepcopy(y);timediff+=any(xc['stats'][key]!=yc['stats'][key]for key in strip)
   for key in strip:xc['stats'].pop(key);yc['stats'].pop(key)
   assert xc==yc,(idx,xc,yc)
-  board=chess.Board()
+  board=chess.Board();keys=[digest(board)]
   for u in x['moves']:
-   assert chess.Move.from_uci(u)in board.legal_moves;board.push_uci(u);legal+=1
-  nodes+=x['stats']['nodes_fast']+x['stats']['nodes_scout'];over[x['over']]=over.get(x['over'],0)+1
+   assert chess.Move.from_uci(u)in board.legal_moves;board.push_uci(u);legal+=1;keys.append(digest(board))
+  paths.append({'seed':idx,'path_keys':keys});nodes+=x['stats']['nodes_fast']+x['stats']['nodes_scout'];over[x['over']]=over.get(x['over'],0)+1
  results.append({'batch':k,'serial_stdout_sha256':hashlib.sha256(s[0]).hexdigest(),'parallel_stdout_sha256':hashlib.sha256(p[0]).hexdigest(),'stderr_exact':s[1]==p[1],'serial_stderr_bytes':len(s[1]),'parallel_stderr_bytes':len(p[1]),'non_timing_game_data_exact':True})
 receipt={'scope':'technical fixture only; reserved seed2600999000–2600999015 never source/training/test; no production V3','binary_sha256':sha(engine),'net_sha256':sha(net),'parallel_driver_sha256':sha(Path(v.__file__)),'games':8,'actual_legal_plies':legal,'actual_nodes_each_arm':nodes,'termination':over,'full_output_byte_exact_each_batch':fullbyte,'actual_game_data_except_timing_exact':True,'timing_fields_excluded':sorted(strip),'games_with_different_timing':timediff,'serial_seconds':serial_s,'parallel_seconds':parallel_s,'results':results,'processes_communicated_and_exited':True}
-print(json.dumps(receipt,sort_keys=True));Path('day25-expansion/agent05-v3/ACTUAL-PARALLEL-FIXTURE-RECEIPT.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')
+print(json.dumps(receipt,sort_keys=True));Path('day25-expansion/agent05-v3/TECHNICAL-PATH-EXCLUSION.json').write_text(json.dumps({'schema':'V3_TECHNICAL_ONLY_EXCLUSION_V1','reserved_seeds':[2600999000,2600999015],'source_training_test_eligible':False,'fixture_scope':'technical serial/parallel only; digest replay verified','paths':paths},sort_keys=True,separators=(',',':'))+'\n');Path('day25-expansion/agent05-v3/TECHNICAL-PATH-FIXTURE-REPLAY.json').write_text(json.dumps(receipt,sort_keys=True,indent=2)+'\n')

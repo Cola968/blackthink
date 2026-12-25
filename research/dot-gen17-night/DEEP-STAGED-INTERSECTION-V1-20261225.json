@@ -1,0 +1,20 @@
+{
+  "status": "TECHNICAL_READ_ONLY_PRE_GATE_INTERSECTION",
+  "training_authorized": false,
+  "staged_master_sha256": "c1c2e564fb4321cb6d428d15d4146166d05a870f715f83a6cd03f1ecebbf5272",
+  "deep_matched_sha256": "330bd12322d086ba11d2d4ce7733dfcdf96478e8cdc023eb8db6a424d84803dc",
+  "stage_rows": 256297,
+  "matched_deep_rows": 9758,
+  "intersection": 1834,
+  "intersection_original_split": {
+    "train_candidate": 1626,
+    "devval": 208
+  },
+  "phase": {
+    "endgame": 433,
+    "middlegame": 1087,
+    "opening": 314
+  },
+  "at_least_2048_train_candidate_rows_pre_gate": false,
+  "note": "This is pre-gate only, not cleared for training. Real strict gate can only further reduce counts. No upload or dataset changes. If insufficient, later plan appropriate source pack scope after owner approval, not circumvent current blocked exact archive."
+}

@@ -1,0 +1,14 @@
+{
+  "status": "TECHNICAL_READ_ONLY_EXACT_PARSE_BENCHMARK_NO_PRODUCTION_CHANGE",
+  "training_authorized": false,
+  "manifest_sha256": "74608839241f74747e808bb46165adecd65223c85cee7dd7bbb76815c7234a11",
+  "audit_sha256": "fac77777694a28e65383233dbfe0090681d6c568a89ef9bf5832c835690e954f",
+  "shards": 221,
+  "canonical_rows": 2105294,
+  "bytes_read_each_logical_pass": 821489557,
+  "old_json_hash_wall_seconds": 5.868497078001383,
+  "new_regex_hash_wall_seconds": 2.9038343020001776,
+  "speed_ratio": 2.0209476394569514,
+  "exact_membership_sha256": "7f3b745b1435300ab918558e9c854b21424f37ae50115b2b9539dde14de98b38",
+  "notes": "Every input file content hash checked against frozen manifest, per-shard row counts equal, exact global full-256-bit key membership equality. Timings sequential with possible OS cache/order/concurrent task effects. No producer change or future proof change."
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 126,
-  "updated_utc": "2026-12-25T21:25:40.666544+00:00",
+  "revision": 127,
+  "updated_utc": "2026-12-25T21:30:27.264176+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3633,7 +3633,7 @@
       "owner": "Ram/BT-AG05",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact source receipt 15000 fresh independently verified positions, label-only own Gen13 full legal history pinned teacher, max20k actual nodes each, depth/legal bestmove, reject nonexact/mates, clip ±1000 WDL255, BTDATA1 pack+full history and independent game-disjoint frozen dev200k IDs. Separate exact AG07 review and lease; source-only label phase, no training admission or Champion. 64MiB cap, hard disk reserve, 1CPU, label phase3600s timeout5400."
       },
@@ -3641,12 +3641,38 @@
       "budget_eur": 0,
       "data_gate": "Actual independent source pass and AG07 label-only review, no global historical/production/Champion clearance",
       "run_id": "DOT-E085-V3-NORMAL-20K-LABEL-20261225T2122Z",
-      "last_progress_utc": "2026-12-25T21:25:40.666544+00:00",
+      "last_progress_utc": "2026-12-25T21:30:27.264176+00:00",
       "checkpoints": [
-        "E084 actual terminal exit0 21:25:26Z. Root actual label guard session46886 GATE_PASS21:25:29.872357Z, free3518418944B, exact source receipt03fba88c..., label review4094b319..., driver a09195bb... . Actual execute start; selected history replay before label batch. No completed labels claimed yet."
+        "E084 actual terminal exit0 21:25:26Z. Root actual label guard session46886 GATE_PASS21:25:29.872357Z, free3518418944B, exact source receipt03fba88c..., label review4094b319..., driver a09195bb... . Actual execute start; selected history replay before label batch. No completed labels claimed yet.",
+        "Actual label producer session46886 exit0 at21:29:50Z. All118 RAW batches; 15000 selected source rows processed,295911688 actual nodes. Actual pre-admission pack 11569 train/2893 validation, excluded train216 mate/215 nonexact-or-depth, dev64 mate/43 nonexact-or-depth (538 total). LABEL_PACK_REVIEW_PENDING, no training admission, independent verification required. Disk3488940032."
       ],
       "result_evidence": [
-        "Actual label launch JSON and source receipt; final label gate pending."
+        "Actual label launch JSON and source receipt; final label gate pending.",
+        "Label gate SHAf53f066195eed8e8768e97f8465d8113f644701a7171e8b41be1327283563494; manifestSHAe046cc31da6e0f96d5c1f6df6d0a89ffb865481cf5888b60628e4984ceb8c0e8; full historySHA4663960e92f2f1da4a7b654ba6115cd06989a8a0713c8f02318312de80eb6a24."
+      ],
+      "stop_evidence": "Actual write_stdin46886 exit0, sealed 118 raw and LABEL-GATE-PRE-ADMISSION, no active label process; independent verification separate lease.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-086",
+      "task": "AG07 independent actual terminal 20k full-label/BTDATA1 pack verification",
+      "owner": "Ram/BT-AG07",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact independent AG07 label verifier26e5eceb SHA03e2f6cb..., all source/label artifact hashes, full legal selected history, parse 118 raw label batches exact actual nodes/legality/score clip/STM/WDL255, record byte parity independent BTDATA1 packing, game/network dedup, frozen game-disjoint dev reference plan. Separate explicit terminal label lease actual E085 exit0. No training/admit until exact independent label and devref actual PASS."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Independent actual label verification no historical/production/Champion clearance",
+      "run_id": "DOT-E086-AG07-V3-LABEL-TERMINAL-20261225T2130Z",
+      "last_progress_utc": "2026-12-25T21:30:27.264176+00:00",
+      "checkpoints": [
+        "E085 actual terminal exit0 21:29:50Z, 11569/2893 pre-admission, label gate f53f0661... . Root actual independent verifier session63561 start21:30Z timeout1800, exact terminal lease JSON and output ACTUAL-LABEL-VERIFY-RUN.log. Separate gated devref wait only if actual verifier exit0 and AG07 review conforms."
+      ],
+      "result_evidence": [
+        "Actual label gate and pending independent label receipt."
       ],
       "stop_evidence": null,
       "private_only": true

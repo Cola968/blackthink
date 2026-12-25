@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 85,
-  "updated_utc": "2026-12-25T17:48:21.667732+00:00",
+  "revision": 86,
+  "updated_utc": "2026-12-25T17:53:37.618619+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2340,14 +2340,16 @@
       "budget_eur": 0,
       "data_gate": "QUARANTINE ONLY, known exclusions and missing sealed/cross-cloud gate; no new transfers or training",
       "run_id": "DOT-E045-TRUE20K-20261225T1745Z",
-      "last_progress_utc": "2026-12-25T17:48:21.667732+00:00",
+      "last_progress_utc": "2026-12-25T17:53:37.618619+00:00",
       "checkpoints": [
         "Verified existing E036 8192 train-candidates/1024 devval separate; 411 audited source shards, 166376 complete games reported. No other Dot compute process observed.",
         "First actual part 000 session7384 exit0: 2623 net new exact true20k from 291246 scanned, 52460000 actual nodes, 9.546s end-to-end ~274.77 accepted/s; prior 8192 =>10815. Opening imbalance due scarce unused games in first32 shards; next selection global phase/color deficit, no duplicate, retains same source/teacher and gate.",
-        "Part 001-012 actual command session23469 launched. Local verified archive part000 SHA8a8f084fa7e04d9898bcd379375c12d28a2488510b9d0a17e9c4af4d770794b5; no transfers."
+        "Part 001-012 actual command session23469 launched. Local verified archive part000 SHA8a8f084fa7e04d9898bcd379375c12d28a2488510b9d0a17e9c4af4d770794b5; no transfers.",
+        "Actual production session23469 exited0, parts000-011 complete, 91808 new +8192 existing =100000 exactly, 1836160000 real nodes, 301.798s summed part elapsed; production terminated at target, no part012. Independent full replay/row/raw/backup/exclusion audit actual session36907 started; no other Dot work. No training release."
       ],
       "result_evidence": [
-        "part000 REPORT SHA16fc139ec00cc5cc2d64b5c38272bccc4f31ad52ddc215c329a3d368ac7dc83f"
+        "part000 REPORT SHA16fc139ec00cc5cc2d64b5c38272bccc4f31ad52ddc215c329a3d368ac7dc83f",
+        "PROGRESS.json: 100000 exactly, 12 COMPLETE.json receipts; final independent audit in progress"
       ],
       "stop_evidence": null,
       "private_only": true

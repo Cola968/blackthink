@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 147,
-  "updated_utc": "2026-12-25T23:21:16.192Z",
+  "revision": 148,
+  "updated_utc": "2026-12-25T23:22:19.924Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4178,7 +4178,7 @@
       "owner": "Ram/BT-AG03/BT-AG04",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "runner_sha256": "170461f6bc70964d1143980e933172699d77f3f2d4f3c3e68b2da5ba2d539aa8",
         "part1_sha256": "940dfd84023be65264538bd905f69f3e5fac98dbae1b872d2fd94811a89bfd50",
@@ -4194,13 +4194,15 @@
       "budget_eur": 0,
       "data_gate": "Strict original E103 FAIL unchanged. Independent code review mandatory, diagnostic only no candidate/matches/test edit/rebaseline authority.",
       "run_id": "AG03-N5-MAX-DIAG-20261225",
-      "last_progress_utc": "2026-12-25T23:21:16.192Z",
+      "last_progress_utc": "2026-12-25T23:22:19.924Z",
       "checkpoints": [
         "Source exact private commit6446d0eb11dc4fb6f28b8b38a1fa69fa8b27fc06; 3/3 exact readbacks and local script/part SHAs matched. AG04 independent static review pending.",
         "AG04 independent static PASS (22/22 old remote exact, MAX source receipts 22/22 each, bound 150s inner/180s outer); root actual lease d5b863228c823e2104a5cd4ed53edfd213219cb959506f6323ba898c3861083d start23:21:05Z CPU0 session72675. Actual MAX pre-check exit0, matched historical all eight before old compile; no candidate/games."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "Actual E106 diagnostic PASS exit0 23:21:15Z wall9.528s terminalSHA6ff4414a085ceae636e1e924a929cc3fc9ee0df4c2efa4adf0aeeb1e32c922a1; exact current MAX eight rows match archived db50e066d14fc03ebd1838d166198a85b982a03a63b1ccf9335c52032440c59d total34256, exact old source N5 newly compiled Linux total34018 and observed old per-FEN signature dee7723cc9e6c9907e4e3754c08cdeca6d1ad56b6e8b34ebfb7d7c7494d5f921, binary2cf3fd90aa0c149cec01d503828dcd5b4e2997f769a8285ac329e40834cb8758. AG04 independently parses actual raw logs, 22/22 old source, both binary and terminal SHA exact. Old Windows binary not reproduced, old individual archived values unavailable."
+      ],
+      "stop_evidence": "Actual diagnostic exit0; original E103 FAIL unchanged, no candidate/games/Elo. Agent AG03 source-specific strict candidate validation prereg only; no original assertion change or rebaseline authority.",
       "private_only": true
     },
     {
@@ -4209,7 +4211,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "blocked",
+      "status": "running",
       "config": {
         "paths": 3630,
         "bytes": 1123844607,
@@ -4225,13 +4227,16 @@
       "budget_eur": 0,
       "data_gate": "Hash only; B1 independent terminal exists, B2 driver exact review and separate actual lease required. No replay/source/labels/train/global clearance.",
       "run_id": "E104_HASH_B2_GEN17_WORKERS_COMPLETE",
-      "last_progress_utc": "2026-12-25T23:21:16.192Z",
+      "last_progress_utc": "2026-12-25T23:22:19.924Z",
       "checkpoints": [
         "AG05 exact scoped B2 metadata plan, runner code and independent review pending.",
-        "AG07 narrow static PASS exact plan and runner after B1 producer+independent receipt binding, 3630/3630 size+mtime, 3606 prior hashes vs report metadata,24 new partial; wait E106 terminal before separate root lease."
+        "AG07 narrow static PASS exact plan and runner after B1 producer+independent receipt binding, 3630/3630 size+mtime, 3606 prior hashes vs report metadata,24 new partial; wait E106 terminal before separate root lease.",
+        "Actual B2 producer root lease51a399e93c25ecbce20061d64500e0196f5205805f2f724d19d1841eaa7bd097, exited0 23:21:52Z. Separate AG07 independent verifier actual lease018a8dfc46976f7a38e363820dcca2295d9c743fb6a95c6d0b473c2e9d06adef at23:22:02Z."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "Actual receipt5d4bf45944ca6907514cb12a81ccf69c0f31718db2763ba48ef2334e5f6d25bb, 3630 refs/1123844607B, 3606 prior +24 novel worker hashes, wall4.753s CPU3.348s, no replay/source/labels/train; all other historical raw unverified."
+      ],
+      "stop_evidence": "Producer actual exit0. Independent terminal pending.",
       "private_only": true
     }
   ]

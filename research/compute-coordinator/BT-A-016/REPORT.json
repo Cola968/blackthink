@@ -1,0 +1,218 @@
+{
+  "adopt": false,
+  "base_source_sha256": "382b1337279250241d0f28ed111196a8b98bd60dc90c10374db898dc58b152ba",
+  "build_hashes": {
+    "0": {
+      "edge": "c6a4eb0b08ffa71706da71ec223846c9b54c5c22a924d22183d97366fc39e23b",
+      "nnue.o": "83c97c19ddc17a81efd6f8d59593adec3842212ccdfdd1d7ae06cd1efff79473",
+      "parity": "517cf2dae61e82f35fe8718e881dc645b3b4b5727739ab139711162561a25002"
+    },
+    "1": {
+      "edge": "98e68fbf74b854cb37982c27a88b3f5ef83419bd629617fd9bdc520294317695",
+      "nnue.o": "c96ad6075ea29f8e9c5831f929ba069b5ed0ed9c9b528e5f036ee197a57a9050",
+      "parity": "2e514724867c637e5016bc0390c9aab94cbdd2cf3ec46ff007841b30f49ad95c"
+    },
+    "2": {
+      "edge": "a9ba062875d507b67957b82650740abbbf9db44cd8c2579669205b7e34e86330",
+      "nnue.o": "e15aea8078e29db368d43fac21697f6619a4f58c09fae91199c4a5c8620e646e",
+      "parity": "491d0e092c62ea309474afcbeccdb0937c0cc6213c46199d40f9180f1b09179b"
+    },
+    "3": {
+      "edge": "e11f8a9119cf1929407065bf227cb5af40a0a936b5896abcd635365b49a69870",
+      "nnue.o": "d944c5b7c62ab956f7f2010fa9c77397026c15d8ac24683504bb928fbd7f98c5",
+      "parity": "fd56e473adc9f88020a51167bd8fef234dc4d83ea51e29bba3f58eed2b367606"
+    }
+  },
+  "candidate_source_sha256": "dabf0488e049a6a235605b3d79ba2fc7f6fa1032011f66ff14b254c10ed0eee4",
+  "default_off_search_actual_nodes_each": 120000,
+  "default_off_search_exact": 24,
+  "default_off_search_fixture_manifest_sha256": "d32e56af28738e786acb2aeb75724dc28da5b983b20f0512f015cae9069ead28",
+  "default_off_search_incremental_mismatches": 0,
+  "default_off_search_parity_local_sha256": "20d84d8746a384933cf991a92a301286c97f4b8679574c32ead286201049b349",
+  "edge": {
+    "0": {
+      "avx2": true,
+      "cases": 768,
+      "interior": 198,
+      "lower_clip": 276,
+      "upper_clip": 294
+    },
+    "1": {
+      "avx2": true,
+      "cases": 768,
+      "interior": 204,
+      "lower_clip": 274,
+      "upper_clip": 290
+    },
+    "2": {
+      "avx2": true,
+      "cases": 768,
+      "interior": 193,
+      "lower_clip": 279,
+      "upper_clip": 296
+    },
+    "3": {
+      "avx2": true,
+      "cases": 768,
+      "interior": 198,
+      "lower_clip": 276,
+      "upper_clip": 294
+    }
+  },
+  "edges_exact_total": 3072,
+  "identity_object_byte_equal": false,
+  "identity_object_proof": {
+    "all_objdump_instructions_relocations_equal": true,
+    "disassembly_sha256": "5c799b0f03ebd8ebc1eeee8dad0183ebc893c54055b9b6fe3060f6ead1b3bbc2",
+    "normalized_symbol_table_equal": true,
+    "only_symbol_name_difference": "FILE nnue.cpp vs nnue.candidate.cpp",
+    "proof_script_sha256": "5b07843cf02d852c887f3ff49c12d8ba7b558821569c39758fc284cac500b87e",
+    "strip_debug_byte_equal": true,
+    "strip_debug_sha256": "be5ede7c24f2bb9795266bc9c31cb521ee7293e2ceb1a137a516ae56b3452615",
+    "unstripped_bytes_equal": false
+  },
+  "identity_static_bytes_equal_for_4_nets": true,
+  "initial_test_environment_import_error": "System Python lacked chess; used already-present project-local gen17-night/deps via PYTHONPATH, no package download or environment modification.",
+  "initial_test_environment_log_sha256": "41a3a81a509eb182292a9b48728144fe617db2c842ef402e440f43635d87ff82",
+  "invalid_mode_rejected": true,
+  "isolated_patch_sha256": "e961c428354372817bbcaa328adea0f69783e72930b7a9be8b62697cc137ffad",
+  "job_id": "BT-A-016",
+  "pinned_base_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "regressions_passed": [
+    "test_perft",
+    "test_search",
+    "test_uci",
+    "test_n6_correctness",
+    "test_nnue_kb",
+    "test_nnue_mirror",
+    "test_tt_halfmove"
+  ],
+  "research_only": true,
+  "run_log_sha256": "7f9690b6066ee4ee11ef0bf4001c814b14984de75748419cf9b9d308c166efd4",
+  "scope": "Pure exact rational affine of untruncated NNUE evaluation numerator, then original truncate-to-zero and clip. Fixed research compile modes only. OFF unchanged. No altered BNN weights, trainer version, UCI/TT options or search logic; no active arm searched or played, no dataset generation/training. Technical fixtures only, not admitted holdout. No NPS/Elo claim. Use direct NNUE with hybrid OFF only.",
+  "source_file_hashes": {
+    "BUILD.log": "2c86353edd620beb5fecf4f7b1b1c3d103c695cb377479fb1ece8859d7581814",
+    "build.sh": "319da31336881b8285e67c66979a06317e0af0dcff2824d7b9c3f7028b36ac01",
+    "edge.cpp": "c4a7b67af4caf960e4adf59e7f4538d9160e7a54418da1a2be252223ffadb81e",
+    "prepare.py": "6e98aee9a4906a4e5e5a02255055d92dfca3a26dfb94f704679fa9c761de5a2a",
+    "run.py": "1af996534db1861d2772a3f4c35681b320847953cab646093b64e0f41c54121d"
+  },
+  "static": {
+    "b500-s1/mode0": {
+      "changed_cp": 0,
+      "clipped": 0,
+      "factor": "1",
+      "identity_byte_equal": true,
+      "local_result_sha256": "6facb666f7d5fd79ad4e65b944ec5328cfb9d0aeeb220cb09a245c107a534d2d",
+      "mode": 0,
+      "n_exact_cpp_scalar_avx2_python": 704,
+      "offset_cp": "0",
+      "post_integer_affine_mae_cp": 0.0,
+      "post_integer_affine_max_abs_cp": 0,
+      "raw_network_unchanged_sha256": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
+      "source": "b500-s1"
+    },
+    "b500-s1/mode1": {
+      "changed_cp": 702,
+      "clipped": 0,
+      "factor": "4667/5000",
+      "identity_byte_equal": false,
+      "local_result_sha256": "00bf7d450fe5b6c5b3f1e0ef02916d97e71f0d3a87420fd4e2759de0b2cc99a3",
+      "mode": 1,
+      "n_exact_cpp_scalar_avx2_python": 704,
+      "offset_cp": "-239/10",
+      "post_integer_affine_mae_cp": 0.48295454545454547,
+      "post_integer_affine_max_abs_cp": 1,
+      "raw_network_unchanged_sha256": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
+      "source": "b500-s1"
+    },
+    "b500-s2/mode0": {
+      "changed_cp": 0,
+      "clipped": 0,
+      "factor": "1",
+      "identity_byte_equal": true,
+      "local_result_sha256": "60ff9d533ee35cc101e5ed250c36a0b732c1f72feeceaa1e6c7a6db7a163e102",
+      "mode": 0,
+      "n_exact_cpp_scalar_avx2_python": 704,
+      "offset_cp": "0",
+      "post_integer_affine_mae_cp": 0.0,
+      "post_integer_affine_max_abs_cp": 0,
+      "raw_network_unchanged_sha256": "5449b19cbcdd5f7e9a3f0412c61a8901ce47bf17bcecfbd76f6fed7caec3acf5",
+      "source": "b500-s2"
+    },
+    "b500-s2/mode1": {
+      "changed_cp": 701,
+      "clipped": 0,
+      "factor": "4667/5000",
+      "identity_byte_equal": false,
+      "local_result_sha256": "5ea8448aaba019b7860ccac5e8429d9572120eb53b2ee36f6bdad354a70a2521",
+      "mode": 1,
+      "n_exact_cpp_scalar_avx2_python": 704,
+      "offset_cp": "-239/10",
+      "post_integer_affine_mae_cp": 0.48863636363636365,
+      "post_integer_affine_max_abs_cp": 1,
+      "raw_network_unchanged_sha256": "5449b19cbcdd5f7e9a3f0412c61a8901ce47bf17bcecfbd76f6fed7caec3acf5",
+      "source": "b500-s2"
+    },
+    "gen13/mode0": {
+      "changed_cp": 0,
+      "clipped": 0,
+      "factor": "1",
+      "identity_byte_equal": true,
+      "local_result_sha256": "f6befc41b675d084db683cb5cb8156c335350cbddb4e28eea9fa5f15bdb18983",
+      "mode": 0,
+      "n_exact_cpp_scalar_avx2_python": 704,
+      "offset_cp": "0",
+      "post_integer_affine_mae_cp": 0.0,
+      "post_integer_affine_max_abs_cp": 0,
+      "raw_network_unchanged_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "source": "gen13"
+    },
+    "gen13/mode2": {
+      "changed_cp": 697,
+      "clipped": 0,
+      "factor": "10713/10000",
+      "identity_byte_equal": false,
+      "local_result_sha256": "df9c4e84feb27da8dd0f812359b328e2fb08d95cbdb8481f574893539e436758",
+      "mode": 2,
+      "n_exact_cpp_scalar_avx2_python": 704,
+      "offset_cp": "128/5",
+      "post_integer_affine_mae_cp": 0.5426136363636364,
+      "post_integer_affine_max_abs_cp": 1,
+      "raw_network_unchanged_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "source": "gen13"
+    },
+    "gen13/mode3": {
+      "changed_cp": 704,
+      "clipped": 0,
+      "factor": "1",
+      "identity_byte_equal": false,
+      "local_result_sha256": "19bf94b6e814071f5474b7658be5fe9ba049f22e7ba9edfcabf38817b7edfd56",
+      "mode": 3,
+      "n_exact_cpp_scalar_avx2_python": 704,
+      "offset_cp": "128/5",
+      "post_integer_affine_mae_cp": 0.48863636363636365,
+      "post_integer_affine_max_abs_cp": 1,
+      "raw_network_unchanged_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "source": "gen13"
+    },
+    "n7a/mode0": {
+      "changed_cp": 0,
+      "clipped": 0,
+      "factor": "1",
+      "identity_byte_equal": true,
+      "local_result_sha256": "384c5525e6f26c371d130c5e4e7b5d9c08798c904507a27b44e9e20b10a8e510",
+      "mode": 0,
+      "n_exact_cpp_scalar_avx2_python": 704,
+      "offset_cp": "0",
+      "post_integer_affine_mae_cp": 0.0,
+      "post_integer_affine_max_abs_cp": 0,
+      "raw_network_unchanged_sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+      "source": "n7a"
+    }
+  },
+  "static_cases_exact": 5632,
+  "static_fixture_sha256": "6572ffda47df625c3c562d8ab4fa106047c1117256eb6dba9325bb3647aff744",
+  "static_fixtures_count": 704,
+  "training_authorized": false
+}

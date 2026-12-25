@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 67,
-  "updated_utc": "2026-12-25T17:00:30Z",
+  "revision": 68,
+  "updated_utc": "2026-12-25T17:03:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1809,7 +1809,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1820,9 +1820,38 @@
       "budget_eur": 0,
       "data_gate": "Existing private own Gen13/research-only checked nets and prior unsealed technical devval, no training or new target generation; virtual tensor combinations never exported",
       "run_id": "DOT-E028-20261225T1700Z",
-      "last_progress_utc": "2026-12-25T17:00:30Z",
+      "last_progress_utc": "2026-12-25T17:03:00Z",
       "checkpoints": [
-        "E027 terminal verified. New function attribution script syntax pass, actual execution next. No duplicate Claude training or model alteration."
+        "E027 terminal verified. New function attribution script syntax pass, actual execution next. No duplicate Claude training or model alteration.",
+        "Actual 8 existing own research nets×704=5632 C++ score parity, all per-position CP and MSE virtual layer Shapley sum exact. 3 LR×2 seeds output matrix contributes precisely zero; FT absolute contribution6.66–6.71,13.89–14.02,19.54–19.68cp, bias0.99–2.68cp. Existing normalized two nets drift18.56/18.52cp, FT17.98/18.02 (85.15/87.89% abs attribution), matrix1.32/0.72, bias1.81/1.76. Common exact nonmate700 repeated technical devval: LR 800k sigmoid MSE rises; normalized -0.0002157/-0.0002150 predominantly FT, descriptive only. No hybrid model written."
+      ],
+      "result_evidence": [
+        "42d7815e8df2af1616ccb82875883814d5ee086d (7/7 exact private blobs)",
+        "REPORT SHA256 873d49842666c2e480dced423b7be4d842f7b6fd8a01f71069479bbab3889cc9",
+        "archive SHA256 d9386e8aa57e1287d01e1f2dd021f1cc3826625ad499260497772c38a497757a"
+      ],
+      "stop_evidence": "Actual 8 nets C++/integer attribution session17603 exit0; archive exact.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-029",
+      "task": "Read-only actual output-grid gradient signal recurrence across own teacher targets",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "E028 exact zero functional output-matrix movement in six LR exports; determine whether output coordinate continuous surrogate gradient signal is stable across disjoint existing technical cohorts and raw40k vs existing normalized40k vs own800k teacher, without updating weights, optimizing or estimating AdamW dynamics.",
+        "screen": "Existing own two prior technical devval cohorts 512+704, actual E025 raw quantized activation and exact existing score receipts, common exact-budget nonmate recorded 40k/800k targets, per output bucket analytical d(sigmoid²-MSE)/d(grid unit) and bias. Preseed deterministic top103 abs old-source coords, compare sign and cosine in new cohort, same-cohort target comparison, nominal SE only descriptive no multiple testing claim. No new label, model or training."
+      },
+      "budget": "0 EUR bounded read-only arithmetic",
+      "budget_eur": 0,
+      "data_gate": "Existing own technical diagnostic data only no training/optimization/labels or new BNN",
+      "run_id": "DOT-E029-20261225T1703Z",
+      "last_progress_utc": "2026-12-25T17:03:00Z",
+      "checkpoints": [
+        "E028 terminal; new derivative diagnostic read-only script syntax pass, actual execution next; distinct from prior per-position logit derivative."
       ],
       "result_evidence": [],
       "stop_evidence": null,

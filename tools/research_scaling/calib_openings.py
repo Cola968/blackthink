@@ -26,6 +26,8 @@ with chess.engine.SimpleEngine.popen_uci(engine) as e:
     while len(candidates) < count * 3 // 2:
         b, moves = chess.Board(), []
         for _ in range(8):
+            if not b.legal_moves.count():   # random line ended the game early
+                break
             m = rng.choice(sorted(b.legal_moves, key=chess.Move.uci))
             moves.append(m.uci()); b.push(m)
         if b.is_game_over() or b.epd() in used or b.epd() in seen:

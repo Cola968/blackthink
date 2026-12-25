@@ -1,0 +1,525 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls   s/call   s/call  name    
+ 29.76      8.21     8.21 53977464     0.00     0.00  bt::TranspositionTable::probe(unsigned long, unsigned char, bt::TTEntry&) const
+ 17.36     13.00     4.79      621     0.01     0.04  bt::Search::negamax(int, int, int, int, int, bool)
+  8.23     15.27     2.27 20108795     0.00     0.00  bt::Search::score_moves(bt::MoveList const&, int*, int, bt::Move) const
+  6.60     17.09     1.82 17124959     0.00     0.00  bt::(anonymous namespace)::LegalFilter::operator()(bt::Move)
+  5.36     18.57     1.48 95322368     0.00     0.00  bt::nnue::update_avx2(bt::nnue::Network const&, short*, short const*, bt::nnue::FeatureDelta const&)
+  4.17     19.72     1.15 42239683     0.00     0.00  bt::nnue::evaluate_avx2(bt::nnue::Network const&, short const*, short const*, int)
+  3.77     20.76     1.04 74380999     0.00     0.00  bt::see_ge(bt::Position const&, bt::Move, int)
+  2.97     21.58     0.82 223764600     0.00     0.00  bt::Position::legal_after(bt::Move) const
+  2.54     22.28     0.70  7580452     0.00     0.00  bt::generate_legal_tactical(bt::Position&, bt::MoveList&, int)
+  1.92     22.81     0.53       18     0.03     0.03  bt::TranspositionTable::resize(unsigned long)
+  1.78     23.30     0.49 14203387     0.00     0.00  bt::Search::qsearch(int, int, int, int)
+  1.56     23.73     0.43 10081736     0.00     0.00  bt::nnue::add_rows(bt::nnue::Network const&, short*, int const*, int, bool)
+  1.41     24.12     0.39 43239248     0.00     0.00  bt::has_legal_move(bt::Position&, int)
+  1.38     24.50     0.38 50181600     0.00     0.00  bt::Evaluator::push(bt::Position const&, bt::Move)
+  1.27     24.85     0.35 49442109     0.00     0.00  bt::Position::gives_check(bt::Move) const
+  1.20     25.18     0.33 54506589     0.00     0.00  bt::Position::make(bt::Move, bt::Undo&)
+  1.16     25.50     0.32 241210357     0.00     0.00  bt::nnue::feature_index_kb(int, int, int, bt::nnue::KingState)
+  0.94     25.76     0.26 65679012     0.00     0.00  bt::(anonymous namespace)::attackers_to(bt::Position const&, int, unsigned long)
+  0.80     25.98     0.22 54506589     0.00     0.00  bt::Position::unmake(bt::Move, bt::Undo const&)
+  0.76     26.19     0.21  1774422     0.00     0.00  bt::Sha256::block(unsigned char const*)
+  0.65     26.37     0.18                             _init
+  0.58     26.53     0.16  5040868     0.00     0.00  bt::Evaluator::finny_refresh(int, unsigned long const*, int, short*)
+  0.43     26.65     0.12 95322368     0.00     0.00  bt::nnue::update(bt::nnue::Network const&, short*, short const*, bt::nnue::FeatureDelta const&)
+  0.40     26.76     0.11 54897326     0.00     0.00  bt::Position::attacked(int, bt::Color) const
+  0.38     26.87     0.11 42239683     0.00     0.00  bt::Evaluator::evaluate(bt::Position const&) const
+  0.36     26.97     0.10 205767268     0.00     0.00  bt::nnue::king_state(int, int, bool)
+  0.33     27.06     0.09 66904190     0.00     0.00  bt::Position::insufficient_material() const
+  0.29     27.14     0.08 19779529     0.00     0.00  bt::TranspositionTable::store(unsigned long, unsigned char, bt::Move, int, int, bt::Bound)
+  0.25     27.21     0.07 270428139     0.00     0.00  bt::Position::king_sq(bt::Color) const
+  0.18     27.26     0.05 42239683     0.00     0.00  bt::nnue::output_bucket(bt::Position const&, unsigned int)
+  0.18     27.31     0.05 111259336     0.00     0.00  bt::Position::ep_relevant() const
+  0.14     27.35     0.04 55372354     0.00     0.00  bt::Search::negamax(int, int, int, int, int, bool)::{lambda()#1}::operator()() const
+  0.11     27.38     0.03       18     0.00     0.01  bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)
+  0.07     27.40     0.02 42239683     0.00     0.00  bt::nnue::evaluate(bt::nnue::Network const&, short const*, short const*, int)
+  0.07     27.42     0.02  3897490     0.00     0.00  bt::Search::update_cont(int, int, int, int)
+  0.07     27.44     0.02                             bt::TranspositionTable::clear()
+  0.07     27.46     0.02                             bt::nnue::feature_index(int, int, int)
+  0.07     27.48     0.02                             bt::Position::remove(int)
+  0.07     27.50     0.02                             bt::Position::compute_key() const
+  0.07     27.52     0.02                             std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::operator+<char, std::char_traits<char>, std::allocator<char> >(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&)
+  0.04     27.53     0.01 54000000     0.00     0.00  bt::Search::check_limits()
+  0.04     27.54     0.01 29143044     0.00     0.00  bt::Position::absolute_pins(bt::Color) const
+  0.04     27.55     0.01 15070837     0.00     0.00  bt::generate_legal(bt::Position&, bt::MoveList&, int)
+  0.04     27.56     0.01  2246104     0.00     0.00  bt::Evaluator::push_null()
+  0.04     27.57     0.01                             bt::nnue::refresh(bt::nnue::Network const&, short*, int const*, int)
+  0.04     27.58     0.01                             bt::major_index(bt::Position const&)
+  0.04     27.59     0.01                             bt::Search::nps() const
+  0.02     27.59     0.01                             bt::Evaluator::top_matches_refresh(bt::Position const&) const
+  0.00     27.59     0.00 52427704     0.00     0.00  bt::Evaluator::pop()
+  0.00     27.59     0.00 19779529     0.00     0.00  bt::score_to_tt(int, int)
+  0.00     27.59     0.00 15278480     0.00     0.00  bt::score_from_tt(int, int)
+  0.00     27.59     0.00  6670657     0.00     0.00  bt::tt_mate_usable(int, int)
+  0.00     27.59     0.00  2246104     0.00     0.00  bt::Position::unmake_null(bt::Undo const&)
+  0.00     27.59     0.00  2246104     0.00     0.00  bt::Position::make_null(bt::Undo&)
+  0.00     27.59     0.00      956     0.00     0.00  bt::sq_name[abi:cxx11](int)
+  0.00     27.59     0.00      478     0.00     0.00  bt::Move::str[abi:cxx11]() const
+  0.00     27.59     0.00      126     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose()
+  0.00     27.59     0.00      108     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(char const*)
+  0.00     27.59     0.00       90     0.00     0.00  std::unique_ptr<short [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<short>(unsigned long)
+  0.00     27.59     0.00       90     0.00     0.00  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string<std::allocator<char> >(char const*, std::allocator<char> const&)
+  0.00     27.59     0.00       54     0.00     0.00  bt::Sha256::update(void const*, unsigned long)
+  0.00     27.59     0.00       54     0.00     0.00  bt::Position::set_fen(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+  0.00     27.59     0.00       36     0.00     0.00  cpu_ns()
+  0.00     27.59     0.00       36     0.00     0.00  bt::Search::apply_params()
+  0.00     27.59     0.00       36     0.00     0.00  int __gnu_cxx::__stoa<long, int, char, int>(long (*)(char const*, char**, int), char const*, char const*, unsigned long*, int)
+  0.00     27.59     0.00       18     0.00     0.00  std::unique_ptr<int [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<int>(unsigned long)
+  0.00     27.59     0.00       18     0.00     0.01  bt::nnue::load_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)
+  0.00     27.59     0.00       18     0.00     1.47  bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bt::Limits const&, std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>, bool)
+  0.00     27.59     0.00       18     0.00     0.00  bt::Search::~Search()
+  0.00     27.59     0.00       18     0.00     0.00  bt::Sha256::finish()
+  0.00     27.59     0.00       18     0.00     0.00  bt::Sha256::Sha256()
+  0.00     27.59     0.00       18     0.00     0.00  bt::Evaluator::set_verify(bool)
+  0.00     27.59     0.00       18     0.00     0.00  bt::Evaluator::set_network(std::shared_ptr<bt::nnue::Network const>)
+  0.00     27.59     0.00       18     0.00     0.00  bt::Evaluator::verify_mismatches()
+  0.00     27.59     0.00       18     0.00     0.00  bt::Evaluator::reset(bt::Position const&)
+  0.00     27.59     0.00       18     0.00     0.00  std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release()
+  0.00     27.59     0.00       18     0.00     0.00  std::_Sp_counted_ptr_inplace<bt::TranspositionTable::Storage, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy()
+  0.00     27.59     0.00       18     0.00     0.00  std::_Sp_counted_ptr_inplace<bt::TranspositionTable::Storage, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose()
+  0.00     27.59     0.00       18     0.00     0.00  std::_Sp_counted_ptr_inplace<bt::nnue::Network, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy()
+  0.00     27.59     0.00       18     0.00     0.00  std::_Sp_counted_ptr_inplace<bt::nnue::Network, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose()
+
+			Call graph
+
+
+granularity: each sample hit covers 2 byte(s) for 0.04% of 27.59 seconds
+
+index % time    self  children    called     name
+                                                 <spontaneous>
+[1]     98.9    0.00   27.28                 main [1]
+                0.00   26.51      18/18          bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bt::Limits const&, std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>, bool) [2]
+                0.53    0.00      18/18          bt::TranspositionTable::resize(unsigned long) [18]
+                0.00    0.24      18/18          bt::nnue::load_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [25]
+                0.00    0.00      18/15070837     bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+                0.00    0.00      54/54          bt::Position::set_fen(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [56]
+                0.00    0.00     478/478         bt::Move::str[abi:cxx11]() const [69]
+                0.00    0.00     126/126         std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose() [70]
+                0.00    0.00      90/90          std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string<std::allocator<char> >(char const*, std::allocator<char> const&) [73]
+                0.00    0.00      36/36          bt::Search::apply_params() [75]
+                0.00    0.00      36/36          int __gnu_cxx::__stoa<long, int, char, int>(long (*)(char const*, char**, int), char const*, char const*, unsigned long*, int) [76]
+                0.00    0.00      36/36          cpu_ns() [74]
+                0.00    0.00      18/18          bt::Evaluator::set_network(std::shared_ptr<bt::nnue::Network const>) [81]
+                0.00    0.00      18/18          bt::Evaluator::set_verify(bool) [80]
+                0.00    0.00      18/18          bt::Evaluator::verify_mismatches() [82]
+                0.00    0.00      18/18          std::_Sp_counted_ptr_inplace<bt::TranspositionTable::Storage, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() [84]
+                0.00    0.00      18/18          bt::Search::~Search() [78]
+                0.00    0.00      18/18          std::_Sp_counted_ptr_inplace<bt::nnue::Network, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() [86]
+                0.00    0.00      18/18          std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release() [83]
+-----------------------------------------------
+                0.00   26.51      18/18          main [1]
+[2]     96.1    0.00   26.51      18         bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bt::Limits const&, std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>, bool) [2]
+                4.79   21.72     621/621         bt::Search::negamax(int, int, int, int, int, bool) [3]
+                0.00    0.00      18/18          bt::Evaluator::reset(bt::Position const&) [54]
+                0.00    0.00      18/15070837     bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+-----------------------------------------------
+                             45028036             bt::Search::negamax(int, int, int, int, int, bool) [3]
+                4.79   21.72     621/621         bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bt::Limits const&, std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>, bool) [2]
+[3]     96.1    4.79   21.72     621+45028036 bt::Search::negamax(int, int, int, int, int, bool) [3]
+                0.49    7.44 14203387/14203387     bt::Search::qsearch(int, int, int, int) [5]
+                4.87    0.00 32003195/53977464     bt::TranspositionTable::probe(unsigned long, unsigned char, bt::TTEntry&) const [4]
+                0.32    2.23 42388195/50181600     bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+                0.01    2.04 14421695/15070837     bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+                1.35    0.26 11952221/20108795     bt::Search::score_moves(bt::MoveList const&, int*, int, bt::Move) const [7]
+                0.06    0.68 23573544/42239683     bt::Evaluator::evaluate(bt::Position const&) const [11]
+                0.47    0.12 33377454/74380999     bt::see_ge(bt::Position const&, bt::Move, int) [12]
+                0.27    0.04 45279682/54506589     bt::Position::make(bt::Move, bt::Undo&) [20]
+                0.18    0.12 20472987/43239248     bt::has_legal_move(bt::Position&, int) [16]
+                0.29    0.00 41309582/49442109     bt::Position::gives_check(bt::Move) const [21]
+                0.18    0.00 45279682/54506589     bt::Position::unmake(bt::Move, bt::Undo const&) [26]
+                0.09    0.00 44966342/54897326     bt::Position::attacked(int, bt::Color) const [31]
+                0.06    0.00 44907403/66904190     bt::Position::insufficient_material() const [33]
+                0.05    0.00 11622962/19779529     bt::TranspositionTable::store(unsigned long, unsigned char, bt::Move, int, int, bt::Bound) [34]
+                0.04    0.00 55372354/55372354     bt::Search::negamax(int, int, int, int, int, bool)::{lambda()#1}::operator()() const [38]
+                0.02    0.00 3897490/3897490     bt::Search::update_cont(int, int, int, int) [40]
+                0.01    0.00 44966342/270428139     bt::Position::king_sq(bt::Color) const [35]
+                0.01    0.00 2246104/2246104     bt::Evaluator::push_null() [48]
+                0.01    0.00 32003208/54000000     bt::Search::check_limits() [46]
+                0.00    0.00 2246104/2246104     bt::Position::make_null(bt::Undo&) [53]
+                0.00    0.00 44634299/52427704     bt::Evaluator::pop() [63]
+                0.00    0.00 11933757/15278480     bt::score_from_tt(int, int) [65]
+                0.00    0.00 11622962/19779529     bt::score_to_tt(int, int) [64]
+                0.00    0.00 6670657/6670657     bt::tt_mate_usable(int, int) [66]
+                0.00    0.00 2246104/2246104     bt::Position::unmake_null(bt::Undo const&) [67]
+                             45028036             bt::Search::negamax(int, int, int, int, int, bool) [3]
+-----------------------------------------------
+                3.34    0.00 21974269/53977464     bt::Search::qsearch(int, int, int, int) [5]
+                4.87    0.00 32003195/53977464     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[4]     29.8    8.21    0.00 53977464         bt::TranspositionTable::probe(unsigned long, unsigned char, bt::TTEntry&) const [4]
+-----------------------------------------------
+                             7793405             bt::Search::qsearch(int, int, int, int) [5]
+                0.49    7.44 14203387/14203387     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[5]     28.8    0.49    7.44 14203387+7793405 bt::Search::qsearch(int, int, int, int) [5]
+                3.34    0.00 21974269/53977464     bt::TranspositionTable::probe(unsigned long, unsigned char, bt::TTEntry&) const [4]
+                0.92    0.18 8156574/20108795     bt::Search::score_moves(bt::MoveList const&, int*, int, bt::Move) const [7]
+                0.70    0.29 7580452/7580452     bt::generate_legal_tactical(bt::Position&, bt::MoveList&, int) [14]
+                0.05    0.54 18666139/42239683     bt::Evaluator::evaluate(bt::Position const&) const [11]
+                0.06    0.41 7793405/50181600     bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+                0.21    0.13 22766261/43239248     bt::has_legal_move(bt::Position&, int) [16]
+                0.22    0.06 15729387/74380999     bt::see_ge(bt::Position const&, bt::Move, int) [12]
+                0.00    0.09  649106/15070837     bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+                0.06    0.01 9226907/54506589     bt::Position::make(bt::Move, bt::Undo&) [20]
+                0.06    0.00 8132527/49442109     bt::Position::gives_check(bt::Move) const [21]
+                0.04    0.00 9226907/54506589     bt::Position::unmake(bt::Move, bt::Undo const&) [26]
+                0.03    0.00 8156567/19779529     bt::TranspositionTable::store(unsigned long, unsigned char, bt::Move, int, int, bt::Bound) [34]
+                0.03    0.00 21996787/66904190     bt::Position::insufficient_material() const [33]
+                0.02    0.00 9101823/54897326     bt::Position::attacked(int, bt::Color) const [31]
+                0.00    0.00 21996792/54000000     bt::Search::check_limits() [46]
+                0.00    0.00 9101823/270428139     bt::Position::king_sq(bt::Color) const [35]
+                0.00    0.00 8156567/19779529     bt::score_to_tt(int, int) [64]
+                0.00    0.00 7793405/52427704     bt::Evaluator::pop() [63]
+                0.00    0.00 3344723/15278480     bt::score_from_tt(int, int) [65]
+                             7793405             bt::Search::qsearch(int, int, int, int) [5]
+-----------------------------------------------
+                0.06    0.41 7793405/50181600     bt::Search::qsearch(int, int, int, int) [5]
+                0.32    2.23 42388195/50181600     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[6]     10.9    0.38    2.64 50181600         bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+                1.48    0.00 95322368/95322368     bt::nnue::update_avx2(bt::nnue::Network const&, short*, short const*, bt::nnue::FeatureDelta const&) [10]
+                0.16    0.46 5040832/5040868     bt::Evaluator::finny_refresh(int, unsigned long const*, int, short*) [17]
+                0.29    0.00 217661766/241210357     bt::nnue::feature_index_kb(int, int, int, bt::nnue::KingState) [22]
+                0.12    0.00 95322368/95322368     bt::nnue::update(bt::nnue::Network const&, short*, short const*, bt::nnue::FeatureDelta const&) [30]
+                0.10    0.00 200726400/205767268     bt::nnue::king_state(int, int, bool) [32]
+                0.03    0.00 100363200/270428139     bt::Position::king_sq(bt::Color) const [35]
+-----------------------------------------------
+                0.92    0.18 8156574/20108795     bt::Search::qsearch(int, int, int, int) [5]
+                1.35    0.26 11952221/20108795     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[7]      9.8    2.27    0.44 20108795         bt::Search::score_moves(bt::MoveList const&, int*, int, bt::Move) const [7]
+                0.35    0.09 25274158/74380999     bt::see_ge(bt::Position const&, bt::Move, int) [12]
+-----------------------------------------------
+                             43236186             bt::(anonymous namespace)::LegalFilter::operator()(bt::Move) [8]
+                0.22    0.07 2034035/17124959     bt::generate_legal_tactical(bt::Position&, bt::MoveList&, int) [14]
+                1.60    0.52 15090924/17124959     bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+[8]      8.7    1.82    0.59 17124959+43236186 bt::(anonymous namespace)::LegalFilter::operator()(bt::Move) [8]
+                0.58    0.00 159243483/223764600     bt::Position::legal_after(bt::Move) const [15]
+                0.00    0.00  829071/54897326     bt::Position::attacked(int, bt::Color) const [31]
+                             43236186             bt::(anonymous namespace)::LegalFilter::operator()(bt::Move) [8]
+-----------------------------------------------
+                0.00    0.00      18/15070837     main [1]
+                0.00    0.00      18/15070837     bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bt::Limits const&, std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>, bool) [2]
+                0.00    0.09  649106/15070837     bt::Search::qsearch(int, int, int, int) [5]
+                0.01    2.04 14421695/15070837     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[9]      7.7    0.01    2.13 15070837         bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+                1.60    0.52 15090924/17124959     bt::(anonymous namespace)::LegalFilter::operator()(bt::Move) [8]
+                0.00    0.00 11438969/29143044     bt::Position::absolute_pins(bt::Color) const [47]
+                0.00    0.00 15070837/270428139     bt::Position::king_sq(bt::Color) const [35]
+                0.00    0.00      36/54897326     bt::Position::attacked(int, bt::Color) const [31]
+-----------------------------------------------
+                1.48    0.00 95322368/95322368     bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+[10]     5.4    1.48    0.00 95322368         bt::nnue::update_avx2(bt::nnue::Network const&, short*, short const*, bt::nnue::FeatureDelta const&) [10]
+-----------------------------------------------
+                0.05    0.54 18666139/42239683     bt::Search::qsearch(int, int, int, int) [5]
+                0.06    0.68 23573544/42239683     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[11]     4.8    0.11    1.22 42239683         bt::Evaluator::evaluate(bt::Position const&) const [11]
+                1.15    0.00 42239683/42239683     bt::nnue::evaluate_avx2(bt::nnue::Network const&, short const*, short const*, int) [13]
+                0.05    0.00 42239683/42239683     bt::nnue::output_bucket(bt::Position const&, unsigned int) [36]
+                0.02    0.00 42239683/42239683     bt::nnue::evaluate(bt::nnue::Network const&, short const*, short const*, int) [39]
+-----------------------------------------------
+                0.22    0.06 15729387/74380999     bt::Search::qsearch(int, int, int, int) [5]
+                0.35    0.09 25274158/74380999     bt::Search::score_moves(bt::MoveList const&, int*, int, bt::Move) const [7]
+                0.47    0.12 33377454/74380999     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[12]     4.7    1.04    0.27 74380999         bt::see_ge(bt::Position const&, bt::Move, int) [12]
+                0.26    0.00 65679012/65679012     bt::(anonymous namespace)::attackers_to(bt::Position const&, int, unsigned long) [23]
+                0.01    0.00 34836397/270428139     bt::Position::king_sq(bt::Color) const [35]
+-----------------------------------------------
+                1.15    0.00 42239683/42239683     bt::Evaluator::evaluate(bt::Position const&) const [11]
+[13]     4.2    1.15    0.00 42239683         bt::nnue::evaluate_avx2(bt::nnue::Network const&, short const*, short const*, int) [13]
+-----------------------------------------------
+                0.70    0.29 7580452/7580452     bt::Search::qsearch(int, int, int, int) [5]
+[14]     3.6    0.70    0.29 7580452         bt::generate_legal_tactical(bt::Position&, bt::MoveList&, int) [14]
+                0.22    0.07 2034035/17124959     bt::(anonymous namespace)::LegalFilter::operator()(bt::Move) [8]
+                0.00    0.00  989148/223764600     bt::Position::legal_after(bt::Move) const [15]
+                0.00    0.00 7580452/29143044     bt::Position::absolute_pins(bt::Color) const [47]
+                0.00    0.00 7580452/270428139     bt::Position::king_sq(bt::Color) const [35]
+-----------------------------------------------
+                0.00    0.00  989148/223764600     bt::generate_legal_tactical(bt::Position&, bt::MoveList&, int) [14]
+                0.23    0.00 63531969/223764600     bt::has_legal_move(bt::Position&, int) [16]
+                0.58    0.00 159243483/223764600     bt::(anonymous namespace)::LegalFilter::operator()(bt::Move) [8]
+[15]     3.0    0.82    0.00 223764600         bt::Position::legal_after(bt::Move) const [15]
+-----------------------------------------------
+                0.18    0.12 20472987/43239248     bt::Search::negamax(int, int, int, int, int, bool) [3]
+                0.21    0.13 22766261/43239248     bt::Search::qsearch(int, int, int, int) [5]
+[16]     2.3    0.39    0.25 43239248         bt::has_legal_move(bt::Position&, int) [16]
+                0.23    0.00 63531969/223764600     bt::Position::legal_after(bt::Move) const [15]
+                0.02    0.00 58509052/270428139     bt::Position::king_sq(bt::Color) const [35]
+                0.00    0.00 10123623/29143044     bt::Position::absolute_pins(bt::Color) const [47]
+-----------------------------------------------
+                0.00    0.00      36/5040868     bt::Evaluator::reset(bt::Position const&) [54]
+                0.16    0.46 5040832/5040868     bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+[17]     2.3    0.16    0.46 5040868         bt::Evaluator::finny_refresh(int, unsigned long const*, int, short*) [17]
+                0.43    0.00 10081736/10081736     bt::nnue::add_rows(bt::nnue::Network const&, short*, int const*, int, bool) [19]
+                0.03    0.00 23548591/241210357     bt::nnue::feature_index_kb(int, int, int, bt::nnue::KingState) [22]
+                0.00    0.00 5040868/205767268     bt::nnue::king_state(int, int, bool) [32]
+-----------------------------------------------
+                0.53    0.00      18/18          main [1]
+[18]     1.9    0.53    0.00      18         bt::TranspositionTable::resize(unsigned long) [18]
+-----------------------------------------------
+                0.43    0.00 10081736/10081736     bt::Evaluator::finny_refresh(int, unsigned long const*, int, short*) [17]
+[19]     1.6    0.43    0.00 10081736         bt::nnue::add_rows(bt::nnue::Network const&, short*, int const*, int, bool) [19]
+-----------------------------------------------
+                0.06    0.01 9226907/54506589     bt::Search::qsearch(int, int, int, int) [5]
+                0.27    0.04 45279682/54506589     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[20]     1.4    0.33    0.05 54506589         bt::Position::make(bt::Move, bt::Undo&) [20]
+                0.05    0.00 109013178/111259336     bt::Position::ep_relevant() const [37]
+-----------------------------------------------
+                0.06    0.00 8132527/49442109     bt::Search::qsearch(int, int, int, int) [5]
+                0.29    0.00 41309582/49442109     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[21]     1.3    0.35    0.00 49442109         bt::Position::gives_check(bt::Move) const [21]
+-----------------------------------------------
+                0.03    0.00 23548591/241210357     bt::Evaluator::finny_refresh(int, unsigned long const*, int, short*) [17]
+                0.29    0.00 217661766/241210357     bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+[22]     1.2    0.32    0.00 241210357         bt::nnue::feature_index_kb(int, int, int, bt::nnue::KingState) [22]
+-----------------------------------------------
+                0.26    0.00 65679012/65679012     bt::see_ge(bt::Position const&, bt::Move, int) [12]
+[23]     0.9    0.26    0.00 65679012         bt::(anonymous namespace)::attackers_to(bt::Position const&, int, unsigned long) [23]
+-----------------------------------------------
+                0.03    0.21      18/18          bt::nnue::load_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [25]
+[24]     0.9    0.03    0.21      18         bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [24]
+                0.00    0.21      54/54          bt::Sha256::update(void const*, unsigned long) [28]
+                0.00    0.00      18/18          bt::Sha256::finish() [55]
+                0.00    0.00      54/90          std::unique_ptr<short [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<short>(unsigned long) [72]
+                0.00    0.00      18/18          bt::Sha256::Sha256() [79]
+                0.00    0.00      18/18          std::unique_ptr<int [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<int>(unsigned long) [77]
+-----------------------------------------------
+                0.00    0.24      18/18          main [1]
+[25]     0.9    0.00    0.24      18         bt::nnue::load_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [25]
+                0.03    0.21      18/18          bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [24]
+-----------------------------------------------
+                0.04    0.00 9226907/54506589     bt::Search::qsearch(int, int, int, int) [5]
+                0.18    0.00 45279682/54506589     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[26]     0.8    0.22    0.00 54506589         bt::Position::unmake(bt::Move, bt::Undo const&) [26]
+-----------------------------------------------
+                0.00    0.00      36/1774422     bt::Sha256::finish() [55]
+                0.21    0.00 1774386/1774422     bt::Sha256::update(void const*, unsigned long) [28]
+[27]     0.8    0.21    0.00 1774422         bt::Sha256::block(unsigned char const*) [27]
+-----------------------------------------------
+                0.00    0.21      54/54          bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [24]
+[28]     0.8    0.00    0.21      54         bt::Sha256::update(void const*, unsigned long) [28]
+                0.21    0.00 1774386/1774422     bt::Sha256::block(unsigned char const*) [27]
+-----------------------------------------------
+                                                 <spontaneous>
+[29]     0.7    0.18    0.00                 _init [29]
+-----------------------------------------------
+                0.12    0.00 95322368/95322368     bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+[30]     0.4    0.12    0.00 95322368         bt::nnue::update(bt::nnue::Network const&, short*, short const*, bt::nnue::FeatureDelta const&) [30]
+-----------------------------------------------
+                0.00    0.00      36/54897326     bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+                0.00    0.00      54/54897326     bt::Position::set_fen(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [56]
+                0.00    0.00  829071/54897326     bt::(anonymous namespace)::LegalFilter::operator()(bt::Move) [8]
+                0.02    0.00 9101823/54897326     bt::Search::qsearch(int, int, int, int) [5]
+                0.09    0.00 44966342/54897326     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[31]     0.4    0.11    0.00 54897326         bt::Position::attacked(int, bt::Color) const [31]
+-----------------------------------------------
+                0.00    0.00 5040868/205767268     bt::Evaluator::finny_refresh(int, unsigned long const*, int, short*) [17]
+                0.10    0.00 200726400/205767268     bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+[32]     0.4    0.10    0.00 205767268         bt::nnue::king_state(int, int, bool) [32]
+-----------------------------------------------
+                0.03    0.00 21996787/66904190     bt::Search::qsearch(int, int, int, int) [5]
+                0.06    0.00 44907403/66904190     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[33]     0.3    0.09    0.00 66904190         bt::Position::insufficient_material() const [33]
+-----------------------------------------------
+                0.03    0.00 8156567/19779529     bt::Search::qsearch(int, int, int, int) [5]
+                0.05    0.00 11622962/19779529     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[34]     0.3    0.08    0.00 19779529         bt::TranspositionTable::store(unsigned long, unsigned char, bt::Move, int, int, bt::Bound) [34]
+-----------------------------------------------
+                0.00    0.00      36/270428139     bt::Evaluator::reset(bt::Position const&) [54]
+                0.00    0.00 7580452/270428139     bt::generate_legal_tactical(bt::Position&, bt::MoveList&, int) [14]
+                0.00    0.00 9101823/270428139     bt::Search::qsearch(int, int, int, int) [5]
+                0.00    0.00 15070837/270428139     bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+                0.01    0.00 34836397/270428139     bt::see_ge(bt::Position const&, bt::Move, int) [12]
+                0.01    0.00 44966342/270428139     bt::Search::negamax(int, int, int, int, int, bool) [3]
+                0.02    0.00 58509052/270428139     bt::has_legal_move(bt::Position&, int) [16]
+                0.03    0.00 100363200/270428139     bt::Evaluator::push(bt::Position const&, bt::Move) [6]
+[35]     0.3    0.07    0.00 270428139         bt::Position::king_sq(bt::Color) const [35]
+-----------------------------------------------
+                0.05    0.00 42239683/42239683     bt::Evaluator::evaluate(bt::Position const&) const [11]
+[36]     0.2    0.05    0.00 42239683         bt::nnue::output_bucket(bt::Position const&, unsigned int) [36]
+-----------------------------------------------
+                0.00    0.00      54/111259336     bt::Position::set_fen(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [56]
+                0.00    0.00 2246104/111259336     bt::Position::make_null(bt::Undo&) [53]
+                0.05    0.00 109013178/111259336     bt::Position::make(bt::Move, bt::Undo&) [20]
+[37]     0.2    0.05    0.00 111259336         bt::Position::ep_relevant() const [37]
+-----------------------------------------------
+                0.04    0.00 55372354/55372354     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[38]     0.1    0.04    0.00 55372354         bt::Search::negamax(int, int, int, int, int, bool)::{lambda()#1}::operator()() const [38]
+-----------------------------------------------
+                0.02    0.00 42239683/42239683     bt::Evaluator::evaluate(bt::Position const&) const [11]
+[39]     0.1    0.02    0.00 42239683         bt::nnue::evaluate(bt::nnue::Network const&, short const*, short const*, int) [39]
+-----------------------------------------------
+                0.02    0.00 3897490/3897490     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[40]     0.1    0.02    0.00 3897490         bt::Search::update_cont(int, int, int, int) [40]
+-----------------------------------------------
+                                                 <spontaneous>
+[41]     0.1    0.02    0.00                 bt::TranspositionTable::clear() [41]
+-----------------------------------------------
+                                                 <spontaneous>
+[42]     0.1    0.02    0.00                 bt::nnue::feature_index(int, int, int) [42]
+-----------------------------------------------
+                                                 <spontaneous>
+[43]     0.1    0.02    0.00                 bt::Position::remove(int) [43]
+-----------------------------------------------
+                                                 <spontaneous>
+[44]     0.1    0.02    0.00                 bt::Position::compute_key() const [44]
+-----------------------------------------------
+                                                 <spontaneous>
+[45]     0.1    0.02    0.00                 std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::operator+<char, std::char_traits<char>, std::allocator<char> >(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&) [45]
+-----------------------------------------------
+                0.00    0.00 21996792/54000000     bt::Search::qsearch(int, int, int, int) [5]
+                0.01    0.00 32003208/54000000     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[46]     0.0    0.01    0.00 54000000         bt::Search::check_limits() [46]
+-----------------------------------------------
+                0.00    0.00 7580452/29143044     bt::generate_legal_tactical(bt::Position&, bt::MoveList&, int) [14]
+                0.00    0.00 10123623/29143044     bt::has_legal_move(bt::Position&, int) [16]
+                0.00    0.00 11438969/29143044     bt::generate_legal(bt::Position&, bt::MoveList&, int) [9]
+[47]     0.0    0.01    0.00 29143044         bt::Position::absolute_pins(bt::Color) const [47]
+-----------------------------------------------
+                0.01    0.00 2246104/2246104     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[48]     0.0    0.01    0.00 2246104         bt::Evaluator::push_null() [48]
+-----------------------------------------------
+                                                 <spontaneous>
+[49]     0.0    0.01    0.00                 bt::nnue::refresh(bt::nnue::Network const&, short*, int const*, int) [49]
+-----------------------------------------------
+                                                 <spontaneous>
+[50]     0.0    0.01    0.00                 bt::major_index(bt::Position const&) [50]
+-----------------------------------------------
+                                                 <spontaneous>
+[51]     0.0    0.01    0.00                 bt::Search::nps() const [51]
+-----------------------------------------------
+                                                 <spontaneous>
+[52]     0.0    0.01    0.00                 bt::Evaluator::top_matches_refresh(bt::Position const&) const [52]
+-----------------------------------------------
+                0.00    0.00 2246104/2246104     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[53]     0.0    0.00    0.00 2246104         bt::Position::make_null(bt::Undo&) [53]
+                0.00    0.00 2246104/111259336     bt::Position::ep_relevant() const [37]
+-----------------------------------------------
+                0.00    0.00      18/18          bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bt::Limits const&, std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>, bool) [2]
+[54]     0.0    0.00    0.00      18         bt::Evaluator::reset(bt::Position const&) [54]
+                0.00    0.00      36/5040868     bt::Evaluator::finny_refresh(int, unsigned long const*, int, short*) [17]
+                0.00    0.00      36/270428139     bt::Position::king_sq(bt::Color) const [35]
+-----------------------------------------------
+                0.00    0.00      18/18          bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [24]
+[55]     0.0    0.00    0.00      18         bt::Sha256::finish() [55]
+                0.00    0.00      36/1774422     bt::Sha256::block(unsigned char const*) [27]
+-----------------------------------------------
+                0.00    0.00      54/54          main [1]
+[56]     0.0    0.00    0.00      54         bt::Position::set_fen(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [56]
+                0.00    0.00      54/54897326     bt::Position::attacked(int, bt::Color) const [31]
+                0.00    0.00      54/111259336     bt::Position::ep_relevant() const [37]
+                0.00    0.00     108/108         std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(char const*) [71]
+-----------------------------------------------
+                0.00    0.00 7793405/52427704     bt::Search::qsearch(int, int, int, int) [5]
+                0.00    0.00 44634299/52427704     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[63]     0.0    0.00    0.00 52427704         bt::Evaluator::pop() [63]
+-----------------------------------------------
+                0.00    0.00 8156567/19779529     bt::Search::qsearch(int, int, int, int) [5]
+                0.00    0.00 11622962/19779529     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[64]     0.0    0.00    0.00 19779529         bt::score_to_tt(int, int) [64]
+-----------------------------------------------
+                0.00    0.00 3344723/15278480     bt::Search::qsearch(int, int, int, int) [5]
+                0.00    0.00 11933757/15278480     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[65]     0.0    0.00    0.00 15278480         bt::score_from_tt(int, int) [65]
+-----------------------------------------------
+                0.00    0.00 6670657/6670657     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[66]     0.0    0.00    0.00 6670657         bt::tt_mate_usable(int, int) [66]
+-----------------------------------------------
+                0.00    0.00 2246104/2246104     bt::Search::negamax(int, int, int, int, int, bool) [3]
+[67]     0.0    0.00    0.00 2246104         bt::Position::unmake_null(bt::Undo const&) [67]
+-----------------------------------------------
+                0.00    0.00     956/956         bt::Move::str[abi:cxx11]() const [69]
+[68]     0.0    0.00    0.00     956         bt::sq_name[abi:cxx11](int) [68]
+-----------------------------------------------
+                0.00    0.00     478/478         main [1]
+[69]     0.0    0.00    0.00     478         bt::Move::str[abi:cxx11]() const [69]
+                0.00    0.00     956/956         bt::sq_name[abi:cxx11](int) [68]
+-----------------------------------------------
+                0.00    0.00     126/126         main [1]
+[70]     0.0    0.00    0.00     126         std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose() [70]
+-----------------------------------------------
+                0.00    0.00     108/108         bt::Position::set_fen(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [56]
+[71]     0.0    0.00    0.00     108         std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(char const*) [71]
+-----------------------------------------------
+                0.00    0.00      36/90          bt::Evaluator::set_network(std::shared_ptr<bt::nnue::Network const>) [81]
+                0.00    0.00      54/90          bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [24]
+[72]     0.0    0.00    0.00      90         std::unique_ptr<short [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<short>(unsigned long) [72]
+-----------------------------------------------
+                0.00    0.00      90/90          main [1]
+[73]     0.0    0.00    0.00      90         std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string<std::allocator<char> >(char const*, std::allocator<char> const&) [73]
+-----------------------------------------------
+                0.00    0.00      36/36          main [1]
+[74]     0.0    0.00    0.00      36         cpu_ns() [74]
+-----------------------------------------------
+                0.00    0.00      36/36          main [1]
+[75]     0.0    0.00    0.00      36         bt::Search::apply_params() [75]
+-----------------------------------------------
+                0.00    0.00      36/36          main [1]
+[76]     0.0    0.00    0.00      36         int __gnu_cxx::__stoa<long, int, char, int>(long (*)(char const*, char**, int), char const*, char const*, unsigned long*, int) [76]
+-----------------------------------------------
+                0.00    0.00      18/18          bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [24]
+[77]     0.0    0.00    0.00      18         std::unique_ptr<int [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<int>(unsigned long) [77]
+-----------------------------------------------
+                0.00    0.00      18/18          main [1]
+[78]     0.0    0.00    0.00      18         bt::Search::~Search() [78]
+                0.00    0.00      18/18          std::_Sp_counted_ptr_inplace<bt::TranspositionTable::Storage, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() [85]
+-----------------------------------------------
+                0.00    0.00      18/18          bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [24]
+[79]     0.0    0.00    0.00      18         bt::Sha256::Sha256() [79]
+-----------------------------------------------
+                0.00    0.00      18/18          main [1]
+[80]     0.0    0.00    0.00      18         bt::Evaluator::set_verify(bool) [80]
+-----------------------------------------------
+                0.00    0.00      18/18          main [1]
+[81]     0.0    0.00    0.00      18         bt::Evaluator::set_network(std::shared_ptr<bt::nnue::Network const>) [81]
+                0.00    0.00      36/90          std::unique_ptr<short [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<short>(unsigned long) [72]
+-----------------------------------------------
+                0.00    0.00      18/18          main [1]
+[82]     0.0    0.00    0.00      18         bt::Evaluator::verify_mismatches() [82]
+-----------------------------------------------
+                0.00    0.00      18/18          main [1]
+[83]     0.0    0.00    0.00      18         std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release() [83]
+                0.00    0.00      18/18          std::_Sp_counted_ptr_inplace<bt::nnue::Network, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() [87]
+-----------------------------------------------
+                0.00    0.00      18/18          main [1]
+[84]     0.0    0.00    0.00      18         std::_Sp_counted_ptr_inplace<bt::TranspositionTable::Storage, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() [84]
+-----------------------------------------------
+                0.00    0.00      18/18          bt::Search::~Search() [78]
+[85]     0.0    0.00    0.00      18         std::_Sp_counted_ptr_inplace<bt::TranspositionTable::Storage, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() [85]
+-----------------------------------------------
+                0.00    0.00      18/18          main [1]
+[86]     0.0    0.00    0.00      18         std::_Sp_counted_ptr_inplace<bt::nnue::Network, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy() [86]
+-----------------------------------------------
+                0.00    0.00      18/18          std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release() [83]
+[87]     0.0    0.00    0.00      18         std::_Sp_counted_ptr_inplace<bt::nnue::Network, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose() [87]
+-----------------------------------------------
+
+Index by function name
+
+  [74] cpu_ns() (driver.cpp)  [75] bt::Search::apply_params() [76] int __gnu_cxx::__stoa<long, int, char, int>(long (*)(char const*, char**, int), char const*, char const*, unsigned long*, int)
+  [64] bt::score_to_tt(int, int) [46] bt::Search::check_limits() [4] bt::TranspositionTable::probe(unsigned long, unsigned char, bt::TTEntry&) const
+   [8] bt::(anonymous namespace)::LegalFilter::operator()(bt::Move) (movegen.cpp) [2] bt::Search::run(bt::Position const&, std::vector<unsigned long, std::allocator<unsigned long> > const&, bt::Limits const&, std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>, bool) [69] bt::Move::str[abi:cxx11]() const
+  [23] bt::(anonymous namespace)::attackers_to(bt::Position const&, int, unsigned long) (see.cpp) [3] bt::Search::negamax(int, int, int, int, int, bool) [7] bt::Search::score_moves(bt::MoveList const&, int*, int, bt::Move) const
+  [65] bt::score_from_tt(int, int) [5] bt::Search::qsearch(int, int, int, int) [51] bt::Search::nps() const
+   [9] bt::generate_legal(bt::Position&, bt::MoveList&, int) [78] bt::Search::~Search() [44] bt::Position::compute_key() const
+  [16] bt::has_legal_move(bt::Position&, int) [27] bt::Sha256::block(unsigned char const*) [37] bt::Position::ep_relevant() const
+  [66] bt::tt_mate_usable(int, int) [55] bt::Sha256::finish() [21] bt::Position::gives_check(bt::Move) const
+  [41] bt::TranspositionTable::clear() [28] bt::Sha256::update(void const*, unsigned long) [15] bt::Position::legal_after(bt::Move) const
+  [34] bt::TranspositionTable::store(unsigned long, unsigned char, bt::Move, int, int, bt::Bound) [79] bt::Sha256::Sha256() [47] bt::Position::absolute_pins(bt::Color) const
+  [18] bt::TranspositionTable::resize(unsigned long) [12] bt::see_ge(bt::Position const&, bt::Move, int) [33] bt::Position::insufficient_material() const
+  [14] bt::generate_legal_tactical(bt::Position&, bt::MoveList&, int) [68] bt::sq_name[abi:cxx11](int) [35] bt::Position::king_sq(bt::Color) const
+  [32] bt::nnue::king_state(int, int, bool) [67] bt::Position::unmake_null(bt::Undo const&) [31] bt::Position::attacked(int, bt::Color) const
+  [24] bt::nnue::load_memory(unsigned char const*, unsigned long, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [20] bt::Position::make(bt::Move, bt::Undo&) [52] bt::Evaluator::top_matches_refresh(bt::Position const&) const
+  [10] bt::nnue::update_avx2(bt::nnue::Network const&, short*, short const*, bt::nnue::FeatureDelta const&) [43] bt::Position::remove(int) [11] bt::Evaluator::evaluate(bt::Position const&) const
+  [77] std::unique_ptr<int [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<int>(unsigned long) [26] bt::Position::unmake(bt::Move, bt::Undo const&) [83] std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release()
+  [72] std::unique_ptr<short [], bt::nnue::FreeDeleter> bt::nnue::aligned_array<short>(unsigned long) [56] bt::Position::set_fen(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) [84] std::_Sp_counted_ptr_inplace<bt::TranspositionTable::Storage, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy()
+  [13] bt::nnue::evaluate_avx2(bt::nnue::Network const&, short const*, short const*, int) [53] bt::Position::make_null(bt::Undo&) [85] std::_Sp_counted_ptr_inplace<bt::TranspositionTable::Storage, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose()
+  [42] bt::nnue::feature_index(int, int, int) [80] bt::Evaluator::set_verify(bool) [86] std::_Sp_counted_ptr_inplace<bt::nnue::Network, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_destroy()
+  [36] bt::nnue::output_bucket(bt::Position const&, unsigned int) [81] bt::Evaluator::set_network(std::shared_ptr<bt::nnue::Network const>) [87] std::_Sp_counted_ptr_inplace<bt::nnue::Network, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>::_M_dispose()
+  [22] bt::nnue::feature_index_kb(int, int, int, bt::nnue::KingState) [17] bt::Evaluator::finny_refresh(int, unsigned long const*, int, short*) [70] std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose()
+  [30] bt::nnue::update(bt::nnue::Network const&, short*, short const*, bt::nnue::FeatureDelta const&) [82] bt::Evaluator::verify_mismatches() [71] std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::append(char const*)
+  [49] bt::nnue::refresh(bt::nnue::Network const&, short*, int const*, int) [63] bt::Evaluator::pop() [73] std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string<std::allocator<char> >(char const*, std::allocator<char> const&)
+  [19] bt::nnue::add_rows(bt::nnue::Network const&, short*, int const*, int, bool) [6] bt::Evaluator::push(bt::Position const&, bt::Move) [45] std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::operator+<char, std::char_traits<char>, std::allocator<char> >(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&)
+  [39] bt::nnue::evaluate(bt::nnue::Network const&, short const*, short const*, int) [54] bt::Evaluator::reset(bt::Position const&) [38] bt::Search::negamax(int, int, int, int, int, bool)::{lambda()#1}::operator()() const (search.cpp)
+  [25] bt::nnue::load_file(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&) [48] bt::Evaluator::push_null() [29] _init
+  [40] bt::Search::update_cont(int, int, int, int) [50] bt::major_index(bt::Position const&) (search.cpp)

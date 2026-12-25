@@ -1,0 +1,10 @@
+{
+  "run": "AG07-E077-FINAL-SOURCE-AUDIT-20261225T2005Z",
+  "status": "VALIDATOR_READY_WAIT_SOURCE_TERMINAL",
+  "synthetic_pass": true,
+  "independent_canonical_reference_positions": 161,
+  "terminal_state_fixtures": 4,
+  "no_source_RAW_read": true,
+  "requires_explicit_terminal": true,
+  "scope": "Independent selected-game full history replay, exact source rows and raw receipt integrity, panel/source exclusion, historical known test and label endpoint checks, quotas/spacing/states. No game, label, train, release or source mutation."
+}

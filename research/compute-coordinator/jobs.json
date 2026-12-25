@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 125,
-  "updated_utc": "2026-12-25T21:21:45.158932+00:00",
+  "revision": 126,
+  "updated_utc": "2026-12-25T21:25:40.666544+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3606,7 +3606,7 @@
       "owner": "Ram/BT-AG07",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact separate independent AG07 verifier9c2e80e3 SHA512b811... actual terminal receipt binds source report SHA, producer exit0, no_active_source_process and exclusive lease. Recompute 304 historical refs full path exact proof and all 18k frozen jobs/563 raw batches, source true state/full path exclusion, independent phase/STM/canonical supply/selection and immutable report. No labels/training until actual verified status SOURCE_GATE_REVIEW_PENDING plus separate review/lease."
       },
@@ -3614,13 +3614,39 @@
       "budget_eur": 0,
       "data_gate": "Independent actual source review, never historical or Champion clearance",
       "run_id": "DOT-E084-AG07-V3-TERMINAL-20261225T2121Z",
-      "last_progress_utc": "2026-12-25T21:21:45.158932+00:00",
+      "last_progress_utc": "2026-12-25T21:25:40.666544+00:00",
       "checkpoints": [
-        "E083 actual exit0. Coordinator terminal receipt day25-expansion/agent07-v3-verify/COORDINATOR-TERMINAL-LEASE.json. Actual independent verify session50599 start21:21:07Z timeout1800s, actual log ACTUAL-VERIFY-RUN.log; output receipt pending AG07-NORMAL-SOURCE-RECEIPT.json. No other local source/label process."
+        "E083 actual exit0. Coordinator terminal receipt day25-expansion/agent07-v3-verify/COORDINATOR-TERMINAL-LEASE.json. Actual independent verify session50599 start21:21:07Z timeout1800s, actual log ACTUAL-VERIFY-RUN.log; output receipt pending AG07-NORMAL-SOURCE-RECEIPT.json. No other local source/label process.",
+        "Actual independent verifier session50599 exit0 at21:25:26Z. Replayed all historical sources and 18000 actual jobs, 1225321 actual legal plies, complete immutable source SHA and independent normal supply/selection parity; exact 15000 (12000/3000) source gate REVIEW_PENDING. Receipt SHA03fba88c65f6aeee8a4bdaca20ceef551659709268b41230bd729373fdacaa23. Separate AG07 substantive static and actual review writer exit0 exact label review SHA4094b31922f5d5dabd1dc4afc8cdb15d23db38338a5de9f4c3d8620b69a479c8, labels only, not training."
       ],
       "result_evidence": [
         "actual producer report SHA2aff482c...",
-        "private verifier 9c2e80e35576ae823025035d33768412951893e1"
+        "private verifier 9c2e80e35576ae823025035d33768412951893e1",
+        "Actual independent source receipt and label-only review SHA above."
+      ],
+      "stop_evidence": "Actual write_stdin50599 exit0 and shell ACTUAL_VERIFY_EXIT0 21:25:26Z, expected source and complete independent report. Separate label lease issued after pass.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-085",
+      "task": "V3 NORMAL independent admitted source own Gen13 20k label-only actual run",
+      "owner": "Ram/BT-AG05",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact source receipt 15000 fresh independently verified positions, label-only own Gen13 full legal history pinned teacher, max20k actual nodes each, depth/legal bestmove, reject nonexact/mates, clip ±1000 WDL255, BTDATA1 pack+full history and independent game-disjoint frozen dev200k IDs. Separate exact AG07 review and lease; source-only label phase, no training admission or Champion. 64MiB cap, hard disk reserve, 1CPU, label phase3600s timeout5400."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Actual independent source pass and AG07 label-only review, no global historical/production/Champion clearance",
+      "run_id": "DOT-E085-V3-NORMAL-20K-LABEL-20261225T2122Z",
+      "last_progress_utc": "2026-12-25T21:25:40.666544+00:00",
+      "checkpoints": [
+        "E084 actual terminal exit0 21:25:26Z. Root actual label guard session46886 GATE_PASS21:25:29.872357Z, free3518418944B, exact source receipt03fba88c..., label review4094b319..., driver a09195bb... . Actual execute start; selected history replay before label batch. No completed labels claimed yet."
+      ],
+      "result_evidence": [
+        "Actual label launch JSON and source receipt; final label gate pending."
       ],
       "stop_evidence": null,
       "private_only": true

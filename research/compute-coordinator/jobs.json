@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 153,
-  "updated_utc": "2026-12-25T23:32:24.824Z",
+  "revision": 154,
+  "updated_utc": "2026-12-25T23:34:30.083Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4124,14 +4124,15 @@
       "budget_eur": 0,
       "data_gate": "DRAFT only; no source/labels/train/Champion",
       "run_id": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
-      "last_progress_utc": "2026-12-25T23:32:24.824Z",
+      "last_progress_utc": "2026-12-25T23:34:30.083Z",
       "checkpoints": [
         "Root checked Rev142 register absence of range conflict and narrow source-code metadata scan; AG07 432 GEN17 metadata shard seed ranges show zero overlap within scoped inventory, but full other-scope historical coverage remains BLOCK. Namespace reservation does not certify external all-scope coverage. Owner continues Blackthink overnight distinct from Stonefish; no heavy job until actual gate.",
         "Actual 435 shards/432 complete,3174 complete workers +24 partial=3198; 4470 complete refs+31 partial, AG04 corrected pins a0e607a0… independently 8/8. Actual 8869 path stat inventory independent, 157 unresolved after role delta; source=false.",
         "E105 actual B1 hash-only 871/871 independent equality. No raw workers; remaining B2 and outer scope roles/replay still BLOCK.",
         "E105+E107 actual independent SHA equality all 4501 GEN17 scoped refs, total1,183,413,414B, no native replay; other 4368 broad paths unverified, strict role proof pending.",
         "All E105/E107/E108 actual independent hash terminal: 8869 scoped broad paths/6552789369B, no legal replay, typed role proofs and prior plan pending.",
-        "B1-B4 actual independent byte hashes 9130 distinct/6932924223B; B5 separately discovered 2384 numbered raw path identities not included, no global clearance."
+        "B1-B4 actual independent byte hashes 9130 distinct/6932924223B; B5 separately discovered 2384 numbered raw path identities not included, no global clearance.",
+        "B1–B5 actual independent 11514 distinct exact scoped file refs /6953067876B, no legal replay, typed support/replay/aliases and finite companions still open. No source authorization."
       ],
       "result_evidence": [
         "Private AG05 draft b6c0d282… and other scope ledger f37c03a9…, AG07 static BLOCK c8d1c180… all unchanged.",
@@ -4317,7 +4318,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "blocked",
+      "status": "complete",
       "config": {
         "planned_paths": 2384,
         "planned_bytes": 20143653,
@@ -4325,18 +4326,23 @@
         "new_unknown_hardware_aliases": 288,
         "plan_initial_sha256": "1bc897f02f3bb30b1c16445794a1636288f2e6875cce1c94f04be2053f41d8fe",
         "source_generation_authorized": false,
-        "raw_replay_authorized": false
+        "raw_replay_authorized": false,
+        "plan_sha256": "1bc897f02f3bb30b1c16445794a1636288f2e6875cce1c94f04be2053f41d8fe",
+        "runner_sha256": "09a3f4d77c9faace2610b918f2f52d7e68d646ac549f46b7c697d44f4eb82b4f"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "Separate numbered exact genuine raw addendum. Actual plan/runner independent static review, root lease, and separate independent terminal. No raw legal replay/source/labels/train/global.",
       "run_id": "E104_HASH_B5_NUMBERED_RAW_GAMES",
-      "last_progress_utc": "2026-12-25T23:32:24.824Z",
+      "last_progress_utc": "2026-12-25T23:34:30.083Z",
       "checkpoints": [
-        "AG05 initial 2000 numbered per-game raw +384 hardware bench numbered games, exact 9 source dirs and pins, no game byte bodies read. B4 actual independent terminal now complete."
+        "AG05 initial 2000 numbered per-game raw +384 hardware bench numbered games, exact 9 source dirs and pins, no game byte bodies read. B4 actual independent terminal now complete.",
+        "AG07 narrow static PASS exact scope 9 dirs, 24 static producer/config evidence docs exact. Actual producer lease31031122ae875b20f6b0a662a8819f6be7810b229d55b9b807e8b58b1d4ee5b4 and independent8790569a55604958f007ce9df4381985e47fc482733dddf5ab80ed0e55f54e0e."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "Actual producer exit0 23:33:13Z receipt1b6bc6e4b7c778f90050691c80f5df01891976e06a73b234c271fd06b9844e10,2384 refs20,143,653B/2096 prior+288 new, wall0.767s CPU0.549s. Independent AG07 actual exit0 23:34:10Z receipt339cd764d45a6f1efc14f1acd73756c7b981cda80e9c2e4331eeca86134c0ac2,2384/2384 file_digest, same scope/bytes, ledger05b920add31d84a35f57822b2fdefa49fa0e9c3b5e07d0e4167392285962cb3a, wall0.3923s."
+      ],
+      "stop_evidence": "Both actual exits0, leases released; no legal replay or role/global clearance.",
       "private_only": true
     }
   ]

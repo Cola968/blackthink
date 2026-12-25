@@ -1,0 +1,73 @@
+{
+  "actual_nodes_control_candidate": [
+    44321886,
+    44262513
+  ],
+  "adopt": false,
+  "binary_sha256": "5d13dcbda4ad21ee27c4eca1695c9666e1458cb4ace34f571dbec50b1749d44d",
+  "censor_score_bounds": [
+    0.4765625,
+    0.4921875
+  ],
+  "driver_sha256": "7aa8155c2cca584aa5ceb328cb176c9d257b201b79abbf2c03102da88b0f0f44",
+  "games": 128,
+  "independent_legal_moves": 17881,
+  "job_id": "BT-B-002",
+  "max_overrun_control_candidate": [
+    0,
+    0
+  ],
+  "moves_control_candidate": [
+    8946,
+    8935
+  ],
+  "opening_sha256": "26a5d6d0e25787d56828913c00d75bd538f9614472491132fa5d48d9f83a5ad2",
+  "overrun_counts_control_candidate": [
+    0,
+    0
+  ],
+  "paired_bootstrap95_conservative_score": [
+    0.4296875,
+    0.53515625
+  ],
+  "paired_elo_equivalent_mid_and_conservative_interval": [
+    -10.86089841744591,
+    -49.18406825048481,
+    24.46944230555039
+  ],
+  "pairs": 64,
+  "pawn_signal_lmr_prune_uses": [
+    5135641,
+    12359223
+  ],
+  "pgn_sha256": "59ac48ab944d69fe18c2c7f0b23e891e316143abb6c21204e35f6fee6ef7ae18",
+  "played_path_digest_count": 14810,
+  "played_path_digest_sha256": "b4d719032e51eb5ae74b09367a316c683753bc53e8205475a7b77a1123f1e902",
+  "proof_parity_sha256": "e875b4318f80b6cce579bb6281ae2e10fd8834d06093aad1c6f232ae05791147",
+  "raw_sha256": {
+    "worker-0.games.tsv": "82236a8f7cf8dcfcd7b7bc81e739e9a93b2d944bd9e0f3221c4736f1a161ffa3",
+    "worker-0.moves.tsv": "672f4be0ddf061bc3cfdbea1229831f018118d901ac9478358b9084d4686e574",
+    "worker-1.games.tsv": "4a216d0b2ef0d33f6cba0c548f5f1ee93532d15cc88e1ad138aa2d3d9e847568",
+    "worker-1.moves.tsv": "15e3aaa5effd67e5568895328485cb0d104042780e2366a5e692873b29c0e98b",
+    "worker-2.games.tsv": "df6cc202104aa83d8151da11334ed278465ec0b769bb5cf5f5051c4d145dff50",
+    "worker-2.moves.tsv": "88b8afb46d19426d5cae280786e2f2343396a2e32f3058956c52c747ca3b645a",
+    "worker-3.games.tsv": "b8d72d394d6be0d9610dc5fab0c2e96c75aa313658d0287876f7a27a8e8e155b",
+    "worker-3.moves.tsv": "10cda44aa54f824d44da55812dcc02c5e774b16bc79c46b1551b80ccf6285b92"
+  },
+  "scope": "one fixed-node research screen, no time control confirmation; previous 8-game classical random smoke inconclusive; no Champion",
+  "status": "COMPLETE",
+  "termination": {
+    "50move": 7,
+    "cap": 2,
+    "insufficient": 4,
+    "mate": 86,
+    "threefold": 29
+  },
+  "training_authorized": false,
+  "wdlc": {
+    "*": 2,
+    "0": 45,
+    "0.5": 40,
+    "1": 41
+  }
+}

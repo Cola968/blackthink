@@ -9,6 +9,11 @@
 #include "see.hpp"
 
 namespace bt {
+#ifndef BT_RESEARCH_PC_DIAG
+#define BT_RESEARCH_PC_DIAG 0
+#endif
+static constexpr bool pc_diag = BT_RESEARCH_PC_DIAG != 0;
+thread_local std::uint64_t diag_pc_eligible=0,diag_pc_suppressed=0,diag_pc_q=0,diag_pc_deep=0,diag_pc_cut=0;
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -618,6 +623,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
 
   // ProbCut: a capture that survives a qsearch and a reduced search above beta + margin is assumed to refute the node.
   if (params.probcut && !has_excl && !pv_node && !in_check && ply > 0 && depth >= 5 && std::abs(beta) < VALUE_MATE_BOUND) {
+    if constexpr(pc_diag) ++diag_pc_eligible;
     const int pcbeta = beta + params.pc_margin;
     if (!detail::probcut_tt_suppresses(tt_hit, e.depth, depth, static_cast<Bound>(e.bound), tt_score, pcbeta)) {
       for (int i = 0; i < l.n; ++i) {
@@ -630,15 +636,16 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         ev_.push(pos_, m);
         pos_.make(m, u);
         keys_.push_back(pos_.key());
+        if constexpr(pc_diag) ++diag_pc_q;
         int v = -qsearch(-pcbeta, -pcbeta + 1, ply + 1);
-        if (v >= pcbeta && !stop) v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1, -1, excluded_line || has_excl);
+        if (v >= pcbeta && !stop) { if constexpr(pc_diag) ++diag_pc_deep; v = -negamax(depth - 4, -pcbeta, -pcbeta + 1, ply + 1, -1, excluded_line || has_excl); }
         keys_.pop_back();
         pos_.unmake(m, u);
         ev_.pop();
         if (stop) return 0;
-        if (v >= pcbeta) return v;
+        if (v >= pcbeta) { if constexpr(pc_diag) ++diag_pc_cut; return v; }
       }
-    }
+    } else if constexpr(pc_diag) ++diag_pc_suppressed;
   }
 
   // Ordering: hash move, else (at the root) the previous iteration's best move.

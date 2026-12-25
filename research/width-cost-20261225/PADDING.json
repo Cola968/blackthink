@@ -1,0 +1,16 @@
+{
+  "768": {
+    "sha256": "38f0547a63de35e0bf026a740c1d042dd9f4d4be779ea352eb9ccc2aa3c67bb6",
+    "bytes": 9463456,
+    "weights_preserved": true,
+    "new_channels_all_zero": true,
+    "training_authorized": false
+  },
+  "1024": {
+    "sha256": "4884b58f8c98c5dc0cf695cb6df23729df6f37d6a45c2cbb21e5158f6c678fd4",
+    "bytes": 12617888,
+    "weights_preserved": true,
+    "new_channels_all_zero": true,
+    "training_authorized": false
+  }
+}

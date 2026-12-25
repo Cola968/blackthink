@@ -1,0 +1,83 @@
+{
+  "scope": "technical zero-padded identical own Gen13 outputs, not trained wide nets or Elo",
+  "training_authorized": false,
+  "parity_fens": 24,
+  "parity_searches": 96,
+  "timing_fens": 12,
+  "timing_searches": 72,
+  "timing_nodes": 72000000,
+  "network_info": {
+    "768": {
+      "sha256": "38f0547a63de35e0bf026a740c1d042dd9f4d4be779ea352eb9ccc2aa3c67bb6",
+      "bytes": 9463456,
+      "weights_preserved": true,
+      "new_channels_all_zero": true,
+      "training_authorized": false
+    },
+    "1024": {
+      "sha256": "4884b58f8c98c5dc0cf695cb6df23729df6f37d6a45c2cbb21e5158f6c678fd4",
+      "bytes": 12617888,
+      "weights_preserved": true,
+      "new_channels_all_zero": true,
+      "training_authorized": false
+    }
+  },
+  "result": {
+    "cpu_nps": {
+      "median_nps": {
+        "512": 1760824.1659791782,
+        "768": 1575371.540121472,
+        "1024": 1570717.1161181964
+      },
+      "delta_vs512": {
+        "768": {
+          "percent": -10.40674899226635,
+          "ci95": [
+            -13.43885395782047,
+            -7.1756692978549435
+          ]
+        },
+        "1024": {
+          "percent": -14.272017697500585,
+          "ci95": [
+            -17.0186024757875,
+            -11.454278097244796
+          ]
+        }
+      },
+      "same_width_repeat_abs_pct_median": {
+        "512": 4.506096239361678,
+        "768": 11.912104622891484,
+        "1024": 7.0052806779852705
+      }
+    },
+    "wall_nps": {
+      "median_nps": {
+        "512": 1758251.1940419353,
+        "768": 1572303.539478693,
+        "1024": 1563805.1262021118
+      },
+      "delta_vs512": {
+        "768": {
+          "percent": -10.520524532709395,
+          "ci95": [
+            -13.748367791115301,
+            -7.16487037013828
+          ]
+        },
+        "1024": {
+          "percent": -14.284529205891127,
+          "ci95": [
+            -17.139564293839175,
+            -11.342932842369324
+          ]
+        }
+      },
+      "same_width_repeat_abs_pct_median": {
+        "512": 4.475433408326163,
+        "768": 12.49852567577761,
+        "1024": 7.707123052879427
+      }
+    }
+  }
+}

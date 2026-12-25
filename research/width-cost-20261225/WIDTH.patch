@@ -1,0 +1,18 @@
+--- a/src/nnue.hpp
++++ b/src/nnue.hpp
+@@ -23,13 +23,14 @@
+ constexpr int NUM_FEATURES = 768;            // BT-A1 (arch 1)
+ constexpr int KING_BUCKETS = 8;              // BT-A2 (arch 2): 8 king buckets x 768 (4 rank pairs x 2 board halves, own side at the bottom)
+ constexpr int NUM_FEATURES_KB = NUM_FEATURES * KING_BUCKETS;
+-constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 512, HIDDEN_STEP = 16;
++constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 1024, HIDDEN_STEP = 16;
+ constexpr int BUCKETS = 8;
+ constexpr int QA = 255, QB = 64, SCALE = 400;
+ constexpr int EVAL_LIMIT = 20000;
+ constexpr int MAX_ACTIVE = 32;          // pieces on the board
+ constexpr int ACC_BOUND_TERMS = 40;     // see CONTRACT.md section 2
+ constexpr int L1_MAX_ABS = 128;
++static_assert(2LL * QA * QA * L1_MAX_ABS * (MAX_HIDDEN / 16) <= 2147483647LL, "AVX2 dense per-lane bound");
+ constexpr std::size_t HEADER_BYTES = 128;
+ constexpr std::uint32_t FILE_VERSION = 1, ARCH_ID = 1, FEATURE_SET = 1, ACTIVATION_SCRELU = 1;
+ constexpr std::uint32_t FILE_VERSION_2 = 2, ARCH_ID_2 = 2, FEATURE_SET_2 = 2;

@@ -1,0 +1,189 @@
+{
+  "activation_bucket_refreshes": 75027,
+  "activation_guard_skipped_pct": 91.25075070697648,
+  "activation_pushes": 857525,
+  "adopt": false,
+  "build_regressions": 7,
+  "cpu": {
+    "AA_control": {
+      "ci95_pct": [
+        -1.293918505441712,
+        1.257395612343332
+      ],
+      "geomean_pct": -0.008540646554809801,
+      "n": 48
+    },
+    "AB_speedup": {
+      "ci95_pct": [
+        -1.913206126091608,
+        0.8786908975929795
+      ],
+      "geomean_pct": -0.5371007143636917,
+      "n": 48
+    }
+  },
+  "eligible_fixtures": 48,
+  "files_sha256": {
+    "BUILD.log": "74abeb896a7ca1af1bc76ef309be1ef12cdb98f9445543bce5d45f50e70b6e51",
+    "FIXTURES.json": "d32e56af28738e786acb2aeb75724dc28da5b983b20f0512f015cae9069ead28",
+    "activation.json": "50e296d5219da8b905e3fe744624195a6d772b12c1efb8fc67bf700d375fbe69",
+    "build.sh": "6e6302ec4d1117ceab0ce85499932c5942baef4e3f2cd363c2c12180e9752195",
+    "build/base_driver": "c184535a3259980cfdd084355f03f695bee9bbd27ad715670852b46febaf75b7",
+    "build/cand_driver": "c8d1262f695657827bf9da2745b12d660e77250140a5e662cef7ff8f8c551424",
+    "build/diag_driver": "86d84a091df89ecfc70bdc35535ad89a54ca8144adbaf2726582a134b4e6d9ba",
+    "driver.cpp": "7c5599894c8f8846d168802eea66dd9c809fea9c3fa88d5c9d62fae0599a6a41",
+    "parity.jsonl": "41a21af9a3bd3161e68cd20fa98b818046db1758a5dd50525233a1ac2a6f313c",
+    "preflight.jsonl": "3cc9cc09d1b98736ac66d85e58b01161387618ea728ab20d3d523f9fc66dbf23",
+    "timing.jsonl": "782c1818ec76a06fa46ee1f4acfd081b10e1988885ee798192c7685b44a360dd",
+    "verify.jsonl": "7652f583862cbe68f37e1bb42501735550a630250b9fb5e19b360025199a1c59"
+  },
+  "job_id": "BT-C-003",
+  "parity_full_final_and_info": true,
+  "parity_positions": 108,
+  "per_phase": {
+    "end": {
+      "cpu": {
+        "AA_control": {
+          "ci95_pct": [
+            -2.2568627823626626,
+            2.623074933593245
+          ],
+          "geomean_pct": 0.3203119205115479,
+          "n": 16
+        },
+        "AB_speedup": {
+          "ci95_pct": [
+            -3.8428050231259947,
+            1.2958295367600425
+          ],
+          "geomean_pct": -1.4808382703876248,
+          "n": 16
+        }
+      },
+      "wall": {
+        "AA_control": {
+          "ci95_pct": [
+            -2.795579270306444,
+            5.163537863868439
+          ],
+          "geomean_pct": 1.1164107650588684,
+          "n": 16
+        },
+        "AB_speedup": {
+          "ci95_pct": [
+            -4.869818419417568,
+            1.0859024360996532
+          ],
+          "geomean_pct": -2.039926929563703,
+          "n": 16
+        }
+      }
+    },
+    "mid": {
+      "cpu": {
+        "AA_control": {
+          "ci95_pct": [
+            -1.9266715570040374,
+            2.3057196345630726
+          ],
+          "geomean_pct": 0.14808634271083257,
+          "n": 16
+        },
+        "AB_speedup": {
+          "ci95_pct": [
+            -2.256047777379636,
+            1.4164969496709177
+          ],
+          "geomean_pct": -0.4126339603415762,
+          "n": 16
+        }
+      },
+      "wall": {
+        "AA_control": {
+          "ci95_pct": [
+            -2.438501937867947,
+            4.300651370043127
+          ],
+          "geomean_pct": 0.8179201865396559,
+          "n": 16
+        },
+        "AB_speedup": {
+          "ci95_pct": [
+            -4.173706972514665,
+            2.4158699132375014
+          ],
+          "geomean_pct": -0.8986387247110617,
+          "n": 16
+        }
+      }
+    },
+    "opening": {
+      "cpu": {
+        "AA_control": {
+          "ci95_pct": [
+            -2.3950503953814093,
+            1.4049850818871672
+          ],
+          "geomean_pct": -0.49218463398096385,
+          "n": 16
+        },
+        "AB_speedup": {
+          "ci95_pct": [
+            -2.2802991489434787,
+            2.814862882509078
+          ],
+          "geomean_pct": 0.290175121594599,
+          "n": 16
+        }
+      },
+      "wall": {
+        "AA_control": {
+          "ci95_pct": [
+            -2.0017614572744282,
+            1.5130388743068341
+          ],
+          "geomean_pct": -0.18624730978961307,
+          "n": 16
+        },
+        "AB_speedup": {
+          "ci95_pct": [
+            -2.6963997681177427,
+            3.7070946253314543
+          ],
+          "geomean_pct": 0.33585021281013444,
+          "n": 16
+        }
+      }
+    }
+  },
+  "phase_counts": {
+    "end": 16,
+    "mid": 16,
+    "opening": 16
+  },
+  "preflight_candidates": 48,
+  "preflight_excluded": [],
+  "scope": "one isolated feature, actual identical Gen13 MAX fixed-node search. CPU nanoseconds inside Search::run exclude startup; single pinned core, shared host isolation not guaranteed; no Elo or timed match claim. Previous synthetic only and composite MAX-B not isolated.",
+  "timed_fixed_nodes_per_arm": 48000000,
+  "training_authorized": false,
+  "verify_mismatches": 0,
+  "verify_positions": 24,
+  "wall": {
+    "AA_control": {
+      "ci95_pct": [
+        -1.2085928492995586,
+        2.4881621751892116
+      ],
+      "geomean_pct": 0.5811479101627488,
+      "n": 48
+    },
+    "AB_speedup": {
+      "ci95_pct": [
+        -2.647889194958625,
+        0.9954325210596822
+      ],
+      "geomean_pct": -0.8723177500709828,
+      "n": 48
+    }
+  }
+}

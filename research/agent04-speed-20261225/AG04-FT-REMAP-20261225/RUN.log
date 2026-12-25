@@ -1,0 +1,2 @@
+A2 strict_rows=5440 parser_rows=5696 legal_king_pairs=3612 edge_pawn_witness=32 boards=2688 legal_moves=48273 castling=130 ep=17 promotions=716 null=2505 same_slot=91529 changed_slot=5017 finny_reuse=5360 parity=PASS
+A3 strict_rows=5376 parser_rows=5632 legal_king_pairs=3612 edge_pawn_witness=32 boards=2671 legal_moves=47993 castling=120 ep=19 promotions=864 null=2479 same_slot=89230 changed_slot=6756 finny_reuse=5310 parity=PASS

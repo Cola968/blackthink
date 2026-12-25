@@ -1,0 +1,41 @@
+{
+  "scope": "Research only portable E065 exact restored from corresponding existing E062 BNNs",
+  "recipes": [
+    {
+      "seed": 79,
+      "width": 768,
+      "base_sha256": "6be499f5ca91bea2b6529ecce19df644a55d2bea7cfbadae9dae4c23d1cb27cd",
+      "bnn_sha256": "3b7df20ddad55670543f382f74661a72ea70254fbae5b1d787f7026455bede76",
+      "delta": "seed79-H768.xor.gz",
+      "delta_sha256": "aeaf24d62ed9e0501d727ea8afeb06c7763a6b6cb382d50436b1e99898fceafe",
+      "delta_bytes": 9230
+    },
+    {
+      "seed": 79,
+      "width": 1024,
+      "base_sha256": "d157c1c74ce83cac8f7530a35a198667efcb99cbeeb11d566793f65ca9a7c2f4",
+      "bnn_sha256": "3551299da49ecb8115f1f0386075f1c671d340b2a6534273d112659e1957a85c",
+      "delta": "seed79-H1024.xor.gz",
+      "delta_sha256": "0d86d29a11e1ad88764fe952278add92d58b0ebbf07bc7cc9c93648c55da032d",
+      "delta_bytes": 12287
+    },
+    {
+      "seed": 83,
+      "width": 768,
+      "base_sha256": "7525b389f36c57d864e0a7d2a25f9df3e1784bfeeb945a6821edb170d9a7b81b",
+      "bnn_sha256": "9cea249db93610292e4e49c051a56b4d83dbd18544688e0c02cc775faeb46bad",
+      "delta": "seed83-H768.xor.gz",
+      "delta_sha256": "aeaf24d62ed9e0501d727ea8afeb06c7763a6b6cb382d50436b1e99898fceafe",
+      "delta_bytes": 9230
+    },
+    {
+      "seed": 83,
+      "width": 1024,
+      "base_sha256": "c0752728dc4e976a3d565df1cbb153240260ed9e95d6466b5dfb7c338846093f",
+      "bnn_sha256": "15ecac5ba2c25513de233f8d64238c71a28d324502e7291ddeeb132a38cb6b47",
+      "delta": "seed83-H1024.xor.gz",
+      "delta_sha256": "0d86d29a11e1ad88764fe952278add92d58b0ebbf07bc7cc9c93648c55da032d",
+      "delta_bytes": 12287
+    }
+  ]
+}

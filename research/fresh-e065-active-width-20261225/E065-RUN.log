@@ -1,0 +1,54 @@
+ACTUAL NEUTRAL ACTIVE DISTINCT 768 {'channels': 256, 'positions': 499, 'positive_fraction': 1.0, 'saturated_fraction': 0.0, 'mean_channel_position_std': 0.0424717515707016, 'min_channel_position_std': 0.023801768198609352, 'distinct_activation_columns': 256} {'nonzero': 4096, 'count': 4096, 'max_abs': 0.000983410980552435, 'rms': 0.00041695158052980493, 'median_abs': 0.0003480240993667394}
+ACTUAL NEUTRAL ACTIVE DISTINCT 1024 {'channels': 512, 'positions': 499, 'positive_fraction': 1.0, 'saturated_fraction': 0.0, 'mean_channel_position_std': 0.04198049381375313, 'min_channel_position_std': 0.023801768198609352, 'distinct_activation_columns': 512} {'nonzero': 8192, 'count': 8192, 'max_abs': 0.000983410980552435, 'rms': 0.00041458769192256385, 'median_abs': 0.0003416490799281746}
+ACTUAL CPU TRAIN START 79 768 4 45
+ACTUAL CPU TRAIN START 79 1024 4 46
+ACTUAL CPU TRAIN DONE 79 768 4 0.017300955951213837
+ACTUAL CPU TRAIN START 83 768 4 61
+ACTUAL CPU TRAIN DONE 79 1024 4 0.017300955951213837
+ACTUAL CPU TRAIN START 83 1024 4 63
+ACTUAL CPU TRAIN DONE 83 768 4 0.017339078709483147
+ACTUAL CPU TRAIN DONE 83 1024 4 0.017339078709483147
+CHANNEL DIAG 79 768 4 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 79 1024 4 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 768 4 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 1024 4 active integer new w1 0 active cp affected 0 uniform 0
+ACTUAL CPU TRAIN START 79 768 8 79
+ACTUAL CPU TRAIN START 79 1024 8 80
+ACTUAL CPU TRAIN DONE 79 768 8 0.016614001244306564
+ACTUAL CPU TRAIN START 83 768 8 95
+ACTUAL CPU TRAIN DONE 79 1024 8 0.016614001244306564
+ACTUAL CPU TRAIN START 83 1024 8 97
+ACTUAL CPU TRAIN DONE 83 768 8 0.016688207164406776
+ACTUAL CPU TRAIN DONE 83 1024 8 0.016688207164406776
+CHANNEL DIAG 79 768 8 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 79 1024 8 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 768 8 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 1024 8 active integer new w1 0 active cp affected 0 uniform 0
+ACTUAL CPU TRAIN START 79 768 12 113
+ACTUAL CPU TRAIN START 79 1024 12 114
+ACTUAL CPU TRAIN DONE 79 768 12 0.01637975499033928
+ACTUAL CPU TRAIN START 83 768 12 129
+ACTUAL CPU TRAIN DONE 79 1024 12 0.01637975685298443
+ACTUAL CPU TRAIN START 83 1024 12 131
+ACTUAL CPU TRAIN DONE 83 768 12 0.01643918640911579
+ACTUAL CPU TRAIN DONE 83 1024 12 0.01643918640911579
+CHANNEL DIAG 79 768 12 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 79 1024 12 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 768 12 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 1024 12 active integer new w1 0 active cp affected 0 uniform 0
+ACTUAL CPU TRAIN START 79 768 16 147
+ACTUAL CPU TRAIN START 79 1024 16 148
+ACTUAL CPU TRAIN DONE 79 768 16 0.016292182728648186
+ACTUAL CPU TRAIN START 83 768 16 163
+ACTUAL CPU TRAIN DONE 79 1024 16 0.016292138025164604
+ACTUAL CPU TRAIN START 83 1024 16 171
+ACTUAL CPU TRAIN DONE 83 768 16 0.016349775716662407
+ACTUAL CPU TRAIN DONE 83 1024 16 0.016349775716662407
+CHANNEL DIAG 79 768 16 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 79 1024 16 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 768 16 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 1024 16 active integer new w1 0 active cp affected 0 uniform 0
+ACTUAL E065 EXPORT 79 768 3b7df20ddad55670543f382f74661a72ea70254fbae5b1d787f7026455bede76 effect {'nonzero': 0, 'max_abs': 0, 'cp_effect_changed': 0, 'cp_effect_abs_ge_1': 0, 'cp_effect_abs_ge_5': 0, 'cp_effect_mae': 0.0, 'cp_effect_max': 0, 'off_grid_output_cp_estimate': {'nonzero': 499, 'count': 499, 'max_abs': 404.861083984375, 'rms': 345.2960125980003, 'median_abs': 360.9598693847656}, 'full_val_loss': 0.016292182728648186} gate False
+ACTUAL E065 EXPORT 79 1024 3551299da49ecb8115f1f0386075f1c671d340b2a6534273d112659e1957a85c effect {'nonzero': 0, 'max_abs': 0, 'cp_effect_changed': 0, 'cp_effect_abs_ge_1': 0, 'cp_effect_abs_ge_5': 0, 'cp_effect_mae': 0.0, 'cp_effect_max': 0, 'off_grid_output_cp_estimate': {'nonzero': 499, 'count': 499, 'max_abs': 789.8818969726562, 'rms': 682.0938954216555, 'median_abs': 716.173095703125}, 'full_val_loss': 0.016292138025164604} gate False
+ACTUAL E065 EXPORT 83 768 9cea249db93610292e4e49c051a56b4d83dbd18544688e0c02cc775faeb46bad effect {'nonzero': 0, 'max_abs': 0, 'cp_effect_changed': 0, 'cp_effect_abs_ge_1': 0, 'cp_effect_abs_ge_5': 0, 'cp_effect_mae': 0.0, 'cp_effect_max': 0, 'off_grid_output_cp_estimate': {'nonzero': 499, 'count': 499, 'max_abs': 423.2156677246094, 'rms': 342.84777412874894, 'median_abs': 361.62725830078125}, 'full_val_loss': 0.016349775716662407} gate False
+ACTUAL E065 EXPORT 83 1024 15ecac5ba2c25513de233f8d64238c71a28d324502e7291ddeeb132a38cb6b47 effect {'nonzero': 0, 'max_abs': 0, 'cp_effect_changed': 0, 'cp_effect_abs_ge_1': 0, 'cp_effect_abs_ge_5': 0, 'cp_effect_mae': 0.0, 'cp_effect_max': 0, 'off_grid_output_cp_estimate': {'nonzero': 499, 'count': 499, 'max_abs': 828.4583740234375, 'rms': 677.2953244717202, 'median_abs': 714.8634033203125}, 'full_val_loss': 0.016349775716662407} gate False

@@ -1,0 +1,10 @@
+{
+  "scope": "Synthetic-only exact isolated post-Adam extra output update test; no real train/release",
+  "original_sha256": "a63dff5188d6f540f58fe34076ac2b39e4f21f029aad7cde0524c807bba98a27",
+  "candidate_sha256": "335af19b1b54bd997bcc781704238cf07c3e90ee4ddf84e159b58ab980b9e319",
+  "default_model_optimizer_config_step_exact": true,
+  "one_step_old_parts_and_moments_exact": true,
+  "one_step_new_output_exact_2x": true,
+  "one_step_new_output_nonzero": 1536,
+  "resume4_exact_uninterrupted": true
+}

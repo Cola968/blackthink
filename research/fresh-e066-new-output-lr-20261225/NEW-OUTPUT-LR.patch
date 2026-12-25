@@ -1,0 +1,53 @@
+--- tools/nnue_train.py	2026-12-25 19:58:25.287792272 +0100
++++ active-width-lr/nnue_train_new_output.py	2026-12-25 20:19:23.728376475 +0100
+@@ -313,6 +313,10 @@
+     if args.device.startswith("cuda") and not args.owner_approved_gpu:
+         raise SystemExit("refusing to use the GPU: GPU training needs the owner's explicit go-ahead (AGENTS.md). "
+                          "Pass --owner-approved-gpu only after that approval.")
++    if not math.isfinite(args.new_output_lr_multiplier) or not 1 <= args.new_output_lr_multiplier <= 4:
++        raise SystemExit("new-output LR multiplier must be finite in [1,4]")
++    if args.new_output_lr_multiplier != 1 and (args.arch != 3 or args.hidden <= 512 or not args.init_checkpoint or args.residual):
++        raise SystemExit("new-output multiplier requires wider non-residual A3 with explicit warmstart")
+     device = torch.device(args.device)
+     if device.type == "cuda":
+         # Set before the first CUDA context / cuBLAS handle is created.
+@@ -331,6 +335,7 @@
+     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
+            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
+            "qat": args.qat,
++           **({"new_output_lr_multiplier": args.new_output_lr_multiplier} if args.new_output_lr_multiplier != 1 else {}),
+            **({"residual": True} if args.residual else {}),
+            **({"bucket_scheme": args.bucket_scheme} if args.arch in (2, 3) else {}),
+            **({"widen_init": True} if args.widen_init else {}),
+@@ -415,7 +420,22 @@
+         opt.zero_grad(set_to_none=True)
+         loss = loss_of(net, d, args.wdl_lambda)
+         loss.backward()
+-        opt.step()
++        # Isolated post-Adam elementwise update multiplier, not gradient scaling.
++        # Old weights/moments remain exactly the ordinary AdamW update. Only this
++        # arm's extra output columns receive a larger parameter delta.
++        if args.new_output_lr_multiplier != 1:
++            H = net.hidden
++            with torch.no_grad():
++                old_stm = net.w1[:,512:H].clone()
++                old_nstm = net.w1[:,H+512:].clone()
++            opt.step()
++            with torch.no_grad():
++                stm = net.w1[:,512:H]
++                nstm = net.w1[:,H+512:]
++                stm.copy_(old_stm + args.new_output_lr_multiplier * (stm-old_stm))
++                nstm.copy_(old_nstm + args.new_output_lr_multiplier * (nstm-old_nstm))
++        else:
++            opt.step()
+         net.clip_()
+         step += 1
+         if step % args.log_every == 0:
+@@ -448,6 +468,7 @@
+     p.add_argument("--batch", type=int, default=16384)
+     p.add_argument("--lr", type=float, default=1e-3)
+     p.add_argument("--lr-final-ratio", type=float, default=0.01)
++    p.add_argument("--new-output-lr-multiplier",type=float,default=1.0,help="research-only: scale actual AdamW update of newly added A3 output columns by this factor")
+     p.add_argument("--weight-decay", type=float, default=0.0)
+     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
+     p.add_argument("--residual", action="store_true",

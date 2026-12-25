@@ -1,0 +1,26 @@
+test_active_budget_immutable (test_coordinator.Tests.test_active_budget_immutable) ... ok
+test_active_config_immutable (test_coordinator.Tests.test_active_config_immutable) ... ok
+test_active_gate_immutable (test_coordinator.Tests.test_active_gate_immutable) ... ok
+test_active_heartbeat_allowed (test_coordinator.Tests.test_active_heartbeat_allowed) ... ok
+test_blank_run_id (test_coordinator.Tests.test_blank_run_id) ... ok
+test_blank_stop_evidence (test_coordinator.Tests.test_blank_stop_evidence) ... ok
+test_collision (test_coordinator.Tests.test_collision) ... ok
+test_completion_cannot_rewrite_planned_config (test_coordinator.Tests.test_completion_cannot_rewrite_planned_config) ... ok
+test_cost (test_coordinator.Tests.test_cost) ... ok
+test_duplicate_id (test_coordinator.Tests.test_duplicate_id) ... ok
+test_duplicate_run_identity_different_machines (test_coordinator.Tests.test_duplicate_run_identity_different_machines) ... ok
+test_missing_receipt (test_coordinator.Tests.test_missing_receipt) ... ok
+test_no_inplace_restart (test_coordinator.Tests.test_no_inplace_restart) ... ok
+test_no_lost_reservation (test_coordinator.Tests.test_no_lost_reservation) ... ok
+test_no_reassign_running (test_coordinator.Tests.test_no_reassign_running) ... ok
+test_no_reuse_of_terminal_run_id (test_coordinator.Tests.test_no_reuse_of_terminal_run_id) ... ok
+test_stale_stays_reserved (test_coordinator.Tests.test_stale_stays_reserved) ... ok
+test_stop_required (test_coordinator.Tests.test_stop_required) ... ok
+test_training_gate (test_coordinator.Tests.test_training_gate) ... ok
+test_transfer_gate (test_coordinator.Tests.test_transfer_gate) ... ok
+test_valid_completion (test_coordinator.Tests.test_valid_completion) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.001s
+
+OK

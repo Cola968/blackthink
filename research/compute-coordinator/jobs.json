@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 71,
-  "updated_utc": "2026-12-25T17:10:35Z",
+  "revision": 72,
+  "updated_utc": "2026-12-25T17:12:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1956,7 +1956,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1968,12 +1968,18 @@
       "budget_eur": 0,
       "data_gate": "Own self-generated technically exact KBNK table, no NNUE training or data labels; private opt-in only",
       "run_id": "DOT-E033-20261225T1710Z",
-      "last_progress_utc": "2026-12-25T17:10:35Z",
+      "last_progress_utc": "2026-12-25T17:12:30Z",
       "checkpoints": [
-        "E032 terminal exact. Prepared separate source header/UCI option, root tests and proof script; default empty only, no main/champion. Build+execution next."
+        "E032 terminal exact. Prepared separate source header/UCI option, root tests and proof script; default empty only, no main/champion. Build+execution next.",
+        "Actual own UCI opt-in KbnkRootFile, exact checksum and root guards, no internal bounds, default empty. 7 regression suites and C++ material/rule50/history/load guard passed,4 original UCI 50k-limit parity comparisons (last completed telemetry exact),6 UCI fallback guards including same-size corrupt SHA, explicit depth/searchmoves, insufficient rule50, other material, unload. Actual finite-time UCI advisor vs exact defense 24/24 mats (12 hard FEN+color mirrors),1288 legal plies, every move DTM decreases and mates exactly47–59 initial. E032 original 0/24 on hard same starts (two budgets). No general Elo, no claim of actual search nodes for advisory, no Champion. Complete playable Linux binary and compressed exact table archived."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "899de8a677aabce3999672aea9d47f3a97d925dd (39/39 exact private blobs, source+compiled binary+exact gz table+proof)",
+        "REPORT SHA256 20e82e1f3dc44d4975f0714f000d9c556a895954353130ca42bd2a3f8af8daee",
+        "archive SHA256 7303209cc8864e37b45ae1059099a117fa550acd8a17b10e5aace3180c439ee0",
+        "table gzip SHA256 24ba9281936331240da97ffbe139d9ded71a42020a72ebceea5ca3c96a688c93"
+      ],
+      "stop_evidence": "Actual build/regression/root guard/24 UCI advisory conversion session6937 exit0; extra6 UCI guards separate exit0; archive exact. No active Dot workload; next wake choose independent task.",
       "private_only": true
     }
   ]

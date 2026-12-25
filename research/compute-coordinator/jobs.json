@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 148,
-  "updated_utc": "2026-12-25T23:22:19.924Z",
+  "revision": 149,
+  "updated_utc": "2026-12-25T23:23:06.551Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4124,11 +4124,12 @@
       "budget_eur": 0,
       "data_gate": "DRAFT only; no source/labels/train/Champion",
       "run_id": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
-      "last_progress_utc": "2026-12-25T23:20:21.921Z",
+      "last_progress_utc": "2026-12-25T23:23:06.551Z",
       "checkpoints": [
         "Root checked Rev142 register absence of range conflict and narrow source-code metadata scan; AG07 432 GEN17 metadata shard seed ranges show zero overlap within scoped inventory, but full other-scope historical coverage remains BLOCK. Namespace reservation does not certify external all-scope coverage. Owner continues Blackthink overnight distinct from Stonefish; no heavy job until actual gate.",
         "Actual 435 shards/432 complete,3174 complete workers +24 partial=3198; 4470 complete refs+31 partial, AG04 corrected pins a0e607a0… independently 8/8. Actual 8869 path stat inventory independent, 157 unresolved after role delta; source=false.",
-        "E105 actual B1 hash-only 871/871 independent equality. No raw workers; remaining B2 and outer scope roles/replay still BLOCK."
+        "E105 actual B1 hash-only 871/871 independent equality. No raw workers; remaining B2 and outer scope roles/replay still BLOCK.",
+        "E105+E107 actual independent SHA equality all 4501 GEN17 scoped refs, total1,183,413,414B, no native replay; other 4368 broad paths unverified, strict role proof pending."
       ],
       "result_evidence": [
         "Private AG05 draft b6c0d282… and other scope ledger f37c03a9…, AG07 static BLOCK c8d1c180… all unchanged.",
@@ -4211,7 +4212,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "paths": 3630,
         "bytes": 1123844607,
@@ -4227,16 +4228,45 @@
       "budget_eur": 0,
       "data_gate": "Hash only; B1 independent terminal exists, B2 driver exact review and separate actual lease required. No replay/source/labels/train/global clearance.",
       "run_id": "E104_HASH_B2_GEN17_WORKERS_COMPLETE",
-      "last_progress_utc": "2026-12-25T23:22:19.924Z",
+      "last_progress_utc": "2026-12-25T23:23:06.551Z",
       "checkpoints": [
         "AG05 exact scoped B2 metadata plan, runner code and independent review pending.",
         "AG07 narrow static PASS exact plan and runner after B1 producer+independent receipt binding, 3630/3630 size+mtime, 3606 prior hashes vs report metadata,24 new partial; wait E106 terminal before separate root lease.",
         "Actual B2 producer root lease51a399e93c25ecbce20061d64500e0196f5205805f2f724d19d1841eaa7bd097, exited0 23:21:52Z. Separate AG07 independent verifier actual lease018a8dfc46976f7a38e363820dcca2295d9c743fb6a95c6d0b473c2e9d06adef at23:22:02Z."
       ],
       "result_evidence": [
-        "Actual receipt5d4bf45944ca6907514cb12a81ccf69c0f31718db2763ba48ef2334e5f6d25bb, 3630 refs/1123844607B, 3606 prior +24 novel worker hashes, wall4.753s CPU3.348s, no replay/source/labels/train; all other historical raw unverified."
+        "Actual receipt5d4bf45944ca6907514cb12a81ccf69c0f31718db2763ba48ef2334e5f6d25bb, 3630 refs/1123844607B, 3606 prior +24 novel worker hashes, wall4.753s CPU3.348s, no replay/source/labels/train; all other historical raw unverified.",
+        "Actual independent AG07 terminal exit0 23:22:18Z, receipt2a6176dcaf171f0800e7ef864f112d6b587b09119cb37b5225e39f1957e2f23f, 3630/3630 digest equality/1123844607B/3606 prior +24 novel worker hashes, ledger016b4e42a3c5650619dd268694efd3ecbbf35b762f8c83e8d9c546d15636832c, wall1.2042s. Private aggregate172364305226e264de2dd42b697055a1e109147d exact readback."
       ],
-      "stop_evidence": "Producer actual exit0. Independent terminal pending.",
+      "stop_evidence": "Both actual producer/independent terminal exit0, leases released; no legal replay/source/labels/train/global clearance.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-108",
+      "task": "E104 B3 remaining broad historical inventory hash-only audit",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "planned_paths": 4368,
+        "planned_bytes": 5369375955,
+        "scope": "Exact broad 8869 metadata floor excluding already independently verified 4501 GEN17 paths. Unresolved classification remains BLOCK; hash-only not role clearance.",
+        "max_sec": 600,
+        "receipt_cap_bytes": 2097152,
+        "source_generation_authorized": false,
+        "raw_replay_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "B3 exact metadata plan and code independently reviewed before separate actual lease. No decompression/replay/source/labels/train or global clearance.",
+      "run_id": "E104_HASH_B3_OUTER_REMAINING",
+      "last_progress_utc": "2026-12-25T23:23:06.551Z",
+      "checkpoints": [
+        "Requested AG05 separate exact plan; independent AG07 review before actual execution."
+      ],
+      "result_evidence": [],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

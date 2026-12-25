@@ -1,0 +1,12 @@
+day25-expansion/agent03-upper-hint/tests/test_upper_hint.cpp: In function ‘int main()’:
+day25-expansion/agent03-upper-hint/tests/test_upper_hint.cpp:16:22: error: ‘tt_upper_ordering_move’ is not a member of ‘bt::detail’
+   16 |     auto got=detail::tt_upper_ordering_move(allowed,b,score,stored,a);
+      |                      ^~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/c++/14/cassert:44,
+                 from day25-expansion/agent03-upper-hint/tests/test_upper_hint.cpp:2:
+day25-expansion/agent03-upper-hint/tests/test_upper_hint.cpp:20:25: error: ‘struct bt::SearchParams’ has no member named ‘tt_upper_hint’
+   20 |   assert(SearchParams{}.tt_upper_hint==0);
+      |                         ^~~~~~~~~~~~~
+day25-expansion/agent03-upper-hint/tests/test_upper_hint.cpp:26:39: error: ‘tt_upper_ordering_move’ is not a member of ‘bt::detail’
+   26 |     candidate.store(key,clock,detail::tt_upper_ordering_move(true,BOUND_UPPER,-100,none,second),-100,5,BOUND_UPPER);
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~

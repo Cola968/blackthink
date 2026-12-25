@@ -1,4 +1,5 @@
-import copy,random,unittest,hashlib,sys,pathlib
+import copy,random,unittest,hashlib,sys,pathlib,tempfile
+from unittest.mock import patch
 import chess
 import early_prefix as p
 sys.path.insert(0,str(pathlib.Path.cwd()/'bt-feature-audit/asp-kaggle-source'))
@@ -40,4 +41,21 @@ class Test(unittest.TestCase):
  def test_duplicate_json_and_receipt_bool(self):
   with self.assertRaises(ValueError):p.parse(b'{"a":1,"a":2}')
   self.assertFalse(p.identical({'a':1},{'a':True}));self.assertFalse(p.identical({'a':1},{'a':1.0}))
+ def test_after_fsync_exit_guard(self):
+  # Actual tiny files only. Inject expiry exactly at final guard, after durable receipt and complete input recheck.
+  for scenario in ('ok','expiry','input_drift','lease_drift'):
+   with self.subTest(scenario=scenario),tempfile.TemporaryDirectory()as d:
+    root=pathlib.Path(d);source=root/'in';source.write_bytes(b'input');lease=root/'lease';lease.write_bytes(b'lease');out=root/'receipt';calls=[0];active=[False]
+    def guard():
+     if not active[0]:return
+     calls[0]+=1
+     if calls[0]==2 and scenario=='input_drift':source.write_bytes(b'drift')
+     if calls[0]==2 and scenario=='lease_drift':lease.write_bytes(b'changed')
+     if calls[0]==4 and scenario=='expiry':raise ValueError('expired after write/readback and identity check')
+    f=p.Files(root,guard);f.read('in',p.sha(b'input'));active[0]=True
+    with patch.object(p.os,'statvfs',return_value=type('FS',(),{'f_bavail':2**30,'f_frsize':4096})()):
+     if scenario=='ok':self.assertEqual(p.finish_receipt(f,lease,b'lease',out,b'receipt',root,guard),p.sha(b'receipt'))
+     else:
+      with self.assertRaises(ValueError):p.finish_receipt(f,lease,b'lease',out,b'receipt',root,guard)
+    self.assertEqual(out.read_bytes(),b'receipt') # mere receipt presence NEVER proves exit0
 if __name__=='__main__':unittest.main(verbosity=2)

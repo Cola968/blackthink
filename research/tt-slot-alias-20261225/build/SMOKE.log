@@ -1,0 +1,86 @@
+id name Blackthink 0.6.0
+id author Blackthink contributors
+option name Hash type spin default 16 min 1 max 4096
+option name Threads type spin default 1 min 1 max 64
+option name Clear Hash type button
+option name Move Overhead type spin default 30 min 0 max 5000
+option name Ponder type check default false
+option name EvalFile type string default <empty>
+option name OwnBook type check default false
+option name EvalMode type combo default nnue var nnue var hybrid
+option name RFPMargin type spin default 80 min 0 max 400
+option name RFPDepth type spin default 6 min 0 max 12
+option name NMPBase type spin default 3 min 1 max 8
+option name NMPDiv type spin default 6 min 1 max 32
+option name NMPMinDepth type spin default 3 min 2 max 12
+option name LMRBase type spin default 75 min 0 max 300
+option name LMRDiv type spin default 225 min 50 max 600
+option name AspDelta type spin default 25 min 5 max 200
+option name HistGravity type spin default 1 min 0 max 1
+option name Futility type spin default 1 min 0 max 1
+option name SEEPrune type spin default 1 min 0 max 1
+option name FutMargin type spin default 110 min 0 max 600
+option name SEEQ type spin default 60 min 0 max 300
+option name SEEC type spin default 100 min 0 max 400
+option name RazorMargin type spin default 250 min 0 max 800
+option name TM07 type spin default 0 min 0 max 1
+option name GuardKingPressure type spin default 0 min 0 max 2
+option name GuardRootLMR type spin default 0 min 0 max 1
+option name ThreatFutility type spin default 0 min 0 max 1
+option name ThreatLMR type spin default 0 min 0 max 1
+option name ThreatOrdering type spin default 0 min 0 max 1
+option name ContHist type spin default 0 min 0 max 1
+option name ContHist4 type spin default 0 min 0 max 1
+option name LmrHist type spin default 0 min 0 max 1
+option name CorrHist type spin default 0 min 0 max 1
+option name CorrHistMode type spin default 0 min 0 max 3
+option name LowPlyHist type spin default 0 min 0 max 1
+option name PawnHist type spin default 0 min 0 max 1
+option name PawnHistWeight type spin default 1 min 0 max 4
+option name DiagRootTrace type spin default 0 min 0 max 1
+option name DiagNoNMP type spin default 0 min 0 max 1
+option name DiagNoLMR type spin default 0 min 0 max 1
+option name DiagNoTTCut type spin default 0 min 0 max 1
+option name CorrExcl type spin default 0 min 0 max 1
+option name CorrMinor type spin default 0 min 0 max 1
+option name CorrMajor type spin default 0 min 0 max 1
+option name CorrCont2 type spin default 0 min 0 max 1
+option name LmrAdapt type spin default 0 min 0 max 1
+option name Singular type spin default 1 min 0 max 1
+option name IIR type spin default 0 min 0 max 1
+option name LMP type spin default 0 min 0 max 1
+option name Razor type spin default 0 min 0 max 1
+option name ProbCut type spin default 0 min 0 max 1
+option name HistPrune type spin default 0 min 0 max 1
+option name QDelta type spin default 0 min 0 max 1
+option name CaptHist type spin default 0 min 0 max 1
+option name BadCaptOrder type spin default 0 min 0 max 2
+option name LmrCut type spin default 0 min 0 max 1
+option name LmrFrac type spin default 0 min 0 max 1
+option name LiteLegal type spin default 0 min 0 max 1
+option name NMPEvalR type spin default 0 min 0 max 1000
+option name RFPImp type spin default 0 min 0 max 1
+option name FutLmr type spin default 0 min 0 max 1
+option name QStaleLazy type spin default 0 min 0 max 1
+option name TTEval type spin default 0 min 0 max 2
+option name ImprovingFallback type spin default 0 min 0 max 1
+option name TMStopPct type spin default 50 min 20 max 100
+option name TMMtg type spin default 30 min 10 max 60
+option name NodeTM type spin default 0 min 0 max 1
+uciok
+info string EvalFile loaded: hidden 512
+readyok
+info depth 1 seldepth 1 score cp 10 nodes 24 nps 289156 hashfull 0 time 0 pv d2d4
+info depth 2 seldepth 4 score cp 49 nodes 151 nps 943750 hashfull 0 time 0 pv c2c4 d7d6
+info depth 3 seldepth 6 score cp 13 nodes 810 nps 1947115 hashfull 0 time 0 pv d2d4 d7d5 g1f3
+info depth 4 seldepth 6 score cp 34 nodes 1257 nps 2119730 hashfull 0 time 0 pv d2d4 d7d5 g1f3 g8f6
+info depth 5 seldepth 9 score cp 18 nodes 2929 nps 2198948 hashfull 0 time 1 pv d2d4 d7d5 g1f3 g8f6 c2c4
+bestmove d2d4 ponder d7d5
+readyok
+info depth 1 seldepth 1 score cp 10 nodes 25 nps 714285 hashfull 0 time 0 pv d2d4
+info depth 2 seldepth 4 score cp 49 nodes 125 nps 1213592 hashfull 0 time 0 pv c2c4 d7d6
+info depth 3 seldepth 5 score cp 13 nodes 708 nps 1868073 hashfull 0 time 0 pv d2d4 d7d5 g1f3
+info depth 4 seldepth 6 score cp 34 nodes 1083 nps 1990808 hashfull 0 time 0 pv d2d4 d7d5 g1f3 g8f6
+info depth 5 seldepth 9 score cp 24 nodes 3996 nps 2447030 hashfull 0 time 1 pv c2c4 c7c5 g2g3 g7g6 f1g2
+bestmove c2c4 ponder c7c5
+readyok

@@ -1,0 +1,14 @@
+PASS main test_perft
+PASS main test_search
+PASS main test_uci
+PASS main test_n6_correctness
+PASS main test_nnue_kb
+PASS main test_nnue_mirror
+PASS main test_tt_halfmove
+PASS diag test_nnue_kb
+PASS diag test_nnue_mirror
+c184535a3259980cfdd084355f03f695bee9bbd27ad715670852b46febaf75b7  build/base_driver
+bdba59e41889bac33812d974607d67683b4bb189566f5de451f91614d510da53  build/cand_driver
+0b4a66780fdc94e97b1e2ac4ec3d5e987c6e54ba4b1c6021190b25fdf2648eef  build/off_driver
+08e0914a88b44e4dbfe36151184390046d690418887fc25d4218ac9edefc6fd3  build/blackthink
+e3c8eea99055a6f057abd6b7f4ac14ff502ae4420cb064ca7cfb82100f1f1aa0  diag-build/diag_driver

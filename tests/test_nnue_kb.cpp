@@ -74,6 +74,8 @@ static void test_format() {
       check(nnue::load_memory(bad.data(), bad.size(), err) == nullptr, "corrupt payload rejected");
     }
   }
+  { auto a2wide = nnue::serialise(make_kb(768, 5, 0)); std::string e;
+    check(nnue::load_memory(a2wide.data(), a2wide.size(), e) == nullptr, "legacy BT-A2 v2 rejects H768"); }
   // v1 networks are unchanged
   auto v1 = testutil::make_network(32, 5);
   auto img = nnue::serialise(v1);
@@ -129,14 +131,14 @@ int main() {
   test_mapping();
   test_format();
   for (std::uint32_t scheme : {0u, 1u}) {
-    for (int H : {32, 256}) {
+    for (int H : {32, 256, 512}) {
       auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme));
       std::string err;
       std::shared_ptr<const nnue::Network> net = nnue::load_memory(img.data(), img.size(), err);
       check(net != nullptr, "load " + err);
       if (!net) continue;
       long nodes = 0, mism = 0, simd_diff = 0;
-      playout(net, 1234 + H, H == 32 ? 60 : 25, nodes, mism, simd_diff);
+      playout(net, 1234 + H, H == 32 ? 60 : (H == 256 ? 25 : 1), nodes, mism, simd_diff);
       std::printf("H=%d scheme=%u: %ld nodes, %ld incremental/refresh mismatches, %ld scalar/avx2 differences\n", H, scheme, nodes, mism, simd_diff);
       check(mism == 0, "incremental accumulators equal full refresh");
       check(simd_diff == 0, "scalar == AVX2");

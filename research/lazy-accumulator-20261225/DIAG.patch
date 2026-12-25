@@ -1,0 +1,63 @@
+--- a/src/evaluator.cpp
++++ b/src/evaluator.cpp
+@@ -64,12 +64,14 @@
+     if (!parent) return nullptr;
+     nnue::update(*net_, acc_ptr(real, persp), parent, frame.delta[persp]);
+     frame.ready[persp] = true;
++    ++lazy_materializations_;
+   }
+   return acc_ptr(real, persp);
+ }
+ 
+ void Evaluator::reset(const Position& root) {
+   top_ = 0;
++  lazy_deferred_updates_ = lazy_null_aliases_ = lazy_materializations_ = 0;
+   frames_[0].source[0] = frames_[0].source[1] = 0;
+   frames_[0].ready[0] = frames_[0].ready[1] = true;
+   frames_[0].eval_ready[0] = frames_[0].eval_ready[1] = false;
+@@ -141,6 +143,7 @@
+         d.n_sub = ns; d.n_add = na;
+         for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
+         for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
++        ++lazy_deferred_updates_;
+       }
+     } else {
+       for (int persp = 0; persp < 2; ++persp) {
+@@ -148,6 +151,7 @@
+         d.n_sub = ns; d.n_add = na;
+         for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index(persp, sub_p[k], sub_s[k]);
+         for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index(persp, add_p[k], add_s[k]);
++        ++lazy_deferred_updates_;
+       }
+     }
+     ++top_;
+@@ -190,6 +194,7 @@
+ void Evaluator::push_null() {
+   if (!net_) return;
+   if (lazy_accumulator_) {
++    ++lazy_null_aliases_;
+     frames_[top_ + 1].source[0] = frames_[top_].source[0];
+     frames_[top_ + 1].source[1] = frames_[top_].source[1];
+     ++top_;
+--- a/src/evaluator.hpp
++++ b/src/evaluator.hpp
+@@ -39,6 +39,10 @@
+   // Test support: recompute the top accumulators from `pos` and compare bit for bit.
+   bool top_matches_refresh(const Position& pos) const;
+   int depth() const { return top_; }
++  // Experimental lazy-path counters: nonzero only when the opt-in lazy path actually defers/materializes work.
++  long lazy_deferred_updates() const { return lazy_deferred_updates_; }
++  long lazy_materializations() const { return lazy_materializations_; }
++  long lazy_null_aliases() const { return lazy_null_aliases_; }
+   // BT-A2 statistics (tests/benchmarks): king moves that needed a refresh, and how many of them were answered by a Finny-table update.
+   long refreshes() const { return refreshes_; }
+   long finny_hits() const { return finny_hits_; }
+@@ -67,6 +71,8 @@
+   U64 finny_bb_[2][FINNY_SLOTS][12]{};
+   bool finny_valid_[2][FINNY_SLOTS]{};
+   long refreshes_ = 0, finny_hits_ = 0;
++  long lazy_deferred_updates_ = 0, lazy_null_aliases_ = 0;
++  mutable long lazy_materializations_ = 0;
+   std::shared_ptr<const nnue::Network> net_;
+   nnue::AlignedPtr<std::int16_t> stack_;
+   int hidden_ = 0;

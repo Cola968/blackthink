@@ -1,0 +1,47 @@
+[ 15%] Building CXX object CMakeFiles/bt_core.dir/src/position.cpp.o
+[ 15%] Building CXX object CMakeFiles/bt_core.dir/src/movegen.cpp.o
+[ 23%] Building CXX object CMakeFiles/bt_core.dir/src/eval.cpp.o
+[ 30%] Building CXX object CMakeFiles/bt_core.dir/src/search.cpp.o
+[ 38%] Building CXX object CMakeFiles/bt_core.dir/src/see.cpp.o
+[ 46%] Building CXX object CMakeFiles/bt_core.dir/src/tt.cpp.o
+[ 53%] Building CXX object CMakeFiles/bt_core.dir/src/uci.cpp.o
+[ 61%] Building CXX object CMakeFiles/bt_core.dir/src/nnue.cpp.o
+[ 69%] Building CXX object CMakeFiles/bt_core.dir/src/sha256.cpp.o
+[ 76%] Building CXX object CMakeFiles/bt_core.dir/src/evaluator.cpp.o
+[ 84%] Linking CXX static library libbt_core.a
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/blackthink.dir/src/main.cpp.o
+[100%] Linking CXX executable blackthink
+[100%] Built target blackthink
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_perft.dir/tests/test_perft.cpp.o
+[100%] Linking CXX executable test_perft
+[100%] Built target test_perft
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_search.dir/tests/test_search.cpp.o
+[100%] Linking CXX executable test_search
+[100%] Built target test_search
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_uci.dir/tests/test_uci.cpp.o
+[100%] Linking CXX executable test_uci
+[100%] Built target test_uci
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_nnue.dir/tests/test_nnue.cpp.o
+[100%] Linking CXX executable test_nnue
+[100%] Built target test_nnue
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_nnue_kb.dir/tests/test_nnue_kb.cpp.o
+[100%] Linking CXX executable test_nnue_kb
+[100%] Built target test_nnue_kb
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_nnue_mirror.dir/tests/test_nnue_mirror.cpp.o
+[100%] Linking CXX executable test_nnue_mirror
+[100%] Built target test_nnue_mirror
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_tt_halfmove.dir/tests/test_tt_halfmove.cpp.o
+[100%] Linking CXX executable test_tt_halfmove
+[100%] Built target test_tt_halfmove
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_n6_correctness.dir/tests/test_n6_correctness.cpp.o
+[100%] Linking CXX executable test_n6_correctness
+[100%] Built target test_n6_correctness

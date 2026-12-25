@@ -1,0 +1,140 @@
+Internal ctest changing into directory: /tmp/CS-AG03-UPPER-20261225/base-build
+Test project /tmp/CS-AG03-UPPER-20261225/base-build
+      Start  1: perft
+ 1/12 Test  #1: perft ............................   Passed    0.20 sec
+      Start  2: search
+ 2/12 Test  #2: search ...........................   Passed    7.77 sec
+      Start  3: parse_root_trace
+ 3/12 Test  #3: parse_root_trace .................   Passed    0.08 sec
+      Start  4: search_trace_compare
+ 4/12 Test  #4: search_trace_compare .............   Passed    0.08 sec
+      Start  5: futility_check
+Could not find executable /tmp/CS-AG03-UPPER-20261225/base-build/test_futility_check
+Looked in the following places:
+/tmp/CS-AG03-UPPER-20261225/base-build/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/Release/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/Release/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/Debug/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/Debug/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/MinSizeRel/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/MinSizeRel/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/RelWithDebInfo/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/RelWithDebInfo/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/Deployment/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/Deployment/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/Development/test_futility_check
+/tmp/CS-AG03-UPPER-20261225/base-build/Development/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/Release/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/Release/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/Debug/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/Debug/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/MinSizeRel/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/MinSizeRel/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/RelWithDebInfo/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/RelWithDebInfo/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/Deployment/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/Deployment/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/Development/test_futility_check
+tmp/CS-AG03-UPPER-20261225/base-build/Development/test_futility_check
+Unable to find executable: /tmp/CS-AG03-UPPER-20261225/base-build/test_futility_check
+ 5/12 Test  #5: futility_check ...................***Not Run   0.00 sec
+      Start  6: uci
+ 6/12 Test  #6: uci ..............................   Passed    2.93 sec
+      Start  7: see
+ 7/12 Test  #7: see ..............................***Failed    0.06 sec
+Traceback (most recent call last):
+  File "/tmp/CS-AG03-UPPER-20261225/base/tests/test_see.py", line 12, in <module>
+    import chess
+ModuleNotFoundError: No module named 'chess'
+
+      Start  8: nnue
+ 8/12 Test  #8: nnue .............................***Timeout  20.02 sec
+ok   sha256 empty
+ok   sha256 abc
+ok   sha256 two-block message
+ok   sha256 one million 'a' (chunked)
+ok   white pawn a2 seen by white = 8
+ok   black pawn a2 seen by white = 392
+ok   black pawn a7 seen by black = 8 (mirrored)
+ok   white king e1 seen by black = 384+320+60
+ok   white king h8 seen by white = 383
+ok   32 active features at the start
+ok   start position uses bucket 7
+ok   two kings use bucket 0
+ok   four pieces use bucket (4-2)/4 = 0
+ok   eight pieces use bucket (8-2)/4 = 1
+ok   valid net loads (H=16)
+ok   file size = 128 + 1570*H + 32 (H=16)
+ok   round trip is exact (H=16)
+ok   valid net loads (H=128)
+ok   file size = 128 + 1570*H + 32 (H=128)
+ok   round trip is exact (H=128)
+ok   valid net loads (H=512)
+ok   file size = 128 + 1570*H + 32 (H=512)
+ok   round trip is exact (H=512)
+ok   contract-maximum network accepted: 
+ok   every truncation of a valid file is rejected
+ok   file with trailing byte rejected
+ok   null/empty input rejected
+ok   all single-bit corruptions (every header bit, 3000 payload bits) are rejected
+ok   random byte strings are rejected
+ok   rejected: wrong version  [BTNN: unsupported architecture id]
+ok   rejected: wrong arch id  [BTNN: unsupported architecture id]
+ok   rejected: wrong feature set  [BTNN: unsupported feature set]
+ok   rejected: wrong feature count  [BTNN: wrong feature count]
+ok   rejected: hidden not multiple of 16  [BTNN: invalid hidden size]
+ok   rejected: hidden 0  [BTNN: invalid hidden size]
+ok   rejected: hidden 528 (> 512)  [BTNN: invalid hidden size]
+ok   rejected: wrong bucket count  [BTNN: wrong output bucket count]
+ok   rejected: wrong activation  [BTNN: unsupported activation]
+ok   rejected: wrong QA  [BTNN: quantisation constants differ from the engine's]
+ok   rejected: wrong QB  [BTNN: quantisation constants differ from the engine's]
+ok   rejected: wrong SCALE  [BTNN: quantisation constants differ from the engine's]
+ok   rejected: flags set  [BTNN: unknown flags]
+ok   rejected: payload size field wrong  [BTNN: payload size field does not match the hidden size]
+ok   rejected: reserved bytes non-zero  [BTNN: reserved header bytes are not zero]
+ok   rejected: l0 weight too large (accumulator bound)  [BTNN: accumulator overflow bound violated (hidden unit 0)]
+ok   rejected: l0 bias + 40*max above int16  [BTNN: accumulator overflow bound violated (hidden unit 0)]
+ok   rejected: l1 weight 129  [BTNN: output weight magnitude above 128]
+ok   rejected: l1 weight -32768  [BTNN: output weight magnitude above 128]
+ok   missing file rejected with a message
+ok   incremental == refresh and scalar == AVX2 on perft trees (H=16, simd on, 927972 nodes checked, 0 mismatches, 0 simd differences)
+ok   incremental == refresh and scalar == AVX2 on perft trees (H=16, simd off, 927972 nodes checked, 0 mismatches, 0 simd differences)
+ok   incremental == refresh and scalar == AVX2 on perft trees (H=128, simd on, 927972 nodes checked, 0 mismatches, 0 simd differences)
+ok   incremental == refresh and scalar == AVX2 on perft trees (H=128, simd off, 927972 nodes checked, 0 mismatches, 0 simd differences)
+ok   random playouts: incremental == refresh (46704 plies, 0 mismatches)
+ok   evaluate: scalar == AVX2 on 3200 random accumulator pairs (H up to 512, incl. maximum-magnitude nets)
+ok   saturated worst case: scalar == AVX2 (20000)
+ok   update/refresh kernels: scalar == AVX2 incl. int16 wrap-around
+ok   uci lists the EvalFile option
+ok   missing EvalFile: message, still plays (classical)
+ok   corrupt EvalFile rejected, classical evaluation stays
+ok   valid EvalFile: NNUE evaluation used, search runs
+ok   EvalFile <empty> restores the classical evaluation exactly
+ok   EvalFile load invalidates old classical search scores
+ok   EvalFile unload invalidates old NNUE search scores
+ok   EvalMode change invalidates old evaluator search scores
+ok   rejected EvalFile invalidates prior NNUE search scores: /tmp/CS-AG03-UPPER-20261225/base-build/bad.bnn
+ok   rejected EvalFile invalidates prior NNUE search scores: /tmp/CS-AG03-UPPER-20261225/base-build/does-not-exist.bnn
+
+      Start  9: nnue_kb
+ 9/12 Test  #9: nnue_kb ..........................   Passed    0.57 sec
+      Start 10: nnue_mirror
+10/12 Test #10: nnue_mirror ......................   Passed    0.52 sec
+      Start 11: tt_halfmove
+11/12 Test #11: tt_halfmove ......................   Passed    0.01 sec
+      Start 12: n6_correctness
+12/12 Test #12: n6_correctness ...................   Passed    0.03 sec
+
+75% tests passed, 3 tests failed out of 12
+
+Total Test time (real) =  32.26 sec
+
+The following tests FAILED:
+	  5 - futility_check (Not Run)
+	  7 - see (Failed)
+	  8 - nnue (Timeout)
+Errors while running CTest

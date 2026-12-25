@@ -1,0 +1,21 @@
+ACTUAL_START {"lease": "CS-AG03-UPPER-20261225", "utc": "2026-12-25T22:26:48.249377+00:00", "host": "codespaces-41ae6c", "pid": 2642, "codespace": "expert-space-waffle-5vx94r4x5v963pr7", "base": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe", "net_sha": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96", "patch_sha": "7318c492df956bc8f5452d4e7c1ddba3487c48aee4c0c363bc4ed2f910aaa249", "args": {"repo": "/workspaces/blackthink", "net": "/tmp/CS-AG03-UPPER-gen13.bnn", "out": "/tmp/CS-AG03-UPPER-20261225", "lease": "CS-AG03-UPPER-20261225"}, "fen_panel": ["rnb2knr/ppq3pp/4p3/2P2p2/8/8/PPP1PPPP/RNB1KBNR w KQ - 0 6", "rnbqkb1r/1pppnp2/8/7p/p2P4/2P2N2/PP2PPPP/RN1QKB1R w KQkq - 0 6", "rnbqkb1r/pp1ppppp/2B5/8/P7/7n/1PPPP3/RNBQK1NR w KQkq - 0 6", "rnbqk1nr/1p1ppp1p/p1p3p1/8/5P2/PP3N2/2PPP1PP/bNBQKBR1 w kq - 0 6", "rnb1kbnr/ppp2pp1/4p2p/3p4/3P2Q1/4P2N/PPP2KPP/RNB2B1R w kq d6 0 6", "rnb1kbnr/1ppp2pp/8/p4p2/3Q3q/1PN4N/P1P1PPPP/R1B1KB1R w KQkq - 1 6", "3qk1n1/p1p2pp1/8/3p1p2/1r6/1P5P/P2PP3/R1BQKB2 w Q - 0 16", "r1bk2n1/p1p3pn/1p2p3/8/4P1R1/1PP5/P2P1K2/RNB2B2 w - - 3 16", "1n2kb1r/rp4pp/7n/p1p1p2P/P6R/6R1/2PPP3/1NBQKB2 w k c6 0 16", "1nb1kb2/2qppp2/1pp5/8/2PPP2P/P6P/P1Q5/R3KBr1 w Q - 2 16", "r2qk2r/p1pp4/6p1/4pp1p/8/NP3P1B/2QPb2R/2B1K1N1 b kq - 1 16", "2n1k2r/3p1p1p/4p3/6p1/1Q6/2R2B1P/3PPP2/2B1K1NR w Kk g6 0 16", "5k2/1p2ppp1/8/2P5/8/r7/4K3/8 b - - 1 26", "8/8/6k1/7p/1p2P2P/3R4/1P6/2B2K1R w - - 5 26", "4k3/7n/np4p1/8/8/b4NPB/1P2P3/4K3 w - - 3 26", "1n4nr/5k2/8/7p/7p/2N5/2P3PR/6K1 w - - 0 26", "8/4p1p1/5k2/3pN2p/5P1P/1N6/PP1P4/R3K3 w - - 0 26", "6n1/8/4k3/7p/3P4/4P2N/2N3PP/6K1 w - - 1 26", "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2", "7k/R6p/1K3n2/8/7Q/6r1/8/B7 w - - 0 1", "4k3/8/2p5/3p4/8/4N3/8/4K3 w - - 0 1", "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "4k3/8/8/8/8/8/pR6/1r2K3 w - - 0 1"], "process_budget_s": 570, "workers_build": 2, "threads_search": 1}
+base-extract 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+candidate-extract 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+candidate-apply 0 2e3d71a5eecd45b84e190af44f324e46dc28d38422e14fe0264c48e4580aaf3e
+base-cmake 0 4ca00a31e72a8deb76e7b4fadd30c4b52e39ccfea0e12bf69813b3adbe098b6f
+base-build 0 590d9809dc59381be5cd0e8aa26cf76a6ecd0d019ce1fd165f22ba1027d8e6d6
+base-futility-build 2 8717169c841fe280cc76c55b9e7a23f997ac4901c54aebf35c53d9be0fa60805
+base-ctest 8 94b7311a901fcc436b23ecfecec9a020c4132e8f13fabb9a34f8e7d1852836cd
+Traceback (most recent call last):
+  File "/tmp/CS-AG03-upper_gate.py", line 261, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/tmp/CS-AG03-upper_gate.py", line 206, in main
+    need(len(statuses)==12,arm+' normal CTest coverage incomplete: '+str(statuses))
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/CS-AG03-upper_gate.py", line 120, in need
+    if not x: raise RuntimeError(msg)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: base normal CTest coverage incomplete: {'perft': 'Passed', 'search': 'Passed', 'parse_root_trace': 'Passed', 'search_trace_compare': 'Passed', 'uci': 'Passed', 'nnue_kb': 'Passed', 'nnue_mirror': 'Passed', 'tt_halfmove': 'Passed', 'n6_correctness': 'Passed'}
+REMOTE_RC=1
+Fri Dec 25 22:27:50 UTC 2026

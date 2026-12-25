@@ -1,0 +1,12 @@
+[ 84%] Built target bt_core
+[ 92%] Building CXX object CMakeFiles/test_futility_check.dir/tests/test_futility_check.cpp.o
+In file included from /usr/include/c++/13/chrono:45,
+                 from /tmp/CS-AG03-UPPER-20261225/base/src/search.hpp:3,
+                 from /tmp/CS-AG03-UPPER-20261225/base/tests/test_futility_check.cpp:5:
+/usr/include/c++/13/sstream:457:7: error: ‘struct std::__cxx11::basic_stringbuf<_CharT, _Traits, _Alloc>::__xfer_bufptrs’ redeclared with different access
+  457 |       struct __xfer_bufptrs
+      |       ^~~~~~
+gmake[3]: *** [CMakeFiles/test_futility_check.dir/build.make:76: CMakeFiles/test_futility_check.dir/tests/test_futility_check.cpp.o] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:269: CMakeFiles/test_futility_check.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:276: CMakeFiles/test_futility_check.dir/rule] Error 2
+gmake: *** [Makefile:212: test_futility_check] Error 2

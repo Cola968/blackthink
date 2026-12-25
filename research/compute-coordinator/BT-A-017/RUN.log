@@ -1,0 +1,127 @@
+{
+  "secure_template_hardcodes_stockfish_for_all_tags": true,
+  "stale_part_reuse": [
+    {
+      "case": "changed_engine",
+      "existing_part_silently_skipped": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ],
+      "file_unchanged": true
+    },
+    {
+      "case": "changed_net",
+      "existing_part_silently_skipped": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ],
+      "file_unchanged": true
+    },
+    {
+      "case": "changed_source",
+      "existing_part_silently_skipped": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ],
+      "file_unchanged": true
+    },
+    {
+      "case": "changed_nodes",
+      "existing_part_silently_skipped": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ],
+      "file_unchanged": true
+    },
+    {
+      "case": "changed_row_index",
+      "existing_part_silently_skipped": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ],
+      "file_unchanged": true
+    },
+    {
+      "case": "corrupt_npy",
+      "existing_part_silently_skipped": true,
+      "returns": [
+        0,
+        0,
+        0.0
+      ],
+      "file_unchanged": true
+    }
+  ],
+  "engine_invocations": 0,
+  "synthetic_target_tests": [
+    {
+      "test": "synthetic_complete",
+      "exitcode": 0,
+      "expected_part0_rows": 20000,
+      "actual_part0_rows": 20000,
+      "part1_rows": 2,
+      "output_rows": 20002,
+      "misattached_row_ids": 0,
+      "last_two_intended_row_ids": [
+        20000,
+        20001
+      ],
+      "last_two_actual_row_ids": [
+        20000,
+        20001
+      ],
+      "output_report_generated": true,
+      "reported_hash_matches_bytes": true
+    },
+    {
+      "test": "synthetic_short_first",
+      "exitcode": 0,
+      "expected_part0_rows": 20000,
+      "actual_part0_rows": 1,
+      "part1_rows": 2,
+      "output_rows": 3,
+      "misattached_row_ids": 2,
+      "last_two_intended_row_ids": [
+        20000,
+        20001
+      ],
+      "last_two_actual_row_ids": [
+        1,
+        2
+      ],
+      "output_report_generated": true,
+      "reported_hash_matches_bytes": true
+    },
+    {
+      "test": "synthetic_short_first_indexed",
+      "exitcode": 0,
+      "expected_part0_rows": 20000,
+      "actual_part0_rows": 1,
+      "part1_rows": 2,
+      "output_rows": 3,
+      "misattached_row_ids": 2,
+      "last_two_intended_row_ids": [
+        1,
+        0
+      ],
+      "last_two_actual_row_ids": [
+        20000,
+        19999
+      ],
+      "output_report_generated": true,
+      "reported_hash_matches_bytes": true
+    }
+  ],
+  "new_train_authorized": false
+}
+REPORT SHA256 1975d18fea8a91c14925b0d649e18bd341365ce9a268ee71288a8d499fb05fa5

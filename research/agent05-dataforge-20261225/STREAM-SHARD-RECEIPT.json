@@ -1,0 +1,69 @@
+{
+  "run_id": "AG05-STREAM-SHARD-20261225T1944Z",
+  "actual_environment": "Dot Cloud restricted read-only",
+  "scope": "Synthetic writer/in-memory test and read-only existing authorized E070 representation audit; not production or actual new labels",
+  "synthetic": {
+    "actual_filesystem_test": false,
+    "generated_real_labels": false,
+    "in_memory": true,
+    "negative": 19,
+    "negatives": [
+      "duplicate game",
+      "duplicate canonical in different game",
+      "stage contract mutation",
+      "mismatched id",
+      "split mismatch",
+      "state mismatch",
+      "holdout overlap",
+      "known overlap",
+      "wrong freeze",
+      "mismatched label identity",
+      "partial label pair",
+      "nonexact budget",
+      "cannot skip pending labels",
+      "truncation",
+      "partial pending shard",
+      "noncontiguous resume",
+      "low disk",
+      "receipt or duplicated game corruption",
+      "non-synthetic release flag"
+    ],
+    "positive": 3,
+    "shadow_bytes": 4506,
+    "status": "PASS",
+    "training_authorized": false
+  },
+  "representation": {
+    "compact_gzip6": 1303740,
+    "compact_raw": 4225948,
+    "full_game_replay_plies": 200096,
+    "game_bytes": 1677476,
+    "games": 1265,
+    "gzip_difference": -391165,
+    "label_arm_bytes": {
+      "2500": 204960,
+      "20000": 208465,
+      "80000": 208482
+    },
+    "old_gzip6": 1694905,
+    "old_raw": 5611008,
+    "positions_reference_bytes": 1926565,
+    "raw_difference": -1385060,
+    "restored_rows": 3483,
+    "rows": 3483,
+    "scope": "local representation only of matched rows + required games; excludes original raw worker receipts, archives, packs, models; no storage-floor reductions",
+    "source_matched_sha256": "9d4efa6243594dfaedd9f982388a8fce059ff9f314563b75d26a021d2cbf9106",
+    "status": "LOSSLESS_PROOF_NOT_NEW_DATA",
+    "training_authorized": false
+  },
+  "filesystem_backend": {
+    "implemented": true,
+    "actual_filesystem_test": false,
+    "reason": "Read-only subagent sandbox and verified storage floor BLOCK; explicit OS runtime still required when authorized free storage",
+    "mechanism": "Immutable prelabel contract.json; directory freeze-receipt before paired label commit; fsync/readback + Linux renameat2 RENAME_NOREPLACE; pending directories cause fail-closed BLOCK and no delete."
+  },
+  "storage_floor_unchanged": true,
+  "training_authorized": false,
+  "production_gate_approved": false,
+  "champion_approved": false
+}

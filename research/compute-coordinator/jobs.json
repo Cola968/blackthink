@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 133,
-  "updated_utc": "2026-12-25T21:42:19.460589+00:00",
+  "revision": 134,
+  "updated_utc": "2026-12-25T21:48:12.041597+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3856,7 +3856,7 @@
       "owner": "Ram/BT-AG05",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Owner #8076401161 matched 20k/40k teacher; actual independent 716-dev proxy quality improvement, optional80 BLOCK. Fixed exact independently admitted14462 original valid 20k source IDs, 716 independently verified 40k dev reused, 13746 new max549840000 actual nodes. Own exact full histories, legal move/exact node/depth gate, immutable old 20k pack read-only. Independent matched valid intersection and original plan order train floor128, same records except score for future control and candidate, fixed716 ref. No actual training until terminal external independent review and separate joint approval. Disk gate >=3.2GB before launch, cap64MiB, timeout5400 total."
       },
@@ -3864,12 +3864,62 @@
       "budget_eur": 0,
       "data_gate": "Research-only label re-evaluation of existing independently admitted V3 cohort, no training or 80k approval, no global/Champion clearance",
       "run_id": "DOT-E094-V3-FULL-MATCHED-40K-20261225T2140Z",
-      "last_progress_utc": "2026-12-25T21:42:19.460589+00:00",
+      "last_progress_utc": "2026-12-25T21:48:12.041597+00:00",
       "checkpoints": [
-        "Actual exact AG07 substantive review PASS cohort14462/716 prior/13746 new, planSHA4baf6bec3bc3e4387a5a4f8681aead2df8cb8305469357f350f1d2ce8dd2d803; reviewSHA3835e297985da9e8247b7b3392e424ac7808781e00106423acfb02532b56842d. Exact driver c90aeb1860e1c488bd729ef337549a6c429dbd14e78062906e1a2961fe2e9ece private2ae8e6c6957b3409b75c3b2d9a381ebec0f92ae9. Actual root source-only label session70234 launched21:40Z, actual at21:42:09Z 4224 new labels processed,168956680 actual nodes,33 raw batches, free3229126656. No final paired pack or train claimed."
+        "Actual exact AG07 substantive review PASS cohort14462/716 prior/13746 new, planSHA4baf6bec3bc3e4387a5a4f8681aead2df8cb8305469357f350f1d2ce8dd2d803; reviewSHA3835e297985da9e8247b7b3392e424ac7808781e00106423acfb02532b56842d. Exact driver c90aeb1860e1c488bd729ef337549a6c429dbd14e78062906e1a2961fe2e9ece private2ae8e6c6957b3409b75c3b2d9a381ebec0f92ae9. Actual root source-only label session70234 launched21:40Z, actual at21:42:09Z 4224 new labels processed,168956680 actual nodes,33 raw batches, free3229126656. No final paired pack or train claimed.",
+        "Actual session70234 exit0 21:45:17Z, 13746 new label requests549816967 actual nodes,716 reused40k,103 excluded (83 train mate/3 nonexact,17 validation mate), matched14359 source,11392 full-batch train/2876 dev,716 fixed refs, matched control plan SHA004c926e4d2fd4dd95f822e59579e7f7fffc61cf95226d51e8bfdd0f79d395b3, paired order25187ccf..., pack manifests44f9d064.../e6423968... . FULL40K_MATCHED_PACK_REVIEW_PENDING; no training approval from label stage."
       ],
       "result_evidence": [
-        "Actual ACTUAL-FULL40K-RUN.log and immutable raw batches; AG07 independent terminal verifier b3c7032f... prepared."
+        "Actual ACTUAL-FULL40K-RUN.log and immutable raw batches; AG07 independent terminal verifier b3c7032f... prepared.",
+        "E094 actual REPORT SHAa07f0062514e519f27e0f34bb7be4fbad5d452abdb735eaf073332c5e4e166ea"
+      ],
+      "stop_evidence": "Actual write_stdin70234 exit0 and shell ACTUAL_FULL40K_EXIT0 at21:45:17Z, no active teacher process, separate actual independent verifier.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-095",
+      "task": "AG07 independent actual terminal matched full40k verification",
+      "owner": "Ram/BT-AG07",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "scope": "Exact separate independent verifier b3c7032f... actual terminal lease, all 14462 histories,13746 new 40k exact telemetry,716 reused dev, matched20/40 exact non-score bytes/orders/intersection/716 dev. No training until separate joint admission and actual budget."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Independent actual matched label pass only; no global/production/Champion clearance",
+      "run_id": "DOT-E095-AG07-V3-FULL40K-TERMINAL-20261225T2146Z",
+      "last_progress_utc": "2026-12-25T21:48:12.041597+00:00",
+      "checkpoints": [
+        "Actual root independent session16872 exit0 21:46:42Z, exact report and all120 artifact SHA,11392/2876 matched,14359 source,716 fixed reference,549816967 new nodes. AG07 independent actual substantive joint admission affirmative: 14268 paired records exact original20k score-only difference, true IDs/game splits, fixed 712steps/91136 exposures per arm, exact final triple static PASS (12/12). Actual free3215884288 >3116433408 all-four floor. Separate coordinator research admission needed."
+      ],
+      "result_evidence": [
+        "Actual AG07-FULL40K-RECEIPT SHA3c6ed3616c6b9684c364730e2d7c4d8c3e65b6bd190a422287572a600d28fe67."
+      ],
+      "stop_evidence": "Actual write_stdin16872 exit0 and ACTUAL_FULL40K_VERIFY_EXIT0 21:46:42Z; no active label/verify process.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-096",
+      "task": "Actual controlled 20k vs40k matched H512 four-arm training",
+      "owner": "Ram/BT-AG01",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Owner #8076401161 matched teacher with actual proxy improvement E093. Exact independently verified E095 paired packs11392 train/2876 dev,716 fixed dev proxy, same IDs/order/non-score bytes, fresh seed79/83 both 20k controls and 40k candidates,720? actual712 steps/91136 exposures each, same original Gen13 init/cosine3e-5/QAT/WDL0/AdamW. Fixed four arms S79-20,S79-40,S83-20,S83-40 sequential, separate train/export leases, final full optimizer only, no old E090 reuse, no prior deletion. Full all-four storage threshold3116433408; actual recheck remaining each arm; both 40k vs matched20k AND Gen13 dev gates required before games. No Elo/Champion."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate research-only matched joint admission c42ebc4e..., no historical/production/Champion clearance",
+      "run_id": "DOT-E096-V3-MATCHED20K40K-20261225T2147Z",
+      "last_progress_utc": "2026-12-25T21:48:12.041597+00:00",
+      "checkpoints": [
+        "Actual separate independent joint affirmative AG07 and exact root admission c42ebc4eac2e7db769005dfc537849d0a53d3e7f60df9143a1822c502bebd412, free3215884288. Actual sequential root launch session45112, first S79-20000 train started21:47:51Z exact init864a4da... observed. 712 steps each, four separate train/export leases. ACTUAL-MATCHED-FOUR-RUN.log. No completed arm yet."
+      ],
+      "result_evidence": [
+        "Actual joint admission, independent receipt and per-arm logs; outcome pending."
       ],
       "stop_evidence": null,
       "private_only": true

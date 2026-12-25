@@ -22,4 +22,8 @@ class Tests(unittest.TestCase):
    with self.assertRaises(ValueError):b.rel(root,'../dup')
    s=root/'ln';s.symlink_to(f)
    with self.assertRaises(ValueError):b.rel(root,'ln')
+ def test_strict_cohort_parser(self):
+  x={'raw':[{'file':'worker0.jsonl','sha256':'a'*64}],'games':{'file':'games.jsonl','sha256':'b'*64},'producer_report':{'file':'REPORT.json','sha256':'c'*64},'rows':{'file':'retained.jsonl','sha256':'d'*64}};self.assertEqual(b.parse(b.canon(x)),x)
+  for invalid in (b'{"raw":[],"raw":[]}',b'{"raw":',b'{"raw":NaN}'):
+   with self.assertRaises(ValueError):b.parse(invalid)
 if __name__=='__main__':unittest.main(verbosity=2)

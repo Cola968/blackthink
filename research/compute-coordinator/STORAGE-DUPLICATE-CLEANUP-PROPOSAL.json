@@ -1,0 +1,333 @@
+{
+  "scope": "Read-only exact duplicate intermediate epoch snapshots only; awaiting explicit owner approval, NO deletion. All archive/member bytes reverified. Preserve current/final/best/optimizer in archive, all training data/weights/source/GitHub/PC; restore via matching tar member.",
+  "files": 42,
+  "reclaim_bytes": 2499117056,
+  "stages": [
+    {
+      "stage": "E062",
+      "archive": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-LOCAL-MODEL-CHECKPOINT-BACKUP.tar.gz",
+      "archive_sha256": "6143fc559a0852feda1acaa4997bb7faad04cb31a32e79775aa55ccf2e18e1dc",
+      "member_count": 131,
+      "candidates": [
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H768/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H768/trainer/epoch-8.pt",
+          "sha256": "b669f4406fa659d7ef3e0f857b469fb824f8d115cedacb1ad3606e35d60e5111",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H768/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H768/trainer/epoch-4.pt",
+          "sha256": "aa03d6515a1a1b005410745e9966fb915973351bd41fb2d5612a499ac0c6a160",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H768/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H768/trainer/epoch-12.pt",
+          "sha256": "faadac6f223f3478217fbe3cb38689877f4a63ca39f1899a36e991808f6e9908",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H1024/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H1024/trainer/epoch-8.pt",
+          "sha256": "2acdd8fcad6ac459b15024f2fed3c6cc6e5838ae214f97e5947f976ee56dddc7",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H1024/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H1024/trainer/epoch-4.pt",
+          "sha256": "c1d7c555ac76d4f391afccbb19472be2704551c183c175665fea90c6907f7207",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H1024/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H1024/trainer/epoch-12.pt",
+          "sha256": "1e2647cf6a043bed63de587229f14d4bd24cd8ddb72f87a4b8c7083107bbd703",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H512/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H512/trainer/epoch-8.pt",
+          "sha256": "3dd448829e579d58d907c21847618952e57b5aa465844c0add45a4605239870e",
+          "bytes": 37865807,
+          "allocated_bytes": 37867520
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H512/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H512/trainer/epoch-4.pt",
+          "sha256": "dd0e0120ec3d1e2cc8f991b65b3901d1d4b3d958eb1d07c1b0fb9f0dc03bf327",
+          "bytes": 37865743,
+          "allocated_bytes": 37867520
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H512/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H512/trainer/epoch-12.pt",
+          "sha256": "53b40b1f89dd8913e9638d2d4d663a55bfd4c9f4d16ab34d773977231eb7e304",
+          "bytes": 37865807,
+          "allocated_bytes": 37867520
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H1024/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H1024/trainer/epoch-8.pt",
+          "sha256": "0b87c0d8bb510ce840d34ba1a8cb48eb5f3bacf5b3726021972fa67d6808b291",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H1024/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H1024/trainer/epoch-4.pt",
+          "sha256": "210026e3cbf3220827e15ac77a5eef612d80784e24f44baded742ab81b362ffe",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed79-H1024/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed79-H1024/trainer/epoch-12.pt",
+          "sha256": "7a65dd5b295f525526603627ba441258d3494a7bc5ee5ad09b0ea7411b78720a",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H768/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H768/trainer/epoch-8.pt",
+          "sha256": "064d69d17d2de2b2636378d6063e36bf3159a0066de8e7e6be0c9ef7c565b0fd",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H768/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H768/trainer/epoch-4.pt",
+          "sha256": "92bb6f763ff5b594b14d596db714cb531a1738d62b60affc3f816fc7d71c30dd",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H768/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H768/trainer/epoch-12.pt",
+          "sha256": "f7f6ce8bfed3339fe9ce1999472e287d7092d9c9998c4999fb21ae1931b55603",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H512/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H512/trainer/epoch-8.pt",
+          "sha256": "8421c4f125293de06b293f9efdbaf672a89648b2e0d81de43c0defa427798787",
+          "bytes": 37865807,
+          "allocated_bytes": 37867520
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H512/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H512/trainer/epoch-4.pt",
+          "sha256": "94f013a61873a08a96f227d82d5a7e9957f144b0913318bb72ff37ea0989e142",
+          "bytes": 37865743,
+          "allocated_bytes": 37867520
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/real-pilot/RESEARCH-ONLY-E062-runs/seed83-H512/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E062-runs/seed83-H512/trainer/epoch-12.pt",
+          "sha256": "a67cb42c3422c21c248da6e56181e885e0f4d5918f6ca8371836dd2ef79acf10",
+          "bytes": 37865807,
+          "allocated_bytes": 37867520
+        }
+      ]
+    },
+    {
+      "stage": "E065",
+      "archive": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-LOCAL-MODEL-CHECKPOINT-BACKUP.tar.gz",
+      "archive_sha256": "7f4d185e3fe372940cdf89518ba750d53d625c901b5686a0f720a9ff221104f9",
+      "member_count": 104,
+      "candidates": [
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed79-H768/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed79-H768/trainer/epoch-8.pt",
+          "sha256": "91d0ef88d8fe72e0776f80cecad1ce7c77ba5f20c8be5f3ed7b5f9aa18fce397",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed79-H768/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed79-H768/trainer/epoch-4.pt",
+          "sha256": "08e78403666e54155b2f85de1f2651216374a7624e19c9ad99355aa292b378b6",
+          "bytes": 56795407,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed79-H768/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed79-H768/trainer/epoch-12.pt",
+          "sha256": "56c0e066419e1294cd5f07438157c6b77babb6e40650e82aefbf87d2b8f75bd2",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed83-H1024/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed83-H1024/trainer/epoch-8.pt",
+          "sha256": "e763f5e5043f434352eda65f4ddead669e9b879d7d5dcbc001a097c028c9117c",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed83-H1024/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed83-H1024/trainer/epoch-4.pt",
+          "sha256": "1c4e6d1a0331504eaaaf2757ca3d835a68104d5fbf3f7881e4ad2958720e6894",
+          "bytes": 75725071,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed83-H1024/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed83-H1024/trainer/epoch-12.pt",
+          "sha256": "f04552d84ae64dc1279576844ab045979ab1010bdeb51cbae67fb324bfa0e851",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed79-H1024/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed79-H1024/trainer/epoch-8.pt",
+          "sha256": "226d75d948ebafdb0345962105d708189bc02654fd41331b7bfe82155da1f865",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed79-H1024/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed79-H1024/trainer/epoch-4.pt",
+          "sha256": "9fb80647ad09204f8d7e8b8f45dc5357ca31570c536eeec1966b9fd66d806f8a",
+          "bytes": 75725071,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed79-H1024/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed79-H1024/trainer/epoch-12.pt",
+          "sha256": "e509b382b35d35eef86cac5e3c683a86bb688cd5dd1036155f4f70ca22bbee84",
+          "bytes": 75725135,
+          "allocated_bytes": 75726848
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed83-H768/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed83-H768/trainer/epoch-8.pt",
+          "sha256": "a456c5851b555d18fd39f95c79a6a5b10110ddedae5ca74a9a0020d8d99930b0",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed83-H768/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed83-H768/trainer/epoch-4.pt",
+          "sha256": "93183b3d39abdbb6244e6be7ed918cd4d172c533001b9d8090f5cc41c645d9ec",
+          "bytes": 56795407,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width/RESEARCH-ONLY-E065-runs/seed83-H768/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E065-runs/seed83-H768/trainer/epoch-12.pt",
+          "sha256": "dad76efa145beaeb79b38e58b164c11975c688ecb883ee6c647e67e857064c72",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        }
+      ]
+    },
+    {
+      "stage": "E066",
+      "archive": "day25-expansion/current-wide-v3/active-width-lr/RESEARCH-ONLY-E066-LOCAL-MODEL-CHECKPOINT-BACKUP.tar.gz",
+      "archive_sha256": "a34cb99dde097149a6b8d7181132cee3aec75668ce32b742f8f2a3a3a150c695",
+      "member_count": 61,
+      "candidates": [
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-lr/RESEARCH-ONLY-E066-runs/seed79-H768/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E066-runs/seed79-H768/trainer/epoch-8.pt",
+          "sha256": "0012dca20e9b4ff4efd7c52392b9a10b3c09743cc8284bffd2da27ba54bf7f62",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-lr/RESEARCH-ONLY-E066-runs/seed79-H768/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E066-runs/seed79-H768/trainer/epoch-4.pt",
+          "sha256": "21a709a7ccfc19402a7ee6cf40461ab0beb7cf926fdb38f04369bb176091ea80",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-lr/RESEARCH-ONLY-E066-runs/seed79-H768/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E066-runs/seed79-H768/trainer/epoch-12.pt",
+          "sha256": "a7cfbacc560190736a12ccf7b17b906dbc1f10323b32919a450dbea64c857405",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-lr/RESEARCH-ONLY-E066-runs/seed83-H768/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E066-runs/seed83-H768/trainer/epoch-8.pt",
+          "sha256": "7611cb4f30b03dac40eb17f3c13e4a49a151551e8be902ea8293caf5387ed3a1",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-lr/RESEARCH-ONLY-E066-runs/seed83-H768/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E066-runs/seed83-H768/trainer/epoch-4.pt",
+          "sha256": "40ae195a6fc4a28caa6c0a46c0dbe606a427327035aa83ba4379108afb33abf8",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-lr/RESEARCH-ONLY-E066-runs/seed83-H768/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E066-runs/seed83-H768/trainer/epoch-12.pt",
+          "sha256": "5647481e0e38a1fffa7c7e06b1812c9892043dfcda60f7abf4d415a68aaab887",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        }
+      ]
+    },
+    {
+      "stage": "E068",
+      "archive": "day25-expansion/current-wide-v3/active-width-projected/RESEARCH-ONLY-E068-LOCAL-MODEL-CHECKPOINT-BACKUP.tar.gz",
+      "archive_sha256": "a6512947a511cc3b6f2ffb9873f193cf9c10965d2b4c5d8a5ed2dea37284ca88",
+      "member_count": 54,
+      "candidates": [
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-projected/RESEARCH-ONLY-E068-runs/seed79-H768/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E068-runs/seed79-H768/trainer/epoch-8.pt",
+          "sha256": "0845c8cc62f35e74ee8f77f032ce90eb68dd9c463f2bcfaf583103740b93b3cb",
+          "bytes": 56795535,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-projected/RESEARCH-ONLY-E068-runs/seed79-H768/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E068-runs/seed79-H768/trainer/epoch-4.pt",
+          "sha256": "5f78c424ba68511ddcfcee5153b9faec7e6bb462d7355f64d2ab0f69aa780174",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-projected/RESEARCH-ONLY-E068-runs/seed79-H768/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E068-runs/seed79-H768/trainer/epoch-12.pt",
+          "sha256": "49886251ac2ae6b09edf4e9aaf7c4c85fa0c6dd7240f6cafd830a420658b6000",
+          "bytes": 56795535,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-projected/RESEARCH-ONLY-E068-runs/seed83-H768/trainer/epoch-8.pt",
+          "archive_member": "RESEARCH-ONLY-E068-runs/seed83-H768/trainer/epoch-8.pt",
+          "sha256": "90c08447dae7eb9addfe4d26e8328f89293524ad669230d0ef779fc71ba11de1",
+          "bytes": 56795535,
+          "allocated_bytes": 56803328
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-projected/RESEARCH-ONLY-E068-runs/seed83-H768/trainer/epoch-4.pt",
+          "archive_member": "RESEARCH-ONLY-E068-runs/seed83-H768/trainer/epoch-4.pt",
+          "sha256": "76325dc0fbe8f04d9b706b5e3c9dc6c85b8e661071029c40a28e06032893e719",
+          "bytes": 56795471,
+          "allocated_bytes": 56799232
+        },
+        {
+          "path": "day25-expansion/current-wide-v3/active-width-projected/RESEARCH-ONLY-E068-runs/seed83-H768/trainer/epoch-12.pt",
+          "archive_member": "RESEARCH-ONLY-E068-runs/seed83-H768/trainer/epoch-12.pt",
+          "sha256": "4a1a3ec1a3aa8ef330ffa2fe29a3d304516e38207b2285b2f8fd6867efdf9255",
+          "bytes": 56795535,
+          "allocated_bytes": 56803328
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "updated_utc": "2026-12-25T19:36:08.910935+00:00",
+  "updated_utc": "2026-12-25T19:43:03.567960+00:00",
   "owner": "Max Sedel",
   "coordinator": "Ram Dotman",
   "actual_concurrency_limit_total": 7,
   "actual_worker_slots": 6,
-  "observed_active_workers": 6,
+  "observed_active_workers": 2,
   "owner_requested_roles": 10,
   "recursive_spawns": false,
   "budget_eur": 0,
@@ -17,97 +17,123 @@
     "Agents may proceed safe reversible code/read-only work; no heavy compute without central lease.",
     "Existing allowed access only; no raw/private transfer workaround, no main release or champion promotion, PC OFF.",
     "Queue roles dynamically when actual slots free; no fake agents.",
-    "Agent09 terminal slot freed, Agent06 independently spawned; remaining queued AG04/07/08. Direct owner later request supersedes voluntary one-agent cap in #8074656481; no more than six simultaneous workers."
+    "Agent09 terminal slot freed, Agent06 independently spawned; remaining queued AG04/07/08. Direct owner later request supersedes voluntary one-agent cap in #8074656481; no more than six simultaneous workers.",
+    "All 10 roles have now each had a real agent started across sequential waves. Five live as of observed list with AG05 final pending; never claim all ten simultaneous.",
+    "At 19:42 only AG03 and AG08 still active, all ten roles actually launched across waves; heavy/remote tasks await slots and storage. 42 exact redundant snapshots proposal 2499117056 bytes, archive+members reverified all; owner approval requested, no deletion yet."
   ],
   "agents": [
     {
       "id": "BT-AG01",
       "role": "NNUE Training",
       "agent": "/root/nnue_training",
-      "status": "running",
+      "status": "complete_blocked_project_train",
       "run_id": "AG01-RANK-QAT-20261225T1935Z",
       "workspace": "day25-expansion/agent01-nnue",
       "branch": "dot/agent01-nnue-20261225",
       "host": "Dot Cloud",
       "CPU_threads_max": 1,
       "new_disk_mib_max": 64,
-      "goal": "Actual audit of E071 learning deficit and new bounded fail-closed synthetic ranking/QAT experiment; future actual Gen13 result only after lease."
+      "goal": "Actual audit of E071 learning deficit and new bounded fail-closed synthetic ranking/QAT experiment; future actual Gen13 result only after lease.",
+      "result": "Actual synthetic rank objective default exact, QAT/resume/gradient/negative tests, real existing audit rank score deteriorated despite MSE. 43d65c1900fbddff000a682fd2113633759d4b82 15/15+4/4. Project training blocked storage<1.5GiB, new lease needed."
     },
     {
       "id": "BT-AG02",
       "role": "NNUE Architecture",
       "agent": "/root/nnue_architecture",
-      "status": "running",
+      "status": "complete_no_strength",
       "run_id": "DOT-AG02-ARCH-PROTOTYPE-20261225T1934Z",
       "workspace": "day25-expansion/agent02-arch",
       "branch": "dot/agent02-arch-20261225",
       "host": "Dot Cloud",
       "CPU_threads_max": 1,
       "new_disk_mib_max": 32,
-      "goal": "Actual isolated positions-dependent own feature structure, mathematically controlled neutrality and synthetic quantization; no repeat of failed width recipes."
+      "goal": "Actual isolated positions-dependent own feature structure, mathematically controlled neutrality and synthetic quantization; no repeat of failed width recipes.",
+      "result": "Own 32-feature pawn-relation direct 1/8cp head technical PASS normal/UBSan, real fresh E070 residual fit both held-out 200k proxy +4.58/+4.65cp worse. No games/integration. 143f61aca0587cdba54c27c9f4c66832e37b9aa0 16/16."
     },
     {
       "id": "BT-AG03",
       "role": "Search Development",
       "agent": "/root/search_development",
-      "status": "running",
-      "run_id": "AG03-SEARCH-AUDIT-20261225T1935Z",
+      "status": "running_remote",
+      "run_id": "CS-AG03-QTT-20261225",
       "workspace": "day25-expansion/agent03-search",
       "branch": "dot/agent03-search-20261225",
-      "host": "Dot Cloud",
+      "host": "codespaces-41ae6c shell PID1375 actual",
       "CPU_threads_max": 1,
       "new_disk_mib_max": 40,
-      "goal": "Inspect real prior implementations/results, choose novel narrowly scoped default-off search improvement and actual bounded tests; no NodeTM overlap."
+      "goal": "Inspect real prior implementations/results, choose novel narrowly scoped default-off search improvement and actual bounded tests; no NodeTM overlap.",
+      "deadline_utc": "2026-12-25T19:45:00Z",
+      "result": "Actual private 0d1b6fc2c101ec1ef21edcdcc8b03522afb74f67 17/17, synthetic QTT keep deep technical PASS. Current remote build/regression/opportunity, no matches."
     },
     {
       "id": "BT-AG04",
       "role": "Performance Engineering",
-      "agent": null,
-      "status": "queued",
-      "run_id": null,
-      "goal": "Actual exact parity speed and microarchitecture research, no noisy claims; start when slot and compute available."
+      "agent": "/root/performance_engineering",
+      "status": "complete_bench_pending",
+      "run_id": "AG04-SPEED-INVESTIGATION-20261225T1937Z",
+      "goal": "Actual exact parity speed and microarchitecture research, no noisy claims; start when slot and compute available.",
+      "workspace": "day25-expansion/agent04-speed",
+      "branch": "dot/agent04-speed-20261225",
+      "host": "Dot Cloud",
+      "CPU_threads_max": 1,
+      "new_disk_mib_max": 32,
+      "result": "6b90f2b14956cd074992a1abc846fb8e383f40aa 15/15 exact. BT_SEE_PIN_RAY_FAST opt-in 2.26M threshold/3.49M pin geom parity, 8/8 real Gen13 searches exact. Exclusive crossed-AA benchmark queued after AG03 stop, no speed claim."
     },
     {
       "id": "BT-AG05",
       "role": "DataForge",
       "agent": "/root/dataforge",
-      "status": "running",
+      "status": "complete_blocked_storage",
       "run_id": "AG05-TRUESTATE-GATE-20261225T1935Z",
       "workspace": "day25-expansion/agent05-dataforge",
       "branch": "dot/agent05-dataforge-20261225",
       "host": "Dot Cloud",
       "CPU_threads_max": 1,
       "new_disk_mib_max": 32,
-      "goal": "Read-only actual true-state quality/gate audit, isolated fail-closed fixture; Stockfish teacher distinct research planning only."
+      "goal": "Read-only actual true-state quality/gate audit, isolated fail-closed fixture; Stockfish teacher distinct research planning only.",
+      "result": "875bee611ddcdc435d2681ef538cb93ad84bf3fb 8/8 exact. 3483 existing E070 full replay/matched pack PASS_NOT_RELEASE, 30 positive/negative tests. Fresh 12k/15k etc contract, disk floor2GiB plus 8KiB per row BLOCK. Actual 80k label proxy advantage shrinks after clip from -37.70 to -19.88cp."
     },
     {
       "id": "BT-AG06",
       "role": "Engine Research",
       "agent": "/root/engine_research",
-      "status": "running",
+      "status": "complete",
       "run_id": "AG06-ENGINE-RESEARCH-20261225T1935Z",
       "goal": "Public primary-source engine methods, AI-development comparisons, independent licensed implementation recommendations.",
       "workspace": "day25-expansion/agent06-research",
       "branch": "dot/agent06-research-20261225",
       "host": "public sources + light Dot audit",
       "CPU_threads_max": 1,
-      "new_disk_mib_max": 16
+      "new_disk_mib_max": 16,
+      "result": "cc1c51ee50faf86c711e6797002e2d4d68b64e30 8/8 exact; public primary engine comparisons + own 8192 neutral/8195 SIMD proofs and26 neg format; QB128 exact neutral, not naive fine grid strength. No integration/training."
     },
     {
       "id": "BT-AG07",
       "role": "Testing and Elo",
-      "agent": null,
-      "status": "queued",
-      "run_id": null,
-      "goal": "Independent paired fixed-node/time confirmation and SPRT, no double-count; Claude owns NodeTM."
+      "agent": "/root/testing_elo",
+      "status": "complete",
+      "run_id": "AG07-PAIR-GATE-20261225T1940Z",
+      "goal": "Actual existing game record/paired independent gate, replay canonical+full path, no duplicate timings/NodeTM.",
+      "workspace": "day25-expansion/agent07-testing",
+      "branch": "dot/agent07-testing-20261225",
+      "host": "Dot Cloud",
+      "CPU_threads_max": 1,
+      "new_disk_mib_max": 16,
+      "result": "44ca4080081e0898990f974fed73c8f8f32cc725 3/3 exact. Independent replay256 E066/E062 games; E066 negative reproduction exact, E062 fully duplicated color paths64 pairs no independent evidence, 4pos/7neg tests incl actual clock failure helper. New harness private, no games."
     },
     {
       "id": "BT-AG08",
       "role": "Endgame Development",
-      "agent": null,
-      "status": "queued",
-      "run_id": null,
-      "goal": "Own tablebases plus practical strategy, actual bounded endgame tests."
+      "agent": "/root/endgame_development",
+      "status": "running",
+      "run_id": "BT-AG08-KXK-20261225T1940Z",
+      "goal": "New bounded own endgame algebra/guard proof; no existing KBNK/KPK repetition or expensive compute.",
+      "workspace": "day25-expansion/agent08-endgame",
+      "branch": "dot/agent08-endgame-20261225",
+      "host": "Dot Cloud",
+      "CPU_threads_max": 1,
+      "new_disk_mib_max": 24,
+      "result": "Actual own KRK/KQK retrograde completed399112/368452 legal states, exhaustive Bellman all767564 states/9.36M legal edges, maxDTM32/20 plies, own FNV cfe9ae45/8a583ca5. Independent python-chess legal-move and fail-closed root advisor checks ongoing."
     },
     {
       "id": "BT-AG09",
@@ -127,14 +153,15 @@
       "id": "BT-AG10",
       "role": "Integration & HOME RETURN",
       "agent": "/root/codespaces_return",
-      "status": "running",
+      "status": "complete",
       "run_id": "CS-PORTABLE-E068-20261225",
       "workspace": "private HOME RETURN, Codespace temporary workspace",
       "branch": "dot/home-return-20261225 (read-only exact pinned fixture unless own test-only correction)",
       "host": "codespaces-41ae6c PID1158 actual",
       "deadline_utc": "2026-12-25T19:40:50Z",
       "goal": "Restore real 14 research BNNs exact from own recovered N7-A, V3 build/UCI legality; stop and confirm 0$. No Windows claim.",
-      "checkpoint": "Actual remote 14/14 BNNs exact restored from pinned private A3 source. E0626/E0654/E0662/E0682. Explicit directory PORTABLE-GITHUB fixed invocation, no script/gate change. Actual V3 loader+UCI pending."
+      "checkpoint": "Actual remote 14/14 BNNs exact restored from pinned private A3 source. E0626/E0654/E0662/E0682. Explicit directory PORTABLE-GITHUB fixed invocation, no script/gate change. Actual V3 loader+UCI pending.",
+      "result": "Actual remote 14/14 BNN exact plus four V3 UCI loaded/legal; Shutdown19:37:09Z verified, net0 reported. No Windows/Elo."
     }
   ],
   "other_actual_agents_or_hosts": [
@@ -142,5 +169,5 @@
     "Kaggle previous source-only synthetic v2 A3 loader BLOCK and stopped; AG09 now checks only actual allowed usable capacity",
     "User PC OFF"
   ],
-  "actual_unique_worker_agents_started_this_campaign": 7
+  "actual_unique_worker_agents_started_this_campaign": 10
 }

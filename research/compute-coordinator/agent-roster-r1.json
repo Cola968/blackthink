@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "updated_utc": "2026-12-25T19:35:37.567699+00:00",
+  "owner": "Max Sedel",
+  "coordinator": "Ram Dotman",
+  "actual_concurrency_limit_total": 7,
+  "actual_worker_slots": 6,
+  "observed_active_workers": 6,
+  "owner_requested_roles": 10,
+  "recursive_spawns": false,
+  "budget_eur": 0,
+  "local_disk_free_observed_mib": 968,
+  "local_heavy_compute_lease": "NONE (disk reserve, no new large training/data or benchmark without verified safe storage)",
+  "rules": [
+    "One exclusive heavy/timed job per machine in jobs.json; micro tasks below are not independent compute servers or Elo tests.",
+    "No competing CPU work during exclusive timing on its machine.",
+    "Agents may proceed safe reversible code/read-only work; no heavy compute without central lease.",
+    "Existing allowed access only; no raw/private transfer workaround, no main release or champion promotion, PC OFF.",
+    "Queue roles dynamically when actual slots free; no fake agents."
+  ],
+  "agents": [
+    {
+      "id": "BT-AG01",
+      "role": "NNUE Training",
+      "agent": "/root/nnue_training",
+      "status": "running",
+      "run_id": "AG01-RANK-QAT-20261225T1935Z",
+      "workspace": "day25-expansion/agent01-nnue",
+      "branch": "dot/agent01-nnue-20261225",
+      "host": "Dot Cloud",
+      "CPU_threads_max": 1,
+      "new_disk_mib_max": 64,
+      "goal": "Actual audit of E071 learning deficit and new bounded fail-closed synthetic ranking/QAT experiment; future actual Gen13 result only after lease."
+    },
+    {
+      "id": "BT-AG02",
+      "role": "NNUE Architecture",
+      "agent": "/root/nnue_architecture",
+      "status": "running",
+      "run_id": "DOT-AG02-ARCH-PROTOTYPE-20261225T1934Z",
+      "workspace": "day25-expansion/agent02-arch",
+      "branch": "dot/agent02-arch-20261225",
+      "host": "Dot Cloud",
+      "CPU_threads_max": 1,
+      "new_disk_mib_max": 32,
+      "goal": "Actual isolated positions-dependent own feature structure, mathematically controlled neutrality and synthetic quantization; no repeat of failed width recipes."
+    },
+    {
+      "id": "BT-AG03",
+      "role": "Search Development",
+      "agent": "/root/search_development",
+      "status": "running",
+      "run_id": "AG03-SEARCH-AUDIT-20261225T1935Z",
+      "workspace": "day25-expansion/agent03-search",
+      "branch": "dot/agent03-search-20261225",
+      "host": "Dot Cloud",
+      "CPU_threads_max": 1,
+      "new_disk_mib_max": 40,
+      "goal": "Inspect real prior implementations/results, choose novel narrowly scoped default-off search improvement and actual bounded tests; no NodeTM overlap."
+    },
+    {
+      "id": "BT-AG04",
+      "role": "Performance Engineering",
+      "agent": null,
+      "status": "queued",
+      "run_id": null,
+      "goal": "Actual exact parity speed and microarchitecture research, no noisy claims; start when slot and compute available."
+    },
+    {
+      "id": "BT-AG05",
+      "role": "DataForge",
+      "agent": "/root/dataforge",
+      "status": "running",
+      "run_id": "AG05-TRUESTATE-GATE-20261225T1935Z",
+      "workspace": "day25-expansion/agent05-dataforge",
+      "branch": "dot/agent05-dataforge-20261225",
+      "host": "Dot Cloud",
+      "CPU_threads_max": 1,
+      "new_disk_mib_max": 32,
+      "goal": "Read-only actual true-state quality/gate audit, isolated fail-closed fixture; Stockfish teacher distinct research planning only."
+    },
+    {
+      "id": "BT-AG06",
+      "role": "Engine Research",
+      "agent": null,
+      "status": "queued",
+      "run_id": null,
+      "goal": "Public primary-source engine methods, AI-development comparisons, independent licensed implementation recommendations."
+    },
+    {
+      "id": "BT-AG07",
+      "role": "Testing and Elo",
+      "agent": null,
+      "status": "queued",
+      "run_id": null,
+      "goal": "Independent paired fixed-node/time confirmation and SPRT, no double-count; Claude owns NodeTM."
+    },
+    {
+      "id": "BT-AG08",
+      "role": "Endgame Development",
+      "agent": null,
+      "status": "queued",
+      "run_id": null,
+      "goal": "Own tablebases plus practical strategy, actual bounded endgame tests."
+    },
+    {
+      "id": "BT-AG09",
+      "role": "Cloud Infrastructure",
+      "agent": "/root/cloud_capacity",
+      "status": "running",
+      "run_id": "AG09 resource access check (browser/connector, no confirmed new compute lease)",
+      "workspace": "day25-expansion/agent09-infra",
+      "branch": "dot/agent09-infra-20261225",
+      "host": "authorized cloud services",
+      "CPU_threads_max": 0,
+      "new_disk_mib_max": 0,
+      "goal": "Current cost/quota and accessible existing data/compute, no new account/transfer or bypass; actual lease or BLOCK."
+    },
+    {
+      "id": "BT-AG10",
+      "role": "Integration & HOME RETURN",
+      "agent": "/root/codespaces_return",
+      "status": "running",
+      "run_id": "CS-PORTABLE-E068-20261225",
+      "workspace": "private HOME RETURN, Codespace temporary workspace",
+      "branch": "dot/home-return-20261225 (read-only exact pinned fixture unless own test-only correction)",
+      "host": "codespaces-41ae6c PID1158 actual",
+      "deadline_utc": "2026-12-25T19:40:50Z",
+      "goal": "Restore real 14 research BNNs exact from own recovered N7-A, V3 build/UCI legality; stop and confirm 0$. No Windows claim."
+    }
+  ],
+  "other_actual_agents_or_hosts": [
+    "Claude Cloud A025 Night15 reported running, NodeTM owner reserved primary confirmation; no duplicate",
+    "Kaggle previous source-only synthetic v2 A3 loader BLOCK and stopped; AG09 now checks only actual allowed usable capacity",
+    "User PC OFF"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 115,
-  "updated_utc": "2026-12-25T19:57:38.878698+00:00",
+  "revision": 116,
+  "updated_utc": "2026-12-25T19:58:45.853782+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3435,6 +3435,31 @@
       "result_evidence": [
         "Source SHA f6930115253d74925a74f61b3740077c66010b1b66cb7ae1fd12778ee4c44335",
         "ACTUAL-SOURCE-RUN.log waiting first outputs"
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-078",
+      "task": "AG03 exact unchanged full NNUE test longer line-buffered recheck QAC",
+      "owner": "Ram/BT-AG03",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "scope": "E076 only blocked by unchanged long test_nnue CTest timeout150s; exact test implementation 48 search_accumulator verification searches incl32 depth7 and 16 3k nodes, plus depth7 UCI. New longer bounded actual full original unmodified line-buffered test of pinned QAC, per-section progress, max360s, if PASS then prior fresh24x200k technical activation gate as time admits. No gate skip, natural allowed only full exact test PASS; no games, Elo, cost claim. Current hard$0 verified existing private Codespace; cutoff20:04:20Z shutdown by20:05Z; no concurrent jobs."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical no raw/protected/production/Champion",
+      "run_id": "CS-AG03-QAC-NNUE-RECHECK-20261225",
+      "last_progress_utc": "2026-12-25T19:58:45.853782+00:00",
+      "checkpoints": [
+        "E076 actual verified stop19:55:45Z, no natural/games. AG04 explicitly did NOT resume competing Codespace, read-only browser check only, held queue. AG03 actual host codespaces-41ae6c shell PID1805 at19:58:20Z, controller PID2883 exact refs fetched clean prep, no other project processes. $0 hard block usage and included120 coreh/15GB verified current. Old /tmp wiped on resume, rebuild exact refs."
+      ],
+      "result_evidence": [
+        "E076 private receipt ba0ddcd7d37d9e2796918dc12961087f9ec4928a",
+        "Current actual remote start AG03 direct report; final pending"
       ],
       "stop_evidence": null,
       "private_only": true

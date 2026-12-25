@@ -374,6 +374,38 @@ bool Position::legal_after(Move m) const {
   return true;
 }
 
+#if defined(BT_EVASION_PREFILTER) && BT_EVASION_PREFILTER
+U64 Position::nonking_evasion_targets(Color c) const {
+  const Color by = ~c;
+  const int sq = king_sq(c);
+  const U64 occ = occupied();
+  const U64 leapers = (ATTACK_MASKS.pawn[by][sq] & pieces(by, PAWN)) |
+                      (ATTACK_MASKS.knight[sq] & pieces(by, KNIGHT)) |
+                      (ATTACK_MASKS.king[sq] & pieces(by, KING));
+  // Every leaper check requires a capture of that checker; two such checks
+  // cannot be answered by an ordinary nonking move.
+  if (leapers & (leapers - 1)) return 0;
+  U64 targets = leapers ? leapers : ~U64(0);
+  const U64 diag = pieces(by, BISHOP) | pieces(by, QUEEN);
+  const U64 orth = pieces(by, ROOK) | pieces(by, QUEEN);
+  for (int d = 0; d < 8; ++d) {
+    const U64 ray = ATTACK_MASKS.ray[d][sq], sliders = d < 4 ? diag : orth;
+    if (!(ray & sliders)) continue;
+    const U64 blockers = ray & occ;
+    const bool ascending = d == 0 || d == 1 || d == 4 || d == 6;
+    const int first = ascending ? __builtin_ctzll(blockers) : 63 - __builtin_clzll(blockers);
+    const U64 bit = U64(1) << first;
+    if (!(bit & sliders)) continue;
+    // Capture the first occupied slider or interpose strictly before it.
+    const U64 answers = ray & (ascending ? (bit | (bit - 1)) : ~(bit - 1));
+    targets &= answers;
+    if (!targets) break;
+  }
+  // With no actual check, ~0 remains: don't rely on the caller's known_check.
+  return targets;
+}
+#endif
+
 U64 Position::absolute_pins(Color c) const {
   const Color by = ~c;
   const int king = king_sq(c);

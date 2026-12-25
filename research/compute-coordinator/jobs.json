@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 124,
-  "updated_utc": "2026-12-25T20:56:58.813021+00:00",
+  "revision": 125,
+  "updated_utc": "2026-12-25T21:21:45.158932+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3580,7 +3580,7 @@
       "owner": "Ram/BT-AG05",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Owner overnight #8075735668. Independently exact full R2 proof and AG07 final parallel review, exact V3 updated driver699c0d26..., technical path manifest cb7652a9... 559 keys all excluded. New normal 18k attempts seed2600450000+, holdout2600440000+, full legal histories strict historical/current whole-game path exclusions, 12k train/3k dev phase/STM exact, rare counts observation only separate specialist later; four workers 1CPU each, 32-game immutable contiguous batches, wall3600s source phase and total wrapper timeout5400, full proof recomputed before generation. Physical floor3042115584+8MiB, 48MiB source cap. No labels/training/release until actual independent source verification."
       },
@@ -3588,12 +3588,39 @@
       "budget_eur": 0,
       "data_gate": "Fresh source-only, E077/E045 old quarantine blocked, no labels/train/Champion",
       "run_id": "DOT-E083-V3-NORMAL-PAR4-20261225T2055Z",
-      "last_progress_utc": "2026-12-25T20:56:58.813021+00:00",
+      "last_progress_utc": "2026-12-25T21:21:45.158932+00:00",
       "checkpoints": [
-        "Actual root independent matching full proof complete20:56:44Z. Conditional guard exact GATE_PASS20:56:47.744256Z, session99260, actual free3555913728B, ACTUAL-NORMAL-LAUNCH.json and ACTUAL-NORMAL-RUN.log. Execute started exact driver; initial full proof recomputation now, no actual source games yet."
+        "Actual root independent matching full proof complete20:56:44Z. Conditional guard exact GATE_PASS20:56:47.744256Z, session99260, actual free3555913728B, ACTUAL-NORMAL-LAUNCH.json and ACTUAL-NORMAL-RUN.log. Execute started exact driver; initial full proof recomputation now, no actual source games yet.",
+        "Actual source producer session99260 terminal exit0 at21:21:05Z; 18000 attempts563 RAW,2865776730 actual nodes,3976 complete,298 censored,11303 opening-rejected,2423 test-overlap full-game excluded. 12000/3000 exact phase×STM target, representative-only normal, rare observations only. SOURCE_GATE_REVIEW_PENDING; no labels/training. Disk free3518857216."
       ],
       "result_evidence": [
-        "Root proof fe4d133c...; independent receipt76501db6...; V3 static review8ad3f720...; driver699c0d26...; technical SHA cb7652a9...; local actual logs."
+        "Root proof fe4d133c...; independent receipt76501db6...; V3 static review8ad3f720...; driver699c0d26...; technical SHA cb7652a9...; local actual logs.",
+        "Actual SOURCE-REPORT SHA2aff482cc36d5769210cb8df92ae32ba6c191ab05f0b33e7c4451342e900a46e; rowsSHA05ad2d2f38e1a583cc2a3dc1a088cb09e610464844a480d36000f36eb8bf6286; contractSHAf20030054fc9fd93b564f976c2ba356e220314472647357d3291bc9ab50d6b42."
+      ],
+      "stop_evidence": "Actual write_stdin99260 exit_code0, all563 raw batches, source report sealed; no active source generation, local lease released to independent verification.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-084",
+      "task": "AG07 independent actual terminal V3 normal full verification",
+      "owner": "Ram/BT-AG07",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact separate independent AG07 verifier9c2e80e3 SHA512b811... actual terminal receipt binds source report SHA, producer exit0, no_active_source_process and exclusive lease. Recompute 304 historical refs full path exact proof and all 18k frozen jobs/563 raw batches, source true state/full path exclusion, independent phase/STM/canonical supply/selection and immutable report. No labels/training until actual verified status SOURCE_GATE_REVIEW_PENDING plus separate review/lease."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Independent actual source review, never historical or Champion clearance",
+      "run_id": "DOT-E084-AG07-V3-TERMINAL-20261225T2121Z",
+      "last_progress_utc": "2026-12-25T21:21:45.158932+00:00",
+      "checkpoints": [
+        "E083 actual exit0. Coordinator terminal receipt day25-expansion/agent07-v3-verify/COORDINATOR-TERMINAL-LEASE.json. Actual independent verify session50599 start21:21:07Z timeout1800s, actual log ACTUAL-VERIFY-RUN.log; output receipt pending AG07-NORMAL-SOURCE-RECEIPT.json. No other local source/label process."
+      ],
+      "result_evidence": [
+        "actual producer report SHA2aff482c...",
+        "private verifier 9c2e80e35576ae823025035d33768412951893e1"
       ],
       "stop_evidence": null,
       "private_only": true

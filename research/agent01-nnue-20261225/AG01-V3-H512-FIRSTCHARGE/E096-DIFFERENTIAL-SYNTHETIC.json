@@ -1,0 +1,14 @@
+{
+  "scope": "synthetic only differential algebra; no project train/model/labels",
+  "passed": 8,
+  "checks": [
+    "identical labels preserve exact clamped baseline",
+    "delta direction retained",
+    "source clipping same \u00b11000",
+    "extreme correction bounded",
+    "inverse probability finite",
+    "mate rejected",
+    "nonfinite rejected",
+    "shape mismatch rejected"
+  ]
+}

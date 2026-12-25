@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 140,
-  "updated_utc": "2026-12-25T22:35:57.480Z",
+  "revision": 141,
+  "updated_utc": "2026-12-25T22:41:35.291Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4053,6 +4053,54 @@
         "Local transaction SHA355b3f88d51a3e58f0bedf3fa465400302dde743ab8df6dc0293be36d62e07ee; restore receipt cbe3c4e8… guard4dd74237…; actual native upload/download and restored extraction all verified."
       ],
       "stop_evidence": "Actual E090 final transaction PASS22:35:17Z. No external transfer ongoing.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-102",
+      "task": "Exact local baseline technical preflight for TTUpperHint",
+      "owner": "Ram/BT-AG03",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "scope": "Separate genuine Dot runner on tmpfs, no CODESPACES identity, same original MAX-A2/Gen13, guard before any build. No candidate."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical only, no matches or training",
+      "run_id": "DOT-E102-AG03-BASELINE-20261225",
+      "last_progress_utc": "2026-12-25T22:41:35.291Z",
+      "checkpoints": [
+        "Actual command exit1 at22:40Z before output directory or build: findmnt reported identical duplicate tmpfs mounts; actual st_dev39 /tmp vs65040 workspace, df type tmpfs/ext4. Guard fail-closed. AG03 corrected only parser accept all nonempty tmpfs lines with distinct dev, 10/10 synthetic. Exact private2d23b073e55388ec964a108f54dbe0e4ad3dcf11."
+      ],
+      "result_evidence": [
+        "Local E102-AG03-DOT-BASELINE.log actual failure; no tested code/weights changed, zero nodes/games."
+      ],
+      "stop_evidence": "Actual process exit1, no compute/output dir.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-103",
+      "task": "AG03 actual complete original MAX-A2 baseline regression prerequisite",
+      "owner": "Ram/BT-AG03",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact local runner v2 SHA4a17db3c…,17 exact test fixtures,22 exact source blobs, own Gen13 SHA134fc41c…, baseline only on distinct tmpfs one CPU; full12 normal tests including untouched NNUE300s terminal marker, python-chess dependency exact. 450s internal/480s outer, 96MiB scratch, workspace floor3.05GB, ≥2GiB live MemAvailable, no candidate until independent actual PASS; no games."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Technical baseline only, no NNUE train/transfers/Champion",
+      "run_id": "DOT-E103-AG03-BASELINE-20261225",
+      "last_progress_utc": "2026-12-25T22:41:35.291Z",
+      "checkpoints": [
+        "Actual session16559 started22:41:20.034801Z PID16, CPU0 pinned, source and own net exact, workspace3171741696B/free tmp5223522304B/mem6480920576B. Dependency preflight exit0 and compiler exit0; build underway. Separate corrected mount parser exact 10/10 synth."
+      ],
+      "result_evidence": [
+        "Actual /tmp/AG03-DOT-BASELINE-V2-20261225/START.json and local coordinator E103-AG03-DOT-BASELINE.log, no terminal."
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

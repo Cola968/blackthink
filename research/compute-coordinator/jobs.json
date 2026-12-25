@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 10,
-  "updated_utc": "2026-12-25T11:31:30Z",
+  "revision": 11,
+  "updated_utc": "2026-12-25T11:33:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -415,6 +415,35 @@
       "stop_evidence": "Actual Dot command session 87089 exit0, all 4 child exit0, 128/128 full PGNs replayed (2 ply-censored), 17,881 legal moves, zero node overruns",
       "reservation": "Dot exclusive during local screen; Claude's separate NodeTM host is not used",
       "outcome": "41W/40D/45L/2 caps; midpoint -10.86 Elo-equivalent, conservative paired CI [-49.18,+24.47], NOT supported/no adoption; no time confirmation"
+    },
+    {
+      "id": "BT-A-004",
+      "task": "Read-only quantitative Gen13/deep80 quantized-weight and crossed search budget diagnosis",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source_ref": "8776d10f510123a02a2afa69a54e878eaa8a95d8",
+        "baseline_net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "candidate_1_sha256": "41f472945cad25096c271de7c03477673f536efe568b20c58cacc16b99acc4d3",
+        "candidate_2_sha256": "d08ff3f1dbf4091d2e91322450bacbffa9c02df756c59886bf43f1703e8b7946",
+        "deep20_seed1_sha256": "9a06205d24136a9257c7a8076f134b3f619b4ec0ef5b5e0682ffedb5a22a8e2d",
+        "net_arch": "BT-A2 H512",
+        "no_training": true
+      },
+      "budget": "3 existing BNNs max; layer deltas and 24 matched technical positions, fixed nodes+clock, 1 CPU exclusive diagnostics; no competitive Elo",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Private authorized pre-existing nets for read-only diagnostics; no data pack, no training or Kaggle transfer",
+      "run_id": "BT-A-004 lease-1133Z",
+      "last_progress_utc": "2026-12-25T11:33:00Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "Same Git blob for gen13-s1 and gen13-s2, verify locally; private inference manifest exact paths"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during timed diagnosis; Claude NodeTM continues separately"
     }
   ]
 }

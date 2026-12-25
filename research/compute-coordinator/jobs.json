@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 11,
-  "updated_utc": "2026-12-25T11:33:00Z",
+  "revision": 12,
+  "updated_utc": "2026-12-25T11:38:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -422,7 +422,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source_ref": "8776d10f510123a02a2afa69a54e878eaa8a95d8",
         "baseline_net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -437,13 +437,19 @@
       "private_only": true,
       "data_gate": "Private authorized pre-existing nets for read-only diagnostics; no data pack, no training or Kaggle transfer",
       "run_id": "BT-A-004 lease-1133Z",
-      "last_progress_utc": "2026-12-25T11:33:00Z",
-      "checkpoints": [],
-      "result_evidence": [
-        "Same Git blob for gen13-s1 and gen13-s2, verify locally; private inference manifest exact paths"
+      "last_progress_utc": "2026-12-25T11:38:00Z",
+      "checkpoints": [
+        "Source actual three BNN files match 8776d10f manifest and Git blob metadata",
+        "WEIGHTS.json SHA87b13865b2f07e293b6d7a8c87585cfa7b4594e4b0e8a97264849794c1111f52",
+        "crossed.tsv SHA7295849ccc053aa3463777d887f6ee9fb5c86fadcdba93c307a2774db5d8cf35"
       ],
-      "stop_evidence": null,
-      "reservation": "Dot exclusive during timed diagnosis; Claude NodeTM continues separately"
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/7188fcc0529e503b87bfd8acad33e487cb81f184/research/compute-coordinator/BT-A-004",
+        "#8064895607"
+      ],
+      "stop_evidence": "Actual three BNN SHA and internal checksums pass; Dot command session 9632 exit0; 288/288 independently legal responses",
+      "reservation": "Dot exclusive during timed diagnosis; Claude NodeTM continues separately",
+      "outcome": "L0 29/25 changed out of 3,145,728 for deep80 seeds, L1 weights unchanged 8,192/8,192; static MAE1.375/1.458cp, 288 crossed nodes/clock legal; no Elo/no training"
     }
   ]
 }

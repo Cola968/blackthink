@@ -111,7 +111,7 @@
   "windows_runtime_verified": false,
   "linux_home_compare_sha256": "3ec3f68bfe04d7b894507d8695e2c349e178602cf233cc76f70cfb606f3995d6",
   "dry_run_receipt_sha256": "92693af6210170671c371cd245631250fc609b80665154070d663a2a4caba270",
-  "remote_receipts_sha256": "b7505fc3492c25771a295f6689301b6e01a7361050a292325091331e7197bdca",
+  "remote_receipts_sha256": "daffc0fc2bd3430b0fbab076bf6fd6a5f14aaafa8b4d63e84c375477737ef06e",
   "e051": {
     "scope": "Fresh E050 gate only, budget-only followup16 epochs both seeds and arms. Actual integer FT changed ~34-36k, Q3 passed, fixed-node independent screen running; no strength or Champion claim",
     "delta_sha256": "8381aeef1718943e8231bfc4f3fdbcda884f9410cb44991e53247af0af8ee6cd",
@@ -189,5 +189,12 @@
     "screen_sha256": "f3330e898ae0e5178f8cda9bebcdb2d5a9bfd294773f8b8680a9c654350401b5",
     "screen_result": "384 actual fixed games, 0 overrun, raw output2x vs Gen13 49.22%, vs uniform49.48%; strict50%,46.05% respectively. No time-confirm or promotion.",
     "dev_proxy_sha256": "8bb50b50535ff8e96af0509b2469651bd86686565dc6ddac64843e33e4566991"
+  },
+  "wide_v3": {
+    "private_source_commit": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
+    "local_actual_synthetic_report_sha256": "a191000a76bca7608f26a551045c822fb837caa6ebcb36ab7a2911800139de35",
+    "actual_engine_sha256": "ff341b49ecd0dc217660427c080728639f8fb0492476b67ce81de584886eb838",
+    "scope": "Isolated compatible v3 A3 branch, no production integration; 32 synthetic CPU steps/resume at8 both H768/H1024 plus neutral start and Q3/16 C++ parity both; remote original6/7 then stale test-only v2-negative fixture fix targeted PASS, no weakened loader.",
+    "test_only_patch_sha256": "6d4c290079f72bdca9736bfea6fb648cffb86f6c6faa75f213dc3719b521237c"
   }
 }

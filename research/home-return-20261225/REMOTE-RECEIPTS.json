@@ -142,5 +142,35 @@
     "run_terminated": true,
     "source_only_existing_input": true,
     "actual_project_data_or_weights": false
+  },
+  "codespaces_wide_v3": {
+    "run_id": "CS-WIDE-20261225T1858Z",
+    "host": "codespaces-41ae6c",
+    "observed_pid": 1191,
+    "source_commit": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
+    "actual_binary_sha256": "06475cdbbc7ab06c1c8a58d23157732f1f314b087364f83ddb41c6c72acf3b1f",
+    "build_exit": 0,
+    "original_ctest": {
+      "pass": 6,
+      "all": 7,
+      "exit": 8,
+      "seconds": 11.29,
+      "failed": "nnue_kb stale v2/H1024 nonmirror fixture, precise format rejection",
+      "log_sha256": "a7f961c215307e5899f512abc427b2cd064747bcfe5eda8017696eb5fcb01cbf"
+    },
+    "targeted_ctest": {
+      "pass": 1,
+      "all": 1,
+      "exit": 0,
+      "seconds": 1.08,
+      "log_sha256": "e481e55af91a9e79ce68ddb2add1642e351b73293f72a0cbc61e09b772a8d6de",
+      "test_only_patch_sha256": "6d4c290079f72bdca9736bfea6fb648cffb86f6c6faa75f213dc3719b521237c",
+      "original_git_blob": "77c9ca8ff0e9f6a3e67d07f05f0a27eab9a28860",
+      "fixed_git_blob": "36421695fb107957ad37d96b818def513e59d11f",
+      "scope": "Preserve H32/256/512 both schemes parity; four explicit negative v2 A2 H768/H1024 scheme assertions; no production loader change."
+    },
+    "stop_state": "Shutdown verified API19:03:33Z",
+    "net_billing_observed_usd": 0,
+    "original_worktree_clean": true
   }
 }

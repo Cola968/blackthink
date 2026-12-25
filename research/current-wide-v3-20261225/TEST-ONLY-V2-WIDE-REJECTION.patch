@@ -1,0 +1,15 @@
+--- a/tests/test_nnue_kb.cpp
++++ b/tests/test_nnue_kb.cpp
+@@ -131,10 +131,11 @@
+   test_mapping();
+   test_format();
+   for (std::uint32_t scheme : {0u, 1u}) {
+-    for (int H : {32, 256, 1024}) {
++    for (int H : {32, 256, 512, 768, 1024}) {
+       auto img = nnue::serialise(make_kb(H, 99 + H + scheme, scheme));
+       std::string err;
+       std::shared_ptr<const nnue::Network> net = nnue::load_memory(img.data(), img.size(), err);
++if (H > 512) { check(net == nullptr && err == "BTNN: invalid hidden size for format version", "v2 wide A2 must reject"); continue; }
+       check(net != nullptr, "load " + err);
+       if (!net) continue;
+       long nodes = 0, mism = 0, simd_diff = 0;

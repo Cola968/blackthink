@@ -1,0 +1,17 @@
+test_actual_six_integer_grid_technical_roundtrips (test_preflight.Tests.test_actual_six_integer_grid_technical_roundtrips) ... ok
+test_bad_checksum (test_preflight.Tests.test_bad_checksum) ... ok
+test_bad_pad (test_preflight.Tests.test_bad_pad) ... ok
+test_bad_shape (test_preflight.Tests.test_bad_shape) ... ok
+test_clip_and_accumulator_bounds (test_preflight.Tests.test_clip_and_accumulator_bounds) ... ok
+test_exact_export_and_all_layers_tamper (test_preflight.Tests.test_exact_export_and_all_layers_tamper) ... ok
+test_integer_not_float (test_preflight.Tests.test_integer_not_float) ... ok
+test_narrow_integer_accumulator_arithmetic (test_preflight.Tests.test_narrow_integer_accumulator_arithmetic) ... ok
+test_synthetic_nonfinite_and_cast_overflows (test_preflight.Tests.test_synthetic_nonfinite_and_cast_overflows) ... ok
+test_ties_even (test_preflight.Tests.test_ties_even) ... ok
+test_valid (test_preflight.Tests.test_valid) ... ok
+test_virtual_unfolded (test_preflight.Tests.test_virtual_unfolded) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.499s
+
+OK

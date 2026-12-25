@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 51,
-  "updated_utc": "2026-12-25T15:37:40Z",
+  "revision": 52,
+  "updated_utc": "2026-12-25T15:40:35Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1483,7 +1483,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "running",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1494,9 +1494,10 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
       "run_id": "DOT-E017-20261225T1537Z",
-      "last_progress_utc": "2026-12-25T15:37:40Z",
+      "last_progress_utc": "2026-12-25T15:40:35Z",
       "checkpoints": [
-        "E016 actual complete, no active Dot test. Prior own exact history-check prototype exists; unseeded classical no activation, no actual Gen13 deeper screen found. No retune or duplicated result."
+        "E016 actual complete, no active Dot test. Prior own exact history-check prototype exists; unseeded classical no activation, no actual Gen13 deeper screen found. No retune or duplicated result.",
+        "Actual 7 regressions including seeded gate (14 candidates,1 exempt),24 OFF50k parity,24 actual 1M positions each arm. ON 3629169 real candidates/exact probes,160845 quiet check exemptions 0.670% of search nodes, OFF3830503 candidates/0 probes,1 differing best/21 scores. Meaningful activation. Fresh64 paired opening positions at10k actual SearchResult nodes direct match launched session9204; fixed existing diagnostic parser before any game process launch, original source/binary retained; no outcome-based selection."
       ],
       "result_evidence": [],
       "stop_evidence": null,

@@ -58,6 +58,8 @@ def stratum(row, b):
     r = dict(phase_stm=row["phase"]+"/"+row["stm"],
              check=b.is_check(), legal_capture=any(b.is_capture(m) for m in legal),
              legal_promotion=any(m.promotion for m in legal),
+             legal_check_option=any(b.gives_check(m) for m in legal),
+             forcing_options_ge2=sum(bool(b.is_capture(m) or m.promotion or b.gives_check(m)) for m in legal)>=2,
              legal_ep=b.has_legal_en_passant(), any_castle_right=bool(b.castling_rights),
              legal_castle=any(b.is_castling(m) for m in legal),
              repetition2=b.is_repetition(2), halfmove50=b.halfmove_clock>=50,

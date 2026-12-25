@@ -1,0 +1,60 @@
+{
+  "checks": [
+    "AG01 prediction and reference numeric cap is 10000",
+    "AG06 prediction AND reference clip is 1000",
+    "AG01 baseline static >1000 is retained, no label clip",
+    "\u00b11000 teacher clip erases raw same-tail corrections",
+    "lower bound and upper bound cannot exceed valid probabilities",
+    "implied target finite near \u00b15526cp, no extra clipping for raw MAE",
+    "AG01 transform implied logit equals clamped p* including endpoints",
+    "sign disagreement demonstrates non-equivalence of metric conventions",
+    "synthetic all-row correction satisfies exact raw\u22651cp/CI upper<0/AG01 nonworse gate",
+    "synthetic identity target cannot pass even with nonworse MSE",
+    "clamped upper bound is counted; raw-MAE-worse stops even if transformed score seems plausible",
+    "both paired seeds and both contrasts positive in synthetic numerical dev gate",
+    "one seed cannot rescue the nonmoving second seed even with favorable pooled CI",
+    "duplicate_game rejected",
+    "short_panel rejected",
+    "mate_like_label rejected",
+    "mate_like_ref rejected"
+  ],
+  "examples": {
+    "identity_fails": {
+      "n": 512,
+      "paired_game_bootstrap95": [
+        0.0,
+        0.0
+      ],
+      "pass_algebraic_only": false,
+      "prospective_sigmoid01_mse_delta": 0.0,
+      "raw_mae_delta_cp": 0.0,
+      "retrospective_sigmoid06_mse_delta_diagnostic_only": 0.0
+    },
+    "opposite_sign_mse_delta_AG01": -0.0016550532435887716,
+    "opposite_sign_mse_delta_AG06": 1.9529215674915385e-05,
+    "positive_feasibility": {
+      "n": 512,
+      "paired_game_bootstrap95": [
+        -99.99999999999989,
+        -99.99999999999989
+      ],
+      "pass_algebraic_only": true,
+      "prospective_sigmoid01_mse_delta": -0.003865917262401648,
+      "raw_mae_delta_cp": -99.99999999999989,
+      "retrospective_sigmoid06_mse_delta_diagnostic_only": -0.003865917262401648
+    },
+    "upper_clamp_fails": {
+      "n": 512,
+      "paired_game_bootstrap95": [
+        3526.203823174007,
+        3526.203823174007
+      ],
+      "pass_algebraic_only": false,
+      "prospective_sigmoid01_mse_delta": 6.775061797163225e-05,
+      "raw_mae_delta_cp": 3526.203823174007,
+      "retrospective_sigmoid06_mse_delta_diagnostic_only": 0.0
+    }
+  },
+  "passed": 17,
+  "scope": "SYNTHETIC ONLY; no actual reference, no data admission or training"
+}

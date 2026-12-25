@@ -1,0 +1,30 @@
+{
+  "status": "TECHNICAL_OLD_NAMESPACE_CLOSED_PARTIAL_GAP_NOT_REUSED",
+  "training_authorized": false,
+  "manifest_sha256": "7c9318ef19749e0cef81db4d7c69d0301af632d7256cea850d1141d7216b6173",
+  "old_block": [
+    244700000,
+    244999999
+  ],
+  "completed_source_shards": 247,
+  "proposal_count": 297600,
+  "realized_candidates": 2157074,
+  "gaps": [
+    [
+      244705280,
+      244707679
+    ]
+  ],
+  "gap_partial_no_report": true,
+  "last_complete_seed_range": [
+    244999280,
+    244999999
+  ],
+  "archive_byte_readback_all": true,
+  "new_reserved_block": [
+    245100000,
+    245399999
+  ],
+  "new_variant_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+  "note": "Old block exhausted except isolated partial gap, not reused or counted. New range coordinated in #57, no known collision, no global cross-cloud uniqueness claim. All source/quality filters unchanged."
+}

@@ -1,0 +1,113 @@
+{
+  "status": "TECHNICAL_NEW_RANGE_PROVENANCE_IDENTICAL_FILTERS_PENDING_INDEPENDENT_LEGAL_AUDIT",
+  "training_authorized": false,
+  "old_last_report_sha256": "9418b54fab186ae510d785bdb939c14abf4a0e7644a0e2acfcef7cb7d252f5a1",
+  "old_range_close_sha256": "e41239ed1fce08bcd693fdc6c8d3945fae5033d6c8ed82af6e2fd00513bb8fa9",
+  "identical_fields": [
+    "network_sha256",
+    "engine_sha256",
+    "engine_source_sha256",
+    "production_method",
+    "realized_parity_receipt_sha256",
+    "realized_parity_tech_keys_sha256",
+    "claude_frozen_union_sha256",
+    "static_technical_reserve_sha256",
+    "scout_policy",
+    "balanced_start_rule",
+    "random_plies_balanced",
+    "config"
+  ],
+  "first_eight_shards": [
+    {
+      "seeds": [
+        245100000,
+        245101199
+      ],
+      "producer_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+      "retained": 8030,
+      "report_sha256": "b262e2dfa804d216baa46ea471f0c36d37da1a6b9358c430b89eed19a805161e",
+      "archive_sha256": "6fbd7e8a549aecc00b95ad1b78ffa5875a5b84c9dc118feebd61a693f3244b6b",
+      "remote_id": "libfile_79ac77d944dc8191b072dd9855385474"
+    },
+    {
+      "seeds": [
+        245101200,
+        245102399
+      ],
+      "producer_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+      "retained": 8519,
+      "report_sha256": "62da87e1064f91c02f2e8103dac2be6263ff8b9783389afb767a09b232001bef",
+      "archive_sha256": "5e8b569e1db799388645ba0da97d6d3c1fd7237af96ccc3771a5e70917156e7c",
+      "remote_id": "libfile_c8fb536f88c48191af7bc0eaa89cb73c"
+    },
+    {
+      "seeds": [
+        245102400,
+        245103599
+      ],
+      "producer_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+      "retained": 8246,
+      "report_sha256": "dd037cc2f7ff6cc2a312cfe298894493e1641d42b2814cf16a4a3b03c6c85c35",
+      "archive_sha256": "5130d94649e264c63268e6f78d790e3aa584ddee427b35d9b9e6a5246e00c6c5",
+      "remote_id": "libfile_af278bacf8948191be70931b038bd1dc"
+    },
+    {
+      "seeds": [
+        245103600,
+        245104799
+      ],
+      "producer_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+      "retained": 8345,
+      "report_sha256": "34c24014bec1be4a488f3b2dcb3a50b3fd440c198c4285f91bf8bb7ba64b7aeb",
+      "archive_sha256": "585a1d939d65e2adcfc4aa7f83525e6df6b77e5d6a0dd91f77011e63b773a125",
+      "remote_id": "libfile_8f4189e441908191b4a46e5f85466647"
+    },
+    {
+      "seeds": [
+        245104800,
+        245105999
+      ],
+      "producer_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+      "retained": 9251,
+      "report_sha256": "41dfb2600ba8b23d4cd27d82b16a5cbc4ef71076af36e7607d7cc559fe4b21e8",
+      "archive_sha256": "f8efcdf78d2964108c3f23cd8cd1211bc477ea9d8ea890758491140059439e82",
+      "remote_id": "libfile_6b07e4a3d4b88191ba1e5c72f7671e41"
+    },
+    {
+      "seeds": [
+        245106000,
+        245107199
+      ],
+      "producer_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+      "retained": 8745,
+      "report_sha256": "c81854ea17b7ead24f1e42809323e235588357a74f49dba8163f6d0193c44f06",
+      "archive_sha256": "652d3c530206a3620b272f09fe26ec75f0f04fd86839f7555c55f93a52be2e9f",
+      "remote_id": "libfile_f58323ee14b8819191cb0375967b2416"
+    },
+    {
+      "seeds": [
+        245107200,
+        245108399
+      ],
+      "producer_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+      "retained": 8596,
+      "report_sha256": "36b25c1d1353a75e0f9b231597946a6b257bf7b5a10d1a775e791efde3c53338",
+      "archive_sha256": "31a57aa00f8b8234319515328591ae2c43cf23da1f6858e56664134a3f0804a8",
+      "remote_id": "libfile_c0a00d41ed848191af714f29c37a8488"
+    },
+    {
+      "seeds": [
+        245108400,
+        245109599
+      ],
+      "producer_sha256": "855423b9985fcd6588460f7453be6320c4acea792a7f7b8cf18e9ef732afc9f4",
+      "retained": 8768,
+      "report_sha256": "553694142159c373dbca9331cb6f640f38ec77ee8f52b2872abb7fee7d1deaf1",
+      "archive_sha256": "33333c922d20343c822ad35c7a6e651178338817b827a765b491e12dab71b6c0",
+      "remote_id": "libfile_1a76b35b05148191812cebabbca41328"
+    }
+  ],
+  "proposals": 9600,
+  "rows": 68500,
+  "note": "Full legal replay queued in V31, this proves source+range+archival identity only, not cross-cloud uniqueness."
+}

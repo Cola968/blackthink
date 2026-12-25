@@ -1,0 +1,80 @@
+{
+  "archive_bytes": 479886,
+  "archive_sha256": "4273c07e2a93e3ef1148562a2c19fb860a88881ab1c1d4c1d9984c7b191b1f5e",
+  "parts": [
+    {
+      "name": "archive.part00.zip.b64",
+      "decoded_bytes": 90000,
+      "decoded_sha256": "505a2d513cc547d4225e4595353c543059ba67171e933e266caee6ebee4f0e87",
+      "encoded_sha256": "d9a843427062255c56872e37258ab1755a51f2cbc615660d3a95ea9e09a84fd2"
+    },
+    {
+      "name": "archive.part01.zip.b64",
+      "decoded_bytes": 90000,
+      "decoded_sha256": "5a4f9a2823f007f79d8bb5317390146ebd512881d5990b4656626bacc21aed77",
+      "encoded_sha256": "44c596ce83338606cf019b09f1807b9f7d923e92176f0d4c01165351bef99d6d"
+    },
+    {
+      "name": "archive.part02.zip.b64",
+      "decoded_bytes": 90000,
+      "decoded_sha256": "66db43562c9f60ca2fb41bd5ab0173dde8677db6a5ead26665eaf17f2b3362e0",
+      "encoded_sha256": "de3332c761f88eaa9edd6d8c9dbb662dbbb2de39723e347305763df119cbcf94"
+    },
+    {
+      "name": "archive.part03.zip.b64",
+      "decoded_bytes": 90000,
+      "decoded_sha256": "2cd4b21bbea40876b147ceeb30d6593805a2f9c51d03f61d8bf49bf4f4a87294",
+      "encoded_sha256": "0028c631e901e1363eaabb899bc536300613bbb862cc5e2e5a5bdc39f156985d"
+    },
+    {
+      "name": "archive.part04.zip.b64",
+      "decoded_bytes": 90000,
+      "decoded_sha256": "e51f42b8fd94ec01921021709e6720ebf4242779af5709a9935bd353276518bd",
+      "encoded_sha256": "e60f60547d5fe43841e9199f424cf70879e1a27af70e7af79088031e6814c175"
+    },
+    {
+      "name": "archive.part05.zip.b64",
+      "decoded_bytes": 29886,
+      "decoded_sha256": "6800206354e675d4361bbafef4d47a472e55460c154ab9ed81172784b99053bc",
+      "encoded_sha256": "bbcc0c8e7df54fda4ce19636d6a9f6733d2a7ead87b072b658de72cb6cd283fd"
+    }
+  ],
+  "members": {
+    "PATH-OVERLAP.json": "b6f46cb1879dd8d5689885cab323cfa54da84ae7dc75641688e9513db143e87e",
+    "REPORT.json": "0948f752988fd4ccc5cc29efca62c705ec10d4ac7c9a4cc8bd52879558710b3f",
+    "build/test_n6_correctness.log": "b8ae1a05d0580c51e6439c33135fde276df92b1d46b1ae8578ce97dd303db633",
+    "build/test_nnue_kb.log": "c3e95a7ecbb64739e2ce5caa3677c0840adc34a6db853e0ff249e65c8ac340b0",
+    "build/test_nnue_mirror.log": "2d1a584ce61da3ac1dcdc8f5cda9b586921aec5c39fbf5ea0542219bacf9eecf",
+    "build/test_perft.log": "f01a3f0cae341a7fa5e36209927fb0c2c0d61206e562c197141f3072afc71e2b",
+    "build/test_search.log": "cbcb9def1bf5793569ea84b167d41152d3d509a132184ef90feae02aaf0c4c9c",
+    "build/test_tt_halfmove.log": "da0cb7f01ad8d30da42aac75d7da156b3ae38847219aa7373615d99105057109",
+    "build/test_uci.log": "bb958e2482a15800a6d159f975f888e61bc634467cce3a9134ca095dc69b715c",
+    "games.pgn": "59ac48ab944d69fe18c2c7f0b23e891e316143abb6c21204e35f6fee6ef7ae18",
+    "opening-receipt.json": "f48be4c8b5e3ddc805d006fc98d3622e9768690dbe02c9f889beb137802c7ef6",
+    "openings.py": "68548d5e9617c6b8eacbf0dc4af3342bc06aea4485f5e8b9530dfa57ae0a1a7c",
+    "openings.tsv": "26a5d6d0e25787d56828913c00d75bd538f9614472491132fa5d48d9f83a5ad2",
+    "overlap.py": "1ccbb126570e2bccdbd2e765fd3c3d8347cf92b4d49f17f7769f68109f6c3cd3",
+    "paired.cpp": "7407ae5bd53fa857f3645ac42495e4a35640a7aac766705ae590846b8819750b",
+    "parity.json": "e875b4318f80b6cce579bb6281ae2e10fd8834d06093aad1c6f232ae05791147",
+    "parity.py": "4400dc7fbb2c5f662e5c5b52e3f35ae2694069978a0be0cdf78fc8795633ddda",
+    "played-paths.u64": "b4d719032e51eb5ae74b09367a316c683753bc53e8205475a7b77a1123f1e902",
+    "run.log": "0ec0677c960c0e82601902b5075eae026cccf2dd3e50f91c762a3678c6e4c9aa",
+    "run.sh": "9c5e7e10eb520ffc4adf4b975ec97f003dbbe61d515e05372c06d405347089ef",
+    "validate.py": "dbef8554dece5b8adf80f5f28112a7225c5687df7e65337d6733504df123167c",
+    "worker-0.games.tsv": "82236a8f7cf8dcfcd7b7bc81e739e9a93b2d944bd9e0f3221c4736f1a161ffa3",
+    "worker-0.log": "148b5f445a1f500e1c9196edf56b6b812670780b734b2d2be50713086605931b",
+    "worker-0.moves.tsv": "672f4be0ddf061bc3cfdbea1229831f018118d901ac9478358b9084d4686e574",
+    "worker-1.games.tsv": "4a216d0b2ef0d33f6cba0c548f5f1ee93532d15cc88e1ad138aa2d3d9e847568",
+    "worker-1.log": "a487b87048b4597fce8a498aa7acc0c5bd19aba18ac69c91498333607e470518",
+    "worker-1.moves.tsv": "15e3aaa5effd67e5568895328485cb0d104042780e2366a5e692873b29c0e98b",
+    "worker-2.games.tsv": "df6cc202104aa83d8151da11334ed278465ec0b769bb5cf5f5051c4d145dff50",
+    "worker-2.log": "d1db6e32703b40e83e7bfc6e9460ffecdb2c3e679e1645a8ea12dea71dc4a4d1",
+    "worker-2.moves.tsv": "88b8afb46d19426d5cae280786e2f2343396a2e32f3058956c52c747ca3b645a",
+    "worker-3.games.tsv": "b8d72d394d6be0d9610dc5fab0c2e96c75aa313658d0287876f7a27a8e8e155b",
+    "worker-3.log": "7ffa951b11094cc310b9069fce4f586b04b4a404fd2c69cc19e732cd304a6162",
+    "worker-3.moves.tsv": "10cda44aa54f824d44da55812dcc02c5e774b16bc79c46b1551b80ccf6285b92"
+  },
+  "source_ref": "7b303a8e428b998b795f2d344d64f77225c114e2",
+  "base_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "training_authorized": false
+}

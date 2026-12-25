@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 26,
-  "updated_utc": "2026-12-25T12:32:45Z",
+  "revision": 27,
+  "updated_utc": "2026-12-25T12:34:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -800,7 +800,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "trigger": "#8065974639 Claude planned A005 affine controls",
         "source_ref": "a645eb3c",
@@ -830,13 +830,18 @@
       "private_only": true,
       "data_gate": "Read-only local already-authorized exported nets and quarantined technical inference, no data training or transfer; no generated hybrid BNN file",
       "run_id": "BT-A-014 lease-1232Z",
-      "last_progress_utc": "2026-12-25T12:32:45Z",
-      "checkpoints": [],
-      "result_evidence": [
-        "A005 planned variants explicit source a645eb3c; risk quantization of scaled integer w1 means realized affine not exact"
+      "last_progress_utc": "2026-12-25T12:34:30Z",
+      "checkpoints": [
+        "Report SHA f547a528270f423c97ebc9f43c64dee12aa96cd53ebb947e1521728102ea269c",
+        "Scale script SHA cc3c8b6a28a53e8dbdc05bd98fd4074af4f5d33c668d5e452c0ef27696344913"
       ],
-      "stop_evidence": null,
-      "reservation": "Dot exclusive during diagnostics; B001 Claude unaffected"
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/6085336c34d2a31c3f9c2939014c21035182f4bb/research/compute-coordinator/BT-A-014",
+        "#8066304234"
+      ],
+      "stop_evidence": "Actual affine_fidelity.py exit0, 4x704 static cases using actual pinned scale arithmetic in memory, exact reference and bounds; 3/3 exact remote readbacks; no BNN write/match",
+      "reservation": "Dot exclusive during diagnostics; B001 Claude unaffected",
+      "outcome": "Quantized A005 B500ra actual-vs-ideal MAE10.18/10.08cp max63/62, realized slope.9486 rather than.9334. Gen13aff MAE9.56 max63cp, realized slope1.04995 not1.0713; offset-only exact 0 residual."
     }
   ]
 }

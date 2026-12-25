@@ -1,0 +1,60 @@
+START base
+PASS base/test_perft
+PASS base/test_search
+PASS base/test_uci
+PASS base/test_n6_correctness
+PASS base/test_nnue_kb
+PASS base/test_nnue_mirror
+PASS base/test_tt_halfmove
+d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b  build/blackthink
+START candidate
+PASS candidate/test_perft
+PASS candidate/test_search
+PASS candidate/test_uci
+PASS candidate/test_n6_correctness
+PASS candidate/test_nnue_kb
+PASS candidate/test_nnue_mirror
+PASS candidate/test_tt_halfmove
+53681da99cdd561d5d9002cb5f67429aa6787cf6511b126924e44272c20335e6  build/blackthink
+PARITY MAX-A2-cont2 0
+PARITY MAX-A2-cont2 10
+PARITY MAX-A2-cont2 20
+PARITY MAX-A2-cont2 30
+PARITY MAX-A2-cont2 40
+PARITY MAX-A2-cont2 50
+PARITY MAX-A2-cont2 60
+PARITY MAX-A2-cont2 70
+PARITY MAX-A2-cont2 80
+PARITY MAX-A2-cont2 90
+PARITY cont4 0
+PARITY cont4 10
+PARITY cont4 20
+PARITY contoff 0
+PARITY contoff 10
+PARITY contoff 20
+PARITY ALL 148 PASS
+TIMING 0
+TIMING 1
+TIMING 2
+TIMING 3
+TIMING 4
+TIMING 5
+TIMING 6
+TIMING 7
+TIMING 8
+TIMING 9
+TIMING 10
+TIMING 11
+TIMING 12
+TIMING 13
+TIMING 14
+TIMING 15
+TIMING 16
+TIMING 17
+TIMING 18
+TIMING 19
+TIMING 20
+TIMING 21
+TIMING 22
+TIMING 23
+REPORT {"job_id": "BT-C-001", "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe", "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96", "fen_sha256": "c08e9d195d5268787d5e2df8c8824e4c8ef9103d1f986374733108687cf503bc", "base_binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b", "candidate_binary_sha256": "53681da99cdd561d5d9002cb5f67429aa6787cf6511b126924e44272c20335e6", "opts": {"Threads": 1, "Hash": 64, "PawnHist": 1, "ContHist": 1, "CaptHist": 1, "BadCaptOrder": 2, "IIR": 1, "TTEval": 2, "Razor": 1, "LmrAdapt": 1, "LmrHist": 1, "HistPrune": 1, "FutLmr": 1, "Singular": 1}, "patch_sha256": "9e76cbe34d9ac28513f61a8db76d4d65043efa429758208cd9e14c44be856ed1", "parity_count": 148, "parity_sha256": "298e2270b582f5ceccf046b07bdc624eb97faf78ca5f388c8bab05d86a00e504", "timing_sha256": "8333a59f3c63ff28429fd86b9667655dbdc11756d58b709b2924c2bac35d9e6b", "candidate_ab": {"pairs": 24, "geomean_pct": 1.2367004274114315, "ci95_pct": [-2.930251617158764, 5.048844381267989]}, "control_aa": {"pairs": 24, "geomean_pct": 0.05555272561932702, "ci95_pct": [-8.488785504532553, 8.996827751238804]}, "elo_claim": false, "notes": "CPU affinity one logical; shared host effective quota unknown; warm local searches alternate; no independently verified physical isolation from other tenants."}

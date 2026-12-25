@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 74,
-  "updated_utc": "2026-12-25T17:24:30Z",
+  "revision": 75,
+  "updated_utc": "2026-12-25T17:27:35Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2058,7 +2058,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -2069,9 +2069,66 @@
       "budget_eur": 0,
       "data_gate": "Own locally present verified full games and own Gen13, partial available exclusion only, no training or transfer; P0 small replacement request",
       "run_id": "DOT-E036-20261225T1724Z",
-      "last_progress_utc": "2026-12-25T17:24:30Z",
+      "last_progress_utc": "2026-12-25T17:27:35Z",
       "checkpoints": [
-        "E035 actual diagnostic completed and reported. Selection/probe/launch/validator prepared; no new model training; only technical candidate data."
+        "E035 actual diagnostic completed and reported. Selection/probe/launch/validator prepared; no new model training; only technical candidate data.",
+        "Actual all quotas 8192 train-candidate/1024 devval, 9216 unique original games/canonical keys, 64 original pinned report+row+complete-game SHA verified, 550079 scanned/64720 prior tech/4644 known exclusions, exact legal histories and independently recomputed digests. Actual 18432*20k=368640000 nodes 6 workers exit0 all matched nonmate. A/C 201 best changes,36 legal sets,1 recon best illegal true,3 true best illegal recon,CP MAE1.709 max1612,29≥100; high halfmove190 FEN 54.35cp/93 changes, repetition179 13.07/40. Local exact TRUE20K and split JSONL, WDL unknown, no train/pack/transfer. Code aggregate only private."
+      ],
+      "result_evidence": [
+        "13456280d7641291b8f3f7a04c292686df084410 (13/13 exact aggregate code receipts)",
+        "REPORT SHA256 99b758e275d4eb6615fed6d91d424d631f4ca9c3623f7d972a167cb5910349a2",
+        "local true20k SHAadd8798318c71d5809e59522f2d1654fa4d3939810e83f83a5843cde9d6ed3c4 local archive000a6df86f36ac9b15759a07f0a37715e3dd94e1439f3429986f8b37e79fe811",
+        "#8072264523"
+      ],
+      "stop_evidence": "Initial selection/build session52467 exit1 before any search due select.py stdlib shadow, preserve log; exact frozen resume session38102 exit0 all six workers and validator. No active heavy compute.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-037",
+      "task": "Normbig exact game-history binding and exclusion checker code-only",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "output_sha256": "2af91b3f36748e20aa2aaca0a7bcec76c915a01c7e1db71b15eb4a75649a6940",
+        "scope": "Read-only exact host checker following E034 structural receipt; all rows original source index, integer game_index, complete independently legal replay and full FEN, actual canonical digest, split/game/path overlap, supplied heldout SHA/sorted lists and missing categories. No training release, no actual normbig bytes here."
+      },
+      "budget": "0 EUR code-only",
+      "budget_eur": 0,
+      "data_gate": "No actual normbig bytes accessed; structural checker only",
+      "run_id": "DOT-E037-20261225T1727Z",
+      "last_progress_utc": "2026-12-25T17:27:35Z",
+      "checkpoints": [
+        "Synthetic checker positive and8 rejection cases pass; private source/readme only handed Claude on already authorized host after exclusive night13 timing. No host files moved, no training."
+      ],
+      "result_evidence": [
+        "fefa241665e279ea7647760c33b93dd8dac62670 (5/5 exact)",
+        "#8072264523"
+      ],
+      "stop_evidence": "Pure synthetic unit tests exit0 and private code exact.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-038",
+      "task": "P0 actual deeper true-state reference on same 288 preselected diagnostic games",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "E035 quantified state/history differences but not which aligns better with independent budget in same own engine. Preserve frozen 288 stress FENs and compare actual A20k/B20k/C20k to A80k and A160k with exact history, no new FEN selection or training.",
+        "screen": "Same prior 288 legal full histories/game+symmetry-disjoint technical rows, fresh2MB TT same own_label profile; actual exact 80k and160k per row, report nonmate matched CP ablation/bestmove agreement and paired bootstrap within each group. Same-teacher deep reference not ground truth/Elo, no claim of normbig prevalence, no data transfer."
+      },
+      "budget": "0 EUR bounded 288*240k=69.12M actual own diagnostic reference nodes",
+      "budget_eur": 0,
+      "data_gate": "Existing authorized own history diagnostic rows only; no training/new pack; keep local raw",
+      "run_id": "DOT-E038-20261225T1727Z",
+      "last_progress_utc": "2026-12-25T17:27:35Z",
+      "checkpoints": [
+        "E035/E036 true-state replacement completed; additional deep true-state reference to quantify direction under same own teacher, no competing timing."
       ],
       "result_evidence": [],
       "stop_evidence": null,

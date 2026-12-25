@@ -1,0 +1,19 @@
+{
+  "run": "AG07-E075-PANEL-20261225T1950Z",
+  "status": "STOPPED_AFTER_E075_GATE_FAIL",
+  "actual_proposal_pool": 3392,
+  "proposal_suffix_keys": 10116,
+  "synthetic_openings_test": "PASS",
+  "first_scan_exit": 1,
+  "first_scan_reason": "legacy TSV schema, corrected to penultimate FEN column",
+  "corrected_scan_exit": 130,
+  "reason": "coordinator instructed stop because E075 effect gate failed; no match authorization",
+  "corpus_scan_completed": false,
+  "local_raw_panel_materialized": false,
+  "test_panel_used": false,
+  "known_overlap_pass": false,
+  "engine_games_started": 0,
+  "cost_eur": 0,
+  "protected_holdout_access": false,
+  "require_new_separate_panel_before_new_dataset_labels": true
+}

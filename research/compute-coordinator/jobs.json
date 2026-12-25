@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 108,
-  "updated_utc": "2026-12-25T19:32:13.331767+00:00",
+  "revision": 109,
+  "updated_utc": "2026-12-25T19:35:37.567699+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3252,7 +3252,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "scope": "E070 PASS exact 2987+496 research-only, new controlled four arms since 28 common excluded; identical original Gen13 A2 H512 init, original trainer exact9124618..., batch128, LR3e-5, QAT WDL0, seed79/83,16ep368step47104 exposures; only label depth variable. Actual effect gate both seed80k vs20k >=50/496 changed and >=1cp MAE, plus both nonworse raw or centered 200k proxy and one improvement .25cp. No match until gate; separate fresh panels if passed."
       },
@@ -3260,12 +3260,39 @@
       "budget_eur": 0,
       "data_gate": "Fresh E050 isolated research only; no protected/production/Champion",
       "run_id": "DOT-E071-DEPTH-20261225T1931Z",
-      "last_progress_utc": "2026-12-25T19:32:13.331767+00:00",
+      "last_progress_utc": "2026-12-25T19:35:37.567699+00:00",
       "checkpoints": [
-        "Actual41274 first two CPU trainers seed79 20k/80k PID11/12 started, actual E070 pack gate exact."
+        "Actual41274 first two CPU trainers seed79 20k/80k PID11/12 started, actual E070 pack gate exact.",
+        "Actual 4 matched368step47104 exposures, real 80k versus20k integer dev eval455/460 changed, mean abs5.59/5.48cp. Raw 200k proxy MAE delta80k minus20k +.544/+ .594cp; centered +.080/+ .165cp. Neither seed improved, gate FAIL. Four actual portable BNNs, original Gen13 exact restore; local archive191625001B SHA adf26bb370b3a42cf572d2a243a37541e3c5b67417e2ec0df7277923ca2dbf65 and53 members."
       ],
       "result_evidence": [
-        "PLAN SHA7f99e8a0b47964b2faee210be2396945527bf131778f4bea145a4cd56caa651d"
+        "PLAN SHA7f99e8a0b47964b2faee210be2396945527bf131778f4bea145a4cd56caa651d",
+        "RESULT SHA267c87adccd73f28c0218a237cf1d9bb145caab1a37c5d627d5117e735f9b4ea",
+        "917b0ed242e6721ce215802e6037a89357a35b6f 21/21 prior E070/E071 protocol and E069 outputs"
+      ],
+      "stop_evidence": "Actual41274 exit0 all four BNNs, full backup66527 verified53 members; predeclared match gate failed, no games.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-072",
+      "task": "AG10 remote portable wide restoration regression",
+      "owner": "Ram/BT-AG10",
+      "machine": "GitHub Codespaces",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "User explicit HOME RETURN and multiagent. Existing authorized personal Codespace actual no billable hard stop, pinned branch04fa08cd and V3 bd205108, recovered exact A3 own N7-A source cb5dd1d2, portable E062\u2192E065\u2192E066\u2192E068, 6+4+2+2 exact SHAs, actual wide V3 build and research UCI legality smokes only; no raw data/training/matches, deadline 19:40:50 UTC, remote stop required."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Private own model artifacts/source, no raw data/production/Champion",
+      "run_id": "CS-PORTABLE-E068-20261225",
+      "last_progress_utc": "2026-12-25T19:35:37.567699+00:00",
+      "checkpoints": [
+        "AG10 actually observed current personal account budget $0/$0 blocked paid usage, included120 coreh and15GB month; API1.46635 d2 wall h, .90563 GB-month fully discounted. Actual host codespaces-41ae6c PID1158 start19:33:55Z, exact source commit fetch/build begun; deadline19:40:50Z."
+      ],
+      "result_evidence": [
+        "Agent direct remote receipt, final hashes/stop pending."
       ],
       "stop_evidence": null,
       "private_only": true

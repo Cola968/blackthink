@@ -1,0 +1,189 @@
+{
+  "scope": "virtual quantization of existing Q64-trained latent float output weights, no export/training, not a feature/evaluation or Elo claim",
+  "status": "PASS",
+  "original_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "E071_result_sha256": "267c87adccd73f28c0218a237cf1d9bb145caab1a37c5d627d5117e735f9b4ea",
+  "checks": [
+    {
+      "seed": 79,
+      "teacher_nodes": 20000,
+      "checkpoint_sha256": "d6fb59820262fce2e7a5e728dff2b90ad1b1a07d967bbf383ffe22d441e4766f",
+      "coarse_integer_changes": 0,
+      "max_abs_latent_float_delta": 0.004616737365722656,
+      "variants": [
+        {
+          "QB": 128,
+          "changed_total": 165,
+          "changed_by_bucket": [
+            0,
+            1,
+            87,
+            3,
+            1,
+            7,
+            39,
+            27
+          ],
+          "max_abs_delta_grid": 1,
+          "positive_count": 165,
+          "negative_count": 0,
+          "mean_abs_delta_float": 0.00015735626220703125
+        },
+        {
+          "QB": 256,
+          "changed_total": 4314,
+          "changed_by_bucket": [
+            195,
+            459,
+            714,
+            520,
+            484,
+            599,
+            748,
+            595
+          ],
+          "max_abs_delta_grid": 1,
+          "positive_count": 4303,
+          "negative_count": 11,
+          "mean_abs_delta_float": 0.0020570755004882812
+        }
+      ]
+    },
+    {
+      "seed": 79,
+      "teacher_nodes": 80000,
+      "checkpoint_sha256": "876d403457ec7eb175e951b26d6297866e6851eaf09a3e9d28799ca41fc588e9",
+      "coarse_integer_changes": 0,
+      "max_abs_latent_float_delta": 0.004732891917228699,
+      "variants": [
+        {
+          "QB": 128,
+          "changed_total": 255,
+          "changed_by_bucket": [
+            0,
+            0,
+            98,
+            7,
+            3,
+            9,
+            109,
+            29
+          ],
+          "max_abs_delta_grid": 1,
+          "positive_count": 255,
+          "negative_count": 0,
+          "mean_abs_delta_float": 0.00024318695068359375
+        },
+        {
+          "QB": 256,
+          "changed_total": 4350,
+          "changed_by_bucket": [
+            241,
+            368,
+            719,
+            575,
+            490,
+            590,
+            803,
+            564
+          ],
+          "max_abs_delta_grid": 1,
+          "positive_count": 4341,
+          "negative_count": 9,
+          "mean_abs_delta_float": 0.0020742416381835938
+        }
+      ]
+    },
+    {
+      "seed": 83,
+      "teacher_nodes": 20000,
+      "checkpoint_sha256": "312e736c1c5dfd322fbc48fa1ec9b633a3840dd07284f2559f80909f2d70602f",
+      "coarse_integer_changes": 0,
+      "max_abs_latent_float_delta": 0.004523821175098419,
+      "variants": [
+        {
+          "QB": 128,
+          "changed_total": 146,
+          "changed_by_bucket": [
+            0,
+            1,
+            69,
+            7,
+            2,
+            12,
+            29,
+            26
+          ],
+          "max_abs_delta_grid": 1,
+          "positive_count": 146,
+          "negative_count": 0,
+          "mean_abs_delta_float": 0.0001392364501953125
+        },
+        {
+          "QB": 256,
+          "changed_total": 4345,
+          "changed_by_bucket": [
+            214,
+            441,
+            720,
+            526,
+            500,
+            601,
+            739,
+            604
+          ],
+          "max_abs_delta_grid": 1,
+          "positive_count": 4337,
+          "negative_count": 8,
+          "mean_abs_delta_float": 0.002071857452392578
+        }
+      ]
+    },
+    {
+      "seed": 83,
+      "teacher_nodes": 80000,
+      "checkpoint_sha256": "27e8b2e870c5b365b582cea723cc044caab6d1e83f213c01d1edf0b944cc2023",
+      "coarse_integer_changes": 0,
+      "max_abs_latent_float_delta": 0.004637438803911209,
+      "variants": [
+        {
+          "QB": 128,
+          "changed_total": 199,
+          "changed_by_bucket": [
+            0,
+            1,
+            65,
+            11,
+            3,
+            11,
+            86,
+            22
+          ],
+          "max_abs_delta_grid": 1,
+          "positive_count": 199,
+          "negative_count": 0,
+          "mean_abs_delta_float": 0.00018978118896484375
+        },
+        {
+          "QB": 256,
+          "changed_total": 4379,
+          "changed_by_bucket": [
+            261,
+            361,
+            713,
+            589,
+            497,
+            586,
+            798,
+            574
+          ],
+          "max_abs_delta_grid": 1,
+          "positive_count": 4372,
+          "negative_count": 7,
+          "mean_abs_delta_float": 0.0020880699157714844
+        }
+      ]
+    }
+  ],
+  "limitations": "Candidate finer-grid updates trained anew may differ greatly. More changed weights alone are not quality and may cause common-mode drift; matched data/optimizer, exact export/engine tests first."
+}

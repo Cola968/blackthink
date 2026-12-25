@@ -1,0 +1,44 @@
+{
+  "scope": "read-only exact own BNN header/payload bounds, no modified model",
+  "source_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "header": {
+    "version": 2,
+    "arch_id": 2,
+    "feature_set": 2,
+    "nf": 6144,
+    "H": 512,
+    "buckets": 8,
+    "QA": 255,
+    "QB": 64,
+    "scale": 400,
+    "scheme": 1
+  },
+  "max_abs_l1w": 100,
+  "l1b": [
+    4773,
+    30757,
+    106494,
+    227103,
+    258743,
+    250844,
+    259287,
+    218508
+  ],
+  "max_abs_l1b": 259287,
+  "proposed_grids": [
+    {
+      "QB": 128,
+      "max_abs_neutral_l1w": 200,
+      "max_abs_neutral_l1b": 518574,
+      "neutral_algebra": "T_new=k*T_old; QB_new=k*QB_old; truncate/clamp exact",
+      "existing_loader_rejects_new_grid": true
+    },
+    {
+      "QB": 256,
+      "max_abs_neutral_l1w": 400,
+      "max_abs_neutral_l1b": 1037148,
+      "neutral_algebra": "T_new=k*T_old; QB_new=k*QB_old; truncate/clamp exact",
+      "existing_loader_rejects_new_grid": true
+    }
+  ]
+}

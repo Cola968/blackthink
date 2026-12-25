@@ -1,0 +1,142 @@
+{
+  "scope": "synthetic parser/reference contract only, never a project BNN or production format",
+  "status": "PASS",
+  "valid_accepts": 1,
+  "invalid_rejects": 26,
+  "negative_cases": [
+    {
+      "case": "disabled",
+      "rejected": true,
+      "reason": "opt-in absent"
+    },
+    {
+      "case": "missing_manifest_sha",
+      "rejected": true,
+      "reason": "exact manifest SHA required"
+    },
+    {
+      "case": "wrong_manifest_sha",
+      "rejected": true,
+      "reason": "file SHA mismatch"
+    },
+    {
+      "case": "wrong_provenance",
+      "rejected": true,
+      "reason": "provenance mismatch"
+    },
+    {
+      "case": "truncation",
+      "rejected": true,
+      "reason": "exact length mismatch"
+    },
+    {
+      "case": "trailing_data",
+      "rejected": true,
+      "reason": "exact length mismatch"
+    },
+    {
+      "case": "legacy_v2_with_new_grid",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_arch",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_feature_set",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_feature_count",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "unsupported_H768",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_buckets",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_activation",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_QA",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "legacy_QB64",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "unsupported_QB256",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_scale",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_scheme",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "wrong_payload_length",
+      "rejected": true,
+      "reason": "unsupported exact R1 profile"
+    },
+    {
+      "case": "reserved_nonzero",
+      "rejected": true,
+      "reason": "nonzero reserved bytes"
+    },
+    {
+      "case": "accumulator_one_over",
+      "rejected": true,
+      "reason": "int16 accumulator bound"
+    },
+    {
+      "case": "accumulator_min_i16",
+      "rejected": true,
+      "reason": "int16 accumulator bound"
+    },
+    {
+      "case": "output_weight_one_over",
+      "rejected": true,
+      "reason": "int16 output bound"
+    },
+    {
+      "case": "output_weight_negative_over",
+      "rejected": true,
+      "reason": "int16 output bound"
+    },
+    {
+      "case": "output_bias_min_i32",
+      "rejected": true,
+      "reason": "signed bias bound"
+    },
+    {
+      "case": "payload_checksum_mismatch_with_new_file_manifest_sha",
+      "rejected": true,
+      "reason": "checksum mismatch"
+    }
+  ],
+  "dense_lane_bound": 1065369600,
+  "T_bound": 19193397247,
+  "T_times_scale_bound": 7677358898800,
+  "disk_model_bytes_written": 0
+}

@@ -1,0 +1,31 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -9,6 +9,11 @@
+ #include "see.hpp"
+ 
+ namespace bt {
++#ifndef BT_RESEARCH_LMR_DIAG
++#define BT_RESEARCH_LMR_DIAG 0
++#endif
++static constexpr bool lmr_diag=BT_RESEARCH_LMR_DIAG!=0;
++thread_local std::uint64_t diag_lmr_eligible=0,diag_lmr_lower=0,diag_lmr_higher=0;
+ 
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+@@ -718,6 +723,16 @@
+         if (params.lmr_adapt) r16 += improving ? -16 : 16;
+         if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
+         r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
++        if constexpr(lmr_diag) {
++          int integer_r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
++          if(params.lmr_hist) integer_r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
++          if(params.lmr_adapt) integer_r += improving ? -1 : 1;
++          if(params.lmr_cut && !pv_node && cutnode_[ply]) integer_r += 1;
++          integer_r = std::clamp(integer_r,0,depth-2);
++          ++diag_lmr_eligible;
++          if(r<integer_r) ++diag_lmr_lower;
++          if(r>integer_r) ++diag_lmr_higher;
++        }
+       } else {
+         r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+         if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);

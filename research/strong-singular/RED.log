@@ -1,0 +1,9 @@
+tests/test_strong_singular.cpp: In function ‘int main()’:
+tests/test_strong_singular.cpp:4:20: error: ‘strong_singular_extension’ has not been declared in ‘bt::detail’
+    4 |  using bt::detail::strong_singular_extension;
+      |                    ^~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/c++/14/cassert:44,
+                 from tests/test_strong_singular.cpp:2:
+tests/test_strong_singular.cpp:5:9: error: ‘strong_singular_extension’ was not declared in this scope
+    5 |  assert(strong_singular_extension(1,false,false,false,8,2,100,59)==2);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~

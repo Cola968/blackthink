@@ -1,0 +1,28 @@
+--- a/src/see.cpp
++++ b/src/see.cpp
+@@ -60,11 +60,25 @@
+ bool pinned_off_line(const Position& p, Color c, int from, int to, U64 occ) {
+   const int k = p.king_sq(c);
+   const int d = rays.direction[k][from];
++#if defined(BT_SEE_PIN_RAY_FAST) && BT_SEE_PIN_RAY_FAST
++  if (d < 0 || rays.direction[k][to] == d) return false;
++  const U64 behind = rays.ray[d][from];
++  const U64 enemy = (d < 4 ? (p.pieces(~c, BISHOP) | p.pieces(~c, QUEEN)) : (p.pieces(~c, ROOK) | p.pieces(~c, QUEEN))) & occ & behind;
++  if (!enemy) return false; // an actual pin must have its enemy slider behind from
++  const U64 before = rays.ray[d][k] & ~(behind | (1ULL << from));
++  if (before & occ) return false; // exact open segment k--from (endpoints excluded)
++  // SEE calls this helper with from occupied. Preserve the reference even if called
++  // with an absent from bit: ray_attack includes empty squares up to its blocker.
++  // With the open segment, only the first occupied square strictly behind from
++  // can pin. Starting the ray at from avoids the first scan and from removal.
++  return (ray_attack(from, occ, d) & enemy) != 0;
++#else
+   if (d < 0) return false;
+   if ((ray_attack(k, occ, d) & (1ULL << from)) == 0) return false;          // another piece stands between king and `from`
+   const U64 enemy = (d < 4 ? (p.pieces(~c, BISHOP) | p.pieces(~c, QUEEN)) : (p.pieces(~c, ROOK) | p.pieces(~c, QUEEN))) & occ;
+   if ((ray_attack(k, occ & ~(1ULL << from), d) & enemy) == 0) return false;  // nothing behind it pins
+   return rays.direction[k][to] != d;                                          // capture along the pin line stays legal
++#endif
+ }
+ 
+ U64 attackers_to(const Position& p, int sq, U64 occ) {

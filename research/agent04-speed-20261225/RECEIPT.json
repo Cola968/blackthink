@@ -1,0 +1,32 @@
+{
+  "run_id": "AG04-SPEED-INVESTIGATION-20261225T1937Z",
+  "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "original_see_sha256": "e3aa276e87c4a05572494e186d79c32f29621fef8fe3bb8c20767befb1dd7e98",
+  "base_archive_sha256": "2934cf169796755a03ce7f517c998f23864020b7657e8f2517b1445d07c15e6e",
+  "gen13_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "actual_unit_pass": true,
+  "actual_search_parity": 8,
+  "new_files_MiB_under": 3,
+  "measured_speed": false,
+  "elo_measured": false,
+  "default_off": true,
+  "production_approved": false,
+  "sha256": {
+    "SEE-PIN-RAY-FAST.patch": "9c9cae040a6494ac442f9d5e6b6954e2f7474324966824c9a2db2220a5243282",
+    "see-pin-ray-fast.cpp": "eb52e530802121286d0ba2f9cd6756025a49cdfd1b68467a0a35ea291cdbc794",
+    "unit.cpp": "5c4cf7562661fab7a3bac0d6f9d4eef4a6cda35a701b38fd88fc323b871df295",
+    "unit.sh": "1c3b5276e56c5e3fe5c9e170be2ff4b5a243f48099d994d3d07579d2fea662ba",
+    "UNIT-ON.log": "4665be1200a845ef224b17c69e288197bf34c1de8e571c834cbef5ebf3bccc91",
+    "UNIT-OFF.log": "4665be1200a845ef224b17c69e288197bf34c1de8e571c834cbef5ebf3bccc91",
+    "SEARCH-PARITY.json": "77a2c42b17fc881550f6d95dfe738119b4ab1a9b0bfdace027e13c28a24389f0",
+    "FEN-TECHNICAL.json": "f45771bd53669c7a1c59465afeeb062150270dcb12bd621f80bc5557983a1c46",
+    "driver.cpp": "7c5599894c8f8846d168802eea66dd9c809fea9c3fa88d5c9d62fae0599a6a41",
+    "FEN-CROSSED.json": "7339ffe7c56a22886b26e3fd11b04f73f9aab13f7a10ff617c4f63ff01e911f8",
+    "make_fens.cpp": "c30da41bdf585228a8f463be4cd453a7533485e4373b529dcd4c2936a1049e1e",
+    "crossed.py": "cd1b522a1d2d641ebdc0b96fbc6647f5c052e2e9712fec65fbfadb2798ce5343",
+    "build_remote.sh": "22c0cee49ea25bc6cc605b5d7b5fe61b8c66f608d4c29809947bd17444ecde6b",
+    "README.md": "f1536d43c59e658e8e53432ee57bb1563018a27f1048fb165d46b8225ba23cf1",
+    "build/A": "b6485acc7609733a3f5adcbe8b526bc24b2f3d68b4249c71b04cde3baf1a5d57",
+    "build/B": "10de74ae76bd861c717749beb55121339cf57a59b6bf8faafdbdffd8be5cd587"
+  }
+}

@@ -1,0 +1,14 @@
+part-000 2623
+part-004 8192
+part-003 8192
+part-001 8192
+part-002 8192
+E036 8192
+part-005 8192
+part-006 8192
+part-008 8192
+part-007 8192
+part-009 8192
+part-011 7265
+part-010 8192
+final 100000 {'castle_recon_diff': 593, 'legal_ep': 146, 'halfmove_ge50': 1713, 'halfmove_ge80': 595, 'repetition2': 1726, 'legal_set_diff': 296, 'true_best_illegal_recon': 55} {'n': 100000, 'cp_quantiles': {'0': -1551.0, '0.01': -895.0, '0.05': -620.0, '0.1': -394.0, '0.25': -108.0, '0.5': 0.0, '0.75': 119.0, '0.9': 399.0, '0.95': 620.0, '0.99': 889.0, '1': 1582.0}, 'abs_cp_lt100': 46742, 'abs_cp_ge300': 26619, 'abs_cp_ge500': 14849, 'abs_cp_ge800': 4445, 'abs_cp_gt1000': 121, 'cp_sign_counts': {'negative': 46195, 'positive': 49459, 'zero': 4346}, 'old_source_diff_mae': 20.88867, 'old_source_ge50': 10540, 'old_source_ge100': 2750, 'old_source_best_same': 85446, 'old_source_best_illegal_true': 0, 'nonzero_old_true_sign_disagree': 2551, 'nonzero_both': 94316, 'weak_selfplay_game_wdl_counts': {'loss': 30244, 'draw': 39986, 'win': 29770}, 'weak_game_wdl_sign_opposite_decisive': 12415, 'mean_ply': 62.11666, 'mean_halfmove': 4.25621, 'mean_legal_moves': 28.58875}

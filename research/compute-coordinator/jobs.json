@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 3,
-  "updated_utc": "2026-12-25T11:15:12.050Z",
+  "revision": 4,
+  "updated_utc": "2026-12-25T11:16:57.710Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -199,7 +199,11 @@
       "budget": "Small pilot; GPU quota unknown; must verify first",
       "data_gate": "FAIL: actual external600/Prior15/local and crosscloud receipts missing; private Kaggle upload denied; no retry",
       "run_id": null,
-      "reservation": "No launch or transfer until actual gate and valid authorization"
+      "reservation": "No launch or transfer until actual gate and valid authorization",
+      "requires_training_release": true,
+      "training_release": false,
+      "requires_transfer_approval": true,
+      "transfer_approved": false
     },
     {
       "budget_eur": 0,
@@ -226,7 +230,11 @@
       "budget": "Small pilot; GPU quota unknown; must verify first",
       "data_gate": "FAIL: actual external600/Prior15/local and crosscloud receipts missing; private Kaggle upload denied; no retry",
       "run_id": null,
-      "reservation": "No launch or transfer until actual gate and valid authorization"
+      "reservation": "No launch or transfer until actual gate and valid authorization",
+      "requires_training_release": true,
+      "training_release": false,
+      "requires_transfer_approval": true,
+      "transfer_approved": false
     },
     {
       "id": "BT-CI-001",

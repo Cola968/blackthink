@@ -1,0 +1,53 @@
+{
+  "schema": "AG07_PARTIAL_SCOPE_STATIC_REVIEW_ONLY_V1",
+  "agent": "AG07",
+  "reviewed_commit": "2b7de479eeb9d95e10c363d080e9427baa6b2999",
+  "source_run": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+  "static_review": "SCOPED_CODE_SOUND_WITH_INTEGRATION_BLOCKERS",
+  "actual_independent_readbacks": 5,
+  "exact_blobs": {
+    "partial_pathjoin_py": "1cd901468ef0f3ff371d7394d615884d55ea17db",
+    "test_partial_py": "d01251d4c6a3787ec3f0b178c10c43f3780643a2",
+    "partial_log": "1e3230fb99670a323954f599bb8004dbb1a2e8b1",
+    "partial_readme": "dc4ce3eaeff5f9fa47eb1f67faf6abef40d9b223",
+    "partial_receipt": "c5436439673b1c3c6f8dcb3bd26f3d84ec9db1c8"
+  },
+  "partial_source_sha256": "49f902d4b63b3138221e63152872afebdf803cf1f3b97312965df3e7b50368d2",
+  "test_sha256": "44fbc2b3d57f1f94ad6ed845a7cf74cdbb907de5fd30f041d968c57c87bafa73",
+  "actual_independent_synthetic": {
+    "exit": 0,
+    "base_positive": 1,
+    "base_negative": 20,
+    "additional_alias_positive": 1,
+    "additional_alias_negative": 1,
+    "blocked_candidate_ordinals": [
+      0,
+      1,
+      2
+    ],
+    "missing_job_seed_witness": 100,
+    "late_candidate_witness_ply": 15,
+    "complete_only_candidate_ordinal_3_not_blocked_in_partial": true,
+    "exact_same_inode_no_dedup": true,
+    "conflicting_same_inode_ref_blocked": true
+  },
+  "static_findings": [
+    "All 7200 planned job opening paths must be legally replayed including missing workers; separate extant worker rows via exact per-file SHA and seed/prefix binding; no fabricated missing attempts or REPORT/complete, scopes retain unknowns.",
+    "Exact candidate whole-game blocking any canonical25 overlap from ply10 until terminal; no dedup of historical alias paths; hardlink different refs fail closed; exact upstream producer/root/AG07 source terminal receipts, review and root lease parsed and bound.",
+    "Complete-report and reportless partial metadata partition validates all raw/jobs/report references, disjoint seed intervals, exact 27 partial raw and four known empty stderr refs, candidate range exclusion. Complete raw bytes are not replayed by partial adapter; frozen claims only."
+  ],
+  "remaining_blockers": [
+    "Existing standalone complete pathjoin_stream.scope_refs rejects reportless workers; separate reviewed partition-aware complete execution must preserve original standalone gate and require distinct complete and partial receipts.",
+    "Stage A and independent raw verifier must align typed exact outer scope for 27 extant partial raw refs and four nonpath stderr refs, only fixed six explicitly absent REPORT/complete paths exempted; no omission of extant history or arbitrary SUPPORT_METADATA classification; all other historical scope inventory classification independently reviewed before pre-source approval.",
+    "Actual immutable historical byte manifests, separate prospective concept/root decision, typed seed reservation, pinned known plan and review, current generation lease required before Stage A. No historical replay, labels, or training from this static review.",
+    "Actual source+AG07 independent terminal, separate scoped join reviews/leases, actual exit0 proof separate from receipt existence after fsync, independent collision equality all required scopes, then score-blind freeze in new prospective contract."
+  ],
+  "actual_full_raw_replay": false,
+  "actual_source": false,
+  "labels_authorized": false,
+  "source_gate_approved": false,
+  "scope_join_authorized": false,
+  "training_authorized": false,
+  "global_historical_clearance": false,
+  "original_stronger_pre_generation_contract_remains_blocked": true
+}

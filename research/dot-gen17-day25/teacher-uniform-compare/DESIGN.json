@@ -1,0 +1,10 @@
+{
+  "status": "TECHNICAL_POSTHOC_ONLY_NO_TRAINING",
+  "source_report_sha256": "36321c57e48a3962d4c968c2d0d9a5ff39bce4d1d63ece7515150186ba0f95a6",
+  "cohort_sha256": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+  "cap_new": 185000,
+  "comparison": "uniform185k vs frozen adaptive, same actual cost; uniform160k as efficiency comparator; posthoc, no sealed holdout or Elo",
+  "bootstrap": "stratified paired 10000 replicates, seed 202612250851; whole games as units",
+  "network_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "driver_sha256": "4f3dbc0f9477542e7bdfc7618add0c2811b59b4661f758ef5e39dc9c071dc30c"
+}

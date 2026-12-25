@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 101,
-  "updated_utc": "2026-12-25T19:09:36.074420+00:00",
+  "revision": 102,
+  "updated_utc": "2026-12-25T19:10:22.137652+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3013,7 +3013,7 @@
       "owner": "Ram",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact39f631b and original Gen13, identical Release source opt-in OFF/ON, six fixed generic FENs,36 sequential pinned 1M node searches ABBAAA/BAABAA, parity incl PV/refresh/hits, no compile overlap. Net0 verified before start, bounded."
       },
@@ -3021,9 +3021,10 @@
       "budget_eur": 0,
       "data_gate": "Technical positions only",
       "run_id": "CS-DENSE-20261225",
-      "last_progress_utc": "2026-12-25T19:09:36.074420+00:00",
+      "last_progress_utc": "2026-12-25T19:10:22.137652+00:00",
       "checkpoints": [
-        "Actual codespaces-41ae6c PID1191; 36 exact 1M searches,6/6 deterministic parity, CPU median+2.847%,wall+3.347%, AA max 11.546%/13.485%;5/6 CPU positive; directional only. Actual remote exit0/tee0. STOP verification pending."
+        "Actual codespaces-41ae6c PID1191; 36 exact 1M searches,6/6 deterministic parity, CPU median+2.847%,wall+3.347%, AA max 11.546%/13.485%;5/6 CPU positive; directional only. Actual remote exit0/tee0. STOP verification pending.",
+        "Actual remote Shutdown 19:09:34Z, pending=false; Dec billing 1.46635h and storage .905626917GB-month fully discounted net0. No new start. Original tracked branch clean ahead/behind0."
       ],
       "result_evidence": [
         "A e577786473cc525d67ed60b07d5626eab896d8b4d7adeec78d2aa49371897ce2",
@@ -3031,7 +3032,7 @@
         "raw SHA8fe432634b766b3e7a13326c35599032dc84dc5cee5b3eeee74b314250f98ec2",
         "timing SHA b982172618f90518c3ed29a6f42e5391ac76f1bd5197809e6bedb52949b04577"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual remote Stop verified Shutdown19:09:34Z and net0.",
       "private_only": true
     }
   ]

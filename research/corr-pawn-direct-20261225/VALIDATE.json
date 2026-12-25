@@ -1,0 +1,9 @@
+{
+  "BA": {
+    "games": 128,
+    "pairs": 64,
+    "legal_plies": 18157,
+    "unique_full_paths": 128,
+    "state_sha256": "12acdcd3c41f6b40dd2473faf41d52c6ea837d08e8098d86a96804b729cd7f80"
+  }
+}

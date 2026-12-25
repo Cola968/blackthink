@@ -1,0 +1,24 @@
+{
+  "comparison": "BA",
+  "games": 128,
+  "pairs": 64,
+  "WDL": [
+    39,
+    58,
+    31
+  ],
+  "caps": 0,
+  "actual_nodes": [
+    84714071,
+    84750602
+  ],
+  "overruns": 0,
+  "elo_mid": 21.74306492903707,
+  "censor_pair_bootstrap95": [
+    -13.578611811075142,
+    57.52099629082576
+  ],
+  "panel_sha256": "e1669457c1c6796ba017953f764744b06e99ffca4d5e3cb64aed3269804882bb",
+  "pgn_sha256": "4115bf12a9e787e2bc5ad8580a39cf243fd71b05d4cbba7e24f105bda5381626",
+  "scope": "research screen; independent from E011 opening panel, no external Elo, no training or Champion claim"
+}

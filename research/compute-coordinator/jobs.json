@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 92,
-  "updated_utc": "2026-12-25T18:32:05.634236+00:00",
+  "revision": 93,
+  "updated_utc": "2026-12-25T18:35:26.357013+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2555,16 +2555,22 @@
       "budget_eur": 0,
       "data_gate": "Fresh generation permitted, training only upon actual new-data contract audit PASS; no old data or raw transfers, no official/Champion claim",
       "run_id": "DOT-E050-FRESH-20261225T1824Z",
-      "last_progress_utc": "2026-12-25T18:32:05.634236+00:00",
+      "last_progress_utc": "2026-12-25T18:35:26.357013+00:00",
       "checkpoints": [
         "Owner #8073358449 expressly requests distinct fresh pilot. Panel session78803 exit0 128+256 starts, 1152 suffix unique, 0 known hits/19,589,882 digests/366806 prior keys. Node SHA6c535e... timed52c2ed... E050 data session95103 actually started.",
-        "Actual generation95103 exit0 3600 attempted,1335 full legal new games,531275983 game nodes,71881684 scout,80149804 teacher. 3584 frozen,73 joint rejects,3012 train+499 devval exact matched labels. Actual independent gate37115 exit0 in119s:201099 legal plies,19589882 known union zero, prior/test/split0, exact paired packs same IDs and only CP differs. FRESH_RESEARCH_ONLY_E050_PASS separate explicit new-data owner scope only, not V10/production/Champion. Actual CPU train67380 started, PIDs16/17 seed79 both arms,4 threads each, batch128, LR3e-5,4 epochs,23 steps/epoch, WDL0, exact Gen13 start, later seed83."
+        "Actual generation95103 exit0 3600 attempted,1335 full legal new games,531275983 game nodes,71881684 scout,80149804 teacher. 3584 frozen,73 joint rejects,3012 train+499 devval exact matched labels. Actual independent gate37115 exit0 in119s:201099 legal plies,19589882 known union zero, prior/test/split0, exact paired packs same IDs and only CP differs. FRESH_RESEARCH_ONLY_E050_PASS separate explicit new-data owner scope only, not V10/production/Champion. Actual CPU train67380 started, PIDs16/17 seed79 both arms,4 threads each, batch128, LR3e-5,4 epochs,23 steps/epoch, WDL0, exact Gen13 start, later seed83.",
+        "Actual training67380 exit0, two seeds79/83 both matched2500/20000, each92 steps11776 exposures, no early stops, four actual BNN Q3 max.995-.999cp all16/16 engine parity. Distinct actual integer output biases 8/8 per model; other integer FT/affine arrays unchanged (not meaningful new feature learning). Exact BNN lossless Gen13 delta81 bytes changed each incl header, independent reconstructed byte parity; local 122327741B model+optimizer archive full readback after fixing closed-tar count-only check. Fixed-node session11773 running six paired contrasts; first seed79 control-vs-base64 pairs42W36D46L4 caps raw\u221210.86[-51.96,24.47], strict43 +4.04[-12.12,20.22]."
       ],
       "result_evidence": [
         "#8073379287",
         "FRESH_GATE SHA6f84457a69642d58bf7f2a8abf437f30c608bf2a364a8b971cdbe0c282653bf4",
         "DATA_REPORT SHAae4b4295a071cbe9b50e50920853d80d0c431a09019553e6d58e747911626cc2",
-        "#8073517681 actual CPU optimizer run start"
+        "#8073517681 actual CPU optimizer run start",
+        "RESULT SHAcd5927b05094f5faaaf0a3c372e8a625329e6e94130c9c3370722fd8742d7122",
+        "WEIGHT-DIFF SHAce3e195b73c41f047c6bc70baa43d533b794249ed40bf0356b07b61a1001c451",
+        "private 9d627e8e12e09d4e6710c07cbb91dae1ec00101c 37/37 exact",
+        "MODEL backup SHA569254735dd0caf5bee3f925d644e1c66f2f707ee9ceececeadeb82c7fea4c8c",
+        "#8073549864 #8073579982"
       ],
       "stop_evidence": null,
       "private_only": true

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 65,
-  "updated_utc": "2026-12-25T16:56:30Z",
+  "revision": 66,
+  "updated_utc": "2026-12-25T16:58:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1749,7 +1749,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1760,9 +1760,39 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and existing unsealed technical positions; zero padded derived technical nets only, no training or labels",
       "run_id": "DOT-E026-20261225T1656Z",
-      "last_progress_utc": "2026-12-25T16:56:30Z",
+      "last_progress_utc": "2026-12-25T16:58:30Z",
       "checkpoints": [
-        "Actual padding generated from own verified Gen13: H768 SHA38f0547a63de35e0bf026a740c1d042dd9f4d4be779ea352eb9ccc2aa3c67bb6, H1024 SHA4884b58f8c98c5dc0cf695cb6df23729df6f37d6a45c2cbb21e5158f6c678fd4. Padded labels never used, no training. Original own source only header width/AVX2 lane assert change."
+        "Actual padding generated from own verified Gen13: H768 SHA38f0547a63de35e0bf026a740c1d042dd9f4d4be779ea352eb9ccc2aa3c67bb6, H1024 SHA4884b58f8c98c5dc0cf695cb6df23729df6f37d6a45c2cbb21e5158f6c678fd4. Padded labels never used, no training. Original own source only header width/AVX2 lane assert change.",
+        "Actual 7 regressions,24 FEN original512 expanded512 padded768 padded1024 =>96 exact50k searches nodes/score/depth/PV/acc/refresh/finny; 12 other FEN×6 crossed1M72M real nodes exact parity. CPU NPS H768 -10.41[-13.44,-7.18]%, H1024 -14.27[-17.02,-11.45]%. Wall H768 -10.52[-13.75,-7.16]%, H1024 -14.28[-17.14,-11.34]%. Repeat variability CPU4.51/11.91/7.01 percent. Actual technical width cost only; no trained wide model or Elo."
+      ],
+      "result_evidence": [
+        "b160c18d956674eb3d8f4eb219ed4a745084540c (20/20 exact private blobs, source+repro derivation of padded weights)",
+        "REPORT SHA256 a4a92456cf58997b987d9133339af8e07d1aff70a8d26727222ac093570f218c",
+        "archive SHA256 80415cd38c173e20210c75f3a6126149cd74e204e93aa9f9c8e8edc00beaf005"
+      ],
+      "stop_evidence": "Actual build/parity/timing session4409 exit0; archive exact. No heavy benchmark active.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-027",
+      "task": "Independent exact own 3-piece DTM conversion endgame diagnosis",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "KPK draw and rook race already explored; test basic exact theoretical mate conversion with king+rook/queen vs king using independent self-generated retrograde graph and invariant checks. No external tablebase, training or labels.",
+        "screen": "Enumerate full legal KQK and KRK states, independently define strong/weak moves including bare king capture draw, check complete minimax recurrence and DTM distribution. 96 pre-seeded stratified technical legal nonterminal win positions balanced across piece, stm, DTM bins; independent python-chess legal edge comparison; actual fixed 10k/100k original own Gen13 search, optimal DTM move, draw errors and mate delay, actual nodes. No Elo."
+      },
+      "budget": "0 EUR bounded endgame technical diagnostic",
+      "budget_eur": 0,
+      "data_gate": "Self-generated unsealed theoretical technical FENs, no training or teacher targets for datasets",
+      "run_id": "DOT-E027-20261225T1658Z",
+      "last_progress_utc": "2026-12-25T16:58:30Z",
+      "checkpoints": [
+        "Independent basic retrograde C++ source and actual probe script prepared during E026 exclusive timing, syntax-only; execute after width stop. No competing jobs."
       ],
       "result_evidence": [],
       "stop_evidence": null,

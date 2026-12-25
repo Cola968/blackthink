@@ -1,0 +1,213 @@
+{
+  "batch": 128,
+  "candidate_trainer_sha": "1a20b28664504fbfb6ebfd300715763dd1bf5ba67b3f48cb60dd633333f9ad9e",
+  "champion_approved": false,
+  "control_sha": "1e986baeb7174a6ccc9dd3f1607cb57bbc1a37c0f30e8f0ba4126590c5941895",
+  "diagnosis_sha": "2ed79b1ff830af574d72255901e38d3aca01ef086f62fc845afe19e7420d3482",
+  "engine": "ff341b49ecd0dc217660427c080728639f8fb0492476b67ce81de584886eb838",
+  "epochs": 16,
+  "expected_step": 368,
+  "export_effect_gate": "Both seeds Q3+16/16 engine, nonzero new integer w1, >=50/499 held-out fresh dev changed integer eval. Subtract train-only bucket mean of added-channel ablation contribution; mean abs remaining >=2cp, centered contribution applied to H512 reduces or holds teacher20k MAE in both seeds with >=0.25cp gain in at least one, full integer val MSE <= E065+.0002. Only then fresh independent match, no old paths or protected tests.",
+  "exposures": 47104,
+  "gate_sha": "6f84457a69642d58bf7f2a8abf437f30c608bf2a364a8b971cdbe0c282653bf4",
+  "initial": {
+    "engine_parity": 16,
+    "exact_all_position_function_by_zero_output": true,
+    "full_devval_integer_parity": 499,
+    "initial_diagnostics": {
+      "79": {
+        "activation": {
+          "channels": 256,
+          "distinct_activation_columns": 256,
+          "mean_channel_position_std": 0.0424717515707016,
+          "min_channel_position_std": 0.023801768198609352,
+          "positions": 499,
+          "positive_fraction": 1.0,
+          "saturated_fraction": 0.0
+        },
+        "float_delta": {
+          "bias_new": {
+            "count": 256,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          },
+          "ft_new": {
+            "count": 1573120,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          },
+          "w1_new": {
+            "count": 4096,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          }
+        },
+        "gradient": {
+          "bias_new": {
+            "count": 256,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          },
+          "first_frozen_batch_loss": 0.009817242622375488,
+          "ft_new": {
+            "count": 1573120,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          },
+          "w1_new": {
+            "count": 4096,
+            "max_abs": 0.000983410980552435,
+            "median_abs": 0.0003480240993667394,
+            "nonzero": 4096,
+            "rms": 0.00041695158052980493
+          }
+        },
+        "quantisation": {
+          "bias_changed": 0,
+          "ft_changed": 0,
+          "w1": {
+            "cp_effect_abs_ge_1": 0,
+            "cp_effect_abs_ge_5": 0,
+            "cp_effect_changed": 0,
+            "cp_effect_mae": 0.0,
+            "cp_effect_max": 0,
+            "full_val_loss": 0.01763603650033474,
+            "max_abs": 0,
+            "nonzero": 0,
+            "off_grid_output_cp_estimate": {
+              "count": 499,
+              "max_abs": 0.0,
+              "median_abs": 0.0,
+              "nonzero": 0,
+              "rms": 0.0
+            }
+          }
+        }
+      },
+      "83": {
+        "activation": {
+          "channels": 256,
+          "distinct_activation_columns": 256,
+          "mean_channel_position_std": 0.0424717515707016,
+          "min_channel_position_std": 0.023801768198609352,
+          "positions": 499,
+          "positive_fraction": 1.0,
+          "saturated_fraction": 0.0
+        },
+        "float_delta": {
+          "bias_new": {
+            "count": 256,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          },
+          "ft_new": {
+            "count": 1573120,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          },
+          "w1_new": {
+            "count": 4096,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          }
+        },
+        "gradient": {
+          "bias_new": {
+            "count": 256,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          },
+          "first_frozen_batch_loss": 0.010189564898610115,
+          "ft_new": {
+            "count": 1573120,
+            "max_abs": 0.0,
+            "median_abs": 0.0,
+            "nonzero": 0,
+            "rms": 0.0
+          },
+          "w1_new": {
+            "count": 4096,
+            "max_abs": 0.0023947483859956264,
+            "median_abs": 9.751652396516874e-05,
+            "nonzero": 4096,
+            "rms": 0.0005115590678603697
+          }
+        },
+        "quantisation": {
+          "bias_changed": 0,
+          "ft_changed": 0,
+          "w1": {
+            "cp_effect_abs_ge_1": 0,
+            "cp_effect_abs_ge_5": 0,
+            "cp_effect_changed": 0,
+            "cp_effect_mae": 0.0,
+            "cp_effect_max": 0,
+            "full_val_loss": 0.01763603650033474,
+            "max_abs": 0,
+            "nonzero": 0,
+            "off_grid_output_cp_estimate": {
+              "count": 499,
+              "max_abs": 0.0,
+              "median_abs": 0.0,
+              "nonzero": 0,
+              "rms": 0.0
+            }
+          }
+        }
+      }
+    },
+    "neutral_bnn_sha256": "11a9d55e19f59b78788fef6dfbbb4b30faf5528811f41df3ca2b90c38a6c696b",
+    "neutral_checkpoint_sha256": "16e0631c982852b4d13224780eaa944676f09eb9fea72560fefe34d2d01ed29e"
+  },
+  "lr": 5e-05,
+  "lr_final_ratio": 0.1,
+  "milestones": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "new_output_lr_multiplier": 2.0,
+  "owner": "#8074294227",
+  "owner_fresh_gate": "#8073358449",
+  "pack_sha": "c83e5df96b5418b421e5dfb499f5238ba859e5ec4ee328459f595d072e583234",
+  "production_gate_approved": false,
+  "project_new_output": true,
+  "qat": true,
+  "scope": "E068 fresh-only projected new-output gradient and actual AdamW weights orthogonal to immutable train activation mean, H768 vs matched E066 same active init and new-output LR2. Targets position-dependent signal rather than bucket calibration. No protected/production/Champion.",
+  "secondary_H512_control_sha": "c9f5baebc10e1c12b5b1b120ceff53c7329936f7c233de27be7efb0f8c4f95a4",
+  "seeds": [
+    79,
+    83
+  ],
+  "source_commit": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
+  "synthetic_gate_sha": "b901c5bf7ee29f0e01eb1076d9bfabef21a902ac70394519b84ee0d8e15bd559",
+  "unknown_historical_overlap": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "wdl_lambda": 0,
+  "widths": [
+    768
+  ]
+}

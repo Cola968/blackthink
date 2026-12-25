@@ -1,0 +1,35 @@
+{
+  "scope": "Research only portable E068 exact from matched E065 BNN",
+  "recipes": [
+    {
+      "seed": 79,
+      "width": 768,
+      "base_sha256": "3b7df20ddad55670543f382f74661a72ea70254fbae5b1d787f7026455bede76",
+      "bnn_sha256": "cd8b0c61a6cfba7b2c146fd454a7b9c61c8f823955c2373802ca0bde8ca38711",
+      "delta_sha256": "a415675ef1eec425686a84bd6df0d7549da394b200be6237342928525d885b24",
+      "delta_bytes": 28433,
+      "pieces": [
+        {
+          "name": "seed79-H768.xor.gz.part00",
+          "sha256": "a415675ef1eec425686a84bd6df0d7549da394b200be6237342928525d885b24",
+          "bytes": 28433
+        }
+      ]
+    },
+    {
+      "seed": 83,
+      "width": 768,
+      "base_sha256": "9cea249db93610292e4e49c051a56b4d83dbd18544688e0c02cc775faeb46bad",
+      "bnn_sha256": "9a12d93fc1c50331faa74f1937e6b1fa859957a871bc4d60f9377c20feaf67da",
+      "delta_sha256": "20a1f405b4e37f17ad330bb8cc5dbe3e757eb339c0ac19dbfd5f3e1d53aa3dae",
+      "delta_bytes": 26093,
+      "pieces": [
+        {
+          "name": "seed83-H768.xor.gz.part00",
+          "sha256": "20a1f405b4e37f17ad330bb8cc5dbe3e757eb339c0ac19dbfd5f3e1d53aa3dae",
+          "bytes": 26093
+        }
+      ]
+    }
+  ]
+}

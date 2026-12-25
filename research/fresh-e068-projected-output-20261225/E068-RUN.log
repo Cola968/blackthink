@@ -1,0 +1,26 @@
+ACTUAL CPU TRAIN STARTACTUAL CPU TRAIN START 83 79 768 4 12
+ 768 4 13
+ACTUAL CPU TRAIN DONE 83 768 4 0.017339078709483147
+ACTUAL CPU TRAIN DONE 79 768 4 0.017300955951213837
+CHANNEL DIAG 79 768 4 active integer new w1 0 active cp affected 0 uniform 0
+CHANNEL DIAG 83 768 4 active integer new w1 0 active cp affected 0 uniform 0
+ACTUAL CPU TRAIN START 79 768 8 30
+ACTUAL CPU TRAIN START 83 768 8 31
+ACTUAL CPU TRAIN DONE 79 768 8 0.016634980216622353
+ACTUAL CPU TRAIN DONE 83 768 8 0.01668500527739525
+CHANNEL DIAG 79 768 8 active integer new w1 11 active cp affected 296 uniform 165
+CHANNEL DIAG 83 768 8 active integer new w1 19 active cp affected 278 uniform 228
+ACTUAL CPU TRAIN START 79 768 12 48
+ACTUAL CPU TRAIN START 83 768 12 49
+ACTUAL CPU TRAIN DONE 79 768 12 0.016345689073204994
+ACTUAL CPU TRAIN DONE 83 768 12 0.016423750668764114
+CHANNEL DIAG 79 768 12 active integer new w1 76 active cp affected 426 uniform 226
+CHANNEL DIAG 83 768 12 active integer new w1 80 active cp affected 452 uniform 220
+ACTUAL CPU TRAIN START 79 768 16 66
+ACTUAL CPU TRAIN START 83 768 16 67
+ACTUAL CPU TRAIN DONE 83 768 16 0.01633109524846077
+ACTUAL CPU TRAIN DONE 79 768 16 0.016297822818160057
+CHANNEL DIAG 79 768 16 active integer new w1 116 active cp affected 445 uniform 234
+CHANNEL DIAG 83 768 16 active integer new w1 118 active cp affected 460 uniform 236
+ACTUAL E068 EXPORT 79 768 cd8b0c61a6cfba7b2c146fd454a7b9c61c8f823955c2373802ca0bde8ca38711 effect {'nonzero': 116, 'max_abs': 1, 'cp_effect_changed': 445, 'cp_effect_abs_ge_1': 445, 'cp_effect_abs_ge_5': 201, 'cp_effect_mae': 4.3667334669338675, 'cp_effect_max': 17, 'off_grid_output_cp_estimate': {'nonzero': 499, 'count': 499, 'max_abs': 15.43586254119873, 'rms': 3.43640002166889, 'median_abs': 1.5805296897888184}, 'full_val_loss': 0.016297822818160057} gate False
+ACTUAL E068 EXPORT 83 768 9a12d93fc1c50331faa74f1937e6b1fa859957a871bc4d60f9377c20feaf67da effect {'nonzero': 118, 'max_abs': 1, 'cp_effect_changed': 460, 'cp_effect_abs_ge_1': 460, 'cp_effect_abs_ge_5': 238, 'cp_effect_mae': 4.9839679358717435, 'cp_effect_max': 18, 'off_grid_output_cp_estimate': {'nonzero': 499, 'count': 499, 'max_abs': 14.914785385131836, 'rms': 3.6599568129261097, 'median_abs': 1.7803659439086914}, 'full_val_loss': 0.01633109524846077} gate False

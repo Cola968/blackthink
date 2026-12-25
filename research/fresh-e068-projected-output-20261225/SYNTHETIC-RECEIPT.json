@@ -1,0 +1,12 @@
+{
+  "scope": "Synthetic-only exact isolated new output projection; no real train/release",
+  "original_sha256": "335af19b1b54bd997bcc781704238cf07c3e90ee4ddf84e159b58ab980b9e319",
+  "candidate_sha256": "1a20b28664504fbfb6ebfd300715763dd1bf5ba67b3f48cb60dd633333f9ad9e",
+  "default_model_optimizer_config_step_exact": true,
+  "one_step_old_parts_and_old_moments_exact": true,
+  "one_step_new_output_nonzero": 1536,
+  "one_step_projected_dot_abs_max": 2.751749609425369e-10,
+  "one_step_unprojected_dot_abs_max": 0.27727846410942647,
+  "independent_center_sha256": "40e1d0cdb56721f33591abaf61a5f8b101e26ee5e9c903e5291cbdb4d665a534",
+  "resume4_exact_uninterrupted": true
+}

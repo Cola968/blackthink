@@ -1,0 +1,90 @@
+--- active-width-lr/nnue_train_new_output.py	2026-12-25 20:19:23.728376475 +0100
++++ active-width-projected/nnue_train_projected.py	2026-12-25 20:24:04.122723667 +0100
+@@ -317,6 +317,8 @@
+         raise SystemExit("new-output LR multiplier must be finite in [1,4]")
+     if args.new_output_lr_multiplier != 1 and (args.arch != 3 or args.hidden <= 512 or not args.init_checkpoint or args.residual):
+         raise SystemExit("new-output multiplier requires wider non-residual A3 with explicit warmstart")
++    if args.project_new_output and (args.arch != 3 or args.hidden <= 512 or not args.init_checkpoint or args.residual or args.new_output_lr_multiplier == 1):
++        raise SystemExit("projected output requires wider non-residual A3, explicit init and nondefault new-output update multiplier")
+     device = torch.device(args.device)
+     if device.type == "cuda":
+         # Set before the first CUDA context / cuBLAS handle is created.
+@@ -335,6 +337,7 @@
+     cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
+            "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
+            "qat": args.qat,
++           **({"project_new_output": True} if args.project_new_output else {}),
+            **({"new_output_lr_multiplier": args.new_output_lr_multiplier} if args.new_output_lr_multiplier != 1 else {}),
+            **({"residual": True} if args.residual else {}),
+            **({"bucket_scheme": args.bucket_scheme} if args.arch in (2, 3) else {}),
+@@ -396,6 +399,44 @@
+             model_state = widen_a3_state(model_state, args.hidden)
+         net.load_state_dict(model_state, strict=True)
+         print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
++    # Fixed train-only activation mean at the immutable starting grid.
++    # Do NOT recompute from evolving or validation weights during resume.
++    centers = None
++    if args.project_new_output:
++        init = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
++        s = init["model"]
++        if init["config"].get("hidden") == 512:
++            if not args.widen_init: raise SystemExit("projected output initial width mismatch")
++            s = widen_a3_state(s,args.hidden)
++        H = args.hidden
++        w0 = (torch.round(s["ft.weight"].detach().double()*QA)/QA).to(torch.float32)
++        b0 = (torch.round(s["b0"].detach().double()*QA)/QA).to(torch.float32)
++        centers = torch.zeros((BUCKETS,2*(H-512)),dtype=torch.float64,device=device)
++        counts = torch.zeros(BUCKETS,dtype=torch.int64,device=device)
++        with torch.no_grad():
++            for j in range(0,n,128):
++                z=decode(train_data[j:j+128].to(device),args.arch,args.bucket_scheme)
++                a=torch.clamp(torch.nn.functional.embedding_bag(z["f_stm"],w0,None,mode="sum",padding_idx=net.pad)+b0,0,1).square()[:,512:]
++                b=torch.clamp(torch.nn.functional.embedding_bag(z["f_nstm"],w0,None,mode="sum",padding_idx=net.pad)+b0,0,1).square()[:,512:]
++                ab=torch.cat((a,b),dim=1).double()
++                for k in range(BUCKETS):
++                    m=z["bucket"]==k
++                    centers[k]+=ab[m].sum(0)
++                    counts[k]+=m.sum()
++            centers/=counts.clamp(min=1).unsqueeze(1)
++        center_meta={"sha256":hashlib.sha256(centers.detach().cpu().contiguous().numpy().astype("<f8").tobytes()).hexdigest(),"counts":counts.detach().cpu().tolist(),"scope":"immutable init quantized train-only feature means"}
++        center_path=out/"projection-center.json"
++        if center_path.exists():
++            if json.loads(center_path.read_text())!=center_meta:raise SystemExit("projection center resume mismatch")
++        else:center_path.write_text(json.dumps(center_meta,sort_keys=True))
++        def project_new(t):
++            # One combined mean vector for both perspectives per output bucket.
++            # Remove its direction from extra columns only, even after AdamW.
++            z=torch.cat((t[:,512:H],t[:,H+512:]),dim=1).double()
++            den=(centers*centers).sum(1,keepdim=True)
++            z=z-centers*((z*centers).sum(1,keepdim=True)/den.clamp(min=1e-30))
++            t[:,512:H].copy_(z[:,:H-512].to(t.dtype))
++            t[:,H+512:].copy_(z[:,H-512:].to(t.dtype))
+     metrics = out / "metrics.jsonl"
+ 
+     def log(rec):
+@@ -420,6 +461,8 @@
+         opt.zero_grad(set_to_none=True)
+         loss = loss_of(net, d, args.wdl_lambda)
+         loss.backward()
++        if centers is not None:
++            with torch.no_grad():project_new(net.w1.grad)
+         # Isolated post-Adam elementwise update multiplier, not gradient scaling.
+         # Old weights/moments remain exactly the ordinary AdamW update. Only this
+         # arm's extra output columns receive a larger parameter delta.
+@@ -436,6 +479,8 @@
+                 nstm.copy_(old_nstm + args.new_output_lr_multiplier * (nstm-old_nstm))
+         else:
+             opt.step()
++        if centers is not None:
++            with torch.no_grad():project_new(net.w1)
+         net.clip_()
+         step += 1
+         if step % args.log_every == 0:
+@@ -469,6 +514,7 @@
+     p.add_argument("--lr", type=float, default=1e-3)
+     p.add_argument("--lr-final-ratio", type=float, default=0.01)
+     p.add_argument("--new-output-lr-multiplier",type=float,default=1.0,help="research-only: scale actual AdamW update of newly added A3 output columns by this factor")
++    p.add_argument("--project-new-output",action="store_true",help="research-only: project new output gradient and post-Adam weights orthogonal to immutable train-only activation mean")
+     p.add_argument("--weight-decay", type=float, default=0.0)
+     p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
+     p.add_argument("--residual", action="store_true",

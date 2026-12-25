@@ -8,6 +8,7 @@ This file is the entry point for the newest measurements. The results are NOT on
 - Root cause found: search-score labels carry a side-to-move offset (+28.5 cp) and scale (1.134) against Gen13 static; Gen13 with only +25.6 cp added loses about 26 Elo (screen). Normalise labels (s-28.5)/1.134 before training.
 - Short low-LR fine-tunes changed no quantised weights except some biases: check the share of changed integers before any match.
 - NodeTM=1: +10.6 [+2.0, +19.3] at 4+0.04; independent 10+0.1 run +5.5 [-5.1, +16.1], criterion (interval above zero) NOT met. Not adopted.
+- Search screens night14/15 (ProbCut, LowPlyHist, ContHist4, LmrCut, NMPEvalR): no confirmed gain. Running 2026-12-25/26: preregistered NodeTM end test (3850 pairs, 10+0.1) and a time-control confirmation of LmrCutoffCnt (branch claude/search-agent-20261225; screen +22.3 [+13.2, +31.5] at fixed nodes, default options only).
 
 ## PAUSED since 2026-12-23 about 12:30 (continues in about 5 days)
 

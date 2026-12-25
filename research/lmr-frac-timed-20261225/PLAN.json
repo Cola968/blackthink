@@ -1,0 +1,38 @@
+{
+  "panel_sha256": "2efd3270873f1e48870b807bc01e5222a8255dd6ab5a4a580ca7410392edeabe",
+  "base_binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "time_control": "3+0.03",
+  "base_seconds": 3,
+  "increment_seconds": 0.03,
+  "move_overhead_ms": 30,
+  "threads": 1,
+  "hash_mb": 64,
+  "options": {
+    "Threads": 1,
+    "Hash": 64,
+    "EvalMode": "nnue",
+    "PawnHist": 1,
+    "ContHist": 1,
+    "CaptHist": 1,
+    "BadCaptOrder": 2,
+    "IIR": 1,
+    "TTEval": 2,
+    "Razor": 1,
+    "LmrAdapt": 1,
+    "LmrHist": 1,
+    "HistPrune": 1,
+    "FutLmr": 1,
+    "Singular": 1,
+    "NodeTM": 0,
+    "OwnBook": false
+  },
+  "A": {
+    "LmrFrac": 0
+  },
+  "B": {
+    "LmrFrac": 1
+  },
+  "max_post_opening_plies": 300,
+  "scope": "research only; no external Elo or champion, known-excluded opening panel, local sealed unknown"
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 64,
-  "updated_utc": "2026-12-25T16:54:00Z",
+  "revision": 65,
+  "updated_utc": "2026-12-25T16:56:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1719,7 +1719,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1730,9 +1730,39 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical devval previously examined, no labels/training",
       "run_id": "DOT-E025-20261225T1654Z",
-      "last_progress_utc": "2026-12-25T16:54:00Z",
+      "last_progress_utc": "2026-12-25T16:56:30Z",
       "checkpoints": [
-        "E024 exact final result, no timed gain; E025 source and audit prepared syntax-only while timed run live, now available to execute independently."
+        "E024 exact final result, no timed gain; E025 source and audit prepared syntax-only while timed run live, now available to execute independently.",
+        "Actual 1216/1216 FENs exact wide/scalar/AVX2/Evaluator and independent integer eval receipt parity; 1245184 raw int16 activations. All512 alive both cohorts, no <1% both; activity r0.9923; 60.06%/59.48% nonpositive,0.169/0.228% upper clip; opening44/38 never positive,30 intersection but alive globally; no output weights magnitude>=127,56/8192 zero. Top16 absolute contributions median22.81/23.19%. No evidence motivating prune or QA rescale. No new labels/weights/training."
+      ],
+      "result_evidence": [
+        "d935906af2526f1ed494078b05c0799ad04b8f3b (41/41 exact private blobs)",
+        "REPORT SHA256 fe12ce3dc79b8c850d4fa149f327a55f3d4de59396eef6795eacc3425de48585",
+        "archive SHA256 5dc63ed288492d0a7d0c91aca54dcde678be33baf934fc77ed2566b472fac051"
+      ],
+      "stop_evidence": "Actual build+audit session26681 exit0; phase recurrence independently recalculated; archive exact.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-026",
+      "task": "Actual architecture width cost with own Gen13 zero padding and exact search parity",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "No trained H768/H1024 found in authorized Dot local files. Quantify isolated inference/search processing overhead on the pinned MAX-A2 source with max hidden extended to1024 and proven AVX2 lane bound; own actual Gen13 feature/output rows zero-padded, no new learned weights, original bias preserved, distinct technical provenance.",
+        "screen": "7 regressions; 24 actual Gen13 technical FENs×50k original H512, new H512, padded H768, padded H1024 with exact score/nodes/PV/acc parity. If pass 12 phase-balanced FENs × six crossed width searches @1M actual nodes each; compare CPU/wall paired log-ratio and repeat variance, no trained width Elo claim."
+      },
+      "budget": "0 EUR bounded technical architecture measurement",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and existing unsealed technical positions; zero padded derived technical nets only, no training or labels",
+      "run_id": "DOT-E026-20261225T1656Z",
+      "last_progress_utc": "2026-12-25T16:56:30Z",
+      "checkpoints": [
+        "Actual padding generated from own verified Gen13: H768 SHA38f0547a63de35e0bf026a740c1d042dd9f4d4be779ea352eb9ccc2aa3c67bb6, H1024 SHA4884b58f8c98c5dc0cf695cb6df23729df6f37d6a45c2cbb21e5158f6c678fd4. Padded labels never used, no training. Original own source only header width/AVX2 lane assert change."
       ],
       "result_evidence": [],
       "stop_evidence": null,

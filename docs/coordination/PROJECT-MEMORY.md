@@ -322,3 +322,12 @@ In GitHub vorhanden und nützlich: Roh-Matchdaten als Zip im Analyse-Branch (Hol
 - Der größte Teil von `docs/V0.5/` und `docs/V0.7/` (u. a. `CODEX-ROADMAP-2026-12-22.md`, Codex-Koordination auf `claude/n51-night`).
 - PR-Diskussionen (#1–#55 offen, nur Titel), Rohdaten-Zips, PGNs, DataForge-Ultra-Designdetails.
 - Frühere Chatverläufe und lokales Claude-Gedächtnis: nicht verfügbar. [?]
+
+## 12. Stand 25.12., 09:00 MEZ (GEN17 Independent) [F, sofern nicht anders markiert]
+- Kein GEN17-Kandidat ist nachweislich stärker als Gen13. Champion unverändert, alle neuen Netze RESEARCH_ONLY.
+- Feintuning von Gen13 mit eigenen 20k-Labels: lange Pläne (4M Visits) und lr 2e-4 verschlechtern; kurze Pläne (1M Visits, 3e-5) und bis 2,5M Stellungen: innerhalb der Unsicherheit gleich Gen13. Schwierige Mischung, Tablebase-Zeilen, nur ruhige Stellungen: kein belegter Gewinn.
+- Extern (10+0,1, 600 Partien, drei Referenzengines): Gen13/MAX-A2 3383 [3361, 3408]; kein CCRL-Anspruch.
+- MAX-B gegen MAX-A2 (PGO+LTO, 1.200 Partien 4+0,04): -0,6 [-11,4, +10,2].
+- Fehler: claimbare Remis im Selfplay (26,5 % des Pools) liefern unzuverlässige Ergebnisse; vor Nutzung von Ergebnissen maskieren.
+- Bericht: claude/research-nnue-20261223 docs/research/GEN17-MORGENBERICHT-20261225.md; Netze: claude/research-nets-20261224.
+- Vorschläge [V]: tiefere Labels statt mehr Zeilen; echte Ergebnisse aus Rams realized-only-Partien nach bestandenem Gate; Ursache der Feintuning-Drift klären.

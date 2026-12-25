@@ -1,0 +1,52 @@
+{
+ "format": "BTDATA1",
+ "record_bytes": 32,
+ "files": [
+  {
+   "file": "train-000.btd",
+   "split": "train",
+   "rows": 495000,
+   "sha256": "75be430a72b01d6c0060b19e4dc1c239c3093355e3efaace8feadcd525d53398"
+  },
+  {
+   "file": "validation-000.btd",
+   "split": "validation",
+   "rows": 19971,
+   "sha256": "ee467b08ef148fe9634f5800bf4ff291e2dbc4e22505cbe587ce5519cc28a0ce"
+  }
+ ],
+ "status": "RESEARCH_ONLY",
+ "recipe": {
+  "hidden": 512,
+  "seeds": [
+   1,
+   2
+  ],
+  "batch": 8192,
+  "lr": 3e-05,
+  "select": "spread",
+  "visits": 4000000,
+  "init": "gen13",
+  "seed_data": 1,
+  "arch": 2,
+  "bucket_scheme": 1,
+  "widen_from": null,
+  "exclude": null,
+  "extra": [
+   "--save-every-epoch"
+  ],
+  "reuse": null,
+  "checkpoint": "checkpoint.pt",
+  "average": null,
+  "extend": null,
+  "waive": [
+   "scores"
+  ],
+  "sources": [
+   [
+    "/tmp/claude-0/s/641662051033/scratchpad/gen17/elite/t/b20.btd",
+    495000
+   ]
+  ]
+ }
+}

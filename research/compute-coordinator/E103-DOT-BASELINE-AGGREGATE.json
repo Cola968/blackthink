@@ -1,0 +1,30 @@
+{
+  "actual_11_other_tests_pass": true,
+  "actual_runner_exit": 1,
+  "candidate_started": false,
+  "elo": null,
+  "engine_sha256": "c2f8ef2ae627113b5d6772ce7dd17a4bb52f98bbc7a8796a2ea0e178392ca32b",
+  "files": {
+    "START.json": "35677d821d8b13b5caeb72e02290c41c2c79cf600cd5f3c822f6d4d556347497",
+    "base-test-futility_check.log": "cac35b7c5d9b9dd1edcd07710f935d0fdb8396aaffeedc81c4d87c5ca34e3f02",
+    "base-test-n6_correctness.log": "df0d122d43b872d6db789395eb065b8b4de8ba56b62afa2cfe2a9be0915ca36b",
+    "base-test-nnue.log": "eb385b3330c26355cc4c42e0dca92545e9d7d124f6f294e33ab7e46c27136dd5",
+    "base-test-nnue_kb.log": "c3e95a7ecbb64739e2ce5caa3677c0840adc34a6db853e0ff249e65c8ac340b0",
+    "base-test-nnue_mirror.log": "2d1a584ce61da3ac1dcdc8f5cda9b586921aec5c39fbf5ea0542219bacf9eecf",
+    "base-test-parse_root_trace.log": "33060fd73862c5e1af97335504d5b45211fce6d229657f556d8deceeadc52ce4",
+    "base-test-perft.log": "f01a3f0cae341a7fa5e36209927fb0c2c0d61206e562c197141f3072afc71e2b",
+    "base-test-search.log": "36a0da706f40d189c56dafdc1031100fba0b0c6ff4f2494f65add2587aa520a4",
+    "base-test-search_trace_compare.log": "432e764160c5b06b41e1864e05386aaf72bcdcdfe2465d19c35fe57144567754",
+    "base-test-see.log": "dbd11314e5e1b65a2400894c49550f08e720f5657707b517263c1ace86689d08",
+    "base-test-tt_halfmove.log": "da0cb7f01ad8d30da42aac75d7da156b3ae38847219aa7373615d99105057109",
+    "base-test-uci.log": "ed40f7b92c1d37cc9208d6347ef9035dc4a2b53a203b65bbd965d1082e377faf",
+    "dependency.json": "cedc863036177f4a42dc60c3b4f0e6a149b867f1f7f8e3424ba121917291510b",
+    "runner.log": "543b500ced7eae6d8b44f7951f979ca2ab50162f8eccf3ca36b4d51a3b239fdc"
+  },
+  "games": 0,
+  "nnue_48_search_accumulator_mismatches": 0,
+  "nnue_mismatch": "Only frozen N5 bench count assertion expected34018; actual34256, separate original direct bench also34256",
+  "run": "DOT-E103-AG03-BASELINE-20261225",
+  "status": "BASELINE_BLOCK",
+  "utc": "2026-12-25T22:44:34.948836+00:00"
+}

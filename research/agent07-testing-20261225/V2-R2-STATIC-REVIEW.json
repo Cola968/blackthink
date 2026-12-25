@@ -1,0 +1,15 @@
+{
+  "run": "AG07-V2-R2-STATIC-REVIEW-20261225T2014Z",
+  "reviewed_commit": "1f11e5a5e271e9ef8b14a1229e4ab45b969b6224",
+  "driver_blob": "c2e099a33f912147aedc9fc8201ee4a7685886f5",
+  "template_blob": "80b879caef2030815a1c059fd24c059673932b14",
+  "static_review": "PASS_3_PREVIOUS_CODE_BLOCKERS",
+  "actual_independent_refreeze": "PENDING_LEASE",
+  "whole_game_e077_prior_and_test": true,
+  "source_suffix10_11_12_global_checks": true,
+  "nonstandard_pgn_all_plies": true,
+  "seven_extra_and_five_whole_u64_pins_match": true,
+  "template_review_placeholder_not_approval": true,
+  "history_missing_still_block": true,
+  "no_launch": true
+}

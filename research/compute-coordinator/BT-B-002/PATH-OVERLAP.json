@@ -1,0 +1,25 @@
+{
+  "scope": "own new played-path keys only, no PV; new exclusion receipt; strict gate remains false",
+  "training_authorized": false,
+  "new_test_path_sha256": "b4d719032e51eb5ae74b09367a316c683753bc53e8205475a7b77a1123f1e902",
+  "hits": {
+    "all": 139,
+    "train_candidate": 117,
+    "devval": 22
+  },
+  "additional_exclusions": {
+    "all": 71,
+    "train_candidate": 62,
+    "devval": 9
+  },
+  "combined_exclusions": {
+    "all": 35055,
+    "train_candidate": 30615,
+    "devval": 4440
+  },
+  "remaining_candidates": {
+    "all": 3514435,
+    "train_candidate": 3077509,
+    "devval": 436926
+  }
+}

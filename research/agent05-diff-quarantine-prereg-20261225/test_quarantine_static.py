@@ -70,6 +70,35 @@ class Test(unittest.TestCase):
   with self.assertRaises(ValueError):q.validate_inventory_classifications(dict((k,v)for k,v in cls.items()if k!='unrelated.json'),required,raw,scopes,mandatory)
   bad=dict(cls);bad['mandatory.jsonl']=dict(role='NON_CHESS_METADATA',scope=None,sha256=h('m'),bytes=2,reason='pretend')
   with self.assertRaises(ValueError):q.validate_inventory_classifications(bad,required,raw,scopes,mandatory)
+ def test_partial_planned_prefix_all_jobs_no_worker_needed(self):
+  ms=self.opening();jobs=[[40,ms[:11]],[41,ms]]
+  keys,stats=q.replay_planned_prefixes(jobs,40,42,{11:1,12:1},lambda b:h(b.fen()))
+  self.assertEqual(stats,dict(planned_jobs=2,planned_opening_plies=23,suffix_occurrences=5,length_counts={'11':1,'12':1}))
+  self.assertEqual(len(keys),3)
+  for bad in ([jobs[0],jobs[0]],[[40,ms[:11]],[41,ms[:11]+['a1a8']]]):
+   with self.assertRaises((ValueError,TypeError)):q.replay_planned_prefixes(bad,40,42,{11:1,12:1},lambda b:h(b.fen()))
+ def test_partial_policy_is_available_only_and_no_launch(self):
+  b={'historical_inventory_sha256':h('outer'),'complete_gen17_manifest_sha256':h('complete'),'partial_gen17_manifest_sha256':h('partial'),'gen17_partition_metadata_sha256':h('partition')}
+  d=q.partial_policy_document(b);q.validate_partial_policy(d,b)
+  for bad in (dict(d,source_generation_authorized=True),dict(d,planned_attempts_terminal_complete=True),dict(d,missing_worker_suffixes_unknown=False)):
+   with self.assertRaises(ValueError):q.validate_partial_policy(bad,b)
+ def test_gen17_partition_never_claims_actual_replay(self):
+  x=dict(complete_report_files=4494,partial_path_files=27,partial_nonpath_files=4,complete_report_counts=dict(shards=432,worker_files=3198,attempts=528440,complete=184819),partial_planned_jobs=7200,all_gen17_relative_path_partition_metadata_valid=True,full_complete_report_replay=False,alias_classification=dict(alias_dedupe_authorized=False,partial_path_aliases_no_dedupe=True))
+  q.validate_partition_metadata(x)
+  for bad in (dict(x,partial_planned_jobs=7199),dict(x,full_complete_report_replay=True),dict(x,partial_nonpath_files=0)):
+   with self.assertRaises(ValueError):q.validate_partition_metadata(bad)
+ def test_path_roles_cannot_hide_partial_worker_as_support(self):
+  raw={'worker.jsonl':(h('w'),1),'worker.stderr':(h('s'),0)};scopes={'partial':set(raw)};required=set(raw);mandatory=set(raw)
+  good={'worker.jsonl':dict(role='REPLAY_REQUIRED',scope='partial',sha256=h('w'),bytes=1),'worker.stderr':dict(role='SUPPORT_METADATA',scope='partial',sha256=h('s'),bytes=0)}
+  q.validate_inventory_classifications(good,required,raw,scopes,mandatory,strict_replay={'worker.jsonl'},strict_support={'worker.stderr'})
+  for path,role in [('worker.jsonl','SUPPORT_METADATA'),('worker.stderr','REPLAY_REQUIRED')]:
+   bad={k:dict(v)for k,v in good.items()};bad[path]['role']=role
+   with self.assertRaises(ValueError):q.validate_inventory_classifications(bad,required,raw,scopes,mandatory,strict_replay={'worker.jsonl'},strict_support={'worker.stderr'})
+ def test_other_scope_path_not_arbitrary_support(self):
+  raw={'other.pgn':(h('p'),7)};scopes={'other':set(raw)};required=set(raw);mandatory=set(raw)
+  for role in ('REPLAY_REQUIRED','ALIAS_PROOF_REQUIRED','PREFIX_PROOF_REQUIRED'):
+   q.validate_inventory_classifications({'other.pgn':dict(role=role,scope='other',sha256=h('p'),bytes=7)},required,raw,scopes,mandatory,path_required=mandatory)
+  with self.assertRaises(ValueError):q.validate_inventory_classifications({'other.pgn':dict(role='SUPPORT_METADATA',scope='other',sha256=h('p'),bytes=7)},required,raw,scopes,mandatory,path_required=mandatory)
  def test_new_stage_lease_not_old_run(self):
   now=dt.datetime(2026,12,25,22,0,tzinfo=dt.timezone.utc);bind={'plan':h('x')}
   d=q.lease_doc('raw_generate',bind,'DOT-test',now,now+dt.timedelta(seconds=100));q.check_lease(d,'raw_generate',bind,now=now)

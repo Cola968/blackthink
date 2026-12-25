@@ -136,10 +136,23 @@ struct LegalFilter {
   const int king;
   const bool in_check;
   const U64 pinned;
+#if defined(BT_EVASION_PREFILTER) && BT_EVASION_PREFILTER
+  const U64 evasion_targets;
+#endif
   explicit LegalFilter(Position& p, int known_check = -1)
       : pos(p), us(p.side), king(p.king_sq(us)), in_check(known_check < 0 ? p.attacked(king, ~us) : known_check != 0),
-        pinned(in_check ? 0 : p.absolute_pins(us)) {}
+        pinned(in_check ? 0 : p.absolute_pins(us))
+#if defined(BT_EVASION_PREFILTER) && BT_EVASION_PREFILTER
+        , evasion_targets(in_check ? p.nonking_evasion_targets(us) : ~U64(0))
+#endif
+        {}
   bool operator()(Move m) {
+#if defined(BT_EVASION_PREFILTER) && BT_EVASION_PREFILTER
+    // EP can remove a checker from a square other than the destination.
+    // King evasions change the checked square. Both keep full validation.
+    if (in_check && m.from() != king && m.flags() != EP_CAPTURE &&
+        !(evasion_targets & (U64(1) << m.to()))) return false;
+#endif
     if (!in_check && m.from() != king && m.flags() != EP_CAPTURE &&
         !(pinned & (U64(1) << m.from()))) return true;
     return pos.legal_after(m);

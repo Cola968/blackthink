@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 28,
-  "updated_utc": "2026-12-25T12:39:30Z",
+  "revision": 29,
+  "updated_utc": "2026-12-25T12:47:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -873,6 +873,55 @@
       "stop_evidence": "Actual schedule_audit.py exit0, 30/30 exact schedules, numerical assertions passed; all 3 artifacts exact remote readback; no job launched",
       "reservation": "No training reservation; concluded local diagnostic",
       "outcome": "One-epoch64 LR2e-5 integral .000713 vs four-epoch64-prefix .001223894 (1.72x) due fixed horizon; equal exposure batch4096/2048/1024 yields 256/512/1024 steps, nominal integral .002825/.005641/.011273. No optimizer-delta or Elo inference. Actual training gated."
+    },
+    {
+      "id": "BT-A-016",
+      "task": "Isolated research-only exact rational affine NNUE runtime-output control; implementation and technical equivalence tests only",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "trigger": "#8065201938 and A014 quantified rounding confound",
+        "base_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "base_nnue_sha256": "382b1337279250241d0f28ed111196a8b98bd60dc90c10374db898dc58b152ba",
+        "net_s_unchanged": [
+          "Gen13-c0",
+          "B500-s1",
+          "B500-s2"
+        ],
+        "scope": "Compile-time research constants, pure rational affine on untruncated dense numerator before final truncate/clamp; identity build exact default; no UCI or search changes, no BNN write, no new games; only existing technical fixtures & static/scalar/AVX2 and bounded deterministic OFF-path search parity, synthetic extrema. No duplication of A005 matches.",
+        "params": [
+          {
+            "k": 1,
+            "offset": 0
+          },
+          {
+            "k": 0.9334,
+            "offset": -23.9
+          },
+          {
+            "k": 1.0713,
+            "offset": 25.6
+          },
+          {
+            "k": 1,
+            "offset": 25.6
+          }
+        ]
+      },
+      "budget": "Dot local single CPU code/test <=600s; no match or training,0€",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Already available network/technical fixtures; no gated training, data generation, transfer or new external artifacts besides permitted private code/report",
+      "run_id": "BT-A-016 lease-1247Z",
+      "last_progress_utc": "2026-12-25T12:47:00Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "A014 #8066304234 identified 10cp MAE rounding confound"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during diagnostics, Claude B001 unaffected"
     }
   ]
 }

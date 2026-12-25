@@ -1,0 +1,49 @@
+{
+  "common_digest_rows": 250439,
+  "counts": {
+    "common": {
+      "additional_confirmation_hits": 3,
+      "all_path_hits": 452,
+      "confirmation_path_hits": 10,
+      "old_path_hits": 449,
+      "ram_realized_crosscloud_key_hits": 122,
+      "rows": 250439
+    },
+    "deep20": {
+      "additional_confirmation_hits": 3,
+      "all_path_hits": 488,
+      "confirmation_path_hits": 12,
+      "old_path_hits": 485,
+      "ram_realized_crosscloud_key_hits": 123,
+      "rows": 255000
+    },
+    "deep20_only": {
+      "additional_confirmation_hits": 0,
+      "all_path_hits": 36,
+      "confirmation_path_hits": 2,
+      "old_path_hits": 36,
+      "ram_realized_crosscloud_key_hits": 1,
+      "rows": 4561
+    },
+    "deep80": {
+      "additional_confirmation_hits": 3,
+      "all_path_hits": 457,
+      "confirmation_path_hits": 10,
+      "old_path_hits": 454,
+      "ram_realized_crosscloud_key_hits": 124,
+      "rows": 255000
+    },
+    "deep80_only": {
+      "additional_confirmation_hits": 0,
+      "all_path_hits": 5,
+      "confirmation_path_hits": 0,
+      "old_path_hits": 5,
+      "ram_realized_crosscloud_key_hits": 2,
+      "rows": 4561
+    }
+  },
+  "same_digest_multiset": false,
+  "same_order_digest_positions": 5755,
+  "scope": "canonical-key counts, not proof of complete non-score byte equality, independent of Claude report; played paths not necessarily PV paths; realized crosscloud overlap not automatically a holdout hit",
+  "training_authorized": false
+}

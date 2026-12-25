@@ -1,0 +1,70 @@
+{
+  "status": "NIGHT_PRODUCTION_STOPPED_FINAL_AUDIT_PASS_QUARANTINE_ONLY",
+  "training_authorized": false,
+  "gross_corrected": 3830008,
+  "realized_only_gross": 3549490,
+  "realized_known_filtered_before_missing_gates": 3549477,
+  "corrected_known_filtered_before_missing_gates": 3829937,
+  "all_tiers_full256_unique": 3899233,
+  "strict_approved_rows": 0,
+  "archive_count": 432,
+  "source_zip_total_bytes": 550634514,
+  "full_remote_readback_reverify": {
+    "status": "VERIFIED_PRIVATE_QUARANTINE_ONLY",
+    "training_authorized": false,
+    "archives": 432,
+    "rows_all_tiers": 3899233,
+    "manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
+    "verify_only": true
+  },
+  "manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
+  "audit_sha256": "e6f62347d6c84d687ba1e6d471feb4846a7ce228acf3b4a678b163fbec5df4a4",
+  "quality_sha256": "047115f4ec4db660ff6311540fcc1da6bcf01d713b1916f6db88e87d982fb507",
+  "all_tier_audit_sha256": "737c61970601146d43cf22674f698b236932a0dd6ead955185e73f28c9815d06",
+  "realized_audit_totals": {
+    "candidate_exclusions": 151987,
+    "censored": 8034,
+    "rejected": 319990,
+    "retained": 3549490,
+    "terminal": 166376
+  },
+  "quality": {
+    "cp_abs_ge_500": 579188,
+    "cp_abs_lt_100": 1423875,
+    "cp_abs_lt_300": 2481754,
+    "cp_gamesig_agree": 798218,
+    "cp_gamesig_draw": 253370,
+    "cp_gamesig_opposite": 16148,
+    "decisive_cp_proxy": 1067736,
+    "distinct_games_with_rows": 163850,
+    "pieces_le_4": 93839,
+    "rows": 3549490,
+    "split_devval": 441366,
+    "split_train_candidate": 3108124,
+    "stm_black": 1772183,
+    "stm_white": 1777307,
+    "wdl_0.0": 957122,
+    "wdl_0.5": 1650560,
+    "wdl_1.0": 941808
+  },
+  "phases": {
+    "endgame": 1170985,
+    "middlegame": 1890919,
+    "opening": 487586
+  },
+  "actual_nodes": {
+    "game": 65576495881,
+    "scout": 9877652817,
+    "teacher": 210954766158
+  },
+  "shard_interval_rows_s": 161.5887707341224,
+  "dependency_archive": {
+    "library_file_id": "libfile_b99eda4a2e2081919ef053fad12dc97c",
+    "sha256": "fff79a941904e1dbea21da1b37edda1d9b35da4cbafea25a8235461610186fc7",
+    "bytes": 27121444,
+    "remote_readback": true
+  },
+  "seed_closure_sha256": "55e0b42766869a95c723856559dbbdbe8ef0033fdeeaaacf65bbaf752a90394d",
+  "wall_timing_summary_sha256": "aebc3e51299b52f489314f73b3a4c2991a86329e7d72fe0bc08035d9f8d438d5",
+  "restore_script_sha256": "b0136c1586404d582034122e4b2c4b962b3ef046616dee26a1bc01b370ce8cc2"
+}

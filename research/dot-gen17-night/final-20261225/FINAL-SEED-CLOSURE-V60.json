@@ -1,0 +1,43 @@
+{
+  "status": "TECHNICAL_READ_ONLY_NO_TRAINING",
+  "source_manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
+  "training_authorized": false,
+  "all_source_ranges_nonoverlapping": true,
+  "closed_early_partial_gap": [
+    244705280,
+    244707679
+  ],
+  "blocks": [
+    {
+      "range": [
+        244700000,
+        244999999
+      ],
+      "completed_chunks": 247,
+      "proposals": 297600,
+      "realized_rows": 2157074,
+      "first_used": 244700000,
+      "last_used": 244999999,
+      "unused_internal_gaps": [
+        [
+          244705280,
+          244707679
+        ]
+      ],
+      "next_unused_seed": null
+    },
+    {
+      "range": [
+        245100000,
+        245399999
+      ],
+      "completed_chunks": 164,
+      "proposals": 196800,
+      "realized_rows": 1392416,
+      "first_used": 245100000,
+      "last_used": 245296799,
+      "unused_internal_gaps": [],
+      "next_unused_seed": 245296800
+    }
+  ]
+}

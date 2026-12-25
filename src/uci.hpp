@@ -6,6 +6,7 @@
 #include <thread>
 #include <vector>
 #include "search.hpp"
+#include "kbnk_root.hpp"
 
 namespace bt {
 constexpr const char* ENGINE_NAME = "Blackthink 0.6.0";
@@ -34,6 +35,7 @@ class Uci {
   std::ostream& out_;
   std::mutex out_mtx_;
   Position pos_;
+  KbnkRoot kbnk_root_;
   std::vector<U64> history_;  // keys of positions before pos_
   Search search_;
   std::vector<std::unique_ptr<Search>> helpers_;  // Lazy SMP helper searches (Threads - 1), each with its own heuristics and evaluator state

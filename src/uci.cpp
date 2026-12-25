@@ -139,6 +139,7 @@ bool Uci::command(const std::string& line) {
     send("option name Move Overhead type spin default 30 min 0 max 5000");
     send("option name Ponder type check default false");
     send("option name EvalFile type string default <empty>");
+    send("option name KbnkRootFile type string default <empty>");
     send("option name OwnBook type check default false");
     send("option name EvalMode type combo default nnue var nnue var hybrid");
     for (const auto& o : tunables())
@@ -217,7 +218,10 @@ void Uci::cmd_setoption(std::istringstream& is) {
     std::string& dst = in_value ? value : name;
     dst += (dst.empty() ? "" : " ") + tok;
   }
-  if (name == "OwnBook") {
+  if (name == "KbnkRootFile") {
+    if (!kbnk_root_.load(value)) send("info string KBNKRootFile rejected; exact table SHA required, disabled");
+    else send(kbnk_root_.loaded() ? "info string KBNKRootFile verified; enabled for finite time play only" : "info string KBNKRootFile disabled");
+  } else if (name == "OwnBook") {
     if (value != "false") send("info string OwnBook unavailable in N5");
   } else if (name == "Move Overhead") {
     try { move_overhead_ = std::clamp(std::stoi(value), 0, 5000); } catch (...) {}
@@ -301,10 +305,12 @@ void Uci::cmd_position(std::istringstream& is) {
 
 void Uci::cmd_go(std::istringstream& is) {
   Limits lim;
+  bool exact_root_allowed = true;
   lim.move_overhead = move_overhead_;
   std::string tok;
   auto num = [&] { long long v = 0; is >> v; return v; };
   while (is >> tok) {
+    if (tok == "depth" || tok == "nodes" || tok == "mate" || tok == "infinite" || tok == "ponder" || tok == "searchmoves") exact_root_allowed = false;
     if (tok == "wtime") lim.time[WHITE] = int(std::max(0LL, num()));
     else if (tok == "btime") lim.time[BLACK] = int(std::max(0LL, num()));
     else if (tok == "winc") lim.inc[WHITE] = int(std::max(0LL, num()));
@@ -324,6 +330,15 @@ void Uci::cmd_go(std::istringstream& is) {
         if (m == Move()) { is.clear(); is.seekg(p); break; }
         lim.searchmoves.push_back(m);
       }
+    }
+  }
+  if (exact_root_allowed && (lim.movetime > 0 || lim.time[pos_.side] > 0)) {
+    int dtm = -1;
+    Move move = kbnk_root_.best(pos_, history_, dtm);
+    if (move != Move()) {
+      send("info string KBNKRoot self-generated exact DTM " + std::to_string(dtm) + " plies; root advisory, no search");
+      send("bestmove " + move.str());
+      return;
     }
   }
   search_.stop = false;

@@ -1,0 +1,99 @@
+{
+  "scope": "actual opt-in UCI root advisory proof vs deterministic exact max DTM defense; 12 prior hard FENs plus color mirrors; no search or Elo claim",
+  "actual_games": 24,
+  "mate_count": 24,
+  "play_plies": 1288,
+  "table_sha256": "6dd5951878141e2902a28a357bbdcbd442dd49a2c489ded2c6a66ed256e475df",
+  "guards": [
+    {
+      "case": "default_off_nodes",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "result": [
+        "e2e4",
+        40899,
+        9,
+        "PovScore(Cp(+32), WHITE)",
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "d2d4",
+          "e5d4",
+          "f3d4",
+          "g8f6",
+          "d4c6"
+        ]
+      ]
+    },
+    {
+      "case": "default_off_nodes",
+      "fen": "2k4B/8/8/8/6N1/8/3K4/8 w - - 0 1",
+      "result": [
+        "h8d4",
+        41508,
+        10,
+        "PovScore(Cp(+951), WHITE)",
+        [
+          "h8d4",
+          "c8d7",
+          "g4e5",
+          "d7d6",
+          "d2d3",
+          "d6d5",
+          "e5c4",
+          "d5c6",
+          "c4b6",
+          "c6b5",
+          "b6a8"
+        ]
+      ]
+    },
+    {
+      "case": "loaded_explicit_nodes",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "result": [
+        "e2e4",
+        40899,
+        9,
+        "PovScore(Cp(+32), WHITE)",
+        [
+          "e2e4",
+          "e7e5",
+          "g1f3",
+          "b8c6",
+          "d2d4",
+          "e5d4",
+          "f3d4",
+          "g8f6",
+          "d4c6"
+        ]
+      ]
+    },
+    {
+      "case": "loaded_explicit_nodes",
+      "fen": "2k4B/8/8/8/6N1/8/3K4/8 w - - 0 1",
+      "result": [
+        "h8d4",
+        41508,
+        10,
+        "PovScore(Cp(+951), WHITE)",
+        [
+          "h8d4",
+          "c8d7",
+          "g4e5",
+          "d7d6",
+          "d2d3",
+          "d6d5",
+          "e5c4",
+          "d5c6",
+          "c4b6",
+          "c6b5",
+          "b6a8"
+        ]
+      ]
+    }
+  ],
+  "default_off": true,
+  "training_authorized": false
+}

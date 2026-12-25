@@ -1,0 +1,11 @@
+{
+  "passed": [
+    "same-length corrupted SHA fallback",
+    "explicit depth fallback",
+    "explicit searchmoves respected",
+    "insufficient rule50 distance fallback",
+    "other material fallback",
+    "explicit unload fallback"
+  ],
+  "table_sha256": "6dd5951878141e2902a28a357bbdcbd442dd49a2c489ded2c6a66ed256e475df"
+}

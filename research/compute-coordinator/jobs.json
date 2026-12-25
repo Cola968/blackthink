@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 27,
-  "updated_utc": "2026-12-25T12:34:30Z",
+  "revision": 28,
+  "updated_utc": "2026-12-25T12:39:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -842,6 +842,37 @@
       "stop_evidence": "Actual affine_fidelity.py exit0, 4x704 static cases using actual pinned scale arithmetic in memory, exact reference and bounds; 3/3 exact remote readbacks; no BNN write/match",
       "reservation": "Dot exclusive during diagnostics; B001 Claude unaffected",
       "outcome": "Quantized A005 B500ra actual-vs-ideal MAE10.18/10.08cp max63/62, realized slope.9486 rather than.9334. Gen13aff MAE9.56 max63cp, realized slope1.04995 not1.0713; offset-only exact 0 residual."
+    },
+    {
+      "id": "BT-A-015",
+      "task": "Read-only conditional matched-training schedule plan and actual source LR arithmetic audit (no training)",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "trigger": "#8065201938",
+        "source_ref": "43cacd6e18e305c9ac1464194acb7c5d3f636439",
+        "claude_source_ref": "f4e06e25",
+        "planned": "Hypothetical 262144 train/8192 dev, actual gate required. Extract only LR functions from two existing pinned source files; exact 30 schedules; compare duration-prefix vs altered horizon and batch exposure/step/integral confounds. Conditional experiment plan, existing A002/A003 unchanged."
+      },
+      "budget": "Read-only local Python arithmetic no Torch or actual rows, 0€",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Planning only, no dataset read/transfer, no training or launch; future training remains gate-blocked",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T12:39:30Z",
+      "checkpoints": [
+        "PLAN SHA2d5e1a5c9c76f710fe734de3ba0d319c43be310f1392287585e9c90bf938e4f4",
+        "Schedule SHA b2d2b85740669a641e29580b05619ede6820221b12059fb580337df554e21f07"
+      ],
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/bfaece81eb64eaaa39b6356e8ecfe706d6f70e33/research/compute-coordinator/BT-A-015",
+        "#8066434997"
+      ],
+      "stop_evidence": "Actual schedule_audit.py exit0, 30/30 exact schedules, numerical assertions passed; all 3 artifacts exact remote readback; no job launched",
+      "reservation": "No training reservation; concluded local diagnostic",
+      "outcome": "One-epoch64 LR2e-5 integral .000713 vs four-epoch64-prefix .001223894 (1.72x) due fixed horizon; equal exposure batch4096/2048/1024 yields 256/512/1024 steps, nominal integral .002825/.005641/.011273. No optimizer-delta or Elo inference. Actual training gated."
     }
   ]
 }

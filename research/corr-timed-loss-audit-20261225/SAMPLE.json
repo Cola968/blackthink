@@ -1,0 +1,194 @@
+[
+  {
+    "arm": "A",
+    "white": true,
+    "stratum": "loss",
+    "file": "035-0.json",
+    "sha256": "58112e806aeebdbafe23357c700414ca21c46aad7af76f01d50469258bf910ba",
+    "opening_pair": 35
+  },
+  {
+    "arm": "A",
+    "white": true,
+    "stratum": "loss",
+    "file": "057-0.json",
+    "sha256": "0b940cc0a86796e0bbcbae0260bc0122907d900173bfccbc52967c33ec235b0f",
+    "opening_pair": 57
+  },
+  {
+    "arm": "A",
+    "white": true,
+    "stratum": "loss",
+    "file": "040-0.json",
+    "sha256": "e631d753069a0eb452f11055676e0e1848d743d7cea0adb1f97f3f0896fc8790",
+    "opening_pair": 40
+  },
+  {
+    "arm": "A",
+    "white": true,
+    "stratum": "loss",
+    "file": "056-0.json",
+    "sha256": "84c6e0a934cbf3e38387e339788cf851278d312678548816657511da4070f18a",
+    "opening_pair": 56
+  },
+  {
+    "arm": "A",
+    "white": false,
+    "stratum": "loss",
+    "file": "062-1.json",
+    "sha256": "4deba0943bf4f0af8c69b52788405ce1afa24037bd24e5767c924426667aa9ef",
+    "opening_pair": 62
+  },
+  {
+    "arm": "A",
+    "white": false,
+    "stratum": "loss",
+    "file": "036-1.json",
+    "sha256": "7738870e4775c1bd2944a31517f48d9d1fd6f4dda3325b4af2cd405fca88cd09",
+    "opening_pair": 36
+  },
+  {
+    "arm": "A",
+    "white": false,
+    "stratum": "loss",
+    "file": "024-1.json",
+    "sha256": "b709ed0651412fad9d7906245062cfaf70677f43486863a89016a8c0cc1dc70b",
+    "opening_pair": 24
+  },
+  {
+    "arm": "A",
+    "white": false,
+    "stratum": "loss",
+    "file": "005-1.json",
+    "sha256": "c781d8debb232f03c4586e304dcb41054b64052570d291157f773f171daa7e18",
+    "opening_pair": 5
+  },
+  {
+    "arm": "B",
+    "white": true,
+    "stratum": "loss",
+    "file": "007-1.json",
+    "sha256": "fe1183554307a411b92fd633b88dc1371f94b3934a89e8a40ccd338c2346c938",
+    "opening_pair": 7
+  },
+  {
+    "arm": "B",
+    "white": true,
+    "stratum": "loss",
+    "file": "061-1.json",
+    "sha256": "75deb521ae1c1b41291753e6e94b3763e78e7c81c52e3b92d4e66788d52b33c6",
+    "opening_pair": 61
+  },
+  {
+    "arm": "B",
+    "white": true,
+    "stratum": "loss",
+    "file": "019-1.json",
+    "sha256": "3d955002bb0ff22f958df8a249e5bc3651aea02ac78a2d0ec0fc9a452db8017f",
+    "opening_pair": 19
+  },
+  {
+    "arm": "B",
+    "white": true,
+    "stratum": "loss",
+    "file": "022-1.json",
+    "sha256": "45e3eacc12bf7a342e98b08167eab866a108bec5470688acb543ba731cf5ab17",
+    "opening_pair": 22
+  },
+  {
+    "arm": "B",
+    "white": false,
+    "stratum": "loss",
+    "file": "037-0.json",
+    "sha256": "90e4bd4cad3351f41be582f6614b91066b3899c8b397d3406dcc928da3b92ca7",
+    "opening_pair": 37
+  },
+  {
+    "arm": "B",
+    "white": false,
+    "stratum": "loss",
+    "file": "010-0.json",
+    "sha256": "c200f1dcc4369ba03f0c39c1db4d4f8918b553e09bd8c206d32332af15c78a3d",
+    "opening_pair": 10
+  },
+  {
+    "arm": "B",
+    "white": false,
+    "stratum": "loss",
+    "file": "001-0.json",
+    "sha256": "6c9a7209a918d91d9614bc0166c43c8ddbb6e298ac49c0b0c4d345e1159b41d6",
+    "opening_pair": 1
+  },
+  {
+    "arm": "B",
+    "white": false,
+    "stratum": "loss",
+    "file": "006-0.json",
+    "sha256": "ea1eeb36f689e6573bb21fe56cda55bfca9e6b7bd0dd9dcd99ab7fa7b5fa8a3a",
+    "opening_pair": 6
+  },
+  {
+    "arm": "A",
+    "white": true,
+    "stratum": "draw",
+    "file": "041-0.json",
+    "sha256": "2c1ae988c9044bd7f46b0dbb6bff6c1a1ec37f34c4c56ca89e2dfba9b2159793",
+    "opening_pair": 41
+  },
+  {
+    "arm": "A",
+    "white": true,
+    "stratum": "draw",
+    "file": "043-0.json",
+    "sha256": "806bf6dbc3db2bb47084197b86043926c98c43267e2a9e8c29ee8af93e8c6111",
+    "opening_pair": 43
+  },
+  {
+    "arm": "A",
+    "white": false,
+    "stratum": "draw",
+    "file": "048-1.json",
+    "sha256": "d670cd153956e223d77f3de0a264a161d5c9c33f36e869c1ba95f53ce243975b",
+    "opening_pair": 48
+  },
+  {
+    "arm": "A",
+    "white": false,
+    "stratum": "draw",
+    "file": "030-1.json",
+    "sha256": "9e0f42658d211174e1a84ae33f878bb90c39fe34c5a0dbd891b513f43bfec145",
+    "opening_pair": 30
+  },
+  {
+    "arm": "B",
+    "white": true,
+    "stratum": "draw",
+    "file": "012-1.json",
+    "sha256": "31cb10df8628fd88f3bfcce312ff0bc4a517aa93518fd759dac068fcf3e1c6b7",
+    "opening_pair": 12
+  },
+  {
+    "arm": "B",
+    "white": true,
+    "stratum": "draw",
+    "file": "054-1.json",
+    "sha256": "79cb6b38d5044435d04df7d88a9c86c5ac6b2a86067d5f040ad64e44946769be",
+    "opening_pair": 54
+  },
+  {
+    "arm": "B",
+    "white": false,
+    "stratum": "draw",
+    "file": "017-0.json",
+    "sha256": "27528aa4d836cafa6368283dfd9f9372415ad3fa9951e013f1dfdc80e08270c4",
+    "opening_pair": 17
+  },
+  {
+    "arm": "B",
+    "white": false,
+    "stratum": "draw",
+    "file": "053-0.json",
+    "sha256": "9beedd3bd575cad87e1694c048dbfab28fbfda092a73c9a63789e3d67e64d9e9",
+    "opening_pair": 53
+  }
+]

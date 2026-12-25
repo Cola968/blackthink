@@ -1,0 +1,51 @@
+{
+  "actual_source_jobs": 6000,
+  "contract_hash": "47cd5276b6f31c5c17ae0a7cded31fc3e67ec6c961f7dafbb7565456da29ee96",
+  "driver_pins": 16,
+  "driver_sha256": "f6930115253d74925a74f61b3740077c66010b1b66cb7ae1fd12778ee4c44335",
+  "explicit_pins_verified": 16,
+  "historical_gaps": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "holdout_counts": {
+    "node": 128,
+    "time": 256
+  },
+  "holdout_hash": "67a7f7dec40359976549045cc130800893858c68977d54a0ef516ddd65900c68",
+  "holdout_suffix_unique": 1152,
+  "jobs_hash": "f03d184f05cdfe1b114b2c40cd58beee2a0fcde558bd1266e4688504d049cdc5",
+  "known_union_not_reread": true,
+  "known_union_receipt": 19589882,
+  "mode": "read only; no RAW, no labels, no games, no training or release",
+  "new_holdout_source_hits": {
+    "ply10/node": 1,
+    "ply10/time": 1
+  },
+  "old_reserved_panel_hashes_verified": 8,
+  "prior_reserve_source_hits": {},
+  "prior_reserve_unique_keys": 3456,
+  "recent_actual_pgn_hashes_verified": 23,
+  "reference_entries": 104,
+  "research_only": true,
+  "run": "AG07-E077-PANEL-AUDIT-20261225T1958Z",
+  "source_internal_suffix_repeat_occurrences": 33,
+  "source_jobs_requiring_whole_game_exclusion": [
+    {
+      "holdout_arm": "time",
+      "ply": 10,
+      "source_index": 2600253143
+    },
+    {
+      "holdout_arm": "node",
+      "ply": 10,
+      "source_index": 2600253713
+    }
+  ],
+  "status": "HOLDOUT_PANEL_PASS_AND_SOURCE_SUFFIX_OVERLAP",
+  "unique_source_endpoints": 6000,
+  "unique_source_histories": 6000,
+  "verdict": "HOLDOUT_PANEL_PASS; SOURCE_ALL_SUFFIX_DISJOINT_FAIL; two source IDs must never enter retained rows/labels. Complete source replay gate remains required. Known historical gaps explicit."
+}

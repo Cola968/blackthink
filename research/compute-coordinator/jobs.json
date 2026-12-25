@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 30,
-  "updated_utc": "2026-12-25T12:51:00Z",
+  "revision": 31,
+  "updated_utc": "2026-12-25T12:53:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -929,6 +929,34 @@
       "stop_evidence": "Actual build63803 exit0, initial Python missing local chess import exit1; existing project dependency used, run86519 exit0; object-proof exit0. 12/12 exact remote readbacks; 5632 real exact static,3072 synthetic edge,7 regressions,24 OFF-search parity with 120k nodes each, zero mismatch. No transformed search or matches, no training.",
       "reservation": "Dot exclusive during diagnostics, Claude B001 unaffected",
       "outcome": "Pure fixed-mode affine runtime untruncated NNUE output isolated; 4 BNN identity static byte equal, OFF strip-debug identical/exact instructions and relocations, real affine max1cp pretrunc vs postinteger only. No quantized BNN changes, no new trainer, no Elo/strength result."
+    },
+    {
+      "id": "BT-A-017",
+      "task": "Read-only label provenance root-cause audit and synthetic stale-part acceptance test (no real labeling)",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "trigger": "#8065421127 RESTORE metadata conflict with actual own-label code; A006 blocked",
+        "source_ref": "a645eb3c",
+        "secure_blob": "dfb1f7e00c0d093521171c56ffbc2161ba99634b",
+        "own_label_blob": "5c03dedca5f393558b84ae29a8996c8f8fd7d79e",
+        "own_targets_blob": "97dac0cd4b70d5bd390ef61ef1415d9b6f75ac56",
+        "scope": "Pin actual three secure.py files, night3/night4/night8/own_label/own_targets, verify hardcoded Stockfish text and intended own paths; synthetic existing-part-only test and synthetic short middle part positional mismatch; never run actual engine labeling or access actual data; actual raw file/source/net hash proof still required."
+      },
+      "budget": "single Dot CPU tiny source-only and synthetic mock files, <=120s,0€",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only existing sources and temporary synthetic technical test fixtures; no real train data, training, labels, upload or engine launch",
+      "run_id": "BT-A-017 lease-1253Z",
+      "last_progress_utc": "2026-12-25T12:53:00Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "A009 reported RESTORE conflict, pinned secure.py source newly located"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during diagnostics, Claude B001 unaffected"
     }
   ]
 }

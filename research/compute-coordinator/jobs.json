@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 69,
-  "updated_utc": "2026-12-25T17:05:30Z",
+  "revision": 70,
+  "updated_utc": "2026-12-25T17:07:45Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1895,7 +1895,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1906,9 +1906,39 @@
       "budget_eur": 0,
       "data_gate": "Self-generated unsealed theoretical technical FENs only, no training or new dataset labels",
       "run_id": "DOT-E031-20261225T1705Z",
-      "last_progress_utc": "2026-12-25T17:05:30Z",
+      "last_progress_utc": "2026-12-25T17:07:45Z",
       "checkpoints": [
-        "C++ independent state graph and probe script prepared syntax only; next actual build+retrograde+probe. Follow only after verified prior compute stopped."
+        "C++ independent state graph and probe script prepared syntax only; next actual build+retrograde+probe. Follow only after verified prior compute stopped.",
+        "Actual self-generated canonical KBNK graph 3067466 legal 2751654 wins/315812 draws/58 mates max66 plies,33828351 graph edges, all recurrence checked. 72 technical FEN independently legal,216 actual10k/100k/400k Gen13 searches no draw moves; strong optimal13→17→20/36, mean delay5.72→3.22→2.28, max32→30→20; weak34→32→32. Motivates full bounded conversion vs exact defense in high DTM group independent of search result choice."
+      ],
+      "result_evidence": [
+        "82f3bc891dc6cb5bfa1ab3e0dcbd89ad2dbc7345 (11/11 exact private blobs)",
+        "REPORT SHA256 aafbd284d8e785bb0cb20552c0965c89f3b2d1c2d0b517fbd21df16a6d766092",
+        "archive SHA256 ad49abd18a4a6f1b4cb7b5296119194316b05382bbc9260343561cbd427f6201"
+      ],
+      "stop_evidence": "Actual retrograde/216 probes session32233 exit0; archive exact.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-032",
+      "task": "Actual Gen13 KBNK full conversion against exact max-DTM defense",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "E031 strong side DTM frequently delayed, no immediate draw, can still fail full mate due repeats or 50-move limit. E031 high-DTM 12 strong-white start subset selected by theoretical DTM>=45 alone; deterministic exact max-DTM defense, actual engine histories and node budget.",
+        "screen": "Reproduce exact prior oracle panel/summary, dump own canonical DTM array, 12 hard starts ×10k and100k actual per white move, actual Gen13/MAX profile one thread/64MB, full history, weak exact max-DTM lex ties, independent legal replay and PGN, 50move/3fold/theoretical draw/capture or mate distinct. No external Elo or training."
+      },
+      "budget": "0 EUR bounded 24 actual technical endgames",
+      "budget_eur": 0,
+      "data_gate": "Self-generated unsealed technical oracle only, no dataset labels/training",
+      "run_id": "DOT-E032-20261225T1707Z",
+      "last_progress_utc": "2026-12-25T17:07:45Z",
+      "checkpoints": [
+        "E031 terminal. Source play and validator prepared, no outcome-based selection (DTM threshold selects12 exactly). Actual build next."
       ],
       "result_evidence": [],
       "stop_evidence": null,

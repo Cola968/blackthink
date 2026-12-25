@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 114,
-  "updated_utc": "2026-12-25T19:53:24.863552+00:00",
+  "revision": 115,
+  "updated_utc": "2026-12-25T19:57:38.878698+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3393,7 +3393,7 @@
       "owner": "Ram/BT-AG03",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact original MAX-A2 source39f631b and own Gen13 SHA, private new QuietAttackContext default-off218b6f..., already 36,809 synthetic checks; actual full rebuild and regressions/OFF24x50k, natural 24x200k >=1% nonzero eligible and >=6/24 changed observed tree outputs; if enough activation optional bounded cost gate <=3% penalty and crossed-AA no if time, no new game/Elo. Current hard$0 verified existing private Codespace, max10min deadline20:00Z; no other remote jobs or NodeTM."
       },
@@ -3401,13 +3401,40 @@
       "budget_eur": 0,
       "data_gate": "Technical no raw/protected/production/Champion",
       "run_id": "CS-AG03-QAC-20261225",
-      "last_progress_utc": "2026-12-25T19:53:24.863552+00:00",
+      "last_progress_utc": "2026-12-25T19:57:38.878698+00:00",
       "checkpoints": [
-        "AG04 prior remote STOP verified after19:47:20Z. AG03 actual personal hard$0 Usage blocked, 0 billable and prior stopped, actual host codespaces-41ae6c shell PID1772 start19:50:24Z; build worker PID3176 actual clean base and candidate Release+diag, regressions. Exact previously used MAX-A2 profile sent. Deadline20:00Z."
+        "AG04 prior remote STOP verified after19:47:20Z. AG03 actual personal hard$0 Usage blocked, 0 billable and prior stopped, actual host codespaces-41ae6c shell PID1772 start19:50:24Z; build worker PID3176 actual clean base and candidate Release+diag, regressions. Exact previously used MAX-A2 profile sent. Deadline20:00Z.",
+        "Clean independent base/candidate release+diag compiled, UCI actual QAC ON legal, 36,809 synthetic checks PASS, 24/24 real 50k MAX-A2 full OFF parity, zero OFF counters. Other11 distinct ordinary CTests PASS incl cached SEE dependency retry, unchanged NNUE test timed out retry150.10s. No activation/bench/game, fail closed. Private receipt ba0ddcd7d37d9e2796918dc12961087f9ec4928a."
       ],
       "result_evidence": [
         "AG03 private218b6f510bc993aff941ba52a3150d7bfe32f885 8/8",
-        "Actual remote agent report, results pending"
+        "Actual remote agent report, results pending",
+        "Private E076-REMOTE-RECEIPT.md ba0ddcd7d37d9e2796918dc12961087f9ec4928a"
+      ],
+      "stop_evidence": "Actual Codespace stopped ~19:55:45Z, all test PIDs gone19:55:33, $0/$0 paid usage blocked confirmed. NNUE regression 150.10s timeout rc8, incomplete. Natural not started, no games.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-077",
+      "task": "AG05 small separate fresh-source-only actual acquisition pilot",
+      "owner": "Ram/BT-AG05",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "scope": "Exact private agent05 source acc367e... blob6cc40b... SHA f6930..., fresh namespace2600250000+ 6000 attempts source-only, 4000/1000 exact phase\u00d7STM target, 32-game batches, actual one CPU, complete history/actual scout/fast nodes and exact known digest union, fresh distinct 128+256 holdout pre-freeze before generation, 4 per game\u226512 plies distinct; rare quota gate, fixed 16MiB output hard cap, conservative full-two-arm budget threshold2960195584, 2GiB floor+640MiB reserves+16MiB margin, disk check each write/batch, source phase timeout1200s. Previous E075 panel not materialized. No label/training or old historical gate. Independent exact replay before any label/quality decision, no mathematical/official claim."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate fresh-only own generated source research #8073358449 and direct owner data scaling; known exclusion and historic unverified explicit. Source-only no labels/training/release",
+      "run_id": "DOT-E077-FRESH-SOURCE-SMALL-20261225T1956Z",
+      "last_progress_utc": "2026-12-25T19:57:38.878698+00:00",
+      "checkpoints": [
+        "AG05 actual source artifact acc367e316f40588917e359e74b2773131ce0ca2, 3/3 exact readback, 4/4 fixtures/16 pinned. Actual root OS smoke fsync/fdatasync/renameat2 and 3 real negatives PASS SHA86c50b4d00d14db2c5cde22e6a0c72da59acb9d9ff114caaf74172ceb1a8470. Actual preflight free2972020736 vs required2960195584, ok. Actual session66017 launched19:56Z, preflight replay/exclusion stage; no rows claimed until actual output."
+      ],
+      "result_evidence": [
+        "Source SHA f6930115253d74925a74f61b3740077c66010b1b66cb7ae1fd12778ee4c44335",
+        "ACTUAL-SOURCE-RUN.log waiting first outputs"
       ],
       "stop_evidence": null,
       "private_only": true

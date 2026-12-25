@@ -1,0 +1,46 @@
+{
+  "base_binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "candidate_ab": {
+    "ci95_pct": [
+      -2.930251617158764,
+      5.048844381267989
+    ],
+    "geomean_pct": 1.2367004274114315,
+    "pairs": 24
+  },
+  "candidate_binary_sha256": "53681da99cdd561d5d9002cb5f67429aa6787cf6511b126924e44272c20335e6",
+  "control_aa": {
+    "ci95_pct": [
+      -8.488785504532553,
+      8.996827751238804
+    ],
+    "geomean_pct": 0.05555272561932702,
+    "pairs": 24
+  },
+  "elo_claim": false,
+  "fen_sha256": "c08e9d195d5268787d5e2df8c8824e4c8ef9103d1f986374733108687cf503bc",
+  "job_id": "BT-C-001",
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "notes": "CPU affinity one logical; shared host effective quota unknown; warm local searches alternate; no independently verified physical isolation from other tenants.",
+  "opts": {
+    "BadCaptOrder": 2,
+    "CaptHist": 1,
+    "ContHist": 1,
+    "FutLmr": 1,
+    "Hash": 64,
+    "HistPrune": 1,
+    "IIR": 1,
+    "LmrAdapt": 1,
+    "LmrHist": 1,
+    "PawnHist": 1,
+    "Razor": 1,
+    "Singular": 1,
+    "TTEval": 2,
+    "Threads": 1
+  },
+  "parity_count": 148,
+  "parity_sha256": "298e2270b582f5ceccf046b07bdc624eb97faf78ca5f388c8bab05d86a00e504",
+  "patch_sha256": "9e76cbe34d9ac28513f61a8db76d4d65043efa429758208cd9e14c44be856ed1",
+  "timing_sha256": "8333a59f3c63ff28429fd86b9667655dbdc11756d58b709b2924c2bac35d9e6b"
+}

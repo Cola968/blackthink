@@ -1,0 +1,40 @@
+{
+  "scope": "actual existing E071 BNNs vs existing correlated 200k dev-only proxy; descriptive pairs reuse positions, no independent inference/Elo/train",
+  "rows": 493,
+  "unordered_pairs": 16390,
+  "original_Gen13": {
+    "anchor_balanced_mse": 0.03408413353618518,
+    "delta_vs_original": 0.0,
+    "pair_sign_agree": 0.7981086028065894
+  },
+  "models": [
+    {
+      "seed": 79,
+      "arm": 20000,
+      "anchor_balanced_mse": 0.03291976951092842,
+      "delta_vs_original": -0.001164364025256762,
+      "pair_sign_agree": 0.7905430140329469
+    },
+    {
+      "seed": 79,
+      "arm": 80000,
+      "anchor_balanced_mse": 0.033077363804814644,
+      "delta_vs_original": -0.0010067697313705431,
+      "pair_sign_agree": 0.7897498474679683
+    },
+    {
+      "seed": 83,
+      "arm": 20000,
+      "anchor_balanced_mse": 0.032910771462827955,
+      "delta_vs_original": -0.001173362073357228,
+      "pair_sign_agree": 0.7902379499694936
+    },
+    {
+      "seed": 83,
+      "arm": 80000,
+      "anchor_balanced_mse": 0.033082468898198686,
+      "delta_vs_original": -0.0010016646379864972,
+      "pair_sign_agree": 0.7897498474679683
+    }
+  ]
+}

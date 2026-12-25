@@ -1,0 +1,71 @@
+--- ../../gen17-pipeline-audit-20261225/tools/nnue_train.py	2026-12-25 02:37:36.000000000 +0100
++++ nnue_train_rank.py	2026-12-25 20:36:40.541706471 +0100
+@@ -23,6 +23,8 @@
+ import torch
+ from n6_stream_data import MMapSplit, ChunkShuffle
+ from n6_wdl_policy import resolve_wdl_lambda
++from rank_objective import mixed_loss,game_indices,VERSION as RANK_VERSION
++from rank_research_guard import guard as rank_guard,preflight as rank_preflight
+ 
+ NUM_FEATURES, PAD = 768, 768
+ KING_BUCKETS = 8                                  # BT-A2 (docs/V0.5/N4-ARCH.md): 8 king buckets x 768 features
+@@ -445,6 +447,7 @@
+                          "Pass --owner-approved-gpu only after that approval.")
+     frozen_width = getattr(args, "freeze_teacher_hidden", 0)
+     args.wdl_lambda = resolve_wdl_lambda(args.wdl_lambda, bool(frozen_width))
++    rank_guard(args)
+     pinned = None
+     teacher_sha = None
+     if frozen_width:
+@@ -487,6 +490,8 @@
+            **({"bucket_scheme": args.bucket_scheme} if args.arch in (2, 3) else {}),
+            **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
+            "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit, "arch": {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch], "device_type": device.type, "torch": str(torch.__version__)}
++    if args.rank_weight:
++        cfg.update(rank_weight=args.rank_weight,rank_objective=RANK_VERSION)
+     # optional, default-off knobs: keys are added only when used so existing run directories keep an identical config
+     if getattr(args, "warmup_steps", 0) > 0:
+         cfg["warmup_steps"] = args.warmup_steps
+@@ -540,6 +545,9 @@
+     if steps_per_epoch < 1:
+         raise SystemExit(f"training split ({n} rows) is smaller than one batch ({args.batch})")
+     total_steps = steps_per_epoch * args.epochs
++    rank_plan = rank_preflight(args,train_data,decode)
++    if args.rank_weight:
++        (out / "RANK-COVERAGE.json").write_text(json.dumps(rank_plan,sort_keys=True,indent=2))
+ 
+     torch.manual_seed(args.seed)
+     if args.arch == 1 and args.bucket_scheme != 0:
+@@ -550,7 +558,7 @@
+     ck = out / "checkpoint.pt"
+     if ck.exists():
+         state = torch.load(ck, map_location=device, weights_only=True)
+-        if frozen_width and (state.get("config") != cfg or not 0 <= state.get("step", -1) <= total_steps):
++        if (frozen_width or args.rank_weight) and (state.get("config") != cfg or not 0 <= state.get("step", -1) <= total_steps):
+             raise RuntimeError("guarded resume checkpoint config/step mismatch")
+         net.load_state_dict(state["model"])
+         opt.load_state_dict(state["optimizer"])
+@@ -674,8 +682,11 @@
+         for grp in opt.param_groups:
+             grp["lr"] = overfit.lr_scale * lr_scaled(step, total_steps, args.lr, args.lr_final_ratio, getattr(args, "warmup_steps", 0))
+         opt.zero_grad(set_to_none=True)
+-        loss = (teacher_anchored_loss(net, d, args.wdl_lambda, frozen_width, args.teacher_anchor)
+-                if frozen is not None else loss_of(net, d, args.wdl_lambda))
++        if args.rank_weight:
++            loss=mixed_loss(predict(net,d), d["score"], d["bucket"], game_indices(rec), args.rank_weight)
++        else:
++            loss = (teacher_anchored_loss(net, d, args.wdl_lambda, frozen_width, args.teacher_anchor)
++                    if frozen is not None else loss_of(net, d, args.wdl_lambda))
+         if frozen is not None and not torch.isfinite(loss):
+             raise RuntimeError("nonfinite guarded training loss")
+         loss.backward()
+@@ -784,6 +795,9 @@
+     p.add_argument("--virtual-features", action="store_true", help="BT-A2/A3 only: training-only shared feature rows (factorisation); fold with tools/n7_fold_virtual.py before export. Default off")
+     p.add_argument("--ema", type=float, default=0.0, help="exponential moving average of the weights with this decay per step (e.g. 0.9999); keeps ema-last.pt (+ epoch-XX-ema.pt with --save-every-epoch) and logs val_loss_ema. Default off")
+     p.add_argument("--stop-after-steps", type=int, default=0, help="testing: stop (with checkpoint) after this global step")
++    p.add_argument("--rank-weight",type=float,default=0.0)
++    p.add_argument("--rank-synthetic-only",action="store_true")
++    p.add_argument("--rank-lease-receipt",type=Path)
+     args = p.parse_args()
+     require_power_limit(args.device)
+     train(args)

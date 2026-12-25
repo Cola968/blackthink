@@ -1,0 +1,67 @@
+{
+  "scope": "Private RESEARCH ONLY, no project model trained or exported; no raw data/model transfer",
+  "agent_id": "BT-AG01",
+  "run_id": "AG01-RANK-QAT-20261225T1935Z",
+  "objective": "AG01-SAME-BUCKET-RANK-v1",
+  "production_approved": false,
+  "champion_approved": false,
+  "real_training_gate": "BLOCK no current lease and disk below 1.5GiB",
+  "files": {
+    "README-DE.md": {
+      "sha256": "0dea0b31e9b4a750b2edca1c5e1839b17a2aec2b407dde1058305b86a6032f7f",
+      "bytes": 4972
+    },
+    "rank_objective.py": {
+      "sha256": "d35e32e7166b4d614ac78c1b616f07fede9650155fbd9569236204bb18591ffa",
+      "bytes": 2755
+    },
+    "rank_research_guard.py": {
+      "sha256": "3a2f628cc677cba67e4ba23aee3639f669bdb7534d003efff4b4bfe28049f4d2",
+      "bytes": 4752
+    },
+    "make_rank_trainer.py": {
+      "sha256": "b177cab148061133bc688da153a666dc8f8b9292a5ef1b42def1bd2d16ae8514",
+      "bytes": 2476
+    },
+    "nnue_train_rank.py": {
+      "sha256": "ae53b728efa91d7ad1ab4038307f925a93be887bdcac2c8f7d4ca6236d091868",
+      "bytes": 46357
+    },
+    "SAME-BUCKET-RANK.patch": {
+      "sha256": "bc0f29681dc67e080591750d03cd751b7c98dd475a1dd30403603547f5c75fa6",
+      "bytes": 4449
+    },
+    "audit_e071.py": {
+      "sha256": "af76c2197e3b5d0f03346faefd861d159675a48f60b3551cc8ea9760f576b53e",
+      "bytes": 4838
+    },
+    "AUDIT.json": {
+      "sha256": "c95987f697b7b9553ff48d528c1aed365b1867804a528967c93916c73d77b56f",
+      "bytes": 5371
+    },
+    "audit_rank_proxy.py": {
+      "sha256": "36e55da9b53fbd879b9c3a575b93ffad9634697f54eb7afb15d06bd6f71923fc",
+      "bytes": 2913
+    },
+    "RANK-PROXY.json": {
+      "sha256": "15c0c92a4699cb4a87f8fa9bb39819e77f264c423f8864fde83868f77b158fe3",
+      "bytes": 1150
+    },
+    "synthetic_rank_test.py": {
+      "sha256": "fbafee348b64aa3a58389b40e5230ee338f77ac40a75969352a4043ef5850ea1",
+      "bytes": 3315
+    },
+    "SYNTHETIC-RECEIPT.json": {
+      "sha256": "670f9df5ec4776b7e9411437000a2110c9c67b5ecc97fd52e984a2a8a21c8f1b",
+      "bytes": 494
+    },
+    "synthetic_cli_gate.py": {
+      "sha256": "2bed8f6a28643426431502bcd489a737bc9421060c47ea818dda9b2f7893185b",
+      "bytes": 2846
+    },
+    "CLI-FINAL-RECEIPT.json": {
+      "sha256": "3621f1ac22c2099a511f70810f94adbfde866832b69860f93e32b0221cecfa76",
+      "bytes": 516
+    }
+  }
+}

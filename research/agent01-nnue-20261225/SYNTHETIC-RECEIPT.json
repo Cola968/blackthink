@@ -1,0 +1,20 @@
+{
+  "scope": "SYNTHETIC_ONLY actual H16 A2 QAT, 3 steps each; no project data or model",
+  "default_loss_exact": true,
+  "bucket_offset_invariant": true,
+  "rank_bucket_gradient_sums": [
+    -1.862645149230957e-09,
+    -1.862645149230957e-09,
+    0.0,
+    -1.862645149230957e-09
+  ],
+  "eligible_unordered_pairs": 112,
+  "rejects": [
+    "all_same_game",
+    "bad_score",
+    "bad_weight",
+    "oversize_batch"
+  ],
+  "candidate_parameter_differences": 3352,
+  "candidate_replay_exact": true
+}

@@ -1,0 +1,15 @@
+{
+  "scope": "synthetic H16 CPU1 four steps CLI; no private project training",
+  "default_full_state_exact": true,
+  "candidate_resume_full_state_exact": true,
+  "candidate_differs": true,
+  "current_gateless_project_training_rejected_before_output": true,
+  "synthetic_flag_project_pack_rejected_before_output": true,
+  "rank_coverage": {
+    "objective_version": "AG01-SAME-BUCKET-RANK-v1",
+    "pairable_anchors": 255,
+    "planned_anchor_exposures": 256,
+    "rank_weight": 0.25,
+    "unpaired_anchors": 1
+  }
+}

@@ -63,4 +63,19 @@ class Test(unittest.TestCase):
   q.check_gen_lease(x,bind)
   with self.assertRaises(ValueError):q.check_gen_lease(dict(x,stage='raw_reconstruct'),bind)
   with self.assertRaises(ValueError):q.check_gen_lease(dict(x,training_authorized=True),bind)
+ def test_planned_prefix_separate_legal_counts(self):
+  keys,stats=q.replay_prefix_jobs([[7,OPEN[:11]],[8,OPEN]],7,9,{11:1,12:1});self.assertEqual(stats,dict(planned_jobs=2,planned_opening_plies=23,suffix_occurrences=5,length_counts={'11':1,'12':1}));self.assertEqual(len(keys),3)
+  for rows in ([[7,OPEN],[7,OPEN[:11]]],[[7,OPEN],[9,OPEN[:11]]],[[7,['e2e5']+OPEN[1:]],[8,OPEN[:11]]]):
+   with self.assertRaises(ValueError):q.replay_prefix_jobs(rows,7,9,{11:1,12:1})
+ def test_partial_policy_requirement_not_claim(self):
+  bind={k:'a'*64 for k in ('historical_inventory_sha256','complete_gen17_manifest_sha256','partial_gen17_manifest_sha256','gen17_partition_metadata_sha256')};p=q.policy_document(bind)
+  self.assertTrue(p['all_planned_job_prefixes_pre_source_exclusion_required']);self.assertFalse(p['source_generation_authorized']);self.assertFalse(p['planned_attempts_terminal_complete']);self.assertEqual(len(p['missing_report_and_complete_paths']),6)
+  with self.assertRaises(ValueError):q.policy_document(dict(bind,extra='b'*64))
+ def test_strict_path_metadata_classifications(self):
+  raw={'job':('a'*64,2),'report':('b'*64,0),'other.pgn':('c'*64,9)};sc={'s':set(raw)};mandatory=set(raw)
+  def ck(name,role):
+   h,n=raw[name];c=dict(role=role,scope='s',sha256=h,bytes=n);q.check_class(c,role,{'job'},{'report'},{'other.pgn'},mandatory,raw,sc,name,{})
+  ck('job','REPLAY_REQUIRED');ck('report','SUPPORT_METADATA');ck('other.pgn','PREFIX_PROOF_REQUIRED')
+  for name,role in [('job','SUPPORT_METADATA'),('job','ALIAS_PROOF_REQUIRED'),('report','REPLAY_REQUIRED'),('other.pgn','SUPPORT_METADATA')]:
+   with self.assertRaises(ValueError):ck(name,role)
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -1,0 +1,65 @@
+{
+  "contrasts": {
+    "160000-40000": {
+      "delta_move_loss_pp": 0.0,
+      "paired95": [
+        0.0,
+        0.0
+      ]
+    },
+    "400000-160000": {
+      "delta_move_loss_pp": 0.0,
+      "paired95": [
+        0.0,
+        0.0
+      ]
+    },
+    "400000-40000": {
+      "delta_move_loss_pp": 0.0,
+      "paired95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "design_sha256": "ce69a49d261b31043e01195031224718866c530890cb3437a92f34a5b09db36b",
+  "files": {
+    "SYNTHETIC-COHORT.jsonl": "ea2196eb39862ae562f820bd23d9b43fb6df5eb525d8361e1ea3ce968828bc12",
+    "SYNTHETIC-DESIGN.json": "ce69a49d261b31043e01195031224718866c530890cb3437a92f34a5b09db36b",
+    "SYNTHETIC-FENS.txt": "41f02d2fd92c3ff0f4690f3f808cc460501b567c0f7ce7e7578536a864b1ad42",
+    "SYNTHETIC-ORACLE-TECHNICAL-ROWS.jsonl": "7b916d719fbe61b3d9e4b60d5643ae14dbb1f6bc7ba469123f0e9f339e699624",
+    "SYNTHETIC-RAW-160000.jsonl": "b186954ad13a566fcf216813878f20b12004185f4b5b068a0d8011ad0282f7cd",
+    "SYNTHETIC-RAW-40000.jsonl": "9195d79defddedd19e93a36daa851d9ed71aac0f23a4ccd8290b7b9a173baa37",
+    "SYNTHETIC-RAW-400000.jsonl": "955501e4225f67502950368582b970efc65162619df0617f0ff08fe041371aec"
+  },
+  "metrics": {
+    "160000": {
+      "actual_nodes": 81920000,
+      "counts": {
+        "draw_abs_atleast_100": 49,
+        "draw_abs_atleast_200": 36,
+        "exact": 512
+      }
+    },
+    "40000": {
+      "actual_nodes": 20480000,
+      "counts": {
+        "draw_abs_atleast_100": 72,
+        "draw_abs_atleast_200": 61,
+        "exact": 512
+      }
+    },
+    "400000": {
+      "actual_nodes": 204603778,
+      "counts": {
+        "draw_abs_atleast_100": 35,
+        "draw_abs_atleast_200": 26,
+        "exact": 511
+      }
+    }
+  },
+  "n": 512,
+  "note": "Balanced synthetic theoretical KPK, not representative, no FIDE 50-move limit, no Elo and no new training labels. Four equally weighted strata.",
+  "status": "TECHNICAL_SYNTHETIC_KPK_ONLY",
+  "training_authorized": false
+}

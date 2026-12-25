@@ -1,0 +1,64 @@
+{
+  "schema": "AG07_QUARANTINE_OUTER_METADATA_DRAFT_REVIEW_ONLY_V1",
+  "agent": "AG07",
+  "source_run": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+  "reviewed_draft_sha256": "bdcd10f2e25b0b31b7f299d0adaf3cc877d02e075cd672d599213821680752cd",
+  "actual_metadata_only": true,
+  "exact_current_stat_matches": 8869,
+  "total_paths": 8869,
+  "total_bytes": 6552789369,
+  "required_actual_paths": 6412,
+  "required_actual_paths_sha256": "78260034bf226401cbf745f1f5ea0ccb05f85218fe30fedef6d20bb0d2ac8a1a",
+  "mandatory": 6216,
+  "all_required_and_mandatory_present": true,
+  "role_counts": {
+    "REPLAY_REQUIRED": 5212,
+    "PREFIX_PROOF_REQUIRED": 1404,
+    "ALIAS_PROOF_REQUIRED": 1373,
+    "SUPPORT_METADATA": 490,
+    "REVIEW_REQUIRED": 390
+  },
+  "mandatory_roles": {
+    "REPLAY_REQUIRED": 5203,
+    "SUPPORT_METADATA": 436,
+    "ALIAS_PROOF_REQUIRED": 350,
+    "REVIEW_REQUIRED": 227
+  },
+  "required_roles": {
+    "REPLAY_REQUIRED": 5212,
+    "SUPPORT_METADATA": 490,
+    "ALIAS_PROOF_REQUIRED": 375,
+    "REVIEW_REQUIRED": 279,
+    "PREFIX_PROOF_REQUIRED": 56
+  },
+  "broad_extra_roles": {
+    "PREFIX_PROOF_REQUIRED": 1348,
+    "ALIAS_PROOF_REQUIRED": 998,
+    "REVIEW_REQUIRED": 111
+  },
+  "mandatory_support_outside_partition": 0,
+  "other_support_metadata_schema_checked": {
+    "files": 54,
+    "bytes": 402314,
+    "source_contract_report_supply": 8,
+    "recovery_report": 40,
+    "equalgame_proof_aggregate": 6
+  },
+  "findings": [
+    "The draft is conservative metadata only, not a byte hash manifest, alias proof, prefix proof or full path replay. All 390 REVIEW_REQUIRED are unresolved; 227 mandatory path-bearing files are actual PGN/TSV/opening files and must be typed replay/verified path roles, not support. Source after correction still needs all remaining classifications independently verified.",
+    "The 2457 broader paths must be bound in immutable pre-source classification floor and included in exact outer inventory or independently justified nonchess classification. Archive aliases need actual member SHA/complete replay proof before first freeze; sampled positions/FENs and label prefixes need exact identity/lineage or conservative exact path evidence, not global path claim.",
+    "Six dynamic opening summary JSONs are candidate support metadata (hashes/count/families only, require actual underlying linkage); dynamic kbnk MOVES.tsv FEN/move path is replay required with nonstandard FEN handling. No arbitrary support classification."
+  ],
+  "recommended_first_hash_batch": {
+    "files": 871,
+    "bytes": 59568807,
+    "contents": "432 REPORT +435 jobs +4 empty stderr",
+    "scope": "metadata/prefix only; exact producer hash+independent check before worker/replay, root exclusive lease required"
+  },
+  "actual_raw_sha_reverified": false,
+  "actual_raw_paths_replayed": false,
+  "source_generation_authorized": false,
+  "labels_authorized": false,
+  "training_authorized": false,
+  "global_historical_clearance": false
+}

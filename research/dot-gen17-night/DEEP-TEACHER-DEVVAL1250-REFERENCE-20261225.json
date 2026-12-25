@@ -1,0 +1,672 @@
+{
+  "status": "TECHNICAL_DEVVAL_SAME_ENGINE_AGREEMENT_ONLY",
+  "training_authorized": false,
+  "source_report_sha256": "9befff9cda81fe238ccc572dfad5d827f15dce3724027232c5abd3fc57697d0c",
+  "source_audit_sha256": "1d495f5a838bdc1b330372aae173532402b1807012683d5256a8368ceb2cba90",
+  "frozen_index_sha256": "df8ed45e85d8d8443dd82b24fb352c03acb87455376b0fc1c1695e7a3beb50ce",
+  "rows": 1250,
+  "common_exact_nonmate_games": 1250,
+  "counts": {
+    "40000": {
+      "nonexact_nodes": 0,
+      "mate_score_or_incomplete": 0
+    },
+    "160000": {
+      "nonexact_nodes": 0,
+      "mate_score_or_incomplete": 0
+    },
+    "80000": {
+      "nonexact_nodes": 0,
+      "mate_score_or_incomplete": 0
+    },
+    "400000": {
+      "nonexact_nodes": 0,
+      "mate_score_or_incomplete": 0
+    }
+  },
+  "stats": {
+    "all/all": {
+      "games": 1250,
+      "40000": {
+        "MAE_cp": 53.1248,
+        "median_cp": 27.0,
+        "sign_conflict": 42,
+        "bestmove_disagreement": 317
+      },
+      "80000": {
+        "MAE_cp": 41.2024,
+        "median_cp": 21.0,
+        "sign_conflict": 37,
+        "bestmove_disagreement": 255
+      },
+      "160000": {
+        "MAE_cp": 28.7624,
+        "median_cp": 15.0,
+        "sign_conflict": 31,
+        "bestmove_disagreement": 165
+      },
+      "80000-40000": {
+        "paired_delta_cp": -11.9224,
+        "paired95": [
+          -14.692,
+          -9.387920000000001
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -12.44,
+        "paired95": [
+          -14.67618,
+          -10.38396
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -24.3624,
+        "paired95": [
+          -27.86486,
+          -21.00792
+        ]
+      }
+    },
+    "all/abs40k_lt100": {
+      "games": 505,
+      "40000": {
+        "MAE_cp": 26.433663366336635,
+        "median_cp": 17.0,
+        "sign_conflict": 39,
+        "bestmove_disagreement": 121
+      },
+      "80000": {
+        "MAE_cp": 21.924752475247526,
+        "median_cp": 14.0,
+        "sign_conflict": 34,
+        "bestmove_disagreement": 96
+      },
+      "160000": {
+        "MAE_cp": 15.807920792079209,
+        "median_cp": 10.0,
+        "sign_conflict": 30,
+        "bestmove_disagreement": 62
+      },
+      "80000-40000": {
+        "paired_delta_cp": -4.5089108910891085,
+        "paired95": [
+          -6.217871287128713,
+          -2.833613861386139
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -6.116831683168317,
+        "paired95": [
+          -7.889108910891089,
+          -4.485148514851486
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -10.625742574257426,
+        "paired95": [
+          -12.986237623762378,
+          -8.36811881188119
+        ]
+      }
+    },
+    "all/abs40k_100to300": {
+      "games": 372,
+      "40000": {
+        "MAE_cp": 47.80107526881721,
+        "median_cp": 26.0,
+        "sign_conflict": 2,
+        "bestmove_disagreement": 100
+      },
+      "80000": {
+        "MAE_cp": 38.5,
+        "median_cp": 21.0,
+        "sign_conflict": 2,
+        "bestmove_disagreement": 85
+      },
+      "160000": {
+        "MAE_cp": 29.56989247311828,
+        "median_cp": 16.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 49
+      },
+      "80000-40000": {
+        "paired_delta_cp": -9.301075268817204,
+        "paired95": [
+          -14.314583333333333,
+          -5.034677419354843
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -8.93010752688172,
+        "paired95": [
+          -12.032325268817205,
+          -5.951411290322583
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -18.231182795698924,
+        "paired95": [
+          -24.121102150537634,
+          -13.018481182795705
+        ]
+      }
+    },
+    "all/abs40k_ge300": {
+      "games": 373,
+      "40000": {
+        "MAE_cp": 94.57104557640751,
+        "median_cp": 57.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 96
+      },
+      "80000": {
+        "MAE_cp": 69.99731903485255,
+        "median_cp": 42.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 74
+      },
+      "160000": {
+        "MAE_cp": 45.49597855227882,
+        "median_cp": 26.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 54
+      },
+      "80000-40000": {
+        "paired_delta_cp": -24.57372654155496,
+        "paired95": [
+          -31.716487935656836,
+          -18.125871313672924
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -24.501340482573728,
+        "paired95": [
+          -31.016890080428954,
+          -18.879155495978555
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -49.075067024128685,
+        "paired95": [
+          -59.22520107238606,
+          -39.589745308310995
+        ]
+      }
+    },
+    "opening/all": {
+      "games": 211,
+      "40000": {
+        "MAE_cp": 25.327014218009477,
+        "median_cp": 17.0,
+        "sign_conflict": 15,
+        "bestmove_disagreement": 47
+      },
+      "80000": {
+        "MAE_cp": 21.369668246445496,
+        "median_cp": 15.0,
+        "sign_conflict": 14,
+        "bestmove_disagreement": 36
+      },
+      "160000": {
+        "MAE_cp": 16.52132701421801,
+        "median_cp": 12.0,
+        "sign_conflict": 13,
+        "bestmove_disagreement": 19
+      },
+      "80000-40000": {
+        "paired_delta_cp": -3.957345971563981,
+        "paired95": [
+          -7.023696682464455,
+          -1.113744075829384
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -4.848341232227488,
+        "paired95": [
+          -7.658886255924171,
+          -2.203436018957351
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -8.80568720379147,
+        "paired95": [
+          -12.55473933649289,
+          -5.251066350710902
+        ]
+      }
+    },
+    "opening/abs40k_lt100": {
+      "games": 166,
+      "40000": {
+        "MAE_cp": 23.86144578313253,
+        "median_cp": 16.0,
+        "sign_conflict": 14,
+        "bestmove_disagreement": 41
+      },
+      "80000": {
+        "MAE_cp": 19.903614457831324,
+        "median_cp": 14.0,
+        "sign_conflict": 13,
+        "bestmove_disagreement": 31
+      },
+      "160000": {
+        "MAE_cp": 15.632530120481928,
+        "median_cp": 10.0,
+        "sign_conflict": 13,
+        "bestmove_disagreement": 16
+      },
+      "80000-40000": {
+        "paired_delta_cp": -3.9578313253012047,
+        "paired95": [
+          -7.096536144578313,
+          -0.7650602409638554
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -4.271084337349397,
+        "paired95": [
+          -6.831325301204819,
+          -1.843072289156631
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -8.228915662650602,
+        "paired95": [
+          -12.379668674698795,
+          -4.301054216867472
+        ]
+      }
+    },
+    "opening/abs40k_100to300": {
+      "games": 43,
+      "40000": {
+        "MAE_cp": 27.488372093023255,
+        "median_cp": 23.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 5
+      },
+      "80000": {
+        "MAE_cp": 25.41860465116279,
+        "median_cp": 19.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 4
+      },
+      "160000": {
+        "MAE_cp": 16.11627906976744,
+        "median_cp": 13.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 2
+      },
+      "80000-40000": {
+        "paired_delta_cp": -2.0697674418604652,
+        "paired95": [
+          -9.25639534883721,
+          4.326744186046494
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -9.30232558139535,
+        "paired95": [
+          -17.58139534883721,
+          -1.3017441860465202
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -11.372093023255815,
+        "paired95": [
+          -21.00058139534884,
+          -1.6046511627906976
+        ]
+      }
+    },
+    "middlegame/all": {
+      "games": 740,
+      "40000": {
+        "MAE_cp": 53.38513513513514,
+        "median_cp": 29.5,
+        "sign_conflict": 27,
+        "bestmove_disagreement": 198
+      },
+      "80000": {
+        "MAE_cp": 42.42162162162162,
+        "median_cp": 25.0,
+        "sign_conflict": 23,
+        "bestmove_disagreement": 159
+      },
+      "160000": {
+        "MAE_cp": 30.92972972972973,
+        "median_cp": 18.0,
+        "sign_conflict": 18,
+        "bestmove_disagreement": 110
+      },
+      "80000-40000": {
+        "paired_delta_cp": -10.963513513513513,
+        "paired95": [
+          -14.289391891891892,
+          -7.937668918918922
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -11.491891891891893,
+        "paired95": [
+          -13.702736486486486,
+          -9.302601351351353
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -22.455405405405404,
+        "paired95": [
+          -26.50412162162162,
+          -18.668682432432437
+        ]
+      }
+    },
+    "middlegame/abs40k_lt100": {
+      "games": 260,
+      "40000": {
+        "MAE_cp": 32.21923076923077,
+        "median_cp": 23.0,
+        "sign_conflict": 25,
+        "bestmove_disagreement": 69
+      },
+      "80000": {
+        "MAE_cp": 27.353846153846153,
+        "median_cp": 18.0,
+        "sign_conflict": 21,
+        "bestmove_disagreement": 57
+      },
+      "160000": {
+        "MAE_cp": 19.2,
+        "median_cp": 12.0,
+        "sign_conflict": 17,
+        "bestmove_disagreement": 41
+      },
+      "80000-40000": {
+        "paired_delta_cp": -4.865384615384615,
+        "paired95": [
+          -7.392403846153846,
+          -2.4
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -8.153846153846153,
+        "paired95": [
+          -11.03471153846154,
+          -5.326826923076924
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -13.01923076923077,
+        "paired95": [
+          -16.446153846153845,
+          -9.665288461538463
+        ]
+      }
+    },
+    "middlegame/abs40k_100to300": {
+      "games": 265,
+      "40000": {
+        "MAE_cp": 50.24905660377358,
+        "median_cp": 27.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 76
+      },
+      "80000": {
+        "MAE_cp": 40.283018867924525,
+        "median_cp": 23.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 64
+      },
+      "160000": {
+        "MAE_cp": 32.15094339622642,
+        "median_cp": 18.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 38
+      },
+      "80000-40000": {
+        "paired_delta_cp": -9.966037735849056,
+        "paired95": [
+          -16.230188679245284,
+          -4.546981132075475
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -8.132075471698114,
+        "paired95": [
+          -11.954811320754716,
+          -4.50179245283019
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -18.09811320754717,
+        "paired95": [
+          -25.82669811320755,
+          -11.848301886792465
+        ]
+      }
+    },
+    "middlegame/abs40k_ge300": {
+      "games": 215,
+      "40000": {
+        "MAE_cp": 82.84651162790698,
+        "median_cp": 50.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 53
+      },
+      "80000": {
+        "MAE_cp": 63.27906976744186,
+        "median_cp": 42.0,
+        "sign_conflict": 1,
+        "bestmove_disagreement": 38
+      },
+      "160000": {
+        "MAE_cp": 43.609302325581396,
+        "median_cp": 26.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 31
+      },
+      "80000-40000": {
+        "paired_delta_cp": -19.567441860465117,
+        "paired95": [
+          -26.832558139534882,
+          -12.73953488372093
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -19.669767441860465,
+        "paired95": [
+          -24.88860465116279,
+          -14.846511627906978
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -39.23720930232558,
+        "paired95": [
+          -48.59558139534884,
+          -30.39976744186047
+        ]
+      }
+    },
+    "endgame/all": {
+      "games": 299,
+      "40000": {
+        "MAE_cp": 72.09698996655518,
+        "median_cp": 30.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 72
+      },
+      "80000": {
+        "MAE_cp": 52.180602006688964,
+        "median_cp": 22.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 60
+      },
+      "160000": {
+        "MAE_cp": 32.03678929765886,
+        "median_cp": 12.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 36
+      },
+      "80000-40000": {
+        "paired_delta_cp": -19.91638795986622,
+        "paired95": [
+          -28.067056856187293,
+          -13.132692307692324
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -20.1438127090301,
+        "paired95": [
+          -27.84623745819398,
+          -14.046822742474916
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -40.06020066889632,
+        "paired95": [
+          -51.338795986622074,
+          -30.344063545150508
+        ]
+      }
+    },
+    "endgame/abs40k_lt100": {
+      "games": 79,
+      "40000": {
+        "MAE_cp": 12.79746835443038,
+        "median_cp": 2.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 11
+      },
+      "80000": {
+        "MAE_cp": 8.30379746835443,
+        "median_cp": 0.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 8
+      },
+      "160000": {
+        "MAE_cp": 5.012658227848101,
+        "median_cp": 0.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 5
+      },
+      "80000-40000": {
+        "paired_delta_cp": -4.493670886075949,
+        "paired95": [
+          -8.038291139240506,
+          -1.5063291139240507
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -3.2911392405063293,
+        "paired95": [
+          -5.874050632911392,
+          -1.1898734177215189
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -7.784810126582278,
+        "paired95": [
+          -12.037974683544304,
+          -4.138607594936718
+        ]
+      }
+    },
+    "endgame/abs40k_100to300": {
+      "games": 64,
+      "40000": {
+        "MAE_cp": 51.3125,
+        "median_cp": 22.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 19
+      },
+      "80000": {
+        "MAE_cp": 39.90625,
+        "median_cp": 15.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 17
+      },
+      "160000": {
+        "MAE_cp": 27.921875,
+        "median_cp": 8.5,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 9
+      },
+      "80000-40000": {
+        "paired_delta_cp": -11.40625,
+        "paired95": [
+          -20.8125,
+          -2.3273437500000114
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -11.984375,
+        "paired95": [
+          -20.70390625,
+          -4.984375
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -23.390625,
+        "paired95": [
+          -35.063671875,
+          -11.827343750000011
+        ]
+      }
+    },
+    "endgame/abs40k_ge300": {
+      "games": 156,
+      "40000": {
+        "MAE_cp": 110.65384615384616,
+        "median_cp": 68.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 42
+      },
+      "80000": {
+        "MAE_cp": 79.43589743589743,
+        "median_cp": 47.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 35
+      },
+      "160000": {
+        "MAE_cp": 47.41025641025641,
+        "median_cp": 26.0,
+        "sign_conflict": 0,
+        "bestmove_disagreement": 22
+      },
+      "80000-40000": {
+        "paired_delta_cp": -31.21794871794872,
+        "paired95": [
+          -46.94919871794872,
+          -19.21153846153846
+        ]
+      },
+      "160000-80000": {
+        "paired_delta_cp": -32.02564102564103,
+        "paired95": [
+          -46.03269230769231,
+          -20.74342948717949
+        ]
+      },
+      "160000-40000": {
+        "paired_delta_cp": -63.243589743589745,
+        "paired95": [
+          -83.57708333333333,
+          -45.627564102564115
+        ]
+      }
+    }
+  },
+  "actual_new_telemetry": {
+    "80000": {
+      "nodes": 100000000,
+      "elapsed_s": 12.811441950001608,
+      "sha256": "47d97cf0cc1849fc76782598a9fc4267ebcd0b2134ca6468d2c455da1b6cd50d"
+    },
+    "400000": {
+      "nodes": 500000000,
+      "elapsed_s": 83.06239106700014,
+      "sha256": "dde304c5c5610575174493673a75682be925775cc3c5540a5277e52c4208e30e"
+    }
+  },
+  "note": "1250 prior devval rows, NOT new independent holdout; no use in training or external matches. 400k same Gen13 reference is correlated, not chess truth or Elo. Phase/score subgroups exploratory; no label gating changes."
+}

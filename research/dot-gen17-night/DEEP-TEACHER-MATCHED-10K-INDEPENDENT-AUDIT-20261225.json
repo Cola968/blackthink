@@ -1,0 +1,19 @@
+{
+  "status": "TECHNICAL_MATCHED_SOURCE_AND_DEEP_REPLAY_PASS_NO_TRAINING",
+  "source_report_sha256": "9befff9cda81fe238ccc572dfad5d827f15dce3724027232c5abd3fc57697d0c",
+  "rows_frozen": 10000,
+  "source_rows_byte_identity_and_replayed_games": 10000,
+  "exact_40k_original_parity": 10000,
+  "exact_matching_filters": 9758,
+  "rejects": {
+    "mate_extreme_or_incomplete": 240,
+    "nonexact_nodes": 2
+  },
+  "fresh_independent_160k_exact_replay": 128,
+  "matched_split_counts": {
+    "train_candidate": 8542,
+    "devval": 1216
+  },
+  "training_authorized": false,
+  "note": "Known gates only, latest external/Claude/local/crosscloud not cleared. Same positions twice, no additional unique positions."
+}

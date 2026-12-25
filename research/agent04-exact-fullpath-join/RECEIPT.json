@@ -1,0 +1,52 @@
+{
+  "actual_candidate_generation": false,
+  "actual_full_memory_or_throughput_measured": false,
+  "actual_historical_replay": false,
+  "actual_metadata_only": {
+    "all_report_config_max_plies_300": true,
+    "claimed_attempts": 528440,
+    "claimed_complete": 184819,
+    "complete_files": 432,
+    "jobs_files": 432,
+    "max_attempts_per_shard": 2400,
+    "shards": 432,
+    "worker_files": 3198
+  },
+  "actual_source_authorized": false,
+  "actual_synthetic": {
+    "blocked": [
+      0,
+      3,
+      5
+    ],
+    "canonical_key_and_sha_parity": 7712,
+    "first_late_candidate_ply": 15,
+    "native_candidate_games": 18,
+    "native_historical_rows": 7,
+    "native_negative": 4,
+    "synthetic_native_plies": 19968,
+    "synthetic_native_plies_per_second": 1142164,
+    "synthetic_native_wall_seconds": 0.0175,
+    "wrapper_negative": 10,
+    "wrapper_positive": 1
+  },
+  "baseline_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "canonical_key_source_sha256": "367b0951f4a51b54b1028bb0c28da6ae2a82f35ad8b22ecf34a74984c6f829b2",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "flags": "-std=c++20 -O2 -mavx2 -mbmi2",
+  "global_historical_clearance": false,
+  "labels_authorized": false,
+  "schema": "AG04_EXACT_PATH_JOIN_SYNTHETIC_RECEIPT_V1",
+  "sha256": {
+    "README.md": "f701ad6fed201b7aea08e35cb34e554174e608c05dae422b8b882b76e3d932bb",
+    "build_light.sh": "98b77ef77c018dedc71d4b9a1a132602b601b650d252b706a79bd1b9705538aa",
+    "native.log": "a83a32f59b0947b94de4a2f0901a0a8c62026aba0025cde577530975feca8494",
+    "pathjoin": "eaa5f21a652f68bdb4def03a3abf7b12ae5c31975c8e99647a283231585cd13b",
+    "pathjoin.cpp": "ac70f2327d4f8f7e9ba451809ce897f393270ea1c2577beba3cd562af03ee190",
+    "pathjoin_stream.py": "ece79601539b1de3ef073464089984f92ee44bcbe4d266d2115a81a63b5a0f45",
+    "stream.log": "2c731489f8cbacdde0a334b05d2d577a074ad0184813e55b21faa07dd1a504bc",
+    "test_native.py": "de080dc26d19f9c02affb7b91889a950db4e73991ee82a5577adad2123de63d2",
+    "test_stream.py": "e75aa3093c527e050c9cb46ac2e1ff335f6877407226d64b935bdc9b6b3a86f0"
+  },
+  "training_authorized": false
+}

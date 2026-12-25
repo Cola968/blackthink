@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 134,
-  "updated_utc": "2026-12-25T21:48:12.041597+00:00",
+  "revision": 135,
+  "updated_utc": "2026-12-25T21:51:25.188255+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3906,7 +3906,7 @@
       "owner": "Ram/BT-AG01",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Owner #8076401161 matched teacher with actual proxy improvement E093. Exact independently verified E095 paired packs11392 train/2876 dev,716 fixed dev proxy, same IDs/order/non-score bytes, fresh seed79/83 both 20k controls and 40k candidates,720? actual712 steps/91136 exposures each, same original Gen13 init/cosine3e-5/QAT/WDL0/AdamW. Fixed four arms S79-20,S79-40,S83-20,S83-40 sequential, separate train/export leases, final full optimizer only, no old E090 reuse, no prior deletion. Full all-four storage threshold3116433408; actual recheck remaining each arm; both 40k vs matched20k AND Gen13 dev gates required before games. No Elo/Champion."
       },
@@ -3914,14 +3914,40 @@
       "budget_eur": 0,
       "data_gate": "Separate research-only matched joint admission c42ebc4e..., no historical/production/Champion clearance",
       "run_id": "DOT-E096-V3-MATCHED20K40K-20261225T2147Z",
-      "last_progress_utc": "2026-12-25T21:48:12.041597+00:00",
+      "last_progress_utc": "2026-12-25T21:51:25.188255+00:00",
       "checkpoints": [
-        "Actual separate independent joint affirmative AG07 and exact root admission c42ebc4eac2e7db769005dfc537849d0a53d3e7f60df9143a1822c502bebd412, free3215884288. Actual sequential root launch session45112, first S79-20000 train started21:47:51Z exact init864a4da... observed. 712 steps each, four separate train/export leases. ACTUAL-MATCHED-FOUR-RUN.log. No completed arm yet."
+        "Actual separate independent joint affirmative AG07 and exact root admission c42ebc4eac2e7db769005dfc537849d0a53d3e7f60df9143a1822c502bebd412, free3215884288. Actual sequential root launch session45112, first S79-20000 train started21:47:51Z exact init864a4da... observed. 712 steps each, four separate train/export leases. ACTUAL-MATCHED-FOUR-RUN.log. No completed arm yet.",
+        "Actual sequential four train/export session45112 exit0 21:50:18Z. Each712 optimizer steps/91136 exposures, total2848/364544, exact same matched pack/order/fixed recipe. 79-20 BNN8526ecd1869911d5c4039f2ae25ba9a66a8295bead02bc08cf99da1a40f2249d; 79-40 BNN90d50e7417258575a8829e95e884e9be28db3dfc99a9a1fdb1cc3058da7ca9ba; 83-20 BNN7ab5d359d7bde209fd92f8d97242768fec044ca087a07b0549b615569edc7efd; 83-40 BNNbf98ab203de606624d9ac34b9f63abf8c4027dda6ebe89dab4bc25c0389571a8. Full2876 Dev Q3 max.999403/1.000034/.999491/.999573cp, C++16/16 exact each; full final optimizer checkpoints retained, no games."
       ],
       "result_evidence": [
-        "Actual joint admission, independent receipt and per-arm logs; outcome pending."
+        "Actual joint admission, independent receipt and per-arm logs; outcome pending.",
+        "4 actual final export receipts 4ac881a1...,088e06f5...,8030df32...,e6697057... ."
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual write_stdin45112 exit0 and shell ACTUAL_MATCHED_FOUR_EXIT0 21:50:18Z. No training active. Separate dev gate.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-097",
+      "task": "Actual controlled 716 development proxy both contrasts and both seeds",
+      "owner": "Ram/BT-AG01",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "scope": "Predetermined fixed immutable716 reference development only; both seed candidates vs fresh same matched20k control AND original Gen13, each raw MAE<=-1cp, eval change>=10%/1cp, pooled paired upper95<0 both. No match/TC unless all gates pass."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Correlated development proxy reused in teacher quality choice, no independent Elo/Champion",
+      "run_id": "DOT-E097-MATCHED-DEV-20261225T2150Z",
+      "last_progress_utc": "2026-12-25T21:51:25.188255+00:00",
+      "checkpoints": [
+        "Actual independent lease dev script session38881 exit0. Overall false: vs fresh20k seed79 −.122905cp, seed83 −.114525cp, pooled95 [−.498603,+.273045]; vs Gen13 +2.530726/+2.5cp, pooled95 [−.363827,+5.325419]. Both contrasts both seeds fail; no matches or panel generation, no threshold change."
+      ],
+      "result_evidence": [
+        "Actual ACTUAL-MATCHED-DEV-RESULT.json; static conditional match code private6921c151... not executed."
+      ],
+      "stop_evidence": "Actual exit0 dev gate FAIL, no matches or additional training. Artifacts retained.",
       "private_only": true
     }
   ]

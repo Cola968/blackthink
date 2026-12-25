@@ -63,7 +63,10 @@ def stratum(row, b):
              legal_ep=b.has_legal_en_passant(), any_castle_right=bool(b.castling_rights),
              legal_castle=any(b.is_castling(m) for m in legal),
              repetition2=b.is_repetition(2), halfmove50=b.halfmove_clock>=50,
-             legal_moves_le8=len(legal)<=8)
+             legal_moves_le8=len(legal)<=8,
+             pawn_endgame=not any(b.pieces(p,c) for p in (chess.KNIGHT,chess.BISHOP,chess.ROOK,chess.QUEEN) for c in (chess.WHITE,chess.BLACK)),
+             rook_endgame=bool(b.pieces(chess.ROOK,chess.WHITE) and b.pieces(chess.ROOK,chess.BLACK)) and not any(b.pieces(p,c) for p in (chess.KNIGHT,chess.BISHOP,chess.QUEEN) for c in (chess.WHITE,chess.BLACK)),
+             passed_pawn=any(all(not (abs(chess.square_file(x)-chess.square_file(y))<=1 and ((chess.square_rank(y)>chess.square_rank(x)) if c else (chess.square_rank(y)<chess.square_rank(x)))) for y in b.pieces(chess.PAWN,not c)) for c in (chess.WHITE,chess.BLACK) for x in b.pieces(chess.PAWN,c)))
     # Label-dependent attributes are diagnostic ONLY; not selection/holdout criteria.
     m20=chess.Move.from_uci(row["best20000"]); m80=chess.Move.from_uci(row["best80000"])
     r.update(bestmove_changed=m20!=m80, abs_label_delta100=abs(row["label20000"]-row["label80000"])>=100,

@@ -78,4 +78,22 @@ class Test(unittest.TestCase):
   ck('job','REPLAY_REQUIRED');ck('report','SUPPORT_METADATA');ck('other.pgn','PREFIX_PROOF_REQUIRED')
   for name,role in [('job','SUPPORT_METADATA'),('job','ALIAS_PROOF_REQUIRED'),('report','REPLAY_REQUIRED'),('other.pgn','SUPPORT_METADATA')]:
    with self.assertRaises(ValueError):ck(name,role)
+ def test_broad_discovery_and_own_output_exclusion(self):
+  with tempfile.TemporaryDirectory()as d:
+   root=pathlib.Path(d);a=root/'gen17-extra';a.mkdir();(a/'archive.zip').write_bytes(b'fake');(a/'positions.json').write_bytes(b'{}');(a/'notes.txt').write_bytes(b'not candidate')
+   own=root/q.OUT;own.mkdir(parents=True);(own/'RAW-000000.json.gz').write_bytes(b'own source')
+   self.assertEqual(q.broad_discover(root,set()),{'gen17-extra/archive.zip','gen17-extra/positions.json'})
+ def test_broad_role_explicit_replay_and_typed_evidence(self):
+  with tempfile.TemporaryDirectory()as d:
+   root=pathlib.Path(d);f=root/'proof';source=root/'source';source.write_bytes(b'abc');h=q.sha(source);cls={'source':dict(role='NON_CHESS_METADATA',scope=None,sha256=h,bytes=3,reason='synth')}
+   review=dict(broad_metadata_floor_sha256=q.BROAD_METADATA_SHA,role_delta_sha256=q.BROAD_ROLE_DELTA_SHA,broad_candidate_paths_sha256=q.BROAD_PATHS_SHA,broad_metadata_roles_reviewed=True,role_reclassification_proofs={})
+   with self.assertRaises(ValueError):q.broad_role_evidence(root,review,cls,{'source':'REPLAY_REQUIRED'},set())
+   with self.assertRaises(ValueError):q.broad_role_evidence(root,review,cls,{'source':'PREFIX_PROOF_REQUIRED'},set())
+   doc=dict(schema='AG07_QUARANTINE_ROLE_PROOF_V1',agent='AG07',source_run=q.RUN,path='source',actual_file_sha256=h,actual_file_bytes=3,proposed_role='REVIEW_REQUIRED',final_role='NON_CHESS_METADATA',reason='synthetic role fixture only',substantive_schema_or_provenance_reviewed=True,underlying_path_references_or_unknowns_retained=True,global_historical_clearance=False,schema_summary='synthetic',evidence=[dict(path='source',sha256=h,bytes=3,relation='TYPED_SCHEMA_EVIDENCE')],unknown_path_gaps=[])
+   def put(x):
+    f.write_bytes(q.canon(x)+b'\n');review['role_reclassification_proofs']={'source':dict(path='proof',sha256=q.sha(f),bytes=f.stat().st_size)}
+   put(doc);q.broad_role_evidence(root,review,cls,{'source':'REVIEW_REQUIRED'},set())
+   for bad in (dict(doc,evidence=[],unknown_path_gaps=['unknown']),dict(doc,evidence=[dict(doc['evidence'][0],sha256='0'*64)]),dict(doc,schema_summary='')):
+    put(bad)
+    with self.assertRaises(ValueError):q.broad_role_evidence(root,review,cls,{'source':'REVIEW_REQUIRED'},set())
 if __name__=='__main__':unittest.main(verbosity=2)

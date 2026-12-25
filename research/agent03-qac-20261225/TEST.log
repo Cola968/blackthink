@@ -1,0 +1,3 @@
+PASS 36809 synthetic checks; four contexts, pinned geometry, blockers, index bijection, bounded updates, default-off
+PASS search.cpp and uci.cpp syntax-only (diagnostic define)
+PASS search.cpp and uci.cpp syntax-only (ordinary release source)

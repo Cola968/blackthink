@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 123,
-  "updated_utc": "2026-12-25T20:53:34.579410+00:00",
+  "revision": 124,
+  "updated_utc": "2026-12-25T20:56:58.813021+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3527,7 +3527,7 @@
       "owner": "Ram/BT-AG07",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Root actual read-only audit exact R2 plus verify-only fix c2e099a3->90fa2c20; independent AG07 implementation compares canonical/path sets/array membership, complete proof and actual receipt required; no source games/labels/old E077 reuse. Owner overnight #8075735668 distinct normal and rare streams. Exclusive data lease after proof and V3 review. Known PC historical gaps still blocked."
       },
@@ -3535,16 +3535,17 @@
       "budget_eur": 0,
       "data_gate": "Actual source proof only; no label/research release until source+independent gate, no historical/Champion",
       "run_id": "DOT-E081-R2-REFREEZE-20261225T2046Z",
-      "last_progress_utc": "2026-12-25T20:53:34.579410+00:00",
+      "last_progress_utc": "2026-12-25T20:56:58.813021+00:00",
       "checkpoints": [
         "Root actual session26264 since20:46:59Z exact R2 review SHA24205ff7e6821bf5fa3ae397a601b6ab93d639ba07a1e6075401d34182be4b0c; corrected verify-only private97a513ae1e6ac8b44b3874eb4528b2eb07fa5cc7 readback exact90fa2c20. Independent AG07 own actual session33222, 500 canonical parity checks, at20:49Z 21743 games2703815 plies. Proof pending. AG05 V3 wrapper private86bd1ec25b4ceb511bd9d1704dd956c50e5ff17f (3/3 tests), static review pass conditional actual proof; no generation.",
-        "Independent actual full R2 audit exit0,304 exact refs,21743 games2703815 legal plies,646564 prior/1476154 test,17039141 whole u64,19589882 known union,500/500 canonical parity. Independent proof SHA8081faba1c9adfeb0ce5ba809b6a1ce657ca947e57bf87a6173399cda29d862a; root original actual session still active 20:53Z, no release until matching full proof. V3 separate parallel fixture 8 games/599 legal plies/1413543 nodes each actual non-timing parity; 559 canonical paths excluded in exact updated parallel driver SHA699c0d26..., independent static review pending. E045 0 released."
+        "Independent actual full R2 audit exit0,304 exact refs,21743 games2703815 legal plies,646564 prior/1476154 test,17039141 whole u64,19589882 known union,500/500 canonical parity. Independent proof SHA8081faba1c9adfeb0ce5ba809b6a1ce657ca947e57bf87a6173399cda29d862a; root original actual session still active 20:53Z, no release until matching full proof. V3 separate parallel fixture 8 games/599 legal plies/1413543 nodes each actual non-timing parity; 559 canonical paths excluded in exact updated parallel driver SHA699c0d26..., independent static review pending. E045 0 released.",
+        "Actual root separate original audit session26264 exit0 20:56:44Z, exact full proof object and SHA8081faba1... matches independently calculated 304/304 sources,21743 games2703815 plies,646564 prior/1476154 test keys,17039141 whole u64,19589882 known. Root file SHAfe4d133c95f9450cd129d138087ae73047f529b451ee2bef8b522d71d31e8199, AG07 independent receipt SHA76501db6f29db31b24a5f30bb4cad815b386e208b8847a3cc735d22478f4b148. Actual independent final V3 parallel static receipt SHA8ad3f72072566513d0d7808b4780c98106ff97b569ff3b6a570ecd803f16f1bb; 607/607 fixture path digests each arm,559 unique excluded."
       ],
       "result_evidence": [
         "Root pending R2-REFREEZE-PROOF.json, independent pending proof; E045 separate audit 0 released due unresolved membership and historic missing refs.",
         "V3 private b472cb2f05da3189297376ba559c2cd5c20ac43e; label chain af53e944...; H512 first-charge ca64cb57...; E045 actual aggregate c58465b3..."
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Root original audit exit0 and independent conditional writer exit0; full proof MATCH, no games in audit, exclusive lease released for V3 source only.",
       "private_only": true
     },
     {
@@ -3571,6 +3572,30 @@
         "Private actual receipt cf36ea41b5377d7f9ac788392ebd210ee5aabe3d byte readback a8998e013a74e8dca95179bc5b657a53aeda703d"
       ],
       "stop_evidence": "Actual exact PGID2335 and PIDs2324/2335/2336/3170 gone20:51:56Z, Git clean, provider refresh explicitly Codespace stopped, net$0 with hard$0 usage blocked. No retry tonight.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-083",
+      "task": "V3 NORMAL source-only fresh 12k/3k four-worker actual gated execution",
+      "owner": "Ram/BT-AG05",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Owner overnight #8075735668. Independently exact full R2 proof and AG07 final parallel review, exact V3 updated driver699c0d26..., technical path manifest cb7652a9... 559 keys all excluded. New normal 18k attempts seed2600450000+, holdout2600440000+, full legal histories strict historical/current whole-game path exclusions, 12k train/3k dev phase/STM exact, rare counts observation only separate specialist later; four workers 1CPU each, 32-game immutable contiguous batches, wall3600s source phase and total wrapper timeout5400, full proof recomputed before generation. Physical floor3042115584+8MiB, 48MiB source cap. No labels/training/release until actual independent source verification."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Fresh source-only, E077/E045 old quarantine blocked, no labels/train/Champion",
+      "run_id": "DOT-E083-V3-NORMAL-PAR4-20261225T2055Z",
+      "last_progress_utc": "2026-12-25T20:56:58.813021+00:00",
+      "checkpoints": [
+        "Actual root independent matching full proof complete20:56:44Z. Conditional guard exact GATE_PASS20:56:47.744256Z, session99260, actual free3555913728B, ACTUAL-NORMAL-LAUNCH.json and ACTUAL-NORMAL-RUN.log. Execute started exact driver; initial full proof recomputation now, no actual source games yet."
+      ],
+      "result_evidence": [
+        "Root proof fe4d133c...; independent receipt76501db6...; V3 static review8ad3f720...; driver699c0d26...; technical SHA cb7652a9...; local actual logs."
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

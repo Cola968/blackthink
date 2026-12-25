@@ -1,0 +1,79 @@
+{
+ "engine": "$ENGINE",
+ "options": [
+  "PawnHist=1",
+  "ContHist=1",
+  "CaptHist=1",
+  "BadCaptOrder=2",
+  "IIR=1",
+  "TTEval=2",
+  "Razor=1",
+  "LmrAdapt=1",
+  "LmrHist=1",
+  "HistPrune=1",
+  "FutLmr=1"
+ ],
+ "validation": "$G17/elite/t/val20k.btd",
+ "holdout": "$HOLDOUT",
+ "defaults": {
+  "waive": [
+   "scores"
+  ],
+  "seeds": [
+   1,
+   2
+  ],
+  "arch": 2,
+  "init": "gen13",
+  "visits": 800000,
+  "batch": 4096,
+  "lr": 5e-05,
+  "extra": [
+   "--save-every-epoch"
+  ]
+ },
+ "arms": {
+  "control": {
+   "sources": [
+    [
+     "/tmp/claude-0/s/641662051033/scratchpad/gen17/elite/hard/sel/control.btd",
+     97872
+    ]
+   ]
+  },
+  "mix": {
+   "sources": [
+    [
+     "/tmp/claude-0/s/641662051033/scratchpad/gen17/elite/hard/sel/rep.btd",
+     68510
+    ],
+    [
+     "/tmp/claude-0/s/641662051033/scratchpad/gen17/elite/hard/sel/hard.btd",
+     19574
+    ],
+    [
+     "/tmp/claude-0/s/641662051033/scratchpad/gen17/elite/hard/sel/endgame.btd",
+     9787
+    ]
+   ]
+  }
+ },
+ "matches": [
+  [
+   "mix",
+   "control",
+   {
+    "nodes": 5000,
+    "pairs": 786
+   }
+  ],
+  [
+   "control",
+   "gen13",
+   {
+    "nodes": 5000,
+    "pairs": 786
+   }
+  ]
+ ]
+}

@@ -1,0 +1,86 @@
+{
+  "combined": {
+    "deep20-vs-gen13-5000": {
+      "8ply_opening_clusters": 779,
+      "opening_cluster95_elo": [
+        -6.2447008655944565,
+        17.632202166019635
+      ],
+      "pairs": 779,
+      "reused_clusters": 0
+    },
+    "deep80-vs-deep20-5000": {
+      "8ply_opening_clusters": 786,
+      "opening_cluster95_elo": [
+        -7.294566763764837,
+        15.924221659340155
+      ],
+      "pairs": 786,
+      "reused_clusters": 0
+    },
+    "deep80-vs-gen13-5000": {
+      "8ply_opening_clusters": 779,
+      "opening_cluster95_elo": [
+        4.683305003419643,
+        27.486324947783945
+      ],
+      "pairs": 779,
+      "reused_clusters": 0
+    }
+  },
+  "files": {
+    "deep20-vs-gen13-5000-s1.pgn.gz": {
+      "checkmate": 387,
+      "fifty_claimable_next": 17,
+      "fifty_moves": 17,
+      "insufficient_material": 36,
+      "repetition_claimable_next": 346,
+      "threefold_repetition": 346
+    },
+    "deep20-vs-gen13-5000-s2.pgn.gz": {
+      "checkmate": 389,
+      "fifty_claimable_next": 9,
+      "fifty_moves": 9,
+      "insufficient_material": 30,
+      "repetition_claimable_next": 344,
+      "threefold_repetition": 344
+    },
+    "deep80-vs-deep20-5000-s1.pgn.gz": {
+      "checkmate": 364,
+      "fifty_claimable_next": 9,
+      "fifty_moves": 9,
+      "insufficient_material": 49,
+      "repetition_claimable_next": 378,
+      "threefold_repetition": 378
+    },
+    "deep80-vs-deep20-5000-s2.pgn.gz": {
+      "checkmate": 369,
+      "fifty_claimable_next": 11,
+      "fifty_moves": 11,
+      "insufficient_material": 35,
+      "repetition_claimable_next": 356,
+      "stalemate": 1,
+      "threefold_repetition": 356
+    },
+    "deep80-vs-gen13-5000-s1.pgn.gz": {
+      "checkmate": 395,
+      "fifty_claimable_next": 16,
+      "fifty_moves": 16,
+      "insufficient_material": 27,
+      "repetition_claimable_next": 348,
+      "threefold_repetition": 348
+    },
+    "deep80-vs-gen13-5000-s2.pgn.gz": {
+      "checkmate": 367,
+      "fifty_claimable_next": 15,
+      "fifty_moves": 15,
+      "insufficient_material": 37,
+      "repetition_claimable_next": 352,
+      "stalemate": 1,
+      "threefold_repetition": 352
+    }
+  },
+  "note": "Claimable-next draws separated from realized termination; 8-ply cluster is a conservative inferred opening prefix, not authoritative opening-book ID.",
+  "status": "TECHNICAL_READONLY_PGN_TERMINATION_AUDIT",
+  "training_authorized": false
+}

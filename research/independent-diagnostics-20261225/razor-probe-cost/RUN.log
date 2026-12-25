@@ -1,0 +1,1 @@
+{'scope': '24 technical position cost screen; counter-only, no search algorithm change or timing claim', 'totals': {'nodes': 4800000, 'tt_probes': 4798888, 'q_probes': 2106334, 'razor_calls': 84233, 'razor_q_probes': 84233, 'razor_q_hits': 15032}, 'avoided_probe_share': 0.017552608020858167, 'optimistic_profile_cpu_fraction': 0.00522365614700739}

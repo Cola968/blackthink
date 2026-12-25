@@ -1,0 +1,279 @@
+{
+  "scope": "24 technical position cost screen; counter-only, no search algorithm change or timing claim",
+  "rows": [
+    {
+      "id": 65,
+      "phase": "opening",
+      "nodes": 200000,
+      "tt_probes": 199971,
+      "q_probes": 106975,
+      "razor_calls": 2547,
+      "razor_q_probes": 2547,
+      "razor_q_hits": 245,
+      "parity": true
+    },
+    {
+      "id": 70,
+      "phase": "opening",
+      "nodes": 200000,
+      "tt_probes": 199994,
+      "q_probes": 107496,
+      "razor_calls": 2489,
+      "razor_q_probes": 2489,
+      "razor_q_hits": 504,
+      "parity": true
+    },
+    {
+      "id": 76,
+      "phase": "opening",
+      "nodes": 200000,
+      "tt_probes": 199998,
+      "q_probes": 117020,
+      "razor_calls": 3572,
+      "razor_q_probes": 3572,
+      "razor_q_hits": 1050,
+      "parity": true
+    },
+    {
+      "id": 79,
+      "phase": "opening",
+      "nodes": 200000,
+      "tt_probes": 199953,
+      "q_probes": 113363,
+      "razor_calls": 2706,
+      "razor_q_probes": 2706,
+      "razor_q_hits": 156,
+      "parity": true
+    },
+    {
+      "id": 88,
+      "phase": "opening",
+      "nodes": 200000,
+      "tt_probes": 199992,
+      "q_probes": 139723,
+      "razor_calls": 2955,
+      "razor_q_probes": 2955,
+      "razor_q_hits": 476,
+      "parity": true
+    },
+    {
+      "id": 92,
+      "phase": "opening",
+      "nodes": 200000,
+      "tt_probes": 199994,
+      "q_probes": 112944,
+      "razor_calls": 3403,
+      "razor_q_probes": 3403,
+      "razor_q_hits": 497,
+      "parity": true
+    },
+    {
+      "id": 95,
+      "phase": "opening",
+      "nodes": 200000,
+      "tt_probes": 199806,
+      "q_probes": 98739,
+      "razor_calls": 3900,
+      "razor_q_probes": 3900,
+      "razor_q_hits": 443,
+      "parity": true
+    },
+    {
+      "id": 97,
+      "phase": "opening",
+      "nodes": 200000,
+      "tt_probes": 199991,
+      "q_probes": 110661,
+      "razor_calls": 2607,
+      "razor_q_probes": 2607,
+      "razor_q_hits": 428,
+      "parity": true
+    },
+    {
+      "id": 25,
+      "phase": "mid",
+      "nodes": 200000,
+      "tt_probes": 199994,
+      "q_probes": 86849,
+      "razor_calls": 4972,
+      "razor_q_probes": 4972,
+      "razor_q_hits": 633,
+      "parity": true
+    },
+    {
+      "id": 28,
+      "phase": "mid",
+      "nodes": 200000,
+      "tt_probes": 199994,
+      "q_probes": 74163,
+      "razor_calls": 4406,
+      "razor_q_probes": 4406,
+      "razor_q_hits": 803,
+      "parity": true
+    },
+    {
+      "id": 32,
+      "phase": "mid",
+      "nodes": 200000,
+      "tt_probes": 199870,
+      "q_probes": 79155,
+      "razor_calls": 5895,
+      "razor_q_probes": 5895,
+      "razor_q_hits": 1372,
+      "parity": true
+    },
+    {
+      "id": 37,
+      "phase": "mid",
+      "nodes": 200000,
+      "tt_probes": 199847,
+      "q_probes": 72731,
+      "razor_calls": 5087,
+      "razor_q_probes": 5087,
+      "razor_q_hits": 736,
+      "parity": true
+    },
+    {
+      "id": 39,
+      "phase": "mid",
+      "nodes": 200000,
+      "tt_probes": 199972,
+      "q_probes": 101655,
+      "razor_calls": 4896,
+      "razor_q_probes": 4896,
+      "razor_q_hits": 680,
+      "parity": true
+    },
+    {
+      "id": 42,
+      "phase": "mid",
+      "nodes": 200000,
+      "tt_probes": 199967,
+      "q_probes": 94427,
+      "razor_calls": 5222,
+      "razor_q_probes": 5222,
+      "razor_q_hits": 838,
+      "parity": true
+    },
+    {
+      "id": 43,
+      "phase": "mid",
+      "nodes": 200000,
+      "tt_probes": 199917,
+      "q_probes": 85153,
+      "razor_calls": 5039,
+      "razor_q_probes": 5039,
+      "razor_q_hits": 1011,
+      "parity": true
+    },
+    {
+      "id": 44,
+      "phase": "mid",
+      "nodes": 200000,
+      "tt_probes": 199930,
+      "q_probes": 92032,
+      "razor_calls": 4735,
+      "razor_q_probes": 4735,
+      "razor_q_hits": 729,
+      "parity": true
+    },
+    {
+      "id": 29,
+      "phase": "end",
+      "nodes": 200000,
+      "tt_probes": 199998,
+      "q_probes": 60297,
+      "razor_calls": 4018,
+      "razor_q_probes": 4018,
+      "razor_q_hits": 808,
+      "parity": true
+    },
+    {
+      "id": 30,
+      "phase": "end",
+      "nodes": 200000,
+      "tt_probes": 199999,
+      "q_probes": 60888,
+      "razor_calls": 1947,
+      "razor_q_probes": 1947,
+      "razor_q_hits": 329,
+      "parity": true
+    },
+    {
+      "id": 33,
+      "phase": "end",
+      "nodes": 200000,
+      "tt_probes": 199999,
+      "q_probes": 58562,
+      "razor_calls": 1501,
+      "razor_q_probes": 1501,
+      "razor_q_hits": 342,
+      "parity": true
+    },
+    {
+      "id": 34,
+      "phase": "end",
+      "nodes": 200000,
+      "tt_probes": 199784,
+      "q_probes": 73450,
+      "razor_calls": 1507,
+      "razor_q_probes": 1507,
+      "razor_q_hits": 466,
+      "parity": true
+    },
+    {
+      "id": 35,
+      "phase": "end",
+      "nodes": 200000,
+      "tt_probes": 199989,
+      "q_probes": 100326,
+      "razor_calls": 1862,
+      "razor_q_probes": 1862,
+      "razor_q_hits": 240,
+      "parity": true
+    },
+    {
+      "id": 36,
+      "phase": "end",
+      "nodes": 200000,
+      "tt_probes": 199967,
+      "q_probes": 96073,
+      "razor_calls": 1910,
+      "razor_q_probes": 1910,
+      "razor_q_hits": 588,
+      "parity": true
+    },
+    {
+      "id": 47,
+      "phase": "end",
+      "nodes": 200000,
+      "tt_probes": 199994,
+      "q_probes": 37698,
+      "razor_calls": 4846,
+      "razor_q_probes": 4846,
+      "razor_q_hits": 1145,
+      "parity": true
+    },
+    {
+      "id": 49,
+      "phase": "end",
+      "nodes": 200000,
+      "tt_probes": 199968,
+      "q_probes": 25954,
+      "razor_calls": 2211,
+      "razor_q_probes": 2211,
+      "razor_q_hits": 513,
+      "parity": true
+    }
+  ],
+  "totals": {
+    "nodes": 4800000,
+    "tt_probes": 4798888,
+    "q_probes": 2106334,
+    "razor_calls": 84233,
+    "razor_q_probes": 84233,
+    "razor_q_hits": 15032
+  },
+  "avoided_probe_share": 0.017552608020858167,
+  "optimistic_profile_cpu_fraction": 0.00522365614700739
+}

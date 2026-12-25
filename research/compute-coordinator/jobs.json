@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 68,
-  "updated_utc": "2026-12-25T17:03:00Z",
+  "revision": 69,
+  "updated_utc": "2026-12-25T17:05:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1839,7 +1839,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "hypothesis": "E028 exact zero functional output-matrix movement in six LR exports; determine whether output coordinate continuous surrogate gradient signal is stable across disjoint existing technical cohorts and raw40k vs existing normalized40k vs own800k teacher, without updating weights, optimizing or estimating AdamW dynamics.",
@@ -1849,9 +1849,66 @@
       "budget_eur": 0,
       "data_gate": "Existing own technical diagnostic data only no training/optimization/labels or new BNN",
       "run_id": "DOT-E029-20261225T1703Z",
-      "last_progress_utc": "2026-12-25T17:03:00Z",
+      "last_progress_utc": "2026-12-25T17:05:30Z",
       "checkpoints": [
-        "E028 terminal; new derivative diagnostic read-only script syntax pass, actual execution next; distinct from prior per-position logit derivative."
+        "E028 terminal; new derivative diagnostic read-only script syntax pass, actual execution next; distinct from prior per-position logit derivative.",
+        "Actual read-only output-coordinate derivative on 512+700 common exact nonmate technical FENs. Median across eight buckets old-new cosine raw40k .3833, affine40k .0821, deep800k .1871; top103 direction75.73/57.77/67.48%. Old raw40k vs new deep800k cosine .2430, affine .0420; deep buckets0,6,7 stable top sign,1,5 poor. Nominal SE screens descriptive not significance. No blind output LR increase, no training or new weights."
+      ],
+      "result_evidence": [
+        "fbcf8960d4e4e994bb565cde602957642e33fbbd (21/21 exact private blobs)",
+        "REPORT SHA256 05fe15a77f8a0336bce0872450f7e5a1a19017f1bfd35649dbf0d2f94688e94a",
+        "archive SHA256 4055ba013e0bac2f1a4504194c7daaaa5173b0a1d7a2b560092320a33b222b70"
+      ],
+      "stop_evidence": "Actual diagnose.py exited0; archive exact; no update/training.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-030",
+      "task": "Code-only optional output matrix LR contract after data gate",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "trainer_sha256": "9124618d4aef50fb2e74b1912df9ebd114775e4d8b9f0b0c3e5777fe6c6e9505",
+        "hypothesis": "E028 exact zero functional output matrix movement but E029 varying signal; isolate output matrix multiplier in matched post-gate QAT warmstart, default group/config unchanged, nondefault rejects conflicting warmstart options and incompatible optimizer resume.",
+        "screen": "Code-only patch to exact local copied trainer; 63 AST-isolated pure helper contract checks, patch dry-run/application and byte equality, no Torch available, no actual training or active trainer edit. Proposed 1 vs2 only after actual gate and synthetic AdamW integration parity."
+      },
+      "budget": "0 EUR pure code preparation",
+      "budget_eur": 0,
+      "data_gate": "No data/model/trainer execution, no training authorization",
+      "run_id": "DOT-E030-20261225T1704Z",
+      "last_progress_utc": "2026-12-25T17:05:30Z",
+      "checkpoints": [
+        "63 pure helper checks pass; no Torch import, no model construction, no training; same legacy LR and power check AST; patch copied source exact and readback. Actual Torch runtime remains untested."
+      ],
+      "result_evidence": [
+        "c7751a63a1d2965f12d7384d7486ebbb50e4d70e (6/6 exact private blobs)",
+        "patch SHA256 5041e77452ae87152a1c0bd36b07278f16436fec4ffe40ab187ebc44ce3614e0"
+      ],
+      "stop_evidence": "Pure contract process exit0; dry-run and exact patch copy checks exit0; code-only archive complete.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-031",
+      "task": "Independent exact own KBNK mate conversion diagnosis",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "E027 basic 3-piece all retained theoretical wins; harder bishop+knight mate needs precise cooperation and could exhibit actual conversion failures. Independently generated D4-symmetry-canonical full legal state retrograde DTM graph, no external TB.",
+        "screen": "Enumerate full canonical KBNK state graph, strong/weak legal moves including minor capture→draw, exact minimax recurrence all canonical states; 72 pre-seeded FEN balanced side to move and DTM thirds, independent python-chess legal move-set exact, actual own Gen13 10k/100k/400k search results, draw move/mate delay, no Elo/teacher training claim."
+      },
+      "budget": "0 EUR bounded technical endgame audit",
+      "budget_eur": 0,
+      "data_gate": "Self-generated unsealed theoretical technical FENs only, no training or new dataset labels",
+      "run_id": "DOT-E031-20261225T1705Z",
+      "last_progress_utc": "2026-12-25T17:05:30Z",
+      "checkpoints": [
+        "C++ independent state graph and probe script prepared syntax only; next actual build+retrograde+probe. Follow only after verified prior compute stopped."
       ],
       "result_evidence": [],
       "stop_evidence": null,

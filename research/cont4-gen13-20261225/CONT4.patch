@@ -1,0 +1,35 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -9,6 +9,11 @@
+ #include "see.hpp"
+ 
+ namespace bt {
++#ifndef BT_RESEARCH_CONT4_DIAG
++#define BT_RESEARCH_CONT4_DIAG 0
++#endif
++static constexpr bool cont4_diag=BT_RESEARCH_CONT4_DIAG!=0;
++thread_local std::uint64_t diag_cont4_probes=0,diag_cont4_nonzero=0,diag_cont4_updates=0;
+ 
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+@@ -95,7 +100,11 @@
+   int sum = 0;
+   for (int t = 0; t < (params.cont4 ? 3 : 2); ++t) {
+     int back = ply - (t == 2 ? 3 : t);  // stack index of the earlier move: ply (1 ply back), ply-1 (2 plies back), table 2: ply-3 (4 plies back)
+-    if (back >= 1 && stack_piece_[back] != NO_PIECE) sum += cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
++    if (back >= 1 && stack_piece_[back] != NO_PIECE) {
++      auto value=cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
++      if constexpr(cont4_diag) if(t==2){++diag_cont4_probes;if(value!=0)++diag_cont4_nonzero;}
++      sum += value;
++    }
+   }
+   return sum;
+ }
+@@ -105,6 +114,7 @@
+     int back = ply - (t == 2 ? 3 : t);
+     if (back < 1 || stack_piece_[back] == NO_PIECE) continue;
+     std::int16_t& h = cont_[cont_index(t, stack_piece_[back], stack_to_[back], piece, to)];
++    if constexpr(cont4_diag) if(t==2)++diag_cont4_updates;
+     int v = h;
+     v += bonus - v * std::abs(bonus) / HISTORY_MAX;
+     h = std::int16_t(v);

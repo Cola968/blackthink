@@ -1,0 +1,9 @@
+PASS test_perft
+PASS test_search
+PASS test_uci
+PASS test_n6_correctness
+PASS test_nnue_kb
+PASS test_nnue_mirror
+PASS test_tt_halfmove
+5cae1edc95d3e26b18fc24c6a82d93a1e14e910f334ce57662ac1298274f4d2e  build/blackthink
+8392aa90b9c82da80fbe015b6fb1192bc9f5b0b95c5b6e69ef80ae1bce75b4bf  build/paired

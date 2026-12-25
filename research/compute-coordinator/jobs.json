@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 99,
-  "updated_utc": "2026-12-25T18:54:32.709604+00:00",
+  "revision": 100,
+  "updated_utc": "2026-12-25T19:03:35.547958+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2841,7 +2841,7 @@
       "owner": "Ram",
       "machine": "GitHub Codespaces",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Existing private 2vCPU8GB, net0 verified; exact source39f631b and a0bddc20 repo package, bounded remote build, CTest, E051 SHA and UCI, test-only portability fixes if needed, stop."
       },
@@ -2849,14 +2849,17 @@
       "budget_eur": 0,
       "data_gate": "No raw datasets, no production changes",
       "run_id": "CS-HOME-E051-20261225T1850Z",
-      "last_progress_utc": "2026-12-25T18:54:32.709604+00:00",
+      "last_progress_utc": "2026-12-25T19:03:35.547958+00:00",
       "checkpoints": [
-        "Remote host codespaces-41ae6c PID2054 actual start, prior /tmp erased after stop, new exact commit fetch,4/4 E051 hash and UCI loaded/legal; pinned engine binary same7d8c4f5d..., comparison helper build & empty dry-run exit0. Full CMake original GCC13 test_futility_check private macro sstream compile fail; CTest active, python-chess SEE failure; bounded test-only fix requested after original results."
+        "Remote host codespaces-41ae6c PID2054 actual start, prior /tmp erased after stop, new exact commit fetch,4/4 E051 hash and UCI loaded/legal; pinned engine binary same7d8c4f5d..., comparison helper build & empty dry-run exit0. Full CMake original GCC13 test_futility_check private macro sstream compile fail; CTest active, python-chess SEE failure; bounded test-only fix requested after original results.",
+        "Original actual CTest registered12,5 PASS,1 SEE dependency FAIL,1 futility unbuilt Not Run,1 main NNUE timed out exit124 (four untouched); targeted test-only header patch GCC13 blob1015730d and temporary cached python-chess dependency, 6/6 PASS targeted, 11 distinct total, main NNUE timeout remains. Actual E051 exact restore4/4 UCI10k and home compare build empty dry run exit0. No production changes. Codespace GET Shutdown18:56:18Z, net0 posting lag."
       ],
       "result_evidence": [
-        "Remote direct observations delegated."
+        "Remote direct observations delegated.",
+        "cbdbe985120b7820b2518f04daf2fd48d905a639 Home Return remote receipt and test-only patch",
+        "#8074087187"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual remote STOP and Shutdown verified18:56:18Z.",
       "private_only": true
     },
     {
@@ -2865,7 +2868,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "scope": "Actual E030 pinned patch exact2d16cbc3...; CPU synthetic bot no project weights/data, default model optimizer config bit parity and group2 resume. Real isolated fresh E050 gate only, same20k pack/Gen13 init/3e-5 baseLR/batch128/16epochs, two seeds79/83, only output matrix w1\u00d72, compare exact 368-step E051 control and Gen13 on never-used E050 reserve 48/48 indices80..127/208..255 exclude all E050/E051 prior test paths. No new data or historical gate change."
       },
@@ -2873,15 +2876,100 @@
       "budget_eur": 0,
       "data_gate": "Exact fresh research gate, no historical/production/Champion claim",
       "run_id": "DOT-E058-OUTPUT-LR-20261225T1853Z",
-      "last_progress_utc": "2026-12-25T18:54:32.709604+00:00",
+      "last_progress_utc": "2026-12-25T19:03:35.547958+00:00",
       "checkpoints": [
         "Actual synthetic66192 exit0 default exact model/optimizer/config parity, grouped2 resume, ratio2; actual CPU training81408 exit0 both368 steps47104 exposures, actual w1 integer changed117/106 vs uniform0, FT35425/35209, actual Q3 and16/16 parity. Actual independent fixed-screen87917 started.",
-        "Initial fixed screen87917 exit1 BEFORE any worker, exact E051 local prior-key SHA matched but count assertion expected old pre-E050 366806 instead of expanded460362. Corrected count to >= prereg baseline while preserving exact SHA and actual expanded E050/E051 path exclusion. Resume new session10641; no duplicate game. Initial log preserved."
+        "Initial fixed screen87917 exit1 BEFORE any worker, exact E051 local prior-key SHA matched but count assertion expected old pre-E050 366806 instead of expanded460362. Corrected count to >= prereg baseline while preserving exact SHA and actual expanded E050/E051 path exclusion. Resume new session10641; no duplicate game. Initial log preserved.",
+        "Actual independent fixed screen10641 exit0,384 games,1,014,719,356 actual nodes,0 overrun. 192 per contrast unique48/48 seed starts. vs Gen13 raw49.22%, strict114 games50%; vs existing matched uniform raw49.48%, strict114 games46.05% (seed83 strict -32.67[-65.92,-10.86]). No credible improvement or time followup. Actual dev reference audit54436 exit0: vs uniform MAE changes\u22121.176[-2.497,.182],\u22121.187[-2.465,.083], static score diff 414/418 of493, mean absolute9.8/9.56cp. Actual output matrix changes not Elo. Local two BNNs and optimizer backup61544983B SHA c0c73dafbf1053fe230adbb38c8d6fa09b1fcde92cfb59f64254101a3385bce8 full readback; exact compact deltas restored SHA."
       ],
       "result_evidence": [
         "SYNTHETIC RECEIPT SHA5485e2418f68bc518363eb377afdbdad75d99bbb0a6b9e6d4df0116df862e93f",
         "RESULT SHA886b0fff55c2cbf6c81738eebcd933c221a90dd63b2a64efe765a42548117fd4",
-        "WEIGHT-DIFF SHA911aef4c1b800b6fc21fbc990f0451166e606946801a96054fd8518d06ee0ddb"
+        "WEIGHT-DIFF SHA911aef4c1b800b6fc21fbc990f0451166e606946801a96054fd8518d06ee0ddb",
+        "SCREEN SUMMARY SHA f3330e898ae0e5178f8cda9bebcdb2d5a9bfd294773f8b8680a9c654350401b5",
+        "a4214d305ec02d5465db1fe7e48c327420385881 29/29 exact",
+        "cbdbe985120b7820b2518f04daf2fd48d905a639 11/11 exact",
+        "#8074087187"
+      ],
+      "stop_evidence": "Actual training81408 and fixed10641 exit0; no timed confirmation of weak/negative result.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-059",
+      "task": "Current exact v3 A3 H768/H1024 local synthetic compatibility and neutral widen-init",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "source": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
+        "scope": "Code-only private source SHA verified, AVX2 direct build, purely synthetic H512 random and neutral A3 widen H768/H1024; both 32 steps, resume8, v3 export and16 C++ parity. No project data or model weights, no v2 old source engine fallback."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Synthetic only, no real candidate/strength/Champion",
+      "run_id": "DOT-E059-WIDE-V3-20261225T1858Z",
+      "last_progress_utc": "2026-12-25T19:03:35.547958+00:00",
+      "checkpoints": [
+        "Actual17887 exit0 engineSHAff341b49ecd0dc217660427c080728639f8fb0492476b67ce81de584886eb838; H5124steps synthetic; both neutral start16/16 exact integer and C++ parity; H768/1024 v3 arch3 feature3 32steps2048 synthetic exposures; Q3 max.979623/.979624 cp16/16 engine parity actual."
+      ],
+      "result_evidence": [
+        "a0a960e77a9c6111dc4b1e2028f16bd2ea483c72 8/8 exact",
+        "REPORT SHAa191000a76bca7608f26a551045c822fb837caa6ebcb36ab7a2911800139de35",
+        "#8074087187"
+      ],
+      "stop_evidence": "Actual local current v3 test exit0. No project training.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-060",
+      "task": "Codespaces independent current wide-v3 quick C++ regression",
+      "owner": "Ram",
+      "machine": "GitHub Codespaces",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "source": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
+        "scope": "Bounded actual detached private source quick 7 C++ regressions, resource tests OFF no training; no paid or protected data. test-only negative contract fix if needed."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "No project data or training",
+      "run_id": "CS-WIDE-20261225T1858Z",
+      "last_progress_utc": "2026-12-25T19:03:35.547958+00:00",
+      "checkpoints": [
+        "Actual remote PID1191 host codespaces-41ae6c, build pass six of7 tests, nnue_kb original stale H1024 v2 nonmirror fixtures rejected by v3 loader as intended. Actual remote test-only correction added H512 and explicit H768/H1024 v2 reject (4 negative assertions), targeted nnue_kb PASS, no loader/source change. Stop underway, terminal verification awaited."
+      ],
+      "result_evidence": [
+        "Agent remote actual build SHA06475cdbbc7ab06c1c8a58d23157732f1f314b087364f83ddb41c6c72acf3b1f",
+        "original6/7 log a7f961c215307e5899f512abc427b2cd064747bcfe5eda8017696eb5fcb01cbf",
+        "targeted log e481e55af91a9e79ce68ddb2add1642e351b73293f72a0cbc61e09b772a8d6de"
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-061",
+      "task": "AVX2 dense output two perspective fused reduction exact parity/NPS",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "running",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "scope": "Compile opt-in BT_DENSE_FUSE_HALVES default OFF, combine two exact int32 lane accum halves and one64bit scalar reduction, static worst bound, no search/net/format/default change. Actual kernel2048 scalar/AVX2 checks,2M-call A/B, full crossed ABBA+BAAB+AA 12 technical FEN 1M real nodes each plus parity."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Existing technical FENs only no data or training",
+      "run_id": "DOT-E061-DENSE-FUSE-20261225T1902Z",
+      "last_progress_utc": "2026-12-25T19:03:35.547958+00:00",
+      "checkpoints": [
+        "Actual session20451 started, build A/B exact own source; kernel2048 parity, checksum exact, micro median CPU+7.675% on own Gen13, full search timing independently ongoing."
+      ],
+      "result_evidence": [
+        "BUILD.log A574759... B3d1451...; actual MICRO-REPORT."
       ],
       "stop_evidence": null,
       "private_only": true

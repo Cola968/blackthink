@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 135,
-  "updated_utc": "2026-12-25T21:51:25.188255+00:00",
+  "revision": 136,
+  "updated_utc": "2026-12-25T21:53:40.633706+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3948,6 +3948,30 @@
         "Actual ACTUAL-MATCHED-DEV-RESULT.json; static conditional match code private6921c151... not executed."
       ],
       "stop_evidence": "Actual exit0 dev gate FAIL, no matches or additional training. Artifacts retained.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-098",
+      "task": "V3 independent rare SPECIAL source-only fresh 4k/1k four-worker actual run",
+      "owner": "Ram/BT-AG05",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "reported_running",
+      "config": {
+        "scope": "Owner #8076401161/#8077214341 separate rare from normal, exact independently reviewed special config, R2 historic proof + all568 immutable normal source artifacts/563 raw full paths >=ply10 and normal holdout, technical keys and test exclusions. 6000 new attempts seed2600550000+, holdout2600540000+, target4k/1k exact original rare quotas and phase×STM, rare targeted ≤25%, no fallback. Four independent 1CPU 32-game waves; 24MiB source cap,3600s source phase/5400s total. No labels/training/release until actual independent verification. Existing failed E097 models retained; no games."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Fresh source-only rare stream, no historical/production/Champion clearance",
+      "run_id": "DOT-E098-V3-SPECIAL-PAR4-20261225T2152Z",
+      "last_progress_utc": "2026-12-25T21:53:40.633706+00:00",
+      "checkpoints": [
+        "E096/E097 actual completed FAIL; no active train/time. Actual AG07 special static review SHA9142d2ac4bbb477c1917b97387ad80b759396a181d37967c8e3754441fa248c4 binds normal source receipt03fba88c..., all568 artifacts rehashed and whole-path exclusions. Actual root special execute session21037 started~21:52Z, free3038269440 >2960195584+8MiB, exact ACTUAL-SPECIAL-LAUNCH JSON. Full historic proof recomputation before jobs/games, no source results claimed."
+      ],
+      "result_evidence": [
+        "Actual special launch/log, output pending; independent postmortem other light agents no new train."
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

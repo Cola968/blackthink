@@ -1,0 +1,43 @@
+{
+  "status": "PARTIAL actual-byte digest exclusion, quarantine only",
+  "training_authorized": false,
+  "champion_authorized": false,
+  "source_manifest_sha256": "94f43a238f9aade9cc8badf56e1d0ddc870092372556d363de8292de261b1a19",
+  "schema": "bt-canon-1 uint64 LE SHA256 prefix",
+  "checked": 3549490,
+  "sources": {
+    "gen13-calibration-games.u64": {
+      "rows": 106075,
+      "sha256": "d4c901213b15bd7570b2df2f80155096a9fa0f142c28d11bb818080125eab030"
+    },
+    "maxb-games.u64": {
+      "rows": 157835,
+      "sha256": "49c37f0268290ed31aa522c9b3ead78f0356f1bbcf3790974c1c42941db30e6b"
+    },
+    "gen17-screen-games.u64": {
+      "rows": 3118568,
+      "sha256": "3c9d97ed671e52fd9df84a92cdab69ce5b6a7aa55ad7c616ae90ecb9557cf716"
+    }
+  },
+  "union_count": 3378096,
+  "raw_new_hits": 25024,
+  "hit_by_list": {
+    "gen13-calibration-games.u64": 189,
+    "maxb-games.u64": 882,
+    "gen17-screen-games.u64": 24274
+  },
+  "hit_by_split": {
+    "train_candidate": 21790,
+    "devval": 3234
+  },
+  "also_known_static": 5,
+  "candidate_count_before_other_missing_gates": 3524458,
+  "missing": [
+    "Kaggle external600 exact digests",
+    "Kaggle prior15 exact digests",
+    "local sealed holdouts",
+    "cross-cloud global training intersection"
+  ],
+  "notes": "No actual raw PGN verification for Claude; four missing MAX-B paths and screen count discrepancy still unresolved; SHA-verified digest lists only. No training pack generated.",
+  "full_receipt_sha256": "60765178beeb7a70a779e67aaa55ccb37b8cb2522672ac0b778f1ac76dbe99aa"
+}

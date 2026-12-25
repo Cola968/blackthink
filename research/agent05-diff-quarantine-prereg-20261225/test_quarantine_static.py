@@ -116,6 +116,24 @@ class Test(unittest.TestCase):
    check(doc)
    for bad in (dict(doc,evidence=[],unknown_path_gaps=['unknown']),dict(doc,evidence=[dict(doc['evidence'][0],sha256=h('wrong'))]),dict(doc,unknown_path_gaps=['unknown']),dict(doc,schema_summary='')):
     with self.assertRaises(ValueError):check(bad)
+ def test_additive_review_exact_gap_count_and_flags(self):
+  d=dict(original_8869_composition_sha256=q.ORIGINAL_HASH_LEDGER_SHA,additive_mandatory_ledger_sha256=q.ADD_LEDGER_SHA,addendum_candidate_paths_sha256=q.ADD_PATHS_SHA,roles_157_evidence_draft_sha256=q.ADD_META_PINS['OUTER-157-ROLE-EVIDENCE-DRAFT.json'],roles_97_evidence_draft_sha256=q.ADD_META_PINS['B4-REVIEW-97-ROLE-DRAFT.json'],early_manifest_independent_receipt_sha256=q.ADD_META_PINS['E110-EARLY-MANIFEST-AG07-ACTUAL.json'],telemetry_independent_receipt_sha256=q.ADD_META_PINS['E110-TELEMETRY-AG07-RETRY-ACTUAL.json'],b7_independent_retry2_receipt_sha256=q.ADD_META_PINS['E112-B7-AG07-RETRY2-ACTUAL.json'],all_addendum_paths_independently_reviewed=True,known_role_link_gaps_retained=True,roles_157_explicit_gap_count=17)
+  q.validate_additive_review(d)
+  for bad in (dict(d,additive_mandatory_ledger_sha256=h('changed')),dict(d,known_role_link_gaps_retained=False),dict(d,roles_157_explicit_gap_count=16),dict(d,roles_157_explicit_gap_count=17.0)):
+   with self.assertRaises(ValueError):q.validate_additive_review(bad)
+ def test_prior_gap_obligation_disposition_not_silent(self):
+  import tempfile,pathlib
+  with tempfile.TemporaryDirectory()as tmp:
+   root=pathlib.Path(tmp).resolve();artifact=root/'source.json';artifact.write_bytes(b'{}')
+   proof=root/'proof.json';c={'role':'PREFIX_PROOF_REQUIRED','sha256':p.sha(artifact),'bytes':2}
+   doc=dict(schema='AG07_QUARANTINE_ROLE_PROOF_V1',agent='AG07',source_run=q.RUN,path='source.json',actual_file_sha256=c['sha256'],actual_file_bytes=2,proposed_role='PREFIX_PROOF_REQUIRED',final_role='PREFIX_PROOF_REQUIRED',reason='synthetic prefix',substantive_schema_or_provenance_reviewed=True,underlying_path_references_or_unknowns_retained=True,global_historical_clearance=False,schema_summary='synthetic prefix metadata',evidence=[dict(path='source.json',sha256=c['sha256'],bytes=2,relation='PREFIX_SOURCE_ARTIFACT')],unknown_path_gaps=['old missing suffix'],prior_gap_obligations=['old missing suffix'],prior_gap_disposition={'old missing suffix':'UNKNOWN_RETAINED'})
+   def check(d):
+    proof.write_bytes(p.canon(d));ref={'path':'proof.json','sha256':p.sha(proof),'bytes':proof.stat().st_size}
+    rev=dict(broad_metadata_floor_sha256=q.BROAD_METADATA_SHA,role_delta_sha256=q.BROAD_ROLE_DELTA_SHA,broad_candidate_paths_sha256=q.BROAD_PATHS_SHA,broad_metadata_roles_reviewed=True,role_reclassification_proofs={'source.json':ref})
+    q.validate_broad_role_proofs(root,rev,{'source.json':c},{'source.json':'PREFIX_PROOF_REQUIRED'},set(),prior_gaps={'source.json':['old missing suffix']})
+   check(doc);check(dict(doc,unknown_path_gaps=[],prior_gap_disposition={'old missing suffix':'BYTE_LINK_VERIFIED_LEGAL_REPLAY_PENDING'}))
+   for bad in (dict(doc,prior_gap_obligations=[]),dict(doc,unknown_path_gaps=[]),dict(doc,prior_gap_disposition={'old missing suffix':'LEGAL_HISTORY_CLEARED'})):
+    with self.assertRaises(ValueError):check(bad)
  def test_new_stage_lease_not_old_run(self):
   now=dt.datetime(2026,12,25,22,0,tzinfo=dt.timezone.utc);bind={'plan':h('x')}
   d=q.lease_doc('raw_generate',bind,'DOT-test',now,now+dt.timedelta(seconds=100));q.check_lease(d,'raw_generate',bind,now=now)

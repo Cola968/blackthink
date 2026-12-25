@@ -1,0 +1,78 @@
+{
+  "real": {
+    "160000-40000": {
+      "delta_pp": -9.375,
+      "improved": 6,
+      "paired95": [
+        -17.1875,
+        -3.125
+      ],
+      "worsened": 0
+    },
+    "400000-160000": {
+      "delta_pp": -4.6875,
+      "improved": 3,
+      "paired95": [
+        -10.9375,
+        0.0
+      ],
+      "worsened": 0
+    },
+    "400000-40000": {
+      "delta_pp": -14.0625,
+      "improved": 9,
+      "paired95": [
+        -23.4375,
+        -6.25
+      ],
+      "worsened": 0
+    },
+    "n_draw": 64,
+    "n_total": 69,
+    "n_win": 5,
+    "oracle_draw_abs_cp_threshold_100": {
+      "160000": 12,
+      "40000": 18,
+      "400000": 9
+    },
+    "zero_move_loss_exact_one_sided_95_upper_pct": 4.248741054859373
+  },
+  "synthetic": {
+    "160000-40000": {
+      "delta_pp": -8.984375,
+      "improved": 23,
+      "paired95": [
+        -12.5,
+        -5.46875
+      ],
+      "worsened": 0
+    },
+    "400000-160000": {
+      "delta_pp": -5.46875,
+      "improved": 14,
+      "paired95": [
+        -8.59375,
+        -2.734375
+      ],
+      "worsened": 0
+    },
+    "400000-40000": {
+      "delta_pp": -14.453125,
+      "improved": 37,
+      "paired95": [
+        -18.75,
+        -10.15625
+      ],
+      "worsened": 0
+    },
+    "n_draw": 256,
+    "n_total": 512,
+    "n_win": 256,
+    "oracle_draw_abs_cp_threshold_100": {
+      "160000": 49,
+      "40000": 72,
+      "400000": 35
+    },
+    "zero_move_loss_exact_one_sided_95_upper_pct": 0.5833955600556329
+  }
+}

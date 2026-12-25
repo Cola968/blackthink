@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 87,
-  "updated_utc": "2026-12-25T17:55:00.471348+00:00",
+  "revision": 88,
+  "updated_utc": "2026-12-25T17:56:04.864316+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2355,6 +2355,30 @@
         "private e9cad8f2b0efd33c6e4d3e0c1e5b47f8d36f1924 (37/37 aggregate readbacks plus 6 initial)"
       ],
       "stop_evidence": "Production session23469 and full independent audit36907 exit0. Target exact100000; no additional production, no active Dot lease.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-046",
+      "task": "Actual TRUE20K final cohort descriptive quality and state-context audit",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "parent": "BT-E-045",
+        "source_audit_sha": "d89a0d081a0d9c324b01d5297e48fa77a980c893fab34f316b62fd2f8af9a26c",
+        "screen": "All100000 train candidates exact output SHA, original source row hash and replay, descriptive phase/material/STM/halfmove/repetition/rights/legal EP/CP distributions and old 40k-source label difference only diagnostic. No production, fitting, training or transfer; 6 workers."
+      },
+      "budget": "0 EUR existing authorized Dot CPU",
+      "budget_eur": 0,
+      "data_gate": "Quarantine descriptive audit only; no new data production/transfer, no training release",
+      "run_id": "DOT-E046-20261225T1755Z",
+      "last_progress_utc": "2026-12-25T17:56:04.864316+00:00",
+      "checkpoints": [
+        "E045 terminal exact100000; actual quality audit process86132 started."
+      ],
+      "result_evidence": [],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

@@ -1,0 +1,166 @@
+{
+  "bootstrap": "stratified paired 10000 replicates, seed 202612250851; whole games as units",
+  "cap_new": 185000,
+  "cohort_sha256": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+  "comparison": "uniform185k vs frozen adaptive, same actual cost; uniform160k as efficiency comparator; posthoc, no sealed holdout or Elo",
+  "contrasts": {
+    "instability_minus_control": {
+      "actual_nodes_delta": 0,
+      "mae": {
+        "delta": -3.8853309870294215,
+        "paired95": [
+          -7.626592899794369,
+          -0.07063429294527042
+        ],
+        "strata_delta": {
+          "king_risk": 2.59375,
+          "normal": -4.28125,
+          "pawn_endgame": -22.78125
+        }
+      },
+      "move_disagreement_pp": {
+        "delta": -0.3736950332173363,
+        "paired95": [
+          -2.261942423283771,
+          1.5387733312242964
+        ],
+        "strata_delta": {
+          "king_risk": 3.90625,
+          "normal": -0.9765625,
+          "pawn_endgame": -1.5625
+        }
+      }
+    },
+    "instability_minus_uniform160k": {
+      "actual_nodes_delta": 17600000,
+      "mae": {
+        "delta": 0.09420970420752936,
+        "paired95": [
+          -5.9498735813429295,
+          5.95948362365549
+        ],
+        "strata_delta": {
+          "king_risk": 15.5390625,
+          "normal": -2.068359375,
+          "pawn_endgame": -4.625
+        }
+      },
+      "move_disagreement_pp": {
+        "delta": 1.6346686175260994,
+        "paired95": [
+          -0.7637021512179689,
+          4.022720756880734
+        ],
+        "strata_delta": {
+          "king_risk": 3.125,
+          "normal": 1.3671875,
+          "pawn_endgame": 3.125
+        }
+      }
+    },
+    "instability_minus_uniform185k": {
+      "actual_nodes_delta": 13291,
+      "mae": {
+        "delta": 2.964217217652642,
+        "paired95": [
+          -1.8389622795397027,
+          8.013485398212591
+        ],
+        "strata_delta": {
+          "king_risk": 17.1953125,
+          "normal": 0.845703125,
+          "pawn_endgame": 2.78125
+        }
+      },
+      "move_disagreement_pp": {
+        "delta": 2.5614916165770327,
+        "paired95": [
+          0.09879933169882955,
+          5.013247390066434
+        ],
+        "strata_delta": {
+          "king_risk": 3.90625,
+          "normal": 2.34375,
+          "pawn_endgame": 3.125
+        }
+      }
+    },
+    "uniform185k_minus_uniform160k": {
+      "actual_nodes_delta": 17586709,
+      "mae": {
+        "delta": -2.8700075134451124,
+        "paired95": [
+          -6.870860561333439,
+          -0.3735899932774442
+        ],
+        "strata_delta": {
+          "king_risk": -1.65625,
+          "normal": -2.9140625,
+          "pawn_endgame": -7.40625
+        }
+      },
+      "move_disagreement_pp": {
+        "delta": -0.9268229990509333,
+        "paired95": [
+          -2.0192383739323,
+          0.1655923758304334
+        ],
+        "strata_delta": {
+          "king_risk": -0.78125,
+          "normal": -0.9765625,
+          "pawn_endgame": 0.0
+        }
+      }
+    }
+  },
+  "design_sha256": "dbee7860b0278c87addadb69e370d0e1d463249064edead4ff5d4773a5986fe9",
+  "driver_sha256": "4f3dbc0f9477542e7bdfc7618add0c2811b59b4661f758ef5e39dc9c071dc30c",
+  "metrics": {
+    "control": {
+      "actual_nodes": 130240000,
+      "cost_by_stratum": {
+        "king_risk": 23680000,
+        "normal": 94720000,
+        "pawn_endgame": 11840000
+      },
+      "mae_cp": 42.9904302435938,
+      "move_disagreement_pct": 22.814674944637776
+    },
+    "instability": {
+      "actual_nodes": 130240000,
+      "cost_by_stratum": {
+        "king_risk": 23680000,
+        "normal": 94720000,
+        "pawn_endgame": 11840000
+      },
+      "mae_cp": 39.10509925656439,
+      "move_disagreement_pct": 22.44097991142044
+    },
+    "uniform160k": {
+      "actual_nodes": 112640000,
+      "cost_by_stratum": {
+        "king_risk": 20480000,
+        "normal": 81920000,
+        "pawn_endgame": 10240000
+      },
+      "mae_cp": 39.01088955235686,
+      "move_disagreement_pct": 20.80631129389434
+    },
+    "uniform185k": {
+      "actual_nodes": 130226709,
+      "cost_by_stratum": {
+        "king_risk": 23666709,
+        "normal": 94720000,
+        "pawn_endgame": 11840000
+      },
+      "mae_cp": 36.14088203891174,
+      "move_disagreement_pct": 19.879488294843405
+    }
+  },
+  "network_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "new_exact_count": 703,
+  "new_raw_sha256": "e11a86509bdaed0b921a59834c5f6f58497795eb0b3f1d70e9f42c9f5cd77368",
+  "new_wall_s": 16.12560205099726,
+  "source_report_sha256": "36321c57e48a3962d4c968c2d0d9a5ff39bce4d1d63ece7515150186ba0f95a6",
+  "status": "TECHNICAL_POSTHOC_ONLY_NO_TRAINING"
+}

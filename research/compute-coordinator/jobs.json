@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 49,
-  "updated_utc": "2026-12-25T15:31:00Z",
+  "revision": 50,
+  "updated_utc": "2026-12-25T15:35:10Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1426,7 +1426,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1438,9 +1438,37 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13, known-excluded opening panel, local sealed unknown; research only no training",
       "run_id": "DOT-E015-20261225T1531Z",
-      "last_progress_utc": "2026-12-25T15:31:00Z",
+      "last_progress_utc": "2026-12-25T15:35:10Z",
       "checkpoints": [
-        "E014 terminal; actual Gen13 adaptive aspiration did not confirm gain. ProbCut default off and existing exact margin200, only actual isolated candidate and counters, no changing prior learned engine."
+        "E014 terminal; actual Gen13 adaptive aspiration did not confirm gain. ProbCut default off and existing exact margin200, only actual isolated candidate and counters, no changing prior learned engine.",
+        "Actual 7/7 full normal tests,24/24 real Gen13 default-OFF50k parity;64 fresh opening pairs128 games 50W28D48L2 caps,0 overruns,187927423 actual nodes,19044 legal moves,128 unique full paths. Descriptive paired midpoint +5.43[-38.15,+49.18], no robust signal. ON eligible1010354, TT suppressed228797, Q229776, reduced179753, confirmed cut177165, OFF zero. Archive, do not immediately enlarge weak signal."
+      ],
+      "result_evidence": [
+        "Private 253cd0bfa6da4fd33ee4414e26c608f233ae53e8 24/24 exact; archive SHA6af2730d76bec99a9baaad536ce412cfe13a9391684426150a2a6e49232052d3, report SHA f6db05b8118c465c38faf4dd150800bf03b76fbef16b6421524466dd42238c69."
+      ],
+      "stop_evidence": "Actual session77669 exit0, replay validator exit0 and 24 parity session38210 exit0. No Dot workload active.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-016",
+      "task": "Conservative dynamic null-move reduction with preserved verification depth",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "new_hypothesis": "Only at original verified NMP depth>=10, static gap>=250 and both colors >=2 nonpawn/nonking pieces, existing nmp_eval_r=0, add at most one R to null child while retaining ORIGINAL verification search depth/min_ply; not prior sparse verification and not unrestricted existing dynamic R. Default option off.",
+        "proof": "7 full regressions and 24 actual Gen13 OFF 50k parity, separate counter-only actual 24 phase-balanced FENs 200k nodes/arm with activation and verification attempts/pass/fail, cost screen before larger fixed-node screen; if activation tiny, no blind match"
+      },
+      "budget": "0 EUR bounded technical build and 4.8M node activation per profile",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
+      "run_id": "DOT-E016-20261225T1535Z",
+      "last_progress_utc": "2026-12-25T15:35:10Z",
+      "checkpoints": [
+        "E015 actual terminal; prior sparse NMP verification fixed selected errors without Elo gain, new hypothesis extra reduction only where original verification already mandatory and unchanged."
       ],
       "result_evidence": [],
       "stop_evidence": null,

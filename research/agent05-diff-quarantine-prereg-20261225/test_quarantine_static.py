@@ -83,9 +83,9 @@ class Test(unittest.TestCase):
   for bad in (dict(d,source_generation_authorized=True),dict(d,planned_attempts_terminal_complete=True),dict(d,missing_worker_suffixes_unknown=False)):
    with self.assertRaises(ValueError):q.validate_partial_policy(bad,b)
  def test_gen17_partition_never_claims_actual_replay(self):
-  x=dict(complete_report_files=4494,partial_path_files=27,partial_nonpath_files=4,complete_report_counts=dict(shards=432,worker_files=3198,attempts=528440,complete=184819),partial_planned_jobs=7200,all_gen17_relative_path_partition_metadata_valid=True,full_complete_report_replay=False,alias_classification=dict(alias_dedupe_authorized=False,partial_path_aliases_no_dedupe=True))
+  x=dict(complete_report_files=4470,partial_path_files=27,partial_nonpath_files=4,complete_report_counts=dict(shards=432,worker_files=3174,attempts=528440,complete=184819),partial_planned_jobs=7200,all_gen17_relative_path_partition_metadata_valid=True,full_complete_report_replay=False,alias_classification=dict(alias_dedupe_authorized=False,partial_path_aliases_no_dedupe=True))
   q.validate_partition_metadata(x)
-  for bad in (dict(x,partial_planned_jobs=7199),dict(x,full_complete_report_replay=True),dict(x,partial_nonpath_files=0)):
+  for bad in (dict(x,complete_report_files=4494),dict(x,complete_report_counts=dict(shards=432,worker_files=3198,attempts=528440,complete=184819)),dict(x,partial_planned_jobs=7199),dict(x,full_complete_report_replay=True),dict(x,partial_nonpath_files=0)):
    with self.assertRaises(ValueError):q.validate_partition_metadata(bad)
  def test_path_roles_cannot_hide_partial_worker_as_support(self):
   raw={'worker.jsonl':(h('w'),1),'worker.stderr':(h('s'),0)};scopes={'partial':set(raw)};required=set(raw);mandatory=set(raw)

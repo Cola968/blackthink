@@ -99,6 +99,23 @@ class Test(unittest.TestCase):
   for role in ('REPLAY_REQUIRED','ALIAS_PROOF_REQUIRED','PREFIX_PROOF_REQUIRED'):
    q.validate_inventory_classifications({'other.pgn':dict(role=role,scope='other',sha256=h('p'),bytes=7)},required,raw,scopes,mandatory,path_required=mandatory)
   with self.assertRaises(ValueError):q.validate_inventory_classifications({'other.pgn':dict(role='SUPPORT_METADATA',scope='other',sha256=h('p'),bytes=7)},required,raw,scopes,mandatory,path_required=mandatory)
+ def test_broad_replay_and_prefix_cannot_be_metadata(self):
+  review=dict(broad_metadata_floor_sha256=q.BROAD_METADATA_SHA,role_delta_sha256=q.BROAD_ROLE_DELTA_SHA,broad_candidate_paths_sha256=q.BROAD_PATHS_SHA,broad_metadata_roles_reviewed=True,role_reclassification_proofs={})
+  for previous,final in [('REPLAY_REQUIRED','SUPPORT_METADATA'),('PREFIX_PROOF_REQUIRED','NON_CHESS_METADATA'),('REVIEW_REQUIRED','SUPPORT_METADATA')]:
+   with self.assertRaises(ValueError):q.validate_broad_role_proofs(None,review,{'x':{'role':final}},{'x':previous},set())
+ def test_broad_role_proof_requires_typed_actual_evidence(self):
+  import tempfile,pathlib,json
+  with tempfile.TemporaryDirectory()as tmp:
+   root=pathlib.Path(tmp).resolve();artifact=root/'source.json';artifact.write_bytes(b'{}')
+   proof=root/'proof.json';c={'role':'NON_CHESS_METADATA','sha256':p.sha(artifact),'bytes':2}
+   doc=dict(schema='AG07_QUARANTINE_ROLE_PROOF_V1',agent='AG07',source_run=q.RUN,path='source.json',actual_file_sha256=c['sha256'],actual_file_bytes=2,proposed_role='REVIEW_REQUIRED',final_role='NON_CHESS_METADATA',reason='synthetic metadata',substantive_schema_or_provenance_reviewed=True,underlying_path_references_or_unknowns_retained=True,global_historical_clearance=False,schema_summary='synthetic empty JSON',evidence=[dict(path='source.json',sha256=c['sha256'],bytes=2,relation='TYPED_SCHEMA_EVIDENCE')],unknown_path_gaps=[])
+   def check(d):
+    proof.write_bytes(p.canon(d));ref={'path':'proof.json','sha256':p.sha(proof),'bytes':proof.stat().st_size}
+    rev=dict(broad_metadata_floor_sha256=q.BROAD_METADATA_SHA,role_delta_sha256=q.BROAD_ROLE_DELTA_SHA,broad_candidate_paths_sha256=q.BROAD_PATHS_SHA,broad_metadata_roles_reviewed=True,role_reclassification_proofs={'source.json':ref})
+    q.validate_broad_role_proofs(root,rev,{'source.json':c},{'source.json':'REVIEW_REQUIRED'},set())
+   check(doc)
+   for bad in (dict(doc,evidence=[],unknown_path_gaps=['unknown']),dict(doc,evidence=[dict(doc['evidence'][0],sha256=h('wrong'))]),dict(doc,unknown_path_gaps=['unknown']),dict(doc,schema_summary='')):
+    with self.assertRaises(ValueError):check(bad)
  def test_new_stage_lease_not_old_run(self):
   now=dt.datetime(2026,12,25,22,0,tzinfo=dt.timezone.utc);bind={'plan':h('x')}
   d=q.lease_doc('raw_generate',bind,'DOT-test',now,now+dt.timedelta(seconds=100));q.check_lease(d,'raw_generate',bind,now=now)

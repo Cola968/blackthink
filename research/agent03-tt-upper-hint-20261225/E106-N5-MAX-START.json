@@ -1,0 +1,20 @@
+{
+  "cpu": 0,
+  "host": "38b091645ca5",
+  "lease": "DOT-AG03-N5-MAX-DIAG-20261225",
+  "max": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "max_binary_sha": "c2f8ef2ae627113b5d6772ce7dd17a4bb52f98bbc7a8796a2ea0e178392ca32b",
+  "max_reference_sha": "db50e066d14fc03ebd1838d166198a85b982a03a63b1ccf9335c52032440c59d",
+  "memory_available": 6803394560,
+  "old": "bb33250e94dbb794621753098b80a133ef0cef53",
+  "old_archived_per_fen_available": false,
+  "parts": [
+    "940dfd84023be65264538bd905f69f3e5fac98dbae1b872d2fd94811a89bfd50",
+    "5d03e36c969aafbbc50a9b4ef8bf398d12a9c52dead58d345a69fcdb2ad3f55d"
+  ],
+  "pid": 13,
+  "runner_sha": "170461f6bc70964d1143980e933172699d77f3f2d4f3c3e68b2da5ba2d539aa8",
+  "scope": "source exact local classical only; N5 Linux build not historical Windows PGO binary",
+  "utc": "2026-12-25T23:21:05.658808+00:00",
+  "workspace_free": 3162816512
+}

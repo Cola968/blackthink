@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 8,
-  "updated_utc": "2026-12-25T11:24:00Z",
+  "revision": 9,
+  "updated_utc": "2026-12-25T11:29:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -344,6 +344,72 @@
       ],
       "stop_evidence": "Local run.log records AssertionError after pair44; 13/16 completed; no active process visible after interruption",
       "outcome": "Incomplete CPU tick A/B +2.18% [-0.66,+5.11], A/A +0.93% [-1.44,+3.20]; exploratory only, no adoption"
+    },
+    {
+      "id": "BT-D-004",
+      "task": "Actual deep80-confirmation digest union and independent deep20/80 membership audit",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "source_ref": "9496dbbb",
+        "confirmation_sha256": "ab144220b3065acfd7d80bcd6867fb7113820274497687c79e43c27d0f72142f",
+        "union_sha256": "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f",
+        "rows": 3549490
+      },
+      "budget": "Read-only actual-byte checks and independent join, bounded",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only no training authorization",
+      "run_id": "Dot sessions 88291, 63521",
+      "last_progress_utc": "2026-12-25T11:29:00Z",
+      "checkpoints": [
+        "Source exact SHA, union reconstructed"
+      ],
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/ffba4b8a79b9e5dc88dbfd6e3ae849bc930562a7/research/compute-coordinator/BT-D-004",
+        "#8064671408"
+      ],
+      "stop_evidence": "Dot sessions 88291,63521 exit0; 4/4 remote readbacks",
+      "outcome": "34,984 exclusions, 3,514,506 remaining candidates; Claude members 250,439 common, 4,561 unique each; strict gate remains false"
+    },
+    {
+      "id": "BT-B-002",
+      "task": "PawnHistSearch isolated strength screen with actual Gen13 and 16 conventional opening families",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "candidate_ref": "7b303a8e428b998b795f2d344d64f77225c114e2",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "opening_sha256": "26a5d6d0e25787d56828913c00d75bd538f9614472491132fa5d48d9f83a5ad2",
+        "seed": 202612251127,
+        "pairs": 64,
+        "nodes": 5000,
+        "cap_plies": 300,
+        "workers": 4,
+        "hash_mb": 64,
+        "candidate": "PawnHistSearch=1",
+        "control": "PawnHistSearch=0",
+        "profile": "MAX option subset incl Singular; default PawnHistWeight=1; both arms identical except feature",
+        "reason": "Prior 8-game classical random opener smoke inconclusive; actual Gen13 and representative opening family pair screen changes hypotheses"
+      },
+      "budget": "4 workers, 600s hard timeout, no timing Elo claim; fixed node actual counts, legal replay, cap censoring",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Own recovered Gen13; isolated research match only, no training or new private transfer",
+      "run_id": "BT-B-002 lease-1129Z",
+      "last_progress_utc": "2026-12-25T11:29:00Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "Prior technical test and smoke on commit 7b303a8",
+        "Three candidate source file hashes independently matched actual pinned remote"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during local screen; Claude's separate NodeTM host is not used"
     }
   ]
 }

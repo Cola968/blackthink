@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 25,
-  "updated_utc": "2026-12-25T12:31:50Z",
+  "revision": 26,
+  "updated_utc": "2026-12-25T12:32:45Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -94,11 +94,14 @@
     {
       "budget_eur": 0,
       "private_only": true,
-      "checkpoints": [],
-      "result_evidence": [
-        "#8064416626"
+      "checkpoints": [
+        "Claude #8065974639 reports 540/1000 pairs, not complete, no actual stop/PGN proof yet"
       ],
-      "last_progress_utc": "2026-12-25T11:24:00Z",
+      "result_evidence": [
+        "#8064416626",
+        "#8065974639 reported heartbeat 12:23Z; keep exclusive"
+      ],
+      "last_progress_utc": "2026-12-25T12:23:13Z",
       "stop_evidence": null,
       "id": "BT-B-001",
       "task": "NodeTM=1 vs 0 isolated timed MAX-A2 test (Claude active; PawnHist reserved for later, not started)",
@@ -458,22 +461,23 @@
       "budget_eur": 0,
       "private_only": true,
       "run_id": null,
-      "last_progress_utc": "2026-12-25T11:42:00Z",
+      "last_progress_utc": "2026-12-25T12:32:45Z",
       "checkpoints": [],
       "stop_evidence": null,
       "id": "BT-A-005",
       "task": "Existing b500/Gen13 output-scale counterfactual diagnostic after NodeTM",
       "status": "reserved",
       "config": {
-        "source_ref": "e3dee06c",
+        "source_ref": "a645eb3c",
         "script": "tools/gen17/night11.sh",
-        "planned_controls": "b500 rescale 0.9332, Gen13 upscale1.0716; 2 seeds; 786 pairs per arm/seed fixed 5000 nodes; screen only reused opening panels",
-        "requires": "actual NodeTM stop evidence; child exit checks, PGNs, complete path exclusion evidence"
+        "planned_controls": "b500ra 0.9334,-23.9cp; Gen13aff 1.0713,+25.6cp; Gen13off 1.0,+25.6cp, each two seeds, 786 fixed5k pairs/arm/seed, screen only reused opening panels",
+        "requires": "actual NodeTM stop evidence; child exit propagation, complete PGNs & path evidence; exact quantized affine transform fidelity before interpretation"
       },
       "budget": "No concurrent Claude load, exact bounded predeclared screen only, require actual receipt before active",
       "data_gate": "Own existing research nets, no new training or Ram transfer",
       "result_evidence": [
-        "#8064645684 reported queued, not actually started"
+        "#8064645684 reported queued, not actually started",
+        "#8065974639 updated A005 planned content; queued not actual started"
       ],
       "reservation": "Do not duplicate on Dot; wait until BT-B-001 actual verified stop"
     },
@@ -484,24 +488,25 @@
       "budget_eur": 0,
       "private_only": true,
       "run_id": null,
-      "last_progress_utc": "2026-12-25T11:42:00Z",
+      "last_progress_utc": "2026-12-25T12:32:45Z",
       "checkpoints": [],
       "stop_evidence": null,
       "id": "BT-A-006",
       "task": "B500 normalized-label pilot as separately proposed by Claude",
       "status": "blocked",
       "config": {
-        "source_ref": "e3dee06c",
+        "source_ref": "a645eb3c",
         "script": "tools/gen17/night11.sh",
-        "planned": "same recipe b500, labels divided by1.134, 495k source rows; require exact same ordered rows+audit, early exported quantized deltas",
-        "note": "Not authorized by this queue alone; previous known path contamination and unavailable complete local sets remain"
+        "planned": "same recipe b500, targets (score-28.5)/1.134 rounded and clipped [-2000,2000], 495k rows; requires concrete own-data gate, actual ordered IDs and provenance",
+        "note": "Scale+offset+clipping combined, not pure one-factor evidence; prior known path contamination and RESTORE teacher provenance conflict unresolved; no new training approval"
       },
       "budget": "Only after gate and permitted source; no concurrent timing; actual recipe/budget to pin",
       "data_gate": "Actual own-cohort research gate pending. No new Ram-data training, no known holdout overlaps, no transfer; current queue does not provide authorization",
       "requires_training_release": true,
       "training_release": false,
       "result_evidence": [
-        "#8064645684 proposed, no start evidence"
+        "#8064645684 proposed, no start evidence",
+        "#8065974639 revised label plan, actual gate still missing"
       ],
       "reservation": "Do not automatically start after A005; check actual gate and policy first"
     },
@@ -760,6 +765,78 @@
       "stop_evidence": "Actual six existing BNN SHA-256 verified; 4224 new C++ scalar/AVX2/Python reference and Claude/MAX exact cases; LR audit exit0; 6/6 aggregate artifacts remote exact",
       "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched",
       "outcome": "L0 changed0.029%,0.68%,3.50% at 1e-5/2e-5/3e-5 (480 steps) both seeds, L1w unchanged all. Affine offset+2.2,+5,+7.4cp vs5e-5 +27cp. Across-arm pack manifests differ, actual file hashes only LR3 available; no causal ablation/training."
+    },
+    {
+      "id": "BT-A-013",
+      "task": "Claude genuine Float/STE/Integer checkpoint diagnostics on identical admitted dev panel",
+      "owner": "Claude",
+      "machine": "Claude Cloud",
+      "priority": "P0",
+      "status": "reserved",
+      "config": {
+        "trigger": "#8065201938,#8065974639",
+        "source_ref": "a645eb3c",
+        "script": "tools/gen17/float_diag.py",
+        "planned": "Actual genuine original Float checkpoint states; start/float/grid/int loss and layer delta, exact integer counts and percentages, no reconstructed actual float from BNN. Full table after verified NodeTM stop, SHA-pinned dev and checkpoint, validate guard and parity."
+      },
+      "budget": "Only after B001 timing ends for full diagnostic; no concurrent heavy timing interference; no new training",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only already available true Float checkpoints and admissible dev rows, actual provenance/holdout evidence required",
+      "run_id": null,
+      "last_progress_utc": "2026-12-25T12:32:45Z",
+      "checkpoints": [
+        "Claude reported first deep80-s1 FT mean .058 Qsteps and L1w .092; loss .005680/.005683/.005686. Printed changed fraction .4f rounds 29/3.145M to0.0000; exact count needed."
+      ],
+      "result_evidence": [
+        "#8065974639 partial reported results, genuine float files reported present, full table not yet verified"
+      ],
+      "stop_evidence": null,
+      "reservation": "Claude full diagnostic only after real B001 stop; no duplicate on Dot"
+    },
+    {
+      "id": "BT-A-014",
+      "task": "Independent actual-integer affine-transform fidelity audit of planned A005 variants; no matches or derived file export",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "trigger": "#8065974639 Claude planned A005 affine controls",
+        "source_ref": "a645eb3c",
+        "script": "tools/gen17/scale_net.py",
+        "params": [
+          {
+            "arm": "b500ra",
+            "k": 0.9334,
+            "offset_cp": -23.9
+          },
+          {
+            "arm": "gen13aff",
+            "k": 1.0713,
+            "offset_cp": 25.6
+          },
+          {
+            "arm": "gen13off",
+            "k": 1,
+            "offset_cp": 25.6
+          }
+        ],
+        "cohort_sha256": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+        "predeclared": "in-memory exact rint on L1w/b1 using real known Gen13/B500 s1/s2 arrays, no checkpoint or output BNN; compare to ideal unrounded affine CP and original baseline per actual phase/bucket across same 704 FEN, report rounding-induced residual and actual slopes, bounds plus offset-only control. No search/games/training."
+      },
+      "budget": "single Dot CPU, four in-memory controls x704 static Python reference evals; <=120s; no new nets/files externally",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only local already-authorized exported nets and quarantined technical inference, no data training or transfer; no generated hybrid BNN file",
+      "run_id": "BT-A-014 lease-1232Z",
+      "last_progress_utc": "2026-12-25T12:32:45Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "A005 planned variants explicit source a645eb3c; risk quantization of scaled integer w1 means realized affine not exact"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during diagnostics; B001 Claude unaffected"
     }
   ]
 }

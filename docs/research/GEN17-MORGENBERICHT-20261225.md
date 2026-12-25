@@ -53,8 +53,14 @@ Ergebnis-Maskierung bei reklamierbarem Remis; Daten-Audit-Schwelle für Suchlabe
 - claude/max-b-20261224, claude/data-pool-20261224
 - Die Labeldateien liegen nur im Container (reproduzierbar mit own_label.py).
 
+## Nachtrag 08:05 MEZ: externe Kalibrierung Gen13 (VERIFIED als Messung, kein offizielles Rating)
+- MAX-A2-Profil mit Gen13, 10+0,1, 1 Thread, 64 MB: **3383 [95 % 3361 .. 3408]**, 600 Partien gegen Drofa 4.1.0, Cadie 2.1, Stash 33.0 (Referenzwerte dieser Engines). Gegen Stash 37.0 (stärker): 3402 [3360 .. 3443], 200 Partien. 0 Zeitüberschreitungen.
+- Die Unsicherheit der Referenzwerte selbst steckt nicht im Intervall. Kein CCRL-Anspruch.
+- Zum Vergleich: das klassisch gelabelte Forschungsnetz n8000-e8 erreichte unter gleichem Aufbau 2808.
+- MAX-B-Zeittest: erster Versuch nicht gelaufen (Fehler im Eröffnungsgenerator, behoben), läuft seit 07:37 MEZ.
+
 ## Läuft / geplant
-- RUNNING: MAX-B gegen MAX-A2 (4+0,04, bis 1.200 Partien), danach externe Kalibrierung Gen13 (10+0,1).
+- RUNNING: MAX-B gegen MAX-A2 (4+0,04, bis 1.200 Partien).
 - PLANNED: Pfad-Digests aller Match-PGNs für Ram (nach dem Zeitkontroll-Test, um ihn nicht zu stören).
 
 ## 10. Empfehlung für die nächsten vier Tage

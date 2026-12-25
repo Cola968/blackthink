@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 41,
-  "updated_utc": "2026-12-25T14:54:30Z",
+  "revision": 42,
+  "updated_utc": "2026-12-25T14:56:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1277,7 +1277,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "running",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1288,11 +1288,14 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training or new private data transfer",
       "run_id": "DOT-E010-20261225T1454Z",
-      "last_progress_utc": "2026-12-25T14:54:30Z",
+      "last_progress_utc": "2026-12-25T14:56:00Z",
       "checkpoints": [
-        "Previous staged implementation can differ under strict cross-band dominance: 556/864 synthetic permutations changed tie order, not actual historical match evidence; first-pick equivalence 864/864. Actual counterexample in 45e2971ba0e86cee3d9519af85b5a04bcd24ae9f; new candidate source prepared while E009 exclusive timing; timing and UCI test now stopped."
+        "Previous staged implementation can differ under strict cross-band dominance: 556/864 synthetic permutations changed tie order, not actual historical match evidence; first-pick equivalence 864/864. Actual counterexample in 45e2971ba0e86cee3d9519af85b5a04bcd24ae9f; new candidate source prepared while E009 exclusive timing; timing and UCI test now stopped.",
+        "Actual build 7/7 full normal regressions, 96 actual fixed50k search cases across MAX, Threat, Capt0, Cont4 on base/off/on all exact session30346 exit0. Separate diag activation then crossed-order fixed-node timing launched actual session81533, no other Dot heavy experiment concurrently."
       ],
-      "result_evidence": [],
+      "result_evidence": [
+        "Actual ON Linux UCI SHA79a1d8ab341c04eafa03b0f83676cf6e315377fc2455b4b23a974d708d444cf2; source/build/raw receipts awaiting final test archive."
+      ],
       "stop_evidence": null,
       "private_only": true
     }

@@ -1,0 +1,51 @@
+{
+ "arch": "BT-A2",
+ "btnn": "/tmp/claude-0/s/641662051033/scratchpad/gen17/e/nets/b500-avg5-s2.bnn",
+ "bucket_scheme": 1,
+ "checksum": "111e4694ff5781f0dfeb43e46df96c5329c2cee03490b712988b1545189ba2be",
+ "fast_validation": true,
+ "fidelity_export_grid": {
+  "forward": "grid",
+  "max_abs_cp": 1.000178337097168,
+  "mean_abs_cp": 0.49731651804794696,
+  "p99_abs_cp": 0.990149450302124,
+  "positions": 19971
+ },
+ "file_sha256": "6157b86e3f86e9134f457828b41b6e04b46a0a4a735ae9614d4ac16c40f211a3",
+ "float_vs_quantised_validation": {
+  "forward": "plain",
+  "max_abs_cp": 291.815616607666,
+  "mean_abs_cp": 115.49551633417019,
+  "p99_abs_cp": 212.59165401458736,
+  "positions": 19971
+ },
+ "hidden": 512,
+ "integer_val_score_mse": 0.0053862136251338864,
+ "pack_manifest_sha256": "2e30b48131c77708cf8a9805f8c10759bd5ca663b8ddf2d71578a252d0eb2faa",
+ "plain_float_val_score_mse": 0.00831750338569191,
+ "q3_gates": {
+  "Q3_FID_max_abs_cp_le_1.1": true,
+  "Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)": false
+ },
+ "qat_run": true,
+ "residual_run": false,
+ "trained_steps": 480,
+ "weight_ranges_q": {
+  "l0b": [
+   -112,
+   81
+  ],
+  "l0w": [
+   -428,
+   290
+  ],
+  "l1b": [
+   35077,
+   291421
+  ],
+  "l1w": [
+   -68,
+   100
+  ]
+ }
+}

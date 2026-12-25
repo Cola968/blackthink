@@ -25,8 +25,10 @@ void TranspositionTable::resize(std::size_t mb) {
   mb = std::clamp<std::size_t>(mb, 1, MAX_MB);
   std::size_t n = mb * 1024 * 1024 / sizeof(TTEntry), pow2 = 1;
   while (pow2 * 2 <= n) pow2 *= 2;
-  s_ = std::make_shared<Storage>();
-  s_->slots = std::vector<Slot>(pow2);
+  auto next = std::make_shared<Storage>();
+  next->slots = std::vector<Slot>(pow2);
+  s_ = std::move(next);
+  slots_ = s_->slots.data();
   mask_ = pow2 - 1;
 }
 
@@ -42,7 +44,7 @@ static inline std::uint8_t hm_bucket(std::uint8_t h) { return h < 64 ? std::uint
 
 bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) const {
   halfmove = hm_bucket(halfmove);
-  const Slot& s = s_->slots[key & mask_];
+  const Slot& s = slots_[key & mask_];
   const U64 d = s.data.load(std::memory_order_relaxed), kx = s.kx.load(std::memory_order_relaxed);
   if ((kx ^ d) != key || std::uint8_t(d >> 56) != halfmove) return false;  // other position or clock context, or a torn pair written by two threads
   TTEntry e = unpack(key, d);
@@ -53,7 +55,7 @@ bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) con
 
 void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound) {
   halfmove = hm_bucket(halfmove);
-  Slot& s = s_->slots[key & mask_];
+  Slot& s = slots_[key & mask_];
   const std::uint8_t gen = s_->generation.load(std::memory_order_relaxed);
   const U64 od = s.data.load(std::memory_order_relaxed), okx = s.kx.load(std::memory_order_relaxed);
   const bool same = (okx ^ od) == key && std::uint8_t(od >> 56) == halfmove;

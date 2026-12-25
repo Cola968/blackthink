@@ -80,3 +80,8 @@ Ergebnis-Maskierung bei reklamierbarem Remis; Daten-Audit-Schwelle für Suchlabe
 - Gen13 mit **nur** +25,6 cp Offset: -28 / -23 Elo (5.000 Knoten; 786 Paare je Seed auf nur 400/386 verschiedenen Eröffnungen, je Eröffnung einmal gewichtet: -28 [-45,-11] / -23 [-40,-6], Rams Auswertung). Das erklärt den b500-Verlust (-25) weitgehend.
 - Mit normierten Labels (s-28,5)/1,134: -9,3 [-21,6, +3,0] gegen Gen13, Offset weg; noch nicht stärker.
 - NodeTM=1: +10,6 [+2,0, +19,3] bei 4+0,04 (1.000 Paare); unabhängige Bestätigung 10+0,1 (600 Paare): +5,5 [-5,1, +16,1], **Kriterium nicht erfüllt**. Keine Übernahme.
+
+## Nachtrag 22:00 MEZ: Such-Screens und laufende Tests
+- night14 (20k Knoten, 2×786 Paare): ProbCut +2,0 [-9,2, +13,2] / -0,2 [-11,1, +10,6]. Die drei anderen Schalter gibt es im MAX-A2-Binary nicht (nicht gemessen; Prozessleck in sprt.py behoben).
+- night15 (gepoolt): LowPlyHist -5,1 [-13,1, +2,9]; ContHist4 +5,2 [-2,8, +13,2]; LmrCut -2,9 [-10,9, +5,2]; NMPEvalR=200 -3,3 [-11,2, +4,6]. Nichts bestätigt.
+- Läuft: NodeTM-Endtest (night16, 3850 Paare, 10+0.1, vorregistriert); LmrCutoffCnt (Such-Agent, Branch claude/search-agent-20261225): Screen +22,3 [+13,2, +31,5] bei 30k Knoten mit Standardoptionen, Zeitbestätigung gegen MAX-A2-Profil beauftragt.

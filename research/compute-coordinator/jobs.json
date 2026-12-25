@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 23,
-  "updated_utc": "2026-12-25T12:15:45Z",
+  "revision": 24,
+  "updated_utc": "2026-12-25T12:24:45Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -682,7 +682,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "trigger": "#8065201938 quantization diagnosis",
         "source_ref": "8776d10f510123a02a2afa69a54e878eaa8a95d8",
@@ -707,10 +707,51 @@
       "private_only": true,
       "data_gate": "Read-only already-authorized existing exported nets and quarantined technical inference only, historical b500 training membership unknown; no actual Float reconstruction or training, Claude separately owns true Float analysis",
       "run_id": "BT-A-011 lease-1215Z",
-      "last_progress_utc": "2026-12-25T12:15:45Z",
+      "last_progress_utc": "2026-12-25T12:24:45Z",
+      "checkpoints": [
+        "Report SHA f50bff5e08bfe26b403a3bb68d587dcade29506f738e045a2738a3be12ac732f",
+        "Same data-manifest SHA for eight existing exports, recipe reuse exact verified"
+      ],
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/78ec3f78619fb03075b27882fc20b776e71b446c/research/compute-coordinator/BT-A-011",
+        "#8066002078"
+      ],
+      "stop_evidence": "Actual six existing BNN SHA-256 verified; actual MAX/Claude static drivers exact 6*704; Python trajectory audit session 6981 exit0; 6/6 aggregate artifacts remote exact",
+      "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched",
+      "outcome": "L1w 0 at step60/120, 198/188 changes step240,346/348 at480, all +1; affine offset rises ~5→24→27cp; lower integer validation MSE not Elo; nominal B500 recipe LR corrected5e-5."
+    },
+    {
+      "id": "BT-A-012",
+      "task": "Read-only retrospective existing 480-step B500 LR arms 1e-5/2e-5/3e-5, both seeds, vs known 5e-5 default recipe",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "trigger": "#8065201938 quantization diagnosis, A011 first-L1q-step finding",
+        "source_ref": "8776d10f510123a02a2afa69a54e878eaa8a95d8",
+        "recipe_ref": "f4e06e25/tools/gen17/elite-b.json",
+        "baseline_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "existing_bnns": {
+          "b500-lr1e5-s1": "3afe418212564f8adcd0f36bd6b51bef6cbbd7c2377ebe6a11fe39e7331ddecd",
+          "b500-lr1e5-s2": "cca360966067d016471d52821288fec7a089503f76dc8d5d767981cf0731d7a4",
+          "b500-lr2e5-s1": "99b7bc8b5c065f8481cf5583680c8bac9df19654ccadf4dd92c10c49467ef6d3",
+          "b500-lr2e5-s2": "a0a8a715dc46a6c7b5546da93e439ff3e5ab635e2fbaee25dd386aa0ac4b45bd",
+          "b500-lr3e5-s1": "544782657bc8d2816a1ff671890df18b9c881a6cb29762a5a60e4cb4af220173",
+          "b500-lr3e5-s2": "d03f0497693c9391368205c0299511a637f85fbd6772ad2a40f68c57e3f83cb3"
+        },
+        "cohort_sha256": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+        "predeclared": "six actual existing BNN legs; compare integer layer deltas, L1 sign asymmetry, both seed concordance and output-scale/intercept on same frozen 704 technical FENs. Original recipe same 495k source expression/seed_data, manifests differ by LR, actual row-file equality across arms not proven; not causal LR ablation. Existing export metrics & old fixed-node screens descriptive only; no new game/search, training or Float reconstruction."
+      },
+      "budget": "Restore six existing BNNs from private pinned GitHub; 6*704 static evals, local single CPU diagnostic <600s, no new data generation",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only already-authorized exported nets and quarantined technical inference only; no new transfer/training, true Float analysis Claude separately",
+      "run_id": "BT-A-012 lease-1224Z",
+      "last_progress_utc": "2026-12-25T12:24:45Z",
       "checkpoints": [],
       "result_evidence": [
-        "All eight exported report JSON pin same data-manifest SHA and steps 60/120/240/480; recipe reuse epoch01/02/04, prior final actual bytes verified A007/009"
+        "A011 actual first L1w changes at240 steps. All six existing LR-arm exports 480 steps, per-arm seeds same pack manifest, across arms different manifest"
       ],
       "stop_evidence": null,
       "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched"

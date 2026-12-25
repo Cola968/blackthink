@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 132,
-  "updated_utc": "2026-12-25T21:38:58.608029+00:00",
+  "revision": 133,
+  "updated_utc": "2026-12-25T21:42:19.460589+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3848,6 +3848,30 @@
         "Actual independent code/tests/receipt private5c7514b5300c14da28af124d439d7a9eda4f39de."
       ],
       "stop_evidence": "Agent actual independent verifier exit0, no teacher or matches active.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-094",
+      "task": "Matched full-cohort own Gen13 40k label-only for controlled 20k/40k experiment",
+      "owner": "Ram/BT-AG05",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Owner #8076401161 matched 20k/40k teacher; actual independent 716-dev proxy quality improvement, optional80 BLOCK. Fixed exact independently admitted14462 original valid 20k source IDs, 716 independently verified 40k dev reused, 13746 new max549840000 actual nodes. Own exact full histories, legal move/exact node/depth gate, immutable old 20k pack read-only. Independent matched valid intersection and original plan order train floor128, same records except score for future control and candidate, fixed716 ref. No actual training until terminal external independent review and separate joint approval. Disk gate >=3.2GB before launch, cap64MiB, timeout5400 total."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Research-only label re-evaluation of existing independently admitted V3 cohort, no training or 80k approval, no global/Champion clearance",
+      "run_id": "DOT-E094-V3-FULL-MATCHED-40K-20261225T2140Z",
+      "last_progress_utc": "2026-12-25T21:42:19.460589+00:00",
+      "checkpoints": [
+        "Actual exact AG07 substantive review PASS cohort14462/716 prior/13746 new, planSHA4baf6bec3bc3e4387a5a4f8681aead2df8cb8305469357f350f1d2ce8dd2d803; reviewSHA3835e297985da9e8247b7b3392e424ac7808781e00106423acfb02532b56842d. Exact driver c90aeb1860e1c488bd729ef337549a6c429dbd14e78062906e1a2961fe2e9ece private2ae8e6c6957b3409b75c3b2d9a381ebec0f92ae9. Actual root source-only label session70234 launched21:40Z, actual at21:42:09Z 4224 new labels processed,168956680 actual nodes,33 raw batches, free3229126656. No final paired pack or train claimed."
+      ],
+      "result_evidence": [
+        "Actual ACTUAL-FULL40K-RUN.log and immutable raw batches; AG07 independent terminal verifier b3c7032f... prepared."
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

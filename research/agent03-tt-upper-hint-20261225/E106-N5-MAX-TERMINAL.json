@@ -1,0 +1,67 @@
+{
+  "candidate_built": false,
+  "command": [
+    "g++",
+    "-std=c++20",
+    "-O3",
+    "-DNDEBUG",
+    "-mavx2",
+    "-mbmi2",
+    "-pthread",
+    "-I/tmp/AG03-N5-MAX-DIAG-20261225/old/src",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/position.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/movegen.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/eval.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/search.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/see.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/tt.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/uci.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/nnue.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/sha256.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/evaluator.cpp",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/old/src/main.cpp",
+    "-o",
+    "/tmp/AG03-N5-MAX-DIAG-20261225/n5-classical-local"
+  ],
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "elapsed_s": 9.52805195900146,
+  "elo": null,
+  "games": 0,
+  "max_current_rows": {
+    "lines": [
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 -> bestmove b1c3 score cp 26 nodes 2906",
+      "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1 -> bestmove e2a6 score cp 41 nodes 7766",
+      "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1 -> bestmove b4f4 score cp 55 nodes 4353",
+      "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1 -> bestmove c4c5 score cp -508 nodes 6628",
+      "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8 -> bestmove d7c8q score cp 526 nodes 1246",
+      "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10 -> bestmove c3d5 score cp 13 nodes 5916",
+      "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3 -> bestmove d2d4 score cp 25 nodes 5418",
+      "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1 -> bestmove d1d8 score mate 1 nodes 23",
+      "Nodes searched: 34256"
+    ],
+    "nodes": 34256,
+    "signature_sha256": "db50e066d14fc03ebd1838d166198a85b982a03a63b1ccf9335c52032440c59d"
+  },
+  "max_matches_historical_all_eight": true,
+  "new_old_rows": {
+    "lines": [
+      "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 -> bestmove b1c3 score cp 26 nodes 2906",
+      "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1 -> bestmove e2a6 score cp 41 nodes 7802",
+      "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1 -> bestmove b4f4 score cp 55 nodes 4341",
+      "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1 -> bestmove c4c5 score cp -508 nodes 6614",
+      "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8 -> bestmove d7c8q score cp 526 nodes 1247",
+      "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10 -> bestmove c3d5 score cp 13 nodes 5916",
+      "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3 -> bestmove d2d4 score cp 25 nodes 5169",
+      "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1 -> bestmove d1d8 score mate 1 nodes 23",
+      "Nodes searched: 34018"
+    ],
+    "nodes": 34018,
+    "signature_sha256": "dee7723cc9e6c9907e4e3754c08cdeca6d1ad56b6e8b34ebfb7d7c7494d5f921"
+  },
+  "old_archived_binary_not_reproduced": true,
+  "old_archived_eight_rows_unavailable": true,
+  "old_local_binary_sha": "2cf3fd90aa0c149cec01d503828dcd5b4e2997f769a8285ac329e40834cb8758",
+  "original_e103_gate": "FAIL_UNCHANGED",
+  "status": "DIAGNOSTIC_PROVENANCE_PASS_ONLY",
+  "utc": "2026-12-25T23:21:15.186843+00:00"
+}

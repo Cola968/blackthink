@@ -1,0 +1,13 @@
+BLOCK illegal UCI
+Synthetic exact join 1/1; 4 candidate /3 historic attempts +1 complete duplicate, late witness 15, blocks whole two candidates; scope-only
+BLOCK illegal native receipt missing/wrong E
+BLOCK missing_seed old worker missing/duplicate seed
+BLOCK duplicate_seed old worker seed/prefix/cap mismatch
+BLOCK missing_complete historical terminal complete set/count mismatch
+BLOCK extra_raw untracked/missing scoped raw path or reportless shard
+BLOCK extra_reportless untracked/missing scoped raw path or reportless shard
+BLOCK tampered raw SHA/size/change mismatch gen17-night/shard-100-3-20000/worker0.jsonl
+BLOCK already_frozen already selected/labeled source forbidden
+BLOCK truncated file size/type gen17-night/shard-100-3-20000/worker0.jsonl
+BLOCK candidate_sha raw SHA/size/change mismatch candidate/RAW-000000.json.gz
+Synthetic wrapper negative10/10

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 118,
-  "updated_utc": "2026-12-25T20:06:18.773646+00:00",
+  "revision": 119,
+  "updated_utc": "2026-12-25T20:07:18.013018+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3428,10 +3428,11 @@
       "budget_eur": 0,
       "data_gate": "Separate fresh-only own generated source research #8073358449 and direct owner data scaling; known exclusion and historic unverified explicit. Source-only no labels/training/release",
       "run_id": "DOT-E077-FRESH-SOURCE-SMALL-20261225T1956Z",
-      "last_progress_utc": "2026-12-25T20:04:17.835647+00:00",
+      "last_progress_utc": "2026-12-25T20:07:18.013018+00:00",
       "checkpoints": [
         "AG05 actual source artifact acc367e316f40588917e359e74b2773131ce0ca2, 3/3 exact readback, 4/4 fixtures/16 pinned. Actual root OS smoke fsync/fdatasync/renameat2 and 3 real negatives PASS SHA86c50b4d00d14db2c5cde22e6a0c72da59acb9d9ff114caaf74172ceb1a8470. Actual preflight free2972020736 vs required2960195584, ok. Actual session66017 launched19:56Z, preflight replay/exclusion stage; no rows claimed until actual output.",
-        "Actual local log 2592 completed attempts 20:04Z, 714 complete, 47 censored,1661 opening_rejected,170 test_overlap; no final source selection/labels. Independent AG07 private9a87813691440ac2f84c49e1a787630edc8ab1fe 384 legal frozen holdout, all6000 unique endpoint jobs, two source job full-game exclusion 2600253143,2600253713; final replay pending."
+        "Actual local log 2592 completed attempts 20:04Z, 714 complete, 47 censored,1661 opening_rejected,170 test_overlap; no final source selection/labels. Independent AG07 private9a87813691440ac2f84c49e1a787630edc8ab1fe 384 legal frozen holdout, all6000 unique endpoint jobs, two source job full-game exclusion 2600253143,2600253713; final replay pending.",
+        "Actual source4512/6000 at20:07Z,1258 terminal/79 censored/2879 opening-rejected/296 test_overlap; no selected pack/labels yet. AG07 final validator private315bec4661861f57e6e3691476315e1800560596 2/2 exact, waits terminal; AG01 BNN adapter privatec2cd3b5a515d786241b722083f5aab1e5bdcc4d9 13/13 synthetic, 16/16 engine parity, no project model train/export."
       ],
       "result_evidence": [
         "Source SHA f6930115253d74925a74f61b3740077c66010b1b66cb7ae1fd12778ee4c44335",
@@ -3474,7 +3475,7 @@
       "owner": "Ram/BT-AG04",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact private default-OFF compact FT A2 5696/A3 5632 instead of 6144, parser-safe rank pawns; baseline/candidate pinned, actual regression and identical-search-output gate before timing, paired crossed A/A, no competing job, no claim if deadline or mismatch. Hard $0 personal usage blocked and existing free included allowance verified. Stop before 20:12Z regardless."
       },
@@ -3482,14 +3483,15 @@
       "budget_eur": 0,
       "data_gate": "Technical no new/raw/protected data, no production or Champion",
       "run_id": "CS-AG04-FT-COMPACT-20261225",
-      "last_progress_utc": "2026-12-25T20:06:18.773646+00:00",
+      "last_progress_utc": "2026-12-25T20:07:18.013018+00:00",
       "checkpoints": [
-        "E078 actual remote STOP at20:02:55Z/$0. New actual codespaces-41ae6c shell PID909 20:05:10Z, release build PID2772 20:06:02Z timeout230s. Pinned BNN A2 SHA134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96, recovered A3 SHA1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9. Paid usage blocked, included usage only. No outside transfer."
+        "E078 actual remote STOP at20:02:55Z/$0. New actual codespaces-41ae6c shell PID909 20:05:10Z, release build PID2772 20:06:02Z timeout230s. Pinned BNN A2 SHA134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96, recovered A3 SHA1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9. Paid usage blocked, included usage only. No outside transfer.",
+        "Actual REF baseline full build failure before candidate applied: GCC13 tests/test_futility_check.cpp:5 private/public macro impacts std::sstream __xfer_bufptrs redeclared with different access; libbt_core/blackthink/perft/search built, full CMake rc1 at20:06:22. No candidate execution/timing."
       ],
       "result_evidence": [
         "Prior private actual compact patch6f8ef1d66582866d9bba613cc9911b1514d9e1b7 9/9 exact, 19,555 moves each REFOFFON; actual full test pending"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Provider UI explicitly stopped20:06:50Z; no changes, paid $0.00 blocked, net $0 after included usage discounts. Lease released.",
       "private_only": true
     }
   ]

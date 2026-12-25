@@ -96,4 +96,17 @@ class Test(unittest.TestCase):
    for bad in (dict(doc,evidence=[],unknown_path_gaps=['unknown']),dict(doc,evidence=[dict(doc['evidence'][0],sha256='0'*64)]),dict(doc,schema_summary='')):
     put(bad)
     with self.assertRaises(ValueError):q.broad_role_evidence(root,review,cls,{'source':'REVIEW_REQUIRED'},set())
+ def test_additive_forced_prior_gap_exact(self):
+  with tempfile.TemporaryDirectory()as d:
+   root=pathlib.Path(d);f=root/'proof';source=root/'source';source.write_bytes(b'abc');h=q.sha(source);cls={'source':dict(role='PREFIX_PROOF_REQUIRED',scope='s',sha256=h,bytes=3)}
+   review=dict(broad_metadata_floor_sha256=q.BROAD_METADATA_SHA,role_delta_sha256=q.BROAD_ROLE_DELTA_SHA,broad_candidate_paths_sha256=q.BROAD_PATHS_SHA,broad_metadata_roles_reviewed=True,role_reclassification_proofs={})
+   roles={'source':'PREFIX_PROOF_REQUIRED'};gap={'source':['old exact missing path']}
+   with self.assertRaises(ValueError):q.broad_role_evidence(root,review,cls,roles,set(),prior_gaps=gap)
+   doc=dict(schema='AG07_QUARANTINE_ROLE_PROOF_V1',agent='AG07',source_run=q.RUN,path='source',actual_file_sha256=h,actual_file_bytes=3,proposed_role='PREFIX_PROOF_REQUIRED',final_role='PREFIX_PROOF_REQUIRED',reason='synthetic only',substantive_schema_or_provenance_reviewed=True,underlying_path_references_or_unknowns_retained=True,global_historical_clearance=False,schema_summary='synthetic',evidence=[],unknown_path_gaps=gap['source'],prior_gap_obligations=gap['source'],prior_gap_disposition={gap['source'][0]:'UNKNOWN_RETAINED'})
+   def put(x):
+    f.write_bytes(q.canon(x)+b'\n');review['role_reclassification_proofs']={'source':dict(path='proof',sha256=q.sha(f),bytes=f.stat().st_size)}
+   put(doc);q.broad_role_evidence(root,review,cls,roles,set(),prior_gaps=gap)
+   for bad in (dict(doc,prior_gap_obligations=[]),dict(doc,unknown_path_gaps=['different missing path']),dict(doc,prior_gap_disposition={gap['source'][0]:'LEGAL_REPLAY_PASS'}),dict(doc,prior_gap_disposition={gap['source'][0]:'BYTE_LINK_VERIFIED_LEGAL_REPLAY_PENDING'})):
+    put(bad)
+    with self.assertRaises(ValueError):q.broad_role_evidence(root,review,cls,roles,set(),prior_gaps=gap)
 if __name__=='__main__':unittest.main(verbosity=2)

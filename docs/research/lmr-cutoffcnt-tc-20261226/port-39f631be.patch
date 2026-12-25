@@ -1,0 +1,87 @@
+diff --git a/src/search.cpp b/src/search.cpp
+index 7e9122e9..4db945f0 100644
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -466,6 +466,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
+     if (pos_.halfmove >= 100) return 0;
+     return in_check ? 0 : ev_.evaluate(pos_);
+   }
++  if (params.lmr_cutoff_cnt) cutoff_cnt_[ply + 2] = 0;
+ 
+   // The full move list is not needed for a hash or reverse-futility cutoff.
+   // Keep terminal precedence explicit: a hash entry or static score may not
+@@ -717,12 +718,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
+         if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
+         if (params.lmr_adapt) r16 += improving ? -16 : 16;
+         if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
++        if (params.lmr_cutoff_cnt && cutoff_cnt_[ply + 1] > LMR_CUTOFF_LIMIT) r16 += 16;
+         r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
+       } else {
+         r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
+         if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
+         if (params.lmr_adapt) r += improving ? -1 : 1;
+         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
++        if (params.lmr_cutoff_cnt && cutoff_cnt_[ply + 1] > LMR_CUTOFF_LIMIT) r += 1;
+         r = std::clamp(r, 0, depth - 2);
+       }
+     }
+@@ -813,6 +816,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
+         for (int j = ply + 1; j < pv_len_[ply + 1]; ++j) pv_[ply][j] = pv_[ply + 1][j];
+         pv_len_[ply] = pv_len_[ply + 1];
+         if (s >= beta) {
++          if (params.lmr_cutoff_cnt) ++cutoff_cnt_[ply];
+           if (params.capt_hist && m.is_capture() && !m.is_promo()) {
+             const int bonus = history_bonus(depth);
+             auto cap_idx = [&](Move c) -> int& {
+@@ -891,6 +895,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
+   nodes_ = 0;
+   for (auto& k : killers_) k[0] = k[1] = Move();
+   for (auto& x : excluded_) x = Move();
++  std::fill(std::begin(cutoff_cnt_), std::end(cutoff_cnt_), 0);
+   if (!helper_id_) tt.new_search();
+ 
+   // Time allocation: a soft limit (don't start another iteration) and a hard limit (abort).
+diff --git a/src/search.hpp b/src/search.hpp
+index d4e0a15b..d33ed021 100644
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -41,6 +41,7 @@ struct SearchResult {
+ // Search constants that experiment S (docs/V0.5/STRENGTH-PLAN.md) varies.
+ // The frozen N5 defaults have a deterministic classical bench-5 signature of 34018 nodes.
+ constexpr int CORR_SIZE = 16384;  // entries per correction-history table
++constexpr int LMR_CUTOFF_LIMIT = 3;  // LmrCutoffCnt: child-ply cutoffs tolerated before the extra reduction
+ 
+ namespace detail {
+ // Capture History is a secondary ordering signal; bad-capture placement remains a distinct stage.
+@@ -162,6 +163,7 @@ struct SearchParams {
+   int hind_margin = 180;
+   static constexpr int post_lmr = 0;     // 0 baseline, 1 deeper confirmation, 2 shallower trial (separate arms)
+   int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
++  int lmr_cutoff_cnt = 0;  // one ply more LMR when the child ply already produced more than LMR_CUTOFF_LIMIT searched beta cutoffs
+ };
+ 
+ class Search {
+@@ -249,6 +251,9 @@ class Search {
+   int lmr_[64][64] = {};
+   int lmr16_[64][64] = {};            // fractional table, 1/16 ply
+   int prior_red_[MAX_PLY + 2] = {};  // reduction (plies) the parent applied to the move leading to this ply
++  // LmrCutoffCnt: searched beta cutoffs per ply. A node at ply p clears slot p + 2 on entry, so while its parent's
++  // later siblings are searched, slot p + 1 keeps collecting the cutoffs of the nodes below them. Untouched when off.
++  int cutoff_cnt_[MAX_PLY + 3] = {};
+   int nmp_min_ply_ = 0;                // null moves disabled below this ply (verification)
+   int helper_id_ = 0;                  // 0 = main search thread
+ };
+diff --git a/src/uci.cpp b/src/uci.cpp
+index aba9e562..fa297cd1 100644
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -69,7 +69,8 @@ const std::vector<Tunable>& tunables() {
+       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},
+       {"TMStopPct", &SearchParams::tm_stop_pct, 50, 20, 100},
+       {"TMMtg", &SearchParams::tm_mtg, 30, 10, 60},
+-      {"NodeTM", &SearchParams::node_tm, 0, 0, 1}};
++      {"NodeTM", &SearchParams::node_tm, 0, 0, 1},
++      {"LmrCutoffCnt", &SearchParams::lmr_cutoff_cnt, 0, 0, 1}};
+   return t;
+ }
+ const Tunable* find_tunable(const std::string& n) {

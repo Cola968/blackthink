@@ -1,0 +1,36 @@
+{
+  "fixtures_sha256": "6572ffda47df625c3c562d8ab4fa106047c1117256eb6dba9325bb3647aff744",
+  "source_sha256": {
+    "FROZEN-COHORT.jsonl": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+    "RAW-G13-40K.jsonl": "df0ac33f0dc063d0ba4596195e49b16e5bc6536ec9ae78c04aa8464edf007f89",
+    "RAW-G13-80K.jsonl": "d81a5db2c0bd5eeb419f90f3ffd025f5111db448e615fbbe30090971d809bc5e",
+    "RAW-G13-160K.jsonl": "13a56c4ca9a6d0332c843d5c0a1ae0c4d8717dfc55c80c1968d1c80a4cce939d",
+    "RAW-G13-400K.jsonl": "7391e0f057744b2102b3a64e34e894398a798205febece3ba324eb1c9cdd19bd",
+    "RAW-G13-800K.jsonl": "0b7e6951fbd072bcf40d332eaed71788a06c04aaa955c3b18265b5a5e8d712d0"
+  },
+  "n": 704,
+  "all_legal_replay": true,
+  "noncapturable_ep_normalizations": 11,
+  "short_budget_rows": [
+    {
+      "requested_nodes": 400000,
+      "cp": 0,
+      "depth": 127,
+      "idx": 627,
+      "move": "g5f4",
+      "nodes": 171709,
+      "ns": 42330476
+    },
+    {
+      "requested_nodes": 800000,
+      "cp": 0,
+      "depth": 127,
+      "idx": 627,
+      "move": "g5f4",
+      "nodes": 171709,
+      "ns": 42211435
+    }
+  ],
+  "exact_reference_budgets": false,
+  "source_is_quarantined_technical_game_sample": true
+}

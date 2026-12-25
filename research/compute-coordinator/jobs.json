@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 75,
-  "updated_utc": "2026-12-25T17:27:35Z",
+  "revision": 76,
+  "updated_utc": "2026-12-25T17:29:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2115,7 +2115,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -2126,9 +2126,40 @@
       "budget_eur": 0,
       "data_gate": "Existing authorized own history diagnostic rows only; no training/new pack; keep local raw",
       "run_id": "DOT-E038-20261225T1727Z",
-      "last_progress_utc": "2026-12-25T17:27:35Z",
+      "last_progress_utc": "2026-12-25T17:29:30Z",
       "checkpoints": [
-        "E035/E036 true-state replacement completed; additional deep true-state reference to quantify direction under same own teacher, no competing timing."
+        "E035/E036 true-state replacement completed; additional deep true-state reference to quantify direction under same own teacher, no competing timing.",
+        "Actual 576 same frozen true-state/history searches exact 80/160k=69120000 counted nodes. A/B/C20k MAE vs true80k30.51/32.30/41.38 CP, C−A+10.86[6.34,16.13], bestmove disagreement60/82/101; vs true160k37.97/38.82/48.47, C−A+10.50[5.91,15.93], disag83/97/115. Castle/EP/HM50 clear in both; zero-clock no difference. Same-teacher deeper reference not ground truth or normbig population estimate. Raw local only."
+      ],
+      "result_evidence": [
+        "1e20d15b9de6b271933604cd9a022acc7d77c518 (6/6 aggregate private code/receipt)",
+        "REPORT SHA256 a53d7c4638522709a7e40da38cc7eb6564610ba4f09ff6f4de75503744b350d4",
+        "local archive SHA527f0094884b8ed969736715d00dbe6d10d2f2ecbafde13b7ae271eae865ee7c"
+      ],
+      "stop_evidence": "Actual probe and analysis session37403 exit0, no active Dot compute. Aggregate archive exact.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-039",
+      "task": "Own KBNK root reversible-history guard practical repair and fresh proof",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "parent": "899de8a677aabce3999672aea9d47f3a97d925dd",
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "table_sha256": "6dd5951878141e2902a28a357bbdcbd442dd49a2c489ded2c6a66ed256e475df",
+        "hypothesis": "E033 exact root advisor unnecessarily rejects prior repeats before last irreversible capture. Repetition only possible among known reversible tail (min(history size,halfmove)); preserve conservative duplicate guard there, no other root algorithm change. Existing proof prior panel limited; fresh canonical samples by theoretical DTM bins independently selected.",
+        "screen": "7 regression suites and direct material/rule50/history guards including duplicated keys outside tail permitted/inside rejected. Actual legal pre-capture repetition history reaching KBNK halfmove0 old advisor declines vs new advises, explicit 50k UCI default/loaded node parity. Fresh 48 canonical strong-side win FENs across 3 DTM thirds exclude prior E031 canonical IDs; both colors 96 actual UCI timed advisory games vs exact longest-DTM defense, legal PGN and strict DTM descent, report no Elo. Default empty/off."
+      },
+      "budget": "0 EUR isolated code/test/96 actual technical advisory games",
+      "budget_eur": 0,
+      "data_gate": "Own self-generated exact diagnostic table, no training or new data transfers",
+      "run_id": "DOT-E039-20261225T1729Z",
+      "last_progress_utc": "2026-12-25T17:29:30Z",
+      "checkpoints": [
+        "P0 diagnostics and helpers complete awaiting actual normbig host evidence. Return to previously deferred narrow practical history guard one followup; separate private branch with no Champion changes, no actual training. Source and tests prepared."
       ],
       "result_evidence": [],
       "stop_evidence": null,

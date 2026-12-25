@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 130,
-  "updated_utc": "2026-12-25T21:34:37.810661+00:00",
+  "revision": 131,
+  "updated_utc": "2026-12-25T21:36:43.026190+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3758,7 +3758,7 @@
       "owner": "Ram/BT-AG01",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact V3 research-only pack, two sequential seeds79/83 same byte-identical ordered dataset11520/2893. Gen13 exact warmstart checkpoint 864a4…, 720 steps/92160 exposures each, 8epochs batch128, QAT WDL0 LR3e-5 cosine final0.1, AdamW fresh, A2 H512. Each independent exact lease 5min timeout, checkpoint cap40MiB full optimizer current/prev+milestone, separate final export and Q3/full Dev+16 C++ parity. Fixed independent716 E087 dev gate only if both export successful, no seed cherry-pick, no Elo until independent paired tests and time. Disk hard preserve reserve."
       },
@@ -3766,14 +3766,40 @@
       "budget_eur": 0,
       "data_gate": "Actual independent source/label/devref research admission + pretrain AG07 static PASS, no historical/production/Champion clearance",
       "run_id": "AG01-V3-H512-FIRSTCHARGE",
-      "last_progress_utc": "2026-12-25T21:34:37.810661+00:00",
+      "last_progress_utc": "2026-12-25T21:36:43.026190+00:00",
       "checkpoints": [
-        "Actual seed79 start21:34:12Z session26441, exact lease DOT-E090-V3-H512-SEED79-20261225T2134Z; observed initialized original checkpoint864a4da005f1c06396519f22e6cbaa62f48cb6e0744cc6c6ab987c6ebc23893a. Sequential launcher launch_firstcharge.sh SHA8d75ff873f91f6e420846373d6119110ac8ebaea75667e3282de6980e5f7ab3b, ACTUAL-FIRSTCHARGE-RUN.log; actual fixed seeds and separate per-arm train/export leases. No completed steps/BNN claimed yet."
+        "Actual seed79 start21:34:12Z session26441, exact lease DOT-E090-V3-H512-SEED79-20261225T2134Z; observed initialized original checkpoint864a4da005f1c06396519f22e6cbaa62f48cb6e0744cc6c6ab987c6ebc23893a. Sequential launcher launch_firstcharge.sh SHA8d75ff873f91f6e420846373d6119110ac8ebaea75667e3282de6980e5f7ab3b, ACTUAL-FIRSTCHARGE-RUN.log; actual fixed seeds and separate per-arm train/export leases. No completed steps/BNN claimed yet.",
+        "Actual sequential both train/export session26441 exit0 21:35:31Z. Each720 optimizer steps/92160 exposures, total1440/184320; seed79 checkpoint c47c801a0fa963696db99058b0b05fe6221ac51dee54c65c73bc61a59eaf53df BNN91b2be3f5dc2af8b729edbf2390951ffbcbb4c45bd1ad8bc1763b13146cb50ed, seed83 checkpoint c01511f453f787852f7c7929762ce64d20e0d944c552972492bb8b486acfc50a BNNe8c0f7faebe5c51449903f5bdc2c8b4e5ca70505d5e9bd7aaef807d8f33708af. Both full Q3 2893 max0.999912/0.999615cp; C++16/16 exact each, original full optimizer checkpoints retained. No Champion."
       ],
       "result_evidence": [
-        "Exact admitted pack and per-arm lease actual log, results pending."
+        "Exact admitted pack and per-arm lease actual log, results pending.",
+        "Actual fixed final BNNs and per-seed export receipts SHA d990aeb208676dcf66efeddf865a2fe210391f39a9339731a8ad00b45497190c and c7767123846146162cbc2e67053bea3d22f69417b39ea3fe163f57a4ca001345."
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual write_stdin26441 exit0, shell ACTUAL_TWO_SEEDS_EXIT0 21:35:31Z; no training active, separate dev proxy lease.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-091",
+      "task": "Actual fixed preregistered 716 independent dev proxy eval both FirstCharge seeds",
+      "owner": "Ram/BT-AG01",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "scope": "Exact pretraining static amendment independently reviewed SHA190865bc...: frozen E087 whole exact716 one/game subset, full2893 validation/Q3 unchanged, original abs cp<30000. Both seeds mean eval change>=1cp, >=10% changed, each MAE≤−1cp and pooled paired bootstrap upper95<0 required. Research proxy only; no match unless both pass."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Research-only exact held-out own200k dev proxy, no Champion/global historical clearance",
+      "run_id": "DOT-E091-V3-H512-DEV-20261225T2135Z",
+      "last_progress_utc": "2026-12-25T21:36:43.026190+00:00",
+      "checkpoints": [
+        "Actual dev proxy session98629 exit0. Overall false; seed79 MAE delta +2.7681564245810057, changed708 mean27.634078212290504cp; seed83 +2.7053072625698324, changed704 mean27.34776536312849cp; pooled95 [-0.23743016759776536,5.6110335195530725], 716 independent game IDs, full2893 train Dev. Both FAIL no games, retain artifacts."
+      ],
+      "result_evidence": [
+        "Actual ACTUAL-DEV-GATE-RESULT.json; separate 40k matched teacher proxy planned (not train)."
+      ],
+      "stop_evidence": "Actual exit0, dev gate FAIL, no matches or adoption. No repeated recipe.",
       "private_only": true
     }
   ]

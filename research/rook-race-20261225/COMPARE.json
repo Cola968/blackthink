@@ -1,0 +1,539 @@
+[
+  {
+    "mode": "off",
+    "result": {
+      "limit": 5000,
+      "root": null,
+      "cp": 0,
+      "mate": null,
+      "metric": 0,
+      "depth": 6,
+      "nodes": 2512,
+      "pv": [
+        "a1a2",
+        "g2f3",
+        "a2a1",
+        "f3g2"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "off",
+    "result": {
+      "limit": 5000,
+      "root": "a3a2",
+      "cp": -455,
+      "mate": null,
+      "metric": -455,
+      "depth": 9,
+      "nodes": 1925,
+      "pv": [
+        "a3a2",
+        "e3a3",
+        "a7b6",
+        "g6g7",
+        "b5b4",
+        "a3a8",
+        "a1d1",
+        "g7g8q",
+        "a2a1q"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "off",
+    "result": {
+      "limit": 5000,
+      "root": "a1d1",
+      "cp": -178,
+      "mate": null,
+      "metric": -178,
+      "depth": 9,
+      "nodes": 4852,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g6g7",
+        "d8g8",
+        "g2f3",
+        "b5b4"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "off",
+    "result": {
+      "limit": 80000,
+      "root": null,
+      "cp": -125,
+      "mate": null,
+      "metric": -125,
+      "depth": 11,
+      "nodes": 48700,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g2f3",
+        "d8g8",
+        "f3e4",
+        "b6c5",
+        "g6g7",
+        "b5b4",
+        "e4d3",
+        "c5b5",
+        "d3d4",
+        "b5a4"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "off",
+    "result": {
+      "limit": 80000,
+      "root": "a3a2",
+      "cp": -652,
+      "mate": null,
+      "metric": -652,
+      "depth": 11,
+      "nodes": 23435,
+      "pv": [
+        "a3a2",
+        "e3a3",
+        "a7b6",
+        "g6g7",
+        "b5b4",
+        "a3a8",
+        "a1e1",
+        "g7g8q",
+        "a2a1q",
+        "g8d8",
+        "b6c5",
+        "a8c8",
+        "c5b5",
+        "d8d5",
+        "b5a6",
+        "d5c6",
+        "a6a5"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "off",
+    "result": {
+      "limit": 80000,
+      "root": "a1d1",
+      "cp": -131,
+      "mate": null,
+      "metric": -131,
+      "depth": 12,
+      "nodes": 46152,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g2f3",
+        "d8g8",
+        "f3e4",
+        "b5b4",
+        "e4d4",
+        "b6b5",
+        "g3g5",
+        "b5a4",
+        "g6g7",
+        "a4b3",
+        "d4e5"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "off",
+    "result": {
+      "limit": 400000,
+      "root": null,
+      "cp": -97,
+      "mate": null,
+      "metric": -97,
+      "depth": 15,
+      "nodes": 248500,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g2f3",
+        "d8g8",
+        "f3f4",
+        "b5b4",
+        "f4g5",
+        "b6c5",
+        "g5h6",
+        "g8h8",
+        "h6g7",
+        "h8b8",
+        "g7f6",
+        "b4b3",
+        "g6g7",
+        "b3b2"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "off",
+    "result": {
+      "limit": 400000,
+      "root": "a3a2",
+      "cp": -1170,
+      "mate": null,
+      "metric": -1170,
+      "depth": 13,
+      "nodes": 294514,
+      "pv": [
+        "a3a2",
+        "e3a3",
+        "a7b6",
+        "g6g7",
+        "b5b4",
+        "a3a8",
+        "a1d1",
+        "g7g8q",
+        "a2a1q",
+        "g8e6",
+        "b6b5",
+        "a8a1",
+        "d1a1",
+        "e6e5",
+        "b5c4",
+        "e5a1",
+        "b4b3",
+        "a1b2",
+        "c4b4",
+        "g2f3",
+        "b4c4"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "off",
+    "result": {
+      "limit": 400000,
+      "root": "a1d1",
+      "cp": -88,
+      "mate": null,
+      "metric": -88,
+      "depth": 17,
+      "nodes": 335094,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g6g7",
+        "d8g8",
+        "g2f3",
+        "b6c5",
+        "f3e4",
+        "b5b4",
+        "e4d3",
+        "c5d5",
+        "g3g6",
+        "d5e5",
+        "d3c4",
+        "b4b3",
+        "c4b3",
+        "e5f5"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 5000,
+      "root": null,
+      "cp": 0,
+      "mate": null,
+      "metric": 0,
+      "depth": 6,
+      "nodes": 2564,
+      "pv": [
+        "a1a2",
+        "g2f3",
+        "a2a1",
+        "f3g2"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 5000,
+      "root": "a3a2",
+      "cp": -455,
+      "mate": null,
+      "metric": -455,
+      "depth": 9,
+      "nodes": 2067,
+      "pv": [
+        "a3a2",
+        "e3a3",
+        "a7b6",
+        "g6g7",
+        "b5b4",
+        "a3a8",
+        "a1e1",
+        "g7g8q",
+        "a2a1q"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 5000,
+      "root": "a1d1",
+      "cp": -178,
+      "mate": null,
+      "metric": -178,
+      "depth": 9,
+      "nodes": 4852,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g6g7",
+        "d8g8",
+        "g2f3",
+        "b5b4"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 80000,
+      "root": null,
+      "cp": -161,
+      "mate": null,
+      "metric": -161,
+      "depth": 11,
+      "nodes": 55147,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g2f3",
+        "d8g8",
+        "f3e4",
+        "b6c5",
+        "g6g7",
+        "b5b4",
+        "e4d3",
+        "c5d5",
+        "g3g1"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 80000,
+      "root": "a3a2",
+      "cp": -1192,
+      "mate": null,
+      "metric": -1192,
+      "depth": 12,
+      "nodes": 64240,
+      "pv": [
+        "a3a2",
+        "e3a3",
+        "a7b6",
+        "g6g7",
+        "a1d1",
+        "g7g8q",
+        "a2a1q",
+        "g8e6",
+        "b6c5",
+        "a3a1",
+        "d1a1",
+        "e6e5",
+        "c5c4",
+        "e5a1",
+        "b5b4",
+        "a1c1",
+        "c4b3"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 80000,
+      "root": "a1d1",
+      "cp": -131,
+      "mate": null,
+      "metric": -131,
+      "depth": 12,
+      "nodes": 46152,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g2f3",
+        "d8g8",
+        "f3e4",
+        "b5b4",
+        "e4d4",
+        "b6b5",
+        "g3g5",
+        "b5a4",
+        "g6g7",
+        "a4b3",
+        "d4e5"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 400000,
+      "root": null,
+      "cp": -90,
+      "mate": null,
+      "metric": -90,
+      "depth": 15,
+      "nodes": 340382,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g2f3",
+        "b6c5",
+        "g3g5",
+        "c5c4",
+        "f3e2",
+        "b5b4",
+        "g6g7",
+        "d8g8",
+        "e2d1",
+        "c4b3",
+        "d1c1",
+        "b3a2",
+        "g5g4",
+        "g8c8",
+        "c1d1",
+        "c8g8",
+        "d1c2",
+        "b4b3",
+        "c2c3",
+        "b3b2",
+        "g4a4",
+        "a2b1",
+        "a4g4"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 400000,
+      "root": "a3a2",
+      "cp": -1240,
+      "mate": null,
+      "metric": -1240,
+      "depth": 14,
+      "nodes": 333941,
+      "pv": [
+        "a3a2",
+        "e3a3",
+        "a7b6",
+        "g6g7",
+        "a1c1",
+        "g7g8q",
+        "a2a1q",
+        "g8e6",
+        "b6c5",
+        "a3a1",
+        "c1a1",
+        "e6e5",
+        "c5c4",
+        "e5a1",
+        "c4b3",
+        "a1b1",
+        "b3c3",
+        "b1b5",
+        "c3c2",
+        "b5f5",
+        "c2c3",
+        "f5h5"
+      ],
+      "bound": false
+    }
+  },
+  {
+    "mode": "on",
+    "result": {
+      "limit": 400000,
+      "root": "a1d1",
+      "cp": -88,
+      "mate": null,
+      "metric": -88,
+      "depth": 17,
+      "nodes": 344617,
+      "pv": [
+        "a1d1",
+        "e3a3",
+        "a7b6",
+        "a3g3",
+        "d1d8",
+        "g6g7",
+        "d8g8",
+        "g2f3",
+        "b6c5",
+        "f3e4",
+        "b5b4",
+        "e4d3",
+        "c5d5",
+        "g3g6",
+        "d5e5",
+        "d3c4",
+        "b4b3",
+        "c4b3",
+        "e5f5"
+      ],
+      "bound": false
+    }
+  }
+]

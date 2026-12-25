@@ -1,0 +1,74 @@
+--- a/src/tt.hpp
++++ b/src/tt.hpp
+@@ -4,6 +4,7 @@
+ #include <cstdint>
+ #include <memory>
+ #include <vector>
++#include <utility>
+ #include "types.hpp"
+ 
+ namespace bt {
+@@ -30,6 +31,20 @@
+   static constexpr std::size_t DEFAULT_MB = 16;
+   static constexpr std::size_t MAX_MB = 4096;
+   explicit TranspositionTable(std::size_t mb = DEFAULT_MB) { resize(mb); }
++  TranspositionTable(const TranspositionTable&) = default;
++  TranspositionTable& operator=(const TranspositionTable&) = default;
++  // The alias is valid only while this handle owns the storage.
++  TranspositionTable(TranspositionTable&& other) noexcept
++      : s_(std::move(other.s_)), slots_(std::exchange(other.slots_, nullptr)),
++        mask_(std::exchange(other.mask_, 0)) {}
++  TranspositionTable& operator=(TranspositionTable&& other) noexcept {
++    if (this != &other) {
++      s_ = std::move(other.s_);
++      slots_ = std::exchange(other.slots_, nullptr);
++      mask_ = std::exchange(other.mask_, 0);
++    }
++    return *this;
++  }
+   void resize(std::size_t mb);  // rounds down to a power-of-two entry count; clears the table (detaches from any sharing copy)
+   void clear();
+   void new_search() { s_->generation.fetch_add(1, std::memory_order_relaxed); }
+@@ -48,6 +63,9 @@
+   };
+   static_assert(sizeof(Slot) == 16, "a TT slot (key XOR data + data) must stay 16 bytes");
+   std::shared_ptr<Storage> s_;
++  // Storage::slots is allocated exactly once, in resize(), and never resized
++  // afterward. Copies share the owner and the immutable base address.
++  Slot* slots_ = nullptr;
+   std::size_t mask_ = 0;
+   static U64 pack(Move m, int score, int depth, Bound b, std::uint8_t gen);
+   static TTEntry unpack(U64 key, U64 data);
+--- a/src/tt.cpp
++++ b/src/tt.cpp
+@@ -25,8 +25,10 @@
+   mb = std::clamp<std::size_t>(mb, 1, MAX_MB);
+   std::size_t n = mb * 1024 * 1024 / sizeof(TTEntry), pow2 = 1;
+   while (pow2 * 2 <= n) pow2 *= 2;
+-  s_ = std::make_shared<Storage>();
+-  s_->slots = std::vector<Slot>(pow2);
++  auto next = std::make_shared<Storage>();
++  next->slots = std::vector<Slot>(pow2);
++  s_ = std::move(next);
++  slots_ = s_->slots.data();
+   mask_ = pow2 - 1;
+ }
+ 
+@@ -42,7 +44,7 @@
+ 
+ bool TranspositionTable::probe(U64 key, std::uint8_t halfmove, TTEntry& out) const {
+   halfmove = hm_bucket(halfmove);
+-  const Slot& s = s_->slots[key & mask_];
++  const Slot& s = slots_[key & mask_];
+   const U64 d = s.data.load(std::memory_order_relaxed), kx = s.kx.load(std::memory_order_relaxed);
+   if ((kx ^ d) != key || std::uint8_t(d >> 56) != halfmove) return false;  // other position or clock context, or a torn pair written by two threads
+   TTEntry e = unpack(key, d);
+@@ -53,7 +55,7 @@
+ 
+ void TranspositionTable::store(U64 key, std::uint8_t halfmove, Move m, int score, int depth, Bound bound) {
+   halfmove = hm_bucket(halfmove);
+-  Slot& s = s_->slots[key & mask_];
++  Slot& s = slots_[key & mask_];
+   const std::uint8_t gen = s_->generation.load(std::memory_order_relaxed);
+   const U64 od = s.data.load(std::memory_order_relaxed), okx = s.kx.load(std::memory_order_relaxed);
+   const bool same = (okx ^ od) == key && std::uint8_t(od >> 56) == halfmove;

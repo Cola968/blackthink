@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 6,
-  "updated_utc": "2026-12-25T11:18:50.602Z",
+  "revision": 7,
+  "updated_utc": "2026-12-25T11:20:33.007Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -274,7 +274,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "budget_eur": 0,
       "private_only": true,
       "budget": "384 preselected game-disjoint existing rows, 2x40k nodes =30.72M maximum nominal; 3 workers, 600s timeout, no new training labels or pack",
@@ -292,13 +292,39 @@
       },
       "data_gate": "Read-only diagnostic on quarantined material; no training authorization; do not share raw FEN/score/path",
       "run_id": "BT-D-003 lease-1117Z",
-      "last_progress_utc": "2026-12-25T11:18:50.602Z",
+      "last_progress_utc": "2026-12-25T11:20:33.007Z",
       "checkpoints": [
-        "Dot session 67192 submitted; read-only deterministic selection, run.log"
+        "4/4 remote exact"
       ],
       "result_evidence": [
-        "Execution submitted on real Dot Cloud, Codespace separate"
+        "https://github.com/Cola968/blackthink/tree/b568ca5afefb0896811207a2481d6efc9744f799/research/compute-coordinator/BT-D-003"
       ],
+      "stop_evidence": "Dot session 67192 exit 0; 384/384 legal and original-history exact matches; 30,720,000 actual nodes",
+      "outcome": "halfmove80-98 38/128 moves differ, 12 >=25cp, MAE6.30cp [4.26,8.52]; near99 all zero with real halfmove maintained; <10 1/128 move, MAE0.125; no release"
+    },
+    {
+      "id": "BT-C-002",
+      "task": "New measurement method to test C001 signal: process CPU time rather than noisy wall measurement",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "budget_eur": 0,
+      "private_only": true,
+      "budget": "Single pinned CPU, 16 A/B plus 16 A/A pairs each across 4 runs x 2M nodes =128M nominal nodes, max 300s; stop if inconclusive",
+      "config": {
+        "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "base_binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+        "candidate_binary_sha256": "53681da99cdd561d5d9002cb5f67429aa6787cf6511b126924e44272c20335e6",
+        "reason": "C001 A/A wall control ±~9%, genuine new CPU-time metric from per-process schedstat and longer fixed work; identical full parity required",
+        "nodes": 2000000
+      },
+      "data_gate": "Read-only technical reserved FENs, no training or new Elo",
+      "run_id": "BT-C-002 lease-1120Z",
+      "last_progress_utc": "2026-12-25T11:20:33.007Z",
+      "checkpoints": [],
+      "result_evidence": [],
       "stop_evidence": null
     }
   ]

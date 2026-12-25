@@ -1,0 +1,41 @@
+{
+  "elite-b.json": {
+    "blob": "bf57c6563dc97276bf71c5dbcb34341080f79bc1",
+    "ref": "a645eb3c",
+    "sha256": "cecbe6bc891d68eaf9c807bc9780b226af8a476eac9cba1ab89d83839a9e89a9"
+  },
+  "night3.sh": {
+    "blob": "43c8e6dc747cc19e0bcf81314fbd888ae09fee29",
+    "ref": "a645eb3c",
+    "sha256": "2b79342a1ddc3ca5f4872aeb5a1807ab9844f981219e0099665911982c97e2d7"
+  },
+  "night4.sh": {
+    "blob": "adb5444f53c6e614e201a7219125ef5a393bb316",
+    "ref": "a645eb3c",
+    "sha256": "aff1a49d800575cd2fe9fb5fea5df86e913bb1bc72fed744f6e0d0d430e63a66"
+  },
+  "night8.sh": {
+    "blob": "a5ef89eca6f4c54488e330d43c8b044e611a8834",
+    "ref": "a645eb3c",
+    "sha256": "031cb067ee19a1576fbe978a5386c63ca2162e70cc25df22b0846d873b8a5976"
+  },
+  "own_label.py": {
+    "blob": "5c03dedca5f393558b84ae29a8996c8f8fd7d79e",
+    "ref": "a645eb3c",
+    "sha256": "897c072800b5896662d079e821c1d8205b5ccb567825d05ddfb86049b7c831a5"
+  },
+  "own_targets.py": {
+    "blob": "97dac0cd4b70d5bd390ef61ef1415d9b6f75ac56",
+    "ref": "a645eb3c",
+    "sha256": "be5c8f7956788090b8b1b85c12b65d03d6951587bbbea61dc13b68b156d001a9"
+  },
+  "secure.py": {
+    "blob": "dfb1f7e00c0d093521171c56ffbc2161ba99634b",
+    "matching_refs": [
+      "f4e06e25543043abf298c5b48f777d839c94b54e",
+      "94503db79c4634e67d8152d28a023be09a5fc1b4"
+    ],
+    "ref": "a645eb3c",
+    "sha256": "fcb64419853f31dd28f74ddb9a7b26cc09cab3f0f126805503d9c340e45024f5"
+  }
+}

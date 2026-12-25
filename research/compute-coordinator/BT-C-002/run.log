@@ -1,0 +1,18 @@
+PAIR 32 [118, 119, 129, 121]
+PAIR 33 [89, 90, 86, 90]
+PAIR 34 [104, 112, 107, 110]
+PAIR 35 [80, 74, 76, 75]
+PAIR 36 [122, 122, 129, 129]
+PAIR 37 [135, 148, 134, 143]
+PAIR 38 [151, 139, 160, 154]
+PAIR 39 [119, 117, 119, 122]
+PAIR 40 [122, 127, 122, 122]
+PAIR 41 [118, 119, 118, 119]
+PAIR 42 [80, 75, 76, 72]
+PAIR 43 [119, 118, 118, 118]
+PAIR 44 [127, 112, 118, 118]
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/BT-C-002/cpu_time.py", line 21, in <module>
+    before=ticks(e);r,t=e.search(fens[i],2000000);after=ticks(e);assert after>before
+                                                                        ^^^^^^^^^^^^
+AssertionError

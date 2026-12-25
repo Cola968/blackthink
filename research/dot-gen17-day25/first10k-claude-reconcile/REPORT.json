@@ -1,0 +1,756 @@
+{
+  "canonical_full_sha_recomputed": 10000,
+  "claimed_Claude_75_difference_vs_observed": 7,
+  "counts": {
+    "all": {
+      "split": {
+        "devval": 19,
+        "train_candidate": 63
+      },
+      "total": 82
+    },
+    "all_without_depth": {
+      "split": {
+        "devval": 18,
+        "train_candidate": 57
+      },
+      "total": 75
+    },
+    "all_without_earlier": {
+      "split": {
+        "devval": 18,
+        "train_candidate": 52
+      },
+      "total": 70
+    },
+    "combined_known": {
+      "split": {
+        "devval": 19,
+        "train_candidate": 63
+      },
+      "total": 82
+    },
+    "depth": {
+      "split": {
+        "devval": 5,
+        "train_candidate": 12
+      },
+      "total": 17
+    },
+    "earlier": {
+      "split": {
+        "devval": 2,
+        "train_candidate": 13
+      },
+      "total": 15
+    },
+    "historical_A": {
+      "split": {},
+      "total": 0
+    },
+    "historical_B": {
+      "split": {},
+      "total": 0
+    },
+    "old": {
+      "split": {
+        "devval": 16,
+        "train_candidate": 46
+      },
+      "total": 62
+    },
+    "static": {
+      "split": {},
+      "total": 0
+    }
+  },
+  "devval_bitmap_sha256": "e45f967475498aa2bfa7e4d8e731ce996a369434794e905f730cb48c782fea7b",
+  "input_hashes": {
+    "all": "c085afd52dbfb58f1ba96f4b5783eff97cf60dab8aa18d2786450b99044c0949",
+    "depth": "759f6b29afdb7736bc5221ad312f23e84faebe10a739d2a964c7d8de9989288b",
+    "earlier": "14f4aa641a0d2fa4c61d3571b908c33b0abfb2d8ce11e871b1194b86ec4b666c",
+    "old": "9c5ac10c78124952324cdd150fbb990ea470d57193ac7e2d84917e1d7d3d9108"
+  },
+  "note": "First10k is legacy 20k source quarantine, distinct from staged matched 9771 or realized 40k. No raw FEN/CP/game label shared; ordered digest and split bitmap for comparison only. Missing Kaggle actual digests, local sealed, crosscloud join, ongoing timed confirmation.",
+  "observed_hit_rows": [
+    {
+      "digest_u64_le_hex": "39d6ded58346753a",
+      "index": 446,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "154b6a54bb820eea",
+      "index": 1141,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "792b0591818f1342",
+      "index": 1200,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "2d2bde39ae421967",
+      "index": 1206,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "5969d858d98a5bc4",
+      "index": 1208,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "08ee369bdb1bf9ba",
+      "index": 1209,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "a5a045ca856b77ca",
+      "index": 1611,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "6e8d062dffb53d4f",
+      "index": 1695,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "31bdbc3f2f54dd50",
+      "index": 1696,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "ca0b8105e5271c96",
+      "index": 1929,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "e217c004e15de2e1",
+      "index": 1930,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "2fa21a320935f859",
+      "index": 1932,
+      "list_membership": [
+        "depth"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "31ae5e6683195e65",
+      "index": 2178,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "d119c7794c132610",
+      "index": 2362,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "3a264bb8b2fc56d9",
+      "index": 3191,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "eed557b53fffa949",
+      "index": 3240,
+      "list_membership": [
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "c268518a4377be29",
+      "index": 3273,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "9931a4dce0209e7e",
+      "index": 3275,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "7b2d43545e2c3e72",
+      "index": 3312,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "f8af9fc193a20fba",
+      "index": 3313,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "8a1c53f27e8a16ca",
+      "index": 4149,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "a9751d91f9f1d198",
+      "index": 4150,
+      "list_membership": [
+        "old",
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "f4eb4a825ba98b3a",
+      "index": 4151,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "9a7e1c68eb2fafc5",
+      "index": 4180,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "153302ba5d796bdb",
+      "index": 4512,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "ae02552ea6bfa29c",
+      "index": 4514,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "5ea214a635a169ef",
+      "index": 5042,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "650f0cc7243583a3",
+      "index": 5043,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "e0d005b3fb834801",
+      "index": 5044,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "066423d8d704daac",
+      "index": 5069,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "90705eeffe7cfce6",
+      "index": 5071,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "daf3b3c3564b26a3",
+      "index": 5073,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "4a76dfbf72efa560",
+      "index": 5077,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "69a161393d67837a",
+      "index": 5083,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "7ad91929f02372bf",
+      "index": 5084,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "014ec223177d9e93",
+      "index": 5085,
+      "list_membership": [
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "872839234bc11f19",
+      "index": 5086,
+      "list_membership": [
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "d42969a9d4b057f2",
+      "index": 5087,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "4bbf161843537df7",
+      "index": 5088,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "f05d18a37f75f4e1",
+      "index": 5119,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "2c3bce8f4d30312a",
+      "index": 5120,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "f21b78999661b0c9",
+      "index": 5121,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "97a7421cb7c2d46e",
+      "index": 5181,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "453fe01b04da4ee1",
+      "index": 5182,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "c78c106a0b33a966",
+      "index": 5183,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "6d94fee1154e9757",
+      "index": 5292,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "a470f172fcbc8231",
+      "index": 5295,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "5c9b68fb947057d7",
+      "index": 5296,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "1d6770a38e0fad6e",
+      "index": 5297,
+      "list_membership": [
+        "depth",
+        "earlier"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "0c9bf9b1d1c0d5cb",
+      "index": 5342,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "98ed159c10247a72",
+      "index": 5345,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "90e796b9914d0bbb",
+      "index": 5346,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "a8c7949a4d374d7e",
+      "index": 5669,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "f96562f671efb937",
+      "index": 5783,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "bf3c135ab98f8085",
+      "index": 6044,
+      "list_membership": [
+        "old",
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "fc292684d93664ef",
+      "index": 6045,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "3a91d9259a838b78",
+      "index": 6048,
+      "list_membership": [
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "23d470a329cbb622",
+      "index": 6114,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "11453fccaa46aa76",
+      "index": 6118,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "4de322bd7847e5e9",
+      "index": 6592,
+      "list_membership": [
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "b8e7ed735603bfd9",
+      "index": 6735,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "66c8d91498ac04ba",
+      "index": 6953,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "9e3a92febaeec0dd",
+      "index": 6999,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "4e5ccad7cb881194",
+      "index": 7116,
+      "list_membership": [
+        "depth"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "f228a7e155adf87a",
+      "index": 7117,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "61e83dfaf7b105b5",
+      "index": 7591,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "ef8c7edce0ed2961",
+      "index": 7626,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "6f969635c0b3ac4f",
+      "index": 7761,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "df52801035f6f1be",
+      "index": 7762,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "ec83060a533ba269",
+      "index": 7977,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "b343eeea74a1af8e",
+      "index": 8001,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "8c6da9b85246b83d",
+      "index": 8280,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "2ab684e0a7bf8fce",
+      "index": 8282,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "4395c639cd8c2d55",
+      "index": 8284,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "d4626769e97e7650",
+      "index": 8586,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "86b57f80e444c026",
+      "index": 8587,
+      "list_membership": [
+        "old"
+      ],
+      "split": "devval"
+    },
+    {
+      "digest_u64_le_hex": "4890d6a20ee5962d",
+      "index": 9028,
+      "list_membership": [
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "9db489396db49c28",
+      "index": 9029,
+      "list_membership": [
+        "old",
+        "earlier"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "f772db59cb17fba3",
+      "index": 9134,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "cdc56c2cfc7b4c56",
+      "index": 9776,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "2b336f8443f23939",
+      "index": 9940,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    },
+    {
+      "digest_u64_le_hex": "cc0fc227e42b5eff",
+      "index": 9941,
+      "list_membership": [
+        "old"
+      ],
+      "split": "train_candidate"
+    }
+  ],
+  "ordered_digest_sha256": "4d1e8748c70cd46d8dc7a93b548cffa7bb76f20ea23551a3d85a10c43a1de59f",
+  "remaining_before_other_missing_gates": 9918,
+  "rows": 10000,
+  "source_sha256": "70f3b773aecc3ca97b4de2afaf54308836d40b117b8b4e60f8ec4f761c985d59",
+  "source_split": {
+    "devval": 2152,
+    "train_candidate": 7848
+  },
+  "status": "TECHNICAL_READONLY_FIRST10K_RECONCILIATION_NO_TRAIN_OR_CHAMPION_AUTHORIZATION",
+  "training_authorized": false,
+  "unique_full_canonical": 10000
+}

@@ -1,0 +1,10 @@
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==4516==ERROR: AddressSanitizer: stack-overflow on address 0x7ffdad747530 (pc 0x60c33acc0842 bp 0x7ffdadf45560 sp 0x7ffdad747530 T0)
+    #0 0x60c33acc0842 in main /tmp/bt-ci-001.XXAv04/tests/test_search.cpp:352
+    #1 0x7cad580ca1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #2 0x7cad580ca28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #3 0x60c33ace3284 in _start (/tmp/bt-ci-001.XXAv04/build/test_search+0x1db284) (BuildId: 92f35e6e7c30de95d6c40c75af15be68019dd2a2)
+
+SUMMARY: AddressSanitizer: stack-overflow /tmp/bt-ci-001.XXAv04/tests/test_search.cpp:352 in main
+==4516==ABORTING

@@ -1,0 +1,52 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Found Python3: /home/codespace/.python/current/bin/python3 (found version "3.14.2") found components: Interpreter 
+-- SPRT/NNUE-training/native-datagen CTests are disabled; use -DBT_ENABLE_RESOURCE_TESTS=ON only with a valid lease
+-- Configuring done (3.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/bt-ci-001.XXAv04/build
+[  2%] Building CXX object CMakeFiles/bt_core.dir/src/position.cpp.o
+[  4%] Building CXX object CMakeFiles/bt_core.dir/src/movegen.cpp.o
+[  7%] Building CXX object CMakeFiles/bt_core.dir/src/eval.cpp.o
+[  9%] Building CXX object CMakeFiles/bt_core.dir/src/search.cpp.o
+[ 12%] Building CXX object CMakeFiles/bt_core.dir/src/see.cpp.o
+[ 14%] Building CXX object CMakeFiles/bt_core.dir/src/tt.cpp.o
+[ 17%] Building CXX object CMakeFiles/bt_core.dir/src/uci.cpp.o
+[ 19%] Building CXX object CMakeFiles/bt_core.dir/src/nnue.cpp.o
+[ 21%] Building CXX object CMakeFiles/bt_core.dir/src/sha256.cpp.o
+[ 24%] Building CXX object CMakeFiles/bt_core.dir/src/evaluator.cpp.o
+[ 26%] Linking CXX static library libbt_core.a
+[ 26%] Built target bt_core
+[ 31%] Building CXX object CMakeFiles/bt_selfplay.dir/src/selfplay_main.cpp.o
+[ 31%] Building CXX object CMakeFiles/blackthink.dir/src/main.cpp.o
+[ 34%] Linking CXX executable blackthink
+[ 34%] Built target blackthink
+[ 36%] Building CXX object CMakeFiles/perft.dir/src/perft_main.cpp.o
+[ 39%] Linking CXX executable perft
+[ 39%] Built target perft
+[ 41%] Building CXX object CMakeFiles/test_perft.dir/tests/test_perft.cpp.o
+[ 43%] Linking CXX executable test_perft
+[ 43%] Built target test_perft
+[ 46%] Building CXX object CMakeFiles/test_search.dir/tests/test_search.cpp.o
+[ 48%] Linking CXX executable bt_selfplay
+[ 48%] Built target bt_selfplay
+[ 51%] Building CXX object CMakeFiles/test_futility_check.dir/tests/test_futility_check.cpp.o
+In file included from /usr/include/c++/13/chrono:45,
+                 from /tmp/bt-ci-001.XXAv04/src/search.hpp:3,
+                 from /tmp/bt-ci-001.XXAv04/tests/test_futility_check.cpp:5:
+/usr/include/c++/13/sstream:457:7: error: ‘struct std::__cxx11::basic_stringbuf<_CharT, _Traits, _Alloc>::__xfer_bufptrs’ redeclared with different access
+  457 |       struct __xfer_bufptrs
+      |       ^~~~~~
+gmake[2]: *** [CMakeFiles/test_futility_check.dir/build.make:76: CMakeFiles/test_futility_check.dir/tests/test_futility_check.cpp.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:269: CMakeFiles/test_futility_check.dir/all] Error 2
+gmake[1]: *** Waiting for unfinished jobs....
+[ 53%] Linking CXX executable test_search
+[ 53%] Built target test_search
+gmake: *** [Makefile:101: all] Error 2

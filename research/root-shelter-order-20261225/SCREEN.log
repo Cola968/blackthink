@@ -1,0 +1,63 @@
+1 0-1 0-1
+2 0-1 0-1
+3 1/2-1/2 1/2-1/2
+4 1/2-1/2 1/2-1/2
+5 1/2-1/2 1/2-1/2
+6 1/2-1/2 1/2-1/2
+7 1/2-1/2 0-1
+8 1/2-1/2 1/2-1/2
+9 0-1 0-1
+10 1-0 1-0
+11 1/2-1/2 1-0
+12 0-1 0-1
+13 1/2-1/2 1/2-1/2
+14 1-0 1-0
+15 0-1 1-0
+16 1-0 1/2-1/2
+17 1/2-1/2 1/2-1/2
+18 1-0 1-0
+19 1/2-1/2 0-1
+20 0-1 1/2-1/2
+21 1-0 1-0
+22 0-1 0-1
+23 1-0 1-0
+24 1/2-1/2 1/2-1/2
+25 0-1 1/2-1/2
+26 1-0 1-0
+27 1-0 1/2-1/2
+28 1/2-1/2 1-0
+29 1/2-1/2 1/2-1/2
+30 1-0 0-1
+31 1-0 0-1
+32 1/2-1/2 1/2-1/2
+{
+  "games": 64,
+  "complete_pairs": 32,
+  "unique_openings": 32,
+  "unique_full_paths": 62,
+  "censored": 0,
+  "WDL": [
+    19,
+    28,
+    17
+  ],
+  "score": 0.515625,
+  "screen_elo": 10.86089841744591,
+  "paired_95_ci": [
+    -37.48194456989163,
+    59.63062934943017
+  ],
+  "penta": [
+    1,
+    4,
+    21,
+    4,
+    2
+  ],
+  "base_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "candidate_sha256": "bf21513afadd58774fa58001bda981bbeb4848f26bac11fe7fb408a15bde47bc",
+  "panel_sha256": "68ccedbde568a9cc390c6a2c250447a1c1a1bce627f7d297638c16f64939e9be",
+  "pgn_sha256": "afe4f1afbc1309a3f0e78a4a0fe533260565561d1709584a90b3b2c6ff4d4b08",
+  "state_sha256": "cc7d9057c671a9c12d2ae30685c4c935bc6027d2203f69103219049e6d95fb76",
+  "notes": "32 unique openings, color reversal, 5k fixed nodes, no claim of Elo or timing, cap results censored, complete-pair normal intervals only. Neither external calibration nor full sealed-path independence."
+}

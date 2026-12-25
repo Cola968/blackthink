@@ -1,0 +1,35 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -645,6 +645,32 @@
+   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
+   int scores[256];
+   score_moves(l, scores, ply, first);
++#if defined(BT_RESEARCH_ROOT_SHELTER_ORDER) && BT_RESEARCH_ROOT_SHELTER_ORDER
++  // Root-only defense ordering research. In a position with an attacked friendly
++  // minor close to its king and an enemy major still present, try ordinary quiet
++  // pawn/minor king-neighborhood moves earlier. No changes to search reductions,
++  // pruning or score; TT, captures, promotions and killers retain their tiers.
++  if (ply == 0 && !root_restricted && !in_check &&
++      (pos_.pieces(~pos_.side, QUEEN) || pos_.pieces(~pos_.side, ROOK))) {
++    const int king = pos_.king_sq(pos_.side);
++    auto in_zone = [king](int sq) { return std::abs(sq / 8 - king / 8) <= 2 && std::abs(sq % 8 - king % 8) <= 2; };
++    U64 minors = pos_.pieces(pos_.side, KNIGHT) | pos_.pieces(pos_.side, BISHOP);
++    bool attacked_minor = false;
++    while (minors) {
++      const int sq = std::countr_zero(minors);
++      minors &= minors - 1;
++      if (in_zone(sq) && pos_.attacked(sq, ~pos_.side)) { attacked_minor = true; break; }
++    }
++    if (attacked_minor) {
++      for (int q = 0; q < l.n; ++q) {
++        const Move m = l.m[q];
++        if (m == first || m.is_capture() || m.is_promo() || m == killers_[ply][0] || m == killers_[ply][1]) continue;
++        const PieceType t = type_of(pos_.piece_on(m.from()));
++        if ((t == PAWN || t == KNIGHT || t == BISHOP) && in_zone(m.to())) scores[q] += 4096;
++      }
++    }
++  }
++#endif
+   if (params.threat_ordering && threat_to_[ply] >= 0)
+     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+ 

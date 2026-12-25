@@ -1,0 +1,211 @@
+{
+  "actual_history_scope_complete": false,
+  "actual_raw_paths_replayed": 0,
+  "all_root_shard_dirs": 435,
+  "freeze_authorized": false,
+  "global_historical_clearance": false,
+  "join_authorized": false,
+  "partial_dirs": 3,
+  "report_complete_scope_dirs": 432,
+  "schema": "AG05_PARTIAL_GEN17_RAW_SCOPE_METADATA_DRAFT_V1",
+  "scope": [
+    {
+      "actual_jobs_rows": null,
+      "actual_legal_paths_replayed": 0,
+      "actual_worker_rows": null,
+      "directory": "gen17-night/shard-244535600-2400-40000",
+      "extant_files": [
+        {
+          "bytes": 256800,
+          "path": "gen17-night/shard-244535600-2400-40000/jobs.json",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 458445,
+          "path": "gen17-night/shard-244535600-2400-40000/worker0.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 445758,
+          "path": "gen17-night/shard-244535600-2400-40000/worker1.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 423433,
+          "path": "gen17-night/shard-244535600-2400-40000/worker2.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 448663,
+          "path": "gen17-night/shard-244535600-2400-40000/worker3.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 421036,
+          "path": "gen17-night/shard-244535600-2400-40000/worker4.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 435809,
+          "path": "gen17-night/shard-244535600-2400-40000/worker5.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 405887,
+          "path": "gen17-night/shard-244535600-2400-40000/worker6.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 456523,
+          "path": "gen17-night/shard-244535600-2400-40000/worker7.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 0,
+          "path": "gen17-night/shard-244535600-2400-40000/worker0.stderr",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 0,
+          "path": "gen17-night/shard-244535600-2400-40000/worker2.stderr",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 0,
+          "path": "gen17-night/shard-244535600-2400-40000/worker4.stderr",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 0,
+          "path": "gen17-night/shard-244535600-2400-40000/worker6.stderr",
+          "sha_actual_unread": true
+        }
+      ],
+      "missing_artifacts": [
+        "REPORT.json",
+        "games-complete.jsonl"
+      ],
+      "worker_files": 8
+    },
+    {
+      "actual_jobs_rows": null,
+      "actual_legal_paths_replayed": 0,
+      "actual_worker_rows": null,
+      "directory": "gen17-night/shard-244540400-2400-40000",
+      "extant_files": [
+        {
+          "bytes": 256800,
+          "path": "gen17-night/shard-244540400-2400-40000/jobs.json",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 22978,
+          "path": "gen17-night/shard-244540400-2400-40000/worker0.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 25213,
+          "path": "gen17-night/shard-244540400-2400-40000/worker1.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 25000,
+          "path": "gen17-night/shard-244540400-2400-40000/worker2.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 25798,
+          "path": "gen17-night/shard-244540400-2400-40000/worker3.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 23127,
+          "path": "gen17-night/shard-244540400-2400-40000/worker4.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 24160,
+          "path": "gen17-night/shard-244540400-2400-40000/worker5.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 22505,
+          "path": "gen17-night/shard-244540400-2400-40000/worker6.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 30459,
+          "path": "gen17-night/shard-244540400-2400-40000/worker7.jsonl",
+          "sha_actual_unread": true
+        }
+      ],
+      "missing_artifacts": [
+        "REPORT.json",
+        "games-complete.jsonl"
+      ],
+      "worker_files": 8
+    },
+    {
+      "actual_jobs_rows": null,
+      "actual_legal_paths_replayed": 0,
+      "actual_worker_rows": null,
+      "directory": "gen17-night/shard-244705280-2400-40000",
+      "extant_files": [
+        {
+          "bytes": 256800,
+          "path": "gen17-night/shard-244705280-2400-40000/jobs.json",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 54913,
+          "path": "gen17-night/shard-244705280-2400-40000/worker0.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 54561,
+          "path": "gen17-night/shard-244705280-2400-40000/worker1.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 64003,
+          "path": "gen17-night/shard-244705280-2400-40000/worker2.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 60538,
+          "path": "gen17-night/shard-244705280-2400-40000/worker3.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 55662,
+          "path": "gen17-night/shard-244705280-2400-40000/worker4.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 54405,
+          "path": "gen17-night/shard-244705280-2400-40000/worker5.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 63112,
+          "path": "gen17-night/shard-244705280-2400-40000/worker6.jsonl",
+          "sha_actual_unread": true
+        },
+        {
+          "bytes": 57653,
+          "path": "gen17-night/shard-244705280-2400-40000/worker7.jsonl",
+          "sha_actual_unread": true
+        }
+      ],
+      "missing_artifacts": [
+        "REPORT.json",
+        "games-complete.jsonl"
+      ],
+      "worker_files": 8
+    }
+  ],
+  "source_generation_authorized": false,
+  "status": "BLOCK_NEEDS_DISTINCT_INDEPENDENT_PARTIAL_RAW_SCOPE_LEGAL_REPLAY",
+  "training_authorized": false,
+  "utc": "2026-12-25T22:55:21.142196+00:00"
+}

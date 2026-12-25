@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 66,
-  "updated_utc": "2026-12-25T16:58:30Z",
+  "revision": 67,
+  "updated_utc": "2026-12-25T17:00:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1779,7 +1779,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1790,9 +1790,39 @@
       "budget_eur": 0,
       "data_gate": "Self-generated unsealed theoretical technical FENs, no training or teacher targets for datasets",
       "run_id": "DOT-E027-20261225T1658Z",
-      "last_progress_utc": "2026-12-25T16:58:30Z",
+      "last_progress_utc": "2026-12-25T17:00:30Z",
       "checkpoints": [
-        "Independent basic retrograde C++ source and actual probe script prepared during E026 exclusive timing, syntax-only; execute after width stop. No competing jobs."
+        "Independent basic retrograde C++ source and actual probe script prepared during E026 exclusive timing, syntax-only; execute after width stop. No competing jobs.",
+        "Actual independent 399112 legal KRK (376868 win 22244 draw 216 mate terminals max32) and 368452 KQK (345404 win 23048 draw 364 mate terminals max20) full minimax recurrence rechecked. 96 pre-seeded FEN python-chess legal move-set exact, 192 actual MAX-A2 Gen13 10k/100k searches, no draw move, optimal DTM 76/96 vs86/96, non-optimal delay <=6 plies. Basic endgame conversion no critical failure in this small technical screen."
+      ],
+      "result_evidence": [
+        "835c249dd7a40d0969000e09ac2310e4eb099a1a (11/11 exact private blobs)",
+        "REPORT SHA256 e016e08d3fa79fe554ef86af7f6cdc41f17eb4c121785bf0b4ede5fdd137edc7",
+        "archive SHA256 302834b4cd29b7dba84fec877a34a4ea0b027a25c83cb0f2732631fdf0c64be8"
+      ],
+      "stop_evidence": "Actual retrograde/192 search/validator session44352 exit0; archive exact.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-028",
+      "task": "Read-only actual NNUE quantized layer-attribution across established research checkpoints",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "Prior layer grid-change audit shows sparse output weights but not functional effect. Virtual read-only 8 combinations of existing old/candidate feature transform, output matrix, output bias, exact integer arithmetic Shapley attribution; no new model bytes or updates, distinguish training-induced score drift vs baseline behavior. Compare existing 3 LR×2 seeds and 2 normalized research nets; no training authorization claim.",
+        "screen": "Existing own same 704 technical devval with preexisting features and own 40k/800k search labels only for read-only diagnosed target mismatch, no new labels. Independent actual unchanged C++ score parity for all 8 complete nets, exact telescoping CP and MSE layer attribution across phase/bucket; no fresh holdout or Elo proof."
+      },
+      "budget": "0 EUR bounded read-only technical diagnostic",
+      "budget_eur": 0,
+      "data_gate": "Existing private own Gen13/research-only checked nets and prior unsealed technical devval, no training or new target generation; virtual tensor combinations never exported",
+      "run_id": "DOT-E028-20261225T1700Z",
+      "last_progress_utc": "2026-12-25T17:00:30Z",
+      "checkpoints": [
+        "E027 terminal verified. New function attribution script syntax pass, actual execution next. No duplicate Claude training or model alteration."
       ],
       "result_evidence": [],
       "stop_evidence": null,

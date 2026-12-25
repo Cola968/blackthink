@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 141,
-  "updated_utc": "2026-12-25T22:41:35.291Z",
+  "revision": 142,
+  "updated_utc": "2026-12-25T22:44:43.667Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4085,7 +4085,7 @@
       "owner": "Ram/BT-AG03",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact local runner v2 SHA4a17db3c…,17 exact test fixtures,22 exact source blobs, own Gen13 SHA134fc41c…, baseline only on distinct tmpfs one CPU; full12 normal tests including untouched NNUE300s terminal marker, python-chess dependency exact. 450s internal/480s outer, 96MiB scratch, workspace floor3.05GB, ≥2GiB live MemAvailable, no candidate until independent actual PASS; no games."
       },
@@ -4093,14 +4093,16 @@
       "budget_eur": 0,
       "data_gate": "Technical baseline only, no NNUE train/transfers/Champion",
       "run_id": "DOT-E103-AG03-BASELINE-20261225",
-      "last_progress_utc": "2026-12-25T22:41:35.291Z",
+      "last_progress_utc": "2026-12-25T22:44:43.667Z",
       "checkpoints": [
-        "Actual session16559 started22:41:20.034801Z PID16, CPU0 pinned, source and own net exact, workspace3171741696B/free tmp5223522304B/mem6480920576B. Dependency preflight exit0 and compiler exit0; build underway. Separate corrected mount parser exact 10/10 synth."
+        "Actual session16559 started22:41:20.034801Z PID16, CPU0 pinned, source and own net exact, workspace3171741696B/free tmp5223522304B/mem6480920576B. Dependency preflight exit0 and compiler exit0; build underway. Separate corrected mount parser exact 10/10 synth.",
+        "Actual session16559 EXIT1 at22:44Z, all11 other tests passed, full original NNUE ran to 1 FAILED (not timeout), 48 searches 0 accumulator mismatches. Frozen N5 assertion expects34018 (test line450) original exact MAX-A2 actual34256, separate original direct bench5 confirms34256. Known baseline fixture mismatch; no candidate launch, no gate relaxation. Engine SHA c2f8ef2ae627113b5d6772ce7dd17a4bb52f98bbc7a8796a2ea0e178392ca32b."
       ],
       "result_evidence": [
-        "Actual /tmp/AG03-DOT-BASELINE-V2-20261225/START.json and local coordinator E103-AG03-DOT-BASELINE.log, no terminal."
+        "Actual /tmp/AG03-DOT-BASELINE-V2-20261225/START.json and local coordinator E103-AG03-DOT-BASELINE.log, no terminal.",
+        "Local durable exact START/dependencies/all12 normal logs/runner and summary day25-expansion/coordinator/E103-DOT-BASELINE-RECEIPTS/TERMINAL-AGGREGATE.json SHA7c91351fdf4b1c5657a054bbe225a44b1854191a89e6e38256fc6ab14325ae77. Actual NNUE logSHA eb385b3330c26355cc4c42e0dca92545e9d7d124f6f294e33ab7e46c27136dd5. No baseline PASS receipt."
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual session16559 exit1, no active heavy job at22:44Z.",
       "private_only": true
     }
   ]

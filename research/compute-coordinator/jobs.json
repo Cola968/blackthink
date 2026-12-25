@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 116,
-  "updated_utc": "2026-12-25T19:58:45.853782+00:00",
+  "revision": 117,
+  "updated_utc": "2026-12-25T20:04:17.835647+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -24,8 +24,8 @@
       "config": {
         "child": "BT-E-001",
         "net_hashes": [
-          "41f47294\u2026",
-          "d08ff3f1\u2026"
+          "41f47294…",
+          "d08ff3f1…"
         ],
         "source_ref": "8776d10f",
         "note": "No independent execution; existing confirmation only"
@@ -98,7 +98,7 @@
         "Claude #8065974639 reports 540/1000 pairs, not complete, no actual stop/PGN proof yet",
         "Claude #8067290456 reported finished 13:18Z, 1000 pairs W/D/L443/1175/382 penta19/209/491/254/27, no timeouts. Recomputed 51.525%,+10.600 Elo paired CI+1.96,+19.26; raw actual PGNs/state/log/exit SHA not yet provided. Hold machine lease until stop evidence.",
         "Claude #8068221905 reports later night11 results; actual A005 states corroborate later activity, but no B001 PGN/state/exit receipt or host stop evidence. Exclusive placeholder retained; no restart.",
-        "Claude #8071790537 actual host report 17:03Z: B001 completed 1000/1000 pairs +10.6[+2.0,+19.3], PGN SHA prefix/suffix967e698e\u2026c872; later night12 actual reported complete, night13 reported running. Raw byte proof pending; not independently validated. Close stale placeholder to record successor reported active, never reissue jobs."
+        "Claude #8071790537 actual host report 17:03Z: B001 completed 1000/1000 pairs +10.6[+2.0,+19.3], PGN SHA prefix/suffix967e698e…c872; later night12 actual reported complete, night13 reported running. Raw byte proof pending; not independently validated. Close stale placeholder to record successor reported active, never reissue jobs."
       ],
       "result_evidence": [
         "#8064416626",
@@ -306,8 +306,8 @@
         "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "groups": [
-          "endgame halfmove\u226599",
-          "endgame halfmove 80\u201398",
+          "endgame halfmove≥99",
+          "endgame halfmove 80–98",
           "endgame halfmove<10"
         ],
         "per_group": 128,
@@ -341,7 +341,7 @@
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "base_binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
         "candidate_binary_sha256": "53681da99cdd561d5d9002cb5f67429aa6787cf6511b126924e44272c20335e6",
-        "reason": "C001 A/A wall control \u00b1~9%, genuine new CPU-time metric from per-process schedstat and longer fixed work; identical full parity required",
+        "reason": "C001 A/A wall control ±~9%, genuine new CPU-time metric from per-process schedstat and longer fixed work; identical full parity required",
         "nodes": 2000000
       },
       "data_gate": "Read-only technical reserved FENs, no training or new Elo",
@@ -737,7 +737,7 @@
       ],
       "stop_evidence": "Actual six existing BNN SHA-256 verified; actual MAX/Claude static drivers exact 6*704; Python trajectory audit session 6981 exit0; 6/6 aggregate artifacts remote exact",
       "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched",
-      "outcome": "L1w 0 at step60/120, 198/188 changes step240,346/348 at480, all +1; affine offset rises ~5\u219224\u219227cp; lower integer validation MSE not Elo; nominal B500 recipe LR corrected5e-5."
+      "outcome": "L1w 0 at step60/120, 198/188 changes step240,346/348 at480, all +1; affine offset rises ~5→24→27cp; lower integer validation MSE not Elo; nominal B500 recipe LR corrected5e-5."
     },
     {
       "id": "BT-A-012",
@@ -874,7 +874,7 @@
         "claude_source_ref": "f4e06e25",
         "planned": "Hypothetical 262144 train/8192 dev, actual gate required. Extract only LR functions from two existing pinned source files; exact 30 schedules; compare duration-prefix vs altered horizon and batch exposure/step/integral confounds. Conditional experiment plan, existing A002/A003 unchanged."
       },
-      "budget": "Read-only local Python arithmetic no Torch or actual rows, 0\u20ac",
+      "budget": "Read-only local Python arithmetic no Torch or actual rows, 0€",
       "budget_eur": 0,
       "private_only": true,
       "data_gate": "Planning only, no dataset read/transfer, no training or launch; future training remains gate-blocked",
@@ -928,7 +928,7 @@
           }
         ]
       },
-      "budget": "Dot local single CPU code/test <=600s; no match or training,0\u20ac",
+      "budget": "Dot local single CPU code/test <=600s; no match or training,0€",
       "budget_eur": 0,
       "private_only": true,
       "data_gate": "Already available network/technical fixtures; no gated training, data generation, transfer or new external artifacts besides permitted private code/report",
@@ -963,7 +963,7 @@
         "own_targets_blob": "97dac0cd4b70d5bd390ef61ef1415d9b6f75ac56",
         "scope": "Pin actual three secure.py files, night3/night4/night8/own_label/own_targets, verify hardcoded Stockfish text and intended own paths; synthetic existing-part-only test and synthetic short middle part positional mismatch; never run actual engine labeling or access actual data; actual raw file/source/net hash proof still required."
       },
-      "budget": "single Dot CPU tiny source-only and synthetic mock files, <=120s,0\u20ac",
+      "budget": "single Dot CPU tiny source-only and synthetic mock files, <=120s,0€",
       "budget_eur": 0,
       "private_only": true,
       "data_gate": "Read-only existing sources and temporary synthetic technical test fixtures; no real train data, training, labels, upload or engine launch",
@@ -1056,7 +1056,7 @@
         "ddc0d26d night13.sh script only; #8068543705 requests actual state/exit/panel evidence.",
         "#8071790537 reported result, no adoption"
       ],
-      "stop_evidence": "Claude #8071790537 explicit 17:02Z completion and successor night13 reported started; PGN prefix/suffix cbfcbf59\u202654e4, no actual raw verification.",
+      "stop_evidence": "Claude #8071790537 explicit 17:02Z completion and successor night13 reported started; PGN prefix/suffix cbfcbf59…54e4, no actual raw verification.",
       "reservation": "Reserved only, Claude separate; after night11 actual allowed jobs stop and actual machine availability verified; no duplication."
     },
     {
@@ -1187,8 +1187,8 @@
       "checkpoints": [
         "Source branch inventory enumerated 339 branches, old features/evidence being reconciled. Dot visible 9 logical CPUs, 9.7GiB RAM 13GiB free disk, no dedicated CPU quota guarantee. Actual StrongSingular 7/7 regressions, 16/16 OFF parity and 64 unique paired 30k screen running; actual gprof 36M nodes profiled. Other agents implementing/diagnosing concurrently bounded.",
         "StrongSingular 64 unique pairs/128 games 33W49D37L9 caps, no gain, branch e755666d. Score-row-hoist 144/144 exact, 72 searches timing +1.71% CPU CI cross0, branch 9d6f0ca4. KPK exact draw-only 662704 checks/neutral64 games e00d6be0. NNUE cohort transfer inverse worse, loss 48 games/96 deep+6 400k probes. Follow-ons TT probe alias, targeted late quiet tactical ordering, rook race horizon, no duplicate; one real shared Dot lease.",
-        "TT slot alias 96/96 actual parity, 7/7 regression, 1.2M colliding atomic operations zero failures; exclusive 72\u00d72M ABBA+AA CPU \u22121.80% [\u22124.31,+1.36], wall \u22121.94% [\u22124.55,+1.59], neutral/negative point archive. RootShelterOrder fixed one selected fixture with original full history, 24/24 OFF parity, fresh32-pair 5k screen now assigned. Rook race candidate 16 paired synthetic games neutral, no generalized gain. Loss/NNUE ZIP exact 15/15 remote parts e7be94a2\u2026; 381115B SHA99261e0\u2026; no new training.",
-        "RootShelterOrder 32 unique pairs64 games19W28D17L, 0 caps, +10.86[-37.48,+59.63] at5k fixed nodes. RookRace 16 synthetic paired openings32 games4W24D4L. LazyAccumulator opt-in default off: 7 main+2 diag suites pass, 96 real parity/24 activation 4331717 deferred,3816394 materialized,71827 null aliases. 72x2M exclusive ABBA/AA CPU \u22122.94%[-7.61,+1.82], wall \u22122.56%[-7.97,+1.69], no reliable speed gain. No wide-format change, pinned MAX supports <=H512 only. Archive all, no integration."
+        "TT slot alias 96/96 actual parity, 7/7 regression, 1.2M colliding atomic operations zero failures; exclusive 72×2M ABBA+AA CPU −1.80% [−4.31,+1.36], wall −1.94% [−4.55,+1.59], neutral/negative point archive. RootShelterOrder fixed one selected fixture with original full history, 24/24 OFF parity, fresh32-pair 5k screen now assigned. Rook race candidate 16 paired synthetic games neutral, no generalized gain. Loss/NNUE ZIP exact 15/15 remote parts e7be94a2…; 381115B SHA99261e0…; no new training.",
+        "RootShelterOrder 32 unique pairs64 games19W28D17L, 0 caps, +10.86[-37.48,+59.63] at5k fixed nodes. RookRace 16 synthetic paired openings32 games4W24D4L. LazyAccumulator opt-in default off: 7 main+2 diag suites pass, 96 real parity/24 activation 4331717 deferred,3816394 materialized,71827 null aliases. 72x2M exclusive ABBA/AA CPU −2.94%[-7.61,+1.82], wall −2.56%[-7.97,+1.69], no reliable speed gain. No wide-format change, pinned MAX supports <=H512 only. Archive all, no integration."
       ],
       "result_evidence": [
         "Max direct task 15:23 MEZ; latest Claude #8068221905, prior A019 #8068543705; no duplicates.",
@@ -1254,7 +1254,7 @@
       "run_id": "DOT-E008-20261225T1446Z",
       "last_progress_utc": "2026-12-25T14:50:00Z",
       "checkpoints": [
-        "24/24 real search parity 4.8M nodes, 84233 of4798888 TT probes Razor\u2192QS, estimated 0.52% CPU proxy, no code optimization. Direct shrinkage sigmoid-MSE smaller than fixed but suppresses tactical-tail magnitudes; no adoption."
+        "24/24 real search parity 4.8M nodes, 84233 of4798888 TT probes Razor→QS, estimated 0.52% CPU proxy, no code optimization. Direct shrinkage sigmoid-MSE smaller than fixed but suppresses tactical-tail magnitudes; no adoption."
       ],
       "result_evidence": [
         "#8069115090, ebfe261596db8af6c93ad4bb319ae3616374b9f7 14/14 private exact readbacks; both raw report hashes in #57"
@@ -1302,7 +1302,7 @@
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "source_only": "compile default off; no stable partition; record first strict maximum while scores computed, swap exactly once as original; fallback on post-scoring ThreatOrdering",
-        "tests": "7 normal regressions, actual base/OFF/ON 96\u00d750k across MAX, ThreatOrdering, BadCaptOrder=0, Cont4; then cost/timing screen only after passes"
+        "tests": "7 normal regressions, actual base/OFF/ON 96×50k across MAX, ThreatOrdering, BadCaptOrder=0, Cont4; then cost/timing screen only after passes"
       },
       "budget": "0 EUR bounded technical build/search parity; no timing claim without crossed isolated test",
       "budget_eur": 0,
@@ -1312,7 +1312,7 @@
       "checkpoints": [
         "Previous staged implementation can differ under strict cross-band dominance: 556/864 synthetic permutations changed tie order, not actual historical match evidence; first-pick equivalence 864/864. Actual counterexample in 45e2971ba0e86cee3d9519af85b5a04bcd24ae9f; new candidate source prepared while E009 exclusive timing; timing and UCI test now stopped.",
         "Actual build 7/7 full normal regressions, 96 actual fixed50k search cases across MAX, Threat, Capt0, Cont4 on base/off/on all exact session30346 exit0. Separate diag activation then crossed-order fixed-node timing launched actual session81533, no other Dot heavy experiment concurrently.",
-        "Actual separate activation 48/48 parity, q_first226213 normal_first476381 threat fallback3011. 6/6 cheap screen,120\u00d72M crossed ABBA+BAAB+AA 240M fixed actual nodes exact. CPU \u22121.04%[-3.10,+0.41], wall \u22121.29%[-3.18,+0.69], AA median abs2.54/2.61%, no reliable gain. Archive only; no timed Elo or promotion."
+        "Actual separate activation 48/48 parity, q_first226213 normal_first476381 threat fallback3011. 6/6 cheap screen,120×2M crossed ABBA+BAAB+AA 240M fixed actual nodes exact. CPU −1.04%[-3.10,+0.41], wall −1.29%[-3.18,+0.69], AA median abs2.54/2.61%, no reliable gain. Archive only; no timed Elo or promotion."
       ],
       "result_evidence": [
         "Actual ON Linux UCI SHA79a1d8ab341c04eafa03b0f83676cf6e315377fc2455b4b23a974d708d444cf2; source/build/raw receipts awaiting final test archive.",
@@ -1404,7 +1404,7 @@
         "Actual completed 128/128 independent real 3+0.03 games, 29W67D32L, no caps or time forfeits, 128 unique full paths. 18,412 legal plies and 17,388 clock records independently verified, actual move elapsed1048.649s. Paired descriptive Elo -8.14[-35.41,+19.02] versus identical no-correction A. Initial +21.74 fixed-node signal not confirmed, no adoption or immediate repeat; retain for future genuinely independent evidence."
       ],
       "result_evidence": [
-        "Private predeclared plan/script/panel commit17670f3c7f2aaadab7e40629c021ddb2582f87d8 5/5 exact readbacks; actual RUN.log and games/ per-game json with raw clocks, validation. In case interruption confirm actual session stopped before resuming existing plan \u2014 never rerun completed game IDs.",
+        "Private predeclared plan/script/panel commit17670f3c7f2aaadab7e40629c021ddb2582f87d8 5/5 exact readbacks; actual RUN.log and games/ per-game json with raw clocks, validation. In case interruption confirm actual session stopped before resuming existing plan — never rerun completed game IDs.",
         "Private running checkpoint 82829c9993e198a57f431c144a18ec507ed165f7: 56/56 new exact Git blob readbacks, cumulative60/128 durable game JSONs.",
         "Private final 9a4e9e5e86871e4d6f038ec1addab6cc67e589de: all 128 raw game records via 4+56+30+38 exact blob readbacks and final report/PGN/log exact; report SHA6c48259788a92f6cceced8280569a2e0d7043722853eea92ad7cedf8adb65f20, PGN bb7e9493a12d610347de9cac6bcde3df60396f77114581f1a33067f47523bb70, frozen plan SHA82e176eae9e77cddfbff5151694bb75d7496a7b9d5b26d9395e9733606f67bcb."
       ],
@@ -1421,7 +1421,7 @@
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
-        "hypothesis": "Prior classical 256-game screen score 53.91\u201355.47% CI crosses50 and failed-attempt nodes -14.86%; random synthetic H512 fixed-node screen invalid massive overruns. No actual Gen13 screen; now recovered true Gen13. Test same default-off own aspiration-volatility implementation with actual same engine/net, no new tuning.",
+        "hypothesis": "Prior classical 256-game screen score 53.91–55.47% CI crosses50 and failed-attempt nodes -14.86%; random synthetic H512 fixed-node screen invalid massive overruns. No actual Gen13 screen; now recovered true Gen13. Test same default-off own aspiration-volatility implementation with actual same engine/net, no new tuning.",
         "control": "same adaptive binary OFF vs ON, exact other MAX profile, final actual nodes output, no training or time claim",
         "screen": "64 new paired opening FENs @10k actual fixed-node request, known exclusions incl E011/E012/E013 and prior aspiration starts when available; verify caps, paired bootstrap, legal replay, actual nodes; if any unequal overruns report rather than discard"
       },
@@ -1489,7 +1489,7 @@
       "last_progress_utc": "2026-12-25T15:37:40Z",
       "checkpoints": [
         "E015 actual terminal; prior sparse NMP verification fixed selected errors without Elo gain, new hypothesis extra reduction only where original verification already mandatory and unchanged.",
-        "Actual 7/7 full normal tests, synthetic constexpr gate boundaries,24/24 real Gen13 OFF50k parity twice, genuine Gen13 UCI smoke e2e4 exit0. 24x200k per arm:145 extra/4.8M nodes,29 fail-highs all original verification passes,0 rejection/abort,0 differing best,1 differing score. Same24 deeper sensitivity1M each:3611 extra/24M (0.0150%),1750 failhigh all verified,0 reject/abort,2 differing best,13 different scores; mean completed depths opening15.125\u219214.75 mid15.75\u219215.625 end17\u219217. No robust depth/strength gain; no blind match, archive."
+        "Actual 7/7 full normal tests, synthetic constexpr gate boundaries,24/24 real Gen13 OFF50k parity twice, genuine Gen13 UCI smoke e2e4 exit0. 24x200k per arm:145 extra/4.8M nodes,29 fail-highs all original verification passes,0 rejection/abort,0 differing best,1 differing score. Same24 deeper sensitivity1M each:3611 extra/24M (0.0150%),1750 failhigh all verified,0 reject/abort,2 differing best,13 different scores; mean completed depths opening15.125→14.75 mid15.75→15.625 end17→17. No robust depth/strength gain; no blind match, archive."
       ],
       "result_evidence": [
         "Private 408957d74e5db6591ee9c9445f2f57b4e756c9e7 20/20 exact, archive SHAa7f31ec53b13bec4a373576e58386f2fe90589f7dff9664d9f0265f2497fb0d3, report 011400de379574d2c9efa054f17ab02f77c531d5799e6faacdedb0dba02b85e6, deeper23029b2aed94f45d931c6a25917451fd47f2ac1be6a8ef13d16625ccdd8e9ea4."
@@ -1546,7 +1546,7 @@
       "last_progress_utc": "2026-12-25T15:45:00Z",
       "checkpoints": [
         "E017 terminal, no pending heavy Dot. New actual timed game cohort not previous 48 selected historical losses, compare two correction arms and matched draws, attempt actionable weakness.",
-        "Actual balanced 24 distinct opening-pair games,16 losses/8 draws;288 shallow,48 selected actual 100k-deep forced-root comparisons,4 400k confirmation. A losses2 gaps>=100 both arms, B losses1 each, draws0. 400k A/B confirmed gaps \u221261/\u221264,503/503,16/0,54/87. Only retained gap both arms same B-loss position at ply101, king+pawns vs rook/multiple pawns already hopeless \u22126196 vs alternate \u22125693cp. No correction-specific demonstrated error or new credible fix; no training or prevalence inference."
+        "Actual balanced 24 distinct opening-pair games,16 losses/8 draws;288 shallow,48 selected actual 100k-deep forced-root comparisons,4 400k confirmation. A losses2 gaps>=100 both arms, B losses1 each, draws0. 400k A/B confirmed gaps −61/−64,503/503,16/0,54/87. Only retained gap both arms same B-loss position at ply101, king+pawns vs rook/multiple pawns already hopeless −6196 vs alternate −5693cp. No correction-specific demonstrated error or new credible fix; no training or prevalence inference."
       ],
       "result_evidence": [
         "Private eff52f87c8b0ee50262ee826ff1194f9268506d2 9/9 exact remote readbacks; report SHA dd130757efe018cdbcae8e2f6794633fc83532b740c55b577da40379139cd264, raw selected deep SHA5013196195a0b21c77c0281df6d47f67ad284bfbc8bdb5d23ebf4562a41d9b3b."
@@ -1593,7 +1593,7 @@
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "new_hypothesis": "E019 518390 redundant prior existence checks/4.8M nodes. Defer exact noncheck existence proof only with QExistReuse=1 and QStaleLazy OFF; retain existence check before TT cutoff, stand-pat cutoff, empty legal tactical list; rule50 same terminal result, in-check/guard unchanged. Nonempty generated legal tactical list itself proves existence, no elimination of stalemate proof. Default false.",
-        "proof": "terminal/stalemate/mate/rule50/TT-cut/quiet-only tactical fixtures,7 full regressions,24 actual OFF50k parity,24 actual candidate1M parity plus counter activation then crossed same FEN ABBA/BAAB+AA 12\u00d72M each if exact; no timed Elo or integration without evidence"
+        "proof": "terminal/stalemate/mate/rule50/TT-cut/quiet-only tactical fixtures,7 full regressions,24 actual OFF50k parity,24 actual candidate1M parity plus counter activation then crossed same FEN ABBA/BAAB+AA 12×2M each if exact; no timed Elo or integration without evidence"
       },
       "budget": "0 EUR bounded technical build/parity and240M timing if justified",
       "budget_eur": 0,
@@ -1602,8 +1602,8 @@
       "last_progress_utc": "2026-12-25T15:52:30Z",
       "checkpoints": [
         "E019 exact cost screen substantial duplicate existence proof count; safe semantics preserving new mechanism distinct from QStaleLazy unsafe skip and earlier SEE reuse.",
-        "Actual 7/7 full normal tests including 48 new synthetic edge tests,24/24 real Default OFF 50k,24/24 real candidate1M exact parity, actual skip_exists2961977 in24M nodes,tt guard1110603,standpat guard5464835,empty tactical673603,131 terminal findings. Actual session42028 exit0. Separate release build counters disabled, baseline same exact original A, B release QExistReuse=1, actual session38999 crossed timed 120\u00d72M nodes, cheap screen6/6 exact. No other heavy Dot workloads during timing, small archival only.",
-        "Actual 120 crossed-release timing searches \u00d72M,240M actual,exact parity,6/6 cheap screen. CPU NPS +0.46%[-2.16,+3.39], wall+0.49%[-2.18,+3.45], AA6.46/6.97%, no robust gain despite actual skipped probes. Archive, no timing Elo."
+        "Actual 7/7 full normal tests including 48 new synthetic edge tests,24/24 real Default OFF 50k,24/24 real candidate1M exact parity, actual skip_exists2961977 in24M nodes,tt guard1110603,standpat guard5464835,empty tactical673603,131 terminal findings. Actual session42028 exit0. Separate release build counters disabled, baseline same exact original A, B release QExistReuse=1, actual session38999 crossed timed 120×2M nodes, cheap screen6/6 exact. No other heavy Dot workloads during timing, small archival only.",
+        "Actual 120 crossed-release timing searches ×2M,240M actual,exact parity,6/6 cheap screen. CPU NPS +0.46%[-2.16,+3.39], wall+0.49%[-2.18,+3.45], AA6.46/6.97%, no robust gain despite actual skipped probes. Archive, no timing Elo."
       ],
       "result_evidence": [
         "Technical private aec7f5ed81cb6fb686f869c40f3648f26798311c 19/19 exact, archive SHA0e8759c4c7a980e94ff3363489ffd3b2c7fa861de7cae9fea89cab4a8010224f; release candidate UCI SHA bf9f133cd156083e34569d4eda9ac1ab8aa2a935a2fe2362d642829204173323. Timing actual in progress.",
@@ -1633,7 +1633,7 @@
       "checkpoints": [
         "E020 timing actual terminal, no proved CPU gain. RFPImp default off, previous RFP TTDisagreement negative separate; new narrower hypothesis avoids TT optimism and depth1 overaggression.",
         "Actual 7/7 full normal tests, constexpr boundary tests,24/24 real Gen13 default OFF50k parity. Real 24x200k each cost screen 131266 eligible,12260 extra cuts,0 stale,0.2554% whole search nodes,1 differing best/16 scores, session33634 exit0. Meaningful activation; bounded fresh64 paired @10k actual SearchResult screen started session91730, preserve cost report SHA d590c7197e4b7fea8e104bef4975b9e7015ae7df49ac179b25994378c8e78dda.",
-        "Actual fresh64 paired @10k,128 games38W42D47L1 cap,0 actual overruns,181248975 nodes,18344 independently legal moves,128 full unique paths. Censor-paired midpoint -24.47[-63.12,+13.58], score bounds46.09\u201346.88%. Candidate1643531 eligible/193879 extra cuts/0 stale,OFF0. No gain, archive without timed scaling."
+        "Actual fresh64 paired @10k,128 games38W42D47L1 cap,0 actual overruns,181248975 nodes,18344 independently legal moves,128 full unique paths. Censor-paired midpoint -24.47[-63.12,+13.58], score bounds46.09–46.88%. Candidate1643531 eligible/193879 extra cuts/0 stale,OFF0. No gain, archive without timed scaling."
       ],
       "result_evidence": [
         "Private be63ce3eb7362314be08219fa3274508570a4430 25/25 exact, archive SHA913c1ffa212813635faf8eecfddcb2d40b5429f275d21407fc3842842f0994e1, Report SHA c0dbb8ec8aff6e13884df3f51696c44b6a962f933a14f2838403cab44e2c17b5."
@@ -1774,7 +1774,7 @@
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "hypothesis": "No trained H768/H1024 found in authorized Dot local files. Quantify isolated inference/search processing overhead on the pinned MAX-A2 source with max hidden extended to1024 and proven AVX2 lane bound; own actual Gen13 feature/output rows zero-padded, no new learned weights, original bias preserved, distinct technical provenance.",
-        "screen": "7 regressions; 24 actual Gen13 technical FENs\u00d750k original H512, new H512, padded H768, padded H1024 with exact score/nodes/PV/acc parity. If pass 12 phase-balanced FENs \u00d7 six crossed width searches @1M actual nodes each; compare CPU/wall paired log-ratio and repeat variance, no trained width Elo claim."
+        "screen": "7 regressions; 24 actual Gen13 technical FENs×50k original H512, new H512, padded H768, padded H1024 with exact score/nodes/PV/acc parity. If pass 12 phase-balanced FENs × six crossed width searches @1M actual nodes each; compare CPU/wall paired log-ratio and repeat variance, no trained width Elo claim."
       },
       "budget": "0 EUR bounded technical architecture measurement",
       "budget_eur": 0,
@@ -1783,7 +1783,7 @@
       "last_progress_utc": "2026-12-25T16:58:30Z",
       "checkpoints": [
         "Actual padding generated from own verified Gen13: H768 SHA38f0547a63de35e0bf026a740c1d042dd9f4d4be779ea352eb9ccc2aa3c67bb6, H1024 SHA4884b58f8c98c5dc0cf695cb6df23729df6f37d6a45c2cbb21e5158f6c678fd4. Padded labels never used, no training. Original own source only header width/AVX2 lane assert change.",
-        "Actual 7 regressions,24 FEN original512 expanded512 padded768 padded1024 =>96 exact50k searches nodes/score/depth/PV/acc/refresh/finny; 12 other FEN\u00d76 crossed1M72M real nodes exact parity. CPU NPS H768 -10.41[-13.44,-7.18]%, H1024 -14.27[-17.02,-11.45]%. Wall H768 -10.52[-13.75,-7.16]%, H1024 -14.28[-17.14,-11.34]%. Repeat variability CPU4.51/11.91/7.01 percent. Actual technical width cost only; no trained wide model or Elo."
+        "Actual 7 regressions,24 FEN original512 expanded512 padded768 padded1024 =>96 exact50k searches nodes/score/depth/PV/acc/refresh/finny; 12 other FEN×6 crossed1M72M real nodes exact parity. CPU NPS H768 -10.41[-13.44,-7.18]%, H1024 -14.27[-17.02,-11.45]%. Wall H768 -10.52[-13.75,-7.16]%, H1024 -14.28[-17.14,-11.34]%. Repeat variability CPU4.51/11.91/7.01 percent. Actual technical width cost only; no trained wide model or Elo."
       ],
       "result_evidence": [
         "b160c18d956674eb3d8f4eb219ed4a745084540c (20/20 exact private blobs, source+repro derivation of padded weights)",
@@ -1833,7 +1833,7 @@
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
-        "hypothesis": "Prior layer grid-change audit shows sparse output weights but not functional effect. Virtual read-only 8 combinations of existing old/candidate feature transform, output matrix, output bias, exact integer arithmetic Shapley attribution; no new model bytes or updates, distinguish training-induced score drift vs baseline behavior. Compare existing 3 LR\u00d72 seeds and 2 normalized research nets; no training authorization claim.",
+        "hypothesis": "Prior layer grid-change audit shows sparse output weights but not functional effect. Virtual read-only 8 combinations of existing old/candidate feature transform, output matrix, output bias, exact integer arithmetic Shapley attribution; no new model bytes or updates, distinguish training-induced score drift vs baseline behavior. Compare existing 3 LR×2 seeds and 2 normalized research nets; no training authorization claim.",
         "screen": "Existing own same 704 technical devval with preexisting features and own 40k/800k search labels only for read-only diagnosed target mismatch, no new labels. Independent actual unchanged C++ score parity for all 8 complete nets, exact telescoping CP and MSE layer attribution across phase/bucket; no fresh holdout or Elo proof."
       },
       "budget": "0 EUR bounded read-only technical diagnostic",
@@ -1843,7 +1843,7 @@
       "last_progress_utc": "2026-12-25T17:03:00Z",
       "checkpoints": [
         "E027 terminal verified. New function attribution script syntax pass, actual execution next. No duplicate Claude training or model alteration.",
-        "Actual 8 existing own research nets\u00d7704=5632 C++ score parity, all per-position CP and MSE virtual layer Shapley sum exact. 3 LR\u00d72 seeds output matrix contributes precisely zero; FT absolute contribution6.66\u20136.71,13.89\u201314.02,19.54\u201319.68cp, bias0.99\u20132.68cp. Existing normalized two nets drift18.56/18.52cp, FT17.98/18.02 (85.15/87.89% abs attribution), matrix1.32/0.72, bias1.81/1.76. Common exact nonmate700 repeated technical devval: LR 800k sigmoid MSE rises; normalized -0.0002157/-0.0002150 predominantly FT, descriptive only. No hybrid model written."
+        "Actual 8 existing own research nets×704=5632 C++ score parity, all per-position CP and MSE virtual layer Shapley sum exact. 3 LR×2 seeds output matrix contributes precisely zero; FT absolute contribution6.66–6.71,13.89–14.02,19.54–19.68cp, bias0.99–2.68cp. Existing normalized two nets drift18.56/18.52cp, FT17.98/18.02 (85.15/87.89% abs attribution), matrix1.32/0.72, bias1.81/1.76. Common exact nonmate700 repeated technical devval: LR 800k sigmoid MSE rises; normalized -0.0002157/-0.0002150 predominantly FT, descriptive only. No hybrid model written."
       ],
       "result_evidence": [
         "42d7815e8df2af1616ccb82875883814d5ee086d (7/7 exact private blobs)",
@@ -1863,7 +1863,7 @@
       "config": {
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "hypothesis": "E028 exact zero functional output-matrix movement in six LR exports; determine whether output coordinate continuous surrogate gradient signal is stable across disjoint existing technical cohorts and raw40k vs existing normalized40k vs own800k teacher, without updating weights, optimizing or estimating AdamW dynamics.",
-        "screen": "Existing own two prior technical devval cohorts 512+704, actual E025 raw quantized activation and exact existing score receipts, common exact-budget nonmate recorded 40k/800k targets, per output bucket analytical d(sigmoid\u00b2-MSE)/d(grid unit) and bias. Preseed deterministic top103 abs old-source coords, compare sign and cosine in new cohort, same-cohort target comparison, nominal SE only descriptive no multiple testing claim. No new label, model or training."
+        "screen": "Existing own two prior technical devval cohorts 512+704, actual E025 raw quantized activation and exact existing score receipts, common exact-budget nonmate recorded 40k/800k targets, per output bucket analytical d(sigmoid²-MSE)/d(grid unit) and bias. Preseed deterministic top103 abs old-source coords, compare sign and cosine in new cohort, same-cohort target comparison, nominal SE only descriptive no multiple testing claim. No new label, model or training."
       },
       "budget": "0 EUR bounded read-only arithmetic",
       "budget_eur": 0,
@@ -1920,7 +1920,7 @@
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "hypothesis": "E027 basic 3-piece all retained theoretical wins; harder bishop+knight mate needs precise cooperation and could exhibit actual conversion failures. Independently generated D4-symmetry-canonical full legal state retrograde DTM graph, no external TB.",
-        "screen": "Enumerate full canonical KBNK state graph, strong/weak legal moves including minor capture\u2192draw, exact minimax recurrence all canonical states; 72 pre-seeded FEN balanced side to move and DTM thirds, independent python-chess legal move-set exact, actual own Gen13 10k/100k/400k search results, draw move/mate delay, no Elo/teacher training claim."
+        "screen": "Enumerate full canonical KBNK state graph, strong/weak legal moves including minor capture→draw, exact minimax recurrence all canonical states; 72 pre-seeded FEN balanced side to move and DTM thirds, independent python-chess legal move-set exact, actual own Gen13 10k/100k/400k search results, draw move/mate delay, no Elo/teacher training claim."
       },
       "budget": "0 EUR bounded technical endgame audit",
       "budget_eur": 0,
@@ -1929,7 +1929,7 @@
       "last_progress_utc": "2026-12-25T17:07:45Z",
       "checkpoints": [
         "C++ independent state graph and probe script prepared syntax only; next actual build+retrograde+probe. Follow only after verified prior compute stopped.",
-        "Actual self-generated canonical KBNK graph 3067466 legal 2751654 wins/315812 draws/58 mates max66 plies,33828351 graph edges, all recurrence checked. 72 technical FEN independently legal,216 actual10k/100k/400k Gen13 searches no draw moves; strong optimal13\u219217\u219220/36, mean delay5.72\u21923.22\u21922.28, max32\u219230\u219220; weak34\u219232\u219232. Motivates full bounded conversion vs exact defense in high DTM group independent of search result choice."
+        "Actual self-generated canonical KBNK graph 3067466 legal 2751654 wins/315812 draws/58 mates max66 plies,33828351 graph edges, all recurrence checked. 72 technical FEN independently legal,216 actual10k/100k/400k Gen13 searches no draw moves; strong optimal13→17→20/36, mean delay5.72→3.22→2.28, max32→30→20; weak34→32→32. Motivates full bounded conversion vs exact defense in high DTM group independent of search result choice."
       ],
       "result_evidence": [
         "82f3bc891dc6cb5bfa1ab3e0dcbd89ad2dbc7345 (11/11 exact private blobs)",
@@ -1950,7 +1950,7 @@
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
         "hypothesis": "E031 strong side DTM frequently delayed, no immediate draw, can still fail full mate due repeats or 50-move limit. E031 high-DTM 12 strong-white start subset selected by theoretical DTM>=45 alone; deterministic exact max-DTM defense, actual engine histories and node budget.",
-        "screen": "Reproduce exact prior oracle panel/summary, dump own canonical DTM array, 12 hard starts \u00d710k and100k actual per white move, actual Gen13/MAX profile one thread/64MB, full history, weak exact max-DTM lex ties, independent legal replay and PGN, 50move/3fold/theoretical draw/capture or mate distinct. No external Elo or training."
+        "screen": "Reproduce exact prior oracle panel/summary, dump own canonical DTM array, 12 hard starts ×10k and100k actual per white move, actual Gen13/MAX profile one thread/64MB, full history, weak exact max-DTM lex ties, independent legal replay and PGN, 50move/3fold/theoretical draw/capture or mate distinct. No external Elo or training."
       },
       "budget": "0 EUR bounded 24 actual technical endgames",
       "budget_eur": 0,
@@ -1959,7 +1959,7 @@
       "last_progress_utc": "2026-12-25T17:10:35Z",
       "checkpoints": [
         "E031 terminal. Source play and validator prepared, no outcome-based selection (DTM threshold selects12 exactly). Actual build next.",
-        "Actual all 24 games on 12 hard FEN DTM47\u201359, budgets10k/100k vs exact max-DTM defense, reached 100-ply rule50 draw, 0 mates, 2400 legal replay plies; actual nodes5991007/58823468, optimal white root251/600 vs283/600. Final DTM39\u201357/41\u201359. Clear bounded endgame conversion failure, not Elo; motivates own opt-in root advisor."
+        "Actual all 24 games on 12 hard FEN DTM47–59, budgets10k/100k vs exact max-DTM defense, reached 100-ply rule50 draw, 0 mates, 2400 legal replay plies; actual nodes5991007/58823468, optimal white root251/600 vs283/600. Final DTM39–57/41–59. Clear bounded endgame conversion failure, not Elo; motivates own opt-in root advisor."
       ],
       "result_evidence": [
         "67b78a22cde6ef77090a7c9df056fd78e66d10d6 (12/12 exact private blobs)",
@@ -1991,7 +1991,7 @@
       "last_progress_utc": "2026-12-25T17:12:30Z",
       "checkpoints": [
         "E032 terminal exact. Prepared separate source header/UCI option, root tests and proof script; default empty only, no main/champion. Build+execution next.",
-        "Actual own UCI opt-in KbnkRootFile, exact checksum and root guards, no internal bounds, default empty. 7 regression suites and C++ material/rule50/history/load guard passed,4 original UCI 50k-limit parity comparisons (last completed telemetry exact),6 UCI fallback guards including same-size corrupt SHA, explicit depth/searchmoves, insufficient rule50, other material, unload. Actual finite-time UCI advisor vs exact defense 24/24 mats (12 hard FEN+color mirrors),1288 legal plies, every move DTM decreases and mates exactly47\u201359 initial. E032 original 0/24 on hard same starts (two budgets). No general Elo, no claim of actual search nodes for advisory, no Champion. Complete playable Linux binary and compressed exact table archived."
+        "Actual own UCI opt-in KbnkRootFile, exact checksum and root guards, no internal bounds, default empty. 7 regression suites and C++ material/rule50/history/load guard passed,4 original UCI 50k-limit parity comparisons (last completed telemetry exact),6 UCI fallback guards including same-size corrupt SHA, explicit depth/searchmoves, insufficient rule50, other material, unload. Actual finite-time UCI advisor vs exact defense 24/24 mats (12 hard FEN+color mirrors),1288 legal plies, every move DTM decreases and mates exactly47–59 initial. E032 original 0/24 on hard same starts (two budgets). No general Elo, no claim of actual search nodes for advisory, no Champion. Complete playable Linux binary and compressed exact table archived."
       ],
       "result_evidence": [
         "899de8a677aabce3999672aea9d47f3a97d925dd (39/39 exact private blobs, source+compiled binary+exact gz table+proof)",
@@ -2050,7 +2050,7 @@
       "last_progress_utc": "2026-12-25T17:24:30Z",
       "checkpoints": [
         "User P0 directive #8071982115; Claude normbig remains blocked; E034 all-row script delivered. KBNK history follow-up deferred for P0. Selection/probe/replay analysis source prepared syntax only.",
-        "Actual 272805 rows scanned,6\u00d748=288 selected original full-game/symmetry-disjoint technical FENs, 32 original report SHA/complete-game/retained hashes match historical receipts, 288 canonical digests independently recomputed. 864 actual exact20k=17280000 nodes. A/C 70 changed moves,61 changed legal sets,3 recon best illegal true,12 true best illegal recon,15.89cp MAE[11.01,21.41],9>=100 max370. A/B exact history-only33 changed moves,3.03cp overall, repetition9.27cp/13, HM50 8.65cp/20. Reconstructed state is non-exact; no prevalence claim. Actual true20k 288 WDL unknown quarantine rows saved local, only aggregate/source/checksums shared private GitHub, no new raw transfer."
+        "Actual 272805 rows scanned,6×48=288 selected original full-game/symmetry-disjoint technical FENs, 32 original report SHA/complete-game/retained hashes match historical receipts, 288 canonical digests independently recomputed. 864 actual exact20k=17280000 nodes. A/C 70 changed moves,61 changed legal sets,3 recon best illegal true,12 true best illegal recon,15.89cp MAE[11.01,21.41],9>=100 max370. A/B exact history-only33 changed moves,3.03cp overall, repetition9.27cp/13, HM50 8.65cp/20. Reconstructed state is non-exact; no prevalence claim. Actual true20k 288 WDL unknown quarantine rows saved local, only aggregate/source/checksums shared private GitHub, no new raw transfer."
       ],
       "result_evidence": [
         "ee7ace7d2ca3115b052506b824c425b1c10bef06 (9/9 exact aggregate code receipts)",
@@ -2075,14 +2075,14 @@
         "hypothesis": "E035 stress pilot actual state loss. Prepare bounded usable-sized true-state replacement *candidate*, separate matched reconstructed comparison and original game split, no training or new transfer until gate.",
         "screen": "64 evenly spaced own verified shards, phase/colour quotas 8192 train-candidate/1024 devval (if eligible), one row per full game, exclude known four digest lists and earlier technical games/keys and E035, independently recompute full canonical digest and exact six-field legal prefix, pin historic report/game/row hashes. Freeze before search. 2 actual 20k A full history/true FEN and C reconstructed, same original own_label profile fresh2MB TT, bounded 6 workers fixed nodes; matched exact nonmate retained only and WDL unknown. All local raw and candidate data quarantine; aggregate report/code/SHA only to GitHub. No training pack/permission. No claim sealed coverage."
       },
-      "budget": "0 EUR bounded 9216 positions \u00d72 \u00d720k maximum actual node probes",
+      "budget": "0 EUR bounded 9216 positions ×2 ×20k maximum actual node probes",
       "budget_eur": 0,
       "data_gate": "Own locally present verified full games and own Gen13, partial available exclusion only, no training or transfer; P0 small replacement request",
       "run_id": "DOT-E036-20261225T1724Z",
       "last_progress_utc": "2026-12-25T17:27:35Z",
       "checkpoints": [
         "E035 actual diagnostic completed and reported. Selection/probe/launch/validator prepared; no new model training; only technical candidate data.",
-        "Actual all quotas 8192 train-candidate/1024 devval, 9216 unique original games/canonical keys, 64 original pinned report+row+complete-game SHA verified, 550079 scanned/64720 prior tech/4644 known exclusions, exact legal histories and independently recomputed digests. Actual 18432*20k=368640000 nodes 6 workers exit0 all matched nonmate. A/C 201 best changes,36 legal sets,1 recon best illegal true,3 true best illegal recon,CP MAE1.709 max1612,29\u2265100; high halfmove190 FEN 54.35cp/93 changes, repetition179 13.07/40. Local exact TRUE20K and split JSONL, WDL unknown, no train/pack/transfer. Code aggregate only private."
+        "Actual all quotas 8192 train-candidate/1024 devval, 9216 unique original games/canonical keys, 64 original pinned report+row+complete-game SHA verified, 550079 scanned/64720 prior tech/4644 known exclusions, exact legal histories and independently recomputed digests. Actual 18432*20k=368640000 nodes 6 workers exit0 all matched nonmate. A/C 201 best changes,36 legal sets,1 recon best illegal true,3 true best illegal recon,CP MAE1.709 max1612,29≥100; high halfmove190 FEN 54.35cp/93 changes, repetition179 13.07/40. Local exact TRUE20K and split JSONL, WDL unknown, no train/pack/transfer. Code aggregate only private."
       ],
       "result_evidence": [
         "13456280d7641291b8f3f7a04c292686df084410 (13/13 exact aggregate code receipts)",
@@ -2139,7 +2139,7 @@
       "last_progress_utc": "2026-12-25T17:29:30Z",
       "checkpoints": [
         "E035/E036 true-state replacement completed; additional deep true-state reference to quantify direction under same own teacher, no competing timing.",
-        "Actual 576 same frozen true-state/history searches exact 80/160k=69120000 counted nodes. A/B/C20k MAE vs true80k30.51/32.30/41.38 CP, C\u2212A+10.86[6.34,16.13], bestmove disagreement60/82/101; vs true160k37.97/38.82/48.47, C\u2212A+10.50[5.91,15.93], disag83/97/115. Castle/EP/HM50 clear in both; zero-clock no difference. Same-teacher deeper reference not ground truth or normbig population estimate. Raw local only."
+        "Actual 576 same frozen true-state/history searches exact 80/160k=69120000 counted nodes. A/B/C20k MAE vs true80k30.51/32.30/41.38 CP, C−A+10.86[6.34,16.13], bestmove disagreement60/82/101; vs true160k37.97/38.82/48.47, C−A+10.50[5.91,15.93], disag83/97/115. Castle/EP/HM50 clear in both; zero-clock no difference. Same-teacher deeper reference not ground truth or normbig population estimate. Raw local only."
       ],
       "result_evidence": [
         "1e20d15b9de6b271933604cd9a022acc7d77c518 (6/6 aggregate private code/receipt)",
@@ -2200,7 +2200,7 @@
       "last_progress_utc": "2026-12-25T17:34:45Z",
       "checkpoints": [
         "Own source prepared; opening panel generation session55236 pre-result. P0 replacement complete; Claude A020 still reported running; no duplication.",
-        "Actual 128 games 41W48D37L2 caps,0 overruns,187413952 real nodes,18940 legal played plies,128 unique paths. Midpoint +10.86[-27.20,+51.96], weak direction not demonstrated +20\u201350, no immediate time followup. ON372085815 probes,203869796 nonzero,10710618 updates, OFF0. 7 regressions,24 actual OFF50k parity exact."
+        "Actual 128 games 41W48D37L2 caps,0 overruns,187413952 real nodes,18940 legal played plies,128 unique paths. Midpoint +10.86[-27.20,+51.96], weak direction not demonstrated +20–50, no immediate time followup. ON372085815 probes,203869796 nonzero,10710618 updates, OFF0. 7 regressions,24 actual OFF50k parity exact."
       ],
       "result_evidence": [
         "525a05c343e61a56e3a71ec2f5a9855409cf9242 (29/29 exact private blobs)",
@@ -2561,7 +2561,7 @@
       "checkpoints": [
         "Owner #8073358449 expressly requests distinct fresh pilot. Panel session78803 exit0 128+256 starts, 1152 suffix unique, 0 known hits/19,589,882 digests/366806 prior keys. Node SHA6c535e... timed52c2ed... E050 data session95103 actually started.",
         "Actual generation95103 exit0 3600 attempted,1335 full legal new games,531275983 game nodes,71881684 scout,80149804 teacher. 3584 frozen,73 joint rejects,3012 train+499 devval exact matched labels. Actual independent gate37115 exit0 in119s:201099 legal plies,19589882 known union zero, prior/test/split0, exact paired packs same IDs and only CP differs. FRESH_RESEARCH_ONLY_E050_PASS separate explicit new-data owner scope only, not V10/production/Champion. Actual CPU train67380 started, PIDs16/17 seed79 both arms,4 threads each, batch128, LR3e-5,4 epochs,23 steps/epoch, WDL0, exact Gen13 start, later seed83.",
-        "Actual training67380 exit0, two seeds79/83 both matched2500/20000, each92 steps11776 exposures, no early stops, four actual BNN Q3 max.995-.999cp all16/16 engine parity. Distinct actual integer output biases 8/8 per model; other integer FT/affine arrays unchanged (not meaningful new feature learning). Exact BNN lossless Gen13 delta81 bytes changed each incl header, independent reconstructed byte parity; local 122327741B model+optimizer archive full readback after fixing closed-tar count-only check. Fixed-node session11773 running six paired contrasts; first seed79 control-vs-base64 pairs42W36D46L4 caps raw\u221210.86[-51.96,24.47], strict43 +4.04[-12.12,20.22].",
+        "Actual training67380 exit0, two seeds79/83 both matched2500/20000, each92 steps11776 exposures, no early stops, four actual BNN Q3 max.995-.999cp all16/16 engine parity. Distinct actual integer output biases 8/8 per model; other integer FT/affine arrays unchanged (not meaningful new feature learning). Exact BNN lossless Gen13 delta81 bytes changed each incl header, independent reconstructed byte parity; local 122327741B model+optimizer archive full readback after fixing closed-tar count-only check. Fixed-node session11773 running six paired contrasts; first seed79 control-vs-base64 pairs42W36D46L4 caps raw−10.86[-51.96,24.47], strict43 +4.04[-12.12,20.22].",
         "Fixed-node session11773 exit0 768 actual games 6x64 paired starts, 2017620134 actual nodes,0 node overruns. Raw aggregated per contrast across disjoint seeds: control-vs-Gen13 256 games85W77D87L7 caps score49.61%; teacher-vs-Gen13 87W72D90L7 caps49.41%; teacher-vs-control 88W78D85L5 caps50.59%. Strict known full-path whole pair excl 150/164/146 games, scores50.33/49.70/49.66%; all per-seed CIs overlap0. Actual independent timed session71206 started, 32 independent pairs10+0.1 16 each seed teacher vs Gen13 exclusively (no other compute), per-game wallclock/receipt.",
         "Actual independent time session71206 exit0 32 pairs64 games10+0.1, 27W13D24L,0 timeout/cap, raw+16.30[0,+38.15], strict25 pairs50 games23W6D21L +13.90[0,+34.86]. Both seeds positive point, no statistically confirmed gain. Actual wall280.0s, move elapsed1573.4s."
       ],
@@ -2772,7 +2772,7 @@
       "last_progress_utc": "2026-12-25T18:54:32.709604+00:00",
       "checkpoints": [
         "Actual session3062 running.",
-        "Actual session3062 exit0 493 exact nonmate 232 games,99641054 actual nodes,6 rejects. Teacher2500 MAE119.282 vs20k74.349, paired delta\u221244.933[-56.322,\u221234.292], best agreement290\u2192368. Same-Gen13 correlated proxy, not Elo/oracle. Static Gen13 MAE237.558; E050 models ~\u2212.14cp, E051 \u2212.46..\u2212.69cp CI includes0, very little learning; actual label depth proxy vs small learning-step bottleneck."
+        "Actual session3062 exit0 493 exact nonmate 232 games,99641054 actual nodes,6 rejects. Teacher2500 MAE119.282 vs20k74.349, paired delta−44.933[-56.322,−34.292], best agreement290→368. Same-Gen13 correlated proxy, not Elo/oracle. Static Gen13 MAE237.558; E050 models ~−.14cp, E051 −.46..−.69cp CI includes0, very little learning; actual label depth proxy vs small learning-step bottleneck."
       ],
       "result_evidence": [
         "#8073889888",
@@ -2870,7 +2870,7 @@
       "priority": "P1",
       "status": "complete",
       "config": {
-        "scope": "Actual E030 pinned patch exact2d16cbc3...; CPU synthetic bot no project weights/data, default model optimizer config bit parity and group2 resume. Real isolated fresh E050 gate only, same20k pack/Gen13 init/3e-5 baseLR/batch128/16epochs, two seeds79/83, only output matrix w1\u00d72, compare exact 368-step E051 control and Gen13 on never-used E050 reserve 48/48 indices80..127/208..255 exclude all E050/E051 prior test paths. No new data or historical gate change."
+        "scope": "Actual E030 pinned patch exact2d16cbc3...; CPU synthetic bot no project weights/data, default model optimizer config bit parity and group2 resume. Real isolated fresh E050 gate only, same20k pack/Gen13 init/3e-5 baseLR/batch128/16epochs, two seeds79/83, only output matrix w1×2, compare exact 368-step E051 control and Gen13 on never-used E050 reserve 48/48 indices80..127/208..255 exclude all E050/E051 prior test paths. No new data or historical gate change."
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
@@ -2880,7 +2880,7 @@
       "checkpoints": [
         "Actual synthetic66192 exit0 default exact model/optimizer/config parity, grouped2 resume, ratio2; actual CPU training81408 exit0 both368 steps47104 exposures, actual w1 integer changed117/106 vs uniform0, FT35425/35209, actual Q3 and16/16 parity. Actual independent fixed-screen87917 started.",
         "Initial fixed screen87917 exit1 BEFORE any worker, exact E051 local prior-key SHA matched but count assertion expected old pre-E050 366806 instead of expanded460362. Corrected count to >= prereg baseline while preserving exact SHA and actual expanded E050/E051 path exclusion. Resume new session10641; no duplicate game. Initial log preserved.",
-        "Actual independent fixed screen10641 exit0,384 games,1,014,719,356 actual nodes,0 overrun. 192 per contrast unique48/48 seed starts. vs Gen13 raw49.22%, strict114 games50%; vs existing matched uniform raw49.48%, strict114 games46.05% (seed83 strict -32.67[-65.92,-10.86]). No credible improvement or time followup. Actual dev reference audit54436 exit0: vs uniform MAE changes\u22121.176[-2.497,.182],\u22121.187[-2.465,.083], static score diff 414/418 of493, mean absolute9.8/9.56cp. Actual output matrix changes not Elo. Local two BNNs and optimizer backup61544983B SHA c0c73dafbf1053fe230adbb38c8d6fa09b1fcde92cfb59f64254101a3385bce8 full readback; exact compact deltas restored SHA."
+        "Actual independent fixed screen10641 exit0,384 games,1,014,719,356 actual nodes,0 overrun. 192 per contrast unique48/48 seed starts. vs Gen13 raw49.22%, strict114 games50%; vs existing matched uniform raw49.48%, strict114 games46.05% (seed83 strict -32.67[-65.92,-10.86]). No credible improvement or time followup. Actual dev reference audit54436 exit0: vs uniform MAE changes−1.176[-2.497,.182],−1.187[-2.465,.083], static score diff 414/418 of493, mean absolute9.8/9.56cp. Actual output matrix changes not Elo. Local two BNNs and optimizer backup61544983B SHA c0c73dafbf1053fe230adbb38c8d6fa09b1fcde92cfb59f64254101a3385bce8 full readback; exact compact deltas restored SHA."
       ],
       "result_evidence": [
         "SYNTHETIC RECEIPT SHA5485e2418f68bc518363eb377afdbdad75d99bbb0a6b9e6d4df0116df862e93f",
@@ -3120,7 +3120,7 @@
       "run_id": "DOT-E066-NEW-OUTPUT-LR2-20261225T1919Z",
       "last_progress_utc": "2026-12-25T19:25:40.958002+00:00",
       "checkpoints": [
-        "Synthetic actual69165 exit0 default exact checkpoint/moments/config, one-step old parts and all moments exact; extra output2\u00d7 exact (1536 nonzero) and resumed4 exact uninterrupted. Actual CPU42357 exit0 both real arms368 steps, new w1 integers234/236, new FT10291/8365, contribution461/499 each, MAE38.737/39.836cp. Integer val 0.01628183\u2192.01572763 (-3.40%) and .01633880\u2192.01581868 (-3.18%), export Q3 and16/16 each, matched effect gates pass. Actual88974 frozen fresh128 node +64 time,576 unique suffix, known union19589882 +629412 local prior (all actual E062 PGNs+192 old starts), known hits0. Actual29958 fixed-node screen started.",
+        "Synthetic actual69165 exit0 default exact checkpoint/moments/config, one-step old parts and all moments exact; extra output2× exact (1536 nonzero) and resumed4 exact uninterrupted. Actual CPU42357 exit0 both real arms368 steps, new w1 integers234/236, new FT10291/8365, contribution461/499 each, MAE38.737/39.836cp. Integer val 0.01628183→.01572763 (-3.40%) and .01633880→.01581868 (-3.18%), export Q3 and16/16 each, matched effect gates pass. Actual88974 frozen fresh128 node +64 time,576 unique suffix, known union19589882 +629412 local prior (all actual E062 PGNs+192 old starts), known hits0. Actual29958 fixed-node screen started.",
         "256 actual games/651,988,271 nodes,0 overrun. Seed79 raw -29.93[-63.12,+2.71], strict -40.27[-72.29,-13.37]; seed83 raw -46.42[-88.74,-5.43], strict -29.02[-71.30,+8.27]. No strength gain. Actual portable two exact BNNs recovered, full checkpoint archive196440039B SHA a34cb99dde097149a6b8d7181132cee3aec75668ce32b742f8f2a3a3a150c695 61 members."
       ],
       "result_evidence": [
@@ -3144,7 +3144,7 @@
       "priority": "P1",
       "status": "complete",
       "config": {
-        "scope": "Fresh 3012 train only fit per material bucket \u00b1200 CP, current exact BNN ablation, 499 existing dev rows and493 existing 200k Gen13 correlated dev references with actual receipts; no new model or training labels."
+        "scope": "Fresh 3012 train only fit per material bucket ±200 CP, current exact BNN ablation, 499 existing dev rows and493 existing 200k Gen13 correlated dev references with actual receipts; no new model or training labels."
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
@@ -3200,7 +3200,7 @@
       "priority": "P1",
       "status": "complete",
       "config": {
-        "scope": "E067/E068 prove wide learns material calibration, so return to exact Gen13 A2 H512. Only fresh E050 20k3012/499, per-bucket train-only target CP offset matching mean sigmoid(raw teacher minus offset/400) to exact Gen13 static probability, fixed \u00b1300 CP bisection; no slope, no raw pack rewrite, no Claude normbig duplicate. E051 exact control source/init/2seeds79/83/LR3e-5/WDL0/QAT/16epochs368steps47104exposures. Default parity and synthetic nondefault/resume gate. Actual candidate gate both 50/499+integer cp changes, 493 existing Gen13 200k correlated proxy centered residual per material bucket MAE <=Gen13 both seeds and one improves .25cp, average vs matched E051 <=0; no match if fail."
+        "scope": "E067/E068 prove wide learns material calibration, so return to exact Gen13 A2 H512. Only fresh E050 20k3012/499, per-bucket train-only target CP offset matching mean sigmoid(raw teacher minus offset/400) to exact Gen13 static probability, fixed ±300 CP bisection; no slope, no raw pack rewrite, no Claude normbig duplicate. E051 exact control source/init/2seeds79/83/LR3e-5/WDL0/QAT/16epochs368steps47104exposures. Default parity and synthetic nondefault/resume gate. Actual candidate gate both 50/499+integer cp changes, 493 existing Gen13 200k correlated proxy centered residual per material bucket MAE <=Gen13 both seeds and one improves .25cp, average vs matched E051 <=0; no match if fail."
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
@@ -3209,7 +3209,7 @@
       "last_progress_utc": "2026-12-25T19:32:13.331767+00:00",
       "checkpoints": [
         "Actual train-only fit40111 stopped assertion float32 quantization error before any model, corrected float64 bisection not tolerance,26071 exit0 all8 bucket sample n167..620, CP offsets4.11/27.59/73.27/94.56/61.13/125.24/69.28/24.86, exact probability mean parity<1e-10. Actual23636 synthetic default model optimizer cfg exact, nondefault actual differs, resume4 exact. Actual4891 two real CPU training arms started PID11/12.",
-        "Actual 2\u00d7368step/47104 exposures exact, FT integer35394/35279, dev eval482/479 changed. Centered 200k reference MAE vs Gen13 -1.934/-1.720cp but vs E051 matched +.836/+.879cp worse, raw MAE worse than Gen13, gate FAIL. Two portable exact BNNs and backup96,531,116B SHA eb2a7c6af0794f14b1ef810a657b2a9aede5a3d2e653d8b8fa3ba6221ac7f39c 28 members."
+        "Actual 2×368step/47104 exposures exact, FT integer35394/35279, dev eval482/479 changed. Centered 200k reference MAE vs Gen13 -1.934/-1.720cp but vs E051 matched +.836/+.879cp worse, raw MAE worse than Gen13, gate FAIL. Two portable exact BNNs and backup96,531,116B SHA eb2a7c6af0794f14b1ef810a657b2a9aede5a3d2e653d8b8fa3ba6221ac7f39c 28 members."
       ],
       "result_evidence": [
         "TARGET-OFFSETS SHA34e7f7659d0ee9645d58969f9d193197c620283beb05c45207561ad7f3f108b3",
@@ -3237,7 +3237,7 @@
       "run_id": "DOT-E070-FRESH80K-20261225T1930Z",
       "last_progress_utc": "2026-12-25T19:32:13.331767+00:00",
       "checkpoints": [
-        "Actual58353 exit0: 3511 original exact rows,248308 legal history plies,6 workers actual280,800,198 nodes, 25 mate+3 nonexact excluded BOTH, 2987 train496 val, actual identical membership bytes except scores. Existing493/232 dev Gen13 200k proxy MAE20k74.3489 vs80k36.6471, delta -37.70[-46.93,-29.41], best agree368\u2192430, label quality gate actual PASS. No official claim."
+        "Actual58353 exit0: 3511 original exact rows,248308 legal history plies,6 workers actual280,800,198 nodes, 25 mate+3 nonexact excluded BOTH, 2987 train496 val, actual identical membership bytes except scores. Existing493/232 dev Gen13 200k proxy MAE20k74.3489 vs80k36.6471, delta -37.70[-46.93,-29.41], best agree368→430, label quality gate actual PASS. No official claim."
       ],
       "result_evidence": [
         "CONTRACT SHA10cad446381f5574d160b9c5640beb862864f01157b9aed2dff854b2cfce6583",
@@ -3281,7 +3281,7 @@
       "priority": "P0",
       "status": "complete",
       "config": {
-        "scope": "User explicit HOME RETURN and multiagent. Existing authorized personal Codespace actual no billable hard stop, pinned branch04fa08cd and V3 bd205108, recovered exact A3 own N7-A source cb5dd1d2, portable E062\u2192E065\u2192E066\u2192E068, 6+4+2+2 exact SHAs, actual wide V3 build and research UCI legality smokes only; no raw data/training/matches, deadline 19:40:50 UTC, remote stop required."
+        "scope": "User explicit HOME RETURN and multiagent. Existing authorized personal Codespace actual no billable hard stop, pinned branch04fa08cd and V3 bd205108, recovered exact A3 own N7-A source cb5dd1d2, portable E062→E065→E066→E068, 6+4+2+2 exact SHAs, actual wide V3 build and research UCI legality smokes only; no raw data/training/matches, deadline 19:40:50 UTC, remote stop required."
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
@@ -3317,7 +3317,7 @@
       "last_progress_utc": "2026-12-25T19:43:51.704326+00:00",
       "checkpoints": [
         "AG03 private branch0d1b6fc2c101ec1ef21edcdcc8b03522afb74f67 17/17 exact. Actual remote current personal $0 budget usage blocked, free120 coreh /15GB, $0 billable. Actual codespaces-41ae6c shell PID1375 start19:40:01Z; fetch pinned candidate/base/recovery running, clean tracked state;2core/8GB.",
-        "Remote 8260 checks pass, OFF TT digest exact, Gen13 exact, full CMake Release diagnostic build PASS, test_search and test_perft PASS. Full original suite blocked by unchanged GCC13 private-macro/sstream test_futility_check fixture; do not claim all regressions. 6/6 real 50k original vs patch OFF full parity. 6\u00d7200k ON=1,200,000 actual nodes only 1 protected overwrite in1/6 and exact search fullPV/score/depth/nodes/best vs OFF all6. No meaningful activation; no game/time scaled, archive; zero Elo."
+        "Remote 8260 checks pass, OFF TT digest exact, Gen13 exact, full CMake Release diagnostic build PASS, test_search and test_perft PASS. Full original suite blocked by unchanged GCC13 private-macro/sstream test_futility_check fixture; do not claim all regressions. 6/6 real 50k original vs patch OFF full parity. 6×200k ON=1,200,000 actual nodes only 1 protected overwrite in1/6 and exact search fullPV/score/depth/nodes/best vs OFF all6. No meaningful activation; no game/time scaled, archive; zero Elo."
       ],
       "result_evidence": [
         "AG03 receipt c435bd7f8b7789e94cf3b6827dda37140b30297f891fcb38eba0e7ba3b764299",
@@ -3345,7 +3345,7 @@
       "last_progress_utc": "2026-12-25T19:50:08.105180+00:00",
       "checkpoints": [
         "AG04 actual private6b90f2b14956cd074992a1abc846fb8e383f40aa,15/15 exact readback, 8/8 real Gen13 parity, >2.26M SEE checks and3.49M pin geom. AG03 prior remote STOP19:43:09Z verified. AG04 current hard$0 usage blocked and gross.33 fully discounted,120coreh/15GB included; actual codespaces-41ae6c shell PID918 start19:45:06Z, pinned source/recovery fetch started, tracked clean.",
-        "Actual timing19:45:47\u201319:46:49Z PID2164, status0/0, exact120 searches60M nodes, 12 FEN, crossed ABBA+BAAB+AA, pinned CPU with no competing compiler. Full parity. CPU median +1.337% bootstrap95[-.680,+2.936], AA abs median3.836/max21.535/order -2.074. Wall +1.646% CI[-.707,+4.209], AA abs3.120/max24.714/order -2.968. No reliable NPS gain, archive only."
+        "Actual timing19:45:47–19:46:49Z PID2164, status0/0, exact120 searches60M nodes, 12 FEN, crossed ABBA+BAAB+AA, pinned CPU with no competing compiler. Full parity. CPU median +1.337% bootstrap95[-.680,+2.936], AA abs median3.836/max21.535/order -2.074. Wall +1.646% CI[-.707,+4.209], AA abs3.120/max24.714/order -2.968. No reliable NPS gain, archive only."
       ],
       "result_evidence": [
         "AG04 actual direct reports, final receipt pending",
@@ -3372,9 +3372,9 @@
       "run_id": "DOT-E075-RANK-QAT-20261225T1948Z",
       "last_progress_utc": "2026-12-25T19:53:24.863552+00:00",
       "checkpoints": [
-        "Owner clear consent Sentinel_02526d57bb9c81918d60a36ee5aa9240 19:47:23Z. Actual cleanup3296 exit0 42/42 source+whole archive+actual extracted tmp file SHA exact, removed2,499,117,056B (measured free delta2,499,112,960B), free990670848\u21923489783808. All archives/current/final/best/optimizer in archives retained; no GitHub files or PC changed in cleanup. Local receipt SHA56e286616dcb46e5a67dead50ce59075571e31ef736cfd3d7159e6b58de86a0e.",
+        "Owner clear consent Sentinel_02526d57bb9c81918d60a36ee5aa9240 19:47:23Z. Actual cleanup3296 exit0 42/42 source+whole archive+actual extracted tmp file SHA exact, removed2,499,117,056B (measured free delta2,499,112,960B), free990670848→3489783808. All archives/current/final/best/optimizer in archives retained; no GitHub files or PC changed in cleanup. Local receipt SHA56e286616dcb46e5a67dead50ce59075571e31ef736cfd3d7159e6b58de86a0e.",
         "Actual four coordinator-issued lease receipts in day25-expansion/agent01-nnue/rank-leases-r2. Actual agent01 session14083 Seed79 rank0 PID11 and rank025 PID18 started19:49:20Z, CPU1 each, exact five source hashes verified, initial3.489697GB free, subsequent Seed83 queued under same exclusive lease. Local result RESEARCH-ONLY-E075-runs.",
-        "Actual 4\u00d7368=1472 steps, each47104 exposures. Rank.25 vs0 actual integer eval delta407/496 mean2.133cp seed79 and402/496 mean2.067cp seed83, but rank sign vs control +.0122/-.0305pp, vs Gen13 -.8237/-.8664pp, pairMSE -.00000244/+.00000369, raw MAE vsGen13 -.028/+.051cp; prereg gate FAIL both. All 4 Q3 .9956\u2013.9988cp and16/16 engine, w1 int unchanged. No matches or Elo.",
+        "Actual 4×368=1472 steps, each47104 exposures. Rank.25 vs0 actual integer eval delta407/496 mean2.133cp seed79 and402/496 mean2.067cp seed83, but rank sign vs control +.0122/-.0305pp, vs Gen13 -.8237/-.8664pp, pairMSE -.00000244/+.00000369, raw MAE vsGen13 -.028/+.051cp; prereg gate FAIL both. All 4 Q3 .9956–.9988cp and16/16 engine, w1 int unchanged. No matches or Elo.",
         "Four true BNNs and eight full checkpoints incl optimizer, exact full archive161251638B SHA3533504f07bfffd51deb1eaee79dc86a7eecbdb3695ed1c63a526eda266d3767;49/49 extracted exact,4 portable BNN restore exact. Private agent01 commit7626a863117bbdaad8ccd2283f0071846c94ecee,16/16 exact readback. Disk free remained~2.97GB."
       ],
       "result_evidence": [
@@ -3420,21 +3420,23 @@
       "owner": "Ram/BT-AG05",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "reported_running",
       "config": {
-        "scope": "Exact private agent05 source acc367e... blob6cc40b... SHA f6930..., fresh namespace2600250000+ 6000 attempts source-only, 4000/1000 exact phase\u00d7STM target, 32-game batches, actual one CPU, complete history/actual scout/fast nodes and exact known digest union, fresh distinct 128+256 holdout pre-freeze before generation, 4 per game\u226512 plies distinct; rare quota gate, fixed 16MiB output hard cap, conservative full-two-arm budget threshold2960195584, 2GiB floor+640MiB reserves+16MiB margin, disk check each write/batch, source phase timeout1200s. Previous E075 panel not materialized. No label/training or old historical gate. Independent exact replay before any label/quality decision, no mathematical/official claim."
+        "scope": "Exact private agent05 source acc367e... blob6cc40b... SHA f6930..., fresh namespace2600250000+ 6000 attempts source-only, 4000/1000 exact phase×STM target, 32-game batches, actual one CPU, complete history/actual scout/fast nodes and exact known digest union, fresh distinct 128+256 holdout pre-freeze before generation, 4 per game≥12 plies distinct; rare quota gate, fixed 16MiB output hard cap, conservative full-two-arm budget threshold2960195584, 2GiB floor+640MiB reserves+16MiB margin, disk check each write/batch, source phase timeout1200s. Previous E075 panel not materialized. No label/training or old historical gate. Independent exact replay before any label/quality decision, no mathematical/official claim."
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "Separate fresh-only own generated source research #8073358449 and direct owner data scaling; known exclusion and historic unverified explicit. Source-only no labels/training/release",
       "run_id": "DOT-E077-FRESH-SOURCE-SMALL-20261225T1956Z",
-      "last_progress_utc": "2026-12-25T19:57:38.878698+00:00",
+      "last_progress_utc": "2026-12-25T20:04:17.835647+00:00",
       "checkpoints": [
-        "AG05 actual source artifact acc367e316f40588917e359e74b2773131ce0ca2, 3/3 exact readback, 4/4 fixtures/16 pinned. Actual root OS smoke fsync/fdatasync/renameat2 and 3 real negatives PASS SHA86c50b4d00d14db2c5cde22e6a0c72da59acb9d9ff114caaf74172ceb1a8470. Actual preflight free2972020736 vs required2960195584, ok. Actual session66017 launched19:56Z, preflight replay/exclusion stage; no rows claimed until actual output."
+        "AG05 actual source artifact acc367e316f40588917e359e74b2773131ce0ca2, 3/3 exact readback, 4/4 fixtures/16 pinned. Actual root OS smoke fsync/fdatasync/renameat2 and 3 real negatives PASS SHA86c50b4d00d14db2c5cde22e6a0c72da59acb9d9ff114caaf74172ceb1a8470. Actual preflight free2972020736 vs required2960195584, ok. Actual session66017 launched19:56Z, preflight replay/exclusion stage; no rows claimed until actual output.",
+        "Actual local log 2592 completed attempts 20:04Z, 714 complete, 47 censored,1661 opening_rejected,170 test_overlap; no final source selection/labels. Independent AG07 private9a87813691440ac2f84c49e1a787630edc8ab1fe 384 legal frozen holdout, all6000 unique endpoint jobs, two source job full-game exclusion 2600253143,2600253713; final replay pending."
       ],
       "result_evidence": [
         "Source SHA f6930115253d74925a74f61b3740077c66010b1b66cb7ae1fd12778ee4c44335",
-        "ACTUAL-SOURCE-RUN.log waiting first outputs"
+        "ACTUAL-SOURCE-RUN.log waiting first outputs",
+        "Frozen HOLDOUT SHA67a7f7dec40359976549045cc130800893858c68977d54a0ef516ddd65900c68; AG01 scale protocol private2484041c83c107e1166e1faa0afca60df363bd3a synthetic40/40 no train."
       ],
       "stop_evidence": null,
       "private_only": true
@@ -3445,7 +3447,7 @@
       "owner": "Ram/BT-AG03",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "E076 only blocked by unchanged long test_nnue CTest timeout150s; exact test implementation 48 search_accumulator verification searches incl32 depth7 and 16 3k nodes, plus depth7 UCI. New longer bounded actual full original unmodified line-buffered test of pinned QAC, per-section progress, max360s, if PASS then prior fresh24x200k technical activation gate as time admits. No gate skip, natural allowed only full exact test PASS; no games, Elo, cost claim. Current hard$0 verified existing private Codespace; cutoff20:04:20Z shutdown by20:05Z; no concurrent jobs."
       },
@@ -3453,15 +3455,17 @@
       "budget_eur": 0,
       "data_gate": "Technical no raw/protected/production/Champion",
       "run_id": "CS-AG03-QAC-NNUE-RECHECK-20261225",
-      "last_progress_utc": "2026-12-25T19:58:45.853782+00:00",
+      "last_progress_utc": "2026-12-25T20:04:17.835647+00:00",
       "checkpoints": [
-        "E076 actual verified stop19:55:45Z, no natural/games. AG04 explicitly did NOT resume competing Codespace, read-only browser check only, held queue. AG03 actual host codespaces-41ae6c shell PID1805 at19:58:20Z, controller PID2883 exact refs fetched clean prep, no other project processes. $0 hard block usage and included120 coreh/15GB verified current. Old /tmp wiped on resume, rebuild exact refs."
+        "E076 actual verified stop19:55:45Z, no natural/games. AG04 explicitly did NOT resume competing Codespace, read-only browser check only, held queue. AG03 actual host codespaces-41ae6c shell PID1805 at19:58:20Z, controller PID2883 exact refs fetched clean prep, no other project processes. $0 hard block usage and included120 coreh/15GB verified current. Old /tmp wiped on resume, rebuild exact refs.",
+        "Actual full test exit1 20:01:38Z at169s; all48 accumulator verification searches zero mismatch, balanced stack, Hybrid checks pass. Exactly one FAIL frozen N5 bench 34256 vs34018; original-vs-QAC cause not isolated. No natural/cost/strength test."
       ],
       "result_evidence": [
         "E076 private receipt ba0ddcd7d37d9e2796918dc12961087f9ec4928a",
-        "Current actual remote start AG03 direct report; final pending"
+        "Current actual remote start AG03 direct report; final pending",
+        "82-line remote log SHA551b717144f923311517024e442e072006e08a0814c9143247fa8e4aad81dbc4; controller SHA3760373d3d36213b0ecd453a8d2fe0b01b5c95bc055842ca7dbf16a24c0e3cc0"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "All processes gone/Git clean20:02:32Z; provider explicitly stopped ~20:02:55Z/$0 blocked usage verified. Gate FAIL.",
       "private_only": true
     }
   ]

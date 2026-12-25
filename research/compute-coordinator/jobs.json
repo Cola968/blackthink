@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 106,
-  "updated_utc": "2026-12-25T19:25:40.958002+00:00",
+  "revision": 107,
+  "updated_utc": "2026-12-25T19:29:15.233054+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3168,7 +3168,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "scope": "E066 exact active H768 start, seeds79/83, LR5e-5 extra update2x/QAT WDL0/16 epochs368 steps47104 exposures, only project extra output gradient and post-Adam weights onto orthogonal complement of fixed train-only init activation mean per output bucket (both perspectives combined); source current A3 V3. Synthetic default one-step old moment and exact resume tests, then actual fresh only. Two-seed export gate >=50/499 affected and centered mean abs>=2cp, centered residual vs H512 teacher MAE <=0 both seeds and at least one improves .25cp, full integer val <=E065+.0002. No match unless pass."
       },
@@ -3176,13 +3176,44 @@
       "budget_eur": 0,
       "data_gate": "Fresh E050 isolated research only; no protected/production/Champion",
       "run_id": "DOT-E068-PROJECTED-WIDTH-20261225T1925Z",
-      "last_progress_utc": "2026-12-25T19:25:40.958002+00:00",
+      "last_progress_utc": "2026-12-25T19:29:15.233054+00:00",
       "checkpoints": [
-        "Actual synthetic38268 exit0 default parity exact, old moments/parts first step exact, new gradients nonzero, projected train mean dot2.75e-10 vs original .277278, independent computed centerSHA exact, resumed4 exact. Actual16295 real training started both seeds PID12/13 ep4."
+        "Actual synthetic38268 exit0 default parity exact, old moments/parts first step exact, new gradients nonzero, projected train mean dot2.75e-10 vs original .277278, independent computed centerSHA exact, resumed4 exact. Actual16295 real training started both seeds PID12/13 ep4.",
+        "Actual 2 matched H768 368step/47104 exposures, w1 new integer116/118, dev cp affected445/460, actual new FT559/938, Q3 max.9969/.9990,16/16 engine each. Float projected off-grid estimate RMS3.44/3.66 vs unprojected388/390, actual contribution CP MAE4.37/4.98, but bucket mean still93.25%/93.79% variance; centered residual MAE1.08/1.14cp below2, centered teacher20k MAE delta -0.085/-0.013cp below0.25 required. Integer val .016286/.016322. No match, no strength gain."
       ],
       "result_evidence": [
         "PLAN SHA470bb712be45fa0ce5701e182b484547c1b61239cd7e93a6270c582fe7b59678",
-        "synthetic receipt b901c5bf7ee29f0e01eb1076d9bfabef21a902ac70394519b84ee0d8e15bd559"
+        "synthetic receipt b901c5bf7ee29f0e01eb1076d9bfabef21a902ac70394519b84ee0d8e15bd559",
+        "RESULT155d4acec7bf6df03322af213fb29875cd18841e30e4787aaff366d41e0475f5",
+        "MILESTONES a1e0a5abbfd8ebce43c59582c13a6463fd1c0263df565bc6e7b55a6b218561ac",
+        "private04fa08cd8a7f24b98e9aa6e933198da92b9f88dc 13/13 exact",
+        "backup a6512947a511cc3b6f2ffb9873f193cf9c10965d2b4c5d8a5ed2dea37284ca88 54 members"
+      ],
+      "stop_evidence": "Actual16295 exit0 both real BNNs, full backup6936 54/54 members. No match: prereg positional effect gate FAIL.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-069",
+      "task": "Fresh-only Gen13 A2 H512 bucket target mean anchored to original static function",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "running",
+      "config": {
+        "scope": "E067/E068 prove wide learns material calibration, so return to exact Gen13 A2 H512. Only fresh E050 20k3012/499, per-bucket train-only target CP offset matching mean sigmoid(raw teacher minus offset/400) to exact Gen13 static probability, fixed \u00b1300 CP bisection; no slope, no raw pack rewrite, no Claude normbig duplicate. E051 exact control source/init/2seeds79/83/LR3e-5/WDL0/QAT/16epochs368steps47104exposures. Default parity and synthetic nondefault/resume gate. Actual candidate gate both 50/499+integer cp changes, 493 existing Gen13 200k correlated proxy centered residual per material bucket MAE <=Gen13 both seeds and one improves .25cp, average vs matched E051 <=0; no match if fail."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Explicit fresh isolated research #8073358449; no V10/E045/normbig/Champion/protected",
+      "run_id": "DOT-E069-ANCHOR-GEN13-20261225T1927Z",
+      "last_progress_utc": "2026-12-25T19:29:15.233054+00:00",
+      "checkpoints": [
+        "Actual train-only fit40111 stopped assertion float32 quantization error before any model, corrected float64 bisection not tolerance,26071 exit0 all8 bucket sample n167..620, CP offsets4.11/27.59/73.27/94.56/61.13/125.24/69.28/24.86, exact probability mean parity<1e-10. Actual23636 synthetic default model optimizer cfg exact, nondefault actual differs, resume4 exact. Actual4891 two real CPU training arms started PID11/12."
+      ],
+      "result_evidence": [
+        "TARGET-OFFSETS SHA34e7f7659d0ee9645d58969f9d193197c620283beb05c45207561ad7f3f108b3",
+        "synthetic receipt11587a28a94c36e63eecff7c4a9fd2ba44eeefc0d25d105a6b2093a32b3c99fa",
+        "PLAN8afa6c691b92c0b0bb00fdc99670b316cdd6051b1f5776d9adfb5a27b08cb24d"
       ],
       "stop_evidence": null,
       "private_only": true

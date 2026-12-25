@@ -1,0 +1,14 @@
+test_accepted_scout_depth_score_and_concrete_termination (__main__.Test.test_accepted_scout_depth_score_and_concrete_termination) ... ok
+test_entire_collision_game_excluded_before_any_rank (__main__.Test.test_entire_collision_game_excluded_before_any_rank) ... ok
+test_exact_inventory_classification_rejects_missing_candidate (__main__.Test.test_exact_inventory_classification_rejects_missing_candidate) ... ok
+test_native_terminal_kind_and_no_short_ply_limit (__main__.Test.test_native_terminal_kind_and_no_short_ply_limit) ... ok
+test_new_stage_lease_not_old_run (__main__.Test.test_new_stage_lease_not_old_run) ... ok
+test_raw_only_legal_rejected_no_selection (__main__.Test.test_raw_only_legal_rejected_no_selection) ... ok
+test_reached_threefold_exact_and_no_continue_after_terminal (__main__.Test.test_reached_threefold_exact_and_no_continue_after_terminal) ... ok
+test_scoped_partial_join_and_changed_ordinals_cannot_freeze (__main__.Test.test_scoped_partial_join_and_changed_ordinals_cannot_freeze) ... ok
+test_seed_reservation_requires_real_registry_entry_and_no_typed_overlap (__main__.Test.test_seed_reservation_requires_real_registry_entry_and_no_typed_overlap) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.026s
+
+OK

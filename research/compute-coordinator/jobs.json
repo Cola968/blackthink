@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 80,
-  "updated_utc": "2026-12-25T17:40:00Z",
+  "revision": 81,
+  "updated_utc": "2026-12-25T17:42:15Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2270,7 +2270,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -2281,12 +2281,18 @@
       "budget_eur": 0,
       "data_gate": "Existing authorized own full game histories, diagnostic only and local raw. No training or new transfer, no normbig release.",
       "run_id": "DOT-E043-20261225T1740Z",
-      "last_progress_utc": "2026-12-25T17:40:00Z",
+      "last_progress_utc": "2026-12-25T17:42:15Z",
       "checkpoints": [
-        "E042 actual negative terminal. New aliasing paired actual state source prepared syntax only. Source selection from completed games, no outcome-based selection, no competing timing."
+        "E042 actual negative terminal. New aliasing paired actual state source prepared syntax only. Source selection from completed games, no outcome-based selection, no competing timing.",
+        "Actual 16 independently spaced completed own game shards,5806 games/908443 legal plies, selected71 unique actual same board/STM histories (64 reversible/6 changed castle/1 EP). Same full network key canonical and actual Gen13 C++ static score/bucket exact71/71. Actual 284 searches 17.04M nodes. 20k common exact nonmate71 MAE16.83[7.56,29.80]cp 16 changed moves,3>=100 max362;100k common70 MAE20.04[11.80,29.79]cp19 changed moves,5>=100 max185. Reversible subgroup18.52/20.97cp. Genuine input aliasing on this selected stress sample even with both true states, no architecture/Elo claim. Raw only local."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "0b19fd958fe1a63aeae18100b97e62a217b70509 (10/10 exact aggregate code receipts)",
+        "REPORT SHA256 08c2bb1cf9f4aadd63a2f5d7e8c400621b8047c8ca783637f616391c5fcbc08c",
+        "STATIC-PARITY SHA a5d3c5cdc08c52844d60acfa0fbeac617fcb84fa34b35004c68375307ea99222",
+        "local archive SHA17ccf4f8023d6839eefbed45ac9188a3f777832bcc424362978c01b84ba2481d"
+      ],
+      "stop_evidence": "Actual full replay/284 searches/validator session90136 exit0; additional actual static evaluator parity exit0; private aggregate exact. No active Dot workload.",
       "private_only": true
     }
   ]

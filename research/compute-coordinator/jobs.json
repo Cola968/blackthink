@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 70,
-  "updated_utc": "2026-12-25T17:07:45Z",
+  "revision": 71,
+  "updated_utc": "2026-12-25T17:10:35Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1925,7 +1925,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1936,9 +1936,41 @@
       "budget_eur": 0,
       "data_gate": "Self-generated unsealed technical oracle only, no dataset labels/training",
       "run_id": "DOT-E032-20261225T1707Z",
-      "last_progress_utc": "2026-12-25T17:07:45Z",
+      "last_progress_utc": "2026-12-25T17:10:35Z",
       "checkpoints": [
-        "E031 terminal. Source play and validator prepared, no outcome-based selection (DTM threshold selects12 exactly). Actual build next."
+        "E031 terminal. Source play and validator prepared, no outcome-based selection (DTM threshold selects12 exactly). Actual build next.",
+        "Actual all 24 games on 12 hard FEN DTM47–59, budgets10k/100k vs exact max-DTM defense, reached 100-ply rule50 draw, 0 mates, 2400 legal replay plies; actual nodes5991007/58823468, optimal white root251/600 vs283/600. Final DTM39–57/41–59. Clear bounded endgame conversion failure, not Elo; motivates own opt-in root advisor."
+      ],
+      "result_evidence": [
+        "67b78a22cde6ef77090a7c9df056fd78e66d10d6 (12/12 exact private blobs)",
+        "REPORT SHA256 0958c5da46ec3ba38c5f2fba0925cdda920034a152d7f1894e38997e632a6fa8",
+        "archive SHA256 97a027a394dea42a20779d664c95370653edc8c6611792561fe16aa2234bf526",
+        "table SHA256 6dd5951878141e2902a28a357bbdcbd442dd49a2c489ded2c6a66ed256e475df"
+      ],
+      "stop_evidence": "Actual regenerate/24 games/legal replay session94499 exit0; archive exact.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-033",
+      "task": "Own opt-in exact KBNK root UCI advisory conversion fix",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "table_sha256": "6dd5951878141e2902a28a357bbdcbd442dd49a2c489ded2c6a66ed256e475df",
+        "hypothesis": "E032 all 24 hard conversion games fail rule50 vs exact defense; own KBNK exact DTM table root-only opt-in via UCI KbnkRootFile, SHA exact, wrong/missing table disables, only winning strong mating side with sufficient rule50 and conservative history, no change to other material or explicit node/depth/mate/ponder/infinite/searchmoves. Not a general TB or internal bound.",
+        "screen": "Build7 original regressions, root material/hash/rule50/repetition/load guard unit tests, original UCI explicit 50k node parity default-off and loaded for same KBNK/startpos. Actual finite-time UCI root advisory proof vs deterministic exact max DTM defense on same12 hard FENs and color mirrors24, exact DTM descent, legal PGNs/actual move output; no search node or Elo claim for advisor."
+      },
+      "budget": "0 EUR isolated code/test/24 actual advisory games",
+      "budget_eur": 0,
+      "data_gate": "Own self-generated technically exact KBNK table, no NNUE training or data labels; private opt-in only",
+      "run_id": "DOT-E033-20261225T1710Z",
+      "last_progress_utc": "2026-12-25T17:10:35Z",
+      "checkpoints": [
+        "E032 terminal exact. Prepared separate source header/UCI option, root tests and proof script; default empty only, no main/champion. Build+execution next."
       ],
       "result_evidence": [],
       "stop_evidence": null,

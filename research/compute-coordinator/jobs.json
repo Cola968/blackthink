@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 129,
-  "updated_utc": "2026-12-25T21:32:34.531180+00:00",
+  "revision": 130,
+  "updated_utc": "2026-12-25T21:34:37.810661+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3726,6 +3726,54 @@
         "Actual independent AG07-DEVREF200K-RECEIPT SHA bf37b3964d21a71301b17c9da234246977bc6ae6b23f95db8493cca1555176b1; source+label actual prior receipts."
       ],
       "stop_evidence": "Actual write_stdin72574 exit0 and shell ACTUAL_DEVREF_VERIFY_EXIT0 21:32:18Z. No active devref process.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-089",
+      "task": "V3 actual joint research admission and immutable ordered H512 pack",
+      "owner": "Ram/BT-AG07/BT-AG01",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "scope": "Actual independent source/label/devref PASS and AG07 substantive affirmative, joint coordinator research-only admission, exact 11569 train/2893 dev/384 test metadata. Ordered byte-identical BTD pack 11520 full batches, all2893 validation,49 train tail retained, no test records copied. Actual pre-train independent static correction fixed 716 exact refs >=512, original threshold abs(cp)<30000, all metric/Q3 gates unchanged."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Research-only fresh V3 admission, no historical/production/Champion clearance",
+      "run_id": "DOT-E089-V3-H512-PACK-20261225T2133Z",
+      "last_progress_utc": "2026-12-25T21:34:37.810661+00:00",
+      "checkpoints": [
+        "Actual joint approval SHA25c88c5707bf277080a11e68b00a0fabd64cd48d3753ce8980f0e0bf9ab94b19 grounded AG07 independent evidence12a38f0a...; admit_v3 exit0 gate3abc6e27fe391f60eb22bb03c870de0f2cb17fb78ec8bae33cf8fd2f6aff1b03, ROWS SHAbe1d8fad9d2af161f6f5365d0f6ccb53f799041dc3205962f8961cb90a87afc0. Actual pack builder session42024 exit0, manifest9e624efdc2c0feed59d348bfaa97a1feb573d6c1cc7f07167f2f70bfa9c1ea74, plan55024190b15352b66fd27b2921c759dc93fd4b184ee297f41a1881d8fd80af12, FENS e63c8ecb..., actual all BTD bits independently checked and 716 FEN matching full validation. Final AG07 exact static dev_gate_v3 SHA190865bc... PASS all gates unchanged before training."
+      ],
+      "result_evidence": [
+        "Actual 11569 research train/2893 dev admitted, 11520 ordered train, 2893 full validation; no model yet."
+      ],
+      "stop_evidence": "Actual admission and pack sessions exit0, no active admission/pack process; separate H512 lease.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-090",
+      "task": "Actual controlled two seed H512 Gen13 warmstart FirstCharge on same admitted V3 pack",
+      "owner": "Ram/BT-AG01",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact V3 research-only pack, two sequential seeds79/83 same byte-identical ordered dataset11520/2893. Gen13 exact warmstart checkpoint 864a4…, 720 steps/92160 exposures each, 8epochs batch128, QAT WDL0 LR3e-5 cosine final0.1, AdamW fresh, A2 H512. Each independent exact lease 5min timeout, checkpoint cap40MiB full optimizer current/prev+milestone, separate final export and Q3/full Dev+16 C++ parity. Fixed independent716 E087 dev gate only if both export successful, no seed cherry-pick, no Elo until independent paired tests and time. Disk hard preserve reserve."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Actual independent source/label/devref research admission + pretrain AG07 static PASS, no historical/production/Champion clearance",
+      "run_id": "AG01-V3-H512-FIRSTCHARGE",
+      "last_progress_utc": "2026-12-25T21:34:37.810661+00:00",
+      "checkpoints": [
+        "Actual seed79 start21:34:12Z session26441, exact lease DOT-E090-V3-H512-SEED79-20261225T2134Z; observed initialized original checkpoint864a4da005f1c06396519f22e6cbaa62f48cb6e0744cc6c6ab987c6ebc23893a. Sequential launcher launch_firstcharge.sh SHA8d75ff873f91f6e420846373d6119110ac8ebaea75667e3282de6980e5f7ab3b, ACTUAL-FIRSTCHARGE-RUN.log; actual fixed seeds and separate per-arm train/export leases. No completed steps/BNN claimed yet."
+      ],
+      "result_evidence": [
+        "Exact admitted pack and per-arm lease actual log, results pending."
+      ],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

@@ -7,6 +7,9 @@
 #include "eval.hpp"
 #include "evaluator.hpp"
 #include "see.hpp"
+#ifdef BT_RESEARCH_KPK_DRAW
+#include "kpk_draw.hpp"
+#endif
 
 namespace bt {
 
@@ -316,6 +319,9 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     if (all.n == 0) return -VALUE_MATE + ply;
   } else if (!(params.qstale_lazy && pos_.has_non_pawn_material(pos_.side)) && !has_legal_move(pos_, in_check)) return 0;
   if (pos_.halfmove >= 100) return 0;  // 50-move rule (checked after mate, which takes precedence)
+#ifdef BT_RESEARCH_KPK_DRAW
+  if (ply > 0 && excluded_[ply] == Move() && detail::kpk_theoretical_draw(pos_)) return 0;
+#endif
 
   TTEntry e;
   Move tt_move;
@@ -480,6 +486,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   TTEntry e;
   Move tt_move;
   const bool has_excl = !(excluded_[ply] == Move());
+#ifdef BT_RESEARCH_KPK_DRAW
+  // Only an unrestricted interior node: do not skip root move selection or
+  // an excluded-move verification. The draw table never marks mate as draw.
+  if (ply > 0 && !has_excl && !excluded_line && detail::kpk_theoretical_draw(pos_)) return 0;
+#endif
   bool tt_hit = false;
   int tt_score = 0;
   if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e)) {

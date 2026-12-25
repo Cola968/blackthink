@@ -1,0 +1,94 @@
+{
+  "run_id": "DOT-E077-AG01-BNN-SYNTHETIC-20261225T2004Z",
+  "scope": "actual constructed H16 synthetic BTNN serialization + original C++ binary parity, 0 training updates, no project weights. No playable Blackthink candidate or Elo claim.",
+  "checks": [
+    "duplicate/mismatched frozen FEN blocks publication",
+    "failed verifier preserves full checkpoint and no final",
+    "wrong dev ID/order blocks publication",
+    "synthetic tensors cannot claim real export",
+    "fixed final hash mismatch blocks publish",
+    "actual synthetic format Q3 and 16/16 C++ parity",
+    "nonconstant engine evaluation fixture",
+    "stream adapter exact original pinned serializer bytes",
+    "whole BNN SHA exact",
+    "independent Python checksum rejects tamper",
+    "actual C++ explicit loader rejects tamper",
+    "failed corrupt test did not alter sealed artifact",
+    "immutable BNN prevents second publication"
+  ],
+  "passed": 13,
+  "total": 13,
+  "report": {
+    "scope": "SYNTHETIC H16 ONLY, never a project/playing-strength result",
+    "trained_steps": 0,
+    "checkpoint_sha256": "16467764a59049bc36d0f2817c9df3567cce3ff1e2d961bcb47e134a174228a0",
+    "file_sha256": "78e475892df689d151a7114522677102cd830d0b68596afefd06724775a49af9",
+    "checksum": "6fd77a71b90611f8c73e8d428093202ab6bfab6959924ff5b3a4d016373cfd9b",
+    "hidden": 16,
+    "arch": "BT-A2",
+    "bucket_scheme": 1,
+    "pack_manifest_sha256": "133eb7dfbce3e57fcc8f0116d14077640a03f39ba1d142d82049395f0ee06f48",
+    "fidelity_export_grid": {
+      "positions": 16,
+      "max_abs_cp": 0.9935488700866699,
+      "mean_abs_cp": 0.5884563773870468,
+      "p99_abs_cp": 0.9925673961639404,
+      "forward": "grid"
+    },
+    "float_vs_quantised_validation": {
+      "positions": 16,
+      "max_abs_cp": 0.9935488700866699,
+      "mean_abs_cp": 0.5884563773870468,
+      "p99_abs_cp": 0.9925673961639404,
+      "forward": "plain"
+    },
+    "q3_gates": {
+      "Q3_FID_max_abs_cp_le_1.1": true,
+      "Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)": true
+    },
+    "engine_cross_check": {
+      "positions": 16,
+      "mismatches": 0,
+      "loaded_hidden": 16
+    },
+    "integer_parameter_restore_exact": true,
+    "engine_cp_distinct": 16,
+    "production_approved": false,
+    "champion_approved": false,
+    "storage_receipt": {
+      "free": 2965164032,
+      "required": 2154754048,
+      "floor": 2147483648,
+      "slot_sizes": {
+        "checkpoint.prev.pt": 0,
+        "checkpoint.pt": 397277
+      },
+      "max_temp_bytes": 2097152,
+      "reserved_export_bytes": 262144,
+      "other_reserved_bytes": 1048576,
+      "name": "final-research.bnn",
+      "actual_bytes": 197312,
+      "free_after": 2964963328
+    }
+  },
+  "actual_synthetic_bnn_bytes": 197312,
+  "checkpoint_receipt": {
+    "free": 2965561344,
+    "required": 2155151360,
+    "floor": 2147483648,
+    "slot_sizes": {
+      "checkpoint.prev.pt": 0,
+      "checkpoint.pt": 0
+    },
+    "max_temp_bytes": 2097152,
+    "reserved_export_bytes": 262144,
+    "other_reserved_bytes": 1048576,
+    "name": "checkpoint.pt",
+    "actual_bytes": 397277,
+    "free_after": 2965164032,
+    "sha256": "16467764a59049bc36d0f2817c9df3567cce3ff1e2d961bcb47e134a174228a0"
+  },
+  "max_local_test_file_bytes": 989213,
+  "original_exporter_sha256": "67a866f29b597d46b31ee6644d28d1d4f9406b7d2a793845b2fd868f9927dde0",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b"
+}

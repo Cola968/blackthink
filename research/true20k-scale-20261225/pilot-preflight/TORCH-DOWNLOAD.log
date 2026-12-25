@@ -1,0 +1,8 @@
+WARNING: The directory '/home/agent/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Looking in indexes: https://download.pytorch.org/whl/cpu
+Collecting torch==2.7.1+cpu
+  Downloading torch-2.7.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (27 kB)
+Downloading torch-2.7.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl (175.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 175.8/175.8 MB 89.4 MB/s  0:00:02
+Saved ./wheels/torch-2.7.1+cpu-cp312-cp312-manylinux_2_28_x86_64.whl
+Successfully downloaded torch

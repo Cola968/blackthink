@@ -1,0 +1,71 @@
+{
+  "scope": "digest-only local independent cross-check of Claude supplied clean membership, not original row bytes/provenance or full replay. No training release, no data transfer.",
+  "normbig_clean_sha256_claimed": "09cf5a022052acbb13c68545f831c32362e3e711492cf64656efc978a7a1db7e",
+  "claude_commit": "79b40a1f02da33c6e70b04848a83ba0a748da236",
+  "digest_part_sha256": [
+    "f60570495366d304b5ae3315d70f945e4a394b65a51be6745de4fb389f9cb3be",
+    "2cbde76624a3cbe8df692c8c320df44ef786eb4a092ba9ad99faa09fe63b5035",
+    "449e119e505c2a4b4b6579a4076fd65af8b8d9e99db5e72f29e5710e6a34948b"
+  ],
+  "digest_membership_count": 2551501,
+  "digest_unique": 2551501,
+  "known_exclusion_lists": {
+    "kaggle-partial-holdout/tierA-positions.u64": {
+      "list_sha256": "aa570a3fcead1bb4e840c22bc51b206ea96760f83a545959d202ddbd9791f1cd",
+      "list_keys": 1716696,
+      "hits": 0
+    },
+    "kaggle-partial-holdout/tierB-positions.u64": {
+      "list_sha256": "0025f1363cdf438bdc59ae8429572ce80eecfb11824d92db676a89f03613bfd8",
+      "list_keys": 766983,
+      "hits": 0
+    },
+    "gen17-night/day25-crosscloud/claude-1114/available-claude-union-v4.u64": {
+      "list_sha256": "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f",
+      "list_keys": 11097280,
+      "hits": 0
+    },
+    "gen17-night/static-tech-fresh-20261225/full-path-digests.u64": {
+      "list_sha256": "5aaf9dca2cea2ec742a07c3b606a3ce9b46a4d7a97c0bc8f7a9f09eb27e567a4",
+      "list_keys": 6023,
+      "hits": 3
+    }
+  },
+  "technical_example_keys": 19189,
+  "technical_hits": 4,
+  "separate_membership": {
+    "E036_train": {
+      "rows": 8192,
+      "digest_hits": 4,
+      "scope": "membership reconciliation only, not automatically holdout except E036_devval"
+    },
+    "E036_devval": {
+      "rows": 1024,
+      "digest_hits": 1,
+      "scope": "membership reconciliation only, not automatically holdout except E036_devval"
+    },
+    "TRUE20K_new": {
+      "rows": 91808,
+      "digest_hits": 12,
+      "scope": "membership reconciliation only, not automatically holdout except E036_devval"
+    }
+  },
+  "union_hits_including_E036_devval_and_prior_technical": 8,
+  "remaining_before_missing_proofs": 2551493,
+  "missing": [
+    "actual binary/actual node per historical part provenance; original full game replay + history; latest Claude full actual test/replay paths; Kaggle external600/prior15; 8 local sealed holdouts; global cross-cloud join"
+  ],
+  "training_authorized": false,
+  "release_approved": false,
+  "additional_exclude_file_sha256": "1b926093a6545605361cae91d07f83eb15f22aa5f52bb00c9eca4f161a8ef0fb",
+  "additional_exclude_u64_decimal": [
+    433896797245638145,
+    4708411031680307075,
+    4904602130643548055,
+    10175903402335909614,
+    11626042573010193231,
+    12140285365168731455,
+    15661435873018960840,
+    17094827444234084271
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "status": "TECHNICAL_READ_ONLY_PLAN_NOT_PACK",
+  "scope": "exact hypothetical BTDATA1 stream/roundtrip on E045 only, does not produce BTDATA files or permit trainer, actual gate required",
+  "training_authorized": false,
+  "release_approved": false,
+  "source_audit_sha256": "d89a0d081a0d9c324b01d5297e48fa77a980c893fab34f316b62fd2f8af9a26c",
+  "packer_sha256": "26bcb373825c06a922416d7607b8913109126fb4b74288adf60acb6bdef97553",
+  "rows": {
+    "train": {
+      "rows": 100000,
+      "bytes": 3200000,
+      "hypothetical_clipped_stream_SHA256": "b70f803537184a60c9d01cd3e0b57510a73862ae21d1faadcd1e022153409cae",
+      "hypothetical_raw_stream_SHA256": "2b626421c183c3b25987ac6a78ce50b94bc9b4d4ce069f1811ae243a762df745",
+      "ordered_identity_SHA256": "52dc10bca79a5e00707cc34d9c82f31f6f2bef899a45b11db8778f09ecfcda6a",
+      "cp_clip_1000_rows": 121,
+      "wdl_unknown_rows": 100000,
+      "stm": {
+        "white": 50000,
+        "black": 50000
+      },
+      "source_sha256": [
+        "3a192b88792a4795aad840662442e716578d8b82f8d05ee1eb4b9bb85930b7e9",
+        "a882c8c1fd7837611bd31bf112419fb3664c3f3a873f3a9666a2096bc49b6204",
+        "b78692140a12a93acb9a37e5c156d7f8154ae67b108885e4c2d850749b3ee22a",
+        "65e44d68ba56fabf2aa6858205a96f3c7e43e1b580f92bedd19d8b44b0861db0",
+        "90fb144d0f0ee12513ad165696dfbc1f7bb405762734d1ffaa53b7cb74fcb623",
+        "0b324a5bfdc3306c88ef706eef8c746aabc7e74d475155d8deb5e869b05aed76",
+        "bc1b9676575be8ed072e0196ecb484314de28ce06ac71c66faf13e80df857e7c",
+        "d07c5dc6bb1e4f76cfee84e33a9e4f2d8d2752b7eb51507cf6e85a27b30ac160",
+        "8f32542fc6795977f3da07c2aac7b2fac7af1dfe1a7e62ea18c7c5332893e3ed",
+        "19d6539d4ae5c7ed57ffe4503c73f6a0cdc5e5d8040850378d3d9ab85c46c10b",
+        "cc625a710fefcd57782d7ea9e2970d6df998c442071bb7d299fd7ccb37ac9f93",
+        "c2e2d9251dcc9721ce9b227df46b5dd5e8f910ee1130414183dfd3e1f8436a83",
+        "59f84da1044386c8ea6bb6c8fc571ba2dbdef81b6dc3955ff6497aa7f200e0c8"
+      ]
+    },
+    "validation": {
+      "rows": 1024,
+      "bytes": 32768,
+      "hypothetical_clipped_stream_SHA256": "fd7e24ce31d03e55a4676cc56de33749e13d783fac9cb0820572d7d35e76f481",
+      "hypothetical_raw_stream_SHA256": "fd7e24ce31d03e55a4676cc56de33749e13d783fac9cb0820572d7d35e76f481",
+      "ordered_identity_SHA256": "3cece7fda82f230716a000817b444fcb60e4dea4b08ce9d19b5cb202b3e633b6",
+      "cp_clip_1000_rows": 0,
+      "wdl_unknown_rows": 1024,
+      "stm": {
+        "white": 512,
+        "black": 512
+      },
+      "source_sha256": [
+        "7a1f83439b2bd8bcf0c4c57ed1d2e4e80dde1480d5f4f074d0c2b46680ef7c59"
+      ]
+    }
+  },
+  "canonical_overlap": 0,
+  "game_overlap": 0,
+  "packed_network_overlap": 0,
+  "known_exclusion_hits": 0,
+  "known_exclusion_keys": 13524635,
+  "missing_receipts": [
+    "latest Claude actual full path replay",
+    "Kaggle external600/prior15 combined actual receipt",
+    "8 local sealed holdouts",
+    "global cross-cloud join"
+  ],
+  "owner_pilot_instruction": "#8073183928",
+  "planned_wdl_lambda": 0,
+  "cp_clip_policy": "proposed symmetric \u00b11000, apply equally to both label arms only after gate; raw hash also reported",
+  "production_training_started": false
+}

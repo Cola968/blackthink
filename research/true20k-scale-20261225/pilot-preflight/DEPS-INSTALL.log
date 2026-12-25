@@ -1,0 +1,9 @@
+WARNING: The directory '/home/agent/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Processing ./wheels/filelock-4.7.0-py3-none-any.whl
+Processing ./wheels/networkx-3.7-py3-none-any.whl
+Processing ./wheels/jinja2-3.1.6-py3-none-any.whl
+Processing ./wheels/fsspec-2026.9.0-py3-none-any.whl
+Processing ./wheels/markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+Installing collected packages: networkx, markupsafe, jinja2, fsspec, filelock
+
+Successfully installed filelock-4.7.0 fsspec-2026.9.0 jinja2-3.1.6 markupsafe-3.0.4 networkx-3.7

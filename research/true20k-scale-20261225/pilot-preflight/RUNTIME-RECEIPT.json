@@ -1,0 +1,18 @@
+{
+  "torch_version": "2.7.1+cpu",
+  "cuda": false,
+  "torch_threads": 4,
+  "v10_source_pins": 9,
+  "gen13_bnn_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "roundtrip_bnn_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "start_checkpoint_sha256": "864a4da005f1c06396519f22e6cbaa62f48cb6e0744cc6c6ab987c6ebc23893a",
+  "synthetic_random_optimizer_step": 1,
+  "synthetic_only": true,
+  "synthetic_loss": 0.09592340141534805,
+  "synthetic_step_wall_s": 0.175523982004961,
+  "total_wall_s": 1.0325837450072868,
+  "synthetic_checkpoint_sha256": "82b2438d3298468cd3e7b3ff1d67ca04edea51bfa382141b9313e0ea353f3a9c",
+  "production_training_started": false,
+  "training_authorized": false,
+  "external_gate_missing": true
+}

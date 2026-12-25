@@ -1,0 +1,74 @@
+{
+  "norm-s1": {
+    "sha256": "88fd4fabd0adf1eadba4096dc7399dfe59f4107aa9903c1297cc0e486e2eb097",
+    "git_blob": "66c1cdf489c437d847798cf5d3f89bfce5f10475",
+    "internal_checksum": "10fc1f9cc91a8fb48c09551666eb69f803a82febce6a6e74b4ef234789eca1cc",
+    "byte_count": 6309024,
+    "layer_deltas_vs_gen13": {
+      "l0w": {
+        "n": 3145728,
+        "changed": 418976,
+        "positive": 214597,
+        "negative": 204379
+      },
+      "l0b": {
+        "n": 512,
+        "changed": 157,
+        "positive": 84,
+        "negative": 73
+      },
+      "l1w": {
+        "n": 8192,
+        "changed": 12,
+        "positive": 3,
+        "negative": 9
+      },
+      "l1b": {
+        "n": 8,
+        "changed": 8,
+        "positive": 5,
+        "negative": 3
+      }
+    },
+    "legal_bestmove": "e2e4",
+    "exit": 0,
+    "status": "RESEARCH_ONLY_QUARANTINE",
+    "training_authorized": false
+  },
+  "norm-s2": {
+    "sha256": "3725606b7c2491708c2c1c36b7a6d5ce62b8dcb6c93326cae287e769acb22a45",
+    "git_blob": "03365f8d6509962766bf10c60e3fd3c6a39f0b91",
+    "internal_checksum": "ee27c536fa420192e8be02b793c4f32607b0c03cc03c669254a52421242700ef",
+    "byte_count": 6309024,
+    "layer_deltas_vs_gen13": {
+      "l0w": {
+        "n": 3145728,
+        "changed": 418860,
+        "positive": 214636,
+        "negative": 204224
+      },
+      "l0b": {
+        "n": 512,
+        "changed": 151,
+        "positive": 83,
+        "negative": 68
+      },
+      "l1w": {
+        "n": 8192,
+        "changed": 8,
+        "positive": 1,
+        "negative": 7
+      },
+      "l1b": {
+        "n": 8,
+        "changed": 8,
+        "positive": 5,
+        "negative": 3
+      }
+    },
+    "legal_bestmove": "e2e4",
+    "exit": 0,
+    "status": "RESEARCH_ONLY_QUARANTINE",
+    "training_authorized": false
+  }
+}

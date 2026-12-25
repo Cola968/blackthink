@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 95,
-  "updated_utc": "2026-12-25T18:44:12.106036+00:00",
+  "revision": 96,
+  "updated_utc": "2026-12-25T18:45:30.727064+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2594,12 +2594,16 @@
       "budget_eur": 0,
       "data_gate": "E050 fresh-only actual gate, no historical/Champion claim",
       "run_id": "DOT-E051-GRID-20261225",
-      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "last_progress_utc": "2026-12-25T18:45:30.727064+00:00",
       "checkpoints": [
-        "Actual session92701 started after E050 time exited, no competing timing on Dot."
+        "Actual session92701 started after E050 time exited, no competing timing on Dot.",
+        "Actual followup92701 exit0 four matched H512 BNNs both seeds/arms each368 steps47104 exposures, actual FT integer changes seed79 ctrl34376/teacher35616, seed83 ctrl34191/teacher35387; FT biases224/192/228/195, output matrix0 and bias8 each; all Q3/engine parity. New disjoint E051 screen pending."
       ],
       "result_evidence": [
-        "E050 actual weight diff only b1, owner wants measurable improvement."
+        "E050 actual weight diff only b1, owner wants measurable improvement.",
+        "RESULT SHAd00b7b3dadadfb29b96f250b39d6964a43350a4f7b03c65a38c44aafab50a0d0",
+        "weight diffSHAfea3ca82c9f959dfb973c3791315a5461766d1c8456fc7855e9de2d377f68c29",
+        "#8073772962"
       ],
       "stop_evidence": null,
       "private_only": true
@@ -2637,7 +2641,7 @@
       "owner": "Ram",
       "machine": "GitHub Codespaces",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "owner_instruction": "#8073631174",
         "scope": "Existing private 2vCPU8GB32GB space, free prior hard stop, current Dec net0/1.30299 two-core hours. Remote agent restoration/build, no raw data, stop after tests."
@@ -2646,14 +2650,16 @@
       "budget_eur": 0,
       "data_gate": "Existing private code and BNN delta only",
       "run_id": "CS-HOME-20261225T1841Z",
-      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "last_progress_utc": "2026-12-25T18:45:30.727064+00:00",
       "checkpoints": [
-        "Remote agent actual terminal reopened and4 E050 restored SHA exact, detached source39f631b build started two cores, UCI next/stop."
+        "Remote agent actual terminal reopened and4 E050 restored SHA exact, detached source39f631b build started two cores, UCI next/stop.",
+        "Codespace actual terminal PID1050 host codespaces-41ae6c, detached exact39f631b Release build -j2 actual binarySHA7d8c4f5df7c8ee6b9e7a16d137ab33e3ecd99c7870a38db9f287c1af855e3219, 5/5 actual loaded NNUE & legal UCI10k. Original repo clean. Terminal state Shutdown verified API18:44:33Z, billed net$0 current (<4 wall min usage, reporting may delay)."
       ],
       "result_evidence": [
-        "Actual authenticated Codespaces list/billing receipt; remote agent live progress."
+        "Actual authenticated Codespaces list/billing receipt; remote agent live progress.",
+        "#8073772962"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "STOP API actual success and subsequent terminal Shutdown verified at18:44:33Z.",
       "private_only": true
     },
     {
@@ -2662,7 +2668,7 @@
       "owner": "Ram",
       "machine": "Kaggle dual T4",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "owner_instruction": "#8073631174",
         "scope": "Fresh private synthetic-only notebook, no input dataset, generic QAT/NPZ export/optimizer test, 32x256 each separate GPU, no real BNN or Elo claim, no denied copy or raw transfer."
@@ -2671,14 +2677,17 @@
       "budget_eur": 0,
       "data_gate": "Synthetic data only, no real project data",
       "run_id": "KAGGLE-SYNTH-WIDTH-20261225-A",
-      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "last_progress_utc": "2026-12-25T18:45:30.727064+00:00",
       "checkpoints": [
-        "Remote agent actual signed-in quota27h15/30h, private new version1 status Running GPU T4x2, no input attached; auto terminates."
+        "Remote agent actual signed-in quota27h15/30h, private new version1 status Running GPU T4x2, no input attached; auto terminates.",
+        "Actual Kaggle private version388072001 run30.5s successful, PID23 Torch2.11+cu130 distinct dual T4, H76832steps8192 synthetic rows timed28=.14662456s 48886.76/s peak170.057MiB integer parity1.633e-9, exportSHA6c632a0d09ff577d1bc08faf6531108f9e4936cde5ea2fa24f052918b902f8e6 ckptSHA1b93d55af834e6cfe20f4f26e96f1d16e130c9fead38f975b45f1524aaf96430 reload; H1024 38078.15/s peak226.065MiB parity1.9518e-9 exportSHA1501306f0142e814220a1c040ac2e9041a89e154b3747f00c251880f88841aa1 ckptSHA85930c732b4aacaf7852ee1549f92bdb855dc9f7e6147929b08b6e8b16071a6e reload. All5 persisted actual outputs viewed, internetfalse no input. Generic synthetic QAT/NPZ not actual Blackthink BNN or strength."
       ],
       "result_evidence": [
-        "https://www.kaggle.com/code/maxsedel/private-synthetic-h768-h1024-gpu-smoke-20261225"
+        "https://www.kaggle.com/code/maxsedel/private-synthetic-h768-h1024-gpu-smoke-20261225",
+        "https://www.kaggle.com/code/maxsedel/private-synthetic-h768-h1024-gpu-smoke-20261225/output?scriptVersionId=388072001",
+        "#8073772962"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Version successful completed; no running active badge, automatic stop.",
       "private_only": true
     },
     {
@@ -2695,9 +2704,10 @@
       "budget_eur": 0,
       "data_gate": "No current signed-in session or active connector",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T18:44:12.106036+00:00",
+      "last_progress_utc": "2026-12-25T18:45:30.727064+00:00",
       "checkpoints": [
-        "Remote agent verified CircleCI app redirects to login, no active Composio connector; no verified free quota/project, no new login or job. Camber login too."
+        "Remote agent verified CircleCI app redirects to login, no active Composio connector; no verified free quota/project, no new login or job. Camber login too.",
+        "Datalore navigation blocked auto-review due no verified current access/free capacity, no retry. Other providers not currently verified."
       ],
       "result_evidence": [
         "Current browser login wall and connection status."

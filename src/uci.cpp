@@ -57,6 +57,7 @@ const std::vector<Tunable>& tunables() {
       {"HistPrune", &SearchParams::hist_prune, 0, 0, 1},
       {"QDelta", &SearchParams::qdelta, 0, 0, 1},
       {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
+      {"CaptureLMRSafe", &SearchParams::capture_lmr_safe, 0, 0, 1},
       {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},
       {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},

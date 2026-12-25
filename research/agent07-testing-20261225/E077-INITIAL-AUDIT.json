@@ -1,0 +1,17 @@
+{
+  "run": "AG07-E077-PANEL-AUDIT-20261225T1958Z",
+  "status": "WAIT_FINAL_ATOMIC_MANIFESTS",
+  "observed_final_files": 0,
+  "driver_sha256": "f6930115253d74925a74f61b3740077c66010b1b66cb7ae1fd12778ee4c44335",
+  "source_review": [
+    "holdout ply10/11/12 globally unique by construction; independently replay once published",
+    "source jobs only test ply12 endpoint for known/holdout membership; replay rejects whole completed game on any current/old test hit, but early source-opening suffix may collide and waste compute",
+    "contract holds HOLDOUT hash but not JOBS hash; record actual JOBS hash independent immediately after atomic publication",
+    "legacy TSV first column is FEN only for earlier two-column panels; newer E050 etc numeric index first, but available recent actual PGNs and known reserve panel suffix keys also read",
+    "B002/A019 actual raw paths not explicit in driver refs, full historical crosscloud gaps remain"
+  ],
+  "no_raw_read": true,
+  "no_games_or_cloud_launched": true,
+  "large_union_not_reread": true,
+  "scope": "Source-only, never label/train/promotion."
+}

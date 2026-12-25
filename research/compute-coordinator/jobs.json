@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 20,
-  "updated_utc": "2026-12-25T12:00:35Z",
+  "revision": 21,
+  "updated_utc": "2026-12-25T12:08:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -615,7 +615,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "trigger": "#8065201938",
         "v10_pinned_train_sha256": "9124618d4aef50fb2e74b1912df9ebd114775e4d8b9f0b0c3e5777fe6c6e9505",
@@ -633,13 +633,43 @@
       "private_only": true,
       "data_gate": "Only previously local authorized own research BNNs and frozen technical cohort, no training, no internet transfer; genuine Float checkpoint diagnostics delegated by owner to Claude, not duplicated",
       "run_id": "BT-A-009 lease-1200Z",
-      "last_progress_utc": "2026-12-25T12:00:35Z",
+      "last_progress_utc": "2026-12-25T12:08:30Z",
+      "checkpoints": [
+        "Report SHA e5f6ec57544a08396c22f6800499cf2d2c2939898fb7b97d2d922300f6281cd6",
+        "Python exporter actual same SHA both paths; source receipt SHA508900d256530f37b8ee2abbdae9314d1ea7f5776f8f35e16be2449a724cfa18"
+      ],
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/093b50e950ec19d3537cc399ebc30b24878635ab/research/compute-coordinator/BT-A-009",
+        "#8065588411"
+      ],
+      "stop_evidence": "Actual compile 96422 failed missing header, 26233 successful, 11 parity executions exit0 except expected pinned Claude A3 rejection; audit session 33024 exit0, 4224 Python/MAX and3520 Claude/MAX integer cases exact, 9/9 remote readbacks",
+      "reservation": "Dot exclusive during diagnostics, Claude B001 separate untouched",
+      "outcome": "Actual pure NumPy exporter accepts 16/16 synthetic invalid/nonfinite/extreme inputs, serializes zeros; 120/120 rounding tests incl 16 exact ties correct; real 4224 integer parity; Torch absent, no genuine Float checkpoints analyzed locally, no training."
+    },
+    {
+      "id": "BT-A-010",
+      "task": "Standalone read-only exact checkpoint export preflight guard for proven nonfinite cast failure (never change trainer)",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "trigger": "#8065201938 and #8065588411",
+        "pinned_export_sha256": "67a866f29b597d46b31ee6644d28d1d4f9406b7d2a793845b2fd868f9927dde0",
+        "scope": "Independent fail-closed checker for finite real checkpoint arrays and pre-narrow cast bounds, exact all-four-layer BNN post-write check. No trainer/exporter mutation; no new model. Synthetic tests plus technical exact grid BNN roundtrip across six preexisting nets; genuine checkpoint CLI requires torch and SHA pin, no runtime claim on Dot."
+      },
+      "budget": "<=120s CPU, no model training/search or uploads of checkpoints",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only validation utility; no new training or research gate permission, actual Float bytes only on authorized Claude host",
+      "run_id": "BT-A-010 lease-1208Z",
+      "last_progress_utc": "2026-12-25T12:08:30Z",
       "checkpoints": [],
       "result_evidence": [
-        "#8065201938 owner priority, actual pinned source files f4e06e25 and 94503db7 identical Git blobs; #8065421127 provenance ambiguity flagged"
+        "A009 actual synthetic invalid cast bug 16/16 accepted"
       ],
       "stop_evidence": null,
-      "reservation": "Dot exclusive during diagnostics, Claude B001 separate untouched"
+      "reservation": "Dot exclusive during guard test; no overlap Claude B001"
     }
   ]
 }

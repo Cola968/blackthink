@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 32,
-  "updated_utc": "2026-12-25T12:56:12Z",
+  "revision": 33,
+  "updated_utc": "2026-12-25T13:16:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -963,6 +963,37 @@
       "stop_evidence": "Actual pinned source blob/hash checked, 4/4 hardcoded RESTORE expression tests, six synthetic stale-part skips, 3 actual target script synthetic cases including two silent binding failures; helper 8/8 tests, 0 engine invocations, exit0; 15/15 exact remote readbacks; no real data accessed",
       "reservation": "Dot exclusive during diagnostics, Claude B001 unaffected",
       "outcome": "Hardcoded universal SF19 template proven in all three actual secure.py refs; intended own Gen13 chain distinct, not proof historical actual label bytes. Six stale path reuse cases and short nonfinal-part misbinding tested, no evidence occurred on real data. Actual per-part source/engine/net/budget/order/label proof still required. Structural guard not research release."
+    },
+    {
+      "id": "BT-A-018",
+      "task": "Playable private A016 control and original MAX-A2/Gen13 reference test package with UCI smoke; Windows build recipe",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "trigger": "#8067079507 owner asks useful playable package today",
+        "base_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "reference_binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+        "a016_patch_sha256": "e961c428354372817bbcaa328adea0f69783e72930b7a9be8b62697cc137ffad",
+        "nets": [
+          "actual Gen13-c0 unchanged",
+          "actual B500-s1/s2 unchanged"
+        ],
+        "scope": "Separate playable Linux AVX2 binaries for unchanged baseline and fixed A016 modes, exact UCI profile; smoke uci/isready/startpos/eval/legal bestmove only (user explicitly requested), no strength matches or training. Windows compiler unavailable here, source+repro build script for Windows x64 AVX2; do not claim Windows runtime verified. Private owner-only retrieval via Library or existing private branch, no public release."
+      },
+      "budget": "Dot local CPU build and 5 bounded smoke tests, free; no new provider/toolchain/compute fees",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "User explicitly authorized packaging existing own nets and controls to private owner; no new data/label/training/third-party transfers or any Kaggle gate bypass",
+      "run_id": "BT-A-018 lease-1316Z",
+      "last_progress_utc": "2026-12-25T13:16:00Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "#8067079507 latest owner priority"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive for package; Claude NodeTM untouched, no duplicate A005 or training"
     }
   ]
 }

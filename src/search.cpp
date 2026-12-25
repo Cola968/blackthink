@@ -7,6 +7,9 @@
 #include "eval.hpp"
 #include "evaluator.hpp"
 #include "see.hpp"
+#ifdef BT_RESEARCH_ROOK_RACE
+#include "rook_race.hpp"
+#endif
 
 namespace bt {
 
@@ -454,6 +457,21 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   }
   bool in_check = known_check < 0 ? pos_.in_check() : known_check != 0;
   if (in_check && ply < MAX_PLY / 2) ++depth;  // check extension (bounded)
+#ifdef BT_RESEARCH_ROOK_RACE
+  // One extra *normal selective search* ply at the narrow quiet promotion
+  // race horizon. A thread-local scope prevents recursive extension loops;
+  // no changes to move ordering, pruning margins, or evaluator. Excluded
+  // verification subtrees and checked nodes remain unchanged.
+  static thread_local bool race_extension_active = false;
+  if (depth <= 0 && ply > 0 && ply < MAX_PLY - 2 && !excluded_line &&
+      excluded_[ply] == Move() && !in_check && !race_extension_active &&
+      detail::rook_race_horizon(pos_)) {
+    race_extension_active = true;
+    const int v = negamax(1, alpha, beta, ply, known_check, excluded_line);
+    race_extension_active = false;
+    return v;
+  }
+#endif
   if (depth <= 0) return qsearch(alpha, beta, ply, in_check);
   ++nodes_;
   check_limits();

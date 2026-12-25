@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 2,
-  "updated_utc": "2026-12-25T11:12:48.298Z",
+  "revision": 3,
+  "updated_utc": "2026-12-25T11:15:12.050Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -144,17 +144,20 @@
       "budget_eur": 0,
       "private_only": true,
       "checkpoints": [
-        "feature.patch, build/run.log; guarded parity.jsonl then timing.jsonl"
+        "parity.jsonl 298e2270b582f5ceccf046b07bdc624eb97faf78ca5f388c8bab05d86a00e504",
+        "timing.jsonl 8333a59f3c63ff28429fd86b9667655dbdc11756d58b709b2924c2bac35d9e6b"
       ],
-      "result_evidence": [],
-      "last_progress_utc": "2026-12-25T11:12:48.298Z",
-      "stop_evidence": null,
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/ea4559dec0b8fb401da680a0940d9a305bf8859e/research/compute-coordinator/BT-C-001"
+      ],
+      "last_progress_utc": "2026-12-25T11:15:12.050Z",
+      "stop_evidence": "Dot session 31547 exit 0, report timestamp 11:14:10Z, 14/14 test suites, 148/148 parity, 24 AB + AA pairs",
       "id": "BT-C-001",
       "task": "Continuation-history row-base hoist (new hypothesis)",
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -168,7 +171,8 @@
       "budget": "1 CPU process at measurement, bounded 1000s, 14 test suites, 148 parity positions (100x200k, 48x100k), 24 paired 400k node A/B + A/A; no Elo game until speed resolved",
       "data_gate": "Own Gen13 net; technical tests only",
       "run_id": "dot session 31547",
-      "reservation": "exclusive Dot CPU during measurement; D001 stopped"
+      "reservation": "exclusive Dot CPU during measurement; D001 stopped",
+      "outcome": "Inconclusive +1.24% NPS-equivalent [-2.93,5.05], A/A [-8.49,8.997]; no Elo/no adoption"
     },
     {
       "budget_eur": 0,
@@ -230,7 +234,7 @@
       "owner": "Ram Dotman",
       "machine": "GitHub Codespaces",
       "priority": "P1",
-      "status": "reserved",
+      "status": "running",
       "budget_eur": 0,
       "private_only": true,
       "budget": "existing 2-core free Codespace, max 20 wall minutes/40 core-min; no paid usage, no long matches, no training",
@@ -238,13 +242,22 @@
         "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_hash": "none; correctness fixtures",
         "machine_name": "expert-space-waffle-5vx94r4x5v963pr7",
-        "hard_stop": "GitHub account Codespaces $0.00 usage blocked; free included remaining 119.33394 core-hours at usage snapshot; don't change limit"
+        "hard_stop": "GitHub account Codespaces $0.00 usage blocked; free included remaining 119.33394 core-hours at usage snapshot; don't change limit",
+        "compiler": "CMake RelWithDebInfo CXX_FLAGS=-fsanitize=address,undefined -fno-omit-frame-pointer -mavx2 -mbmi2",
+        "timeout_s": 900,
+        "build_jobs": 2,
+        "ctest_jobs": 1,
+        "ctest_timeout_s": 120
       },
       "data_gate": "No dataset, no external transfer; project build/regression only",
-      "run_id": null,
-      "last_progress_utc": "2026-12-25T11:12:48.298Z",
-      "checkpoints": [],
-      "result_evidence": [],
+      "run_id": "Codespace existing expert-space-waffle-5vx94r4x5v963pr7 /tmp/bt-ci-001.XXAv04",
+      "last_progress_utc": "2026-12-25T11:15:12.050Z",
+      "checkpoints": [
+        "/tmp/bt-ci-001.XXAv04/run.log; terminal observed running timeout"
+      ],
+      "result_evidence": [
+        "Observed live Codespace shell Intel Xeon Platinum 8370C @2.80GHz, 2 CPU AVX2, 7.8GiB RAM 5.4 available, 17GiB disk free, base commit object available; budget $0 stop verified"
+      ],
       "stop_evidence": null
     }
   ]

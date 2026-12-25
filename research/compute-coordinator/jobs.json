@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 9,
-  "updated_utc": "2026-12-25T11:29:00Z",
+  "revision": 10,
+  "updated_utc": "2026-12-25T11:31:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -380,7 +380,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "base_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "candidate_ref": "7b303a8e428b998b795f2d344d64f77225c114e2",
@@ -395,21 +395,26 @@
         "candidate": "PawnHistSearch=1",
         "control": "PawnHistSearch=0",
         "profile": "MAX option subset incl Singular; default PawnHistWeight=1; both arms identical except feature",
-        "reason": "Prior 8-game classical random opener smoke inconclusive; actual Gen13 and representative opening family pair screen changes hypotheses"
+        "reason": "Prior 8-game classical random opener smoke inconclusive; actual Gen13 and representative opening family pair screen changes hypotheses",
+        "actual_build_sha256": "5d13dcbda4ad21ee27c4eca1695c9666e1458cb4ace34f571dbec50b1749d44d",
+        "actual_driver_sha256": "7aa8155c2cca584aa5ceb328cb176c9d257b201b79abbf2c03102da88b0f0f44"
       },
       "budget": "4 workers, 600s hard timeout, no timing Elo claim; fixed node actual counts, legal replay, cap censoring",
       "budget_eur": 0,
       "private_only": true,
       "data_gate": "Own recovered Gen13; isolated research match only, no training or new private transfer",
       "run_id": "BT-B-002 lease-1129Z",
-      "last_progress_utc": "2026-12-25T11:29:00Z",
-      "checkpoints": [],
-      "result_evidence": [
-        "Prior technical test and smoke on commit 7b303a8",
-        "Three candidate source file hashes independently matched actual pinned remote"
+      "last_progress_utc": "2026-12-25T11:31:30Z",
+      "checkpoints": [
+        "Archive SHA4273c07e2a93e3ef1148562a2c19fb860a88881ab1c1d4c1d9984c7b191b1f5e (33 members)",
+        "Played-key SHA b4d719032e51eb5ae74b09367a316c683753bc53e8205475a7b77a1123f1e902, 14810 rows"
       ],
-      "stop_evidence": null,
-      "reservation": "Dot exclusive during local screen; Claude's separate NodeTM host is not used"
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/0828de0f1839b00e0e5205d29e9a2939fa4b607d/research/compute-coordinator/BT-B-002"
+      ],
+      "stop_evidence": "Actual Dot command session 87089 exit0, all 4 child exit0, 128/128 full PGNs replayed (2 ply-censored), 17,881 legal moves, zero node overruns",
+      "reservation": "Dot exclusive during local screen; Claude's separate NodeTM host is not used",
+      "outcome": "41W/40D/45L/2 caps; midpoint -10.86 Elo-equivalent, conservative paired CI [-49.18,+24.47], NOT supported/no adoption; no time confirmation"
     }
   ]
 }

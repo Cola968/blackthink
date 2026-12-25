@@ -1,0 +1,22 @@
+{
+  "synthetic_only": true,
+  "no_project_data": true,
+  "no_project_weights": true,
+  "train_rows": 128,
+  "validation_rows": 64,
+  "actual_cpu_optimizer_steps": 2,
+  "checkpoint_resume_verified": true,
+  "train_script_sha256": "9124618d4aef50fb2e74b1912df9ebd114775e4d8b9f0b0c3e5777fe6c6e9505",
+  "export_script_sha256": "67a866f29b597d46b31ee6644d28d1d4f9406b7d2a793845b2fd868f9927dde0",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "checkpoint_sha256": "13c81c1d484dbe682bae24cf638cc0c1fc1f54ac48793e4528ebd0a25cab5ae5",
+  "synthetic_export_sha256": "56f2e3c68b44677f6299c5ec21f01a993c0c16b2956f61ac7014e0f46c9bc61c",
+  "export_fidelity_max_cp": 0.9841439723968506,
+  "engine_cross_check": {
+    "mismatches": 0,
+    "positions": 16
+  },
+  "wall_s": 7.541905232006684,
+  "production_training_started": false,
+  "training_authorized": false
+}

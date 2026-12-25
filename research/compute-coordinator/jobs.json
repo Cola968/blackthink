@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 127,
-  "updated_utc": "2026-12-25T21:30:27.264176+00:00",
+  "revision": 128,
+  "updated_utc": "2026-12-25T21:31:02.833701+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3659,7 +3659,7 @@
       "owner": "Ram/BT-AG07",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "scope": "Exact independent AG07 label verifier26e5eceb SHA03e2f6cb..., all source/label artifact hashes, full legal selected history, parse 118 raw label batches exact actual nodes/legality/score clip/STM/WDL255, record byte parity independent BTDATA1 packing, game/network dedup, frozen game-disjoint dev reference plan. Separate explicit terminal label lease actual E085 exit0. No training/admit until exact independent label and devref actual PASS."
       },
@@ -3667,12 +3667,38 @@
       "budget_eur": 0,
       "data_gate": "Independent actual label verification no historical/production/Champion clearance",
       "run_id": "DOT-E086-AG07-V3-LABEL-TERMINAL-20261225T2130Z",
-      "last_progress_utc": "2026-12-25T21:30:27.264176+00:00",
+      "last_progress_utc": "2026-12-25T21:31:02.833701+00:00",
       "checkpoints": [
-        "E085 actual terminal exit0 21:29:50Z, 11569/2893 pre-admission, label gate f53f0661... . Root actual independent verifier session63561 start21:30Z timeout1800, exact terminal lease JSON and output ACTUAL-LABEL-VERIFY-RUN.log. Separate gated devref wait only if actual verifier exit0 and AG07 review conforms."
+        "E085 actual terminal exit0 21:29:50Z, 11569/2893 pre-admission, label gate f53f0661... . Root actual independent verifier session63561 start21:30Z timeout1800, exact terminal lease JSON and output ACTUAL-LABEL-VERIFY-RUN.log. Separate gated devref wait only if actual verifier exit0 and AG07 review conforms.",
+        "Actual independent verifier63561 exit0 21:30:50Z; all128 label+568 source artifact exact, 14462 unique pack keys, labels11569/2893,295911688 actual nodes,538 rejected, exact full legal histories/independent BTDATA1 pack byte parity, fixed768 dev games. Receipt SHA7aaa81f8147db7e8ef438267db53a6dce31e23a2aa3a47f2f690dbbb17c63001. AG07 independent actual review writer exit0 devref-only review SHA6d821918f6ac9cb9221c703aa4d8ab56f7b560e1d1752f461be147a05e16e472; no train authorization."
       ],
       "result_evidence": [
-        "Actual label gate and pending independent label receipt."
+        "Actual label gate and pending independent label receipt.",
+        "Actual independent label receipt and dev-only review exact SHA above."
+      ],
+      "stop_evidence": "Actual write_stdin63561 exit0 and shell ACTUAL_LABEL_VERIFY_EXIT0 21:30:50Z, independent label pack exact PASS; separate devref lease issued.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-087",
+      "task": "V3 NORMAL independent fixed 200k own Gen13 dev-only reference actual run",
+      "owner": "Ram/BT-AG05",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "reported_running",
+      "config": {
+        "scope": "Exact independently verified 20k pack receipt; prelabel fixed max768 one/game dev-only reference plan with no replacing dropped rows, full legal history, disjoint train/test; own exact Gen13 200k each, reject nonexact/mates. Actual separate AG07 devref review and lease, separate actual independent devref verification and research admission before H512. No train labels or Champion."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Dev-reference only; independent actual pack passed, no historical/production/Champion clearance",
+      "run_id": "DOT-E087-V3-NORMAL-DEVREF200K-20261225T2130Z",
+      "last_progress_utc": "2026-12-25T21:31:02.833701+00:00",
+      "checkpoints": [
+        "E086 actual exit0. Conditional guard actual GATE_PASS21:30:53.089329Z session47236, free3488624640B, exact label receipt7aaa81f8... and devref-only review6d821918..., driver cbb9f685...; ACTUAL-DEVREF200K-LAUNCH.json and log. Actual dev-only execute start; no reference output claimed yet."
+      ],
+      "result_evidence": [
+        "Actual devref launch JSON; independent devref verifier5ed5f43e... ready."
       ],
       "stop_evidence": null,
       "private_only": true

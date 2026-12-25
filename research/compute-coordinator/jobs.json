@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 103,
-  "updated_utc": "2026-12-25T19:14:34.679153+00:00",
+  "revision": 104,
+  "updated_utc": "2026-12-25T19:18:15.057701+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -3049,7 +3049,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "scope": "Current v3 exact source, seed83 trained H512/H768/H1024 mathematically exact integer function identity. Frozen first six exact1M-node preflight positions of fresh E050 devval16, pin core, ABC CBA AA/ CBA ABC AA,48 actual sequential1M searches; same code, compare median CPU/wall width cost and AA, no Elo."
       },
@@ -3057,12 +3057,43 @@
       "budget_eur": 0,
       "data_gate": "Fresh devval only, no protected/production/Champion",
       "run_id": "DOT-E064-WIDTH-SPEED-20261225T1914Z",
-      "last_progress_utc": "2026-12-25T19:14:34.679153+00:00",
+      "last_progress_utc": "2026-12-25T19:18:15.057701+00:00",
       "checkpoints": [
-        "Actual build13421 exit0; actual session46691 started after E062 screen and all other local sessions completed."
+        "Actual build13421 exit0; actual session46691 started after E062 screen and all other local sessions completed.",
+        "Actual 48M nodes and 6/6 exact parity. H768 median CPU -9.72%/wall -10.37%; H1024 -14.11%/-14.46%; A/A max abs71.97% CPU/76.91% wall, precise cost untrustworthy, no strength/adoption."
       ],
       "result_evidence": [
-        "E062 exact function proof 5e2b6658..."
+        "E062 exact function proof 5e2b6658...",
+        "SUMMARY SHA f6ae47aa1b356e2886feb2d134947aae34e0adabef154581e1faf241aa9bc0a3",
+        "RAW SHA444a0d768b013ed5cba934676809e555ee8f7d049f024809e7fbf256cb70f0fc",
+        "930ad60f1c0972520f875bc9891574babf8709cd 12/12 exact",
+        "#8074376028"
+      ],
+      "stop_evidence": "Actual46691 exit0, 48 searches complete, raw report stored. No parallel CPU timing work.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-065",
+      "task": "Actual active and diverse new input channels, zero output initialization A3 research",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "running",
+      "config": {
+        "scope": "Owner #8074294227; actual fresh E050 20k only SHA6f84457a; H768/H1024 new FT random integer -4..4, biases80..176, distinct active columns, exact zero outputs. Matched E062 control init/source/2seeds79/83/LR5e-5/16epochs368steps47104exposures/batch128/QAT/WDL0; inspect activation, gradient, float delta, quantized grid and zero-new-output integer contribution at epochs4/8/12/16. Only if both seeds same width >=50/499 actual devval changed integer CP and >=1cp MAE, Q3 and C++ parity then independent new panel; no matches for no contribution. No +/- pair training."
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Fresh isolated research explicitly authorized #8073358449/#8074294227; no V10/E045/normbig/Champion/protected",
+      "run_id": "DOT-E065-ACTIVE-WIDTH-20261225T1917Z",
+      "last_progress_utc": "2026-12-25T19:18:15.057701+00:00",
+      "checkpoints": [
+        "Actual H768256/256 and H1024 512/512 distinct activation columns on499 fresh devval, pos1.0 saturation0; mathematical neutral zero output, full499 integer parity and16/16 C++ each, stable exact roundtrip. Actual initial fresh batch gradients w1 nonzero4096/8192, FT+bias zero as expected. Actual session91056 first two real CPU trainers PID45/46 epoch4 started."
+      ],
+      "result_evidence": [
+        "PLAN SHA d5116d89536268f229aa9b21c22fcec20e5b09047cec28d455fde1789d7329d1",
+        "#8074294227",
+        "#8074376028"
       ],
       "stop_evidence": null,
       "private_only": true

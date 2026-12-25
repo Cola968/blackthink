@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 21,
-  "updated_utc": "2026-12-25T12:08:30Z",
+  "revision": 22,
+  "updated_utc": "2026-12-25T12:11:25Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -652,7 +652,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P0",
-      "status": "starting",
+      "status": "complete",
       "config": {
         "trigger": "#8065201938 and #8065588411",
         "pinned_export_sha256": "67a866f29b597d46b31ee6644d28d1d4f9406b7d2a793845b2fd868f9927dde0",
@@ -663,13 +663,18 @@
       "private_only": true,
       "data_gate": "Read-only validation utility; no new training or research gate permission, actual Float bytes only on authorized Claude host",
       "run_id": "BT-A-010 lease-1208Z",
-      "last_progress_utc": "2026-12-25T12:08:30Z",
-      "checkpoints": [],
-      "result_evidence": [
-        "A009 actual synthetic invalid cast bug 16/16 accepted"
+      "last_progress_utc": "2026-12-25T12:11:25Z",
+      "checkpoints": [
+        "Source SHA f6a2204a5feb6b52f14e2d4307afbaac193d492e4099ff60dc94258a0bccf57e",
+        "Green SHA8994e33530d082f106873a2b5b06b58901c1548e6ffdadb0733bb7b50a4f3799"
       ],
-      "stop_evidence": null,
-      "reservation": "Dot exclusive during guard test; no overlap Claude B001"
+      "result_evidence": [
+        "https://github.com/Cola968/blackthink/tree/5c91ae5127f0ee7edd951e7e1747d5aaa458cba2/research/compute-coordinator/BT-A-010",
+        "#8065655247"
+      ],
+      "stop_evidence": "Actual Python unittest exit0 12/12, 16 synthetic nonfinite/overscale rejection subtests, 6 actual integer roundtrip checks; CLI negative exit2 for wrong SHA and missing Torch; 6/6 exact remote readbacks",
+      "reservation": "Dot exclusive during guard test; no overlap Claude B001",
+      "outcome": "External pre-cast finite, shape, pad, range and full-array post-export verification guard shipped as separate read-only utility, original trainer unchanged; no genuine Float CLI run (Torch absent), no training."
     }
   ]
 }

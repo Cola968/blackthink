@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 54,
-  "updated_utc": "2026-12-25T15:45:00Z",
+  "revision": 55,
+  "updated_utc": "2026-12-25T15:46:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1532,6 +1532,31 @@
         "Private eff52f87c8b0ee50262ee826ff1194f9268506d2 9/9 exact remote readbacks; report SHA dd130757efe018cdbcae8e2f6794633fc83532b740c55b577da40379139cd264, raw selected deep SHA5013196195a0b21c77c0281df6d47f67ad284bfbc8bdb5d23ebf4562a41d9b3b."
       ],
       "stop_evidence": "Actual session82763 exit0, all 24 sample games/48 deep cases/4 confirmed probes complete, exact private archive. No active heavy Dot process.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-019",
+      "task": "Exact QSearch legal-existence reuse opportunity cost screen",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "new_hypothesis": "In noncheck QSearch, existing exact has_legal_move before TT/standpat duplicates proof when subsequent legal tactical generation yields a move. Count real eligible instances before changing behavior. Not old QStaleLazy unsafe skip or SEE reuse. If substantial, exact defer check only when legal tactical generation establishes existence, preserve TT/standpat/Rule50/terminal/check-evasion correctness.",
+        "screen": "24 real Gen13 phase-balanced 200k nodes/arm cost counter only, exact original parity, all qsearch probes/noncheck existence and positive legal tactical list count; no timing claim"
+      },
+      "budget": "0 EUR bounded 4.8M nodes counter each and baseline",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
+      "run_id": "DOT-E019-20261225T1546Z",
+      "last_progress_utc": "2026-12-25T15:46:00Z",
+      "checkpoints": [
+        "E018 complete, actual fresh loss audit no correction-specific outcome mechanism. Dot free. QSearch legal-existence reuse cost-first based on existing exact movegen/terminal contract."
+      ],
+      "result_evidence": [],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

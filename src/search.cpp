@@ -9,6 +9,12 @@
 #include "see.hpp"
 
 namespace bt {
+#ifndef BT_RESEARCH_IMP_DIAG
+#define BT_RESEARCH_IMP_DIAG 0
+#endif
+static constexpr bool imp_diag=BT_RESEARCH_IMP_DIAG!=0;
+thread_local std::uint64_t diag_imp_fallback=0,diag_imp_valid=0,diag_imp_true=0;
+
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -514,6 +520,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   // ImprovingFallback: if the node two plies back was in check (no static eval), compare with the node four plies back.
   const int prev_eval = ply < 2 ? -VALUE_INF : (params.improving_fallback && ply >= 4 && stack_eval_[ply - 2] == -VALUE_INF) ? stack_eval_[ply - 4] : stack_eval_[ply - 2];
   const bool improving = !in_check && prev_eval > -VALUE_INF && base_eval > prev_eval;
+  if constexpr(imp_diag) if(params.improving_fallback && ply>=4 && stack_eval_[ply-2]==-VALUE_INF && !in_check) {++diag_imp_fallback;if(prev_eval>-VALUE_INF)++diag_imp_valid;if(improving)++diag_imp_true;}
 
   // Compute king pressure lazily, only in a position where a pruning rule
   // would otherwise cut. Never use as an evaluation or a move prohibition.

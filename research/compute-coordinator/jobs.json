@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 13,
-  "updated_utc": "2026-12-25T11:42:00Z",
+  "revision": 14,
+  "updated_utc": "2026-12-25T11:46:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -504,6 +504,36 @@
         "#8064645684 proposed, no start evidence"
       ],
       "reservation": "Do not automatically start after A005; check actual gate and policy first"
+    },
+    {
+      "id": "BT-A-007",
+      "task": "Read-only score-scale diagnosis by actual material bucket on frozen 704 own reference fixtures (not Claude rescaling match)",
+      "owner": "Ram Dotman",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source_ref": "8776d10f510123a02a2afa69a54e878eaa8a95d8",
+        "base_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "b500_s1_sha256": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
+        "b500_s2_sha256": "5449b19cbcdd5f7e9a3f0412c61a8901ce47bf17bcecfbd76f6fed7caec3acf5",
+        "cohort_sha256": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+        "reference_800k_sha256": "0b7e6951fbd072bcf40d332eaed71788a06c04aaa955c3b18265b5a5e8d712d0",
+        "known_path_union": "v4+BT-B-002 actual digest sources; report overlap",
+        "plan": "same 704 game-disjoint frozen rows; raw nonmate CP; descriptive scale/intercept and two-fold heldout slope residual globally and by material bucket, reference Gen13 search not truth. Include all and known-path-clean sensitivity. No net edit, play, or training."
+      },
+      "budget": "2 existing BNN restore, <=704 rows x3 static eval, no new teacher searches, single CPU; reproducible diagnostic only",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Read-only local quarantined technical inference, no training or external transfer; unknown historical B500 training overlap explicitly not gold holdout",
+      "run_id": "BT-A-007 lease-1146Z",
+      "last_progress_utc": "2026-12-25T11:46:00Z",
+      "checkpoints": [],
+      "result_evidence": [
+        "Own 704 cohort/ref hashes pinned; separate from Claude night11 rescaling games"
+      ],
+      "stop_evidence": null,
+      "reservation": "Dot exclusive during diagnostics; Claude B001 separate untouched"
     }
   ]
 }

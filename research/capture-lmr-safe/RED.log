@@ -1,0 +1,9 @@
+tests/test_capture_lmr_safe.cpp: In function ‘int main()’:
+tests/test_capture_lmr_safe.cpp:4:20: error: ‘capture_lmr_safe’ has not been declared in ‘bt::detail’
+    4 |  using bt::detail::capture_lmr_safe;
+      |                    ^~~~~~~~~~~~~~~~
+In file included from /usr/include/c++/14/cassert:44,
+                 from tests/test_capture_lmr_safe.cpp:2:
+tests/test_capture_lmr_safe.cpp:5:9: error: ‘capture_lmr_safe’ was not declared in this scope
+    5 |  assert(capture_lmr_safe(true,true,6,3,-600000,-1));
+      |         ^~~~~~~~~~~~~~~~

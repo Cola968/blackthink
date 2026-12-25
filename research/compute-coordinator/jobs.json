@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 36,
-  "updated_utc": "2026-12-25T14:27:17Z",
+  "revision": 37,
+  "updated_utc": "2026-12-25T14:33:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1163,15 +1163,52 @@
       "private_only": true,
       "data_gate": "Only existing private Gen13 and unsealed research data, no training or new data transfers without actual gate and permission; no protected/foreign weights",
       "run_id": "DOT-E001-20261225T1423Z",
-      "last_progress_utc": "2026-12-25T14:27:17Z",
+      "last_progress_utc": "2026-12-25T14:33:30Z",
       "checkpoints": [
-        "Source branch inventory enumerated 339 branches, old features/evidence being reconciled. Dot visible 9 logical CPUs, 9.7GiB RAM 13GiB free disk, no dedicated CPU quota guarantee. Actual StrongSingular 7/7 regressions, 16/16 OFF parity and 64 unique paired 30k screen running; actual gprof 36M nodes profiled. Other agents implementing/diagnosing concurrently bounded."
+        "Source branch inventory enumerated 339 branches, old features/evidence being reconciled. Dot visible 9 logical CPUs, 9.7GiB RAM 13GiB free disk, no dedicated CPU quota guarantee. Actual StrongSingular 7/7 regressions, 16/16 OFF parity and 64 unique paired 30k screen running; actual gprof 36M nodes profiled. Other agents implementing/diagnosing concurrently bounded.",
+        "StrongSingular 64 unique pairs/128 games 33W49D37L9 caps, no gain, branch e755666d. Score-row-hoist 144/144 exact, 72 searches timing +1.71% CPU CI cross0, branch 9d6f0ca4. KPK exact draw-only 662704 checks/neutral64 games e00d6be0. NNUE cohort transfer inverse worse, loss 48 games/96 deep+6 400k probes. Follow-ons TT probe alias, targeted late quiet tactical ordering, rook race horizon, no duplicate; one real shared Dot lease."
       ],
       "result_evidence": [
-        "Max direct task 15:23 MEZ; latest Claude #8068221905, prior A019 #8068543705; no duplicates."
+        "Max direct task 15:23 MEZ; latest Claude #8068221905, prior A019 #8068543705; no duplicates.",
+        "#8068796103 initial results; agent actual stop evidence on first five tracks, new permitted bounded follow-ons continue under same lease."
       ],
       "stop_evidence": null,
       "reservation": "One real shared machine, five bounded independent subtasks; not five pretend machines. No reassignment before actual terminal evidence."
+    },
+    {
+      "id": "BT-E-007",
+      "task": "Independent CaptureLMRSafe screen on existing GitHub Codespace, exact MAX-A2/Gen13",
+      "owner": "Ram",
+      "machine": "GitHub Codespaces 2core",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "e9ec7bef249f2a8760136064e024abd0be9c9461",
+        "base": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "panel_sha256": "f1a4c8feb5ec99c68444df2b4f82b5e647fe2cfc96208a995ca9ee1b5ce371f5",
+        "pairs": 64,
+        "nodes": 20000,
+        "cap": 300,
+        "workers": 2,
+        "script": "research/capture-lmr-safe/run-remote.sh",
+        "gate": "build/test/off parity first, no time NPS claims",
+        "technical": "negative SEE + negative learned capture history, exactly one ply late quiet-context capture; exclusions as pinned source"
+      },
+      "budget": "0 EUR verified hard cap, bounded 64 unique pairs, 2 workers, stop Codespace after results",
+      "budget_eur": 0,
+      "private_only": true,
+      "data_gate": "Private same repo existing Gen13 recovery and fresh known-excluded opening panel, local sealed unknown; research only, no training or outside transfer",
+      "run_id": "CS-E007-20261225T1433Z",
+      "last_progress_utc": "2026-12-25T14:33:30Z",
+      "checkpoints": [
+        "Existing authenticated Codespace clean working tree 7f048d27, 2 vCPU/7.8GiB RAM/17GiB free. GitHub Billing Codespaces $0.25 gross fully discounted, $0 usage hardstop. Private Gen13 recovery fetched, source branch ready, script local red/green helper/2 source files compile; full native gate pending."
+      ],
+      "result_evidence": [
+        "#8068796103; private e9ec7bef 15/15 readback, actual independent host activated."
+      ],
+      "stop_evidence": null,
+      "reservation": "Start pending actual run log; no duplicate, Codespace hard cost stop confirmed."
     }
   ]
 }

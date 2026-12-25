@@ -1,0 +1,21 @@
+{
+  "status": "TECHNICAL_MATCHED_SOURCE_AND_DEEP_REPLAY_PASS_NO_TRAINING",
+  "source_report_sha256": "6c93282d48a5d359aba65841ad35cf5032a008c2267800a7d2b561992068612c",
+  "staged_master_sha256": "c1c2e564fb4321cb6d428d15d4146166d05a870f715f83a6cd03f1ecebbf5272",
+  "staged_rows": 256297,
+  "rows_frozen": 10000,
+  "source_rows_byte_identity_and_replayed_games": 10000,
+  "exact_40k_original_parity": 10000,
+  "exact_matching_filters": 9771,
+  "rejects": {
+    "mate_extreme_or_incomplete": 228,
+    "nonexact_nodes": 1
+  },
+  "fresh_independent_160k_exact_replay": 128,
+  "matched_split_counts": {
+    "train_candidate": 8545,
+    "devval": 1226
+  },
+  "training_authorized": false,
+  "note": "All 10k original rows exact in staged 256297 quarantine source. Known gates only, latest external/Claude/local/crosscloud not cleared, plus separate upload authorization. Same positions twice, no additional unique positions."
+}

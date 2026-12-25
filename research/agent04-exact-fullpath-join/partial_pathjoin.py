@@ -17,7 +17,7 @@ PARTIAL_DIRS={
 WORKERS={f'worker{i}.jsonl'for i in range(8)}
 STDERR=re.compile(r'worker\d+\.stderr\Z')
 KNOWN_STDERR={f'gen17-night/shard-244535600-2400-40000/worker{i}.stderr'for i in (0,2,4,6)}
-ORIGINAL_STREAM_SHA='3e35ff2cb1298e510567f07c276cc681d9ade17a184e36d42c6779174d419031'
+ORIGINAL_STREAM_SHA='2e0cd349df2dee0946bf1fc271b33e9e5901278b35c5d0be7c833778a8e509e2'
 NATIVE_CPP_SHA='ac70f2327d4f8f7e9ba451809ce897f393270ea1c2577beba3cd562af03ee190'
 def partial_inventory(root,m,production):
  keys={'schema','scope','shards','files','nonpath_files','planned_attempts_are_not_actual_attempts','unknown_historical_gaps_retained','global_historical_clearance'}

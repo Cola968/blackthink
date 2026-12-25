@@ -9,7 +9,7 @@ P=pathlib.Path
 need=base.need
 COMPLETE_SCOPE='gen17-night/report-backed-432-available-raw'
 COMPLETE_SCHEMA='AG04_EXACT_PARTITIONED_COMPLETE_PATH_JOIN_V1'
-PARTIAL_PY_SHA='49f902d4b63b3138221e63152872afebdf803cf1f3b97312965df3e7b50368d2'
+PARTIAL_PY_SHA='a16fbbf125e3775da1acb5686f9ca5f6dec8254a01eed37d5dc11131b1a5d742'
 def complete_history(root,cm,pm,native,cseed,cnum,production):
  """Original report/worker/jobs/complete logic with separate exact partition gate."""
  before=partial.partition_metadata(root,cm,pm,cseed,cnum,production)

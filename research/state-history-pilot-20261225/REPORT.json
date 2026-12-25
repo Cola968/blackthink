@@ -1,0 +1,526 @@
+{
+  "scope": "new actual 20k technical teacher repair comparison from own complete legal games, enriched stress strata not population prevalence, no training release",
+  "training_authorized": false,
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "source_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "actual_searches": 864,
+  "actual_nodes": 17280000,
+  "all_exact_rows": 288,
+  "selection": {
+    "scope": "own complete game history technical replacement pilot; stress strata not prevalence; no actual training or permission",
+    "training_authorized": false,
+    "seed": 202612251719,
+    "selection_counts": {
+      "scanned": 272805,
+      "nontrain_candidate": 34108,
+      "previous_technical": 27017,
+      "known_exclusion": 2078,
+      "selected_ep": 48,
+      "selected_castle": 48,
+      "selected_halfmove50": 48,
+      "selected_repetition": 48,
+      "selected_zero_clock": 48,
+      "selected_ordinary": 48
+    },
+    "excluded_prior_technical_receipts": {
+      "gen17-teacher-strategy-20261225/FROZEN-COHORT.jsonl": "365721f045479b092aea57b23169615cb1f4832cb99bb1aac8ab9e8b0212145c",
+      "gen17-teacher-strategy-confirm-20261225/FROZEN-COHORT.jsonl": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+      "gen17-night/GEN17-DEEP-TEACHER-10K-QUARANTINE/FROZEN-COHORT.jsonl": "f09e96aa7624e4768da319b1ced4e6b7e64ac46f5eba112052178e17302cc55f",
+      "gen17-night/GEN17-DEEP-STAGED-10K-QUARANTINE/FROZEN-COHORT.jsonl": "120d47fe489e8e18584ac2966e5124c67098507a7b61211e8c70b906a2f85b97"
+    },
+    "known_exclusion_lists": {
+      "kaggle-partial-holdout/tierA-positions.u64": "aa570a3fcead1bb4e840c22bc51b206ea96760f83a545959d202ddbd9791f1cd",
+      "kaggle-partial-holdout/tierB-positions.u64": "0025f1363cdf438bdc59ae8429572ce80eecfb11824d92db676a89f03613bfd8",
+      "gen17-night/day25-crosscloud/claude-1114/available-claude-union-v4.u64": "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f",
+      "gen17-night/static-tech-fresh-20261225/full-path-digests.u64": "5aaf9dca2cea2ec742a07c3b606a3ce9b46a4d7a97c0bc8f7a9f09eb27e567a4"
+    },
+    "known_union_count": 13524635,
+    "missing_exclusions": [
+      "latest Claude actual full path replay",
+      "Kaggle external600/prior15 combined actual receipt",
+      "8 local sealed holdouts",
+      "global cross-cloud join"
+    ],
+    "sources": {
+      "shard-244700000-480-40000": {
+        "rows_sha256": "cda9b5cb74d5035fc1c24b11563f228887cbd0b210cb33c2a5feada5c43d0337",
+        "complete_games_sha256": "21a1c23f4e3da4e474c5604075d0a947d4a862cdbb89329f593c7966dde8440f"
+      },
+      "shard-244719680-1200-40000": {
+        "rows_sha256": "7f537561603fabd40ad41deeede3b2d46c93453793aa64b002a87d7c94e9bd51",
+        "complete_games_sha256": "3fda662679ec58f35bfbb8c0fa55106daf0c9bdbcd741eb2c521877658b26b3c"
+      },
+      "shard-244735280-1200-40000": {
+        "rows_sha256": "17d1cd214d0833d3ecae4a7b1cbf927cb3a08635b743121b33b508884ddd9fc1",
+        "complete_games_sha256": "328c0480cbd72de19ae6cab4b3bb058079dec77b09ba3015000eabf20de163ca"
+      },
+      "shard-244750880-1200-40000": {
+        "rows_sha256": "95c7838f71fdd495ddcba3dd8bb96a072ddf4e8bb7831f92d3e2a583ec40adfa",
+        "complete_games_sha256": "ed78cd93ddfa1aec856f75755450bac16b2c06fa08fd73b23cc248d006eb0314"
+      },
+      "shard-244766480-1200-40000": {
+        "rows_sha256": "05dc988a204890d9280de3a80faa3b432aeb5f263f71a285ee9b7068bb939dba",
+        "complete_games_sha256": "4ce88656576d5e9f29a4ba05673579da947d992761a474b564593414d766f60d"
+      },
+      "shard-244783280-1200-40000": {
+        "rows_sha256": "8ecace3b3d24bd7deca92edd1132a467e5995c13430882b671c98d76bcb4fcfa",
+        "complete_games_sha256": "1cc45bad31c0f5bd25075e4059fe2e1ccd22b44905b2e8f24d64c375b3e862a8"
+      },
+      "shard-244798880-1200-40000": {
+        "rows_sha256": "96050ea38565a547b1306a0753f400178da186a5546e01706caa274d122c203b",
+        "complete_games_sha256": "028b2a01286988e76fcd5ab43c6825b6843bd2f5de36821291cd561c2af421c8"
+      },
+      "shard-244814480-1200-40000": {
+        "rows_sha256": "309cf0e433cf0c84f5cb6ac2023b9a9728d2e6f59cda81988007f05855de995c",
+        "complete_games_sha256": "18941f8224a5595c46a1037f239fbaff8907b63a0ffd80e31974c3541ee814e5"
+      },
+      "shard-244830080-1200-40000": {
+        "rows_sha256": "81b74ed9fd23f0b4402de8202c1a1d012ec5d146f1b22bbfb530dee7ce285bfe",
+        "complete_games_sha256": "bff63ef9f6f33007220b620fae4e3e8f940ea7a88d288de6161ab716402ef14a"
+      },
+      "shard-244846880-1200-40000": {
+        "rows_sha256": "a671e0dd499a06c4e8a8dfb9fa42035cb25b27cba60ecb179e9b626822a53c87",
+        "complete_games_sha256": "9b36987c19c7bcfaa1088d70c0df1744f0673d69c3b39c43eaae5fac852b349d"
+      },
+      "shard-244862480-1200-40000": {
+        "rows_sha256": "e233b1fc9cfab7403c7cf205e6512861788cc20d9c45f110bae19e2e39b3bd62",
+        "complete_games_sha256": "ae9ff29852354d9e9b28b415b0c95f4d15fe4a678e3ddeb91eb07146d88f6686"
+      },
+      "shard-244878080-1200-40000": {
+        "rows_sha256": "dbb420c0f21ef2176395e433d3e7bf6c312ee5e90f1dfc80a596ac7c9924e845",
+        "complete_games_sha256": "ffe3ec0d25ac598e23e1b720b7862df009dc9cac0cae524a0358e27cf20dac43"
+      },
+      "shard-244893680-1200-40000": {
+        "rows_sha256": "b5b3bafe156ae43efb83176274efcea35a4dd759ae667732a337a9750ab184a0",
+        "complete_games_sha256": "53b856f4fbd782641a13d2482b764a34de987b68088924fe610e4abe258eb4c5"
+      },
+      "shard-244909280-1200-40000": {
+        "rows_sha256": "993a970039133327a46a1a6dc54ca8e668cbe8e3faff45c8f47284637e1405ed",
+        "complete_games_sha256": "585809cb6ad932f23817ea3ee4873e7035405eedcb1d1c4cf132057b6769feed"
+      },
+      "shard-244926080-1200-40000": {
+        "rows_sha256": "0761f7c5744c117459311cfd7f9e136b5c598dcaa39d5584d76033e5888ee9ce",
+        "complete_games_sha256": "e3f8ca4ad96612ca4de08abb276eab8c563fbb55cbca0eaca85aac9bc3982140"
+      },
+      "shard-244941680-1200-40000": {
+        "rows_sha256": "3c8a2daf4d6abdf91ddc881d33846b8b9d9edd15fd0f8c1ca7a68ace4f75175f",
+        "complete_games_sha256": "2e07510aa37c226032e16a0512f14436be2d2aa5054240dfd8acbd41d6465486"
+      },
+      "shard-244957280-1200-40000": {
+        "rows_sha256": "86d3492844d79252fece8aa6bf330638c777c5c220211b26fde23d04c84b0e97",
+        "complete_games_sha256": "ac8b7120e19cadb13f6809cf3e84721ee2516b958fb5aac6046409e64c43fdc6"
+      },
+      "shard-244972880-1200-40000": {
+        "rows_sha256": "25aa6bccc65929b7a77fa468cfa03102e19fa12111ffbb1392bb4b568c18f118",
+        "complete_games_sha256": "df5095f29f845581aef95fd7c0361e45daf009fb4290f2a5bb7a460f1a2c92b9"
+      },
+      "shard-244989680-1200-40000": {
+        "rows_sha256": "cd87d5741c51184e34ec780bbcf76e5ccd702588b4401e05774b97fa1d4b4567",
+        "complete_games_sha256": "f2a80ee022427157215492e73cfe72901da9250b2007a055febef70a718c7679"
+      },
+      "shard-245104800-1200-40000": {
+        "rows_sha256": "31eae78fa8e63b5a88e35e35d76488df563cbdc23c8066ab59e661d1fabf5249",
+        "complete_games_sha256": "b6a8909caffd25e77fe9f239c750f9bc321b5b5c5625ddd9190493eb579c336b"
+      },
+      "shard-245120400-1200-40000": {
+        "rows_sha256": "8d8495147d31237d89d70fc10f00fe88ba48838160a66244df62f011c7fa9234",
+        "complete_games_sha256": "2db196c6c3fa05513d9825785817a6228b89d0f73339744d0f3a663cd126a665"
+      },
+      "shard-245136000-1200-40000": {
+        "rows_sha256": "213fd69aa0183a73276efa263f054bdc8555007d18e1c144dadb669ec20de365",
+        "complete_games_sha256": "09a1bc26d9c23d3740ea6e1360b8e670759ed01d0fa0cb7f545190a3d444d97e"
+      },
+      "shard-245151600-1200-40000": {
+        "rows_sha256": "e1ab86e89cb4d1c6c6b7d1b571c8cbbfa70b9d453daac2ab12bfb697b09f5794",
+        "complete_games_sha256": "8a3a97f3b87b0a57b9e0782032ef7eada7df58c91bbb842716586ff28a9cdf9a"
+      },
+      "shard-245168400-1200-40000": {
+        "rows_sha256": "2696b6d3a7e74869bddcfd50c67502247a92a3442916ef665c4c1e6708ea9e38",
+        "complete_games_sha256": "8b0e3101d3989ac3b21f84afb802487912918440a585608b9aaea374ffa1d4fe"
+      },
+      "shard-245184000-1200-40000": {
+        "rows_sha256": "dfc50549913cefd552c8414094c2520bdcf89c663b30885545e357e88c4a6890",
+        "complete_games_sha256": "77664e988f5d25332f4c6b5edf8cf688c2dfc527e284603a1d4400a12450bde3"
+      },
+      "shard-245199600-1200-40000": {
+        "rows_sha256": "1491c23c548161286c74be1e4fb0746455cf18ad51eb66b3a079884d31d8ff99",
+        "complete_games_sha256": "23e9024b89f00af8c39acd1b6a7a67897fc62cdbe842dcb29cec0b43859af555"
+      },
+      "shard-245215200-1200-40000": {
+        "rows_sha256": "7804af21f8ff2351ab999e4a617f4ad0fd8f083e0f2b97aec7ef7a2c7a8c5362",
+        "complete_games_sha256": "cc104edc432bfba462c7f98b52ae0e56ed28f6612dc89a87f1760f19d32f3c5b"
+      },
+      "shard-245232000-1200-40000": {
+        "rows_sha256": "e72c1e20c50f1e534f8cc48318e9dca85a7c8e7002eef1e518bfb6915fd66b42",
+        "complete_games_sha256": "5cf5974913e950672f04b50a5048c393918dca848a476abd0e5424529c8acdb5"
+      },
+      "shard-245247600-1200-40000": {
+        "rows_sha256": "658977f29d661dd97c374741e06c2a82db61b7a905d50c7c9ae31c2b65ff43a6",
+        "complete_games_sha256": "4a0e6952e3ea578fafacf09a19c02b58fc13ab36ea3fd9895d06c4f0b4804a99"
+      },
+      "shard-245263200-1200-40000": {
+        "rows_sha256": "c5a524f99b80883e91176a59e348ede00f02971072b1ec7135439165c56039f0",
+        "complete_games_sha256": "ef7618ad99a139dc327cb61002526ae98f790ac4f9fccdf00640305207a77bda"
+      },
+      "shard-245278800-1200-40000": {
+        "rows_sha256": "0931ae204007cdd8aab655c871df965ab90a3d57deb42dfbf78b44e339be10b5",
+        "complete_games_sha256": "3c5d4eae5ebe139608e9a16cf0040832af445335b5cd3e7ba42a57cb7c39f4cb"
+      },
+      "shard-245295600-1200-40000": {
+        "rows_sha256": "8ea57a6486ef8ed989efe54f520251e166ce00ed64b19c169ef07a3d4a094561",
+        "complete_games_sha256": "83d95b423b15399f62b306a81de49da1a59f6d1f96c77d731e92d3f4c2b04940"
+      }
+    },
+    "skipped_replay": {},
+    "unique_games": 288,
+    "unique_symmetry_keys": 288,
+    "frozen_sha256": "3b9e3564b2bfd103cda67b2aa3d2b31b04bffba56344541fb0f2dcb330900e21",
+    "panel_sha256": "e29a533e3d5d317629542ca33914cf68e0f21b25afea90f8efc40d4b579a1cc5"
+  },
+  "groups": {
+    "castle": {
+      "positions": 48,
+      "nodes": 2880000,
+      "all_exact": 48,
+      "reconstructed_best_illegal_true": 3,
+      "true_best_illegal_reconstructed": 0,
+      "legal_set_changed": 13,
+      "comparisons": {
+        "history_only": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.0,
+          "mean_signed_cp": 0.0,
+          "max_abs_cp": 0,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rule_state_only_no_history": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 12,
+          "mate_status_changed_all": 0,
+          "cp_mae": 20.9375,
+          "mean_signed_cp": -5.145833333333333,
+          "max_abs_cp": 122,
+          "abs_ge100": 1,
+          "cp_mae_descriptive_bootstrap95": [
+            13.104166666666666,
+            29.52135416666667
+          ]
+        },
+        "combined": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 12,
+          "mate_status_changed_all": 0,
+          "cp_mae": 20.9375,
+          "mean_signed_cp": -5.145833333333333,
+          "max_abs_cp": 122,
+          "abs_ge100": 1,
+          "cp_mae_descriptive_bootstrap95": [
+            13.104166666666666,
+            29.52135416666667
+          ]
+        }
+      }
+    },
+    "ep": {
+      "positions": 48,
+      "nodes": 2880000,
+      "all_exact": 48,
+      "reconstructed_best_illegal_true": 0,
+      "true_best_illegal_reconstructed": 12,
+      "legal_set_changed": 48,
+      "comparisons": {
+        "history_only": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.0,
+          "mean_signed_cp": 0.0,
+          "max_abs_cp": 0,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rule_state_only_no_history": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 17,
+          "mate_status_changed_all": 0,
+          "cp_mae": 31.333333333333332,
+          "mean_signed_cp": -21.166666666666668,
+          "max_abs_cp": 360,
+          "abs_ge100": 5,
+          "cp_mae_descriptive_bootstrap95": [
+            16.436458333333334,
+            51.2921875
+          ]
+        },
+        "combined": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 17,
+          "mate_status_changed_all": 0,
+          "cp_mae": 31.333333333333332,
+          "mean_signed_cp": -21.166666666666668,
+          "max_abs_cp": 360,
+          "abs_ge100": 5,
+          "cp_mae_descriptive_bootstrap95": [
+            16.436458333333334,
+            51.2921875
+          ]
+        }
+      }
+    },
+    "halfmove50": {
+      "positions": 48,
+      "nodes": 2880000,
+      "all_exact": 48,
+      "reconstructed_best_illegal_true": 0,
+      "true_best_illegal_reconstructed": 0,
+      "legal_set_changed": 0,
+      "comparisons": {
+        "history_only": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 20,
+          "mate_status_changed_all": 0,
+          "cp_mae": 8.645833333333334,
+          "mean_signed_cp": 2.1041666666666665,
+          "max_abs_cp": 81,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            4.25,
+            13.9375
+          ]
+        },
+        "rule_state_only_no_history": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 25,
+          "mate_status_changed_all": 0,
+          "cp_mae": 32.645833333333336,
+          "mean_signed_cp": 10.145833333333334,
+          "max_abs_cp": 373,
+          "abs_ge100": 3,
+          "cp_mae_descriptive_bootstrap95": [
+            14.477604166666666,
+            56.33437500000001
+          ]
+        },
+        "combined": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 28,
+          "mate_status_changed_all": 0,
+          "cp_mae": 33.541666666666664,
+          "mean_signed_cp": 12.25,
+          "max_abs_cp": 370,
+          "abs_ge100": 3,
+          "cp_mae_descriptive_bootstrap95": [
+            15.374479166666667,
+            57.25104166666667
+          ]
+        }
+      }
+    },
+    "ordinary": {
+      "positions": 48,
+      "nodes": 2880000,
+      "all_exact": 48,
+      "reconstructed_best_illegal_true": 0,
+      "true_best_illegal_reconstructed": 0,
+      "legal_set_changed": 0,
+      "comparisons": {
+        "history_only": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.2708333333333333,
+          "mean_signed_cp": 0.2708333333333333,
+          "max_abs_cp": 8,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.7083333333333334
+          ]
+        },
+        "rule_state_only_no_history": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.0,
+          "mean_signed_cp": 0.0,
+          "max_abs_cp": 0,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "combined": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.2708333333333333,
+          "mean_signed_cp": 0.2708333333333333,
+          "max_abs_cp": 8,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.7083333333333334
+          ]
+        }
+      }
+    },
+    "repetition": {
+      "positions": 48,
+      "nodes": 2880000,
+      "all_exact": 48,
+      "reconstructed_best_illegal_true": 0,
+      "true_best_illegal_reconstructed": 0,
+      "legal_set_changed": 0,
+      "comparisons": {
+        "history_only": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 13,
+          "mate_status_changed_all": 0,
+          "cp_mae": 9.270833333333334,
+          "mean_signed_cp": -0.6041666666666666,
+          "max_abs_cp": 67,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            5.123958333333333,
+            14.0
+          ]
+        },
+        "rule_state_only_no_history": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.0,
+          "mean_signed_cp": 0.0,
+          "max_abs_cp": 0,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "combined": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 13,
+          "mate_status_changed_all": 0,
+          "cp_mae": 9.270833333333334,
+          "mean_signed_cp": -0.6041666666666666,
+          "max_abs_cp": 67,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            5.123958333333333,
+            14.0
+          ]
+        }
+      }
+    },
+    "zero_clock": {
+      "positions": 48,
+      "nodes": 2880000,
+      "all_exact": 48,
+      "reconstructed_best_illegal_true": 0,
+      "true_best_illegal_reconstructed": 0,
+      "legal_set_changed": 0,
+      "comparisons": {
+        "history_only": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.0,
+          "mean_signed_cp": 0.0,
+          "max_abs_cp": 0,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rule_state_only_no_history": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.0,
+          "mean_signed_cp": 0.0,
+          "max_abs_cp": 0,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.0
+          ]
+        },
+        "combined": {
+          "nonmate_exact_pairs": 48,
+          "bestmove_changed_all": 0,
+          "mate_status_changed_all": 0,
+          "cp_mae": 0.0,
+          "mean_signed_cp": 0.0,
+          "max_abs_cp": 0,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "all_selected": {
+      "positions": 288,
+      "nodes": 17280000,
+      "all_exact": 288,
+      "reconstructed_best_illegal_true": 3,
+      "true_best_illegal_reconstructed": 12,
+      "legal_set_changed": 61,
+      "comparisons": {
+        "history_only": {
+          "nonmate_exact_pairs": 288,
+          "bestmove_changed_all": 33,
+          "mate_status_changed_all": 0,
+          "cp_mae": 3.03125,
+          "mean_signed_cp": 0.2951388888888889,
+          "max_abs_cp": 81,
+          "abs_ge100": 0,
+          "cp_mae_descriptive_bootstrap95": [
+            1.9097222222222223,
+            4.316059027777778
+          ]
+        },
+        "rule_state_only_no_history": {
+          "nonmate_exact_pairs": 288,
+          "bestmove_changed_all": 54,
+          "mate_status_changed_all": 0,
+          "cp_mae": 14.152777777777779,
+          "mean_signed_cp": -2.6944444444444446,
+          "max_abs_cp": 373,
+          "abs_ge100": 9,
+          "cp_mae_descriptive_bootstrap95": [
+            9.433940972222222,
+            19.719010416666666
+          ]
+        },
+        "combined": {
+          "nonmate_exact_pairs": 288,
+          "bestmove_changed_all": 70,
+          "mate_status_changed_all": 0,
+          "cp_mae": 15.89236111111111,
+          "mean_signed_cp": -2.3993055555555554,
+          "max_abs_cp": 370,
+          "abs_ge100": 9,
+          "cp_mae_descriptive_bootstrap95": [
+            11.006770833333334,
+            21.413281249999997
+          ]
+        }
+      }
+    }
+  },
+  "raw_sha256": "db509cfa29a62a460b93f12a086e9a07ac8a466444b33ee3bf723924bbcc375c"
+}

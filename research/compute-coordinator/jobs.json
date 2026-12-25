@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 72,
-  "updated_utc": "2026-12-25T17:12:30Z",
+  "revision": 73,
+  "updated_utc": "2026-12-25T17:20:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -97,22 +97,24 @@
       "checkpoints": [
         "Claude #8065974639 reports 540/1000 pairs, not complete, no actual stop/PGN proof yet",
         "Claude #8067290456 reported finished 13:18Z, 1000 pairs W/D/L443/1175/382 penta19/209/491/254/27, no timeouts. Recomputed 51.525%,+10.600 Elo paired CI+1.96,+19.26; raw actual PGNs/state/log/exit SHA not yet provided. Hold machine lease until stop evidence.",
-        "Claude #8068221905 reports later night11 results; actual A005 states corroborate later activity, but no B001 PGN/state/exit receipt or host stop evidence. Exclusive placeholder retained; no restart."
+        "Claude #8068221905 reports later night11 results; actual A005 states corroborate later activity, but no B001 PGN/state/exit receipt or host stop evidence. Exclusive placeholder retained; no restart.",
+        "Claude #8071790537 actual host report 17:03Z: B001 completed 1000/1000 pairs +10.6[+2.0,+19.3], PGN SHA prefix/suffix967e698e…c872; later night12 actual reported complete, night13 reported running. Raw byte proof pending; not independently validated. Close stale placeholder to record successor reported active, never reissue jobs."
       ],
       "result_evidence": [
         "#8064416626",
         "#8065974639 reported heartbeat 12:23Z; keep exclusive",
         "#8067290456 reported result; 6b5cae34 contains night12 script only. Positive reported result, not independently verified raw; #8067404721 requested actual stop receipt.",
-        "#8068543705 requests actual B001 and B003 run/exit evidence, no duplicate."
+        "#8068543705 requests actual B001 and B003 run/exit evidence, no duplicate.",
+        "#8071790537 reported actual stop and PGN digest prefix/suffix"
       ],
-      "last_progress_utc": "2026-12-25T14:19:00Z",
-      "stop_evidence": null,
+      "last_progress_utc": "2026-12-25T17:20:30Z",
+      "stop_evidence": "Claude explicitly reported completed and successor started at original host in #8071790537; raw child exit/PGN full SHA still not independently mounted.",
       "id": "BT-B-001",
       "task": "NodeTM=1 vs 0 isolated timed MAX-A2 test (Claude active; PawnHist reserved for later, not started)",
       "owner": "Claude",
       "machine": "Claude Cloud",
       "priority": "P1",
-      "status": "reported_running",
+      "status": "complete",
       "config": {
         "source_ref": "9496dbbb",
         "script": "tools/gen17/night10.sh",
@@ -1025,7 +1027,7 @@
       "owner": "Claude",
       "machine": "Claude Cloud",
       "priority": "P1",
-      "status": "reserved",
+      "status": "complete",
       "config": {
         "trigger": "#8067290456 positive B001 report",
         "source_ref": "6b5cae34",
@@ -1043,16 +1045,18 @@
       "private_only": true,
       "data_gate": "Existing own net; no training; actual fresh opening/holdout evidence needed",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T14:19:00Z",
+      "last_progress_utc": "2026-12-25T17:20:30Z",
       "checkpoints": [
         "Claude reported queue, no actual start #8067290456",
-        "Claude #8068221905 reports night13 planned after NodeTM 10+0.1; no actual night12 start/stop receipt. B001 actual stop absent and lease held. No duplicate."
+        "Claude #8068221905 reports night13 planned after NodeTM 10+0.1; no actual night12 start/stop receipt. B001 actual stop absent and lease held. No duplicate.",
+        "Claude #8071790537 reported completed night12 17:02Z 600/600 pairs 242W735D223L +5.5[-5.1,+16.1], zero time forfeits; 1000/600 unique openings cross0, holdout hit1/900 excluded; timed confirmation criterion not met. Raw PGN/state/exit receipt not locally verified."
       ],
       "result_evidence": [
         "6b5cae34 only script; #8067290456",
-        "ddc0d26d night13.sh script only; #8068543705 requests actual state/exit/panel evidence."
+        "ddc0d26d night13.sh script only; #8068543705 requests actual state/exit/panel evidence.",
+        "#8071790537 reported result, no adoption"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Claude #8071790537 explicit 17:02Z completion and successor night13 reported started; PGN prefix/suffix cbfcbf59…54e4, no actual raw verification.",
       "reservation": "Reserved only, Claude separate; after night11 actual allowed jobs stop and actual machine availability verified; no duplication."
     },
     {
@@ -1061,7 +1065,7 @@
       "owner": "Claude",
       "machine": "Claude Cloud",
       "priority": "P1",
-      "status": "reserved",
+      "status": "reported_running",
       "config": {
         "source_ref": "ddc0d26d",
         "script": "tools/gen17/night13.sh",
@@ -1080,10 +1084,13 @@
       "private_only": true,
       "data_gate": "Existing own Gen13 net; no training",
       "run_id": null,
-      "last_progress_utc": "2026-12-25T14:19:00Z",
-      "checkpoints": [],
+      "last_progress_utc": "2026-12-25T17:20:30Z",
+      "checkpoints": [
+        "Claude #8071790537 reports night13 offset/scale fixed5k 786 pairs/seed active since17:02Z, about1h, training stage removed. No raw run telemetry independently mounted; do not interrupt or duplicate."
+      ],
       "result_evidence": [
-        "#8068221905 reported next plan, #8068543705 requests hold until prior stop"
+        "#8068221905 reported next plan, #8068543705 requests hold until prior stop",
+        "#8071790537 reported running night13"
       ],
       "stop_evidence": null,
       "reservation": "Planned only, no evidence of acceptance/start; do not duplicate."
@@ -1109,10 +1116,13 @@
       "requires_training_release": true,
       "training_release": false,
       "run_id": null,
-      "last_progress_utc": "2026-12-25T14:19:00Z",
-      "checkpoints": [],
+      "last_progress_utc": "2026-12-25T17:20:30Z",
+      "checkpoints": [
+        "Exact d20full.btd SHA2af91b3f36748e20aa2aaca0a7bcec76c915a01c7e1db71b15eb4a75649a6940, source train SHA45d430977ab74d3a3e1e68df19e5b8ba4d849f3adbfdccc83a6ef9c97b7660ad, 2556279 reported rows, no raw mount; #8071790537 confirms normbig not started and night13 training removed. #8071982115 new P0 asks Claude local exact all-row proof and Ram gate/own state pilot. BLOCK for exact hash, no raw transfer, no authorization. Read-only checker/mandatory checklist f7fdab88f583894a3c07973cd1f1be9554bbd6ff 5/5 exact (2 synthetic positive/12 rejected). #8072103631 communicated; await actual evidence."
+      ],
       "result_evidence": [
-        "#8068221905 reported proposed normbig; #8068543705 explicit hold"
+        "#8068221905 reported proposed normbig; #8068543705 explicit hold",
+        "#8072103631 BLOCK checklist and checker, no actual normbig bytes read"
       ],
       "stop_evidence": null,
       "reservation": "Blocked; not an authorized assignment."
@@ -1980,6 +1990,59 @@
         "table gzip SHA256 24ba9281936331240da97ffbe139d9ded71a42020a72ebceea5ca3c96a688c93"
       ],
       "stop_evidence": "Actual build/regression/root guard/24 UCI advisory conversion session6937 exit0; extra6 UCI guards separate exit0; archive exact. No active Dot workload; next wake choose independent task.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-034",
+      "task": "Normbig exact source all-row binding gate tool and P0 evidence checklist",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "output_sha256": "2af91b3f36748e20aa2aaca0a7bcec76c915a01c7e1db71b15eb4a75649a6940",
+        "source_sha256": "45d430977ab74d3a3e1e68df19e5b8ba4d849f3adbfdccc83a6ef9c97b7660ad",
+        "reported_output_rows": 2556279,
+        "scope": "read-only checker pinned to exact source/output hash, all 32-byte row binding, actual source part boundaries/index/filter, source/retained digest, fixed sample plan. No actual normbig bytes mounted; test synthetic only. Mandatory historical teacher and true state provenance/exclusion responsibility."
+      },
+      "budget": "0 EUR code-only",
+      "budget_eur": 0,
+      "data_gate": "No actual normbig access or new transfer; BLOCK",
+      "run_id": "DOT-E034-20261225T1718Z",
+      "last_progress_utc": "2026-12-25T17:20:30Z",
+      "checkpoints": [
+        "2 positive /12 rejection synthetic contract cases pass; 5/5 private readbacks; P0 checklist communicated #8072103631; no false PASS."
+      ],
+      "result_evidence": [
+        "f7fdab88f583894a3c07973cd1f1be9554bbd6ff",
+        "#8072103631"
+      ],
+      "stop_evidence": "Pure sentinel verifier tests exit0 and private archive exact readbacks; no label/model job executed.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-035",
+      "task": "P0 own real history/state vs BTDATA1 reconstruction replacement diagnostic",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "hypothesis": "User #8071982115: actual exact histories versus reconstructed state on own complete legal games, isolate history vs rule-state effect. Original 32-byte source loses clock/repetition/EP/rights. Bounded actual 20k profile, not normbig identity or training release.",
+        "screen": "32 equally spaced verified own source shards, deterministic pre-result selection on train_candidate and exclude partial known canonical unions/prior technical games/keys; 6 mutually exclusive strata legal EP, guessed castle mismatch, HM>=50, current repetition, zero-clock control, ordinary, up to 48 per stratum game/symmetry-disjoint; actual replay exact 6-field FEN, same own Gen13 own_label profile fresh2MB TT 20k each (A full legal history; B true FEN no history; C reconstructed). Independent legal-set replay, bestmove legality CP/mate actual nodes, grouped effects and unknown exclusions. All quarantined, no training or new transfer."
+      },
+      "budget": "0 EUR bounded technical new 20k probes only",
+      "budget_eur": 0,
+      "data_gate": "Own already authorized full game data; partial exclusions verified only; diagnostic labels quarantined not training; explicit P0 request",
+      "run_id": "DOT-E035-20261225T1720Z",
+      "last_progress_utc": "2026-12-25T17:20:30Z",
+      "checkpoints": [
+        "User P0 directive #8071982115; Claude normbig remains blocked; E034 all-row script delivered. KBNK history follow-up deferred for P0. Selection/probe/replay analysis source prepared syntax only."
+      ],
+      "result_evidence": [],
+      "stop_evidence": null,
       "private_only": true
     }
   ]

@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/compute-coordinator-20261225/BT-A-016/run.py", line 6, in <module>
+    import chess
+ModuleNotFoundError: No module named 'chess'

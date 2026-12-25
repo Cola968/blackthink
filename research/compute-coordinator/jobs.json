@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 52,
-  "updated_utc": "2026-12-25T15:40:35Z",
+  "revision": 53,
+  "updated_utc": "2026-12-25T15:43:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1483,7 +1483,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1494,10 +1494,38 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels or training",
       "run_id": "DOT-E017-20261225T1537Z",
-      "last_progress_utc": "2026-12-25T15:40:35Z",
+      "last_progress_utc": "2026-12-25T15:43:00Z",
       "checkpoints": [
         "E016 actual complete, no active Dot test. Prior own exact history-check prototype exists; unseeded classical no activation, no actual Gen13 deeper screen found. No retune or duplicated result.",
-        "Actual 7 regressions including seeded gate (14 candidates,1 exempt),24 OFF50k parity,24 actual 1M positions each arm. ON 3629169 real candidates/exact probes,160845 quiet check exemptions 0.670% of search nodes, OFF3830503 candidates/0 probes,1 differing best/21 scores. Meaningful activation. Fresh64 paired opening positions at10k actual SearchResult nodes direct match launched session9204; fixed existing diagnostic parser before any game process launch, original source/binary retained; no outcome-based selection."
+        "Actual 7 regressions including seeded gate (14 candidates,1 exempt),24 OFF50k parity,24 actual 1M positions each arm. ON 3629169 real candidates/exact probes,160845 quiet check exemptions 0.670% of search nodes, OFF3830503 candidates/0 probes,1 differing best/21 scores. Meaningful activation. Fresh64 paired opening positions at10k actual SearchResult nodes direct match launched session9204; fixed existing diagnostic parser before any game process launch, original source/binary retained; no outcome-based selection.",
+        "Actual technical activation genuine, then64 fresh pairs128 games@10k,30W56D37L5 caps,0 overrun,191072635 actual nodes,19291 independent legal moves,127 unique full paths. Descriptive paired midpoint -19.02[-71.57,+32.67], even optimistic score49.22%. Candidate5570429 exact probes/263453 exemptions; OFF5619430 candidate/0 probe. No actual benefit, archive no promotion. Corrected parser before any game process, original saved."
+      ],
+      "result_evidence": [
+        "Private 8a993c244a1bd0945fb80b0d4b3b908fc1364788 27/27 exact, archive SHA4f24aea7e04d9db7ab083acbb195f1fd9e1d95e4bbbbc36b5970e2573dce370a, cost report532f2ee2095713ba4d62c3512cd9980d735b3a6c3a2bb870586b786648964d53, match report b6a9b3ddab6bb38229fbdf0f14479b63d913073efdcee7955d21e82505b58519."
+      ],
+      "stop_evidence": "Actual cost session77847 exit0, actual match+validation session9204 exit0. No Dot heavy workload active.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-018",
+      "task": "Matched loss diagnosis on fresh actual E013 timed games: pawn correction gains versus harms",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "source_games": "E013 completed private timed game records, current unsealed research data; balanced selection 4 losses per arm per color (16 losses), 4 draw control games each arm perspective (8 controls), disjoint game IDs and opening pairs where feasible; fixed seed before selection",
+        "method": "12 evenly spaced decisions per losing/control perspective, actual own A shallow 10k unforced/forced played; per game top shallow disagreement and independently random matched decision, own A/B actual 100k equal-budget forced roots; classify forcing replies, passed pawns, endgames, king danger, root-switch proxy; 400k confirmation selected factual >=100cp discrepancies; no historical state reproduction, no training or new labels."
+      },
+      "budget": "0 EUR bounded technical searches, no clock or actual training",
+      "budget_eur": 0,
+      "data_gate": "Only own existing unsealed research PGN, own Gen13, no train/holdout access or transfer",
+      "run_id": "DOT-E018-20261225T1543Z",
+      "last_progress_utc": "2026-12-25T15:43:00Z",
+      "checkpoints": [
+        "E017 terminal, no pending heavy Dot. New actual timed game cohort not previous 48 selected historical losses, compare two correction arms and matched draws, attempt actionable weakness."
       ],
       "result_evidence": [],
       "stop_evidence": null,

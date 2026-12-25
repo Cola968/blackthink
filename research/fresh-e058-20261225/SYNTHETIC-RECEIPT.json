@@ -1,0 +1,26 @@
+{
+  "synthetic_only": true,
+  "no_project_data": true,
+  "no_project_weights": true,
+  "default_exact_model_optimizer_config_parity": true,
+  "default_steps": 2,
+  "grouped_steps": 2,
+  "grouped_checkpoint_resume": true,
+  "grouped_layout": [
+    [
+      3,
+      1.0
+    ],
+    [
+      1,
+      2.0
+    ]
+  ],
+  "lr_ratio": 2.0,
+  "original_train_sha256": "9124618d4aef50fb2e74b1912df9ebd114775e4d8b9f0b0c3e5777fe6c6e9505",
+  "patched_train_sha256": "2d16cbc3a229b9a417fc368611ccff47e073d422f7ba123f48998d18a1c82006",
+  "default_checkpoint_sha256": "75753ffd8a514ae5650a6803eddbbbc2969a07c9fb7ec638a1abd6f960986a9d",
+  "nondefault_checkpoint_sha256": "15d42a10f3b9a817af71af795389b2b631c2458f9555fccb23f73b995b8991be",
+  "wall_s": 9.40136490900477,
+  "production_or_historical_gate_changed": false
+}

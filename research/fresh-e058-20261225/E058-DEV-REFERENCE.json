@@ -1,0 +1,32 @@
+{
+  "scope": "Existing E055 correlated reference on fresh E050 development validation; diagnostic only, no Elo/independent generalization claim, no new search/labels/training",
+  "n": 493,
+  "unique_games": 232,
+  "source_reference_report_sha256": "7ff3fc3ce892f24dc7b30e1d120eafcd9f3562f0c749981fff42b808481203d1",
+  "results": {
+    "79": {
+      "control_mae": 236.87018255578093,
+      "candidate_mae": 235.69371196754565,
+      "delta_mae": -1.1764705882352942,
+      "cluster95": [
+        -2.4968150472490502,
+        0.1824057681324959
+      ],
+      "actual_cp_difference_count": 414,
+      "mean_abs_control_candidate_cp": 9.8052738336714,
+      "max_abs_control_candidate_cp": 83
+    },
+    "83": {
+      "control_mae": 237.0973630831643,
+      "candidate_mae": 235.91075050709938,
+      "delta_mae": -1.1866125760649087,
+      "cluster95": [
+        -2.4651414234747566,
+        0.08252504719035883
+      ],
+      "actual_cp_difference_count": 418,
+      "mean_abs_control_candidate_cp": 9.563894523326573,
+      "max_abs_control_candidate_cp": 72
+    }
+  }
+}

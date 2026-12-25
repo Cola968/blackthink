@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/972cfbcc380e/day25-expansion/fresh-pilot/run_screen_layer.py", line 22, in <module>
+    old=P/'RESEARCH-ONLY-E051-SCREEN';prior_path=old/'LOCAL-PRIOR-KEYS.txt';assert sha(prior_path)==json.load((old/'PLAN.json').open())['local_prior_sha256'];prior=set(prior_path.read_text().splitlines());assert len(prior)==panel['local_prior_keys']
+                                                                                                                                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

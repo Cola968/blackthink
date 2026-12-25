@@ -1,0 +1,77 @@
+{
+  "models": [
+    {
+      "seed": 79,
+      "matched_steps": 368,
+      "matched_visits": 47104,
+      "q3": 0.996741771697998,
+      "diff": {
+        "w0": {
+          "candidate_changed_vs_Gen13": 35425,
+          "control_changed_vs_Gen13": 35616,
+          "candidate_changed_vs_control": 1395,
+          "max_abs_vs_Gen13": 1,
+          "total": 3146240
+        },
+        "b0": {
+          "candidate_changed_vs_Gen13": 192,
+          "control_changed_vs_Gen13": 192,
+          "candidate_changed_vs_control": 0,
+          "max_abs_vs_Gen13": 1,
+          "total": 512
+        },
+        "w1": {
+          "candidate_changed_vs_Gen13": 117,
+          "control_changed_vs_Gen13": 0,
+          "candidate_changed_vs_control": 117,
+          "max_abs_vs_Gen13": 1,
+          "total": 8192
+        },
+        "b1": {
+          "candidate_changed_vs_Gen13": 8,
+          "control_changed_vs_Gen13": 8,
+          "candidate_changed_vs_control": 6,
+          "max_abs_vs_Gen13": 19727,
+          "total": 8
+        }
+      }
+    },
+    {
+      "seed": 83,
+      "matched_steps": 368,
+      "matched_visits": 47104,
+      "q3": 0.9969596862792969,
+      "diff": {
+        "w0": {
+          "candidate_changed_vs_Gen13": 35209,
+          "control_changed_vs_Gen13": 35387,
+          "candidate_changed_vs_control": 1374,
+          "max_abs_vs_Gen13": 1,
+          "total": 3146240
+        },
+        "b0": {
+          "candidate_changed_vs_Gen13": 194,
+          "control_changed_vs_Gen13": 195,
+          "candidate_changed_vs_control": 1,
+          "max_abs_vs_Gen13": 1,
+          "total": 512
+        },
+        "w1": {
+          "candidate_changed_vs_Gen13": 106,
+          "control_changed_vs_Gen13": 0,
+          "candidate_changed_vs_control": 106,
+          "max_abs_vs_Gen13": 1,
+          "total": 8192
+        },
+        "b1": {
+          "candidate_changed_vs_Gen13": 8,
+          "control_changed_vs_Gen13": 8,
+          "candidate_changed_vs_control": 7,
+          "max_abs_vs_Gen13": 18957,
+          "total": 8
+        }
+      }
+    }
+  ],
+  "no_official_or_champion_claim": true
+}

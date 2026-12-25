@@ -37,4 +37,29 @@ class Tests(unittest.TestCase):
  def test_no_inplace_restart(self):
   j=job('a','complete');j['stop_evidence']='exit 0';a=reg(j);b=copy.deepcopy(a);b['revision']=2;b['jobs'][0].update(status='reserved')
   with self.assertRaises(ValueError):audit_transition(a,b)
+ def test_duplicate_run_identity_different_machines(self):
+  with self.assertRaises(ValueError):validate(reg(job('a','running','dot'),job('b','running','claude')))
+ def test_no_reuse_of_terminal_run_id(self):
+  j=job('a','complete');j.update(run_id='r1',stop_evidence='exit 0')
+  with self.assertRaises(ValueError):validate(reg(j,job('b','running','claude')))
+ def test_blank_run_id(self):
+  j=job('a','running');j['run_id']='  '
+  with self.assertRaises(ValueError):validate(reg(j))
+ def test_blank_stop_evidence(self):
+  j=job('a','complete');j['stop_evidence']='  '
+  with self.assertRaises(ValueError):validate(reg(j))
+ def test_active_config_immutable(self):
+  a=reg(job('a','running'));b=copy.deepcopy(a);b['revision']=2;b['jobs'][0]['config']['base']='new'
+  with self.assertRaises(ValueError):audit_transition(a,b)
+ def test_active_budget_immutable(self):
+  a=reg(job('a','running'));b=copy.deepcopy(a);b['revision']=2;b['jobs'][0]['budget']='1000s'
+  with self.assertRaises(ValueError):audit_transition(a,b)
+ def test_active_gate_immutable(self):
+  a=reg(job('a','running'));b=copy.deepcopy(a);b['revision']=2;b['jobs'][0]['data_gate']='new'
+  with self.assertRaises(ValueError):audit_transition(a,b)
+ def test_completion_cannot_rewrite_planned_config(self):
+  a=reg(job('a','running'));b=copy.deepcopy(a);b['revision']=2;b['jobs'][0].update(status='complete',stop_evidence='exit 0',config={'base':'different'})
+  with self.assertRaises(ValueError):audit_transition(a,b)
+ def test_active_heartbeat_allowed(self):
+  a=reg(job('a','running'));b=copy.deepcopy(a);b['revision']=2;b['jobs'][0]['checkpoints']=['actual log sha']; b['jobs'][0]['last_progress_utc']='2026-12-25T10:01:00Z';self.assertTrue(audit_transition(a,b))
 if __name__=='__main__':unittest.main()

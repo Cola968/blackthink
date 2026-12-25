@@ -1,0 +1,127 @@
+{
+  "a016_patch_sha256": "e961c428354372817bbcaa328adea0f69783e72930b7a9be8b62697cc137ffad",
+  "a016_private_evidence_commit": "33c381c41081d2a7e024112449f5159118783ca0",
+  "base_source_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "champion_upgrade": false,
+  "explicit_uci_options": {
+    "BadCaptOrder": 2,
+    "CaptHist": 1,
+    "ContHist": 1,
+    "EvalMode": "nnue",
+    "FutLmr": 1,
+    "Hash": 64,
+    "HistPrune": 1,
+    "IIR": 1,
+    "LmrAdapt": 1,
+    "LmrHist": 1,
+    "Move Overhead": 30,
+    "NodeTM": 0,
+    "OwnBook": "false",
+    "PawnHist": 1,
+    "Ponder": "false",
+    "Razor": 1,
+    "Singular": 1,
+    "TTEval": 2,
+    "Threads": 1
+  },
+  "linux_dynamic_abi_requirements": {
+    "00-REFERENCE-MAX-A2-Gen13": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    },
+    "01-RESEARCH-A016-B500-S1-inverse": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    },
+    "02-RESEARCH-A016-B500-S2-inverse": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    },
+    "03-RESEARCH-A016-Gen13-scale-offset": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    },
+    "04-RESEARCH-A016-Gen13-offset-only": {
+      "CXXABI": "CXXABI_1.3.9",
+      "GLIBC": "GLIBC_2.38",
+      "GLIBCXX": "GLIBCXX_3.4.32"
+    }
+  },
+  "new_training": false,
+  "other_uci_options": "original MAX-A2 engine defaults; archived UCI handshake",
+  "package": "BLACKTHINK-A016-PRIVATE-PLAYABLE-20261225",
+  "platform": "Linux x86_64 AVX2/BMI2, GCC14.2; Windows build instructions only, untested",
+  "reference_binary_unchanged": true,
+  "research_experiment_only": true,
+  "smoke_only": true,
+  "source_rebuild_linux_smoke": "5/5 legal UCI moves with exact expectations, exit0",
+  "variants": [
+    {
+      "binary_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+      "expected_startpos_nnue_cp": 56,
+      "factor": "1",
+      "folder": "00-REFERENCE-MAX-A2-Gen13",
+      "mode": 0,
+      "net": "gen13",
+      "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "offset_cp": "0",
+      "role": "UNCHANGED_REFERENCE",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    },
+    {
+      "binary_sha256": "c461750694dff3d88ab4dc37b32ff398ec3986edcf335506d60c36058220105f",
+      "expected_startpos_nnue_cp": 37,
+      "factor": "4667/5000",
+      "folder": "01-RESEARCH-A016-B500-S1-inverse",
+      "mode": 1,
+      "net": "b500-s1",
+      "net_sha256": "1e1477c1933f478c34d29931efa6a2f339cfbd6265fbe34f8d91bd0cba912e03",
+      "offset_cp": "-239/10",
+      "role": "RESEARCH_ONLY_A016_CONTROL",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    },
+    {
+      "binary_sha256": "c461750694dff3d88ab4dc37b32ff398ec3986edcf335506d60c36058220105f",
+      "expected_startpos_nnue_cp": 38,
+      "factor": "4667/5000",
+      "folder": "02-RESEARCH-A016-B500-S2-inverse",
+      "mode": 1,
+      "net": "b500-s2",
+      "net_sha256": "5449b19cbcdd5f7e9a3f0412c61a8901ce47bf17bcecfbd76f6fed7caec3acf5",
+      "offset_cp": "-239/10",
+      "role": "RESEARCH_ONLY_A016_CONTROL",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    },
+    {
+      "binary_sha256": "55a4cfeabee48517c6b9258aa5ce10999003aa1825313388e7b3a81dcd90f9d7",
+      "expected_startpos_nnue_cp": 85,
+      "factor": "10713/10000",
+      "folder": "03-RESEARCH-A016-Gen13-scale-offset",
+      "mode": 2,
+      "net": "gen13",
+      "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "offset_cp": "128/5",
+      "role": "RESEARCH_ONLY_A016_CONTROL",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    },
+    {
+      "binary_sha256": "291bcfaf01eeaf3af3c8bf9daf3584e12d579aa8a2dc9348b096d3fd60d5e6f0",
+      "expected_startpos_nnue_cp": 81,
+      "factor": "1",
+      "folder": "04-RESEARCH-A016-Gen13-offset-only",
+      "mode": 3,
+      "net": "gen13",
+      "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+      "offset_cp": "128/5",
+      "role": "RESEARCH_ONLY_A016_CONTROL",
+      "uci_profile_sha256": "c633a40b4d47373f2331cf5b863aad8ed5c2c774530b9ce4f72e9226f21bbc0c"
+    }
+  ],
+  "windows_compiler_availability": "Not available in Dot Linux (GCC target x86_64-linux-gnu; Windows compile correctly rejected)",
+  "windows_executable_present": false,
+  "windows_runtime_tested": false
+}

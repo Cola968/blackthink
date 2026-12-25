@@ -162,6 +162,7 @@ struct SearchParams {
   int hind_margin = 180;
   static constexpr int post_lmr = 0;     // 0 baseline, 1 deeper confirmation, 2 shallower trial (separate arms)
   int lmr_cut = 0;       // one ply more LMR in expected cut nodes (non-PV, parity of the null-window chain)
+  int wrong_bishop_rook_draw = 0; // exact four-man theoretical draw, research-only, default OFF
 };
 
 class Search {
@@ -193,7 +194,8 @@ class Search {
  private:
   friend struct SearchTestAccess;
   int negamax(int depth, int alpha, int beta, int ply, int known_check = -1, bool excluded_line = false);
-  int qsearch(int alpha, int beta, int ply, int known_check = -1);
+  int qsearch(int alpha, int beta, int ply, int known_check = -1, bool excluded_line = false);
+  bool try_wrong_bishop_draw(int ply, bool in_check, bool excluded_line, bool qnode, int& score);
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
@@ -245,6 +247,10 @@ class Search {
   int stable_iters_ = 0;
   int threat_from_[MAX_PLY + 2] = {}, threat_to_[MAX_PLY + 2] = {};  // confirmed null-move threat at this ply (to = -1: none)
   bool after_null_[MAX_PLY + 2] = {};  // node was reached by a null move
+#ifdef BT_WRONG_BISHOP_DIAGNOSTICS
+  std::uint64_t wrong_bishop_main_hits_ = 0, wrong_bishop_q_hits_ = 0;
+  std::uint64_t wrong_bishop_path_rejects_ = 0, wrong_bishop_terminals_ = 0;
+#endif
   bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed
   int lmr_[64][64] = {};
   int lmr16_[64][64] = {};            // fractional table, 1/16 ply

@@ -1,0 +1,146 @@
+{
+  "status": "TECHNICAL_WDL_ALIGNMENT_NOT_ELO_OR_TRAINING",
+  "source_sha256": "9befff9cda81fe238ccc572dfad5d827f15dce3724027232c5abd3fc57697d0c",
+  "scale_cp": 400,
+  "target": "realized weak own-Gen13 2500-node game result; not oracle or true WDL likelihood",
+  "one_position_per_game": true,
+  "metrics": {
+    "train_candidate/all": {
+      "games": 8542,
+      "brier40k": 0.101187007330512,
+      "brier160k": 0.10017169361558333,
+      "delta": -0.0010153137149286708,
+      "paired95": [
+        -0.0013767700643273167,
+        -0.0006588661064661285
+      ],
+      "wdl": {
+        "0.0": 2601,
+        "1.0": 2673,
+        "0.5": 3268
+      },
+      "sign_conflict40k": 1002,
+      "sign_conflict160k": 1025
+    },
+    "train_candidate/opening": {
+      "games": 1476,
+      "brier40k": 0.16818123552838568,
+      "brier160k": 0.16749209754964545,
+      "delta": -0.0006891379787402526,
+      "paired95": [
+        -0.0012894501203434517,
+        -5.842368471267379e-05
+      ],
+      "wdl": {
+        "0.0": 496,
+        "0.5": 433,
+        "1.0": 547
+      },
+      "sign_conflict40k": 394,
+      "sign_conflict160k": 404
+    },
+    "train_candidate/middlegame": {
+      "games": 5100,
+      "brier40k": 0.10590996790302272,
+      "brier160k": 0.10498377897159585,
+      "delta": -0.0009261889314268438,
+      "paired95": [
+        -0.001448893183104263,
+        -0.0003674675374601531
+      ],
+      "wdl": {
+        "0.5": 1708,
+        "1.0": 1702,
+        "0.0": 1690
+      },
+      "sign_conflict40k": 586,
+      "sign_conflict160k": 603
+    },
+    "train_candidate/endgame": {
+      "games": 1966,
+      "brier40k": 0.03863839098266557,
+      "brier160k": 0.037146998029449284,
+      "delta": -0.001491392953216272,
+      "paired95": [
+        -0.0021152594056301527,
+        -0.0009227882687630173
+      ],
+      "wdl": {
+        "1.0": 424,
+        "0.0": 415,
+        "0.5": 1127
+      },
+      "sign_conflict40k": 22,
+      "sign_conflict160k": 18
+    },
+    "devval/all": {
+      "games": 1216,
+      "brier40k": 0.10246895917441601,
+      "brier160k": 0.10101897613373917,
+      "delta": -0.0014499830406768282,
+      "paired95": [
+        -0.0025700240912388205,
+        -0.00032031585231103045
+      ],
+      "wdl": {
+        "0.0": 386,
+        "1.0": 348,
+        "0.5": 482
+      },
+      "sign_conflict40k": 146,
+      "sign_conflict160k": 138
+    },
+    "devval/opening": {
+      "games": 211,
+      "brier40k": 0.16813721258734687,
+      "brier160k": 0.1670248101587534,
+      "delta": -0.0011124024285935135,
+      "paired95": [
+        -0.0035527354173536824,
+        0.0017530401611812075
+      ],
+      "wdl": {
+        "1.0": 82,
+        "0.5": 59,
+        "0.0": 70
+      },
+      "sign_conflict40k": 56,
+      "sign_conflict160k": 56
+    },
+    "devval/middlegame": {
+      "games": 727,
+      "brier40k": 0.10771643807629253,
+      "brier160k": 0.10645731477726535,
+      "delta": -0.0012591232990271737,
+      "paired95": [
+        -0.0029339364088736076,
+        0.00028418431818637416
+      ],
+      "wdl": {
+        "0.0": 252,
+        "0.5": 264,
+        "1.0": 211
+      },
+      "sign_conflict40k": 86,
+      "sign_conflict160k": 81
+    },
+    "devval/endgame": {
+      "games": 278,
+      "brier40k": 0.038904503664370545,
+      "brier160k": 0.036699180546971126,
+      "delta": -0.002205323117399412,
+      "paired95": [
+        -0.0036629801246145684,
+        -0.0006939274231705316
+      ],
+      "wdl": {
+        "1.0": 55,
+        "0.5": 159,
+        "0.0": 64
+      },
+      "sign_conflict40k": 4,
+      "sign_conflict160k": 1
+    }
+  },
+  "note": "No parameters fit; teacher scores transformed using pinned trainer SCALE=400. No NNUE model trained. Phase subsets exploratory."
+}

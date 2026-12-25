@@ -1,0 +1,54 @@
+{
+  "status": "PARTIAL_FILTERED_QUARANTINE_MATCHED_LABELS_NOT_NEW_UNIQUE_ROWS",
+  "training_authorized": false,
+  "snapshot_sha256": "bb9bff1179bd4fd541e0b2498d4800c98d1e32c5a6e134e62f95e30cf23b9887",
+  "legal_audit_sha256": "3e6fda687c268d6ad7e18949192b7be57575bff8b5aa9aa76131ba707dcaa7c5",
+  "cohort_sha256": "f09e96aa7624e4768da319b1ced4e6b7e64ac46f5eba112052178e17302cc55f",
+  "source_games": 61148,
+  "selected_rows": 10000,
+  "split": {
+    "train_candidate": 8750,
+    "devval": 1250
+  },
+  "phase": {
+    "opening": 1687,
+    "endgame": 2389,
+    "middlegame": 5924
+  },
+  "teacher_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "driver_sha256": "4f3dbc0f9477542e7bdfc7618add0c2811b59b4661f758ef5e39dc9c071dc30c",
+  "method": "one preselected hash-ranked position per each preselected game; preserve original game split; no relabel result selection before freeze",
+  "frozen_receipt_sha256": "c920ab2ef3bc829a016f6cf97b6c2bc8998e3bf3525f51f975ccebbb18c7bed2",
+  "matched_rows": 9758,
+  "original_40k_exact_parity": 10000,
+  "rejects": {
+    "mate_extreme_or_incomplete": 240,
+    "nonexact_nodes": 2
+  },
+  "matched_split": {
+    "train_candidate": 8542,
+    "devval": 1216
+  },
+  "matched_phase": {
+    "opening": 1687,
+    "endgame": 2244,
+    "middlegame": 5827
+  },
+  "mean_abs_label_delta_cp": 32.40172166427546,
+  "median_abs_label_delta_cp": 18.0,
+  "delta_ge_50": 1918,
+  "delta_ge_100": 591,
+  "bestmove_changed": 2023,
+  "actual_nodes": {
+    "40000": 400000000,
+    "160000": 1599943883
+  },
+  "files": {
+    "RAW-160000.jsonl": "5955fd3644f98d5c917dab52c6e7caddf86c1abd3db8376e4b39fdd49c3f6db2",
+    "MATCHED-QUARANTINE.jsonl": "330bd12322d086ba11d2d4ce7733dfcdf96478e8cdc023eb8db6a424d84803dc",
+    "RAW-40000.jsonl": "b0dd4bf531548c1d6a08b0837106053a8fb141c4276debf0fb71fa11db8cb27f",
+    "FROZEN-COHORT.jsonl": "f09e96aa7624e4768da319b1ced4e6b7e64ac46f5eba112052178e17302cc55f",
+    "FROZEN-RECEIPT.json": "c920ab2ef3bc829a016f6cf97b6c2bc8998e3bf3525f51f975ccebbb18c7bed2"
+  },
+  "note": "Overlap between both arms is deliberate and exact; not counted as new unique data; no permission or Elo, external/Claude/local/crosscloud holdout gates still outstanding."
+}

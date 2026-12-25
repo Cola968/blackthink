@@ -69,3 +69,7 @@ Ergebnis-Maskierung bei reklamierbarem Remis; Daten-Audit-Schwelle für Suchlabe
 3. Prüfen, warum Feintuning driftet (Zielskala, Verlust, Quantisierung) bevor weiter skaliert wird.
 4. PGO+LTO-Build und MAX-B erst nach Zeitkontroll-Nachweis und deiner Zustimmung übernehmen.
 5. GEN18 erst, wenn ein GEN17 bestätigt besser ist.
+
+## Nachtrag 12:20 MEZ: Labeltiefe
+- Screen (5.000 Knoten): deep80 gegen Gen13 +16,1 [+4,6, +27,6]; gegen deep20 +4,2 [-7,3, +15,7].
+- Vorab festgelegte Bestätigung (neue Eröffnungen, 4+0,04, 2 Seeds, 800 Paare): **-6,5 [-16,3, +3,3]** (Seed 1 +0,4, Seed 2 -13,5). **NICHT BESTÄTIGT**; der Screen-Wert war Auswahlrauschen. Keine Champion-Änderung.

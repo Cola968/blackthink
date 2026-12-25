@@ -1,0 +1,27 @@
+{
+ "confirm-deep80-games.u64": {
+  "canonical_positions": 218413,
+  "distinct_paths": 1600,
+  "sha256": "ab144220b3065acfd7d80bcd6867fb7113820274497687c79e43c27d0f72142f"
+ },
+ "union_before_confirmation": 10883791,
+ "arms": {
+  "deep20": {
+   "rows": 255000,
+   "distinct_canonical": 255000,
+   "pack_sha256": "d934d397e9a4830ca0ec5ed922d1c518a96e9f8e935cb7ced7e60ab6d7659d41",
+   "non_score_bytes_sha256": "e29492a34cbbfe4f6d5756eb06d078883f5e17a94c9de209db6e27aecb8c6306",
+   "members_sha256": "eb093a73ee65b7095cbc0eb19a505b4fe7175e461daed8a7d65aa785bc4a3b5c",
+   "rows_also_on_recorded_match_paths": 485
+  },
+  "deep80": {
+   "rows": 255000,
+   "distinct_canonical": 255000,
+   "pack_sha256": "3d140d00b6fef2d88bf3495b20dd5289207be0d339a1cfddd497281acb7d6908",
+   "non_score_bytes_sha256": "2429b9a14e23304fe0da5663ef04c767aed1078956f24003f21f444d860fe05b",
+   "members_sha256": "b23cadb6a4bd543d7ae34a88ad63b5c50f0d4b2f4175a19694d5f43a0ac1f158",
+   "rows_also_on_recorded_match_paths": 454
+  }
+ },
+ "rows_common_to_both_arms_without_score": 250439
+}

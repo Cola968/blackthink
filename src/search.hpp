@@ -197,7 +197,7 @@ class Search {
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
-  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
+  int score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
   std::size_t pawn_history_base() const;

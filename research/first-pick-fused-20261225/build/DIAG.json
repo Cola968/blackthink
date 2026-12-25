@@ -1,0 +1,442 @@
+{
+  "cases": 48,
+  "totals": {
+    "q_first": 226213,
+    "main_first": 476381,
+    "threat_fallback": 3011
+  },
+  "rows": [
+    {
+      "id": 88,
+      "phase": "opening",
+      "profile": "MAX",
+      "q_first": 11189,
+      "main_first": 5805,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 88,
+      "phase": "opening",
+      "profile": "THREAT",
+      "q_first": 11752,
+      "main_first": 5526,
+      "threat_fallback": 62,
+      "parity": true
+    },
+    {
+      "id": 92,
+      "phase": "opening",
+      "profile": "MAX",
+      "q_first": 4304,
+      "main_first": 6520,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 92,
+      "phase": "opening",
+      "profile": "THREAT",
+      "q_first": 4438,
+      "main_first": 6188,
+      "threat_fallback": 140,
+      "parity": true
+    },
+    {
+      "id": 95,
+      "phase": "opening",
+      "profile": "MAX",
+      "q_first": 5005,
+      "main_first": 9037,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 95,
+      "phase": "opening",
+      "profile": "THREAT",
+      "q_first": 4991,
+      "main_first": 8991,
+      "threat_fallback": 307,
+      "parity": true
+    },
+    {
+      "id": 97,
+      "phase": "opening",
+      "profile": "MAX",
+      "q_first": 3539,
+      "main_first": 7524,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 97,
+      "phase": "opening",
+      "profile": "THREAT",
+      "q_first": 3559,
+      "main_first": 7488,
+      "threat_fallback": 38,
+      "parity": true
+    },
+    {
+      "id": 98,
+      "phase": "opening",
+      "profile": "MAX",
+      "q_first": 7062,
+      "main_first": 5800,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 98,
+      "phase": "opening",
+      "profile": "THREAT",
+      "q_first": 7064,
+      "main_first": 5730,
+      "threat_fallback": 64,
+      "parity": true
+    },
+    {
+      "id": 100,
+      "phase": "opening",
+      "profile": "MAX",
+      "q_first": 5890,
+      "main_first": 7065,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 100,
+      "phase": "opening",
+      "profile": "THREAT",
+      "q_first": 5890,
+      "main_first": 7006,
+      "threat_fallback": 59,
+      "parity": true
+    },
+    {
+      "id": 102,
+      "phase": "opening",
+      "profile": "MAX",
+      "q_first": 10016,
+      "main_first": 7281,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 102,
+      "phase": "opening",
+      "profile": "THREAT",
+      "q_first": 9858,
+      "main_first": 7157,
+      "threat_fallback": 154,
+      "parity": true
+    },
+    {
+      "id": 109,
+      "phase": "opening",
+      "profile": "MAX",
+      "q_first": 6686,
+      "main_first": 7506,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 109,
+      "phase": "opening",
+      "profile": "THREAT",
+      "q_first": 6396,
+      "main_first": 7449,
+      "threat_fallback": 178,
+      "parity": true
+    },
+    {
+      "id": 39,
+      "phase": "mid",
+      "profile": "MAX",
+      "q_first": 6660,
+      "main_first": 8523,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 39,
+      "phase": "mid",
+      "profile": "THREAT",
+      "q_first": 6601,
+      "main_first": 8467,
+      "threat_fallback": 105,
+      "parity": true
+    },
+    {
+      "id": 42,
+      "phase": "mid",
+      "profile": "MAX",
+      "q_first": 5800,
+      "main_first": 11300,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 42,
+      "phase": "mid",
+      "profile": "THREAT",
+      "q_first": 5967,
+      "main_first": 11224,
+      "threat_fallback": 163,
+      "parity": true
+    },
+    {
+      "id": 43,
+      "phase": "mid",
+      "profile": "MAX",
+      "q_first": 4513,
+      "main_first": 9188,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 43,
+      "phase": "mid",
+      "profile": "THREAT",
+      "q_first": 4579,
+      "main_first": 8947,
+      "threat_fallback": 304,
+      "parity": true
+    },
+    {
+      "id": 44,
+      "phase": "mid",
+      "profile": "MAX",
+      "q_first": 6037,
+      "main_first": 9760,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 44,
+      "phase": "mid",
+      "profile": "THREAT",
+      "q_first": 5432,
+      "main_first": 10095,
+      "threat_fallback": 236,
+      "parity": true
+    },
+    {
+      "id": 48,
+      "phase": "mid",
+      "profile": "MAX",
+      "q_first": 6346,
+      "main_first": 6731,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 48,
+      "phase": "mid",
+      "profile": "THREAT",
+      "q_first": 6367,
+      "main_first": 6536,
+      "threat_fallback": 159,
+      "parity": true
+    },
+    {
+      "id": 52,
+      "phase": "mid",
+      "profile": "MAX",
+      "q_first": 4942,
+      "main_first": 7842,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 52,
+      "phase": "mid",
+      "profile": "THREAT",
+      "q_first": 4533,
+      "main_first": 7446,
+      "threat_fallback": 196,
+      "parity": true
+    },
+    {
+      "id": 53,
+      "phase": "mid",
+      "profile": "MAX",
+      "q_first": 5083,
+      "main_first": 10248,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 53,
+      "phase": "mid",
+      "profile": "THREAT",
+      "q_first": 5553,
+      "main_first": 10543,
+      "threat_fallback": 103,
+      "parity": true
+    },
+    {
+      "id": 54,
+      "phase": "mid",
+      "profile": "MAX",
+      "q_first": 3408,
+      "main_first": 11844,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 54,
+      "phase": "mid",
+      "profile": "THREAT",
+      "q_first": 3341,
+      "main_first": 11551,
+      "threat_fallback": 138,
+      "parity": true
+    },
+    {
+      "id": 35,
+      "phase": "end",
+      "profile": "MAX",
+      "q_first": 3029,
+      "main_first": 11821,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 35,
+      "phase": "end",
+      "profile": "THREAT",
+      "q_first": 2976,
+      "main_first": 11494,
+      "threat_fallback": 189,
+      "parity": true
+    },
+    {
+      "id": 36,
+      "phase": "end",
+      "profile": "MAX",
+      "q_first": 2123,
+      "main_first": 12312,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 36,
+      "phase": "end",
+      "profile": "THREAT",
+      "q_first": 2281,
+      "main_first": 13477,
+      "threat_fallback": 148,
+      "parity": true
+    },
+    {
+      "id": 47,
+      "phase": "end",
+      "profile": "MAX",
+      "q_first": 1334,
+      "main_first": 15710,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 47,
+      "phase": "end",
+      "profile": "THREAT",
+      "q_first": 1334,
+      "main_first": 15710,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 49,
+      "phase": "end",
+      "profile": "MAX",
+      "q_first": 833,
+      "main_first": 16534,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 49,
+      "phase": "end",
+      "profile": "THREAT",
+      "q_first": 833,
+      "main_first": 16532,
+      "threat_fallback": 2,
+      "parity": true
+    },
+    {
+      "id": 51,
+      "phase": "end",
+      "profile": "MAX",
+      "q_first": 2203,
+      "main_first": 12624,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 51,
+      "phase": "end",
+      "profile": "THREAT",
+      "q_first": 1798,
+      "main_first": 11756,
+      "threat_fallback": 112,
+      "parity": true
+    },
+    {
+      "id": 56,
+      "phase": "end",
+      "profile": "MAX",
+      "q_first": 3942,
+      "main_first": 12804,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 56,
+      "phase": "end",
+      "profile": "THREAT",
+      "q_first": 3968,
+      "main_first": 12702,
+      "threat_fallback": 89,
+      "parity": true
+    },
+    {
+      "id": 57,
+      "phase": "end",
+      "profile": "MAX",
+      "q_first": 1826,
+      "main_first": 11519,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 57,
+      "phase": "end",
+      "profile": "THREAT",
+      "q_first": 1864,
+      "main_first": 11478,
+      "threat_fallback": 49,
+      "parity": true
+    },
+    {
+      "id": 58,
+      "phase": "end",
+      "profile": "MAX",
+      "q_first": 1534,
+      "main_first": 13803,
+      "threat_fallback": 0,
+      "parity": true
+    },
+    {
+      "id": 58,
+      "phase": "end",
+      "profile": "THREAT",
+      "q_first": 1534,
+      "main_first": 13787,
+      "threat_fallback": 16,
+      "parity": true
+    }
+  ]
+}

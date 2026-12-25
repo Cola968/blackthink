@@ -197,10 +197,16 @@ void Search::update_correction(int ply, int diff, int depth) {
     upd(corr_cont2_[cont_index(0, stack_piece_[ply - 1], stack_to_[ply - 1], stack_piece_[ply], stack_to_[ply])]);
 }
 
-void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
+#ifndef BT_RESEARCH_FUSED_FIRST_PICK
+#define BT_RESEARCH_FUSED_FIRST_PICK 0
+#endif
+static constexpr bool fused_first_pick = BT_RESEARCH_FUSED_FIRST_PICK != 0;
+int Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const {
   // The pawn structure is constant for this move list. Compute its bucket only if a quiet move actually needs it.
   std::size_t pawn_base = 0;
   bool pawn_base_ready = false;
+  int first_index = -1;
+  int first_score = 0;
   for (int i = 0; i < l.n; ++i) {
     Move m = l.m[i];
     int s;
@@ -232,7 +238,11 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       }
     }
     scores[i] = s;
+    if constexpr (fused_first_pick) {
+      if (first_index < 0 || s > first_score) { first_index = i; first_score = s; }
+    }
   }
+  return first_index;
 }
 
 // LMR reduction in plies by depth and move number: base + ln(depth) * ln(moveNumber) / div (defaults 0.75 and 2.25)
@@ -357,9 +367,13 @@ int Search::qsearch(int alpha, int beta, int ply, int known_check) {
     }
   }
   int scores[256];
-  score_moves(l, scores, ply, tt_move);
+  const int first_index = score_moves(l, scores, ply, tt_move);
   for (int i = 0; i < l.n; ++i) {
-    pick(l, scores, i);
+    if constexpr (fused_first_pick) {
+      if (i == 0 && first_index >= 0) {
+        std::swap(l.m[i], l.m[first_index]); std::swap(scores[i], scores[first_index]);
+      } else pick(l, scores, i);
+    } else pick(l, scores, i);
     Undo u;
     if (params.cont_hist) {
       // Check evasions in the child can include quiet moves scored from this context.
@@ -644,9 +658,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   // Ordering: hash move, else (at the root) the previous iteration's best move.
   Move first = !(tt_move == Move()) ? tt_move : ply == 0 ? root_pv_move_ : Move();
   int scores[256];
-  score_moves(l, scores, ply, first);
-  if (params.threat_ordering && threat_to_[ply] >= 0)
+  int first_index = score_moves(l, scores, ply, first);
+  if (params.threat_ordering && threat_to_[ply] >= 0) {
     for (int q = 0; q < l.n; ++q) if (!(l.m[q] == first) && addresses_threat(l.m[q], ply)) scores[q] += 4096;
+    first_index = -1;  // Fallback: any post-score adjustment can change the first maximum.
+  }
 
   int best = -VALUE_INF;
   Move searched_best;  // A fail-low can have a best capture without an alpha raise.
@@ -657,7 +673,11 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   int legal_seen = 0;
   const bool trace_root = ply == 0 && params.diag_root_trace && bool(trace_info_);
   for (int j = 0; j < l.n; ++j) {
-    pick(l, scores, j);
+    if constexpr (fused_first_pick) {
+      if (j == 0 && first_index >= 0) {
+        std::swap(l.m[j], l.m[first_index]); std::swap(scores[j], scores[first_index]);
+      } else pick(l, scores, j);
+    } else pick(l, scores, j);
     Move m = l.m[j];
     if (lazy && !(has_excl && m == excluded_[ply]) && !move_is_legal(pos_, m)) continue;
     if (has_excl && m == excluded_[ply]) continue;

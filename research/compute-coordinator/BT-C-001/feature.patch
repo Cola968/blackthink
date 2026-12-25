@@ -1,0 +1,32 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -201,6 +201,8 @@
+   // The pawn structure is constant for this move list. Compute its bucket only if a quiet move actually needs it.
+   std::size_t pawn_base = 0;
+   bool pawn_base_ready = false;
++  const std::int16_t* cont_rows[3] = {nullptr, nullptr, nullptr};
++  bool cont_rows_ready = false;
+   for (int i = 0; i < l.n; ++i) {
+     Move m = l.m[i];
+     int s;
+@@ -218,7 +220,19 @@
+     else if (m == killers_[ply][1]) s = (1 << 22) - 1;
+     else {
+       s = history_[pos_.side][m.from()][m.to()];
+-      if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
++      if (params.cont_hist) {
++        if (!cont_rows_ready) {
++          for (int t = 0; t < (params.cont4 ? 3 : 2); ++t) {
++            const int back = ply - (t == 2 ? 3 : t);
++            if (back >= 1 && stack_piece_[back] != NO_PIECE)
++              cont_rows[t] = cont_.data() + cont_index(t, stack_piece_[back], stack_to_[back], 0, 0);
++          }
++          cont_rows_ready = true;
++        }
++        const int offset = pos_.piece_on(m.from()) * 64 + m.to();
++        for (int t = 0; t < (params.cont4 ? 3 : 2); ++t)
++          if (cont_rows[t]) s += cont_rows[t][offset];
++      }
+       if (params.low_ply_hist && ply < 2 && !low_ply_history_.empty()) {
+         const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + m.from()) * 64) + m.to();
+         s += low_ply_history_[idx];

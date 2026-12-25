@@ -1,0 +1,54 @@
+{
+  "schema": "AG03_MAX_A2_CLASSICAL_BENCH_CONTRACT_DRAFT_V1",
+  "status": "DRAFT_ONLY_BLOCKED",
+  "original_full_suite_status": "FAIL_11_OF_12_E103",
+  "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+  "old_n5_source": "bb33250e94dbb794621753098b80a133ef0cef53",
+  "old_n5_binary_sha256": "694076e667baa2789d6d9b23a6947d1bd777a626183d79d8e7ca419e105af09e",
+  "earliest_explicit_fixture_commit": "07dd945df31f80405b791175ffc148d08ef46021",
+  "unchanged_fixture_blob": "4d79eb7c843814c32a215b25d1369717f65e13a4",
+  "fixture_original_expected": 34018,
+  "e103_observed_total": 34256,
+  "e103_original_aggregate": "b28fbf40afd821b352c11034bd2507a1027a8288",
+  "e103_original_binary_sha256": "c2f8ef2ae627113b5d6772ce7dd17a4bb52f98bbc7a8796a2ea0e178392ca32b",
+  "historical_reference_commit": "8d5307aa8e1356e941698202bbe921a1d677ed5c",
+  "historical_reference_raw_sha256": {
+    "max": "1644a9ead9dec19c79efb95b8f7d6fdd6c1724069ee48c05e0d7c51499f4c501",
+    "off": "ce9073725f5d03a6ef15eb6d8f1f935e5c8af26d83d0f8ddd45a0e2f4d73e57e"
+  },
+  "reference_9_lines_lf_sha256": "db50e066d14fc03ebd1838d166198a85b982a03a63b1ccf9335c52032440c59d",
+  "reference_9_lines": [
+    "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 -> bestmove b1c3 score cp 26 nodes 2906",
+    "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1 -> bestmove e2a6 score cp 41 nodes 7766",
+    "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1 -> bestmove b4f4 score cp 55 nodes 4353",
+    "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1 -> bestmove c4c5 score cp -508 nodes 6628",
+    "rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8 -> bestmove d7c8q score cp 526 nodes 1246",
+    "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10 -> bestmove c3d5 score cp 13 nodes 5916",
+    "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3 -> bestmove d2d4 score cp 25 nodes 5418",
+    "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1 -> bestmove d1d8 score mate 1 nodes 23",
+    "Nodes searched: 34256"
+  ],
+  "reference_8_rows_exact": true,
+  "compare_excluding_only_timing_NPS_lines": true,
+  "benchmark_mode": "CLI bench 5, no NNUE argument, classical, 8 ordered FENs, fresh Search default TT16MiB per FEN, no UCI runtime configuration",
+  "not_gen13_profile": true,
+  "exact_current_e103_per_fen_output_available": false,
+  "current_e103_total_independently_confirmed": true,
+  "authorization": {
+    "change_original_assertion": false,
+    "rerun": false,
+    "candidate_build": false,
+    "matches": false,
+    "gate_relaxation": false
+  },
+  "future_conditions": [
+    "Explicit owner/coordinator approval for separate current-source technical contract while original E103 full-suite FAIL retained.",
+    "Recover already generated exact-current E103 direct CLI eight rows if available; alternatively separate explicit lease for bounded original only; require eight ordered FENs with exact bestmove/score/nodes, exact total and LF SHA.",
+    "Unchanged full NNUE suite log stays FAIL solely old fixed N5 assertion; every other original test and all other original NNUE assertions must have actual PASS. Never relabel original full suite PASS.",
+    "Only after independent technical approval and separate lease, candidate OFF must have identical exact branch benchmark vector and original-vs-OFF 24x50k node/depth/score/best/PV/tree digest plus all unchanged candidate regressions, with sole same old N5 assertion independently reported as FAIL; no other failure tolerated.",
+    "No natural activation or game until separate existing gates passed and authorized."
+  ],
+  "no_new_hypothesis": true,
+  "elapsed_claim": null,
+  "elo": null
+}

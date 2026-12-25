@@ -1,0 +1,67 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -680,7 +680,14 @@
+         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
+             static_eval + params.fut_margin * (params.fut_lmr ? std::max(1, depth - lmr_[std::min(depth, 63)][std::min(i, 63)]) : depth) * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
+         if (params.hist_prune && depth <= 4 &&
+-            history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
++            history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) {
++          if (params.diag_hist_prune_check) ++hist_prune_candidates_;
++          if (!params.hist_prune_check) continue;
++          if (params.diag_hist_prune_check) ++hist_prune_check_probes_;
++          if (!gives_check(m)) continue;
++          if (params.diag_hist_prune_check) ++hist_prune_check_exemptions_;
++          // Exemption applies to HistoryPrune only. The existing subsequent SEE gate remains unchanged.
++        }
+       }
+       // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
+       if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m))) continue;
+@@ -889,6 +896,7 @@
+   root_index_ = int(keys_.size());
+   keys_.push_back(pos_.key());
+   nodes_ = 0;
++  hist_prune_candidates_ = hist_prune_check_probes_ = hist_prune_check_exemptions_ = 0;
+   for (auto& k : killers_) k[0] = k[1] = Move();
+   for (auto& x : excluded_) x = Move();
+   if (!helper_id_) tt.new_search();
+@@ -1045,6 +1053,10 @@
+     }
+     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
+   }
++  if (params.diag_hist_prune_check && info && !helper_id_)
++    info("info string histprunecheck candidates " + std::to_string(hist_prune_candidates_) +
++         " probes " + std::to_string(hist_prune_check_probes_) +
++         " exemptions " + std::to_string(hist_prune_check_exemptions_));
+   res.nodes = nodes_;
+   res.pv.assign(completed_pv, completed_pv + completed_len);
+   if (completed_len > 1) res.ponder = completed_pv[1];
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -127,6 +127,8 @@
+   int qdelta_margin = 200;
+   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
+   int hist_prune_margin = 2500;
++  int hist_prune_check = 0;  // exempt exact quiet checks only from the history-pruning gate
++  int diag_hist_prune_check = 0;  // count gate candidates, exact probes and exemptions
+   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
+   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
+   int diag_root_trace = 0;  // emit bounded root-move ordering/search effort records through UCI info string
+@@ -219,6 +221,7 @@
+   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
+   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
+   std::uint64_t nodes_ = 0;
++  std::uint64_t hist_prune_candidates_ = 0, hist_prune_check_probes_ = 0, hist_prune_check_exemptions_ = 0;
+   int seldepth_ = 0;
+   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
+   int pv_len_[MAX_PLY + 1] = {};
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -55,6 +55,8 @@
+       {"Razor", &SearchParams::razor, 0, 0, 1},
+       {"ProbCut", &SearchParams::probcut, 0, 0, 1},
+       {"HistPrune", &SearchParams::hist_prune, 0, 0, 1},
++      {"HistPruneCheck", &SearchParams::hist_prune_check, 0, 0, 1},
++      {"DiagHistPruneCheck", &SearchParams::diag_hist_prune_check, 0, 0, 1},
+       {"QDelta", &SearchParams::qdelta, 0, 0, 1},
+       {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
+       {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},

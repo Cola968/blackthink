@@ -127,6 +127,8 @@ struct SearchParams {
   int qdelta_margin = 200;
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
+  int hist_prune_check = 0;  // exempt exact quiet checks only from the history-pruning gate
+  int diag_hist_prune_check = 0;  // count gate candidates, exact probes and exemptions
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
   int diag_root_trace = 0;  // emit bounded root-move ordering/search effort records through UCI info string
@@ -219,6 +221,7 @@ class Search {
   std::int64_t soft_ms_ = -1, hard_ms_ = -1;
   unsigned clock_check_mask_ = 1023;  // tightened for very short clock budgets
   std::uint64_t nodes_ = 0;
+  std::uint64_t hist_prune_candidates_ = 0, hist_prune_check_probes_ = 0, hist_prune_check_exemptions_ = 0;
   int seldepth_ = 0;
   Move pv_[MAX_PLY + 1][MAX_PLY + 1];
   int pv_len_[MAX_PLY + 1] = {};

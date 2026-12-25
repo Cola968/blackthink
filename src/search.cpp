@@ -680,7 +680,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         if (params.futility && std::abs(alpha) < VALUE_MATE_BOUND && std::abs(beta) < VALUE_MATE_BOUND &&
             static_eval + params.fut_margin * (params.fut_lmr ? std::max(1, depth - lmr_[std::min(depth, 63)][std::min(i, 63)]) : depth) * kp_margin_pct() / 100 <= alpha && !kp_block() && !(params.threat_futility && threat_move) && !gives_check(m)) { continue; }
         if (params.hist_prune && depth <= 4 &&
-            history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) { continue; }
+            history_[pos_.side][m.from()][m.to()] + (params.cont_hist ? cont_score(ply, moved, m.to()) : 0) < -params.hist_prune_margin * depth) {
+          if (params.diag_hist_prune_check) ++hist_prune_candidates_;
+          if (!params.hist_prune_check) continue;
+          if (params.diag_hist_prune_check) ++hist_prune_check_probes_;
+          if (!gives_check(m)) continue;
+          if (params.diag_hist_prune_check) ++hist_prune_check_exemptions_;
+          // Exemption applies to HistoryPrune only. The existing subsequent SEE gate remains unchanged.
+        }
       }
       // N6: a checking move is never SEE-pruned (static exchange cannot see that the recapture is illegal when the move gives check or mates).
       if (params.see_prune && !see_ge(pos_, m, quiet ? -params.see_q * depth : -params.see_c * depth) && !(kMainCheck && cheap_gives_mate(m))) continue;
@@ -889,6 +896,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
   nodes_ = 0;
+  hist_prune_candidates_ = hist_prune_check_probes_ = hist_prune_check_exemptions_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   if (!helper_id_) tt.new_search();
@@ -1045,6 +1053,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     }
     if (timed && !pondering && limits.movetime < 0 && double(ms) >= double(soft_ms_) * params.tm_stop_pct / 100.0 * tm_scale) break;
   }
+  if (params.diag_hist_prune_check && info && !helper_id_)
+    info("info string histprunecheck candidates " + std::to_string(hist_prune_candidates_) +
+         " probes " + std::to_string(hist_prune_check_probes_) +
+         " exemptions " + std::to_string(hist_prune_check_exemptions_));
   res.nodes = nodes_;
   res.pv.assign(completed_pv, completed_pv + completed_len);
   if (completed_len > 1) res.ponder = completed_pv[1];

@@ -1,0 +1,47 @@
+prior panel keys 850
+{
+  "pairs": 64,
+  "families": {
+    "e4 e5 Nf3 Nc6 Bb5 a6": 2,
+    "e4 e5 Nf3 Nc6 Bc4 Bc5": 2,
+    "e4 c5 Nf3 d6 d4 cxd4": 2,
+    "e4 c5 Nf3 Nc6 d4 cxd4": 2,
+    "e4 e6 d4 d5 Nc3 Nf6": 2,
+    "e4 c6 d4 d5 Nc3 dxe4": 2,
+    "d4 d5 c4 e6 Nc3 Nf6": 2,
+    "d4 Nf6 c4 e6 Nc3 Bb4": 2,
+    "d4 Nf6 c4 g6 Nc3 Bg7": 2,
+    "d4 d5 Nf3 Nf6 c4 c6": 2,
+    "c4 e5 Nc3 Nf6 g3 d5": 2,
+    "Nf3 d5 g3 Nf6 Bg2 g6": 2,
+    "e4 d6 d4 Nf6 Nc3 g6": 2,
+    "d4 Nf6 Nf3 g6 c4 Bg7": 2,
+    "e4 e5 Nf3 Nf6 d4 exd4": 2,
+    "c4 c5 Nc3 Nc6 Nf3 Nf6": 0,
+    "d4 d5 Bf4 Nf6 e3 e6": 2,
+    "e4 e5 Nf3 Nc6 d4 exd4": 2,
+    "e4 e5 Nc3 Nf6 f4 d5": 2,
+    "e4 e5 f4 exf4 Nf3 g5": 2,
+    "e4 c5 Nf3 e6 d4 cxd4": 2,
+    "e4 c5 Nf3 g6 d4 cxd4": 2,
+    "e4 c5 Nc3 Nc6 g3 g6": 2,
+    "e4 e6 d4 d5 Nd2 Nf6": 2,
+    "e4 e6 d4 d5 e5 c5": 2,
+    "e4 c6 d4 d5 e5 Bf5": 2,
+    "e4 c6 d4 d5 exd5 cxd5": 2,
+    "e4 d5 exd5 Qxd5 Nc3 Qa5": 2,
+    "e4 Nf6 e5 Nd5 d4 d6": 2,
+    "e4 d6 d4 Nf6 Nc3 e5": 2,
+    "d4 d5 c4 dxc4 Nf3 Nf6": 2,
+    "d4 Nf6 c4 e6 g3 d5": 2,
+    "d4 Nf6 c4 g6 Nc3 d5": 2
+  },
+  "excluded_prior_key_candidates": 191,
+  "opening_sha256": "ff25745c55560dec9059f565a746071cd7bb7084a0b59b08a7261edf33449295",
+  "sources_sha256": [
+    "aa570a3fcead1bb4e840c22bc51b206ea96760f83a545959d202ddbd9791f1cd",
+    "0025f1363cdf438bdc59ae8429572ce80eecfb11824d92db676a89f03613bfd8",
+    "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f",
+    "c87cb585d5ca93acaebe221c995f0b4c292b60f70dac19adf92420da5ae4b273"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 97,
-  "updated_utc": "2026-12-25T18:48:11.856544+00:00",
+  "revision": 98,
+  "updated_utc": "2026-12-25T18:51:47.669256+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2588,7 +2588,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "scope": "Same actual fresh E050 gate and matched 3012/499, unchanged LR3e-5,batch128,Gen13 start,seeds79/83,16 epochs vs4, same early-stop patience2 and common epoch; no new data or historical gate change. E051 prospective separate unused time reserve indices16..79/144..207, no E050 test reuse."
       },
@@ -2596,20 +2596,24 @@
       "budget_eur": 0,
       "data_gate": "E050 fresh-only actual gate, no historical/Champion claim",
       "run_id": "DOT-E051-GRID-20261225",
-      "last_progress_utc": "2026-12-25T18:48:11.856544+00:00",
+      "last_progress_utc": "2026-12-25T18:51:47.669256+00:00",
       "checkpoints": [
         "Actual session92701 started after E050 time exited, no competing timing on Dot.",
         "Actual followup92701 exit0 four matched H512 BNNs both seeds/arms each368 steps47104 exposures, actual FT integer changes seed79 ctrl34376/teacher35616, seed83 ctrl34191/teacher35387; FT biases224/192/228/195, output matrix0 and bias8 each; all Q3/engine parity. New disjoint E051 screen pending.",
-        "Actual independent screen session6670 running, E051 prospective separate unused reserve64/64, checked E050 full actual paths and zero prior-start collisions. First 79 control vs Gen13 128 games raw -13.58[-46.42,21.74], strict84 games -4.14[-24.86,24.86] uncertain. Local full model checkpoint backup123098464B SHA0cfd05d90afafb3de1ba91d35360166812e1d3942918991595a8e226cf4588f6 full readback, four compact delta5.gz files actually restored exact SHA. Four more E051 actual UCI smokes using restored weights pass, home return branch optional IncludeE051."
+        "Actual independent screen session6670 running, E051 prospective separate unused reserve64/64, checked E050 full actual paths and zero prior-start collisions. First 79 control vs Gen13 128 games raw -13.58[-46.42,21.74], strict84 games -4.14[-24.86,24.86] uncertain. Local full model checkpoint backup123098464B SHA0cfd05d90afafb3de1ba91d35360166812e1d3942918991595a8e226cf4588f6 full readback, four compact delta5.gz files actually restored exact SHA. Four more E051 actual UCI smokes using restored weights pass, home return branch optional IncludeE051.",
+        "Actual independent E051 screen6670 exit0,768 games/1997465008 actual nodes,0 overruns,64/64 new unique opening sets per seed from prospective independent reserve, zero prior-start collisions. Raw pooled across disjoint seeds control vs Gen13 96W47D105L8 caps48.24%; teacher vs Gen13 103W40D103L10 caps50%; teacher vs control90W53D105L8 caps47.07%. Strict whole-pair exclusions172/166/148 games, scores49.71/51.20/47.64%; no confirmed replicated gain. No timed confirmation for weak mixed result."
       ],
       "result_evidence": [
         "E050 actual weight diff only b1, owner wants measurable improvement.",
         "RESULT SHAd00b7b3dadadfb29b96f250b39d6964a43350a4f7b03c65a38c44aafab50a0d0",
         "weight diffSHAfea3ca82c9f959dfb973c3791315a5461766d1c8456fc7855e9de2d377f68c29",
         "#8073772962",
-        "a0bddc20da134406951982067239d8fa0df3938a 37/37 exact private E051 code/reports/deltas plus home return remote receipt"
+        "a0bddc20da134406951982067239d8fa0df3938a 37/37 exact private E051 code/reports/deltas plus home return remote receipt",
+        "SCREEN SUMMARY SHA32792ea67e38147086399046cc4da222bc06e00811e0fd538dd1ca72bc9ceffb",
+        "f90fbd605a7e0700302e1fb2bff92c79db5596b1 8/8 exact",
+        "#8073889888"
       ],
-      "stop_evidence": null,
+      "stop_evidence": "Actual training92701 and screen6670 exit0; no timed confirmation of weak mixed result.",
       "private_only": true
     },
     {
@@ -2747,6 +2751,80 @@
       ],
       "result_evidence": [
         "#8073783466"
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-055",
+      "task": "Fresh E050 devval actual 200k reference: matched teacher depth and trained integer eval diagnostic",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "running",
+      "config": {
+        "scope": "All499 original fresh E050 devval positions only, exact original true history and existing Gen13 fresh 200k, 6 workers, same-engine correlated proxy, compare 2.5/20k label MAE and Gen13/E050/E051 integer static eval, game-cluster bootstrap, no protected test data or new train rows."
+      },
+      "budget": "0 EUR existing authorized free resources only",
+      "budget_eur": 0,
+      "data_gate": "Development diagnostic only, never training gate/Elo oracle",
+      "run_id": "DOT-E055-DEVREF-20261225T1851Z",
+      "last_progress_utc": "2026-12-25T18:51:47.669256+00:00",
+      "checkpoints": [
+        "Actual session3062 running."
+      ],
+      "result_evidence": [
+        "#8073889888"
+      ],
+      "stop_evidence": null,
+      "private_only": true
+    },
+    {
+      "id": "BT-E-056",
+      "task": "Actual MAX-A2 fail-closed option/range and process-reaping preflight",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "complete",
+      "config": {
+        "scope": "Exact original Gen13/MAX-A2 engine SHA and net, check actual UCI names/types/default/minmax, bounded subprocess communicate + kill/wait on timeout, no match workers. Night14 missing names and invalid range reject; valid Night15 single switches readiness."
+      },
+      "budget": "0 EUR existing authorized free resources only",
+      "budget_eur": 0,
+      "data_gate": "Technical search safety only no training",
+      "run_id": "DOT-E056-UCI-GATE-20261225T1850Z",
+      "last_progress_utc": "2026-12-25T18:51:47.669256+00:00",
+      "checkpoints": [
+        "Actual two rejection cases, five positive real UCI config readiness checks, no leaked processes or match workers."
+      ],
+      "result_evidence": [
+        "57e4175dc29dcf92636dc0799e61d3e203e43d80 8/8 exact",
+        "#8073889888"
+      ],
+      "stop_evidence": "Actual command exit0, each subprocess reaped.",
+      "private_only": true
+    },
+    {
+      "id": "BT-A-026",
+      "task": "Kaggle actual locally authorized Blackthink source H768/H1024 synthetic CPU/GPU trainer/export format-v2 test",
+      "owner": "Ram",
+      "machine": "Kaggle dual T4",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "scope": "New private notebook queued, existing private source-only dataset pin723c1744992f3df3c0a618033aadab7ba8546b12 41 files, no weights/data. Current free quota27h14m, two separate T4, synthetic legal pawn/king data, bounded32 steps each, checkpoint/resume at8, actual exporter BTNN2 feature3, parity checks. No actual project data, no v3/strength claim and no copy/edit denied prior notebook."
+      },
+      "budget": "0 EUR existing authorized free resources only",
+      "budget_eur": 0,
+      "data_gate": "Synthetic only and actual existing authorized source-only",
+      "run_id": "KAGGLE-ACTUAL-SYNTH-WIDTH-20261225-B",
+      "last_progress_utc": "2026-12-25T18:51:47.669256+00:00",
+      "checkpoints": [
+        "Remote agent reports fresh private notebook version1 queued; no confirmed running GPU yet."
+      ],
+      "result_evidence": [
+        "https://www.kaggle.com/code/maxsedel/notebook533b84d1f6/edit",
+        "#8073889888"
       ],
       "stop_evidence": null,
       "private_only": true

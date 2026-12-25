@@ -1,0 +1,55 @@
+{
+  "scope": "Actual independent Codespaces private model restoration and v3 loader UCI technical check; no official Elo or Windows claim.",
+  "run_id": "CS-PORTABLE-E068-20261225",
+  "host": "codespaces-41ae6c",
+  "pid": 1158,
+  "start_utc": "2026-12-25T19:33:55Z",
+  "stop_utc": "2026-12-25T19:37:09Z",
+  "stop_state": "Shutdown",
+  "pending": false,
+  "source_commit": "bd20510898f79f3e14fa7063b28bc2f1e5420fd4",
+  "home_return_commit": "04fa08cd8a7f24b98e9aa6e933198da92b9f88dc",
+  "own_original_sha256": "1a3084ddff803a24c20f54e3042447d1d823a88fcc9705b069c4306600a04ce9",
+  "binary_sha256": "06475cdbbc7ab06c1c8a58d23157732f1f314b087364f83ddb41c6c72acf3b1f",
+  "actual_exact_restore": {
+    "E062": 6,
+    "E065": 4,
+    "E066": 2,
+    "E068": 2,
+    "total": 14
+  },
+  "restore_notes": "Explicit E062 PORTABLE-GITHUB directory, not default PORTABLE-DELTAS; no gates/scripts changed. Cached public NumPy wheel2.5.5 installed in temporary target; exit0. E066/E068 both use matched E065 base.",
+  "remote_ordered_14sha_receipt": "fa02d43d9899a9db0072822f8bfceb53046a6f761c9387fe4a077ccb638714d7",
+  "engine_uci_smokes": [
+    {
+      "stage": "E066",
+      "seed": 79,
+      "bnn_sha256": "203510ffb981de35a5215af1df6af47c07c08b767003471ec4e753ac4a420176"
+    },
+    {
+      "stage": "E066",
+      "seed": 83,
+      "bnn_sha256": "66d58abdb847ad69679577876f9ebf506e275c38b021785d781b75f31aadea2e"
+    },
+    {
+      "stage": "E068",
+      "seed": 79,
+      "bnn_sha256": "cd8b0c61a6cfba7b2c146fd454a7b9c61c8f823955c2373802ca0bde8ca38711"
+    },
+    {
+      "stage": "E068",
+      "seed": 83,
+      "bnn_sha256": "9a12d93fc1c50331faa74f1937e6b1fa859957a871bc4d60f9377c20feaf67da"
+    }
+  ],
+  "uci_note": "All actual BTNN header (3,3,3,6144,768), EvalFile loaded hidden768, readyok, go nodes10000, legal bestmove e2e4 ponder c7c5. Last completed-depth UCI nodes1497/2033/1540/1636, not total nodes. No raw data or actual games.",
+  "billing": {
+    "hard_limit_usd": 0,
+    "paid_usage_blocked": true,
+    "latest_reported_net_usd": 0,
+    "reported_usage_lag": true,
+    "compute_wall_hours": 1.46635,
+    "storage_gb_month": 0.905626917
+  },
+  "tracked_original_branch_clean": true
+}

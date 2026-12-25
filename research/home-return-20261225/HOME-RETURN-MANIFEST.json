@@ -197,7 +197,7 @@
     "scope": "Isolated compatible v3 A3 branch, no production integration; actual synthetic and subsequent real E062/E065/E066/E068 width models exported with Q3 and16/16 C++ parity. No confirmed strength gain. Remote stale V2 fixture test-only fix, no weakened loader.",
     "test_only_patch_sha256": "6d4c290079f72bdca9736bfea6fb648cffb86f6c6faa75f213dc3719b521237c"
   },
-  "last_research_update_utc": "2026-12-25T19:33:00Z",
+  "last_research_update_utc": "2026-12-25T19:37:09Z",
   "decision": "No new verified general playing-strength gain; do not promote or repeat rejected experiments by default. Windows untested; AVG3 still missing. NodeTM independent time confirmation stays Claude owner.",
   "dense_fuse": {
     "scope": "Opt-in speed candidate only; two independent CPU timing panels show directional +2.33%/+2.85% median CPU with A/A noise larger; no adoption.",
@@ -254,5 +254,13 @@
     "result_sha256": "267c87adccd73f28c0218a237cf1d9bb145caab1a37c5d627d5117e735f9b4ea",
     "models_manifest_sha256": "79beb5e6af158b0be272d04c54051917945f462c31581fea210b4fdfd5024e27",
     "local_full_backup_receipt_sha256": "1fcf7ca478099de35d4e48e9ecd83922d86ab6f56e9a4b99714a579856e7fe8d"
+  },
+  "remote_portable_A3_models": {
+    "receipt_sha256": "68af3eee40b56e0be1cb56cc659bac03079aa7f2a3d886f4b7d40b1767d88783",
+    "exact_models": 14,
+    "actual_uci_pass": 4,
+    "stop_utc": "2026-12-25T19:37:09Z",
+    "net_usd_reported": 0,
+    "scope": "Remote Linux exact v3 research, not Windows run or strength."
   }
 }

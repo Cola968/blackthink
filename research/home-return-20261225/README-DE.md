@@ -70,3 +70,5 @@ python .\research\fresh-e070-e071-depth-20261225\portable_e071_models.py --origi
 ```
 
 Die A3-Wide-Modelle ausschließlich mit dem gepinnten, getrennten v3-Research-Loader testen. Die MAX-A2-Home-Return-Scripts aktivieren sie nicht. Die lokalen vollständigen Checkpoint-/Optimizer-Archive sind zusätzlich per SHA gesichert; auf GitHub liegen reproduzierbare BNN-Deltas, keine neue Rohdatenübertragung. Keine automatische Champion-/Windows-/GPU-Integration.
+
+**AG10 unabhängiger Codespaces-Check (20:37 MEZ):** 14/14 A3-Forschungsnetze (E062/E065/E066/E068) tatsächlich bytegenau aus privatem originalem N7-A restauriert; aktueller gepinnter V3-Release-Build lädt alle vier E066/E068-H768 und liefert legale UCI-Züge. Codespace verifiziert gestoppt, gemeldete Nettokosten $0. Details in AG10-PORTABLE-REMOTE-RECEIPT.json. Weiterhin kein Windows-Test oder Elo-Nachweis.

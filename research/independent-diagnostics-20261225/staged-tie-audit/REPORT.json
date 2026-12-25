@@ -1,0 +1,95 @@
+{
+  "scope": "synthetic reproduction of existing staged_priority + stable partition and original strict greater swap picker, not proof actual games differed; reference codex/n7-staged-picker-parity-fix-20261221 src/search.cpp Git blob 6e498b0e1af4b0e0b948336e8337cebecb3df746",
+  "cases": [
+    {
+      "size": 4,
+      "cases": 24,
+      "strict_dominance_all": true,
+      "staged_diff": 10,
+      "fused_first_diff": 0
+    },
+    {
+      "size": 5,
+      "cases": 120,
+      "strict_dominance_all": true,
+      "staged_diff": 42,
+      "fused_first_diff": 0
+    },
+    {
+      "size": 6,
+      "cases": 720,
+      "strict_dominance_all": true,
+      "staged_diff": 504,
+      "fused_first_diff": 0
+    }
+  ],
+  "counterexample": {
+    "original": [
+      [
+        "A",
+        10,
+        false
+      ],
+      [
+        "P1",
+        30,
+        true
+      ],
+      [
+        "B",
+        10,
+        false
+      ],
+      [
+        "P2",
+        20,
+        true
+      ]
+    ],
+    "eager": [
+      [
+        "P1",
+        30,
+        true
+      ],
+      [
+        "P2",
+        20,
+        true
+      ],
+      [
+        "B",
+        10,
+        false
+      ],
+      [
+        "A",
+        10,
+        false
+      ]
+    ],
+    "staged": [
+      [
+        "P1",
+        30,
+        true
+      ],
+      [
+        "P2",
+        20,
+        true
+      ],
+      [
+        "A",
+        10,
+        false
+      ],
+      [
+        "B",
+        10,
+        false
+      ]
+    ]
+  },
+  "conclusion": "Strict cross-band dominance is insufficient; original swap displaces tied low-band moves, while stable partition preserves original tail order. Do not remove the BadCaptOrder=2 guard blindly. Candidate hypothesis: compute first maximum during scoring, then perform identical original swap; preserve future ties. Threat-ordering modifies scores after scoring, so fallback full picker if threat_ordering modifies entries. Not implemented/benchmarked on engine yet."
+}

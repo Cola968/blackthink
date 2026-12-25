@@ -1,0 +1,49 @@
+{
+  "actual_game_data_except_timing_exact": true,
+  "actual_legal_plies": 599,
+  "actual_nodes_each_arm": 1413543,
+  "binary_sha256": "d86341dc967c8f95a1456eff9b616e7911c482f93ba4f85925d90c6354404920",
+  "full_output_byte_exact_each_batch": [
+    false,
+    false
+  ],
+  "games": 8,
+  "games_with_different_timing": 8,
+  "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "parallel_driver_sha256": "8eecef9725f8a60353574d06cc8d544485a9211c720b103ea0bca93d23277c91",
+  "parallel_seconds": 0.5980312600004254,
+  "processes_communicated_and_exited": true,
+  "results": [
+    {
+      "batch": 0,
+      "non_timing_game_data_exact": true,
+      "parallel_stderr_bytes": 0,
+      "parallel_stdout_sha256": "53b69e5b196c7b5e1413b3f563204685c29f15a756f54e5b1b47e37a5c898155",
+      "serial_stderr_bytes": 0,
+      "serial_stdout_sha256": "d9f337a36d181b1d4c9b2ffb6c36ac68614f6375331415e5985b782b5805e34b",
+      "stderr_exact": true
+    },
+    {
+      "batch": 1,
+      "non_timing_game_data_exact": true,
+      "parallel_stderr_bytes": 0,
+      "parallel_stdout_sha256": "3a9d662e2c4a348308e6431c8950c6d49da39698a6e7a8d9b347d9e537a62bca",
+      "serial_stderr_bytes": 0,
+      "serial_stdout_sha256": "5de5db4498384851a1f027f7c746869d6d91b5a93a92a04b6d3a984c8f9e29d6",
+      "stderr_exact": true
+    }
+  ],
+  "scope": "technical fixture only; reserved seed2600999000\u20132600999015 never source/training/test; no production V3",
+  "serial_seconds": 0.9335964269994292,
+  "termination": {
+    "checkmate": 1,
+    "insufficient": 1,
+    "opening_rejected": 5,
+    "threefold": 1
+  },
+  "timing_fields_excluded": [
+    "game_seconds",
+    "seconds_fast",
+    "seconds_sampled"
+  ]
+}

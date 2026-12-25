@@ -75,6 +75,35 @@ constexpr bool probcut_tt_suppresses(bool hit, int entry_depth, int depth, Bound
   return hit && entry_depth >= depth - 3 &&
          (bound == BOUND_EXACT || bound == BOUND_UPPER) && tt_score < pc_beta;
 }
+// Geometric pseudo-attack context of a quiet move in the unchanged parent position.
+// Cache each queried square once per main-search node; pinned attackers count,
+// as in Position::attacked. Destination attacks are PRE-move, not post-move SEE.
+struct QuietAttackCache {
+  U64 queried = 0, attacked = 0;
+  bool get(const Position& pos, int square) noexcept {
+    const U64 bit = U64(1) << square;
+    if (!(queried & bit)) {
+      queried |= bit;
+      if (pos.attacked(square, ~pos.side)) attacked |= bit;
+    }
+    return (attacked & bit) != 0;
+  }
+  int context(const Position& pos, Move m) noexcept {
+    const bool from = get(pos, m.from()), to = get(pos, m.to());
+    return (int(from) << 1) | int(to);
+  }
+};
+#ifdef BT_AG03_QAC_DIAG
+// Thread-local engineering counters for direct tests only; absent in release.
+struct QuietAttackDiag {
+  std::uint64_t probes[4] = {}, nonzero[4] = {}, updates[4] = {};
+};
+inline thread_local QuietAttackDiag quiet_attack_diag;
+#endif
+constexpr std::size_t QUIET_ATTACK_HISTORY_SIZE = 2 * 4 * 64 * 64;
+constexpr std::size_t quiet_attack_index(Color side, int context, Move m) noexcept {
+  return (((std::size_t(side) * 4 + std::size_t(context)) * 64 + m.from()) * 64 + m.to());
+}
 constexpr std::size_t ROOT_EFFORT_BASE = 64 * 64;
 constexpr std::size_t ROOT_EFFORT_SIZE = ROOT_EFFORT_BASE + 2 * 8 * 3 * 4;
 // Normal move slot plus an exact per-color/file/destination-file-delta/promotion slot.
@@ -105,6 +134,7 @@ struct SearchParams {
   int corr_hist_mode = 0;  // 0=legacy all sources, 1=pawn-only, 2=non-pawn-only, 3=continuation-only; active only with CorrHist=1
   int low_ply_hist = 0;    // add and update a compact ply-0/1 quiet history, default off
   int pawn_hist = 0;       // pawn-structure-conditioned quiet history, default off
+  int quiet_attack_context = 0; // 1: main quiet ordering residual only; no direct LMR/pruning change
   int pawn_hist_weight = 1;  // additive weight / 4 (range 0..4), used only when PawnHist=1
   static constexpr int lazy_legal = 0;    // generate pseudo-legal moves and check legality only for moves about to be searched (staged: skips make/unmake of moves a cutoff never reaches)
   // N6 search candidates (all default 0 = bit-identical RC1 behaviour; each is a separate one-factor ablation):
@@ -197,7 +227,7 @@ class Search {
   bool is_repetition() const;
   bool addresses_threat(Move m, int ply) const;  // quiet move evades / blocks / newly defends the confirmed threat of this ply
   bool gives_check(Move m) const;  // exact: plays the move on a copy (only used when a pruning rule would skip the move)
-  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move) const;
+  void score_moves(const MoveList& l, int* scores, int ply, Move pv_move, detail::QuietAttackCache* attack_cache = nullptr) const;
   int cont_score(int ply, int piece, int to) const;
   int correction(int ply) const;
   std::size_t pawn_history_base() const;
@@ -225,6 +255,7 @@ class Search {
   Move killers_[MAX_PLY + 1][2];
   int history_[2][64][64] = {};
   std::vector<std::int16_t> low_ply_history_;  // allocated only when enabled; [ply 0/1][side][from][to], 32 KiB per Search
+  std::vector<std::int16_t> quiet_attack_history_; // [side][pre-move attacked from/to][from][to], 64 KiB when on
   std::vector<std::int16_t> pawn_history_;  // allocated only when enabled; [side][256 pawn buckets][piece type][to], 384 KiB/Search
   std::vector<std::int16_t> cont_;  // [table][prev piece][prev to][piece][to]
   std::int16_t corr_pawn_[2][CORR_SIZE] = {};

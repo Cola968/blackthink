@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 42,
-  "updated_utc": "2026-12-25T14:56:00Z",
+  "revision": 43,
+  "updated_utc": "2026-12-25T14:59:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1277,7 +1277,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "running",
+      "status": "complete",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1288,14 +1288,41 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13 and unsealed technical positions; no labels/training or new private data transfer",
       "run_id": "DOT-E010-20261225T1454Z",
-      "last_progress_utc": "2026-12-25T14:56:00Z",
+      "last_progress_utc": "2026-12-25T14:59:00Z",
       "checkpoints": [
         "Previous staged implementation can differ under strict cross-band dominance: 556/864 synthetic permutations changed tie order, not actual historical match evidence; first-pick equivalence 864/864. Actual counterexample in 45e2971ba0e86cee3d9519af85b5a04bcd24ae9f; new candidate source prepared while E009 exclusive timing; timing and UCI test now stopped.",
-        "Actual build 7/7 full normal regressions, 96 actual fixed50k search cases across MAX, Threat, Capt0, Cont4 on base/off/on all exact session30346 exit0. Separate diag activation then crossed-order fixed-node timing launched actual session81533, no other Dot heavy experiment concurrently."
+        "Actual build 7/7 full normal regressions, 96 actual fixed50k search cases across MAX, Threat, Capt0, Cont4 on base/off/on all exact session30346 exit0. Separate diag activation then crossed-order fixed-node timing launched actual session81533, no other Dot heavy experiment concurrently.",
+        "Actual separate activation 48/48 parity, q_first226213 normal_first476381 threat fallback3011. 6/6 cheap screen,120×2M crossed ABBA+BAAB+AA 240M fixed actual nodes exact. CPU −1.04%[-3.10,+0.41], wall −1.29%[-3.18,+0.69], AA median abs2.54/2.61%, no reliable gain. Archive only; no timed Elo or promotion."
       ],
       "result_evidence": [
-        "Actual ON Linux UCI SHA79a1d8ab341c04eafa03b0f83676cf6e315377fc2455b4b23a974d708d444cf2; source/build/raw receipts awaiting final test archive."
+        "Actual ON Linux UCI SHA79a1d8ab341c04eafa03b0f83676cf6e315377fc2455b4b23a974d708d444cf2; source/build/raw receipts awaiting final test archive.",
+        "Technical c4ab1894972f06b94d4d3066edc84145faed24c4 23/23 exact readbacks, archive SHAade73bdd6c27f31b7b2419a74eff4f794bbfe7bf5913c573739f961f73e990b2, final timing ea478b90d631b14613c51a59b0fd1eb8d962e448 6/6 exact."
       ],
+      "stop_evidence": "Build session30346 exit0, separate activation and timing session81533 exit0; complete archives. No active heavy test.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-011",
+      "task": "Correction history trend decoupling with Gen13 (new hypothesis following old A8F negative/neutral analysis)",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P1",
+      "status": "starting",
+      "config": {
+        "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+        "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+        "new_hypothesis": "Own old CorrHist analysis fb29b9f5 finds correction shifts stack_eval/improving/hindsight beyond static pruning; preserve raw eval trend while applying original pawn-only correction to static pruning, default compile off. Neither old CR07 weight changes nor old A8F test repeated.",
+        "controls": "MAX A CorrHist=0, B existing CorrHist=1 Mode1, C same CorrHist=1 Mode1 with new trend decoupling. Two fresh matched 32-pair 5k screens C-v-A and C-v-B, no time control claim, stops on regression fail."
+      },
+      "budget": "0 EUR bounded 128 fixed-node games plus regressions",
+      "budget_eur": 0,
+      "data_gate": "Existing identical own Gen13 and fresh known-excluded technical opening panel, local sealed unknown; no training",
+      "run_id": "DOT-E011-20261225T1459Z",
+      "last_progress_utc": "2026-12-25T14:59:00Z",
+      "checkpoints": [
+        "Prior old A8F CorrHist neutral/negative, branch fb29b9f508bb50419e7df16f2019d0f41447ce57 analysis states stack_eval shifts improving/hindsight. CR07 older read 60fc06c4; no duplication of reliability weighted updates."
+      ],
+      "result_evidence": [],
       "stop_evidence": null,
       "private_only": true
     }

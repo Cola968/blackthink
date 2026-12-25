@@ -1,0 +1,10 @@
+{
+  "run": "AG07-E075-PANEL-20261225T1950Z",
+  "synthetic_status": "PASS",
+  "pairs": 4,
+  "unique_suffixes": 12,
+  "legal_replay": true,
+  "duplicate_rejected": true,
+  "actual_freeze": "in progress; initial prior TSV schema corrected from two to variable 2/3 cols, no model outcome inspected",
+  "no_games": true
+}

@@ -1,0 +1,60 @@
+{
+  "scope": "RESEARCH ONLY fixed final H512; BNN gate passed, no playing-strength claim",
+  "trained_steps": 720,
+  "checkpoint_sha256": "c47c801a0fa963696db99058b0b05fe6221ac51dee54c65c73bc61a59eaf53df",
+  "file_sha256": "91b2be3f5dc2af8b729edbf2390951ffbcbb4c45bd1ad8bc1763b13146cb50ed",
+  "checksum": "30b87184d99a0fe8c0675956d4aa0b0d31c2322c8ed2569a0b95dbd9d92e7a67",
+  "hidden": 512,
+  "arch": "BT-A2",
+  "bucket_scheme": 1,
+  "pack_manifest_sha256": "9e624efdc2c0feed59d348bfaa97a1feb573d6c1cc7f07167f2f70bfa9c1ea74",
+  "fidelity_export_grid": {
+    "positions": 2893,
+    "max_abs_cp": 0.9999117851257324,
+    "mean_abs_cp": 0.506982277539252,
+    "p99_abs_cp": 0.9888516998291016,
+    "forward": "grid"
+  },
+  "float_vs_quantised_validation": {
+    "positions": 2893,
+    "max_abs_cp": 233.85772705078125,
+    "mean_abs_cp": 72.97719098515539,
+    "p99_abs_cp": 156.3150384521484,
+    "forward": "plain"
+  },
+  "q3_gates": {
+    "Q3_FID_max_abs_cp_le_1.1": true,
+    "Q3_PTQ_mean_le_5_max_le_60 (binding only without QAT)": false
+  },
+  "engine_cross_check": {
+    "positions": 16,
+    "mismatches": 0,
+    "loaded_hidden": 512
+  },
+  "integer_parameter_restore_exact": true,
+  "engine_cp_distinct": 16,
+  "production_approved": false,
+  "champion_approved": false,
+  "storage_receipt": {
+    "free": 3360477184,
+    "required": 2880147456,
+    "floor": 1610612736,
+    "slot_sizes": {
+      "checkpoint.prev.pt": 37865139,
+      "checkpoint.pt": 37865139,
+      "milestone-360.pt": 37865139
+    },
+    "max_temp_bytes": 41943040,
+    "reserved_export_bytes": 7340032,
+    "other_reserved_bytes": 1207959552,
+    "name": "final-research.bnn",
+    "actual_bytes": 6309024,
+    "free_after": 3354165248
+  },
+  "run_id": "AG01-V3-H512-FIRSTCHARGE-S79-EXPORT",
+  "seed": 79,
+  "arm": "full",
+  "exporter_sha256": "67a866f29b597d46b31ee6644d28d1d4f9406b7d2a793845b2fd868f9927dde0",
+  "engine_sha256": "d1053f581b9d88a910c86172b848a2da629ddf691c78d63e18450aca0782ea7b",
+  "plan_sha256": "55024190b15352b66fd27b2921c759dc93fd4b184ee297f41a1881d8fd80af12"
+}

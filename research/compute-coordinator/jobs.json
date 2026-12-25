@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 45,
-  "updated_utc": "2026-12-25T15:06:40Z",
+  "revision": 46,
+  "updated_utc": "2026-12-25T15:08:30Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -1364,7 +1364,7 @@
       "owner": "Ram",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "running",
       "config": {
         "source": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
         "net_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
@@ -1376,11 +1376,14 @@
       "budget_eur": 0,
       "data_gate": "Existing identical own Gen13, fresh known-excluded opening panel, local sealed unknown; research only no training",
       "run_id": "DOT-E013-20261225T1506Z",
-      "last_progress_utc": "2026-12-25T15:06:40Z",
+      "last_progress_utc": "2026-12-25T15:08:30Z",
       "checkpoints": [
-        "E012 direct fixed-node positive point +21.74 but CI crosses0; new independent clock comparison appropriate. Actual previous fixed-node process stopped."
+        "E012 direct fixed-node positive point +21.74 but CI crosses0; new independent clock comparison appropriate. Actual previous fixed-node process stopped.",
+        "Actual live session96575, frozen 64 unique panel SHA3b764da279d134e8ec45c47e9cc19f9da558e41bfdab628cbce1a6f0629add2b, plan SHA82e176eae9e77cddfbff5151694bb75d7496a7b9d5b26d9395e9733606f67bcb, 4 completed atomic per-game records of128 observed; no outcome stopping; no other heavy Dot work."
       ],
-      "result_evidence": [],
+      "result_evidence": [
+        "Private predeclared plan/script/panel commit17670f3c7f2aaadab7e40629c021ddb2582f87d8 5/5 exact readbacks; actual RUN.log and games/ per-game json with raw clocks, validation. In case interruption confirm actual session stopped before resuming existing plan — never rerun completed game IDs."
+      ],
       "stop_evidence": null,
       "private_only": true
     }

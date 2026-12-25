@@ -1,0 +1,7 @@
+{
+  "actual_Cpp_static_eval_pairs": 71,
+  "exact_identical_score_and_bucket": 71,
+  "input_rows_sha256": "320f6dc2b2098a993a54ab059017ada7973bdce8ba41c81208e41a8aee839e40",
+  "output_sha256": "b3a9844de2e20100a7d4568441ac9a29d231af3afb1d5ed464bc838376b473ce",
+  "training_authorized": false
+}

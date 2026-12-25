@@ -1,0 +1,252 @@
+{
+  "scope": "actual true-vs-true same exact network-visible board and side with observed distinct rule/history states, same engine; stress diagnostic no training or prevalence",
+  "training_authorized": false,
+  "selection": {
+    "scope": "true-vs-true same network-visible exact board/STM state; technical enriched repeat/rights/EP cases, not population or training",
+    "training_authorized": false,
+    "seed": 202612251738,
+    "counts": {
+      "prior_games": 1087,
+      "games_scanned": 5806,
+      "legal_played_plies": 908443,
+      "candidate_reversible": 14872,
+      "candidate_castle": 9,
+      "candidate_ep": 1,
+      "selected_castle": 6,
+      "selected_ep": 1,
+      "selected_reversible": 64
+    },
+    "prior_technical_receipts": {
+      "gen17-teacher-strategy-20261225/FROZEN-COHORT.jsonl": "365721f045479b092aea57b23169615cb1f4832cb99bb1aac8ab9e8b0212145c",
+      "gen17-teacher-strategy-confirm-20261225/FROZEN-COHORT.jsonl": "ba570f8df0eeae08ef5c54148a2e60aad73707c997f6778931fc98b14c2b07c5",
+      "gen17-night/GEN17-DEEP-TEACHER-10K-QUARANTINE/FROZEN-COHORT.jsonl": "f09e96aa7624e4768da319b1ced4e6b7e64ac46f5eba112052178e17302cc55f",
+      "gen17-night/GEN17-DEEP-STAGED-10K-QUARANTINE/FROZEN-COHORT.jsonl": "120d47fe489e8e18584ac2966e5124c67098507a7b61211e8c70b906a2f85b97",
+      "day25-expansion/state-history-pilot/FROZEN.jsonl": "3b9e3564b2bfd103cda67b2aa3d2b31b04bffba56344541fb0f2dcb330900e21",
+      "day25-expansion/state-replacement-small/FROZEN.jsonl": "eba42b5248de73044436a2c98ca3732a5ba218826989e0b19e5a760c8af0767b"
+    },
+    "source_hashes": {
+      "shard-244700480-2400-40000": {
+        "report_sha256": "5e38d0e444649017406e8dd34645fa9f3bd1838d4a7d495221a80103c996cd85",
+        "games_complete_sha256": "e793feb7502127c64ebcb997d9344c54d62d06a8ea48062ff2941148acd89554",
+        "rows_sha256": "39965a3122cfbe33097af74ee0a7ae114018a0c7c418feb36b31dabd36d81455"
+      },
+      "shard-244737680-1200-40000": {
+        "report_sha256": "bd892adb1aaac24cdc08a8b2cbbad3fd4b3633d59f098b05b807f9e7258d2cff",
+        "games_complete_sha256": "13132c7ea8559f036f0b904fe504a5b0624a7b90551d52e816d300f22e1226d4",
+        "rows_sha256": "ccf07ba09365832614f520e28f8c43645a1929cf7229092bbc87bd99c8fd6b08"
+      },
+      "shard-244770080-1200-40000": {
+        "report_sha256": "5cc83dca6ffd0347c39caf524421287b1e02a36bea32e7aebc53d582b501569c",
+        "games_complete_sha256": "92a52ca858961231138e78be3fa3e59cfd05e9b97f65af36ae4cf438b44e5bae",
+        "rows_sha256": "4a81d9aed10044445b5af3185ed1e3017e77176711dba626075b10689b078662"
+      },
+      "shard-244802480-1200-40000": {
+        "report_sha256": "0b36b9e6f6dd70d79220b731e732f2b76016d86f412f9dad18e67981073b5289",
+        "games_complete_sha256": "4a17b3c8b1d599963acc40b2dfe7d8a443caacf553f470576788422ef2d688b8",
+        "rows_sha256": "94d34563338eb76d854fe9e27a0aa8e5d511b4a1365a8f2ad843b46d7fb31e16"
+      },
+      "shard-244834880-1200-40000": {
+        "report_sha256": "af66c3de878c0982b64a589cdfb4037f0075714bee3643afbdd7c5bdffbeafda",
+        "games_complete_sha256": "ac2f2c425f4402db9137a944810199b214287fbbab9e7e7374ea416043a7defc",
+        "rows_sha256": "6816c0837238cbfbbcf18a1602a9f890a786b952963d74d3c01697fc4820c5ec"
+      },
+      "shard-244868480-1200-40000": {
+        "report_sha256": "0468a7685a6eb116adb975af3ec7beaa32a82d79fa5f8e569f7254459f50d98d",
+        "games_complete_sha256": "2a45e9c417f08a7c78981f8c7b5c6a975f6b9133d9b5229473b9cc19930b0ad4",
+        "rows_sha256": "0a9cd4b6efd95a335e15d7603003c7d04f47152d3838b0164e664dc1226b5712"
+      },
+      "shard-244900880-1200-40000": {
+        "report_sha256": "15e55f9c47e50428084b8fe59fdce333fc00692c6114d0b85a6160f50ffd47cd",
+        "games_complete_sha256": "9b523abee32377fa74e077e54c172198e5d4b5724c65b424f8832feff89da463",
+        "rows_sha256": "692a952e3945d281d7793f5553e74ebd1cc0b21a8ea607c35bdd1f5bc1551c98"
+      },
+      "shard-244933280-1200-40000": {
+        "report_sha256": "545451feb381aa69282aa4d8305d151821e0921e3d999d2c72c81dc92fb413fd",
+        "games_complete_sha256": "fcf5db34874b12ca42378016e6fba4c3bce253cb65e45fd3651e7cb3cd2ee11d",
+        "rows_sha256": "8ced89924a91dcbf50f50b42603f052e0d18e22d79c5da03a142648ad57935dc"
+      },
+      "shard-244965680-1200-40000": {
+        "report_sha256": "d49f7356ca691a018832ef88d9b44db4bff023a2df804a8f70ed9944b26c1075",
+        "games_complete_sha256": "18f8d85dc92df3b4e464f6115fbbeac3426f6947feb86620fe0dcb141d4af012",
+        "rows_sha256": "bd02688cecc27286b0105c3c802554fb31fb5b3c88ebd9458ff5e3225ec7a9f6"
+      },
+      "shard-244998080-1200-40000": {
+        "report_sha256": "b159c5859ddd6cc642bcd907a8c82cf68df48a52de73ffd10bb9fe8e64a162b3",
+        "games_complete_sha256": "bb23383f5f7b7ce9d58966229b4e2c7ccdc7559a13f6b5e595cfe3e40e5849dc",
+        "rows_sha256": "acde1657176ad1d985cb45a3251be11155eb84d30c6acd78fff65faf9f08d5c6"
+      },
+      "shard-245130000-1200-40000": {
+        "report_sha256": "5e6a57b0740a3846d3302b5c588d558bce20c774254aba32933b1273f57185fc",
+        "games_complete_sha256": "af789b1b02cd7edfb27fec6c72d1bb51ecd474e672380b88a0da4fa7de1a90ee",
+        "rows_sha256": "5c6ffbeafbb5fd470a801400e29edd0b574c76edaba66542634ca066eff09754"
+      },
+      "shard-245163600-1200-40000": {
+        "report_sha256": "b315aa03949842a7fde24b54cb9857d83b08fd76ec81db597d25be75cc0f5eda",
+        "games_complete_sha256": "5b182c45bed73ca3b005a9f9b75f5fe73619b07a82bd3b5b432c98404e0927bc",
+        "rows_sha256": "847c557e72adf1c3f1672c9f3a7fe6d8b097f84bb58b6bef1eb5ea74769846be"
+      },
+      "shard-245196000-1200-40000": {
+        "report_sha256": "a2274e73162347f80fc576fd676df29ed5adb16d4a17979c1d7a515d2876499d",
+        "games_complete_sha256": "74e9eb0bb06ed03704c82aacf6edef98ce1b3a9a15babc04c0e8936e5887eb86",
+        "rows_sha256": "62527d8b9eb039ab2c6b5f027487ae843e251f7c3d30dd9c2e44f56f36d4094c"
+      },
+      "shard-245228400-1200-40000": {
+        "report_sha256": "14842595bf7afe917ce18914ae9bb0cec22e34f252d55817f6bbed74ed5cf4ab",
+        "games_complete_sha256": "bb96734f5a8cebb9c03c09add33ccc1bda85a27bec1207f3d0679eb3602631e3",
+        "rows_sha256": "092647373fdd609028607468444e69ddb446087a540807bcac4270e099841f04"
+      },
+      "shard-245260800-1200-40000": {
+        "report_sha256": "9e26eeb80faad06b0ed8b6f98ed8b059ea2c2b6520cb2d7d26c70f42a37a4113",
+        "games_complete_sha256": "c5453a7343645361f6cf6823c5ee462eef29261c0ba1da43a2dd2db455e7e699",
+        "rows_sha256": "b0db6201fb9d314f9062729db983b80465f22816896a0e731099aa89af8540d7"
+      },
+      "shard-245294400-1200-40000": {
+        "report_sha256": "ce0f7583a3e3b59c8f1cd9b8041050336dd2d07410f875f6d4de4a00cf3b3ac4",
+        "games_complete_sha256": "3eafcbca475f065ca14ba83398ff754aea810f8e92da8fe8eab7d8e018fe544d",
+        "rows_sha256": "c6787e4ec5d30e1c59a2a83aa1267f3e9b95efff72628ff982e085317c66523a"
+      }
+    },
+    "known_exclusion_lists": {
+      "kaggle-partial-holdout/tierA-positions.u64": "aa570a3fcead1bb4e840c22bc51b206ea96760f83a545959d202ddbd9791f1cd",
+      "kaggle-partial-holdout/tierB-positions.u64": "0025f1363cdf438bdc59ae8429572ce80eecfb11824d92db676a89f03613bfd8",
+      "gen17-night/day25-crosscloud/claude-1114/available-claude-union-v4.u64": "89c3218445ff398a526dcb8aa38709cfde90a5edb4225bc40ac8f3cc36e3f48f",
+      "gen17-night/static-tech-fresh-20261225/full-path-digests.u64": "5aaf9dca2cea2ec742a07c3b606a3ce9b46a4d7a97c0bc8f7a9f09eb27e567a4"
+    },
+    "known_union_count": 13524635,
+    "missing_exclusions": [
+      "latest Claude actual full path replay",
+      "Kaggle external600/prior15 combined actual receipt",
+      "8 local sealed holdouts",
+      "global cross-cloud join"
+    ],
+    "frozen_sha256": "3965684cec82089594cddef895f8d162e4fb572a92ed8cf98d773097b1196074",
+    "panel_sha256": "857c2613077051b94d49309db1b1d7869c5919bdddc58c5d011927dde0ca215d",
+    "unique_games": 71,
+    "unique_canonical_pairs": 71
+  },
+  "groups": {
+    "castle": {
+      "pairs": 6,
+      "legal_set_changed": 0,
+      "budgets": {
+        "20000": {
+          "common_exact_nonmate": 6,
+          "actual_nodes": 240000,
+          "bestmove_changed": 0,
+          "cp_mae": 0.0,
+          "mean_signed_cp": 0.0,
+          "max_abs_cp": 0,
+          "abs_ge100": 0,
+          "cp_mae_ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "100000": {
+          "common_exact_nonmate": 6,
+          "actual_nodes": 1200000,
+          "bestmove_changed": 1,
+          "cp_mae": 7.666666666666667,
+          "mean_signed_cp": -4.333333333333333,
+          "max_abs_cp": 24,
+          "abs_ge100": 0,
+          "cp_mae_ci": [
+            2.0,
+            15.0
+          ]
+        }
+      }
+    },
+    "ep": {
+      "pairs": 1,
+      "legal_set_changed": 1,
+      "budgets": {
+        "20000": {
+          "common_exact_nonmate": 1,
+          "actual_nodes": 40000,
+          "bestmove_changed": 1,
+          "cp_mae": 10.0,
+          "mean_signed_cp": 10.0,
+          "max_abs_cp": 10,
+          "abs_ge100": 0
+        },
+        "100000": {
+          "common_exact_nonmate": 1,
+          "actual_nodes": 200000,
+          "bestmove_changed": 0,
+          "cp_mae": 36.0,
+          "mean_signed_cp": 36.0,
+          "max_abs_cp": 36,
+          "abs_ge100": 0
+        }
+      }
+    },
+    "reversible": {
+      "pairs": 64,
+      "legal_set_changed": 0,
+      "budgets": {
+        "20000": {
+          "common_exact_nonmate": 64,
+          "actual_nodes": 2560000,
+          "bestmove_changed": 15,
+          "cp_mae": 18.515625,
+          "mean_signed_cp": 6.453125,
+          "max_abs_cp": 362,
+          "abs_ge100": 3,
+          "cp_mae_ci": [
+            8.3125,
+            32.625390625
+          ]
+        },
+        "100000": {
+          "common_exact_nonmate": 63,
+          "actual_nodes": 12800000,
+          "bestmove_changed": 18,
+          "cp_mae": 20.96825396825397,
+          "mean_signed_cp": -5.984126984126984,
+          "max_abs_cp": 185,
+          "abs_ge100": 5,
+          "cp_mae_ci": [
+            11.777380952380954,
+            31.50912698412699
+          ]
+        }
+      }
+    },
+    "all_selected": {
+      "pairs": 71,
+      "legal_set_changed": 1,
+      "budgets": {
+        "20000": {
+          "common_exact_nonmate": 71,
+          "actual_nodes": 2840000,
+          "bestmove_changed": 16,
+          "cp_mae": 16.830985915492956,
+          "mean_signed_cp": 5.957746478873239,
+          "max_abs_cp": 362,
+          "abs_ge100": 3,
+          "cp_mae_ci": [
+            7.563028169014085,
+            29.803873239436626
+          ]
+        },
+        "100000": {
+          "common_exact_nonmate": 70,
+          "actual_nodes": 14200000,
+          "bestmove_changed": 19,
+          "cp_mae": 20.042857142857144,
+          "mean_signed_cp": -5.242857142857143,
+          "max_abs_cp": 185,
+          "abs_ge100": 5,
+          "cp_mae_ci": [
+            11.8,
+            29.78607142857143
+          ]
+        }
+      }
+    }
+  },
+  "actual_searches": 284,
+  "actual_nodes": 17040000,
+  "raw_sha256": "264a39b393ca36297c033f150fb7928eecb15fbf49b8ad596d9dec18aef4cfe5"
+}

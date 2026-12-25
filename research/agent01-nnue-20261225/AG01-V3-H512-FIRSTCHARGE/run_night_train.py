@@ -49,7 +49,7 @@ def main():
  sys.path.insert(0,str(q.trainer.resolve().parent));import nnue_train as nt,nnue_pack as pk
  need(Path(nt.__file__).resolve()==q.trainer.resolve() and Path(pk.__file__).resolve()==q.trainer.resolve().parent/"nnue_pack.py" and sha(Path(pk.__file__))=="26bcb373825c06a922416d7607b8913109126fb4b74288adf60acb6bdef97553","wrong trainer/packer import")
  need(pk.verify_pack(q.pack)["rows"]=={"train":P["full"]["rows"],"validation":P["common_dev"]["rows"]},"pack validation failed")
- sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"e077-storage-guard"))
+ sys.path.insert(0,str(next(d for d in (Path(__file__).resolve().parents[1]/"e077-storage-guard", Path(__file__).resolve().parents[1]/"E077-STORAGE") if d.is_dir())))
  from checkpoint_store import Store
  from torch_adapter import save_full_state
  import torch

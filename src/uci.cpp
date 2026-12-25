@@ -69,7 +69,8 @@ const std::vector<Tunable>& tunables() {
       {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},
       {"TMStopPct", &SearchParams::tm_stop_pct, 50, 20, 100},
       {"TMMtg", &SearchParams::tm_mtg, 30, 10, 60},
-      {"NodeTM", &SearchParams::node_tm, 0, 0, 1}};
+      {"NodeTM", &SearchParams::node_tm, 0, 0, 1},
+      {"WrongBishopRookDraw", &SearchParams::wrong_bishop_rook_draw, 0, 0, 1}};
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {

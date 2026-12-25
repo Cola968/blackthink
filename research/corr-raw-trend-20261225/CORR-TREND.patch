@@ -1,0 +1,37 @@
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -9,6 +9,10 @@
+ #include "see.hpp"
+ 
+ namespace bt {
++#ifndef BT_RESEARCH_RAW_CORR_TREND
++#define BT_RESEARCH_RAW_CORR_TREND 0
++#endif
++static constexpr bool raw_corr_trend=BT_RESEARCH_RAW_CORR_TREND != 0;
+ 
+ std::string format_score(int s) {
+   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
+@@ -501,7 +505,8 @@
+   const bool corr_ok = params.corr_hist && pos_.has_non_pawn_material(WHITE) && pos_.has_non_pawn_material(BLACK);
+   const int raw_eval = in_check ? -VALUE_INF : ev_.evaluate(pos_);
+   const int base_eval = in_check ? -VALUE_INF : raw_eval + (corr_ok ? correction(ply) : 0);
+-  stack_eval_[ply] = base_eval;  // eval history (improving, hindsight) is unaffected by TTEval
++  const int trend_eval = raw_corr_trend ? raw_eval : base_eval;
++  stack_eval_[ply] = trend_eval;  // trend isolates raw eval from learned correction in research mode
+   // TTEval: a non-mate hash score whose bound points beyond the static eval is a better node-value estimate; used for pruning decisions only.
+   int static_eval = base_eval;
+   if (params.tt_eval && tt_hit && !in_check && !has_excl && std::abs(tt_score) < VALUE_MATE_BOUND &&
+@@ -509,11 +514,11 @@
+       (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && tt_score > base_eval) || (e.bound == BOUND_UPPER && tt_score < base_eval)))
+     static_eval = tt_score;
+   if (params.hindsight && !in_check && ply >= 1 && depth >= 2 && prior_red_[ply] >= 2 && stack_eval_[ply - 1] > -VALUE_INF &&
+-      base_eval + stack_eval_[ply - 1] > params.hind_margin)
++      trend_eval + stack_eval_[ply - 1] > params.hind_margin)
+     --depth;  // hindsight: the reduced move left its mover clearly worse off by static evaluation (sum of both sides' evaluations above the margin): the reduction was justified, reduce one ply more
+   // ImprovingFallback: if the node two plies back was in check (no static eval), compare with the node four plies back.
+   const int prev_eval = ply < 2 ? -VALUE_INF : (params.improving_fallback && ply >= 4 && stack_eval_[ply - 2] == -VALUE_INF) ? stack_eval_[ply - 4] : stack_eval_[ply - 2];
+-  const bool improving = !in_check && prev_eval > -VALUE_INF && base_eval > prev_eval;
++  const bool improving = !in_check && prev_eval > -VALUE_INF && trend_eval > prev_eval;
+ 
+   // Compute king pressure lazily, only in a position where a pruning rule
+   // would otherwise cut. Never use as an evaluation or a move prohibition.

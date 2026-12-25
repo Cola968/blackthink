@@ -1,0 +1,24 @@
+{
+  "comparison": "CB",
+  "games": 64,
+  "pairs": 32,
+  "WDL": [
+    19,
+    18,
+    27
+  ],
+  "caps": 0,
+  "actual_nodes": [
+    20206517,
+    20181521
+  ],
+  "overruns": 0,
+  "elo_mid": -43.65778777002721,
+  "censor_pair_bootstrap95": [
+    -100.42240828085703,
+    16.297987076023777
+  ],
+  "panel_sha256": "cf1341f230de1222f4dea477a02dbab5ad6f842cde10f5b7ae0bb11c1eb3ddbc",
+  "pgn_sha256": "b61bcfc31c7226a4d811b988dc5fbef02e5f0d0a527a9fc99e16e0730d232ba8",
+  "scope": "research screen; correlated same openings in both comparisons, no external Elo, no training or Champion claim"
+}

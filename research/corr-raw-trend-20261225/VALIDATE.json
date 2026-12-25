@@ -1,0 +1,16 @@
+{
+  "CA": {
+    "games": 64,
+    "pairs": 32,
+    "legal_plies": 9263,
+    "unique_full_paths": 64,
+    "state_sha256": "101777aac33a085ed3ab8ec2baff51098e7ae7824308bda8f215cb94e45b73c2"
+  },
+  "CB": {
+    "games": 64,
+    "pairs": 32,
+    "legal_plies": 8675,
+    "unique_full_paths": 63,
+    "state_sha256": "5a82e104e6a895c050397f2233833825d269cf7767010aeba6094d814e0b3d51"
+  }
+}

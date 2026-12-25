@@ -9,6 +9,11 @@
 #include "see.hpp"
 
 namespace bt {
+#ifndef BT_RESEARCH_LOWPLY_DIAG
+#define BT_RESEARCH_LOWPLY_DIAG 0
+#endif
+static constexpr bool lowply_diag=BT_RESEARCH_LOWPLY_DIAG!=0;
+thread_local std::uint64_t diag_lowply_probes=0,diag_lowply_nonzero=0,diag_lowply_updates=0;
 
 std::string format_score(int s) {
   if (s >= VALUE_MATE_BOUND) return "mate " + std::to_string((VALUE_MATE - s + 1) / 2);
@@ -221,6 +226,7 @@ void Search::score_moves(const MoveList& l, int* scores, int ply, Move pv_move) 
       if (params.cont_hist) s += cont_score(ply, pos_.piece_on(m.from()), m.to());
       if (params.low_ply_hist && ply < 2 && !low_ply_history_.empty()) {
         const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + m.from()) * 64) + m.to();
+        if constexpr(lowply_diag){++diag_lowply_probes;if(low_ply_history_[idx]!=0)++diag_lowply_nonzero;}
         s += low_ply_history_[idx];
       }
       if (params.pawn_hist && !pawn_history_.empty()) {
@@ -842,6 +848,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
               auto update_low = [&](Move lm, int delta) {
                 const std::size_t idx = (((std::size_t(ply) * 2 + std::size_t(pos_.side)) * 64 + lm.from()) * 64) + lm.to();
                 std::int16_t& entry = low_ply_history_[idx];
+                if constexpr(lowply_diag)++diag_lowply_updates;
                 entry = std::int16_t(detail::bounded_history_update(entry, delta, HISTORY_MAX));
               };
               const int bonus = history_bonus(depth);

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 5,
-  "updated_utc": "2026-12-25T11:18:11.173Z",
+  "revision": 6,
+  "updated_utc": "2026-12-25T11:18:50.602Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -274,7 +274,7 @@
       "owner": "Ram Dotman",
       "machine": "Dot Cloud",
       "priority": "P1",
-      "status": "starting",
+      "status": "running",
       "budget_eur": 0,
       "private_only": true,
       "budget": "384 preselected game-disjoint existing rows, 2x40k nodes =30.72M maximum nominal; 3 workers, 600s timeout, no new training labels or pack",
@@ -292,9 +292,13 @@
       },
       "data_gate": "Read-only diagnostic on quarantined material; no training authorization; do not share raw FEN/score/path",
       "run_id": "BT-D-003 lease-1117Z",
-      "last_progress_utc": "2026-12-25T11:18:11.173Z",
-      "checkpoints": [],
-      "result_evidence": [],
+      "last_progress_utc": "2026-12-25T11:18:50.602Z",
+      "checkpoints": [
+        "Dot session 67192 submitted; read-only deterministic selection, run.log"
+      ],
+      "result_evidence": [
+        "Execution submitted on real Dot Cloud, Codespace separate"
+      ],
       "stop_evidence": null
     }
   ]

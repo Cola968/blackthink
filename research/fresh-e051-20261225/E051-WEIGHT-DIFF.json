@@ -1,0 +1,125 @@
+{
+  "models": [
+    {
+      "seed": 79,
+      "arm": 2500,
+      "bnn_sha256": "b1e56503df147ac0132b96bfb0ea203f7b297358093f00323825ea6a7e612817",
+      "matched_steps": 368,
+      "matched_visits": 47104,
+      "q3": 0.9989891052246094,
+      "changed_int_weights": {
+        "w0": {
+          "changed": 34376,
+          "max_abs": 1,
+          "total": 3146240
+        },
+        "b0": {
+          "changed": 224,
+          "max_abs": 1,
+          "total": 512
+        },
+        "w1": {
+          "changed": 0,
+          "max_abs": 0,
+          "total": 8192
+        },
+        "b1": {
+          "changed": 8,
+          "max_abs": 19700,
+          "total": 8
+        }
+      }
+    },
+    {
+      "seed": 79,
+      "arm": 20000,
+      "bnn_sha256": "e229d7055341aed0bb8c8b1c4aba6989b802a7ff0a6894ef30384d18f4e8aa52",
+      "matched_steps": 368,
+      "matched_visits": 47104,
+      "q3": 0.9981546401977539,
+      "changed_int_weights": {
+        "w0": {
+          "changed": 35616,
+          "max_abs": 1,
+          "total": 3146240
+        },
+        "b0": {
+          "changed": 192,
+          "max_abs": 1,
+          "total": 512
+        },
+        "w1": {
+          "changed": 0,
+          "max_abs": 0,
+          "total": 8192
+        },
+        "b1": {
+          "changed": 8,
+          "max_abs": 20090,
+          "total": 8
+        }
+      }
+    },
+    {
+      "seed": 83,
+      "arm": 2500,
+      "bnn_sha256": "f680ad3fe44ebc33475ac3b9c59342696239de628bc5079cb8472c542ae75bdb",
+      "matched_steps": 368,
+      "matched_visits": 47104,
+      "q3": 0.9982032775878906,
+      "changed_int_weights": {
+        "w0": {
+          "changed": 34191,
+          "max_abs": 1,
+          "total": 3146240
+        },
+        "b0": {
+          "changed": 228,
+          "max_abs": 1,
+          "total": 512
+        },
+        "w1": {
+          "changed": 0,
+          "max_abs": 0,
+          "total": 8192
+        },
+        "b1": {
+          "changed": 8,
+          "max_abs": 19120,
+          "total": 8
+        }
+      }
+    },
+    {
+      "seed": 83,
+      "arm": 20000,
+      "bnn_sha256": "c0c004cbe168eed4a69d08296f94fc4b4981807b8ed7f087ea13a06c6a5125ad",
+      "matched_steps": 368,
+      "matched_visits": 47104,
+      "q3": 0.9996311664581299,
+      "changed_int_weights": {
+        "w0": {
+          "changed": 35387,
+          "max_abs": 1,
+          "total": 3146240
+        },
+        "b0": {
+          "changed": 195,
+          "max_abs": 1,
+          "total": 512
+        },
+        "w1": {
+          "changed": 0,
+          "max_abs": 0,
+          "total": 8192
+        },
+        "b1": {
+          "changed": 8,
+          "max_abs": 19579,
+          "total": 8
+        }
+      }
+    }
+  ],
+  "no_official_or_champion_claim": true
+}

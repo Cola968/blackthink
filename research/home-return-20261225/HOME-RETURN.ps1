@@ -8,6 +8,7 @@ param(
  [string]$OpeningsTsv = '',
  [ValidateRange(1,512)][int]$MaxPairs=64,
  [switch]$Execute,
+ [switch]$IncludeE051,
  [switch]$RunMatch
 )
 $ErrorActionPreference='Stop'
@@ -55,6 +56,21 @@ foreach ($m in $manifest.e050.models) {
  if (-not (CheckFile $path $m.bnn_sha256 $m.name)) {throw 'Restored model SHA failed.'}
  & $Python $smoke $exe $path $m.bnn_sha256
  if ($LASTEXITCODE -ne 0) {throw 'Research model smoke failed.'}
+}
+if ($IncludeE051) {
+ $e051=Join-Path $RepoRoot 'research\fresh-e051-20261225'
+ if (-not (CheckFile (Join-Path $e051 'E051-MODEL-DELTAS.json') $manifest.e051.delta_sha256 'E051 delta manifest')) {throw 'E051 delta missing/mismatched'}
+ if (-not (CheckFile (Join-Path $e051 'restore_e051.py') $manifest.e051.restore_sha256 'E051 restore script')) {throw 'E051 restorer missing/mismatched'}
+ foreach ($m in $manifest.e051.models) {if (-not (CheckFile (Join-Path $e051 $m.delta_file) $m.delta_sha256 $m.delta_file)) {throw 'E051 delta file SHA mismatch'}}
+ $e051out=Join-Path $BuildDir 'research-e051-bnns'
+ & $Python (Join-Path $e051 'restore_e051.py') $Gen13Path $e051out
+ if ($LASTEXITCODE -ne 0) {throw 'Lossless E051 restore failed'}
+ foreach ($m in $manifest.e051.models) {
+  $path=Join-Path $e051out $m.name
+  if (-not (CheckFile $path $m.bnn_sha256 $m.name)) {throw 'E051 restored SHA failed'}
+  & $Python $smoke $exe $path $m.bnn_sha256
+  if ($LASTEXITCODE -ne 0) {throw 'E051 UCI smoke failed'}
+ }
 }
 if ($avgOk) {
  & $Python $smoke $exe $Avg3Path $manifest.avg3.sha256

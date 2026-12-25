@@ -1,0 +1,68 @@
+{
+  "scope": "Delegated actual remotely observed results, not duplicate Dot execution. No new raw project data transfers. Codespaces actual build and UCI not Windows/strength. Kaggle purely generic synthetic QAT/NPZ technical test, not Blackthink BNN format/strength.",
+  "codespaces": {
+    "run_id": "CS-HOME-20261225T1841Z",
+    "host": "codespaces-41ae6c",
+    "observed_shell_pid": 1050,
+    "private_source_commit": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+    "build": "CMake Release -j2 --target blackthink",
+    "binary_sha256": "7d8c4f5df7c8ee6b9e7a16d137ab33e3ecd99c7870a38db9f287c1af855e3219",
+    "actual_restored_model_count": 4,
+    "uci_10k_pass": "5/5 NNUE hidden512 loaded, readyok, legal bestmoves (Gen13 g1f3, four E050 d2d4)",
+    "git_worktree_original_clean": true,
+    "stop_state": "Shutdown verified API18:44:33Z",
+    "net_billing_observed_usd": 0,
+    "usage_may_post_later": true
+  },
+  "kaggle": {
+    "run_id": "KAGGLE-SYNTH-WIDTH-20261225-A",
+    "notebook": "https://www.kaggle.com/code/maxsedel/private-synthetic-h768-h1024-gpu-smoke-20261225?scriptVersionId=388072001",
+    "outputs": "https://www.kaggle.com/code/maxsedel/private-synthetic-h768-h1024-gpu-smoke-20261225/output?scriptVersionId=388072001",
+    "version": 388072001,
+    "pid": 23,
+    "actual_wall_s": 30.5,
+    "torch": "2.11.0+cu130",
+    "devices": [
+      "Tesla T4 dev0",
+      "Tesla T4 dev1"
+    ],
+    "prelaunch_free_gpu": "27h15 of30h",
+    "private": true,
+    "input_data_sources": [],
+    "internet": false,
+    "persisted_output_files": 5,
+    "finished": true,
+    "arms": {
+      "H768": {
+        "steps": 32,
+        "synthetic_rows": 8192,
+        "timed28_s": 0.14662456,
+        "rows_per_s": 48886.76,
+        "peak_MiB": 170.057,
+        "integer_parity": 1.63318e-09,
+        "export_sha256": "6c632a0d09ff577d1bc08faf6531108f9e4936cde5ea2fa24f052918b902f8e6",
+        "checkpoint_sha256": "1b93d55af834e6cfe20f4f26e96f1d16e130c9fead38f975b45f1524aaf96430",
+        "reload": true
+      },
+      "H1024": {
+        "steps": 32,
+        "synthetic_rows": 8192,
+        "timed28_s": 0.18824444,
+        "rows_per_s": 38078.15,
+        "peak_MiB": 226.065,
+        "integer_parity": 1.9518e-09,
+        "export_sha256": "1501306f0142e814220a1c040ac2e9041a89e154b3747f00c251880f88841aa1",
+        "checkpoint_sha256": "85930c732b4aacaf7852ee1549f92bdb855dc9f7e6147929b08b6e8b16071a6e",
+        "reload": true
+      }
+    }
+  },
+  "blocked": {
+    "CircleCI": "current login wall and no active connector; quota/project unverified",
+    "Camber": "login wall",
+    "Datalore": "auto-review blocked navigation because no verified current access/free capacity; no retry",
+    "Lightning/Deepnote/Saturn": "no verified currently accessible permitted free session"
+  },
+  "raw_data_transferred": false,
+  "champion_approved": false
+}

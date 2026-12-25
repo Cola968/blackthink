@@ -1,0 +1,60 @@
+{
+  "scope": "Actual E051 output BNN lossless delta, fixed-width offset:uint32 byte:uint8 records compressed gzip. No model approximation, restore byte-for-byte; never Champion/official claim.",
+  "base_bnn_sha256": "134fc41cd6585f69e22526b54495b3f47343e2b4539fcc48efaaaae1072d2f96",
+  "models": [
+    {
+      "name": "RESEARCH-ONLY-E051-seed79-arm2500-epoch16.bnn",
+      "seed": 79,
+      "arm": 2500,
+      "size_bytes": 6309024,
+      "bnn_sha256": "b1e56503df147ac0132b96bfb0ea203f7b297358093f00323825ea6a7e612817",
+      "delta_file": "RESEARCH-ONLY-E051-seed79-arm2500-epoch16.delta5.gz",
+      "delta_sha256": "38f19adf46cf9e9c07ab0596d21b0574fcfb9ad690a1832c21e2a7e4818fa014",
+      "changed_bytes": 35136,
+      "checkpoint_sha256": "0b8032d9612efd907e09b9048980674928c9979157245538937f66dd4e1d90d8",
+      "matched_steps": 368,
+      "research_only": true
+    },
+    {
+      "name": "RESEARCH-ONLY-E051-seed79-arm20000-epoch16.bnn",
+      "seed": 79,
+      "arm": 20000,
+      "size_bytes": 6309024,
+      "bnn_sha256": "e229d7055341aed0bb8c8b1c4aba6989b802a7ff0a6894ef30384d18f4e8aa52",
+      "delta_file": "RESEARCH-ONLY-E051-seed79-arm20000-epoch16.delta5.gz",
+      "delta_sha256": "2df0688ae07b23c1ec000b897043e66398c45ec21bd527b34ae7669ac358ca73",
+      "changed_bytes": 36349,
+      "checkpoint_sha256": "49644fcc3fec87e01cb3c694b0b0117d740394a318d02d1464a7f4e809a7b2ae",
+      "matched_steps": 368,
+      "research_only": true
+    },
+    {
+      "name": "RESEARCH-ONLY-E051-seed83-arm2500-epoch16.bnn",
+      "seed": 83,
+      "arm": 2500,
+      "size_bytes": 6309024,
+      "bnn_sha256": "f680ad3fe44ebc33475ac3b9c59342696239de628bc5079cb8472c542ae75bdb",
+      "delta_file": "RESEARCH-ONLY-E051-seed83-arm2500-epoch16.delta5.gz",
+      "delta_sha256": "87500a265bcb56c1a6a5c9efa0995ae45d14f41eac370912e66d512077aa78de",
+      "changed_bytes": 34957,
+      "checkpoint_sha256": "ad47c0599a2bd8fd87a05c08164e772b982584c1ac4cf93c6bebec8656b20092",
+      "matched_steps": 368,
+      "research_only": true
+    },
+    {
+      "name": "RESEARCH-ONLY-E051-seed83-arm20000-epoch16.bnn",
+      "seed": 83,
+      "arm": 20000,
+      "size_bytes": 6309024,
+      "bnn_sha256": "c0c004cbe168eed4a69d08296f94fc4b4981807b8ed7f087ea13a06c6a5125ad",
+      "delta_file": "RESEARCH-ONLY-E051-seed83-arm20000-epoch16.delta5.gz",
+      "delta_sha256": "a1045478bcbbd26bc88bb58fe03c95ca052516d05b48a6ac1e4085fbe9649240",
+      "changed_bytes": 36115,
+      "checkpoint_sha256": "81930c034cf2e5e057f52369d08e9cb63b3ef2e73b7dbfbabf4c4821d67abaf3",
+      "matched_steps": 368,
+      "research_only": true
+    }
+  ],
+  "source_result_sha256": "d00b7b3dadadfb29b96f250b39d6964a43350a4f7b03c65a38c44aafab50a0d0",
+  "research_only": true
+}

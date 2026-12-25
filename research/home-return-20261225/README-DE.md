@@ -29,3 +29,7 @@ Der Home-PC bleibt bis zu deiner Rückkehr aus. Das Paket führt **keine GPU-Arb
 ## Reproduzierbarkeit
 
 Alle Belege sind privat im Manifest verlinkbar; E050-Delta/Restorer liegen im selben Branch unter `research/fresh-e050-20261225/`. Genau die SHA-gepinnten Grundlagen und keine unbekannten Modelle benutzen. Die portable `home_return_check.py` dient als unabhängige read-only Dry-Run-Prüfung; lokaler Windows-Test wird vor der Rückkehr ausdrücklich nicht behauptet.
+
+## Optional: E051-Budgetfolge
+
+Die vier E051-Netze stammen ausschließlich aus der separaten autorisierten frischen E050-Forschungsmenge, 16 statt4 Epochen (368 statt92 tatsächliche Steps, LR unverändert 3e-5). Integer-Featureänderungen sind jetzt tatsächlich vorhanden (34.191–35.616 FT-Werte je Modell), Outputmatrix weiterhin unverändert. Q3 bestanden; unabhängige Spielstärkebestätigung steht noch aus. Vier exakt wiederherstellbare BNNs (kompakte gzip-Deltas gegen dasselbe Gen13) und Reports unter `research/fresh-e051-20261225/`. Optional beim bewussten Windows-Smoke `-IncludeE051` ergänzen; **nicht** Standard oder Champion. Die separat bereitgestellten E051-Netze ersetzen AVG3 nicht. Die Remote-Receipts stehen in `REMOTE-RECEIPTS.json`: Codespaces tatsächlicher gepinnter Build/5 UCI, verifiziert gestoppt; Kaggle ausschließlich synthetische dual-T4-H768/H1024-Pipeline-Technik, kein Blackthink-BNN/Elo.

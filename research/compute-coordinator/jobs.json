@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 90,
-  "updated_utc": "2026-12-25T18:22:41.662174+00:00",
+  "revision": 91,
+  "updated_utc": "2026-12-25T18:26:22.497519+00:00",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -2511,6 +2511,59 @@
       "private_only": true,
       "requires_training_release": true,
       "training_release": false
+    },
+    {
+      "id": "BT-E-049",
+      "task": "Actual CPU CLI synthetic trainer/optimizer resume/export Q3 compatibility",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "scope": "random synthetic 128/64 legal software-test fixtures, no project data or weights; actual pinned trainer/export and engine, two steps/resume, synthetic artifact only"
+      },
+      "budget": "0 EUR existing CPU",
+      "budget_eur": 0,
+      "data_gate": "Software test only no project training",
+      "run_id": "DOT-E049-SYNTHETIC-20261225T1823Z",
+      "last_progress_utc": "2026-12-25T18:26:22.497519+00:00",
+      "checkpoints": [
+        "Actual session68134 exit0, trainer pinned V10 scripts, 2 CPU steps/real optimizer resume, Q3 max0.98414397cp,16/16 engine parity; synthetic-only BNN not candidate."
+      ],
+      "result_evidence": [
+        "1f61a3f821ba7a7fa325d5af7745dcec8f72bee1 6/6 exact",
+        "receiptSHA73c5cba3655c1abf237b6255a6c01481703fb9f47720e01b79e8d6144560cad1"
+      ],
+      "stop_evidence": "Actual synthetic CLI exit0; no project data/weights used.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-050",
+      "task": "Owner expressly requested independent fresh-data NNUE research pilot: new game production and paired control/20k teacher, independent gate then matched H512",
+      "owner": "Ram",
+      "machine": "Dot Cloud",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "owner_instruction": "#8073358449",
+        "completely_new_seed_namespace": "2600150000-2600153599",
+        "data": "3600 new game attempts, pinned Gen13 noteacher gameplay 2500 every ply, fresh scout20k and true complete legal histories; filter known available 19.59M digest + local prior + fresh new panel; one game split, <=4 rows/game <=? ply separation12, exact matched fresh 2500 and20000 labels only after data freeze, WDL0",
+        "panel": "fresh E050 128 node and256 independent time pairs, distinct E048, 1152 suffix keys all unique, 0 known, actual plans pinned",
+        "gate": "New explicitly authorized fresh data isolated research contract and actual independent audit required before optimizer, unknown historical overlap explicit, no V10/production/Champion gate change. E045 and normbig remain separately blocked."
+      },
+      "budget": "0 EUR existing Dot Cloud 6 CPU workers",
+      "budget_eur": 0,
+      "data_gate": "Fresh generation permitted, training only upon actual new-data contract audit PASS; no old data or raw transfers, no official/Champion claim",
+      "run_id": "DOT-E050-FRESH-20261225T1824Z",
+      "last_progress_utc": "2026-12-25T18:26:22.497519+00:00",
+      "checkpoints": [
+        "Owner #8073358449 expressly requests distinct fresh pilot. Panel session78803 exit0 128+256 starts, 1152 suffix unique, 0 known hits/19,589,882 digests/366806 prior keys. Node SHA6c535e... timed52c2ed... E050 data session95103 actually started."
+      ],
+      "result_evidence": [
+        "#8073379287"
+      ],
+      "stop_evidence": null,
+      "private_only": true
     }
   ]
 }

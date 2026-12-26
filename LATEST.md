@@ -6,7 +6,7 @@ This file is the entry point for the newest measurements. The results are NOT on
 
 - Report: branch claude/research-nnue-20261223, docs/research/GEN17-MORGENBERICHT-20261226.md. No candidate confirmed stronger; Gen13 and MAX-A2 remain the reference.
 - LmrCutoffCnt NOT confirmed at 10+0.1 (+2.0 [-5.7, +9.8], 1200 pairs).
-- LmrTTNoisy passed the 30k-node screen (+10.1 [+1.9, +18.3]); time-control confirmation running. NodeTM end test running (2300 of 3850 pairs at 09:06 CET).
+- LmrTTNoisy passed the 30k-node screen (+10.1 [+1.9, +18.3]) but was NOT confirmed at 10+0.1 (+5.1 [-2.5, +12.6], 1200 pairs). NodeTM end test running (2300 of 3850 pairs at 09:06 CET).
 
 ## 2026-12-25 GEN17 (branch claude/research-nnue-20261223, docs/research/GEN17-MORGENBERICHT-20261225.md)
 

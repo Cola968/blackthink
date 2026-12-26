@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 170,
-  "updated_utc": "2026-12-26T00:53:53.770Z",
+  "revision": 171,
+  "updated_utc": "2026-12-26T01:31:40.686Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4935,7 +4935,7 @@
       "owner": "Ram/BT-AG04/BT-AG05/BT-AG07",
       "machine": "Dot Cloud exclusive 4 fixed CPU cores",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "reports": 207,
         "remaining_chunks": 51,
@@ -4963,10 +4963,46 @@
       "budget_eur": 0,
       "data_gate": "After E126 dual terminal first4, exact next51 immutable chunks, each compact source/worker legal proof and separate independent terminal. Generic producer/verifier and safe root wave controller independent review, resource bound one exclusive job. ≤4 CPU only if memory/storage/pregrant exact; stop first fault, no skip or alias dedupe, no source/train/global/candidate.",
       "run_id": "E104_GEN17_REALIZED_SCOUT_V2_CLASS_REMAINING51",
-      "last_progress_utc": "2026-12-26T00:53:53.770Z",
+      "last_progress_utc": "2026-12-26T01:31:40.686Z",
       "checkpoints": [
         "Full exact metadata inventory AG04 207 reports/1542 workers/2577 refs, zero raw bodies. Generic producer candidate fe659aca… code-only, independent verifier/controller pending. Observed first4 actual dual168s; 51 remaining × first4 extrapolation ~2.38 CPU-h, not actual allocation/throughput.",
         "Exact AG04 review963d3e72dfbffdc96e97992cfe3c276fe86a1e9b52a0336512a38abe555d2ffa, independent actual synth3/3 controller+7/7 wave, exact predecessor and typed schema checks. Root actual auth dabf92f5a707d6a19d2a6a1c492de6df06711b6410763b0d8a02f24954c122cc issued00:52:23Z expiry02:52:23Z, durable START SHAec65181ce2a6615c54ea922f229b45d043cbc12153139f5b56f7a550da3813ed PID27/outer PGID26, actual four first child leases created. Root actual session66639, fixed51 remaining chunks, waves4+independent4, stop first fault all, no skip/restart, 32MiB combined/2MiB ancillary cap, floor+64MiB current/free guards, pre-spawn≥3GiB/live≥1GiB. No measured parallel throughput yet. #8080610243"
+      ],
+      "result_evidence": [
+        "Actual outer EXIT0 session66639, root terminal SHA c779bdd89b8bbdcac3865cd44396e6935d44b3fc6ed700887c60a8eedaf9bc33; independent metadata aggregate --require-terminal actual EXIT0 confirms 207/207 shards, 51 new dual pairs plus E126 first4, 13 waves, 247920 attempts,87559 admitted,160361 rejected opening-only,83504 completed path,4055 unresolved,2451941 terminal sample rows,1794831 retained linked,63773 exclusion linked. Chain18319b534e78b17ab9195c0b3a3b322d9815429b07c6c00ddda81d654229b870; witness46ab592747e621578ea81076db1fdad0393b7b917682ded21b87f547e0b2b437. 16113650 legal worker path plies and 13055379 complete duplicate legal plies separately, teacher-game disagreements958366 historical not recomputed."
+      ],
+      "stop_evidence": "Outer actual exit0 and durable terminal exact; this scope only, no global historical clearance, no prior holdout recompute, no source/labels/train.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-129",
+      "task": "Class10 distinct first4 realized scout legal proof",
+      "owner": "Ram/BT-AG04/BT-AG07",
+      "machine": "Dot Cloud CPU0 exclusive one thread",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "plan_sha256": "cbd55dfcd61fd04c42987c7f1736a6e2a7c8042b89785ce10ef5297570847389",
+        "chunk_sha256": "b56412a4bd79028cc984265c90c557cb5df6ab02e956e6640b28a33d0d985bbe",
+        "producer_sha256": "af63ded52e7ed0d11ed36c6c04da0517319e5ce21e98363f761947d3ddb91668",
+        "verifier_sha256": "88f0bfa71f72f376ccd68f61eeb71162257f9298262a9df8e05eddcd2ab88e31",
+        "expected_shards": 4,
+        "attempts": 4800,
+        "accepted": 1685,
+        "rejected": 3115,
+        "complete": 1591,
+        "unresolved": 94,
+        "retained": 33140,
+        "excluded": 1640,
+        "max_child_wall_seconds": 900
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate exact class10 source namespace, first4 chunk0 only, producer then independently verified actual terminal. No source/labels/training/global clearance.",
+      "run_id": "E129_CLASS10_FIRST4",
+      "last_progress_utc": "2026-12-26T01:31:40.686Z",
+      "checkpoints": [
+        "Root actual producer separate current lease SHA2f48b54ffa5769658ee6b0eddedc45428860d14e26045a29cc4753dce4c03fed, actual session5762 started after E128 terminal. Independent requires actual producer exit0."
       ],
       "result_evidence": [],
       "stop_evidence": null,

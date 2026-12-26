@@ -27,6 +27,16 @@ class Test(unittest.TestCase):
   with tempfile.TemporaryDirectory()as tmp:
    f,x,m=self.make(tmp,[('raw/jobs.json',b'a'),('RAW/JOBS.JSON',b'b')])
    with self.assertRaises(ValueError):p.central_only(f,x,lambda:None,m)
+ def test_control_name_block(self):
+  with tempfile.TemporaryDirectory()as tmp:
+   f,x,m=self.make(tmp,[('raw/invalid'+chr(1)+'.txt',b'x')])
+   with self.assertRaises(ValueError):p.central_only(f,x,lambda:None,m)
+ def test_duplicate_local_offsets(self):
+  with tempfile.TemporaryDirectory()as tmp:
+   f,x,m=self.make(tmp,[('raw/a',b'x'),('raw/b',b'y')]);data=bytearray(f.read_bytes());off=p.EOCD.unpack(data[-22:])[-2]
+   first=p.CD.unpack_from(data,off);second=off+p.CD.size+first[10]+first[11]+first[12]
+   struct.pack_into('<I',data,second+42,first[-1]);f.write_bytes(data);a=f.stat();x=dict(dev=a.st_dev,inode=a.st_ino,mode=a.st_mode,bytes=a.st_size,mtime_ns=a.st_mtime_ns,ctime_ns=a.st_ctime_ns)
+   with self.assertRaises(ValueError):p.central_only(f,x,lambda:None,m)
  def test_full_stat_drift(self):
   with tempfile.TemporaryDirectory()as tmp:
    f,x,m=self.make(tmp,[('raw/jobs.json',b'a')]);x['mtime_ns']-=1

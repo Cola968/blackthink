@@ -26,13 +26,13 @@ def pth(root,rel):
  f=root/rel;need(f.resolve()==f and f.is_file()and not f.is_symlink(),'regular immutable path')
  return f
 def stamp(st):return(st.st_dev,st.st_ino,st.st_mode,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
-def safe_member(n):return type(n)is str and n and not n.startswith(('/','\\'))and '\\' not in n and P(n).as_posix()==n and all(x not in ('','.','..')for x in n.split('/'))and not any(x.lower().endswith(('.zip','.tar','.tgz','.gz','.7z','.xz','.zst'))for x in n.split('/'))
+def safe_member(n):return type(n)is str and n and not n.startswith(('/','\\'))and '\\' not in n and P(n).as_posix()==n and all(x not in ('','.','..')for x in n.split('/'))and not any(ord(c)<32 or ord(c)==127 for c in n)and not any(x.lower().endswith(('.zip','.tar','.tgz','.gz','.7z','.xz','.zst'))for x in n.split('/'))
 def central_only(f,expected,guard,meter=None):
  """Read exactly 22-byte EOCD and its bounded central directory. No member/local headers or data."""
  guard();a=f.stat();x=(expected['dev'],expected['inode'],expected['mode'],expected['bytes'],expected['mtime_ns'],expected['ctime_ns']);need(stamp(a)==x and stat.S_ISREG(a.st_mode)and a.st_size>=EOCD.size,'B3 full stat identity drift')
  if meter is not None:meter['attempted'].append(str(f))
  fd=os.open(f,os.O_RDONLY|os.O_NOFOLLOW)
- with os.fdopen(fd,'rb')as stream:
+ with os.fdopen(fd,'rb',buffering=0)as stream:
   need(stamp(os.fstat(stream.fileno()))==x,'archive fd identity')
   stream.seek(a.st_size-EOCD.size);tail=stream.read(EOCD.size)
   if meter is not None:meter['bytes']+=len(tail)
@@ -43,15 +43,15 @@ def central_only(f,expected,guard,meter=None):
   if meter is not None:meter['bytes']+=len(central)
   need(len(central)==cd_size and stamp(os.fstat(stream.fileno()))==x,'central bytes or fd identity drift')
  need(stamp(f.stat())==x,'archive postread stat drift')
- pos=0;rows=[]
+ pos=0;rows=[];offsets=set()
  while pos<len(central):
   guard();need(pos+CD.size<=len(central),'central record truncation')
   fields=CD.unpack_from(central,pos);sig,made,needed,flags,method,mt,md,crc,cs,us,nl,el,cl,disk_start,ia,ea,offset=fields
   end=pos+CD.size+nl+el+cl
-  need(sig==b'PK\x01\x02'and end<=len(central)and 0<nl<=1024 and el==cl==disk_start==0 and flags==0 and method==8 and offset<cd_offset and cs<=cd_offset and us<=16*2**20,'safe typed central record only; unknown ZIP feature BLOCK')
+  need(sig==b'PK\x01\x02'and end<=len(central)and 0<nl<=1024 and el==cl==disk_start==0 and flags==0 and method==8 and offset<cd_offset and offset not in offsets and offset+30+nl+cs<=cd_offset and cs<=cd_offset and us<=16*2**20,'safe typed central record only; unknown ZIP feature BLOCK')
   name=central[pos+CD.size:pos+CD.size+nl].decode('ascii','strict');typ=stat.S_IFMT(ea>>16)
   need(safe_member(name)and typ in (0,stat.S_IFREG)and not name.endswith('/'),'unsafe/nested/nonregular member BLOCK')
-  rows.append(dict(name=name,size=us,compressed=cs,crc=crc,method=method,flag_bits=flags,external_attr=ea,create_system=made>>8,is_dir=False));pos=end
+  offsets.add(offset);rows.append(dict(name=name,size=us,compressed=cs,crc=crc,method=method,flag_bits=flags,external_attr=ea,create_system=made>>8,is_dir=False));pos=end
  need(pos==len(central)and len(rows)==count==len({r['name']for r in rows})==len({r['name'].casefold()for r in rows}),'central exact count/duplicate member')
  if meter is not None:meter['parsed'].append(str(f));meter['entries']+=len(rows)
  return rows,EOCD.size+len(central),x
@@ -67,7 +67,7 @@ def load(root,folder,name,h):
  f=pth(root,str((folder/name).relative_to(root)));b=f.read_bytes();need(sha(b)==h,'exact metadata pin '+name);return read_json(b)
 def plan_group(root,grp,entry,old,b3stats,source,guard,meter):
  name=grp['representative'];stem=P(name).stem.removeprefix('GEN17-Independent-');base='gen17-night/'+stem
- rpath=base+'/REPORT.json';rv=old[rpath];rep=pth(root,rpath).read_bytes();need(len(rep)==rv['bytes']and sha(rep)==rv['sha256']==entry['report_source_sha256'],'exact independently hashed report');q=read_json(rep)
+ rpath=base+'/REPORT.json';rv=old[rpath];rep=pth(root,rpath).read_bytes();need(len(rep)==rv['bytes']and sha(rep)==rv['sha256']==entry['report_source_sha256'],'exact independently hashed report');q=read_json(rep);need(q.get('training_authorized')is False,'prior report no training authorization')
  mm=None;read_bytes=0;checks=[]
  for k in grp['paths']:
   rows,n,st=central_only(pth(root,k),b3stats[k],guard,meter);read_bytes+=n;checks.append((k,st));need(mm is None or rows==mm,'same container SHA copies central metadata mismatch');mm=rows
@@ -84,7 +84,7 @@ def plan_group(root,grp,entry,old,b3stats,source,guard,meter):
     need(x['size']==0 and q['files'][n[4:]]==sha(b''),'nonempty stderr needs independent typed proof; BLOCK')
     x.update(proposed_role='EMPTY_TELEMETRY_SUPPORT',expected_sha256=sha(b''),verified_local_ref=None)
    else:
-    v=old[k];need(v['independent_exact_file_digest_equality']is True and v['bytes']==x['size'],'exact independently verified local raw ref')
+    v=old[k];need(v['independent_exact_file_digest_equality']is True and v['bytes']==x['size']and (n=='raw/REPORT.json'or q['files'][n[4:]]==v['sha256']),'exact independently verified local raw ref and report digest equality')
     x.update(proposed_role='EXACT_LOCAL_BYTE_ALIAS_PENDING_MEMBER_HASH',expected_sha256=v['sha256'],verified_local_ref={j:v[j]for j in ('path','sha256','bytes')},underlying_role=v['proposed_role'])
   elif n in static:
    v=static[n];need(v['bytes']==x['size'],'exact static metadata member size')
@@ -106,6 +106,22 @@ def estimate(groups):
    row=dict(name=m['name'],sha256='f'*64,bytes=m['size'],role='INDEPENDENTLY_STATIC_REVIEWED_NONPATH_METADATA_BYTE_ALIAS',expected_ref=m.get('verified_local_ref'),static_metadata_ref=m.get('static_metadata_ref'))
    rows+=len(canon(row))+len(canon(dict(name=m['name'],reason='x'*256)))+8
  return rows+16384,16384
+def prior_zip_receipts(root,folder):
+ pins={'E113-ZIP1-ACTUAL.json':'00f3b8a71d78ff475767b2395cbc8eaf5512055f0a801b73362dce4eb868160b','E113-ZIP1-AG07-ACTUAL.json':'ed6190baaf4c982c8d2dce5799fd648fb972bbc8d68062e66a115e3d52143ca8','E114-ZIP-BATCH2-ACTUAL.json':'ea4cf517b00e4f624cfbdc46946eb4c17b0ff81e7c9c906a446a9d2f637f848c','E114-ZIP-BATCH2-AG07-ACTUAL.json':'7472a9615059b4faa0003ab52eaa96d1b3583a5f4299105b3e77671a1e76005e'}
+ docs={k:load(root,folder,k,h)for k,h in pins.items()}
+ for n in ('E113-ZIP1-EXIT.txt','E113-ZIP1-AG07-EXIT.txt','E114-ZIP-BATCH2-EXIT.txt','E114-ZIP-BATCH2-AG07-EXIT.txt'):
+  need(pth(root,str((folder/n).relative_to(root))).read_text().strip()=='0','prior actual ZIP producer/independent terminal exit')
+ p=docs['E113-ZIP1-ACTUAL.json'];i=docs['E113-ZIP1-AG07-ACTUAL.json']
+ need(p['schema']=='AG05_ZIP_MEMBER_PROOF_RECEIPT_V1'and p['status']=='SCOPED_MEMBER_PROOF_REVIEW_PENDING'and p['all_members_exact_classified']is True and not p['unresolved'] and i['schema']=='AG07_ZIP_MEMBER_TERMINAL_INDEPENDENT_V1'and i['bindings']['producer_receipt_sha256']==pins['E113-ZIP1-ACTUAL.json'] and i['exact_member_row_equality']is True and i['member_rows_sha256']==p['member_rows_sha256']==sha(canon(p['member_rows'])) and i['actual_legal_replay']is False and i['no_alias_dedupe_authorized']is True and i['all_container_path_refs_retained']==p['all_container_path_refs_retained'],'exact earlier ZIP1 actual receipt pair')
+ p2=docs['E114-ZIP-BATCH2-ACTUAL.json'];i2=docs['E114-ZIP-BATCH2-AG07-ACTUAL.json']
+ need(p2['schema']=='AG05_ZIP_BATCH2_MEMBER_PROOF_RECEIPT_V1'and p2['status']=='SCOPED_BATCH_MEMBER_PROOF_REVIEW_PENDING'and p2['all_members_exact_classified']is True and p2['unresolved_count']==0 and i2['bindings']['producer_receipt_sha256']==pins['E114-ZIP-BATCH2-ACTUAL.json'] and i2['exact_member_row_equality']is True and i2['groups_sha256']==p2['groups_sha256']==sha(canon(p2['groups']))and i2['actual_legal_replay']is False and i2['no_alias_dedupe_authorized']is True and p2['group_count']==i2['group_count']==8,'exact earlier ZIP2 actual receipt pair')
+ paths=set(p['all_container_path_refs_retained']);need(len(paths)==3,'ZIP1 refs')
+ for z in p2['groups']:
+  need(not(paths&set(z['all_container_path_refs_retained']))and z['all_members_exact_classified']is True,'earlier group overlap')
+  paths.update(z['all_container_path_refs_retained'])
+ need(len(paths)==20,'exact earlier nine groups container path refs')
+ return paths,sum((folder/n).stat().st_size for n in pins)
+
 def main():
  a=argparse.ArgumentParser();a.add_argument('--root',required=True);a.add_argument('--request',required=True);a.add_argument('--independent-review',required=True);a.add_argument('--lease',required=True);a.add_argument('--out',required=True);x=a.parse_args();root=P(x.root).resolve()
  reqf=pth(root,x.request);raw=reqf.read_bytes();need(sha(raw)==REQUEST_SHA,'exact fixed central request');req=read_json(raw);need(req['schema']=='AG05_ZIP_SEQUENCE_CENTRAL_PREFLIGHT_REQUEST_V1'and req['member_payload_read_authorized']is False and req['group_count']==423 and req['container_path_count']==848,'exact scope')
@@ -116,6 +132,7 @@ def main():
  out=root/x.out;need(out.parent.resolve()==out.parent and out.parent==reqf.parent and not out.exists(),'fresh exact receipt output')
  sv=os.statvfs(out.parent);need(sv.f_bavail*sv.f_frsize>=3017867264+64*2**20+8*2**20,'preserve future source/storage floor')
  folder=reqf.parent;schedule=load(root,folder,'ZIP-REMAINING-CANDIDATE-SEQUENCE-DRAFT.json',SCHEDULE_SHA);groups=load(root,folder,'ARCHIVE-CONTAINER-BYTE-ALIAS-GROUPS.json',GROUP_SHA);prior=load(root,folder,'OUTER-B1-B5-INTEGRATED-LEDGER.json',PRIOR_SHA);b3=load(root,folder,'HASH-B3-PLAN.json',B3_PLAN_SHA)
+ past_paths,previous_receipts=prior_zip_receipts(root,folder)
  old={z['path']:z for z in prior['files']};b3stats={z['path']:z for z in b3['files']};gm={z['representative']:z for z in groups['groups']}
  source={}
  for f in sorted(list((root/'gen17-night').glob('produce*.py'))+list((root/'gen17-night').glob('selfplay*.cpp'))+[root/'gen17-recovery/selfplay_gen17.cpp']):
@@ -126,7 +143,7 @@ def main():
  for batch in schedule['batches']:
   pp=[]
   for entry in batch['groups']:
-   guard();grp=gm[entry['representative']];need(not(set(grp['paths'])&allpaths),'duplicate container path scope');allpaths.update(grp['paths'])
+   guard();grp=gm[entry['representative']];need(not(set(grp['paths'])&(allpaths|past_paths)),'duplicate or previously proven container path scope');allpaths.update(grp['paths'])
    try:
     r=plan_group(root,grp,entry,old,b3stats,source,guard,meter);pp.append(r)
    except (ValueError,KeyError,OSError)as e:
@@ -139,14 +156,23 @@ def main():
  for k in sorted(allpaths):
   guard();z=b3stats[k];need(stamp(pth(root,k).stat())==(z['dev'],z['inode'],z['mode'],z['bytes'],z['mtime_ns'],z['ctime_ns']),'terminal all-copy archive identity drift')
  if not blocked:need(len(meter['attempted'])==len(meter['parsed'])==848 and meter['entries']==20096 and sum(g['member_count']for b in results for g in b['groups'])==10023,'exact all representative/copy central entry coverage')
- previous_receipts=sum((folder/n).stat().st_size for n in ('E113-ZIP1-ACTUAL.json','E113-ZIP1-AG07-ACTUAL.json','E114-ZIP-BATCH2-ACTUAL.json','E114-ZIP-BATCH2-AG07-ACTUAL.json'))
- receipt=dict(schema='AG05_ZIP_SEQUENCE_CENTRAL_PREFLIGHT_RECEIPT_V1',source_run=RUN,scope_id=SCOPE,status='CENTRAL_PREFLIGHT_REVIEW_PENDING'if not blocked else'CENTRAL_PREFLIGHT_BLOCK',bindings=binding,root_lease_sha256=sha(lr),group_count=423,container_path_count=848,actual_central_metadata_bytes_read=meter['bytes'],actual_central_paths_attempted=len(meter['attempted']),actual_central_paths_parsed=len(meter['parsed']),actual_all_copy_central_entries_parsed=meter['entries'],unparsed_container_paths=sorted(set(allpaths)-{str(P(a).relative_to(root))for a in meter['parsed']}),member_payload_bytes_read=0,actual_member_decode=False,batches=results,batches_sha256=sha(canon(results)),blocked_groups=blocked,estimated_future_all_batch_receipts_upper_bytes=est_total,previous_actual_archive_receipt_bytes=previous_receipts,max_combined_archive_receipt_bytes=16*2**20,all_prior_coverage_complete=False,global_historical_clearance=False,no_source=True,no_labels=True,no_training=True,wall_seconds=time.monotonic()-start)
+ need(prior_zip_receipts(root,folder)==(past_paths,previous_receipts),'previous actual ZIP terminal drift')
+ receipt=dict(schema='AG05_ZIP_SEQUENCE_CENTRAL_PREFLIGHT_RECEIPT_V1',source_run=RUN,scope_id=SCOPE,status='CENTRAL_PREFLIGHT_REVIEW_PENDING'if not blocked else'CENTRAL_PREFLIGHT_BLOCK',bindings=binding,root_lease_sha256=sha(lr),group_count=423,container_path_count=848,actual_central_metadata_bytes_read=meter['bytes'],actual_central_paths_attempted=len(meter['attempted']),actual_central_paths_parsed=len(meter['parsed']),actual_all_copy_central_entries_parsed=meter['entries'],unparsed_container_paths=sorted(set(allpaths)-{str(P(a).relative_to(root))for a in meter['parsed']}),member_payload_bytes_read=0,actual_member_decode=False,batches=results,batches_sha256=sha(canon(results)),blocked_groups=blocked,estimated_future_all_batch_receipts_upper_bytes=est_total,previous_actual_archive_receipt_bytes=previous_receipts,max_combined_archive_receipt_bytes=16*2**20,max_independent_central_receipt_bytes=65536,all_prior_coverage_complete=False,global_historical_clearance=False,no_source=True,no_labels=True,no_training=True,wall_seconds=time.monotonic()-start)
  payload=canon(receipt);need(len(payload)<=8*2**20,'preflight receipt cap')
- if len(payload)+est_total+previous_receipts>16*2**20:
+ if len(payload)+est_total+previous_receipts+65536>16*2**20:
   receipt['status']='CENTRAL_PREFLIGHT_BLOCK';receipt['blocked_groups'].append(dict(scope_id='combined_receipt_budget',status='CENTRAL_RECEIPT_BUDGET_BLOCK',reason='estimated archive proof receipts exceed combined16MiB cap'));payload=canon(receipt)
  guard();need(len(payload)<=8*2**20,'final preflight receipt cap')
  with out.open('xb')as f:f.write(payload);f.flush();os.fsync(f.fileno())
- need(out.read_bytes()==payload,'receipt readback');guard();print(json.dumps(dict(receipt_sha256=sha(payload),status=receipt['status'],groups=423,paths=848,blocked=len(receipt['blocked_groups']),central_bytes=meter['bytes'],receipt_bytes=len(payload),future_receipts_upper=est_total,wall_s=receipt['wall_seconds'])))
+ need(out.read_bytes()==payload,'receipt readback')
+ for k in sorted(allpaths):
+  guard();z=b3stats[k];need(stamp(pth(root,k).stat())==(z['dev'],z['inode'],z['mode'],z['bytes'],z['mtime_ns'],z['ctime_ns']),'late terminal all-copy identity drift')
+ for z in results:
+  for grp in z['groups']:
+   if grp.get('status')!='CENTRAL_TYPED_MEMBER_PROPOSAL_REVIEW_PENDING':continue
+   for ref in [grp['report_ref']]+list(grp['static_member_refs'].values()):
+    guard();f=pth(root,ref['path']);v=f.read_bytes();need(len(v)==ref['bytes']and sha(v)==ref['sha256'],'late report/static source evidence drift')
+ for n,h in (('ZIP-REMAINING-CANDIDATE-SEQUENCE-DRAFT.json',SCHEDULE_SHA),('ARCHIVE-CONTAINER-BYTE-ALIAS-GROUPS.json',GROUP_SHA),('OUTER-B1-B5-INTEGRATED-LEDGER.json',PRIOR_SHA),('HASH-B3-PLAN.json',B3_PLAN_SHA)):need(sha((folder/n).read_bytes())==h,'late central metadata pin drift')
+ need(prior_zip_receipts(root,folder)==(past_paths,previous_receipts)and pth(root,x.request).read_bytes()==raw and pth(root,x.independent_review).read_bytes()==review_raw and pth(root,x.lease).read_bytes()==lr,'late exact root/review/prior receipt drift');guard();print(json.dumps(dict(receipt_sha256=sha(payload),status=receipt['status'],groups=423,paths=848,blocked=len(receipt['blocked_groups']),central_bytes=meter['bytes'],receipt_bytes=len(payload),future_receipts_upper=est_total,wall_s=receipt['wall_seconds'])))
  if receipt['status']=='CENTRAL_PREFLIGHT_BLOCK':raise SystemExit(2)
 if __name__=='__main__':main()
 

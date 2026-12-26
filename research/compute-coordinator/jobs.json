@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 171,
-  "updated_utc": "2026-12-26T01:31:40.686Z",
+  "revision": 172,
+  "updated_utc": "2026-12-26T01:36:00.856Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4980,7 +4980,7 @@
       "owner": "Ram/BT-AG04/BT-AG07",
       "machine": "Dot Cloud CPU0 exclusive one thread",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "plan_sha256": "cbd55dfcd61fd04c42987c7f1736a6e2a7c8042b89785ce10ef5297570847389",
         "chunk_sha256": "b56412a4bd79028cc984265c90c557cb5df6ab02e956e6640b28a33d0d985bbe",
@@ -5000,9 +5000,54 @@
       "budget_eur": 0,
       "data_gate": "Separate exact class10 source namespace, first4 chunk0 only, producer then independently verified actual terminal. No source/labels/training/global clearance.",
       "run_id": "E129_CLASS10_FIRST4",
-      "last_progress_utc": "2026-12-26T01:31:40.686Z",
+      "last_progress_utc": "2026-12-26T01:36:00.856Z",
       "checkpoints": [
         "Root actual producer separate current lease SHA2f48b54ffa5769658ee6b0eddedc45428860d14e26045a29cc4753dce4c03fed, actual session5762 started after E128 terminal. Independent requires actual producer exit0."
+      ],
+      "result_evidence": [
+        "Actual sessions5762/68487 EXIT0; producer5a7601d6f46a0a67f10c12a723537e277334c0c118f1494977d2a1780f08d736, independent0e002985806be1bb5bef58d35ea1e06e9cfb173334843cca74f31790735a2100, shards2cd31ac86926fce315616ee5c50b8d004ef0f57c52400c081f01f86ad55c7332; exact20 metrics, 4800 attempts/1685 admits/3115 reject/1591 complete/94 unresolved/30 workers, 309247 worker plies and245232 duplicate complete plies,46028 terminal samples,33140 retained1640 excluded. Producer125.57s independent36.228s. AG04 descriptor6b77a5a974e9d091012feb023e70429553ccfb457e86dfc56934eae4459c4035 static reviewd14db6608fe0133b2c9cdf40f787771a8e7ffb741f3a42ffcaa0562878c8d2c0 independently checked by AG07, private exact archive83a8a18bafab5488bdd98de70abc338336c2feff 10/10 readback; own AG07 af00f9c9254bbe7d0d1e64228ece3ca82f97dc46."
+      ],
+      "stop_evidence": "Actual both EXIT0, distinct exact source cohort first4 only, no global/holdout/source/labels/training. E130 separate lease.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-130",
+      "task": "Class10 all164 realized scout raw proof remaining40 fixed chunks",
+      "owner": "Ram/BT-AG04/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud exclusive 4 fixed CPU cores",
+      "priority": "P0",
+      "status": "running",
+      "config": {
+        "reports": 164,
+        "remaining_chunks": 40,
+        "full_attempts": 196800,
+        "accepted": 69472,
+        "rejected": 127328,
+        "complete": 66276,
+        "unresolved": 3196,
+        "full_manifest_sha256": "cbd55dfcd61fd04c42987c7f1736a6e2a7c8042b89785ce10ef5297570847389",
+        "full_refs": 1986,
+        "full_raw_bytes": 989911334,
+        "producer_sha256": "384c0f710b81b668e822db3a5a2df77ca283fcbbc433afaa2809e2263cc02fbb",
+        "verifier_sha256": "564dcda718362ef36dbcca518c2e6e4106da846dfe6d17ddd0f3309bea6c5802",
+        "controller_sha256": "4b17ed366ff9659ee748c64c68180cd5da08cb406816bd55ec5a7bc91219b578",
+        "max_outer_wall_seconds": 7200,
+        "max_child_wall_seconds": 900,
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "min_initial_free_bytes": 3110666240
+      },
+      "budget": "0 EUR existing authorized free, 4 CPU exclusive max120min",
+      "budget_eur": 0,
+      "data_gate": "Separate exact class10 seed namespace; E129 actual dual terminal and exact six-ref descriptor, independent static lease review, no class9 proof assumed; remaining40 immutable fixed chunks, producer/independent phases <=4 child, strict floor+64MiB+future receipts memory and runtime, stop first fault all, no restart/skip/alias dedupe/global/source/train.",
+      "run_id": "E130_CLASS10_REMAINING40",
+      "last_progress_utc": "2026-12-26T01:36:00.856Z",
+      "checkpoints": [
+        "Root actual grant SHAad41164f776bd1f71ad6d3c8f42de92eea8ff6a69933ca4414799dc26a96606e, START SHA31ec2cafdfdc02228497dc4a716fe9ac41cb7a9a52e175aeca6e04d5fae2abe5 started01:35:32.072762Z PID20/outer PGID18, actual session30470, first four child leases present, free3119353856B after start floor initial3110666240, exact normal timeout7190+5. No other heavy jobs."
       ],
       "result_evidence": [],
       "stop_evidence": null,

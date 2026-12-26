@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 161,
-  "updated_utc": "2026-12-26T00:00:36.893Z",
+  "revision": 162,
+  "updated_utc": "2026-12-26T00:07:29.027Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4491,7 +4491,7 @@
       "owner": "Ram/BT-AG04/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "running",
+      "status": "complete",
       "config": {
         "historical_games": 2000,
         "expected_plies": 241257,
@@ -4506,16 +4506,50 @@
         "receipt_cap_bytes": 2097152,
         "labels_recompute": false,
         "source_generation_authorized": false,
-        "final_checker_sha256": "903d6a83a14f64b05df2648507a2f702d30bd47ab893196c7337bef8642505f1"
+        "final_checker_sha256": "903d6a83a14f64b05df2648507a2f702d30bd47ab893196c7337bef8642505f1",
+        "independent_verifier_sha256": "01da3d13a989b483577511ff6a5e8a1ad275cd5c83aeffb6d477ed213df9d88f"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "One early known scope legal replay/identity only; fallback1938 retained. Protected selection policy not claimed; 384 hardware games separate. Exact current final guard correction+independent review, root lease, independent actual terminal; no candidate intersection/global/source/labels/train.",
       "run_id": "E104_EARLY_2000_PREFIX_LEGAL_PROOF",
-      "last_progress_utc": "2026-12-26T00:00:36.893Z",
+      "last_progress_utc": "2026-12-26T00:07:29.027Z",
       "checkpoints": [
         "AG04 private bf1e4432c65e6e5df68fdffc401f36719d476e22 6/6 synthetic, actual metadata-only 2013 refs, 18 pins, no raw body. AG07 static narrow PASS and AG05 independent provenance review, final post-fsync guard hardening required before lease.",
         "Final private51b8f8e7975554cf07efa81e40426701877ff167 3/3 exact and7/7 synth, final input identity+lease reread/postfsync guard; AG05+AG07 independent narrow static PASS. Actual root exclusive early full legal replay only lease c8a8b913db5b5a630e2a1d2c378cde1d42a47ef252b7d0db3739699347931f82 issued00:00:26Z UTC Dec26, one CPU0, hard897s/512MiB AS/2MiB receipt, actual process session33577. No source/label recompute/training/global."
+      ],
+      "result_evidence": [
+        "Actual producer exit0 receipt12ecb9d81ffacf3f2ec108270d16a8acbcb1dfc308cb487ec868623578281266: 2000 games,241257 legal plies,74401 raw samples,15258 selected,14176 retained,223260 post-ply9 records,original fallback preserved. Independent actual exit0 46.13s, separate root lease7cd99954f16754caaff539f24b01a6aa42f8ebcc323a8ef2841a9753c6d22a76, receipt adbc5e8d1356919c6d31e6a42b9372220641dbe5c41a5640df95214105e9316f, exact raw ledger04e5d99f08c6356cd1c95690aba5ba645ff62e2490d55be0d079310bc97cc447 and archived label linkage; no teacher recompute. #8079706431 #8079719140."
+      ],
+      "stop_evidence": "Both actual exits0, separate leases released; no global/whole-history clearance, source, new labels, candidate intersection or training.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-116",
+      "task": "Finite central-directory-only preflight of remaining 423 same-schema ZIP groups",
+      "owner": "Ram/BT-AG05/BT-AG07/BT-AG04",
+      "machine": "Dot Cloud CPU one thread (not leased)",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "groups": 423,
+        "container_paths": 848,
+        "all_copy_entries": 20096,
+        "provisional_batches": 27,
+        "max_sec": 300,
+        "max_cpu_threads": 1,
+        "max_address_space_bytes": 268435456,
+        "payload_reads": false,
+        "source_generation_authorized": false,
+        "raw_replay_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Require exact hardened independent central-only review and exclusive root lease. No member body or local header reads, no extraction/decode, no source/train/global. Full generic streaming later separate.",
+      "run_id": "E104_ZIP_CENTRAL_ONLY_FIXED_PREFLIGHT",
+      "last_progress_utc": "2026-12-26T00:07:29.027Z",
+      "checkpoints": [
+        "Initial private code-only 82644fe5fab467b872c5932307598bbde8caf06a, independent AG04/AG07 static review BLOCK identified safe-member controls, exact unbuffered reads, report SHA as expected local SHA, report train false, post-fsync stat/lease and complete frozen-chain binding. AG04 metadata-only actual all423 REPORT pins,4800 nonstderr raw report SHA and3108 empty stderr SHA match, no archive data. Hardened code pending."
       ],
       "result_evidence": [],
       "stop_evidence": null,

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 164,
-  "updated_utc": "2026-12-26T00:20:58.042Z",
+  "revision": 165,
+  "updated_utc": "2026-12-26T00:23:09.017Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4603,7 +4603,7 @@
       "owner": "Ram/BT-AG04/BT-AG07",
       "machine": "Dot Cloud CPU one thread (not leased)",
       "priority": "P0",
-      "status": "blocked",
+      "status": "complete",
       "config": {
         "raw_paths": 384,
         "groups": 96,
@@ -4616,15 +4616,45 @@
         "max_address_space_bytes": 536870912,
         "max_receipt_bytes": 1048576,
         "source_generation_authorized": false,
-        "labels_authorized": false
+        "labels_authorized": false,
+        "independent_verifier_sha256": "65e013ccea0488dd4e86571ae2d91fd49982f01f54db87c8ae76fb921b1daeb6"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "Separate 384 exact physical paths replay, no dedupe, label linkage outside scope; independent static review, actual root lease then separate independent actual checker. No candidate intersection/global/source/train.",
       "run_id": "E104_HARDWARE_384_RAW_LEGAL_PROOF",
-      "last_progress_utc": "2026-12-26T00:20:58.042Z",
+      "last_progress_utc": "2026-12-26T00:23:09.017Z",
       "checkpoints": [
         "AG04 code-only private1e7a3ccb05b09def2b0827bb2ec4941b808f333f checkerdbf7717d41ac100b37f53c7878a30ed5ee790d09709eb7a064449b705fc512ed, actual metadata-only 8×48 paths/96×4 byte groups,26 docs,0 raw bodies,4/4 synthetic. AG07 independent static and code pending."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 14.041s peak22204KiB, receipt29adf1d74a7f542df3f897a2be698ad842e19f6facf30dda55cb164479051594 lease8ec2bc73d8d8bc189dfd1699f793a411ee1cb154dee2d569456eed815019110c; separate actual independent EXIT0 8.335s, receipt469baf682700b165f77242a61dbbf7c22cb72c48789191eea1de8e051ab5ca4a lease314d9b9ac2de99b2c43a715e9e2f6ac7fb51fe380b6d2963e44d867d4dd16255, exact ordered raw ledger a409f0ec7df2c8e3385e5755058e58cc49f87b53e913899a4e5dc7ae47e1d2c7. 384 physical paths/96×4 copies,46288 legal halfmoves/14276 samples/42832 post9/3244040 bytes independent exact. Combined distinct E115 2384 physical raw games,287545 legal plies,88677 original samples, no independent game count. #8080037017."
+      ],
+      "stop_evidence": "Both actual exits0, leases released, no source/train/candidate intersection or global; label linkage outside hardware scope.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-119",
+      "task": "Finite remaining 64 other ZIP groups central metadata-only classification",
+      "owner": "Ram/BT-AG05/BT-AG07/BT-AG04",
+      "machine": "Dot Cloud CPU one thread (not leased)",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "groups": 64,
+        "paths": 105,
+        "unique_compressed_bytes": 220638860,
+        "all_copy_compressed_bytes": 379011993,
+        "source_generation_authorized": false,
+        "payload_decompression_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Require exact independent review and separate root lease; central metadata only, all105 physical paths identity and central tuples, unsupported per-group BLOCK explicit, no payload/local headers/extraction. Separate 46 nonZIP tar.gz groups excluded.",
+      "run_id": "E104_REMAINING64_ZIP_CENTRAL_ONLY",
+      "last_progress_utc": "2026-12-26T00:23:09.017Z",
+      "checkpoints": [
+        "Remainder routing exact b1dacf66b1965f32c4c974b7d14164947cf7b814630ca1cc67ffaa18d802824b, 110/151 groups+refs excluding prior432 scope. 64 ZIP and46 TAR.GZ unique. AG05 code-only preparing, no actual central reads until review."
       ],
       "result_evidence": [],
       "stop_evidence": null,

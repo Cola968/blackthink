@@ -7,7 +7,7 @@ Es ändert die vereinbarte Entwicklungsreihenfolge nicht (MASTER-ROADMAP bleibt 
 Elo-Werte aus verschiedenen Tests werden nirgends addiert.
 
 **Revision 2 (26.12.):** Durchsatzaussage korrigiert (§6.3), Benchmarkpool gegen CCRL geprüft (§2.5), Besitzerentscheidungen (§13) und täglicher Fortschritt ohne PC (§14) ergänzt.
-**Revision 3 (26.12.):** Analyse der Gegnergruppen-Differenz (§15) und Ressourcenprofile (§16); Endspiel-Aussage in §5 korrigiert.
+**Revision 3 (26.12.):** Analyse der Gegnergruppen-Differenz (§15) und Ressourcenprofile (§16); Endspiel-Aussage in §5 korrigiert. Messprotokoll: `MESSPROTOKOLL-V2.md`.
 
 ## 0. Kurzfassung
 
@@ -347,7 +347,7 @@ Grundlage: die vorhandenen PGNs (`analysis/night-20261222/night-20261222-raw.zip
 | D: Einzelne Gegner-Binaries laufen nicht normal | NPS/Bench weichen von Herstellerangaben ab (Zangdar zuerst) | Binary-Prüfung |
 | E: Differenz ist zeitabhängig | sie ändert sich bei 40+0,4 und CCRL-nah | gleiche Gegner, längere Zeit |
 
-**A gegen B ist der wertvollste Test**: Mit rund 700–2 000 Partien je Kontrolle beantwortet er, ob wir eine Eigenschaft der Messung oder der Engine jagen.
+**A gegen B ist der wertvollste Test**: Mit mindestens 2 000 Partien je Prüfling (siehe `MESSPROTOKOLL-V2.md`) beantwortet er, ob wir eine Eigenschaft der Messung oder der Engine jagen.
 
 Falls B bestätigt wird, der Reihe nach: (1) kritische Wendepunkte der Niederlagen mit **eigener** Engine bei sehr hohem Budget bestimmen, (2) nach Phase, Material, Königssicherheit, Taktik gegen Positionsspiel klassifizieren, (3) Suchtiefe und Zeitverbrauch mitprotokollieren, (4) daraus einzelne Kandidaten ableiten. Fremde Bewertungen gehen nie in Trainingsdaten.
 
@@ -391,7 +391,7 @@ P4 setzt voraus, dass eine Sitzung aktiv ist und durchläuft; das ist nicht gara
 | Rang | Arbeit | Rechenaufwand | Beantwortet |
 |---|---|---|---|
 | 1 | Vorhandene Daten auswerten, Code und Label-Pfad prüfen | fast 0 | Fehlerquellen, Messdesign |
-| 2 | Kontroll-Gauntlet (§15.2 A/B) | 1 400–4 000 Partien | Ist die Schwäche echt? |
+| 2 | Kontroll-Gauntlet (§15.2 A/B) | 4 000–8 000 Partien | Ist die Schwäche echt? |
 | 3 | Zeittest eines bereits vorgefilterten Kandidaten | 2 000–8 000 Partien | annehmen oder verwerfen |
 | 4 | Fixed-Node-Vorfilter | billiger je Partie | welcher Kandidat den Zeittest verdient |
 | 5 | Kontrollierter Daten-/Label-Arm (2,5k gegen 10k, gleiche Rechenzeit) | ~1–2 Nächte Daten + Training + 4 000 Partien | wohin die große Datenproduktion gehen soll |

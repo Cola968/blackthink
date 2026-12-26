@@ -64,3 +64,17 @@ T1–T4 sind Eigenschaften meiner GEN17-Labels. Wie stark sie die Netze verschle
 | E27 | main.cpp | CLEAR | bench-Argumente; Netzfehler führt zu Exit 1 | – |
 
 NOT CHECKED: eval.cpp (klassisch), sha256.cpp, selfplay_main.cpp, Windows-Pfade, Python-Trainingscode, tests/.
+
+## Nachtrag 12:45 MEZ (vorher NOT CHECKED, weiter nur vorhandene Daten)
+
+| ID | Status | Befund |
+|---|---|---|
+| T2 | Anteil bestimmt | In 33 % der 2,56 Mio. bewerteten Zeilen setzt `board_of` mindestens ein Rochaderecht (Stichproben 300.000 und 20.000; zu 79 % Stellungen mit ≥25 Figuren). Das ist die **Obergrenze** der falschen Rechte: Haben König und Turm nie gezogen, ist das Recht richtig. Der falsche Anteil ist aus BTDATA1 nicht bestimmbar |
+| T3 | Anteil begrenzt | Höchstens 9,5 % der Zeilen haben eine Bauernstellung, in der En passant möglich gewesen sein könnte (geometrische Obergrenze) |
+| T1, T4 | NOT CHECKED | Anteil/Schwere aus BTDATA1 nicht bestimmbar |
+| T11 | CLEAR | own_targets.py: Score bleibt aus Sicht der Seite am Zug, Matt und fehlende Scores werden verworfen, Begrenzung ±2000 cp; Teile müssen lückenlos sein. Sigmoid/Loss liegt im Trainer: NOT CHECKED |
+| E28 | CLEAR | eval.cpp: Farbspiegelung, Phase und Vorzeichen konsistent; mit Netz inaktiv |
+| E29 | CLEAR | sha256.cpp: Padding und Längenfeld korrekt (gelesen) |
+| E30 | CLEAR | selfplay_main.cpp: Suche mit Partiehistorie, Abbruch bei abgelehntem Netz |
+
+Weiter NOT CHECKED: Windows-Pfade, Python-Trainer, tests/.

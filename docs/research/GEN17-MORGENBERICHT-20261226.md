@@ -38,3 +38,6 @@ CounterMove, ContSkipNull und Cont4 sind nicht gemessen (night14 abgebrochen, Ha
 
 ## Nachtrag 10:36 MEZ
 LmrTTNoisy **nicht bestätigt**: 10+0.1, 1200 Paare, W/D/L 410/1615/375, Elo +5,1 [-2,5; +12,6], 0 Zeitüberschreitungen (claude/search-agent-ttnoisy-20261226, 977b07be; #57-Kommentar 8089855655). Bleibt aus; der Such-Agent hat keine laufenden Jobs.
+
+## Nachtrag 16:35 MEZ
+NodeTM=1 **nicht bestätigt**: 10+0.1, 3850 Paare / 7700 Partien, W/D/L 1518/4751/1431, Penta [58, 806, 2044, 875, 67], Elo +3,9 [-0,2; +8,1], Remisquote 61,7 %, 0 Zeitüberschreitungen. Vorab festgelegtes Kriterium (Intervall über null) knapp verfehlt; keine Verlängerung. Bleibt aus, nur für die spätere lokale Prüfung vorgemerkt, RESEARCH_ONLY. Damit läuft auf Claude-Seite kein Test mehr.

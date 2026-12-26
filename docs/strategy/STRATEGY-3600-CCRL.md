@@ -153,8 +153,8 @@ Die QC in Python (~46 µs/Zeile) kostet bei 1 Mrd. ~13 h und sollte vorher nativ
 | Move Ordering | BadCaptOrder, CaptHist, ContHist4 (+5,2 [−2,8; 13,2]), Staged Picker | Picker: identische Knoten + NPS |
 | Extensions | Double/negative fehlen | je ein isolierter Kandidat |
 | Zeitmanagement | NodeTM (+5,5 [−5,1; 16,1], großer Test lief) | Ergebnis übernehmen; 2′+1″-Profil testen |
-| Endspiel | kein Syzygy, Remisbewertung bei ungleichen Läufern u. a. Fixes vorhanden | Verlustpartien ≤12 Figuren klassifizieren; Syzygy |
-| Mehrkern | Lazy SMP vorhanden, ungemessen für die 1-CPU-Liste irrelevant | erst bei Ziel Mehrkern-Liste |
+| Endspiel | kein Syzygy; Remis-Fix für gleichfarbige Läufer liegt in PR #21, Stand in MAX-A2 nicht geprüft | Verlustpartien ≤12 Figuren klassifizieren; Syzygy |
+| Mehrkern | Lazy SMP vorhanden, Spielstärke ungemessen; für die 1-CPU-Liste ohne Belang | erst bei Ziel Mehrkern-Liste |
 
 ## 8. Offene Grundlagenaufgaben (billig, vor großen Investitionen)
 - **R1:** Netzarchitektur, Datenumfang und Suchmerkmale der Vergleichsengines aus deren Quellen/Dokumentation belegen (Ideen ja, Code/Daten nein).

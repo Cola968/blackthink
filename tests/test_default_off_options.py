@@ -8,7 +8,7 @@ FENS=["rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","r1bq1rk1/pp2bp
 "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1","8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1","4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
 "rnbqkb1r/pp1p1ppp/4pn2/2p5/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 4","r2q1rk1/ppp2ppp/2n1bn2/3pp3/1b2P3/2NP1N2/PPP1BPPP/R1BQ1RK1 w - - 0 8",
 "2rr3k/pp3pp1/1nnqbN1p/3pN3/2pP4/2P3Q1/PPB4P/R4RK1 w - - 0 1","6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1","r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4"]
-OPTS=["IIR=1","TTEval=1","TTEval=2","ImprovingFallback=1","RFPImp=1","NMPEvalR=200","FutLmr=1","HistPrune=1","LmrAdapt=1","ContHist=1","LmrHist=1","BadCaptOrder=1","Singular=1","ProbCut=1","LMP=1","LmrCut=1","Razor=1","QDelta=1","LiteLegal=1","QStaleLazy=1"]
+OPTS=["IIR=1","TTEval=1","TTEval=2","ImprovingFallback=1","RFPImp=1","NMPEvalR=200","FutLmr=1","HistPrune=1","HistPruneSafe=1","LmrAdapt=1","ContHist=1","LmrHist=1","BadCaptOrder=1","Singular=1","ProbCut=1","LMP=1","LmrCut=1","Razor=1","QDelta=1","LiteLegal=1","QStaleLazy=1"]
 def run(exe,net,fen,nodes,opts=()):
     cmds=["uci",f"setoption name EvalFile value {net}","setoption name Threads value 1","setoption name Hash value 16"]+[f"setoption name {o.split('=')[0]} value {o.split('=')[1]}" for o in opts]+["isready","ucinewgame",f"position fen {fen}",f"go nodes {nodes}"]
     p=subprocess.run([exe],input="\n".join(cmds)+"\nquit\n",capture_output=True,text=True,timeout=60)

@@ -127,6 +127,7 @@ struct SearchParams {
   int qdelta_margin = 200;
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
+  int hist_prune_safe = 0;  // HistPrune never skips a checking move and is off inside a mate window (same guards as futility)
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
   int diag_root_trace = 0;  // emit bounded root-move ordering/search effort records through UCI info string

@@ -55,6 +55,7 @@ const std::vector<Tunable>& tunables() {
       {"Razor", &SearchParams::razor, 0, 0, 1},
       {"ProbCut", &SearchParams::probcut, 0, 0, 1},
       {"HistPrune", &SearchParams::hist_prune, 0, 0, 1},
+      {"HistPruneSafe", &SearchParams::hist_prune_safe, 0, 0, 1},
       {"QDelta", &SearchParams::qdelta, 0, 0, 1},
       {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
       {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},

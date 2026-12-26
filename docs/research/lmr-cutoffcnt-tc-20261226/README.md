@@ -17,3 +17,20 @@
 - **If it cannot finish:** only an interruption of the host can cause that; the run resumes from the state file, and an
   unfinished run is reported as unfinished.
 - No default or champion change whatever the result.
+
+## Result (match finished 2026-12-26 02:53 UTC)
+
+**Not confirmed.** The candidate is not shown to be stronger under a clock in the MAX-A2 configuration.
+
+| pairs | games | W/D/L (candidate) | pentanomial | Elo, paired 95 % interval | time forfeits cand./base |
+|---:|---:|---|---|---|---|
+| 1200 | 2400 | 419/1576/405 | 34, 241, 625, 277, 23 | +2.0 [-5.7, +9.8] | 0/0 |
+
+- The interval includes zero. It also lies below the screen's point estimate (+22.3 at 30,000 fixed nodes, bare defaults).
+  The two runs differ in configuration, build and limit, so this match does not say which of these explains the gap.
+- `match.log` also prints an SPRT verdict (H0 accepted). It is informational only: the registered criterion is the
+  interval above, and the run used `--no-sprt-stop`.
+- All 1,200 pairs were played in one run (21,264 s). Besides the match, the host only ran the idle waiter and a few
+  short status checks, state-file compressions and pushes.
+- Evidence: `match.log` (work paths replaced by `<work>`), `state.jsonl.gz`, `games.pgn.gz`.
+- `LmrCutoffCnt` stays off by default; no default or champion change.

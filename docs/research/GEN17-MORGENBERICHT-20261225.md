@@ -85,3 +85,7 @@ Ergebnis-Maskierung bei reklamierbarem Remis; Daten-Audit-Schwelle für Suchlabe
 - night14 (20k Knoten, 2×786 Paare): ProbCut +2,0 [-9,2, +13,2] / -0,2 [-11,1, +10,6]. Die drei anderen Schalter gibt es im MAX-A2-Binary nicht (nicht gemessen; Prozessleck in sprt.py behoben).
 - night15 (gepoolt): LowPlyHist -5,1 [-13,1, +2,9]; ContHist4 +5,2 [-2,8, +13,2]; LmrCut -2,9 [-10,9, +5,2]; NMPEvalR=200 -3,3 [-11,2, +4,6]. Nichts bestätigt.
 - Läuft: NodeTM-Endtest (night16, 3850 Paare, 10+0.1, vorregistriert); LmrCutoffCnt (Such-Agent, Branch claude/search-agent-20261225): Screen +22,3 [+13,2, +31,5] bei 30k Knoten mit Standardoptionen, Zeitbestätigung gegen MAX-A2-Profil beauftragt.
+
+## Nachtrag 26.12. 04:00 MEZ: LmrCutoffCnt nicht bestätigt
+- Zeitbestätigung (Such-Agent, MAX-A2 39f631be, PGO+LTO, Gen13, 10+0.1, 1.200 Paare vorab festgelegt): +2,0 [-5,7, +9,8], 0 Zeitüberschreitungen. **Nicht bestätigt**, bleibt aus. Der Screen (+22,3 bei festen Knoten mit Standardoptionen) war nicht übertragbar.
+- Belege: Branch claude/search-agent-20261225, Commit b46b945e, docs/research/lmr-cutoffcnt-tc-20261226/.

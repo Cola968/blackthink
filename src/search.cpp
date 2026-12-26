@@ -655,6 +655,7 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
   Move tried_quiets[64];  // quiet moves searched at this node, for the history malus on a cutoff
   int n_tried = 0;
   int legal_seen = 0;
+  bool hash_noisy = false;  // LmrTTNoisy: set when the hash move is searched here and is a capture or promotion
   const bool trace_root = ply == 0 && params.diag_root_trace && bool(trace_info_);
   for (int j = 0; j < l.n; ++j) {
     pick(l, scores, j);
@@ -669,6 +670,8 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
       picker_score = scores[j];  // after selection and optional threat-order bonus
     }
     bool quiet = !m.is_capture() && !m.is_promo();
+    // The hash move is ordered first and is a member of the move list here, so a stale or foreign entry cannot set the flag.
+    if (params.lmr_tt_noisy && !quiet && m == tt_move) hash_noisy = true;
     bool killer = m == killers_[ply][0] || m == killers_[ply][1];
     const bool threat_move = threat_to_[ply] >= 0 && quiet && (params.threat_futility || params.threat_lmr) && addresses_threat(m, ply);
     const int moved = pos_.piece_on(m.from());
@@ -717,12 +720,14 @@ int Search::negamax(int depth, int alpha, int beta, int ply, int known_check, bo
         if (params.lmr_hist) r16 -= std::clamp(hist_score * 16 / LMR_HISTORY_DIVISOR, -32, 32);
         if (params.lmr_adapt) r16 += improving ? -16 : 16;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r16 += 16;
+        if (hash_noisy) r16 += 16, ++tt_noisy_reductions_;
         r = std::clamp((r16 + 8) >> 4, 0, depth - 2);
       } else {
         r = lmr_[std::min(depth, 63)][std::min(i, 63)] - (pv_node ? 1 : 0);
         if (params.lmr_hist) r -= std::clamp(hist_score / LMR_HISTORY_DIVISOR, -2, 2);
         if (params.lmr_adapt) r += improving ? -1 : 1;
         if (params.lmr_cut && !pv_node && cutnode_[ply]) r += 1;
+        if (hash_noisy) r += 1, ++tt_noisy_reductions_;
         r = std::clamp(r, 0, depth - 2);
       }
     }
@@ -889,6 +894,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   root_index_ = int(keys_.size());
   keys_.push_back(pos_.key());
   nodes_ = 0;
+  tt_noisy_reductions_ = 0;
   for (auto& k : killers_) k[0] = k[1] = Move();
   for (auto& x : excluded_) x = Move();
   if (!helper_id_) tt.new_search();

@@ -127,6 +127,7 @@ struct SearchParams {
   int qdelta_margin = 200;
   int hist_prune = 0;    // prune late quiet non-killers whose (butterfly + continuation) history is very negative at low depth
   int hist_prune_margin = 2500;
+  int lmr_tt_noisy = 0;  // 1: quiet moves are reduced one ply more when the hash move of the node is a capture or promotion
   // Diagnostics for fault isolation (blunder audit); all 0 = normal search, tree identical.
   int diag_no_nmp = 0, diag_no_lmr = 0, diag_no_ttcut = 0;
   int diag_root_trace = 0;  // emit bounded root-move ordering/search effort records through UCI info string
@@ -213,6 +214,7 @@ class Search {
   Position pos_;
   std::vector<U64> keys_;  // game history + search path, including the current position
   int root_index_ = 0;     // index of the root position in keys_
+  std::uint64_t tt_noisy_reductions_ = 0;  // LmrTTNoisy: reductions deepened in this search (read by the regression test)
   Limits limits_;
   std::atomic<std::int64_t> start_ms_{0};  // steady-clock ms; reset on ponderhit
   std::chrono::steady_clock::time_point start_tp_;

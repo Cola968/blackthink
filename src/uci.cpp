@@ -59,6 +59,7 @@ const std::vector<Tunable>& tunables() {
       {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
       {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},
       {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
+      {"LmrTTNoisy", &SearchParams::lmr_tt_noisy, 0, 0, 1},
       {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
       {"LiteLegal", &SearchParams::lite_legal, 0, 0, 1},
       {"NMPEvalR", &SearchParams::nmp_eval_r, 0, 0, 1000},

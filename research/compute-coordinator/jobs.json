@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 163,
-  "updated_utc": "2026-12-26T00:11:22.927Z",
+  "revision": 164,
+  "updated_utc": "2026-12-26T00:20:58.042Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4566,7 +4566,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread (not leased)",
       "priority": "P0",
-      "status": "blocked",
+      "status": "complete",
       "config": {
         "groups": 423,
         "container_paths": 848,
@@ -4578,15 +4578,53 @@
         "max_rss_bytes": 268435456,
         "source_generation_authorized": false,
         "raw_replay_authorized": false,
-        "producer_sha256": "63e0f5f86d3068a57d69335ac6d8398ff2e70b6a19daf228435f6e2a13097795"
+        "producer_sha256": "63e0f5f86d3068a57d69335ac6d8398ff2e70b6a19daf228435f6e2a13097795",
+        "independent_verifier_sha256": "d2af609432244de67bd648ad6a882a0279b768bbd0e8a9aac8d6e393ceaf3654",
+        "controller_sha256": "d038e3951f13333b5f3bc7db099bd133b1c073c862fb3b7b2601cb654767fcfd"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "Require complete independently verified central metadata pair and separate actual independent generic checker/software review. Root authenticates exit0 after each batch, exact chain, no skip or fallback, bound receipts; stop first fault. Member streaming only, no legal replay, alias deletion, global/source/train.",
       "run_id": "E104_ZIP_GENERIC_SEQUENCE_BATCH03_29",
-      "last_progress_utc": "2026-12-26T00:11:22.927Z",
+      "last_progress_utc": "2026-12-26T00:20:58.042Z",
       "checkpoints": [
-        "E116 terminal verified. AG07 independent generic implementation pending. AG05 preparing exact review/CLI and bounded root controller, no new run until both complete."
+        "E116 terminal verified. AG07 independent generic implementation pending. AG05 preparing exact review/CLI and bounded root controller, no new run until both complete.",
+        "Independent generic review fcf2e708… private ef6d1de9006ad835db04cfd07b8eb04029dfa826 and AG04 final hardening static+8/8 synth PASS; old controller a2202757… BLOCK preserved. Root actual pregrant 1ae8d753406c7f4493c39f62c29d3eb72312063f2b3d16f5df641f9923f8d384 issued00:19:16Z max30min; pinned timeout/Python, CPU0, per-batch separate actual exit0+witness, no restart/skip."
+      ],
+      "result_evidence": [
+        "Actual root shell exit0 and terminal SHA ae6a2872135725965398ed5ac5b3eb90ba7f954fe3cabc515bc1ec6c4f5991e9, chain dc67bf3d1426cab37d5e6608622d9e04cc90f2c18855dbc4b3c9f868efe6cdd9 witness e8b45d9ea7ca9fcd8fcfdae65d2189c7e8264abe091a70255676059567e99268. Root separately revalidated 54 actual exit/witness pairs and raw receipt SHA. 27/27 batches,423 groups,848 separate paths,10023 members,2639984435 decoded per arm,5223 exact local alias,3108 empty,1269 code/docs,423 typed manifests,0 unresolved. With prior E113/114 total432 groups868 refs10236 members2739257012 decoded B per arm. Actual receipts3483692B ancillary144580B. Free3128770560B, no survivors."
+      ],
+      "stop_evidence": "Controller actual exit0, no active child or heavy process. Scoped member bytes only, no extraction/alias deletion/legal replay/global/source/train.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-118",
+      "task": "Separate hardware benchmark 384 numbered raw-path legal replay proof",
+      "owner": "Ram/BT-AG04/BT-AG07",
+      "machine": "Dot Cloud CPU one thread (not leased)",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "raw_paths": 384,
+        "groups": 96,
+        "replicas_per_group": 4,
+        "expected_plies": 46288,
+        "expected_samples": 14276,
+        "expected_bytes": 3244040,
+        "max_sec": 300,
+        "max_cpu_threads": 1,
+        "max_address_space_bytes": 536870912,
+        "max_receipt_bytes": 1048576,
+        "source_generation_authorized": false,
+        "labels_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate 384 exact physical paths replay, no dedupe, label linkage outside scope; independent static review, actual root lease then separate independent actual checker. No candidate intersection/global/source/train.",
+      "run_id": "E104_HARDWARE_384_RAW_LEGAL_PROOF",
+      "last_progress_utc": "2026-12-26T00:20:58.042Z",
+      "checkpoints": [
+        "AG04 code-only private1e7a3ccb05b09def2b0827bb2ec4941b808f333f checkerdbf7717d41ac100b37f53c7878a30ed5ee790d09709eb7a064449b705fc512ed, actual metadata-only 8×48 paths/96×4 byte groups,26 docs,0 raw bodies,4/4 synthetic. AG07 independent static and code pending."
       ],
       "result_evidence": [],
       "stop_evidence": null,

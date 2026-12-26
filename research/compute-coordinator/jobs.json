@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 165,
-  "updated_utc": "2026-12-26T00:23:09.017Z",
+  "revision": 166,
+  "updated_utc": "2026-12-26T00:27:36.755Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4639,22 +4639,65 @@
       "owner": "Ram/BT-AG05/BT-AG07/BT-AG04",
       "machine": "Dot Cloud CPU one thread (not leased)",
       "priority": "P0",
-      "status": "blocked",
+      "status": "complete",
       "config": {
         "groups": 64,
         "paths": 105,
         "unique_compressed_bytes": 220638860,
         "all_copy_compressed_bytes": 379011993,
         "source_generation_authorized": false,
-        "payload_decompression_authorized": false
+        "payload_decompression_authorized": false,
+        "runner_sha256": "32e66a47aa7a9f95780b8686fb0db239029068761193d1c948a6639ba981e54d",
+        "verifier_sha256": "b2e6a7da8fa4b644c33757489d89a98f9335fbd8e82591d5141f36aa72a6a826"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "Require exact independent review and separate root lease; central metadata only, all105 physical paths identity and central tuples, unsupported per-group BLOCK explicit, no payload/local headers/extraction. Separate 46 nonZIP tar.gz groups excluded.",
       "run_id": "E104_REMAINING64_ZIP_CENTRAL_ONLY",
-      "last_progress_utc": "2026-12-26T00:23:09.017Z",
+      "last_progress_utc": "2026-12-26T00:27:36.755Z",
       "checkpoints": [
         "Remainder routing exact b1dacf66b1965f32c4c974b7d14164947cf7b814630ca1cc67ffaa18d802824b, 110/151 groups+refs excluding prior432 scope. 64 ZIP and46 TAR.GZ unique. AG05 code-only preparing, no actual central reads until review."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 eca7880db2e34d4bb9f0dd4b61335ef0c1b0ad624c743057a82e5c8ff17f2936 lease1453f5e6facc6713db1d201b4f9e0a24cf8a9ae0b90e4f87ae7636951cdd7a6d; separate independent EXIT0 62e06e9554c97593a5693903bc642c597385590e0beaa7f8a66328dae5e92b96 lease0c970b482d03b6e229574ff347ea291d9ef8d7989182d14ac389043dc3aa5f0c. Exact all64 groups105 paths211606 physical metadata bytes, 62 standard pending member proof, 2 nested explicit BLOCK (3 issues),1648 representative central rows,594115633 declared not decoded; groups SHAaa3a6c0c278197c6c37de856f50dd6a5eb827d4712e1a1adf62b0db7e3866d03; all semantic unresolved, header/payload0. Compact AG07 private dbd2e29f2f05775a9605c16ffaf1087781ae7c88. #8080118922."
+      ],
+      "stop_evidence": "Both actual exits0, exact metadata verified, no member/global clearance, two nested explicit BLOCK retained.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-120",
+      "task": "First deterministic report-backed GEN17 raw history shard legal and exact sample identity replay",
+      "owner": "Ram/BT-AG04/BT-AG07",
+      "machine": "Dot Cloud CPU one thread (not leased)",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "shard": "244501000-480-20000",
+        "seed_range": [
+          244501000,
+          244501480
+        ],
+        "original_old_biased_driver": true,
+        "worker_attempts": 480,
+        "complete_subset": 475,
+        "retained_rows": 8571,
+        "excluded_rows": 71,
+        "local_refs": 9,
+        "raw_bytes": 5579529,
+        "max_sec": 600,
+        "max_cpu_threads": 1,
+        "max_address_space_bytes": 536870912,
+        "max_receipt_bytes": 2097152,
+        "source_generation_authorized": false,
+        "labels_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate one earliest actual byte-proven source shard only; exact producer/driver/source/report pins, all worker attempts+complete repeated paths replay, sample identity no old holdout decision/teacher recompute, no candidate/global/source/train. Independent static review/new actual root lease then independent actual.",
+      "run_id": "E104_GEN17_FIRST_SHARD_RAW_PREFIX",
+      "last_progress_utc": "2026-12-26T00:27:36.755Z",
+      "checkpoints": [
+        "AG04 code-only checker1b023a39c0741b2085af1831408319a249941cb3b132411a649e323bdc81170b, metadata-only preflight9 refs,9 small source metadata reads,0 raw bodies,4/4 tiny synthetic; AG07 independent static and code pending."
       ],
       "result_evidence": [],
       "stop_evidence": null,

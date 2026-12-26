@@ -7,7 +7,7 @@ This file is the entry point for the newest measurements. The results are NOT on
 - Report: branch claude/research-nnue-20261223, docs/research/GEN17-MORGENBERICHT-20261226.md. No candidate confirmed stronger; Gen13 and MAX-A2 remain the reference.
 - LmrCutoffCnt NOT confirmed at 10+0.1 (+2.0 [-5.7, +9.8], 1200 pairs).
 - LmrTTNoisy passed the 30k-node screen (+10.1 [+1.9, +18.3]) but was NOT confirmed at 10+0.1 (+5.1 [-2.5, +12.6], 1200 pairs). NodeTM end test finished: +3.9 [-0.2, +8.1], 3850 pairs at 10+0.1, NOT confirmed; stays off, only noted for a later local check.
-- Owner stop since 2026-12-26 (issue #57, 8089969450 / 8090334067 / 8091518464): no new experiments, training, benchmarks, patches or merges; read-only audit only. No test is running.
+- Owner stop since 2026-12-26 (issue #57, 8089969450 / 8090334067 / 8091518464): no new experiments, training, benchmarks, patches or merges; read-only audit only. Exception ordered by the owner in chat on 2026-12-26: HistPruneSafe (default 0, branch claude/search-histprune-safe-20261226, 6134f14e) vs MAX-A2, 3000 pairs at 10+0.1, started 15:50 UTC, plan in docs/research/HISTPRUNE-SAFE-20261226.md. Nothing else is running.
 - Audit: branch claude/research-nnue-20261223, docs/research/audit-20261226/ (AUDIT-CLAUDE.md, LOCAL-VS-CLOUD.md). GEN17 labels from own_label.py lost game history, castling rights, en passant and the halfmove clock; HistPrune has no gives-check/mate guard (active in MAX-A2, effect unmeasured).
 
 ## 2026-12-25 GEN17 (branch claude/research-nnue-20261223, docs/research/GEN17-MORGENBERICHT-20261225.md)

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 166,
-  "updated_utc": "2026-12-26T00:27:36.755Z",
+  "revision": 167,
+  "updated_utc": "2026-12-26T00:33:06.811Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4670,7 +4670,7 @@
       "owner": "Ram/BT-AG04/BT-AG07",
       "machine": "Dot Cloud CPU one thread (not leased)",
       "priority": "P0",
-      "status": "blocked",
+      "status": "complete",
       "config": {
         "shard": "244501000-480-20000",
         "seed_range": [
@@ -4689,15 +4689,77 @@
         "max_address_space_bytes": 536870912,
         "max_receipt_bytes": 2097152,
         "source_generation_authorized": false,
-        "labels_authorized": false
+        "labels_authorized": false,
+        "final_checker_sha256": "aff4ac7908f4892d345e1cf32a7e8a183819434f743022a0fb25ec8759371aba",
+        "independent_verifier_sha256": "74cfb37c9fabae5fdcaaffc101af799b77ce7ad4fbaf30552ed6b93581deb2c8"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "Separate one earliest actual byte-proven source shard only; exact producer/driver/source/report pins, all worker attempts+complete repeated paths replay, sample identity no old holdout decision/teacher recompute, no candidate/global/source/train. Independent static review/new actual root lease then independent actual.",
       "run_id": "E104_GEN17_FIRST_SHARD_RAW_PREFIX",
-      "last_progress_utc": "2026-12-26T00:27:36.755Z",
+      "last_progress_utc": "2026-12-26T00:33:06.811Z",
       "checkpoints": [
         "AG04 code-only checker1b023a39c0741b2085af1831408319a249941cb3b132411a649e323bdc81170b, metadata-only preflight9 refs,9 small source metadata reads,0 raw bodies,4/4 tiny synthetic; AG07 independent static and code pending."
+      ],
+      "result_evidence": [
+        "Actual producer exit0 receipt19839c9e8492cd874ed38c249b886472c32d2aee5e8204ecbb8397cd56f6a729 28.984s lease01404df21ffbeba9d33ed34b72d70295ef0804a5be86a68af224d9d356ce989c; separate actual AG07 EXIT0 receipt0cf84254e1c23a5ab167296bbbe9d8e83a0867b1b92dc2907e15da47f44d046e 8.736s lease037e1249ecd699dd5d802e29b29bb95d517756204dda8444f62e62a177a9acb7. Exact raw/complete digests26c0e7337a23f6362f66dd33e67830b1687587f5786861e2ae30fdfa7fbcadce/3d266adddb6414e9d597e493520d630942ca06ac4f1b992707bf8a6be67fcf68. 480 worker attempts68232 plies/12681 samples,475 duplicate path66732 plies,8571 retained71 excluded exact source/order/report counts; old biased driver retained. Compact private3a2c89ee6c15ba73bd72c05e9d934a0cbd72fdf5; #8080190894."
+      ],
+      "stop_evidence": "Two actual exits0, separate leases released; no historical holdout decision/teacher recomputed, no candidate/global/source/train.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-121",
+      "task": "First smallest typed ZIP member-byte proof, explicit new README reference unresolved",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "archives": 2,
+        "member_count": 4,
+        "decoded_bytes": 14200,
+        "plan_sha256": "79c0ebd4e079618637b8855f4901eccce4d191680acdacd266a8d9dc5a501e4d",
+        "runner_sha256": "ca5960cc291ebac4373def89cc23f217acf89ed5f98bb979b0e950f70877ccb2",
+        "verifier_sha256": "3ad8601b1bcc7973c978ad202e8bad885e770612ed15e2e866eeacadb24cb489",
+        "no_source": true,
+        "no_training": true
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "One smallest parsed ZIP, exact local code/docs/checksum byte equality, B8 direct historical reference remains mandatory unresolved, no legal replay/global/source/train.",
+      "run_id": "E104_ZIP_FIRST_ADAPTIVE_CODE_TYPED",
+      "last_progress_utc": "2026-12-26T00:33:06.811Z",
+      "checkpoints": [
+        "AG07 narrow static PASS exact plan, 5/5 producer+3/3 independent synth; actual root producer lease5e11c4b17e4087ee9ba02912929a898400512d6f02207033337cbd0068a79d84, independent7aa2b4da6789a03510e49e63accdf4101f371bd48a866b20c566026339c914c7."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 receipt92fb32b1744c3819ebd3cc1c51a7e932e3068ab4fb36bcd3d6a36f66ba9e4c35, independent actual EXIT0 receipt4782be62797890d151d14fdcf2d54732026b2a98e9b929a80d7b46ae585fe5b5, exact member digest a4b7821f23f9bec39bbd0ecd72a343140c84b2b7ace0e0018f461a4eed2591d9;4 members/14200B/2 physical archive refs, typed manifest exact, explicit direct README B8 gap retained. Compact private60314ae8942f3872a2b735ba8d67acc606ab69d2."
+      ],
+      "stop_evidence": "Both actual EXIT0, no member role path/global inference, external referred B8 NOT hashed.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-122",
+      "task": "Mandatory new direct README source reference B8 exact one-file byte hash",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread (not leased)",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "source_path": "bt-feature-audit/dot-40k-candidate-01-partial-filtered/filtered-candidate.jsonl",
+        "bytes": 6930416,
+        "expected_sha256": "ec2efb09d3a2435616a15c4f26a98fbe191ee16b8a1b4ea6168eeadc2fd82bd2",
+        "plan_sha256": "a9455599c02e9fbf849e729e2df9e970a7f4602cf1e388ca5754dcd8363123b1",
+        "no_raw_parse": true,
+        "source_generation_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "One exact extant direct reference omitted from previous ledgers, grounded E121 typed README, raw hash-only; requires separate reviewed producer and independent exact actual hash and stat identity. Prefix/game linkage separately BLOCK, no global/source/labels/train.",
+      "run_id": "E104_B8_EXPLICIT_READER_LINK",
+      "last_progress_utc": "2026-12-26T00:33:06.811Z",
+      "checkpoints": [
+        "Actual E121 member+README exact. AG05 code-only runner pending; AG07 independent static/code pending."
       ],
       "result_evidence": [],
       "stop_evidence": null,

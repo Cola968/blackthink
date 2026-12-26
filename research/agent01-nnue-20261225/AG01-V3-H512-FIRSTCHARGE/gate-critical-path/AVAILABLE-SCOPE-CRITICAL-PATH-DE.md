@@ -1,0 +1,42 @@
+# 26.12. 01:49 UTC – unabhängige Metadatenprüfung, Gate bleibt BLOCK
+
+**Keine Rohdaten, Archivkörper, Pakettensoren oder neue Compute-Jobs gelesen/gestartet.** Ausschließlich bereits vorhandene Code-/Manifest-/Receipt-Metadaten. Keine neue Strategie: bestehende E104-Quarantäne-Hypothese unter unveränderten Gates abschließen. Alte acht PC-Kategorien und externe/Claude-Lücken nicht als PASS behandeln.
+
+## Acht tatsächlich fehlende historische Holdout-Kategorien
+
+Original pinned `kaggle-partial-holdout/PINNED_MANIFEST.json` SHA `0c232298ab3c42097dcacf8505e60342175df4b189050b10a5ff391c886ade11` / `holdout_manifest.py:MISSING`: (1) `sealed_human_holdout_600.csv` (owner PC, hash prefix in N6 SHA sums), (2) `gen2-run/exclude-keys.hex` historic n6_native_qc, 103790 keys metadata, (3) `positions512.csv` frozen suite, (4) `gen2-run/n7/label-quality/set.npy`, (5) unfinished 23-Dec independent test set, (6) uncommitted `gen2-run/n7/openings-*.txt`, (7) Gen16/R0/R3 release and SPRT games not uploaded, (8) other uncommitted/local-branch evaluation data. Metadata and historical hashes do not reconstruct content. Keep old E045/V10/normbig/14126 historical training block; no PC or transfer workaround. Additional actual latest Claude complete path/PV, Kaggle external600/prior15 original exact receipts and global crosscloud join remain required for old gates.
+
+## Existing exact receipt value, strictly scoped
+
+- E117 #8080002596 (private aggregate c05f11293…): 432 same-schema archive groups /868 path refs/10236 exact member rows/2,739,257,012 decoded bytes each arm, role links and byte equality. Reuse these exact component hashes to avoid rehash/reextract; underlying alias targets must have legal/role evidence; not full legal replay or historical exclusion.
+- E127 #8080477541, local `E127-FILTERED-TRANSFORM-ROLE-COMPONENT.json` SHA `86488dcf40dd222f6afee4e692a111a5aa07125916ec35c18ac5292d10c78fe2`: all 14126 exact unchanged rows in original split/four-shard grouping, 50 archived complement rows (44 train/6 dev), E125 unchanged FAIL global order; historical filter decision NOT recomputed. Reuse identity relation only, not holdout truth or new training admission.
+- E128 #8081383666 private7f488d3… actual 207/207 class9, 247920 attempts, 1,794,831 retained, 63,773 original exclusions, legal/source linkage & independent receipt, no new teacher or collision join. E130 actual class10 in progress; E129 separately actual first4. No duplicate class0 (E120+E123 terminal3 shards) or E128.
+
+## Remaining report-backed GEN17 classes, exact metadata plan
+
+Pinned `GEN17-HOMOGENEOUS-COHORT-PLAN.json` SHA `4c0d6fcba6fa9655447b32d6dbe7417a7152c3bee3b00189176e0c9375ebe9a4` (11 distinct producer/driver/config/method classes, 432 reports). Class9 complete, class10 164 shards/196800 attempts (E130 running, 66276 complete metadata,1392416 retained). Then class8 as planned, then remaining smaller source families, no blending disposition semantics:
+
+|Class|Shards|Attempts|Complete (historic metadata)|Retained|Seed min..max inclusive|Class SHA prefix|
+|---|---:|---:|---:|---:|---|---|
+|8|40|49680|16596|362243|244700000..244752079|1cfa72f95b1a|
+|1|1|1200|1196|21645|244502440..244503639|404faf87abf7|
+|2|1|1200|1196|21398|244503640..244504839|c739f1bfdf4e|
+|3|1|1200|1200|20226|244510000..244511199|7c4bc3fb835d|
+|4|4|4800|4790|82842|244511200..244515999|e0d55799b375|
+|5|2|3600|1266|26264|244520000..244523599|2aba04e71320|
+|6|2|4800|1689|34552|244523600..244528399|4e36cbc2fbba|
+|7|7|15800|5672|116634|244528400..244548999|ff24e0c4d52f|
+
+Classes1–7 total 18 shards/32600 attempts/17009 complete. Class8 and 1–7 require separate actual first bounded representative proof before each class-scale batch, independent equality; archived complete vs rejected/unresolved status preserved. E128 actual 13 waves median ~178s with four CPUs ≈106 proposals/s wall; E130 initial waves 193.9/182.1/167.8s per16 shards ≈106/s. If identical cost (not guaranteed), class8 ~8–10 minutes plus first2/review; classes1–7 ~5 min raw rate, realistic 10–20 min incl class-specific reviews/terminal startup. Do not equate proposal attempts and complete games. Separate 3 reportless dirs (7200 planned, 24 actual worker files): pinned `PARTIAL-SCOPE-METADATA.json` SHA `a351823cfb7f96bdff1b4ac3de419890a9493c37a95a85b40e4a6e186b977580`; actual available raw-prefix proof, record missing suffix as unknown, no historical completion claim. Separate terminal receipts must close exact coverage; no duplicate mass search.
+
+## Other finite source/role work after class8
+
+Existing `OTHER-SCOPES-METADATA.json` SHA `ae8cfd6ed843a938ea370f03d6103e3b5786c6ef403e2339c9c7fa2306211ee4`: 1904 distinct paths, 4 alias/recovery scopes counts368/32/5/10; pilot31, GEN17 tech/teacher12, label-prefix18+21, PGN/TSV/openings421, pinned R2/protected17, unclassified18, V3/E077 fresh/special193/569/194. Exact existing R2 and V3 independent replay receipts reusable if same source hash+role (normal03fba88…, special8ed704a8…; old E087 ref cannot be new independent). B5/E115 early source and E118 hardware legal scope already actual separately; match exact path/member scope, no broad inferred coverage.
+
+Latest route aggregate SHA `0110e2cff8b718c375c7e299f05642fccb276ce8bfb6346f1116f6614d4681ce`: after report-backed E117 and E121 small ZIP, **61 ordinary ZIP groups /1627 candidate member roles (510 prior byte alias candidates,545 stat only,30 suffix,36 typed manifest schema,506 unresolved no finite match), 2 nested unsupported ZIP and 46 other nonZIP groups**. Earlier immutable plan 110 groups/151 refs 1,594,211,559 unique compressed bytes SHA b1dacf66…; typed member/role routes not passed. Small reviewed next exact probes B10 three explicit openings 47763B (hash+then legal opening replay; no raw values in report), scout 9 members 70526B, realized8/351874B, attribution TAR119444B compressed/1MiB decoded cap, all scoped; do not call these global. Checkpoint provenance/code/static metadata and actually exact byte aliases can close non-position role through bounded typed receipts, no duplicate payload extraction; if source has FEN/PGN/game/trajectory content, real legal semantic replay/identity is mandatory. Metadata counts cannot establish how much remaining legal body replay, especially nested or typed archive unknowns. Need finite all-scope receipt union and independent role/path proofs before E104 raw-only source. Do not run generic new data production to evade.
+
+## Minimum legitimate route and storage
+
+Only existing owner #8073358449 fresh-only isolated research exception, not old V10: complete E104 *available* scope evidence; old unavailable histories explicitly unknown, no official/Champion claims. New source scope fixed 2600950000..2600955999, raw-only 6000 attempts after reviewed root/Claude concept; actual independent raw terminal, exact full producer collision union and independent equality, whole collided games removed BEFORE first freeze. Fixed 768 representative scored-blind unique legal full-state/game/paths, same ordered exact 20/40/200k label requests, ≥512 common nonmate one/game; abs200≥30000 in common means whole compatible gate BLOCK, no postselection. Existing E096 11392/2876 matched pack used only at frozen differential hypothesis after actual fresh algebraic gate+AG07 independent static/math+target-cache review+new root admission, same two seeds and 712 steps, no additional train or search on blocked old packs. Claude concept reply not seen in reviewed latest matching #57; prerequisite still actual. E104 contract raw wall ≤5400s, Stage B producer/independent each ≤7200s; these are caps not expected runtime. Remaining legal semantic bytes uncertain; time before 08:30 UTC is about 6h40m, class replay alone plausible, **no guarantee** of full role+join+label+training by morning. Recalculate actual remaining resources.
+
+Actual df snapshot `3,117,936,640 B`; E130 guard `3,110,666,240 B` (~7.27MB snapshot headroom). E104 latest distinct quarantine contract before_source_preserve_train `3,084,976,128 B` (~32.96MB snapshot headroom), 25,165,824 raw cap + 16MiB join receipts + 8MiB label cap +16MiB target/cache cushion; final train floor `3,017,867,264 B` AFTER receipts (not old fallback 3,068,198,912). Actual recheck, no floor relaxation/unsupported cleanup. Compact streamed receipts, no body materialization or duplicate extraction; no new model training until exact gate. If any typed source/receipt or storage prevents completion, report exact outstanding scope, not a false PASS. 0€, PC OFF.

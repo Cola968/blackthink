@@ -35,3 +35,6 @@ CounterMove, ContSkipNull und Cont4 sind nicht gemessen (night14 abgebrochen, Ha
 2. NodeTM-Ergebnis (ca. 16:30 MEZ); bestätigt nur, wenn das Intervall über null liegt.
 3. Nur zeitbestätigte Kandidaten werden kombiniert, einzeln und gemeinsam, ohne Elo zu addieren.
 4. Nächster Bericht 27.12. morgens.
+
+## Nachtrag 10:36 MEZ
+LmrTTNoisy **nicht bestätigt**: 10+0.1, 1200 Paare, W/D/L 410/1615/375, Elo +5,1 [-2,5; +12,6], 0 Zeitüberschreitungen (claude/search-agent-ttnoisy-20261226, 977b07be; #57-Kommentar 8089855655). Bleibt aus; der Such-Agent hat keine laufenden Jobs.

@@ -7,6 +7,7 @@ Es ändert die vereinbarte Entwicklungsreihenfolge nicht (MASTER-ROADMAP bleibt 
 Elo-Werte aus verschiedenen Tests werden nirgends addiert.
 
 **Revision 2 (26.12.):** Durchsatzaussage korrigiert (§6.3), Benchmarkpool gegen CCRL geprüft (§2.5), Besitzerentscheidungen (§13) und täglicher Fortschritt ohne PC (§14) ergänzt.
+**Revision 3 (26.12.):** Analyse der Gegnergruppen-Differenz (§15) und Ressourcenprofile (§16); Endspiel-Aussage in §5 korrigiert.
 
 ## 0. Kurzfassung
 
@@ -145,7 +146,7 @@ Aufwand je Messung (Schätzung [H], aus H768-Lauf ±10 Elo bei 2000 Partien): ±
 
 Priorität nach *erwartetem Nutzen je Stunde* [H]:
 1. Fehlerfreiheit: Label-Historie (T1–T4), Tablebase-/Remis-Behandlung, Zeitverluste 0. Billig, verhindert teure Fehlmessungen.
-2. Syzygy (mindestens Root + Suche, 5-Steiner ~1 GB): CCRL erlaubt bis 6-Steiner; 325 von 380 Niederlagen im Benchmark endeten mit ≤12 Figuren (Ursache unbelegt). **[B/H]**
+2. Syzygy (mindestens Root + Suche, 5-Steiner ~1 GB): CCRL erlaubt bis 6-Steiner; Die frühere Zahl „325 von 380 Niederlagen mit ≤12 Figuren“ ist **kein Hinweis auf eine Endspielschwäche**: 82 % aller Partien und 96 % der Siege enden ebenfalls so, weil bis zum Matt gespielt wird (§15). **[B]**
 3. Bereits implementierte, unbestätigte Optionen in Bündeln vorfiltern (fixed-node), dann nur Überlebende im Zeittest.
 4. SPSA auf wenige, einflussreiche Parameter (LMR, RFP, NMP, Futility, SEE, History-Divisoren) mit 2+0.04, Ergebnis per SPRT bei 10+0.1.
 5. Tempo (Lazy Accumulator, PGO-Standard, TT-Cluster) – nachweisbar durch identische Knotenzahlen und NPS.
@@ -314,6 +315,91 @@ Prüfliste für Rams Serverfunde:
 4. Closed Source: Wer kann Code, Netze und Daten sehen? Keine öffentlichen Notebooks oder Buckets.
 5. Keine Zugangsdaten im Repository.
 6. Vor Einsatz: Bitgleichheit bzw. Bench-Signatur und NPS messen; Zeittests nie über verschiedene Rechner mischen.
+
+## 15. Die Differenz zwischen den Gegnergruppen
+
+Grundlage: die vorhandenen PGNs (`analysis/night-20261222/night-20261222-raw.zip`), neu ausgewertet, keine neuen Partien. Alle Auswertungen sind nachträglich gewählt und damit beschreibend.
+
+### 15.1 Befunde **[B]**
+
+| | Gegner < 3500 | Gegner ≥ 3500 |
+|---|---:|---:|
+| Partien, S/R/N | 350: 117/149/84 | 320: 12/80/228 |
+| Schätzung | 3395 | 3334 |
+| Remisquote | 43 % | 25 % |
+| Ergebnis Weiß / Schwarz | 0,526 / 0,569 | 0,156 / 0,169 |
+| mittlere Länge der Niederlagen (Halbzüge) | 150 | 138 |
+
+- Differenz 61 Elo. Bootstrap-95-%-Intervall: 18 bis 109 (Partiepaare), 4 bis 113 (Eröffnungen), −1 bis 126 (Gegner). Auffällig, aber **nicht robust**.
+- **Nur 20 verschiedene Eröffnungen** in allen 670 gewerteten Partien: Jedes Match begann am Anfang derselben Datei. Die Eröffnungen bestehen aus zufälligen Frühzügen und ähneln keinem CCRL-Buch.
+- Passt man zusätzlich eine Skala an (Ergebnis = logistisch von k × Differenz), ergibt sich **k = 1,26** (95 %: 1,04 bis 1,50) und R = 3389. Unter diesen Bedingungen wirken Listenunterschiede also größer als auf der CCRL-Skala.
+- Ohne Zangdar (Ausreißer, 85 %): Differenz 41, k = 1,14. Ohne Stockfish: Differenz 99, k = 1,40. Die Höhe hängt stark von der Gegnerwahl ab.
+- Die vier Stockfish-Anker ab 3657 liegen eng beieinander (3305–3357) und zeigen keinen weiteren Abfall mit wachsender Stärke.
+- Die Partien enthalten weder Uhrzeiten noch Bewertungen. Eine Fehleranalyse nach Spielphase ist damit nicht möglich; der Materialverlauf allein trennt die Gruppen nicht aussagekräftig.
+
+### 15.2 Erklärungen und wie man sie trennt **[H]**
+
+| Hypothese | Vorhersage | Trennender Test (erst nach Freigabe) |
+|---|---|---|
+| A: Kurze Zeitkontrolle spreizt Unterschiede | eine **andere** Engine nahe 3400 zeigt im selben Gauntlet dieselbe Differenz | Kontroll-Engine(s), z. B. Stash 37 oder Reckless 0.6, gegen dieselben Gegner und Eröffnungen |
+| B: Blackthink-spezifische Schwäche gegen starke Gegner | Kontroll-Engine zeigt die Differenz nicht | derselbe Test |
+| C: Eröffnungen/Stichprobe | Differenz schrumpft mit ≥300 verschiedenen, ausgewogenen Eröffnungen | neues, eingefrorenes Set |
+| D: Einzelne Gegner-Binaries laufen nicht normal | NPS/Bench weichen von Herstellerangaben ab (Zangdar zuerst) | Binary-Prüfung |
+| E: Differenz ist zeitabhängig | sie ändert sich bei 40+0,4 und CCRL-nah | gleiche Gegner, längere Zeit |
+
+**A gegen B ist der wertvollste Test**: Mit rund 700–2 000 Partien je Kontrolle beantwortet er, ob wir eine Eigenschaft der Messung oder der Engine jagen.
+
+Falls B bestätigt wird, der Reihe nach: (1) kritische Wendepunkte der Niederlagen mit **eigener** Engine bei sehr hohem Budget bestimmen, (2) nach Phase, Material, Königssicherheit, Taktik gegen Positionsspiel klassifizieren, (3) Suchtiefe und Zeitverbrauch mitprotokollieren, (4) daraus einzelne Kandidaten ableiten. Fremde Bewertungen gehen nie in Trainingsdaten.
+
+**Dauerhaft ab der nächsten Messung:** Ergebnis je Stärkeband, k-Wert, ≥300 Eröffnungen, Uhr- und Bewertungskommentare im PGN.
+
+## 16. Ressourcenprofile
+
+Planungswerte, keine Zusagen. Die Nachtregel (22:20–09:00: max. 4 Threads, keine GPU, keine Benchmarks, leise) und die Entwicklungsreihenfolge bleiben unverändert.
+
+### 16.1 Raten
+
+| Größe | Wert | Herkunft |
+|---|---|---|
+| Selbstspiel 2,5k, 12 / 8 / 4 Worker | 3 258 / ~2 500 / 1 250–1 600 Zeilen/s | gemessen / aus 40 Partien/s abgeleitet / geschätzt |
+| 10k-Labels | etwa ein Viertel davon | Modell §6.3 |
+| Training H512 | ~490 000 Zeilen·Epochen/s; 100 Mio. × 20 ≈ 68 min | gemessen, hochgerechnet |
+| Partie 10+0,1 | ~30 s je Slot | aus Startzeiten der Benchmark-Matches |
+| Partie 2′+1″-nah | ~6 min je Slot | geschätzt |
+| Cloud-Container, 10+0,1 | ~420 Partien/h | aus der GEN17-Restlaufprognose (26.12.) |
+| Cloud-Container, Selbstspiel 2,5k | 500–900 Zeilen/s | **ungemessene Annahme** |
+
+Messschärfe, 95 % (gepaart, zwei ähnliche Engines): 500 Partien ≈ ±20, 2 000 ≈ ±10, 4 000 ≈ ±7, 8 000 ≈ ±5 Elo. **[H]**
+
+### 16.2 Profile
+
+Die Spalten einer Zeile sind **Alternativen**, nicht gleichzeitig möglich.
+
+| Profil | Rahmen | Daten 2,5k | Daten 10k | Training | Testpartien 10+0,1 |
+|---|---|---|---|---|---|
+| **P1 Tagesbetrieb** (Besitzer nutzt den PC) | ≤8 Threads; Gaming: 0; Zeittests nur exklusiv. Je Stunde | ≤9 Mio./h | ≤2,2 Mio./h | GPU nur nach Freigabe; 1 H512-Lauf 100 M ≈ 70 min | nur bei ungestörtem PC: 2–4 Slots, 240–480/h |
+| **P2 Nacht** (geltende Regel, 10,7 h) | 4 Threads, keine GPU, keine Benchmarks | 48–62 Mio. | 12–16 Mio. | 0 | 0 |
+| **P3 Dedizierte Nacht/Abwesenheit** (10 h, nur mit ausdrücklicher Freigabe) | 12–16 Threads **oder** GPU | ~117 Mio. | ~30–36 Mio. | bis ~17 Mrd. Zeilen·Epochen (praktisch: wenige Läufe mit Auswertung) | 6 Slots: ~7 000; CCRL-nah ~600 |
+| **P4 PC aus** (ein 4-vCPU-Container, 10 h, sofern Sitzung läuft) | keine GPU, flüchtig | 18–32 Mio. | 4,5–8 Mio. | 0 ohne neuen GPU-Server | ~4 200 |
+
+P4 setzt voraus, dass eine Sitzung aktiv ist und durchläuft; das ist nicht garantiert. Zeittests in der Cloud sind nur innerhalb desselben Rechners vergleichbar. Rams Server ändern P4 erst, wenn sie gemessen sind (§14).
+
+### 16.3 Erkenntnis pro Rechenstunde
+
+**Der Engpass ist die Auswertung, nicht das Training:** Ein H512-Lauf kostet ~1 h GPU, sein Urteil auf ±7–10 Elo aber 2 000–4 000 Partien, also 3–6 h bei 6 Slots. Mehr Netze oder Daten als auswertbar sind, bringen keine Erkenntnis.
+
+| Rang | Arbeit | Rechenaufwand | Beantwortet |
+|---|---|---|---|
+| 1 | Vorhandene Daten auswerten, Code und Label-Pfad prüfen | fast 0 | Fehlerquellen, Messdesign |
+| 2 | Kontroll-Gauntlet (§15.2 A/B) | 1 400–4 000 Partien | Ist die Schwäche echt? |
+| 3 | Zeittest eines bereits vorgefilterten Kandidaten | 2 000–8 000 Partien | annehmen oder verwerfen |
+| 4 | Fixed-Node-Vorfilter | billiger je Partie | welcher Kandidat den Zeittest verdient |
+| 5 | Kontrollierter Daten-/Label-Arm (2,5k gegen 10k, gleiche Rechenzeit) | ~1–2 Nächte Daten + Training + 4 000 Partien | wohin die große Datenproduktion gehen soll |
+| 6 | Massendaten | viele Nächte | erst sinnvoll nach Rang 5 |
+
+Die Rangfolge ordnet neue Arbeit nach Informationswert; sie **ersetzt nicht** die vereinbarte Reihenfolge.
+
+**Sinnvoller Rhythmus (nach Freigabe):** P2 nachts Daten für die nächste vorab definierte Frage; P3 gelegentlich für Training oder Gauntlet; P4 tagsüber oder nachts ein Test oder eine Analyse; morgens ein Ledger-Eintrag. Realistisch ist **eine Entscheidung mit etwa ±7–10 Elo je Testtag**, nicht ein Elo-Gewinn je Tag.
 
 ## Quellen
 Repository: `LATEST.md`, `docs/MASTER-ROADMAP.md`, `docs/research/GENERATION-LEDGER.md` (Branch `claude/analysis-calib-mirror-20261222`), `analysis/night-20261222/BENCHMARK-BERICHT.md`, `docs/V0.7/CALIB-MIRROR-AVG3-2026-12-22.md`, auf `claude/research-nnue-20261223`: `docs/research/audit-20261226/{LOCAL-VS-CLOUD,AUDIT-CLAUDE}.md`, `docs/V0.7/H512-SATURATION-STAGE1-2026-12-22.md`, `docs/V0.7/FACTORIZATION-AND-GEN15-5000-FEASIBILITY-2026-12-21.md`, `docs/V0.5/CCRL-LICENSE-REVIEW.md`, `docs/research/GEN17-MORGENBERICHT-20261226.md`; Quellcode `src/` auf `dot/gen17-strength-20261225`.

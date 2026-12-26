@@ -20,3 +20,9 @@
 - **Openings:** 2,700 random 8-ply lines, |Gen13 10k-node score| <= 80, distinct end positions, none shared with the two
   LmrCutoffCnt sets, checked against the bt-canon-1 holdout digests (`make_openings.py`).
 - No default or champion change whatever the result.
+
+## Screen result (2026-12-26 03:37 UTC): passed
+
+1,500 pairs, W/D/L 740/1607/653, pentanomial [64, 345, 604, 414, 73], Elo +10.1, paired 95 % interval [+1.9, +18.3],
+forfeits 0/0 (`screen.log`, `screen.pgn.gz`). The lower bound is above zero, so the registered 10+0.1 confirmation
+started. A fixed-node screen is not evidence of a gain under a clock.

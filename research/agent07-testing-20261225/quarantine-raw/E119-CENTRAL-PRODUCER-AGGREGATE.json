@@ -1,0 +1,45 @@
+{
+  "actual_central_metadata_bytes_read": 211606,
+  "actual_member_decode": false,
+  "all_prior_coverage_complete": false,
+  "bindings": {
+    "b3_plan_sha256": "0e7c86bd67b609bb3af266a79c2cfeffd2362870ad0da418e7de1138e87390e1",
+    "container_groups_sha256": "f4abe8fa7c4ef9a32926d61d144be9e4da594094acbacadc0a2d16c218fd2d01",
+    "plan_sha256": "b1dacf66b1965f32c4c974b7d14164947cf7b814630ca1cc67ffaa18d802824b",
+    "prior_role_component_sha256": "53c476692c6a94f1a7f7d1e94f63cf5c150ab5933f43f7b02c2beae22982a5b6",
+    "runner_sha256": "32e66a47aa7a9f95780b8686fb0db239029068761193d1c948a6639ba981e54d",
+    "static_review_sha256": "ec642a2ed29d3e8d5912f1652010199e75870774662eb0dac49a20796515ef6a"
+  },
+  "blocked_groups": 2,
+  "container_path_count": 105,
+  "global_historical_clearance": false,
+  "group_count": 64,
+  "groups_sha256": "aa3a6c0c278197c6c37de856f50dd6a5eb827d4712e1a1adf62b0db7e3866d03",
+  "local_header_bytes_read": 0,
+  "member_payload_bytes_read": 0,
+  "no_labels": true,
+  "no_source": true,
+  "no_training": true,
+  "root_lease_sha256": "1453f5e6facc6713db1d201b4f9e0a24cf8a9ae0b90e4f87ae7636951cdd7a6d",
+  "schema": "AG05_ZIP_OTHER_CENTRAL_RECEIPT_V1",
+  "scope_id": "ZIP_OTHER_64_CENTRAL_ONLY",
+  "source_run": "AG05-V3-DIFF-QUARANTINE-DEVREF-20261225",
+  "status": "CENTRAL_DISCOVERY_COMPLETE_ALL_MEMBER_ROLES_UNRESOLVED",
+  "wall_seconds": 0.07106810600089375,
+  "producer_receipt_sha256": "eca7880db2e34d4bb9f0dd4b61335ef0c1b0ad624c743057a82e5c8ff17f2936",
+  "independent_receipt_sha256": "62e06e9554c97593a5693903bc642c597385590e0beaa7f8a66328dae5e92b96",
+  "producer_exit": 0,
+  "independent_exit": 0,
+  "producer_exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "independent_exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+  "producer_log_sha256": "9ceaee0c1b9f2856655537ffcad74be3c718d4ba48348ab30c619c682deb2fdf",
+  "independent_log_sha256": "db90c23f9f402c9b08ecfd2e829908756f9a18a04d315b1bdd0173ff4a53f686",
+  "group_dispositions": {
+    "CENTRAL_TUPLES_EXACT_MEMBER_PROOF_PENDING": 62,
+    "CENTRAL_GROUP_BLOCK": 2
+  },
+  "representative_member_issues": {
+    "NESTED_CONTAINER_UNRESOLVED": 3
+  },
+  "private_central_rows_not_included": true
+}

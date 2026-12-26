@@ -6,12 +6,16 @@ Es ändert die vereinbarte Entwicklungsreihenfolge nicht (MASTER-ROADMAP bleibt 
 **Kennzeichnung:** **[B]** belegt (Datei oder offizielle Seite) · **[H]** begründete Hypothese · **[X]** experimentelle Idee · **[A]** Allgemeinwissen über andere Engines, hier nicht am Quelltext geprüft.
 Elo-Werte aus verschiedenen Tests werden nirgends addiert.
 
+**Revision 2 (26.12.):** Durchsatzaussage korrigiert (§6.3), Benchmarkpool gegen CCRL geprüft (§2.5), Besitzerentscheidungen (§13) und täglicher Fortschritt ohne PC (§14) ergänzt.
+
 ## 0. Kurzfassung
 
 1. 3600 auf der CCRL-Blitz-Liste liegt nicht an der Weltspitze: In der Liste vom 25.12.2026 führt Stockfish 19 mit 3805, und 3600 wäre Platz ~76 der Einzel-CPU-Liste (~109 in der Gesamtliste mit Mehrkern-Einträgen). **[B]**
 2. Der Abstand bleibt groß: beste interne Schätzung 3373 ±20 (Gegnerstreuung 3210–3589). Diese Schätzung ist **keine** CCRL-Wertung. **[B]**
 3. Größte Hebel nach heutiger Evidenz: (a) Trainingsdaten in Menge **und** Labelqualität, (b) Netzarchitektur, (c) systematisches Such-Tuning (SPSA), (d) Syzygy und Endspiel. Reihenfolge und Größe sind Hypothesen. **[H]**
-4. Größtes Projektrisiko ist Messdurchsatz und fehlende externe Verankerung, nicht Hardware. **[H]**
+4. Größtes Projektrisiko ist Messdurchsatz und fehlende externe Verankerung. **[H]**
+5. 100 Mio. Stellungen „in einer Nacht“ war **falsch gerahmt**: Das galt nur für 2 500-Knoten-Zeilen mit 12 Workern, die unter der Nachtregel nicht laufen dürfen. Mit 4 Threads sind es etwa zwei Nächte, mit tieferen Labels ein Vielfaches (§6.3). **[H]**
+6. Die Kalibrierung ist nicht durch veraltete Referenzwerte verzerrt, aber je nach Gegnerauswahl liegt die Schätzung zwischen 3334 und 3395 (§2.5). **[B]**
 
 ## 1. Ausgangslage
 
@@ -53,7 +57,44 @@ Empfehlung: **Blitz, 1 CPU** (entspricht Benchmark-Referenzen und Projektstand).
 10+0.1 auf 5700X ist deutlich kürzer als 2′+1″ auf i7-4770K (auch nach Hardwareumrechnung). Buch 8 Halbzüge statt bis 12 Züge, keine Tablebases, 64 MB Hash. Referenzwerte stammen von teils alten Gegnerversionen. Jede Abnahme (§10) braucht deshalb einen CCRL-nahen Kontrolllauf.
 
 ### 2.4 Lizenz und Veröffentlichung
-Projektlizenz **unentschieden**, Besitzerwunsch Closed Source; `docs/V0.5/CCRL-LICENSE-REVIEW.md` führt als offen: Lizenztext (L1), rechtliche Frage zum GPL-Werkzeug vs. Netz/Eröffnungen (L2), Rechteinhaber und Kontakt (L3), mingw-Lizenztexte (L4). Test-Lizenzentwurf und Third-Party-Notices liegen als Entwurf vor. Keine Rechtsberatung. **[B]**
+Vorläufige Besitzerentscheidung: **Closed Source**. Der Lizenztext ist noch offen; `docs/V0.5/CCRL-LICENSE-REVIEW.md` führt als offen: Lizenztext (L1), rechtliche Frage zum GPL-Werkzeug vs. Netz/Eröffnungen (L2), Rechteinhaber und Kontakt (L3), mingw-Lizenztexte (L4). Test-Lizenzentwurf und Third-Party-Notices liegen als Entwurf vor. Keine Rechtsberatung. **[B]**
+
+### 2.5 Benchmarkpool gegen aktuelle CCRL-Referenzen
+
+Abgleich mit `rating_list_all.html` (Stand 25.12.2026). **[B]**
+
+| Gegner im Pool | Verwendeter Wert | Liste 25.12. | Neueste/stärkste gelistete Version derselben Engine |
+|---|---:|---:|---|
+| Stash 30 / 33 / 37 | 3153 / 3273 / 3421 (in Kalibrierung 3419) | 3153 / 3273 / 3421 | 37.0: 3421 |
+| Zangdar 2.30, Drofa 4.1.0, Princhess 0.19, Black Marlin 5.0, Cadie 2.1 | 3283–3288 | unverändert | z. B. Black Marlin 6.0: 3373 |
+| Ethereal 12.75 / Berserk 6 / Alexandria 3.5 / Reckless 0.6 | 3425 / 3460 / 3404 / 3378 | 3425 / 3461 / 3404 / 3378 | 14.25: 3724 / 3761 / 8.0.0: 3757 / 0.9.0: 3770 |
+| RubiChess 2.1 / Arasan 25.3 | 3454 / 3632 | 3454 / 3632 | – |
+| Obsidian 7.0 / PlentyChess 0.3.0 / Koivisto 8.0 | 3573 / 3593 / 3592 | unverändert | 16.0: 3749 / 8.0.0: 3773 / 9.0: 3683 |
+| Stockfish 10, 11, 12, 15, 17, 19 (1 CPU) | 3512–3793 | gleich (±1) | 19: 3793 |
+| Stockfish 6–9 | nicht verifiziert, nicht in der Schätzung | nicht gefunden | – |
+
+Die Werte stimmen. Alte Gegnerversionen sind als Anker zulässig, sagen aber nichts darüber, wie stark die heutigen Versionen sind.
+
+**Empfindlichkeit der 3373** (nachgerechnet aus den Ergebnissen im Benchmarkbericht; die Gesamtrechnung reproduziert 3373 exakt). Die Teilmengen wurden nachträglich gebildet und sind nur beschreibend:
+
+| Gegnerauswahl | Partien | Schätzung |
+|---|---:|---:|
+| alle mit verifiziertem Wert | 670 | 3373 |
+| nur Gegner unter 3500 | 350 | 3395 |
+| nur Gegner ab 3500 | 320 | 3334 |
+| ohne Zangdar | 630 | 3360 |
+| nur Stockfish / ohne Stockfish | 200 / 470 | 3360 / 3377 |
+
+**Mögliche systematische Verzerrungen:**
+1. **Gegnerstärke:** 61 Elo Unterschied zwischen schwächeren und stärkeren Gegnern. Ursache unbelegt (Kurzzeit, Remisverhalten, Modellkompression, kleine Stichproben). **[H]**
+2. **Einseitige Kalibrierung:** Alle sieben Anker der 3341-Messung (3153–3288) liegen unter dem Ergebnis. **[B]**
+3. **Einzelausreißer:** Zangdar liefert in beiden Messungen den höchsten Wert (3407 bzw. 3589). Ohne ihn sinkt die Kalibrierung um 11 Elo. Binary und NNUE-Konfiguration prüfen. **[B/H]**
+4. **Zeitkontrolle:** 10+0.1 ist weit kürzer als 2′+1″; Richtung des Fehlers unbekannt. **[H]**
+5. **Bedingungen:** 64 statt 128/256 MB Hash, keine Tablebases, andere Binärvarianten und Hardware. **[B]**
+6. **Verschiedene Builds:** 3341 und 3373 stammen nicht von derselben Engine und sind kein Fortschrittsmaß. **[B]**
+
+**Folgerung:** ±20 ist nur der Stichprobenfehler. Bis zu einem CCRL-nahen Kontrolllauf sollte man **etwa 3330–3400, unverankert** nennen. **[H]**
+Für künftige Abnahmen: Anker oberhalb und unterhalb des Ziels, mehrere Familien. Kandidaten um 3450–3550 aus der Liste sind z. B. Saturn 1.3, Clockwork 20260705, Bitfox 3.0.0, Schoenemann 0.5.0, Quirky 3.0, Serendipity 1.0 (Verfügbarkeit und Lizenz ungeprüft).
 
 ## 3. Architektur: Blackthink und starke Engines
 
@@ -126,21 +167,52 @@ Messökonomie: Gates vorab festlegen, SPRT [0; 5] statt [0; 10] nur bei kleinen 
 - Korrekte Historie, Rochade, EP, Halbzugzähler in jedem Label-Pfad; fail-closed bei Netz-Ladefehler.
 - Partieweise Splits, Deduplizierung, Manifeste mit Prüfsummen, versiegeltes Mess-Set.
 
-### 6.3 Mengenstufen
-Erzeugungszeit bei 3 258 Stellungen/s, Training H512 bei 490k Zeilen/s und 20 Epochen; reine Rechenzeit ohne QC, IO, Tests. Rohgröße 32 Byte/Zeile. **[H]** (lineare Hochrechnung)
+### 6.3 Mengen: was „eine Stellung“ ist
 
-| Stufe | Erzeugen (neu ab 0) | Roh | Training je Lauf | Zweck / Gate |
-|---|---|---|---|---|
-| 25 M | ~2 h | 0,8 GB | ~17 min | Kontrollpunkt, Rezept-/Seed-Rauschen messen |
-| 50 M | ~4 h | 1,6 GB | ~34 min | heutiger Bereich; Labeltiefe-Arm (2,5k vs 10k bei gleichen Zeilen und gleicher Zeit) |
-| 100 M | ~9 h (eine Nacht) | 3,2 GB | ~70 min | D1-Skalierung; 2×2 {H512,H768}×{25,100} |
-| 250 M | ~21 h (2–3 Nächte) | 8 GB | ~3 h | Weiter nur, wenn 100 M gegen 50 M im Zeittest gewinnt |
-| 500 M | ~43 h | 16 GB | ~6 h | Zwischenschichten/Threats sinnvoll prüfbar; Streaming-Loader (RAM) |
-| 1 Mrd. | ~85 h | 32 GB | ~11 h (weniger Epochen möglich) | nur bei Gewinn auf 500 M; Platte vorher klären |
+| Begriff | Bedeutung | Stand Gen16 **[B]** |
+|---|---|---|
+| Rohzeile | im Selbstspiel geschrieben | 64,2 je Partie |
+| Akzeptiert | nach QC, innerhalb des Laufs dedupliziert, Holdouts ausgeschlossen | 62,8 je Partie; 2,3 % verworfen |
+| Generationsübergreifend dedupliziert | über den ganzen Bestand | nicht geprüft; im Pool p4 0,66 % Duplikate gemessen |
+| Unabhängig | aus verschiedenen Partien | **nein**: 97,8 % der Nachbarn stammen aus derselben Partie |
+| Hochwertig | korrekter Zustand (Historie, Rochade, EP, Halbzüge) **und** ausreichend tiefes Label | Schwelle noch nicht belegt |
 
-Die QC in Python (~46 µs/Zeile) kostet bei 1 Mrd. ~13 h und sollte vorher nativ werden. Mit 10k-Labeln vervierfacht sich die Erzeugungszeit etwa (gleiche Zeilenzahl). Kumulierte Generationen (Mischfenster alt/neu) zählen für die Stufen mit, wenn die alten Daten nachweislich nicht schaden.
+Bestand: 150–178 Mio. akzeptierte Zeilen aus allen Läufen (`DATAFORGE-AUDIT`), überwiegend 2,5k-Labels; kein dedupliziertes Gesamtpaket. **[B]**
 
-**Alternativen bei fehlendem Effekt:** Teacher-Ausbau (D3/D4: GPU labelt, CPU spielt), Baum-Ernte exakter Knoten (D2), tiefere Labels statt mehr Zeilen.
+Labelqualität: Validierungs-MSE gegen 200k 0,00318 (2,5k), 0,00202 (10k), 0,00089 (40k) (Issue #57). Separat auf menschlichen Stellungen gegen einen 1-Mio.-Teacher: mittlerer Fehler 26,7 cp (40k) gegen 11,7 cp (400k). Keine der Zahlen belegt einen Elo-Effekt. **[B]**
+
+### 6.3.1 Zeit für 100 Mio. akzeptierte Zeilen (PC)
+
+Modell aus `DATAFORGE-AUDIT` (**[H]**): ~15 Mio. Knoten/s mit 12 Workern; beim Selbstspiel ~1,81 × Budget Knoten je akzeptierter Zeile; beim Nachlabeln 1 Suche je Zeile. Konstante NPS angenommen.
+
+| Label | Selbstspiel mit diesem Budget, 12 Worker | Nachlabeln vorhandener Zeilen, 12 Worker | je Nacht mit 4 Threads: Selbstspiel / Nachlabeln |
+|---|---|---|---|
+| 2,5k | 8,5 h | – | 50–62 Mio. / – |
+| 10k | ~33 h | ~19 h | 12–16 Mio. / 23–28 Mio. |
+| 40k | ~5,6 Tage | ~3,1 Tage | 3–4 Mio. / 6–7 Mio. |
+| 200k | ~28 Tage | ~15 Tage | 0,6–0,8 Mio. / 1,1–1,4 Mio. |
+
+- Stützpunkt: Gen9 (10k, 14 Worker) erreichte ~990 Zeilen/s, also ~28 h je 100 Mio. **[B]**
+- Nachtspalte: MASTER-ROADMAP-Regel 22:20–09:00 = max. 4 Threads, keine GPU; Annahme 1 250–1 600 Zeilen/s bei 2,5k, **nicht gemessen**. Ob die Regel noch gilt, entscheidet der Besitzer.
+- Nicht enthalten: QC (~10 min je 200k Partien), Eröffnungen, Ausfälle, Nutzung des PCs.
+- Nachlabeln braucht die Stellungen erst (Erzeugung oder Bestand). Flach erzeugte Labels werden durch Deduplizieren nicht hochwertig.
+
+### 6.3.2 Mengenstufen
+
+Nächte bei 4 Threads; Training H512 mit 490k Zeilen/s und 20 Epochen. Alles **[H]**.
+
+| Stufe | 2,5k-Selbstspiel | 10k-Selbstspiel | Roh | Training | Zweck / Gate |
+|---|---|---|---|---|---|
+| 25 M | <1 Nacht | ~2 Nächte | 0,8 GB | ~17 min | Kontrollpunkt, Seed-Rauschen |
+| 50 M | ~1 Nacht | 3–4 Nächte | 1,6 GB | ~34 min | Labeltiefe-Arm (2,5k vs 10k, gleiche Zeit) |
+| 100 M | ~2 Nächte | 6–8 Nächte | 3,2 GB | ~70 min | D1; 2×2 {H512,H768}×{25,100} |
+| 250 M | 4–5 Nächte | 16–21 Nächte | 8 GB | ~3 h | nur bei Zeittest-Gewinn von 100 M gegen 50 M |
+| 500 M | 8–10 Nächte | 31–42 Nächte | 16 GB | ~6 h | Zwischenschichten/Threats; Streaming-Loader |
+| 1 Mrd. | 16–20 Nächte | 62–83 Nächte | 32 GB | ~11 h | nur bei Gewinn auf 500 M; Platte klären |
+
+40k oder 200k sind für die großen Stufen auf diesem PC nicht sinnvoll; sie taugen für Mess-Sets und **selektives** Relabel. **[H]** Training braucht die GPU und damit ein Fenster außerhalb der Nachtruhe. Die QC (~46 µs/Zeile, Python) kostet bei 1 Mrd. ~13 h und sollte nativ werden.
+
+**Alternativen bei fehlendem Effekt:** Teacher-Ausbau (D3/D4), Baum-Ernte exakter Knoten (D2), tiefere selektive Labels statt mehr Zeilen.
 
 ## 7. Suche, Tuning, Zeit, Endspiel
 
@@ -208,16 +280,42 @@ Jede Idee braucht: Hypothese, kleinsten Test, Abbruchkriterium, keine Vermischun
 | Lizenz/Release | Besitzerentscheidung | L1–L4 |
 | Speicher (62–66 GB frei, 32 GB RAM) | ab ~500 M spürbar | Streaming, Löschfreigaben, externe Platte nur mit Budgetentscheidung (Budget 0 €) |
 | Aufwand/Koordination (mehrere Agenten, viele Zweige) | real | ein Plan, ein Champion, Ledger; unbestätigte Zweige schließen |
-| Harte Hardwaregrenze | **nicht gefunden** | 100–500 M Stellungen sind auf der vorhandenen Hardware in Tagen erzeugbar; das garantiert keine Stärke |
+| Harte Hardwaregrenze | **nicht gefunden**, aber spürbar bei tiefen Labels | 2,5k-Zeilen in Nächten bis Wochen, 40k/200k nur selektiv (§6.3); Menge garantiert keine Stärke |
 
-## 13. Offene Entscheidungen für den Besitzer
-1. Zielliste Blitz (Vorschlag) oder 40/15?
-2. Lizenz L1, Rechteinhaber L3; Rechtsfrage L2.
-3. Syzygy-Download (~1 GB) und Aufnahme in die Reihenfolge?
-4. GPU-/Nachtfenster für die Datenskalierung D1.
-5. Frühe Einreichung nach §9 gewünscht?
+## 13. Entscheidungen des Besitzers (vorläufig, 26.12.)
+
+| Thema | Entscheidung |
+|---|---|
+| Zielliste | CCRL Blitz primär, später zusätzlich 40/15 |
+| Quelltext | Closed Source |
+| Syzygy | langfristig berücksichtigen; kein Termin, Reihenfolge unverändert |
+| Frühe Einreichung | grundsätzlich erwünscht; **keine Veröffentlichung ohne ausdrückliche Zustimmung** |
+| Server | Ram sucht parallel kostenlose Entwicklungs- und Trainingsserver |
+
+Offen: Lizenztext (L1), GPL-Werkzeugfrage (L2), Rechteinhaber (L3), Syzygy-Download (~1 GB), GPU-/Nachtfenster, Gültigkeit der Nachtregel.
+
+## 14. Täglicher Fortschritt bei ausgeschaltetem PC
+
+Ziel: möglichst an jedem Tag ein **nachprüfbares** Ergebnis. Elo nur, wenn der vorab festgelegte Test fertig ist; auch ein sauberes Nein zählt.
+
+| Ohne PC möglich (CPU-Cloud) | Braucht den PC oder einen neuen Server |
+|---|---|
+| Korrektheits- und Paritätstests, Code-Audits, Analyse vorhandener Partien | GPU-Training |
+| Fixed-Node-Tests freigegebener Kandidaten (rechnerunabhängiger als Zeittests; Netz und Binary mit Hash fixiert) | verbindliche Zeittests auf stabiler Hardware |
+| kleine Datenläufe mit geprüftem Label-Pfad | große Datenstufen |
+| Planung, Gates, Ledger | CCRL-nahe Kontrollläufe |
+
+Grenzen: Cloud-Container sind flüchtig (Zwischenstände sichern), GEN17-Cloud-Labels hatten Defekte (vor neuer Datenerzeugung beheben), ihr Durchsatz ist nicht belastbar gemessen. Unbeaufsichtigter Dauerbetrieb ist nicht zugesichert.
+
+Prüfliste für Rams Serverfunde:
+1. Nutzungsbedingungen erlauben Rechenlast dieser Art.
+2. 0 € ohne automatische Kostenumstellung.
+3. Kerne/GPU, RAM, Platte, maximale Laufzeit, Persistenz.
+4. Closed Source: Wer kann Code, Netze und Daten sehen? Keine öffentlichen Notebooks oder Buckets.
+5. Keine Zugangsdaten im Repository.
+6. Vor Einsatz: Bitgleichheit bzw. Bench-Signatur und NPS messen; Zeittests nie über verschiedene Rechner mischen.
 
 ## Quellen
 Repository: `LATEST.md`, `docs/MASTER-ROADMAP.md`, `docs/research/GENERATION-LEDGER.md` (Branch `claude/analysis-calib-mirror-20261222`), `analysis/night-20261222/BENCHMARK-BERICHT.md`, `docs/V0.7/CALIB-MIRROR-AVG3-2026-12-22.md`, auf `claude/research-nnue-20261223`: `docs/research/audit-20261226/{LOCAL-VS-CLOUD,AUDIT-CLAUDE}.md`, `docs/V0.7/H512-SATURATION-STAGE1-2026-12-22.md`, `docs/V0.7/FACTORIZATION-AND-GEN15-5000-FEASIBILITY-2026-12-21.md`, `docs/V0.5/CCRL-LICENSE-REVIEW.md`, `docs/research/GEN17-MORGENBERICHT-20261226.md`; Quellcode `src/` auf `dot/gen17-strength-20261225`.
-CCRL: <https://computerchess.org.uk/ccrl/404/about.html>, <https://computerchess.org.uk/ccrl/4040/about.html>, <https://computerchess.org.uk/ccrl/404/>, <https://computerchess.org.uk/ccrl/4040/>.
+CCRL: <https://computerchess.org.uk/ccrl/404/about.html>, <https://computerchess.org.uk/ccrl/4040/about.html>, <https://computerchess.org.uk/ccrl/404/>, <https://computerchess.org.uk/ccrl/4040/>, <https://computerchess.org.uk/ccrl/404/rating_list_all.html>. Zusätzlich: GitHub-Issue #57, `docs/V0.7/DATAFORGE-AUDIT-2026-12-21.md`, `docs/V0.5/N6-LABEL400-PHASE1-QC-2026-12-15.md`.
 Nicht geprüft: Roh-PGNs und Logs, lokale Packs, Quellcode fremder Engines, CCRL-Forum.

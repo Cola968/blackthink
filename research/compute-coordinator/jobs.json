@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 168,
-  "updated_utc": "2026-12-26T00:39:30.737Z",
+  "revision": 169,
+  "updated_utc": "2026-12-26T00:46:37.928Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4837,7 +4837,7 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread (not leased)",
       "priority": "P0",
-      "status": "blocked",
+      "status": "failed",
       "config": {
         "files": 3,
         "bytes": 13898347,
@@ -4852,9 +4852,109 @@
       "budget_eur": 0,
       "data_gate": "Exact archived full rows and complement source identity only, no old filter decision/teacher or holdout recompute, no derived packs, all 8 missing holdout categories remain, no source/train/global. Final AG07 static/independent verifier review and separate root lease first.",
       "run_id": "E104_B8_B9_FILTERED_PREFIX_LINKAGE",
-      "last_progress_utc": "2026-12-26T00:39:30.737Z",
+      "last_progress_utc": "2026-12-26T00:46:37.928Z",
       "checkpoints": [
         "Actual E115/E122/E124 exact receipt pairs; AG05 code-only 7/7 tiny synth, final pinned code awaiting AG07 exact static review."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT1 after root scope lease b8507399acb0b6318b1175728391fb0ac1bb3726da5c2dc12416ff0f0c3858b3; `too many missing/misordered/novel filtered rows` before receipt; no independent actual, no row equality claim. Original E125 global-original-order test preserved FAIL. Exact archived filter code and original pack metadata supports grouping hypothesis, distinct E127 diagnostic. #8080364338."
+      ],
+      "stop_evidence": "Original gate FAIL preserved, no retry or weakened substitution; separate source-transform diagnostic E127 only.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-126",
+      "task": "First4 realized scout source class9 raw legal+sample proof",
+      "owner": "Ram/BT-AG04/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "shards": [
+          244752080,
+          244753280,
+          244754480,
+          244755680
+        ],
+        "attempts": 4800,
+        "accepted_with_gameplay": 1728,
+        "opening_only_rejected": 3072,
+        "complete": 1643,
+        "unresolved": 85,
+        "workers": 30,
+        "plan_sha256": "58eb52b65e14712bd43357c5a45ade89a583d3a8d993b1793c67d64b63014652",
+        "producer_sha256": "35f750bee97e788a4e8cdf4f43410d559e14f5085b836dcab761602cb75c0360",
+        "verifier_sha256": "1e9861ea333416acee100e3a30e2baf83892898e6098bc06f29a3408e06f369b"
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate4 exact source class9, distinguish rejected opening only and accepted gameplay, teacher recorded move separate legal, no prior search/holdout recomputation no candidate/global/source/train.",
+      "run_id": "E104_GEN17_REALIZED_SCOUT_V2_CLASS_FIRST4",
+      "last_progress_utc": "2026-12-26T00:46:37.928Z",
+      "checkpoints": [
+        "Private6207fcfcf416be5bb868debabaea1d31d0883d4a;5/5 producer+4/4 independent synth and static PASS."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 f619ca7dd04087fcf512f763781e8eb210e39722ff035aaaf4463a5793c8ae29 lease29db904aeacae5458299586ae7ca2a19d82bddb75c28f51afff271c7f505d1fa 131.856s, independent EXIT0 4bdb8b7d8fe167a2468b000017c8307cc6799eda3e2d7547c6f7f28d9e679196 leaseed23304c73da6055e8578b3823f2267e5e0bf377a9976feeff1df49eeedaf1b1 36.119s. Exact compact shard SHA4e719c2cbb5990457bbf6df758f5743b752cc562ccf75e445a7caced62efce8f. 4800 attempts/1728 actual gameplay/3072 rejects opening-only/1643 terminal/85 unresolved,315181 worker legal plies+254408 duplicate complete,259981 gameplay plies,52679 worker samples/47749 terminal;18812 teacher/game discrepancies,35541 retained717 excluded. Compact private8d3b2b89fb6638120e9f3f2568c7701c7f427f2b."
+      ],
+      "stop_evidence": "Both actual EXIT0, leases released, no source/train/global.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-127",
+      "task": "Distinct E125 source-transform diagnostic original manifest grouping",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "plan_sha256": "5f744683aba467739c2a65c0f878ee628d024342caa49eef289507053340d1e3",
+        "producer_sha256": "dc3a26435bc07ce59d97fc58691a2a176c4e0727b169050f74f0e66781396490",
+        "verifier_sha256": "c58e0b146f63caa42c661db6a2b9ec92cbb42335f05008580fafc2848f457c09",
+        "exact_source_code_sha256": "6f23fb5da08a1212aa332fc1c8d8cadc411ebafd3d2ea10913332617d4fa9687",
+        "original_manifest_metadata_sha256": "8e3ae70be7ae4800ccb1a2b3a685c7a3c74be093550cb86364d1f75fb9ea63ae",
+        "input_bytes": 13898347
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Distinct source transformation diagnostic after E125 FAIL, full original rows equality grouped by exact historical manifest, no old filter decision/holdout recompute/pack body,8 missing categories remain.",
+      "run_id": "E125_FAILED_ORDER_DIAGNOSTIC_ONLY",
+      "last_progress_utc": "2026-12-26T00:46:37.928Z",
+      "checkpoints": [
+        "AG05 private3062a3fcceb06ee40c65521ed1893730862287a3; AG07 independent static PASS and exact own code/tests."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 7c31bb9c472270766a40029fad4bbdcdc9a9fad0ef371a06e8ab2d66050d7914 leaseb3ece5d935b67cd9aa419586f2937b766658635e940e47d46cf3b95fa6964055; independent actual EXIT0 d88493142fb7d68f27891b6500410dd4ed924452210de69ded1fa8c480f85371 lease96dd42ab8b99c3be6e0e0432cd7a66685df577065f87abab1b48c787c5b0ee31. Exact14,126 unchanged full original rows, 0 altered/duplicate/novel/schema; exact50 exclusions complement all identity/reason/tier/order,0 mismatch. Original global subsequence false, archived source manifest grouping true. Diagnostic status exact source transform HOLDOUT BLOCK,8 missing categories, no recompute or raw values."
+      ],
+      "stop_evidence": "Both EXIT0 on distinct diagnostic; E125 original FAIL preserved, no global/source/train/old holdout recompute.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-128",
+      "task": "Scale full class9 realized scout source raw proof remaining51 fixed chunks",
+      "owner": "Ram/BT-AG04/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud (not leased, proposed maximum4CPU single coordinator)",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "reports": 207,
+        "remaining_chunks": 51,
+        "full_attempts": 247920,
+        "accepted": 87559,
+        "rejected": 160361,
+        "complete": 83504,
+        "unresolved": 4055,
+        "full_manifest_sha256": "7bc770b63d1e6d9835fe5de281e0c25cecda0119eb8cb3d3304d71b771875401",
+        "full_refs": 2577,
+        "full_raw_bytes": 1255908552
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "After E126 dual terminal first4, exact next51 immutable chunks, each compact source/worker legal proof and separate independent terminal. Generic producer/verifier and safe root wave controller independent review, resource bound one exclusive job. ≤4 CPU only if memory/storage/pregrant exact; stop first fault, no skip or alias dedupe, no source/train/global/candidate.",
+      "run_id": "E104_GEN17_REALIZED_SCOUT_V2_CLASS_REMAINING51",
+      "last_progress_utc": "2026-12-26T00:46:37.928Z",
+      "checkpoints": [
+        "Full exact metadata inventory AG04 207 reports/1542 workers/2577 refs, zero raw bodies. Generic producer candidate fe659aca… code-only, independent verifier/controller pending. Observed first4 actual dual168s; 51 remaining × first4 extrapolation ~2.38 CPU-h, not actual allocation/throughput."
       ],
       "result_evidence": [],
       "stop_evidence": null,

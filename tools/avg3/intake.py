@@ -3,7 +3,7 @@
 usage: python intake.py GEN2_RUN_DIR BACKUP_DIR [--engine blackthink.exe]
 Read-only on the source. BACKUP_DIR must not exist yet. Exit code 0 only if every present file matches and the two
 required files are there. Hashes: docs/V0.7/A3-H512-HANDOVER-2026-12-22.md. Standard library only."""
-import argparse, hashlib, json, shutil, subprocess, sys
+import argparse, hashlib, json, shutil, subprocess, sys, threading
 from pathlib import Path
 
 RUN = 'h512-n7a-g14m'
@@ -26,19 +26,39 @@ def sha(path):
     return h.hexdigest()
 
 
-def smoke(engine, net):
+def smoke(engine, net, timeout=60):
+    """One wall-clock deadline for the whole session; the engine is killed and reaped on expiry."""
     cmds = f'uci\nsetoption name EvalFile value {net}\nisready\nposition startpos\neval\ngo nodes 2000\n'
     p = subprocess.Popen([str(engine)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    p.stdin.write(cmds); p.stdin.flush()
-    lines = []
-    for line in p.stdout:
-        lines.append(line.rstrip())
-        if line.startswith('bestmove'):
-            break
-    p.stdin.write('quit\n'); p.stdin.close(); p.wait(timeout=30)
-    ev = [x for x in lines if x.startswith('info string eval ') and not x.startswith('info string eval classical ')]
-    ok = bool(ev) and 'NNUE' in ev[0] and any(x.startswith('bestmove') for x in lines)
-    return ok, ev[:1]
+    lines, done = [], threading.Event()
+
+    def read():
+        for line in p.stdout:
+            lines.append(line.rstrip())
+            if line.startswith('bestmove'):
+                break
+        done.set()
+
+    reader = threading.Thread(target=read, daemon=True)
+    try:
+        p.stdin.write(cmds); p.stdin.flush()
+        reader.start()
+        timed_out = not done.wait(timeout)
+        if not timed_out:
+            p.stdin.write('quit\n'); p.stdin.close()
+            p.wait(timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        timed_out = True
+    finally:
+        if p.poll() is None:
+            p.kill()
+        p.wait()
+    seen = list(lines)
+    loaded = any(x.startswith('info string EvalFile loaded') for x in seen)
+    ev = [x for x in seen if x.startswith('info string eval ')]
+    ok = (not timed_out and loaded and bool(ev) and 'NNUE' in ev[0]
+          and any(x.startswith('bestmove') for x in seen))
+    return ok, {'eval': ev[:1], 'loaded': loaded, 'timeout': timed_out}
 
 
 def main():
@@ -65,8 +85,8 @@ def main():
         ok &= report[rel] == 'ok, copied'
     net = a.backup / 'n7/h512-n7a-g14m-avg3.bnn'
     if a.engine and net.is_file():
-        passed, ev = smoke(a.engine, net.resolve())
-        report['uci'] = {'pass': passed, 'eval': ev, 'engine_sha256': sha(a.engine)}
+        passed, info = smoke(a.engine, net.resolve())
+        report['uci'] = {'pass': passed, **info, 'engine_sha256': sha(a.engine)}
         ok &= passed
     a.backup.mkdir(parents=True, exist_ok=True)
     (a.backup / 'intake-receipt.json').write_text(json.dumps({'pass': ok, 'files': report}, indent=1) + '\n')

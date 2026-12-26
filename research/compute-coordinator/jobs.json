@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 169,
-  "updated_utc": "2026-12-26T00:46:37.928Z",
+  "revision": 170,
+  "updated_utc": "2026-12-26T00:53:53.770Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4933,9 +4933,9 @@
       "id": "BT-E-128",
       "task": "Scale full class9 realized scout source raw proof remaining51 fixed chunks",
       "owner": "Ram/BT-AG04/BT-AG05/BT-AG07",
-      "machine": "Dot Cloud (not leased, proposed maximum4CPU single coordinator)",
+      "machine": "Dot Cloud exclusive 4 fixed CPU cores",
       "priority": "P0",
-      "status": "blocked",
+      "status": "running",
       "config": {
         "reports": 207,
         "remaining_chunks": 51,
@@ -4946,15 +4946,27 @@
         "unresolved": 4055,
         "full_manifest_sha256": "7bc770b63d1e6d9835fe5de281e0c25cecda0119eb8cb3d3304d71b771875401",
         "full_refs": 2577,
-        "full_raw_bytes": 1255908552
+        "full_raw_bytes": 1255908552,
+        "producer_sha256": "61fe3f0e8c473d7b7b71e7cb8139d99bf61c524490617e39ac87cc26d31c8faa",
+        "verifier_sha256": "1dc405250773df705c2d39d151c9b81a87271add88c25d492e407e58cc9860e2",
+        "controller_sha256": "f14c5d81852e51aa823837ffb4392b9816c0125c8cc80a2d92395bea1edcf70c",
+        "max_outer_wall_seconds": 7200,
+        "max_child_wall_seconds": 900,
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
-      "budget": "0 EUR existing authorized free",
+      "budget": "0 EUR existing authorized free, up to 4 CPU exclusive for120min wall max",
       "budget_eur": 0,
       "data_gate": "After E126 dual terminal first4, exact next51 immutable chunks, each compact source/worker legal proof and separate independent terminal. Generic producer/verifier and safe root wave controller independent review, resource bound one exclusive job. ≤4 CPU only if memory/storage/pregrant exact; stop first fault, no skip or alias dedupe, no source/train/global/candidate.",
       "run_id": "E104_GEN17_REALIZED_SCOUT_V2_CLASS_REMAINING51",
-      "last_progress_utc": "2026-12-26T00:46:37.928Z",
+      "last_progress_utc": "2026-12-26T00:53:53.770Z",
       "checkpoints": [
-        "Full exact metadata inventory AG04 207 reports/1542 workers/2577 refs, zero raw bodies. Generic producer candidate fe659aca… code-only, independent verifier/controller pending. Observed first4 actual dual168s; 51 remaining × first4 extrapolation ~2.38 CPU-h, not actual allocation/throughput."
+        "Full exact metadata inventory AG04 207 reports/1542 workers/2577 refs, zero raw bodies. Generic producer candidate fe659aca… code-only, independent verifier/controller pending. Observed first4 actual dual168s; 51 remaining × first4 extrapolation ~2.38 CPU-h, not actual allocation/throughput.",
+        "Exact AG04 review963d3e72dfbffdc96e97992cfe3c276fe86a1e9b52a0336512a38abe555d2ffa, independent actual synth3/3 controller+7/7 wave, exact predecessor and typed schema checks. Root actual auth dabf92f5a707d6a19d2a6a1c492de6df06711b6410763b0d8a02f24954c122cc issued00:52:23Z expiry02:52:23Z, durable START SHAec65181ce2a6615c54ea922f229b45d043cbc12153139f5b56f7a550da3813ed PID27/outer PGID26, actual four first child leases created. Root actual session66639, fixed51 remaining chunks, waves4+independent4, stop first fault all, no skip/restart, 32MiB combined/2MiB ancillary cap, floor+64MiB current/free guards, pre-spawn≥3GiB/live≥1GiB. No measured parallel throughput yet. #8080610243"
       ],
       "result_evidence": [],
       "stop_evidence": null,

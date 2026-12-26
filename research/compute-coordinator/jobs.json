@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 167,
-  "updated_utc": "2026-12-26T00:33:06.811Z",
+  "revision": 168,
+  "updated_utc": "2026-12-26T00:39:30.737Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4744,22 +4744,117 @@
       "owner": "Ram/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread (not leased)",
       "priority": "P0",
-      "status": "blocked",
+      "status": "complete",
       "config": {
         "source_path": "bt-feature-audit/dot-40k-candidate-01-partial-filtered/filtered-candidate.jsonl",
         "bytes": 6930416,
         "expected_sha256": "ec2efb09d3a2435616a15c4f26a98fbe191ee16b8a1b4ea6168eeadc2fd82bd2",
         "plan_sha256": "a9455599c02e9fbf849e729e2df9e970a7f4602cf1e388ca5754dcd8363123b1",
         "no_raw_parse": true,
-        "source_generation_authorized": false
+        "source_generation_authorized": false,
+        "runner_sha256": "eab20ad36cb11fd74c68ff07e1e26328c9f02a798e8d1fb7f11bdaca8a39f282",
+        "verifier_sha256": "28284aaf162bdc96926479cb8504001d8838ea2961ed2b1ab8e68e2aa82a540f"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "One exact extant direct reference omitted from previous ledgers, grounded E121 typed README, raw hash-only; requires separate reviewed producer and independent exact actual hash and stat identity. Prefix/game linkage separately BLOCK, no global/source/labels/train.",
       "run_id": "E104_B8_EXPLICIT_READER_LINK",
-      "last_progress_utc": "2026-12-26T00:33:06.811Z",
+      "last_progress_utc": "2026-12-26T00:39:30.737Z",
       "checkpoints": [
         "Actual E121 member+README exact. AG05 code-only runner pending; AG07 independent static/code pending."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 06b61b7049b0951a21d92a3c3c993553901338d6f75bc8a1e62f7e3ba6856d83 lease80b379c4480f23a34510afa59e6a5a153121ca655745b7686c34a64f7e8e4f56; independent EXIT0 a51e918be6859784e04a1f344f56ffbc2456bf7740a05432437d40c36b05fa6c lease4b9f839a62af4632524866ff54109709e205abdb211bac9d046bbf676783acb6, exact6,930,416B expected SHA, no row parse. Compact private2b92e5c751200b3cd7c4d2797ada600193e01739."
+      ],
+      "stop_evidence": "Both actual exits0, 13947 scoped byte refs additive only, prefix/role remains BLOCK.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-123",
+      "task": "Remaining two same original biased GEN17 shards compact exact legal path and sample source identity proof",
+      "owner": "Ram/BT-AG04/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "shards": [
+          "244501480-480-20000",
+          "244501960-480-20000"
+        ],
+        "worker_attempts": 960,
+        "complete_duplicate_rows": 959,
+        "workers": 14,
+        "plan_sha256": "4c0d6fcba6fa9655447b32d6dbe7417a7152c3bee3b00189176e0c9375ebe9a4",
+        "producer_sha256": "c0e65feed26c56d0463157f5a97f5ccb1ef4aba4b158a09ecbc2e5abe877f14c",
+        "verifier_sha256": "6adf7aac21753faf81fe390badc5ba52e177e8b9aef722ab042cde15896b07cd",
+        "source_generation_authorized": false
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Separate two fixed same old biased class shards only, exact archived row identity but no old holdout/teacher recompute, no corrected equivalence, no candidate/global/source/train.",
+      "run_id": "E104_GEN17_OLD_BIASED_CLASS_REMAINING_TWO_SHARDS",
+      "last_progress_utc": "2026-12-26T00:39:30.737Z",
+      "checkpoints": [
+        "Private d910ed5886b952341191478f4fa9d7cd4969a171 432 report metadata pin/11 classes,4/4 synth and independent static PASS; independent own code private2b92e5c751200b3cd7c4d2797ada600193e01739."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 2799a82bae3c4cce981d3c35704736a509d062458d3d2348d5e9f13045d4b37f 60.114s lease1209490810db1dc774c2de6169032b626bd47d130e4c4700191b2845df6449a8, independent EXIT0 e9d3b5da182286784c9ce4f82f7c80aed762a5544920f8dcae51be73b768ac77 lease9aea273ea694861e8b3785876994bf5365a4d184cab1ed23cf652e19be5d4154, exact compact shards SHA4b84a5f79b543ded906e191d883476d62b0bc23fb062f4fa340c46464ffb842f. 960 worker135952 legal plies/25248 samples,959 duplicate135652 plies,17611 retained92 excluded. Entire3 same class1440 worker204184 plies37929 samples,1434 duplicate202384 plies26182 retained163 excluded. Compact private ee3246722620933bebb13325ca4f947f2fbe535e."
+      ],
+      "stop_evidence": "Actual two exits0, separate leases released; no global or source/train.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-124",
+      "task": "Mandatory new direct B9 filtered exclusion record exact hash-only",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread",
+      "priority": "P0",
+      "status": "complete",
+      "config": {
+        "bytes": 14132,
+        "expected_sha256": "71e9464a4d12ebb034912bf07d61ac0cee6b7fc0723cdbcc1b86a5efbe0e0666",
+        "plan_sha256": "7ea39e1a980ee76e6c78086878af1b4b43d5d85274f48ecd14501524897c0c89",
+        "producer_sha256": "5250f874465c1f5acbabe166bbb57915ace1631eb9a7d512762c7603b1b987f0",
+        "verifier_sha256": "f05e5ec455a6c1ebc51edb8fe2e057c1df034fa1fe5960aaa97aa4c759e601fd"
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Hash-only new exact one file from actual archived filter metadata, no row parse, separate old complement role remains BLOCK.",
+      "run_id": "E104_B9_EXPLICIT_FILTER_EXCLUSIONS_LINK",
+      "last_progress_utc": "2026-12-26T00:39:30.737Z",
+      "checkpoints": [
+        "Exact known B8 actual pair, E115 source pins, AG07 static PASS, 2/2 producer and independent synth."
+      ],
+      "result_evidence": [
+        "Actual producer EXIT0 08dcd40711b82ce390ec8c9f39ab04af6af0515f4647d6f653a387ca6833416c lease7839e54132d1d9e2bf68b4b939a3a06e309d7dc6ee41a46fe4f82c6ef829d9dd, independent actual EXIT0 99a3988d7a04614f938ed3b0d70a221153e6cefa96a4a9c49df9f6339d1e0818 leasee6c82a03583471dd365200d129c75115511dc484933feeaeabfed938af31092b, exact14132B expected SHA. No parse. Compact private3d745fb1c7415d1003b43759482eeba9aeb8ee47."
+      ],
+      "stop_evidence": "Both exits0, 13948 scoped byte refs additive only. No link recheck yet.",
+      "private_only": true
+    },
+    {
+      "id": "BT-E-125",
+      "task": "Exact B8/B9 ordered filtered subset and archived complement identity linkage vs E115",
+      "owner": "Ram/BT-AG05/BT-AG07",
+      "machine": "Dot Cloud CPU one thread (not leased)",
+      "priority": "P0",
+      "status": "blocked",
+      "config": {
+        "files": 3,
+        "bytes": 13898347,
+        "original_rows": 14176,
+        "filtered_rows": 14126,
+        "excluded_rows": 50,
+        "excluded_train": 44,
+        "excluded_validation": 6,
+        "producer_sha256": "4f3e21af178873124f45a349f2d7d337bb4625ece0c36bf094d97136a6fcebb3"
+      },
+      "budget": "0 EUR existing authorized free",
+      "budget_eur": 0,
+      "data_gate": "Exact archived full rows and complement source identity only, no old filter decision/teacher or holdout recompute, no derived packs, all 8 missing holdout categories remain, no source/train/global. Final AG07 static/independent verifier review and separate root lease first.",
+      "run_id": "E104_B8_B9_FILTERED_PREFIX_LINKAGE",
+      "last_progress_utc": "2026-12-26T00:39:30.737Z",
+      "checkpoints": [
+        "Actual E115/E122/E124 exact receipt pairs; AG05 code-only 7/7 tiny synth, final pinned code awaiting AG07 exact static review."
       ],
       "result_evidence": [],
       "stop_evidence": null,

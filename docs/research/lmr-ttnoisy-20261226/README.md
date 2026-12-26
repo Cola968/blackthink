@@ -26,3 +26,16 @@
 1,500 pairs, W/D/L 740/1607/653, pentanomial [64, 345, 604, 414, 73], Elo +10.1, paired 95 % interval [+1.9, +18.3],
 forfeits 0/0 (`screen.log`, `screen.pgn.gz`). The lower bound is above zero, so the registered 10+0.1 confirmation
 started. A fixed-node screen is not evidence of a gain under a clock.
+
+## Confirmation result (2026-12-26 09:35 UTC): not confirmed
+
+| pairs | games | W/D/L (candidate) | pentanomial | Elo, paired 95 % interval | time forfeits cand./base |
+|---:|---:|---|---|---|---|
+| 1200 | 2400 | 410/1615/375 | 25, 235, 648, 264, 28 | +5.1 [-2.5, +12.6] | 0/0 |
+
+- The interval includes zero, so the registered criterion is not met. The point estimate is positive, which is not proof
+  of a gain.
+- `tc.log` also prints an SPRT verdict (H0 accepted); informational only, the run used `--no-sprt-stop`.
+- All 1,200 pairs in one run (21,464 s). Besides the match, the host ran only the idle waiter, short status checks,
+  state compressions and pushes. Evidence: `tc.log`, `tc-state.jsonl.gz`, `tc.pgn.gz`.
+- `LmrTTNoisy` stays off by default.

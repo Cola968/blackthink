@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 160,
-  "updated_utc": "2026-12-25T23:58:43.839Z",
+  "revision": 161,
+  "updated_utc": "2026-12-26T00:00:36.893Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -4491,7 +4491,7 @@
       "owner": "Ram/BT-AG04/BT-AG05/BT-AG07",
       "machine": "Dot Cloud CPU one thread",
       "priority": "P0",
-      "status": "blocked",
+      "status": "running",
       "config": {
         "historical_games": 2000,
         "expected_plies": 241257,
@@ -4505,15 +4505,17 @@
         "memory_cap_bytes": 536870912,
         "receipt_cap_bytes": 2097152,
         "labels_recompute": false,
-        "source_generation_authorized": false
+        "source_generation_authorized": false,
+        "final_checker_sha256": "903d6a83a14f64b05df2648507a2f702d30bd47ab893196c7337bef8642505f1"
       },
       "budget": "0 EUR existing authorized free",
       "budget_eur": 0,
       "data_gate": "One early known scope legal replay/identity only; fallback1938 retained. Protected selection policy not claimed; 384 hardware games separate. Exact current final guard correction+independent review, root lease, independent actual terminal; no candidate intersection/global/source/labels/train.",
       "run_id": "E104_EARLY_2000_PREFIX_LEGAL_PROOF",
-      "last_progress_utc": "2026-12-25T23:58:43.839Z",
+      "last_progress_utc": "2026-12-26T00:00:36.893Z",
       "checkpoints": [
-        "AG04 private bf1e4432c65e6e5df68fdffc401f36719d476e22 6/6 synthetic, actual metadata-only 2013 refs, 18 pins, no raw body. AG07 static narrow PASS and AG05 independent provenance review, final post-fsync guard hardening required before lease."
+        "AG04 private bf1e4432c65e6e5df68fdffc401f36719d476e22 6/6 synthetic, actual metadata-only 2013 refs, 18 pins, no raw body. AG07 static narrow PASS and AG05 independent provenance review, final post-fsync guard hardening required before lease.",
+        "Final private51b8f8e7975554cf07efa81e40426701877ff167 3/3 exact and7/7 synth, final input identity+lease reread/postfsync guard; AG05+AG07 independent narrow static PASS. Actual root exclusive early full legal replay only lease c8a8b913db5b5a630e2a1d2c378cde1d42a47ef252b7d0db3739699347931f82 issued00:00:26Z UTC Dec26, one CPU0, hard897s/512MiB AS/2MiB receipt, actual process session33577. No source/label recompute/training/global."
       ],
       "result_evidence": [],
       "stop_evidence": null,

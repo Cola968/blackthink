@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 172,
-  "updated_utc": "2026-12-26T01:36:00.856Z",
+  "revision": 173,
+  "updated_utc": "2026-12-26T13:51:00Z",
   "dispatcher": "Ram Dotman",
   "jobs": [
     {
@@ -5016,7 +5016,7 @@
       "owner": "Ram/BT-AG04/BT-AG05/BT-AG07",
       "machine": "Dot Cloud exclusive 4 fixed CPU cores",
       "priority": "P0",
-      "status": "running",
+      "status": "waiting_evidence",
       "config": {
         "reports": 164,
         "remaining_chunks": 40,
@@ -5045,12 +5045,14 @@
       "budget_eur": 0,
       "data_gate": "Separate exact class10 seed namespace; E129 actual dual terminal and exact six-ref descriptor, independent static lease review, no class9 proof assumed; remaining40 immutable fixed chunks, producer/independent phases <=4 child, strict floor+64MiB+future receipts memory and runtime, stop first fault all, no restart/skip/alias dedupe/global/source/train.",
       "run_id": "E130_CLASS10_REMAINING40",
-      "last_progress_utc": "2026-12-26T01:36:00.856Z",
+      "last_progress_utc": "2026-12-26T13:51:00Z",
       "checkpoints": [
         "Root actual grant SHAad41164f776bd1f71ad6d3c8f42de92eea8ff6a69933ca4414799dc26a96606e, START SHA31ec2cafdfdc02228497dc4a716fe9ac41cb7a9a52e175aeca6e04d5fae2abe5 started01:35:32.072762Z PID20/outer PGID18, actual session30470, first four child leases present, free3119353856B after start floor initial3110666240, exact normal timeout7190+5. No other heavy jobs."
       ],
-      "result_evidence": [],
-      "stop_evidence": null,
+      "result_evidence": [
+        "Last independent actual metadata wave7:116/164 shards,139200 attempts/49180 accepted/90020 rejected/46909 complete/988093 retained/54726 excluded; chain679b262d35629ce5f2dd7e14a31438234ac24e2344c8d925f4b264f557e13535 witness1d98ab1f1f7654f93513b06a096432400f66b2877904d33dc96a4e4ba700158c, last child exit01:55:59.063Z. #57 8081880239. During usage-limit break outer process was reported exited but actual exit not collected and old Dot workspace disappeared on reattach. Final terminal absent, no completion claim."
+      ],
+      "stop_evidence": "No current active run; actual outer exit and final evidence NOT CHECKED. Owner latest read-only stop #8089969450,8090334067,8091518464 prohibits restarting or launching new jobs. E128/E129 completions preserved independently.",
       "private_only": true
     }
   ]

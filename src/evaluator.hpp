@@ -1,7 +1,8 @@
 #pragma once
 // Evaluator abstraction (docs/NNUE_INTERFACE.md, docs/V0.5/CONTRACT.md section 4).
 // Without a network every call is a no-op or the classical evaluation, so the search behaves exactly as before.
-// With a network it keeps one accumulator pair per ply and updates it incrementally.
+// With a network it keeps one accumulator pair per ply. push() only records the board change; the accumulators are computed lazily, per
+// perspective, when a position is evaluated (from the nearest computed ancestor, or by a refresh if the king changed its bucket on the way).
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -31,17 +32,22 @@ class Evaluator {
   void push(const Position& before, Move m); // call BEFORE Position::make(m)
   void push_null();                          // call with Position::make_null (features do not change)
   void pop();                                // call with unmake / unmake_null
-  int evaluate(const Position& pos) const;   // side to move's point of view, centipawns
+  int evaluate(const Position& pos);   // side to move's point of view, centipawns
 
   // Test support: recompute the top accumulators from `pos` and compare bit for bit.
-  bool top_matches_refresh(const Position& pos) const;
+  bool top_matches_refresh(const Position& pos);
   int depth() const { return top_; }
   // BT-A2 statistics (tests/benchmarks): king moves that needed a refresh, and how many of them were answered by a Finny-table update.
   long refreshes() const { return refreshes_; }
   long finny_hits() const { return finny_hits_; }
-  const std::int16_t* top_acc(int perspective) const { return acc_ptr(top_, perspective); }
+  void materialize(const Position& pos) { compute(pos, 0); compute(pos, 1); }
 
  private:
+  struct Change {  // board change of the move that led to this stack entry
+    std::uint8_t n_sub = 0, n_add = 0, sub_p[2], sub_s[2], add_p[2], add_s[2];
+    bool computed[2] = {false, false}, refresh[2] = {false, false};
+  };
+  void compute(const Position& pos, int persp);
   std::int16_t* acc_ptr(int idx, int persp) const {
     return const_cast<std::int16_t*>(stack_.get()) + (std::size_t(idx) * 2 + persp) * hidden_;
   }
@@ -59,5 +65,6 @@ class Evaluator {
   int top_ = 0;
   bool hybrid_ = false;
   static constexpr int STACK_SIZE = 256;  // > MAX_PLY + quiescence depth margin
+  Change change_[STACK_SIZE];
 };
 }  // namespace bt

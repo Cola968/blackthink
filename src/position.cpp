@@ -3,6 +3,7 @@
 #include <climits>
 #include <sstream>
 #include <cstring>
+#include "attacks.hpp"
 
 namespace bt {
 namespace {
@@ -50,6 +51,7 @@ struct Zobrist {
 };
 const Zobrist Z;
 }  // namespace
+const att::Tables att::T;
 
 std::string sq_name(int sq) { return std::string{char('a' + sq % 8), char('1' + sq / 8)}; }
 
@@ -59,15 +61,25 @@ std::string Move::str() const {
   return s;
 }
 
+inline void Position::toggle(int p, int sq) {
+  const U64 z = Z.psq[p][sq];
+  key_ ^= z;
+  const PieceType t = type_of(p);
+  if (t == PAWN) pawn_key_ ^= z;
+  else {
+    nonpawn_key_[color_of(p)] ^= z;
+    if (t == KNIGHT || t == BISHOP) minor_key_ ^= z;
+  }
+}
 void Position::put(int p, int sq) {
   board[sq] = p;
-  key_ ^= Z.psq[p][sq];
+  toggle(p, sq);
   bb[p] |= 1ULL << sq;
   occ[color_of(p)] |= 1ULL << sq;
 }
 void Position::remove(int sq) {
   int p = board[sq];
-  key_ ^= Z.psq[p][sq];
+  toggle(p, sq);
   bb[p] &= ~(1ULL << sq);
   occ[color_of(p)] &= ~(1ULL << sq);
   board[sq] = NO_PIECE;
@@ -169,6 +181,7 @@ std::string Position::fen() const {
 // Repetition distinguishes an en-passant target only when the capture is legal.
 bool Position::ep_relevant() const {
   if (ep == NO_SQ) return false;
+  if (!(att::T.pawn[~side][ep] & bb[make_piece(side, PAWN)])) return false;
   const int file = ep % 8;
   const int captured = ep + (side == WHITE ? -8 : 8);
   const int pawn = make_piece(side, PAWN);
@@ -210,7 +223,6 @@ bool Position::insufficient_material() const {
   return (bishops & DARK) == 0 || (bishops & ~DARK) == 0;
 }
 
-int Position::king_sq(Color c) const { return __builtin_ctzll(bb[make_piece(c, KING)]); }
 
 namespace {
 bool square_attacked(const int* board, int sq, Color by) {
@@ -276,22 +288,43 @@ constexpr AttackMasks ATTACK_MASKS{};
 }  // namespace
 
 bool Position::attacked(int sq, Color by) const {
-  if ((ATTACK_MASKS.pawn[by][sq] & pieces(by, PAWN)) ||
-      (ATTACK_MASKS.knight[sq] & pieces(by, KNIGHT)) ||
-      (ATTACK_MASKS.king[sq] & pieces(by, KING))) return true;
-  const U64 occ = occupied();
-  const U64 diag = pieces(by, BISHOP) | pieces(by, QUEEN);
-  const U64 orth = pieces(by, ROOK) | pieces(by, QUEEN);
-  for (int d = 0; d < 8; ++d) {
-    const U64 ray = ATTACK_MASKS.ray[d][sq];
-    const U64 sliders = d < 4 ? diag : orth;
-    if (!(ray & sliders)) continue;
-    const U64 blockers = ray & occ;  // nonzero: at least one attacker on ray
-    const bool ascending = d == 0 || d == 1 || d == 4 || d == 6;
-    const int first = ascending ? __builtin_ctzll(blockers) : 63 - __builtin_clzll(blockers);
-    if ((U64(1) << first) & sliders) return true;
+  if ((att::T.pawn[~by][sq] & pieces(by, PAWN)) || (att::T.knight[sq] & pieces(by, KNIGHT)) || (att::T.king[sq] & pieces(by, KING))) return true;
+  const U64 o = occupied();
+  return (att::bishop(sq, o) & (pieces(by, BISHOP) | pieces(by, QUEEN))) || (att::rook(sq, o) & (pieces(by, ROOK) | pieces(by, QUEEN)));
+}
+
+U64 Position::attackers_to(int sq, U64 o) const {
+  auto both = [&](PieceType t) { return pieces(WHITE, t) | pieces(BLACK, t); };
+  const U64 q = both(QUEEN);
+  return ((att::T.pawn[BLACK][sq] & pieces(WHITE, PAWN)) | (att::T.pawn[WHITE][sq] & pieces(BLACK, PAWN)) | (att::T.knight[sq] & both(KNIGHT)) |
+          (att::T.king[sq] & both(KING)) | (att::bishop(sq, o) & (both(BISHOP) | q)) | (att::rook(sq, o) & (both(ROOK) | q))) & o;
+}
+
+Position::CheckInfo Position::check_info() const {
+  CheckInfo c;
+  const Color them = ~side;
+  const int k = c.king = king_sq(them);
+  const U64 o = occupied();
+  c.squares[PAWN] = att::T.pawn[them][k];
+  c.squares[KNIGHT] = att::T.knight[k];
+  c.squares[BISHOP] = att::bishop(k, o);
+  c.squares[ROOK] = att::rook(k, o);
+  c.squares[QUEEN] = c.squares[BISHOP] | c.squares[ROOK];
+  c.squares[KING] = 0;
+  c.blockers = 0;
+  U64 snipers = (att::bishop(k, 0) & (pieces(side, BISHOP) | pieces(side, QUEEN))) | (att::rook(k, 0) & (pieces(side, ROOK) | pieces(side, QUEEN)));
+  for (; snipers; snipers &= snipers - 1) {
+    const U64 b = att::T.between[k][__builtin_ctzll(snipers)] & o;
+    if (b && !(b & (b - 1))) c.blockers |= b & occ[side];
   }
-  return false;
+  return c;
+}
+
+bool Position::gives_check(Move m, const CheckInfo& c) const {
+  const int from = m.from(), to = m.to(), fl = m.flags();
+  if (m.is_promo() || fl == EP_CAPTURE || fl == KING_CASTLE || fl == QUEEN_CASTLE) return gives_check(m);
+  if (c.squares[type_of(board[from])] & (U64(1) << to)) return true;
+  return (c.blockers & (U64(1) << from)) && !(att::T.line[c.king][from] & (U64(1) << to));
 }
 
 // Compute the attack state after a legal move, without mutating the board,
@@ -375,25 +408,13 @@ bool Position::legal_after(Move m) const {
 }
 
 U64 Position::absolute_pins(Color c) const {
-  const Color by = ~c;
-  const int king = king_sq(c);
-  const U64 occ = occupied(), own = occupied(c);
-  const U64 diag = pieces(by, BISHOP) | pieces(by, QUEEN);
-  const U64 orth = pieces(by, ROOK) | pieces(by, QUEEN);
+  const int k = king_sq(c);
+  const U64 o = occupied();
+  U64 snipers = (att::bishop(k, 0) & (pieces(~c, BISHOP) | pieces(~c, QUEEN))) | (att::rook(k, 0) & (pieces(~c, ROOK) | pieces(~c, QUEEN)));
   U64 pinned = 0;
-  for (int d = 0; d < 8; ++d) {
-    const U64 ray = ATTACK_MASKS.ray[d][king];
-    const U64 sliders = d < 4 ? diag : orth;
-    if (!(ray & sliders)) continue;
-    U64 blockers = ray & occ;
-    const bool ascending = d == 0 || d == 1 || d == 4 || d == 6;
-    auto first = [ascending](U64 b) {
-      return U64(1) << (ascending ? __builtin_ctzll(b) : 63 - __builtin_clzll(b));
-    };
-    const U64 near = first(blockers);
-    if (!(near & own)) continue;
-    blockers ^= near;
-    if (blockers && (first(blockers) & sliders)) pinned |= near;
+  for (; snipers; snipers &= snipers - 1) {
+    const U64 b = att::T.between[k][__builtin_ctzll(snipers)] & o;
+    if (b && !(b & (b - 1))) pinned |= b & occ[c];
   }
   return pinned;
 }

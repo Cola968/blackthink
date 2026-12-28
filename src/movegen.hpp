@@ -14,6 +14,8 @@ struct MoveList {
 };
 void generate_legal(Position& pos, MoveList& out, int known_check = -1);
 void generate_legal_tactical(Position& pos, MoveList& out, int known_check = -1);  // captures and promotions only
+void generate_legal_quiet(Position& pos, MoveList& out);
+bool is_legal(const Position& pos, Move m);  // side to move not in check
 bool has_legal_move(Position& pos, int known_check = -1);
 std::uint64_t perft(Position& pos, int depth);
 // Parses a UCI move string (e.g. e2e4, e7e8q) against the legal moves; returns Move() if illegal.

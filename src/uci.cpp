@@ -15,61 +15,10 @@ namespace {
 struct Tunable { const char* name; int SearchParams::*field; int def, lo, hi; };
 const std::vector<Tunable>& tunables() {
   static const std::vector<Tunable> t = {
-      {"RFPMargin", &SearchParams::rfp_margin, 80, 0, 400},     {"RFPDepth", &SearchParams::rfp_max_depth, 6, 0, 12},
-      {"NMPBase", &SearchParams::nmp_base, 3, 1, 8},             {"NMPDiv", &SearchParams::nmp_div, 6, 1, 32},
-      {"NMPMinDepth", &SearchParams::nmp_min_depth, 3, 2, 12},   {"LMRBase", &SearchParams::lmr_base, 75, 0, 300},
-      {"LMRDiv", &SearchParams::lmr_div, 225, 50, 600},          {"AspDelta", &SearchParams::asp_delta, 25, 5, 200},
-      {"HistGravity", &SearchParams::hist_gravity, 1, 0, 1},
-      {"Futility", &SearchParams::futility, 1, 0, 1},
-      {"SEEPrune", &SearchParams::see_prune, 1, 0, 1},
-      {"FutMargin", &SearchParams::fut_margin, 110, 0, 600},
-      {"SEEQ", &SearchParams::see_q, 60, 0, 300},
-      {"SEEC", &SearchParams::see_c, 100, 0, 400},
-      {"RazorMargin", &SearchParams::razor_margin, 250, 0, 800},
-      {"TM07", &SearchParams::tm07, 0, 0, 1},
-      {"GuardKingPressure", &SearchParams::guard_king_pressure, 0, 0, 2},
-      {"GuardRootLMR", &SearchParams::guard_root_lmr, 0, 0, 1},
-      {"ThreatFutility", &SearchParams::threat_futility, 0, 0, 1},
-      {"ThreatLMR", &SearchParams::threat_lmr, 0, 0, 1},
-      {"ThreatOrdering", &SearchParams::threat_ordering, 0, 0, 1},
-      {"ContHist", &SearchParams::cont_hist, 0, 0, 1},
-      {"ContHist4", &SearchParams::cont4, 0, 0, 1},
-      {"LmrHist", &SearchParams::lmr_hist, 0, 0, 1},
-      {"CorrHist", &SearchParams::corr_hist, 0, 0, 1},
-      {"CorrHistMode", &SearchParams::corr_hist_mode, 0, 0, 3},
-      {"LowPlyHist", &SearchParams::low_ply_hist, 0, 0, 1},
-      {"PawnHist", &SearchParams::pawn_hist, 0, 0, 1},
-      {"PawnHistWeight", &SearchParams::pawn_hist_weight, 1, 0, 4},
-      {"DiagRootTrace", &SearchParams::diag_root_trace, 0, 0, 1},
-      {"DiagNoNMP", &SearchParams::diag_no_nmp, 0, 0, 1},
-      {"DiagNoLMR", &SearchParams::diag_no_lmr, 0, 0, 1},
-      {"DiagNoTTCut", &SearchParams::diag_no_ttcut, 0, 0, 1},
-      {"CorrExcl", &SearchParams::corr_excl, 0, 0, 1},
-      {"CorrMinor", &SearchParams::corr_minor, 0, 0, 1},
-      {"CorrMajor", &SearchParams::corr_major, 0, 0, 1},
-      {"CorrCont2", &SearchParams::corr_cont2, 0, 0, 1},
-      {"LmrAdapt", &SearchParams::lmr_adapt, 0, 0, 1},
-      {"Singular", &SearchParams::singular, 1, 0, 1},
-      {"IIR", &SearchParams::iir, 0, 0, 1},
-      {"LMP", &SearchParams::lmp, 0, 0, 1},
-      {"Razor", &SearchParams::razor, 0, 0, 1},
-      {"ProbCut", &SearchParams::probcut, 0, 0, 1},
-      {"HistPrune", &SearchParams::hist_prune, 0, 0, 1},
-      {"QDelta", &SearchParams::qdelta, 0, 0, 1},
-      {"CaptHist", &SearchParams::capt_hist, 0, 0, 1},
-      {"BadCaptOrder", &SearchParams::bad_capt_order, 0, 0, 2},
-      {"LmrCut", &SearchParams::lmr_cut, 0, 0, 1},
-      {"LmrFrac", &SearchParams::lmr_frac, 0, 0, 1},
-      {"LiteLegal", &SearchParams::lite_legal, 0, 0, 1},
-      {"NMPEvalR", &SearchParams::nmp_eval_r, 0, 0, 1000},
-      {"RFPImp", &SearchParams::rfp_improving, 0, 0, 1},
-      {"FutLmr", &SearchParams::fut_lmr, 0, 0, 1},
-      {"QStaleLazy", &SearchParams::qstale_lazy, 0, 0, 1},
-      {"TTEval", &SearchParams::tt_eval, 0, 0, 2},
-      {"ImprovingFallback", &SearchParams::improving_fallback, 0, 0, 1},
-      {"TMStopPct", &SearchParams::tm_stop_pct, 50, 20, 100},
-      {"TMMtg", &SearchParams::tm_mtg, 30, 10, 60},
-      {"NodeTM", &SearchParams::node_tm, 0, 0, 1}};
+#define X(n, d, lo, hi) {#n, &SearchParams::n, d, lo, hi},
+      BT_SEARCH_PARAMS(X)
+#undef X
+  };
   return t;
 }
 const Tunable* find_tunable(const std::string& n) {
@@ -247,7 +196,7 @@ void Uci::cmd_setoption(std::istringstream& is) {
     try {
       const int previous = search_.params.*(t->field);
       search_.params.*(t->field) = std::clamp(std::stoi(value), t->lo, t->hi);
-      if ((name != "TM07") && previous != search_.params.*(t->field)) {
+      if (previous != search_.params.*(t->field)) {
         search_.clear();
         for (auto& h : helpers_) h->clear();
       }

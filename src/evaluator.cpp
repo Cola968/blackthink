@@ -54,91 +54,89 @@ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* d
   std::memcpy(dst, acc, std::size_t(hidden_) * sizeof(std::int16_t));
 }
 
-void Evaluator::reset(const Position& root) {
+void Evaluator::reset(const Position&) {
   top_ = 0;
-  if (!net_) return;
-  if (net_->king_buckets()) {
-    U64 bb[12];
-    for (int c = 0; c < 2; ++c)
-      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = root.pieces(Color(c), PieceType(t));
-    for (int persp = 0; persp < 2; ++persp) finny_refresh(persp, bb, root.king_sq(Color(persp)), acc_ptr(0, persp));
-    return;
-  }
-  int f[64];
-  for (int persp = 0; persp < 2; ++persp) {
-    int n = nnue::active_features(root, persp, f);
-    nnue::refresh(*net_, acc_ptr(0, persp), f, n);
-  }
+  change_[0] = Change{};
+  change_[0].refresh[0] = change_[0].refresh[1] = true;  // computed by a refresh on the first evaluation
 }
 
 void Evaluator::push(const Position& before, Move m) {
   if (!net_) return;
+  Change& c = change_[++top_];
   const int from = m.from(), to = m.to(), fl = m.flags();
   const int p = before.piece_on(from);
   const Color us = color_of(p);
-  // Pieces removed from / added to the board by this move (piece, square).
-  int sub_p[2], sub_s[2], add_p[2], add_s[2], ns = 0, na = 0;
-  sub_p[ns] = p; sub_s[ns++] = from;
-  if (fl == EP_CAPTURE) {
-    sub_p[ns] = make_piece(~us, PAWN); sub_s[ns++] = to + (us == WHITE ? -8 : 8);
-  } else if (m.is_capture()) {
-    sub_p[ns] = before.piece_on(to); sub_s[ns++] = to;
+  c.n_sub = c.n_add = 1;
+  c.computed[0] = c.computed[1] = c.refresh[0] = c.refresh[1] = false;
+  auto sub = [&](int pc, int sq) { c.sub_p[c.n_sub] = std::uint8_t(pc); c.sub_s[c.n_sub++] = std::uint8_t(sq); };
+  c.sub_p[0] = std::uint8_t(p); c.sub_s[0] = std::uint8_t(from);
+  c.add_p[0] = std::uint8_t(m.is_promo() ? make_piece(us, m.promo_type()) : p); c.add_s[0] = std::uint8_t(to);
+  if (fl == EP_CAPTURE) sub(make_piece(~us, PAWN), to + (us == WHITE ? -8 : 8));
+  else if (m.is_capture()) sub(before.piece_on(to), to);
+  else if (fl == KING_CASTLE || fl == QUEEN_CASTLE) {
+    const int rook = make_piece(us, ROOK);
+    sub(rook, fl == KING_CASTLE ? to + 1 : to - 2);
+    c.add_p[1] = std::uint8_t(rook); c.add_s[1] = std::uint8_t(fl == KING_CASTLE ? to - 1 : to + 1);
+    c.n_add = 2;
   }
-  add_p[na] = m.is_promo() ? make_piece(us, m.promo_type()) : p; add_s[na++] = to;
-  if (fl == KING_CASTLE) {
-    sub_p[ns] = make_piece(us, ROOK); sub_s[ns++] = to + 1;
-    add_p[na] = make_piece(us, ROOK); add_s[na++] = to - 1;
-  } else if (fl == QUEEN_CASTLE) {
-    sub_p[ns] = make_piece(us, ROOK); sub_s[ns++] = to - 2;
-    add_p[na] = make_piece(us, ROOK); add_s[na++] = to + 1;
-  }
-  if (net_->king_buckets()) {
-    U64 bb[12];
-    for (int c = 0; c < 2; ++c)
-      for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = before.pieces(Color(c), PieceType(t));
-    for (int k = 0; k < ns; ++k) bb[sub_p[k]] ^= 1ULL << sub_s[k];
-    for (int k = 0; k < na; ++k) bb[add_p[k]] ^= 1ULL << add_s[k];
-    for (int persp = 0; persp < 2; ++persp) {
-      const int kb = before.king_sq(Color(persp));
-      const bool king_moved = p == make_piece(Color(persp), KING);
-      const int ka = king_moved ? to : kb;
-      const nnue::KingState ks_old = nnue::king_state(persp, kb, net_->mirrored), ks_new = nnue::king_state(persp, ka, net_->mirrored);
-      if (king_moved && ks_old.slot() != ks_new.slot()) {
-        finny_refresh(persp, bb, ka, acc_ptr(top_ + 1, persp));
-        continue;
-      }
-      nnue::FeatureDelta d;
-      d.n_sub = ns; d.n_add = na;
-      for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index_kb(persp, sub_p[k], sub_s[k], ks_new);
-      for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index_kb(persp, add_p[k], add_s[k], ks_new);
-      nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
-    }
-    ++top_;
-    return;
-  }
-  for (int persp = 0; persp < 2; ++persp) {
-    nnue::FeatureDelta d;
-    d.n_sub = ns; d.n_add = na;
-    for (int k = 0; k < ns; ++k) d.sub[k] = nnue::feature_index(persp, sub_p[k], sub_s[k]);
-    for (int k = 0; k < na; ++k) d.add[k] = nnue::feature_index(persp, add_p[k], add_s[k]);
-    nnue::update(*net_, acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), d);
-  }
-  ++top_;
+  if (type_of(p) == KING && net_->king_buckets())
+    c.refresh[us] = nnue::king_state(us, from, net_->mirrored).slot() != nnue::king_state(us, to, net_->mirrored).slot();
 }
 
 void Evaluator::push_null() {
   if (!net_) return;
-  for (int persp = 0; persp < 2; ++persp)
-    std::memcpy(acc_ptr(top_ + 1, persp), acc_ptr(top_, persp), std::size_t(hidden_) * sizeof(std::int16_t));
-  ++top_;
+  Change& c = change_[++top_];
+  c.n_sub = c.n_add = 0;
+  c.computed[0] = c.computed[1] = c.refresh[0] = c.refresh[1] = false;
+}
+
+void Evaluator::compute(const Position& pos, int persp) {
+  if (change_[top_].computed[persp]) return;
+  int i = top_;
+  while (!change_[i].computed[persp] && !change_[i].refresh[persp]) --i;  // entry 0 is always one of the two
+  const bool kb = net_->king_buckets();
+  if (!change_[i].computed[persp]) {
+    if (kb) {
+      U64 bb[12];
+      for (int c = 0; c < 2; ++c)
+        for (int t = 0; t < 6; ++t) bb[make_piece(Color(c), PieceType(t))] = pos.pieces(Color(c), PieceType(t));
+      finny_refresh(persp, bb, pos.king_sq(Color(persp)), acc_ptr(top_, persp));
+    } else {
+      int f[64];
+      const int n = nnue::active_features(pos, persp, f);
+      nnue::refresh(*net_, acc_ptr(top_, persp), f, n);
+    }
+    change_[top_].computed[persp] = true;
+    return;
+  }
+  const nnue::KingState ks = kb ? nnue::king_state(persp, pos.king_sq(Color(persp)), net_->mirrored) : nnue::KingState{};
+  auto index = [&](int p, int s) { return kb ? nnue::feature_index_kb(persp, p, s, ks) : nnue::feature_index(persp, p, s); };
+  int from = i;  // last computed entry; null moves in between change nothing
+  for (int j = i + 1; j <= top_; ++j) {
+    const Change& c = change_[j];
+    if (!c.n_add) continue;
+    nnue::FeatureDelta d;
+    d.n_sub = c.n_sub; d.n_add = c.n_add;
+    for (int k = 0; k < c.n_sub; ++k) d.sub[k] = index(c.sub_p[k], c.sub_s[k]);
+    for (int k = 0; k < c.n_add; ++k) d.add[k] = index(c.add_p[k], c.add_s[k]);
+    nnue::update(*net_, acc_ptr(j, persp), acc_ptr(from, persp), d);
+    change_[j].computed[persp] = true;
+    from = j;
+  }
+  if (from != top_) {
+    std::memcpy(acc_ptr(top_, persp), acc_ptr(from, persp), std::size_t(hidden_) * sizeof(std::int16_t));
+    change_[top_].computed[persp] = true;
+  }
 }
 
 void Evaluator::pop() {
   if (net_) --top_;
 }
 
-int Evaluator::evaluate(const Position& pos) const {
+int Evaluator::evaluate(const Position& pos) {
   if (!net_) return bt::evaluate(pos);
+  compute(pos, 0);
+  compute(pos, 1);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
@@ -146,8 +144,9 @@ int Evaluator::evaluate(const Position& pos) const {
   return hybrid_ ? v + bt::evaluate(pos) : v;
 }
 
-bool Evaluator::top_matches_refresh(const Position& pos) const {
+bool Evaluator::top_matches_refresh(const Position& pos) {
   if (!net_) return true;
+  materialize(pos);
   std::vector<std::int16_t> ref(hidden_);
   int f[64];
   for (int persp = 0; persp < 2; ++persp) {

@@ -36,7 +36,15 @@ class Position {
   bool attacked(int sq, Color by) const;  // is sq attacked by color `by`
   U64 absolute_pins(Color c) const;  // own blockers protecting the king from enemy sliders
   bool in_check() const { return attacked(king_sq(side), ~side); }
-  int king_sq(Color c) const;
+  int king_sq(Color c) const { return __builtin_ctzll(bb[make_piece(c, KING)]); }
+  U64 attackers_to(int sq, U64 occupancy) const;  // pieces of both colours attacking sq
+  // Squares from which each piece type gives check to the opponent, and own pieces whose move may uncover a check.
+  struct CheckInfo { U64 squares[6]; U64 blockers; int king; };
+  CheckInfo check_info() const;
+  bool gives_check(Move m, const CheckInfo& ci) const;
+  U64 pawn_key() const { return pawn_key_; }
+  U64 minor_key() const { return minor_key_; }
+  U64 nonpawn_key(Color c) const { return nonpawn_key_[c]; }
   U64 key() const { return key_; }
   U64 compute_key() const;           // full recomputation (for verification)
   bool insufficient_material() const;  // K vs K, K+minor vs K
@@ -59,6 +67,8 @@ class Position {
   U64 occ[2]{};
   int board[64]{};
   U64 key_ = 0;
+  U64 pawn_key_ = 0, minor_key_ = 0, nonpawn_key_[2]{};  // xor of piece-square keys, maintained by put/remove
+  void toggle(int p, int sq);
   bool ep_relevant() const;
   void toggle_ep_key();
 };

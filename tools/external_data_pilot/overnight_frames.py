@@ -27,18 +27,50 @@ MAX_OUTPUT = 512 * 1024**2
 STATUS = "RESEARCH_ONLY_NOT_TRAINING_ADMISSION"
 
 
-def plans(seed, count):
+def phase_selected(phase, target):
+    d.require(target in ("mid", "end", "mid-end"), "invalid phase target")
+    return phase in (("middle", "end") if target == "mid-end" else
+                     ("middle",) if target == "mid" else ("end",))
+
+
+def plans(seed, count, used_spans=()):
     d.require(type(seed) is int and 0 <= seed < 2**64, "invalid seed")
     d.require(type(count) is int and 1 <= count <= MAX_WINDOWS, "window count cap")
     rng = random.Random(seed)
     span = d.TOTAL - PREFIX_EXCLUDED
+    used = sorted(used_spans)
+    d.require(all(type(a) is int and type(b) is int and PREFIX_EXCLUDED <= a <= b < d.TOTAL
+                  and b-a+1 <= WINDOW_BYTES for a,b in used), "invalid used range spans")
     out = []
     for i in range(count):
         low = PREFIX_EXCLUDED + span*i//count
         high = PREFIX_EXCLUDED + span*(i+1)//count
         d.require(high-low >= WINDOW_BYTES, "stratum too short")
-        start = rng.randrange(low, high-WINDOW_BYTES+1)
-        out.append((start, start+WINDOW_BYTES-1))
+        # Allowed start positions within each stratum, excluding any start
+        # whose whole window would intersect a previously fetched span.
+        choices = [(low, high-WINDOW_BYTES)]
+        for a,b in used:
+            forbidden_low,forbidden_high = a-WINDOW_BYTES+1,b
+            new = []
+            for x,y in choices:
+                if y < forbidden_low or x > forbidden_high:
+                    new.append((x,y))
+                else:
+                    if x < forbidden_low:
+                        new.append((x,forbidden_low-1))
+                    if y > forbidden_high:
+                        new.append((forbidden_high+1,y))
+            choices = new
+        total = sum(y-x+1 for x,y in choices)
+        if not total:
+            continue # stratum exhausted: do not overlap an earlier range
+        pick = rng.randrange(total)
+        for x,y in choices:
+            if pick <= y-x:
+                start = x+pick
+                break
+            pick -= y-x+1
+        out.append((start,start+WINDOW_BYTES-1))
     return out
 
 
@@ -164,7 +196,7 @@ class CandidateWriter:
 
 def load_prior(path,seed):
     if path is None:
-        return set(),[],None
+        return set(),[],None,[]
     # Only a completed stage can supply a prior offset ledger.
     receipt_path=Path(path)
     d.require(receipt_path.stat().st_size<=4*1024**2,"prior manifest cap")
@@ -183,7 +215,23 @@ def load_prior(path,seed):
     d.require(isinstance(offsets,list) and
               all(type(x) is int and PREFIX_EXCLUDED<=x<d.TOTAL for x in offsets) and
               len(offsets)==len(set(offsets)), "prior offset ledger mismatch")
-    return set(offsets),seeds,d.sha(raw)
+    # First-version receipts had windows but no cumulative range ledger.
+    # In that case recover only ranges actually requested, never the unused plan.
+    windows=obj.get("windows",[])
+    d.require(isinstance(windows,list) and all(isinstance(w,dict) and
+              type(w.get("start")) is int and type(w.get("end")) is int
+              for w in windows), "prior windows malformed")
+    actual=[(w["start"],w["end"]) for w in windows]
+    spans=obj.get("used_range_spans",actual)
+    d.require(isinstance(spans,list) and all(isinstance(p,(list,tuple)) and len(p)==2 and
+              type(p[0]) is int and type(p[1]) is int and
+              PREFIX_EXCLUDED<=p[0]<=p[1]<d.TOTAL and p[1]-p[0]+1<=WINDOW_BYTES
+              for p in spans), "prior range ledger mismatch")
+    used=sorted(tuple(p) for p in spans)
+    d.require(len(used)==len(set(used)) and
+              all(used[i][1]<used[i+1][0] for i in range(len(used)-1))
+              and all(p in used for p in actual), "prior range ledger overlap or omissions")
+    return set(offsets),seeds,d.sha(raw),used
 
 
 def run(args):
@@ -191,8 +239,10 @@ def run(args):
     d.require(d.ctypes.util.find_library("zstd") is not None, "libzstd unavailable")
     d.require(type(args.max_candidates) is int and 1<=args.max_candidates<=MAX_CANDIDATES,
               "candidate count cap")
-    plan=plans(args.seed,args.windows)
-    seen,previous_seeds,prior_hash=load_prior(args.resume_receipt,args.seed)
+    phase_selected("middle",args.phase_target) # validate before I/O
+    seen,previous_seeds,prior_hash,prior_ranges=load_prior(args.resume_receipt,args.seed)
+    plan=plans(args.seed,args.windows,prior_ranges)
+    d.require(bool(plan), "all requested strata exhausted")
     previous_count=len(seen)
     d.require(not args.output_dir.exists(),"output directory exists")
     args.output_dir.mkdir(parents=False,exist_ok=False)
@@ -201,7 +251,11 @@ def run(args):
     receipt={"status":STATUS,"source":d.URL,"etag":d.ETAG,"last_modified":d.LAST_MODIFIED,
              "archive_size":d.TOTAL,"prefix_excluded":PREFIX_EXCLUDED,"seed":args.seed,
              "used_seeds":previous_seeds+[args.seed],"prior_receipt_sha256":prior_hash,
-             "prior_offset_count":previous_count,"plan":[{"start":a,"end":b} for a,b in plan],
+             "prior_offset_count":previous_count,"prior_range_count":len(prior_ranges),
+             "phase_target":args.phase_target,
+             "eligible_raw_counts":{"opening_like":0,"middle":0,"end":0},
+             "written_counts":{"middle":0,"end":0},
+             "planned_window_count":len(plan),"requested_window_count":args.windows,"plan":[{"start":a,"end":b} for a,b in plan],
              "windows":[],"range_bytes":0,"decoded_bytes":0,
              "protected_exclusions_clear":False,"legal_moves_verified":False,
              "phase_proxy":"N/B=1,R=2,Q=4 both colors; middle>=8,<18, end<8",
@@ -241,13 +295,20 @@ def run(args):
                     f={"source_offset":abs_offset,"compressed_bytes":len(compressed),
                        "decoded_bytes":len(raw),"frame_compressed_sha256":comp_hash,
                        "frame_raw_sha256":raw_hash,"next_frame_compressed_bytes":next_size,
-                       "interior_rows":0,"candidate_rows":0,"eligible_phase_rows":0}
+                       "interior_rows":0,"candidate_rows":0,"eligible_phase_rows":0,
+                       "eligible_raw_counts":{"opening_like":0,"middle":0,"end":0},
+                       "written_counts":{"middle":0,"end":0}}
                     for i,b,p,j,row in interior_rows(raw):
                         f["interior_rows"]+=1
-                        if d.phase(row["fen"]) in ("middle","end"):
+                        ph=d.phase(row["fen"])
+                        f["eligible_raw_counts"][ph]+=1
+                        receipt["eligible_raw_counts"][ph]+=1
+                        if phase_selected(ph,args.phase_target):
                             f["eligible_phase_rows"]+=1
                             if not writer.truncated and writer.append(envelope(i,b,p,j,row,abs_offset,raw_hash,comp_hash,h)):
                                 f["candidate_rows"]+=1
+                                f["written_counts"][ph]+=1
+                                receipt["written_counts"][ph]+=1
                     seen.add(abs_offset);w["frames"].append(f)
                     del raw
                     if writer.truncated or writer.count>=writer.max_count:
@@ -262,6 +323,7 @@ def run(args):
             receipt["candidate_truncated"]=writer.truncated
         d.require(any(w["frames"] for w in receipt["windows"]),"no new verified complete frame")
         receipt["used_frame_offsets"]=sorted(seen)
+        receipt["used_range_spans"]=sorted(prior_ranges+[(w["start"],w["end"]) for w in receipt["windows"]])
         receipt["duration_seconds"]=time.monotonic()-started
         d.require(receipt["duration_seconds"]<=MAX_SECONDS and receipt["decoded_bytes"]<=MAX_TOTAL_RAW,
                   "time/decoded aggregate cap")
@@ -279,6 +341,7 @@ def main():
     parser.add_argument("--fetch-bounded-public-ranges",action="store_true",required=True)
     parser.add_argument("--seed",type=int,required=True,help="unique deterministic stage seed")
     parser.add_argument("--windows",type=int,default=12)
+    parser.add_argument("--phase-target",choices=("mid","end","mid-end"),default="mid-end")
     parser.add_argument("--max-candidates",type=int,default=250_000)
     parser.add_argument("--output-dir",type=Path,required=True)
     parser.add_argument("--resume-receipt",type=Path,help="prior successful stage receipt (new seed required)")

@@ -17,7 +17,7 @@ Statische Bewertung (Seite am Zug hat den Vorteil):
 - Ursache: alle Trainingswerte liegen bei hoechstens 1000 (alte Daten gefiltert). Die begrenzten Schichten des A4-Netzes setzen das nicht fort, der lineare Ausgang von AVG3 schon.
 - Es erhaelt sich selbst: neue Labels stammen aus der Suche mit diesem Netz. Studie (4.074 Stellungen, 200.000 Knoten): Hoechstwert 978, dazu 391 Mattwerte.
   Der Generator verwirft Mattwerte (>= 4000), die Partieentscheidung bei 1000 greift praktisch nur noch bei Mattwerten.
-- Wirkung in unseren Matches: nahe null messbar. Ab +6 ueber drei Zuege wurden 3.330 von 3.340 Partien gewonnen, denn fastchess entscheidet Partien dort meist selbst.
+- Wirkung in unseren Matches: nahe null messbar. Ab +6 ueber drei Zuege wurden 3.834 von 3.844 Partien gewonnen, denn fastchess entscheidet Partien dort meist selbst.
   Ohne diese Regel ist der Schaden unbekannt; unsere Matches koennen ihn nicht zeigen.
 - Das Nachttraining allein behebt das nicht. Die Nachtdaten bleiben im Bereich bis etwa 900 brauchbar.
 

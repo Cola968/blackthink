@@ -33,6 +33,30 @@ def phase_selected(phase, target):
                      ("middle",) if target == "mid" else ("end",))
 
 
+def label_prefilter_reason(row, mode):
+    """Only necessary metadata shared by both downstream selection hypotheses.
+
+    Keep stable original order for tied depth, as pilot.select and
+    quality_recovery.recover do. Not a sufficient quality/legality test.
+    """
+    d.require(mode in ("none","necessary"), "invalid label prefilter")
+    if mode=="none":
+        return None
+    ranked=sorted(enumerate(row["evals"]),key=lambda x:-x[1]["depth"])
+    _,e=ranked[0]
+    if e["depth"]<22 or e["knodes"]<100:
+        return "shallow"
+    pv=e["pvs"][0]
+    if "mate" in pv or type(pv.get("cp")) is not int:
+        return "mate_or_missing_cp"
+    if abs(pv["cp"])>600:
+        return "extreme"
+    if not any(18<=x["depth"]<e["depth"] for _,x in ranked[1:]):
+        if e["depth"]<35 or e["knodes"]<5000:
+            return "single_not_deep_enough"
+    return None
+
+
 def plans(seed, count, used_spans=()):
     d.require(type(seed) is int and 0 <= seed < 2**64, "invalid seed")
     d.require(type(count) is int and 1 <= count <= MAX_WINDOWS, "window count cap")
@@ -240,6 +264,7 @@ def run(args):
     d.require(type(args.max_candidates) is int and 1<=args.max_candidates<=MAX_CANDIDATES,
               "candidate count cap")
     phase_selected("middle",args.phase_target) # validate before I/O
+    d.require(args.label_prefilter in ("none","necessary"), "invalid label prefilter")
     seen,previous_seeds,prior_hash,prior_ranges=load_prior(args.resume_receipt,args.seed)
     plan=plans(args.seed,args.windows,prior_ranges)
     d.require(bool(plan), "all requested strata exhausted")
@@ -252,7 +277,8 @@ def run(args):
              "archive_size":d.TOTAL,"prefix_excluded":PREFIX_EXCLUDED,"seed":args.seed,
              "used_seeds":previous_seeds+[args.seed],"prior_receipt_sha256":prior_hash,
              "prior_offset_count":previous_count,"prior_range_count":len(prior_ranges),
-             "phase_target":args.phase_target,
+             "phase_target":args.phase_target,"label_prefilter":args.label_prefilter,
+             "prefilter_rejections":{},"prefilter_retained":0,
              "eligible_raw_counts":{"opening_like":0,"middle":0,"end":0},
              "written_counts":{"middle":0,"end":0},
              "planned_window_count":len(plan),"requested_window_count":args.windows,"plan":[{"start":a,"end":b} for a,b in plan],
@@ -297,6 +323,7 @@ def run(args):
                        "frame_raw_sha256":raw_hash,"next_frame_compressed_bytes":next_size,
                        "interior_rows":0,"candidate_rows":0,"eligible_phase_rows":0,
                        "eligible_raw_counts":{"opening_like":0,"middle":0,"end":0},
+                       "prefilter_rejections":{},"prefilter_retained":0,
                        "written_counts":{"middle":0,"end":0}}
                     for i,b,p,j,row in interior_rows(raw):
                         f["interior_rows"]+=1
@@ -305,6 +332,13 @@ def run(args):
                         receipt["eligible_raw_counts"][ph]+=1
                         if phase_selected(ph,args.phase_target):
                             f["eligible_phase_rows"]+=1
+                            why=label_prefilter_reason(row,args.label_prefilter)
+                            if why is not None:
+                                for counts in (f["prefilter_rejections"],receipt["prefilter_rejections"]):
+                                    counts[why]=counts.get(why,0)+1
+                                continue
+                            f["prefilter_retained"]+=1
+                            receipt["prefilter_retained"]+=1
                             if not writer.truncated and writer.append(envelope(i,b,p,j,row,abs_offset,raw_hash,comp_hash,h)):
                                 f["candidate_rows"]+=1
                                 f["written_counts"][ph]+=1
@@ -342,6 +376,8 @@ def main():
     parser.add_argument("--seed",type=int,required=True,help="unique deterministic stage seed")
     parser.add_argument("--windows",type=int,default=12)
     parser.add_argument("--phase-target",choices=("mid","end","mid-end"),default="mid-end")
+    parser.add_argument("--label-prefilter",choices=("none","necessary"),default="none",
+                        help="necessary label metadata only; downstream selector still required")
     parser.add_argument("--max-candidates",type=int,default=250_000)
     parser.add_argument("--output-dir",type=Path,required=True)
     parser.add_argument("--resume-receipt",type=Path,help="prior successful stage receipt (new seed required)")

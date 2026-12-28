@@ -10,16 +10,18 @@ def obj(fen,kind="conservative"):
     e={"depth":36,"knodes":5000,"pvs":[{"cp":20,"line":"e1f1 e8f8"}]}
     low={"depth":24,"knodes":150,"pvs":[{"cp":17,"line":"e1f1 e8f8"}]}
     return {"fen":fen,"evals":[e,low] if kind=="conservative" else [e]}
+OFFSET=400000100
+START=400000000
 def env(fen,idx,offset,phase,kind="conservative"):
     record=obj(fen,kind);raw=json.dumps(record)
-    return {"source_offset":100,"interior_row_index":idx,"decoded_row_offset":offset,
+    return {"source_offset":OFFSET,"interior_row_index":idx,"decoded_row_offset":offset,
             "row_sha256":hashlib.sha256(raw.encode()).hexdigest(),"raw_json":raw,"record":record,
             "frame_raw_sha256":"a"*64,"frame_compressed_sha256":"b"*64,"window_sha256":"c"*64,"phase":phase}
 def manifest(count):
     return {"status":"RESEARCH_ONLY_NOT_TRAINING_ADMISSION","source":MILLION_SOURCE,"etag":ETAG,
             "last_modified":LM,"archive_size":ARCHIVE,"protected_exclusions_clear":False,"legal_moves_verified":False,
-            "candidate_sha256":"d"*64,"candidate_rows":count,"decoded_bytes":10000,"range_bytes":5000,
-            "used_frame_offsets":[100],"windows":[{"start":0,"end":4999,"range_bytes":5000,"sha256":"c"*64,
+            "candidate_sha256":"d"*64,"candidate_bytes":10000,"prefix_excluded":362414080,"candidate_rows":count,"decoded_bytes":10000,"range_bytes":5000,
+            "used_frame_offsets":[OFFSET],"windows":[{"start":START,"end":START+4999,"range_bytes":5000,"sha256":"c"*64,
             "frames":[{"source_offset":100,"compressed_bytes":4000,"decoded_bytes":10000,
             "frame_compressed_sha256":"b"*64,"frame_raw_sha256":"a"*64,"interior_rows":10,"candidate_rows":count}]}]}
 class TestOvernight(unittest.TestCase):

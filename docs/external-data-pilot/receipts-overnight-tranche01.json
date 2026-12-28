@@ -1,0 +1,333 @@
+{
+  "frame_tranche01": {
+    "archive_size": 22553228074,
+    "candidate_bytes": 265226942,
+    "candidate_rows": 250000,
+    "candidate_sha256": "7e3c775b32e138c0af63bf1976a3b3f71528478e68d7c26766591055a4caf703",
+    "candidate_truncated": true,
+    "decoded_bytes": 167772160,
+    "duration_seconds": 49.48672997999893,
+    "etag": "\"6b0fc34a-54046f32a\"",
+    "last_modified": "Wed, 02 Dec 2026 07:05:46 GMT",
+    "legal_moves_verified": false,
+    "limits": {
+      "decoded_bytes": 805306368,
+      "range_bytes": 150994944,
+      "seconds": 600,
+      "windows": 12
+    },
+    "max_candidates": 250000,
+    "max_output_bytes": 536870912,
+    "phase_proxy": "N/B=1,R=2,Q=4 both colors; middle>=8,<18, end<8",
+    "plan": [
+      {
+        "end": 816877253,
+        "start": 804294342
+      },
+      {
+        "end": 3689401980,
+        "start": 3676819069
+      },
+      {
+        "end": 5565023987,
+        "start": 5552441076
+      },
+      {
+        "end": 7253919540,
+        "start": 7241336629
+      },
+      {
+        "end": 7816239602,
+        "start": 7803656691
+      },
+      {
+        "end": 11147507111,
+        "start": 11134924200
+      },
+      {
+        "end": 12362366434,
+        "start": 12349783523
+      },
+      {
+        "end": 13691442099,
+        "start": 13678859188
+      },
+      {
+        "end": 16442305070,
+        "start": 16429722159
+      },
+      {
+        "end": 17377105864,
+        "start": 17364522953
+      },
+      {
+        "end": 20576129455,
+        "start": 20563546544
+      },
+      {
+        "end": 21370251477,
+        "start": 21357668566
+      }
+    ],
+    "prefix_excluded": 362414080,
+    "prior_offset_count": 0,
+    "prior_receipt_sha256": null,
+    "protected_exclusions_clear": false,
+    "range_bytes": 75497472,
+    "seed": 2026122901,
+    "source": "https://database.lichess.org/lichess_db_eval.jsonl.zst",
+    "status": "RESEARCH_ONLY_NOT_TRAINING_ADMISSION",
+    "termination": "candidate_output_cap",
+    "used_frame_offsets": [
+      809039760,
+      5556609914,
+      7244893905,
+      7806291926,
+      11136819558
+    ],
+    "used_seeds": [
+      2026122901
+    ],
+    "windows": [
+      {
+        "duplicate_offsets": 0,
+        "end": 816877253,
+        "frames": [
+          {
+            "candidate_rows": 47820,
+            "compressed_bytes": 6482749,
+            "decoded_bytes": 33554432,
+            "eligible_phase_rows": 47820,
+            "frame_compressed_sha256": "680998447908e2a65d864972dc6f6ad677a528ae11548681429cc106f1e57cf9",
+            "frame_raw_sha256": "396a28f980112f9f01344539c89c07179835b6ef52e2b3abe23fc17618358e47",
+            "interior_rows": 92290,
+            "next_frame_compressed_bytes": 6476573,
+            "source_offset": 809039760
+          }
+        ],
+        "incomplete_headers": 1,
+        "range_bytes": 12582912,
+        "sha256": "755d3f147705b74a9b8bf9e338f87637a6b324a86a68c74cf9d03e58f86cf50f",
+        "start": 804294342
+      },
+      {
+        "duplicate_offsets": 0,
+        "end": 3689401980,
+        "frames": [],
+        "incomplete_headers": 1,
+        "range_bytes": 12582912,
+        "sha256": "f3938e5cdf2468ca88ee761df5a02785e8b83802496480b0ca73554c92fbb52b",
+        "start": 3676819069
+      },
+      {
+        "duplicate_offsets": 0,
+        "end": 5565023987,
+        "frames": [
+          {
+            "candidate_rows": 52035,
+            "compressed_bytes": 6616026,
+            "decoded_bytes": 33554432,
+            "eligible_phase_rows": 52035,
+            "frame_compressed_sha256": "5adda499679d44e6ba071eb0c011e8aa4fa58d96ce83007e44cd043725ac5cd3",
+            "frame_raw_sha256": "8127d3a916eb7b946cc757c069d4525d13d1c73c72758859d8e82873181ab0ef",
+            "interior_rows": 106645,
+            "next_frame_compressed_bytes": 6606538,
+            "source_offset": 5556609914
+          }
+        ],
+        "incomplete_headers": 1,
+        "range_bytes": 12582912,
+        "sha256": "3240d5a745b4971a6728708328436b61291bfab90741071ea78b250111ce3495",
+        "start": 5552441076
+      },
+      {
+        "duplicate_offsets": 0,
+        "end": 7253919540,
+        "frames": [
+          {
+            "candidate_rows": 61233,
+            "compressed_bytes": 6605774,
+            "decoded_bytes": 33554432,
+            "eligible_phase_rows": 61233,
+            "frame_compressed_sha256": "f60441063259f1f05b912aa424f213d596498fe971e21553d0d9ae00b292ca4a",
+            "frame_raw_sha256": "9ea5dadead1f7c08210e47c3a52c64aacb555dafb42c2c8ef3c50722db1a4cc0",
+            "interior_rows": 114125,
+            "next_frame_compressed_bytes": 6609377,
+            "source_offset": 7244893905
+          }
+        ],
+        "incomplete_headers": 1,
+        "range_bytes": 12582912,
+        "sha256": "aa55a5529763b37411f1b100b5960cc42bccbb54c4ec74f5352277aa7fb7eee0",
+        "start": 7241336629
+      },
+      {
+        "duplicate_offsets": 0,
+        "end": 7816239602,
+        "frames": [
+          {
+            "candidate_rows": 70188,
+            "compressed_bytes": 6638409,
+            "decoded_bytes": 33554432,
+            "eligible_phase_rows": 70188,
+            "frame_compressed_sha256": "fd9091aa856f454fc2cae806a55d0ecd64804eeab23b690d1a5b5d4097934f64",
+            "frame_raw_sha256": "750cdb785c87cb546896a4222b0edb586fcb73eda4ede39b1549008924d934ba",
+            "interior_rows": 111047,
+            "next_frame_compressed_bytes": 6667431,
+            "source_offset": 7806291926
+          }
+        ],
+        "incomplete_headers": 1,
+        "range_bytes": 12582912,
+        "sha256": "d18fd781973a0f2ea23e101b643317a465716eac7c9e4b745242740acc36f633",
+        "start": 7803656691
+      },
+      {
+        "duplicate_offsets": 0,
+        "end": 11147507111,
+        "frames": [
+          {
+            "candidate_rows": 18724,
+            "compressed_bytes": 6572476,
+            "decoded_bytes": 33554432,
+            "eligible_phase_rows": 65929,
+            "frame_compressed_sha256": "47daa1a49d56a19e1ef0a2cb117476d6ab66fe704375705f00e593dda1888314",
+            "frame_raw_sha256": "1088f2b20e7c6597f78a90542b7d0f7170f36bd2eef882b0e8a3eed8799f31b8",
+            "interior_rows": 125991,
+            "next_frame_compressed_bytes": 6618180,
+            "source_offset": 11136819558
+          }
+        ],
+        "incomplete_headers": 1,
+        "range_bytes": 12582912,
+        "sha256": "1455c1391da339b1176723e9dffa231130f0b4cbdd9e407ed694bd154dfae8dc",
+        "start": 11134924200
+      }
+    ]
+  },
+  "quality_tranche01": {
+    "accepted_kind": {
+      "conservative": 6677,
+      "deep_without_comparable_second": 9230,
+      "stable_score_different_quiet_moves": 2276
+    },
+    "accepted_phase": {
+      "end": 10448,
+      "mid": 7735
+    },
+    "base_pool_sha256": "55a331766ae86dd899e87e2ba2fe2cd65a29824d71ce26368b6152db0f3c81a1",
+    "candidate_sha256": "2497ecb22678c8efea1d15dd021065d8c17c136436c78677fc6d7ac8639cba10",
+    "cluster_cap_combined": 8,
+    "combined_phase": {
+      "end": 35448,
+      "mid": 67735,
+      "opening_like": 108824
+    },
+    "elapsed_s": 85.259,
+    "global_holdout_verified": false,
+    "goal_phase": {
+      "end": 62500,
+      "mid": 150000,
+      "opening_like": 37500
+    },
+    "history_known": false,
+    "new_candidates": 18183,
+    "normalization_verified": false,
+    "phase_disposition": {
+      "end": {
+        "cluster_cap": 1565,
+        "conservative": 2525,
+        "deep_without_comparable_second": 6843,
+        "extreme": 8472,
+        "illegal_or_terminal_or_check": 13062,
+        "invalid_board": 53,
+        "mate_or_missing_cp": 23694,
+        "shallow": 22514,
+        "single_not_deep_enough": 23146,
+        "stable_score_different_quiet_moves": 1080,
+        "tactical_best": 17650,
+        "unstable_score": 745
+      },
+      "mid": {
+        "cluster_cap": 215,
+        "conservative": 4152,
+        "deep_without_comparable_second": 2387,
+        "extreme": 3802,
+        "illegal_or_terminal_or_check": 17108,
+        "invalid_board": 574,
+        "mate_or_missing_cp": 10315,
+        "network_duplicate": 1,
+        "shallow": 29511,
+        "single_not_deep_enough": 29606,
+        "stable_score_different_quiet_moves": 1196,
+        "tactical_best": 29043,
+        "unstable_score": 741
+      }
+    },
+    "prior_gate": {
+      "base_candidate_sha256": "5897d4a0dedfeb3d39638e818ffcc3a6fdf36a160bea2df69662cd12eca89b30",
+      "base_report_sha256": "7d66a9818bf5d9ecc7c2055b3839284b6552fddd3f7a462a5bee35871282eeb5",
+      "base_rows": 129641,
+      "continuation_candidate_sha256": "55a331766ae86dd899e87e2ba2fe2cd65a29824d71ce26368b6152db0f3c81a1",
+      "continuation_report_sha256": "c48e7714de84050d08f6f85b9759113951328c5a2005fa456b84e25699e9fd8e",
+      "continuation_rows": 46843,
+      "prior_rows": 193824,
+      "recovery_candidate_sha256": "15e1691d9acbf7a9111c7e14223808b50b81ec5350d561f218433d20070a858a",
+      "recovery_included": true,
+      "recovery_report_sha256": "26935a74dc015bb8c26da4fbbeac3f46269cc831d942a0630939b7197191de2f",
+      "recovery_rows": 17340
+    },
+    "prior_phase": {
+      "end": 25000,
+      "mid": 60000,
+      "opening_like": 108824
+    },
+    "prior_tranche_reports": [],
+    "processed_rows": 250000,
+    "reject": {
+      "cluster_cap": 1780,
+      "extreme": 12274,
+      "illegal_or_terminal_or_check": 30170,
+      "invalid_board": 627,
+      "mate_or_missing_cp": 34009,
+      "network_duplicate": 1,
+      "shallow": 52025,
+      "single_not_deep_enough": 52752,
+      "tactical_best": 46693,
+      "unstable_score": 1486
+    },
+    "remaining_by_phase": {
+      "end": 27052,
+      "mid": 82265,
+      "opening_like": 0
+    },
+    "schema": "BT_EXT_OVERNIGHT_CANDIDATES_V1",
+    "selection": "conservative prioritized per row; recovery kinds distinctly marked; no BTD export",
+    "source_available_rows": 250000,
+    "source_candidate_sha256": "7e3c775b32e138c0af63bf1976a3b3f71528478e68d7c26766591055a4caf703",
+    "source_decoded_bytes": 167772160,
+    "source_frame_count": 5,
+    "source_frame_offsets": [
+      809039760,
+      5556609914,
+      7244893905,
+      7806291926,
+      11136819558
+    ],
+    "source_license": "CC0-1.0",
+    "source_manifest_sha256": "1b1bd161f015e9d8179c1d799f5528af8a1fc2a5827bf9d5b24d591005aecd77",
+    "source_range_bytes": 75497472,
+    "source_url": "https://database.lichess.org/#evals",
+    "source_version": "HTTP Last-Modified 2026-12-02; ETag 6b0fc34a-54046f32a",
+    "status": "QUARANTINE_NO_TRAINING",
+    "stop": "input_complete",
+    "target_reached": false,
+    "trainable_rows": 0,
+    "unprocessed_rows": 0
+  },
+  "test_results": {
+    "frames_passed": 12,
+    "selector_passed": 8,
+    "teacher_passed": 5
+  }
+}

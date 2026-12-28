@@ -40,7 +40,38 @@ def check_safe_dir(p,required):
     require(p.is_dir() and not p.is_symlink(),"missing/unsafe tranche dir: "+str(p))
     require(not any(x.name.endswith(".partial") or x.name=="failure.json" for x in p.iterdir()),"partial or failed tranche: "+str(p))
     for f in required:require((p/f).is_file() and not (p/f).is_symlink(),"incomplete tranche: "+str(p/f))
-def IDs(root):
+def failed_entries(root,path,pin,deadline):
+    if not path and not pin:return {},None
+    require(bool(path) and bool(pin),"paired failed ledger path/hash required")
+    led,h=receipt(P(path),deadline)
+    require(h==pin and led.get("schema")=="BT_EXT_FAILED_TRANCHE_V1" and isinstance(led.get("failed"),list),"failed ledger identity")
+    result={}
+    for e in led["failed"]:
+        i=e.get("tranche")
+        require(type(i) is int and 1<=i<=99 and i not in result and e.get("seed")==2026122900+i and
+                type(e.get("exit")) is int and e["exit"]!=0 and e.get("admitted")==0 and bool(e.get("reason")),
+                "failed tranche fields")
+        f=root/f"frame_tranche{i:02d}";p=f/"candidates.jsonl.partial"
+        require(f.is_dir() and not f.is_symlink() and p.is_file() and not p.is_symlink() and
+                not (f/"receipt.json").exists() and not (f/"candidates.jsonl").exists() and
+                not (root/f"accepted_tranche{i:02d}").exists(),"not an exclusively failed tranche")
+        require(sha(p,deadline)==e.get("partial_sha256"),"failed tranche partial hash mismatch")
+        spans=e.get("attempted_plan")
+        require(isinstance(spans,list) and 1<=len(spans)<=12,"failed range plan missing")
+        pairs=[]
+        for w in spans:
+            if isinstance(w,dict):start,end=w.get("start"),w.get("end")
+            elif isinstance(w,list) and len(w)==2:start,end=w
+            else:raise ValueError("failed range shape")
+            require(type(start) is int and type(end) is int and 362414080<=start<=end<22553228074 and
+                    1<=end-start+1<=12*1024**2,"failed range bounds")
+            pairs.append((start,end))
+        require(disjoint(pairs),"failed range overlap")
+        result[i]={"entry":e,"ranges":pairs}
+    require(disjoint([r for x in result.values() for r in x["ranges"]]),"cross failed range overlap")
+    return result,h
+def IDs(root,failed=None):
+    failed=set(failed or {})
     frame=set();sel=set()
     for p in root.iterdir():
         if p.name.startswith("frame_tranche") or p.name.startswith("accepted_tranche"):
@@ -48,9 +79,12 @@ def IDs(root):
             require(m is not None and p.is_dir() and not p.is_symlink(),"unexpected tranche path: "+p.name)
             n=int(m.group(2));require(1<=n<=99,"tranche index")
             (frame if m.group(1)=="frame" else sel).add(n)
-    require(frame==set(range(1,max(frame,default=0)+1)) and sel==set(range(1,max(sel,default=0)+1)) and sel.issubset(frame)
-            and len(frame)-len(sel)<=1,"nonsequential tranche chain")
-    return frame,sel
+    require(frame==set(range(1,max(frame,default=0)+1)) and failed.issubset(frame) and not failed.intersection(sel),
+            "nonsequential tranche chain")
+    frame_ok=frame-failed
+    require(sel.issubset(frame_ok) and len(frame_ok)-len(sel)<=1 and
+            (not frame_ok-sel or frame_ok-sel=={max(frame_ok)}),"nonsequential accepted chain")
+    return frame_ok,sel
 def base_paths(root,deadline):
     base=root/"phase2/audit1m";rec=root/"phase3/recovery1m";cont=root/"phase3/premium_stream"
     checks=((base/"report.json",BASE_MILLION_REPORT_SHA),(base/"quarantine.jsonl",BASE_MILLION_CANDIDATE_SHA),
@@ -108,8 +142,9 @@ def accepted_receipt(p,frame,frame_hash,prior_phase,chain,deadline):
     require(m["combined_phase"]==combined and sha(p/"quarantine.jsonl",deadline)==m["candidate_sha256"],"accepted candidate digest or phase chain")
     require(m["remaining_by_phase"]=={p:max(0,TARGET[p]-combined[p]) for p in TARGET},"accepted target discrepancy")
     return m,h,combined
-def inspect(root,deadline):
-    frame_ids,sel_ids=IDs(root)
+def inspect(root,deadline,failed=None):
+    failed=failed or {}
+    frame_ids,sel_ids=IDs(root,failed)
     offsets=set();ranges=[];seeds=[];last_frame=None;fh=None;phase=dict(BASE_PHASE);chain=[];previous=[];last=None
     for i in sorted(frame_ids):
         fp=root/f"frame_tranche{i:02d}"
@@ -122,12 +157,16 @@ def inspect(root,deadline):
             if i in ACCEPTED_PINS:require(h==ACCEPTED_PINS[i],"historical accepted receipt pin mismatch")
             chain.append(h);previous.extend(["--previous",str(sp/"quarantine.jsonl"),str(sp/"report.json"),h])
     j=max(frame_ids,default=0)
+    all_failed=[r for x in failed.values() for r in x["ranges"]]
+    require(disjoint(ranges+all_failed),"successful frame overlaps failed plan")
     return {"last_frame_id":j,"last_accepted_id":max(sel_ids,default=0),"frame":last_frame,"frame_hash":fh,
-            "phase":phase,"used_seeds":seeds,"previous_args":previous,"last_accepted":last}
+            "last_attempted_id":max(set(frame_ids)|set(failed),default=0),"phase":phase,
+            "used_seeds":seeds+[failed[i]["entry"]["seed"] for i in sorted(failed)],
+            "previous_args":previous,"last_accepted":last}
 def stage_plan(state):
     if state["last_frame_id"]!=state["last_accepted_id"]:return "select",state["last_frame_id"]
     if choose_phase(state["phase"]) is None:return "done",state["last_frame_id"]
-    return "frame",state["last_frame_id"]+1
+    return "frame",state.get("last_attempted_id",state["last_frame_id"])+1
 def remaining_seconds(end,wall):
     return min((end-now()).total_seconds(),wall-time.monotonic())
 def safe_disk(root):
@@ -174,12 +213,14 @@ def run(a):
         with output.open("x",encoding="utf-8") as f:f.write(json.dumps(results)+"\n")
         count=0
         try:
+            failed,failed_hash=failed_entries(o,a.failed_ledger,a.failed_ledger_sha,wall)
+            results["failed_ledger_sha256"]=failed_hash;results["failed_tranche_ids"]=sorted(failed)
             require(safe_disk(root),"insufficient disk headroom")
             base=base_paths(root,wall)
             while count<a.max_tranches:
                 if remaining_seconds(end,wall)<=0:results["stop"]="deadline_or_wall_cap";break
                 if not safe_disk(root):results["stop"]="disk_floor";break
-                state=inspect(o,wall)
+                state=inspect(o,wall,failed)
                 job,i=stage_plan(state);results["combined_phase"]=state["phase"]
                 if job=="done":results["stop"]="target_reached";break
                 if job=="frame":
@@ -192,9 +233,14 @@ def run(a):
                     cmd=[sys.executable,str(code/"overnight_frames.py"),"--fetch-bounded-public-ranges","--seed",str(seed),
                          "--windows",str(a.windows),"--phase-target",phase,"--max-candidates",str(a.max_candidates),"--output-dir",str(fp)]
                     if state["last_frame_id"]:cmd.extend(["--resume-receipt",str(o/f"frame_tranche{state['last_frame_id']:02d}"/"receipt.json")])
+                    if failed:
+                        # Fail closed until sampler implements the exact verified avoidance protocol.
+                        require("--failed-ledger-sha" in (code/"overnight_frames.py").read_text(encoding="utf-8"),
+                                "sampler failed-ledger avoidance support missing")
+                        cmd.extend(["--failed-ledger",str(P(a.failed_ledger).resolve()),"--failed-ledger-sha",failed_hash])
                     r=execute(cmd,FRAME_SECONDS,env);r.update(stage="frame",tranche=i,phase=phase,seed=seed);results["steps"].append(r);save()
                     if r["exit"]!=0 or r["timeout"]:results["stop"]="frame_failed_no_retry";break
-                    state=inspect(o,wall)
+                    state=inspect(o,wall,failed)
                     require(stage_plan(state)==("select",i),"frame not complete")
                 if not safe_disk(root):results["stop"]="disk_floor_before_selection";break
                 if remaining_seconds(end,wall)<SELECT_SECONDS+10:results["stop"]="insufficient_selection_time";break
@@ -204,7 +250,7 @@ def run(a):
                      "--output",str(ap),"--seconds","880","--max-new",str(a.max_new),*state["previous_args"]]
                 r=execute(cmd,SELECT_SECONDS,env);r.update(stage="select",tranche=i);results["steps"].append(r);save()
                 if r["exit"]!=0 or r["timeout"]:results["stop"]="selection_failed_no_retry";break
-                state=inspect(o,wall);last=state["last_accepted"];require(state["last_accepted_id"]==i,"selection not complete")
+                state=inspect(o,wall,failed);last=state["last_accepted"];require(state["last_accepted_id"]==i,"selection not complete")
                 count+=1;r["accepted_new"]=last["new_candidates"];r["candidate_sha256"]=last["candidate_sha256"]
                 results["combined_phase"]=state["phase"];save()
                 if choose_phase(state["phase"]) is None:results["stop"]="target_reached";break
@@ -221,6 +267,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--work-root",required=True);p.add_argument("--code-dir",default=str(P(__file__).resolve().parent))
     p.add_argument("--confirmed-idle",action="store_true",required=True,help="root verified no existing sampler/selector job active")
+    p.add_argument("--failed-ledger");p.add_argument("--failed-ledger-sha")
     p.add_argument("--pythonpath");p.add_argument("--deadline",required=True);p.add_argument("--receipt",required=True)
     p.add_argument("--wall-seconds",type=int,default=5000);p.add_argument("--max-tranches",type=int,default=3)
     p.add_argument("--windows",type=int,default=4);p.add_argument("--max-candidates",type=int,default=400000)

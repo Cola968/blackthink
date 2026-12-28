@@ -1,0 +1,322 @@
+{
+  "acquisition_1m": {
+    "actual_compressed_bytes": 87427025,
+    "bias": "sequential prefix, no representative population inference",
+    "compressed_prefix_sha256": "a69471bac3bea9baa925bef37c6e2d0dfc2a43005041b8e7841282e0a180afb4",
+    "decoded_bytes": 488214195,
+    "decoded_sha256": "541d29a6b90e969f85d31608eb82ef3676fea020a50893b3472e40af4bd8ca9a",
+    "elapsed_s": 19.809,
+    "etag": "\"6b0fc34a-54046f32a\"",
+    "http_status": 206,
+    "last_modified": "Wed, 02 Dec 2026 07:05:46 GMT",
+    "max_compressed_bytes": 536870912,
+    "max_decoded_bytes": 2147483648,
+    "range": "bytes 0-536870911/22553228074",
+    "rows": 1000000,
+    "status": "COMPLETE_RAW_PREFIX_QUARANTINE_ONLY",
+    "url": "https://database.lichess.org/lichess_db_eval.jsonl.zst"
+  },
+  "initial_run_note": "test module lacked scale import in isolated folder; resolved PYTHONPATH to pinned scale module, 5/5 then passed; corrected source version retained identical recovery candidates",
+  "quality_recovery_100k": {
+    "base_balanced_quota_40_35_25": {
+      "quotas": {
+        "end": 950,
+        "mid": 1330,
+        "opening_like": 1520
+      },
+      "total": 3800
+    },
+    "base_candidate_sha256": "3a99cecd3b9f617d0bb93c5c63895b2178b32ae83a525fab4c107df2cd655fe1",
+    "base_phase": {
+      "end": 960,
+      "mid": 1335,
+      "opening_like": 15459
+    },
+    "base_report_sha256": "a9d6c3bc3c05af6994aeedc4b1fd9b6166647c953a03eb97b709f14b2b9b7ad6",
+    "base_rows": 17754,
+    "candidate_disposition": {
+      "deep_without_comparable_second": {
+        "candidate": 2045,
+        "cluster_cap": 674
+      },
+      "stable_score_different_quiet_moves": {
+        "candidate": 4976,
+        "cluster_cap": 1738
+      }
+    },
+    "candidate_rows_by_kind": {
+      "deep_without_comparable_second": 2045,
+      "stable_score_different_quiet_moves": 4976
+    },
+    "candidate_sha256": "8160e28582262582617c74c234e7f991d5a3d86626723dce0e28037a9d7047bc",
+    "candidate_strata": {
+      "deep_without_comparable_second": {
+        "abs_cp_band": {
+          "<100": 229,
+          "<200": 56,
+          "<400": 40,
+          "<50": 1678,
+          "<600": 42
+        },
+        "cp_sign": {
+          "negative": 378,
+          "positive": 872,
+          "zero": 795
+        },
+        "depth_band": {
+          "<40": 624,
+          ">=40": 1421
+        },
+        "knodes_band": {
+          ">=5000": 2045
+        },
+        "material_value_band": {
+          "<10": 231,
+          "<20": 371,
+          "<40": 217,
+          "<60": 144,
+          ">=60": 1082
+        },
+        "phase": {
+          "end": 702,
+          "mid": 224,
+          "opening_like": 1119
+        },
+        "phase_units_band": {
+          "<18": 224,
+          "<24": 345,
+          "<8": 702,
+          ">=24": 774
+        },
+        "piece_count_band": {
+          "<13": 236,
+          "<21": 270,
+          "<29": 339,
+          "<9": 371,
+          ">=29": 829
+        },
+        "stm": {
+          "black": 933,
+          "white": 1112
+        }
+      },
+      "stable_score_different_quiet_moves": {
+        "abs_cp_band": {
+          "<100": 930,
+          "<200": 227,
+          "<400": 157,
+          "<50": 3560,
+          "<600": 101,
+          ">=600": 1
+        },
+        "cp_sign": {
+          "negative": 1138,
+          "positive": 2914,
+          "zero": 924
+        },
+        "depth_band": {
+          "<26": 405,
+          "<30": 904,
+          "<40": 1989,
+          ">=40": 1678
+        },
+        "knodes_band": {
+          "<1000": 14,
+          "<5000": 154,
+          ">=5000": 4808
+        },
+        "material_value_band": {
+          "<10": 197,
+          "<20": 191,
+          "<40": 156,
+          "<60": 408,
+          ">=60": 4024
+        },
+        "phase": {
+          "end": 452,
+          "mid": 394,
+          "opening_like": 4130
+        },
+        "phase_units_band": {
+          "<18": 394,
+          "<24": 1407,
+          "<8": 452,
+          ">=24": 2723
+        },
+        "piece_count_band": {
+          "<13": 123,
+          "<21": 228,
+          "<29": 1346,
+          "<9": 277,
+          ">=29": 3002
+        },
+        "stm": {
+          "black": 2311,
+          "white": 2665
+        }
+      }
+    },
+    "cluster_cap_combined": 8,
+    "combined_balanced_quota_40_35_25": {
+      "quotas": {
+        "end": 1395,
+        "mid": 1953,
+        "opening_like": 2232
+      },
+      "total": 5580
+    },
+    "combined_phase": {
+      "end": 2114,
+      "mid": 1953,
+      "opening_like": 20708
+    },
+    "decoded_bytes": 56453691,
+    "diversity": {
+      "deep_without_comparable_second": {
+        "material": 407,
+        "shapes": 1556
+      },
+      "stable_score_different_quiet_moves": {
+        "material": 552,
+        "shapes": 3632
+      }
+    },
+    "elapsed_s": 21.748,
+    "global_holdout_verified": false,
+    "normalization_verified": false,
+    "raw_recovery_hypotheses": {
+      "deep_without_comparable_second": 2719,
+      "stable_score_different_quiet_moves": 6714
+    },
+    "raw_recovery_strata": {
+      "deep_without_comparable_second": {
+        "abs_cp_band": {
+          "<100": 317,
+          "<200": 68,
+          "<400": 42,
+          "<50": 2248,
+          "<600": 44
+        },
+        "cp_sign": {
+          "negative": 455,
+          "positive": 1320,
+          "zero": 944
+        },
+        "depth_band": {
+          "<40": 764,
+          ">=40": 1955
+        },
+        "knodes_band": {
+          ">=5000": 2719
+        },
+        "material_value_band": {
+          "<10": 258,
+          "<20": 452,
+          "<40": 220,
+          "<60": 160,
+          ">=60": 1629
+        },
+        "phase": {
+          "end": 812,
+          "mid": 240,
+          "opening_like": 1667
+        },
+        "phase_units_band": {
+          "<18": 240,
+          "<24": 370,
+          "<8": 812,
+          ">=24": 1297
+        },
+        "piece_count_band": {
+          "<13": 268,
+          "<21": 273,
+          "<29": 394,
+          "<9": 447,
+          ">=29": 1337
+        },
+        "stm": {
+          "black": 1270,
+          "white": 1449
+        }
+      },
+      "stable_score_different_quiet_moves": {
+        "abs_cp_band": {
+          "<100": 1221,
+          "<200": 259,
+          "<400": 167,
+          "<50": 4964,
+          "<600": 102,
+          ">=600": 1
+        },
+        "cp_sign": {
+          "negative": 1377,
+          "positive": 4073,
+          "zero": 1264
+        },
+        "depth_band": {
+          "<26": 436,
+          "<30": 1014,
+          "<40": 2537,
+          ">=40": 2727
+        },
+        "knodes_band": {
+          "<1000": 17,
+          "<5000": 173,
+          ">=5000": 6524
+        },
+        "material_value_band": {
+          "<10": 262,
+          "<20": 269,
+          "<40": 178,
+          "<60": 437,
+          ">=60": 5568
+        },
+        "phase": {
+          "end": 617,
+          "mid": 413,
+          "opening_like": 5684
+        },
+        "phase_units_band": {
+          "<18": 413,
+          "<24": 1533,
+          "<8": 617,
+          ">=24": 4151
+        },
+        "piece_count_band": {
+          "<13": 155,
+          "<21": 250,
+          "<29": 1515,
+          "<9": 388,
+          ">=29": 4406
+        },
+        "stm": {
+          "black": 3185,
+          "white": 3529
+        }
+      }
+    },
+    "raw_reject": {
+      "already_conservative_shape": 19780,
+      "extreme": 3354,
+      "illegal_or_terminal_or_check": 8288,
+      "mate_or_missing_cp": 13704,
+      "shallow": 16471,
+      "single_not_deep_enough": 12494,
+      "tactical_best": 15429,
+      "unstable_score": 1047
+    },
+    "raw_rows": 100000,
+    "schema": "BT_EXT_RECOVERY_V1",
+    "source_locator": "https://database.lichess.org/lichess_db_eval.jsonl.zst; sequential decoded 100000 rows from 9699550 compressed bytes",
+    "source_prefix_sha256": "db4629ff79d9dd517f5de5024246eafd6f1d18cadb1403efc624de1a9138f075",
+    "source_url": "https://database.lichess.org/#evals",
+    "source_version": "HTTP Last-Modified 2026-12-02; ETag 6b0fc34a-54046f32a",
+    "stage_complete": true,
+    "status": "QUARANTINE_NO_TRAINING",
+    "stop": "row_cap",
+    "synthetic_test": false,
+    "trainable_rows": 0
+  },
+  "tests_failed": 0,
+  "tests_passed": 5
+}

@@ -1,0 +1,88 @@
+{
+ "compiler": "clang version 23.1.7 (https://github.com/llvm/llvm-project.git 6532c21545b74e8dbc62183785d397da73e2442e)",
+ "prs": {
+  "pr61": {
+   "commit": "d1fff1c0ddf35496efa5240e280651720ab1e3d2",
+   "configure": 0,
+   "build": 0,
+   "binary_sha256": "5915490feb9f3cd74f16583b10dff0031c0aa697e4a50eadf868982166e0f052",
+   "ctest": [
+    8,
+    217
+   ],
+   "ctest_lines": [
+    "9/13 Test  #9: nnue .............................***Exception: SegFault201.86 sec",
+    "92% tests passed, 1 tests failed out of 13",
+    "9 - nnue (SEGFAULT)"
+   ],
+   "full_nnue": [
+    3221225725,
+    193
+   ],
+   "protocol": [
+    0,
+    1
+   ],
+   "default_off": [
+    0,
+    13
+   ]
+  },
+  "pr62": {
+   "commit": "4d427c6bc18fc6fcf16e098dc7a1c939e1ab8cff",
+   "configure": 0,
+   "build": 0,
+   "binary_sha256": "f0c5d2ec52fa21eb780d7035c3d6df38f27a15eb83a114ff93c9676c907d5d68",
+   "ctest": [
+    8,
+    197
+   ],
+   "ctest_lines": [
+    "4/19 Test  #4: n6_stream_data ...................***Failed    1.35 sec",
+    "8/19 Test  #8: search ...........................***Exception: SegFault  0.89 sec",
+    "13/19 Test #13: uci ..............................***Exception: SegFault  1.17 sec",
+    "16/19 Test #16: nnue .............................***Exception: SegFault  4.94 sec",
+    "79% tests passed, 4 tests failed out of 19",
+    "4 - n6_stream_data (Failed)",
+    "8 - search (SEGFAULT)",
+    "13 - uci (SEGFAULT)",
+    "16 - nnue (SEGFAULT)"
+   ],
+   "full_nnue": [
+    3221225725,
+    5
+   ],
+   "research_tests": [
+    0,
+    1
+   ]
+  },
+  "pr63": {
+   "commit": "ab04279ac5cab8ae85d183213a5ded722ff9dae8",
+   "configure": 0,
+   "build": 0,
+   "binary_sha256": "9146f81cd396df9c7781456e4cf1b58bf13ac9c3ed383d44a2d9f95267c6b9a4",
+   "ctest": [
+    8,
+    179
+   ],
+   "ctest_lines": [
+    "9/14 Test  #9: nnue .............................***Exception: SegFault159.91 sec",
+    "93% tests passed, 1 tests failed out of 14",
+    "9 - nnue (SEGFAULT)"
+   ],
+   "full_nnue": [
+    3221225725,
+    158
+   ],
+   "search_runtime": [
+    0,
+    6
+   ],
+   "default_off": [
+    0,
+    11
+   ]
+  }
+ }
+}

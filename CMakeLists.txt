@@ -5,6 +5,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
+# Search state and recursive search frames are large. 64 MiB stack for every executable (engine, tools and tests), as in the
+# Windows engine package; without it plain builds overflow (0xC00000FD). Linker setting only, no runtime code changes.
+if(WIN32)
+  if(MSVC OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    add_link_options(/STACK:67108864)
+  else()
+    add_link_options(-Wl,--stack,67108864)
+  endif()
+endif()
 add_library(bt_core src/position.cpp src/movegen.cpp src/eval.cpp src/search.cpp src/see.cpp src/tt.cpp src/uci.cpp src/nnue.cpp src/sha256.cpp src/evaluator.cpp)
 find_package(Threads REQUIRED)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
@@ -91,15 +100,4 @@ if(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
 endif()
 
 
-# Search/UCI tests contain large fixed-size Search state and recursive search frames.
-# Match the 64 MiB stack used by the Windows engine package, without changing engine runtime.
-if(WIN32)
-  foreach(test_target IN ITEMS test_search test_uci test_tt_halfmove test_n6_correctness)
-    if(MSVC OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-      target_link_options(${test_target} PRIVATE /STACK:67108864)
-    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-      target_link_options(${test_target} PRIVATE -Wl,--stack,67108864)
-    endif()
-  endforeach()
-endif()
 

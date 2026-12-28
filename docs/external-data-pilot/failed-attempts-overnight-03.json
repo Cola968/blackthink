@@ -1,0 +1,68 @@
+{
+  "archive_size": 22553228074,
+  "etag": "\"6b0fc34a-54046f32a\"",
+  "failed": [
+    {
+      "admitted": 0,
+      "attempted_plan": [
+        {
+          "end": 424155455,
+          "start": 411572544
+        },
+        {
+          "end": 3661510902,
+          "start": 3648927991
+        },
+        {
+          "end": 4111449043,
+          "start": 4098866132
+        },
+        {
+          "end": 7227881021,
+          "start": 7215298110
+        },
+        {
+          "end": 8473572024,
+          "start": 8460989113
+        },
+        {
+          "end": 11037735813,
+          "start": 11025152902
+        },
+        {
+          "end": 13304229563,
+          "start": 13291646652
+        },
+        {
+          "end": 15110326621,
+          "start": 15097743710
+        },
+        {
+          "end": 15985188258,
+          "start": 15972605347
+        },
+        {
+          "end": 18099840325,
+          "start": 18087257414
+        },
+        {
+          "end": 20445778152,
+          "start": 20433195241
+        },
+        {
+          "end": 21955934632,
+          "start": 21943351721
+        }
+      ],
+      "exit": 1,
+      "partial_sha256": "e72bb942a28d44b59ae4f43733a858ca19e14894061c28ec871c5c641d8f09e0",
+      "reason": "verified frame contained unsupported orthodox castling encoding Dq; original selector rejected invalid FEN4 syntax at interior row40562; no completed receipt; conservative avoidance includes entire deterministic planned range list, some may not have been fetched",
+      "seed": 2026122903,
+      "tranche": 3
+    }
+  ],
+  "last_modified": "Wed, 02 Dec 2026 07:05:46 GMT",
+  "prefix_excluded": 362414080,
+  "schema": "BT_EXT_FAILED_ATTEMPTS_V1",
+  "source": "https://database.lichess.org/lichess_db_eval.jsonl.zst"
+}

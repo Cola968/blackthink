@@ -40,25 +40,25 @@ struct SearchResult {
 
 // Tunable search constants: X(name, default, min, max). Margins are centipawns, reductions 1/1024 ply.
 #define BT_SEARCH_PARAMS(X)                                                                                        \
-  X(RfpDepth, 9, 1, 16) X(RfpMargin, 72, 20, 200) X(RfpImproving, 55, 0, 200) X(RfpWorse, 15, 0, 100)              \
-  X(RazorBase, 220, 0, 800) X(RazorMul, 120, 0, 500)                                                               \
-  X(NmpBase, 4, 1, 8) X(NmpDiv, 4, 1, 12) X(NmpEval, 180, 40, 600) X(NmpMargin, 120, -100, 400) X(NmpDepthMul, 12, 0, 40) \
-  X(PcMargin, 170, 40, 500) X(PcImproving, 45, 0, 200)                                                             \
-  X(LmpBase, 3, 1, 12) X(LmpMul, 100, 30, 250)                                                                     \
-  X(FutBase, 90, 0, 400) X(FutMul, 85, 20, 250) X(FutDepth, 10, 2, 16) X(FutHist, 60, 0, 300)                      \
-  X(CaptFutBase, 180, 0, 600) X(CaptFutMul, 160, 30, 500)                                                          \
-  X(SeeQuiet, 22, 5, 80) X(SeeCapt, 90, 20, 250) X(HistPruneMul, 3600, 500, 12000)                                 \
-  X(SeDepth, 7, 4, 12) X(SeMargin, 100, 20, 300) X(SeDouble, 14, 0, 80) X(SeTriple, 70, 20, 300)                   \
-  X(LmrBase, 800, 0, 2500) X(LmrMul, 430, 150, 900) X(LmrCaptBase, 200, 0, 2500) X(LmrCaptMul, 350, 100, 900)      \
-  X(LmrPv, 1000, 0, 3000) X(LmrTtPv, 800, 0, 3000) X(LmrCut, 1500, 0, 4000) X(LmrImproving, 500, 0, 2500)          \
-  X(LmrTtCapt, 800, 0, 3000) X(LmrCutoffs, 800, 0, 3000) X(LmrCheck, 800, 0, 3000) X(LmrKiller, 800, 0, 3000)      \
-  X(LmrHist, 9000, 3000, 40000) X(LmrCaptHist, 9000, 3000, 40000) X(LmrDeeper, 40, 5, 200) X(LmrShallower, 8, 0, 60) \
-  X(BonusMul, 170, 40, 500) X(BonusSub, 60, 0, 600) X(BonusMax, 1700, 400, 5000)                                   \
-  X(MalusMul, 200, 40, 600) X(MalusSub, 60, 0, 600) X(MalusMax, 1500, 400, 5000)                                   \
-  X(EvalHist, 6, 0, 30) X(CorrPawn, 12, 0, 40) X(CorrNonPawn, 10, 0, 40) X(CorrMinor, 7, 0, 40) X(CorrCont, 10, 0, 40) \
-  X(LowPly, 0, 0, 24) X(LmrCorr, 0, 0, 60) X(NmpCut, 0, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 0, 0, 1)                \
-  X(QsFut, 130, 0, 500) X(QsSee, 20, 0, 200) X(AspDelta, 11, 4, 60)                                                \
-  X(TmDiv, 22, 8, 60) X(TmInc, 75, 20, 100) X(TmMax, 450, 150, 1000) X(TmNode, 150, 100, 250) X(TmNodeMul, 110, 0, 200) X(TmStable, 100, 0, 200)
+  X(RfpDepth, 8, 1, 16) X(RfpMargin, 74, 20, 200) X(RfpImproving, 56, 0, 200) X(RfpWorse, 19, 0, 100)              \
+  X(RazorBase, 233, 0, 800) X(RazorMul, 168, 0, 500)                                                               \
+  X(NmpBase, 4, 1, 8) X(NmpDiv, 3, 1, 12) X(NmpEval, 170, 40, 600) X(NmpMargin, 109, -100, 400) X(NmpDepthMul, 13, 0, 40) \
+  X(PcMargin, 170, 40, 500) X(PcImproving, 43, 0, 200)                                                             \
+  X(LmpBase, 3, 1, 12) X(LmpMul, 104, 30, 250)                                                                     \
+  X(FutBase, 76, 0, 400) X(FutMul, 82, 20, 250) X(FutDepth, 10, 2, 16) X(FutHist, 72, 0, 300)                      \
+  X(CaptFutBase, 170, 0, 600) X(CaptFutMul, 171, 30, 500)                                                          \
+  X(SeeQuiet, 19, 5, 80) X(SeeCapt, 82, 20, 250) X(HistPruneMul, 5076, 500, 12000)                                 \
+  X(SeDepth, 7, 4, 12) X(SeMargin, 100, 20, 300) X(SeDouble, 13, 0, 80) X(SeTriple, 67, 20, 300)                   \
+  X(LmrBase, 773, 0, 2500) X(LmrMul, 368, 150, 900) X(LmrCaptBase, 165, 0, 2500) X(LmrCaptMul, 353, 100, 900)      \
+  X(LmrPv, 1119, 0, 3000) X(LmrTtPv, 900, 0, 3000) X(LmrCut, 1598, 0, 4000) X(LmrImproving, 457, 0, 2500)          \
+  X(LmrTtCapt, 867, 0, 3000) X(LmrCutoffs, 709, 0, 3000) X(LmrCheck, 877, 0, 3000) X(LmrKiller, 803, 0, 3000)      \
+  X(LmrHist, 14319, 3000, 40000) X(LmrCaptHist, 8773, 3000, 40000) X(LmrDeeper, 41, 5, 200) X(LmrShallower, 9, 0, 60) \
+  X(BonusMul, 174, 40, 500) X(BonusSub, 72, 0, 600) X(BonusMax, 1706, 400, 5000)                                   \
+  X(MalusMul, 217, 40, 600) X(MalusSub, 36, 0, 600) X(MalusMax, 1458, 400, 5000)                                   \
+  X(EvalHist, 5, 0, 30) X(CorrPawn, 12, 0, 40) X(CorrNonPawn, 10, 0, 40) X(CorrMinor, 8, 0, 40) X(CorrCont, 10, 0, 40) \
+  X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
+  X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
+  X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)
 
 struct SearchParams {
 #define X(n, d, lo, hi) int n = d;

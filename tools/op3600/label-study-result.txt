@@ -1,0 +1,40 @@
+4074 samples, types {'r': 2079, 's': 1948, 'e': 47} unique 4074 pieces>20/12-20/<12 0.32 0.2 0.48 |ref|<100 0.22 best move at 200k quiet 0.948
+  static MSE(sigmoid) 0.005438 [0.004979,0.005981] MAE cp 385.5 median 68.0 bias -56.4 >=100cp 0.381 corr 0.9679
+     100 MSE(sigmoid) 0.008871 [0.008069,0.009739] MAE cp 402.9 median 72.0 bias 1.9 >=100cp 0.399 corr 0.9505
+    1000 MSE(sigmoid) 0.004020 [0.003679,0.004388] MAE cp 364.9 median 51.0 bias -42.3 >=100cp 0.291 corr 0.9777
+    2500 MSE(sigmoid) 0.002946 [0.002680,0.003237] MAE cp 347.4 median 41.0 bias -55.7 >=100cp 0.243 corr 0.9840
+    5000 MSE(sigmoid) 0.002427 [0.002215,0.002661] MAE cp 330.7 median 36.0 bias -57.3 >=100cp 0.214 corr 0.9871
+   10000 MSE(sigmoid) 0.002021 [0.001826,0.002216] MAE cp 310.2 median 29.5 bias -50.0 >=100cp 0.181 corr 0.9894
+   40000 MSE(sigmoid) 0.001227 [0.001092,0.001378] MAE cp 215.1 median 18.0 bias -28.6 >=100cp 0.101 corr 0.9933
+game2500 MSE(sigmoid) 0.002521 [0.002296,0.002737] MAE cp 346.3 median 31.0 bias -60.8 >=100cp 0.212 corr 0.9871
+type r
+    2500 MSE(sigmoid) 0.002834 MAE cp 383.9 median 41.0 bias -53.9 >=100cp 0.242 corr 0.9856
+    5000 MSE(sigmoid) 0.002358 MAE cp 361.8 median 35.0 bias -52.2 >=100cp 0.210 corr 0.9882
+   10000 MSE(sigmoid) 0.002080 MAE cp 342.3 median 29.0 bias -41.9 >=100cp 0.183 corr 0.9897
+type s
+    2500 MSE(sigmoid) 0.003019 MAE cp 305.1 median 42.0 bias -52.0 >=100cp 0.240 corr 0.9823
+    5000 MSE(sigmoid) 0.002456 MAE cp 294.2 median 36.0 bias -57.1 >=100cp 0.214 corr 0.9859
+   10000 MSE(sigmoid) 0.001902 MAE cp 273.6 median 30.0 bias -54.3 >=100cp 0.175 corr 0.9893
+type e
+    2500 MSE(sigmoid) 0.004869 MAE cp 481.0 median 71.0 bias -291.4 >=100cp 0.404 corr 0.9811
+    5000 MSE(sigmoid) 0.004226 MAE cp 470.7 median 67.0 bias -295.0 >=100cp 0.362 corr 0.9850
+   10000 MSE(sigmoid) 0.004349 MAE cp 404.9 median 52.0 bias -232.2 >=100cp 0.340 corr 0.9823
+ref best quiet 3863
+    2500 MSE(sigmoid) 0.002914 MAE cp 338.2 median 41.0 bias -39.6 >=100cp 0.237 corr 0.9838
+    5000 MSE(sigmoid) 0.002371 MAE cp 321.8 median 35.0 bias -42.1 >=100cp 0.209 corr 0.9872
+   10000 MSE(sigmoid) 0.001963 MAE cp 301.3 median 29.0 bias -35.0 >=100cp 0.177 corr 0.9895
+ref best tactical 211
+    2500 MSE(sigmoid) 0.003519 MAE cp 515.8 median 54.0 bias -350.1 >=100cp 0.351 corr 0.9853
+    5000 MSE(sigmoid) 0.003447 MAE cp 493.5 median 44.0 bias -336.6 >=100cp 0.303 corr 0.9853
+   10000 MSE(sigmoid) 0.003081 MAE cp 473.3 median 35.0 bias -325.0 >=100cp 0.261 corr 0.9870
+pieces>20 1293
+    2500 MSE(sigmoid) 0.001928 MAE cp 54.8 median 35.0 bias -1.4 >=100cp 0.137 corr 0.9430
+    5000 MSE(sigmoid) 0.001424 MAE cp 46.9 median 30.0 bias -8.2 >=100cp 0.098 corr 0.9587
+   10000 MSE(sigmoid) 0.001030 MAE cp 40.6 median 25.0 bias -9.2 >=100cp 0.065 corr 0.9705
+pieces<12 1957
+    2500 MSE(sigmoid) 0.003221 MAE cp 632.1 median 42.0 bias -103.6 >=100cp 0.300 corr 0.9902
+    5000 MSE(sigmoid) 0.002909 MAE cp 610.6 median 36.0 bias -105.8 >=100cp 0.283 corr 0.9912
+   10000 MSE(sigmoid) 0.002577 MAE cp 577.4 median 29.0 bias -87.6 >=100cp 0.252 corr 0.9922
+most unstable 5% hold 9% of the 2500-node error; rest MSE 0.002814
+most unstable 10% hold 16% of the 2500-node error; rest MSE 0.002766
+most unstable 20% hold 27% of the 2500-node error; rest MSE 0.002680

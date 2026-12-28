@@ -32,16 +32,22 @@
 | n1-base | new search core n1 (untuned) vs baseline, 5+0.05 | 406 games W191 L52 D163, +124 +-24 | PROMISING |
 | spsa1 first run | tuner bug (stop flag) | discarded | INVALID |
 | spsa1 | 60+ search constants, 3+0.03, 11000 pairs, net AVG3 | finished 17:51, values in spsa/s1.txt (tuned with AVG3, not with A4) | DONE |
-| tuned-a4 | rounded spsa1 values as UCI options vs defaults, same binary n6a4 and net a4s8-e07, 5+0.05, SPRT 0/5, max 4000, seed 6202 | queued 18:24 | |
-| w20-a4s8 | A4 net with 20 % game result (epoch 7) vs a4s8-e07, same binary, 5+0.05, SPRT 0/5, max 3000, seed 6303 | queued 18:24 | |
+| tuned-a4 | rounded spsa1 values as UCI options vs defaults, same binary n6a4 and net a4s8-e07, 5+0.05, SPRT 0/5, max 4000, seed 6202 | 458 games W175 L68 D215, +82.7 +-19.4, SPRT H1, stopped early | PASSED (SPRT) |
+| w20-a4s8 | A4 net with 20 % game result (epoch 7) vs a4s8-e07, same binary, 5+0.05, SPRT 0/5, max 3000, seed 6303 | 1070 games W254 L331 D485, -25.1 +-13.3, SPRT H0, 2 time losses (my builds ran beside it) -> labels stay score only | REJECTED |
 | h768-all | H768 warm start, all 125.7 M own positions, 22 epochs, lr 7e-4 | stopped after epoch 4 in favour of a4-768; CPU sample loss 0.003013 (AVG3 0.003041) | PARKED |
 | a4-768 | new BT-A4 net (pairwise, 16-32-1), 30 epochs, finished 16:38 | OVERFITTED: EMA validation best at epoch 4 (v14 0.002777, v16 0.002935), epoch 30 0.002896/0.003044, training loss 0.0019. Epoch 4 exported (engines/a4-768-e04.bnn c2d4732a..., nonzero groups 0.605), parity max 1.0 cp | DONE |
 | a4s8 | same recipe, 8 epochs, finished 17:32 | best EMA epoch 7: v14 0.002734, v16 0.002891 (a4-768 epoch 4: 0.002777/0.002935); exported engines/a4s8-e07.bnn aa9a4245..., parity checked | DONE |
 | a4s8-wdl20 | as a4s8, target 80 % score + 20 % game result; validation loss is not comparable, only a match decides | finished 18:16, epoch 7 exported, parity max 1.0 cp | DONE |
 | a4e4-avg | A4 epoch 4 vs AVG3 | replaced before its start by a4s8-avg | NOT RUN |
 | a4s8-avg | A4 a4s8 epoch 7 (n6a4) vs AVG3 (n6avg), same source 800cbb8a, each build with the PGO profile of its own architecture, 5+0.05, SPRT 0/10, max 4000 games, seed 6101 | 1044 games W323 L269 D452, +18.0 +-12.9 (LOS 99.7 %), SPRT H1 accepted, 0 forfeits; estimate biased upwards by early stopping, one time control only | PASSED (SPRT) |
-| a4s8-h512 | as a4s8 with 512 instead of 768 neurons (faster, fewer parameters), 8 epochs | queued 18:24 on the GPU | |
-| night data | night/ = n6a4 bt_gen + a4s8-e07; test 30,526 positions in 20.6 s with 4 threads, 98.6 % unique, score/result correlation 0.742 | runs only in the loudness test and after the owner's release | READY |
+| a4s8-h512 | as a4s8 with 512 instead of 768 neurons (faster, fewer parameters), 8 epochs | finished 18:52, best v14 0.002806 v16 0.002946; on 200k labels 0.0052 vs 0.0047 for H768: clearly worse loss | PARKED |
+| label study | 4,074 new own positions, teacher n7 + a4s8-e07 vs its own 200k search, error in sigmoid units x1e-6: 2.5k 2946, 5k 2427, 10k 2021, 40k 1227 (in-game 2.5k with warm tables 2521); adaptive deepening of 33 % to 10k gives only 2349 at the cost of uniform 5k. Older equal-size trainings: 10k vs 2.5k +5.3 [-3.6,+14.3] | 5,000 nodes chosen (judgement, not proven by Elo) | DONE |
+| yardstick | deepval.py: loss against the 200k labels (3,683 positions, never trained on). a4-768 epoch 30 is NOT worse there than a4s8 epoch 7 (-0.00019 [-0.00050,+0.00012]), so the old validation sets may mislead -> match decides | in use | |
+| n7 | tuned constants as defaults (69), engines/n7, test_engine 0 failures | OK | |
+| n7-base | n7 + a4s8-e07 vs frozen reference, 5+0.05, 1000 games fixed, seed 6404 | running since 18:57 | |
+| e30-e07 | a4-768 epoch 30 vs a4s8 epoch 7, engine n7, SPRT -3/3, max 2000, seed 6505 | queued | |
+| a4s8-h1024 | 1024 neurons, 8 epochs | running on the GPU since 18:55 | |
+| night data | night/ = bt_gen2 (n7) + a4s8-e07, 5,000 nodes, openings r/s/e 45/43/12 % of the starts, one file per opening type and depth, 200th game logged; test 201,276 positions: replay of 13 games (832 records) no problem, 0 holdout hits, 0 duplicates left. merge_data.py = exact dedup against all data + holdout check before training | runs only in the loudness test and after the owner's release | READY |
 | bt_gen | test 60,519 training records | 0 excluded positions, 98.9 % unique placements | OK |
 
 ## Plan

@@ -55,6 +55,40 @@ class TestBalanced(unittest.TestCase):
             self.assertFalse((p/"badsha").exists())
             a.report=str(p/"missing")
             with self.assertRaises((ValueError,FileNotFoundError)):run(a)
+
+            # Same immutable synthetic raw cohort, partitioned into two disjoint
+            # candidate input files. Receipt pins the exact base and common raw source.
+            base_rows=rows[::2];rec_rows=rows[1::2]
+            for x in rec_rows:x["recovery_kind"]="deep_without_comparable_second"
+            f.write_text("\n".join(map(json.dumps,base_rows))+"\n")
+            h=hashlib.sha256(f.read_bytes()).hexdigest()
+            base_report={"schema":"BT_EXT_SCALE_PREFIX_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":"SYNTHETIC","source_locator":"SYNTHETIC","candidate_sha256":h,"source_prefix_sha256":"a"*64,"candidate_rows":len(base_rows),"raw_complete_rows":len(rows),"trainable_rows":0}
+            rp.write_text(json.dumps(base_report));rh=hashlib.sha256(rp.read_bytes()).hexdigest()
+            rf=p/"recovered.jsonl";rr=p/"recovery-report.json"
+            rf.write_text("\n".join(map(json.dumps,rec_rows))+"\n")
+            ch=hashlib.sha256(rf.read_bytes()).hexdigest()
+            mr={"schema":"BT_EXT_RECOVERY_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":"SYNTHETIC","source_prefix_sha256":"a"*64,"base_candidate_sha256":h,"base_report_sha256":rh,"candidate_sha256":ch,"stage_complete":True,"raw_rows":len(rows),"candidate_rows_by_kind":{"deep_without_comparable_second":len(rec_rows)},"trainable_rows":0}
+            rr.write_text(json.dumps(mr));rrh=hashlib.sha256(rr.read_bytes()).hexdigest()
+            a.input_sha=h;a.report=str(rp);a.report_sha=rh
+            a.recovery=str(rf);a.recovery_sha=ch;a.recovery_report=str(rr);a.recovery_report_sha=rrh
+            a.output=str(p/"combined");m=run(a)
+            self.assertEqual(m["selected"],20)
+            self.assertEqual(m["input_source_kind_counts"],{"conservative":18,"deep_without_comparable_second":18})
+            self.assertGreater(m["output_source_kind_counts"]["deep_without_comparable_second"],0)
+            self.assertEqual(m["quota_plan"]["phase"],{"opening_like":3,"mid":12,"end":5})
+            a.output=str(p/"combined2");self.assertEqual(m["output_sha256"],run(a)["output_sha256"])
+            mr["base_report_sha256"]="0"*64;rr.write_text(json.dumps(mr));a.recovery_report_sha=hashlib.sha256(rr.read_bytes()).hexdigest()
+            a.output=str(p/"wrongbinding")
+            with self.assertRaisesRegex(ValueError,"base/source mismatch"):run(a)
+            self.assertFalse((p/"wrongbinding").exists())
+            mr["base_report_sha256"]=rh
+            dupe=dict(base_rows[0]);dupe["line"]=rec_rows[0]["line"];dupe["recovery_kind"]="deep_without_comparable_second"
+            rec_rows[0]=dupe
+            rf.write_text("\n".join(map(json.dumps,rec_rows))+"\n")
+            ch=hashlib.sha256(rf.read_bytes()).hexdigest();mr["candidate_sha256"]=ch;rr.write_text(json.dumps(mr))
+            a.recovery_sha=ch;a.recovery_report_sha=hashlib.sha256(rr.read_bytes()).hexdigest();a.output=str(p/"collision")
+            with self.assertRaisesRegex(ValueError,"duplicate exact FEN4, network key"):run(a)
+            self.assertFalse((p/"collision"/"balanced.jsonl").exists())
     def test_bad_receipt(self):
         with tempfile.TemporaryDirectory() as d:
             p=pathlib.Path(d);f=p/"data";rp=p/"report";f.write_text("x");rp.write_text("{}")

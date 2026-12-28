@@ -161,6 +161,31 @@ class OvernightFramesTest(unittest.TestCase):
         self.assertEqual(obj["source_offset"],123)
         self.assertEqual(len(list(o.interior_rows(b"first\n"+LINE+b"\n"))),1)
 
+    def test_isolated_extended_castling(self):
+        unsupported={**ROW,"fen":"r4rk1/pb1qb1pp/4p3/1pp5/2BPPp2/1PB2P2/P1Q3PP/2KR3R w Dq -"}
+        line=json.dumps(unsupported).encode()
+        raw=b"first\n"+line+b"\n"+LINE+b"\nlast"
+        before=json.dumps(unsupported)
+        log=[]
+        rows=list(o.interior_rows(raw,lambda *args: log.append(args)))
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0][0],1)
+        self.assertEqual(log,[(0,6,line,"unsupported_castling_rights")])
+        self.assertEqual(json.dumps(unsupported),before)
+        # Without explicit rejected-row sink, fail closed, never silently skip.
+        with self.assertRaises(d.VerificationError):
+            list(o.interior_rows(raw))
+        # Unsupported castling is not permission to hide unrelated corruption.
+        bad={**unsupported,"evals":[]}
+        with self.assertRaises(d.VerificationError):
+            list(o.interior_rows(b"first\n"+json.dumps(bad).encode()+b"\nlast",lambda *a:None))
+        bad={**unsupported,"fen":"broken w Dq -"}
+        with self.assertRaises(d.VerificationError):
+            list(o.interior_rows(b"first\n"+json.dumps(bad).encode()+b"\nlast",lambda *a:None))
+        bad={**unsupported,"fen":unsupported["fen"].replace("Dq","?")}
+        with self.assertRaises(d.VerificationError):
+            list(o.interior_rows(b"first\n"+json.dumps(bad).encode()+b"\nlast",lambda *a:None))
+
     def test_bad_interior(self):
         with self.assertRaises(d.VerificationError):
             list(o.interior_rows(b"first\nbad\nlast"))
@@ -187,10 +212,30 @@ class OvernightFramesTest(unittest.TestCase):
             p=path.return_value;p.stat.return_value.st_size=len(raw)
             p.open.return_value=io.BytesIO(raw)
             self.assertEqual(o.load_prior("receipt",2),
-                             ({o.PREFIX_EXCLUDED+1},[1],d.sha(raw),[]))
+                             ({o.PREFIX_EXCLUDED+1},[1],d.sha(raw),[],[],[]))
             p.open.return_value=io.BytesIO(raw)
             with self.assertRaises(d.VerificationError):
                 o.load_prior("receipt",1)
+
+    def test_failed_ledger(self):
+        a,b=o.plans(3,1)[0]
+        ledger={"schema":"BT_EXT_FAILED_ATTEMPTS_V1","source":d.URL,"etag":d.ETAG,
+                "last_modified":d.LAST_MODIFIED,"archive_size":d.TOTAL,
+                "prefix_excluded":o.PREFIX_EXCLUDED,
+                "failed":[{"seed":3,"reason":"invalid row","admitted":0,
+                           "attempted_plan":[{"start":a,"end":b}]}]}
+        raw=json.dumps(ledger).encode()
+        with mock.patch.object(o,"Path") as path:
+            p=path.return_value;p.stat.return_value.st_size=len(raw)
+            p.open.return_value=io.BytesIO(raw)
+            self.assertEqual(o.load_failed_ledger("failed",d.sha(raw),4),([3],[(a,b)],d.sha(raw)))
+            self.assertTrue(all(y<a or x>b for x,y in o.plans(4,12,[(a,b)])))
+            p.open.return_value=io.BytesIO(raw)
+            with self.assertRaises(d.VerificationError):
+                o.load_failed_ledger("failed","0"*64,4)
+            p.open.return_value=io.BytesIO(raw)
+            with self.assertRaises(d.VerificationError):
+                o.load_failed_ledger("failed",d.sha(raw),3)
 
     def test_resume_legacy_and_cumulative_ranges(self):
         a,b=o.plans(123,1)[0]

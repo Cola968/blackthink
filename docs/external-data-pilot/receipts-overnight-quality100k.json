@@ -1,0 +1,412 @@
+{
+  "additional_symmetry_orbit_members": 325,
+  "compensation_proxy": {
+    "abs_material_diff_1": 24595,
+    "abs_material_diff_2": 5217,
+    "abs_material_diff_3": 2104,
+    "abs_material_diff_4": 1136,
+    "abs_material_diff_5": 691,
+    "material_down_not_negative_external_cp": 28249,
+    "near_equal_material_imbalance": 33743,
+    "phase_end": 12242,
+    "phase_mid": 16941,
+    "phase_opening_like": 4560
+  },
+  "conservative_symmetry_orbits": 99675,
+  "elapsed_seconds": 15.453,
+  "exact_unique_fen4": 100000,
+  "exact_unique_network": 100000,
+  "metrics_by_phase_kind": {
+    "end|conservative": {
+      "abs_cp": {
+        "max": 600,
+        "median": 0,
+        "min": 0,
+        "n": 8349,
+        "p10": 0,
+        "p90": 276
+      },
+      "abs_depth_score_delta": {
+        "max": 35,
+        "median": 0,
+        "min": 0,
+        "n": 8349,
+        "p10": 0,
+        "p90": 19
+      },
+      "depth": {
+        "max": 185,
+        "median": 52,
+        "min": 22,
+        "n": 8349,
+        "p10": 29,
+        "p90": 77
+      },
+      "knodes": {
+        "max": 50907694,
+        "median": 34600,
+        "min": 408,
+        "n": 8349,
+        "p10": 3996,
+        "p90": 201527
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 1,
+        "n": 8349,
+        "p10": 10,
+        "p90": 10
+      }
+    },
+    "end|conservative_continuation": {
+      "abs_cp": {
+        "max": 600,
+        "median": 0,
+        "min": 0,
+        "n": 5322,
+        "p10": 0,
+        "p90": 359
+      },
+      "abs_depth_score_delta": {
+        "max": 35,
+        "median": 2,
+        "min": 0,
+        "n": 5322,
+        "p10": 0,
+        "p90": 21
+      },
+      "depth": {
+        "max": 245,
+        "median": 43,
+        "min": 22,
+        "n": 5322,
+        "p10": 26,
+        "p90": 70
+      },
+      "knodes": {
+        "max": 51508282,
+        "median": 24911,
+        "min": 482,
+        "n": 5322,
+        "p10": 3281,
+        "p90": 132165
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 4,
+        "n": 5322,
+        "p10": 10,
+        "p90": 10
+      }
+    },
+    "end|deep_without_comparable_second": {
+      "abs_cp": {
+        "max": 596,
+        "median": 0,
+        "min": 0,
+        "n": 8261,
+        "p10": 0,
+        "p90": 59
+      },
+      "depth": {
+        "max": 175,
+        "median": 46,
+        "min": 35,
+        "n": 8261,
+        "p10": 37,
+        "p90": 61
+      },
+      "knodes": {
+        "max": 64620488,
+        "median": 19339,
+        "min": 5004,
+        "n": 8261,
+        "p10": 6689,
+        "p90": 103442
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 4,
+        "n": 8261,
+        "p10": 10,
+        "p90": 10
+      }
+    },
+    "end|stable_score_different_quiet_moves": {
+      "abs_cp": {
+        "max": 598,
+        "median": 0,
+        "min": 0,
+        "n": 3068,
+        "p10": 0,
+        "p90": 371
+      },
+      "abs_depth_score_delta": {
+        "max": 35,
+        "median": 0,
+        "min": 0,
+        "n": 3068,
+        "p10": 0,
+        "p90": 20
+      },
+      "depth": {
+        "max": 245,
+        "median": 50,
+        "min": 22,
+        "n": 3068,
+        "p10": 28,
+        "p90": 75
+      },
+      "knodes": {
+        "max": 27667132,
+        "median": 34430,
+        "min": 498,
+        "n": 3068,
+        "p10": 4350,
+        "p90": 163699
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 1,
+        "n": 3068,
+        "p10": 10,
+        "p90": 10
+      }
+    },
+    "mid|conservative": {
+      "abs_cp": {
+        "max": 600,
+        "median": 41,
+        "min": 0,
+        "n": 12468,
+        "p10": 0,
+        "p90": 348
+      },
+      "abs_depth_score_delta": {
+        "max": 35,
+        "median": 6,
+        "min": 0,
+        "n": 12468,
+        "p10": 0,
+        "p90": 23
+      },
+      "depth": {
+        "max": 110,
+        "median": 31,
+        "min": 22,
+        "n": 12468,
+        "p10": 25,
+        "p90": 44
+      },
+      "knodes": {
+        "max": 52823396,
+        "median": 40961,
+        "min": 166,
+        "n": 12468,
+        "p10": 6178,
+        "p90": 184967
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 5,
+        "n": 12468,
+        "p10": 10,
+        "p90": 10
+      }
+    },
+    "mid|conservative_continuation": {
+      "abs_cp": {
+        "max": 600,
+        "median": 40,
+        "min": 0,
+        "n": 41521,
+        "p10": 0,
+        "p90": 325
+      },
+      "abs_depth_score_delta": {
+        "max": 35,
+        "median": 6,
+        "min": 0,
+        "n": 41521,
+        "p10": 0,
+        "p90": 22
+      },
+      "depth": {
+        "max": 215,
+        "median": 30,
+        "min": 22,
+        "n": 41521,
+        "p10": 24,
+        "p90": 41
+      },
+      "knodes": {
+        "max": 52126619,
+        "median": 29247,
+        "min": 392,
+        "n": 41521,
+        "p10": 4964,
+        "p90": 121350
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 1,
+        "n": 41521,
+        "p10": 10,
+        "p90": 10
+      }
+    },
+    "mid|deep_without_comparable_second": {
+      "abs_cp": {
+        "max": 597,
+        "median": 0,
+        "min": 0,
+        "n": 2610,
+        "p10": 0,
+        "p90": 78
+      },
+      "depth": {
+        "max": 85,
+        "median": 40,
+        "min": 35,
+        "n": 2610,
+        "p10": 35,
+        "p90": 50
+      },
+      "knodes": {
+        "max": 46794565,
+        "median": 29898,
+        "min": 5003,
+        "n": 2610,
+        "p10": 7669,
+        "p90": 763860
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 7,
+        "n": 2610,
+        "p10": 10,
+        "p90": 10
+      }
+    },
+    "mid|stable_score_different_quiet_moves": {
+      "abs_cp": {
+        "max": 598,
+        "median": 37,
+        "min": 0,
+        "n": 3401,
+        "p10": 0,
+        "p90": 365
+      },
+      "abs_depth_score_delta": {
+        "max": 35,
+        "median": 6,
+        "min": 0,
+        "n": 3401,
+        "p10": 0,
+        "p90": 21
+      },
+      "depth": {
+        "max": 81,
+        "median": 30,
+        "min": 22,
+        "n": 3401,
+        "p10": 25,
+        "p90": 42
+      },
+      "knodes": {
+        "max": 76314746,
+        "median": 44754,
+        "min": 536,
+        "n": 3401,
+        "p10": 6852,
+        "p90": 219904
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 2,
+        "n": 3401,
+        "p10": 10,
+        "p90": 10
+      }
+    },
+    "opening_like|conservative": {
+      "abs_cp": {
+        "max": 600,
+        "median": 78,
+        "min": 0,
+        "n": 15000,
+        "p10": 0,
+        "p90": 400
+      },
+      "abs_depth_score_delta": {
+        "max": 35,
+        "median": 8,
+        "min": 0,
+        "n": 15000,
+        "p10": 1,
+        "p90": 24
+      },
+      "depth": {
+        "max": 79,
+        "median": 38,
+        "min": 22,
+        "n": 15000,
+        "p10": 30,
+        "p90": 55
+      },
+      "knodes": {
+        "max": 201307338,
+        "median": 246222,
+        "min": 1367,
+        "n": 15000,
+        "p10": 38227,
+        "p90": 5477560
+      },
+      "pv_plies": {
+        "max": 10,
+        "median": 10,
+        "min": 5,
+        "n": 15000,
+        "p10": 10,
+        "p90": 10
+      }
+    }
+  },
+  "notes": "Mirror/color projections are conservative leakage-control proxies, not proof of chess-state or NNUE equivalence; no protected key set, teacher normalization, actual strength or full history tested. Near-equal unequal-material or compensating-sign are descriptive proxies only. Original quarantine file unchanged and no trainability implied.",
+  "phase": {
+    "end": 25000,
+    "mid": 60000,
+    "opening_like": 15000
+  },
+  "projected_stm_disagreement_cp_in_orbits": {
+    "max": 63,
+    "median": 0,
+    "min": 0,
+    "n": 325,
+    "p10": 0,
+    "p90": 0
+  },
+  "rows": 100000,
+  "source_kind": {
+    "conservative": 35817,
+    "conservative_continuation": 46843,
+    "deep_without_comparable_second": 10871,
+    "stable_score_different_quiet_moves": 6469
+  },
+  "source_sha256": "b53cd083cfc3e956893ce4f375ca8f820e68d185a462eb230b118fd306ec997d",
+  "status": "QUARANTINE_DESCRIPTIVE_ONLY",
+  "symmetry_duplicates_by_phase": {
+    "end": 305,
+    "mid": 16,
+    "opening_like": 4
+  },
+  "trainable_rows": 0
+}

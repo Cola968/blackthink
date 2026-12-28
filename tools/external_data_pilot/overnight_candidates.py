@@ -15,7 +15,7 @@ LM="Wed, 02 Dec 2026 07:05:46 GMT"
 ARCHIVE=22553228074
 BASE_PHASE={"opening_like":108824,"mid":60000,"end":25000}
 TARGET={"opening_like":37500,"mid":150000,"end":62500}
-MAX_FRAMES=12
+MAX_FRAMES=24  # up to two 32MiB frames per each of 12 verified windows
 MAX_DECODED=768*MIB
 MAX_INPUT=512*MIB
 MAX_ROWS=400000
@@ -38,15 +38,18 @@ def validate_manifest(m):
         if not num(start,362414080,ARCHIVE-1) or not num(end,start,ARCHIVE-1) or end-start+1!=w["range_bytes"] or w["range_bytes"]>12*MIB or not hexsha(w["sha256"]):
             raise ValueError("source_window_range")
         compressed+=w["range_bytes"]
+        window_decoded=0; prev_end=start
         for f in w["frames"]:
             off=f["source_offset"];n=f["compressed_bytes"];d=f["decoded_bytes"]
-            if (not num(off,start,end) or not num(n,1,128*MIB) or off+12+n>end+1 or
+            if (not num(off,prev_end,end) or not num(n,1,12*MIB) or off+12+n+16>end+1 or
                 not num(d,1,64*MIB) or not num(f["interior_rows"],0,MAX_ROWS) or
                 not num(f["candidate_rows"],0,f["interior_rows"]) or not hexsha(f["frame_compressed_sha256"]) or
                 not hexsha(f["frame_raw_sha256"]) or off in frames):
                 raise ValueError("source_frame_identity")
             frames[off]={**f,"window_sha256":w["sha256"]}
             decoded+=d;expected+=f["candidate_rows"]
+            prev_end=off+12+n;window_decoded+=d
+            if window_decoded>64*MIB:raise ValueError("source_window_decoded_cap")
     if (len(frames)>MAX_FRAMES or decoded>MAX_DECODED or compressed>144*MIB or
         m["decoded_bytes"]!=decoded or m["candidate_rows"]!=expected or m["range_bytes"]!=compressed or
         not isinstance(m.get("used_frame_offsets"),list)):

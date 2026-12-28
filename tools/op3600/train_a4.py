@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np, torch
 import torch.nn.functional as F
 NF, KB, B, L1, L2, SCALE = 768, 8, 8, 16, 32, 400.0
+W1MAX = 63 / 64   # two u8*i8 pair sums then fit into int16 (faster inference)
 
 
 class Net(torch.nn.Module):
@@ -19,13 +20,13 @@ class Net(torch.nn.Module):
 
     def weights(s):
         w = (s.ft + s.fac.repeat(KB, 1)).clamp(-1.98, 1.98); q = lambda x, k: x + ((x.detach() * k).round() / k - x.detach())
-        return q(w, 255), q(s.b0, 255), q(s.w1.clamp(-1.98, 1.98), 64)
+        return q(w, 255), q(s.b0, 255), q(s.w1.clamp(-W1MAX, W1MAX), 64)
 
     def forward(s, fs, fn, off, bucket):
         w, b0, w1 = s.weights(); h = s.H // 2
         def side(f):
             a = (F.embedding_bag(f, w, off, mode='sum') + b0).clamp(0, 1); return a[:, :h] * a[:, h:] * (255 * 255 / 512 / 127)
-        x = torch.cat([side(fs), side(fn)], 1); x = x + ((x.detach() * 127 + 1e-4).floor() / 127 - x.detach()); n = torch.arange(len(bucket), device=x.device)
+        x = torch.cat([side(fs), side(fn)], 1); s.act = x.mean(); x = x + ((x.detach() * 127 + 1e-4).floor() / 127 - x.detach()); n = torch.arange(len(bucket), device=x.device)
         y = F.linear(x, w1.reshape(B * L1, s.H), s.b1.reshape(-1)).view(-1, B, L1)[n, bucket]
         a = torch.cat([y.clamp(0, 1), (y * y).clamp(max=1)], 1)
         z = (torch.einsum('ni,nij->nj', a, s.w2[bucket]) + s.b2[bucket]).clamp(0, 1) ** 2
@@ -75,7 +76,7 @@ def load(files, rng=None):
 def main():
     ap = argparse.ArgumentParser(); a = ap.add_argument
     a('--pack', nargs='+', default=['pack-all']); a('--out', required=True); a('--hidden', type=int, default=768); a('--epochs', type=int, default=30); a('--batch', type=int, default=16384)
-    a('--lr', type=float, default=1e-3); a('--final', type=float, default=0.005); a('--lam', type=float, default=0.0); a('--init'); a('--seed', type=int, default=1); a('--export-only'); a('--max-steps', type=int, default=0)
+    a('--lr', type=float, default=1e-3); a('--final', type=float, default=0.005); a('--lam', type=float, default=0.0); a('--init'); a('--seed', type=int, default=1); a('--export-only'); a('--max-steps', type=int, default=0); a('--reg', type=float, default=0.0)
     o = ap.parse_args(); dev = 'cuda'; out = Path(o.out); torch.backends.cuda.matmul.allow_tf32 = True
     if o.export_only:
         c = torch.load(o.export_only, map_location='cpu', weights_only=True); n = Net(c['hidden']); n.load_state_dict(c['model']); export(n, out); return
@@ -98,10 +99,10 @@ def main():
         if e != pe: perm = torch.randperm(n, device=dev, generator=torch.Generator(dev).manual_seed(o.seed * 1000 + e), dtype=torch.int32 if n < 2**31 else torch.int64); pe = e
         p = step / steps; lr = o.lr * min(1, (step + 1) / 1000) * (o.final + (1 - o.final) * 0.5 * (1 + math.cos(math.pi * p)))
         for g in opt.param_groups: g['lr'] = lr
-        loss = loss_of(net, data[perm[k * o.batch:(k + 1) * o.batch].long()], o.lam); opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); step += 1; run += loss.detach()
+        loss = loss_of(net, data[perm[k * o.batch:(k + 1) * o.batch].long()], o.lam); opt.zero_grad(set_to_none=True); (loss + o.reg * net.act).backward(); opt.step(); step += 1; run += loss.detach()
         if step % 10 == 0:
             with torch.no_grad():
-                net.ft.clamp_(-1.98, 1.98); net.w1.clamp_(-1.98, 1.98); torch._foreach_lerp_([ema[k] for k in ema], [v for v in net.state_dict().values()], 0.01)
+                net.ft.clamp_(-1.98, 1.98); net.w1.clamp_(-W1MAX, W1MAX); torch._foreach_lerp_([ema[k] for k in ema], [v for v in net.state_dict().values()], 0.01)
         if step % 1000 == 0: print(f'step {step} loss {run.item() / 1000:.6f} lr {lr:.2e} {(step - s0) * o.batch / (time.time() - t0) / 1e3:.0f} kpos/s', flush=True); run.zero_()
         if step % 3000 == 0: torch.save(dict(model=net.state_dict(), opt=opt.state_dict(), ema=ema, hidden=o.hidden, step=step), str(ck) + '.tmp'); os.replace(str(ck) + '.tmp', ck)
         if step % per == 0 or step == steps or step == o.max_steps:
@@ -110,7 +111,7 @@ def main():
                 for nm, st in (('raw', net.state_dict()), ('ema', ema)):
                     m.load_state_dict(st)
                     for vk, v in val.items(): r[f'{nm}-{vk}'] = round(sum(loss_of(m, v[j:j + 65536], 0.0).item() * len(v[j:j + 65536]) for j in range(0, len(v), 65536)) / len(v), 6)
-            print(f'epoch {step / per:.2f} val {json.dumps(r)}', flush=True); save(out / f'ema-{round(step / per):02d}.pt', ema); m.load_state_dict(ema); export(m, out / 'latest.bnn')
+            r['mean-act'] = round(m.act.item(), 4); print(f'epoch {step / per:.2f} val {json.dumps(r)}', flush=True); save(out / f'ema-{round(step / per):02d}.pt', ema); m.load_state_dict(ema); export(m, out / 'latest.bnn')
             if step == o.max_steps: return
     print('finished', flush=True)
 

@@ -44,7 +44,7 @@ def policy(now, temp_ok, temp, g, game, disk, night_n):
     if game:
         p['tc'] = 'end'
         p['gpu'] = 'end'                                   # frees the video memory; training resumes from its checkpoint
-    if is_night(now):
+    if quiet(now):
         p['gpu'] = p['tc'] = 'end'
         if not night_n: p['nodes'] = p['cpu'] = 'end'
     return p
@@ -59,23 +59,41 @@ def tree(pid):
     return out
 
 
-def night_workers():
-    try: return max(0, min(4, int((C / 'NIGHT_CONFIRMED').read_text().split()[0])))
+def number(name):
+    try: return max(0, min(4, int((C / name).read_text().split()[0])))
     except Exception: return 0
 
 
+def test_window(now): return dt.datetime(2026, 12, 28, 21, 30) <= now < dt.datetime(2026, 12, 28, 22, 0)
+
+
+def noise_test(now):
+    """workers of the evening loudness test (28.12. 21:30-22:00, default 4, file NOISE_TEST changes it); 0 = no test. It never counts as the owner's release"""
+    if not test_window(now): return 0
+    return number('NOISE_TEST') if (C / 'NOISE_TEST').exists() else 4
+
+
+def quiet(now): return is_night(now) or test_window(now)   # also with 0 test workers: day jobs must not come back
+
+
+def night_workers():
+    now = dt.datetime.now()
+    return number('NIGHT_CONFIRMED') if is_night(now) else noise_test(now)
+
+
 class Lane:
-    def __init__(s, name): s.name, s.p, s.job, s.f, s.susp, s.low, s.t0 = name, None, None, None, False, False, 0
+    def __init__(s, name): s.name, s.p, s.job, s.f, s.susp, s.low, s.t0, s.n = name, None, None, None, False, False, 0, 0
 
     def start(s, pol, now):
         for f in sorted((C / 'queue' / s.name).glob('*.json')):
             try: j = json.loads(f.read_text(encoding='utf-8'))
             except Exception as e: log(f'bad job file {f.name}: {e}'); f.rename(f.with_suffix('.bad')); continue
-            if pol[j['kind']] != 'run' or (is_night(now) and j.get('workers', 99) > night_workers()): continue
+            if pol[j['kind']] != 'run' or bool(j.get('night')) != quiet(now): continue     # night jobs only in quiet hours, all others only by day
+            s.n = night_workers(); j['run'] = [x.replace('{N}', str(s.n)) for x in j['cmd']]
             if j.get('not_after') and now.isoformat() > j['not_after']: f.replace(C / 'done' / (f.stem + '.expired.json')); continue
             s.f, s.job, s.susp, s.low, s.t0 = C / 'jobs' / f.name, j, False, False, time.time(); f.replace(s.f)
             out = open(C / 'logs' / (f.stem + '.log'), 'ab')
-            s.p = subprocess.Popen(j['cmd'], cwd=j.get('cwd', str(C)), stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+            s.p = subprocess.Popen(j['run'], cwd=j.get('cwd', str(C)), stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                    env=dict(os.environ, **j.get('env', {})), creationflags=NW | 0x4000)
             log(f'START {f.stem} pid {s.p.pid} kind {j["kind"]}'); return
 
@@ -89,7 +107,8 @@ class Lane:
             log(f'DONE {s.f.stem} rc {s.p.returncode} after {(time.time() - s.t0) / 60:.1f} min'); s.f.replace(C / 'done' / s.f.name); s.p = None
         if s.p:
             k = pol[s.job['kind']]
-            if k == 'run' and is_night(now) and s.job.get('workers', 99) > night_workers(): k = 'end'
+            if bool(s.job.get('night')) != quiet(now): k = 'end'; why = 'day/night change'
+            elif s.job.get('night') and s.n != night_workers(): k = 'end'; why = f'workers {s.n} -> {night_workers()}'
             if (C / 'STOP' ).exists() or (C / f'STOP-{s.name}').exists(): k = 'end'; why = 'STOP file'
             if k == 'end': s.end(why)
             elif (k == 'suspend') != s.susp:
@@ -111,7 +130,8 @@ def selftest():
     r = P(day, d=True); assert r['tc'] == 'end' and r['gpu'] == 'end' and r['nodes'] == 'run'
     for n in (d(2026, 12, 28, 22), d(2026, 12, 29, 3), d(2026, 12, 29, 9, 19)):
         assert set(P(n).values()) == {'end'}; q = P(n, f=4); assert q['gpu'] == q['tc'] == 'end' and q['nodes'] == 'run'
-    assert set(P(d(2026, 12, 29, 9, 20)).values()) == {'run'}; print('selftest ok')
+    assert set(P(d(2026, 12, 29, 9, 20)).values()) == {'run'}; x = d(2026, 12, 28, 21, 45); assert noise_test(day) == 0 and noise_test(d(2026, 12, 28, 22, 0)) == 0 and quiet(x) and not quiet(d(2026, 12, 28, 21, 29)) and not quiet(d(2026, 12, 29, 21, 45))
+    assert set(P(x, f=0).values()) == {'end'}; q = P(x, f=4); assert q['gpu'] == q['tc'] == 'end' and q['cpu'] == 'run'; print('selftest ok')
 
 
 def main():

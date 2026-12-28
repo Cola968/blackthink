@@ -11,6 +11,8 @@
 - C/supervisor.py (pid in supervisor.pid, log supervisor.log): lanes cpu/gpu, queue/<lane>/*.json, night 22:00-09:20 stop, deadline, temperature, GPU 100 W / 80 / 83 C, Roblox, disk.
   Self test of the rules passed. Stop a lane: file STOP-cpu / STOP-gpu. Restart after a crash/reboot: pythonw supervisor.py in C
 - thermal guard: bt-nr/tools/n7_thermal.py (affinity steps from 82 C, pause 85 C)
+- Owner decision 28.12. ~14:35: prepare four night workers, loudness test about 21:30, reduce to 3 or 2 if too loud. **Final release only after that test.**
+  21:30-22:00 the supervisor ends day jobs and runs the real night job (900-night-gen, 4 workers). Switch: `nacht.cmd test 3`; stop: `nacht.cmd aus`; release: `nacht.cmd ok N` (owner's word only)
 - Quiet night profile: NOT confirmed by the owner -> all compute pauses 22:00-09:20 unless C/NIGHT_CONFIRMED contains a number <= 4 (written only after the owner's word)
 
 ## References (immutable, D:\Blackthink-Referenzen-20261228)
@@ -30,10 +32,12 @@
 | n1-base | new search core n1 (untuned) vs baseline, 5+0.05 | 406 games W191 L52 D163, +124 +-24 | PROMISING |
 | spsa1 first run | tuner bug (stop flag) | discarded | INVALID |
 | spsa1 | 60 search constants, 3+0.03, 11000 pairs, net AVG3 | running | |
-| h768-all | H768 warm start, all 125.7 M own positions, 22 epochs, lr 7e-4 | running | |
+| h768-all | H768 warm start, all 125.7 M own positions, 22 epochs, lr 7e-4 | stopped after epoch 4 in favour of a4-768; CPU sample loss 0.003013 (AVG3 0.003041) | PARKED |
+| a4-768 | new BT-A4 net (pairwise, 16-32-1), 30 epochs; activity penalty 4e-4 added at about step 13000 | epoch 2: loss 0.002916 on another sample; search about 20-25 % slower than AVG3; engine/PyTorch parity max 1 cp | running |
+| bt_gen | test 60,519 training records | 0 excluded positions, 98.9 % unique placements | OK |
 
 ## Plan
 1. spsa1 -> build n5 -> timed match vs n4 and vs baseline
-2. h768-all vs AVG3 in the same engine, timed match
+2. a4-768 vs AVG3 in the same engine, timed match
 3. 18:00-22:00 new data with bt_gen (new engine); 29.12. 09:20 train on old + new data; afternoon A/B tests
 4. **29.12. from 16:30: final independent match candidate vs baseline** (10+0.1, 8 workers, openings-final-3000, unused seeds), then 60 s test; no new hypotheses after 16:00

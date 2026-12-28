@@ -1,0 +1,38 @@
+{
+  "status": "SOURCE_ROW_POLICY_REJECT_NO_ADMISSION",
+  "tranche": 3,
+  "one_diagnostic_reread_only": true,
+  "source_snapshot": {
+    "etag": "\"6b0fc34a-54046f32a\"",
+    "last_modified": "Wed, 02 Dec 2026 07:05:46 GMT",
+    "archive_size": 22553228074
+  },
+  "header": {
+    "bytes": 16,
+    "sha256": "843bfab9c4aa1f04ee5fc8226a1a786d3e6a0dba4d0a4c8695fd45f4a44bcb42"
+  },
+  "frame": {
+    "range_start": 13292657870,
+    "range_end": 13299218748,
+    "bytes": 6560879,
+    "range_sha256": "6eb13feb1ec96d6e07a5c753ef1f6ae8206fa7116b272aedf340d726c20fa09b",
+    "compressed_bytes": 6560851,
+    "compressed_sha256": "6f54b8caa962e84142e2d21728500ee4da088878d56e5fa157e2879202f61125",
+    "raw_sha256": "bc798e23f99d094bca75f4cd57bff3799cb4d0bc8a0da1f50588cb682de6364a",
+    "decoded_bytes": 33554432,
+    "checksum_verified": true,
+    "matched_failed_stage": true
+  },
+  "offending_row": {
+    "index": 40562,
+    "decoded_byte_offset": 11029674,
+    "sha256": "3ae9e0904524b0921ccf39d040e80ec4f0e8c4e0ce88c3232c5190d1631aa5ef",
+    "valid_json_grouped_eval": true,
+    "fen4": "r4rk1/pb1qb1pp/4p3/1pp5/2BPPp2/1PB2P2/P1Q3PP/2KR3R w Dq -",
+    "reason": "unsupported_castling_rights; non-orthodox rook-file D encoding"
+  },
+  "failed_partial_sha256": "e72bb942a28d44b59ae4f43733a858ca19e14894061c28ec871c5c641d8f09e0",
+  "failed_ledger_sha256": "69b9ad0289b99414bfb35d8fc4f7bf34076b054f30325100b18688f557ffa3d6",
+  "training_rows": 0,
+  "policy": "Keep failed tranche excluded; narrowly reject otherwise valid non-orthodox castling row with precise provenance, all JSON/frame corruption still fail-closed; future new seed avoids deterministic failed plan."
+}

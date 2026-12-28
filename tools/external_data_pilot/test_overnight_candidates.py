@@ -30,6 +30,14 @@ class TestOvernight(unittest.TestCase):
                     ("protected_exclusions_clear",True)):
             m=manifest(1);m[k]=v
             with self.assertRaises(ValueError):validate_manifest(m)
+    def test_two_frames_in_one_physical_window(self):
+        m=manifest(2);w=m["windows"][0];f=w["frames"][0];f["candidate_rows"]=1
+        g=dict(f,source_offset=OFFSET+4012,compressed_bytes=500,decoded_bytes=20000)
+        w["frames"].append(g);m["used_frame_offsets"].append(g["source_offset"]);m["decoded_bytes"]=30000
+        self.assertEqual(len(validate_manifest(m)),2)
+        g["source_offset"]-=1
+        m["used_frame_offsets"][-1]-=1
+        with self.assertRaisesRegex(ValueError,"source_frame_identity"):validate_manifest(m)
     def test_raw_hash_and_record_binding(self):
         fs=validate_manifest(manifest(1));e=env(MID,0,0,"middle")
         self.assertEqual(verify_envelope(e,fs,set(),collections.Counter()),e["record"])

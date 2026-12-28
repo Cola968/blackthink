@@ -77,6 +77,35 @@ class TestBalanced(unittest.TestCase):
             self.assertGreater(m["output_source_kind_counts"]["deep_without_comparable_second"],0)
             self.assertEqual(m["quota_plan"]["phase"],{"opening_like":3,"mid":12,"end":5})
             a.output=str(p/"combined2");self.assertEqual(m["output_sha256"],run(a)["output_sha256"])
+            # A bounded, verified continuation may stop before target.
+            pf=p/"premium.jsonl";pr=p/"premium-report.json"
+            b=chess.Board("4k3/8/8/8/8/8/7P/4K3 w - - 0 1")
+            ps=strata(b);px={"line":len(rows)+1,"decoded_byte_offset":123456,"raw_line_sha256":"a"*64,"verified_first_million_sha256":"a"*64,"source_snapshot_etag":"6b0fc34a-54046f32a","selection_kind":"conservative_continuation","fen4":position(b),"network_key":key(pack(b,0,0)).hex(),"strata":ps,"original_cp_white":10,"projected_cp_stm":10,"selection":{"depth":35,"knodes":5000}}
+            pf.write_text(json.dumps(px)+"\n")
+            from collections import Counter
+            prev=dict(Counter(x["strata"]["phase"] for x in rows))
+            combined=dict(Counter(prev)+Counter({"end":1}))
+            pm={"schema":"BT_EXT_PREMIUM_STREAM_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_license":"CC0-1.0","source_version":"SYNTHETIC","trainable_rows":0,"normalization_verified":False,"global_holdout_verified":False,
+                "http":{"etag":'"6b0fc34a-54046f32a"'},"state":{"rows":len(rows)+2,"prefix_verified":True,"prefix_sha256_observed":"a"*64,"stop":"time_cap","accepted_phase":{"end":1},"reject":{"shallow":1}},"target_reached":False,
+                "prior_gate":{"base_report_sha256":rh,"base_candidate_sha256":h,"base_rows":len(base_rows),"recovery_included":True,"recovery_report_sha256":rrh,"recovery_candidate_sha256":ch,"recovery_rows":len(rec_rows)},
+                "prior_phase":prev,"combined_phase":combined,"new_candidates":1,"candidate_sha256":hashlib.sha256(pf.read_bytes()).hexdigest()}
+            pr.write_text(json.dumps(pm))
+            a.premium_stream=str(pf);a.premium_report=str(pr);a.premium_report_sha=hashlib.sha256(pr.read_bytes()).hexdigest();a.output=str(p/"triple")
+            triple=run(a)
+            self.assertEqual(triple["input_candidates"],37)
+            self.assertEqual(triple["input_source_kind_counts"]["conservative_continuation"],1)
+            self.assertFalse(triple["premium_continuation"]["target_reached"])
+            self.assertEqual(triple["selected"],20)
+            a.output=str(p/"triple2");self.assertEqual(triple["output_sha256"],run(a)["output_sha256"])
+            pm["prior_gate"]["recovery_report_sha256"]="0"*64;pr.write_text(json.dumps(pm));a.premium_report_sha=hashlib.sha256(pr.read_bytes()).hexdigest();a.output=str(p/"wrongpremium")
+            with self.assertRaisesRegex(ValueError,"prior receipt mismatch"):run(a)
+            self.assertFalse((p/"wrongpremium").exists())
+            pm["prior_gate"]["recovery_report_sha256"]=rrh
+            dup=dict(px);dup.update(fen4=base_rows[0]["fen4"],network_key=base_rows[0]["network_key"],strata=base_rows[0]["strata"])
+            pf.write_text(json.dumps(dup)+"\n");pm["candidate_sha256"]=hashlib.sha256(pf.read_bytes()).hexdigest();pr.write_text(json.dumps(pm));a.premium_report_sha=hashlib.sha256(pr.read_bytes()).hexdigest();a.output=str(p/"premiumcollision")
+            with self.assertRaisesRegex(ValueError,"duplicate exact FEN4, network key"):run(a)
+            self.assertFalse((p/"premiumcollision"/"balanced.jsonl").exists())
+            a.premium_stream=a.premium_report=a.premium_report_sha=None
             mr["base_report_sha256"]="0"*64;rr.write_text(json.dumps(mr));a.recovery_report_sha=hashlib.sha256(rr.read_bytes()).hexdigest()
             a.output=str(p/"wrongbinding")
             with self.assertRaisesRegex(ValueError,"base/source mismatch"):run(a)

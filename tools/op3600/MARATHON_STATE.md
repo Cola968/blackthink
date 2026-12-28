@@ -31,13 +31,17 @@
 | s0-nodetm | MAX-A2 + NodeTM=1 TMStopPct=70 vs MAX-A2, 5+0.05 | 396 games +24.6 +-21.3, ended early | INCONCLUSIVE |
 | n1-base | new search core n1 (untuned) vs baseline, 5+0.05 | 406 games W191 L52 D163, +124 +-24 | PROMISING |
 | spsa1 first run | tuner bug (stop flag) | discarded | INVALID |
-| spsa1 | 60 search constants, 3+0.03, 11000 pairs, net AVG3 | running | |
+| spsa1 | 60+ search constants, 3+0.03, 11000 pairs, net AVG3 | finished 17:51, values in spsa/s1.txt (tuned with AVG3, not with A4) | DONE |
+| tuned-a4 | rounded spsa1 values as UCI options vs defaults, same binary n6a4 and net a4s8-e07, 5+0.05, SPRT 0/5, max 4000, seed 6202 | queued 18:24 | |
+| w20-a4s8 | A4 net with 20 % game result (epoch 7) vs a4s8-e07, same binary, 5+0.05, SPRT 0/5, max 3000, seed 6303 | queued 18:24 | |
 | h768-all | H768 warm start, all 125.7 M own positions, 22 epochs, lr 7e-4 | stopped after epoch 4 in favour of a4-768; CPU sample loss 0.003013 (AVG3 0.003041) | PARKED |
 | a4-768 | new BT-A4 net (pairwise, 16-32-1), 30 epochs, finished 16:38 | OVERFITTED: EMA validation best at epoch 4 (v14 0.002777, v16 0.002935), epoch 30 0.002896/0.003044, training loss 0.0019. Epoch 4 exported (engines/a4-768-e04.bnn c2d4732a..., nonzero groups 0.605), parity max 1.0 cp | DONE |
 | a4s8 | same recipe, 8 epochs, finished 17:32 | best EMA epoch 7: v14 0.002734, v16 0.002891 (a4-768 epoch 4: 0.002777/0.002935); exported engines/a4s8-e07.bnn aa9a4245..., parity checked | DONE |
-| a4s8-wdl20 | as a4s8, target 80 % score + 20 % game result; validation loss is not comparable, only a match decides | queued 17:45 on the GPU | |
+| a4s8-wdl20 | as a4s8, target 80 % score + 20 % game result; validation loss is not comparable, only a match decides | finished 18:16, epoch 7 exported, parity max 1.0 cp | DONE |
 | a4e4-avg | A4 epoch 4 vs AVG3 | replaced before its start by a4s8-avg | NOT RUN |
-| a4s8-avg | A4 a4s8 epoch 7 (n6a4) vs AVG3 (n6avg), same source 800cbb8a, each build with the PGO profile of its own architecture, 5+0.05, SPRT 0/10, max 4000 games, seed 6101 | queued, starts after spsa1 | |
+| a4s8-avg | A4 a4s8 epoch 7 (n6a4) vs AVG3 (n6avg), same source 800cbb8a, each build with the PGO profile of its own architecture, 5+0.05, SPRT 0/10, max 4000 games, seed 6101 | 1044 games W323 L269 D452, +18.0 +-12.9 (LOS 99.7 %), SPRT H1 accepted, 0 forfeits; estimate biased upwards by early stopping, one time control only | PASSED (SPRT) |
+| a4s8-h512 | as a4s8 with 512 instead of 768 neurons (faster, fewer parameters), 8 epochs | queued 18:24 on the GPU | |
+| night data | night/ = n6a4 bt_gen + a4s8-e07; test 30,526 positions in 20.6 s with 4 threads, 98.6 % unique, score/result correlation 0.742 | runs only in the loudness test and after the owner's release | READY |
 | bt_gen | test 60,519 training records | 0 excluded positions, 98.9 % unique placements | OK |
 
 ## Plan

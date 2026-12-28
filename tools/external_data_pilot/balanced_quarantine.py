@@ -7,10 +7,11 @@ from scale import strat_add, band, MIB
 P=pathlib.Path
 PHASES=("opening_like","mid","end")
 WEIGHTS=(8,7,5)
-def quota_plan(counts,cap):
+MIXES={"40,35,25":WEIGHTS,"15,60,25":(3,12,5)}
+def quota_plan(counts,cap,weights=WEIGHTS):
     # The maximum exact phase mix uses complete blocks of twenty positions.
-    k=min(cap//20,*[sum(counts.get((p,c),0) for c in ("white","black"))//w for p,w in zip(PHASES,WEIGHTS)])
-    phase={p:k*w for p,w in zip(PHASES,WEIGHTS)}
+    k=min(cap//20,*[sum(counts.get((p,c),0) for c in ("white","black"))//w for p,w in zip(PHASES,weights)])
+    phase={p:k*w for p,w in zip(PHASES,weights)}
     # Feasible limits for black STM for each phase; then equal overall STM
     # whenever feasible, with minimal imbalance within phases.
     lo={p:max(0,phase[p]-counts.get((p,"white"),0)) for p in PHASES}
@@ -34,6 +35,9 @@ def compensation(s,cp):
     return int(vals[0]!=vals[1] and abs(cp)<=100),vals[0]-vals[1]
 def run(a):
     t0=time.monotonic();src=P(a.input);rp=P(a.report);out=P(a.output)
+    mix=getattr(a,"mix","40,35,25")
+    if mix not in MIXES:raise ValueError("unsupported explicit mix")
+    weights=MIXES[mix]
     if not 20<=a.cap<=100000 or not 1<=a.seconds<=600:raise ValueError("pilot output/time limits")
     if src.stat().st_size>1024*MIB or rp.stat().st_size>16*MIB:raise ValueError("input byte caps")
     if sha(src)!=a.input_sha or sha(rp)!=a.report_sha:raise ValueError("input/report digest mismatch")
@@ -80,7 +84,7 @@ def run(a):
         db.commit()
         if n!=r["candidate_rows"]:raise ValueError("candidate count mismatch")
         if sha(src)!=a.input_sha:raise ValueError("input changed during indexing")
-        plan=quota_plan(counts,a.cap)
+        plan=quota_plan(counts,a.cap,weights)
         before_distinct={name:db.execute(f"SELECT count(DISTINCT {name}) FROM rows").fetchone()[0] for name in ("pawn","material","cluster")}
         # Deterministic round robin across cp/comp bins. Inside any bin,
         # first visit distinct pawn+material clusters, preferring deeper
@@ -117,12 +121,13 @@ def run(a):
         (out/"failure.json").write_text(canon({"status":"QUARANTINE_INCOMPLETE_ERROR","type":type(e).__name__,"indexed_candidates":n})+"\n")
         raise
     assert len(selected_positions)==plan["total"]
-    report={"schema":"BT_EXT_BALANCED_QUARANTINE_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":r["source_version"],"source_locator":r["source_locator"],"source_prefix_sha256":r["source_prefix_sha256"],"input_candidate_sha256":a.input_sha,"upstream_report_sha256":a.report_sha,"input_candidates":n,"output_cap":a.cap,"max_40_35_25_without_output_cap":quota_plan(counts,n),"quota_plan":plan,"selected":len(selected_positions),"input_strata":before,"output_strata":after,"input_diversity":before_distinct,"output_diversity":{"pawn":len(selected_pawns),"material":len(selected_material),"cluster":len(selected_clusters)},"input_compensation_proxy":input_comp,"output_compensation_proxy":output_comp,"selection":"exact phase/feasible STM; round robin absCP+comp bins, distinct clusters first per bin, then depth+knodes; deterministic tie by SHA256 network key","output_sha256":sha(out/"balanced.jsonl"),"global_holdout_verified":False,"normalization_verified":False,"history_known":False,"trainable_rows":0,"elapsed_s":round(time.monotonic()-t0,3),"synthetic_test":a.synthetic_test}
+    report={"schema":"BT_EXT_BALANCED_QUARANTINE_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":r["source_version"],"source_locator":r["source_locator"],"source_prefix_sha256":r["source_prefix_sha256"],"input_candidate_sha256":a.input_sha,"upstream_report_sha256":a.report_sha,"input_candidates":n,"output_cap":a.cap,"phase_mix_percent":[int(x) for x in mix.split(",")],"max_mix_without_output_cap":quota_plan(counts,n,weights),"max_40_35_25_without_output_cap":quota_plan(counts,n,WEIGHTS),"quota_plan":plan,"selected":len(selected_positions),"input_strata":before,"output_strata":after,"input_diversity":before_distinct,"output_diversity":{"pawn":len(selected_pawns),"material":len(selected_material),"cluster":len(selected_clusters)},"input_compensation_proxy":input_comp,"output_compensation_proxy":output_comp,"selection":"exact phase/feasible STM; round robin absCP+comp bins, distinct clusters first per bin, then depth+knodes; deterministic tie by SHA256 network key","output_sha256":sha(out/"balanced.jsonl"),"global_holdout_verified":False,"normalization_verified":False,"history_known":False,"trainable_rows":0,"elapsed_s":round(time.monotonic()-t0,3),"synthetic_test":a.synthetic_test}
     (out/"report.json").write_text(canon(report)+"\n")
     return report
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for x in ("input","input-sha","report","report-sha","output"):p.add_argument("--"+x,required=True)
     p.add_argument("--cap",type=int,default=100000);p.add_argument("--seconds",type=int,default=300)
+    p.add_argument("--mix",choices=tuple(MIXES),default="40,35,25")
     a=p.parse_args();a.synthetic_test=False;print(canon(run(a)))
 if __name__=="__main__":main()

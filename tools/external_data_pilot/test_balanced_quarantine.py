@@ -1,7 +1,7 @@
 import hashlib,json,pathlib,random,tempfile,unittest
 from types import SimpleNamespace
 import chess
-from balanced_quarantine import quota_plan,compensation,run
+from balanced_quarantine import quota_plan,compensation,run,MIXES
 from pilot import strata,position,pack,key,SOURCE
 class TestBalanced(unittest.TestCase):
     def test_quota_balanced(self):
@@ -10,6 +10,12 @@ class TestBalanced(unittest.TestCase):
         self.assertEqual(q["phase"],{"opening_like":40,"mid":35,"end":25})
         self.assertEqual(q["stm"],{"black":50,"white":50})
         self.assertEqual(q["total"],100)
+    def test_mid_priority_mix(self):
+        counts={("opening_like","white"):54412,("opening_like","black"):54412,("mid","white"):6234,("mid","black"):6234,("end","white"):4175,("end","black"):4174}
+        q=quota_plan(counts,100000,MIXES["15,60,25"])
+        self.assertEqual(q["total"],20780)
+        self.assertEqual(q["phase"],{"opening_like":3117,"mid":12468,"end":5195})
+        self.assertEqual(q["stm"],{"white":10390,"black":10390})
     def test_shortage(self):
         q=quota_plan({("opening_like","black"):8,("mid","black"):7,("end","white"):5},100)
         self.assertEqual(q["phase"],{"opening_like":8,"mid":7,"end":5});self.assertEqual(q["stm"],{"black":15,"white":5})
@@ -40,6 +46,15 @@ class TestBalanced(unittest.TestCase):
             self.assertFalse(list((p/"out").glob("*.btd")));self.assertEqual(m["trainable_rows"],0)
             a.output=str(p/"out2");m2=run(a)
             self.assertEqual(m["output_sha256"],m2["output_sha256"])
+            a.mix="15,60,25";a.output=str(p/"mid1");mid=run(a)
+            self.assertEqual(mid["phase_mix_percent"],[15,60,25])
+            self.assertEqual(mid["quota_plan"]["phase"],{"opening_like":3,"mid":12,"end":5});self.assertEqual(mid["selected"],20)
+            a.output=str(p/"mid2");self.assertEqual(mid["output_sha256"],run(a)["output_sha256"])
+            a.output=str(p/"badsha");a.report_sha="0"*64
+            with self.assertRaises(ValueError):run(a)
+            self.assertFalse((p/"badsha").exists())
+            a.report=str(p/"missing")
+            with self.assertRaises((ValueError,FileNotFoundError)):run(a)
     def test_bad_receipt(self):
         with tempfile.TemporaryDirectory() as d:
             p=pathlib.Path(d);f=p/"data";rp=p/"report";f.write_text("x");rp.write_text("{}")

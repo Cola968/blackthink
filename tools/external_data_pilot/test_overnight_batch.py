@@ -1,8 +1,8 @@
 import hashlib,json,pathlib,tempfile,time,unittest
 from types import SimpleNamespace
 from overnight_batch import (IDs,choose_phase,stage_plan,disjoint,date,frame_receipt,accepted_receipt,check_safe_dir,run,
-                             FRAME_PINS,ACCEPTED_PINS)
-from overnight_candidates import BASE_PHASE,TARGET,MILLION_VERSION,PREMIUM_CANDIDATE_SHA
+                             FRAME_PINS,ACCEPTED_PINS,failed_entries)
+from overnight_candidates import BASE_PHASE,TARGET,MILLION_VERSION,PREMIUM_CANDIDATE_SHA,MILLION_SOURCE,ETAG,LM,ARCHIVE
 from test_overnight_candidates import manifest,OFFSET
 P=pathlib.Path
 def put(path,obj):
@@ -19,6 +19,27 @@ class TestOvernightBatch(unittest.TestCase):
             p=P(d);(p/"frame_tranche01").mkdir();self.assertEqual(IDs(p),({1},set()))
             (p/"accepted_tranche01").mkdir();(p/"frame_tranche03").mkdir()
             with self.assertRaisesRegex(ValueError,"nonsequential"):IDs(p)
+    def test_proven_failed_gap_and_no_retry(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=P(d)
+            for i in (1,2,3):(root/f"frame_tranche{i:02d}").mkdir()
+            for i in (1,2):(root/f"accepted_tranche{i:02d}").mkdir()
+            partial=root/"frame_tranche03/candidates.jsonl.partial"
+            partial.write_bytes(b"partial")
+            ledger=root/"failures.json"
+            obj={"schema":"BT_EXT_FAILED_ATTEMPTS_V1","source":MILLION_SOURCE,"etag":ETAG,
+                 "last_modified":LM,"archive_size":ARCHIVE,"prefix_excluded":362414080,
+                 "failed":[{"tranche":3,"seed":2026122903,"exit":1,"admitted":0,"reason":"invalid FEN4 source row",
+                            "partial_sha256":hashlib.sha256(b"partial").hexdigest(),
+                            "attempted_plan":[{"start":400000000,"end":400000100}]}]}
+            h=put(ledger,obj)
+            f,_=failed_entries(root,ledger,h,time.monotonic()+3)
+            self.assertEqual(IDs(root,f),({1,2},{1,2}))
+            self.assertEqual(stage_plan({"last_frame_id":2,"last_accepted_id":2,"last_attempted_id":3,"phase":BASE_PHASE}),("frame",4))
+            with self.assertRaisesRegex(ValueError,"nonsequential"):IDs(root)
+            with self.assertRaisesRegex(ValueError,"ledger identity"):failed_entries(root,ledger,"0"*64,time.monotonic()+3)
+            partial.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError,"partial hash"):failed_entries(root,ledger,h,time.monotonic()+3)
     def test_partial_refused(self):
         with tempfile.TemporaryDirectory() as d:
             p=P(d);(p/"candidates.jsonl.partial").write_text("")

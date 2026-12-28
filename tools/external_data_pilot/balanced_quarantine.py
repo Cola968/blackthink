@@ -62,6 +62,31 @@ def run(a):
         if (not isinstance(kc,dict) or not set(kc)<={"deep_without_comparable_second","stable_score_different_quiet_moves"} or any(type(v) is not int or v<0 for v in kc.values())):raise ValueError("recovery count schema")
         if sum(kc.values())+r["candidate_rows"]>1000000:raise ValueError("combined candidate cap")
         sources.append({"file":rf,"sha":rh,"report":rr,"report_sha":rrh,"rows":sum(kc.values()),"kind_counts":kc})
+    # Third input is a verified continuation of the same official snapshot.
+    premium_args=[getattr(a,k,None) for k in ("premium_stream","premium_report","premium_report_sha")]
+    if any(premium_args) and not all(premium_args):raise ValueError("all three premium arguments required")
+    pm=None
+    if all(premium_args):
+        if len(sources)!=2:raise ValueError("premium requires pinned base and recovery")
+        pf,pr,prh=premium_args;pf=P(pf);pr=P(pr)
+        if pf.stat().st_size>512*MIB or pr.stat().st_size>16*MIB:raise ValueError("premium byte caps")
+        if (pr.parent/"failure.json").exists() or sha(pr)!=prh:raise ValueError("premium failure or receipt digest")
+        pm=json.loads(pr.read_text())
+        st=pm.get("state",{});g=pm.get("prior_gate",{});http=pm.get("http",{})
+        etag="6b0fc34a-54046f32a"
+        first=r["raw_complete_rows"]
+        if not a.synthetic_test and first!=1000000:raise ValueError("premium requires verified first million")
+        if (pm.get("schema")!="BT_EXT_PREMIUM_STREAM_V1" or pm.get("status")!="QUARANTINE_NO_TRAINING" or pm.get("source_url")!=SOURCE or pm.get("source_license")!="CC0-1.0" or pm.get("source_version")!=r["source_version"] or pm.get("trainable_rows")!=0 or pm.get("normalization_verified") is not False or pm.get("global_holdout_verified") is not False or st.get("prefix_verified") is not True or st.get("prefix_sha256_observed")!=r["source_prefix_sha256"] or str(http.get("etag","")).strip('"')!=etag):
+            raise ValueError("premium snapshot/receipt identity")
+        if (g.get("base_report_sha256")!=a.report_sha or g.get("base_candidate_sha256")!=a.input_sha or g.get("base_rows")!=r["candidate_rows"] or g.get("recovery_included") is not True or g.get("recovery_report_sha256")!=sources[1]["report_sha"] or g.get("recovery_candidate_sha256")!=sources[1]["sha"] or g.get("recovery_rows")!=sources[1]["rows"]):raise ValueError("premium prior receipt mismatch")
+        if type(st.get("rows")) is not int or not first<=st["rows"]<=5000000 or st.get("stop") not in ("target_reached","row_cap","time_cap","decoded_cap","candidate_cap","stream_end") or pm.get("target_reached") is not (st["stop"]=="target_reached"):raise ValueError("premium incomplete/error state")
+        nc=pm.get("new_candidates");pc=st.get("accepted_phase")
+        if (type(nc) is not int or not 0<=nc<=min(100000,st["rows"]-first) or not isinstance(pc,dict) or not set(pc)<={"mid","end"} or any(type(v) is not int or v<0 for v in pc.values()) or sum(pc.values())!=nc):raise ValueError("premium count schema")
+        if not isinstance(st.get("reject"),dict) or any(type(v) is not int or v<0 for v in st["reject"].values()) or sum(st["reject"].values())+nc!=st["rows"]-first:raise ValueError("premium continuation accounting")
+        ph=pm.get("candidate_sha256")
+        if not ph or sha(pf)!=ph:raise ValueError("premium candidate digest")
+        if nc+sum(e["rows"] for e in sources)>1000000:raise ValueError("combined candidate cap")
+        sources.append({"file":pf,"sha":ph,"report":pr,"report_sha":prh,"rows":nc,"kind_counts":{"conservative_continuation":nc},"prefix_rows":first,"max_raw_line":st["rows"],"etag":etag,"expected_phase":pc})
     if out.exists():raise ValueError("refuse overwrite")
     out.mkdir(parents=True)
     db=sqlite3.connect(out/"index.sqlite")
@@ -78,7 +103,7 @@ def run(a):
     selected=collections.Counter();selected_positions=set();selected_pawns=set();selected_material=set();selected_clusters=set()
     try:
         for source_idx,entry in enumerate(sources):
-          local_row=0;local_kind=collections.Counter()
+          local_row=0;local_kind=collections.Counter();local_phase=collections.Counter()
           with entry["file"].open("rb") as f:
             while True:
                 off=f.tell();l=f.readline(MIB+1)
@@ -88,11 +113,16 @@ def run(a):
                 n+=1;local_row+=1
                 if n>1000000:raise ValueError("candidate row cap")
                 x=json.loads(l)
-                if x["source_prefix_sha256"]!=r["source_prefix_sha256"]:raise ValueError("source mismatch")
-                kind="conservative" if source_idx==0 else x.get("recovery_kind")
+                if source_idx==2:
+                    if x.get("verified_first_million_sha256")!=r["source_prefix_sha256"] or x.get("source_snapshot_etag")!=entry["etag"] or x.get("selection_kind")!="conservative_continuation":raise ValueError("premium row snapshot/kind mismatch")
+                    kind="conservative_continuation";lower=entry["prefix_rows"]+1;upper=entry["max_raw_line"]
+                else:
+                    if x["source_prefix_sha256"]!=r["source_prefix_sha256"]:raise ValueError("source mismatch")
+                    kind="conservative" if source_idx==0 else x.get("recovery_kind")
+                    lower=1;upper=r["raw_complete_rows"]
                 if kind not in entry["kind_counts"] or (source_idx==0 and "recovery_kind" in x):raise ValueError("source kind mismatch")
                 local_kind[kind]+=1
-                if type(x["line"]) is not int or not 1<=x["line"]<=r["raw_complete_rows"]:raise ValueError("source row coordinate")
+                if type(x["line"]) is not int or not lower<=x["line"]<=upper:raise ValueError("source row coordinate")
                 b=chess.Board(x["fen4"]+" 0 1")
                 s=strata(b);fen=position(b);k=key(pack(b,0,0));stm="white" if b.turn else "black"
                 if not b.is_valid() or len(x["fen4"].split())!=4 or fen!=x["fen4"] or k.hex()!=x["network_key"] or s!=x["strata"]:raise ValueError("canonical mismatch")
@@ -105,11 +135,18 @@ def run(a):
                     db.execute("INSERT INTO rows VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(n,source_idx,local_row,kind,x["line"],off,len(l),fen,k,s["phase"],stm,cpband,comp,pawn,mat,cluster,m["depth"],m["knodes"],tie))
                 except sqlite3.IntegrityError as e:
                     raise ValueError("duplicate exact FEN4, network key, or source row across inputs") from e
-                counts[(s["phase"],stm)]+=1;strat_add(before,b,cp,m,s);input_comp[str(comp)]+=1
+                counts[(s["phase"],stm)]+=1;local_phase[s["phase"]]+=1;strat_add(before,b,cp,m,s);input_comp[str(comp)]+=1
                 input_kind[kind]+=1;strat_add(input_kind_strata[kind],b,cp,m,s)
                 if n%10000==0:db.commit()
           if local_row!=entry["rows"] or dict(local_kind)!={k:v for k,v in entry["kind_counts"].items() if v}:raise ValueError("candidate count/kind mismatch")
           if sha(entry["file"])!=entry["sha"]:raise ValueError("input changed during indexing")
+          if source_idx==1 and pm:
+            prior_count=dict((p,sum(counts[(p,c)] for c in ("white","black"))) for p in PHASES if sum(counts[(p,c)] for c in ("white","black")))
+            if prior_count!=pm.get("prior_phase"):raise ValueError("premium prior phase mismatch")
+          if source_idx==2:
+            if dict(local_phase)!=entry["expected_phase"]:raise ValueError("premium candidate phase mismatch")
+            combined_count=dict((p,sum(counts[(p,c)] for c in ("white","black"))) for p in PHASES if sum(counts[(p,c)] for c in ("white","black")))
+            if combined_count!=pm.get("combined_phase"):raise ValueError("premium combined phase mismatch")
         db.commit()
         if n!=sum(e["rows"] for e in sources):raise ValueError("combined candidate count mismatch")
         plan=quota_plan(counts,a.cap,weights)
@@ -153,7 +190,7 @@ def run(a):
         (out/"failure.json").write_text(canon({"status":"QUARANTINE_INCOMPLETE_ERROR","type":type(e).__name__,"indexed_candidates":n})+"\n")
         raise
     assert len(selected_positions)==plan["total"]
-    report={"schema":"BT_EXT_BALANCED_QUARANTINE_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":r["source_version"],"source_locator":r["source_locator"],"source_prefix_sha256":r["source_prefix_sha256"],"input_candidate_sha256":a.input_sha,"upstream_report_sha256":a.report_sha,"input_candidates":n,"input_sources":[{k:e[k] for k in ("sha","report_sha","rows","kind_counts")} for e in sources],"input_source_kind_counts":input_kind,"output_source_kind_counts":output_kind,"input_source_kind_strata":input_kind_strata,"output_source_kind_strata":output_kind_strata,"output_cap":a.cap,"phase_mix_percent":[int(x) for x in mix.split(",")],"max_mix_without_output_cap":quota_plan(counts,n,weights),"max_40_35_25_without_output_cap":quota_plan(counts,n,WEIGHTS),"quota_plan":plan,"selected":len(selected_positions),"input_strata":before,"output_strata":after,"input_diversity":before_distinct,"output_diversity":{"pawn":len(selected_pawns),"material":len(selected_material),"cluster":len(selected_clusters)},"input_compensation_proxy":input_comp,"output_compensation_proxy":output_comp,"selection":"exact phase/feasible STM; round robin absCP+comp bins, distinct clusters first per bin, then depth+knodes; deterministic tie by SHA256 network key","output_sha256":sha(out/"balanced.jsonl"),"global_holdout_verified":False,"normalization_verified":False,"history_known":False,"trainable_rows":0,"elapsed_s":round(time.monotonic()-t0,3),"synthetic_test":a.synthetic_test}
+    report={"schema":"BT_EXT_BALANCED_QUARANTINE_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":r["source_version"],"source_locator":r["source_locator"],"source_prefix_sha256":r["source_prefix_sha256"],"input_candidate_sha256":a.input_sha,"upstream_report_sha256":a.report_sha,"input_candidates":n,"input_sources":[{k:e[k] for k in ("sha","report_sha","rows","kind_counts")} for e in sources],"premium_continuation":None if pm is None else {"report_sha256":sources[2]["report_sha"],"candidate_sha256":sources[2]["sha"],"target_reached":pm["target_reached"],"stop":pm["state"]["stop"],"raw_rows":pm["state"]["rows"],"prefix_verified":True},"input_source_kind_counts":input_kind,"output_source_kind_counts":output_kind,"input_source_kind_strata":input_kind_strata,"output_source_kind_strata":output_kind_strata,"output_cap":a.cap,"phase_mix_percent":[int(x) for x in mix.split(",")],"max_mix_without_output_cap":quota_plan(counts,n,weights),"max_40_35_25_without_output_cap":quota_plan(counts,n,WEIGHTS),"quota_plan":plan,"selected":len(selected_positions),"input_strata":before,"output_strata":after,"input_diversity":before_distinct,"output_diversity":{"pawn":len(selected_pawns),"material":len(selected_material),"cluster":len(selected_clusters)},"input_compensation_proxy":input_comp,"output_compensation_proxy":output_comp,"selection":"exact phase/feasible STM; round robin absCP+comp bins, distinct clusters first per bin, then depth+knodes; deterministic tie by SHA256 network key","output_sha256":sha(out/"balanced.jsonl"),"global_holdout_verified":False,"normalization_verified":False,"history_known":False,"trainable_rows":0,"elapsed_s":round(time.monotonic()-t0,3),"synthetic_test":a.synthetic_test}
     (out/"report.json").write_text(canon(report)+"\n")
     return report
 def main():
@@ -161,6 +198,6 @@ def main():
     for x in ("input","input-sha","report","report-sha","output"):p.add_argument("--"+x,required=True)
     p.add_argument("--cap",type=int,default=100000);p.add_argument("--seconds",type=int,default=300)
     p.add_argument("--mix",choices=tuple(MIXES),default="40,35,25")
-    for x in ("recovery","recovery-sha","recovery-report","recovery-report-sha"):p.add_argument("--"+x)
+    for x in ("recovery","recovery-sha","recovery-report","recovery-report-sha","premium-stream","premium-report","premium-report-sha"):p.add_argument("--"+x)
     a=p.parse_args();a.synthetic_test=False;print(canon(run(a)))
 if __name__=="__main__":main()

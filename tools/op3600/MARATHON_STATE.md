@@ -54,6 +54,7 @@
 | night data | night/ = bt_gen2 (n7) + a4s8-e07, 5,000 nodes, openings r/s/e 45/43/12 % of the starts, one file per opening type and depth, 200th game logged; test 201,276 positions: replay of 13 games (832 records) no problem, 0 holdout hits, 0 duplicates left. merge_data.py = exact dedup against all data + holdout check before training | runs only in the loudness test and after the owner's release | READY |
 | bt_gen | test 60,519 training records | 0 excluded positions, 98.9 % unique placements | OK |
 | h512-h768 | H512 epoch 7 (parked on loss only, never played) vs a4s8-e07, engine n7, 5+0.05, SPRT -3/3, max 1600, 12 workers, seed 7101; net_match.py exports, checks parity, plays | queued 28.12. for 29.12. 09:20 BEFORE spsa2: decides the width of the second GPU run. Point >= 0 -> train H512 on the night data | |
+| A4 saturation | the A4 nets never exceed about 950 cp (queen up 928, queen + two rooks up 894; AVG3 1796 / 4353); all labels are <= 1000; KQ-K without mate at 200k nodes. Hidden in our matches by the 600 cp resign rule | FOUND 28.12. 23:30. Fix in the engine first (material term above ~600), test WITHOUT the resign rule; details KONKURRENZANALYSE-2.md | OPEN, must be settled before the final candidate |
 
 ## Plan
 (29.12. details, hypotheses and stop rules: KONKURRENZANALYSE.md)

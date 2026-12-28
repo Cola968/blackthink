@@ -1,0 +1,487 @@
+{
+  "status": "FAILED_NO_ADMISSION",
+  "observed_tool_error": "Unified exec process failed: Network access to https://database.lichess.org:443 was blocked by policy.",
+  "actual_outer_exit_code": null,
+  "batch_manifest_sha256": "27dd4312a01661dc1c55071c14948bbe045f0ef7cdbcc79b47fe4f8713eabaad",
+  "failure_receipt_sha256": "f8f1f1a77f9a0a3f32007c9b062c1fa1d1763a6d22d7337180e768a07883d2fc",
+  "failure_receipt": {
+    "status": "FAILED_NO_ADMISSION",
+    "source": "https://database.lichess.org/lichess_db_eval.jsonl.zst",
+    "etag": "\"6b0fc34a-54046f32a\"",
+    "last_modified": "Wed, 02 Dec 2026 07:05:46 GMT",
+    "archive_size": 22553228074,
+    "prefix_excluded": 362414080,
+    "seed": 2026122907,
+    "used_seeds": [
+      2026122901,
+      2026122902,
+      2026122904,
+      2026122905,
+      2026122906,
+      2026122907
+    ],
+    "prior_receipt_sha256": "26de98466526522ac8df776a0670e43f68bfea7aeb9d43b79629ddf64ecaae1b",
+    "excluded_failed_seeds": [
+      2026122903
+    ],
+    "excluded_failed_spans": [
+      [
+        411572544,
+        424155455
+      ],
+      [
+        3648927991,
+        3661510902
+      ],
+      [
+        4098866132,
+        4111449043
+      ],
+      [
+        7215298110,
+        7227881021
+      ],
+      [
+        8460989113,
+        8473572024
+      ],
+      [
+        11025152902,
+        11037735813
+      ],
+      [
+        13291646652,
+        13304229563
+      ],
+      [
+        15097743710,
+        15110326621
+      ],
+      [
+        15972605347,
+        15985188258
+      ],
+      [
+        18087257414,
+        18099840325
+      ],
+      [
+        20433195241,
+        20445778152
+      ],
+      [
+        21943351721,
+        21955934632
+      ]
+    ],
+    "failed_ledger_sha256": "69b9ad0289b99414bfb35d8fc4f7bf34076b054f30325100b18688f557ffa3d6",
+    "attempted_plan": [
+      {
+        "start": 1410199663,
+        "end": 1422782574
+      },
+      {
+        "start": 3756890401,
+        "end": 3769473312
+      },
+      {
+        "start": 4743660920,
+        "end": 4756243831
+      },
+      {
+        "start": 5953487015,
+        "end": 5966069926
+      },
+      {
+        "start": 8871709120,
+        "end": 8884292031
+      },
+      {
+        "start": 10947411624,
+        "end": 10959994535
+      },
+      {
+        "start": 12042972913,
+        "end": 12055555824
+      },
+      {
+        "start": 14906071607,
+        "end": 14918654518
+      },
+      {
+        "start": 16088352679,
+        "end": 16100935590
+      }
+    ],
+    "isolated_rejections": 1,
+    "isolated_rejection_reasons": {
+      "unsupported_castling_rights": 1
+    },
+    "prior_offset_count": 42,
+    "prior_range_count": 51,
+    "phase_target": "end",
+    "label_prefilter": "necessary",
+    "prefilter_rejections": {
+      "mate_or_missing_cp": 26933,
+      "shallow": 53553,
+      "single_not_deep_enough": 59255,
+      "extreme": 18044
+    },
+    "prefilter_retained": 21096,
+    "eligible_raw_counts": {
+      "opening_like": 334442,
+      "middle": 220829,
+      "end": 178881
+    },
+    "written_counts": {
+      "middle": 0,
+      "end": 21096
+    },
+    "planned_window_count": 12,
+    "requested_window_count": 12,
+    "plan": [
+      {
+        "start": 1410199663,
+        "end": 1422782574
+      },
+      {
+        "start": 3756890401,
+        "end": 3769473312
+      },
+      {
+        "start": 4743660920,
+        "end": 4756243831
+      },
+      {
+        "start": 5953487015,
+        "end": 5966069926
+      },
+      {
+        "start": 8871709120,
+        "end": 8884292031
+      },
+      {
+        "start": 10947411624,
+        "end": 10959994535
+      },
+      {
+        "start": 12042972913,
+        "end": 12055555824
+      },
+      {
+        "start": 14906071607,
+        "end": 14918654518
+      },
+      {
+        "start": 16088352679,
+        "end": 16100935590
+      },
+      {
+        "start": 17137288685,
+        "end": 17149871596
+      },
+      {
+        "start": 19871580625,
+        "end": 19884163536
+      },
+      {
+        "start": 22288237497,
+        "end": 22300820408
+      }
+    ],
+    "windows": [
+      {
+        "start": 1410199663,
+        "end": 1422782574,
+        "range_bytes": 12582912,
+        "sha256": "a110b5cfa124f206d178df64e757ebcd61b9721aa82dc6d73414fc41e28270cb",
+        "frames": [],
+        "incomplete_headers": 1,
+        "duplicate_offsets": 0
+      },
+      {
+        "start": 3756890401,
+        "end": 3769473312,
+        "range_bytes": 12582912,
+        "sha256": "077b8b0c5c4313d5734ef412af9d938f6deec56b7db22502fbd923f1a4ab9ec2",
+        "frames": [
+          {
+            "source_offset": 3762085811,
+            "compressed_bytes": 6553315,
+            "decoded_bytes": 33554432,
+            "frame_compressed_sha256": "4b63d846a2525e85c64190cc116e94a93330a876c2b65a9b46d386b3ff6e1559",
+            "frame_raw_sha256": "36ca6e4114d819001577f6281f60347c393292a7164f5a920e08ff76966c454a",
+            "next_frame_compressed_bytes": 6588765,
+            "interior_rows": 103680,
+            "candidate_rows": 2911,
+            "eligible_phase_rows": 21874,
+            "eligible_raw_counts": {
+              "opening_like": 51507,
+              "middle": 30299,
+              "end": 21874
+            },
+            "prefilter_rejections": {
+              "mate_or_missing_cp": 3371,
+              "shallow": 7619,
+              "single_not_deep_enough": 6353,
+              "extreme": 1620
+            },
+            "prefilter_retained": 2911,
+            "isolated_rejections": 0,
+            "isolated_rejection_reasons": {},
+            "written_counts": {
+              "middle": 0,
+              "end": 2911
+            },
+            "scan_complete": true
+          }
+        ],
+        "incomplete_headers": 1,
+        "duplicate_offsets": 0
+      },
+      {
+        "start": 4743660920,
+        "end": 4756243831,
+        "range_bytes": 12582912,
+        "sha256": "063e48febf77ed14de104cefcd982b0d83c10128d83ae9cfb06b2e16a00c6c7b",
+        "frames": [
+          {
+            "source_offset": 4743864301,
+            "compressed_bytes": 6609681,
+            "decoded_bytes": 33554432,
+            "frame_compressed_sha256": "e199639673653732a5c0620be575965d0df4431cbd09e4f95d3ddf0e17c82788",
+            "frame_raw_sha256": "608d61dda8264e47dfa4d8306457ad6be0fda8e7888e233562fde0285d41c6b2",
+            "next_frame_compressed_bytes": 6612121,
+            "interior_rows": 105730,
+            "candidate_rows": 3093,
+            "eligible_phase_rows": 23072,
+            "eligible_raw_counts": {
+              "opening_like": 54337,
+              "middle": 28321,
+              "end": 23072
+            },
+            "prefilter_rejections": {
+              "shallow": 8252,
+              "single_not_deep_enough": 6321,
+              "mate_or_missing_cp": 3858,
+              "extreme": 1548
+            },
+            "prefilter_retained": 3093,
+            "isolated_rejections": 0,
+            "isolated_rejection_reasons": {},
+            "written_counts": {
+              "middle": 0,
+              "end": 3093
+            },
+            "scan_complete": true
+          }
+        ],
+        "incomplete_headers": 1,
+        "duplicate_offsets": 0
+      },
+      {
+        "start": 5953487015,
+        "end": 5966069926,
+        "range_bytes": 12582912,
+        "sha256": "8132b3370d8c9d4d7f792dc892977939085f63b9ae5719195121b6c3967ef71b",
+        "frames": [
+          {
+            "source_offset": 5958160980,
+            "compressed_bytes": 6546238,
+            "decoded_bytes": 33554432,
+            "frame_compressed_sha256": "3e32aad1608f64e5cbc137dd2d2ed34f023ba565bd6ae3fb9b2e169129ec4e18",
+            "frame_raw_sha256": "8ab15f1b525186b2df56dca67ce6c27c321ac9b0dd28eb5266f321ab93d2c67b",
+            "next_frame_compressed_bytes": 6605459,
+            "interior_rows": 108725,
+            "candidate_rows": 3598,
+            "eligible_phase_rows": 23838,
+            "eligible_raw_counts": {
+              "opening_like": 52801,
+              "middle": 32086,
+              "end": 23838
+            },
+            "prefilter_rejections": {
+              "mate_or_missing_cp": 3558,
+              "single_not_deep_enough": 7443,
+              "shallow": 7423,
+              "extreme": 1816
+            },
+            "prefilter_retained": 3598,
+            "isolated_rejections": 0,
+            "isolated_rejection_reasons": {},
+            "written_counts": {
+              "middle": 0,
+              "end": 3598
+            },
+            "scan_complete": true
+          }
+        ],
+        "incomplete_headers": 1,
+        "duplicate_offsets": 0
+      },
+      {
+        "start": 8871709120,
+        "end": 8884292031,
+        "range_bytes": 12582912,
+        "sha256": "f5f29c601aa3847747fa13074400659f5e269b043bc2fa4c51eba1414546d3de",
+        "frames": [
+          {
+            "source_offset": 8875371865,
+            "compressed_bytes": 6458915,
+            "decoded_bytes": 33554432,
+            "frame_compressed_sha256": "90f13115afbc24262c2ae5d0a5645f9c465086fcd7128614bfcc694d68f78811",
+            "frame_raw_sha256": "800f7d0772577bf656451be3961b3d5b8be9304ac31fe2340dab90d478a0e5f6",
+            "next_frame_compressed_bytes": 6455986,
+            "interior_rows": 155361,
+            "candidate_rows": 2501,
+            "eligible_phase_rows": 43164,
+            "eligible_raw_counts": {
+              "opening_like": 60196,
+              "middle": 52001,
+              "end": 43164
+            },
+            "prefilter_rejections": {
+              "single_not_deep_enough": 13907,
+              "extreme": 5596,
+              "mate_or_missing_cp": 7382,
+              "shallow": 13778
+            },
+            "prefilter_retained": 2501,
+            "isolated_rejections": 0,
+            "isolated_rejection_reasons": {},
+            "written_counts": {
+              "middle": 0,
+              "end": 2501
+            },
+            "scan_complete": true
+          }
+        ],
+        "incomplete_headers": 1,
+        "duplicate_offsets": 0
+      },
+      {
+        "start": 10947411624,
+        "end": 10959994535,
+        "range_bytes": 12582912,
+        "sha256": "f702656c2573e1d2609576f65c0f36283ed2ab3ca9aaf022f023ce791decfd2b",
+        "frames": [],
+        "incomplete_headers": 1,
+        "duplicate_offsets": 0
+      },
+      {
+        "start": 12042972913,
+        "end": 12055555824,
+        "range_bytes": 12582912,
+        "sha256": "a958245a0b09a66a581d24020e058699ae41e3d9e47f41dab1a8ccd175a364d7",
+        "frames": [
+          {
+            "source_offset": 12043442505,
+            "compressed_bytes": 6503991,
+            "decoded_bytes": 33554432,
+            "frame_compressed_sha256": "47b40e6a1537c9d2934f945a421aa42f0f30f6e512cc07a687052397ee246322",
+            "frame_raw_sha256": "00754d964aa7e1cdb469756daca1ba3e2b21ff3bff0cacfc0a302a3a29fee787",
+            "next_frame_compressed_bytes": 6533748,
+            "interior_rows": 131580,
+            "candidate_rows": 3786,
+            "eligible_phase_rows": 32369,
+            "eligible_raw_counts": {
+              "opening_like": 59940,
+              "middle": 39270,
+              "end": 32369
+            },
+            "prefilter_rejections": {
+              "single_not_deep_enough": 11695,
+              "shallow": 8828,
+              "mate_or_missing_cp": 4286,
+              "extreme": 3774
+            },
+            "prefilter_retained": 3786,
+            "isolated_rejections": 1,
+            "isolated_rejection_reasons": {
+              "unsupported_castling_rights": 1
+            },
+            "written_counts": {
+              "middle": 0,
+              "end": 3786
+            },
+            "scan_complete": true
+          }
+        ],
+        "incomplete_headers": 1,
+        "duplicate_offsets": 0
+      },
+      {
+        "start": 14906071607,
+        "end": 14918654518,
+        "range_bytes": 12582912,
+        "sha256": "4c662e0c2d2f1a4f7b8ea3cc0cf8cf4907286942e6d2e478d1161926dfb6d3eb",
+        "frames": [
+          {
+            "source_offset": 14911681568,
+            "compressed_bytes": 6520137,
+            "decoded_bytes": 33554432,
+            "frame_compressed_sha256": "68cf49c74e785957ce529fa8db7b697e05749adeeb5a9b86869d796b8ffef614",
+            "frame_raw_sha256": "d880d3464698457de716346314b91b71a24497852b308b58a84f6a0f998606ec",
+            "next_frame_compressed_bytes": 6553118,
+            "interior_rows": 129077,
+            "candidate_rows": 5207,
+            "eligible_phase_rows": 34564,
+            "eligible_raw_counts": {
+              "opening_like": 55661,
+              "middle": 38852,
+              "end": 34564
+            },
+            "prefilter_rejections": {
+              "mate_or_missing_cp": 4478,
+              "single_not_deep_enough": 13536,
+              "shallow": 7653,
+              "extreme": 3690
+            },
+            "prefilter_retained": 5207,
+            "isolated_rejections": 0,
+            "isolated_rejection_reasons": {},
+            "written_counts": {
+              "middle": 0,
+              "end": 5207
+            },
+            "scan_complete": true
+          }
+        ],
+        "incomplete_headers": 1,
+        "duplicate_offsets": 0
+      }
+    ],
+    "range_bytes": 100663296,
+    "decoded_bytes": 201326592,
+    "protected_exclusions_clear": false,
+    "legal_moves_verified": false,
+    "phase_proxy": "N/B=1,R=2,Q=4 both colors; middle>=8,<18, end<8",
+    "max_candidates": 400000,
+    "max_output_bytes": 536870912,
+    "limits": {
+      "windows": 12,
+      "range_bytes": 150994944,
+      "decoded_bytes": 805306368,
+      "seconds": 600
+    },
+    "termination": "plan_complete",
+    "admitted": 0,
+    "reason": "<urlopen error Remote end closed connection without response>",
+    "error_type": "URLError",
+    "cause": null,
+    "duration_seconds": 53.411217774999386,
+    "partial_sha256": "080aea625781096bd8058f9ca9d5328aba81801a65462300e4265ddbfd8a8762",
+    "partial_rows": 21096,
+    "partial_bytes": 24678484
+  },
+  "partial_rejection_sha256": "0cc8247a1582886f6decd312eb5a7b9dbc0b8ac49eb0ab8bf78cd73bc7103b6e",
+  "decision": "No retry/bypass, no partial admission, preserve complete earlier artifacts.",
+  "archive": {
+    "file_name": "Blackthink_External_Premium_140520_QUARANTINE_20261228.zip",
+    "sha256": "e7a5266be5707a31ee6a3bda9ca7e5db57945ea007e51213c6f24320ea7e089f",
+    "bytes": 44255250,
+    "rows": 140520,
+    "trainable_rows": 0,
+    "private_library_save_verified": true
+  }
+}

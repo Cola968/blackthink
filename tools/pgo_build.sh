@@ -11,3 +11,4 @@ clang++ $F -fprofile-use="$(cygpath -m "$O")/p.profdata" $SRC "$S/src/main.cpp" 
 clang++ $F -fprofile-use="$(cygpath -m "$O")/p.profdata" -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date $SRC "$S/src/selfplay_main.cpp" -o "$O/bt_selfplay.exe"
 rm -rf "$O/gen.exe" "$O/prof"; printf 'setoption name EvalFile value %s\nsetoption name Hash value 64\nbench 14\n' "$N" | "$O/blackthink.exe" | tail -3
 clang++ $F -fprofile-use="$(cygpath -m "$O")/p.profdata" -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date $SRC "$S/src/spsa_main.cpp" -o "$O/bt_spsa.exe"
+clang++ $F -fprofile-use="$(cygpath -m "$O")/p.profdata" -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date $SRC "$S/src/gen_main.cpp" -o "$O/bt_gen.exe"

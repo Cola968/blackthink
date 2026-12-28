@@ -169,7 +169,8 @@ class MovePicker {
     switch (stage_) {
       case TT: stage_ = GEN_CAPT; return tt_;
       case GEN_CAPT:
-        generate_legal_tactical(s_.pos_, list_);
+        pinned_ = s_.pos_.absolute_pins(s_.pos_.side);
+        generate_tactical_nocheck(s_.pos_, list_, pinned_);
         for (int i = 0; i < list_.n; ++i) score_[i] = capture_score(list_.m[i]);
         stage_ = CAPT;
         [[fallthrough]];
@@ -186,7 +187,7 @@ class MovePicker {
       case GEN_QUIET:
         if (!skip_quiets) {
           list_.n = cur_ = 0;
-          generate_legal_quiet(s_.pos_, list_);
+          generate_quiet_nocheck(s_.pos_, list_, pinned_);
           score_quiets();
         }
         stage_ = QUIETS;
@@ -251,6 +252,7 @@ class MovePicker {
   Move tt_;
   const Threats* th_;
   bool tactical_;
+  U64 pinned_ = 0;
   int see_, stage_ = TT, cur_ = 0, n_bad_ = 0, bad_i_ = 0;
   MoveList list_;
   int score_[256];
@@ -373,8 +375,6 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   const Color us = pos_.side;
   const Move excluded = ss->excluded;
   const bool has_excl = !(excluded == Move());
-  const Threats th = threats_by(pos_, ~us);
-  ss->threats = th.all;
   (ss + 1)->excluded = Move();
   (ss + 2)->cutoffs = 0;
   (ss + 2)->killer = Move();
@@ -388,6 +388,9 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   const int tt_score = hit ? score_from_tt(e.score, ply) : 0;
   if (!has_excl) ss->tt_pv = PV || (hit && e.pv);
   const bool tt_capt = !(tt_move == Move()) && (tt_move.is_capture() || tt_move.is_promo());
+
+  const Threats th = threats_by(pos_, ~us);
+  ss->threats = th.all;
 
   if (!PV && hit && (!params.TtCutNode || cutnode == (tt_score >= beta) || depth > 5) && e.depth > depth - (tt_score <= beta) && tt_mate_usable(e.score, pos_.halfmove) && pos_.halfmove < 90 &&
       (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && tt_score >= beta) || (e.bound == BOUND_UPPER && tt_score <= alpha))) {

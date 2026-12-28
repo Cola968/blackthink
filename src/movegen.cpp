@@ -11,12 +11,12 @@ inline void add_promos(MoveList& out, int from, int to, bool cap) {
 }
 
 // Strictly legal moves. TACT: captures, en passant and all promotions; QUIET_: everything else.
-template <bool TACT, bool QUIET_>
-void gen(const Position& pos, MoveList& out) {
+template <bool TACT, bool QUIET_, bool NOCHECK = false>
+void gen(const Position& pos, MoveList& out, U64 known_pins = 0) {
   const Color us = pos.side, them = ~us;
   const U64 occ = pos.occupied(), enemy = pos.occupied(them), empty = ~occ;
   const int k = pos.king_sq(us);
-  const U64 checkers = pos.attackers_to(k, occ) & enemy;
+  const U64 checkers = NOCHECK ? 0 : pos.attackers_to(k, occ) & enemy;
   U64 kt = att::T.king[k] & ~pos.occupied(us);
   if constexpr (!TACT) kt &= empty;
   if constexpr (!QUIET_) kt &= enemy;
@@ -27,7 +27,7 @@ void gen(const Position& pos, MoveList& out) {
   if (checkers & (checkers - 1)) return;  // double check: king moves only
   U64 target = ~U64(0);                   // squares that answer a single check
   if (checkers) target = checkers | att::T.between[k][__builtin_ctzll(checkers)];
-  const U64 pinned = pos.absolute_pins(us);
+  const U64 pinned = NOCHECK ? known_pins : pos.absolute_pins(us);
   const U64 want = (TACT ? enemy : 0) | (QUIET_ ? empty : 0);
 
   auto put = [&](int from, U64 to_set) {
@@ -83,6 +83,8 @@ void gen(const Position& pos, MoveList& out) {
 void generate_legal(Position& pos, MoveList& out, int) { gen<true, true>(pos, out); }
 void generate_legal_tactical(Position& pos, MoveList& out, int) { gen<true, false>(pos, out); }
 void generate_legal_quiet(Position& pos, MoveList& out) { gen<false, true>(pos, out); }
+void generate_tactical_nocheck(const Position& pos, MoveList& out, U64 pinned) { gen<true, false, true>(pos, out, pinned); }
+void generate_quiet_nocheck(const Position& pos, MoveList& out, U64 pinned) { gen<false, true, true>(pos, out, pinned); }
 
 bool has_legal_move(Position& pos, int known_check) {
   const Color us = pos.side;

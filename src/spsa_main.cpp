@@ -42,6 +42,7 @@ static double play(Search& w, Search& b, const std::string& fen, int base, int i
     lim.time[p.side] = std::max(1, int(clock[p.side]));
     lim.inc[p.side] = inc;
     const auto t0 = std::chrono::steady_clock::now();
+    s.stop = false;  // a search that ended on its limit leaves the flag set
     const SearchResult r = s.run(p, hist, lim);
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     if (ms > clock[p.side] + 60) return p.side == WHITE ? 0.0 : 1.0;
@@ -80,11 +81,13 @@ int main(int argc, char** argv) {
     std::ifstream f(argv[2]); std::string l;
     for (long n = 0; book.size() < 100000 && std::getline(f, l); ++n) if (n % 13 == 5) book.push_back(l);
   }
-  int done = 0;
+  int done = 0, first = 0;
   double sum = 0;
   { std::ifstream f(state); std::string k; double v; while (f >> k >> v) { if (k == "#iterations") done = int(v); for (auto& p : ps) if (k == p.name) p.theta = v; } }
+  first = done;
   std::printf("start at iteration %d of %d, %zu openings\n", done, N, book.size()); std::fflush(stdout);
   std::mutex mx;
+  const auto begin = std::chrono::steady_clock::now();
   const double A = 0.1 * N, alpha = 0.602, gamma = 0.101, r_end = 0.002;
   auto save = [&] {
     { std::ofstream o(state + ".tmp"); o << "#iterations " << done << '\n'; for (auto& p : ps) o << p.name << ' ' << p.theta << '\n'; }
@@ -122,9 +125,9 @@ int main(int argc, char** argv) {
       for (std::size_t i = 0; i < ps.size(); ++i)
         if (ps[i].on) ps[i].theta = std::clamp(ps[i].theta + step[i] * 2 * r * d[i], ps[i].lo, ps[i].hi);
       if (done % 50 == 0) save();
-      if (done % 1000 == 0) {
-        std::printf("iteration %d:", done);
-        for (auto& p : ps) if (p.on) std::printf(" %s %.1f(%.0f)", p.name, p.theta, p.def);
+      if (done % 1000 == 0 || done == first + 100) {
+        std::printf("iteration %d (%.0f pairs/h):", done, (done - first) * 3600.0 / std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count());
+        for (auto& p : ps) if (p.on && std::abs(p.theta - p.def) > 0.4 * p.c) std::printf(" %s %.1f(%.0f)", p.name, p.theta, p.def);  // only clear moves
         std::puts(""); std::fflush(stdout);
       }
     }

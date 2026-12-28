@@ -32,6 +32,8 @@ template <class T> AlignedPtr<T> aligned_array(std::size_t n) {
 }
 template AlignedPtr<std::int16_t> aligned_array<std::int16_t>(std::size_t);
 template AlignedPtr<std::int32_t> aligned_array<std::int32_t>(std::size_t);
+template AlignedPtr<std::int8_t> aligned_array<std::int8_t>(std::size_t);
+template AlignedPtr<float> aligned_array<float>(std::size_t);
 
 // ------------------------------------------------------------------ features
 int feature_index(int perspective, int piece, int sq) {
@@ -105,7 +107,41 @@ std::array<std::uint8_t, 32> file_checksum(const std::uint8_t* image, std::size_
 }
 }  // namespace
 
+static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::size_t size, std::string& error) {
+  constexpr std::size_t HEAD = 48;
+  auto fail = [&](const char* m) { error = std::string("BTN4: ") + m; return nullptr; };
+  if (size < HEAD) return fail("short file");
+  const int H = int(rd<std::uint32_t>(data + 4)), NF = NUM_FEATURES_KB;
+  if (H < 64 || H > MAX_HIDDEN || H % 64 || rd<std::uint32_t>(data + 8) != A4_L1 || rd<std::uint32_t>(data + 12) != A4_L2) return fail("unsupported layer sizes");
+  const std::size_t n1 = std::size_t(BUCKETS) * std::size_t(H) * A4_L1, floats = std::size_t(BUCKETS) * (A4_L1 + 2 * A4_L1 * A4_L2 + A4_L2 + A4_L2 + 1);
+  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + n1 + floats * 4) return fail("wrong file size");
+  const auto sum = Sha256::hash(data + HEAD, size - HEAD);
+  if (std::memcmp(sum.data(), data + 16, 32) != 0) return fail("checksum mismatch (corrupt file)");
+  auto net = std::make_shared<Network>();
+  net->hidden = H; net->arch = 2; net->num_features = NF; net->bucket_scheme = BUCKETS_NON_PAWN_MATERIAL; net->mirrored = true;
+  net->checksum = sum;
+  const std::uint8_t* p = data + HEAD;
+  auto take = [&]<class T>(AlignedPtr<T>& a, std::size_t n) { a = aligned_array<T>(n); std::memcpy(a.get(), p, n * sizeof(T)); p += n * sizeof(T); };
+  take(net->l0w, std::size_t(NF) * std::size_t(H));
+  take(net->l0b, std::size_t(H));
+  std::vector<int> max_abs(std::size_t(H), 0);
+  for (std::size_t f = 0; f < std::size_t(NF); ++f)
+    for (std::size_t i = 0; i < std::size_t(H); ++i) max_abs[i] = std::max(max_abs[i], std::abs(int(net->l0w[f * std::size_t(H) + i])));
+  for (std::size_t i = 0; i < std::size_t(H); ++i)
+    if (std::abs(int(net->l0b[i])) + ACC_BOUND_TERMS * max_abs[i] > 32767) return fail("accumulator overflow bound violated");
+  net->deep = std::make_unique<Deep>();
+  Deep& d = *net->deep;
+  take(d.w1, n1);
+  take(d.b1, std::size_t(BUCKETS) * A4_L1);
+  take(d.w2, std::size_t(BUCKETS) * 2 * A4_L1 * A4_L2);
+  take(d.b2, std::size_t(BUCKETS) * A4_L2);
+  take(d.w3, std::size_t(BUCKETS) * A4_L2);
+  take(d.b3, std::size_t(BUCKETS));
+  return net;
+}
+
 std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error) {
+  if (data && size >= 4 && std::memcmp(data, "BTN4", 4) == 0) return load_deep(data, size, error);
   auto fail = [&](const std::string& m) -> std::shared_ptr<const Network> {
     error = m;
     return nullptr;
@@ -329,6 +365,88 @@ BT_TARGET_AVX2 std::int64_t dense_half_avx2(const std::int16_t* acc, const std::
 }
 }  // namespace
 
+// Indices of the nonzero 4-byte groups, eight at a time.
+struct NnzTable {
+  alignas(16) std::uint16_t idx[256][8]{};
+  constexpr NnzTable() {
+    for (int m = 0; m < 256; ++m) { int n = 0; for (int b = 0; b < 8; ++b) if (m >> b & 1) idx[m][n++] = std::uint16_t(b); }
+  }
+};
+static constexpr NnzTable NNZ{};
+
+__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket) {
+  const int H = net.hidden, half = H / 2;
+  const Deep& d = *net.deep;
+  alignas(64) std::uint8_t x[MAX_HIDDEN];
+  const __m256i zero = _mm256_setzero_si256(), qa = _mm256_set1_epi16(QA);
+  for (int side = 0; side < 2; ++side) {  // clamp(a) * clamp(b) / 512 -> 0..127
+    const std::int16_t* a = side ? nstm : stm;
+    std::uint8_t* out = x + side * half;
+    for (int i = 0; i < half; i += 32) {
+      auto prod = [&](int o) {
+        const __m256i u = _mm256_min_epi16(_mm256_max_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(a + o)), zero), qa);
+        const __m256i v = _mm256_min_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(a + half + o)), qa);  // negative values are cut by packus
+        return _mm256_mulhi_epi16(_mm256_slli_epi16(u, 7), v);
+      };
+      const __m256i p = _mm256_packus_epi16(prod(i), prod(i + 16));
+      _mm256_store_si256(reinterpret_cast<__m256i*>(out + i), _mm256_permute4x64_epi64(p, 0xD8));
+    }
+  }
+  alignas(16) std::uint16_t nz[MAX_HIDDEN / 4 + 8];
+  int n = 0;
+  __m128i base = _mm_setzero_si128();
+  const __m128i eight = _mm_set1_epi16(8);
+  for (int i = 0; i < H; i += 32) {
+    const __m256i v = _mm256_load_si256(reinterpret_cast<const __m256i*>(x + i));
+    const unsigned m = unsigned(_mm256_movemask_ps(_mm256_castsi256_ps(_mm256_cmpgt_epi32(v, zero))));
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(nz + n), _mm_add_epi16(base, _mm_load_si128(reinterpret_cast<const __m128i*>(NNZ.idx[m]))));
+    n += __builtin_popcount(m);
+    base = _mm_add_epi16(base, eight);
+  }
+  const std::int8_t* w1 = d.w1.get() + std::size_t(bucket) * std::size_t(H) * A4_L1;
+  const std::int32_t* groups = reinterpret_cast<const std::int32_t*>(x);
+  const __m256i ones = _mm256_set1_epi16(1);
+  __m256i s0 = zero, s1 = zero;
+  int k = 0;
+  for (; k + 1 < n; k += 2) {  // two groups share one widening: each product pair is at most 2 * 127 * 127, so madd first
+    const __m256i g = _mm256_set1_epi32(groups[nz[k]]), h = _mm256_set1_epi32(groups[nz[k + 1]]);
+    const __m256i* wg = reinterpret_cast<const __m256i*>(w1 + std::size_t(nz[k]) * 64);
+    const __m256i* wh = reinterpret_cast<const __m256i*>(w1 + std::size_t(nz[k + 1]) * 64);
+    s0 = _mm256_add_epi32(s0, _mm256_add_epi32(_mm256_madd_epi16(_mm256_maddubs_epi16(g, wg[0]), ones), _mm256_madd_epi16(_mm256_maddubs_epi16(h, wh[0]), ones)));
+    s1 = _mm256_add_epi32(s1, _mm256_add_epi32(_mm256_madd_epi16(_mm256_maddubs_epi16(g, wg[1]), ones), _mm256_madd_epi16(_mm256_maddubs_epi16(h, wh[1]), ones)));
+  }
+  if (k < n) {
+    const __m256i g = _mm256_set1_epi32(groups[nz[k]]);
+    const __m256i* wg = reinterpret_cast<const __m256i*>(w1 + std::size_t(nz[k]) * 64);
+    s0 = _mm256_add_epi32(s0, _mm256_madd_epi16(_mm256_maddubs_epi16(g, wg[0]), ones));
+    s1 = _mm256_add_epi32(s1, _mm256_madd_epi16(_mm256_maddubs_epi16(g, wg[1]), ones));
+  }
+  const __m256 scale = _mm256_set1_ps(1.0f / (127.0f * 64.0f)), one = _mm256_set1_ps(1.0f), fz = _mm256_setzero_ps();
+  const float* b1 = d.b1.get() + bucket * A4_L1;
+  alignas(32) float act[2 * A4_L1];
+  for (int i = 0; i < 2; ++i) {
+    const __m256 v = _mm256_fmadd_ps(_mm256_cvtepi32_ps(i ? s1 : s0), scale, _mm256_load_ps(b1 + 8 * i));
+    _mm256_store_ps(act + 8 * i, _mm256_min_ps(_mm256_max_ps(v, fz), one));
+    _mm256_store_ps(act + 16 + 8 * i, _mm256_min_ps(_mm256_mul_ps(v, v), one));
+  }
+  const float *w2 = d.w2.get() + bucket * 2 * A4_L1 * A4_L2, *b2 = d.b2.get() + bucket * A4_L2, *w3 = d.w3.get() + bucket * A4_L2;
+  __m256 h[4];
+  for (int j = 0; j < 4; ++j) h[j] = _mm256_load_ps(b2 + 8 * j);
+  for (int i = 0; i < 2 * A4_L1; ++i) {
+    const __m256 v = _mm256_broadcast_ss(act + i);
+    for (int j = 0; j < 4; ++j) h[j] = _mm256_fmadd_ps(v, _mm256_load_ps(w2 + i * A4_L2 + 8 * j), h[j]);
+  }
+  __m256 o = fz;
+  for (int j = 0; j < 4; ++j) {
+    const __m256 v = _mm256_min_ps(_mm256_max_ps(h[j], fz), one);
+    o = _mm256_fmadd_ps(_mm256_mul_ps(v, v), _mm256_load_ps(w3 + 8 * j), o);
+  }
+  const __m128 q = _mm_add_ps(_mm256_castps256_ps128(o), _mm256_extractf128_ps(o, 1));
+  const __m128 r = _mm_add_ps(q, _mm_movehl_ps(q, q));
+  const float out = _mm_cvtss_f32(_mm_add_ss(r, _mm_shuffle_ps(r, r, 1))) + d.b3[std::size_t(bucket)];
+  return std::clamp(int(out * float(SCALE)), -EVAL_LIMIT, EVAL_LIMIT);
+}
+
 BT_TARGET_AVX2 int evaluate_avx2(const Network& net, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket) {
   const int H = net.hidden;
   const std::int16_t* w = net.l1w.get() + std::size_t(bucket) * 2 * H;
@@ -371,6 +489,7 @@ void update(const Network& n, std::int16_t* c, const std::int16_t* p, const Feat
   if (simd_enabled()) update_avx2(n, c, p, d); else update_scalar(n, c, p, d);
 }
 int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int b) {
+  if (n.deep) return evaluate_deep(n, s, o, b);
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
 }  // namespace bt::nnue

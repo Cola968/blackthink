@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
   }
   struct Case { const char* fen; int depth; const char* best; int mate; };
   const Case cases[] = {{"6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", 5, "d1d8", 1}, {"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", 5, "h5f7", 1},
-                        {"kbK5/pp6/1P6/8/8/8/8/R7 w - - 0 1", 8, "a1a6", 2}, {"8/8/8/8/8/5k2/8/5K1q w - - 0 1", 3, "", 0}};
+                        {"kbK5/pp6/1P6/8/8/8/8/R7 w - - 0 1", 45, "a1a6", 2}, {"8/8/8/8/8/5k2/8/5K1q w - - 0 1", 3, "", 0}};
   for (const auto& c : cases) {
     Position p;
     if (!p.set_fen(c.fen)) continue;

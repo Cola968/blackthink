@@ -79,6 +79,12 @@ void Evaluator::push(const Position& before, Move m) {
     c.add_p[1] = std::uint8_t(rook); c.add_s[1] = std::uint8_t(fl == KING_CASTLE ? to - 1 : to + 1);
     c.n_add = 2;
   }
+  if (net_->mirrored && type_of(p) != KING)  // the weight rows of the new square are likely needed soon
+    for (int persp = 0; persp < 2; ++persp) {
+      const auto ks = nnue::king_state(persp, before.king_sq(Color(persp)), true);
+      const char* row = reinterpret_cast<const char*>(net_->l0w.get() + std::size_t(nnue::feature_index_kb(persp, c.add_p[0], to, ks)) * std::size_t(hidden_));
+      __builtin_prefetch(row); __builtin_prefetch(row + 64); __builtin_prefetch(row + 128);
+    }
   if (type_of(p) == KING && net_->king_buckets())
     c.refresh[us] = nnue::king_state(us, from, net_->mirrored).slot() != nnue::king_state(us, to, net_->mirrored).slot();
 }

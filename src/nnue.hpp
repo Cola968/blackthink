@@ -23,7 +23,7 @@ static_assert(std::endian::native == std::endian::little, "BTNN files are little
 constexpr int NUM_FEATURES = 768;            // BT-A1 (arch 1)
 constexpr int KING_BUCKETS = 8;              // BT-A2 (arch 2): 8 king buckets x 768 (4 rank pairs x 2 board halves, own side at the bottom)
 constexpr int NUM_FEATURES_KB = NUM_FEATURES * KING_BUCKETS;
-constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 512, HIDDEN_STEP = 16;
+constexpr int MIN_HIDDEN = 16, MAX_HIDDEN = 1536, HIDDEN_STEP = 16;
 constexpr int BUCKETS = 8;
 constexpr int QA = 255, QB = 64, SCALE = 400;
 constexpr int EVAL_LIMIT = 20000;
@@ -50,7 +50,16 @@ struct FreeDeleter {
 template <class T> using AlignedPtr = std::unique_ptr<T[], FreeDeleter>;
 template <class T> AlignedPtr<T> aligned_array(std::size_t n);  // 64-byte aligned, zero-initialised
 
+// BT-A4 (Operation 3600): the A3 feature transformer, then pairwise products of the clamped accumulator halves (u8), an int8 layer H -> 16 per output
+// bucket, and two small float layers (dual activation 32 -> 32 -> 1). File: "BTN4", u32 hidden, u32 l1, u32 l2, SHA-256 of the payload, payload.
+constexpr int A4_L1 = 16, A4_L2 = 32;
+struct Deep {
+  AlignedPtr<std::int8_t> w1;  // [bucket][H / 4][16][4]
+  AlignedPtr<float> b1, w2, b2, w3, b3;  // [bucket][16], [bucket][32 inputs][32], [bucket][32], [bucket][32], [bucket]
+};
+
 struct Network {
+  std::unique_ptr<Deep> deep;    // set for BT-A4
   int hidden = 0;
   int arch = 1;                  // 1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768)
   int num_features = NUM_FEATURES;

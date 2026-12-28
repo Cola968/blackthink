@@ -35,6 +35,33 @@ class TestDual(unittest.TestCase):
             self.assertEqual(len({r["cluster"] for r in plan["rows"]}),len(plan["rows"]))
             a.output=str(p/"p2");self.assertEqual(x["plan_sha256"],prepare(a)["plan_sha256"])
             self.assertFalse(list((p/"p2").glob("*.btd")))
+    def test_frame_receipt_and_provenance(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d);s0={"sha":"1"*64,"report_sha":"2"*64};s1={"sha":"3"*64,"report_sha":"4"*64};s2={"sha":"5"*64,"report_sha":"6"*64}
+            og={"base_report_sha256":s0["report_sha"],"base_candidate_sha256":s0["sha"],"recovery_report_sha256":s1["report_sha"],"recovery_candidate_sha256":s1["sha"],"continuation_report_sha256":s2["report_sha"],"continuation_candidate_sha256":s2["sha"]}
+            rr={"schema":"BT_EXT_OVERNIGHT_CANDIDATES_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_license":"CC0-1.0","source_version":"SYNTHETIC","trainable_rows":0,"normalization_verified":False,"global_holdout_verified":False,"prior_tranche_reports":[],"candidate_sha256":"7"*64,"source_manifest_sha256":"8"*64,"source_candidate_sha256":"9"*64,"base_pool_sha256":s2["sha"],"prior_gate":og,"source_frame_offsets":[362414080],"source_frame_count":1,"accepted_kind":{"conservative":1},"new_candidates":1}
+            rp=p/"overnight.json";rh=write(rp,rr)
+            br={"source_version":"SYNTHETIC","overnight_report_chain":[rh],"input_sources":[s0,s1,s2,{"sha":"7"*64,"report_sha":rh,"rows":1,"kind_counts":{"overnight_conservative":1}}]}
+            bindings=overnight_bindings(br,[(str(rp),rh)])
+            b=chess.Board();b.push_uci("e2e4");x=make_row(b);del x["line"];del x["source_prefix_sha256"]
+            x.update(kind="conservative",source_frame_offset=362414080,source_interior_row_index=3,source_decoded_row_offset=500,source_snapshot_etag="6b0fc34a-54046f32a",raw_line_sha256="a"*64,frame_raw_sha256="b"*64,frame_compressed_sha256="c"*64,window_sha256="d"*64)
+            x["balanced_selection"]={"input_candidate_sha256":"7"*64,"input_candidate_row":1,"source_kind":"overnight_conservative","upstream_report_sha256":rh,"source_manifest_sha256":"8"*64}
+            check(x,"a"*64,bindings);self.assertEqual(coord(x),"frame:362414080:3")
+            row=plan_row(x,"evaluation",2,bindings)
+            r1=plan_row(make_row(chess.Board()),"calibration",1)
+            pp=p/"plan.json";ph=write(pp,{"schema":"BT_EXT_DUAL_LABEL_PLAN_V1","status":"QUARANTINE_NO_TRAINING","budgets":list(BUDGETS),"history_limitation":HISTORY,"trainable_rows":0,"source_prefix_sha256":"a"*64,"overnight_receipt_bindings":bindings,"rows":[r1,row]})
+            self.assertEqual(len(verify_plan(pp,ph)[1]),2)
+            for field,value in (("source_frame_offset",362414081),("raw_line_sha256","invalid"),("line",123),("source_snapshot_etag","bad")):
+                with self.assertRaisesRegex(ValueError,"frame provenance"):check(dict(x,**{field:value}),"a"*64,bindings)
+            with self.assertRaisesRegex(ValueError,"chain"):overnight_bindings(br,[])
+    def test_duplicate_orbit(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d);b=chess.Board("4k3/8/8/8/8/8/7P/4K3 w - - 0 1")
+            r1=plan_row(make_row(b,1),"calibration",1)
+            r2=plan_row(make_row(b.transform(chess.flip_horizontal),2),"evaluation",2)
+            self.assertNotEqual(r1["cluster"],r2["cluster"])
+            pp=p/"plan.json";ph=write(pp,{"schema":"BT_EXT_DUAL_LABEL_PLAN_V1","status":"QUARANTINE_NO_TRAINING","budgets":list(BUDGETS),"history_limitation":HISTORY,"trainable_rows":0,"source_prefix_sha256":"a"*64,"rows":[r1,r2]})
+            with self.assertRaisesRegex(ValueError,"orbit duplicate"):verify_plan(pp,ph)
     def test_complete_gated_synthetic_import(self):
         with tempfile.TemporaryDirectory() as d:
             p=pathlib.Path(d);b=chess.Board();r1=plan_row(make_row(b),"calibration",1);b.push_uci("e2e4");r2=plan_row(make_row(b,2),"evaluation",2)

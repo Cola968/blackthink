@@ -1,7 +1,7 @@
 import hashlib,json,pathlib,random,tempfile,unittest
 from types import SimpleNamespace
 import chess
-from balanced_quarantine import quota_plan,compensation,run,MIXES
+from balanced_quarantine import quota_plan,compensation,run,MIXES,symmetry_orbit,end_complexity,reliability
 from pilot import strata,position,pack,key,SOURCE
 class TestBalanced(unittest.TestCase):
     def test_quota_balanced(self):
@@ -16,6 +16,13 @@ class TestBalanced(unittest.TestCase):
         self.assertEqual(q["total"],20780)
         self.assertEqual(q["phase"],{"opening_like":3117,"mid":12468,"end":5195})
         self.assertEqual(q["stm"],{"white":10390,"black":10390})
+    def test_orbit_geometry(self):
+        b=chess.Board("4k3/8/8/8/8/8/7P/4K3 w - - 0 1")
+        self.assertNotEqual(key(pack(b,0,0)),key(pack(b.transform(chess.flip_horizontal),0,0)))
+        self.assertEqual(symmetry_orbit(b),symmetry_orbit(b.mirror()))
+        self.assertEqual(symmetry_orbit(b),symmetry_orbit(b.transform(chess.flip_horizontal)))
+        self.assertEqual(end_complexity(strata(b),0),"<10|zero")
+        self.assertLess(reliability("overnight_conservative"),reliability("deep_without_comparable_second"))
     def test_shortage(self):
         q=quota_plan({("opening_like","black"):8,("mid","black"):7,("end","white"):5},100)
         self.assertEqual(q["phase"],{"opening_like":8,"mid":7,"end":5});self.assertEqual(q["stm"],{"black":15,"white":5})
@@ -97,6 +104,24 @@ class TestBalanced(unittest.TestCase):
             self.assertFalse(triple["premium_continuation"]["target_reached"])
             self.assertEqual(triple["selected"],20)
             a.output=str(p/"triple2");self.assertEqual(triple["output_sha256"],run(a)["output_sha256"])
+            # Additional frame tranche contains a geometric reflection of premium
+            # (exact network keys distinct). Its orbit is removed, with phase audit.
+            of=p/"overnight.jsonl";orr=p/"overnight-report.json"
+            ob=chess.Board("4k3/8/8/8/8/8/7P/4K3 w - - 0 1").transform(chess.flip_horizontal)
+            ox={"kind":"conservative","source_frame_offset":362414080,"source_interior_row_index":0,"source_decoded_row_offset":1,"raw_line_sha256":"a"*64,"frame_raw_sha256":"b"*64,"frame_compressed_sha256":"c"*64,"window_sha256":"d"*64,"source_snapshot_etag":"6b0fc34a-54046f32a","fen4":position(ob),"network_key":key(pack(ob,0,0)).hex(),"strata":strata(ob),"original_cp_white":10,"projected_cp_stm":10,"selection":{"depth":35,"knodes":5000}}
+            of.write_text(json.dumps(ox)+"\n")
+            og=dict(pm["prior_gate"],continuation_report_sha256=a.premium_report_sha,continuation_candidate_sha256=pm["candidate_sha256"],continuation_rows=1,prior_rows=37)
+            om={"schema":"BT_EXT_OVERNIGHT_CANDIDATES_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_license":"CC0-1.0","source_version":"SYNTHETIC","base_pool_sha256":pm["candidate_sha256"],"trainable_rows":0,"normalization_verified":False,"global_holdout_verified":False,"prior_tranche_reports":[],"source_manifest_sha256":"e"*64,"source_candidate_sha256":"f"*64,"prior_gate":og,"source_frame_offsets":[362414080],"source_frame_count":1,"accepted_kind":{"conservative":1},"accepted_phase":{"end":1},"new_candidates":1,"reject":{},"processed_rows":1,"source_available_rows":1,"unprocessed_rows":0,"stop":"input_complete","target_reached":False,"candidate_sha256":hashlib.sha256(of.read_bytes()).hexdigest(),"prior_phase":pm["combined_phase"],"combined_phase":dict(Counter(pm["combined_phase"])+Counter({"end":1}))}
+            orr.write_text(json.dumps(om));oh=hashlib.sha256(orr.read_bytes()).hexdigest()
+            a.overnight=[(str(of),str(orr),oh)];a.symmetry_orbit=True;a.output=str(p/"frame")
+            four=run(a)
+            self.assertEqual(four["input_candidates"],38);self.assertLess(four["eligible_after_orbit"],38)
+            self.assertGreaterEqual(four["discarded_orbit_by_phase"]["end"],1)
+            self.assertTrue(four["symmetry_orbit_enabled"]);self.assertTrue(four["endgame_complexity_priority"])
+            a.output=str(p/"frame2");self.assertEqual(four["output_sha256"],run(a)["output_sha256"])
+            om["prior_tranche_reports"]=["0"*64];orr.write_text(json.dumps(om));a.overnight=[(str(of),str(orr),hashlib.sha256(orr.read_bytes()).hexdigest())];a.output=str(p/"wrongframe")
+            with self.assertRaisesRegex(ValueError,"overnight receipt identity"):run(a)
+            a.overnight=[];a.symmetry_orbit=False
             pm["prior_gate"]["recovery_report_sha256"]="0"*64;pr.write_text(json.dumps(pm));a.premium_report_sha=hashlib.sha256(pr.read_bytes()).hexdigest();a.output=str(p/"wrongpremium")
             with self.assertRaisesRegex(ValueError,"prior receipt mismatch"):run(a)
             self.assertFalse((p/"wrongpremium").exists())

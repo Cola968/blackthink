@@ -5,7 +5,7 @@ Never retries partial/failed tranches, changes existing files, or admits trainin
 """
 import argparse, datetime as dt, fcntl, hashlib, json, os, pathlib, re, shutil, signal, subprocess, sys, time
 from overnight_candidates import (validate_manifest, BASE_PHASE, TARGET, PREMIUM_CANDIDATE_SHA, PREMIUM_REPORT_SHA,
-                                  RECOVERY_REPORT_SHA, MILLION_VERSION)
+                                  RECOVERY_REPORT_SHA, MILLION_VERSION, MILLION_SOURCE, ETAG, LM, ARCHIVE)
 from quality_recovery import BASE_MILLION_CANDIDATE_SHA,BASE_MILLION_REPORT_SHA
 P=pathlib.Path
 GIB=1024**3
@@ -44,7 +44,9 @@ def failed_entries(root,path,pin,deadline):
     if not path and not pin:return {},None
     require(bool(path) and bool(pin),"paired failed ledger path/hash required")
     led,h=receipt(P(path),deadline)
-    require(h==pin and led.get("schema")=="BT_EXT_FAILED_TRANCHE_V1" and isinstance(led.get("failed"),list),"failed ledger identity")
+    require(h==pin and led.get("schema")=="BT_EXT_FAILED_ATTEMPTS_V1" and isinstance(led.get("failed"),list)
+            and led.get("source")==MILLION_SOURCE and led.get("etag")==ETAG and led.get("last_modified")==LM
+            and led.get("archive_size")==ARCHIVE and led.get("prefix_excluded")==362414080,"failed ledger identity")
     result={}
     for e in led["failed"]:
         i=e.get("tranche")
@@ -142,7 +144,7 @@ def accepted_receipt(p,frame,frame_hash,prior_phase,chain,deadline):
     require(m["combined_phase"]==combined and sha(p/"quarantine.jsonl",deadline)==m["candidate_sha256"],"accepted candidate digest or phase chain")
     require(m["remaining_by_phase"]=={p:max(0,TARGET[p]-combined[p]) for p in TARGET},"accepted target discrepancy")
     return m,h,combined
-def inspect(root,deadline,failed=None):
+def inspect(root,deadline,failed=None,failed_hash=None):
     failed=failed or {}
     frame_ids,sel_ids=IDs(root,failed)
     offsets=set();ranges=[];seeds=[];last_frame=None;fh=None;phase=dict(BASE_PHASE);chain=[];previous=[];last=None
@@ -150,6 +152,12 @@ def inspect(root,deadline,failed=None):
         fp=root/f"frame_tranche{i:02d}"
         last_frame,fh,offsets,ranges,seeds=frame_receipt(fp,deadline,fh,offsets,ranges,seeds)
         require(last_frame["seed"]==2026122900+i,"tranche seed not exact")
+        preceding={k:x for k,x in failed.items() if k<i}
+        if preceding:
+            require(last_frame.get("excluded_failed_seeds")==sorted(x["entry"]["seed"] for x in preceding.values()) and
+                    sorted(map(tuple,last_frame.get("excluded_failed_spans",[])))==sorted(r for x in preceding.values() for r in x["ranges"]),
+                    "frame failed avoidance receipt mismatch")
+            require(last_frame.get("failed_ledger_sha256")==failed_hash,"frame failed ledger SHA mismatch")
         if i in FRAME_PINS:require(fh==FRAME_PINS[i],"historical frame receipt pin mismatch")
         if i in sel_ids:
             sp=root/f"accepted_tranche{i:02d}"
@@ -220,7 +228,7 @@ def run(a):
             while count<a.max_tranches:
                 if remaining_seconds(end,wall)<=0:results["stop"]="deadline_or_wall_cap";break
                 if not safe_disk(root):results["stop"]="disk_floor";break
-                state=inspect(o,wall,failed)
+                state=inspect(o,wall,failed,failed_hash)
                 job,i=stage_plan(state);results["combined_phase"]=state["phase"]
                 if job=="done":results["stop"]="target_reached";break
                 if job=="frame":
@@ -240,7 +248,7 @@ def run(a):
                         cmd.extend(["--failed-ledger",str(P(a.failed_ledger).resolve()),"--failed-ledger-sha",failed_hash])
                     r=execute(cmd,FRAME_SECONDS,env);r.update(stage="frame",tranche=i,phase=phase,seed=seed);results["steps"].append(r);save()
                     if r["exit"]!=0 or r["timeout"]:results["stop"]="frame_failed_no_retry";break
-                    state=inspect(o,wall,failed)
+                    state=inspect(o,wall,failed,failed_hash)
                     require(stage_plan(state)==("select",i),"frame not complete")
                 if not safe_disk(root):results["stop"]="disk_floor_before_selection";break
                 if remaining_seconds(end,wall)<SELECT_SECONDS+10:results["stop"]="insufficient_selection_time";break
@@ -250,7 +258,7 @@ def run(a):
                      "--output",str(ap),"--seconds","880","--max-new",str(a.max_new),*state["previous_args"]]
                 r=execute(cmd,SELECT_SECONDS,env);r.update(stage="select",tranche=i);results["steps"].append(r);save()
                 if r["exit"]!=0 or r["timeout"]:results["stop"]="selection_failed_no_retry";break
-                state=inspect(o,wall,failed);last=state["last_accepted"];require(state["last_accepted_id"]==i,"selection not complete")
+                state=inspect(o,wall,failed,failed_hash);last=state["last_accepted"];require(state["last_accepted_id"]==i,"selection not complete")
                 count+=1;r["accepted_new"]=last["new_candidates"];r["candidate_sha256"]=last["candidate_sha256"]
                 results["combined_phase"]=state["phase"];save()
                 if choose_phase(state["phase"]) is None:results["stop"]="target_reached";break

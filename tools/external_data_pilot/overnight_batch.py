@@ -13,6 +13,8 @@ DISK_FLOOR=5*GIB
 FRAME_SECONDS=600
 SELECT_SECONDS=900
 MAX_NEW_TRANCHES=3
+FRAME_PINS={1:"1b1bd161f015e9d8179c1d799f5528af8a1fc2a5827bf9d5b24d591005aecd77",2:"490e20b508b5b704182c1690271c4a79e96ac3e865982ad393fdc5a5855b49e2"}
+ACCEPTED_PINS={1:"cdcb5d28f2068acf6f8ffd2ad1907676a3375a95fee374fbded09e596edaf1ed"}
 def require(ok,msg):
     if not ok:raise ValueError(msg)
 def now():return dt.datetime.now(dt.timezone.utc)
@@ -112,9 +114,12 @@ def inspect(root,deadline):
     for i in sorted(frame_ids):
         fp=root/f"frame_tranche{i:02d}"
         last_frame,fh,offsets,ranges,seeds=frame_receipt(fp,deadline,fh,offsets,ranges,seeds)
+        require(last_frame["seed"]==2026122900+i,"tranche seed not exact")
+        if i in FRAME_PINS:require(fh==FRAME_PINS[i],"historical frame receipt pin mismatch")
         if i in sel_ids:
             sp=root/f"accepted_tranche{i:02d}"
             last,h,phase=accepted_receipt(sp,last_frame,fh,phase,chain,deadline)
+            if i in ACCEPTED_PINS:require(h==ACCEPTED_PINS[i],"historical accepted receipt pin mismatch")
             chain.append(h);previous.extend(["--previous",str(sp/"quarantine.jsonl"),str(sp/"report.json"),h])
     j=max(frame_ids,default=0)
     return {"last_frame_id":j,"last_accepted_id":max(sel_ids,default=0),"frame":last_frame,"frame_hash":fh,
@@ -142,6 +147,7 @@ def execute(cmd,timeout,env):
             "exit":rc,"timeout":timedout}
 def run(a):
     end=date(a.deadline);t0=time.monotonic();wall=t0+a.wall_seconds
+    require(a.confirmed_idle,"root must independently verify all existing frame/selector jobs terminal before acquiring batch")
     require(1<=a.max_tranches<=MAX_NEW_TRANCHES and 10<=a.wall_seconds<=6000 and
             1<=a.windows<=12 and 1<=a.max_candidates<=400000 and 1<=a.max_new<=100000 and
             1<=a.minimum_yield<=100000,"controller hard limits")
@@ -214,6 +220,7 @@ def run(a):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--work-root",required=True);p.add_argument("--code-dir",default=str(P(__file__).resolve().parent))
+    p.add_argument("--confirmed-idle",action="store_true",required=True,help="root verified no existing sampler/selector job active")
     p.add_argument("--pythonpath");p.add_argument("--deadline",required=True);p.add_argument("--receipt",required=True)
     p.add_argument("--wall-seconds",type=int,default=5000);p.add_argument("--max-tranches",type=int,default=3)
     p.add_argument("--windows",type=int,default=4);p.add_argument("--max-candidates",type=int,default=400000)

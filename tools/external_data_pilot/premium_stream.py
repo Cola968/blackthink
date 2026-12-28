@@ -104,25 +104,30 @@ class BoundedHTTP(io.RawIOBase):
         check_time(self.deadline)
         n=min(len(b),self.cap-self.received,65536)
         if n<=0:return 0
-        data=self.resp.raw.read(n,decode_content=False)
+        data=self.resp.read(n)
         if len(data)>n:raise ValueError("compressed_cap")
         b[:len(data)]=data;self.received+=len(data);self.sha.update(data)
         return len(data)
 def open_http(cap,deadline):
-    import requests
+    import urllib.request
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self,req,fp,code,msg,headers,newurl):return None
     check_time(deadline)
-    r=requests.get(MILLION_SOURCE,headers={"Range":f"bytes=0-{cap-1}","Accept-Encoding":"identity","If-Range":'"'+ETAG+'"'},stream=True,allow_redirects=False,timeout=(8,8))
+    req=urllib.request.Request(MILLION_SOURCE,headers={"Range":f"bytes=0-{cap-1}","Accept-Encoding":"identity","If-Range":'"'+ETAG+'"'},method="GET")
+    r=urllib.request.build_opener(NoRedirect()).open(req,timeout=8)
     try:
-        if r.status_code!=206:raise ValueError("exact_HTTP_206_required")
+        if r.status!=206:raise ValueError("exact_HTTP_206_required")
         cr=r.headers.get("Content-Range","")
         m=re.fullmatch(r"bytes 0-(\d+)/(\d+)",cr)
         if not m or int(m.group(1))+1!=cap or int(m.group(2))<cap:raise ValueError("HTTP_range_mismatch")
-        if int(r.headers.get("Content-Length","-1"))!=cap:raise ValueError("HTTP_length_mismatch")
+        length=r.headers.get("Content-Length")
+        if length is not None and (not length.isdecimal() or int(length)!=cap):raise ValueError("HTTP_length_mismatch")
         etag=r.headers.get("ETag","")
         date=r.headers.get("Last-Modified","")
         if etag.strip('"')!=ETAG or parsedate_to_datetime(date).date().isoformat()!=DATE:raise ValueError("HTTP_snapshot_mismatch")
         if r.headers.get("Content-Encoding","identity").lower()!="identity":raise ValueError("HTTP_encoding_mismatch")
-        return r,{"url":MILLION_SOURCE,"etag":etag,"last_modified":date,"content_range":cr,"content_length":cap}
+        return r,{"url":MILLION_SOURCE,"etag":etag,"last_modified":date,"content_range":cr,
+                  "content_length":None if length is None else int(length),"application_read_cap":cap}
     except BaseException:r.close();raise
 def lines(stream,decoded_cap,state,deadline):
     buf=bytearray();offset=0

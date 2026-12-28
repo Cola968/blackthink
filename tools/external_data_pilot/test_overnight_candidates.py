@@ -22,7 +22,7 @@ def manifest(count):
             "last_modified":LM,"archive_size":ARCHIVE,"protected_exclusions_clear":False,"legal_moves_verified":False,
             "candidate_sha256":"d"*64,"candidate_bytes":10000,"prefix_excluded":362414080,"candidate_rows":count,"decoded_bytes":10000,"range_bytes":5000,
             "used_frame_offsets":[OFFSET],"windows":[{"start":START,"end":START+4999,"range_bytes":5000,"sha256":"c"*64,
-            "frames":[{"source_offset":100,"compressed_bytes":4000,"decoded_bytes":10000,
+            "frames":[{"source_offset":OFFSET,"compressed_bytes":4000,"decoded_bytes":10000,
             "frame_compressed_sha256":"b"*64,"frame_raw_sha256":"a"*64,"interior_rows":10,"candidate_rows":count}]}]}
 class TestOvernight(unittest.TestCase):
     def test_bad_manifest_no_provenance(self):

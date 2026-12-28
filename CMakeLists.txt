@@ -101,3 +101,6 @@ endif()
 
 
 
+
+add_executable(test_audit_findings tests/test_audit_findings.cpp)
+target_link_libraries(test_audit_findings bt_core)

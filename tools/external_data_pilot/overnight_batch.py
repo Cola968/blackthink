@@ -175,6 +175,16 @@ def stage_plan(state):
     if state["last_frame_id"]!=state["last_accepted_id"]:return "select",state["last_frame_id"]
     if choose_phase(state["phase"]) is None:return "done",state["last_frame_id"]
     return "frame",state.get("last_attempted_id",state["last_frame_id"])+1
+def sampler_flags(code_text,label_prefilter=None,failed_ledger=None,failed_hash=None):
+    flags=[]
+    if label_prefilter is not None:
+        require(label_prefilter in ("none","necessary"),"invalid sampler label prefilter")
+        require("--label-prefilter" in code_text,"sampler label-prefilter support missing")
+        flags.extend(["--label-prefilter",label_prefilter])
+    if failed_ledger is not None:
+        require(bool(failed_hash) and "--failed-ledger-sha" in code_text,"sampler failed-ledger avoidance support missing")
+        flags.extend(["--failed-ledger",str(P(failed_ledger).resolve()),"--failed-ledger-sha",failed_hash])
+    return flags
 def remaining_seconds(end,wall):
     return min((end-now()).total_seconds(),wall-time.monotonic())
 def safe_disk(root):
@@ -241,12 +251,9 @@ def run(a):
                     cmd=[sys.executable,str(code/"overnight_frames.py"),"--fetch-bounded-public-ranges","--seed",str(seed),
                          "--windows",str(a.windows),"--phase-target",phase,"--max-candidates",str(a.max_candidates),"--output-dir",str(fp)]
                     if state["last_frame_id"]:cmd.extend(["--resume-receipt",str(o/f"frame_tranche{state['last_frame_id']:02d}"/"receipt.json")])
-                    if failed:
-                        # Fail closed until sampler implements the exact verified avoidance protocol.
-                        require("--failed-ledger-sha" in (code/"overnight_frames.py").read_text(encoding="utf-8"),
-                                "sampler failed-ledger avoidance support missing")
-                        cmd.extend(["--failed-ledger",str(P(a.failed_ledger).resolve()),"--failed-ledger-sha",failed_hash])
-                    r=execute(cmd,FRAME_SECONDS,env);r.update(stage="frame",tranche=i,phase=phase,seed=seed);results["steps"].append(r);save()
+                    cmd.extend(sampler_flags((code/"overnight_frames.py").read_text(encoding="utf-8"),
+                                             a.label_prefilter,a.failed_ledger if failed else None,failed_hash))
+                    r=execute(cmd,FRAME_SECONDS,env);r.update(stage="frame",tranche=i,phase=phase,seed=seed,label_prefilter=a.label_prefilter);results["steps"].append(r);save()
                     if r["exit"]!=0 or r["timeout"]:results["stop"]="frame_failed_no_retry";break
                     state=inspect(o,wall,failed,failed_hash)
                     require(stage_plan(state)==("select",i),"frame not complete")
@@ -276,6 +283,8 @@ def main():
     p.add_argument("--work-root",required=True);p.add_argument("--code-dir",default=str(P(__file__).resolve().parent))
     p.add_argument("--confirmed-idle",action="store_true",required=True,help="root verified no existing sampler/selector job active")
     p.add_argument("--failed-ledger");p.add_argument("--failed-ledger-sha")
+    p.add_argument("--label-prefilter",choices=("none","necessary"),default=None,
+                   help="explicit optional sampler label prefilter; omitted keeps sampler default")
     p.add_argument("--pythonpath");p.add_argument("--deadline",required=True);p.add_argument("--receipt",required=True)
     p.add_argument("--wall-seconds",type=int,default=5000);p.add_argument("--max-tranches",type=int,default=3)
     p.add_argument("--windows",type=int,default=4);p.add_argument("--max-candidates",type=int,default=400000)

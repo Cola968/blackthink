@@ -1,0 +1,447 @@
+{
+  "baseline_40_35_25": {
+    "elapsed_s": 23.792,
+    "global_holdout_verified": false,
+    "history_known": false,
+    "input_candidate_sha256": "5897d4a0dedfeb3d39638e818ffcc3a6fdf36a160bea2df69662cd12eca89b30",
+    "input_candidates": 129641,
+    "input_compensation_proxy": {
+      "0": 101094,
+      "1": 28547
+    },
+    "input_diversity": {
+      "cluster": 63607,
+      "material": 4182,
+      "pawn": 54853
+    },
+    "input_strata": {
+      "abs_cp_band": {
+        "<100": 27798,
+        "<200": 10386,
+        "<400": 6690,
+        "<50": 81844,
+        "<600": 2916,
+        ">=600": 7
+      },
+      "cp_sign": {
+        "negative": 34944,
+        "positive": 74955,
+        "zero": 19742
+      },
+      "depth_band": {
+        "<26": 14615,
+        "<30": 30458,
+        "<40": 59755,
+        ">=40": 24813
+      },
+      "knodes_band": {
+        "<1000": 324,
+        "<200": 1,
+        "<500": 5,
+        "<5000": 5503,
+        ">=5000": 123808
+      },
+      "material_value_band": {
+        "<10": 3635,
+        "<20": 2711,
+        "<40": 4886,
+        "<60": 13080,
+        ">=60": 105329
+      },
+      "phase": {
+        "end": 8349,
+        "mid": 12468,
+        "opening_like": 108824
+      },
+      "phase_units_band": {
+        "<18": 12468,
+        "<24": 47457,
+        "<8": 8349,
+        ">=24": 61367
+      },
+      "piece_count_band": {
+        "<13": 1777,
+        "<21": 7554,
+        "<29": 47843,
+        "<9": 4507,
+        ">=29": 67960
+      },
+      "stm": {
+        "black": 63851,
+        "white": 65790
+      }
+    },
+    "max_40_35_25_without_output_cap": {
+      "phase": {
+        "end": 8345,
+        "mid": 11683,
+        "opening_like": 13352
+      },
+      "stm": {
+        "black": 16690,
+        "white": 16690
+      },
+      "stratum": {
+        "end": {
+          "black": 4058,
+          "white": 4287
+        },
+        "mid": {
+          "black": 5842,
+          "white": 5841
+        },
+        "opening_like": {
+          "black": 6790,
+          "white": 6562
+        }
+      },
+      "total": 33380
+    },
+    "normalization_verified": false,
+    "output_cap": 100000,
+    "output_compensation_proxy": {
+      "0": 21924,
+      "1": 11456
+    },
+    "output_diversity": {
+      "cluster": 22578,
+      "material": 3800,
+      "pawn": 20049
+    },
+    "output_sha256": "f4ba33b92430a3ddd8fc667362003f04f508ac374707ea03a9257f37ee01df28",
+    "output_strata": {
+      "abs_cp_band": {
+        "<100": 6089,
+        "<200": 3875,
+        "<400": 3988,
+        "<50": 16505,
+        "<600": 2916,
+        ">=600": 7
+      },
+      "cp_sign": {
+        "negative": 7959,
+        "positive": 16665,
+        "zero": 8756
+      },
+      "depth_band": {
+        "<26": 2328,
+        "<30": 4251,
+        "<40": 12371,
+        ">=40": 14430
+      },
+      "knodes_band": {
+        "<1000": 167,
+        "<200": 1,
+        "<500": 2,
+        "<5000": 1802,
+        ">=5000": 31408
+      },
+      "material_value_band": {
+        "<10": 3632,
+        "<20": 2710,
+        "<40": 4762,
+        "<60": 9675,
+        ">=60": 12601
+      },
+      "phase": {
+        "end": 8345,
+        "mid": 11683,
+        "opening_like": 13352
+      },
+      "phase_units_band": {
+        "<18": 11683,
+        "<24": 6616,
+        "<8": 8345,
+        ">=24": 6736
+      },
+      "piece_count_band": {
+        "<13": 1772,
+        "<21": 6990,
+        "<29": 12591,
+        "<9": 4503,
+        ">=29": 7524
+      },
+      "stm": {
+        "black": 16690,
+        "white": 16690
+      }
+    },
+    "quota_plan": {
+      "phase": {
+        "end": 8345,
+        "mid": 11683,
+        "opening_like": 13352
+      },
+      "stm": {
+        "black": 16690,
+        "white": 16690
+      },
+      "stratum": {
+        "end": {
+          "black": 4058,
+          "white": 4287
+        },
+        "mid": {
+          "black": 5842,
+          "white": 5841
+        },
+        "opening_like": {
+          "black": 6790,
+          "white": 6562
+        }
+      },
+      "total": 33380
+    },
+    "schema": "BT_EXT_BALANCED_QUARANTINE_V1",
+    "selected": 33380,
+    "selection": "exact phase/feasible STM; round robin absCP+comp bins, distinct clusters first per bin, then depth+knodes; deterministic tie by SHA256 network key",
+    "source_locator": "https://database.lichess.org/lichess_db_eval.jsonl.zst; sequential decoded 1000000 rows from 87427025 compressed bytes",
+    "source_prefix_sha256": "541d29a6b90e969f85d31608eb82ef3676fea020a50893b3472e40af4bd8ca9a",
+    "source_url": "https://database.lichess.org/#evals",
+    "source_version": "HTTP Last-Modified 2026-12-02; ETag 6b0fc34a-54046f32a",
+    "status": "QUARANTINE_NO_TRAINING",
+    "synthetic_test": false,
+    "trainable_rows": 0,
+    "upstream_report_sha256": "7d66a9818bf5d9ecc7c2055b3839284b6552fddd3f7a462a5bee35871282eeb5"
+  },
+  "phase3_15_60_25": {
+    "elapsed_s": 21.075,
+    "global_holdout_verified": false,
+    "history_known": false,
+    "input_candidate_sha256": "5897d4a0dedfeb3d39638e818ffcc3a6fdf36a160bea2df69662cd12eca89b30",
+    "input_candidates": 129641,
+    "input_compensation_proxy": {
+      "0": 101094,
+      "1": 28547
+    },
+    "input_diversity": {
+      "cluster": 63607,
+      "material": 4182,
+      "pawn": 54853
+    },
+    "input_strata": {
+      "abs_cp_band": {
+        "<100": 27798,
+        "<200": 10386,
+        "<400": 6690,
+        "<50": 81844,
+        "<600": 2916,
+        ">=600": 7
+      },
+      "cp_sign": {
+        "negative": 34944,
+        "positive": 74955,
+        "zero": 19742
+      },
+      "depth_band": {
+        "<26": 14615,
+        "<30": 30458,
+        "<40": 59755,
+        ">=40": 24813
+      },
+      "knodes_band": {
+        "<1000": 324,
+        "<200": 1,
+        "<500": 5,
+        "<5000": 5503,
+        ">=5000": 123808
+      },
+      "material_value_band": {
+        "<10": 3635,
+        "<20": 2711,
+        "<40": 4886,
+        "<60": 13080,
+        ">=60": 105329
+      },
+      "phase": {
+        "end": 8349,
+        "mid": 12468,
+        "opening_like": 108824
+      },
+      "phase_units_band": {
+        "<18": 12468,
+        "<24": 47457,
+        "<8": 8349,
+        ">=24": 61367
+      },
+      "piece_count_band": {
+        "<13": 1777,
+        "<21": 7554,
+        "<29": 47843,
+        "<9": 4507,
+        ">=29": 67960
+      },
+      "stm": {
+        "black": 63851,
+        "white": 65790
+      }
+    },
+    "max_40_35_25_without_output_cap": {
+      "phase": {
+        "end": 8345,
+        "mid": 11683,
+        "opening_like": 13352
+      },
+      "stm": {
+        "black": 16690,
+        "white": 16690
+      },
+      "stratum": {
+        "end": {
+          "black": 4058,
+          "white": 4287
+        },
+        "mid": {
+          "black": 5842,
+          "white": 5841
+        },
+        "opening_like": {
+          "black": 6790,
+          "white": 6562
+        }
+      },
+      "total": 33380
+    },
+    "max_mix_without_output_cap": {
+      "phase": {
+        "end": 5195,
+        "mid": 12468,
+        "opening_like": 3117
+      },
+      "stm": {
+        "black": 10390,
+        "white": 10390
+      },
+      "stratum": {
+        "end": {
+          "black": 2598,
+          "white": 2597
+        },
+        "mid": {
+          "black": 6170,
+          "white": 6298
+        },
+        "opening_like": {
+          "black": 1622,
+          "white": 1495
+        }
+      },
+      "total": 20780
+    },
+    "normalization_verified": false,
+    "output_cap": 100000,
+    "output_compensation_proxy": {
+      "0": 14737,
+      "1": 6043
+    },
+    "output_diversity": {
+      "cluster": 14437,
+      "material": 3207,
+      "pawn": 13015
+    },
+    "output_sha256": "59faa4b2ae3bc2f5f498a7150d4650eae0b651581eaa1248446841eb387aa4d1",
+    "output_strata": {
+      "abs_cp_band": {
+        "<100": 3035,
+        "<200": 2348,
+        "<400": 2461,
+        "<50": 11086,
+        "<600": 1843,
+        ">=600": 7
+      },
+      "cp_sign": {
+        "negative": 5255,
+        "positive": 10091,
+        "zero": 5434
+      },
+      "depth_band": {
+        "<26": 2007,
+        "<30": 3636,
+        "<40": 7490,
+        ">=40": 7647
+      },
+      "knodes_band": {
+        "<1000": 106,
+        "<200": 1,
+        "<500": 1,
+        "<5000": 1317,
+        ">=5000": 19355
+      },
+      "material_value_band": {
+        "<10": 1899,
+        "<20": 1769,
+        "<40": 4410,
+        "<60": 9644,
+        ">=60": 3058
+      },
+      "phase": {
+        "end": 5195,
+        "mid": 12468,
+        "opening_like": 3117
+      },
+      "phase_units_band": {
+        "<18": 12468,
+        "<24": 1353,
+        "<8": 5195,
+        ">=24": 1764
+      },
+      "piece_count_band": {
+        "<13": 1214,
+        "<21": 6556,
+        "<29": 8561,
+        "<9": 2391,
+        ">=29": 2058
+      },
+      "stm": {
+        "black": 10390,
+        "white": 10390
+      }
+    },
+    "phase_mix_percent": [
+      15,
+      60,
+      25
+    ],
+    "quota_plan": {
+      "phase": {
+        "end": 5195,
+        "mid": 12468,
+        "opening_like": 3117
+      },
+      "stm": {
+        "black": 10390,
+        "white": 10390
+      },
+      "stratum": {
+        "end": {
+          "black": 2598,
+          "white": 2597
+        },
+        "mid": {
+          "black": 6170,
+          "white": 6298
+        },
+        "opening_like": {
+          "black": 1622,
+          "white": 1495
+        }
+      },
+      "total": 20780
+    },
+    "schema": "BT_EXT_BALANCED_QUARANTINE_V1",
+    "selected": 20780,
+    "selection": "exact phase/feasible STM; round robin absCP+comp bins, distinct clusters first per bin, then depth+knodes; deterministic tie by SHA256 network key",
+    "source_locator": "https://database.lichess.org/lichess_db_eval.jsonl.zst; sequential decoded 1000000 rows from 87427025 compressed bytes",
+    "source_prefix_sha256": "541d29a6b90e969f85d31608eb82ef3676fea020a50893b3472e40af4bd8ca9a",
+    "source_url": "https://database.lichess.org/#evals",
+    "source_version": "HTTP Last-Modified 2026-12-02; ETag 6b0fc34a-54046f32a",
+    "status": "QUARANTINE_NO_TRAINING",
+    "synthetic_test": false,
+    "trainable_rows": 0,
+    "upstream_report_sha256": "7d66a9818bf5d9ecc7c2055b3839284b6552fddd3f7a462a5bee35871282eeb5"
+  },
+  "test_results": {
+    "baseline": 5,
+    "phase3": 6
+  }
+}

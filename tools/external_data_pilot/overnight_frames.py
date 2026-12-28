@@ -9,6 +9,7 @@ import io
 import json
 from pathlib import Path
 import random
+import re
 import signal
 import struct
 import time
@@ -175,7 +176,25 @@ def decode(compressed, remaining):
     return raw
 
 
-def interior_rows(raw):
+def isolated_castling_reason(row):
+    """Recognize only rook-file castling notation unsupported by orthodox policy."""
+    if not isinstance(row,dict) or not isinstance(row.get("fen"),str):
+        return None
+    parts=row["fen"].split()
+    if len(parts)!=4:
+        return None
+    rights=parts[2]
+    if not re.fullmatch(r"[KQkqA-Ha-h]+",rights) or not re.search(r"[A-Ha-h]",rights):
+        return None
+    # This surrogate is for validating the rest of the syntax/schema only.
+    # It must never enter a candidate or change the retained original bytes.
+    surrogate=dict(row)
+    surrogate["fen"]=" ".join((parts[0],parts[1],"-",parts[3]))
+    d.validate_row(surrogate)
+    return "unsupported_castling_rights"
+
+
+def interior_rows(raw, reject=None):
     """First and last fragments dropped; interior rows retain exact byte offset."""
     file=io.BytesIO(raw)
     file.readline() # always drop first line; frame may begin mid-record
@@ -187,8 +206,15 @@ def interior_rows(raw):
             break
         payload=line[:-1]
         try:
-            row=d.validate_row(json.loads(payload))
+            row=json.loads(payload)
             raw_json=payload.decode("utf-8")
+            why=isolated_castling_reason(row)
+            if why is not None:
+                d.require(reject is not None, "unsupported castling rights")
+                reject(index,byte_offset,payload,why)
+                index+=1
+                continue
+            row=d.validate_row(row)
         except (ValueError,TypeError) as exc:
             raise d.VerificationError(f"invalid interior row {index} at byte {byte_offset}") from exc
         yield index,byte_offset,payload,raw_json,row
@@ -207,10 +233,11 @@ class CandidateWriter:
     def __init__(self,file,max_count):
         self.file=file;self.max_count=max_count;self.count=0;self.size=0
         self.digest=hashlib.sha256();self.truncated=False
+        self.extra_bytes=0
 
     def append(self,row):
         line=(json.dumps(row,separators=(",",":"),sort_keys=True,ensure_ascii=False)+"\n").encode("utf-8")
-        if self.count>=self.max_count or self.size+len(line)>MAX_OUTPUT:
+        if self.count>=self.max_count or self.size+self.extra_bytes+len(line)>MAX_OUTPUT:
             self.truncated=True
             return False
         self.file.write(line)
@@ -220,7 +247,7 @@ class CandidateWriter:
 
 def load_prior(path,seed):
     if path is None:
-        return set(),[],None,[]
+        return set(),[],None,[],[],[]
     # Only a completed stage can supply a prior offset ledger.
     receipt_path=Path(path)
     d.require(receipt_path.stat().st_size<=4*1024**2,"prior manifest cap")
@@ -255,7 +282,54 @@ def load_prior(path,seed):
     d.require(len(used)==len(set(used)) and
               all(used[i][1]<used[i+1][0] for i in range(len(used)-1))
               and all(p in used for p in actual), "prior range ledger overlap or omissions")
-    return set(offsets),seeds,d.sha(raw),used
+    failed_spans=obj.get("excluded_failed_spans",[])
+    failed_seeds=obj.get("excluded_failed_seeds",[])
+    d.require(isinstance(failed_seeds,list) and all(type(x) is int and 0<=x<2**64 for x in failed_seeds)
+              and len(failed_seeds)==len(set(failed_seeds)) and seed not in failed_seeds,
+              "prior failed seed ledger mismatch")
+    failed_spans=validate_failed_spans(failed_spans)
+    return set(offsets),seeds,d.sha(raw),used,failed_seeds,failed_spans
+
+
+def validate_failed_spans(spans):
+    d.require(isinstance(spans,list) and
+              all(isinstance(p,(list,tuple)) and len(p)==2 and
+                  type(p[0]) is int and type(p[1]) is int and
+                  PREFIX_EXCLUDED<=p[0]<=p[1]<d.TOTAL and p[1]-p[0]+1<=WINDOW_BYTES
+                  for p in spans), "invalid failed spans")
+    return sorted(set(tuple(p) for p in spans))
+
+
+def load_failed_ledger(path,pin,seed):
+    if path is None:
+        d.require(pin is None,"failed ledger digest without path")
+        return [],[],None
+    d.require(isinstance(pin,str) and re.fullmatch("[a-f0-9]{64}",pin),"failed ledger exact SHA required")
+    p=Path(path)
+    d.require(p.stat().st_size<=4*1024**2,"failed ledger cap")
+    with p.open("rb") as f:
+        raw=f.read(4*1024**2+1)
+    d.require(len(raw)<=4*1024**2 and d.sha(raw)==pin,"failed ledger digest/size mismatch")
+    obj=json.loads(raw)
+    d.require(obj.get("schema")=="BT_EXT_FAILED_ATTEMPTS_V1" and obj.get("source")==d.URL and
+              obj.get("etag")==d.ETAG and obj.get("last_modified")==d.LAST_MODIFIED and
+              obj.get("archive_size")==d.TOTAL and obj.get("prefix_excluded")==PREFIX_EXCLUDED,
+              "failed ledger source identity")
+    rows=obj.get("failed")
+    d.require(isinstance(rows,list) and len(rows)<=256,"failed ledger entry cap")
+    seeds=[];spans=[]
+    for row in rows:
+        d.require(isinstance(row,dict) and type(row.get("seed")) is int and 0<=row["seed"]<2**64
+                  and row["seed"]!=seed and row.get("admitted")==0 and type(row.get("admitted")) is int
+                  and isinstance(row.get("reason"),str) and bool(row["reason"]), "failed entry identity")
+        plan=row.get("attempted_plan")
+        d.require(isinstance(plan,list) and 1<=len(plan)<=MAX_WINDOWS and
+                  all(isinstance(w,dict) and type(w.get("start")) is int and type(w.get("end")) is int for w in plan),
+                  "failed attempted plan malformed")
+        seeds.append(row["seed"])
+        spans.extend(validate_failed_spans([(w["start"],w["end"]) for w in plan]))
+    d.require(len(seeds)==len(set(seeds)),"duplicate failed seed")
+    return seeds,validate_failed_spans(spans),pin
 
 
 def run(args):
@@ -265,17 +339,25 @@ def run(args):
               "candidate count cap")
     phase_selected("middle",args.phase_target) # validate before I/O
     d.require(args.label_prefilter in ("none","necessary"), "invalid label prefilter")
-    seen,previous_seeds,prior_hash,prior_ranges=load_prior(args.resume_receipt,args.seed)
-    plan=plans(args.seed,args.windows,prior_ranges)
+    seen,previous_seeds,prior_hash,prior_ranges,old_failed_seeds,old_failed_ranges=load_prior(args.resume_receipt,args.seed)
+    failed_seeds,failed_ranges,failed_hash=load_failed_ledger(args.failed_ledger,args.failed_ledger_sha,args.seed)
+    failed_seeds=sorted(set(old_failed_seeds+failed_seeds))
+    d.require(not set(failed_seeds).intersection(previous_seeds),"failed seed conflicts with completed stage")
+    failed_ranges=sorted(set(old_failed_ranges+failed_ranges))
+    plan=plans(args.seed,args.windows,prior_ranges+failed_ranges)
     d.require(bool(plan), "all requested strata exhausted")
     previous_count=len(seen)
     d.require(not args.output_dir.exists(),"output directory exists")
     args.output_dir.mkdir(parents=False,exist_ok=False)
     partial=args.output_dir/"candidates.jsonl.partial"
+    reject_partial=args.output_dir/"isolated_rejections.jsonl.partial"
     started=time.monotonic()
     receipt={"status":STATUS,"source":d.URL,"etag":d.ETAG,"last_modified":d.LAST_MODIFIED,
              "archive_size":d.TOTAL,"prefix_excluded":PREFIX_EXCLUDED,"seed":args.seed,
              "used_seeds":previous_seeds+[args.seed],"prior_receipt_sha256":prior_hash,
+             "excluded_failed_seeds":failed_seeds,"excluded_failed_spans":failed_ranges,
+             "failed_ledger_sha256":failed_hash,"attempted_plan":[],"isolated_rejections":0,
+             "isolated_rejection_reasons":{},
              "prior_offset_count":previous_count,"prior_range_count":len(prior_ranges),
              "phase_target":args.phase_target,"label_prefilter":args.label_prefilter,
              "prefilter_rejections":{},"prefilter_retained":0,
@@ -294,17 +376,20 @@ def run(args):
     previous_handler=signal.signal(signal.SIGALRM,deadline)
     signal.setitimer(signal.ITIMER_REAL,MAX_SECONDS)
     try:
-        with partial.open("xb") as file:
+        with partial.open("xb") as file,reject_partial.open("xb") as rejected_file:
             writer=CandidateWriter(file,args.max_candidates)
+            rejected_hash=hashlib.sha256()
             for start,end in plan:
                 d.require(receipt["range_bytes"]+end-start+1<=MAX_TOTAL_RANGE,"aggregate download cap")
+                receipt["attempted_plan"].append({"start":start,"end":end})
                 data=fetch_window(start,end)
                 receipt["range_bytes"]+=len(data)
                 h=d.sha(data)
-                frames,incomplete=complete_frames(data)
                 w={"start":start,"end":end,"range_bytes":len(data),"sha256":h,
-                   "frames":[],"incomplete_headers":incomplete,"duplicate_offsets":0}
+                   "frames":[],"incomplete_headers":0,"duplicate_offsets":0}
                 receipt["windows"].append(w)
+                frames,incomplete=complete_frames(data)
+                w["incomplete_headers"]=incomplete
                 window_raw=0
                 for off,compressed,next_size in frames:
                     abs_offset=start+off
@@ -324,8 +409,23 @@ def run(args):
                        "interior_rows":0,"candidate_rows":0,"eligible_phase_rows":0,
                        "eligible_raw_counts":{"opening_like":0,"middle":0,"end":0},
                        "prefilter_rejections":{},"prefilter_retained":0,
-                       "written_counts":{"middle":0,"end":0}}
-                    for i,b,p,j,row in interior_rows(raw):
+                       "isolated_rejections":0,"isolated_rejection_reasons":{},
+                       "written_counts":{"middle":0,"end":0},"scan_complete":False}
+                    w["frames"].append(f)
+                    def isolate(i,b,p,reason):
+                        log={"source_offset":abs_offset,"interior_row_index":i,"decoded_row_offset":b,
+                             "row_sha256":d.sha(p),"frame_raw_sha256":raw_hash,
+                             "frame_compressed_sha256":comp_hash,"window_sha256":h,"reason":reason}
+                        line=(json.dumps(log,separators=(",",":"),sort_keys=True)+"\n").encode()
+                        d.require(writer.extra_bytes+len(line)<=4*1024**2 and
+                                  writer.size+writer.extra_bytes+len(line)<=MAX_OUTPUT,"isolated rejection audit cap")
+                        rejected_file.write(line);rejected_hash.update(line);writer.extra_bytes+=len(line)
+                        f["interior_rows"]+=1
+                        for stats in (f,receipt):
+                            stats["isolated_rejections"]+=1
+                            c=stats["isolated_rejection_reasons"]
+                            c[reason]=c.get(reason,0)+1
+                    for i,b,p,j,row in interior_rows(raw,isolate):
                         f["interior_rows"]+=1
                         ph=d.phase(row["fen"])
                         f["eligible_raw_counts"][ph]+=1
@@ -343,7 +443,8 @@ def run(args):
                                 f["candidate_rows"]+=1
                                 f["written_counts"][ph]+=1
                                 receipt["written_counts"][ph]+=1
-                    seen.add(abs_offset);w["frames"].append(f)
+                    f["scan_complete"]=True
+                    seen.add(abs_offset)
                     del raw
                     if writer.truncated or writer.count>=writer.max_count:
                         receipt["termination"]="candidate_output_cap"
@@ -355,6 +456,8 @@ def run(args):
             receipt["candidate_bytes"]=writer.size
             receipt["candidate_sha256"]=writer.digest.hexdigest()
             receipt["candidate_truncated"]=writer.truncated
+            receipt["isolated_rejection_bytes"]=writer.extra_bytes
+            receipt["isolated_rejection_sha256"]=rejected_hash.hexdigest()
         d.require(any(w["frames"] for w in receipt["windows"]),"no new verified complete frame")
         receipt["used_frame_offsets"]=sorted(seen)
         receipt["used_range_spans"]=sorted(prior_ranges+[(w["start"],w["end"]) for w in receipt["windows"]])
@@ -363,8 +466,22 @@ def run(args):
                   "time/decoded aggregate cap")
         # No completed receipt if any frame validation or fetch failed.
         partial.rename(args.output_dir/"candidates.jsonl")
+        reject_partial.rename(args.output_dir/"isolated_rejections.jsonl")
         with (args.output_dir/"receipt.json").open("x",encoding="utf-8") as file:
             json.dump(receipt,file,indent=2);file.write("\n")
+    except Exception as exc:
+        # Distinct failed attempt receipt, not a completed source manifest.
+        signal.setitimer(signal.ITIMER_REAL,0)
+        failure={**receipt,"status":"FAILED_NO_ADMISSION","admitted":0,
+                 "reason":str(exc),"error_type":type(exc).__name__,
+                 "cause":str(exc.__cause__) if exc.__cause__ is not None else None,
+                 "duration_seconds":time.monotonic()-started}
+        if "writer" in locals():
+            failure.update(partial_sha256=writer.digest.hexdigest(),partial_rows=writer.count,
+                           partial_bytes=writer.size)
+        with (args.output_dir/"failure.json").open("x",encoding="utf-8") as file:
+            json.dump(failure,file,indent=2);file.write("\n")
+        raise
     finally:
         signal.setitimer(signal.ITIMER_REAL,0)
         signal.signal(signal.SIGALRM,previous_handler)
@@ -381,6 +498,8 @@ def main():
     parser.add_argument("--max-candidates",type=int,default=250_000)
     parser.add_argument("--output-dir",type=Path,required=True)
     parser.add_argument("--resume-receipt",type=Path,help="prior successful stage receipt (new seed required)")
+    parser.add_argument("--failed-ledger",type=Path,help="separate failed/no-admission range exclusion ledger")
+    parser.add_argument("--failed-ledger-sha",help="exact SHA256 of failed ledger")
     args=parser.parse_args()
     run(args)
 

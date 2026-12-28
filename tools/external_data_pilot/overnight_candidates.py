@@ -25,16 +25,17 @@ def hexsha(x):return isinstance(x,str) and re.fullmatch(r"[a-f0-9]{64}",x) is no
 def num(x,lo,hi):return type(x) is int and lo<=x<=hi
 def validate_manifest(m):
     if (m.get("status")!="RESEARCH_ONLY_NOT_TRAINING_ADMISSION" or m.get("source")!=MILLION_SOURCE or
-        m.get("etag")!=ETAG or m.get("last_modified")!=LM or m.get("archive_size")!=ARCHIVE or
+        m.get("etag")!=ETAG or m.get("last_modified")!=LM or m.get("archive_size")!=ARCHIVE or m.get("prefix_excluded")!=362414080 or
+        not num(m.get("candidate_bytes"),0,MAX_INPUT) or
         m.get("protected_exclusions_clear") is not False or m.get("legal_moves_verified") is not False or
         not hexsha(m.get("candidate_sha256")) or not num(m.get("candidate_rows"),0,MAX_ROWS)):
         raise ValueError("source_manifest_identity")
     frames={};decoded=compressed=expected=0
     windows=m.get("windows")
-    if not isinstance(windows,list) or len(windows)>48:raise ValueError("source_windows")
+    if not isinstance(windows,list) or len(windows)>12:raise ValueError("source_windows")
     for w in windows:
         start,end=w["start"],w["end"]
-        if not num(start,0,ARCHIVE-1) or not num(end,start,ARCHIVE-1) or end-start+1!=w["range_bytes"] or not hexsha(w["sha256"]):
+        if not num(start,362414080,ARCHIVE-1) or not num(end,start,ARCHIVE-1) or end-start+1!=w["range_bytes"] or w["range_bytes"]>12*MIB or not hexsha(w["sha256"]):
             raise ValueError("source_window_range")
         compressed+=w["range_bytes"]
         for f in w["frames"]:
@@ -46,12 +47,13 @@ def validate_manifest(m):
                 raise ValueError("source_frame_identity")
             frames[off]={**f,"window_sha256":w["sha256"]}
             decoded+=d;expected+=f["candidate_rows"]
-    if (len(frames)>MAX_FRAMES or decoded>MAX_DECODED or compressed>MAX_INPUT or
+    if (len(frames)>MAX_FRAMES or decoded>MAX_DECODED or compressed>144*MIB or
         m["decoded_bytes"]!=decoded or m["candidate_rows"]!=expected or m["range_bytes"]!=compressed or
         not isinstance(m.get("used_frame_offsets"),list)):
         raise ValueError("source_manifest_totals")
     # Used offsets may include earlier tranches; current frame offsets must be explicitly present.
-    if not set(frames).issubset(set(m["used_frame_offsets"])):raise ValueError("source_used_offsets")
+    if (any(not num(x,362414080,ARCHIVE-1) for x in m["used_frame_offsets"]) or
+        len(set(m["used_frame_offsets"]))!=len(m["used_frame_offsets"]) or not set(frames).issubset(set(m["used_frame_offsets"]))):raise ValueError("source_used_offsets")
     return frames
 def read_lines(path,deadline,maxbytes=MAX_INPUT,maxrows=MAX_ROWS):
     size=P(path).stat().st_size
@@ -187,7 +189,7 @@ def run(a):
     if not 10<=a.seconds<=900 or not 1<=a.max_new<=MAX_NEW:raise ValueError("hard_limits")
     deadline=t0+a.seconds-5
     manifest=pinned_json(a.source_report,a.source_report_sha,deadline);frames=validate_manifest(manifest)
-    if digest(a.source,deadline,MAX_INPUT)!=manifest["candidate_sha256"]:raise ValueError("source_candidate_digest")
+    if P(a.source).stat().st_size!=manifest["candidate_bytes"] or digest(a.source,deadline,MAX_INPUT)!=manifest["candidate_sha256"]:raise ValueError("source_candidate_digest")
     out=P(a.output);out.mkdir(parents=True,exist_ok=False);db=init_db(out/"keys.sqlite")
     qpath=out/"quarantine.jsonl";used=set();chain=[]
     try:

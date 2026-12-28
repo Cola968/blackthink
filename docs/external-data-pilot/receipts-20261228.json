@@ -1,0 +1,96 @@
+{
+  "comparison": "source and quarantine exact byte repeat, verified via cmp",
+  "pipeline_report": {
+    "accepted": 205,
+    "config": {
+      "cluster_cap": 8,
+      "max_cp": 600,
+      "max_rows": 1000,
+      "min_depth": 22,
+      "min_knodes": 100,
+      "stability_cp": 35
+    },
+    "distinct_material_pawn_clusters": 153,
+    "exclusion_roles_read": {},
+    "full_history_known": false,
+    "gate_receipt_verified": false,
+    "gate_sha256": null,
+    "label_target": "White-oriented source cp, projected STM by sign only; scale unverified; WDL unknown; no BTD export",
+    "packer_blob": "4b7cab65af438ae216b6ee8bb08f73d24c80bdd6",
+    "packer_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+    "perspective_reference": "https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/schemas/CloudEval.yaml",
+    "quarantine_sha256": "eb96867535e6e7c0365edb4c747f910f171f246f7f726261c8c9b8f3dd3782cb",
+    "reject": {
+      "extreme": 38,
+      "illegal_or_terminal_or_check": 101,
+      "mate_or_missing_cp": 187,
+      "no_distinct_depth": 109,
+      "shallow": 100,
+      "tactical_best": 154,
+      "unstable": 18,
+      "unstable_move": 88
+    },
+    "schema": "BT_EXT_PILOT_V1",
+    "score_perspective_verified": false,
+    "source_license": "CC0-1.0",
+    "source_sha256": "298b9db6dede4ebcdb11db5ae478d08a700c1bcbbb9030d6d6d732c94b2f367a",
+    "source_url": "https://database.lichess.org/#evals",
+    "source_version": "HTTP Last-Modified 2026-12-02; ETag 6b0fc34a-54046f32a; prefix 0-1048575",
+    "status": "QUARANTINE_NO_TRAINING",
+    "strata": {
+      "black": 106,
+      "end": 34,
+      "mid": 21,
+      "opening_like": 150,
+      "white": 99
+    }
+  },
+  "source_receipt": {
+    "cap": 1048576,
+    "compressed_bytes": 1048576,
+    "compressed_sha256": "b6ab8bad016b2af578480dc03026bcbf281f33cd8164e89310d1b3226bf7143a",
+    "decoded_bytes": 722035,
+    "decoded_sha256": "298b9db6dede4ebcdb11db5ae478d08a700c1bcbbb9030d6d6d732c94b2f367a",
+    "etag": "\"6b0fc34a-54046f32a\"",
+    "http_status": 206,
+    "last_modified": "Wed, 02 Dec 2026 07:05:46 GMT",
+    "range": "bytes 0-1048575/22553228074",
+    "rows": 1000,
+    "url": "https://database.lichess.org/lichess_db_eval.jsonl.zst"
+  },
+  "synthetic_report": {
+    "accepted": 1,
+    "config": {
+      "cluster_cap": 8,
+      "max_cp": 600,
+      "max_rows": 1000,
+      "min_depth": 22,
+      "min_knodes": 100,
+      "stability_cp": 35
+    },
+    "distinct_material_pawn_clusters": 1,
+    "exclusion_roles_read": {},
+    "full_history_known": false,
+    "gate_receipt_verified": false,
+    "gate_sha256": null,
+    "label_target": "White-oriented source cp, projected STM by sign only; scale unverified; WDL unknown; no BTD export",
+    "packer_blob": "4b7cab65af438ae216b6ee8bb08f73d24c80bdd6",
+    "packer_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+    "perspective_reference": "https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/schemas/CloudEval.yaml",
+    "quarantine_sha256": "884128433e8682a301c468b94324fde584a1b166f8b485dbeb81c97ab4c2820b",
+    "reject": {},
+    "schema": "BT_EXT_PILOT_V1",
+    "score_perspective_verified": false,
+    "source_license": "CC0-1.0",
+    "source_sha256": "40b55fe4166a4e623527b80ee53840e17ff3220e337d6f5953c8e94568d6d80e",
+    "source_url": "https://database.lichess.org/#evals",
+    "source_version": "SYNTHETIC",
+    "status": "QUARANTINE_NO_TRAINING",
+    "strata": {
+      "opening_like": 1,
+      "white": 1
+    }
+  },
+  "tests_failed": 0,
+  "tests_passed": 8
+}

@@ -33,7 +33,12 @@ class TestRecovery(unittest.TestCase):
             s.write_text("\n".join(map(json.dumps,[r1,r2,r2,different()]))+"\n")
             h=hashlib.sha256(s.read_bytes()).hexdigest();b=chess.Board()
             base.write_text(json.dumps({"source_prefix_sha256":h,"fen4":position(b),"network_key":key(pack(b,0,0)).hex(),"strata":strata(b)})+"\n")
-            a=SimpleNamespace(input=str(s),base=str(base),output=str(p/"out"),source_sha=h,base_sha=hashlib.sha256(base.read_bytes()).hexdigest(),base_rows=1,synthetic_test=True,seconds=30,cluster_cap=8)
+            bh=hashlib.sha256(base.read_bytes()).hexdigest();br=p/"base-report.json"
+            br.write_text(json.dumps({"schema":"BT_EXT_SCALE_PREFIX_V1","status":"QUARANTINE_NO_TRAINING","source_prefix_sha256":h,"source_version":"SYNTHETIC","source_locator":"SYNTHETIC","source_url":"https://database.lichess.org/#evals","candidate_sha256":bh,"candidate_rows":1,"trainable_rows":0}))
+            a=SimpleNamespace(input=str(s),base=str(base),output=str(p/"out"),source_sha=h,source_version="SYNTHETIC",base_sha=bh,base_report=str(br),base_report_sha=hashlib.sha256(br.read_bytes()).hexdigest(),base_rows=1,synthetic_test=True,seconds=30,cluster_cap=8)
+            a.source_version="WRONG"
+            with self.assertRaises(ValueError):run(a)
+            a.source_version="SYNTHETIC"
             m=run(a)
             self.assertEqual(m["candidate_rows_by_kind"],{"deep_without_comparable_second":1})
             self.assertEqual(m["raw_recovery_hypotheses"],{"deep_without_comparable_second":3,"stable_score_different_quiet_moves":1})

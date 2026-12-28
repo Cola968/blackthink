@@ -44,9 +44,12 @@
 | label study | 4,074 new own positions, teacher n7 + a4s8-e07 vs its own 200k search, error in sigmoid units x1e-6: 2.5k 2946, 5k 2427, 10k 2021, 40k 1227 (in-game 2.5k with warm tables 2521); adaptive deepening of 33 % to 10k gives only 2349 at the cost of uniform 5k. Older equal-size trainings: 10k vs 2.5k +5.3 [-3.6,+14.3] | 5,000 nodes chosen (judgement, not proven by Elo) | DONE |
 | yardstick | deepval.py: loss against the 200k labels (3,683 positions, never trained on). a4-768 epoch 30 is NOT worse there than a4s8 epoch 7 (-0.00019 [-0.00050,+0.00012]), so the old validation sets may mislead -> match decides | in use | |
 | n7 | tuned constants as defaults (69), engines/n7, test_engine 0 failures | OK | |
-| n7-base | n7 + a4s8-e07 vs frozen reference, 5+0.05, 1000 games fixed, seed 6404 | running since 18:57 | |
-| e30-e07 | a4-768 epoch 30 vs a4s8 epoch 7, engine n7, SPRT -3/3, max 2000, seed 6505 | queued | |
-| a4s8-h1024 | 1024 neurons, 8 epochs | running on the GPU since 18:55 | |
+| n7-base | n7 (new core, tuned) + a4s8-e07 vs frozen reference MAX-A2 + AVG3, 5+0.05, 1000 games fixed in advance, seed 6404 | W625 L70 D305, **+217.4 +-17.4**, 0 time losses | STRONG, fixed size; one time control, final match 29.12. still decides |
+| e30-e07 | a4-768 epoch 30 vs a4s8 epoch 7, engine n7, SPRT -3/3, max 2000, seed 6505 | 2000 games W509 L487 D1004, +3.8 +-8.9, SPRT undecided | INCONCLUSIVE, about equal: the overfitting seen on the old validation sets costs no measurable strength |
+| a4s8-h1024 | 1024 neurons, 8 epochs, finished 19:33 | epoch 7: v14 0.002722 v16 0.002864 (H768 0.002734/0.002891), but worse on the 200k labels (0.00510 vs 0.00466); bench about 7 % slower; parity max 1.0 cp | match decides |
+| h1024-h768 | H1024 epoch 7 vs a4s8-e07, engine n7, 5+0.05, SPRT -3/3, max 1400, seed 6606 | queued 19:54 | |
+| spsa2 | second tuning round from the tuned values, now with the A4 net, 3+0.03, 11000 pairs, spsa/s2.txt | after h1024-h768, pauses 21:30, resumes 29.12. 09:20 | |
+| a4s8-p25 | as a4s8 with loss exponent 2.5 (reg 1e-4 because the loss is smaller) | GPU 19:54, about 31 min | |
 | night data | night/ = bt_gen2 (n7) + a4s8-e07, 5,000 nodes, openings r/s/e 45/43/12 % of the starts, one file per opening type and depth, 200th game logged; test 201,276 positions: replay of 13 games (832 records) no problem, 0 holdout hits, 0 duplicates left. merge_data.py = exact dedup against all data + holdout check before training | runs only in the loudness test and after the owner's release | READY |
 | bt_gen | test 60,519 training records | 0 excluded positions, 98.9 % unique placements | OK |
 

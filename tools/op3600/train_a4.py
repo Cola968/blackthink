@@ -52,9 +52,9 @@ def decode(r):
     return feats(stm), feats(1 - stm), off, (npm // 8).clamp(0, 7), sc.float(), r[:, 26].float() / 2
 
 
-def loss_of(net, r, lam):
+def loss_of(net, r, lam, pw=2.0):
     fs, fn, off, b, sc, wdl = decode(r); t = torch.sigmoid(sc / SCALE) * (1 - lam) + wdl * lam
-    return ((torch.sigmoid(net(fs, fn, off, b)) - t).abs() ** 2).mean()
+    return ((torch.sigmoid(net(fs, fn, off, b)) - t).abs() ).abs().pow(pw).mean()
 
 
 def export(net, path):
@@ -76,7 +76,7 @@ def load(files, rng=None):
 def main():
     ap = argparse.ArgumentParser(); a = ap.add_argument
     a('--pack', nargs='+', default=['pack-all']); a('--out', required=True); a('--hidden', type=int, default=768); a('--epochs', type=int, default=30); a('--batch', type=int, default=16384)
-    a('--lr', type=float, default=1e-3); a('--final', type=float, default=0.005); a('--lam', type=float, default=0.0); a('--init'); a('--seed', type=int, default=1); a('--export-only'); a('--max-steps', type=int, default=0); a('--reg', type=float, default=0.0)
+    a('--lr', type=float, default=1e-3); a('--final', type=float, default=0.005); a('--lam', type=float, default=0.0); a('--init'); a('--seed', type=int, default=1); a('--export-only'); a('--max-steps', type=int, default=0); a('--reg', type=float, default=0.0); a('--pow', type=float, default=2.0)
     o = ap.parse_args(); dev = 'cuda'; out = Path(o.out); torch.backends.cuda.matmul.allow_tf32 = True
     if o.export_only:
         c = torch.load(o.export_only, map_location='cpu', weights_only=True); n = Net(c['hidden']); n.load_state_dict(c['model']); export(n, out); return
@@ -99,7 +99,7 @@ def main():
         if e != pe: perm = torch.randperm(n, device=dev, generator=torch.Generator(dev).manual_seed(o.seed * 1000 + e), dtype=torch.int32 if n < 2**31 else torch.int64); pe = e
         p = step / steps; lr = o.lr * min(1, (step + 1) / 1000) * (o.final + (1 - o.final) * 0.5 * (1 + math.cos(math.pi * p)))
         for g in opt.param_groups: g['lr'] = lr
-        loss = loss_of(net, data[perm[k * o.batch:(k + 1) * o.batch].long()], o.lam); opt.zero_grad(set_to_none=True); (loss + o.reg * net.act).backward(); opt.step(); step += 1; run += loss.detach()
+        loss = loss_of(net, data[perm[k * o.batch:(k + 1) * o.batch].long()], o.lam, o.pow); opt.zero_grad(set_to_none=True); (loss + o.reg * net.act).backward(); opt.step(); step += 1; run += loss.detach()
         if step % 10 == 0:
             with torch.no_grad():
                 net.ft.clamp_(-1.98, 1.98); net.w1.clamp_(-W1MAX, W1MAX); torch._foreach_lerp_([ema[k] for k in ema], [v for v in net.state_dict().values()], 0.01)

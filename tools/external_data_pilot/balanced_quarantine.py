@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Deterministic phase/STM-balanced *quarantine* sample; no data admission or training."""
+import argparse, collections, hashlib, json, pathlib, sqlite3, time
+import chess
+from pilot import canon, pack, key, position, strata, sha, SOURCE
+from scale import strat_add, band, MIB
+P=pathlib.Path
+PHASES=("opening_like","mid","end")
+WEIGHTS=(8,7,5)
+def quota_plan(counts,cap):
+    # The maximum exact phase mix uses complete blocks of twenty positions.
+    k=min(cap//20,*[sum(counts.get((p,c),0) for c in ("white","black"))//w for p,w in zip(PHASES,WEIGHTS)])
+    phase={p:k*w for p,w in zip(PHASES,WEIGHTS)}
+    # Feasible limits for black STM for each phase; then equal overall STM
+    # whenever feasible, with minimal imbalance within phases.
+    lo={p:max(0,phase[p]-counts.get((p,"white"),0)) for p in PHASES}
+    hi={p:min(phase[p],counts.get((p,"black"),0)) for p in PHASES}
+    target=max(sum(lo.values()),min(k*10,sum(hi.values())))
+    blacks={p:max(lo[p],min(phase[p]//2,hi[p])) for p in PHASES}
+    while sum(blacks.values())!=target:
+        grow=sum(blacks.values())<target
+        possible=[p for p in PHASES if (blacks[p]<hi[p] if grow else blacks[p]>lo[p])]
+        if not possible:raise AssertionError("infeasible")
+        # Prefer smallest additional imbalance in this phase; fixed tie order.
+        step=1 if grow else -1
+        p=min(possible,key=lambda p:(abs(2*(blacks[p]+step)-phase[p])-abs(2*blacks[p]-phase[p]),PHASES.index(p)))
+        blacks[p]+=step
+    return {"total":20*k,"phase":phase,"stm":{"black":target,"white":20*k-target},"stratum":{p:{"white":phase[p]-blacks[p],"black":blacks[p]} for p in PHASES}}
+def compensation(s,cp):
+    # This is material imbalance near a numerically equal eval, not evidence
+    # of positional compensation. No engine score calibration is claimed.
+    w=(1,3,3,5,9,0)
+    vals=[sum(x*y for x,y in zip(c,w)) for c in s["material"]]
+    return int(vals[0]!=vals[1] and abs(cp)<=100),vals[0]-vals[1]
+def run(a):
+    t0=time.monotonic();src=P(a.input);rp=P(a.report);out=P(a.output)
+    if not 20<=a.cap<=100000 or not 1<=a.seconds<=600:raise ValueError("pilot output/time limits")
+    if src.stat().st_size>1024*MIB or rp.stat().st_size>16*MIB:raise ValueError("input byte caps")
+    if sha(src)!=a.input_sha or sha(rp)!=a.report_sha:raise ValueError("input/report digest mismatch")
+    r=json.loads(rp.read_text())
+    if (r.get("schema")!="BT_EXT_SCALE_PREFIX_V1" or r.get("status")!="QUARANTINE_NO_TRAINING" or r.get("source_url")!=SOURCE or r.get("candidate_sha256")!=a.input_sha or r.get("trainable_rows")!=0 or not r.get("source_version") or not r.get("source_prefix_sha256") or not r.get("source_locator")):
+        raise ValueError("invalid upstream quarantine receipt")
+    if not a.synthetic_test and (r.get("raw_complete_rows") not in (100000,1000000) or r.get("target_reached") is not True or r.get("stop")!="row_cap"):raise ValueError("upstream stage incomplete")
+    if type(r.get("candidate_rows")) is not int or not 1<=r["candidate_rows"]<=1000000:raise ValueError("upstream candidate count")
+    if out.exists():raise ValueError("refuse overwrite")
+    out.mkdir(parents=True)
+    db=sqlite3.connect(out/"index.sqlite")
+    db.execute("""CREATE TABLE rows(
+      seq INTEGER PRIMARY KEY, off INTEGER NOT NULL, length INTEGER NOT NULL,
+      fen TEXT NOT NULL UNIQUE, k BLOB NOT NULL UNIQUE, phase TEXT NOT NULL, stm TEXT NOT NULL,
+      cpband TEXT NOT NULL, comp INTEGER NOT NULL, pawn TEXT NOT NULL, material TEXT NOT NULL,
+      cluster TEXT NOT NULL, depth INTEGER NOT NULL, knodes INTEGER NOT NULL, tie TEXT NOT NULL)""")
+    db.execute("CREATE INDEX pick_stratum ON rows(phase,stm)")
+    counts=collections.Counter();before=collections.defaultdict(collections.Counter);after=collections.defaultdict(collections.Counter)
+    input_comp=collections.Counter();output_comp=collections.Counter();n=0
+    selected=collections.Counter();selected_positions=set();selected_pawns=set();selected_material=set();selected_clusters=set()
+    try:
+        with src.open("rb") as f:
+            while True:
+                off=f.tell();l=f.readline(MIB+1)
+                if not l:break
+                if len(l)>MIB or not l.endswith(b"\n"):raise ValueError("oversized or partial candidate row")
+                if time.monotonic()-t0>=a.seconds:raise ValueError("index time cap")
+                n+=1
+                if n>1000000:raise ValueError("candidate row cap")
+                x=json.loads(l)
+                if x["source_prefix_sha256"]!=r["source_prefix_sha256"]:raise ValueError("source mismatch")
+                if type(x["line"]) is not int or not 1<=x["line"]<=r["raw_complete_rows"]:raise ValueError("source row coordinate")
+                b=chess.Board(x["fen4"]+" 0 1")
+                s=strata(b);fen=position(b);k=key(pack(b,0,0));stm="white" if b.turn else "black"
+                if not b.is_valid() or len(x["fen4"].split())!=4 or fen!=x["fen4"] or k.hex()!=x["network_key"] or s!=x["strata"]:raise ValueError("canonical mismatch")
+                cp=x["original_cp_white"];m=x["selection"]
+                if type(cp) is not int or x["projected_cp_stm"]!=(cp if b.turn else -cp) or type(m["depth"]) is not int or type(m["knodes"]) is not int:raise ValueError("label metadata mismatch")
+                comp,imbalance=compensation(s,cp);pawn=canon(s["pawn_structure"]);mat=canon(s["material"]);cluster=canon([s["material"],s["pawn_structure"]])
+                tie=hashlib.sha256(k+b"balanced-quarantine-v1").hexdigest()
+                cpband=band(abs(cp),(50,100,200,400,600))
+                db.execute("INSERT INTO rows VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",(n,off,len(l),fen,k,s["phase"],stm,cpband,comp,pawn,mat,cluster,m["depth"],m["knodes"],tie))
+                counts[(s["phase"],stm)]+=1;strat_add(before,b,cp,m,s);input_comp[str(comp)]+=1
+                if n%10000==0:db.commit()
+        db.commit()
+        if n!=r["candidate_rows"]:raise ValueError("candidate count mismatch")
+        if sha(src)!=a.input_sha:raise ValueError("input changed during indexing")
+        plan=quota_plan(counts,a.cap)
+        before_distinct={name:db.execute(f"SELECT count(DISTINCT {name}) FROM rows").fetchone()[0] for name in ("pawn","material","cluster")}
+        # Deterministic round robin across cp/comp bins. Inside any bin,
+        # first visit distinct pawn+material clusters, preferring deeper
+        # and more expensive searches before choosing second cluster member.
+        sql="""WITH cr AS(
+            SELECT *,ROW_NUMBER() OVER(PARTITION BY cpband,comp,cluster ORDER BY depth DESC,knodes DESC,tie,seq) AS c_rank
+            FROM rows WHERE phase=? AND stm=?),
+          sr AS(
+            SELECT *,ROW_NUMBER() OVER(PARTITION BY cpband,comp ORDER BY c_rank,depth DESC,knodes DESC,tie,seq) AS s_rank FROM cr)
+          SELECT seq,off,length,pawn,material,cluster FROM sr ORDER BY s_rank,comp DESC,cpband,depth DESC,knodes DESC,tie,seq LIMIT ?"""
+        def progress():
+            return int(time.monotonic()-t0>=a.seconds)
+        db.set_progress_handler(progress,10000)
+        with src.open("rb") as f,(out/"balanced.jsonl").open("w",encoding="utf-8") as q:
+            for p in PHASES:
+                for stm in ("white","black"):
+                    want=plan["stratum"][p][stm]
+                    for seq,off,length,pawn,mat,cluster in db.execute(sql,(p,stm,want)):
+                        if time.monotonic()-t0>=a.seconds:raise ValueError("selection time cap")
+                        f.seek(off);l=f.read(length);x=json.loads(l)
+                        if seq in selected_positions:raise AssertionError("selection duplicate")
+                        selected_positions.add(seq)
+                        b=chess.Board(x["fen4"]+" 0 1");s=x["strata"];cp=x["original_cp_white"];m=x["selection"]
+                        comp,imbalance=compensation(s,cp)
+                        x["balanced_selection"]={"input_candidate_sha256":a.input_sha,"input_candidate_row":seq,"input_candidate_byte_offset":off,"input_candidate_line_sha256":hashlib.sha256(l).hexdigest(),"upstream_report_sha256":a.report_sha,"material_imbalance_pawn_units":imbalance,"near_equal_unequal_material_proxy":bool(comp)}
+                        q.write(canon(x)+"\n")
+                        selected[(p,stm)]+=1;strat_add(after,b,cp,m,s);output_comp[str(comp)]+=1
+                        selected_pawns.add(pawn);selected_material.add(mat);selected_clusters.add(cluster)
+                    if selected[(p,stm)]!=want:raise AssertionError("quota selection incomplete")
+        if sha(src)!=a.input_sha or sha(rp)!=a.report_sha:raise ValueError("upstream changed")
+        db.close()
+    except Exception as e:
+        db.close()
+        (out/"failure.json").write_text(canon({"status":"QUARANTINE_INCOMPLETE_ERROR","type":type(e).__name__,"indexed_candidates":n})+"\n")
+        raise
+    assert len(selected_positions)==plan["total"]
+    report={"schema":"BT_EXT_BALANCED_QUARANTINE_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":r["source_version"],"source_locator":r["source_locator"],"source_prefix_sha256":r["source_prefix_sha256"],"input_candidate_sha256":a.input_sha,"upstream_report_sha256":a.report_sha,"input_candidates":n,"output_cap":a.cap,"max_40_35_25_without_output_cap":quota_plan(counts,n),"quota_plan":plan,"selected":len(selected_positions),"input_strata":before,"output_strata":after,"input_diversity":before_distinct,"output_diversity":{"pawn":len(selected_pawns),"material":len(selected_material),"cluster":len(selected_clusters)},"input_compensation_proxy":input_comp,"output_compensation_proxy":output_comp,"selection":"exact phase/feasible STM; round robin absCP+comp bins, distinct clusters first per bin, then depth+knodes; deterministic tie by SHA256 network key","output_sha256":sha(out/"balanced.jsonl"),"global_holdout_verified":False,"normalization_verified":False,"history_known":False,"trainable_rows":0,"elapsed_s":round(time.monotonic()-t0,3),"synthetic_test":a.synthetic_test}
+    (out/"report.json").write_text(canon(report)+"\n")
+    return report
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for x in ("input","input-sha","report","report-sha","output"):p.add_argument("--"+x,required=True)
+    p.add_argument("--cap",type=int,default=100000);p.add_argument("--seconds",type=int,default=300)
+    a=p.parse_args();a.synthetic_test=False;print(canon(run(a)))
+if __name__=="__main__":main()

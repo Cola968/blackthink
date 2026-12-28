@@ -20,6 +20,21 @@ class TestDual(unittest.TestCase):
     def test_cluster_identity(self):
         b=chess.Board();x=plan_row(make_row(b),"calibration",1);b.push_uci("e2e4");y=plan_row(make_row(b,2),"evaluation",2)
         self.assertNotEqual(x["cluster"],y["cluster"]);self.assertEqual(y["history"],HISTORY)
+    def test_prepare_deterministic(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d);b=chess.Board();rows=[]
+            import random
+            rng=random.Random(18)
+            for i in range(40):
+                if b.is_game_over():break
+                rows.append(make_row(b,i+1));b.push(rng.choice(list(b.legal_moves)))
+            f=p/"balanced.jsonl";f.write_text("".join(canon(x)+"\n" for x in rows));h=sha(f)
+            rp=p/"report.json";rh=write(rp,{"schema":"BT_EXT_BALANCED_QUARANTINE_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"output_sha256":h,"trainable_rows":0,"source_prefix_sha256":"a"*64,"source_version":"SYNTHETIC","selected":len(rows)})
+            a=SimpleNamespace(input=str(f),input_sha=h,report=str(rp),report_sha=rh,output=str(p/"p1"),per_split=20,seconds=30,seed="TEST")
+            x=prepare(a);plan,_=verify_plan(p/"p1"/"plan.json",x["plan_sha256"])
+            self.assertEqual(len({r["cluster"] for r in plan["rows"]}),len(plan["rows"]))
+            a.output=str(p/"p2");self.assertEqual(x["plan_sha256"],prepare(a)["plan_sha256"])
+            self.assertFalse(list((p/"p2").glob("*.btd")))
     def test_complete_gated_synthetic_import(self):
         with tempfile.TemporaryDirectory() as d:
             p=pathlib.Path(d);b=chess.Board();r1=plan_row(make_row(b),"calibration",1);b.push_uci("e2e4");r2=plan_row(make_row(b,2),"evaluation",2)

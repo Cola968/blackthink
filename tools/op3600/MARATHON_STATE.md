@@ -53,8 +53,10 @@
 | a4s8-p25 | as a4s8 with loss exponent 2.5 (reg 1e-4 because the loss is smaller) | worse on the 200k labels (0.00498-0.00504 vs 0.00466), own loss differs so old validation is not comparable; no match | PARKED |
 | night data | night/ = bt_gen2 (n7) + a4s8-e07, 5,000 nodes, openings r/s/e 45/43/12 % of the starts, one file per opening type and depth, 200th game logged; test 201,276 positions: replay of 13 games (832 records) no problem, 0 holdout hits, 0 duplicates left. merge_data.py = exact dedup against all data + holdout check before training | runs only in the loudness test and after the owner's release | READY |
 | bt_gen | test 60,519 training records | 0 excluded positions, 98.9 % unique placements | OK |
+| h512-h768 | H512 epoch 7 (parked on loss only, never played) vs a4s8-e07, engine n7, 5+0.05, SPRT -3/3, max 1600, 12 workers, seed 7101; net_match.py exports, checks parity, plays | queued 28.12. for 29.12. 09:20 BEFORE spsa2: decides the width of the second GPU run. Point >= 0 -> train H512 on the night data | |
 
 ## Plan
+(29.12. details, hypotheses and stop rules: KONKURRENZANALYSE.md)
 1. spsa1 -> build n5 -> timed match vs n4 and vs baseline
 2. a4-768 vs AVG3 in the same engine, timed match
 3. 18:00-22:00 new data with bt_gen (new engine); 29.12. 09:20 train on old + new data; afternoon A/B tests

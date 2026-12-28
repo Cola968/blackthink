@@ -46,6 +46,37 @@ class OvernightFramesTest(unittest.TestCase):
         with self.assertRaises(d.VerificationError):
             o.phase_selected("middle","opening")
 
+    def test_label_prefilter_boundaries(self):
+        def e(depth,knodes,cp=600,mate=None):
+            pv={"line":"e1d1"}
+            if mate is None: pv["cp"]=cp
+            else: pv["mate"]=mate
+            return {"depth":depth,"knodes":knodes,"pvs":[pv]}
+        def reason(*ev):
+            row={"fen":ROW["fen"],"evals":list(ev)}
+            before=json.dumps(row)
+            self.assertIsNone(o.label_prefilter_reason(row,"none"))
+            result=o.label_prefilter_reason(row,"necessary")
+            self.assertEqual(json.dumps(row),before)
+            return result
+        self.assertIsNone(reason(e(22,100),e(18,1)))
+        self.assertIsNone(reason(e(22,100,-600),e(18,1)))
+        self.assertEqual(reason(e(21,100),e(18,1)),"shallow")
+        self.assertEqual(reason(e(22,99),e(18,1)),"shallow")
+        self.assertEqual(reason(e(22,100,601),e(18,1)),"extreme")
+        self.assertEqual(reason(e(22,100,-601),e(18,1)),"extreme")
+        self.assertEqual(reason(e(22,100,mate=3),e(18,1)),"mate_or_missing_cp")
+        self.assertIsNone(reason(e(35,5000),e(17,100)))
+        self.assertEqual(reason(e(34,5000),e(17,100)),"single_not_deep_enough")
+        self.assertEqual(reason(e(35,4999),e(17,100)),"single_not_deep_enough")
+        self.assertEqual(reason(e(22,100),e(22,5000),e(17,1)),"single_not_deep_enough")
+        self.assertEqual(reason(e(22,100,601),e(22,10000,1),e(18,1)),"extreme")
+        self.assertIsNone(reason(e(18,1),e(22,100,1),e(22,10000,601)))
+        # A lower PV's metadata or legality is not an acquisition test.
+        self.assertIsNone(reason(e(22,100,1),e(18,0,mate=1)))
+        with self.assertRaises(d.VerificationError):
+            o.label_prefilter_reason(ROW,"other")
+
     def test_resume_plans_no_overlap(self):
         first=o.plans(2026122901,12)
         second=o.plans(2026122902,12,first)

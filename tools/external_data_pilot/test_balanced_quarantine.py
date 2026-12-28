@@ -1,0 +1,49 @@
+import hashlib,json,pathlib,random,tempfile,unittest
+from types import SimpleNamespace
+import chess
+from balanced_quarantine import quota_plan,compensation,run
+from pilot import strata,position,pack,key,SOURCE
+class TestBalanced(unittest.TestCase):
+    def test_quota_balanced(self):
+        count={(p,c):100 for p in ("opening_like","mid","end") for c in ("white","black")}
+        q=quota_plan(count,100)
+        self.assertEqual(q["phase"],{"opening_like":40,"mid":35,"end":25})
+        self.assertEqual(q["stm"],{"black":50,"white":50})
+        self.assertEqual(q["total"],100)
+    def test_shortage(self):
+        q=quota_plan({("opening_like","black"):8,("mid","black"):7,("end","white"):5},100)
+        self.assertEqual(q["phase"],{"opening_like":8,"mid":7,"end":5});self.assertEqual(q["stm"],{"black":15,"white":5})
+        self.assertEqual(quota_plan({("opening_like","black"):100,("mid","black"):100},100)["total"],0)
+    def test_compensation(self):
+        b=chess.Board();self.assertEqual(compensation(strata(b),0),(0,0))
+        b.remove_piece_at(chess.D8)
+        self.assertEqual(compensation(strata(b),80),(1,9));self.assertEqual(compensation(strata(b),200),(0,9))
+    def test_full_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d);f=p/"candidates.jsonl";rp=p/"report.json"
+            rng=random.Random(44);rows=[]
+            for remove in ((),(chess.D1,chess.D8),(chess.D1,chess.D8,chess.A1,chess.A8,chess.H1,chess.H8,chess.B1,chess.B8,chess.G1,chess.G8)):
+                b=chess.Board();b.castling_rights=0
+                for sq in remove:b.remove_piece_at(sq)
+                for _ in range(12):
+                    self.assertTrue(b.is_valid());s=strata(b);cp=rng.randrange(-400,401)
+                    rows.append({"source_prefix_sha256":"a"*64,"fen4":position(b),"network_key":key(pack(b,0,0)).hex(),"line":len(rows)+1,"strata":s,"original_cp_white":cp,"projected_cp_stm":cp if b.turn else -cp,"selection":{"depth":30,"knodes":500}})
+                    b.push(rng.choice(list(b.legal_moves)))
+            f.write_text("\n".join(map(json.dumps,rows))+"\n")
+            h=hashlib.sha256(f.read_bytes()).hexdigest()
+            rp.write_text(json.dumps({"schema":"BT_EXT_SCALE_PREFIX_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":"SYNTHETIC","source_locator":"SYNTHETIC","candidate_sha256":h,"source_prefix_sha256":"a"*64,"candidate_rows":len(rows),"raw_complete_rows":len(rows),"trainable_rows":0}))
+            rh=hashlib.sha256(rp.read_bytes()).hexdigest()
+            a=SimpleNamespace(input=str(f),input_sha=h,report=str(rp),report_sha=rh,output=str(p/"out"),cap=20,seconds=60,synthetic_test=True)
+            m=run(a)
+            self.assertEqual(m["selected"],20);self.assertEqual(m["quota_plan"]["phase"],{"opening_like":8,"mid":7,"end":5})
+            self.assertEqual(m["quota_plan"]["stm"],{"white":10,"black":10})
+            self.assertFalse(list((p/"out").glob("*.btd")));self.assertEqual(m["trainable_rows"],0)
+            a.output=str(p/"out2");m2=run(a)
+            self.assertEqual(m["output_sha256"],m2["output_sha256"])
+    def test_bad_receipt(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=pathlib.Path(d);f=p/"data";rp=p/"report";f.write_text("x");rp.write_text("{}")
+            a=SimpleNamespace(input=str(f),input_sha=hashlib.sha256(f.read_bytes()).hexdigest(),report=str(rp),report_sha=hashlib.sha256(rp.read_bytes()).hexdigest(),output=str(p/"out"),cap=20,seconds=30,synthetic_test=True)
+            with self.assertRaises(ValueError):run(a)
+            self.assertFalse((p/"out").exists())
+if __name__=="__main__":unittest.main()

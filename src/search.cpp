@@ -113,6 +113,24 @@ int Search::quiet_history(const Stack* ss, Move m) const {
   return 2 * self->main_history(ss, m) + self->pawn_history(pc)[to] + (ss - 1)->cont[pc][to] + (ss - 2)->cont[pc][to];
 }
 
+// Networks trained on labels up to 1000 saturate there. EvalMat adds the material lead (percent) once the evaluation is above 600, EvalMop drives a
+// bare king to the edge and brings the own king closer. Both are off by default.
+int Search::static_eval() {
+  const int v = ev_.evaluate(pos_);
+  if (!(params.EvalMat | params.EvalMop) || std::abs(v) <= 600) return v;
+  const Color win = v > 0 ? pos_.side : ~pos_.side;
+  int lead = 0;
+  for (int t = PAWN; t < KING; ++t)
+    lead += PIECE_VALUE[t] * (__builtin_popcountll(pos_.pieces(win, PieceType(t))) - __builtin_popcountll(pos_.pieces(~win, PieceType(t))));
+  int add = std::max(lead, 0) * params.EvalMat / 100;
+  if (params.EvalMop && __builtin_popcountll(pos_.occupied(~win)) == 1) {
+    const int k = pos_.king_sq(~win), o = pos_.king_sq(win), f = k & 7, r = k >> 3;
+    add += params.EvalMop * (2 * (std::max(3 - f, f - 4) + std::max(3 - r, r - 4)) + 14 - std::abs(f - (o & 7)) - std::abs(r - (o >> 3)));
+  }
+  add = add * std::min(std::abs(v) - 600, 300) / 300;
+  return v > 0 ? v + add : v - add;
+}
+
 int Search::evaluate_corrected(int raw, int ply) {
   const Color us = pos_.side;
   Stack* ss = stack_ + ply;
@@ -286,7 +304,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (is_repetition(ply) || pos_.insufficient_material()) return draw_score();
   const bool in_check = ss->in_check = pos_.in_check();
   if (pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;  // mate takes precedence over the 50-move draw
-  if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_);
+  if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : static_eval();
 
   TTEntry e;
   const bool hit = tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e);
@@ -297,7 +315,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
 
   int best = -VALUE_INF, raw = EVAL_NONE, fut = -VALUE_INF;
   if (!in_check) {
-    raw = hit && e.eval != EVAL_NONE ? e.eval : ev_.evaluate(pos_);
+    raw = hit && e.eval != EVAL_NONE ? e.eval : static_eval();
     best = ss->eval = evaluate_corrected(raw, ply);
     if (hit && e.bound != BOUND_NONE && !is_mate(tt_score) && (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER) == (tt_score > best))) best = tt_score;
     if (best >= beta) {
@@ -321,7 +339,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     ++moves;
     if (best > -VALUE_MATE_BOUND && !in_check) {
       if (!m.is_promo() && !pos_.gives_check(m)) {
-        if (moves > 3) continue;
+        if (moves > params.QsMoves) continue;
         const int gain = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(pos_.piece_on(m.to()))];
         if (fut + gain <= alpha) { best = std::max(best, fut + gain); continue; }
         if (fut <= alpha && !see_ge(pos_, m, 1)) { best = std::max(best, fut); continue; }
@@ -367,7 +385,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   if (!root) {
     if (is_repetition(ply) || pos_.insufficient_material()) return draw_score();
     if (pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;
-    if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_);
+    if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : static_eval();
     alpha = std::max(alpha, -VALUE_MATE + ply);  // mate distance pruning
     beta = std::min(beta, VALUE_MATE - ply - 1);
     if (alpha >= beta) return alpha;
@@ -406,7 +424,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   else {
     if (has_excl) eval = ss->eval;
     else {
-      raw = hit && e.eval != EVAL_NONE ? e.eval : ev_.evaluate(pos_);
+      raw = hit && e.eval != EVAL_NONE ? e.eval : static_eval();
       eval = ss->eval = evaluate_corrected(raw, ply);
       if (!hit) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), Move(), 0, raw, -6, BOUND_NONE, ss->tt_pv);
       else if (e.bound != BOUND_NONE && !is_mate(tt_score) && (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER) == (tt_score > eval))) eval = tt_score;
@@ -424,7 +442,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   if (!in_check && !has_excl && !root) {
     // Hindsight: revise the reduction that led here once this node's evaluation is known.
     if (prev->reduction >= 3 && !worsening) ++depth;
-    else if (prev->reduction >= 1 && depth >= 2 && prev->eval != -VALUE_INF && ss->eval + prev->eval > 100) --depth;
+    else if (params.HindDown && prev->reduction >= 1 && depth >= 2 && prev->eval != -VALUE_INF && ss->eval + prev->eval > 100) --depth;
 
     if (!PV && eval < alpha - params.RazorBase - params.RazorMul * depth * depth) {
       const int s = qsearch<false>(alpha, alpha + 1, ply);
@@ -519,7 +537,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
         if (!see_ge(pos_, m, -params.SeeCapt * depth - hist / 64)) continue;
       } else {
         if (hist < -params.HistPruneMul * depth) continue;
-        const int fd = std::max(d + hist / 12000, 0);
+        const int fd = std::max(d + (params.HistFut ? hist / 12000 : 0), 0);
         if (!in_check && !checks && fd <= params.FutDepth) {
           const int fv = ss->eval + params.FutBase + params.FutMul * fd + hist * params.FutHist / 16384 / 2;
           if (fv <= alpha) { if (!is_mate(best)) best = std::max(best, std::min(fv, alpha)); continue; }
@@ -539,7 +557,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       if (stop) return 0;
       if (s < sbeta) ext = 1 + (!PV && s < sbeta - params.SeDouble) + (!PV && !tt_capt && s < sbeta - params.SeTriple);
       else if (s >= beta && !is_mate(s)) return s;  // several moves refute this node
-      else if (tt_score >= beta) ext = -3;
+      else if (tt_score >= beta) ext = -params.SeNeg;
       else if (cutnode) ext = -2;
     }
 
@@ -589,7 +607,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
           pv_len_[ply] = std::max(pv_len_[ply + 1], ply + 1);
         }
         if (s >= beta) { ss->cutoffs += ext < 2; break; }
-        if (depth > 2 && depth < 12 && !is_mate(s)) --depth;  // the remaining moves only need to be shown worse
+        if (params.AlphaDec && depth > 2 && depth < 12 && !is_mate(s)) --depth;  // the remaining moves only need to be shown worse
         alpha = s;
       }
     }

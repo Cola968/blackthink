@@ -58,6 +58,8 @@ struct SearchResult {
   X(EvalHist, 5, 0, 30) X(CorrPawn, 12, 0, 40) X(CorrNonPawn, 10, 0, 40) X(CorrMinor, 8, 0, 40) X(CorrCont, 10, 0, 40) \
   X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
   X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
+  X(QsMoves, 3, 1, 64) X(HindDown, 1, 0, 1) X(HistFut, 1, 0, 1) X(AlphaDec, 1, 0, 1) X(SeNeg, 3, 0, 3)             \
+  X(EvalMat, 0, 0, 150) X(EvalMop, 0, 0, 30)                                                                       \
   X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)
 
 struct SearchParams {
@@ -104,6 +106,7 @@ class Search {
   template <bool PV> int search(int depth, int alpha, int beta, int ply, bool cutnode);
   template <bool PV> int qsearch(int alpha, int beta, int ply);
   bool is_repetition(int ply) const;
+  int static_eval();
   int evaluate_corrected(int raw, int ply);
   void update_correction(int ply, int diff, int depth);
   int draw_score() const { return 0; }

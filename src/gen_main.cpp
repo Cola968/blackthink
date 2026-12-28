@@ -2,6 +2,7 @@
 // holdouts, 25-byte network keys in hex) are never written. A restarted run uses a new seed and new files.
 // usage: bt_gen <net> <exclude.hex> <out dir> <nodes> <threads> <million positions>      production, one file pair per opening type
 //        bt_gen <net> <exclude.hex> <out dir> <nodes> <threads> study <samples>          label study: samples re-searched with a cleared engine
+//        bt_gen <net> <exclude.hex> <out dir> <nodes> <threads> decided <million positions> <btd>...   decided positions, see decided()
 // Opening types: r = 8-9 uniformly random plies; s = 12-20 plies, each the best of four random moves (sane but varied structures);
 // e = synthetic endgames with near-equal material. Kept: quiet, not in check, |score| < 4000; decided positions, dead draws and bare endings are thinned out.
 // games-<tag>.txt holds every 200th game (type|start fen|moves|result|reason|records) for an independent replay.
@@ -10,6 +11,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <memory>
 #include <mutex>
 #include <random>
 #include <string>
@@ -98,6 +100,81 @@ static bool endgame(Position& p, Rng& rng) {
   if (!q.set_fen(f + (white ? " b - - 0 40" : " w - - 0 40")) || q.in_check()) return false;  // the side that is not to move must not be in check
   return p.set_fen(f + (white ? " w - - 0 40" : " b - - 0 40"));
 }
+// Positions the ordinary data does not contain: the side that is already behind in a stored position loses one or two more men (one in eight: only its
+// king remains). The label is a fresh search with the given network, which must not saturate; mates and larger values are stored as +-3000.
+static bool decided(Position& p, const Rec& x, Rng& rng) {
+  char b[64]; std::memset(b, 0, 64);
+  int k = 0, men[32], n = 0;
+  const int loser = x.score > 0 ? !x.stm : x.stm;
+  for (U64 o = x.occ; o; o &= o - 1, ++k) {
+    const int q = __builtin_ctzll(o), v = x.nib[k / 2] >> (4 * (k % 2)) & 15;
+    b[q] = "PNBRQKpnbrqk"[v];
+    if (v / 6 == loser && v % 6 != KING) men[n++] = q;
+  }
+  if (!n) return false;
+  const int drop = rng() % 8 ? 1 + int(rng() & 1) : n;
+  for (int i = 0; i < drop && n; ++i) { const std::size_t j = rng() % std::uint64_t(n); b[men[j]] = 0; men[j] = men[--n]; }
+  std::string f;
+  for (int r = 7; r >= 0; --r) {
+    int e = 0;
+    for (int c = 0; c < 8; ++c) { const char y = b[r * 8 + c]; if (!y) { ++e; continue; } if (e) f += char('0' + e); e = 0; f += y; }
+    if (e) f += char('0' + e);
+    if (r) f += '/';
+  }
+  Position q;
+  if (!q.set_fen(f + (x.stm ? " w - - 0 40" : " b - - 0 40")) || q.in_check()) return false;
+  return p.set_fen(f + (x.stm ? " b - - 0 40" : " w - - 0 40")) && !p.in_check();
+}
+static int decided_main(std::shared_ptr<const nnue::Network> net, const std::unordered_set<std::string>& excluded, int argc, char** argv) {
+  const std::string dir = argv[3], tag = std::to_string(std::chrono::system_clock::now().time_since_epoch().count() / 10000000 % 100000000);
+  const std::uint64_t nodes = std::strtoull(argv[4], nullptr, 10), goal = std::uint64_t(std::atof(argv[7]) * 1e6);
+  std::FILE* out[2];
+  for (int v = 0; v < 2; ++v)
+    if (!(out[v] = std::fopen((dir + (v ? "/val-d-n" : "/train-d-n") + argv[4] + "-" + tag + ".btd").c_str(), "wb"))) return 1;
+  std::mutex mx; std::atomic<bool> done{false};
+  std::uint64_t written = 0, blocked = 0, weak = 0, tactical = 0, capped = 0, hist[4] = {0, 0, 0, 0};
+  auto work = [&](int id) {
+    Rng rng(std::random_device{}() + std::uint64_t(id) * 7919);
+    auto owner = std::make_unique<Search>(4); Search& s = *owner; s.ev_.set_network(net);
+    std::ifstream f[16]; std::uint64_t rows[16]; const int nf = std::min(argc - 8, 16);
+    for (int i = 0; i < nf; ++i) { f[i].open(argv[8 + i], std::ios::binary); f[i].seekg(0, std::ios::end); rows[i] = std::uint64_t(f[i].tellg()) / 32; }
+    std::vector<Rec> in(4096), res;
+    std::uint64_t b = 0, w = 0, t = 0, c = 0;
+    while (!done) {
+      const int i = int(rng() % std::uint64_t(nf));
+      if (rows[i] <= in.size()) { std::lock_guard lk(mx); std::printf("source %d too small\n", i); done = true; return; }
+      f[i].seekg(std::streamoff(rng() % (rows[i] - in.size()) * 32)); f[i].read(reinterpret_cast<char*>(in.data()), std::streamsize(in.size() * 32));
+      for (const Rec& x : in) {
+        if (std::abs(x.score) < 300 || rng() % 4) continue;
+        Position p;
+        if (!decided(p, x, rng)) continue;
+        Limits l; l.nodes = nodes; s.stop = false; s.clear();
+        const SearchResult r = s.run(p, {}, l);
+        if (r.best == Move() || r.best.is_capture() || r.best.is_promo()) { ++t; continue; }
+        if (std::abs(r.score) < 600) { ++w; continue; }
+        c += std::abs(r.score) > 3000;
+        const Rec y = pack(p, std::clamp(r.score, -3000, 3000), 0xC0000000u + std::uint32_t(rng() & 0x0FFFFFFF));
+        if (excluded.count(key25(y))) { ++b; continue; }
+        res.push_back(y); res.back().wdl = r.score > 0 ? 2 : 0;
+      }
+      if (res.size() < 2000) continue;
+      std::lock_guard lk(mx);
+      if (done) return;
+      for (const Rec& y : res) { std::fwrite(&y, 32, 1, out[y.game % 20 == 0]); const int a = std::abs(y.score); ++hist[a < 1000 ? 0 : a < 1500 ? 1 : a < 3000 ? 2 : 3]; }
+      written += res.size(); blocked += b; weak += w; tactical += t; capped += c; b = w = t = c = 0; res.clear();
+      if (written >= goal) done = true;
+    }
+  };
+  std::vector<std::thread> th;
+  const auto t0 = std::chrono::steady_clock::now();
+  for (int i = 0; i < std::atoi(argv[5]); ++i) th.emplace_back(work, i);
+  for (auto& x : th) x.join();
+  for (auto* o : out) std::fclose(o);
+  std::printf("%llu decided positions in %.0f s; |score| <1000 %llu, <1500 %llu, <3000 %llu, 3000 %llu; dropped: excluded %llu, below 600 %llu, tactical %llu\n", (unsigned long long)written,
+              std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(), (unsigned long long)hist[0], (unsigned long long)hist[1], (unsigned long long)hist[2], (unsigned long long)hist[3],
+              (unsigned long long)blocked, (unsigned long long)weak, (unsigned long long)tactical);
+  return 0;
+}
 int main(int argc, char** argv) {
   if (argc < 7) return 2;
   std::string err;
@@ -114,6 +191,7 @@ int main(int argc, char** argv) {
       excluded.insert(k);
     }
   }
+  if (!excluded.empty() && argc > 8 && !std::strcmp(argv[6], "decided")) return decided_main(net, excluded, argc, argv);
   const std::string dir = argv[3];
   const std::uint64_t nodes = std::strtoull(argv[4], nullptr, 10);
   const int threads = std::atoi(argv[5]);

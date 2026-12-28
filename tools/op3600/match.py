@@ -7,7 +7,7 @@ from pathlib import Path
 C = Path(__file__).resolve().parent; W = C.parents[3]; FC = W / 'fastchess/fastchess-windows-x86-64/fastchess.exe'
 ap = argparse.ArgumentParser(); a = ap.add_argument
 a('name'); a('A'); a('B'); a('--tc'); a('--nodes', type=int); a('--games', type=int, default=3000); a('--conc', type=int, default=14); a('--sprt', type=float, nargs=2)
-a('--seed', type=int, default=1); a('--book', default=str(W / 'books/UHO_Lichess_4852_v1.epd')); a('--hash', type=int, default=64)
+a('--seed', type=int, default=1); a('--book', default=str(W / 'books/UHO_Lichess_4852_v1.epd')); a('--hash', type=int, default=64); a('--no-adj', action='store_true')   # play to the real end: no resign and no draw rule
 o = ap.parse_args(); D = C / 'matches' / o.name; D.mkdir(parents=True, exist_ok=True)
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()[:16]
 E = [json.loads(Path(x).read_text()) for x in (o.A, o.B)]
@@ -20,7 +20,7 @@ for e in E:
     p.stdin.write('quit\n'); p.stdin.flush(); p.wait(10); s = ''.join(out)
     names = set(re.findall(r'option name (.+?) type', s)); miss = [k for k in e.get('opts', {}) if k not in names]
     if 'EvalFile loaded' not in s or miss: sys.exit(f'INVALID engine {e}: loaded={"EvalFile loaded" in s} missing options={miss}')
-cfg = D / 'config.json'; meta = dict(name=o.name, A=E[0], B=E[1], sha=[[sha(e['exe']), sha(e['net'])] for e in E], tc=o.tc, nodes=o.nodes, games=o.games, sprt=o.sprt, seed=o.seed, conc=o.conc, book=o.book, hash=o.hash)
+cfg = D / 'config.json'; meta = dict(name=o.name, A=E[0], B=E[1], sha=[[sha(e['exe']), sha(e['net'])] for e in E], tc=o.tc, nodes=o.nodes, games=o.games, sprt=o.sprt, seed=o.seed, conc=o.conc, book=o.book, hash=o.hash, no_adj=o.no_adj)
 (D / 'meta.json').write_text(json.dumps(meta, indent=1))
 if cfg.exists(): cmd = [str(FC), '-config', f'file={cfg}', f'outname={cfg}', 'stats=true']; print('RESUME', flush=True)
 else:
@@ -28,7 +28,7 @@ else:
     for n, e in zip('AB', E): cmd += ['-engine', f'cmd={e["exe"]}', f'name={n}', f'option.EvalFile={e["net"]}'] + [f'option.{k}={v}' for k, v in e.get('opts', {}).items()]
     cmd += ['-each', 'proto=uci', f'option.Hash={o.hash}', 'option.Threads=1'] + ([f'tc={o.tc}', 'timemargin=20'] if o.tc else ['tc=inf', f'nodes={o.nodes}'])
     cmd += ['-openings', f'file={o.book}', 'format=' + ('epd' if o.book.endswith('epd') else 'pgn'), 'order=random', '-srand', str(o.seed), '-games', '2', '-rounds', str(o.games // 2), '-repeat', '-recover',
-            '-concurrency', str(o.conc), '-draw', 'movenumber=34', 'movecount=8', 'score=8', '-resign', 'movecount=3', 'score=600', 'twosided=true',
+            '-concurrency', str(o.conc), *([] if o.no_adj else ['-draw', 'movenumber=34', 'movecount=8', 'score=8', '-resign', 'movecount=3', 'score=600', 'twosided=true']),
             '-ratinginterval', '100', '-scoreinterval', '1000', '-report', 'penta=true', '-pgnout', f'file={D / "games.pgn"}', 'notation=uci', 'nodes=true', 'seldepth=false', '-config', f'outname={cfg}', '-autosaveinterval', '20']
     if o.sprt: cmd += ['-sprt', f'elo0={o.sprt[0]}', f'elo1={o.sprt[1]}', 'alpha=0.05', 'beta=0.05', 'model=logistic']
 t0 = time.time(); last = {}

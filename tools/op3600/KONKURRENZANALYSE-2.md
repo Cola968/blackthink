@@ -13,7 +13,7 @@ Statische Bewertung (Seite am Zug hat den Vorteil):
 | Dame + Turm mehr | 897 | 2974 |
 | Dame + zwei Tuerme mehr | 894 | 4353 |
 | KQ-K / KR-K | 932 / 744 | 1431 / 817 |
-- Mehr Material wird ab der Dame nicht mehr besser bewertet. KQ-K und KR-K: nach 200.000 Knoten (Tiefe 21 und 23) kein Matt gefunden.
+- Mehr Material wird ab der Dame nicht mehr besser bewertet. KQ-K und KR-K: in einer einzelnen Suche (200.000 Knoten) kein Matt gefunden, im Spiel aber mattgesetzt (siehe SAETTIGUNG.md).
 - Ursache: alle Trainingswerte liegen bei hoechstens 1000 (alte Daten gefiltert). Die begrenzten Schichten des A4-Netzes setzen das nicht fort, der lineare Ausgang von AVG3 schon.
 - Es erhaelt sich selbst: neue Labels stammen aus der Suche mit diesem Netz. Studie (4.074 Stellungen, 200.000 Knoten): Hoechstwert 978, dazu 391 Mattwerte.
   Der Generator verwirft Mattwerte (>= 4000), die Partieentscheidung bei 1000 greift praktisch nur noch bei Mattwerten.

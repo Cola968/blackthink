@@ -141,10 +141,15 @@ def prior_tranche(a,db,prior,used,chain,deadline):
         old=set(rm["source_frame_offsets"])
         if used.intersection(old):raise ValueError("previous_frame_overlap")
         if digest(path,deadline,MAX_INPUT)!=rm["candidate_sha256"]:raise ValueError("previous_candidate_digest")
-        n=collections.Counter()
+        n=collections.Counter(); source_rows=set()
         for r in read_lines(path,deadline,maxrows=MAX_NEW):
-            if r.get("kind") not in KINDS or r.get("source_frame_offset") not in old or not hexsha(r.get("raw_line_sha256")):
+            tup=(r.get("source_frame_offset"),r.get("source_interior_row_index"))
+            if (r.get("kind") not in KINDS or tup[0] not in old or not num(tup[1],0,MAX_ROWS-1) or
+                not num(r.get("source_decoded_row_offset"),0,64*MIB-1) or tup in source_rows or
+                r.get("source_snapshot_etag")!=ETAG.strip('"') or
+                any(not hexsha(r.get(k)) for k in ("raw_line_sha256","frame_raw_sha256","frame_compressed_sha256","window_sha256"))):
                 raise ValueError("previous_row_identity")
+            source_rows.add(tup)
             b=valid_board_row(r);add_candidate(db,b,r["strata"]);n[r["strata"]["phase"]]+=1
         if sum(n.values())!=rm["new_candidates"] or dict(n)!=rm["accepted_phase"]:raise ValueError("previous_candidate_count")
         prior.update(n)

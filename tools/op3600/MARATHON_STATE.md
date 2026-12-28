@@ -13,7 +13,7 @@
 - thermal guard: bt-nr/tools/n7_thermal.py (affinity steps from 82 C, pause 85 C)
 - Owner decision 28.12. ~14:35: prepare four night workers, loudness test about 21:30, reduce to 3 or 2 if too loud. **Final release only after that test.**
   21:30-22:00 the supervisor ends day jobs and runs the real night job (900-night-gen, 4 workers). Switch: `nacht.cmd test 3`; stop: `nacht.cmd aus`; release: `nacht.cmd ok N` (owner's word only)
-- Quiet night profile: NOT confirmed by the owner -> all compute pauses 22:00-09:20 unless C/NIGHT_CONFIRMED contains a number <= 4 (written only after the owner's word)
+- **Quiet night profile RELEASED by the owner 28.12. about 21:26: 4 workers until 29.12. 09:20**, GPU stays off at night (NIGHT_CONFIRMED = 4). Two reserve jobs (901, 902) restart the generator if it ends. backup.sh copies everything to D:. 29.12. 09:20: spsa2 resumes by itself
 
 ## References (immutable, D:\Blackthink-Referenzen-20261228)
 - Baseline = MAX-A2 binary ee56e54b... + Mirror AVG3 net 49aef591... + options (cfg/base.json)

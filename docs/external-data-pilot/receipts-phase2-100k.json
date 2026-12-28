@@ -1,0 +1,507 @@
+{
+  "acquisition": {
+    "actual_compressed_bytes": 9699550,
+    "bias": "sequential prefix, no representative population inference",
+    "compressed_prefix_sha256": "f17d1d83a026475f2344c2e020e0c94b2f112a33c282ae89233c785727a4c5f1",
+    "decoded_bytes": 56453691,
+    "decoded_sha256": "db4629ff79d9dd517f5de5024246eafd6f1d18cadb1403efc624de1a9138f075",
+    "elapsed_s": 4.128,
+    "etag": "\"6b0fc34a-54046f32a\"",
+    "http_status": 206,
+    "last_modified": "Wed, 02 Dec 2026 07:05:46 GMT",
+    "max_compressed_bytes": 134217728,
+    "max_decoded_bytes": 268435456,
+    "range": "bytes 0-134217727/22553228074",
+    "rows": 100000,
+    "status": "COMPLETE_RAW_PREFIX_QUARANTINE_ONLY",
+    "url": "https://database.lichess.org/lichess_db_eval.jsonl.zst"
+  },
+  "audit": {
+    "candidate_reject": {
+      "cluster_cap": 2030,
+      "extreme": 2345,
+      "illegal_or_terminal_or_check": 8288,
+      "mate_or_missing_cp": 14408,
+      "no_distinct_depth": 22934,
+      "shallow": 4385,
+      "tactical_best": 18749,
+      "unstable": 1286,
+      "unstable_move": 7821
+    },
+    "candidate_rows": 17754,
+    "candidate_sha256": "3a99cecd3b9f617d0bb93c5c63895b2178b32ae83a525fab4c107df2cd655fe1",
+    "candidate_strata": {
+      "abs_cp_band": {
+        "<100": 3745,
+        "<200": 1070,
+        "<400": 664,
+        "<50": 11986,
+        "<600": 289
+      },
+      "cp_sign": {
+        "negative": 4466,
+        "positive": 10386,
+        "zero": 2902
+      },
+      "depth_band": {
+        "<26": 1366,
+        "<30": 2957,
+        "<40": 7608,
+        ">=40": 5823
+      },
+      "knodes_band": {
+        "<1000": 24,
+        "<200": 1,
+        "<5000": 559,
+        ">=5000": 17170
+      },
+      "material_value_band": {
+        "<10": 419,
+        "<20": 296,
+        "<40": 526,
+        "<60": 1429,
+        ">=60": 15084
+      },
+      "phase": {
+        "end": 960,
+        "mid": 1335,
+        "opening_like": 15459
+      },
+      "phase_units_band": {
+        "<18": 1335,
+        "<24": 5033,
+        "<8": 960,
+        ">=24": 10426
+      },
+      "piece_count_band": {
+        "<13": 188,
+        "<21": 838,
+        "<29": 5231,
+        "<9": 536,
+        ">=29": 10961
+      },
+      "stm": {
+        "black": 8749,
+        "white": 9005
+      }
+    },
+    "cluster_cap": 8,
+    "compression": "plain",
+    "decoded_bytes": 56453691,
+    "diversity": {
+      "clusters": {
+        "distinct": 9360,
+        "top_counts": [
+          [
+            8
+          ],
+          [
+            8
+          ],
+          [
+            8
+          ],
+          [
+            8
+          ],
+          [
+            8
+          ],
+          [
+            8
+          ],
+          [
+            8
+          ],
+          [
+            8
+          ],
+          [
+            8
+          ],
+          [
+            8
+          ]
+        ]
+      },
+      "material": {
+        "distinct": 1093,
+        "top_counts": [
+          [
+            4752
+          ],
+          [
+            3042
+          ],
+          [
+            844
+          ],
+          [
+            702
+          ],
+          [
+            467
+          ],
+          [
+            425
+          ],
+          [
+            383
+          ],
+          [
+            319
+          ],
+          [
+            299
+          ],
+          [
+            252
+          ]
+        ]
+      },
+      "shapes": {
+        "distinct": 8484,
+        "top_counts": [
+          [
+            38
+          ],
+          [
+            27
+          ],
+          [
+            21
+          ],
+          [
+            20
+          ],
+          [
+            20
+          ],
+          [
+            20
+          ],
+          [
+            19
+          ],
+          [
+            19
+          ],
+          [
+            18
+          ],
+          [
+            18
+          ]
+        ]
+      }
+    },
+    "elapsed_s": 21.957,
+    "global_holdout_verified": false,
+    "history_known": false,
+    "normalization_verified": false,
+    "packer_blob": "4b7cab65af438ae216b6ee8bb08f73d24c80bdd6",
+    "packer_ref": "39f631be163c849088ffe4aa9b77fdf59b7fd0fe",
+    "profile_parameters": {
+      "broad": [
+        18,
+        50,
+        800,
+        60
+      ],
+      "conservative": [
+        22,
+        100,
+        600,
+        35
+      ],
+      "strict": [
+        26,
+        200,
+        400,
+        20
+      ]
+    },
+    "profile_raw_strata": {
+      "broad": {
+        "abs_cp_band": {
+          "<100": 4325,
+          "<200": 1361,
+          "<400": 923,
+          "<50": 13951,
+          "<600": 420,
+          ">=600": 129
+        },
+        "cp_sign": {
+          "negative": 5254,
+          "positive": 12605,
+          "zero": 3250
+        },
+        "depth_band": {
+          "<22": 302,
+          "<26": 1741,
+          "<30": 3381,
+          "<40": 8712,
+          ">=40": 6973
+        },
+        "knodes_band": {
+          "<1000": 44,
+          "<200": 1,
+          "<5000": 821,
+          ">=5000": 20243
+        },
+        "material_value_band": {
+          "<10": 455,
+          "<20": 375,
+          "<40": 640,
+          "<60": 1702,
+          ">=60": 17937
+        },
+        "phase": {
+          "end": 1135,
+          "mid": 1560,
+          "opening_like": 18414
+        },
+        "phase_units_band": {
+          "<18": 1560,
+          "<24": 5706,
+          "<8": 1135,
+          ">=24": 12708
+        },
+        "piece_count_band": {
+          "<13": 263,
+          "<21": 1041,
+          "<29": 5975,
+          "<9": 589,
+          ">=29": 13241
+        },
+        "stm": {
+          "black": 10368,
+          "white": 10741
+        }
+      },
+      "conservative": {
+        "abs_cp_band": {
+          "<100": 4105,
+          "<200": 1111,
+          "<400": 678,
+          "<50": 13595,
+          "<600": 295
+        },
+        "cp_sign": {
+          "negative": 4830,
+          "positive": 11745,
+          "zero": 3209
+        },
+        "depth_band": {
+          "<26": 1405,
+          "<30": 3106,
+          "<40": 8410,
+          ">=40": 6863
+        },
+        "knodes_band": {
+          "<1000": 24,
+          "<200": 1,
+          "<5000": 578,
+          ">=5000": 19181
+        },
+        "material_value_band": {
+          "<10": 444,
+          "<20": 301,
+          "<40": 528,
+          "<60": 1432,
+          ">=60": 17079
+        },
+        "phase": {
+          "end": 992,
+          "mid": 1338,
+          "opening_like": 17454
+        },
+        "phase_units_band": {
+          "<18": 1338,
+          "<24": 5117,
+          "<8": 992,
+          ">=24": 12337
+        },
+        "piece_count_band": {
+          "<13": 188,
+          "<21": 840,
+          "<29": 5356,
+          "<9": 566,
+          ">=29": 12834
+        },
+        "stm": {
+          "black": 9750,
+          "white": 10034
+        }
+      },
+      "strict": {
+        "abs_cp_band": {
+          "<100": 3166,
+          "<200": 613,
+          "<400": 336,
+          "<50": 11859,
+          "<600": 1
+        },
+        "cp_sign": {
+          "negative": 3697,
+          "positive": 9338,
+          "zero": 2940
+        },
+        "depth_band": {
+          "<30": 2188,
+          "<40": 7440,
+          ">=40": 6347
+        },
+        "knodes_band": {
+          "<1000": 10,
+          "<5000": 194,
+          ">=5000": 15771
+        },
+        "material_value_band": {
+          "<10": 432,
+          "<20": 230,
+          "<40": 326,
+          "<60": 894,
+          ">=60": 14093
+        },
+        "phase": {
+          "end": 817,
+          "mid": 844,
+          "opening_like": 14314
+        },
+        "phase_units_band": {
+          "<18": 844,
+          "<24": 3706,
+          "<8": 817,
+          ">=24": 10608
+        },
+        "piece_count_band": {
+          "<13": 131,
+          "<21": 502,
+          "<29": 3776,
+          "<9": 540,
+          ">=29": 11026
+        },
+        "stm": {
+          "black": 7855,
+          "white": 8120
+        }
+      }
+    },
+    "raw_complete_rows": 100000,
+    "raw_profile_sensitivity": {
+      "broad": {
+        "accepted_raw": 21109,
+        "extreme": 2217,
+        "illegal_or_terminal_or_check": 8288,
+        "mate_or_missing_cp": 14408,
+        "no_distinct_depth": 22566,
+        "shallow": 4083,
+        "tactical_best": 18749,
+        "unstable": 759,
+        "unstable_move": 7821
+      },
+      "conservative": {
+        "accepted_raw": 19784,
+        "extreme": 2345,
+        "illegal_or_terminal_or_check": 8288,
+        "mate_or_missing_cp": 14408,
+        "no_distinct_depth": 22934,
+        "shallow": 4385,
+        "tactical_best": 18749,
+        "unstable": 1286,
+        "unstable_move": 7821
+      },
+      "strict": {
+        "accepted_raw": 15975,
+        "extreme": 2635,
+        "illegal_or_terminal_or_check": 8288,
+        "mate_or_missing_cp": 14408,
+        "no_distinct_depth": 23945,
+        "shallow": 6126,
+        "tactical_best": 18749,
+        "unstable": 2053,
+        "unstable_move": 7821
+      }
+    },
+    "raw_top_cp_strata": {
+      "abs_cp_band": {
+        "<100": 13705,
+        "<200": 7232,
+        "<400": 7423,
+        "<50": 40768,
+        "<600": 5643,
+        ">=600": 5988
+      },
+      "cp_sign": {
+        "negative": 23667,
+        "positive": 46263,
+        "zero": 10829
+      },
+      "depth_band": {
+        "<22": 15584,
+        "<26": 14918,
+        "<30": 12180,
+        "<40": 21314,
+        ">=40": 16763
+      },
+      "knodes_band": {
+        "<1000": 1416,
+        "<200": 4,
+        "<500": 5,
+        "<5000": 13490,
+        ">=5000": 65844
+      },
+      "material_value_band": {
+        "<10": 2309,
+        "<20": 7017,
+        "<40": 7485,
+        "<60": 12166,
+        ">=60": 51782
+      },
+      "phase": {
+        "end": 12394,
+        "mid": 12981,
+        "opening_like": 55384
+      },
+      "phase_units_band": {
+        "<18": 12981,
+        "<24": 25739,
+        "<8": 12394,
+        ">=24": 29645
+      },
+      "piece_count_band": {
+        "<13": 4633,
+        "<21": 10857,
+        "<29": 27614,
+        "<9": 5291,
+        ">=29": 32364
+      },
+      "stm": {
+        "black": 39378,
+        "white": 41381
+      }
+    },
+    "raw_top_metadata": {
+      "descriptive_cp_rows": 80759,
+      "invalid_fen4": 522,
+      "mate": 18719
+    },
+    "representative_random_sample": false,
+    "row_target": 100000,
+    "schema": "BT_EXT_SCALE_PREFIX_V1",
+    "source_license": "CC0-1.0",
+    "source_locator": "https://database.lichess.org/lichess_db_eval.jsonl.zst; sequential decoded 100000 rows from 9699550 compressed bytes",
+    "source_prefix_file_bytes": 56453691,
+    "source_prefix_sha256": "db4629ff79d9dd517f5de5024246eafd6f1d18cadb1403efc624de1a9138f075",
+    "source_url": "https://database.lichess.org/#evals",
+    "source_version": "HTTP Last-Modified 2026-12-02; ETag 6b0fc34a-54046f32a",
+    "status": "QUARANTINE_NO_TRAINING",
+    "stop": "row_cap",
+    "target_reached": true,
+    "trailing_partial_bytes": null,
+    "trainable_rows": 0
+  },
+  "unit_test_failed": 0,
+  "unit_test_passed": 16
+}

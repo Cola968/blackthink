@@ -65,7 +65,16 @@ def gate(path,pin):
     # Receipt issued outside this pipeline after independent audit; no self-certification.
     if g.get("schema")!="BT_EXTERNAL_INDEPENDENT_GATE_V1" or g.get("source")!=SOURCE or g.get("license")!="CC0-1.0": raise ValueError("gate schema/source")
     if g.get("complete_global_coverage") is not True or g.get("protected_variants_complete") is not True: raise ValueError("incomplete exclusions")
-    if g.get("score_perspective") not in ("white","stm") or g.get("score_scale")!="verified_blackthink_cp" or not g.get("normalization_evidence"): raise ValueError("unverified score convention")
+    if g.get("score_perspective")!="white" or g.get("score_scale")!="verified_blackthink_cp": raise ValueError("grouped Lichess requires White convention")
+    # Verify a separate evidence artifact by its exact bytes. This does not attest
+    # the scientific truth or external reviewer identity; output stays quarantine.
+    ev=g.get("normalization_evidence")
+    if not isinstance(ev,dict) or not isinstance(ev.get("path"),str) or not isinstance(ev.get("sha256"),str): raise ValueError("independent normalization receipt required")
+    ep=P(path).parent/ev["path"]
+    if sha(ep)!=ev["sha256"]: raise ValueError("normalization receipt checksum")
+    e=json.loads(ep.read_text())
+    if (e.get("schema")!="BT_EXTERNAL_NORMALIZATION_RECEIPT_V1" or e.get("source_sha256")!=g.get("source_sha256") or e.get("score_perspective")!="white" or e.get("score_scale")!="verified_blackthink_cp" or e.get("outcome")!="PASS" or not e.get("methodology") or not e.get("reviewer")):
+        raise ValueError("independent normalization receipt fields")
     if type(g.get("game_index_base")) is not int or not 0<=g["game_index_base"]<2**32: raise ValueError("reserved indices required")
     files=g.get("exclusions",[])
     if {x["role"] for x in files}!=ROLES: raise ValueError("all exclusion roles required")
@@ -116,7 +125,7 @@ def run(a):
     db.commit(); db.close()
     # Gate intentionally still emits ONLY quarantine. BTD enabling is a separate approved,
     # audited source normalization/identity + exact protected set admission operation.
-    report={"schema":"BT_EXT_PILOT_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":a.source_version,"source_license":"CC0-1.0","source_sha256":a.source_sha,"quarantine_sha256":sha(out/"quarantine.jsonl"),"packer_ref":PACKER_REF,"packer_blob":PACKER_BLOB,"accepted":accepted,"reject":dict(reject),"strata":dict(stats),"distinct_material_pawn_clusters":len(clusters),"gate_receipt_verified":bool(g),"gate_sha256":a.gate_sha,"exclusion_roles_read":dict(roles),"full_history_known":False,"score_perspective_verified":bool(g),"label_target":"White-oriented source cp, projected STM by sign only; scale unverified; WDL unknown; no BTD export","perspective_reference":"https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/schemas/CloudEval.yaml","config":{k:getattr(a,k) for k in ("max_rows","min_depth","min_knodes","max_cp","stability_cp","cluster_cap")}}
+    report={"schema":"BT_EXT_PILOT_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":a.source_version,"source_license":"CC0-1.0","source_sha256":a.source_sha,"quarantine_sha256":sha(out/"quarantine.jsonl"),"packer_ref":PACKER_REF,"packer_blob":PACKER_BLOB,"accepted":accepted,"reject":dict(reject),"strata":dict(stats),"distinct_material_pawn_clusters":len(clusters),"gate_receipt_verified":bool(g),"gate_sha256":a.gate_sha,"exclusion_roles_read":dict(roles),"full_history_known":False,"score_perspective":"white (official CloudEval schema)","normalization_receipt_bytes_verified":bool(g),"blackthink_scale_verified_by_this_pipeline":False,"label_target":"White-oriented source cp, projected STM by sign only; scale unverified; WDL unknown; no BTD export","perspective_reference":"https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/schemas/CloudEval.yaml","config":{k:getattr(a,k) for k in ("max_rows","min_depth","min_knodes","max_cp","stability_cp","cluster_cap")}}
     (out/"report.json").write_text(canon(report)+"\n")
     return report
 def main():

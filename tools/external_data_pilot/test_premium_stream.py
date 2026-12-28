@@ -1,6 +1,7 @@
 import collections, hashlib, io, json, sqlite3, time, unittest
 import chess
-from premium_stream import scan,init_db,add_candidate,BoundedHTTP
+from premium_stream import scan,init_db,add_candidate,BoundedHTTP,open_http,ETAG
+from unittest.mock import patch,MagicMock
 from pilot import strata,Rejected
 def row(fen,moves):
     return json.dumps({"fen":fen,"evals":[{"depth":26,"knodes":250,"pvs":[{"cp":20,"line":moves}]},
@@ -50,11 +51,35 @@ class TestPremium(unittest.TestCase):
         s,c,q=self.go([prefix,e],decoded=len(prefix)-1)
         self.assertFalse(s["prefix_verified"]);self.assertTrue(s["stop"].startswith("unverified_prefix_"));self.assertEqual(q,"")
     def test_compressed_reader_cap(self):
-        class Raw:
-            def read(self,n,decode_content=False):return b"x"*n
-        class Resp:raw=Raw()
+        class Resp:
+            def read(self,n):return b"x"*n
         r=BoundedHTTP(Resp(),5,time.monotonic()+1)
         b=bytearray(20)
         self.assertEqual(r.readinto(b),5);self.assertEqual(r.readinto(b),0)
         self.assertEqual(r.received,5);self.assertEqual(r.sha.hexdigest(),hashlib.sha256(b"xxxxx").hexdigest())
+    def test_http_header_validation_no_network(self):
+        def fake(status=206,**header_overrides):
+            r=MagicMock()
+            r.status=status
+            r.headers={"Content-Range":"bytes 0-4/100","ETag":'"'+ETAG+'"',
+                       "Last-Modified":"Wed, 02 Dec 2026 12:00:00 GMT",**header_overrides}
+            return r
+        for headers in ({},{"Content-Length":"5"}):
+            r=fake(**headers)
+            with patch("urllib.request.build_opener") as build:
+                build.return_value.open.return_value=r
+                result,meta=open_http(5,time.monotonic()+1)
+                self.assertIs(result,r)
+                self.assertEqual(meta["application_read_cap"],5)
+                self.assertEqual(meta["content_length"],5 if headers else None)
+                req=build.return_value.open.call_args.args[0]
+                self.assertEqual(req.get_header("Range"),"bytes=0-4")
+                self.assertEqual(req.get_header("If-range"),'"'+ETAG+'"')
+                self.assertIsNone(build.call_args.args[0].redirect_request(None,None,302,None,None,None))
+        for r in (fake(200),fake(**{"Content-Length":"6"}),fake(**{"Content-Range":"bytes 1-5/100"}),
+                  fake(**{"ETag":'"changed"'}),fake(**{"Content-Encoding":"gzip"})):
+            with patch("urllib.request.build_opener") as build:
+                build.return_value.open.return_value=r
+                with self.assertRaises(ValueError):open_http(5,time.monotonic()+1)
+                r.close.assert_called_once()
 if __name__=="__main__":unittest.main()

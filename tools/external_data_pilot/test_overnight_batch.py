@@ -1,7 +1,7 @@
 import hashlib,json,pathlib,tempfile,time,unittest
 from types import SimpleNamespace
 from overnight_batch import (IDs,choose_phase,stage_plan,disjoint,date,frame_receipt,accepted_receipt,check_safe_dir,run,
-                             FRAME_PINS,ACCEPTED_PINS,failed_entries)
+                             FRAME_PINS,ACCEPTED_PINS,failed_entries,sampler_flags)
 from overnight_candidates import BASE_PHASE,TARGET,MILLION_VERSION,PREMIUM_CANDIDATE_SHA,MILLION_SOURCE,ETAG,LM,ARCHIVE
 from test_overnight_candidates import manifest,OFFSET
 P=pathlib.Path
@@ -49,6 +49,16 @@ class TestOvernightBatch(unittest.TestCase):
         self.assertTrue(disjoint([(10,15),(16,20)]));self.assertFalse(disjoint([(10,15),(15,20)]))
         with self.assertRaisesRegex(ValueError,"explicit"):date("2026-12-29T09:20:00")
         self.assertEqual(date("2026-12-29T09:20:00+01:00").hour,8)
+    def test_explicit_prefilter_flag(self):
+        support="--label-prefilter --failed-ledger-sha"
+        self.assertEqual(sampler_flags(support),[])
+        self.assertEqual(sampler_flags(support,"necessary"),["--label-prefilter","necessary"])
+        self.assertEqual(sampler_flags(support,"none"),["--label-prefilter","none"])
+        with self.assertRaisesRegex(ValueError,"prefilter support"):sampler_flags("","necessary")
+        with self.assertRaisesRegex(ValueError,"invalid"):sampler_flags(support,"unsafe")
+        args=sampler_flags(support,"necessary","ledger.json","a"*64)
+        self.assertEqual(args[:2],["--label-prefilter","necessary"])
+        self.assertEqual(args[-2:],["--failed-ledger-sha","a"*64])
     def test_idle_lease_before_io(self):
         with self.assertRaisesRegex(ValueError,"terminal"):
             run(SimpleNamespace(deadline="2026-12-29T09:20:00+01:00",wall_seconds=5000,confirmed_idle=False))

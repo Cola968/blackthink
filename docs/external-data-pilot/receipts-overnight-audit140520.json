@@ -1,0 +1,73 @@
+{
+  "elapsed_seconds": 50.509,
+  "exact_unique_fen4": 140520,
+  "exact_unique_network": 140520,
+  "global_holdout_verified": false,
+  "input_sha256": "39f62ed2970106ff7b292887c85130e98d5a5d446602e0be1fc6b2df939671d4",
+  "normalization_verified": false,
+  "notes": "Source equality proves unchanged selection records, not original public source game history. FEN4 projection, geometric orbit and PV legality are descriptive, not proof of quality, external label calibration or strength.",
+  "phase": {
+    "end": 35130,
+    "mid": 84312,
+    "opening_like": 21078
+  },
+  "pv_error_examples_hash_only": [],
+  "quality_by_phase": {
+    "end": {
+      "abs_cp_le100": 29922,
+      "cp_zero": 21370,
+      "depth_ge40": 23657,
+      "first_capture": 0,
+      "first_gives_check": 0,
+      "first_promotion": 0,
+      "nodes_ge5m": 32185,
+      "pv_legal_full": 35130,
+      "pv_plies_listed": 346834,
+      "rows": 35130
+    },
+    "mid": {
+      "abs_cp_le100": 51681,
+      "cp_zero": 25332,
+      "depth_ge40": 24041,
+      "first_capture": 0,
+      "first_gives_check": 0,
+      "first_promotion": 0,
+      "nodes_ge5m": 79317,
+      "pv_legal_full": 84312,
+      "pv_plies_listed": 837667,
+      "rows": 84312
+    },
+    "opening_like": {
+      "abs_cp_le100": 13141,
+      "cp_zero": 2518,
+      "depth_ge40": 8903,
+      "first_capture": 0,
+      "first_gives_check": 0,
+      "first_promotion": 0,
+      "nodes_ge5m": 20977,
+      "pv_legal_full": 21078,
+      "pv_plies_listed": 210476,
+      "rows": 21078
+    }
+  },
+  "report_sha256": "06cf4f2f0bb721b7a4b66fa41867f9b3b98d1b81575d9730edb930a72e18b36d",
+  "rows": 140520,
+  "source_counts": {
+    "01c0116b5ed3fb237b957462534f1150c6f153810c898392ee05e6f230339512": 10800,
+    "15e1691d9acbf7a9111c7e14223808b50b81ec5350d561f218433d20070a858a": 15423,
+    "2497ecb22678c8efea1d15dd021065d8c17c136436c78677fc6d7ac8639cba10": 15783,
+    "4f8774f2091f641f6b094a534e80f249308997687a5f472ee3d95d47e8a9ec95": 9220,
+    "55a331766ae86dd899e87e2ba2fe2cd65a29824d71ce26368b6152db0f3c81a1": 31358,
+    "5897d4a0dedfeb3d39638e818ffcc3a6fdf36a160bea2df69662cd12eca89b30": 37219,
+    "a6a56a1a097f91fa3c1db987d4aea4c78b6b34adea78216e1d3ba7051ac60d52": 11781,
+    "d1dd615ef043a5713232453c6faa915ff77c2db0a2058bd7727e21f43034df61": 8936
+  },
+  "status": "QUARANTINE_DESCRIPTIVE_ONLY",
+  "stm": {
+    "black": 70260,
+    "white": 70260
+  },
+  "trainable_rows": 0,
+  "unique_geometric_orbit": 140520,
+  "unique_source_offsets": 140520
+}

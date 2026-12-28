@@ -1,7 +1,7 @@
 import hashlib,json,pathlib,tempfile,unittest
 from types import SimpleNamespace
 import chess
-from quality_recovery import recover,quiet_legal,balanced_quota,run
+from quality_recovery import recover,quiet_legal,balanced_quota,balanced_quota_15_60_25,phase_name,run
 from pilot import Rejected,pack,key,position,strata
 from test_pilot import sample
 def deep(fen=None,line="g1f3 g8f6"):
@@ -26,6 +26,16 @@ class TestRecovery(unittest.TestCase):
         with self.assertRaises(Rejected):recover(r)
     def test_quota(self):
         self.assertEqual(balanced_quota({"opening_like":15459,"mid":1335,"end":960}),{"total":3800,"quotas":{"opening_like":1520,"mid":1330,"end":950}})
+    def test_phase_and_new_quota(self):
+        for fen in (chess.STARTING_FEN,"4k3/8/8/8/8/8/PP6/4K3 w - - 0 1",
+                    "r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w KQkq - 0 1"):
+            b=chess.Board(fen)
+            self.assertEqual(phase_name(b),strata(b)["phase"])
+        self.assertEqual(balanced_quota_15_60_25({"opening_like":108824,"mid":12468,"end":8349}),
+                         {"total":20780,"quotas":{"opening_like":3117,"mid":12468,"end":5195}})
+    def test_million_caps_fail_before_write(self):
+        a=SimpleNamespace(input="not-a-file",base="not-a-file",output="not-a-dir",stage="million",seconds=601,cluster_cap=8)
+        with self.assertRaisesRegex(ValueError,"limits"):run(a)
     def test_full_path(self):
         with tempfile.TemporaryDirectory() as d:
             p=pathlib.Path(d);s=p/"sample.jsonl";base=p/"base.jsonl"
@@ -45,4 +55,16 @@ class TestRecovery(unittest.TestCase):
             self.assertEqual(m["candidate_disposition"]["deep_without_comparable_second"],{"exact_fen4_overlap":2,"candidate":1})
             self.assertEqual(m["candidate_disposition"]["stable_score_different_quiet_moves"],{"exact_fen4_overlap":1})
             self.assertFalse(m["stage_complete"]);self.assertEqual(m["trainable_rows"],0);self.assertFalse(list((p/"out").glob("*.btd")))
+            a.stage="million";a.output=str(p/"targeted")
+            m=run(a)
+            self.assertEqual(m["phase_target"],"mid-end")
+            self.assertEqual(m["raw_phase"],{"opening_like":4})
+            self.assertEqual(m["raw_reject_by_phase"]["opening_like"],{"phase_priority_skip":4})
+            self.assertEqual(m["candidate_rows_by_kind"],{})
+            self.assertFalse(m["stage_complete"])
+            a.phase_target="all";a.output=str(p/"all")
+            m=run(a)
+            self.assertEqual(m["candidate_rows_by_kind"],{"deep_without_comparable_second":1})
+            self.assertEqual(m["candidate_disposition_by_phase"]["opening_like"],{"exact_fen4_overlap":3,"candidate":1})
+            self.assertEqual(m["trainable_rows"],0)
 if __name__=="__main__":unittest.main()

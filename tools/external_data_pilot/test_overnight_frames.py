@@ -1,0 +1,144 @@
+"""Offline synthetic tests; never fetch or touch Blackthink data."""
+import io
+import json
+import random
+import struct
+import unittest
+from unittest import mock
+
+import zstandard as zstd
+import dispersed_frames as d
+import overnight_frames as o
+
+ROW={"fen":"4k3/8/8/8/8/8/8/4K3 w - -",
+     "evals":[{"depth":24,"knodes":1000,"pvs":[{"cp":1,"line":"e1d1"}]}]}
+LINE=json.dumps(ROW).encode()
+
+def compressed(raw,checksum=True):
+    return zstd.ZstdCompressor(write_checksum=checksum).compress(raw)
+
+def head(comp):
+    return d.SKIP_HEADER+struct.pack("<I",len(comp))+comp
+
+def next_header(size=123):
+    return d.SKIP_HEADER+struct.pack("<I",size)+d.ZSTD_MAGIC
+
+class OvernightFramesTest(unittest.TestCase):
+    def test_plans(self):
+        plan=o.plans(2026122901,12)
+        self.assertEqual(plan,o.plans(2026122901,12))
+        self.assertNotEqual(plan,o.plans(2026122902,12))
+        self.assertEqual(len(plan),12)
+        self.assertGreaterEqual(plan[0][0],o.PREFIX_EXCLUDED)
+        self.assertLess(plan[-1][1],d.TOTAL)
+        self.assertTrue(all(b-a+1==o.WINDOW_BYTES for a,b in plan))
+        self.assertTrue(all(plan[i][1]<plan[i+1][0] for i in range(11)))
+        self.assertEqual(sum(b-a+1 for a,b in plan),o.MAX_TOTAL_RANGE)
+        for bad in [0,13,-1,True]:
+            with self.assertRaises(d.VerificationError):
+                o.plans(1,bad)
+
+    def test_http_strict(self):
+        a,b=o.plans(4,1)[0]
+        h={"ETag":d.ETAG,"Last-Modified":d.LAST_MODIFIED,
+           "Content-Range":f"bytes {a}-{b}/{d.TOTAL}","Content-Length":str(b-a+1)}
+        o.validate_range_response(206,h,d.URL,a,b)
+        for k in h:
+            with self.assertRaises(d.VerificationError):
+                o.validate_range_response(206,{**h,k:"bad"},d.URL,a,b)
+        with self.assertRaises(d.VerificationError):
+            o.validate_range_response(200,h,d.URL,a,b)
+        with self.assertRaises(d.VerificationError):
+            o.validate_range_response(206,h,"https://different.invalid",a,b)
+
+    def test_complete_frame_find(self):
+        c=compressed(b"first\n"+LINE+b"\nlast")
+        data=b"junk"+head(c)+next_header()
+        frames,n=o.complete_frames(data)
+        self.assertEqual(frames,[(4,c,123)])
+        self.assertEqual(n,1)
+
+    def test_multiple_adjacent_frames(self):
+        c1=compressed(b"first\n"+LINE+b"\nlast")
+        c2=compressed(b"first\n"+LINE+b"\nlast2")
+        data=b"junk"+head(c1)+head(c2)+next_header()
+        f,n=o.complete_frames(data)
+        self.assertEqual(f,[(4,c1,len(c2)),(4+12+len(c1),c2,123)])
+        self.assertEqual(n,1)
+
+    def test_incomplete_frame_skipped(self):
+        c=compressed(b"first\n"+LINE+b"\nlast")
+        f,n=o.complete_frames(b"xxx"+head(c)[:-3])
+        self.assertEqual(f,[])
+        self.assertEqual(n,1)
+
+    def test_complete_candidate_bad_next_fails(self):
+        c=compressed(b"first\n"+LINE+b"\nlast")
+        with self.assertRaises(d.VerificationError):
+            o.complete_frames(head(c)+b"x"*16)
+
+    def test_frame_consumption(self):
+        c=compressed(b"first\n"+LINE+b"\nlast")
+        extended=c+b"garbage"
+        with self.assertRaises(d.VerificationError):
+            o.complete_frames(head(extended)+next_header())
+
+    def test_checksum_decode_and_cap(self):
+        raw=b"first\n"+LINE+b"\nlast"
+        c=compressed(raw)
+        self.assertEqual(o.decode(c,o.d.MAX_DECODED),raw)
+        with self.assertRaises(d.VerificationError):
+            o.decode(c,len(raw)-1)
+        with self.assertRaises(d.VerificationError):
+            o.decode(compressed(raw,False),o.d.MAX_DECODED)
+        with self.assertRaises(d.VerificationError):
+            o.decode(c[:-1]+bytes([c[-1]^1]),o.d.MAX_DECODED)
+
+    def test_interior_provenance(self):
+        raw=b"first\n"+LINE+b"\n"+LINE+b"\nlast"
+        rows=list(o.interior_rows(raw))
+        self.assertEqual([x[0] for x in rows],[0,1])
+        self.assertEqual([x[1] for x in rows],[6,7+len(LINE)])
+        i,b,p,j,r=rows[0]
+        obj=o.envelope(i,b,p,j,r,123,"raw","comp","window")
+        self.assertEqual(obj["raw_json"].encode(),LINE)
+        self.assertEqual(obj["row_sha256"],d.sha(LINE))
+        self.assertEqual(json.loads(obj["raw_json"]),obj["record"])
+        self.assertEqual(obj["phase"],"end")
+        self.assertEqual(obj["decoded_row_offset"],6)
+        self.assertEqual(obj["source_offset"],123)
+        self.assertEqual(len(list(o.interior_rows(b"first\n"+LINE+b"\n"))),1)
+
+    def test_bad_interior(self):
+        with self.assertRaises(d.VerificationError):
+            list(o.interior_rows(b"first\nbad\nlast"))
+
+    def test_candidate_cap_and_output_hash(self):
+        file=io.BytesIO()
+        w=o.CandidateWriter(file,1)
+        self.assertTrue(w.append({"a":1}))
+        self.assertFalse(w.append({"a":2}))
+        self.assertTrue(w.truncated)
+        self.assertEqual(w.count,1)
+        self.assertEqual(w.size,len(file.getvalue()))
+        self.assertEqual(w.digest.hexdigest(),d.sha(file.getvalue()))
+        with mock.patch.object(o,"MAX_OUTPUT",1):
+            self.assertFalse(o.CandidateWriter(io.BytesIO(),1).append({"a":1}))
+
+    def test_resume_metadata(self):
+        prior={"status":o.STATUS,"source":d.URL,"etag":d.ETAG,
+               "last_modified":d.LAST_MODIFIED,"archive_size":d.TOTAL,
+               "prefix_excluded":o.PREFIX_EXCLUDED,"seed":1,
+               "used_seeds":[1],"used_frame_offsets":[o.PREFIX_EXCLUDED+1]}
+        raw=json.dumps(prior).encode()
+        with mock.patch.object(o,"Path") as path:
+            p=path.return_value;p.stat.return_value.st_size=len(raw)
+            p.open.return_value=io.BytesIO(raw)
+            self.assertEqual(o.load_prior("receipt",2),
+                             ({o.PREFIX_EXCLUDED+1},[1],d.sha(raw)))
+            p.open.return_value=io.BytesIO(raw)
+            with self.assertRaises(d.VerificationError):
+                o.load_prior("receipt",1)
+
+if __name__=="__main__":
+    unittest.main()

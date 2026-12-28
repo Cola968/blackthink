@@ -38,6 +38,27 @@ class OvernightFramesTest(unittest.TestCase):
             with self.assertRaises(d.VerificationError):
                 o.plans(1,bad)
 
+    def test_phase_targets(self):
+        for phase in ("opening_like","middle","end"):
+            self.assertEqual(o.phase_selected(phase,"mid"),phase=="middle")
+            self.assertEqual(o.phase_selected(phase,"end"),phase=="end")
+            self.assertEqual(o.phase_selected(phase,"mid-end"),phase!="opening_like")
+        with self.assertRaises(d.VerificationError):
+            o.phase_selected("middle","opening")
+
+    def test_resume_plans_no_overlap(self):
+        first=o.plans(2026122901,12)
+        second=o.plans(2026122902,12,first)
+        self.assertEqual(len(second),12)
+        self.assertEqual(second,o.plans(2026122902,12,first))
+        self.assertTrue(all(b<c or d<a for a,b in first for c,d in second))
+        # Identical unconstrained seed must move its selected windows too.
+        self.assertTrue(all(b<c or d<a for a,b in first for c,d in o.plans(2026122901,12,first)))
+
+    def test_exhausted_stratum(self):
+        with mock.patch.object(o,"PREFIX_EXCLUDED",100), mock.patch.object(o,"WINDOW_BYTES",10), mock.patch.object(d,"TOTAL",120):
+            self.assertEqual(o.plans(1,2,[(100,109)]),[(110,119)])
+
     def test_http_strict(self):
         a,b=o.plans(4,1)[0]
         h={"ETag":d.ETAG,"Last-Modified":d.LAST_MODIFIED,
@@ -135,10 +156,36 @@ class OvernightFramesTest(unittest.TestCase):
             p=path.return_value;p.stat.return_value.st_size=len(raw)
             p.open.return_value=io.BytesIO(raw)
             self.assertEqual(o.load_prior("receipt",2),
-                             ({o.PREFIX_EXCLUDED+1},[1],d.sha(raw)))
+                             ({o.PREFIX_EXCLUDED+1},[1],d.sha(raw),[]))
             p.open.return_value=io.BytesIO(raw)
             with self.assertRaises(d.VerificationError):
                 o.load_prior("receipt",1)
+
+    def test_resume_legacy_and_cumulative_ranges(self):
+        a,b=o.plans(123,1)[0]
+        prior={"status":o.STATUS,"source":d.URL,"etag":d.ETAG,
+               "last_modified":d.LAST_MODIFIED,"archive_size":d.TOTAL,
+               "prefix_excluded":o.PREFIX_EXCLUDED,"seed":1,
+               "used_seeds":[1],"used_frame_offsets":[a+1],
+               "windows":[{"start":a,"end":b}]}
+        with mock.patch.object(o,"Path") as path:
+            p=path.return_value
+            def setup(obj):
+                data=json.dumps(obj).encode()
+                p.stat.return_value.st_size=len(data)
+                p.open.return_value=io.BytesIO(data)
+                return data
+            raw=setup(prior)
+            self.assertEqual(o.load_prior("receipt",2)[3],[(a,b)])
+            x,y=o.plans(456,1,[(a,b)])[0]
+            raw=setup({**prior,"used_range_spans":[[a,b],[x,y]]})
+            self.assertEqual(o.load_prior("receipt",2)[3],sorted([(a,b),(x,y)]))
+            setup({**prior,"used_range_spans":[[a,b],[a+1,b+1]]})
+            with self.assertRaises(d.VerificationError):
+                o.load_prior("receipt",2)
+            setup({**prior,"used_range_spans":[[x,y]]})
+            with self.assertRaises(d.VerificationError):
+                o.load_prior("receipt",2)
 
 if __name__=="__main__":
     unittest.main()

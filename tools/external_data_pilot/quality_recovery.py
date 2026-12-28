@@ -50,6 +50,14 @@ def run(a):
     if src.stat().st_size>256*MIB or base.stat().st_size>128*MIB:raise ValueError("file caps")
     if sha(src)!=a.source_sha or (a.source_sha!=RAW_SHA and not a.synthetic_test):raise ValueError("source exact pinned 100k prefix required")
     if sha(base)!=a.base_sha:raise ValueError("base digest mismatch")
+    if not isinstance(a.source_version,str) or not a.source_version.strip():raise ValueError("observed source version required")
+    base_report=P(a.base_report)
+    if base_report.stat().st_size>4*MIB or sha(base_report)!=a.base_report_sha:raise ValueError("base report digest mismatch")
+    bm=json.loads(base_report.read_text())
+    if (bm.get("schema")!="BT_EXT_SCALE_PREFIX_V1" or bm.get("status")!="QUARANTINE_NO_TRAINING" or bm.get("source_prefix_sha256")!=a.source_sha or bm.get("candidate_sha256")!=a.base_sha or bm.get("candidate_rows")!=a.base_rows or bm.get("source_version")!=a.source_version or not bm.get("source_locator") or bm.get("source_url")!=SOURCE or bm.get("trainable_rows")!=0):
+        raise ValueError("base report source/version/candidate mismatch")
+    if not a.synthetic_test and (bm.get("raw_complete_rows")!=100000 or bm.get("target_reached") is not True or bm.get("stop")!="row_cap"):
+        raise ValueError("base report incomplete")
     if out.exists():raise ValueError("refuse overwrite")
     out.mkdir(parents=True)
     db=sqlite3.connect(out/"keys.sqlite")
@@ -117,12 +125,12 @@ def run(a):
     for kind in after: combined.update(after[kind]["phase"])
     assert n==sum(raw_recovery.values())+sum(reject.values())
     for k in raw_recovery:assert raw_recovery[k]==sum(by_kind[k].values())
-    report={"schema":"BT_EXT_RECOVERY_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":"2026-12-24","source_prefix_sha256":a.source_sha,"base_candidate_sha256":a.base_sha,"base_rows":base_count,"base_phase":dict(base_phase),"raw_rows":n,"stop":state["stop"],"decoded_bytes":state["decoded_bytes"],"stage_complete":n==100000 and state["stop"]=="row_cap" and not a.synthetic_test,"raw_recovery_hypotheses":dict(raw_recovery),"candidate_rows_by_kind":dict(counts),"raw_recovery_strata":raw_stats,"candidate_strata":after,"diversity":diversity,"raw_reject":dict(reject),"candidate_disposition":by_kind,"combined_phase":dict(combined),"base_balanced_quota_40_35_25":balanced_quota(base_phase),"combined_balanced_quota_40_35_25":balanced_quota(combined),"cluster_cap_combined":a.cluster_cap,"candidate_sha256":sha(out/"quarantine.jsonl"),"global_holdout_verified":False,"normalization_verified":False,"trainable_rows":0,"elapsed_s":round(time.monotonic()-t0,3),"synthetic_test":a.synthetic_test}
+    report={"schema":"BT_EXT_RECOVERY_V1","status":"QUARANTINE_NO_TRAINING","source_url":SOURCE,"source_version":a.source_version,"source_locator":bm.get("source_locator"),"source_prefix_sha256":a.source_sha,"base_report_sha256":a.base_report_sha,"base_candidate_sha256":a.base_sha,"base_rows":base_count,"base_phase":dict(base_phase),"raw_rows":n,"stop":state["stop"],"decoded_bytes":state["decoded_bytes"],"stage_complete":n==100000 and state["stop"]=="row_cap" and not a.synthetic_test,"raw_recovery_hypotheses":dict(raw_recovery),"candidate_rows_by_kind":dict(counts),"raw_recovery_strata":raw_stats,"candidate_strata":after,"diversity":diversity,"raw_reject":dict(reject),"candidate_disposition":by_kind,"combined_phase":dict(combined),"base_balanced_quota_40_35_25":balanced_quota(base_phase),"combined_balanced_quota_40_35_25":balanced_quota(combined),"cluster_cap_combined":a.cluster_cap,"candidate_sha256":sha(out/"quarantine.jsonl"),"global_holdout_verified":False,"normalization_verified":False,"trainable_rows":0,"elapsed_s":round(time.monotonic()-t0,3),"synthetic_test":a.synthetic_test}
     (out/"report.json").write_text(canon(report)+"\n")
     return report
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    for x in ("input","output","source-sha","base","base-sha"):p.add_argument("--"+x,required=True)
+    for x in ("input","output","source-sha","source-version","base","base-sha","base-report","base-report-sha"):p.add_argument("--"+x,required=True)
     p.add_argument("--base-rows",type=int,default=17754);p.add_argument("--seconds",type=int,default=300)
     p.add_argument("--cluster-cap",type=int,default=8)
     # No CLI override of exact real prefix identity. Synthetic test API only.

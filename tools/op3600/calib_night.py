@@ -2,9 +2,12 @@
 calib_night.py OUTDIR ROUNDS CONC [--test]   resumable gauntlet: the frozen candidate against eight engines, one opening pair per opponent and round
 1 speed of Stockfish 10 `bench` with CONC copies at once -> time control = 2'+1" * 1,917,886 / own nodes per second (i7-4770K value: talkchess post 918869)
 2 speed of every engine under the same load   3 fastchess gauntlet, colours paired, no tablebases"""
-import hashlib,json,re,statistics as st,subprocess,sys,threading,time
+import ctypes,hashlib,json,re,statistics as st,subprocess,sys,threading,time
 from pathlib import Path
 C=Path(__file__).resolve().parent; W=C.parents[3]; D=C/'matches'/sys.argv[1]; R=int(sys.argv[2]); N=int(sys.argv[3]); TEST='--test' in sys.argv; D.mkdir(parents=True,exist_ok=True); NW=0x08000000
+# one thread per physical core for this process; bench copies, fastchess and all engines inherit it. Free scheduling put copies on shared cores and cost about 15 %
+k32=ctypes.windll.kernel32; k32.GetCurrentProcess.restype=ctypes.c_void_p; k32.SetProcessAffinityMask.argtypes=[ctypes.c_void_p,ctypes.c_size_t]
+if not k32.SetProcessAffinityMask(k32.GetCurrentProcess(),0x5555): sys.exit('affinity not set')
 REF=1917886; SF10=W/'stockfish10/stockfish10-x64-popcnt.exe'; X=json.load(open(W/'ext-engines/bench-20261222/engines.json')); F=C/'final/candidate-g3-e04'
 SHA={'stash-37':'e5870280b8493831','cand':'bf29ae4180685a7c'}
 E=[('G3',F/'blackthink.exe',{'EvalFile':str(F/'g3-e04.bnn')})]+[(n,Path(X[n]['path']) if n!='stash-37' else W/'ext-engines/stash-37.exe',{'OwnBook':'false'} if n=='arasan-25.3' else {}) for n in
@@ -38,7 +41,7 @@ if not S.exists():
     b=[parallel(bench,N) for _ in range(1 if TEST else 4)]; assert all(x[0]==3939338 for r in b for x in r),b; nps=st.median(x[1] for r in b for x in r); f=nps/REF
     if not .8<f<2.2: sys.exit(f'implausible speed factor {f}')
     tc='1+0.02' if TEST else f'{120/f:.1f}+{1/f:.2f}'; sp={n:(lambda v:dict(nps=round(st.median(x[0] for x in v)),depth=max(x[1] for x in v)))(parallel(lambda:speed(p,o,300 if TEST else 3000),N)) for n,p,o in E}
-    S.write_text(json.dumps(dict(sf10_nps=nps,factor=round(f,3),tc=tc,hash=128,conc=N,rounds=R,speed=sp,sha={n:sha(p) for n,p,o in E}),indent=1))
+    S.write_text(json.dumps(dict(sf10_nps=nps,sf10_samples=[[x[1] for x in q] for q in b],affinity="0x5555",factor=round(f,3),tc=tc,hash=128,conc=N,rounds=R,speed=sp,sha={n:sha(p) for n,p,o in E}),indent=1))
 s=json.loads(S.read_text()); print(json.dumps(s),flush=True); cfg=D/'config.json'; FC=str(W/'fastchess/fastchess-windows-x86-64/fastchess.exe')
 if cfg.exists(): cmd=[FC,'-config',f'file={cfg}',f'outname={cfg}','stats=true']; print('RESUME',flush=True)
 else:
@@ -47,8 +50,25 @@ else:
     cmd+=['-each','proto=uci','option.Hash=128','option.Threads=1',f'tc={s["tc"]}','timemargin=100','-tournament','gauntlet','-seeds','1','-openings',f'file={W/"books/8moves/8moves_v3.pgn"}','format=pgn','plies=16','order=random',
           '-srand','9501' if not TEST else '1','-games','2','-rounds',str(R),'-repeat','-recover','-concurrency',str(N),'-draw','movenumber=34','movecount=8','score=8','-resign','movecount=3','score=600','twosided=true',
           '-ratinginterval','50','-scoreinterval','1000','-pgnout',f'file={D/"games.pgn"}','notation=uci','nodes=true','-config',f'outname={cfg}','-autosaveinterval','4']
+def keep(p):
+    # fastchess resets its own mask at the start: set it from outside for fastchess and its engines, check every second (only children of this fastchess)
+    sys.path.insert(0,str(W/'bt-nr/tools')); import n7_thermal as T
+    k=ctypes.WinDLL('kernel32'); k.OpenProcess.restype=ctypes.c_void_p; k.CloseHandle.argtypes=[ctypes.c_void_p]; k.SetProcessAffinityMask.argtypes=[ctypes.c_void_p,ctypes.c_size_t]; k.GetProcessAffinityMask.argtypes=[ctypes.c_void_p]+[ctypes.POINTER(ctypes.c_size_t)]*2; n=0; t0=time.time()
+    while p.poll() is None:
+        try:
+            for q in [p.pid]+[a for a,b,_ in T.processes() if b==p.pid]:
+                h=k.OpenProcess(0x1200,False,q)
+                if h:
+                    m,y=ctypes.c_size_t(),ctypes.c_size_t()
+                    if k.GetProcessAffinityMask(h,ctypes.byref(m),ctypes.byref(y)) and m.value not in (0,0x5555):
+                        n+=1; ok=k.SetProcessAffinityMask(h,0x5555)
+                        if n<=20 or not ok: print(f'mask {m.value:#x} -> 0x5555 pid {q} after {time.time()-t0:.1f} s ok {ok}',flush=True)
+                    k.CloseHandle(h)
+        except Exception as e: print('MASK',repr(e),flush=True)
+        time.sleep(1)
 with open(D/'out.log','a',encoding='utf-8') as f:
     p=subprocess.Popen(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,cwd=D,encoding='utf-8',errors='replace',creationflags=NW)
+    threading.Thread(target=keep,args=(p,),daemon=True).start()
     for l in p.stdout:
         if l.startswith(('Info;','Position;','Moves;','Line;','Started game')): continue
         f.write(l); f.flush()

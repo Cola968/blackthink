@@ -7,7 +7,8 @@ No actual model is built/loaded by importing this module.
 import argparse, datetime, hashlib, json, os, random, re, time
 from pathlib import Path
 import chess, chess.engine
-from verify_night_selfplay import sha, require, phase, game_rows, DEPTHS
+import numpy as np
+from verify_night_selfplay import sha, require, phase, game_rows, DEPTHS, orbit
 
 def prefix_moves(seed):
     rng=random.Random(seed); b=chess.Board(); result=[]
@@ -30,7 +31,12 @@ def telemetry(info, best, budget):
     require(played==best.uci() and 0<n<=budget+max(64,budget//100),"bad instrumented UCI receipt")
     return n,cp,depth,completed==played
 
-def generate(engine, seed,gid,budget,deadline):
+def digest_hit(b,digests):
+    x=np.uint64(int.from_bytes(hashlib.sha256(orbit(b)).digest()[:8],"little"))
+    i=int(np.searchsorted(digests,x))
+    return i<len(digests) and digests[i]==x
+
+def generate(engine, seed,gid,budget,deadline,digests):
     prefix=prefix_moves(seed)
     if prefix is None: return None,0,"terminal prefix"
     b=chess.Board(); moves=[]; actual=0
@@ -49,7 +55,8 @@ def generate(engine, seed,gid,budget,deadline):
         sel=(quiet and aligned and depth>0 and abs(cp)<4000 and n>=budget and ph in ("mid","end")
              and (ph=="end" or rng.random()<.55)
              and (abs(cp)<=1000 or rng.random()<.3))
-        moves.append(dict(uci=move.uci(),cp=cp if abs(cp)<31999 else None,nodes=n,sel=bool(sel),completed_depth=depth,aligned=aligned)); b.push(move)
+        blocked=bool(sel and digest_hit(b,digests))
+        moves.append(dict(uci=move.uci(),cp=cp if abs(cp)<31999 else None,nodes=n,sel=bool(sel and not blocked),protected_rejected=blocked,completed_depth=depth,aligned=aligned)); b.push(move)
     outcome=b.outcome(claim_draw=False)
     if outcome is None: return None,actual,"unresolved"
     g=dict(budget=budget,game_id=gid,seed=seed,prefix=prefix,search=moves,result=outcome.result())
@@ -71,27 +78,29 @@ def main():
         q=(gate.parent/cfg[k]["path"]).resolve(); require(q.is_relative_to(gate.parent),"artifact path escape")
         require(sha(q)==cfg[k]["sha256"],"artifact hash mismatch "+k);return q
     exe=checked("engine"); net=checked("network"); checked("p0_receipt")
-    if quarantine: checked("known_exact_exclusion");checked("known_abc_digests")
-    else: checked("full_checkpoint"); checked("complete_exclusion")
+    if quarantine: checked("known_exact_exclusion");checked("known_abc_digests"); digest_path=checked("known_all_digests")
+    else: checked("full_checkpoint"); checked("complete_exclusion"); digest_path=checked("known_all_digests")
+    require(digest_path.stat().st_size>0 and digest_path.stat().st_size%8==0,"invalid digest union")
+    digests=np.memmap(digest_path,dtype="<u8",mode="r")
     require(cfg["network"]["sha256"].startswith("73fa6381fed50374"),"not G3-E04")
     require(0<a.attempts<=10000 and 0<a.seconds<=1800 and 0<=a.game_id_base and a.game_id_base+a.attempts<2**32,"bounded shard required")
     out=Path(a.run_dir);out.mkdir(exist_ok=False)
     started=time.monotonic(); deadline=started+a.seconds; cpu0=os.times().children_user+os.times().children_system
-    records=0; nodes=0; games=0; attempts=0
+    records=0; nodes=0; games=0; attempts=0; protected_rejected=0; misaligned=0
     try:
         with chess.engine.SimpleEngine.popen_uci([str(exe)],timeout=20) as eng:
             require("EvalFile" in eng.options and "Threads" in eng.options and "Hash" in eng.options,"required UCI options missing")
             eng.configure({"EvalFile":str(net),"Threads":1,"Hash":64})
             for i in range(a.attempts):
                 if time.monotonic()>=deadline:break
-                g,n,reason=generate(eng,a.seed_base+i,a.game_id_base+i,a.budget,deadline)
+                g,n,reason=generate(eng,a.seed_base+i,a.game_id_base+i,a.budget,deadline,digests)
                 attempts+=1;nodes+=n
                 if g:
-                    games+=1; records+=sum(m["sel"] for m in g["search"])
+                    games+=1; records+=sum(m["sel"] for m in g["search"]); protected_rejected+=sum(m["protected_rejected"] for m in g["search"]); misaligned+=sum(not m["aligned"] for m in g["search"])
                     with (out/"games.jsonl").open("a") as f:f.write(json.dumps(g,separators=(",",":"))+"\n"); f.flush(); os.fsync(f.fileno())
                 with (out/"attempts.jsonl").open("a") as f:
                     f.write(json.dumps(dict(gid=a.game_id_base+i,seed=a.seed_base+i,nodes=n,reason=reason))+"\n");f.flush();os.fsync(f.fileno())
     finally:
         wall=time.monotonic()-started; child=os.times().children_user+os.times().children_system-cpu0
-        (out/"receipt.json").write_text(json.dumps(dict(gate_sha256=a.gate_sha256,budget=a.budget,attempts=attempts,terminal_games=games,candidates=records,native_nodes=nodes,wall_seconds=wall,child_cpu_seconds=child,source_sha256=sha(__file__),status="PRODUCED_QUARANTINE_ONLY",ledger_sha256=sha(out/"games.jsonl") if (out/"games.jsonl").exists() else None),indent=2)+"\n")
+        (out/"receipt.json").write_text(json.dumps(dict(gate_sha256=a.gate_sha256,budget=a.budget,attempts=attempts,terminal_games=games,candidates=records,native_nodes=nodes,protected_rejected=protected_rejected,misaligned=misaligned,wall_seconds=wall,child_cpu_seconds=child,source_sha256=sha(__file__),status="PRODUCED_QUARANTINE_ONLY",ledger_sha256=sha(out/"games.jsonl") if (out/"games.jsonl").exists() else None),indent=2)+"\n")
 if __name__=="__main__": main()

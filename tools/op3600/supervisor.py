@@ -2,8 +2,9 @@
 """Operation 3600 supervisor: runs prepared jobs in two lanes (cpu, gpu) and enforces the owner's rules independently of Claude.
 queue/<lane>/<name>.json : {"cmd": [...], "cwd": "...", "kind": "tc"|"nodes"|"cpu"|"gpu", "workers": n, "resume": true, "env": {}}
 Rules (checked every 3 s, fail closed):
-  deadline 2026-12-29 22:00 local        all jobs ended, supervisor exits
-  22:00-09:20                            all compute ended; only kind nodes/cpu with workers <= N if the owner's NIGHT_CONFIRMED file holds N (<= 4)
+  deadline 2027-01-02 09:20 local        all jobs ended, supervisor exits
+  22:00-09:20                            all compute ended; only night jobs with at most N workers if the owner's NIGHT_CONFIRMED file holds N (<= 4), never the GPU
+                                         (timed matches at night: owner's release of 29.12. for the external calibration)
   CPU temperature                        no reading for 30 s or >= 85 C -> jobs ended (the separate thermal guard reduces from 82 C)
   GPU                                    limit > 100 W or no telemetry -> gpu job ended; >= 80 C suspended until < 72 C; >= 83 C ended
   Roblox running                         gpu and tc jobs ended and re-queued (resume), nodes/cpu jobs at idle priority on 8 logical CPUs
@@ -14,7 +15,7 @@ from pathlib import Path
 C = Path(__file__).resolve().parent; W = C.parents[3]; sys.path.insert(0, str(W / 'bt-nr/tools'))
 import n7_thermal as T
 NW = 0x08000000; LANES = ('cpu', 'gpu')
-DEADLINE = dt.datetime(2026, 12, 29, 22, 0); GAME = ('robloxplayerbeta.exe', 'robloxplayer.exe', 'robloxstudiobeta.exe')
+DEADLINE = dt.datetime(2027, 1, 2, 9, 20); GAME = ('robloxplayerbeta.exe', 'robloxplayer.exe', 'robloxstudiobeta.exe')
 
 
 def log(m):
@@ -45,8 +46,8 @@ def policy(now, temp_ok, temp, g, game, disk, night_n):
         p['tc'] = 'end'
         p['gpu'] = 'end'                                   # frees the video memory; training resumes from its checkpoint
     if quiet(now):
-        p['gpu'] = p['tc'] = 'end'
-        if not night_n: p['nodes'] = p['cpu'] = 'end'
+        p['gpu'] = 'end'
+        if not night_n: p['tc'] = p['nodes'] = p['cpu'] = 'end'
     return p
 
 
@@ -89,7 +90,9 @@ class Lane:
             try: j = json.loads(f.read_text(encoding='utf-8'))
             except Exception as e: log(f'bad job file {f.name}: {e}'); f.rename(f.with_suffix('.bad')); continue
             if pol[j['kind']] != 'run' or bool(j.get('night')) != quiet(now): continue     # night jobs only in quiet hours, all others only by day
-            s.n = night_workers(); j['run'] = [x.replace('{N}', str(s.n)) for x in j['cmd']]
+            s.n = night_workers()
+            if quiet(now) and j.get('workers', 99) > s.n: continue     # a night job states its workers; none stated = does not start
+            j['run'] = [x.replace('{N}', str(s.n)) for x in j['cmd']]
             if j.get('not_after') and now.isoformat() > j['not_after']: f.replace(C / 'done' / (f.stem + '.expired.json')); continue
             s.f, s.job, s.susp, s.low, s.t0 = C / 'jobs' / f.name, j, False, False, time.time(); f.replace(s.f)
             out = open(C / 'logs' / (f.stem + '.log'), 'ab')
@@ -129,9 +132,9 @@ def selftest():
     assert P(day, c=None)['gpu'] == 'end' and P(day, c=(50, 200, 1, 1))['gpu'] == 'end' and P(day, c=(83, 100, 1, 1))['gpu'] == 'end' and P(day, c=(80, 100, 1, 1))['gpu'] == 'suspend'
     r = P(day, d=True); assert r['tc'] == 'end' and r['gpu'] == 'end' and r['nodes'] == 'run'
     for n in (d(2026, 12, 28, 22), d(2026, 12, 29, 3), d(2026, 12, 29, 9, 19)):
-        assert set(P(n).values()) == {'end'}; q = P(n, f=4); assert q['gpu'] == q['tc'] == 'end' and q['nodes'] == 'run'
+        assert set(P(n).values()) == {'end'}; q = P(n, f=4); assert q['gpu'] == 'end' and q['tc'] == q['nodes'] == 'run' and P(n, f=4, d=True)['tc'] == 'end' and set(P(n, f=4, b=85).values()) == {'end'}
     assert set(P(d(2026, 12, 29, 9, 20)).values()) == {'run'}; x = d(2026, 12, 28, 21, 45); assert noise_test(day) == 0 and noise_test(d(2026, 12, 28, 22, 0)) == 0 and quiet(x) and not quiet(d(2026, 12, 28, 21, 29)) and not quiet(d(2026, 12, 29, 21, 45))
-    assert set(P(x, f=0).values()) == {'end'}; q = P(x, f=4); assert q['gpu'] == q['tc'] == 'end' and q['cpu'] == 'run'; print('selftest ok')
+    assert set(P(x, f=0).values()) == {'end'}; q = P(x, f=4); assert q['gpu'] == 'end' and q['cpu'] == 'run'; print('selftest ok')
 
 
 def main():

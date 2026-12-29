@@ -31,3 +31,13 @@ Zwischenstand 86 von 512 Partien: 3539 (nur Partien 3511-3569), vorläufig. Hinw
 3. Gleiche Gegner, gleiche Eröffnungen, kurze gegen lange Bedenkzeit, gleiche Kernzuordnung: verliert Blackthink mit mehr Zeit an Boden? Dagegen spricht bisher 60+0,6 gegen die Referenz (+281,7 ± 45,3 gegen +300,7 ± 11,7).
 4. Suchwerte wurden mit sehr kurzer Bedenkzeit abgestimmt: Kürzungen (LMR, Pruning) bei langer Bedenkzeit prüfen.
 Große Datenproduktion und Netzvergleiche erst nach 1 und 2, soweit die CPU gebraucht wird; die GPU darf parallel arbeiten.
+
+### Ablauf der Ursachensuche (Auftrag des Besitzers, 30.12. nachts)
+Fragen: Erzeugen die Suchkürzungen nur nominelle Tiefe ohne taktische Zuverlässigkeit? Bewertungsfehler oder Suchfehler? Kosten einzelne interne Gewinne extern Spielstärke?
+1. **000-diag (Start 09:20, 8 Prozesse, etwa 2 Stunden):** diag.py. Schiedsrichter Stockfish 17, nur Analyse, nie Daten oder Abstimmungsziel. Varianten: normal, Placebo, weniger LMR, weniger Pruning, beides, achtfache Knoten; dazu gute Züge als Gegenprobe.
+   Lesart vorab festgelegt: Eine Kürzungsvariante zählt nur als Hinweis, wenn sie bei den Fehlzügen klar öfter einen guten Zug findet als das Placebo UND bei den guten Zügen nicht mehr Fehler macht. „Auch mit achtfachen Knoten falsch“ = Bewertung. Mit zufällig ziehenden Ersatz-Engines meldet der Bericht 45 % „Kürzung“: ohne Placebo-Vergleich ist diese Klasse wertlos.
+   Einschränkung: Ausgewählt werden schlechte Züge, deshalb findet jede Änderung zum Teil zufällig Besseres. Diagnose ist kein Elo-Nachweis.
+2. **Extern gegen intern:** gleiche Eröffnungen, getrennte Kerne, Kandidat und je eine Abwandlung gegen SF 11, SF 12, Koivisto, PlentyChess, Obsidian; dieselbe Abwandlung auch direkt gegen den Kandidaten. Zuerst: (a) weniger LMR/Pruning laut 1, (b) SPSA-Werte gegen die Werte davor, (c) Netz g3 gegen a4-night. Partienzahl vorab fest; Unterschiede unter etwa 15 Elo sind so nicht nachweisbar.
+3. Kurze gegen lange Bedenkzeit gegen dieselben Gegner.
+4. Danach entscheiden: Suche ändern, oder Daten gezielt für die Stellungstypen erzeugen, in denen die Bewertung versagt (keine Partien oder Stellungen aus der Kalibrierung ins Training).
+GPU parallel ab 09:20: Datenvergleich alt/neu/gemischt mit gleichem `--steps`. Ram: Cloud-Datenproduktion läuft weiter.

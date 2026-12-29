@@ -23,3 +23,11 @@ Im Code nachgeprüft:
 3. `train_a4.py`: Lernratenverlauf hing an der Paketgröße. Bestätigt, neue Option `--steps` (Gesamtschritte samt Verlauf). **Der Vergleich alte/neue/gemischte Daten läuft mit gleichem `--steps` und gemeinsamer Validierung.** Kurzer GPU-Funktionstest am 30.12. vor dem ersten Lauf (nachts keine GPU).
 4. Daten der dritten Nacht (01./02.01.) kommen für das letzte Netz der Kampagne zu spät, sie sind für die nächste Runde.
 Übernommen als Reihenfolge: Datenvergleich, Zugreihenfolge-SPSA (Killer, Schach, Bedrohungen, Schlagwert), Tempo bei gleichem Suchergebnis. Angriffsmerkmale im Netz: nach der Kampagne.
+
+## Vorrang am 30.12. (Wunsch des Besitzers, 00:02): zuerst klären, warum interne Gewinne extern kleiner ausfallen
+Zwischenstand 86 von 512 Partien: 3539 (nur Partien 3511-3569), vorläufig. Hinweise aus calib_loss.py, 22 Niederlagen, keine Beweise: Entscheidung meist um Halbzug 48 (Mittelspiel); unsere Bewertung kippt im Median 6 Halbzüge nach der des Gegners (Skalen verschieden, Auswahl nur verlorener Partien); Suchtiefe 28-33 gegen 21-28 bei teils 40 % weniger Knoten als Stash, SF 11, Koivisto.
+1. Mit allen Partien wiederholen, zum Vergleich auch Remis und Siege.
+2. Stellungen 4-10 Halbzüge vor dem Kippen mit viel mehr Knoten nachrechnen: Bewertungsfehler (Netz) oder übersehener Zug (Suche)?
+3. Gleiche Gegner, gleiche Eröffnungen, kurze gegen lange Bedenkzeit, gleiche Kernzuordnung: verliert Blackthink mit mehr Zeit an Boden? Dagegen spricht bisher 60+0,6 gegen die Referenz (+281,7 ± 45,3 gegen +300,7 ± 11,7).
+4. Suchwerte wurden mit sehr kurzer Bedenkzeit abgestimmt: Kürzungen (LMR, Pruning) bei langer Bedenkzeit prüfen.
+Große Datenproduktion und Netzvergleiche erst nach 1 und 2, soweit die CPU gebraucht wird; die GPU darf parallel arbeiten.

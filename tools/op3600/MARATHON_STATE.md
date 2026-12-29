@@ -80,3 +80,6 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 047 decided data is slow (12 threads clear 4 MB hash + history tables per position, memory bandwidth); next time fewer threads or no full clear.
 - Speed work: four-row refresh + captured-piece prefetch, bit-identical (437,634 nodes at depth 14), tests pass; speed NOT measurable during 047, uncommitted until measured.
 - 10:08 handover to Ram Dotman (owner's order) runs in handover-57/, draft release ram-handover-20261229.
+- 10:18 047 done: 3.00 M decided positions (600..3000). pack-night manifest checked: 151,255,141 train rows, holdout hits 0 in all 20 files.
+- 10:30 speed work (four-row refresh, captured-piece prefetch): 713.9k vs 712.8k nodes/s, five alternating runs, bit-identical -> +0.2 %, below 3 %, REJECTED and reverted.
+- Queue change: 049c a4-night e08 vs a4s8-e07 (5+0.05, SPRT 0/5, max 2400, seed 7301) before spsa2.

@@ -2,7 +2,7 @@
 """One fastchess match A vs B, resumable, colour-paired; writes a line to results.jsonl.
 usage: match.py name A.json B.json [--tc 8+0.08 | --nodes N] [--games N] [--conc N] [--sprt lo hi] [--seed N] [--book file]
 A.json: {"exe": path, "net": path, "opts": {..}}. The engines are checked before the start (network really loaded, bench-free)."""
-import argparse, hashlib, json, re, subprocess, sys, time
+import argparse, hashlib, json, re, subprocess, sys, threading, time
 from pathlib import Path
 C = Path(__file__).resolve().parent; W = C.parents[3]; FC = W / 'fastchess/fastchess-windows-x86-64/fastchess.exe'
 ap = argparse.ArgumentParser(); a = ap.add_argument
@@ -39,6 +39,8 @@ with open(D / 'out.log', 'a', encoding='utf-8') as f:
         if l.startswith(('Started game', 'Finished game')) :
             if 'forfeit' not in l and 'loses on time' not in l and 'disconnect' not in l and 'illegal' not in l: continue
         f.write(l); f.flush()
+        if (l.startswith('SPRT') and 'completed' in l) or l.startswith('Finished match'):   # seen 29.12.: fastchess hung after its final report
+            threading.Timer(30, lambda: p.poll() is None and subprocess.run(['taskkill', '/PID', str(p.pid), '/T', '/F'], capture_output=True)).start()
         for k in ('Elo:', 'Games:', 'Ptnml', 'LLR:', 'nElo'):
             if l.startswith(k): last[k] = l.strip()
         if 'Elo:' in l and 'nElo' in l: last['Elo:'] = l.strip()

@@ -1,7 +1,7 @@
 import copy, random, struct, unittest
 import chess
 from verify_night_selfplay import game_rows, packed, orbit, board_from_key, REC, phase
-from produce_night_selfplay import prefix_moves
+from produce_night_selfplay import prefix_moves, telemetry
 
 def synthetic():
     for seed in range(50):
@@ -12,7 +12,7 @@ def synthetic():
             if b.is_game_over(claim_draw=False):break
             legal=sorted(b.legal_moves,key=lambda m:m.uci()); move=rng.choice(legal)
             select=phase(b) in ("mid","end") and not b.is_check() and not b.is_capture(move) and move.promotion is None and b.halfmove_clock<80
-            s.append(dict(uci=move.uci(),cp=37,nodes=10000,sel=bool(select)));b.push(move)
+            s.append(dict(uci=move.uci(),cp=37,nodes=10000,sel=bool(select),aligned=True,completed_depth=4));b.push(move)
         if b.is_game_over(claim_draw=False) and any(x['sel'] for x in s):
             return dict(budget=10000,seed=seed,game_id=42,prefix=prefix,search=s,result=b.outcome(claim_draw=False).result())
     raise RuntimeError("no synthetic terminal fixture")
@@ -47,6 +47,15 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):game_rows(g)
     def test_mate_label(self):
         g=copy.deepcopy(self.g);next(x for x in g["search"] if x["sel"])["cp"]=None
+        with self.assertRaises(ValueError):game_rows(g)
+    def test_telemetry(self):
+        best=chess.Move.from_uci("e2e4")
+        info={"string":"ram72 nodes 10000 score 37 depth 7 completed e2e4 played e2e4 hidden 768"}
+        self.assertEqual(telemetry(info,best,10000),(10000,37,7,True))
+        self.assertEqual(telemetry({"string":info["string"].replace("completed e2e4","completed d2d4")},best,10000),(10000,37,7,False))
+        with self.assertRaises(ValueError):telemetry({"string":info["string"].replace("hidden 768","hidden 0")},best,10000)
+    def test_misaligned(self):
+        g=copy.deepcopy(self.g);next(x for x in g["search"] if x["sel"])["aligned"]=False
         with self.assertRaises(ValueError):game_rows(g)
     def test_budget(self):
         g=copy.deepcopy(self.g);g["budget"]=5000

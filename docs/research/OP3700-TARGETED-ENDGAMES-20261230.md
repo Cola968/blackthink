@@ -48,3 +48,28 @@ Separate 62 fresh known reference wins filtered by DTZ thresholds (not training 
 
 ### Proposed generator fix (compile-only, not deployed)
 Private isolated patch strict-terminal-generator.patch commit aa69910fc3072c70f13871307974cabc666b4ae2 SHA b77fd0c4c03ffd28aa2834cdd6a9a0a75bd5989a0492e11f8114b135b01f07b7; isolated bt_gen_strict compiled successfully SHA2673f59dbb604ca1cdbd26c8a200117bbe36004e2f70c7b637daea84137b5720. Optional strict-terminal flag, legacy default unchanged; disables eval-only adjudications, drops ply-cap unknowns, permits unbalanced synthetic endgame starts and less thinning only strict e stream, records every game and only labels last completed iteration when returned best aligns and full node budget. Existing generator random/sane pre-prefix history not fully recorded, still needs independent full-history and exact holdout checks before any actual production/training. No execution of new generator and no activation on local or ongoing general controller. Counterfactual rule test demonstrates five false early-draw labels removed on supplied complete trajectories, not a trained net or Elo result. General456k production remains within rate guard.
+
+## 00:43 CET hard cohort and progress guide actual outcomes
+Actual hard-depth310/310 EXIT0, 498.730s; independently replayed16,200 plies. Verified receipt e76ae9ac2656ce3e01957bd5504ea8edc9fa82d68e229e3b0bf537ec822bce7b. 62 theoretical wins, fixed20k defense:
+
+| Attacker | Wins/62 | Total actual search seconds |
+|---|---:|---:|
+| 10k | 40 | 55.643 |
+| 20k | 50 | 56.806 |
+| 40k | 56 | 65.730 |
+| 100k | 57 | 108.730 |
+| 200k | 59 | 168.490 |
+Paired improvement vs20k −16.13pp[−27.42,−4.84] at10k, +9.68[1.61,19.35] at40k, +11.29[3.23,20.97] at100k, +14.52[6.45,24.19] at200k. Not a time-control match: total search seconds include fixed defender. At20k near same sum of game search time as10k because conversion faster; not general NPS/Elo. Practical KRP-KR hard 8/11/10/12/12 of12; first WDL2 loss4/2/3/2/1, some later regain against imperfect defender. KPK8/8, KPPK6/6, KRKP10/10 all budgets in this cohort. Hard KBN 0/2/6/5/7 of10, KBB4/6/8/8/8 of8, KQKR4/7/8/8/8 of8. No blanket search disable adoption on initial suite; harder ablation 248 intended currently active.
+
+### Verified isolated progress correction (exploratory)
+36/36 actual guide games EXIT0; independent legal oracle replay receipt 05d75afa755bb1c91ff05d11d26720f62a1d2bf7dc2375093c9e5b3e6d6a82ff.
+| Class | Attack budget | Base→guide wins | Paired improvement 95% bootstrap | Total nodes base→guide |
+|---|---:|---:|---:|---:|
+| KBN | 10k | 0/10→9/10 | +90pp [70,100] |14.838M→7.911M|
+| KBN | 20k | 2/10→9/10 | +70pp [40,100] |17.490M→10.526M|
+| KBB | 10k | 4/8→8/8 | +50pp [12.5,87.5] |9.849M→5.323M|
+| KBB | 20k | 6/8→8/8 | +25pp [0,50] |8.549M→4.814M|
+Guide exact piece-class geometry, no oracle supplied to engine. Fewer total nodes/seconds reflect quicker conversions, not NPS increase. Bold exploratory effect, small cohort and two contrasts; DO NOT adopt until independent fresh confirmation and actual timed match. User informed00:39 and Claude #8203617898. Owner-only EVAL_ONLY backup453487B SHA93885ea77159057dda100c1114f445687ab438bb30a78009cc0d83db31e3f704; no training or clear handoff. Critical-decision diagnostic on 13 actual hard-game first WDL2 losses, fresh TT but full legal history; re-search preserves win at 10/20/40/100/200k 7/8/5/6/10 of13. Some original moves not reproduced (4/4/7/4/3), no exact causal inference; at original budgets NMP/LMR/RFP/shallow isolated not consistently solve. Receipt54d09e29e0d841a70b1c96b9a7a2319852766fcafe1d6cbe3f9eef12b394f9d7. No oracle labels to training.
+
+### Independent confirmation and actual time match preregistration
+New fresh suite only after hard ablation complete independently verified, exclude every prior raw trajectory orbit (first/hard depth, ablations, guide), known protected union, targeted prior, general snapshot. 20 hard KBN DTZ>=40,20 KBB>=25,12 practical KRP/KR>=12,4 KR/KP>=10,4 KPK>=6 =60 reference wins, distinct seeds. 80 fresh broad standard-start own legal prefixes (material difference<=1 pawn, >=26 men, no check, known exclusions), no teacher selection; freeze upfront. Both guide options ON in candidate (exact material scope, others default), base original. Fixed-node independent confirmation 40 targeted starts × 10k/20k × base/guide, fixed defense20k; require 20 pairs/class/budget, nonnegative improvement both, at least one lower paired95>0 per class before timing. Then 60 paired endgame starts × both roles (120 games) 5+0.05, 1 thread/hash64, same actual clock with elapsed monotonic time recorded, valid natural or legal claim, flagged games disclosed, unresolved excluded whole pair. Score/Elo-equivalent paired bootstrap, not CCRL or general Elo. Broad timed 80 pairs (160 games) same TC only if endgame ALL score >50%, >=55 complete pairs, ≤2 time forfeits and general throughput guard, independent broad CI may be inconclusive. Stage time caps, one spare CPU6 low priority, verifier CPU7. Rate guard every 8 timed pairs and before stages: general last wave≥373821/h; never interrupt existing six workers. No training/adoption. Source commits c6d3275,da79f6f,82c9adb,aea15d9,b05ff06,0691818. Actual waiting wrapper established, only executes when hard ablation verified, then freezes/executes conditional chain. General archive and branch independent. €0.

@@ -1,0 +1,46 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -56,7 +56,7 @@
+   X(BonusMul, 174, 40, 500) X(BonusSub, 72, 0, 600) X(BonusMax, 1706, 400, 5000)                                   \
+   X(MalusMul, 217, 40, 600) X(MalusSub, 36, 0, 600) X(MalusMax, 1458, 400, 5000)                                   \
+   X(EvalHist, 5, 0, 30) X(CorrPawn, 12, 0, 40) X(CorrNonPawn, 10, 0, 40) X(CorrMinor, 8, 0, 40) X(CorrCont, 10, 0, 40) \
+-  X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
++  X(DiagNoLmr, 0, 0, 1) X(DiagNoNmp, 0, 0, 1) X(DiagNoRfp, 0, 0, 1) X(DiagNoShallow, 0, 0, 1) X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
+   X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
+   X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)
+ 
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -434,12 +434,12 @@
+       ss->threats = th.all;
+     }
+     // Reverse futility: far above beta at low depth.
+-    if (!ss->tt_pv && depth <= params.RfpDepth && eval >= beta && !is_mate(beta) && !is_mate(eval) && (tt_move == Move() || tt_capt) &&
++    if (!params.DiagNoRfp && !ss->tt_pv && depth <= params.RfpDepth && eval >= beta && !is_mate(beta) && !is_mate(eval) && (tt_move == Move() || tt_capt) &&
+         eval - std::max(params.RfpMargin * depth - improving * params.RfpImproving - worsening * params.RfpWorse, 15) >= beta &&
+         (pos_.has_non_pawn_material(us) || has_legal_move(pos_, 0)))
+       return beta + (eval - beta) / 3;
+     // Null move.
+-    if (!PV && !prev_null && (cutnode || !params.NmpCut) && eval >= beta && ss->eval >= beta - params.NmpDepthMul * depth + params.NmpMargin && depth >= 3 && !is_mate(beta) &&
++    if (!params.DiagNoNmp && !PV && !prev_null && (cutnode || !params.NmpCut) && eval >= beta && ss->eval >= beta - params.NmpDepthMul * depth + params.NmpMargin && depth >= 3 && !is_mate(beta) &&
+         ply >= nmp_min_ply_ && pos_.has_non_pawn_material(us)) {
+       const int r = params.NmpBase + depth / params.NmpDiv + std::min((eval - beta) / params.NmpEval, 3);
+       Undo u;
+@@ -508,7 +508,7 @@
+     if (!improving) r += params.LmrImproving;
+ 
+     // Shallow pruning.
+-    if (!root && best > -VALUE_MATE_BOUND && pos_.has_non_pawn_material(us)) {
++    if (!params.DiagNoShallow && !root && best > -VALUE_MATE_BOUND && pos_.has_non_pawn_material(us)) {
+       if (moves >= (params.LmpBase + depth * depth * params.LmpMul / 100) / (improving ? 1 : 2)) mp.skip_quiets = true;
+       const int d = std::max(depth - 1 - r / 1024, 0);
+       if (tactical) {
+@@ -547,7 +547,7 @@
+     Undo u;
+     make(ss, m, u);
+     int new_depth = depth - 1 + ext, s = 0;
+-    if (depth >= 2 && moves > 1 + root) {
++    if (!params.DiagNoLmr && depth >= 2 && moves > 1 + root) {
+       if (ss->tt_pv) r -= params.LmrTtPv;
+       if (PV) r -= params.LmrPv;
+       if (cutnode) r += params.LmrCut;

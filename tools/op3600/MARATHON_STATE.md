@@ -62,3 +62,15 @@
 2. a4-768 vs AVG3 in the same engine, timed match
 3. 18:00-22:00 new data with bt_gen (new engine); 29.12. 09:20 train on old + new data; afternoon A/B tests
 4. **29.12. from 16:30: final independent match candidate vs baseline** (10+0.1, 8 workers, openings-final-3000, unused seeds), then 60 s test; no new hypotheses after 16:00
+
+## Owner instruction 28.12. late evening
+Fix errors independently (crashed jobs, faulty scripts, bad data files) at every check, including the night checks, without asking first. All limits stay: 4 workers until 09:20, GPU off at night, temperature rules, no deletion of data or checkpoints, no champion or main change. Report every fix.
+
+## Night production result 29.12. 09:20
+Stopped on time after 11 h 50 min: 27.24 M training + 0.27 M validation positions (r 13.97 M, s 13.03 M, e 0.24 M), about 355,000 games, W/D/B 31/39/30 %, 45-47 C, GPU idle.
+check_gen: 1,764 logged games replayed, 137,874 records; one flagged record was an error of the check script (same squares occupied twice, once in check), fixed. Holdout hits 0 (full check in the
+merge), labels re-searched: correlation 0.985, sign flips 14 of 1,500. 23 % of the positions above 600, none above 1000 (saturation, see SAETTIGUNG.md); synthetic endgames only 0.9 %.
+
+## Day plan 29.12.
+CPU: 045 H512 (until ~09:50), 046 suite, 047 decided data, 048 A4-AVG3 without adjudication, 049 capture limit, 049b material term, ~11:05 spsa2 until ~12:50 (stop by hand), then tuned2 vs n7, 060-063, nets.
+GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No new hypotheses after 16:00. 16:30 final match vs frozen reference. Deadline 22:00.

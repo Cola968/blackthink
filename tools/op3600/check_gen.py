@@ -12,7 +12,8 @@ for f in glob.glob(D+'/games-*.txt'):
         for m in mv.split():
             m=chess.Move.from_uci(m)
             if m not in b.legal_moves: bad.append(('illegal',b.fen(),m.uci())); break
-            b.push(m); pos.setdefault((b.occupied,int(not b.turn)),b.copy(stack=False))
+            b.push(m); z=(b.occupied,int(not b.turn))
+            if z not in pos or pos[z].is_check(): pos[z]=b.copy(stack=False)
         ok={'mate':b.is_checkmate() and res==(0 if b.turn else 2),'stalemate':b.is_stalemate() and res==1,'fifty':b.halfmove_clock>=100 and res==1,'material':b.is_insufficient_material() and res==1}.get(reason,True)
         if t!='r' and reason=='repetition': ok=b.is_repetition(3) and res==1
         if not ok: bad.append((reason,res,b.fen()))
@@ -25,7 +26,7 @@ A=[]
 for f in sorted(glob.glob(D+'/train-*.btd')+glob.glob(D+'/val-*.btd')):
     a=np.fromfile(f,dtype=np.uint8).reshape(-1,32); s=a[:,24:26].copy().view('<i2')[:,0].astype(int); pc=np.unpackbits(a[:,:8],axis=1).sum(1); w=a[:,26]
     if len(a): print(Path(f).name,len(a),'|score|<100 %.2f >600 %.2f'%((abs(s)<100).mean(),(abs(s)>600).mean()),'pieces mean %.1f <=12 %.2f'%(pc.mean(),(pc<=12).mean()),'wdl',(np.bincount(w,minlength=3)/len(w)).round(2),'corr %.2f'%np.corrcoef(np.tanh(s/400),w)[0,1]); A.append(a)
-a=np.concatenate(A); k=np.concatenate([a[:,:24],a[:,27:28]],1); keys=[x.tobytes() for x in k]
+a=np.concatenate(A)[::20]; k=np.concatenate([a[:,:24],a[:,27:28]],1); keys=[x.tobytes() for x in k]
 ex={bytes.fromhex(l.strip()) for l in open(Path(__file__).parent/'exclude-all.hex')}
 print('records',len(a),'unique',len(set(keys)),'IN HOLDOUT LIST',sum(x in ex for x in keys))
 random.seed(1); I=[i for i in random.sample(range(len(a)),min(1500,len(a)))]

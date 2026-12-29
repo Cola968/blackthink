@@ -104,3 +104,9 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 13:30 the final opening file holds move lists, fastchess needs EPD: converted to openings-final-3000.epd (all moves legal), launch tested with 8 short games (test-finalbook, not evaluated); final jobs point to it.
 - 14:10 050d done: 12.00 M new positions (r 6.15 s 5.75 e 0.10 M), 167,228 games, W/D/B 31/40/29 %, 117.8 min, 6.1 M/h, 5,000 nodes, teacher ft2-e03. 055-mop running since 14:10, g3 training in epoch 4 of 4.
 - 14:25 check_gen data3: 840 games replayed (62,768 records) 0 problems; 600,062 sampled records 0 in the holdout list; labels re-searched corr 0.980, sign flips 12 of 1,500; merge: 0 holdout hits in 16 files.
+- 14:32 EvalMop 6 on ft2 net: +1.7 +/- 11.7 (1,000 games) -> no gain shown, not adopted.
+- 14:57 **g3 e04 (12 M fresh positions, teacher ft2) vs ft2 e03: +15.6 +/- 11.0 (1,158 games, W297 L245 D616), SPRT -3/3 H1**, stopped early -> new best net (no champion promotion).
+- 15:19 spsa2 values on ft2 net: +3.8 +/- 11.3 (1,000 games); pooled with s2p-night +4.5 +/- 8.2 (2,000 games) -> interval contains 0, not adopted.
+- No part passed besides the net, so no combined-candidate match: candidate = n7 engine, default options, g3-e04.
+- 15:25 last training before 16:00: 60-g3long (g3 pack, 8 more epochs, lr 2e-4), match 061b vs g3 (SPRT -3/3, max 1400, seed 7307). Adopted only on H1, otherwise g3-e04 is the final candidate. 060b suite for ft2 and g3.
+- cfg/final.json provisionally = n7 engine + g3-e04 (replaced only if g3long passes).

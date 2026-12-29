@@ -208,6 +208,8 @@ int main(int argc, char** argv) {
         if (!(out[t][v] = std::fopen((dir + (v ? "/val-" : "/train-") + TYPE[t] + "-n" + argv[4] + "-" + tag + ".btd").c_str(), "wb"))) return 1;
   std::printf("seed %llu, %zu excluded keys, %llu nodes, %d threads\n", (unsigned long long)seed, excluded.size(), (unsigned long long)nodes, threads); std::fflush(stdout);
   std::mutex mx;
+  const bool skip_stale = std::getenv("GEN_SKIP_STALE") != nullptr;  // leave out positions whose search was cut while its result was changing
+  std::atomic<std::uint64_t> searched{0}, stale{0};
   std::uint64_t written = 0, blocked = 0, dup = 0, games = 0, wdl[3] = {0, 0, 0}, last = 0, per[3] = {0, 0, 0};
   std::vector<std::atomic<U64>> seen(study ? 1 : std::size_t(1) << 26);  // 2^32 bits; a chance collision costs at most about 1 % of the positions
   std::atomic<std::uint32_t> next{0};
@@ -243,8 +245,9 @@ int main(int argc, char** argv) {
         s.stop = false;
         const SearchResult r = s.run(p, hist, lim);
         if (ply == 0 && std::abs(r.score) > 300) { ok = false; break; }
+        ++searched; stale += r.stale;
         const int white = p.side == WHITE ? r.score : -r.score, a = std::abs(r.score);
-        if (!p.in_check() && !r.best.is_capture() && !r.best.is_promo() && a < 4000 && p.halfmove < 80 && dead < 4 && (a <= 1000 || rng() % 8 == 0) && (__builtin_popcountll(p.occupied()) >= 9 || rng() & 1)) {
+        if (!(skip_stale && r.stale) && !p.in_check() && !r.best.is_capture() && !r.best.is_promo() && a < 4000 && p.halfmove < 80 && dead < 4 && (a <= 1000 || rng() % 8 == 0) && (__builtin_popcountll(p.occupied()) >= 9 || rng() & 1)) {
           const Rec x = pack(p, r.score, game);
           const std::string k = key25(x);
           if (excluded.count(k)) ++skip;
@@ -303,6 +306,7 @@ int main(int argc, char** argv) {
   for (auto& x : t) x.join();
   for (auto& o : out) for (auto* f : o) if (f) std::fclose(f);
   std::fclose(log);
+  std::printf("searches cut while changing: %llu of %llu\n", (unsigned long long)stale.load(), (unsigned long long)searched.load());
   std::printf("finished: %llu positions (r %llu s %llu e %llu), %llu games (white %llu draw %llu black %llu), %llu excluded, %llu duplicates\n", (unsigned long long)written, (unsigned long long)per[0],
               (unsigned long long)per[1], (unsigned long long)per[2], (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)blocked, (unsigned long long)dup);
 }

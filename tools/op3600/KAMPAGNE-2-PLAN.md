@@ -50,3 +50,6 @@ Angriffsmerkmale im Netz: Machbarkeitsversuch schon in dieser Kampagne (Trainer 
 2. Umwandeln in unser 32-Byte-Format: ruhige Stellungen, Holdout-Ausschluss wie bei eigenen Daten, Bewertungsskala gegen unser Netz abgleichen (Vorzeichen, Seite am Zug, Faktor).
 3. Vergleich mit gleichem Aufbau, gleichen Schritten: nur eigene Daten / nur Leela-Daten / Leela-Daten, danach Nachtraining auf eigenen. Entscheidung per Match, nicht per Verlust.
 4. Übernahme in den Kandidaten nur nach neuer Entscheidung des Besitzers. Eigene Linie läuft unverändert weiter.
+
+### Erweiterung (Auftrag des Besitzers, 30.12. ~00:20): OP3700-AUDIT.md ist ab jetzt das maßgebliche Arbeitsprogramm
+Audit, Hypothesenliste, vorab festgelegte Abbruchregeln, Reihenfolge ab 09:20 und Versuch A-D mit externen Daten stehen dort. Am Morgen zuerst lesen. Ergebnisse in Abschnitt 8 eintragen, auch negative.

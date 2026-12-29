@@ -1,0 +1,75 @@
+# Operation 3700: Audit und Versuchsprogramm (30.12.2026, nachts vorbereitet; Auftrag des Besitzers ~00:20)
+Ziel 3650, danach 3700 im externen Vergleich. Nur gelesen, geschrieben und leicht ausgewertet; aktive Entwicklung ab 09:20.
+Kennzeichen: **B** = im Code oder in Zahlen belegt (Elo-Wirkung trotzdem unbekannt), **V** = Vermutung. Elo-Werte in der Reihenfolge sind Schätzungen, keine Messungen.
+
+## 1. Befunde der Nacht
+| Nr | Bereich | Befund | Status | Vorbereitet |
+|---|---|---|---|---|
+| S1 | Suche | Schlägt ein neuer Zug nach oben aus dem Fenster und endet die Zeit in der Nachsuche, bevor ein Zug fertig ist, spielt die Engine den alten Zug (`run`, pv_len_[0] wird neu auf 0 gesetzt) | B, neu | Schalter `FhKeep` |
+| S2 | Suche | Schachabwehr in der Ruhesuche liest die Verlaufstabelle im falschen Fach (`threats = 0`) | B, bekannt | Schalter `QsThr` |
+| S3 | Suche | Keine Erkennung einer Wiederholung, die mit dem nächsten Zug erzwingbar ist | B, bekannt | offen |
+| S4 | Suche | Keine stillen Schachgebote in der Ruhesuche; höchstens drei Schlagzüge je Knoten (`QsMoves` 3) | B | `QsMoves` einstellbar |
+| S5 | Suche | Nullzug ist nur ohne Figuren gesperrt; Kontrollsuche erst ab Tiefe 15. Zugzwang mit Turm, Leichtfigur oder Dame ungeschützt | B, Wirkung V | Ram untersucht |
+| S6 | Suche | Hash-Rückgabe: Hauptsuche nur unter 90 Halbzügen ohne Schlag/Bauernzug, Ruhesuche ohne diese Grenze | B, vermutlich klein | offen |
+| S7 | Wechselwirkung | Kürzungen wirken gemeinsam: LmrAll, LmrCut, HistFut, HindDown, AlphaDec, IIR, SeNeg. Einzeln bei 5+0,05 oder kürzer angenommen, nie gemeinsam bei langer Bedenkzeit geprüft | B | diag.py, dann Gruppentest |
+| Z1 | Zeit | Der Bewertungsabfall gegenüber dem VORIGEN Partiezug geht nicht ein, nur Abfälle innerhalb derselben Suche | B, neu | Schalter `TmPrev` |
+| Z2 | Zeit | 102 Kalibrierpartien: Zug mit Abfall ab 0,30 bekommt im Median 0,93 des Grundbudgets (alle Züge 0,74); der Zug davor 0,69 | B, Folge V | Auswertung mit allen Partien |
+| Z3 | Zeit | In Niederlagen bleiben am Ende 5 % der Grundzeit (Remis 20 %, Siege 31 %). Um den 24. Zug, wo die Niederlagen meist entschieden werden, sind noch etwa 60 % da: vorne wäre Zeit verfügbar | B, Folge V | `TmDiv`, `TmMax` |
+| D1 | Daten | Label und Zug können aus verschiedenen Suchstufen stammen; Knotengrenze bricht fast immer mitten in einer Stufe ab | B | Zähler und `GEN_SKIP_STALE` |
+| D2 | Daten | Partieergebnis geht mit Gewicht 0 ins Training ein: falsche Ergebnisse oder frühe Wertung schaden den Labels bisher nicht, sie beeinflussen nur, welche Stellungen vorkommen | B | keine Aktion |
+| D3 | Daten | Partieende in data3 (840 Protokolle): 518 gewertete Siege, 205 gewertete Remis, 1 Längenabbruch (als Remis gezählt, obwohl Bewertung über 200), 3 Matt | B | nur wichtig, falls das Ergebnis je Gewicht bekommt |
+| D4 | Daten | Rund 125 Mio. alte Stellungen in pack-all; Verdacht, dass sie bremsen | V | GPU-Vergleich |
+| N1 | Netz | Keine Angriffs-, Bauernpaar- oder 50-Züge-Eingaben | B | Machbarkeitsversuch |
+| N2 | Netz | Rechenkette Trainer/Engine beim Lesen schlüssig: Rundung 1/255, Abschneiden 1/127, Gewichtsgrenze 63/64 verhindert 16-Bit-Überlauf | gelesen | Paritätstest vorhanden, je neues Netz wiederholen |
+| P1 | Tempo | Bedrohungen vor der Hash-Rückgabe, Pattprüfung bei jedem Stand-Pat, doppelte Schlagwertprüfung im ProbCut | B | siehe CODE-REVIEW-29-12.md |
+Die drei neuen Schalter stehen auf 0. Bisher nur Syntaxprüfung. Vor jedem Test: Bau, gleiche Knotenzahl wie vorher bei Stellung „aus“, Selbsttests.
+**S1 und Z1 sind auch mögliche Gründe für den Abstand intern/extern (V):** Beide wirken in kritischen Stellungen; gegen eine Referenz mit demselben Mangel fallen sie kaum auf.
+
+## 2. Reihenfolge ab 09:20 (nach geschätztem Gewinn je Rechenstunde)
+1. CPU: 000-diag (etwa 2 h, läuft von selbst an). GPU gleichzeitig: Funktionstests, dann alt/neu/gemischt mit gleichem `--steps` (bei 597 Tsd. Stellungen/s etwa 11 min je 24.000 Schritte).
+2. Bau mit den Schaltern; Knotengleichheit; Generator-Stichprobe D1 (10 Minuten).
+3. Kurztests: FhKeep, TmPrev, QsThr, stille Schachgebote, weniger Kürzung laut Diagnose.
+4. Leela-Versuch: umwandeln, Skala, Pilotnetze A-D (GPU-Lücken).
+5. Angriffsmerkmale: Trainer Tag 1, Match bei festen Knoten Tag 2.
+6. Nachts Stellungen mit dem dann stärksten eigenen Netz (G4, danach G5 und G6, jeweils nur nach bestandener Abnahme).
+7. Tempo bei gleichem Ergebnis, Zugreihenfolge-SPSA.
+
+## 3. Vorab festgelegte Regeln
+- **Suchtest intern:** 5+0,05, SPRT 0 bis +5; Abbruch als aussichtslos nach 400 Partien, wenn die obere 95-%-Grenze unter +3 liegt. Fehlerbehebungen (S1, S2): SPRT -3 bis +2 genügt.
+- **Bestätigung bei langer Zeit:** jede angenommene Suchänderung mindestens als Gruppe bei 20+0,2; jede Zeitänderung zusätzlich 60+0,6, weil sie dort anders wirkt.
+- **Extern:** jede Generation und jede Suchgruppe gegen mindestens vier fremde Engines, gleiche Eröffnungen für alt und neu. Annahme nur, wenn intern positiv und extern nicht klar schlechter (untere Grenze über -15).
+- **Netz:** Verlust entscheidet nur über Abbruch (mehr als 1 % schlechter auf der gemeinsamen Validierung bei halber Laufzeit), Annahme nur per Match.
+- **Weitertrainieren** endet, wenn zwei aufeinanderfolgende Abnahmen unter +3 liegen; dann neue Daten oder neue Eingaben.
+- **Tempo:** nur bei identischer Knotenzahl und Zugwahl auf allen Prüfstellungen und mindestens +1 % in der Messung im Wechsel.
+- **Neuer Lehrer:** nur ein eigenes Netz, das den Vorgänger im Match schlägt. Nie ein mit fremden Daten trainiertes Netz.
+- Mehrere Tests am selben Kandidaten erhöhen Zufallstreffer: Das Abschlussmatch hat eine feste Partienzahl und wird nicht wiederholt.
+
+## 4. Untersuchungen im Einzelnen
+**Suche:** diag.py trennt Kürzung, Wissen und Rechentiefe. Danach Gruppentest: alle Kürzungsschalter aus / Hälfte aus / an, bei 5+0,05 und 20+0,2. Kehrt sich die Reihenfolge um, liegt eine Abhängigkeit von der Bedenkzeit vor.
+**Zeit:** Kalibrierpartien vollständig auswerten: Zeitanteil in den zwei Zügen vor einem Abfall, Zugwechsel in den letzten Stufen, erzwungene Züge. Stash bei 60+0,6 und 110+0,92 gegen 10+0,1 mit gleichen Eröffnungen; Vorteil +270,6 kurz gegen rund +102 [+25, +226] lang ist mit 14 Partien noch unsicher.
+**Netz:** Bewertungsfehler je Phase, Material, Königslage, Bauernform (gegen tiefe eigene Suche; Stockfish 17 nur als Schiedsrichter in der Diagnose).
+**Generator:** Knotenbudget nach Unruhe: erst 2.500 Knoten; Zugwechsel oder Bewertungssprung über 30 führen zu 20.000. Vergleich bei gleicher Rechenzeit. Quoten für verwickelte Mittelspiele und seltene Bauernformen erst, wenn die Diagnose zeigt, wo die Bewertung versagt.
+**Entwicklungstestsuite:** 400 Stellungen aus NEUEN eigenen Partien ab 30.12. (Mittelspiel, Taktik, Endspiel, Gewinnverwertung), geprüft gegen exclude-all.hex, eigener Ordner, eigene Sperrliste fürs Training. Kalibrierpartien und Holdout bleiben draußen.
+**Rechenauslastung:** tagsüber GPU-Training plus höchstens 14 Matchprozesse; Zeitmatches und Erzeugung nie gleichzeitig.
+
+## 5. Verworfen oder schon beantwortet (nicht wiederholen)
+Längeres Training (+3,8 / -1,5), H1024 mit alten Daten (-11,7), EvalMop, 10.000 statt 2.500 Knoten (+5,3 [-3,6, +14,3], unentschieden), HindDown aus (+9,0 ± 16,7, unentschieden).
+
+## 6. Aufteilung mit Ram
+Ram: Cloud-Datenerzeugung, Endspiele, Zugzwang (Nullzug, RFP im Endspiel). Hier: Diagnose, Suche, Zeit, Netzform, Matches, Leela-Versuch. Rams Daten kommen erst nach eigener Prüfung in ein Training.
+
+## 7. Getrennter Versuch mit externen Daten
+**Herkunft (Widerspruch geklärt):** Kein Widerspruch. Die Partien und Bewertungen stammen von Leela Chess Zero (Selbstspiel, Lauf T80, August 2022); Stockfish-Mitwirkende haben sie umgewandelt, gefiltert und im Stockfish-Datensatz bereitgestellt.
+- Lehrer: das jeweilige T80-Netz von Leela mit Suche. Label: Gewinnerwartung des Zuges aus der Leela-Suche, in Centipawn umgerechnet; Endspiele mit Tablebases berichtigt („16tb7p“). Stockfish wurde beim FILTERN benutzt (Entfernen von Stellungen mit nur einem guten Zug), nicht für die Labels.
+- Nicht belegt: genaue Programmversion der Umwandlung und Umrechnungsformel dieser Datei, Knotenzahl je Zug, ob `best_q` oder `played_q`. Quellen: linrock/lc0-data-converter, linrock/nnue-data (csv_filter_v6_dd.py), nnue-pytorch-Wiki, Projekt ehrlich-b/ngn (Herkunftsnotiz).
+- Der Filter entfernt außerdem die ersten 28 Halbzüge und Doppelte. Folge: wenig Eröffnung, taktisch scharfe Stellungen fehlen gerade.
+- **Umfang berichtigt:** Ein anderes Projekt zählte in derselben Datei 700.592.168 Einträge. Meine erste Schätzung von über einer Milliarde war zu hoch. Nach unseren Filtern bleiben hochgerechnet etwa 410 Mio.
+**Lizenz:** Datensatz ODbL 1.0, Inhalte bei Leela DbCL 1.0. Lesart, keine Rechtsberatung: Training und private Nutzung erlaubt. Bei Veröffentlichung eines Netzes Quellenhinweis (4.3) und wohl Offenlegung der Datenveränderung oder des Verfahrens (4.6); ob ein Netz selbst eine abgeleitete Datenbank ist, ist ungeklärt. Vor jeder Veröffentlichung erneut klären.
+**Erste Qualitätsprobe (Dateianfang, 1.107.145 Stellungen, 653 Tsd. brauchbar):** 0 illegale Züge; Wiederholungen 0,19 %; Figurenzahl bis 8 / 9-16 / 17-24 / 25-32: 13,8 / 38,2 / 33,6 / 14,4 %. Mittleres Ergebnis bei +100 / +200 / +300 / +400 / +500: 0,538 / 0,616 / 0,710 / 0,813 / 0,889; unsere Kurve sigmoid(x/400) ergibt 0,562 / 0,622 / 0,679 / 0,731 / 0,777. Skala bis 300 ähnlich, darüber steiler: monotone Umrechnung nötig. Nur der Dateianfang, nicht repräsentativ.
+**Umrechnung:** Auf denselben Stellungen monotone Kurve von Leela-Wert auf den Wert von G3-E04 (Median je Fach); Gegenprobe über das Partieergebnis. Dann Grenze 4.000, über 1.000 nur jede achte Stellung, wie im eigenen Generator. Holdout-Ausschluss mit exclude-all.hex.
+**Pilot:** A 0 %, B 25 %, C 50 %, D 100 % extern; H768, gleicher Start (Zufall, Startwert 1), 24.000 Schritte, gleiche Lernrate, laufend von der Platte gemischt (`leela/train_stream.py`, 48 Mio. Zeilen auf der GPU). Validierung getrennt für eigene und externe Stellungen.
+Match: je 400 Partien 5+0,05 gegen A; die besten zwei weiter gegen G3-E04 und vier fremde Engines, dazu 20+0,2. Abbruch, wenn obere Grenze gegen A unter 0. Erst danach alle Stellungen und Nachtraining auf eigenen Daten.
+**Trennung:** alles unter `leela/` und D:\Blackthink-extern-leela; der Trainer verweigert andere Ausgabeordner. Kein solches Netz als Lehrer. Übernahme nur mit neuer Freigabe des Besitzers.
+
+## 8. Ergebnisse (laufend ergänzen: bestätigt / verworfen / offen)
+Noch keine Spielergebnisse zu diesem Programm.

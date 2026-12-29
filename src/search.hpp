@@ -36,6 +36,7 @@ struct SearchResult {
   int depth = 0;
   std::uint64_t nodes = 0;
   std::vector<Move> pv;
+  bool stale = false;  // the search was cut while its result was changing: `score` belongs to the last completed iteration, not to what was seen since
 };
 
 // Tunable search constants: X(name, default, min, max). Margins are centipawns, reductions 1/1024 ply.
@@ -60,7 +61,8 @@ struct SearchResult {
   X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
   X(QsMoves, 3, 1, 64) X(HindDown, 1, 0, 1) X(HistFut, 1, 0, 1) X(AlphaDec, 1, 0, 1) X(SeNeg, 3, 0, 3)             \
   X(EvalMat, 0, 0, 150) X(EvalMop, 0, 0, 30)                                                                       \
-  X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)
+  X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)                          \
+  X(FhKeep, 0, 0, 1) X(QsThr, 0, 0, 1) X(TmPrev, 0, 0, 300)
 
 struct SearchParams {
 #define X(n, d, lo, hi) int n = d;
@@ -138,6 +140,7 @@ class Search {
   Move pv_[MAX_PLY + 2][MAX_PLY + 2];
   int pv_len_[MAX_PLY + 2] = {};
   Move root_pv_move_;
+  int last_score_ = -VALUE_INF;  // score of the previous search of this game (option TmPrev)
   std::uint64_t root_nodes_[65536 / 16] = {};  // per from/to
   Stack stack_storage_[MAX_PLY + 12];
   Stack* const stack_ = stack_storage_ + 8;

@@ -60,6 +60,7 @@ void Search::clear() {
   std::memset(corr_minor_, 0, sizeof corr_minor_);
   std::memset(corr_nonpawn_, 0, sizeof corr_nonpawn_);
   std::memset(corr_cont_, 0, sizeof corr_cont_);
+  last_score_ = -VALUE_INF;
   if (!helper_id_) tt.clear();
 }
 
@@ -328,7 +329,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     fut = ss->eval + params.QsFut;
   } else {
     ss->eval = -VALUE_INF;
-    ss->threats = 0;
+    ss->threats = params.QsThr ? threats_by(pos_, ~pos_.side).all : 0;
   }
 
   Move best_move;
@@ -709,6 +710,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       alpha = std::max(res.score - delta, -VALUE_INF);
       beta = std::min(res.score + delta, VALUE_INF);
     }
+    bool failed_low = false;
     while (true) {
       score = search<true>(std::max(1, depth - fail_high), alpha, beta, 0, false);
       if (stop) break;
@@ -716,15 +718,21 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
         beta = (alpha + beta) / 2;
         alpha = std::max(score - delta, -VALUE_INF);
         fail_high = 0;
+        failed_low = true;
       } else if (score >= beta) {
         beta = std::min(score + delta, VALUE_INF);
-        if (pv_len_[0] > 0) root_pv_move_ = pv_[0][0];
+        if (pv_len_[0] > 0) {
+          root_pv_move_ = pv_[0][0];
+          // The re-search clears the line: without this a better move is forgotten if time runs out before its confirmation.
+          if (params.FhKeep && !(root_pv_move_ == res.best)) { res.best = root_pv_move_; done_pv.assign(pv_[0], pv_[0] + pv_len_[0]); res.stale = true; }
+        }
         fail_high = std::min(fail_high + 1, 3);
       } else break;
       delta += delta / 2;
       if (delta > 600) alpha = -VALUE_INF, beta = VALUE_INF;
     }
     if (stop) {
+      res.stale |= failed_low || (pv_len_[0] > 0 && !(pv_[0][0] == res.best)) || !(root_pv_move_ == res.best);
       // Unfinished iteration: a move that already raised alpha is better than the last completed one.
       if (pv_len_[0] > 0 && !(pv_[0][0] == res.best && !done_pv.empty())) {
         res.best = pv_[0][0];
@@ -743,6 +751,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       res.best = root_pv_move_ = done_pv[0];
       res.score = score;
       res.depth = depth;
+      res.stale = false;
     }
     average = depth == 1 ? score : (average + score) / 2;
     const std::int64_t ms = elapsed_ms();
@@ -766,12 +775,15 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
         double scale = params.TmNode / 100.0 - params.TmNodeMul / 100.0 * frac + 0.25;
         scale *= 1.0 + (STAB[std::min(stable, 5)] - 1.0) * params.TmStable / 100.0;
         scale *= std::clamp(1.0 + drop * 0.012, 0.8, 1.5);
+        // `drop` only sees changes inside this search; TmPrev also compares with the previous move of the game.
+        if (params.TmPrev && last_score_ != -VALUE_INF && !is_mate(last_score_) && !is_mate(res.score)) scale *= std::clamp(1.0 + (last_score_ - res.score) * params.TmPrev / 10000.0, 0.85, 1.6);
         if (depth >= 6 && double(ms) >= double(soft_ms_) * scale) break;
         if (depth < 6 && ms >= soft_ms_) break;
       }
     }
   }
   res.nodes = nodes_;
+  if (res.depth > 0) last_score_ = res.score;
   if (!done_pv.empty() && done_pv[0] == res.best) res.pv = done_pv;
   else res.pv = {res.best};
   if (res.pv.size() > 1) res.ponder = res.pv[1];

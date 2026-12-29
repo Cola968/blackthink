@@ -2,6 +2,7 @@
 // Own code, written from the format description only. The results never enter the candidate's data.
 // usage: leela_conv <file> check <chains>            replay chains, legality and score statistics, no output file
 //        leela_conv <file> convert <exclude.hex> <out prefix> <million positions> <first block> <block step>
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -107,6 +108,7 @@ int main(int argc, char** argv) {
   }
   const std::uint64_t goal = check ? std::strtoull(argv[3], nullptr, 10) : std::uint64_t(std::atof(argv[5]) * 1e6);
   const long first = check ? 0 : std::atol(argv[6]), step = check ? 1 : std::atol(argv[7]);
+  std::uint64_t men[4] = {}, hist[8] = {}, res_by[21][3] = {}, dups = 0, looked = 0; std::vector<std::uint64_t> bloom(check ? 1 << 24 : 0); 
   std::ifstream f(argv[1], std::ios::binary); std::vector<std::uint8_t> c;
   std::uint64_t chains = 0, bad = 0, seen = 0, none = 0, incheck = 0, tact = 0, big = 0, blocked = 0, written = 0, wdl[3] = {0, 0, 0}, cont = 0, jump[2] = {0, 0}; double dmat = 0; std::uint64_t nmat = 0;
   for (long blk = 0; f && (check ? chains < goal : written < goal); ++blk) {
@@ -135,6 +137,10 @@ int main(int argc, char** argv) {
           ++wdl[res + 1];
           const Rec r = pack(p, score, res + 1, game);
           if (check) {
+            ++men[std::min((__builtin_popcountll(r.occ) - 1) / 8, 3)];
+            static const int E[7] = {25, 100, 200, 400, 1000, 2000, 4000}; int e = 0; while (e < 7 && std::abs(score) >= E[e]) ++e; ++hist[e];
+            ++res_by[std::clamp((score + 1050) / 100, 0, 20)][res + 1];
+            const std::uint64_t hk = p.key() * 0x9E3779B97F4A7C15ULL, bit = 1ULL << (hk & 63); std::uint64_t& w = bloom[hk >> 40]; ++looked; dups += (w & bit) != 0; w |= bit;
             static const int V[6] = {1, 3, 3, 5, 9, 0}; int d = 0; for (int q = 0; q < 12; ++q) d += (color_of(q) == p.side ? 1 : -1) * V[q % 6] * __builtin_popcountll(p.pieces(color_of(q), type_of(q)));
             if (std::abs(d) >= 3) { dmat += (d > 0) == (score > 0); ++nmat; }
           } else {
@@ -157,5 +163,11 @@ int main(int argc, char** argv) {
               (unsigned long long)seen, (unsigned long long)none, (unsigned long long)incheck, (unsigned long long)tact, (unsigned long long)big, (unsigned long long)blocked, (unsigned long long)written);
   std::printf("L/D/W for the side to move %llu/%llu/%llu; mean |score + previous| %.1f, |score - previous| %.1f; material sign agrees %.1f %% of %llu\n", (unsigned long long)wdl[0], (unsigned long long)wdl[1], (unsigned long long)wdl[2],
               cont ? double(jump[0]) / double(cont) : 0, cont ? double(jump[1]) / double(cont) : 0, nmat ? 100 * dmat / double(nmat) : 0, (unsigned long long)nmat);
+  if (check && looked) {
+    std::printf("men 1-8/9-16/17-24/25-32: %.1f/%.1f/%.1f/%.1f %%; repeated positions about %.2f %%\n|score| <25/<100/<200/<400/<1000/<2000/<4000/more:", 100. * double(men[0]) / double(looked), 100. * double(men[1]) / double(looked), 100. * double(men[2]) / double(looked), 100. * double(men[3]) / double(looked), 100. * double(dups) / double(looked));
+    for (auto h : hist) std::printf(" %.1f", 100. * double(h) / double(looked));
+    std::puts(" %\nscore: average result for the side to move (share of draws)");
+    for (int i = 0; i < 21; ++i) if (const double n = double(res_by[i][0] + res_by[i][1] + res_by[i][2]); n > 0) std::printf("%+5d: %.3f (%.2f) n %.0f\n", (i - 10) * 100, (double(res_by[i][2]) + .5 * double(res_by[i][1])) / n, double(res_by[i][1]) / n, n);
+  }
   return bad ? 1 : 0;
 }

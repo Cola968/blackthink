@@ -44,3 +44,9 @@ GPU parallel ab 09:20: Datenvergleich alt/neu/gemischt mit gleichem `--steps`. R
 
 ### Änderung nach dem GitHub-Vergleich (KONKURRENZANALYSE-3.md)
 Angriffsmerkmale im Netz: Machbarkeitsversuch schon in dieser Kampagne (Trainer an Tag 1, GPU parallel zur Diagnose; Match bei festen Knoten an Tag 2). Ersetzt den Satz „nach der Kampagne“ und hat Vorrang vor H1024. Schnelle Fassung nur bei klarem Gewinn.
+
+### Getrennter Versuch mit öffentlichen Leela-Daten (Freigabe des Besitzers 30.12., 00:13)
+1. Eigener Leser für das veröffentlichte Dateiformat (nach der Formatbeschreibung, kein fremder Quellcode); Prüfung: jede Partie legal nachgespielt, Endstellungen plausibel.
+2. Umwandeln in unser 32-Byte-Format: ruhige Stellungen, Holdout-Ausschluss wie bei eigenen Daten, Bewertungsskala gegen unser Netz abgleichen (Vorzeichen, Seite am Zug, Faktor).
+3. Vergleich mit gleichem Aufbau, gleichen Schritten: nur eigene Daten / nur Leela-Daten / Leela-Daten, danach Nachtraining auf eigenen. Entscheidung per Match, nicht per Verlust.
+4. Übernahme in den Kandidaten nur nach neuer Entscheidung des Besitzers. Eigene Linie läuft unverändert weiter.

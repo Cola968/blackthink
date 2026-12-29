@@ -70,7 +70,7 @@ def game_rows(g):
         require(cp is None or (type(cp) is int and -31999<=cp<=31999),"invalid score")
         ph=phase(b)
         if m["sel"] is True:
-            require(cp is not None and abs(cp)<4000 and n>=budget,"selected abbreviated/mate/excess label")
+            require(cp is not None and abs(cp)<4000 and n>=budget and m.get("aligned") is True and type(m.get("completed_depth")) is int and m["completed_depth"]>0,"selected abbreviated/mate/excess/misaligned label")
             require(not b.is_check() and not b.is_capture(mv) and mv.promotion is None and b.halfmove_clock<80,"selected nonquiet position")
             require(ph in ("mid","end"),"selected opening")
             k=packed(b); rows.append((orbit(b), k, cp, int(not b.turn), ph, ply))

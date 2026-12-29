@@ -2,7 +2,7 @@
 
 Blackthink is a chess engine research project designed to explore hybrid CPU/GPU search on consumer hardware.
 
-**Status:** Pre-alpha / V0.1 foundations. No measured Elo or playing-strength claim yet.
+**Status:** V0.5.9 
 
 ## Technical direction
 - C++20 and UCI, with a CPU-only baseline.

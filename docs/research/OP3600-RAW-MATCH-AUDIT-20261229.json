@@ -1,0 +1,144 @@
+{
+  "expected_book_lines": 3000,
+  "unique_book_epd": 3000,
+  "audits": [
+    {
+      "file": "matches/final-10s.pgn",
+      "sha256": "7ae5ce561fdb94f1895b3440c4eee1ba2ee8738fe85b7b5564b265013b1fd145",
+      "raw_games": 3000,
+      "counted": 3000,
+      "pairs": 1500,
+      "pairs_legal": true,
+      "raw_plies": 300000,
+      "wdl": [
+        2162,
+        773,
+        65
+      ],
+      "penta": [
+        0,
+        4,
+        153,
+        585,
+        758
+      ],
+      "elo": 300.650753310081,
+      "paired_bootstrap95": [
+        289.3595485909843,
+        312.2420548330586
+      ],
+      "all_games_elo": 300.650753310081,
+      "earlier_later_scores": [],
+      "termination": {
+        "adjudication": 2355,
+        "normal": 645
+      },
+      "natural_terminal_verified": 58,
+      "raw_book_members": 3000,
+      "limitations": "observed legal pairs checked, but frozen assignment, engine hashes, timing and adjudicated evals not independently proven"
+    },
+    {
+      "file": "matches/final-60s.pgn",
+      "sha256": "8a08ad9c8ff5d0d9e04ae8811be78666e8b8a7b7521b8b0fb1af56bbdbf22169",
+      "raw_games": 200,
+      "counted": 200,
+      "pairs": 100,
+      "pairs_legal": true,
+      "raw_plies": 22149,
+      "wdl": [
+        136,
+        62,
+        2
+      ],
+      "penta": [
+        0,
+        1,
+        12,
+        39,
+        48
+      ],
+      "elo": 281.6810125078783,
+      "paired_bootstrap95": [
+        240.823996531185,
+        330.2303601247127
+      ],
+      "all_games_elo": 281.6810125078783,
+      "earlier_later_scores": [],
+      "termination": {
+        "adjudication": 150,
+        "normal": 50
+      },
+      "natural_terminal_verified": 8,
+      "raw_book_members": 200,
+      "limitations": "observed legal pairs checked, but frozen assignment, engine hashes, timing and adjudicated evals not independently proven"
+    },
+    {
+      "file": "matches/final-stash37.pgn",
+      "sha256": "7ea6687c7cc1b5d48dccbf6a3805a1855e9f131bc70a747ae6c9bed5fa9f780d",
+      "raw_games": 1008,
+      "counted": 1000,
+      "pairs": 500,
+      "pairs_legal": true,
+      "raw_plies": 116347,
+      "wdl": [
+        700,
+        252,
+        48
+      ],
+      "penta": [
+        0,
+        11,
+        69,
+        177,
+        243
+      ],
+      "elo": 270.5723196151129,
+      "paired_bootstrap95": [
+        250.20449837511137,
+        291.97116888620343
+      ],
+      "all_games_elo": 271.6440691475301,
+      "earlier_later_scores": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.5
+        ]
+      ],
+      "termination": {
+        "adjudication": 831,
+        "normal": 177
+      },
+      "natural_terminal_verified": 23,
+      "raw_book_members": 1008,
+      "limitations": "observed legal pairs checked, but frozen assignment, engine hashes, timing and adjudicated evals not independently proven"
+    }
+  ]
+}

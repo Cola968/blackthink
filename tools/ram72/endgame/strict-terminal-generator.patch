@@ -1,0 +1,72 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -31,6 +31,7 @@
+ 
+ struct SearchResult {
+   Move best;
++  Move completed_best;  // label provenance only: last fully completed iteration
+   Move ponder;  // second PV move, if any
+   int score = 0;
+   int depth = 0;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -723,6 +723,7 @@
+     if (pv_len_[0] > 0) {
+       done_pv.assign(pv_[0], pv_[0] + pv_len_[0]);
+       res.best = root_pv_move_ = done_pv[0];
++      res.completed_best = res.best;
+       res.score = score;
+       res.depth = depth;
+     }
+--- a/src/gen_main.cpp
++++ b/src/gen_main.cpp
+@@ -118,9 +118,10 @@
+   const std::uint64_t nodes = std::strtoull(argv[4], nullptr, 10);
+   const int threads = std::atoi(argv[5]);
+   const bool study = !std::strcmp(argv[6], "study");
++  const bool strict = !study && argc == 8 && !std::strcmp(argv[7], "strict-terminal");
+   const std::uint64_t goal = study ? std::strtoull(argv[7], nullptr, 10) : std::uint64_t(std::atof(argv[6]) * 1e6);
+   const std::uint64_t seed = std::uint64_t(std::chrono::system_clock::now().time_since_epoch().count());
+-  const std::string tag = std::to_string(seed / 10000000 % 100000000);
++  const std::string tag = std::to_string(seed / 10000000 % 100000000) + (strict ? "-strict" : "");
+   static const char TYPE[] = "rse";
+   std::FILE *out[3][2] = {}, *log = std::fopen((dir + (study ? "/study-" : "/games-") + tag + ".txt").c_str(), "w");
+   if (excluded.empty() || !log) return 1;
+@@ -164,9 +165,9 @@
+         Limits lim; lim.nodes = nodes;
+         s.stop = false;
+         const SearchResult r = s.run(p, hist, lim);
+-        if (ply == 0 && std::abs(r.score) > 300) { ok = false; break; }
++        if (ply == 0 && std::abs(r.score) > 300 && !(strict && type == 2)) { ok = false; break; }
+         const int white = p.side == WHITE ? r.score : -r.score, a = std::abs(r.score);
+-        if (!p.in_check() && !r.best.is_capture() && !r.best.is_promo() && a < 4000 && p.halfmove < 80 && dead < 4 && (a <= 1000 || rng() % 8 == 0) && (__builtin_popcountll(p.occupied()) >= 9 || rng() & 1)) {
++        if ((!strict || (r.depth > 0 && r.completed_best == r.best && r.nodes >= nodes)) && !p.in_check() && !r.best.is_capture() && !r.best.is_promo() && a < 4000 && p.halfmove < 80 && (strict || dead < 4) && ((strict && type == 2) || a <= 1000 || rng() % 8 == 0) && ((strict && type == 2) || __builtin_popcountll(p.occupied()) >= 9 || rng() & 1)) {
+           const Rec x = pack(p, r.score, game);
+           const std::string k = key25(x);
+           if (excluded.count(k)) ++skip;
+@@ -189,19 +190,19 @@
+         win[0] = white >= 1000 ? win[0] + 1 : 0;
+         win[1] = white <= -1000 ? win[1] + 1 : 0;
+         dead = ply >= 40 && std::abs(white) < 10 && __builtin_popcountll(p.occupied()) < 16 ? dead + 1 : 0;
+-        if (win[0] >= 4) { result = 2; why = "adjudicated-win"; break; }
+-        if (win[1] >= 4) { result = 0; why = "adjudicated-win"; break; }
+-        if (dead >= 10) { why = "adjudicated-draw"; break; }
+-        if (game % 200 == 0 && !study) moves += r.best.str() + " ";
++        if (!strict && win[0] >= 4) { result = 2; why = "adjudicated-win"; break; }
++        if (!strict && win[1] >= 4) { result = 0; why = "adjudicated-win"; break; }
++        if (!strict && dead >= 10) { why = "adjudicated-draw"; break; }
++        if ((strict || game % 200 == 0) && !study) moves += r.best.str() + " ";
+         hist.push_back(p.key()); Undo u; p.make(r.best, u);
+       }
+-      if (!ok) continue;
++      if (!ok || (strict && !std::strcmp(why, "length"))) continue;
+       for (Rec& r : rec) r.wdl = std::uint8_t(r.stm == 0 ? result : 2 - result);
+       std::lock_guard lk(mx);
+       if (study) std::fputs(lines.c_str(), log);
+       else {
+         std::fwrite(rec.data(), 32, rec.size(), out[type][game % 100 == 7]);
+-        if (game % 200 == 0) {
++        if (strict || game % 200 == 0) {
+           std::fprintf(log, "%c|%s|%s|%d|%s|", TYPE[type], start.c_str(), moves.c_str(), result, why);
+           for (const Rec& r : rec) std::fprintf(log, "%016llx:%d:%d:%d ", (unsigned long long)r.occ, r.stm, r.score, r.wdl);
+           std::fputc('\n', log);

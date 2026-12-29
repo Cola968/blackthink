@@ -1,7 +1,11 @@
 """day job: warm start from the best net on night data, one old file pair and the decided positions; needs 047-decided"""
 import subprocess,sys,time
 from pathlib import Path
-C=Path(__file__).resolve().parent; P=C/'pack-ft-decided'; D=sorted((C/'data-decided').glob('train-d*.btd'))
+C=Path(__file__).resolve().parent; P=C/'pack-ft-decided'; 
+for _ in range(720):   # the GPU lane may be ahead of the CPU lane
+    if not any((C/d/'047-decided.json').exists() for d in ('jobs','queue/cpu')): break
+    time.sleep(10)
+D=sorted((C/'data-decided').glob('train-d*.btd'))
 if not D or sum(f.stat().st_size for f in D)<32*2_000_000: sys.exit('decided positions are missing')
 if not (P/'manifest.json').exists():
     if P.exists(): P.rename(C/f'pack-ft-decided-partial-{int(time.time())}')

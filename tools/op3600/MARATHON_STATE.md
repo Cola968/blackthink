@@ -74,3 +74,9 @@ merge), labels re-searched: correlation 0.985, sign flips 14 of 1,500. 23 % of t
 ## Day plan 29.12.
 CPU: 045 H512 (until ~09:50), 046 suite, 047 decided data, 048 A4-AVG3 without adjudication, 049 capture limit, 049b material term, ~11:05 spsa2 until ~12:50 (stop by hand), then tuned2 vs n7, 060-063, nets.
 GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No new hypotheses after 16:00. 16:30 final match vs frozen reference. Deadline 22:00.
+- 09:54 H512 vs H768: -6.7 +/- 9.6 (1,600 games, SPRT undecided) -> by the rule 768 stays, no H512 training on night data.
+- 09:58 endgame suite, 20k nodes, 651 positions: A4 561 won, AVG3 574, A4+EvalMat 569, A4+EvalMat+EvalMop 575. A4 weaknesses: KBB-K 18/40 (AVG3 40/40, EvalMop 38/40) and slow wins with a large advantage (about 70 moves, AVG3 31-48). Difference 2 points, below the 5-point rule. EvalMat costs middlegame conversion (112 of 120 instead of 117) -> dropped, match 049b parked; EvalMop alone goes on.
+- a4-night after 4 of 8 epochs: 200k-label loss 0.003791 vs a4s8-e07 0.004662 (paired difference -0.00087 [-0.00113, -0.00062]); the night labels come from the same teacher, so only the match counts.
+- 047 decided data is slow (12 threads clear 4 MB hash + history tables per position, memory bandwidth); next time fewer threads or no full clear.
+- Speed work: four-row refresh + captured-piece prefetch, bit-identical (437,634 nodes at depth 14), tests pass; speed NOT measurable during 047, uncommitted until measured.
+- 10:08 handover to Ram Dotman (owner's order) runs in handover-57/, draft release ram-handover-20261229.

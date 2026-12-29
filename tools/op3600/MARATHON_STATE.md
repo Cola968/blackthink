@@ -83,3 +83,7 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 10:18 047 done: 3.00 M decided positions (600..3000). pack-night manifest checked: 151,255,141 train rows, holdout hits 0 in all 20 files.
 - 10:30 speed work (four-row refresh, captured-piece prefetch): 713.9k vs 712.8k nodes/s, five alternating runs, bit-identical -> +0.2 %, below 3 %, REJECTED and reverted.
 - Queue change: 049c a4-night e08 vs a4s8-e07 (5+0.05, SPRT 0/5, max 2400, seed 7301) before spsa2.
+- 10:32 the night release of 28.12. is used up: NIGHT_CONFIRMED removed, night jobs 900-902 parked. No compute after 22:00 without a new owner release.
+- 10:36 A4 vs AVG3 without adjudication (same binary): +18.7 +/- 14.6 (800 games, W232 L189 D379). Won after own score >= +4 for three moves: A4 232/251 (92 %), AVG3 189/200 (95 %); >= +6: 232/238, 189/191. Suite 2 points apart -> by the rule NOT shown that A4 converts worse; the saturation costs little in games.
+- 10:42 a4-night finished: deep-label loss 0.0038 for epochs 4-8 (equal within error), e08 goes to the match 049c. ft-decided running.
+- 10:44 handover to Ram Dotman complete (issue 57, 16 assets, checked by download). Own night rows hit exclusion tiers A/B 0.2 % (90 % trivial endings with <= 6 men) and tier C (old match games) 0.8 %.

@@ -8,6 +8,7 @@ computed the reported label (engine/build/raw UCI receipt is separately mandator
 import argparse, collections, hashlib, json, os, re, sqlite3, struct, tempfile
 from pathlib import Path
 import chess
+import numpy as np
 
 REC = struct.Struct("<Q16shBBI")
 HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -85,7 +86,11 @@ def game_rows(g):
 def run(manifest_path, manifest_sha, out):
     require(sha(manifest_path)==manifest_sha,"manifest SHA mismatch")
     m=json.loads(Path(manifest_path).read_text()); root=Path(manifest_path).resolve().parent
-    require(m["schema"]=="RAM72_G3_NIGHT_FULL_LEDGER_V1" and m["own_only"] is True and m["p0_pass"] is True, "P0 not established")
+    require(m["schema"]=="RAM72_G3_NIGHT_FULL_LEDGER_V1" and m["own_only"] is True,"invalid manifest")
+    quarantine=m.get("quarantine_only") is True
+    if quarantine:
+        require(m.get("p0_pass") is False and m.get("quarantine_production_approved") is True and re.fullmatch(r"Sentinel_[0-9a-f]+",m.get("quarantine_owner_message","")),"separate quarantine approval missing")
+    else:require(m["p0_pass"] is True,"P0 not established")
     for k in ("engine_sha256","network_sha256","p0_receipt_sha256","generator_sha256"):
         require(HEX64.fullmatch(m[k]),"missing hash "+k)
     require(m["network_sha256"].startswith("73fa6381fed50374"),"not frozen G3-E04")
@@ -97,6 +102,10 @@ def run(manifest_path, manifest_sha, out):
     checked({"path":m["network"],"sha256":m["network_sha256"]})
     checked({"path":m["generator"],"sha256":m["generator_sha256"]})
     ex=checked(m["exclusion"]); logs=[checked(x) for x in m["ledgers"]]
+    historical=checked(m["historical_digest_union"])
+    require(historical.stat().st_size>0 and historical.stat().st_size%8==0,"invalid historical digest length")
+    digests=np.memmap(historical,dtype="<u8",mode="r")
+    require(bool(np.all(digests[1:]>digests[:-1])),"noncanonical historical digest order")
     require(len(logs)>0 and len(set(logs))==len(logs),"empty/duplicated ledger inventory")
     out=Path(out); require(not out.exists(),"output already exists")
     stats=collections.Counter(); phase_count=collections.Counter(); rates=collections.Counter(); node_count=collections.Counter()
@@ -115,9 +124,12 @@ def run(manifest_path, manifest_sha, out):
                     for k,v,r,phase_name in rows:
                         stats["candidates"]+=1
                         if db.execute("SELECT 1 FROM protected WHERE k=?",(k,)).fetchone(): stats["holdout_rejected"]+=1; continue
+                        h=int.from_bytes(hashlib.sha256(k).digest()[:8],"little")
+                        at=int(np.searchsorted(digests,np.uint64(h)))
+                        if at<len(digests) and int(digests[at])==h: stats["historical_digest_rejected"]+=1; continue
                         x=db.execute("INSERT OR IGNORE INTO seen VALUES (?)",(k,))
                         if x.rowcount==0: stats["duplicates_rejected"]+=1; continue
-                        name=f"{split}-n{b}-{phase_name}.btd"
+                        name=f"{'QUARANTINE-' if quarantine else ''}{split}-n{b}-{phase_name}.btd"
                         if name not in handles: handles[name]=open(tmp/name,"wb")
                         handles[name].write(r); phase_count[name]+=1; stats["accepted"]+=1
                     db.commit()
@@ -126,7 +138,7 @@ def run(manifest_path, manifest_sha, out):
             db.close()
         require(stats["accepted"]>0,"no admitted positions")
         require(set(rates)==set(DEPTHS),"missing budget")
-        report=dict(schema="RAM72_NIGHT_AUDIT_V1",manifest_sha256=manifest_sha,rows=dict(stats),counts=dict(phase_count),games=dict(rates),native_nodes=dict(node_count),files={f.name:sha(f) for f in tmp.glob("*.btd")},scope="legal replay, exact symmetric feature exclusion/dedup; engine provenance and full exclusion coverage separately verified by P0 receipt")
+        report=dict(schema="RAM72_NIGHT_AUDIT_V1",manifest_sha256=manifest_sha,rows=dict(stats),counts=dict(phase_count),games=dict(rates),native_nodes=dict(node_count),files={f.name:sha(f) for f in tmp.glob("*.btd")},scope=("QUARANTINE ONLY, NO TRAINING/DELIVERY AS CLEARED DATA; known exact and historical digest exclusions only, full holdout still unverified" if quarantine else "legal replay, exact symmetric feature exclusion/dedup plus historical digest union; full provenance/coverage separately verified by P0 receipt"))
         out.mkdir()
         for f in tmp.glob("*.btd"): os.replace(f,out/f.name)
         (out/"audit.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")

@@ -4,7 +4,7 @@ prefix; every searched move has 10k or 20k budget. Separate independent seed ran
 Complete retained legal game traces only; rejected attempts separately inventoried.
 No actual model is built/loaded by importing this module.
 """
-import argparse, datetime, hashlib, json, os, random, time
+import argparse, datetime, hashlib, json, os, random, re, time
 from pathlib import Path
 import chess, chess.engine
 from verify_night_selfplay import sha, require, phase, game_rows, DEPTHS
@@ -20,6 +20,16 @@ def prefix_moves(seed):
         result.append(move.uci()); b.push(move)
     return result if not b.is_game_over(claim_draw=False) else None
 
+def telemetry(info, best, budget):
+    msg=info.get("string","")
+    m=re.fullmatch(r"ram72 nodes (\d+) score (-?\d+) depth (\d+) completed (\S+) played (\S+) hidden (\d+)",msg)
+    require(m is not None,"missing instrumented UCI receipt")
+    n,cp,depth,completed,played,hidden=m.groups()
+    n,cp,depth,hidden=map(int,(n,cp,depth,hidden))
+    require(hidden==768,"NNUE H768 not loaded; reject classical fallback")
+    require(played==best.uci() and 0<n<=budget+max(64,budget//100),"bad instrumented UCI receipt")
+    return n,cp,depth,completed==played
+
 def generate(engine, seed,gid,budget,deadline):
     prefix=prefix_moves(seed)
     if prefix is None: return None,0,"terminal prefix"
@@ -31,16 +41,15 @@ def generate(engine, seed,gid,budget,deadline):
         if b.is_game_over(claim_draw=False): break
         r=engine.play(b,chess.engine.Limit(nodes=budget),game=gid,info=chess.engine.INFO_ALL)
         move=r.move; require(move is not None and move in b.legal_moves,"invalid bestmove")
-        n=r.info.get("nodes"); score=r.info.get("score")
-        require(type(n) is int and n>0 and score is not None,"missing UCI score/nodes")
-        require(n<=budget+max(64,budget//100),"excessive node budget")
-        cp=score.pov(b.turn).score(); actual+=n
+        n,cp,depth,aligned=telemetry(r.info,move,budget);actual+=n
+        # The frozen candidate may play a newer move with a previous score
+        # on iteration abort; preserve actual move but never train its label.
         quiet=not b.is_check() and not b.is_capture(move) and move.promotion is None and b.halfmove_clock<80
         ph=phase(b)
-        sel=(quiet and cp is not None and abs(cp)<4000 and n>=budget and ph in ("mid","end")
+        sel=(quiet and aligned and depth>0 and abs(cp)<4000 and n>=budget and ph in ("mid","end")
              and (ph=="end" or rng.random()<.55)
              and (abs(cp)<=1000 or rng.random()<.3))
-        moves.append(dict(uci=move.uci(),cp=cp,nodes=n,sel=bool(sel))); b.push(move)
+        moves.append(dict(uci=move.uci(),cp=cp if abs(cp)<31999 else None,nodes=n,sel=bool(sel),completed_depth=depth,aligned=aligned)); b.push(move)
     outcome=b.outcome(claim_draw=False)
     if outcome is None: return None,actual,"unresolved"
     g=dict(budget=budget,game_id=gid,seed=seed,prefix=prefix,search=moves,result=outcome.result())
@@ -53,11 +62,17 @@ def main():
     p.add_argument("--budget",type=int,choices=DEPTHS,required=True);p.add_argument("--seed-base",type=int,required=True);p.add_argument("--game-id-base",type=int,required=True)
     p.add_argument("--attempts",type=int,required=True);p.add_argument("--seconds",type=int,required=True)
     a=p.parse_args(); gate=Path(a.gate).resolve(); require(sha(gate)==a.gate_sha256,"gate hash mismatch"); cfg=json.loads(gate.read_text())
-    require(cfg["schema"]=="RAM72_G3_NIGHT_PRODUCTION_GATE_V1" and cfg["owner_release"]=="Sentinel_9009e17de000819198a0c555cf370384" and cfg["p0_pass"] is True and cfg["own_only"] is True,"gate not approved")
+    require(cfg["schema"]=="RAM72_G3_NIGHT_PRODUCTION_GATE_V1" and cfg["owner_release"]=="Sentinel_9009e17de000819198a0c555cf370384" and cfg["own_only"] is True,"gate not approved")
+    quarantine=cfg.get("quarantine_only") is True
+    if quarantine:
+        require(cfg.get("p0_pass") is False and cfg.get("quarantine_production_approved") is True and re.fullmatch(r"Sentinel_[0-9a-f]+",cfg.get("quarantine_owner_message","")) and cfg["quarantine_owner_message"]!=cfg["owner_release"],"no separate owner quarantine approval")
+    else:require(cfg["p0_pass"] is True,"P0 not complete")
     def checked(k):
         q=(gate.parent/cfg[k]["path"]).resolve(); require(q.is_relative_to(gate.parent),"artifact path escape")
         require(sha(q)==cfg[k]["sha256"],"artifact hash mismatch "+k);return q
-    exe=checked("engine"); net=checked("network"); checked("full_checkpoint"); checked("complete_exclusion"); checked("p0_receipt")
+    exe=checked("engine"); net=checked("network"); checked("p0_receipt")
+    if quarantine: checked("known_exact_exclusion");checked("known_abc_digests")
+    else: checked("full_checkpoint"); checked("complete_exclusion")
     require(cfg["network"]["sha256"].startswith("73fa6381fed50374"),"not G3-E04")
     require(0<a.attempts<=10000 and 0<a.seconds<=1800 and 0<=a.game_id_base and a.game_id_base+a.attempts<2**32,"bounded shard required")
     out=Path(a.run_dir);out.mkdir(exist_ok=False)

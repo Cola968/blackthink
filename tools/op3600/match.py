@@ -12,20 +12,20 @@ o = ap.parse_args(); D = C / 'matches' / o.name; D.mkdir(parents=True, exist_ok=
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()[:16]
 E = [json.loads(Path(x).read_text()) for x in (o.A, o.B)]
 for e in E:
-    t = 'uci\n' + f'setoption name EvalFile value {e["net"]}\n' + ''.join(f'setoption name {k} value {v}\n' for k, v in e.get('opts', {}).items()) + 'isready\nposition startpos\ngo depth 6\n'
+    t = 'uci\n' + (f'setoption name EvalFile value {e["net"]}\n' if e['net'] else '') + ''.join(f'setoption name {k} value {v}\n' for k, v in e.get('opts', {}).items()) + 'isready\nposition startpos\ngo depth 6\n'
     p = subprocess.Popen([e['exe']], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, creationflags=0x08000000); p.stdin.write(t); p.stdin.flush(); out = []
     for l in p.stdout:
         out.append(l)
         if l.startswith('bestmove'): break
     p.stdin.write('quit\n'); p.stdin.flush(); p.wait(10); s = ''.join(out)
     names = set(re.findall(r'option name (.+?) type', s)); miss = [k for k in e.get('opts', {}) if k not in names]
-    if 'EvalFile loaded' not in s or miss: sys.exit(f'INVALID engine {e}: loaded={"EvalFile loaded" in s} missing options={miss}')
-cfg = D / 'config.json'; meta = dict(name=o.name, A=E[0], B=E[1], sha=[[sha(e['exe']), sha(e['net'])] for e in E], tc=o.tc, nodes=o.nodes, games=o.games, sprt=o.sprt, seed=o.seed, conc=o.conc, book=o.book, hash=o.hash, no_adj=o.no_adj)
+    if (e['net'] and 'EvalFile loaded' not in s) or miss: sys.exit(f'INVALID engine {e}: loaded={"EvalFile loaded" in s} missing options={miss}')
+cfg = D / 'config.json'; meta = dict(name=o.name, A=E[0], B=E[1], sha=[[sha(e['exe']), sha(e['net']) if e['net'] else None] for e in E], tc=o.tc, nodes=o.nodes, games=o.games, sprt=o.sprt, seed=o.seed, conc=o.conc, book=o.book, hash=o.hash, no_adj=o.no_adj)
 (D / 'meta.json').write_text(json.dumps(meta, indent=1))
 if cfg.exists(): cmd = [str(FC), '-config', f'file={cfg}', f'outname={cfg}', 'stats=true']; print('RESUME', flush=True)
 else:
     cmd = [str(FC)]
-    for n, e in zip('AB', E): cmd += ['-engine', f'cmd={e["exe"]}', f'name={n}', f'option.EvalFile={e["net"]}'] + [f'option.{k}={v}' for k, v in e.get('opts', {}).items()]
+    for n, e in zip('AB', E): cmd += ['-engine', f'cmd={e["exe"]}', f'name={n}'] + ([f'option.EvalFile={e["net"]}'] if e['net'] else []) + [f'option.{k}={v}' for k, v in e.get('opts', {}).items()]
     cmd += ['-each', 'proto=uci', f'option.Hash={o.hash}', 'option.Threads=1'] + ([f'tc={o.tc}', 'timemargin=20'] if o.tc else ['tc=inf', f'nodes={o.nodes}'])
     cmd += ['-openings', f'file={o.book}', 'format=' + ('epd' if o.book.endswith('epd') else 'pgn'), 'order=random', '-srand', str(o.seed), '-games', '2', '-rounds', str(o.games // 2), '-repeat', '-recover',
             '-concurrency', str(o.conc), *([] if o.no_adj else ['-draw', 'movenumber=34', 'movecount=8', 'score=8', '-resign', 'movecount=3', 'score=600', 'twosided=true']),

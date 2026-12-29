@@ -114,3 +114,5 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 15:33 suite 20k: ft2 556, g3 553 of 651 (same level; KQ-KR 11/40 vs 20/40, KBB-K 19 vs 15).
 - 16:14 g3long e08 vs g3 e04: -1.5 +/- 9.8 (1,400 games), SPRT undecided -> not adopted: longer training on the same data gives nothing, fresh data did.
 - 16:22 **FINAL CANDIDATE FIXED: engines/n7/blackthink.exe (bf29ae41) + g3-e04 (73fa6381), default options**, copy with checksums in final/candidate-g3-e04. 000-final started (3,000 games, 10+0.1, seed 9401), 001-final60 follows. No further selection or tuning.
+- 17:22 final match interim (not a result): 1,204 of 3,000 games, W872 L27 D305, +302.6 +/- 18.5, 0 faults; expected end about 18:50.
+- 17:25 002-stash37 queued after 001-final60 (start only until 20:45): candidate vs Stash 37 (list value CCRL blitz 3421), 10+0.1, 1,000 games fixed in advance, seed 9403. External orientation only, not a CCRL rating. match.py accepts engines without a net file; launch tested with 4 games.

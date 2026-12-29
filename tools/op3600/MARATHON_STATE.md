@@ -110,3 +110,7 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - No part passed besides the net, so no combined-candidate match: candidate = n7 engine, default options, g3-e04.
 - 15:25 last training before 16:00: 60-g3long (g3 pack, 8 more epochs, lr 2e-4), match 061b vs g3 (SPRT -3/3, max 1400, seed 7307). Adopted only on H1, otherwise g3-e04 is the final candidate. 060b suite for ft2 and g3.
 - cfg/final.json provisionally = n7 engine + g3-e04 (replaced only if g3long passes).
+- 15:30 HindDown off +9.0 +/- 16.7, 15:44 HistFut off -2.1 +/- 16.6 (500 games each) -> below +15, no extension, defaults stay. 062/063 expired unplayed.
+- 15:33 suite 20k: ft2 556, g3 553 of 651 (same level; KQ-KR 11/40 vs 20/40, KBB-K 19 vs 15).
+- 16:14 g3long e08 vs g3 e04: -1.5 +/- 9.8 (1,400 games), SPRT undecided -> not adopted: longer training on the same data gives nothing, fresh data did.
+- 16:22 **FINAL CANDIDATE FIXED: engines/n7/blackthink.exe (bf29ae41) + g3-e04 (73fa6381), default options**, copy with checksums in final/candidate-g3-e04. 000-final started (3,000 games, 10+0.1, seed 9401), 001-final60 follows. No further selection or tuning.

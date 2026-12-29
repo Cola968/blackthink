@@ -7,9 +7,11 @@ Kandidat: Engine n7 (`bf29ae41…`) + Netz g3-e04 (`73fa6381…`), Standardoptio
 |---|---|---|
 | gegen eingefrorene Referenz MAX-A2 + AVG3, 10+0,1, 3.000 Partien | 2162 / 773 / 65 | **+300,7 ± 11,7** |
 | gegen Referenz, 60+0,6, 200 Partien | 136 / 62 / 2 | **+281,7 ± 45,3** |
-| gegen Stash 37 (Listenwert CCRL Blitz 3421), 10+0,1, 1.000 Partien | OFFEN | OFFEN |
+| gegen Stash 37 (Listenwert CCRL Blitz 3421), 10+0,1, 1.000 Partien | 700 / 252 / 48 | **+270,6 ± 20,9** |
 
-Kein Match hatte Zeitüberschreitungen oder Abbrüche (offene Matches: noch zu prüfen). Interne Elo-Abstände sind kein CCRL-Rating.
+Kein Match hatte Zeitüberschreitungen oder Abbrüche. Alle Werte wurden aus den Partiedateien nachgezählt. Interne Elo-Abstände sind kein CCRL-Rating.
+
+Zum Stash-Match: Rechnerisch ergibt es 3421 + 271 ≈ 3692. Das ist keine CCRL-Wertung und kein Nachweis von 3600: nur ein Gegner, kürzere Bedenkzeit als bei CCRL Blitz, großer Abstand, Listenfehler ± 11. Das Match war durch eine Pause unterbrochen; fünf Runden wurden danach neu gespielt, es zählt jeweils die spätere Partie (mit allen 1.008 Partien: +271,6). Ob das Ziel 3600 auf der CCRL-Skala erreicht ist, bleibt offen, bis die externe Kalibrierung gegen acht Engines ausgewertet ist (Nacht 29./30.12.).
 
 ## Was belegt etwas gebracht hat
 | Schritt | Messung (5+0,05) |

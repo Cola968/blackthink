@@ -3,10 +3,15 @@ reference values: CCRL Blitz 1 CPU, list of 25.12.2026 (computerchess.org.uk/ccr
 import re,sys,json,collections,numpy as np
 REF={'stash-37':(3421,11),'stockfish-11':(3564,15),'obsidian-7.0':(3573,15),'koivisto-8.0':(3592,10),'plentychess-0.3.0':(3593,12),'arasan-25.3':(3632,11),'stockfish-12':(3657,12),'stockfish-17':(3777,8)}
 P=collections.defaultdict(lambda:collections.defaultdict(list)); W=collections.defaultdict(collections.Counter); T=collections.Counter(); bad=collections.Counter()
+G={}; CO=collections.defaultdict(list); OP=collections.defaultdict(set)
 for g in open(sys.argv[1],encoding='utf-8',errors='replace').read().split('[Event ')[1:]:
     h=dict(re.findall(r'\[(\w+) "([^"]*)"\]',g)); r=h['Result']; t=h.get('Termination')
     if r=='*' or 'abandon' in str(t): bad['unfinished']+=1; continue
-    a=h['White']=='G3'; o=h['Black'] if a else h['White']; s=.5 if r[:3]=='1/2' else float((r=='1-0')==a); P[o][h['Round'],h.get('FEN') or tuple(re.findall(r'\d+\. (\S+)',g)[:3])].append(s); W[o]['W' if s==1 else 'D' if s==.5 else 'L']+=1; T[t]+=1
+    # a resumed fastchess replays the rounds that were open: keep the later game of the same round and colours, whatever its result
+    k=(h['Round'],h['White'],h['Black']); bad['replayed after a resume, earlier game dropped']+=k in G; G[k]=(g,h,r,t)
+for g,h,r,t in G.values():
+    op=h.get('FEN') or tuple(re.findall(r'([a-h][1-8][a-h][1-8][qrbn]?) \{book\}',g)); OP[op].add(h['Round']); g=None
+    a=h['White']=='G3'; o=h['Black'] if a else h['White']; s=.5 if r[:3]=='1/2' else float((r=='1-0')==a); P[o][h['Round'],op].append(s); CO[o,h['Round'],op].append(a); W[o]['W' if s==1 else 'D' if s==.5 else 'L']+=1; T[t]+=1
     if t and 'time' in t: bad[('time',h['White'] if (r=='0-1') else h['Black'])]+=1
 rng=np.random.default_rng(3); O=[o for o in REF if o in P]; A={o:np.array([(sum(v),len(v)) for v in P[o].values()]) for o in O}; ex=lambda d:1/(1+10**(-d/400))
 def joint(N,S,R):
@@ -32,3 +37,4 @@ print(f'with spread between opponents (random effects, t with {k-1} df): {re_:.1
 for o in O:
     if k>1: print(f'  without {o:19} {joint({x:N[x] for x in O if x!=o},{x:S[x] for x in O if x!=o},ref):.1f}')
 print('termination',dict(T),'problems',dict(bad),'incomplete pairs',sum(int((A[o][:,1]!=2).sum()) for o in O))
+print('pairs with the same colour twice',sum(len(v)==2 and v[0]==v[1] for v in CO.values()),'| openings used in more than one pair',sum(len(v)>1 for v in OP.values()),'| pairs without a full 16-ply book line',sum(not isinstance(q,str) and len(q)!=16 for _,_,q in CO))

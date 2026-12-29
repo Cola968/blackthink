@@ -41,3 +41,6 @@ Fragen: Erzeugen die Suchkürzungen nur nominelle Tiefe ohne taktische Zuverläs
 3. Kurze gegen lange Bedenkzeit gegen dieselben Gegner.
 4. Danach entscheiden: Suche ändern, oder Daten gezielt für die Stellungstypen erzeugen, in denen die Bewertung versagt (keine Partien oder Stellungen aus der Kalibrierung ins Training).
 GPU parallel ab 09:20: Datenvergleich alt/neu/gemischt mit gleichem `--steps`. Ram: Cloud-Datenproduktion läuft weiter.
+
+### Änderung nach dem GitHub-Vergleich (KONKURRENZANALYSE-3.md)
+Angriffsmerkmale im Netz: Machbarkeitsversuch schon in dieser Kampagne (Trainer an Tag 1, GPU parallel zur Diagnose; Match bei festen Knoten an Tag 2). Ersetzt den Satz „nach der Kampagne“ und hat Vorrang vor H1024. Schnelle Fassung nur bei klarem Gewinn.

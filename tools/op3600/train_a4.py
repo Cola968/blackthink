@@ -76,7 +76,7 @@ def load(files, rng=None):
 def main():
     ap = argparse.ArgumentParser(); a = ap.add_argument
     a('--pack', nargs='+', default=['pack-all']); a('--out', required=True); a('--hidden', type=int, default=768); a('--epochs', type=int, default=30); a('--batch', type=int, default=16384)
-    a('--lr', type=float, default=1e-3); a('--final', type=float, default=0.005); a('--lam', type=float, default=0.0); a('--init'); a('--seed', type=int, default=1); a('--export-only'); a('--max-steps', type=int, default=0); a('--reg', type=float, default=0.0); a('--pow', type=float, default=2.0)
+    a('--lr', type=float, default=1e-3); a('--final', type=float, default=0.005); a('--lam', type=float, default=0.0); a('--init'); a('--seed', type=int, default=1); a('--export-only'); a('--max-steps', type=int, default=0); a('--steps', type=int, default=0, help='total steps incl. learning rate schedule, for equal runs on packs of different size'); a('--reg', type=float, default=0.0); a('--pow', type=float, default=2.0)
     o = ap.parse_args(); dev = 'cuda'; out = Path(o.out); torch.backends.cuda.matmul.allow_tf32 = True
     if o.export_only:
         c = torch.load(o.export_only, map_location='cpu', weights_only=True); n = Net(c['hidden']); n.load_state_dict(c['model']); export(n, out); return
@@ -85,8 +85,8 @@ def main():
     n = sum(f.stat().st_size // 32 for f in tr); data = torch.empty((n, 32), dtype=torch.uint8, device=dev); i = 0
     for f in tr:
         x = torch.from_numpy(load([f])[0]); data[i:i + len(x)] = x.to(dev); i += len(x)
-    val = {f.stem: torch.from_numpy(load([f])[0][::4].copy()).to(dev) for f in va}
-    net = Net(o.hidden, o.seed).to(dev); steps = n // o.batch * o.epochs; per = n // o.batch
+    val = {(f.stem if len(o.pack) == 1 else f.parent.name + '/' + f.stem): torch.from_numpy(load([f])[0][::4].copy()).to(dev) for f in va}; assert len(val) == len(va), 'validation files with the same name'
+    net = Net(o.hidden, o.seed).to(dev); steps = o.steps or n // o.batch * o.epochs; per = n // o.batch
     if o.init: net.load_state_dict(torch.load(o.init, map_location=dev, weights_only=True)['model'])
     opt = torch.optim.AdamW([dict(params=[net.ft, net.fac, net.b0, net.w1, net.b1, net.w2, net.b2, net.w3, net.b3])], lr=o.lr, weight_decay=0.0, betas=(0.9, 0.999), fused=True)
     ema = {k: v.detach().clone() for k, v in net.state_dict().items()}; step = 0; ck = out / 'checkpoint.pt'

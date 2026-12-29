@@ -15,3 +15,11 @@ Pruefungen an Meilensteinen, Zwischenabnahme je Abend. Supervisor: DEADLINE am 3
 - Die Nacht 29./30.12. ist NICHT freigegeben: NIGHT_CONFIRMED erst am 30.12. tagsueber schreiben.
 - Lautstaerke wurde nur mit vier Workern geprueft. Supervisor: Obergrenze in number() und Kopftext von 4 auf 5 (nur wegen dieser Freigabe), Selbsttest ergaenzen; Temperaturgrenzen unveraendert.
 - Erwartung: knapp 2,9 Mio./h (aus 2,33 Mio./h mit vier Workern hochgerechnet), bis 33 Mio. je Nacht.
+
+## Ergänzung 29.12. abends: externe Codeprüfung (Stand fabce4df), Name der Kampagne: Operation 3700
+Im Code nachgeprüft:
+1. `search.cpp`, Abbruch einer unvollständigen Iteration: `res.best` kann neu sein, `res.score` stammt aus der letzten vollständigen Iteration. Der Generator filtert nach `best` (kein Schlagzug) und speichert `score`. Bestätigt, Wirkung unbekannt. **Vor der großen Datenproduktion am Tag 1:** Stichprobe mit Häufigkeit und Abstand zur tiefen Suche (betroffene gegen nicht betroffene Stellungen); nur bei messbarem Nachteil solche Stellungen im Generator weglassen. data4 aus der Nacht hat dieselbe Eigenschaft wie data/data3.
+2. `train_a4.py`: gleichnamige Validierungsdateien aus mehreren Paketen überschrieben sich. Bestätigt, behoben. Frühere Läufe über merge_train.py nutzten je ein zusammengeführtes Paket mit eindeutigen Namen.
+3. `train_a4.py`: Lernratenverlauf hing an der Paketgröße. Bestätigt, neue Option `--steps` (Gesamtschritte samt Verlauf). **Der Vergleich alte/neue/gemischte Daten läuft mit gleichem `--steps` und gemeinsamer Validierung.** Kurzer GPU-Funktionstest am 30.12. vor dem ersten Lauf (nachts keine GPU).
+4. Daten der dritten Nacht (01./02.01.) kommen für das letzte Netz der Kampagne zu spät, sie sind für die nächste Runde.
+Übernommen als Reihenfolge: Datenvergleich, Zugreihenfolge-SPSA (Killer, Schach, Bedrohungen, Schlagwert), Tempo bei gleichem Suchergebnis. Angriffsmerkmale im Netz: nach der Kampagne.

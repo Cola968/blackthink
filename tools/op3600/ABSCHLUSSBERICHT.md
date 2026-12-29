@@ -6,7 +6,7 @@ Kandidat: Engine n7 (`bf29ae41…`) + Netz g3-e04 (`73fa6381…`), Standardoptio
 | Match (Umfang vorab festgelegt) | S / R / N | Elo (95 %) |
 |---|---|---|
 | gegen eingefrorene Referenz MAX-A2 + AVG3, 10+0,1, 3.000 Partien | 2162 / 773 / 65 | **+300,7 ± 11,7** |
-| gegen Referenz, 60+0,6, 200 Partien | OFFEN | OFFEN |
+| gegen Referenz, 60+0,6, 200 Partien | 136 / 62 / 2 | **+281,7 ± 45,3** |
 | gegen Stash 37 (Listenwert CCRL Blitz 3421), 10+0,1, 1.000 Partien | OFFEN | OFFEN |
 
 Kein Match hatte Zeitüberschreitungen oder Abbrüche (offene Matches: noch zu prüfen). Interne Elo-Abstände sind kein CCRL-Rating.

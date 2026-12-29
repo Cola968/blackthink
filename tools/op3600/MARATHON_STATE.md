@@ -122,3 +122,4 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - Evening: code read for the next round (CODE-REVIEW-29-12.md), nothing changed, candidate stays frozen.
 - 29.12. evening: owner approved a follow-up campaign of 72 h from 30.12. 09:20 (KAMPAGNE-2-PLAN.md), content at my discretion; nights 30.12.-02.01. released 22:00-09:20 with up to five CPU workers, no GPU; the night 29./30.12. is not released.
 - 20:0x owner plays Roblox: 002-stash37 pauses and resumes by the supervisor; latest restart moved from 20:45 to 21:50 so that a paused match is not dropped. If it is not complete by 22:00 the partial result is reported as incomplete.
+- 19:49 **final-60s: candidate vs frozen reference, 60+0.6, 200 games fixed: W136 D62 L2, 83.5 %, +281.7 +/- 45.3, 0 faults.** Recounted from the PGN. 002-stash37 paused since 19:58 (owner plays Roblox).

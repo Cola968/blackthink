@@ -1,0 +1,986 @@
+[
+  {
+    "baseline": 0,
+    "fen": "8/4b1kr/1p1p4/p1pPp3/P1P1Ppp1/1P3PqP/4K3/3N1QR1 b - - 1 90",
+    "fix": 0,
+    "game": 101,
+    "gid": "50:stockfish-11:G3",
+    "key": "000b50b8ae4708165302000600606646669b7a000000000000",
+    "move": "g3f3",
+    "oracle": -850,
+    "phase": "mid",
+    "ply": 179,
+    "tags": [
+      "capture",
+      "king_reply_illegal"
+    ],
+    "exact_principal": [
+      "g3f3",
+      "f1f3"
+    ],
+    "legal_lva": -850,
+    "legal_lva_principal": [
+      "g3f3",
+      "f1f3"
+    ],
+    "source_threshold_traces": [
+      {
+        "threshold": -850,
+        "gain": 100,
+        "margin": 950,
+        "initial_balance": 0,
+        "steps": [],
+        "return": true,
+        "reason": "initial_balance"
+      },
+      {
+        "threshold": -849,
+        "gain": 100,
+        "margin": 949,
+        "initial_balance": 1,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "f1",
+            "piece": "q",
+            "all_origins": [
+              "f1",
+              "e2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 949
+          },
+          {
+            "side": "black",
+            "candidate_origin": "g4",
+            "piece": "p",
+            "all_origins": [
+              "g4"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": -849
+          }
+        ],
+        "return": true,
+        "reason": "balance"
+      },
+      {
+        "threshold": 0,
+        "gain": 100,
+        "margin": 100,
+        "initial_balance": 850,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "f1",
+            "piece": "q",
+            "all_origins": [
+              "f1",
+              "e2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 100
+          },
+          {
+            "side": "black",
+            "candidate_origin": "g4",
+            "piece": "p",
+            "all_origins": [
+              "g4"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 0
+          }
+        ],
+        "return": true,
+        "reason": "balance"
+      },
+      {
+        "threshold": 1,
+        "gain": 100,
+        "margin": 99,
+        "initial_balance": 851,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "f1",
+            "piece": "q",
+            "all_origins": [
+              "f1",
+              "e2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 99
+          },
+          {
+            "side": "black",
+            "candidate_origin": "g4",
+            "piece": "p",
+            "all_origins": [
+              "g4"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 1
+          },
+          {
+            "side": "white",
+            "candidate_origin": "e2",
+            "piece": "k",
+            "all_origins": [
+              "e2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0
+          }
+        ],
+        "return": false,
+        "reason": "king"
+      }
+    ]
+  },
+  {
+    "baseline": 80,
+    "fen": "6bk/2qr3p/1p1Np2p/2b1P2P/1pP2P2/6P1/3R2BK/Q7 b - - 6 42",
+    "fix": 80,
+    "game": 390,
+    "gid": "195:obsidian-7.0:G3",
+    "key": "01c84026949a8cc034526000086061a669b800000000000001",
+    "move": "c5d6",
+    "oracle": -20,
+    "phase": "mid",
+    "ply": 83,
+    "tags": [
+      "capture",
+      "ordinary_only"
+    ],
+    "exact_principal": [
+      "c5d6",
+      "d2d6"
+    ],
+    "legal_lva": -20,
+    "legal_lva_principal": [
+      "c5d6",
+      "e5d6"
+    ],
+    "source_threshold_traces": [
+      {
+        "threshold": -20,
+        "gain": 310,
+        "margin": 330,
+        "initial_balance": 0,
+        "steps": [],
+        "return": true,
+        "reason": "initial_balance"
+      },
+      {
+        "threshold": -19,
+        "gain": 310,
+        "margin": 329,
+        "initial_balance": 1,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 99
+          },
+          {
+            "side": "black",
+            "candidate_origin": "d7",
+            "piece": "r",
+            "all_origins": [
+              "c7",
+              "d7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 401
+          },
+          {
+            "side": "white",
+            "candidate_origin": "d2",
+            "piece": "r",
+            "all_origins": [
+              "d2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 99
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c7",
+            "piece": "q",
+            "all_origins": [
+              "c7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 851
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": 80,
+        "gain": 310,
+        "margin": 230,
+        "initial_balance": 100,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 0
+          },
+          {
+            "side": "black",
+            "candidate_origin": "d7",
+            "piece": "r",
+            "all_origins": [
+              "c7",
+              "d7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 500
+          },
+          {
+            "side": "white",
+            "candidate_origin": "d2",
+            "piece": "r",
+            "all_origins": [
+              "d2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 0
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c7",
+            "piece": "q",
+            "all_origins": [
+              "c7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 950
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": 81,
+        "gain": 310,
+        "margin": 229,
+        "initial_balance": 101,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": -1
+          }
+        ],
+        "return": false,
+        "reason": "balance"
+      }
+    ]
+  },
+  {
+    "baseline": -540,
+    "fen": "6bk/2qr3p/1p1Np2p/2b1P2P/1pP2P2/6P1/3R2BK/Q7 b - - 6 42",
+    "fix": -540,
+    "game": 390,
+    "gid": "195:obsidian-7.0:G3",
+    "key": "01c84026949a8cc034526000086061a669b800000000000001",
+    "move": "c7d6",
+    "oracle": -640,
+    "phase": "mid",
+    "ply": 83,
+    "tags": [
+      "capture",
+      "ordinary_only"
+    ],
+    "exact_principal": [
+      "c7d6",
+      "e5d6"
+    ],
+    "legal_lva": -640,
+    "legal_lva_principal": [
+      "c7d6",
+      "e5d6"
+    ],
+    "source_threshold_traces": [
+      {
+        "threshold": -640,
+        "gain": 310,
+        "margin": 950,
+        "initial_balance": 0,
+        "steps": [],
+        "return": true,
+        "reason": "initial_balance"
+      },
+      {
+        "threshold": -639,
+        "gain": 310,
+        "margin": 949,
+        "initial_balance": 1,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 99
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c5",
+            "piece": "b",
+            "all_origins": [
+              "c5",
+              "d7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 231
+          },
+          {
+            "side": "white",
+            "candidate_origin": "d2",
+            "piece": "r",
+            "all_origins": [
+              "d2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 269
+          },
+          {
+            "side": "black",
+            "candidate_origin": "d7",
+            "piece": "r",
+            "all_origins": [
+              "d7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 231
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": -540,
+        "gain": 310,
+        "margin": 850,
+        "initial_balance": 100,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 0
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c5",
+            "piece": "b",
+            "all_origins": [
+              "c5",
+              "d7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 330
+          },
+          {
+            "side": "white",
+            "candidate_origin": "d2",
+            "piece": "r",
+            "all_origins": [
+              "d2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 170
+          },
+          {
+            "side": "black",
+            "candidate_origin": "d7",
+            "piece": "r",
+            "all_origins": [
+              "d7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 330
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": -539,
+        "gain": 310,
+        "margin": 849,
+        "initial_balance": 101,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": -1
+          }
+        ],
+        "return": false,
+        "reason": "balance"
+      }
+    ]
+  },
+  {
+    "baseline": -90,
+    "fen": "6bk/2qr3p/1p1Np2p/2b1P2P/1pP2P2/6P1/3R2BK/Q7 b - - 6 42",
+    "fix": -90,
+    "game": 390,
+    "gid": "195:obsidian-7.0:G3",
+    "key": "01c84026949a8cc034526000086061a669b800000000000001",
+    "move": "d7d6",
+    "oracle": -190,
+    "phase": "mid",
+    "ply": 83,
+    "tags": [
+      "capture",
+      "ordinary_only"
+    ],
+    "exact_principal": [
+      "d7d6",
+      "e5d6"
+    ],
+    "legal_lva": -190,
+    "legal_lva_principal": [
+      "d7d6",
+      "e5d6"
+    ],
+    "source_threshold_traces": [
+      {
+        "threshold": -190,
+        "gain": 310,
+        "margin": 500,
+        "initial_balance": 0,
+        "steps": [],
+        "return": true,
+        "reason": "initial_balance"
+      },
+      {
+        "threshold": -189,
+        "gain": 310,
+        "margin": 499,
+        "initial_balance": 1,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 99
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c5",
+            "piece": "b",
+            "all_origins": [
+              "c5",
+              "c7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 231
+          },
+          {
+            "side": "white",
+            "candidate_origin": "d2",
+            "piece": "r",
+            "all_origins": [
+              "d2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 269
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c7",
+            "piece": "q",
+            "all_origins": [
+              "c7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 681
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": -90,
+        "gain": 310,
+        "margin": 400,
+        "initial_balance": 100,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 0
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c5",
+            "piece": "b",
+            "all_origins": [
+              "c5",
+              "c7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 330
+          },
+          {
+            "side": "white",
+            "candidate_origin": "d2",
+            "piece": "r",
+            "all_origins": [
+              "d2"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 170
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c7",
+            "piece": "q",
+            "all_origins": [
+              "c7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 780
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": -89,
+        "gain": 310,
+        "margin": 399,
+        "initial_balance": 101,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "d2",
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": -1
+          }
+        ],
+        "return": false,
+        "reason": "balance"
+      }
+    ]
+  },
+  {
+    "baseline": 80,
+    "fen": "R2q2bk/3r3p/1p1Np2p/2b1P2P/1pP2P2/6P1/6BK/Q7 b - - 10 44",
+    "fix": 80,
+    "game": 390,
+    "gid": "195:obsidian-7.0:G3",
+    "key": "01c04026949a88c92405068000166669a3b800000000000001",
+    "move": "c5d6",
+    "oracle": -20,
+    "phase": "mid",
+    "ply": 87,
+    "tags": [
+      "capture",
+      "ordinary_only"
+    ],
+    "exact_principal": [
+      "c5d6",
+      "e5d6"
+    ],
+    "legal_lva": -20,
+    "legal_lva_principal": [
+      "c5d6",
+      "e5d6"
+    ],
+    "source_threshold_traces": [
+      {
+        "threshold": -20,
+        "gain": 310,
+        "margin": 330,
+        "initial_balance": 0,
+        "steps": [],
+        "return": true,
+        "reason": "initial_balance"
+      },
+      {
+        "threshold": -19,
+        "gain": 310,
+        "margin": 329,
+        "initial_balance": 1,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 99
+          },
+          {
+            "side": "black",
+            "candidate_origin": "d7",
+            "piece": "r",
+            "all_origins": [
+              "d7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 401
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": 80,
+        "gain": 310,
+        "margin": 230,
+        "initial_balance": 100,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 0
+          },
+          {
+            "side": "black",
+            "candidate_origin": "d7",
+            "piece": "r",
+            "all_origins": [
+              "d7"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 500
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": 81,
+        "gain": 310,
+        "margin": 229,
+        "initial_balance": 101,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": -1
+          }
+        ],
+        "return": false,
+        "reason": "balance"
+      }
+    ]
+  },
+  {
+    "baseline": -90,
+    "fen": "R2q2bk/3r3p/1p1Np2p/2b1P2P/1pP2P2/6P1/6BK/Q7 b - - 10 44",
+    "fix": -90,
+    "game": 390,
+    "gid": "195:obsidian-7.0:G3",
+    "key": "01c04026949a88c92405068000166669a3b800000000000001",
+    "move": "d7d6",
+    "oracle": -190,
+    "phase": "mid",
+    "ply": 87,
+    "tags": [
+      "capture",
+      "xray_slider_new_attack"
+    ],
+    "exact_principal": [
+      "d7d6",
+      "e5d6"
+    ],
+    "legal_lva": -190,
+    "legal_lva_principal": [
+      "d7d6",
+      "e5d6"
+    ],
+    "source_threshold_traces": [
+      {
+        "threshold": -190,
+        "gain": 310,
+        "margin": 500,
+        "initial_balance": 0,
+        "steps": [],
+        "return": true,
+        "reason": "initial_balance"
+      },
+      {
+        "threshold": -189,
+        "gain": 310,
+        "margin": 499,
+        "initial_balance": 1,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 99
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c5",
+            "piece": "b",
+            "all_origins": [
+              "c5",
+              "d8"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 231
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": -90,
+        "gain": 310,
+        "margin": 400,
+        "initial_balance": 100,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 0
+          },
+          {
+            "side": "black",
+            "candidate_origin": "c5",
+            "piece": "b",
+            "all_origins": [
+              "c5",
+              "d8"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 1,
+            "balance": 330
+          }
+        ],
+        "return": true,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": -89,
+        "gain": 310,
+        "margin": 399,
+        "initial_balance": 101,
+        "steps": [
+          {
+            "side": "white",
+            "candidate_origin": "e5",
+            "piece": "p",
+            "all_origins": [
+              "e5"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": -1
+          }
+        ],
+        "return": false,
+        "reason": "balance"
+      }
+    ]
+  },
+  {
+    "baseline": -20,
+    "fen": "8/R2B1k2/2n3r1/8/2P5/3Pn3/8/7K w - - 0 47",
+    "fix": -20,
+    "game": 403,
+    "gid": "202:G3:stockfish-11",
+    "key": "0029440004180080891563160b000000000000000000000001",
+    "move": "d7c6",
+    "oracle": 310,
+    "phase": "end",
+    "ply": 92,
+    "tags": [
+      "capture",
+      "ordinary_only"
+    ],
+    "exact_principal": [
+      "d7c6"
+    ],
+    "legal_lva": 310,
+    "legal_lva_principal": [
+      "d7c6"
+    ],
+    "source_threshold_traces": [
+      {
+        "threshold": -20,
+        "gain": 310,
+        "margin": 330,
+        "initial_balance": 0,
+        "steps": [],
+        "return": true,
+        "reason": "initial_balance"
+      },
+      {
+        "threshold": -19,
+        "gain": 310,
+        "margin": 329,
+        "initial_balance": 1,
+        "steps": [
+          {
+            "side": "black",
+            "candidate_origin": "g6",
+            "piece": "r",
+            "all_origins": [
+              "g6"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 499
+          }
+        ],
+        "return": false,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": 310,
+        "gain": 310,
+        "margin": 0,
+        "initial_balance": 330,
+        "steps": [
+          {
+            "side": "black",
+            "candidate_origin": "g6",
+            "piece": "r",
+            "all_origins": [
+              "g6"
+            ],
+            "static_pin_removed": [],
+            "result_bit": 0,
+            "balance": 170
+          }
+        ],
+        "return": false,
+        "reason": "no_attacker"
+      },
+      {
+        "threshold": 311,
+        "gain": 310,
+        "margin": -1,
+        "initial_balance": 331,
+        "steps": [],
+        "return": false,
+        "reason": "gain"
+      }
+    ]
+  }
+]

@@ -1,0 +1,2444 @@
+Warning: truncated output (original token count: 31589)
+Total output lines: 3085
+
+{
+  "affected_games": 1167,
+  "exclusion_sha256": "6939c00d384ddf6f2db7d8f215aebe2daeb304d03ad4524f1776d764b0b1bf64",
+  "files": [
+    {
+      "input_rows": 897,
+      "path": "runs/scout-verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 0,
+      "retained": 897,
+      "sha256": "7812622c58b649e20d565073e2664f9e5f6a9f11a98d4b3a960de1106cfd11ec",
+      "source_sha256": "7812622c58b649e20d565073e2664f9e5f6a9f11a98d4b3a960de1106cfd11ec"
+    },
+    {
+      "input_rows": 1757,
+      "path": "runs/scout-verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 1757,
+      "sha256": "857f01e10978d1d080c1d43c282eb9025e37aca1cd5857aaa8260a72379b500f",
+      "source_sha256": "857f01e10978d1d080c1d43c282eb9025e37aca1cd5857aaa8260a72379b500f"
+    },
+    {
+      "input_rows": 496,
+      "path": "runs/scout-verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 1,
+      "retained": 495,
+      "sha256": "43f60f4f06b08403d18e8458089d6bedf8cd327f7d507928df192d2a1d9ee745",
+      "source_sha256": "17daf6f0df8967b3653b6dcd76b7e8c201ce2df2b2fbed1e6d44c95c2076aa73"
+    },
+    {
+      "input_rows": 986,
+      "path": "runs/scout-verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 986,
+      "sha256": "57932aa6cc116484a559f99250c46bb6e051a56821dc0d5c3d9532e993fcae82",
+      "source_sha256": "57932aa6cc116484a559f99250c46bb6e051a56821dc0d5c3d9532e993fcae82"
+    },
+    {
+      "input_rows": 4033,
+      "path": "runs/wave-000/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 39,
+      "retained": 3994,
+      "sha256": "876616ab6884ff2f418ee6e0af35eebac7ef40e30b16c950f78bc9064f97978f",
+      "source_sha256": "cf3a9630970e40e3957de0854841ae9247eda3207dc30d88b9af5960a2ad5358"
+    },
+    {
+      "input_rows": 5651,
+      "path": "runs/wave-000/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 5651,
+      "sha256": "2833ef5bf77f38dfd3d3d71910ecbee27687015fe7927a11b70e1982a2d0be9c",
+      "source_sha256": "2833ef5bf77f38dfd3d3d71910ecbee27687015fe7927a11b70e1982a2d0be9c"
+    },
+    {
+      "input_rows": 2389,
+      "path": "runs/wave-000/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 36,
+      "retained": 2353,
+      "sha256": "2ba7aa48cb3a95cb1a2652c678d8ec602dcae6067036ff2f085bd022da526986",
+      "source_sha256": "1748c23dfd4256f8f8bcd2387646fca6eaf7bb7acff36beaf5725e102759c39a"
+    },
+    {
+      "input_rows": 3225,
+      "path": "runs/wave-000/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 3225,
+      "sha256": "e09187fc8ebe52f53c884ebae92fb1952d368ac3c9523fcb84efdd52a911bfae",
+      "source_sha256": "e09187fc8ebe52f53c884ebae92fb1952d368ac3c9523fcb84efdd52a911bfae"
+    },
+    {
+      "input_rows": 11,
+      "path": "runs/wave-000/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 11,
+      "sha256": "5e4a36d34e4ce651ebc1e64c84d64505b38f2fc5791f07bfca5d8f00f3fe3d9c",
+      "source_sha256": "5e4a36d34e4ce651ebc1e64c84d64505b38f2fc5791f07bfca5d8f00f3fe3d9c"
+    },
+    {
+      "input_rows": 18,
+      "path": "runs/wave-000/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 18,
+      "sha256": "ab05c2fe3b3dd881204c88ceeca72501906d27255f0094b5b7fd082294a33f07",
+      "source_sha256": "ab05c2fe3b3dd881204c88ceeca72501906d27255f0094b5b7fd082294a33f07"
+    },
+    {
+      "input_rows": 19180,
+      "path": "runs/wave-001/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 64,
+      "retained": 19116,
+      "sha256": "0a72a2045bd3f1444b62816551d960418a598b34fe4119a684eec815c772545c",
+      "source_sha256": "a0b27ce83b5cabc37db60f147ede36f148439390df20ac097d74e5dcadf63946"
+    },
+    {
+      "input_rows": 28534,
+      "path": "runs/wave-001/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 28534,
+      "sha256": "6ad663c74c018dacde290377493c01fa9934f616fe0fd3b847db8b373a7986b6",
+      "source_sha256": "6ad663c74c018dacde290377493c01fa9934f616fe0fd3b847db8b373a7986b6"
+    },
+    {
+      "input_rows": 10646,
+      "path": "runs/wave-001/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 60,
+      "retained": 10586,
+      "sha256": "e1a09e8cac94a6ba3dd3abb9cb43ba35fcbe7c6c5836da957ce3a1e7e46683e4",
+      "source_sha256": "58dfc1e702241a1913c3b3ca3ae924f98397a967c28f372b34b8f9d9b5c690d6"
+    },
+    {
+      "input_rows": 17167,
+      "path": "runs/wave-001/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 17167,
+      "sha256": "00dbb8e5629018b7561d9fb0661c2f1df5f8f867deb0d328295595e377b62cf2",
+      "source_sha256": "00dbb8e5629018b7561d9fb0661c2f1df5f8f867deb0d328295595e377b62cf2"
+    },
+    {
+      "input_rows": 223,
+      "path": "runs/wave-001/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 223,
+      "sha256": "081aa4924226791f87a9154cef0b14aa8e0abe93a86e303ff461719b58e15903",
+      "source_sha256": "081aa4924226791f87a9154cef0b14aa8e0abe93a86e303ff461719b58e15903"
+    },
+    {
+      "input_rows": 426,
+      "path": "runs/wave-001/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 426,
+      "sha256": "b2968468e1029a26aef0c5aa0e8f9beeb92bc30a381e9b2549ead4dd6effba5e",
+      "source_sha256": "b2968468e1029a26aef0c5aa0e8f9beeb92bc30a381e9b2549ead4dd6effba5e"
+    },
+    {
+      "input_rows": 108,
+      "path": "runs/wave-001/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 108,
+      "sha256": "de5f77ff52b9cd4de2098a5398f99df98d6eefeb66ee28163c1376bd621178c8",
+      "source_sha256": "de5f77ff52b9cd4de2098a5398f99df98d6eefeb66ee28163c1376bd621178c8"
+    },
+    {
+      "input_rows": 56,
+      "path": "runs/wave-001/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 56,
+      "sha256": "e1e6dde90e379bf51b596b50b5d239856c918aa1ef48e3143e3e9849c68eb6ec",
+      "source_sha256": "e1e6dde90e379bf51b596b50b5d239856c918aa1ef48e3143e3e9849c68eb6ec"
+    },
+    {
+      "input_rows": 17029,
+      "path": "runs/wave-002/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 74,
+      "retained": 16955,
+      "sha256": "8abc09627cc2a2c82ad12d7b93ceaedefcea7d81f975f21f6299dfa7207673c0",
+      "source_sha256": "276cd8fc4a404deebb91ef8b3e55e9a7161e1a73651bf05c659ae2c8ea623cbe"
+    },
+    {
+      "input_rows": 28456,
+      "path": "runs/wave-002/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 2,
+      "retained": 28454,
+      "sha256": "ca3148619603530dc884e832210073e75ec3c74e41475a11db0294a1fcab6bd5",
+      "source_sha256": "1a368fe1dcd0c54d55d74b99472bb8452552e00ee70b812ca2ece47eacb27975"
+    },
+    {
+      "input_rows": 11020,
+      "path": "runs/wave-002/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 24,
+      "retained": 10996,
+      "sha256": "7d7b993336b0e5d8083f5bbda77b5017a01297d44986674308282c8069b41db6",
+      "source_sha256": "7ac5d9e6a8cd6dda912fcdba5d02b07e1dc8cb3be0fa068094d6527ae2b86f2e"
+    },
+    {
+      "input_rows": 15955,
+      "path": "runs/wave-002/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 15955,
+      "sha256": "7e32c9272341ea9f22f9a0468197515d7a265025bd7356f4e43aa3ced30a2c1c",
+      "source_sha256": "7e32c9272341ea9f22f9a0468197515d7a265025bd7356f4e43aa3ced30a2c1c"
+    },
+    {
+      "input_rows": 286,
+      "path": "runs/wave-002/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 35,
+      "retained": 251,
+      "sha256": "9437e012060fd2b5f01b4187a790675634e00cb4c87c75672cdfb7661cf940b6",
+      "source_sha256": "05465ba7f41b4fdc3fbc50c16ea89e5df89c417d33a65438aeddce8554297d44"
+    },
+    {
+      "input_rows": 386,
+      "path": "runs/wave-002/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 386,
+      "sha256": "a1a43a8b644ad4655fc0ff938382ed517ee729077b95ec31047bf69c0f5545e0",
+      "source_sha256": "a1a43a8b644ad4655fc0ff938382ed517ee729077b95ec31047bf69c0f5545e0"
+    },
+    {
+      "input_rows": 30,
+      "path": "runs/wave-002/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 30,
+      "sha256": "bb78c78cdad51e5464785c6890cd1b196729dc4e6307f624da99e519a42757fa",
+      "source_sha256": "bb78c78cdad51e5464785c6890cd1b196729dc4e6307f624da99e519a42757fa"
+    },
+    {
+      "input_rows": 90,
+      "path": "runs/wave-002/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 90,
+      "sha256": "bfbf08b76b24c7f16e5c2de46831a08f4c85616c4b9bfb11fb3ad815a0437560",
+      "source_sha256": "bfbf08b76b24c7f16e5c2de46831a08f4c85616c4b9bfb11fb3ad815a0437560"
+    },
+    {
+      "input_rows": 18015,
+      "path": "runs/wave-003/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 76,
+      "retained": 17939,
+      "sha256": "8a3905397e1d9d27064bb0dbcfc9450f4f08c1da2e9fa6fc054ec5dd5db52964",
+      "source_sha256": "87b2fa082be10de534b2d3e222771a3e367dd42203a1e5f83675c2b6d9c9c173"
+    },
+    {
+      "input_rows": 26836,
+      "path": "runs/wave-003/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 2,
+      "retained": 26834,
+      "sha256": "2867565b4c03baa2e458a42f892ac3837dd66164d76f9fe63dc7a3c8c17b4203",
+      "source_sha256": "f8a4e54bff8e9ca94886b987af1aad10b06912bbece1de2dc96f3ec5e1efadce"
+    },
+    {
+      "input_rows": 9602,
+      "path": "runs/wave-003/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 66,
+      "retained": 9536,
+      "sha256": "b50783ab5cf53e3c72b15a8b611cd34169f088a5784fced8fd0f66d901da11cc",
+      "source_sha256": "bdf75192fa1a0f9bf963108e6c342b059efeac98aa2fe27beb4895953386b59b"
+    },
+    {
+      "input_rows": 16298,
+      "path": "runs/wave-003/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 16298,
+      "sha256": "cd7368e7619be2b0036e11776595dd068a72e580a183bc8203cfcfa6f052057f",
+      "source_sha256": "cd7368e7619be2b0036e11776595dd068a72e580a183bc8203cfcfa6f052057f"
+    },
+    {
+      "input_rows": 20,
+      "path": "runs/wave-003/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 20,
+      "sha256": "de9fc60b410184c63db3974e708bb42ff02053dc00e02a912b19ac302c50843f",
+      "source_sha256": "de9fc60b410184c63db3974e708bb42ff02053dc00e02a912b19ac302c50843f"
+    },
+    {
+      "input_rows": 185,
+      "path": "runs/wave-003/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 185,
+      "sha256": "3490891df59aa09c4bea95d4267d03b4cc015c552e4f38d856ad304d8527930c",
+      "source_sha256": "3490891df59aa09c4bea95d4267d03b4cc015c552e4f38d856ad304d8527930c"
+    },
+    {
+      "input_rows": 33,
+      "path": "runs/wave-003/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 33,
+      "sha256": "c46f2da9749d1c657374246a5cc8f2cc7a7e741ec75bcd0fbe04f144000df638",
+      "source_sha256": "c46f2da9749d1c657374246a5cc8f2cc7a7e741ec75bcd0fbe04f144000df638"
+    },
+    {
+      "input_rows": 37,
+      "path": "runs/wave-003/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 37,
+      "sha256": "56d20180bd9d2b4df22df9d1c3df17fafbe323c54776bc6720b852c5787404bc",
+      "source_sha256": "56d20180bd9d2b4df22df9d1c3df17fafbe323c54776bc6720b852c5787404bc"
+    },
+    {
+      "input_rows": 18468,
+      "path": "runs/wave-004/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 96,
+      "retained": 18372,
+      "sha256": "f077cda0e7a5f046a689fa67691bdde84550866257786382b2b19049d1fc3c53",
+      "source_sha256": "fe33942f38d5828512c8975cfd9fad2401b6cd686c6e2c03fb48aaaf752235c5"
+    },
+    {
+      "input_rows": 27707,
+      "path": "runs/wave-004/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 27706,
+      "sha256": "c1a9b77508140974f41e19fd9d278b744d7a634127902e5f29dee0bcb2c6a816",
+      "source_sha256": "18a82c86b41f388e784524fbee1bfca88e3202149cd75c3838197cf542e8a96c"
+    },
+    {
+      "input_rows": 9185,
+      "path": "runs/wave-004/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 123,
+      "retained": 9062,
+      "sha256": "80948d1a1b5c80ddb5dcc90f0827289634b52e3b67f8fd3cd885ec9b89eefc75",
+      "source_sha256": "f49859cffed2834373ef5b9d4e0f85fb77111e3f1c24a4118447237cf8acf615"
+    },
+    {
+      "input_rows": 16748,
+      "path": "runs/wave-004/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 10,
+      "retained": 16738,
+      "sha256": "f03c79c73f9aac80d215e7322ed68052b563bb0b5e6491a2d99156559f39b26d",
+      "source_sha256": "1b8a77e7b0b1a647162f75af2345602c3cf8b8d6d412174fea61a258446a8f93"
+    },
+    {
+      "input_rows": 85,
+      "path": "runs/wave-004/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 85,
+      "sha256": "32ccd08d703bef42cf6f71ce70e867113f23dd0917c92c625a201f174b013ce1",
+      "source_sha256": "32ccd08d703bef42cf6f71ce70e867113f23dd0917c92c625a201f174b013ce1"
+    },
+    {
+      "input_rows": 311,
+      "path": "runs/wave-004/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 311,
+      "sha256": "afd616d9815b1ccf78b70cc968e66816e0bbc1664b9ee06606d213cccacc609e",
+      "source_sha256": "afd616d9815b1ccf78b70cc968e66816e0bbc1664b9ee06606d213cccacc609e"
+    },
+    {
+      "input_rows": 31,
+      "path": "runs/wave-004/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 31,
+      "sha256": "85d02f2dc2bfcd728caa6148552b4dc055e55c02a9505df53035da9d3f1de50a",
+      "source_sha256": "85d02f2dc2bfcd728caa6148552b4dc055e55c02a9505df53035da9d3f1de50a"
+    },
+    {
+      "input_rows": 185,
+      "path": "runs/wave-004/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 185,
+      "sha256": "1df6fab2ce363e5b7a3a3779b26324090f13126a9f41f928454a316117b7f11c",
+      "source_sha256": "1df6fab2ce363e5b7a3a3779b26324090f13126a9f41f928454a316117b7f11c"
+    },
+    {
+      "input_rows": 17241,
+      "path": "runs/wave-005/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 60,
+      "retained": 17181,
+      "sha256": "27b720664347e50cd67c3121d824077e8fc8fa54904de08712975e95ce33466f",
+      "source_sha256": "fdf26517ba2acc3cb35e590e4f97ef2b8a9b5633efc70ea53cab80928f0de683"
+    },
+    {
+      "input_rows": 28541,
+      "path": "runs/wave-005/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 12,
+      "retained": 28529,
+      "sha256": "24db094e5754ce15fb141379eabe26196bba67d898e98a5fd8186b759f411d15",
+      "source_sha256": "7a45c2c127de94264c472ac70d73bc9e86e0a978b14a96736fdde7d9c7c03d11"
+    },
+    {
+      "input_rows": 10096,
+      "path": "runs/wave-005/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 71,
+      "retained": 10025,
+      "sha256": "e8968ad32f45b4a96cf8d178ebc132cc9e8d0828097398e205cad1bf5e5a3d2d",
+      "source_sha256": "73c5f0cf526b3e968e89244afebf8e448b44eb045da231f0d774d2f29cc0b9f9"
+    },
+    {
+      "input_rows": 15452,
+      "path": "runs/wave-005/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 15452,
+      "sha256": "1a3a906f577846227efdc20bf5128e0fded8d981e3a7584ebf6b7ddae41d06f5",
+      "source_sha256": "1a3a906f577846227efdc20bf5128e0fded8d981e3a7584ebf6b7ddae41d06f5"
+    },
+    {
+      "input_rows": 181,
+      "path": "runs/wave-005/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 1,
+      "retained": 180,
+      "sha256": "2fe5267734d9a79ae559ed07d4339af750718a690bc53d067126753615016296",
+      "source_sha256": "d2a18fd5cdcd630a4e2a92a9cbd2557aca7ef63f4015318cad887e15aeef65df"
+    },
+    {
+      "input_rows": 514,
+      "path": "runs/wave-005/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 514,
+      "sha256": "4792967af1ef3d42bde5d0a3fc1b74a7b4050201846836c051eed927aca801c7",
+      "source_sha256": "4792967af1ef3d42bde5d0a3fc1b74a7b4050201846836c051eed927aca801c7"
+    },
+    {
+      "input_rows": 112,
+      "path": "runs/wave-005/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 3,
+      "retained": 109,
+      "sha256": "882c3e57532fb0d9444bc41250da1dd7ebf1c1da9222dc5382b5c1eff4e43ea7",
+      "source_sha256": "988b4411ec86b18153537263ab286e3e745e54e56f0645027322f3b509454f50"
+    },
+    {
+      "input_rows": 120,
+      "path": "runs/wave-005/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 120,
+      "sha256": "0443cff0e3da0d924342524b00a05a0ce5919f8c23ec07c8212b1ffc9fd506a9",
+      "source_sha256": "0443cff0e3da0d924342524b00a05a0ce5919f8c23ec07c8212b1ffc9fd506a9"
+    },
+    {
+      "input_rows": 16605,
+      "path": "runs/wave-006/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 125,
+      "retained": 16480,
+      "sha256": "74e73aea489d4f6cf88d7aedf1a7c7c4806dfd8f5d9e2148b1bd700e84fc68f9",
+      "source_sha256": "92754ae9da043b54f84870f0eb48813ffbc63b427f1912ace52a01975c33621f"
+    },
+    {
+      "input_rows": 27719,
+      "path": "runs/wave-006/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 27719,
+      "sha256": "11d1f2eccf2710b68f19a7ddfc1f83b1713de7457646e45791e0e9186799a681",
+      "source_sha256": "11d1f2eccf2710b68f19a7ddfc1f83b1713de7457646e45791e0e9186799a681"
+    },
+    {
+      "input_rows": 10253,
+      "path": "runs/wave-006/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 9,
+      "retained": 10244,
+      "sha256": "bee3dec3611ac555751782156a139f8d8b26a642bca24b60c583de4b626f860d",
+      "source_sha256": "ba5dd46da8995baa863adbd836c9f34a21662ddae64a7edfb17eb34274d97c54"
+    },
+    {
+      "input_rows": 15515,
+      "path": "runs/wave-006/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 6,
+      "retained": 15509,
+      "sha256": "1d2d999d6f70c6851b3604e7b638ef2d021c43a0a25119ce67eda4820b878b45",
+      "source_sha256": "03aeadc276a53edc63e841a4364c589b83c30ba66a01505ced518c069e1c53ed"
+    },
+    {
+      "input_rows": 193,
+      "path": "runs/wave-006/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 193,
+      "sha256": "be374687ab13699285ee6b499c91b63b83293455761529ff3a2ea4e9b3f6a86f",
+      "source_sha256": "be374687ab13699285ee6b499c91b63b83293455761529ff3a2ea4e9b3f6a86f"
+    },
+    {
+      "input_rows": 302,
+      "path": "runs/wave-006/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 302,
+      "sha256": "f99282a6aecaac811dd7ad15cd5477cef3d282cd4460e721861a8432b5de6b09",
+      "source_sha256": "f99282a6aecaac811dd7ad15cd5477cef3d282cd4460e721861a8432b5de6b09"
+    },
+    {
+      "input_rows": 127,
+      "path": "runs/wave-006/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 127,
+      "sha256": "a44569ba079e857721ebb56380fb758e96df5fb9d692fbc18d4bac5289873303",
+      "source_sha256": "a44569ba079e857721ebb56380fb758e96df5fb9d692fbc18d4bac5289873303"
+    },
+    {
+      "input_rows": 107,
+      "path": "runs/wave-006/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 107,
+      "sha256": "f9800461910c8210084acc0225bf97ea72a63d1aef3860acddb1856bb66bca90",
+      "source_sha256": "f9800461910c8210084acc0225bf97ea72a63d1aef3860acddb1856bb66bca90"
+    },
+    {
+      "input_rows": 18499,
+      "path": "runs/wave-007/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 150,
+      "retained": 18349,
+      "sha256": "3852a0d3add22331c8a2fe627130db54caa809da83784de578535b432cb3d6cd",
+      "source_sha256": "d457ad8d3c3bd34cd23fef255564851ae479966c2c02d1b889220632e7c17a51"
+    },
+    {
+      "input_rows": 26721,
+      "path": "runs/wave-007/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 26720,
+      "sha256": "7fafb37a373d15d79b948cf9dff08211b481788d036f2bd04e0b37eb105fec61",
+      "source_sha256": "684baa35f76a7f699793622359a17eaa484bb91ed89d6929256ffb35667495e9"
+    },
+    {
+      "input_rows": 9038,
+      "path": "runs/wave-007/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 127,
+      "retained": 8911,
+      "sha256": "ec1da6b240fdf13d34b8e19d6dd65de088bf4e59a92b6a0dd4f6cdc71a76f92b",
+      "source_sha256": "fbc27b682d105918b0df0aff99874054a21f79aa292401e0b98582d869acf45b"
+    },
+    {
+      "input_rows": 15114,
+      "path": "runs/wave-007/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 15114,
+      "sha256": "03f4fa0fc52422c7dd22a45f4e449ec3eb1fc5aac2e0ab258ff396aef6a651c8",
+      "source_sha256": "03f4fa0fc52422c7dd22a45f4e449ec3eb1fc5aac2e0ab258ff396aef6a651c8"
+    },
+    {
+      "input_rows": 86,
+      "path": "runs/wave-007/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 86,
+      "sha256": "db22ad01b31c9debd74767561333d5a4accf78dae287e31e13e8bfb917b20e36",
+      "source_sha256": "db22ad01b31c9debd74767561333d5a4accf78dae287e31e13e8bfb917b20e36"
+    },
+    {
+      "input_rows": 431,
+      "path": "runs/wave-007/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 431,
+      "sha256": "48561be993a0dfae69c4155fd7aa3ee6b10bbd342858edb42a461021422817e6",
+      "source_sha256": "48561be993a0dfae69c4155fd7aa3ee6b10bbd342858edb42a461021422817e6"
+    },
+    {
+      "input_rows": 100,
+      "path": "runs/wave-007/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 100,
+      "sha256": "bf71901d5687bd2376d0afccc7a4ff33fde66eccd03e6e764a04184aacb45c22",
+      "source_sha256": "bf71901d5687bd2376d0afccc7a4ff33fde66eccd03e6e764a04184aacb45c22"
+    },
+    {
+      "input_rows": 205,
+      "path": "runs/wave-007/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 205,
+      "sha256": "5d9683e50e3d2a359feea59d2807b98dacc235b97c96b0d4914484260f56e104",
+      "source_sha256": "5d9683e50e3d2a359feea59d2807b98dacc235b97c96b0d4914484260f56e104"
+    },
+    {
+      "input_rows": 19118,
+      "path": "runs/wave-100/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 172,
+      "retained": 18946,
+      "sha256": "a792d8e3a05b6b5474840b3db7adb010fcd8b33ca101726b3cdc98b028bbbc37",
+      "source_sha256": "498c86199e660c9bf04ca6cd3005709462a6be25f3687e754f5b4356c2e9a98f"
+    },
+    {
+      "input_rows": 31234,
+      "path": "runs/wave-100/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 31233,
+      "sha256": "e718d9cd8285a4df6f0b6ebb19688a16925f1ddc627f8154b8d17be1346ba496",
+      "source_sha256": "12ac4529d8d5bd1f133e1f039a8bd23a0c3bd5ea0b3556430bf1ad4fc310d826"
+    },
+    {
+      "input_rows": 9836,
+      "path": "runs/wave-100/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 19,
+      "retained": 9817,
+      "sha256": "50290162db3f360474d906c0533027beec88cb9724865742a2849fed2c387061",
+      "source_sha256": "73f52bdad35323713819aeb3dd744cee1c97798fd881f1e2549a3a89cb694824"
+    },
+    {
+      "input_rows": 17532,
+      "path": "runs/wave-100/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 17532,
+      "sha256": "9a3fecd51076b91c7be68810db2071f74aa67a67e98a6a2464900b0b0e8fcdd4",
+      "source_sha256": "9a3fecd51076b91c7be68810db2071f74aa67a67e98a6a2464900b0b0e8fcdd4"
+    },
+    {
+      "input_rows": 252,
+      "path": "runs/wave-100/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 252,
+      "sha256": "1262208cb55c9420da7c5e4f7aa32a8489c603a7a324cba945134c68117271c4",
+      "source_sha256": "1262208cb55c9420da7c5e4f7aa32a8489c603a7a324cba945134c68117271c4"
+    },
+    {
+      "input_rows": 301,
+      "path": "runs/wave-100/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 301,
+      "sha256": "0f1e6895f69d66e92a247622c76049fce5ce50c2df6bb01762fcf44602ee6db4",
+      "source_sha256": "0f1e6895f69d66e92a247622c76049fce5ce50c2df6bb01762fcf44602ee6db4"
+    },
+    {
+      "input_rows": 563,
+      "path": "runs/wave-100/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 16,
+      "retained": 547,
+      "sha256": "11e2ed85817306d567f7c3f2539a53708034ddb65713fce790b5c0dd98ecf31c",
+      "source_sha256": "26c7ce60147c5de8264e052dba8fb17a1531a32a6b1376cadb1149b0eb875f1c"
+    },
+    {
+      "input_rows": 520,
+      "path": "runs/wave-100/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 520,
+      "sha256": "0a7b9220a0243f7847e87a6923189a15f7af365a462b88619547b5ef719841c5",
+      "source_sha256": "0a7b9220a0243f7847e87a6923189a15f7af365a462b88619547b5ef719841c5"
+    },
+    {
+      "input_rows": 18486,
+      "path": "runs/wave-101/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 26,
+      "retained": 18460,
+      "sha256": "31a0b7c5d1cbf152807a2c1c8868c8294e947ae186b61cf57ba786852b968e72",
+      "source_sha256": "4c7742d0dc3bde3a8917011e285acc4a302ea67dac536f08fa59e909012382b1"
+    },
+    {
+      "input_rows": 30080,
+      "path": "runs/wave-101/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 3,
+      "retained": 30077,
+      "sha256": "c18544c7b95215954d68ecb26652a5d63bc5bdcbb94689f8c65d79cc1dcf0f94",
+      "source_sha256": "58afd4d671184b39fdc082e30a429232ea9cb8783b7e64307ec48768c2f16c50"
+    },
+    {
+      "input_rows": 10614,
+      "path": "runs/wave-101/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 20,
+      "retained": 10594,
+      "sha256": "062618f991dfbba2817b41feaf3f823ae6e8c26a3293f66e3ab9d2667bcbcde2",
+      "source_sha256": "4d053b3b64268512f1cc453c600f56cd76c09ca1a18cec7816cc8895fc57e529"
+    },
+    {
+      "input_rows": 17699,
+      "path": "runs/wave-101/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 3,
+      "retained": 17696,
+      "sha256": "3393fd0929abb537f4016dfb76c691fd50e6f98d4e8238958e73af86104a6e18",
+      "source_sha256": "578ae98bb91c9767c51dd43807eaba83e408b730a54cc4e2f7a664e7648e6ede"
+    },
+    {
+      "input_rows": 275,
+      "path": "runs/wave-101/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 275,
+      "sha256": "76e19697f3207151bc224ccec8b2631be35087e4f2bf90beccb58b13ed6743e2",
+      "source_sha256": "76e19697f3207151bc224ccec8b2631be35087e4f2bf90beccb58b13ed6743e2"
+    },
+    {
+      "input_rows": 244,
+      "path": "runs/wave-101/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 244,
+      "sha256": "0ea1ae793fcec9b4d7533a12f9b2c34253b5740a298f9681c6665dab5be926a2",
+      "source_sha256": "0ea1ae793fcec9b4d7533a12f9b2c34253b5740a298f9681c6665dab5be926a2"
+    },
+    {
+      "input_rows": 43,
+      "path": "runs/wave-101/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 43,
+      "sha256": "72db634b7b583e5d05ce754de41cc51b81a54ff70f81dcf0f909ca4e1ac96a52",
+      "source_sha256": "72db634b7b583e5d05ce754de41cc51b81a54ff70f81dcf0f909ca4e1ac96a52"
+    },
+    {
+      "input_rows": 181,
+      "path": "runs/wave-101/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 181,
+      "sha256": "1030047e8ce9f110cff4f9e73ec94cba0f6650f13d7093cfa45dfa90d8684f9a",
+      "source_sha256": "1030047e8ce9f110cff4f9e73ec94cba0f6650f13d7093cfa45dfa90d8684f9a"
+    },
+    {
+      "input_rows": 19241,
+      "path": "runs/wave-102/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 40,
+      "retained": 19201,
+      "sha256": "b6e2b0970fdde2e08d925861a8f37c7980e78eb7a50c09a652e0b20d69d29501",
+      "source_sha256": "d0a3b2122e8d5ca2d929dd798ad0cf06349918702432ad693315aa79d9dcd1a8"
+    },
+    {
+      "input_rows": 29780,
+      "path": "runs/wave-102/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 7,
+      "retained": 29773,
+      "sha256": "b713cda99f6c2931693b5ebeacb26dc33062484a25946564925c2f63c010ea86",
+      "source_sha256": "ecfb804c95691adfa75cb3efb9d6ccb61b71312eb6ac63ecbbd7b6a44aa4847d"
+    },
+    {
+      "input_rows": 11695,
+      "path": "runs/wave-102/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 127,
+      "retained": 11568,
+      "sha256": "9ae6c5c9a68fa84f4378f65d189d96105907867ae0154a7647932eee5502214c",
+      "source_sha256": "41c284d37d676ce53205daa885aca2067efe4b59c1a25bd71522a1518641c2b2"
+    },
+    {
+      "input_rows": 17211,
+      "path": "runs/wave-102/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 17211,
+      "sha256": "af6fb1d451cd2995cd075f61992c6d027e2036492c6e5ffe8f3845dca919378d",
+      "source_sha256": "af6fb1d451cd2995cd075f61992c6d027e2036492c6e5ffe8f3845dca919378d"
+    },
+    {
+      "input_rows": 168,
+      "path": "runs/wave-102/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 168,
+      "sha256": "4b39668b18361e83c1faebb30aa3b601c630b404b1e380d1dde4a321060520b3",
+      "source_sha256": "4b39668b18361e83c1faebb30aa3b601c630b404b1e380d1dde4a321060520b3"
+    },
+    {
+      "input_rows": 443,
+      "path": "runs/wave-102/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 443,
+      "sha256": "6dc02c48d593dd8559ce2c1af416db3acc3e9ea12a493a7d81437235e5a068af",
+      "source_sha256": "6dc02c48d593dd8559ce2c1af416db3acc3e9ea12a493a7d81437235e5a068af"
+    },
+    {
+      "input_rows": 3,
+      "path": "runs/wave-102/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 3,
+      "sha256": "a4ad28e732aef5932280cee569c2ff4b6eb65cb7e5faae7cc3d4ff3db7842416",
+      "source_sha256": "a4ad28e732aef5932280cee569c2ff4b6eb65cb7e5faae7cc3d4ff3db7842416"
+    },
+    {
+      "input_rows": 232,
+      "path": "runs/wave-102/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 232,
+      "sha256": "464008aa708def6ddeafcbdaff3da27ce00e91cb2525d2a23e15e8b1ab7c6be4",
+      "source_sha256": "464008aa708def6ddeafcbdaff3da27ce00e91cb2525d2a23e15e8b1ab7c6be4"
+    },
+    {
+      "input_rows": 21543,
+      "path": "runs/wave-103/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 162,
+      "retained": 21381,
+      "sha256": "3d18f927c60e3014907d366d68d40144f3e4b6971d51a51601302d38c66a96ec",
+      "source_sha256": "9547835725bbe5327ccb7c7c10a36bc27a24b29aca9818366fabc8998eefa3cf"
+    },
+    {
+      "input_rows": 29764,
+      "path": "runs/wave-103/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 29763,
+      "sha256": "712ba6710f9e926ab12ea557d1e383187cc900f44e1cef9ac6d77ea8b4602fe0",
+      "source_sha256": "720f184a3b497aed1e23a88443df3d9831e55baf3577b7d60dd21a5aa23dc0d4"
+    },
+    {
+      "input_rows": 11644,
+      "path": "runs/wave-103/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 95,
+      "retained": 11549,
+      "sha256": "418220f9b304a18f1d3f8f45bcbf11c31f491361961665a0bbffeea4c7660d23",
+      "source_sha256": "767a84bf82f203f002ad6944613f8489153092be6541ebf6407fb3a0f465bb69"
+    },
+    {
+      "input_rows": 16929,
+      "path": "runs/wave-103/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 1,
+      "retained": 16928,
+      "sha256": "b08a16848c46d61257f751e064cd5f908d2b60486b1026a5ca5b64f8f84a34af",
+      "source_sha256": "30ed8a14176e1d9e0b9a969a4d03336b68155c65a0d23d95155432d0d0095123"
+    },
+    {
+      "input_rows": 274,
+      "path": "runs/wave-103/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 2,
+      "retained": 272,
+      "sha256": "ab3d70fd7c8086f4e5e40efbba3c22a72cfc6288195be645304f3fda6176864a",
+      "source_sha256": "b7bdc54fff3374880c4e5f385d6fed80412169e2c7f60b9936e35b256545d785"
+    },
+    {
+      "input_rows": 183,
+      "path": "runs/wave-103/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 183,
+      "sha256": "3988eb55b94ca78850075fcedea74564e52f1ce311ea5e79913e3400965abf94",
+      "source_sha256": "3988eb55b94ca78850075fcedea74564e52f1ce311ea5e79913e3400965abf94"
+    },
+    {
+      "input_rows": 73,
+      "path": "runs/wave-103/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 73,
+      "sha256": "e1e05487b261d36fb8dfc6fc3caea7fdc161c16d08c70610d3413ef7952856d7",
+      "source_sha256": "e1e05487b261d36fb8dfc6fc3caea7fdc161c16d08c70610d3413ef7952856d7"
+    },
+    {
+      "input_rows": 316,
+      "path": "runs/wave-103/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 316,
+      "sha256": "15cdfed06072ada864866040ac4319d18f8d2cad02a439a3db3a0a206c9b701b",
+      "source_sha256": "15cdfed06072ada864866040ac4319d18f8d2cad02a439a3db3a0a206c9b701b"
+    },
+    {
+      "input_rows": 20631,
+      "path": "runs/wave-105/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 123,
+      "retained": 20508,
+      "sha256": "3cb878edc26ea7ac8c7b44219e6bb6741d5b9d92a8be1f5ac1967a7604371b4a",
+      "source_sha256": "4f7310b231803ee5d45302ba58d5cb5e68f06a81beb9d413512c30a2340b59a3"
+    },
+    {
+      "input_rows": 30193,
+      "path": "runs/wave-105/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 2,
+      "retained": 30191,
+      "sha256": "fd126438315df269c3e56afc82c9648dda2faa87c67ddf01174a74a47e55d88b",
+      "source_sha256": "5d5abe381aaed8389ca28ae743997a99a430249c382f5df2e2960bdf20abdbd5"
+    },
+    {
+      "input_rows": 11767,
+      "path": "runs/wave-105/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 102,
+      "retained": 11665,
+      "sha256": "9b2704352295db46e2bb3db378d9eb078b543bc34ee295499bfad16e4ed63a05",
+      "source_sha256": "8687ab8ce16d343d1583ec49d431b7c73fc5b051e2ad9bf27676d007b4a12b43"
+    },
+    {
+      "input_rows": 17933,
+      "path": "runs/wave-105/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 1,
+      "retained": 17932,
+      "sha256": "bdab1abe4c3693fd2eec515272705a319c14ea146679d92505814447a9c21495",
+      "source_sha256": "3ff05a1b3f950d2c59d842b4935e6bfc09e425928cd3dd16679d817f25763a0d"
+    },
+    {
+      "input_rows": 176,
+      "path": "runs/wave-105/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 176,
+      "sha256": "50e70e86f0d8175a322b86c5a9ec448e4af31c5837865c8aaea749364f620834",
+      "source_sha256": "50e70e86f0d8175a322b86c5a9ec448e4af31c5837865c8aaea749364f620834"
+    },
+    {
+      "input_rows": 233,
+      "path": "runs/wave-105/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 233,
+      "sha256": "8ccecca0f519061eb48fc438fc86bb43e1e77c982da875e765478772a2dfed45",
+      "source_sha256": "8ccecca0f519061eb48fc438fc86bb43e1e77c982da875e765478772a2dfed45"
+    },
+    {
+      "input_rows": 89,
+      "path": "runs/wave-105/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 89,
+      "sha256": "ef30a0e470bdc627e11894d20f5759e6020ea0de405b6780990ec31e6c3442f3",
+      "source_sha256": "ef30a0e470bdc627e11894d20f5759e6020ea0de405b6780990ec31e6c3442f3"
+    },
+    {
+      "input_rows": 83,
+      "path": "runs/wave-105/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 83,
+      "sha256": "f811c6215cedb9f885449a1b86c01531a467c3cbb806319e46cb0c95d63535f4",
+      "source_sha256": "f811c6215cedb9f885449a1b86c01531a467c3cbb806319e46cb0c95d63535f4"
+    },
+    {
+      "input_rows": 18763,
+      "path": "runs/wave-106/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 131,
+      "retained": 18632,
+      "sha256": "b2d1e8dc979c7e1578270756b1411876c6881fd12df746b81cf3718b8dbf9679",
+      "source_sha256": "ebe27768a900c3391fc37359dad353d03e0ef8744483e8cd5eac4e7fb154fefa"
+    },
+    {
+      "input_rows": 30643,
+      "path": "runs/wave-106/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 5,
+      "retained": 30638,
+      "sha256": "141bf0974aa80821dad3daf9d31ce289dffed36f0e7a1abd7c264d53a27f906c",
+      "source_sha256": "00035d6d4466b13266feb3c6af39b2da4a6e9147d9d0f3bb4fe151b493d597f8"
+    },
+    {
+      "input_rows": 10078,
+      "path": "runs/wave-106/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 61,
+      "retained": 10017,
+      "sha256": "549fc969453adc5975e5dde88f74a79d6823bfcf0729bf9f35e7bd56715f4bf4",
+      "source_sha256": "0697a523671d2df2ebbde55caec29e38330ff491cd072e99a851df319c22a390"
+    },
+    {
+      "input_rows": 17825,
+      "path": "runs/wave-106/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 2,
+      "retained": 17823,
+      "sha256": "12068ff39594c9c788b0d72f2a5842e164c97a69b41d8acda4fc3ba3842dfe60",
+      "source_sha256": "2a2c0e594f454a4651054e3b6af603c6c324acd78defbfe26ba8d553727f3a88"
+    },
+    {
+      "input_rows": 148,
+      "path": "runs/wave-106/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 148,
+      "sha256": "c9faff638a167b9a472bea9763a6065e2502085284d2fa220217c000aa0879fb",
+      "source_sha256": "c9faff638a167b9a472bea9763a6065e2502085284d2fa220217c000aa0879fb"
+    },
+    {
+      "input_rows": 198,
+      "path": "runs/wave-106/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 198,
+      "sha256": "63988f91f563db756f27f0faff18f612f912e7edf73e40c745ce3534f7e1ee44",
+      "source_sha256": "63988f91f563db756f27f0faff18f612f912e7edf73e40c745ce3534f7e1ee44"
+    },
+    {
+      "input_rows": 66,
+      "path": "runs/wave-106/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 66,
+      "sha256": "b444d62798e980dfb842c38c8ea37761040dc9bf1759641706faa300e2b964d7",
+      "source_sha256": "b444d62798e980dfb842c38c8ea37761040dc9bf1759641706faa300e2b964d7"
+    },
+    {
+      "input_rows": 332,
+      "path": "runs/wave-106/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 332,
+      "sha256": "060faa72bfb47eafb0bf6357d06fa8966332c9d0b7cadeb30260514b4c4bedc0",
+      "source_sha256": "060faa72bfb47eafb0bf6357d06fa8966332c9d0b7cadeb30260514b4c4bedc0"
+    },
+    {
+      "input_rows": 18587,
+      "path": "runs/wave-108/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 69,
+      "retained": 18518,
+      "sha256": "e0a64fddd3fd8988c709a1bd758535f536d8bd2a957502910e962c4bafff12af",
+      "source_sha256": "04bf78ee7a3b092664de5bba83e8f3e279ae8e84a822c880e6a7f2d2d9d23aae"
+    },
+    {
+      "input_rows": 29230,
+      "path": "runs/wave-108/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 29230,
+      "sha256": "350b02b5162b4f07ff5875bfa8cbac8b0175d352f422931b397ff2afc6f19ba8",
+      "source_sha256": "350b02b5162b4f07ff5875bfa8cbac8b0175d352f422931b397ff2afc6f19ba8"
+    },
+    {
+      "input_rows": 10397,
+      "path": "runs/wave-108/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 21,
+      "retained": 10376,
+      "sha256": "6741e58fe1e84327e8b18a3791cc83e2bf432f1bdd4ac111ac9c06d66d379c05",
+      "source_sha256": "6e8f8ccf2d0cb21ffda2414adbe56b8e461535643b89bf9d2bd1bf81fea49c4b"
+    },
+    {
+      "input_rows": 17124,
+      "path": "runs/wave-108/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 3,
+      "retained": 17121,
+      "sha256": "9005ad414737b3818537b3c417e0afc644e9f67292b6ab5d854f1c8217d25f56",
+      "source_sha256": "cec3a7a59456bd411db284307a3f74f0db970f896784d419096bdce12f431610"
+    },
+    {
+      "input_rows": 194,
+      "path": "runs/wave-108/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 194,
+      "sha256": "541586d2be328f6e3d5ac6f32adf9add29eac38a4051ac422fdab488a5d3d878",
+      "source_sha256": "541586d2be328f6e3d5ac6f32adf9add29eac38a4051ac422fdab488a5d3d878"
+    },
+    {
+      "input_rows": 438,
+      "path": "runs/wave-108/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 438,
+      "sha256": "26940ecbdb011835a8aab48695353dfbecb56b528a6357fc58909e993e9d35de",
+      "source_sha256": "26940ecbdb011835a8aab48695353dfbecb56b528a6357fc58909e993e9d35de"
+    },
+    {
+      "input_rows": 256,
+      "path": "runs/wave-108/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 256,
+      "sha256": "f420b9d37e18681c304d61f4a6b47df5e62a6ef9e2d8231babeb3cc87562e115",
+      "source_sha256": "f420b9d37e18681c304d61f4a6b47df5e62a6ef9e2d8231babeb3cc87562e115"
+    },
+    {
+      "input_rows": 490,
+      "path": "runs/wave-108/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 490,
+      "sha256": "464062a3e5e66416a46dd078ce3cba0082d1d43478c5c415ce744f8e73f16de7",
+      "source_sha256": "464062a3e5e66416a46dd078ce3cba0082d1d43478c5c415ce744f8e73f16de7"
+    },
+    {
+      "input_rows": 19056,
+      "path": "runs/wave-109/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 82,
+      "retained": 18974,
+      "sha256": "28e0db333269c74eb91888edbf5f4dd71a6748d490fd3f028686c74c3ce14f12",
+      "source_sha256": "98d1f28fe28f6af87251a270271a1fca5434ef3fe673ffbacee4ebc609b8712d"
+    },
+    {
+      "input_rows": 31354,
+      "path": "runs/wave-109/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 7,
+      "retained": 31347,
+      "sha256": "960cc07bd2e93d04e4d1555cc1d7439a40cb0be88b74212b90b40525152c6aea",
+      "source_sha256": "9d231cb0a1e4458c2439a78b26ec8862a326a9a5d76dd50b5f14555b246bb603"
+    },
+    {
+      "input_rows": 10489,
+      "path": "runs/wave-109/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 46,
+      "retained": 10443,
+      "sha256": "1991591f141e07c62822b163064419c008f702e3fe56e269724dcd37883ae9ad",
+      "source_sha256": "7b1910629aa1f276ddc51e9a35d049ad0192b562e4ba49b0c6d6e53c5e73451c"
+    },
+    {
+      "input_rows": 17386,
+      "path": "runs/wave-109/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 17386,
+      "sha256": "ca7f203b4f142caae0a15995947b2be3c6c3e28ff7f36150d90a84c2f979cc6e",
+      "source_sha256": "ca7f203b4f142caae0a15995947b2be3c6c3e28ff7f36150d90a84c2f979cc6e"
+    },
+    {
+      "input_rows": 129,
+      "path": "runs/wave-109/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 129,
+      "sha256": "3f2e49b98e90b3e01d91b5a31765c0ad606b7cf0104de737a8454d1e04466ff3",
+      "source_sha256": "3f2e49b98e90b3e01d91b5a31765c0ad606b7cf0104de737a8454d1e04466ff3"
+    },
+    {
+      "input_rows": 448,
+      "path": "runs/wave-109/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 448,
+      "sha256": "f9889bd30458a01eed54b244169508c0af98cd4b6aaecfe44f2d7ef0ea4acb72",
+      "source_sha256": "f9889bd30458a01eed54b244169508c0af98cd4b6aaecfe44f2d7ef0ea4acb72"
+    },
+    {
+      "input_rows": 82,
+      "path": "runs/wave-109/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 82,
+      "sha256": "0fd6bf2bdaecbadf098457fa32d7f4c372e35d8b3dcc18485813a46ff9ff97ed",
+      "source_sha256": "0fd6bf2bdaecbadf098457fa32d7f4c372e35d8b3dcc18485813a46ff9ff97ed"
+    },
+    {
+      "input_rows": 186,
+      "path": "runs/wave-109/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 186,
+      "sha256": "2c2022310356ce517c81016f77e1376ca442f1c17ecd98c7f490b637058d4a7d",
+      "source_sha256": "2c2022310356ce517c81016f77e1376ca442f1c17ecd98c7f490b637058d4a7d"
+    },
+    {
+      "input_rows": 18373,
+      "path": "runs/wave-110/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 105,
+      "retained": 18268,
+      "sha256": "cc50f50f498d081b6a55d320f5e213f37be727c1f526d1ba564a59607e6e876c",
+      "source_sha256": "d7e0f3ea74d55f8b77c118f623c8f9d27bebfb3298f99566d05edcd0ca8bf7cd"
+    },
+    {
+      "input_rows": 30099,
+      "path": "runs/wave-110/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 2,
+      "retained": 30097,
+      "sha256": "1522fbef6f72194932efc5e85339dc4f55b4b887e2c319809c3eea1c5a6a89b2",
+      "source_sha256": "3a097e3cae6b8821f818e901bf75ab07bdbd72d626c917c31fd8de6d02785330"
+    },
+    {
+      "input_rows": 9822,
+      "path": "runs/wave-110/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 2,
+      "retained": 9820,
+      "sha256": "5ede77e3da5ff6b262ad71637d4f7e35ba3bd3ea2a2a7dfb97984f6d0c92e10b",
+      "source_sha256": "fc1b00c247ed309b11b6c76ca23fda19b1af28e398bb53f353903665daafdcc1"
+    },
+    {
+      "input_rows": 17404,
+      "path": "runs/wave-110/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 17404,
+      "sha256": "276a3e7c79482646cc495ff00ad8f7a654bbe785b8291fd0ec661a7cf5f9b0b4",
+      "source_sha256": "276a3e7c79482646cc495ff00ad8f7a654bbe785b8291fd0ec661a7cf5f9b0b4"
+    },
+    {
+      "input_rows": 198,
+      "path": "runs/wave-110/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 198,
+      "sha256": "29b9ab799a12db69317aff22f2a6d7b05d4f3cb34023ad07245eac9ff7f9c0dd",
+      "source_sha256": "29b9ab799a12db69317aff22f2a6d7b05d4f3cb34023ad07245eac9ff7f9c0dd"
+    },
+    {
+      "input_rows": 291,
+      "path": "runs/wave-110/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 291,
+      "sha256": "9995c2e883c42bbd71d3c939412861fda06ef038942acc3df1ce0054d11abc4c",
+      "source_sha256": "9995c2e883c42bbd71d3c939412861fda06ef038942acc3df1ce0054d11abc4c"
+    },
+    {
+      "input_rows": 130,
+      "path": "runs/wave-110/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 130,
+      "sha256": "df80c80da90ffd98d0268eaa6c073394bff08e75c45a78b7eed1d825822b27c4",
+      "source_sha256": "df80c80da90ffd98d0268eaa6c073394bff08e75c45a78b7eed1d825822b27c4"
+    },
+    {
+      "input_rows": 172,
+      "path": "runs/wave-110/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 172,
+      "sha256": "1ee5672f40ca30bcc8175f05a5849cd4c8cf4ed6ad00c207c4a3d9a719c05b0d",
+      "source_sha256": "1ee5672f40ca30bcc8175f05a5849cd4c8cf4ed6ad00c207c4a3d9a719c05b0d"
+    },
+    {
+      "input_rows": 19760,
+      "path": "runs/wave-111/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 354,
+      "retained": 19406,
+      "sha256": "e7d6a2552a45f4aebd9d771d796a058a7e1b1a1f3437986d37ee3ee276b5f926",
+      "source_sha256": "b98f9a84887a3669cc8dfdd4b6cb1af311f4fd881be72c74f3ce248a1cf90c2b"
+    },
+    {
+      "input_rows": 30180,
+      "path": "runs/wave-111/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 67,
+      "retained": 30113,
+      "sha256": "45ffe601d8fddcfaee15c49961731bfc5f061a6c015b4f8dbb82d70bc529e452",
+      "source_sha256": "0b5f76b59d060af039c051016f168bebc54677e4b13743c185e2a1e1ce28ac0f"
+    },
+    {
+      "input_rows": 10616,
+      "path": "runs/wave-111/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 28,
+      "retained": 10588,
+      "sha256": "be8d1c5c8c4f9ccd89837dd4af2b05bc1ef65e7fc5f8e9b7295f9afdac7e09e3",
+      "source_sha256": "fd4b751675be8cabf1c6b4e1557c572ba18f77a1fa2b620892530ac7e281878f"
+    },
+    {
+      "input_rows": 17660,
+      "path": "runs/wave-111/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 4,
+      "retained": 17656,
+      "sha256": "2d59ad2b79e880f3aa3b367a5e73e228ca3f7234bfc3dadf18a469268f5e70ff",
+      "source_sha256": "6b55289eed07a6d3fa5f7216cc9b7ba2cc64abf8d6b5090eb175d804c92ecf93"
+    },
+    {
+      "input_rows": 360,
+      "path": "runs/wave-111/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 4,
+      "retained": 356,
+      "sha256": "3c699b1df91566595c2fbd2be0f50afe44db366f1bc051c6e536a265a171a3a6",
+      "source_sha256": "d44bc537bb14669c2e014d45b9a85e05e9140b8de06a9e21a3afb142a041cc73"
+    },
+    {
+      "input_rows": 417,
+      "path": "runs/wave-111/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 417,
+      "sha256": "65b6a5246aa66bea0c5727e1363429e8d8dad410ea39358e2fb9655a18f49b64",
+      "source_sha256": "65b6a5246aa66bea0c5727e1363429e8d8dad410ea39358e2fb9655a18f49b64"
+    },
+    {
+      "input_rows": 27,
+      "path": "runs/wave-111/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 27,
+      "sha256": "d2a5d5a4b7280c52e78cee1fb6ed6e40a5111a4810ad28e1223404a4ef494268",
+      "source_sha256": "d2a5d5a4b7280c52e78cee1fb6ed6e40a5111a4810ad28e1223404a4ef494268"
+    },
+    {
+      "input_rows": 152,
+      "path": "runs/wave-111/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 152,
+      "sha256": "4872a5030c82a7e9d508500fc7f1dffdc7b5b110cc8f0f8132b4457db7bd061e",
+      "source_sha256": "4872a5030c82a7e9d508500fc7f1dffdc7b5b110cc8f0f8132b4457db7bd061e"
+    },
+    {
+      "input_rows": 19135,
+      "path": "runs/wave-112/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 140,
+      "retained": 18995,
+      "sha256": "8bf271e02b436c3f6e224c6f97c52a8fa00f91e0c62fd635bec7cf3b23fb6726",
+      "source_sha256": "ff1ee63f01d8360508d16cdcb68dd5b09b62e62aeabccd8fce60226cceab793f"
+    },
+    {
+      "input_rows": 31636,
+      "path": "runs/wave-112/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 31636,
+      "sha256": "659489175b786d142dfadd92b497d52c8f8f433f220b2c0b0373dfa64b2deaef",
+      "source_sha256": "659489175b786d142dfadd92b497d52c8f8f433f220b2c0b0373dfa64b2deaef"
+    },
+    {
+      "input_rows": 12107,
+      "path": "runs/wave-112/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 26,
+      "retained": 12081,
+      "sha256": "77b0e995ca2ce53ba87381fa78f235754bd1dcf5d712c20299c412e404718693",
+      "source_sha256": "c3b5dc66f489c6a2a6db4bc665219ccea630c5b23557ff3ab367f2c1868893ee"
+    },
+    {
+      "input_rows": 18089,
+      "path": "runs/wave-112/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 18089,
+      "sha256": "75ae567169ff09d0ceac9ef680992688b8b7603265e70ac0cf75624cf7c82d99",
+      "source_sha256": "75ae567169ff09d0ceac9ef680992688b8b7603265e70ac0cf75624cf7c82d99"
+    },
+    {
+      "input_rows": 130,
+      "path": "runs/wave-112/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 130,
+      "sha256": "c7d184e925d8c181b7f82ba62eabbc567965d2e620a228ccbd87eb8592842c4d",
+      "source_sha256": "c7d184e925d8c181b7f82ba62eabbc567965d2e620a228ccbd87eb8592842c4d"
+    },
+    {
+      "input_rows": 286,
+      "path": "runs/wave-112/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 286,
+      "sha256": "27d7445c6067b602884854548d175ad78bd3a0b55b1a09a4044956260d4a0659",
+      "source_sha256": "27d7445c6067b602884854548d175ad78bd3a0b55b1a09a4044956260d4a0659"
+    },
+    {
+      "input_…6589 tokens truncated…b0e873d006015d840dfca84075ea12c17d8cd8d58fe",
+      "source_sha256": "3e9315ed128339d163e43b0e873d006015d840dfca84075ea12c17d8cd8d58fe"
+    },
+    {
+      "input_rows": 11401,
+      "path": "runs/wave-127/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 68,
+      "retained": 11333,
+      "sha256": "108e7edc29c5aea052c95cd8e998c2c64411a2f28db40f6b474f5c092120aed4",
+      "source_sha256": "891dfd98028c7d836ab2046bbd0d99d831ab910209032dc1d079a372b9bc062c"
+    },
+    {
+      "input_rows": 17420,
+      "path": "runs/wave-127/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 17420,
+      "sha256": "8682cc7c16f1946bbb87619743c1e8aa83b415b39b039f5977d26647e07068f2",
+      "source_sha256": "8682cc7c16f1946bbb87619743c1e8aa83b415b39b039f5977d26647e07068f2"
+    },
+    {
+      "input_rows": 6493,
+      "path": "runs/wave-127/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 17,
+      "retained": 6476,
+      "sha256": "5d8c2ed840bf8ee0cbe940c95f74eca3cf304a217428de4f5391c0a7fc498c46",
+      "source_sha256": "109d1bbad5796361f06fc90c70ffaab0dace94137d74bd93d769d8e5bd50757e"
+    },
+    {
+      "input_rows": 10059,
+      "path": "runs/wave-127/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 10059,
+      "sha256": "9cf7620c5fbb7848a519076e9c17edc92687f272bb10600f2f3374858d1795a7",
+      "source_sha256": "9cf7620c5fbb7848a519076e9c17edc92687f272bb10600f2f3374858d1795a7"
+    },
+    {
+      "input_rows": 85,
+      "path": "runs/wave-127/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 85,
+      "sha256": "40ac5c5d510fea5d4bbe5349d0721a918a870b67882320dee3fed32cb32c0578",
+      "source_sha256": "40ac5c5d510fea5d4bbe5349d0721a918a870b67882320dee3fed32cb32c0578"
+    },
+    {
+      "input_rows": 127,
+      "path": "runs/wave-127/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 127,
+      "sha256": "2c074c796573a46cb49cd8fbe2b113f995b88f821cbb4eb89793e9ba1ccc6feb",
+      "source_sha256": "2c074c796573a46cb49cd8fbe2b113f995b88f821cbb4eb89793e9ba1ccc6feb"
+    },
+    {
+      "input_rows": 76,
+      "path": "runs/wave-127/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 76,
+      "sha256": "a507b82f871d85b55f70faf54fce2fabc17ef5b4128286a6e093a31853b79831",
+      "source_sha256": "a507b82f871d85b55f70faf54fce2fabc17ef5b4128286a6e093a31853b79831"
+    },
+    {
+      "input_rows": 217,
+      "path": "runs/wave-127/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 217,
+      "sha256": "dacfb3199e0f144ba7ddd2ccaec8e4cf214fe3faeb6daf0f4ea851f8cf2982f1",
+      "source_sha256": "dacfb3199e0f144ba7ddd2ccaec8e4cf214fe3faeb6daf0f4ea851f8cf2982f1"
+    },
+    {
+      "input_rows": 10646,
+      "path": "runs/wave-129/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 34,
+      "retained": 10612,
+      "sha256": "ee109323e16479cf47212d67ca647b4464805d86ef492532d4381764514c67be",
+      "source_sha256": "ffb1be6e57821e3b5921d436adb02469321f3b12f22389d72384dca81e88df87"
+    },
+    {
+      "input_rows": 17672,
+      "path": "runs/wave-129/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 17672,
+      "sha256": "ef09332ba8ad139c3a98dc0b3b54dba7fc981aebd81e0a59f8f4142249c59e2f",
+      "source_sha256": "ef09332ba8ad139c3a98dc0b3b54dba7fc981aebd81e0a59f8f4142249c59e2f"
+    },
+    {
+      "input_rows": 5387,
+      "path": "runs/wave-129/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 22,
+      "retained": 5365,
+      "sha256": "755d0bdfa739fac9f8005fe4910fc098d452ab64f2695b4db43c10cf93076b4f",
+      "source_sha256": "af91ebffffdf77a27bfaf6afb47f5cd89c0aba1fa68e08e54c5b5daa8d3f3327"
+    },
+    {
+      "input_rows": 10560,
+      "path": "runs/wave-129/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 5,
+      "retained": 10555,
+      "sha256": "d2888216174475fcef6502815a8d529ec8825c05d4639d917372e364211bf6c1",
+      "source_sha256": "19d2ca8466e8017f92867580a7f90be535699748992de470896b5700e9c477c9"
+    },
+    {
+      "input_rows": 198,
+      "path": "runs/wave-129/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 198,
+      "sha256": "4a5e1fec9dcda3711e451f12f9c33320eedd69fcb72947e3ac56373c421af309",
+      "source_sha256": "4a5e1fec9dcda3711e451f12f9c33320eedd69fcb72947e3ac56373c421af309"
+    },
+    {
+      "input_rows": 232,
+      "path": "runs/wave-129/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 232,
+      "sha256": "92a1cd6abfd624510b7f53022e5f1c07dba26a1a4a6e78df73e24961f32ffac5",
+      "source_sha256": "92a1cd6abfd624510b7f53022e5f1c07dba26a1a4a6e78df73e24961f32ffac5"
+    },
+    {
+      "input_rows": 4,
+      "path": "runs/wave-129/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 4,
+      "sha256": "1651a1c25a3757d55f3ccbc650a3ebe1ba94cc67152b8cff9dfbc3af82d17e4b",
+      "source_sha256": "1651a1c25a3757d55f3ccbc650a3ebe1ba94cc67152b8cff9dfbc3af82d17e4b"
+    },
+    {
+      "input_rows": 75,
+      "path": "runs/wave-129/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 75,
+      "sha256": "8bd1c8de2edc18f69d30a63c345af1c32ba95a895648b356299f0b8e9f803113",
+      "source_sha256": "8bd1c8de2edc18f69d30a63c345af1c32ba95a895648b356299f0b8e9f803113"
+    },
+    {
+      "input_rows": 10971,
+      "path": "runs/wave-130/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 55,
+      "retained": 10916,
+      "sha256": "d9a462e785861a71429f2044c978dca70aa5de77cc7be2e9d763f3a5472c3752",
+      "source_sha256": "1348b80a7644ee5ae9730e8f6a0d6b3573681a3203e3e7ecba71113c3ea8b150"
+    },
+    {
+      "input_rows": 17484,
+      "path": "runs/wave-130/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 17483,
+      "sha256": "dc8ffa908ee24ae671cae98ab3d69734da07a09e73839c09afdd671fea9b1208",
+      "source_sha256": "438fca6be7b4571af8a616a7191f3e6f3b08df9976b3f1a82add024bcf059ed3"
+    },
+    {
+      "input_rows": 5592,
+      "path": "runs/wave-130/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 15,
+      "retained": 5577,
+      "sha256": "ba002e2dbd59d748707149422b5706816df8cefb05f855b1bad94ed731944855",
+      "source_sha256": "38f3e81ff3405cbddb2a06e4c6976dce1c429f5a920b1b778c5fdaaf3d80d1f2"
+    },
+    {
+      "input_rows": 10031,
+      "path": "runs/wave-130/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 10031,
+      "sha256": "7528986c4a5304a0557b110de9ceb44c9ea5dcf425c7adb29563cecbd2499bda",
+      "source_sha256": "7528986c4a5304a0557b110de9ceb44c9ea5dcf425c7adb29563cecbd2499bda"
+    },
+    {
+      "input_rows": 121,
+      "path": "runs/wave-130/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 121,
+      "sha256": "cd5a365dde9d386077da8684871fdc2b20f0e29468a8f07b0ea1d4711851095a",
+      "source_sha256": "cd5a365dde9d386077da8684871fdc2b20f0e29468a8f07b0ea1d4711851095a"
+    },
+    {
+      "input_rows": 138,
+      "path": "runs/wave-130/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 138,
+      "sha256": "db6ff0a59b240b88ce4275147f82795afc98093e4a8f19dc9c76c09a2178909e",
+      "source_sha256": "db6ff0a59b240b88ce4275147f82795afc98093e4a8f19dc9c76c09a2178909e"
+    },
+    {
+      "input_rows": 73,
+      "path": "runs/wave-130/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 73,
+      "sha256": "c45821cc5d4efe696706261f6b677ff2ed4d9e798417e78ef84c8aabe0b4b330",
+      "source_sha256": "c45821cc5d4efe696706261f6b677ff2ed4d9e798417e78ef84c8aabe0b4b330"
+    },
+    {
+      "input_rows": 11461,
+      "path": "runs/wave-131/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 39,
+      "retained": 11422,
+      "sha256": "d822564ff642e4c00a40d8c3cec526561a2891a30b5397431a5761ad0aa75136",
+      "source_sha256": "b7d9403008d668424f1a74affa946aef5bab9a5ed2d0bb2be6de67efdc53b046"
+    },
+    {
+      "input_rows": 16782,
+      "path": "runs/wave-131/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 2,
+      "retained": 16780,
+      "sha256": "74584b92e9be55e9b701e8beb7b22dad7e0a2e61a359c912986fd8dd16d1e210",
+      "source_sha256": "b7cc10307775262cc2260dc6e6e584b0aa75fb3e669510445696bfd9aedd6022"
+    },
+    {
+      "input_rows": 5232,
+      "path": "runs/wave-131/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 2,
+      "retained": 5230,
+      "sha256": "093d8bc78bd1470f9fbbbfbe2b84924f65c296867d80bb64a24a5efada4af9bc",
+      "source_sha256": "3986b617915d35389afafc93b8ffb16b5d3a0f5397d5f3bca63863a41bfa1c8b"
+    },
+    {
+      "input_rows": 9949,
+      "path": "runs/wave-131/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 9949,
+      "sha256": "b86a8ecbc8349e85fb692771eab393604fb53937315acadf894f843bb8bb772b",
+      "source_sha256": "b86a8ecbc8349e85fb692771eab393604fb53937315acadf894f843bb8bb772b"
+    },
+    {
+      "input_rows": 214,
+      "path": "runs/wave-131/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 214,
+      "sha256": "19a3a8878cb7df3c2b0bf01b327d701370381827333f342623b2eaedbde8483e",
+      "source_sha256": "19a3a8878cb7df3c2b0bf01b327d701370381827333f342623b2eaedbde8483e"
+    },
+    {
+      "input_rows": 120,
+      "path": "runs/wave-131/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 120,
+      "sha256": "935bd5335c3ecaaaa59c196462bc08b12a726d93b579e90fe9d18bf221e137a9",
+      "source_sha256": "935bd5335c3ecaaaa59c196462bc08b12a726d93b579e90fe9d18bf221e137a9"
+    },
+    {
+      "input_rows": 139,
+      "path": "runs/wave-131/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 139,
+      "sha256": "694ffb2e36d49f41524165d1e943073830964f3727aeb73482151a7fd7a20b6c",
+      "source_sha256": "694ffb2e36d49f41524165d1e943073830964f3727aeb73482151a7fd7a20b6c"
+    },
+    {
+      "input_rows": 113,
+      "path": "runs/wave-131/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 113,
+      "sha256": "3a62117b4b2892460ff96f5ca7f423a733333e2d366cb253cc3cb3c3b2210e86",
+      "source_sha256": "3a62117b4b2892460ff96f5ca7f423a733333e2d366cb253cc3cb3c3b2210e86"
+    },
+    {
+      "input_rows": 10753,
+      "path": "runs/wave-133/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 33,
+      "retained": 10720,
+      "sha256": "263d2acf8ad13a996e0f6b463836e091b14daca00a690400590dd285bf5444b6",
+      "source_sha256": "f41b41b0d4b16016e948668ad5af487065aad9e7a9a335afff0e4b1d1f69e61c"
+    },
+    {
+      "input_rows": 16802,
+      "path": "runs/wave-133/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 16802,
+      "sha256": "e7dd2e2ec8ee6e7ae6a6683234002062018d158f406d774e601ed61f9bee7ab3",
+      "source_sha256": "e7dd2e2ec8ee6e7ae6a6683234002062018d158f406d774e601ed61f9bee7ab3"
+    },
+    {
+      "input_rows": 5348,
+      "path": "runs/wave-133/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 30,
+      "retained": 5318,
+      "sha256": "4e1ef168f93356b203717e03e8847e05d0cc01cdd6782958a7ec19f0f160d475",
+      "source_sha256": "4ac12ca06b3f0fded1f7a4a297f0df7db86d87abf95fec7b4a80e824b900a039"
+    },
+    {
+      "input_rows": 9944,
+      "path": "runs/wave-133/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 9944,
+      "sha256": "ed4cfd599b9e3c69ea4ad2b8d2adcbd709991bb56f4e8ef3aaf3c7d278fc8fb2",
+      "source_sha256": "ed4cfd599b9e3c69ea4ad2b8d2adcbd709991bb56f4e8ef3aaf3c7d278fc8fb2"
+    },
+    {
+      "input_rows": 308,
+      "path": "runs/wave-133/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 308,
+      "sha256": "f7051b86ddc45ff49f6e87c74e3b6ba3747f29b8ee1a7db4b1242bffc0c2300b",
+      "source_sha256": "f7051b86ddc45ff49f6e87c74e3b6ba3747f29b8ee1a7db4b1242bffc0c2300b"
+    },
+    {
+      "input_rows": 177,
+      "path": "runs/wave-133/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 177,
+      "sha256": "45ef00e626e4bdb84e1a2bad0ffddbf77abed8bc046f42fe0f7f1d8ba4add9bf",
+      "source_sha256": "45ef00e626e4bdb84e1a2bad0ffddbf77abed8bc046f42fe0f7f1d8ba4add9bf"
+    },
+    {
+      "input_rows": 27,
+      "path": "runs/wave-133/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 27,
+      "sha256": "4861d4c44860760e60d57e126fd7c5970297d0726fb56ad8ec9599ddc734b8c2",
+      "source_sha256": "4861d4c44860760e60d57e126fd7c5970297d0726fb56ad8ec9599ddc734b8c2"
+    },
+    {
+      "input_rows": 86,
+      "path": "runs/wave-133/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 86,
+      "sha256": "3604daecdeac15f50d5c451db64cf7e1c3b5fdbf848aded86ca40db807ca8c5a",
+      "source_sha256": "3604daecdeac15f50d5c451db64cf7e1c3b5fdbf848aded86ca40db807ca8c5a"
+    },
+    {
+      "input_rows": 11974,
+      "path": "runs/wave-134/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 35,
+      "retained": 11939,
+      "sha256": "c92072aa47fcd7b3abb462c55f80499952b9138f850b4f7f5428cdcfc42e7f95",
+      "source_sha256": "f3b77ec2e73ef167eccd27fe8f7c26af994a8d6527d74640721bcfe5246ee594"
+    },
+    {
+      "input_rows": 15397,
+      "path": "runs/wave-134/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 15397,
+      "sha256": "eaf83d0cf21cdfb7b306ba1bdb1147557a4d57f3d0c270e51ee5b9be7a4eea17",
+      "source_sha256": "eaf83d0cf21cdfb7b306ba1bdb1147557a4d57f3d0c270e51ee5b9be7a4eea17"
+    },
+    {
+      "input_rows": 5924,
+      "path": "runs/wave-134/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 7,
+      "retained": 5917,
+      "sha256": "73e8a5be4cc611b43e59482274760a7cbc38f9537b7db81ca7ee60b17bce5ae0",
+      "source_sha256": "219beb892a02c814e3e1a11f406fbc5d63552aeed754e8a37b082f21df9a0b13"
+    },
+    {
+      "input_rows": 9232,
+      "path": "runs/wave-134/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 9232,
+      "sha256": "6507f5fa1331d917d5a4dda1a850d2b2b9d5409dda49def51dc7c20b92d249b4",
+      "source_sha256": "6507f5fa1331d917d5a4dda1a850d2b2b9d5409dda49def51dc7c20b92d249b4"
+    },
+    {
+      "input_rows": 130,
+      "path": "runs/wave-134/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 130,
+      "sha256": "8f545b6050e3b12dee63ebcc46f2f33dfd4b5684c16c164bcf780d8ecfb77c36",
+      "source_sha256": "8f545b6050e3b12dee63ebcc46f2f33dfd4b5684c16c164bcf780d8ecfb77c36"
+    },
+    {
+      "input_rows": 195,
+      "path": "runs/wave-134/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 195,
+      "sha256": "e7b957a9128c67926b03818f751fb65a7e0baa330a5823d34e1225af3519c619",
+      "source_sha256": "e7b957a9128c67926b03818f751fb65a7e0baa330a5823d34e1225af3519c619"
+    },
+    {
+      "input_rows": 63,
+      "path": "runs/wave-134/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 63,
+      "sha256": "4a21c4e3e728bf872f780963cef5e42bfe8c23cd5a71a7e5f56f514f08049c78",
+      "source_sha256": "4a21c4e3e728bf872f780963cef5e42bfe8c23cd5a71a7e5f56f514f08049c78"
+    },
+    {
+      "input_rows": 152,
+      "path": "runs/wave-134/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 152,
+      "sha256": "1bebee6ea5c18343fd9dea651e92103df5a8676632a506a94594a666ee17042f",
+      "source_sha256": "1bebee6ea5c18343fd9dea651e92103df5a8676632a506a94594a666ee17042f"
+    },
+    {
+      "input_rows": 11514,
+      "path": "runs/wave-135/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 48,
+      "retained": 11466,
+      "sha256": "9b58da8f37c259b9e02a0fd69b5c9d874b37bbc1b5f626e49277d497bd21285e",
+      "source_sha256": "eea3c06682e3b47c0a602dd6e50f0bbb991672d33fa73b3b4e885728f3c1882b"
+    },
+    {
+      "input_rows": 17203,
+      "path": "runs/wave-135/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 17203,
+      "sha256": "50b6344ae354c0a6de12f7520c6e0406418572862f2fc04de8105589a10be6d3",
+      "source_sha256": "50b6344ae354c0a6de12f7520c6e0406418572862f2fc04de8105589a10be6d3"
+    },
+    {
+      "input_rows": 5628,
+      "path": "runs/wave-135/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 31,
+      "retained": 5597,
+      "sha256": "8e8be96eb604d6dee63c945bd7e15e366397cedb4b3f6ade5e2eb13e0721d6f2",
+      "source_sha256": "dba51667e2075ba7c99fcc86e83ce383b36df5dec351f0b02653a999d2ae17bd"
+    },
+    {
+      "input_rows": 10244,
+      "path": "runs/wave-135/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 10244,
+      "sha256": "997b0f4f8b637ba3862fd6101570d191fe4b2e2fde426f349398df0bdc2e8900",
+      "source_sha256": "997b0f4f8b637ba3862fd6101570d191fe4b2e2fde426f349398df0bdc2e8900"
+    },
+    {
+      "input_rows": 40,
+      "path": "runs/wave-135/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 40,
+      "sha256": "7c171821dccaab28d2b6ff223f066d9ce2eb1bb70322ece658f75d3af43e746a",
+      "source_sha256": "7c171821dccaab28d2b6ff223f066d9ce2eb1bb70322ece658f75d3af43e746a"
+    },
+    {
+      "input_rows": 115,
+      "path": "runs/wave-135/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 115,
+      "sha256": "8e76fdb6bfd4808f26c02d2ce9cc51d63c9d3f1a6d0eb790297623929c07fb0f",
+      "source_sha256": "8e76fdb6bfd4808f26c02d2ce9cc51d63c9d3f1a6d0eb790297623929c07fb0f"
+    },
+    {
+      "input_rows": 158,
+      "path": "runs/wave-135/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 158,
+      "sha256": "4767511274491f2460b19558507b4c492de12ac335afbaf44e187f1b35b63ec4",
+      "source_sha256": "4767511274491f2460b19558507b4c492de12ac335afbaf44e187f1b35b63ec4"
+    },
+    {
+      "input_rows": 66,
+      "path": "runs/wave-135/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 66,
+      "sha256": "465aa86f391259f12994c8a998128da797087cadbce0912c9be48ddb1f4e5821",
+      "source_sha256": "465aa86f391259f12994c8a998128da797087cadbce0912c9be48ddb1f4e5821"
+    },
+    {
+      "input_rows": 11682,
+      "path": "runs/wave-137/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 20,
+      "retained": 11662,
+      "sha256": "509aea7c36304bbec608122fd95314eef1472b26e8f009d6e3552e74f3dfcdb0",
+      "source_sha256": "22e8fb86efd8713fcf59ab2b9b08bba665048e2a083a378a5b4fbde6e1e0ddcb"
+    },
+    {
+      "input_rows": 18900,
+      "path": "runs/wave-137/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 18899,
+      "sha256": "2195c6a7da574c91cb9779541b95de3408ca7a80088b508a18e1990fc35d4d31",
+      "source_sha256": "677b5f795f3d3f08d56fe84a9582685bc1e8506f3cbc127f88eea4d63b6b3023"
+    },
+    {
+      "input_rows": 5773,
+      "path": "runs/wave-137/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 36,
+      "retained": 5737,
+      "sha256": "af839f9c285e90189afb75a1995261cc66304c573e1903e9c23afba8b4c33483",
+      "source_sha256": "fd30d8d696e40aad52359a56a755418586746c04767a62da06fac005d48adc91"
+    },
+    {
+      "input_rows": 10816,
+      "path": "runs/wave-137/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 10816,
+      "sha256": "b7c3d813d58b1d6602e284997fd012996a514151013375d42562522642a8cfbf",
+      "source_sha256": "b7c3d813d58b1d6602e284997fd012996a514151013375d42562522642a8cfbf"
+    },
+    {
+      "input_rows": 28,
+      "path": "runs/wave-137/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 28,
+      "sha256": "94d44472ed26d47161299dbcb71cc8038514bc7d7c7d9d397a5b74d85ef2e456",
+      "source_sha256": "94d44472ed26d47161299dbcb71cc8038514bc7d7c7d9d397a5b74d85ef2e456"
+    },
+    {
+      "input_rows": 194,
+      "path": "runs/wave-137/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 194,
+      "sha256": "7b4ecd4c093c130976dd3449e417cebfb6a2b098a5fd7b6cd1f9b0ae7612f12d",
+      "source_sha256": "7b4ecd4c093c130976dd3449e417cebfb6a2b098a5fd7b6cd1f9b0ae7612f12d"
+    },
+    {
+      "input_rows": 131,
+      "path": "runs/wave-137/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 131,
+      "sha256": "669a63fb0c8f6df92d5ded17aaa75524756b7c0f10d75ac72ac8d4be6b8eb588",
+      "source_sha256": "669a63fb0c8f6df92d5ded17aaa75524756b7c0f10d75ac72ac8d4be6b8eb588"
+    },
+    {
+      "input_rows": 197,
+      "path": "runs/wave-137/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 197,
+      "sha256": "76e0ccd50343e6de41b2f674b0a1ae001d2d33558458756a9aace53b57d8537d",
+      "source_sha256": "76e0ccd50343e6de41b2f674b0a1ae001d2d33558458756a9aace53b57d8537d"
+    },
+    {
+      "input_rows": 10499,
+      "path": "runs/wave-138/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 25,
+      "retained": 10474,
+      "sha256": "6f0b04061c9eeb04b64bb95d2d1136e3588a804309725fbc3c7e2801d87aa6b3",
+      "source_sha256": "a6bbfb547b958e54e67e99bc1983a26396f78191ae73715a17d1bc8f3c814a0b"
+    },
+    {
+      "input_rows": 17109,
+      "path": "runs/wave-138/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 17109,
+      "sha256": "b3a9ee6d53191a8832251c4f7264fcb3a609ab50afa3f6a093655d5ba28da484",
+      "source_sha256": "b3a9ee6d53191a8832251c4f7264fcb3a609ab50afa3f6a093655d5ba28da484"
+    },
+    {
+      "input_rows": 5705,
+      "path": "runs/wave-138/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 45,
+      "retained": 5660,
+      "sha256": "73bb62524ef79053d72bebf49a365fc89e862679b127ef086a8e99505b4f9813",
+      "source_sha256": "f289a946336e0f8d1527774e2ac75d57fb7653bbfeada25938ff4a9284e83fbd"
+    },
+    {
+      "input_rows": 9963,
+      "path": "runs/wave-138/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 1,
+      "retained": 9962,
+      "sha256": "65991b0ec63cca793246bdbb1c3f3bcf358639250344c87c13b8deae2a33f3af",
+      "source_sha256": "321e3a52e9816205fff1a4a003b9111fcfa562a02edb7d57736297e67887b227"
+    },
+    {
+      "input_rows": 122,
+      "path": "runs/wave-138/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 122,
+      "sha256": "6f23100280e15e85e18697b172fe2ac60ef02bb1747a4a75ee4f951a2cd34233",
+      "source_sha256": "6f23100280e15e85e18697b172fe2ac60ef02bb1747a4a75ee4f951a2cd34233"
+    },
+    {
+      "input_rows": 232,
+      "path": "runs/wave-138/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 232,
+      "sha256": "ccbf0615089d8bc48fbe54e6e0b1d6c0062d95cb40f9c4f98192a4e0469b6cf4",
+      "source_sha256": "ccbf0615089d8bc48fbe54e6e0b1d6c0062d95cb40f9c4f98192a4e0469b6cf4"
+    },
+    {
+      "input_rows": 167,
+      "path": "runs/wave-138/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 167,
+      "sha256": "2d7e83b9d7a65fd71d6cef175b0974dc4e10a4f251c0ddfcdaf6da7f14300da0",
+      "source_sha256": "2d7e83b9d7a65fd71d6cef175b0974dc4e10a4f251c0ddfcdaf6da7f14300da0"
+    },
+    {
+      "input_rows": 259,
+      "path": "runs/wave-138/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 259,
+      "sha256": "2ce8a6e778f4f36e03da71196ba57d1ccfb0ef7f9d3b43e24cd225ea5e71f786",
+      "source_sha256": "2ce8a6e778f4f36e03da71196ba57d1ccfb0ef7f9d3b43e24cd225ea5e71f786"
+    },
+    {
+      "input_rows": 10868,
+      "path": "runs/wave-139/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 26,
+      "retained": 10842,
+      "sha256": "59cf9f95d5f340d85871acf6b7d9084fee3bdae0a8ba04f5fed2d368993d0b9d",
+      "source_sha256": "c27f8a4f589836d922abac87a3b4df65afb9b3d3e16016966289838100a4af2e"
+    },
+    {
+      "input_rows": 16319,
+      "path": "runs/wave-139/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 2,
+      "retained": 16317,
+      "sha256": "e9b6784acbab8275a6cfffa6a1f30c5cd1ea1aa4f01417c7ff8062547ad79a4c",
+      "source_sha256": "1bc130196994910f56d4f70bffd093101fa3344f787fc20363f8fb463e04d7af"
+    },
+    {
+      "input_rows": 5360,
+      "path": "runs/wave-139/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 0,
+      "retained": 5360,
+      "sha256": "bafbe205bf874f51d169edd6a7f5599fd1be63d9177ec736fad0de39c3c23008",
+      "source_sha256": "bafbe205bf874f51d169edd6a7f5599fd1be63d9177ec736fad0de39c3c23008"
+    },
+    {
+      "input_rows": 9985,
+      "path": "runs/wave-139/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 9985,
+      "sha256": "f3c43ffed612100052acade57bb9dd85108d032c7cd10bac63a9c51c3079265c",
+      "source_sha256": "f3c43ffed612100052acade57bb9dd85108d032c7cd10bac63a9c51c3079265c"
+    },
+    {
+      "input_rows": 61,
+      "path": "runs/wave-139/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 61,
+      "sha256": "2611a31dfdd2bfea83b751940cad63759bd3189265d55a063cc10d80e55a318c",
+      "source_sha256": "2611a31dfdd2bfea83b751940cad63759bd3189265d55a063cc10d80e55a318c"
+    },
+    {
+      "input_rows": 213,
+      "path": "runs/wave-139/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 213,
+      "sha256": "b449933aece5e37b698055a895c66afcbc75d54650a7274d14870b166ffb2ca0",
+      "source_sha256": "b449933aece5e37b698055a895c66afcbc75d54650a7274d14870b166ffb2ca0"
+    },
+    {
+      "input_rows": 178,
+      "path": "runs/wave-139/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 178,
+      "sha256": "f71e206c885beb807b487dc6c597b22480d9d970a16fa8ede84422afb78a5e16",
+      "source_sha256": "f71e206c885beb807b487dc6c597b22480d9d970a16fa8ede84422afb78a5e16"
+    },
+    {
+      "input_rows": 303,
+      "path": "runs/wave-139/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 303,
+      "sha256": "5c658b0b7d75eca133981faa42627af61f7134ecbc6d6440490efd53b8746456",
+      "source_sha256": "5c658b0b7d75eca133981faa42627af61f7134ecbc6d6440490efd53b8746456"
+    },
+    {
+      "input_rows": 10217,
+      "path": "runs/wave-141/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 4,
+      "retained": 10213,
+      "sha256": "7231ed912c0f952bc4bc200da7bcdc03b53dfc9c9138f3008c397bd5dc189038",
+      "source_sha256": "37d4dc83db931523db711152a6cb612873053bf54eb462bc59965eb3c45e0679"
+    },
+    {
+      "input_rows": 16960,
+      "path": "runs/wave-141/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 16959,
+      "sha256": "b7dbc5736e505742ccd5778a6d4ff86281f34df0cbb3d05b80a5d2ce8f210b15",
+      "source_sha256": "b73c261be234a2c6d91d7655516298fed578dee6832a34f4e57b585933454e7a"
+    },
+    {
+      "input_rows": 5199,
+      "path": "runs/wave-141/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 17,
+      "retained": 5182,
+      "sha256": "75d24b2553ffd2eebe339890f4eb8c3152a509486ed5fa600a478b0c41902fe6",
+      "source_sha256": "2744f035908215725e3b5537288a3099e579e5cb0d6dddb4c43d718bc0fd50c9"
+    },
+    {
+      "input_rows": 10052,
+      "path": "runs/wave-141/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 10052,
+      "sha256": "c3247bb3b02256e711b635af493969c96936c71fbfa84a872f0dfffc263c7a07",
+      "source_sha256": "c3247bb3b02256e711b635af493969c96936c71fbfa84a872f0dfffc263c7a07"
+    },
+    {
+      "input_rows": 109,
+      "path": "runs/wave-141/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 109,
+      "sha256": "e342e5c8cbb8727d081bf0a3fa989bc32c838603af66a179a23b700d4bbab073",
+      "source_sha256": "e342e5c8cbb8727d081bf0a3fa989bc32c838603af66a179a23b700d4bbab073"
+    },
+    {
+      "input_rows": 152,
+      "path": "runs/wave-141/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 152,
+      "sha256": "ed583bf5217a008e68eb685950dbee6bef2de36f35d225d35c9d1dfb76d21710",
+      "source_sha256": "ed583bf5217a008e68eb685950dbee6bef2de36f35d225d35c9d1dfb76d21710"
+    },
+    {
+      "input_rows": 80,
+      "path": "runs/wave-141/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 80,
+      "sha256": "29e51164ee40436cfd5457c3fb17e9cac4fc45250119e771c9888e252f29a66d",
+      "source_sha256": "29e51164ee40436cfd5457c3fb17e9cac4fc45250119e771c9888e252f29a66d"
+    },
+    {
+      "input_rows": 74,
+      "path": "runs/wave-141/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 74,
+      "sha256": "513869599617597bf9da4b1e145a984cce87ab15f6be1d587248804ed20094a5",
+      "source_sha256": "513869599617597bf9da4b1e145a984cce87ab15f6be1d587248804ed20094a5"
+    },
+    {
+      "input_rows": 9873,
+      "path": "runs/wave-142/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 40,
+      "retained": 9833,
+      "sha256": "1d4f51dbbe77cf4ac745051909edf16cbe1f17c03333f32e93de0f3452e02ed8",
+      "source_sha256": "86f5c35f2fc3e91dfa02cf3e7ca50273da58b1d52e74f792dc1d3e5ece4b73e7"
+    },
+    {
+      "input_rows": 16934,
+      "path": "runs/wave-142/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 16933,
+      "sha256": "e6a238f383d4f0c28b6394a9aac5626cfd74e1cec3f008b56add3aea860fb463",
+      "source_sha256": "037ae0f7e84d1828affd1c756dfa9cc8d81face818943817f00f470bdc9d80c9"
+    },
+    {
+      "input_rows": 6502,
+      "path": "runs/wave-142/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 83,
+      "retained": 6419,
+      "sha256": "6549b71eb156f1dbc343b53a5a708dbe7e7b75996a37505252c3129238cca89d",
+      "source_sha256": "35ed290796e530ff98e00c83058b635cae8c4313aa1b73830ee1ad19493186fa"
+    },
+    {
+      "input_rows": 9427,
+      "path": "runs/wave-142/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 9427,
+      "sha256": "64da66c8ffc25c6ba176b8526988f119a86b6eea2b6b606c5607ae206064e30a",
+      "source_sha256": "64da66c8ffc25c6ba176b8526988f119a86b6eea2b6b606c5607ae206064e30a"
+    },
+    {
+      "input_rows": 164,
+      "path": "runs/wave-142/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 164,
+      "sha256": "d701d243efaad738882e0ac258e32728b58cdf98d07ad84592caa9198801bcea",
+      "source_sha256": "d701d243efaad738882e0ac258e32728b58cdf98d07ad84592caa9198801bcea"
+    },
+    {
+      "input_rows": 343,
+      "path": "runs/wave-142/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 343,
+      "sha256": "e492710befe16ad0934a37bf5b9d2bd53b7e12adcbdebbcacf036c4867d79ee5",
+      "source_sha256": "e492710befe16ad0934a37bf5b9d2bd53b7e12adcbdebbcacf036c4867d79ee5"
+    },
+    {
+      "input_rows": 37,
+      "path": "runs/wave-142/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 37,
+      "sha256": "a4f6e3f6846fd65de5a81a7f6e8f49f87c7cae120dd63d6efa04e50afd95d9d3",
+      "source_sha256": "a4f6e3f6846fd65de5a81a7f6e8f49f87c7cae120dd63d6efa04e50afd95d9d3"
+    },
+    {
+      "input_rows": 65,
+      "path": "runs/wave-142/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 65,
+      "sha256": "538ba07d91922707b5954869e4440db6c85baa2c8a7840cb0d311ce864f1ae29",
+      "source_sha256": "538ba07d91922707b5954869e4440db6c85baa2c8a7840cb0d311ce864f1ae29"
+    },
+    {
+      "input_rows": 10434,
+      "path": "runs/wave-143/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 55,
+      "retained": 10379,
+      "sha256": "0740e0202b2a2f8c0bb47030c0074537fc5002eb64986537bafdec3ce9fb1e02",
+      "source_sha256": "285e146104dbf84fd098168f752465382bcb0145b94b1fb81d2a8f62be9e564c"
+    },
+    {
+      "input_rows": 17588,
+      "path": "runs/wave-143/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 17588,
+      "sha256": "8ef2e558dbf87cff424275403febe4a3dcd81a55e4330f7a6da0e51ee8b13013",
+      "source_sha256": "8ef2e558dbf87cff424275403febe4a3dcd81a55e4330f7a6da0e51ee8b13013"
+    },
+    {
+      "input_rows": 6226,
+      "path": "runs/wave-143/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 54,
+      "retained": 6172,
+      "sha256": "72fe59926a029be83e49cd017b54c56430b16c1fecd3a539962f415cef5ab739",
+      "source_sha256": "6d0cdaf34edfe89b9982d54ce6317174d75231256dface3cd7025322b37c4db1"
+    },
+    {
+      "input_rows": 10119,
+      "path": "runs/wave-143/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 10119,
+      "sha256": "7d07f2451f256a02d5a27084d9be0147ab33900b6fba1c5ede7d2c0072756088",
+      "source_sha256": "7d07f2451f256a02d5a27084d9be0147ab33900b6fba1c5ede7d2c0072756088"
+    },
+    {
+      "input_rows": 43,
+      "path": "runs/wave-143/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 43,
+      "sha256": "dff86ac0b0e229cfb1b1b216a087d984561a6525fa4263b4f2bd5922ca7891e7",
+      "source_sha256": "dff86ac0b0e229cfb1b1b216a087d984561a6525fa4263b4f2bd5922ca7891e7"
+    },
+    {
+      "input_rows": 150,
+      "path": "runs/wave-143/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 150,
+      "sha256": "3077aed9c371036005002cb4c605c3f0a3abac77547eb3b3812f82724b189c4d",
+      "source_sha256": "3077aed9c371036005002cb4c605c3f0a3abac77547eb3b3812f82724b189c4d"
+    },
+    {
+      "input_rows": 135,
+      "path": "runs/wave-143/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 135,
+      "sha256": "a53bb9acdbd6a116a24908ee8891367f1e3d257d5c16566d8b860d6e69142943",
+      "source_sha256": "a53bb9acdbd6a116a24908ee8891367f1e3d257d5c16566d8b860d6e69142943"
+    },
+    {
+      "input_rows": 106,
+      "path": "runs/wave-143/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 106,
+      "sha256": "88ec35b6218b6f4ac3d5e378fff46a61eeb50f08093db2da0c7463d7fbbe917d",
+      "source_sha256": "88ec35b6218b6f4ac3d5e378fff46a61eeb50f08093db2da0c7463d7fbbe917d"
+    },
+    {
+      "input_rows": 10574,
+      "path": "runs/wave-145/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 30,
+      "retained": 10544,
+      "sha256": "c367f3ae923e9703b390948119b2180a253a814d01814aa9b942c121a175e07c",
+      "source_sha256": "36bd78b2dd54007b659aed2938f7b285c73c7f5b79c3c9606fe0cc8d086f4759"
+    },
+    {
+      "input_rows": 16904,
+      "path": "runs/wave-145/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 16904,
+      "sha256": "44c978a417af3e08385f610ea9b05753f82a3735eae68b29918eaa61fd7679d6",
+      "source_sha256": "44c978a417af3e08385f610ea9b05753f82a3735eae68b29918eaa61fd7679d6"
+    },
+    {
+      "input_rows": 5121,
+      "path": "runs/wave-145/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 7,
+      "retained": 5114,
+      "sha256": "fd54ec4f4a2cecbe68a1293eb020af8070255aa05118f6d503ec823582332b87",
+      "source_sha256": "b63e77ab5868c16fb01aa93610bf9b4965163bc4a342c73df36ded92a96e181c"
+    },
+    {
+      "input_rows": 10183,
+      "path": "runs/wave-145/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 1,
+      "retained": 10182,
+      "sha256": "ec037a980726d78d044c48e8b59bc09359ea04c50c60a2f4ce254b6fa21e298b",
+      "source_sha256": "da0b8ef62c066c6124b75461addbe754263114ced6e29626188ca18d780db916"
+    },
+    {
+      "input_rows": 70,
+      "path": "runs/wave-145/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 70,
+      "sha256": "973eedf2e4e17a65ccb31587c3d81528f30e95be74bab2cfb804cb0180eec205",
+      "source_sha256": "973eedf2e4e17a65ccb31587c3d81528f30e95be74bab2cfb804cb0180eec205"
+    },
+    {
+      "input_rows": 141,
+      "path": "runs/wave-145/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 141,
+      "sha256": "59ef831f6b48508ac3be0fe832c9ba9b0ff46c3a15be6f76e1c86698a63f8f22",
+      "source_sha256": "59ef831f6b48508ac3be0fe832c9ba9b0ff46c3a15be6f76e1c86698a63f8f22"
+    },
+    {
+      "input_rows": 22,
+      "path": "runs/wave-145/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 22,
+      "sha256": "c0ce71b959d9a77c87dd646de17ddcfc846be22c68b37eccceff64d5b5526f4e",
+      "source_sha256": "c0ce71b959d9a77c87dd646de17ddcfc846be22c68b37eccceff64d5b5526f4e"
+    },
+    {
+      "input_rows": 133,
+      "path": "runs/wave-145/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 133,
+      "sha256": "537d29a25f9aaf1732dd8420aaa80ca3d08710e4f9d3dc63aaeb9d79d5268107",
+      "source_sha256": "537d29a25f9aaf1732dd8420aaa80ca3d08710e4f9d3dc63aaeb9d79d5268107"
+    },
+    {
+      "input_rows": 10017,
+      "path": "runs/wave-146/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 66,
+      "retained": 9951,
+      "sha256": "8de148c4a4d4ee92d971f74a1cc9de99cab53c6ba99a75bae1f05face5ffe0ae",
+      "source_sha256": "709eada076967f52ab9fdc19b899bb8afb6842c96c1b790223b01846077a323a"
+    },
+    {
+      "input_rows": 17131,
+      "path": "runs/wave-146/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 17130,
+      "sha256": "e027f045aefaf295ff399a2a496f23098fa82b3e79fd4fe3b0e1826be62275c8",
+      "source_sha256": "3a82d2abb08ced15108f4611902b718b3b1168666e0ac46d386bc95feefbbbdf"
+    },
+    {
+      "input_rows": 5784,
+      "path": "runs/wave-146/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 1,
+      "retained": 5783,
+      "sha256": "af685b64f05e794b220a6870ba96ac74efdcd682b78e50e5fee60c81db3d5ac0",
+      "source_sha256": "90fb979705e6a760ee1d608308d5bb178905ede6542cffa3eaab5234ff08222f"
+    },
+    {
+      "input_rows": 9867,
+      "path": "runs/wave-146/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 9867,
+      "sha256": "8df3de038113ff9c10ebcce29f69705e100eb688e67a36991b72ae882bd6d20a",
+      "source_sha256": "8df3de038113ff9c10ebcce29f69705e100eb688e67a36991b72ae882bd6d20a"
+    },
+    {
+      "input_rows": 463,
+      "path": "runs/wave-146/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 463,
+      "sha256": "7ae4e5ff8756ce9fd01557951d00e9991096145759af2940a1d28827a9d18620",
+      "source_sha256": "7ae4e5ff8756ce9fd01557951d00e9991096145759af2940a1d28827a9d18620"
+    },
+    {
+      "input_rows": 438,
+      "path": "runs/wave-146/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 438,
+      "sha256": "299d96f3bedd6092bf5b8248157f34bf0ebf91bc9fe7e3531225b5bb4cd783b8",
+      "source_sha256": "299d96f3bedd6092bf5b8248157f34bf0ebf91bc9fe7e3531225b5bb4cd783b8"
+    },
+    {
+      "input_rows": 110,
+      "path": "runs/wave-146/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 110,
+      "sha256": "3d4b38aa0010206495c31943f5393bed12cbe471ec7b85329923c5703c8da10b",
+      "source_sha256": "3d4b38aa0010206495c31943f5393bed12cbe471ec7b85329923c5703c8da10b"
+    },
+    {
+      "input_rows": 214,
+      "path": "runs/wave-146/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 214,
+      "sha256": "14f0201587ac19eed147b9636fb41d72162f1a3b338c6136b8af2a7c0ccbb41b",
+      "source_sha256": "14f0201587ac19eed147b9636fb41d72162f1a3b338c6136b8af2a7c0ccbb41b"
+    },
+    {
+      "input_rows": 9599,
+      "path": "runs/wave-147/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 96,
+      "retained": 9503,
+      "sha256": "d11b294d44cd6cba19591ded71b4737039efd6a0a0cd04da795e37481dad45b4",
+      "source_sha256": "94fff71aac5158a73eb76b0e22bf1cb182f4b818a7df3067cb4ef37823a82385"
+    },
+    {
+      "input_rows": 16682,
+      "path": "runs/wave-147/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 16682,
+      "sha256": "0213970957aaa6718cd2595497cb2c58b17229899386dbb388953b29b41f3df8",
+      "source_sha256": "0213970957aaa6718cd2595497cb2c58b17229899386dbb388953b29b41f3df8"
+    },
+    {
+      "input_rows": 5004,
+      "path": "runs/wave-147/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 39,
+      "retained": 4965,
+      "sha256": "ce3b7a9fb4817449856232064b287ff3eab0918dfcf8e7611fe74bb4f9a906b7",
+      "source_sha256": "7b1377cbe4ba0fa09d13b3f4f0e7d79f8aaa3203d41c9242bbb78b1d41485c4e"
+    },
+    {
+      "input_rows": 9349,
+      "path": "runs/wave-147/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 9349,
+      "sha256": "e07039d097cb1abeb70920b9c09252619249e0001dec94ff64ec4f2bb751ca92",
+      "source_sha256": "e07039d097cb1abeb70920b9c09252619249e0001dec94ff64ec4f2bb751ca92"
+    },
+    {
+      "input_rows": 42,
+      "path": "runs/wave-147/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 42,
+      "sha256": "a848db27eb84702a46f63c128775d19aa561ff8ab1d9d7e739e9ef6c7b42ca03",
+      "source_sha256": "a848db27eb84702a46f63c128775d19aa561ff8ab1d9d7e739e9ef6c7b42ca03"
+    },
+    {
+      "input_rows": 52,
+      "path": "runs/wave-147/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 52,
+      "sha256": "e1bcb4e2a2339bfc253bea3dd9532411e89918628a14bf3b2bbe5bbf04a6be1e",
+      "source_sha256": "e1bcb4e2a2339bfc253bea3dd9532411e89918628a14bf3b2bbe5bbf04a6be1e"
+    },
+    {
+      "input_rows": 2,
+      "path": "runs/wave-147/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 2,
+      "sha256": "18cebcf11c43086f0b852b936e5d6f2efe4455fe0df89848bae9d30e53d60f96",
+      "source_sha256": "18cebcf11c43086f0b852b936e5d6f2efe4455fe0df89848bae9d30e53d60f96"
+    },
+    {
+      "input_rows": 44,
+      "path": "runs/wave-147/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 44,
+      "sha256": "b7999e57d62d2f3059c4157252eedac86fd84b1681562ca5cdd574070351939f",
+      "source_sha256": "b7999e57d62d2f3059c4157252eedac86fd84b1681562ca5cdd574070351939f"
+    },
+    {
+      "input_rows": 10270,
+      "path": "runs/wave-149/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 45,
+      "retained": 10225,
+      "sha256": "71a8d479a18c74c4490d27c67dc851540c8b92016ef02e092746d24d01d77b57",
+      "source_sha256": "5876776da82ace7f4f81ef6ebfd45e3d59a5daa6e75b09ad7f3e584129062e25"
+    },
+    {
+      "input_rows": 15758,
+      "path": "runs/wave-149/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 15757,
+      "sha256": "8f5fbee55d620946dbb79518aca0bbe5d674fc35cf09660b34b74c6779192fb1",
+      "source_sha256": "8d3c230823b4189a09809c0f8711cacbb4140111190c230d6c4f2cb69642ed37"
+    },
+    {
+      "input_rows": 5501,
+      "path": "runs/wave-149/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 7,
+      "retained": 5494,
+      "sha256": "bb659eb208753a6d04f1f88cb7a5095ecdeb673251c264d1aba55569ee1613e8",
+      "source_sha256": "fa6272d46219a969b94505fab68af8a4e438781b95f62e2cdfe6ec8cdc27d338"
+    },
+    {
+      "input_rows": 8863,
+      "path": "runs/wave-149/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 8863,
+      "sha256": "044fa46d306f364d0fd05e4a43d77a5589b37fa53137e53ab5b545989087bc73",
+      "source_sha256": "044fa46d306f364d0fd05e4a43d77a5589b37fa53137e53ab5b545989087bc73"
+    },
+    {
+      "input_rows": 8,
+      "path": "runs/wave-149/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 8,
+      "sha256": "5b9462a11aa109e96bb12d9518c739a6204d0643885af8cbe33a383b9a601faa",
+      "source_sha256": "5b9462a11aa109e96bb12d9518c739a6204d0643885af8cbe33a383b9a601faa"
+    },
+    {
+      "input_rows": 41,
+      "path": "runs/wave-149/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 41,
+      "sha256": "5212bd1985d94815ed5d8f7034c63533cc5b7e8f26a223868608fef49cbc6eee",
+      "source_sha256": "5212bd1985d94815ed5d8f7034c63533cc5b7e8f26a223868608fef49cbc6eee"
+    },
+    {
+      "input_rows": 53,
+      "path": "runs/wave-149/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 53,
+      "sha256": "5c4f99cdbc79964eaddabaad9dde715f6b1de0cd64b12bc88cc9c98d88492415",
+      "source_sha256": "5c4f99cdbc79964eaddabaad9dde715f6b1de0cd64b12bc88cc9c98d88492415"
+    },
+    {
+      "input_rows": 161,
+      "path": "runs/wave-149/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 161,
+      "sha256": "a1cc86d780823518193f9eeb469c16b1b52802ad81f6e58fc038545bcc520e60",
+      "source_sha256": "a1cc86d780823518193f9eeb469c16b1b52802ad81f6e58fc038545bcc520e60"
+    },
+    {
+      "input_rows": 11776,
+      "path": "runs/wave-150/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 90,
+      "retained": 11686,
+      "sha256": "7d1bc834707aabeff3c98d753d7e4ac6c4785302d6685d1615f1225c908af8b7",
+      "source_sha256": "9eb6b95a360f8c5c9ce96e87d3a1cad3af53be77e37c57015dc329cdd98640db"
+    },
+    {
+      "input_rows": 16888,
+      "path": "runs/wave-150/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 1,
+      "retained": 16887,
+      "sha256": "87b192d82b73f7346d654909285c59e5ad00dbcf9a7cd469817809e4b601f046",
+      "source_sha256": "d11d0b1492513b8c2d07da897e0999c3e898b43ce02dc238c12cf18960014756"
+    },
+    {
+      "input_rows": 5537,
+      "path": "runs/wave-150/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 43,
+      "retained": 5494,
+      "sha256": "5f6f8179919532f0334e241dc6ea780c1c66e68491619b6f7b860eb1136c7be2",
+      "source_sha256": "17878ca908de1d38180df22a0ebe8f5d01c0f720e50152e4449138cd9037083e"
+    },
+    {
+      "input_rows": 9708,
+      "path": "runs/wave-150/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 0,
+      "retained": 9708,
+      "sha256": "3d964f2c5ef42028941d5f1e643aff4d768bba59a659eeaf134b12855c254b5e",
+      "source_sha256": "3d964f2c5ef42028941d5f1e643aff4d768bba59a659eeaf134b12855c254b5e"
+    },
+    {
+      "input_rows": 132,
+      "path": "runs/wave-150/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 132,
+      "sha256": "95af8735ecaa993248bd7671a795bb01b6266db5ba787a31e2e57ff16372343d",
+      "source_sha256": "95af8735ecaa993248bd7671a795bb01b6266db5ba787a31e2e57ff16372343d"
+    },
+    {
+      "input_rows": 124,
+      "path": "runs/wave-150/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 124,
+      "sha256": "192d3bb302ff9715a5cbe27d50b252c94c91cb241719e4837b52f84bd203cff6",
+      "source_sha256": "192d3bb302ff9715a5cbe27d50b252c94c91cb241719e4837b52f84bd203cff6"
+    },
+    {
+      "input_rows": 59,
+      "path": "runs/wave-150/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 59,
+      "sha256": "efd2057a12cc6e878b03b17f4fe496bdd8b28d7be2c559db64f931a8ac0ab63c",
+      "source_sha256": "efd2057a12cc6e878b03b17f4fe496bdd8b28d7be2c559db64f931a8ac0ab63c"
+    },
+    {
+      "input_rows": 36,
+      "path": "runs/wave-150/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 36,
+      "sha256": "e92220d428e594c921ee7eb405a679be6045acf7b7451b42ff4df8e601e71e58",
+      "source_sha256": "e92220d428e594c921ee7eb405a679be6045acf7b7451b42ff4df8e601e71e58"
+    },
+    {
+      "input_rows": 7955,
+      "path": "runs/wave-151/verified/QUARANTINE-train-n10000-end.btd",
+      "removed": 11,
+      "retained": 7944,
+      "sha256": "da92696668dd8aa251a6a8f9b0e5fc43f9b9d352ac36fb8a0bca903d8c77953d",
+      "source_sha256": "6d1237bc580d43ad68e458493b1cb2deb1e4dcdeba797481d12d8da652fecefb"
+    },
+    {
+      "input_rows": 12644,
+      "path": "runs/wave-151/verified/QUARANTINE-train-n10000-mid.btd",
+      "removed": 0,
+      "retained": 12644,
+      "sha256": "d4e02159aa0c89470498c6558d7e51e106c4074d700ca48e494e3678e3541c7a",
+      "source_sha256": "d4e02159aa0c89470498c6558d7e51e106c4074d700ca48e494e3678e3541c7a"
+    },
+    {
+      "input_rows": 3931,
+      "path": "runs/wave-151/verified/QUARANTINE-train-n20000-end.btd",
+      "removed": 4,
+      "retained": 3927,
+      "sha256": "7bb8d1d53e786960f9e5c3b5389c8d5e50c4ce28a4a0ea86299b06611ad2686f",
+      "source_sha256": "a30370ab17eb5f28ac9570c56161190bd66b6ce65d0b072530c35fe837f5ac3e"
+    },
+    {
+      "input_rows": 7424,
+      "path": "runs/wave-151/verified/QUARANTINE-train-n20000-mid.btd",
+      "removed": 3,
+      "retained": 7421,
+      "sha256": "71c8a2c12351eceeb13ab3975c22ea892ff422349ccb6719f8d479359c17c770",
+      "source_sha256": "d3959c2e342b825db92abb114dfdda2d45731f0a246bf7a3b290bd77000540de"
+    },
+    {
+      "input_rows": 57,
+      "path": "runs/wave-151/verified/QUARANTINE-val-n10000-end.btd",
+      "removed": 0,
+      "retained": 57,
+      "sha256": "5a24d88b8a8a98a6f7ea1046a9e5d7a5ad9eddfb6d58bd58c38c49ea4a2932f0",
+      "source_sha256": "5a24d88b8a8a98a6f7ea1046a9e5d7a5ad9eddfb6d58bd58c38c49ea4a2932f0"
+    },
+    {
+      "input_rows": 86,
+      "path": "runs/wave-151/verified/QUARANTINE-val-n10000-mid.btd",
+      "removed": 0,
+      "retained": 86,
+      "sha256": "a055691748dce08d7c577288fd64fd65b80a1203d11052ddc6b4a385a2d7ece7",
+      "source_sha256": "a055691748dce08d7c577288fd64fd65b80a1203d11052ddc6b4a385a2d7ece7"
+    },
+    {
+      "input_rows": 17,
+      "path": "runs/wave-151/verified/QUARANTINE-val-n20000-end.btd",
+      "removed": 0,
+      "retained": 17,
+      "sha256": "fa4c071f3576718a47c48e3f6616de506bc1d6788ec88aedece2a462f8c1b3f8",
+      "source_sha256": "fa4c071f3576718a47c48e3f6616de506bc1d6788ec88aedece2a462f8c1b3f8"
+    },
+    {
+      "input_rows": 101,
+      "path": "runs/wave-151/verified/QUARANTINE-val-n20000-mid.btd",
+      "removed": 0,
+      "retained": 101,
+      "sha256": "847061a49803a87399305a0849a69e1aea007ef8fd2813d6ab73ac6238a619a4",
+      "source_sha256": "847061a49803a87399305a0849a69e1aea007ef8fd2813d6ab73ac6238a619a4"
+    }
+  ],
+  "known_keys": 5473,
+  "limitations": "Only provided known exact key exclusions. Missing historical holdouts, later diagnostic/playon trajectories require new checks. No training or data release.",
+  "quality_sha256": "9bf514bd68948fd9636eb3d97aa5a798493bac916b6f81450515e59af08911a2",
+  "removed": 5473,
+  "retained": 2738592,
+  "source_rows": 2744065,
+  "status": "PARTIAL_KNOWN_SCOPE_CLEANED_QUARANTINE_ONLY_NO_TRAINING"
+}

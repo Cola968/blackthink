@@ -1,0 +1,205 @@
+{
+  "eligible_gids": [
+    4250000000,
+    4250000001,
+    4250000002,
+    4250000003,
+    4250000004,
+    4250000005,
+    4250000006,
+    4250000007,
+    4250000008,
+    4250000009,
+    4250000010,
+    4250000011,
+    4250000012,
+    4250000013,
+    4250000014,
+    4250000015,
+    4250000016,
+    4250000017,
+    4250000018,
+    4250000019,
+    4250001000,
+    4250001001,
+    4250001002,
+    4250001003,
+    4250001004,
+    4250001005,
+    4250001006,
+    4250001007,
+    4250001008,
+    4250001009,
+    4250001010,
+    4250001011,
+    4250001012,
+    4250001013,
+    4250001014,
+    4250001015,
+    4250001016,
+    4250001017,
+    4250001018,
+    4250001019
+  ],
+  "eval_keys": 5726,
+  "eval_keys_sha": "862ed6205911c2a030e4bd3a75ddfb930a58d77797c36e5c3a32388a63beeeac",
+  "held_or_unresolved_gids": [
+    4250002000,
+    4250003000,
+    4250004000
+  ],
+  "receipt": {
+    "authorization": "Sentinel_8d216818f8688191b4c054fb28a75653",
+    "budgets": {
+      "10000": 726,
+      "20000": 685
+    },
+    "counts": {
+      "EVAL_ONLY-train-n10000-end.btd": 265,
+      "EVAL_ONLY-train-n10000-mid.btd": 461,
+      "EVAL_ONLY-train-n20000-end.btd": 209,
+      "EVAL_ONLY-train-n20000-mid.btd": 476
+    },
+    "dedup": 40,
+    "files": {
+      "EVAL_ONLY-train-n10000-end.btd": {
+        "rows": 265,
+        "sha256": "70321518e1dc6444cf903ffeefbf5039e02944ac3800c4252cea830ef729e004"
+      },
+      "EVAL_ONLY-train-n10000-mid.btd": {
+        "rows": 461,
+        "sha256": "c9b8cf93264339f4684c4bafa891f2347c144bf1b7257185207a782d9b7da711"
+      },
+      "EVAL_ONLY-train-n20000-end.btd": {
+        "rows": 209,
+        "sha256": "f3718e00d1c2d6c8713597fa56611a97c8fb3802b6d7c81ae4b46a2f32802a56"
+      },
+      "EVAL_ONLY-train-n20000-mid.btd": {
+        "rows": 476,
+        "sha256": "f43506f70c5140b60705b644c62864fcf8914ede4ed56279460bed33de6d3aaf"
+      }
+    },
+    "gate_sha256": "f4fdb060cab713b46f9f383a5a3ab79ed72bf55c9e3bf01232c86877bb1668ac",
+    "policy_counts": {
+      "HELD_AMBIGUOUS": 2,
+      "NATURAL_ELIGIBLE": 40,
+      "UNRESOLVED_REJECT": 1,
+      "admitted_candidates": 1451,
+      "dedup": 40,
+      "misaligned": 36,
+      "protected_rejected": 168,
+      "raw_candidates": 1651
+    },
+    "schema": "RAM72_CLAIMSAFE_VERIFIED_V2",
+    "sources": {
+      "../produce_night_selfplay.py": "74db91f19ec250510e97c78b0f124ec5b21f9ba881ed6630d3c8d6853d3805d5",
+      "../run_quarantine_op3700.py": "61fd9a47d22669d0a372857d711fdde524b5972c0a87b0aec13e467d80de88a7",
+      "../verify_night_selfplay.py": "aa3773034800f889a6f0cd8c8328741ac1940cbbce2b7d9bf977b0e13d346ae7",
+      "claim_core.py": "586f9c9ac58b46b3ffb3ec0e3313c5fe37bc2ce3856b2272779457ce0e364f61",
+      "controller_v2.py": "2f4a21dd18a729db8c9f41f45a687f261c557ef68c8be01f4637b0ee23d71ec5",
+      "gate_v2.py": "c436da9d145b757e49eeb23a5641db521cbd43c88aaf323bcd2eb436e66e71f4",
+      "produce_claimsafe.py": "cf07c3dfd1d9381faeeb7e5a62b6830711d0a240611fdb2bd730d47281ce07de",
+      "produce_v2.py": "9e7bafa6a74dd1275b69cd0659d7ea0ccb8b3c542179ca2ac661a850cdbc81b4",
+      "verify_claimsafe.py": "d15767875bd0de9d35c6df703cfa799451749dff764625fe6a3a4a5a8646d97c"
+    },
+    "status": "VERIFIED_EVAL_ONLY",
+    "workers": [
+      {
+        "accepted": 726,
+        "budget": 10000,
+        "candidates": 750,
+        "counts": {
+          "NATURAL_ELIGIBLE": 20,
+          "admitted_candidates": 750,
+          "misaligned": 14,
+          "protected_rejected": 1,
+          "raw_candidates": 750
+        },
+        "nodes": 24069382,
+        "path": "worker-0",
+        "receipt_sha256": "5c79b3765a60e4544bf2912f821136be4f0ab4af6dcb2bb8a7b9dfab0a208202",
+        "terminal_games": 20,
+        "wall_seconds": 27.347628456001985
+      },
+      {
+        "accepted": 685,
+        "budget": 20000,
+        "candidates": 701,
+        "counts": {
+          "NATURAL_ELIGIBLE": 20,
+          "admitted_candidates": 701,
+          "misaligned": 20,
+          "protected_rejected": 156,
+          "raw_candidates": 701
+        },
+        "nodes": 51123025,
+        "path": "worker-1",
+        "receipt_sha256": "26fd994c4b6f75baf0e6d73df4b47f3d6529b08a31e2ad9bfa8d67c71bcf57b8",
+        "terminal_games": 20,
+        "wall_seconds": 56.7321385489995
+      },
+      {
+        "accepted": 0,
+        "budget": 10000,
+        "candidates": 0,
+        "counts": {
+          "HELD_AMBIGUOUS": 1,
+          "admitted_candidates": 0,
+          "misaligned": 1,
+          "protected_rejected": 10,
+          "raw_candidates": 81
+        },
+        "nodes": 1792333,
+        "path": "worker-2",
+        "receipt_sha256": "c3b96657309decf2cc26c265c6e0e79a35f8e64940ba50ad67846ac3a33c9e24",
+        "terminal_games": 1,
+        "wall_seconds": 2.056864691003284
+      },
+      {
+        "accepted": 0,
+        "budget": 20000,
+        "candidates": 0,
+        "counts": {
+          "HELD_AMBIGUOUS": 1,
+          "admitted_candidates": 0,
+          "misaligned": 1,
+          "protected_rejected": 1,
+          "raw_candidates": 114
+        },
+        "nodes": 4208732,
+        "path": "worker-3",
+        "receipt_sha256": "7ef64fb80bc3f0f6511a2887f79ddfd6f565b6b5e9ff18a4bca8d05fe80732bc",
+        "terminal_games": 1,
+        "wall_seconds": 4.630043396005931
+      },
+      {
+        "accepted": 0,
+        "budget": 20000,
+        "candidates": 0,
+        "counts": {
+          "UNRESOLVED_REJECT": 1,
+          "admitted_candidates": 0,
+          "misaligned": 0,
+          "protected_rejected": 0,
+          "raw_candidates": 5
+        },
+        "nodes": 800000,
+        "path": "worker-4",
+        "receipt_sha256": "5a106d0ef60b805f765b29b46ec8f26de15200efb47fc7c4e9c79a132387447c",
+        "terminal_games": 0,
+        "wall_seconds": 1.0096098459980567
+      }
+    ]
+  },
+  "tamper": {
+    "alien_scope": "unrecognized policy",
+    "bad_nodes": "trajectory/attempt mismatch",
+    "duplicate_id": "nonunique attempt ID/range",
+    "forged_result": "fabricated result",
+    "held_leak": "held/unresolved row leak",
+    "ledger_hash": "ledger/attempt hash mismatch",
+    "missing_trajectory": "worker complete accounting mismatch",
+    "omitted_claim": "missing or spurious legal claim"
+  },
+  "verification_wall_sec": 4.390356056996097
+}

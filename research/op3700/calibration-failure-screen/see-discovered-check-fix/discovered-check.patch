@@ -1,0 +1,76 @@
+--- a/src/see.cpp
++++ b/src/see.cpp
+@@ -61,9 +61,12 @@
+   const Color us = color_of(pos.piece_on(from));
+   int gain = 0;
+   U64 occ = pos.occupied();
++  U64 removed_origins = bit(from);
+   if (m.flags() == EP_CAPTURE) {
+     gain = PIECE_VALUE[PAWN];
+-    occ ^= bit(to + (us == WHITE ? -8 : 8));
++    const U64 ep_victim = bit(to + (us == WHITE ? -8 : 8));
++    occ ^= ep_victim;
++    removed_origins |= ep_victim;
+   } else if (m.is_capture()) {
+     gain = value_of(pos.piece_on(to));
+   }
+@@ -86,6 +89,11 @@
+   const U64 diag = pos.pieces(WHITE, BISHOP) | pos.pieces(BLACK, BISHOP) | queens, orth = pos.pieces(WHITE, ROOK) | pos.pieces(BLACK, ROOK) | queens;
+   U64 attackers = pos.attackers_to(to, occ);
+   const int king[2] = {pos.king_sq(WHITE), pos.king_sq(BLACK)};
++  // Necessary discovery guard: only an origin removed from a line between
++  // a king and an originally aligned opposing off-target slider can uncover
++  // such a check. Cache geometry, not current visibility or pin status.
++  U64 discovery_guard[2] = {0, 0};
++  bool have_guard[2] = {false, false};
+   Color stm = ~us;
+   int result = 1;  // 1: the first mover is currently winning enough
+   while (true) {
+@@ -98,6 +106,25 @@
+     // The enemy slider must be beyond that origin (not an unrelated check
+     // on the opposite king ray).
+     const int k = king[stm];
++    if (mine & ~bit(k)) {
++      if (!have_guard[stm]) {
++        have_guard[stm] = true;
++        const U64 theirs = pos.occupied(~stm) & ~bit(to);
++        U64 sliders = (att::bishop(k, 0) & diag | att::rook(k, 0) & orth) & theirs;
++        for (; sliders; sliders &= sliders - 1)
++          discovery_guard[stm] |= att::T.between[k][__builtin_ctzll(sliders)];
++      }
++      if (removed_origins & discovery_guard[stm]) {
++        const U64 theirs = pos.occupied(~stm) & occ & ~bit(to);
++        const U64 checkers = (att::bishop(k, occ) & diag | att::rook(k, occ) & orth) & theirs;
++        // A non-king target recapture cannot resolve an off-target
++        // slider check: the target square remains occupied and the
++        // checking slider itself is not captured. Direct target check
++        // is excluded above (recapturing it can resolve that check).
++        if (checkers) mine &= bit(k);
++      }
++    }
++    if (!mine) break;
+     int t = PAWN;
+     U64 b = 0;
+     for (; t <= KING && !b; ++t) {
+@@ -126,11 +153,19 @@
+     if (!b) break;
+     --t;  // selected piece type (outer loop incremented once)
+     result ^= 1;
+-    if (t == KING) return (attackers & pos.occupied(~stm)) ? bool(result ^ 1) : bool(result);  // the king cannot capture a protected piece
++    if (t == KING) {
++      // Vacating the king origin can itself expose an attack on target.
++      // Raw enemy attacks count even from pinned protectors. The stale
++      // original target piece is captured, so exclude its identity.
++      const U64 enemy_attacks = pos.attackers_to(to, occ ^ b) & pos.occupied(~stm) & ~bit(to);
++      return enemy_attacks ? bool(result ^ 1) : bool(result);
++    }
+     const bool promotes = t == PAWN && (stm == WHITE ? to >= 56 : to < 8);
+     balance = (promotes ? PIECE_VALUE[PAWN] : PIECE_VALUE[t]) - balance;
+     if (balance < result) break;
+-    occ ^= b & (0 - b);
++    const U64 origin = b & (0 - b);
++    occ ^= origin;
++    removed_origins |= origin;
+     if (t == PAWN || t == BISHOP || t == QUEEN) attackers |= att::bishop(to, occ) & diag;
+     if (t == ROOK || t == QUEEN) attackers |= att::rook(to, occ) & orth;
+     stm = ~stm;

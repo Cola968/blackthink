@@ -1,0 +1,90 @@
+{
+  "authorization": "Sentinel_8d216818f8688191b4c054fb28a75653",
+  "budgets": {
+    "10000": 50,
+    "20000": 50
+  },
+  "counts": {
+    "EVAL_ONLY-train-n10000-end.btd": 8,
+    "EVAL_ONLY-train-n10000-mid.btd": 42,
+    "EVAL_ONLY-train-n20000-end.btd": 16,
+    "EVAL_ONLY-train-n20000-mid.btd": 34
+  },
+  "dedup": 5,
+  "files": {
+    "EVAL_ONLY-train-n10000-end.btd": {
+      "rows": 8,
+      "sha256": "b80e2e19b316c8d2d063ca48146050379741c627a7e53c8b01ae397290f07f62"
+    },
+    "EVAL_ONLY-train-n10000-mid.btd": {
+      "rows": 42,
+      "sha256": "5437bfc3e93c68e36bcc53cbb1127878cf121070661d3ae346e02a25e3f77db7"
+    },
+    "EVAL_ONLY-train-n20000-end.btd": {
+      "rows": 16,
+      "sha256": "ee07c87076c1abf1cd371cf1076c41bda6720675f074f9ea0b2d685cf737e134"
+    },
+    "EVAL_ONLY-train-n20000-mid.btd": {
+      "rows": 34,
+      "sha256": "9805f993355e4b08fe6de0c903f33cf6916c2137e4346d6a891a4c8914306890"
+    }
+  },
+  "gate_sha256": "f4fdb060cab713b46f9f383a5a3ab79ed72bf55c9e3bf01232c86877bb1668ac",
+  "policy_counts": {
+    "NATURAL_ELIGIBLE": 2,
+    "admitted_candidates": 105,
+    "dedup": 5,
+    "misaligned": 2,
+    "protected_rejected": 4,
+    "raw_candidates": 105
+  },
+  "schema": "RAM72_CLAIMSAFE_VERIFIED_V2",
+  "sources": {
+    "../produce_night_selfplay.py": "74db91f19ec250510e97c78b0f124ec5b21f9ba881ed6630d3c8d6853d3805d5",
+    "../run_quarantine_op3700.py": "61fd9a47d22669d0a372857d711fdde524b5972c0a87b0aec13e467d80de88a7",
+    "../verify_night_selfplay.py": "aa3773034800f889a6f0cd8c8328741ac1940cbbce2b7d9bf977b0e13d346ae7",
+    "claim_core.py": "586f9c9ac58b46b3ffb3ec0e3313c5fe37bc2ce3856b2272779457ce0e364f61",
+    "controller_v2.py": "2f4a21dd18a729db8c9f41f45a687f261c557ef68c8be01f4637b0ee23d71ec5",
+    "gate_v2.py": "c436da9d145b757e49eeb23a5641db521cbd43c88aaf323bcd2eb436e66e71f4",
+    "produce_claimsafe.py": "cf07c3dfd1d9381faeeb7e5a62b6830711d0a240611fdb2bd730d47281ce07de",
+    "produce_v2.py": "9e7bafa6a74dd1275b69cd0659d7ea0ccb8b3c542179ca2ac661a850cdbc81b4",
+    "verify_claimsafe.py": "d15767875bd0de9d35c6df703cfa799451749dff764625fe6a3a4a5a8646d97c"
+  },
+  "status": "VERIFIED_EVAL_ONLY",
+  "workers": [
+    {
+      "accepted": 50,
+      "budget": 10000,
+      "candidates": 51,
+      "counts": {
+        "NATURAL_ELIGIBLE": 1,
+        "admitted_candidates": 51,
+        "misaligned": 1,
+        "protected_rejected": 2,
+        "raw_candidates": 51
+      },
+      "nodes": 1635969,
+      "path": "worker-0",
+      "receipt_sha256": "0c9e59430287a39e7a4a89785fae108a02d522976268137d904926f9bb7c865d",
+      "terminal_games": 1,
+      "wall_seconds": 2.3440382320040953
+    },
+    {
+      "accepted": 50,
+      "budget": 20000,
+      "candidates": 54,
+      "counts": {
+        "NATURAL_ELIGIBLE": 1,
+        "admitted_candidates": 54,
+        "misaligned": 1,
+        "protected_rejected": 2,
+        "raw_candidates": 54
+      },
+      "nodes": 3240641,
+      "path": "worker-1",
+      "receipt_sha256": "c590ac5fd43ab3d582bfac1b8aaf1e7db4e58fec9cf4f3cb0535c02ceda929a2",
+      "terminal_games": 1,
+      "wall_seconds": 3.3574550869961968
+    }
+  ]
+}

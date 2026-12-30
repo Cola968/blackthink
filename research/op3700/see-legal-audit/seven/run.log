@@ -1,0 +1,36 @@
+g3f3 50:stockfish-11:G3 179 oracle -850 ['f1f3'] LVA -850 ['f1f3'] source 0
+-850 True [] initial_balance
+-849 True [('white', 'f1', 949, []), ('black', 'g4', -849, [])] balance
+0 True [('white', 'f1', 100, []), ('black', 'g4', 0, [])] balance
+1 False [('white', 'f1', 99, []), ('black', 'g4', 1, []), ('white', 'e2', None, [])] king
+c5d6 195:obsidian-7.0:G3 83 oracle -20 ['d2d6'] LVA -20 ['e5d6'] source 80
+-20 True [] initial_balance
+-19 True [('white', 'e5', 99, []), ('black', 'd7', 401, []), ('white', 'd2', 99, []), ('black', 'c7', 851, [])] no_attacker
+80 True [('white', 'e5', 0, []), ('black', 'd7', 500, []), ('white', 'd2', 0, []), ('black', 'c7', 950, [])] no_attacker
+81 False [('white', 'e5', -1, [])] balance
+c7d6 195:obsidian-7.0:G3 83 oracle -640 ['e5d6'] LVA -640 ['e5d6'] source -540
+-640 True [] initial_balance
+-639 True [('white', 'e5', 99, []), ('black', 'c5', 231, []), ('white', 'd2', 269, []), ('black', 'd7', 231, [])] no_attacker
+-540 True [('white', 'e5', 0, []), ('black', 'c5', 330, []), ('white', 'd2', 170, []), ('black', 'd7', 330, [])] no_attacker
+-539 False [('white', 'e5', -1, [])] balance
+d7d6 195:obsidian-7.0:G3 83 oracle -190 ['e5d6'] LVA -190 ['e5d6'] source -90
+-190 True [] initial_balance
+-189 True [('white', 'e5', 99, []), ('black', 'c5', 231, []), ('white', 'd2', 269, []), ('black', 'c7', 681, [])] no_attacker
+-90 True [('white', 'e5', 0, []), ('black', 'c5', 330, []), ('white', 'd2', 170, []), ('black', 'c7', 780, [])] no_attacker
+-89 False [('white', 'e5', -1, [])] balance
+c5d6 195:obsidian-7.0:G3 87 oracle -20 ['e5d6'] LVA -20 ['e5d6'] source 80
+-20 True [] initial_balance
+-19 True [('white', 'e5', 99, []), ('black', 'd7', 401, [])] no_attacker
+80 True [('white', 'e5', 0, []), ('black', 'd7', 500, [])] no_attacker
+81 False [('white', 'e5', -1, [])] balance
+d7d6 195:obsidian-7.0:G3 87 oracle -190 ['e5d6'] LVA -190 ['e5d6'] source -90
+-190 True [] initial_balance
+-189 True [('white', 'e5', 99, []), ('black', 'c5', 231, [])] no_attacker
+-90 True [('white', 'e5', 0, []), ('black', 'c5', 330, [])] no_attacker
+-89 False [('white', 'e5', -1, [])] balance
+d7c6 202:G3:stockfish-11 92 oracle 310 [] LVA 310 [] source -20
+-20 True [] initial_balance
+-19 False [('black', 'g6', 499, [])] no_attacker
+310 False [('black', 'g6', 170, [])] no_attacker
+311 False [] gain
+keys 29

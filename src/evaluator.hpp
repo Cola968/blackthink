@@ -32,7 +32,8 @@ class Evaluator {
   void push(const Position& before, Move m); // call BEFORE Position::make(m)
   void push_null();                          // call with Position::make_null (features do not change)
   void pop();                                // call with unmake / unmake_null
-  int evaluate(const Position& pos);   // side to move's point of view, centipawns
+  int evaluate(const Position& pos, int* unc = nullptr);   // unc: expected error in cp (plain deep nets only, else unchanged)
+  // side to move's point of view, centipawns
 
   // Test support: recompute the top accumulators from `pos` and compare bit for bit.
   bool top_matches_refresh(const Position& pos);

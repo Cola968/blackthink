@@ -121,6 +121,7 @@ void threat_state(const Position& pos, const ThreatState* from, ThreatState& st,
 // Rows to add and remove for both perspectives when going from `from` (nullptr = empty board) to `to`; false if a list would overflow.
 bool threat_delta(const ThreatState* from, const ThreatState& to, U64 changed, const Network& net, ThreatDelta& d);
 // evaluate() of a deep net with the attack accumulators (at most the first half of the units, scaled by thr_shift) added on the fly
+int evaluate_unc(const Network&, const std::int16_t* stm, const std::int16_t* nstm, int bucket, int* unc);  // deep nets only: also the expected error in cp
 int evaluate_with_attacks(const Network&, const std::int16_t* stm, const std::int16_t* nstm, const std::int16_t* stm_att, const std::int16_t* nstm_att, int bucket);
 void apply_threat_rows(const Network&, std::int16_t* dst, const std::int16_t* src, const int* add, int na, const int* sub, int ns);  // src nullptr = zero
 

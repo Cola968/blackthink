@@ -144,7 +144,7 @@ void Evaluator::pop() {
   if (net_) --top_;
 }
 
-int Evaluator::evaluate(const Position& pos) {
+int Evaluator::evaluate(const Position& pos, int* unc) {
   if (!net_) return bt::evaluate(pos);
   nnue::ThreatDelta d, full;
   int anc = -1;
@@ -182,6 +182,7 @@ int Evaluator::evaluate(const Position& pos) {
     }
     return nnue::evaluate(*net_, sum[stm], sum[stm ^ 1], nnue::output_bucket(pos, net_->bucket_scheme));
   }
+  if (unc && net_->deep && !hybrid_) return nnue::evaluate_unc(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme), unc);
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
   return hybrid_ ? v + bt::evaluate(pos) : v;

@@ -129,6 +129,8 @@ bool Uci::command(const std::string& line) {
     e.set_network(net_);
     e.set_hybrid(search_.ev_.hybrid());
     e.reset(pos_);
+    int unc = -1;
+    if (net_ && net_->deep && !net_->num_threats) { e.evaluate(pos_, &unc); send("info string expected error " + std::to_string(unc)); }
     send("info string eval " + std::to_string(e.evaluate(pos_)) + " (side to move, " + (net_ ? (e.hybrid() ? "NNUE+classical" : "NNUE") : "classical") + ")");
     if (net_) send("info string eval classical " + std::to_string(evaluate(pos_)) + " (side to move)");
   } else if (tok == "accmismatch") {  // diagnostic: incremental-vs-refresh accumulator mismatches counted since DiagVerifyAcc was enabled

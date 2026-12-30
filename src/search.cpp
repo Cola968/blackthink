@@ -162,8 +162,8 @@ int Search::quiet_history(const Stack* ss, Move m) const {
 
 // Networks trained on labels up to 1000 saturate there. EvalMat adds the material lead (percent) once the evaluation is above 600, EvalMop drives a
 // bare king to the edge and brings the own king closer. Both are off by default.
-int Search::static_eval() {
-  const int v = ev_.evaluate(pos_);
+int Search::static_eval(int* unc) {
+  const int v = ev_.evaluate(pos_, unc);
   if (!(params.EvalMat | params.EvalMop) || std::abs(v) <= 600) return v;
   const Color win = v > 0 ? pos_.side : ~pos_.side;
   int lead = 0;
@@ -510,7 +510,8 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   else {
     if (has_excl) eval = ss->eval;
     else {
-      raw = hit && e.eval != EVAL_NONE ? e.eval : static_eval();
+      ss->unc = 49;  // median; also used when the evaluation comes from the table
+      raw = hit && e.eval != EVAL_NONE ? e.eval : static_eval(params.UncMrg | params.UncLmr ? &ss->unc : nullptr);
       eval = ss->eval = evaluate_corrected(raw, ply);
       if (!hit) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), Move(), 0, raw, -6, BOUND_NONE, ss->tt_pv);
       else if (e.bound != BOUND_NONE && !is_mate(tt_score) && (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER) == (tt_score > eval))) eval = tt_score;
@@ -525,6 +526,8 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     }
   }
 
+  // Uncertain evaluations get wider pruning margins, reliable ones narrower (1/64 units).
+  const int uf = params.UncMrg && !in_check ? 64 + params.UncMrg * (ss->unc - 49) / 49 : 64;
   if (!in_check && !has_excl && !root) {
     // Hindsight: revise the reduction that led here once this node's evaluation is known.
     if (prev->reduction >= 3 && !worsening) ++depth;
@@ -539,7 +542,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     }
     // Reverse futility: far above beta at low depth.
     if (!ss->tt_pv && depth <= params.RfpDepth && eval >= beta && !is_mate(beta) && !is_mate(eval) && (tt_move == Move() || tt_capt) &&
-        eval - std::max(params.RfpMargin * depth - improving * params.RfpImproving - worsening * params.RfpWorse, 15) >= beta &&
+        eval - std::max(params.RfpMargin * depth * uf / 64 - improving * params.RfpImproving - worsening * params.RfpWorse, 15) >= beta &&
         (pos_.has_non_pawn_material(us) || has_legal_move(pos_, 0)))
       return beta + (eval - beta) / 3;
     // Null move.
@@ -618,14 +621,14 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       if (tactical) {
         if (!checks && !in_check && d <= 6 && !m.is_promo()) {
           const int victim = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(pos_.piece_on(m.to()))];
-          if (ss->eval + params.CaptFutBase + params.CaptFutMul * d + victim + hist / 64 <= alpha) continue;
+          if (ss->eval + (params.CaptFutBase + params.CaptFutMul * d) * uf / 64 + victim + hist / 64 <= alpha) continue;
         }
         if (!see_ge(pos_, m, -params.SeeCapt * depth - hist / 64)) continue;
       } else {
         if (hist < -params.HistPruneMul * depth) continue;
         const int fd = std::max(d + (params.HistFut ? hist / 12000 : 0), 0);
         if (!in_check && !checks && fd <= params.FutDepth) {
-          const int fv = ss->eval + params.FutBase + params.FutMul * fd + hist * params.FutHist / 16384 / 2;
+          const int fv = ss->eval + (params.FutBase + params.FutMul * fd) * uf / 64 + hist * params.FutHist / 16384 / 2;
           if (fv <= alpha) { if (!is_mate(best)) best = std::max(best, std::min(fv, alpha)); continue; }
         }
         if (!see_ge(pos_, m, -params.SeeQuiet * fd * fd)) continue;
@@ -660,6 +663,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       if (checks) r -= params.LmrCheck;
       if (m == ss->killer) r -= params.LmrKiller;
       if (params.LmrCorr && !in_check) r -= std::abs(ss->corr) * params.LmrCorr;
+      if (params.UncLmr && !in_check) r -= (ss->unc - 49) * params.UncLmr;
       if (params.LmrLearn) r -= lmr_learn_[pc][m.to()] * params.LmrLearn / 64;
       if (params.LmrAll && !PV && !cutnode) r += r / (depth + 1);
       r -= hist * 1024 / (tactical ? params.LmrCaptHist : params.LmrHist);

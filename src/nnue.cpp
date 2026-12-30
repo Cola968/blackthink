@@ -1,5 +1,6 @@
 #include "nnue.hpp"
 #include "attacks.hpp"
+#include <cmath>
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
@@ -437,7 +438,10 @@ struct NnzTable {
 };
 static constexpr NnzTable NNZ{};
 
-__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket, const std::int16_t* extra0 = nullptr, const std::int16_t* extra1 = nullptr) {
+static const float UNC[8][33] = {
+#include "unc_g3.inc"
+};
+__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket, const std::int16_t* extra0 = nullptr, const std::int16_t* extra1 = nullptr, int* unc = nullptr) {
   const int H = net.hidden, half = H / 2;
   const Deep& d = *net.deep;
   alignas(64) std::uint8_t x[MAX_HIDDEN];
@@ -507,6 +511,14 @@ __attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Networ
     _mm256_store_ps(act + 8 * i, _mm256_min_ps(_mm256_max_ps(v, fz), one));
     _mm256_store_ps(act + 16 + 8 * i, _mm256_min_ps(_mm256_mul_ps(v, v), one));
   }
+  if (unc) {  // experiment: how far will a search move away from this evaluation?
+    const float* u = UNC[bucket];
+    __m256 t = _mm256_mul_ps(_mm256_loadu_ps(u), _mm256_load_ps(act));
+    for (int i = 1; i < 4; ++i) t = _mm256_fmadd_ps(_mm256_loadu_ps(u + 8 * i), _mm256_load_ps(act + 8 * i), t);
+    alignas(32) float x[8];
+    _mm256_store_ps(x, t);
+    *unc = std::clamp(int(30.0f * std::log1p(std::exp(std::min(x[0] + x[1] + x[2] + x[3] + x[4] + x[5] + x[6] + x[7] + u[32], 20.0f)))), 10, 150);
+  }
   const float *w2 = d.w2.get() + bucket * 2 * A4_L1 * A4_L2, *b2 = d.b2.get() + bucket * A4_L2, *w3 = d.w3.get() + bucket * A4_L2;
   __m256 h[4];
   for (int j = 0; j < 4; ++j) h[j] = _mm256_load_ps(b2 + 8 * j);
@@ -570,6 +582,7 @@ int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int
   if (n.deep) return evaluate_deep(n, s, o, b);
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
+int evaluate_unc(const Network& n, const std::int16_t* s, const std::int16_t* o, int b, int* unc) { return evaluate_deep(n, s, o, b, nullptr, nullptr, unc); }
 int evaluate_with_attacks(const Network& n, const std::int16_t* s, const std::int16_t* o, const std::int16_t* es, const std::int16_t* eo, int b) { return evaluate_deep(n, s, o, b, es, eo); }
 int threat_features(const Position& pos, bool two_kinds, int* white, int* black) {
   const U64 occ = pos.occupied();

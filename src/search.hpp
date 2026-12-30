@@ -63,7 +63,8 @@ struct SearchResult {
   X(QsMoves, 3, 1, 64) X(HindDown, 1, 0, 1) X(HistFut, 1, 0, 1) X(AlphaDec, 1, 0, 1) X(SeNeg, 3, 0, 3)             \
   X(EvalMat, 0, 0, 150) X(EvalMop, 0, 0, 30)                                                                       \
   X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)                          \
-  X(FhKeep, 0, 0, 1) X(QsThr, 0, 0, 1) X(TmPrev, 0, 0, 300) X(RepUp, 0, 0, 1) X(QsChk, 0, 0, 8) X(LmrLearn, 0, 0, 16)
+  X(FhKeep, 0, 0, 1) X(QsThr, 0, 0, 1) X(TmPrev, 0, 0, 300) X(RepUp, 0, 0, 1) X(QsChk, 0, 0, 8) X(LmrLearn, 0, 0, 16) \
+  X(UncMrg, 0, 0, 128) X(UncLmr, 0, 0, 32)
 
 struct SearchParams {
 #define X(n, d, lo, hi) int n = d;
@@ -101,7 +102,7 @@ class Search {
   using ContRow = std::int16_t[64];  // [to] of one moving piece
   struct Stack {
     Move move, excluded, killer;
-    int piece = NO_PIECE, eval = 0, corr = 0, reduction = 0, cutoffs = 0;
+    int piece = NO_PIECE, eval = 0, corr = 0, reduction = 0, cutoffs = 0, unc = 49;
     std::int16_t (*cont)[64] = nullptr;  // continuation history rows [piece][to] selected by the move made at this node
     bool in_check = false, tt_pv = false, tt_hit = false;
     U64 threats = 0;  // squares attacked by the opponent
@@ -110,7 +111,7 @@ class Search {
   template <bool PV> int qsearch(int alpha, int beta, int ply, int qply = 0);
   bool is_repetition(int ply) const;
   bool can_repeat(int ply) const;  // the side to move can reach a position of the current line again with one move
-  int static_eval();
+  int static_eval(int* unc = nullptr);
   int evaluate_corrected(int raw, int ply);
   void update_correction(int ply, int diff, int depth);
   int draw_score() const { return 0; }

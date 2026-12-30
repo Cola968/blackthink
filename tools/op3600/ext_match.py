@@ -15,9 +15,11 @@ def evaluate():
         for g in (D/f'{k}.pgn').read_text(encoding='utf-8',errors='replace').split('[Event ')[1:]:
             t=dict(re.findall(r'\[(\w+) "([^"]*)"\]',g))
             if t.get('Result') not in R: continue
-            w=t['White']=='ME'; s=R[t['Result']]; p[(t['Black'] if w else t['White'],t['FEN'],int(t['Round']),w)]=(s if w else 1-s,t.get('Termination',''))
+            w=t['White']=='ME'; s=R[t['Result']]; q=(t['Black'] if w else t['White'],t['FEN'],int(t['Round']),w); assert q not in p,('game counted twice',q); p[q]=(s if w else 1-s,t.get('Termination',''))
         G[k]=p
-    S=sorted(set(G['A'])&set(G['B'])); print('games A',len(G['A']),'B',len(G['B']),'common',len(S),'abnormal',sum(v[1] not in('normal','') for p in G.values() for v in p.values()))
+    S=sorted(set(G['A'])&set(G['B'])); S=[q for q in S if q[:3]+(not q[3],) in set(G['A'])&set(G['B'])]
+    if not len(S)==len(G['A'])==len(G['B']): print('INCOMPLETE: only pairs with both colours on both sides are counted')
+    print('games A',len(G['A']),'B',len(G['B']),'common',len(S),'abnormal',sum(v[1] not in('normal','') for p in G.values() for v in p.values()))
     import math; elo=lambda x:-400*math.log10(1/min(max(x,1e-6),1-1e-6)-1); U=defaultdict(list)
     for q in S: U[q[:2]].append((G['A'][q][0],G['B'][q][0]))   # fastchess repeats openings between opponents and, after 300 rounds, for the same opponent: count every game, resample whole openings
     def st(u): z=[v for x in u for v in x]; m=[sum(v[i] for v in z)/len(z) for i in (0,1)]; return elo(m[0]),elo(m[1]),elo(m[0])-elo(m[1])
@@ -31,7 +33,7 @@ E={k:json.loads(Path(p).read_text()) for k,p in (('A',o.A),('B',o.B))}
 for n,p in F:
     want=X[n]['sha256'] if n in X else 'e5870280b8493831'
     if not sha(p).startswith(want): sys.exit(f'WRONG FILE {n}')
-(D/'meta.json').write_text(json.dumps(dict(vars(o),engines={k:dict(e,sha=[sha(e['exe'])[:16],sha(e['net'])[:16]]) for k,e in E.items()},foreign={n:sha(p)[:16] for n,p in F}),indent=1))
+(D/('meta.json' if not (D/'meta.json').exists() else 'meta-resume.json')).write_text(json.dumps(dict(vars(o),engines={k:dict(e,sha=[sha(e['exe'])[:16],sha(e['net'])[:16]]) for k,e in E.items()},foreign={n:sha(p)[:16] for n,p in F}),indent=1))
 def run(k):
     e=E[k]; cfg=D/f'{k}.json'
     if cfg.exists(): cmd=[str(FC),'-config',f'file={cfg}',f'outname={cfg}','stats=true']

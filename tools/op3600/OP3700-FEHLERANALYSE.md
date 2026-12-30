@@ -24,3 +24,5 @@ Die Quoten von Reduktion und Aussortieren zählen nur im Vergleich mit Placebo u
 **Test:** 0106136, `UncLmr=6 UncDepth=4` gegen aus, G3-Netz, 5+0,05, SPRT 0..5, höchstens 2.000 Partien, heute Abend. Der alte Test 010616 ist durch ihn ersetzt.
 **Falls positiv:** Gegenprobe mit gleich viel weniger Reduktion ohne Kopf (LmrBase 773 -> 709), damit nicht nur die mittlere Änderung wirkt; danach Kopf für thr12 (die Engine kann ihn bisher nur ohne Angriffseingaben) und 20+0,2.
 **Falls negativ:** Kopf nur in den Aussortiergrenzen (UncMrg, 010615), sonst beenden.
+
+**Ergebnis 0106136 (30.12. 21:14):** -17,2 ± 11,2, 1.052 Partien, SPRT abgelehnt. Regel "falls negativ" greift: nur noch UncMrg, danach ruht der Kopf, bis die Fehleranalyse zeigt, an welchen Stellen Reduktionen wirklich Punkte kosten.

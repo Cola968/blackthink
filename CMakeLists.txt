@@ -40,3 +40,7 @@ add_executable(test_perft tests/test_perft.cpp)
 target_link_libraries(test_perft bt_core)
 add_test(NAME perft COMMAND test_perft)
 add_test(NAME see COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/test_see.py $<TARGET_FILE:blackthink> 400)
+
+add_executable(test_kz_lite tests/test_kz_lite.cpp)
+target_link_libraries(test_kz_lite bt_core)
+add_test(NAME kz_lite COMMAND test_kz_lite)

@@ -38,6 +38,7 @@ Die drei neuen Schalter stehen auf 0. Bisher nur Syntaxprüfung. Vor jedem Test:
 - **Suchtest intern:** 5+0,05, SPRT 0 bis +5; Abbruch als aussichtslos nach 400 Partien, wenn die obere 95-%-Grenze unter +3 liegt. Fehlerbehebungen (S1, S2): SPRT -3 bis +2 genügt.
 - **Bestätigung bei langer Zeit:** jede angenommene Suchänderung mindestens als Gruppe bei 20+0,2; jede Zeitänderung zusätzlich 60+0,6, weil sie dort anders wirkt.
 - **Extern:** jede Generation und jede Suchgruppe gegen mindestens vier fremde Engines, gleiche Eröffnungen für alt und neu. Annahme nur, wenn intern positiv und extern nicht klar schlechter (untere Grenze über -15).
+- **Keine vorzeitige Wertung in externen Vergleichen und im Abschlussmatch** (Einwand des Besitzers, 30.12.): In der Kalibrierung wurden 343 von 512 Partien vorzeitig gewertet, darunter alle 181 entschiedenen und 162 Remis. Interne Kurztests dürfen weiter vorzeitig werten; Endspieländerungen nicht.
 - **Netz:** Verlust entscheidet nur über Abbruch (mehr als 1 % schlechter auf der gemeinsamen Validierung bei halber Laufzeit), Annahme nur per Match.
 - **Weitertrainieren** endet, wenn zwei aufeinanderfolgende Abnahmen unter +3 liegen; dann neue Daten oder neue Eingaben.
 - **Tempo:** nur bei identischer Knotenzahl und Zugwahl auf allen Prüfstellungen und mindestens +1 % in der Messung im Wechsel.
@@ -78,3 +79,5 @@ Match: je 400 Partien 5+0,05 gegen A; die besten zwei weiter gegen G3-E04 und vi
 - D1 gemessen (716 Stellungen): 25,1 % der Suchen wurden abgebrochen, während sich das Ergebnis änderte; mittlerer Fehler 62,3 ± 9,9 gegen 46,5 ± 5,1.
 - D1 Ursache (gepaart, 598 Stellungen): letzte Stufe zu Ende rechnen (weiche Grenze 3.000) ergibt Fehler 59,0 gegen 59,8, Differenz -0,82 ± 2,38, bei 4.261 statt 5.000 Knoten. **Der Abbruch schadet den Labels nicht nachweisbar**, die betroffenen Stellungen sind schwieriger. Übernommen für die Nacht wegen rund 15 % weniger Aufwand. GEN_SKIP_STALE wird nicht benutzt.
 - Z2 mit allen 512 Partien bestätigt: Zug mit Abfall ab 0,30 im Median 0,97 des Budgets, alle Züge 0,73, Zug davor 0,69. Niederlagen: 5 % Restzeit.
+
+- **Fortsetzung der Kalibrierung ohne vorzeitige Wertung** (playon.py, eingereiht als 001-playon): Alle 343 vorzeitig gewerteten Partien werden mit denselben Engines, ganzer Zugfolge und den Restzeiten aus dem PGN bis zum echten Ende gespielt. Ausgewertet wird mit allen Partien, gleich wie es ausgeht; danach gemeinsame Schätzung neu. Unterschiede zum Original: leere Hashtabellen beim Fortsetzen, sieben statt vier Partien gleichzeitig, Restzeiten aus gerundeten Zugzeiten.

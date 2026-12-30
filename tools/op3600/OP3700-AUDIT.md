@@ -126,3 +126,4 @@ Einfache Fassung etwa ein Drittel des Tempos (206 gegen 642 Tsd. Knoten/s, untra
 **Tempo (Tsd. Knoten/s, ein Prozess / zwölf):** ohne Angriffe 940 / 619, thr3 653 / 409, thr4 686 / 448.
 **Validierung:** thr5 (H512, Breite 256) und thr9 (Breite 128) etwas schwächer als thr4; vollständige Liste in den Protokollen.
 **Neue Offensive:** siehe OP3700-EXPERIMENTE.md.
+**Stand 13:03:** thr9 (Breite 128, Gewichte in Vierteln) nach vollem Kurztraining nur rund 1 % schlechter als thr4 (192): Zeitmatch 01051 eingereiht. thr3 bei 20+0,2 nach 204 von 400 Partien +10,2 ± 27,5 (vorläufig). thr4 bei 20+0,2 eingereiht (01052). Langes Training 056 vorläufig auf Breite 192 gestellt; endgültig nach thr4/thr9 gegen G3 und den Varianten mit weniger Angriffsarten.

@@ -1,0 +1,1196 @@
+[
+  {
+    "category": "new_pin_opponent",
+    "mirror": false,
+    "fen": "4k3/4n3/8/3p4/4P3/8/8/K3R3 w - - 0 1",
+    "move": "e4d5",
+    "reference": 100,
+    "paths": [
+      {
+        "moves": [
+          "e4d5"
+        ],
+        "sum": 100
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 5,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 5,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    }
+  },
+  {
+    "category": "new_pin_opponent",
+    "mirror": true,
+    "fen": "k3r3/8/8/4p3/3P4/8/4N3/4K3 b - - 0 1",
+    "move": "e5d4",
+    "reference": 100,
+    "paths": [
+      {
+        "moves": [
+          "e5d4"
+        ],
+        "sum": 100
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 5,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 5,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    }
+  },
+  {
+    "category": "new_pin_own",
+    "mirror": false,
+    "fen": "4r2k/8/2p5/3p4/4P3/4N3/8/4K3 w - - 0 1",
+    "move": "e4d5",
+    "reference": 0,
+    "paths": [
+      {
+        "moves": [
+          "e4d5"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e4d5",
+          "c6d5"
+        ],
+        "sum": 0
+      }
+    ],
+    "old": 100,
+    "patched": 100,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 5,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 5,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    }
+  },
+  {
+    "category": "new_pin_own",
+    "mirror": true,
+    "fen": "4k3/8/4n3/4p3/3P4/2P5/8/4R2K b - - 0 1",
+    "move": "e5d4",
+    "reference": 0,
+    "paths": [
+      {
+        "moves": [
+          "e5d4"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e5d4",
+          "c3d4"
+        ],
+        "sum": 0
+      }
+    ],
+    "old": 100,
+    "patched": 100,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 5,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 5,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    }
+  },
+  {
+    "category": "ep_new_pin",
+    "mirror": false,
+    "fen": "4k3/4b3/8/3pP3/8/8/7K/4R3 w - d6 0 1",
+    "move": "e5d6",
+    "reference": 100,
+    "paths": [
+      {
+        "moves": [
+          "e5d6"
+        ],
+        "sum": 100
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 5,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 5,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    }
+  },
+  {
+    "category": "ep_new_pin",
+    "mirror": true,
+    "fen": "4r3/7k/8/8/3Pp3/8/4B3/4K3 b - d3 0 1",
+    "move": "e4d3",
+    "reference": 100,
+    "paths": [
+      {
+        "moves": [
+          "e4d3"
+        ],
+        "sum": 100
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 5,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 5,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    }
+  },
+  {
+    "category": "lost_pin",
+    "mirror": false,
+    "fen": "4k3/4n3/8/4Rp2/8/8/8/K7 w - - 0 1",
+    "move": "e5f5",
+    "reference": -400,
+    "paths": [
+      {
+        "moves": [
+          "e5f5"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e5f5",
+          "e7f5"
+        ],
+        "sum": -400
+      }
+    ],
+    "old": -400,
+    "patched": -400,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "lost_pin",
+    "mirror": true,
+    "fen": "k7/8/8/8/4rP2/8/4N3/4K3 b - - 0 1",
+    "move": "e4f4",
+    "reference": -400,
+    "paths": [
+      {
+        "moves": [
+          "e4f4"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e4f4",
+          "e2f4"
+        ],
+        "sum": -400
+      }
+    ],
+    "old": -400,
+    "patched": -400,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "along_pin",
+    "mirror": false,
+    "fen": "4k3/4r3/4p3/4R3/8/8/8/K7 w - - 0 1",
+    "move": "e5e6",
+    "reference": -400,
+    "paths": [
+      {
+        "moves": [
+          "e5e6"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e5e6",
+          "e7e6"
+        ],
+        "sum": -400
+      }
+    ],
+    "old": -400,
+    "patched": -400,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "along_pin",
+    "mirror": true,
+    "fen": "k7/8/8/8/4r3/4P3/4R3/4K3 b - - 0 1",
+    "move": "e4e3",
+    "reference": -400,
+    "paths": [
+      {
+        "moves": [
+          "e4e3"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e4e3",
+          "e2e3"
+        ],
+        "sum": -400
+      }
+    ],
+    "old": -400,
+    "patched": -400,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "king_pinned_guard",
+    "mirror": false,
+    "fen": "4r3/8/8/8/7k/6p1/4N2P/4K3 w - - 0 1",
+    "move": "h2g3",
+    "reference": 100,
+    "paths": [
+      {
+        "moves": [
+          "h2g3"
+        ],
+        "sum": 100
+      }
+    ],
+    "old": 100,
+    "patched": 100,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "king_pinned_guard",
+    "mirror": true,
+    "fen": "4k3/4n2p/6P1/7K/8/8/8/4R3 b - - 0 1",
+    "move": "h7g6",
+    "reference": 100,
+    "paths": [
+      {
+        "moves": [
+          "h7g6"
+        ],
+        "sum": 100
+      }
+    ],
+    "old": 100,
+    "patched": 100,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "king_unprotected",
+    "mirror": false,
+    "fen": "8/8/8/8/7k/6p1/7P/4K3 w - - 0 1",
+    "move": "h2g3",
+    "reference": 0,
+    "paths": [
+      {
+        "moves": [
+          "h2g3"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "h2g3",
+          "h4g3"
+        ],
+        "sum": 0
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "king_unprotected",
+    "mirror": true,
+    "fen": "4k3/7p/6P1/7K/8/8/8/8 b - - 0 1",
+    "move": "h7g6",
+    "reference": 0,
+    "paths": [
+      {
+        "moves": [
+          "h7g6"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "h7g6",
+          "h5g6"
+        ],
+        "sum": 0
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "dynamic_xray",
+    "mirror": false,
+    "fen": "7k/1b6/2p5/3p4/4P3/8/6B1/K7 w - - 0 1",
+    "move": "e4d5",
+    "reference": 0,
+    "paths": [
+      {
+        "moves": [
+          "e4d5"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e4d5",
+          "c6d5"
+        ],
+        "sum": 0
+      },
+      {
+        "moves": [
+          "e4d5",
+          "c6d5",
+          "g2d5"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e4d5",
+          "c6d5",
+          "g2d5",
+          "b7d5"
+        ],
+        "sum": -230
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "dynamic_xray",
+    "mirror": true,
+    "fen": "k7/6b1/8/4p3/3P4/2P5/1B6/7K b - - 0 1",
+    "move": "e5d4",
+    "reference": 0,
+    "paths": [
+      {
+        "moves": [
+          "e5d4"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e5d4",
+          "c3d4"
+        ],
+        "sum": 0
+      },
+      {
+        "moves": [
+          "e5d4",
+          "c3d4",
+          "g7d4"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e5d4",
+          "c3d4",
+          "g7d4",
+          "b2d4"
+        ],
+        "sum": -230
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_xray",
+    "mirror": false,
+    "fen": "3r3k/8/8/3p4/8/8/3Q4/K2R4 w - - 0 1",
+    "move": "d2d5",
+    "reference": -350,
+    "paths": [
+      {
+        "moves": [
+          "d2d5"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "d2d5",
+          "d8d5"
+        ],
+        "sum": -850
+      },
+      {
+        "moves": [
+          "d2d5",
+          "d8d5",
+          "d1d5"
+        ],
+        "sum": -350
+      }
+    ],
+    "old": -350,
+    "patched": -350,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_xray",
+    "mirror": true,
+    "fen": "k2r4/3q4/8/8/3P4/8/8/3R3K b - - 0 1",
+    "move": "d7d4",
+    "reference": -350,
+    "paths": [
+      {
+        "moves": [
+          "d7d4"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "d7d4",
+          "d1d4"
+        ],
+        "sum": -850
+      },
+      {
+        "moves": [
+          "d7d4",
+          "d1d4",
+          "d8d4"
+        ],
+        "sum": -350
+      }
+    ],
+    "old": -350,
+    "patched": -350,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "ep_rook_xray",
+    "mirror": false,
+    "fen": "k7/8/8/3pP3/8/8/7K/3r4 w - d6 0 1",
+    "move": "e5d6",
+    "reference": 0,
+    "paths": [
+      {
+        "moves": [
+          "e5d6"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e5d6",
+          "d1d6"
+        ],
+        "sum": 0
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "ep_rook_xray",
+    "mirror": true,
+    "fen": "3R4/7k/8/8/3Pp3/8/8/K7 b - d3 0 1",
+    "move": "e4d3",
+    "reference": 0,
+    "paths": [
+      {
+        "moves": [
+          "e4d3"
+        ],
+        "sum": 100
+      },
+      {
+        "moves": [
+          "e4d3",
+          "d8d3"
+        ],
+        "sum": 0
+      }
+    ],
+    "old": 0,
+    "patched": 0,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "promotion_reply_325",
+    "mirror": false,
+    "fen": "2r3Q1/7P/8/2p5/1kPp4/8/p4PK1/8 b - - 0 67",
+    "move": "c8g8",
+    "reference": -400,
+    "paths": [
+      {
+        "moves": [
+          "c8g8"
+        ],
+        "sum": 950
+      },
+      {
+        "moves": [
+          "c8g8",
+          "h7g8q"
+        ],
+        "sum": -400
+      },
+      {
+        "moves": [
+          "c8g8",
+          "h7g8r"
+        ],
+        "sum": 50
+      },
+      {
+        "moves": [
+          "c8g8",
+          "h7g8b"
+        ],
+        "sum": 220
+      },
+      {
+        "moves": [
+          "c8g8",
+          "h7g8n"
+        ],
+        "sum": 240
+      }
+    ],
+    "old": -20000,
+    "patched": -400,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 69,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "promotion_reply_325",
+    "mirror": true,
+    "fen": "8/P4pk1/8/1KpP4/2P5/8/7p/2R3q1 w - - 0 67",
+    "move": "c1g1",
+    "reference": -400,
+    "paths": [
+      {
+        "moves": [
+          "c1g1"
+        ],
+        "sum": 950
+      },
+      {
+        "moves": [
+          "c1g1",
+          "h2g1q"
+        ],
+        "sum": -400
+      },
+      {
+        "moves": [
+          "c1g1",
+          "h2g1r"
+        ],
+        "sum": 50
+      },
+      {
+        "moves": [
+          "c1g1",
+          "h2g1b"
+        ],
+        "sum": 220
+      },
+      {
+        "moves": [
+          "c1g1",
+          "h2g1n"
+        ],
+        "sum": 240
+      }
+    ],
+    "old": -20000,
+    "patched": -400,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 69,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 1
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_promotion_q",
+    "mirror": false,
+    "fen": "k6r/6P1/8/8/8/8/8/K7 w - - 0 1",
+    "move": "g7h8q",
+    "reference": 1350,
+    "paths": [
+      {
+        "moves": [
+          "g7h8q"
+        ],
+        "sum": 1350
+      }
+    ],
+    "old": 1350,
+    "patched": 1350,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_promotion_q",
+    "mirror": true,
+    "fen": "k7/8/8/8/8/8/6p1/K6R b - - 0 1",
+    "move": "g2h1q",
+    "reference": 1350,
+    "paths": [
+      {
+        "moves": [
+          "g2h1q"
+        ],
+        "sum": 1350
+      }
+    ],
+    "old": 1350,
+    "patched": 1350,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_promotion_r",
+    "mirror": false,
+    "fen": "k6r/6P1/8/8/8/8/8/K7 w - - 0 1",
+    "move": "g7h8r",
+    "reference": 900,
+    "paths": [
+      {
+        "moves": [
+          "g7h8r"
+        ],
+        "sum": 900
+      }
+    ],
+    "old": 900,
+    "patched": 900,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_promotion_r",
+    "mirror": true,
+    "fen": "k7/8/8/8/8/8/6p1/K6R b - - 0 1",
+    "move": "g2h1r",
+    "reference": 900,
+    "paths": [
+      {
+        "moves": [
+          "g2h1r"
+        ],
+        "sum": 900
+      }
+    ],
+    "old": 900,
+    "patched": 900,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 169,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_promotion_b",
+    "mirror": false,
+    "fen": "k6r/6P1/8/8/8/8/8/K7 w - - 0 1",
+    "move": "g7h8b",
+    "reference": 730,
+    "paths": [
+      {
+        "moves": [
+          "g7h8b"
+        ],
+        "sum": 730
+      }
+    ],
+    "old": 730,
+    "patched": 730,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 170,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 170,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_promotion_b",
+    "mirror": true,
+    "fen": "k7/8/8/8/8/8/6p1/K6R b - - 0 1",
+    "move": "g2h1b",
+    "reference": 730,
+    "paths": [
+      {
+        "moves": [
+          "g2h1b"
+        ],
+        "sum": 730
+      }
+    ],
+    "old": 730,
+    "patched": 730,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 170,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 170,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_promotion_n",
+    "mirror": false,
+    "fen": "k6r/6P1/8/8/8/8/8/K7 w - - 0 1",
+    "move": "g7h8n",
+    "reference": 710,
+    "paths": [
+      {
+        "moves": [
+          "g7h8n"
+        ],
+        "sum": 710
+      }
+    ],
+    "old": 710,
+    "patched": 710,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 170,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 170,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  },
+  {
+    "category": "initial_promotion_n",
+    "mirror": true,
+    "fen": "k7/8/8/8/8/8/6p1/K6R b - - 0 1",
+    "move": "g2h1n",
+    "reference": 710,
+    "paths": [
+      {
+        "moves": [
+          "g2h1n"
+        ],
+        "sum": 710
+      }
+    ],
+    "old": 710,
+    "patched": 710,
+    "old_threshold": {
+      "cases": 1,
+      "threshold_checks": 170,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    },
+    "patched_threshold": {
+      "cases": 1,
+      "threshold_checks": 170,
+      "false_negative": 0,
+      "false_positive": 0,
+      "nonmonotone": 0,
+      "value_mismatches": 0
+    }
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "scope": "EVAL_ONLY_COUNTER_FIXTURES",
+  "all_keys_previously_protected": true,
+  "rows": [
+    {
+      "halfmove": 98,
+      "fen": "5br1/1p1np1k1/2p1bp2/p3p1P1/2P1P3/PPN1BN2/5KP1/7R b - - 98 29",
+      "legal_fifty_claim": false,
+      "current_fifty": false,
+      "mandatory": null,
+      "bestmove": "e6g4",
+      "score": 0,
+      "completed_depth": 17,
+      "aligned": true,
+      "nodes": 10000
+    },
+    {
+      "halfmove": 99,
+      "fen": "5br1/1p1np1k1/2p1bp2/p3p1P1/2P1P3/PPN1BN2/5KP1/7R b - - 99 29",
+      "legal_fifty_claim": true,
+      "current_fifty": false,
+      "mandatory": null,
+      "bestmove": "g7g6",
+      "score": 0,
+      "completed_depth": 24,
+      "aligned": true,
+      "nodes": 10000
+    },
+    {
+      "halfmove": 100,
+      "fen": "5br1/1p1np1k1/2p1bp2/p3p1P1/2P1P3/PPN1BN2/5KP1/7R b - - 100 29",
+      "legal_fifty_claim": true,
+      "current_fifty": true,
+      "mandatory": null,
+      "bestmove": "g7g6",
+      "score": 0,
+      "completed_depth": 24,
+      "aligned": true,
+      "nodes": 10000
+    },
+    {
+      "halfmove": 149,
+      "fen": "5br1/1p1np1k1/2p1bp2/p3p1P1/2P1P3/PPN1BN2/5KP1/7R b - - 149 29",
+      "legal_fifty_claim": true,
+      "current_fifty": true,
+      "mandatory": null,
+      "bestmove": "g7g6",
+      "score": 0,
+      "completed_depth": 24,
+      "aligned": true,
+      "nodes": 10000
+    },
+    {
+      "halfmove": 150,
+      "fen": "5br1/1p1np1k1/2p1bp2/p3p1P1/2P1P3/PPN1BN2/5KP1/7R b - - 150 29",
+      "legal_fifty_claim": true,
+      "current_fifty": true,
+      "mandatory": "SEVENTYFIVE_MOVES",
+      "bestmove": "g7g6",
+      "score": 0,
+      "completed_depth": 24,
+      "aligned": true,
+      "nodes": 10000
+    }
+  ]
+}

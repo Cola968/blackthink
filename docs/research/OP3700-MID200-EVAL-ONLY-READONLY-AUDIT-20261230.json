@@ -1,0 +1,275 @@
+{
+  "status": "READ_ONLY_ACTUAL_MID200_EVAL_ONLY_AUDIT_EXIT0_NO_MATERIALIZATION",
+  "code_commit": "22c16e909c34797129eae065c9acc2eb4174fdc9",
+  "code_sha256": "3244e83caca3ca1524c5b2f5fb860ee0e70b2a1bbb35c8a379078a4712a2865d",
+  "actual": {
+    "status": "SEALED_LEGACY_MID200_EVAL_ONLY_NO_TRAINING",
+    "freeze_sha": "3382177931e0e5028660b167d2554e087c5189e6e1dffd2cb8f09a1871668d1a",
+    "game_count": 200,
+    "generated_gid_count": 200,
+    "prefix_source_gid_count": 200,
+    "whole_gid_count": 400,
+    "unique_full_path_orbits": 30739,
+    "published_rows": 3440,
+    "budget_role": [
+      [
+        "(10000, 'train')",
+        80
+      ],
+      [
+        "(10000, 'val')",
+        20
+      ],
+      [
+        "(20000, 'train')",
+        80
+      ],
+      [
+        "(20000, 'val')",
+        20
+      ]
+    ],
+    "wave_counts": {
+      "206": 8,
+      "207": 7,
+      "208": 8,
+      "209": 8,
+      "210": 6,
+      "211": 7,
+      "212": 7,
+      "213": 6,
+      "214": 8,
+      "215": 9,
+      "216": 6,
+      "217": 8,
+      "218": 5,
+      "219": 8,
+      "220": 6,
+      "221": 6,
+      "222": 7,
+      "223": 8,
+      "224": 7,
+      "225": 6,
+      "226": 7,
+      "227": 7,
+      "228": 6,
+      "229": 6,
+      "230": 7,
+      "231": 6,
+      "232": 8,
+      "233": 5,
+      "234": 7
+    },
+    "legal_plies": 33113,
+    "native_nodes_original": 433425456,
+    "claim_events": 1119,
+    "outcomes": {
+      "1-0": 56,
+      "0-1": 37,
+      "1/2-1/2": 107
+    },
+    "candidate_counts": [
+      [
+        "(10000, 'train')",
+        5999
+      ],
+      [
+        "(10000, 'val')",
+        60
+      ],
+      [
+        "(20000, 'train')",
+        3014
+      ],
+      [
+        "(20000, 'val')",
+        22
+      ]
+    ],
+    "limitations": [
+      "Stratified 20 val+80 train per budget, wave round robin, not IID; no WDL filtering. Only legacy completed206..234. Distinct initial source GIDs and orbits across both budgets.",
+      "Every observed played board protected including initial and terminal. Ledger does not contain alternative internal PV/tree paths, hence no unknown paths inferred.",
+      "Selected exact original game/attempt lines provided, full archive/worker hashes independently checked in original cloud. Recipient cannot independently rehash complete ledger from sample alone; full original archived artifacts remain private and unchanged.",
+      "All generated and prefix-source GIDs held conservatively. Sample is EVAL_ONLY, no training or release authority. Full historical holdout completeness not asserted."
+    ],
+    "whole_gid_sha": "d3ea9bcdbcf3c00b2e2271865ff2a6463f117e74f59937e188ab062c2423df6f",
+    "path_sha": "c57ccfd20735f8691de349ab896876b4585663159188a689c8b543cd42857c3a",
+    "manifest_sha": "91f1726aa7ea75403a805291ad5d5b15a0929e1de7bbe4713e75dcc606f05c64",
+    "elapsed": 13.569391185999848
+  },
+  "wave_candidate_counts": [
+    {
+      "wave": 206,
+      "candidates": 544,
+      "elapsed": 0.9
+    },
+    {
+      "wave": 207,
+      "candidates": 522,
+      "elapsed": 1.11
+    },
+    {
+      "wave": 208,
+      "candidates": 501,
+      "elapsed": 1.34
+    },
+    {
+      "wave": 209,
+      "candidates": 385,
+      "elapsed": 1.52
+    },
+    {
+      "wave": 210,
+      "candidates": 480,
+      "elapsed": 1.67
+    },
+    {
+      "wave": 211,
+      "candidates": 452,
+      "elapsed": 1.83
+    },
+    {
+      "wave": 212,
+      "candidates": 486,
+      "elapsed": 2.08
+    },
+    {
+      "wave": 213,
+      "candidates": 427,
+      "elapsed": 2.31
+    },
+    {
+      "wave": 214,
+      "candidates": 420,
+      "elapsed": 2.5
+    },
+    {
+      "wave": 215,
+      "candidates": 410,
+      "elapsed": 2.66
+    },
+    {
+      "wave": 216,
+      "candidates": 385,
+      "elapsed": 2.84
+    },
+    {
+      "wave": 217,
+      "candidates": 356,
+      "elapsed": 3.02
+    },
+    {
+      "wave": 218,
+      "candidates": 348,
+      "elapsed": 3.18
+    },
+    {
+      "wave": 219,
+      "candidates": 321,
+      "elapsed": 3.37
+    },
+    {
+      "wave": 220,
+      "candidates": 308,
+      "elapsed": 3.52
+    },
+    {
+      "wave": 221,
+      "candidates": 286,
+      "elapsed": 3.73
+    },
+    {
+      "wave": 222,
+      "candidates": 285,
+      "elapsed": 3.91
+    },
+    {
+      "wave": 223,
+      "candidates": 245,
+      "elapsed": 4.08
+    },
+    {
+      "wave": 224,
+      "candidates": 232,
+      "elapsed": 4.28
+    },
+    {
+      "wave": 225,
+      "candidates": 223,
+      "elapsed": 4.47
+    },
+    {
+      "wave": 226,
+      "candidates": 171,
+      "elapsed": 4.61
+    },
+    {
+      "wave": 227,
+      "candidates": 208,
+      "elapsed": 4.79
+    },
+    {
+      "wave": 228,
+      "candidates": 186,
+      "elapsed": 4.97
+    },
+    {
+      "wave": 229,
+      "candidates": 171,
+      "elapsed": 5.12
+    },
+    {
+      "wave": 230,
+      "candidates": 158,
+      "elapsed": 5.27
+    },
+    {
+      "wave": 231,
+      "candidates": 157,
+      "elapsed": 5.45
+    },
+    {
+      "wave": 232,
+      "candidates": 139,
+      "elapsed": 5.62
+    },
+    {
+      "wave": 233,
+      "candidates": 132,
+      "elapsed": 5.77
+    },
+    {
+      "wave": 234,
+      "candidates": 157,
+      "elapsed": 5.98
+    }
+  ],
+  "stratified_selection": [
+    {
+      "selection": "(10000, 'val')",
+      "target": 20,
+      "actual": 20,
+      "inventory": 60
+    },
+    {
+      "selection": "(10000, 'train')",
+      "target": 80,
+      "actual": 80,
+      "inventory": 5999
+    },
+    {
+      "selection": "(20000, 'val')",
+      "target": 20,
+      "actual": 20,
+      "inventory": 22
+    },
+    {
+      "selection": "(20000, 'train')",
+      "target": 80,
+      "actual": 80,
+      "inventory": 3014
+    }
+  ],
+  "materialization_required": true,
+  "limitations": "Wave206 actual544 candidates reported in first output, subsequent 28 waves in attached summary, no writes. Freeze pins all29. No train/release. Parent must produce ZIP and readback after exact freeze match."
+}

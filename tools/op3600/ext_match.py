@@ -1,5 +1,5 @@
 """external comparison of two own engines: both play the same openings against the same foreign engines at the same time, no resign and no draw rule, private net memory (BT_SHARED_NET unset).
-ext_match.py NAME A.json B.json --tc T --rounds R --conc N(per side) --seed S [--book FILE] [--eval]   resumable; evaluation = paired by opponent and opening, bootstrap over the pairs"""
+ext_match.py NAME A.json B.json --tc T --rounds R --conc N(per side) --seed S [--book FILE] [--eval]   resumable; evaluation = every game counts, bootstrap over the openings (corrected 30.12. 19:54: the first version kept only one of two games with the same opponent, opening and colour)"""
 import argparse,hashlib,json,os,random,re,subprocess,sys,threading,time
 from collections import defaultdict
 from pathlib import Path
@@ -15,17 +15,17 @@ def evaluate():
         for g in (D/f'{k}.pgn').read_text(encoding='utf-8',errors='replace').split('[Event ')[1:]:
             t=dict(re.findall(r'\[(\w+) "([^"]*)"\]',g))
             if t.get('Result') not in R: continue
-            w=t['White']=='ME'; s=R[t['Result']]; p[(t['Black'] if w else t['White'],t['FEN'],w)]=(s if w else 1-s,t.get('Termination',''))
+            w=t['White']=='ME'; s=R[t['Result']]; p[(t['Black'] if w else t['White'],t['FEN'],int(t['Round']),w)]=(s if w else 1-s,t.get('Termination',''))
         G[k]=p
     S=sorted(set(G['A'])&set(G['B'])); print('games A',len(G['A']),'B',len(G['B']),'common',len(S),'abnormal',sum(v[1] not in('normal','') for p in G.values() for v in p.values()))
     import math; elo=lambda x:-400*math.log10(1/min(max(x,1e-6),1-1e-6)-1); U=defaultdict(list)
-    for q in S: U[q[:2]].append((G['A'][q][0],G['B'][q][0]))
+    for q in S: U[q[:2]].append((G['A'][q][0],G['B'][q][0]))   # fastchess repeats openings between opponents and, after 300 rounds, for the same opponent: count every game, resample whole openings
     def st(u): z=[v for x in u for v in x]; m=[sum(v[i] for v in z)/len(z) for i in (0,1)]; return elo(m[0]),elo(m[1]),elo(m[0])-elo(m[1])
     def line(n,u): r=random.Random(7); b=[st([u[r.randrange(len(u))] for _ in u]) for _ in range(2000)]; q=st(u); ci=[(sorted(x[i] for x in b)[49],sorted(x[i] for x in b)[1949]) for i in range(3)]; print(f'{n:18} games {sum(map(len,u)):5}  A {q[0]:+7.1f} [{ci[0][0]:+.1f},{ci[0][1]:+.1f}]  B {q[1]:+7.1f} [{ci[1][0]:+.1f},{ci[1][1]:+.1f}]  A-B {q[2]:+6.1f} [{ci[2][0]:+.1f},{ci[2][1]:+.1f}]'); return q,ci
     for n,_ in F:
         u=[v for k,v in U.items() if k[0]==n]
         if u: line(n,u)
-    q,ci=line('ALL',list(U.values())); return dict(games=len(S)*2,A=round(q[0],1),B=round(q[1],1),diff=round(q[2],1),ci=[round(x,1) for x in ci[2]])
+    q,ci=line('ALL',[[v for k,x in U.items() if k[1]==f for v in x] for f in sorted({k[1] for k in U})]); print('distinct openings',len({k[1] for k in U})); return dict(games=len(S)*2,A=round(q[0],1),B=round(q[1],1),diff=round(q[2],1),ci=[round(x,1) for x in ci[2]])
 if o.eval: evaluate(); sys.exit()
 E={k:json.loads(Path(p).read_text()) for k,p in (('A',o.A),('B',o.B))}
 for n,p in F:

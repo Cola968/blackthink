@@ -1,0 +1,24 @@
+{
+  "archive_sha256": "4e298f11e8acfa106babe02968f2e61582145e7874c59284690b20b9650e0e07",
+  "combined_original_overlap": 3006,
+  "combined_sha256": "b71e7cf136753512ad6924ccb05f8278682f60a6c375194a40b31b6b43659ca9",
+  "counts": {
+    "b": 1174766,
+    "w": 1457270
+  },
+  "digest_sha256": "50e9f80512b5dc8a9d81f5ea3a3fd8c31976b485cbaa137f95752b4d38952c9a",
+  "distinct_orbits": 2609759,
+  "keys_sha256": "18db1d02026c4c2aef3db4b65bd2d5888c1dab82d654e17ff1cc08018394bd1c",
+  "limitations": "Pinned official UHO candidate endpoint book matches historical count but actual test-book identity still unverified. EPD lacks full trajectories. Historical PGNs and Dec23 remain missing; new playon trajectories also needed. No training clearance. Fast exact encoder parity independently checked on prefix and distributed sample.",
+  "official_decompressed_sha256": "7a7f6470615a69c6cf23d565417701d38732876f480af90d67b42abade35644a",
+  "official_decompressed_sha384_b64": "QHAU1P3LurcJr7UTRI7HZCVFsoYBWC3OTsBqZY/FfQA6VQo3MmECWtByB4gVACW5",
+  "overlap": 0,
+  "overlap_already_diagnostic": 0,
+  "overlap_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "parity_with_trusted_orbit": 14322,
+  "records": 2632036,
+  "remaining_before_missing_holdouts": 2741059,
+  "snapshot_rows": 2744065,
+  "snapshot_sha256": "902c1c5aeb9718e72ba13350de3092b09b91bcf7de7cddc74279c42327c70ed1",
+  "status": "PARTIAL_UHO_CANDIDATE_ENDPOINT_SCOPE_ONLY"
+}

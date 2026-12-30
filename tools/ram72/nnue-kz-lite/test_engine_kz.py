@@ -17,8 +17,8 @@ def check_engine(exe,net,fens,expected_load=True):
     lines=o.stdout.splitlines()
     if expected_load:
         assert sum("EvalFile loaded" in l for l in lines)==1 and not any("EvalFile rejected" in l for l in lines),lines
-        out=[int(l.split()[3]) for l in lines if l.startswith("info string eval ")]
-        assert len(out)==len(fens) and all("(side to move, NNUE)" in l for l in lines if l.startswith("info string eval ")),lines
+        out=[int(l.split()[3]) for l in lines if l.startswith("info string eval ") and "(side to move, " in l]
+        assert len(out)==len(fens) and all("(side to move, NNUE)" in l for l in lines if l.startswith("info string eval ") and "(side to move, " in l),lines
         return out
     assert any("EvalFile rejected" in l for l in lines) and not any("EvalFile loaded" in l for l in lines),lines
 def recalc(b):

@@ -1,0 +1,79 @@
+{
+  "by_mode": {
+    "NO_CLAIM": {
+      "claim_games": 20,
+      "claimed": 0,
+      "decisive": 24,
+      "draw": 4,
+      "games": 28,
+      "held_candidate_rows": 914,
+      "hold": 10,
+      "nodes": 77406718,
+      "original_outcome_reproduced": 28,
+      "selected_candidates": 1713,
+      "unresolved": 0
+    },
+    "RATIONAL": {
+      "claim_games": 20,
+      "claimed": 13,
+      "decisive": 15,
+      "draw": 13,
+      "games": 28,
+      "held_candidate_rows": 135,
+      "hold": 2,
+      "nodes": 68436162,
+      "selected_candidates": 1540,
+      "unresolved": 0
+    }
+  },
+  "eval_keys": 5050,
+  "eval_keys_sha": "85ce30215b45fb18405bd86d276e644d4a2b2d8425ee093a9227a3e7662a0231",
+  "games": 56,
+  "ledger_sha": "26053654ae48f3fcd82dc5d6f287bb1991d8cceaf04e502fe762552d76c6bc31",
+  "legal_plies": 9961,
+  "limitations": "Enriched seeds, not population rate; same-start replay may differ due search history. WDL actual outcome under declared policy; no training labels or automatic relabel.",
+  "manifest_sha": "b6f8f532d45b9a4ef294bc423e1edd91ecae1c3c74e24c876871a533471a21e7",
+  "missed_claim_events": [],
+  "paired": {
+    "candidate_rows_removed_by_claim": 173,
+    "claim_search_matches_base_move_score_nodes": 13,
+    "claimant_base_loser": 4,
+    "claimant_base_winner": 5,
+    "identical_overlap_moves_scores_nodes": 28,
+    "outcome_change": 9,
+    "pairs": 28,
+    "rational_claim": 13
+  },
+  "pairs_sha": "93535bd8a28b8c3d5c28e588769b49126e139780afddb0392e2c70556b91f56c",
+  "scope": "EVAL_ONLY; enriched nonrepresentative previously sampled seeds",
+  "status": "COMPLETE",
+  "strata": {
+    "AUTOMATIC_DRAW": {
+      "identical_prefix": 4,
+      "outcome_change": 0,
+      "pairs": 4,
+      "rational_claim": 4
+    },
+    "LOSER_CLAIM_ALL": {
+      "claimant_base_loser": 4,
+      "claimant_base_winner": 4,
+      "identical_prefix": 10,
+      "outcome_change": 8,
+      "pairs": 10,
+      "rational_claim": 8
+    },
+    "NO_CLAIM_DECISIVE": {
+      "identical_prefix": 8,
+      "outcome_change": 0,
+      "pairs": 8
+    },
+    "WINNER_CLAIM": {
+      "claimant_base_loser": 0,
+      "claimant_base_winner": 1,
+      "identical_prefix": 6,
+      "outcome_change": 1,
+      "pairs": 6,
+      "rational_claim": 1
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "eligible_positions": 48,
+  "eligible_strata": {
+    "control": 16,
+    "loss": 16,
+    "tactical_control": 16
+  },
+  "eligible_iterations": 103,
+  "advance_positions": 46,
+  "off_and_diag_parity": 48,
+  "total_actual_nodes": 14400000,
+  "binary_sha": "55d7d6966a1dd879c48f2022e5b2d0dea5eca3c7ce6e6087803007994d69fdb9",
+  "raw_sha": "fe4be6c0d8e4971335bef82579b07d76a230118f20b74b7f3fabb50fd09bb63e",
+  "key_sha": "c964d703461bc4a4bb17822051bd3f5bb682f6b61a40de2609812bf463b4d58f",
+  "key_count": 3358,
+  "pass": true
+}

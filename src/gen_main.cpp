@@ -8,7 +8,7 @@
 //   w = positions of own earlier games from chosen classes (GEN_STARTS=file.btd, GEN_WPCT=percent of the games), varied by two sane plies; castling rights are lost,
 //       so the file must only hold positions where they do not matter (tools/op3600/weak_starts.py).
 //   t = positions from inside the search of the game moves (GEN_TREE=chance in percent per move): uniformly drawn from all positions the net evaluated, then searched
-//       on their own with the same budget, tables kept; no game result, the wdl byte is not valid. Only quiet ones out of check are kept, like everywhere else.
+//       on their own with the same budget, own cleared tables, fifty-move counter at zero; no game result, the wdl byte is not valid. Only quiet ones out of check are kept, like everywhere else.
 // games-<tag>.txt holds every 200th game (type|start fen|moves|result|reason|records) for an independent replay.
 #include <atomic>
 #include <cstdio>
@@ -246,7 +246,8 @@ int main(int argc, char** argv) {
   const auto t0 = std::chrono::steady_clock::now();
   auto work = [&](int id) {
     Rng rng(seed * 1000003 + std::uint64_t(id));
-    Search s(8), small(1), deep(study ? 64 : 1);
+    Search s(8), small(1), sub(tree ? 2 : 1), deep(study ? 64 : 1);
+    sub.ev_.set_network(net);
     s.ev_.set_network(net); small.ev_.set_network(net); deep.ev_.set_network(net);
     std::vector<Rec> rec, inner;
     s.tree_rng ^= rng() | 1;
@@ -284,7 +285,11 @@ int main(int argc, char** argv) {
           Position q = s.tree_pos;
           MoveList ql; generate_legal(q, ql);
           if (ql.n && !q.in_check() && q.halfmove < 80 && !q.insufficient_material()) {
-            const SearchResult z = s.run(q, {}, lim);
+            // The net sees neither the fifty-move counter nor the line that led here: count from zero, and use separate tables. With the tables of the game
+            // search some won positions got the label 0 (draw scores that belong to the line, not to the position).
+            q.halfmove = 0;
+            sub.clear(); sub.stop = false;
+            const SearchResult z = sub.run(q, {}, lim);
             const int a = std::abs(z.score);
             if (z.best != Move() && !(skip_stale && z.stale) && !z.best.is_capture() && !z.best.is_promo() && a < 4000 && (a <= 1000 || rng() % 8 == 0)) {
               const Rec x = pack(q, z.score, game);

@@ -1,0 +1,405 @@
+{
+  "agg": {
+    "('bound', 1)": {
+      "abs": 27009932,
+      "mean_abs": 55.34130364851934,
+      "n": 488061,
+      "rate": 0.06920446419607384,
+      "signed": -27009932,
+      "supp_abs": 1821328,
+      "supp_mean_abs": 53.92373282804358,
+      "supp_signed": -1821328,
+      "suppressed": 33776
+    },
+    "('bound', 2)": {
+      "abs": 70216298,
+      "mean_abs": 78.3965026751342,
+      "n": 895656,
+      "rate": 0,
+      "signed": 70216298,
+      "supp_mean_abs": null
+    },
+    "('bound', 3)": {
+      "abs": 4171374,
+      "mean_abs": 51.54298776720623,
+      "n": 80930,
+      "rate": 0,
+      "signed": 286090,
+      "supp_mean_abs": null
+    },
+    "('clock', 0)": {
+      "abs": 98848075,
+      "mean_abs": 71.48317274315599,
+      "n": 1382816,
+      "rate": 0.02428739615393516,
+      "signed": 42947521,
+      "supp_abs": 1811133,
+      "supp_mean_abs": 53.9268423403305,
+      "supp_signed": -1811133,
+      "suppressed": 33585
+    },
+    "('clock', 1)": {
+      "abs": 1911046,
+      "mean_abs": 33.816042326544334,
+      "n": 56513,
+      "rate": 0.00231805071399501,
+      "signed": 426606,
+      "supp_abs": 6996,
+      "supp_mean_abs": 53.404580152671755,
+      "supp_signed": -6996,
+      "suppressed": 131
+    },
+    "('clock', 2)": {
+      "abs": 638483,
+      "mean_abs": 25.21854016904969,
+      "n": 25318,
+      "rate": 0.002369855438818232,
+      "signed": 118329,
+      "supp_abs": 3199,
+      "supp_mean_abs": 53.31666666666667,
+      "supp_signed": -3199,
+      "suppressed": 60
+    },
+    "('depth', 0)": {
+      "abs": 70009088,
+      "mean_abs": 63.92566592766015,
+      "n": 1095164,
+      "rate": 0.02380830633585472,
+      "signed": 32766556,
+      "supp_abs": 1323689,
+      "supp_mean_abs": 50.766625757459536,
+      "supp_signed": -1323689,
+      "suppressed": 26074
+    },
+    "('depth', 1)": {
+      "abs": 20493113,
+      "mean_abs": 73.94285002958708,
+      "n": 277148,
+      "rate": 0.021786193658262013,
+      "signed": 7354579,
+      "supp_abs": 345663,
+      "supp_mean_abs": 57.24792977807221,
+      "supp_signed": -345663,
+      "suppressed": 6038
+    },
+    "('depth', 2)": {
+      "abs": 10895403,
+      "mean_abs": 117.99862457356366,
+      "n": 92335,
+      "rate": 0.018021335354957493,
+      "signed": 3371321,
+      "supp_abs": 151976,
+      "supp_mean_abs": 91.33173076923077,
+      "supp_signed": -151976,
+      "suppressed": 1664
+    },
+    "('phase', 1)": {
+      "abs": 23774336,
+      "mean_abs": 72.38298442390365,
+      "n": 328452,
+      "rate": 0.058644794368735764,
+      "signed": 7709856,
+      "supp_abs": 1167042,
+      "supp_mean_abs": 60.58778942996574,
+      "supp_signed": -1167042,
+      "suppressed": 19262
+    },
+    "('phase', 2)": {
+      "abs": 77623268,
+      "mean_abs": 68.31861432236543,
+      "n": 1136195,
+      "rate": 0.012774215693608931,
+      "signed": 35782600,
+      "supp_abs": 654286,
+      "supp_mean_abs": 45.07964723715034,
+      "supp_signed": -654286,
+      "suppressed": 14514
+    },
+    "('reason', 1)": {
+      "abs": 81405300,
+      "mean_abs": 68.05484495540775,
+      "n": 1196172,
+      "rate": 0,
+      "signed": 36469944,
+      "supp_mean_abs": null
+    },
+    "('reason', 2)": {
+      "abs": 18170976,
+      "mean_abs": 77.42246877915969,
+      "n": 234699,
+      "rate": 0,
+      "signed": 8843840,
+      "supp_mean_abs": null
+    },
+    "('reason', 3)": {
+      "abs": 1821328,
+      "mean_abs": 53.92373282804358,
+      "n": 33776,
+      "rate": 1,
+      "signed": -1821328,
+      "supp_abs": 1821328,
+      "supp_mean_abs": 53.92373282804358,
+      "supp_signed": -1821328,
+      "suppressed": 33776
+    },
+    "('total', 'all')": {
+      "abs": 101397604,
+      "mean_abs": 69.23006294349423,
+      "n": 1464647,
+      "rate": 0.023060846743276707,
+      "signed": 43492456,
+      "supp_abs": 1821328,
+      "supp_mean_abs": 53.92373282804358,
+      "supp_signed": -1821328,
+      "suppressed": 33776
+    }
+  },
+  "ci": [
+    [
+      0.01830392975033089,
+      0.028157831088270698
+    ],
+    [
+      48.488319696430686,
+      59.53273161856516
+    ]
+  ],
+  "cluster_total": 128,
+  "exclude": "5303eb287dbb06815271a34aa211daa76d374e1ae4d5fdf1e46498efcf96b09a",
+  "frozen": "7b63fb1536f4db0a3693be7e8cb84f7d8c74ee600dd91d2cd1c48b0788ca5cbc",
+  "frozen_gids": "4f291624f767dcfc7847e0e3c1747347d8138a4253fb2d5215ea472ce5128ce4",
+  "group": {
+    "20000": {
+      "aligned": 125,
+      "completed_move_changed": 27,
+      "depth_changed": 40,
+      "finite": 124,
+      "finite_changed": 85,
+      "finite_flip100": 0,
+      "finite_mean_abs": 15.370967741935484,
+      "finite_mean_signed": 0.20967741935483872,
+      "finite_median_abs": 2.5,
+      "mate_transition": {
+        "(-1, -1)": 1,
+        "(0, 0)": 124
+      },
+      "n": 128,
+      "played_move_changed": 29,
+      "pv_changed": 92,
+      "score_changed": 88
+    },
+    "100000": {
+      "aligned": 126,
+      "completed_move_changed": 36,
+      "depth_changed": 76,
+      "finite": 112,
+      "finite_changed": 93,
+      "finite_flip100": 0,
+      "finite_mean_abs": 22.098214285714285,
+      "finite_mean_signed": -2.044642857142857,
+      "finite_median_abs": 9,
+      "mate_transition": {
+        "(-1, -1)": 6,
+        "(-1, 0)": 1,
+        "(0, 0)": 112,
+        "(0, 1)": 1,
+        "(1, 0)": 1,
+        "(1, 1)": 5
+      },
+      "n": 128,
+      "played_move_changed": 38,
+      "pv_changed": 112,
+      "score_changed": 101
+    },
+    "advantage": {
+      "aligned": 30,
+      "completed_move_changed": 7,
+      "depth_changed": 11,
+      "finite": 25,
+      "finite_changed": 14,
+      "finite_flip100": 0,
+      "finite_mean_abs": 15.04,
+      "finite_mean_signed": 12.88,
+      "finite_median_abs": 6,
+      "mate_transition": {
+        "(0, 0)": 25,
+        "(1, 0)": 1,
+        "(1, 1)": 4
+      },
+      "n": 32,
+      "played_move_changed": 9,
+      "pv_changed": 19,
+      "score_changed": 18
+    },
+    "all": {
+      "aligned": 251,
+      "completed_move_changed": 63,
+      "depth_changed": 116,
+      "finite": 236,
+      "finite_changed": 178,
+      "finite_flip100": 0,
+      "finite_mean_abs": 18.5635593220339,
+      "finite_mean_signed": -0.8601694915254238,
+      "finite_median_abs": 6,
+      "mate_transition": {
+        "(-1, -1)": 7,
+        "(-1, 0)": 1,
+        "(0, 0)": 236,
+        "(0, 1)": 1,
+        "(1, 0)": 1,
+        "(1, 1)": 5
+      },
+      "n": 256,
+      "played_move_changed": 67,
+      "pv_changed": 204,
+      "score_changed": 189
+    },
+    "defensive_proxy": {
+      "aligned": 32,
+      "completed_move_changed": 10,
+      "depth_changed": 8,
+      "finite": 25,
+      "finite_changed": 17,
+      "finite_flip100": 0,
+      "finite_mean_abs": 16.04,
+      "finite_mean_signed": -3.24,
+      "finite_median_abs": 3,
+      "mate_transition": {
+        "(-1, -1)": 6,
+        "(-1, 0)": 1,
+        "(0, 0)": 25
+      },
+      "n": 32,
+      "played_move_changed": 10,
+      "pv_changed": 19,
+      "score_changed": 19
+    },
+    "mid_balanced": {
+      "aligned": 30,
+      "completed_move_changed": 8,
+      "depth_changed": 18,
+      "finite": 30,
+      "finite_changed": 28,
+      "finite_flip100": 0,
+      "finite_mean_abs": 41.1,
+      "finite_mean_signed": -5.766666666666667,
+      "finite_median_abs": 28.5,
+      "mate_transition": {
+        "(0, 0)": 30
+      },
+      "n": 32,
+      "played_move_changed": 10,
+      "pv_changed": 32,
+      "score_changed": 30
+    },
+    "mid_imbalanced": {
+      "aligned": 32,
+      "completed_move_changed": 19,
+      "depth_changed": 17,
+      "finite": 31,
+      "finite_changed": 30,
+      "finite_flip100": 0,
+      "finite_mean_abs": 24.838709677419356,
+      "finite_mean_signed": -13.35483870967742,
+      "finite_median_abs": 18,
+      "mate_transition": {
+        "(-1, -1)": 1,
+        "(0, 0)": 31
+      },
+      "n": 32,
+      "played_move_changed": 19,
+      "pv_changed": 32,
+      "score_changed": 30
+    },
+    "minor": {
+      "aligned": 32,
+      "completed_move_changed": 4,
+      "depth_changed": 12,
+      "finite": 32,
+      "finite_changed": 21,
+      "finite_flip100": 0,
+      "finite_mean_abs": 21,
+      "finite_mean_signed": -6.8125,
+      "finite_median_abs": 2,
+      "mate_transition": {
+        "(0, 0)": 32
+      },
+      "n": 32,
+      "played_move_changed": 4,
+      "pv_changed": 25,
+      "score_changed": 21
+    },
+    "other_rook": {
+      "aligned": 32,
+      "completed_move_changed": 5,
+      "depth_changed": 16,
+      "finite": 31,
+      "finite_changed": 24,
+      "finite_flip100": 0,
+      "finite_mean_abs": 15.419354838709678,
+      "finite_mean_signed": 8.516129032258064,
+      "finite_median_abs": 7,
+      "mate_transition": {
+        "(0, 0)": 31,
+        "(1, 1)": 1
+      },
+      "n": 32,
+      "played_move_changed": 5,
+      "pv_changed": 27,
+      "score_changed": 25
+    },
+    "pawn": {
+      "aligned": 32,
+      "completed_move_changed": 3,
+      "depth_changed": 13,
+      "finite": 32,
+      "finite_changed": 23,
+      "finite_flip100": 0,
+      "finite_mean_abs": 6.90625,
+      "finite_mean_signed": 2.03125,
+      "finite_median_abs": 2.5,
+      "mate_transition": {
+        "(0, 0)": 32
+      },
+      "n": 32,
+      "played_move_changed": 3,
+      "pv_changed": 23,
+      "score_changed": 23
+    },
+    "rook_pawn_rook": {
+      "aligned": 31,
+      "completed_move_changed": 7,
+      "depth_changed": 21,
+      "finite": 30,
+      "finite_changed": 21,
+      "finite_flip100": 0,
+      "finite_mean_abs": 7.666666666666667,
+      "finite_mean_signed": 1.0666666666666667,
+      "finite_median_abs": 2.5,
+      "mate_transition": {
+        "(0, 0)": 30,
+        "(0, 1)": 1
+      },
+      "n": 32,
+      "played_move_changed": 7,
+      "pv_changed": 27,
+      "score_changed": 23
+    }
+  },
+  "off_on_totals": {
+    "('patch', 0, 1)": {
+      "abs_residual": 101397604,
+      "applied": 1464647,
+      "eligible": 1464647
+    },
+    "('patch', 1, 1)": {
+      "abs_residual": 101095424,
+      "applied": 1424280,
+      "eligible": 1458534
+    }
+  },
+  "parity": "14b1d929c92204de7c076ed991949e5c107c334ac6c22f81aab65a069fbc749a",
+  "parity_exclusion": "9097e48b3085eba909e4020d48fc8a7021db2f1b4b577427be7417075ec9287c",
+  "queries": "c832e84b9875d69cbf677ba83b5129482bae92ad0e30efd8842050758b20b77d",
+  "receipt": "5841b147d373276a4b3e412a09eef096fb5a2616f3d1a908f136b6740cc7b117"
+}

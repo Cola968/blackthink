@@ -14,7 +14,7 @@ ROW, CH = 32, 4096   # rows per chunk: consecutive rows stem from few games, so 
 class Source:
     """endless random chunks of a set of files, every chunk once per pass; reads only what it returns (no whole file in RAM)"""
     def __init__(s, dirs, seed, table=None):
-        fs = [f for d in dirs for f in sorted(Path(d).glob('*.btd')) if f.name[0] == 't' or 'train' in f.name]; assert fs, dirs
+        fs = [f for d in dirs for f in sorted(Path(d).glob('*.btd')) if 'val' not in f.name and (f.name[0] == 't' or 'train' in f.name)]; assert fs, dirs
         s.m = [np.memmap(f, np.uint8, 'r') for f in fs]; s.ix = np.array([(i, j) for i, m in enumerate(s.m) for j in range(len(m) // ROW // CH)], dtype=np.int64); assert len(s.ix), 'files too small'
         s.rows = sum(len(m) // ROW for m in s.m); s.rng = np.random.default_rng(seed); s.table = table; s.at = len(s.ix); s.passes = 0
     def take(s, n):

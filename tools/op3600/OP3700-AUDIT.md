@@ -81,3 +81,11 @@ Match: je 400 Partien 5+0,05 gegen A; die besten zwei weiter gegen G3-E04 und vi
 - Z2 mit allen 512 Partien bestätigt: Zug mit Abfall ab 0,30 im Median 0,97 des Budgets, alle Züge 0,73, Zug davor 0,69. Niederlagen: 5 % Restzeit.
 
 - **Fortsetzung der Kalibrierung ohne vorzeitige Wertung** (playon.py, eingereiht als 001-playon): Alle 343 vorzeitig gewerteten Partien werden mit denselben Engines, ganzer Zugfolge und den Restzeiten aus dem PGN bis zum echten Ende gespielt. Ausgewertet wird mit allen Partien, gleich wie es ausgeht; danach gemeinsame Schätzung neu. Unterschiede zum Original: leere Hashtabellen beim Fortsetzen, sieben statt vier Partien gleichzeitig, Restzeiten aus gerundeten Zugzeiten.
+
+## 9. Technische Leitung liegt bei Claude (Besitzer, 30.12. ~10:05), Plan darf jederzeit geändert werden
+Neue Reihenfolge der CPU: 000-diag, 001-playon, 002-export, 003/004 Angriffsmerkmale, 010/011 Datenvergleich, 020 Fehlerbehebungen, 021 Zeit. GPU: 041/042 Angriffsmerkmale, 051-053 externe Piloten.
+**BT-A5, eigenes Schema für Angriffsmerkmale:** Jeder Angriff auf ein besetztes Feld ist eine Eingabe (Gegner = Drohung, eigene Figur = Deckung): Angreifer x Angegriffener x Zielfeld (9.216 Zeilen, `THR=1`), dazu wahlweise Angreifer x Angegriffener x Feld des Angreifers (`THR=2`). Zeilen in int8, gleicher Akkumulator. Im Mittel 26 Angriffe je Stellung. Bewusst viel kleiner als die üblichen Schemata mit Zehntausenden Zeilen, damit es in den Cache des 5700X passt.
+Geprüft: Angriffslisten gegen python-chess gleich (400 Stellungen); Engine gegen Trainer höchstens 1,0 Abweichung (400 Stellungen); altes Netz in der neuen Engine mit gleicher Knotenzahl (326.633).
+Einfache Fassung etwa ein Drittel des Tempos (206 gegen 642 Tsd. Knoten/s, untrainiertes Netz, unter Last). Entscheidung vorab: Match bei 20.000 festen Knoten, 800 Partien gegen das gleich trainierte Netz ohne Angriffsmerkmale. Unter +15: verwerfen. Ab +15: inkrementelle Fassung bauen; sie muss mindestens 80 % des Tempos halten, sonst zählt nur das Zeitmatch.
+**Datenvergleich, nur Validierung:** gemischt vor neu vor alt in den meisten Prüfgruppen; der Verdacht D4 (alte Daten bremsen) ist damit nicht gestützt. Matches entscheiden.
+**Externe Daten, Skala:** Quantile auf 2.048.000 gleichen Stellungen: Leela 100/200/400/1.000 entspricht bei uns 105/164/263/446.

@@ -145,6 +145,16 @@ int Evaluator::evaluate(const Position& pos) {
   compute(pos, 1);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
+  if (net_->num_threats) {  // BT-A5, plain version: the attack rows are added from scratch at every evaluation
+    alignas(64) std::int16_t sum[2][nnue::MAX_HIDDEN];
+    int row[2][nnue::MAX_THREATS];
+    const int n = nnue::threat_features(pos, net_->num_threats > nnue::THREAT_BLOCK, row[0], row[1]);
+    for (int p = 0; p < 2; ++p) {
+      std::memcpy(sum[p], acc_ptr(top_, p), std::size_t(hidden_) * sizeof(std::int16_t));
+      nnue::add_threat_rows(*net_, sum[p], row[p], n);
+    }
+    return nnue::evaluate(*net_, sum[stm], sum[stm ^ 1], nnue::output_bucket(pos, net_->bucket_scheme));
+  }
   const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
   return hybrid_ ? v + bt::evaluate(pos) : v;

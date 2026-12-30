@@ -1,4 +1,5 @@
 #include "nnue.hpp"
+#include "attacks.hpp"
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
@@ -108,22 +109,27 @@ std::array<std::uint8_t, 32> file_checksum(const std::uint8_t* image, std::size_
 }  // namespace
 
 static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::size_t size, std::string& error) {
-  constexpr std::size_t HEAD = 48;
+  const bool a5 = size >= 52 && std::memcmp(data, "BTN5", 4) == 0;
+  const std::size_t HEAD = a5 ? 52 : 48;
+  const int NTH = a5 ? int(rd<std::uint32_t>(data + 16)) : 0;
   auto fail = [&](const char* m) { error = std::string("BTN4: ") + m; return nullptr; };
   if (size < HEAD) return fail("short file");
   const int H = int(rd<std::uint32_t>(data + 4)), NF = NUM_FEATURES_KB;
   if (H < 64 || H > MAX_HIDDEN || H % 64 || rd<std::uint32_t>(data + 8) != A4_L1 || rd<std::uint32_t>(data + 12) != A4_L2) return fail("unsupported layer sizes");
   const std::size_t n1 = std::size_t(BUCKETS) * std::size_t(H) * A4_L1, floats = std::size_t(BUCKETS) * (A4_L1 + 2 * A4_L1 * A4_L2 + A4_L2 + A4_L2 + 1);
-  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + n1 + floats * 4) return fail("wrong file size");
+  if (a5 && NTH != THREAT_BLOCK && NTH != 2 * THREAT_BLOCK) return fail("unsupported number of attack inputs");
+  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + std::size_t(NTH) * std::size_t(H) + n1 + floats * 4) return fail("wrong file size");
   const auto sum = Sha256::hash(data + HEAD, size - HEAD);
-  if (std::memcmp(sum.data(), data + 16, 32) != 0) return fail("checksum mismatch (corrupt file)");
+  if (std::memcmp(sum.data(), data + HEAD - 32, 32) != 0) return fail("checksum mismatch (corrupt file)");
   auto net = std::make_shared<Network>();
+  net->num_threats = NTH;
   net->hidden = H; net->arch = 2; net->num_features = NF; net->bucket_scheme = BUCKETS_NON_PAWN_MATERIAL; net->mirrored = true;
   net->checksum = sum;
   const std::uint8_t* p = data + HEAD;
   auto take = [&]<class T>(AlignedPtr<T>& a, std::size_t n) { a = aligned_array<T>(n); std::memcpy(a.get(), p, n * sizeof(T)); p += n * sizeof(T); };
   take(net->l0w, std::size_t(NF) * std::size_t(H));
   take(net->l0b, std::size_t(H));
+  if (a5) take(net->thr, std::size_t(NTH) * std::size_t(H));
   std::vector<int> max_abs(std::size_t(H), 0);
   for (std::size_t f = 0; f < std::size_t(NF); ++f)
     for (std::size_t i = 0; i < std::size_t(H); ++i) max_abs[i] = std::max(max_abs[i], std::abs(int(net->l0w[f * std::size_t(H) + i])));
@@ -141,7 +147,7 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
 }
 
 std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error) {
-  if (data && size >= 4 && std::memcmp(data, "BTN4", 4) == 0) return load_deep(data, size, error);
+  if (data && size >= 4 && (std::memcmp(data, "BTN4", 4) == 0 || std::memcmp(data, "BTN5", 4) == 0)) return load_deep(data, size, error);
   auto fail = [&](const std::string& m) -> std::shared_ptr<const Network> {
     error = m;
     return nullptr;
@@ -491,6 +497,45 @@ void update(const Network& n, std::int16_t* c, const std::int16_t* p, const Feat
 int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int b) {
   if (n.deep) return evaluate_deep(n, s, o, b);
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
+}
+int threat_features(const Position& pos, bool two_kinds, int* white, int* black) {
+  const U64 occ = pos.occupied();
+  int flip[2];  // board turned for black, mirrored if the own king is on files e-h
+  for (int p = 0; p < 2; ++p) flip[p] = (p ? 56 : 0) ^ ((pos.king_sq(Color(p)) & 7) >= 4 ? 7 : 0);
+  int n = 0;
+  for (U64 b = occ; b; b &= b - 1) {
+    const int s = __builtin_ctzll(b), a = pos.piece_on(s), c = a / 6, t = a % 6;
+    U64 x = 0;
+    switch (t) {
+      case PAWN: x = att::T.pawn[c][s]; break;
+      case KNIGHT: x = att::T.knight[s]; break;
+      case BISHOP: x = att::bishop(s, occ); break;
+      case ROOK: x = att::rook(s, occ); break;
+      case QUEEN: x = att::bishop(s, occ) | att::rook(s, occ); break;
+      default: x = att::T.king[s];
+    }
+    for (x &= occ; x; x &= x - 1) {
+      const int q = __builtin_ctzll(x), v = pos.piece_on(q), vc = v / 6, vt = v % 6;
+      const int w = ((c * 6 + t) * 12 + v) * 64, k = (((c ^ 1) * 6 + t) * 12 + (vc ^ 1) * 6 + vt) * 64;
+      if (n + 2 > MAX_THREATS) return n;
+      white[n] = w + (q ^ flip[0]); black[n++] = k + (q ^ flip[1]);
+      if (two_kinds) { white[n] = THREAT_BLOCK + w + (s ^ flip[0]); black[n++] = THREAT_BLOCK + k + (s ^ flip[1]); }
+    }
+  }
+  return n;
+}
+
+__attribute__((target("avx2"))) void add_threat_rows(const Network& net, std::int16_t* acc, const int* rows, int n) {
+  const int H = net.hidden;
+  for (int i = 0; i < H; i += 64) {  // four registers at a time, all rows
+    __m256i r[4];
+    for (int j = 0; j < 4; ++j) r[j] = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i + 16 * j));
+    for (int k = 0; k < n; ++k) {
+      const std::int8_t* w = net.thr.get() + std::size_t(rows[k]) * std::size_t(H) + i;
+      for (int j = 0; j < 4; ++j) r[j] = _mm256_add_epi16(r[j], _mm256_cvtepi8_epi16(_mm_loadu_si128(reinterpret_cast<const __m128i*>(w + 16 * j))));
+    }
+    for (int j = 0; j < 4; ++j) _mm256_storeu_si256(reinterpret_cast<__m256i*>(acc + i + 16 * j), r[j]);
+  }
 }
 }  // namespace bt::nnue
 

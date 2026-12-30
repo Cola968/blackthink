@@ -36,7 +36,7 @@ constexpr std::uint32_t FILE_VERSION_2 = 2, ARCH_ID_2 = 2, FEATURE_SET_2 = 2;
 constexpr std::uint32_t FEATURE_SET_3 = 3;  // BT-A3 (N7-A): like BT-A2 (same file size) but with horizontal king mirroring: king on files e-h => board mirrored, buckets = 4 rank pairs x 2 file pairs (a-b | c-d)  // BT-A2: king buckets; header flags = output-bucket scheme
 enum BucketScheme : std::uint32_t { BUCKETS_PIECE_COUNT = 0, BUCKETS_NON_PAWN_MATERIAL = 1 };
 constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES) { return (std::size_t(2) * features + 34) * hidden + 32; }
-constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB);
+constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB) + std::size_t(2) * 12 * 12 * 64 * MAX_HIDDEN + 65536;  // the largest BT-A5 file
 
 struct FreeDeleter {
   void operator()(void* p) const {
@@ -58,7 +58,13 @@ struct Deep {
   AlignedPtr<float> b1, w2, b2, w3, b3;  // [bucket][16], [bucket][32 inputs][32], [bucket][32], [bucket][32], [bucket]
 };
 
+// BT-A5 (Operation 3700, own scheme): every attack on an occupied square is an input, added to the same accumulator (int8 rows).
+// kind 0: attacker x attacked x square of the attacked piece; kind 1: the same with the attacker's square. File "BTN5": as BTN4 with u32 row count.
+constexpr int THREAT_BLOCK = 12 * 12 * 64, MAX_THREATS = 256;
+
 struct Network {
+  AlignedPtr<std::int8_t> thr;   // [num_threats][hidden], BT-A5 only
+  int num_threats = 0;           // 0, THREAT_BLOCK or 2 * THREAT_BLOCK
   std::unique_ptr<Deep> deep;    // set for BT-A4
   int hidden = 0;
   int arch = 1;                  // 1 = BT-A1 (768 features), 2 = BT-A2 (8 king buckets x 768)
@@ -90,6 +96,10 @@ int output_bucket(const Position& pos, std::uint32_t scheme = BUCKETS_PIECE_COUN
 int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false, bool mirrored = false);
 // Adds (sign > 0) or subtracts the feature rows of `features` to/from `acc` (wrapping int16, order independent).
 void add_rows(const Network&, std::int16_t* acc, const int* features, int n, bool subtract);
+
+// Attack inputs of both perspectives (same order); returns the count per perspective.
+int threat_features(const Position& pos, bool two_kinds, int* white, int* black);
+void add_threat_rows(const Network&, std::int16_t* acc, const int* rows, int n);
 
 struct FeatureDelta {
   int n_sub = 0, n_add = 0;

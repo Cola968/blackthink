@@ -88,7 +88,7 @@ def main():
     val = {(f.stem if len(vp) == 1 else f.parent.name + '/' + f.stem): torch.from_numpy(load([f])[0][::4].copy()).to(dev) for f in va}; assert len(val) == len(va), 'validation files with the same name'
     net = Net(o.hidden, o.seed).to(dev); steps = o.steps or n // o.batch * o.epochs; per = n // o.batch
     if o.init: net.load_state_dict(torch.load(o.init, map_location=dev, weights_only=True)['model'])
-    opt = torch.optim.AdamW([dict(params=[net.ft, net.fac, net.b0, net.w1, net.b1, net.w2, net.b2, net.w3, net.b3])], lr=o.lr, weight_decay=0.0, betas=(0.9, 0.999), fused=True)
+    opt = torch.optim.AdamW([dict(params=list(net.parameters()))], lr=o.lr, weight_decay=0.0, betas=(0.9, 0.999), fused=True)
     ema = {k: v.detach().clone() for k, v in net.state_dict().items()}; step = 0; ck = out / 'checkpoint.pt'
     if ck.exists():
         c = torch.load(ck, map_location=dev, weights_only=True); net.load_state_dict(c['model']); opt.load_state_dict(c['opt']); ema = c['ema']; step = c['step']; print('resumed at', step, flush=True)

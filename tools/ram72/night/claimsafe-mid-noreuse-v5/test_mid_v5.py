@@ -30,6 +30,33 @@ def run():
  assert m.crash_state(True,False,True,True).startswith('COMMITTED_PUBLISHED')
  assert m.crash_state(True,True,True,True).startswith('AMBIGUOUS')
  assert m.crash_state(False,False,False,False).startswith('FAILED_RAW')
+ # Per-lane intent+receipt inventory in pure fake filesystem (no real process or IO).
+ class F:
+  def __init__(self,n=''):self.name=n
+  def __truediv__(self,n):return F(n)
+  def glob(self,pattern):
+   import fnmatch
+   return [F(n)for n in fake if fnmatch.fnmatch(n,pattern)]
+ fake={'source-plan.json':p};ps='SHA-source-plan.json';spawn=[];ended=[]
+ for ass in p['assignments']:
+  lane=ass['lane'];ip=f'spawn-intent-{lane}.json';rp=f'spawn-receipt-{lane}.json';ident={'pid':100+lane,'pgid':100+lane,'start_ticks':200+lane};cmd=['mock',str(lane)]
+  fake[ip]={'lane':lane,'plan_sha':ps,'cmd':cmd,'start_new_session':True}
+  fake[rp]={'lane':lane,'plan_sha':ps,'intent_sha':'SHA-'+ip,'identity':ident}
+  spawn.append(dict(lane=lane,identity=ident,cmd=cmd,intent_sha='SHA-'+ip,spawn_receipt_sha='SHA-'+rp));ended.append(dict(lane=lane,identity=ident,exit=0,group_survivors=[]))
+ oldsha,oldload=m.sha,m.load;m.sha=lambda f:'SHA-'+f.name;m.load=lambda f:fake[f.name]
+ try:
+  sx={'workers':spawn};ex={'results':ended,'all_worker_groups_empty':True,'launch_failed':False};assert len(m.spawn_inventory(p,F(),sx,ex))==3
+  bad=[dict(x)for x in spawn];bad[0]['identity']=dict(bad[0]['identity'],start_ticks=999)
+  for sx2,ex2 in [({'workers':bad},ex),(sx,dict(ex,results=ended[:-1])),(sx,dict(ex,launch_failed=True))]:
+   try:m.spawn_inventory(p,F(),sx2,ex2)
+   except Exception:pass
+   else:raise AssertionError('forged/partial spawn inventory accepted')
+  missing=fake.pop('spawn-receipt-0.json')
+  try:m.spawn_inventory(p,F(),sx,ex)
+  except Exception:pass
+  else:raise AssertionError('Popen receipt gap accepted')
+  fake['spawn-receipt-0.json']=missing
+ finally:m.sha,m.load=oldsha,oldload
  # Same real schema/transaction pattern as controller: marker, consumption, seen/games rollback together.
  db=sqlite3.connect(':memory:');db.execute('CREATE TABLE seen(k BLOB PRIMARY KEY) WITHOUT ROWID');db.execute('CREATE TABLE games(gid INTEGER PRIMARY KEY,seed TEXT UNIQUE)');dbinit(db)
  def txn(fail=False):
@@ -50,5 +77,5 @@ def run():
  with db:db.execute('INSERT INTO mid_v5_consumed VALUES (?,?,?,?)',(20000,1,'o','p3'))
  assert db.execute('SELECT count(*) FROM mid_v5_consumed').fetchone()==(2,)
  db.close()
- print('PASS deterministic/disjoint allocation; verified suffix; held/unresolved; 20k reallocation; no wrap; duplicate/order/forged/partial journals; crash classification; SQLite precommit rollback and commit-marker atomicity; source uniqueness')
+ print('PASS deterministic/disjoint allocation; verified suffix; held/unresolved; 20k reallocation; no wrap; duplicate/order/forged/partial journals; crash classification; SQLite precommit rollback and commit-marker atomicity; source uniqueness; durable spawn intent/receipt identity and Popen gap rejection')
 if __name__=='__main__':run()

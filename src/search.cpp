@@ -1,4 +1,5 @@
 #include "search.hpp"
+#include "draw_claim.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -266,7 +267,7 @@ void Search::make(Stack* ss, Move m, Undo& u) {
   ss->cont = reinterpret_cast<std::int16_t(*)[64]>(cont_.data() + (std::size_t(pc) * 64 + std::size_t(m.to())) * 768);
   ev_.push(pos_, m);
   pos_.make(m, u);
-  tt.prefetch(pos_.key());
+  if (!params.ClaimDraw) tt.prefetch(pos_.key());
   keys_.push_back(pos_.key());
 }
 void Search::unmake(Move m, const Undo& u) {
@@ -283,27 +284,38 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (stop) return 0;
   Stack* ss = stack_ + ply;
   if (PV) { pv_len_[ply] = ply; seldepth_ = std::max(seldepth_, ply); }
-  if (is_repetition(ply) || pos_.insufficient_material()) return draw_score();
+  if ((!params.ClaimDraw && is_repetition(ply)) || pos_.insufficient_material()) return draw_score();
   const bool in_check = ss->in_check = pos_.in_check();
-  if (pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;  // mate takes precedence over the 50-move draw
-  if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_);
+  bool can_claim = false;
+  if (params.ClaimDraw && !claim_null_depth_) {
+    const auto d = claim::status(pos_, keys_, ss->excluded);
+    if (d.mate) return -VALUE_MATE + ply;
+    if (d.automatic) return 0;
+    can_claim = d.available;
+    if (can_claim && beta <= 0) return 0;
+    if (can_claim) alpha = std::max(alpha, 0);
+  }
+  if (!params.ClaimDraw && pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;
+  if (ply >= MAX_PLY) { const int v = in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_); return can_claim ? std::max(v,0) : v; }
+  const U64 tkey = params.ClaimDraw ? claim::tt_key(pos_, keys_, false, claim_null_depth_) : pos_.key();
 
   TTEntry e;
-  const bool hit = tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e);
+  const bool hit = tt.probe(tkey, std::uint8_t(pos_.halfmove), e);
   const int tt_score = hit ? score_from_tt(e.score, ply) : 0;
   if (!PV && hit && tt_mate_usable(e.score, pos_.halfmove) &&
-      (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && tt_score >= beta) || (e.bound == BOUND_UPPER && tt_score <= alpha))) return tt_score;
+      (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && tt_score >= beta) || (e.bound == BOUND_UPPER && tt_score <= alpha))) return can_claim ? std::max(tt_score,0) : tt_score;
   const bool tt_pv = PV || (hit && e.pv);
 
-  int best = -VALUE_INF, raw = EVAL_NONE, fut = -VALUE_INF;
+  int best = can_claim ? 0 : -VALUE_INF, raw = EVAL_NONE, fut = -VALUE_INF;
   if (!in_check) {
     raw = hit && e.eval != EVAL_NONE ? e.eval : ev_.evaluate(pos_);
     best = ss->eval = evaluate_corrected(raw, ply);
     if (hit && e.bound != BOUND_NONE && !is_mate(tt_score) && (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER) == (tt_score > best))) best = tt_score;
+    if (can_claim) best = std::max(best,0);
     if (best >= beta) {
       if (!has_legal_move(pos_, 0)) return 0;
       if (!is_mate(best)) best = (best + beta) / 2;
-      if (!hit) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), Move(), score_to_tt(best, ply), raw, 0, BOUND_LOWER, tt_pv);
+      if (!hit) tt.store(tkey, std::uint8_t(pos_.halfmove), Move(), score_to_tt(best, ply), raw, 0, BOUND_LOWER, tt_pv);
       return best;
     }
     alpha = std::max(alpha, best);
@@ -326,7 +338,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
         if (fut + gain <= alpha) { best = std::max(best, fut + gain); continue; }
         if (fut <= alpha && !see_ge(pos_, m, 1)) { best = std::max(best, fut); continue; }
       }
-    } else if (best > -VALUE_MATE_BOUND && moves > 1) mp.skip_quiets = true;  // one evasion held: only captures can still improve
+    } else if (!can_claim && best > -VALUE_MATE_BOUND && moves > 1) mp.skip_quiets = true;  // one evasion held: only captures can still improve
     Undo u;
     make(ss, m, u);
     const int s = -qsearch<PV>(-beta, -alpha, ply + 1);
@@ -348,7 +360,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   }
   if (!in_check && moves == 0 && !has_legal_move(pos_, 0)) return 0;  // stalemate
   if (best >= beta && !is_mate(best)) best = (3 * best + beta) / 4;
-  tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), raw, 0, best >= beta ? BOUND_LOWER : BOUND_UPPER, tt_pv);
+  tt.store(tkey, std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), raw, 0, best >= beta ? BOUND_LOWER : BOUND_UPPER, tt_pv);
   return best;
 }
 
@@ -364,10 +376,19 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   Stack* ss = stack_ + ply;
   if (PV) { pv_len_[ply] = ply; seldepth_ = std::max(seldepth_, ply); }
   const bool in_check = ss->in_check = pos_.in_check();
+  bool can_claim = false;
   if (!root) {
-    if (is_repetition(ply) || pos_.insufficient_material()) return draw_score();
-    if (pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;
-    if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_);
+    if ((!params.ClaimDraw && is_repetition(ply)) || pos_.insufficient_material()) return draw_score();
+    if (params.ClaimDraw && !claim_null_depth_) {
+      const auto d = claim::status(pos_, keys_, ss->excluded);
+      if (d.mate) return -VALUE_MATE + ply;
+      if (d.automatic) return 0;
+      can_claim = d.available;
+      if (can_claim && beta <= 0) return 0;
+      if (can_claim) alpha = std::max(alpha,0);
+    }
+    if (!params.ClaimDraw && pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;
+    if (ply >= MAX_PLY) { const int v = in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_); return can_claim ? std::max(v,0) : v; }
     alpha = std::max(alpha, -VALUE_MATE + ply);  // mate distance pruning
     beta = std::min(beta, VALUE_MATE - ply - 1);
     if (alpha >= beta) return alpha;
@@ -382,8 +403,9 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   const bool prev_null = prev->move == Move();
   const bool prev_quiet = !prev_null && !prev->move.is_capture() && !prev->move.is_promo();
 
+  const U64 tkey = params.ClaimDraw ? claim::tt_key(pos_, keys_, root, claim_null_depth_) : pos_.key();
   TTEntry e;
-  const bool hit = ss->tt_hit = !has_excl && tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), e);
+  const bool hit = ss->tt_hit = !has_excl && tt.probe(tkey, std::uint8_t(pos_.halfmove), e);
   Move tt_move = root && !(root_pv_move_ == Move()) ? root_pv_move_ : hit ? e.tt_move() : Move();
   const int tt_score = hit ? score_from_tt(e.score, ply) : 0;
   if (!has_excl) ss->tt_pv = PV || (hit && e.pv);
@@ -396,7 +418,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER && tt_score >= beta) || (e.bound == BOUND_UPPER && tt_score <= alpha))) {
     if (tt_score >= beta && !(tt_move == Move()) && !tt_capt && !in_check && is_legal(pos_, tt_move))
       update_quiet(ss, tt_move, std::min(params.BonusMul * depth - params.BonusSub, params.BonusMax) / 2);
-    return tt_score;
+    return can_claim ? std::max(tt_score,0) : tt_score;
   }
 
   // Static evaluation, corrected by what earlier searches learned about similar positions.
@@ -408,7 +430,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     else {
       raw = hit && e.eval != EVAL_NONE ? e.eval : ev_.evaluate(pos_);
       eval = ss->eval = evaluate_corrected(raw, ply);
-      if (!hit) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), Move(), 0, raw, -6, BOUND_NONE, ss->tt_pv);
+      if (!hit) tt.store(tkey, std::uint8_t(pos_.halfmove), Move(), 0, raw, -6, BOUND_NONE, ss->tt_pv);
       else if (e.bound != BOUND_NONE && !is_mate(tt_score) && (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER) == (tt_score > eval))) eval = tt_score;
     }
     const int before = (ss - 2)->eval != -VALUE_INF ? (ss - 2)->eval : (ss - 4)->eval;
@@ -426,7 +448,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     if (prev->reduction >= 3 && !worsening) ++depth;
     else if (prev->reduction >= 1 && depth >= 2 && prev->eval != -VALUE_INF && ss->eval + prev->eval > 100) --depth;
 
-    if (!PV && eval < alpha - params.RazorBase - params.RazorMul * depth * depth) {
+    if (!can_claim && !PV && eval < alpha - params.RazorBase - params.RazorMul * depth * depth) {
       const int s = qsearch<false>(alpha, alpha + 1, ply);
       if (stop) return 0;
       if (s <= alpha) return s;
@@ -449,9 +471,11 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       ss->cont = reinterpret_cast<std::int16_t(*)[64]>(cont_.data() + std::size_t(12) * 64 * 768);
       ev_.push_null();
       pos_.make_null(u);
-      tt.prefetch(pos_.key());
+      if (!params.ClaimDraw) tt.prefetch(pos_.key());
       keys_.push_back(pos_.key());
+      if (params.ClaimDraw) ++claim_null_depth_;
       int s = -search<false>(depth - r, -beta, -beta + 1, ply + 1, !cutnode);
+      if (params.ClaimDraw) --claim_null_depth_;
       keys_.pop_back();
       pos_.unmake_null(u);
       ev_.pop();
@@ -485,7 +509,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       unmake(m, u);
       if (stop) return 0;
       if (s >= pc_beta) {
-        tt.store(pos_.key(), std::uint8_t(pos_.halfmove), m, score_to_tt(s, ply), raw, depth - 3, BOUND_LOWER, ss->tt_pv);
+        tt.store(tkey, std::uint8_t(pos_.halfmove), m, score_to_tt(s, ply), raw, depth - 3, BOUND_LOWER, ss->tt_pv);
         return is_mate(s) ? s : s - (pc_beta - beta);
       }
     }
@@ -493,7 +517,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
 
   const auto ci = pos_.check_info();
   const int orig_alpha = alpha;
-  int best = -VALUE_INF, moves = 0, n_quiet = 0, n_capt = 0;
+  int best = can_claim ? 0 : -VALUE_INF, moves = 0, n_quiet = 0, n_capt = 0;
   Move best_move, quiets[64], capts[32];
   MovePicker mp(*this, ss, tt_move, false, 0, &th);
   for (Move m; !((m = mp.next()) == Move());) {
@@ -508,7 +532,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     if (!improving) r += params.LmrImproving;
 
     // Shallow pruning.
-    if (!root && best > -VALUE_MATE_BOUND && pos_.has_non_pawn_material(us)) {
+    if (!can_claim && !root && best > -VALUE_MATE_BOUND && pos_.has_non_pawn_material(us)) {
       if (moves >= (params.LmpBase + depth * depth * params.LmpMul / 100) / (improving ? 1 : 2)) mp.skip_quiets = true;
       const int d = std::max(depth - 1 - r / 1024, 0);
       if (tactical) {
@@ -530,7 +554,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
 
     // Singular extension: search the hash move deeper if every alternative fails clearly below its score.
     int ext = 0;
-    if (!root && !has_excl && ply < 2 * root_depth_ && m == tt_move && hit && depth >= params.SeDepth && e.depth >= depth - 3 && (e.bound & BOUND_LOWER) && !is_mate(tt_score)) {
+    if (!can_claim && !root && !has_excl && ply < 2 * root_depth_ && m == tt_move && hit && depth >= params.SeDepth && e.depth >= depth - 3 && (e.bound & BOUND_LOWER) && !is_mate(tt_score)) {
       const int sbeta = tt_score - (params.SeMargin * (1 + (ss->tt_pv && !PV))) * depth / 100;
       ss->excluded = m;
       const int s = search<false>((depth - 1) / 2, sbeta - 1, sbeta, ply, cutnode);
@@ -611,7 +635,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       for (int i = 0; i < n_quiet; ++i) update_quiet(ss, quiets[i], -malus);
     } else gravity(capture_history(best_move), bonus);
     for (int i = 0; i < n_capt; ++i) gravity(capture_history(capts[i]), -malus);
-  } else if (prev_quiet && !root) {  // every move failed low: the opponent's quiet move was good
+  } else if (!can_claim && prev_quiet && !root) {  // every move failed low: the opponent's quiet move was good
     const int bonus = std::min(params.BonusMul * depth - params.BonusSub, params.BonusMax) / 2;
     update_cont(ss - 1, prev->piece, prev->move.to(), bonus);
     gravity(history_[~us][(prev->threats >> prev->move.from()) & 1][(prev->threats >> prev->move.to()) & 1][prev->move.v & 4095], bonus);
@@ -620,8 +644,8 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   const Bound b = best >= beta ? BOUND_LOWER : PV && best > orig_alpha ? BOUND_EXACT : BOUND_UPPER;
   const bool restricted = root && !limits_.searchmoves.empty();
   if (!has_excl && !restricted) {
-    tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), raw, depth, b, ss->tt_pv);
-    if (!in_check && !is_mate(best) && !(!(best_move == Move()) && (best_move.is_capture() || best_move.is_promo())) && !(b == BOUND_LOWER && best <= ss->eval) &&
+    tt.store(tkey, std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), raw, depth, b, ss->tt_pv);
+    if (!(can_claim && best_move == Move()) && !in_check && !is_mate(best) && !(!(best_move == Move()) && (best_move.is_capture() || best_move.is_promo())) && !(b == BOUND_LOWER && best <= ss->eval) &&
         !(b == BOUND_UPPER && best >= ss->eval))
       update_correction(ply, best - ss->eval, depth);
   }
@@ -640,6 +664,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   keys_.push_back(pos_.key());
   nodes_ = 0;
   nmp_min_ply_ = 0;
+  claim_null_depth_ = 0;
   std::memset(low_ply_, 0, sizeof low_ply_);
   for (Stack& s : stack_storage_) {
     s = Stack{};
@@ -669,7 +694,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   res.best = root.m[0];
   for (Move m : root) if (allowed(m)) { res.best = m; break; }
   TTEntry fallback;  // when even depth one does not finish, prefer a known hash move
-  if (tt.probe(pos_.key(), std::uint8_t(pos_.halfmove), fallback))
+  if (tt.probe(params.ClaimDraw ? claim::tt_key(pos_, keys_, true, 0) : pos_.key(), std::uint8_t(pos_.halfmove), fallback))
     for (Move m : root) if (m == fallback.tt_move() && allowed(m)) { res.best = m; break; }
 
   int max_depth = std::clamp(limits.depth, 1, MAX_PLY - 1);

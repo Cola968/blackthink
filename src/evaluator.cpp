@@ -1,3 +1,4 @@
+#include "kz_lite.hpp"
 #include "evaluator.hpp"
 #include <atomic>
 #include <cstring>
@@ -155,7 +156,10 @@ int Evaluator::evaluate(const Position& pos) {
     }
     return nnue::evaluate(*net_, sum[stm], sum[stm ^ 1], nnue::output_bucket(pos, net_->bucket_scheme));
   }
-  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
+  research::KzIds kz_ids{};
+  if (net_->deep && net_->deep->kz_active) kz_ids = research::kz_ids(research::kz_counts(pos), Color(stm));
+  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme),
+                               net_->deep && net_->deep->kz_active ? kz_ids.data() : nullptr);
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
   return hybrid_ ? v + bt::evaluate(pos) : v;
 }

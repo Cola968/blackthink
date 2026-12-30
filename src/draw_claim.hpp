@@ -11,10 +11,11 @@ inline int occurrences(const Position& p,const std::vector<U64>& keys) {
   for(int i=2;i<=lim;i+=2) if(keys[keys.size()-1-i]==p.key()) ++n;
   return n;
 }
-inline Status status_known(const Position& p,const std::vector<U64>& keys,int reps,bool opponent_repeat,Move excluded=Move()) {
-  const bool automatic=p.halfmove>=150 || reps>=5;
-  const bool current=p.halfmove>=100 || reps>=3;
-  const bool prospective=p.halfmove>=99 || opponent_repeat;
+inline Status status_known(const Position& p,const std::vector<U64>& keys,int reps,bool opponent_repeat,Move excluded=Move(),int policy=1) {
+  const bool server=policy==2;
+  const bool automatic=server ? (p.halfmove>=100 || reps>=3) : (p.halfmove>=150 || reps>=5);
+  const bool current=!server && (p.halfmove>=100 || reps>=3);
+  const bool prospective=!server && (p.halfmove>=99 || opponent_repeat);
   if(!automatic && !current && !prospective) return {};
   Position legalpos=p; MoveList legal;generate_legal(legalpos,legal);
   if(!legal.n) return {!p.in_check(),false,p.in_check()};
@@ -54,15 +55,15 @@ inline Entry recompute(const Position& p,const std::vector<U64>& keys){
   }
   return e;
 }
-inline U64 context_key(const Position& p,const Entry& e,bool root,int null_depth){
-  return avalanche(e.digest ^ avalanche(U64(p.halfmove) ^ (U64(root)<<32) ^ (U64(null_depth)<<40) ^ (U64(e.count)<<48) ^ seed) ^ p.key());
+inline U64 context_key(const Position& p,const Entry& e,bool root,int null_depth,int policy=1){
+  return avalanche(e.digest ^ avalanche(U64(p.halfmove) ^ (U64(root)<<32) ^ (U64(null_depth)<<40) ^ (U64(e.count)<<48) ^ avalanche(U64(policy)) ^ seed) ^ p.key());
 }
-inline Status status(const Position& p,const std::vector<U64>& keys,Move excluded=Move()){
+inline Status status(const Position& p,const std::vector<U64>& keys,Move excluded=Move(),int policy=1){
   const Entry e=recompute(p,keys);
-  return status_known(p,keys,e.reps,e.repeated[~p.side],excluded);
+  return status_known(p,keys,e.reps,e.repeated[~p.side],excluded,policy);
 }
-inline U64 tt_key(const Position& p,const std::vector<U64>& keys,bool root,int null_depth){
-  return context_key(p,recompute(p,keys),root,null_depth);
+inline U64 tt_key(const Position& p,const std::vector<U64>& keys,bool root,int null_depth,int policy=1){
+  return context_key(p,recompute(p,keys),root,null_depth,policy);
 }
 // Push/pop mirrors real and fictitious make/unmake; irreversible move resets context.
 // O(1) rolling digest, O(reversible suffix) current key count, no repeated full hashing.
@@ -81,9 +82,9 @@ class History {
   }
   void pop(){stack_.pop_back();}
   const Entry& current()const{return stack_.back();}
-  Status status(const Position& p,const std::vector<U64>& keys,Move excluded=Move())const{
-    const Entry& e=current();return status_known(p,keys,e.reps,e.repeated[~p.side],excluded);
+  Status status(const Position& p,const std::vector<U64>& keys,Move excluded=Move(),int policy=1)const{
+    const Entry& e=current();return status_known(p,keys,e.reps,e.repeated[~p.side],excluded,policy);
   }
-  U64 key(const Position& p,bool root,int null_depth)const{return context_key(p,current(),root,null_depth);}
+  U64 key(const Position& p,bool root,int null_depth,int policy=1)const{return context_key(p,current(),root,null_depth,policy);}
 };
 }

@@ -1,0 +1,22 @@
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -56,7 +56,7 @@
+   X(BonusMul, 174, 40, 500) X(BonusSub, 72, 0, 600) X(BonusMax, 1706, 400, 5000)                                   \
+   X(MalusMul, 217, 40, 600) X(MalusSub, 36, 0, 600) X(MalusMax, 1458, 400, 5000)                                   \
+   X(EvalHist, 5, 0, 30) X(CorrPawn, 12, 0, 40) X(CorrNonPawn, 10, 0, 40) X(CorrMinor, 8, 0, 40) X(CorrCont, 10, 0, 40) \
+-  X(DiagKbnGuide, 0, 0, 1) X(DiagKbbGuide, 0, 0, 1) X(DiagNoLmr, 0, 0, 1) X(DiagNoNmp, 0, 0, 1) X(DiagNoRfp, 0, 0, 1) X(DiagNoShallow, 0, 0, 1) X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
++  X(DiagCornerWeight, 30, 0, 30) X(DiagKingWeight, 12, 0, 12) X(DiagKbnGuide, 0, 0, 1) X(DiagKbbGuide, 0, 0, 1) X(DiagNoLmr, 0, 0, 1) X(DiagNoNmp, 0, 0, 1) X(DiagNoRfp, 0, 0, 1) X(DiagNoShallow, 0, 0, 1) X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
+   X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
+   X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)
+ 
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -141,7 +141,7 @@
+         if (kbn && color(sq) != color(__builtin_ctzll(bs))) continue;
+         corner = std::min(corner, distance(weak, sq));
+       }
+-      const int guide = 30 * (7 - corner) + 12 * (7 - distance(weak, strong));
++      const int guide = params.DiagCornerWeight * (7 - corner) + params.DiagKingWeight * (7 - distance(weak, strong));
+       raw += us == attacker ? guide : -guide;
+     }
+   }

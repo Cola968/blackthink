@@ -1,0 +1,74 @@
+{
+  "bootstrap_n": 20000,
+  "by_opponent": {
+    "arasan-25.3": {
+      "0": 16,
+      "0.5": 47,
+      "1": 1
+    },
+    "koivisto-8.0": {
+      "0": 12,
+      "0.5": 51,
+      "1": 1
+    },
+    "obsidian-7.0": {
+      "0": 17,
+      "0.5": 35,
+      "1": 12
+    },
+    "plentychess-0.3.0": {
+      "0": 14,
+      "0.5": 46,
+      "1": 4
+    },
+    "stash-37": {
+      "0": 3,
+      "0.5": 41,
+      "1": 20
+    },
+    "stockfish-11": {
+      "0": 20,
+      "0.5": 38,
+      "1": 6
+    },
+    "stockfish-12": {
+      "0": 24,
+      "0.5": 38,
+      "1": 2
+    },
+    "stockfish-17": {
+      "0": 29,
+      "0.5": 35
+    }
+  },
+  "calibration_keys": 53916,
+  "calibration_keys_sha256": "1062def2b05cb633cb42e2a7e5cc146d15264a0b83109d51ff0cb31c9e82a6fe",
+  "calibration_overlap": 179,
+  "calibration_overlap_sha256": "c15438dcbdec89d42cc2a6777dfa0c6dc1ae1194aee3f8eaa56a1b96c53ce4d6",
+  "combined_overlap": 3006,
+  "combined_overlap_sha256": "a125b19f3d5e9984db433399ec08a95c8ddaa9cd00cce366d7459ea43c9bba46",
+  "distinct_full_16ply_openings": 32,
+  "fixed_effect_estimate": 3536.1678750728342,
+  "games": 512,
+  "legal_plies": 74963,
+  "limitations": "PGN establishes played moves and reported results, not exact engine/network binary hashes, hardware equivalence or adjudication validity. 343 adjudicated. Bootstraps conditional on rating anchors, not official CCRL or random-effects interval. Historical holdouts still missing; no training.",
+  "opening_multiplicity": {
+    "8": 32
+  },
+  "overlap_already_diagnostic": 3,
+  "paired_stratified_95": [
+    3520.3970503686432,
+    3551.717545604589
+  ],
+  "pairs": 256,
+  "pgn_sha256": "87d967aae0c08464cd180b4923cf4e3c6335f53250fa94b5fd073b4b191e1441",
+  "shared_opening_cluster_95": [
+    3511.888384342293,
+    3560.2859164186953
+  ],
+  "status": "PARTIAL_KNOWN_EVAL_SCOPE_ONLY",
+  "terminations": {
+    "adjudication": 343,
+    "normal": 169
+  }
+}

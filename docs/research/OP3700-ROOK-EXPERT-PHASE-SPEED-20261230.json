@@ -1,0 +1,662 @@
+{
+  "arm": "rook",
+  "fixed_nodes_limit": 200000,
+  "hashes": {
+    "blackthink": "655fb2cdabe344b28c5e3b5241112cc26b1dc410727cb00655d0f74e52cac711",
+    "copied.bnn": "0b38d5f0863f2fe8fe052e467105b73bb5d10f7076411bb9895c313c15e9497c",
+    "g3-e04.bnn": "73fa6381fed503740bc7f339bf1f5035beb2288d1254c17d32dc6b3041a1cce1"
+  },
+  "phase": {
+    "all": {
+      "median": 0.9853348666825268,
+      "n": 32,
+      "paired_median_95": [
+        0.9544905272842737,
+        0.9998695623808219
+      ],
+      "weighted_nps": {
+        "A": 890748.6541477931,
+        "B": 866598.3953954377
+      },
+      "weighted_ratio": 0.9728876842643556
+    },
+    "end": {
+      "median": 0.9956614836396535,
+      "n": 16,
+      "paired_median_95": [
+        0.9603484913437507,
+        1.0259303029946378
+      ],
+      "weighted_nps": {
+        "A": 1082834.6394409111,
+        "B": 1087716.3685305293
+      },
+      "weighted_ratio": 1.0045082867797235
+    },
+    "middle": {
+      "median": 0.9701857061851673,
+      "n": 16,
+      "paired_median_95": [
+        0.9153061175414536,
+        0.9946009996705392
+      ],
+      "weighted_nps": {
+        "A": 735352.2279434416,
+        "B": 697648.7527314113
+      },
+      "weighted_ratio": 0.9487273257912394
+    }
+  },
+  "rows": [
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511110344,
+      "orbit": "000000002380040065390b0000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "f4e4",
+          "nodes": 183928,
+          "seconds": 0.27852232700388413
+        },
+        "B": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "f4e4",
+          "nodes": 183928,
+          "seconds": 0.13317978900158778
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511120220,
+      "orbit": "000404080010002050b3090000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-169), WHITE)",
+          "move": "e3e4",
+          "nodes": 188831,
+          "seconds": 0.14462552100303583
+        },
+        "B": {
+          "cp": "PovScore(Cp(-169), WHITE)",
+          "move": "e3e4",
+          "nodes": 188831,
+          "seconds": 0.14097012300044298
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511100290,
+      "orbit": "000004008440040050930b0000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-87), WHITE)",
+          "move": "b3f3",
+          "nodes": 195684,
+          "seconds": 0.1477751900019939
+        },
+        "B": {
+          "cp": "PovScore(Cp(-87), WHITE)",
+          "move": "b3f3",
+          "nodes": 195684,
+          "seconds": 0.14787168300244957
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511110335,
+      "orbit": "000100000500001409530b0000000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+776), WHITE)",
+          "move": "f5d5",
+          "nodes": 196753,
+          "seconds": 0.14425598199886736
+        },
+        "B": {
+          "cp": "PovScore(Cp(+776), WHITE)",
+          "move": "f5d5",
+          "nodes": 196753,
+          "seconds": 0.13982038100220961
+        }
+      }
+    },
+    {
+      "category": "mid_imbalanced",
+      "gid": 3511100040,
+      "orbit": "0406410a008203180500206066b40900000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+1654), BLACK)",
+          "move": "b2a2",
+          "nodes": 193725,
+          "seconds": 0.15485898200131487
+        },
+        "B": {
+          "cp": "PovScore(Cp(+1654), BLACK)",
+          "move": "b2a2",
+          "nodes": 193725,
+          "seconds": 0.18059931800235063
+        }
+      }
+    },
+    {
+      "category": "mid_imbalanced",
+      "gid": 3511100010,
+      "orbit": "0001052002020400653b090200000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+872), WHITE)",
+          "move": "c4a4",
+          "nodes": 167959,
+          "seconds": 0.18300017100409605
+        },
+        "B": {
+          "cp": "PovScore(Cp(+872), WHITE)",
+          "move": "c4a4",
+          "nodes": 167959,
+          "seconds": 0.19996610900125233
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511110403,
+      "orbit": "000000012000300495030b0000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-751), WHITE)",
+          "move": "f1e1",
+          "nodes": 189771,
+          "seconds": 0.13278083499608329
+        },
+        "B": {
+          "cp": "PovScore(Cp(-751), WHITE)",
+          "move": "f1e1",
+          "nodes": 189771,
+          "seconds": 0.13781704899884062
+        }
+      }
+    },
+    {
+      "category": "mid_balanced",
+      "gid": 3511100002,
+      "orbit": "0814c550348ab1100304520060073666a99b00000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-830), BLACK)",
+          "move": "a7a6",
+          "nodes": 175668,
+          "seconds": 0.20981698000105098
+        },
+        "B": {
+          "cp": "PovScore(Cp(-830), BLACK)",
+          "move": "a7a6",
+          "nodes": 175668,
+          "seconds": 0.20671840899740346
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511120016,
+      "orbit": "00000004000c800209b5030000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-818), BLACK)",
+          "move": "c4d4",
+          "nodes": 197361,
+          "seconds": 0.15913579699554248
+        },
+        "B": {
+          "cp": "PovScore(Cp(-818), BLACK)",
+          "move": "c4d4",
+          "nodes": 197361,
+          "seconds": 0.15915655699791387
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511110111,
+      "orbit": "00000008200101403b05090000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-741), WHITE)",
+          "move": "b1b3",
+          "nodes": 167638,
+          "seconds": 0.16828159199940274
+        },
+        "B": {
+          "cp": "PovScore(Cp(-741), WHITE)",
+          "move": "b1b3",
+          "nodes": 167638,
+          "seconds": 0.1442915749939857
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511110013,
+      "orbit": "000001054002000065390b0000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "c5d5",
+          "nodes": 189679,
+          "seconds": 0.14624816700234078
+        },
+        "B": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "c5d5",
+          "nodes": 189679,
+          "seconds": 0.1474312270001974
+        }
+      }
+    },
+    {
+      "category": "mid_balanced",
+      "gid": 3511100000,
+      "orbit": "95c211b810b457a953340000020a0127666676968b09000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+409), BLACK)",
+          "move": "d6c7",
+          "nodes": 168535,
+          "seconds": 0.2125579400017159
+        },
+        "B": {
+          "cp": "PovScore(Cp(+409), BLACK)",
+          "move": "d6c7",
+          "nodes": 168535,
+          "seconds": 0.23712552100187168
+        }
+      }
+    },
+    {
+      "category": "mid_balanced",
+      "gid": 3511100017,
+      "orbit": "25b19ec0142c83312305000000140a66676666b90800000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+58), BLACK)",
+          "move": "e6g6",
+          "nodes": 155968,
+          "seconds": 0.21541228800197132
+        },
+        "B": {
+          "cp": "PovScore(Cp(+58), BLACK)",
+          "move": "e6g6",
+          "nodes": 155968,
+          "seconds": 0.2104802070025471
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511110019,
+      "orbit": "0000042101000040956b030000000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(0), BLACK)",
+          "move": "b1f1",
+          "nodes": 193215,
+          "seconds": 0.16155926299688872
+        },
+        "B": {
+          "cp": "PovScore(Cp(0), BLACK)",
+          "move": "b1f1",
+          "nodes": 193215,
+          "seconds": 0.16961861700110603
+        }
+      }
+    },
+    {
+      "category": "mid_balanced",
+      "gid": 3511100007,
+      "orbit": "065c6dc0404e1f453520200010040376a78666969b00000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-539), WHITE)",
+          "move": "b3d1",
+          "nodes": 163439,
+          "seconds": 0.22753561999707017
+        },
+        "B": {
+          "cp": "PovScore(Cp(-539), WHITE)",
+          "move": "b3d1",
+          "nodes": 163439,
+          "seconds": 0.22928083699662238
+        }
+      }
+    },
+    {
+      "category": "mid_balanced",
+      "gid": 3511100001,
+      "orbit": "000008341960020035900671b0000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+883), BLACK)",
+          "move": "e4e3",
+          "nodes": 107659,
+          "seconds": 0.2309646130015608
+        },
+        "B": {
+          "cp": "PovScore(Cp(+883), BLACK)",
+          "move": "e4e3",
+          "nodes": 107659,
+          "seconds": 0.22300558700226247
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511110044,
+      "orbit": "000001090140000065b9030000000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(0), BLACK)",
+          "move": "b3b4",
+          "nodes": 193352,
+          "seconds": 0.1062860259989975
+        },
+        "B": {
+          "cp": "PovScore(Cp(0), BLACK)",
+          "move": "b3b4",
+          "nodes": 193352,
+          "seconds": 0.10611036299815169
+        }
+      }
+    },
+    {
+      "category": "mid_imbalanced",
+      "gid": 3511100096,
+      "orbit": "0000023240088400b699506300000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+994), WHITE)",
+          "move": "c5c4",
+          "nodes": 116782,
+          "seconds": 0.1818823279973003
+        },
+        "B": {
+          "cp": "PovScore(Cp(+994), WHITE)",
+          "move": "c5c4",
+          "nodes": 116782,
+          "seconds": 0.1901549000031082
+        }
+      }
+    },
+    {
+      "category": "mid_imbalanced",
+      "gid": 3511100015,
+      "orbit": "013b0ce40c4c0b82035000006167466960a69b000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+761), BLACK)",
+          "move": "a4a3",
+          "nodes": 133462,
+          "seconds": 0.20285177400364773
+        },
+        "B": {
+          "cp": "PovScore(Cp(+761), BLACK)",
+          "move": "a4a3",
+          "nodes": 133462,
+          "seconds": 0.2041283549988293
+        }
+      }
+    },
+    {
+      "category": "mid_imbalanced",
+      "gid": 3511100020,
+      "orbit": "4581111886003b6333052006019666679b8a07000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-1189), BLACK)",
+          "move": "c8f8",
+          "nodes": 115244,
+          "seconds": 0.21784258400293766
+        },
+        "B": {
+          "cp": "PovScore(Cp(-1189), BLACK)",
+          "move": "c8f8",
+          "nodes": 115244,
+          "seconds": 0.22141268700215733
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511100111,
+      "orbit": "000000160004200009530b0000000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+725), WHITE)",
+          "move": "f6e5",
+          "nodes": 113318,
+          "seconds": 0.14260798999748658
+        },
+        "B": {
+          "cp": "PovScore(Cp(+725), WHITE)",
+          "move": "f6e5",
+          "nodes": 113318,
+          "seconds": 0.21919006900134264
+        }
+      }
+    },
+    {
+      "category": "mid_balanced",
+      "gid": 3511100024,
+      "orbit": "26464ad8920cb4621523400060806066a786319b0900000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+2), WHITE)",
+          "move": "d3c4",
+          "nodes": 94660,
+          "seconds": 0.21222449900233187
+        },
+        "B": {
+          "cp": "PovScore(Cp(+2), WHITE)",
+          "move": "d3c4",
+          "nodes": 94660,
+          "seconds": 0.22260874699713895
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511110143,
+      "orbit": "000005400200040050390b0000000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+29), WHITE)",
+          "move": "c3b3",
+          "nodes": 150332,
+          "seconds": 0.14930959299817914
+        },
+        "B": {
+          "cp": "PovScore(Cp(+29), WHITE)",
+          "move": "c3b3",
+          "nodes": 150332,
+          "seconds": 0.15547438700014027
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511100306,
+      "orbit": "000008800030000295b6030000000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-103), BLACK)",
+          "move": "b1a1",
+          "nodes": 157611,
+          "seconds": 0.15616497500013793
+        },
+        "B": {
+          "cp": "PovScore(Cp(-103), BLACK)",
+          "move": "b1a1",
+          "nodes": 157611,
+          "seconds": 0.15944521599885775
+        }
+      }
+    },
+    {
+      "category": "mid_imbalanced",
+      "gid": 3511100080,
+      "orbit": "0434f5000372cc100500101320067666866b09000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-806), WHITE)",
+          "move": "f3f4",
+          "nodes": 197908,
+          "seconds": 0.209084146998066
+        },
+        "B": {
+          "cp": "PovScore(Cp(-806), WHITE)",
+          "move": "f3f4",
+          "nodes": 197908,
+          "seconds": 0.22569729999668198
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511120132,
+      "orbit": "00083100000000029b56030000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+983), WHITE)",
+          "move": "e6e7",
+          "nodes": 196930,
+          "seconds": 0.21138980799878482
+        },
+        "B": {
+          "cp": "PovScore(Cp(+983), WHITE)",
+          "move": "e6e7",
+          "nodes": 196930,
+          "seconds": 0.2667161190038314
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511100322,
+      "orbit": "0000020000014404b390050000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(0), BLACK)",
+          "move": "b7b8",
+          "nodes": 195382,
+          "seconds": 0.21859980799490586
+        },
+        "B": {
+          "cp": "PovScore(Cp(0), BLACK)",
+          "move": "b7b8",
+          "nodes": 195382,
+          "seconds": 0.24811787300131982
+        }
+      }
+    },
+    {
+      "category": "mid_imbalanced",
+      "gid": 3511100108,
+      "orbit": "1d634a00179029d6235400200160316896668a7b0900000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-873), BLACK)",
+          "move": "c8b7",
+          "nodes": 111997,
+          "seconds": 0.22216395199939143
+        },
+        "B": {
+          "cp": "PovScore(Cp(-873), BLACK)",
+          "move": "c8b7",
+          "nodes": 111997,
+          "seconds": 0.22098693100269884
+        }
+      }
+    },
+    {
+      "category": "mid_balanced",
+      "gid": 3511100022,
+      "orbit": "002a2805052200025013066066b90000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-716), WHITE)",
+          "move": "c3e3",
+          "nodes": 152669,
+          "seconds": 0.1751636659973883
+        },
+        "B": {
+          "cp": "PovScore(Cp(-716), WHITE)",
+          "move": "c3e3",
+          "nodes": 152669,
+          "seconds": 0.17750784599775216
+        }
+      }
+    },
+    {
+      "category": "mid_balanced",
+      "gid": 3511100035,
+      "orbit": "0002402a2000024060509b3800000000000000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-915), BLACK)",
+          "move": "g1e1",
+          "nodes": 183392,
+          "seconds": 0.19228067000221927
+        },
+        "B": {
+          "cp": "PovScore(Cp(-915), BLACK)",
+          "move": "g1e1",
+          "nodes": 183392,
+          "seconds": 0.21007252799608978
+        }
+      }
+    },
+    {
+      "category": "rook_pawn_rook",
+      "gid": 3511100251,
+      "orbit": "0000042000160000b905030000000000000000000000000001",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(-745), BLACK)",
+          "move": "f3g3",
+          "nodes": 153714,
+          "seconds": 0.17690429800131824
+        },
+        "B": {
+          "cp": "PovScore(Cp(-745), BLACK)",
+          "move": "f3g3",
+          "nodes": 153714,
+          "seconds": 0.157367724001233
+        }
+      }
+    },
+    {
+      "category": "mid_imbalanced",
+      "gid": 3511100102,
+      "orbit": "06e4015002e0649053000260606746b6980000000000000000",
+      "pair": {
+        "A": {
+          "cp": "PovScore(Cp(+869), WHITE)",
+          "move": "f1g2",
+          "nodes": 164659,
+          "seconds": 0.22116881200054195
+        },
+        "B": {
+          "cp": "PovScore(Cp(+869), WHITE)",
+          "move": "f1g2",
+          "nodes": 164659,
+          "seconds": 0.28572206899843877
+        }
+      }
+    }
+  ],
+  "same_tree": true,
+  "scope": "EVAL_ONLY pre-existing held-out histories; no labels or training"
+}

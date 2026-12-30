@@ -1,0 +1,69 @@
+--- a/src/see.cpp
++++ b/src/see.cpp
+@@ -85,36 +85,46 @@
+   const U64 queens = pos.pieces(WHITE, QUEEN) | pos.pieces(BLACK, QUEEN);
+   const U64 diag = pos.pieces(WHITE, BISHOP) | pos.pieces(BLACK, BISHOP) | queens, orth = pos.pieces(WHITE, ROOK) | pos.pieces(BLACK, ROOK) | queens;
+   U64 attackers = pos.attackers_to(to, occ);
+-  // Pins can appear/disappear as prior swap attackers vacate squares.
+-  // Cache only king geometry, never pins based on the original occupancy.
+   const int king[2] = {pos.king_sq(WHITE), pos.king_sq(BLACK)};
+-  const U64 king_lines[2] = {
+-    att::bishop(king[WHITE], 0) | att::rook(king[WHITE], 0),
+-    att::bishop(king[BLACK], 0) | att::rook(king[BLACK], 0)
+-  };
+   Color stm = ~us;
+   int result = 1;  // 1: the first mover is currently winning enough
+   while (true) {
+     attackers &= occ;
+     U64 mine = attackers & pos.occupied(stm);
+     if (!mine) break;
+-    // A recapture removes its origin and replaces the current target
+-    // occupant. Keep target occupied (it can block a king ray), but remove
+-    // its stale original piece identity from opposing slider masks.
+-    // Only aligned non-king attackers can expose a newly pinned king ray.
++    // Filter only candidates considered in LVA order. A recapture vacates
++    // its origin and replaces the target occupant: target remains occupied,
++    // but its stale piece identity is absent from the enemy slider masks.
++    // The enemy slider must be beyond that origin (not an unrelated check
++    // on the opposite king ray).
+     const int k = king[stm];
+-    for (U64 p = mine & king_lines[stm] & ~bit(k); p; p &= p - 1) {
+-      const int s = __builtin_ctzll(p);
+-      const U64 line = att::T.line[k][s], o = occ ^ bit(s);
+-      const U64 theirs = pos.occupied(~stm) & o & ~bit(to);
+-      const bool exposed = ((att::bishop(k, o) & diag & theirs) | (att::rook(k, o) & orth & theirs)) & line;
+-      if (exposed) mine ^= bit(s);
+-    }
+-    if (!mine) break;
+     int t = PAWN;
+     U64 b = 0;
+-    for (; t <= KING; ++t)
+-      if ((b = mine & pos.pieces(stm, PieceType(t)))) break;
++    for (; t <= KING && !b; ++t) {
++      for (U64 candidates = mine & pos.pieces(stm, PieceType(t)); candidates; candidates &= candidates - 1) {
++        const int from_sq = __builtin_ctzll(candidates);
++        if (t != KING) {
++          const U64 line = att::T.line[k][from_sq];
++          if (line) {
++            const U64 o = occ ^ bit(from_sq);
++            const U64 theirs = pos.occupied(~stm) & o & ~bit(to);
++            const bool straight = k / 8 == from_sq / 8 || k % 8 == from_sq % 8;
++            U64 pinners = (straight ? att::rook(k, o) & orth : att::bishop(k, o) & diag) & theirs & line;
++            bool exposed = false;
++            while (pinners) {
++              const int pinner = __builtin_ctzll(pinners);
++              pinners &= pinners - 1;
++              if (att::T.between[k][pinner] & bit(from_sq)) { exposed = true; break; }
++            }
++            if (exposed) continue;
++          }
++        }
++        b = bit(from_sq);
++        break;
++      }
++    }
++    if (!b) break;
++    --t;  // selected piece type (outer loop incremented once)
+     result ^= 1;
+     if (t == KING) return (attackers & pos.occupied(~stm)) ? bool(result ^ 1) : bool(result);  // the king cannot capture a protected piece
+     const bool promotes = t == PAWN && (stm == WHITE ? to >= 56 : to < 8);

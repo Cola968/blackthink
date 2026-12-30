@@ -2,9 +2,9 @@
   "status": "MID_V5_NOREUSE_ISOLATED",
   "parent_variant_sha": "59a2e2a24f7e15177d2273b8886ac7d895ed8cd4ef0e57d369a92ef1514bb62e",
   "variant_sources": {
-    "mid_v5_common.py": "02e9b64efe2f7ecd9853ead6432d98700c6c5216c491cf2332fb76ce8b3225d7",
-    "produce_mid_v5.py": "f40fd4fe0a2404f1aa48221abee86ba552472bc187e13457d065e41d50f6e647",
-    "controller_mid_v5.py": "369992cea678e691581ed8f4058187893315886ed04f5b1b8499418d816f665f"
+    "mid_v5_common.py": "ff726caca36111a000fa53712b1e09ab94d1785a1cfe50356be31847f3dd5dec",
+    "produce_mid_v5.py": "1f6ae700a62b8eecedeab6b76aea313fca48578d057edd2202c6dfa4dce7839e",
+    "controller_mid_v5.py": "7709a9cf3489328ae2662a68b74bbfe1ee4b5bef757c60c68924096cab1ebf3c"
   },
-  "notes": "Prospective code-only variant. Same original claimsafe gate, producer policy, verification, teacher/network, budget, row selection and global dedup. Root-only EVAL smoke then new gate/pool/lease and clean terminal snapshot. No automatic recovery after abnormal/ambiguous state."
+  "notes": "Prospective code-only variant. Same original claimsafe gate, producer policy, verification, teacher/network, budget, row selection and global dedup. Root-only EVAL smoke then new gate/pool/lease and clean terminal snapshot. No automatic recovery after abnormal/ambiguous state. Corrected lifecycle: explicit graceful quit and await exact zero returncode; durable per-worker spawn intent and PID/PGID/start-ticks receipt; missing spawn receipt requires independent root process inventory and no restart."
 }

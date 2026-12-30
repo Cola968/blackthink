@@ -1,0 +1,15 @@
+{
+  "actual_nodes": 31680000,
+  "aligned": 84,
+  "engine_sha": "2a63e3cdfc93e14c37e68a21bd3328d102b616c0f74df2a50b4e175c8ca1f7aa",
+  "expected_queries": 84,
+  "keys": 1338,
+  "keys_sha": "dbf0b9fb3daf344de7df9590e0ee7cd295619e5d36b8ba2d78fe4bcdaf989381",
+  "ledger_sha": "d04d0140f9e9f9d2f8418aaad2a3772e931d40df7c82a401622d30554d15b14f",
+  "limitations": "No PGN historical PV/aborted-best alignment available; search on current own frozen G3 binary is not exact historical execution unless binary and time controls match. No inference of objectively correct move from own scores.",
+  "manifest_sha": "28bb9b308ac3f11fcb02a49098e254711859c4634a900e303c72205f0f152a0d",
+  "network_sha": "73fa6381fed503740bc7f339bf1f5035beb2288d1254c17d32dc6b3041a1cce1",
+  "queries": 84,
+  "scope": "EVAL_ONLY",
+  "wall_seconds": 38.72180719899916
+}

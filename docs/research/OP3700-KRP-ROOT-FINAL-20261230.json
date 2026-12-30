@@ -1,0 +1,75 @@
+{
+  "eval_keys": 2040,
+  "eval_keys_sha": "eb254e4749febb3c15bf307248ac14fbce982ce8d6333dc94c7a9bc7f953e27a",
+  "games": 48,
+  "known_critical_separate": {
+    "events": 4,
+    "preserve_BASE": 0,
+    "preserve_ROOT_KEEP": 1
+  },
+  "ledger_sha": "1f37b2216df7e7928079145a0f959f0c81fcf45bb7657bc400cdd12d1fed5d10",
+  "legal_plies": 2448,
+  "manifest_sha": "494e4caf03fa88665e134874c29d060ef6db37762a1903ea456b0985a96b8513",
+  "paired_contrasts": {
+    "WEAK_SIDE_DRAW_HOLD": {
+      "ci_pp": [
+        0.0,
+        0.0
+      ],
+      "delta_pp": 0.0,
+      "pairs": 8
+    },
+    "WIN_CONVERSION": {
+      "ci_pp": [
+        -18.75,
+        0.0
+      ],
+      "delta_pp": -6.25,
+      "pairs": 16
+    }
+  },
+  "scope": "EVAL_ONLY; never training",
+  "stats": {
+    "WEAK_SIDE_DRAW_HOLD|BASE": {
+      "draw": 8,
+      "first_own_wdl_drop": 0,
+      "games": 8,
+      "lost": 0,
+      "nodes": 7063605,
+      "search_ms": 6655,
+      "unresolved": 0,
+      "wins": 0
+    },
+    "WEAK_SIDE_DRAW_HOLD|ROOT_KEEP": {
+      "draw": 8,
+      "first_own_wdl_drop": 0,
+      "games": 8,
+      "lost": 0,
+      "nodes": 6992088,
+      "search_ms": 6474,
+      "unresolved": 0,
+      "wins": 0
+    },
+    "WIN_CONVERSION|BASE": {
+      "draw": 0,
+      "first_own_wdl_drop": 0,
+      "games": 16,
+      "lost": 0,
+      "nodes": 16975217,
+      "search_ms": 17233,
+      "unresolved": 0,
+      "wins": 16
+    },
+    "WIN_CONVERSION|ROOT_KEEP": {
+      "draw": 1,
+      "first_own_wdl_drop": 1,
+      "games": 16,
+      "lost": 0,
+      "nodes": 16143039,
+      "search_ms": 15558,
+      "unresolved": 0,
+      "wins": 15
+    }
+  },
+  "status": "COMPLETE"
+}

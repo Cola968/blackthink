@@ -1,0 +1,10 @@
+{
+  "old_trigger_mismatches": 94,
+  "exact325_old": -20000,
+  "exact325_ref": -400,
+  "cases": 904,
+  "trigger_cases": 242,
+  "new_trigger_mismatches": 0,
+  "nontrigger_changes": 0,
+  "exact325_new": -400
+}

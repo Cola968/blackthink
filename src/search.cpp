@@ -117,6 +117,12 @@ int Search::quiet_history(const Stack* ss, Move m) const {
 // Networks trained on labels up to 1000 saturate there. EvalMat adds the material lead (percent) once the evaluation is above 600, EvalMop drives a
 // bare king to the edge and brings the own king closer. Both are off by default.
 int Search::static_eval() {
+#ifdef BT_TREE_PICK
+  if (tree_on) {  // generator only: one uniformly random position among all that the net evaluates in this search
+    tree_rng ^= tree_rng << 13; tree_rng ^= tree_rng >> 7; tree_rng ^= tree_rng << 17;
+    if (tree_rng % ++tree_seen == 0) tree_pos = pos_;
+  }
+#endif
   const int v = ev_.evaluate(pos_);
   if (!(params.EvalMat | params.EvalMop) || std::abs(v) <= 600) return v;
   const Color win = v > 0 ? pos_.side : ~pos_.side;

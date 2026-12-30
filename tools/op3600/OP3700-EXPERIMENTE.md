@@ -54,3 +54,15 @@ CPU: thr3 20+0,2 -> thr4 gegen G3 -> thr5 -> Suchtests 6-8 -> Daten und externe 
 | thr18 | thr12 mit reg 0,0016, Match 0106135 | schneller bei gleichem Fehler? |
 | thr19 / thr20 | Angriffsnetz von Grund auf, 140.000 Schritte, danach Nachtraining | hängt thr12 an der G3-Anlage fest? |
 Alle Folge-Matches gegen G3 mit 800 Partien sind Auswahlspiele: Wer hier vorn liegt, ist nach oben verzerrt und braucht eine frische Bestätigung.
+
+## Abgleich mit der ChatGPT-Analyse fremder Engines (30.12., 21:40; Elo-Zahlen dort nicht von mir nachgeprüft)
+| Vorschlag | Stand bei uns | Entscheidung |
+|---|---|---|
+| Stellungen aus der Suche | fehlte (Roadmap D2) | heute Nacht als eigener Satz, Test Arm E |
+| Bauernpaare als Eingaben des Hauptnetzes | getrenntes Bauernnetz gemessen, zu langsam | für G5 vorgesehen: Tempo vor Training messen |
+| Zugbasierte Aktualisierung der Angriffe | schon schrittweise, aber über Maskenvergleich | Tempotest, Knotenzahl muss gleich bleiben |
+| Quantisierung und Export prüfen | jedes Netz gegen PyTorch, 400 Stellungen, höchstens 1,0 Abweichung | erledigt, bleibt Pflicht |
+| Streaming beim Training | 167 Mio. Zeilen passen in den Grafikspeicher | erst ab rund 300 Mio. nötig |
+| Abstand zur letzten kritischen Stellung in der Reduktion | fehlt | nach der Fehleranalyse, falls Reduktionen Punkte kosten |
+| Leela-Labels | getrennter Versuch, Matches 012 eingereiht | bleibt getrennt |
+| Analyse-App | - | nach der Kampagne |

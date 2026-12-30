@@ -49,3 +49,7 @@ Mischungstest, vorab festgelegt: (A) L-normal, (B) A + L-schwach, (C) A + M10/M2
 Erwartung (Schätzung, kein Messwert): +10 bis +30 intern, extern eher +5 bis +20.
 Knotenzahl allein: 10.000 gegen 2.500 bei gleicher Menge früher +5,3 [-3,6, +14,3], nicht gesichert.
 bt_gen9 geprüft: 28.039 und 27.846 Stellungen; Partieprüfung am ersten Lauf (3 Partien, 209 Zeilen, 0 Probleme, 1.420 Stichproben, 0 auf der Sperrliste).
+
+## Suchstellungen als eigener Datensatz (30.12., 21:40, Hinweis aus der vom Besitzer geschickten ChatGPT-Analyse)
+**L-Suche (t):** Bei 12 % der Partiezüge wird aus allen Stellungen, die das Netz in dieser Suche bewertet hat, eine gleichverteilt gezogen und mit demselben Budget (3.000 Knoten weich, Tabellen bleiben) eigens gesucht. Nur ruhige Stellungen ohne Schach. Kein Partieergebnis, das Ergebnisbyte ist ungültig. Probe: 8,9 % aller Zeilen, Median |Bewertung| 319 (w-Dateien 118), 33 % über 600; 150 Stellungen gegen 60.000 Knoten: Zusammenhang 0,985, 0 ungültige Stellungen. bt_gen10, Nachtauftrag 910 umgestellt.
+**Test, vorab festgelegt:** Arm E = beste Mischung aus A-D, davon 10 % durch t-Zeilen ersetzt; gleicher Start, gleiche Schritte. Entscheidung nur durch Partien: 800 gegen den Arm ohne t-Zeilen, bei Vorteil 2.000 aus unbenutzten Eröffnungen. Der Prüffehler auf Partiestellungen darf dabei schlechter werden.

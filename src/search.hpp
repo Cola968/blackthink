@@ -83,6 +83,11 @@ class Search {
 
   // history: Zobrist keys of all game positions *before* `pos` (oldest first); used for repetition detection. `info` receives UCI "info ..."
   // lines; may be empty.
+#ifdef BT_TREE_PICK
+  bool tree_on = false;
+  std::uint64_t tree_seen = 0, tree_rng = 88172645463325252ULL;
+  Position tree_pos;
+#endif
   SearchResult run(const Position& pos, const std::vector<U64>& history, const Limits& limits, InfoFn info = {}, bool clock_prepared = false);
 
   std::atomic<bool> stop{false};       // set to abort as soon as possible

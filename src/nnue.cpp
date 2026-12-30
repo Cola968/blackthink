@@ -1,4 +1,7 @@
 #include "nnue.hpp"
+#include "kz_lite.hpp"
+#include <cmath>
+#include <stdexcept>
 #include "attacks.hpp"
 #include <algorithm>
 #include <cstdlib>
@@ -110,6 +113,8 @@ std::array<std::uint8_t, 32> file_checksum(const std::uint8_t* image, std::size_
 
 static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::size_t size, std::string& error) {
   const bool a5 = size >= 52 && std::memcmp(data, "BTN5", 4) == 0;
+  const bool kz = size >= 48 && std::memcmp(data, "BTK1", 4) == 0;
+  constexpr std::size_t KZ_FLOATS = research::KZ_ROWS * research::KZ_WIDTH * research::KZ_BUCKETS;
   const std::size_t HEAD = a5 ? 52 : 48;
   const int NTH = a5 ? int(rd<std::uint32_t>(data + 16)) : 0;
   auto fail = [&](const char* m) { error = std::string("BTN4: ") + m; return nullptr; };
@@ -118,7 +123,7 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
   if (H < 64 || H > MAX_HIDDEN || H % 64 || rd<std::uint32_t>(data + 8) != A4_L1 || rd<std::uint32_t>(data + 12) != A4_L2) return fail("unsupported layer sizes");
   const std::size_t n1 = std::size_t(BUCKETS) * std::size_t(H) * A4_L1, floats = std::size_t(BUCKETS) * (A4_L1 + 2 * A4_L1 * A4_L2 + A4_L2 + A4_L2 + 1);
   if (a5 && NTH != THREAT_BLOCK && NTH != 2 * THREAT_BLOCK) return fail("unsupported number of attack inputs");
-  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + std::size_t(NTH) * std::size_t(H) + n1 + floats * 4) return fail("wrong file size");
+  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + std::size_t(NTH) * std::size_t(H) + n1 + (floats + (kz ? KZ_FLOATS : 0)) * 4) return fail("wrong file size");
   const auto sum = Sha256::hash(data + HEAD, size - HEAD);
   if (std::memcmp(sum.data(), data + HEAD - 32, 32) != 0) return fail("checksum mismatch (corrupt file)");
   auto net = std::make_shared<Network>();
@@ -143,11 +148,18 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
   take(d.b2, std::size_t(BUCKETS) * A4_L2);
   take(d.w3, std::size_t(BUCKETS) * A4_L2);
   take(d.b3, std::size_t(BUCKETS));
+  if (kz) {
+    take(d.kz, KZ_FLOATS);
+    for (std::size_t i = 0; i < KZ_FLOATS; ++i) {
+      if (!std::isfinite(d.kz[i]) || std::abs(d.kz[i]) > 2.0f) return fail("BTK1 invalid aux weight");
+      d.kz_active |= d.kz[i] != 0.0f;
+    }
+  }
   return net;
 }
 
 std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error) {
-  if (data && size >= 4 && (std::memcmp(data, "BTN4", 4) == 0 || std::memcmp(data, "BTN5", 4) == 0)) return load_deep(data, size, error);
+  if (data && size >= 4 && (std::memcmp(data, "BTN4", 4) == 0 || std::memcmp(data, "BTN5", 4) == 0 || std::memcmp(data, "BTK1", 4) == 0)) return load_deep(data, size, error);
   auto fail = [&](const std::string& m) -> std::shared_ptr<const Network> {
     error = m;
     return nullptr;
@@ -380,7 +392,7 @@ struct NnzTable {
 };
 static constexpr NnzTable NNZ{};
 
-__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket) {
+__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket, const int* kz_ids) {
   const int H = net.hidden, half = H / 2;
   const Deep& d = *net.deep;
   alignas(64) std::uint8_t x[MAX_HIDDEN];
@@ -431,7 +443,13 @@ __attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Networ
   const float* b1 = d.b1.get() + bucket * A4_L1;
   alignas(32) float act[2 * A4_L1];
   for (int i = 0; i < 2; ++i) {
-    const __m256 v = _mm256_fmadd_ps(_mm256_cvtepi32_ps(i ? s1 : s0), scale, _mm256_load_ps(b1 + 8 * i));
+    __m256 v = _mm256_fmadd_ps(_mm256_cvtepi32_ps(i ? s1 : s0), scale, _mm256_load_ps(b1 + 8 * i));
+    if (d.kz_active) {
+      for (int j = 0; j < 4; ++j) {
+        const float* row = d.kz.get() + (bucket * research::KZ_ROWS + kz_ids[j]) * research::KZ_WIDTH;
+        v = _mm256_add_ps(v, _mm256_load_ps(row + 8 * i));
+      }
+    }
     _mm256_store_ps(act + 8 * i, _mm256_min_ps(_mm256_max_ps(v, fz), one));
     _mm256_store_ps(act + 16 + 8 * i, _mm256_min_ps(_mm256_mul_ps(v, v), one));
   }
@@ -494,8 +512,14 @@ void refresh(const Network& n, std::int16_t* a, const int* f, int c) {
 void update(const Network& n, std::int16_t* c, const std::int16_t* p, const FeatureDelta& d) {
   if (simd_enabled()) update_avx2(n, c, p, d); else update_scalar(n, c, p, d);
 }
-int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int b) {
-  if (n.deep) return evaluate_deep(n, s, o, b);
+int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int b, const int* kz_ids) {
+  if (n.deep) {
+    if (n.deep->kz_active) {
+      if (!kz_ids) throw std::invalid_argument("BTK1 missing king-zone ids");
+      for (int j = 0; j < 4; ++j) if (kz_ids[j] < 9*j || kz_ids[j] >= 9*(j+1)) throw std::invalid_argument("BTK1 invalid king-zone id");
+    }
+    return evaluate_deep(n, s, o, b, kz_ids);
+  }
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
 int threat_features(const Position& pos, bool two_kinds, int* white, int* black) {

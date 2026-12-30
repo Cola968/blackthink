@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/tmp/AG03-SEE-AUDIT-20261230/run.py", line 7, in <module>
+    from verify_night_selfplay import orbit
+ModuleNotFoundError: No module named 'verify_night_selfplay'

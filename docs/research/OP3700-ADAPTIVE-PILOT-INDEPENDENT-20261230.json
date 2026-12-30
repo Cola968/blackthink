@@ -1,0 +1,624 @@
+{
+  "manifest_sha": "89a0bd8a6ea679f44f0db9989ff4b24572655c692a4e467e65210164dc51679b",
+  "mate_bound": 31744,
+  "original_policy_gate": "NO_POLICY_PASSED",
+  "posthoc": "Do not retrospectively promote a policy. Mate-score transition and finite CP metrics are separate; report exploratory non-mate and alignment conditioned estimates.",
+  "scope": "EVAL_ONLY",
+  "tune": {
+    "actual_nodes": 48000000,
+    "fixed_budget_diagnostics": {
+      "10000": {
+        "aligned_pairs": 125,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 72.3963963963964,
+            "median": 42,
+            "n": 111
+          },
+          "advantage": {
+            "mae": 167.0909090909091,
+            "median": 153,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 58.888888888888886,
+            "median": 42,
+            "n": 9
+          },
+          "mid_balanced": {
+            "mae": 37.25,
+            "median": 22.0,
+            "n": 16
+          },
+          "mid_imbalanced": {
+            "mae": 61.333333333333336,
+            "median": 55,
+            "n": 15
+          },
+          "minor": {
+            "mae": 69.9375,
+            "median": 50.5,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 53.6,
+            "median": 42,
+            "n": 15
+          },
+          "pawn": {
+            "mae": 129.07692307692307,
+            "median": 71,
+            "n": 13
+          },
+          "rook_pawn_rook": {
+            "mae": 34.4375,
+            "median": 20.5,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 111,
+          "(False, True)": 14
+        }
+      },
+      "100000": {
+        "aligned_pairs": 126,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 31.821428571428573,
+            "median": 14.5,
+            "n": 112
+          },
+          "advantage": {
+            "mae": 81.72727272727273,
+            "median": 70,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 15.4,
+            "median": 7.0,
+            "n": 10
+          },
+          "mid_balanced": {
+            "mae": 21.25,
+            "median": 18.0,
+            "n": 16
+          },
+          "mid_imbalanced": {
+            "mae": 32.8,
+            "median": 15,
+            "n": 15
+          },
+          "minor": {
+            "mae": 27.4375,
+            "median": 26.0,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 30.866666666666667,
+            "median": 21,
+            "n": 15
+          },
+          "pawn": {
+            "mae": 40.84615384615385,
+            "median": 15,
+            "n": 13
+          },
+          "rook_pawn_rook": {
+            "mae": 15.375,
+            "median": 1.0,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 112,
+          "(False, True)": 6,
+          "(True, True)": 8
+        }
+      },
+      "20000": {
+        "aligned_pairs": 125,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 65.4054054054054,
+            "median": 35,
+            "n": 111
+          },
+          "advantage": {
+            "mae": 153.36363636363637,
+            "median": 97,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 54,
+            "median": 25.0,
+            "n": 10
+          },
+          "mid_balanced": {
+            "mae": 41.6875,
+            "median": 34.5,
+            "n": 16
+          },
+          "mid_imbalanced": {
+            "mae": 44.2,
+            "median": 29,
+            "n": 15
+          },
+          "minor": {
+            "mae": 76.86666666666666,
+            "median": 59,
+            "n": 15
+          },
+          "other_rook": {
+            "mae": 43.2,
+            "median": 28,
+            "n": 15
+          },
+          "pawn": {
+            "mae": 108.46153846153847,
+            "median": 58,
+            "n": 13
+          },
+          "rook_pawn_rook": {
+            "mae": 30.75,
+            "median": 14.5,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 111,
+          "(False, True)": 13,
+          "(True, True)": 1
+        }
+      },
+      "40000": {
+        "aligned_pairs": 126,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 48.9375,
+            "median": 19.0,
+            "n": 112
+          },
+          "advantage": {
+            "mae": 109.63636363636364,
+            "median": 99,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 30.7,
+            "median": 15.5,
+            "n": 10
+          },
+          "mid_balanced": {
+            "mae": 18.5,
+            "median": 12.0,
+            "n": 16
+          },
+          "mid_imbalanced": {
+            "mae": 34.733333333333334,
+            "median": 20,
+            "n": 15
+          },
+          "minor": {
+            "mae": 59.6875,
+            "median": 30.0,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 38.8,
+            "median": 27,
+            "n": 15
+          },
+          "pawn": {
+            "mae": 94.3076923076923,
+            "median": 66,
+            "n": 13
+          },
+          "rook_pawn_rook": {
+            "mae": 24.25,
+            "median": 6.0,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 112,
+          "(False, True)": 12,
+          "(True, True)": 2
+        }
+      },
+      "5000": {
+        "aligned_pairs": 126,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 92.99107142857143,
+            "median": 56.5,
+            "n": 112
+          },
+          "advantage": {
+            "mae": 190.63636363636363,
+            "median": 183,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 92.5,
+            "median": 45.5,
+            "n": 10
+          },
+          "mid_balanced": {
+            "mae": 65.5,
+            "median": 60.0,
+            "n": 16
+          },
+          "mid_imbalanced": {
+            "mae": 66,
+            "median": 47,
+            "n": 15
+          },
+          "minor": {
+            "mae": 106,
+            "median": 71.0,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 63.333333333333336,
+            "median": 56,
+            "n": 15
+          },
+          "pawn": {
+            "mae": 164.46153846153845,
+            "median": 89,
+            "n": 13
+          },
+          "rook_pawn_rook": {
+            "mae": 35.6875,
+            "median": 18.5,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 112,
+          "(False, True)": 14
+        }
+      }
+    },
+    "legal_history_plies": 14367,
+    "policy_grid": [
+      {
+        "hard_classes": [],
+        "mean_actual_nodes": 64687.5,
+        "original_usable_coverage": 0.984375,
+        "threshold": 20
+      },
+      {
+        "hard_classes": [
+          "pawn",
+          "rook_pawn_rook",
+          "other_rook",
+          "minor",
+          "defensive_proxy",
+          "advantage"
+        ],
+        "mean_actual_nodes": 65625,
+        "original_usable_coverage": 0.984375,
+        "threshold": 20
+      },
+      {
+        "hard_classes": [],
+        "mean_actual_nodes": 42421.875,
+        "original_usable_coverage": 0.984375,
+        "threshold": 40
+      },
+      {
+        "hard_classes": [
+          "pawn",
+          "rook_pawn_rook",
+          "other_rook",
+          "minor",
+          "defensive_proxy",
+          "advantage"
+        ],
+        "mean_actual_nodes": 44843.75,
+        "original_usable_coverage": 0.984375,
+        "threshold": 40
+      },
+      {
+        "hard_classes": [],
+        "mean_actual_nodes": 28281.25,
+        "original_usable_coverage": 0.984375,
+        "threshold": 80
+      },
+      {
+        "hard_classes": [
+          "pawn",
+          "rook_pawn_rook",
+          "other_rook",
+          "minor",
+          "defensive_proxy",
+          "advantage"
+        ],
+        "mean_actual_nodes": 33750,
+        "original_usable_coverage": 0.984375,
+        "threshold": 80
+      }
+    ],
+    "wall_seconds": 71.0455135480006
+  },
+  "verify": {
+    "actual_nodes": 48000003,
+    "fixed_budget_diagnostics": {
+      "10000": {
+        "aligned_pairs": 125,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 94.61344537815125,
+            "median": 40,
+            "n": 119
+          },
+          "advantage": {
+            "mae": 126.54545454545455,
+            "median": 98,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 128.35714285714286,
+            "median": 52.5,
+            "n": 14
+          },
+          "mid_balanced": {
+            "mae": 36.666666666666664,
+            "median": 32,
+            "n": 15
+          },
+          "mid_imbalanced": {
+            "mae": 67.5625,
+            "median": 35.0,
+            "n": 16
+          },
+          "minor": {
+            "mae": 63.3125,
+            "median": 66.5,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 88.75,
+            "median": 59.0,
+            "n": 16
+          },
+          "pawn": {
+            "mae": 213.3125,
+            "median": 117.0,
+            "n": 16
+          },
+          "rook_pawn_rook": {
+            "mae": 39.53333333333333,
+            "median": 16,
+            "n": 15
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 119,
+          "(False, True)": 6
+        }
+      },
+      "100000": {
+        "aligned_pairs": 127,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 38.43801652892562,
+            "median": 13,
+            "n": 121
+          },
+          "advantage": {
+            "mae": 19.09090909090909,
+            "median": 11,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 62.285714285714285,
+            "median": 20.5,
+            "n": 14
+          },
+          "mid_balanced": {
+            "mae": 22.625,
+            "median": 25.0,
+            "n": 16
+          },
+          "mid_imbalanced": {
+            "mae": 39.25,
+            "median": 17.5,
+            "n": 16
+          },
+          "minor": {
+            "mae": 21.875,
+            "median": 6.0,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 38.5,
+            "median": 16.0,
+            "n": 16
+          },
+          "pawn": {
+            "mae": 91.5,
+            "median": 32.0,
+            "n": 16
+          },
+          "rook_pawn_rook": {
+            "mae": 9.3125,
+            "median": 1.5,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 121,
+          "(False, True)": 3,
+          "(True, True)": 3
+        }
+      },
+      "20000": {
+        "aligned_pairs": 126,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 81.61666666666666,
+            "median": 32.5,
+            "n": 120
+          },
+          "advantage": {
+            "mae": 105.4,
+            "median": 78.5,
+            "n": 10
+          },
+          "defensive_proxy": {
+            "mae": 96.64285714285714,
+            "median": 24.0,
+            "n": 14
+          },
+          "mid_balanced": {
+            "mae": 32.5625,
+            "median": 28.0,
+            "n": 16
+          },
+          "mid_imbalanced": {
+            "mae": 74,
+            "median": 38.0,
+            "n": 16
+          },
+          "minor": {
+            "mae": 64.3125,
+            "median": 43.5,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 63,
+            "median": 34.0,
+            "n": 16
+          },
+          "pawn": {
+            "mae": 206,
+            "median": 104.0,
+            "n": 16
+          },
+          "rook_pawn_rook": {
+            "mae": 21.8125,
+            "median": 11.5,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 120,
+          "(False, True)": 6
+        }
+      },
+      "40000": {
+        "aligned_pairs": 126,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 63.90833333333333,
+            "median": 21.0,
+            "n": 120
+          },
+          "advantage": {
+            "mae": 78.81818181818181,
+            "median": 44,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 70.5,
+            "median": 24.5,
+            "n": 14
+          },
+          "mid_balanced": {
+            "mae": 27.266666666666666,
+            "median": 19,
+            "n": 15
+          },
+          "mid_imbalanced": {
+            "mae": 63.5625,
+            "median": 35.5,
+            "n": 16
+          },
+          "minor": {
+            "mae": 35.8125,
+            "median": 20.0,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 48.5,
+            "median": 5.5,
+            "n": 16
+          },
+          "pawn": {
+            "mae": 172.8125,
+            "median": 95.5,
+            "n": 16
+          },
+          "rook_pawn_rook": {
+            "mae": 17.1875,
+            "median": 7.5,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 120,
+          "(False, True)": 6
+        }
+      },
+      "5000": {
+        "aligned_pairs": 126,
+        "finite_cp_mae": {
+          "ALL": {
+            "mae": 103.025,
+            "median": 45.0,
+            "n": 120
+          },
+          "advantage": {
+            "mae": 123.54545454545455,
+            "median": 109,
+            "n": 11
+          },
+          "defensive_proxy": {
+            "mae": 132.07142857142858,
+            "median": 51.5,
+            "n": 14
+          },
+          "mid_balanced": {
+            "mae": 61.8125,
+            "median": 41.0,
+            "n": 16
+          },
+          "mid_imbalanced": {
+            "mae": 84.33333333333333,
+            "median": 35,
+            "n": 15
+          },
+          "minor": {
+            "mae": 75.1875,
+            "median": 75.5,
+            "n": 16
+          },
+          "other_rook": {
+            "mae": 85,
+            "median": 53.0,
+            "n": 16
+          },
+          "pawn": {
+            "mae": 222.25,
+            "median": 123.5,
+            "n": 16
+          },
+          "rook_pawn_rook": {
+            "mae": 48.875,
+            "median": 30.5,
+            "n": 16
+          }
+        },
+        "mate_transitions": {
+          "(False, False)": 120,
+          "(False, True)": 6
+        }
+      }
+    },
+    "legal_history_plies": 14516,
+    "wall_seconds": 60.43960929300374
+  }
+}

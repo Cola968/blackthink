@@ -1,0 +1,3224 @@
+{
+  "status": "READ_ONLY_EXACT_CP_DISTRIBUTION_QUARANTINE_ONLY_NO_TRAINING",
+  "script_commit": "5adda0d30a64b02ce0c0504dcf2caf1e0a1abe1e",
+  "actual_execution": "CPU4–5 read-only full immutable snapshot double canonical scan EXIT0. Every BTD SHA matched original manifest or archived verified receipt, all eligible counts match prior audit; no raw, DB, gate, label, file or engine changes. No full new union materialized.",
+  "source_pins": {
+    "V1_manifest_sha": "d062ea6263fdd777e332a37193b43926971d5286cefbb7190c3b4f4269145398",
+    "V2_manifest_sha": "1941b5a763f9d1544f67a6e231a65852562fe314fe83f411b29c81d907f9b6ef",
+    "live_union_sha": "0c9a906f11b848dadba2169a87936e8e96871dfec1f58071561cdbf532aa7720",
+    "prior_delta_sha": "633fc8696e3eb8a1589189bdb9cdc86836133d74a8f57c7b25c2366b183dfc55",
+    "LMP_delta_sha": "f7bab8c044f0db2ef9ec19fb9e627599788d737fa2cf1005efb9b8a8a70db596",
+    "whole18_sha": "d8bb0c4960390fdd47ac68cc034bcdda2d3de2993db6e836d2958da8737ce69c",
+    "whole128_sha": "64ecac2035e9db8cd77073bcd2427eece53e7a348ab0a96b82611bae74ac32d0",
+    "M_gate_sha": "3c37b7a1c4e9a2d124ddcb50fcd6ffafbc8f77fa17f8475dd254258913f6a65d",
+    "M_pool_receipt_sha": "9d5d92eacf9a0a2c8aeb92ecb67bbe39c80b6ad9f4589ef0aa023b50322830de"
+  },
+  "M_raw_and_eligible": {
+    "M206-210": {
+      "raw": 81244,
+      "eligible": 81239,
+      "held": 5
+    },
+    "M211-215": {
+      "raw": 37361,
+      "eligible": 37361,
+      "held": 0
+    },
+    "M216-220": {
+      "raw": 19561,
+      "eligible": 19561,
+      "held": 0
+    }
+  },
+  "labels": {
+    "CP": "signed side-to-move int16, bands <=100, 101–300, 301–600, 601–1000, 1001–3999; high strictly >600",
+    "WDL": "0 loss,1 draw,2 win for side to move; sign agreement is descriptive outcome association, not label quality nor a causality test",
+    "phase": "verified file classification and independent packed material threshold (nonpawn <=12 end; >12 mid, original ply condition bound to verified receipt)"
+  },
+  "uncertainty": "Exact finite snapshot counts; no sampling CI asserted. Rows within games are correlated, game IDs are exact per cell and not additive across cells. Cohorts differ in source opening policy, chronology, dedup and outcomes, so lower high-CP fraction is observed association not proof of causal engine strength. No official Elo from these data.",
+  "cells": {
+    "M206-210|train|n10000|end": {
+      "abs_cp_sum": 7336644,
+      "bands": {
+        "0-100": {
+          "draw": 8183,
+          "rows": 8329,
+          "sign_agrees_decisive": 114,
+          "sign_opposes_decisive": 25,
+          "zero_cp_decisive": 7
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 1388,
+          "sign_agrees_decisive": 1388,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 3840,
+          "rows": 4392,
+          "sign_agrees_decisive": 542,
+          "sign_opposes_decisive": 10,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 735,
+          "rows": 2275,
+          "sign_agrees_decisive": 1531,
+          "sign_opposes_decisive": 9,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 357,
+          "rows": 4257,
+          "sign_agrees_decisive": 3900,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 99.4148157999734,
+      "high_cp_gt600": 5645,
+      "high_cp_pct": 27.34848117823749,
+      "mean_abs_cp": 355.44033719296544,
+      "negative_cp": 8995,
+      "positive_cp": 8678,
+      "rows": 20641,
+      "stm_black": 10384,
+      "stm_draw": 13115,
+      "stm_loss": 3805,
+      "stm_win": 3721,
+      "unique_game_ids": 748,
+      "zero_cp": 2968
+    },
+    "M206-210|train|n10000|mid": {
+      "abs_cp_sum": 8849820,
+      "bands": {
+        "0-100": {
+          "draw": 11286,
+          "rows": 14907,
+          "sign_agrees_decisive": 2466,
+          "sign_opposes_decisive": 914,
+          "zero_cp_decisive": 241
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 503,
+          "sign_agrees_decisive": 503,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 6217,
+          "rows": 10915,
+          "sign_agrees_decisive": 4411,
+          "sign_opposes_decisive": 287,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 883,
+          "rows": 5172,
+          "sign_agrees_decisive": 4261,
+          "sign_opposes_decisive": 28,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 105,
+          "rows": 4373,
+          "sign_agrees_decisive": 4267,
+          "sign_opposes_decisive": 1,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 92.82296650717703,
+      "high_cp_gt600": 4876,
+      "high_cp_pct": 13.593532199609701,
+      "mean_abs_cp": 246.7192640089211,
+      "negative_cp": 16446,
+      "positive_cp": 16771,
+      "rows": 35870,
+      "stm_black": 17882,
+      "stm_draw": 18491,
+      "stm_loss": 8823,
+      "stm_win": 8556,
+      "unique_game_ids": 1878,
+      "zero_cp": 2653
+    },
+    "M206-210|train|n20000|end": {
+      "abs_cp_sum": 2496885,
+      "bands": {
+        "0-100": {
+          "draw": 4302,
+          "rows": 4327,
+          "sign_agrees_decisive": 18,
+          "sign_opposes_decisive": 5,
+          "zero_cp_decisive": 2
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 281,
+          "sign_agrees_decisive": 281,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 1929,
+          "rows": 2154,
+          "sign_agrees_decisive": 223,
+          "sign_opposes_decisive": 2,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 272,
+          "rows": 873,
+          "sign_agrees_decisive": 601,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 58,
+          "rows": 1522,
+          "sign_agrees_decisive": 1464,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 99.73014649190439,
+      "high_cp_gt600": 1803,
+      "high_cp_pct": 19.68985475592443,
+      "mean_abs_cp": 272.6750027301518,
+      "negative_cp": 3772,
+      "positive_cp": 3677,
+      "rows": 9157,
+      "stm_black": 4630,
+      "stm_draw": 6561,
+      "stm_loss": 1301,
+      "stm_win": 1295,
+      "unique_game_ids": 255,
+      "zero_cp": 1708
+    },
+    "M206-210|train|n20000|mid": {
+      "abs_cp_sum": 3027136,
+      "bands": {
+        "0-100": {
+          "draw": 5747,
+          "rows": 6899,
+          "sign_agrees_decisive": 793,
+          "sign_opposes_decisive": 272,
+          "zero_cp_decisive": 87
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 128,
+          "sign_agrees_decisive": 128,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 3092,
+          "rows": 4640,
+          "sign_agrees_decisive": 1459,
+          "sign_opposes_decisive": 89,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 298,
+          "rows": 1759,
+          "sign_agrees_decisive": 1461,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 5,
+          "rows": 1289,
+          "sign_agrees_decisive": 1284,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 93.41961356179365,
+      "high_cp_gt600": 1417,
+      "high_cp_pct": 9.62962962962963,
+      "mean_abs_cp": 205.71770302412503,
+      "negative_cp": 6481,
+      "positive_cp": 6740,
+      "rows": 14715,
+      "stm_black": 7287,
+      "stm_draw": 9142,
+      "stm_loss": 2762,
+      "stm_win": 2811,
+      "unique_game_ids": 526,
+      "zero_cp": 1494
+    },
+    "M206-210|val|n10000|end": {
+      "abs_cp_sum": 51960,
+      "bands": {
+        "0-100": {
+          "draw": 142,
+          "rows": 142,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 4,
+          "sign_agrees_decisive": 4,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 45,
+          "rows": 67,
+          "sign_agrees_decisive": 22,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 1,
+          "rows": 16,
+          "sign_agrees_decisive": 15,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 32,
+          "sign_agrees_decisive": 32,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 36,
+      "high_cp_pct": 13.793103448275861,
+      "mean_abs_cp": 199.08045977011494,
+      "negative_cp": 115,
+      "positive_cp": 102,
+      "rows": 261,
+      "stm_black": 134,
+      "stm_draw": 188,
+      "stm_loss": 41,
+      "stm_win": 32,
+      "unique_game_ids": 6,
+      "zero_cp": 44
+    },
+    "M206-210|val|n10000|mid": {
+      "abs_cp_sum": 49550,
+      "bands": {
+        "0-100": {
+          "draw": 119,
+          "rows": 145,
+          "sign_agrees_decisive": 12,
+          "sign_opposes_decisive": 14,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 3,
+          "sign_agrees_decisive": 3,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 43,
+          "rows": 66,
+          "sign_agrees_decisive": 16,
+          "sign_opposes_decisive": 7,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 12,
+          "rows": 23,
+          "sign_agrees_decisive": 11,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 24,
+          "sign_agrees_decisive": 24,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 75.86206896551724,
+      "high_cp_gt600": 27,
+      "high_cp_pct": 10.344827586206897,
+      "mean_abs_cp": 189.84674329501917,
+      "negative_cp": 120,
+      "positive_cp": 118,
+      "rows": 261,
+      "stm_black": 135,
+      "stm_draw": 174,
+      "stm_loss": 44,
+      "stm_win": 43,
+      "unique_game_ids": 19,
+      "zero_cp": 23
+    },
+    "M206-210|val|n20000|end": {
+      "abs_cp_sum": 43599,
+      "bands": {
+        "0-100": {
+          "draw": 68,
+          "rows": 68,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 6,
+          "sign_agrees_decisive": 6,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 11,
+          "sign_agrees_decisive": 11,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 36,
+          "sign_agrees_decisive": 36,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 42,
+      "high_cp_pct": 34.710743801652896,
+      "mean_abs_cp": 360.3223140495868,
+      "negative_cp": 32,
+      "positive_cp": 34,
+      "rows": 121,
+      "stm_black": 58,
+      "stm_draw": 68,
+      "stm_loss": 27,
+      "stm_win": 26,
+      "unique_game_ids": 5,
+      "zero_cp": 55
+    },
+    "M206-210|val|n20000|mid": {
+      "abs_cp_sum": 33392,
+      "bands": {
+        "0-100": {
+          "draw": 123,
+          "rows": 137,
+          "sign_agrees_decisive": 7,
+          "sign_opposes_decisive": 5,
+          "zero_cp_decisive": 2
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 7,
+          "sign_agrees_decisive": 7,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 38,
+          "rows": 50,
+          "sign_agrees_decisive": 12,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 11,
+          "sign_agrees_decisive": 11,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 8,
+          "sign_agrees_decisive": 8,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 90,
+      "high_cp_gt600": 15,
+      "high_cp_pct": 7.042253521126761,
+      "mean_abs_cp": 156.7699530516432,
+      "negative_cp": 80,
+      "positive_cp": 88,
+      "rows": 213,
+      "stm_black": 103,
+      "stm_draw": 161,
+      "stm_loss": 25,
+      "stm_win": 27,
+      "unique_game_ids": 9,
+      "zero_cp": 45
+    },
+    "M211-215|train|n10000|end": {
+      "abs_cp_sum": 2018490,
+      "bands": {
+        "0-100": {
+          "draw": 1349,
+          "rows": 1349,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 810,
+          "sign_agrees_decisive": 810,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 855,
+          "rows": 952,
+          "sign_agrees_decisive": 97,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 188,
+          "rows": 348,
+          "sign_agrees_decisive": 160,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 3,
+          "rows": 723,
+          "sign_agrees_decisive": 720,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 1533,
+      "high_cp_pct": 36.6571018651363,
+      "mean_abs_cp": 482.661406025825,
+      "negative_cp": 1807,
+      "positive_cp": 1803,
+      "rows": 4182,
+      "stm_black": 2084,
+      "stm_draw": 2395,
+      "stm_loss": 888,
+      "stm_win": 899,
+      "unique_game_ids": 386,
+      "zero_cp": 572
+    },
+    "M211-215|train|n10000|mid": {
+      "abs_cp_sum": 3779340,
+      "bands": {
+        "0-100": {
+          "draw": 4275,
+          "rows": 5651,
+          "sign_agrees_decisive": 1004,
+          "sign_opposes_decisive": 291,
+          "zero_cp_decisive": 81
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 412,
+          "sign_agrees_decisive": 412,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 2400,
+          "rows": 4513,
+          "sign_agrees_decisive": 2032,
+          "sign_opposes_decisive": 81,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 260,
+          "rows": 2201,
+          "sign_agrees_decisive": 1937,
+          "sign_opposes_decisive": 4,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 41,
+          "rows": 1616,
+          "sign_agrees_decisive": 1575,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 94.87459105779716,
+      "high_cp_gt600": 2028,
+      "high_cp_pct": 14.090182727714861,
+      "mean_abs_cp": 262.58181060237615,
+      "negative_cp": 6566,
+      "positive_cp": 6907,
+      "rows": 14393,
+      "stm_black": 7110,
+      "stm_draw": 6976,
+      "stm_loss": 3736,
+      "stm_win": 3681,
+      "unique_game_ids": 1618,
+      "zero_cp": 920
+    },
+    "M211-215|train|n20000|end": {
+      "abs_cp_sum": 2208866,
+      "bands": {
+        "0-100": {
+          "draw": 2813,
+          "rows": 2899,
+          "sign_agrees_decisive": 70,
+          "sign_opposes_decisive": 9,
+          "zero_cp_decisive": 7
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 377,
+          "sign_agrees_decisive": 377,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 1566,
+          "rows": 1728,
+          "sign_agrees_decisive": 162,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 161,
+          "rows": 570,
+          "sign_agrees_decisive": 409,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 55,
+          "rows": 1294,
+          "sign_agrees_decisive": 1239,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 99.60282436010591,
+      "high_cp_gt600": 1671,
+      "high_cp_pct": 24.330227140361096,
+      "mean_abs_cp": 321.61706464764126,
+      "negative_cp": 2883,
+      "positive_cp": 2825,
+      "rows": 6868,
+      "stm_black": 3457,
+      "stm_draw": 4595,
+      "stm_loss": 1153,
+      "stm_win": 1120,
+      "unique_game_ids": 217,
+      "zero_cp": 1160
+    },
+    "M211-215|train|n20000|mid": {
+      "abs_cp_sum": 2510618,
+      "bands": {
+        "0-100": {
+          "draw": 4330,
+          "rows": 5430,
+          "sign_agrees_decisive": 787,
+          "sign_opposes_decisive": 256,
+          "zero_cp_decisive": 57
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 113,
+          "sign_agrees_decisive": 113,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 2041,
+          "rows": 3489,
+          "sign_agrees_decisive": 1344,
+          "sign_opposes_decisive": 104,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 198,
+          "rows": 1224,
+          "sign_agrees_decisive": 1026,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 6,
+          "rows": 1254,
+          "sign_agrees_decisive": 1248,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 92.619926199262,
+      "high_cp_gt600": 1367,
+      "high_cp_pct": 11.876629018245005,
+      "mean_abs_cp": 218.1249348392702,
+      "negative_cp": 5158,
+      "positive_cp": 5287,
+      "rows": 11510,
+      "stm_black": 5769,
+      "stm_draw": 6575,
+      "stm_loss": 2499,
+      "stm_win": 2436,
+      "unique_game_ids": 557,
+      "zero_cp": 1065
+    },
+    "M211-215|val|n10000|end": {
+      "abs_cp_sum": 42166,
+      "bands": {
+        "0-100": {
+          "draw": 104,
+          "rows": 104,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 4,
+          "sign_agrees_decisive": 4,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 44,
+          "sign_agrees_decisive": 44,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 48,
+      "high_cp_pct": 31.57894736842105,
+      "mean_abs_cp": 277.4078947368421,
+      "negative_cp": 49,
+      "positive_cp": 57,
+      "rows": 152,
+      "stm_black": 76,
+      "stm_draw": 104,
+      "stm_loss": 21,
+      "stm_win": 27,
+      "unique_game_ids": 4,
+      "zero_cp": 46
+    },
+    "M211-215|val|n10000|mid": {
+      "abs_cp_sum": 30583,
+      "bands": {
+        "0-100": {
+          "draw": 44,
+          "rows": 47,
+          "sign_agrees_decisive": 3,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 2,
+          "sign_agrees_decisive": 2,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 9,
+          "rows": 38,
+          "sign_agrees_decisive": 29,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 13,
+          "sign_agrees_decisive": 13,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 19,
+          "sign_agrees_decisive": 19,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 21,
+      "high_cp_pct": 17.647058823529413,
+      "mean_abs_cp": 257,
+      "negative_cp": 50,
+      "positive_cp": 62,
+      "rows": 119,
+      "stm_black": 64,
+      "stm_draw": 53,
+      "stm_loss": 31,
+      "stm_win": 35,
+      "unique_game_ids": 17,
+      "zero_cp": 7
+    },
+    "M211-215|val|n20000|end": {
+      "abs_cp_sum": 32097,
+      "bands": {
+        "0-100": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 1,
+          "sign_agrees_decisive": 1,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 58,
+          "sign_agrees_decisive": 58,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 3,
+          "sign_agrees_decisive": 3,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 4,
+      "high_cp_pct": 6.451612903225806,
+      "mean_abs_cp": 517.6935483870968,
+      "negative_cp": 29,
+      "positive_cp": 33,
+      "rows": 62,
+      "stm_black": 28,
+      "stm_draw": 0,
+      "stm_loss": 29,
+      "stm_win": 33,
+      "unique_game_ids": 2,
+      "zero_cp": 0
+    },
+    "M211-215|val|n20000|mid": {
+      "abs_cp_sum": 26262,
+      "bands": {
+        "0-100": {
+          "draw": 14,
+          "rows": 20,
+          "sign_agrees_decisive": 6,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 0,
+          "rows": 9,
+          "sign_agrees_decisive": 9,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 38,
+          "sign_agrees_decisive": 38,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 8,
+          "sign_agrees_decisive": 8,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 8,
+      "high_cp_pct": 10.666666666666666,
+      "mean_abs_cp": 350.16,
+      "negative_cp": 32,
+      "positive_cp": 38,
+      "rows": 75,
+      "stm_black": 42,
+      "stm_draw": 14,
+      "stm_loss": 29,
+      "stm_win": 32,
+      "unique_game_ids": 3,
+      "zero_cp": 5
+    },
+    "M216-220|train|n10000|end": {
+      "abs_cp_sum": 692804,
+      "bands": {
+        "0-100": {
+          "draw": 340,
+          "rows": 340,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 419,
+          "sign_agrees_decisive": 419,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 103,
+          "rows": 148,
+          "sign_agrees_decisive": 45,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 5,
+          "rows": 59,
+          "sign_agrees_decisive": 54,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 90,
+          "sign_agrees_decisive": 90,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 509,
+      "high_cp_pct": 48.20075757575758,
+      "mean_abs_cp": 656.064393939394,
+      "negative_cp": 469,
+      "positive_cp": 434,
+      "rows": 1056,
+      "stm_black": 522,
+      "stm_draw": 448,
+      "stm_loss": 319,
+      "stm_win": 289,
+      "unique_game_ids": 226,
+      "zero_cp": 153
+    },
+    "M216-220|train|n10000|mid": {
+      "abs_cp_sum": 1635161,
+      "bands": {
+        "0-100": {
+          "draw": 1725,
+          "rows": 2264,
+          "sign_agrees_decisive": 356,
+          "sign_opposes_decisive": 145,
+          "zero_cp_decisive": 38
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 305,
+          "sign_agrees_decisive": 305,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 1245,
+          "rows": 2067,
+          "sign_agrees_decisive": 744,
+          "sign_opposes_decisive": 78,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 217,
+          "rows": 847,
+          "sign_agrees_decisive": 624,
+          "sign_opposes_decisive": 6,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 14,
+          "rows": 554,
+          "sign_agrees_decisive": 540,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 91.81558255897069,
+      "high_cp_gt600": 859,
+      "high_cp_pct": 14.228921649826072,
+      "mean_abs_cp": 270.8565512671857,
+      "negative_cp": 2786,
+      "positive_cp": 2948,
+      "rows": 6037,
+      "stm_black": 3025,
+      "stm_draw": 3201,
+      "stm_loss": 1388,
+      "stm_win": 1448,
+      "unique_game_ids": 1163,
+      "zero_cp": 303
+    },
+    "M216-220|train|n20000|end": {
+      "abs_cp_sum": 1238355,
+      "bands": {
+        "0-100": {
+          "draw": 1615,
+          "rows": 1620,
+          "sign_agrees_decisive": 5,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 241,
+          "sign_agrees_decisive": 241,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 700,
+          "rows": 787,
+          "sign_agrees_decisive": 87,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 93,
+          "rows": 332,
+          "sign_agrees_decisive": 239,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 700,
+          "sign_agrees_decisive": 700,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 941,
+      "high_cp_pct": 25.570652173913043,
+      "mean_abs_cp": 336.5095108695652,
+      "negative_cp": 1557,
+      "positive_cp": 1516,
+      "rows": 3680,
+      "stm_black": 1830,
+      "stm_draw": 2408,
+      "stm_loss": 645,
+      "stm_win": 627,
+      "unique_game_ids": 150,
+      "zero_cp": 607
+    },
+    "M216-220|train|n20000|mid": {
+      "abs_cp_sum": 1845585,
+      "bands": {
+        "0-100": {
+          "draw": 3254,
+          "rows": 4081,
+          "sign_agrees_decisive": 528,
+          "sign_opposes_decisive": 212,
+          "zero_cp_decisive": 87
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 149,
+          "sign_agrees_decisive": 149,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 1457,
+          "rows": 2579,
+          "sign_agrees_decisive": 1081,
+          "sign_opposes_decisive": 41,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 139,
+          "rows": 1020,
+          "sign_agrees_decisive": 881,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 8,
+          "rows": 785,
+          "sign_agrees_decisive": 777,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 93.10438811665304,
+      "high_cp_gt600": 934,
+      "high_cp_pct": 10.842814023682378,
+      "mean_abs_cp": 214.2541211980497,
+      "negative_cp": 3681,
+      "positive_cp": 3949,
+      "rows": 8614,
+      "stm_black": 4223,
+      "stm_draw": 4858,
+      "stm_loss": 1860,
+      "stm_win": 1896,
+      "unique_game_ids": 539,
+      "zero_cp": 984
+    },
+    "M216-220|val|n10000|end": {
+      "abs_cp_sum": 6405,
+      "bands": {
+        "0-100": {
+          "draw": 28,
+          "rows": 28,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 5,
+          "sign_agrees_decisive": 5,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 5,
+      "high_cp_pct": 15.151515151515152,
+      "mean_abs_cp": 194.0909090909091,
+      "negative_cp": 7,
+      "positive_cp": 8,
+      "rows": 33,
+      "stm_black": 14,
+      "stm_draw": 28,
+      "stm_loss": 3,
+      "stm_win": 2,
+      "unique_game_ids": 3,
+      "zero_cp": 18
+    },
+    "M216-220|val|n10000|mid": {
+      "abs_cp_sum": 43969,
+      "bands": {
+        "0-100": {
+          "draw": 27,
+          "rows": 46,
+          "sign_agrees_decisive": 15,
+          "sign_opposes_decisive": 4,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 9,
+          "sign_agrees_decisive": 9,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 6,
+          "rows": 29,
+          "sign_agrees_decisive": 23,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 12,
+          "sign_agrees_decisive": 12,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 24,
+          "sign_agrees_decisive": 24,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 95.40229885057471,
+      "high_cp_gt600": 33,
+      "high_cp_pct": 27.5,
+      "mean_abs_cp": 366.40833333333336,
+      "negative_cp": 53,
+      "positive_cp": 64,
+      "rows": 120,
+      "stm_black": 56,
+      "stm_draw": 33,
+      "stm_loss": 41,
+      "stm_win": 46,
+      "unique_game_ids": 13,
+      "zero_cp": 3
+    },
+    "M216-220|val|n20000|end": {
+      "abs_cp_sum": 2323,
+      "bands": {
+        "0-100": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 2,
+          "sign_agrees_decisive": 2,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 2,
+      "high_cp_pct": 100,
+      "mean_abs_cp": 1161.5,
+      "negative_cp": 0,
+      "positive_cp": 2,
+      "rows": 2,
+      "stm_black": 2,
+      "stm_draw": 0,
+      "stm_loss": 0,
+      "stm_win": 2,
+      "unique_game_ids": 1,
+      "zero_cp": 0
+    },
+    "M216-220|val|n20000|mid": {
+      "abs_cp_sum": 2049,
+      "bands": {
+        "0-100": {
+          "draw": 11,
+          "rows": 14,
+          "sign_agrees_decisive": 2,
+          "sign_opposes_decisive": 1,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 1,
+          "rows": 3,
+          "sign_agrees_decisive": 2,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 0,
+          "rows": 2,
+          "sign_agrees_decisive": 2,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 0,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 85.71428571428571,
+      "high_cp_gt600": 0,
+      "high_cp_pct": 0,
+      "mean_abs_cp": 107.84210526315789,
+      "negative_cp": 7,
+      "positive_cp": 12,
+      "rows": 19,
+      "stm_black": 10,
+      "stm_draw": 12,
+      "stm_loss": 3,
+      "stm_win": 4,
+      "unique_game_ids": 3,
+      "zero_cp": 0
+    },
+    "v1|train|n10000|end": {
+      "abs_cp_sum": 444982767,
+      "bands": {
+        "0-100": {
+          "draw": 245583,
+          "rows": 247931,
+          "sign_agrees_decisive": 1659,
+          "sign_opposes_decisive": 404,
+          "zero_cp_decisive": 285
+        },
+        "1001-3999": {
+          "draw": 11,
+          "rows": 97358,
+          "sign_agrees_decisive": 97347,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 130010,
+          "rows": 147062,
+          "sign_agrees_decisive": 16735,
+          "sign_opposes_decisive": 317,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 38233,
+          "rows": 99821,
+          "sign_agrees_decisive": 61484,
+          "sign_opposes_decisive": 104,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 11327,
+          "rows": 277641,
+          "sign_agrees_decisive": 266305,
+          "sign_opposes_decisive": 9,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 99.81231602920128,
+      "high_cp_gt600": 374999,
+      "high_cp_pct": 43.11260006461159,
+      "mean_abs_cp": 511.58440607348933,
+      "negative_cp": 394780,
+      "positive_cp": 383564,
+      "rows": 869813,
+      "stm_black": 434572,
+      "stm_draw": 425164,
+      "stm_loss": 226105,
+      "stm_win": 218544,
+      "unique_game_ids": 34104,
+      "zero_cp": 91469
+    },
+    "v1|train|n10000|mid": {
+      "abs_cp_sum": 599637210,
+      "bands": {
+        "0-100": {
+          "draw": 233118,
+          "rows": 312031,
+          "sign_agrees_decisive": 50535,
+          "sign_opposes_decisive": 23565,
+          "zero_cp_decisive": 4813
+        },
+        "1001-3999": {
+          "draw": 19,
+          "rows": 62126,
+          "sign_agrees_decisive": 62107,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 203955,
+          "rows": 386079,
+          "sign_agrees_decisive": 168753,
+          "sign_opposes_decisive": 13371,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 38722,
+          "rows": 303592,
+          "sign_agrees_decisive": 262842,
+          "sign_opposes_decisive": 2028,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 2539,
+          "rows": 374947,
+          "sign_agrees_decisive": 372261,
+          "sign_opposes_decisive": 147,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 95.90721728238223,
+      "high_cp_gt600": 437073,
+      "high_cp_pct": 30.378134176643325,
+      "mean_abs_cp": 416.7692724713732,
+      "negative_cp": 680389,
+      "positive_cp": 696288,
+      "rows": 1438775,
+      "stm_black": 714946,
+      "stm_draw": 478353,
+      "stm_loss": 481774,
+      "stm_win": 478648,
+      "unique_game_ids": 58211,
+      "zero_cp": 62098
+    },
+    "v1|train|n20000|end": {
+      "abs_cp_sum": 239059068,
+      "bands": {
+        "0-100": {
+          "draw": 144359,
+          "rows": 145215,
+          "sign_agrees_decisive": 667,
+          "sign_opposes_decisive": 105,
+          "zero_cp_decisive": 84
+        },
+        "1001-3999": {
+          "draw": 2,
+          "rows": 49672,
+          "sign_agrees_decisive": 49670,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 68973,
+          "rows": 77771,
+          "sign_agrees_decisive": 8583,
+          "sign_opposes_decisive": 215,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 18020,
+          "rows": 53095,
+          "sign_agrees_decisive": 35018,
+          "sign_opposes_decisive": 57,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 6118,
+          "rows": 154560,
+          "sign_agrees_decisive": 148441,
+          "sign_opposes_decisive": 1,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 99.84428873317762,
+      "high_cp_gt600": 204232,
+      "high_cp_pct": 42.520606354606265,
+      "mean_abs_cp": 497.7151732307891,
+      "negative_cp": 214154,
+      "positive_cp": 207352,
+      "rows": 480313,
+      "stm_black": 240493,
+      "stm_draw": 237472,
+      "stm_loss": 123625,
+      "stm_win": 119216,
+      "unique_game_ids": 18646,
+      "zero_cp": 58807
+    },
+    "v1|train|n20000|mid": {
+      "abs_cp_sum": 347602464,
+      "bands": {
+        "0-100": {
+          "draw": 150686,
+          "rows": 187048,
+          "sign_agrees_decisive": 25177,
+          "sign_opposes_decisive": 8899,
+          "zero_cp_decisive": 2286
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 35855,
+          "sign_agrees_decisive": 35855,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 122519,
+          "rows": 224525,
+          "sign_agrees_decisive": 97371,
+          "sign_opposes_decisive": 4635,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 18474,
+          "rows": 173177,
+          "sign_agrees_decisive": 154139,
+          "sign_opposes_decisive": 564,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 1035,
+          "rows": 218303,
+          "sign_agrees_decisive": 217240,
+          "sign_opposes_decisive": 28,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 97.40286960294756,
+      "high_cp_gt600": 254158,
+      "high_cp_pct": 30.296289938825236,
+      "mean_abs_cp": 414.35111359052485,
+      "negative_cp": 394781,
+      "positive_cp": 401926,
+      "rows": 838908,
+      "stm_black": 416530,
+      "stm_draw": 292714,
+      "stm_loss": 273820,
+      "stm_win": 272374,
+      "unique_game_ids": 32587,
+      "zero_cp": 42201
+    },
+    "v1|val|n10000|end": {
+      "abs_cp_sum": 4363395,
+      "bands": {
+        "0-100": {
+          "draw": 3125,
+          "rows": 3149,
+          "sign_agrees_decisive": 14,
+          "sign_opposes_decisive": 9,
+          "zero_cp_decisive": 1
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 946,
+          "sign_agrees_decisive": 946,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 1584,
+          "rows": 1791,
+          "sign_agrees_decisive": 204,
+          "sign_opposes_decisive": 3,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 348,
+          "rows": 862,
+          "sign_agrees_decisive": 514,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 155,
+          "rows": 2697,
+          "sign_agrees_decisive": 2542,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 99.7164461247637,
+      "high_cp_gt600": 3643,
+      "high_cp_pct": 38.57067231339333,
+      "mean_abs_cp": 461.9793541556379,
+      "negative_cp": 4275,
+      "positive_cp": 4084,
+      "rows": 9445,
+      "stm_black": 4756,
+      "stm_draw": 5212,
+      "stm_loss": 2196,
+      "stm_win": 2037,
+      "unique_game_ids": 341,
+      "zero_cp": 1086
+    },
+    "v1|val|n10000|mid": {
+      "abs_cp_sum": 5942847,
+      "bands": {
+        "0-100": {
+          "draw": 2609,
+          "rows": 3277,
+          "sign_agrees_decisive": 433,
+          "sign_opposes_decisive": 197,
+          "zero_cp_decisive": 38
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 569,
+          "sign_agrees_decisive": 569,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 2472,
+          "rows": 4117,
+          "sign_agrees_decisive": 1491,
+          "sign_opposes_decisive": 154,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 547,
+          "rows": 2962,
+          "sign_agrees_decisive": 2397,
+          "sign_opposes_decisive": 18,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 69,
+          "rows": 3779,
+          "sign_agrees_decisive": 3710,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 95.88582896643996,
+      "high_cp_gt600": 4348,
+      "high_cp_pct": 29.570184983677912,
+      "mean_abs_cp": 404.16532916213276,
+      "negative_cp": 6898,
+      "positive_cp": 7115,
+      "rows": 14704,
+      "stm_black": 7388,
+      "stm_draw": 5697,
+      "stm_loss": 4515,
+      "stm_win": 4492,
+      "unique_game_ids": 581,
+      "zero_cp": 691
+    },
+    "v1|val|n20000|end": {
+      "abs_cp_sum": 2832880,
+      "bands": {
+        "0-100": {
+          "draw": 2058,
+          "rows": 2062,
+          "sign_agrees_decisive": 4,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 575,
+          "sign_agrees_decisive": 575,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 730,
+          "rows": 822,
+          "sign_agrees_decisive": 92,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 212,
+          "rows": 587,
+          "sign_agrees_decisive": 375,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 92,
+          "rows": 1899,
+          "sign_agrees_decisive": 1807,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 2474,
+      "high_cp_pct": 41.6148023549201,
+      "mean_abs_cp": 476.5147182506308,
+      "negative_cp": 2682,
+      "positive_cp": 2562,
+      "rows": 5945,
+      "stm_black": 2982,
+      "stm_draw": 3092,
+      "stm_loss": 1460,
+      "stm_win": 1393,
+      "unique_game_ids": 217,
+      "zero_cp": 701
+    },
+    "v1|val|n20000|mid": {
+      "abs_cp_sum": 3831943,
+      "bands": {
+        "0-100": {
+          "draw": 1659,
+          "rows": 2147,
+          "sign_agrees_decisive": 361,
+          "sign_opposes_decisive": 95,
+          "zero_cp_decisive": 32
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 372,
+          "sign_agrees_decisive": 372,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 1299,
+          "rows": 2541,
+          "sign_agrees_decisive": 1171,
+          "sign_opposes_decisive": 71,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 113,
+          "rows": 1877,
+          "sign_agrees_decisive": 1758,
+          "sign_opposes_decisive": 6,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 2457,
+          "sign_agrees_decisive": 2457,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 97.26593546336035,
+      "high_cp_gt600": 2829,
+      "high_cp_pct": 30.114967000212904,
+      "mean_abs_cp": 407.91388120076647,
+      "negative_cp": 4438,
+      "positive_cp": 4526,
+      "rows": 9394,
+      "stm_black": 4671,
+      "stm_draw": 3071,
+      "stm_loss": 3142,
+      "stm_win": 3181,
+      "unique_game_ids": 355,
+      "zero_cp": 430
+    },
+    "v2|train|n10000|end": {
+      "abs_cp_sum": 107899243,
+      "bands": {
+        "0-100": {
+          "draw": 59722,
+          "rows": 60526,
+          "sign_agrees_decisive": 574,
+          "sign_opposes_decisive": 148,
+          "zero_cp_decisive": 82
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 23817,
+          "sign_agrees_decisive": 23817,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 31331,
+          "rows": 35728,
+          "sign_agrees_decisive": 4298,
+          "sign_opposes_decisive": 99,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 7836,
+          "rows": 22709,
+          "sign_agrees_decisive": 14862,
+          "sign_opposes_decisive": 11,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 2536,
+          "rows": 67810,
+          "sign_agrees_decisive": 65272,
+          "sign_opposes_decisive": 2,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 99.76164938624717,
+      "high_cp_gt600": 91627,
+      "high_cp_pct": 43.50966332684363,
+      "mean_abs_cp": 512.3664134099434,
+      "negative_cp": 95318,
+      "positive_cp": 92910,
+      "rows": 210590,
+      "stm_black": 105238,
+      "stm_draw": 101425,
+      "stm_loss": 55512,
+      "stm_win": 53653,
+      "unique_game_ids": 8285,
+      "zero_cp": 22362
+    },
+    "v2|train|n10000|mid": {
+      "abs_cp_sum": 142928960,
+      "bands": {
+        "0-100": {
+          "draw": 57783,
+          "rows": 77454,
+          "sign_agrees_decisive": 12749,
+          "sign_opposes_decisive": 5623,
+          "zero_cp_decisive": 1299
+        },
+        "1001-3999": {
+          "draw": 1,
+          "rows": 14871,
+          "sign_agrees_decisive": 14870,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 50019,
+          "rows": 93201,
+          "sign_agrees_decisive": 39834,
+          "sign_opposes_decisive": 3348,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 8988,
+          "rows": 71119,
+          "sign_agrees_decisive": 61479,
+          "sign_opposes_decisive": 652,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 677,
+          "rows": 89469,
+          "sign_agrees_decisive": 88719,
+          "sign_opposes_decisive": 73,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 95.73515375175393,
+      "high_cp_gt600": 104340,
+      "high_cp_pct": 30.14613682197195,
+      "mean_abs_cp": 412.9534199714545,
+      "negative_cp": 164054,
+      "positive_cp": 166778,
+      "rows": 346114,
+      "stm_black": 171981,
+      "stm_draw": 117468,
+      "stm_loss": 114857,
+      "stm_win": 113789,
+      "unique_game_ids": 14136,
+      "zero_cp": 15282
+    },
+    "v2|train|n20000|end": {
+      "abs_cp_sum": 55340341,
+      "bands": {
+        "0-100": {
+          "draw": 34909,
+          "rows": 35286,
+          "sign_agrees_decisive": 328,
+          "sign_opposes_decisive": 21,
+          "zero_cp_decisive": 28
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 11265,
+          "sign_agrees_decisive": 11265,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 17172,
+          "rows": 19477,
+          "sign_agrees_decisive": 2266,
+          "sign_opposes_decisive": 39,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 4280,
+          "rows": 12450,
+          "sign_agrees_decisive": 8153,
+          "sign_opposes_decisive": 17,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 1643,
+          "rows": 35713,
+          "sign_agrees_decisive": 34070,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 99.86288929646183,
+      "high_cp_gt600": 46978,
+      "high_cp_pct": 41.13984464625058,
+      "mean_abs_cp": 484.62962054802915,
+      "negative_cp": 50929,
+      "positive_cp": 49685,
+      "rows": 114191,
+      "stm_black": 57289,
+      "stm_draw": 58004,
+      "stm_loss": 28555,
+      "stm_win": 27632,
+      "unique_game_ids": 4342,
+      "zero_cp": 13577
+    },
+    "v2|train|n20000|mid": {
+      "abs_cp_sum": 79636918,
+      "bands": {
+        "0-100": {
+          "draw": 35998,
+          "rows": 44194,
+          "sign_agrees_decisive": 5537,
+          "sign_opposes_decisive": 2125,
+          "zero_cp_decisive": 534
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 8166,
+          "sign_agrees_decisive": 8166,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 28503,
+          "rows": 51349,
+          "sign_agrees_decisive": 21914,
+          "sign_opposes_decisive": 932,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 4345,
+          "rows": 39960,
+          "sign_agrees_decisive": 35501,
+          "sign_opposes_decisive": 114,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 314,
+          "rows": 49871,
+          "sign_agrees_decisive": 49554,
+          "sign_opposes_decisive": 3,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 97.43713967346544,
+      "high_cp_gt600": 58037,
+      "high_cp_pct": 29.987082773586856,
+      "mean_abs_cp": 411.4752402604113,
+      "negative_cp": 91019,
+      "positive_cp": 92457,
+      "rows": 193540,
+      "stm_black": 96196,
+      "stm_draw": 69160,
+      "stm_loss": 62553,
+      "stm_win": 61827,
+      "unique_game_ids": 7555,
+      "zero_cp": 10064
+    },
+    "v2|val|n10000|end": {
+      "abs_cp_sum": 1117096,
+      "bands": {
+        "0-100": {
+          "draw": 801,
+          "rows": 801,
+          "sign_agrees_decisive": 0,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 150,
+          "sign_agrees_decisive": 150,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 198,
+          "rows": 238,
+          "sign_agrees_decisive": 40,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 157,
+          "rows": 362,
+          "sign_agrees_decisive": 205,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 59,
+          "rows": 810,
+          "sign_agrees_decisive": 751,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 960,
+      "high_cp_pct": 40.66073697585769,
+      "mean_abs_cp": 473.14527742482,
+      "negative_cp": 1069,
+      "positive_cp": 1034,
+      "rows": 2361,
+      "stm_black": 1198,
+      "stm_draw": 1215,
+      "stm_loss": 578,
+      "stm_win": 568,
+      "unique_game_ids": 87,
+      "zero_cp": 258
+    },
+    "v2|val|n10000|mid": {
+      "abs_cp_sum": 1461923,
+      "bands": {
+        "0-100": {
+          "draw": 761,
+          "rows": 922,
+          "sign_agrees_decisive": 120,
+          "sign_opposes_decisive": 39,
+          "zero_cp_decisive": 2
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 158,
+          "sign_agrees_decisive": 158,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 554,
+          "rows": 913,
+          "sign_agrees_decisive": 351,
+          "sign_opposes_decisive": 8,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 98,
+          "rows": 741,
+          "sign_agrees_decisive": 643,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 3,
+          "rows": 902,
+          "sign_agrees_decisive": 899,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 97.8809738503156,
+      "high_cp_gt600": 1060,
+      "high_cp_pct": 29.15291529152915,
+      "mean_abs_cp": 402.0690319031903,
+      "negative_cp": 1698,
+      "positive_cp": 1748,
+      "rows": 3636,
+      "stm_black": 1799,
+      "stm_draw": 1416,
+      "stm_loss": 1117,
+      "stm_win": 1103,
+      "unique_game_ids": 144,
+      "zero_cp": 190
+    },
+    "v2|val|n20000|end": {
+      "abs_cp_sum": 733575,
+      "bands": {
+        "0-100": {
+          "draw": 352,
+          "rows": 353,
+          "sign_agrees_decisive": 1,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 112,
+          "sign_agrees_decisive": 112,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 346,
+          "rows": 375,
+          "sign_agrees_decisive": 29,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 36,
+          "rows": 139,
+          "sign_agrees_decisive": 103,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 31,
+          "rows": 534,
+          "sign_agrees_decisive": 503,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 100,
+      "high_cp_gt600": 646,
+      "high_cp_pct": 42.69662921348315,
+      "mean_abs_cp": 484.84798413747524,
+      "negative_cp": 734,
+      "positive_cp": 671,
+      "rows": 1513,
+      "stm_black": 742,
+      "stm_draw": 765,
+      "stm_loss": 398,
+      "stm_win": 350,
+      "unique_game_ids": 46,
+      "zero_cp": 108
+    },
+    "v2|val|n20000|mid": {
+      "abs_cp_sum": 576138,
+      "bands": {
+        "0-100": {
+          "draw": 341,
+          "rows": 398,
+          "sign_agrees_decisive": 42,
+          "sign_opposes_decisive": 15,
+          "zero_cp_decisive": 0
+        },
+        "1001-3999": {
+          "draw": 0,
+          "rows": 44,
+          "sign_agrees_decisive": 44,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "101-300": {
+          "draw": 363,
+          "rows": 557,
+          "sign_agrees_decisive": 185,
+          "sign_opposes_decisive": 9,
+          "zero_cp_decisive": 0
+        },
+        "301-600": {
+          "draw": 81,
+          "rows": 300,
+          "sign_agrees_decisive": 219,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        },
+        "601-1000": {
+          "draw": 0,
+          "rows": 326,
+          "sign_agrees_decisive": 326,
+          "sign_opposes_decisive": 0,
+          "zero_cp_decisive": 0
+        }
+      },
+      "decisive_nonzero_sign_alignment_pct": 97.14285714285714,
+      "high_cp_gt600": 370,
+      "high_cp_pct": 22.76923076923077,
+      "mean_abs_cp": 354.54646153846153,
+      "negative_cp": 731,
+      "positive_cp": 790,
+      "rows": 1625,
+      "stm_black": 796,
+      "stm_draw": 785,
+      "stm_loss": 395,
+      "stm_win": 445,
+      "unique_game_ids": 68,
+      "zero_cp": 104
+    }
+  },
+  "summary": {
+    "V1": {
+      "all": {
+        "rows": 3667297,
+        "abs_cp_sum": 1648252574,
+        "high_cp_gt600": 1283756,
+        "stm_win": 1099885,
+        "stm_draw": 1450775,
+        "stm_loss": 1116637,
+        "bands": {
+          "0-100": {
+            "draw": 783197,
+            "rows": 902860,
+            "sign_agrees_decisive": 78850,
+            "sign_opposes_decisive": 33274,
+            "zero_cp_decisive": 7539
+          },
+          "1001-3999": {
+            "draw": 32,
+            "rows": 247473,
+            "sign_agrees_decisive": 247441,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 531542,
+            "rows": 844708,
+            "sign_agrees_decisive": 294400,
+            "sign_opposes_decisive": 18766,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 114669,
+            "rows": 635973,
+            "sign_agrees_decisive": 518527,
+            "sign_opposes_decisive": 2777,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 21335,
+            "rows": 1036283,
+            "sign_agrees_decisive": 1014763,
+            "sign_opposes_decisive": 185,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 35.00550950741104,
+        "mean_abs_cp": 449.4461653910223,
+        "decisive_nonzero_sign_alignment_pct": 97.51007590370773
+      },
+      "mid": {
+        "rows": 2301781,
+        "abs_cp_sum": 957014464,
+        "high_cp_gt600": 698408,
+        "stm_win": 758695,
+        "stm_draw": 779835,
+        "stm_loss": 763251,
+        "bands": {
+          "0-100": {
+            "draw": 388072,
+            "rows": 504503,
+            "sign_agrees_decisive": 76506,
+            "sign_opposes_decisive": 32756,
+            "zero_cp_decisive": 7169
+          },
+          "1001-3999": {
+            "draw": 19,
+            "rows": 98922,
+            "sign_agrees_decisive": 98903,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 330245,
+            "rows": 617262,
+            "sign_agrees_decisive": 268786,
+            "sign_opposes_decisive": 18231,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 57856,
+            "rows": 481608,
+            "sign_agrees_decisive": 421136,
+            "sign_opposes_decisive": 2616,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 3643,
+            "rows": 599486,
+            "sign_agrees_decisive": 595668,
+            "sign_opposes_decisive": 175,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 30.34206990152408,
+        "mean_abs_cp": 415.7712936200273,
+        "decisive_nonzero_sign_alignment_pct": 96.44977445524985
+      },
+      "end": {
+        "rows": 1365516,
+        "abs_cp_sum": 691238110,
+        "high_cp_gt600": 585348,
+        "stm_win": 341190,
+        "stm_draw": 670940,
+        "stm_loss": 353386,
+        "bands": {
+          "0-100": {
+            "draw": 395125,
+            "rows": 398357,
+            "sign_agrees_decisive": 2344,
+            "sign_opposes_decisive": 518,
+            "zero_cp_decisive": 370
+          },
+          "1001-3999": {
+            "draw": 13,
+            "rows": 148551,
+            "sign_agrees_decisive": 148538,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 201297,
+            "rows": 227446,
+            "sign_agrees_decisive": 25614,
+            "sign_opposes_decisive": 535,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 56813,
+            "rows": 154365,
+            "sign_agrees_decisive": 97391,
+            "sign_opposes_decisive": 161,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 17692,
+            "rows": 436797,
+            "sign_agrees_decisive": 419095,
+            "sign_opposes_decisive": 10,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 42.8664329088784,
+        "mean_abs_cp": 506.2101872112813,
+        "decisive_nonzero_sign_alignment_pct": 99.8236834599528
+      },
+      "endgame_fraction_pct": 37.2349444290986
+    },
+    "V2": {
+      "all": {
+        "rows": 873570,
+        "abs_cp_sum": 389694194,
+        "high_cp_gt600": 304018,
+        "stm_win": 259367,
+        "stm_draw": 350238,
+        "stm_loss": 263965,
+        "bands": {
+          "0-100": {
+            "draw": 190667,
+            "rows": 219934,
+            "sign_agrees_decisive": 19351,
+            "sign_opposes_decisive": 7971,
+            "zero_cp_decisive": 1945
+          },
+          "1001-3999": {
+            "draw": 1,
+            "rows": 58583,
+            "sign_agrees_decisive": 58582,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 128486,
+            "rows": 201838,
+            "sign_agrees_decisive": 68917,
+            "sign_opposes_decisive": 4435,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 25821,
+            "rows": 147780,
+            "sign_agrees_decisive": 121165,
+            "sign_opposes_decisive": 794,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 5263,
+            "rows": 245435,
+            "sign_agrees_decisive": 240094,
+            "sign_opposes_decisive": 78,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 34.80179035452225,
+        "mean_abs_cp": 446.09383792941605,
+        "decisive_nonzero_sign_alignment_pct": 97.45333121078968
+      },
+      "mid": {
+        "rows": 544915,
+        "abs_cp_sum": 224603939,
+        "high_cp_gt600": 163807,
+        "stm_win": 177164,
+        "stm_draw": 188829,
+        "stm_loss": 178922,
+        "bands": {
+          "0-100": {
+            "draw": 94883,
+            "rows": 122968,
+            "sign_agrees_decisive": 18448,
+            "sign_opposes_decisive": 7802,
+            "zero_cp_decisive": 1835
+          },
+          "1001-3999": {
+            "draw": 1,
+            "rows": 23239,
+            "sign_agrees_decisive": 23238,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 79439,
+            "rows": 146020,
+            "sign_agrees_decisive": 62284,
+            "sign_opposes_decisive": 4297,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 13512,
+            "rows": 112120,
+            "sign_agrees_decisive": 97842,
+            "sign_opposes_decisive": 766,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 994,
+            "rows": 140568,
+            "sign_agrees_decisive": 139498,
+            "sign_opposes_decisive": 76,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 30.061018690988504,
+        "mean_abs_cp": 412.181604470422,
+        "decisive_nonzero_sign_alignment_pct": 96.34694044618081
+      },
+      "end": {
+        "rows": 328655,
+        "abs_cp_sum": 165090255,
+        "high_cp_gt600": 140211,
+        "stm_win": 82203,
+        "stm_draw": 161409,
+        "stm_loss": 85043,
+        "bands": {
+          "0-100": {
+            "draw": 95784,
+            "rows": 96966,
+            "sign_agrees_decisive": 903,
+            "sign_opposes_decisive": 169,
+            "zero_cp_decisive": 110
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 35344,
+            "sign_agrees_decisive": 35344,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 49047,
+            "rows": 55818,
+            "sign_agrees_decisive": 6633,
+            "sign_opposes_decisive": 138,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 12309,
+            "rows": 35660,
+            "sign_agrees_decisive": 23323,
+            "sign_opposes_decisive": 28,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 4269,
+            "rows": 104867,
+            "sign_agrees_decisive": 100596,
+            "sign_opposes_decisive": 2,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 42.66206204074181,
+        "mean_abs_cp": 502.32083796077956,
+        "decisive_nonzero_sign_alignment_pct": 99.79836779628566
+      },
+      "endgame_fraction_pct": 37.62205661824468
+    },
+    "V1+V2": {
+      "all": {
+        "rows": 4540867,
+        "abs_cp_sum": 2037946768,
+        "high_cp_gt600": 1587774,
+        "stm_win": 1359252,
+        "stm_draw": 1801013,
+        "stm_loss": 1380602,
+        "bands": {
+          "0-100": {
+            "draw": 973864,
+            "rows": 1122794,
+            "sign_agrees_decisive": 98201,
+            "sign_opposes_decisive": 41245,
+            "zero_cp_decisive": 9484
+          },
+          "1001-3999": {
+            "draw": 33,
+            "rows": 306056,
+            "sign_agrees_decisive": 306023,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 660028,
+            "rows": 1046546,
+            "sign_agrees_decisive": 363317,
+            "sign_opposes_decisive": 23201,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 140490,
+            "rows": 783753,
+            "sign_agrees_decisive": 639692,
+            "sign_opposes_decisive": 3571,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 26598,
+            "rows": 1281718,
+            "sign_agrees_decisive": 1254857,
+            "sign_opposes_decisive": 263,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 34.96631810621187,
+        "mean_abs_cp": 448.80124610564457,
+        "decisive_nonzero_sign_alignment_pct": 97.49924002973955
+      },
+      "mid": {
+        "rows": 2846696,
+        "abs_cp_sum": 1181618403,
+        "high_cp_gt600": 862215,
+        "stm_win": 935859,
+        "stm_draw": 968664,
+        "stm_loss": 942173,
+        "bands": {
+          "0-100": {
+            "draw": 482955,
+            "rows": 627471,
+            "sign_agrees_decisive": 94954,
+            "sign_opposes_decisive": 40558,
+            "zero_cp_decisive": 9004
+          },
+          "1001-3999": {
+            "draw": 20,
+            "rows": 122161,
+            "sign_agrees_decisive": 122141,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 409684,
+            "rows": 763282,
+            "sign_agrees_decisive": 331070,
+            "sign_opposes_decisive": 22528,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 71368,
+            "rows": 593728,
+            "sign_agrees_decisive": 518978,
+            "sign_opposes_decisive": 3382,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 4637,
+            "rows": 740054,
+            "sign_agrees_decisive": 735166,
+            "sign_opposes_decisive": 251,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 30.288271034209483,
+        "mean_abs_cp": 415.0841547534405,
+        "decisive_nonzero_sign_alignment_pct": 96.43028354845406
+      },
+      "end": {
+        "rows": 1694171,
+        "abs_cp_sum": 856328365,
+        "high_cp_gt600": 725559,
+        "stm_win": 423393,
+        "stm_draw": 832349,
+        "stm_loss": 438429,
+        "bands": {
+          "0-100": {
+            "draw": 490909,
+            "rows": 495323,
+            "sign_agrees_decisive": 3247,
+            "sign_opposes_decisive": 687,
+            "zero_cp_decisive": 480
+          },
+          "1001-3999": {
+            "draw": 13,
+            "rows": 183895,
+            "sign_agrees_decisive": 183882,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 250344,
+            "rows": 283264,
+            "sign_agrees_decisive": 32247,
+            "sign_opposes_decisive": 673,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 69122,
+            "rows": 190025,
+            "sign_agrees_decisive": 120714,
+            "sign_opposes_decisive": 189,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 21961,
+            "rows": 541664,
+            "sign_agrees_decisive": 519691,
+            "sign_opposes_decisive": 12,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 42.826786670294794,
+        "mean_abs_cp": 505.45568599627785,
+        "decisive_nonzero_sign_alignment_pct": 99.81877117335506
+      },
+      "endgame_fraction_pct": 37.30941690210262
+    },
+    "M206-210": {
+      "all": {
+        "rows": 81239,
+        "abs_cp_sum": 21888986,
+        "high_cp_gt600": 13861,
+        "stm_win": 16511,
+        "stm_draw": 47900,
+        "stm_loss": 16828,
+        "bands": {
+          "0-100": {
+            "draw": 29970,
+            "rows": 34954,
+            "sign_agrees_decisive": 3410,
+            "sign_opposes_decisive": 1235,
+            "zero_cp_decisive": 339
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 2320,
+            "sign_agrees_decisive": 2320,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 15204,
+            "rows": 22284,
+            "sign_agrees_decisive": 6685,
+            "sign_opposes_decisive": 395,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 2201,
+            "rows": 10140,
+            "sign_agrees_decisive": 7902,
+            "sign_opposes_decisive": 37,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 525,
+            "rows": 11541,
+            "sign_agrees_decisive": 11015,
+            "sign_opposes_decisive": 1,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 17.062002240303304,
+        "mean_abs_cp": 269.43938256256234,
+        "decisive_nonzero_sign_alignment_pct": 94.94545454545455
+      },
+      "mid": {
+        "rows": 51059,
+        "abs_cp_sum": 11959898,
+        "high_cp_gt600": 6335,
+        "stm_win": 11437,
+        "stm_draw": 27968,
+        "stm_loss": 11654,
+        "bands": {
+          "0-100": {
+            "draw": 17275,
+            "rows": 22088,
+            "sign_agrees_decisive": 3278,
+            "sign_opposes_decisive": 1205,
+            "zero_cp_decisive": 330
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 641,
+            "sign_agrees_decisive": 641,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 9390,
+            "rows": 15671,
+            "sign_agrees_decisive": 5898,
+            "sign_opposes_decisive": 383,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 1193,
+            "rows": 6965,
+            "sign_agrees_decisive": 5744,
+            "sign_opposes_decisive": 28,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 110,
+            "rows": 5694,
+            "sign_agrees_decisive": 5583,
+            "sign_opposes_decisive": 1,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 12.407215182436005,
+        "mean_abs_cp": 234.23682406627626,
+        "decisive_nonzero_sign_alignment_pct": 92.89574271780677
+      },
+      "end": {
+        "rows": 30180,
+        "abs_cp_sum": 9929088,
+        "high_cp_gt600": 7526,
+        "stm_win": 5074,
+        "stm_draw": 19932,
+        "stm_loss": 5174,
+        "bands": {
+          "0-100": {
+            "draw": 12695,
+            "rows": 12866,
+            "sign_agrees_decisive": 132,
+            "sign_opposes_decisive": 30,
+            "zero_cp_decisive": 9
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 1679,
+            "sign_agrees_decisive": 1679,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 5814,
+            "rows": 6613,
+            "sign_agrees_decisive": 787,
+            "sign_opposes_decisive": 12,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 1008,
+            "rows": 3175,
+            "sign_agrees_decisive": 2158,
+            "sign_opposes_decisive": 9,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 415,
+            "rows": 5847,
+            "sign_agrees_decisive": 5432,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 24.937044400265076,
+        "mean_abs_cp": 328.99562624254474,
+        "decisive_nonzero_sign_alignment_pct": 99.50190448285966
+      },
+      "endgame_fraction_pct": 37.14964487499846
+    },
+    "M211-215": {
+      "all": {
+        "rows": 37361,
+        "abs_cp_sum": 10648422,
+        "high_cp_gt600": 6680,
+        "stm_win": 8263,
+        "stm_draw": 20712,
+        "stm_loss": 8386,
+        "bands": {
+          "0-100": {
+            "draw": 12929,
+            "rows": 15500,
+            "sign_agrees_decisive": 1870,
+            "sign_opposes_decisive": 556,
+            "zero_cp_decisive": 145
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 1719,
+            "sign_agrees_decisive": 1719,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 6871,
+            "rows": 10729,
+            "sign_agrees_decisive": 3673,
+            "sign_opposes_decisive": 185,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 807,
+            "rows": 4452,
+            "sign_agrees_decisive": 3641,
+            "sign_opposes_decisive": 4,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 105,
+            "rows": 4961,
+            "sign_agrees_decisive": 4856,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 17.87960707689837,
+        "mean_abs_cp": 285.01437327694657,
+        "decisive_nonzero_sign_alignment_pct": 95.48594280174503
+      },
+      "mid": {
+        "rows": 26097,
+        "abs_cp_sum": 6346803,
+        "high_cp_gt600": 3424,
+        "stm_win": 6184,
+        "stm_draw": 13618,
+        "stm_loss": 6295,
+        "bands": {
+          "0-100": {
+            "draw": 8663,
+            "rows": 11148,
+            "sign_agrees_decisive": 1800,
+            "sign_opposes_decisive": 547,
+            "zero_cp_decisive": 138
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 527,
+            "sign_agrees_decisive": 527,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 4450,
+            "rows": 8049,
+            "sign_agrees_decisive": 3414,
+            "sign_opposes_decisive": 185,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 458,
+            "rows": 3476,
+            "sign_agrees_decisive": 3014,
+            "sign_opposes_decisive": 4,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 47,
+            "rows": 2897,
+            "sign_agrees_decisive": 2850,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 13.120282024753804,
+        "mean_abs_cp": 243.20048281411655,
+        "decisive_nonzero_sign_alignment_pct": 94.03613969694514
+      },
+      "end": {
+        "rows": 11264,
+        "abs_cp_sum": 4301619,
+        "high_cp_gt600": 3256,
+        "stm_win": 2079,
+        "stm_draw": 7094,
+        "stm_loss": 2091,
+        "bands": {
+          "0-100": {
+            "draw": 4266,
+            "rows": 4352,
+            "sign_agrees_decisive": 70,
+            "sign_opposes_decisive": 9,
+            "zero_cp_decisive": 7
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 1192,
+            "sign_agrees_decisive": 1192,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 2421,
+            "rows": 2680,
+            "sign_agrees_decisive": 259,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 349,
+            "rows": 976,
+            "sign_agrees_decisive": 627,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 58,
+            "rows": 2064,
+            "sign_agrees_decisive": 2006,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 28.90625,
+        "mean_abs_cp": 381.89089133522725,
+        "decisive_nonzero_sign_alignment_pct": 99.78380975258227
+      },
+      "endgame_fraction_pct": 30.14908594523701
+    },
+    "M216-220": {
+      "all": {
+        "rows": 19561,
+        "abs_cp_sum": 5466651,
+        "high_cp_gt600": 3283,
+        "stm_win": 4314,
+        "stm_draw": 10988,
+        "stm_loss": 4259,
+        "bands": {
+          "0-100": {
+            "draw": 7000,
+            "rows": 8393,
+            "sign_agrees_decisive": 906,
+            "sign_opposes_decisive": 362,
+            "zero_cp_decisive": 125
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 1130,
+            "sign_agrees_decisive": 1130,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 3512,
+            "rows": 5613,
+            "sign_agrees_decisive": 1982,
+            "sign_opposes_decisive": 119,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 454,
+            "rows": 2272,
+            "sign_agrees_decisive": 1812,
+            "sign_opposes_decisive": 6,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 22,
+            "rows": 2153,
+            "sign_agrees_decisive": 2131,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 16.78339553192577,
+        "mean_abs_cp": 279.4668472981954,
+        "decisive_nonzero_sign_alignment_pct": 94.23532196969697
+      },
+      "mid": {
+        "rows": 14790,
+        "abs_cp_sum": 3526764,
+        "high_cp_gt600": 1826,
+        "stm_win": 3394,
+        "stm_draw": 8104,
+        "stm_loss": 3292,
+        "bands": {
+          "0-100": {
+            "draw": 5017,
+            "rows": 6405,
+            "sign_agrees_decisive": 901,
+            "sign_opposes_decisive": 362,
+            "zero_cp_decisive": 125
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 463,
+            "sign_agrees_decisive": 463,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 2709,
+            "rows": 4678,
+            "sign_agrees_decisive": 1850,
+            "sign_opposes_decisive": 119,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 356,
+            "rows": 1881,
+            "sign_agrees_decisive": 1519,
+            "sign_opposes_decisive": 6,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 22,
+            "rows": 1363,
+            "sign_agrees_decisive": 1341,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 12.346179851250845,
+        "mean_abs_cp": 238.45598377281948,
+        "decisive_nonzero_sign_alignment_pct": 92.577351013565
+      },
+      "end": {
+        "rows": 4771,
+        "abs_cp_sum": 1939887,
+        "high_cp_gt600": 1457,
+        "stm_win": 920,
+        "stm_draw": 2884,
+        "stm_loss": 967,
+        "bands": {
+          "0-100": {
+            "draw": 1983,
+            "rows": 1988,
+            "sign_agrees_decisive": 5,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 667,
+            "sign_agrees_decisive": 667,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 803,
+            "rows": 935,
+            "sign_agrees_decisive": 132,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 98,
+            "rows": 391,
+            "sign_agrees_decisive": 293,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 0,
+            "rows": 790,
+            "sign_agrees_decisive": 790,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 30.53867113812618,
+        "mean_abs_cp": 406.59966464053656,
+        "decisive_nonzero_sign_alignment_pct": 100
+      },
+      "endgame_fraction_pct": 24.390368590562854
+    },
+    "M206-220": {
+      "all": {
+        "rows": 138161,
+        "abs_cp_sum": 38004059,
+        "high_cp_gt600": 23824,
+        "stm_win": 29088,
+        "stm_draw": 79600,
+        "stm_loss": 29473,
+        "bands": {
+          "0-100": {
+            "draw": 49899,
+            "rows": 58847,
+            "sign_agrees_decisive": 6186,
+            "sign_opposes_decisive": 2153,
+            "zero_cp_decisive": 609
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 5169,
+            "sign_agrees_decisive": 5169,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 25587,
+            "rows": 38626,
+            "sign_agrees_decisive": 12340,
+            "sign_opposes_decisive": 699,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 3462,
+            "rows": 16864,
+            "sign_agrees_decisive": 13355,
+            "sign_opposes_decisive": 47,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 652,
+            "rows": 18655,
+            "sign_agrees_decisive": 18002,
+            "sign_opposes_decisive": 1,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 17.24365052366442,
+        "mean_abs_cp": 275.0708159321371,
+        "decisive_nonzero_sign_alignment_pct": 94.99585864163446
+      },
+      "mid": {
+        "rows": 91946,
+        "abs_cp_sum": 21833465,
+        "high_cp_gt600": 11585,
+        "stm_win": 21015,
+        "stm_draw": 49690,
+        "stm_loss": 21241,
+        "bands": {
+          "0-100": {
+            "draw": 30955,
+            "rows": 39641,
+            "sign_agrees_decisive": 5979,
+            "sign_opposes_decisive": 2114,
+            "zero_cp_decisive": 593
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 1631,
+            "sign_agrees_decisive": 1631,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 16549,
+            "rows": 28398,
+            "sign_agrees_decisive": 11162,
+            "sign_opposes_decisive": 687,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 2007,
+            "rows": 12322,
+            "sign_agrees_decisive": 10277,
+            "sign_opposes_decisive": 38,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 179,
+            "rows": 9954,
+            "sign_agrees_decisive": 9774,
+            "sign_opposes_decisive": 1,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 12.59978683140104,
+        "mean_abs_cp": 237.45965022948252,
+        "decisive_nonzero_sign_alignment_pct": 93.18340013921225
+      },
+      "end": {
+        "rows": 46215,
+        "abs_cp_sum": 16170594,
+        "high_cp_gt600": 12239,
+        "stm_win": 8073,
+        "stm_draw": 29910,
+        "stm_loss": 8232,
+        "bands": {
+          "0-100": {
+            "draw": 18944,
+            "rows": 19206,
+            "sign_agrees_decisive": 207,
+            "sign_opposes_decisive": 39,
+            "zero_cp_decisive": 16
+          },
+          "1001-3999": {
+            "draw": 0,
+            "rows": 3538,
+            "sign_agrees_decisive": 3538,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          },
+          "101-300": {
+            "draw": 9038,
+            "rows": 10228,
+            "sign_agrees_decisive": 1178,
+            "sign_opposes_decisive": 12,
+            "zero_cp_decisive": 0
+          },
+          "301-600": {
+            "draw": 1455,
+            "rows": 4542,
+            "sign_agrees_decisive": 3078,
+            "sign_opposes_decisive": 9,
+            "zero_cp_decisive": 0
+          },
+          "601-1000": {
+            "draw": 473,
+            "rows": 8701,
+            "sign_agrees_decisive": 8228,
+            "sign_opposes_decisive": 0,
+            "zero_cp_decisive": 0
+          }
+        },
+        "unique_game_ids_nonadditive": true,
+        "high_cp_pct": 26.48274369793357,
+        "mean_abs_cp": 349.8992534891269,
+        "decisive_nonzero_sign_alignment_pct": 99.63165326293817
+      },
+      "endgame_fraction_pct": 33.450105311918705
+    }
+  },
+  "recommendation": {
+    "policy": "No CP clipping, relabel, deletion, or training release. Keep all excess high-CP rows separately quarantined. For Opus A–D use preregistered game-disjoint deterministic source sampling, equal total rows/updates, comparable phase/budget/STM/WDL/CP bands; apply same cap to every arm unless cap is the sole experimental factor. Preserve explicit endgame research arm rather than suppress all endgame positions. Suggested middlegame high-CP cap15–17% based on own comparator reported14–17% and M observed12.6%; quality/Elo evidence required.",
+    "illustrative_old_middle_at_16pct": {
+      "all_low": 1984481,
+      "high_before": 862215,
+      "high_cap": 377996,
+      "withheld_high": 484219,
+      "retained_total": 2362477
+    },
+    "phase": "Do not infer ideal endgame percentage from current37.31% vs M33.45%; if phase mix needs a controlled arm, use fixed target matching Opus control, and separate endgame enrichment as one factor."
+  }
+}

@@ -161,3 +161,9 @@ Einfache Fassung etwa ein Drittel des Tempos (206 gegen 642 Tsd. Knoten/s, untra
 **Reihenfolge der Matches:** repup (läuft), thr12-G3 5+0,05, g3cont-G3, thr12-G3 20+0,2 (800), pk2-thr4, Unsicherheit, übrige Suchtests. Die Regel für einen Kandidaten bleibt: G3 bei 5+0,05 UND 20+0,2 schlagen, dann extern.
 
 **G4/G5 mit Ram (30.12., 15:55):** Plan in G4-G5-PLAN.md. Ausschlussstufe D: 4.412.156 kanonische Prüfsummen, 4.343.982 neu gegenüber Stufe C, 48 Quellen, 0 unlesbare Partien. Rund 0,5 % zufälliger eigener Trainingszeilen (t10, 28.468 geprüft) stehen auf der Liste. Der Testsatz vom 23.12. war laut Bericht nur geplant (0 Datendateien). Von Rams Stellungen ist keine freigegeben.
+
+**Stand 17:05 (30.12.):**
+**thr12 (Angriffsnetz, Start von G3, Nachtraining auf pack-g3) gegen G3, 5+0,05, 800 Partien: +17,8 ± 13,0.** Erstes Netz der Kampagne, das G3 bei echter Zeit schlägt. Regel: zusätzlich 20+0,2 (800 Partien, läuft seit 16:50), dann extern. Keine Beförderung.
+**g3cont (Kontrolle ohne Angriffe, wie thr11) gegen G3: -23,9 ± 12,6.** Mehr Training auf dem breiten Bestand schadet dem G3-Netz. thr11 lag bei -11,7, der Vorsprung der Angriffe bei gleichem Training beträgt also indirekt etwa 12 (ungenau). g3cont2 (gleiches Nachtraining wie thr12, ohne Angriffe) folgt als Kontrolle (05605, 0106132).
+**RepUp (01061), SPRT 0..5:** -2,6 ± 8,3 nach 2.000 Partien, nicht übernommen.
+**Daten:** siehe G4-G5-PLAN.md, Abschnitt Spezialisierte Datensätze. Generator bt_gen9 mit gezielten Startstellungen, Nachtauftrag 910 umgestellt.

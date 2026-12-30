@@ -35,3 +35,17 @@ Voraussetzungen und Stand:
 Rams Zahlen (Meldung 16:03, von mir noch nicht nachgeprüft): 4.789.270 Zeilen in Quarantäne (3.050.335 mit 10.000 Knoten, 1.738.935 mit 20.000), freigegeben 0; rund 197.000 + 113.000 Zeilen je Stunde mit sechs Workern; keine zugesicherte Laufzeit über die jetzige Zuteilung hinaus. LmrLearn und QsChk bleiben hier.
 **Restrisiko:** Stellungen aus Matches, deren PGN nicht mehr existiert, können in Rams oder unseren Daten vorkommen. Diese Matches werden nicht mehr als Messung verwendet; künftige Messungen nutzen neue, gesperrte Eröffnungen. Der alte Bestand (pack-all, pack-new) ist gegen die Schlüsselliste und die neuen Holdouts gefiltert, nicht gegen alle Prüfsummenstufen (Stichprobe: 0,5 % Treffer, vor allem eigene Prüfdateien).
 **Regel G4:** 5+0,05 und 20+0,2 gegen G3 aus openings-g4.epd, ohne Abbruch nach Zwischenstand, je Eröffnung beide Farben. Prüfsatz `sealed` wird einmal nach der Netzwahl ausgewertet.
+
+## Spezialisierte Datensätze (Auftrag vom 30.12., rund 17:00)
+Anlass: thr11 (breiter Bestand) -11,7 ± 13,8 gegen G3; dasselbe Netz nach 9.700 Schritten auf der kleineren G3-Mischung (thr12) +17,8 ± 13,0 (je 800 Partien, 5+0,05). ft2 mit "entschiedenen" Stellungen gestern +21,2 ± 12,8 (früh beendet, nach oben verzerrt).
+| Satz | Wer | Inhalt |
+|---|---|---|
+| L-normal | lokal | r/s/e-Partien, 3.000 Knoten weich, G3-E04 |
+| L-schwach (w) | lokal, 62 % der Partien, etwa 40 % der Stellungen | Startstellungen aus eigenen Trainingszeilen: frühes Mittelspiel 35, Freibauern beiderseits 20, 2-3 verkeilte Paare 20, entgegengesetzte Könige 20, Zufall 5 %. Partie endet unter 15 Figuren, daher ist das Ergebnisbyte dieser Dateien ungültig (Training nutzt es nicht) |
+| M10, M20 | Ram, 2 + 1 Worker | Mittelspiel-Selfplay mit 10.000 / 20.000 Knoten |
+| H40 | Ram, 1 Worker | schwierige eigene Stellungen, neu bewertet mit 40.000 Knoten; 80 % nach größter Abweichung, 20 % zufällig als Kontrolle |
+| Endspiele | vorhanden (V1, V2) | gedeckelter Anteil, keine neue Erzeugung; nur 6 % der verlorenen Punkte entstehen spät |
+Mischungstest, vorab festgelegt: (A) L-normal, (B) A + L-schwach, (C) A + M10/M20/V2, (D) alles mit H40 und gedeckelten Endspielen. Gleicher Start, gleiche Schritte, je 800 Partien gegen G3; die besten zwei je 2.000 Partien aus den unbenutzten G4-Eröffnungen. Der erste Durchgang wählt aus und ist deshalb nach oben verzerrt; gewertet wird der zweite.
+Erwartung (Schätzung, kein Messwert): +10 bis +30 intern, extern eher +5 bis +20.
+Knotenzahl allein: 10.000 gegen 2.500 bei gleicher Menge früher +5,3 [-3,6, +14,3], nicht gesichert.
+bt_gen9 geprüft: 28.039 und 27.846 Stellungen; Partieprüfung am ersten Lauf (3 Partien, 209 Zeilen, 0 Probleme, 1.420 Stichproben, 0 auf der Sperrliste).

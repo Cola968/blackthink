@@ -5,6 +5,8 @@
 //        bt_gen <net> <exclude.hex> <out dir> <nodes> <threads> decided <million positions> <btd>...   decided positions, see decided()
 // Opening types: r = 8-9 uniformly random plies; s = 12-20 plies, each the best of four random moves (sane but varied structures);
 // e = synthetic endgames with near-equal material. Kept: quiet, not in check, |score| < 4000; decided positions, dead draws and bare endings are thinned out.
+//   w = positions of own earlier games from chosen classes (GEN_STARTS=file.btd, GEN_WPCT=percent of the games), varied by two sane plies; castling rights are lost,
+//       so the file must only hold positions where they do not matter (tools/op3600/weak_starts.py).
 // games-<tag>.txt holds every 200th game (type|start fen|moves|result|reason|records) for an independent replay.
 #include <atomic>
 #include <cstdio>
@@ -48,8 +50,10 @@ static bool random_opening(Position& p, std::vector<U64>& hist, Rng& rng) {
   }
   return true;
 }
-static bool sane_opening(Position& p, std::vector<U64>& hist, Rng& rng, Search& s) {
-  for (int n = 12 + int(rng() % 9); n--;) {
+static bool sane_plies(Position& p, std::vector<U64>& hist, Rng& rng, Search& s, int n);
+static bool sane_opening(Position& p, std::vector<U64>& hist, Rng& rng, Search& s) { return sane_plies(p, hist, rng, s, 12 + int(rng() % 9)); }
+static bool sane_plies(Position& p, std::vector<U64>& hist, Rng& rng, Search& s, int n) {
+  while (n--) {
     MoveList l; generate_legal(p, l);
     if (!l.n) return false;
     Move best = l.m[0]; int bs = -VALUE_INF;
@@ -65,6 +69,19 @@ static bool sane_opening(Position& p, std::vector<U64>& hist, Rng& rng, Search& 
     Undo u; p.make(best, u);
   }
   return true;
+}
+static bool unpack(Position& p, const Rec& x) {
+  char b[64]; std::memset(b, 0, 64);
+  int k = 0;
+  for (U64 o = x.occ; o; o &= o - 1, ++k) b[__builtin_ctzll(o)] = "PNBRQKpnbrqk"[x.nib[k / 2] >> (4 * (k % 2)) & 15];
+  std::string f;
+  for (int r = 7; r >= 0; --r) {
+    int e = 0;
+    for (int c = 0; c < 8; ++c) { const char y = b[r * 8 + c]; if (!y) { ++e; continue; } if (e) f += char('0' + e); e = 0; f += y; }
+    if (e) f += char('0' + e);
+    if (r) f += '/';
+  }
+  return p.set_fen(f + (x.stm ? " b - - 0 20" : " w - - 0 20"));
 }
 static bool endgame(Position& p, Rng& rng) {
   static const char* sets[] = {"", "r", "rr", "b", "n", "rb", "rn", "q", "bn", "bb", "qr", "rrn", "rrb"};
@@ -199,11 +216,20 @@ int main(int argc, char** argv) {
   const std::uint64_t goal = study ? std::strtoull(argv[7], nullptr, 10) : std::uint64_t(std::atof(argv[6]) * 1e6);
   const std::uint64_t seed = std::uint64_t(std::chrono::system_clock::now().time_since_epoch().count());
   const std::string tag = std::to_string(seed / 10000000 % 100000000);
-  static const char TYPE[] = "rse";
-  std::FILE *out[3][2] = {}, *log = std::fopen((dir + (study ? "/study-" : "/games-") + tag + ".txt").c_str(), "w");
+  static const char TYPE[] = "rsew";
+  std::FILE *out[4][2] = {}, *log = std::fopen((dir + (study ? "/study-" : "/games-") + tag + ".txt").c_str(), "w");
   if (excluded.empty() || !log) return 1;
+  const unsigned wpct = std::getenv("GEN_WPCT") ? unsigned(std::atoi(std::getenv("GEN_WPCT"))) : 0;
+  std::vector<Rec> starts;
+  if (wpct) {
+    std::ifstream f(std::getenv("GEN_STARTS") ? std::getenv("GEN_STARTS") : "", std::ios::binary);
+    Rec x;
+    while (f.read(reinterpret_cast<char*>(&x), 32)) starts.push_back(x);
+    if (starts.size() < 1000) { std::puts("GEN_STARTS missing or too small"); return 1; }
+    std::printf("%zu start positions, %u %% of the games\n", starts.size(), wpct);
+  }
   if (!study)
-    for (int t = 0; t < 3; ++t)
+    for (int t = 0; t < (wpct ? 4 : 3); ++t)
       for (int v = 0; v < 2; ++v)
         if (!(out[t][v] = std::fopen((dir + (v ? "/val-" : "/train-") + TYPE[t] + "-n" + argv[4] + "-" + tag + ".btd").c_str(), "wb"))) return 1;
   std::printf("seed %llu, %zu excluded keys, %llu nodes, %d threads\n", (unsigned long long)seed, excluded.size(), (unsigned long long)nodes, threads); std::fflush(stdout);
@@ -211,7 +237,7 @@ int main(int argc, char** argv) {
   const std::uint64_t soft = std::getenv("GEN_SOFT") ? std::strtoull(std::getenv("GEN_SOFT"), nullptr, 10) : 0;  // finish the iteration: soft limit, hard limit = nodes
   const bool skip_stale = std::getenv("GEN_SKIP_STALE") != nullptr;  // leave out positions whose search was cut while its result was changing
   std::atomic<std::uint64_t> searched{0}, stale{0};
-  std::uint64_t written = 0, blocked = 0, dup = 0, games = 0, wdl[3] = {0, 0, 0}, last = 0, per[3] = {0, 0, 0};
+  std::uint64_t written = 0, blocked = 0, dup = 0, games = 0, wdl[3] = {0, 0, 0}, last = 0, per[4] = {0, 0, 0, 0};
   std::vector<std::atomic<U64>> seen(study ? 1 : std::size_t(1) << 26);  // 2^32 bits; a chance collision costs at most about 1 % of the positions
   std::atomic<std::uint32_t> next{0};
   const auto t0 = std::chrono::steady_clock::now();
@@ -225,9 +251,10 @@ int main(int argc, char** argv) {
       Position p;
       std::vector<U64> hist;
       const unsigned x100 = unsigned(rng() % 100);
-      const int type = x100 < 45 ? 0 : x100 < 88 ? 1 : 2;
+      const int type = wpct && rng() % 100 < wpct ? 3 : x100 < 45 ? 0 : x100 < 88 ? 1 : 2;
       if (type) small.clear();
-      if (!(type == 0 ? random_opening(p, hist, rng) : type == 1 ? sane_opening(p, hist, rng, small) : endgame(p, rng))) continue;
+      if (!(type == 0 ? random_opening(p, hist, rng) : type == 1 ? sane_opening(p, hist, rng, small) : type == 2 ? endgame(p, rng)
+                    : unpack(p, starts[rng() % starts.size()]) && sane_plies(p, hist, rng, small, 2))) continue;
       const std::uint32_t game = next++;
       s.clear();
       rec.clear();
@@ -236,6 +263,7 @@ int main(int argc, char** argv) {
       std::uint64_t skip = 0, twice = 0;
       bool ok = true;
       for (int ply = 0; ply < 400; ++ply) {
+        if (type == 3 && __builtin_popcountll(p.occupied()) < 15) { why = "cut"; break; }  // these games are for middlegames; no result, so the wdl byte of w files is not valid
         MoveList l; generate_legal(p, l);
         if (!l.n) { why = "stalemate"; if (p.in_check()) { why = "mate"; result = p.side == WHITE ? 0 : 2; } break; }
         if (p.halfmove >= 100 || p.insufficient_material()) { why = p.halfmove >= 100 ? "fifty" : "material"; break; }
@@ -296,8 +324,8 @@ int main(int argc, char** argv) {
         for (auto& o : out) for (auto* f : o) if (f) std::fflush(f);
         std::fflush(log);
         const double h = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / 3600;
-        std::printf("%.1f M positions (r %.1f s %.1f e %.1f), %llu games (white %llu draw %llu black %llu), %llu excluded, %llu duplicates, %.2f M/h\n", double(written) / 1e6, double(per[0]) / 1e6,
-                    double(per[1]) / 1e6, double(per[2]) / 1e6, (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)blocked,
+        std::printf("%.1f M positions (r %.1f s %.1f e %.1f w %.1f), %llu games (white %llu draw %llu black %llu), %llu excluded, %llu duplicates, %.2f M/h\n", double(written) / 1e6, double(per[0]) / 1e6,
+                    double(per[1]) / 1e6, double(per[2]) / 1e6, double(per[3]) / 1e6, (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)blocked,
                     (unsigned long long)dup, double(written) / 1e6 / h);
         std::fflush(stdout);
       }
@@ -309,6 +337,6 @@ int main(int argc, char** argv) {
   for (auto& o : out) for (auto* f : o) if (f) std::fclose(f);
   std::fclose(log);
   std::printf("searches cut while changing: %llu of %llu\n", (unsigned long long)stale.load(), (unsigned long long)searched.load());
-  std::printf("finished: %llu positions (r %llu s %llu e %llu), %llu games (white %llu draw %llu black %llu), %llu excluded, %llu duplicates\n", (unsigned long long)written, (unsigned long long)per[0],
-              (unsigned long long)per[1], (unsigned long long)per[2], (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)blocked, (unsigned long long)dup);
+  std::printf("finished: %llu positions (r %llu s %llu e %llu w %llu), %llu games (white %llu draw %llu black %llu), %llu excluded, %llu duplicates\n", (unsigned long long)written, (unsigned long long)per[0],
+              (unsigned long long)per[1], (unsigned long long)per[2], (unsigned long long)per[3], (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)blocked, (unsigned long long)dup);
 }

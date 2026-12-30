@@ -1,5 +1,5 @@
 # G4 und G5: parallele Generationen mit Ram (Auftrag des Besitzers, 30.12. nachmittags)
-Abstimmung: Issue 57, Nachricht BT-CLAUDE-20261230T1515Z-G4G5. Stufe D hochgeladen 15:55 (4.412.156 Prüfsummen). Antwort steht aus.
+Abstimmung: Issue 57, Nachricht BT-CLAUDE-20261230T1515Z-G4G5. Stufe D hochgeladen 15:55 (4.412.156 Prüfsummen). Ram hat 16:03 geantwortet.
 
 | | G4 | G5 |
 |---|---|---|
@@ -18,3 +18,20 @@ Abstimmung: Issue 57, Nachricht BT-CLAUDE-20261230T1515Z-G4G5. Stufe D hochgelad
 - Testsatz vom 23.12.: nur geplant; Bericht vom 23.12. nennt 0 Datendateien und keine Auswahl; Ordner nicht vorhanden; keine Auswertung gefunden.
 - Stufe D (handover-g4/build_d.py): weitergespielte Kalibrierung, Matches ab 29.12. 22:00, Diagnosestellungen, eigene Prüfdateien. Nur Prüfsummen.
 - Rest: Partien früherer Matches, deren Dateien es nicht mehr gibt. Entscheidung des Besitzers nötig.
+
+## Freigabe des Besitzers (30.12., rund 16:00, wörtlich)
+> Ja, du darfst Rams Daten nach erfolgreicher Filterung und deiner unabhängigen Qualitätsprüfung für G4 und G5 freigeben. Dass einige historische Matchdateien nicht mehr vorhanden sind, akzeptiere ich als dokumentiertes Restrisiko.
+
+Voraussetzungen und Stand:
+| Voraussetzung | Umsetzung | Stand |
+|---|---|---|
+| Abgleich mit allen verfügbaren Listen | merge_g4.py: Stufen A-E, exclude-g4.hex, Rams Zusatzliste (exclude-extra/) | Werkzeug getestet, Daten fehlen |
+| Deduplizierung lokal und Ram | kanonischer Schlüssel (vier Spiegelungen), gute Labels zuerst, auch gegen den alten Bestand | getestet |
+| Labelqualität, Generatorversion, Partieenden | Stichprobe 1.000 Partien nachspielen, Suche wiederholen, Vergleich je Knotenzahl | angefragt |
+| Neue Holdouts | je 1 % der Partien neuer Quellen versiegelt (OUT/sealed, erst nach der Netzwahl öffnen) und 1 % Validierung | im Werkzeug |
+| Unbenutzte Teststellungen | sealed/openings-g4.epd, -g5.epd (je 3.000), -external.epd (600), Seed 2026123004, gegen Stufen A-D geprüft; Stufe E gesperrt bei uns und Ram | fertig |
+| Herkunft und Restrisiko | manifest.json je Paket, diese Datei | laufend |
+
+Rams Zahlen (Meldung 16:03, von mir noch nicht nachgeprüft): 4.789.270 Zeilen in Quarantäne (3.050.335 mit 10.000 Knoten, 1.738.935 mit 20.000), freigegeben 0; rund 197.000 + 113.000 Zeilen je Stunde mit sechs Workern; keine zugesicherte Laufzeit über die jetzige Zuteilung hinaus. LmrLearn und QsChk bleiben hier.
+**Restrisiko:** Stellungen aus Matches, deren PGN nicht mehr existiert, können in Rams oder unseren Daten vorkommen. Diese Matches werden nicht mehr als Messung verwendet; künftige Messungen nutzen neue, gesperrte Eröffnungen. Der alte Bestand (pack-all, pack-new) ist gegen die Schlüsselliste und die neuen Holdouts gefiltert, nicht gegen alle Prüfsummenstufen (Stichprobe: 0,5 % Treffer, vor allem eigene Prüfdateien).
+**Regel G4:** 5+0,05 und 20+0,2 gegen G3 aus openings-g4.epd, ohne Abbruch nach Zwischenstand, je Eröffnung beide Farben. Prüfsatz `sealed` wird einmal nach der Netzwahl ausgewertet.

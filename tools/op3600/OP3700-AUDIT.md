@@ -127,3 +127,12 @@ Einfache Fassung etwa ein Drittel des Tempos (206 gegen 642 Tsd. Knoten/s, untra
 **Validierung:** thr5 (H512, Breite 256) und thr9 (Breite 128) etwas schwächer als thr4; vollständige Liste in den Protokollen.
 **Neue Offensive:** siehe OP3700-EXPERIMENTE.md.
 **Stand 13:03:** thr9 (Breite 128, Gewichte in Vierteln) nach vollem Kurztraining nur rund 1 % schlechter als thr4 (192): Zeitmatch 01051 eingereiht. thr3 bei 20+0,2 nach 204 von 400 Partien +10,2 ± 27,5 (vorläufig). thr4 bei 20+0,2 eingereiht (01052). Langes Training 056 vorläufig auf Breite 192 gestellt; endgültig nach thr4/thr9 gegen G3 und den Varianten mit weniger Angriffsarten.
+
+**thr3 bei 20+0,2 (0103, n13 auf beiden Seiten, 400 Partien):** +18,3 ± 20,3 gegen cmp-mix. Vorläufig positiv, für sich allein nicht gesichert; kein Hinweis, dass der Vorteil bei mehr Zeit verschwindet.
+**BT-P, Bauern-König-Teilnetz (Zweig claude/op3700-pawnnet, engines/p1):**
+- Erste Form (256 -> 128 -> 768, Bauern und Könige): **in dieser Form verworfen**. Trefferrate des Speichers nur 72 bis 81 % (bench), Turmendspiel 49 bis 62 %; Tempo etwa 263 gegen 534 bis 771 Tsd. Knoten/s (Kern 0, unter Last).
+- Gemessene Trefferraten bei 2.048 Plätzen, Schlüssel nur Bauern: Eröffnung 84,0 %, Mittelspiel 91,3 %, Turmendspiel 93,0 %; mit beiden Königen 77,2 / 90,0 / 55,0 %.
+- Neue kompakte Form: nur Bauern, 64 -> 64 -> 192, Ausgang auf die zweite Netzhälfte, die mit den Angriffseinheiten multipliziert wird. Übereinstimmung mit dem Trainer höchstens 1,0 (Zufallsgewichte, mit und ohne Angriffe). Tempo grob 15 bis 20 % unter dem gleichen Netz ohne Teilnetz, unter Last gemessen und noch ungenau; saubere Messung in der Warteschlange nach dem Training.
+- Training 05431 pk2 = Angriffe 192 + kompaktes Bauernnetz (Vergleich: thr4), 05432 pk3 = Bauernnetz allein (Vergleich: cmp-mix), 05433 weak_eval.
+**Vorab festgelegt, Ergänzung ja/nein:** Gewinn von pk2 gegen thr4 im Verhältnis zum Gewinn von pk3 gegen cmp-mix (Validierung, gleiche Schritte). Mindestens gleich groß = ergänzen sich; unter der Hälfte = überschneiden sich weitgehend. Entscheidung über die Übernahme nur per Match bei echter Zeit: pk2 gegen thr4, 5+0,05, 800 Partien, danach 20+0,2.
+**weak_eval.py:** Bewertungsfehler nach Stellungsart auf eigenen Prüfdaten. Probelauf (17.794 Stellungen): thr4 gegen cmp-mix insgesamt -8,6 % [-10,9, -6,6]; Eröffnung/frühes Mittelspiel -6,2 [-10,0, -2,3]; Freibauern auf beiden Seiten -5,7 [-11,4, -0,4]; zwei bis drei verkeilte Paare -12,3 [-17,7, -6,1]; entgegengesetzte Flügel -8,0 [-11,4, -4,4].

@@ -6,22 +6,22 @@ import os,sys
 os.environ.setdefault('THR','1'); ATT=os.environ.get('PKATT','0')=='1'
 import torch,torch.nn.functional as F
 import train_a4 as A,train_thr as T
-H1,H2=[int(x) for x in os.environ.get('PKH','256,128').split(',')]
+H1,H2=[int(x) for x in os.environ.get('PKH','256,128').split(',')]; PW=int(os.environ.get('PKW','0')); KINGS=os.environ.get('PKK','1')=='1'   # PKW: output width, on the first units of the second half; PKK=0: pawns only (many more table hits)
 _dec=A.decode   # before T/A are patched
 def pk_feats(r):
     """pawns and kings of both sides, seen from each perspective (turned, mirrored like the pieces): flat rows 0..255 with offsets"""
     d=r.device; N=len(r); bits=((r[:,:8].unsqueeze(-1)>>A.SH.to(d))&1).reshape(N,64).bool(); row,sq=bits.nonzero(as_tuple=True); cnt=bits.sum(1); off=torch.cumsum(cnt,0)-cnt
     k=torch.arange(len(row),device=d)-off[row]; nib=r[:,8:24][row,k>>1].long(); code=torch.where((k&1)==1,nib>>4,nib&15); stm=r[:,27].long(); kings=torch.zeros(N,2,dtype=torch.long,device=d); ki=code%6==5; kings[row[ki],code[ki]//6]=sq[ki]
-    keep=(code%6==0)|ki; row,sq,code=row[keep],sq[keep],code[keep]; c2=torch.bincount(row,minlength=N); o2=torch.cumsum(c2,0)-c2
+    keep=(code%6==0)|(ki if KINGS else torch.zeros_like(ki)); row,sq,code=row[keep],sq[keep],code[keep]; c2=torch.bincount(row,minlength=N); o2=torch.cumsum(c2,0)-c2
     def f(p):
         m=56*p^(7*((kings[torch.arange(N,device=d),p]&7)>=4).long()); return ((code//6)!=p[row]).long()*128+(code%6==5).long()*64+(sq^m[row])
     return f(stm),f(1-stm),o2
 class Net(T.Net if ATT else A.Net):
     def __init__(s,H,seed=1):
         super().__init__(H,seed); g=torch.Generator().manual_seed(seed+7); r=lambda *z:torch.randn(*z,generator=g)
-        s.p1=torch.nn.Parameter(r(256,H1)*.1); s.c1=torch.nn.Parameter(torch.zeros(H1)+.1); s.p2=torch.nn.Parameter(r(H1,H2)*(1/H1**.5)); s.c2=torch.nn.Parameter(torch.zeros(H2)+.1); s.p3=torch.nn.Parameter(torch.zeros(H2,H)); s.pk=None
+        s.p1=torch.nn.Parameter(r(256,H1)*.1); s.c1=torch.nn.Parameter(torch.zeros(H1)+.1); s.p2=torch.nn.Parameter(r(H1,H2)*(1/H1**.5)); s.c2=torch.nn.Parameter(torch.zeros(H2)+.1); s.p3=torch.nn.Parameter(torch.zeros(H2,PW or H)); s.pk=None
     def vec(s,f,o):
-        x=(F.embedding_bag(f,s.p1,o,mode='sum')+s.c1).clamp(0,1); x=(x@s.p2+s.c2).clamp(0,1); y=(x@s.p3).clamp(-2,2); return y+((y.detach()*255).round()/255-y.detach())
+        x=(F.embedding_bag(f,s.p1,o,mode='sum')+s.c1).clamp(0,1); x=(x@s.p2+s.c2).clamp(0,1); y=(x@s.p3).clamp(-2,2); y=y+((y.detach()*255).round()/255-y.detach()); return F.pad(y,(s.H//2,s.H//2-PW)) if PW else y
     def forward(s,*x):
         a,b,o=s.pk; v=[s.vec(a,o),s.vec(b,o)]; bag=F.embedding_bag; calls=[]
         w,b0,w1=s.weights(); h=s.H//2; att=len(x)==7

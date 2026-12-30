@@ -1,4 +1,7 @@
 #include "nnue.hpp"
+#include "mob_lite.hpp"
+#include <cmath>
+#include <stdexcept>
 #include <algorithm>
 #include <cstdlib>
 #include <cstring>
@@ -109,12 +112,14 @@ std::array<std::uint8_t, 32> file_checksum(const std::uint8_t* image, std::size_
 
 static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::size_t size, std::string& error) {
   constexpr std::size_t HEAD = 48;
+  const bool mob = size >= HEAD && std::memcmp(data, "MOB1", 4) == 0;
+  constexpr std::size_t MOB_FLOATS = research::MOB_ROWS * research::MOB_WIDTH * research::MOB_BUCKETS;
   auto fail = [&](const char* m) { error = std::string("BTN4: ") + m; return nullptr; };
   if (size < HEAD) return fail("short file");
   const int H = int(rd<std::uint32_t>(data + 4)), NF = NUM_FEATURES_KB;
   if (H < 64 || H > MAX_HIDDEN || H % 64 || rd<std::uint32_t>(data + 8) != A4_L1 || rd<std::uint32_t>(data + 12) != A4_L2) return fail("unsupported layer sizes");
   const std::size_t n1 = std::size_t(BUCKETS) * std::size_t(H) * A4_L1, floats = std::size_t(BUCKETS) * (A4_L1 + 2 * A4_L1 * A4_L2 + A4_L2 + A4_L2 + 1);
-  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + n1 + floats * 4) return fail("wrong file size");
+  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + n1 + (floats + (mob ? MOB_FLOATS : 0)) * 4) return fail("wrong file size");
   const auto sum = Sha256::hash(data + HEAD, size - HEAD);
   if (std::memcmp(sum.data(), data + 16, 32) != 0) return fail("checksum mismatch (corrupt file)");
   auto net = std::make_shared<Network>();
@@ -137,11 +142,22 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
   take(d.b2, std::size_t(BUCKETS) * A4_L2);
   take(d.w3, std::size_t(BUCKETS) * A4_L2);
   take(d.b3, std::size_t(BUCKETS));
+  if (mob) {
+    take(d.mob, MOB_FLOATS);
+    for (std::size_t i = 0; i < MOB_FLOATS; ++i) {
+      if (!std::isfinite(d.mob[i]) || std::abs(d.mob[i]) > 2.0f) return fail("MOB1 invalid aux weight");
+      d.mob_active |= d.mob[i] != 0.0f;
+    }
+    // Research-only diagnostic: force feature extraction and L1 row additions
+    // for an all-zero MOB1 payload without changing its weights or evaluation.
+    const char* force = std::getenv("BT_MOB_FORCE_ZERO_DIAGNOSTIC");
+    if (force && std::strcmp(force, "1") == 0) d.mob_active = true;
+  }
   return net;
 }
 
 std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error) {
-  if (data && size >= 4 && std::memcmp(data, "BTN4", 4) == 0) return load_deep(data, size, error);
+  if (data && size >= 4 && (std::memcmp(data, "BTN4", 4) == 0 || std::memcmp(data, "MOB1", 4) == 0)) return load_deep(data, size, error);
   auto fail = [&](const std::string& m) -> std::shared_ptr<const Network> {
     error = m;
     return nullptr;
@@ -309,7 +325,7 @@ BT_TARGET_AVX2 void refresh_avx2(const Network& net, std::int16_t* acc, const in
 }
 
 // Specialize the common quiet/capture/castling deltas once, not for every
-// 16-lane vector. All operations remain wrapping int16 as in the reference.
+// 16-lane vector. All operations remain wrapmobg int16 as in the reference.
 template<int NS, int NA>
 BT_TARGET_AVX2 static void update_fixed(const Network& net, std::int16_t* child,
                                         const std::int16_t* parent, const FeatureDelta& d) {
@@ -374,7 +390,7 @@ struct NnzTable {
 };
 static constexpr NnzTable NNZ{};
 
-__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket) {
+__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket, const int* mob_ids) {
   const int H = net.hidden, half = H / 2;
   const Deep& d = *net.deep;
   alignas(64) std::uint8_t x[MAX_HIDDEN];
@@ -425,7 +441,13 @@ __attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Networ
   const float* b1 = d.b1.get() + bucket * A4_L1;
   alignas(32) float act[2 * A4_L1];
   for (int i = 0; i < 2; ++i) {
-    const __m256 v = _mm256_fmadd_ps(_mm256_cvtepi32_ps(i ? s1 : s0), scale, _mm256_load_ps(b1 + 8 * i));
+    __m256 v = _mm256_fmadd_ps(_mm256_cvtepi32_ps(i ? s1 : s0), scale, _mm256_load_ps(b1 + 8 * i));
+    if (d.mob_active) {
+      for (int j = 0; j < 2; ++j) {
+        const float* row = d.mob.get() + (bucket * research::MOB_ROWS + mob_ids[j]) * research::MOB_WIDTH;
+        v = _mm256_add_ps(v, _mm256_load_ps(row + 8 * i));
+      }
+    }
     _mm256_store_ps(act + 8 * i, _mm256_min_ps(_mm256_max_ps(v, fz), one));
     _mm256_store_ps(act + 16 + 8 * i, _mm256_min_ps(_mm256_mul_ps(v, v), one));
   }
@@ -488,8 +510,14 @@ void refresh(const Network& n, std::int16_t* a, const int* f, int c) {
 void update(const Network& n, std::int16_t* c, const std::int16_t* p, const FeatureDelta& d) {
   if (simd_enabled()) update_avx2(n, c, p, d); else update_scalar(n, c, p, d);
 }
-int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int b) {
-  if (n.deep) return evaluate_deep(n, s, o, b);
+int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int b, const int* mob_ids) {
+  if (n.deep) {
+    if (n.deep->mob_active) {
+      if (!mob_ids) throw std::invalid_argument("MOB1 missing bishop-mobility ids");
+      for (int j = 0; j < 2; ++j) if (mob_ids[j] < 27*j || mob_ids[j] >= 27*(j+1)) throw std::invalid_argument("MOB1 invalid bishop-mobility id");
+    }
+    return evaluate_deep(n, s, o, b, mob_ids);
+  }
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
 }  // namespace bt::nnue

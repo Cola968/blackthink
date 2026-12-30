@@ -1,0 +1,112 @@
+{
+  "by_budget": {
+    "10000": {
+      "admitted": 20370,
+      "claimable_games": 140,
+      "decisive_games": 360,
+      "first_any_admitted_at_or_after": 177,
+      "first_any_admitted_at_or_after_loss": 77,
+      "first_any_admitted_at_or_after_win": 100,
+      "first_any_admitted_before": 703,
+      "first_any_admitted_before_loss": 356,
+      "first_any_admitted_before_win": 347,
+      "first_any_claimant_eventual_loser": 2,
+      "first_any_decisive_games": 15,
+      "first_any_prefix_games": 0,
+      "first_any_selected_at_or_after": 181,
+      "first_any_selected_before": 716,
+      "first_loser_admitted_at_or_after": 77,
+      "first_loser_admitted_at_or_after_loss": 37,
+      "first_loser_admitted_at_or_after_win": 40,
+      "first_loser_admitted_before": 163,
+      "first_loser_admitted_before_loss": 90,
+      "first_loser_admitted_before_win": 73,
+      "first_loser_claimant_eventual_loser": 3,
+      "first_loser_decisive_games": 3,
+      "first_loser_prefix_games": 0,
+      "first_loser_selected_at_or_after": 77,
+      "first_loser_selected_before": 165,
+      "games": 500,
+      "games_fifty_by": 36,
+      "games_fifty_now": 34,
+      "games_three_by": 136,
+      "games_three_now": 114,
+      "plies": 72213,
+      "selected_candidates": 21352
+    },
+    "20000": {
+      "admitted": 23094,
+      "claimable_games": 141,
+      "decisive_games": 359,
+      "first_any_admitted_at_or_after": 471,
+      "first_any_admitted_at_or_after_loss": 242,
+      "first_any_admitted_at_or_after_win": 229,
+      "first_any_admitted_before": 776,
+      "first_any_admitted_before_loss": 389,
+      "first_any_admitted_before_win": 387,
+      "first_any_claimant_eventual_loser": 3,
+      "first_any_decisive_games": 18,
+      "first_any_prefix_games": 0,
+      "first_any_selected_at_or_after": 511,
+      "first_any_selected_before": 798,
+      "first_loser_admitted_at_or_after": 173,
+      "first_loser_admitted_at_or_after_loss": 90,
+      "first_loser_admitted_at_or_after_win": 83,
+      "first_loser_admitted_before": 454,
+      "first_loser_admitted_before_loss": 226,
+      "first_loser_admitted_before_win": 228,
+      "first_loser_claimant_eventual_loser": 7,
+      "first_loser_decisive_games": 7,
+      "first_loser_prefix_games": 0,
+      "first_loser_selected_at_or_after": 190,
+      "first_loser_selected_before": 482,
+      "games": 500,
+      "games_fifty_by": 33,
+      "games_fifty_now": 32,
+      "games_three_by": 138,
+      "games_three_now": 112,
+      "plies": 76926,
+      "selected_candidates": 24208
+    }
+  },
+  "elapsed_replay_s": 10.091562009998597,
+  "games_audit_sha": "c12c858ae63efccfdf7b45dea24f5c4620872b1f45a7755fae5489d9b12c52d1",
+  "intervals": {
+    "10000": {
+      "claimable_games": [
+        0.2424360430412755,
+        0.3209186667618076
+      ],
+      "first_any_decisive_games": [
+        0.018263213197913384,
+        0.04890366683594573
+      ],
+      "first_loser_decisive_games": [
+        0.0020425962719602363,
+        0.01749025210405338
+      ]
+    },
+    "20000": {
+      "claimable_games": [
+        0.2443364332272433,
+        0.32298777921399346
+      ],
+      "first_any_decisive_games": [
+        0.02289106098029272,
+        0.056184326968027755
+      ],
+      "first_loser_decisive_games": [
+        0.00679778979084349,
+        0.02861306913778529
+      ]
+    }
+  },
+  "limitations": "Legal claims are optional under standard chess; actual no-claim terminal WDL is valid for that policy. Ex-post eventual loser ability is a conservative counterfactual, not a proof of rational intention or optimal play. Earlier rows would be draw WDL, later rows would not exist under claim; no score changes asserted. Original 1000-game stratified population sample, game-level interval, correlated positions not IID. Exact admitted original records before later UHO/EVAL exclusions. Threefold claims use full prefix+history, irreversible reset; all positives and deterministic subset checked against python-chess.",
+  "population": {
+    "10000": 43228,
+    "20000": 24112
+  },
+  "sample_manifest_sha": "4c467035e991f2d56eb6321ce9e6d868ad3960a6b947673bef1d103501c5a822",
+  "scope": "DATA_INTEGRITY_EVAL_ONLY",
+  "status": "COMPLETE"
+}

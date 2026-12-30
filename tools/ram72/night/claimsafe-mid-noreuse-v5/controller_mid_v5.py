@@ -32,26 +32,29 @@ def run_workers(folder,planp,plan,gate,gate_sha):
   for a in plan["assignments"]:
    lane=a["lane"];log=folder/f"worker-{lane}.log";f=log.open("xb");streams.append(f)
    cmd=["taskset","-c",str(a["cpu"]),"timeout","--kill-after=10s",str(plan["seconds"]+30)+"s",sys.executable,"-B",str(D/"produce_mid_v5.py"),"--gate",str(gate),"--gate-sha",gate_sha,"--plan",str(planp),"--plan-sha",sha(planp),"--run-dir",str(folder/f"worker-{lane}"),"--lane",str(lane)]
-   sub=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,start_new_session=True);procs.append((lane,sub));inv.append(dict(lane=lane,pid=sub.pid,pgid=sub.pid,cmd=cmd))
+   ip=folder/f"spawn-intent-{lane}.json";rp=folder/f"spawn-receipt-{lane}.json";durable(ip,dict(lane=lane,plan_sha=sha(planp),cmd=cmd,start_new_session=True))
+   sub=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,start_new_session=True);procs.append((lane,sub))
+   ident=proc_identity(sub.pid);require(ident["pid"]==ident["pgid"] and ident["start_ticks"]>0,"timeout group identity")
+   durable(rp,dict(lane=lane,plan_sha=sha(planp),intent_sha=sha(ip),identity=ident));inv.append(dict(lane=lane,identity=ident,cmd=cmd,intent_sha=sha(ip),spawn_receipt_sha=sha(rp)))
   durable(folder/"workers-started.json",dict(workers=inv))
  except Exception:failed=True
  finally:
   # On a partial launch, wait only own already spawned bounded workers; never silently restart.
   results=[]
   for lane,p in procs:
-   code=p.wait();survivors=group_members(p.pid);results.append(dict(lane=lane,pid=p.pid,exit=code,group_survivors=survivors))
+   code=p.wait();survivors=group_members(p.pid);ident=next((x['identity']for x in inv if x['lane']==lane),None);results.append(dict(lane=lane,identity=ident,exit=code,group_survivors=survivors))
   for f in streams:f.close()
   durable(folder/"workers-ended.json",dict(results=results,launch_failed=failed,all_worker_groups_empty=all(not x["group_survivors"]for x in results)))
  require(not failed and len(procs)==len(plan["assignments"])and all(x["exit"]==0 and not x["group_survivors"]for x in results),"worker failure/survivor; raw and full reservations held; no restart")
 def check_batch(folder,planp,plan,db,digest,gate_sha,cfg,scope,prior_status):
  stage=folder/"verified-staged";out=folder/"verified";require(not stage.exists()and not out.exists(),"stage exists")
  stage.mkdir();syncdir(folder);counts=collections.Counter();budget_counts=collections.Counter();stats=collections.Counter();handles={};worker_receipts=[];ids=set();seeds=set();evalkeys=set();_,rows,_=pool();ps=sha(planp);assignment_check(plan,rows);before=used(db,rows)
- status=None;consumed=collections.defaultdict(set);started=load(folder/'workers-started.json');ended=load(folder/'workers-ended.json');require(ended['all_worker_groups_empty'] and not ended['launch_failed'],'worker group receipt');pgids={x['lane']:x['pgid']for x in started['workers']};require(set(pgids)=={x['lane']for x in plan['assignments']}and {x['lane']for x in ended['results']}==set(pgids)and all(x['exit']==0 and not x['group_survivors']and x['pid']==pgids[x['lane']]for x in ended['results']),'worker process receipt');prior_games=db.execute('SELECT count(*) FROM games').fetchone()[0]
+ status=None;consumed=collections.defaultdict(set);started=load(folder/'workers-started.json');ended=load(folder/'workers-ended.json');identities=spawn_inventory(plan,folder,started,ended);prior_games=db.execute('SELECT count(*) FROM games').fetchone()[0]
  try:
   with db:
    for ass in plan["assignments"]:
     run=folder/f"worker-{ass['lane']}";r=load(run/"receipt.json");b=ass["budget"]
-    require(r["schema"]=="RAM72_CLAIMSAFE_WORKER_MIDV5" and r["scope"]==scope and r["gate_sha256"]==gate_sha and r["status"]=="PRODUCED_CLAIMSAFE_MIDV5" and r["plan_sha"]==ps and r["lane"]==ass["lane"]and r["engine_context_closed"] is True and r['engine_pgid']==pgids[ass['lane']] and r['engine_pid']>0,"worker receipt binding")
+    require(r["schema"]=="RAM72_CLAIMSAFE_WORKER_MIDV5" and r["scope"]==scope and r["gate_sha256"]==gate_sha and r["status"]=="PRODUCED_CLAIMSAFE_MIDV5" and r["plan_sha"]==ps and r["lane"]==ass["lane"]and r["engine_context_closed"] is True and r['engine_pgid']==identities[ass['lane']]['pgid'] and r['engine_pid']>0 and r['engine_start_ticks']>0 and type(r['engine_returncode'])is int and r['engine_returncode']==0,"worker receipt binding")
     require(r["sources"]==cfg["sources"] and r["source_sha256"]==sha(D/"produce_mid_v5.py") and r["mid_binding"]==plan["binding"] and r["budget"]==b and r["game_id_base"]==ass["game_id_base"]and r["seed_base"]==ass["seed_base"],"worker source binding")
     require(sha(run/"attempts.jsonl")==r["attempts_sha256"]and sha(run/"all-trajectories.jsonl")==r["ledger_sha256"]and sha(run/"starts.jsonl")==r["starts_sha256"],"journal hashes")
     starts=[json.loads(l)for l in(run/"starts.jsonl").open()];att=[json.loads(l)for l in(run/"attempts.jsonl").open()]
@@ -96,7 +99,7 @@ def check_batch(folder,planp,plan,db,digest,gate_sha,cfg,scope,prior_status):
     with(stage/"eval-only-orbits.hex").open("xb")as f:f.write("".join(k.hex()+"\n"for k in sorted(evalkeys)).encode());f.flush();os.fsync(f.fileno())
    require(stats["admitted_candidates"]-stats["dedup"]==sum(counts.values()),"row conservation")
    coverage={str(b):len({tuple(identity(x))for x in rows}&(before[b]|consumed[b]))for b in(10000,20000)}
-   receipt=dict(mid_binding=plan["binding"],schema="RAM72_CLAIMSAFE_VERIFIED_MIDV5",status="VERIFIED_EVAL_ONLY"if scope=="EVAL_ONLY"else"VERIFIED_KNOWN_SCOPE_QUARANTINE_ONLY",gate_sha256=gate_sha,sources=cfg["sources"],counts=dict(counts),budgets=dict(budget_counts),dedup=stats["dedup"],policy_counts=dict(stats),files=files,workers=worker_receipts,authorization="Sentinel_8d216818f8688191b4c054fb28a75653",plan_sha=ps,worker_end_receipt_sha=sha(folder/"workers-ended.json"),pool_count=len(rows),source_coverage_by_budget=coverage)
+   receipt=dict(mid_binding=plan["binding"],schema="RAM72_CLAIMSAFE_VERIFIED_MIDV5",status="VERIFIED_EVAL_ONLY"if scope=="EVAL_ONLY"else"VERIFIED_KNOWN_SCOPE_QUARANTINE_ONLY",gate_sha256=gate_sha,sources=cfg["sources"],counts=dict(counts),budgets=dict(budget_counts),dedup=stats["dedup"],policy_counts=dict(stats),files=files,workers=worker_receipts,authorization="Sentinel_8d216818f8688191b4c054fb28a75653",plan_sha=ps,worker_start_receipt_sha=sha(folder/"workers-started.json"),worker_end_receipt_sha=sha(folder/"workers-ended.json"),pool_count=len(rows),source_coverage_by_budget=coverage)
    if scope=="EVAL_ONLY":receipt["eval_only_orbits_sha"]=sha(stage/"eval-only-orbits.hex")
    durable(stage/"verified.json",receipt);rh=sha(stage/"verified.json");syncdir(stage)
    totals=collections.Counter({int(k):v for k,v in prior_status["totals"].items()});totals.update(budget_counts)

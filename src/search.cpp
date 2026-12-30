@@ -761,7 +761,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       for (Move m : done_pv) line += " " + m.str();
       info(line);
     }
-    if (limits_.nodes && nodes_ >= limits_.nodes) break;
+    if ((limits_.nodes && nodes_ >= limits_.nodes) || (limits_.soft_nodes && nodes_ >= limits_.soft_nodes)) break;
     if (limits.mate > 0 && res.score >= VALUE_MATE - 2 * limits.mate) break;
     stable = res.best == last_best ? stable + 1 : 0;
     last_best = res.best;

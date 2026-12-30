@@ -208,6 +208,7 @@ int main(int argc, char** argv) {
         if (!(out[t][v] = std::fopen((dir + (v ? "/val-" : "/train-") + TYPE[t] + "-n" + argv[4] + "-" + tag + ".btd").c_str(), "wb"))) return 1;
   std::printf("seed %llu, %zu excluded keys, %llu nodes, %d threads\n", (unsigned long long)seed, excluded.size(), (unsigned long long)nodes, threads); std::fflush(stdout);
   std::mutex mx;
+  const std::uint64_t soft = std::getenv("GEN_SOFT") ? std::strtoull(std::getenv("GEN_SOFT"), nullptr, 10) : 0;  // finish the iteration: soft limit, hard limit = nodes
   const bool skip_stale = std::getenv("GEN_SKIP_STALE") != nullptr;  // leave out positions whose search was cut while its result was changing
   std::atomic<std::uint64_t> searched{0}, stale{0};
   std::uint64_t written = 0, blocked = 0, dup = 0, games = 0, wdl[3] = {0, 0, 0}, last = 0, per[3] = {0, 0, 0};
@@ -241,7 +242,7 @@ int main(int argc, char** argv) {
         int rep = 0;
         for (int i = 2; i <= p.halfmove && i <= int(hist.size()); i += 2) rep += hist[hist.size() - std::size_t(i)] == p.key();
         if (rep >= 2) { why = "repetition"; break; }
-        Limits lim; lim.nodes = nodes;
+        Limits lim; lim.nodes = nodes; if (!study) lim.soft_nodes = soft;
         s.stop = false;
         const SearchResult r = s.run(p, hist, lim);
         if (ply == 0 && std::abs(r.score) > 300) { ok = false; break; }
@@ -258,8 +259,9 @@ int main(int argc, char** argv) {
               for (std::uint64_t n : {100, 1000, 2500, 5000, 10000, 40000, 200000}) {
                 deep.clear(); deep.stop = false; Limits d; d.nodes = n;
                 const SearchResult q = deep.run(p, hist, d);
-                lines += "|" + std::to_string(q.score); if (n == 200000) lines += q.best.is_capture() || q.best.is_promo() ? "|t" : "|q";
+                lines += "|" + std::to_string(q.score); if (n == 200000) lines += q.best.is_capture() || q.best.is_promo() ? "|t" : "|q"; if (n == 200000) lines += r.stale ? "|S" : "|-";
               }
+              if (soft) { deep.clear(); deep.stop = false; Limits d; d.nodes = 8 * soft; d.soft_nodes = soft; const SearchResult q = deep.run(p, hist, d); lines += "|" + std::to_string(q.score) + "|" + std::to_string(q.nodes) + (q.stale ? "|S" : "|-"); }
               rec.push_back(x); lines += "\n";
             }
           } else {

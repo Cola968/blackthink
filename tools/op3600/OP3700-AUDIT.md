@@ -72,4 +72,9 @@ Match: je 400 Partien 5+0,05 gegen A; die besten zwei weiter gegen G3-E04 und vi
 **Trennung:** alles unter `leela/` und D:\Blackthink-extern-leela; der Trainer verweigert andere Ausgabeordner. Kein solches Netz als Lehrer. Übernahme nur mit neuer Freigabe des Besitzers.
 
 ## 8. Ergebnisse (laufend ergänzen: bestätigt / verworfen / offen)
-Noch keine Spielergebnisse zu diesem Programm.
+**30.12. morgens**
+- Kalibrierung abgeschlossen: 3536,2 (siehe MORGENBERICHT-30-12.md).
+- Neue Schalter gebaut (engines/n8); ausgeschaltet identische Knotenzahl (785.609 bei Tiefe 16) wie der Kandidat.
+- D1 gemessen (716 Stellungen): 25,1 % der Suchen wurden abgebrochen, während sich das Ergebnis änderte; mittlerer Fehler 62,3 ± 9,9 gegen 46,5 ± 5,1.
+- D1 Ursache (gepaart, 598 Stellungen): letzte Stufe zu Ende rechnen (weiche Grenze 3.000) ergibt Fehler 59,0 gegen 59,8, Differenz -0,82 ± 2,38, bei 4.261 statt 5.000 Knoten. **Der Abbruch schadet den Labels nicht nachweisbar**, die betroffenen Stellungen sind schwieriger. Übernommen für die Nacht wegen rund 15 % weniger Aufwand. GEN_SKIP_STALE wird nicht benutzt.
+- Z2 mit allen 512 Partien bestätigt: Zug mit Abfall ab 0,30 im Median 0,97 des Budgets, alle Züge 0,73, Zug davor 0,69. Niederlagen: 5 % Restzeit.

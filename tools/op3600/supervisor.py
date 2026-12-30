@@ -3,7 +3,7 @@
 queue/<lane>/<name>.json : {"cmd": [...], "cwd": "...", "kind": "tc"|"nodes"|"cpu"|"gpu", "workers": n, "resume": true, "env": {}}
 Rules (checked every 3 s, fail closed):
   deadline 2027-01-02 09:20 local        all jobs ended, supervisor exits
-  22:00-09:20                            all compute ended; only night jobs with at most N workers if the owner's NIGHT_CONFIRMED file holds N (<= 4), never the GPU
+  22:00-09:20                            all compute ended; only night jobs with at most N workers if the owner's NIGHT_CONFIRMED file holds N (<= 4; <= 5 only in the nights 30./31.12., 31.12./01.01., 01./02.01., owner's release), never the GPU
                                          (timed matches at night: owner's release of 29.12. for the external calibration)
   CPU temperature                        no reading for 30 s or >= 85 C -> jobs ended (the separate thermal guard reduces from 82 C)
   GPU                                    limit > 100 W or no telemetry -> gpu job ended; >= 80 C suspended until < 72 C; >= 83 C ended
@@ -60,8 +60,11 @@ def tree(pid):
     return out
 
 
-def number(name):
-    try: return max(0, min(4, int((C / name).read_text().split()[0])))
+def night_cap(now): return 5 if dt.datetime(2026, 12, 30, 22) <= now < DEADLINE else 4
+
+
+def number(name, cap=4):
+    try: return max(0, min(cap, int((C / name).read_text().split()[0])))
     except Exception: return 0
 
 
@@ -79,7 +82,7 @@ def quiet(now): return is_night(now) or test_window(now)   # also with 0 test wo
 
 def night_workers():
     now = dt.datetime.now()
-    return number('NIGHT_CONFIRMED') if is_night(now) else noise_test(now)
+    return number('NIGHT_CONFIRMED', night_cap(now)) if is_night(now) else noise_test(now)
 
 
 class Lane:
@@ -134,7 +137,10 @@ def selftest():
     for n in (d(2026, 12, 28, 22), d(2026, 12, 29, 3), d(2026, 12, 29, 9, 19)):
         assert set(P(n).values()) == {'end'}; q = P(n, f=4); assert q['gpu'] == 'end' and q['tc'] == q['nodes'] == 'run' and P(n, f=4, d=True)['tc'] == 'end' and set(P(n, f=4, b=85).values()) == {'end'}
     assert set(P(d(2026, 12, 29, 9, 20)).values()) == {'run'}; x = d(2026, 12, 28, 21, 45); assert noise_test(day) == 0 and noise_test(d(2026, 12, 28, 22, 0)) == 0 and quiet(x) and not quiet(d(2026, 12, 28, 21, 29)) and not quiet(d(2026, 12, 29, 21, 45))
-    assert set(P(x, f=0).values()) == {'end'}; q = P(x, f=4); assert q['gpu'] == 'end' and q['cpu'] == 'run'; print('selftest ok')
+    assert set(P(x, f=0).values()) == {'end'}; q = P(x, f=4); assert q['gpu'] == 'end' and q['cpu'] == 'run'
+    assert [night_cap(n) for n in (d(2026, 12, 29, 23), d(2026, 12, 30, 3), d(2026, 12, 30, 22), d(2027, 1, 1, 4), d(2027, 1, 2, 9, 19), d(2027, 1, 2, 22))] == [4, 4, 5, 5, 5, 4]
+    for n in (d(2026, 12, 30, 22), d(2026, 12, 31, 23, 30), d(2027, 1, 2, 9, 19)): q = P(n, f=5); assert q['gpu'] == 'end' and q['cpu'] == 'run' and set(P(n).values()) == {'end'} and set(P(n, f=5, b=85).values()) == {'end'}
+    import tempfile; t = Path(tempfile.mkdtemp()) / 'x'; t.write_text('9'); assert number(t) == 4 and number(t, 5) == 5; t.write_text('x'); assert number(t, 5) == 0; print('selftest ok')
 
 
 def main():

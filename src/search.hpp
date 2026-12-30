@@ -18,6 +18,7 @@ constexpr int VALUE_MATE_BOUND = VALUE_MATE - 2 * MAX_PLY;  // |score| >= this m
 struct Limits {
   int depth = MAX_PLY - 1;
   std::uint64_t nodes = 0;  // 0 = unlimited
+  std::uint64_t soft_nodes = 0;  // no further iteration once this many nodes are searched (0 = off); `nodes` stays the hard limit
   int movetime = -1;        // ms, -1 = unset
   int time[2] = {-1, -1};   // wtime, btime in ms
   int inc[2] = {0, 0};

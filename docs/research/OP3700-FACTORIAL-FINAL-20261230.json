@@ -1,0 +1,87 @@
+{
+  "eval_keys": 8223,
+  "eval_keys_sha": "81d4918f477db4681ae83ed45bede28bcb5ca9506284e136879f641e4a3c47ee",
+  "games": 160,
+  "lane_sha": {
+    "0": "53a886db86495c17b1af7e8d649ab0417b8f0044aa4415f92eb50c2861492cbb",
+    "1": "52a9ec3fb35b47fdb95acd498378b4231f4bf648e586662ff1f6663795c0b884"
+  },
+  "legal_plies": 10147,
+  "manifest_sha": "606cf9a6ba83a216ed4db55fa2d4ab35d051a8de9bc41b1d0b80990fc72a7192",
+  "paired_contrasts": {
+    "BOTH-BASE": {
+      "ci_pp": [
+        47.5,
+        77.5
+      ],
+      "delta_pp": 62.5
+    },
+    "BOTH-CORNER": {
+      "ci_pp": [
+        -5.0,
+        15.0
+      ],
+      "delta_pp": 5.0
+    },
+    "BOTH-KING": {
+      "ci_pp": [
+        37.5,
+        72.5
+      ],
+      "delta_pp": 55.00000000000001
+    },
+    "CORNER-BASE": {
+      "ci_pp": [
+        40.0,
+        72.5
+      ],
+      "delta_pp": 57.49999999999999
+    },
+    "INTERACTION": {
+      "ci_pp": [
+        -25.0,
+        20.0
+      ],
+      "delta_pp": -2.5
+    },
+    "KING-BASE": {
+      "ci_pp": [
+        -10.0,
+        25.0
+      ],
+      "delta_pp": 7.5
+    }
+  },
+  "scope": "EVAL_ONLY; never training",
+  "status": "COMPLETE",
+  "variants": {
+    "BASE": {
+      "games": 40,
+      "nodes": 65035241,
+      "search_seconds": 56.581956373185676,
+      "unresolved": 0,
+      "wins": 14
+    },
+    "BOTH": {
+      "games": 40,
+      "nodes": 35696831,
+      "search_seconds": 33.39552368986915,
+      "unresolved": 0,
+      "wins": 39
+    },
+    "CORNER": {
+      "games": 40,
+      "nodes": 35223745,
+      "search_seconds": 34.65343075112469,
+      "unresolved": 0,
+      "wins": 37
+    },
+    "KING": {
+      "games": 40,
+      "nodes": 60237599,
+      "search_seconds": 55.383514847992046,
+      "unresolved": 0,
+      "wins": 17
+    }
+  }
+}

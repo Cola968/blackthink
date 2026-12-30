@@ -1,0 +1,147 @@
+{
+  "base_count": 28848045,
+  "delta_count": 90496,
+  "delta_sha": "633fc8696e3eb8a1589189bdb9cdc86836133d74a8f57c7b25c2366b183dfc55",
+  "gids_count": 128,
+  "gids_sha": "64ecac2035e9db8cd77073bcd2427eece53e7a348ab0a96b82611bae74ac32d0",
+  "mask_legend": {
+    "1": "prior smoke digest",
+    "2": "prior whole GID",
+    "4": "generated smoke digest",
+    "8": "new digest delta",
+    "16": "new whole 128 H40 GID"
+  },
+  "merged_count": 28938541,
+  "merged_sha": "dbfaac272166416d1b9ba2381bc286dbfc932f0edb4b8efe00d81b9c3a52623f",
+  "old_union_sha": "0c9a906f11b848dadba2169a87936e8e96871dfec1f58071561cdbf532aa7720",
+  "remaining_combined": 4540867,
+  "source": {
+    "blackthink-audit/ram72/endgame/pawn-king-tempo-rfp-20261230/root-depth-and-pawn-source-eval-only-orbits.hex": {
+      "exact_keys": 44487,
+      "new_vs_base": 43512,
+      "sha": "3e1babae9537b45e7109933c20a594386a642afb10c12c8a01fee4a4b7b48d67"
+    },
+    "blackthink-audit/ram72/night/g4-h40-depth-stability-20261230/freeze/source-full-paths.hex": {
+      "exact_keys": 17529,
+      "new_vs_base": 17220,
+      "sha": "5a3cba5547b8e4f6b1b1960a17b39c49a5ade28e580492f741e905350b314451"
+    },
+    "blackthink-audit/ram72/night/g4-h40-warm-replay-20261230/audit/combined-depth-and-warm-eval-only-orbits.hex": {
+      "exact_keys": 47299,
+      "new_vs_base": 46984,
+      "sha": "56d0265687e8ac771288b3072bc4f21eac3d973f17a0ac69d0a02c168312a61f"
+    }
+  },
+  "status": "ADDITIONAL_KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING",
+  "v1_v2": {
+    "v1": {
+      "cells": {
+        "ram-g4-v1-20261230-QUARANTINE-train-n10000-end.btd": {
+          "0": 869813,
+          "1": 3,
+          "8": 84
+        },
+        "ram-g4-v1-20261230-QUARANTINE-train-n10000-mid.btd": {
+          "0": 1438775,
+          "8": 1
+        },
+        "ram-g4-v1-20261230-QUARANTINE-train-n20000-end.btd": {
+          "0": 480313,
+          "1": 1,
+          "4": 2,
+          "8": 26
+        },
+        "ram-g4-v1-20261230-QUARANTINE-train-n20000-mid.btd": {
+          "0": 838908,
+          "4": 1,
+          "8": 2
+        },
+        "ram-g4-v1-20261230-QUARANTINE-val-n10000-end.btd": {
+          "0": 9445
+        },
+        "ram-g4-v1-20261230-QUARANTINE-val-n10000-mid.btd": {
+          "0": 14704
+        },
+        "ram-g4-v1-20261230-QUARANTINE-val-n20000-end.btd": {
+          "0": 5945
+        },
+        "ram-g4-v1-20261230-QUARANTINE-val-n20000-mid.btd": {
+          "0": 9394
+        }
+      },
+      "exclusive_mask_counts": {
+        "0": 3667297,
+        "1": 4,
+        "4": 3,
+        "8": 113
+      },
+      "original_snapshot": 3667417,
+      "remaining": 3667297
+    },
+    "v2": {
+      "cells": {
+        "ram-g4-v2-20261230-QUARANTINE-train-n10000-end.btd": {
+          "0": 210590,
+          "3": 151,
+          "8": 22,
+          "24": 353
+        },
+        "ram-g4-v2-20261230-QUARANTINE-train-n10000-mid.btd": {
+          "0": 346114,
+          "3": 186,
+          "8": 1,
+          "24": 1807
+        },
+        "ram-g4-v2-20261230-QUARANTINE-train-n20000-end.btd": {
+          "0": 114191,
+          "1": 1,
+          "3": 168,
+          "4": 2,
+          "8": 9,
+          "24": 732
+        },
+        "ram-g4-v2-20261230-QUARANTINE-train-n20000-mid.btd": {
+          "0": 193540,
+          "3": 106,
+          "24": 2009
+        },
+        "ram-g4-v2-20261230-QUARANTINE-val-n10000-end.btd": {
+          "0": 2361,
+          "8": 2
+        },
+        "ram-g4-v2-20261230-QUARANTINE-val-n10000-mid.btd": {
+          "0": 3636
+        },
+        "ram-g4-v2-20261230-QUARANTINE-val-n20000-end.btd": {
+          "0": 1513
+        },
+        "ram-g4-v2-20261230-QUARANTINE-val-n20000-mid.btd": {
+          "0": 1625
+        }
+      },
+      "exclusive_mask_counts": {
+        "0": 873570,
+        "1": 1,
+        "3": 611,
+        "4": 2,
+        "8": 34,
+        "24": 4901
+      },
+      "original_snapshot": 879119,
+      "remaining": 873570
+    }
+  },
+  "audit_script_commit": "be1a2a6619fffa6ac0922944499b6a9307bddf58",
+  "execution": "Actual read-only full immutable snapshot scan EXIT0, CPU4-5, every packed row checked via two independent canonical algorithms; all source files matched manifest SHA; no live DB/controller/gate modifications. No new union file written.",
+  "delivery": "Root materializes delta-only via pinned audit script, OUT --delta-only; 723968-byte raw delta and original whole GID text. Apply prior 3268 +18 GIDs and generated 736, then this 90496 +128 GIDs. Known-scope only; incomplete historical holdout; no training.",
+  "additional_since_both_smokes": {
+    "v1": 113,
+    "v2": 4935,
+    "combined": 5048
+  },
+  "mask_additional_summary": {
+    "digest_only": 147,
+    "digest_and_whole_gid": 4901,
+    "whole_gid_only": 0
+  }
+}

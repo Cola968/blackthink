@@ -1,0 +1,73 @@
+{
+  "all_attempt_native_nodes": {
+    "10000": 27008971709,
+    "20000": 30654108159
+  },
+  "counts_by_budget": {
+    "10000": {
+      "abs_cp_ge1000": 55831,
+      "abs_cp_lt100": 206873,
+      "draw": 324067,
+      "end": 326773,
+      "mid": 510241,
+      "rows": 837014,
+      "score_result_opposite_ge300": 1132,
+      "stm_loss": 258348,
+      "stm_win": 254599,
+      "train": 828004,
+      "val": 9010,
+      "white_stm": 420291
+    },
+    "20000": {
+      "abs_cp_ge1000": 29486,
+      "abs_cp_lt100": 119774,
+      "draw": 187519,
+      "end": 181556,
+      "mid": 294645,
+      "rows": 476201,
+      "score_result_opposite_ge300": 419,
+      "stm_loss": 145408,
+      "stm_win": 143274,
+      "train": 470846,
+      "val": 5355,
+      "white_stm": 239105
+    }
+  },
+  "global_dedup_rejected": 62337,
+  "known_protected_rejected": {
+    "10000": 47867,
+    "20000": 30248
+  },
+  "limitation": "WDL is actual terminal outcome from STM, score-result contradiction is an audit proxy, not a bad-label rate; wall occupancy is not guaranteed CPU time. All verified output only; no full holdout release.",
+  "receipts": {
+    "runs/scout-verified/verified.json": "3db1f7abebe899515e1c6d98198c9b38011c5176182e58cf281ae47124abefa9",
+    "runs/wave-000/verified/verified.json": "3304b84fc7dd329034ac62d48d0fea0c54d83ab7c93d48d6c381abf33fc2f7c9",
+    "runs/wave-001/verified/verified.json": "7d345b3f9b1ae51dc3d42e0d9e48bcff740d5816a7cb3cff144a624bb5865617",
+    "runs/wave-002/verified/verified.json": "8854ac0b041d0b742fbc80d07c67e18e3e5efa6c8943b83498dd8d3089557a09",
+    "runs/wave-003/verified/verified.json": "0ee9cb578ba28bc7563162ec209ce7c5417ad1192c37c59103c7f9a3dd256429",
+    "runs/wave-004/verified/verified.json": "b6f41637e1c32c7af650bfc4609cb2717b77fc2fb0f43ba88a226b8542901477",
+    "runs/wave-005/verified/verified.json": "b6b2167a243716bbaf83babb551ecb5bfbd7d0147d055555736a0991e7a3cfe0",
+    "runs/wave-006/verified/verified.json": "0c161ef6f903bebe5d3a8503b47b4a80d01e9661c7ed7635aae52513250fe6dd",
+    "runs/wave-007/verified/verified.json": "b99d34b0627d52844dc49eac5d8bcba5b79211204f93c6d7fdf14c58a39bdc4c",
+    "runs/wave-100/verified/verified.json": "1c83afc23501b9ce612a85b5c119ffedea0931285aa531c64b7af5581b8903ba",
+    "runs/wave-101/verified/verified.json": "827fba3486ac94da165a7ed09cf7a9ddbc2239c491a99bcefaca8d0c00a72531",
+    "runs/wave-102/verified/verified.json": "02d73ab9da5b7553a5bd63a983c2bd10e5b69ee59d9fb822f2ecc731dee1fad3",
+    "runs/wave-103/verified/verified.json": "970e8bf5e811e221b6bcbb8d4da1ed02b468cdd28ffd59254b66cb52ed0151ec",
+    "runs/wave-105/verified/verified.json": "e7426e82fdbb6a342fa911538ca7d44de6f08b864f2e9ab7e4dd1d4065c93df3",
+    "runs/wave-106/verified/verified.json": "84ebcc321967a10d0b38332b64a498639a45f8bcbdcd857d7a57ac1bfb8353c8",
+    "runs/wave-108/verified/verified.json": "ddd02aeaf1efc507bb0855c937793bcbd6f3a69b80df9fca0760ab54bbee33d6",
+    "runs/wave-109/verified/verified.json": "6cfceb9db50eaa63bbd190c0ca2d4f87b3de8eb584ce1db09c2a07b615ca38cb",
+    "runs/wave-110/verified/verified.json": "bafcae680dd01d5a1ac11108e185c1a8d2549ca577108518a1d09bac2aaa3e32",
+    "runs/wave-111/verified/verified.json": "45c9d1390c78a3447e53572927f47439ba44bef667b136686921aa0007babbae"
+  },
+  "status": "VERIFIED_SHARD_SNAPSHOT_QUARANTINE_ONLY",
+  "sum_worker_wall_seconds": {
+    "10000": 31080.667594749983,
+    "20000": 31080.921617280997
+  },
+  "terminal_games": {
+    "10000": 20521,
+    "20000": 11406
+  },
+  "total_rows": 1313215
+}

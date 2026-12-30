@@ -16,3 +16,19 @@ Private existing draft assets documented in #57 comment 8201742591: optimizer st
 3. Secure new diagnostic trajectories, union calibration+known historical exclusions, recheck all quarantine after production. If provenance of any protected category remains unavailable, do not release or train. Owner may choose explicitly prospective research protocol only if all applicable gates actually pass; no blanket waiver.
 
 Read-only audit, €0.
+
+## Actual exact known-scope removal census (original snapshot)
+CPU8, read-only, SHA256 and length checked every original verified BTD shard up to wave 151. Parsed 2,744,065 <Q16shBBI records. Expanded 3,006 canonical exclusions (combined diagnostic and calibration, SHA256 a125b19f3d5e9984db433399ec08a95c8ddaa9cd00cce366d7459ea43c9bba46) to their four raw board-key symmetry representatives, comparing every row's occupancy+pieces+STM bytes. All 3,006 exact orbits hit once, 900 distinct game IDs affected. Prospective remainder 2,741,059 known-scope only; no file/DB writes or training.
+
+| Partition | Input | Exclude | Remaining |
+|---|---:|---:|---:|
+| Train 10k end | 670639 | 1793 | 668846 |
+| Train 10k mid | 1062361 | 80 | 1062281 |
+| Val 10k end | 6811 | 31 | 6780 |
+| Val 10k mid | 10736 | 0 | 10736 |
+| Train 20k end | 367892 | 1047 | 366845 |
+| Train 20k mid | 614307 | 43 | 614264 |
+| Val 20k end | 4126 | 12 | 4114 |
+| Val 20k mid | 7193 | 0 | 7193 |
+
+10k total exclusions 1,904; 20k exclusions 1,102. Existing immutable snapshot is unchanged; future actual filtered copies require stable full holdout manifest and postproduction union. The census alone does not close missing historical coverage.

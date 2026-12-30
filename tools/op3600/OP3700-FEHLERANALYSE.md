@@ -1,0 +1,26 @@
+# Fehleranalyse der jüngsten Niederlagen (Auftrag vom 30.12., 20:45)
+Regeln festgelegt am 30.12. rund 20:55, vor den Ergebnissen. Nur eigene Suchen; Bewertungen fremder Engines werden nicht gelesen. Die frühere Diagnose (diag.py) nutzte Stockfish 17 als Schiedsrichter und zählt hier nicht als Beleg.
+
+**Material:** 1.200 Partien thr12 gegen sechs fremde Engines (30.12.), 327 verloren; dazu gleich viele nicht verlorene als Vergleich. Eröffnungen fest geteilt: `dev` (Ursachensuche, 137 Niederlagen) und `test` (190 Niederlagen, ungelesen, bis eine Gegenmaßnahme feststeht). Diese Stellungen gehen nie in ein Training.
+**Stufe 1** (läuft, 2 Prozesse auf Kern 0, bis 21:56): jede Stellung, 100.000 Knoten, Verlauf der Bewertung.
+**Stufe 2** (31.12. ab 09:20, 14 Prozesse, geschätzt 15-20 Minuten, parked/000-loss37-s2.json): je Niederlage die zwei Züge mit dem größten Abfall plus Kontrollzüge: 25.000 bis 3,2 Mio. Knoten, weniger Reduktion, weniger Aussortieren, wirkungslose Änderung (Placebo) und drei tiefe Vergleichssuchen (thr12 normal, thr12 mit weniger Reduktion, G3).
+
+| Klasse | Zuordnung |
+|---|---|
+| unklar | die drei tiefen Suchen sind sich über den Zug nicht einig (gespielter Zug nicht in allen dreien um mindestens 0,05 Erwartungspunkte schlechter) |
+| nicht wiederholbar | Fehler bestätigt, aber die normale Suche findet bei Partieknoten jetzt einen guten Zug |
+| zu starke Reduktion | nur mit weniger Reduktion gefunden, nicht mit Placebo |
+| Suchfehler (Aussortieren) | nur mit weniger Aussortieren gefunden, nicht mit Placebo |
+| Horizont | erst mit 4- bis 32-facher Knotenzahl gefunden |
+| Bewertungsfehler | alle Knotenzahlen spielen den Zug und die Bewertung fällt danach über mehrere Züge ohne einzelnen bestätigten Fehler; oder tiefe und flache Suche spielen gleich, liegen aber weit auseinander |
+| Verwertung | mindestens vier eigene Züge in Folge deutlich im Vorteil und trotzdem nicht gewonnen (auch Remis) |
+
+Die Quoten von Reduktion und Aussortieren zählen nur im Vergleich mit Placebo und mit den Kontrollzügen. Ein Grenzfall der Methode: Glaubt das Netz auch tief an eine falsche Bewertung, sehen es alle eigenen Suchen gleich falsch. Der spätere Partieverlauf ist dafür der einzige unabhängige Hinweis.
+**Rangfolge:** Häufigkeit x verlorene Erwartungspunkte je Partie x Anteil, der sich in der Gegenprobe beheben lässt, geteilt durch Aufwand.
+**Gegenmaßnahmen:** je Klasse höchstens eine auf einmal; erst feste Knotenzahl auf `test`, dann SPRT gegen die unveränderte Engine, dann 20+0,2. Annahme nur durch Partien.
+
+## Unsicherheitskopf in den Reduktionen
+**Fund (30.12. 20:48):** Kommt die Bewertung aus der Hashtabelle, setzte die Suche den Medianwert 49 ein. Nur 22,8 % der Knoten ab Tiefe 2 hatten einen eigenen Wert. Neuer Schalter `UncDepth` (Standard 0): ab dieser Tiefe wird der Kopf auch bei Tabellentreffern gefragt. Mit `UncDepth=4`: 57,3 %, mittlere Unsicherheit 59,6 statt 52,3. Ausgeschaltet gleiche Knotenzahl (229.695), alte Einstellung ebenfalls (211.174).
+**Test:** 0106136, `UncLmr=6 UncDepth=4` gegen aus, G3-Netz, 5+0,05, SPRT 0..5, höchstens 2.000 Partien, heute Abend. Der alte Test 010616 ist durch ihn ersetzt.
+**Falls positiv:** Gegenprobe mit gleich viel weniger Reduktion ohne Kopf (LmrBase 773 -> 709), damit nicht nur die mittlere Änderung wirkt; danach Kopf für thr12 (die Engine kann ihn bisher nur ohne Angriffseingaben) und 20+0,2.
+**Falls negativ:** Kopf nur in den Aussortiergrenzen (UncMrg, 010615), sonst beenden.

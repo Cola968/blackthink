@@ -148,6 +148,10 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
       if (!std::isfinite(d.kz[i]) || std::abs(d.kz[i]) > 2.0f) return fail("BTK1 invalid aux weight");
       d.kz_active |= d.kz[i] != 0.0f;
     }
+    // Research-only diagnostic: force feature extraction and L1 row additions
+    // for an all-zero BTK1 payload without changing its weights or evaluation.
+    const char* force = std::getenv("BT_KZ_FORCE_ZERO_DIAGNOSTIC");
+    if (force && std::strcmp(force, "1") == 0) d.kz_active = true;
   }
   return net;
 }

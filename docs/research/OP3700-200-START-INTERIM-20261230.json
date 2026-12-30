@@ -1,0 +1,47 @@
+{
+  "eval_keys": 6890,
+  "eval_keys_sha": "9364bcd9ee827220d2579b2faad77c66dea60330c4c6521488d2478b52a66f82",
+  "games": 104,
+  "lane_sha": {
+    "0": "25221048cd12b0a343674307cc24bc5ddc11fd0c3ef750e0e9c3cf64e454ca52",
+    "1": "b778f200e5322e85f26c74395a55bb191c356f5695818029052c739bbac4307a"
+  },
+  "legal_plies": 7722,
+  "manifest_sha": "1840aa5f772419d1e5f902629087702e7c0b140b4b1c44f3f56ec9dabc2195ee",
+  "pairs": {
+    "KBN-K:10000": {
+      "delta_pp": 84.61538461538461,
+      "nodes_base": 37683814,
+      "nodes_guide": 22725657,
+      "paired_ci_pp": [
+        69.23076923076923,
+        96.15384615384616
+      ],
+      "pairs": 26,
+      "seconds_base": 38.154799509859004,
+      "seconds_guide": 24.556075443979353,
+      "unresolved_base": 0,
+      "unresolved_guide": 0,
+      "wins_base": 1,
+      "wins_guide": 23
+    },
+    "KBN-K:20000": {
+      "delta_pp": 69.23076923076923,
+      "nodes_base": 43801399,
+      "nodes_guide": 26355568,
+      "paired_ci_pp": [
+        50.0,
+        84.61538461538461
+      ],
+      "pairs": 26,
+      "seconds_base": 44.65685255600329,
+      "seconds_guide": 26.080080713956704,
+      "unresolved_base": 0,
+      "unresolved_guide": 0,
+      "wins_base": 7,
+      "wins_guide": 25
+    }
+  },
+  "scope": "EVAL_ONLY; never training",
+  "status": "PARTIAL"
+}

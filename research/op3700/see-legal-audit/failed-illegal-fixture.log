@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/AG03-SEE-AUDIT-20261230/run.py", line 39, in <module>
+    assert b.is_valid() and m in b.legal_moves,(k,b.fen(),m.uci(),b.status())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('king_pinned_guard', '4r3/8/8/8/5k2/6p1/4N2P/4K3 w - - 0 1', 'h2g3', <Status.OPPOSITE_CHECK: 1024>)

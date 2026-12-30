@@ -1,0 +1,16 @@
+# G3 root runner-up Stage A — PARKED, no implementation of ordering
+2026-12-30 12:04 UTC; isolated CPU8 lease, compiled only observer. Terminal exit 0. No Stage B, no games, no training or main/champion changes.
+
+## Pins
+- G3 base 3c6515c83edc29e3c236db09362b1cdc30e7779f; original search blob 882d24e2dc474eb5ffd2c96347e980d274db6304.
+- Observer source Git 20713f82b4023a3c926172d4825849f06aa5b0ce; search.cpp SHA256 95c5e721dd9f3819d3ce563c1a980eeb56372e17e5115760bafab752574337d9, search.hpp 72e1925fb8a1ab362f186d93cc6d0ce129efd9d9dc867a869f84230c28e8d507. Existing local UCI telemetry source SHA256 9b7fc61d71bdfd66d890c9ac7463e8c8e205c0947b5e6c80c2bbee6b08a7f53a, original unmodified G3 source except prior RAM72 observer. Build `timeout 90s taskset -c 8 g++ -std=c++20 -O3 -DNDEBUG -march=x86-64-v3 -pthread src/{main,uci,search,position,movegen,eval,evaluator,nnue,see,sha256,tt}.cpp -o engine`; build log empty. Candidate binary SHA256 55d7d6966a1dd879c48f2022e5b2d0dea5eca3c7ce6e6087803007994d69fdb9.
+- Original observer engine 2a63e3cdfc93e14c37e68a21bd3328d102b616c0f74df2a50b4e175c8ca1f7aa; exact H768 net 73fa6381fed503740bc7f339bf1f5035beb2288d1254c17d32dc6b3041a1cce1.
+- Frozen panel SHA256 6a24f025a2fa4086a71e0c4cf4858157bad81903b2fff068a72a23ad4c51ff7f. Exact runner SHA256 6f6e9d65dd29b7a9f6f2a947c1cdb3ea8919484c59edc28998b8845d697d0510. Root CPU8 lease; runner verified affinity {8}; timeout -k 3s 100s. 48 actual positions, each three fresh independent processes original/default OFF/diagnostic enabled, no ON ordering. Fixed100k each, 14.4M total (4.8M observer). All legal full-PV replay, all 48 original/OFF/diagnostic deterministic score, depth, nodes, completed and partial PV, bestmove exact. No timing comparison.
+
+## Outcome
+Numerical prereg Stage A activation passed: 48/48 positions (16 loss, 16 control, 16 tactical control), 103 eligible completed iterations, 46 positions accepted simulated advance >=2. But 95/103 eligible iterations from depth1/2 (47/48); only 8 deeper: d6=1,d12=2,d14=1,d15=2,d16=2. Accepted simulated advance>=2 events: d2=46,d3=28,d7=1. Total 1739 attempted root passes logged, including fail/stop. The shallow bias is consistent with the existing AlphaDec depth reduction and strict full-requested-depth last child requirement; no evidence of useful deep move ordering, no claim of causal effect on playing strength. Root decided to park, not implement ordering or run Stage B. No further test, no Elo, no acceptance of code to main.
+
+## Evidence integrity
+- Full raw JSONL SHA256 fe4be6c0d8e4971335bef82579b07d76a230118f20b74b7f3fabb50fd09bb63e. Reconstruct gzip from archive parts 00..11 in numeric order, byte-concatenate ASCII, base64 decode: gzip SHA256 fbf3c0d3e18538dac12a45672b9a407fc767f8557c4d59e818010ad6313d2603. Decompress and verify raw SHA. All 12 parts byte-identical private GitHub connector readback.
+- result.json SHA256 da2267f7338663e7f8128aee92a4699ed6a02d8ca00111baf9dc13a553d09670; run.log c573b50edcfac0a45473c2d22399dabb72e410ccd4c002d7680fa44d468c798c.
+- 3358 distinct canonical mirrored EVAL_ONLY root/PV keys, SHA256 c964d703461bc4a4bb17822051bd3f5bb682f6b61a40de2609812bf463b4d58f; stable cloud copy provided to root's exclusion process, never training. These keys are measured protected search trajectories, not independent data or labels.

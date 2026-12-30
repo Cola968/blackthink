@@ -1,6 +1,6 @@
 # Blackthink
 
-Blackthink is a chess engine research project designed to explore hybrid CPU/GPU search on consumer hardware.
+Blackthink is a chess engine research projecton my computer 
 
 **Status:** V0.5.9 
 
@@ -11,6 +11,6 @@ Blackthink is a chess engine research project designed to explore hybrid CPU/GPU
 - Efficient NNUE evaluation and CPU parallelism.
 - Experimental asynchronous GPU policy inference, enabled only after controlled A/B testing.
 
-Target development hardware: Ryzen 7 5700X, RTX 4070 (12 GB), 32 GB RAM. The long-term research ambition is competitive play at the highest engine level; it is not a performance guarantee.
+hardware: Ryzen 7 5700X, RTX 4070 (12 GB), 32 GB RAM.
 
 See [roadmap](docs/ROADMAP.md) and [contribution instructions](AGENTS.md).

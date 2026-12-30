@@ -1,0 +1,1 @@
+{'attempts': 158, 'selected': 100, 'counts': {'material': 4, 'selected': 100, 'failed_prior_path_hit_from_ply2': 54}, 'prefix_keys': 2354, 'keys_sha': '6d394eef698471b1b0398ccbd40a0a52dbfe2b66f9cc8206efb74190f0b25f79', 'gate': True, 'manifest_sha': 'e084aa7428daed0d6cfa0686e901f0c51af1e0560e4ee7b6e2da2eaaf7b593c2'}

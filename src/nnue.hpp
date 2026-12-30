@@ -36,7 +36,7 @@ constexpr std::uint32_t FILE_VERSION_2 = 2, ARCH_ID_2 = 2, FEATURE_SET_2 = 2;
 constexpr std::uint32_t FEATURE_SET_3 = 3;  // BT-A3 (N7-A): like BT-A2 (same file size) but with horizontal king mirroring: king on files e-h => board mirrored, buckets = 4 rank pairs x 2 file pairs (a-b | c-d)  // BT-A2: king buckets; header flags = output-bucket scheme
 enum BucketScheme : std::uint32_t { BUCKETS_PIECE_COUNT = 0, BUCKETS_NON_PAWN_MATERIAL = 1 };
 constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES) { return (std::size_t(2) * features + 34) * hidden + 32; }
-constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB);
+constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB) + 128 * MAX_HIDDEN + 65536;  // deep and MOB1 payloads
 
 struct FreeDeleter {
   void operator()(void* p) const {
@@ -55,6 +55,8 @@ template <class T> AlignedPtr<T> aligned_array(std::size_t n);  // 64-byte align
 constexpr int A4_L1 = 16, A4_L2 = 32;
 struct Deep {
   AlignedPtr<std::int8_t> w1;  // [bucket][H / 4][16][4]
+  AlignedPtr<float> mob;  // MOB1: [8][54][16], late L1 additive auxiliary weights
+  bool mob_active = false;  // skip all-zero auxiliary rows, exactly the BTN4 path
   AlignedPtr<float> b1, w2, b2, w3, b3;  // [bucket][16], [bucket][32 inputs][32], [bucket][32], [bucket][32], [bucket]
 };
 
@@ -88,7 +90,7 @@ int feature_index_kb(int perspective, int piece, int sq, KingState ks);
 int output_bucket(const Position& pos, std::uint32_t scheme = BUCKETS_PIECE_COUNT);
 // Active feature indices of `pos` for `perspective` (ascending piece order of the board scan); returns the count.
 int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false, bool mirrored = false);
-// Adds (sign > 0) or subtracts the feature rows of `features` to/from `acc` (wrapping int16, order independent).
+// Adds (sign > 0) or subtracts the feature rows of `features` to/from `acc` (wrapmobg int16, order independent).
 void add_rows(const Network&, std::int16_t* acc, const int* features, int n, bool subtract);
 
 struct FeatureDelta {
@@ -109,7 +111,7 @@ void set_simd_enabled(bool on);   // tests/benchmarks; default: enabled when sup
 bool simd_enabled();
 void refresh(const Network&, std::int16_t* acc, const int* features, int n);
 void update(const Network&, std::int16_t* child, const std::int16_t* parent, const FeatureDelta&);
-int evaluate(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket);
+int evaluate(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket, const int* mob_ids = nullptr);
 
 // Serialises a network (used by tests and by the C++ side of the format cross-check).
 std::vector<std::uint8_t> serialise(const Network&);

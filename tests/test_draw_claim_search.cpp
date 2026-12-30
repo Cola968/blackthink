@@ -11,7 +11,9 @@ SearchResult probe(Search& s,const char* fen,const char* move,int mode){
 }
 int main(){
  Search s(1);
- const char* losing="7k/8/8/8/8/8/R7/K7 b - - 99 1";
+ const char* no_zero="7k/8/8/8/8/8/R7/K7 b - - 99 1";
+ ck(probe(s,no_zero,"h8g8",1).score==0,"winning rook cannot avoid opponent next claim without zeroing");
+ const char* losing="7k/8/8/8/8/8/R3P3/K7 b - - 99 1";
  auto legacy=probe(s,losing,"h8g8",0),optional=probe(s,losing,"h8g8",1);
  ck(legacy.score==0 && optional.score<0,"winning opponent may decline 50 claim; no false automatic draw");
  const char* winning="7k/8/8/8/8/8/R7/K7 w - - 99 1";

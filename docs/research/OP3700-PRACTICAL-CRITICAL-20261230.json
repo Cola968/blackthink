@@ -1,0 +1,20 @@
+{
+  "alternatives": 112,
+  "critical_game_events": 8,
+  "keys_count": 56,
+  "keys_sha": "281fba67b4654cb8fae9e2378fab74bb087192465e5b510e877f56b435fb13cd",
+  "raw_sha": "a85dfb4a449c9b1192a81e1608350b4ae553454a10a983b5e31e21ab9d830e4f",
+  "scope": "EVAL_ONLY",
+  "summary": {
+    "any_bad_static_ge_best_safe": 8,
+    "cold_100000_preserve": 2,
+    "cold_10000_preserve": 1,
+    "cold_200000_preserve": 5,
+    "cold_20000_preserve": 1,
+    "cold_40000_preserve": 1,
+    "safe_static_strictly_preferred": 0,
+    "source_move_static_ge_best_safe": 6
+  },
+  "unique_root_orbits": 4,
+  "warning": "Repeated events across budgets may share roots. Raw child static ranking not minimax value. Cold engine history differs; do not infer direct causal proof. Syzygy evaluation only."
+}

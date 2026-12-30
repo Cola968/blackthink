@@ -169,3 +169,4 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 30.12. 21:40 night job 910 now bt_gen10 with GEN_TREE=12 (search-tree positions, files train-t-*, about 9 % of the rows, wdl byte invalid); arm E in G4-G5-PLAN.md. Next for G5: pawn pairs as inputs of the main net, move-based attack updates (speed first).
 - 30.12. 21:50 owner's three objections built into the plan: gross-error rates (label_tail.py, repeat on night data), arm E equal rows/steps/two seeds, verify_pack.py must report 0 protected rows before any training (generator output holds 1-2.5 % rows of tiers A-F).
 - 30.12. 21:53 night job 910 = bt_gen11 (search positions with own cleared tables, fifty-move counter 0).
+- 30.12. 21:57 teacher experiment A-D planned with a cheap label stage first (G4-G5-PLAN.md); 31.12. after loss stage 2.

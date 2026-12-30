@@ -1,0 +1,79 @@
+{
+  "eval_keys": 44801,
+  "eval_keys_sha": "e5b52163514ef74a8d074299967d6a969254bb8a28b134a5dc4f9252fb1d84ac",
+  "games": 960,
+  "lane_sha": {
+    "0": "65ac953709c5080aceac8b603e872ceb82e59fd4c02849724fe172f89655ff2a",
+    "1": "26bc2cb7213eb8cc1dfc99d37095dc088d95de22250d36949d8cb36a5d586aec"
+  },
+  "legal_plies": 62922,
+  "manifest_sha": "1840aa5f772419d1e5f902629087702e7c0b140b4b1c44f3f56ec9dabc2195ee",
+  "pairs": {
+    "KBB-K:10000": {
+      "delta_pp": 40.0,
+      "nodes_base": 41155426,
+      "nodes_guide": 25472184,
+      "paired_ci_pp": [
+        25.0,
+        55.00000000000001
+      ],
+      "pairs": 40,
+      "seconds_base": 40.47980834812188,
+      "seconds_guide": 28.05470685792534,
+      "unresolved_base": 0,
+      "unresolved_guide": 0,
+      "wins_base": 23,
+      "wins_guide": 39
+    },
+    "KBB-K:20000": {
+      "delta_pp": 20.0,
+      "nodes_base": 40548922,
+      "nodes_guide": 24382044,
+      "paired_ci_pp": [
+        7.5,
+        32.5
+      ],
+      "pairs": 40,
+      "seconds_base": 38.37099409519578,
+      "seconds_guide": 22.566525046815514,
+      "unresolved_base": 0,
+      "unresolved_guide": 0,
+      "wins_base": 32,
+      "wins_guide": 40
+    },
+    "KBN-K:10000": {
+      "delta_pp": 73.0,
+      "nodes_base": 271102854,
+      "nodes_guide": 154020131,
+      "paired_ci_pp": [
+        66.5,
+        79.5
+      ],
+      "pairs": 200,
+      "seconds_base": 311.38974029851306,
+      "seconds_guide": 188.96364044104848,
+      "unresolved_base": 0,
+      "unresolved_guide": 0,
+      "wins_base": 33,
+      "wins_guide": 179
+    },
+    "KBN-K:20000": {
+      "delta_pp": 61.5,
+      "nodes_base": 325027234,
+      "nodes_guide": 174147187,
+      "paired_ci_pp": [
+        54.50000000000001,
+        68.5
+      ],
+      "pairs": 200,
+      "seconds_base": 354.27970505025587,
+      "seconds_guide": 192.79814540301595,
+      "unresolved_base": 0,
+      "unresolved_guide": 0,
+      "wins_base": 68,
+      "wins_guide": 191
+    }
+  },
+  "scope": "EVAL_ONLY; never training",
+  "status": "COMPLETE"
+}

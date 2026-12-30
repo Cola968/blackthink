@@ -33,7 +33,9 @@ def uci(binary,clock_net,verify=False,depth=5):
               '8/5p2/5k2/3P4/8/8/8/K7 w - - 0 1',
               '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2',
               '4k3/P7/8/8/8/8/8/4K3 w - - 0 1',
-              'r3k2r/pp3ppp/8/8/3P4/8/PP3PPP/R3K2R w KQkq - 0 1',\n              '8/7k/8/8/8/2BNQ3/8/K7 w - - 0 1',\n              '8/7k/8/8/8/3NN3/1RR5/K7 w - - 0 1']
+              'r3k2r/pp3ppp/8/8/3P4/8/PP3PPP/R3K2R w KQkq - 0 1',
+              '8/7k/8/8/8/2BNQ3/8/K7 w - - 0 1',
+              '8/7k/8/8/8/3NN3/1RR5/K7 w - - 0 1']
         import chess
         assert all(chess.Board(fen).is_valid() for fen in fens)
         results=[]

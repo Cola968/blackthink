@@ -163,6 +163,7 @@ class MovePicker {
     }
   }
   bool skip_quiets = false;
+  bool returned_quiet() const { return stage_ == QUIETS; }
   int legal_evasions() const { return list_.n; }
 
   Move next() {
@@ -547,6 +548,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     Undo u;
     make(ss, m, u);
     int new_depth = depth - 1 + ext, s = 0;
+    int runner_called_depth = -999;
     if (depth >= 2 && moves > 1 + root) {
       if (ss->tt_pv) r -= params.LmrTtPv;
       if (PV) r -= params.LmrPv;
@@ -560,22 +562,32 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       r -= hist * 1024 / (tactical ? params.LmrCaptHist : params.LmrHist);
       const int d = std::clamp(new_depth - (r + 512) / 1024, 1, std::max(new_depth, 1) + (PV ? 1 : 0));
       ss->reduction = new_depth - d;
+      if (root && runner_active_) runner_called_depth = d;
       s = -search<false>(d, -alpha - 1, -alpha, ply + 1, true);
       ss->reduction = 0;
       if (s > alpha && d < new_depth && !stop) {
         new_depth += (s > best + params.LmrDeeper + 2 * new_depth) - (s < best + params.LmrShallower);
-        if (d < new_depth) s = -search<false>(new_depth, -alpha - 1, -alpha, ply + 1, !cutnode);
+        if (d < new_depth) {
+          if (root && runner_active_) runner_called_depth = new_depth;
+          s = -search<false>(new_depth, -alpha - 1, -alpha, ply + 1, !cutnode);
+        }
         if (!tactical && (s <= alpha || s >= beta)) update_cont(ss, pc, m.to(), s <= alpha ? -std::min(params.MalusMul * new_depth, params.MalusMax) : std::min(params.BonusMul * new_depth, params.BonusMax));
       }
     } else if (!PV || moves > 1) {
       ss->reduction = 0;
+      if (root && runner_active_) runner_called_depth = new_depth;
       s = -search<false>(new_depth, -alpha - 1, -alpha, ply + 1, !cutnode);
     }
     if (PV && (moves == 1 || s > alpha) && !stop) {
       ss->reduction = 0;
+      if (root && runner_active_) runner_called_depth = new_depth;
       s = -search<true>(new_depth, -beta, -alpha, ply + 1, false);
     }
     unmake(m, u);
+    if (root && runner_active_) {
+      const int rank = mp.returned_quiet() ? ++runner_rank_ : 0;
+      runner_rows_.push_back({m, rank, runner_called_depth, alpha, s, !stop});
+    }
     if (stop) return 0;
     if (root) root_nodes_[m.v & 4095] += nodes_ - before;
 
@@ -628,6 +640,33 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   return best;
 }
 
+// Stage A: all attempts logged, no ordering changes. Only complete full-nominal
+// in-window attempts replace the immutable previous-iteration evidence.
+void Search::runner_finish(int nominal, int requested, int a, int b, int score, const InfoFn& info) {
+  const bool completed = !stop, accepted = completed && requested == nominal && score > a && score < b;
+  const bool final_pass = completed && score > a && score < b;
+  // Stable tie-break from prior observed order, only if a strict weaker upper exists.
+  Move hint;
+  if (runner_prior_.size() >= 2 && runner_prior_[0].score > runner_prior_.back().score) hint = runner_prior_[0].move;
+  int simulated_advance = -1;
+  for (const auto& r : runner_rows_) if (r.move == hint && r.rank > 0) simulated_advance = r.rank - 1;
+  std::vector<RunnerRow> next;
+  if (accepted)
+    for (const auto& r : runner_rows_)
+      if (r.completed && r.rank > 0 && r.depth >= nominal - 1 && r.alpha == score && r.score <= r.alpha && !is_mate(r.score))
+        next.push_back(r);
+  std::stable_sort(next.begin(), next.end(), [](const RunnerRow& x, const RunnerRow& y) { return x.score > y.score; });
+  if (info) {
+    std::string line = "info string runner attempt " + std::to_string(nominal) + " " + std::to_string(requested) + " "
+       + std::to_string(a) + " " + std::to_string(b) + " " + std::to_string(score) + " " + std::to_string(completed) + " "
+       + std::to_string(accepted) + " " + std::to_string(next.size()) + " " + std::to_string(hint.v) + " " + std::to_string(simulated_advance);
+    info(line);
+    for (const auto& r : runner_rows_) info("info string runner move " + std::to_string(r.move.v) + " " + r.move.str() + " "
+      + std::to_string(r.rank) + " " + std::to_string(r.depth) + " " + std::to_string(r.alpha) + " " + std::to_string(r.score) + " " + std::to_string(r.completed));
+  }
+  if (final_pass) runner_prior_ = std::move(next);
+}
+
 // ------------------------------------------------------------------ iterative deepening
 SearchResult Search::run(const Position& pos, const std::vector<U64>& history, const Limits& limits, InfoFn info, bool clock_prepared) {
   if (!clock_prepared) prepare_clock(limits.ponder);
@@ -675,6 +714,9 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   int max_depth = std::clamp(limits.depth, 1, MAX_PLY - 1);
   if (limits.mate > 0) max_depth = std::min(max_depth, 2 * limits.mate + 1);
   root_pv_move_ = Move();
+  runner_active_ = params.RootRunnerDiag && !helper_id_ && limits.searchmoves.empty();
+  runner_prior_.clear();
+  runner_rows_.clear();
   first_iteration_done_ = false;
   std::fill(std::begin(root_nodes_), std::end(root_nodes_), std::uint64_t(0));
   int stable = 0, average = 0, previous = 0;
@@ -692,7 +734,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       beta = std::min(res.score + delta, VALUE_INF);
     }
     while (true) {
-      score = search<true>(std::max(1, depth - fail_high), alpha, beta, 0, false);
+      const int requested = std::max(1, depth - fail_high);
+      if (runner_active_) { runner_rows_.clear(); runner_rank_ = 0; }
+      score = search<true>(requested, alpha, beta, 0, false);
+      if (runner_active_) runner_finish(depth, requested, alpha, beta, score, info);
       if (stop) break;
       if (score <= alpha) {
         beta = (alpha + beta) / 2;

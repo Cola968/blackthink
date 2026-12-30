@@ -6,6 +6,7 @@ import argparse, hashlib, json, math, os, struct, sys, time
 from pathlib import Path
 import numpy as np, torch
 import torch.nn.functional as F
+import wdl_rule as R
 NF, KB, B, L1, L2, SCALE = 768, 8, 8, 16, 32, 400.0
 W1MAX = 63 / 64   # two u8*i8 pair sums then fit into int16 (faster inference)
 
@@ -37,6 +38,14 @@ NPM = torch.tensor([0, 3, 3, 5, 9, 0] * 2)
 SH = torch.arange(8)
 
 
+known = R.known   # validity mask of the game result
+
+
+def mix(sc, wdl, lam):
+    """training target: search score, mixed with the game result only where the result is known (wdl is NaN where it is not)"""
+    t = torch.sigmoid(sc / SCALE); return torch.where(torch.isnan(wdl), t, t * (1 - lam) + wdl * lam)
+
+
 def decode(r):
     """uint8 (N,32) -> flat feature lists of both sides with offsets, bucket, score, wdl. Same features as BT-A3."""
     d = r.device; N = len(r); bits = (r[:, :8].unsqueeze(-1) >> SH.to(d)) & 1; bits = bits.reshape(N, 64).bool()
@@ -49,11 +58,11 @@ def decode(r):
         return bk[row] * 768 + (col != p[row]).long() * 384 + typ * 64 + (sq ^ (56 * p[row]) ^ (7 * mir[row].long()))
     npm = torch.zeros(N, dtype=torch.long, device=d).index_add_(0, row, NPM.to(d)[code])
     sc = r[:, 24].long() | (r[:, 25].long() << 8); sc = torch.where(sc >= 32768, sc - 65536, sc)
-    return feats(stm), feats(1 - stm), off, (npm // 8).clamp(0, 7), sc.float(), r[:, 26].float() / 2
+    return feats(stm), feats(1 - stm), off, (npm // 8).clamp(0, 7), sc.float(), torch.where(known(r), R.points(r).float() / 2, float('nan'))
 
 
 def loss_of(net, r, lam, pw=2.0):
-    fs, fn, off, b, sc, wdl = decode(r); t = torch.sigmoid(sc / SCALE) * (1 - lam) + wdl * lam
+    fs, fn, off, b, sc, wdl = decode(r); t = mix(sc, wdl, lam)
     return ((torch.sigmoid(net(fs, fn, off, b)) - t).abs() ).abs().pow(pw).mean()
 
 
@@ -77,7 +86,7 @@ def main():
     ap = argparse.ArgumentParser(); a = ap.add_argument
     a('--pack', nargs='+', default=['pack-all']); a('--out', required=True); a('--hidden', type=int, default=768); a('--epochs', type=int, default=30); a('--batch', type=int, default=16384)
     a('--lr', type=float, default=1e-3); a('--final', type=float, default=0.005); a('--lam', type=float, default=0.0); a('--init'); a('--seed', type=int, default=1); a('--export-only'); a('--max-steps', type=int, default=0); a('--steps', type=int, default=0, help='total steps incl. learning rate schedule, for equal runs on packs of different size'); a('--reg', type=float, default=0.0); a('--pow', type=float, default=2.0); a('--val', nargs='+', help='validation folders (default: those of --pack)')
-    o = ap.parse_args(); dev = 'cuda'; out = Path(o.out); torch.backends.cuda.matmul.allow_tf32 = True
+    o = ap.parse_args(); R.require(o.lam); dev = 'cuda'; out = Path(o.out); torch.backends.cuda.matmul.allow_tf32 = True
     if o.export_only:
         c = torch.load(o.export_only, map_location='cpu', weights_only=True); n = Net(c['hidden']); n.load_state_dict(c['model']); export(n, out); return
     out.mkdir(parents=True, exist_ok=True); torch.set_num_threads(1)

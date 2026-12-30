@@ -20,12 +20,13 @@ for f in glob.glob(D+'/games-*.txt'):
         for r in rs.split():
             o,stm,sc,w=r.split(':'); k=(int(o,16),int(stm)); rec+=1
             if k not in pos or pos[k].is_check(): bad.append(('record',r)); continue
-            if int(w)!=(res if stm=='0' else 2-res): bad.append(('wdl view',r))
+            if int(w)==255: continue   # result unknown
+            if int(w)&3!=(res if stm=='0' else 2-res): bad.append(('wdl view',r))
 print('games',n,why,'records',rec,'PROBLEMS',len(bad),bad[:5])
 A=[]
 for f in sorted(glob.glob(D+'/train-*.btd')+glob.glob(D+'/val-*.btd')):
-    a=np.fromfile(f,dtype=np.uint8).reshape(-1,32); s=a[:,24:26].copy().view('<i2')[:,0].astype(int); pc=np.unpackbits(a[:,:8],axis=1).sum(1); w=a[:,26]
-    if len(a): print(Path(f).name,len(a),'|score|<100 %.2f >600 %.2f'%((abs(s)<100).mean(),(abs(s)>600).mean()),'pieces mean %.1f <=12 %.2f'%(pc.mean(),(pc<=12).mean()),'wdl',(np.bincount(w,minlength=3)/len(w)).round(2),'corr %.2f'%np.corrcoef(np.tanh(s/400),w)[0,1]); A.append(a)
+    a=np.fromfile(f,dtype=np.uint8).reshape(-1,32); s=a[:,24:26].copy().view('<i2')[:,0].astype(int); pc=np.unpackbits(a[:,:8],axis=1).sum(1); w=a[:,26].copy(); q=(w>2)&(w<=18)
+    if len(a): print(Path(f).name,len(a),'|score|<100 %.2f >600 %.2f'%((abs(s)<100).mean(),(abs(s)>600).mean()),'pieces mean %.1f <=12 %.2f'%(pc.mean(),(pc<=12).mean()),'result unknown %.3f adjudicated %.3f'%((w>18).mean(),q.mean()),*(('wdl',(np.bincount((w[w<=18]&3),minlength=3)/(w<=18).sum()).round(2),'corr %.2f'%np.corrcoef(np.tanh(s[w<=18]/400),(w[w<=18]&3))[0,1]) if (w<=18).sum()>9 else ())); A.append(a)
 a=np.concatenate(A)[::20]; k=np.concatenate([a[:,:24],a[:,27:28]],1); keys=[x.tobytes() for x in k]
 ex={bytes.fromhex(l.strip()) for l in open(Path(__file__).parent/'exclude-all.hex')}
 print('records',len(a),'unique',len(set(keys)),'IN HOLDOUT LIST',sum(x in ex for x in keys))

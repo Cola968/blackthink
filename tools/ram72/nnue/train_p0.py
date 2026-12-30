@@ -134,24 +134,36 @@ def synthetic(A):
     print('PASS synthetic P0 tensor parity, empty bags, zero-init base output bit equality, gradient finite')
 def gate_validate(gate_path,argv):
     # This gate must be created by root only after actual full holdout clearance + owner approval.
+    # This is an artifact integrity gate, not independent authority to fabricate a release.
+    def require(ok,message):
+        if not ok: raise RuntimeError(message)
     p=argparse.ArgumentParser(add_help=False)
     p.add_argument('--pack',nargs='+',required=True);p.add_argument('--out',required=True)
     p.add_argument('--init',required=True);p.add_argument('--steps',type=int,required=True)
-    p.add_argument('--lam',type=float,default=0.);a,_=p.parse_known_args(argv)
+    p.add_argument('--lam',type=float,default=0.);p.add_argument('--hidden',type=int,default=768)
+    a,_=p.parse_known_args(argv)
     g=json.loads(pathlib.Path(gate_path).read_text())
-    assert g['status']=='APPROVED_OWN_HOLDOUT_CLEARED' and g['own_labels_only'] is True and g['holdout_complete'] is True and g['owner_training_approved'] is True
-    assert a.lam==0 and a.steps>0 and sha(a.init)==EMA
+    require(g.get('status')=='APPROVED_OWN_HOLDOUT_CLEARED' and g.get('own_labels_only') is True and g.get('holdout_complete') is True and g.get('owner_training_approved') is True,'training not released')
+    receipt=g.get('holdout_receipt',{})
+    require(isinstance(receipt.get('path'),str) and isinstance(receipt.get('sha256'),str) and sha(receipt['path'])==receipt['sha256'],'missing/changed holdout receipt')
+    require(a.lam==0 and a.steps>0 and a.hidden==768 and sha(a.init)==EMA,'wrong H/EMA/steps/lambda')
     paths=[str(f.resolve()) for d in a.pack for kind in ('t*.btd','v*.btd') for f in sorted(pathlib.Path(d).glob(kind))]
-    assert paths and len(paths)==len(set(paths)) and set(paths)==set(g['files'])
-    assert any(pathlib.Path(f).name.startswith('t') for f in paths) and any(pathlib.Path(f).name.startswith('v') for f in paths)
-    for f in paths:assert pathlib.Path(f).stat().st_size>0 and pathlib.Path(f).stat().st_size%32==0 and sha(f)==g['files'][f]
-    assert not pathlib.Path(a.out).exists(),'fresh independent output only; no implicit resume'
+    require(paths and len(paths)==len(set(paths)) and set(paths)==set(g['files']),'data inventory mismatch')
+    require(any(pathlib.Path(f).name.startswith('t') for f in paths) and any(pathlib.Path(f).name.startswith('v') for f in paths),'missing train or validation')
+    for f in paths:require(pathlib.Path(f).stat().st_size>0 and pathlib.Path(f).stat().st_size%32==0 and sha(f)==g['files'][f],'bad source file '+f)
+    require(not pathlib.Path(a.out).exists(),'fresh independent output only; no implicit resume')
 def main():
     parser=argparse.ArgumentParser(add_help=False);parser.add_argument('--base',required=True);parser.add_argument('--arm',choices=('p0','control'),required=True)
     parser.add_argument('--selftest',action='store_true');parser.add_argument('--train-gate')
     o,args=parser.parse_known_args();A=load_base(pathlib.Path(o.base).resolve())
     if o.selftest:synthetic(A);return
-    if '--export-only' not in args:
+    # A true nonempty export-only invocation is read-only with respect to training.
+    # Reject duplicate/empty export flags, rather than accidentally entering base training.
+    export_flags=[i for i,x in enumerate(args) if x=='--export-only' or x.startswith('--export-only=')]
+    if export_flags:
+        if len(export_flags)!=1 or args[export_flags[0]]!='--export-only' or export_flags[0]+1>=len(args) or not args[export_flags[0]+1] or args[export_flags[0]+1].startswith('-'):
+            raise RuntimeError('invalid export-only invocation')
+    else:
         if not o.train_gate:raise RuntimeError('training gate missing; quarantine never train')
         gate_validate(o.train_gate,args)
     if o.arm=='p0':A.Net,A.loss_of,A.export=create_arm(A)

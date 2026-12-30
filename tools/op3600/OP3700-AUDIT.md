@@ -121,3 +121,8 @@ Einfache Fassung etwa ein Drittel des Tempos (206 gegen 642 Tsd. Knoten/s, untra
 - Verworfen: Vorladen von 1, 2 oder 6 Zeilenstücken (Summe jeweils teurer), verzweigungsfreie Differenzlisten (1.425 statt 870 Takte).
 - 25,9 Angriffe je Stellung (Mittelspielgruppe v02), über alle Gruppen 85 % Deckungen, 15 % Drohungen. Nur Drohungen 3,8; dazu Deckung eigener Figuren ohne Bauern und König 10,4. Training 0541 (nur Drohungen), 0542 (Drohungen und Figuren), 0543 (dasselbe mit Breite 192), 0540 (Breite 128). Die Engine überspringt Arten ohne Gewichte selbst.
 **Tempo unter Matchlast (0101, zwölf gleiche Prozesse, 4 Runden):** cmp-mix n10 557, n11 578; thr1 295 / 311; thr2 n11 239; thr3 n11 378 Tsd. Knoten/s. Speicherteilung genauer in 01021-share (einzeln, zwölffach, Matchgemisch).
+**Zeitmatches gegen cmp-mix, 5+0,05, je 800 Partien:** thr3 (384, engines/n11 auf beiden Seiten) +11,7 ± 13,8; **thr4 (192, engines/n13 auf beiden Seiten) +23,1 ± 13,9** (LOS 99,95 %).
+**Gemeinsamer Netzspeicher (01021):** kein messbarer Gewinn. Einzelprozess -2,7 ± 8,6 % / -5,0 ± 5,6 %, zwölf Prozesse -1,3 ± 4,7 % / -2,0 ± 5,3 %, Matchgemisch -1,3 ± 3,6 %. Die 4 bis 5 % aus 0101 sind damit nicht bestätigt (n10 und n11 unterschieden sich auch in anderem). Wird standardmäßig ausgeschaltet.
+**Tempo (Tsd. Knoten/s, ein Prozess / zwölf):** ohne Angriffe 940 / 619, thr3 653 / 409, thr4 686 / 448.
+**Validierung:** thr5 (H512, Breite 256) und thr9 (Breite 128) etwas schwächer als thr4; vollständige Liste in den Protokollen.
+**Neue Offensive:** siehe OP3700-EXPERIMENTE.md.

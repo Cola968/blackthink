@@ -1,0 +1,45 @@
+# Operation 3700: Versuchsliste (30.12.2026, 12:55)
+Rang nach erwartetem Gewinn je Rechenstunde. Erwartungen sind Schätzungen, keine Messwerte. **E** = eigener Ansatz, **B** = bekanntes Prinzip, eigene Umsetzung.
+Zustand: L läuft, W wartet in der Liste, G gebaut, O offen.
+
+| Nr | Versuch | Bereich | Art | Annahme / Abbruch | Zustand |
+|---|---|---|---|---|---|
+| 1 | Angriffsnetz mit Breite 192 gegen G3, dann langes Training | Netz | B, eigenes Schema | Match 5+0,05 und 20+0,2, dann extern | L |
+| 2 | **Bauern-König-Teilnetz mit Zwischenspeicher** (`train_pk.py`): eigenes kleines Netz, Ergebnis wird je Bauern-/Königsstellung gespeichert | Netz | E | Validierung mindestens 2 % besser als cmp-mix, sonst Ende; dann Engine | W (05401) |
+| 3 | **Unsicherheits-Ausgang** (`unc_head.py`): Netz schätzt seinen eigenen Fehler; Suchgrenzen passen sich an | Netz + Suche | E | Rangkorrelation klar über der von \|Bewertung\|; dann Suchschalter mit Match | W (05402) |
+| 4 | Angriffsnetz H512 (kleinerer Unterbau, mehr Tempo) | Netz | B | Zeitmatch gegen cmp-mix und thr4 | W (0105) |
+| 5 | Weniger Angriffsarten (nur Drohungen / Drohungen und Figuren) | Netz | B | Zeitmatch | W (0541-0543) |
+| 6 | **Selbstlernende Zugkürzung** (`LmrLearn`): Tabelle merkt sich, ob gekürzte Züge der vollen Suche standhielten | Suche | E | SPRT 0..5 | W (01062) |
+| 7 | Bevorstehende Wiederholung erkennen (`RepUp`) | Suche, Endspiel | B | SPRT 0..5; dazu 20+0,2 | W (01061) |
+| 8 | Stille Schachgebote am Anfang der Ruhesuche (`QsChk`) | Taktik | B | SPRT 0..5 | W (01063) |
+| 9 | Zugverlust nach Fensterfehler (`FhKeep`) und Tabellenfach (`QsThr`) | Suche | B | SPRT -3..2 | W (020) |
+| 10 | Bedenkzeit bei Abfall gegenüber dem vorigen Zug (`TmPrev`) | Zeit | B | SPRT, dazu 60+0,6 | W (021) |
+| 11 | **Schwierige Stellungen:** eigene Stellungen mit großem Abstand zwischen Netz und Suche per GPU finden, mit 20.000 Knoten neu bewerten | Daten | E | gleiche Rechenzeit gegen normale Erzeugung; Zufallsanteil bleibt, sonst Verzerrung | O, Nacht 2 |
+| 12 | Gezielte Startstellungen: Freibauern auf beiden Seiten, verkeilte Bauern, Vorteil verwerten | Daten | E | Validierung je Stellungsart, dann Match | O |
+| 13 | Verlustexponent 2,6 statt 2 | Training | B | nur Match (Validierung bevorzugt 2) | W (05403) |
+| 14 | **Lehrergruppe:** Label = Suchwert gemischt mit dem Mittel mehrerer eigener Netze (Rauschen senken) | Training | E | Match | O |
+| 15 | Zugreihenfolge und Suchgrenzen für das neue Netz neu abstimmen (SPSA) | Suche | B | eigenständige Bestätigung nach der Abstimmung | O, nach Netzwahl |
+| 16 | Gruppentest der Kürzungen bei 20+0,2 | Suche | B | nur wenn die Reihenfolge kippt | O |
+| 17 | Zwei Netze: kleines schnelles Netz bei klaren Stellungen, großes sonst | Netz + Tempo | B, eigene Auswahlregel über Nr. 3 | Zeitmatch | O |
+| 18 | Gegenseitige Angriffe gleicher Figuren nur einmal zählen | Netz | B | gleiche Validierung, weniger Zeilen | O |
+| 19 | Ausgangsfächer nach Bauernform statt nur Material | Netz | E | Validierung, dann Match | O |
+| 20 | Endspiel: 50-Züge-Zähler und Fortschritt in der Bewertung, Zugzwang (mit Ram) | Endspiel | B | eigene Endspielstellungen ohne vorzeitige Wertung | O, Ram |
+| 21 | Optimierer für die dichten Schichten (Muon) gegen AdamW | Training | B | gleiche Schritte, Validierung, dann Match | O |
+| 22 | **Suchgedächtnis über die Partie:** Verlaufstabellen altern statt fest zu bleiben, getrennt nach Stellungsart | Suche | E | SPRT | O |
+| 23 | Entwicklungstestsuite: Taktik, Endspiel, Gewinnverwertung aus neuen eigenen Partien | Prüfung | B | dient der Diagnose, nicht der Annahme | O |
+| 24 | Kürzungsformel als winziges Netz statt fester Formel, gelernt aus eigenen Suchprotokollen | Suche | E | nur wenn Nr. 6 etwas bringt | O |
+
+## Schwächen in verlorenen Partien (loss_types.py, 6.498 eigene Züge, Verlust je Zug in Hundertstelbauern nach Stockfish 17, nur Diagnose)
+- Alle Züge: 6,6 in verlorenen Partien gegen 3,0 in den übrigen.
+- Freibauern auf beiden Seiten 10,4 [7,8, 13,5] gegen 4,4; zwei bis drei verkeilte Bauernpaare 7,9 gegen 4,0; Könige auf verschiedenen Flügeln 8,2 gegen 3,5; eigener Materialvorteil 8,4 gegen 4,1.
+- 69 % der verlorenen Punkte entstehen in Eröffnung und frühem Mittelspiel, 25 % im Mittelspiel, 6 % danach. Damen auf beiden Seiten: 87 %.
+- Vergleich innerhalb verlorener Partien ist vorsichtig zu lesen (viele Gruppen, Auswahl nach Ergebnis). Die Stellungen selbst werden nicht zum Training benutzt.
+## Recherche
+- Bauernpaare auf gleicher oder benachbarter Linie sind in führenden Engines eine eigene Eingabegruppe; Bandbreite des Speichers gilt dort als Engpass von Angriffseingaben (deckt sich mit unserer Messung); Verlustexponent 2,6 wird als gut beschrieben. Quelle: Dokumentation nnue-pytorch. Ohne Elo-Zahlen. Kein fremder Quelltext übernommen.
+## Zweige
+- claude/operation-3600-campaign: Hauptlinie der Kampagne, Netz, Werkzeuge. claude/op3700-search: Suchversuche (engines/s1), alles standardmäßig aus. Weitere Zweige (Bauernnetz-Engine) erst, wenn der erste Test sie rechtfertigt.
+## Absicherung
+- s1 mit ausgeschalteten Schaltern: gleiche Knotenzahl wie n13 (210.416). RepUp gegen vollständiges Durchprobieren aller Züge: 3,14 Mio. Knoten, 123.578 Treffer, 0 Abweichungen.
+- Eigene Übersetzungen laufen ab jetzt nur auf Kern 0, damit Zeitmatches möglichst ungestört bleiben; bis 12:52 liefen einige ungebunden (beide Seiten gleich betroffen).
+## Rechenplan 30.12.
+CPU: thr3 20+0,2 -> thr4 gegen G3 -> thr5 -> Suchtests 6-8 -> Daten und externe Piloten -> 9, 10; nachts Erzeugung. GPU: thr9 -> Nr. 2, 3, 13 -> Nr. 5 -> langes Training. Reihenfolge der G3-Vergleiche unverändert.

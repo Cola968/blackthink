@@ -55,7 +55,7 @@ void release_shared(void*) {}
 #endif
 template <class T> static AlignedPtr<T> shared_copy(const T* src, std::size_t n, const std::array<std::uint8_t, 32>& id, const char* tag) {
 #if defined(_WIN32)
-  if (!std::getenv("BT_PRIVATE_NET")) {
+  if (std::getenv("BT_SHARED_NET")) {
     const std::size_t bytes = n * sizeof(T);
     char name[128]; int k = std::snprintf(name, sizeof(name), "Local\\blackthink-%s-%zu-", tag, bytes);
     for (int i = 0; i < 16; ++i) k += std::snprintf(name + k, sizeof(name) - std::size_t(k), "%02x", unsigned(id[std::size_t(i)]));

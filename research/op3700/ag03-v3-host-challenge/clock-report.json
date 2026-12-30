@@ -1,0 +1,62 @@
+{
+  "scope": "EVAL_ONLY",
+  "results": [
+    {
+      "fixture": "reached50",
+      "fen": "8/8/8/8/8/8/4k3/R5K1 w - - 99 50",
+      "forced": "a1a2",
+      "arm": 0,
+      "nodes": 254,
+      "cp": 0,
+      "depth": 127,
+      "aligned": true,
+      "child_fen": "8/8/8/8/8/8/R3k3/6K1 b - - 100 50",
+      "child_natural": null,
+      "child_fifty": true,
+      "child_mate": false
+    },
+    {
+      "fixture": "reached50",
+      "fen": "8/8/8/8/8/8/4k3/R5K1 w - - 99 50",
+      "forced": "a1a2",
+      "arm": 2,
+      "nodes": 254,
+      "cp": 0,
+      "depth": 127,
+      "aligned": true,
+      "child_fen": "8/8/8/8/8/8/R3k3/6K1 b - - 100 50",
+      "child_natural": null,
+      "child_fifty": true,
+      "child_mate": false
+    },
+    {
+      "fixture": "mate100",
+      "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 99 50",
+      "forced": "f7g7",
+      "arm": 0,
+      "nodes": 254,
+      "cp": 31999,
+      "depth": 127,
+      "aligned": true,
+      "child_fen": "7k/6Q1/6K1/8/8/8/8/8 b - - 100 50",
+      "child_natural": "CHECKMATE",
+      "child_fifty": false,
+      "child_mate": true
+    },
+    {
+      "fixture": "mate100",
+      "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 99 50",
+      "forced": "f7g7",
+      "arm": 2,
+      "nodes": 254,
+      "cp": 31999,
+      "depth": 127,
+      "aligned": true,
+      "child_fen": "7k/6Q1/6K1/8/8/8/8/8 b - - 100 50",
+      "child_natural": "CHECKMATE",
+      "child_fifty": false,
+      "child_mate": true
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,374 @@
+{
+  "all_moves_scores_nodes_equal": true,
+  "limitation": "E0-Lite zero rows only, includes wall UCI launch excluded; cloud contention and synthetic positions, no game strength.",
+  "nodes_per_wall_second": {
+    "BTE0_ZERO": 681638.8796711242,
+    "BTN4": 619790.5211472724
+  },
+  "pair_ratio_median": 1.0048845693543855,
+  "pairs": 18,
+  "ratio_weighted": 1.099789132640116,
+  "rows": [
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+252), WHITE)",
+          "move": "e1c1",
+          "nodes": 128202,
+          "seconds": 0.24835047299711732,
+          "uci_nps": 1047984
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+252), WHITE)",
+          "move": "e1c1",
+          "nodes": 128202,
+          "seconds": 0.24630651099869283,
+          "uci_nps": 1084215
+        }
+      },
+      "position": 1,
+      "rep": 1
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+795), WHITE)",
+          "move": "d4d5",
+          "nodes": 108794,
+          "seconds": 0.2552887500060024,
+          "uci_nps": 1062929
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+795), WHITE)",
+          "move": "d4d5",
+          "nodes": 108794,
+          "seconds": 0.31641784599923994,
+          "uci_nps": 671079
+        }
+      },
+      "position": 3,
+      "rep": 1
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+32), WHITE)",
+          "move": "e2e4",
+          "nodes": 134703,
+          "seconds": 0.29482664199895225,
+          "uci_nps": 859623
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+32), WHITE)",
+          "move": "e2e4",
+          "nodes": 134703,
+          "seconds": 0.2666086660028668,
+          "uci_nps": 998228
+        }
+      },
+      "position": 0,
+      "rep": 2
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "e3f4",
+          "nodes": 199381,
+          "seconds": 0.1384520639985567,
+          "uci_nps": 2738524
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "e3f4",
+          "nodes": 199381,
+          "seconds": 0.132326588005526,
+          "uci_nps": 2742592
+        }
+      },
+      "position": 4,
+      "rep": 0
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "e3f4",
+          "nodes": 199381,
+          "seconds": 0.13603212300222367,
+          "uci_nps": 2754071
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "e3f4",
+          "nodes": 199381,
+          "seconds": 0.13447004800400464,
+          "uci_nps": 2731321
+        }
+      },
+      "position": 4,
+      "rep": 2
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(-890), WHITE)",
+          "move": "a1b1",
+          "nodes": 181985,
+          "seconds": 0.1552454479970038,
+          "uci_nps": 2074565
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(-890), WHITE)",
+          "move": "a1b1",
+          "nodes": 181985,
+          "seconds": 0.15114475400332594,
+          "uci_nps": 2135472
+        }
+      },
+      "position": 2,
+      "rep": 0
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+1128), WHITE)",
+          "move": "d4e5",
+          "nodes": 187330,
+          "seconds": 0.268677045001823,
+          "uci_nps": 985475
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+1128), WHITE)",
+          "move": "d4e5",
+          "nodes": 187330,
+          "seconds": 0.2744018250014051,
+          "uci_nps": 974459
+        }
+      },
+      "position": 5,
+      "rep": 1
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(-890), WHITE)",
+          "move": "a1b1",
+          "nodes": 181985,
+          "seconds": 0.1476683810033137,
+          "uci_nps": 2234562
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(-890), WHITE)",
+          "move": "a1b1",
+          "nodes": 181985,
+          "seconds": 0.15165629499824718,
+          "uci_nps": 2194150
+        }
+      },
+      "position": 2,
+      "rep": 2
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+252), WHITE)",
+          "move": "e1c1",
+          "nodes": 128202,
+          "seconds": 0.25635615800274536,
+          "uci_nps": 999992
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+252), WHITE)",
+          "move": "e1c1",
+          "nodes": 128202,
+          "seconds": 0.24278997799410718,
+          "uci_nps": 1077699
+        }
+      },
+      "position": 1,
+      "rep": 0
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(-890), WHITE)",
+          "move": "a1b1",
+          "nodes": 181985,
+          "seconds": 0.15102790099626873,
+          "uci_nps": 2140622
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(-890), WHITE)",
+          "move": "a1b1",
+          "nodes": 181985,
+          "seconds": 0.15374629600410117,
+          "uci_nps": 2173500
+        }
+      },
+      "position": 2,
+      "rep": 1
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+1128), WHITE)",
+          "move": "d4e5",
+          "nodes": 187330,
+          "seconds": 0.2579316120027215,
+          "uci_nps": 1007600
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+1128), WHITE)",
+          "move": "d4e5",
+          "nodes": 187330,
+          "seconds": 0.5158465489948867,
+          "uci_nps": 457391
+        }
+      },
+      "position": 5,
+      "rep": 2
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+1128), WHITE)",
+          "move": "d4e5",
+          "nodes": 187330,
+          "seconds": 0.27857284199853893,
+          "uci_nps": 924693
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+1128), WHITE)",
+          "move": "d4e5",
+          "nodes": 187330,
+          "seconds": 0.2697439420007868,
+          "uci_nps": 943362
+        }
+      },
+      "position": 5,
+      "rep": 0
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+252), WHITE)",
+          "move": "e1c1",
+          "nodes": 128202,
+          "seconds": 0.26375788299628766,
+          "uci_nps": 964004
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+252), WHITE)",
+          "move": "e1c1",
+          "nodes": 128202,
+          "seconds": 0.24359494500095025,
+          "uci_nps": 1074997
+        }
+      },
+      "position": 1,
+      "rep": 2
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+32), WHITE)",
+          "move": "e2e4",
+          "nodes": 134703,
+          "seconds": 0.2704380150025827,
+          "uci_nps": 991155
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+32), WHITE)",
+          "move": "e2e4",
+          "nodes": 134703,
+          "seconds": 0.34868419299891684,
+          "uci_nps": 665209
+        }
+      },
+      "position": 0,
+      "rep": 1
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+795), WHITE)",
+          "move": "d4d5",
+          "nodes": 108794,
+          "seconds": 0.2602113860048121,
+          "uci_nps": 1023163
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+795), WHITE)",
+          "move": "d4d5",
+          "nodes": 108794,
+          "seconds": 0.3562826750057866,
+          "uci_nps": 981532
+        }
+      },
+      "position": 3,
+      "rep": 0
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+795), WHITE)",
+          "move": "d4d5",
+          "nodes": 108794,
+          "seconds": 0.2667967460001819,
+          "uci_nps": 1016291
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+795), WHITE)",
+          "move": "d4d5",
+          "nodes": 108794,
+          "seconds": 0.3034967709972989,
+          "uci_nps": 1057505
+        }
+      },
+      "position": 3,
+      "rep": 2
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "e3f4",
+          "nodes": 199381,
+          "seconds": 0.17664895299822092,
+          "uci_nps": 2053801
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(0), WHITE)",
+          "move": "e3f4",
+          "nodes": 199381,
+          "seconds": 0.18369856500066817,
+          "uci_nps": 1747208
+        }
+      },
+      "position": 4,
+      "rep": 1
+    },
+    {
+      "pair": {
+        "BTE0_ZERO": {
+          "cp": "PovScore(Cp(+32), WHITE)",
+          "move": "e2e4",
+          "nodes": 134703,
+          "seconds": 0.31254399200406624,
+          "uci_nps": 748254
+        },
+        "BTN4": {
+          "cp": "PovScore(Cp(+32), WHITE)",
+          "move": "e2e4",
+          "nodes": 134703,
+          "seconds": 0.2606198650028091,
+          "uci_nps": 996272
+        }
+      },
+      "position": 0,
+      "rep": 0
+    }
+  ],
+  "scope": "synthetic fixed-node tech cost only EVAL_ONLY"
+}

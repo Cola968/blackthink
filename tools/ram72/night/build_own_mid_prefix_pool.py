@@ -4,6 +4,39 @@ Only after sealed sample and final known digest supplemented. No engine/search.
 import argparse,collections,hashlib,json,pathlib,random,time
 import chess,numpy as np
 from verify_night_selfplay import orbit,sha
+# Transform rank masks and compact nibble stream with exact horizontal/vertical
+# reorder; compare complete packed byte rows lexicographically.
+REV=np.array([int(f"{i:08b}"[::-1],2) for i in range(256)],dtype=np.uint8)
+PC=np.array([i.bit_count() for i in range(256)],dtype=np.int16)
+J=np.arange(32,dtype=np.int16)[None,:]
+def canon(raw):
+ occ=raw[:,:8]; packed_n=raw[:,8:24]; side=raw[:,27]
+ assert np.all(side<=1)
+ n=PC[occ].sum(axis=1).astype(np.int16);assert np.all(n<=32)
+ cs=np.cumsum(PC[occ],axis=1,dtype=np.int16)
+ pieces=np.empty((len(raw),32),dtype=np.uint8);pieces[:,::2]=packed_n&15;pieces[:,1::2]=packed_n>>4
+ valid=J<n[:,None]
+ assert np.all(pieces[valid]<12) and np.all(pieces[~valid]==0)
+ # H source index within same rank reversed; J beyond n masked
+ rank=(J[:,:,None]>=cs[:,None,:]).sum(axis=2)
+ ix=np.minimum(rank,7)
+ ends=np.take_along_axis(cs,ix,axis=1)
+ starts=np.take_along_axis(cs,np.maximum(ix-1,0),axis=1)
+ starts=np.where(ix==0,0,starts)
+ hi=np.clip(starts+ends-1-J,0,31)
+ di=np.clip(n[:,None]-1-J,0,31)
+ vi=np.take_along_axis(hi,di,axis=1)
+ out=np.concatenate([occ,packed_n,side[:,None]],axis=1)
+ for o,indices,swap in [(REV[occ],hi,False),(occ[:,::-1],vi,True),(REV[occ[:,::-1]],di,True)]:
+  p=np.take_along_axis(pieces,indices,axis=1)
+  if swap:p=np.where(p<6,p+6,p-6)
+  p=np.where(valid,p,0).astype(np.uint8)
+  v=np.concatenate([o,p[:,::2]+(p[:,1::2]<<4),(side^int(swap))[:,None]],axis=1)
+  diff=v!=out; first=np.argmax(diff,axis=1)
+  less=np.any(diff,axis=1)&(v[np.arange(len(v)),first]<out[np.arange(len(v)),first])
+  out[less]=v[less]
+ return out
+
 def jd(p):return json.loads(p.read_bytes())
 def hx(b):return hashlib.sha256(b).hexdigest()
 def rank(seed):return hx(("G4-MID-POOL-v1:"+str(seed)).encode())
@@ -39,7 +72,10 @@ def main():
   if not name.endswith(".btd"):continue
   f=a.v2/name;assert sha(f)==z["sha256"] and f.stat().st_size==z["bytes"] and f.stat().st_size%32==0
   b=np.fromfile(f,dtype=np.uint8).reshape(-1,32)
-  eligible.update(map(int,np.ascontiguousarray(b[:,28:32]).view("<u4").ravel()))
+  for i in range(0,len(b),16000):
+   x=b[i:i+16000];keys=canon(x)
+   vv=np.fromiter((dig(k)for k in keys),dtype="<u8",count=len(keys));ix=np.searchsorted(union,vv);ok=(ix>=len(union))|(union[np.minimum(ix,len(union)-1)]!=vv)
+   eligible.update(map(int,np.ascontiguousarray(x[:,28:32]).view("<u4").ravel()[ok]))
  eligible-=held
  assert eligible
  # No selected outcome or previous eval score influences candidate rank. The

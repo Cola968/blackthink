@@ -7,6 +7,7 @@ import chess,numpy as np
 from verify_night_selfplay import orbit,packed,board_from_key,phase
 from claim_core import new_state,advance,claim_flags
 P0=4789270
+PRIOR_PINS={"d062ea6263fdd777e332a37193b43926971d5286cefbb7190c3b4f4269145398","1941b5a763f9d1544f67a6e231a65852562fe314fe83f411b29c81d907f9b6ef"}
 FIRST=206
 ENGINE="2a63e3cdfc93e14c37e68a21bd3328d102b616c0f74df2a50b4e175c8ca1f7aa"
 NETWORK="73fa6381fed503740bc7f339bf1f5035beb2288d1254c17d32dc6b3041a1cce1"
@@ -234,19 +235,25 @@ def verify_trace(g,a,budget,ctx,latest,ass=None,starts=None):
  req(g["eligibility"]==status and g["admitted_candidate_count"]==(len(selected)if status=="NATURAL_ELIGIBLE"else 0),"held/unresolved admission")
  cnt[status]+=1;cnt["admitted_candidates"]+=g["admitted_candidate_count"]
  return (selected if status=="NATURAL_ELIGIBLE"else []),cnt,len(hist),parity,prefix_new,source_gid
+def v5_claim(storage,budget,source_gid,source_orbit):
+ state=storage[budget]
+ req(type(source_gid)is int and type(source_orbit)is str and len(source_orbit)==50,"V5 source identity schema")
+ req(source_gid not in state["gid"] and source_orbit not in state["orbit"],"V5 repeated started source GID or orbit across pool rebind")
+ state["gid"].add(source_gid);state["orbit"].add(source_orbit)
+def new_v5_seen():return {b:{"gid":set(),"orbit":set()}for b in (10000,20000)}
 def validate_v5(folder,r,ctx,wave):
  pp=folder/"source-plan.json";req(sha(pp)==r["plan_sha"]and sha(folder/"workers-started.json")==r["worker_start_receipt_sha"]and sha(folder/"workers-ended.json")==r["worker_end_receipt_sha"],"V5 plan/start/end hash")
  p=js(pp);s=js(folder/"workers-started.json");e=js(folder/"workers-ended.json")
  req(p["scope"]=="QUARANTINE_ONLY"and p["wave"]==wave and p["gate_sha"]==r["gate_sha256"]and p["binding"]==r["mid_binding"]and not e["launch_failed"]and e["all_worker_groups_empty"],"V5 completed plan")
  assignments={x["lane"]:x for x in p["assignments"]};ids={x["lane"]:x for x in s["workers"]};ends={x["lane"]:x for x in e["results"]}
  req(set(assignments)==set(ids)==set(ends)and len(assignments)==len(p["assignments"])==len(r["workers"]),"V5 lane inventory")
- sources=collections.defaultdict(set)
+ sources=new_v5_seen()
  for lane,a in assignments.items():
   req(lane in(0,1,2)and a["budget"]in(10000,20000)and a["game_id_base"]==3500000000+wave*100000+lane*10000 and a["seed_base"]==202612300000000000+wave*100000+lane*10000,"V5 namespace")
   x,y=ids[lane],ends[lane];ip=folder/f"spawn-intent-{lane}.json";rp=folder/f"spawn-receipt-{lane}.json";i=js(ip);j=js(rp);ident=x["identity"]
   req(i==dict(lane=lane,plan_sha=r["plan_sha"],cmd=x["cmd"],start_new_session=True)and j==dict(lane=lane,plan_sha=r["plan_sha"],intent_sha=sha(ip),identity=ident)and x["intent_sha"]==sha(ip)and x["spawn_receipt_sha"]==sha(rp)and y["identity"]==ident and y["exit"]==0 and not y["group_survivors"]and ident["pid"]==ident["pgid"]and ident["start_ticks"]>0,"V5 process receipt")
   for q in a["sources"]:
-   z=ctx["pool"][q["index"]];k=(q["gid"],q["orbit"]);req(k==(z["gid"],z["feature_orbit"])and k not in sources[a["budget"]],"V5 reserved source duplicate/identity");sources[a["budget"]].add(k)
+   z=ctx["pool"][q["index"]];k=(q["gid"],q["orbit"]);req(k==(z["gid"],z["feature_orbit"]),"V5 reserved source identity");v5_claim(sources,a["budget"],k[0],k[1])
  return assignments,ids
 def wave_audit(folder,entry,contexts,latest,held,all_gids,all_seeds,v5_consumed,file_base):
  v=folder/"verified/verified.json";r=js(v);wave=entry["wave"]
@@ -280,7 +287,7 @@ def wave_audit(folder,entry,contexts,latest,held,all_gids,all_seeds,v5_consumed,
    all_gids.add(gid);all_seeds.add(seed);lookup[gid]=t
    if v5:
     req(t["index"]==i and t["plan_sha"]==r["plan_sha"]and set(t)==set(starts[i])|{"nodes","reason"},"V5 attempt journal schema")
-    q=tuple(starts[i]["source"]);req(q not in v5_consumed[budget],"V5 repeated started source");v5_consumed[budget].add(q)
+    q=tuple(starts[i]["source"]);v5_claim(v5_consumed,budget,q[0],q[1])
   with led.open()as f0:
    for j,l in enumerate(f0):
     g=json.loads(l);gid=g["game_id"];t=lookup.pop(gid,None);req(t is not None and j<len(aa) and gid==aa[j]["gid"],"ledger/attempt order mismatch")
@@ -319,7 +326,7 @@ def prior_inventory(args,ind=False):
    for i in range(0,len(raw),20000):
     a=raw[i:i+20000];z["key"][i:i+len(a)]=(canon_independent(a)if ind else canon(a)).view("V25").ravel()
    z["file"]=idx;z["row"]=np.arange(len(z),dtype="<u4");z["gid"]=gidraw(raw);z["role"]=int(role=="val");result[b].append(z)
- req(len(meta)==16,"expected exact prior V1+V2 16 BTD cells")
+ req(len(meta)==16 and set(pins.values())==PRIOR_PINS and len(pins)==2,"expected exact pinned prior V1+V2 16 BTD cells")
  for b,arr in result.items():
   a=np.concatenate(arr);a.sort(order=["key"]);req(len(a)==len(np.unique(a["key"])),"prior within-budget duplicate");result[b]=a
  req(not np.any(membership(result[10000]["key"],result[20000]["key"])),"prior cross-budget duplicate")
@@ -350,25 +357,42 @@ def prior_decisions(files,prior,pm):
     if f["budget"]<=b:z["mask"][row_index]|=M_PRIOR
     else:replacements.append(dict(key=z["keys"][row_index].tobytes().hex(),prior_file=pr["name"],prior_file_sha=pr["sha256"],prior_index=int(x["row"]),prior_gid=int(x["gid"]),prior_budget=b,new_source_file=f["id"],new_source_index=int(row_index),new_gid=int(z["gid"][row_index]),new_budget=f["budget"],role=f["role"]))
  return replacements,dict(unexpected)
+def terminal_check(state,ts,proof,entries):
+ req(state["status"]in("DEADLINE_COMPLETE","POOL_EXHAUSTED_COMPLETE","BOUNDARY_STOP_COMPLETE")and state["controller"]=="CLAIMSAFE_V2"and state["next_wave"]>=FIRST,"terminal state required")
+ req(isinstance(entries,list)and [x["wave"]for x in entries]==list(range(FIRST,state["next_wave"]))and bool(entries),"noncontiguous/incomplete frozen wave inventory")
+ last=entries[-1];req(proof["status"]=="ROOT_PINNED_MID_CLEAN_TERMINAL_NO_TRAINING"and proof["terminal_sha256"]==ts and proof["next_wave"]==state["next_wave"]and proof["last_verified_wave"]==last["wave"]and proof["last_verified_receipt_sha"]==last["receipt_sha"]and proof["controller_exit_verified"]is True and proof["no_active_workers"]is True and proof["all_completed_waves_archived"]is True,"missing/invalid external root terminal proof")
+ variant=state.get("variant","RAM72_MID_V1")
+ req(variant in("RAM72_MID_V1","RAM72_MID_V5_NOREUSE"),"unknown terminal variant")
+ if variant=="RAM72_MID_V5_NOREUSE":
+  req(state.get("no_active_workers")is True and state.get("last_wave")==last["wave"]and state.get("receipt_sha256")==last["receipt_sha"],"V5 terminal must explicitly prove no active workers, last wave and receipt")
+ else:
+  req(state["status"]=="DEADLINE_COMPLETE"and state.get("no_active_workers",True)is True,"legacy clean terminal")
+  if "last_wave"in state:req(state["last_wave"]==last["wave"],"legacy last wave mismatch")
+  if "receipt_sha256"in state:req(state["receipt_sha256"]==last["receipt_sha"],"legacy last receipt mismatch")
+ return variant
+def exact_inventory(expected,actual,tag):
+ req(expected==actual,"missing/extra/reordered "+tag+" inventory")
 def load_inputs(a):
- term,th=argspec(a.terminal);state=js(term);req(state["status"]in("DEADLINE_COMPLETE","POOL_EXHAUSTED_COMPLETE","BOUNDARY_STOP_COMPLETE")and state["controller"]=="CLAIMSAFE_V2"and state["next_wave"]>=FIRST and state.get("no_active_workers",True)is True,"terminal state required")
- wi,wh=argspec(a.wave_index);entries=js(wi);req(isinstance(entries,list)and [x["wave"]for x in entries]==list(range(FIRST,state["next_wave"]))and entries,"noncontiguous/incomplete frozen wave inventory")
+ term,th=argspec(a.terminal);state=js(term);tp,tph=argspec(a.terminal_proof);proof=js(tp)
+ wi,wh=argspec(a.wave_index);entries=js(wi);terminal_check(state,th,proof,entries)
  kp,kh=argspec(a.known);kr,khr=argspec(a.known_receipt);rec=js(kr);req(rec["status"]in("KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING","V2_SUPPLEMENTAL_KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING"),"known scope")
  req(rec.get("union_sha",rec.get("new_union_sha"))==kh,"known union receipt SHA");known=sorted_dig(kp);req(len(known)==rec.get("union_rows",rec.get("new_union_digests")),"known union rows")
+ hp,hh=argspec(a.hold_gid_inventory);hi=js(hp)
+ req(hi["status"]=="ROOT_PINNED_COMPLETE_KNOWN_WHOLE_GID_INVENTORY_NO_TRAINING"and hi["complete_known_scope"]is True and hi["known_union_sha"]==kh and hi["source_count"]==len(hi["sources"])and hi["source_count"]>0 and isinstance(hi["required_key_sources"],list)and bool(hi["limitations"]),"explicit complete known whole-GID root inventory required")
  held=set();pins={}
- for arg in a.hold_gids:
-  p,h=argspec(arg);pins[str(p)]=h
+ for arg in hi["sources"]:
+  p,h=argspec(arg);req(str(p)not in pins,"duplicated held source");pins[str(p)]=h
   gids=[int(x)for x in p.read_text().splitlines()];req(all(0<=g<2**32 for g in gids)and len(gids)==len(set(gids)),"numeric whole hold scope");held.update(gids)
  req(bool(held),"whole held GID inventory required")
  reqkeys=dict(rec.get("extra_orbit_sources",{}))
  for z in rec.get("source_key_counts",[]):reqkeys[z["path"]]={"sha256":z["sha256"]}
- for arg in a.required_key:
+ for arg in hi["required_key_sources"]:
   p,h=argspec(arg);reqkeys[str(p)]={"sha256":h}
  for name,x in reqkeys.items():
   p=pathlib.Path(name);req(sha(p)==x["sha256"],"known exact source SHA")
   kk={bytes.fromhex(l.strip())for l in p.open()};req(kk and all(len(k)==25 for k in kk),"known exact source key");subset(known,np.unique(digs(kk)))
  cp,ch=argspec(a.contexts);ctx=load_contexts(cp,known,a.root.resolve())
- return state,entries,known,held,ctx,dict(terminal=a.terminal,wave_index=a.wave_index,known=a.known,known_receipt=a.known_receipt,hold_gids=a.hold_gids,required_key=a.required_key,contexts=a.contexts,prior=a.prior,root=str(a.root.resolve()))
+ return state,entries,known,held,ctx,dict(terminal=a.terminal,terminal_proof=a.terminal_proof,wave_index=a.wave_index,known=a.known,known_receipt=a.known_receipt,hold_gid_inventory=a.hold_gid_inventory,contexts=a.contexts,prior=a.prior,root=str(a.root.resolve()))
 def build(a):
  t=time.monotonic();state,entries,known,held,contexts,inputs=load_inputs(a);req(not a.out.exists(),"output exists")
  prior,pm,pins=prior_inventory(a.prior)
@@ -376,9 +400,9 @@ def build(a):
  req(sum(len(x)for x in prior.values())==4546536,"prior immutable snapshot size")
  total_expected=sum(state["totals"].values())-P0;req(total_expected>0,"empty production scope")
  req(shutil.disk_usage(a.out.parent).free>=3*1024**3+max(64*1024**2,total_expected*60),"3GiB hard reserve + prospective derivative")
- files=[];wr=[];gids=set();seeds=set();v5used=collections.defaultdict(set);bc=collections.Counter()
+ files=[];wr=[];gids=set();seeds=set();v5used=new_v5_seen();bc=collections.Counter()
  for e in entries:
-  folder=a.root/"runs"/f"wave-{e['wave']:03d}"
+  folder=a.root.resolve()/"runs"/f"wave-{e['wave']:03d}"
   req(folder.is_dir(),"missing wave folder");fs,w=wave_audit(folder,e,contexts,known,held,gids,seeds,v5used,len(files));files.extend(fs);wr.append(w);bc.update({int(k):v for k,v in w["budget_counts"].items()})
   print(json.dumps(dict(wave=e["wave"],published=sum(w["budget_counts"].values()),legal_plies=w["legal_plies"],elapsed=time.monotonic()-t)),flush=True)
  req(sum(bc.values())==total_expected and bc==collections.Counter({10000:state["totals"]["10000"]-3050335,20000:state["totals"]["20000"]-1738935}),"terminal totals mismatch")
@@ -408,62 +432,149 @@ def build(a):
  # Raw provenance archived per original wave only; no data duplication.
  manifest=dict(status="MID_FINAL_KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING",inputs=inputs,terminal_next_wave=state["next_wave"],input_rows=total_expected,retained_rows=allmask[0],held_rows=total_expected-allmask[0],exclusive_masks=dict(allmask),mask_legend=MASKS,by_cell={k:dict(v)for k,v in cells.items()},by_wave_cell={k:dict(v)for k,v in wave_counts.items()},wave_proofs=wr,source_files=srcmeta,prior_files=pm,prior_input_pins=pins,prior_exact_overlap_events=unexpected,prior_removals_count=len(replacements),prior_removals_sha=sha(rf),source_dispositions_sha=sha(prov),source_disposition_struct="<HIIIHB source_file_id,row_index,generated_gid,prefix_source_gid,absolute_ply,mask",retained_keys_sha=sha(kf),known_digest_rows=len(known),held_gid_count=len(held),output_files={n:dict(sha256=sha(a.out/n),rows=(a.out/n).stat().st_size//32,bytes=(a.out/n).stat().st_size)for n in outfiles},wall_seconds=time.monotonic()-t,limitations="Quarantine-only. No end rows, no H40, no foreign labels, no WDL/CP rewrites. All prior/production data immutable. Any prior-lower-budget removal sidecar must be applied BEFORE combining datasets; cross-role hits block build. Known scope remains incomplete; no training release. Separate independent reread required.")
  jwrite(a.out/"manifest.json",manifest);print(json.dumps({k:v for k,v in manifest.items()if k not in("wave_proofs","source_files","prior_files","by_wave_cell","inputs")},sort_keys=True),flush=True)
+def reader_match(z,index,record,key,gid,sg,ply,prefix_hold,held,known):
+ req(index<len(z["raw"])and z["raw"][index].tobytes()==record and z["keys"][index].tobytes()==key and int(z["gid"][index])==gid,"independent selected board/BTD identity")
+ req(0<=sg<2**32 and 12<=ply<=420,"reader source identity")
+ z["source_gid"][index]=sg;z["ply"][index]=ply
+ z["mask"][index]=(M_END if z["meta"]["phase"]!="mid"else 0)|(M_DIG if hit(known,key)else 0)|(M_GID if gid in held or sg in held else 0)|(M_PREFIX if prefix_hold else 0)
+def check_disposition(z,j,sid,ix,gid,src,ply,mask):
+ req(sid==z["meta"]["id"]and ix==j and gid==int(z["gid"][j])and src==int(z["source_gid"][j])and ply==int(z["ply"][j]),"independent exact source board/ply provenance")
+ req(type(mask)is int and 0<=mask<64,"invalid disposition mask")
 def reader(a):
  from types import SimpleNamespace
+ from verify_claimsafe import verify as legacy_legal_verify
  p,h=argspec(a.manifest);o=p.parent;m=js(p);req(m["status"]=="MID_FINAL_KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING","manifest scope")
  inp=m["inputs"];root=pathlib.Path(inp["root"])
  i=SimpleNamespace(**dict(inp,root=root));state,entries,known,held,contexts,_=load_inputs(i)
+ req(m["terminal_next_wave"]==state["next_wave"]and m["input_rows"]==sum(state["totals"].values())-P0 and m["known_digest_rows"]==len(known)and m["held_gid_count"]==len(held),"reader terminal/input totals")
+ exact_inventory([e["wave"]for e in entries],[w["wave"]for w in m["wave_proofs"]],"wave proof")
  req(sha(o/"source-dispositions.bin")==m["source_dispositions_sha"]and sha(o/"prior-lower-budget-removals.jsonl")==m["prior_removals_sha"]and sha(o/"retained-feature-orbits.bin")==m["retained_keys_sha"],"derivative provenance SHA")
  # Independent packed row encoder: expand 64 squares, transform, repack.
  prior,pm,pins=prior_inventory(i.prior,ind=True);req(pm==m["prior_files"]and pins==m["prior_input_pins"],"prior inventory changed")
- info={}
- for w in m["wave_proofs"]:
-  f=root/"runs"/f"wave-{w['wave']:03d}";r=js(f/"verified/verified.json");ctx=context_for(r,contexts)
-  for z in w["raw_workers"]:
-   q=f/z["worker"];led=q/"all-trajectories.jsonl";req(sha(led)==z["ledger_sha"]and sha(q/"receipt.json")==z["receipt_sha"]and sha(q/"attempts.jsonl")==z["attempts_sha"],"reader raw provenance SHA")
-   for l in led.open():
-    g=json.loads(l)
-    if g["eligibility"]!="NATURAL_ELIGIBLE":continue
-    gid=g["game_id"];req(gid not in info,"reader duplicate generated GID");sg=int(g["prefix_source"]["gid"]);b=chess.Board();pre=False
-    for u in g["prefix"]:
-     b.push(b.parse_uci(u))
-     if b.ply()>=12:pre|=hit(known,orbit(b))
-    # Compact label map for each selected legal searched ply, no giant histories retained.
-    labels={}
-    for q0,x in enumerate(g["search"],len(g["prefix"])):
-     if x["sel"]:labels[q0]=(x["cp"],g["result"],bool((q0%2)==1))
-    info[gid]=dict(source_gid=sg,pre=pre,labels=labels,budget=g["budget"])
- files=[];stored=[];prov=o/"source-dispositions.bin";kseen=collections.Counter()
- with prov.open("rb")as f:
-  for z in m["source_files"]:
-   path=pathlib.Path(z["path"]);req(sha(path)==z["sha256"],"reader original BTD SHA")
-   raw=rows(path);req(len(raw)==z["rows"],"reader source rows")
-   keys=canon_independent(raw).view("V25").ravel().copy();gids=gidraw(raw)
-   n=len(raw);sg=np.zeros(n,dtype="<u4");pl=np.zeros(n,dtype="<u2");masks=np.zeros(n,dtype="u1");actual=np.zeros(n,dtype="u1")
-   for j in range(n):
-    b=f.read(PROV.size);req(len(b)==PROV.size,"truncated disposition");sid,ix,gid,src,ply,mask=PROV.unpack(b);req(sid==z["id"]and ix==j and gid==int(gids[j]) and gid in info,"reader disposition row/GID")
-    g=info[gid];req(src==g["source_gid"]and g["budget"]==z["budget"]and ply in g["labels"],"reader source GID/ply provenance")
-    cp,result,stm=g["labels"][ply];v={"1-0":2,"1/2-1/2":1,"0-1":0}[result];_,_,storedcp,wdl,stm0,gid0=REC.unpack(raw[j]);req(cp==storedcp and stm0==int(stm)and wdl==(v if not stm else 2-v) and gid0==gid,"reader raw label/result perspective")
-    sg[j]=src;pl[j]=ply;actual[j]=mask
-    masks[j]=(M_END if z["phase"]!="mid"else 0)|(M_DIG if hit(known,keys[j].tobytes())else 0)|(M_GID if gid in held or src in held else 0)|(M_PREFIX if g["pre"]else 0)
-   files.append(dict(meta=z,raw=raw,keys=keys,gid=gids,source_gid=sg,ply=pl,mask=masks));stored.append(actual)
-  req(f.read(1)==b"","extra disposition data")
+ files=[];source_meta=[];seen_gids=set();seen_seeds=set();used_plies=set();v5used=new_v5_seen();bc=collections.Counter();wave_prefix_holds={};wave_gid_holds={};reader_legal_plies=0;reader_natural_games=0;reader_worker_count=0;archives=[]
+ for entry,w in zip(entries,m["wave_proofs"]):
+  wave=entry["wave"];folder=root/"runs"/f"wave-{wave:03d}";r=js(folder/"verified/verified.json")
+  req(r["schema"] in(V4_SCHEMA,V5_SCHEMA)and r["status"]=="VERIFIED_KNOWN_SCOPE_QUARANTINE_ONLY","reader wave scope")
+  ctx=context_for(r,contexts);v5=r["schema"]==V5_SCHEMA;av=check_archive(folder,entry,r);archives.append(av)
+  req(w["archive"]==av and w["schema"]==r["schema"]and w["budget_counts"]==r["budgets"]and w["phase_counts"]==r["counts"]and w["policy_counts"]==r["policy_counts"],"reader pinned wave proof metadata")
+  assignments,ids=validate_v5(folder,r,ctx,wave)if v5 else ({},{})
+  byname={};pos=collections.Counter();wcwave=collections.Counter();actual_workers=[];prefix_holds=set();gid_holds=set();accepted=collections.Counter();native=0;legalp=0
+  req(set(r["counts"])==set(r["files"]),"reader original wave file inventory")
+  for name,z in sorted(r["files"].items()):
+   role,budget,ph=meta_name(name);q=folder/"verified"/name;raw=rows(q);req(sha(q)==z["sha256"]and len(raw)==z["rows"]==r["counts"][name],"reader original source SHA/count")
+   sid=len(files);req(sid<65536,"source file id")
+   fm=dict(id=sid,wave=wave,path=str(q),name=name,sha256=z["sha256"],rows=len(raw),role=role,budget=budget,phase=ph)
+   n=len(raw);keys=canon_independent(raw).view("V25").ravel().copy()
+   z0=dict(meta=fm,raw=raw,keys=keys,gid=gidraw(raw),source_gid=np.zeros(n,dtype="<u4"),ply=np.zeros(n,dtype="<u2"),mask=np.zeros(n,dtype="u1"))
+   files.append(z0);source_meta.append(fm);byname[name]=z0
+  req(len(r["workers"])==(len(assignments)if v5 else 3),"reader worker inventory count")
+  exact_inventory([x["path"]for x in r["workers"]],[x["worker"]for x in w["raw_workers"]],"raw worker")
+  for j,wr in enumerate(r["workers"]):
+   lane=int(wr["path"].split("-")[-1]);req(wr["path"]==f"worker-{lane}"and (v5 or lane==j),"reader worker lane/order")
+   q=folder/wr["path"];wp=q/"receipt.json";x=js(wp);led=q/"all-trajectories.jsonl";ap=q/"attempts.jsonl"
+   req(sha(wp)==wr["receipt_sha256"]and sha(led)==x["ledger_sha256"]and sha(ap)==x["attempts_sha256"]and x["gate_sha256"]==r["gate_sha256"]and x["mid_binding"]==r["mid_binding"]and x["sources"]==r["sources"]and x["scope"]=="QUARANTINE_ONLY","reader worker receipt/source hashes")
+   schema="RAM72_CLAIMSAFE_WORKER_MIDV5"if v5 else"RAM72_CLAIMSAFE_WORKER_V2";st="PRODUCED_CLAIMSAFE_MIDV5"if v5 else"PRODUCED_CLAIMSAFE_V2"
+   req(x["schema"]==schema and x["status"]==st and x["source_sha256"]==r["mid_binding"]["variant_sources"]["produce_mid_v5.py"if v5 else"produce_mid.py"],"reader worker schema/source")
+   budget=wr["budget"];gid0=3500000000+wave*100000+lane*10000;seed0=202612300000000000+wave*100000+lane*10000
+   req(x["budget"]==budget and budget in (10000,20000)and x["game_id_base"]==gid0 and x["seed_base"]==seed0 and(v5 or budget==(10000 if lane<2 else 20000)),"reader worker namespace")
+   attempts=[json.loads(l)for l in ap.open()];req(len(attempts)==x["attempts"]and sum(z["nodes"]for z in attempts)==x["native_nodes"]==wr["nodes"],"reader attempt/node totals");native+=x["native_nodes"]
+   starts=None;ass=None
+   if v5:
+    ass=assignments[lane];sp=q/"starts.jsonl";req(sha(sp)==x["starts_sha256"]and x["plan_sha"]==r["plan_sha"]and x["lane"]==lane and x["engine_context_closed"]is True and x["engine_returncode"]==0 and x["engine_pgid"]==ids[lane]["identity"]["pgid"]and x["engine_start_ticks"]>0 and ass["budget"]==budget,"reader V5 worker completion");starts=[json.loads(l)for l in sp.open()]
+    req(len(starts)==len(attempts)<=len(ass["sources"])and wr["attempts"]==len(attempts)and wr["reserved"]==len(ass["sources"])and wr["unstarted"]==len(ass["sources"])-len(attempts),"reader V5 reservations")
+   for k,a0 in enumerate(attempts):
+    gid=a0["gid"];seed=a0["seed"];req(gid==gid0+k and seed==seed0+k and gid not in seen_gids and seed not in seen_seeds and a0["reason"]in("NATURAL_ELIGIBLE","HELD_AMBIGUOUS","UNRESOLVED_REJECT"),"reader global attempt GID/seed")
+    seen_gids.add(gid);seen_seeds.add(seed)
+    if v5:
+     req(a0["index"]==k and a0["plan_sha"]==r["plan_sha"]and set(a0)==set(starts[k])|{"nodes","reason"},"reader V5 attempt schema")
+     sg,so=starts[k]["source"];v5_claim(v5used,budget,sg,so)
+   wcounts=collections.Counter();before=sum(pos.values());nlines=0
+   with led.open()as f:
+    for k,line in enumerate(f):
+     req(k<len(attempts),"reader extra raw trajectory");g=json.loads(line);a0=attempts[k];gid=g["game_id"];seed=g["seed"]
+     req(gid==a0["gid"]and seed==a0["seed"]and g["budget"]==budget and g["native_nodes"]==a0["nodes"]and g["eligibility"]==a0["reason"]and g["fixture"]is False and 12<=len(g["prefix"])<=20,"reader raw attempt binding")
+     src=expected_prefix(g,a0,ctx,ass,starts);sg=int(src["gid"])
+     # Independently validate every mandatory/optional claim and natural outcome
+     # using original python-chess legal verifier; then reconstruct exact board
+     # sequence independently from builder's claim_core/packed encoder.
+     vv=legacy_legal_verify(g,scope="QUARANTINE_ONLY");status=vv["status"];wcounts[status]+=1;reader_natural_games+=status=="NATURAL_ELIGIBLE"
+     board=chess.Board();pre=False
+     for u in g["prefix"]:
+      req(board.outcome(claim_draw=False)is None,"reader prefix terminal");board.push(board.parse_uci(u))
+      if board.ply()>=12:
+       key=orbit(board);req(not hit(ctx["digest"],key),"reader old protected prefix");pre|=hit(known,key)
+     if pre:prefix_holds.add(gid)
+     if gid in held or sg in held:gid_holds.add(gid)
+     rng=random.Random(seed^0x9E3779B97F4A7C15);plen=len(g["prefix"])
+     split="val"if int.from_bytes(hashlib.sha256(str(seed).encode()).digest()[:8],"big")%100==7 else"train"
+     result=g["result"];native_trace=0;raw_count=0
+     for ply,x0 in enumerate(g["search"],plen):
+      req(board.outcome(claim_draw=False)is None,"reader after natural terminal");mv=board.parse_uci(x0["uci"]);req(mv in board.legal_moves,"reader illegal move")
+      cp=x0["cp"];n=x0["nodes"];dep=x0["completed_depth"];aligned=x0["aligned"];native_trace+=n;wcounts["misaligned"]+=not aligned
+      ph=phase(board);quiet=not board.is_check()and not board.is_capture(mv)and not mv.promotion and board.halfmove_clock<80
+      expected=(quiet and aligned and dep>0 and cp is not None and abs(cp)<4000 and n>=budget and ph in("mid","end")and(ph=="end"or rng.random()<.55)and(abs(cp)<=1000 or rng.random()<.3))
+      req(bool(expected)==(x0["sel"]or x0["protected_rejected"])and not(x0["sel"]and x0["protected_rejected"]),"reader selection RNG")
+      if expected:
+       key=orbit(board);req(hit(ctx["digest"],key)==x0["protected_rejected"],"reader original protection")
+       if x0["protected_rejected"]:wcounts["protected_rejected"]+=1
+       else:
+        raw_count+=1
+        if status=="NATURAL_ELIGIBLE":
+         # Independent board, 25-byte packed identity, exact CP and natural
+         # WDL perspective. Match the first eligible published subsequence in
+         # original per-file/worker order, not same-score/same-side guesses.
+         key_raw=packed(board);stm=key_raw[24];v0={"1-0":2,"1/2-1/2":1,"0-1":0}[result]
+         rec=key_raw[:24]+struct.pack("<hBBI",cp,v0 if stm==0 else 2-v0,stm,gid)
+         name=f"QUARANTINE-{split}-n{budget}-{ph}.btd";z=byname.get(name);ix=pos[name]
+         if z is not None and ix<len(z["raw"])and z["raw"][ix].tobytes()==rec:
+          req((gid,ply)not in used_plies,"reader duplicate source disposition");used_plies.add((gid,ply))
+          reader_match(z,ix,rec,key,gid,sg,ply,pre,held,known);pos[name]+=1
+      board.push(mv)
+     req(board.fen()==g["final_fen"]and native_trace==g["native_nodes"]and raw_count==g["raw_candidate_count"]==vv["raw_candidates"],"reader independent final/source label counts")
+     wcounts["raw_candidates"]+=raw_count;wcounts["admitted_candidates"]+=vv["admitted_candidates"]
+     nlines+=1;legalp+=len(g["prefix"])+len(g["search"])
+   req(nlines==len(attempts)and dict(+wcounts)=={k:n for k,n in x["counts"].items()if n}=={k:n for k,n in wr["counts"].items()if n},"reader raw worker scope/counters")
+   pub=sum(pos.values())-before;req(pub==wr["accepted"],"reader original worker published coverage")
+   if v5:req(wr["source_gids"]==[z["source"][0]for z in starts],"reader V5 source GID set")
+   accepted[budget]+=pub;wcwave.update(wcounts);reader_worker_count+=1
+   actual_workers.append(dict(worker=wr["path"],receipt_sha=sha(wp),ledger_sha=sha(led),attempts_sha=sha(ap),attempts=len(attempts),published=pub))
+  exact_inventory(actual_workers,w["raw_workers"],"raw worker metadata")
+  req(all(pos[n]==z["meta"]["rows"]for n,z in byname.items()),"reader unmatched published source row")
+  wcwave["dedup"]=r["dedup"];req(dict(+wcwave)=={k:n for k,n in r["policy_counts"].items()if n}and accepted==collections.Counter({int(k):v for k,v in r["budgets"].items()})and sum(pos.values())==wcwave["admitted_candidates"]-r["dedup"]and native==w["native_nodes"]and legalp==w["legal_plies"],"reader original wave/source conservation")
+  req(sorted(prefix_holds)==w["prefix_new_held_generated_gids"]and sorted(gid_holds)==w["whole_held_generated_gids"],"reader whole-game hold scope")
+  bc.update(accepted);reader_legal_plies+=legalp
+  print("independent wave",wave,"rows",sum(pos.values()),flush=True)
+ fields=("id","wave","path","name","sha256","rows","role","budget","phase")
+ exact_inventory(source_meta,[{k:z[k]for k in fields}for z in m["source_files"]],"published source files")
+ req(sum(z["rows"]for z in source_meta)==m["input_rows"]==len(used_plies) and bc==collections.Counter({10000:state["totals"]["10000"]-3050335,20000:state["totals"]["20000"]-1738935}),"reader complete terminal/cell totals")
+ # Independently reconstructed records, not manifest-trusted CP-only map.
  rep,unexpected=prior_decisions(files,prior,pm)
  expectedrep=[json.loads(l)for l in(o/"prior-lower-budget-removals.jsonl").open()];req(rep==expectedrep and unexpected==m["prior_exact_overlap_events"],"reader prior cross-dedup mismatch")
- streams={n:(o/n).open("rb")for n in m["output_files"]};kk=[];counts=collections.Counter()
+ streams={n:(o/n).open("rb")for n in m["output_files"]};kk=[];counts=collections.Counter();cells=collections.defaultdict(collections.Counter);wavecells=collections.defaultdict(collections.Counter)
+ prov=o/"source-dispositions.bin";req(prov.stat().st_size==PROV.size*m["input_rows"],"reader disposition length")
  try:
-  for z,actual in zip(files,stored):
-   req(np.array_equal(z["mask"],actual),"reader independent disposition mismatch")
-   counts.update(map(int,actual));keep=actual==0
-   if np.any(keep):
-    n=z["meta"]["name"];req(n in streams and z["meta"]["phase"]=="mid","reader role/phase leakage");b=z["raw"][keep].tobytes();req(streams[n].read(len(b))==b,"reader retained byte sequence mismatch");kk.append(z["keys"][keep].copy())
-  for n,s in streams.items():
-   req(s.read(1)==b""and sha(o/n)==m["output_files"][n]["sha256"],"reader output count/SHA")
+  with prov.open("rb")as f:
+   for z,sm in zip(files,m["source_files"]):
+    n=len(z["raw"]);actual=np.zeros(n,dtype="u1")
+    for j in range(n):
+     b=f.read(PROV.size);req(len(b)==PROV.size,"truncated disposition");sid,ix,gid,sg,ply,mask=PROV.unpack(b);check_disposition(z,j,sid,ix,gid,sg,ply,mask);actual[j]=mask
+    req(np.array_equal(z["mask"],actual),"reader independent disposition mismatch")
+    c=collections.Counter(map(int,actual));counts.update(c);keep=actual==0
+    req(dict(c)=={int(k):v for k,v in sm["exclusive_masks"].items()}and int(keep.sum())==sm["retained"],"reader per-file disposition counts")
+    fm=z["meta"];cell=f"{fm['role']}/{fm['budget']}/{fm['phase']}";cells[cell].update(c);wavecells[str(fm["wave"])+"/"+cell].update(c)
+    if np.any(keep):
+     name=fm["name"];req(name in streams and fm["phase"]=="mid","reader role/phase leakage");b=z["raw"][keep].tobytes();req(streams[name].read(len(b))==b,"reader retained byte sequence mismatch");kk.append(z["keys"][keep].copy())
+   req(f.read(1)==b"","extra disposition data")
+  expected_outputs={f"QUARANTINE-{role}-n{budget}-mid.btd"for role in("train","val")for budget in(10000,20000)}
+  req(set(streams)==expected_outputs,"reader unknown/missing output cell")
+  for name,f in streams.items():
+   x=m["output_files"][name];req(f.read(1)==b""and sha(o/name)==x["sha256"]and (o/name).stat().st_size==x["bytes"]==x["rows"]*32,"reader output count/SHA")
  finally:
-  for s in streams.values():s.close()
+  for f in streams.values():f.close()
  keys=np.sort(np.concatenate(kk))if kk else np.empty(0,dtype="V25")
- req(len(keys)==m["retained_rows"]==counts[0] and len(np.unique(keys))==len(keys)and keys.tobytes()==(o/"retained-feature-orbits.bin").read_bytes()and dict(counts)=={int(k):v for k,v in m["exclusive_masks"].items()},"reader aggregate mismatch")
- proof=dict(status="INDEPENDENT_MID_QUARANTINE_VERIFIED_NO_TRAINING",manifest_sha=h,input_rows=sum(counts.values()),retained_rows=len(keys),held_rows=sum(counts.values())-len(keys),zero_final_known_or_whole_gid_or_prefix_hold_overlap=True,zero_unresolved_cross_prior_after_required_sidecar=True,prior_replacements_required=len(rep),retained_keys_sha=m["retained_keys_sha"],raw_prefix_source_gids_verified=len(info))
+ req(len(keys)==m["retained_rows"]==counts[0] and len(np.unique(keys))==len(keys)and keys.tobytes()==(o/"retained-feature-orbits.bin").read_bytes()and dict(counts)=={int(k):v for k,v in m["exclusive_masks"].items()}and sum(counts.values())==m["input_rows"]and m["held_rows"]==m["input_rows"]-len(keys),"reader aggregate mismatch")
+ req({k:dict(v)for k,v in cells.items()}=={k:{int(mask):n for mask,n in v.items()}for k,v in m["by_cell"].items()}and {k:dict(v)for k,v in wavecells.items()}=={k:{int(mask):n for mask,n in v.items()}for k,v in m["by_wave_cell"].items()},"reader per-cell/per-wave totals mismatch")
+ proof=dict(status="INDEPENDENT_MID_QUARANTINE_VERIFIED_NO_TRAINING",manifest_sha=h,input_rows=sum(counts.values()),retained_rows=len(keys),held_rows=sum(counts.values())-len(keys),zero_final_known_or_whole_gid_or_prefix_hold_overlap=True,zero_unresolved_cross_prior_after_required_sidecar=True,prior_replacements_required=len(rep),retained_keys_sha=m["retained_keys_sha"],verified_waves=len(entries),verified_worker_receipts=reader_worker_count,verified_source_files=len(files),verified_archive_sha_count=len(archives),legal_plies=reader_legal_plies,natural_games=reader_natural_games,exact_independent_source_dispositions=len(used_plies),terminal_proof_sha=inp["terminal_proof"].rsplit("::",1)[1],held_gid_inventory_sha=inp["hold_gid_inventory"].rsplit("::",1)[1])
  jwrite(a.proof,proof);print(json.dumps(proof,sort_keys=True),flush=True)
 def selftest():
  b=chess.Board()
@@ -511,10 +622,32 @@ def selftest():
  forged=copy.deepcopy(g);forged["claims"].pop(0)
  try:verify_trace(forged,att,budget,dict(pool=[zz0],digest=fake),fake);raise AssertionError("missing claim accepted")
  except RuntimeError as e:req("claim missing/spurious"in str(e),"unexpected forged claim failure")
- print(json.dumps(dict(status="PURE_SYNTHETIC_PASS",tests=["independent canonical","exact 32-byte BTD","STM WDL","malformed nibble reject","higher budget duplicate","protected/held group no promotion","cross-role block","prior lower replacement","higher prior hold","protected digest","compact held provenance","natural fivefold and claim witness replay","forged missing claim rejected"],engine_queries=0,files_written=0)))
+
+ # Reader must reject a same-CP/same-side fabricated ply, even if duplicate
+ # board/label exists later. The first matched legal source subsequence sets ply.
+ zzr=dict(meta=dict(id=7,phase="mid"),raw=x,keys=canon_independent(x).view("V25").ravel().copy(),gid=gidraw(x),source_gid=np.zeros(1,dtype="<u4"),ply=np.zeros(1,dtype="<u2"),mask=np.zeros(1,dtype="u1"))
+ reader_match(zzr,0,r,k,1234,222,24,False,set(),np.array([dig(other)],dtype="<u8"));check_disposition(zzr,0,7,0,1234,222,24,0)
+ def rejected(fn,word):
+  try:fn();raise AssertionError("forgery accepted "+word)
+  except RuntimeError as err:req(word in str(err),"wrong failure "+str(err))
+ rejected(lambda:check_disposition(zzr,0,7,0,1234,222,26,0),"source board/ply")
+ b2=b.copy();b2.push(next(iter(b2.legal_moves)));b2.push(next(iter(b2.legal_moves)));r2=row_bytes(b2,135,"1-0",1234)
+ rejected(lambda:reader_match(zzr,0,r2,orbit(b2),1234,222,24,False,set(),np.array([dig(other)],dtype="<u8")),"board/BTD identity")
+ rejected(lambda:exact_inventory([206,207],[206],"wave proof"),"missing/extra/reordered")
+ rejected(lambda:exact_inventory([{"id":0},{"id":1}],[{"id":0}],"published source files"),"missing/extra/reordered")
+ ts="a"*64;rs="b"*64;we=[dict(wave=206,receipt_sha=rs)];proof=dict(status="ROOT_PINNED_MID_CLEAN_TERMINAL_NO_TRAINING",terminal_sha256=ts,next_wave=207,last_verified_wave=206,last_verified_receipt_sha=rs,controller_exit_verified=True,no_active_workers=True,all_completed_waves_archived=True)
+ state=dict(status="DEADLINE_COMPLETE",controller="CLAIMSAFE_V2",variant="RAM72_MID_V5_NOREUSE",next_wave=207,last_wave=206,receipt_sha256=rs)
+ rejected(lambda:terminal_check(state,ts,proof,we),"V5 terminal")
+ state["no_active_workers"]=True;req(terminal_check(state,ts,proof,we)=="RAM72_MID_V5_NOREUSE","valid V5 terminal")
+ pbad=dict(proof,no_active_workers=False);rejected(lambda:terminal_check(state,ts,pbad,we),"external root terminal proof")
+ vvseen=new_v5_seen();v5_claim(vvseen,10000,42,k.hex())
+ rejected(lambda:v5_claim(vvseen,10000,42,other.hex()),"GID or orbit")
+ rejected(lambda:v5_claim(vvseen,10000,43,k.hex()),"GID or orbit")
+ v5_claim(vvseen,20000,42,k.hex())
+ print(json.dumps(dict(status="PURE_SYNTHETIC_PASS",tests=["independent canonical","exact 32-byte BTD","STM WDL","malformed nibble reject","higher budget duplicate","protected/held group no promotion","cross-role block","prior lower replacement","higher prior hold","protected digest","compact held provenance","natural fivefold and claim witness replay","forged missing claim rejected","same-CP same-side forged ply rejected","same-CP wrong board rejected","missing wave inventory rejected","missing source inventory rejected","missing explicit V5 terminal rejected","valid V5 clean terminal","false external terminal proof rejected","V5 duplicated GID rejected","V5 duplicated orbit rejected"],engine_queries=0,files_written=0)))
 def main():
  p=argparse.ArgumentParser();sub=p.add_subparsers(dest="action",required=True);b=sub.add_parser("build")
- b.add_argument("--root",type=pathlib.Path,required=True);b.add_argument("--terminal",required=True);b.add_argument("--wave-index",required=True);b.add_argument("--known",required=True);b.add_argument("--known-receipt",required=True);b.add_argument("--contexts",required=True);b.add_argument("--hold-gids",action="append",default=[]);b.add_argument("--required-key",action="append",default=[]);b.add_argument("--prior",action="append",required=True);b.add_argument("--out",type=pathlib.Path,required=True)
+ b.add_argument("--root",type=pathlib.Path,required=True);b.add_argument("--terminal",required=True);b.add_argument("--terminal-proof",required=True);b.add_argument("--wave-index",required=True);b.add_argument("--known",required=True);b.add_argument("--known-receipt",required=True);b.add_argument("--contexts",required=True);b.add_argument("--hold-gid-inventory",required=True);b.add_argument("--prior",action="append",required=True);b.add_argument("--out",type=pathlib.Path,required=True)
  r=sub.add_parser("verify");r.add_argument("--manifest",required=True);r.add_argument("--proof",type=pathlib.Path,required=True);sub.add_parser("selftest");a=p.parse_args()
  if a.action=="build":build(a)
  elif a.action=="verify":reader(a)

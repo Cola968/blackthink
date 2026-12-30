@@ -151,7 +151,9 @@ std::array<std::uint8_t, 32> file_checksum(const std::uint8_t* image, std::size_
 static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::size_t size, std::string& error) {
   const bool a5 = size >= 52 && std::memcmp(data, "BTN5", 4) == 0;
   const std::size_t HEAD = a5 ? 52 : 48;
-  const int NTH = a5 ? int(rd<std::uint32_t>(data + 16)) : 0;
+  const std::uint32_t attacks = a5 ? rd<std::uint32_t>(data + 16) : 0;  // row count, bits 28-29: weight shift
+  const int NTH = int(attacks & 0x0FFFFFFF), SHIFT = int(attacks >> 28);
+  if (SHIFT != 0 && SHIFT != 2) { error = "BTN5: unsupported attack weight scale"; return nullptr; }
   auto fail = [&](const char* m) { error = std::string("BTN4: ") + m; return nullptr; };
   if (size < HEAD) return fail("short file");
   const int H = int(rd<std::uint32_t>(data + 4)), NF = NUM_FEATURES_KB;
@@ -177,6 +179,11 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
     const int TW = net->thr_width = std::max(64, (last + 63) / 64 * 64);
     std::vector<std::int8_t> rows(std::size_t(NTH) * std::size_t(TW));
     for (int f = 0; f < NTH; ++f) std::memcpy(&rows[std::size_t(f) * std::size_t(TW)], t + std::size_t(f) * std::size_t(H), std::size_t(TW));
+    if (SHIFT) for (const std::int8_t v : rows) if (v > 15 || v < -15) return fail("attack weight out of range");
+    net->thr_shift = SHIFT;
+    std::array<bool, 144> used{};
+    for (std::size_t f = 0; f < std::size_t(THREAT_BLOCK); ++f) for (std::size_t i = 0; i < std::size_t(TW) && !used[f / 64]; ++i) used[f / 64] = rows[f * std::size_t(TW) + i] != 0;
+    for (int f = 0; f < 144; ++f) net->thr_live[std::size_t(f)] = NTH > THREAT_BLOCK || used[std::size_t(f)] || used[std::size_t((f / 12 + 6) % 12 * 12 + (f % 12 + 6) % 12)];
     net->thr = shared_copy(rows.data(), rows.size(), sum, "att");
     p += std::size_t(NTH) * std::size_t(H);
   }
@@ -430,7 +437,7 @@ struct NnzTable {
 };
 static constexpr NnzTable NNZ{};
 
-__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket) {
+__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket, const std::int16_t* extra0 = nullptr, const std::int16_t* extra1 = nullptr) {
   const int H = net.hidden, half = H / 2;
   const Deep& d = *net.deep;
   alignas(64) std::uint8_t x[MAX_HIDDEN];
@@ -438,7 +445,22 @@ __attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Networ
   for (int side = 0; side < 2; ++side) {  // clamp(a) * clamp(b) / 512 -> 0..127
     const std::int16_t* a = side ? nstm : stm;
     std::uint8_t* out = x + side * half;
-    for (int i = 0; i < half; i += 32) {
+    int first = 0;
+    if (const std::int16_t* e = side ? extra1 : extra0) {  // BT-A5: the first thr_width units of the first half see attacks
+      const __m128i shift = _mm_cvtsi32_si128(net.thr_shift);
+      first = net.thr_width;
+      for (int i = 0; i < first; i += 32) {
+        auto prod = [&](int o) {
+          const __m256i s = _mm256_add_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(a + o)), _mm256_sll_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(e + o)), shift));
+          const __m256i u = _mm256_min_epi16(_mm256_max_epi16(s, zero), qa);
+          const __m256i v = _mm256_min_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(a + half + o)), qa);
+          return _mm256_mulhi_epi16(_mm256_slli_epi16(u, 7), v);
+        };
+        const __m256i p = _mm256_packus_epi16(prod(i), prod(i + 16));
+        _mm256_store_si256(reinterpret_cast<__m256i*>(out + i), _mm256_permute4x64_epi64(p, 0xD8));
+      }
+    }
+    for (int i = first; i < half; i += 32) {
       auto prod = [&](int o) {
         const __m256i u = _mm256_min_epi16(_mm256_max_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(a + o)), zero), qa);
         const __m256i v = _mm256_min_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(a + half + o)), qa);  // negative values are cut by packus
@@ -548,6 +570,7 @@ int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int
   if (n.deep) return evaluate_deep(n, s, o, b);
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
+int evaluate_with_attacks(const Network& n, const std::int16_t* s, const std::int16_t* o, const std::int16_t* es, const std::int16_t* eo, int b) { return evaluate_deep(n, s, o, b, es, eo); }
 int threat_features(const Position& pos, bool two_kinds, int* white, int* black) {
   const U64 occ = pos.occupied();
   int flip[2];  // board turned for black, mirrored if the own king is on files e-h
@@ -588,51 +611,76 @@ __attribute__((target("avx2"))) void add_threat_rows(const Network& net, std::in
   }
 }
 
-void threat_state(const Position& pos, ThreatState& st) {
-  const U64 occ = st.occ = pos.occupied();
-  for (int p = 0; p < 2; ++p) st.flip[p] = (p ? 56 : 0) ^ ((pos.king_sq(Color(p)) & 7) >= 4 ? 7 : 0);
-  for (U64 b = occ; b; b &= b - 1) {
-    const int s = __builtin_ctzll(b), a = pos.piece_on(s);
-    st.piece[s] = std::uint8_t(a);
-    U64 x;
-    switch (a % 6) {
-      case PAWN: x = att::T.pawn[a / 6][s]; break;
-      case KNIGHT: x = att::T.knight[s]; break;
-      case BISHOP: x = att::bishop(s, occ); break;
-      case ROOK: x = att::rook(s, occ); break;
-      case QUEEN: x = att::bishop(s, occ) | att::rook(s, occ); break;
-      default: x = att::T.king[s];
-    }
-    st.att[s] = x & occ;
+static U64 ray_of(int p, int s, U64 occ) {
+  switch (p % 6) {
+    case PAWN: return att::T.pawn[p / 6][s];
+    case KNIGHT: return att::T.knight[s];
+    case BISHOP: return att::bishop(s, occ);
+    case ROOK: return att::rook(s, occ);
+    case QUEEN: return att::bishop(s, occ) | att::rook(s, occ);
+    default: return att::T.king[s];
   }
 }
 
-bool threat_delta(const ThreatState* from, const ThreatState& to, bool two_kinds, ThreatDelta& d) {
-  d.n_add = d.n_sub = 0;
+__attribute__((target("avx2"))) void threat_state(const Position& pos, const ThreatState* from, ThreatState& st, U64& changed) {
+  const U64 occ = st.occ = pos.occupied();
+  for (int p = 0; p < 2; ++p) st.flip[p] = (p ? 56 : 0) ^ ((pos.king_sq(Color(p)) & 7) >= 4 ? 7 : 0);
+  static_assert(sizeof(int) == 4);
+  U64 same = 0;
+  for (int i = 0; i < 64; i += 32) {  // the board as bytes, compared with the earlier one
+    auto ld = [&](int o) { return _mm256_loadu_si256(reinterpret_cast<const __m256i*>(pos.board_data() + i + o)); };
+    const __m256i b = _mm256_permutevar8x32_epi32(_mm256_packs_epi16(_mm256_packs_epi32(ld(0), ld(8)), _mm256_packs_epi32(ld(16), ld(24))), _mm256_setr_epi32(0, 4, 1, 5, 2, 6, 3, 7));
+    _mm256_store_si256(reinterpret_cast<__m256i*>(st.piece + i), b);
+    if (from) same |= U64(std::uint32_t(_mm256_movemask_epi8(_mm256_cmpeq_epi8(b, _mm256_load_si256(reinterpret_cast<const __m256i*>(from->piece + i)))))) << i;
+  }
+  changed = ~same;
+  if (!from) {
+    std::memset(st.ray, 0, sizeof(st.ray));
+    for (U64 b = occ; b; b &= b - 1) { const int s = __builtin_ctzll(b); st.ray[s] = ray_of(st.piece[s], s, occ); }
+    return;
+  }
+  std::memcpy(st.ray, from->ray, sizeof(st.ray));
+  for (U64 b = changed; b; b &= b - 1) { const int s = __builtin_ctzll(b); st.ray[s] = occ >> s & 1 ? ray_of(st.piece[s], s, occ) : 0; }
+  const U64 sliders = pos.pieces(WHITE, BISHOP) | pos.pieces(BLACK, BISHOP) | pos.pieces(WHITE, ROOK) | pos.pieces(BLACK, ROOK) | pos.pieces(WHITE, QUEEN) | pos.pieces(BLACK, QUEEN);
+  for (U64 b = sliders & same; b; b &= b - 1) { const int s = __builtin_ctzll(b); if (st.ray[s] & changed) st.ray[s] = ray_of(st.piece[s], s, occ); }
+}
+
+__attribute__((target("avx2"))) bool threat_delta(const ThreatState* from, const ThreatState& to, U64 changed, const Network& net, ThreatDelta& d) {
+  const bool two_kinds = net.num_threats > THREAT_BLOCK;
+  int na = 0, ns = 0;
   static constexpr auto other = [](int p) { return p < 6 ? p + 6 : p - 6; };
   auto put = [&](int (*out)[MAX_THREATS], int& n, const ThreatState& st, int s, U64 x) {
+    if (n + 2 * 8 > MAX_THREATS) return false;  // a piece attacks at most 8 occupied squares
     const int a = st.piece[s], b = other(a);
+    const std::uint8_t* live = &net.thr_live[std::size_t(a) * 12];
     for (; x; x &= x - 1) {
-      if (n + 2 > MAX_THREATS) return false;
       const int q = __builtin_ctzll(x), v = st.piece[q], w = (a * 12 + v) * 64, k = (b * 12 + other(v)) * 64;
-      out[0][n] = w + (q ^ to.flip[0]); out[1][n++] = k + (q ^ to.flip[1]);
+      out[0][n] = w + (q ^ to.flip[0]); out[1][n] = k + (q ^ to.flip[1]); n += live[v];  // kinds without weights are overwritten by the next row
       if (two_kinds) { out[0][n] = THREAT_BLOCK + w + (s ^ to.flip[0]); out[1][n++] = THREAT_BLOCK + k + (s ^ to.flip[1]); }
     }
     return true;
   };
+  d.n_add = d.n_sub = 0;
   if (!from) {
-    for (U64 b = to.occ; b; b &= b - 1) { const int s = __builtin_ctzll(b); if (!put(d.add, d.n_add, to, s, to.att[s])) return false; }
+    for (U64 b = to.occ; b; b &= b - 1) { const int s = __builtin_ctzll(b); if (!put(d.add, na, to, s, to.ray[s] & to.occ)) return false; }
+    d.n_add = na;
     return true;
   }
-  U64 changed = from->occ ^ to.occ;  // squares whose content differs
-  for (U64 b = from->occ & to.occ; b; b &= b - 1) { const int s = __builtin_ctzll(b); if (from->piece[s] != to.piece[s]) changed |= U64(1) << s; }
-  for (U64 b = from->occ | to.occ; b; b &= b - 1) {
-    const int s = __builtin_ctzll(b);
-    const U64 bit = U64(1) << s, o = from->occ & bit ? from->att[s] : 0, n = to.occ & bit ? to.att[s] : 0;
-    const bool same = !(changed & bit);
-    if (const U64 x = same ? o & (~n | changed) : o; x && !put(d.sub, d.n_sub, *from, s, x)) return false;
-    if (const U64 x = same ? n & (~o | changed) : n; x && !put(d.add, d.n_add, to, s, x)) return false;
+  U64 todo = 0;  // squares with a different attack set or with an attack on a changed square
+  const __m256i oo = _mm256_set1_epi64x(static_cast<long long>(from->occ)), on = _mm256_set1_epi64x(static_cast<long long>(to.occ)), ch = _mm256_set1_epi64x(static_cast<long long>(changed));
+  for (int i = 0; i < 64; i += 4) {
+    const __m256i o = _mm256_and_si256(_mm256_load_si256(reinterpret_cast<const __m256i*>(from->ray + i)), oo), n = _mm256_and_si256(_mm256_load_si256(reinterpret_cast<const __m256i*>(to.ray + i)), on);
+    const __m256i x = _mm256_or_si256(_mm256_xor_si256(o, n), _mm256_and_si256(_mm256_or_si256(o, n), ch));
+    todo |= U64(15 ^ _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(x, _mm256_setzero_si256())))) << i;
   }
+  for (U64 b = todo | changed; b; b &= b - 1) {
+    const int s = __builtin_ctzll(b);
+    const U64 o = from->ray[s] & from->occ, n = to.ray[s] & to.occ;
+    const bool same = !(changed >> s & 1);
+    if (const U64 x = same ? o & (~n | changed) : o; x && !put(d.sub, ns, *from, s, x)) return false;
+    if (const U64 x = same ? n & (~o | changed) : n; x && !put(d.add, na, to, s, x)) return false;
+  }
+  d.n_add = na; d.n_sub = ns;
   return true;
 }
 
@@ -641,8 +689,29 @@ __attribute__((target("avx2"))) void apply_threat_rows(const Network& net, std::
   const std::int8_t *pa[MAX_THREATS], *ps[MAX_THREATS];
   for (int k = 0; k < na; ++k) pa[k] = net.thr.get() + std::size_t(add[k]) * std::size_t(H);
   for (int k = 0; k < ns; ++k) ps[k] = net.thr.get() + std::size_t(sub[k]) * std::size_t(H);
-  for (int k = 0; k < na; ++k) for (int o = 0; o < H; o += 64) __builtin_prefetch(pa[k] + o);
-  for (int k = 0; k < ns; ++k) for (int o = 0; o < H; o += 64) __builtin_prefetch(ps[k] + o);
+  if (net.thr_shift) {  // |weight| <= 15: eight rows are summed in int8 (at most 120) before the sum is widened
+    for (int i = 0; i < H; i += 64) {
+      __m256i v[4];
+      for (int j = 0; j < 4; ++j) v[j] = src ? _mm256_load_si256(reinterpret_cast<const __m256i*>(src + i) + j) : _mm256_setzero_si256();
+      int k = 0;  // rows used so far, first the added, then the removed ones
+      while (k < na + ns) {
+        __m256i x = _mm256_setzero_si256(), y = x;
+        const int end = std::min(k + 8, na + ns), m = std::min(end, na);
+        for (; k < m; ++k) {
+          const __m256i* w = reinterpret_cast<const __m256i*>(pa[k] + i);
+          x = _mm256_add_epi8(x, _mm256_loadu_si256(w)); y = _mm256_add_epi8(y, _mm256_loadu_si256(w + 1));
+        }
+        for (; k < end; ++k) {
+          const __m256i* w = reinterpret_cast<const __m256i*>(ps[k - na] + i);
+          x = _mm256_sub_epi8(x, _mm256_loadu_si256(w)); y = _mm256_sub_epi8(y, _mm256_loadu_si256(w + 1));
+        }
+        v[0] = _mm256_add_epi16(v[0], _mm256_cvtepi8_epi16(_mm256_castsi256_si128(x))); v[1] = _mm256_add_epi16(v[1], _mm256_cvtepi8_epi16(_mm256_extracti128_si256(x, 1)));
+        v[2] = _mm256_add_epi16(v[2], _mm256_cvtepi8_epi16(_mm256_castsi256_si128(y))); v[3] = _mm256_add_epi16(v[3], _mm256_cvtepi8_epi16(_mm256_extracti128_si256(y, 1)));
+      }
+      for (int j = 0; j < 4; ++j) _mm256_store_si256(reinterpret_cast<__m256i*>(dst + i) + j, v[j]);
+    }
+    return;
+  }
   auto row = [](const std::int8_t* w) { return _mm256_cvtepi8_epi16(_mm_loadu_si128(reinterpret_cast<const __m128i*>(w))); };
   for (int i = 0; i < H; i += 64) {
     __m256i a = _mm256_setzero_si256(), b = a, c = a, d = a;

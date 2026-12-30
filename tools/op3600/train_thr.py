@@ -7,7 +7,7 @@ import os, struct, hashlib, sys
 from pathlib import Path
 import numpy as np, torch, torch.nn.functional as F
 import train_a4 as A
-THR = int(os.environ.get('THR', '1')); TW = int(os.environ.get('THRW', '0')); NT = 9216; WMAX = 127 / 255   # weights fit int8
+THR = int(os.environ.get('THR', '1')); TW = int(os.environ.get('THRW', '0')); NT = 9216; TS = int(os.environ.get('THRS', '1')); assert TS in (1, 4); WMAX = (127 if TS == 1 else 60) / 255; TQ = 255 / TS   # THRS=4: steps of 4/255 and |step count| <= 15, eight rows fit an int8 sum
 DIR = [(0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)]   # four rook directions, four bishop directions
 
 
@@ -23,7 +23,7 @@ def tables():
     return nxt, tab, ok
 
 
-TB = None
+TB = None; KIND = os.environ.get('THRM', 'all')   # which attacks are inputs: all | enemy (threats only) | piece (threats, and own knight, bishop, rook, queen protected by anything but the king)
 
 
 def attacks(row, sq, code, N):
@@ -42,7 +42,7 @@ def attacks(row, sq, code, N):
 class Net(A.Net):
     def __init__(s, H, seed=1): super().__init__(H, seed); s.thr = torch.nn.Parameter(torch.zeros(NT * THR, TW or H))
     def forward(s, fs, fn, off, bucket, ts, tn, toff):
-        w, b0, w1 = s.weights(); h = s.H // 2; tw = s.thr.clamp(-WMAX, WMAX); tw = tw + ((tw.detach() * 255).round() / 255 - tw.detach())
+        w, b0, w1 = s.weights(); h = s.H // 2; tw = s.thr.clamp(-WMAX, WMAX); tw = tw + ((tw.detach() * TQ).round() / TQ - tw.detach())
         def side(f, t):
             a = F.embedding_bag(f, w, off, mode='sum') + b0
             for x in t: a = a + F.pad(F.embedding_bag(x, tw, toff, mode='sum'), (0, s.H - tw.shape[1]))   # THRW: only the first units see attacks
@@ -56,7 +56,12 @@ class Net(A.Net):
 def decode(r):
     d = r.device; N = len(r); fs, fn, off, b, sc, wdl = A.decode(r); bits = ((r[:, :8].unsqueeze(-1) >> A.SH.to(d)) & 1).reshape(N, 64).bool(); row, sq = bits.nonzero(as_tuple=True)
     k = torch.arange(len(row), device=d) - off[row]; nib = r[:, 8:24][row, k >> 1].long(); code = torch.where((k & 1) == 1, nib >> 4, nib & 15); stm = r[:, 27].long()
-    kings = torch.zeros(N, 2, dtype=torch.long, device=d); ki = code % 6 == 5; kings[row[ki], code[ki] // 6] = sq[ki]; g, a, s, v, t = attacks(row, sq, code, N); cnt = torch.bincount(g, minlength=N); toff = torch.cumsum(cnt, 0) - cnt
+    kings = torch.zeros(N, 2, dtype=torch.long, device=d); ki = code % 6 == 5; kings[row[ki], code[ki] // 6] = sq[ki]; g, a, s, v, t = attacks(row, sq, code, N)
+    if KIND != 'all':
+        keep = (a // 6) != (v // 6)
+        if KIND == 'piece': keep = keep | ((a % 6 != 5) & (v % 6 != 0) & (v % 6 != 5))
+        g, a, s, v, t = [x[keep] for x in (g, a, s, v, t)]
+    cnt = torch.bincount(g, minlength=N); toff = torch.cumsum(cnt, 0) - cnt
     def feats(p):
         m = 56 * p ^ (7 * ((kings[torch.arange(N, device=d), p] & 7) >= 4).long()); q = p[g]; rel = lambda c: ((c // 6) != q).long() * 6 + c % 6; base = (rel(a) * 12 + rel(v)) * 64
         return [base + (t ^ m[g])] + ([NT + base + (s ^ m[g])] if THR == 2 else [])
@@ -69,10 +74,10 @@ def loss_of(net, r, lam, pw=2.0):
 
 def export(net, path):
     """"BTN5": as BTN4, plus the number of attack inputs; int8 attack rows directly after the accumulator bias"""
-    with torch.no_grad(): w, b0, w1 = [x.double().cpu() for x in net.weights()]; tw = (F.pad(net.thr.detach(), (0, net.H - net.thr.shape[1])).double().cpu().clamp(-WMAX, WMAX) * 255).round().numpy().astype(np.int8)
+    with torch.no_grad(): w, b0, w1 = [x.double().cpu() for x in net.weights()]; tw = (F.pad(net.thr.detach(), (0, net.H - net.thr.shape[1])).double().cpu().clamp(-WMAX, WMAX) * TQ).round().numpy().astype(np.int8)
     H = net.H; w1i = (w1 * 64).round().numpy().astype(np.int8); f = lambda x: x.detach().float().cpu().numpy().astype('<f4').tobytes()
     pay = (w * 255).round().numpy().astype('<i2').tobytes() + (b0 * 255).round().numpy().astype('<i2').tobytes() + tw.tobytes() + w1i.reshape(A.B, A.L1, H // 4, 4).transpose(0, 2, 1, 3).tobytes() + f(net.b1) + f(net.w2) + f(net.b2) + f(net.w3) + f(net.b3)
-    Path(path).write_bytes(b'BTN5' + struct.pack('<IIII', H, A.L1, A.L2, len(tw)) + hashlib.sha256(pay).digest() + pay)
+    Path(path).write_bytes(b'BTN5' + struct.pack('<IIII', H, A.L1, A.L2, len(tw) | (2 << 28 if TS == 4 else 0)) + hashlib.sha256(pay).digest() + pay)
 
 
 def selftest(pack):

@@ -68,6 +68,8 @@ constexpr int THREAT_BLOCK = 12 * 12 * 64, MAX_THREATS = 256;
 struct Network {
   AlignedPtr<std::int8_t> thr;   // [num_threats][thr_width], BT-A5 only
   int thr_width = 0;             // only the first thr_width accumulator units see attacks (rows are stored with this width)
+  std::array<std::uint8_t, 144> thr_live{};  // attacker * 12 + attacked piece: 1 if a row of this kind has any weight for one of the two sides
+  int thr_shift = 0;             // attack weights count 1 << thr_shift accumulator units each; with 2 every |weight| <= 15 (checked when loading)
   int num_threats = 0;           // 0, THREAT_BLOCK or 2 * THREAT_BLOCK
   std::unique_ptr<Deep> deep;    // set for BT-A4
   int hidden = 0;
@@ -106,15 +108,20 @@ int threat_features(const Position& pos, bool two_kinds, int* white, int* black)
 void add_threat_rows(const Network&, std::int16_t* acc, const int* rows, int n);
 // What the attack inputs of a position depend on; kept per ply so that the next evaluation only applies the difference.
 struct ThreatState {
-  U64 att[64], occ;             // attacked occupied squares per occupied square
-  std::uint8_t piece[64];
+  alignas(32) U64 ray[64];      // attacked squares (occupied or not) per occupied square, 0 for empty squares
+  alignas(32) std::uint8_t piece[64];
+  U64 occ;
   int flip[2];
   bool ok = false;
 };
-void threat_state(const Position& pos, ThreatState& st);
 struct ThreatDelta { int n_add = 0, n_sub = 0, add[2][MAX_THREATS], sub[2][MAX_THREATS]; };
+// State of `pos`; with `from` (state of an earlier position) only the attacks touched by the changed squares are computed again.
+// `changed` receives the squares whose content differs.
+void threat_state(const Position& pos, const ThreatState* from, ThreatState& st, U64& changed);
 // Rows to add and remove for both perspectives when going from `from` (nullptr = empty board) to `to`; false if a list would overflow.
-bool threat_delta(const ThreatState* from, const ThreatState& to, bool two_kinds, ThreatDelta& d);
+bool threat_delta(const ThreatState* from, const ThreatState& to, U64 changed, const Network& net, ThreatDelta& d);
+// evaluate() of a deep net with the attack accumulators (at most the first half of the units, scaled by thr_shift) added on the fly
+int evaluate_with_attacks(const Network&, const std::int16_t* stm, const std::int16_t* nstm, const std::int16_t* stm_att, const std::int16_t* nstm_att, int bucket);
 void apply_threat_rows(const Network&, std::int16_t* dst, const std::int16_t* src, const int* add, int na, const int* sub, int ns);  // src nullptr = zero
 
 struct FeatureDelta {

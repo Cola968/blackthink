@@ -146,6 +146,21 @@ void Evaluator::pop() {
 
 int Evaluator::evaluate(const Position& pos) {
   if (!net_) return bt::evaluate(pos);
+  nnue::ThreatDelta d, full;
+  int anc = -1;
+  bool work = false, diff[2] = {false, false};
+  if (net_->num_threats && !thr_[std::size_t(top_)].ok) {  // BT-A5: find the attack rows first
+    nnue::ThreatState& st = thr_[std::size_t(top_)];
+    anc = top_ - 1;
+    while (anc >= 0 && !thr_[std::size_t(anc)].ok) --anc;
+    const nnue::ThreatState* from = anc >= 0 ? &thr_[std::size_t(anc)] : nullptr;
+    U64 changed;
+    nnue::threat_state(pos, from, st, changed);
+    if (from) for (int p = 0; p < 2; ++p) diff[p] = from->flip[p] == st.flip[p];
+    if ((diff[0] || diff[1]) && !nnue::threat_delta(from, st, changed, *net_, d)) diff[0] = diff[1] = false;
+    if (!diff[0] || !diff[1]) nnue::threat_delta(nullptr, st, changed, *net_, full);
+    st.ok = work = true;
+  }
   compute(pos, 0);
   compute(pos, 1);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
@@ -153,29 +168,16 @@ int Evaluator::evaluate(const Position& pos) {
   if (net_->num_threats) {  // BT-A5: the attack rows live in their own accumulator, updated by the difference to the nearest evaluated ancestor
     const std::size_t H = std::size_t(hidden_), TW = std::size_t(net_->thr_width);
     auto acc = [&](int ply, int p) { return thr_acc_.get() + (std::size_t(ply) * 2 + std::size_t(p)) * TW; };
-    nnue::ThreatState& st = thr_[std::size_t(top_)];
-    if (!st.ok) {
-      nnue::threat_state(pos, st);
-      int i = top_ - 1;
-      while (i >= 0 && !thr_[std::size_t(i)].ok) --i;
-      const bool two = net_->num_threats > nnue::THREAT_BLOCK;
-      nnue::ThreatDelta d, full;
-      const nnue::ThreatState* from = i >= 0 ? &thr_[std::size_t(i)] : nullptr;
-      bool have_full = false;
-      const bool diff = from && (from->flip[0] == st.flip[0] || from->flip[1] == st.flip[1]) && nnue::threat_delta(from, st, two, d);
+    if (work)
       for (int p = 0; p < 2; ++p) {
-        if (diff && from->flip[p] == st.flip[p]) nnue::apply_threat_rows(*net_, acc(top_, p), acc(i, p), d.add[p], d.n_add, d.sub[p], d.n_sub);
-        else {
-          if (!have_full) nnue::threat_delta(nullptr, st, two, full), have_full = true;
-          nnue::apply_threat_rows(*net_, acc(top_, p), nullptr, full.add[p], full.n_add, nullptr, 0);
-        }
+        if (diff[p]) nnue::apply_threat_rows(*net_, acc(top_, p), acc(anc, p), d.add[p], d.n_add, d.sub[p], d.n_sub);
+        else nnue::apply_threat_rows(*net_, acc(top_, p), nullptr, full.add[p], full.n_add, nullptr, 0);
       }
-      st.ok = true;
-    }
+    if (TW * 2 <= H) return nnue::evaluate_with_attacks(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), acc(top_, stm), acc(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
     alignas(64) std::int16_t sum[2][nnue::MAX_HIDDEN];
     for (int p = 0; p < 2; ++p) {
       const std::int16_t *a = acc_ptr(top_, p), *b = acc(top_, p);
-      for (std::size_t k = 0; k < TW; ++k) sum[p][k] = std::int16_t(a[k] + b[k]);
+      for (std::size_t k = 0; k < TW; ++k) sum[p][k] = std::int16_t(a[k] + b[k] * (1 << net_->thr_shift));
       if (TW < H) std::memcpy(sum[p] + TW, a + TW, (H - TW) * sizeof(std::int16_t));
     }
     return nnue::evaluate(*net_, sum[stm], sum[stm ^ 1], nnue::output_bucket(pos, net_->bucket_scheme));

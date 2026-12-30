@@ -53,6 +53,7 @@ class Position {
   U64 occupied() const { return occ[0] | occ[1]; }
   U64 occupied(Color c) const { return occ[c]; }
   int piece_on(int sq) const { return board[sq]; }
+  const int* board_data() const { return board; }  // 64 entries, NO_PIECE for empty squares
 
   Color side = WHITE;
   int castling = 0;

@@ -170,3 +170,9 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 30.12. 21:50 owner's three objections built into the plan: gross-error rates (label_tail.py, repeat on night data), arm E equal rows/steps/two seeds, verify_pack.py must report 0 protected rows before any training (generator output holds 1-2.5 % rows of tiers A-F).
 - 30.12. 21:53 night job 910 = bt_gen11 (search positions with own cleared tables, fifty-move counter 0).
 - 30.12. 21:57 teacher experiment A-D planned with a cheap label stage first (G4-G5-PLAN.md); 31.12. after loss stage 2.
+
+- 30.12. 22:23: owner tested six workers by ear and released SIX workers for this night only (30./31.12. until 09:20). Job 911-gen4-w6 (1 worker, same settings, own seed/files) runs in the gpu lane without using the GPU; it is not re-queued at 09:20. Following nights: five again. Test rows (scratchpad six-data) are not used.
+
+- 30.12. 22:30: owner tested eight workers and released NINE for this night only (30./31.12. until 09:20). 911 (1 worker) replaced by 912-gen4-w9 (4 workers, gpu lane, no GPU use, not re-queued at 09:20) next to 910 (5 workers). Following nights: five again. Test rows (eight-data) are not used.
+
+- 31.12. 00:10: Operation Teacher XL started (xl/TEACHER-XL.md). Trainer with 8 designs passes its self test on the CPU, chain rehearsed; job 700-xl-pilots waits in the gpu lane for 09:20 and yields to every gpu job named below 7 (G4) within 1,000 steps.

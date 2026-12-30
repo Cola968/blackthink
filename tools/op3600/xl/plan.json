@@ -1,0 +1,162 @@
+{
+ "pack": "pack-g3",
+ "out": "xl/runs",
+ "exam": [
+  "pack-g3/v01.btd",
+  "pack-g3/v02.btd",
+  "pack-g3/v03.btd",
+  "pack-g3/v05.btd",
+  "pack-g3/v06.btd",
+  "pack-g3/v07.btd"
+ ],
+ "runs": [
+  {
+   "name": "probe-ctl768",
+   "kind": "ctl768",
+   "args": [
+    "--steps",
+    "200"
+   ]
+  },
+  {
+   "name": "probe-w1536",
+   "kind": "w1536",
+   "args": [
+    "--steps",
+    "200"
+   ]
+  },
+  {
+   "name": "probe-graph",
+   "kind": "graph",
+   "args": [
+    "--steps",
+    "200",
+    "--micro",
+    "4"
+   ]
+  },
+  {
+   "name": "probe-deep768",
+   "kind": "deep768",
+   "args": [
+    "--steps",
+    "200"
+   ]
+  },
+  {
+   "name": "probe-tform",
+   "kind": "tform",
+   "args": [
+    "--steps",
+    "200",
+    "--micro",
+    "4"
+   ]
+  },
+  {
+   "name": "probe-atk768",
+   "kind": "atk768",
+   "args": [
+    "--steps",
+    "200",
+    "--micro",
+    "2"
+   ]
+  },
+  {
+   "name": "probe-w1024",
+   "kind": "w1024",
+   "args": [
+    "--steps",
+    "200"
+   ]
+  },
+  {
+   "name": "probe-w2048",
+   "kind": "w2048",
+   "args": [
+    "--steps",
+    "200",
+    "--micro",
+    "2"
+   ]
+  },
+  {
+   "name": "ctl768",
+   "kind": "ctl768",
+   "args": []
+  },
+  {
+   "name": "w1536",
+   "kind": "w1536",
+   "args": []
+  },
+  {
+   "name": "graph",
+   "kind": "graph",
+   "args": [
+    "--micro",
+    "4"
+   ]
+  },
+  {
+   "name": "deep768",
+   "kind": "deep768",
+   "args": []
+  },
+  {
+   "name": "tform",
+   "kind": "tform",
+   "args": [
+    "--micro",
+    "4"
+   ]
+  },
+  {
+   "name": "atk768",
+   "kind": "atk768",
+   "args": [
+    "--micro",
+    "2"
+   ]
+  },
+  {
+   "name": "w1024",
+   "kind": "w1024",
+   "args": []
+  },
+  {
+   "name": "w2048",
+   "kind": "w2048",
+   "args": [
+    "--micro",
+    "2"
+   ]
+  },
+  {
+   "name": "ctl768-seed2",
+   "kind": "ctl768",
+   "args": [
+    "--seed",
+    "2"
+   ]
+  },
+  {
+   "name": "ctl768-res15",
+   "kind": "ctl768",
+   "args": [
+    "--lam",
+    "0.15"
+   ]
+  },
+  {
+   "name": "w1536-seed2",
+   "kind": "w1536",
+   "args": [
+    "--seed",
+    "2"
+   ]
+  }
+ ]
+}

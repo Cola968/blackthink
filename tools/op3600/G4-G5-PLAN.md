@@ -67,3 +67,17 @@ Vorwissen: 10.000 gegen 2.500 Knoten bei gleicher Menge +5,3 [-3,6, +14,3]; Labe
 **Stufe 2:** A gegen den besten Arm, gleiche Stellungen (Ziel 5 Mio.), gleiches Startnetz, gleiche Schritte, je zwei Zufallsstarts, dann Partien. Frühestens Nacht 31.12./01.01., Ergebnis für G5.
 **Grenze:** Mehr Knoten beheben Suchfehler, nicht das, was alle eigenen Netze gleich falsch sehen. Dafür ist nur das wirkliche Partieergebnis unabhängig: Zusatzarm mit 10-20 % Ergebnisanteil (lam) auf den Zeilen mit gültigem Ergebnis.
 **SPSA:** erst nach Festlegung des Netzes. Zwei frühere Runden auf neuen Netzen brachten zusammen +4,5 ± 8,2.
+
+## Teacher experiment, additions (30.12. late evening, before any result)
+- Arm M: mean of the G3 and thr12 scores (same position, same total nodes as arm A, half each). Errors the two nets do not share are averaged out; shared ones remain.
+- The judge of stage 1 (deep searches of our own nets) cannot see blind spots shared by all our nets. Stage 1 therefore also reports, on validation games with a valid result only, how well each arm predicts the game result (log loss, by game, not by row).
+- G5 or later, not before 02.01.: a larger, slower teacher net that never has to play (no speed limit), trained on own data plus 10-20 % game results; the small playing net learns from it. Only if stage 1 or the lam arm shows that label quality is worth it.
+
+## Teacher XL (owner's proposal 31.12., first planned after the campaign; owner's order of 31.12., 00:05: starts NOW, G4 keeps priority -> xl/TEACHER-XL.md)
+Idea: H1536-H2048 teacher with costlier features (pawn, attack), knowledge transferred to a compact playing net; its games feed the next teacher.
+Gates, cheapest first, stop at the first failure:
+1. Same data, same steps: XL vs playing-size net on sealed validation, incl. log loss against game results. A bigger net that only copies G3's labels better is no progress.
+2. Memory (12 GB), training time at 100 W, positions/h when labelling.
+3. Labels at EQUAL COMPUTE: XL with fewer nodes vs current net with more nodes.
+4. Two equal playing nets, same positions/steps/seeds, labels XL vs current -> games against G3, then external.
+Pawn and attack features one at a time. Own data only.

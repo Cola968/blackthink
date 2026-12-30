@@ -276,19 +276,19 @@ void Search::unmake(Move m, const Undo& u) {
 }
 
 // Stage A: observer records genuine late cap omissions; no search-policy change.
-void Search::qsoc_record(int ply, Move m, int best, int alpha, int beta, int ordinary, int exempt, int rejected, int ordinal, int fut, int gain) {
-  ++qsoc_omissions_;
+void Search::qsoc_record(int ply, Move m, int best, int alpha, int beta, int ordinary, int exempt, int rejected, int ordinal, int fut, int gain, bool rescue, int score) {
+  if (rescue) ++qsoc_rescues_; else ++qsoc_omissions_;
   std::string path; bool legal_path = true;
   for (int j = 0; j < ply; ++j) {
     const Move move = stack_[j].move;
     if (move == Move()) legal_path = false;
     path += " " + (move == Move() ? std::string("null") : move.str());
   }
-  qsoc_events_.push_back("info string qsoc omit " + std::to_string(root_depth_) + " " + std::to_string(ply) + " " +
+  qsoc_events_.push_back(std::string(rescue ? "info string qsoc rescue " : "info string qsoc omit ") + std::to_string(root_depth_) + " " + std::to_string(ply) + " " +
       std::to_string(best) + " " + std::to_string(alpha) + " " + std::to_string(beta) + " " +
       std::to_string(legal_path) + " " + m.str() + " " + std::to_string(ordinary) + " " +
       std::to_string(exempt) + " " + std::to_string(rejected) + " " + std::to_string(ordinal) + " " +
-      std::to_string(fut) + " " + std::to_string(gain) + "|" + pos_.fen() + "|" + path);
+      std::to_string(fut) + " " + std::to_string(gain) + (rescue ? " " + std::to_string(score) : "") + "|" + pos_.fen() + "|" + path);
 }
 
 // ------------------------------------------------------------------ quiescence search
@@ -302,6 +302,8 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (is_repetition(ply) || pos_.insufficient_material()) return draw_score();
   const bool in_check = ss->in_check = pos_.in_check();
   const bool qsoc_observe = params.QsOrdinaryDiag && !helper_id_;
+  const bool qsoc_active = params.QsOrdinaryCap && !in_check;
+  const bool qsoc_track = qsoc_observe || qsoc_active;
   if (qsoc_observe) { ++qsoc_qnodes_; if (!in_check) ++qsoc_noncheck_; }
   if (pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;  // mate takes precedence over the 50-move draw
   if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_);
@@ -338,28 +340,32 @@ int Search::qsearch(int alpha, int beta, int ply) {
   bool qsoc_recorded = false;
   for (Move m; !((m = mp.next()) == Move());) {
     ++moves;
-    bool qsoc_is_ordinary = false;
+    bool qsoc_is_ordinary = false, qsoc_admitted = false;
+    int qsoc_gain = 0;
     if (best > -VALUE_MATE_BOUND && !in_check) {
       if (!m.is_promo() && !pos_.gives_check(m)) {
         qsoc_is_ordinary = true;
         if (moves > 3) {
-          if (qsoc_observe && !qsoc_recorded && qsoc_ordinary < 3) {
-            const int gain = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(pos_.piece_on(m.to()))];
-            // Only observe genuinely eligible late move; do not update best or search it.
-            if (fut + gain > alpha && (fut > alpha || see_ge(pos_, m, 1))) {
-              qsoc_record(ply, m, best, alpha, beta, qsoc_ordinary, qsoc_exempt, qsoc_rejected, moves, fut, gain);
-              qsoc_recorded = true;
-            }
+          if (qsoc_ordinary >= 3 || (!qsoc_active && (!qsoc_observe || qsoc_recorded))) continue;
+          qsoc_gain = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(pos_.piece_on(m.to()))];
+          // Beyond old ordinal: do not update best for pruned moves; admit only unchanged gates.
+          if (fut + qsoc_gain <= alpha || (fut <= alpha && !see_ge(pos_, m, 1))) continue;
+          if (!qsoc_active) {
+            qsoc_record(ply, m, best, alpha, beta, qsoc_ordinary, qsoc_exempt, qsoc_rejected, moves, fut, qsoc_gain);
+            qsoc_recorded = true;
+            continue;
           }
-          continue;
+          qsoc_admitted = true;
+        } else {
+          const int gain = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(pos_.piece_on(m.to()))];
+          if (fut + gain <= alpha) { if (qsoc_track) ++qsoc_rejected; best = std::max(best, fut + gain); continue; }
+          if (fut <= alpha && !see_ge(pos_, m, 1)) { if (qsoc_track) ++qsoc_rejected; best = std::max(best, fut); continue; }
         }
-        const int gain = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(pos_.piece_on(m.to()))];
-        if (fut + gain <= alpha) { if (qsoc_observe) ++qsoc_rejected; best = std::max(best, fut + gain); continue; }
-        if (fut <= alpha && !see_ge(pos_, m, 1)) { if (qsoc_observe) ++qsoc_rejected; best = std::max(best, fut); continue; }
       }
     } else if (best > -VALUE_MATE_BOUND && moves > 1) mp.skip_quiets = true;  // one evasion held: only captures can still improve
-    else if (qsoc_observe && !in_check) qsoc_is_ordinary = !m.is_promo() && !pos_.gives_check(m);
-    if (qsoc_observe && !in_check) {
+    else if (qsoc_track && !in_check) qsoc_is_ordinary = !m.is_promo() && !pos_.gives_check(m);
+    const int qsoc_before_ordinary = qsoc_ordinary, qsoc_prev_best = best, qsoc_prev_alpha = alpha;
+    if (qsoc_track && !in_check) {
       if (qsoc_is_ordinary) ++qsoc_ordinary; else ++qsoc_exempt;
     }
     Undo u;
@@ -367,6 +373,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     const int s = -qsearch<PV>(-beta, -alpha, ply + 1);
     unmake(m, u);
     if (stop) return 0;
+    if (qsoc_observe && qsoc_admitted) qsoc_record(ply, m, qsoc_prev_best, qsoc_prev_alpha, beta, qsoc_before_ordinary, qsoc_exempt, qsoc_rejected, moves, fut, qsoc_gain, true, s);
     if (s > best) {
       best = s;
       if (s > alpha) {
@@ -674,7 +681,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   keys_.reserve(history.size() + MAX_PLY + 8);
   keys_.push_back(pos_.key());
   nodes_ = 0;
-  qsoc_events_.clear(); qsoc_qnodes_ = qsoc_noncheck_ = qsoc_omissions_ = 0;
+  qsoc_events_.clear(); qsoc_qnodes_ = qsoc_noncheck_ = qsoc_omissions_ = qsoc_rescues_ = 0;
   nmp_min_ply_ = 0;
   std::memset(low_ply_, 0, sizeof low_ply_);
   for (Stack& s : stack_storage_) {
@@ -790,7 +797,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     }
   }
   if (params.QsOrdinaryDiag && info) {
-    info("info string qsoc totals " + std::to_string(qsoc_qnodes_) + " " + std::to_string(qsoc_noncheck_) + " " + std::to_string(qsoc_omissions_));
+    info("info string qsoc totals " + std::to_string(qsoc_qnodes_) + " " + std::to_string(qsoc_noncheck_) + " " + std::to_string(qsoc_omissions_) + " " + std::to_string(qsoc_rescues_));
     for (const auto& event : qsoc_events_) info(event);
   }
   res.nodes = nodes_;

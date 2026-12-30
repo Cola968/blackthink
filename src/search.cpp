@@ -145,8 +145,8 @@ void Search::update_correction(int ply, int diff, int depth) {
 class MovePicker {
  public:
   // see_threshold: captures below it are deferred (main search) or dropped (tactical only).
-  MovePicker(Search& s, Search::Stack* ss, Move tt, bool tactical_only, int see_threshold, const Threats* th = nullptr)
-      : s_(s), ss_(ss), tt_(tt), th_(th), tactical_(tactical_only), see_(see_threshold) {
+  MovePicker(Search& s, Search::Stack* ss, Move tt, bool tactical_only, int see_threshold, const Threats* th = nullptr, bool observe_evasions = false)
+      : s_(s), ss_(ss), tt_(tt), th_(th), tactical_(tactical_only), observe_evasions_(observe_evasions), see_(see_threshold) {
     if (ss->in_check) {
       generate_legal(s.pos_, list_);
       bool found = false;
@@ -163,6 +163,7 @@ class MovePicker {
     }
   }
   bool skip_quiets = false;
+  Move first_skipped_quiet() const { return first_skipped_quiet_; }
   int legal_evasions() const { return list_.n; }
 
   Move next() {
@@ -203,7 +204,10 @@ class MovePicker {
       case EVASIONS:
         while (cur_ < list_.n) {
           const Move m = pick();
-          if (skip_quiets && !m_tactical(m)) continue;
+          if (skip_quiets && !m_tactical(m)) {
+            if (observe_evasions_ && first_skipped_quiet_ == Move()) first_skipped_quiet_ = m;
+            continue;
+          }
           return m;
         }
     }
@@ -252,6 +256,8 @@ class MovePicker {
   Move tt_;
   const Threats* th_;
   bool tactical_;
+  bool observe_evasions_;
+  Move first_skipped_quiet_;
   U64 pinned_ = 0;
   int see_, stage_ = TT, cur_ = 0, n_bad_ = 0, bad_i_ = 0;
   MoveList list_;
@@ -275,6 +281,21 @@ void Search::unmake(Move m, const Undo& u) {
   ev_.pop();
 }
 
+// Stage A observer only; search ordering/pruning and return values unchanged.
+void Search::qseva_record(int ply, Move omitted, int best, int alpha, int beta) {
+  ++qseva_omissions_;
+  std::string path;
+  bool legal_path = true;
+  for (int j = 0; j < ply; ++j) {
+    const Move m = stack_[j].move;
+    if (m == Move()) legal_path = false;
+    path += " " + (m == Move() ? std::string("null") : m.str());
+  }
+  qseva_events_.push_back("info string qseva omit " + std::to_string(root_depth_) + " " + std::to_string(ply) + " " +
+      std::to_string(best) + " " + std::to_string(alpha) + " " + std::to_string(beta) + " " +
+      std::to_string(legal_path) + " " + omitted.str() + "|" + pos_.fen() + "|" + path);
+}
+
 // ------------------------------------------------------------------ quiescence search
 template <bool PV>
 int Search::qsearch(int alpha, int beta, int ply) {
@@ -285,6 +306,8 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (PV) { pv_len_[ply] = ply; seldepth_ = std::max(seldepth_, ply); }
   if (is_repetition(ply) || pos_.insufficient_material()) return draw_score();
   const bool in_check = ss->in_check = pos_.in_check();
+  const bool qseva_observe = params.QsEvasionDiag && !helper_id_;
+  if (qseva_observe) { ++qseva_qnodes_; if (in_check) ++qseva_checknodes_; }
   if (pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;  // mate takes precedence over the 50-move draw
   if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_);
 
@@ -314,9 +337,10 @@ int Search::qsearch(int alpha, int beta, int ply) {
   }
 
   Move best_move;
-  MovePicker mp(*this, ss, hit ? e.tt_move() : Move(), !in_check, -params.QsSee);
+  MovePicker mp(*this, ss, hit ? e.tt_move() : Move(), !in_check, -params.QsSee, nullptr, qseva_observe && in_check);
   if (in_check && mp.legal_evasions() == 0) return -VALUE_MATE + ply;
   int moves = 0;
+  bool qseva_quiet_seen = false, qseva_pending = false;
   for (Move m; !((m = mp.next()) == Move());) {
     ++moves;
     if (best > -VALUE_MATE_BOUND && !in_check) {
@@ -326,7 +350,11 @@ int Search::qsearch(int alpha, int beta, int ply) {
         if (fut + gain <= alpha) { best = std::max(best, fut + gain); continue; }
         if (fut <= alpha && !see_ge(pos_, m, 1)) { best = std::max(best, fut); continue; }
       }
-    } else if (best > -VALUE_MATE_BOUND && moves > 1) mp.skip_quiets = true;  // one evasion held: only captures can still improve
+    } else if (best > -VALUE_MATE_BOUND && moves > 1) {
+      if (qseva_observe && in_check && !qseva_pending && !qseva_quiet_seen && (m.is_capture() || m.is_promo())) { qseva_pending = true; ++qseva_pending_; }
+      mp.skip_quiets = true;  // original policy, no change
+    }
+    if (qseva_observe && in_check && !m.is_capture() && !m.is_promo()) qseva_quiet_seen = true;
     Undo u;
     make(ss, m, u);
     const int s = -qsearch<PV>(-beta, -alpha, ply + 1);
@@ -346,6 +374,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
       }
     }
   }
+  if (qseva_observe && qseva_pending && !(mp.first_skipped_quiet() == Move())) qseva_record(ply, mp.first_skipped_quiet(), best, alpha, beta);
   if (!in_check && moves == 0 && !has_legal_move(pos_, 0)) return 0;  // stalemate
   if (best >= beta && !is_mate(best)) best = (3 * best + beta) / 4;
   tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), raw, 0, best >= beta ? BOUND_LOWER : BOUND_UPPER, tt_pv);
@@ -639,6 +668,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   keys_.reserve(history.size() + MAX_PLY + 8);
   keys_.push_back(pos_.key());
   nodes_ = 0;
+  qseva_events_.clear(); qseva_qnodes_ = qseva_checknodes_ = qseva_pending_ = qseva_omissions_ = 0;
   nmp_min_ply_ = 0;
   std::memset(low_ply_, 0, sizeof low_ply_);
   for (Stack& s : stack_storage_) {
@@ -752,6 +782,10 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
         if (depth < 6 && ms >= soft_ms_) break;
       }
     }
+  }
+  if (params.QsEvasionDiag && info) {
+    info("info string qseva totals " + std::to_string(qseva_qnodes_) + " " + std::to_string(qseva_checknodes_) + " " + std::to_string(qseva_pending_) + " " + std::to_string(qseva_omissions_));
+    for (const auto& event : qseva_events_) info(event);
   }
   res.nodes = nodes_;
   if (!done_pv.empty() && done_pv[0] == res.best) res.pv = done_pv;

@@ -1,0 +1,17 @@
+# BTRX Rook Expert Tail Split — RESEARCH_ONLY
+Parent: G3-E04 frozen N7 source 3c6515c8, exact handover EMA SHA256 2adf6badde62b7227df50bf4ec81b06734d344b949e7ecfc352cce7c908a84bb. Isolated; not merged or promoted.
+
+- src/nnue.hpp, src/nnue.cpp, src/evaluator.cpp: distinct BTRX magic, appended 4,356-byte float tail (W2 32×32, B2 32, W3 32, B3 scalar) after unchanged BTN4 body. Size, SHA256, finite and bounded float values, accumulator bounds and L1 bounds checked; legacy BTN4 loads unchanged. Current board and bucket checked each evaluation: bucket 1, exactly one rook each, at least one total pawn, no knights/bishops/queens or further rooks. Inference computes one late tail, shares FT and first layer. No feature accumulator changes.
+- train_rook_expert.py: existing G3 source pinned by SHA. Both arms freeze all common features/W1 and all non-bucket1 old tail weights; baseline/control trains bucket1 tail; BTRX trains old bucket1 tail on non-routed positions and separate copied tail on routed positions. Both use fresh zero-weight-decay AdamW with identical deterministic seeds/recipe, input files/labels/steps. Every extra parameter starts with exact parent bucket1 value, never random. Gate requires actual historical holdout receipt, owner approval, known exact EMA SHA, own-only labels, immutable input hashes, frozen paired recipe, fresh outputs. No training on current HOLDOUT_PENDING quarantine.
+- test_rook_export.py EVAL_ONLY: copy, zero and 100cp marker networks plus corrupted cases. 162 deduplicated legal technical probes, 42 routed, with asserted promotion route exit, material capture entry/exit, last pawn capture exit, EP and mirrors. AST and legal probe generator checked; compiler/model parity tests pending root run. No optimizer step or GPU run. Synthetic FENs must enter EVAL_ONLY exclusion set before release.
+- Route-eligible own-training count is not available in existing receipts: phase totals do not indicate exact K+R(+P) vs K+R(+P) composition. Do not infer it from all endgames or perform a heavy scan during ongoing production.
+
+## Actual checks to run (bounded, cloud only)
+From repository workspace, run existing single-CPU g++/CMake recipe on isolated rook-expert-g3, then:
+  PYTHONPATH=blackthink-audit/.deps python blackthink-audit/ram72/rook-expert-g3/test_rook_export.py --engine <isolated executable> --parent <g3-e04.bnn> --out <new technical output dir>
+Run CPU torch synthetic test using pinned torch-cpu-env and local dependency path on one thread:
+  python train_rook_expert.py --base ../nnue/g3-trainer-pinned/train_a4.py --arm rx --selftest
+No training authorized by these tests and no GPU quota consumed. Selftest checks exact copy-start forward and gradient route/freeze masks without optimizer step.
+
+## Release and experiment
+After complete holdout proof and owner/root approval, construct precisely counted/disjoint own-label game-group/orbit data; target ≥50k unique routed train, ≥5k routed val from ≥500 source games. Freeze same deterministic rows/order, first 2048 steps ×8192, ~20% routed; no external or Syzygy labels. Matched parent vs control and parent vs BTRX: fixed20k paired openings and independent times, compare BTRX vs control; independent reference only fresh 100 winning +100 defence rook-endings, no adjudication; track Elo+paired CI, WDL, route activation, conversion, NPS and memory. Aim <3% NPS cost; reject if inconclusive cost-effective broad gain, insufficient routed quality or invalid split. No main/Champion. Actual strength unknown.

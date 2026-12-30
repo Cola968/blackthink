@@ -296,6 +296,19 @@ void Search::qseva_record(int ply, Move omitted, int best, int alpha, int beta) 
       std::to_string(legal_path) + " " + omitted.str() + "|" + pos_.fen() + "|" + path);
 }
 
+void Search::qseva_rescue(int ply, Move m, int best, int alpha, int beta, int score) {
+  ++qseva_rescues_;
+  std::string path; bool legal_path = true;
+  for (int j = 0; j < ply; ++j) {
+    const Move move = stack_[j].move;
+    if (move == Move()) legal_path = false;
+    path += " " + (move == Move() ? std::string("null") : move.str());
+  }
+  qseva_events_.push_back("info string qseva rescue " + std::to_string(root_depth_) + " " + std::to_string(ply) + " " +
+      std::to_string(best) + " " + std::to_string(alpha) + " " + std::to_string(beta) + " " +
+      std::to_string(legal_path) + " " + m.str() + " " + std::to_string(score) + "|" + pos_.fen() + "|" + path);
+}
+
 // ------------------------------------------------------------------ quiescence search
 template <bool PV>
 int Search::qsearch(int alpha, int beta, int ply) {
@@ -307,6 +320,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   if (is_repetition(ply) || pos_.insufficient_material()) return draw_score();
   const bool in_check = ss->in_check = pos_.in_check();
   const bool qseva_observe = params.QsEvasionDiag && !helper_id_;
+  const bool qseva_floor = params.QsEvasionFloor && in_check;
   if (qseva_observe) { ++qseva_qnodes_; if (in_check) ++qseva_checknodes_; }
   if (pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;  // mate takes precedence over the 50-move draw
   if (ply >= MAX_PLY) return in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_);
@@ -351,15 +365,23 @@ int Search::qsearch(int alpha, int beta, int ply) {
         if (fut <= alpha && !see_ge(pos_, m, 1)) { best = std::max(best, fut); continue; }
       }
     } else if (best > -VALUE_MATE_BOUND && moves > 1) {
-      if (qseva_observe && in_check && !qseva_pending && !qseva_quiet_seen && (m.is_capture() || m.is_promo())) { qseva_pending = true; ++qseva_pending_; }
-      mp.skip_quiets = true;  // original policy, no change
+      const bool would_omit_all_quiets = in_check && !qseva_quiet_seen && (m.is_capture() || m.is_promo());
+      if ((qseva_observe || qseva_floor) && would_omit_all_quiets && !qseva_pending) {
+        qseva_pending = true; if (qseva_observe) ++qseva_pending_;
+      }
+      // Only postpone skip until the first quiet evasion if none has been selected.
+      if (!qseva_floor || !would_omit_all_quiets) mp.skip_quiets = true;
     }
-    if (qseva_observe && in_check && !m.is_capture() && !m.is_promo()) qseva_quiet_seen = true;
+    const bool qseva_quiet = in_check && !m.is_capture() && !m.is_promo();
+    const bool qseva_rescued = qseva_floor && qseva_pending && qseva_quiet && !qseva_quiet_seen;
+    if ((qseva_observe || qseva_floor) && qseva_quiet) qseva_quiet_seen = true;
+    const int qseva_prev_best = best, qseva_prev_alpha = alpha;
     Undo u;
     make(ss, m, u);
     const int s = -qsearch<PV>(-beta, -alpha, ply + 1);
     unmake(m, u);
     if (stop) return 0;
+    if (qseva_observe && qseva_rescued) qseva_rescue(ply, m, qseva_prev_best, qseva_prev_alpha, beta, s);
     if (s > best) {
       best = s;
       if (s > alpha) {
@@ -374,7 +396,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
       }
     }
   }
-  if (qseva_observe && qseva_pending && !(mp.first_skipped_quiet() == Move())) qseva_record(ply, mp.first_skipped_quiet(), best, alpha, beta);
+  if (qseva_observe && !qseva_floor && qseva_pending && !(mp.first_skipped_quiet() == Move())) qseva_record(ply, mp.first_skipped_quiet(), best, alpha, beta);
   if (!in_check && moves == 0 && !has_legal_move(pos_, 0)) return 0;  // stalemate
   if (best >= beta && !is_mate(best)) best = (3 * best + beta) / 4;
   tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), raw, 0, best >= beta ? BOUND_LOWER : BOUND_UPPER, tt_pv);
@@ -668,7 +690,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   keys_.reserve(history.size() + MAX_PLY + 8);
   keys_.push_back(pos_.key());
   nodes_ = 0;
-  qseva_events_.clear(); qseva_qnodes_ = qseva_checknodes_ = qseva_pending_ = qseva_omissions_ = 0;
+  qseva_events_.clear(); qseva_qnodes_ = qseva_checknodes_ = qseva_pending_ = qseva_omissions_ = qseva_rescues_ = 0;
   nmp_min_ply_ = 0;
   std::memset(low_ply_, 0, sizeof low_ply_);
   for (Stack& s : stack_storage_) {
@@ -784,7 +806,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
     }
   }
   if (params.QsEvasionDiag && info) {
-    info("info string qseva totals " + std::to_string(qseva_qnodes_) + " " + std::to_string(qseva_checknodes_) + " " + std::to_string(qseva_pending_) + " " + std::to_string(qseva_omissions_));
+    info("info string qseva totals " + std::to_string(qseva_qnodes_) + " " + std::to_string(qseva_checknodes_) + " " + std::to_string(qseva_pending_) + " " + std::to_string(qseva_omissions_) + " " + std::to_string(qseva_rescues_));
     for (const auto& event : qseva_events_) info(event);
   }
   res.nodes = nodes_;

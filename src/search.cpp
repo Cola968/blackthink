@@ -290,7 +290,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   const bool in_check = ss->in_check = pos_.in_check();
   bool can_claim = false;
   if (params.ClaimDraw && !claim_null_depth_) {
-    const auto d = claim_history_.status(pos_, keys_, ss->excluded);
+    const auto d = claim_history_.status(pos_, keys_, ss->excluded, params.ClaimDraw);
     if (d.mate) return -VALUE_MATE + ply;
     if (d.automatic) return 0;
     can_claim = d.available;
@@ -299,7 +299,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
   }
   if (!params.ClaimDraw && pos_.halfmove >= 100) return in_check && !has_legal_move(pos_, 1) ? -VALUE_MATE + ply : 0;
   if (ply >= MAX_PLY) { const int v = in_check ? (has_legal_move(pos_, 1) ? 0 : -VALUE_MATE + ply) : ev_.evaluate(pos_); return can_claim ? std::max(v,0) : v; }
-  const U64 tkey = params.ClaimDraw ? claim_history_.key(pos_, false, claim_null_depth_) : pos_.key();
+  const U64 tkey = params.ClaimDraw ? claim_history_.key(pos_, false, claim_null_depth_, params.ClaimDraw) : pos_.key();
 
   TTEntry e;
   const bool hit = tt.probe(tkey, std::uint8_t(pos_.halfmove), e);
@@ -382,7 +382,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   if (!root) {
     if ((!params.ClaimDraw && is_repetition(ply)) || pos_.insufficient_material()) return draw_score();
     if (params.ClaimDraw && !claim_null_depth_) {
-      const auto d = claim_history_.status(pos_, keys_, ss->excluded);
+      const auto d = claim_history_.status(pos_, keys_, ss->excluded, params.ClaimDraw);
       if (d.mate) return -VALUE_MATE + ply;
       if (d.automatic) return 0;
       can_claim = d.available;
@@ -405,7 +405,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
   const bool prev_null = prev->move == Move();
   const bool prev_quiet = !prev_null && !prev->move.is_capture() && !prev->move.is_promo();
 
-  const U64 tkey = params.ClaimDraw ? claim_history_.key(pos_, root, claim_null_depth_) : pos_.key();
+  const U64 tkey = params.ClaimDraw ? claim_history_.key(pos_, root, claim_null_depth_, params.ClaimDraw) : pos_.key();
   TTEntry e;
   const bool hit = ss->tt_hit = !has_excl && tt.probe(tkey, std::uint8_t(pos_.halfmove), e);
   Move tt_move = root && !(root_pv_move_ == Move()) ? root_pv_move_ : hit ? e.tt_move() : Move();
@@ -697,7 +697,7 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
   res.best = root.m[0];
   for (Move m : root) if (allowed(m)) { res.best = m; break; }
   TTEntry fallback;  // when even depth one does not finish, prefer a known hash move
-  if (tt.probe(params.ClaimDraw ? claim_history_.key(pos_, true, 0) : pos_.key(), std::uint8_t(pos_.halfmove), fallback))
+  if (tt.probe(params.ClaimDraw ? claim_history_.key(pos_, true, 0, params.ClaimDraw) : pos_.key(), std::uint8_t(pos_.halfmove), fallback))
     for (Move m : root) if (m == fallback.tt_move() && allowed(m)) { res.best = m; break; }
 
   int max_depth = std::clamp(limits.depth, 1, MAX_PLY - 1);

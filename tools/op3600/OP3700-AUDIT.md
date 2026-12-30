@@ -137,7 +137,7 @@ Einfache Fassung etwa ein Drittel des Tempos (206 gegen 642 Tsd. Knoten/s, untra
 **Vorab festgelegt, Ergänzung ja/nein:** Gewinn von pk2 gegen thr4 im Verhältnis zum Gewinn von pk3 gegen cmp-mix (Validierung, gleiche Schritte). Mindestens gleich groß = ergänzen sich; unter der Hälfte = überschneiden sich weitgehend. Entscheidung über die Übernahme nur per Match bei echter Zeit: pk2 gegen thr4, 5+0,05, 800 Partien, danach 20+0,2.
 **weak_eval.py:** Bewertungsfehler nach Stellungsart auf eigenen Prüfdaten. Probelauf (17.794 Stellungen): thr4 gegen cmp-mix insgesamt -8,6 % [-10,9, -6,6]; Eröffnung/frühes Mittelspiel -6,2 [-10,0, -2,3]; Freibauern auf beiden Seiten -5,7 [-11,4, -0,4]; zwei bis drei verkeilte Paare -12,3 [-17,7, -6,1]; entgegengesetzte Flügel -8,0 [-11,4, -4,4].
 
-**Stand 14:12 bis 14:35 (30.12.):**
+**Stand 14:17 (30.12.):**
 **thr4 gegen G3 (0104), 5+0,05, 800 Partien: -18,7 ± 14,4.** Negativ: Das kurz trainierte Angriffsnetz schlägt G3 bei echter Zeit nicht. Damit kein externer Test.
 **Weitere Zeitmatches gegen cmp-mix, 5+0,05, je 800 Partien:** thr5 (H512, 256) +17,0 ± 14,2; thr9 (Breite 128) +21,7 ± 15,3. Mit thr3 +11,7 und thr4 +23,1 liegen alle innerhalb der Streuung; eine beste Breite ist nicht belegt.
 **Warum thr4 verliert (Messung):** Der Validierungsfehler von G3 liegt im Mittel 5,9 % über thr4, Tempo aber nur rund 70 % von G3 (Kern 0, unter Last, 7 Runden, Median: G3 700, cmp-mix 663, thr9 542, thr7 530, thr4 466 Tsd. Knoten/s).

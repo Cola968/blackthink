@@ -1,0 +1,128 @@
+{
+  "queries": 20,
+  "calls": 5962454,
+  "triggers": 9608,
+  "rows": [
+    {
+      "case": 325,
+      "calls": 229424,
+      "triggers": 1416,
+      "telemetry": "info string ram72 nodes 200000 score -556 depth 18 completed h7h8q played h7h8q hidden 768"
+    },
+    {
+      "case": 64,
+      "calls": 326587,
+      "triggers": 10,
+      "telemetry": "info string ram72 nodes 200000 score 63 depth 16 completed f6f5 played f6f5 hidden 768"
+    },
+    {
+      "case": 105,
+      "calls": 353920,
+      "triggers": 857,
+      "telemetry": "info string ram72 nodes 200000 score 15 depth 17 completed b4b5 played b4b5 hidden 768"
+    },
+    {
+      "case": 190,
+      "calls": 286990,
+      "triggers": 322,
+      "telemetry": "info string ram72 nodes 200000 score 0 depth 17 completed d1f3 played d1f3 hidden 768"
+    },
+    {
+      "case": 20,
+      "calls": 284583,
+      "triggers": 7,
+      "telemetry": "info string ram72 nodes 200000 score -59 depth 17 completed e8d8 played e8d8 hidden 768"
+    },
+    {
+      "case": 42,
+      "calls": 369289,
+      "triggers": 8,
+      "telemetry": "info string ram72 nodes 200000 score 17 depth 16 completed a5a6 played a5a6 hidden 768"
+    },
+    {
+      "case": 505,
+      "calls": 239817,
+      "triggers": 14,
+      "telemetry": "info string ram72 nodes 200000 score -82 depth 19 completed b3c4 played b3c4 hidden 768"
+    },
+    {
+      "case": 239,
+      "calls": 240453,
+      "triggers": 1470,
+      "telemetry": "info string ram72 nodes 200000 score -113 depth 17 completed g1g6 played g1g6 hidden 768"
+    },
+    {
+      "case": 312,
+      "calls": 240507,
+      "triggers": 156,
+      "telemetry": "info string ram72 nodes 200000 score -53 depth 16 completed g8g7 played g8g7 hidden 768"
+    },
+    {
+      "case": 157,
+      "calls": 306412,
+      "triggers": 129,
+      "telemetry": "info string ram72 nodes 200000 score -84 depth 16 completed e5e1 played e5e1 hidden 768"
+    },
+    {
+      "case": 202,
+      "calls": 210902,
+      "triggers": 967,
+      "telemetry": "info string ram72 nodes 200000 score -68 depth 19 completed d6e6 played d6e6 hidden 768"
+    },
+    {
+      "case": 401,
+      "calls": 263893,
+      "triggers": 610,
+      "telemetry": "info string ram72 nodes 200000 score -176 depth 17 completed f5f4 played f5f4 hidden 768"
+    },
+    {
+      "case": 333,
+      "calls": 267730,
+      "triggers": 177,
+      "telemetry": "info string ram72 nodes 200000 score -170 depth 20 completed g2e3 played g2e3 hidden 768"
+    },
+    {
+      "case": 205,
+      "calls": 390877,
+      "triggers": 7,
+      "telemetry": "info string ram72 nodes 200000 score 0 depth 20 completed c6c5 played c6c5 hidden 768"
+    },
+    {
+      "case": 264,
+      "calls": 259147,
+      "triggers": 2878,
+      "telemetry": "info string ram72 nodes 200000 score 0 depth 18 completed c8c5 played c8c5 hidden 768"
+    },
+    {
+      "case": 442,
+      "calls": 342213,
+      "triggers": 67,
+      "telemetry": "info string ram72 nodes 200000 score 207 depth 16 completed a1c1 played a1c1 hidden 768"
+    },
+    {
+      "case": 298,
+      "calls": 373906,
+      "triggers": 71,
+      "telemetry": "info string ram72 nodes 200000 score -80 depth 15 completed g6f8 played g6f8 hidden 768"
+    },
+    {
+      "case": 163,
+      "calls": 296072,
+      "triggers": 0,
+      "telemetry": "info string ram72 nodes 200000 score 35 depth 22 completed c8e8 played c8e8 hidden 768"
+    },
+    {
+      "case": 115,
+      "calls": 320365,
+      "triggers": 429,
+      "telemetry": "info string ram72 nodes 200000 score -8 depth 15 completed a2a4 played a2a4 hidden 768"
+    },
+    {
+      "case": 84,
+      "calls": 359367,
+      "triggers": 13,
+      "telemetry": "info string ram72 nodes 200000 score 0 depth 18 completed c4d5 played c4d5 hidden 768"
+    }
+  ],
+  "fraction": 0.0016114170440560212
+}

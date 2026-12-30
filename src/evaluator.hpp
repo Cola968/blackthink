@@ -62,6 +62,10 @@ class Evaluator {
   std::shared_ptr<const nnue::Network> net_;
   nnue::AlignedPtr<std::int16_t> stack_;
   std::vector<nnue::ThreatState> thr_;           // BT-A5: one per ply, valid where ok
+  // BT-P: outputs of the pawn-king net by pawn and king placement, direct mapped, one table per perspective
+  const std::int16_t* pawn_vec(const Position& pos, int persp);
+  std::vector<U64> pk_key_;
+  nnue::AlignedPtr<std::int16_t> pk_vec_;
   nnue::AlignedPtr<std::int16_t> thr_acc_;       // [ply][2][hidden], attack rows only
   int hidden_ = 0;
   int top_ = 0;

@@ -65,7 +65,17 @@ struct Deep {
 // kind 0: attacker x attacked x square of the attacked piece; kind 1: the same with the attacker's square. File "BTN5": as BTN4 with u32 row count.
 constexpr int THREAT_BLOCK = 12 * 12 * 64, MAX_THREATS = 256;
 
+// BT-P (Operation 3700, own idea): a small net of its own for pawns and kings; its output is one value per accumulator unit, added to the piece rows.
+// Pawns and kings change rarely, so the evaluator keeps the outputs in a table. File "BTN6": as BTN5 (row count may be 0) with u32 h1, u32 h2, u32 width, u32 kings (0: pawns only), floats at the end.
+// width == hidden: added to all units; otherwise (at most half) to the first `width` units of the SECOND half, which multiply the units that see attacks.
+struct PawnNet {
+  int h1 = 0, h2 = 0, width = 0;
+  bool kings = false;
+  AlignedPtr<float> w1, b1, w2, b2, w3;  // [256][h1], [h1], [h1][h2], [h2], [h2][width]
+};
+
 struct Network {
+  std::unique_ptr<PawnNet> pawn_net;  // set for BT-P
   AlignedPtr<std::int8_t> thr;   // [num_threats][thr_width], BT-A5 only
   int thr_width = 0;             // only the first thr_width accumulator units see attacks (rows are stored with this width)
   std::array<std::uint8_t, 144> thr_live{};  // attacker * 12 + attacked piece: 1 if a row of this kind has any weight for one of the two sides
@@ -99,6 +109,8 @@ KingState king_state(int perspective, int ksq, bool mirrored = false);
 int feature_index_kb(int perspective, int piece, int sq, KingState ks);
 int output_bucket(const Position& pos, std::uint32_t scheme = BUCKETS_PIECE_COUNT);
 // Active feature indices of `pos` for `perspective` (ascending piece order of the board scan); returns the count.
+// Output of the pawn-king net for one perspective, in accumulator units.
+void pawn_vector(const Network&, const Position& pos, int perspective, std::int16_t* out);
 int active_features(const Position& pos, int perspective, int* out, bool king_buckets = false, bool mirrored = false);
 // Adds (sign > 0) or subtracts the feature rows of `features` to/from `acc` (wrapping int16, order independent).
 void add_rows(const Network&, std::int16_t* acc, const int* features, int n, bool subtract);
@@ -121,7 +133,7 @@ void threat_state(const Position& pos, const ThreatState* from, ThreatState& st,
 // Rows to add and remove for both perspectives when going from `from` (nullptr = empty board) to `to`; false if a list would overflow.
 bool threat_delta(const ThreatState* from, const ThreatState& to, U64 changed, const Network& net, ThreatDelta& d);
 // evaluate() of a deep net with the attack accumulators (at most the first half of the units, scaled by thr_shift) added on the fly
-int evaluate_with_attacks(const Network&, const std::int16_t* stm, const std::int16_t* nstm, const std::int16_t* stm_att, const std::int16_t* nstm_att, int bucket);
+int evaluate_with_attacks(const Network&, const std::int16_t* stm, const std::int16_t* nstm, const std::int16_t* stm_att, const std::int16_t* nstm_att, int bucket, const std::int16_t* stm_pawn = nullptr, const std::int16_t* nstm_pawn = nullptr);
 void apply_threat_rows(const Network&, std::int16_t* dst, const std::int16_t* src, const int* add, int na, const int* sub, int ns);  // src nullptr = zero
 
 struct FeatureDelta {

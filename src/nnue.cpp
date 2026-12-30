@@ -149,8 +149,10 @@ std::array<std::uint8_t, 32> file_checksum(const std::uint8_t* image, std::size_
 }  // namespace
 
 static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::size_t size, std::string& error) {
-  const bool a5 = size >= 52 && std::memcmp(data, "BTN5", 4) == 0;
-  const std::size_t HEAD = a5 ? 52 : 48;
+  const bool a6 = size >= 68 && std::memcmp(data, "BTN6", 4) == 0, a5 = a6 || (size >= 52 && std::memcmp(data, "BTN5", 4) == 0);
+  const std::size_t HEAD = a6 ? 68 : a5 ? 52 : 48;
+  const std::size_t P1 = a6 ? rd<std::uint32_t>(data + 20) : 0, P2 = a6 ? rd<std::uint32_t>(data + 24) : 0, PW = a6 ? rd<std::uint32_t>(data + 28) : 0, PK = a6 ? rd<std::uint32_t>(data + 32) : 0;
+  if (a6 && (P1 < 8 || P1 > 1024 || P1 % 8 || P2 < 8 || P2 > 1024 || P2 % 8 || PW < 32 || PW % 32 || PK > 1 || !(PW == rd<std::uint32_t>(data + 4) || 2 * PW <= rd<std::uint32_t>(data + 4)))) { error = "BTN6: unsupported pawn net"; return nullptr; }
   const std::uint32_t attacks = a5 ? rd<std::uint32_t>(data + 16) : 0;  // row count, bits 28-29: weight shift
   const int NTH = int(attacks & 0x0FFFFFFF), SHIFT = int(attacks >> 28);
   if (SHIFT != 0 && SHIFT != 2) { error = "BTN5: unsupported attack weight scale"; return nullptr; }
@@ -159,8 +161,8 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
   const int H = int(rd<std::uint32_t>(data + 4)), NF = NUM_FEATURES_KB;
   if (H < 64 || H > MAX_HIDDEN || H % 64 || rd<std::uint32_t>(data + 8) != A4_L1 || rd<std::uint32_t>(data + 12) != A4_L2) return fail("unsupported layer sizes");
   const std::size_t n1 = std::size_t(BUCKETS) * std::size_t(H) * A4_L1, floats = std::size_t(BUCKETS) * (A4_L1 + 2 * A4_L1 * A4_L2 + A4_L2 + A4_L2 + 1);
-  if (a5 && NTH != THREAT_BLOCK && NTH != 2 * THREAT_BLOCK) return fail("unsupported number of attack inputs");
-  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + std::size_t(NTH) * std::size_t(H) + n1 + floats * 4) return fail("wrong file size");
+  if (a5 && !(a6 && NTH == 0) && NTH != THREAT_BLOCK && NTH != 2 * THREAT_BLOCK) return fail("unsupported number of attack inputs");
+  if (size != HEAD + (std::size_t(NF) + 1) * std::size_t(H) * 2 + std::size_t(NTH) * std::size_t(H) + n1 + floats * 4 + (a6 ? (256 * P1 + P1 + P1 * P2 + P2 + P2 * PW) * 4 : 0)) return fail("wrong file size");
   const auto sum = Sha256::hash(data + HEAD, size - HEAD);
   if (std::memcmp(sum.data(), data + HEAD - 32, 32) != 0) return fail("checksum mismatch (corrupt file)");
   auto net = std::make_shared<Network>();
@@ -172,7 +174,7 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
   net->l0w = shared_copy(reinterpret_cast<const std::int16_t*>(p), std::size_t(NF) * std::size_t(H), sum, "ft");
   p += std::size_t(NF) * std::size_t(H) * 2;
   take(net->l0b, std::size_t(H));
-  if (a5) {
+  if (NTH) {
     const std::int8_t* t = reinterpret_cast<const std::int8_t*>(p);
     int last = 0;  // last unit with any attack weight
     for (int f = 0; f < NTH; ++f) for (int i = H; i > last; --i) if (t[std::size_t(f) * std::size_t(H) + std::size_t(i - 1)]) { last = i; break; }
@@ -200,11 +202,17 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
   take(d.b2, std::size_t(BUCKETS) * A4_L2);
   take(d.w3, std::size_t(BUCKETS) * A4_L2);
   take(d.b3, std::size_t(BUCKETS));
+  if (a6) {
+    net->pawn_net = std::make_unique<PawnNet>();
+    PawnNet& q = *net->pawn_net;
+    q.h1 = int(P1); q.h2 = int(P2); q.width = int(PW); q.kings = PK != 0;
+    take(q.w1, 256 * P1); take(q.b1, P1); take(q.w2, P1 * P2); take(q.b2, P2); take(q.w3, P2 * PW);
+  }
   return net;
 }
 
 std::shared_ptr<const Network> load_memory(const std::uint8_t* data, std::size_t size, std::string& error) {
-  if (data && size >= 4 && (std::memcmp(data, "BTN4", 4) == 0 || std::memcmp(data, "BTN5", 4) == 0)) return load_deep(data, size, error);
+  if (data && size >= 4 && (std::memcmp(data, "BTN4", 4) == 0 || std::memcmp(data, "BTN5", 4) == 0 || std::memcmp(data, "BTN6", 4) == 0)) return load_deep(data, size, error);
   auto fail = [&](const std::string& m) -> std::shared_ptr<const Network> {
     error = m;
     return nullptr;
@@ -437,7 +445,7 @@ struct NnzTable {
 };
 static constexpr NnzTable NNZ{};
 
-__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket, const std::int16_t* extra0 = nullptr, const std::int16_t* extra1 = nullptr) {
+__attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Network& net, const std::int16_t* stm, const std::int16_t* nstm, int bucket, const std::int16_t* extra0 = nullptr, const std::int16_t* extra1 = nullptr, const std::int16_t* pawn0 = nullptr, const std::int16_t* pawn1 = nullptr) {
   const int H = net.hidden, half = H / 2;
   const Deep& d = *net.deep;
   alignas(64) std::uint8_t x[MAX_HIDDEN];
@@ -446,15 +454,17 @@ __attribute__((target("avx2,fma,popcnt"))) static int evaluate_deep(const Networ
     const std::int16_t* a = side ? nstm : stm;
     std::uint8_t* out = x + side * half;
     int first = 0;
-    if (const std::int16_t* e = side ? extra1 : extra0) {  // BT-A5: the first thr_width units of the first half see attacks
+    const std::int16_t *e = side ? extra1 : extra0, *g = side ? pawn1 : pawn0;
+    if (e || g) {  // BT-A5: the first thr_width units see attacks; BT-P: the pawn output is added to the units they are multiplied with
       const __m128i shift = _mm_cvtsi32_si128(net.thr_shift);
-      first = net.thr_width;
+      const int te = e ? net.thr_width : 0, tg = g ? net.pawn_net->width : 0;
+      first = std::max(te, tg);
       for (int i = 0; i < first; i += 32) {
         auto prod = [&](int o) {
-          const __m256i s = _mm256_add_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(a + o)), _mm256_sll_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(e + o)), shift));
-          const __m256i u = _mm256_min_epi16(_mm256_max_epi16(s, zero), qa);
-          const __m256i v = _mm256_min_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(a + half + o)), qa);
-          return _mm256_mulhi_epi16(_mm256_slli_epi16(u, 7), v);
+          __m256i s = _mm256_load_si256(reinterpret_cast<const __m256i*>(a + o)), t = _mm256_load_si256(reinterpret_cast<const __m256i*>(a + half + o));
+          if (i < te) s = _mm256_add_epi16(s, _mm256_sll_epi16(_mm256_load_si256(reinterpret_cast<const __m256i*>(e + o)), shift));
+          if (i < tg) t = _mm256_add_epi16(t, _mm256_load_si256(reinterpret_cast<const __m256i*>(g + o)));
+          return _mm256_mulhi_epi16(_mm256_slli_epi16(_mm256_min_epi16(_mm256_max_epi16(s, zero), qa), 7), _mm256_min_epi16(t, qa));
         };
         const __m256i p = _mm256_packus_epi16(prod(i), prod(i + 16));
         _mm256_store_si256(reinterpret_cast<__m256i*>(out + i), _mm256_permute4x64_epi64(p, 0xD8));
@@ -570,7 +580,40 @@ int evaluate(const Network& n, const std::int16_t* s, const std::int16_t* o, int
   if (n.deep) return evaluate_deep(n, s, o, b);
   return simd_enabled() ? evaluate_avx2(n, s, o, b) : evaluate_scalar(n, s, o, b);
 }
-int evaluate_with_attacks(const Network& n, const std::int16_t* s, const std::int16_t* o, const std::int16_t* es, const std::int16_t* eo, int b) { return evaluate_deep(n, s, o, b, es, eo); }
+int evaluate_with_attacks(const Network& n, const std::int16_t* s, const std::int16_t* o, const std::int16_t* es, const std::int16_t* eo, int b, const std::int16_t* ps, const std::int16_t* po) { return evaluate_deep(n, s, o, b, es, eo, ps, po); }
+void pawn_vector(const Network& net, const Position& pos, int persp, std::int16_t* out) {
+  const PawnNet& q = *net.pawn_net;
+  const int H = q.width, h1 = q.h1, h2 = q.h2;
+  alignas(32) float a[1024], b[1024], y[MAX_HIDDEN];
+  std::memcpy(a, q.b1.get(), std::size_t(h1) * 4);
+  const int flip = (persp ? 56 : 0) ^ ((pos.king_sq(Color(persp)) & 7) >= 4 ? 7 : 0);
+  for (int c = 0; c < 2; ++c)
+    for (const PieceType t : {PAWN, KING}) {
+      if (t == KING && !q.kings) break;
+      for (U64 x = pos.pieces(Color(c), t); x; x &= x - 1) {
+        const float* w = q.w1.get() + std::size_t((c != persp) * 128 + (t == KING) * 64 + (__builtin_ctzll(x) ^ flip)) * std::size_t(h1);
+        for (int i = 0; i < h1; ++i) a[i] += w[i];
+      }
+    }
+  std::memcpy(b, q.b2.get(), std::size_t(h2) * 4);
+  for (int k = 0; k < h1; ++k) {
+    const float v = std::min(a[k], 1.0f);
+    if (v <= 0) continue;
+    const float* w = q.w2.get() + std::size_t(k) * std::size_t(h2);
+    for (int i = 0; i < h2; ++i) b[i] += v * w[i];
+  }
+  std::memset(y, 0, std::size_t(H) * 4);
+  for (int k = 0; k < h2; ++k) {
+    const float v = std::min(b[k], 1.0f);
+    if (v <= 0) continue;
+    const float* w = q.w3.get() + std::size_t(k) * std::size_t(H);
+    for (int i = 0; i < H; ++i) y[i] += v * w[i];
+  }
+  for (int i = 0; i < H; i += 16) {
+    auto cv = [&](int o) { return _mm256_cvtps_epi32(_mm256_mul_ps(_mm256_min_ps(_mm256_max_ps(_mm256_load_ps(y + i + o), _mm256_set1_ps(-2.0f)), _mm256_set1_ps(2.0f)), _mm256_set1_ps(255.0f))); };
+    _mm256_storeu_si256(reinterpret_cast<__m256i*>(out + i), _mm256_permute4x64_epi64(_mm256_packs_epi32(cv(0), cv(8)), 0xD8));
+  }
+}
 int threat_features(const Position& pos, bool two_kinds, int* white, int* black) {
   const U64 occ = pos.occupied();
   int flip[2];  // board turned for black, mirrored if the own king is on files e-h

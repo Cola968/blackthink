@@ -3,6 +3,10 @@
 #include <cstring>
 #include "position.hpp"
 
+#ifndef BT_PK_SLOTS
+#define BT_PK_SLOTS 2048
+#endif
+
 namespace bt {
 namespace {
 std::atomic<bool> g_verify{false};
@@ -22,12 +26,41 @@ void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
     finny_acc_ = nnue::aligned_array<std::int16_t>(std::size_t(2) * FINNY_SLOTS * hidden_);
     std::memset(finny_valid_, 0, sizeof(finny_valid_));
     refreshes_ = finny_hits_ = 0;
+    pk_key_.assign(net_->pawn_net ? 2 * BT_PK_SLOTS : 0, 0);
+    pk_vec_ = net_->pawn_net ? nnue::aligned_array<std::int16_t>(std::size_t(2 * BT_PK_SLOTS) * std::size_t(net_->pawn_net->width)) : nullptr;
     thr_.assign(net_->num_threats ? std::size_t(STACK_SIZE) : 0, {});
     thr_acc_ = net_->num_threats ? nnue::aligned_array<std::int16_t>(std::size_t(STACK_SIZE) * 2 * std::size_t(hidden_)) : nullptr;
   } else {
     hidden_ = 0;
     stack_.reset();
   }
+}
+
+#ifdef BT_PK_STATS
+#include <cstdio>
+static struct PkStats { unsigned long long asked = 0, missed = 0, missed2 = 0, missed3 = 0; std::vector<U64> alt = std::vector<U64>(2 * BT_PK_SLOTS), alt2 = std::vector<U64>(2 * BT_PK_SLOTS);
+  void other(U64 pawns, int ow, int ob, int persp) {  // tables keyed by pawns and mirroring, or pawns and king regions
+    auto miss = [&](std::vector<U64>& t, U64 k) { k ^= k >> 29; U64& e = t[(k & (BT_PK_SLOTS - 1)) + (persp ? BT_PK_SLOTS : 0)]; const bool m = e != k; e = k; return m; };
+    const int own = persp ? ob : ow; missed2 += miss(alt, pawns ^ (U64((own & 7) >= 4) + 1) * 0x9E3779B97F4A7C15ULL);
+    auto reg = [](int k) { return (k >> 4) * 4 + ((k & 7) >> 1); }; missed3 += miss(alt2, pawns ^ U64(reg(ow) * 16 + reg(ob) + 1) * 0x9E3779B97F4A7C15ULL);
+  }
+  ~PkStats() { std::fprintf(stderr, "pawns only %.2f %%, pawns and king regions %.2f %%, ", 100.0 - 100.0 * double(missed2) / double(asked ? asked : 1), 100.0 - 100.0 * double(missed3) / double(asked ? asked : 1)); std::fprintf(stderr, "pawn table: %llu asked, hit rate %.3f %%\n", asked, 100.0 - 100.0 * double(missed) / double(asked ? asked : 1)); } } PK;
+#endif
+const std::int16_t* Evaluator::pawn_vec(const Position& pos, int persp) {
+  const int side = net_->pawn_net->kings ? pos.king_sq(WHITE) * 64 + pos.king_sq(BLACK) : int((pos.king_sq(Color(persp)) & 7) >= 4);  // pawns only: just the mirroring counts
+  U64 k = pos.pawn_key() ^ (U64(side + 1) * 0x9E3779B97F4A7C15ULL);
+  k ^= k >> 29;
+  const std::size_t slot = std::size_t(k & (BT_PK_SLOTS - 1)) + (persp ? BT_PK_SLOTS : 0);
+  std::int16_t* v = pk_vec_.get() + slot * std::size_t(net_->pawn_net->width);
+#ifdef BT_PK_STATS
+  PK.other(pos.pawn_key(), pos.king_sq(WHITE), pos.king_sq(BLACK), persp);
+  ++PK.asked; PK.missed += pk_key_[slot] != k;
+#endif
+  if (pk_key_[slot] != k) {
+    pk_key_[slot] = k;
+    nnue::pawn_vector(*net_, pos, persp, v);
+  }
+  return v;
 }
 
 void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* dst) {
@@ -165,6 +198,18 @@ int Evaluator::evaluate(const Position& pos) {
   compute(pos, 1);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
+  const std::int16_t* base[2] = {acc_ptr(top_, 0), acc_ptr(top_, 1)};
+  alignas(64) std::int16_t with_pawns[2][nnue::MAX_HIDDEN];
+  const std::int16_t* gate[2] = {nullptr, nullptr};
+  if (net_->pawn_net && net_->pawn_net->width < hidden_) {
+    for (int p = 0; p < 2; ++p) gate[p] = pawn_vec(pos, p);
+    if (!net_->num_threats) return nnue::evaluate_with_attacks(*net_, base[stm], base[stm ^ 1], nullptr, nullptr, nnue::output_bucket(pos, net_->bucket_scheme), gate[stm], gate[stm ^ 1]);
+  } else if (net_->pawn_net)
+    for (int p = 0; p < 2; ++p) {
+      const std::int16_t *a = base[p], *v = pawn_vec(pos, p);
+      for (int k = 0; k < hidden_; ++k) with_pawns[p][k] = std::int16_t(a[k] + v[k]);
+      base[p] = with_pawns[p];
+    }
   if (net_->num_threats) {  // BT-A5: the attack rows live in their own accumulator, updated by the difference to the nearest evaluated ancestor
     const std::size_t H = std::size_t(hidden_), TW = std::size_t(net_->thr_width);
     auto acc = [&](int ply, int p) { return thr_acc_.get() + (std::size_t(ply) * 2 + std::size_t(p)) * TW; };
@@ -173,16 +218,16 @@ int Evaluator::evaluate(const Position& pos) {
         if (diff[p]) nnue::apply_threat_rows(*net_, acc(top_, p), acc(anc, p), d.add[p], d.n_add, d.sub[p], d.n_sub);
         else nnue::apply_threat_rows(*net_, acc(top_, p), nullptr, full.add[p], full.n_add, nullptr, 0);
       }
-    if (TW * 2 <= H) return nnue::evaluate_with_attacks(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), acc(top_, stm), acc(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
+    if (TW * 2 <= H) return nnue::evaluate_with_attacks(*net_, base[stm], base[stm ^ 1], acc(top_, stm), acc(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme), gate[stm], gate[stm ^ 1]);
     alignas(64) std::int16_t sum[2][nnue::MAX_HIDDEN];
     for (int p = 0; p < 2; ++p) {
-      const std::int16_t *a = acc_ptr(top_, p), *b = acc(top_, p);
+      const std::int16_t *a = base[p], *b = acc(top_, p);
       for (std::size_t k = 0; k < TW; ++k) sum[p][k] = std::int16_t(a[k] + b[k] * (1 << net_->thr_shift));
       if (TW < H) std::memcpy(sum[p] + TW, a + TW, (H - TW) * sizeof(std::int16_t));
     }
     return nnue::evaluate(*net_, sum[stm], sum[stm ^ 1], nnue::output_bucket(pos, net_->bucket_scheme));
   }
-  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
+  const int v = nnue::evaluate(*net_, base[stm], base[stm ^ 1], nnue::output_bucket(pos, net_->bucket_scheme));
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
   return hybrid_ ? v + bt::evaluate(pos) : v;
 }

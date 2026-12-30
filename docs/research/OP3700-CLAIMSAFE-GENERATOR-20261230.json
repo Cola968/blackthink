@@ -1,0 +1,98 @@
+{
+  "scope": "EVAL_ONLY; isolated source replacement prototype, not deployed",
+  "cloud_actual": {
+    "details": [
+      {
+        "admitted_candidates": 0,
+        "budget": 10000,
+        "claims": 1,
+        "raw_candidates": 81,
+        "result": "1-0",
+        "status": "HELD_AMBIGUOUS",
+        "stratum": "LOSER_CLAIM_ALL"
+      },
+      {
+        "admitted_candidates": 51,
+        "budget": 10000,
+        "claims": 1,
+        "raw_candidates": 51,
+        "result": "1-0",
+        "status": "NATURAL_ELIGIBLE",
+        "stratum": "WINNER_CLAIM"
+      },
+      {
+        "admitted_candidates": 63,
+        "budget": 10000,
+        "claims": 9,
+        "raw_candidates": 63,
+        "result": "1/2-1/2",
+        "status": "NATURAL_ELIGIBLE",
+        "stratum": "AUTOMATIC_DRAW"
+      },
+      {
+        "admitted_candidates": 0,
+        "budget": 20000,
+        "claims": 10,
+        "raw_candidates": 114,
+        "result": "1-0",
+        "status": "HELD_AMBIGUOUS",
+        "stratum": "LOSER_CLAIM_ALL"
+      },
+      {
+        "admitted_candidates": 54,
+        "budget": 20000,
+        "claims": 1,
+        "raw_candidates": 54,
+        "result": "1-0",
+        "status": "NATURAL_ELIGIBLE",
+        "stratum": "WINNER_CLAIM"
+      },
+      {
+        "admitted_candidates": 82,
+        "budget": 20000,
+        "claims": 13,
+        "raw_candidates": 82,
+        "result": "1/2-1/2",
+        "status": "NATURAL_ELIGIBLE",
+        "stratum": "AUTOMATIC_DRAW"
+      }
+    ],
+    "eval_keys": 1042,
+    "eval_keys_sha": "38ae42a5f1677b4da08266054b540ba82d495d3d2b34d3dbaa23950152e8c3b0",
+    "games": 6,
+    "ledger_sha": "4ebec942a64b335e22dc37c4868fc2126ecebe2521141d94a92c249a71a44a1b",
+    "manifest_sha": "d6328f187b09dcf58c31c50899fc84f91170e5710ca1380967bde30b36fef65a",
+    "note": "Previously sampled seeds, selected candidate counts hypothetical, no BTD writes or training.",
+    "stats": {
+      "HELD_AMBIGUOUS": 2,
+      "NATURAL_ELIGIBLE": 4,
+      "admitted_candidates": 250,
+      "claim_events": 35,
+      "native_nodes": 15687675,
+      "raw_candidates": 445
+    },
+    "status": "COMPLETE"
+  },
+  "native_smoke": {
+    "actual_btd_rows": 50,
+    "claim_events": 0,
+    "eval_keys": 121,
+    "eval_keys_sha": "0d8376f62ee3257695aa51b26fc624ff97772315084e9401dd0ac2e95948fa7d",
+    "games": 1,
+    "legal_plies": 120,
+    "logs_sha": {
+      "games-62512739-claimsafe.txt": "5df1bf0b328dcbd558268f6a9ab74df9dccb0ef54769e1e44e737aedbd70ba10"
+    },
+    "raw_selected": 50,
+    "scope": "EVAL_ONLY; smoke uses tiny artificial exclusion fixture, never train"
+  },
+  "tests": {
+    "python": "9 generator trajectories +6 fail-closed tamper cases PASS; prior20 standard rule fixtures PASS",
+    "native": "native claim helper fixture executable PASS; initial test-only stale MoveList corrected; exact applied patch replay matches compiled source after CRLF normalization"
+  },
+  "native_patch_sha": "d412b82f647b25360b5f8376f485e28f3a802e4c74fc8592e1eb85129ef3e785",
+  "native_patch_commit": "97b2a5da03876a12f7986fcc048bb49a8a5cd63b",
+  "native_binary_sha": "6be0f6966ea44641ae7ee262cfa144621caaa02135e6c13041bc7d93c805ab57",
+  "owner_private_archive_sha": "780cb4c946892c049c495a0588e05ece106220eeb5b32da3feaa643ec7f7a390",
+  "limitations": "Native smoke tiny fixture exclusion only, no claim in one random game, BTD smoke EVAL_ONLY never training. Compiled exact G3 source only, not current Claude branch; no full holdout release. Native synthetic composed root has no prior history; material-dead detector limited known sufficient cases. Cloud claimsafe preserves raw natural WDL and applies whole-game hold, no relabel."
+}

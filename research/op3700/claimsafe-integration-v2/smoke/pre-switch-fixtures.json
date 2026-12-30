@@ -1,0 +1,312 @@
+{
+  "status": "PASS",
+  "case_count": 6,
+  "fixtures": [
+    {
+      "name": "losing_claimant_threefold",
+      "claims": [
+        {
+          "ply": 7,
+          "side": "B",
+          "fen": "rnbqkb1r/pppppppp/5n2/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 7 4",
+          "history_sha": "2227dd41dbbe7191c51b1e10c0cdba02fdbe4e7d41f0c1e2d1473b626a5d9ac0",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_PROSPECTIVE": "f6g8"
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 200,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 8,
+          "side": "W",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 8 5",
+          "history_sha": "03afca05d954f37635f116cfc6a22df55417aca8ad360fedbbda700e420562ad",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": -200,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        }
+      ],
+      "final_fen": "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 7",
+      "result": "0-1",
+      "eligibility": "HELD_AMBIGUOUS",
+      "termination": "CHECKMATE",
+      "raw": 0,
+      "admitted": 0
+    },
+    {
+      "name": "winner_claimant_mate_at_150",
+      "claims": [
+        {
+          "ply": 0,
+          "side": "W",
+          "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 149 50",
+          "history_sha": "8997312d81964a3767f803accf370a036b8430b04ae095b5850bbf09feea4b7a",
+          "stage": "SEARCH",
+          "witnesses": {
+            "FIFTY_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 800,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        }
+      ],
+      "final_fen": "7k/6Q1/6K1/8/8/8/8/8 b - - 150 50",
+      "result": "1-0",
+      "eligibility": "NATURAL_ELIGIBLE",
+      "termination": "CHECKMATE",
+      "raw": 0,
+      "admitted": 0
+    },
+    {
+      "name": "mandatory_75_versus_optional_fifty",
+      "claims": [
+        {
+          "ply": 0,
+          "side": "W",
+          "fen": "8/8/8/8/8/8/4k3/R5K1 w - - 149 76",
+          "history_sha": "a45c7e8cfdf66e8fcb6d676f6a9fda875634aa2d786af3359cc2c28f87bd4c83",
+          "stage": "SEARCH",
+          "witnesses": {
+            "FIFTY_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        }
+      ],
+      "final_fen": "8/8/8/8/8/8/R3k3/6K1 b - - 150 76",
+      "result": "1/2-1/2",
+      "eligibility": "NATURAL_ELIGIBLE",
+      "termination": "SEVENTYFIVE_MOVES",
+      "raw": 0,
+      "admitted": 0
+    },
+    {
+      "name": "castling_rights_repetition",
+      "claims": [
+        {
+          "ply": 9,
+          "side": "B",
+          "fen": "r3k2r/8/8/8/8/8/8/R4K1R b - - 9 5",
+          "history_sha": "ba6cfd9f2a6041c8d8b1eb5abb8daa01d98611a9b79c8fece5d38f394f4d4dee",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_PROSPECTIVE": "e8f8"
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 10,
+          "side": "W",
+          "fen": "r4k1r/8/8/8/8/8/8/R4K1R w - - 10 6",
+          "history_sha": "0785ddb5255862e06e49700f6d679638352e52bf67587b98cee88fd6d2d69658",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 11,
+          "side": "B",
+          "fen": "r4k1r/8/8/8/8/8/8/R3K2R b - - 11 6",
+          "history_sha": "7f958500e3862d496b3001729d50f81f6e56b9a14ae4bda268d009ead49ee9c6",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        }
+      ],
+      "final_fen": "r3k2r/8/8/8/8/8/8/R3K2R w - - 12 7",
+      "result": null,
+      "eligibility": "UNRESOLVED_REJECT",
+      "termination": "PLY_CAP",
+      "raw": 0,
+      "admitted": 0
+    },
+    {
+      "name": "legal_ep_distinct",
+      "claims": [
+        {
+          "ply": 8,
+          "side": "W",
+          "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - - 8 5",
+          "history_sha": "6ffeb9008612b32f7dc2759cb76c3a8ffedee2df32317860e6f915d7005af171",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_PROSPECTIVE": "e1f1"
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 9,
+          "side": "B",
+          "fen": "4k3/8/8/3pP3/8/8/8/5K2 b - - 9 5",
+          "history_sha": "42d0d8ac5d7d16a19f1a3190fa800bd21cfaf3298884f4996377e8acde2d84c0",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 10,
+          "side": "W",
+          "fen": "5k2/8/8/3pP3/8/8/8/5K2 w - - 10 6",
+          "history_sha": "76fe4ba808c07b714865890da594f4074f558123ddb81441b5516739619a8592",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 11,
+          "side": "B",
+          "fen": "5k2/8/8/3pP3/8/8/8/4K3 b - - 11 6",
+          "history_sha": "08c16a9f63a1c0bdb3e0b8d33351460300f9e6785a66afa02d29a76c7a204b3d",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        }
+      ],
+      "final_fen": "4k3/8/8/3pP3/8/8/8/4K3 w - - 12 7",
+      "result": null,
+      "eligibility": "UNRESOLVED_REJECT",
+      "termination": "PLY_CAP",
+      "raw": 12,
+      "admitted": 0
+    },
+    {
+      "name": "pinned_illegal_ep_equivalent",
+      "claims": [
+        {
+          "ply": 7,
+          "side": "B",
+          "fen": "1k2r3/8/8/3pP3/8/8/8/4K3 b - - 7 4",
+          "history_sha": "5f4a5031ff67f0a1a8f39c8e6f66ff1d23211b0ce9c37342208444d9a1661a2f",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_PROSPECTIVE": "b8a8"
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 8,
+          "side": "W",
+          "fen": "k3r3/8/8/3pP3/8/8/8/4K3 w - - 8 5",
+          "history_sha": "aad15fccc53f59f99209aa6d0a7bcf1eeff869825a7a868fe938487bf16c9469",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 9,
+          "side": "B",
+          "fen": "k3r3/8/8/3pP3/8/8/8/5K2 b - - 9 5",
+          "history_sha": "2347ecf6d907a549511fd8c53a2d26f1d83212c77a4c1c48c33e6de82a96c7b1",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 10,
+          "side": "W",
+          "fen": "1k2r3/8/8/3pP3/8/8/8/5K2 w - - 10 6",
+          "history_sha": "991943fce042ba28bb3f1a369a22cd42c8f937786985ebf0a2ec154cc3a2b8c3",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        },
+        {
+          "ply": 11,
+          "side": "B",
+          "fen": "1k2r3/8/8/3pP3/8/8/8/4K3 b - - 11 6",
+          "history_sha": "e455fce9cae5a642849fa45cc7655f87984e0b2f8bf2dd5de4284d958fdc91c1",
+          "stage": "SEARCH",
+          "witnesses": {
+            "THREEFOLD_CURRENT": null
+          },
+          "decision": "DEFER_TO_NATURAL",
+          "completed_score": 0,
+          "completed_depth": 8,
+          "aligned": true,
+          "nodes": 10000
+        }
+      ],
+      "final_fen": "k3r3/8/8/3pP3/8/8/8/4K3 w - - 12 7",
+      "result": null,
+      "eligibility": "UNRESOLVED_REJECT",
+      "termination": "PLY_CAP",
+      "raw": 12,
+      "admitted": 0
+    }
+  ]
+}

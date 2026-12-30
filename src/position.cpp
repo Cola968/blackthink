@@ -200,6 +200,9 @@ void Position::toggle_ep_key() {
   if (ep_relevant()) key_ ^= Z.ep_file[ep % 8];
 }
 
+U64 zobrist_piece(int piece, int sq) { return Z.psq[piece][sq]; }
+U64 zobrist_side() { return Z.side; }
+
 U64 Position::compute_key() const {
   U64 k = 0;
   for (int sq = 0; sq < 64; ++sq)

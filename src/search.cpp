@@ -1,6 +1,7 @@
 #include "search.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include "attacks.hpp"
 #include "eval.hpp"
@@ -54,6 +55,7 @@ void Search::apply_params() {
 void Search::clear() {
   std::memset(history_, 0, sizeof history_);
   std::memset(capt_hist_, 0, sizeof capt_hist_);
+  std::memset(lmr_learn_, 0, sizeof lmr_learn_);
   std::fill(pawn_hist_.begin(), pawn_hist_.end(), std::int16_t(0));
   std::fill(cont_.begin(), cont_.end(), std::int16_t(0));
   std::memset(corr_pawn_, 0, sizeof corr_pawn_);
@@ -88,6 +90,50 @@ bool Search::is_repetition(int ply) const {
   int earlier = 0;
   for (int i = 4; i <= limit; i += 2)
     if (keys_[std::size_t(n - 1 - i)] == k && (i <= ply || ++earlier >= 2)) return true;
+  return false;
+}
+
+// Every reversible move (piece, from, to) under the key change it causes; both directions of a move have the same key change.
+namespace {
+struct ReversibleMoves {
+  struct Entry { U64 key = 0; std::uint8_t piece = 0, a = 0, b = 0; };
+  std::vector<Entry> t = std::vector<Entry>(16384);
+  ReversibleMoves() {
+    for (int p = 0; p < 12; ++p) {
+      if (p % 6 == PAWN) continue;
+      for (int a = 0; a < 64; ++a)
+        for (int b = a + 1; b < 64; ++b)
+          if (reach(p, a, 0) & att::bit(b)) {
+            const U64 k = zobrist_piece(p, a) ^ zobrist_piece(p, b) ^ zobrist_side();
+            std::size_t i = k & 16383;
+            while (t[i].key) i = (i + 1) & 16383;
+            t[i] = {k, std::uint8_t(p), std::uint8_t(a), std::uint8_t(b)};
+          }
+    }
+  }
+  static U64 reach(int p, int s, U64 occ) {
+    switch (p % 6) {
+      case KNIGHT: return att::T.knight[s];
+      case BISHOP: return att::bishop(s, occ);
+      case ROOK: return att::rook(s, occ);
+      case QUEEN: return att::bishop(s, occ) | att::rook(s, occ);
+      default: return att::T.king[s];
+    }
+  }
+  const Entry* find(U64 k) const {
+    for (std::size_t i = k & 16383; t[i].key; i = (i + 1) & 16383) if (t[i].key == k) return &t[i];
+    return nullptr;
+  }
+};
+}  // namespace
+bool Search::can_repeat(int ply) const {
+  static const ReversibleMoves moves;
+  const int n = int(keys_.size()), limit = std::min({pos_.halfmove, n - 1, ply});
+  for (int i = 3; i <= limit; i += 2)
+    if (const auto* e = moves.find(keys_.back() ^ keys_[std::size_t(n - 1 - i)])) {
+      const int at = pos_.piece_on(e->a) == e->piece ? e->a : e->b, other = at == e->a ? e->b : e->a;
+      if (pos_.piece_on(at) == e->piece && color_of(e->piece) == pos_.side && pos_.piece_on(other) == NO_PIECE && (ReversibleMoves::reach(e->piece, at, pos_.occupied()) & att::bit(other))) return true;
+    }
   return false;
 }
 
@@ -296,7 +342,7 @@ void Search::unmake(Move m, const Undo& u) {
 
 // ------------------------------------------------------------------ quiescence search
 template <bool PV>
-int Search::qsearch(int alpha, int beta, int ply) {
+int Search::qsearch(int alpha, int beta, int ply, int qply) {
   ++nodes_;
   check_limits();
   if (stop) return 0;
@@ -348,7 +394,7 @@ int Search::qsearch(int alpha, int beta, int ply) {
     } else if (best > -VALUE_MATE_BOUND && moves > 1) mp.skip_quiets = true;  // one evasion held: only captures can still improve
     Undo u;
     make(ss, m, u);
-    const int s = -qsearch<PV>(-beta, -alpha, ply + 1);
+    const int s = -qsearch<PV>(-beta, -alpha, ply + 1, qply + 1);
     unmake(m, u);
     if (stop) return 0;
     if (s > best) {
@@ -363,6 +409,32 @@ int Search::qsearch(int alpha, int beta, int ply) {
         if (s >= beta) break;
         alpha = s;
       }
+    }
+  }
+  if (params.QsChk && qply == 0 && !in_check && best < beta && best > -VALUE_MATE_BOUND) {  // a few safe quiet checks at the first quiescence ply
+    MoveList quiet;
+    generate_quiet_nocheck(pos_, quiet, pos_.absolute_pins(pos_.side));
+    int tried = 0;
+    for (int i = 0; i < quiet.n && tried < params.QsChk; ++i) {
+      const Move m = quiet.m[i];
+      if (m.is_promo() || !pos_.gives_check(m) || !see_ge(pos_, m, 0)) continue;
+      ++tried; ++moves;
+      Undo u;
+      make(ss, m, u);
+      const int s = -qsearch<PV>(-beta, -alpha, ply + 1, 1);
+      unmake(m, u);
+      if (stop) return 0;
+      if (s <= best) continue;
+      best = s;
+      if (s <= alpha) continue;
+      best_move = m;
+      if (PV) {
+        pv_[ply][ply] = m;
+        std::copy(pv_[ply + 1] + ply + 1, pv_[ply + 1] + pv_len_[ply + 1], pv_[ply] + ply + 1);
+        pv_len_[ply] = std::max(pv_len_[ply + 1], ply + 1);
+      }
+      if (s >= beta) break;
+      alpha = s;
     }
   }
   if (!in_check && moves == 0 && !has_legal_move(pos_, 0)) return 0;  // stalemate
@@ -390,6 +462,19 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     alpha = std::max(alpha, -VALUE_MATE + ply);  // mate distance pruning
     beta = std::min(beta, VALUE_MATE - ply - 1);
     if (alpha >= beta) return alpha;
+#ifdef BT_CHECK_REPEAT  // compare with playing every legal move
+    {
+      MoveList all; generate_legal(pos_, all); bool found = false; const int n = int(keys_.size()), limit = std::min({pos_.halfmove, n - 1, ply});
+      for (Move m : all) { Undo u; pos_.make(m, u); for (int i = 3; i <= limit; i += 2) found |= pos_.key() == keys_[std::size_t(n - 1 - i)]; pos_.unmake(m, u); }
+      static long tests = 0, hits = 0; const bool fast = pos_.halfmove >= 3 && can_repeat(ply); ++tests; hits += found;
+      if (fast != found) { std::fprintf(stderr, "MISMATCH %d %d\n", fast, found); std::abort(); }
+      if (tests % 20000 == 0) std::fprintf(stderr, "repeat check %ld hits %ld\n", tests, hits);
+    }
+#endif
+    if (params.RepUp && alpha < draw_score() && pos_.halfmove >= 3 && can_repeat(ply)) {  // at least a draw is in hand
+      alpha = draw_score();
+      if (alpha >= beta) return alpha;
+    }
   }
   const Color us = pos_.side;
   const Move excluded = ss->excluded;
@@ -575,6 +660,7 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       if (checks) r -= params.LmrCheck;
       if (m == ss->killer) r -= params.LmrKiller;
       if (params.LmrCorr && !in_check) r -= std::abs(ss->corr) * params.LmrCorr;
+      if (params.LmrLearn) r -= lmr_learn_[pc][m.to()] * params.LmrLearn / 64;
       if (params.LmrAll && !PV && !cutnode) r += r / (depth + 1);
       r -= hist * 1024 / (tactical ? params.LmrCaptHist : params.LmrHist);
       const int d = std::clamp(new_depth - (r + 512) / 1024, 1, std::max(new_depth, 1) + (PV ? 1 : 0));
@@ -583,7 +669,10 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
       ss->reduction = 0;
       if (s > alpha && d < new_depth && !stop) {
         new_depth += (s > best + params.LmrDeeper + 2 * new_depth) - (s < best + params.LmrShallower);
-        if (d < new_depth) s = -search<false>(new_depth, -alpha - 1, -alpha, ply + 1, !cutnode);
+        if (d < new_depth) {
+          s = -search<false>(new_depth, -alpha - 1, -alpha, ply + 1, !cutnode);
+          if (params.LmrLearn && !stop) gravity(lmr_learn_[pc][m.to()], s > alpha ? 400 : -400);
+        }
         if (!tactical && (s <= alpha || s >= beta)) update_cont(ss, pc, m.to(), s <= alpha ? -std::min(params.MalusMul * new_depth, params.MalusMax) : std::min(params.BonusMul * new_depth, params.BonusMax));
       }
     } else if (!PV || moves > 1) {

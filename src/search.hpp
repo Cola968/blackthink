@@ -63,7 +63,7 @@ struct SearchResult {
   X(QsMoves, 3, 1, 64) X(HindDown, 1, 0, 1) X(HistFut, 1, 0, 1) X(AlphaDec, 1, 0, 1) X(SeNeg, 3, 0, 3)             \
   X(EvalMat, 0, 0, 150) X(EvalMop, 0, 0, 30)                                                                       \
   X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)                          \
-  X(FhKeep, 0, 0, 1) X(QsThr, 0, 0, 1) X(TmPrev, 0, 0, 300)
+  X(FhKeep, 0, 0, 1) X(QsThr, 0, 0, 1) X(TmPrev, 0, 0, 300) X(RepUp, 0, 0, 1) X(QsChk, 0, 0, 8) X(LmrLearn, 0, 0, 16)
 
 struct SearchParams {
 #define X(n, d, lo, hi) int n = d;
@@ -107,8 +107,9 @@ class Search {
     U64 threats = 0;  // squares attacked by the opponent
   };
   template <bool PV> int search(int depth, int alpha, int beta, int ply, bool cutnode);
-  template <bool PV> int qsearch(int alpha, int beta, int ply);
+  template <bool PV> int qsearch(int alpha, int beta, int ply, int qply = 0);
   bool is_repetition(int ply) const;
+  bool can_repeat(int ply) const;  // the side to move can reach a position of the current line again with one move
   int static_eval();
   int evaluate_corrected(int raw, int ply);
   void update_correction(int ply, int diff, int depth);
@@ -148,6 +149,7 @@ class Search {
 
   std::int16_t history_[2][2][2][4096] = {};  // [side][from attacked][to attacked][from, to]
   std::int16_t capt_hist_[12][64][6] = {};
+  std::int16_t lmr_learn_[12][64] = {};  // LmrLearn: did full-depth searches confirm the reduced fail-highs of this move?
   std::int16_t low_ply_[4][4096] = {};  // quiet moves near the root, cleared before every search
   std::vector<std::int16_t> pawn_hist_;  // [pawn bucket][piece][to]
   std::vector<std::int16_t> cont_;       // [previous piece (12 = none)][previous to][piece][to]

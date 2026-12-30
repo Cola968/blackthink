@@ -75,5 +75,6 @@ class Position {
 };
 
 std::string sq_name(int sq);
+U64 zobrist_piece(int piece, int sq);
+U64 zobrist_side();
 }  // namespace bt
-

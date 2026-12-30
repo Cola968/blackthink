@@ -6,8 +6,8 @@ Zustand: L läuft, W wartet in der Liste, G gebaut, O offen.
 |---|---|---|---|---|---|
 | 1 | Angriffsnetz mit Breite 192 gegen G3, dann langes Training | Netz | B, eigenes Schema | Match 5+0,05 und 20+0,2, dann extern | L |
 | 2 | **Bauern-König-Teilnetz mit Zwischenspeicher** (`train_pk.py`): eigenes kleines Netz, Ergebnis wird je Bauern-/Königsstellung gespeichert | Netz | E | Validierung mindestens 2 % besser als cmp-mix, sonst Ende; dann Engine | W (05401) |
-| 3 | **Unsicherheits-Ausgang** (`unc_head.py`): Netz schätzt seinen eigenen Fehler; Suchgrenzen passen sich an | Netz + Suche | E | Rangkorrelation klar über der von \|Bewertung\|; dann Suchschalter mit Match | W (05402) |
-| 4 | Angriffsnetz H512 (kleinerer Unterbau, mehr Tempo) | Netz | B | Zeitmatch gegen cmp-mix und thr4 | W (0105) |
+| 3 | **Unsicherheits-Ausgang** (`unc_head.py`): Netz schätzt seinen eigenen Fehler; Suchgrenzen passen sich an | Netz + Suche | E | Rangkorrelation klar über der von \|Bewertung\|; dann Suchschalter mit Match | Prüfung bestanden (0,45 gegen 0,30); Suchschalter nach Netzwahl |
+| 4 | Angriffsnetz H512 (kleinerer Unterbau, mehr Tempo) | Netz | B | Zeitmatch gegen cmp-mix und thr4 | +17,0 ± 14,2 gegen cmp-mix, nicht besser als thr4 |
 | 5 | Weniger Angriffsarten (nur Drohungen / Drohungen und Figuren) | Netz | B | Zeitmatch | W (0541-0543) |
 | 6 | **Selbstlernende Zugkürzung** (`LmrLearn`): Tabelle merkt sich, ob gekürzte Züge der vollen Suche standhielten | Suche | E | SPRT 0..5 | W (01062) |
 | 7 | Bevorstehende Wiederholung erkennen (`RepUp`) | Suche, Endspiel | B | SPRT 0..5; dazu 20+0,2 | W (01061) |
@@ -27,6 +27,7 @@ Zustand: L läuft, W wartet in der Liste, G gebaut, O offen.
 | 21 | Optimierer für die dichten Schichten (Muon) gegen AdamW | Training | B | gleiche Schritte, Validierung, dann Match | O |
 | 22 | **Suchgedächtnis über die Partie:** Verlaufstabellen altern statt fest zu bleiben, getrennt nach Stellungsart | Suche | E | SPRT | O |
 | 23 | Entwicklungstestsuite: Taktik, Endspiel, Gewinnverwertung aus neuen eigenen Partien | Prüfung | B | dient der Diagnose, nicht der Annahme | O |
+| 25 | **Angriffsnetz von G3 aus starten** (thr11, thr12; Kontrolle g3cont) | Training | B | Match gegen G3 bei 5+0,05, dann 20+0,2 | W (05421) |
 | 24 | Kürzungsformel als winziges Netz statt fester Formel, gelernt aus eigenen Suchprotokollen | Suche | E | nur wenn Nr. 6 etwas bringt | O |
 
 ## Schwächen in verlorenen Partien (loss_types.py, 6.498 eigene Züge, Verlust je Zug in Hundertstelbauern nach Stockfish 17, nur Diagnose)

@@ -1,0 +1,249 @@
+--- a/src/gen_main.cpp
++++ b/src/gen_main.cpp
+@@ -16,6 +16,7 @@
+ #include <thread>
+ #include <unordered_set>
+ #include "search.hpp"
++#include "claimsafe.hpp"
+ using namespace bt;
+ #pragma pack(push, 1)
+ struct Rec { U64 occ; std::uint8_t nib[16]; std::int16_t score; std::uint8_t wdl, stm; std::uint32_t game; };
+@@ -38,15 +39,15 @@
+   Limits l; l.nodes = nodes; s.stop = false;
+   return s.run(p, hist, l).score;
+ }
+-static bool random_opening(Position& p, std::vector<U64>& hist, Rng& rng) {
++static bool random_opening(Position& p, std::vector<U64>& hist, Rng& rng, std::vector<Move>& prefix) {
+   for (int n = 8 + int(rng() & 1); n--;) {
+     MoveList l; generate_legal(p, l);
+     if (!l.n) return false;
+-    hist.push_back(p.key()); Undo u; p.make(l.m[rng() % std::uint64_t(l.n)], u);
++    hist.push_back(p.key()); Undo u; const Move m=l.m[rng() % std::uint64_t(l.n)]; prefix.push_back(m); p.make(m, u);
+   }
+   return true;
+ }
+-static bool sane_opening(Position& p, std::vector<U64>& hist, Rng& rng, Search& s) {
++static bool sane_opening(Position& p, std::vector<U64>& hist, Rng& rng, Search& s, std::vector<Move>& prefix) {
+   for (int n = 12 + int(rng() % 9); n--;) {
+     MoveList l; generate_legal(p, l);
+     if (!l.n) return false;
+@@ -60,7 +61,7 @@
+       p.unmake(m, u);
+       if (v > bs) { bs = v; best = m; }
+     }
+-    Undo u; p.make(best, u);
++    Undo u; prefix.push_back(best); p.make(best, u);
+   }
+   return true;
+ }
+@@ -118,9 +119,11 @@
+   const std::uint64_t nodes = std::strtoull(argv[4], nullptr, 10);
+   const int threads = std::atoi(argv[5]);
+   const bool study = !std::strcmp(argv[6], "study");
++  const bool claimsafe_mode = !study && argc == 8 && !std::strcmp(argv[7], "claimsafe");
++  if ((study && argc != 8) || (!study && argc != 7 && !claimsafe_mode)) return 2;
+   const std::uint64_t goal = study ? std::strtoull(argv[7], nullptr, 10) : std::uint64_t(std::atof(argv[6]) * 1e6);
+   const std::uint64_t seed = std::uint64_t(std::chrono::system_clock::now().time_since_epoch().count());
+-  const std::string tag = std::to_string(seed / 10000000 % 100000000);
++  const std::string tag = std::to_string(seed / 10000000 % 100000000) + (claimsafe_mode ? "-claimsafe" : "");
+   static const char TYPE[] = "rse";
+   std::FILE *out[3][2] = {}, *log = std::fopen((dir + (study ? "/study-" : "/games-") + tag + ".txt").c_str(), "w");
+   if (excluded.empty() || !log) return 1;
+@@ -142,11 +145,11 @@
+     while (true) {
+       { std::lock_guard lk(mx); if (written >= goal) return; }
+       Position p;
+-      std::vector<U64> hist;
++      std::vector<U64> hist; std::vector<Move> prefix;
+       const unsigned x100 = unsigned(rng() % 100);
+       const int type = x100 < 45 ? 0 : x100 < 88 ? 1 : 2;
+       if (type) small.clear();
+-      if (!(type == 0 ? random_opening(p, hist, rng) : type == 1 ? sane_opening(p, hist, rng, small) : endgame(p, rng))) continue;
++      if (!(type == 0 ? random_opening(p, hist, rng, prefix) : type == 1 ? sane_opening(p, hist, rng, small, prefix) : endgame(p, rng))) continue;
+       const std::uint32_t game = next++;
+       s.clear();
+       rec.clear();
+@@ -154,19 +157,52 @@
+       int result = 1, win[2] = {0, 0}, dead = 0;  // white's result 0..2
+       std::uint64_t skip = 0, twice = 0;
+       bool ok = true;
++      claimsafe::History claim_hist; bool claimant[2]={false,false};
++      std::string raw_prefix, claim_log, label_log, raw_root;
++      auto emit_claim = [&](Position& at,const claimsafe::Claims& c,int ply,const char* stage,const SearchResult* rr) {
++        if(!c.any())return;
++        claimant[at.side]=true;
++        claim_log += std::to_string(ply)+":"+stage+":"+std::to_string(at.side)+":"+claimsafe::witness(c)+":DEFER_TO_NATURAL:";
++        if(rr)claim_log += std::to_string(rr->score)+":"+std::to_string(rr->depth)+":"+std::to_string(rr->nodes)+":"+std::to_string(rr->completed_best==rr->best);
++        else claim_log += "NA:NA:NA:NA";
++        claim_log += ";";
++      };
++      if (claimsafe_mode) {
++        Position replay = type==2?p:Position(); raw_root=replay.fen();claim_hist.observe(replay);
++        for (std::size_t n=0;n<prefix.size();++n) {
++          MoveList list;generate_legal(replay,list);
++          if(claimsafe::terminal(replay,list,claim_hist).reason){ok=false;break;}
++          bool found=false;for(Move m:list)if(m==prefix[n])found=true;
++          if(!found){ok=false;break;}
++          emit_claim(replay,claimsafe::claims(replay,list,claim_hist),int(n),"PREFIX",nullptr);
++          raw_prefix += prefix[n].str()+" "; Undo u;replay.make(prefix[n],u);claim_hist.observe(replay);
++        }
++        if(!ok||replay.fen()!=p.fen()) {std::lock_guard lk(mx);std::fprintf(log,"claimsafe-v1|%u|REJECT_PREFIX|%s|%s|%s\n",game,raw_root.c_str(),raw_prefix.c_str(),start.c_str());continue;}
++      }
+       for (int ply = 0; ply < 400; ++ply) {
+         MoveList l; generate_legal(p, l);
+         if (!l.n) { why = "stalemate"; if (p.in_check()) { why = "mate"; result = p.side == WHITE ? 0 : 2; } break; }
+-        if (p.halfmove >= 100 || p.insufficient_material()) { why = p.halfmove >= 100 ? "fifty" : "material"; break; }
+-        int rep = 0;
+-        for (int i = 2; i <= p.halfmove && i <= int(hist.size()); i += 2) rep += hist[hist.size() - std::size_t(i)] == p.key();
+-        if (rep >= 2) { why = "repetition"; break; }
++        claimsafe::Claims c;
++        if(claimsafe_mode){
++          const auto term=claimsafe::terminal(p,l,claim_hist);if(term.reason){why=term.reason;result=term.result;break;}
++          c=claimsafe::claims(p,l,claim_hist);
++        } else {
++          if (p.halfmove >= 100 || p.insufficient_material()) { why = p.halfmove >= 100 ? "fifty" : "material"; break; }
++          int rep = 0;
++          for (int i = 2; i <= p.halfmove && i <= int(hist.size()); i += 2) rep += hist[hist.size() - std::size_t(i)] == p.key();
++          if (rep >= 2) { why = "repetition"; break; }
++        }
+         Limits lim; lim.nodes = nodes;
+         s.stop = false;
+         const SearchResult r = s.run(p, hist, lim);
+-        if (ply == 0 && std::abs(r.score) > 300) { ok = false; break; }
++        if (claimsafe_mode) {
++          bool found=false;for(Move m:l)if(m==r.best)found=true;
++          if(!found){ok=false;why="invalid-best";break;}
++          emit_claim(p,c,int(prefix.size())+ply,"SEARCH",&r);
++        }
++        if (ply == 0 && std::abs(r.score) > 300) { ok = false; why="initial-balance"; break; }
+         const int white = p.side == WHITE ? r.score : -r.score, a = std::abs(r.score);
+-        if (!p.in_check() && !r.best.is_capture() && !r.best.is_promo() && a < 4000 && p.halfmove < 80 && dead < 4 && (a <= 1000 || rng() % 8 == 0) && (__builtin_popcountll(p.occupied()) >= 9 || rng() & 1)) {
++        if ((!claimsafe_mode || (r.depth>0 && r.completed_best==r.best && r.nodes>=nodes)) && !p.in_check() && !r.best.is_capture() && !r.best.is_promo() && a < 4000 && p.halfmove < 80 && dead < 4 && (a <= 1000 || rng() % 8 == 0) && (__builtin_popcountll(p.occupied()) >= 9 || rng() & 1)) {
+           const Rec x = pack(p, r.score, game);
+           const std::string k = key25(x);
+           if (excluded.count(k)) ++skip;
+@@ -181,6 +217,8 @@
+               }
+               rec.push_back(x); lines += "\n";
+             }
++          } else if (claimsafe_mode) {
++            rec.push_back(x); label_log += std::to_string(ply)+":"+std::to_string(r.score)+":"+std::to_string(r.depth)+":"+std::to_string(r.nodes)+":"+r.completed_best.str()+":"+r.best.str()+";";
+           } else {
+             const U64 h = std::hash<std::string>{}(k), bit = U64(1) << (h >> 32 & 63);
+             if (seen[h & (seen.size() - 1)].fetch_or(bit) & bit) ++twice; else rec.push_back(x);
+@@ -189,11 +227,27 @@
+         win[0] = white >= 1000 ? win[0] + 1 : 0;
+         win[1] = white <= -1000 ? win[1] + 1 : 0;
+         dead = ply >= 40 && std::abs(white) < 10 && __builtin_popcountll(p.occupied()) < 16 ? dead + 1 : 0;
+-        if (win[0] >= 4) { result = 2; why = "adjudicated-win"; break; }
+-        if (win[1] >= 4) { result = 0; why = "adjudicated-win"; break; }
+-        if (dead >= 10) { why = "adjudicated-draw"; break; }
+-        if (game % 200 == 0 && !study) moves += r.best.str() + " ";
+-        hist.push_back(p.key()); Undo u; p.make(r.best, u);
++        if (!claimsafe_mode && win[0] >= 4) { result = 2; why = "adjudicated-win"; break; }
++        if (!claimsafe_mode && win[1] >= 4) { result = 0; why = "adjudicated-win"; break; }
++        if (!claimsafe_mode && dead >= 10) { why = "adjudicated-draw"; break; }
++        if ((claimsafe_mode || game % 200 == 0) && !study) moves += r.best.str() + " ";
++        hist.push_back(p.key()); Undo u; p.make(r.best, u); if(claimsafe_mode)claim_hist.observe(p);
++      }
++      if(claimsafe_mode) {
++        // Check the board after the last permitted ply; never turn unresolved cap into a draw.
++        if(ok && !std::strcmp(why,"length")) {MoveList l;generate_legal(p,l);auto term=claimsafe::terminal(p,l,claim_hist);if(term.reason){why=term.reason;result=term.result;}}
++        const bool natural=ok&&std::strcmp(why,"length");const bool held=natural&&claimsafe::hold_decisive(result,claimant);
++        const auto raw_count=rec.size();
++        if(natural&&!held) {
++          std::vector<Rec> filtered; filtered.reserve(rec.size());
++          for(const Rec& x:rec){const U64 h=std::hash<std::string>{}(key25(x)),bit=U64(1)<<(h>>32&63);if(seen[h&(seen.size()-1)].fetch_or(bit)&bit)++twice;else filtered.push_back(x);}
++          rec.swap(filtered);
++        } else rec.clear();
++        { std::lock_guard lk(mx);
++          std::fprintf(log,"claimsafe-v1|%u|%c|%s|%s|%s|%s|%d|%s|%s|%zu|%zu|%s|%s\n",game,TYPE[type],raw_root.c_str(),raw_prefix.c_str(),start.c_str(),moves.c_str(),natural?result:-1,why,natural?(held?"HELD_AMBIGUOUS":"NATURAL_ELIGIBLE"):"UNRESOLVED_REJECT",raw_count,rec.size(),claim_log.c_str(),label_log.c_str());
++          std::fflush(log);
++        }
++        if(!natural||held)continue;
+       }
+       if (!ok) continue;
+       for (Rec& r : rec) r.wdl = std::uint8_t(r.stm == 0 ? result : 2 - result);
+@@ -201,7 +255,7 @@
+       if (study) std::fputs(lines.c_str(), log);
+       else {
+         std::fwrite(rec.data(), 32, rec.size(), out[type][game % 100 == 7]);
+-        if (game % 200 == 0) {
++        if (!claimsafe_mode && game % 200 == 0) {
+           std::fprintf(log, "%c|%s|%s|%d|%s|", TYPE[type], start.c_str(), moves.c_str(), result, why);
+           for (const Rec& r : rec) std::fprintf(log, "%016llx:%d:%d:%d ", (unsigned long long)r.occ, r.stm, r.score, r.wdl);
+           std::fputc('\n', log);
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -31,6 +31,7 @@
+ 
+ struct SearchResult {
+   Move best;
++  Move completed_best;  // label provenance only
+   Move ponder;  // second PV move, if any
+   int score = 0;
+   int depth = 0;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -723,6 +723,7 @@
+     if (pv_len_[0] > 0) {
+       done_pv.assign(pv_[0], pv_[0] + pv_len_[0]);
+       res.best = root_pv_move_ = done_pv[0];
++      res.completed_best = res.best;
+       res.score = score;
+       res.depth = depth;
+     }
+--- /dev/null
++++ b/src/claimsafe.hpp
+@@ -0,0 +1,51 @@
++#pragma once
++#include "movegen.hpp"
++#include <unordered_map>
++#include <string>
++namespace bt::claimsafe {
++// For legal claims use exact rule identity, not only a Zobrist hash.
++// Repetition EP identity uses *legal* EP availability, castling rights and STM.
++inline std::string exact_key(const Position& p, const MoveList& l) {
++  std::string k; k.reserve(67);
++  for (int sq=0;sq<64;++sq) k.push_back(char(p.piece_on(sq)));
++  k.push_back(char(p.side)); k.push_back(char(p.castling));
++  int ep=NO_SQ; for (Move m:l) if (m.flags()==EP_CAPTURE) { ep=p.ep; break; }
++  k.push_back(char(ep)); return k;
++}
++struct History {
++  std::unordered_map<std::string,int> counts; bool duplicate=false;
++  void observe(Position& p) { MoveList l;generate_legal(p,l);if(++counts[exact_key(p,l)]>=2)duplicate=true; }
++  int count(const Position& p,const MoveList& l) const { auto it=counts.find(exact_key(p,l));return it==counts.end()?0:it->second; }
++};
++struct Terminal { const char* reason=nullptr; int result=-1; };
++inline Terminal terminal(const Position& p,const MoveList& l,const History& h) {
++  if (!l.n) return p.in_check()?Terminal{"mate",p.side==WHITE?0:2}:Terminal{"stalemate",1};
++  if (p.insufficient_material()) return {"dead-material",1};
++  if (p.halfmove>=150) return {"seventyfive",1};
++  if (h.count(p,l)>=5) return {"fivefold",1};
++  return {};
++}
++struct Claims { bool fifty_current=false,three_current=false; Move fifty_move,three_move; bool any()const{return fifty_current||three_current||fifty_move!=Move()||three_move!=Move();} };
++inline Claims claims(Position& p,const MoveList& l,const History& h) {
++  Claims c;if(terminal(p,l,h).reason)return c;
++  c.fifty_current=p.halfmove>=100;c.three_current=h.count(p,l)>=3;
++  if ((!c.fifty_current&&p.halfmove>=99)||(!c.three_current&&h.duplicate)) {
++    for(Move m:l) {
++      Undo u;p.make(m,u);MoveList next;generate_legal(p,next);
++      if(!c.fifty_current&&c.fifty_move==Move()&&p.halfmove>=100&&next.n)c.fifty_move=m;
++      if(!c.three_current&&c.three_move==Move()&&h.duplicate&&h.count(p,next)>=2)c.three_move=m;
++      p.unmake(m,u);
++      if((c.fifty_current||c.fifty_move!=Move()||p.halfmove<99)&&(c.three_current||c.three_move!=Move()||!h.duplicate))break;
++    }
++  }
++  return c;
++}
++inline std::string witness(const Claims& c) {
++  std::string out;
++  auto add=[&](const std::string& k){if(!out.empty())out+=",";out+=k;};
++  if(c.fifty_current)add("FIFTY_CURRENT");else if(c.fifty_move!=Move())add("FIFTY_PROSPECTIVE:"+c.fifty_move.str());
++  if(c.three_current)add("THREEFOLD_CURRENT");else if(c.three_move!=Move())add("THREEFOLD_PROSPECTIVE:"+c.three_move.str());
++  return out;
++}
++inline bool hold_decisive(int result,const bool (&claims)[2]) {return (result==0&&claims[WHITE])||(result==2&&claims[BLACK]);}
++} // namespace bt::claimsafe

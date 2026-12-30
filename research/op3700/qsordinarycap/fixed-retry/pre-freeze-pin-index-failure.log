@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/AG03-QSOC-FIXED-RETRY-20261230/freeze.py", line 17, in <module>
+    assert pins[0][1]=='b3b7ebc7225eb5979fd6954e0c134a409f5b5e963caf22db61b6bd479fa7422c'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

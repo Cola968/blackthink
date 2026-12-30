@@ -38,8 +38,11 @@ enum BucketScheme : std::uint32_t { BUCKETS_PIECE_COUNT = 0, BUCKETS_NON_PAWN_MA
 constexpr std::size_t payload_bytes(int hidden, int features = NUM_FEATURES) { return (std::size_t(2) * features + 34) * hidden + 32; }
 constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB) + std::size_t(2) * 12 * 12 * 64 * MAX_HIDDEN + 65536;  // the largest BT-A5 file
 
+void release_shared(void* p);
 struct FreeDeleter {
+  bool shared = false;  // a view of a named memory section (shared_copy)
   void operator()(void* p) const {
+    if (shared) { release_shared(p); return; }
 #if defined(_WIN32)
     _aligned_free(p);
 #else
@@ -63,7 +66,8 @@ struct Deep {
 constexpr int THREAT_BLOCK = 12 * 12 * 64, MAX_THREATS = 256;
 
 struct Network {
-  AlignedPtr<std::int8_t> thr;   // [num_threats][hidden], BT-A5 only
+  AlignedPtr<std::int8_t> thr;   // [num_threats][thr_width], BT-A5 only
+  int thr_width = 0;             // only the first thr_width accumulator units see attacks (rows are stored with this width)
   int num_threats = 0;           // 0, THREAT_BLOCK or 2 * THREAT_BLOCK
   std::unique_ptr<Deep> deep;    // set for BT-A4
   int hidden = 0;

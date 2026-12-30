@@ -17,6 +17,16 @@
 #define BT_TARGET_AVX2 __attribute__((target("avx2")))
 #endif
 
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+#include <cstdio>
+#include <cstdlib>
+
 namespace bt::nnue {
 
 template <class T> AlignedPtr<T> aligned_array(std::size_t n) {
@@ -35,6 +45,36 @@ template AlignedPtr<std::int16_t> aligned_array<std::int16_t>(std::size_t);
 template AlignedPtr<std::int32_t> aligned_array<std::int32_t>(std::size_t);
 template AlignedPtr<std::int8_t> aligned_array<std::int8_t>(std::size_t);
 template AlignedPtr<float> aligned_array<float>(std::size_t);
+
+// Large read-only weight tables: every engine process with the same net uses the same physical memory (less L3 pressure when several run).
+// Each process writes identical bytes and compares them afterwards, so no start-up synchronisation is needed; on any problem a private copy is used.
+#if defined(_WIN32)
+void release_shared(void* p) { UnmapViewOfFile(p); }
+#else
+void release_shared(void*) {}
+#endif
+template <class T> static AlignedPtr<T> shared_copy(const T* src, std::size_t n, const std::array<std::uint8_t, 32>& id, const char* tag) {
+#if defined(_WIN32)
+  if (!std::getenv("BT_PRIVATE_NET")) {
+    const std::size_t bytes = n * sizeof(T);
+    char name[128]; int k = std::snprintf(name, sizeof(name), "Local\\blackthink-%s-%zu-", tag, bytes);
+    for (int i = 0; i < 16; ++i) k += std::snprintf(name + k, sizeof(name) - std::size_t(k), "%02x", unsigned(id[std::size_t(i)]));
+    if (HANDLE h = CreateFileMappingA(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, DWORD(std::uint64_t(bytes) >> 32), DWORD(bytes), name)) {
+      void* p = MapViewOfFile(h, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
+      CloseHandle(h);  // the view keeps the section alive
+      if (p) {
+        std::memcpy(p, src, bytes);
+        DWORD old;
+        if (std::memcmp(p, src, bytes) == 0 && VirtualProtect(p, bytes, PAGE_READONLY, &old)) return AlignedPtr<T>(static_cast<T*>(p), FreeDeleter{true});
+        UnmapViewOfFile(p);
+      }
+    }
+  }
+#endif
+  auto a = aligned_array<T>(n);
+  std::memcpy(a.get(), src, n * sizeof(T));
+  return a;
+}
 
 // ------------------------------------------------------------------ features
 int feature_index(int perspective, int piece, int sq) {
@@ -127,9 +167,19 @@ static std::shared_ptr<const Network> load_deep(const std::uint8_t* data, std::s
   net->checksum = sum;
   const std::uint8_t* p = data + HEAD;
   auto take = [&]<class T>(AlignedPtr<T>& a, std::size_t n) { a = aligned_array<T>(n); std::memcpy(a.get(), p, n * sizeof(T)); p += n * sizeof(T); };
-  take(net->l0w, std::size_t(NF) * std::size_t(H));
+  net->l0w = shared_copy(reinterpret_cast<const std::int16_t*>(p), std::size_t(NF) * std::size_t(H), sum, "ft");
+  p += std::size_t(NF) * std::size_t(H) * 2;
   take(net->l0b, std::size_t(H));
-  if (a5) take(net->thr, std::size_t(NTH) * std::size_t(H));
+  if (a5) {
+    const std::int8_t* t = reinterpret_cast<const std::int8_t*>(p);
+    int last = 0;  // last unit with any attack weight
+    for (int f = 0; f < NTH; ++f) for (int i = H; i > last; --i) if (t[std::size_t(f) * std::size_t(H) + std::size_t(i - 1)]) { last = i; break; }
+    const int TW = net->thr_width = std::max(64, (last + 63) / 64 * 64);
+    std::vector<std::int8_t> rows(std::size_t(NTH) * std::size_t(TW));
+    for (int f = 0; f < NTH; ++f) std::memcpy(&rows[std::size_t(f) * std::size_t(TW)], t + std::size_t(f) * std::size_t(H), std::size_t(TW));
+    net->thr = shared_copy(rows.data(), rows.size(), sum, "att");
+    p += std::size_t(NTH) * std::size_t(H);
+  }
   std::vector<int> max_abs(std::size_t(H), 0);
   for (std::size_t f = 0; f < std::size_t(NF); ++f)
     for (std::size_t i = 0; i < std::size_t(H); ++i) max_abs[i] = std::max(max_abs[i], std::abs(int(net->l0w[f * std::size_t(H) + i])));
@@ -526,7 +576,7 @@ int threat_features(const Position& pos, bool two_kinds, int* white, int* black)
 }
 
 __attribute__((target("avx2"))) void add_threat_rows(const Network& net, std::int16_t* acc, const int* rows, int n) {
-  const int H = net.hidden;
+  const int H = net.thr_width;
   for (int i = 0; i < H; i += 64) {  // four registers at a time, all rows
     __m256i r[4];
     for (int j = 0; j < 4; ++j) r[j] = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(acc + i + 16 * j));
@@ -587,7 +637,7 @@ bool threat_delta(const ThreatState* from, const ThreatState& to, bool two_kinds
 }
 
 __attribute__((target("avx2"))) void apply_threat_rows(const Network& net, std::int16_t* dst, const std::int16_t* src, const int* add, int na, const int* sub, int ns) {
-  const int H = net.hidden;
+  const int H = net.thr_width;
   const std::int8_t *pa[MAX_THREATS], *ps[MAX_THREATS];
   for (int k = 0; k < na; ++k) pa[k] = net.thr.get() + std::size_t(add[k]) * std::size_t(H);
   for (int k = 0; k < ns; ++k) ps[k] = net.thr.get() + std::size_t(sub[k]) * std::size_t(H);

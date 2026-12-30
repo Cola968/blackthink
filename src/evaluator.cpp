@@ -151,8 +151,8 @@ int Evaluator::evaluate(const Position& pos) {
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
   if (net_->num_threats) {  // BT-A5: the attack rows live in their own accumulator, updated by the difference to the nearest evaluated ancestor
-    const std::size_t H = std::size_t(hidden_);
-    auto acc = [&](int ply, int p) { return thr_acc_.get() + (std::size_t(ply) * 2 + std::size_t(p)) * H; };
+    const std::size_t H = std::size_t(hidden_), TW = std::size_t(net_->thr_width);
+    auto acc = [&](int ply, int p) { return thr_acc_.get() + (std::size_t(ply) * 2 + std::size_t(p)) * TW; };
     nnue::ThreatState& st = thr_[std::size_t(top_)];
     if (!st.ok) {
       nnue::threat_state(pos, st);
@@ -175,7 +175,8 @@ int Evaluator::evaluate(const Position& pos) {
     alignas(64) std::int16_t sum[2][nnue::MAX_HIDDEN];
     for (int p = 0; p < 2; ++p) {
       const std::int16_t *a = acc_ptr(top_, p), *b = acc(top_, p);
-      for (std::size_t k = 0; k < H; ++k) sum[p][k] = std::int16_t(a[k] + b[k]);
+      for (std::size_t k = 0; k < TW; ++k) sum[p][k] = std::int16_t(a[k] + b[k]);
+      if (TW < H) std::memcpy(sum[p] + TW, a + TW, (H - TW) * sizeof(std::int16_t));
     }
     return nnue::evaluate(*net_, sum[stm], sum[stm ^ 1], nnue::output_bucket(pos, net_->bucket_scheme));
   }

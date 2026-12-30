@@ -1,0 +1,54 @@
+--- a/src/see.cpp
++++ b/src/see.cpp
+@@ -85,32 +85,32 @@
+   const U64 queens = pos.pieces(WHITE, QUEEN) | pos.pieces(BLACK, QUEEN);
+   const U64 diag = pos.pieces(WHITE, BISHOP) | pos.pieces(BLACK, BISHOP) | queens, orth = pos.pieces(WHITE, ROOK) | pos.pieces(BLACK, ROOK) | queens;
+   U64 attackers = pos.attackers_to(to, occ);
+-  U64 pinned[2] = {0, 0};
+-  bool have_pins[2] = {false, false};
++  // Pins can appear/disappear as prior swap attackers vacate squares.
++  // Cache only king geometry, never pins based on the original occupancy.
++  const int king[2] = {pos.king_sq(WHITE), pos.king_sq(BLACK)};
++  const U64 king_lines[2] = {
++    att::bishop(king[WHITE], 0) | att::rook(king[WHITE], 0),
++    att::bishop(king[BLACK], 0) | att::rook(king[BLACK], 0)
++  };
+   Color stm = ~us;
+   int result = 1;  // 1: the first mover is currently winning enough
+   while (true) {
+     attackers &= occ;
+     U64 mine = attackers & pos.occupied(stm);
+     if (!mine) break;
+-    if (!have_pins[stm]) {
+-      have_pins[stm] = true;
+-      // only pieces still pinned with the pinner on the board count; a pinner is not removed unless it takes part in the exchange
+-      for (U64 p = pos.absolute_pins(stm); p; p &= p - 1) {
+-        const int s = __builtin_ctzll(p);
+-        if (!(att::T.line[pos.king_sq(stm)][s] & bit(to))) pinned[stm] |= bit(s);
+-      }
++    // A recapture removes its origin and replaces the current target
++    // occupant. Keep target occupied (it can block a king ray), but remove
++    // its stale original piece identity from opposing slider masks.
++    // Only aligned non-king attackers can expose a newly pinned king ray.
++    const int k = king[stm];
++    for (U64 p = mine & king_lines[stm] & ~bit(k); p; p &= p - 1) {
++      const int s = __builtin_ctzll(p);
++      const U64 line = att::T.line[k][s], o = occ ^ bit(s);
++      const U64 theirs = pos.occupied(~stm) & o & ~bit(to);
++      const bool exposed = ((att::bishop(k, o) & diag & theirs) | (att::rook(k, o) & orth & theirs)) & line;
++      if (exposed) mine ^= bit(s);
+     }
+-    if (pinned[stm] & mine) {
+-      const int k = pos.king_sq(stm);
+-      for (U64 p = pinned[stm] & mine; p; p &= p - 1) {
+-        const int s = __builtin_ctzll(p);
+-        const U64 line = att::T.line[k][s], o = occ ^ bit(s), theirs = pos.occupied(~stm) & o;
+-        const bool still = ((att::bishop(k, o) & diag & theirs) | (att::rook(k, o) & orth & theirs)) & line;
+-        if (still) mine ^= bit(s);
+-      }
+-      if (!mine) break;
+-    }
++    if (!mine) break;
+     int t = PAWN;
+     U64 b = 0;
+     for (; t <= KING; ++t)

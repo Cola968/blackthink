@@ -61,6 +61,8 @@ class Evaluator {
   long refreshes_ = 0, finny_hits_ = 0;
   std::shared_ptr<const nnue::Network> net_;
   nnue::AlignedPtr<std::int16_t> stack_;
+  std::vector<nnue::ThreatState> thr_;           // BT-A5: one per ply, valid where ok
+  nnue::AlignedPtr<std::int16_t> thr_acc_;       // [ply][2][hidden], attack rows only
   int hidden_ = 0;
   int top_ = 0;
   bool hybrid_ = false;

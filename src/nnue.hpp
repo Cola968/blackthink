@@ -100,6 +100,18 @@ void add_rows(const Network&, std::int16_t* acc, const int* features, int n, boo
 // Attack inputs of both perspectives (same order); returns the count per perspective.
 int threat_features(const Position& pos, bool two_kinds, int* white, int* black);
 void add_threat_rows(const Network&, std::int16_t* acc, const int* rows, int n);
+// What the attack inputs of a position depend on; kept per ply so that the next evaluation only applies the difference.
+struct ThreatState {
+  U64 att[64], occ;             // attacked occupied squares per occupied square
+  std::uint8_t piece[64];
+  int flip[2];
+  bool ok = false;
+};
+void threat_state(const Position& pos, ThreatState& st);
+struct ThreatDelta { int n_add = 0, n_sub = 0, add[2][MAX_THREATS], sub[2][MAX_THREATS]; };
+// Rows to add and remove for both perspectives when going from `from` (nullptr = empty board) to `to`; false if a list would overflow.
+bool threat_delta(const ThreatState* from, const ThreatState& to, bool two_kinds, ThreatDelta& d);
+void apply_threat_rows(const Network&, std::int16_t* dst, const std::int16_t* src, const int* add, int na, const int* sub, int ns);  // src nullptr = zero
 
 struct FeatureDelta {
   int n_sub = 0, n_add = 0;

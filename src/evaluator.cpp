@@ -22,6 +22,8 @@ void Evaluator::set_network(std::shared_ptr<const nnue::Network> net) {
     finny_acc_ = nnue::aligned_array<std::int16_t>(std::size_t(2) * FINNY_SLOTS * hidden_);
     std::memset(finny_valid_, 0, sizeof(finny_valid_));
     refreshes_ = finny_hits_ = 0;
+    thr_.assign(net_->num_threats ? std::size_t(STACK_SIZE) : 0, {});
+    thr_acc_ = net_->num_threats ? nnue::aligned_array<std::int16_t>(std::size_t(STACK_SIZE) * 2 * std::size_t(hidden_)) : nullptr;
   } else {
     hidden_ = 0;
     stack_.reset();
@@ -56,6 +58,7 @@ void Evaluator::finny_refresh(int persp, const U64* bb, int ksq, std::int16_t* d
 
 void Evaluator::reset(const Position&) {
   top_ = 0;
+  if (!thr_.empty()) thr_[0].ok = false;
   change_[0] = Change{};
   change_[0].refresh[0] = change_[0].refresh[1] = true;  // computed by a refresh on the first evaluation
 }
@@ -63,6 +66,7 @@ void Evaluator::reset(const Position&) {
 void Evaluator::push(const Position& before, Move m) {
   if (!net_) return;
   Change& c = change_[++top_];
+  if (!thr_.empty()) thr_[std::size_t(top_)].ok = false;
   const int from = m.from(), to = m.to(), fl = m.flags();
   const int p = before.piece_on(from);
   const Color us = color_of(p);
@@ -92,6 +96,7 @@ void Evaluator::push(const Position& before, Move m) {
 void Evaluator::push_null() {
   if (!net_) return;
   Change& c = change_[++top_];
+  if (!thr_.empty()) thr_[std::size_t(top_)].ok = false;
   c.n_sub = c.n_add = 0;
   c.computed[0] = c.computed[1] = c.refresh[0] = c.refresh[1] = false;
 }
@@ -145,13 +150,32 @@ int Evaluator::evaluate(const Position& pos) {
   compute(pos, 1);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
-  if (net_->num_threats) {  // BT-A5, plain version: the attack rows are added from scratch at every evaluation
+  if (net_->num_threats) {  // BT-A5: the attack rows live in their own accumulator, updated by the difference to the nearest evaluated ancestor
+    const std::size_t H = std::size_t(hidden_);
+    auto acc = [&](int ply, int p) { return thr_acc_.get() + (std::size_t(ply) * 2 + std::size_t(p)) * H; };
+    nnue::ThreatState& st = thr_[std::size_t(top_)];
+    if (!st.ok) {
+      nnue::threat_state(pos, st);
+      int i = top_ - 1;
+      while (i >= 0 && !thr_[std::size_t(i)].ok) --i;
+      const bool two = net_->num_threats > nnue::THREAT_BLOCK;
+      nnue::ThreatDelta d, full;
+      const nnue::ThreatState* from = i >= 0 ? &thr_[std::size_t(i)] : nullptr;
+      bool have_full = false;
+      const bool diff = from && (from->flip[0] == st.flip[0] || from->flip[1] == st.flip[1]) && nnue::threat_delta(from, st, two, d);
+      for (int p = 0; p < 2; ++p) {
+        if (diff && from->flip[p] == st.flip[p]) nnue::apply_threat_rows(*net_, acc(top_, p), acc(i, p), d.add[p], d.n_add, d.sub[p], d.n_sub);
+        else {
+          if (!have_full) nnue::threat_delta(nullptr, st, two, full), have_full = true;
+          nnue::apply_threat_rows(*net_, acc(top_, p), nullptr, full.add[p], full.n_add, nullptr, 0);
+        }
+      }
+      st.ok = true;
+    }
     alignas(64) std::int16_t sum[2][nnue::MAX_HIDDEN];
-    int row[2][nnue::MAX_THREATS];
-    const int n = nnue::threat_features(pos, net_->num_threats > nnue::THREAT_BLOCK, row[0], row[1]);
     for (int p = 0; p < 2; ++p) {
-      std::memcpy(sum[p], acc_ptr(top_, p), std::size_t(hidden_) * sizeof(std::int16_t));
-      nnue::add_threat_rows(*net_, sum[p], row[p], n);
+      const std::int16_t *a = acc_ptr(top_, p), *b = acc(top_, p);
+      for (std::size_t k = 0; k < H; ++k) sum[p][k] = std::int16_t(a[k] + b[k]);
     }
     return nnue::evaluate(*net_, sum[stm], sum[stm ^ 1], nnue::output_bucket(pos, net_->bucket_scheme));
   }

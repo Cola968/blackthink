@@ -93,3 +93,12 @@ Einfache Fassung etwa ein Drittel des Tempos (206 gegen 642 Tsd. Knoten/s, untra
 **Externe Daten umgewandelt (30.12. 10:27):** 60.673.882 Ketten, 3.395.922.155 Stellungen gelesen, 2.000.000.026 brauchbare geschrieben (Grenze erreicht, Datei nicht zu Ende gelesen), 7.570 geschützte Stellungen ausgeschlossen. 63,7 GB auf D:, getrennt.
 - **Umfang erneut berichtigt:** Die Angabe von 700.592.168 Einträgen aus dem fremden Projekt ist die dort verwendete Teilmenge, nicht der Inhalt der Datei. Die Datei enthält mehr als 3,4 Milliarden Stellungen.
 - 197 Ketten (3 von einer Million) nicht lesbar. Mehrere der gezeigten Fälle haben ein En-passant-Feld, bei dem der Schlagzug vermutlich verboten ist (Fesselung); dort zählt das Format anders als unser Leser. Einzelne falsch gelesene Züge vor dem Abbruch sind möglich, Größenordnung höchstens wenige je Million Stellungen. Für die Piloten hingenommen, vor einem großen Lauf zu beheben.
+
+**Ursachensuche abgeschlossen (30.12. 10:33, diag.py, 6.498 eigene Züge, 81 bestätigte Fehlzüge, 56 gute Züge als Gegenprobe):**
+- Niederlagen entstehen selten durch grobe Fehler: 2,8 % der Züge verlieren 50 oder mehr (andere Partien 0,8 %), Mittel 6,6 gegen 3,0.
+- Guter Zug bei den Fehlzügen: normal 37,0 %, Placebo 27,2 %, weniger LMR 29,6 %, weniger Pruning 34,6 %, beides 39,5 %, **achtfache Knoten 39,5 %**. Gute Züge: alle Varianten 96 bis 98 %.
+- Lesart nach der vorab festgelegten Regel: Weniger LMR oder Pruning allein ist NICHT klar besser als das Placebo; beides zusammen liegt darüber (39,5 gegen 27,2 %, 81 Stellungen, statistisch nicht gesichert), aber nicht über der normalen Suche. Übermäßige Kürzung ist damit nicht als Hauptursache belegt.
+- Achtfache Rechenzeit hilft fast nicht (39,5 gegen 37,0 %): Hinweis, dass eher das Stellungswissen des Netzes begrenzt als die Suche. Knapp ein Drittel (25 von 81) bleibt auch mit achtfachen Knoten falsch.
+- Folge: Netz (Angriffsmerkmale, Daten) hat Vorrang vor weiterem Suchumbau.
+**BT-A5, Validierung nach gleichem Training (24.000 Schritte):** in allen acht Prüfgruppen 8 bis 15 % weniger Fehler als das Vergleichsnetz ohne Angriffsmerkmale. Spielstärke offen.
+**BT-A5, schnelle Fassung (engines/n10):** identische Knotenzahlen wie die einfache Fassung. Im Mittel 7,7 neue und 10,6 entfernte Zeilen je Bewertung und Seite. Verworfen: Aufheben gleicher Zeilen (nur 0,7 weniger, Suche danach teurer), paarweises Aufaddieren (kein Gewinn). Engpass vermutlich Speicherzugriff. Versuch 043: Angriffe nur in der halben Netzbreite.

@@ -7,7 +7,7 @@ import os, struct, hashlib, sys
 from pathlib import Path
 import numpy as np, torch, torch.nn.functional as F
 import train_a4 as A
-THR = int(os.environ.get('THR', '1')); NT = 9216; WMAX = 127 / 255   # weights fit int8
+THR = int(os.environ.get('THR', '1')); TW = int(os.environ.get('THRW', '0')); NT = 9216; WMAX = 127 / 255   # weights fit int8
 DIR = [(0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)]   # four rook directions, four bishop directions
 
 
@@ -40,12 +40,12 @@ def attacks(row, sq, code, N):
 
 
 class Net(A.Net):
-    def __init__(s, H, seed=1): super().__init__(H, seed); s.thr = torch.nn.Parameter(torch.zeros(NT * THR, H))
+    def __init__(s, H, seed=1): super().__init__(H, seed); s.thr = torch.nn.Parameter(torch.zeros(NT * THR, TW or H))
     def forward(s, fs, fn, off, bucket, ts, tn, toff):
         w, b0, w1 = s.weights(); h = s.H // 2; tw = s.thr.clamp(-WMAX, WMAX); tw = tw + ((tw.detach() * 255).round() / 255 - tw.detach())
         def side(f, t):
             a = F.embedding_bag(f, w, off, mode='sum') + b0
-            for x in t: a = a + F.embedding_bag(x, tw, toff, mode='sum')
+            for x in t: a = a + F.pad(F.embedding_bag(x, tw, toff, mode='sum'), (0, s.H - tw.shape[1]))   # THRW: only the first units see attacks
             a = a.clamp(0, 1); return a[:, :h] * a[:, h:] * (255 * 255 / 512 / 127)
         x = torch.cat([side(fs, ts), side(fn, tn)], 1); s.act = x.mean(); x = x + ((x.detach() * 127 + 1e-4).floor() / 127 - x.detach()); n = torch.arange(len(bucket), device=x.device)
         y = F.linear(x, w1.reshape(A.B * A.L1, s.H), s.b1.reshape(-1)).view(-1, A.B, A.L1)[n, bucket]; a = torch.cat([y.clamp(0, 1), (y * y).clamp(max=1)], 1)
@@ -69,7 +69,7 @@ def loss_of(net, r, lam, pw=2.0):
 
 def export(net, path):
     """"BTN5": as BTN4, plus the number of attack inputs; int8 attack rows directly after the accumulator bias"""
-    with torch.no_grad(): w, b0, w1 = [x.double().cpu() for x in net.weights()]; tw = (net.thr.detach().double().cpu().clamp(-WMAX, WMAX) * 255).round().numpy().astype(np.int8)
+    with torch.no_grad(): w, b0, w1 = [x.double().cpu() for x in net.weights()]; tw = (F.pad(net.thr.detach(), (0, net.H - net.thr.shape[1])).double().cpu().clamp(-WMAX, WMAX) * 255).round().numpy().astype(np.int8)
     H = net.H; w1i = (w1 * 64).round().numpy().astype(np.int8); f = lambda x: x.detach().float().cpu().numpy().astype('<f4').tobytes()
     pay = (w * 255).round().numpy().astype('<i2').tobytes() + (b0 * 255).round().numpy().astype('<i2').tobytes() + tw.tobytes() + w1i.reshape(A.B, A.L1, H // 4, 4).transpose(0, 2, 1, 3).tobytes() + f(net.b1) + f(net.w2) + f(net.b2) + f(net.w3) + f(net.b3)
     Path(path).write_bytes(b'BTN5' + struct.pack('<IIII', H, A.L1, A.L2, len(tw)) + hashlib.sha256(pay).digest() + pay)

@@ -176,8 +176,5 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 30.12. 22:30: owner tested eight workers and released NINE for this night only (30./31.12. until 09:20). 911 (1 worker) replaced by 912-gen4-w9 (4 workers, gpu lane, no GPU use, not re-queued at 09:20) next to 910 (5 workers). Following nights: five again. Test rows (eight-data) are not used.
 
 - 31.12. 00:10: Operation Teacher XL started (xl/TEACHER-XL.md). Trainer with 8 designs passes its self test on the CPU, chain rehearsed; job 700-xl-pilots waits in the gpu lane for 09:20 and yields to every gpu job named below 7 (G4) within 1,000 steps.
-<<<<<<< HEAD
-=======
 
 - 31.12. 00:22: result byte audit finished -> WDL-AUDIT.md. w/t rows of the night run carry a false 'draw', decided rows a made-up win/loss; scores valid. No trained net affected (all with results used older clean data). wdl_rule.py + mask + lock in five trainers, both merges, bt_gen12 (910 uses it from its next start; tonight's process keeps bt_gen11). Tests: test_wdl.py. MORNING: the G4 merge must report results_removed for w/t files and result_known 0 there; verify; G4 and XL train with share 0; the lock stays until Ram has checked.
->>>>>>> claude/operation-3600-campaign

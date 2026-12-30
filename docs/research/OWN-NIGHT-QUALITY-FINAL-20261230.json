@@ -1,0 +1,103 @@
+{
+  "all_attempt_native_nodes": {
+    "10000": 56857799074,
+    "20000": 64528564522
+  },
+  "counts_by_budget": {
+    "10000": {
+      "abs_cp_ge1000": 117818,
+      "abs_cp_lt100": 428255,
+      "draw": 669715,
+      "end": 677450,
+      "mid": 1073097,
+      "rows": 1750547,
+      "score_result_opposite_ge300": 2537,
+      "stm_loss": 544642,
+      "stm_win": 536190,
+      "train": 1733000,
+      "val": 17547,
+      "white_stm": 878867
+    },
+    "20000": {
+      "abs_cp_ge1000": 62616,
+      "abs_cp_lt100": 250268,
+      "draw": 386646,
+      "end": 372018,
+      "mid": 621500,
+      "rows": 993518,
+      "score_result_opposite_ge300": 968,
+      "stm_loss": 305587,
+      "stm_win": 301285,
+      "train": 982199,
+      "val": 11319,
+      "white_stm": 498535
+    }
+  },
+  "global_dedup_rejected": 140517,
+  "known_protected_rejected": {
+    "10000": 99649,
+    "20000": 60554
+  },
+  "limitation": "WDL is actual terminal outcome from STM, score-result contradiction is an audit proxy, not a bad-label rate; wall occupancy is not guaranteed CPU time. All verified output only; no full holdout release.",
+  "receipts": {
+    "runs/scout-verified/verified.json": "3db1f7abebe899515e1c6d98198c9b38011c5176182e58cf281ae47124abefa9",
+    "runs/wave-000/verified/verified.json": "3304b84fc7dd329034ac62d48d0fea0c54d83ab7c93d48d6c381abf33fc2f7c9",
+    "runs/wave-001/verified/verified.json": "7d345b3f9b1ae51dc3d42e0d9e48bcff740d5816a7cb3cff144a624bb5865617",
+    "runs/wave-002/verified/verified.json": "8854ac0b041d0b742fbc80d07c67e18e3e5efa6c8943b83498dd8d3089557a09",
+    "runs/wave-003/verified/verified.json": "0ee9cb578ba28bc7563162ec209ce7c5417ad1192c37c59103c7f9a3dd256429",
+    "runs/wave-004/verified/verified.json": "b6f41637e1c32c7af650bfc4609cb2717b77fc2fb0f43ba88a226b8542901477",
+    "runs/wave-005/verified/verified.json": "b6b2167a243716bbaf83babb551ecb5bfbd7d0147d055555736a0991e7a3cfe0",
+    "runs/wave-006/verified/verified.json": "0c161ef6f903bebe5d3a8503b47b4a80d01e9661c7ed7635aae52513250fe6dd",
+    "runs/wave-007/verified/verified.json": "b99d34b0627d52844dc49eac5d8bcba5b79211204f93c6d7fdf14c58a39bdc4c",
+    "runs/wave-100/verified/verified.json": "1c83afc23501b9ce612a85b5c119ffedea0931285aa531c64b7af5581b8903ba",
+    "runs/wave-101/verified/verified.json": "827fba3486ac94da165a7ed09cf7a9ddbc2239c491a99bcefaca8d0c00a72531",
+    "runs/wave-102/verified/verified.json": "02d73ab9da5b7553a5bd63a983c2bd10e5b69ee59d9fb822f2ecc731dee1fad3",
+    "runs/wave-103/verified/verified.json": "970e8bf5e811e221b6bcbb8d4da1ed02b468cdd28ffd59254b66cb52ed0151ec",
+    "runs/wave-105/verified/verified.json": "e7426e82fdbb6a342fa911538ca7d44de6f08b864f2e9ab7e4dd1d4065c93df3",
+    "runs/wave-106/verified/verified.json": "84ebcc321967a10d0b38332b64a498639a45f8bcbdcd857d7a57ac1bfb8353c8",
+    "runs/wave-108/verified/verified.json": "ddd02aeaf1efc507bb0855c937793bcbd6f3a69b80df9fca0760ab54bbee33d6",
+    "runs/wave-109/verified/verified.json": "6cfceb9db50eaa63bbd190c0ca2d4f87b3de8eb584ce1db09c2a07b615ca38cb",
+    "runs/wave-110/verified/verified.json": "bafcae680dd01d5a1ac11108e185c1a8d2549ca577108518a1d09bac2aaa3e32",
+    "runs/wave-111/verified/verified.json": "45c9d1390c78a3447e53572927f47439ba44bef667b136686921aa0007babbae",
+    "runs/wave-112/verified/verified.json": "33aa822ac86508ce8f1f36249cbde5dea629698055ce1d576211314db6c087e1",
+    "runs/wave-113/verified/verified.json": "858b8dc9064ad7937a36410e0db77e4bafc68de7033d2fc69529a80b8c8be631",
+    "runs/wave-115/verified/verified.json": "ed70a1a004bea393b767d812714d72b12b1c0351dc68c8b6d6a266058dd2abe5",
+    "runs/wave-117/verified/verified.json": "1ae479211c4a6cd615c2d3825e958f6863e096703e1015c7a68a84ac5b1c6a52",
+    "runs/wave-118/verified/verified.json": "3ad687ece2829ab6590e8e26e1cd6a3ebd76b5d536d59006f2ba007577549ef4",
+    "runs/wave-119/verified/verified.json": "d7edd0a9f9cf7d45d4055511c08410166af6b005b1fd931f5b419376d8fdfd50",
+    "runs/wave-121/verified/verified.json": "698d9adac56079a119b89583ea61628414b30b5c20a28b0d903393656e0aedc5",
+    "runs/wave-122/verified/verified.json": "a569ca487928e8985e7add7aaed08f2a341254880dc907dcbe50a25ba21c6911",
+    "runs/wave-123/verified/verified.json": "6404ce368ebec7587bc5cf9fe9f205037619c9b10b1bd68d57b21759ab6c2608",
+    "runs/wave-125/verified/verified.json": "e2a4af57a76e9d1a64be67f9eafb7923f912672ac0d477d8cf69cf61b1e01f51",
+    "runs/wave-126/verified/verified.json": "bcb0309310d4031d975d9289f084f54aec8615a53fd33da2b97c0868beac4407",
+    "runs/wave-127/verified/verified.json": "cfa1e630a7894b8e8916db94824204459b5586cbd5010f696f43c300140ae09d",
+    "runs/wave-129/verified/verified.json": "7b8c90636ff059017d508dd95aec7f20d4e4ee7c14e0a16bf0077e17439e9ae5",
+    "runs/wave-130/verified/verified.json": "b0fb8d4a430da0781873f06b61eafde1910d3ce5c8c1203a3cde82f764669fa0",
+    "runs/wave-131/verified/verified.json": "e221e0d36e485ff549fa9eaa9ec0eb65e60719e7ac5a46950e449db823eb769b",
+    "runs/wave-133/verified/verified.json": "987e4c57adcf60f79a961bd5959d628bde7a90589345da977c0cc9b483e3552e",
+    "runs/wave-134/verified/verified.json": "6ebae34449317c589e8ab5f56eeab70ccad52c5cc1270a8f9bf5454d31e07582",
+    "runs/wave-135/verified/verified.json": "fe8a483c1ab4f7ca444230a84acf847b2f42da5ecc10dbd40d44b10d56e63f26",
+    "runs/wave-137/verified/verified.json": "549665a8c3e2e2a8703fee8fa5fba77d52cc12553d353aa2e51e541d63ed37a4",
+    "runs/wave-138/verified/verified.json": "80a480f01bccc0e54dbc901827df1db9bd159d3ce4ca0cffe02d75269a5e8c58",
+    "runs/wave-139/verified/verified.json": "01d6ef862941a518b8d5ffac74f160416f7502b424b1bd5a0c6411d8f87dde7d",
+    "runs/wave-141/verified/verified.json": "0312b67dc45f6a7d2a4d7f6ccd121eef74a7181f6bd063a3eb20e8c9ca165510",
+    "runs/wave-142/verified/verified.json": "c79d8fa4d52e1e35aba71235c3db85ccc3e57fc862bd1708210a52e3e8869bc9",
+    "runs/wave-143/verified/verified.json": "47e821604eb7b94af1eae8610aac1596625501fb912dc833a517d799190f4d27",
+    "runs/wave-145/verified/verified.json": "c765a42f4610cdbf08bd12393f85eda3d0ea40d9b7e9c7fefc9ea7b53cc66371",
+    "runs/wave-146/verified/verified.json": "bd862e6dc26948cf87c67ed38289111a1823e59f0fab445fccd8a9962b83d21c",
+    "runs/wave-147/verified/verified.json": "d09009535bbb4f0c13810c2c710a83aec902513aa00d465d0eeefafd207b1acf",
+    "runs/wave-149/verified/verified.json": "30c1593ebc8188909747beaa5f979b2d21ec2c97f0045d8f04fa2c2a63c73a41",
+    "runs/wave-150/verified/verified.json": "0e6ef5ce5805d1d9dd0fb839aa4ca24679e65e114934be16a2dbc1893f52dec2",
+    "runs/wave-151/verified/verified.json": "3b7223255e3ad6056bb5bfe113189eb93c184b14f779589c95bb33bb368a09db"
+  },
+  "status": "VERIFIED_SHARD_SNAPSHOT_QUARANTINE_ONLY",
+  "sum_worker_wall_seconds": {
+    "10000": 65431.787673068946,
+    "20000": 65432.43154833802
+  },
+  "terminal_games": {
+    "10000": 43228,
+    "20000": 24112
+  },
+  "total_rows": 2744065
+}

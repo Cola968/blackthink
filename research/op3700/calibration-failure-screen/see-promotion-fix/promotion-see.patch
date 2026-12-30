@@ -1,0 +1,65 @@
+--- a/src/see.cpp
++++ b/src/see.cpp
+@@ -1,11 +1,47 @@
+ #include "see.hpp"
+ #include "attacks.hpp"
+ #include "eval.hpp"
++#include "movegen.hpp"
+ 
+ namespace bt {
+ namespace {
+ constexpr int KING_VALUE = 20000;
+ inline int value_of(int piece) { return type_of(piece) == KING ? KING_VALUE : PIECE_VALUE[type_of(piece)]; }
++// A later pawn recapture on its promotion rank is not represented by the
++// ordinary least-valuable-attacker swap arithmetic. Rare, exact fallback
++// only if a different pawn can geometrically make such a recapture.
++// Static exchange allows either side to decline further target captures.
++// Generate legal moves at every step to represent pins, king safety, x-rays,
++// and all promotion piece choices; no search/evaluation beyond the square.
++bool possible_promotion_recapture(const Position& p, Move m) {
++  const int to = m.to();
++  if (to >= 8 && to < 56) return false;
++  const Color promotes = to >= 56 ? WHITE : BLACK;
++  return (att::T.pawn[~promotes][to] & p.pieces(promotes, PAWN) & ~att::bit(m.from())) != 0;
++}
++int immediate_gain(const Position& p, Move m) {
++  int gain = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] :
++             m.is_capture() ? value_of(p.piece_on(m.to())) : 0;
++  if (m.is_promo()) gain += PIECE_VALUE[m.promo_type()] - PIECE_VALUE[PAWN];
++  return gain;
++}
++int exact_recapture(Position& p, int target) {
++  int best = 0;  // declining the target exchange is always a static option
++  MoveList moves;
++  generate_legal_tactical(p, moves);
++  for (Move m : moves) {
++    if (m.to() != target || !m.is_capture()) continue;
++    const int gain = immediate_gain(p, m);
++    if (gain <= best) continue;  // opponent can decline, so score <= gain
++    Undo u;
++    p.make(m, u);
++    const int score = gain - exact_recapture(p, target);
++    p.unmake(m, u);
++    if (score > best) best = score;
++  }
++  return best;
++}
++
+ }  // namespace
+ 
+ // Static exchange on the target square: true if the move wins at least `threshold`. Absolutely pinned pieces only capture along their pin line;
+@@ -13,6 +49,14 @@
+ bool see_ge(const Position& pos, Move m, int threshold) {
+   using att::bit;
+   if (m.flags() == KING_CASTLE || m.flags() == QUEEN_CASTLE) return 0 >= threshold;
++  if (possible_promotion_recapture(pos, m)) {
++    const int gain = immediate_gain(pos, m);
++    if (gain < threshold) return false;
++    Position q = pos;
++    Undo u;
++    q.make(m, u);
++    return gain - exact_recapture(q, m.to()) >= threshold;
++  }
+   const int from = m.from(), to = m.to();
+   const Color us = color_of(pos.piece_on(from));
+   int gain = 0;

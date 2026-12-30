@@ -1,5 +1,5 @@
 """Read-only audit for exact original N3 100-game pilot archive. No outcome changes."""
-import argparse,base64,collections,hashlib,io,json,pathlib,tarfile
+import argparse,base64,collections,hashlib,io,json,pathlib,tarfile,random
 import chess
 EXPECTED='d7acaf9a34d4af8570f2c2e89204f98c020125541e1c37c206d62113bc5b39cf'
 def main():
@@ -11,7 +11,7 @@ def main():
   configs=[m for m in members if pathlib.PurePosixPath(m.name).name=='config.json']
   assert len(configs)==1
   config=json.load(t.extractfile(configs[0]))
-  cfg_hash=hashlib.sha256(json.dumps(config,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+  cfg_hash=hashlib.sha256((json.dumps(config,sort_keys=True,separators=(',',':'),ensure_ascii=True)+'\n').encode()).hexdigest()
   gm=[m for m in members if pathlib.PurePosixPath(m.name).parent.name=='games' and m.name.endswith('.json')];assert len(gm)==100
   ids=set();c=collections.Counter()
   for m in gm:
@@ -21,11 +21,14 @@ def main():
    assert len(g['moves'])<=config['max_plies']
    samples={s['ply']:s for s in g['samples']};assert list(samples)==list(range(config['random_plies'],len(g['moves']),config['sample_every']))
    b=chess.Board()
+   rng=random.Random(int(hashlib.sha256(f"{config['seed']}:game:{g['index']}".encode()).hexdigest()[:16],16))
    for ply,uci in enumerate(g['moves']):
     assert not b.is_game_over(claim_draw=True)
     mv=b.parse_uci(uci);assert mv in b.legal_moves
+    if ply<config['random_plies']:assert mv==rng.choice(sorted(b.legal_moves,key=lambda m:m.uci()))
     if ply in samples:
      s=samples[ply];assert s['fen']==b.fen() and s['bestmove']==uci
+     assert s['position_id']==hashlib.sha256(' '.join(b.fen().split()[:5]).encode()).hexdigest()
     b.push(mv)
    actual=b.outcome(claim_draw=False);source=b.outcome(claim_draw=True)
    assert g['result']==(source.result() if source else '*')

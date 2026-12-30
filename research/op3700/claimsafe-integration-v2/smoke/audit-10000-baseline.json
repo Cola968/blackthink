@@ -1,0 +1,74 @@
+{
+  "by_budget": {
+    "10000": {
+      "accepted": 271713,
+      "accepted_per_allocated_core_hour": 82333.71992911563,
+      "allocated_worker_seconds": 11880.512636161013,
+      "child_cpu_seconds_reported": 514.0,
+      "games": 6817,
+      "games_per_allocated_core_hour": 2065.6684397021168,
+      "nodes": 8908691876,
+      "nodes_per_allocated_core_hour": 2699487112.701165,
+      "raw_candidates": 287316,
+      "raw_candidates_per_allocated_core_hour": 87061.6977294196
+    },
+    "20000": {
+      "accepted": 157088,
+      "accepted_per_allocated_core_hour": 47598.989331167,
+      "allocated_worker_seconds": 11880.857302777,
+      "child_cpu_seconds_reported": 1138.52,
+      "games": 3796,
+      "games_per_allocated_core_hour": 1150.2200263617206,
+      "nodes": 10190131408,
+      "nodes_per_allocated_core_hour": 3087695789.4465637,
+      "raw_candidates": 166458,
+      "raw_candidates_per_allocated_core_hour": 50438.1783846468
+    }
+  },
+  "waves": [
+    {
+      "sha256": "6c72e2ef4bac6ca2689095dbbf35413d6a7922043bea18a794e04a570b90bdaf",
+      "wave": 152
+    },
+    {
+      "sha256": "210ed9ec28d28d76ac90f100e9e58792cb60616b6c5f19c0a0e885e68f3a9c5a",
+      "wave": 153
+    },
+    {
+      "sha256": "84b074e40d925e10e39c9a84be26053e0eb55bf80645cf76963f6e92d3562a40",
+      "wave": 154
+    },
+    {
+      "sha256": "4f2172d5f2f3468e35eefaca97d535bb4c1162a1d44561c50d6c83ad9bc06e36",
+      "wave": 155
+    },
+    {
+      "sha256": "5a818c79ea19c878e1fa1dcf0a2a7f2d44999cdd5de3b712b0532ca443a360eb",
+      "wave": 156
+    },
+    {
+      "sha256": "69dd327778fcd2d866522d2643ca275dddea2868633e9572f08a16616f6ee0fe",
+      "wave": 157
+    },
+    {
+      "sha256": "e2a81702ceb54cd9858700af66ea87afb61519b4667aa536b781e235afe4374a",
+      "wave": 158
+    },
+    {
+      "sha256": "e0fb52a1ee2d0790e609fd6a7020e224beb0d7851c3d33457b4f4cb61df8dbc5",
+      "wave": 159
+    },
+    {
+      "sha256": "347e2264b105b00ba500538d16c2ff38177d0bf01c819b249f46ed20adc0e31a",
+      "wave": 160
+    },
+    {
+      "sha256": "461bbd43ab838240c7a670c1d16f61d0d4298a1f8eaeca0205b822c577e08c5b",
+      "wave": 161
+    },
+    {
+      "sha256": "adf77100893b29251f0c13c880d986c83d4c641da5d0190e2e7b891b6c6a432c",
+      "wave": 162
+    }
+  ]
+}

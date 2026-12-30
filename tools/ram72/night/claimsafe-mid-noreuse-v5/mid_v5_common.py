@@ -73,6 +73,25 @@ def journals(a,starts,finish,plan_sha,rows):
   require(s==expected and all(f.get(k)==v for k,v in expected.items()),"forged/order START/finish")
   require(set(f)==set(expected)|{"nodes","reason"}and f["reason"]in("NATURAL_ELIGIBLE","HELD_AMBIGUOUS","UNRESOLVED_REJECT")and isinstance(f["nodes"],int)and f["nodes"]>=0,"finish policy")
  return {tuple(s["source"])for s in starts}
+def proc_identity(pid):
+ t=pathlib.Path(f"/proc/{int(pid)}/stat").read_text();f=t[t.rindex(")")+2:].split()
+ require(len(f)>19 and int(t.split(" ",1)[0])==pid,"proc identity")
+ return dict(pid=pid,pgid=int(f[2]),start_ticks=int(f[19]))
+def spawn_inventory(plan,folder,started,ended):
+ """Complete no-survivor proof only when every individual intent/spawn file binds."""
+ lanes={a["lane"]for a in plan["assignments"]};ps=sha(folder/"source-plan.json")
+ require(not ended["launch_failed"]and ended["all_worker_groups_empty"]and len(started["workers"])==len(ended["results"])==len(lanes),"incomplete worker inventory")
+ require({x["lane"]for x in started["workers"]}=={x["lane"]for x in ended["results"]}==lanes,"worker lane coverage")
+ require({p.name for p in folder.glob("spawn-intent-*.json")}=={f"spawn-intent-{i}.json"for i in lanes}and {p.name for p in folder.glob("spawn-receipt-*.json")}=={f"spawn-receipt-{i}.json"for i in lanes},"spawn intent/receipt scope")
+ result={}
+ for x,y in zip(started["workers"],ended["results"]):
+  lane=x["lane"];ip=folder/f"spawn-intent-{lane}.json";rp=folder/f"spawn-receipt-{lane}.json";i=load(ip);r=load(rp)
+  require(i==dict(lane=lane,plan_sha=ps,cmd=x["cmd"],start_new_session=True),"spawn intent")
+  require(r==dict(lane=lane,plan_sha=ps,intent_sha=sha(ip),identity=x["identity"]),"spawn receipt")
+  ident=r["identity"];require(set(ident)=={"pid","pgid","start_ticks"}and ident["pid"]==ident["pgid"]and ident["start_ticks"]>0,"spawn identity")
+  require(x["intent_sha"]==sha(ip)and x["spawn_receipt_sha"]==sha(rp)and y["identity"]==ident and y["lane"]==lane and y["exit"]==0 and not y["group_survivors"],"worker completion identity")
+  result[lane]=ident
+ return result
 def crash_state(marker,stage,public,worker_clean):
  if not worker_clean:return "FAILED_RAW_RETAINED_NO_RESTART"
  if marker and stage and not public:return "COMMITTED_STAGE_VERIFY_THEN_PUBLISH_ROOT_RECOVERY"

@@ -58,7 +58,7 @@ struct SearchResult {
   X(EvalHist, 5, 0, 30) X(CorrPawn, 12, 0, 40) X(CorrNonPawn, 10, 0, 40) X(CorrMinor, 8, 0, 40) X(CorrCont, 10, 0, 40) \
   X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
   X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
-  X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)
+  X(RootRunnerDiag, 0, 0, 1) X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)
 
 struct SearchParams {
 #define X(n, d, lo, hi) int n = d;
@@ -135,6 +135,11 @@ class Search {
   Move pv_[MAX_PLY + 2][MAX_PLY + 2];
   int pv_len_[MAX_PLY + 2] = {};
   Move root_pv_move_;
+  struct RunnerRow { Move move; int rank, depth, alpha, score; bool completed; };
+  std::vector<RunnerRow> runner_rows_, runner_prior_;
+  bool runner_active_ = false;
+  int runner_rank_ = 0;
+  void runner_finish(int nominal, int requested, int a, int b, int score, const InfoFn& info);
   std::uint64_t root_nodes_[65536 / 16] = {};  // per from/to
   Stack stack_storage_[MAX_PLY + 12];
   Stack* const stack_ = stack_storage_ + 8;

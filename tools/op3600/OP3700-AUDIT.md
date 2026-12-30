@@ -159,3 +159,5 @@ Einfache Fassung etwa ein Drittel des Tempos (206 gegen 642 Tsd. Knoten/s, untra
 **056:** startet von G3 (Breite 192, alle Angriffe, reg 0,0004, 90.000 Schritte), danach thr15 = Nachtraining auf pack-g3. Begründung: thr11 ist der bessere Startpunkt (Match und Eröffnung), Nachtraining bringt deutlich.
 **0561 g3sparse:** G3 mit stärkerer Bremse (reg 0,0016) auf mehr Tempo. **0562 thr14:** Breite 96, reg 0,0008.
 **Reihenfolge der Matches:** repup (läuft), thr12-G3 5+0,05, g3cont-G3, thr12-G3 20+0,2 (800), pk2-thr4, Unsicherheit, übrige Suchtests. Die Regel für einen Kandidaten bleibt: G3 bei 5+0,05 UND 20+0,2 schlagen, dann extern.
+
+**G4/G5 mit Ram (30.12., 15:55):** Plan in G4-G5-PLAN.md. Ausschlussstufe D: 4.412.156 kanonische Prüfsummen, 4.343.982 neu gegenüber Stufe C, 48 Quellen, 0 unlesbare Partien. Rund 0,5 % zufälliger eigener Trainingszeilen (t10, 28.468 geprüft) stehen auf der Liste. Der Testsatz vom 23.12. war laut Bericht nur geplant (0 Datendateien). Von Rams Stellungen ist keine freigegeben.

@@ -1,0 +1,109 @@
+{
+  "cases": 30,
+  "old_value_mismatches": 8,
+  "patched_value_mismatches": 6,
+  "keys": 41,
+  "categories": {
+    "new_pin_opponent": [
+      100,
+      0,
+      0
+    ],
+    "new_pin_own": [
+      0,
+      100,
+      100
+    ],
+    "ep_new_pin": [
+      100,
+      0,
+      0
+    ],
+    "lost_pin": [
+      -400,
+      -400,
+      -400
+    ],
+    "along_pin": [
+      -400,
+      -400,
+      -400
+    ],
+    "king_pinned_guard": [
+      100,
+      100,
+      100
+    ],
+    "king_unprotected": [
+      0,
+      0,
+      0
+    ],
+    "dynamic_xray": [
+      0,
+      0,
+      0
+    ],
+    "initial_xray": [
+      -350,
+      -350,
+      -350
+    ],
+    "ep_rook_xray": [
+      0,
+      0,
+      0
+    ],
+    "promotion_reply_325": [
+      -400,
+      -20000,
+      -400
+    ],
+    "initial_promotion_q": [
+      1350,
+      1350,
+      1350
+    ],
+    "initial_promotion_r": [
+      900,
+      900,
+      900
+    ],
+    "initial_promotion_b": [
+      730,
+      730,
+      730
+    ],
+    "initial_promotion_n": [
+      710,
+      710,
+      710
+    ]
+  },
+  "threshold_totals": {
+    "old": {
+      "threshold_checks": 5074,
+      "false_negative": 158,
+      "false_positive": 10,
+      "nonmonotone": 0,
+      "value_mismatches": 8
+    },
+    "patched": {
+      "threshold_checks": 5074,
+      "false_negative": 20,
+      "false_positive": 10,
+      "nonmonotone": 0,
+      "value_mismatches": 6
+    }
+  },
+  "probe_sha": {
+    "test-threshold-original": "13e41953427eb3b3dda602d0fc5d4d0c15a577f2296e111436b5fd502e9cc854",
+    "test-threshold-patched": "1441bea8acf31a46e1bd869853a1e25138e9f4b1130b3a11569939528920e779"
+  },
+  "exe_sha": {
+    "blackthink-see-base": "51426706edb9e3eecd1c30ac95049a6af57d49a1eb362d8b6f15792527570b7f",
+    "blackthink-see-promo": "11b4ce0416d849d5b41d340e0888a9f19c30b930ab1ed0b519e0eae1a64d2142"
+  },
+  "cases_sha": "f952720a183102faba4069a1981b389442d64144e733dbbe793d7565efb91104",
+  "keys_sha": "a70b038e889c54ab4b82a59ea789cf37e5a8bd3f3fb5efdb0c8f213ae3387bc5"
+}

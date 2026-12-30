@@ -7,6 +7,7 @@ from claim_core import new_state,advance,automatic_from_history,claim_flags,cros
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 POLICIES={
+ '26468ebd72806bef511b35eebfe187b2a63e7bbcce2b11b58aef8e81076c37e9':'LEGACY_PROSPECTIVE_CLAIM_TRUE',
  'e61860cec26144c7f137fcf3dc0cf0db58cd29387b63917d14a9f6b0b889c59f':'LEGACY_PROSPECTIVE_CLAIM_TRUE',
  '12893bf49602b3c8256d8da3c3ca30812ff3f84da80d7da811323a94e487f391':'REACHED_THRESHOLD_FORCED_CLAIM',
  '10813273c32f9be445e5f51335dd53d29cc4cf93ea911b9be3a4cd8ff57cac20':'REACHED_THRESHOLD_FORCED_CLAIM',

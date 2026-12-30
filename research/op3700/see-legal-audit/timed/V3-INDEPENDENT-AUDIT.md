@@ -1,0 +1,12 @@
+# V3 independent audit timestamp binding — runner unchanged, not executed
+Reviewer found strict v2 accepted internally consistent forged move time before the actual complete bestmove chunk. V3 stores timestamped (line, chunk_ns) pairs directly from durable received raw data. Requires exactly one accepted bestmove, its complete-line chunk observation time exactly equals recorded move observation, dispatch write completion <= observation; for deadline event, observation >= latest received chunk and clock/lease cutoff, and **no complete bestmove observed strictly before cutoff**. Split line timestamp is the chunk completing newline, not preceding partial bytes. All clocks remain strict, no grace. Runner v2 byte unchanged SHA 9af929a15b325fe96683dda8072fd6430ad7e2c45cad5a03a362a85c116454af.
+ 
+Salvage now creates fresh output directory with exist_ok=False; no overwrite/erase of any earlier recovery. Strict requires this same fresh salvage output, pins receipt/key hash and source-GID hash, unions strict keys with salvage keys (which already contain pinned complete 28,132 original source paths). Unclean remains no score or training clearance.
+
+Actual synthetic test PASS, 1.403s: earlier valid-clock but forged move timestamp rejected; false clock flag despite timely bestmove rejected; deadline before received chunk rejected; split bestmove across chunks accepted on correct completion timestamp; genuinely late flag remains unresolved; corrupted clock, duplicate salvage output rejected; strict keys include all source+salvage keys. Synthetic only, no UCI/engine or actual timed clocks. An initial test mistakenly imported v2 and failed key-union assertion; exact failure log preserved, corrected import and all tests passed.
+ 
+- timed_audit_v3.py SHA 6b001462da880246997b8dcec3ea545bd2381ee777cbd95422551cd4822070a5
+- test_synthetic_v3.py SHA 160f8f3169b5973c3d76fbbeaa85b5772c4e7bc95f82fe6912fb75a223ff068b
+- synthetic-v3.log SHA e0e710b1e2f284ad2fc2e119ae5556058a1381293874243c8090dc97bcf41ed1
+- synthetic-v3-first-import-mismatch.log SHA 6cd6a111485f4220deacd7f7f2b18f2a5ba7f14acf903cb6349c66a71549fc15
+All four artifacts exact private connector readback. Stable cloud directory unchanged. V2-HARDENING command remains, **audit executable only replace timed_audit_v2.py by timed_audit_v3.py**. Reviewer holdout_checkpoint asked independent re-review; actual lease/QA/root process monitoring still mandatory. No launch, no main/Champion, no training.

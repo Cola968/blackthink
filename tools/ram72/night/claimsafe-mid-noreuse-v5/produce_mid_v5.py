@@ -19,7 +19,7 @@ def main():
  dig=np.memmap(checked("known_all_digests"),dtype="<u8",mode="r");require(len(dig)>0 and (dig[1:]>dig[:-1]).all(),"digest order")
  cnt=collections.Counter();nodes=0;attempts=0;start=time.monotonic()
  with chess.engine.SimpleEngine.popen_uci([str(checked("engine"))],timeout=20,setpgrp=False)as eng,(out/"all-trajectories.jsonl").open("xb")as logs,(out/"attempts.jsonl").open("xb")as fin,(out/"starts.jsonl").open("xb")as starts:
-  engine_pid=eng.transport.get_pid();engine_pgid=os.getpgid(engine_pid);require(engine_pgid==os.getpgrp(),'engine group escape');eng.configure({"EvalFile":str(checked("network")),"Threads":1,"Hash":64})
+  engine_pid=eng.transport.get_pid();engine_ident=proc_identity(engine_pid);engine_pgid=engine_ident['pgid'];require(engine_pgid==os.getpgrp(),'engine group escape');eng.configure({"EvalFile":str(checked("network")),"Threads":1,"Hash":64})
   for i,s in enumerate(ass["sources"]):
    if time.monotonic()>=start+seconds:break
    z=source(ass,i,rows);board=chess.Board()
@@ -33,7 +33,8 @@ def main():
    append(logs,g);kind=g["eligibility"];n=g["native_nodes"]
    append(fin,dict(rec,nodes=n,reason=kind));attempts+=1;nodes+=n;cnt[kind]+=1
    cnt["raw_candidates"]+=g["raw_candidate_count"];cnt["admitted_candidates"]+=g["admitted_candidate_count"];cnt["protected_rejected"]+=sum(x["protected_rejected"]for x in g["search"]);cnt["misaligned"]+=sum(not x["aligned"]for x in g["search"])
- # Receipt only after engine context shutdown and complete journals.
- receipt=dict(mid_binding=mb,schema="RAM72_CLAIMSAFE_WORKER_MIDV5",scope=scope,status="PRODUCED_CLAIMSAFE_MIDV5",gate_sha256=a.gate_sha,source_sha256=sha(pathlib.Path(__file__)),sources=cfg["sources"],budget=b,seed_base=ass["seed_base"],game_id_base=ass["game_id_base"],attempts=attempts,counts=dict(cnt),native_nodes=nodes,wall_seconds=time.monotonic()-start,ledger_sha256=sha(out/"all-trajectories.jsonl"),attempts_sha256=sha(out/"attempts.jsonl"),starts_sha256=sha(out/"starts.jsonl"),plan_sha=a.plan_sha,lane=a.lane,engine_context_closed=True,engine_pid=engine_pid,engine_pgid=engine_pgid)
+  eng.quit();engine_rc=eng.returncode.result(timeout=20);require(type(engine_rc)is int and engine_rc==0,'engine did not exit cleanly')
+ # Receipt only after explicit graceful quit AND awaited zero exit, context shutdown and complete journals.
+ receipt=dict(mid_binding=mb,schema="RAM72_CLAIMSAFE_WORKER_MIDV5",scope=scope,status="PRODUCED_CLAIMSAFE_MIDV5",gate_sha256=a.gate_sha,source_sha256=sha(pathlib.Path(__file__)),sources=cfg["sources"],budget=b,seed_base=ass["seed_base"],game_id_base=ass["game_id_base"],attempts=attempts,counts=dict(cnt),native_nodes=nodes,wall_seconds=time.monotonic()-start,ledger_sha256=sha(out/"all-trajectories.jsonl"),attempts_sha256=sha(out/"attempts.jsonl"),starts_sha256=sha(out/"starts.jsonl"),plan_sha=a.plan_sha,lane=a.lane,engine_context_closed=True,engine_pid=engine_pid,engine_pgid=engine_pgid,engine_start_ticks=engine_ident['start_ticks'],engine_returncode=engine_rc)
  durable(out/"receipt.json",receipt)
 if __name__=="__main__":main()

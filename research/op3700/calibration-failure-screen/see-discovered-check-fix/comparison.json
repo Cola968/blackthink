@@ -1,0 +1,239 @@
+{
+  "ag_changes": 0,
+  "ag_mismatch": 0,
+  "cases": 24,
+  "new_mismatch": 0,
+  "old_mismatch": 14,
+  "prior_change_rows": [
+    {
+      "fen": "r1b1qknr/p2p3p/np4p1/2p2Pb1/1P2p3/P1PP1R1P/2Q1PP1N/RNB1KB2 w Q - 3 17",
+      "index": 265,
+      "legal_ref": 100,
+      "move": "f5g6",
+      "new": 100,
+      "old": 0
+    },
+    {
+      "fen": "Bnb2kr1/3pq3/p3p3/1p2p1pp/PP1n1P2/2PPK1P1/7b/R4Q1R w - - 0 35",
+      "index": 345,
+      "legal_ref": 100,
+      "move": "f4g5",
+      "new": 100,
+      "old": 0
+    },
+    {
+      "fen": "rnr2b2/q1kp4/b4np1/pp2P1Pp/2B1P2Q/P4P1P/NB6/K1R3R1 w - - 1 38",
+      "index": 661,
+      "legal_ref": 100,
+      "move": "c4b5",
+      "new": 100,
+      "old": -230
+    },
+    {
+      "fen": "6n1/5q1r/4p2p/P1p1k3/r1n1B3/2pPR1P1/3R3P/2B1K3 w - - 13 51",
+      "index": 706,
+      "legal_ref": 500,
+      "move": "e4h7",
+      "new": 500,
+      "old": 170
+    }
+  ],
+  "prior_changes": 4,
+  "prior_improved": 4,
+  "prior_trigger_mismatch": 0,
+  "prior_worsened": 0,
+  "rows": [
+    {
+      "kind": "REAL_RESIDUAL_390_83",
+      "mirror": false,
+      "move": "c5d6",
+      "new": -20,
+      "old": 80,
+      "ref": -20
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_83",
+      "mirror": true,
+      "move": "c4d3",
+      "new": -20,
+      "old": 80,
+      "ref": -20
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_83",
+      "mirror": false,
+      "move": "c7d6",
+      "new": -640,
+      "old": -540,
+      "ref": -640
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_83",
+      "mirror": true,
+      "move": "c2d3",
+      "new": -640,
+      "old": -540,
+      "ref": -640
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_83",
+      "mirror": false,
+      "move": "d7d6",
+      "new": -190,
+      "old": -90,
+      "ref": -190
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_83",
+      "mirror": true,
+      "move": "d2d3",
+      "new": -190,
+      "old": -90,
+      "ref": -190
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_87",
+      "mirror": false,
+      "move": "c5d6",
+      "new": -20,
+      "old": 80,
+      "ref": -20
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_87",
+      "mirror": true,
+      "move": "c4d3",
+      "new": -20,
+      "old": 80,
+      "ref": -20
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_87",
+      "mirror": false,
+      "move": "d7d6",
+      "new": -190,
+      "old": -90,
+      "ref": -190
+    },
+    {
+      "kind": "REAL_RESIDUAL_390_87",
+      "mirror": true,
+      "move": "d2d3",
+      "new": -190,
+      "old": -90,
+      "ref": -190
+    },
+    {
+      "kind": "REAL_RESIDUAL_403_92",
+      "mirror": false,
+      "move": "d7c6",
+      "new": 310,
+      "old": -20,
+      "ref": 310
+    },
+    {
+      "kind": "REAL_RESIDUAL_403_92",
+      "mirror": true,
+      "move": "d2c3",
+      "new": 310,
+      "old": -20,
+      "ref": 310
+    },
+    {
+      "kind": "NEW_OFFTARGET_DISCOVERY",
+      "mirror": false,
+      "move": "a4b6",
+      "new": 100,
+      "old": -210,
+      "ref": 100
+    },
+    {
+      "kind": "NEW_OFFTARGET_DISCOVERY",
+      "mirror": true,
+      "move": "a5b3",
+      "new": 100,
+      "old": -210,
+      "ref": 100
+    },
+    {
+      "kind": "TARGET_ON_RAY_DIRECT_CHECK",
+      "mirror": false,
+      "move": "a4a5",
+      "new": -70,
+      "old": -70,
+      "ref": -70
+    },
+    {
+      "kind": "TARGET_ON_RAY_DIRECT_CHECK",
+      "mirror": true,
+      "move": "a5a4",
+      "new": -70,
+      "old": -70,
+      "ref": -70
+    },
+    {
+      "kind": "NO_DISCOVERY_CONTROL",
+      "mirror": false,
+      "move": "a4b6",
+      "new": -210,
+      "old": -210,
+      "ref": -210
+    },
+    {
+      "kind": "NO_DISCOVERY_CONTROL",
+      "mirror": true,
+      "move": "a5b3",
+      "new": -210,
+      "old": -210,
+      "ref": -210
+    },
+    {
+      "kind": "EP_NEW_PIN",
+      "mirror": false,
+      "move": "e5d6",
+      "new": 100,
+      "old": 100,
+      "ref": 100
+    },
+    {
+      "kind": "EP_NEW_PIN",
+      "mirror": true,
+      "move": "e4d3",
+      "new": 100,
+      "old": 100,
+      "ref": 100
+    },
+    {
+      "kind": "KING_CAPTURE",
+      "mirror": false,
+      "move": "e1e2",
+      "new": 500,
+      "old": 500,
+      "ref": 500
+    },
+    {
+      "kind": "KING_CAPTURE",
+      "mirror": true,
+      "move": "e8e7",
+      "new": 500,
+      "old": 500,
+      "ref": 500
+    },
+    {
+      "kind": "PINNED_GUARD_CONTROL",
+      "mirror": false,
+      "move": "c6f3",
+      "new": 310,
+      "old": 310,
+      "ref": 310
+    },
+    {
+      "kind": "PINNED_GUARD_CONTROL",
+      "mirror": true,
+      "move": "c3f6",
+      "new": 310,
+      "old": 310,
+      "ref": 310
+    }
+  ]
+}

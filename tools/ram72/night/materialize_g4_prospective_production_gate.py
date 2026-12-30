@@ -36,15 +36,24 @@ def main():
  ap.add_argument("--v2-sample-receipt",required=True,help="path::sha256; exact sealed final V2 receipt")
  ap.add_argument("--required-digest",action="append",default=[],help="path::sha256 e.g. TierD, TierE, diagnosis roots, benchmark supplements")
  ap.add_argument("--required-key",action="append",default=[],help="path::sha256 exact canonical hex supplemental source")
- ap.add_argument("--version",required=True);ap.add_argument("--owner-message",required=True,help="Actual latest owner's direct continuation authorization message ID; existing gate fields unchanged")
+ ap.add_argument("--supplement-proof",help="path::sha256 independent actual supplemented V2 proof");ap.add_argument("--version",required=True);ap.add_argument("--owner-message",required=True,help="Actual latest owner's direct continuation authorization message ID; existing gate fields unchanged")
  a=ap.parse_args();t=time.monotonic();root=a.root.resolve();assert re.fullmatch(r"[a-z0-9-]+",a.version)
  assert a.owner_message.startswith("Sentinel_") and len(a.owner_message)>20
  prev,ph=pins(a.prior_gate);assert prev.parent==root
  old,checked=gate_load(prev,ph,"QUARANTINE_ONLY");assert old["engine"]["sha256"]==ENG and old["network"]["sha256"]==NET and old["sources"]["controller_v2.py"]==CONT
  old_base=checked("base_gate");base=readj(old_base);old_d=checked("known_all_digests")
  up,uh=pins(a.union);rp,rh=pins(a.union_receipt);rec=readj(rp)
- assert rec["status"]=="KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING" and rec["union_sha"]==uh
- union=sorted_u64(up);assert rec["union_rows"]==len(union)
+ if rec["status"]=="KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING":
+  assert rec["union_sha"]==uh
+  rec_rows=rec["union_rows"];rec_limit=rec["residual_scope"]
+  extra=[dict(path=n,sha256=v["sha256"],key_count=v["unique_exact_keys"])for n,v in rec.get("extra_orbit_sources",{}).items()]
+ elif rec["status"]=="V2_SUPPLEMENTAL_KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING":
+  assert rec["new_union_sha"]==uh and a.supplement_proof
+  pp,pph=pins(a.supplement_proof);proof=readj(pp);assert proof["status"]=="INDEPENDENT_V2_SUPPLEMENTAL_VERIFIED_NO_TRAINING" and proof["new_union_sha"]==uh and proof["supplemental_receipt_sha"]==rh and proof["final_known_overlap"]==proof["final_sealed_overlap"]==0
+  rec_rows=rec["new_union_digests"];rec_limit=rec["limitations"]
+  extra=list(rec["source_key_counts"])
+ else:raise ValueError("unrecognized augmented known union receipt")
+ union=sorted_u64(up);assert rec_rows==len(union)
  # Old gate might be the newest protected continuation gate; prove its entire
  # digest population included even if union receipt's source_old_sha older.
  in_union(union,sorted_u64(old_d))
@@ -57,10 +66,10 @@ def main():
   p,h=pins(arg);keys,vals=path_keys(p);in_union(union,vals);deps[str(p)]=dict(sha256=h,exact_keys=len(keys),digest_rows=len(vals),format="canonical-hex")
  # Independently bind all extra exact key sources enumerated in union receipt,
  # not just the caller's explicit list; fail closed if unavailable or changed.
- for n,v in rec.get("extra_orbit_sources",{}).items():
-  p=pathlib.Path(n).resolve();assert sha(p)==v["sha256"]
+ for v in extra:
+  p=pathlib.Path(v["path"]).resolve();assert sha(p)==v["sha256"]
   keys,vals=path_keys(p);in_union(union,vals)
-  assert len(keys)==v["unique_exact_keys"]
+  assert len(keys)==v["key_count"]
   deps[str(p)]=dict(sha256=v["sha256"],exact_keys=len(keys),digest_rows=len(vals),format="canonical-hex")
  # Sealed Sample is separate V2 benchmark holdout, never training.
  sp,sh=pins(a.v2_sample_receipt);s=readj(sp)
@@ -83,7 +92,7 @@ def main():
  assert shutil.disk_usage(root).free>=4*1024**3+up.stat().st_size,"keep restart disk margin"
  with up.open("rb")as f,new_d.open("xb")as g:shutil.copyfileobj(f,g,1<<20)
  assert sha(new_d)==uh
- binding=dict(status="PROSPECTIVE_BOUND_KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING",owner_message=a.owner_message,prior_gate_sha=ph,prior_base_sha=sha(old_base),union_receipt_sha=rh,union_sha=uh,union_rows=len(union),v2_sample_receipt_sha=sh,sample_paths_sha=sha(sample_p),sample_source_gids_sha=sha(sample_g),sample_gid_count=len(gids),sample_path_key_count=len(keys),first_available_new_gid=next_gid,dependency_membership=deps,engine_sha=ENG,network_sha=NET,source_inventory=old["sources"],p0_pass=False,limitations=rec["residual_scope"])
+ binding=dict(status="PROSPECTIVE_BOUND_KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING",owner_message=a.owner_message,prior_gate_sha=ph,prior_base_sha=sha(old_base),union_receipt_sha=rh,union_sha=uh,union_rows=len(union),v2_sample_receipt_sha=sh,sample_paths_sha=sha(sample_p),sample_source_gids_sha=sha(sample_g),sample_gid_count=len(gids),sample_path_key_count=len(keys),first_available_new_gid=next_gid,dependency_membership=deps,engine_sha=ENG,network_sha=NET,source_inventory=old["sources"],p0_pass=False,limitations=rec_limit)
  writej(bind,binding)
  base=copy.deepcopy(base);assert base["schema"]=="RAM72_G3_NIGHT_PRODUCTION_GATE_V1"
  base["known_all_digests"]={"path":new_d.name,"sha256":uh}

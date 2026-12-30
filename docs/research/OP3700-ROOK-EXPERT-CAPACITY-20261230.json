@@ -1,0 +1,24 @@
+{
+  "distinct_train_games": 8709,
+  "distinct_val_games": 86,
+  "game_counts": {
+    "QUARANTINE-train-n10000-end": 5515,
+    "QUARANTINE-train-n20000-end": 3194,
+    "QUARANTINE-val-n10000-end": 49,
+    "QUARANTINE-val-n20000-end": 37
+  },
+  "route_counts": {
+    "QUARANTINE-train-n10000-end": 165358,
+    "QUARANTINE-train-n10000-mid": 0,
+    "QUARANTINE-train-n20000-end": 99120,
+    "QUARANTINE-train-n20000-mid": 0,
+    "QUARANTINE-val-n10000-end": 1598,
+    "QUARANTINE-val-n10000-mid": 0,
+    "QUARANTINE-val-n20000-end": 1087,
+    "QUARANTINE-val-n20000-mid": 0
+  },
+  "routed_train_rows": 264478,
+  "routed_val_rows": 2685,
+  "rows_examined": 2738592,
+  "scope": "QUARANTINE_ONLY known-scope derivative; exact route upper bound prior to missing/latest exclusions"
+}

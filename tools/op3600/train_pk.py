@@ -35,5 +35,5 @@ class Net(T.Net if ATT else A.Net):
         y=F.linear(x,w1.reshape(A.B*A.L1,s.H),s.b1.reshape(-1)).view(-1,A.B,A.L1)[n,bucket]; a=torch.cat([y.clamp(0,1),(y*y).clamp(max=1)],1)
         z=(torch.einsum('ni,nij->nj',a,s.w2[bucket])+s.b2[bucket]).clamp(0,1)**2; return (z*s.w3[bucket]).sum(1)+s.b3[bucket]
 def loss_of(net,r,lam,pw=2.0):
-    *x,sc,wdl=(T.decode if ATT else _dec)(r); net.pk=pk_feats(r); t=torch.sigmoid(sc/A.SCALE)*(1-lam)+wdl*lam; return (torch.sigmoid(net(*x))-t).abs().pow(pw).mean()
+    *x,sc,wdl=(T.decode if ATT else _dec)(r); net.pk=pk_feats(r); t=A.mix(sc,wdl,lam); return (torch.sigmoid(net(*x))-t).abs().pow(pw).mean()
 if __name__=='__main__': A.Net,A.loss_of,A.export=Net,loss_of,(lambda n,p:None); A.main()   # engine file: only if the match-free check (validation) is good

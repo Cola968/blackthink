@@ -4,6 +4,7 @@ full = new data: checked against every digest list (tiers A-E and lists in exclu
 OUT/t*.btd training, OUT/v*.btd validation (1 % of the games of new sources), OUT/sealed/s*.btd (1 %, never opened before the net is final), OUT/manifest.json"""
 import argparse,glob,hashlib,json,re,sys,time,numpy as np
 from multiprocessing import Pool
+import wdl_rule as W
 from pathlib import Path
 C=Path(__file__).resolve().parent; sys.path[:0]=[str(C/'handover-57'),str(C/'handover-57/trainer')]
 U8=np.uint64; M1,M2=U8(0xBF58476D1CE4E5B9),U8(0x94D049BB133111EB); DG=None
@@ -40,8 +41,9 @@ if __name__=='__main__':
     man=[]; a=0
     for j,r in enumerate(R):
         m=len(r['h']); kp=keep[a:a+m]; a+=m; d=np.fromfile(r['f'],np.uint8,count=m*32).reshape(-1,32); w={}
+        nores=W.mark(d,r['f'])   # result byte -> 255 where there is no game result; the search score stays
         for c,nm in ((0,'sealed/s'),(1,'v'),(2,'t')):
             z=d[kp&(r['cl']==c)]
-            if len(z): p=out/f'{nm}{j:02d}.btd'; z.tofile(p); w[p.relative_to(out).as_posix()]=dict(rows=len(z),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
-        s=d[:,24:26].copy().view('<i2')[:,0]; man.append(dict(source=r['n'],kind=r['k'],file=Path(r['f']).name,input_sha256=hashlib.sha256(Path(r['f']).read_bytes()).hexdigest() if r['k']=='full' else None,read=m,excluded=int(r['ex'].sum()),duplicates=int((~kp&~r['ex']).sum()),score_abs_max=int(np.abs(s.astype(int)).max()),written=w)); print(json.dumps({x:y for x,y in man[-1].items() if x!='input_sha256'})[:420],flush=True)
+            if len(z): p=out/f'{nm}{j:02d}.btd'; z.tofile(p); w[p.relative_to(out).as_posix()]=dict(rows=len(z),result_known=int(W.known(z).sum()),score_zero=int(((z[:,24]|z[:,25])==0).sum()),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+        s=d[:,24:26].copy().view('<i2')[:,0]; man.append(dict(source=r['n'],kind=r['k'],file=Path(r['f']).name,input_sha256=hashlib.sha256(Path(r['f']).read_bytes()).hexdigest() if r['k']=='full' else None,read=m,results_removed=nores,excluded=int(r['ex'].sum()),duplicates=int((~kp&~r['ex']).sum()),score_abs_max=int(np.abs(s.astype(int)).max()),written=w)); print(json.dumps({x:y for x,y in man[-1].items() if x!='input_sha256'})[:420],flush=True)
     tot={c:sum(v['rows'] for m in man for k,v in m['written'].items() if k.startswith(c)) for c in ('t','v','sealed')}; json.dump(dict(salt=o.salt,exclusion=[dict(file=f.name,sha256=hashlib.sha256(f.read_bytes()).hexdigest()) for f in lists()[0]],totals=tot,sources=man),open(out/'manifest.json','w'),indent=1); print('totals',tot,round(time.time()-t0),'s')

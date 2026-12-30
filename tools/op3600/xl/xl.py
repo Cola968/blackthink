@@ -14,7 +14,7 @@ DEV = 'cuda' if torch.cuda.is_available() else 'cpu'; KINDS = 'ctl768 w1024 w153
 
 
 def target(r):
-    sc = r[:, 24].long() | (r[:, 25].long() << 8); sc = torch.where(sc >= 32768, sc - 65536, sc).float(); w = r[:, 26]; return torch.sigmoid(sc / A.SCALE), w.float() / 2, w <= 2
+    sc = r[:, 24].long() | (r[:, 25].long() << 8); sc = torch.where(sc >= 32768, sc - 65536, sc).float(); return torch.sigmoid(sc / A.SCALE), A.R.points(r).float() / 2, A.known(r)
 
 
 class Wide(nn.Module):
@@ -82,8 +82,8 @@ def run(net, r):
 
 
 def valued(f):
-    """rows of weak-class games (w), of search-tree positions (t) and of decided positions (v03) carry no usable game result"""
-    n = Path(f).stem; return not (n == 'v03' or '-w' in n or '-t' in n)
+    """raw generator files of weak-class games (w), search-tree (t) and decided (d) positions were written before the generator marked unknown results itself"""
+    return not any(k in Path(f).stem for k in ('-w-', '-t-', '-d-'))
 
 
 def score(p, r, res=True):
@@ -108,7 +108,7 @@ def waiting():
 
 
 def train(o):
-    out = Path(o.out); out.mkdir(parents=True, exist_ok=True); torch.backends.cuda.matmul.allow_tf32 = True; torch.set_num_threads(1); tr = sorted(Path(o.pack).glob('t*.btd')); assert tr
+    A.R.require(o.lam); out = Path(o.out); out.mkdir(parents=True, exist_ok=True); torch.backends.cuda.matmul.allow_tf32 = True; torch.set_num_threads(1); tr = sorted(Path(o.pack).glob('t*.btd')); assert tr
     data = torch.empty((sum(f.stat().st_size // 32 for f in tr), 32), dtype=torch.uint8, device=DEV); i = 0
     for f in tr: x = rows(f, None); data[i:i + len(x)] = x; i += len(x)
     n = len(data); net = make(o.kind, o.seed).to(DEV); opt = torch.optim.AdamW(net.parameters(), lr=o.lr, weight_decay=0., fused=DEV == 'cuda'); ema = {k: v.detach().clone() for k, v in net.state_dict().items()}; step = 0; ck = out / 'checkpoint.pt'; used = 0.

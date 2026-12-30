@@ -1,0 +1,500 @@
+#!/usr/bin/env python3
+"""Own PyTorch trainer for the Blackthink BT-A1 network (docs/V0.5/CONTRACT.md).
+
+Reads BTDATA packs made by tools/nnue_pack.py, trains (768 -> H)x2 -> 1 with SCReLU and 8 output buckets, validates on the
+frozen validation split only, writes resumable checkpoints and metrics.  Deterministic given (pack manifest, seed, config):
+the data order of every epoch is a function of (seed, epoch) and the learning-rate schedule a function of the global step, so a
+resumed run continues bit-identically on the same device type (tests/test_nnue_train.py checks this on the CPU).
+
+GPU use needs the owner's explicit go-ahead (AGENTS.md): --device cuda is refused unless --owner-approved-gpu is given.
+No third-party weights are ever loaded; a fresh run starts from a seeded random initialisation.
+"""
+import argparse
+import hashlib
+import json
+import math
+import os
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+import wdl_rule as R  # corrected copy of the frozen nnue_train_fast.py: validity mask and lock for game results
+
+NUM_FEATURES, PAD = 768, 768
+KING_BUCKETS = 8                                  # BT-A2 (docs/V0.5/N4-ARCH.md): 8 king buckets x 768 features
+NUM_FEATURES_KB, PAD_KB = NUM_FEATURES * KING_BUCKETS, NUM_FEATURES * KING_BUCKETS
+_NPM = [0, 3, 3, 5, 9, 0]                        # non-pawn material values for output-bucket scheme 1
+BUCKETS = 8
+QA, QB, SCALE = 255, 64, 400
+CLIP = 1.98          # weights are kept in [-CLIP, CLIP]: |W0q|,|b0q| <= 505 and |W1q| <= 127 (CONTRACT.md section 1 / 2)
+WDL_UNKNOWN = 255
+
+# ---- the engine's classical evaluation (src/eval.cpp), integer-exact, for the residual / hybrid experiment H ----
+# (docs/V0.5/STRENGTH-PLAN.md section 4). tests/test_nnue_train.py compares this port with the engine's `eval` output.
+_MG = [100, 310, 330, 480, 950, 0]
+_EG = [120, 290, 320, 520, 980, 0]
+_PH = [0, 1, 1, 2, 4, 0]
+
+
+def _classical_tables():
+    mg = [[0] * 64 for _ in range(6)]
+    eg = [[0] * 64 for _ in range(6)]
+    for sq in range(64):
+        f, r = sq % 8, sq // 8
+        cf, cr = max(3 - f, f - 4), max(3 - r, r - 4)
+        centre, rim = cf + cr, max(cf, cr)
+        if r in (0, 7):
+            mg[0][sq] = 0
+        elif f in (3, 4):
+            mg[0][sq] = -10 if r == 1 else (r - 1) * 8
+        else:
+            mg[0][sq] = (r - 1) * 3
+        eg[0][sq] = 0 if r in (0, 7) else (r - 1) * 12
+        mg[1][sq] = 20 - 8 * centre - (10 if rim == 3 else 0)
+        eg[1][sq] = 15 - 6 * centre
+        mg[2][sq] = 10 - 4 * centre - (5 if rim == 3 else 0)
+        eg[2][sq] = 8 - 3 * centre
+        mg[3][sq] = (20 if r == 6 else 0) + (5 if f in (3, 4) else 0)
+        eg[3][sq] = 15 if r == 6 else 0
+        mg[4][sq] = 5 - 2 * centre
+        eg[4][sq] = 10 - 4 * centre
+        mg[5][sq] = -25 * r + (15 if f <= 2 or f >= 6 else -10) - (20 if r >= 2 else 0)
+        eg[5][sq] = 20 - 10 * centre
+    return mg, eg
+
+
+_CLASSICAL_CACHE = {}
+
+
+def classical_cp(color, typ, valid, sq, stm):
+    """Side-to-move classical evaluation in cp (torch int64 -> float), identical to bt::evaluate (tapered material + PST, bishop pair).
+    color/typ/valid/sq: (B, 64); stm: (B,)."""
+    dev = color.device
+    if dev not in _CLASSICAL_CACHE:
+        mg, eg = _classical_tables()
+        _CLASSICAL_CACHE[dev] = (
+            torch.tensor([[_MG[t] + mg[t][s] for s in range(64)] for t in range(6)], device=dev),  # [type][square seen from white]
+            torch.tensor([[_EG[t] + eg[t][s] for s in range(64)] for t in range(6)], device=dev), torch.tensor(_PH, device=dev))
+    mgv, egv, ph = _CLASSICAL_CACHE[dev]
+    s = torch.where(color == 0, sq, sq ^ 56)  # mirror for Black
+    v = valid.long()
+    sign = (1 - 2 * color) * v  # +1 white, -1 black piece
+    mgs = (sign * mgv[typ, s]).sum(1)
+    egs = (sign * egv[typ, s]).sum(1)
+    phase = torch.clamp((ph[typ] * v).sum(1), max=24)
+    for c in (0, 1):  # bishop pair: +30 mg / +40 eg
+        pair = (((color == c) & (typ == 2)).long() * v).sum(1) >= 2
+        sg = 1 if c == 0 else -1
+        mgs = mgs + sg * 30 * pair.long()
+        egs = egs + sg * 40 * pair.long()
+    num = mgs * phase + egs * (24 - phase)
+    score = torch.div(num, 24, rounding_mode="trunc")  # C++ integer division truncates toward zero
+    return torch.where(stm == 0, score, -score).float()
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------ data
+def load_split(pack_dir, split, max_shards=0):
+    """All records of one split as a uint8 array (N, 32); shard order from the manifest (reproducible).
+    max_shards > 0 keeps only the first K shard files of the split (a hash-defined subset of positions, used for learning curves)."""
+    pack_dir = Path(pack_dir)
+    manifest = json.loads((pack_dir / "manifest.json").read_text())
+    if manifest.get("format") != "BTDATA1" or manifest.get("record_bytes") != 32:
+        raise ValueError("not a BTDATA1 pack")
+    parts = []
+    for f in [f for f in manifest["files"] if f["split"] == split][:max_shards or None]:
+        p = pack_dir / f["file"]
+        if sha256_file(p) != f["sha256"]:
+            raise ValueError(f"shard checksum mismatch: {f['file']}")
+        a = np.fromfile(p, dtype=np.uint8)
+        if a.size != 32 * f["rows"]:
+            raise ValueError(f"shard size mismatch: {f['file']}")
+        parts.append(a.reshape(-1, 32))
+    if not parts:
+        raise ValueError(f"pack has no '{split}' shards")
+    return np.concatenate(parts, axis=0)
+
+
+def decode(rec, arch=1, scheme=0, *, need_classical=True):
+    """rec: uint8 tensor (B, 32) -> dict of tensors. Pure torch, runs on any device.
+    Feature indices follow CONTRACT.md section 1; padding slots hold PAD (=768, a zero row). arch 2 (BT-A2) and arch 3 (BT-A3 mirror) use king-bucketed features
+    (pad = 6144); A3 additionally mirrors horizontally according to the perspective king. Scheme 1 selects output buckets by non-pawn material."""
+    B = rec.shape[0]
+    dev = rec.device
+    r = rec.long()
+    bits = ((r[:, :8].unsqueeze(-1) >> torch.arange(8, device=dev)) & 1).reshape(B, 64)  # occupancy, a1 = bit 0
+    nib = torch.stack([r[:, 8:24] & 15, r[:, 8:24] >> 4], dim=-1).reshape(B, 32)
+    idx = (torch.cumsum(bits, 1) - 1).clamp(min=0)
+    code = torch.gather(nib, 1, idx)
+    valid = bits == 1
+    color = code // 6
+    typ = code % 6
+    sq = torch.arange(64, device=dev).unsqueeze(0)
+    stm = r[:, 27]
+    score = r[:, 24] | (r[:, 25] << 8)
+    score = torch.where(score >= 32768, score - 65536, score)
+
+    def feats(persp):  # persp: (B,) 0 white / 1 black
+        rel = (color != persp.unsqueeze(1)).long()
+        osq = sq ^ (56 * persp.unsqueeze(1))
+        if arch == 1:
+            return torch.where(valid, rel * 384 + typ * 64 + osq, torch.full_like(code, PAD))
+        if arch not in (2, 3):
+            raise ValueError("unsupported NNUE feature architecture")
+        own_king = valid & (typ == 5) & (color == persp.unsqueeze(1))
+        ksq = (own_king.long() * sq).sum(1)                       # exactly one own king in every legal position
+        ko = ksq ^ (56 * persp)
+        if arch == 3:                                              # BT-A3: horizontal mirror around the perspective king
+            mirror = (ko & 7) >= 4
+            file = ko & 7
+            folded_file = torch.where(mirror, 7 - file, file)
+            bucket = ((ko >> 3) >> 1) * 2 + (folded_file >> 1)
+            osq = torch.where(mirror.unsqueeze(1), osq ^ 7, osq)
+        else:
+            bucket = ((ko >> 3) >> 1) * 2 + ((ko & 7) >> 2)       # BT-A2: rank pair x board half
+        f = bucket.unsqueeze(1) * 768 + rel * 384 + typ * 64 + osq
+        return torch.where(valid, f, torch.full_like(code, PAD_KB))
+
+    if scheme == 1:
+        npm = (torch.tensor(_NPM, device=dev)[typ] * valid.long()).sum(1)
+        out_bucket = (npm // 8).clamp(0, BUCKETS - 1)
+    else:
+        out_bucket = ((bits.sum(1) - 2) // 4).clamp(0, BUCKETS - 1)
+    d = {"f_stm": feats(stm), "f_nstm": feats(1 - stm), "bucket": out_bucket,
+         "score": score.float(), "wdl": R.points(r), "wdl_known": R.known(r), "pieces": bits.sum(1)}
+    if need_classical:   # only a residual (hybrid) net uses it
+        d["classical"] = classical_cp(color, typ, valid, sq.expand(B, 64), stm)
+    return d
+
+
+# ------------------------------------------------------------------ model
+class BTNet(torch.nn.Module):
+    def __init__(self, hidden, seed, qat=False, residual=False, arch=1, scheme=0):
+        super().__init__()
+        g = torch.Generator().manual_seed(seed)
+        self.hidden = hidden
+        self.arch, self.scheme = arch, scheme
+        nf = NUM_FEATURES_KB if arch in (2, 3) else NUM_FEATURES
+        self.nf = self.pad = nf
+        self.qat = qat
+        self.residual = residual  # prediction = classical evaluation + net (experiment H); the exported net is only the residual
+        w0 = torch.randn(nf + 1, hidden, generator=g) * 0.08
+        w0[nf] = 0
+        self.ft = torch.nn.EmbeddingBag(nf + 1, hidden, mode="sum", padding_idx=nf, _weight=w0)
+        self.b0 = torch.nn.Parameter(torch.zeros(hidden))
+        self.w1 = torch.nn.Parameter(torch.randn(BUCKETS, 2 * hidden, generator=g) * (0.5 / math.sqrt(hidden)))
+        self.b1 = torch.nn.Parameter(torch.zeros(BUCKETS))
+
+    def grid_params(self):
+        """(ft.weight, b0, w1, b1) on the export grids with straight-through gradients. The rounding decision is taken in float64
+        exactly like nnue_export.quantise (numpy rint on float64(weight) * scale, ties to even), so the grid used in training is the
+        grid that is exported."""
+        def fake_quant(x, scale):
+            k = torch.round(x.detach().double() * scale)
+            return x + (k.to(x.dtype) / scale - x).detach()
+
+        return (fake_quant(self.ft.weight, QA), fake_quant(self.b0, QA), fake_quant(self.w1, QB),
+                fake_quant(self.b1, QA * QA * QB))
+
+    def forward(self, f_stm, f_nstm, bucket, qat=None):
+        """qat=None: the net's own mode; True: weights on the export grids (what the integer engine computes, up to the final
+        truncation); False: plain float weights."""
+        if self.qat if qat is None else qat:
+            w0, bias0, w1, bias1 = self.grid_params()
+            a0 = torch.nn.functional.embedding_bag(f_stm, w0, None, mode="sum", padding_idx=self.pad)
+            b0 = torch.nn.functional.embedding_bag(f_nstm, w0, None, mode="sum", padding_idx=self.pad)
+            a = torch.clamp(a0 + bias0, 0, 1) ** 2
+            b = torch.clamp(b0 + bias0, 0, 1) ** 2
+            return (torch.cat([a, b], dim=1) * w1[bucket]).sum(1) + bias1[bucket]
+        a = torch.clamp(self.ft(f_stm) + self.b0, 0, 1) ** 2
+        b = torch.clamp(self.ft(f_nstm) + self.b0, 0, 1) ** 2
+        h = torch.cat([a, b], dim=1)
+        return (h * self.w1[bucket]).sum(1) + self.b1[bucket]  # "out"; centipawns = out * SCALE
+
+    @torch.no_grad()
+    def clip_(self):
+        self.ft.weight.clamp_(-CLIP, CLIP)
+        self.ft.weight[self.pad].zero_()
+        self.b0.clamp_(-CLIP, CLIP)
+        self.w1.clamp_(-CLIP, CLIP)
+
+
+def widen_to_kb(state):
+    """BT-A1 weights -> BT-A2 weights computing exactly the same function: every king bucket starts as a copy of the 768 A1 rows
+    (the pad row stays zero). Output weights and biases are unchanged (output-bucket scheme 0 is the same piece-count rule)."""
+    w = state["ft.weight"]
+    out = dict(state)
+    out["ft.weight"] = torch.cat([w[:NUM_FEATURES].repeat(KING_BUCKETS, 1), w[NUM_FEATURES:]], dim=0)
+    return out
+
+def widen_a3_state(state, target_hidden):
+    """Function-preserving H512 BT-A3 checkpoint widening.
+
+    Added feature rows and output weights start at zero, while added biases start
+    at 0.5. The extra SCReLU units therefore have a nonzero activation for every
+    position but contribute exactly zero to the output. New output weights receive
+    gradients immediately; after they move, added feature-row/bias gradients flow.
+    """
+    old_ft, old_b0, old_w1, old_b1 = (state[k] for k in ("ft.weight", "b0", "w1", "b1"))
+    old_h = old_b0.shape[0]
+    if old_h != 512 or target_hidden <= old_h or target_hidden > 1024 or target_hidden % 16:
+        raise ValueError("A3 widening requires H512 source and a wider H<=1024 multiple of 16")
+    if old_ft.shape != (NUM_FEATURES_KB + 1, old_h) or old_w1.shape != (BUCKETS, 2 * old_h):
+        raise ValueError("source checkpoint is not a BT-A3 H512 model")
+    ft = old_ft.new_zeros((NUM_FEATURES_KB + 1, target_hidden))
+    ft[:, :old_h] = old_ft
+    b0 = old_b0.new_zeros((target_hidden,))
+    b0[:old_h] = old_b0
+    if target_hidden > old_h:
+        b0[old_h:] = 0.5
+    w1 = old_w1.new_zeros((BUCKETS, 2 * target_hidden))
+    w1[:, :old_h] = old_w1[:, :old_h]
+    w1[:, target_hidden:target_hidden + old_h] = old_w1[:, old_h:]
+    return {"ft.weight": ft, "b0": b0, "w1": w1, "b1": old_b1.clone()}
+
+
+def targets(d, lam):
+    soft = torch.sigmoid(d["score"] / SCALE)
+    known = d["wdl_known"]
+    wdl = d["wdl"].float() / 2.0
+    return torch.where(known, lam * wdl + (1 - lam) * soft, soft)
+
+
+def predict(net, d):
+    """Network output in 'out' units (cp = out * SCALE); for a residual net the classical evaluation is added."""
+    out = net(d["f_stm"], d["f_nstm"], d["bucket"])
+    return out + d["classical"] / SCALE if getattr(net, "residual", False) else out
+
+
+def loss_of(net, d, lam):
+    return ((torch.sigmoid(predict(net, d)) - targets(d, lam)) ** 2).mean()
+
+
+@torch.no_grad()
+def evaluate_split(net, data, lam, device, batch=65536):
+    total, n = 0.0, 0
+    for s in range(0, data.shape[0], batch):
+        d = decode(data[s:s + batch].to(device), getattr(net, "arch", 1), getattr(net, "scheme", 0), need_classical=getattr(net, "residual", False))
+        total += loss_of(net, d, lam).item() * d["bucket"].shape[0]
+        n += d["bucket"].shape[0]
+    return total / max(n, 1)
+
+
+# ------------------------------------------------------------------ checkpoints
+def atomic_save(obj, path):
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix="ckpt-tmp-", suffix=".pt")
+    os.close(fd)
+    try:
+        torch.save(obj, tmp)
+        # Windows does not allow _commit/fsync on a read-only file handle.
+        # Keep the temporary checkpoint writable until the durability barrier.
+        with open(tmp, "r+b") as f:
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def lr_at(step, total, base, final_ratio):
+    c = 0.5 * (1 + math.cos(math.pi * min(step, total) / max(total, 1)))
+    return base * (final_ratio + (1 - final_ratio) * c)
+
+
+def train(args):
+    R.require(args.wdl_lambda)
+    if args.device.startswith("cuda") and not args.owner_approved_gpu:
+        raise SystemExit("refusing to use the GPU: GPU training needs the owner's explicit go-ahead (AGENTS.md). "
+                         "Pass --owner-approved-gpu only after that approval.")
+    device = torch.device(args.device)
+    if device.type == "cuda":
+        # Set before the first CUDA context / cuBLAS handle is created.
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.backends.cuda.matmul.allow_tf32 = False
+    if device.type == "cpu":
+        torch.set_num_threads(args.threads)
+    max_hidden = 1024 if args.arch == 3 else 512
+    if args.hidden < 16 or args.hidden > max_hidden or args.hidden % 16:
+        raise SystemExit(f"hidden size must be a multiple of 16 in 16..{max_hidden} for BT-A{args.arch}")
+    torch.use_deterministic_algorithms(True)
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    pack_manifest = sha256_file(Path(args.pack) / "manifest.json")
+    init_sha = sha256_file(args.init_checkpoint) if args.init_checkpoint else None
+    cfg = {"hidden": args.hidden, "seed": args.seed, "batch": args.batch, "epochs": args.epochs, "lr": args.lr,
+           "lr_final_ratio": args.lr_final_ratio, "weight_decay": args.weight_decay, "lambda": args.wdl_lambda,
+           "qat": args.qat,
+           **({"residual": True} if args.residual else {}),
+           **({"bucket_scheme": args.bucket_scheme} if args.arch in (2, 3) else {}),
+           **({"widen_init": True} if args.widen_init else {}),
+           **({"init_checkpoint_sha256": init_sha} if init_sha else {}),  # same key as Codex' warm-start trainer (PR #16)
+           "pack_manifest_sha256": pack_manifest, "train_shard_limit": args.train_shard_limit,
+           "arch": {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch], "device_type": device.type, "torch": str(torch.__version__)}
+    cfg_path = out / "config.json"
+    if cfg_path.exists():
+        if json.loads(cfg_path.read_text()) != cfg:
+            raise SystemExit("resume rejected: configuration, pack or torch version differs from this run directory")
+    else:
+        cfg_path.write_text(json.dumps(cfg, sort_keys=True, indent=1))
+    train_data = torch.from_numpy(load_split(args.pack, "train", args.train_shard_limit))
+    val_data = torch.from_numpy(load_split(args.pack, "validation"))
+    if device.type != "cpu":
+        train_data, val_data = train_data.to(device), val_data.to(device)
+    n = train_data.shape[0]
+    steps_per_epoch = n // args.batch
+    if steps_per_epoch < 1:
+        raise SystemExit(f"training split ({n} rows) is smaller than one batch ({args.batch})")
+    total_steps = steps_per_epoch * args.epochs
+
+    torch.manual_seed(args.seed)
+    if args.arch == 1 and args.bucket_scheme != 0:
+        raise SystemExit("bucket scheme 1 needs --arch 2 or --arch 3")
+    if args.widen_init and (args.arch != 3 or not args.init_checkpoint):
+        raise SystemExit("--widen-init requires an A3 --init-checkpoint")
+    net = BTNet(args.hidden, args.seed, qat=args.qat, residual=args.residual, arch=args.arch, scheme=args.bucket_scheme).to(device)
+    opt = torch.optim.AdamW([net.ft.weight, net.b0, net.w1, net.b1], lr=args.lr, weight_decay=args.weight_decay)
+    step = 0
+    ck = out / "checkpoint.pt"
+    if ck.exists():
+        state = torch.load(ck, map_location=device, weights_only=True)
+        net.load_state_dict(state["model"])
+        opt.load_state_dict(state["optimizer"])
+        step = state["step"]
+        print(f"resumed at step {step}/{total_steps}", flush=True)
+    elif args.init_checkpoint:
+        # Warm start (N3 from N2): weights only, fresh optimizer and schedule. Same checks as Codex' implementation.
+        init_state = torch.load(args.init_checkpoint, map_location=device, weights_only=True)
+        init_cfg = init_state.get("config", {})
+        want = {1: "BT-A1", 2: "BT-A2", 3: "BT-A3"}[args.arch]
+        source_arch = init_cfg.get("arch")
+        ok_arch = source_arch == want or (want == "BT-A2" and source_arch == "BT-A1" and args.bucket_scheme == 0)
+        can_widen = (args.widen_init and want == "BT-A3" and source_arch == "BT-A3" and
+                     init_cfg.get("hidden") == 512 and args.hidden > 512)
+        same_width = init_cfg.get("hidden") == args.hidden
+        same_scheme = args.arch == 1 or init_cfg.get("bucket_scheme", 0) == args.bucket_scheme
+        if (not ok_arch or not (same_width or can_widen) or not same_scheme or init_cfg.get("qat") != args.qat
+                or bool(init_cfg.get("residual")) != bool(args.residual)):
+            raise SystemExit("initial checkpoint rejected: arch, width, QAT or residual mode differs")
+        if "model" not in init_state or "ft.weight" not in init_state["model"]:
+            raise SystemExit("initial checkpoint rejected: missing model weights")
+        model_state = init_state["model"]
+        if want == "BT-A2" and source_arch == "BT-A1":
+            model_state = widen_to_kb(model_state)
+        elif can_widen:
+            model_state = widen_a3_state(model_state, args.hidden)
+        net.load_state_dict(model_state, strict=True)
+        print(f"initialized model from checkpoint sha256={init_sha}", flush=True)
+    metrics = out / "metrics.jsonl"
+
+    def log(rec):
+        with open(metrics, "a") as f:
+            f.write(json.dumps(rec, sort_keys=True) + "\n")
+
+    def save():
+        atomic_save({"model": net.state_dict(), "optimizer": opt.state_dict(), "step": step, "config": cfg}, ck)
+
+    best_val = math.inf
+    if args.save_best and (out / "best.pt").exists():
+        best_val = torch.load(out / "best.pt", map_location="cpu", weights_only=True)["val_loss"]
+    t0 = time.time()
+    perm_epoch = -1
+    from n7_overfit import OverfitMonitor   # warnings always; early stop and LR reduction only if asked for
+    overfit = OverfitMonitor(patience=args.early_stop_patience, warn=args.overfit_warn, min_delta=args.min_delta, lr_patience=args.lr_plateau_patience)
+    if metrics.exists():
+        for line in metrics.read_text().splitlines():
+            rec_ = json.loads(line)
+            if "val_loss" in rec_ and rec_["step"] <= step: overfit.update(rec_["epoch"], rec_["val_loss"])
+    stopped_early = bool(args.early_stop_patience and overfit.stale >= args.early_stop_patience)
+    while step < total_steps and not stopped_early:
+        epoch, k = divmod(step, steps_per_epoch)
+        if epoch != perm_epoch:   # same permutation as before, computed once per epoch instead of once per step
+            g = torch.Generator().manual_seed(args.seed * 1000003 + epoch)
+            perm, perm_epoch = torch.randperm(n, generator=g).to(train_data.device), epoch
+        batch_idx = perm[k * args.batch:(k + 1) * args.batch]
+        d = decode(train_data[batch_idx].to(device), args.arch, args.bucket_scheme, need_classical=args.residual)
+        for grp in opt.param_groups:
+            grp["lr"] = overfit.lr_scale * lr_at(step, total_steps, args.lr, args.lr_final_ratio)
+        opt.zero_grad(set_to_none=True)
+        loss = loss_of(net, d, args.wdl_lambda)
+        loss.backward()
+        opt.step()
+        net.clip_()
+        step += 1
+        if step % args.log_every == 0:
+            log({"step": step, "epoch": epoch, "train_loss": loss.item(), "lr": opt.param_groups[0]["lr"],
+                 "elapsed_s": round(time.time() - t0, 1)})
+        if step % steps_per_epoch == 0:
+            vl = evaluate_split(net, val_data, args.wdl_lambda, device)
+            log({"step": step, "epoch": epoch + 1, "val_loss": vl})
+            print(f"epoch {epoch + 1}/{args.epochs}: val_loss {vl:.6f} (step {step}, {time.time() - t0:.0f} s)", flush=True)
+            save()
+            if args.save_every_epoch:   # weights per epoch for the widening gates (does not change the training)
+                atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg}, out / f"epoch-{epoch + 1:02d}.pt")
+            if args.save_best and vl < best_val:
+                best_val = vl
+                atomic_save({"model": net.state_dict(), "step": step, "val_loss": vl, "config": cfg}, out / "best.pt")
+            verdict = overfit.update(epoch + 1, vl)
+            log({"step": step, "overfit": verdict})
+            for message in verdict["messages"]: print(message, flush=True)
+            if verdict["stop"]:
+                break
+        elif args.checkpoint_every and step % args.checkpoint_every == 0:
+            save()
+        if args.stop_after_steps and step >= args.stop_after_steps:
+            save()
+            print(f"stopped at step {step} on request (resume with the same command)", flush=True)
+            return
+    save()
+    print("training finished", flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--pack", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path, help="run directory (config.json, checkpoint.pt, metrics.jsonl); rerun to resume")
+    p.add_argument("--hidden", type=int, default=128)
+    p.add_argument("--epochs", type=int, default=10)
+    p.add_argument("--batch", type=int, default=16384)
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--lr-final-ratio", type=float, default=0.01)
+    p.add_argument("--weight-decay", type=float, default=0.0)
+    p.add_argument("--save-best", action="store_true", help="also keep best.pt = the epoch with the lowest validation loss (model selection on validation)")
+    p.add_argument("--residual", action="store_true",
+                   help="experiment H: train the net on label - classical evaluation (the engine adds the classical evaluation: EvalMode=hybrid)")
+    p.add_argument("--arch", type=int, choices=(1, 2, 3), default=1, help="1 = BT-A1, 2 = BT-A2 king buckets, 3 = BT-A3 mirrored king buckets")
+    p.add_argument("--bucket-scheme", type=int, choices=(0, 1), default=0, help="output buckets: 0 piece count, 1 non-pawn material (needs --arch 2 or 3)")
+    p.add_argument("--init-checkpoint", type=Path, help="warm-start model weights from a compatible checkpoint (optimizer and schedule start fresh)")
+    p.add_argument("--widen-init", action="store_true", help="function-preserving A3 H512 -> wider H initialization; added output weights start at zero")
+    p.add_argument("--save-every-epoch", action="store_true", help="keep epoch-XX.pt (model, step, val_loss)")
+    p.add_argument("--early-stop-patience", type=int, default=0, help="0 = never")
+    p.add_argument("--overfit-warn", type=int, default=3)
+    p.add_argument("--min-delta", type=float, default=0.001)
+    p.add_argument("--lr-plateau-patience", type=int, default=0, help="0 = off")
+    p.add_argument("--qat", action="store_true", help="train with the exporter's QA/QB fake-quantisation grids")
+    p.add_argument("--wdl-lambda", type=float, default=0.0, help="weight of the game result in the target (unknown results use 0)")
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--device", default="cpu")
+    p.add_argument("--owner-approved-gpu", action="store_true", help="only after the owner's explicit go-ahead")
+    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--log-every", type=int, default=50)
+    p.add_argument("--checkpoint-every", type=int, default=0, help="steps between mid-epoch checkpoints (0 = per epoch only)")
+    p.add_argument("--train-shard-limit", type=int, default=0, help="use only the first K training shards (learning-curve runs); 0 = all")
+    p.add_argument("--stop-after-steps", type=int, default=0, help="testing: stop (with checkpoint) after this global step")
+    train(p.parse_args())
+
+
+if __name__ == "__main__":
+    main()
+

@@ -27,6 +27,7 @@ using namespace bt;
 struct Rec { U64 occ; std::uint8_t nib[16]; std::int16_t score; std::uint8_t wdl, stm; std::uint32_t game; };
 #pragma pack(pop)
 static_assert(sizeof(Rec) == 32);
+constexpr std::uint8_t UNKNOWN = 255;  // wdl byte: 0 loss, 1 real draw, 2 win for the side to move; 16 17 18 the same but adjudicated; 255 no game result. Independent of score == 0
 using Rng = std::mt19937_64;
 static Rec pack(const Position& p, int score, std::uint32_t game) {
   Rec r{};
@@ -174,7 +175,7 @@ static int decided_main(std::shared_ptr<const nnue::Network> net, const std::uno
         c += std::abs(r.score) > 3000;
         const Rec y = pack(p, std::clamp(r.score, -3000, 3000), 0xC0000000u + std::uint32_t(rng() & 0x0FFFFFFF));
         if (excluded.count(key25(y))) { ++b; continue; }
-        res.push_back(y); res.back().wdl = r.score > 0 ? 2 : 0;
+        res.push_back(y); res.back().wdl = UNKNOWN;  // never played: the sign of the score is not a game result
       }
       if (res.size() < 2000) continue;
       std::lock_guard lk(mx);
@@ -240,6 +241,7 @@ int main(int argc, char** argv) {
   const std::uint64_t soft = std::getenv("GEN_SOFT") ? std::strtoull(std::getenv("GEN_SOFT"), nullptr, 10) : 0;  // finish the iteration: soft limit, hard limit = nodes
   const bool skip_stale = std::getenv("GEN_SKIP_STALE") != nullptr;  // leave out positions whose search was cut while its result was changing
   std::atomic<std::uint64_t> searched{0}, stale{0};
+  std::atomic<std::uint64_t> unfinished{0};
   std::uint64_t written = 0, blocked = 0, dup = 0, games = 0, wdl[3] = {0, 0, 0}, last = 0, per[5] = {0, 0, 0, 0, 0};
   std::vector<std::atomic<U64>> seen(study ? 1 : std::size_t(1) << 26);  // 2^32 bits; a chance collision costs at most about 1 % of the positions
   std::atomic<std::uint32_t> next{0};
@@ -297,7 +299,7 @@ int main(int argc, char** argv) {
               const U64 h = std::hash<std::string>{}(k), bit = U64(1) << (h >> 32 & 63);
               if (excluded.count(k)) ++skip;
               else if (seen[h & (seen.size() - 1)].fetch_or(bit) & bit) ++twice;
-              else { inner.push_back(x); inner.back().wdl = 1; }
+              else { inner.push_back(x); inner.back().wdl = UNKNOWN; }
             }
           }
         }
@@ -335,7 +337,11 @@ int main(int argc, char** argv) {
         hist.push_back(p.key()); Undo u; p.make(r.best, u);
       }
       if (!ok) continue;
-      for (Rec& r : rec) r.wdl = std::uint8_t(r.stm == 0 ? result : 2 - result);
+      // No result: games cut by us or by the length limit; and no game of type w at all, because only a special part of them ends before the cut.
+      const std::uint8_t adj = std::strncmp(why, "adjudicated", 11) ? 0 : 16;  // decided by our own evaluation, not by the rules
+      const bool none = type == 3 || !std::strcmp(why, "length") || !std::strcmp(why, "cut");
+      unfinished += none;
+      for (Rec& r : rec) r.wdl = none ? UNKNOWN : std::uint8_t(adj + (r.stm == 0 ? result : 2 - result));
       std::lock_guard lk(mx);
       if (study) std::fputs(lines.c_str(), log);
       else {
@@ -347,14 +353,14 @@ int main(int argc, char** argv) {
           std::fputc('\n', log);
         }
       }
-      written += rec.size() + inner.size(); per[type] += rec.size(); per[4] += inner.size(); blocked += skip; dup += twice; ++games; ++wdl[result];
+      written += rec.size() + inner.size(); per[type] += rec.size(); per[4] += inner.size(); blocked += skip; dup += twice; ++games; if (!none) ++wdl[result];
       if (written - last >= 500000) {
         last = written;
         for (auto& o : out) for (auto* f : o) if (f) std::fflush(f);
         std::fflush(log);
         const double h = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / 3600;
-        std::printf("%.1f M positions (r %.1f s %.1f e %.1f w %.1f t %.1f), %llu games (white %llu draw %llu black %llu), %llu excluded, %llu duplicates, %.2f M/h\n", double(written) / 1e6, double(per[0]) / 1e6,
-                    double(per[1]) / 1e6, double(per[2]) / 1e6, double(per[3]) / 1e6, double(per[4]) / 1e6, (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)blocked,
+        std::printf("%.1f M positions (r %.1f s %.1f e %.1f w %.1f t %.1f), %llu games (white %llu draw %llu black %llu no result %llu), %llu excluded, %llu duplicates, %.2f M/h\n", double(written) / 1e6, double(per[0]) / 1e6,
+                    double(per[1]) / 1e6, double(per[2]) / 1e6, double(per[3]) / 1e6, double(per[4]) / 1e6, (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)unfinished.load(), (unsigned long long)blocked,
                     (unsigned long long)dup, double(written) / 1e6 / h);
         std::fflush(stdout);
       }
@@ -366,6 +372,6 @@ int main(int argc, char** argv) {
   for (auto& o : out) for (auto* f : o) if (f) std::fclose(f);
   std::fclose(log);
   std::printf("searches cut while changing: %llu of %llu\n", (unsigned long long)stale.load(), (unsigned long long)searched.load());
-  std::printf("finished: %llu positions (r %llu s %llu e %llu w %llu t %llu), %llu games (white %llu draw %llu black %llu), %llu excluded, %llu duplicates\n", (unsigned long long)written, (unsigned long long)per[0],
-              (unsigned long long)per[1], (unsigned long long)per[2], (unsigned long long)per[3], (unsigned long long)per[4], (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)blocked, (unsigned long long)dup);
+  std::printf("finished: %llu positions (r %llu s %llu e %llu w %llu t %llu), %llu games (white %llu draw %llu black %llu no result %llu), %llu excluded, %llu duplicates\n", (unsigned long long)written, (unsigned long long)per[0],
+              (unsigned long long)per[1], (unsigned long long)per[2], (unsigned long long)per[3], (unsigned long long)per[4], (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)unfinished.load(), (unsigned long long)blocked, (unsigned long long)dup);
 }

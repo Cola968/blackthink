@@ -143,14 +143,6 @@
    ]
   },
   {
-   "name": "ctl768-res15",
-   "kind": "ctl768",
-   "args": [
-    "--lam",
-    "0.15"
-   ]
-  },
-  {
    "name": "w1536-seed2",
    "kind": "w1536",
    "args": [

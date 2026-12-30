@@ -69,7 +69,7 @@ def decode(r):
 
 
 def loss_of(net, r, lam, pw=2.0):
-    *x, sc, wdl = decode(r); t = torch.sigmoid(sc / A.SCALE) * (1 - lam) + wdl * lam; return (torch.sigmoid(net(*x)) - t).abs().pow(pw).mean()
+    *x, sc, wdl = decode(r); t = A.mix(sc, wdl, lam); return (torch.sigmoid(net(*x)) - t).abs().pow(pw).mean()
 
 
 def export(net, path):

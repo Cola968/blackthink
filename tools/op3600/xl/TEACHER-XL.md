@@ -24,3 +24,17 @@ A static label is expected to be worse per row than a search label; the open que
 
 ## Stage 3: transfer
 Same playing net, same positions, steps, seeds: (a) search labels, (b) teacher labels, (c) mix, (d) mix plus many extra positions labelled only by the teacher. Then games against G3 with unused openings, then external engines.
+
+## The eight designs in numbers (counted 31.12., not measured; `cost.py`, 4,096 real positions, mean 19.1 men and 24.9 attacks)
+| design | weights | weights in memory | with gradient, optimiser, average | video memory for a training step, expected | operations per position | against control |
+|---|---|---|---|---|---|---|
+| ctl768 | 7.19 M | 27 MB | 137 MB | 2.4 GB | 138 k | 1.0 |
+| w1024 | 8.99 M | 34 MB | 171 MB | 2.5 GB | 181 k | 1.3 |
+| w1536 | 12.59 M | 48 MB | 240 MB | 2.7 GB | 266 k | 1.9 |
+| w2048 | 16.20 M | 62 MB | 309 MB | 2.6 GB (2 parts) | 351 k | 2.5 |
+| deep768 | 7.69 M | 29 MB | 147 MB | 2.5 GB | 646 k | 4.7 |
+| atk768 | 19.57 M | 75 MB | 373 MB | 2.5 GB (2 parts) | 205 k | 1.5 |
+| graph | 1.73 M | 7 MB | 33 MB | 7 GB (4 parts) | 25,100 k | 182 |
+| tform | 1.25 M | 5 MB | 24 MB | 7 GB (4 parts) | 34,200 k | 248 |
+Video memory = rows (1.9 GB incl. order) + weights + values kept for the backward step (counted on the CPU in 32 bit). Real numbers come from the 200-step probes. Operations = multiply-adds and row additions for a full evaluation without the shortcuts of the playing engine.
+The pilot with 15 % game results is parked until the result lock is lifted (`WDL-AUDIT.md`).

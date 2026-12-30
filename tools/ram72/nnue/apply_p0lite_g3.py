@@ -20,7 +20,7 @@ def patch(root):
 '''constexpr int PL_ROWS=84,PL_ACTIVE=10,PL_SCALE=127*64,PL_L1=16;
 constexpr std::size_t PL_BYTES=std::size_t(BUCKETS)*PL_ROWS*PL_L1*2;
 constexpr std::size_t MAX_FILE_BYTES = HEADER_BYTES + payload_bytes(MAX_HIDDEN, NUM_FEATURES_KB)+PL_BYTES;
-static_assert(std::int64_t(MAX_HIDDEN)*127*64+PL_ACTIVE*PL_SCALE<2147483647LL);''')
+static_assert(std::int64_t(MAX_HIDDEN)*127*128+PL_ACTIVE*PL_SCALE<2147483647LL);''')
     h=one(h,'struct Network {','struct Network {\n  AlignedPtr<std::int16_t> pl; // BTPL: 8x84x16, units 1/8128 of L1')
     h=one(h,'struct FeatureDelta {','int pl_features(U64 white,U64 black,int persp,int* ids);\n\nstruct FeatureDelta {')
     h=one(h,'int evaluate(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket);',

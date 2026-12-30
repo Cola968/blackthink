@@ -58,7 +58,7 @@ struct SearchResult {
   X(MalusMul, 217, 40, 600) X(MalusSub, 36, 0, 600) X(MalusMax, 1458, 400, 5000)                                   \
   X(EvalHist, 5, 0, 30) X(CorrPawn, 12, 0, 40) X(CorrNonPawn, 10, 0, 40) X(CorrMinor, 8, 0, 40) X(CorrCont, 10, 0, 40) \
   X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
-  X(ClaimDraw, 0, 0, 1) X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
+  X(ClaimDraw, 0, 0, 2) X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
   X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)
 
 struct SearchParams {

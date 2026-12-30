@@ -44,7 +44,7 @@ int main(){
  test("k2r4/8/8/8/3Q4/8/8/4K3 w - - 0 1");
  test("k7/6b1/8/4P3/3Q4/8/8/4K3 w - - 0 1");
  test("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1","e1g1");
- test("4k3/8/8/3pP3/8/8/3q4/4K3 w - d6 0 1"); // geometry only: may be checked, no EP asserted
+ test("q3k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1","e5d6");
  test("4k3/P7/8/8/8/8/8/4K3 w - - 0 1","a7a8q");
  Position p;check(p.set_fen("k2r4/8/8/3P4/3Q4/8/8/4K3 w - - 0 1"),"FEN");check(xrq_ids(xrq_counts(p),p.side)[0]==1,"one queen-side blocker");
  check(p.set_fen("k2r4/8/8/3p4/3Q4/8/8/4K3 w - - 0 1"),"FEN");check(xrq_ids(xrq_counts(p),p.side)[1]==10,"one slider-side blocker");

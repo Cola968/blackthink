@@ -1,3 +1,4 @@
+#include "xrq_lite.hpp"
 #include "evaluator.hpp"
 #include <atomic>
 #include <cstring>
@@ -145,7 +146,10 @@ int Evaluator::evaluate(const Position& pos) {
   compute(pos, 1);
   if (g_verify.load(std::memory_order_relaxed) && !top_matches_refresh(pos)) ++g_mismatches;
   const int stm = pos.side;
-  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme));
+  research::XrqIds xrq_ids{};
+  if (net_->deep && net_->deep->xrq_active) xrq_ids = research::xrq_ids(research::xrq_counts(pos), Color(stm));
+  const int v = nnue::evaluate(*net_, acc_ptr(top_, stm), acc_ptr(top_, stm ^ 1), nnue::output_bucket(pos, net_->bucket_scheme),
+                               net_->deep && net_->deep->xrq_active ? xrq_ids.data() : nullptr);
   // |nnue| <= EVAL_LIMIT (20000) and |classical| < 5000, far below the mate bound (31872): the sum can never look like a mate score.
   return hybrid_ ? v + bt::evaluate(pos) : v;
 }

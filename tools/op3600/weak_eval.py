@@ -3,7 +3,10 @@ kind: plain | att (width taken from the file) | pk (compact, pawns only) | attpk
 import glob,sys,numpy as np,torch,os
 os.environ.update(THR='1'); a=sys.argv[1:]; opt=lambda k,d:a.pop(a.index(k)+1) if k in a else d
 n=int(opt('--n','40000')); dev=opt('--dev','cuda'); a=[x for x in a if x not in('--n','--dev')]
-import train_a4 as A,train_thr as T,train_pk as P; dec=P._dec
+import importlib.util,train_a4 as A,train_thr as T
+def _pk(att):   # base class of the pawn net depends on PKATT at import
+    os.environ['PKATT']=att; q=importlib.util.spec_from_file_location('train_pk'+att,'train_pk.py'); m=importlib.util.module_from_spec(q); q.loader.exec_module(m); return m
+P0,P1=_pk('0'),_pk('1'); dec=P0._dec
 torch.set_num_threads(2); torch.set_grad_enabled(False)
 R=[]
 for v in sorted(glob.glob('pack-g3/v*.btd')): r=np.memmap(v,np.uint8,'r').reshape(-1,32); R.append(np.array(r[::max(1,len(r)//n)][:n]))
@@ -20,6 +23,7 @@ K={'all':np.ones(len(B),bool),'opening/early middle (>46)':npm>46,'middle 27-46'
    'early middle + opposite wings':(npm>46)&((kw<4)!=(kb<4)),'early middle + blocked 2+':(npm>46)&(lock>1)}
 def evals(kind,ck):
     c=torch.load(ck,map_location=dev,weights_only=True); m=c['model']; T.TW=m['thr'].shape[1] if 'thr' in m else 0
+    P=P1 if 'thr' in m else P0
     if 'p3' in m: P.H1,P.H2=m['p2'].shape; P.PW=m['p3'].shape[1] if m['p3'].shape[1]<c['hidden'] else 0; P.KINGS=kind.endswith('K')
     P.ATT='thr' in m and 'p3' in m; N=(P.Net if 'p3' in m else T.Net if 'thr' in m else A.Net)(c['hidden']).to(dev); N.load_state_dict(m); o=[]; de=T.decode if 'thr' in m else dec
     for j in range(0,len(R),16384):

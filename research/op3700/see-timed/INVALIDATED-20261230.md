@@ -1,0 +1,10 @@
+# SEE time experiment: invalidated, 30 December 2026
+
+RESEARCH_ONLY. No adoption, no official Elo. Frozen G3-E04 network and corrected SEE vs same-build baseline, 400 planned paired 5+0.05 games. Actual exclusive cloud run launched 15:02:21Z. Preregistered watchdog stopped 15:18:24.872975Z with STEAL_SUSTAINED (119 resource samples; excessive steal on successive monitoring intervals). Six workers returned 143; no surviving or unknown groups. No score, estimate, or continuation of this invalid experiment. Fixed-node earlier comparison remains +5.21 Elo-equivalent, 95% CI [-29.60,+41.89], 62W/79D/59L (200 games); this does not prove a benefit. The SEE correctness fix independently removed 11 discrepancies in 20,002 candidate moves.
+
+## Immutable records
+- Watchdog receipt: actual monitor SHA 3fc6415e7bc831e0cac5bbbb054452a8bb5b5416b3c9963b8f5d8cba6dca861a; runner receipt SHA c1354373b0334eb953415e16541a978264de0452161a99be330b984f3b34cd71.
+- Frozen source-game and path pins: 355b8f6c7770524956f6f6fbd341cbaae81ee3361d8526a68459c014f9f83844, 0410ce3c698e68b4be43a037fcca0e4157926e11e1392ae728f3eb04c0a0170d.
+- Independent bound audit timed out at 600s (return124); exact before/after raw ledger hashes matched, no output keys; independent gate explicitly WATCHDOG_OR_AUDIT_INVALID, primary_valid=false. Original six raw journals independently verified before/after; gzip copies decompressed byte-for-byte to original SHA256. Private owner archive retained. Parallel lane-by-lane salvage uses frozen V3 salvage code; no score. Its recovered keys will be appended to known-scope exclusions prior to final G4 handoff. Unobserved interruption paths remain unknown.
+
+Owner instruction 16:40 CET: use cloud fixed-node and independent tactical/positional screening; final time matches of successful candidates are to be coordinated through Opus on local hardware, without Ram using the PC. No retry of this invalidated cohort. Strict €0, own labels, separate private research only, no main/champion.

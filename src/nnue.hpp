@@ -55,6 +55,8 @@ template <class T> AlignedPtr<T> aligned_array(std::size_t n);  // 64-byte align
 constexpr int A4_L1 = 16, A4_L2 = 32;
 struct Deep {
   AlignedPtr<std::int8_t> w1;  // [bucket][H / 4][16][4]
+  AlignedPtr<float> kz;  // BTK1: [8][36][16], late L1 additive auxiliary weights
+  bool kz_active = false;  // skip all-zero auxiliary rows, exactly the BTN4 path
   AlignedPtr<float> b1, w2, b2, w3, b3;  // [bucket][16], [bucket][32 inputs][32], [bucket][32], [bucket][32], [bucket]
 };
 
@@ -109,7 +111,7 @@ void set_simd_enabled(bool on);   // tests/benchmarks; default: enabled when sup
 bool simd_enabled();
 void refresh(const Network&, std::int16_t* acc, const int* features, int n);
 void update(const Network&, std::int16_t* child, const std::int16_t* parent, const FeatureDelta&);
-int evaluate(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket);
+int evaluate(const Network&, const std::int16_t* stm_acc, const std::int16_t* nstm_acc, int bucket, const int* kz_ids = nullptr);
 
 // Serialises a network (used by tests and by the C++ side of the format cross-check).
 std::vector<std::uint8_t> serialise(const Network&);

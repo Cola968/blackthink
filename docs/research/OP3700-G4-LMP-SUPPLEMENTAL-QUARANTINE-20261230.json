@@ -1,0 +1,555 @@
+{
+  "combined_lmp_excluded": 0,
+  "combined_prior": 4540867,
+  "combined_remaining": 4540867,
+  "delta_count": 2965,
+  "delta_sha": "f7bab8c044f0db2ef9ec19fb9e627599788d737fa2cf1005efb9b8a8a70db596",
+  "mask_legend": {
+    "1": "prior smoke digest",
+    "2": "prior whole GID",
+    "4": "generated smoke digest",
+    "8": "prior H40/pawn digest",
+    "16": "prior whole128 GIDs",
+    "32": "new LMP delta"
+  },
+  "matched_H40_OLD": {
+    "cells": {
+      "train|hard|10000": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 29324,
+        "remaining_pairs": 29324
+      },
+      "train|hard|20000": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 28982,
+        "remaining_pairs": 28982
+      },
+      "train|random|10000": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 7385,
+        "remaining_pairs": 7385
+      },
+      "train|random|20000": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 7229,
+        "remaining_pairs": 7229
+      }
+    },
+    "each_arm_same_exclusions": true,
+    "files": {
+      "seg1-b01-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 2006,
+        "remaining_pairs": 2006
+      },
+      "seg1-b01-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1835,
+        "remaining_pairs": 1835
+      },
+      "seg1-b01-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 483,
+        "remaining_pairs": 483
+      },
+      "seg1-b01-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 483,
+        "remaining_pairs": 483
+      },
+      "seg1-b02-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1890,
+        "remaining_pairs": 1890
+      },
+      "seg1-b02-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1998,
+        "remaining_pairs": 1998
+      },
+      "seg1-b02-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 491,
+        "remaining_pairs": 491
+      },
+      "seg1-b02-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 468,
+        "remaining_pairs": 468
+      },
+      "seg1-b03-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1958,
+        "remaining_pairs": 1958
+      },
+      "seg1-b03-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1933,
+        "remaining_pairs": 1933
+      },
+      "seg1-b03-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 481,
+        "remaining_pairs": 481
+      },
+      "seg1-b03-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 495,
+        "remaining_pairs": 495
+      },
+      "seg1-b04-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1964,
+        "remaining_pairs": 1964
+      },
+      "seg1-b04-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1923,
+        "remaining_pairs": 1923
+      },
+      "seg1-b04-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 512,
+        "remaining_pairs": 512
+      },
+      "seg1-b04-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 457,
+        "remaining_pairs": 457
+      },
+      "seg1-b05-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1886,
+        "remaining_pairs": 1886
+      },
+      "seg1-b05-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 2013,
+        "remaining_pairs": 2013
+      },
+      "seg1-b05-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 457,
+        "remaining_pairs": 457
+      },
+      "seg1-b05-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 508,
+        "remaining_pairs": 508
+      },
+      "seg2-b01-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1938,
+        "remaining_pairs": 1938
+      },
+      "seg2-b01-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1858,
+        "remaining_pairs": 1858
+      },
+      "seg2-b01-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 465,
+        "remaining_pairs": 465
+      },
+      "seg2-b01-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 505,
+        "remaining_pairs": 505
+      },
+      "seg2-b02-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 2006,
+        "remaining_pairs": 2006
+      },
+      "seg2-b02-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1864,
+        "remaining_pairs": 1864
+      },
+      "seg2-b02-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 502,
+        "remaining_pairs": 502
+      },
+      "seg2-b02-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 475,
+        "remaining_pairs": 475
+      },
+      "seg2-b03-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1952,
+        "remaining_pairs": 1952
+      },
+      "seg2-b03-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1960,
+        "remaining_pairs": 1960
+      },
+      "seg2-b03-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 520,
+        "remaining_pairs": 520
+      },
+      "seg2-b03-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 456,
+        "remaining_pairs": 456
+      },
+      "seg2-b04-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1942,
+        "remaining_pairs": 1942
+      },
+      "seg2-b04-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1962,
+        "remaining_pairs": 1962
+      },
+      "seg2-b04-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 502,
+        "remaining_pairs": 502
+      },
+      "seg2-b04-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 479,
+        "remaining_pairs": 479
+      },
+      "seg2-b05-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1941,
+        "remaining_pairs": 1941
+      },
+      "seg2-b05-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1962,
+        "remaining_pairs": 1962
+      },
+      "seg2-b05-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 482,
+        "remaining_pairs": 482
+      },
+      "seg2-b05-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 499,
+        "remaining_pairs": 499
+      },
+      "seg2-b06-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1963,
+        "remaining_pairs": 1963
+      },
+      "seg2-b06-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1936,
+        "remaining_pairs": 1936
+      },
+      "seg2-b06-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 494,
+        "remaining_pairs": 494
+      },
+      "seg2-b06-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 481,
+        "remaining_pairs": 481
+      },
+      "seg2-b07-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 2004,
+        "remaining_pairs": 2004
+      },
+      "seg2-b07-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1906,
+        "remaining_pairs": 1906
+      },
+      "seg2-b07-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 485,
+        "remaining_pairs": 485
+      },
+      "seg2-b07-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 485,
+        "remaining_pairs": 485
+      },
+      "seg2-b08-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1977,
+        "remaining_pairs": 1977
+      },
+      "seg2-b08-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1922,
+        "remaining_pairs": 1922
+      },
+      "seg2-b08-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 495,
+        "remaining_pairs": 495
+      },
+      "seg2-b08-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 485,
+        "remaining_pairs": 485
+      },
+      "seg2-b09-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1946,
+        "remaining_pairs": 1946
+      },
+      "seg2-b09-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1962,
+        "remaining_pairs": 1962
+      },
+      "seg2-b09-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 508,
+        "remaining_pairs": 508
+      },
+      "seg2-b09-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 476,
+        "remaining_pairs": 476
+      },
+      "seg2-b10-H40-hard-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1951,
+        "remaining_pairs": 1951
+      },
+      "seg2-b10-H40-hard-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 1948,
+        "remaining_pairs": 1948
+      },
+      "seg2-b10-H40-random-source-n10000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 508,
+        "remaining_pairs": 508
+      },
+      "seg2-b10-H40-random-source-n20000-mid.btd": {
+        "lmp_excluded_pairs": 0,
+        "prior_pairs": 477,
+        "remaining_pairs": 477
+      }
+    },
+    "lmp_excluded_pairs": 0,
+    "prior_pairs": 72920,
+    "remaining_pairs": 72920
+  },
+  "merged_count": 28941506,
+  "merged_sha": "9f560590709054f6eeadca338995bfd8255dbf483f77f68c854e731674a461b7",
+  "new_whole_source_gids": 0,
+  "old_union_count": 28938541,
+  "old_union_sha": "dbfaac272166416d1b9ba2381bc286dbfc932f0edb4b8efe00d81b9c3a52623f",
+  "source_digest_count": 4739,
+  "source_keys": 4739,
+  "source_sha": "04660d172e8e5d51b18dd531253350e306fc314d0291315ae8747851bdc7967a",
+  "status": "LMP_ADDITIONAL_KNOWN_SCOPE_QUARANTINE_ONLY_NO_TRAINING",
+  "v1_v2": {
+    "v1": {
+      "additional_lmp_excluded": 0,
+      "cells": {
+        "ram-g4-v1-20261230-QUARANTINE-train-n10000-end.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 869813,
+            "1": 3,
+            "8": 84
+          },
+          "final_remaining": 869813,
+          "prior_remaining": 869813
+        },
+        "ram-g4-v1-20261230-QUARANTINE-train-n10000-mid.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 1438775,
+            "8": 1
+          },
+          "final_remaining": 1438775,
+          "prior_remaining": 1438775
+        },
+        "ram-g4-v1-20261230-QUARANTINE-train-n20000-end.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 480313,
+            "1": 1,
+            "4": 2,
+            "8": 26
+          },
+          "final_remaining": 480313,
+          "prior_remaining": 480313
+        },
+        "ram-g4-v1-20261230-QUARANTINE-train-n20000-mid.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 838908,
+            "4": 1,
+            "8": 2
+          },
+          "final_remaining": 838908,
+          "prior_remaining": 838908
+        },
+        "ram-g4-v1-20261230-QUARANTINE-val-n10000-end.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 9445
+          },
+          "final_remaining": 9445,
+          "prior_remaining": 9445
+        },
+        "ram-g4-v1-20261230-QUARANTINE-val-n10000-mid.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 14704
+          },
+          "final_remaining": 14704,
+          "prior_remaining": 14704
+        },
+        "ram-g4-v1-20261230-QUARANTINE-val-n20000-end.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 5945
+          },
+          "final_remaining": 5945,
+          "prior_remaining": 5945
+        },
+        "ram-g4-v1-20261230-QUARANTINE-val-n20000-mid.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 9394
+          },
+          "final_remaining": 9394,
+          "prior_remaining": 9394
+        }
+      },
+      "exclusive_masks": {
+        "0": 3667297,
+        "1": 4,
+        "4": 3,
+        "8": 113
+      },
+      "final_remaining": 3667297,
+      "original_snapshot": 3667417,
+      "prior_remaining": 3667297
+    },
+    "v2": {
+      "additional_lmp_excluded": 0,
+      "cells": {
+        "ram-g4-v2-20261230-QUARANTINE-train-n10000-end.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 210590,
+            "3": 151,
+            "8": 22,
+            "24": 353
+          },
+          "final_remaining": 210590,
+          "prior_remaining": 210590
+        },
+        "ram-g4-v2-20261230-QUARANTINE-train-n10000-mid.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 346114,
+            "3": 186,
+            "8": 1,
+            "24": 1807
+          },
+          "final_remaining": 346114,
+          "prior_remaining": 346114
+        },
+        "ram-g4-v2-20261230-QUARANTINE-train-n20000-end.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 114191,
+            "1": 1,
+            "3": 168,
+            "4": 2,
+            "8": 9,
+            "24": 732
+          },
+          "final_remaining": 114191,
+          "prior_remaining": 114191
+        },
+        "ram-g4-v2-20261230-QUARANTINE-train-n20000-mid.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 193540,
+            "3": 106,
+            "24": 2009
+          },
+          "final_remaining": 193540,
+          "prior_remaining": 193540
+        },
+        "ram-g4-v2-20261230-QUARANTINE-val-n10000-end.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 2361,
+            "8": 2
+          },
+          "final_remaining": 2361,
+          "prior_remaining": 2361
+        },
+        "ram-g4-v2-20261230-QUARANTINE-val-n10000-mid.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 3636
+          },
+          "final_remaining": 3636,
+          "prior_remaining": 3636
+        },
+        "ram-g4-v2-20261230-QUARANTINE-val-n20000-end.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 1513
+          },
+          "final_remaining": 1513,
+          "prior_remaining": 1513
+        },
+        "ram-g4-v2-20261230-QUARANTINE-val-n20000-mid.btd": {
+          "additional_lmp_excluded": 0,
+          "any_lmp_hit": 0,
+          "exclusive_masks": {
+            "0": 1625
+          },
+          "final_remaining": 1625,
+          "prior_remaining": 1625
+        }
+      },
+      "exclusive_masks": {
+        "0": 873570,
+        "1": 1,
+        "3": 611,
+        "4": 2,
+        "8": 34,
+        "24": 4901
+      },
+      "final_remaining": 873570,
+      "original_snapshot": 879119,
+      "prior_remaining": 873570
+    }
+  },
+  "audit_script_commit": "ba9e57c87738576677c0a5437c32e4a9e7f718a2",
+  "execution": "Actual CPU4-5 read-only full immutable snapshot double canonical scan EXIT0; all original manifest files SHA verified, complete matched OLD/H40 byte equality except CP, every prior mask recomputed; no writes to production, data or full union.",
+  "delivery": "Root materializes small delta-only output and private archive; no new whole training GIDs and no training release."
+}

@@ -34,3 +34,23 @@ A/B share existing verified old+new own mixed background; reuse Claude accepted 
 
 ## Stop/priority
 No production continuation or adaptive allocation changes for this proposal while holdout incomplete. No actual new data scan, search, training, account signup, cloud quota or storage was requested by this plan. No paid actions, PC, changes to main, or interference with Claude. Run small metadata audit only after root schedules free worker and confirms no duplication. Most valuable next research is testing *representation* before another contested expensive depth mapping. 
+
+## Actual metadata feasibility gate — 13:01 CET, completed, negative
+Root authorized a single CPU8 metadata-only audit after V2 WAVE_RUNNING verified active gate SHA3a4ab6cc89be97cccaf7ff8475f232738926d20b0e3f2dd7aade0533a3bcb90f. Source commit2f15cd835444b67aa1a1764b620e7ce1865c4d43 `tools/ram72/night/structural_diversity_audit.py`; exact original v6 derivative receipt plus active known-digest union/UHO and explicit recent EVAL exact/GID exclusions pinned. Four chronological quartile waves [2,118,123,139], 16 already existing TRAIN file cells (depth × phase); 199,954 packed rows traversed (~6.4 MB, not full corpus), 2,044 matched GID groups, one group per game, ≤4 decoded candidates/group. Actual wall 2.962s, single CPU8, no searches, no new labels, no training or production changes. All selected rows remained in memory; no selection pack/row output or user/Claude training handoff. Aggregate JSON commit e2cc169ccb28e18bcfef6663334ff5e20fb59719 (relative artifact references only).
+
+Frequency fitting 1,046 independent GIDs; comparison 998 separate GIDs, exact same matched source GID, depth, phase, signed CP band, WDL and side-to-move control between arms; 347 different candidate choices in B. 15/16 cells reached128 quota, wave139 20k end124; 108 games lacked ≥2 same parent-control candidates, no protected selected candidates observed. Matchability-conditioned sample, not population-wide random.
+
+| Representation proxy | A uniform | B clipped rarity lottery |
+|---|---:|---:|
+| Positions / game ESS | 998 | 998 |
+| Full joint distinct signatures | 993 | 994 |
+| Full joint exp(entropy) | 991.09 | 992.47 |
+| Full joint Simpson effective structures | 988.10 | 990.06 |
+| Full joint repeated signatures | 5 | 4 |
+| Supported-backoff distinct signatures | 9 | 9 |
+| Supported-backoff exp(entropy) | 5.076 | 5.031 |
+| Supported-backoff Simpson effective | 4.533 | 4.499 |
+| Coarsest fallback required | 935 (93.69%) | 939 (94.09%) |
+| Rare supported count (20-39 fit GIDs) | 32 | 31 |
+
+**Gate FAIL**: +0.199% effective full-joint structural diversity, far short of the predeclared +20%; apparent 20% repeated-signature reduction is 5→4, just one row. The coarse supported signature distribution actually became slightly less diverse. Empirical support sparsity at the chosen 20-game threshold means almost all candidate signatures fell back to the cell-level bucket, so rarity selection mostly behaved as random. A uniform one-per-game matched control is already near maximally diverse under the fine fingerprint in this sample. No evidence that this sampler warrants GPU or label-generation time. Do NOT widen the experiment after seeing the result, do not claim new Elo gain, and do not propose duplicate Claude hard mining. Keep this negative result and simple one-per-game/position-spread control as a baseline for later genuinely independent data experiments. This is diagnostic only: BTD lacks full legal histories/ply spacing, high-dimensional fingerprint uniqueness is not difficulty, sparse subset and high baseline ceiling do not prove broad corpus redundancy absent. No full holdout release. Other ongoing architecture work not affected.

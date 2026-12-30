@@ -1,0 +1,55 @@
+diff --git a/src/search.hpp b/src/search.hpp
+--- a/src/search.hpp
++++ b/src/search.hpp
+@@ -57,6 +57,7 @@
+   X(LmrHist, 14319, 3000, 40000) X(LmrCaptHist, 8773, 3000, 40000) X(LmrDeeper, 41, 5, 200) X(LmrShallower, 9, 0, 60) \
+   X(BonusMul, 174, 40, 500) X(BonusSub, 72, 0, 600) X(BonusMax, 1706, 400, 5000)                                   \
+   X(MalusMul, 217, 40, 600) X(MalusSub, 36, 0, 600) X(MalusMax, 1458, 400, 5000)                                   \
++  X(CorrEvidence, 0, 0, 1)                                                                                       \
+   X(EvalHist, 5, 0, 30) X(CorrPawn, 12, 0, 40) X(CorrNonPawn, 10, 0, 40) X(CorrMinor, 8, 0, 40) X(CorrCont, 10, 0, 40) \
+   X(LowPly, 4, 0, 24) X(LmrCorr, 11, 0, 60) X(NmpCut, 1, 0, 1) X(TtCutNode, 0, 0, 1) X(LmrAll, 1, 0, 1)                \
+   X(QsFut, 213, 0, 500) X(QsSee, 14, 0, 200) X(AspDelta, 13, 4, 60)                                                \
+diff --git a/src/search.cpp b/src/search.cpp
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -513,6 +513,7 @@
+   const auto ci = pos_.check_info();
+   const int orig_alpha = alpha;
+   int best = -VALUE_INF, moves = 0, n_quiet = 0, n_capt = 0;
++  bool quiet_corr_evidence = false;
+   Move best_move, quiets[64], capts[32];
+   MovePicker mp(*this, ss, tt_move, false, 0, &th);
+   for (Move m; !((m = mp.next()) == Move());) {
+@@ -541,7 +542,14 @@
+         const int fd = std::max(d + (params.HistFut ? hist / 12000 : 0), 0);
+         if (!in_check && !checks && fd <= params.FutDepth) {
+           const int fv = ss->eval + params.FutBase + params.FutMul * fd + hist * params.FutHist / 16384 / 2;
+-          if (fv <= alpha) { if (!is_mate(best)) best = std::max(best, std::min(fv, alpha)); continue; }
++          if (fv <= alpha) {
++            if (!is_mate(best)) {
++              const int candidate = std::min(fv, alpha);
++              if (candidate > best) quiet_corr_evidence = false;
++              best = std::max(best, candidate);
++            }
++            continue;
++          }
+         }
+         if (!see_ge(pos_, m, -params.SeeQuiet * fd * fd)) continue;
+       }
+@@ -600,6 +608,7 @@
+ 
+     if (s > best) {
+       best = s;
++      quiet_corr_evidence = !tactical;
+       if (s > alpha) {
+         best_move = m;
+         if (PV) {
+@@ -641,7 +650,7 @@
+   if (!has_excl && !restricted) {
+     tt.store(pos_.key(), std::uint8_t(pos_.halfmove), best_move, score_to_tt(best, ply), raw, depth, b, ss->tt_pv);
+     if (!in_check && !is_mate(best) && !(!(best_move == Move()) && (best_move.is_capture() || best_move.is_promo())) && !(b == BOUND_LOWER && best <= ss->eval) &&
+-        !(b == BOUND_UPPER && best >= ss->eval))
++        !(b == BOUND_UPPER && best >= ss->eval) && (!params.CorrEvidence || quiet_corr_evidence))
+       update_correction(ply, best - ss->eval, depth);
+   }
+   return best;

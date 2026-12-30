@@ -7,6 +7,7 @@
 #include <vector>
 #include "evaluator.hpp"
 #include "movegen.hpp"
+#include "draw_claim.hpp"
 #include "tt.hpp"
 
 namespace bt {
@@ -123,6 +124,7 @@ class Search {
 
   Position pos_;
   int claim_null_depth_ = 0;
+  claim::History claim_history_;
   std::vector<U64> keys_;  // game history + search path, including the current position
   Limits limits_;
   std::atomic<std::int64_t> start_ms_{0};  // steady-clock ms; reset on ponderhit

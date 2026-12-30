@@ -162,6 +162,10 @@ int Search::quiet_history(const Stack* ss, Move m) const {
 
 // Networks trained on labels up to 1000 saturate there. EvalMat adds the material lead (percent) once the evaluation is above 600, EvalMop drives a
 // bare king to the edge and brings the own king closer. Both are off by default.
+#ifdef UNC_STAT
+static double unc_stat[3];
+static struct UncOut { ~UncOut() { std::fprintf(stderr, "nodes depth>=2 %.0f mean unc %.2f with own value %.3f\n", unc_stat[0], unc_stat[1] / unc_stat[0], unc_stat[2] / unc_stat[0]); } } unc_out;
+#endif
 int Search::static_eval(int* unc) {
   const int v = ev_.evaluate(pos_, unc);
   if (!(params.EvalMat | params.EvalMop) || std::abs(v) <= 600) return v;
@@ -512,6 +516,10 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     else {
       ss->unc = 49;  // median; also used when the evaluation comes from the table
       raw = hit && e.eval != EVAL_NONE ? e.eval : static_eval(params.UncMrg | params.UncLmr ? &ss->unc : nullptr);
+      if (params.UncDepth && hit && e.eval != EVAL_NONE && params.UncLmr && depth >= params.UncDepth) static_eval(&ss->unc);  // the table has no expected error: ask the net again where a reduction matters
+#ifdef UNC_STAT
+      if (depth >= 2) { unc_stat[0] += 1; unc_stat[1] += ss->unc; unc_stat[2] += ss->unc != 49; }
+#endif
       eval = ss->eval = evaluate_corrected(raw, ply);
       if (!hit) tt.store(pos_.key(), std::uint8_t(pos_.halfmove), Move(), 0, raw, -6, BOUND_NONE, ss->tt_pv);
       else if (e.bound != BOUND_NONE && !is_mate(tt_score) && (e.bound == BOUND_EXACT || (e.bound == BOUND_LOWER) == (tt_score > eval))) eval = tt_score;

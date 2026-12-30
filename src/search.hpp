@@ -64,7 +64,7 @@ struct SearchResult {
   X(EvalMat, 0, 0, 150) X(EvalMop, 0, 0, 30)                                                                       \
   X(TmDiv, 24, 8, 60) X(TmInc, 77, 20, 100) X(TmMax, 460, 150, 1000) X(TmNode, 149, 100, 250) X(TmNodeMul, 117, 0, 200) X(TmStable, 96, 0, 200)                          \
   X(FhKeep, 0, 0, 1) X(QsThr, 0, 0, 1) X(TmPrev, 0, 0, 300) X(RepUp, 0, 0, 1) X(QsChk, 0, 0, 8) X(LmrLearn, 0, 0, 16) \
-  X(UncMrg, 0, 0, 128) X(UncLmr, 0, 0, 32)
+  X(UncMrg, 0, 0, 128) X(UncLmr, 0, 0, 32) X(UncDepth, 0, 0, 20)
 
 struct SearchParams {
 #define X(n, d, lo, hi) int n = d;

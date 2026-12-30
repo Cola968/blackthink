@@ -6,20 +6,25 @@ using namespace bt;
 void ck(bool b,const char* s){if(!b){std::cerr<<"FAIL "<<s<<"\n";std::exit(1);}}
 void play(Position& p,std::vector<U64>& h,const char* m){Move x=parse_uci_move(p,m);ck(!(x==Move()),m);Undo u;p.make(x,u);h.push_back(p.key());}
 int main(){
- Position p;std::vector<U64> h{p.key()};
+ Position p;std::vector<U64> h{p.key()};claim::History rolling;rolling.reset(p,h);
+ auto equal=[&](){auto e=claim::recompute(p,h),a=rolling.current();ck(a.digest==e.digest&&a.count==e.count&&a.reps==e.reps&&a.repeated[0]==e.repeated[0]&&a.repeated[1]==e.repeated[1],"rolling exact recompute");ck(rolling.key(p,false,0)==claim::tt_key(p,h,false,0),"rolling key");};equal();
  const char* loop[]={"g1f3","g8f6","f3g1","f6g8"};
  for(int j=0;j<4;++j){
    for(int i=0;i<4;++i){
      if(j==1 && i==3) {auto a=claim::status(p,h);ck(a.available&&!a.automatic,"intended legal third");ck(!claim::status(p,h,parse_uci_move(p,"f6g8")).available,"excluded intended move");}
-     play(p,h,loop[i]);
+     play(p,h,loop[i]);rolling.push(p,h);equal();
    }
    auto a=claim::status(p,h);
    ck(a.automatic==(j==3),"fivefold only");
    if(j==0)ck(!a.available,"twofold is not claim");
    if(j==1||j==2)ck(a.available,"three/fourfold optional");
  }
+ // Irreversible reset and null reset; make/unmake restores exact prior context.
+ { auto before=rolling.key(p,false,0); Position saved=p;Undo u;auto m=parse_uci_move(p,"e2e4");p.make(m,u);h.push_back(p.key());rolling.push(p,h);equal();rolling.pop();h.pop_back();p.unmake(m,u);equal();ck(p.key()==saved.key()&&rolling.key(p,false,0)==before,"zeroing restore");
+ p.make_null(u);h.push_back(p.key());rolling.push(p,h);equal();ck(rolling.key(p,false,1)==claim::tt_key(p,h,false,1),"null exact");rolling.pop();h.pop_back();p.unmake_null(u);equal();ck(rolling.key(p,false,0)==before,"null restore"); }
  Position q;ck(q.set_fen("7k/8/8/8/8/8/R7/K7 w - - 99 1"),"halfmove99");std::vector<U64> qh{q.key()};
  ck(claim::status(q,qh).available,"intended quiet50");
+ ck(q.set_fen("8/8/8/8/8/1b6/2k4P/K7 w - - 99 1"),"only zeroing moves FEN");qh={q.key()};ck(!claim::status(q,qh).available,"no quiet legal intended claim");
  ck(q.set_fen("7k/8/8/8/8/8/R7/K7 w - - 100 1"),"hm100");qh={q.key()};
  ck(claim::status(q,qh).available&&!claim::status(q,qh).automatic,"50 optional");
  ck(q.set_fen("7k/8/8/8/8/8/R7/K7 w - - 149 1"),"hm149");qh={q.key()};

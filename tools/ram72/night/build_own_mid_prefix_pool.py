@@ -42,7 +42,7 @@ def hx(b):return hashlib.sha256(b).hexdigest()
 def rank(seed):return hx(("G4-MID-POOL-v1:"+str(seed)).encode())
 def dig(k):return int.from_bytes(hashlib.sha256(k).digest()[:8],"little")
 def hit(arr,key):
- i=int(np.searchsorted(arr,np.uint64(dig(key))));return i<len(arr) and arr[i]==dig(key)
+ i=int(np.searchsorted(arr,np.uint64(dig(key))));return bool(i<len(arr) and arr[i]==dig(key))
 def sanity(b):
  if b.is_check() or b.is_game_over(claim_draw=False) or len(b.piece_map())<26:return False
  vals={1:100,2:310,3:330,4:500,5:950,6:0}
@@ -99,7 +99,7 @@ def main():
     b=chess.Board();keys=[];options=[];early_hits=0
     for ply in range(min(20,len(moves))+1):
      k=orbit(b);protected=hit(union,k);keys.append(k)
-     if ply<12:early_hits+=protected
+     if ply<12:early_hits+=int(protected)
      # Root is own searched position; at least four actual G3 plies after original prefix.
      if 12<=ply<=20 and ply>=len(prefix)+4 and ply-len(prefix)<len(g["search"]):
       rec=g["search"][ply-len(prefix)]

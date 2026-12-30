@@ -45,3 +45,12 @@ Zustand: L läuft, W wartet in der Liste, G gebaut, O offen.
 - Eigene Übersetzungen laufen ab jetzt nur auf Kern 0, damit Zeitmatches möglichst ungestört bleiben; bis 12:52 liefen einige ungebunden (beide Seiten gleich betroffen).
 ## Rechenplan 30.12.
 CPU: thr3 20+0,2 -> thr4 gegen G3 -> thr5 -> Suchtests 6-8 -> Daten und externe Piloten -> 9, 10; nachts Erzeugung. GPU: thr9 -> Nr. 2, 3, 13 -> Nr. 5 -> langes Training. Reihenfolge der G3-Vergleiche unverändert.
+
+## Nachtrag 30.12. 17:55
+| Nr. | Versuch | Zweck |
+|---|---|---|
+| thr16 | thr14 (Breite 96) + Nachtraining auf pack-g3, Match 0106133 | schmaleres Netz mit demselben Rezept wie thr12 |
+| thr17 | thr12, 19.400 weitere Schritte auf pack-g3 (lr 0,00015), Match 0106134 | bringt längeres Nachtraining noch etwas |
+| thr18 | thr12 mit reg 0,0016, Match 0106135 | schneller bei gleichem Fehler? |
+| thr19 / thr20 | Angriffsnetz von Grund auf, 140.000 Schritte, danach Nachtraining | hängt thr12 an der G3-Anlage fest? |
+Alle Folge-Matches gegen G3 mit 800 Partien sind Auswahlspiele: Wer hier vorn liegt, ist nach oben verzerrt und braucht eine frische Bestätigung.

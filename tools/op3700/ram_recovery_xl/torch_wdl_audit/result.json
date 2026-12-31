@@ -1,0 +1,97 @@
+{
+  "torch": "2.8.0+cpu",
+  "fixture_rows": 8192,
+  "accepted_by_rule": 180,
+  "dtypes": {
+    "torch.uint8": {
+      "target_and_gradient_pass": true,
+      "unknown_grad_invariant": true
+    },
+    "torch.int64": {
+      "target_and_gradient_pass": true,
+      "unknown_grad_invariant": true
+    }
+  },
+  "cp_only_exact_gradient_invariance": true,
+  "exam_all": {
+    "rows": 6,
+    "mse": [
+      0.139826,
+      0.074711,
+      0.212044
+    ],
+    "tail": [
+      0.666667,
+      0.333333,
+      1.0
+    ],
+    "results": 4,
+    "logloss": [
+      0.825246,
+      0.134806,
+      1.58033
+    ]
+  },
+  "natural_only_expected_bce": 0.7135581505012778,
+  "renaming": {
+    "raw-w-001.btd": {
+      "known_after_mark": 0,
+      "valued": false,
+      "exam_results": 0
+    },
+    "raw-t-001.btd": {
+      "known_after_mark": 0,
+      "valued": false,
+      "exam_results": 0
+    },
+    "raw-d-001.btd": {
+      "known_after_mark": 0,
+      "valued": false,
+      "exam_results": 0
+    },
+    "t03.btd": {
+      "known_after_mark": 4,
+      "valued": true,
+      "exam_results": 4
+    }
+  },
+  "sparse_bootstrap": {
+    "rows": 400,
+    "mse": [
+      0.131172,
+      0.131172,
+      0.131172
+    ],
+    "tail": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "results": 1,
+    "logloss": [
+      1.609438,
+      0.0,
+      1.609438
+    ]
+  },
+  "forward_label_invariance": {
+    "ctl768": {
+      "shape": [
+        28
+      ],
+      "max_delta": 0.0
+    },
+    "graph": {
+      "shape": [
+        28
+      ],
+      "max_delta": 0.0
+    },
+    "tform": {
+      "shape": [
+        28
+      ],
+      "max_delta": 0.0
+    }
+  }
+}

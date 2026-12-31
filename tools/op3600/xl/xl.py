@@ -172,4 +172,4 @@ if __name__ == '__main__':
     if sys.argv[1] == 'exam': exam(sys.argv[2:])
     elif sys.argv[1] == 'selftest': selftest(sys.argv[2])
     else:
-        p = argparse.ArgumentParser(); a = p.add_argument; a('cmd'); a('kind', choices=KINDS); a('out'); a('--pack', required=True); a('--exam', nargs='+', required=True); a('--steps', type=int, default=12000); a('--batch', type=int, default=16384); a('--micro', type=int, default=1); a('--lr', type=float, default=1e-3); a('--reg', type=float, default=0.); a('--lam', type=float, default=0.); a('--seed', type=int, default=1); train(p.parse_args())
+        p = argparse.ArgumentParser(); a = p.add_argument; a('cmd'); a('kind', choices=KINDS); a('out'); a('--pack', required=True); a('--exam', nargs='*', default=[]); a('--steps', type=int, default=12000); a('--batch', type=int, default=16384); a('--micro', type=int, default=1); a('--lr', type=float, default=1e-3); a('--reg', type=float, default=0.); a('--lam', type=float, default=0.); a('--seed', type=int, default=1); train(p.parse_args())

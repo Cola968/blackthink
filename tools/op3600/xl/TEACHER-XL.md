@@ -39,3 +39,9 @@ Same playing net, same positions, steps, seeds: (a) search labels, (b) teacher l
 | tform | 1.25 M | 5 MB | 24 MB | 7 GB (4 parts) | 34,200 k | 248 |
 Video memory = rows (1.9 GB incl. order) + weights + values kept for the backward step (counted on the CPU in 32 bit). Real numbers come from the 200-step probes. Operations = multiply-adds and row additions for a full evaluation without the shortcuts of the playing engine.
 The pilot with 15 % game results is parked until the result lock is lifted (`WDL-AUDIT.md`).
+
+## Same conditions here and on Kaggle (31.12. 09:56, before any pilot result; owner approved Kaggle for graph and tform)
+- **One training file for all ten pilots:** xl/pack/t00.btd, 52,120,125 rows = the old rows of pack-g3 after the full check with Ram's union (pack-g3 itself still held about 1.7 % protected or duplicate rows and is not used any more). Result byte unknown, game id 0. SHA-256 in xl/pack/manifest.json. The unfinished ctl768 on pack-g3 (step 10,000) is dropped and starts again.
+- Same program, 12,000 steps x 16,384, lr 1e-3, seed 1, result share 0. Different GPU types round differently; that is far smaller than the gap between two seeds.
+- **Exam only here:** Ram returns teacher.pt; all ten nets are judged by the same program on the same validation rows of pack-g4 (xl/exam2.json). Validation, sealed and test rows are never uploaded.
+- Local: ctl768, w1536, deep768, atk768, w1024, w2048 and the two second seeds. Kaggle: graph, tform (xl/remote-runs.json). If nothing has started there by 14:47, both go back into the local queue.

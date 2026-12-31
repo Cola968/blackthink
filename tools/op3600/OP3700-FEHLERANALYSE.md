@@ -26,3 +26,20 @@ Die Quoten von Reduktion und Aussortieren zählen nur im Vergleich mit Placebo u
 **Falls negativ:** Kopf nur in den Aussortiergrenzen (UncMrg, 010615), sonst beenden.
 
 **Ergebnis 0106136 (30.12. 21:14):** -17,2 ± 11,2, 1.052 Partien, SPRT abgelehnt. Regel "falls negativ" greift: nur noch UncMrg, danach ruht der Kopf, bis die Fehleranalyse zeigt, an welchen Stellen Reduktionen wirklich Punkte kosten.
+
+## Ergebnis Stufe 2 (31.12. 09:46, nur dev-Hälfte, eigene Suchen, Programm vor den Ergebnissen geschrieben)
+260 Schlüsselzüge aus 137 Niederlagen, 137 Kontrollzüge aus nicht verlorenen Partien. Protokoll: logs/000-loss37-s3.log.
+| Klasse | Schlüsselzüge | Kontrollzüge | mittlerer Abfall |
+|---|---|---|---|
+| Bewertungsfehler | 107 (41 %) | 10 (7 %) | 0,159 |
+| Zug war in Ordnung | 58 (22 %) | 117 (85 %) | 0,132 |
+| unklar (tiefe Suchen uneinig) | 58 (22 %) | 9 (7 %) | 0,128 |
+| nicht wiederholbar | 26 (10 %) | 0 | 0,203 |
+| Horizont | 5 (2 %) | 1 | 0,194 |
+| Zufall (Placebo findet es auch) | 3 | 0 | 0,179 |
+| Reduktion, auch mit Aussortieren | 3 (1 %) | 0 | 0,16 |
+
+- 37 bestätigte Zugfehler, 26 davon spielt die Engine beim zweiten Mal nicht. Bei den 11 wiederholten hilft weniger Reduktion nicht öfter als das Placebo (je 3 von 11), 8-fache Knoten in 9 von 11. Diese 11 sind zu wenige für mehr als einen Hinweis.
+- **Grenzen:** Schlüsselzüge sind nach dem größten Abfall gewählt, Kontrollzüge zufällig. Der Abstand 41 zu 7 % ist deshalb nach oben verzerrt. Eigene Suchen teilen blinde Flecken.
+- **Verwertung:** 25 von 61 Remispartien und 6 von 137 Niederlagen hatten vier eigene Züge in Folge einen klaren Vorteil nach eigener Bewertung. In den 25 Remispartien begann er im Mittel (Median) bei 24 Figuren und ohne Materialvorsprung, nur 4-mal im Endspiel. Es geht also um positionellen Vorteil im Mittelspiel: zu optimistisch bewertet oder nicht verwertet. Beides ist noch nicht getrennt.
+**Rangfolge:** 1. Bewertung, 2. Verwertung/zu optimistische Vorteile, 3. nicht wiederholbare Fehler (Zeit und Zufall), 4. Horizont, 5. Reduktionen. An Reduktionen wird vorerst nicht gearbeitet.

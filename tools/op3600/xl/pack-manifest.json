@@ -1,0 +1,41 @@
+{
+ "rows": 52120125,
+ "sha256": "8a14ab9a454ebee8d4d6b43c14549efeb34bf7ec1051c80bdc90c9122bbc2b72",
+ "bytes": 1667844000,
+ "fields": "occupancy, pieces, search score, side to move; result removed, game id removed",
+ "protected_rows": "see verify",
+ "parts": [
+  {
+   "input": "t08.btd",
+   "rows": 93511
+  },
+  {
+   "input": "t09.btd",
+   "rows": 5983370
+  },
+  {
+   "input": "t10.btd",
+   "rows": 5580946
+  },
+  {
+   "input": "t11.btd",
+   "rows": 2745424
+  },
+  {
+   "input": "t12.btd",
+   "rows": 224043
+  },
+  {
+   "input": "t13.btd",
+   "rows": 13701622
+  },
+  {
+   "input": "t14.btd",
+   "rows": 12716500
+  },
+  {
+   "input": "t15.btd",
+   "rows": 11074709
+  }
+ ]
+}

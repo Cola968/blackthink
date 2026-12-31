@@ -1,0 +1,105 @@
+--- original/xl.py
++++ review/xl.py
+@@ -76,8 +76,10 @@
+     torch.manual_seed(seed); return dict(ctl768=lambda: Wide(768), w1024=lambda: Wide(1024), w1536=lambda: Wide(1536), w2048=lambda: Wide(2048), deep768=lambda: Wide(768, deep=True), atk768=lambda: Wide(768, 768, True), graph=Graph, tform=Tform)[kind]()
+ 
+ 
++AMP_DTYPE = torch.bfloat16
++
+ def run(net, r):
+-    with torch.autocast(DEV, torch.bfloat16, enabled=isinstance(net, (Graph, Tform))): y = net(r)
++    with torch.autocast(DEV, AMP_DTYPE, enabled=isinstance(net, (Graph, Tform))): y = net(r)
+     return y.float()
+ 
+ 
+@@ -112,27 +114,77 @@
+ 
+ 
+ def train(o):
++    global AMP_DTYPE
++    fp16=o.precision=='fp16'; AMP_DTYPE=torch.float16 if fp16 else torch.bfloat16
++    if fp16:
++        import re
++        if DEV!='cuda' or o.kind not in ('graph','tform') or torch.cuda.device_count()!=1 or not re.fullmatch('[0-9a-f]{64}',o.fp16_approval_sha or '') or o.exam or o.lam!=0 or o.batch!=16384 or o.micro not in (4,8): raise RuntimeError('FP16 explicit admission/config required; approval SHA alone is not authorization')
++    elif o.fp16_approval_sha: raise RuntimeError('unexpected FP16 approval in BF16 run')
++    scaler=torch.amp.GradScaler('cuda',init_scale=65536.,growth_factor=2.,backoff_factor=.5,growth_interval=2000,enabled=fp16)
++    attempted=skipped=streak=0; train_only=0.;peak_alloc=peak_res=0;last_loss=None
+     A.R.require(o.lam); out = Path(o.out); out.mkdir(parents=True, exist_ok=True); torch.backends.cuda.matmul.allow_tf32 = True; torch.set_num_threads(1); tr = sorted(Path(o.pack).glob('t*.btd')); assert tr
++    if fp16: torch.cuda.synchronize(); torch.cuda.reset_peak_memory_stats(); load_t0=time.perf_counter()
+     data = torch.empty((sum(f.stat().st_size // 32 for f in tr), 32), dtype=torch.uint8, device=DEV); i = 0
+     for f in tr: x = rows(f, None); data[i:i + len(x)] = x; i += len(x)
++    if fp16:
++        torch.cuda.synchronize(); load_seconds=time.perf_counter()-load_t0; load_alloc=torch.cuda.max_memory_allocated();load_reserved=torch.cuda.max_memory_reserved()
++        if i!=len(data):raise RuntimeError('load row count mismatch')
++        print('FP16_LOAD',json.dumps(dict(rows=i,seconds=load_seconds,rows_per_s=i/load_seconds,allocated=load_alloc,reserved=load_reserved)),flush=True)
+     n = len(data); net = make(o.kind, o.seed).to(DEV); opt = torch.optim.AdamW(net.parameters(), lr=o.lr, weight_decay=0., fused=DEV == 'cuda'); ema = {k: v.detach().clone() for k, v in net.state_dict().items()}; step = 0; ck = out / 'checkpoint.pt'; used = 0.
+-    if ck.exists(): c = torch.load(ck, map_location=DEV, weights_only=True); net.load_state_dict(c['model']); opt.load_state_dict(c['opt']); ema, step, used = c['ema'], c['step'], c['used']; print('resumed at', step, flush=True)
++    if ck.exists():
++        c=torch.load(ck,map_location=DEV,weights_only=True)
++        if fp16:
++            if set(c)!={'model','opt','ema','step','used','amp'} or not c['amp']['scaler'] or c['amp']['precision']!='fp16' or c['amp']['micro']!=o.micro or c['amp']['steps']!=o.steps or c['amp']['approval_sha']!=o.fp16_approval_sha:raise RuntimeError('incompatible FP16 checkpoint')
++            v=c['amp'];attempted,skipped,train_only,peak_alloc,peak_res,last_loss=v['attempted'],v['skipped'],v['train_only'],v['peak_alloc'],v['peak_reserved'],v['last_loss'];scaler.load_state_dict(v['scaler'])
++            if attempted-skipped!=c['step']:raise RuntimeError('attempted/successful inconsistency')
++        elif 'amp' in c:raise RuntimeError('FP16 checkpoint in BF16 run')
++        net.load_state_dict(c['model']);opt.load_state_dict(c['opt']);ema,step,used=c['ema'],c['step'],c['used'];print('resumed at',step,flush=True)
+     print(o.kind, sum(p.numel() for p in net.parameters()), 'weights,', n, 'rows,', vars(o), flush=True); per = n // o.batch; pe = -1; t0 = time.time() - used; tot = torch.zeros((), device=DEV)
++    if fp16: torch.cuda.synchronize(); torch.cuda.reset_peak_memory_stats(); seg_t0=time.perf_counter()
+     while step < o.steps:
+         e, k = divmod(step, per)
+         if e != pe: perm = torch.randperm(n, device=DEV, generator=torch.Generator(DEV).manual_seed(o.seed * 1000 + e), dtype=torch.int32); pe = e
+         lr = o.lr * min(1, (step + 1) / 1000) * (.005 + .995 * .5 * (1 + math.cos(math.pi * step / o.steps)))
+         for g in opt.param_groups: g['lr'] = lr
+-        r = data[perm[k * o.batch:(k + 1) * o.batch].long()]; opt.zero_grad(set_to_none=True)
+-        for q in r.split(o.batch // o.micro):
+-            t, w, ok = target(q); t = torch.where(ok, t * (1 - o.lam) + w * o.lam, t); l = ((torch.sigmoid(run(net, q)) - t) ** 2).sum() / len(r); (l + o.reg * net.act * len(q) / len(r)).backward(); tot += l.detach()
+-        nn.utils.clip_grad_norm_(net.parameters(), 1.); opt.step(); step += 1
++        r = data[perm[k * o.batch:(k + 1) * o.batch].long()]
++        if fp16:
++            trial=torch.zeros((),device=DEV);opt.zero_grad(set_to_none=True)
++            for q in r.split(o.batch // o.micro):
++                t,w,ok=target(q);t=torch.where(ok,t*(1-o.lam)+w*o.lam,t)
++                l=((torch.sigmoid(run(net,q))-t)**2).sum()/len(r);objective=l+o.reg*net.act.float()*len(q)/len(r)
++                if not torch.isfinite(objective).item():raise RuntimeError('nonfinite FP16 forward/loss')
++                scaler.scale(objective).backward();trial+=l.detach()
++            attempted+=1;scaler.unscale_(opt);grad=[p.grad for p in net.parameters() if p.grad is not None]
++            if len(grad)!=sum(p.requires_grad for p in net.parameters()):raise RuntimeError('missing gradients')
++            good=torch.stack([torch.isfinite(g).all() for g in grad]).all().item();before=scaler.get_scale()
++            if good:nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
++            scaler.step(opt);scaler.update();after=scaler.get_scale()
++            if not good:
++                if not (after<before and after>0):raise RuntimeError('expected scaler skip/backoff missing')
++                skipped+=1;streak+=1;print(f'FP16_SKIP accepted_step={step} attempted={attempted} skipped={skipped} scale={before}->{after}',flush=True)
++                if streak>8:raise RuntimeError('too many consecutive FP16 retries')
++                continue
++            if after<before:raise RuntimeError('unexpected scaler skip')
++            streak=0;tot+=trial;step+=1
++        else:
++            opt.zero_grad(set_to_none=True)
++            for q in r.split(o.batch // o.micro):
++                t, w, ok = target(q); t = torch.where(ok, t * (1 - o.lam) + w * o.lam, t); l = ((torch.sigmoid(run(net, q)) - t) ** 2).sum() / len(r); (l + o.reg * net.act * len(q) / len(r)).backward(); tot += l.detach()
++            nn.utils.clip_grad_norm_(net.parameters(), 1.); opt.step(); step += 1
+         if step % 10 == 0:
+             with torch.no_grad(): torch._foreach_lerp_(list(ema.values()), list(net.state_dict().values()), .01)
+-        if step % 500 == 0 or step == o.steps: print(f'step {step} loss {tot.item() / (step % 500 or 500):.6f} {step * o.batch / (time.time() - t0) / 1e3:.0f} kpos/s', flush=True); tot.zero_(); assert math.isfinite(l.item())
+-        if step % 1000 == 0 or step == o.steps: torch.save(dict(model=net.state_dict(), opt=opt.state_dict(), ema=ema, step=step, used=time.time() - t0), str(ck) + '.tmp'); os.replace(str(ck) + '.tmp', ck)
++        if step % 500 == 0 or step == o.steps: last_loss=tot.item()/(step%500 or 500); print(f'step {step} loss {last_loss:.6f} {step * o.batch / (time.time() - t0) / 1e3:.0f} kpos/s', flush=True); tot.zero_(); assert math.isfinite(l.item())
++        if step % 1000 == 0 or step == o.steps:
++            state=dict(model=net.state_dict(),opt=opt.state_dict(),ema=ema,step=step,used=time.time()-t0)
++            if fp16:
++                torch.cuda.synchronize();train_only+=time.perf_counter()-seg_t0;peak_alloc=max(peak_alloc,torch.cuda.max_memory_allocated());peak_res=max(peak_res,torch.cuda.max_memory_reserved())
++                if attempted-skipped!=step or not all(torch.isfinite(v).all().item() and torch.isfinite(ema[k]).all().item() for k,v in net.state_dict().items()):raise RuntimeError('checkpoint numerical integrity')
++                state['amp']=dict(precision='fp16',scaler=scaler.state_dict(),attempted=attempted,skipped=skipped,train_only=train_only,peak_alloc=peak_alloc,peak_reserved=peak_res,last_loss=last_loss,micro=o.micro,steps=o.steps,approval_sha=o.fp16_approval_sha)
++            torch.save(state,str(ck)+'.tmp');os.replace(str(ck)+'.tmp',ck)
++            if fp16:torch.cuda.synchronize();seg_t0=time.perf_counter()
+         if step % 1000 == 0 and step < o.steps and waiting(): print('yield to a job with priority at step', step, flush=True); sys.exit(75)
+     tm = time.time() - t0; torch.save(dict(kind=o.kind, model=ema, args=vars(o)), out / 'teacher.pt'); net.load_state_dict(ema); R = dict(kind=o.kind, args=vars(o), weights=sum(p.numel() for p in net.parameters()), train_seconds=round(tm), vram_mb=round(torch.cuda.max_memory_allocated() / 2**20) if DEV == 'cuda' else None, exam={})
++    if fp16:R['amp_measurements']=dict(load_seconds=load_seconds,load_rows_per_s=n/load_seconds,max_load_allocated_bytes=load_alloc,max_load_reserved_bytes=load_reserved,train_only_seconds=train_only,attempted_steps=attempted,skipped_steps=skipped,successful_steps=step,attempted_positions=attempted*o.batch,successful_positions=step*o.batch,success_pos_s=step*o.batch/train_only,attempted_pos_s=attempted*o.batch/train_only,max_train_allocated_bytes=peak_alloc,max_train_reserved_bytes=peak_res,initial_scale=65536.,final_scale=scaler.get_scale(),last_training_mse=last_loss,validation='OPUS_LOCAL_ONLY_PENDING')
+     for f in o.exam: r = rows(f); R['exam'][Path(f).stem] = score(predict(net, r), r, valued(f))
+     x = data[:min(n, 400_000)]; predict(net, x[:8192]); t1 = time.time(); predict(net, x); R['label_kpos_s'] = round(len(x) / (time.time() - t1) / 1e3, 1); (out / 'result.json').write_text(json.dumps(R, indent=1)); print('RESULT', json.dumps(R), flush=True)
+ 
+@@ -172,4 +224,4 @@
+     if sys.argv[1] == 'exam': exam(sys.argv[2:])
+     elif sys.argv[1] == 'selftest': selftest(sys.argv[2])
+     else:
+-        p = argparse.ArgumentParser(); a = p.add_argument; a('cmd'); a('kind', choices=KINDS); a('out'); a('--pack', required=True); a('--exam', nargs='*', default=[]); a('--steps', type=int, default=12000); a('--batch', type=int, default=16384); a('--micro', type=int, default=1); a('--lr', type=float, default=1e-3); a('--reg', type=float, default=0.); a('--lam', type=float, default=0.); a('--seed', type=int, default=1); train(p.parse_args())
++        p = argparse.ArgumentParser(); a = p.add_argument; a('cmd'); a('kind', choices=KINDS); a('out'); a('--pack', required=True); a('--exam', nargs='*', default=[]); a('--steps', type=int, default=12000); a('--batch', type=int, default=16384); a('--micro', type=int, default=1); a('--lr', type=float, default=1e-3); a('--reg', type=float, default=0.); a('--lam', type=float, default=0.); a('--seed', type=int, default=1); a('--precision', choices=('bf16','fp16'), default='bf16'); a('--fp16-approval-sha'); train(p.parse_args())

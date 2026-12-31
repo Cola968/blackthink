@@ -1,0 +1,180 @@
+{
+  "CI": "not meaningful on one root; raw repeated continuations never independent",
+  "actual_game_records": 16,
+  "actual_plies": 2120,
+  "all_digest_count": 6709,
+  "cluster_independent_roots": 1,
+  "cold_labels": [
+    {
+      "budget": 10000,
+      "cp": 174,
+      "depth": 9,
+      "nodes": 10000
+    },
+    {
+      "budget": 100000,
+      "cp": 133,
+      "depth": 15,
+      "nodes": 100000
+    },
+    {
+      "budget": 1000000,
+      "cp": 147,
+      "depth": 21,
+      "nodes": 1000000
+    }
+  ],
+  "complete_receipt_sha": "bafc114a807a740bf3e1de461c0c45390b79e6bb0bba07975d6394de23078993",
+  "continuation_groups": {
+    "665cb97b2ad1195390dc9cbdcf10faee61f3f31d28209aa87ac88b346fe8b9d5": [
+      {
+        "file": "game-00.json",
+        "gid": 4043309261,
+        "plies": 116,
+        "result": "0-1",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-01.json",
+        "gid": 4043309262,
+        "plies": 116,
+        "result": "0-1",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-02.json",
+        "gid": 4043309263,
+        "plies": 116,
+        "result": "0-1",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-03.json",
+        "gid": 4043309264,
+        "plies": 116,
+        "result": "0-1",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-04.json",
+        "gid": 4043309265,
+        "plies": 116,
+        "result": "0-1",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-05.json",
+        "gid": 4043309266,
+        "plies": 116,
+        "result": "0-1",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-10.json",
+        "gid": 4043309271,
+        "plies": 116,
+        "result": "0-1",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-13.json",
+        "gid": 4043309274,
+        "plies": 116,
+        "result": "0-1",
+        "termination": "CHECKMATE"
+      }
+    ],
+    "d08d4b9bcede2cb64b095d18d51fd165f7f130332c40b2ae9066d62294474397": [
+      {
+        "file": "game-06.json",
+        "gid": 4043309267,
+        "plies": 149,
+        "result": "1-0",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-07.json",
+        "gid": 4043309268,
+        "plies": 149,
+        "result": "1-0",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-08.json",
+        "gid": 4043309269,
+        "plies": 149,
+        "result": "1-0",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-09.json",
+        "gid": 4043309270,
+        "plies": 149,
+        "result": "1-0",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-11.json",
+        "gid": 4043309272,
+        "plies": 149,
+        "result": "1-0",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-12.json",
+        "gid": 4043309273,
+        "plies": 149,
+        "result": "1-0",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-14.json",
+        "gid": 4043309275,
+        "plies": 149,
+        "result": "1-0",
+        "termination": "CHECKMATE"
+      },
+      {
+        "file": "game-15.json",
+        "gid": 4043309276,
+        "plies": 149,
+        "result": "1-0",
+        "termination": "CHECKMATE"
+      }
+    ]
+  },
+  "digests_sha": {
+    "reference-source0-all": "87b1f9ec3dba8bd96f6587e078529df9eaf7229efc7f11f087261ccda21270e5",
+    "reference-source0-ref": "14dbc9c2de228a22af92559f83c0ab56457872a3965491c855a70abfb2d87b3f",
+    "reference-source0-source": "46f5fc0f21e94a91413f1e01552252025ebfc39e7bc74397d1e6e7f204ee45f2"
+  },
+  "disposition": "quarantine, awaiting Opus exact frozen-pack crossjoin and test delta; duplicates descriptive only, no Elo/independent claim",
+  "duplicate_game_records": 14,
+  "gid_file_sha": "57d72df3214d138c078de0ad13b8bce039edc3377a13a212daf5531f9e937d85",
+  "native_nodes_cold": 1110000,
+  "native_nodes_games": 10505280,
+  "plan_sha": "5d59adeb50d7482fc71a21df20ebb24b78e117c1a5811ed7c78e547dd97aa41a",
+  "raw_terms": {
+    "CHECKMATE": 16
+  },
+  "raw_wdl": {
+    "0-1": 8,
+    "1-0": 8
+  },
+  "reference_digest_count": 4019,
+  "reference_raw_bytes": 19183874,
+  "reference_wall_seconds_to_complete_receipt": 189.40479111671448,
+  "reference_wall_upper_bound_observed_after_exit": 260.0535316467285,
+  "root_digest_u64_hex": "45370f133fb9772b",
+  "root_gid": 4043309260,
+  "source_batch_candidate_count": 2,
+  "source_batch_wall_seconds": 224.09682083129883,
+  "source_digest_count": 2788,
+  "status": "COMPLETE_EVAL_QUARANTINE_ONLY_NO_ADMISSION",
+  "unique_first_two_prefixes": 2,
+  "unique_full_histories": 2,
+  "unique_wdl_descriptive": {
+    "0-1": 1,
+    "1-0": 1
+  }
+}

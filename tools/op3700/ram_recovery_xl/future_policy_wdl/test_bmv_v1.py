@@ -11,4 +11,6 @@ for b,u,f in fixtures:
 b=chess.Board();m=chess.Move.from_uci('e2e4');r=row(b);a=make_bmv(r,b,m,None);assert audit_bmv(r,a,b,applied_move_proven=m)['best'] is None
 assert audit_bmv(r,make_bmv(r,b,None,m),b)['played'] is None
 reject(lambda:audit_bmv(r,a,b,applied_move_proven=None));reject(lambda:make_bmv(row(b,33),b,m,m,natural_automatic=True));reject(lambda:make_bmv(row(b,255),b,m,m,natural_automatic=True));reject(lambda:make_bmv(r,b,m,m,tree=True));reject(lambda:audit_bmv(r,a[:-1],b));reject(lambda:audit_bmv(r,a[:-1]+b'\x02',b,applied_move_proven=m));reject(lambda:decode(b,encode(b,m)^4096));reject(lambda:verify_pair_lengths(65,16));reject(lambda:verify_pair_lengths(64,8));assert verify_pair_lengths(64,16)==2
-print('PASS BMV8 exact layout/flags, unknown best, unplayed best, 9 bad cases; training masks false')
+a64=make_bmv(r,b,m,m,sample_selected_proven=True);assert audit_bmv(r,a64,b,applied_move_proven=m,sample_selected_proven=True)['flags']&64
+reject(lambda:audit_bmv(r,a64,b,applied_move_proven=m));reject(lambda:audit_bmv(r,a64[:5]+bytes([a64[5]|128])+a64[6:],b,applied_move_proven=m,sample_selected_proven=True))
+print('PASS BMV8 corrected Gen14 flags, unknown best, unplayed best, 11 bad cases, both masks false')

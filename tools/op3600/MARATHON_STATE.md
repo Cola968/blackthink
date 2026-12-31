@@ -191,3 +191,11 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 
 - 31.12. 10:10 owner approved Kaggle (graph, tform; private, minimal files, conditions in msg9.md). xl/pack = filtered training file (0 protected), local pilots now on it (xl/runs2, exam xl/exam2.json); files go to the private draft release, Ram checks the terms first. 14:47: if Ram has not started, append xl/remote-runs.json to xl/plan.json and queue 700 again. Teacher check 14:47 uses xl/runs2, not xl/runs.
 - 31.12. 10:04 **G4A vs G3 +40.1 +- 13.3 (800, 5+0.05), selection round.** B running, then D, C (order of finishing). Loss analysis and new experiment order written (OP3700-FEHLERANALYSE.md, OP3700-EXPERIMENTE.md); UncMrg and LmrLearn parked.
+- 31.12. 10:12 second round queues itself: 0001-g4-second (best two of A-D, 2,000 games each, sealed openings, names g4X-g3-final). Do not queue it again at 12:07.
+
+- 31.12. 11:00 owner's policy proposal: xl/POLICY-PLAN.md. Night job 910 now bt_gen13 (moves in .bmv, pol-* files, GEN_FULL=30), tested. Merge carries .bmv; new source kind pol. After tonight: check_moves.py data4 (only the new files have .bmv; run on the new tag). Ram asked for .bmv of V1/V2/M from his ledgers (msg10). Next: xl_policy.py (P0/P1/P2) after the running pilots. bt_gen13 data goes to data5 if the teacher net changes.
+- 31.12. 10:39 G4C +31.4 +- 13.9; D playing. B +30.0 +- 13.4, A +40.1 +- 13.3.
+
+- 31.12. 11:15 night job 910 now bt_gen14 (Ram's two findings fixed), GEN_FULL=10. Early win rule checked on 1,200 full games of Ram: 0 of 792 wrong. Kaggle: technical release given (FP16), upload waits for the owner's word on the terms, then confirm in issue 57. Plan for policy/result comparisons: xl/POLICY-PLAN.md.
+
+- 31.12. 11:25 Kaggle stopped (terms not limited to the service, owner's condition not met); nothing uploaded according to Ram. graph + tform queued locally: 701-xl-late (after 700, plan-late.json, results in xl/runs2). The 14:47 rule about Kaggle is done.

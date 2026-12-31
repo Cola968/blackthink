@@ -45,3 +45,6 @@ The pilot with 15 % game results is parked until the result lock is lifted (`WDL
 - Same program, 12,000 steps x 16,384, lr 1e-3, seed 1, result share 0. Different GPU types round differently; that is far smaller than the gap between two seeds.
 - **Exam only here:** Ram returns teacher.pt; all ten nets are judged by the same program on the same validation rows of pack-g4 (xl/exam2.json). Validation, sealed and test rows are never uploaded.
 - Local: ctl768, w1536, deep768, atk768, w1024, w2048 and the two second seeds. Kaggle: graph, tform (xl/remote-runs.json). If nothing has started there by 14:47, both go back into the local queue.
+
+## Kaggle not used (31.12. 11:25)
+Terms of Use of 22.06.2025, section 9: licence for all submissions "in each case to enable us to operate the Services", "royalty-free, perpetual, irrevocable, and worldwide". Privacy policy of 05.02.2024 lists uploaded notebooks and datasets among the collected information and names "Develop New Services" as a purpose. No sentence excludes AI training. The owner's condition (strictly necessary service only) is not met, so nothing was uploaded. graph and tform run locally after the fast pilots (job 701, plan-late.json), about 7 h, in BF16 like all others.

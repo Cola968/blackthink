@@ -1,0 +1,122 @@
+[
+ {
+  "name": "hard10000",
+  "rows": 4056,
+  "cpu": 87.6,
+  "rows_per_cpu_h": 166637,
+  "nodes_per_search": 11150,
+  "nodes_per_row": 16829,
+  "extended": 0.0,
+  "knps": 779,
+  "label_mse": 0.9,
+  "ci": [
+   0.72,
+   1.13
+  ],
+  "gross": 0.0,
+  "games": 79,
+  "rows_per_game": 51.3,
+  "draws": 0.586,
+  "decided_games": 12,
+  "dup": 45,
+  "men": 18.3,
+  "abs_score": 139,
+  "over300": 0.238
+ },
+ {
+  "name": "hard6250",
+  "rows": 6006,
+  "cpu": 81.0,
+  "rows_per_cpu_h": 266830,
+  "nodes_per_search": 6997,
+  "nodes_per_row": 9886,
+  "extended": 0.0,
+  "knps": 733,
+  "label_mse": 1.35,
+  "ci": [
+   0.83,
+   1.98
+  ],
+  "gross": 0.0033,
+  "games": 143,
+  "rows_per_game": 42.0,
+  "draws": 0.372,
+  "decided_games": 27,
+  "dup": 73,
+  "men": 19.9,
+  "abs_score": 152,
+  "over300": 0.286
+ },
+ {
+  "name": "soft3000 (now)",
+  "rows": 7017,
+  "cpu": 81.7,
+  "rows_per_cpu_h": 309065,
+  "nodes_per_search": 5716,
+  "nodes_per_row": 8543,
+  "extended": 0.0,
+  "knps": 733,
+  "label_mse": 1.16,
+  "ci": [
+   0.83,
+   1.59
+  ],
+  "gross": 0.0033,
+  "games": 148,
+  "rows_per_game": 47.4,
+  "draws": 0.491,
+  "decided_games": 29,
+  "dup": 60,
+  "men": 19.1,
+  "abs_score": 150,
+  "over300": 0.269
+ },
+ {
+  "name": "soft1500",
+  "rows": 13015,
+  "cpu": 74.2,
+  "rows_per_cpu_h": 631562,
+  "nodes_per_search": 2894,
+  "nodes_per_row": 4203,
+  "extended": 0.0,
+  "knps": 737,
+  "label_mse": 1.65,
+  "ci": [
+   1.25,
+   2.15
+  ],
+  "gross": 0.0017,
+  "games": 301,
+  "rows_per_game": 43.2,
+  "draws": 0.365,
+  "decided_games": 73,
+  "dup": 116,
+  "men": 19.7,
+  "abs_score": 150,
+  "over300": 0.297
+ },
+ {
+  "name": "adaptive 1000x4 >0.08",
+  "rows": 12041,
+  "cpu": 74.0,
+  "rows_per_cpu_h": 585531,
+  "nodes_per_search": 3286,
+  "nodes_per_row": 4804,
+  "extended": 0.196,
+  "knps": 781,
+  "label_mse": 1.59,
+  "ci": [
+   1.25,
+   1.97
+  ],
+  "gross": 0.0017,
+  "games": 257,
+  "rows_per_game": 46.9,
+  "draws": 0.348,
+  "decided_games": 60,
+  "dup": 96,
+  "men": 19.0,
+  "abs_score": 181,
+  "over300": 0.353
+ }
+]

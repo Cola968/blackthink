@@ -18,6 +18,7 @@
 // wdl 33 = draw by threefold repetition or fifty moves in the game: a draw by the rules if claimed.
 // games-<tag>.txt holds every 200th game (type|start fen|moves|result|reason|records) for an independent replay.
 #include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -261,6 +262,12 @@ int main(int argc, char** argv) {
   std::printf("seed %llu, %zu excluded keys, %llu nodes, %d threads\n", (unsigned long long)seed, excluded.size(), (unsigned long long)nodes, threads); std::fflush(stdout);
   std::mutex mx;
   const std::uint64_t soft = std::getenv("GEN_SOFT") ? std::strtoull(std::getenv("GEN_SOFT"), nullptr, 10) : 0;  // finish the iteration: soft limit, hard limit = nodes
+  // adaptive budget: a game search with the soft limit first; continued with GEN_MORE x soft (tables kept) if its result is more than GEN_ADAPT thousandths of
+  // expected score away from the static value of the net, or if it was cut while changing. Off without GEN_ADAPT.
+  const double adapt = std::getenv("GEN_ADAPT") ? std::atof(std::getenv("GEN_ADAPT")) / 1000 : 0;
+  const std::uint64_t more = std::getenv("GEN_MORE") ? std::strtoull(std::getenv("GEN_MORE"), nullptr, 10) : 4;
+  const double minutes = std::getenv("GEN_MINUTES") ? std::atof(std::getenv("GEN_MINUTES")) : 0;
+  std::atomic<std::uint64_t> all_nodes{0}, extended{0};
   const bool skip_stale = std::getenv("GEN_SKIP_STALE") != nullptr;  // leave out positions whose search was cut while its result was changing
   std::atomic<std::uint64_t> searched{0}, stale{0};
   std::atomic<std::uint64_t> unfinished{0};
@@ -276,6 +283,7 @@ int main(int argc, char** argv) {
     std::vector<Row> rec, inner, sharp;
     s.tree_rng ^= rng() | 1;
     while (true) {
+      if (minutes > 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > minutes * 60) return;  // GEN_MINUTES: no new game after this time, files are closed properly
       { std::lock_guard lk(mx); if (written >= goal) return; }
       Position p;
       std::vector<U64> hist;
@@ -305,8 +313,17 @@ int main(int argc, char** argv) {
         s.stop = false;
         const bool pick = tree && !study && rng() % 100 < tree;
         s.tree_on = pick; s.tree_seen = 0;
-        const SearchResult r = s.run(p, hist, lim);
+        SearchResult r = s.run(p, hist, lim);
         s.tree_on = false;
+        all_nodes += r.nodes;
+        if (adapt > 0 && !study && soft) {
+          small.ev_.reset(p);
+          const auto e = [](int v) { return 1.0 / (1.0 + std::exp(-double(v) / 400.0)); };
+          if (r.stale || std::abs(e(r.score) - e(small.ev_.evaluate(p))) > adapt) {
+            Limits big; big.nodes = std::max(nodes, more * soft * 8); big.soft_nodes = more * soft; s.stop = false;
+            r = s.run(p, hist, big); all_nodes += r.nodes; ++extended;
+          }
+        }
         if (pick && s.tree_seen) {
           Position q = s.tree_pos;
           MoveList ql; generate_legal(q, ql);
@@ -316,6 +333,7 @@ int main(int argc, char** argv) {
             q.halfmove = 0;
             sub.clear(); sub.stop = false;
             const SearchResult z = sub.run(q, {}, lim);
+            all_nodes += z.nodes;
             const int a = std::abs(z.score);
             if (z.best != Move() && !(skip_stale && z.stale) && !z.best.is_capture() && !z.best.is_promo() && a < 4000 && (a <= 1000 || rng() % 8 == 0)) {
               const Rec x = pack(q, z.score, game);
@@ -417,6 +435,7 @@ int main(int argc, char** argv) {
   std::printf("moves only %llu; full games %llu (white %llu draw %llu black %llu)\n", (unsigned long long)pols, (unsigned long long)fulls, (unsigned long long)full_wdl[2], (unsigned long long)full_wdl[1], (unsigned long long)full_wdl[0]);
   std::fclose(log);
   std::printf("searches cut while changing: %llu of %llu\n", (unsigned long long)stale.load(), (unsigned long long)searched.load());
+  std::printf("nodes %llu, extended %llu of %llu\n", (unsigned long long)all_nodes.load(), (unsigned long long)extended.load(), (unsigned long long)searched.load());
   std::printf("finished: %llu positions (r %llu s %llu e %llu w %llu t %llu), %llu games (white %llu draw %llu black %llu no result %llu), %llu excluded, %llu duplicates\n", (unsigned long long)written, (unsigned long long)per[0],
               (unsigned long long)per[1], (unsigned long long)per[2], (unsigned long long)per[3], (unsigned long long)per[4], (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)unfinished.load(), (unsigned long long)blocked, (unsigned long long)dup);
 }

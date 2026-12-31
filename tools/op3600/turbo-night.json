@@ -1,0 +1,39 @@
+{
+ "exe": "C:/Users/USER/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/gen2-run/n7/operation3600/camp/night/bt_gen15.exe",
+ "net": "C:/Users/USER/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/gen2-run/n7/operation3600/camp/engines/thrG4D.bnn",
+ "exclude": "C:/Users/USER/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/gen2-run/n7/operation3600/camp/exclude-g4.hex",
+ "data": "C:/Users/USER/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/gen2-run/n7/operation3600/camp/data5",
+ "minutes": 30,
+ "threads": 5,
+ "common": {
+  "GEN_WPCT": "62",
+  "GEN_TREE": "12",
+  "GEN_FULL": "10",
+  "GEN_STARTS": "C:/Users/USER/Documents/Codex/2026-12-06/du-bist-f-r-unabh-ngige/work/gen2-run/n7/operation3600/camp/night/weak-starts.btd"
+ },
+ "variants": [
+  {
+   "name": "soft3000",
+   "nodes": 24000,
+   "env": {
+    "GEN_SOFT": "3000"
+   }
+  },
+  {
+   "name": "soft1500",
+   "nodes": 24000,
+   "env": {
+    "GEN_SOFT": "1500"
+   }
+  },
+  {
+   "name": "adapt1000x4",
+   "nodes": 24000,
+   "env": {
+    "GEN_SOFT": "1000",
+    "GEN_ADAPT": "80",
+    "GEN_MORE": "4"
+   }
+  }
+ ]
+}

@@ -1,0 +1,447 @@
+branch	commit_sha	maintenance_status	open_prs	same_head_aliases	files_at_head	research_like_paths_at_head	files_10MB_or_larger_at_head
+analysis/night-calibration-20261220	7ccd17c67fd725057f4c4294ec7934f7ecfd5c39	retain-unreviewed			38	10	0
+chatgpt/n4b-cache-correctness-port	60b780c0116e2848e3f98531c2fb9d155acc92ee	open-pr-reference	43		533	62	0
+chatgpt/n4b-qsee-checks	d62fe41457b3ea584c8af1ef4454ba2bce06e3ee	open-pr-reference	44		533	62	0
+chatgpt/n4b-quality100-search	adab62192fa4f6cf8a82df5b677f798a929f048e	retain-unreviewed			533	62	0
+chatgpt/n4b-strength-queue-20261211	9df5052d6a0c33494c63064f8e7b0629eed48974	retain-unreviewed			534	62	0
+chatgpt/n6-24h-handoff	db6e2d44203b14b49db762651b51d3efdc7a9ad6	retain-unreviewed			787	62	0
+chatgpt/n6-active-warmstart	75696125b605a53aab809f25ad0a0b696e18a859	retain-unreviewed			671	62	0
+chatgpt/n6-actual-pack-decision-20261215	0b596fb970930687efde82991bd4fb5236f7b0e4	retain-unreviewed			678	62	0
+chatgpt/n6-bad-capt-judge-handoff-20261215	b75a9eb6f70b3062fc9f6de7847631c4ff28cc18	retain-unreviewed			644	68	0
+chatgpt/n6-balanced-target	9f64b004008ec4f39d282bd7820a41f22d9d8209	retain-unreviewed			651	62	0
+chatgpt/n6-broad-mix	db99a4c47881899b44e0d64e9e0fb031c1ba23ae	retain-unreviewed			638	62	0
+chatgpt/n6-causal-subtree-20261215	6570b25743c9fb1fb0b99f7b0cc923f0adffa19d	retain-unreviewed			622	62	0
+chatgpt/n6-cause-ledger-20261215	236d2c9f4d20a7a501c19b5d94ed329636f1c1fe	retain-unreviewed			688	62	0
+chatgpt/n6-common-causal-replay-20261215	e6764cd1829cf22eb68e26b0ddceef6fd4c2bb82	retain-unreviewed			639	62	0
+chatgpt/n6-corr-reliable	60fc06c4ad7b69ff3dc994c2824ae09e9d19ae58	retain-unreviewed			594	62	0
+chatgpt/n6-deep-research-20261215	ddbba9d407d3fc5457d3a8b429bf04b942704907	retain-unreviewed			580	62	0
+chatgpt/n6-diag-lmr-regression-20261218	372a1398d9a630e0e874e8e3c0e5b42fd0adb1c5	open-pr-reference	51		578	62	0
+chatgpt/n6-diagnostic-switch-fix-20261215	d99269b162c277682a2d430b2a42ee0e78dfe13f	retain-unreviewed			577	62	0
+chatgpt/n6-direct-8	ca8e8b380c41d0a4990cac93b949a941e8bf0f35	retain-unreviewed			673	62	0
+chatgpt/n6-dual-risk-budget-20261215	bfc7360517f2244906265237df2efb8f0db42e6f	retain-unreviewed			714	62	0
+chatgpt/n6-engine-comparison-20261215	aa275b71fc474e897045c2a2174ec281bc6f0427	retain-unreviewed			592	62	0
+chatgpt/n6-error-severity	f2d374c36e225d00210829869796eb68417de419	retain-unreviewed			666	62	0
+chatgpt/n6-eval-role-isolation-20261215	97597c28fef5011a1cbab6aa259a7f0b4a0c44d8	retain-unreviewed			605	62	0
+chatgpt/n6-exact-paired-net-20261215	40ddd936cbde8af3b00f678c2822ca32e99f42a3	retain-unreviewed			675	62	0
+chatgpt/n6-exact-reuse	ce8e6cb3c279c6bf7a2720cd294e71f866c93224	retain-unreviewed			623	62	0
+chatgpt/n6-fast-pipeline	8d8ad56c2ae8de46284de8e9286fe9c5c8723a0e	retain-unreviewed			600	62	0
+chatgpt/n6-final-pack-reconciliation-20261215	9331fbfc19beb078b309f1a19fb4a4b51b4c55f6	retain-unreviewed			703	62	0
+chatgpt/n6-finish-pilot	706f2d9450c803a3f8358134b798df51592fafe1	retain-unreviewed			654	62	0
+chatgpt/n6-fresh-target	eb6ba61b62eda61c26a04a034b6c3c4e92c99ab8	retain-unreviewed			647	62	0
+chatgpt/n6-gen2-fixed-low-datagen	cf16d57bfb73bac65de8c11780a83452e8a0a0e7	open-pr-reference	50		787	62	0
+chatgpt/n6-gen2-throughput-preflight	a03b38ede81adf16723db1ff01de74d0f143d10b	open-pr-reference	49		788	62	0
+chatgpt/n6-guarded-teacher-residual-20261215	39a6b8cc8a0008f80ae233e6b547e52e67da5a1d	retain-unreviewed			677	62	0
+chatgpt/n6-hardcase-threat-probe-20261215	848711fbe93d3426d1e51c4a059846325264de02	retain-unreviewed			584	62	0
+chatgpt/n6-human-pack-fix-20261215	e460937401247e431b17a088e9274b43d5d56a07	retain-unreviewed			687	62	0
+chatgpt/n6-independent-verification-20261214	21f69c69ea51890a4a11d3695a6b219dc92e8a1b	retain-unreviewed			649	68	0
+chatgpt/n6-lazy-nnue	3b98a7c14f178cb57ae817fd084cab0e00f6deb7	retain-unreviewed			603	62	0
+chatgpt/n6-lazy-see-20261218	ead4e2110270f4c9868fcc5c655654f0fa200783	open-pr-reference	52		579	62	0
+chatgpt/n6-legal-verification-20261215	80ae0139fe9412767f0a800c5a63c0afc74ebc96	retain-unreviewed			671	62	0
+chatgpt/n6-lmr175-validation-20261218	6a95744167ec3433290d834fdaf66b00a13b2257	retain-unreviewed			585	62	0
+chatgpt/n6-manifest-teacher-audit-20261215	e23ab2ed0c72160def6b7f9dd1f7e2ba29d5e1d5	retain-unreviewed			770	62	0
+chatgpt/n6-pawn-endgame-repair-20261215	27a482f688714d56e4b981c220f77e223d5c5695	retain-unreviewed			604	62	0
+chatgpt/n6-pilot5	1d63ac12768ad41c7c49bd033d10aaaa67b2f701	retain-unreviewed			641	62	0
+chatgpt/n6-pure-nnue	6cef61cb7f6fa94b51f158c2a06d881f55a40ea5	retain-unreviewed			593	62	0
+chatgpt/n6-qsearch-rule50-fix-20261215	3c4771274ba1214e11b153b82019bb7ab004afe4	retain-unreviewed			577	62	0
+chatgpt/n6-quiet-root-telemetry-20261215	00b9acb0f0bc12c28ed93a9aba8749254defb201	retain-unreviewed			614	62	0
+chatgpt/n6-remaining-promotion-20261215	f63165ce5edd17dd1ca28f2c085e2297026bfe9b	retain-unreviewed			733	62	0
+chatgpt/n6-rfp-guard-20261215	de626f1d3e281310ce0aa7660967f665e23ad285	retain-unreviewed			659	62	0
+chatgpt/n6-rfp-return-damp-20261214	1e555e90289eb65e097a34a0a038fce1b13754e1	open-pr-reference	47		595	62	0
+chatgpt/n6-rfp-threat-witness-20261215	9b59e32d809718cd743a630d283fd97ff9730dcf	retain-unreviewed			690	62	0
+chatgpt/n6-rfp-tt-veto-rc1-20261215	db33e107caddb7db50909d7d6f7580fcf6b0d469	retain-unreviewed			583	62	0
+chatgpt/n6-rfp-witness-20261215	f723033415f45487ebf00cde50950b8f1d1ad455	retain-unreviewed			635	62	0
+chatgpt/n6-root-candidate-screen-20261214	ce34286a67b7738be22cb4a6c0f4791c87a7a1d1	open-pr-reference	46		598	62	0
+chatgpt/n6-scale100	7acb93c69a49d7bccfd4bb461724459eb220e696	retain-unreviewed			635	62	0
+chatgpt/n6-score-only-fix-20261215	a7568c27330a9082c9d45b9eaa0e0c51600876a7	retain-unreviewed			683	62	0
+chatgpt/n6-scout-replay	fa009119eb0e7f84204e525fd7c852fd84b5008b	retain-unreviewed			663	62	0
+chatgpt/n6-search-invariant-audit-20261215	c6fcc2dce2388c29e548c2e852393c620f52d5cf	retain-unreviewed			587	62	0
+chatgpt/n6-see-king-deflection-20261215	e7c310cb109a840e597a1840655d54629ac3d0fa	retain-unreviewed			663	62	0
+chatgpt/n6-selected-relabel	8f6483785a6c28a69dd94b4ea789cbee14b17ba4	retain-unreviewed			661	62	0
+chatgpt/n6-selectivity-screen-20261215	bebf334bcb15ba5e7370ff77057775358c8ab67f	retain-unreviewed			640	62	0
+chatgpt/n6-selfplay-rapid	6d9267fc031f2baa9c8da21c32d8d849022eea03	retain-unreviewed			657	62	0
+chatgpt/n6-spike-refinement	fd1d77577ade926cedfb602758d8e356f46c0f82	retain-unreviewed			630	62	0
+chatgpt/n6-staged-datagen	4c73e63c1e28bd469b12bca33b06b065d8054196	retain-unreviewed			612	62	0
+chatgpt/n6-stockfish19-code-audit-20261215	1a6a0d849e5ecfda0b2196e1283bbd73223d93ca	retain-unreviewed			585	62	0
+chatgpt/n6-syzygy-in-tree-20261214	ee16dde0de46f7524ddc371d782ab89b86417287	retain-unreviewed			582	62	0
+chatgpt/n6-target40	7b2ac46bc48bdf8e5d2e9b8b175f62fe85bb53a6	retain-unreviewed			649	62	0
+chatgpt/n6-teacher-automation	c3659d6539bba0da81aa2a3064966bd0c2046b35	retain-unreviewed			644	62	0
+chatgpt/n6-threat-v2	202b57b89ac007b21a3eea5e7c773eefd8b56ad7	retain-unreviewed			578	62	0
+chatgpt/n6-throughput	5b105bd26af60c556bd6b60268e26bbb78aa9020	retain-unreviewed			616	62	0
+chatgpt/n6-training-checkpoint-audit-20261215	addb71413aff9652081dbaf7abb4d5c3c26f8866	retain-unreviewed			765	62	0
+chatgpt/n6-training-pipeline-audit-20261215	0e1d38b9f8c91027ab40f9422d7c78bae78415cc	retain-unreviewed			758	62	0
+chatgpt/n6-tt-context-control-20261215	2d01d894c5e0a2b55012880ef24fa1d245892f9a	retain-unreviewed			577	62	0
+chatgpt/n6-warm-soft	af2f68788c7e09469ed4f974c5e861afc4ea1f99	retain-unreviewed			628	62	0
+chatgpt/n6-wide-scaling	f67e6ed27ef511dcfd5d390b70abe084457efbf7	retain-unreviewed			594	62	0
+chatgpt/n7-exact-endgames-20261215	fba1f4736ce119c87406d15acc701ad2c2523e77	retain-unreviewed			597	62	0
+chatgpt/n7-threat-native-20261215	452be542b91dc1fb58f42eba31d52ac4691a99ce	retain-unreviewed			604	62	0
+chatgpt/n51-release-repair	656baf79c2a20e562ae730e1d6bd345eb199a458	retain-unreviewed			569	62	0
+chatgpt/syzygy-wdl-oracle	e97d21dba5e7b8a1f2369b736d9d7277821a7fd0	open-pr-reference	42		518	62	0
+claude/analysis-calib-mirror-20261222	bc4b04eb28084701d69a2eaa0b28276fc7ddc289	retain-unreviewed			1116	94	0
+claude/blackthink-v0.4-rc	45567be28bb12c504a99520e289a2063234b0a1a	retain-unreviewed			238	42	0
+claude/blackthink-v0.4-seeq-rc	916d339144f12a8317fc1aa330f6355280ac1936	open-pr-reference	10		244	42	0
+claude/data-pool-20261224	a5ce229bdf0052a2fd803e98f3c635bd49bf2012	retain-unreviewed			18	8	8
+claude/dataforge-ultra-qs	0e451386a96e69e3a27cc831498ef7e94f739eda	retain-unreviewed			1182	91	0
+claude/integration-20261224	bc40eb685b3f1987feda645f222db48ce8a7c8e2	exact-head-alias-review		claude/research-max-h1024-20261223	594	62	0
+claude/lazy-legal	c2ce73f5c17da62c6beba98cde66d229314c632b	retain-unreviewed			508	62	0
+claude/lazy-smp	6104b4dd12d30c42a8f6cbe19c7c9a6655f7571f	retain-unreviewed			482	62	0
+claude/max-b-20261224	02ac842abb8fb980d1f4cab688de01b31cf30ef3	retain-unreviewed			594	62	0
+claude/movegen	10f179cf57660e1cc59068b27daab1565e06b266	retain-unreviewed			12	0	0
+claude/movegen-speed	635ce1ea96e6221aaff21ad3257f0151660b55e7	retain-unreviewed			479	62	0
+claude/n3-data-pilot	1e2c6fb1a97fa71506ff0203fe72b488c26b5181	retain-unreviewed			491	63	1
+claude/n3-integration	1f53e5714dbad8f7f23d2f5b46d9bc0c099f5eea	retain-unreviewed			480	62	0
+claude/n4-combo	5252e16b2e07e6ea22beefef317e319a8c527169	retain-unreviewed			512	62	0
+claude/n4-dev	3e549b72d7e26957336912deb527c8bf1ead124c	open-pr-reference	18		489	62	0
+claude/n4-speed-rc	0a294d99130cd5ff38a7a265855e5c3414fbc454	open-pr-reference	22		508	62	0
+claude/n4-state	40b9e3b9becfebf0b85e5f15452049174bb8df96	retain-unreviewed			9	0	0
+claude/n4-test-bed	45d93ae3ec18846ed42527cb6fde793b2e0c4faa	retain-unreviewed			510	62	0
+claude/n5-design	e50179cf56ff23ac85c63c304ccfca289eb70925	open-pr-reference	39,31		490	62	0
+claude/n5-search-port	c7db3e71c3a40106f7edb2a71b2ccaf04ebb91e5	retain-unreviewed			530	62	0
+claude/n5-smp	9692503898769c6aa2ab7c2c03815d7d7a05e9b8	retain-unreviewed			529	62	0
+claude/n5-smp-q43b	734d8d9f040168aa661b14bc519c2e598fd7d1ad	retain-unreviewed			534	62	0
+claude/n6-big-nnue	452125414a73c48b1c8a5e1cef0637b4a24da29c	retain-unreviewed			579	62	0
+claude/n6-corr-history	fb29b9f508bb50419e7df16f2019d0f41447ce57	retain-unreviewed			579	62	0
+claude/n6-correctness-rc	39496b80c6b5ac6dbda1017e9f61889576cb691d	open-pr-reference	47,46		607	62	0
+claude/n6-datagen-speed	dbeb2984d89c386e21bea6d2520a4788e23fb9d2	retain-unreviewed			646	62	0
+claude/n6-king-mirror	1796ad27297f9d4df62b6b6a4e0d90edc98211a9	retain-unreviewed			583	62	0
+claude/n6-nnue-perf	df0e5a5a6fefd2d3694c353ca7c9f3b7f508baac	retain-unreviewed			634	62	0
+claude/n6-nnue-repair	d7a15bb0a03279136178206ba18f0e20d4b10e6b	known-essential	50,49		1191	91	0
+claude/n6-pilot5-winbuild	dcafba68ada8903c9179a981c0e40af23c80a49f	retain-unreviewed			641	62	0
+claude/n6-qa-perf	37596ed39335ef777c97f11c28eb17e9f6a305a1	retain-unreviewed			581	62	0
+claude/n6-qsearch-mate-guard	d0eecd4e4dd3c6d35ce60c1acf6278d976edf39e	retain-unreviewed			567	62	0
+claude/n6-release-candidate	8fdd572d0166920989863de91592b1658578af4a	retain-unreviewed			567	62	0
+claude/n6-resource-mgr	aa44b066ac4bf7edcb6f3b6b31784ce74a86484d	retain-unreviewed			948	90	0
+claude/n6-search-candidates	4d00a0484c7437828e0ed7acf6d2fef9279c4f07	open-pr-reference	52,51		577	62	0
+claude/n6-see-king-deflection	fffd2c067c7485d4536c92f23953a4cbb4b7eae0	retain-unreviewed			616	62	0
+claude/n6-spsa	be2001cb1f7ceedb27e2e689ec320ff01edbe2b2	retain-unreviewed			924	90	0
+claude/n6-staged-picker	7e12cfcb75272fd089382d0e73286a55c0b40802	retain-unreviewed			580	62	0
+claude/n6-v06-rc	77c47c60bfeaab34e8518527cc80d3c4e5f354a1	exact-head-alias-review		codex/n6-capture-lmr-screen-20261219	578	62	0
+claude/n6-v06-rc2-ttfix	7b4b47fab0271796593b26199c29b87169205dbb	retain-unreviewed			579	62	0
+claude/n6-v06-rc2	32cb04b2598b5694ce9d2e13aee03b5800816cee	retain-unreviewed			578	62	0
+claude/n6-v060-release	81a32c7644f8645c295ed02140101537baaea47a	known-essential			579	62	0
+claude/n7-ablation	c202a781e1e69cdfb0dc4565d89050b7082e6f1d	retain-unreviewed			579	62	0
+claude/n7-mirror	955ff5a2c5e17b795f6eaef93851672fc4a5d076	retain-unreviewed			580	62	0
+claude/n7-overdrive	39f631be163c849088ffe4aa9b77fdf59b7fd0fe	exact-head-alias-review		claude/n7-overdrive-max	592	62	0
+claude/n7-overdrive-max	39f631be163c849088ffe4aa9b77fdf59b7fd0fe	known-essential		claude/n7-overdrive	592	62	0
+claude/n51-night	46451bbbc0beea144baac4f26750f65519c2568f	open-pr-reference	55		622	62	0
+claude/nnue-v05-qat	c0bc11aa62e4ea7628823a46529af98bf57a6014	retain-unreviewed			372	50	0
+claude/nnue-v05-strength	5294a5781bce673cc98f68a6235c9ee03ee4c5a0	open-pr-reference	11		446	61	0
+claude/nnue-v05	7c498169f88657531d08e242c02241b48cde389f	open-pr-reference	8		344	44	0
+claude/op3700-pawnnet	2394de48d9d9df686ae5414515a961b98b8c5761	known-essential			661	62	0
+claude/op3700-search	01bf54fa10181970c02ecc0de76dbabbc40e1c3b	known-essential			657	62	0
+claude/operation-3600-campaign	094a0ec7223116b4b74d22516180cb1a2da8470b	known-essential			696	62	0
+claude/operation-3600-prep	94b7c988e04b8640a8e4cf66da27d232db53e081	retain-unreviewed			596	62	0
+claude/project-memory	43e82ad667caed54c5b4e5d2543c5c67c46fe97b	known-essential			9	0	0
+claude/research-holdout-20261223	8f4f6dd4d44cad9e86868fb6b72f8fb9e12c93f2	known-essential			1201	95	1
+claude/research-max-h1024-20261223	bc40eb685b3f1987feda645f222db48ce8a7c8e2	exact-head-alias-review		claude/integration-20261224	594	62	0
+claude/research-nets-20261224	b8f7de0dfd3f9a27a0ad7fd9ed75118eb3da5cac	retain-unreviewed			1517	173	11
+claude/research-nnue-20261223	ab3a4c4cd1553d93649ccacdb9090bc95d13453e	known-essential	62		1404	114	5
+claude/search-agent-20261225	b46b945e0e5281a55c6436fccd27570d4d388ea3	retain-unreviewed			1407	114	5
+claude/search-agent-audit-20261226	ffa044f0617dc9f7bb9ab8c666b27c59d22fa109	retain-unreviewed			593	62	0
+claude/search-agent-ttnoisy-20261226	977b07be9de5dcc471a5e695cc7021317df5dd11	retain-unreviewed			603	62	0
+claude/search-histprune-safe-20261226	6134f14e5235f13301ad5fed52c29d446e313f99	open-pr-reference	63,61		595	62	0
+claude/search-n3-s5	4901236ccf5cc048a97ed80543131752633a27d2	retain-unreviewed			526	62	0
+claude/search-n3-se	bd001ddc4096674f40860fd63e85e32e080ad56e	retain-unreviewed			476	62	0
+claude/search-p2	5da288a58084249ee4faa7a0e774a1c0a07b6b53	retain-unreviewed			479	62	0
+claude/search-v02	e03650126bf68c7e7b45c2c18c9c4677a6a9f985	retain-unreviewed			36	3	0
+claude/search-v03	f5b40c5f4348231e1f1f415fb69d75e23f8b96f7	open-pr-reference	3,2,1		131	15	0
+claude/search-v04-rc	4e314efc1f0042fd4d81fe442fa7c64a88ee5519	retain-unreviewed			113	11	0
+claude/search-v04-rc2	95dc629acb929437af98f4a3e80a7311dd726844	retain-unreviewed			113	11	0
+claude/search-v04-rc3	b1a857ba5f4b05c69ec6af7fb3f08c743711440c	retain-unreviewed			113	11	0
+claude/search-v04	24471c144a6699c925a7afa1de0e5e631e84c146	open-pr-reference	5,4		238	42	0
+claude/strategy-3600-20261226	52b74791870041cd3f9564824359fbde7c2557e5	retain-unreviewed			7	0	0
+claude/teacher-xl	632df6187bb8087a6cc65492ee4c94a860e66ecc	known-essential			715	62	0
+claude/time-mgmt	ecc83e6e1d82f3c951466913771ee8d3590513ad	retain-unreviewed			508	62	0
+claude/v04-uci-flush-fix	5379f2165819bd3ef4901482f9485abc4686f9f0	retain-unreviewed			251	42	0
+codex/benchmarks	da798a6a61347ebf1cc179acbe77437618f17ddb	retain-unreviewed			280	25	0
+codex/blackthink-dna-baseline-20261219	fff4b81a2c688df38771a60c99bbd21a088cb5e6	retain-unreviewed			948	90	0
+codex/blackthink-oracle-v3-20261225	409710a3c0e3c8335028b4a104fc1359af41d7db	open-pr-reference	59		949	62	0
+codex/calibration	b7978fc4381f367347351bd287ad3f7ff91ffe19	retain-unreviewed			182	23	0
+codex/campaign-preflight-2026-12-10	7aa540df2342ea582fa1e3019efac558bdaf8054	retain-unreviewed			498	63	0
+codex/capture-history-lmr-20261223	a44054adfdde90ab01ade242a54ba242d6c1a28c	retain-unreviewed			592	62	0
+codex/ccrl-submission	1819cee78dcbe064eaa7ec0f4a852a28729af7f1	retain-unreviewed			295	42	0
+codex/cloud-cpu-pilot-20261223	1ae2905f69dfb3dcd453507851c26caa700f7f87	retain-unreviewed			594	62	0
+codex/cpu-lease-coordination-20261219	427f4afabe2bf64ffe78a2981b942d7e8519fd04	retain-unreviewed			581	62	0
+codex/cpu-perf-audit-20261223	0e0808ee7c81de4a85118e17a9d7c19c5413809a	retain-unreviewed			593	62	0
+codex/evolution	9c4abdcfb102c4e6857f1decad9d441c6d7a7d41	open-pr-reference	2		113	13	0
+codex/kaggle-gpu-pilot-20261223	723c1744992f3df3c0a618033aadab7ba8546b12	retain-unreviewed			1192	91	0
+codex/lazylegal-smp-n4b-b1-v5	4770b84d209b8ce1e202760b5f865caadc1fbd4c	retain-unreviewed			532	62	0
+codex/lichess-all-realtime-clocks	29baffd4e13b472e3ca8adef60582926c81ca060	open-pr-reference	15,14		91	8	0
+codex/lichess-autoplay	681f7560a87f9016a4ce8ad03abf1e68352aa946	retain-unreviewed			95	8	0
+codex/lichess-game-start-reliability	ea1f7c91357ce2f296b3ccc3422c2aeca5f62270	open-pr-reference	15		93	8	0
+codex/lichess-integration	a40258ab681b403e240cd2a7878fa4c45b97c2d1	open-pr-reference	7		87	8	0
+codex/lichess-n3-results	7f6fa6d606d140aae8e2a138aa7b44bffcd72aa5	retain-unreviewed			509	63	0
+codex/lichess-persistent-cooldown	fa60ee56210267fd0ff530165e4a3ea53e667c42	open-pr-reference	12,9		89	8	0
+codex/lichess-rapid-clock	e8748b6dd3f700df0a905c9795f471715e9a05b9	open-pr-reference	14,13		91	8	0
+codex/lichess-rated-play	e705581aaf3297957e1120cd833a03c2f3115a9f	retain-unreviewed			92	8	0
+codex/lichess-reconnect	8cfe2d45fac7d4b3b54757794c50c9f7e1ee42f8	open-pr-reference	9,7		89	8	0
+codex/lichess-retry-timeformat	9752dd386fdc6f896da7d9ec731b5c38544d7dea	open-pr-reference	13,12		89	8	0
+codex/n2-data-2026-12-08	6eca1f10655f03f6bcae6159cbbab82e002b3626	retain-unreviewed			310	50	6
+codex/n3-network-handover	08a22afaab3cd287329a484b0477b64eb2236e0e	retain-unreviewed			506	63	0
+codex/n3-overnight-guardrails	a72d66d17638a7884f07f701fbc4ef5acf46bfd9	retain-unreviewed			485	62	0
+codex/n3-research-kit	8e018a5857f55a55cf0c56a70c66ef0f1ba6cfdf	retain-unreviewed			503	62	0
+codex/n3-selfplay-pilot	c94b1fb913c3532169a2772a546819c3f8a0db20	retain-unreviewed			405	51	0
+codex/n4-campaign	e38f57dfbbfde18e24328eedfd5459120a64bfd6	retain-unreviewed			490	62	0
+codex/n4-fast-export	758a2a42eef5aaf1f9d01d8b553d3b405d94334f	retain-unreviewed			499	62	0
+codex/n4-fast-generator	916350f08ab97f9f43e4cf3a8854e6eeb2227f7e	retain-unreviewed			504	62	0
+codex/n4-fast-generator-v2	160eab3a14f22a98d3bc3253d9d43a24dd7344bb	retain-unreviewed			513	62	0
+codex/n4-fast-generator-v3	30b70447435dcf41b11af83ce9e53bb006d71649	retain-unreviewed			515	62	0
+codex/n4-fast-generator-v4	b0f3aa9871ed4381adf468afe724a7c0599924ce	retain-unreviewed			517	62	0
+codex/n4-fast-generator-v5	07fae4448c73e6f5d32a12b63cf3695c934c11f9	retain-unreviewed			522	62	0
+codex/n4-milestone-safety	6f6e5533b1f513e7244f271dfbe2ee50d7e12124	retain-unreviewed			499	62	0
+codex/n4-quality-uci-audit-2026-12-10	5031f4838776803530faad44303dade7d53686a2	open-pr-reference	41		511	62	0
+codex/n4-release-finalization	3f3f0059b376df1c42c6166280b963b820dc8bad	open-pr-reference	17		504	62	0
+codex/n4-see-directional	e784cb1d99ffefd818c4220ca25c55d6f5365969	retain-unreviewed			494	62	0
+codex/n4-supervisor-repair	1c51ca38dda44bb2dc2a5e964b719d204f949fff	open-pr-reference	45		644	65	0
+codex/n4-throughput-profile	9ce3f2e50cc43037b5ffb99f19c2499c7750aacb	retain-unreviewed			496	62	0
+codex/n4-v5-deep-quality-windows	79e2c6ba0198a8f35d3916a61ab02641b0bd126e	open-pr-reference	44,43		533	62	0
+codex/n4-verified-net-2026-12-10	f78d62cfaaf9cf1286588ee4556448d7c661c344	retain-unreviewed			496	63	0
+codex/n5-acceptance-w39	2d460dea2f595e82e276309dbe3daf67090ac536	retain-unreviewed			563	62	0
+codex/n6-blunder-resolution-20261215	6549e2a337350c02f30952c97e2a7352af2b6e59	retain-unreviewed			612	62	0
+codex/n6-capture-lmr-screen-20261219	77c47c60bfeaab34e8518527cc80d3c4e5f354a1	exact-head-alias-review		claude/n6-v06-rc	578	62	0
+codex/n6-capture-lmr-screen-v2-20261219	70c9ef7d99ebebc0b4103204b7fdbccd67a077c1	retain-unreviewed			580	62	0
+codex/n6-gen2-search-optimization-20261216	67ea43764d7bec7db06e3a00cfcb3d037eb49214	retain-unreviewed			581	62	0
+codex/n6-gen9-search-structure-20261217	012a874a80b58ac64b4256abf80fb8d6e56a5d93	retain-unreviewed			589	62	0
+codex/n6-h512-25m-acceptance	dcabb367f01f0c101f8c20c615a5a302713a9cae	retain-unreviewed			568	62	0
+codex/n6-h512-search-diagnostics	45e76511dfefe85106b665fadcd75cbbdeeda973	retain-unreviewed			583	62	0
+codex/n6-iteration-transition-trace-20261216	d6c5f810b65c2b5b2c44bdf3deaff202df031e9d	retain-unreviewed			580	62	0
+codex/n6-native-selfplay-qualification-20261216	09990a923c7f1b9fbe694f4e5066fa4b021a8609	retain-unreviewed			787	62	0
+codex/n6-root-effort-order-gen8	0a901239abeb3107c2fa63a507cf950505a092fa	retain-unreviewed			577	62	0
+codex/n6-search-inventory-20261219	2c643c4158f1a1521949830c81c28db42bdc4642	retain-unreviewed			580	62	0
+codex/n6-time-soft-budget-20261216	42773b1a7678d10e2282a66751388215e927c39b	retain-unreviewed			586	62	0
+codex/n6-v06-qa-integration-20261219	3054ee76006d884aafbce9a0ef270545fb154528	retain-unreviewed			594	62	0
+codex/n6-v06-readiness-resource-review-20261219	0d932c9f4c61dd1909be3eb0fa53f02ccb75a844	retain-unreviewed			587	62	0
+codex/n6-v06-uci-test-fix-20261219	1634057e727dc21f2bd37027091ad1c41bf9f493	retain-unreviewed			578	62	0
+codex/n7-a3-lazy-accumulator-20261221	b7b2f23707afa19785e9454c753737d7b13580be	retain-unreviewed			597	62	0
+codex/n7-advanced-search-20261220	fdcf67dd52decd94626e7e5922e04432d3872471	retain-unreviewed			591	62	0
+codex/n7-aspdynamic-overdrive-20261221	d999a0fd22bf00f9aa0080d773fa855988ca7703	retain-unreviewed			592	62	0
+codex/n7-capt-history-order-20261220	0ff228fb1284ce10d11d61c4fe72427ad1642db6	retain-unreviewed			583	62	0
+codex/n7-check-state-reuse-20261222	c0c6625882c36aa71f60bf62df436bac65d34acb	retain-unreviewed			592	62	0
+codex/n7-complexity-lmr-20261222	bdc9c3c91f0d310dfe15e5f6271a77b23762f49e	retain-unreviewed			592	62	0
+codex/n7-dna-holdout-summary-20261222	74592dfaecb4110ca39b646e90dc2f90a3079eb3	retain-unreviewed			1102	91	0
+codex/n7-dynamic-aspiration-20261221	60b9980a200a96b0ff09d5b2d24612bb7eebaa93	retain-unreviewed			591	62	0
+codex/n7-gain-history-20261222	9d3ac3d774b619469df5309c9f18908a0a47e109	retain-unreviewed			592	62	0
+codex/n7-h768-a3-neutral-expansion-20261221	bd20510898f79f3e14fa7063b28bc2f1e5420fd4	retain-unreviewed			596	62	0
+codex/n7-king-bucket-mirror-compat-20261220	3df5411fd75f2c6e3e35d3c151ebea389e313659	retain-unreviewed			582	62	0
+codex/n7-king-bucket-update-20261220	3723bdd472c0f295e11b871b4a93dc485e121bfc	retain-unreviewed			593	62	0
+codex/n7-lazy-parity-regression-20261222	0ad184afc0fc5fad65d7c4116f9873e7ce038af9	retain-unreviewed			596	62	0
+codex/n7-lazy-parity-tests-20261222	f59d8f44b3520279f78742b93694b4a1f40af1eb	retain-unreviewed			597	62	0
+codex/n7-lmr-diagnostics-20261221	907fea82b7939ce32b0eac6b03be5b6805ca91e7	retain-unreviewed			591	62	0
+codex/n7-lmrdiag-overdrive-20261221	97ab2c8cc5c1eef8caf142145ebcd9e780fa129f	retain-unreviewed			592	62	0
+codex/n7-qsearch-mate-probe-reuse-20261222	87bfd6f307f2054516e49006abaf3aa00cfd8984	retain-unreviewed			592	62	0
+codex/n7-see-order-reuse-20261221	436b23154aa3f5d7667baf32731f7226fb5dec1e	retain-unreviewed			580	62	0
+codex/n7-seereuse-overdrive-20261221	aac2fa9822af43d059e4d846bc4f0881d52f6645	retain-unreviewed			592	62	0
+codex/n7-staged-picker-20261221	c9058d52ce4633070773433c6d160d84bcdb9442	retain-unreviewed			591	62	0
+codex/n7-staged-picker-overdrive-20261221	9a60642609393a54be2332081876e6c85b93c074	retain-unreviewed			592	62	0
+codex/n7-staged-picker-parity-fix-20261221	fd06f65e695a8cecd722823ab671314e2eb76b57	retain-unreviewed			591	62	0
+codex/n7-threat-severity-lmr-20261222	683d3c59f4fc072f81bead9e9f6778bab31686b6	retain-unreviewed			592	62	0
+codex/n7-tt-prefetch-20261221	036e036abe2ebc767f03557668ef66ad519cf2cc	retain-unreviewed			580	62	0
+codex/n7-tt-rule50-bound-regressions-20261222	014666e0da631c8a046839d82155bd4cee11b49e	retain-unreviewed			592	62	0
+codex/n7-ttprefetch-overdrive-20261221	09e8e017ee846356e7edd4cbe234e55cc343371b	retain-unreviewed			592	62	0
+codex/n7-wide-nnue-runtime-20261221	5f9af42fafebfe4c4ea80c3797987af715fae17d	retain-unreviewed			593	62	0
+codex/n7-window-a-nnue-regressions-20261222	aba4c3cd70d7bca19143bf3867daf97882739a2a	retain-unreviewed			596	62	0
+codex/night-status	306bf939756bc26d51a43ef3e6d70f98b8602a1b	retain-unreviewed			5	0	0
+codex/nnue-common-validation	794df4796474887938acce359a0a877b7ba096c5	open-pr-reference	8		297	42	0
+codex/nnue-data-pilot	300ec05e865ca8beabc2dd213223fe550a85ae92	open-pr-reference	6,5		171	21	0
+codex/nnue-fixednodes-diagnostics	0810d36ef78c6cd3675d14d601b32c1005e0dbf1	open-pr-reference	11		379	50	0
+codex/nnue-push-bucket-guard-20261223	46d034e26abd55d5cb9bc61fc87293ffc8556acf	retain-unreviewed			592	62	0
+codex/nnue-search-runtime-smoke-20261227	ab04279ac5cab8ae85d183213a5ded722ff9dae8	open-pr-reference	63		597	62	0
+codex/nnue-teacher-rescore	618fed76db485461755380c90bbc0d427e549059	open-pr-reference	6		174	21	0
+codex/nnue-v05-windows	600521513e58abaa41d2d0951ff47ccc8b4c8dc9	open-pr-reference	16		298	42	0
+codex/nnue-wdl-ablation	e3186c889ae3d8236f02d43372bcd470f30b179a	open-pr-reference	16		301	42	0
+codex/offline-audit-toolkit-20261227	4d427c6bc18fc6fcf16e098dc7a1c939e1ab8cff	open-pr-reference	62		1411	114	5
+codex/operation-3600-marathon-prep-20261228	c722c4ce26159bcc92ac5bab13cd6f34f42501a8	retain-unreviewed			595	62	0
+codex/pawnhist-lmr-signal-20261223	7b303a8e428b998b795f2d344d64f77225c114e2	retain-unreviewed			592	62	0
+codex/portability-v03	3ba360e987aab6656f29579b416265d01b4d7903	open-pr-reference	3		131	15	0
+codex/portability-v04	b5d9e56b605897f1c95cf5612f11b1ba3825fe0f	open-pr-reference	4		166	21	0
+codex/review-v04	f818693197e2e0caf13ba967168a775c91eed173	retain-unreviewed			243	43	0
+codex/see-promotion-guard-20261220	02956bc470ddac32d735d4312d536cb31a975ccd	retain-unreviewed			590	62	0
+codex/see-reuse-qsearch-20261223	09e10b821dccef7f7b9fe1550bcf2bda27f10be7	retain-unreviewed			592	62	0
+codex/studio	a874003c2dcc8c9ce0399ea4c3f6cb0717b001cc	open-pr-reference	1		106	8	0
+codex/uci-regression-preflight-20261227	d1fff1c0ddf35496efa5240e280651720ab1e3d2	open-pr-reference	61		596	62	0
+codex/v04-uci-stability	de101178bc7a4397bd431ea96e66f796f61a89e6	open-pr-reference	10		244	42	0
+codex/v11-frozen-source	c75c056f94544a8334d0f404c9c61b213e127593	retain-unreviewed			476	62	0
+codex/v11-n3-integration	9b750da0b0ba2e86c3f11e315c945f7cc106b812	retain-unreviewed			281	25	0
+codex/v14-search-experiments	05dcf987b8ede1ea714306f533450c955ab19d8f	retain-unreviewed			285	25	0
+codex/v15-eas-style	1770c45ef5eb2051a6fb85c7252be75264b08f9c	retain-unreviewed			293	25	0
+codex/v16-speed-search	73d6e12472a50380d43370f95decb057292d725b	retain-unreviewed			311	25	0
+codex/v17-search-time	fd04a83aeb9c8ddb7d85e1f5c9e25414baf21fb4	retain-unreviewed			328	25	0
+codex/v18-tactical-horizon	2695175af3e815ac28c4f37b30948c7d58269162	retain-unreviewed			341	25	0
+codex/v19-search-ordering	da2d05ca1a2c88904ccea0b2de00172a23d4ee9f	retain-unreviewed			355	25	0
+codex/v20-strength-kernels	cb707f8d97990231c5cb15f22de9cd066c3b0061	retain-unreviewed			377	25	0
+codex/validation	c55131eadc179c39fb9af59c864e218ae46991fc	retain-unreviewed			21	0	0
+codex/validation-v02	48b692cc0608864f96177c59c0029c7918e64a1c	retain-unreviewed			36	3	0
+docs/refresh-readme	0cfdd3c2d84f3aa9e0f4ece31434540092efb34a	retain-unreviewed			4	0	0
+docs/repository-navigation-20261219	b641fa76f1ae45f8c6ace0598a9466b4063a8763	open-pr-reference	55		639	62	0
+dot/adaptive-aspiration-gen13-20261225	84376e433d1328e283016a56281bd53729c30a30	retain-unreviewed			615	62	0
+dot/ag03-upper-remote-20261225T2227Z	cae42ae7d8b909ece0a52e03ae1ebb2e13e82127	retain-unreviewed			608	62	0
+dot/ag05-diff-quarantine-20261225	7c5f2f8ff0bb887958e9eeb93a8062cb1300b9bc	retain-unreviewed			1071	62	0
+dot/ag05-diff-ref-fallback-20261225	83114f27a45609697066351f883f445b4ae3ec42	retain-unreviewed			951	62	0
+dot/ag08-wrong-bishop-fortress-20261225	d736685dac309087a1c7a18163ea9148f4ef3436	retain-unreviewed			612	62	0
+dot/agent01-nnue-20261225	15205e366b2010527734bde3b1a50d30a67ca2ab	open-pr-reference	59		980	62	0
+dot/agent02-arch-20261225	143f61aca0587cdba54c27c9f4c66832e37b9aa0	retain-unreviewed			612	62	0
+dot/agent03-quiet-attack-context-20261225	ba0ddcd7d37d9e2796918dc12961087f9ec4928a	retain-unreviewed			598	62	0
+dot/agent03-search-20261225	288bd2193ee274e637c4c2bdfa749a8a06a5568a	retain-unreviewed			606	62	0
+dot/agent03-tt-upper-hint-20261225	cb13c002abe9af5713bd931903c4af9589614984	retain-unreviewed			641	62	0
+dot/agent04-evasion-prefilter-20261225	5a04a2898dcc1b5bee3ae1c0c8a1469c0c699981	retain-unreviewed			598	62	0
+dot/agent04-exact-fullpath-join-20261225	96453e62c62ce37e265baef8c8cd621b93489052	retain-unreviewed			676	62	0
+dot/agent04-speed-20261225	cf36ea41b5377d7f9ac788392ebd210ee5aabe3d	retain-unreviewed			627	62	0
+dot/agent05-dataforge-20261225	06daedda758f83a101116301f25926e7d71bdee4	retain-unreviewed			936	62	0
+dot/agent06-research-20261225	d9161fca5d98f083f12bfca72bbc63c22d58a4f1	retain-unreviewed			612	62	0
+dot/agent07-testing-20261225	6ba27966d237478848e3fc78118a76eecd464054	retain-unreviewed			1045	62	0
+dot/agent08-endgame-20261225	d0f795584eb29d163024c460247440cbd2154a79	retain-unreviewed			599	62	0
+dot/capture-lmr-safe-20261225	8214cd9d45f0d1fb254b3a0899cbd74fc8751238	retain-unreviewed			612	65	0
+dot/compute-ci-20261225	1e58da4797daaf54329e333f105a2a01b54361b1	retain-unreviewed			598	62	0
+dot/compute-coordinator-20261225	7c5c3c2475cc1baee606ae2adf6df64b31feff93	retain-unreviewed			1109	76	0
+dot/cont4-gen13-20261225	525a05c343e61a56e3a71ec2f5a9855409cf9242	retain-unreviewed			620	62	0
+dot/corr-pawn-direct-20261225	968f337eaf8581c6defe36970433586461e75063	retain-unreviewed			609	63	0
+dot/corr-pawn-timed-20261225	9a4e9e5e86871e4d6f038ec1addab6cc67e589de	retain-unreviewed			745	64	0
+dot/corr-raw-trend-20261225	fad1f9775fbc74f4f644d9b774325bee04916687	retain-unreviewed			616	62	0
+dot/corr-timed-loss-audit-20261225	eff52f87c8b0ee50262ee826ff1194f9268506d2	retain-unreviewed			754	64	0
+dot/endgame-dtm-20261225	835c249dd7a40d0969000e09ac2310e4eb099a1a	retain-unreviewed			603	62	0
+dot/endgame-op3700-20261230	0db9eea95bad5bf9a1802a1a6f80b741bf6dd9aa	retain-unreviewed			844	62	0
+dot/external-data-pilot-20261228	bec8e6add237c6aa0281e15d566dfb9ef3622820	retain-unreviewed			649	62	0
+dot/first-pick-fused-20261225	ea478b90d631b14613c51a59b0fd1eb8d962e448	retain-unreviewed			619	62	0
+dot/fresh-e050-research-20261225	a9da1cc8d033712e3e7c29fb1abc73affa0f4f27	retain-unreviewed			639	62	0
+dot/g3-optional-draw-claim-search-20261230	a701aa0b7eac4a621255ad92703b70a62f0fb2fa	retain-unreviewed			636	62	0
+dot/g3-pawn-king-tempo-rfp-20261230	2177139d30baf236aa12de5fc54ba4de4c235467	retain-unreviewed			676	62	0
+dot/g3-qsevasionfloor-plan-20261230	0ee5bbc8f2c11508d0a83df3c475ca15be83a172	retain-unreviewed			641	62	0
+dot/g3-qsordinarycap-20261230	3fbebd9d122c0574932cd4d2691af6fcac5ed392	retain-unreviewed			662	62	0
+dot/g3-root-depth-stability-20261230	584879314c21ca1e3b6c72f7f2a4ae95ab380a62	retain-unreviewed			673	62	0
+dot/g3-root-runnerup-order-20261230	53c33c8cf590495200cb5411043a8640ce3ea0ed	retain-unreviewed			635	62	0
+dot/g3-see-legal-audit-20261230	0a4ba0835b0a1999d2791e7d878b4359ff96e680	retain-unreviewed			666	62	0
+dot/g4-final-union-only-20261230	f2eb1104fc9ce43722f38f04d25c528a2ab76110	retain-unreviewed			748	62	0
+dot/g4-h40-depth-stability-20261230	0248886fa60bf7c07a4d8dfbd8397167552f34e3	retain-unreviewed			683	62	0
+dot/g4-h40-warm-replay-20261230	025748ef52800fa88d9909484564de810562a0cd	retain-unreviewed			687	62	0
+dot/g4-lmp-supplement-20261230	aaf0fd975cf8567a3a5283a3e6448cdba6b606f6	retain-unreviewed			742	62	0
+dot/g4-own-g3-pool-expansion2-20261230	ce248ffbf2d9bd31dc4cbe2a79173ad6f187f7ed	retain-unreviewed			702	62	0
+dot/g4-own-g3-pool-expansion-20261230	ab2fefd49d23e8ec4826d652f661634dfa1a041c	retain-unreviewed			694	62	0
+dot/g4-own-g3-sensible-pool-20261230	6454277e248b0ba82335594275c35c4235a9b363	retain-unreviewed			669	62	0
+dot/g4-wave206-independent-audit-20261230	59512084d68bc990efe6c939dfd5cbbe6acf5410	retain-unreviewed			678	62	0
+dot/gen17-independent-night-20261224	6a088aa0abb5e45e46ea9ff93714d8cfc922a404	retain-unreviewed			836	76	0
+dot/gen17-independent-pilot-20261224	1ca9f20b53ac67d144f26a27d44be32661ce267c	retain-unreviewed			614	73	0
+dot/gen17-strength-20261225	e927b10f1a9e58380b6f1fee2408f9aac442b9f8	retain-unreviewed			938	76	0
+dot/gen17-warmtrain-20261224	14df7198a8016da322e2ca7c6cf59eeb658b2a75	retain-unreviewed			622	74	0
+dot/histcheck-gen13-20261225	8a993c244a1bd0945fb80b0d4b3b908fc1364788	retain-unreviewed			616	62	0
+dot/home-return-20261225	d6b9b460faebca4191dc8b3a7c53dbd19f807ad9	retain-unreviewed			897	62	0
+dot/improving-fallback-gen13-20261225	50dda0ed0fed4b5df32e7c07843efd75fa722ae3	retain-unreviewed			619	62	0
+dot/independent-loss-nnue-20261225	f9eca1c445a9655c07f14fb2b9fd66b7295d32de	retain-unreviewed			634	62	0
+dot/kbnk-conversion-20261225	67b78a22cde6ef77090a7c9df056fd78e66d10d6	retain-unreviewed			615	62	0
+dot/kbnk-dtm-20261225	82f3bc891dc6cb5bfa1ab3e0dcbd89ad2dbc7345	retain-unreviewed			603	62	0
+dot/kbnk-root-20261225	899de8a677aabce3999672aea9d47f3a97d925dd	retain-unreviewed			629	62	0
+dot/kbnk-root-history-20261225	1dcf89a04f7de22303ac75639d699f7e8dc64393	retain-unreviewed			644	62	0
+dot/kpk-draw-only-20261225	e00d6be0eda0d26d562364b08b156c9a13ecdd2e	retain-unreviewed			600	62	0
+dot/layer-lr-contract-20261225	c7751a63a1d2965f12d7384d7486ebbb50e4d70e	retain-unreviewed			598	62	0
+dot/lazy-accumulator-parity-20261225	5e5170019970074f24f260148233a3ef08886128	retain-unreviewed			613	62	0
+dot/lmr-frac-gen13-20261225	fe7faba30f02b7c8682275878cd1ce543e344717	retain-unreviewed			619	62	0
+dot/lmr-frac-timed-20261225	e468f71fcd6010bd21c65d948908df0172185885	retain-unreviewed			641	62	0
+dot/lowply-gen13-20261225	1743f229e517334c0617f62a0ddf21aa99ebc693	retain-unreviewed			619	62	0
+dot/lto-only-20261225	ad8243e6611dff2d8752f999793978b1ec6afdce	retain-unreviewed			610	62	0
+dot/mission100m-storage-prototype-20261224	18f97101fdb63fb0052563f6ca6c0480e5aa7b09	retain-unreviewed			1199	91	0
+dot/nmp-verified-extra-20261225	408957d74e5db6591ee9c9445f2f57b4e756c9e7	retain-unreviewed			609	62	0
+dot/nnue-a5-cache-audit-20261230	cf94be322c5ac3e7a4861bf76c1d0fd4d83b2633	retain-unreviewed			660	62	0
+dot/nnue-channel-audit-20261225	d935906af2526f1ed494078b05c0799ad04b8f3b	retain-unreviewed			633	62	0
+dot/nnue-e0lite-op3700-20261230	a990e22d41f4ed23e012ccf4aad6ba476ac6f54c	retain-unreviewed			716	62	0
+dot/nnue-kz-lite-g3-op3700-20261230	ae9b01e91f84d26bdc582ba23252e7b22aac1d33	retain-unreviewed			627	62	0
+dot/nnue-kz-lite-op3700-20261230	3da423ff8614ccd6bdcf0dc68fd640885cb87fcc	retain-unreviewed			660	62	0
+dot/nnue-layer-attribution-20261225	42d7815e8df2af1616ccb82875883814d5ee086d	retain-unreviewed			599	62	0
+dot/nnue-mob-bishop-lite-g3-op3700-20261230	b866cba53341338d158bb09b67dd226f5ecd7c74	retain-unreviewed			623	62	0
+dot/nnue-output-gradient-audit-20261225	fbcf8960d4e4e994bb565cde602957642e33fbbd	retain-unreviewed			613	62	0
+dot/nnue-p0-op3700-20261230	7fba17af2199cd3dfea48e0aff27cf3a6e5c500a	retain-unreviewed			701	62	0
+dot/nnue-p0lite-op3700-20261230	fb465d87b6fc118315f1418a50e51a81039599ad	retain-unreviewed			716	62	0
+dot/nnue-pin-lite-g3-op3700-20261230	1e9aca25a6c83028510197bf292c2623289f5089	retain-unreviewed			623	62	0
+dot/nnue-rook-expert-op3700-20261230	ac2a8bffce35fd3467cfdd544bcc614e1fe3ff19	retain-unreviewed			619	62	0
+dot/nnue-xrq-lite-g3-op3700-20261230	d3f09cf80282794dc121ef414abd3b171bb84a72	retain-unreviewed			623	62	0
+dot/normbig-binding-gate-20261225	f7fdab88f583894a3c07973cd1f1be9554bbd6ff	retain-unreviewed			597	62	0
+dot/normbig-game-proof-20261225	fefa241665e279ea7647760c33b93dd8dac62670	retain-unreviewed			602	62	0
+dot/op3700-recovery-teacherxl-20261231	40e409a9f37056186b0ea736795f4ca54119982e	known-essential			776	62	0
+dot/probcut-gen13-20261225	253cd0bfa6da4fd33ee4414e26c608f233ae53e8	retain-unreviewed			615	62	0
+dot/qsearch-existence-reuse-20261225	a85bfe7210635df8d17dc61e2970aa5b37787815	retain-unreviewed			617	62	0
+dot/recovered-gen13-mirror-20261224	cb5dd1d2ac8a6a1b344435c5b70192291a6a405a	retain-unreviewed			610	71	0
+dot/rfp-safe-discount-20261225	be63ce3eb7362314be08219fa3224508570a4430	retain-unreviewed			614	62	0
+dot/rook-race-horizon-20261225	e0556294ceb853d13c8212b1c9cf7f88d41cdcc7	retain-unreviewed			601	63	0
+dot/root-shelter-order-20261225	e672522d0c1434bbb716ac66968783ab6bdccfc9	retain-unreviewed			617	65	0
+dot/score-row-hoist-20261225	9d6f0ca4ab90f4783cd0c45ad8197ee4a6455286	retain-unreviewed			614	62	0
+dot/selfplay-node-budget-20261229	6d17d5f06fea42519aeac03d8085177ea82f6253	retain-unreviewed			753	62	0
+dot/sf19-teacher-pilot-20261224	528b6bc1495cff196e6f6adfa5f1e37ecda94d99	retain-unreviewed			610	62	0
+dot/state-aliasing-20261225	0b19fd958fe1a63aeae18100b97e62a217b70509	retain-unreviewed			602	62	0
+dot/state-feature-contract-20261225	558195be45cd8cb15fa89254c2c0ec0718723ff0	retain-unreviewed			607	62	0
+dot/state-history-deep-20261225	1e20d15b9de6b271933604cd9a022acc7d77c518	retain-unreviewed			608	62	0
+dot/state-history-pilot-20261225	932d5c0213e37352651ee457f123762286c72c9a	retain-unreviewed			602	62	0
+dot/state-replacement-receipt-20261225	948d291870fc8400f52536d0f73cf2e033dfac58	retain-unreviewed			610	62	0
+dot/state-replacement-small-20261225	13456280d7641291b8f3f7a04c292686df084410	retain-unreviewed			605	62	0
+dot/strong-singular-20261225	e755666dc2dba59faaff08953f0531585d978b33	retain-unreviewed			627	62	0
+dot/true20k-scale-20261225	1f61a3f821ba7a7fa325d5af7745dcec8f72bee1	retain-unreviewed			657	63	0
+dot/tt-slot-alias-20261225	7610ef8b7512ab1b445051040b6b0e47a48bf265	retain-unreviewed			610	62	0
+dot/width-cost-20261225	b160c18d956674eb3d8f4eb219ed4a745084540c	retain-unreviewed			611	62	0
+integration/calibration-v12-strong	bbbf4022f3688cbd3707808374ec39acfbbb863a	open-pr-reference	40		530	62	0
+integration/n4-evening-safety	342069080bb62b065af3cc2195d9da33d5a66c74	open-pr-reference	41,37,35,33,27,26,24,23,22		510	62	0
+integration/n4-lazy-smp-clean	45191726f91cf72c95662089e4860496e640c654	open-pr-reference	36		518	62	0
+integration/n4-pgo-windows-build	3e5ea72ebc3c2563118bca42f5757a7971e3ffe2	open-pr-reference	27		512	62	0
+integration/n4-stage-avx2	83671f4a871538d22424f02807aa16b1fdcaadce	open-pr-reference	25,24		513	62	0
+integration/n4-stage-deferred	ae9af7e5a436de15264c36948599d035960111a9	open-pr-reference	25		514	62	0
+integration/n4-stage-lazylegal	302a4388007786948b1f5175c25ac6562ad9bb07	open-pr-reference	23		511	62	0
+integration/n4-stage-tt-cluster	8bf71ce02ec0e904cbe366bac149d71a32a4acc6	open-pr-reference	26		512	62	0
+integration/n4-syzygy-clean	6166fd8dcae1310f909d10e49f470f7fa1cf970b	open-pr-reference	42,37,36		516	62	0
+integration/n5-architecture-bridge	4136c3447cbf9d2f16130318f60d82a8351b00da	open-pr-reference	39		492	62	0
+main	67ed44eccb4f17505066c34230851fa988f28155	known-essential	45		5	0	0
+n3-overnight-results	b1cf2fbd468607478c5df6b5a3e56d266cd5f9e9	retain-unreviewed			487	62	0
+ram-dotman/kaggle-cloud-20261223	081c9d75533b00600cf1a1248eff9fb4d01dbac7	known-essential			1262	91	0
+release/readme-cleanup	dfc81ad1f2ca1eff0fa20ee5f220cbeb40ae929e	merged-documentation			5	0	0
+research/a11w-dna-20261220	117471796b53059c98378bb7b70abddfb31c3674	retain-unreviewed			39	10	0
+research/bitboard-attack-probe	f7285775ec95f05ed507884661e9337eb74e2dac	open-pr-reference	20		511	62	0
+research/fixed-node-transport	61e4454593bb027bebab6198a74f3250a416dda7	retain-unreviewed			529	62	0
+research/lichess-blunder-replay	ab1e54183295d39029327e94d18b6925fa8452d7	retain-unreviewed			492	62	0
+research/lichess-n4-release-switch	ab2c792318c94d1be751a8d43d207653156f23cf	open-pr-reference	32		101	8	0
+research/lichess-neutral-book	2d6ff5d4a56fd455bc5f6fb9fefe229afc14c42f	retain-unreviewed			98	8	0
+research/n3-direct-calibration	10884c1785c55b010c1733b178bbef627bfa5892	retain-unreviewed			565	82	0
+research/n4-25m-boost	d6f1527d7a1666f52e6f97012adb7240050e6cdf	retain-unreviewed			499	62	0
+research/n4-adjudication-safety	7a61a7b8ee0e453ff5b7c6471e40b39b1661c9ab	retain-unreviewed			500	62	0
+research/n4-compact-feature-cache	5ca0f4598100129a2ec2ccf17450216864015725	retain-unreviewed			519	62	0
+research/n4-data-pipeline-v6	93bfd2fe727f4ec5b0e1629a1d05226eeef0163e	retain-unreviewed			504	62	0
+research/n4-decoded-feature-cache	149833cb3e2af74d18200a63bfbcc4b400770d47	retain-unreviewed			518	62	0
+research/n4-deferred-accumulator	5256861fce4f76a1aac29543c73b831446d3cf9d	retain-unreviewed			517	62	0
+research/n4-eval-lazy-refresh	066b91ea65f4c5e27de0b147f6e58e25cdc042d4	retain-unreviewed			516	62	0
+research/n4-factorization-safety	360d7bbfc2f6e45793ce3eaf32feed0f3f473f37	open-pr-reference	18		490	62	0
+research/n4-fast-target-config	7cedbaecc591e4aa42fe41e599ec8b3474730d48	open-pr-reference	32		104	8	0
+research/n4-gpu-iteration	b9f754e24a6363bcd0a5a149095225d0b0f02c00	open-pr-reference	28		514	62	0
+research/n4-opening-quality-probe	aa980bc7be321ca3778958e049e0ef546155f88e	retain-unreviewed			541	62	0
+research/n4-post-lmr-confirm	17a8ef6f3c4e85ce5cc63cdc2248871ace21d3a3	open-pr-reference	33		512	62	0
+research/n4-quality-loop	531908840653f556609df644db711d379a025cc3	retain-unreviewed			523	62	0
+research/n4-quality-safety	2e3288e6fce009e91528a11fd08861dfa084137b	retain-unreviewed			513	62	0
+research/n4-rapid-iteration	b28a46ab7c3c706647add74fa168659e06781f07	retain-unreviewed			512	62	0
+research/n4-rescore-net-safety	7c3a3c6d9693b7cd292d56f8fa8da8d628725489	open-pr-reference	38,29		516	62	0
+research/n4-spsa-wave2	eec1ec3a447d7bd74a471c9caaf394c4a0cf8006	open-pr-reference	35		513	62	0
+research/n4-staged-spsa	0e6e831527d5bea3527414a081bfc55a69759c55	open-pr-reference	30		527	62	0
+research/n4-stagnation-diagnostics	de148065fb6ffc5ad28806e57dbd0c8537f9664c	retain-unreviewed			524	62	0
+research/n4-training-efficiency	e92e3642162ff853aefa787405eea0749393b1c5	open-pr-reference	17		504	62	0
+research/n4-tt-eval-hint	d6e3adcb0b848ec27beb79d5827827307e25cbc9	retain-unreviewed			513	62	0
+research/n4-v5-clock-preflight	c320085bf9c3a7dae2abf99640fa9c3471f23b57	retain-unreviewed			523	62	0
+research/n4-v5-clock-windows-acceptance	4a1d94542799c12693701460db541b6d35469c05	retain-unreviewed			526	62	0
+research/n4-v5-deep-quality-audit	ec6316c65bc8d2b25eab9dceaf7e1378418cce68	retain-unreviewed			529	62	0
+research/n4-wdl-huber	e0910d6ec5f1a42955f9f298e77c7f7fa47e86d5	open-pr-reference	28		517	62	0
+research/n4-windows-runner-error-mode	f6e9df4bf23049ce64f9ba504ea5af2dc1a58cfa	open-pr-reference	40,34		526	62	0
+research/n4b-bounded-pipeline	566356bb4d48552470402530300c41386828c464	open-pr-reference	38		519	62	0
+research/n5-completion-gates	c24ff4ad9f61b016ce480c264bc8452c78c3df59	retain-unreviewed			559	62	0
+research/n5-diagnostic-scope	3f6bf29424ae3bb3ae1478a3a92d7934206362c2	retain-unreviewed			530	62	0
+research/n5-isolation-resume-guard	47cf0e8a80079956b03ceffe5789168ee2d598b1	retain-unreviewed			568	62	0
+research/n5-loss-replay-correctness	b135f4a56ba8d31d01bf15cd5e4cbdd5563d8051	retain-unreviewed			546	62	0
+research/n5-staged-acceptance	db0776bd1c4a05a3807474042f9debdca7666faa	open-pr-reference	31		491	62	0
+research/n5-training-quality-probe	5226efeca9290f0a5fd00945fd654452971fb501	retain-unreviewed			528	62	0
+research/n7-cloud-pawn-pair-test-fix-20261222	f4b4fb1bceb37e7890eab736be24026d99f7e439	retain-unreviewed			600	62	0
+research/n7-cloud-threat-xray-fix-20261222	ecaf8b2544254c93d0a27ba3788981431fa40029	retain-unreviewed			600	62	0
+research/n7-pairwise-simd-prototype-20261222	8bc497386f1648885524360479d92e0413e6582c	retain-unreviewed			600	62	0
+research/n7-pawn-pair-features-20261222	b5ba568932625d95b41123fd0a678074141672fb	retain-unreviewed			600	62	0
+research/n7-threat-features-reference-20261222	fb073edd4942b17ca5153620d382f89042156292	retain-unreviewed			600	62	0
+research/native-packed-spool	1e32288b808b5fa847c1bdfd93e07730c3d63216	open-pr-reference	29		514	62	0
+research/q3-fused-validation	6248adb8159c8f9d12b45da075f1c2e896e78d06	retain-unreviewed			514	62	0
+research/restricted-root-tt-isolation	32bf35648bd9610fb754375751b9f363623e08b5	open-pr-reference	19		511	62	0
+research/same-colour-bishop-draws	d0bacf2e1038cc51044ea5c457769d0c49f749e0	open-pr-reference	21		511	62	0
+research/sprt-iteration-speed	9d15cbc7332f3f35264a7cdab882fb83f1a6ddeb	open-pr-reference	34,30		523	62	0
+research/stockfish-roadmap	faa6f79c5b625c73becbf55ee1353d65068af20b	retain-unreviewed			519	62	0
+research/tt-clock-endgame-safety	f1ba35b1a310f4b1ac19bf691c8726d36d6e023b	open-pr-reference	21,20,19		510	62	0
+research/tt-cluster-prefetch	2820bc26e222ac4a952130901fc6d563bf9143ce	retain-unreviewed			518	62	0
+research/v11-adaptive-time	8950541cb0a943fe6b6a6e2575f4ce8b8029811f	retain-unreviewed			483	62	0
+research/v11-endgame-geometry	6afa56671985af63f22a87ac34f3ca4b4ba95e24	retain-unreviewed			490	63	0
+research/v11-syzygy-root	9a961d504bd0ecea603ba2909642eae73cd92aa3	retain-unreviewed			483	63	0
+research/vidbot-tablebase-evidence	5e7f6fe9161148496e504238d92e273c192265c3	retain-unreviewed			561	62	0
+review/ccrl-private-060	0c3aa153d223a8b22820431b8b5765fdc86d705a	retain-unreviewed			1028	90	0

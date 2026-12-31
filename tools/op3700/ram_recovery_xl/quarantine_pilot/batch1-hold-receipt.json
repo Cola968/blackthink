@@ -1,0 +1,39 @@
+{
+  "attempts": [
+    {
+      "complete_sha": "7cb07dbe6ed225e1e061e65367c9f3151b6c7be7a9152c303c86350713664fcf",
+      "held_keys": 409,
+      "name": "source-000",
+      "plies": 12,
+      "reason": "PROTECTED_PREFIX",
+      "root": false,
+      "source_bytes": 145328
+    },
+    {
+      "complete_sha": "e20e160a09a6edd13dbc2968e733581056738a7beba3fff217f4c48b134e81c3",
+      "held_keys": 359,
+      "name": "source-001",
+      "plies": 12,
+      "reason": "PROTECTED_PREFIX",
+      "root": false,
+      "source_bytes": 140363
+    },
+    {
+      "complete_sha": "7671155b331204d71d6347af1434e39b47aa59f9cf730288b5f6b327a1be276b",
+      "held_keys": 2444,
+      "name": "source-002",
+      "plies": 117,
+      "reason": "NATURAL_TERMINAL",
+      "root": false,
+      "source_bytes": 998907
+    }
+  ],
+  "digests": 3167,
+  "digests_sha256": "7750a78386cb2d1d8766ac1699f9d55ad979e088014cf298f987d0713e92f30a",
+  "expanded_gids_sha256": "c95d2aa34c62cb5580ad74e1f37ef7758a055e97cfe3dc4b29a881c5d0ac73a3",
+  "gids": 51,
+  "gids_sha256": "0098e0e141dcbbdec3bfabe7407ef675f1091005a5caf2fd7b842c5d687cc249",
+  "keys": 3167,
+  "root_count": 0,
+  "status": "QUARANTINE_RATE_PILOT_REJECTED_SOURCES_ONLY"
+}

@@ -1,6 +1,6 @@
 """G4 data, one merge for all arms: g4_build.py [--test]   prepares Ram's rows (held games out, cap on |score|>600, endgame cap), merges, checks, writes pack-g4/ and the arms pack-g4-A..D (hard links). Starts no training.
 A ordinary = pack-g3 + night r/s/e | B = A + weak classes (w) | C = A + Ram middlegames x3 | D = B + Ram middlegames x3 + H40 x3 + capped endgames
-Ram's rows are few (about 3 %), so they count three times; without that no match could show their effect. Decided 31.12. 08:50, before any G4 result."""
+Ram's rows are few (about 3 %), so they count three times; without that no match could show their effect. Decided 31.12. 08:44, before any G4 result."""
 import glob, io, json, os, shutil, subprocess, sys, zipfile, numpy as np
 from pathlib import Path
 import wdl_rule as W

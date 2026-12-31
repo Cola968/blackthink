@@ -82,7 +82,7 @@ Gates, cheapest first, stop at the first failure:
 4. Two equal playing nets, same positions/steps/seeds, labels XL vs current -> games against G3, then external.
 Pawn and attack features one at a time. Own data only.
 
-## G4 build, fixed 31.12. 08:50 before any G4 result
+## G4 build, fixed 31.12. 08:44 before any G4 result
 - Ram's final delivery (31.12. 01:03): all SHA-256 ok. Final union 30,402,930 digests (contains tier F) and 4,237 held game ids are in exclude-extra/. Small test with 533,774 rows: 0 protected rows left, result byte unknown in every w and t row.
 - One merge for all arms (g4_build.py -> pack-g4, arms = linked files), so duplicates are decided once. The old training rows (pack-g3) now pass the full check too; about 1.5 % of the sampled rows go out.
 - **Arms:** A = pack-g3 + night r/s/e; B = A + w; C = A + Ram middlegames (V1, V2, M; cap 16 % over 600) x3; D = B + Ram middlegames x3 + H40 x3 + at most 800,000 endgame rows.

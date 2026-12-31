@@ -7,7 +7,7 @@ Rows of 'decided' files carry the sign of the score in this byte, never a result
 import hashlib, json, re, sys
 from pathlib import Path
 C = Path(__file__).resolve().parent; UNKNOWN = 255; RELEASE = C / 'WDL-RELEASED.json'
-GUARDED = ['wdl_rule.py', 'train_a4.py', 'train_thr.py', 'train_pk.py', 'nnue_train_masked.py', 'xl/xl.py', 'merge_g4.py', 'merge_data.py', 'test_wdl.py', 'night/bt_gen13.exe']
+GUARDED = ['wdl_rule.py', 'train_a4.py', 'train_thr.py', 'train_pk.py', 'nnue_train_masked.py', 'xl/xl.py', 'merge_g4.py', 'merge_data.py', 'test_wdl.py', 'night/bt_gen14.exe']
 
 
 def known(r):

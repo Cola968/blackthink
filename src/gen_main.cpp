@@ -12,7 +12,9 @@
 // Moves (31.12.2026): next to every .btd of a production run lies a .bmv with one 8-byte Aux per row, same order; the .btd is unchanged, old programs ignore the .bmv.
 //   pol-train-X / pol-val-X (.btd + .bmv): positions the value data leaves out because the side to move is in check or the best move is a capture or promotion. For learning
 //   moves only; without them a policy would only ever see quiet moves. Not deduplicated here.
-// GEN_FULL=percent of the r/s/e games that are played to the end by the rules, never adjudicated (flag FULL in the .bmv). Only the set of ALL games with this flag is an unbiased sample of results.
+// GEN_FULL=percent of the r/s/e games that are played to the end by the rules, never adjudicated (flag 64 = drawn for this sample before the game).
+//   Only the set of ALL games with flag 64 is an unbiased sample of results. Flag 16 = the game really ended in mate, stalemate or dead position (set after the game).
+//   played = 0 also in the last position of an adjudicated game: its best move was never made.
 // wdl 33 = draw by threefold repetition or fifty moves in the game: a draw by the rules if claimed.
 // games-<tag>.txt holds every 200th game (type|start fen|moves|result|reason|records) for an independent replay.
 #include <atomic>
@@ -35,7 +37,7 @@ static_assert(sizeof(Rec) == 32);
 constexpr std::uint8_t UNKNOWN = 255;  // wdl byte: 0 loss, 1 real draw, 2 win for the side to move; 16 17 18 the same but adjudicated; 255 no game result. Independent of score == 0
 struct Aux { std::uint16_t best, played; std::uint8_t depth, flags, check, version; };  // moves: from | to << 6 | flags << 12 as in types.hpp; played 0 = the position was not in a game
 static_assert(sizeof(Aux) == 8);
-enum : std::uint8_t { F_CHECK = 1, F_CAPTURE = 2, F_PROMO = 4, F_STALE = 8, F_FULL = 16, F_TREE = 32 };
+enum : std::uint8_t { F_CHECK = 1, F_CAPTURE = 2, F_PROMO = 4, F_STALE = 8, F_NATURAL = 16, F_TREE = 32, F_SAMPLE = 64 };
 struct Row { Rec r; Aux a; };
 using Rng = std::mt19937_64;
 static Rec pack(const Position& p, int score, std::uint32_t game) {
@@ -48,7 +50,7 @@ static Rec pack(const Position& p, int score, std::uint32_t game) {
 static Aux aux(const Rec& x, const SearchResult& r, bool in_check, Move played, bool full, bool inner) {
   std::uint8_t c = std::uint8_t(0x5A + x.stm);  // ties the row to its position
   for (int i = 0; i < 24; ++i) c = std::uint8_t(c * 31 + reinterpret_cast<const std::uint8_t*>(&x)[i]);
-  return {r.best.v, played.v, std::uint8_t(std::min(r.depth, 255)), std::uint8_t((in_check ? F_CHECK : 0) | (r.best.is_capture() ? F_CAPTURE : 0) | (r.best.is_promo() ? F_PROMO : 0) | (r.stale ? F_STALE : 0) | (full ? F_FULL : 0) | (inner ? F_TREE : 0)), c, 1};
+  return {r.best.v, played.v, std::uint8_t(std::min(r.depth, 255)), std::uint8_t((in_check ? F_CHECK : 0) | (r.best.is_capture() ? F_CAPTURE : 0) | (r.best.is_promo() ? F_PROMO : 0) | (r.stale ? F_STALE : 0) | (full ? F_SAMPLE : 0) | (inner ? F_TREE : 0)), c, 1};
 }
 static std::string key25(const Rec& x) {
   std::string k(reinterpret_cast<const char*>(&x), 24);
@@ -290,6 +292,7 @@ int main(int argc, char** argv) {
       int result = 1, win[2] = {0, 0}, dead = 0;  // white's result 0..2
       std::uint64_t skip = 0, twice = 0;
       bool ok = true;
+      std::vector<Row>* now = nullptr;  // where the row of the current ply went, if anywhere
       for (int ply = 0; ply < 400; ++ply) {
         if (type == 3 && __builtin_popcountll(p.occupied()) < 15) { why = "cut"; break; }  // these games are for middlegames; no result, so the wdl byte of w files is not valid
         MoveList l; generate_legal(p, l);
@@ -320,11 +323,12 @@ int main(int argc, char** argv) {
               const U64 h = std::hash<std::string>{}(k), bit = U64(1) << (h >> 32 & 63);
               if (excluded.count(k)) ++skip;
               else if (seen[h & (seen.size() - 1)].fetch_or(bit) & bit) ++twice;
-              else { inner.push_back({x, aux(x, z, false, Move(), full, true)}); inner.back().r.wdl = UNKNOWN; }
+              else { inner.push_back({x, aux(x, z, false, Move(), false, true)}); inner.back().r.wdl = UNKNOWN; }
             }
           }
         }
         if (ply == 0 && std::abs(r.score) > 300) { ok = false; break; }
+        now = nullptr;
         ++searched; stale += r.stale;
         const int white = p.side == WHITE ? r.score : -r.score, a = std::abs(r.score);
         if (!(skip_stale && r.stale) && !p.in_check() && !r.best.is_capture() && !r.best.is_promo() && a < 4000 && p.halfmove < 80 && dead < 4 && (a <= 1000 || rng() % 8 == 0) && (__builtin_popcountll(p.occupied()) >= 9 || rng() & 1)) {
@@ -345,11 +349,11 @@ int main(int argc, char** argv) {
             }
           } else {
             const U64 h = std::hash<std::string>{}(k), bit = U64(1) << (h >> 32 & 63);
-            if (seen[h & (seen.size() - 1)].fetch_or(bit) & bit) ++twice; else rec.push_back({x, aux(x, r, false, r.best, full, false)});
+            if (seen[h & (seen.size() - 1)].fetch_or(bit) & bit) ++twice; else { rec.push_back({x, aux(x, r, false, r.best, full, false)}); now = &rec; }
           }
         } else if (!study && r.best != Move() && a < 4000 && p.halfmove < 80 && (p.in_check() || r.best.is_capture() || r.best.is_promo())) {
           const Rec x = pack(p, r.score, game);
-          if (!excluded.count(key25(x))) sharp.push_back({x, aux(x, r, p.in_check(), r.best, full, false)});
+          if (!excluded.count(key25(x))) { sharp.push_back({x, aux(x, r, p.in_check(), r.best, full, false)}); now = &sharp; }
         }
         win[0] = white >= 1000 ? win[0] + 1 : 0;
         win[1] = white <= -1000 ? win[1] + 1 : 0;
@@ -365,7 +369,11 @@ int main(int argc, char** argv) {
       const std::uint8_t adj = std::strncmp(why, "adjudicated", 11) ? 0 : 16;  // decided by our own evaluation, not by the rules
       const bool none = type == 3 || !std::strcmp(why, "length") || !std::strcmp(why, "cut");
       unfinished += none;
+      if (adj && now) now->back().a.played = 0;
+      const bool natural = !std::strcmp(why, "mate") || !std::strcmp(why, "stalemate") || !std::strcmp(why, "material");
       const bool claim = !std::strcmp(why, "repetition") || !std::strcmp(why, "fifty");
+      for (auto* z : {&rec, &sharp})
+        for (Row& r : *z) if (natural && !none) r.a.flags |= F_NATURAL;
       for (auto* z : {&rec, &sharp})
         for (Row& r : *z) r.r.wdl = none ? UNKNOWN : claim ? 33 : std::uint8_t(adj + (r.r.stm == 0 ? result : 2 - result));
       std::lock_guard lk(mx);
@@ -380,7 +388,7 @@ int main(int argc, char** argv) {
         if (game % 200 == 0) {
           std::fprintf(log, "%c|%s|%s|%d|%s|", TYPE[type], start.c_str(), moves.c_str(), result, why);
           for (const auto* z : {&rec, &sharp})
-            for (const Row& r : *z) std::fprintf(log, "%016llx:%d:%d:%d:%d:%d ", (unsigned long long)r.r.occ, r.r.stm, r.r.score, r.r.wdl, r.a.best, r.a.played);
+            for (const Row& r : *z) std::fprintf(log, "%016llx:%d:%d:%d:%d:%d:%d ", (unsigned long long)r.r.occ, r.r.stm, r.r.score, r.r.wdl, r.a.best, r.a.played, r.a.flags);
           std::fputc('\n', log);
         }
       }

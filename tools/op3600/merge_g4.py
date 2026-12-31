@@ -44,6 +44,12 @@ if __name__=='__main__':
         for n,k,f in F:
             m=rows(f); m=min(m,o.limit) if o.limit else m; x=p.map(job,[(f,i,min(250000,m-i),k!='old') for i in range(0,m,250000)],chunksize=1); h,ex,g=[np.concatenate(z) for z in zip(*x)]; ex|=np.isin(h,hold); tag=int(hashlib.sha256((o.salt+game_source(Path(f).name)).encode()).hexdigest()[:15],16)
             cl=(mix(g.astype(U8)+U8(tag))%U8(100)).astype(np.int8) if k in('full','pol') else np.full(m,1 if k=='val' else 99,np.int8); R.append(dict(n=n,k=k,f=f,h=h,ex=ex,cl=np.where(cl==0,0,np.where(cl==1,1,2)).astype(np.int8))); print(n,Path(f).name,m,'excluded',int(ex.sum()),round(time.time()-t0),'s',flush=True)
+    for r in R:   # every move row must belong to its position
+        v=Path(r['f']).with_suffix('.bmv')
+        if v.exists():
+            d=np.fromfile(r['f'],np.uint8,count=len(r['h'])*32).reshape(-1,32); c=(0x5A+d[:,27]).astype(np.uint8)
+            for i in range(24): c=(c.astype(np.uint16)*31+d[:,i]).astype(np.uint8)
+            z=np.fromfile(v,np.uint8,count=len(d)*8).reshape(-1,8); assert (z[:,6]==c).all() and (z[:,7]==1).all(),('move file does not fit',r['f'])
     H=np.concatenate([r['h'] for r in R]); X=np.concatenate([r['ex'] for r in R]); L=np.concatenate([r['cl'] for r in R]); keep=np.zeros(len(H),bool); part=(H>>U8(60)).astype(np.int8)
     for q in range(16):   # first of each position in the order sealed, validation, training; inside by source order
         i=np.flatnonzero((part==q)&~X); i=i[np.lexsort((i,L[i],H[i]))]; keep[i[np.r_[True,H[i][1:]!=H[i][:-1]]] if len(i) else i]=True

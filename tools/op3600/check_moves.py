@@ -19,10 +19,13 @@ for f in sorted(glob.glob(D+'/*.btd')):
     r,a=r[:k],a[:k]; c=(0x5A+r[:,27]).astype(np.uint8)
     for i in range(24): c=(c.astype(np.uint16)*31+r[:,i]).astype(np.uint8)
     if (c!=a['check']).any() or (a['version']!=1).any(): fail('check byte or version',(n,int((c!=a['check']).sum())))
-    if ((a['played']!=0)&(a['played']!=a['best'])).any(): fail('played differs from best',n)      # today the game always plays the best move
+    if ((a['played']!=0)&(a['best']!=0)&(a['played']!=a['best'])).any(): fail('played differs from best',n)      # today the game always plays the best move
     if '-t-' in n and (a['played']!=0).any(): fail('search row with a played move',n)
+    g=a['flags']; w=r[:,26]
+    if ((g&16>0)&((w==33)|(w>18)|((w>=16)&(w<=18))|(g&32>0))).any(): fail('flag 16 without a natural result',n)
+    if ((g&64>0)&(w>=16)&(w<=18)).any(): fail('adjudicated game in the full sample',n)
     for i in rng.permutation(k)[:N]:
-        b=board(r[i]); v=int(a['best'][i]); z,fl=move(v); g=int(a['flags'][i]); u=(n,b.fen(),z.uci(),fl)
+        b=board(r[i]); v=int(a['best'][i]) or int(a['played'][i]); z,fl=move(v); g=int(a['flags'][i]); u=(n,b.fen(),z.uci(),fl)
         if fl in (2,3): b.castling_rights=chess.BB_SQUARES[(chess.H1 if fl==2 else chess.A1) ^ (0 if b.turn else 56)]
         if fl==5: b.ep_square=z.to_square
         if z not in b.legal_moves: fail('illegal move',u); continue
@@ -35,8 +38,12 @@ for f in glob.glob(D+'/games-*.txt'):
         if not l.endswith('\n'): continue
         t,fen,mv,res,reason,rs=l.rstrip('\n').split('|'); b=chess.Board(fen); P={}; M=mv.split(); why[reason]+=1
         for x in M: P.setdefault((b.occupied,int(not b.turn)),set()).add(x); b.push_uci(x)
+        P={k:v for k,v in P.items()}
         for y in rs.split():
-            o,s,_,w,be,pl=y.split(':'); tot['log rows']+=1
-            if move(int(be))[0].uci() not in P.get((int(o,16),int(s)),()): fail('not the move of the game',(b.fen(),y))
+            o,s,_,w,be,pl,g=y.split(':'); tot['log rows']+=1; last=(int(o,16),int(s))==(b.occupied,int(not b.turn)); tot['unplayed last move']+=pl=='0'
+            if bool(int(g)&16)!=(reason in('mate','stalemate','material') and t!='w'): fail('flag 16 against the end of the game',(reason,g))
+            if pl=='0':
+                if not (last and reason.startswith('adjudicated')): fail('played 0 inside the game',(reason,y))
+            elif move(int(be))[0].uci() not in P.get((int(o,16),int(s)),()): fail('not the move of the game',(b.fen(),y))
             if (reason in('repetition','fifty'))!=(w=='33') and w!='255': fail('claim draw code',(reason,w))
 print(dict(tot),'games logged',dict(why)); print('PROBLEMS',dict(bad),ex); sys.exit(bool(bad))

@@ -9,7 +9,7 @@ raw = lambda f: np.fromfile(f, np.uint8).reshape(-1, 32).copy(); cp = lambda r: 
 
 def gen(d):
     """a real run of the generator: rows of every kind, compared with the endings in its own log"""
-    e = dict(os.environ, GEN_SOFT='300', GEN_WPCT='30', GEN_TREE='30', GEN_FULL='30', GEN_STARTS=str(C / 'night/weak-starts.btd')); subprocess.run([str(C / 'night/bt_gen13.exe'), str(C / 'final/candidate-g3-e04/g3-e04.bnn'), str(C / 'exclude-g4.hex'), str(d), '1000', '1', '0.04'], check=True, env=e, stdout=subprocess.DEVNULL)
+    e = dict(os.environ, GEN_SOFT='300', GEN_WPCT='30', GEN_TREE='30', GEN_FULL='30', GEN_STARTS=str(C / 'night/weak-starts.btd')); subprocess.run([str(C / 'night/bt_gen14.exe'), str(C / 'final/candidate-g3-e04/g3-e04.bnn'), str(C / 'exclude-g4.hex'), str(d), '1000', '1', '0.04'], check=True, env=e, stdout=subprocess.DEVNULL)
     n = collections.Counter()
     for k in 'rsewt':
         for f in glob.glob(f'{d}/*-{k}-*.btd'):

@@ -197,3 +197,7 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 31.12. 10:39 G4C +31.4 +- 13.9; D playing. B +30.0 +- 13.4, A +40.1 +- 13.3.
 
 - 31.12. 11:15 night job 910 now bt_gen14 (Ram's two findings fixed), GEN_FULL=10. Early win rule checked on 1,200 full games of Ram: 0 of 792 wrong. Kaggle: technical release given (FP16), upload waits for the owner's word on the terms, then confirm in issue 57. Plan for policy/result comparisons: xl/POLICY-PLAN.md.
+
+- 31.12. 11:25 Kaggle stopped (terms not limited to the service, owner's condition not met); nothing uploaded according to Ram. graph + tform queued locally: 701-xl-late (after 700, plan-late.json, results in xl/runs2). The 14:47 rule about Kaggle is done.
+
+- 31.12. 12:20 G4 second round (fresh openings): A - G3 +29.1 +- 8.6 (2,000 games, confirmed at 5+0.05), D playing (+28.5 +- 10.9 at 1,196). Queued: 0003-g4-long (winner by fixed rule in g4_third.py, 800 games 20+0.2), 0004-g4-ext (2,400 per side, 200 new openings). t rows not released, arm E waits for free CPU after the external match. RESOURCEPLAN.md written. Crossjoin of Ram's pilot lists against pack-g4: logs/crossjoin-1.log, ram-g4/crossjoin/pilot-batches.json -> report in issue 57.

@@ -92,8 +92,8 @@ def generate_source(plan,query,hit,journal,stop,reserved_paths):
    emit('QUERY',ply=len(hist),allowed=group,budget=budget,response=q)
    qs.append(q)
   if reason:break
-  if any(q.get('aligned') is not True for q in qs):reason='UNALIGNED_SCORE';break
   if len(groups)>1:
+   if any(q.get('aligned') is not True for q in qs):reason='UNALIGNED_OPENING_SCORE';break
    if any(type(q.get('cp')) is not int or q.get('score_kind','cp')!='cp' for q in qs):reason='NON_CP_OPENING';break
    best=max(q['cp'] for q in qs)
    if abs(best)>600:reason='OPENING_IMBALANCE';break

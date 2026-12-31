@@ -1,0 +1,8 @@
+error x1000: start 4.37 G4-A 4.06 G4-D 3.99 teacher mean 4.24
+worst 5 % of the start net: share start 0.53 G4-D 0.539 teacher mean 0.486 | error start -> G4-D -> teacher 46.3 43.0 41.2
+share of the total PROGRESS start -> G4-D in the top 10 / 25 % of each rule, and the error left there after training (x1000)
+random                               ['0.12 +- 0.05', '0.27 +- 0.07'] 4.2
+error of the student                 ['0.63 +- 0.10', '0.96 +- 0.11'] 27.0
+student error minus teacher error    ['0.75 +- 0.08', '1.06 +- 0.09'] 16.9
+student against teacher only         ['0.34 +- 0.08', '0.56 +- 0.09'] 10.1
+teacher disagreement                 ['0.22 +- 0.08', '0.37 +- 0.10'] 11.6

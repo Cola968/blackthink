@@ -59,3 +59,6 @@ Terms of Use of 22.06.2025, section 9: licence for all submissions "in each case
 | ctl768 (two seeds) | 4.573 / 4.571 | 9.142 / 8.991 |
 | atk768 | 4.676 | 9.408 |
 Reading: the best is only 0.8 % better than the control; two seeds of the same net differ by up to 0.3 %. Width alone does not make a teacher. atk768 is worse at this length. Ensemble and graph/transformer decide the rest (check 14:47).
+
+## Comparison with the student (31.12. 13:30, 20,000 unseen rows)
+G4-D 3.99, G4-A 4.06, thr11 4.37; best single teacher w1536 4.57, mean of six 4.24. After 12,000 steps from scratch the teachers are weaker than the student they should teach. A pilot ranks designs, it does not make a teacher. Next step is therefore a long run of the best design (with the attack inputs and the training length of the student), not distillation.

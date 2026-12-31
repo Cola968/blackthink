@@ -1,0 +1,7 @@
+label+0.75 MEAN  to stored label 2.202 | to 40k 2.666 [2.293, 3.050] | to 160k (500 rows) 3.452
+share of the squared error in the worst 5/10/20 % rows [0.537, 0.678, 0.82]
+disagreement of the teachers rank correlation with the real error 0.384 | top 10 % rows hold 0.353 of the error
+|label - MEAN| rank correlation with the real error 0.671 | top 10 % rows hold 0.594 of the error
+top 10 % by |label - MEAN| hold 0.24 of the LABEL error
+by score of the label [('0-50', 389, 2.35), ('50-150', 559, 2.53), ('150-300', 458, 3.67), ('300-600', 307, 6.19), ('600-3000', 287, 8.57)]
+by men [('2-8', 171, 1.4), ('9-14', 352, 5.29), ('15-21', 649, 6.4), ('22-27', 474, 3.21), ('28-32', 354, 1.68)]

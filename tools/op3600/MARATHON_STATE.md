@@ -205,3 +205,5 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 31.12. 13:02 G4 second round finished: D - G3 +37.0 +- 8.6 (2,000), A +29.1 +- 8.6; winner D by the fixed rule. Long match running: +41.0 +- 15.3 at 400 games. Crossjoin of Ram's pilots done: root 0 not in pack-g4; report sent (msg14).
 
 - 31.12. 13:20 owner's efficiency order: EFFIZIENZ.md (inventory, cost table, order E1-E7). Measured: attack part about 25 % of engine time; prefetch -3.5 %, fresh PGO and znver3 no gain (rejected); label noise only about a quarter of the teacher error, mean of 8 teachers best; error concentrated (5 % rows = 54 %). Consequence for 17:37: do NOT spend 2 h on the t rows (arm E back), prefer matches; E1 (random half / error half of D, 9,700 steps each) on the GPU after tform, name below 7 not needed.
+
+- 31.12. 13:35 curriculum experiment E1 built and tested (curriculum.py, train_a4.py --index; EFFIZIENZ.md section 7). Queue gpu 702 after graph/tform; matches 0005-cur{L,H,E} against G4-D come automatically. Teachers after 12,000 steps are WEAKER than G4-D (4.24 mean against 3.99): no distillation yet, 14:47 decide about one long teacher run.

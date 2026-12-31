@@ -1,0 +1,10 @@
+errors {'thr11': 4.37, 'g4a': 4.06, 'g4d': 3.99, 'ctl768': 4.67, 'w1024': 4.65, 'w1536': 4.57, 'w2048': 4.64, 'deep768': 4.63, 'atk768': 4.79}
+thr11  ->g4d     top 10 % by own error +0.238 +- 0.039 of +0.378 | by own error minus teacher error +0.295 +- 0.036 of +0.378
+thr11  ->g4a     top 10 % by own error +0.184 +- 0.038 of +0.305 | by own error minus teacher error +0.231 +- 0.030 of +0.305
+g4a    ->g4d     top 10 % by own error +0.069 +- 0.023 of +0.073 | by own error minus teacher error +0.090 +- 0.019 of +0.073
+ctl768 ->w1024   top 10 % by own error +0.283 +- 0.073 of +0.023 | by own error minus teacher error +0.568 +- 0.050 of +0.023
+w1024  ->ctl768  top 10 % by own error +0.256 +- 0.072 of -0.023 | by own error minus teacher error +0.568 +- 0.050 of -0.023
+mean of G4-A and G4-D 4.008
+G4-D with 0.2 teacher mean 3.903
+G4-D with 0.35 teacher mean 3.881
+G4-D with 0.5 teacher mean 3.899

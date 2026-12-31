@@ -35,9 +35,9 @@ Lesart: Am meisten je Stunde brachten **neue Daten plus kurzes Nachtraining (8 m
 Jede Maßnahme: Vorversuch, Auswahlmatch, frische Bestätigung, 20+0,2, dann extern. Gleiche Schritte, gleiche Rechenzeit. Kosten und Ergebnis kommen in Tabelle 2, auch Verluste.
 | Rang | Maßnahme | Kosten | Entscheidung | Wann |
 |---|---|---|---|---|
-| E1 | **Wie viele Stellungen brauchen wir?** Drei Netze mit gleichen 9.700 Schritten: alle Zeilen von D (vorhanden), zufällige Hälfte, Hälfte nach Fehler (oberstes Viertel plus Zufall aus dem Rest) | 16 min GPU, 2 Matches | Zufallshälfte gleich gut: Datenmenge ist nicht der Hebel, Erzeugung wird gezielter. Fehlerhälfte besser als Zufall: priorisiertes Training | GPU nach dem Transformer, Matches 01.01. |
+| E1 | **Wie viele Stellungen brauchen wir, und hilft ein Curriculum?** Arme H, E, L gegen D, siehe Abschnitt 7 | rund 40 min GPU, 3 Matches | Zufallshälfte gleich gut: Datenmenge ist nicht der Hebel, Erzeugung wird gezielter. Fehlerhälfte besser als Zufall: priorisiertes Training | GPU nach dem Transformer, Matches 01.01. |
 | E2 | **Erzeugung auf den Fehlerschwerpunkt**: mehr Anteil 15-21 Figuren und klare Vorteile, Rest unverändert | keine Zusatzkosten | Mischung, die im gleichen Match besser ist | nach E1, spätestens G5-Nachfolger |
-| E3 | Teacher-Student: Student lernt Label, Label+Mittel der Teacher, Label+vertauschte Teacherwerte | 25 min GPU, Labels auf GPU | nur bei Matchgewinn | nach Auswertung 14:47 |
+| E3 | Teacher-Student: Student lernt Label, Label+Mittel der Teacher, Label+vertauschte Teacherwerte | 25 min GPU, Labels auf GPU | nur bei Matchgewinn | erst wenn ein Teacher G4-D schlägt (Abschnitt 7) |
 | E4 | Angriffsteil billiger: weniger Zeilen (Nr. 18, 26), gleiche Figuren einmal zählen | 30 min GPU | Prüffehler gleich und Tempo mindestens +5 %, dann Match | 01.01. |
 | E5 | Policy (P0/P1/P2), taktische Zusatzstellungen | 2-3 h GPU | POLICY-PLAN.md | nach Teacher XL |
 | E6 | WDL | - | gesperrt, bis die Prüfung vollständig ist | - |
@@ -49,3 +49,21 @@ Fehlt: (1) ein Programm, das diese Schritte ohne Handgriff verbindet, (2) Teache
 
 ## 6. Stockfish: ehrlicher Abstand
 Externe Startschätzung 3536 [3520; 3553]. Der Abstand zu aktuellen Spitzenengines beträgt noch Hunderte Elo und wird hier nicht mit einer Zahl versehen, bis er unter gleichen Bedingungen gemessen ist. Dieser Weg dauert viele Generationen; der Kreislauf muss deshalb billig und wiederholbar sein.
+
+## 7. Die schwersten 5 % und das Curriculum (31.12. 13:35)
+**Gemessen** (eff/hard.py, eff/rules.py, eff/placebo.py; nie trainierte Stellungen)
+- Es sind bei jedem Netz **dieselben** Stellungen: Die schlechtesten 5 % von G3 tragen auch bei G4-A 53 % und bei G4-D 52 % des Fehlers.
+- Überwiegend Taktik: Nach 300 Knoten ist ihr Fehler von 39,5 auf 22,3 gesunken, nach 3.000 auf 7,7. Häufiger als sonst: 15-21 Figuren (56 % gegen 31 %), Bewertung über 300 (58 / 28 %), bester Zug gibt Schach (18 / 8 %), ungedeckte Figur hängt (9 / 1 %). Bei 8 % (sonst 1 %) weicht das Label selbst um mehr als 0,1 ab.
+- Von G3 zu G4-D sank ihr Fehler um 11 %, bei den übrigen um 6 %. Sie sind also zäh, aber nicht völlig unlernbar.
+- **Placebo:** Zwei gleich gute Teacher zeigen in den nach Fehler gewählten Stellungen denselben scheinbaren Fortschritt (+0,28) wie echtes Training (+0,24). Ein Ranking von Auswahlregeln anhand solcher Zahlen ist deshalb wertlos. Nur ein Training mit Match entscheidet.
+- **Die Teacher sind noch keine Lehrer:** Auf 20.000 Zeilen G4-D 3,99, G4-A 4,06, bester Teacher 4,57, Mittel von sechs 4,24. Nach 12.000 Schritten sind sie schlechter als der Schüler. Mischung aus 65 % G4-D und 35 % Teacher-Mittel: 3,88 (2,7 % besser). Destillation lohnt erst, wenn ein Teacher G4-D klar schlägt.
+**Versuch E1** (curriculum.py, Auftrag 702, nach Graph und Transformer): gleiche Zeilen, gleicher Start, gleiche 9.700 Schritte, nur die Ziehung anders.
+| Arm | Ziehung | Frage |
+|---|---|---|
+| D (vorhanden) | alle Zeilen gleich | Kontrolle |
+| H | zufällige Hälfte der Zeilen | Wie viel ist redundant? |
+| E | 60 % gleich, 40 % aus den 10 % größten Fehlern | schlichte Fehlerjagd, Erwartung: schadet durch Ausreißer |
+| L | 60 % gleich, 40 % Curriculum | siehe unten |
+Curriculum: Gewicht = Fehler des Schülers, den die Teacher nicht machen (behebbar), gedeckelt; Label beiseite, wenn Schüler und Teacher einig sind und das Label weit abweicht; jede Gruppe aus Figurenzahl und Bewertung behält ihren natürlichen Anteil; höchstens drei zusätzliche Ziehungen je Zeile. Schutz vor Vergessen: 60 % normale Stellungen und getrennte Prüffehler je Datenquelle.
+Grenze: Die Referenz-Teacher haben einen Teil der Zeilen selbst gesehen und sind schwächer als der Schüler; das Gewicht ist deshalb nur eine grobe Schätzung.
+Entscheidung: je 800 Partien direkt gegen G4-D (+-13, drei Vergleiche). Nur ein Arm über 0 bekommt 2.000 frische Partien. Verschlechtert sich der Prüffehler gewöhnlicher Quellen um mehr als 1 %, gilt der Arm als Vergessen, auch bei positivem Match wird das berichtet. **Dynamisch** (Gewichte während des Trainings neu berechnen) erst, wenn L die feste Kontrolle schlägt.

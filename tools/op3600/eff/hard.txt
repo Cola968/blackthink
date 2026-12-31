@@ -1,0 +1,18 @@
+scale 400.0 check 8.409824137078914e-08
+g3 static net error x1000 against 40k 4.21 | 300 nodes 8.98 | 3000 nodes 1.82 | worst 5 % hold 0.528
+g4a static net error x1000 against 40k 3.91 | 300 nodes 9.49 | 3000 nodes 1.73 | worst 5 % hold 0.559
+g4d static net error x1000 against 40k 3.84 | 300 nodes 9.38 | 3000 nodes 1.53 | worst 5 % hold 0.554
+
+rows chosen by the error of G3 (worst 5 %); share of the total error of the OTHER nets they hold: {'g3': np.float64(0.528), 'g4a': np.float64(0.529), 'g4d': np.float64(0.515)}
+change G3 -> G4-D (same rows): chosen -0.112 others -0.063 all -0.089
+control for falling back to the mean: chosen by G4-A error: G3 42.5 G4-D 41.9
+chosen rows: static 39.5 after 300 nodes 22.3 after 3,000 7.7 | others 1.96 8.7 1.2
+best_move_is_capture         chosen 9%  others 5%
+best_gives_check             chosen 18%  others 8%
+loose_piece_can_be_taken     chosen 9%  others 1%
+queens_on                    chosen 58%  others 57%
+men_15_21                    chosen 56%  others 31%
+label_over_300               chosen 58%  others 28%
+label_itself_off_010         chosen 8%  others 1%
+direction: net too careful (truth more extreme) 56% of the chosen, 53% of the others
+of the 100 chosen rows: 300 nodes remove 3/4 of the error in 51 | 3,000 nodes in 76 | still over 0.1 after 3,000 nodes 23

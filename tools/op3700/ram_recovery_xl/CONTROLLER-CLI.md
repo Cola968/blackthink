@@ -1,0 +1,26 @@
+# Source controller adapter (preparation; no real engine executed)
+The core is integrated with audited teacherxl_runner.Engine (explicit net load, native node/depth/score telemetry, legal PV, fresh process group, persisted spawn intent/identity and verified exit). SourceEngine only adds bounded searchmoves restriction to go nodes and clears engine state before each query. Its output is parsed independently from the raw transcript and independently replayed through deterministic source selection/deadline/phase policy. Completed own source can be used solely for future EVAL-only root derivation. A natural source result is not a training label. Rejects and aborts consume reserved GIDs and all observed paths; no retry.
+
+## CLI
+Set Python module paths for the source directory, night, checkpoint and audited runner and the authorized installed chess/NumPy dependencies; pin CPU and single-thread environment:
+```
+taskset -c CPU python -B source_controller.py --manifest /exact/frozen/manifest.json --manifest-sha SHA --out /new/isolated/source-lineage --attempt 0
+```
+This is DRY_RUN_NO_ENGINE. It reads pinned files and validates scope/identities/lease/inventory; no source output directory exists as a result. Only root can separately create and authorize the exact manifest+grant and add:
+```
+--launch --grant /exact/root/launch-grant.json --grant-sha SHA
+```
+Run one attempt each invocation; use a different attempt index only after all older sources are independently replayed, their original worker groups are positively absent, and their immutable holds incorporated. Any partial previous source or missing proof blocks future attempts. Do not retry an ambiguous source by choosing a new directory. No production, local computer, training, payment or main modification.
+
+## Manifest schema (all hashes exact SHA256)
+Document `status: PINNED_KNOWN_SCOPE_FRESH_SOURCE_NO_TRAINING`, `policy: FRESH_STARTPOS_2x2000_RESTRICTED_FIRST12_THEN_5000_AUTOMATIC_TERMINAL`, `run_id` unique, `cpu` exactly isolated affinity, `max_seconds` ≤600, `max_bytes` 8–64 MiB per source, `attempts` 1–3. Each attempt includes index 0..n-1, source gid, full 17 contiguous reserved_gids from gid (source + 16 future games), seed = seed_for(run_id,index), phase mid/end, target_ply 32–70 mid or 70–140 end. No gid high nibble 0xC or overlap with exact prior reservation set, including possible-next/partial.
+- Prior-source completeness review flags (`complete_known_scope`, `prior_gid_inventory_reviewed_by_root`, `external_namespace_coordinated`) must be true based on actual root inventory proof/coordination, not merely to bypass code. Known scope still limited by missing historical or unobserved evidence.
+- `code` object keys controller, source_gate, runner, checkpoint, orbit_codec, each {path,sha256}; code path and exact running module match verified.
+- `engine`, `net`, `known_union`, `original_db`, `h40_orbits`, `held_gids`, `prior_gid_inventory`: {path,sha256}. Engine and net pinned G3 exact; union, original SQLite and H40 index pinned exact final historical hashes from source audit. GID text inventory integer one/line, unique, verified to include all held IDs and original DB game IDs; root must explicitly include independently verified H40, raw previous assignment, reservations, supplemental, other current Opus and V6 GIDs as well.
+- `source_receipts`: nonempty list of {path,sha256} independent receipt/ancestry proofs, including GID and supplemental inventory proof.
+- `supplemental_indexes`: nonempty list of {path,sha256,kind:orbit25|u64} exact duplicate-free candidate/hold/train paths beyond original DB/H40 and final union; root must gather all applicable latest protected/training/validation source indexes, resolve any missing source, and include all authoritative receipts. Use only supported canonical 25-byte or sorted little-endian uint64 digest formats. Must not assert blanket coverage of unrecorded histories.
+- Grant exact keys: {status:ROOT_AUTHORIZED_FRESH_G3_EVAL_SOURCE_ONLY,policy,manifest_sha,attempt_index,max_seconds,max_bytes,cpu,output:absolute_resolved_out}. Root verifies genuine authorization separately; exact file SHA and equality mandatory. Grant is not independently authenticated user input by the code. 
+- Space gate 3GiB hard reserve + metadata+per-source allowance, 15s end margin, no production guard reduction. On engine or safety fault source directory remains append-only with ABORT-HOLD; raw logs include incomplete queries, known paths reconstructed legally where possible; parse error means halt, preserve raw and all reserved IDs. No unrecorded path reconstruction. The root must owner-only archive each attempt, verify checksum, incorporate newly observed path/GID exclusion delta for subsequent training, and measure throughput/space before expanding. 
+- Complete source receipt is NOT itself permission to train; all such paths are EVAL_ONLY. Post-candidate overlap explicitly journaled; candidate prefix has strict current holdout/prior key exclusion. Opus can choose stricter source-run whole-path policy before authorizing a given plan.
+
+Synthetic tests use only fake UCI subprocess, artificial legal startpos trajectories, not real G3 or any private label source. 

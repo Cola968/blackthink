@@ -48,3 +48,35 @@ The pilot with 15 % game results is parked until the result lock is lifted (`WDL
 
 ## Kaggle not used (31.12. 11:25)
 Terms of Use of 22.06.2025, section 9: licence for all submissions "in each case to enable us to operate the Services", "royalty-free, perpetual, irrevocable, and worldwide". Privacy policy of 05.02.2024 lists uploaded notebooks and datasets among the collected information and names "Develop New Services" as a purpose. No sentence excludes AI training. The owner's condition (strictly necessary service only) is not met, so nothing was uploaded. graph and tform run locally after the fast pilots (job 701, plan-late.json), about 7 h, in BF16 like all others.
+
+## Pilots, 31.12. 12:15 (12,000 steps, same rows, 524,850 exam rows; error against our own search scores x 1000; no Elo)
+| net | error | tail |
+|---|---|---|
+| deep768 | 4.537 | 9.237 |
+| w2048 | 4.540 | 9.092 |
+| w1536 (two seeds) | 4.550 / 4.565 | 9.018 / 9.105 |
+| w1024 | 4.560 | 9.033 |
+| ctl768 (two seeds) | 4.573 / 4.571 | 9.142 / 8.991 |
+| atk768 | 4.676 | 9.408 |
+Reading: the best is only 0.8 % better than the control; two seeds of the same net differ by up to 0.3 %. Width alone does not make a teacher. atk768 is worse at this length. Ensemble and graph/transformer decide the rest (check 14:47).
+
+## Comparison with the student (31.12. 13:30, 20,000 unseen rows)
+G4-D 3.99, G4-A 4.06, thr11 4.37; best single teacher w1536 4.57, mean of six 4.24. After 12,000 steps from scratch the teachers are weaker than the student they should teach. A pilot ranks designs, it does not make a teacher. Next step is therefore a long run of the best design (with the attack inputs and the training length of the student), not distillation.
+
+## Check 2 (31.12. 14:55)
+graph: error 4.645, tail 9.233 (6,182 s of training, ten times the control) = worse than ctl768 (4.573 / 4.571). tform: step 2,500 of 12,000, end about 19:00. By the fixed rule graph and atk768 are out. deep768, w2048, w1536 and w1024 pass formally (their gain is above the seed gap of the control, 0.002), but the gain is at most 0.8 %, and the two w1536 seeds differ by 0.015. No design is called better knowledge: Ram's reference set is not there yet.
+Means of several nets incl. graph on all 524,850 rows: job 650-xl-exam (exam_all.py). No distillation: the pilots are weaker than G4-D.
+
+### Means of several nets (15:03, 524,850 rows; interval against ctl768)
+| | error | against ctl768 |
+|---|---|---|
+| all nine | 4.098 | -0.475 [-0.495, -0.455] |
+| one per design (seven) | 4.101 | -0.472 |
+| eight without graph | 4.139 | -0.434 |
+| ctl768 + graph | 4.272 | -0.301 |
+| two seeds of ctl768 | 4.353 | -0.221 [-0.235, -0.207] |
+| best single net (deep768) | 4.537 | -0.037 [-0.062, -0.011] |
+The mean helps ten times more than any design. graph is weak alone but most different (error correlation 0.854 against 0.89-0.91) and therefore useful in a mean. Seven designs are as good as nine nets.
+Still not better than the student: G4-D had 3.99 on the 20,000-row sample (other rows, not directly comparable). A mean copies the search labels better; that it knows more is not shown.
+**Decision on the long teacher run:** none today. GPU order: curriculum, then tform to its end. A long run would be too late for the final match of this campaign. If one is made later: a small team of two or three different designs with the training length of the student, not one bigger net. Ram's reference set decides first.
+Fault found: chain.py did not queue itself again after giving way (os.replace stood behind a comment sign). Fixed 15:15, tform queued again from step 3,000; no work lost.

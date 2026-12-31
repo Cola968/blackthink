@@ -2,7 +2,9 @@
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
 X = Path(__file__).resolve().parent; C = X.parent; PLAN = json.load(open(sys.argv[2] if len(sys.argv) > 2 else X / 'plan.json')); name = sys.argv[1]
-def again(): t = C / 'queue/gpu' / (name + '.tmp'); j = C / 'jobs' / name; t.write_text((j if j.exists() else X / 'job.json').read_text())   # the same job again, with its own plan; os.replace(t, C / 'queue/gpu' / name)
+def again():   # the same job again, with its own plan
+    t = C / 'queue/gpu' / (name + '.tmp'); j = C / 'jobs' / name; t.write_text((j if j.exists() else X / 'job.json').read_text())
+    os.replace(t, C / 'queue/gpu' / name)
 for p in PLAN['runs']:
     out = C / PLAN['out'] / p['name']
     if (out / 'result.json').exists() or (out / 'FAILED').exists(): continue

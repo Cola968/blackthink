@@ -46,8 +46,13 @@ Schätzung, nicht gemessen: 180 Fäden x 320 Tsd. x 0,5-0,8 = 29-46 Mio. Zeilen 
 "Elite Data" ist bisher nirgends definiert; die Zeile oben ist unsere Auslegung.
 Keine Zeitpartien auf dem Server. Suchversuche mit festen Knoten nur, wenn bis dahin ein geprüftes Linux-Matchprogramm da ist. Mehr Arme könnten wir hier nicht auswerten (Training und Matches brauchen GPU und CPU).
 
-## Zum Server gehen nur
-Das fertige Linux-Programm (kein Quelltext), Netz G4-D, Ausschlussschlüssel (keine lesbaren Stellungen), Startstellungen. Keine Zugangsdaten, keine Prüfsätze, keine PGNs.
+## Zum Server gehen nur (berichtigt 31.12. 16:20)
+Fertige Programme (kein Quelltext), Netz G4-D, eigene Startstellungen, ein Ausschnitt des öffentlichen Eröffnungsbuchs, Ablaufskripte. **Die Ausschlussliste geht NICHT mit:** sie enthält die geschützten Stellungen lesbar (25 Byte je Stellung = Figuren und Seite am Zug); die frühere Angabe "Schlüssel, keine lesbaren Stellungen" war falsch. Auf dem Server liegt nur eine Platzhalterzeile. Der Abgleich mit allen Ausschlusslisten findet ausschließlich hier beim Zusammenführen statt (Pflicht vor jeder Nutzung). Keine Zugangsdaten, keine Prüfsätze, keine PGNs.
 
 ## Anbieterunabhängig
 bench.py nutzt nur erlaubte CPUs, erkennt versteckte Cache-Angaben (dann feste 8er-Gruppen je Speicherknoten), meldet Container-Grenzen und setzt nach einer Unterbrechung bei der nächsten Stufe fort. test_layout.py prüft sechs nachgestellte Maschinen (bestanden). Echter Linux-Lauf steht noch aus.
+
+## Nachtrag 31.12. 15:55: Server auch für Matches und Suchabstimmung (Vorschlag, ersetzt "Keine Zeitpartien auf dem Server")
+Zeitpartien sind dort gültig, wenn beide Seiten auf derselben Maschine spielen, ein Faden je echtem Kern, nichts anderes nebenher; sie werden nie mit Partien von hier zusammengezählt. Hier: 2.000 Partien 5+0,05 in 41 Minuten mit 12 gleichzeitigen Partien (+-8,6 Elo). Mit 90 Kernen rechnerisch rund 22.000 Partien je Stunde (+-2,6 Elo), nicht gemessen.
+Reihenfolge nach der Benchmarkstunde: (1) SPSA der Suchwerte für das neue Netz, (2) Matches kleiner Suchänderungen wie PruneRed, (3) Daten R/T/E auf der restlichen Zeit. Bestätigung und externer Vergleich bleiben auf dem PC des Eigentümers.
+Nötig: Linux-Bau der Engine (nur Programm, kein Quelltext), Linux-Matchprogramm, Probe hier in WSL nach dem externen Match. Gleichmäßigkeit der Kerne im Benchmark prüfen: Engine gegen sich selbst, erwartet 0, keine Zeitüberschreitungen.

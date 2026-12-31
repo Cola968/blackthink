@@ -219,3 +219,5 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 31.12. 15:16 Teacher XL check 2 done (xl/TEACHER-XL.md): ensemble 4.098, no single design matters, no long teacher run today. chain.py bug fixed; tform waits behind 702-curriculum (running since 15:03) and resumes at step 3,000.
 
 - 31.12. 15:46 owner sent ChatGPT research as inspiration: net health check clean (eff/netcheck.py), PruneRed built (engines/n14, node-identical when off), match 0006-prunered queued (SPRT 0..5, max 2,000, seed 8421) behind curriculum matches; SPSA for the new net moved to rank 2.
+
+- 31.12. 15:56 server plan extended: timed matches and SPSA on the server are valid if both sides play on the same machine (server/PLAN.md, last section); the WSL test at 17:52 should also build the engine and test a Linux match runner.

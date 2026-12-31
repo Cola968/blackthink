@@ -23,6 +23,10 @@
 #endif
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <unistd.h>
 #endif
 #include <cstdio>
 #include <cstdlib>
@@ -51,7 +55,7 @@ template AlignedPtr<float> aligned_array<float>(std::size_t);
 #if defined(_WIN32)
 void release_shared(void* p) { UnmapViewOfFile(p); }
 #else
-void release_shared(void*) {}
+void release_shared(void*) {}  // mapped until the process ends
 #endif
 template <class T> static AlignedPtr<T> shared_copy(const T* src, std::size_t n, const std::array<std::uint8_t, 32>& id, const char* tag) {
 #if defined(_WIN32)
@@ -67,6 +71,21 @@ template <class T> static AlignedPtr<T> shared_copy(const T* src, std::size_t n,
         DWORD old;
         if (std::memcmp(p, src, bytes) == 0 && VirtualProtect(p, bytes, PAGE_READONLY, &old)) return AlignedPtr<T>(static_cast<T*>(p), FreeDeleter{true});
         UnmapViewOfFile(p);
+      }
+    }
+  }
+#else
+  if (std::getenv("BT_SHARED_NET")) {  // the same with POSIX shared memory; the segment stays in /dev/shm until the machine is deleted
+    const std::size_t bytes = n * sizeof(T);
+    char name[128]; int k = std::snprintf(name, sizeof(name), "/blackthink-%s-%zu-", tag, bytes);
+    for (int i = 0; i < 16; ++i) k += std::snprintf(name + k, sizeof(name) - std::size_t(k), "%02x", unsigned(id[std::size_t(i)]));
+    if (const int fd = shm_open(name, O_RDWR | O_CREAT, 0600); fd >= 0) {
+      void* p = ftruncate(fd, off_t(bytes)) == 0 ? mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0) : MAP_FAILED;
+      close(fd);
+      if (p != MAP_FAILED) {
+        std::memcpy(p, src, bytes);
+        if (std::memcmp(p, src, bytes) == 0 && mprotect(p, bytes, PROT_READ) == 0) return AlignedPtr<T>(static_cast<T*>(p), FreeDeleter{true});
+        munmap(p, bytes);
       }
     }
   }

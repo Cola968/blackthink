@@ -212,6 +212,30 @@ static int decided_main(std::shared_ptr<const nnue::Network> net, const std::uno
               (unsigned long long)blocked, (unsigned long long)weak, (unsigned long long)tactical);
   return 0;
 }
+// <net> <exclude> <dir> <nodes> <threads> relabel <file.btd>: every row again in the same order with a fresh search (empty tables) -> dir/relabel.btd.
+// Only the score changes; mates and larger values become +-3000. For controlled label experiments on the same positions.
+static int relabel_main(std::shared_ptr<const nnue::Network> net, char** argv) {
+  std::vector<Rec> in; Rec x;
+  { std::ifstream f(argv[7], std::ios::binary); while (f.read(reinterpret_cast<char*>(&x), 32)) in.push_back(x); }
+  const std::uint64_t nodes = std::strtoull(argv[4], nullptr, 10);
+  std::atomic<std::size_t> next{0}, bad{0};
+  auto work = [&] {
+    auto s = std::make_unique<Search>(8); s->ev_.set_network(net);
+    for (std::size_t i; (i = next++) < in.size();) {
+      Position p;
+      if (!unpack(p, in[i])) { ++bad; continue; }
+      Limits l; l.nodes = nodes; s->stop = false; s->clear();
+      in[i].score = std::int16_t(std::clamp(s->run(p, {}, l).score, -3000, 3000));
+    }
+  };
+  std::vector<std::thread> t;
+  for (int i = 0; i < std::atoi(argv[5]); ++i) t.emplace_back(work);
+  for (auto& y : t) y.join();
+  std::FILE* o = std::fopen((std::string(argv[3]) + "/relabel.btd").c_str(), "wb");
+  if (!o || std::fwrite(in.data(), 32, in.size(), o) != in.size() || std::fclose(o)) return 1;
+  std::printf("relabelled %zu rows, not readable %zu\n", in.size(), bad.load());
+  return bad ? 1 : 0;
+}
 int main(int argc, char** argv) {
   if (argc < 7) return 2;
   std::string err;
@@ -228,6 +252,7 @@ int main(int argc, char** argv) {
       excluded.insert(k);
     }
   }
+  if (argc > 7 && !std::strcmp(argv[6], "relabel")) return relabel_main(net, argv);
   if (!excluded.empty() && argc > 8 && !std::strcmp(argv[6], "decided")) return decided_main(net, excluded, argc, argv);
   const std::string dir = argv[3];
   const std::uint64_t nodes = std::strtoull(argv[4], nullptr, 10);

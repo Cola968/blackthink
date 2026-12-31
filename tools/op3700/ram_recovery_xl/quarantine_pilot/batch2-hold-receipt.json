@@ -1,0 +1,31 @@
+{
+  "completed_queries": 385,
+  "current_namespace": "pid:[4026532546]",
+  "digests": 6285,
+  "digests_sha256": "a51da4fe20dfae6524e9a602802106c0770e7e2a1488135340c6c496f9a3cc26",
+  "engine_abort_sha": "8ae3be1344f58cd937cf0cd3f62b11d5be154805ff5cb8eca4ad2470291c22e6",
+  "exit": {
+    "exit": -15,
+    "group_empty": true,
+    "status": "HOLD_ALL_RESERVED_AND_OBSERVED"
+  },
+  "expanded_gids_sha256": "abfd1fa7668e214f38c41284b4a4c500ba25b6d8ad1b45a55a7fa91a554e23ab",
+  "gids_sha256": "d432792412312e7e36cb1987b16405d75bcb7e2b8d0072a7c9d4df1d8882516b",
+  "independent_raw_keys": 6285,
+  "observed_keys": 6285,
+  "partial": true,
+  "process_identity": {
+    "boot_id": "fcaf24f4-31a0-4083-8ce2-97e61f7d2faf",
+    "pgid": 15,
+    "pid": 15,
+    "pid_ns": "pid:[4026532546]",
+    "start_ticks": 11700441
+  },
+  "raw_sha": "1d78a75247a698eecdd99541f952c1daf38e97e066cba096754006fb48f9876b",
+  "reason": "RuntimeError: unexplained native short/overbudget query",
+  "reserved_gids": 51,
+  "root_count": 0,
+  "same_namespace_group_absence_rechecked": true,
+  "source_abort_sha": "c080ea4dc13f9def4d05430bcc56c2cb118fc2f54d655889cbc9e232ecb277c3",
+  "status": "ABORTED_QUARANTINE_NO_ADMISSION_HOLD_ALL"
+}

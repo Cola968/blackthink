@@ -18,6 +18,10 @@ The project aims to improve playing strength through self-generated training dat
 
 Experimental results are distinguished from independently established ratings.
 
+## Repository status
+
+The default branch contains project documentation. Engine development and experiments take place on separate branches; a public release package is not yet available. The project license has not yet been selected.
+
 ## Documentation
 
 - [Development roadmap](docs/ROADMAP.md)

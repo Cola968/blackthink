@@ -1,0 +1,87 @@
+{
+ "protected_rows": 0,
+ "ram": {
+  "ram-h40-train.btd": {
+   "read": 72920,
+   "held_out": 0,
+   "set_aside_by_cap": 0,
+   "written": 72920,
+   "over_600": 0.3676
+  },
+  "ram-mid-n20000-train.btd": {
+   "read": 1073180,
+   "held_out": 2115,
+   "set_aside_by_cap": 172558,
+   "written": 898507,
+   "over_600": 0.16
+  },
+  "ram-end-n20000-train.btd": {
+   "read": 595445,
+   "held_out": 900,
+   "set_aside_by_cap": 310402,
+   "written": 284143,
+   "over_600": 0.4229
+  },
+  "ram-n20000-val.btd": {
+   "read": 18536,
+   "held_out": 0,
+   "set_aside_by_cap": 0,
+   "written": 18536,
+   "over_600": 0.3414
+  },
+  "ram-mid-n10000-train.btd": {
+   "read": 1826581,
+   "held_out": 1993,
+   "set_aside_by_cap": 303867,
+   "written": 1520721,
+   "over_600": 0.16
+  },
+  "ram-end-n10000-train.btd": {
+   "read": 1081016,
+   "held_out": 504,
+   "set_aside_by_cap": 564656,
+   "written": 515856,
+   "over_600": 0.4316
+  },
+  "ram-n10000-val.btd": {
+   "read": 30430,
+   "held_out": 0,
+   "set_aside_by_cap": 0,
+   "written": 30430,
+   "over_600": 0.3303
+  }
+ },
+ "arms": {
+  "A": {
+   "rows": 78470777,
+   "base": 52120125,
+   "night": 26350652
+  },
+  "B": {
+   "rows": 94384253,
+   "base": 52120125,
+   "night": 26350652,
+   "weak": 15913476
+  },
+  "C": {
+   "rows": 85411928,
+   "base": 52120125,
+   "night": 26350652,
+   "rammid": 6941151
+  },
+  "D": {
+   "rows": 102318527,
+   "base": 52120125,
+   "night": 26350652,
+   "weak": 15913476,
+   "rammid": 6941151,
+   "h40": 213927,
+   "ramend": 779196
+  }
+ },
+ "totals": {
+  "t": 101790272,
+  "v": 1038381,
+  "sealed": 500355
+ }
+}

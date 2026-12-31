@@ -93,25 +93,9 @@
    "args": []
   },
   {
-   "name": "graph",
-   "kind": "graph",
-   "args": [
-    "--micro",
-    "4"
-   ]
-  },
-  {
    "name": "deep768",
    "kind": "deep768",
    "args": []
-  },
-  {
-   "name": "tform",
-   "kind": "tform",
-   "args": [
-    "--micro",
-    "4"
-   ]
   },
   {
    "name": "atk768",
@@ -148,6 +132,22 @@
    "args": [
     "--seed",
     "2"
+   ]
+  },
+  {
+   "name": "graph",
+   "kind": "graph",
+   "args": [
+    "--micro",
+    "4"
+   ]
+  },
+  {
+   "name": "tform",
+   "kind": "tform",
+   "args": [
+    "--micro",
+    "4"
    ]
   }
  ]

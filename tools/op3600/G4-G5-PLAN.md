@@ -90,3 +90,16 @@ Pawn and attack features one at a time. Own data only.
 - Same start (thr11/ema-02, as thr12), 9,700 steps, lr 2e-4, reg 0.0004, seed 1. thr12 (same recipe on pack-g3 alone) is therefore a fifth comparison. Same steps on larger packs = fewer repeats per row (thr12 3.0, A about 2.0).
 - Gate before training: g4_build.py passes, label_all.py shows no kind with clearly worse labels, then pack-g4/RELEASED.txt by hand.
 - Ram's review of the result lock: five points, all accepted; the lock stays closed (WDL-AUDIT.md).
+
+## G4 training release (31.12. 09:37)
+| Condition | Result |
+|---|---|
+| All exclusion lists (A-F, Ram's union, 4,237 held games) | 101,790,272 training rows, 0 protected (second, separate check) |
+| Duplicates local / Ram / old | removed in one merge |
+| Label quality, share of errors > 0.25 (reference 40,000 / 320,000 nodes, own engine) | r 0.5 %, s 0.7 %, w 0.9 %, **t 1.4 %**; Ram middlegames 0.4 %, endgames 0.1 %, H40 0.3 % (4,000 rows each, Ram 2,000) |
+| Generator, games | night: 5,543 games replayed, 0 real problems; Ram V2: 1,000 games, 16 reproduced exactly (30.12.); V1 and M: only label samples by me, game check is his report |
+| New holdouts | 500,355 rows sealed, 1,038,381 validation |
+| Unused openings | sealed/openings-g4.epd |
+| Remaining risk | games of old matches whose files no longer exist (accepted by the owner) |
+**Decision: A-D released, search scores only.** Manifest sha256 7dfa89b4e44b209f5d6e0940f5d28a900c6e885fc50750870a21ebe51aa2c6a1.
+**t rows not released:** 55 of 4,000 against 48 of 8,000 for r+s, 2.3 times as often and significant (z about 4.3), so the rule of 30.12. applies: search them again with 20,000 nodes (about 2 h of the whole CPU) or leave them out. Not today, G4 matches come first; arm E waits.

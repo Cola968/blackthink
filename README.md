@@ -1,16 +1,30 @@
 # Blackthink
 
-Blackthink is a chess engine research projecton my computer 
+Blackthink is an experimental chess engine research project focused on efficient search, neural network evaluation, and self-play training.
 
-**Status:** V0.5.9 
+**Development status:** Active research and development.
 
 ## Technical direction
-- C++20 and UCI, with a CPU-only baseline.
-- Correct bitboard move generation and reproducible perft tests.
-- Iterative deepening, alpha-beta/PVS, quiescence search and transposition tables.
+
+- C++20 and the Universal Chess Interface (UCI).
+- Bitboard move generation with reproducible perft tests.
+- Iterative deepening, alpha-beta/PVS, quiescence search, and transposition tables.
 - Efficient NNUE evaluation and CPU parallelism.
-- Experimental asynchronous GPU policy inference, enabled only after controlled A/B testing.
+- Experimental GPU policy inference, subject to controlled testing.
 
-hardware: Ryzen 7 5700X, RTX 4070 (12 GB), 32 GB RAM.
+## Research goals
 
-See [roadmap](docs/ROADMAP.md) and [contribution instructions](AGENTS.md).
+The project aims to improve playing strength through self-generated training data, neural network research, and reproducible engine matches. Its current long-term target is 3600 CCRL Blitz Elo; this is a goal, not an official rating.
+
+Experimental results are distinguished from independently established ratings.
+
+## Documentation
+
+- [Development roadmap](docs/ROADMAP.md)
+- [Contribution and development guidelines](AGENTS.md)
+
+## Development environment
+
+AMD Ryzen 7 5700X, NVIDIA RTX 4070 (12 GB), and 32 GB RAM.
+
+Development includes AI-assisted research and engineering.

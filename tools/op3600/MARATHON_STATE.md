@@ -201,3 +201,5 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 31.12. 11:25 Kaggle stopped (terms not limited to the service, owner's condition not met); nothing uploaded according to Ram. graph + tform queued locally: 701-xl-late (after 700, plan-late.json, results in xl/runs2). The 14:47 rule about Kaggle is done.
 
 - 31.12. 12:20 G4 second round (fresh openings): A - G3 +29.1 +- 8.6 (2,000 games, confirmed at 5+0.05), D playing (+28.5 +- 10.9 at 1,196). Queued: 0003-g4-long (winner by fixed rule in g4_third.py, 800 games 20+0.2), 0004-g4-ext (2,400 per side, 200 new openings). t rows not released, arm E waits for free CPU after the external match. RESOURCEPLAN.md written. Crossjoin of Ram's pilot lists against pack-g4: logs/crossjoin-1.log, ram-g4/crossjoin/pilot-batches.json -> report in issue 57.
+
+- 31.12. 13:02 G4 second round finished: D - G3 +37.0 +- 8.6 (2,000), A +29.1 +- 8.6; winner D by the fixed rule. Long match running: +41.0 +- 15.3 at 400 games. Crossjoin of Ram's pilots done: root 0 not in pack-g4; report sent (msg14).

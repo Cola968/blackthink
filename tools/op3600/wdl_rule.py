@@ -1,17 +1,18 @@
 """The one rule for the result byte (byte 26 of a row), used by every merge program and trainer. It never looks at the search score: score 0 is an ordinary label.
   0 1 2      loss, draw, win for the side to move: the game was played to an end by the rules (files older than bt_gen12: or adjudicated, not separable per row)
   16 17 18   the same, but adjudicated from our own evaluation (bt_gen12 and later)
+  33         draw by threefold repetition or fifty moves: by the rules, if claimed (bt_gen13 and later; before, such draws are 1)
   255        no game result (unknown)
 Rows of 'decided' files carry the sign of the score in this byte, never a result; they are recognised by the file name or by the game id 0xC......."""
 import hashlib, json, re, sys
 from pathlib import Path
 C = Path(__file__).resolve().parent; UNKNOWN = 255; RELEASE = C / 'WDL-RELEASED.json'
-GUARDED = ['wdl_rule.py', 'train_a4.py', 'train_thr.py', 'train_pk.py', 'nnue_train_masked.py', 'xl/xl.py', 'merge_g4.py', 'merge_data.py', 'test_wdl.py', 'night/bt_gen12.exe']
+GUARDED = ['wdl_rule.py', 'train_a4.py', 'train_thr.py', 'train_pk.py', 'nnue_train_masked.py', 'xl/xl.py', 'merge_g4.py', 'merge_data.py', 'test_wdl.py', 'night/bt_gen13.exe']
 
 
 def known(r):
     """validity mask of the result, for numpy and torch rows; separate from the target"""
-    w = r[:, 26]; return ((w <= 2) | ((w >= 16) & (w <= 18))) & ((r[:, 31] >> 4) != 12)
+    w = r[:, 26]; return ((w <= 2) | ((w >= 16) & (w <= 18)) | (w == 33)) & ((r[:, 31] >> 4) != 12)
 
 
 def points(r):

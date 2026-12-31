@@ -9,18 +9,18 @@ raw = lambda f: np.fromfile(f, np.uint8).reshape(-1, 32).copy(); cp = lambda r: 
 
 def gen(d):
     """a real run of the generator: rows of every kind, compared with the endings in its own log"""
-    e = dict(os.environ, GEN_SOFT='300', GEN_WPCT='30', GEN_TREE='30', GEN_STARTS=str(C / 'night/weak-starts.btd')); subprocess.run([str(C / 'night/bt_gen12.exe'), str(C / 'final/candidate-g3-e04/g3-e04.bnn'), str(C / 'exclude-g4.hex'), str(d), '1000', '1', '0.04'], check=True, env=e, stdout=subprocess.DEVNULL)
+    e = dict(os.environ, GEN_SOFT='300', GEN_WPCT='30', GEN_TREE='30', GEN_FULL='30', GEN_STARTS=str(C / 'night/weak-starts.btd')); subprocess.run([str(C / 'night/bt_gen13.exe'), str(C / 'final/candidate-g3-e04/g3-e04.bnn'), str(C / 'exclude-g4.hex'), str(d), '1000', '1', '0.04'], check=True, env=e, stdout=subprocess.DEVNULL)
     n = collections.Counter()
     for k in 'rsewt':
         for f in glob.glob(f'{d}/*-{k}-*.btd'):
             r = raw(f); w = r[:, 26]; n[k] += len(r); n[k + ' score 0'] += int((cp(r) == 0).sum())
-            assert (w == 255).all() if k in 'wt' else set(w.tolist()) <= {0, 1, 2, 16, 17, 18, 255}, f
+            assert (w == 255).all() if k in 'wt' else set(w.tolist()) <= {0, 1, 2, 16, 17, 18, 33, 255}, f
     seen = collections.Counter()
     for l in open(glob.glob(f'{d}/games-*.txt')[0]):
         k, _, _, res, why, rows = l.rstrip('\n').split('|')
         for x in rows.split():
-            _, stm, _, w = map(lambda y: y, x.split(':')); w = int(w); v = int(res) if stm == '0' else 2 - int(res); seen[(k, why, w)] += 1
-            assert w == (255 if k == 'w' or why in ('length', 'cut') else 16 + v if why.startswith('adjudicated') else v), (k, why, w)
+            _, stm, _, w, *_ = x.split(':'); w = int(w); v = int(res) if stm == '0' else 2 - int(res); seen[(k, why, w)] += 1
+            assert w == (255 if k == 'w' or why in ('length', 'cut') else 16 + v if why.startswith('adjudicated') else 33 if why in ('repetition', 'fifty') else v), (k, why, w)
     assert n['r'] and n['s'] and n['w'] and n['t'] and n['r score 0'] + n['s score 0'] + n['t score 0'] and seen; print('generator: ok', dict(n), 'log rows', sum(seen.values()))
 
 
@@ -54,7 +54,7 @@ def train(d):
     import xl as X, nnue_train_masked as N, train_pk as K
     def row(sc, w, i=7): z = r[:1].clone(); z[0, 24] = sc & 255; z[0, 25] = (sc >> 8) & 255; z[0, 26] = w; z[0, 28:32] = torch.tensor(list(i.to_bytes(4, 'little')), dtype=torch.uint8); return z
     s = lambda c: 1 / (1 + np.exp(-c / 400)); L = .15
-    for sc, w, i, res in ((0, 1, 7, .5), (500, 1, 7, .5), (0, 2, 7, 1.), (0, 0, 7, 0.), (500, 17, 7, .5), (-300, 18, 7, 1.), (0, 255, 7, None), (500, 255, 7, None), (900, 2, 0xC0000005, None), (500, 77, 7, None)):
+    for sc, w, i, res in ((0, 1, 7, .5), (500, 1, 7, .5), (0, 2, 7, 1.), (0, 0, 7, 0.), (500, 17, 7, .5), (200, 33, 7, .5), (-300, 18, 7, 1.), (0, 255, 7, None), (500, 255, 7, None), (900, 2, 0xC0000005, None), (500, 77, 7, None)):
         z = row(sc, w, i); t = s(sc) if res is None else s(sc) * (1 - L) + res * L; *_, c, v = A.decode(z); a, b, ok = X.target(z); got = [A.mix(c, v, L).item(), torch.where(ok, a * (1 - L) + b * L, a).item(), N.targets(N.decode(z, 1, 0), L).item()]; assert max(abs(g - t) for g in got) < 1e-5, (sc, w, got, t); assert bool(W.known(z)) == (res is not None)
     u = r[:800].clone(); u[:, 26] = 255; v = u.clone(); v[:, 26] = 99; mixed = torch.cat([r[:500], dec, u])
     for n, net, M in (('train_a4', A.Net(64), A), ('train_thr', T.Net(64), T), ('train_pk', K.Net(64), K)):

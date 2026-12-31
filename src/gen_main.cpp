@@ -9,6 +9,11 @@
 //       so the file must only hold positions where they do not matter (tools/op3600/weak_starts.py).
 //   t = positions from inside the search of the game moves (GEN_TREE=chance in percent per move): uniformly drawn from all positions the net evaluated, then searched
 //       on their own with the same budget, own cleared tables, fifty-move counter at zero; no game result, the wdl byte is not valid. Only quiet ones out of check are kept, like everywhere else.
+// Moves (31.12.2026): next to every .btd of a production run lies a .bmv with one 8-byte Aux per row, same order; the .btd is unchanged, old programs ignore the .bmv.
+//   pol-train-X / pol-val-X (.btd + .bmv): positions the value data leaves out because the side to move is in check or the best move is a capture or promotion. For learning
+//   moves only; without them a policy would only ever see quiet moves. Not deduplicated here.
+// GEN_FULL=percent of the r/s/e games that are played to the end by the rules, never adjudicated (flag FULL in the .bmv). Only the set of ALL games with this flag is an unbiased sample of results.
+// wdl 33 = draw by threefold repetition or fifty moves in the game: a draw by the rules if claimed.
 // games-<tag>.txt holds every 200th game (type|start fen|moves|result|reason|records) for an independent replay.
 #include <atomic>
 #include <cstdio>
@@ -28,6 +33,10 @@ struct Rec { U64 occ; std::uint8_t nib[16]; std::int16_t score; std::uint8_t wdl
 #pragma pack(pop)
 static_assert(sizeof(Rec) == 32);
 constexpr std::uint8_t UNKNOWN = 255;  // wdl byte: 0 loss, 1 real draw, 2 win for the side to move; 16 17 18 the same but adjudicated; 255 no game result. Independent of score == 0
+struct Aux { std::uint16_t best, played; std::uint8_t depth, flags, check, version; };  // moves: from | to << 6 | flags << 12 as in types.hpp; played 0 = the position was not in a game
+static_assert(sizeof(Aux) == 8);
+enum : std::uint8_t { F_CHECK = 1, F_CAPTURE = 2, F_PROMO = 4, F_STALE = 8, F_FULL = 16, F_TREE = 32 };
+struct Row { Rec r; Aux a; };
 using Rng = std::mt19937_64;
 static Rec pack(const Position& p, int score, std::uint32_t game) {
   Rec r{};
@@ -35,6 +44,11 @@ static Rec pack(const Position& p, int score, std::uint32_t game) {
   int k = 0;
   for (U64 b = r.occ; b; b &= b - 1, ++k) r.nib[k / 2] |= std::uint8_t(p.piece_on(__builtin_ctzll(b)) << (4 * (k % 2)));
   return r;
+}
+static Aux aux(const Rec& x, const SearchResult& r, bool in_check, Move played, bool full, bool inner) {
+  std::uint8_t c = std::uint8_t(0x5A + x.stm);  // ties the row to its position
+  for (int i = 0; i < 24; ++i) c = std::uint8_t(c * 31 + reinterpret_cast<const std::uint8_t*>(&x)[i]);
+  return {r.best.v, played.v, std::uint8_t(std::min(r.depth, 255)), std::uint8_t((in_check ? F_CHECK : 0) | (r.best.is_capture() ? F_CAPTURE : 0) | (r.best.is_promo() ? F_PROMO : 0) | (r.stale ? F_STALE : 0) | (full ? F_FULL : 0) | (inner ? F_TREE : 0)), c, 1};
 }
 static std::string key25(const Rec& x) {
   std::string k(reinterpret_cast<const char*>(&x), 24);
@@ -217,10 +231,11 @@ int main(int argc, char** argv) {
   const int threads = std::atoi(argv[5]);
   const bool study = !std::strcmp(argv[6], "study");
   const std::uint64_t goal = study ? std::strtoull(argv[7], nullptr, 10) : std::uint64_t(std::atof(argv[6]) * 1e6);
-  const std::uint64_t seed = std::uint64_t(std::chrono::system_clock::now().time_since_epoch().count());
+  const std::uint64_t seed = std::getenv("GEN_SEED") ? std::strtoull(std::getenv("GEN_SEED"), nullptr, 10) : std::uint64_t(std::chrono::system_clock::now().time_since_epoch().count());
   const std::string tag = std::to_string(seed / 10000000 % 100000000);
   static const char TYPE[] = "rsewt";
-  std::FILE *out[5][2] = {}, *log = std::fopen((dir + (study ? "/study-" : "/games-") + tag + ".txt").c_str(), "w");
+  const unsigned full_pct = std::getenv("GEN_FULL") ? unsigned(std::atoi(std::getenv("GEN_FULL"))) : 0;
+  std::FILE *out[5][2] = {}, *mv[5][2] = {}, *pol[5][2][2] = {}, *log = std::fopen((dir + (study ? "/study-" : "/games-") + tag + ".txt").c_str(), "w");
   if (excluded.empty() || !log) return 1;
   const unsigned wpct = std::getenv("GEN_WPCT") ? unsigned(std::atoi(std::getenv("GEN_WPCT"))) : 0;
   const unsigned tree = std::getenv("GEN_TREE") ? unsigned(std::atoi(std::getenv("GEN_TREE"))) : 0;
@@ -234,15 +249,20 @@ int main(int argc, char** argv) {
   }
   if (!study)
     for (int t = 0; t < 5; ++t)
-      for (int v = 0; v < 2; ++v)
-        if (((t < 3) || (t == 3 && wpct) || (t == 4 && tree)) && !(out[t][v] = std::fopen((dir + (v ? "/val-" : "/train-") + TYPE[t] + "-n" + argv[4] + "-" + tag + ".btd").c_str(), "wb"))) return 1;
+      for (int v = 0; v < 2; ++v) {
+        if (!((t < 3) || (t == 3 && wpct) || (t == 4 && tree))) continue;
+        const std::string n = std::string(v ? "val-" : "train-") + TYPE[t] + "-n" + argv[4] + "-" + tag;
+        if (!(out[t][v] = std::fopen((dir + "/" + n + ".btd").c_str(), "wb")) || !(mv[t][v] = std::fopen((dir + "/" + n + ".bmv").c_str(), "wb"))) return 1;
+        for (int k = 0; k < 2 && t < 4; ++k)
+          if (!(pol[t][v][k] = std::fopen((dir + "/pol-" + n + (k ? ".bmv" : ".btd")).c_str(), "wb"))) return 1;
+      }
   std::printf("seed %llu, %zu excluded keys, %llu nodes, %d threads\n", (unsigned long long)seed, excluded.size(), (unsigned long long)nodes, threads); std::fflush(stdout);
   std::mutex mx;
   const std::uint64_t soft = std::getenv("GEN_SOFT") ? std::strtoull(std::getenv("GEN_SOFT"), nullptr, 10) : 0;  // finish the iteration: soft limit, hard limit = nodes
   const bool skip_stale = std::getenv("GEN_SKIP_STALE") != nullptr;  // leave out positions whose search was cut while its result was changing
   std::atomic<std::uint64_t> searched{0}, stale{0};
   std::atomic<std::uint64_t> unfinished{0};
-  std::uint64_t written = 0, blocked = 0, dup = 0, games = 0, wdl[3] = {0, 0, 0}, last = 0, per[5] = {0, 0, 0, 0, 0};
+  std::uint64_t written = 0, blocked = 0, dup = 0, games = 0, wdl[3] = {0, 0, 0}, last = 0, per[5] = {0, 0, 0, 0, 0}, pols = 0, fulls = 0, full_wdl[3] = {0, 0, 0};
   std::vector<std::atomic<U64>> seen(study ? 1 : std::size_t(1) << 26);  // 2^32 bits; a chance collision costs at most about 1 % of the positions
   std::atomic<std::uint32_t> next{0};
   const auto t0 = std::chrono::steady_clock::now();
@@ -251,7 +271,7 @@ int main(int argc, char** argv) {
     Search s(8), small(1), sub(tree ? 2 : 1), deep(study ? 64 : 1);
     sub.ev_.set_network(net);
     s.ev_.set_network(net); small.ev_.set_network(net); deep.ev_.set_network(net);
-    std::vector<Rec> rec, inner;
+    std::vector<Row> rec, inner, sharp;
     s.tree_rng ^= rng() | 1;
     while (true) {
       { std::lock_guard lk(mx); if (written >= goal) return; }
@@ -264,7 +284,8 @@ int main(int argc, char** argv) {
                     : unpack(p, starts[rng() % starts.size()]) && sane_plies(p, hist, rng, small, 2))) continue;
       const std::uint32_t game = next++;
       s.clear();
-      rec.clear(); inner.clear();
+      rec.clear(); inner.clear(); sharp.clear();
+      const bool full = full_pct && !study && type < 3 && std::uint32_t(game * 2654435761u) % 100 < full_pct;
       std::string moves, lines; const std::string start = p.fen(); const char* why = "length";
       int result = 1, win[2] = {0, 0}, dead = 0;  // white's result 0..2
       std::uint64_t skip = 0, twice = 0;
@@ -299,7 +320,7 @@ int main(int argc, char** argv) {
               const U64 h = std::hash<std::string>{}(k), bit = U64(1) << (h >> 32 & 63);
               if (excluded.count(k)) ++skip;
               else if (seen[h & (seen.size() - 1)].fetch_or(bit) & bit) ++twice;
-              else { inner.push_back(x); inner.back().wdl = UNKNOWN; }
+              else { inner.push_back({x, aux(x, z, false, Move(), full, true)}); inner.back().r.wdl = UNKNOWN; }
             }
           }
         }
@@ -320,19 +341,22 @@ int main(int argc, char** argv) {
                 lines += "|" + std::to_string(q.score); if (n == 200000) lines += q.best.is_capture() || q.best.is_promo() ? "|t" : "|q"; if (n == 200000) lines += r.stale ? "|S" : "|-";
               }
               if (soft) { deep.clear(); deep.stop = false; Limits d; d.nodes = 8 * soft; d.soft_nodes = soft; const SearchResult q = deep.run(p, hist, d); lines += "|" + std::to_string(q.score) + "|" + std::to_string(q.nodes) + (q.stale ? "|S" : "|-"); }
-              rec.push_back(x); lines += "\n";
+              rec.push_back({x, Aux{}}); lines += "\n";
             }
           } else {
             const U64 h = std::hash<std::string>{}(k), bit = U64(1) << (h >> 32 & 63);
-            if (seen[h & (seen.size() - 1)].fetch_or(bit) & bit) ++twice; else rec.push_back(x);
+            if (seen[h & (seen.size() - 1)].fetch_or(bit) & bit) ++twice; else rec.push_back({x, aux(x, r, false, r.best, full, false)});
           }
+        } else if (!study && r.best != Move() && a < 4000 && p.halfmove < 80 && (p.in_check() || r.best.is_capture() || r.best.is_promo())) {
+          const Rec x = pack(p, r.score, game);
+          if (!excluded.count(key25(x))) sharp.push_back({x, aux(x, r, p.in_check(), r.best, full, false)});
         }
         win[0] = white >= 1000 ? win[0] + 1 : 0;
         win[1] = white <= -1000 ? win[1] + 1 : 0;
         dead = ply >= 40 && std::abs(white) < 10 && __builtin_popcountll(p.occupied()) < 16 ? dead + 1 : 0;
-        if (win[0] >= 4) { result = 2; why = "adjudicated-win"; break; }
-        if (win[1] >= 4) { result = 0; why = "adjudicated-win"; break; }
-        if (dead >= 10) { why = "adjudicated-draw"; break; }
+        if (win[0] >= 4 && !full) { result = 2; why = "adjudicated-win"; break; }
+        if (win[1] >= 4 && !full) { result = 0; why = "adjudicated-win"; break; }
+        if (dead >= 10 && !full) { why = "adjudicated-draw"; break; }
         if (game % 200 == 0 && !study) moves += r.best.str() + " ";
         hist.push_back(p.key()); Undo u; p.make(r.best, u);
       }
@@ -341,15 +365,22 @@ int main(int argc, char** argv) {
       const std::uint8_t adj = std::strncmp(why, "adjudicated", 11) ? 0 : 16;  // decided by our own evaluation, not by the rules
       const bool none = type == 3 || !std::strcmp(why, "length") || !std::strcmp(why, "cut");
       unfinished += none;
-      for (Rec& r : rec) r.wdl = none ? UNKNOWN : std::uint8_t(adj + (r.stm == 0 ? result : 2 - result));
+      const bool claim = !std::strcmp(why, "repetition") || !std::strcmp(why, "fifty");
+      for (auto* z : {&rec, &sharp})
+        for (Row& r : *z) r.r.wdl = none ? UNKNOWN : claim ? 33 : std::uint8_t(adj + (r.r.stm == 0 ? result : 2 - result));
       std::lock_guard lk(mx);
       if (study) std::fputs(lines.c_str(), log);
       else {
-        std::fwrite(rec.data(), 32, rec.size(), out[type][game % 100 == 7]);
-        if (!inner.empty()) std::fwrite(inner.data(), 32, inner.size(), out[4][game % 100 == 7]);
+        const int v = game % 100 == 7;
+        for (const Row& r : rec) { std::fwrite(&r.r, 32, 1, out[type][v]); std::fwrite(&r.a, 8, 1, mv[type][v]); }
+        for (const Row& r : inner) { std::fwrite(&r.r, 32, 1, out[4][v]); std::fwrite(&r.a, 8, 1, mv[4][v]); }
+        for (const Row& r : sharp) { std::fwrite(&r.r, 32, 1, pol[type][v][0]); std::fwrite(&r.a, 8, 1, pol[type][v][1]); }
+        pols += sharp.size();
+        if (full) { ++fulls; if (!none) ++full_wdl[result]; }
         if (game % 200 == 0) {
           std::fprintf(log, "%c|%s|%s|%d|%s|", TYPE[type], start.c_str(), moves.c_str(), result, why);
-          for (const Rec& r : rec) std::fprintf(log, "%016llx:%d:%d:%d ", (unsigned long long)r.occ, r.stm, r.score, r.wdl);
+          for (const auto* z : {&rec, &sharp})
+            for (const Row& r : *z) std::fprintf(log, "%016llx:%d:%d:%d:%d:%d ", (unsigned long long)r.r.occ, r.r.stm, r.r.score, r.r.wdl, r.a.best, r.a.played);
           std::fputc('\n', log);
         }
       }
@@ -357,11 +388,14 @@ int main(int argc, char** argv) {
       if (written - last >= 500000) {
         last = written;
         for (auto& o : out) for (auto* f : o) if (f) std::fflush(f);
+        for (auto& o : mv) for (auto* f : o) if (f) std::fflush(f);
+        for (auto& o : pol) for (auto& q : o) for (auto* f : q) if (f) std::fflush(f);
         std::fflush(log);
         const double h = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / 3600;
         std::printf("%.1f M positions (r %.1f s %.1f e %.1f w %.1f t %.1f), %llu games (white %llu draw %llu black %llu no result %llu), %llu excluded, %llu duplicates, %.2f M/h\n", double(written) / 1e6, double(per[0]) / 1e6,
                     double(per[1]) / 1e6, double(per[2]) / 1e6, double(per[3]) / 1e6, double(per[4]) / 1e6, (unsigned long long)games, (unsigned long long)wdl[2], (unsigned long long)wdl[1], (unsigned long long)wdl[0], (unsigned long long)unfinished.load(), (unsigned long long)blocked,
                     (unsigned long long)dup, double(written) / 1e6 / h);
+        std::printf("  moves only %llu; full games %llu (white %llu draw %llu black %llu)\n", (unsigned long long)pols, (unsigned long long)fulls, (unsigned long long)full_wdl[2], (unsigned long long)full_wdl[1], (unsigned long long)full_wdl[0]);
         std::fflush(stdout);
       }
     }
@@ -370,6 +404,9 @@ int main(int argc, char** argv) {
   for (int i = 0; i < threads; ++i) t.emplace_back(work, i);
   for (auto& x : t) x.join();
   for (auto& o : out) for (auto* f : o) if (f) std::fclose(f);
+  for (auto& o : mv) for (auto* f : o) if (f) std::fclose(f);
+  for (auto& o : pol) for (auto& q : o) for (auto* f : q) if (f) std::fclose(f);
+  std::printf("moves only %llu; full games %llu (white %llu draw %llu black %llu)\n", (unsigned long long)pols, (unsigned long long)fulls, (unsigned long long)full_wdl[2], (unsigned long long)full_wdl[1], (unsigned long long)full_wdl[0]);
   std::fclose(log);
   std::printf("searches cut while changing: %llu of %llu\n", (unsigned long long)stale.load(), (unsigned long long)searched.load());
   std::printf("finished: %llu positions (r %llu s %llu e %llu w %llu t %llu), %llu games (white %llu draw %llu black %llu no result %llu), %llu excluded, %llu duplicates\n", (unsigned long long)written, (unsigned long long)per[0],

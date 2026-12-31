@@ -6,6 +6,7 @@ from pathlib import Path
 D,exe,net=sys.argv[1:4]; bad=[]; n=rec=0; why={}
 for f in glob.glob(D+'/games-*.txt'):
     for l in open(f):
+        if not l.endswith('\n'): print('last line cut off at the end of the program, left out:',Path(f).name); continue
         t,fen,mv,res,reason,rs=l.rstrip('\n').split('|'); b=chess.Board(fen); res=int(res); pos={}; n+=1; why[reason]=why.get(reason,0)+1
         if not b.is_valid(): bad.append(('invalid start',fen))
         pos[(b.occupied,int(not b.turn))]=b.copy(stack=False)
@@ -15,11 +16,11 @@ for f in glob.glob(D+'/games-*.txt'):
             b.push(m); z=(b.occupied,int(not b.turn))
             if z not in pos or pos[z].is_check(): pos[z]=b.copy(stack=False)
         ok={'mate':b.is_checkmate() and res==(0 if b.turn else 2),'stalemate':b.is_stalemate() and res==1,'fifty':b.halfmove_clock>=100 and res==1,'material':b.is_insufficient_material() and res==1}.get(reason,True)
-        if t!='r' and reason=='repetition': ok=b.is_repetition(3) and res==1
+        if t!='r' and reason=='repetition': ok=res==1 and (b.is_repetition(3) or (int(fen.split()[4])>0 and b.is_repetition(2) and b.halfmove_clock>len(b.move_stack)))   # the log starts after the opening moves: the first occurrence can lie before it
         if not ok: bad.append((reason,res,b.fen()))
         for r in rs.split():
-            o,stm,sc,w=r.split(':'); k=(int(o,16),int(stm)); rec+=1
-            if k not in pos or pos[k].is_check(): bad.append(('record',r)); continue
+            o,stm,sc,w,*_=r.split(':'); k=(int(o,16),int(stm)); rec+=1
+            if k not in pos or (pos[k].is_check() and not _): bad.append(('record',r)); continue
             if int(w)==255: continue   # result unknown
             if int(w)&3!=(res if stm=='0' else 2-res): bad.append(('wdl view',r))
 print('games',n,why,'records',rec,'PROBLEMS',len(bad),bad[:5])

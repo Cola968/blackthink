@@ -1,0 +1,216 @@
+{
+  "eligible_frozen_root_count": 0,
+  "full_game_ledger_file_categories": {
+    "prior-production-runs": 838,
+    "prior-test-or-smoke": 31
+  },
+  "held_gid_sha": "75869b50a5d15669b6457c7f932bfd42b465daa4ee20bad9bffc9476391d72e6",
+  "known_union_sha": "678e1fe93b6359184d1430ec1bd9bfc61ec57285d0baee45c7fc29229c8ad01c",
+  "limitations": "Strict no prior-assigned/tested source rule precludes production/test game ledgers regardless of whether a particular board made final training; candidate prefix pools are all opening phase. Existing historical BTDs are not full histories. No full prior train orbit crossjoin performed because zero root candidates passed phase before that prerequisite. Novel own full histories and new disjoint source IDs required; do not infer unavailable unrecorded histories. All input untouched; no engine runs, no root frozen.",
+  "pool_files": [
+    {
+      "file": "g4-mid-prefix-pool-smoke-20261230/pool.jsonl",
+      "phase": {
+        "opening": 4096
+      },
+      "receipt_sha256": "b3af99ecd46de889ee3552aa0c33edb60a28e9040687f834d85c9ac79d877e38",
+      "rows": 4096,
+      "sha256": "d9d43000148e07e47fdfbe63475744b158ff805ddb656fccb159ca5028eaeb91",
+      "stats": {
+        "cp_pass": 4096,
+        "held_gid": 32,
+        "in_check": 0,
+        "known_path_hits": 32,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-20261230/audit/pool.jsonl",
+      "phase": {
+        "opening": 583
+      },
+      "receipt_sha256": "2022de8f097c3429d3f51f5487447d4ea1f7a57e18dcc3e9f2b64c7fbcb715ec",
+      "rows": 583,
+      "sha256": "2f65202bf50069e41e162ab66b4ff7e2537f57eacaa37299ae102afcacf93343",
+      "stats": {
+        "cp_pass": 583,
+        "held_gid": 191,
+        "in_check": 0,
+        "known_path_hits": 200,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-20261230/final-pool/pool.jsonl",
+      "phase": {
+        "opening": 1193
+      },
+      "receipt_sha256": "4319bdc81fdbbcd85aa6c8ed9c776ce492fd9f4b4250702d0ad47e2ffa707f35",
+      "rows": 1193,
+      "sha256": "1c72874bbc7739988b8b37bb89f29cba2811472637aff95df95423060fcedfb9",
+      "stats": {
+        "cp_pass": 1193,
+        "held_gid": 397,
+        "in_check": 0,
+        "known_path_hits": 409,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-20261230/production-pool/pool.jsonl",
+      "phase": {
+        "opening": 1187
+      },
+      "receipt_sha256": "9d5d92eacf9a0a2c8aeb92ecb67bbe39c80b6ad9f4589ef0aa023b50322830de",
+      "rows": 1187,
+      "sha256": "0284acb56e8cbf1814c280282e29b99bc1304875c9f92b96999134ebef2dae5d",
+      "stats": {
+        "cp_pass": 1187,
+        "held_gid": 391,
+        "in_check": 0,
+        "known_path_hits": 403,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-20261230/tranche2/audit/pool.jsonl",
+      "phase": {
+        "opening": 610
+      },
+      "receipt_sha256": "c3fb5abaf7089c71ac776063c8b17135bdc49d46badb50932dc37a8db17db77f",
+      "rows": 610,
+      "sha256": "8d9d4434a127deca43baabe0d149c649a7d1152a707680527ab4527ed521be12",
+      "stats": {
+        "cp_pass": 610,
+        "held_gid": 206,
+        "in_check": 0,
+        "known_path_hits": 209,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-expansion-20261230/novel-pool/pool.jsonl",
+      "phase": {
+        "opening": 1189
+      },
+      "receipt_sha256": "06dd1219bc9c782c57273e6598b25279d72122c0399a5c08af6134a1a5b84066",
+      "rows": 1189,
+      "sha256": "c659454fb2bcf4ccf3488db812263d0124290e16215db81f3b8fd5f47c97fe46",
+      "stats": {
+        "cp_pass": 1189,
+        "held_gid": 0,
+        "in_check": 0,
+        "known_path_hits": 3,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-expansion-20261230/tranche1/audit/pool.jsonl",
+      "phase": {
+        "opening": 608
+      },
+      "receipt_sha256": "d0251748de78877e667dfd6fd7834b16c8e155d0f122565b95032f6482b5be98",
+      "rows": 608,
+      "sha256": "589e89476112ed0e625994fd519ef115c382e347d1c3fe9d6b0ada20bb2bd113",
+      "stats": {
+        "cp_pass": 608,
+        "held_gid": 0,
+        "in_check": 0,
+        "known_path_hits": 1,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-expansion-20261230/tranche2/audit/pool.jsonl",
+      "phase": {
+        "opening": 581
+      },
+      "receipt_sha256": "7d0ffd3fe20f98d793d9b911c17ad478fb100201b7ed40a072a0746f2a6dac58",
+      "rows": 581,
+      "sha256": "f2aab685a57a206770574325b020497dcac5746cf2714deb0d9d007c1173ca9e",
+      "stats": {
+        "cp_pass": 581,
+        "held_gid": 0,
+        "in_check": 0,
+        "known_path_hits": 2,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-expansion2-20261230/combined-prospective-pool/pool.jsonl",
+      "phase": {
+        "opening": 2355
+      },
+      "receipt_sha256": "2283ee700a94179d20495add1a13219241c5e16c13f01adebe1ab02345ee2a89",
+      "rows": 2355,
+      "sha256": "4cc751b862f50cd9c95693caa0ed8e8b7573e715e13c0968c603965b16a27e49",
+      "stats": {
+        "cp_pass": 2355,
+        "held_gid": 0,
+        "in_check": 0,
+        "known_path_hits": 3,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-expansion2-20261230/novel-pool/pool.jsonl",
+      "phase": {
+        "opening": 1166
+      },
+      "receipt_sha256": "bf329a9bbf3bf1d4490379288013e4d20b77c60a9907cdbd5363bf6e029dd8fb",
+      "rows": 1166,
+      "sha256": "86c9feda3442c9e7fea86d9e69c7c3c0588f4d3103fc79ec1a73a025c80bebe8",
+      "stats": {
+        "cp_pass": 1166,
+        "held_gid": 0,
+        "in_check": 0,
+        "known_path_hits": 0,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-expansion2-20261230/tranche1/audit/pool.jsonl",
+      "phase": {
+        "opening": 608
+      },
+      "receipt_sha256": "2aed13d5bcf8e3eecf2f15b6b853026b82d267e0df7ce756e2e664d86da0c38e",
+      "rows": 608,
+      "sha256": "06743bb548c06550d2616113811a25810c2c41cc52928c085121f08dbe2fb9f8",
+      "stats": {
+        "cp_pass": 608,
+        "held_gid": 0,
+        "in_check": 0,
+        "known_path_hits": 0,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    },
+    {
+      "file": "g4-own-g3-sensible-pool-expansion2-20261230/tranche2/audit/pool.jsonl",
+      "phase": {
+        "opening": 558
+      },
+      "receipt_sha256": "e8dda6ed9b97e91a03f26436a123d1c1f2cbaf4efe3e90e68d8029b75294ab4f",
+      "rows": 558,
+      "sha256": "18e79d29cd3adf916065063b4e86700008da82440dfafbce90f424b559e7c8e1",
+      "stats": {
+        "cp_pass": 558,
+        "held_gid": 0,
+        "in_check": 0,
+        "known_path_hits": 0,
+        "strict_phase_path_gid_cp_pass": 0
+      }
+    }
+  ],
+  "pool_total_alias_rows": 14734,
+  "status": "BLOCK_NO_PROVEN_UNUSED_MID_END_SOURCE",
+  "unique_gid": 7644,
+  "unique_gid_prefix": 7644,
+  "unique_stats": {
+    "held_gid": 429,
+    "known_path_hits": 444,
+    "opening": 7644,
+    "strict_phase_path_gid_cp_pass": 0
+  },
+  "wall_seconds": 13.75107839598786,
+  "wdl_audit_sha": "80ff0f01536b4fae3eca6b131e5c7860cb790fa196640d0e5656f93836ba2146"
+}

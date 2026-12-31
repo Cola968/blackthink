@@ -1,0 +1,37 @@
+{
+  "attempts": [
+    {
+      "complete_sha": "4067c3bff55878bfddba206ec8fd7478e94e20523b80b9c9b1f1ec12af8b787d",
+      "hold_sha": "3d6cbdcfc0fe8ec904573b414aa85fb7b96c683445361c52d56ba672b7b828b5",
+      "index": 0,
+      "observed_keys": 399,
+      "plies": 11,
+      "reason": "UNALIGNED_OPENING_SCORE"
+    },
+    {
+      "complete_sha": "720b3ccdc535f3d48acf4a793dbe2d580b7f5687f1aaa1f0eee83eb401a5a462",
+      "hold_sha": "3c6c89a2867faa4fa0a20b826ab17bb36367ed1b633e1473360e683580fef11e",
+      "index": 1,
+      "observed_keys": 353,
+      "plies": 10,
+      "reason": "UNALIGNED_OPENING_SCORE"
+    },
+    {
+      "complete_sha": "c9ca323682786a9e448e07dc7ad23b8649a90ae8723961599f6c0f35ebb35c95",
+      "hold_sha": "d9b3ee8e9bba3f3a0c7d546c18c40b858952d69dec6dddf22913e764a4a822d3",
+      "index": 2,
+      "observed_keys": 2991,
+      "plies": 147,
+      "reason": "PROTECTED_PREFIX"
+    }
+  ],
+  "digest_count": 3688,
+  "digest_sha": "25454669d1c2489038b997bdd083da75c59cd9d73c4e6b93483b713a30247113",
+  "expanded_prior_gid_sha": "f9668d3cb8d4c8b5133bf93082638b18974bd53859224a554e0d221b1286a751",
+  "gid_count": 51,
+  "gid_sha": "852b590865745a59a9411ba785cddb14169cdfbec7741cc401eab8e186a4733a",
+  "manifest_sha": "64163b75803cc679af68a0ad02d1276aba0fa9bcecba367c93fd104a54fa7ce3",
+  "root_count": 0,
+  "status": "ALL_REJECTED_HELD_NO_ADMISSION",
+  "terminal": "44362 EXIT0 three independent terminal source receipts; not accepted as reference roots"
+}

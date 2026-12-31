@@ -536,7 +536,19 @@ int Search::search(int depth, int alpha, int beta, int ply, bool cutnode) {
     // Shallow pruning.
     if (!root && best > -VALUE_MATE_BOUND && pos_.has_non_pawn_material(us)) {
       if (moves >= (params.LmpBase + depth * depth * params.LmpMul / 100) / (improving ? 1 : 2)) mp.skip_quiets = true;
-      const int d = std::max(depth - 1 - r / 1024, 0);
+      // PruneRed: the depth used for pruning also sees the node and move terms of the reduction (history is already counted by HistFut and FutHist).
+      int pr = r;
+      if (params.PruneRed) {
+        if (ss->tt_pv) pr -= params.LmrTtPv;
+        if (PV) pr -= params.LmrPv;
+        if (cutnode) pr += params.LmrCut;
+        if (tt_capt && !tactical) pr += params.LmrTtCapt;
+        if ((ss + 1)->cutoffs > 3) pr += params.LmrCutoffs;
+        if (checks) pr -= params.LmrCheck;
+        if (m == ss->killer) pr -= params.LmrKiller;
+        if (params.LmrCorr && !in_check) pr -= std::abs(ss->corr) * params.LmrCorr;
+      }
+      const int d = std::clamp(depth - 1 - pr / 1024, 0, depth);
       if (tactical) {
         if (!checks && !in_check && d <= 6 && !m.is_promo()) {
           const int victim = m.flags() == EP_CAPTURE ? PIECE_VALUE[PAWN] : PIECE_VALUE[type_of(pos_.piece_on(m.to()))];

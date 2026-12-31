@@ -66,3 +66,42 @@ Alle Folge-Matches gegen G3 mit 800 Partien sind Auswahlspiele: Wer hier vorn li
 | Abstand zur letzten kritischen Stellung in der Reduktion | fehlt | nach der Fehleranalyse, falls Reduktionen Punkte kosten |
 | Leela-Labels | getrennter Versuch, Matches 012 eingereiht | bleibt getrennt |
 | Analyse-App | - | nach der Kampagne |
+
+## Neue Reihenfolge nach der Fehleranalyse (31.12. 09:56, Auftrag des Besitzers; ersetzt den Rang oben)
+Keine neuen Themen. Erwartungen sind Schätzungen.
+| Rang | Versuch (alte Nr.) | Grund | Vorversuch, billig | Zustand |
+|---|---|---|---|---|
+| 1 | G4-Datenmischungen A-D (11, 12) | Bewertungsfehler 41 % | 800 Partien je Netz | läuft |
+| 2 | Teacher XL, acht Bauarten | Bewertung | Prüffehler auf frischen Zeilen | läuft, zwei auf Kaggle |
+| 3 | Lehrergruppe: Mittel mehrerer Netze (14) | Bewertung, fast kostenlos | Prüffehler des Mittels | mit Rang 2 |
+| 4 | **Vorteilsstellungen** (12): eigene Selfplay-Stellungen, klarer Vorteil bei 20+ Figuren ohne Materialvorsprung, voll ausgespielt | 25 von 61 Remis | erst messen: erreicht die Bewertung dort den wirklichen Punkteschnitt? | als Nächstes |
+| 5 | Schwierige Stellungen tiefer bewerten (11), dazu Suchstellungen mit 20.000 Knoten | Bewertung, Labelqualität | grobe Fehler je Rechenstunde | wartet auf CPU |
+| 6 | Partieergebnisse im Training | blinde Flecken | - | gesperrt bis zur Prüfung |
+| 7 | Bauernpaare als Eingaben des Hauptnetzes (2, neue Form) | Bewertung | zuerst Tempo | G5 |
+| 8 | Schnellere Angriffsberechnung (26, 18, zugbasiert) | thr12 hat nur 0,83 des Tempos | Tempo bei gleicher Knotenzahl | G5 |
+| 9 | Ausgangsfächer nach Bauernform (19) | Bewertung | Prüffehler | nach 7 |
+| 10 | Optimierer Muon (21) | Training | gleiche Schritte, Prüffehler | freie GPU |
+| 11 | Endspiel, 50-Züge-Zähler (20) | nur 4 der 25 Vorteilspartien im Endspiel | - | Ram, klein |
+| 12 | Bedenkzeit bei Abfall (10) | nicht wiederholbare Fehler 10 % | SPRT | wartet |
+| 13 | Feinabstimmung SPSA (15) | erst mit festem Netz | - | nach Netzwahl |
+| 14 | Testsuite (23) | Diagnose | - | wartet |
+| 15 | Stille Schachgebote (8), Zugverlust (9), Zwei Netze (17) | kein Hinweis aus der Analyse | SPRT | hinten |
+| 16 | LmrLearn (6), Kürzungen 20+0,2 (16), Suchgedächtnis (22), Kürzungsnetz (24), UncMrg (3) | Reduktion rund 1 % | - | ruht |
+Erledigt oder verworfen: 1/25 (thr12 ist Kandidat), 4, 5, 7, 13, UncLmr, getrenntes Bauernnetz.
+**Annahmeregel für alle:** Vorversuch sortiert nur aus. Danach Auswahlmatch, dann eine frische Bestätigung mit neuem Seed und unbenutzten Eröffnungen (nur sie zählt), dann 20+0,2, dann extern. Alle geprüften Versuche werden gezählt und genannt, auch die Verlierer. Feste Knotenzahl entscheidet nie über Änderungen, die Tempo kosten oder bringen.
+
+## Abgleich mit der Recherche des Eigentümers (31.12. 15:45; Zahlen fremder Projekte ungeprüft übernommen, nur als Anregung)
+**Netzprüfung G4-D (eff/netcheck.py, 24.000 Stellungen):** Hauptgewichte an der Grenze 0,005 %, erste dichte Schicht 0 %, Angriffsgewichte 0,7 % (benutzte Zeilen). Grenzen und Rundung gelten schon im Training, der Export schneidet nichts zusätzlich ab. Akkumulator real -2.446 bis 1.438, vorsichtige Obergrenze 24.271 von 32.767: kein Überlauf. Keine toten oder konstanten Neuronen (22 von 384 in unter 5 % der Stellungen aktiv). In den kleinen Schichten 11 von 256 fast immer aus. Warmstart: thr11 praktisch gleich, kein Verlust.
+| Vorschlag | Stand | Entscheidung |
+|---|---|---|
+| Quantisierung, Überlauf, tote Neuronen | geprüft | erledigt, kein Fehler |
+| Einheitliche Tiefe beim Weglassen von Zügen | neu: `PruneRed` (n14, aus = gleiche Knotenfolge wie n13) | Match 0006, SPRT 0..5, höchstens 2.000 Partien, heute Abend |
+| Suche auf das neue Netz abstimmen (SPSA) | lag auf Rang 13 | **hoch auf Rang 2**: Suchwerte stammen aus der Zeit vor den Angriffsnetzen; nach der G4-Entscheidung |
+| Bauernpaare im Hauptnetz | für G5 geplant | bleibt, zuerst Tempo messen |
+| 16 statt 8 Königsfächer | neu | nach Bauernpaaren, Start aus G4 durch Kopieren der Fächer |
+| Ausgabefächer nach Damen | verwandt mit Nr. 9 | zusammen mit Nr. 9 |
+| Policy nur an der Wurzel | POLICY-PLAN | bleibt Folgeversuch, wegen des kleinen Aufwands bevorzugte Form |
+| Suchbaumstellungen beimischen | schon in der Produktion (GEN_TREE 12) | läuft |
+| Kritische Zugfolgen, verschiedene Netze gegeneinander | geplant | G5-Daten |
+| Partieergebnisse gewichten | gesperrt | bis zur Prüfung |
+| SEE als Netzeingabe | neu, Angriffe enthalten einen Teil davon | hinten |

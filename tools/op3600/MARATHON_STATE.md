@@ -215,3 +215,7 @@ GPU: a4-night (8 epochs), then ft-decided. ~15:15 combined candidate vs n7. No n
 - 31.12. 14:45 Hybrid limit confirmed with fresh games: soft2000/cap4000/guard2 = 1.59x rows per CPU hour, label error 1.38 [1.16, 1.63] against 1.16 [1.03, 1.31]; soft1500/cap3000/guard2 = 2.09x, 1.77. check_gen 0 problems (only 3 and 5 logged games replayed), check_moves 0 problems (about 21,000 sampled rows each). Night: two variants, final. bt-eff pushed.
 
 - 31.12. 14:55 Server: Verda first (EPYC Turin 9655, 180 vCPU spot 0.7931 EUR net/h, on-demand 1.983), Google and Digital Frontier behind; server/PLAN.md rewritten, bench.py provider independent. Open: minimum card top-up, stock, quota (need an account); clause 9.2 allows ancillary analytics -> owner decides. NOTHING booked, no account made.
+
+- 31.12. 15:16 Teacher XL check 2 done (xl/TEACHER-XL.md): ensemble 4.098, no single design matters, no long teacher run today. chain.py bug fixed; tform waits behind 702-curriculum (running since 15:03) and resumes at step 3,000.
+
+- 31.12. 15:46 owner sent ChatGPT research as inspiration: net health check clean (eff/netcheck.py), PruneRed built (engines/n14, node-identical when off), match 0006-prunered queued (SPRT 0..5, max 2,000, seed 8421) behind curriculum matches; SPSA for the new net moved to rank 2.

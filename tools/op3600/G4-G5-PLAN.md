@@ -81,3 +81,12 @@ Gates, cheapest first, stop at the first failure:
 3. Labels at EQUAL COMPUTE: XL with fewer nodes vs current net with more nodes.
 4. Two equal playing nets, same positions/steps/seeds, labels XL vs current -> games against G3, then external.
 Pawn and attack features one at a time. Own data only.
+
+## G4 build, fixed 31.12. 08:50 before any G4 result
+- Ram's final delivery (31.12. 01:03): all SHA-256 ok. Final union 30,402,930 digests (contains tier F) and 4,237 held game ids are in exclude-extra/. Small test with 533,774 rows: 0 protected rows left, result byte unknown in every w and t row.
+- One merge for all arms (g4_build.py -> pack-g4, arms = linked files), so duplicates are decided once. The old training rows (pack-g3) now pass the full check too; about 1.5 % of the sampled rows go out.
+- **Arms:** A = pack-g3 + night r/s/e; B = A + w; C = A + Ram middlegames (V1, V2, M; cap 16 % over 600) x3; D = B + Ram middlegames x3 + H40 x3 + at most 800,000 endgame rows.
+- **Two changes to the earlier plan:** (1) Ram's middlegames are about 2.4 M rows, 3 % of the pack. Counted once, no match could show an effect, so they count three times. (2) No separate match OLD against H40: 72,913 rows are 0.1 % of the pack; Ram's own measurement found no better labels. H40 is only part of D.
+- Same start (thr11/ema-02, as thr12), 9,700 steps, lr 2e-4, reg 0.0004, seed 1. thr12 (same recipe on pack-g3 alone) is therefore a fifth comparison. Same steps on larger packs = fewer repeats per row (thr12 3.0, A about 2.0).
+- Gate before training: g4_build.py passes, label_all.py shows no kind with clearly worse labels, then pack-g4/RELEASED.txt by hand.
+- Ram's review of the result lock: five points, all accepted; the lock stays closed (WDL-AUDIT.md).

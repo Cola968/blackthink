@@ -42,3 +42,13 @@ Results of r/s/e rows (log of every 200th game, 230,323 rows): adjudicated win 5
 
 ## Lock
 Every trainer refuses a result share above 0 (`WDL-RELEASED.json` missing; it also locks again when a guarded file changes). Release only when: (1) tests pass, (2) merged night data checked row by row, (3) Ram has checked rule and counts independently. Training from search scores is free. Exception to know: old trainers in other folders and branches have no lock.
+
+## Independent review by Ram (31.12., night) - lock stays closed
+| Finding | State 31.12. 08:55 |
+|---|---|
+| Adjudicated and natural results pooled in the Teacher XL exam | results decide nothing any more; reported for information only (xl/TEACHER-XL.md) |
+| Interval of the exam counted resamples without a valid row as error 0 | fixed and tested in xl.py |
+| Unknown rows recognised by file name; a renamed file slips through | merged packs carry byte 255; g4_build.py checks it after the merge. Open: provenance by checksum instead of name |
+| Fifty-move and threefold draws stored as natural results although they need a claim | open: own code or stated claim rule |
+| Release tied to programs, not to the data pack | open: must include pack checksum and result count |
+Ram's own data: 4,963,727 rows checked against natural game ends, 0 mismatches (his report; not repeated by me).

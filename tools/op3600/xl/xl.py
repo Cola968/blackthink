@@ -90,8 +90,12 @@ def score(p, r, res=True):
     """p = expected points of a teacher, r = rows, res = the rows have usable game results"""
     t, w, ok = target(r); ok = ok & res; e = (p - t).cpu().numpy(); q = p.clamp(1e-4, 1 - 1e-4); ll = -(w * q.log() + (1 - w) * (1 - q).log()); ok = ok.cpu().numpy(); ll = ll.cpu().numpy(); rng = np.random.default_rng(5); K = np.array_split(np.arange(len(e)), min(400, len(e)))
     def ci(x, m):
-        s = np.array([(x[k] * m[k]).sum() for k in K]); c = np.array([m[k].sum() for k in K]); z = rng.integers(0, len(K), (1000, len(K))); b = s[z].sum(1) / np.maximum(1, c[z].sum(1)); return [round(float(v), 6) for v in (s.sum() / max(1, c.sum()), *np.quantile(b, [.025, .975]))]
-    one = np.ones(len(e)); return dict(rows=len(e), mse=ci(e * e, one), tail=ci((abs(e) > .25) * 1., one), results=int(ok.sum()), logloss=ci(ll, ok * 1.) if ok.sum() else None)
+        """mean with a 95 % interval over blocks of neighbouring rows (rows of one game are neighbours); resamples without any valid row are left out, no interval below 10 blocks with valid rows"""
+        s = np.array([(x[k] * m[k]).sum() for k in K]); c = np.array([m[k].sum() for k in K]); v = [float(s.sum() / c.sum())]
+        if (c > 0).sum() < 10: return [round(v[0], 6), None, None]
+        z = rng.integers(0, len(K), (1000, len(K))); n = c[z].sum(1); b = (s[z].sum(1)[n > 0]) / n[n > 0]; return [round(float(q), 6) for q in (*v, *np.quantile(b, [.025, .975]))]
+    one = np.ones(len(e)); mixed = r[:, 26].cpu().numpy() <= 2   # rows older than bt_gen12: real and adjudicated results cannot be told apart
+    return dict(rows=len(e), mse=ci(e * e, one), tail=ci((abs(e) > .25) * 1., one), results=int(ok.sum()), results_maybe_adjudicated=int((ok & mixed).sum()), logloss_information_only=ci(ll, ok * 1.) if ok.sum() else None)
 
 
 def rows(f, cap=400_000):

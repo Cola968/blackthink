@@ -1,0 +1,69 @@
+{
+  "attempts": [
+    {
+      "complete_sha": "f37e34f381fa20905e1b641b47618d8a57342d693f43a7e9eaa3cb3a2808c95e",
+      "hold_sha": "aa0d985781ac6b895d1b88b923eef68c71d40200ab39f784df7d88e73e07b85e",
+      "index": 0,
+      "observed_keys": 2751,
+      "plies": 151,
+      "reason": "NATURAL_TERMINAL",
+      "root": {
+        "feature_orbit": "26e940460848e7613305020200806066668696b90000000001",
+        "gid": 4043309362,
+        "own_root_cp": -11,
+        "phase": "mid",
+        "ply": 34,
+        "strata": {
+          "capture_or_check_available": true,
+          "men": 24,
+          "men_group": "32-24",
+          "passed_pawn": false,
+          "stm": "w"
+        }
+      },
+      "source_result": "1-0"
+    },
+    {
+      "complete_sha": "c09e50e8ac2ff2f6fa98037e4450d687599e473e58c7dbb0948bbd2a7aeee1f4",
+      "hold_sha": "75798e09c5190d01ac3baccb2dcb34bfba37b2d3bc5c5fa854f2aef8902e4455",
+      "index": 1,
+      "observed_keys": 2905,
+      "plies": 156,
+      "reason": "NATURAL_TERMINAL",
+      "root": {
+        "feature_orbit": "21c0e182111aea4133504002a00618686966b9000000000001",
+        "gid": 4043309379,
+        "own_root_cp": -18,
+        "phase": "mid",
+        "ply": 49,
+        "strata": {
+          "capture_or_check_available": true,
+          "men": 22,
+          "men_group": "23-14",
+          "passed_pawn": false,
+          "stm": "b"
+        }
+      },
+      "source_result": "1/2-1/2"
+    },
+    {
+      "complete_sha": "8519c11bf91276911435c04a42adc5b1793cf250b36f474269ec26630bea5709",
+      "hold_sha": "321825cdaae11d5a4b8453d6e585531eddf4e09128ef4fce3ee8ee6959bdfb91",
+      "index": 2,
+      "observed_keys": 186,
+      "plies": 5,
+      "reason": "UNALIGNED_OPENING_SCORE",
+      "root": null,
+      "source_result": null
+    }
+  ],
+  "digest_count": 5801,
+  "digest_sha": "493f7c133d4002024a6cd6d2516fe74b79029698019734fdb708d4b049ce4535",
+  "expanded_prior_gid_sha": "5931ea2c0ef2eb57e00aea7bba46255a621378c761d498a4313abef8b365bde9",
+  "gid_count": 51,
+  "gid_sha": "b0ed60e799eaad1f5aeb62a8bc48af71a465622d657a03f59bf9b8a7ea60e471",
+  "manifest_sha": "666fed021f7be00b0509479d07d31704a6f4c140d3b4bc1a8a53e88a419bac94",
+  "root_count": 2,
+  "status": "ALL_HELD_TWO_LOCAL_CANDIDATES_NO_ADMISSION",
+  "terminal": "98617 EXIT0 three independent terminal source receipts; not accepted as reference roots"
+}

@@ -1,0 +1,50 @@
+{
+  "combined_gid_inventory_sha256": "44da884c348d882a621c04bbfc73bed64de104aed2380360468f5315f04ed984",
+  "csv_sha256": "fd70d96547cb5eb844a1fafafbc05e4491a7222c536eff053d3fa11d5603e073",
+  "distinct_canonical_digests": 326,
+  "distinct_digests_by_batch": [
+    6,
+    320,
+    0
+  ],
+  "originals": "immutable; no deletion/relabeling; all rejected source lineages and observed paths remain barred as independent evidence",
+  "owner_instruction_message_id": "Sentinel_c51f35f1ade081919cce83310b12cf9f",
+  "prior_scope_audit_sha": "abd440902c155e38a5c2ace004b6f4988c65fbb36f8ab1f205da8a20b9a9e95c",
+  "row_count": 326,
+  "rows_by_batch": [
+    6,
+    320,
+    0
+  ],
+  "schema": "BLACKTHINK-REJECTED-REFERENCE-OVERLAP-1",
+  "scope": "complete 52,120,125 rows, all three rejected pilot batch digest sets; earlier base main 30,402,930 digests zero overlap established by prior audit",
+  "seconds": 46.354,
+  "source_batches": [
+    {
+      "accepted_roots": 0,
+      "batch": 1,
+      "digest_count": 3167,
+      "digest_sha256": "7750a78386cb2d1d8766ac1699f9d55ad979e088014cf298f987d0713e92f30a",
+      "independent_performance_evidence": "PERMANENTLY_INELIGIBLE"
+    },
+    {
+      "accepted_roots": 0,
+      "batch": 2,
+      "digest_count": 6285,
+      "digest_sha256": "a51da4fe20dfae6524e9a602802106c0770e7e2a1488135340c6c496f9a3cc26",
+      "independent_performance_evidence": "PERMANENTLY_INELIGIBLE"
+    },
+    {
+      "accepted_roots": 0,
+      "batch": 3,
+      "digest_count": 644,
+      "digest_sha256": "26cbab17c3370eb9e4eefd048228ddf82b8b28f76b3f89ee79630765c929a1ca",
+      "independent_performance_evidence": "PERMANENTLY_INELIGIBLE"
+    }
+  ],
+  "train_pack": {
+    "rows": 52120125,
+    "sha256": "8a14ab9a454ebee8d4d6b43c14549efeb34bf7ec1051c80bdc90c9122bbc2b72"
+  },
+  "training_release": "HOLD_UNTIL_OPUS_CONFIRMS_TRUE_EXAM_EXCLUSIONS_AND_PRECISION"
+}

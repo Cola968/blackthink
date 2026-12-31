@@ -1,0 +1,50 @@
+[
+ {
+  "name": "now: soft3000",
+  "rows": 18057,
+  "cpu": 201.2,
+  "rows_per_cpu_h": 323007,
+  "nodes_per_search": 5719,
+  "nodes_per_row": 8245,
+  "extended": 0.0,
+  "knps": 740,
+  "label_mse": 1.16,
+  "ci": [
+   1.03,
+   1.31
+  ],
+  "gross": 0.0007,
+  "games": 421,
+  "rows_per_game": 42.9,
+  "draws": 0.48,
+  "decided_games": 77,
+  "dup": 238,
+  "men": 19.8,
+  "abs_score": 143,
+  "over300": 0.262
+ },
+ {
+  "name": "adaptive1000x4",
+  "rows": 35055,
+  "cpu": 221.8,
+  "rows_per_cpu_h": 569100,
+  "nodes_per_search": 3310,
+  "nodes_per_row": 4792,
+  "extended": 0.196,
+  "knps": 758,
+  "label_mse": 1.57,
+  "ci": [
+   1.33,
+   1.88
+  ],
+  "gross": 0.0013,
+  "games": 812,
+  "rows_per_game": 43.2,
+  "draws": 0.36,
+  "decided_games": 174,
+  "dup": 340,
+  "men": 19.7,
+  "abs_score": 159,
+  "over300": 0.301
+ }
+]

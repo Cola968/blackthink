@@ -1,0 +1,98 @@
+[
+ {
+  "name": "soft1500",
+  "rows": 18025,
+  "cpu": 102.4,
+  "rows_per_cpu_h": 633556,
+  "nodes_per_search": 2926,
+  "nodes_per_row": 4182,
+  "extended": 0.0,
+  "knps": 736,
+  "label_mse": 1.89,
+  "ci": [
+   1.5,
+   2.33
+  ],
+  "gross": 0.0027,
+  "games": 425,
+  "rows_per_game": 42.4,
+  "draws": 0.297,
+  "decided_games": 90,
+  "dup": 156,
+  "men": 20.0,
+  "abs_score": 156,
+  "over300": 0.294
+ },
+ {
+  "name": "soft1500 cap3000 guard2",
+  "rows": 19123,
+  "cpu": 102.0,
+  "rows_per_cpu_h": 675033,
+  "nodes_per_search": 2729,
+  "nodes_per_row": 3931,
+  "extended": 0.0,
+  "knps": 737,
+  "label_mse": 1.78,
+  "ci": [
+   1.53,
+   2.03
+  ],
+  "gross": 0.0007,
+  "games": 431,
+  "rows_per_game": 44.4,
+  "draws": 0.34,
+  "decided_games": 101,
+  "dup": 186,
+  "men": 19.5,
+  "abs_score": 162,
+  "over300": 0.322
+ },
+ {
+  "name": "soft1500 window45",
+  "rows": 18014,
+  "cpu": 105.5,
+  "rows_per_cpu_h": 614514,
+  "nodes_per_search": 2773,
+  "nodes_per_row": 3902,
+  "extended": 0.0,
+  "knps": 666,
+  "label_mse": 1.84,
+  "ci": [
+   1.53,
+   2.22
+  ],
+  "gross": 0.002,
+  "games": 425,
+  "rows_per_game": 42.4,
+  "draws": 0.293,
+  "decided_games": 94,
+  "dup": 178,
+  "men": 20.4,
+  "abs_score": 165,
+  "over300": 0.324
+ },
+ {
+  "name": "soft2000 cap4000 guard2",
+  "rows": 15050,
+  "cpu": 107.5,
+  "rows_per_cpu_h": 503927,
+  "nodes_per_search": 3651,
+  "nodes_per_row": 5308,
+  "extended": 0.0,
+  "knps": 743,
+  "label_mse": 1.35,
+  "ci": [
+   1.1,
+   1.72
+  ],
+  "gross": 0.0013,
+  "games": 325,
+  "rows_per_game": 46.3,
+  "draws": 0.345,
+  "decided_games": 78,
+  "dup": 151,
+  "men": 19.0,
+  "abs_score": 160,
+  "over300": 0.291
+ }
+]

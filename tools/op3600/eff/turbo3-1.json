@@ -1,0 +1,50 @@
+[
+ {
+  "name": "soft2000 cap4000 guard2",
+  "rows": 30029,
+  "cpu": 210.5,
+  "rows_per_cpu_h": 513674,
+  "nodes_per_search": 3644,
+  "nodes_per_row": 5266,
+  "extended": 0.0,
+  "knps": 751,
+  "label_mse": 1.38,
+  "ci": [
+   1.16,
+   1.63
+  ],
+  "gross": 0.001,
+  "games": 710,
+  "rows_per_game": 42.3,
+  "draws": 0.354,
+  "decided_games": 148,
+  "dup": 314,
+  "men": 19.8,
+  "abs_score": 157,
+  "over300": 0.298
+ },
+ {
+  "name": "soft1500 cap3000 guard2",
+  "rows": 40010,
+  "cpu": 213.4,
+  "rows_per_cpu_h": 675086,
+  "nodes_per_search": 2735,
+  "nodes_per_row": 3936,
+  "extended": 0.0,
+  "knps": 738,
+  "label_mse": 1.77,
+  "ci": [
+   1.51,
+   2.08
+  ],
+  "gross": 0.0023,
+  "games": 929,
+  "rows_per_game": 43.1,
+  "draws": 0.344,
+  "decided_games": 210,
+  "dup": 354,
+  "men": 19.4,
+  "abs_score": 166,
+  "over300": 0.322
+ }
+]

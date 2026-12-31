@@ -10,6 +10,8 @@ def key(a):
         for i in range(4): h=(h^k[:,i])*np.uint64(0xBF58476D1CE4E5B9); h^=h>>np.uint64(31); h*=np.uint64(0x94D049BB133111EB); h^=h>>np.uint64(29)
     return h
 ex=np.array([list(bytes.fromhex(l.strip())) for l in open(C/'exclude-all.hex')],dtype=np.uint8); e=np.zeros((len(ex),32),np.uint8); e[:,:24]=ex[:,:24]; e[:,27]=ex[:,24]; seen=np.unique(key(e)); man=[]
+import os
+if any('turbo60-gesperrt' in str(f).replace('\\','/') for f in src) and os.environ.get('TURBO60_COMPARISON')!='1': raise SystemExit('Turbo 60 data is locked (turbo60-gesperrt/GESPERRT.txt): only for the controlled comparison nets, then set TURBO60_COMPARISON=1')
 files=[Path(f) for s in src for f in sorted(glob.glob(s))]; files=[f for f in files if f.name[0]=='v']+[f for f in files if f.name[0]!='v']
 for i,f in enumerate(files):
     a=np.fromfile(f,dtype=np.uint8); a=a[:len(a)//32*32].reshape(-1,32).copy(); nores=W.mark(a,f); h=key(a); hold=np.isin(h,key(e)).sum(); _,fi=np.unique(h,return_index=True); m=np.zeros(len(a),bool); m[fi]=True; inner=len(a)-m.sum()

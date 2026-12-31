@@ -1,0 +1,28 @@
+searches 17292 mean 5205 median 4409 90 % 8061 99 % 14996 max 24000 | share of all nodes in searches over 9,000: 0.167 searches 0.072
+nodes before the last iteration 1942 | last iteration 3263 | above 3,000 on average 2206 | searches ended by the hard limit 0.0016
+nodes in failed windows, all iterations 0.476 | last iteration 0.354 | last iteration with a failed window 0.634
+  window held, move kept         searches 31.4%  mean nodes 4373  above 3,000 1377  share of the overshoot 19.6%
+  window failed, move kept       searches 49.8%  mean nodes 5522  above 3,000 2522  share of the overshoot 56.9%
+  window held, move changed      searches 5.2%  mean nodes 4761  above 3,000 1761  share of the overshoot 4.2%
+  window failed, move changed    searches 13.7%  mean nodes 6131  above 3,000 3131  share of the overshoot 19.4%
+  value moved more than 0.03     searches 10.0%  mean nodes 6708  above 3,000 3708  share of the overshoot 16.8%
+growth of the total per depth from 1,000 nodes: median 1.84 mean 2.2 90 % 3.6
+only one legal move 0.0059 nodes there 0.0053
+reuse: same depth with the tables of the game 1239 nodes, with empty tables 4238 | depth reached 11.09 8.79
+soft 3000                          nodes   5170  speed x1.01  label error 1.05  against now +0.00 [+0.00, +0.00]  over 0.25: 0.0017
+soft 2500                          nodes   4377  speed x1.19  label error 1.04  against now -0.02 [-0.08, +0.04]  over 0.25: 0.0017
+soft 2000                          nodes   3574  speed x1.46  label error 1.02  against now -0.04 [-0.15, +0.05]  over 0.25: 0.0017
+soft 1750                          nodes   3162  speed x1.65  label error 1.03  against now -0.03 [-0.13, +0.06]  over 0.25: 0.0017
+soft 1500                          nodes   2736  speed x1.90  label error 1.04  against now -0.01 [-0.15, +0.10]  over 0.25: 0.0017
+soft 1250                          nodes   2299  speed x2.26  label error 1.07  against now +0.01 [-0.13, +0.14]  over 0.25: 0.0017
+soft 1000                          nodes   1855  speed x2.81  label error 1.05  against now -0.00 [-0.15, +0.12]  over 0.25: 0.0017
+soft 3000 hard 6000 guard 0        nodes   4570  speed x1.14  label error 1.05  against now -0.00 [-0.05, +0.05]  over 0.25: 0.0017
+soft 3000 hard 6000 guard 2        nodes   5030  speed x1.03  label error 1.05  against now -0.01 [-0.03, +0.02]  over 0.25: 0.0017
+soft 2000 hard 4000 guard 0        nodes   3076  speed x1.69  label error 1.01  against now -0.04 [-0.16, +0.07]  over 0.25: 0.0017
+soft 2000 hard 4000 guard 2        nodes   3428  speed x1.52  label error 1.02  against now -0.03 [-0.14, +0.06]  over 0.25: 0.0017
+soft 1500 hard 3000 guard 0        nodes   2321  speed x2.24  label error 0.97  against now -0.09 [-0.33, +0.12]  over 0.25: 0.0009
+soft 1500 hard 3000 guard 2        nodes   2596  speed x2.00  label error 1.05  against now -0.01 [-0.15, +0.11]  over 0.25: 0.0017
+soft 1500 hard 4500 guard 0        nodes   2566  speed x2.03  label error 1.04  against now -0.02 [-0.16, +0.11]  over 0.25: 0.0017
+no start if x1.6 passes 4000       nodes   4379  speed x1.19  label error 1.04  against now -0.02 [-0.08, +0.04]  over 0.25: 0.0017
+no start if x1.6 passes 3000       nodes   3376  speed x1.54  label error 1.00  against now -0.05 [-0.16, +0.04]  over 0.25: 0.0017
+no start if x1.6 passes 2500       nodes   2844  speed x1.83  label error 1.04  against now -0.01 [-0.12, +0.09]  over 0.25: 0.0017

@@ -78,6 +78,7 @@ std::uint64_t Search::nps() const {
 
 void Search::check_limits() {
   if (limits_.nodes && nodes_ >= limits_.nodes && first_iteration_done_) stop = true;  // the depth-1 iteration is never cut by a node limit
+  if (limits_.cap_nodes && nodes_ >= limits_.cap_nodes && first_iteration_done_ && (!unstable_ || nodes_ >= limits_.cap_nodes * limits_.cap_guard)) stop = true;
   if (hard_ms_ >= 0 && (nodes_ == 1 || (nodes_ & clock_check_mask_) == 0) && !pondering && elapsed_ms() >= hard_ms_) stop = true;
 }
 
@@ -717,18 +718,31 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       beta = std::min(res.score + delta, VALUE_INF);
     }
     bool failed_low = false;
+    unstable_ = false;
+#ifdef BT_SEARCH_STATS
+    SearchResult::Iter it{depth, 0, 0, 0, 0, 0, 0};
+#endif
     while (true) {
+#ifdef BT_SEARCH_STATS
+      const std::uint64_t before = nodes_;
+#endif
       score = search<true>(std::max(1, depth - fail_high), alpha, beta, 0, false);
       if (stop) break;
+#ifdef BT_SEARCH_STATS
+      if (score <= alpha) ++it.low, it.wasted += nodes_ - before;
+      else if (score >= beta) ++it.high, it.wasted += nodes_ - before;
+#endif
       if (score <= alpha) {
         beta = (alpha + beta) / 2;
         alpha = std::max(score - delta, -VALUE_INF);
         fail_high = 0;
         failed_low = true;
+        unstable_ = true;
       } else if (score >= beta) {
         beta = std::min(score + delta, VALUE_INF);
         if (pv_len_[0] > 0) {
           root_pv_move_ = pv_[0][0];
+          if (!(root_pv_move_ == res.best)) unstable_ = true;
           // The re-search clears the line: without this a better move is forgotten if time runs out before its confirmation.
           if (params.FhKeep && !(root_pv_move_ == res.best)) { res.best = root_pv_move_; done_pv.assign(pv_[0], pv_[0] + pv_len_[0]); res.stale = true; }
         }
@@ -759,6 +773,9 @@ SearchResult Search::run(const Position& pos, const std::vector<U64>& history, c
       res.depth = depth;
       res.stale = false;
     }
+#ifdef BT_SEARCH_STATS
+    it.score = res.score; it.best = res.best.v; it.nodes = nodes_; res.its.push_back(it);
+#endif
     average = depth == 1 ? score : (average + score) / 2;
     const std::int64_t ms = elapsed_ms();
     if (info) {

@@ -36,7 +36,7 @@ def job(a):
     return h,ex,r[:,28:32].copy().view('<u4')[:,0]
 if __name__=='__main__':
     ap=argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('salt'); ap.add_argument('src',nargs='+'); ap.add_argument('--workers',type=int,default=2); ap.add_argument('--limit',type=int,default=0); o=ap.parse_args(); out=Path(o.out); (out/'sealed').mkdir(parents=True); t0=time.time()
-    S=[(n,k,sorted(glob.glob(g))) for n,k,g in (s.split(':',2) for s in o.src)]; assert all(f for _,_,f in S),'source without files'; old=np.array([list(bytes.fromhex(l)) for l in (C/'exclude-g4.hex').read_text().split()],np.uint8); e=np.zeros((len(old),32),np.uint8); e[:,:24]=old[:,:24]; e[:,27]=old[:,24]; hold=np.unique(canon(e))
+    S=[(n,k,sorted(glob.glob(g))) for n,k,g in (s.split(':',2) for s in o.src)]; assert all(f for _,_,f in S),'source without files'; assert __import__('os').environ.get('TURBO60_COMPARISON')=='1' or not any('turbo60-gesperrt' in str(f) for _,_,F_ in S for f in F_),'Turbo 60 data is locked: only for the controlled comparison nets (TURBO60_COMPARISON=1)'; old=np.array([list(bytes.fromhex(l)) for l in (C/'exclude-g4.hex').read_text().split()],np.uint8); e=np.zeros((len(old),32),np.uint8); e[:,:24]=old[:,:24]; e[:,27]=old[:,24]; hold=np.unique(canon(e))
     F=[(n,k,f) for n,k,fs in S for f in fs if Path(f).stat().st_size>=32]; R=[]
     u=out/'digests.npy'; new=any(k!='old' for _,k,_ in F)
     if new: np.save(u,lists()[1])

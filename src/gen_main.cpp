@@ -268,6 +268,9 @@ int main(int argc, char** argv) {
   const std::uint64_t more = std::getenv("GEN_MORE") ? std::strtoull(std::getenv("GEN_MORE"), nullptr, 10) : 4;
   const double minutes = std::getenv("GEN_MINUTES") ? std::atof(std::getenv("GEN_MINUTES")) : 0;
   std::atomic<std::uint64_t> all_nodes{0}, extended{0};
+  // GEN_CAP / GEN_GUARD: hybrid limit, see Limits::cap_nodes; GEN_ASP: first aspiration window; GEN_HASH: MB of the game table per thread
+  auto num = [](const char* k, std::uint64_t d) { const char* v = std::getenv(k); return v ? std::uint64_t(std::strtoull(v, nullptr, 10)) : d; };
+  const std::uint64_t cap = num("GEN_CAP", 0), guard = std::max<std::uint64_t>(1, num("GEN_GUARD", 1)), hash_mb = num("GEN_HASH", 8), asp = num("GEN_ASP", 0);
   const bool skip_stale = std::getenv("GEN_SKIP_STALE") != nullptr;  // leave out positions whose search was cut while its result was changing
   std::atomic<std::uint64_t> searched{0}, stale{0};
   std::atomic<std::uint64_t> unfinished{0};
@@ -277,9 +280,10 @@ int main(int argc, char** argv) {
   const auto t0 = std::chrono::steady_clock::now();
   auto work = [&](int id) {
     Rng rng(seed * 1000003 + std::uint64_t(id));
-    Search s(8), small(1), sub(tree ? 2 : 1), deep(study ? 64 : 1);
+    Search s(hash_mb), small(1), sub(tree ? 2 : 1), deep(study ? 64 : 1);
     sub.ev_.set_network(net);
     s.ev_.set_network(net); small.ev_.set_network(net); deep.ev_.set_network(net);
+    if (asp) { s.params.AspDelta = sub.params.AspDelta = int(asp); s.apply_params(); sub.apply_params(); }
     std::vector<Row> rec, inner, sharp;
     s.tree_rng ^= rng() | 1;
     while (true) {
@@ -309,13 +313,25 @@ int main(int argc, char** argv) {
         int rep = 0;
         for (int i = 2; i <= p.halfmove && i <= int(hist.size()); i += 2) rep += hist[hist.size() - std::size_t(i)] == p.key();
         if (rep >= 2) { why = "repetition"; break; }
-        Limits lim; lim.nodes = nodes; if (!study) lim.soft_nodes = soft;
+        Limits lim; lim.nodes = nodes; if (!study) { lim.soft_nodes = soft; lim.cap_nodes = cap; lim.cap_guard = guard; }
         s.stop = false;
         const bool pick = tree && !study && rng() % 100 < tree;
         s.tree_on = pick; s.tree_seen = 0;
         SearchResult r = s.run(p, hist, lim);
         s.tree_on = false;
         all_nodes += r.nodes;
+#ifdef BT_SEARCH_STATS
+        {
+          const bool keep = !p.in_check() && !r.best.is_capture() && !r.best.is_promo() && std::abs(r.score) < 4000 && p.halfmove < 80, one = keep && rng() % 10 == 0;
+          auto show = [&](char k, const SearchResult& z) {
+            std::string o = std::string(1, k) + "|" + std::to_string(int(keep)) + "|" + std::to_string(l.n) + "|" + (one ? p.fen() : "") + "|" + std::to_string(z.nodes) + "|";
+            for (const auto& i : z.its) o += std::to_string(i.depth) + "," + std::to_string(i.nodes) + "," + std::to_string(i.score) + "," + std::to_string(i.best) + "," + std::to_string(i.wasted) + "," + std::to_string(i.low) + "," + std::to_string(i.high) + ";";
+            std::lock_guard lk(mx); std::fprintf(log, "%s\n", o.c_str());
+          };
+          show('G', r);
+          if (one) { sub.clear(); sub.stop = false; show('C', sub.run(p, hist, lim)); }  // the same search with empty tables
+        }
+#endif
         if (adapt > 0 && !study && soft) {
           small.ev_.reset(p);
           const auto e = [](int v) { return 1.0 / (1.0 + std::exp(-double(v) / 400.0)); };

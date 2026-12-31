@@ -90,3 +90,42 @@ Entscheidung: je 800 Partien direkt gegen G4-D (+-13, drei Vergleiche). Nur ein 
 **Stufe 2, heute Nacht** (night_turbo.py, Auftrag 910): weich 3.000 / weich 1.500 / adaptiv 1.000 x 4 wechseln sich alle 30 Minuten ab, gleiche Fäden, also gleiche CPU-Zeit. Getrennte Ordner data5/<Name>, alle Zeilen bleiben nach den üblichen Prüfungen für G5 nutzbar. Lehrer G4-D (Bedingung 5+0,05 und 20+0,2 erfüllt), Generator bt_gen15 (ohne Schalter bitgleich zu bt_gen14).
 **Stufe 3, 01.01.:** Netze mit gleichem Start und gleichen Schritten: Kontrolle, jede schnelle Variante mit gleicher Zeilenzahl und mit gleicher CPU-Zeit. **Hauptvergleich vorab festgelegt: gleiche CPU-Zeit, direkt gegen die Kontrolle, 800 Partien (+-13)**; nur ein Netz über 0 bekommt 2.000 frische Partien. Kleine Unterschiede unter rund 10 Elo kann das nicht auflösen. Partieverlauf (Länge, Remis, Ergebnisse, Verteilung der Figuren und Bewertungen) aus allen Nachtpartien.
 **Umstellung erst**, wenn eine schnelle Variante bei gleicher CPU-Zeit bestätigt nicht schwächer ist.
+
+## 9. Warum das weiche Limit 3.000 rund 5.200 Knoten kostet, und das Hybridlimit (31.12. 14:30)
+**Messung** (eff/iters.py, Messversion bt_genstat, 17.292 Suchen aus Partien, G4-D): Mittel 5.205, Median 4.409, 90 % unter 8.061, Maximum 24.000 Knoten. Die früher genannten 5.700 enthielten die Suchen für Stellungen aus dem Suchbaum.
+| Ursache | Befund |
+|---|---|
+| Iterative Tiefensuche | Das weiche Limit wird nur zwischen Tiefen geprüft. Vor der letzten Tiefe 1.942 Knoten, die letzte Tiefe kostet 3.263; Wachstum je Tiefe Median 1,84, bei 10 % über 3,6 |
+| Verfehlte Suchfenster | 47,6 % aller Knoten in solchen Fenstern; 63 % der letzten Tiefen betroffen. Nicht vollständig verloren, sie füllen die Suchtabelle |
+| Zugwechsel / Bewertungssprung | Wechsel in der letzten Tiefe: 23,6 % der Überschreitung; Sprung über 0,03: 10 % der Suchen, 16,8 % der Überschreitung (überlappend) |
+| Prüfung des Limits | hart bei jedem Knoten, greift bei 0,16 % der Suchen; ein Vergleich je Knoten, Kosten nicht einzeln gemessen |
+| Wiederverwendung | gleiche Tiefe mit Tabellen der Partie 1.239 Knoten, mit leeren Tabellen 4.238 |
+
+**Nachrechnung an denselben Suchen** (eff/iters-result.txt): alle Regeln bis hinab zu weich 1.000 haben denselben Label-Fehler. Das ist zu günstig, weil die Tabellen noch von den teuren Suchen gefüllt sind; echte Partien zeigen höheren Fehler. Entschieden wird deshalb nur nach echten Partien.
+
+**Umsetzung** (bt_gen16, ohne Schalter bitgleich zu bt_gen15): GEN_CAP bricht eine laufende Tiefe ab, das letzte vollständige Ergebnis gilt. GEN_GUARD: ist die Bewertung eingebrochen oder ein neuer bester Zug unbestätigt, gilt CAP x GUARD. Dazu GEN_ASP (Fensterbreite) und GEN_HASH.
+
+**Pilot 2, echte Partien** (eff/turbo2.py, je rund 100 s CPU, 1.500 geprüfte Zeilen)
+| Variante | Zeilen je CPU-Stunde | gegen heute | Label-Fehler [95 %] |
+|---|---|---|---|
+| weich 3.000 (heute) | 314 Tsd. | 1,00 | 1,34 [1,14; 1,58] |
+| **weich 2.000, hart 4.000, Schutz bis 8.000** | 504 Tsd. | **1,60** | **1,35 [1,10; 1,72]** |
+| weich 1.500, Fenster 26 | 609 Tsd. | 1,94 | 1,65 [1,40; 1,91] |
+| weich 1.500, Fenster 45 | 615 Tsd. | 1,96 | 1,84 [1,53; 2,22] |
+| weich 1.500, Tabelle 2 MB | 623 Tsd. | 1,98 | 1,55 [1,32; 1,79] |
+| weich 1.500 | 634 Tsd. | 2,02 | 1,89 [1,50; 2,33] |
+| weich 1.500, hart 3.000, Schutz bis 6.000 | 675 Tsd. | 2,15 | 1,78 [1,53; 2,03] |
+| weich 1.500, hart 3.000, kein Schutz | 717 Tsd. | 2,28 | 2,08 [1,72; 2,49], grobe Fehler am häufigsten |
+- Breitere Fenster bringen kein Tempo: weniger Knoten je Suche, aber auch weniger Knoten je Sekunde. Verworfen.
+- Tabelle 2 MB statt 8 MB: hier kein erkennbarer Verlust und kein Tempogewinn; wichtig für Server mit wenig Cache je Faden (SKALIERUNG-EPYC.md).
+
+**Bestätigung mit neuen Partien** (eff/turbo3.py, neuer Startwert, rund 210 s CPU, 3.000 geprüfte Zeilen)
+| Variante | Zeilen je CPU-Stunde | gegen heute | Label-Fehler [95 %] |
+|---|---|---|---|
+| weich 3.000 (heute) | 323 Tsd. | 1,00 | 1,16 [1,03; 1,31] |
+| **weich 2.000, hart 4.000, Schutz** | 514 Tsd. | **1,59** | 1,38 [1,16; 1,63] |
+| adaptiv 1.000 x 4 | 569 Tsd. | 1,76 | 1,57 [1,33; 1,88] |
+| weich 1.500, hart 3.000, Schutz | 675 Tsd. | 2,09 | 1,77 [1,51; 2,08] |
+- Der gleiche Fehler aus Pilot 2 (1,35 gegen 1,34) hat sich nicht wiederholt: wahrscheinlich etwas höher. Mehr Menge kostet in dieser Reihe durchgehend Genauigkeit; ein Gratisgewinn ist nicht zu sehen.
+- check_gen und check_moves für beide Hybridvarianten ausgeführt (Ergebnis in MARATHON_STATE.md).
+**Heute Nacht zwei Varianten:** weich 3.000 (regulär, data5) und weich 2.000/hart 4.000/Schutz (turbo60-gesperrt), je halbe Zeit. Gründe: Turbo-Daten sind bis zur Bestätigung durch Matches gesperrt, und die reguläre Produktion soll nicht auf ein Drittel fallen. Ersetzt den Drei-Varianten-Plan aus Abschnitt 8; +100 % (weich 1.500/hart 3.000) wird erst danach oder auf dem Server geprüft.

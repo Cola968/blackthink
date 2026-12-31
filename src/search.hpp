@@ -19,6 +19,8 @@ struct Limits {
   int depth = MAX_PLY - 1;
   std::uint64_t nodes = 0;  // 0 = unlimited
   std::uint64_t soft_nodes = 0;  // no further iteration once this many nodes are searched (0 = off); `nodes` stays the hard limit
+  std::uint64_t cap_nodes = 0;  // hybrid limit: an iteration still running here is dropped, unless it is unstable (failed low, or a new best move without confirmation): then up to cap_nodes x cap_guard
+  std::uint64_t cap_guard = 1;
   int movetime = -1;        // ms, -1 = unset
   int time[2] = {-1, -1};   // wtime, btime in ms
   int inc[2] = {0, 0};
@@ -31,6 +33,10 @@ struct Limits {
 };
 
 struct SearchResult {
+#ifdef BT_SEARCH_STATS
+  struct Iter { int depth, score; std::uint16_t best; std::uint64_t nodes, wasted; int low, high; };  // measuring build only: nodes at the end; wasted = nodes in windows that failed
+  std::vector<Iter> its;
+#endif
   Move best;
   Move ponder;  // second PV move, if any
   int score = 0;
@@ -142,6 +148,7 @@ class Search {
   std::uint64_t nodes_ = 0;
   int seldepth_ = 0, root_depth_ = 0, nmp_min_ply_ = 0;
   bool first_iteration_done_ = false;  // node limits apply only after the depth-1 iteration has completed
+  bool unstable_ = false;  // current iteration failed low or found a new best move that is not confirmed yet
   int helper_id_ = 0;
   Move pv_[MAX_PLY + 2][MAX_PLY + 2];
   int pv_len_[MAX_PLY + 2] = {};
